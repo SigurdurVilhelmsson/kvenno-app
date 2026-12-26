@@ -40,7 +40,7 @@ const DEFAULT_PROGRESS: Progress = {
 
 type Level = 1 | 2 | 3;
 const LEVELS: Level[] = [1, 2, 3];
-const LEVEL_ICONS: Record<Level, string> = { 1: '⚖️', 2: '🔄', 3: '🧪' };
+const LEVEL_ICONS: Record<Level, string> = { 1: '⚖️', 2: '🔄', 3: '🧩' };
 /** Each level's menu card. The title is also the name on the level's own bar. */
 const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
   1: { title: 'Stig 1: Mólmassi', description: 'Reikna mólmassa úr efnaformúlu' },
@@ -143,8 +143,7 @@ function App() {
         <div className="space-y-4 phone:space-y-3">
           {/* Kanna: counting by weighing and the mole, before Stig 1 asks for a molar mass. */}
           <MenuCard
-            tone="naermynd"
-            icon="🔎"
+            tone="kanna"
             data-level-card="kanna"
             onClick={() => setMode('kanna')}
             title={KANNA_TITLE}

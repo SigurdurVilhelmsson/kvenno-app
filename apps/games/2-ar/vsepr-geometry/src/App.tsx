@@ -86,7 +86,7 @@ const LEVELS: {
   {
     level: 3,
     mode: 'level3',
-    icon: '⚗️',
+    icon: '🧭',
     title: LEVEL3_TITLE,
     subtitle: 'Ákvarðaðu svigrúmablöndun og hvort sameind sé skautuð',
     description: 'Flóknari sameindir með mörgum miðatómum og tvískautsvægi.',
@@ -205,8 +205,7 @@ function App() {
           <div className="space-y-4 phone:space-y-3">
             {/* Kanna stands first: its three predictions are the questions the levels answer. */}
             <MenuCard
-              tone="naermynd"
-              icon="🔎"
+              tone="kanna"
               data-level-card="kanna"
               onClick={() => setActiveLevel('kanna')}
               title={KANNA_TITLE}
@@ -230,7 +229,6 @@ function App() {
             {/* The practice of Stig 3's polarity: the arrows are added in the shape. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🧲"
               data-level-card="skautun"
               onClick={() => setActiveLevel('skautun')}

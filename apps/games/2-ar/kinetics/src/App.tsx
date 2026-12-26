@@ -68,7 +68,7 @@ const LEVELS: {
   {
     level: 1,
     mode: 'level1',
-    icon: '🔬',
+    icon: '🌡️',
     title: LEVEL1_TITLE,
     subtitle: 'Hvað hefur áhrif á hvarfhraða?',
     description:
@@ -209,7 +209,6 @@ function App() {
                 nothing in it is graded. */}
             <MenuCard
               tone="naermynd"
-              icon="🔎"
               data-level-card="naermynd"
               onClick={() => setActiveLevel('naermynd')}
               title="Nærmynd"
@@ -234,7 +233,6 @@ function App() {
                 questions. Its best count shows on the card and counts toward nothing else. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="📉"
               data-level-card="heildun"
               onClick={() => setActiveLevel('heildun')}
@@ -251,8 +249,6 @@ function App() {
                 it is never marked done and counts toward nothing. */}
             <MenuCard
               tone="tilraun"
-              eyebrow="Tilraun"
-              icon="⏳"
               data-level-card="hradabekkur"
               onClick={() => setActiveLevel('hradabekkur')}
               title={HRADABEKKUR_TITLE}

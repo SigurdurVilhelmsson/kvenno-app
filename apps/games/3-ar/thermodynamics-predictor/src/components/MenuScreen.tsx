@@ -8,7 +8,7 @@ import type { Difficulty } from '../types';
 
 /**
  * The menu: what the game is for, then the cards in teaching order ("Gerist það af sjálfu sér?",
- * Könnun, Formerki ΔS, the three levels, ΔG° og K), Keppnishamur with a button per level, and the
+ * Kanna, Formerki ΔS, the three levels, ΔG° og K), Keppnishamur with a button per level, and the
  * reading under them, which opens with what ΔG = ΔH − TΔS says: the first card is where it is
  * found. A level's card starts its round and shows the best count; Keppnishamur shows its best
  * run, the one place points live (mobile-pass decision 1 (b)).
@@ -57,8 +57,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
         <div className="space-y-4 phone:space-y-3">
           {/* Where ΔG comes from, before the formula is used. Nothing in it is graded. */}
           <MenuCard
-            tone="naermynd"
-            icon="🧊"
+            tone="kanna"
             title={TITLE}
             subtitle="Finndu regluna á bak við ΔG"
             description="Byrjaðu hér: sex ferli, fjórar agnir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið."
@@ -66,11 +65,10 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             data-mode-start="sjalfgengi"
             onClick={() => onOpen({ name: 'sjalfgengi' })}
           />
-          {/* Könnun: the temperature on a slider, before any level. Nothing in it is graded. */}
+          {/* Kanna: the temperature on a slider, before any level. Nothing in it is graded. */}
           <MenuCard
-            tone="naermynd"
-            icon="🔬"
-            title="Könnun"
+            tone="kanna"
+            title="Kanna"
             subtitle="Sjáðu hvernig ΔG breytist með hitastigi"
             description="Stillanlegur hita-sleði og rauntíma-útreikningur. Ekkert er metið."
             data-mode-start="discover"

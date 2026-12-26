@@ -21,7 +21,6 @@ import { getElementBySymbol, type Element } from './elements';
 export const MYNSTRID_TITLE = 'Mynstrið';
 
 export const CARD = {
-  eyebrow: 'Kanna',
   description:
     'Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki, og spáðu fyrir um frumefni sem vantar.',
 };

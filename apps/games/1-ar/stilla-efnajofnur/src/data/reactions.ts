@@ -84,7 +84,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'CaO', elements: { Ca: 1, O: 1 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'Sama mynstur og Mg + O₂ → MgO.',
+    hint: 'O₂ hefur 2 súrefnisatóm, svo þú þarft 2 CaO til að stilla.',
   },
   {
     id: 7,
@@ -97,7 +97,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂', elements: { H: 2 }, coefficient: 1 },
     ],
     difficulty: 'easy',
-    hint: 'Telja vetni: hægri hlið hefur H í LiOH og í H₂.',
+    hint: 'Teldu vetni: hægra megin er H bæði í LiOH og í H₂.',
   },
 
   // ─── Medium (7 reactions) ─────────────────────────────────────
@@ -125,7 +125,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂', elements: { H: 2 }, coefficient: 3 },
     ],
     difficulty: 'medium',
-    hint: 'AlCl₃ þarf 3 Cl per Al: byrjaðu þar.',
+    hint: 'Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju Cl₂ eru 2.',
   },
   {
     id: 10,
@@ -171,7 +171,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'CO₂', elements: { C: 1, O: 2 }, coefficient: 1 },
     ],
     difficulty: 'medium',
-    hint: 'Þessi efnajafna er nú þegar stillt með stuðlum 1.',
+    hint: 'Teldu atómin beggja megin áður en þú breytir nokkrum stuðli.',
   },
   {
     id: 14,

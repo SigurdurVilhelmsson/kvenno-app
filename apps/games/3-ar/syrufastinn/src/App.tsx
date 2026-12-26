@@ -27,21 +27,27 @@ interface Progress {
 
 const NUMBER_WORDS = ['Núll', 'Eitt', 'Tvö', 'Þrjú', 'Fjögur', 'Fimm', 'Sex', 'Sjö', 'Átta', 'Níu'];
 
-const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
+const PHASES: {
+  id: Screen;
+  number: string;
+  name: string;
+  description: string;
+  tone: MenuCardTone;
+  icon?: string;
+}[] = [
   {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
     description: 'Mældu sömu sýru í mismunandi styrk. Ekkert rétt eða rangt.',
-
-    icon: '🔍',
+    tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
     description: 'ICE-taflan, sýrufastajafnan og hvaðan nálgunin kemur.',
-
+    tone: 2,
     icon: '💡',
   },
   {
@@ -50,7 +56,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     name: 'Æfa',
     // The count is the data's: the card said five for two months after the set grew to seven.
     description: `${NUMBER_WORDS[PRACTICE_PROBLEMS.length] ?? PRACTICE_PROBLEMS.length} dæmi í þremur skrefum, með vísbendingum og 5 % athuguninni.`,
-
+    tone: 3,
     icon: '✏️',
   },
   {
@@ -58,7 +64,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '4',
     name: 'Beita',
     description: 'Ka, Kb og klofnunarhlutfall — og dæmi þar sem nálgunin bregst.',
-
+    tone: 4,
     icon: '🎯',
   },
 ];
@@ -176,7 +182,6 @@ function App() {
                   phases and never marked done; nothing in it is graded. */}
               <MenuCard
                 tone="naermynd"
-                icon="🔬"
                 title="Nærmynd"
                 subtitle="Sjáðu sameindirnar: veik sýra þynnt, og veik sýra borin saman við sterka."
                 className="mb-4 phone:mb-3"
@@ -187,8 +192,7 @@ function App() {
                   as known. A practice with a count of its own, and not one of the four. */}
               <MenuCard
                 tone="aefing"
-                eyebrow="Æfing"
-                icon="🧪"
+                icon="🍋"
                 title={GRUNNUR_TITLE}
                 subtitle={GRUNNUR_SUBTITLE}
                 result={resultOf('grunnur')}
@@ -198,10 +202,10 @@ function App() {
               />
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {PHASES.map((phase, index) => (
+                {PHASES.map((phase) => (
                   <MenuCard
                     key={phase.id}
-                    tone={(index + 1) as MenuCardTone}
+                    tone={phase.tone}
                     icon={phase.icon}
                     title={`${phase.number}. ${phase.name}`}
                     subtitle={phase.description}

@@ -29,15 +29,17 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AtomCounter } from './AtomCounter';
-import { EquationEditor } from './EquationEditor';
-import { MoleculeTray } from './MoleculeTray';
 import { REACTIONS, type Reaction } from '../data/reactions';
 import {
   checkBalance,
   buildUnbalancedDiagnostic,
   diagnoseMisconception,
 } from '../utils/balanceChecker';
+import { NOT_REDUCED, balancedReason, writeEquation } from '../utils/balanceWords';
+import { AtomCounter } from './AtomCounter';
+import { EquationEditor } from './EquationEditor';
+import { MoleculeTray } from './MoleculeTray';
+import { RightEquation } from './RightEquation';
 
 type Difficulty = Reaction['difficulty'];
 type HintSource = 'reaction-hint' | 'dynamic-unbalanced';
@@ -52,8 +54,8 @@ export interface LevelConfig {
   bgFrom: string;
   /** Optional teaching intro shown before the first problem (Level 1 only) */
   intro?: ReactNode;
-  /** Optional inline instructions banner shown above the editor */
-  instructions?: string;
+  /** The task, over the equation of every item. */
+  instructions: string;
   /**
    * Draws the equation as whole units under the steppers. Stig 1 only: the
    * picture is taken away once the count in the atom table carries the idea.
@@ -238,7 +240,7 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     // Balanced is not yet correct: handleCheck also requires the lowest whole
     // numbers, so a doubled set must not be waved through to a one-shot Athuga.
     if (unbalanced.length === 0 && !balanceResult.isReduced) {
-      return 'Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum — þú getur deilt þeim öllum með sömu tölu.';
+      return NOT_REDUCED;
     }
     if (unbalanced.length === 0) {
       return 'Efnajafnan lítur út fyrir að vera stillt — smelltu á Athuga!';
@@ -309,13 +311,11 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
     />
   );
 
-  const rightCoefficients = `Réttir stuðlar eru: ${[
-    ...reaction.reactants.map((m) => m.coefficient),
-    ...reaction.products.map((m) => m.coefficient),
-  ].join(', ')}.`;
   // The first verdict says what is wrong and keeps the answer back; the second
   // prints it (docs/game-ux-standard.md).
-  const answerLine = run.showAnswer ? ` ${rightCoefficients}` : '';
+  const answerLine = run.showAnswer ? (
+    <RightEquation equation={writeEquation(reaction.reactants, reaction.products)} />
+  ) : null;
 
   // --- Main gameplay ---
   return (
@@ -325,11 +325,9 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
       <div className="max-w-lg mx-auto [@media(max-height:500px)]:max-w-2xl">
         <SectionBar title={config.title} onBack={onBack} position={{ current: index + 1, total }} />
 
-        {config.instructions && (
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-sm text-blue-900 phone:px-3 phone:py-2 phone:mb-2">
-            {config.instructions}
-          </div>
-        )}
+        <p className="mb-3 font-semibold text-warm-800 phone:mb-1.5 phone:text-sm" data-task>
+          {config.instructions}
+        </p>
 
         <div
           ref={editorRef}
@@ -399,14 +397,16 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
                   isCorrect: run.isRight,
                   // The panel prints the verdict itself, `Rétt!` or `Rangt`; this is
                   // the reason under it.
-                  explanation: run.isRight
-                    ? 'Efnajafnan er stillt.'
-                    : balanceResult.isBalanced
-                      ? // Atoms balance but the coefficients share a common factor. Say
-                        // that plainly — the student has done the hard part and is being
-                        // held to a convention nothing had told them about.
-                        `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum — þú getur deilt þeim öllum með sömu tölu.${answerLine}`
-                      : `${buildUnbalancedDiagnostic(balanceResult.elements)}${answerLine}`,
+                  explanation: run.isRight ? (
+                    balancedReason([...reactantCoeffs, ...productCoeffs])
+                  ) : (
+                    <>
+                      {balanceResult.isBalanced
+                        ? NOT_REDUCED
+                        : buildUnbalancedDiagnostic(balanceResult.elements)}
+                      {answerLine}
+                    </>
+                  ),
                   // Renders outside the collapsible explanation, so it is the one
                   // thing a student who reads nothing else still sees.
                   misconception: diagnoseMisconception(

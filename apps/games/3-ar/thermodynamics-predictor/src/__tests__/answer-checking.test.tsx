@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { calculateDeltaG } from '../utils/thermo-calculations';
 import {
   answer,
   clockPastGuards,
@@ -14,8 +16,6 @@ import {
   setTemperature,
   stubBrowser,
 } from './play';
-import App from '../App';
-import { calculateDeltaG } from '../utils/thermo-calculations';
 
 /**
  * Checking an answer, and what the screen says about it afterwards.
@@ -30,7 +30,7 @@ import { calculateDeltaG } from '../utils/thermo-calculations';
  *   answered; a second run also inherited the first run's remaining seconds;
  * - the ΔG° grader's flat ±3 kJ/mol accepted `0` for a ΔG° of −2,9;
  * - the worked solution called |ΔG°| = 1 equilibrium while the grader did not;
- * - Könnun called ΔG = 0 "Ekki sjálfgengt — ΔG > 0".
+ * - Kanna called ΔG = 0 "Ekki sjálfgengt — ΔG > 0".
  */
 
 clockPastGuards();
@@ -186,10 +186,10 @@ describe('the worked solution states the grader’s verdict', () => {
   });
 });
 
-describe('Könnun', () => {
+describe('Kanna', () => {
   function open() {
     const { container } = render(<App />);
-    press(container, /Könnun/);
+    press(container, /ΔG breytist með hitastigi/);
     const move = (kelvin: number) =>
       fireEvent.change(within(container).getByLabelText(/Hitastig:/), {
         target: { value: String(kelvin) },

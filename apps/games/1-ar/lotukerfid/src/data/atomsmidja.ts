@@ -29,12 +29,10 @@ export const PONTUN_TITLE = 'Smíðað eftir pöntun';
 
 export const CARDS = {
   atomsmidja: {
-    eyebrow: 'Kanna',
     description:
       'Bættu róteind, nifteind eða rafeind við atóm og sjáðu hvað breytist og hvað stendur í stað.',
   },
   pontun: {
-    eyebrow: 'Æfing',
     description: 'Smíðaðu atóm og jónir eftir lýsingu: samsætu, jón eða atóm með gefna massatölu.',
   },
 };

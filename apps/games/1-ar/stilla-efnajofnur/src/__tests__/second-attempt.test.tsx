@@ -2,10 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level } from '../components/Level';
 import { LEVEL1_CONFIG, LEVEL2_CONFIG } from '../components/levelConfigs';
 import { REACTIONS, type Reaction } from '../data/reactions';
+import { writeEquation } from '../utils/balanceWords';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * The practice loop every game shares (docs/game-ux-standard.md): the first
@@ -83,7 +84,7 @@ describe('the first wrong verdict', () => {
     expect(verdict()).toMatch(/Rangt/);
     // The panel says the verdict once; the reason under it does not repeat it.
     expect(verdict().match(/Rangt|Ekki rétt/g)).toHaveLength(1);
-    expect(verdict()).not.toMatch(/Réttir stuðlar/);
+    expect(verdict()).not.toMatch(/Rétt jafna/);
     expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
@@ -131,7 +132,7 @@ describe('the second try', () => {
     press('Reyna aftur');
     press('Athuga');
 
-    expect(verdict()).toContain(`Réttir stuðlar eru: ${answerOf(first).join(', ')}.`);
+    expect(verdict()).toContain(`Rétt jafna: ${writeEquation(first.reactants, first.products)}`);
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     press('Næsta');
     for (let i = 1; i < MEDIUM.length; i++) answerRight(MEDIUM);

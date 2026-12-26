@@ -247,7 +247,7 @@ src/types.ts, src/styles.css, src/main.tsx
 src/__tests__/                    le-chatelier, numbers, numbers-panel, qk-pressure,
                                   screen-anchoring, bar-labels, learning-count, challenge-round,
                                   second-try, learning-feedback, hints, ruled-names, mixture,
-                                  mixture-view, high-contrast, icelandic-text; play.tsx is the
+                                  mixture-view, icelandic-text; play.tsx is the
                                   helper; jafnvaegisbekkur, -screen and -menu, with playLab.tsx
 ```
 
@@ -262,14 +262,14 @@ desktop one, which was checked pixel-identical at 1280 and 768. Four choices are
   width. On a phone only: the task comes straight after the reaction and the particle picture
   follows it (CSS `order`, which moves only the pictures); choosing a stress brings `Athuga` on
   screen with as much of the reaction above it as fits, and «Prófa annað álag» brings the card's
-  top back; a new hint keeps `Athuga` on screen; Aðgengisval starts closed; on its side the card
+  top back; a new hint keeps `Athuga` on screen; on its side the card
   is two columns. After `Athuga`, at every width, `Næsta` is brought on screen with the verdict
   where both fit, and otherwise the verdict is put at the top and the student reads down. The
   menu and the game fade into each other (`FadePresence`), which mounts the new one a render
   later, so `App.tsx` runs the swap's steps as the new root attaches, and without setting state.
 - **The numbers table scrolls sideways inside its own box** where a row of scientific notation is
   wider than the phone (the weak acids at 360 px, most systems at 320 px). The species column is
-  pinned (`.table-pin`, which also carries its high-contrast background) and a shadow marks the
+  pinned (`.table-pin`) and a shadow marks the
   hidden right edge (`.table-scroll-cue`), both in `styles.css`. The note under the table sits
   outside the scrolling box, so it does not scroll out of view with the numbers.
 - **A K or Q bar is never narrower than its label, and both share the wider label's floor**
@@ -394,11 +394,18 @@ Each has a test that fails against the version before it.
   the platform ban because it has no accent), and `brennisteinsvetni` from the corpus. Grammar and
   spelling fixes with them. `icelandic-text.test.ts` holds every one.
 
+## No settings panel since 2026-12-26
+
+This game alone had a panel `Aðgengisval` under every screen, with high contrast and a text size.
+Siggi ruled that it goes (2026-12-26): a control that stands in one game of 26 is read as part of
+that game's chemistry, and every browser offers both for every page. A choice saved while the panel
+was there is no longer read. `icelandic-only.test.tsx` holds it.
+
 ## Icelandic only since 2026-12-24
 
 Siggi ruled that the nine games that still had a choice of language lose it, so every game is in
 Icelandic only. This game had two controls: the switcher in the menu's header and a list
-`Tungumál` under `Aðgengisval`. Both are gone, with `src/i18n.ts` (193 lines; its English and
+`Tungumál` in the settings panel. Both are gone, with `src/i18n.ts` (193 lines; its English and
 Polish blocks were never read past seven accessibility labels, which fell back to Icelandic in
 every language). What the choice did change was the feedback: with English or Polish chosen the
 game showed the equilibrium's English name and description and the English explanation, steps and

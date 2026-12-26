@@ -45,15 +45,13 @@ const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 const CARDS: {
   id: Screen;
   tone: MenuCardTone;
-  icon: string;
+  icon?: string;
   title: string;
-  eyebrow?: string;
   description: string;
 }[] = [
   {
     id: 'kanna',
-    tone: 1,
-    icon: '🔍',
+    tone: 'kanna',
     title: '1. Kanna',
     description: 'Prófaðu þig áfram með hlutföll. Ekkert rétt eða rangt.',
   },
@@ -66,9 +64,7 @@ const CARDS: {
   },
   {
     id: 'leidakort',
-    tone: 'naermynd',
-    icon: '🗺️',
-    eyebrow: 'Kanna',
+    tone: 'kanna',
     title: LEIDAKORT_TITLE,
     description: 'Finndu leiðina milli eininga og efna áður en þú setur tölurnar inn.',
   },
@@ -89,16 +85,14 @@ const CARDS: {
   {
     id: 'stenst',
     tone: 'aefing',
-    icon: '🔎',
-    eyebrow: 'Æfing',
+    icon: '🤔',
     title: STENST_TITLE,
     description: `${countWord(STENST_ITEMS.length)} svör sem einhver reiknaði. Er einingin rétt, efnið og stærðin?`,
   },
   {
     id: 'lausnir',
     tone: 'aefing',
-    icon: '🧪',
-    eyebrow: 'Æfing',
+    icon: '💧',
     title: SOLUTIONS_TITLE,
     description: `${countWord(SETS.lausnir.length)} dæmi um efni í lausn. Taktu þau þegar þú hefur lært um mólstyrk.`,
   },
@@ -211,7 +205,6 @@ function App() {
                   tone={card.tone}
                   icon={card.icon}
                   title={card.title}
-                  eyebrow={card.eyebrow}
                   subtitle={card.description}
                   result={resultOf(card.id)}
                   data-phase-card={card.id}

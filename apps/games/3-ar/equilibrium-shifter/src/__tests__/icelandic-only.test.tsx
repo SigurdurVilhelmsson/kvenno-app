@@ -10,7 +10,7 @@ import { answer, chooseStress, onScreen, openLearning, playSetup } from './play'
  * The game is in Icelandic only (Siggi, 2026-12-24: the language choice goes
  * from the nine games that still had one).
  *
- * It had two: a switcher in the menu's header and a list under Aðgengisval.
+ * It had two: a switcher in the menu's header and a list in a settings panel.
  * Either wrote the choice where every game reads it, so a student who once
  * chose English or Polish, here or in another game, still has it stored. The
  * game must read Icelandic whatever that holds: with English chosen it showed
@@ -43,13 +43,23 @@ describe('Jafnvægisstjóri is in Icelandic only', () => {
     expect(localStorage.getItem(STORED)).toBe(stored);
   });
 
-  it('offers no choice of language, in the header or under Aðgengisval', () => {
+  it('offers no choice of language', () => {
     render(<App />);
     expect(text()).not.toMatch(/Tungumál|English|Polski|Íslenska/);
     expect(screen.queryByRole('button', { name: /tungumál|language|English|Polski/i })).toBeNull();
     expect(document.querySelector('option[value="en"], option[value="pl"]')).toBeNull();
-    // What is left under Aðgengisval.
-    expect(text()).toContain('Há birtuskil');
-    expect(text()).toContain('Leturstærð');
+  });
+
+  // Siggi's ruling, 2026-12-26: this game alone had a settings panel, Aðgengisval, with high
+  // contrast and a text size. It goes, since every browser has both for every page.
+  it('has no settings of its own, and follows none saved while it had them', () => {
+    localStorage.setItem(
+      'kvenno-accessibility',
+      JSON.stringify({ highContrast: true, textSize: 'large', reducedMotion: true })
+    );
+    render(<App />);
+    expect(text()).not.toMatch(/Aðgengisval|birtuskil|Leturstærð/);
+    expect(document.querySelector('.high-contrast, .reduced-motion, .text-large')).toBeNull();
+    expect(document.documentElement.className).toBe('');
   });
 });

@@ -21,15 +21,15 @@ change the verdict.
 `src/App.tsx` is a small switch: the menu, or one section. Each section is a component of its own
 and opens with the shared `SectionBar`.
 
-| Section                                        | What it does                                                                                                                                                                                                                                                                                                      |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Menu (`MenuScreen`)                            | A `MenuCard` for Gerist það af sjálfu sér? and one for Könnun, Formerki ΔS, the three levels (Auðvelt / Miðlungs / Erfitt, 10 / 12 / 8 problems) and ΔG° og K, each counted one with its best `N af M rétt`, and Keppnishamur's three buttons with their records; under them a static derivation of ΔG = ΔH − TΔS |
-| Gerist það af sjálfu sér? (`SjalfgengiScreen`) | Ungraded, since 2026-12-25. Six pages from processes that happen by themselves to ΔG (see _Gerist það af sjálfu sér?_ below)                                                                                                                                                                                      |
-| Könnun (`KonnunScreen`)                        | Ungraded. A fixed demo reaction (ΔH = −100 kJ/mól, ΔS = −200 J/(mól·K), crossover 500 K) and a 200–1200 K slider; ΔG and its sign update live. `Byrja`, which opens Stig 1, comes once the slider has been past the crossover                                                                                     |
-| Formerki ΔS (`FormerkiScreen`)                 | Counted, since 2026-12-25. Twelve equations: read the change and the sign of ΔS from the moles of gas (see _Formerki ΔS_ below)                                                                                                                                                                                   |
-| A level (`GameScreen`, `learning`)             | One run on `usePracticeRun`: every problem of the level once, in a random order. Type ΔG° (kJ/mól), pick one of three verdicts, `Athuga`. Two tries; the answer, the steps, the two bars and the graph's point come with the answer. Ends in `ResultScreen`                                                       |
-| ΔG° og K (`GibbsKScreen`)                      | ΔG° = −RT ln K: a teaching page (the relation, the book's table, an ungraded ΔG° slider at 298 K with K on a log axis) ending in `Byrja`, then one run of seven with two tries, ending in `ResultScreen` (see below)                                                                                              |
-| Keppnishamur (`GameScreen`, `challenge`)       | Problems drawn at random from the chosen level, 90 seconds each, one try, a score and a streak that start from 0 every run. No end and no result screen; the menu keeps the best run                                                                                                                              |
+| Section                                        | What it does                                                                                                                                                                                                                                                                                                     |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu (`MenuScreen`)                            | A `MenuCard` for Gerist það af sjálfu sér? and one for Kanna, Formerki ΔS, the three levels (Auðvelt / Miðlungs / Erfitt, 10 / 12 / 8 problems) and ΔG° og K, each counted one with its best `N af M rétt`, and Keppnishamur's three buttons with their records; under them a static derivation of ΔG = ΔH − TΔS |
+| Gerist það af sjálfu sér? (`SjalfgengiScreen`) | Ungraded, since 2026-12-25. Six pages from processes that happen by themselves to ΔG (see _Gerist það af sjálfu sér?_ below)                                                                                                                                                                                     |
+| Kanna (`KonnunScreen`)                         | Ungraded. A fixed demo reaction (ΔH = −100 kJ/mól, ΔS = −200 J/(mól·K), crossover 500 K) and a 200–1200 K slider; ΔG and its sign update live. `Byrja`, which opens Stig 1, comes once the slider has been past the crossover                                                                                    |
+| Formerki ΔS (`FormerkiScreen`)                 | Counted, since 2026-12-25. Twelve equations: read the change and the sign of ΔS from the moles of gas (see _Formerki ΔS_ below)                                                                                                                                                                                  |
+| A level (`GameScreen`, `learning`)             | One run on `usePracticeRun`: every problem of the level once, in a random order. Type ΔG° (kJ/mól), pick one of three verdicts, `Athuga`. Two tries; the answer, the steps, the two bars and the graph's point come with the answer. Ends in `ResultScreen`                                                      |
+| ΔG° og K (`GibbsKScreen`)                      | ΔG° = −RT ln K: a teaching page (the relation, the book's table, an ungraded ΔG° slider at 298 K with K on a log axis) ending in `Byrja`, then one run of seven with two tries, ending in `ResultScreen` (see below)                                                                                             |
+| Keppnishamur (`GameScreen`, `challenge`)       | Problems drawn at random from the chosen level, 90 seconds each, one try, a score and a streak that start from 0 every run. No end and no result screen; the menu keeps the best run                                                                                                                             |
 
 Grading (`check` in `src/components/GameScreen.tsx`): ΔG° goes through `isDeltaGCorrect`
 (`src/utils/thermo-calculations.ts`), parsed with `parseStudentNumber`, so the decimal comma works
@@ -38,7 +38,7 @@ but never more than a quarter of |ΔG°|, and never less than 0,1** (`deltaGTole
 was added on 2026-09-23: a flat ±3 marked `0`, half and double right wherever |ΔG°| < 6, e.g.
 Demant → Grafít (−2,9 kJ/mól at 298 K). It bites only below |ΔG°| = 12; a whole-number answer
 still passes wherever |ΔG°| ≥ 2. The verdict comes from `getSpontaneity`, and the worked solution
-and Könnun use the same function, so none of the three can disagree about a borderline value. Both
+and Kanna use the same function, so none of the three can disagree about a borderline value. Both
 parts must be right. An entry that is not a number is asked again and uses no try.
 
 **The temperature.** A level asks at the temperature the slider shows, which starts at the
@@ -83,7 +83,7 @@ src/levels.ts                        the three levels' names, ThermoProgress, is
 src/components/MenuScreen.tsx        the menu: the cards, Keppnishamur's buttons, the reading under them
 src/components/SjalfgengiScreen.tsx  Gerist það af sjálfu sér?: its six pages
 src/components/SjalfgengiViews.tsx   what they show: the boxes, the table of arrangements, the account
-src/components/KonnunScreen.tsx      Könnun
+src/components/KonnunScreen.tsx      Kanna
 src/components/FormerkiScreen.tsx    Formerki ΔS: the teaching page, the run of twelve, its result
 src/components/FormerkiViews.tsx     what it shows: the moles of gas as balls, S° as bars, the scale
 src/components/GameScreen.tsx        a level and Keppnishamur: the run, the tries, the clock, the verdict
@@ -137,7 +137,7 @@ track pseudo-element, drawn in the middle; padding would not do, since a drag th
 input's padding does not move the thumb), with a 28 px thumb, in `src/styles.css` under
 `(pointer: coarse)`. The rest is
 layout, each piece restoring the desktop look at `sm`: cards lose padding; the ΔH and ΔS cards stack
-in Könnun and in the problem card; the progress stats become rows; the graph legend is one column;
+in Kanna and in the problem card; the progress stats become rows; the graph legend is one column;
 the entropy before/after panels stack at full size instead of shrinking side by side; and
 Keppnishamur's clock, points and streak are three chips in a row above the problem.
 
@@ -177,7 +177,7 @@ or a mode this section replaced, this section is the current one.
 - **Keppnishamur keeps what a timed mode keeps**: the clock, points, the streak, one try, and the
   answer with the verdict. Its bar says `Keppnishamur: Stig 1` and has no position, since a run has
   no end. A right answer shows `+N stig`.
-- **Könnun** says what is left to try in a status line (`Dragðu sleðann þar til hvarfið hættir að
+- **Kanna** says what is left to try in a status line (`Dragðu sleðann þar til hvarfið hættir að
 vera sjálfgengt.`) until the slider has been past 500 K, and then shows `Byrja`, which opens
   Stig 1. On a phone the ΔG line and the two bars stand above the slider, so the thumb is under
   everything it moves.
@@ -237,7 +237,7 @@ its name down); the next problems come in at the card's top, with `Athuga` on sc
 problem's name takes two lines, under 20 px below it. On a phone on its side the
 question and `Athuga` fit; the answer with its bars and steps is taller than the screen, in a level
 and in Keppnishamur, and `Næsta` is a flick down. At 1366 × 768 and 1440 × 900 a level, Keppnishamur,
-Könnun and ΔG° og K show the problem, the answer card, the verdict and `Næsta` without scrolling;
+Kanna and ΔG° og K show the problem, the answer card, the verdict and `Næsta` without scrolling;
 the worked steps under the verdict are read by scrolling.
 
 ## Fixed
@@ -254,7 +254,7 @@ the worked steps under the verdict are read by scrolling.
   day: the prompts stay ungraded, and ids 23, 24 and 27 (`inGibbsK`) say they are worked and
   graded there; ATP's is the seventh problem.
   `icelandic-text.test.tsx` (`the Erfitt prompts`) holds it.
-- **Two names settled — fixed 2026-10-23 (mobile-pass decision 110, in part).** Könnun called the
+- **Two names settled — fixed 2026-10-23 (mobile-pass decision 110, in part).** Kanna called the
   crossover temperature `þveragahitastig` and the game `Umbreytingarhitastig`; both now say
   `umbreytingarhitastig`. Id 27 `ATP vatnsrofhvarfun` is `Vatnsrof ATP`, built on the glossary's
   `vatnsrof`. Both are rows in `icelandic-text.test.tsx`.
@@ -268,7 +268,7 @@ the worked steps under the verdict are read by scrolling.
   problem's temperature (`Í keppni er hitastigið fast.`, drafted wording). The substituted line
   `ΔG° = (ΔH°) - (T)(ΔS°)` stays, ending `= ?`, as the scaffold, and so do the line on the graph
   and T_cross itself: reading a sign off the line and comparing T with T_cross is the reasoning
-  taught. Könnun keeps the live readout. `answer-hidden.test.tsx` holds it.
+  taught. Kanna keeps the live readout. `answer-hidden.test.tsx` holds it.
 - **Points and streaks are Keppnishamur's only — fixed 2026-10-03 (mobile-pass decision 1 (b)).**
   Score and streak accrued in Æfingarhamur too, and the stored score was never reset, so
   Keppnishamur's "Stig" was a lifetime total including practice and `Hæsta stig` always equalled
@@ -295,7 +295,7 @@ the worked steps under the verdict are read by scrolling.
     wrong answer and opened at "Spurning 8" on a return visit. It now counts this run's questions.
   - **The ΔG° grader accepted `0`, half and double** for small ΔG° — see Grading above.
   - **The worked solution disagreed with the grader at |ΔG°| = 1** (`≤ 1` against `< 1`): protein
-    unfolding at 332 K was "JAFNVÆGI" in Skref 3 and "Ekki sjálfgengt" in the feedback. And Könnun
+    unfolding at 332 K was "JAFNVÆGI" in Skref 3 and "Ekki sjálfgengt" in the feedback. And Kanna
     called ΔG = 0 at 500 K "Ekki sjálfgengt — ΔG > 0", at the one temperature its own "Hvað sést?"
     list calls equilibrium. Both now use `getSpontaneity`.
   - **A crossover temperature was shown where there is none.** The game took T = |ΔH°/ΔS°| for
@@ -322,7 +322,7 @@ hvarf`, `Bræðsla ís`, `Próteín (felltur)`, `við háum hita`), spelling (`�
 ## Gerist það af sjálfu sér? (2026-12-25)
 
 The game began at ΔG = ΔH − TΔS and never said why that number decides anything. This is the first
-card on the menu, before Könnun, and it ends where the levels begin. Nothing is graded, and the card
+card on the menu, before Kanna, and it ends where the levels begin. Nothing is graded, and the card
 says `Lokið`. Its reasoning is the book's chapter 16.1 to 16.4.
 
 1. **Hvað gerist ef við bíðum?** Six processes, marked and then shown. Four happen, and among them
@@ -359,7 +359,7 @@ the wrong rules to a counterexample on the page; `sjalfgengi-screen.test.tsx` pl
 
 ## Formerki ΔS (2026-12-25)
 
-A counted practice, after Könnun and before the levels. The levels hand the student ΔS° as a
+A counted practice, after Kanna and before the levels. The levels hand the student ΔS° as a
 number; nothing asked where its sign comes from. The book teaches it: count the moles of gas, then
 look for a solid that melts, dissolves or forms.
 
@@ -402,7 +402,7 @@ spontaneous reaction) and amber right of it (green and red until 2026-12-23), wi
 below. As the temperature slider
 moves, ΔH° stays put and −TΔS° grows, and the crossover temperature is where the two bars are equal
 and opposite. The scale is fixed per reaction over 200–1200 K, so a bar changes length only when its
-value does. It sits under the slider in Könnun, and in a problem once the answer is checked, since
+value does. It sits under the slider in Kanna, and in a problem once the answer is checked, since
 it shows ΔG° itself. Its sum is `calculateDeltaG` (`tug-of-war.test.tsx`). The screen says ΔH° and
 ΔS° are taken as independent of temperature, the plan's P1 note. The worked line's hyphen-minus
 became a minus sign (`ΔG° = ΔH° − TΔS°`).

@@ -3,8 +3,10 @@ import { join } from 'node:path';
 
 import { describe, it, expect } from 'vitest';
 
+import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from '../components/levelConfigs';
 import { REACTIONS, type Reaction } from '../data/reactions';
 import { checkBalance, coefficientsAreReduced } from '../utils/balanceChecker';
+import { NOT_REDUCED, balancedReason } from '../utils/balanceWords';
 
 /**
  * Guards B12 — the game accepted any balanced coefficient set, reduced or not.
@@ -142,14 +144,30 @@ describe('the game states the rule it now enforces', () => {
   const src = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8');
 
   it('tells the student to use the lowest whole numbers', () => {
-    expect(src('components/levelConfigs.tsx')).toMatch(/lægstu heilu tölurnar/);
+    for (const config of [LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG]) {
+      expect(config.instructions, config.title).toMatch(/lægstu heilu töl/);
+    }
   });
 
   it('says what is wrong when the atoms balance but the numbers do not reduce', () => {
     // A bare "Rangt" here would be the worst of both: the student did the
     // chemistry and is told only that they failed.
-    const level = src('components/Level.tsx');
-    expect(level).toMatch(/Atómin standast á/);
-    expect(level).toMatch(/lægstu heilu tölum/);
+    expect(NOT_REDUCED).toMatch(/Atómin standast á/);
+    expect(NOT_REDUCED).toMatch(/lægstu heilu tölum/);
+    expect(src('components/Level.tsx')).toMatch(/NOT_REDUCED/);
+  });
+
+  it('says it in one sentence on every screen that balances an equation', () => {
+    for (const screen of ['Level', 'ReactionKindsScreen', 'FromDescription', 'KannaScreen']) {
+      const code = src(`components/${screen}.tsx`);
+      expect(code, screen).toMatch(/NOT_REDUCED/);
+      expect(code, screen).not.toMatch(/lægstu heilu/);
+    }
+    expect(src('data/vetnisbekkur.ts')).not.toMatch(/lægstu heilu/);
+  });
+
+  it('says why an equation balanced as it stands is right', () => {
+    expect(balancedReason([1, 1, 1])).toMatch(/allir stuðlar séu 1/);
+    expect(balancedReason([2, 1, 2])).toBe('Efnajafnan er stillt.');
   });
 });

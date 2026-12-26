@@ -2,25 +2,43 @@ import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 import { ExtraMark } from './ExtraMark';
 
+/** The kinds of card that mean the same in every game, whatever the card is called. */
+type MenuCardKind = 'kanna' | 'naermynd' | 'aefing' | 'tilraun';
+
 /**
- * Where a card sits on a game's menu. The colour follows the position, so a student
- * meets the same colour at the same place in every game: Nærmynd (or the game's own
- * explore step) amber, then the sections blue, green, purple and orange, whatever
- * each game calls them (Stig 1–3, Kanna/Skilja/Æfa/Beita). Siggi's ruling,
+ * What a card on a game's menu is. A section's colour follows its number, so a student
+ * meets the same colour at the same place in every game: blue, green, purple and orange,
+ * whatever each game calls them (Stig 1–3, Skilja/Æfa/Beita). Siggi's ruling,
  * 2026-11-17: one card look, each game keeps its own section names.
  *
- * Two more sit under the sections (`docs/game-ux-standard.md`, 2026-12-22):
- * `aefing`, practice beside the sections, and `tilraun`, a virtual experiment
- * tied to a class lab. Both are dashed, so they read as apart from the sections.
+ * The four kinds beside the sections carry one colour each (`docs/game-ux-standard.md`,
+ * "What means what"): `kanna`, where the student tries things and finds a rule, and
+ * `naermynd`, what the particles do, are amber and never counted; `aefing`, practice beside
+ * the sections, and `tilraun`, a virtual experiment tied to a class lab, are dashed.
  */
-export type MenuCardTone = 'naermynd' | 1 | 2 | 3 | 4 | 'aefing' | 'tilraun';
+export type MenuCardTone = MenuCardKind | 1 | 2 | 3 | 4;
+
+/**
+ * The word and the icon of each kind. They stand here and nowhere else, so that 🔎 is
+ * Kanna, 🔬 Nærmynd and 🧪 Tilraun in every game, and no other card carries one of the
+ * three (`ux-standard.test.ts`). A practice keeps an icon of its own topic.
+ */
+const KINDS: Record<MenuCardKind, { word: string; icon?: string }> = {
+  kanna: { word: 'Kanna', icon: '🔎' },
+  naermynd: { word: 'Nærmynd', icon: '🔬' },
+  aefing: { word: 'Æfing' },
+  tilraun: { word: 'Tilraun', icon: '🧪' },
+};
+
+const AMBER = {
+  card: 'border-amber-400 bg-amber-50 hover:bg-amber-100',
+  title: 'text-amber-900',
+  subtitle: 'text-amber-800',
+};
 
 const TONES: Record<MenuCardTone, { card: string; title: string; subtitle: string }> = {
-  naermynd: {
-    card: 'border-amber-400 bg-amber-50 hover:bg-amber-100',
-    title: 'text-amber-900',
-    subtitle: 'text-amber-800',
-  },
+  kanna: AMBER,
+  naermynd: AMBER,
   1: {
     card: 'border-blue-400 bg-blue-50 hover:bg-blue-100',
     title: 'text-blue-800',
@@ -55,15 +73,16 @@ const TONES: Record<MenuCardTone, { card: string; title: string; subtitle: strin
 
 export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'title'> {
   tone: MenuCardTone;
-  /** An emoji, shown beside the text and hidden from screen readers. */
-  icon: string;
-  /** "Stig 1: Skilningur", "Kanna", "Nærmynd". */
-  title: ReactNode;
   /**
-   * A small word above the title saying what kind of card this is: `Æfing`,
-   * `Tilraun`. The sections carry none.
+   * An emoji for the topic, shown beside the text and hidden from screen readers. A section
+   * and a practice name one. Kanna, Nærmynd and Tilraun carry their own and take none.
    */
-  eyebrow?: string;
+  icon?: string;
+  /**
+   * "Stig 1: Skilningur", "Kanna", "Tveir kvarðar". A card of a kind whose title does not
+   * name the kind gets the word above it (`Kanna`, `Æfing`, `Tilraun`).
+   */
+  title: ReactNode;
   /** One line under the title. */
   subtitle?: ReactNode;
   /** A sentence or two on what the section does. */
@@ -80,6 +99,11 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
   extra?: boolean;
 }
 
+/** Whether the title already says the kind, as `Kanna`, `1. Kanna` and `Kanna leysni` do. */
+function namesKind(title: ReactNode, word: string): boolean {
+  return typeof title === 'string' && title.split(' ').includes(word);
+}
+
 /**
  * One section of a game's menu, as pH Títrun draws it: a tinted card with a coloured
  * border, an emoji, the title with its result chip, a subtitle and a description.
@@ -89,7 +113,6 @@ export function MenuCard({
   tone,
   icon,
   title,
-  eyebrow,
   subtitle,
   description,
   result,
@@ -99,6 +122,7 @@ export function MenuCard({
   ...button
 }: MenuCardProps) {
   const t = TONES[tone];
+  const kind = typeof tone === 'string' ? KINDS[tone] : undefined;
   return (
     <button
       type={type}
@@ -107,12 +131,12 @@ export function MenuCard({
     >
       <div className="flex items-center gap-3 sm:gap-4">
         <div className="text-3xl sm:text-4xl phone:text-2xl" aria-hidden="true">
-          {icon}
+          {kind?.icon ?? icon}
         </div>
         <div className="flex-1 min-w-0">
-          {eyebrow && (
+          {kind && !namesKind(title, kind.word) && (
             <div className={`text-xs font-semibold uppercase tracking-wide ${t.subtitle}`}>
-              {eyebrow}
+              {kind.word}
             </div>
           )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">

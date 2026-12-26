@@ -76,8 +76,7 @@ export function MenuScreen({
             <div className="space-y-4 phone:space-y-3">
               {/* Kanna and Nærmynd: the Explore phase, before any level. Nothing is graded. */}
               <MenuCard
-                tone="naermynd"
-                icon="🔎"
+                tone="kanna"
                 title="Kanna"
                 subtitle="Finndu gaslögmálin í eigin mælingum"
                 description="Breyttu rúmmáli, mólfjölda og hitastigi, lestu af þrýstimælinum og finndu reglurnar. Ekkert er metið."
@@ -87,7 +86,6 @@ export function MenuScreen({
               />
               <MenuCard
                 tone="naermynd"
-                icon="🔬"
                 title="Nærmynd"
                 subtitle="Strokkur með stimpli"
                 description="Ýttu, hitaðu og bættu gasi við, og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
@@ -120,8 +118,6 @@ export function MenuScreen({
               />
               <MenuCard
                 tone="tilraun"
-                eyebrow="Tilraun"
-                icon="🔥"
                 title={MAGNESIUMBEKKUR_TITLE}
                 subtitle="Verkleg æfing: Upprifjun með athugunum"
                 description="Æfðu þig fyrir tilraunina: magnesíum brennt í gasloga og leyst í saltsýru. Efnajöfnur, oxun og afoxun, mólstyrkur og þynning."
@@ -135,8 +131,6 @@ export function MenuScreen({
               />
               <MenuCard
                 tone="tilraun"
-                eyebrow="Tilraun"
-                icon="🎈"
                 title={BLODRUBEKKUR_TITLE}
                 subtitle="Verkleg æfing: Hlutleysing sýru með gasmyndun"
                 description="Æfðu þig fyrir tilraunina: matarsódi í edik, blaðra á stútinn og CO₂ talið með kjörgaslögmálinu."

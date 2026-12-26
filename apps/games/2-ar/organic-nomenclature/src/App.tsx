@@ -216,7 +216,6 @@ function App() {
                 First the other direction of Stig 2, from a name to the chain. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🧩"
               data-level-card="build"
               onClick={() => open('build')}
@@ -234,7 +233,6 @@ function App() {
                 Here it does. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🔗"
               data-level-card="chain"
               onClick={() => open('chain')}
@@ -252,7 +250,6 @@ function App() {
                 group: each molecule is drawn as lines, and its name is built part by part. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🔤"
               data-level-card="groups"
               onClick={() => open('groups')}
@@ -263,7 +260,6 @@ function App() {
             />
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="⭕"
               data-level-card="rings"
               onClick={() => open('rings')}
@@ -274,7 +270,6 @@ function App() {
             />
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="⛓️"
               data-level-card="bonds"
               onClick={() => open('bonds')}
@@ -285,7 +280,6 @@ function App() {
             />
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🔘"
               data-level-card="benzene"
               onClick={() => open('benzene')}
@@ -299,7 +293,7 @@ function App() {
           <MenuPart id="virknihopar" title="Virknihópar">
             <MenuCard
               tone={3}
-              icon="🔬"
+              icon="⚙️"
               data-level-card="level3"
               onClick={() => open('level3')}
               title={LEVEL3_TITLE}
@@ -312,8 +306,7 @@ function App() {
                 above: the group the name ends on decides the numbering. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
-              icon="🧪"
+              icon="🧴"
               data-level-card="alcohols"
               onClick={() => open('alcohols')}
               title={PRACTICES.alcohols.title}
@@ -323,7 +316,6 @@ function App() {
             />
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🍋"
               data-level-card="acids"
               onClick={() => open('acids')}

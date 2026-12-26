@@ -15,6 +15,7 @@ import { formatDecimal, useArmedAfter, useIsWide, useItemTop, useScreenTop } fro
 
 import { REACTIONS, type Molecule } from '../data/reactions';
 import { checkBalance } from '../utils/balanceChecker';
+import { NOT_REDUCED } from '../utils/balanceWords';
 import { AtomCounter } from './AtomCounter';
 import { EquationEditor } from './EquationEditor';
 import { MoleculeTray, MoleculeUnit } from './MoleculeTray';
@@ -289,8 +290,8 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                   data-item-start
                   className="bg-white rounded-xl shadow-md p-4 text-sm text-warm-800 phone:p-3"
                 >
-                  Stilltu jöfnuna með því að bæta við heilum einingum af efnunum. Fylgstu með
-                  römmunum og atómtöflunni.
+                  Stilltu jöfnuna með því að bæta við heilum sameindum. Fylgstu með römmunum og
+                  atómtöflunni.
                 </div>
               );
               const editor = (
@@ -320,7 +321,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                   {balanced
                     ? 'Nú eru 4 vetnisatóm og 2 súrefnisatóm beggja megin við örina, og engri formúlu var breytt.'
                     : balance.isBalanced
-                      ? 'Atómin standast á, en stuðlarnir eru ekki lægstu heilu tölurnar. Deildu þeim öllum með sömu tölu.'
+                      ? NOT_REDUCED
                       : 'Atómin standast ekki enn á.'}
                 </div>
               );

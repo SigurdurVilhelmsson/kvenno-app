@@ -225,7 +225,6 @@ function App() {
                 nothing in it is graded. */}
             <MenuCard
               tone="naermynd"
-              icon="🔎"
               data-level-card="naermynd"
               onClick={() => setActiveLevel('naermynd')}
               title={NAERMYND_TITLE}
@@ -251,7 +250,6 @@ function App() {
                 2026-12-23), so the card carries the shared mark for it. Stig 3 is taught. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🔋"
               data-level-card="kerspenna"
               onClick={() => setActiveLevel('kerspenna')}
@@ -269,8 +267,6 @@ function App() {
                 done and counts toward nothing. */}
             <MenuCard
               tone="tilraun"
-              eyebrow="Tilraun"
-              icon="🧪"
               data-level-card="malmabekkur"
               onClick={() => setActiveLevel('malmabekkur')}
               title={MALMABEKKUR_TITLE}

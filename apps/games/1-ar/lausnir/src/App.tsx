@@ -52,7 +52,7 @@ type Level = 0 | 1 | 2 | 3;
 type CountedLevel = 0 | 2 | 3;
 
 const LEVELS: Level[] = [0, 1, 2, 3];
-const LEVEL_ICONS = { 1: '🧪', 2: '🤔', 3: '📐' } as const;
+const LEVEL_ICONS = { 1: '💧', 2: '🤔', 3: '📐' } as const;
 /** The menu cards of Stig 1 to 3: the name, the line under it and the longer line. */
 const LEVEL_TEXT = {
   1: {
@@ -165,7 +165,6 @@ function App() {
                   it is graded or stored. */}
               <MenuCard
                 tone="naermynd"
-                icon="🔬"
                 data-level-card="naermynd"
                 onClick={() => setScreen('naermynd')}
                 title="Nærmynd"
@@ -194,8 +193,7 @@ function App() {
                       graded, so it shows `Lokið`. */}
                   {level === 2 && (
                     <MenuCard
-                      tone="naermynd"
-                      icon="🌡️"
+                      tone="kanna"
                       data-level-card="kannaleysni"
                       onClick={() => setScreen('kannaleysni')}
                       title={KANNA_LEYSNI_TITLE}
@@ -220,8 +218,6 @@ function App() {
                   it is never marked done. */}
               <MenuCard
                 tone="tilraun"
-                eyebrow="Tilraun"
-                icon="⚗️"
                 data-level-card="lausnabekkur"
                 onClick={() => setScreen('lausnabekkur')}
                 title={LAUSNABEKKUR_TITLE}

@@ -1,6 +1,10 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { PROBLEMS } from '../data';
+import { toggleSign } from '../utils/sign';
+import { calculateDeltaG } from '../utils/thermo-calculations';
 import {
   answer,
   answerRight,
@@ -21,10 +25,6 @@ import {
   type,
   verdictGroup,
 } from './play';
-import App from '../App';
-import { PROBLEMS } from '../data';
-import { toggleSign } from '../utils/sign';
-import { calculateDeltaG } from '../utils/thermo-calculations';
 
 /**
  * What it takes to play this game on a phone, beyond layout.
@@ -155,7 +155,7 @@ describe('each screen opens at its top', () => {
     press(container, '← Til baka');
     expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
-    for (const card of [/Könnun/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
+    for (const card of [/ΔG breytist með hitastigi/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
       scrollTo().mockClear();
       press(container, card);
       expect(scrollTo(), String(card)).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
@@ -168,7 +168,12 @@ describe('each screen opens at its top', () => {
     // The header's link and the visible one under the menu's chapter line.
     expect(within(container).getAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(2);
     expect(container.querySelector('header')).not.toBeNull();
-    for (const card of [/Stig 1: Auðvelt/, /Könnun/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
+    for (const card of [
+      /Stig 1: Auðvelt/,
+      /ΔG breytist með hitastigi/,
+      /ΔG° og K/,
+      'Byrja keppni: Stig 2',
+    ]) {
       press(container, card);
       expect(container.querySelector('header'), String(card)).toBeNull();
       expect(has(container, '← Til baka'), String(card)).toBe(true);

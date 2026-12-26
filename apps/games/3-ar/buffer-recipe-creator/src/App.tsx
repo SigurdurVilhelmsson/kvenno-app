@@ -232,7 +232,6 @@ function App() {
                 {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
                 <MenuCard
                   tone="naermynd"
-                  icon="🔬"
                   title="Nærmynd"
                   subtitle="Stuðpúði og vatn, skref fyrir skref"
                   description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla, og hvenær hann þrýtur."
@@ -242,8 +241,7 @@ function App() {
                     with one. A practice with a count of its own, and none of the three stig. */}
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
-                  icon="🧪"
+                  icon="❓"
                   title={SORT_TITLE}
                   subtitle={SORT_SUBTITLE}
                   result={practiceResult('sort')}
@@ -284,7 +282,6 @@ function App() {
                     last. A practice with a count of its own. */}
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
                   icon="📋"
                   title={ORDER_TITLE}
                   subtitle={ORDER_SUBTITLE}

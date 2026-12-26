@@ -17,7 +17,6 @@ import {
   AT,
   BALANCED,
   LABS,
-  NOT_REDUCED,
   PREDICTION,
   RECORD,
   RESULT_LINE,
@@ -35,6 +34,7 @@ import {
   type SeveralItem,
 } from '../data/vetnisbekkur';
 import { checkBalance } from '../utils/balanceChecker';
+import { NOT_REDUCED } from '../utils/balanceWords';
 import { written } from '../utils/vetnisbekkur';
 
 beforeEach(() => {
@@ -78,6 +78,15 @@ const lines = () =>
       ).getByRole('cell').textContent
   );
 const EMPTY = RECORD.map(() => '·');
+/** The keys of the lines marked as the ones being written. */
+const marked = () => {
+  const current = [...record().querySelectorAll('tr[aria-current]')].map(
+    (row) => within(row as HTMLElement).getByRole('rowheader').textContent ?? ''
+  );
+  return RECORD.filter(({ label }) => current.some((text) => text.startsWith(label))).map(
+    ({ key }) => key
+  );
+};
 /** The Mæliblað with the lines named filled in. */
 const filled = (...keys: string[]) =>
   RECORD.map(({ key, value }) => (keys.includes(key) ? value : '·'));
@@ -208,7 +217,9 @@ describe('Vetnistilraunin on screen', () => {
     const before = ['rodin', 'jafna', 'hvarfefni', 'myndefni', 'jonir', 'malmur'];
     expect(lines()).toEqual(filled(...before));
 
-    // The pop is written when it is heard, before the flame's equation is asked for.
+    // The pop is written when it is heard, before the flame's equation is asked for. The line
+    // marked is the one being written: the match's first, then the equation's.
+    expect(marked()).toEqual(['glasB']);
     const acts = LABS.eldspyta.actions;
     acts.slice(0, -1).forEach(() => {
       settle();
@@ -218,6 +229,7 @@ describe('Vetnistilraunin on screen', () => {
     settle();
     fireEvent.click(action()!);
     expect(lines()).toEqual(filled(...before, 'glasB'));
+    expect(marked()).toEqual(['bruni']);
     setRight(equation('bruni'));
     press('Athuga');
     expect(lines()).toEqual(filled(...before, 'glasB', 'bruni'));
@@ -319,7 +331,7 @@ describe('the two equations', () => {
     expect(ones.isBalanced).toBe(false);
     expect(verdict().textContent).toContain('Rangt');
     expect(verdict().textContent).not.toContain(written(entry.equation));
-    expect(verdict().textContent).not.toContain('Réttir stuðlar');
+    expect(verdict().textContent).not.toContain('Rétt jafna');
     expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
     // Focus is on the verdict, never on Næsta.
@@ -345,7 +357,7 @@ describe('the two equations', () => {
     press('Reyna aftur');
     raise('Mg');
     press('Athuga');
-    expect(verdict().textContent).toContain(`Réttir stuðlar eru: ${written(entry.equation)}.`);
+    expect(verdict().textContent).toContain(`Rétt jafna: ${written(entry.equation)}`);
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     forward('jafna');
 

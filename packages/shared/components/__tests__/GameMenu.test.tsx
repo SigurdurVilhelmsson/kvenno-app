@@ -32,18 +32,16 @@ describe('MenuCard', () => {
     expect(screen.getByText('✓ 6 af 8 rétt')).toBeTruthy();
   });
 
-  it('keeps one colour per position, whatever the game calls the section', () => {
+  it('keeps one colour per number, whatever the game calls the section', () => {
     render(
       <>
-        <MenuCard tone="naermynd" icon="🔬" title="Nærmynd" />
-        <MenuCard tone={1} icon="🔍" title="1. Kanna" />
-        <MenuCard tone={1} icon="📈" title="Stig 1: Skilningur" />
+        <MenuCard tone={2} icon="💡" title="2. Skilja" />
+        <MenuCard tone={2} icon="📐" title="Stig 2: Útreikningar" />
       </>
     );
-    const [naermynd, kanna, stig1] = screen.getAllByRole('button');
-    expect(naermynd.className).toContain('border-amber-400');
-    expect(kanna.className).toContain('border-blue-400');
-    expect(stig1.className).toBe(kanna.className);
+    const [skilja, stig2] = screen.getAllByRole('button');
+    expect(skilja.className).toContain('border-green-400');
+    expect(stig2.className).toBe(skilja.className);
   });
 });
 
@@ -129,21 +127,53 @@ describe('MenuProgress', () => {
   });
 });
 
-describe('MenuCard kinds beside the sections', () => {
-  it('marks a practice and an experiment with an eyebrow and a dashed border', () => {
+describe('the four kinds of card beside the sections', () => {
+  it('draws Kanna and Nærmynd amber, each with its own icon, in every game', () => {
     render(
       <>
-        <MenuCard tone="aefing" eyebrow="Æfing" icon="✏️" title="Tegundir efnahvarfa" />
-        <MenuCard tone="tilraun" eyebrow="Tilraun" icon="⚗️" title="Mælitilraunin" />
+        <MenuCard tone="kanna" title="1. Kanna" />
+        <MenuCard tone="naermynd" title="Nærmynd" />
+        <MenuCard tone={1} icon="📈" title="Stig 1: Skilningur" />
+      </>
+    );
+    const [kanna, naermynd, stig1] = screen.getAllByRole('button');
+    expect(kanna.textContent).toBe('🔎1. Kanna');
+    expect(naermynd.textContent).toBe('🔬Nærmynd');
+    expect(kanna.className).toContain('border-amber-400');
+    expect(naermynd.className).toBe(kanna.className);
+    expect(stig1.className).toContain('border-blue-400');
+  });
+
+  it('writes the kind above a title that does not name it, and nowhere else', () => {
+    render(
+      <>
+        <MenuCard tone="kanna" title="Tveir kvarðar" />
+        <MenuCard tone="kanna" title="Kanna leysni" />
+        <MenuCard tone="aefing" icon="✏️" title="Tegundir efnahvarfa" />
+        <MenuCard tone="tilraun" title="Mælitilraunin" />
         <MenuCard tone={1} icon="📈" title="Stig 1" />
       </>
     );
-    const practice = screen.getByRole('button', { name: /Tegundir efnahvarfa/ });
-    const lab = screen.getByRole('button', { name: /Mælitilraunin/ });
-    expect(practice.textContent).toContain('Æfing');
-    expect(lab.textContent).toContain('Tilraun');
+    expect(screen.getAllByRole('button').map((card) => card.textContent)).toEqual([
+      '🔎KannaTveir kvarðar',
+      '🔎Kanna leysni',
+      '✏️ÆfingTegundir efnahvarfa',
+      '🧪TilraunMælitilraunin',
+      '📈Stig 1',
+    ]);
+  });
+
+  it('marks a practice and an experiment with a dashed border', () => {
+    render(
+      <>
+        <MenuCard tone="aefing" icon="✏️" title="Tegundir efnahvarfa" />
+        <MenuCard tone="tilraun" title="Mælitilraunin" />
+        <MenuCard tone={1} icon="📈" title="Stig 1" />
+      </>
+    );
+    const [practice, lab, stig1] = screen.getAllByRole('button');
     expect(practice.className).toContain('border-dashed');
     expect(lab.className).toContain('border-dashed');
-    expect(screen.getByRole('button', { name: /Stig 1/ }).className).not.toContain('border-dashed');
+    expect(stig1.className).not.toContain('border-dashed');
   });
 });

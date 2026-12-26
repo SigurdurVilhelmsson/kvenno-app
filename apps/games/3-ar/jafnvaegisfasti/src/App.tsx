@@ -22,21 +22,27 @@ interface Progress {
   results?: Partial<Record<Counted, { correct: number; total: number }>>;
 }
 
-const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
+const PHASES: {
+  id: Screen;
+  number: string;
+  name: string;
+  description: string;
+  tone: MenuCardTone;
+  icon?: string;
+}[] = [
   {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
     description: 'Fjórar ólíkar blöndur af sama hvarfi. Hvar enda þær?',
-
-    icon: '🔍',
+    tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
     description: 'Stæðan, föstu efnin sem detta út, Kc á móti Kp, og Q.',
-
+    tone: 2,
     icon: '💡',
   },
   {
@@ -44,7 +50,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '3',
     name: 'Æfa',
     description: 'Skrifa stæðuna, spá fyrir um stefnu, breyta Kc í Kp, tengja jafnvægi saman.',
-
+    tone: 3,
     icon: '✏️',
   },
   {
@@ -52,7 +58,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '4',
     name: 'Beita',
     description: 'ICE-töflur í styrkjum og í hlutþrýstingi — og dæmi þar sem nálgunin dugar ekki.',
-
+    tone: 4,
     icon: '🎯',
   },
 ];
@@ -162,7 +168,6 @@ function App() {
                   and never marked done; nothing in it is graded. */}
               <MenuCard
                 tone="naermynd"
-                icon="🔬"
                 title="Nærmynd"
                 subtitle="Sjáðu sameindirnar: ein blanda úr hvarfefnum, önnur úr myndefnum, og Q sem stefnir á K í báðum."
                 className="mb-4 phone:mb-3"
@@ -170,10 +175,10 @@ function App() {
               />
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {PHASES.map((phase, index) => (
+                {PHASES.map((phase) => (
                   <MenuCard
                     key={phase.id}
-                    tone={(index + 1) as MenuCardTone}
+                    tone={phase.tone}
                     icon={phase.icon}
                     title={`${phase.number}. ${phase.name}`}
                     subtitle={phase.description}

@@ -134,9 +134,7 @@ function App() {
               <div className="space-y-4 phone:space-y-3">
                 {/* The opening: where a conversion factor comes from (review-queue C76). */}
                 <MenuCard
-                  tone="naermynd"
-                  eyebrow="Kanna"
-                  icon="📏"
+                  tone="kanna"
                   data-level-card="kvardar"
                   onClick={() => setScreen('kvardar')}
                   title={KVARDAR_TITLE}
@@ -167,7 +165,6 @@ function App() {
                 {/* Beside Stig 1, whose factor it uses, and before the levels that calculate. */}
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
                   icon="⚖️"
                   data-level-card="staerd"
                   onClick={() => setScreen('staerd')}
@@ -202,7 +199,6 @@ function App() {
                     temperature is the one conversion that is not a factor. */}
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
                   icon="🧊"
                   data-level-card="temperature"
                   onClick={() => setScreen('temperature')}
@@ -216,7 +212,6 @@ function App() {
                 />
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
                   icon="🎯"
                   data-level-card="accuracy"
                   onClick={() => setScreen('accuracy')}
@@ -232,8 +227,6 @@ function App() {
                 {/* The bench for the class lab Tilraun 1 — Eðlismassi (spring course). */}
                 <MenuCard
                   tone="tilraun"
-                  eyebrow="Tilraun"
-                  icon="🧪"
                   data-level-card="maelibekkur"
                   onClick={() => setScreen('maelibekkur')}
                   title={MAELIBEKKUR_TITLE}

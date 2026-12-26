@@ -214,6 +214,60 @@ describe('an aligned game is built from the shared parts', () => {
 });
 
 /**
+ * What means what (docs/game-ux-standard.md, 2026-12-26). `MenuCard` carries the word and the
+ * icon of Kanna, Nærmynd and Tilraun, so the three mean one thing on every menu. Until then 🔬
+ * was Nærmynd in some games and Stig 3 in others, 🔎 stood for both Kanna and Nærmynd, and 🧪
+ * marked a lab, a section on acids and a practice.
+ */
+const RESERVED_ICON = /🔎|🔍|🔬|🧪|⚗/u;
+
+/** The files a game's menu is written in: its cards, and the lists the cards are made from. */
+const menuFiles = (game: string): string[] =>
+  ['App.tsx', 'components/MenuScreen.tsx', 'data/levels.ts', 'levels.ts']
+    .map((file) => join(gamesRoot, game, 'src', file))
+    .filter((file) => existsSync(file));
+
+/** The opening tag of every `MenuCard` in a file, props and all. */
+function menuCardTags(text: string): string[] {
+  const found: string[] = [];
+  for (
+    let from = text.indexOf('<MenuCard');
+    from >= 0;
+    from = text.indexOf('<MenuCard', from + 1)
+  ) {
+    let depth = 0;
+    for (let at = from; at < text.length; at++) {
+      if (text[at] === '{') depth++;
+      else if (text[at] === '}') depth--;
+      else if (text[at] === '>' && depth === 0 && text[at - 1] !== '=') {
+        found.push(text.slice(from, at + 1));
+        break;
+      }
+    }
+  }
+  return found;
+}
+
+describe('a card means the same on every menu', () => {
+  it.each(ALIGNED)('%s: 🔎, 🔬 and 🧪 come from MenuCard alone', (game) => {
+    const files = menuFiles(game);
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.flatMap((file) => hits(file, RESERVED_ICON))).toEqual([]);
+  });
+
+  it.each(ALIGNED)('%s: Kanna, Nærmynd and Tilraun take no icon of the game’s own', (game) => {
+    const tags = menuFiles(game).flatMap((file) =>
+      menuCardTags(withoutComments(readFileSync(file, 'utf8')))
+    );
+    expect(tags.length).toBeGreaterThan(0);
+    const kinds = tags.filter((tag) => /tone="(kanna|naermynd|tilraun)"/.test(tag));
+    expect(kinds.filter((tag) => /\bicon=/.test(tag))).toEqual([]);
+    // And no card writes the kind's word over its title itself.
+    expect(tags.filter((tag) => /\beyebrow=/.test(tag))).toEqual([]);
+  });
+});
+
+/**
  * A class the shared `OptionList` sets on an option itself: alignment, size and weight (and
  * `justify-*`, which does nothing there, since the label fills the option). Handed in through
  * `optionClassName`, such a class loses: of two classes that set one property the later one in

@@ -159,10 +159,10 @@ export function optionsOf({ kind, sides }: JafnaMyndItem): JafnaMyndOption[] {
   ];
 }
 
-const termText = ({ formula, count }: Term) => (count === 1 ? formula : `${count} ${formula}`);
+const termText = ({ formula, count }: Term) => (count === 1 ? formula : `${count}${formula}`);
 const sideText = (terms: Term[]) => terms.map(termText).join(' + ');
 
-/** As a chemist writes it: `N₂ + 3 H₂ → 2 NH₃`, or `3 H₂` for one substance. */
+/** As a chemist writes it: `N₂ + 3H₂ → 2NH₃`, or `3H₂` for one substance. */
 export const writtenAs = ({ left, right }: Sides) =>
   right.length === 0 ? sideText(left) : `${sideText(left)} → ${sideText(right)}`;
 
@@ -249,6 +249,14 @@ export function slipText({ kind }: JafnaMyndItem, { sides, slip }: JafnaMyndOpti
     : `Myndin sem þú valdir sýnir {${writtenAs(sides)}}. ${SLIP_TEXT[slip].picture}`;
 }
 
+/** The same under a second wrong try, after the answer: the drawing of it is not repeated. */
+export function pickedText({ kind }: JafnaMyndItem, { sides, slip }: JafnaMyndOption): string {
+  if (slip === null) return '';
+  return kind === 'toEquation'
+    ? `Þú valdir {${writtenAs(sides)}}. ${SLIP_TEXT[slip].equation}`
+    : `Myndin sem þú valdir sýnir {${writtenAs(sides)}}. ${SLIP_TEXT[slip].picture}`;
+}
+
 /** Why the right one is right. */
 export function whyText({ kind, sides }: JafnaMyndItem): string {
   if (kind === 'term') {
@@ -272,7 +280,7 @@ export const TEACH = {
   ],
   exampleHeading: 'Dæmi',
   example: { left: [t(3, 'CO₂')], right: [] } as Sides,
-  exampleText: '{3 CO₂} eru þrjár sameindir og í hverri eru {1 C} og {2 O}.',
+  exampleText: '{3CO₂} eru þrjár sameindir og í hverri eru {1 C} og {2 O}.',
 };
 
 export const PICK = { picture: 'Veldu mynd', equation: 'Veldu jöfnu' };

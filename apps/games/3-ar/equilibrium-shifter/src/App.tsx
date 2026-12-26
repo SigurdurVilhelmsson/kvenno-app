@@ -6,10 +6,9 @@ import {
   FadePresence,
   MenuCard,
   MenuProgress,
-  PhoneDisclosure,
   MoreGamesLink,
 } from '@shared/components';
-import { useProgress, useAccessibility, useGameProgress } from '@shared/hooks';
+import { useProgress, useGameProgress } from '@shared/hooks';
 import { focusTarget, isPhone, revealTop, revealSpan } from '@shared/utils';
 
 import { GameScreen } from './components/GameScreen';
@@ -61,8 +60,6 @@ function App() {
       levelProgress: {},
     },
   });
-
-  const { settings, toggleHighContrast, setTextSize } = useAccessibility();
 
   const [screen, setScreen] = useState<Screen>('menu');
   const [gameMode, setGameMode] = useState<GameMode>('learning');
@@ -170,18 +167,15 @@ function App() {
     screenSeenRef.current = screen;
     const id = window.setTimeout(() => {
       if (isPhone()) return;
-      const instant = settings.reducedMotion;
       if (screen === 'menu') {
         const top = menuTopRef.current?.getBoundingClientRect().top ?? 0;
-        if (top < 0)
-          revealTop(pageTopRef.current, { anyWidth: true, always: true, gap: 0, instant });
+        if (top < 0) revealTop(pageTopRef.current, { anyWidth: true, always: true, gap: 0 });
       } else {
         const top = screen === 'game' ? gameTopRef.current : labTopRef.current;
-        revealTop(top, { anyWidth: true, instant });
+        revealTop(top, { anyWidth: true });
       }
     }, SCREEN_FADE_MS + 20);
     return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: only a new screen moves the page
   }, [screen]);
 
   const startGame = (mode: GameMode) => {
@@ -245,8 +239,6 @@ function App() {
           <MenuCard
             ref={labCardRef}
             tone="tilraun"
-            eyebrow="Tilraun"
-            icon="🧪"
             title={JAFNVAEGISBEKKUR_TITLE}
             subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
             description="Æfðu þig fyrir tilraunina: járn(III)jónir og þíósýanatjónir í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
@@ -352,9 +344,7 @@ function App() {
       {screen === 'menu' && (
         <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Jafnvægisstjóri" />
       )}
-      <div
-        className={`min-h-screen ${settings.highContrast ? 'high-contrast' : ''} ${settings.reducedMotion ? 'reduced-motion' : ''}`}
-      >
+      <div className="min-h-screen">
         {/* Accessibility Skip Link */}
         <a href="#main-content" className="skip-link">
           Fara beint í efni
@@ -383,44 +373,6 @@ function App() {
               <Jafnvaegisbekkur key={runId} onBack={goToMenu} onComplete={recordLab} />
             </div>
           </FadePresence>
-
-          {/* Accessibility Menu: settings, not part of the game, so it sits below it and on a
-              phone it starts closed under its own heading (design P9). */}
-          <PhoneDisclosure
-            summary="Aðgengisval"
-            className="bg-white rounded-lg shadow-xs p-4 mt-6 max-w-3xl mx-auto phone:p-1 phone:mt-3"
-            buttonClassName="text-sm text-warm-700 border-transparent"
-          >
-            <h2 className="text-sm font-semibold text-warm-700 mb-3 phone:sr-only">Aðgengisval</h2>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 sm:gap-4">
-              {/* On touch the whole label is a 44 px row and the box is 24 px;
-                  the pointer-coarse variants leave the desktop panel as it was. */}
-              <label className="flex items-center gap-2 pointer-coarse:min-h-11">
-                <input
-                  type="checkbox"
-                  checked={settings.highContrast}
-                  onChange={toggleHighContrast}
-                  className="rounded shrink-0 pointer-coarse:h-6 pointer-coarse:w-6"
-                />
-                <span className="text-sm">Há birtuskil</span>
-              </label>
-
-              <div className="flex items-center gap-2">
-                <span className="text-sm" data-a11y-note>
-                  Leturstærð:
-                </span>
-                <select
-                  value={settings.textSize}
-                  onChange={(e) => setTextSize(e.target.value as 'small' | 'medium' | 'large')}
-                  className="text-sm border rounded px-2 py-1 pointer-coarse:min-h-11"
-                >
-                  <option value="small">Lítil</option>
-                  <option value="medium">Miðlungs</option>
-                  <option value="large">Stór</option>
-                </select>
-              </div>
-            </div>
-          </PhoneDisclosure>
         </main>
       </div>
     </div>

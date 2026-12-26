@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { REACTIONS } from '../data/reactions';
+import { REACTIONS, type Molecule } from '../data/reactions';
 import { checkBalance, diagnoseMisconception } from '../utils/balanceChecker';
 
 /**
@@ -85,7 +85,31 @@ describe('diagnoseMisconception', () => {
         /Lágstöfunum \(litlu tölunum\) má aldrei breyta: þeir segja/
       );
       expect(message, `reaction ${reaction.id}`).not.toMatch(/vísit[aö]l/i);
+      // The example is a substance of this equation, with a number it does not have there.
+      const [, times, formula] = message!.match(/: í (\d)(\S+) eru \d/)!;
+      const shown = [...reaction.reactants, ...reaction.products].find(
+        (m) => m.formula === formula
+      );
+      expect(shown, `reaction ${reaction.id}: ${formula}`).toBeDefined();
+      expect(Number(times), `reaction ${reaction.id}`).not.toBe(shown!.coefficient);
     }
+  });
+
+  it('counts the atoms of its example, without the state a described equation carries', () => {
+    const ammonia: Molecule[] = [
+      { formula: 'N₂(g)', elements: { N: 2 }, coefficient: 1 },
+      { formula: 'H₂(g)', elements: { H: 2 }, coefficient: 3 },
+    ];
+    const product: Molecule[] = [{ formula: 'NH₃(g)', elements: { N: 1, H: 3 }, coefficient: 2 }];
+    expect(
+      diagnoseMisconception(
+        ammonia,
+        product,
+        [1, 1],
+        [1],
+        checkBalance(ammonia, product, [1, 1], [1])
+      )
+    ).toContain('í 3NH₃ eru 3 N og 9 H.');
   });
 
   it('notices when only one side has been balanced', () => {
@@ -156,7 +180,7 @@ describe('diagnoseMisconception', () => {
         reactants,
         combustion!.products.map((m) => m.coefficient)
       )
-    ).toMatch(/Súrefni \(O\) kemur fyrir í fleiri en einni sameind/);
+    ).toMatch(/Súrefni \(O\) kemur fyrir í fleiri en einu efni/);
   });
 
   it('is silent rather than guessing', () => {

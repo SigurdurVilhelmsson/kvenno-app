@@ -63,7 +63,7 @@ const LEVELS: {
   {
     level: 1,
     mode: 'level1',
-    icon: '🔍',
+    icon: '📍',
     title: 'Stig 1: Þekkja frumefni',
     description: 'Finndu frumefni í lotukerfinu og þekktu tákn þeirra',
   },
@@ -209,9 +209,7 @@ function App() {
         <div className="space-y-4 phone:space-y-3">
           {/* What an atom's three counts do, before the table that is ordered by one of them. */}
           <MenuCard
-            tone="naermynd"
-            eyebrow={CARDS.atomsmidja.eyebrow}
-            icon="⚛️"
+            tone="kanna"
             data-level-card="atom"
             onClick={() => setMode('atom')}
             title={ATOMSMIDJA_TITLE}
@@ -220,7 +218,6 @@ function App() {
           />
           <MenuCard
             tone="aefing"
-            eyebrow={CARDS.pontun.eyebrow}
             icon="🧩"
             data-level-card="pontun"
             onClick={() => setMode('pontun')}
@@ -234,9 +231,7 @@ function App() {
           />
           {/* How the table came to have its shape, before the levels that read it. */}
           <MenuCard
-            tone="naermynd"
-            eyebrow={MYNSTRID_CARD.eyebrow}
-            icon="🗂️"
+            tone="kanna"
             data-level-card="mynstur"
             onClick={() => setMode('mynstur')}
             title={MYNSTRID_TITLE}
@@ -258,8 +253,6 @@ function App() {
           {/* The class lab of the autumn course: after the levels, which teach what it uses. */}
           <MenuCard
             tone="tilraun"
-            eyebrow="Tilraun"
-            icon="⚗️"
             data-level-card="frumefni"
             onClick={() => setMode('frumefni')}
             title={FRUMEFNABEKKUR_TITLE}

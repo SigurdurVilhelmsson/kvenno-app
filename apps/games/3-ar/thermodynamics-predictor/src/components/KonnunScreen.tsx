@@ -8,7 +8,7 @@ import { getSpontaneity } from '../utils/thermo-calculations';
 import { TugOfWar } from './TugOfWar';
 
 /**
- * Könnun — the warm-up before any level. Nothing in it is graded.
+ * Kanna — the warm-up before any level. Nothing in it is graded.
  *
  * One made-up reaction that gives off heat while its entropy falls: ΔH° = −100 kJ/mól and
  * ΔS° = −200 J/(mól·K), so the two terms pull against each other and change places at 500 K.
@@ -193,7 +193,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <SectionBar title="Könnun" onBack={onBack} />
+      <SectionBar title="Kanna" onBack={onBack} />
 
       <div className="space-y-4 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
         <h2 className="text-xl font-bold text-warm-900 phone:text-lg">

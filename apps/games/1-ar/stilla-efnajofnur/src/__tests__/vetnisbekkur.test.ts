@@ -16,7 +16,6 @@ import {
   AT,
   BALANCED,
   LABS,
-  NOT_REDUCED,
   PICTURE,
   PREDICTION,
   RECORD,
@@ -39,6 +38,7 @@ import {
   type SeveralItem,
 } from '../data/vetnisbekkur';
 import { checkBalance } from '../utils/balanceChecker';
+import { NOT_REDUCED } from '../utils/balanceWords';
 import {
   BURNING,
   COUPLES,
@@ -115,9 +115,9 @@ describe('the row of metals', () => {
 describe('the two equations', () => {
   it('balances tube A and the flame in the lowest whole numbers', () => {
     expect(coefficientsOf(balance(IN_TUBE_A))).toEqual([1, 2, 1, 1]);
-    expect(written(balance(IN_TUBE_A))).toBe('Mg + 2 HCl → MgCl₂ + H₂');
+    expect(written(balance(IN_TUBE_A))).toBe('Mg + 2HCl → MgCl₂ + H₂');
     expect(coefficientsOf(balance(BURNING))).toEqual([2, 1, 2]);
-    expect(written(balance(BURNING))).toBe('2 H₂ + O₂ → 2 H₂O');
+    expect(written(balance(BURNING))).toBe('2H₂ + O₂ → 2H₂O');
   });
 
   it('agrees with the checker that grades the student', () => {
@@ -274,7 +274,7 @@ describe('a first wrong verdict', () => {
     expect(severalReason(item, new Set(['Zn', 'Fe']), false)).toBe(item.answer);
   });
 
-  it('on an equation counts the student’s own atoms, and prints the coefficients only at the end', () => {
+  it('on an equation counts the student’s own atoms and never prints the coefficients', () => {
     for (const item of equations) {
       const { reactants, products } = item.equation;
       const ones = checkBalance(
@@ -284,13 +284,9 @@ describe('a first wrong verdict', () => {
         products.map(() => 1)
       );
       expect(ones.isBalanced).toBe(false);
-      const first = balanceReason(item, ones, false);
+      const first = balanceReason(ones);
       expect(first).not.toBe('');
       expect(first).not.toContain(written(item.equation));
-      expect(first).not.toContain('Réttir stuðlar');
-      expect(balanceReason(item, ones, true)).toContain(
-        `Réttir stuðlar eru: ${written(item.equation)}.`
-      );
 
       const doubled = checkBalance(
         reactants,
@@ -300,7 +296,7 @@ describe('a first wrong verdict', () => {
       );
       expect(doubled.isBalanced).toBe(true);
       expect(doubled.isReduced).toBe(false);
-      expect(balanceReason(item, doubled, false)).toBe(NOT_REDUCED);
+      expect(balanceReason(doubled)).toBe(NOT_REDUCED);
 
       const right = checkBalance(
         reactants,
@@ -308,7 +304,7 @@ describe('a first wrong verdict', () => {
         reactants.map((m) => m.coefficient),
         products.map((m) => m.coefficient)
       );
-      expect(balanceReason(item, right, false)).toBe(BALANCED);
+      expect(balanceReason(right)).toBe(BALANCED);
     }
   });
 });
@@ -327,7 +323,7 @@ describe('the Mæliblað', () => {
   it('writes both equations as the worksheet does', () => {
     const value = (key: string) => RECORD.find((line) => line.key === key)!.value;
     expect(value('jafna')).toBe('Mg(s) + 2HCl(aq) → MgCl₂(aq) + H₂(g)');
-    expect(value('bruni')).toBe('2 H₂ + O₂ → 2 H₂O');
+    expect(value('bruni')).toBe('2H₂ + O₂ → 2H₂O');
     expect(value('rodin')).toBe('Sink og járn');
   });
 });

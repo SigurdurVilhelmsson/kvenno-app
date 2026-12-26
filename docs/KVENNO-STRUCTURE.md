@@ -936,7 +936,7 @@ The `packages/shared/hooks/` directory provides reusable hooks used across all g
 
 - **`useGameProgress`** - Tracks game state (score, attempts, current question) with localStorage persistence
 - **`useAchievements`** - Achievement/badge system for games (unlock conditions, persistent state). _No game imports it as of Aug 2026 — dormant since the April restructure (the only references in `apps/` are `vi.mock` stubs in `1-ar/dimensional-analysis/src/__tests__/a11y.test.tsx`)._
-- **`useAccessibility`** - Accessibility features (reduced motion, font size, high contrast preferences)
+- **`useAccessibility`** - Accessibility features (reduced motion, font size, high contrast preferences). _No game imports it since 2026-12-26, when Jafnvægisstjóri's settings panel was removed._
 - **`useProgress`** - Generic progress tracking hook
 
 Graphics/animation hooks (in `packages/shared/components/`):

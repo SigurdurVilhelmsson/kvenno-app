@@ -549,6 +549,15 @@ three kinds of screen, the words on every button, the colours and the order on t
 shared parts in `packages/shared/components/Practice/` build them:
 
 - `MenuCard` (menu), `SectionBar` (every section screen), `ResultScreen` (`N af M rétt`).
+  A card's `tone` says what it is: `kanna`, `naermynd`, `aefing`, `tilraun` or the section's number.
+  `MenuCard` itself writes the kind's word and the icon of three of them (🔎 Kanna, 🔬 Nærmynd,
+  🧪 Tilraun), so a game passes no `eyebrow`, and an `icon` only for a section or a practice
+  (2026-12-26).
+- **What means what** (clarity review, Siggi, 2026-12-26): the standard has one table for the cards,
+  the colours of particles and quantities, and how things are written (`2H₂O`, no space), and five
+  questions to ask of every screen before it ships. `InfoBox` is the box on an explanation page:
+  plain, blue `Mundu` or amber `Athugaðu`, and no other colour. The menus follow it; the games'
+  insides are brought to it one at a time (`docs/REVIEW-QUEUE.md` C84 names those done).
   `MenuCard extra` draws the mark `Ítarefni` (`ExtraMark`; the word is `EXTRA_LABEL`, one constant)
   on a section the course does not teach, and `ExtraMark` stands beside the heading of such an item
   inside a section. A marked card counts as any other. Marked items inside a counted section are
