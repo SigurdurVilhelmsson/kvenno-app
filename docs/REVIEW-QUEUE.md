@@ -8931,6 +8931,7 @@ with them, all drafts:
 - [ ] **VSEPR-rúmfræði:** `Á blaði` and `Sameindin sjálf`, `4 tengi` and `2 tengi og 2 stök pör`,
       `Slökkt á rafsviðinu` and `Kveikt á rafsviðinu`, `snýr sér` and `snýr sér ekki`. The angle
       drawing in Stig 2 says `Stök pör minnka hornið frá fullkominni röðun`.
+      The field card's text names the two substances and leaves their formulas to the picture.
 - [ ] **Rafeindabygging:** `Kjarni`, `Rafeind`, `Rafeind í 2p`, `1. rafeind` to `4. rafeind`,
       `Fyrsta jónunarorka`, `Önnur jónunarorka` and `Jónunarorka (kJ/mól)`. Where the electrons lie is
       a haze until the student has said.
@@ -8940,6 +8941,7 @@ with them, all drafts:
       sentence that said how long the first line took, since the picture says it.
 - [ ] **Sýrufastinn, Sýrur, basar og pH:** `Í hvoru glasi eru 25,0 mL af 0,10 M sýru.`,
       `Saltsýra, pH 1,00` and `? mL NaOH`.
+      The first question on dilution ends `Hvað gerist með pH?`, one word shorter.
 - [ ] **Lausnir, Stig 1 and Lausnatilraunin:** `10 fleiri eindir`,
       `Hver kúla stendur fyrir jafnmörg mól af saltinu.` and
       `Í henni er jafnmikið salt og áður, dreift um alla lausnina.`
