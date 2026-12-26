@@ -22,10 +22,15 @@ import {
   ballCss,
   darker,
   flaskHalf,
+  haze,
+  isMoleculeName,
   lighter,
   liquid,
   metal,
   mix,
+  moleculeAtoms,
+  moleculeBox,
+  paper,
   scatter,
   shine,
   token,
@@ -58,6 +63,20 @@ describe('the paints of the shaded drawings (docs/drawing-style.md)', () => {
     expect(holder.getAttribute('width')).toBe('0');
     // A browser paints nothing with a gradient inside `display: none`.
     expect(holder.style.display).not.toBe('none');
+  });
+
+  it('shades paper little and spreads a haze to nothing at its edge', () => {
+    const stops = (paint: string) => [
+      ...document.getElementById(target(paint))!.querySelectorAll('stop'),
+    ];
+    // Print on the paper is read against its middle colour, so the edges stay near it.
+    expect(stops(paper('#fbe6b3')).map((stop) => stop.getAttribute('stop-color'))).toContain(
+      '#fbe6b3'
+    );
+    const cloud = stops(haze('#2563eb'));
+    expect(cloud.at(-1)?.getAttribute('stop-opacity')).toBe('0');
+    // No flat colour behind it: a haze without its gradient would be a solid disc.
+    expect(haze('#2563eb')).toMatch(/ none$/);
   });
 
   it('leaves alone what is not a hex colour', () => {
@@ -97,6 +116,15 @@ describe('the shared pieces', () => {
       expect(container.querySelectorAll('circle'), name).toHaveLength(count);
       unmount();
     }
+  });
+
+  it('says which molecules it can draw, with their atoms and their size', () => {
+    expect(isMoleculeName('CH3COOH')).toBe(true);
+    expect(isMoleculeName('C60')).toBe(false);
+    expect([...moleculeAtoms('CH3COOH')].sort().join('')).toBe('CCHHHHOO');
+    const box = moleculeBox('CH3COOH');
+    const small = moleculeBox('H2');
+    expect(box.width).toBeGreaterThan(small.width);
   });
 
   it('counts a stick as one line, its light being a path', () => {
@@ -258,6 +286,15 @@ describe('the shared tools', () => {
     expect(top(0.2)).toBeGreaterThan(top(0.8));
     expect(top(1.7)).toBe(top(1));
     expect(top(-1)).toBe(top(0));
+  });
+
+  it('ends the thermometer’s column where a drawing with its own scale says', () => {
+    const { container } = render(
+      <svg>
+        <Thermometer x={20} y={0} foot={100} width={8} columnTop={37} />
+      </svg>
+    );
+    expect(container.querySelector('[data-column]')?.getAttribute('y')).toBe('37');
   });
 
   it('draws a bulb nobody has seen as a question mark, not as an unlit bulb', () => {
