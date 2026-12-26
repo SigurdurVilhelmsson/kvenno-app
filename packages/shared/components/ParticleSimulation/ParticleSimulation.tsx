@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 
 import { canvasPixelRatio } from '../ResponsiveContainer/ResponsiveContainer';
+import { ballCss, darker, lighter } from '../Shaded/shade';
 import { holdTemperature, reactionProducts } from './reaction';
 import type {
   ParticleSimulationProps,
@@ -432,8 +433,10 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
             flash.y,
             flashRadius
           );
-          flashGrad.addColorStop(0, `rgba(255, 255, 255, ${progress * 0.7})`);
-          flashGrad.addColorStop(1, `rgba(255, 255, 255, 0)`);
+          // White is lost on a light ground, so there the flash is amber.
+          const flashRgb = legendInk === DARK_INK ? '245, 158, 11' : '255, 255, 255';
+          flashGrad.addColorStop(0, `rgba(${flashRgb}, ${progress * 0.7})`);
+          flashGrad.addColorStop(1, `rgba(${flashRgb}, 0)`);
           ctx.fillStyle = flashGrad;
           ctx.beginPath();
           ctx.arc(flash.x, flash.y, flashRadius, 0, Math.PI * 2);
@@ -504,24 +507,20 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
         // Particle body (shape-aware for color-blind accessibility)
         const shape = particle.shape || 'circle';
 
-        if (enhanced.gradientShading && shape === 'circle') {
-          // Radial gradient for sphere-like shading
-          const grad = ctx.createRadialGradient(
-            particle.x - r * 0.3,
-            particle.y - r * 0.3,
-            r * 0.1,
-            particle.x,
-            particle.y,
-            r
-          );
-          // Lighten the color for the highlight
-          grad.addColorStop(0, lightenColor(particle.color, 60));
-          grad.addColorStop(0.6, particle.color);
-          grad.addColorStop(1, darkenColor(particle.color, 30));
-          ctx.fillStyle = grad;
-        } else {
-          ctx.fillStyle = particle.color;
-        }
+        // The light of the shaded drawings (docs/drawing-style.md), as `ball()` paints it in SVG.
+        const grad = ctx.createRadialGradient(
+          particle.x - r * 0.3,
+          particle.y - r * 0.4,
+          0,
+          particle.x - r * 0.3,
+          particle.y - r * 0.4,
+          r * 1.7
+        );
+        const [light, body, dark] = shadesOf(particle.color);
+        grad.addColorStop(0, light);
+        grad.addColorStop(0.35, body);
+        grad.addColorStop(1, dark);
+        ctx.fillStyle = grad;
 
         if (shape === 'square') {
           const s = r * 1.3;
@@ -628,6 +627,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
     onFrame,
     onCollisionCount,
     typeMap,
+    legendInk,
   ]);
 
   // Initialize on mount and when config changes
@@ -679,10 +679,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
               className="flex items-center gap-1.5 text-xs rounded px-1.5"
               style={{ backgroundColor, color: legendInk }}
             >
-              <div
-                className="w-3 h-3 rounded-full border border-white/20"
-                style={{ backgroundColor: type.color }}
-              />
+              <div className="w-3 h-3 rounded-full" style={{ background: ballCss(type.color) }} />
               <span className="font-medium">
                 {type.label || type.id}: {particleCounts[type.id] || 0}
               </span>
@@ -695,6 +692,20 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
 };
 
 // Helper functions
+
+const shades = new Map<string, [string, string, string]>();
+
+/** The light, middle and dark of a shaded ball in this colour, worked out once per colour. */
+function shadesOf(color: string): [string, string, string] {
+  let found = shades.get(color);
+  if (!found) {
+    found = [lighter(color, 0.7), lighter(color, 0.08), darker(color, 0.5)];
+    shades.set(color, found);
+  }
+  return found;
+}
+
+const DARK_INK = '#1f2937';
 
 /**
  * Legend text colour for a given background: near-white on a dark one, near-black on a light
@@ -717,7 +728,7 @@ export function legendTextColor(background: string): string {
   });
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   // Whichever of the two reads better: white text wins below ~0.18 luminance.
-  return luminance > 0.18 ? '#1f2937' : '#f3f4f6';
+  return luminance > 0.18 ? DARK_INK : '#f3f4f6';
 }
 
 function getBorderColorFromPressure(pressure?: 'low' | 'normal' | 'high'): string {
@@ -740,22 +751,4 @@ function getBorderWidthFromPressure(pressure?: 'low' | 'normal' | 'high'): numbe
     default:
       return 4;
   }
-}
-
-/** Lighten a hex color by the given amount (0-255) */
-function lightenColor(hex: string, amount: number): string {
-  const num = parseInt(hex.replace('#', ''), 16);
-  const r = Math.min(255, ((num >> 16) & 0xff) + amount);
-  const g = Math.min(255, ((num >> 8) & 0xff) + amount);
-  const b = Math.min(255, (num & 0xff) + amount);
-  return `rgb(${r}, ${g}, ${b})`;
-}
-
-/** Darken a hex color by the given amount (0-255) */
-function darkenColor(hex: string, amount: number): string {
-  const num = parseInt(hex.replace('#', ''), 16);
-  const r = Math.max(0, ((num >> 16) & 0xff) - amount);
-  const g = Math.max(0, ((num >> 8) & 0xff) - amount);
-  const b = Math.max(0, (num & 0xff) - amount);
-  return `rgb(${r}, ${g}, ${b})`;
 }

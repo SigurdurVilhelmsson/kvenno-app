@@ -8,6 +8,7 @@ import type {
   MoleculeRenderMode,
 } from '@shared/types';
 
+import { token } from '../Shaded/shade';
 import { MOLECULE_COLORS } from './molecule.constants';
 import { getElementVisual, getContrastTextColor } from './molecule.utils';
 
@@ -114,7 +115,7 @@ export function MoleculeAtom({
         cx={position.x}
         cy={position.y}
         r={radius}
-        fill={visual.color}
+        fill={token(visual.color)}
         stroke={strokeColor || 'transparent'}
         strokeWidth={strokeWidth}
         filter={highlightFilter}

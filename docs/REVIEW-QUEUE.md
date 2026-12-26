@@ -8860,6 +8860,33 @@ One word changed its spelling and no other Icelandic changed. Nothing here needs
       measurements.
 - [ ] With a screen reader, Einingagreining Stig 2 and Stig 3: pressing `Vísbending` reads the hint.
 
+### C82. The shaded drawings, and pictures on the introduction cards (2026-12-26)
+
+Siggi, 2026-12-26: "Go with the shaded drawing and update all graphics in the games accordingly."
+The style is written up in `docs/drawing-style.md`. It is applied game by game, one block here for
+each round.
+
+**What was read into the ruling**
+
+- [ ] Things are shaded (glass, liquids, tools, metals, atoms, particles). Graphs, Lewis formulas,
+      line formulas and tables keep the notation the book prints.
+- [ ] Dark panels behind graphs and simulations are light now, so a page looks like one book.
+
+**Hvarfhraði (`2-ar/kinetics`)**
+
+- [ ] **Nærmynd's opening card** has three glasses on a line of time: 32 molecules of H₂O₂ at the
+      start, 16 after 6,0 klst. and a question mark at 12,0, which becomes 8 once the student has
+      said. Its caption is new:
+      `Hver H₂O₂-sameind á myndinni stendur fyrir 1/32 af upphafsstyrknum. Vatnið og súrefnið sem myndast eru ekki teiknuð.`
+- [ ] The scenes say `glas` where they said `flaska`, since they draw beakers.
+- [ ] The scenes no longer leave a dashed outline where a molecule has reacted.
+- [ ] The four graphs and simulations in Stig 1 and Stig 2 stand on a light ground.
+
+**Every game that uses them**
+
+- [ ] The balance, the volumetric flask, the glass of moving particles and the ball-and-stick
+      molecules are shaded. Sizes, numbers and words are as they were.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

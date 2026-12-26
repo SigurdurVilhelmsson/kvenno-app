@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { GLASS_LINE, pool, shadow } from '@shared/components';
+
 import { K_UNIT, inverseText, molarityText, rateConstantText, type Row } from '../data/hradabekkur';
 
 /** Where a run on the bench stands: before the pouring, while the clock runs, once the cross is gone. */
@@ -48,13 +50,15 @@ export function CrossView({
           strokeLinecap="round"
           data-cross-mark
         />
+        {/* The beaker's shadow on the paper. */}
+        <circle cx="75" cy="76" r="60" fill={shadow()} opacity="0.7" />
         {/* The solution: clear at first, then clouded by the sulfur. */}
-        <circle cx="70" cy="70" r="47" fill="#e0f2fe" opacity="0.45" />
+        <circle cx="70" cy="70" r="47" fill={pool('#cfeaf3')} opacity="0.5" />
         <circle
           cx="70"
           cy="70"
           r="47"
-          fill="#fef3c7"
+          fill={pool('#fdeeb8')}
           data-clouding
           style={{
             opacity: state === 'ready' ? 0 : 1,
@@ -62,13 +66,29 @@ export function CrossView({
               state === 'running' ? `opacity ${runMs}ms cubic-bezier(0.45, 0, 1, 1)` : 'none',
           }}
         />
-        {/* The beaker's rim and its spout. */}
+        {/* The beaker's rim, with its thickness and its spout, and the light on it. */}
         <path
           d="M70 21 a49 49 0 1 1 -0.1 0 M62 22 l8 -9 l8 9"
           fill="none"
-          stroke="#64748b"
-          strokeWidth="2.5"
+          stroke="#dbe6ec"
+          strokeWidth="5"
           strokeLinejoin="round"
+        />
+        <path
+          d="M70 18.5 a51.5 51.5 0 1 1 -0.1 0 M60 20.5 l10 -11 l10 11"
+          fill="none"
+          stroke={GLASS_LINE}
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+        <circle cx="70" cy="70" r="46.5" fill="none" stroke={GLASS_LINE} strokeWidth="1.1" />
+        <path
+          d="M32 47 A44 44 0 0 1 50 31"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity="0.85"
         />
       </svg>
     </figure>

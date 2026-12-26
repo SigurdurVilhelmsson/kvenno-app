@@ -8,6 +8,7 @@ import type {
   MoleculeRenderMode,
 } from '@shared/types';
 
+import { Stick } from '../Shaded/Glassware';
 import { MOLECULE_COLORS, BOND_STYLES } from './molecule.constants';
 import { getOrganicBondColor, getOrganicBondGlow } from './molecule.utils';
 
@@ -107,14 +108,13 @@ export function MoleculeBond({
         role={isInteractive ? 'button' : undefined}
         aria-label={`${bond.type} bond`}
       >
-        <line
+        <Stick
           x1={startPos.x}
           y1={startPos.y}
           x2={endPos.x}
           y2={endPos.y}
-          stroke={strokeColor}
-          strokeWidth={bondWidth}
-          strokeLinecap="round"
+          color={strokeColor}
+          width={bondWidth}
           style={animationStyle}
         />
       </g>
@@ -145,24 +145,22 @@ export function MoleculeBond({
             style={animationStyle}
           />
         )}
-        <line
+        <Stick
           x1={startPos.x + offset.dx}
           y1={startPos.y + offset.dy}
           x2={endPos.x + offset.dx}
           y2={endPos.y + offset.dy}
-          stroke={strokeColor}
-          strokeWidth={bondWidth}
-          strokeLinecap="round"
+          color={strokeColor}
+          width={bondWidth}
           style={animationStyle}
         />
-        <line
+        <Stick
           x1={startPos.x - offset.dx}
           y1={startPos.y - offset.dy}
           x2={endPos.x - offset.dx}
           y2={endPos.y - offset.dy}
-          stroke={strokeColor}
-          strokeWidth={bondWidth}
-          strokeLinecap="round"
+          color={strokeColor}
+          width={bondWidth}
           style={{
             ...animationStyle,
             animationDelay: reducedMotion ? '0ms' : `${animationDelay + 50}ms`,
@@ -197,39 +195,36 @@ export function MoleculeBond({
           />
         )}
         {/* Center line */}
-        <line
+        <Stick
           x1={startPos.x}
           y1={startPos.y}
           x2={endPos.x}
           y2={endPos.y}
-          stroke={strokeColor}
-          strokeWidth={bondWidth}
-          strokeLinecap="round"
+          color={strokeColor}
+          width={bondWidth}
           style={animationStyle}
         />
         {/* Top line */}
-        <line
+        <Stick
           x1={startPos.x + offset.dx}
           y1={startPos.y + offset.dy}
           x2={endPos.x + offset.dx}
           y2={endPos.y + offset.dy}
-          stroke={strokeColor}
-          strokeWidth={bondWidth}
-          strokeLinecap="round"
+          color={strokeColor}
+          width={bondWidth}
           style={{
             ...animationStyle,
             animationDelay: reducedMotion ? '0ms' : `${animationDelay + 50}ms`,
           }}
         />
         {/* Bottom line */}
-        <line
+        <Stick
           x1={startPos.x - offset.dx}
           y1={startPos.y - offset.dy}
           x2={endPos.x - offset.dx}
           y2={endPos.y - offset.dy}
-          stroke={strokeColor}
-          strokeWidth={bondWidth}
-          strokeLinecap="round"
+          color={strokeColor}
+          width={bondWidth}
           style={{
             ...animationStyle,
             animationDelay: reducedMotion ? '0ms' : `${animationDelay + 100}ms`,

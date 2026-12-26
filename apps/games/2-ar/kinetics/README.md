@@ -180,7 +180,8 @@ src/components/Level2.tsx              Stig 2: teach screen, order buttons, k fi
 src/components/ConcentrationTimeGraph.tsx  Stig 2 [A] against t for orders 0, 1, 2
 src/components/Level3.tsx              Stig 3: teach screen, mechanisms, shuffled options
 src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips and working
-src/components/NaermyndScreen.tsx      Nærmynd: the two flasks, five steps
+src/components/NaermyndScreen.tsx      Nærmynd: the opening card and the five steps
+src/components/HalvingViews.tsx        Its drawings: the card's three glasses, the scenes' two
 src/components/Hradabekkur.tsx         Hraðatilraunin: the class lab's screen
 src/components/HradabekkurViews.tsx    its glass over the cross, clock and small tables
 src/data/hradabekkur.ts                its five times, items, predictions, grading
@@ -206,7 +207,8 @@ environment.
 The amber card above the levels opens a particle view of half-life, built on the template in
 `docs/particle-view-template.md`. Nothing in it is graded or stored.
 
-- **Two flasks side by side.** The first is the book's decomposition of H₂O₂ (ch12/m68791):
+- **Two glasses side by side**, shaded drawings since 2026-12-26 (`docs/drawing-style.md`,
+  `components/HalvingViews.tsx`). The first is the book's decomposition of H₂O₂ (ch12/m68791):
   1,000 M, halving every 6,00 klst., so 32 → 16 → 8 → 4 particles. The second is a zero-order
   reaction made up for the comparison, with the same start and the same first half-life, and the
   screen says so: the two agree at 6 klst. and the zero-order flask is empty at 12.
@@ -224,6 +226,9 @@ The amber card above the levels opens a particle view of half-life, built on the
   quarter; the outcome is the first-order flask at one and at two half-lives, 16 and 8 of 32. It
   is the shared `PredictionStep`, asked on every opening, never stored and never counted.
   `PREDICTION` in `data/naermynd-steps.tsx`; its numbers are `firstOrderAt`'s.
+- **The card carries a picture (2026-12-26),** after Siggi found it "just plain text": three
+  glasses on a line of time, with 32 molecules, 16, and a question mark that opens on 16 and fades
+  to 8 once the prediction is in. It is the model for the other introduction cards.
 
 - **On a laptop each scene fills the screen and stays put (2026-12-24).** Siggi found pH Títrun's
   Nærmynd needing a scroll on his laptop, with the page jumping on `Áfram`. This view showed its

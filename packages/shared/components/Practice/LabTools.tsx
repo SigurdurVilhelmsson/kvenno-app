@@ -1,4 +1,6 @@
-import { useId, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+
+import { Vessel, glare, matte, metal, shadow } from '../Shaded';
 
 /**
  * Drawings of tools that more than one virtual experiment puts on its bench
@@ -54,36 +56,38 @@ export function BalanceView({
         role="img"
         aria-label={shown ? `Vog. Skjárinn sýnir ${shown} g.` : 'Vog. Ekkert er á henni enn.'}
       >
+        <ellipse cx="72" cy="91.5" rx="66" ry="4" fill={shadow()} />
         {load}
         {drawn === 'powder' && (
           <>
-            <path d="M56 40 q14 -16 28 0 z" fill="#f5f5f4" stroke="#a8a29e" strokeWidth="1" />
+            <path d="M54 41 q6 -4 9 -12 q7 -7 14 0 q3 8 9 12 z" fill={matte('#eceae7')} />
             <path
-              d="M46 36 l6 8 h36 l6 -8"
-              fill="none"
-              stroke="#64748b"
-              strokeWidth="2"
+              d="M46 36 l6 8 h36 l6 -8 q-24 6 -48 0 z"
+              fill={metal('#cfd8dd', 'across')}
+              stroke="#7d95a3"
+              strokeWidth="1"
               strokeLinejoin="round"
             />
           </>
         )}
         {drawn !== 'none' && drawn !== 'powder' && (
-          <>
-            {drawn === 'water' && <rect x="50" y="20" width="40" height="23" fill="#bae6fd" />}
+          <Vessel
+            outline="M48 8 v30 q0 6 6 6 h32 q6 0 6 -6 v-30"
+            body={{ x: 48, width: 44 }}
+            mouth={{ x: 70, y: 8, rx: 22, ry: 2.6 }}
+            level={drawn === 'water' ? { y: 20, x: 70, rx: 21, ry: 2.4 } : null}
+            bottom={44}
+            glareAt={{ x: 51.5, y: 13, height: 25, width: 2.6 }}
+          >
             {drawn === 'metal' && (
-              <rect x="58" y="29" width="24" height="14" rx="2" fill="#78716c" />
+              <rect x="58" y="29" width="24" height="14" rx="2" fill={metal('#8d949a')} />
             )}
-            <path
-              d="M48 8 v30 q0 6 6 6 h32 q6 0 6 -6 v-30"
-              fill="none"
-              stroke="#64748b"
-              strokeWidth="2"
-            />
-          </>
+          </Vessel>
         )}
-        <rect x="18" y="44" width="104" height="7" rx="3" fill="#a8a29e" />
-        <rect x="8" y="51" width="124" height="40" rx="6" fill="#44403c" />
-        <rect x="30" y="59" width="80" height="24" rx="3" fill="#ecfccb" />
+        <rect x="18" y="44" width="104" height="7" rx="3" fill={metal('#b4bcc2', 'across')} />
+        <rect x="8" y="51" width="124" height="40" rx="6" fill={matte('#4b5156')} />
+        <rect x="30" y="59" width="80" height="24" rx="3" fill="#e4f3c6" stroke="#2b3033" />
+        <rect x="32" y="60.5" width="76" height="6" rx="2" fill={glare()} opacity="0.5" />
         <text
           x="70"
           y="77"
@@ -127,11 +131,12 @@ export interface FlaskViewProps {
 
 const FLASK_OUTLINE =
   'M33 8 v44 C33 62 12 72 12 92 C12 104 20 110 30 110 h20 C60 110 68 104 68 92 C68 72 47 62 47 52 v-44';
-const FLASK_LEVEL: Record<Exclude<FlaskStage, 'tom'>, number> = {
-  botn: 100,
-  half: 84,
-  hals: 42,
-  full: 30,
+/** Where the surface stands at each stage, and half the flask's width there. */
+const FLASK_LEVEL: Record<Exclude<FlaskStage, 'tom'>, { y: number; rx: number; ry: number }> = {
+  botn: { y: 100, rx: 26, ry: 2.6 },
+  half: { y: 84, rx: 26.6, ry: 3 },
+  hals: { y: 42, rx: 6.4, ry: 1.2 },
+  full: { y: 30, rx: 6.4, ry: 1.2 },
 };
 
 /**
@@ -146,38 +151,27 @@ export function FlaskView({
   label,
   size = 'w-25 phone:w-20',
 }: FlaskViewProps) {
-  const clip = useId();
   return (
     <figure className="flex flex-col items-center" data-flask data-stage={stage}>
       <svg viewBox="0 0 100 116" className={`h-auto ${size}`} role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${FLASK_OUTLINE} z`} />
-          </clipPath>
-        </defs>
-        {stage !== 'tom' && (
-          <rect
-            x={0}
-            y={FLASK_LEVEL[stage]}
-            width={100}
-            height={116}
-            fill={liquid}
-            clipPath={`url(#${clip})`}
-          />
-        )}
-        <path
-          d={FLASK_OUTLINE}
-          fill="none"
-          stroke="#64748b"
-          strokeWidth={2.5}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <ellipse cx={42} cy={110.5} rx={32} ry={3.4} fill={shadow()} />
+        <Vessel
+          outline={FLASK_OUTLINE}
+          body={{ x: 12, width: 56 }}
+          mouth={{ x: 40, y: 8, rx: 8, ry: 1.6 }}
+          level={stage === 'tom' ? null : { ...FLASK_LEVEL[stage], x: 40 }}
+          bottom={110}
+          color={liquid}
+          glareAt={{ x: 18.5, y: 80, height: 18, width: 3.4 }}
+          line={1.8}
         />
         <line x1={29} y1={30} x2={51} y2={30} stroke="#1c1917" strokeWidth={1.5} />
         <text x={54} y={33} fontSize={8} fontWeight={700} fill="#44403c">
           {capacity}
         </text>
-        {stage === 'full' && <rect x={30} y={1} width={20} height={9} rx={2} fill="#a8a29e" />}
+        {stage === 'full' && (
+          <rect x={30} y={1} width={20} height={9} rx={2} fill={matte('#8f7a66')} />
+        )}
       </svg>
     </figure>
   );

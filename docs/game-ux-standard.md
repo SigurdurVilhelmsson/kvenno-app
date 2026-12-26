@@ -6,7 +6,8 @@ A new screen follows it. An existing game is brought to it when it is next rewor
 `packages/shared/i18n/__tests__/ux-standard.test.ts` holds every game that has been.
 
 It adds to, and does not replace, the phone recipes in `packages/shared/styles/README.md`, the
-particle-view template in `docs/particle-view-template.md` and the rules in `CLAUDE.md` (no scores
+particle-view template in `docs/particle-view-template.md`, the drawing style in
+`docs/drawing-style.md` (every drawing is shaded, Siggi, 2026-12-26) and the rules in `CLAUDE.md` (no scores
 or timers in learning phases, `N af M rétt`, scrolling through `@shared/utils`, focus to the
 feedback after a commit).
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { Shadow, Vessel, liquid as liquidPaint, matte, metal, token } from '../Shaded';
 import {
   RADIUS,
   applyCounts,
@@ -95,8 +96,10 @@ function Glyph({ kind, flag, text }: { kind: Kind; flag: boolean; text?: GlyphTe
       {flag && (
         <circle r={r + 4} fill="none" stroke="#1c1917" strokeWidth={1.2} strokeDasharray="3 2" />
       )}
-      <circle r={r} fill={s.fill} stroke={s.stroke} strokeWidth={1.5} />
-      {kind === 'HA' && <circle cx={8} cy={-8} r={4} fill="#fff" stroke={s.stroke} />}
+      <circle r={r} fill={token(s.fill)} stroke={s.stroke} strokeWidth={1} />
+      {kind === 'HA' && (
+        <circle cx={8} cy={-8} r={4} fill={token('#f3f4f6')} stroke={s.stroke} strokeWidth={0.8} />
+      )}
       {kind === 'H2O' ? (
         <text y={3} textAnchor="middle" fontSize={6} fill={s.textColor}>
           H₂O
@@ -272,11 +275,27 @@ export function ParticleBeaker({
       {/* The búretta's tip above the flask. */}
       {reagent !== null && (
         <>
-          <rect x={W / 2 - 7} y={0} width={14} height={30} fill="#f5f5f4" stroke="#a8a29e" />
-          <rect x={W / 2 - 12} y={22} width={24} height={7} rx={2} fill="#78716c" />
+          <rect
+            x={W / 2 - 7}
+            y={0}
+            width={14}
+            height={30}
+            fill={liquidPaint('#cfe6ee')}
+            stroke="#7d95a3"
+          />
+          <rect
+            x={W / 2 - 12}
+            y={22}
+            width={24}
+            height={7}
+            rx={2}
+            fill={metal('#8a9299', 'across')}
+          />
           <path
             d={`M ${W / 2 - 4} 30 L ${W / 2 - 1.5} 44 L ${W / 2 + 1.5} 44 L ${W / 2 + 4} 30 Z`}
-            fill="#d6d3d1"
+            fill={matte('#dbe6ec')}
+            stroke="#7d95a3"
+            strokeWidth={0.8}
           />
           <text x={W / 2 + 18} y={20} fontSize={11} fill="#57534e">
             {reagent}
@@ -285,24 +304,21 @@ export function ParticleBeaker({
       )}
 
       {/* The glass and the liquid. */}
-      <rect
-        x={GLASS.left}
-        y={GLASS.top}
-        width={GLASS.right - GLASS.left}
-        height={GLASS.bottom - GLASS.top}
-        rx={14}
-        fill="#fafaf9"
-        stroke="#a8a29e"
-        strokeWidth={2}
-      />
-      <rect
-        x={GLASS.left + 2}
-        y={liquid.top}
-        width={GLASS.right - GLASS.left - 4}
-        height={GLASS.bottom - 2 - liquid.top}
-        rx={12}
-        fill="#e0f2fe"
-        opacity={0.8}
+      <Shadow x={W / 2 + 4} y={GLASS.bottom + 2} width={W * 0.98} />
+      <Vessel
+        outline={`M${GLASS.left} ${GLASS.top} V${GLASS.bottom - 14} Q${GLASS.left} ${GLASS.bottom} ${GLASS.left + 14} ${GLASS.bottom} H${GLASS.right - 14} Q${GLASS.right} ${GLASS.bottom} ${GLASS.right} ${GLASS.bottom - 14} V${GLASS.top}`}
+        body={{ x: GLASS.left, width: GLASS.right - GLASS.left }}
+        mouth={{ x: W / 2, y: GLASS.top, rx: (GLASS.right - GLASS.left) / 2, ry: 5 }}
+        level={{ y: liquid.top, x: W / 2, rx: (GLASS.right - GLASS.left) / 2 - 1.5, ry: 5 }}
+        bottom={GLASS.bottom}
+        color="#bfe1ee"
+        glareAt={{
+          x: GLASS.left + 7,
+          y: GLASS.top + 14,
+          height: GLASS.bottom - GLASS.top - 34,
+          width: 5,
+        }}
+        line={1.8}
       />
 
       {ordered.map((p) => (

@@ -1,6 +1,11 @@
 import { useState, useMemo, useRef, useCallback } from 'react';
 
-import { ParticleSimulation, PHYSICS_PRESETS, useResponsiveSize } from '@shared/components';
+import {
+  ParticleSimulation,
+  PHYSICS_PRESETS,
+  ballCss,
+  useResponsiveSize,
+} from '@shared/components';
 import type { ParticleType, ReactionConfig } from '@shared/components';
 
 import { COLLISION_SCALE_NOTE, RIGHTLY_TURNED, simulationEnergy } from '../utils/collision-scale';
@@ -135,30 +140,33 @@ export function CollisionDemo({
   }, [activationEnergy]);
 
   return (
-    <div ref={containerRef} className={`bg-warm-900 rounded-xl p-3 sm:p-4 ${className}`}>
+    <div
+      ref={containerRef}
+      className={`rounded-xl border border-warm-200 bg-white p-3 sm:p-4 ${className}`}
+    >
       {/* The counters wrap under the title on a phone instead of splitting mid-label */}
       <div className="mb-3 flex flex-wrap justify-between items-center gap-x-4 gap-y-1">
-        <h3 className="text-white font-semibold text-sm">Árekstrarhermun</h3>
+        <h3 className="text-warm-800 font-semibold text-sm">Árekstrarhermun</h3>
         <div className="flex gap-4 text-xs">
           {/* A live count, different every run, so scripts/desktop-compare.mjs masks it. The
               number keeps three tabular digits of width, so the count ticking over does not
               shift "Hvörf" beside it and the mask covers the same box in every run. Any wider
               and the counters wrap under the title on desktop. */}
-          <span className="text-yellow-400 whitespace-nowrap tabular-nums" data-live>
+          <span className="text-amber-700 whitespace-nowrap tabular-nums" data-live>
             Árekstrar/sek: <span className="inline-block w-[3ch] text-right">{collisionRate}</span>
           </span>
-          <span className="text-green-400 whitespace-nowrap">Hvörf: {productCount}</span>
+          <span className="text-green-700 whitespace-nowrap">Hvörf: {productCount}</span>
         </div>
       </div>
 
       <div className="relative flex justify-center">
         {/* Activation energy region indicator */}
         <div
-          className="absolute top-0 left-0 right-0 bg-red-500/10 border-b-2 border-red-500/30 z-10 pointer-events-none"
+          className="absolute top-0 left-0 right-0 bg-red-500/10 border-b-2 border-red-500/40 z-10 pointer-events-none"
           style={{ height: `${(energyThresholdY / baseHeight) * 100}%` }}
         >
           {showLabels && (
-            <div className="absolute bottom-1 right-2 text-xs text-red-400/70">
+            <div className="absolute bottom-1 right-2 text-xs font-medium text-red-700">
               Ea = {activationEnergy} kJ/mól
             </div>
           )}
@@ -173,8 +181,8 @@ export function CollisionDemo({
           container={{
             width: containerWidth,
             height: containerHeight,
-            backgroundColor: '#0f172a',
-            borderColor: '#374151',
+            backgroundColor: '#f4f8fa',
+            borderColor: '#9fb4c0',
             borderWidth: 2,
           }}
           particleTypes={particleTypes}
@@ -201,29 +209,32 @@ export function CollisionDemo({
       {/* Legend */}
       <div className="mt-3 flex flex-wrap gap-3 text-xs">
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded-full bg-orange-500 border border-white/20" />
-          <span className="text-warm-200 font-medium">● Hvarfefni A</span>
+          <div className="w-3 h-3 rounded-full" style={{ background: ballCss('#f97316') }} />
+          <span className="text-warm-700 font-medium">● Hvarfefni A</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 bg-blue-500 border border-white/20" />
-          <span className="text-warm-200 font-medium">■ Hvarfefni B</span>
+          <div className="w-3 h-3" style={{ background: ballCss('#3b82f6') }} />
+          <span className="text-warm-700 font-medium">■ Hvarfefni B</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div
-            className="w-3 h-3 bg-green-500 border border-white/20"
-            style={{ clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' }}
+            className="w-3 h-3"
+            style={{
+              background: ballCss('#22c55e'),
+              clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
+            }}
           />
-          <span className="text-warm-200 font-medium">◆ Myndefni AB</span>
+          <span className="text-warm-700 font-medium">◆ Myndefni AB</span>
         </div>
       </div>
 
       {/* Info text */}
       {captions && (
-        <div className="mt-2 text-xs text-warm-400 text-center" data-demo-caption>
+        <div className="mt-2 text-xs text-warm-600 text-center" data-demo-caption>
           Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast
         </div>
       )}
-      <div className="mt-2 text-xs text-warm-400 text-center">{COLLISION_SCALE_NOTE}</div>
+      <div className="mt-2 text-xs text-warm-600 text-center">{COLLISION_SCALE_NOTE}</div>
     </div>
   );
 }

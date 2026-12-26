@@ -59,6 +59,7 @@ draw what those two say.
 
 ## Design
 
+- **It is a shaded drawing** (`docs/drawing-style.md`, 2026-12-26), as every drawing in the games.
 - **Three views, one volume.** Top to bottom: the scene title and its equations, then beaker and
   curve (side by side from `sm:` up, stacked on a phone) with the legend and the scene buttons, then
   the scene text beside the numbers table (side by side from `lg:` up). The title and equations

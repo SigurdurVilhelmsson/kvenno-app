@@ -3,13 +3,12 @@
  *
  * Built on the particle-view template (docs/particle-view-template.md): the counts come
  * from `engine/naermynd.ts`, which reads the same rate-law functions the concentration graph
- * draws. Each particle has a fixed place and a fixed turn to react, so a time always draws
- * the same picture, and the particles that have reacted are left as faint outlines.
+ * draws. The glasses are in `HalvingViews.tsx`.
  */
 
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import { ActionButton, PredictionStep, SectionBar, Unbroken } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -21,85 +20,11 @@ import {
 } from '@shared/utils';
 
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
-import {
-  PARTICLES,
-  T_HALF,
-  T_MAX,
-  firstOrderAt,
-  zeroOrderAt,
-  type FlaskState,
-} from '../engine/naermynd';
-
-const W = 160;
-const H = 150;
-const COLS = 8;
-
-/** Slot positions in the flask. */
-const SLOTS = Array.from({ length: PARTICLES }, (_, i) => {
-  const r = Math.floor(i / COLS);
-  const c = i % COLS;
-  return { x: 22 + c * 16.5 + (r % 2 ? 4 : -2), y: 52 + r * 22 };
-});
-
-/**
- * The order in which the slots lose their particle: a fixed shuffle, so the particles that
- * react are scattered through the flask rather than taken row by row.
- */
-const TURN = Array.from({ length: PARTICLES }, (_, i) => (i * 13 + 5) % PARTICLES);
+import { PARTICLES, T_HALF, T_MAX, firstOrderAt, zeroOrderAt } from '../engine/naermynd';
+import { HalvingPicture, SceneGlass, type Substance } from './HalvingViews';
 
 const M = (c: number) => `${formatDecimal(c, 3)} M`;
 const h = (t: number) => `${formatDecimal(t, 1)} klst.`;
-
-function Flask({
-  state,
-  label,
-  fill,
-  name,
-}: {
-  state: FlaskState;
-  label: string;
-  fill: string;
-  name: string;
-}) {
-  // Slot TURN[k] reacts k-th; with `count` left, the last `count` turns still hold particles.
-  const gone = new Set(TURN.slice(0, PARTICLES - state.count));
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
-      <path
-        d={`M8 32 V${H - 18} Q8 ${H - 6} 20 ${H - 6} H${W - 20} Q${W - 8} ${H - 6} ${W - 8} ${H - 18} V32`}
-        fill="#f0fdfa"
-        stroke="#64748b"
-        strokeWidth="2"
-      />
-      <text x={W / 2} y={20} textAnchor="middle" fontSize={11} fontWeight={700} fill="#134e4a">
-        {name}
-      </text>
-      {SLOTS.map((p, i) =>
-        gone.has(i) ? (
-          <circle
-            key={i}
-            cx={p.x}
-            cy={p.y}
-            r={5}
-            fill="none"
-            stroke="#cbd5e1"
-            strokeDasharray="2 2"
-          />
-        ) : (
-          <circle
-            key={i}
-            cx={p.x}
-            cy={p.y}
-            r={6.5}
-            fill={fill}
-            stroke="#1f2937"
-            strokeOpacity={0.3}
-          />
-        )
-      )}
-    </svg>
-  );
-}
 
 /** The section's name, on its menu card and its bar; the topic is the heading under the bar. */
 export const NAERMYND_TITLE = 'Nærmynd';
@@ -130,32 +55,25 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       <div className="mx-auto max-w-4xl">
         <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
         <PredictionStep
-          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          setup={(revealed) => (
+            <>
+              <p className="mb-3 text-sm text-warm-700 phone:mb-2">
+                <Unbroken text={PREDICTION.setup} />{' '}
+                {/* The picture says the same with its numbers, and a small phone needs the room. */}
+                <span className="phone:sr-only">
+                  <Unbroken text={PREDICTION.known} />
+                </span>
+              </p>
+              <HalvingPicture revealed={revealed} />
+            </>
+          )}
           question={PREDICTION.question}
           options={PREDICTION.options}
           outcome={PREDICTION.outcome}
           explanation={PREDICTION.explanation}
           onDone={() => setPredicted(true)}
         >
-          <figure>
-            <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
-              {PREDICTION.times.map((t) => {
-                const state = firstOrderAt(t);
-                return (
-                  <Flask
-                    key={t}
-                    state={state}
-                    fill="#0d9488"
-                    name={`Eftir ${h(t)}`}
-                    label={`Eftir ${h(t)}: ${state.count} af ${PARTICLES} ögnum eftir.`}
-                  />
-                );
-              })}
-            </div>
-            <figcaption className="mt-1 text-center text-xs text-warm-600">
-              {PREDICTION.caption}
-            </figcaption>
-          </figure>
+          <p className="text-xs text-warm-600">{PREDICTION.caption}</p>
         </PredictionStep>
       </div>
     </div>
@@ -193,9 +111,9 @@ function NaermyndScenes({
   const zero = zeroOrderAt(t);
 
   const flasks = [
-    { key: 'first', name: 'Fyrsta stig: H₂O₂', fill: '#0d9488', state: first },
-    { key: 'zero', name: 'Núllta stig (hugsað)', fill: '#d97706', state: zero },
-  ];
+    { key: 'first', name: 'Fyrsta stig: H₂O₂', substance: 'h2o2', state: first },
+    { key: 'zero', name: 'Núllta stig (hugsað)', substance: 'hugsad', state: zero },
+  ] satisfies { substance: Substance; [key: string]: unknown }[];
 
   const heading = (
     <div ref={stepTopRef} className="scroll-mt-4">
@@ -235,9 +153,9 @@ function NaermyndScenes({
     <div className="mx-auto mb-3 grid max-w-xl grid-cols-2 gap-3 phone:gap-2">
       {flasks.map((f) => (
         <figure key={f.key} className="rounded-xl border border-warm-200 p-2">
-          <Flask
-            state={f.state}
-            fill={f.fill}
+          <SceneGlass
+            count={f.state.count}
+            substance={f.substance}
             name={f.name}
             label={`${f.name}: ${f.state.count} af ${PARTICLES} ögnum eftir.`}
           />
@@ -256,8 +174,9 @@ function NaermyndScenes({
 
   const scaleNote = (
     <p className="mb-3 text-xs text-warm-500">
-      Hver ögn stendur fyrir 1/32 af upphafsstyrknum; agnir sem hafa hvarfast eru strikaðar. Núllta
-      stigs hvarfið er hugsað til samanburðar, með sama upphafsstyrk og sama fyrsta helmingunartíma.
+      Hver ögn stendur fyrir 1/32 af upphafsstyrknum. Vatnið og súrefnið sem myndast eru ekki
+      teiknuð. Núllta stigs hvarfið er hugsað til samanburðar, með sama upphafsstyrk og sama fyrsta
+      helmingunartíma.
     </p>
   );
 

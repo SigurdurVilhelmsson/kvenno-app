@@ -705,6 +705,16 @@ table.
    what made the test writable: it needs to know which name is right, and a test cannot settle a
    naming question, only hold one that is settled
 
+### Every drawing is shaded: `docs/drawing-style.md`
+
+**Read it before drawing anything in a game** (Siggi, 2026-12-26: "Go with the shaded drawing and
+update all graphics in the games accordingly"). Glass, liquids, metals, atoms and particles are
+drawn with the paints and pieces in `packages/shared/components/Shaded/` (`ball`, `liquid`,
+`metal`, `Beaker`, `SmallMolecule`), lit from the upper left. Graphs and formulas keep their
+notation, on a light ground, never a dark one. An introduction card that asks for a prediction
+carries a picture that stops where the question starts (`Unknown`) and opens on the outcome. A
+gradient on a `<line>` draws nothing: use `Stick`.
+
 ### Adding a visualisation (particle view, animation)
 
 **Start from `docs/particle-view-template.md`** — Siggi's ruling, 2026-11-14: Nærmynd in

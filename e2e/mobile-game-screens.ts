@@ -406,9 +406,17 @@ const IMF_NAERMYND_SCENES: ScreenStep[] = [...IMF_NAERMYND_OPEN, ...VARMABEKKUR_
  */
 const NAERMYND_BY_NAME: ScreenStep[] = [{ clickRole: ['button', 'Nærmynd'] }];
 const naermyndScenes = (open: ScreenStep[]): ScreenStep[] => [...open, ...VARMABEKKUR_PREDICT];
-/** The prediction's own two screens: as it is asked, and with what happens showing. */
+/**
+ * The prediction's own two screens: as it is asked, and with what happens showing. The set-up
+ * holds a picture whose question mark opens on the outcome (docs/drawing-style.md), so the
+ * question's own sentence is what names the item.
+ */
 const naermyndPrediction = (open: ScreenStep[], loop: LoopCheck): GameScreen[] => [
-  { name: 'Nærmynd — spá', steps: [...open, { wait: 300 }], loop },
+  {
+    name: 'Nærmynd — spá',
+    steps: [...open, { wait: 300 }],
+    loop: { ...loop, signature: { css: '[data-prediction-question]' } },
+  },
   {
     name: 'Nærmynd — spáin, það sem gerist',
     steps: [

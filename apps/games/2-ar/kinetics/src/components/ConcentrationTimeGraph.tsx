@@ -29,7 +29,7 @@ const ORDER_INFO = {
     equation: '[A] = [A]₀ − kt',
     linearPlot: '[A] á móti t',
     halfLifeEq: 't₁/₂ = [A]₀/(2k)',
-    color: '#ef4444', // red
+    color: '#dc2626', // red
     description: 'Styrkur minnkar línulega með tíma. Hraðinn er stöðugur.',
   },
   1: {
@@ -37,7 +37,7 @@ const ORDER_INFO = {
     equation: '[A] = [A]₀·e^(−kt)',
     linearPlot: 'ln[A] á móti t',
     halfLifeEq: 't₁/₂ = ln(2)/k',
-    color: '#22c55e', // green
+    color: '#16a34a', // green
     description: 'Styrkur minnkar veldisfallslega. Hraðinn fer lækkandi.',
   },
   2: {
@@ -45,7 +45,7 @@ const ORDER_INFO = {
     equation: '[A] = [A]₀/(1+kt[A]₀)',
     linearPlot: '1/[A] á móti t',
     halfLifeEq: 't₁/₂ = 1/(k[A]₀)',
-    color: '#3b82f6', // blue
+    color: '#2563eb', // blue
     description: 'Styrkur minnkar hægar en í 1. stigi. Langur „hali“ á grafinu.',
   },
 };
@@ -81,15 +81,13 @@ export function ConcentrationTimeGraph({
   const narrow = !compact && boxWidth !== null && boxWidth < 400;
   const labelSize = (desktopSize: string) => (narrow ? '15px' : desktopSize);
   const yTicks = narrow ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
-  // Text halo in the narrow drawing, where the half-life labels sit on the curves
-  const halo = narrow
-    ? {
-        stroke: '#0c0a09',
-        strokeWidth: 4,
-        paintOrder: 'stroke' as const,
-        strokeLinejoin: 'round' as const,
-      }
-    : {};
+  // The ground's own colour round the text, where the half-life labels sit on the curves
+  const halo = {
+    stroke: '#faf9f7',
+    strokeWidth: narrow ? 4 : 3,
+    paintOrder: 'stroke' as const,
+    strokeLinejoin: 'round' as const,
+  };
 
   // SVG dimensions
   const width = narrow ? 300 : compact ? 300 : 400;
@@ -146,9 +144,9 @@ export function ConcentrationTimeGraph({
   const info = ORDER_INFO[selectedOrder];
 
   return (
-    <div className="bg-gradient-to-br from-warm-800 to-warm-900 rounded-xl p-3 sm:p-4 shadow-lg">
+    <div className="border border-warm-200 bg-white rounded-xl p-3 sm:p-4 shadow-lg">
       <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
-        <h3 className="text-white font-bold text-sm flex items-center gap-2">
+        <h3 className="text-warm-800 font-bold text-sm flex items-center gap-2">
           <span className="text-lg">📈</span>
           Styrkur á móti tíma
         </h3>
@@ -161,7 +159,7 @@ export function ConcentrationTimeGraph({
                 className={`px-2 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:px-3 ${
                   selectedOrder === ord
                     ? `text-white`
-                    : 'bg-warm-600 text-warm-300 hover:bg-warm-500'
+                    : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
                 }`}
                 style={{
                   backgroundColor: selectedOrder === ord ? ORDER_INFO[ord].color : undefined,
@@ -176,9 +174,9 @@ export function ConcentrationTimeGraph({
 
       {/* Interactive controls */}
       {interactive && !compact && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 p-3 bg-warm-700/50 rounded-lg">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 p-3 bg-warm-100 rounded-lg">
           <div>
-            <label htmlFor={a0Id} className="text-xs text-warm-400 block mb-1">
+            <label htmlFor={a0Id} className="text-xs text-warm-600 block mb-1">
               [A]₀ (M)
             </label>
             <div className="flex items-center gap-2">
@@ -190,13 +188,13 @@ export function ConcentrationTimeGraph({
                 step="0.1"
                 value={A0}
                 onChange={(e) => setA0(Number(e.target.value))}
-                className="flex-1 h-1.5 bg-warm-600 rounded-lg appearance-none cursor-pointer accent-purple-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-600),var(--color-warm-600))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                className="flex-1 h-1.5 bg-warm-300 rounded-lg appearance-none cursor-pointer accent-purple-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-300),var(--color-warm-300))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
               />
-              <span className="text-xs font-mono text-purple-400 w-10">{formatDecimal(A0, 1)}</span>
+              <span className="text-xs font-mono text-purple-700 w-10">{formatDecimal(A0, 1)}</span>
             </div>
           </div>
           <div>
-            <label htmlFor={kId} className="text-xs text-warm-400 block mb-1">
+            <label htmlFor={kId} className="text-xs text-warm-600 block mb-1">
               k (hraðafasti)
             </label>
             <div className="flex items-center gap-2">
@@ -208,9 +206,9 @@ export function ConcentrationTimeGraph({
                 step="0.01"
                 value={k}
                 onChange={(e) => setK(Number(e.target.value))}
-                className="flex-1 h-1.5 bg-warm-600 rounded-lg appearance-none cursor-pointer accent-orange-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-600),var(--color-warm-600))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                className="flex-1 h-1.5 bg-warm-300 rounded-lg appearance-none cursor-pointer accent-orange-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-300),var(--color-warm-300))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
               />
-              <span className="text-xs font-mono text-orange-400 w-12">{formatDecimal(k, 2)}</span>
+              <span className="text-xs font-mono text-orange-700 w-12">{formatDecimal(k, 2)}</span>
             </div>
           </div>
         </div>
@@ -225,14 +223,14 @@ export function ConcentrationTimeGraph({
           height={narrow ? undefined : height}
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="xMidYMid meet"
-          className={`bg-warm-950 rounded-lg${narrow ? ' block h-auto' : ''}`}
+          className={`bg-warm-50 rounded-lg${narrow ? ' block h-auto' : ''}`}
           role="img"
           aria-label={`Graf af styrk á móti tíma fyrir ${info.name}`}
         >
           {/* Grid */}
           <defs>
             <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#374151" strokeWidth="0.5" />
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e8e4df" strokeWidth="0.5" />
             </pattern>
           </defs>
           <rect
@@ -250,7 +248,7 @@ export function ConcentrationTimeGraph({
             y1={margin.top}
             x2={margin.left}
             y2={height - margin.bottom}
-            stroke="#6b7280"
+            stroke="#7a7168"
             strokeWidth="2"
           />
           <line
@@ -258,7 +256,7 @@ export function ConcentrationTimeGraph({
             y1={height - margin.bottom}
             x2={width - margin.right}
             y2={height - margin.bottom}
-            stroke="#6b7280"
+            stroke="#7a7168"
             strokeWidth="2"
           />
 
@@ -268,7 +266,7 @@ export function ConcentrationTimeGraph({
             y={yTitleY}
             textAnchor="middle"
             transform={`rotate(-90, 15, ${yTitleY})`}
-            className="fill-warm-400"
+            className="fill-warm-600"
             style={{ fontSize: labelSize('11px') }}
           >
             [A] (M)
@@ -277,7 +275,7 @@ export function ConcentrationTimeGraph({
             x={narrow ? margin.left + plotWidth / 2 : width / 2}
             y={height - 8}
             textAnchor="middle"
-            className="fill-warm-400"
+            className="fill-warm-600"
             style={{ fontSize: labelSize('11px') }}
           >
             Tími (s)
@@ -289,12 +287,12 @@ export function ConcentrationTimeGraph({
             const label = formatDecimal(ratio * A0, 2);
             return (
               <g key={ratio}>
-                <line x1={margin.left - 5} y1={y} x2={margin.left} y2={y} stroke="#6b7280" />
+                <line x1={margin.left - 5} y1={y} x2={margin.left} y2={y} stroke="#7a7168" />
                 <text
                   x={margin.left - 8}
                   y={y + (narrow ? 5 : 4)}
                   textAnchor="end"
-                  className="fill-warm-500"
+                  className="fill-warm-600"
                   style={{ fontSize: labelSize('9px') }}
                 >
                   {label}
@@ -314,13 +312,13 @@ export function ConcentrationTimeGraph({
                   y1={height - margin.bottom}
                   x2={x}
                   y2={height - margin.bottom + 5}
-                  stroke="#6b7280"
+                  stroke="#7a7168"
                 />
                 <text
                   x={x}
                   y={height - margin.bottom + (narrow ? 19 : 16)}
                   textAnchor="middle"
-                  className="fill-warm-500"
+                  className="fill-warm-600"
                   style={{ fontSize: labelSize('9px') }}
                 >
                   {label}
@@ -338,7 +336,7 @@ export function ConcentrationTimeGraph({
                 y1={margin.top}
                 x2={scaleX(halfLife)}
                 y2={scaleY(halfLifeConc)}
-                stroke="#fbbf24"
+                stroke="#b45309"
                 strokeWidth="1.5"
                 strokeDasharray="4,2"
               />
@@ -348,7 +346,7 @@ export function ConcentrationTimeGraph({
                 y1={scaleY(halfLifeConc)}
                 x2={scaleX(halfLife)}
                 y2={scaleY(halfLifeConc)}
-                stroke="#fbbf24"
+                stroke="#b45309"
                 strokeWidth="1.5"
                 strokeDasharray="4,2"
               />
@@ -357,7 +355,7 @@ export function ConcentrationTimeGraph({
                 x={halfLifeLabelLeft ? scaleX(halfLife) - 5 : scaleX(halfLife) + 5}
                 y={margin.top + (narrow ? 14 : 12)}
                 textAnchor={halfLifeLabelLeft ? 'end' : undefined}
-                className="fill-yellow-400"
+                className="fill-amber-700"
                 style={{ fontSize: labelSize('9px') }}
                 {...halo}
               >
@@ -367,7 +365,7 @@ export function ConcentrationTimeGraph({
               <text
                 x={margin.left + 5}
                 y={scaleY(halfLifeConc) - 5}
-                className="fill-yellow-400"
+                className="fill-amber-700"
                 style={{ fontSize: labelSize('9px') }}
                 {...halo}
               >
@@ -378,8 +376,8 @@ export function ConcentrationTimeGraph({
                 cx={scaleX(halfLife)}
                 cy={scaleY(halfLifeConc)}
                 r="4"
-                fill="#fbbf24"
-                stroke="#1f2937"
+                fill="#b45309"
+                stroke="#ffffff"
                 strokeWidth="2"
               />
             </g>
@@ -404,13 +402,13 @@ export function ConcentrationTimeGraph({
             cy={scaleY(A0)}
             r="5"
             fill={info.color}
-            stroke="#1f2937"
+            stroke="#ffffff"
             strokeWidth="2"
           />
           <text
             x={scaleX(0) + 8}
             y={scaleY(A0) + (narrow ? 5 : 4)}
-            className="fill-warm-300"
+            className="fill-warm-700"
             style={{ fontSize: labelSize('9px') }}
           >
             [A]₀
@@ -434,7 +432,7 @@ export function ConcentrationTimeGraph({
                   <text
                     x="20"
                     y={narrow ? 5 : 4}
-                    className="fill-warm-300"
+                    className="fill-warm-700"
                     style={{ fontSize: labelSize('9px') }}
                   >
                     {ord}. stig
@@ -450,17 +448,17 @@ export function ConcentrationTimeGraph({
       <div className="mt-4 p-3 rounded-lg" style={{ backgroundColor: `${info.color}20` }}>
         <div className="flex items-center gap-2 mb-2">
           <div className="w-3 h-3 rounded" style={{ backgroundColor: info.color }} />
-          <span className="text-white font-bold text-sm">{info.name}</span>
+          <span className="text-warm-800 font-bold text-sm">{info.name}</span>
         </div>
-        <div className="text-warm-300 text-xs mb-2">{info.description}</div>
+        <div className="text-warm-700 text-xs mb-2">{info.description}</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <div className="bg-warm-800/50 p-2 rounded">
-            <div className="text-warm-400">Jafna:</div>
-            <div className="font-mono text-white">{info.equation}</div>
+          <div className="bg-white p-2 rounded">
+            <div className="text-warm-600">Jafna:</div>
+            <div className="font-mono text-warm-800">{info.equation}</div>
           </div>
-          <div className="bg-warm-800/50 p-2 rounded">
-            <div className="text-warm-400">Helmingunartími:</div>
-            <div className="font-mono text-yellow-400">{info.halfLifeEq}</div>
+          <div className="bg-white p-2 rounded">
+            <div className="text-warm-600">Helmingunartími:</div>
+            <div className="font-mono text-amber-700">{info.halfLifeEq}</div>
           </div>
         </div>
       </div>
@@ -472,24 +470,24 @@ export function ConcentrationTimeGraph({
             onClick={() => setShowHalfLife(!showHalfLife)}
             className={`px-3 py-1 rounded text-xs transition-colors pointer-coarse:min-h-11 ${
               showHalfLife
-                ? 'bg-yellow-500/30 text-yellow-400 border border-yellow-500/50'
-                : 'bg-warm-600 text-warm-300'
+                ? 'bg-yellow-50 text-amber-700 border border-yellow-200'
+                : 'bg-warm-200 text-warm-700'
             }`}
           >
             {showHalfLife ? '✓ Sýna t₁/₂' : 'Sýna t₁/₂'}
           </button>
 
-          <div className="text-xs text-warm-400">
-            t₁/₂ = <span className="font-mono text-yellow-400">{formatDecimal(halfLife, 2)} s</span>
+          <div className="text-xs text-warm-600">
+            t₁/₂ = <span className="font-mono text-amber-700">{formatDecimal(halfLife, 2)} s</span>
           </div>
         </div>
       )}
 
       {/* Key insight */}
       {!compact && (
-        <div className="mt-3 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-          <div className="text-blue-400 text-xs font-medium mb-1">Lykilatriði:</div>
-          <ul className="text-warm-300 text-xs space-y-1">
+        <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="text-blue-700 text-xs font-medium mb-1">Lykilatriði:</div>
+          <ul className="text-warm-700 text-xs space-y-1">
             <li className="flex items-start gap-2">
               <span style={{ color: ORDER_INFO[0].color }}>●</span>
               {/* t₁/₂ = [A]₀/(2k) is proportional to [A]₀, so it SHORTENS as the concentration

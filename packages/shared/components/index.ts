@@ -203,3 +203,39 @@ export type {
   RunWithExtras,
   PracticeRun,
 } from './Practice';
+
+// The shaded drawings: paints, glassware, balls and small molecules (docs/drawing-style.md)
+export {
+  Ball,
+  Beaker,
+  GLASS_LINE,
+  Shadow,
+  SmallMolecule,
+  Stick,
+  Tube,
+  Unknown,
+  Vessel,
+  WATER,
+  ball,
+  ballCss,
+  darker,
+  glare,
+  glass,
+  lighter,
+  liquid,
+  matte,
+  metal,
+  mix,
+  pool,
+  shadow,
+  surface,
+  token,
+} from './Shaded';
+export type {
+  BallProps,
+  BeakerProps,
+  MoleculeName,
+  StickProps,
+  TubeProps,
+  VesselProps,
+} from './Shaded';

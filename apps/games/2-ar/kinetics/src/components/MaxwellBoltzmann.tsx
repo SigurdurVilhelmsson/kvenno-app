@@ -87,15 +87,15 @@ export function tailPower(peak: number, atEa: number, insetShare: number): numbe
  * Get color for temperature (blue -> orange -> red)
  */
 function getTemperatureColor(T: number): string {
-  if (T <= 300) return '#3b82f6'; // Blue
-  if (T >= 450) return '#ef4444'; // Red
+  if (T <= 300) return '#2563eb'; // Blue
+  if (T >= 450) return '#dc2626'; // Red
   // Interpolate orange
   const ratio = (T - 300) / 150;
   if (ratio < 0.5) {
     // Blue to orange
-    return '#f97316';
+    return '#ea580c';
   }
-  return '#f97316'; // Orange for middle range
+  return '#ea580c'; // Orange for middle range
 }
 
 /**
@@ -251,10 +251,10 @@ export function MaxwellBoltzmann({
   const tenfold = formatTenfold(inset.power);
 
   return (
-    <div className={`bg-warm-900 rounded-xl p-3 sm:p-4 ${className}`}>
+    <div className={`border border-warm-200 bg-white rounded-xl p-3 sm:p-4 ${className}`}>
       <div className="mb-2 flex justify-between items-center gap-2">
-        <h3 className="text-white font-semibold text-sm">Orkudreifing Maxwell-Boltzmann</h3>
-        <div className="text-xs text-warm-400 whitespace-nowrap">{temperature} K</div>
+        <h3 className="text-warm-800 font-semibold text-sm">Orkudreifing Maxwell-Boltzmann</h3>
+        <div className="text-xs text-warm-600 whitespace-nowrap">{temperature} K</div>
       </div>
 
       <div ref={svgBoxRef}>
@@ -263,7 +263,7 @@ export function MaxwellBoltzmann({
           height={responsive ? undefined : height}
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="xMidYMid meet"
-          className="bg-warm-950 rounded-lg w-full"
+          className="bg-warm-50 rounded-lg w-full"
           style={responsive ? { aspectRatio: `${width}/${height}` } : undefined}
           role="img"
           aria-label={
@@ -282,7 +282,7 @@ export function MaxwellBoltzmann({
                 y1={margin.top}
                 x2={scaleX(x)}
                 y2={height - margin.bottom}
-                stroke="#374151"
+                stroke="#e8e4df"
                 strokeWidth="1"
                 strokeDasharray="2,2"
               />
@@ -294,7 +294,7 @@ export function MaxwellBoltzmann({
                 y1={margin.top + plotHeight * (1 - ratio)}
                 x2={width - margin.right}
                 y2={margin.top + plotHeight * (1 - ratio)}
-                stroke="#374151"
+                stroke="#e8e4df"
                 strokeWidth="1"
                 strokeDasharray="2,2"
               />
@@ -307,7 +307,7 @@ export function MaxwellBoltzmann({
             y1={height - margin.bottom}
             x2={width - margin.right}
             y2={height - margin.bottom}
-            stroke="#6b7280"
+            stroke="#7a7168"
             strokeWidth="2"
           />
           <line
@@ -315,7 +315,7 @@ export function MaxwellBoltzmann({
             y1={margin.top}
             x2={margin.left}
             y2={height - margin.bottom}
-            stroke="#6b7280"
+            stroke="#7a7168"
             strokeWidth="2"
           />
 
@@ -324,7 +324,7 @@ export function MaxwellBoltzmann({
             x={width / 2}
             y={height - 8}
             textAnchor="middle"
-            className="fill-warm-400 text-xs"
+            className="fill-warm-600 text-xs"
             style={{ fontSize: fontSize.xAxis }}
           >
             Orka (kJ/mól)
@@ -336,7 +336,7 @@ export function MaxwellBoltzmann({
             y={yLabel.y}
             textAnchor="middle"
             transform={`rotate(-90, ${yLabel.x}, ${yLabel.y})`}
-            className="fill-warm-400 text-xs"
+            className="fill-warm-600 text-xs"
             style={{ fontSize: fontSize.yAxis }}
           >
             Fjöldi sameinda
@@ -350,14 +350,14 @@ export function MaxwellBoltzmann({
                 y1={height - margin.bottom}
                 x2={scaleX(x)}
                 y2={height - margin.bottom + 5}
-                stroke="#6b7280"
+                stroke="#7a7168"
                 strokeWidth="1"
               />
               <text
                 x={scaleX(x)}
                 y={height - margin.bottom + (compact ? 20 : 16)}
                 textAnchor="middle"
-                className="fill-warm-500"
+                className="fill-warm-600"
                 style={{ fontSize: fontSize.tick }}
               >
                 {x}
@@ -366,7 +366,7 @@ export function MaxwellBoltzmann({
           ))}
 
           {/* Shaded area above Ea */}
-          <path d={shadedPath} fill="#22c55e" fillOpacity="0.3" stroke="none" />
+          <path d={shadedPath} fill="#16a34a" fillOpacity="0.3" stroke="none" />
 
           {/* Activation energy line */}
           <line
@@ -381,7 +381,7 @@ export function MaxwellBoltzmann({
           <text
             x={scaleX(activationEnergy) + 4}
             y={margin.top + (compact ? 16 : 12)}
-            className="fill-red-400"
+            className="fill-red-700"
             style={{ fontSize: fontSize.ea }}
           >
             Ea
@@ -397,7 +397,7 @@ export function MaxwellBoltzmann({
                 y1={height - margin.bottom + 4}
                 x2={scaleX(activationEnergy + INSET_SPAN)}
                 y2={height - margin.bottom + 4}
-                stroke="#22c55e"
+                stroke="#16a34a"
                 strokeWidth="3"
               />
               <line
@@ -405,7 +405,7 @@ export function MaxwellBoltzmann({
                 y1={height - margin.bottom + 4}
                 x2={inset.left + inset.width}
                 y2={inset.bottom}
-                stroke="#6b7280"
+                stroke="#7a7168"
                 strokeWidth="1"
                 strokeDasharray="2,2"
               />
@@ -414,17 +414,17 @@ export function MaxwellBoltzmann({
                 y={inset.top}
                 width={inset.width}
                 height={inset.height}
-                fill="#1c1917"
-                stroke="#6b7280"
+                fill="#ffffff"
+                stroke="#7a7168"
                 strokeWidth="1"
               />
-              <path d={inset.area} fill="#22c55e" fillOpacity="0.45" stroke="none" />
+              <path d={inset.area} fill="#16a34a" fillOpacity="0.45" stroke="none" />
               <path d={inset.curve} fill="none" stroke={curveColor} strokeWidth="2" />
               <text
                 x={inset.left + inset.width - 4}
                 y={inset.top + (compact ? 18 : 13)}
                 textAnchor="end"
-                className="fill-green-300 font-bold"
+                className="fill-green-700 font-bold"
                 style={{ fontSize: fontSize.ea }}
               >
                 × {tenfold}
@@ -459,19 +459,19 @@ export function MaxwellBoltzmann({
       {/* Percentage display */}
       <div className="mt-3 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
         <div className="flex items-center gap-2">
-          <div className="w-4 h-3 rounded" style={{ backgroundColor: '#22c55e', opacity: 0.5 }} />
-          <span className="text-green-400 text-sm font-semibold">
+          <div className="w-4 h-3 rounded" style={{ backgroundColor: '#16a34a', opacity: 0.5 }} />
+          <span className="text-green-700 text-sm font-semibold">
             {percentAboveEa} % sameinda með E ≥ Ea
           </span>
         </div>
-        <div className="text-xs text-warm-400 whitespace-nowrap">
+        <div className="text-xs text-warm-600 whitespace-nowrap">
           Ea = {activationEnergy} kJ/mól
         </div>
       </div>
 
       {/* The inset is not to scale with the curve, and says so (docs/particle-view-template.md) */}
       {magnified && (
-        <p className="mt-2 text-xs text-warm-300" data-tail-note>
+        <p className="mt-2 text-xs text-warm-700" data-tail-note>
           Innfellda myndin sýnir halann frá Ea að Ea + {INSET_SPAN} kJ/mól. Hæð hans er stækkuð{' '}
           {tenfold}-falt, því í réttum hlutföllum sést hann varla eða alls ekki.
         </p>
@@ -479,7 +479,7 @@ export function MaxwellBoltzmann({
 
       {/* Educational note */}
       {captions && (
-        <div className="mt-2 text-xs text-warm-400 text-center" data-demo-caption>
+        <div className="mt-2 text-xs text-warm-600 text-center" data-demo-caption>
           Hærra hitastig → fleiri sameindir með nóga orku
         </div>
       )}

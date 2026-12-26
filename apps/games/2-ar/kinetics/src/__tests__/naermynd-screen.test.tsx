@@ -38,19 +38,26 @@ function scenes(onBack: () => void = () => {}) {
  */
 describe('Hvarfhraði Nærmynd prediction', () => {
   const text = (container: HTMLElement) => container.textContent ?? '';
+  /** The data as it reads on screen: braces only mark what `Unbroken` keeps on one line. */
+  const plain = (marked: string) => marked.replace(/[{}]/g, '');
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  it('asks before any scene, beside a picture that stops where the question starts', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
-    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(plain(PREDICTION.setup));
+    expect(text(container)).toContain(plain(PREDICTION.known));
     expect(text(container)).toContain(PREDICTION.question);
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    expect(pictures(container)).toEqual([
+      'Í byrjun: 32 af 32 ögnum, 1,000 M. Eftir 6,0 klst.: 16 af 32 ögnum, 0,500 M. Eftir 12,0 klst.: það sem spurt er um.',
+    ]);
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(text(container)).not.toContain('0,250 M');
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { name: `1. ${STEPS[0].title}` })).toBeNull();
     expect(
@@ -81,16 +88,16 @@ describe('Hvarfhraði Nærmynd prediction', () => {
     }
   });
 
-  it('draws the flask after one half-life and after two, from the engine', () => {
+  it('opens the third glass on what the engine gives after two half-lives', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     predict(container);
     expect(pictures(container)).toEqual([
-      'Eftir 6,0 klst.: 16 af 32 ögnum eftir.',
-      'Eftir 12,0 klst.: 8 af 32 ögnum eftir.',
+      'Í byrjun: 32 af 32 ögnum, 1,000 M. Eftir 6,0 klst.: 16 af 32 ögnum, 0,500 M. Eftir 12,0 klst.: 8 af 32 ögnum, 0,250 M.',
     ]);
-    expect(PREDICTION.times).toEqual([T_HALF, 2 * T_HALF]);
-    expect(PREDICTION.setup).toContain('1,000 M');
-    expect(PREDICTION.setup).toContain('0,500 M');
+    expect(container.querySelector('[data-unknown]')).toBeNull();
+    expect(PREDICTION.times).toEqual([0, T_HALF, 2 * T_HALF]);
+    expect(PREDICTION.known).toContain('1,000 M');
+    expect(PREDICTION.known).toContain('0,500 M');
     expect(PREDICTION.explanation).toContain('0,250 M');
     expect(firstOrderAt(2 * T_HALF).concentration).toBeCloseTo(0.25, 12);
   });
