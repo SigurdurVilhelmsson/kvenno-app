@@ -27,7 +27,8 @@ describe('Lífræn nafnagift names the alcohol with its locant', () => {
     expect(src).toContain("'CH₃CH(OH)CH₃'");
   });
 
-  it('names functional groups on the hub card, as Stig 3 teaches them', () => {
-    expect(hub).toMatch(/alkýna og virka hópa/);
+  // The game says `virknihópur` everywhere; the hub card said `virka hópa` until 2026-12-26.
+  it('has no other word for functional groups on the hub card', () => {
+    expect(hub).not.toMatch(/virk(ir|a|um|ra) hóp/i);
   });
 });

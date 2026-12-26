@@ -6,7 +6,7 @@ This document defines the complete structure, design system, and navigation patt
 
 ```
 kvenno.app/
-├── /                                      (Track selector landing page - apps/landing)
+├── /                                      (Front page - apps/landing)
 │
 ├── /efnafraedi/                           (Chemistry track hub - apps/landing)
 │   ├── /efnafraedi/1-ar/                  (1st year hub - apps/landing)
@@ -32,7 +32,7 @@ Note: Legacy URLs (`/1-ar/`, `/2-ar/`, `/3-ar/`) redirect to `/efnafraedi/...` v
 
 All code lives in a single pnpm monorepo (`kvenno-app/`):
 
-- **Landing + Year Hubs** (`apps/landing`) - React SPA serving the track selector and all chemistry year hub pages
+- **Landing + Year Hubs** (`apps/landing`) - React SPA serving the front page, the chemistry page and the year pages
 - **Lab Reports** (`apps/lab-reports`) - React SPA, deployed to 2 paths (2-ar, 3-ar) with separate builds
 - **Chemistry Games** (`apps/games/`) - 21 games organized by year (single-file HTML, except the
   three Three.js games which emit separate chunks):
@@ -716,57 +716,56 @@ Heim > 1. ár > Lab Reports
 
 ### Back Navigation
 
-Each app should also include a clear "Til baka" (Back) button that goes to its parent hub.
+Each app should also include a clear "Til baka" (Back) button that goes to its parent hub. The
+landing pages have none since 2026-12-26: their breadcrumbs lead up.
 
-## 5. Landing Page (/)
+## 5. Front Page (/)
 
-The root landing page is a track selector containing:
+Rebuilt 2026-12-26. The heading asks the student what to practise (`Hvað ætlar þú að æfa?`), and the
+page is two sections (`apps/landing/src/pages/Home.tsx`):
 
-1. **Header** (as defined above)
-2. **Intro section**: Brief welcome text about Kvennaskólinn tools
-3. **Main navigation tiles**: Track cards defined in `apps/landing/src/config/tracks.ts`:
-   - **Efnafraedi** → `/efnafraedi/` (Chemistry track)
-   - **Islenskubraut** → `/islenskubraut/` (Icelandic language track)
-
-### Landing Page Layout:
+1. **Efnafræði**: one panel for each of the three years, with two of that year's drawings, a line on
+   what the year is about and the number of games. `Allir leikir` leads to `/efnafraedi`.
+2. **Íslenskubraut**: its seven cards, each with an approved picture of one of its own words. Each
+   opens the card itself; `Öll spjöld` leads to `/islenskubraut/`. ARASAAC's credit stands below.
 
 ```
-┌─────────────────────────────────┐
-│          Header                  │
-├─────────────────────────────────┤
-│                                  │
-│  Welcome to Kvenno Chemistry     │
-│  [Intro paragraph]               │
-│                                  │
-│  ┌──────────┐  ┌──────────┐    │
-│  │  1. ár   │  │  2. ár   │    │
-│  └──────────┘  └──────────┘    │
-│                                  │
-│  ┌──────────┐  ┌──────────┐    │
-│  │  3. ár   │  │   Val    │    │
-│  └──────────┘  └──────────┘    │
-│                                  │
-└─────────────────────────────────┘
+┌──────────────────────────────────────────────┐
+│ Hvað ætlar þú að æfa?                        │
+│                                              │
+│ Efnafræði                       Allir leikir │
+│ ┌────────────┐ ┌────────────┐ ┌────────────┐ │
+│ │  drawing   │ │  drawing   │ │  drawing   │ │
+│ └────────────┘ └────────────┘ └────────────┘ │
+│  1. ár          2. ár          3. ár         │
+│                                              │
+│ Íslenskubraut                    Öll spjöld  │
+│ [Dýr] [Matur] [Farartæki] … seven cards      │
+└──────────────────────────────────────────────┘
 ```
 
-## 6. Year/Section Hub Pages
+On a phone the panels stack with the picture beside the words, and the cards stand four in a row.
 
-Each hub page (1.ár, 2.ár, 3.ár, Val) has:
+## 6. Chemistry and Year Pages
 
-1. **Header** (consistent)
-2. **Breadcrumbs**: `Heim > [Section Name]`
-3. **Section title**: e.g., "1. árs verkfæri"
-4. **Tool tiles**: Grid of available apps/tools
-5. **Future expansion space**: Placeholder tiles for upcoming tools
+**`/efnafraedi`** (`ChemistryHub.tsx`): a column for each year, with its picture and every game of the
+year by name, each a link straight into the game. One line says that material for Valgreinar and
+F-bekkir is on its way.
 
-### Tool Tile Structure:
+**`/efnafraedi/<year>`** and **`/efnafraedi/<year>/games/`** (`GamesHub.tsx`) show the same page. The
+second address is the one the games link back to.
 
-Each tool tile should display:
+1. **Breadcrumbs**: `Heim > Efnafræði > 1. ár`
+2. **Title** and a switch between the years
+3. **The games**, numbered in the order the course teaches them; year 1 under its two courses
 
-- Icon or image (optional)
-- Tool name (e.g., "Lab Reports")
-- Brief description (1-2 sentences)
-- Click → Navigate to tool
+### A Game's Tile
+
+- A drawing of its own, on the year's colour (`apps/landing/src/pictures/`, `docs/drawing-style.md`)
+- Its number and name, and one line on what the student does or finds out
+- `Tilraun` when the game holds the virtual form of a lab the class does
+
+A tool that does not exist yet gets no tile.
 
 ## 7. Individual App Pages
 
@@ -792,7 +791,7 @@ Each app (Lab Reports, AI Tutor, etc.) must include:
 - **Current Status**: Deployed and in production
 - **Technology**: pnpm monorepo, Vite + React + TypeScript + Tailwind CSS
 - **Contains**:
-  - Track selector landing page (`/`) and chemistry year hubs (`/efnafraedi/*`)
+  - Front page (`/`), chemistry page and year pages (`/efnafraedi/*`)
   - Lab reports SPA (`/efnafraedi/2-ar/lab-reports/`, `/efnafraedi/3-ar/lab-reports/`)
   - 21 chemistry games (single-file HTML, except the three Three.js games)
   - Islenskubraut teaching cards SPA (`/islenskubraut/`)
@@ -806,7 +805,7 @@ Each app (Lab Reports, AI Tutor, etc.) must include:
 ```
 kvenno-app/
 ├── apps/
-│   ├── landing/          # Track selector + chemistry year hubs (React SPA)
+│   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA)
 │   ├── lab-reports/      # AI-powered lab report grading (React SPA)
 │   └── games/            # 21 chemistry games (single-file HTML, except the 3 Three.js ones)
@@ -841,7 +840,7 @@ The build script (`scripts/build-all.mjs`) orchestrates all builds:
 
 ```
 dist/
-├── index.html                         # Track selector SPA
+├── index.html                         # Front page SPA
 ├── assets/                            # Landing JS/CSS
 ├── media/                             # Favicons
 ├── efnafraedi/

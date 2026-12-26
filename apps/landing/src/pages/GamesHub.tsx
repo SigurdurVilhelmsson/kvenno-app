@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 
-import { Breadcrumbs, Card, Badge } from '@kvenno/shared/components';
+import { Breadcrumbs } from '@kvenno/shared/components';
 import type { BreadcrumbItem } from '@kvenno/shared/components';
 
-type YearKey = '1-ar' | '2-ar' | '3-ar';
+import { GROUNDS, GamePicture } from '../pictures';
+
+export type YearKey = '1-ar' | '2-ar' | '3-ar';
 
 interface GamesHubProps {
   year: YearKey;
 }
 
-interface GameCard {
+export interface GameCard {
   title: string;
   description: string;
   /** Filename without .html extension */
@@ -20,10 +22,12 @@ interface GameCard {
    * (`?ar=1`), so the game's way back leads there.
    */
   year?: YearKey;
+  /** The game has the virtual form of a lab the class does. */
+  lab?: boolean;
 }
 
 /** One course of a year that is taught as two: its games under its own heading. */
-interface CourseSection {
+export interface CourseSection {
   /** The course's name in the school's course plan */
   name: string;
   /** The course code, which students know the course by */
@@ -39,7 +43,7 @@ type YearGamesConfig = {
   yearLabel: string;
 } & ({ games: GameCard[]; courses?: undefined } | { courses: CourseSection[]; games?: undefined });
 
-const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
+export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
   // The cards of every year are listed in the order the courses teach in
   // (course plans, 2026), which is not the book's order: the spring course of
   // year 1 opens on balancing equations, and year 3 takes thermodynamics last.
@@ -56,17 +60,19 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         games: [
           {
             title: 'Einingagreining',
-            description: 'Námsleikur um einingagreiningu í efnafræði',
+            description: 'Breyttu milli eininga með umreikningsstuðlum',
             slug: 'dimensional-analysis',
+            lab: true,
           },
           {
             title: 'Lotukerfið',
-            description: 'Kynntu þér lotukerfið, frumefni og atómbyggingu',
+            description: 'Byggðu atóm og finndu frumefnunum stað í töflunni',
             slug: 'lotukerfid',
+            lab: true,
           },
           {
             title: 'Nafnakerfið',
-            description: 'Læra nöfn efnasambanda og nafnareglur',
+            description: 'Settu saman jónir og gefðu efnasamböndum nöfn',
             slug: 'nafnakerfid',
           },
           // The second-year game: EFNA2AT02 ends on rafeindaskipan, without the quantum
@@ -88,37 +94,40 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         games: [
           {
             title: 'Stilla efnajöfnur',
-            description: 'Lærðu að stilla efnajöfnur',
+            description: 'Hafðu jafnmörg atóm beggja vegna örvarinnar',
             slug: 'stilla-efnajofnur',
+            lab: true,
           },
           {
             title: 'Mólhugtakið',
-            description: 'Mólmassi, mól-umbreytingar og tala Avogadros',
+            description: 'Teldu atóm með því að vigta þau',
             slug: 'molmassi',
           },
           {
             title: 'Reynsluformúlur',
-            description: 'Frá prósentusamsetningu að reynsluformúlu, og þaðan að sameindaformúlu',
+            description: 'Finndu formúlu efnis út frá massa frumefnanna í því',
             slug: 'reynsluformulur',
           },
           {
             title: 'Takmarkandi hvarfefni',
-            description: 'Takmarkandi hvarfefni og hlutfallaefnafræði',
+            description: 'Hvort hvarfefnið klárast fyrst, og hvað myndast mikið?',
             slug: 'takmarkandi',
+            lab: true,
           },
           {
             title: 'Útfellingarhvörf',
-            description: 'Leysnireglur, botnfall og nettójónajöfnur',
+            description: 'Blandaðu lausnum og sjáðu hvenær botnfall myndast',
             slug: 'utfellingarhvorf',
           },
           {
             title: 'Lausnir',
-            description: 'Mólstyrkur og þynning lausna',
+            description: 'Búðu til lausn með réttum mólstyrk og þynntu hana',
             slug: 'lausnir',
+            lab: true,
           },
           {
             title: 'Einingakeðjan',
-            description: 'Byggðu leiðina frá mælingu að svari og láttu einingarnar styttast út',
+            description: 'Finndu leiðina frá mælingu að svari',
             slug: 'einingakedjan',
           },
         ],
@@ -131,42 +140,45 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
     games: [
       {
         title: 'Lögmál Hess',
-        description: 'Lærðu um lögmál Hess og orkubreytingar í efnahvörfum',
+        description: 'Finndu vermisbreytingu efnahvarfs með því að leggja önnur saman',
         slug: 'hess-law',
+        lab: true,
       },
       {
         title: 'Lífræn nafnagift',
-        description: 'Lærðu IUPAC-nafnakerfið fyrir alkana, alkena, alkýna og virka hópa',
+        description: 'Lestu nafn sameindar úr byggingu hennar',
         slug: 'organic-nomenclature',
       },
       {
         title: 'Hvarfhraði',
-        description: 'Lærðu um hvarfhraða, hraðalögmál og hvarfgang í efnahvörfum',
+        description: 'Hvað ræður því hve hratt efnahvarf gengur?',
         slug: 'kinetics',
+        lab: true,
       },
       {
         title: 'Rafeindabygging',
-        description: 'Skammtatölur, svigrúm og rafeindaskipan (Kafli 6)',
+        description: 'Skammtatölur, svigrúm og rafeindaskipan',
         slug: 'rafeindabygging',
       },
       {
         title: 'Oxun og afoxun',
-        description: 'Lærðu um oxunartölur, rafeindaflutning og hvernig redox-hvörf eru stillt',
+        description: 'Fylgdu rafeindunum frá einu efni til annars',
         slug: 'redox-reactions',
+        lab: true,
       },
       {
         title: 'Lewis-formúlur',
-        description: 'Lærðu að teikna Lewis-formúlur og skilja rafeindasamsetningu sameinda',
+        description: 'Teiknaðu sameindir og sýndu hvar gildisrafeindirnar eru',
         slug: 'lewis-structures',
       },
       {
         title: 'VSEPR-rúmfræði',
-        description: 'Lærðu um lögun sameinda með VSEPR-kenningunni',
+        description: 'Spáðu fyrir um lögun sameinda og skoðaðu þær í þrívídd',
         slug: 'vsepr-geometry',
       },
       {
         title: 'Millisameindakraftar',
-        description: 'Lærðu um millisameindakrafta og áhrif þeirra á eðliseiginleika',
+        description: 'Hvað heldur sameindum saman í vökva og föstu efni?',
         slug: 'intermolecular-forces',
       },
     ],
@@ -177,42 +189,45 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
     games: [
       {
         title: 'Gaslögmál',
-        description: 'Gagnvirkur leikur um gaslögmálin (PV=nRT) með nærmynd',
+        description: 'Þrýstingur, rúmmál og hitastig gass, og hvernig þau tengjast',
         slug: 'gas-law-challenge',
+        lab: true,
       },
       {
         title: 'Jafnvægisfastinn',
-        description: 'Kc, Kp, hvarfstuðullinn Q og ICE-töflur',
+        description: 'Reiknaðu styrk efna við jafnvægi með Kc, Kp og ICE-töflum',
         slug: 'jafnvaegisfasti',
       },
       {
         title: 'Jafnvægisstjóri',
-        description: 'Hvernig jafnvægi hliðrast við álag: lögmál Le Chateliers',
+        description: 'Raskaðu jafnvægi og spáðu fyrir um hvert það hliðrast',
         slug: 'equilibrium-shifter',
+        lab: true,
       },
       {
         title: 'Sýrufastinn',
-        description: 'Hvað Ka er, hvaðan hann kemur og hvenær nálgunina má nota',
+        description: 'Hve stór hluti af veikri sýru klofnar í vatni?',
         slug: 'syrufastinn',
       },
       {
         title: 'Stuðpúðasmíði',
-        description: 'Henderson-Hasselbalch jafnan og stuðpúðalausnir',
+        description: 'Blandaðu lausn sem heldur pH nærri óbreyttu',
         slug: 'buffer-recipe-creator',
       },
       {
         title: 'pH Títrun',
-        description: 'Gagnvirkur leikur um sýru-basa títrun',
+        description: 'Finndu styrk sýru og lestu títrunarferilinn',
         slug: 'ph-titration',
+        lab: true,
       },
       {
         title: 'Leysnijafnvægi',
-        description: 'Leysnimargfeldi, mólarleysni, samjónahrif og hlutfelling',
+        description: 'Hvenær er lausn mettuð, og hvað fellur út fyrst?',
         slug: 'leysnijafnvaegi',
       },
       {
         title: 'Varmafræði spámaður',
-        description: 'Læra um efnahvörf og varmafræði',
+        description: 'Spáðu fyrir um hvaða efnahvörf eru sjálfgeng',
         slug: 'thermodynamics-predictor',
       },
     ],
@@ -220,38 +235,115 @@ const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
 };
 
 /** Where a card leads: its own year's game, or another year's with the hub's year named. */
-function gameHref(hub: YearKey, game: GameCard): string {
+export function gameHref(hub: YearKey, game: GameCard): string {
   if (!game.year || game.year === hub) return `/efnafraedi/${hub}/games/${game.slug}.html`;
   return `/efnafraedi/${game.year}/games/${game.slug}.html?ar=${hub.charAt(0)}`;
+}
+
+/** Every game on a year's page, in the order they are taught. */
+export const gamesOf = (year: YearKey): GameCard[] => {
+  const { courses, games } = yearGamesConfigs[year];
+  return courses ? courses.flatMap((course) => course.games) : games;
+};
+
+/** On a game that holds the virtual form of a lab the class does. */
+function LabMark() {
+  return (
+    <span className="mt-1.5 inline-flex items-center gap-1 rounded-md bg-warm-100 px-2 py-0.5 text-xs font-semibold text-warm-700">
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="h-3.5 w-3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M14 2v6l6 11a2 2 0 0 1-1.8 3H5.8a2 2 0 0 1-1.8-3l6-11V2M8.5 2h7M6.5 15h11" />
+      </svg>
+      Tilraun
+    </span>
+  );
+}
+
+/**
+ * One game: what it is about as a picture, its name and a line on what the student does. The
+ * picture lies beside the words on a phone, so four games show at once, and above them elsewhere.
+ */
+function GameTile({
+  year,
+  game,
+  place,
+  titleAs: Title,
+}: {
+  year: YearKey;
+  game: GameCard;
+  place: number;
+  titleAs: 'h2' | 'h3';
+}) {
+  return (
+    <a
+      href={gameHref(year, game)}
+      className="group flex gap-3.5 sm:flex-col sm:gap-0 rounded-card no-underline text-warm-800 outline-offset-4"
+    >
+      <span className="relative block w-[42%] max-w-44 max-[374px]:w-[34%] shrink-0 self-start overflow-hidden rounded-card sm:w-full sm:max-w-none">
+        <GamePicture
+          slug={game.slug}
+          ground={GROUNDS[year]}
+          className="w-full transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.04]"
+        />
+      </span>
+      <span className="block min-w-0 flex-1 pt-0.5 sm:pt-3">
+        {/* The longest names are one word. They are a size smaller on the narrowest phones, and
+            wrap-break-word keeps them on the screen where the phone's own font is wide. */}
+        <Title className="font-heading text-lg max-[374px]:text-base leading-snug wrap-break-word font-bold text-warm-900 group-hover:text-kvenno-orange-700 group-hover:underline underline-offset-4 decoration-2">
+          <span className="mr-0.5 font-semibold text-warm-500">{place}.</span> {game.title}
+        </Title>
+        <span className="mt-0.5 block text-[0.9375rem] leading-snug text-warm-600">
+          {game.description}
+        </span>
+        {game.lab && <LabMark />}
+      </span>
+    </a>
+  );
 }
 
 function GamesGrid({
   year,
   games,
-  titleAs: Title,
+  titleAs,
 }: {
   year: YearKey;
   games: GameCard[];
   titleAs: 'h2' | 'h3';
 }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4 md:gap-8 mb-12">
-      {games.map((game) => (
-        <a
-          key={game.slug}
-          href={gameHref(year, game)}
-          className="bg-surface-raised border-2 border-kvenno-orange rounded-card p-5 md:p-8 no-underline text-warm-800 shadow-md flex flex-col transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-orange"
-        >
-          <Title className="font-heading text-kvenno-orange text-xl md:text-2xl font-bold mb-2 md:mb-4 wrap-break-word md:wrap-normal">
-            {game.title}
-          </Title>
-          <p className="text-warm-500 flex-grow">{game.description}</p>
-          <Badge variant="success" className="mt-3 md:mt-4 self-start">
-            ✓ Í notkun
-          </Badge>
-        </a>
+    <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 sm:gap-y-8 lg:grid-cols-4">
+      {games.map((game, i) => (
+        <GameTile key={game.slug} year={year} game={game} place={i + 1} titleAs={titleAs} />
       ))}
     </div>
+  );
+}
+
+/** From one year to another without going back up. */
+function YearSwitch({ year }: { year: YearKey }) {
+  return (
+    <nav aria-label="Ár" className="flex rounded-btn bg-warm-100 p-1">
+      {(Object.keys(yearGamesConfigs) as YearKey[]).map((key) => (
+        <Link
+          key={key}
+          to={`/efnafraedi/${key}`}
+          aria-current={key === year ? 'page' : undefined}
+          className={`flex min-h-10 pointer-coarse:min-h-11 items-center rounded-md px-4 text-sm font-semibold no-underline transition-colors ${
+            key === year ? 'bg-white text-warm-900 shadow-sm' : 'text-warm-600 hover:text-warm-900'
+          }`}
+        >
+          {yearGamesConfigs[key].breadcrumbLabel}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -261,54 +353,40 @@ export function GamesHub({ year }: GamesHubProps) {
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: 'Heim', href: '/' },
     { label: 'Efnafræði', href: '/efnafraedi' },
-    { label: config.breadcrumbLabel, href: `/efnafraedi/${year}` },
-    { label: 'Leikir' },
+    { label: config.breadcrumbLabel },
   ];
 
   return (
-    <>
-      {/* Breadcrumbs */}
-      <div className="py-3 md:py-4">
-        <Breadcrumbs items={breadcrumbItems} />
+    <div className="pt-4 md:pt-5">
+      <Breadcrumbs items={breadcrumbItems} />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 md:mb-8">
+        <div>
+          <h1 className="font-heading text-3xl md:text-4xl font-bold text-warm-900">
+            Efnafræði, {config.breadcrumbLabel}
+          </h1>
+          <p className="mt-1 max-w-2xl text-warm-600">
+            Leikirnir standa í sömu röð og efnið er kennt. Merkið Tilraun er á leikjum þar sem þú
+            getur æft verklega tilraun fyrir tímann.
+          </p>
+        </div>
+        <YearSwitch year={year} />
       </div>
 
-      {/* Back Button */}
-      <Link
-        to={`/efnafraedi/${year}`}
-        className="inline-flex items-center gap-2 mb-6 md:mb-8 px-4 py-2 min-h-[44px] border-2 border-kvenno-orange text-kvenno-orange no-underline rounded-btn font-medium transition-all duration-200 ease-out hover:bg-kvenno-orange hover:text-white"
-        aria-label={`Fara til baka í ${config.yearLabel} efnafræði`}
-      >
-        &larr; Til baka
-      </Link>
-
-      {/* Page Title. Phones get a tighter card and a 30px heading so the first
-          games show above the fold; md: restores the desktop sizes. The year is
-          kept on one line so the title cannot break between "1." and "árs". */}
-      <Card variant="elevated" padding="none" className="text-center p-6 md:p-8 mb-8 md:mb-12">
-        <h1 className="font-heading text-kvenno-orange text-3xl md:text-[2.5rem] md:leading-[calc(2.5/2.25)] font-bold mb-2">
-          Leikir og æfingar <span className="whitespace-nowrap">– {config.yearLabel}</span>
-        </h1>
-        <p className="text-base md:text-lg text-warm-500">Veldu leik til að æfa þig</p>
-      </Card>
-
-      {/* Games Grid. One column on a phone held upright, two on one held
-          sideways (sm:), and the desktop grid from md: on. The card padding and
-          title size step down below md: so a long one-word title such as
-          "Millisameindakraftar" fits a 320px screen, with wrap-break-word as the
-          backstop; md:wrap-normal keeps tablet and desktop wrapping as it was.
-          A year with two courses shows each under its name, so a student finds
-          the games of the course they are in; the card titles are then h3. */}
       {config.courses ? (
         config.courses.map((course) => (
-          <section key={course.code} aria-labelledby={`afangi-${course.code}`}>
-            <div className="mb-4 md:mb-6">
+          <section
+            key={course.code}
+            aria-labelledby={`afangi-${course.code}`}
+            className="mb-10 md:mb-12"
+          >
+            <div className="mb-4 flex flex-wrap items-baseline gap-x-3 border-t border-warm-200 pt-4 md:mb-5">
               <h2
                 id={`afangi-${course.code}`}
-                className="font-heading text-warm-800 text-2xl md:text-3xl font-bold"
+                className="font-heading text-xl md:text-2xl font-bold text-warm-900"
               >
                 {course.name}
               </h2>
-              <p className="text-sm md:text-base text-warm-500">
+              <p className="text-sm text-warm-600">
                 {course.code}, {course.term}
               </p>
             </div>
@@ -316,8 +394,17 @@ export function GamesHub({ year }: GamesHubProps) {
           </section>
         ))
       ) : (
-        <GamesGrid year={year} games={config.games} titleAs="h2" />
+        <div className="border-t border-warm-200 pt-5 md:pt-6">
+          <GamesGrid year={year} games={config.games} titleAs="h2" />
+        </div>
       )}
-    </>
+
+      {year !== '1-ar' && (
+        <p className="mt-10 border-t border-warm-200 pt-5 text-warm-600">
+          <strong className="font-semibold text-warm-800">Tilraunaskýrslur:</strong> Yfirferð á
+          skýrslum er í hléi.
+        </p>
+      )}
+    </div>
   );
 }

@@ -1,90 +1,82 @@
 import { Link } from 'react-router-dom';
 
-import { Breadcrumbs, Button, Card } from '@kvenno/shared/components';
+import { Breadcrumbs } from '@kvenno/shared/components';
 import type { BreadcrumbItem } from '@kvenno/shared/components';
 
-interface NavTile {
-  to: string;
-  title: string;
-  description: string;
-}
-
-const navTiles: NavTile[] = [
-  {
-    to: '/efnafraedi/1-ar',
-    title: '1. ár',
-    description: 'Verkfæri fyrir fyrsta árs efnafræði',
-  },
-  {
-    to: '/efnafraedi/2-ar',
-    title: '2. ár',
-    description: 'Verkfæri fyrir annað árs efnafræði',
-  },
-  {
-    to: '/efnafraedi/3-ar',
-    title: '3. ár',
-    description: 'Verkfæri fyrir þriðja árs efnafræði',
-  },
-  {
-    to: '/efnafraedi/val',
-    title: 'Valgreinar',
-    description: 'Verkfæri fyrir valgreinar í efnafræði',
-  },
-  {
-    to: '/efnafraedi/f-bekkir',
-    title: 'F-bekkir',
-    description: 'Verkfæri fyrir félags- og hugvísindabraut',
-  },
-];
+import { YearPicture } from '../pictures';
+import { gameHref, yearGamesConfigs, type GameCard, type YearKey } from './GamesHub';
 
 const breadcrumbItems: BreadcrumbItem[] = [{ label: 'Heim', href: '/' }, { label: 'Efnafræði' }];
 
+const YEARS = Object.keys(yearGamesConfigs) as YearKey[];
+
+/** A year's games by name, each a way straight into the game. */
+function NameList({ year, games }: { year: YearKey; games: GameCard[] }) {
+  return (
+    <ol className="grid grid-cols-2 gap-x-4 max-[374px]:gap-x-3 md:grid-cols-1">
+      {games.map((game) => (
+        <li key={game.slug}>
+          <a
+            href={gameHref(year, game)}
+            className="flex min-h-8 pointer-coarse:min-h-11 items-center wrap-anywhere text-[0.9375rem] max-[374px]:text-[0.8125rem] leading-tight text-warm-800 no-underline underline-offset-4 decoration-2 hover:text-kvenno-orange-700 hover:underline"
+          >
+            {game.title}
+          </a>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function ChemistryHub() {
   return (
-    <>
-      {/* Breadcrumbs */}
-      <div className="py-3 md:py-4">
-        <Breadcrumbs items={breadcrumbItems} />
+    <div className="pt-4 md:pt-5">
+      <Breadcrumbs items={breadcrumbItems} />
+      <h1 className="font-heading text-3xl md:text-4xl font-bold text-warm-900">Efnafræði</h1>
+      <p className="mt-1 mb-6 text-warm-600">Veldu ár, eða farðu beint í leik.</p>
+
+      <div className="grid gap-x-6 gap-y-8 md:grid-cols-3">
+        {YEARS.map((year) => {
+          const { courses, games, breadcrumbLabel } = yearGamesConfigs[year];
+          return (
+            <section key={year} aria-labelledby={`ar-${year}`}>
+              <Link
+                to={`/efnafraedi/${year}`}
+                className="group flex items-center gap-4 rounded-card no-underline outline-offset-4 md:block"
+              >
+                <span className="block w-1/2 shrink-0 overflow-hidden rounded-card md:w-full">
+                  <YearPicture
+                    year={year}
+                    className="w-full transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03]"
+                  />
+                </span>
+                <h2
+                  id={`ar-${year}`}
+                  className="font-heading text-2xl md:mt-3 font-bold text-warm-900 group-hover:text-kvenno-orange-700 group-hover:underline underline-offset-4 decoration-2"
+                >
+                  {breadcrumbLabel}
+                </h2>
+              </Link>
+              {courses ? (
+                courses.map((course) => (
+                  <div key={course.code} className="mt-2 not-first-of-type:mt-4">
+                    <h3 className="mb-0.5 text-sm font-semibold text-warm-600">{course.name}</h3>
+                    <NameList year={year} games={course.games} />
+                  </div>
+                ))
+              ) : (
+                <div className="mt-2">
+                  <NameList year={year} games={games} />
+                </div>
+              )}
+            </section>
+          );
+        })}
       </div>
 
-      {/* Back Button */}
-      <Button
-        as="a"
-        href="/"
-        variant="secondary"
-        className="mb-6 md:mb-8 no-underline"
-        aria-label="Fara til baka á heimasíðu"
-      >
-        &larr; Til baka
-      </Button>
-
-      {/* Intro Section */}
-      <Card variant="elevated" padding="none" className="text-center p-6 md:p-8 mb-8 md:mb-12">
-        <h1 className="font-heading text-kvenno-orange text-3xl md:text-[2.5rem] md:leading-[calc(2.5/2.25)] font-bold mb-4">
-          Efnafræði
-        </h1>
-        <p className="text-base md:text-lg text-warm-500 max-w-[800px] mx-auto">
-          Safn af gagnvirkum verkfærum fyrir efnafræðikennslu við Kvennaskólann í Reykjavík. Veldu
-          áfanga hér að neðan til að skoða tiltæk verkfæri.
-        </p>
-      </Card>
-
-      {/* Navigation Grid. Shorter tiles on phones and two columns on a phone held
-          sideways (sm:); md: restores the desktop grid and tile size. */}
-      <div className="grid grid-cols-1 sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4 md:gap-8 mb-12">
-        {navTiles.map((tile) => (
-          <Link
-            key={tile.to}
-            to={tile.to}
-            className="bg-surface-raised border-2 border-kvenno-orange rounded-card py-8 px-5 md:py-12 md:px-8 text-center no-underline text-warm-800 shadow-md cursor-pointer transition-all duration-200 ease-out hover:bg-kvenno-orange hover:text-white hover:-translate-y-0.5 hover:shadow-orange group"
-          >
-            <h2 className="font-heading text-[1.75rem] md:text-[2rem] font-bold mb-2">
-              {tile.title}
-            </h2>
-            <p className="text-base opacity-80">{tile.description}</p>
-          </Link>
-        ))}
-      </div>
-    </>
+      <p className="mt-10 border-t border-warm-200 pt-5 text-warm-600">
+        Efni fyrir valgreinar og F-bekki er í vinnslu.
+      </p>
+    </div>
   );
 }

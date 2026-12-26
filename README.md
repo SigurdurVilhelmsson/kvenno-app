@@ -32,7 +32,7 @@ This is a real tool in active classroom use, not a demo. If you teach chemistry 
 
 | App               | Path                 | Description                                                   |
 | ----------------- | -------------------- | ------------------------------------------------------------- |
-| **Landing**       | `apps/landing`       | Track selector and year-based navigation hubs                 |
+| **Landing**       | `apps/landing`       | Front page, chemistry page and year pages                     |
 | **Games**         | `apps/games`         | 20 interactive chemistry games across 3 school years          |
 | **Lab Reports**   | `apps/lab-reports`   | AI-powered lab report grading with Claude                     |
 | **Íslenskubraut** | `apps/islenskubraut` | Icelandic language teaching cards (A1/A2/B1)                  |
@@ -200,7 +200,7 @@ It runs as `www-data` from `/opt/kvenno-server` via `/usr/bin/node dist/index.js
 ```
 kvenno-app/
 ├── apps/
-│   ├── landing/          # Track selector + chemistry year hubs (React SPA)
+│   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic teaching cards (React SPA)
 │   ├── lab-reports/      # AI lab report grading (React SPA)
 │   └── games/            # 20 chemistry games (single-file HTML, except the 3 Three.js ones)
@@ -227,7 +227,7 @@ kvenno-app/
 
 ```
 dist/
-├── index.html                  # Track selector landing page
+├── index.html                  # Front page
 ├── efnafraedi/
 │   ├── index.html              # Chemistry hub
 │   ├── 1-ar/

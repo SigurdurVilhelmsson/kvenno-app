@@ -7,9 +7,10 @@ import { describe, it, expect, vi } from 'vitest';
 expect.extend(toHaveNoViolations);
 
 // ---------------------------------------------------------------------------
-// Mock shared components (same pattern as existing App.test.tsx)
+// Mock the page's frame (same pattern as App.test.tsx); the pictures are the real drawings
 // ---------------------------------------------------------------------------
-vi.mock('@kvenno/shared/components', () => ({
+vi.mock('@kvenno/shared/components', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   Header: () => (
     <header data-testid="header">
       <a href="/">Námsvefur Kvennó</a>
@@ -39,22 +40,6 @@ vi.mock('@kvenno/shared/components', () => ({
       </ol>
     </nav>
   ),
-  Card: ({ children, className, ...props }: Record<string, unknown>) => (
-    <div data-testid="card" className={className as string} {...props}>
-      {children as React.ReactNode}
-    </div>
-  ),
-  Button: ({ children, href, as, className, ...props }: Record<string, unknown>) => {
-    const Tag = as === 'a' ? 'a' : 'button';
-    return (
-      <Tag href={href as string} className={className as string} {...props}>
-        {children as React.ReactNode}
-      </Tag>
-    );
-  },
-  Badge: ({ children }: { children: React.ReactNode }) => (
-    <span data-testid="badge">{children}</span>
-  ),
   Container: ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <div data-testid="container" className={className}>
       {children}
@@ -78,8 +63,8 @@ vi.mock('@kvenno/shared/components', () => ({
 // ---------------------------------------------------------------------------
 import { App } from '../App';
 import { ChemistryHub } from '../pages/ChemistryHub';
+import { GamesHub } from '../pages/GamesHub';
 import { Home } from '../pages/Home';
-import { YearHub } from '../pages/YearHub';
 
 function renderWithRouter(ui: React.ReactElement, initialEntries: string[] = ['/']) {
   return render(<MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>);
@@ -89,28 +74,21 @@ function renderWithRouter(ui: React.ReactElement, initialEntries: string[] = ['/
 // Tests
 // ---------------------------------------------------------------------------
 
-describe('Landing page - track selector grid accessibility', () => {
+describe('Landing page - front page accessibility', () => {
   it('has no axe violations', async () => {
     const { container } = renderWithRouter(<Home />);
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });
 
-  it('track cards are interactive link elements', () => {
+  it('gives every tile a name a screen reader can say', () => {
     renderWithRouter(<Home />);
 
-    // Track cards render as <a> (Link) or <a> (external) — both are links
+    // The pictures are decoration beside the words, so the words alone name each link.
     const links = screen.getAllByRole('link');
-    const trackLinks = links.filter(
-      (a) => a.textContent?.includes('Efnafræði') || a.textContent?.includes('Íslenskubraut')
-    );
-
-    expect(trackLinks.length).toBeGreaterThanOrEqual(2);
-
-    // Each track link should have meaningful text content (accessible name)
-    for (const link of trackLinks) {
-      expect(link.textContent!.trim().length).toBeGreaterThan(0);
-    }
+    expect(links.length).toBeGreaterThanOrEqual(10);
+    for (const link of links) expect(link.textContent!.trim().length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole('img')).toHaveLength(0);
   });
 });
 
@@ -122,9 +100,9 @@ describe('Landing page - Chemistry hub accessibility', () => {
   });
 });
 
-describe('Landing page - Year hub accessibility', () => {
-  it('has no axe violations', async () => {
-    const { container } = renderWithRouter(<YearHub year="1-ar" />);
+describe('Landing page - Year page accessibility', () => {
+  it.each(['1-ar', '3-ar'] as const)('has no axe violations on %s', async (year) => {
+    const { container } = renderWithRouter(<GamesHub year={year} />);
     const results = await axe(container);
     expect(results).toHaveNoViolations();
   });

@@ -3,7 +3,8 @@ import { cleanup, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { GamesHub } from '../pages/GamesHub';
+import { GamesHub, gamesOf } from '../pages/GamesHub';
+import { pictured } from '../pictures';
 
 /**
  * The lists of games, and the one card that opens another year's game.
@@ -14,10 +15,9 @@ import { GamesHub } from '../pages/GamesHub';
  * use". The card tells the game where the student came from, so its way back leads here.
  */
 
-vi.mock('@kvenno/shared/components', () => ({
+vi.mock('@kvenno/shared/components', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   Breadcrumbs: () => <nav data-testid="breadcrumbs" />,
-  Card: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  Badge: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
 }));
 
 afterEach(cleanup);
@@ -39,10 +39,13 @@ describe('the Year 1 list of games', () => {
   it('ends the autumn course on the second-year Rafeindabygging', () => {
     const autumn = hub('1-ar').querySelector('section[aria-labelledby="afangi-EFNA2AT02"]')!;
     expect(cards(autumn)).toEqual([
-      { title: 'Einingagreining', href: '/efnafraedi/1-ar/games/dimensional-analysis.html' },
-      { title: 'Lotukerfið', href: '/efnafraedi/1-ar/games/lotukerfid.html' },
-      { title: 'Nafnakerfið', href: '/efnafraedi/1-ar/games/nafnakerfid.html' },
-      { title: 'Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=1' },
+      { title: '1. Einingagreining', href: '/efnafraedi/1-ar/games/dimensional-analysis.html' },
+      { title: '2. Lotukerfið', href: '/efnafraedi/1-ar/games/lotukerfid.html' },
+      { title: '3. Nafnakerfið', href: '/efnafraedi/1-ar/games/nafnakerfid.html' },
+      {
+        title: '4. Rafeindabygging',
+        href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=1',
+      },
     ]);
   });
 
@@ -50,7 +53,7 @@ describe('the Year 1 list of games', () => {
     const card = [...hub('1-ar').querySelectorAll('a')].find((a) =>
       a.getAttribute('href')?.includes('rafeindabygging')
     )!;
-    expect(card.querySelector('p')?.textContent).toBe(
+    expect(card.textContent).toContain(
       'Rafeindaskipan frumefna og jóna: Stig 2, Stig 3 og Gildisrafeindir og jónir'
     );
   });
@@ -65,9 +68,9 @@ describe('the Year 1 list of games', () => {
 
 describe('the other lists', () => {
   it('open the second-year game from its own list with a plain address', () => {
-    const own = cards(hub('2-ar')).filter((card) => card.title === 'Rafeindabygging');
+    const own = cards(hub('2-ar')).filter((card) => card.title?.endsWith('Rafeindabygging'));
     expect(own).toEqual([
-      { title: 'Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html' },
+      { title: '4. Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html' },
     ]);
   });
 
@@ -76,6 +79,23 @@ describe('the other lists', () => {
     expect(all).toHaveLength(8);
     for (const card of all) {
       expect(card.href).toMatch(new RegExp(`^/efnafraedi/${year}/games/[a-z-]+\\.html$`));
+    }
+  });
+});
+
+describe('the pictures on the tiles', () => {
+  const slugs = (['1-ar', '2-ar', '3-ar'] as const).flatMap((year) =>
+    gamesOf(year).map((game) => game.slug)
+  );
+
+  it('are there for every game, and for no game that is gone', () => {
+    expect([...pictured].sort()).toEqual([...new Set(slugs)].sort());
+  });
+
+  it.each(['1-ar', '2-ar', '3-ar'] as const)('are drawn on every tile of %s', (year) => {
+    const root = hub(year);
+    for (const a of root.querySelectorAll('a[href*=".html"]')) {
+      expect(a.querySelector('svg[aria-hidden="true"]'), a.textContent!).not.toBeNull();
     }
   });
 });

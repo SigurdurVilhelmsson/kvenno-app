@@ -10,8 +10,9 @@ expect.extend(toHaveNoViolations);
 // Mock heavy sub-components used by SpjaldPage to keep tests focused on
 // the structural a11y of the shell / layout.
 // ---------------------------------------------------------------------------
-// Mock shared components to avoid pulling in heavy dependency chains (react-three/fiber)
-vi.mock('@kvenno/shared/components', () => ({
+// The page's frame is mocked; the rest (the tiles' light colours) is the real thing.
+vi.mock('@kvenno/shared/components', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   Header: ({ subtitle }: { variant?: string; title?: string; subtitle?: string }) => (
     <header data-testid="header">
       <span>Íslenskubraut</span>
