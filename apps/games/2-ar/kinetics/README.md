@@ -4,7 +4,7 @@ Chain position 6 in Year 2, between Lögmál Hess and Oxun og afoxun. The game t
 `hvarfhraði` is and what changes it (concentration, temperature, catalysts, surface area,
 collisions), how to read a `hraðalögmál` and the `stig efnahvarfs` from initial-rate data, and how
 a `hvarfgangur` of elementary steps, with its `hraðatakmarkandi` step and `milliefni`, gives the
-rate law. The menu credits Kafli 14 of Brown et al.
+rate law. The menu cites `Kafli 12 — Efnafræði 2e`.
 
 ## Structure
 
@@ -14,7 +14,7 @@ Arrhenius and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23). Sinc
 
 | Stig | Menu name             | What it asks                                                                           |
 | ---- | --------------------- | -------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Hraðahugtök` | Teach screen, then 6 multiple-choice questions with the `Gagnvirk hermun` demos below  |
+| 1    | `Stig 1: Hraðahugtök` | Teach screen, then 6 multiple-choice questions with the `Kannaðu sjálf/ur` demos below |
 | 2    | `Stig 2: Hraðalögmál` | Teach screen, then 6 initial-rate tables: pick the order in [A] (and [B]) from 0, 1, 2 |
 | 3    | `Stig 3: Hvarfgangur` | Teach screen, then 8 mechanisms with a multiple-choice question each                   |
 
@@ -28,7 +28,7 @@ Arrhenius and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23). Sinc
   `Reikna k` (the one challenge marked `asksForRateConstant`) also a typed k: `type="text"` +
   `inputMode="decimal"`, read through `parseStudentNumber` and graded at 2 % relative
   (`RATE_CONSTANT_TOLERANCE`). Once an item is settled it prints `Hraðafasti: k = …`, derived
-  from the table. A `ConcentrationTimeGraph` sits under the level.
+  from the table.
 - **Stig 3** (`components/Level3.tsx`, data in `data/level3-questions.ts`) shows each mechanism's
   steps marked slow, fast or fast equilibrium, and asks for the intermediate, the rate-determining
   step, the rate law or the catalyst. **Molecularity since 2026-11-15** (year-2 plan, Phase 4):
@@ -72,8 +72,9 @@ does not generalise to other games.
   the iodide-catalysed card at half scale). `__tests__/mechanisms.test.ts` adds up every
   mechanism, checks that a step's arrow, colour and label agree on whether it is an equilibrium,
   and holds the Cl₂ pre-equilibrium to `[Cl] = √(K[Cl₂])`.
-- The half-life line for a zero-order reaction under `ConcentrationTimeGraph` said the opposite of
-  the formula beside it; `__tests__/half-life.test.tsx` checks each order's line against t₁/₂.
+- The half-life line for a zero-order reaction beside `ConcentrationTimeGraph` said the opposite of
+  the formula beside it. The page now prints two half-lives in a row, and `__tests__/half-life.test.tsx`
+  holds them to t₁/₂ at each order.
 
 **A hint never changes a result.** Stig 1 gave 20 for a right answer and 10 once the hint was
 open — a real penalty, the shape `2-ar/hess-law` carried until 2026-08-26 — and points went from
@@ -119,7 +120,7 @@ longer shows literal `**Hugtak:**` (`__tests__/level1-feedback.test.tsx`).
 
 **Demos.** The catalyst energy diagram keeps both peaks inside the plot across its Ea range, keeps
 the catalysed Ea below the uncatalysed one, and names every slider (`__tests__/demos.test.tsx`).
-The collision demo's `Árekstrar/sek` counter changes every run, so it carries `data-live` and
+The collision demo's `Árekstrar á sekúndu` counter changes every run, so it carries `data-live` and
 `scripts/desktop-compare.mjs` masks it; a new animated readout needs the same mark.
 The collision demo keeps its particles between renders and shows the AB a reaction makes; see
 _The collision demo_ below.
@@ -177,7 +178,7 @@ src/components/MaxwellBoltzmann.tsx    Stig 1 energy distribution and fraction a
 src/components/CollisionDemo.tsx       Stig 1 particle simulation (shared ParticleSimulation)
 src/components/CatalystEffectDemo.tsx  Stig 1 energy diagram with and without a catalyst
 src/components/Level2.tsx              Stig 2: teach screen, order buttons, k field
-src/components/ConcentrationTimeGraph.tsx  Stig 2 [A] against t for orders 0, 1, 2
+src/components/ConcentrationTimeGraph.tsx  Heildun's [A] against t for orders 0, 1, 2
 src/components/Level3.tsx              Stig 3: teach screen, mechanisms, shuffled options
 src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips and working
 src/components/NaermyndScreen.tsx      Nærmynd: the opening card and the five steps
@@ -212,10 +213,10 @@ The amber card above the levels opens a particle view of half-life, built on the
   `components/HalvingViews.tsx`). The first is the book's decomposition of H₂O₂ (ch12/m68791):
   1,000 M, halving every 6,00 klst., so 32 → 16 → 8 → 4 particles. The second is a zero-order
   reaction made up for the comparison, with the same start and the same first half-life, and the
-  screen says so: the two agree at 6 klst. and the zero-order flask is empty at 12.
-- `engine/rate-laws.ts` holds the integrated rate laws and the half-life formulas. They used to
-  live inside `ConcentrationTimeGraph.tsx`, which now imports them, so the graph and the flasks
-  cannot compute different answers. `engine/naermynd.ts` turns them into counts on a fixed
+  screen says so (`Efnið A er ekki til: það er ímyndað, til samanburðar.`): the two agree at 6 klst. and the zero-order flask is empty at 12.
+- `engine/rate-laws.ts` holds the integrated rate laws and the half-life formulas.
+  `ConcentrationTimeGraph.tsx` draws from them too, so the graph and the flasks cannot compute
+  different answers. `engine/naermynd.ts` turns them into counts on a fixed
   scale (one particle per 1/32 of the start), rounded.
 - Each particle has a fixed place and a fixed turn to react, so a time always draws the same
   picture. The caption under each flask gives the half-life from what is left: fixed at first
@@ -248,7 +249,7 @@ The amber card above the levels opens a particle view of half-life, built on the
 
 ## Heildað hraðalögmál og Arrhenius (2026-11-15)
 
-The second amber card opens the integrated rate laws, half-lives and the two-point Arrhenius
+The practice card `Heildað hraðalögmál og Arrhenius` opens the integrated rate laws, half-lives and the two-point Arrhenius
 equation (year-2 audit, Phase 3; book ch. 12.4, m68791, and 12.5, m68793). It is not a level:
 it does not count toward the three. Its teach screen has the three integrated laws, which plot
 is straight and the half-lives, `Arrheniusarjafnan`, and a panel to move [A]₀ at each order (only
@@ -349,13 +350,46 @@ so the green shading under the curve was a sliver at the hottest setting and not
   the curve inside the frame at 42 settings of the two sliders.
 - **`CatalystEffectDemo.tsx` follows Stig 1's two sliders.** It used to copy the temperature and
   Ea once, on mount, and carry sliders of its own, so the screen had two temperature sliders that
-  disagreed. It keeps one, `Ea (með hvata)`, and a line that says where the other two values come
+  disagreed. It keeps one, `Virkjunarorka með hvata`, and a line that says where the other two values come
   from.
-- **The two shares have two names.** The energy panel prints the share of molecules above Ea (the
-  area under the curve): `% sameinda með E ≥ Ea`. The catalyst demo prints `e^(−Ea/RT)`, the share
-  of collisions with enough energy, a few times smaller at the same setting. Both said
-  `% sameinda` until now; the catalyst demo says `% árekstra hafa næga orku`.
+- **Only one share is on screen (2026-12-26).** The energy panel prints the share of molecules above
+  Ea, the area under the curve: `% sameinda hafa næga orku (E ≥ Ea)`. The catalyst demo used to print
+  `e^(−Ea/RT)` too, a few times smaller at the same setting, under nearly the same words. It now
+  prints only the ratio of the two rates: `Með hvatanum er hvarfið um N sinnum hraðara við T K.`
 - Nothing here moves on every frame, so nothing new is marked `data-live`.
+
+## The clarity review (2026-12-26)
+
+Every screen read as a student does who has met only what comes before it (the five questions in
+`docs/game-ux-standard.md`). What to keep when touching the game:
+
+- **Every symbol is explained on the teaching page before it is asked about:** Δ, [ ] and t in Stig 1,
+  `upphafshraði` in Stig 2, ⇌ and K in Stig 3, `[A]₀`, `t½`, ln, A and R in Heildun.
+- **The rate from a species** (`−Δ[hvarfefni]/Δt = Δ[myndefni]/Δt`) holds when the coefficients are 1, and
+  the page says so, since Nærmynd opens on 2H₂O₂ → 2H₂O + O₂.
+- **Stig 2 asks about the substances in its own equation.** Each table carries them
+  (`substances` and `equation` in `data/level2-questions.ts`), and `rate-constants.test.tsx` checks that
+  the two agree. The rows are still called `Stig í [X]:`, wording Siggi confirmed (C3).
+- **`OrderTable`** is the one place that says what doubling and tripling a concentration does at each
+  order; the teaching page and the method box draw the same table.
+- **The graph of concentration against time stands in Heildað hraðalögmál** (Siggi, 2026-12-26, decision
+  card "Move it"). It stood under Stig 2's puzzles, where nothing had said what a half-life is. It is
+  now the picture of the page's one exploration, `Kannaðu sjálf/ur: helmingunartíminn`, beside its
+  order buttons and sliders, so there is one set of controls and not two.
+- **Its axes stand still** (0 to 2 M, 0 to 60 s), so a curve moves when a slider does. They used to follow
+  the sliders, and the curve then stayed where it was while the numbers on the axes changed.
+- **It draws all three curves at all times,** the chosen one bold, with a point where a half and a
+  quarter are left. The switch for the half-life only took two thin lines away, and the other two
+  curves used to come once an answer was printed, which nothing explained.
+- **The catalyst demo's `Sýna hreyfingu` is gone.** It moved a dot along the curve and said nothing.
+- **Colour.** In Stig 3 only the slow step stands out, with a dark border, since that is what the
+  level asks about; red, green and yellow steps looked like verdicts. The three order curves are told
+  apart by colour and mean nothing else.
+- **A worked line can be followed on a calculator:** kt is printed exactly, a value in standard form
+  stands in brackets when something is divided by it, and Ea is printed in J/mól before kJ/mól.
+- **In Hraðatilraunin** the first item gives the reaction and says why the cross goes, and the item on k
+  says why 1/t may stand for the rate and where its unit comes from. The concentrations are still
+  the table's, as on the worksheet (Siggi, 2026-12-23).
 
 ## The collision demo (2026-12-24)
 
@@ -365,7 +399,7 @@ above and fixed with it (PR #288). Neither came from that change.
 - **The particles started over about once a second.** `CollisionDemo.tsx` writes its particle
   list in the JSX, so every render hands the shared `ParticleSimulation` a new array, and the
   simulation spawned all thirty again whenever the array was a new one. The demo renders once a
-  second for `Árekstrar/sek`, and at every render of Stig 1. The simulation now compares the list
+  second for `Árekstrar á sekúndu`, and at every render of Stig 1. The simulation now compares the list
   by what it says (`particlesKey` in `ParticleSimulation.tsx`), so a render leaves the particles
   where they are. A new temperature or a new width still starts them over, as before.
 - **A reaction made two particles vanish.** `reaction.products` was never read: A and B were

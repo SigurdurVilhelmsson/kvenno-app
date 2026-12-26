@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
@@ -14,6 +15,7 @@ import {
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { challenges, shownHint } from '../data/level1-questions';
+import { withPowers } from '../utils/keep-formulas-whole';
 import { CatalystEffectDemo } from './CatalystEffectDemo';
 import { CollisionDemo } from './CollisionDemo';
 import { MaxwellBoltzmann } from './MaxwellBoltzmann';
@@ -24,13 +26,21 @@ export const LEVEL1_TITLE = 'Stig 1: Hraðahugtök';
 // Misconceptions for kinetics concepts. Each one states the rule, so it is
 // shown only once the answer is printed (a second wrong try).
 const MISCONCEPTIONS: Record<number, string> = {
-  1: 'Hvarfhraði = Δ[styrk]/Δtími. Mundu að deila, ekki margfalda!',
-  2: 'Í 1. stigs hvörfum tvöfaldast hraðinn þegar styrkur tvöfaldast. Í 2. stigs hvörfum fjórfaldast hann.',
-  3: 'Hitastig breytir EKKI virkjunarorku (Ea). Það eykur hlutfall sameinda sem hafa E ≥ Ea.',
-  4: 'Hvatar lækka Ea með öðrum hvarfgangi - þeir hita EKKI hvörfin upp.',
-  5: 'Yfirborð skiptir máli vegna fjölda árekstrarstaða, ekki efnaformúlu eða massa.',
-  6: 'Ekki nóg að árekstur hafi orku - stefna skiptir líka máli!',
+  1: 'Meðalhraði er breyting á styrk deilt með tíma. Deildu, ekki margfalda.',
+  2: 'Þegar styrkur tvöfaldast tvöfaldast hraðinn í 1. stigs hvarfi og fjórfaldast í 2. stigs hvarfi.',
+  3: 'Hitastig breytir ekki virkjunarorkunni (Ea). Við hærra hitastig hafa fleiri sameindir orku yfir henni.',
+  4: 'Hvati hitar ekki hvarfblönduna. Hann opnar aðra leið að myndefnunum, með lægri Ea.',
+  5: 'Duftið er sama efnið. Munurinn er hve stór hluti þess snertir súrefnið.',
+  6: 'Næg orka dugar ekki ein. Sameindirnar þurfa líka að snúa rétt hvor að annarri.',
 };
+
+/** What changes a rate, one line each. A table, so that no colour or icon asks for a meaning. */
+const FACTORS: readonly (readonly [name: string, effect: string])[] = [
+  ['Styrkur', 'Hærri styrkur hvarfefna eykur oftast hraðann.'],
+  ['Hitastig', 'Hærra hitastig eykur hraðann.'],
+  ['Yfirborð', 'Fínmalað efni hefur meira yfirborð en heill kubbur, og það eykur hraðann.'],
+  ['Hvati', 'Hvati lækkar virkjunarorkuna og eykur þannig hraðann.'],
+];
 
 interface Level1Props {
   /** Called once, when the result opens, with the run's count. A hint never changes it. */
@@ -180,56 +190,42 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-4 mb-4 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Hvað er hvarfhraði?</h2>
             <p className="text-warm-700">
-              <strong>Hvarfhraði</strong> (e. <em>reaction rate</em>) lýsir því hversu hratt
-              hvarfefni breytast í myndefni. Hraðinn ákvarðast af mörgum þáttum: styrk hvarfefna,
-              hitastigi, hvata og yfirborðsflatarmáli.
+              <strong>Hvarfhraði</strong> (e. <em>reaction rate</em>) segir hve hratt styrkur
+              hvarfefnis lækkar eða styrkur myndefnis hækkar. Hann er mældur í M/s.
             </p>
-            <div className="bg-teal-50 p-3 rounded-lg border border-teal-200 space-y-2">
-              <p className="text-sm text-teal-800 font-mono text-center">
-                hraði = −Δ[hvarfefni]/Δt = +Δ[myndefni]/Δt
+            <InfoBox heading="Meðalhraði" level={3}>
+              <p className="my-2 text-center font-mono">
+                hraði = −Δ[hvarfefni]/Δt = Δ[myndefni]/Δt
               </p>
-              <p className="text-sm text-teal-800 font-mono text-center">
+              <p>
+                Δ merkir breytingu, [ ] merkir styrk í M og t er tími. Styrkur hvarfefnis lækkar,
+                svo breytingin er neikvæð tala. Mínusinn gerir hraðann jákvæðan. Svona er jafnan
+                þegar stuðlarnir í efnajöfnunni eru 1.
+              </p>
+            </InfoBox>
+            <InfoBox heading="Hraðalögmál" level={3}>
+              <p className="my-2 text-center font-mono">
                 hraði = k[A]<sup>m</sup>[B]<sup>n</sup>
               </p>
-              <p className="text-xs text-warm-600 text-center">
-                þar sem k = hraðafasti, m og n = veldisvísar (stig efnahvarfsins)
+              <p>
+                A og B eru hvarfefnin og k er hraðafasti hvarfsins. Veldisvísarnir m og n heita stig
+                efnahvarfsins og segja hve mikil áhrif styrkur hvors efnis hefur á hraðann. Ef m = 1
+                er hvarfið 1. stigs með tilliti til A.
               </p>
-            </div>
+            </InfoBox>
 
-            <h3 className="font-bold text-warm-700">Þættir sem hafa áhrif á hvarfhraða</h3>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-              <div className="bg-blue-50 p-3 rounded-lg text-center">
-                <div className="text-2xl mb-1" aria-hidden="true">
-                  🧪
+            <h3 className="font-bold text-warm-700">Hvað breytir hraðanum?</h3>
+            <dl className="divide-y divide-warm-200 rounded-lg border border-warm-200 text-sm">
+              {FACTORS.map(([name, effect]) => (
+                <div key={name} className="flex gap-3 px-3 py-2">
+                  <dt className="w-20 shrink-0 font-bold text-warm-800">{name}</dt>
+                  <dd className="text-warm-700">{effect}</dd>
                 </div>
-                <div className="font-bold text-blue-800">Styrkur</div>
-                <div className="text-blue-600 text-xs">Hærri → hraðari</div>
-              </div>
-              <div className="bg-red-50 p-3 rounded-lg text-center">
-                <div className="text-2xl mb-1" aria-hidden="true">
-                  🌡️
-                </div>
-                <div className="font-bold text-red-800">Hitastig</div>
-                <div className="text-red-600 text-xs">Hærra → hraðari</div>
-              </div>
-              <div className="bg-green-50 p-3 rounded-lg text-center">
-                <div className="text-2xl mb-1" aria-hidden="true">
-                  ⚗️
-                </div>
-                <div className="font-bold text-green-800">Hvati</div>
-                <div className="text-green-600 text-xs">Lækkar Ea</div>
-              </div>
-              <div className="bg-purple-50 p-3 rounded-lg text-center">
-                <div className="text-2xl mb-1" aria-hidden="true">
-                  🔬
-                </div>
-                <div className="font-bold text-purple-800">Yfirborð</div>
-                <div className="text-purple-600 text-xs">Meira → hraðari</div>
-              </div>
-            </div>
+              ))}
+            </dl>
             <p className="text-sm text-warm-700">
-              Árekstrartíðni ákvarðar hversu oft sameindir mætast. En aðeins brot þeirra hefur nóga
-              orku og rétta stefnu.
+              Sameindir hvarfast aðeins þegar þær rekast saman með nægri orku og snúa rétt hvor að
+              annarri. Minnsta orkan sem þarf heitir <strong>virkjunarorka</strong> og er táknuð Ea.
             </p>
           </div>
           <div className="flex">
@@ -349,7 +345,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 {final && (
                   <div className="bg-blue-50 p-4 rounded-xl mt-4 phone:p-3 phone:mt-3">
                     <div className="font-bold text-blue-800 mb-2">Hugtak:</div>
-                    <div className="text-blue-900 text-sm">{challenge.conceptExplanation}</div>
+                    <div className="text-blue-900 text-sm">
+                      {withPowers(challenge.conceptExplanation)}
+                    </div>
                   </div>
                 )}
               </div>
@@ -369,42 +367,49 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
         {/* Interactive Visualizations */}
         <div className="mt-6 bg-white rounded-xl p-3 sm:p-4 shadow-sm">
-          <h3 className="font-bold text-warm-700 mb-4">Gagnvirk hermun</h3>
+          <h3 className="font-bold text-warm-700">Kannaðu sjálf/ur</h3>
+          <p className="mb-4 text-sm text-warm-600">
+            Dragðu sleðana og sjáðu hvað breytist á myndunum. Hér er ekkert metið.
+          </p>
 
           {/* Shared Controls */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 p-3 bg-warm-50 rounded-lg">
             <div>
-              <label className="flex items-center justify-between text-sm text-warm-600 mb-1">
-                <span className="flex items-center gap-1">
-                  <span>🌡️</span> Hitastig
-                </span>
-                <span className="font-mono font-bold text-blue-600">{temperature} K</span>
+              <label
+                htmlFor="kinetics-l1-temperature"
+                className="mb-1 flex items-center justify-between text-sm text-warm-700"
+              >
+                <span>Hitastig</span>
+                <span className="font-mono font-bold text-warm-900">{temperature} K</span>
               </label>
               <input
+                id="kinetics-l1-temperature"
                 type="range"
                 min="250"
                 max="500"
                 step="10"
                 value={temperature}
                 onChange={(e) => setTemperature(Number(e.target.value))}
-                aria-label="Hitastig í Kelvin"
-                aria-valuetext={`${temperature} Kelvin (250 til 500)`}
-                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-blue-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                aria-label="Hitastig í kelvin"
+                aria-valuetext={`${temperature} kelvin (250 til 500)`}
+                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
               />
-              <div className="flex justify-between text-xs text-warm-400 mt-1">
+              <div className="mt-1 flex justify-between text-xs text-warm-500">
                 <span>250 K</span>
                 <span>500 K</span>
               </div>
             </div>
 
             <div>
-              <label className="flex items-center justify-between text-sm text-warm-600 mb-1">
-                <span className="flex items-center gap-1">
-                  <span>⚡</span> Virkjunarorka (Ea)
-                </span>
-                <span className="font-mono font-bold text-red-600">{activationEnergy} kJ/mól</span>
+              <label
+                htmlFor="kinetics-l1-ea"
+                className="mb-1 flex items-center justify-between text-sm text-warm-700"
+              >
+                <span>Virkjunarorka (Ea)</span>
+                <span className="font-mono font-bold text-warm-900">{activationEnergy} kJ/mól</span>
               </label>
               <input
+                id="kinetics-l1-ea"
                 type="range"
                 min="20"
                 max="80"
@@ -413,9 +418,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 onChange={(e) => setActivationEnergy(Number(e.target.value))}
                 aria-label="Virkjunarorka í kJ/mól"
                 aria-valuetext={`${activationEnergy} kJ á mól (20 til 80)`}
-                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-red-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
               />
-              <div className="flex justify-between text-xs text-warm-400 mt-1">
+              <div className="mt-1 flex justify-between text-xs text-warm-500">
                 <span>20 kJ/mól</span>
                 <span>80 kJ/mól</span>
               </div>
@@ -435,12 +440,6 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               showLabels={true}
               captions={heldBack !== 'collision'}
             />
-          </div>
-
-          {/* Connection explanation */}
-          <div className="mt-3 text-center text-xs text-warm-500 bg-blue-50 p-2 rounded">
-            Prófaðu að breyta hitastigi og sjáðu hvernig bæði orkudreifingin og árekstrartíðnin
-            breytast!
           </div>
 
           {/* Catalyst Effect Demo */}

@@ -1,8 +1,9 @@
-import { useId, useState, useMemo, useRef } from 'react';
+import { useId, useRef, useState } from 'react';
 
+import { InfoBox } from '@shared/components';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 
-import { formatFactor, formatPercent } from '../utils/format';
+import { formatFactor } from '../utils/format';
 
 interface CatalystEffectDemoProps {
   /**
@@ -23,6 +24,10 @@ interface CatalystEffectDemoProps {
 
 // Gas constant in kJ/(mol·K)
 const R = 8.314e-3;
+
+/** The two paths' colours: neither is a verdict's, since neither reaction is right or wrong. */
+const WITHOUT = '#57534e';
+const WITH = '#0f766e';
 
 /** The highest Ea the energy axis leaves room for: the top of Stig 1's Ea slider. */
 const BASE_EA_MAX = 80;
@@ -61,21 +66,11 @@ export function CatalystEffectDemo({
   // before the stop moved, so the demo could show Ea' above Ea and a catalyst that slowed the
   // reaction, beside a slider thumb sitting at the cap.
   const catEa = Math.min(catEaChosen, baseEa - 5);
-  const [showAnimation, setShowAnimation] = useState(false);
   const catEaId = useId();
 
-  // Calculate reaction rates using Arrhenius equation (relative)
-  const rates = useMemo(() => {
-    const fractionWithout = collisionShare(temp, baseEa);
-    const fractionWith = collisionShare(temp, catEa);
-    const speedup = fractionWith / fractionWithout;
-
-    return {
-      withoutCatalyst: fractionWithout,
-      withCatalyst: fractionWith,
-      speedup: speedup,
-    };
-  }, [temp, baseEa, catEa]);
+  // How many times more collisions have the energy with the catalyst, and so how many times
+  // faster the reaction goes (Arrhenius, with the same A).
+  const speedup = collisionShare(temp, catEa) / collisionShare(temp, baseEa);
 
   // On a phone the 380-wide diagram was drawn at about 0.7x inside a box still 220 px tall, so
   // its labels came out at 5-6 px with a band of empty space above and below. Below 380 px it
@@ -168,32 +163,13 @@ export function CatalystEffectDemo({
 
   return (
     <div className="border border-warm-200 bg-white rounded-xl p-3 sm:p-4 shadow-lg">
-      <div className="flex justify-between items-center gap-2 mb-3">
-        <h3 className="text-warm-800 font-bold text-sm flex items-center gap-2">
-          <span className="text-lg">⚗️</span>
-          Hvataáhrif
-        </h3>
-        {interactive && (
-          <button
-            onClick={() => setShowAnimation(!showAnimation)}
-            className={`px-3 py-1 rounded text-xs font-medium transition-colors whitespace-nowrap pointer-coarse:min-h-11 ${
-              showAnimation
-                ? 'bg-green-700 text-white'
-                : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
-            }`}
-          >
-            {/* Names what pressing it does. It read "Kyrrt" while still and "Sýna hreyfingu"
-                while already moving. */}
-            {showAnimation ? 'Stöðva hreyfingu' : 'Sýna hreyfingu'}
-          </button>
-        )}
-      </div>
+      <h3 className="mb-3 text-sm font-bold text-warm-800">Hvataáhrif</h3>
 
       {/* The catalyst's own control. Temperature and the uncatalysed Ea follow the caller. */}
       {interactive && !compact && (
         <div className="mb-4 p-3 bg-warm-100 rounded-lg">
           <label htmlFor={catEaId} className="text-xs text-warm-600 block mb-1">
-            Ea (með hvata)
+            Virkjunarorka með hvata
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -205,31 +181,33 @@ export function CatalystEffectDemo({
               value={catEa}
               onChange={(e) => setCatEa(Number(e.target.value))}
               aria-valuetext={`${catEa} kJ á mól`}
-              className="flex-1 h-1.5 bg-warm-300 rounded-lg appearance-none cursor-pointer accent-green-500 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-300),var(--color-warm-300))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+              className="flex-1 h-1.5 bg-warm-300 rounded-lg appearance-none cursor-pointer accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-300),var(--color-warm-300))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
             />
-            <span className="text-xs font-mono text-green-700 whitespace-nowrap">
+            <span className="text-xs font-mono font-bold text-warm-900 whitespace-nowrap">
               {catEa} kJ/mól
             </span>
           </div>
           <p className="mt-2 text-xs text-warm-600" data-follows>
-            Hitastigið ({temp} K) og Ea án hvata ({baseEa} kJ/mól) fylgja sleðunum fyrir ofan.
+            Hitastigið ({temp} K) og virkjunarorkan án hvata ({baseEa} kJ/mól) fylgja sleðunum fyrir
+            ofan.
           </p>
         </div>
       )}
 
       {/* Energy diagram */}
       {/* On a wide touch screen (a phone on its side) the box is capped so the narrow
-          drawing, with its larger labels, is used there too */}
-      <div ref={svgBoxRef} className="pointer-coarse:max-w-[360px] pointer-coarse:mx-auto">
+          drawing, with its larger labels, is used there too. With a mouse the drawing fills a
+          box a third wider than its own units, so its small labels read at 12 px and more. */}
+      <div ref={svgBoxRef} className="mx-auto max-w-[32rem] pointer-coarse:max-w-[360px]">
         {/* Legend, above the plot in the narrow drawing */}
         {narrow && (
           <div className="flex flex-wrap gap-x-4 gap-y-1 mb-2 text-xs text-warm-700">
             <span className="flex items-center gap-1.5">
-              <span className="inline-block w-5 h-[3px] bg-red-500" />
+              <span className="inline-block w-5 h-[3px]" style={{ backgroundColor: WITHOUT }} />
               Án hvata
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="inline-block w-5 h-[3px] bg-green-500" />
+              <span className="inline-block w-5 h-[3px]" style={{ backgroundColor: WITH }} />
               Með hvata
             </span>
           </div>
@@ -237,10 +215,9 @@ export function CatalystEffectDemo({
 
         <svg
           width="100%"
-          height={narrow ? undefined : height}
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="xMidYMid meet"
-          className={`bg-warm-50 rounded-lg${narrow ? ' block h-auto' : ''}`}
+          className="block h-auto rounded-lg bg-warm-50"
           role="img"
           aria-label={`Orkurit: Án hvata Ea=${baseEa} kJ/mól, Með hvata Ea=${catEa} kJ/mól`}
         >
@@ -249,20 +226,6 @@ export function CatalystEffectDemo({
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
               <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e8e4df" strokeWidth="0.5" />
             </pattern>
-
-            {/* Gradient for uncatalyzed path */}
-            <linearGradient id="uncatGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#dc2626" />
-              <stop offset="50%" stopColor="#ea580c" />
-              <stop offset="100%" stopColor="#dc2626" />
-            </linearGradient>
-
-            {/* Gradient for catalyzed path */}
-            <linearGradient id="catGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#16a34a" />
-              <stop offset="50%" stopColor="#0f9a6a" />
-              <stop offset="100%" stopColor="#16a34a" />
-            </linearGradient>
           </defs>
 
           <rect
@@ -343,7 +306,7 @@ export function CatalystEffectDemo({
             y1={scaleY(productEnergy)}
             x2={width - margin.right}
             y2={scaleY(productEnergy)}
-            stroke="#2563eb"
+            stroke="#15803d"
             strokeWidth="2"
             strokeDasharray="4,2"
           />
@@ -354,7 +317,7 @@ export function CatalystEffectDemo({
             x={width - margin.right}
             y={scaleY(productEnergy) + (narrow ? 17 : 13)}
             textAnchor="end"
-            className="fill-blue-700"
+            className="fill-green-700"
             style={{ fontSize: labelSize('9px') }}
           >
             Myndefni
@@ -364,22 +327,13 @@ export function CatalystEffectDemo({
           <path
             d={uncatalyzedPath}
             fill="none"
-            stroke="url(#uncatGradient)"
+            stroke={WITHOUT}
             strokeWidth="3"
             strokeLinecap="round"
-            opacity="0.8"
-            className={showAnimation ? 'animate-pulse' : ''}
           />
 
           {/* Catalyzed pathway */}
-          <path
-            d={catalyzedPath}
-            fill="none"
-            stroke="url(#catGradient)"
-            strokeWidth="3"
-            strokeLinecap="round"
-            className={showAnimation ? 'animate-pulse' : ''}
-          />
+          <path d={catalyzedPath} fill="none" stroke={WITH} strokeWidth="3" strokeLinecap="round" />
 
           {/* Activation energy arrows */}
           {/* Uncatalyzed Ea arrow */}
@@ -388,30 +342,30 @@ export function CatalystEffectDemo({
             y1={scaleY(reactantEnergy)}
             x2={peakX - 30}
             y2={uncatPeakY}
-            stroke="#dc2626"
+            stroke={WITHOUT}
             strokeWidth="2"
-            markerEnd="url(#arrowRed)"
+            markerEnd="url(#arrowWithout)"
           />
           <defs>
             <marker
-              id="arrowRed"
+              id="arrowWithout"
               markerWidth="10"
               markerHeight="10"
               refX="9"
               refY="3"
               orient="auto"
             >
-              <path d="M0,0 L0,6 L9,3 z" fill="#dc2626" />
+              <path d="M0,0 L0,6 L9,3 z" fill={WITHOUT} />
             </marker>
             <marker
-              id="arrowGreen"
+              id="arrowWith"
               markerWidth="10"
               markerHeight="10"
               refX="9"
               refY="3"
               orient="auto"
             >
-              <path d="M0,0 L0,6 L9,3 z" fill="#16a34a" />
+              <path d="M0,0 L0,6 L9,3 z" fill={WITH} />
             </marker>
           </defs>
 
@@ -421,9 +375,9 @@ export function CatalystEffectDemo({
             y1={scaleY(reactantEnergy)}
             x2={peakX + 30}
             y2={catPeakY}
-            stroke="#16a34a"
+            stroke={WITH}
             strokeWidth="2"
-            markerEnd="url(#arrowGreen)"
+            markerEnd="url(#arrowWith)"
           />
 
           {/* Labels for Ea values */}
@@ -431,7 +385,8 @@ export function CatalystEffectDemo({
             x={peakX - 35}
             y={(scaleY(reactantEnergy) + uncatPeakY) / 2}
             textAnchor="end"
-            className="fill-red-700 font-bold"
+            fill={WITHOUT}
+            fontWeight="700"
             style={{ fontSize: labelSize('10px') }}
             {...halo}
           >
@@ -441,11 +396,12 @@ export function CatalystEffectDemo({
             x={peakX + 35}
             y={(scaleY(reactantEnergy) + catPeakY) / 2}
             textAnchor="start"
-            className="fill-green-700 font-bold"
+            fill={WITH}
+            fontWeight="700"
             style={{ fontSize: labelSize('10px') }}
             {...halo}
           >
-            Ea' = {catEa}
+            Ea = {catEa}
           </text>
 
           {/* ΔH arrow and label (narrow: label left of the line, inside the plot) */}
@@ -454,15 +410,15 @@ export function CatalystEffectDemo({
             y1={scaleY(reactantEnergy)}
             x2={width - margin.right - (narrow ? 4 : 15)}
             y2={scaleY(productEnergy)}
-            stroke="#2563eb"
+            stroke="#44403c"
             strokeWidth="1.5"
           />
           <text
             x={width - margin.right - (narrow ? 9 : 5)}
             y={(scaleY(reactantEnergy) + scaleY(productEnergy)) / 2 + (narrow ? 5 : 0)}
             textAnchor={narrow ? 'end' : 'start'}
-            className="fill-blue-700"
-            style={{ fontSize: labelSize('8px') }}
+            className="fill-warm-800"
+            style={{ fontSize: labelSize('9px') }}
           >
             ΔH
           </text>
@@ -472,21 +428,21 @@ export function CatalystEffectDemo({
             cx={peakX}
             cy={uncatPeakY}
             r="4"
-            fill="#dc2626"
+            fill={WITHOUT}
             stroke="#ffffff"
             strokeWidth="2"
           />
-          <circle cx={peakX} cy={catPeakY} r="4" fill="#16a34a" stroke="#ffffff" strokeWidth="2" />
+          <circle cx={peakX} cy={catPeakY} r="4" fill={WITH} stroke="#ffffff" strokeWidth="2" />
 
           {/* Legend (the narrow drawing has it above the plot instead) */}
           {!narrow && (
             <g transform={`translate(${margin.left + 10}, ${margin.top + 5})`}>
-              <line x1="0" y1="0" x2="20" y2="0" stroke="#dc2626" strokeWidth="3" />
+              <line x1="0" y1="0" x2="20" y2="0" stroke={WITHOUT} strokeWidth="3" />
               <text x="25" y="4" className="fill-warm-700" style={{ fontSize: '9px' }}>
                 Án hvata
               </text>
 
-              <line x1="0" y1="15" x2="20" y2="15" stroke="#16a34a" strokeWidth="3" />
+              <line x1="0" y1="15" x2="20" y2="15" stroke={WITH} strokeWidth="3" />
               <text x="25" y="19" className="fill-warm-700" style={{ fontSize: '9px' }}>
                 Með hvata
               </text>
@@ -495,52 +451,28 @@ export function CatalystEffectDemo({
         </svg>
       </div>
 
-      {/* Statistics comparison */}
-      <div className="mt-4 grid grid-cols-2 gap-4">
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-          <div className="text-red-700 text-xs font-medium mb-1">Án hvata</div>
-          <div className="text-warm-800 text-lg font-bold">Ea = {baseEa} kJ/mól</div>
-          <div className="text-warm-600 text-xs mt-1">
-            {formatPercent(rates.withoutCatalyst * 100)} % árekstra hafa næga orku
-          </div>
-        </div>
-
-        <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-          <div className="text-green-700 text-xs font-medium mb-1">Með hvata</div>
-          <div className="text-warm-800 text-lg font-bold">Ea' = {catEa} kJ/mól</div>
-          <div className="text-warm-600 text-xs mt-1">
-            {formatPercent(rates.withCatalyst * 100)} % árekstra hafa næga orku
-          </div>
-        </div>
-      </div>
-
-      {/* Speedup indicator */}
-      <div className="mt-3 bg-warm-100 rounded-lg p-3 text-center">
-        <div className="text-warm-600 text-xs mb-1">Hvörf hraðar um</div>
-        <div className="text-2xl font-bold text-amber-700">{formatFactor(rates.speedup)} ×</div>
-        <div className="text-warm-600 text-xs mt-1" data-demo-caption>
-          Hvati lækkar Ea um {baseEa - catEa} kJ/mól
-        </div>
-      </div>
+      {/* How much faster */}
+      <p className="mt-4 rounded-lg bg-warm-100 p-3 text-center text-sm text-warm-700">
+        Með hvatanum er hvarfið um{' '}
+        <strong className="whitespace-nowrap text-lg text-warm-900">
+          {formatFactor(speedup)} sinnum
+        </strong>{' '}
+        hraðara við {temp} K.
+        <span className="block text-xs text-warm-600" data-demo-caption>
+          Hvatinn lækkar Ea um {baseEa - catEa} kJ/mól.
+        </span>
+      </p>
 
       {/* Key points */}
       {!compact && (
-        <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3" data-demo-caption>
-          <div className="text-blue-700 text-xs font-medium mb-2">Mikilvægt að vita:</div>
-          <ul className="text-warm-700 text-xs space-y-1">
-            <li className="flex items-start gap-2">
-              <span className="text-green-700">✓</span>
-              <span>Hvati lækkar virkjunarorku (Ea) með öðrum hvarfgangi</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-blue-700">→</span>
-              <span>ΔH breytist EKKI - hvati breytir aðeins leiðinni, ekki endapunktinum</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="text-amber-700">⚡</span>
-              <span>Hvati myndast aftur í lok hvarfsins - hann eyðist ekki</span>
-            </li>
-          </ul>
+        <div className="mt-3" data-demo-caption>
+          <InfoBox kind="remember">
+            <ul className="list-disc space-y-1 pl-5">
+              <li>Hvati lækkar virkjunarorkuna (Ea) með því að opna aðra leið að myndefnunum.</li>
+              <li>ΔH breytist ekki: hvarfefnin og myndefnin eru þau sömu.</li>
+              <li>Hvatinn myndast aftur í lok hvarfsins, svo hann eyðist ekki.</li>
+            </ul>
+          </InfoBox>
         </div>
       )}
     </div>

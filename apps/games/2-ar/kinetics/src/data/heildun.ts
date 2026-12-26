@@ -104,7 +104,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     kind: 'timi',
     setting:
       'Sýklóbútan, C₄H₈, brotnar niður eftir fyrsta stigs hraðalögmáli við 500 °C með k = 9,2 × 10⁻³ s⁻¹.',
-    question: 'Hve langan tíma tekur það fyrir 80,0 % sýnisins að brotna niður?',
+    question: 'Hve langur tími líður þar til 80,0 % sýnisins hafa brotnað niður?',
     unit: 's',
     left: 0.2,
     k: 9.2e-3,
@@ -115,7 +115,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     id: 'styrkur-butadien',
     kind: 'styrkur',
     setting:
-      'Tvíliðun bútadíens, C₄H₆, er annars stigs með k = 5,76 × 10⁻² L/(mól·mín). Upphafsstyrkurinn er 0,200 M.',
+      'Tvær bútadíensameindir, C₄H₆, sameinast í eina. Hvarfið er annars stigs með k = 5,76 × 10⁻² L/(mól·mín) og upphafsstyrkurinn er 0,200 M.',
     question: 'Hver er styrkur bútadíens eftir 10,0 mín?',
     unit: 'M',
     order: 2,
@@ -155,7 +155,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     kind: 'eftir',
     setting:
       'Sýklóprópan umraðast í própen við 499 °C eftir fyrsta stigs hraðalögmáli með k = 5,95 × 10⁻⁴ s⁻¹.',
-    question: 'Hve mörg prósent sýklóprópans eru eftir eftir 0,75 klst.?',
+    question: 'Hve mörg prósent af sýklóprópaninu eru enn óhvörfuð eftir 0,75 klst.?',
     unit: '%',
     k: 5.95e-4,
     t: 0.75 * 3600,

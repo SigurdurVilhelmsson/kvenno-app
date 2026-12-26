@@ -28,8 +28,7 @@ clockPastNextGuard();
 beforeEach(() => localStorage.clear());
 
 /**
- * A running score: `Stig: 3`, `60 stig`. Not `1. stig`, the order buttons in the graph, and
- * case-sensitive, since the text runs the order buttons `012` straight into `Stig í [B]:`.
+ * A running score: `Stig: 3`, `60 stig`. Not `1. stig`, the order buttons in the graph.
  */
 const RUNNING_SCORE = [/\bStig:\s*\d/, /\d+\s*stig\b/];
 

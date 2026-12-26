@@ -95,7 +95,7 @@ describe('CollisionDemo', () => {
     vi.setSystemTime(new Date('2026-12-24T12:00:01.100Z'));
     act(() => latest().onCollisionCount?.(24));
     expect(handed.length).toBeGreaterThan(before);
-    expect(view.container.textContent).toMatch(/Árekstrar\/sek:\s*2\d/);
+    expect(view.container.textContent).toMatch(/Árekstrar á sekúndu:\s*2\d/);
     expect(JSON.stringify(latest().particles)).toBe(posed);
     // The same callbacks, so the frame loop is not torn down for a count either.
     expect(latest().onParticleCountChange).toBe(handed[before - 1].onParticleCountChange);

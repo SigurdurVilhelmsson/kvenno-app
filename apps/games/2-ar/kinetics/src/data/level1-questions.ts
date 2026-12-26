@@ -48,13 +48,13 @@ export const challenges: KineticsChallenge[] = [
         id: 'b',
         text: '0,5 M/s',
         correct: false,
-        explanation: 'Þetta er styrkbreytingin, ekki hraðinn (vantar /Δt)',
+        explanation: 'Þetta er styrkbreytingin. Hraðinn er breytingin á hverri sekúndu.',
       },
       {
         id: 'c',
         text: '5,0 M/s',
         correct: false,
-        explanation: 'Þú margfaldaðir í stað þess að deila',
+        explanation: 'Hér er styrkbreytingin margfölduð með tímanum.',
       },
       {
         id: 'd',
@@ -66,10 +66,11 @@ export const challenges: KineticsChallenge[] = [
     hints: {
       topic: 'Þetta snýst um hvarfhraða og styrkbreytingu',
       strategy: 'Reiknaðu breytingu á styrk og deildu með tíma',
-      method: 'hraði = Δ[styrk]/Δtími',
+      method: 'Meðalhraði = hve mikið styrkurinn breyttist, deilt með tímanum sem það tók.',
       solution: 'hraði = (1,0 − 0,5) M / 10 s = 0,5/10 = 0,05 M/s',
     },
-    conceptExplanation: 'Hvarfhraði mælist í styrkbreytingu á tímaeiningu (M/s eða mól/L·s).',
+    conceptExplanation:
+      'Hvarfhraði er breyting á styrk á tímaeiningu, til dæmis í M/s. Það er sama eining og mól/(L·s).',
   },
   {
     id: 2,
@@ -105,12 +106,12 @@ export const challenges: KineticsChallenge[] = [
     hints: {
       topic: 'Þetta snýst um stig efnahvarfs',
       strategy: 'Hugsaðu um sambandið milli styrks og hraða í hraðalögmálinu',
-      method: 'Í 1. stigs hvarfi er veldisvísir = 1, þ.e. hraði = k[A]^1',
+      method: 'Í 1. stigs hvarfi er veldisvísirinn 1: hraði = k[A]',
       solution:
         'hraði = k[A]. Ef [A] tvöfaldast: nýr hraði = k(2[A]) = 2k[A] = 2 × upphaflegur hraði',
     },
     conceptExplanation:
-      'Stig efnahvarfs segir til um hversu mikið styrkur hefur áhrif. 1. stig: línuleg, 2. stig: ferning.',
+      'Stig efnahvarfs segir hve mikil áhrif styrkurinn hefur. Þegar styrkur tvöfaldast margfaldast hraðinn með 2 í 1. stigs hvarfi og með 2² = 4 í 2. stigs hvarfi.',
   },
   {
     id: 3,
@@ -122,7 +123,8 @@ export const challenges: KineticsChallenge[] = [
         id: 'a',
         text: 'Fleiri sameindir hafa nógu mikla orku til að komast yfir virkjunarorku',
         correct: true,
-        explanation: 'Hærra hitastig = fleiri sameindir með E ≥ Ea.',
+        explanation:
+          'Við hærra hitastig hafa fleiri sameindir orku yfir virkjunarorkunni (E ≥ Ea).',
       },
       {
         id: 'b',
@@ -146,11 +148,11 @@ export const challenges: KineticsChallenge[] = [
     hints: {
       topic: 'Þetta snýst um hitastig og hvarfhraða',
       strategy: 'Hugsaðu um orkudreifingu Maxwell-Boltzmann',
-      method: 'Arrheniusarjafnan: k = Ae^(−Ea/RT) - hærra T hækkar k',
+      method: 'Berðu saman orkudreifinguna hér fyrir neðan við 300 K og 400 K.',
       solution: 'Hærra hitastig eykur hreyfiorku, þannig fleiri sameindir hafa E ≥ Ea',
     },
     conceptExplanation:
-      'Arrheniusarjafnan: k = Ae^(−Ea/RT). Þegar T hækkar, hækkar k veldisvísislega.',
+      'Hraðafastinn k hækkar hratt með hitastigi, því að fleiri sameindir hafa þá næga orku. Arrheniusarjafnan lýsir þessu: k = A·e^(−Ea/RT).',
   },
   {
     id: 4,
@@ -162,7 +164,7 @@ export const challenges: KineticsChallenge[] = [
         id: 'a',
         text: 'Hvati lækkar virkjunarorkuna (Ea)',
         correct: true,
-        explanation: 'Hvati býður upp á annan hvarfgang með lægri Ea.',
+        explanation: 'Hvati býður upp á aðra leið að myndefnunum, með lægri Ea.',
       },
       {
         id: 'b',
@@ -186,13 +188,12 @@ export const challenges: KineticsChallenge[] = [
     hints: {
       topic: 'Þetta snýst um hvata',
       strategy: 'Hvatar taka þátt en myndast aftur í lok hvarfsins',
-      method: 'Hvati lækkar virkjunarorku (Ea) með öðrum hvarfgangi',
-      solution:
-        'Hvati býður upp á annan hvarfgang með lægri Ea, þannig hafa fleiri árekstrar nóga orku',
+      method: 'Hvati lækkar virkjunarorku (Ea) með því að opna aðra leið',
+      solution: 'Hvati býður upp á aðra leið með lægri Ea, þannig hafa fleiri árekstrar nóga orku',
     },
     hintTier: 'strategy',
     conceptExplanation:
-      'Hvati lækkar Ea en breytir ekki ΔH eða jafnvægi. Hann hraðar bara leiðina að jafnvægi.',
+      'Hvati lækkar virkjunarorkuna (Ea) en breytir hvorki ΔH né jafnvægi. Hann flýtir aðeins fyrir því að jafnvægi náist.',
   },
   {
     id: 5,
@@ -204,7 +205,7 @@ export const challenges: KineticsChallenge[] = [
         id: 'a',
         text: 'Meira yfirborð er í snertingu við O₂',
         correct: true,
-        explanation: 'Fleiri árekstrar við súrefni = hraðari hvörf.',
+        explanation: 'Fleiri járnatóm geta þá rekist á súrefni, svo hvarfið er hraðara.',
       },
       {
         id: 'b',
@@ -234,7 +235,7 @@ export const challenges: KineticsChallenge[] = [
     },
     hintTier: 'strategy',
     conceptExplanation:
-      'Meira yfirborð = fleiri árekstrar = hraðari hvörf. Þess vegna eru litlar agnir hættulegri.',
+      'Meira yfirborð gefur fleiri árekstra og þar með hraðara hvarf. Þess vegna getur fínt ryk, til dæmis hveiti, brunnið með sprengingu.',
   },
   {
     id: 6,
@@ -244,7 +245,7 @@ export const challenges: KineticsChallenge[] = [
     options: [
       {
         id: 'a',
-        text: 'Árekstur með nógu mikilli orku OG réttri stefnu',
+        text: 'Árekstur með nógu mikilli orku og réttri stefnu',
         correct: true,
         explanation: 'Báðir þættir skipta máli: orka ≥ Ea og rétt stefna.',
       },
@@ -252,7 +253,7 @@ export const challenges: KineticsChallenge[] = [
         id: 'b',
         text: 'Aðeins nógu mikil orka',
         correct: false,
-        explanation: 'Stefna skiptir líka máli - sameindir þurfa að snerta á "réttum" stað.',
+        explanation: 'Stefna skiptir líka máli: sameindirnar þurfa að snertast á réttum stað.',
       },
       {
         id: 'c',
@@ -278,6 +279,6 @@ export const challenges: KineticsChallenge[] = [
     },
     hintTier: 'strategy',
     conceptExplanation:
-      'Árekstrartíðni ákvarðar hversu oft sameindir mætast. En aðeins brot þeirra hefur nóga orku og rétta stefnu.',
+      'Sameindir rekast mjög oft saman, en aðeins lítill hluti árekstranna hefur bæði næga orku og rétta stefnu.',
   },
 ];

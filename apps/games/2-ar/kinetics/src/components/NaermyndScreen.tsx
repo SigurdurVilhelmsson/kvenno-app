@@ -111,8 +111,8 @@ function NaermyndScenes({
   const zero = zeroOrderAt(t);
 
   const flasks = [
-    { key: 'first', name: 'Fyrsta stig: H₂O₂', substance: 'h2o2', state: first },
-    { key: 'zero', name: 'Núllta stig (hugsað)', substance: 'hugsad', state: zero },
+    { key: 'first', name: 'Fyrsta stig: H₂O₂', species: 'H₂O₂', substance: 'h2o2', state: first },
+    { key: 'zero', name: 'Núllta stig: efnið A', species: 'A', substance: 'hugsad', state: zero },
   ] satisfies { substance: Substance; [key: string]: unknown }[];
 
   const heading = (
@@ -144,7 +144,7 @@ function NaermyndScenes({
         value={freeT}
         onChange={(e) => setFreeT(Number(e.target.value))}
         aria-valuetext={h(t)}
-        className="w-full"
+        className="w-full accent-kvenno-orange"
       />
     </div>
   );
@@ -161,10 +161,10 @@ function NaermyndScenes({
           />
           <figcaption aria-live="polite" className="mt-1 text-sm text-warm-800">
             <div>
-              [A] = <span className="font-mono">{M(f.state.concentration)}</span>
+              [{f.species}] = <span className="font-mono">{M(f.state.concentration)}</span>
             </div>
             <div className="text-warm-600">
-              {f.state.count > 0 ? `Helmingast á ${h(f.state.halfLifeNow)}` : 'Ekkert eftir'}
+              {f.state.count > 0 ? `Helmingast næst á ${h(f.state.halfLifeNow)}` : 'Ekkert eftir'}
             </div>
           </figcaption>
         </figure>
@@ -174,9 +174,8 @@ function NaermyndScenes({
 
   const scaleNote = (
     <p className="mb-3 text-xs text-warm-500">
-      Hver ögn stendur fyrir 1/32 af upphafsstyrknum. Vatnið og súrefnið sem myndast eru ekki
-      teiknuð. Núllta stigs hvarfið er hugsað til samanburðar, með sama upphafsstyrk og sama fyrsta
-      helmingunartíma.
+      Hver sameind á myndinni stendur fyrir 1/32 af upphafsstyrknum. Efnin sem myndast eru ekki
+      teiknuð. Efnið A er ekki til: það er ímyndað, til samanburðar.
     </p>
   );
 

@@ -7,15 +7,17 @@
  * can be told, and the formula otherwise; the working is shown with the last verdict.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import {
   ActionButton,
   FeedbackPanel,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
+  Segments,
   usePracticeRun,
 } from '@shared/components';
 import {
@@ -47,6 +49,14 @@ import {
   timeToLeave,
   type Order,
 } from '../engine/rate-laws';
+import { keepFormulasWhole } from '../utils/keep-formulas-whole';
+import {
+  ConcentrationTimeGraph,
+  GRAPH,
+  ORDER_COLOR,
+  ORDERS,
+  halvings,
+} from './ConcentrationTimeGraph';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const HEILDUN_TITLE = 'Heildað hraðalögmál og Arrhenius';
@@ -165,7 +175,7 @@ export function working(item: HeildunItem): string[] {
     case 'timi':
       return [
         'Fyrsta stigs: ln([A]/[A]₀) = −kt, svo t = −ln([A]/[A]₀)/k.',
-        `t = −ln ${formatDecimal(item.left)} / ${sci(item.k)} s⁻¹ = ${sig3(numericAnswer(item))} s.`,
+        `t = −ln ${formatDecimal(item.left)} / (${sci(item.k)} s⁻¹) = ${sig3(numericAnswer(item))} s.`,
       ];
     case 'styrkur':
       return [
@@ -180,17 +190,18 @@ export function working(item: HeildunItem): string[] {
     case 'hradafasti':
       return [
         'Fyrsta stigs: t½ = ln 2/k, svo k = ln 2/t½.',
-        `k = 0,693 / ${sci(item.tHalf)} s = ${sci(numericAnswer(item) * item.scale)} s⁻¹.`,
+        `k = 0,693 / (${sci(item.tHalf)} s) = ${sci(numericAnswer(item) * item.scale)} s⁻¹.`,
       ];
     case 'eftir':
       return [
         'Fyrsta stigs: [A]/[A]₀ = e^(−kt).',
-        `t = 0,75 klst. = ${formatDecimal(item.t)} s, svo [A]/[A]₀ = e^(−${sci(item.k)} × ${formatDecimal(item.t)}) = ${sig3(numericAnswer(item) / 100)}, um ${sig3(numericAnswer(item))} %.`,
+        `t = 0,75 klst. = ${formatDecimal(item.t)} s, svo kt = ${sci(item.k)} s⁻¹ × ${formatDecimal(item.t)} s = ${formatDecimal(Number((item.k * item.t).toPrecision(5)))}.`,
+        `[A]/[A]₀ = e^(−${formatDecimal(Number((item.k * item.t).toPrecision(5)))}) = ${sig3(numericAnswer(item) / 100)}, sem er ${sig3(numericAnswer(item))} %.`,
       ];
     case 'virkjun':
       return [
         'Tveggja punkta form Arrheniusarjöfnunnar: ln(k₂/k₁) = (Ea/R)(1/T₁ − 1/T₂).',
-        `Ea = ${formatDecimal(R)} J/(mól·K) × ln(${sci(item.k2)}/${sci(item.k1)}) / (1/${item.T1} − 1/${item.T2}) = ${sig3(numericAnswer(item))} kJ/mól.`,
+        `Ea = ${formatDecimal(R)} J/(mól·K) × ln[(${sci(item.k2)})/(${sci(item.k1)})] / (1/${item.T1} K − 1/${item.T2} K) = ${sig3(1000 * numericAnswer(item))} J/mól = ${sig3(numericAnswer(item))} kJ/mól.`,
       ];
     case 'graf':
       return [
@@ -205,64 +216,143 @@ export function working(item: HeildunItem): string[] {
   }
 }
 
+/** What each order does to the curve, in the student's words. */
+const CURVE_SAYS: Record<Order, string> = {
+  0: 'Styrkurinn lækkar jafnt og þétt, því að hraðinn er alltaf sá sami.',
+  1: 'Hraðinn lækkar í réttu hlutfalli við styrkinn, svo ferillinn verður æ flatari.',
+  2: 'Hraðinn lækkar enn hraðar en styrkurinn, svo síðustu leifarnar eru lengi að klárast.',
+};
+
+const UNIT_OF_K: Record<Order, string> = { 0: 'M/s', 1: 's⁻¹', 2: 'L/(mól·s)' };
+
+/** One quantity on a slider, with its value beside its name. */
+function KannaSlider({
+  label,
+  shown,
+  min,
+  max,
+  step,
+  value,
+  onChange,
+}: {
+  label: string;
+  shown: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="block text-sm font-semibold text-warm-800">
+        {label}: <span className="whitespace-nowrap">{shown}</span>
+      </label>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-valuetext={shown}
+        className="w-full accent-kvenno-orange pointer-coarse:h-11"
+      />
+    </div>
+  );
+}
+
+/**
+ * The half-life at the three orders, with the curves beside the sliders. The graph stood under
+ * Stig 2's puzzles until 2026-12-26 (Siggi: "Move it"), where nothing had said what a half-life is.
+ */
 function Kanna() {
   const [order, setOrder] = useState<Order>(1);
   const [a0, setA0] = useState(1);
-  const k = order === 0 ? 0.05 : 0.1;
-  const tHalf = halfLife(a0, k, order);
-  const unitK = order === 0 ? 'M/s' : order === 1 ? 's⁻¹' : 'L/(mól·s)';
+  const [k, setK] = useState(0.1);
+  const M = (c: number) => `${formatDecimal(c, 3)} M`;
+  const [half, quarter] = halvings(a0, k, order);
   return (
     <section
       aria-labelledby="heildun-kanna"
-      className="space-y-3 rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 phone:p-3"
+      className="space-y-3 rounded-lg border border-warm-200 p-4 phone:p-3"
     >
-      <h2 id="heildun-kanna" className="text-lg font-bold text-teal-800">
-        Kannaðu: helmingunartími og upphafsstyrkur
-      </h2>
-      <fieldset>
-        <legend className="mb-1 text-sm font-semibold text-teal-900">Stig hvarfsins</legend>
-        <div className="flex flex-wrap gap-2">
-          {([0, 1, 2] as const).map((o) => (
-            <button
-              key={o}
-              type="button"
-              onClick={() => setOrder(o)}
-              aria-pressed={o === order}
-              className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
-                o === order
-                  ? 'border-teal-700 bg-teal-700 text-white'
-                  : 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100'
-              }`}
-            >
-              {['Núllta stigs', 'Fyrsta stigs', 'Annars stigs'][o]}
-            </button>
-          ))}
-        </div>
-      </fieldset>
       <div>
-        <label htmlFor="heildun-a0" className="block text-sm font-semibold text-teal-900">
-          Upphafsstyrkur [A]₀: {formatDecimal(a0, 2)} M
-        </label>
-        <input
-          id="heildun-a0"
-          type="range"
-          min={0.25}
-          max={2}
-          step={0.25}
-          value={a0}
-          onChange={(e) => setA0(Number(e.target.value))}
-          aria-valuetext={`${formatDecimal(a0, 2)} M`}
-          className="w-full"
-        />
+        <h2 id="heildun-kanna" className="text-lg font-bold text-warm-800">
+          Kannaðu sjálf/ur: helmingunartíminn
+        </h2>
+        <p className="text-sm text-warm-700">
+          Ferlarnir þrír hafa sama upphafsstyrk og sömu tölu fyrir k, en hver sitt stig. Veldu stig
+          og dragðu svo sleðana. Við hvaða stig breytist helmingunartíminn ekki þótt
+          upphafsstyrkurinn breytist?
+        </p>
       </div>
-      <p aria-live="polite" className="text-sm text-warm-900">
-        k = {formatDecimal(k, 2)} {unitK}. Helmingunartími: <strong>{sig3(tHalf)} s</strong>. Næsti
-        helmingur tekur {sig3(halfLife(a0 / 2, k, order))} s.
-      </p>
-      <p className="text-sm text-warm-700">
-        Færðu upphafsstyrkinn við hvert stig. Aðeins við fyrsta stig stendur helmingunartíminn í
-        stað; þess vegna er hann notaður um geislavirkar samsætur.
-      </p>
+      <div className="grid gap-4 sm:grid-cols-2 phone:gap-3">
+        <div className="space-y-3">
+          <Segments<Order>
+            label="Stig hvarfsins"
+            options={ORDERS.map((value) => ({ value, text: `${value}. stig` }))}
+            value={order}
+            onChoose={setOrder}
+            stacked
+          />
+          <KannaSlider
+            label="Upphafsstyrkur, [A]₀"
+            shown={`${formatDecimal(a0, 1)} M`}
+            min={0.5}
+            max={2}
+            step={0.5}
+            value={a0}
+            onChange={setA0}
+          />
+          <KannaSlider
+            label="Hraðafasti, k"
+            shown={`${formatDecimal(k, 2)} ${UNIT_OF_K[order]}`}
+            min={0.05}
+            max={0.2}
+            step={0.05}
+            value={k}
+            onChange={setK}
+          />
+          <div aria-live="polite" data-half-lives className="space-y-1 text-sm text-warm-800">
+            <p>
+              Úr {M(a0)} í {M(a0 / 2)}: <strong>{sig3(half.t)} s</strong>
+            </p>
+            <p>
+              Úr {M(a0 / 2)} í {M(a0 / 4)}: <strong>{sig3(quarter.t - half.t)} s</strong>
+            </p>
+            <p className="text-warm-700">{CURVE_SAYS[order]}</p>
+          </div>
+        </div>
+        <div>
+          <ConcentrationTimeGraph A0={a0} k={k} order={order} />
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-warm-700">
+            {ORDERS.map((own) => (
+              <li
+                key={own}
+                className={`flex items-center gap-1.5 whitespace-nowrap ${own === order ? 'font-semibold text-warm-900' : ''}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-[3px] w-5 rounded"
+                  style={{ backgroundColor: ORDER_COLOR[own] }}
+                />
+                {own}. stig
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-sm text-warm-700">
+            Punktarnir á feita ferlinum sýna hvenær helmingur og fjórðungur er eftir.
+            {quarter.t > GRAPH.maxT && ' Hér lendir seinni punkturinn utan við grafið.'}
+          </p>
+        </div>
+      </div>
+      <InfoBox kind="remember">
+        Helmingunartími 1. stigs hvarfs er alltaf sá sami, hver sem styrkurinn er. Þess vegna er
+        hægt að nota hann um geislavirkar samsætur, sem klofna eftir 1. stigs hraðalögmáli.
+      </InfoBox>
     </section>
   );
 }
@@ -394,75 +484,106 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
         <div className="mx-auto max-w-3xl">
           <SectionBar title={HEILDUN_TITLE} onBack={onBack} />
           <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
-            <section
-              aria-labelledby="heildun-log"
-              className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-            >
-              <h2 id="heildun-log" className="text-lg font-bold text-blue-800">
-                Heildaða hraðalögmálið
+            <section aria-labelledby="heildun-log" className="space-y-3 text-warm-700">
+              <h2 id="heildun-log" className="text-lg font-bold text-warm-800">
+                Heildað hraðalögmál
               </h2>
-              <p className="text-sm text-blue-900">
-                Hraðalögmálið segir hve hratt [A] breytist. Heildaða hraðalögmálið segir hver [A] er
-                eftir tímann t, og hvert stig hefur sitt:
+              <p>
+                Hraðalögmálið segir hve hratt styrkurinn breytist. <strong>Heildaða</strong>{' '}
+                hraðalögmálið segir hve mikið er eftir af hvarfefninu á hverjum tíma.
               </p>
+              <InfoBox heading="Táknin" level={3}>
+                <ul className="space-y-1">
+                  <li>[A]₀ er styrkur hvarfefnisins A í upphafi.</li>
+                  <li>[A] er styrkur þess eftir tímann t.</li>
+                  <li>k er hraðafastinn.</li>
+                  <li>t½ er helmingunartíminn, tíminn þar til helmingur efnisins er eftir.</li>
+                  <li>ln er náttúrlegur lógaritmi, hnappurinn ln á reiknivélinni.</li>
+                </ul>
+              </InfoBox>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm text-blue-900">
+                <table className="w-full border-collapse text-left text-sm text-warm-800">
                   <thead>
-                    <tr>
-                      <th className="pr-3 font-semibold">Stig</th>
-                      <th className="pr-3 font-semibold">Heildað hraðalögmál</th>
-                      <th className="pr-3 font-semibold">Bein lína</th>
-                      <th className="font-semibold">t½</th>
+                    <tr className="bg-warm-100">
+                      {[
+                        'Stig',
+                        'Heildað hraðalögmál',
+                        'Bein lína á móti t',
+                        'Helmingunartími, t½',
+                      ].map((name) => (
+                        <th
+                          key={name}
+                          scope="col"
+                          className="border border-warm-200 px-2 py-1 font-semibold"
+                        >
+                          {name}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
-                  <tbody className="font-mono">
-                    <tr>
-                      <td className="pr-3 font-sans">0</td>
-                      <td className="pr-3">[A] = [A]₀ − kt</td>
-                      <td className="pr-3">{PLOTS[0]}</td>
-                      <td>[A]₀/(2k)</td>
-                    </tr>
-                    <tr>
-                      <td className="pr-3 font-sans">1</td>
-                      <td className="pr-3">ln[A] = ln[A]₀ − kt</td>
-                      <td className="pr-3">{PLOTS[1]}</td>
-                      <td>ln 2/k</td>
-                    </tr>
-                    <tr>
-                      <td className="pr-3 font-sans">2</td>
-                      <td className="pr-3">1/[A] = 1/[A]₀ + kt</td>
-                      <td className="pr-3">{PLOTS[2]}</td>
-                      <td>1/(k[A]₀)</td>
-                    </tr>
+                  <tbody>
+                    {(
+                      [
+                        [0, '[A] = [A]₀ − kt', '[A]₀/(2k)'],
+                        [1, 'ln[A] = ln[A]₀ − kt', 'ln 2/k'],
+                        [2, '1/[A] = 1/[A]₀ + kt', '1/(k[A]₀)'],
+                      ] as const
+                    ).map(([order, law, half]) => (
+                      <tr key={order}>
+                        <th scope="row" className="border border-warm-200 px-2 py-1 font-semibold">
+                          {order}.
+                        </th>
+                        <td className="border border-warm-200 px-2 py-1 font-mono">{law}</td>
+                        <td className="border border-warm-200 px-2 py-1 font-mono">
+                          {PLOTS[order].replace(' á móti t', '')}
+                        </td>
+                        <td className="border border-warm-200 px-2 py-1 font-mono">{half}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-sm text-blue-900">
-                Stig hvarfs má lesa af mæligögnum: það grafið sem er bein lína segir stigið, og
-                hallatala þess gefur k.
+              <p>
+                Stigið má því finna með því að teikna gröfin þrjú af mælingunum: aðeins eitt þeirra
+                verður bein lína. Hallatala hennar er −k við 0. og 1. stig en k við 2. stig.
               </p>
+              <InfoBox kind="watch">
+                Eining k við 2. stig er ýmist skrifuð L/(mól·s) eða M⁻¹s⁻¹. Þetta er sama einingin,
+                því að M er mól/L.
+              </InfoBox>
             </section>
 
             <Kanna />
 
-            <section
-              aria-labelledby="heildun-arrhenius"
-              className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-            >
-              <h2 id="heildun-arrhenius" className="text-lg font-bold text-amber-800">
+            <section aria-labelledby="heildun-arrhenius" className="space-y-3 text-warm-700">
+              <h2 id="heildun-arrhenius" className="text-lg font-bold text-warm-800">
                 Arrheniusarjafnan
               </h2>
-              <p className="text-sm text-amber-900">
-                Hraðafastinn vex með hitastigi: k = A·e^(−Ea/RT), þar sem Ea er virkjunarorkan, R ={' '}
-                {formatDecimal(R)} J/(mól·K) og T í kelvin. Með k mælt við tvö hitastig má finna Ea
-                án A:
+              <p>Hraðafastinn k stækkar þegar hitastigið hækkar:</p>
+              <p className="text-center font-mono text-warm-900">
+                {keepFormulasWhole('k = A · e^(−Ea/RT)')}
               </p>
-              <p className="text-center font-mono text-amber-900">
+              <InfoBox heading="Táknin" level={3}>
+                <ul className="space-y-1">
+                  <li>
+                    A er <strong>tíðnistuðull</strong> hvarfsins, fasti sem segir hve oft eindirnar
+                    rekast saman í réttri stefnu. Hann er ekki efnið A.
+                  </li>
+                  <li>Ea er virkjunarorkan.</li>
+                  <li>R = {formatDecimal(R)} J/(mól·K) er gasfastinn.</li>
+                  <li>T er hitastigið í kelvin.</li>
+                </ul>
+              </InfoBox>
+              <p>
+                Ef k er mælt við tvö hitastig, T₁ og T₂, styttist A út og Ea er eina óþekkta
+                stærðin:
+              </p>
+              <p className="text-center font-mono text-warm-900">
                 ln(k₂/k₁) = (Ea/R)·(1/T₁ − 1/T₂)
               </p>
-              <p className="text-sm text-amber-900">
-                Ea kemur í J/mól; deildu með 1000 fyrir kJ/mól. Hitastigið verður að vera í kelvin.
-              </p>
+              <InfoBox kind="watch">
+                Jafnan gefur Ea í J/mól. Deildu með 1000 til að fá kJ/mól.
+              </InfoBox>
             </section>
 
             <p className="text-xs text-warm-600">
@@ -569,7 +690,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
           {answered && (
             <div ref={verdictRef} role="group" tabIndex={-1} aria-label="Niðurstaða">
               <FeedbackPanel
-                feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                feedback={{ isCorrect: run.isRight, explanation: keepFormulasWhole(reason()) }}
                 config={{
                   showExplanation: true,
                   showMisconceptions: false,

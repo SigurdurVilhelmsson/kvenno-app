@@ -128,7 +128,7 @@ describe('Hvarfhraði Nærmynd screen', () => {
     scenes();
     expect(labels()).toEqual([
       'Fyrsta stig: H₂O₂: 32 af 32 ögnum eftir.',
-      'Núllta stig (hugsað): 32 af 32 ögnum eftir.',
+      'Núllta stig: efnið A: 32 af 32 ögnum eftir.',
     ]);
   });
 
@@ -137,12 +137,12 @@ describe('Hvarfhraði Nærmynd screen', () => {
     fireEvent.click(screen.getByRole('button', { name: '2. Einn helmingunartími' }));
     expect(labels()).toEqual([
       'Fyrsta stig: H₂O₂: 16 af 32 ögnum eftir.',
-      'Núllta stig (hugsað): 16 af 32 ögnum eftir.',
+      'Núllta stig: efnið A: 16 af 32 ögnum eftir.',
     ]);
     fireEvent.click(screen.getByRole('button', { name: '3. Tveir helmingunartímar' }));
     expect(labels()).toEqual([
       'Fyrsta stig: H₂O₂: 8 af 32 ögnum eftir.',
-      'Núllta stig (hugsað): 0 af 32 ögnum eftir.',
+      'Núllta stig: efnið A: 0 af 32 ögnum eftir.',
     ]);
     expect(screen.getByText('Ekkert eftir')).toBeTruthy();
   });

@@ -1,47 +1,87 @@
-// @vitest-environment jsdom
-import { render } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { ConcentrationTimeGraph } from '../components/ConcentrationTimeGraph';
+import { GRAPH, halvings } from '../components/ConcentrationTimeGraph';
+import { HeildunScreen } from '../components/HeildunScreen';
+import { halfLife } from '../engine/rate-laws';
 
 /**
- * The "Lykilatriði" box under the concentration–time graph said of a zero-order reaction that
- * t₁/₂ "lengist þegar styrkur minnkar". The graph beside it computes t₁/₂ = [A]₀/(2k), which is
- * proportional to [A]₀ — so as the concentration falls the half-life gets SHORTER. The sentence
- * was the second-order behaviour copied onto the zero-order line, and it contradicted the very
- * formula printed a few lines above it.
+ * The half-life at each order, on the teaching page of Heildað hraðalögmál. The graph stood under
+ * Stig 2 until 2026-12-26, and one of its lines once said that t½ at zero order grows as the
+ * concentration falls, which is second order's behaviour.
  */
-function keyPoint(container: HTMLElement, order: 0 | 1 | 2): string {
-  const item = Array.from(container.querySelectorAll('li')).find((li) =>
-    li.textContent?.includes(`${order}. stig:`)
+const openPage = () => render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);
+const choose = (order: number) =>
+  fireEvent.click(screen.getByRole('button', { name: `${order}. stig` }));
+const drag = (name: RegExp, value: number) =>
+  fireEvent.change(screen.getByRole('slider', { name }), { target: { value: String(value) } });
+/** The two times on screen: until a half is left, and from there until a quarter is. */
+const times = () =>
+  Array.from(document.querySelectorAll('[data-half-lives] strong')).map((time) =>
+    Number(time.textContent!.replace(' s', '').replace(',', '.'))
   );
-  if (!item) throw new Error(`no key point for order ${order}`);
-  return item.textContent!;
-}
+const points = () =>
+  Array.from(document.querySelectorAll('[data-halving]')).map((point) =>
+    Number(point.getAttribute('data-halving'))
+  );
 
-describe('the half-life key points agree with t₁/₂ for each order', () => {
-  // t₁/₂ as a function of the starting concentration, for k = 1 — the textbook formulas.
-  const halfLife = {
-    0: (a0: number) => a0 / 2,
-    1: () => Math.log(2),
-    2: (a0: number) => 1 / a0,
-  } as const;
+describe('the half-life beside the three curves', () => {
+  it('shrinks at zero order, stands still at first and grows at second', () => {
+    openPage();
+    choose(0);
+    expect(times()).toEqual([5, 2.5]);
+    choose(1);
+    expect(times()).toEqual([6.93, 6.93]);
+    choose(2);
+    expect(times()).toEqual([10, 20]);
+  });
 
-  const trend = (order: 0 | 1 | 2) => {
-    const before = halfLife[order](1);
-    const after = halfLife[order](0.5);
-    if (Math.abs(after - before) < 1e-12) return 'stöðugur';
-    return after < before ? 'styttist' : 'lengist';
-  };
-
-  it.each([0, 1, 2] as const)('order %i', (order) => {
-    const { container, unmount } = render(<ConcentrationTimeGraph />);
-    const line = keyPoint(container, order).toLowerCase();
-    const expected = trend(order);
-    expect(line).toContain(expected);
-    for (const other of ['styttist', 'lengist', 'stöðugur'].filter((w) => w !== expected)) {
-      expect(line).not.toContain(other);
+  it('puts the points on the graph where the text says, at every setting', () => {
+    openPage();
+    for (const order of [0, 1, 2] as const) {
+      choose(order);
+      for (const a0 of [0.5, 1, 1.5, 2]) {
+        for (const k of [0.05, 0.1, 0.15, 0.2]) {
+          drag(/Upphafsstyrkur/, a0);
+          drag(/Hraðafasti/, k);
+          const [first, second] = times();
+          const on = points();
+          expect(on[0] / first).toBeCloseTo(1, 2);
+          expect(first).toBeCloseTo(Number(halfLife(a0, k, order).toPrecision(3)), 6);
+          // A point beyond the end of the axis is left out, and the text says so.
+          const beyond = halvings(a0, k, order)[1].t > GRAPH.maxT;
+          expect(on).toHaveLength(beyond ? 1 : 2);
+          expect(document.body.textContent!.includes('utan við grafið')).toBe(beyond);
+          if (!beyond) expect((on[1] - on[0]) / second).toBeCloseTo(1, 2);
+        }
+      }
     }
-    unmount();
+  });
+
+  it('draws all three curves, the chosen one bold', () => {
+    openPage();
+    for (const order of [0, 1, 2]) {
+      choose(order);
+      const curves = Array.from(document.querySelectorAll('path[data-order]'));
+      expect(curves).toHaveLength(3);
+      const widest = curves.reduce((a, b) =>
+        Number(a.getAttribute('stroke-width')) > Number(b.getAttribute('stroke-width')) ? a : b
+      );
+      expect(widest.getAttribute('data-order')).toBe(String(order));
+    }
+  });
+
+  it('gives k in the unit of the order', () => {
+    openPage();
+    for (const [order, unit] of [
+      [0, 'M/s'],
+      [1, 's⁻¹'],
+      [2, 'L/(mól·s)'],
+    ] as const) {
+      choose(order);
+      expect(
+        screen.getByRole('slider', { name: /Hraðafasti/ }).getAttribute('aria-valuetext')
+      ).toBe(`0,10 ${unit}`);
+    }
   });
 });

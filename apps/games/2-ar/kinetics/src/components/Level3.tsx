@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
@@ -15,7 +16,6 @@ import { useEscapeKey } from '@shared/hooks';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { challenges } from '../data/level3-questions';
-import type { MechanismStep } from '../data/level3-questions';
 import { keepFormulasWhole } from '../utils/keep-formulas-whole';
 
 /** The section's name, on its menu card, its bar and its result. */
@@ -28,19 +28,6 @@ interface Level3Props {
 }
 
 const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
-
-const getStepStyle = (type: MechanismStep['type']) => {
-  switch (type) {
-    case 'slow':
-      return 'border-red-400 bg-red-50';
-    case 'fast':
-      return 'border-green-400 bg-green-50';
-    case 'equilibrium':
-      return 'border-blue-400 bg-blue-50';
-    default:
-      return 'border-warm-300 bg-white';
-  }
-};
 
 export function Level3({ onComplete, onBack }: Level3Props) {
   const [showIntro, setShowIntro] = useState(true);
@@ -176,73 +163,91 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               Hvarfgangar og hraðatakmarkandi skref
             </h2>
 
-            <div className="bg-purple-50 border-l-4 border-purple-500 rounded-lg p-4">
-              <h3 className="font-bold text-purple-900 mb-2">Hvað er hvarfgangur?</h3>
-              <p className="text-warm-700 text-sm leading-relaxed">
-                Flest efnahvörf gerast ekki í einu skrefi — þau hafa <strong>hvarfgang</strong> með
-                mörgum <strong>grunnhvörfum</strong>. Hvert skref hefur sitt eigið hraðastig.
+            <p className="text-warm-700">
+              Flest efnahvörf gerast ekki í einu lagi heldur í nokkrum skrefum. Hvert skref heitir{' '}
+              <strong>grunnhvarf</strong> og röð þeirra <strong>hvarfgangur</strong>. Skrefin eru
+              misjafnlega hröð.
+            </p>
+
+            <InfoBox heading="Sameindatala grunnhvarfs" level={3}>
+              <p>
+                Hve margar hvarfefnaeindir rekast saman í grunnhvarfinu: ein í{' '}
+                <strong>einsameindahvarfi</strong>, tvær í <strong>tvísameindahvarfi</strong> og
+                þrjár, sem er sjaldgæft, í <strong>þrísameindahvarfi</strong>. Hraðalögmál
+                grunnhvarfs má lesa beint úr jöfnu þess. Hraðalögmál heildarhvarfs þarf að mæla.
               </p>
-            </div>
+              <ul className="mt-2 space-y-1 font-mono text-warm-900">
+                <li>{keepFormulasWhole('A → myndefni: hraði = k[A]')}</li>
+                <li>{keepFormulasWhole('A + B → myndefni: hraði = k[A][B]')}</li>
+              </ul>
+            </InfoBox>
 
-            <div className="bg-white border border-warm-200 rounded-lg p-4 space-y-3">
-              <h3 className="font-bold text-warm-800">Fjögur lykilhugtök</h3>
+            <InfoBox
+              heading={
+                <>
+                  Milliefni{' '}
+                  <span className="font-normal">
+                    (e. <em>intermediate</em>)
+                  </span>
+                </>
+              }
+              level={3}
+            >
+              <p>
+                Efni sem <strong>myndast í einu skrefi og eyðist í síðara skrefi</strong>. Hér er
+                það I:
+              </p>
+              <ul className="mt-2 space-y-1 font-mono text-warm-900">
+                <li>Skref 1: A + B → I</li>
+                <li>Skref 2: I + C → D</li>
+                <li>Heildarhvarf: A + B + C → D</li>
+              </ul>
+              <p className="mt-2">
+                Milliefnið er hvorki í heildarjöfnunni né í hraðalögmáli heildarhvarfsins.
+              </p>
+            </InfoBox>
 
-              <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-teal-800 mb-1">Sameindatala grunnhvarfs</p>
-                <p className="text-warm-700">
-                  Fjöldi hvarfefnaeinda sem taka þátt í grunnhvarfi: ein í{' '}
-                  <strong>einsameindahvarfi</strong>, tvær í <strong>tvísameindahvarfi</strong> og
-                  þrjár, sjaldan, í <strong>þrísameindahvarfi</strong>. Hraðalögmál grunnhvarfs má
-                  leiða beint út frá jöfnu þess; hraðalögmál heildarhvarfs þarf að mæla.
-                </p>
-                <p className="font-mono text-xs text-warm-800 mt-1">
-                  <span className="whitespace-nowrap">A → myndefni: hraði = k[A]</span> &nbsp;&nbsp;{' '}
-                  <span className="whitespace-nowrap">A + B → myndefni: hraði = k[A][B]</span>
-                </p>
-              </div>
+            <InfoBox heading="Hraðatakmarkandi skref" level={3}>
+              <p>
+                <strong>Hægasta skrefið</strong> ræður hraða alls hvarfsins, eins og þrengsti kafli
+                vegar ræður umferðinni. Ef það er fyrsta skrefið er hraðalögmál hvarfsins lesið
+                beint úr hvarfefnum þess.
+              </p>
+            </InfoBox>
 
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-amber-800 mb-1">Milliefni (intermediate)</p>
-                <p className="text-warm-700">
-                  Tegund sem <strong>myndast í einu skrefi og eyðist í öðru</strong>. Hún kemur ekki
-                  fram í heildarjöfnunni og má <strong>ekki</strong> birtast í hraðalögmálinu.
-                </p>
-                <p className="font-mono text-xs text-warm-800 mt-1">
-                  <span className="whitespace-nowrap">Skref 1: A + B → I</span> &nbsp;&nbsp;{' '}
-                  <span className="whitespace-nowrap">Skref 2: I + C → D</span> &nbsp;&nbsp;{' '}
-                  <span className="whitespace-nowrap">(I = milliefni)</span>
-                </p>
-              </div>
-
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-red-800 mb-1">Hraðatakmarkandi skref</p>
-                <p className="text-warm-700">
-                  <strong>Hægasta skrefið</strong> ákvarðar hraða alls hvarfsins — eins og hægasti
-                  hlaupari stýrir hraða boðhlaupsteyma. Hraðalögmálið kemur beint úr hvarfefnum
-                  hraðatakmarkandi skrefsins.
-                </p>
-              </div>
-
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm">
-                <p className="font-bold text-blue-800 mb-1">
-                  Hratt jafnvægi{' '}
+            <InfoBox
+              heading={
+                <>
+                  Hratt jafnvægi á undan hæga skrefinu{' '}
                   <span className="font-normal">
                     (e. <em>fast equilibrium</em>)
                   </span>
-                </p>
-                <p className="text-warm-700">
-                  Ef hraðatakmarkandi skrefið inniheldur milliefni, notum við jafnvægisfastann úr
-                  hröðu skrefinu á undan til að losna við milliefnið í lokajöfnunni.
-                </p>
-                <p className="font-mono text-xs text-warm-800 mt-1">
-                  <span className="whitespace-nowrap">NO + Br₂ ⇌ NOBr₂ (hratt)</span> &nbsp;&nbsp;{' '}
-                  <span className="whitespace-nowrap">NOBr₂ + NO → 2NOBr (hægt)</span>
-                </p>
-                <p className="text-xs text-warm-700 mt-1">
-                  {keepFormulasWhole('[NOBr₂] = K[NO][Br₂] → hraði = k[NO]²[Br₂]')}
-                </p>
-              </div>
-            </div>
+                </>
+              }
+              level={3}
+            >
+              <p>
+                Stundum er milliefni meðal hvarfefna hæga skrefsins. Þá er styrkur þess reiknaður úr
+                skrefinu á undan. Það er hratt, gengur í báðar áttir (⇌) og er í jafnvægi:
+              </p>
+              <ul className="mt-2 space-y-1 font-mono text-warm-900">
+                <li>Skref 1 (hratt jafnvægi): NO + Br₂ ⇌ NOBr₂</li>
+                <li>Skref 2 (hægt): NOBr₂ + NO → 2NOBr</li>
+              </ul>
+              <ol className="mt-2 list-decimal space-y-1 pl-5">
+                <li>{keepFormulasWhole('Hæga skrefið gefur: hraði = k₂[NOBr₂][NO].')}</li>
+                <li>
+                  {keepFormulasWhole(
+                    'Í jafnvægi er hlutfallið [NOBr₂]/([NO][Br₂]) fasti, jafnvægisfastinn K. Þá er [NOBr₂] = K[NO][Br₂].'
+                  )}
+                </li>
+                <li>
+                  {keepFormulasWhole(
+                    'Sett inn: hraði = k₂K[NO]²[Br₂], sem er skrifað hraði = k[NO]²[Br₂].'
+                  )}
+                </li>
+              </ol>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -292,8 +297,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             <p className="text-warm-600 mb-4 phone:text-sm phone:mb-2">{challenge.description}</p>
 
             {/* Overall reaction */}
-            <div className="bg-purple-50 p-4 rounded-xl mb-6 lg:mb-4 phone:px-3 phone:py-2 phone:mb-3">
-              <div className="text-sm text-purple-600 mb-1 phone:mb-0">Heildarhvarf:</div>
+            <div className="bg-warm-50 p-4 rounded-xl mb-6 lg:mb-4 phone:px-3 phone:py-2 phone:mb-3">
+              <div className="text-sm text-warm-600 mb-1 phone:mb-0">Heildarhvarf:</div>
               <div className="text-center font-mono text-lg sm:text-xl font-bold phone:text-lg">
                 {challenge.overallReaction}
               </div>
@@ -306,7 +311,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 {challenge.mechanism.map((step, idx) => (
                   <div
                     key={idx}
-                    className={`p-3 sm:p-4 phone:px-3 phone:py-2 rounded-xl border-2 ${getStepStyle(step.type)}`}
+                    className={`p-3 sm:p-4 phone:px-3 phone:py-2 rounded-xl border-2 ${step.type === 'slow' ? 'border-warm-500' : 'border-warm-200'} bg-white`}
                   >
                     {/* On a phone the step label runs on after its equation where both fit, and
                       wraps under it where they do not, rather than squeezing the equation */}
@@ -318,10 +323,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                         <span
                           className={`text-sm font-semibold px-2 py-1 phone:py-0.5 rounded ${
                             step.type === 'slow'
-                              ? 'text-red-700 bg-red-100'
-                              : step.type === 'fast'
-                                ? 'text-green-700 bg-green-100'
-                                : 'text-blue-700 bg-blue-100'
+                              ? 'bg-warm-700 text-white'
+                              : 'bg-warm-200 text-warm-800'
                           }`}
                         >
                           {step.label}
@@ -363,7 +366,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
               >
                 <span className="font-bold text-yellow-800">Vísbending: </span>
-                <span className="text-yellow-900">{challenge.hint}</span>
+                <span className="text-yellow-900">{keepFormulasWhole(challenge.hint)}</span>
               </div>
             )}
 
@@ -409,7 +412,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 {final && (
                   <div className="bg-blue-50 p-4 rounded-xl mt-4 phone:p-3 phone:mt-3">
                     <div className="font-bold text-blue-800 mb-2 phone:mb-1">Hugtak:</div>
-                    <div className="text-blue-900 text-sm">{challenge.conceptExplanation}</div>
+                    <div className="text-blue-900 text-sm">
+                      {keepFormulasWhole(challenge.conceptExplanation)}
+                    </div>
                   </div>
                 )}
               </div>
@@ -424,29 +429,6 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 nextRef={nextRef}
               />
             )}
-          </div>
-        </div>
-
-        {/* Legend */}
-        <div className="mt-6 bg-white rounded-xl p-4 shadow-sm">
-          <h3 className="font-bold text-warm-700 mb-3">Lykilhugtök</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded bg-red-400"></span>
-              <span>Hægt skref (hraðatakmarkandi)</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded bg-green-400"></span>
-              <span>Hratt skref</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded bg-blue-400"></span>
-              <span>Jafnvægi</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-4 h-4 rounded bg-purple-400"></span>
-              <span>Milliefni</span>
-            </div>
           </div>
         </div>
       </div>

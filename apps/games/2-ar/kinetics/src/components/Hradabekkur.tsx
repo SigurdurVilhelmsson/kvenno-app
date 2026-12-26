@@ -12,6 +12,7 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  Unbroken,
   choiceReason,
   usePracticeRun,
   type LabRecordRow,
@@ -510,7 +511,11 @@ export function Hradabekkur({ onBack, onComplete }: Props) {
       task={
         <div ref={promptRef}>
           <p className="font-semibold text-warm-800">{item.prompt}</p>
-          {item.note && <p className="mt-1 text-sm text-warm-600">{item.note}</p>}
+          {item.note && (
+            <p className="mt-1 text-sm text-warm-600">
+              <Unbroken text={item.note} />
+            </p>
+          )}
         </div>
       }
       apparatus={apparatus()}

@@ -3,7 +3,6 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
 import { CatalystEffectDemo } from '../components/CatalystEffectDemo';
-import { ConcentrationTimeGraph } from '../components/ConcentrationTimeGraph';
 import { Level1 } from '../components/Level1';
 import { INSET_SPAN, MaxwellBoltzmann } from '../components/MaxwellBoltzmann';
 
@@ -52,17 +51,12 @@ describe('CatalystEffectDemo', () => {
     unmount();
   });
 
-  it('labels the animation toggle with what pressing it will do', () => {
-    // It read "Kyrrt" while still and "Sýna hreyfingu" while already moving — backwards.
+  it('has no switch that only makes the curve blink', () => {
+    // `Sýna hreyfingu` pulsed the catalysed curve and showed nothing new; it went in the clarity
+    // review (2026-12-26).
     const { container, unmount } = render(<CatalystEffectDemo />);
-    const ui = within(container);
-    const toggle = ui.getByRole('button', { name: 'Sýna hreyfingu' });
-    expect(container.querySelector('path.animate-pulse')).toBeNull();
-    fireEvent.click(toggle);
-    expect(container.querySelector('path.animate-pulse')).not.toBeNull();
-    expect(ui.getByRole('button', { name: 'Stöðva hreyfingu' })).toBe(toggle);
-    fireEvent.click(toggle);
-    expect(container.querySelector('path.animate-pulse')).toBeNull();
+    expect(within(container).queryAllByRole('button')).toHaveLength(0);
+    expect(container.querySelector('.animate-pulse')).toBeNull();
     unmount();
   });
 
@@ -72,7 +66,7 @@ describe('CatalystEffectDemo', () => {
     const { container, unmount } = render(<CatalystEffectDemo />);
     const ui = within(container);
     expect(ui.getAllByRole('slider')).toHaveLength(1);
-    expect(ui.getByRole('slider', { name: /Ea \(með hvata\)/ })).toBeTruthy();
+    expect(ui.getByRole('slider', { name: 'Virkjunarorka með hvata' })).toBeTruthy();
     unmount();
   });
 
@@ -81,27 +75,26 @@ describe('CatalystEffectDemo', () => {
       <CatalystEffectDemo temperature={300} baseActivationEnergy={60} />
     );
     const text = () => container.textContent ?? '';
-    expect(text()).toContain('Ea = 60 kJ/mól');
-    expect(text()).toContain('Hitastigið (300 K) og Ea án hvata (60 kJ/mól)');
-    const cold = /Hvörf hraðar um(.*?)×/.exec(text())?.[1];
+    const times = () => /er hvarfið um (.+?) sinnum hraðara/.exec(text())?.[1];
+    expect(text()).toContain('Hitastigið (300 K) og virkjunarorkan án hvata (60 kJ/mól)');
+    const cold = times();
+    expect(cold).toBeTruthy();
 
     rerender(<CatalystEffectDemo temperature={450} baseActivationEnergy={70} />);
-    expect(text()).toContain('Ea = 70 kJ/mól');
-    expect(text()).toContain('Hitastigið (450 K) og Ea án hvata (70 kJ/mól)');
+    expect(text()).toContain('Hitastigið (450 K) og virkjunarorkan án hvata (70 kJ/mól)');
     // A catalyst buys less at a higher temperature, so the factor has to move.
-    expect(/Hvörf hraðar um(.*?)×/.exec(text())?.[1]).not.toBe(cold);
+    expect(times()).not.toBe(cold);
     unmount();
   });
 
-  it('names its share for collisions, which the energy panel names for molecules', () => {
-    // e^(−Ea/RT) here, the integral above Ea there: different numbers at the same settings,
-    // so they may not share a name (decision 80).
+  it('prints no share of its own beside the energy panel’s', () => {
+    // e^(−Ea/RT) here, the integral above Ea there: two different percentages at the same
+    // settings (decision 80). The demo now says only how many times faster the reaction is.
     const cat = render(<CatalystEffectDemo temperature={350} baseActivationEnergy={40} />);
-    expect(cat.container.textContent).toMatch(/% árekstra hafa næga orku/);
-    expect(cat.container.textContent).not.toMatch(/% sameinda/);
+    expect(cat.container.textContent).not.toMatch(/%/);
     cat.unmount();
     const mb = render(<MaxwellBoltzmann temperature={350} activationEnergy={40} />);
-    expect(mb.container.textContent).toMatch(/% sameinda með E ≥ Ea/);
+    expect(mb.container.textContent).toMatch(/% sameinda hafa næga orku \(E ≥ Ea\)/);
     expect(mb.container.textContent).not.toMatch(/árekstra/);
     mb.unmount();
   });
@@ -119,10 +112,10 @@ describe('CatalystEffectDemo', () => {
     rerender(<CatalystEffectDemo baseActivationEnergy={30} catalyzedActivationEnergy={35} />);
 
     const text = container.textContent ?? '';
-    const shown = Number(/Ea' = (\d+) kJ\/mól/.exec(text)?.[1]);
+    const shown = Number(/Virkjunarorka með hvata(\d+) kJ\/mól/.exec(text)?.[1]);
     expect(shown).toBe(Number(cat.value));
     expect(shown).toBeLessThan(30);
-    expect(text).toMatch(/Hvati lækkar Ea um 5 kJ\/mól/);
+    expect(text).toMatch(/Hvatinn lækkar Ea um 5 kJ\/mól/);
     expect(text).not.toMatch(/lækkar Ea um -/);
     unmount();
   });
@@ -138,12 +131,12 @@ describe('Stig 1, one pair of sliders', () => {
 
     expect(ui.getAllByRole('slider', { name: /Hitastig/ })).toHaveLength(1);
     fireEvent.change(ui.getByRole('slider', { name: /Hitastig/ }), { target: { value: '420' } });
-    fireEvent.change(ui.getByRole('slider', { name: /Virkjunarorka/ }), {
+    fireEvent.change(ui.getByRole('slider', { name: /^Virkjunarorka(?! með hvata)/ }), {
       target: { value: '60' },
     });
     const text = container.textContent ?? '';
-    expect(text).toContain('Hitastigið (420 K) og Ea án hvata (60 kJ/mól)');
-    expect(text).toContain('Ea = 60 kJ/mól');
+    expect(text).toContain('Hitastigið (420 K) og virkjunarorkan án hvata (60 kJ/mól)');
+    expect(ui.getByRole('img', { name: /Orkurit: Án hvata Ea=60 kJ/ })).toBeTruthy();
     unmount();
   });
 });
@@ -259,17 +252,6 @@ describe('MaxwellBoltzmann, the magnified tail', () => {
     expect(main[nearest]).toBeCloseTo(eaX, 6);
     expect(power).toBeGreaterThanOrEqual(1);
     expect(insetAtEa / Math.pow(10, power)).toBeCloseTo(mainAtEa, 6);
-    unmount();
-  });
-});
-
-describe('ConcentrationTimeGraph', () => {
-  it('gives each slider an accessible name', () => {
-    const { container, unmount } = render(<ConcentrationTimeGraph />);
-    const ui = within(container);
-    for (const name of [/\[A\]₀/, /k \(hraðafasti\)/]) {
-      expect(ui.getByRole('slider', { name })).toBeTruthy();
-    }
     unmount();
   });
 });
