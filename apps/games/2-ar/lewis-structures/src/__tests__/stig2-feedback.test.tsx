@@ -58,7 +58,7 @@ describe('the drawing board’s feedback', () => {
     expect(group.contains(container.querySelector('.feedback-panel'))).toBe(true);
     expect(verdictText(container)).toContain('Rangt');
     expect(verdictText(container)).toContain(
-      'O hefur 4 rafeindir í kringum sig — áttureglan krefst 8.'
+      'O hefur 4 rafeindir í kringum sig, en áttureglan krefst 8.'
     );
     // Before: "• O: 0 pör → ætti að vera 2".
     expect(container.textContent).not.toContain('ætti að vera');
@@ -86,7 +86,7 @@ describe('the drawing board’s feedback', () => {
     fireEvent.click(solutionButton(ui)!);
     expect(onSolutionShown).toHaveBeenCalledOnce();
     const solution = ui.getByRole('group', { name: 'Lausn' });
-    expect(solution.textContent).toContain('O: 0 pör → ætti að vera 2');
+    expect(solution.textContent).toContain('O á að hafa 2 stök pör.');
   });
 });
 

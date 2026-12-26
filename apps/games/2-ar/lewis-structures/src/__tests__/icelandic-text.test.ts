@@ -33,6 +33,9 @@ const files = sourceFiles(SRC).map((path) => ({
 /** Misspellings and ungrammatical forms that shipped, with what replaced them. */
 const WRONG: [RegExp, string][] = [
   [/Áttureglann/, 'Áttureglan'],
+  // The clarity review of 2026-12-26: shorthand no screen had explained.
+  [/FC =/, 'formleg hleðsla, í orðum'],
+  [/Σ/, 'summan í orðum'],
   [/rafeinapunkta/, 'rafeindapunktaformúlur'],
   [/rafeinadrægn/, 'rafneikvæðasta — ordabok: electronegativity;rafneikvæðni'],
   [/rafeindarap[aö]r/, 'rafeindapar / rafeindapör'],

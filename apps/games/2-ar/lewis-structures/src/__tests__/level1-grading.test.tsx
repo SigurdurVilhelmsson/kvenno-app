@@ -88,14 +88,15 @@ describe('the charge column states the charge', () => {
     expect(ui.getByText('OH⁻')).toBeTruthy();
     // The breakdown is the working, so it waits for the last verdict: a first wrong try
     // does not open it.
-    expect(ui.queryByText('Hleðsla')).toBeNull();
+    expect(ui.queryByText(/^Hleðslan/)).toBeNull();
     answer(level, '6');
-    expect(ui.queryByText('Hleðsla')).toBeNull();
+    expect(ui.queryByText(/^Hleðslan/)).toBeNull();
     fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
     answer(level, '8');
-    const label = ui.getByText('Hleðsla');
-    // Before the fix: "+1".
-    expect(label.nextElementSibling?.textContent).toBe('−(−1) = +1');
+    const label = ui.getByText(/^Hleðslan/);
+    // The column names the charge and shows what it does to the sum: one electron more.
+    expect(label.textContent).toBe('Hleðslan −1');
+    expect(label.nextElementSibling?.textContent).toBe('+ 1');
   });
 });
 

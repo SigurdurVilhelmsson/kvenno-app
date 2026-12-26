@@ -23,8 +23,11 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
+import { LewisLegend } from './LewisLegend';
+import { LewisStructure } from './LewisStructure';
 import { challenges, HINT_GAVE_ANSWER } from '../data/level1';
 import { parseWholeNumber } from '../utils/answers';
+import type { LewisDrawing } from '../utils/lewisLayout';
 import { countSlip } from '../utils/slips';
 
 export { challenges, HINT_GAVE_ANSWER } from '../data/level1';
@@ -44,19 +47,25 @@ export const LEVEL1_TITLE = 'Stig 1: Gildisrafeindir';
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
+/** The first Lewis formula a student meets. No section asks for it. */
+const FLUORINE: LewisDrawing = {
+  central: { symbol: 'F', lonePairs: 3 },
+  outer: [{ symbol: 'F', bond: 'single', lonePairs: 3 }],
+};
+
 /** Valence electrons from the group number: taught on the first page, kept under the questions. */
 function GroupRule() {
   return (
     <ul className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
-      <li className="bg-warm-50 p-3 rounded-lg border">
+      <li className="bg-warm-50 p-3 rounded-lg border border-warm-200">
         <div className="font-bold text-warm-800">Flokkar 1 og 2</div>
         <div className="text-warm-600">gildisrafeindir = flokksnúmer</div>
       </li>
-      <li className="bg-warm-50 p-3 rounded-lg border">
+      <li className="bg-warm-50 p-3 rounded-lg border border-warm-200">
         <div className="font-bold text-warm-800">Flokkar 13–18</div>
         <div className="text-warm-600">gildisrafeindir = flokksnúmer − 10</div>
       </li>
-      <li className="bg-warm-50 p-3 rounded-lg border">
+      <li className="bg-warm-50 p-3 rounded-lg border border-warm-200">
         <div className="font-bold text-warm-800">Undantekning</div>
         <div className="text-warm-600">He hefur 2, þótt það sé í flokki 18</div>
       </li>
@@ -236,25 +245,43 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Hvað eru Lewis-formúlur?</h2>
             <p className="text-warm-700">
-              <strong>Lewis-formúlur</strong> (eða rafeindapunktaformúlur) sýna hvernig
-              gildisrafeindir dreifast á milli atóma í sameind. Þær hjálpa okkur að skilja efnatengi
-              og lögun sameinda.
+              <strong>Lewis-formúla</strong> sýnir hvar gildisrafeindir atómanna eru í sameind: í
+              tengjum milli atóma eða í stökum pörum á einu atómi. Eitt strik er eintengi, tvö eru
+              tvítengi og þrjú þrítengi. Hér er formúla flúorsameindar, F₂:
             </p>
-            <div className="bg-teal-50 p-3 phone:p-2 rounded-lg border border-teal-200">
-              <p className="text-sm text-teal-800 font-mono text-center">
-                Alls rafeindir = Σ gildisrafeindir − hleðsla
-              </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-xl bg-warm-50 p-3 phone:p-2">
+              <LewisStructure
+                drawing={FLUORINE}
+                label="Lewis-formúla F₂: eitt eintengi milli atómanna og 3 stök pör á hvoru þeirra"
+                maxWidth={180}
+              />
+              <LewisLegend className="flex-col text-sm text-warm-700" />
             </div>
+            <p className="text-warm-700">
+              <strong>Áttureglan:</strong> flest atóm mynda tengi þannig að þau hafi 8 rafeindir í
+              ysta hvolfi. Hvort F-atóm á myndinni hefur 2 í tenginu og 6 í stökum pörum. Vetni er
+              undantekning: ysta hvolf þess er fullt með 2 rafeindum.
+            </p>
             <h3 className="font-bold text-warm-800">Gildisrafeindir og flokksnúmer</h3>
             <p className="text-warm-700">
               Gildisrafeindir eru rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af flokknum
               sem frumefnið er í.
             </p>
             <GroupRule />
+            <h3 className="font-bold text-warm-800">Gildisrafeindir í sameind eða jón</h3>
             <p className="text-warm-700">
-              <strong>Áttureglan</strong> segir að atóm vilja hafa 8 rafeindir í ysta hvolfi (nema H
-              sem vill 2).
+              Leggðu saman gildisrafeindir allra atómanna. Neikvæð jón hefur fengið rafeindir, svo
+              einni er bætt við fyrir hverja neikvæða hleðslu. Jákvæð jón hefur misst rafeindir, svo
+              ein er dregin frá fyrir hverja jákvæða hleðslu.
             </p>
+            <ul className="space-y-1 rounded-lg border border-warm-200 bg-warm-50 p-3 text-sm text-warm-800 phone:p-2">
+              <li>
+                <strong>NO₃⁻:</strong> 5 + 3 × 6 + 1 = 24 gildisrafeindir
+              </li>
+              <li>
+                <strong>NH₄⁺:</strong> 5 + 4 × 1 − 1 = 8 gildisrafeindir
+              </li>
+            </ul>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setPage('practice')}>Byrja</ActionButton>
@@ -324,15 +351,16 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                           </div>
                         </div>
                       ))}
-                      {/* What the charge adds, written as the formula takes it
-                          (Σ gildisrafeindir − hleðsla). */}
+                      {/* What the charge adds, in the words of the opening page: electrons gained
+                          or lost. */}
                       {challenge.charge !== undefined && challenge.charge !== 0 && (
                         <div className="text-center">
-                          <div className="font-bold text-amber-800">Hleðsla</div>
+                          <div className="font-bold text-warm-800">
+                            Hleðslan {challenge.charge > 0 ? '+' : '−'}
+                            {Math.abs(challenge.charge)}
+                          </div>
                           <div className="text-sm text-warm-600">
-                            {challenge.charge > 0
-                              ? `−(+${challenge.charge}) = −${challenge.charge}`
-                              : `−(−${Math.abs(challenge.charge)}) = +${Math.abs(challenge.charge)}`}
+                            {challenge.charge > 0 ? '−' : '+'} {Math.abs(challenge.charge)}
                           </div>
                         </div>
                       )}

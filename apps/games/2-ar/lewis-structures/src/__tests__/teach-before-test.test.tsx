@@ -74,7 +74,7 @@ describe('Stig 2 opens on a worked walkthrough', () => {
     // The octets are checked for the student to read.
     on();
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
-    expect(ui.getByRole('heading', { name: 'Vatn (H₂O)' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: 'Vatn' })).toBeTruthy();
     expect(container.querySelector('svg[aria-label^="Teikniborð"]')).not.toBeNull();
   });
 });

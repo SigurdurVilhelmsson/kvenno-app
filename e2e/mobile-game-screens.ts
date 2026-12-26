@@ -8737,7 +8737,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
         { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
         { clickRole: ['button', 'Athuga'] },
-        { clickRole: ['button', '3D lögun'] },
+        { clickRole: ['button', 'Lögun í þrívídd'] },
         { wait: 500 },
       ],
     },
@@ -8751,7 +8751,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending'] },
-        { clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] },
+        { clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
@@ -8760,13 +8760,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] },
+        { clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
         // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
         { wait: 450 },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
@@ -8775,7 +8775,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -8789,7 +8789,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -8810,7 +8810,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -8835,7 +8835,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -8959,14 +8959,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'FC = Gildisraf. + óbundnar − bundnar'] }],
+        answer: [{ clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] }],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
           steps: [
             { wait: 450 },
-            { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + bundnar)'] },
+            { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + bundnar)'] },
             { clickRole: ['button', 'Athuga'] },
             { wait: 500 },
           ],
@@ -9135,7 +9135,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -9147,7 +9147,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'FC = Gildisraf. − (óbundnar + ½ bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },

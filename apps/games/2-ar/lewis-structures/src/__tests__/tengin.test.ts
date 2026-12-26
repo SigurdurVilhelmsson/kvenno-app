@@ -78,7 +78,7 @@ describe('the three predictions', () => {
     expect(option.label).toContain(String(single.energy));
     expect(option.label).toContain(String(TWICE_SINGLE));
     // The explanation shows the sum it argues from.
-    expect(step('orka').explanation).toContain(`2 · ${single.energy} = ${TWICE_SINGLE}`);
+    expect(step('orka').explanation).toContain(`2 × ${single.energy} = ${TWICE_SINGLE}`);
     expect(step('orka').explanation).toContain(`${double.energy} kJ/mól`);
   });
 

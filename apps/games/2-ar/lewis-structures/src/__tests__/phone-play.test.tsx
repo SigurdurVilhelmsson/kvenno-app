@@ -141,6 +141,8 @@ function renderBoard() {
   return { ui: within(rendered.container), svg, hitWidths };
 }
 
+const INSTRUCTION = /^Ýttu á strikin til að velja ein-, tví- eða þrítengi\./;
+
 describe('drawing board on a phone', () => {
   it('crops to the molecule and widens the bond hit strip on phones', () => {
     matching = (q) => q === COMPACT_BOARD_QUERY;
@@ -159,24 +161,15 @@ describe('drawing board on a phone', () => {
     expect(w).toBeGreaterThan(h);
     expect(hitWidths).toEqual([36, 36]);
     // the instruction is HTML under the board, not 11-unit SVG text
-    expect(
-      within(svg as unknown as HTMLElement).queryByText(
-        'Smelltu eða notaðu Tab + Enter til að breyta tengjum'
-      )
-    ).toBeNull();
-    expect(ui.getByText('Smelltu á strikin til að breyta tengjum')).toBeTruthy();
+    expect(within(svg as unknown as HTMLElement).queryByText(INSTRUCTION)).toBeNull();
+    expect(ui.getByText(INSTRUCTION)).toBeTruthy();
   });
 
   it('keeps the original board where there is room', () => {
     const { ui, svg, hitWidths } = renderBoard();
     expect(svg.getAttribute('viewBox')).toBe('0 0 350 280');
     expect(hitWidths).toEqual([24, 24]);
-    expect(ui.queryByText('Smelltu á strikin til að breyta tengjum')).toBeNull();
-    expect(
-      within(svg as unknown as HTMLElement).getByText(
-        'Smelltu eða notaðu Tab + Enter til að breyta tengjum'
-      )
-    ).toBeTruthy();
+    expect(ui.getByText(INSTRUCTION)).toBeTruthy();
   });
 
   it('still cycles a bond on each tap in the compact board', () => {
@@ -189,10 +182,10 @@ describe('drawing board on a phone', () => {
       seen.push(
         bond()
           .getAttribute('aria-label')
-          ?.match(/núna (\S+)\./)?.[1]
+          ?.match(/núna ([^.]+)\./)?.[1]
       );
     }
-    expect(seen).toEqual(['Einfalt', 'Tvöfalt', 'Þrefalt', 'Ekkert']);
+    expect(seen).toEqual(['eintengi', 'tvítengi', 'þrítengi', 'ekkert tengi']);
   });
 
   it('shows the electron count once, beside the lone-pair heading, on a phone', () => {
@@ -207,7 +200,7 @@ describe('drawing board on a phone', () => {
 
   it('keeps the counter its own card where there is room', () => {
     const { ui } = renderBoard();
-    for (const label of ['Alls', 'Notaðar', 'Eftir']) {
+    for (const label of ['Rafeindir alls', 'Notaðar', 'Eftir']) {
       expect(ui.getAllByText(label)).toHaveLength(1);
     }
     expect(ui.getByText('Stök rafeindapör:').parentElement?.textContent).not.toContain('Eftir');
@@ -249,16 +242,16 @@ describe('Stig 2: a right drawing, then the next molecule', () => {
     expect(next).not.toBe(focused());
     clock += 150;
     fireEvent.click(next);
-    expect(ui.getByText('Vatn (H₂O)')).toBeTruthy();
+    expect(ui.getByText('Vatn')).toBeTruthy();
 
     clock += 400;
     top = -372;
     scrollBy.mockClear();
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
-    expect(ui.getByText('Ammóníak (NH₃)')).toBeTruthy();
+    expect(ui.getByText('Ammóníak')).toBeTruthy();
     // The card's top was above the screen: it comes back to the top of it.
     expect(scrollBy).toHaveBeenCalledWith({ top: -372, behavior: 'smooth' });
-    expect(focused()?.textContent).toBe('Ammóníak (NH₃)');
+    expect(focused()?.textContent).toBe('Ammóníak');
   });
 
   it('on a laptop brings the verdict back when it opened above the window', () => {
@@ -279,7 +272,7 @@ describe('Stig 2: a right drawing, then the next molecule', () => {
     clock += 500;
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     expect(scrollBy).not.toHaveBeenCalled();
-    expect(focused()?.textContent).toBe('Ammóníak (NH₃)');
+    expect(focused()?.textContent).toBe('Ammóníak');
   });
 });
 

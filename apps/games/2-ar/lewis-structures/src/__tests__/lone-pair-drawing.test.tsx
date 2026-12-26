@@ -12,7 +12,7 @@ import { outerAngles } from '../utils/lewisLayout';
  * central atom's lone pairs went one to a gap between bonds, so HCl's three
  * pairs on Cl (one bond, so one gap) drew as a single pair and H₂O never showed
  * more than two. NO's odd electron was never drawn at all. The feedback also
- * named "F" where the controls say F₁, F₂, F₃, and said "1 pör".
+ * named "F" where the controls tell the three apart, and said "1 pör".
  *
  * The board is found by structure, not by accessible name, so the drawing tests
  * run unchanged against the version before the fix. Queries are scoped to each
@@ -155,7 +155,7 @@ describe('the odd electron of a radical', () => {
     // 4 + 4 + 2 used, 1 left: N's pair and its unpaired electron.
     // Before the fix: 2 — the pair alone.
     expect(board.centralDots()).toHaveLength(3);
-    expect(board.ui.getByText(/ópöruð rafeind: NO er stakeind/)).toBeTruthy();
+    expect(board.ui.getByText(/ópöruð\. NO er stakeind/)).toBeTruthy();
   });
 
   it('draws no odd electron on a molecule that has none', () => {
@@ -173,7 +173,7 @@ describe('controls and feedback name the atom they are about', () => {
     // Before the fix all eight were announced as a bare "+" or "−".
     expect(board.ui.getByRole('button', { name: 'Bæta stöku pari við B (miðatóm)' })).toBeTruthy();
     expect(board.ui.getByRole('button', { name: 'Taka stakt par af B (miðatóm)' })).toBeTruthy();
-    for (const f of ['F₁', 'F₂', 'F₃']) {
+    for (const f of ['F nr. 1', 'F nr. 2', 'F nr. 3']) {
       expect(
         board.ui.getByRole('button', { name: `Bæta stöku pari við ${f} (ytri)` })
       ).toBeTruthy();
@@ -181,7 +181,7 @@ describe('controls and feedback name the atom they are about', () => {
     }
   });
 
-  it('names F₁, F₂, F₃ in the solution as the controls do, and counts one pair as "par"', () => {
+  it('names each F in the solution as the controls and the board do', () => {
     const board = renderBoard('BF₃', 24, BF3);
     for (const bond of board.ui.getAllByRole('button', { name: /^Tengi \d af 3/ })) {
       fireEvent.click(bond);
@@ -197,11 +197,10 @@ describe('controls and feedback name the atom they are about', () => {
 
     const solution = board.ui.getByRole('group', { name: 'Lausn' });
     const items = [...solution.querySelectorAll('li')].map((li) => li.textContent);
-    // Before the fix: "• F: 1 pör → …", "• F: 2 pör → …", "• F: 0 pör → …".
     expect(items).toEqual([
-      '• F₁: 1 par → ætti að vera 3',
-      '• F₂: 2 pör → ætti að vera 3',
-      '• F₃: 0 pör → ætti að vera 3',
+      '• F nr. 1 á að hafa 3 stök pör.',
+      '• F nr. 2 á að hafa 3 stök pör.',
+      '• F nr. 3 á að hafa 3 stök pör.',
     ]);
   });
 });

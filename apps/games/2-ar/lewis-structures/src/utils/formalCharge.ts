@@ -23,7 +23,7 @@ export interface ChargeLine {
   charge: number;
 }
 
-/** One line of FC = V − (L + ½B) for each atom of a drawing, central first. */
+/** Formal charge counted for each atom of a drawing, central first: valence − (lone + ½ × bonding). */
 export function chargeLines(d: LewisDrawing): ChargeLine[] {
   const line = (atom: string, lone: number, bonding: number): ChargeLine => {
     const valence = VALENCE[atom];
