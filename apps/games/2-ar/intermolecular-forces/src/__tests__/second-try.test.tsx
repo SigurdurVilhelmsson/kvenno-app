@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 
+import { molecules } from '../components/Level1';
+import { problems } from '../components/Level2';
+import { challenges } from '../components/Level3';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   FASAR,
@@ -13,9 +16,6 @@ import {
   type Picks,
   type Playthrough,
 } from './playthrough';
-import { molecules } from '../components/Level1';
-import { problems } from '../components/Level2';
-import { challenges } from '../components/Level3';
 
 /**
  * Every practice in the game runs the same loop (docs/game-ux-standard.md): a wrong first try

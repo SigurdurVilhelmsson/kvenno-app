@@ -3,9 +3,9 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { LausnirScreen } from '../components/LausnirScreen';
 import { clockPastNextGuard } from './next-guard-clock';
 import { LAUSNIR, advance, button, playLausnir, radioWith, startLausnir } from './playthrough';
-import { LausnirScreen } from '../components/LausnirScreen';
 
 /**
  * Samþynningareiginleikar: a practice beside the levels, on the one interface for games

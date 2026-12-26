@@ -12,11 +12,11 @@ import {
 } from '@shared/components';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
+import { questionTypes, reactions } from '../data/redox-reactions';
+import { answerTo, reactionReason } from '../utils/slips';
 import { ElectrochemicalCell } from './ElectrochemicalCell';
 import { HalfReactionBalancer } from './HalfReactionBalancer';
 import { OxidationStateDisplay } from './OxidationStateDisplay';
-import { questionTypes, reactions } from '../data/redox-reactions';
-import { answerTo, reactionReason } from '../utils/slips';
 
 export { reactions } from '../data/redox-reactions';
 

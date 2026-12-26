@@ -39,7 +39,7 @@ describe('Gaslögmál Nærmynd: the opening prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('svg[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no cylinder drawn yet, and takes focus', () => {
+  it('asks before any scene, under a picture that stops at the question, and takes focus', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -49,7 +49,15 @@ describe('Gaslögmál Nærmynd: the opening prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The cylinder before the heating is drawn; the volume after it is a question mark, with no
+    // stimpill to read it from.
+    expect(pictures(container)).toHaveLength(1);
+    expect(pictures(container)[0]).toContain('rúmmálið er það sem spurt er um');
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-piston]')).toHaveLength(1);
+    expect(text(container)).not.toContain(
+      formatDecimal(stateAt('charles', PREDICTION.to).V, 1) + ' L'
+    );
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('slider')).toBeNull();
     expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
@@ -75,7 +83,8 @@ describe('Gaslögmál Nærmynd: the opening prediction', () => {
       );
       if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
       expect(shown, option.id).toContain(PREDICTION.explanation);
-      expect(pictures(container), option.id).toHaveLength(2);
+      expect(pictures(container), option.id).toHaveLength(1);
+      expect(container.querySelector('[data-unknown]'), option.id).toBeNull();
       expect(shown, option.id).not.toMatch(/\d\.\d/);
       for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
       unmount();
@@ -113,16 +122,18 @@ describe('Gaslögmál Nærmynd: the opening prediction', () => {
       `úr ${formatDecimal(PREDICTION.from, 0)} K í ${formatDecimal(PREDICTION.to, 0)} K`
     );
     const count = particleCount(N0);
-    const reading = (t: number) => `${formatDecimal(t, 0)} K (${degrees(t)})`;
     expect(pictures(container)).toEqual([
-      `Fyrir hitun: ${count} agnir í strokknum, ${volume(before.V)}, ${reading(PREDICTION.from)}, 1,00 atm.`,
-      `Eftir hitun: ${count} agnir í strokknum, ${volume(after.V)}, ${reading(PREDICTION.to)}, 1,00 atm.`,
+      `Strokkur með ${count} ögnum undir stimpli með lóði. ` +
+        `Fyrir hitun: ${degrees(PREDICTION.from)}, ${volume(before.V)}. ` +
+        `Eftir hitun: ${degrees(PREDICTION.to)}, ${volume(after.V)}.`,
     ]);
-    // Both drawings hold the same gas, and the stimpill stands higher in the heated one.
-    const drawings = [...container.querySelectorAll('svg[role="img"]')];
-    expect(drawings.map((d) => d.querySelectorAll('circle').length)).toEqual([count, count]);
-    const piston = (d: Element) => Number(d.querySelector('[data-piston]')!.getAttribute('y'));
-    expect(piston(drawings[1])).toBeLessThan(piston(drawings[0]));
+    // Both cylinders hold the same gas, and the stimpill stands higher in the heated one.
+    expect(container.querySelectorAll('svg[role="img"] circle')).toHaveLength(2 * count);
+    const pistons = [...container.querySelectorAll('[data-piston]')].map((el) =>
+      Number(el.getAttribute('y'))
+    );
+    expect(pistons).toHaveLength(2);
+    expect(pistons[1]).toBeLessThan(pistons[0]);
     expect(text(container)).toContain(PREDICTION.caption);
   });
 

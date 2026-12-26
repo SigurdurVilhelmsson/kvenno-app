@@ -233,17 +233,15 @@ export function HalfReactionBalancer({
   };
 
   return (
-    <div className="bg-gradient-to-br from-warm-800 to-warm-900 rounded-xl p-3 sm:p-4 shadow-lg">
+    <div className="border border-warm-200 bg-white rounded-xl p-3 sm:p-4 shadow-lg">
       <div className="flex justify-between items-center mb-4">
-        <h3 className="text-white font-bold text-sm flex items-center gap-2">
+        <h3 className="text-warm-800 font-bold text-sm flex items-center gap-2">
           <span className="text-lg">⚖️</span>
           Stilling hálfhvarfa
         </h3>
         <div
           className={`px-2 py-1 rounded text-xs font-medium ${
-            reaction.type === 'oxidation'
-              ? 'bg-red-500/30 text-red-400'
-              : 'bg-blue-500/30 text-blue-400'
+            reaction.type === 'oxidation' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'
           }`}
         >
           {reaction.type === 'oxidation' ? 'Oxun' : 'Afoxun'}
@@ -259,8 +257,8 @@ export function HalfReactionBalancer({
               onClick={() => handleReactionChange(i)}
               className={`p-2 rounded-lg text-xs font-mono transition-colors pointer-coarse:min-h-11 ${
                 selectedReaction === i
-                  ? 'bg-purple-500 text-white'
-                  : 'bg-warm-700 text-warm-300 hover:bg-warm-600'
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
               }`}
             >
               {r.reactant} → {r.product}
@@ -279,7 +277,7 @@ export function HalfReactionBalancer({
                 ? 'bg-green-500'
                 : i === currentStep
                   ? 'bg-purple-500'
-                  : 'bg-warm-700'
+                  : 'bg-warm-200'
             }`}
             title={rule.title}
           />
@@ -287,24 +285,24 @@ export function HalfReactionBalancer({
       </div>
 
       {/* Current step display */}
-      <div className="bg-warm-700/50 rounded-lg p-3 sm:p-4 mb-4">
+      <div className="bg-warm-100 rounded-lg p-3 sm:p-4 mb-4">
         <div className="flex items-center gap-2 mb-2">
-          <div className="w-8 h-8 rounded-full bg-purple-500 flex items-center justify-center text-white font-bold text-sm">
+          <div className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-sm">
             {currentStep + 1}
           </div>
-          <div className="text-purple-300 font-medium text-sm">
+          <div className="text-purple-700 font-medium text-sm">
             {BALANCING_RULES[currentStep]?.title}
           </div>
         </div>
 
-        <div className="text-white mb-3">{step.instruction}</div>
+        <div className="text-warm-800 mb-3">{step.instruction}</div>
 
         {/* Current equation state */}
-        <div className="bg-warm-900 p-3 sm:p-4 rounded-lg mb-3">
+        <div className="border border-warm-200 bg-white p-3 sm:p-4 rounded-lg mb-3">
           <div className="text-center">
-            <div className="text-lg sm:text-xl font-mono text-white mb-2">{step.result}</div>
+            <div className="text-lg sm:text-xl font-mono text-warm-800 mb-2">{step.result}</div>
             {step.addedSpecies && completedSteps.includes(currentStep) && (
-              <div className="text-green-400 text-sm animate-pulse">+ {step.addedSpecies}</div>
+              <div className="text-green-700 text-sm animate-pulse">+ {step.addedSpecies}</div>
             )}
           </div>
         </div>
@@ -314,15 +312,15 @@ export function HalfReactionBalancer({
           <button
             onClick={() => setShowHint(!showHint)}
             aria-expanded={showHint}
-            className="text-yellow-400 hover:text-yellow-300 text-sm underline pointer-coarse:py-3 pointer-coarse:-my-3"
+            className="text-amber-700 hover:text-amber-800 text-sm underline pointer-coarse:py-3 pointer-coarse:-my-3"
           >
             {showHint ? 'Fela vísbendingu' : 'Vísbending um skrefið'}
           </button>
         )}
 
         {showHint && (
-          <div className="mt-2 bg-yellow-500/20 border border-yellow-500/40 rounded-lg p-3">
-            <div className="text-yellow-400 text-sm flex items-start gap-2">
+          <div className="mt-2 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+            <div className="text-amber-700 text-sm flex items-start gap-2">
               <span>💡</span>
               <span>{step.hint}</span>
             </div>
@@ -336,7 +334,7 @@ export function HalfReactionBalancer({
           <button
             onClick={handlePrevStep}
             disabled={currentStep === 0}
-            className="flex-1 px-4 py-2 rounded-lg bg-warm-700 text-warm-300 hover:bg-warm-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors pointer-coarse:min-h-11"
+            className="flex-1 px-4 py-2 rounded-lg bg-warm-200 text-warm-700 hover:bg-warm-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors pointer-coarse:min-h-11"
           >
             Fyrra skref
           </button>
@@ -344,8 +342,8 @@ export function HalfReactionBalancer({
             onClick={handleNextStep}
             className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors pointer-coarse:min-h-11 ${
               isComplete
-                ? 'bg-green-500 text-white hover:bg-green-600'
-                : 'bg-purple-500 text-white hover:bg-purple-600'
+                ? 'bg-green-600 text-white hover:bg-green-700'
+                : 'bg-purple-600 text-white hover:bg-purple-700'
             }`}
           >
             {isComplete ? 'Lokið!' : 'Áfram'}
@@ -355,29 +353,29 @@ export function HalfReactionBalancer({
 
       {/* Completion summary */}
       {isComplete && (
-        <div className="mt-4 bg-green-500/20 border border-green-500/40 rounded-lg p-4">
-          <div className="text-green-400 font-bold mb-2 flex items-center gap-2">
+        <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4">
+          <div className="text-green-700 font-bold mb-2 flex items-center gap-2">
             <span>✓</span>
             Stillt hálfhvarf!
           </div>
-          <div className="text-center bg-warm-900 p-3 rounded-lg mb-2">
-            <div className="text-lg sm:text-xl font-mono text-white">
+          <div className="text-center border border-warm-200 bg-white p-3 rounded-lg mb-2">
+            <div className="text-lg sm:text-xl font-mono text-warm-800">
               {reaction.steps[reaction.steps.length - 1].result}
             </div>
           </div>
-          <div className="text-warm-300 text-sm">{reaction.explanation}</div>
+          <div className="text-warm-700 text-sm">{reaction.explanation}</div>
         </div>
       )}
 
       {/* Rules reference */}
       {!compact && (
-        <div className="mt-4 bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
-          <div className="text-blue-400 text-xs font-medium mb-2">
+        <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="text-blue-700 text-xs font-medium mb-2">
             5-skrefa aðferð (súrt umhverfi):
           </div>
-          <ol className="text-warm-300 text-xs space-y-1 list-decimal list-inside">
+          <ol className="text-warm-700 text-xs space-y-1 list-decimal list-inside">
             {BALANCING_RULES.map((rule, i) => (
-              <li key={i} className={completedSteps.includes(i) ? 'text-green-400' : ''}>
+              <li key={i} className={completedSteps.includes(i) ? 'text-green-700' : ''}>
                 <span className="font-medium">{rule.title}:</span> {rule.description}
               </li>
             ))}
@@ -388,15 +386,15 @@ export function HalfReactionBalancer({
       {/* Key concepts */}
       {!compact && (
         <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <div className="bg-red-500/20 border border-red-500/40 rounded-lg p-2">
-            <div className="text-red-400 font-medium mb-1">Oxun</div>
-            <div className="text-warm-300">
+          <div className="bg-red-50 border border-red-200 rounded-lg p-2">
+            <div className="text-red-700 font-medium mb-1">Oxun</div>
+            <div className="text-warm-700">
               Tapar e⁻ → e⁻ birtist <strong>hægra</strong> megin
             </div>
           </div>
-          <div className="bg-blue-500/20 border border-blue-500/40 rounded-lg p-2">
-            <div className="text-blue-400 font-medium mb-1">Afoxun</div>
-            <div className="text-warm-300">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2">
+            <div className="text-blue-700 font-medium mb-1">Afoxun</div>
+            <div className="text-warm-700">
               Öðlast e⁻ → e⁻ birtist <strong>vinstra</strong> megin
             </div>
           </div>

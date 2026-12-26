@@ -33,6 +33,7 @@ import {
   type Reagent,
 } from '../engine/naermynd';
 import { BufferCurve, CURVE_COLOR } from './BufferCurve';
+import { OpeningPicture } from './OpeningPicture';
 
 /**
  * Nærmynd: a buffer beside pure water, with the same acid or base dripped into
@@ -101,40 +102,19 @@ export function Naermynd({ onBack }: NaermyndProps) {
       <div ref={topRef} className="mx-auto max-w-4xl">
         <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
         <PredictionStep
-          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          setup={(revealed) => (
+            <>
+              <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+              <OpeningPicture revealed={revealed} />
+            </>
+          )}
           question={PREDICTION.question}
           options={PREDICTION.options}
           outcome={PREDICTION.outcome}
           explanation={PREDICTION.explanation}
           onDone={() => setPredicted(true)}
         >
-          <figure>
-            <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
-              {PREDICTION.volumes.map((v) => (
-                <div key={v}>
-                  <div className="text-center text-sm font-semibold text-warm-700">
-                    {v === 0 ? 'Fyrir' : `Eftir ${formatDecimal(v, 1)} mL`}
-                  </div>
-                  <ParticleBeaker
-                    counts={countsAfter('buffer', 'HCl', v)}
-                    fill={fillAt(v)}
-                    drip={false}
-                    still
-                    dimSpectator
-                    label={glassLabel('buffer', 'HCl', v)}
-                    reagent={null}
-                    height={220}
-                  />
-                  <div className="text-center text-sm text-warm-700">
-                    pH = {formatDecimal(pHAfter('buffer', 'HCl', v), 2)}
-                  </div>
-                </div>
-              ))}
-            </div>
-            <figcaption className="mt-1 text-center text-xs text-warm-600">
-              {PREDICTION.caption}
-            </figcaption>
-          </figure>
+          <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
         </PredictionStep>
       </div>
     </div>

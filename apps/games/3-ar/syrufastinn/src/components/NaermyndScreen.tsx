@@ -43,6 +43,7 @@ import {
   weakPH,
   SCENE_ACID,
 } from '../engine/naermynd';
+import { OpeningPicture } from './OpeningPicture';
 
 const EXPLORE = STEPS.length;
 const TOTAL = STEPS.length + 1;
@@ -72,49 +73,23 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     }
   }, [predicted]);
   if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
-  const text = glyphText(SCENE_ACID);
   return (
     <div className="mx-auto max-w-5xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
       <PredictionStep
-        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        setup={(revealed) => (
+          <>
+            <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+            <OpeningPicture revealed={revealed} />
+          </>
+        )}
         question={PREDICTION.question}
         options={PREDICTION.options}
         outcome={PREDICTION.outcome}
         explanation={PREDICTION.explanation}
         onDone={() => setPredicted(true)}
       >
-        <figure>
-          <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
-            {PREDICTION.glasses.map((c) => {
-              const counts = weakCounts(SCENE_ACID, c);
-              return (
-                <div key={c}>
-                  <div className="text-center text-sm font-semibold text-warm-700">
-                    {M(c)} {SCENE_ACID.formula}
-                  </div>
-                  <ParticleBeaker
-                    counts={counts}
-                    fill={1}
-                    drip={false}
-                    still
-                    dimSpectator
-                    label={`${M(c)} ${SCENE_ACID.formula}: ${counts.A} af ${UNITS} sameindum hafa klofnað, ${formatDecimal(fraction(SCENE_ACID, c) * 100, 1)} %.`}
-                    reagent={null}
-                    height={220}
-                    text={text}
-                  />
-                  <div className="text-center text-sm text-warm-700">
-                    {formatDecimal(fraction(SCENE_ACID, c) * 100, 1)} % klofnað
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <figcaption className="mt-1 text-center text-xs text-warm-600">
-            {PREDICTION.caption}
-          </figcaption>
-        </figure>
+        <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
       </PredictionStep>
     </div>
   );

@@ -1,3 +1,4 @@
+import { ConicalFlask, liquid, matte } from '@shared/components';
 import type { Amounts } from '@shared/engine/equilibrium';
 import { formatDecimal } from '@shared/utils';
 
@@ -15,17 +16,31 @@ import {
 
 /** The strongest colour drawn, for the most NO₂ any flask of the prediction holds. */
 const DARKEST = 0.9;
+/** NO₂ is a red-brown gas. */
+const NO2_BROWN = '#a34a10';
 const MOST_NO2 = Math.max(...OPENING.map((flask) => flask.start['NO₂']));
+
+const FLASK = { cx: 35, y: 8, width: 58, height: 62, neck: 21, neckShare: 0.26 };
 
 /** A closed flask of gas, as brown as its NO₂ makes it. N₂O₄ has no colour. */
 function GasFlask({ no2 }: { no2: number }) {
-  const shape = 'M22 10 V26 L8 52 Q5 62 15 62 H45 Q55 62 52 52 L38 26 V10 Z';
   return (
-    <svg viewBox="0 0 60 66" className="mx-auto h-16 w-auto phone:h-12" aria-hidden="true">
-      <path d={shape} className="fill-white" />
-      <path d={shape} fill="#92400e" fillOpacity={(no2 / MOST_NO2) * DARKEST} />
-      <path d={shape} className="fill-none stroke-warm-500" strokeWidth="2" />
-      <rect x="19" y="4" width="22" height="8" rx="2" className="fill-warm-500" />
+    <svg viewBox="0 0 72 76" className="mx-auto h-20 w-auto phone:h-14" aria-hidden="true">
+      <ConicalFlask {...FLASK} />
+      {/* The gas fills the whole flask, so it is a tint of the glass and has no surface */}
+      <path
+        d="M25 12 V24 L7.6 63 Q6 70 12 70 H58 Q64 70 62.4 63 L45 24 V12 Z"
+        fill={liquid(NO2_BROWN)}
+        fillOpacity={(no2 / MOST_NO2) * DARKEST}
+      />
+      <path
+        d="M30.5 27 L15.5 60"
+        stroke="#ffffff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        opacity="0.5"
+      />
+      <rect x="23" y="2" width="24" height="9" rx="2.5" fill={matte('#6b5a4a')} />
     </svg>
   );
 }

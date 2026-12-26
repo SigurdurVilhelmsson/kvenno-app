@@ -1,12 +1,11 @@
-import { useId } from 'react';
+import { Balloon, GLASS_LINE, Shadow, Vessel, ball, darker, matte } from '@shared/components';
 
 // Drawing colours. Nothing here is green or red, which belong to the verdict
 // panel (docs/game-ux-standard.md).
-const GLASS = '#64748b';
 const INK = '#1c1917';
-const VINEGAR = '#dbeafe';
-const RUBBER = '#c4b5fd';
-const RUBBER_EDGE = '#7c3aed';
+const VINEGAR = '#cfe3ee';
+const RUBBER = '#a78bfa';
+const RUBBER_EDGE = darker(RUBBER, 0.3);
 const TAPE = '#eab308';
 
 // ---------------------------------------------------------------- the bottle
@@ -52,7 +51,6 @@ export interface BottleViewProps {
  * picture: the bench says in words what happens between two of them.
  */
 export function BottleView({ vinegar, balloon, predicted, tape = false, label }: BottleViewProps) {
-  const clip = useId();
   const cy = BALLOON_FOOT - BALLOON_R;
   const wide = predicted === undefined ? null : BALLOON_R * predicted;
   const top = balloon === 'full' ? 0 : TOP_WITHOUT_BALLOON;
@@ -70,26 +68,35 @@ export function BottleView({ vinegar, balloon, predicted, tape = false, label }:
         role="img"
         aria-label={label}
       >
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${BOTTLE} Z`} />
-          </clipPath>
-        </defs>
-        {vinegar && (
-          <g clipPath={`url(#${clip})`}>
-            <rect x={40} y={SURFACE_Y} width={40} height={20} fill={VINEGAR} />
-            <line x1={40} y1={SURFACE_Y} x2={80} y2={SURFACE_Y} stroke={GLASS} strokeWidth={1} />
-            {balloon === 'full' &&
-              [
-                [50, 170, 1.6],
-                [57, 165, 1.2],
-                [63, 171, 1.8],
-                [69, 166, 1.3],
-              ].map(([x, y, r]) => (
-                <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="white" stroke={GLASS} />
-              ))}
-          </g>
-        )}
+        <Shadow x={61} y={176.5} width={42} />
+        <Vessel
+          outline={BOTTLE}
+          body={{ x: 44, width: 32 }}
+          level={vinegar ? { x: 60, y: SURFACE_Y, rx: 15, ry: 2 } : null}
+          bottom={176}
+          color={VINEGAR}
+          glareAt={{ x: 47.5, y: 114, height: 50, width: 2.4 }}
+          line={2}
+        >
+          {vinegar &&
+            balloon === 'full' &&
+            [
+              [50, 170, 1.6],
+              [57, 165, 1.2],
+              [63, 171, 1.8],
+              [69, 166, 1.3],
+            ].map(([x, y, r]) => (
+              <circle
+                key={`${x}-${y}`}
+                cx={x}
+                cy={y}
+                r={r}
+                fill="white"
+                stroke={GLASS_LINE}
+                strokeWidth={0.7}
+              />
+            ))}
+        </Vessel>
         {wide !== null && (
           <circle
             cx={60}
@@ -106,31 +113,30 @@ export function BottleView({ vinegar, balloon, predicted, tape = false, label }:
           <g>
             <path
               d="M54 84 C54 74 66 69 75 74 C88 81 93 97 89 109 C86 117 76 115 76 105 C76 93 71 87 66 84 Z"
-              fill={RUBBER}
+              fill={ball(RUBBER)}
               stroke={RUBBER_EDGE}
-              strokeWidth={1.5}
+              strokeWidth={1}
             />
             {/* The matarsódi, still in the balloon. */}
-            <ellipse cx={83} cy={105} rx={4} ry={5} fill="white" stroke={RUBBER_EDGE} />
+            <ellipse
+              cx={83}
+              cy={105}
+              rx={4}
+              ry={5}
+              fill={matte('#fbfbf9')}
+              stroke={RUBBER_EDGE}
+              strokeWidth={0.8}
+            />
           </g>
         )}
         {balloon === 'full' && (
-          <g>
-            <path
-              d={`M54 ${MOUTH_Y} L56 ${BALLOON_FOOT + 1} H64 L66 ${MOUTH_Y} Z`}
-              fill={RUBBER}
-              stroke={RUBBER_EDGE}
-              strokeWidth={1.5}
-            />
-            <circle
-              cx={60}
-              cy={cy}
-              r={BALLOON_R}
-              fill={RUBBER}
-              stroke={RUBBER_EDGE}
-              strokeWidth={1.5}
-            />
-          </g>
+          <Balloon
+            x={60}
+            y={MOUTH_Y}
+            r={BALLOON_R}
+            color={RUBBER}
+            neck={{ half: 6, height: MOUTH_Y - BALLOON_FOOT }}
+          />
         )}
         {tape && balloon === 'full' && (
           <g data-tape-drawn>
@@ -156,9 +162,12 @@ export function BottleView({ vinegar, balloon, predicted, tape = false, label }:
             })}
           </g>
         )}
-        <path d={BOTTLE} fill="none" stroke={GLASS} strokeWidth={2.5} strokeLinejoin="round" />
-        <line x1={51} y1={MOUTH_Y} x2={57} y2={MOUTH_Y} stroke={GLASS} strokeWidth={2.5} />
-        <line x1={63} y1={MOUTH_Y} x2={69} y2={MOUTH_Y} stroke={GLASS} strokeWidth={2.5} />
+        <path
+          d={`M51 ${MOUTH_Y} H57 M63 ${MOUTH_Y} H69`}
+          stroke={GLASS_LINE}
+          strokeWidth={2.5}
+          strokeLinecap="round"
+        />
       </svg>
     </figure>
   );

@@ -12,7 +12,16 @@
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
+import {
+  ActionButton,
+  Beaker,
+  Crystal,
+  PhoneDisclosure,
+  PredictionStep,
+  SectionBar,
+  ball,
+  token,
+} from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -22,6 +31,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { ION, PBI2_COLOR, type Kind } from '../data/naermynd-colors';
 import { PREDICTION, STEPS, type Equation } from '../data/naermynd-steps';
 import {
   IODIDE_MAX,
@@ -36,13 +46,14 @@ import {
   precipitateMass,
 } from '../engine/naermynd';
 import type { Term } from '../engine/precipitation';
+import { OpeningPicture } from './OpeningPicture';
 
 const W = 300;
 const H = 282;
 /** Where the liquid stands once the largest volume on the slider is in. */
 const TOP = 34;
-const FLOOR = 260;
-/** The liquid's bottom edge, inside the glass. */
+const RIM = 12;
+/** The bottom of the glass. */
 const BOTTOM = H - 10;
 
 /** mL in the beaker after `iodide` mmól of I⁻ has been added as KI solution. */
@@ -59,10 +70,10 @@ function liquidTop(iodide: number): number {
 /** Where the PbI₂ units settle: one low row on the floor of the beaker. */
 const HEAP: { x: number; y: number }[] = [0, -1, 1, -2, 2, -3, 3].map((k) => ({
   x: W / 2 + k * 34,
-  y: FLOOR - 14,
+  y: BOTTOM - 10,
 }));
 /** The solution's ions stay above this line, clear of the heap. */
-const SOLUTION_FLOOR = FLOOR - 30;
+const SOLUTION_FLOOR = BOTTOM - 40;
 const COLS = 8;
 
 type SolutionKind = 'NO3' | 'K' | 'Pb2' | 'I';
@@ -85,7 +96,7 @@ function layout(c: Counts, top: number): { kind: SolutionKind; x: number; y: num
     )
     .sort((a, b) => a.key - b.key);
   const rows = Math.max(1, Math.ceil(ions.length / COLS));
-  const y0 = top + 14;
+  const y0 = top + 12;
   const rowH = (SOLUTION_FLOOR - y0) / rows;
   const x0 = 34;
   const x1 = W - 34;
@@ -104,14 +115,6 @@ function layout(c: Counts, top: number): { kind: SolutionKind; x: number; y: num
   });
 }
 
-const ION = {
-  Pb2: { label: 'Pb²⁺', fill: '#475569', text: '#fff', r: 10 },
-  I: { label: 'I⁻', fill: '#a855f7', text: '#fff', r: 9 },
-  K: { label: 'K⁺', fill: '#e7e5e4', text: '#57534e', r: 9 },
-  NO3: { label: 'NO₃⁻', fill: '#f5f5f4', text: '#78716c', r: 11 },
-} as const;
-type Kind = keyof typeof ION;
-
 const SPECTATOR_KINDS: Kind[] = ['K', 'NO3'];
 const isSpectator = (k: Kind) => SPECTATOR_KINDS.includes(k);
 
@@ -122,8 +125,8 @@ function Ion({ kind, x, y, dim }: { kind: Kind; x: number; y: number; dim: boole
     <g transform={`translate(${x} ${y})`} opacity={dim && spectator ? 0.45 : 1}>
       <circle
         r={ion.r}
-        fill={ion.fill}
-        stroke={spectator ? '#a8a29e' : '#1f2937'}
+        fill={token(ion.color)}
+        stroke={spectator ? '#8a8178' : '#1f2937'}
         strokeOpacity={spectator ? 1 : 0.35}
         strokeDasharray={spectator ? '2 2' : undefined}
       />
@@ -140,47 +143,50 @@ function Ion({ kind, x, y, dim }: { kind: Kind; x: number; y: number; dim: boole
   );
 }
 
-/** One PbI₂ unit: a lead ion with its two iodide ions, yellow because the solid is. */
+/** One PbI₂ unit: a lead ion with its two iodide ions, a yellow grain as the solid is. */
 function Precipitate({ x, y }: { x: number; y: number }) {
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect x={-15} y={-9} width={30} height={18} rx={6} fill="#facc15" stroke="#a16207" />
-      <text textAnchor="middle" dy="0.35em" fontSize={7} fontWeight={700} fill="#422006">
+    <g>
+      <Crystal x={x} y={y} size={27} height={16} color={PBI2_COLOR} />
+      <text
+        x={x}
+        y={y}
+        textAnchor="middle"
+        dy="0.35em"
+        fontSize={7.5}
+        fontWeight={700}
+        fill="#422006"
+      >
         PbI₂
       </text>
     </g>
   );
 }
 
-function Beaker({ iodide, dim, label }: { iodide: number; dim: boolean; label: string }) {
+function Solution({ iodide, dim, label }: { iodide: number; dim: boolean; label: string }) {
   const c = countsAt(iodide);
   const top = liquidTop(iodide);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
-      <path
-        d={`M16 ${TOP - 20} V${FLOOR + 6} Q16 ${H - 8} 30 ${H - 8} H${W - 30} Q${W - 16} ${H - 8} ${W - 16} ${FLOOR + 6} V${TOP - 20}`}
-        fill="#f8fafc"
-        stroke="#64748b"
-        strokeWidth="2.5"
-      />
-      <rect
+      <Beaker
         x={18}
-        y={top}
+        y={RIM}
         width={W - 36}
-        height={BOTTOM - top}
-        rx={10}
-        fill="#bae6fd"
-        fillOpacity={0.25}
-      />
-      {/* The meðjónir first, so the ions that react are drawn over them. */}
-      {layout(c, top)
-        .sort((a, b) => Number(isSpectator(b.kind)) - Number(isSpectator(a.kind)))
-        .map((p, i) => (
-          <Ion key={`${p.kind}-${i}`} kind={p.kind} x={p.x} y={p.y} dim={dim} />
+        height={BOTTOM - RIM}
+        level={top}
+        standing={false}
+        line={2}
+      >
+        {/* The meðjónir first, so the ions that react are drawn over them. */}
+        {layout(c, top)
+          .sort((a, b) => Number(isSpectator(b.kind)) - Number(isSpectator(a.kind)))
+          .map((p, i) => (
+            <Ion key={`${p.kind}-${i}`} kind={p.kind} x={p.x} y={p.y} dim={dim} />
+          ))}
+        {HEAP.slice(0, c.PbI2).map((p, i) => (
+          <Precipitate key={`pbi2-${i}`} x={p.x} y={p.y} />
         ))}
-      {HEAP.slice(0, c.PbI2).map((p, i) => (
-        <Precipitate key={`pbi2-${i}`} x={p.x} y={p.y} />
-      ))}
+      </Beaker>
     </svg>
   );
 }
@@ -229,21 +235,12 @@ function KeyGlyph({ kind }: { kind: KeyKind }) {
   if (kind === 'PbI2')
     return (
       <svg width="14" height="12" aria-hidden="true" className="shrink-0">
-        <rect
-          x="1"
-          y="2"
-          width="12"
-          height="8"
-          rx="3"
-          fill="#facc15"
-          stroke="#a16207"
-          strokeWidth={0.5}
-        />
+        <Crystal x={5.6} y={7.2} size={10} height={6.4} color={PBI2_COLOR} />
       </svg>
     );
   return (
     <svg width="12" height="12" aria-hidden="true" className="shrink-0">
-      <circle cx="6" cy="6" r="5" fill={ION[kind].fill} stroke="#78716c" strokeWidth={0.5} />
+      <circle cx="6" cy="6" r="5" fill={ball(ION[kind].color)} stroke="#78716c" strokeWidth={0.5} />
     </svg>
   );
 }
@@ -271,34 +268,26 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     }
   }, [predicted]);
   if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
-  const c = countsAt(PREDICTION.iodide);
   return (
     <div className="mx-auto max-w-4xl">
       <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
       <PredictionStep
-        setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+        setup={(revealed) => (
+          <>
+            <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+            <OpeningPicture revealed={revealed} />
+          </>
+        )}
         question={PREDICTION.question}
         options={PREDICTION.options}
         outcome={PREDICTION.outcome}
         explanation={PREDICTION.explanation}
         onDone={() => setPredicted(true)}
       >
-        <figure>
-          <div className="mx-auto max-w-52 phone:max-w-40">
-            <Beaker
-              iodide={PREDICTION.iodide}
-              dim={false}
-              label={
-                `Allt blýið fallið út: ${c.Pb2} Pb²⁺, ${c.I} I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ` +
-                `${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í botnfallinu.`
-              }
-            />
-          </div>
-          <figcaption className="mt-1 text-center text-xs text-warm-600">
-            Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.
-            Vatnssameindirnar eru ekki teiknaðar.
-          </figcaption>
-        </figure>
+        <p className="text-center text-xs text-warm-600">
+          Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.
+          Vatnssameindirnar eru ekki teiknaðar.
+        </p>
       </PredictionStep>
     </div>
   );
@@ -373,7 +362,7 @@ function NaermyndScenes({
       ))}
     </div>
   );
-  const beaker = <Beaker iodide={iodide} dim={!!step.dimSpectators} label={label} />;
+  const beaker = <Solution iodide={iodide} dim={!!step.dimSpectators} label={label} />;
   const scaleNote = (
     <p className="mt-1 text-xs text-warm-500">
       Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.

@@ -16,7 +16,9 @@ const celsius = REACTION.constant?.temperatureC;
 if (celsius == null) throw new Error('Nærmynd needs the temperature of its reaction');
 
 export const PREDICTION = {
-  setup: `Í lokaða flösku við ${celsius} °C eru aðeins sett myndefni vatnsgashvarfsins, CO₂ og H₂, jafnmikið af hvoru: ${equationOf(REACTION)}.`,
+  setup: `Í lokaða flösku við ${celsius} °C eru aðeins sett myndefni vatnsgashvarfsins, CO₂ og H₂, jafnmikið af hvoru:`,
+  /** Ends the setup. A phone shows it alone, since the picture says the rest. */
+  equation: `${equationOf(REACTION)}.`,
   question: 'Hvað er í flöskunni þegar jafnvægi hefur náðst?',
   options: [
     { id: 'myndefni', label: 'Aðeins CO₂ og H₂, eins og í byrjun' },
@@ -27,6 +29,6 @@ export const PREDICTION = {
   /** The flask asked about, and the time its picture is drawn at. */
   flask: FLASK,
   time: T_MAX,
-  caption: `Báðar flöskurnar við jafnvægi. Ein ögn = ${formatDecimal(1 / PARTICLES_PER_M, 3)} M.`,
+  caption: `Ein ögn = ${formatDecimal(1 / PARTICLES_PER_M, 3)} M.`,
   explanation: `Hvarfið gengur líka til vinstri: CO₂ og H₂ hvarfast og mynda CO og H₂O þar til Q = K = ${formatDecimal(K, 2)}. Þá eru ${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂ á myndinni, sama blanda og fæst þegar byrjað er á hvarfefnunum. Hvörfin hætta ekki við jafnvægi: þau ganga jafnhratt í báðar áttir. Á næsta skjá sérðu leiðina þangað.`,
 };

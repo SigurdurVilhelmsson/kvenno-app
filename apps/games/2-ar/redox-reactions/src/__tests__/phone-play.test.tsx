@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
+import { ElectrochemicalCell, cellLabelSize } from '../components/ElectrochemicalCell';
 import { clockPastNextGuard } from './next-guard-clock';
 import { check, startLevel1, startLevel3 } from './playthrough';
-import { ElectrochemicalCell, cellLabelSize } from '../components/ElectrochemicalCell';
 
 /**
  * Phone play of the redox game. jsdom has no layout, so these hold the mechanics behind the

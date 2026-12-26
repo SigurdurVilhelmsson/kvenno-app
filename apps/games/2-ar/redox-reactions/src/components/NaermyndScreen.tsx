@@ -10,7 +10,15 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
+import {
+  ActionButton,
+  Ball,
+  Beaker,
+  PhoneDisclosure,
+  PredictionStep,
+  SectionBar,
+  metal,
+} from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -21,8 +29,10 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { ION_COLOR, METAL_COLOR, copperSolution } from '../data/colors';
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { CU_START, PER_MMOL, ZINC_ATOMS, amountsAt, blueness, countsAt } from '../engine/naermynd';
+import { OpeningPicture } from './OpeningPicture';
 
 const W = 300;
 const H = 230;
@@ -64,34 +74,29 @@ const CU_SLOTS = SPREAD.map((k) => SOLUTION_SLOTS.filter((_, i) => i % 3 === 1)[
 const ZN_SLOTS = SPREAD.map((k) => SOLUTION_SLOTS.filter((_, i) => i % 3 === 2)[k]);
 
 const ION = {
-  Cu2: { label: 'Cu²⁺', fill: '#2563eb', text: '#fff', r: 10 },
-  Zn2: { label: 'Zn²⁺', fill: '#cbd5e1', text: '#1e293b', r: 10 },
-  SO4: { label: 'SO₄²⁻', fill: '#f5f5f4', text: '#78716c', r: 11 },
-  Zn: { label: 'Zn', fill: '#94a3b8', text: '#0f172a', r: 7 },
-  Cu: { label: 'Cu', fill: '#c2410c', text: '#fff', r: 7 },
+  Cu2: { label: 'Cu²⁺', color: ION_COLOR['Cu²⁺'], text: '#fff', r: 10, size: 7 },
+  Zn2: { label: 'Zn²⁺', color: ION_COLOR['Zn²⁺'], text: '#1e293b', r: 10, size: 7 },
+  SO4: { label: 'SO₄²⁻', color: ION_COLOR['SO₄²⁻'], text: '#57534e', r: 11, size: 6 },
+  Zn: { label: 'Zn', color: METAL_COLOR.Zn, text: '#0f172a', r: 7, size: 6.5 },
+  Cu: { label: 'Cu', color: METAL_COLOR.Cu, text: '#fff', r: 7, size: 6.5 },
 } as const;
+/** The line round a ball too pale to stand out of the solution by itself. */
+const PALE_EDGE = '#94a3b8';
 
 function Ion({ kind, x, y }: { kind: keyof typeof ION; x: number; y: number }) {
   const ion = ION[kind];
   return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle
-        r={ion.r}
-        fill={ion.fill}
-        stroke={kind === 'SO4' ? '#a8a29e' : '#1f2937'}
-        strokeOpacity={kind === 'SO4' ? 1 : 0.35}
-        strokeDasharray={kind === 'SO4' ? '2 2' : undefined}
-      />
-      <text
-        textAnchor="middle"
-        dy="0.35em"
-        fontSize={kind === 'SO4' ? 6 : kind === 'Zn' || kind === 'Cu' ? 6.5 : 7}
-        fontWeight={700}
-        fill={ion.text}
-      >
-        {ion.label}
-      </text>
-    </g>
+    <Ball
+      x={x}
+      y={y}
+      r={ion.r}
+      color={ion.color}
+      text={ion.label}
+      textColor={ion.text}
+      textSize={ion.size}
+      stroke={kind === 'Zn2' || kind === 'SO4' ? PALE_EDGE : undefined}
+      strokeWidth={0.8}
+    />
   );
 }
 
@@ -104,34 +109,35 @@ function Flask({ xi, electrons, label }: { xi: number; electrons: boolean; label
   const lastCu = c.Cu - 1;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
-      <path
-        d={`M16 ${TOP - 20} V${FLOOR + 6} Q16 ${H - 8} 30 ${H - 8} H${W - 30} Q${W - 16} ${H - 8} ${W - 16} ${FLOOR + 6} V${TOP - 20}`}
-        fill="#f8fafc"
-        stroke="#64748b"
-        strokeWidth="2.5"
-      />
       {/* The solution: blue in proportion to [Cu²⁺]. */}
-      <rect
-        x={18}
-        y={TOP}
-        width={W - 36}
-        height={H - 10 - TOP}
-        rx={10}
-        fill="#3b82f6"
-        fillOpacity={0.05 + 0.4 * tint}
-        className="transition-[fill-opacity] duration-500 motion-reduce:transition-none"
-        data-testid="solution"
-        data-blueness={formatDecimal(tint, 2)}
-      />
+      <g data-testid="solution" data-blueness={formatDecimal(tint, 2)}>
+        <Beaker
+          x={16}
+          y={TOP - 20}
+          width={W - 32}
+          height={H - 8 - (TOP - 20)}
+          level={TOP}
+          color={copperSolution(tint)}
+          line={2}
+          standing={false}
+        />
+      </g>
       {/* The zinc plate, standing in the solution. */}
-      <rect x={PLATE_X} y={8} width={PLATE_W} height={FLOOR - 8} fill="#64748b" rx={2} />
+      <rect
+        x={PLATE_X}
+        y={8}
+        width={PLATE_W}
+        height={FLOOR - 8}
+        fill={metal(METAL_COLOR.Zn)}
+        rx={2}
+      />
       <text
         x={PLATE_X + PLATE_W / 2}
         y={24}
         textAnchor="middle"
         fontSize={9}
         fontWeight={700}
-        fill="#fff"
+        fill="#1e293b"
       >
         Zn
       </text>
@@ -212,35 +218,27 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
     }
   }, [predicted]);
   if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
-  const c = countsAt(PREDICTION.xi);
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-3 sm:p-4 md:p-8 phone:p-3">
       <div className="mx-auto max-w-4xl">
         <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
         <PredictionStep
-          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          setup={(revealed) => (
+            <>
+              <p className="mb-2 text-sm text-warm-700 phone:mb-1">{PREDICTION.setup}</p>
+              <OpeningPicture revealed={revealed} />
+            </>
+          )}
           question={PREDICTION.question}
           options={PREDICTION.options}
           outcome={PREDICTION.outcome}
           explanation={PREDICTION.explanation}
           onDone={() => setPredicted(true)}
         >
-          <figure>
-            <div className="mx-auto max-w-56 phone:max-w-44">
-              <Flask
-                xi={PREDICTION.xi}
-                electrons={false}
-                label={
-                  `Hvarfinu lokið: ${c.Cu2} Cu²⁺, ${c.Zn2} Zn²⁺ og ${c.SO4} SO₄²⁻ í lausn; ` +
-                  `${c.Zn} sinkatóm og ${c.Cu} koparatóm á yfirborði plötunnar.`
-                }
-              />
-            </div>
-            <figcaption className="mt-1 text-center text-xs text-warm-600">
-              Hver jón í lausninni stendur fyrir {mmolShown(1 / PER_MMOL)}. Vatnssameindirnar eru
-              ekki teiknaðar.
-            </figcaption>
-          </figure>
+          <p className="text-center text-xs text-warm-600">
+            Hver jón í lausninni stendur fyrir {mmolShown(1 / PER_MMOL)}. Vatnssameindirnar eru ekki
+            teiknaðar.
+          </p>
         </PredictionStep>
       </div>
     </div>
@@ -324,7 +322,14 @@ function NaermyndScenes({
         {(['Cu2', 'Zn2', 'SO4', 'Zn', 'Cu'] as const).map((k) => (
           <li key={k} className="flex items-center gap-1">
             <svg width="12" height="12" aria-hidden="true">
-              <circle cx="6" cy="6" r="5" fill={ION[k].fill} stroke="#78716c" strokeWidth={0.5} />
+              <Ball
+                x={6}
+                y={6}
+                r={5}
+                color={ION[k].color}
+                stroke={k === 'Zn2' || k === 'SO4' ? PALE_EDGE : undefined}
+                strokeWidth={0.8}
+              />
             </svg>
             {k === 'Zn' ? 'Zn(s)' : k === 'Cu' ? 'Cu(s)' : ION[k].label}
             {k === 'SO4' && ' (meðjón)'}

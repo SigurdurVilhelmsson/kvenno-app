@@ -2,9 +2,9 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Level1, molecules } from '../components/Level1';
 import { clockPastNextGuard } from './next-guard-clock';
 import { advance, button, setTicks } from './playthrough';
-import { Level1, molecules } from '../components/Level1';
 
 /**
  * Stig 1 draws each molecule with its partial charges and, for a polar one, a dipole arrow.

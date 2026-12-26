@@ -32,10 +32,10 @@ import { configureTextBuilder } from 'troika-three-text';
  */
 type OrbitControlsHandle = ComponentRef<typeof OrbitControls>;
 
-import type { MoleculeViewer3DProps, Atom3DProps, Bond3DProps } from './types';
 import type { MoleculeAtom, MoleculeBond } from '../../types/molecule.types';
 import { ELEMENT_VISUALS, DEFAULT_ELEMENT_VISUAL } from '../AnimatedMolecule/molecule.constants';
 import labelFontUrl from './fonts/roboto-latin-700-normal.woff?url';
+import type { MoleculeViewer3DProps, Atom3DProps, Bond3DProps } from './types';
 
 /**
  * The atom labels are drei `<Text>`, which is troika-three-text, and troika

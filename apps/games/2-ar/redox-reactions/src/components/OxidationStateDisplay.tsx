@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 
+import { ballCss, tokenCss } from '@shared/components';
+
 import { signed } from '../utils/slips';
 
 interface OxidationChange {
@@ -26,6 +28,20 @@ interface OxidationStateDisplayProps {
    */
   revealVerdict?: boolean;
 }
+
+/** Below zero blue and above zero orange to red, deeper the further from it. */
+const STATE_COLOR: Record<number, string> = {
+  [-3]: '#1e40af',
+  [-2]: '#2563eb',
+  [-1]: '#3b82f6',
+  0: '#b8b1a9',
+  1: '#ea7317',
+  2: '#d9600f',
+  3: '#dc3b2e',
+  4: '#c22318',
+  5: '#96190f',
+};
+const stateColor = (value: number) => STATE_COLOR[Math.max(-3, Math.min(5, Math.round(value)))];
 
 /**
  * OxidationStateDisplay - Visual representation of oxidation state changes
@@ -102,26 +118,6 @@ export function OxidationStateDisplay({
     };
   }, [running, electronsMoved]);
 
-  // Get color based on oxidation state
-  const getOxidationColor = (value: number): string => {
-    if (value <= -3) return 'bg-blue-800';
-    if (value === -2) return 'bg-blue-600';
-    if (value === -1) return 'bg-blue-400';
-    if (value === 0) return 'bg-warm-400';
-    if (value === 1) return 'bg-orange-400';
-    if (value === 2) return 'bg-orange-500';
-    if (value === 3) return 'bg-red-500';
-    if (value === 4) return 'bg-red-600';
-    if (value >= 5) return 'bg-red-800';
-    return 'bg-warm-400';
-  };
-
-  // Get text color for contrast
-  const getTextColor = (value: number): string => {
-    if (value === 0) return 'text-warm-800';
-    return 'text-white';
-  };
-
   // Size classes
   const sizeClasses = {
     small: { badge: 'w-8 h-8 text-sm', element: 'text-lg', container: 'gap-2' },
@@ -138,8 +134,8 @@ export function OxidationStateDisplay({
   const classes = sizeClasses[size];
 
   return (
-    <div className="bg-gradient-to-br from-warm-800 to-warm-900 rounded-xl p-3 sm:p-6 phone:p-3 shadow-lg">
-      <h3 className="text-white font-bold text-sm mb-4 phone:mb-2 flex items-center gap-2">
+    <div className="border border-warm-200 bg-white rounded-xl p-3 sm:p-6 phone:p-3 shadow-lg">
+      <h3 className="text-warm-800 font-bold text-sm mb-4 phone:mb-2 flex items-center gap-2">
         <span className="text-lg">⚡</span>
         Rafeindaflutningur
       </h3>
@@ -148,15 +144,18 @@ export function OxidationStateDisplay({
         {electronChanges.map((change) => (
           <div key={change.element} className="flex flex-col items-center">
             {/* Element symbol */}
-            <div className={`font-bold ${classes.element} text-white mb-2`}>{change.element}</div>
+            <div className={`font-bold ${classes.element} text-warm-800 mb-2`}>
+              {change.element}
+            </div>
 
             {/* Oxidation state change */}
             <div className="flex items-center gap-1 sm:gap-2 phone:gap-1">
               {/* Before state */}
               <div
-                className={`${classes.badge} ${getOxidationColor(change.before)} ${getTextColor(change.before)}
+                className={`${classes.badge} ${change.before === 0 ? 'text-warm-900' : 'text-white'}
                   rounded-full flex flex-col items-center justify-center font-bold shadow-lg
                   ${revealVerdict && animationPhase === 'electrons' && change.isOxidized ? 'animate-pulse' : ''}`}
+                style={{ background: tokenCss(stateColor(change.before)) }}
                 aria-label={`Oxunartala ${change.element}: ${signed(change.before)}`}
               >
                 <span>{signed(change.before)}</span>
@@ -164,9 +163,9 @@ export function OxidationStateDisplay({
 
               {/* Arrow with direction label */}
               <div className="flex flex-col items-center">
-                <div className="text-warm-400 text-xl">→</div>
+                <div className="text-warm-600 text-xl">→</div>
                 {revealVerdict && (change.isOxidized || change.isReduced) && (
-                  <div className="text-[9px] max-sm:text-xs pointer-coarse:text-xs text-warm-500 whitespace-nowrap">
+                  <div className="text-[9px] max-sm:text-xs pointer-coarse:text-xs text-warm-600 whitespace-nowrap">
                     {change.isOxidized ? 'e⁻ →' : '← e⁻'}
                   </div>
                 )}
@@ -174,9 +173,10 @@ export function OxidationStateDisplay({
 
               {/* After state */}
               <div
-                className={`${classes.badge} ${getOxidationColor(change.after)} ${getTextColor(change.after)}
+                className={`${classes.badge} ${change.after === 0 ? 'text-warm-900' : 'text-white'}
                   rounded-full flex flex-col items-center justify-center font-bold shadow-lg
-                  ${revealVerdict && animationPhase === 'complete' ? 'ring-2 ring-white/50' : ''}`}
+                  ${revealVerdict && animationPhase === 'complete' ? 'ring-2 ring-warm-300' : ''}`}
+                style={{ background: tokenCss(stateColor(change.after)) }}
                 aria-label={`Oxunartala ${change.element}: ${signed(change.after)}`}
               >
                 <span>{signed(change.after)}</span>
@@ -188,10 +188,10 @@ export function OxidationStateDisplay({
               <div
                 className={`mt-2 text-xs font-bold px-2 py-1 rounded ${
                   change.isOxidized
-                    ? 'bg-orange-500/30 text-orange-300'
+                    ? 'bg-orange-50 text-orange-700'
                     : change.isReduced
-                      ? 'bg-blue-500/30 text-blue-300'
-                      : 'bg-warm-500/30 text-warm-400'
+                      ? 'bg-blue-50 text-blue-700'
+                      : 'bg-warm-500/30 text-warm-600'
                 }`}
               >
                 {change.isOxidized ? '↑ OXAST' : change.isReduced ? '↓ AFOXAST' : 'Óbreytt'}
@@ -200,7 +200,7 @@ export function OxidationStateDisplay({
 
             {/* Electron count */}
             {revealVerdict && showElectrons && (change.isOxidized || change.isReduced) && (
-              <div className="mt-1 text-xs text-warm-400">
+              <div className="mt-1 text-xs text-warm-600">
                 {change.isOxidized
                   ? `Tapar ${Math.abs(change.electronsDelta)} e⁻`
                   : `Öðlast ${Math.abs(change.electronsDelta)} e⁻`}
@@ -215,10 +215,11 @@ export function OxidationStateDisplay({
             {electronPositions.map((_, i) => (
               <div
                 key={i}
-                className={`absolute w-3 h-3 bg-yellow-400 rounded-full shadow-lg ${
+                className={`absolute w-3 h-3 rounded-full ${
                   electronsFlyLeft ? 'animate-electron-transfer-left' : 'animate-electron-transfer'
                 }`}
                 style={{
+                  background: ballCss('#fbbf24'),
                   ...(electronsFlyLeft ? { right: '30%' } : { left: '30%' }),
                   top: '50%',
                   animationDelay: `${i * 150}ms`,
@@ -233,15 +234,15 @@ export function OxidationStateDisplay({
 
       {/* Explanation */}
       {revealVerdict && animationPhase === 'complete' && (
-        <div className="mt-4 bg-warm-700/50 rounded-lg p-3 text-sm">
+        <div className="mt-4 bg-warm-100 rounded-lg p-3 text-sm">
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {oxidizedSpecies && (
               <div className="flex items-start gap-2">
                 <div className="w-2 h-2 shrink-0 rounded-full bg-orange-500 mt-1.5" />
                 <div>
-                  <span className="text-orange-300 font-semibold">{oxidizedSpecies.element}</span>
-                  <span className="text-warm-400"> oxast: </span>
-                  <span className="text-warm-300">
+                  <span className="text-orange-700 font-semibold">{oxidizedSpecies.element}</span>
+                  <span className="text-warm-600"> oxast: </span>
+                  <span className="text-warm-700">
                     {signed(oxidizedSpecies.before)} → {signed(oxidizedSpecies.after)}
                   </span>
                 </div>
@@ -251,9 +252,9 @@ export function OxidationStateDisplay({
               <div className="flex items-start gap-2">
                 <div className="w-2 h-2 shrink-0 rounded-full bg-blue-500 mt-1.5" />
                 <div>
-                  <span className="text-blue-300 font-semibold">{reducedSpecies.element}</span>
-                  <span className="text-warm-400"> afoxast: </span>
-                  <span className="text-warm-300">
+                  <span className="text-blue-700 font-semibold">{reducedSpecies.element}</span>
+                  <span className="text-warm-600"> afoxast: </span>
+                  <span className="text-warm-700">
                     {signed(reducedSpecies.before)} → {signed(reducedSpecies.after)}
                   </span>
                 </div>
@@ -266,16 +267,25 @@ export function OxidationStateDisplay({
       {/* Legend */}
       <div className="mt-4 phone:mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 phone:gap-y-1 sm:gap-6 text-xs">
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 shrink-0 rounded-full bg-gradient-to-r from-blue-600 to-blue-400" />
-          <span className="text-warm-400">Neikvæð oxunartala</span>
+          <div
+            className="w-4 h-4 shrink-0 rounded-full"
+            style={{ background: ballCss(stateColor(-2)) }}
+          />
+          <span className="text-warm-600">Neikvæð oxunartala</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 shrink-0 rounded-full bg-warm-400" />
-          <span className="text-warm-400">Núll</span>
+          <div
+            className="w-4 h-4 shrink-0 rounded-full"
+            style={{ background: ballCss(stateColor(0)) }}
+          />
+          <span className="text-warm-600">Núll</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 shrink-0 rounded-full bg-gradient-to-r from-orange-400 to-red-600" />
-          <span className="text-warm-400">Jákvæð oxunartala</span>
+          <div
+            className="w-4 h-4 shrink-0 rounded-full"
+            style={{ background: ballCss(stateColor(2)) }}
+          />
+          <span className="text-warm-600">Jákvæð oxunartala</span>
         </div>
       </div>
 

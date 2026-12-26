@@ -228,7 +228,6 @@ export const PAIR_ITEMS: PairItem[] = [
 /** The two pairs Kanna draws: ethanol makes hydrogen bonds with itself, dimethyl ether none. */
 export const ETHANOL_PAIR = pair(placed(ETHANOL, 'a'), placed(ETHANOL, 'b', 1, APART));
 export const ETHER_PAIR = PAIR_ITEMS.find((item) => item.id === 'eter-eter')!.pair;
-export const WATER_PAIR = PAIR_ITEMS.find((item) => item.id === 'vatn-vatn')!.pair;
 
 export const VETNISTENGI_TITLE = 'Hvar verkar vetnistengið?';
 

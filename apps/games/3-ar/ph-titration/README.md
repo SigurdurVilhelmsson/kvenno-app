@@ -157,6 +157,11 @@ result opens and that the other levels' counts are untouched. The old Stig 2 rul
 after the result does not count is now "no second go at a titration once its answer is out", in
 `second-try.test.tsx`, with the three retry routes. Every other guard kept its file.
 
+## The drawings
+
+The burette, the flasks, the pH meter and the particles are shaded drawings
+(`docs/drawing-style.md`, 2026-12-26). The curves are plain lines on a light ground.
+
 ## Nærmynd
 
 25,0 mL of 0,100 M ediksýra titrated with 0,100 M NaOH: titration 5 in `data/titrations.ts` and the
@@ -193,8 +198,9 @@ pH readout and the curve move together. Nothing is graded or stored.
   `docs/particle-view-template.md` writes up the design and logic to copy.
 - **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
   Nærmynd): at the equivalence point of ediksýra titrated with NaOH, is pH under 7, exactly 7 or
-  over 7? The outcome draws the flask at 25,00 mL, pH 8,72: only CH₃COO⁻ and Na⁺ are left, and one
-  CH₃COOH and one OH⁻ are drawn exaggerated with a dashed ring, as the scenes draw them. It is the
+  over 7? The card draws two flasks (`OpeningPicture.tsx`, 2026-12-26): ediksýra at the start, and a
+  question mark at 25,00 mL that opens on what is there, pH 8,72: only CH₃COO⁻ and Na⁺ are left,
+  and one CH₃COOH and one OH⁻ are drawn exaggerated with a dashed ring, as the scenes draw them. It is the
   shared `PredictionStep`, asked on every opening, never stored and never counted. `PREDICTION` in
   `data/naermynd-steps.tsx`; the pH is `pHAt`'s. This game's App leaves focus to the screen it
   opens, so the screen focuses the bar's title itself (`docs/REVIEW-QUEUE.md` C55).

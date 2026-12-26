@@ -1,9 +1,9 @@
 import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { stubPhoneMedia } from './phoneMedia';
 import type { AnimatedMoleculeProps, Molecule } from '../../types';
 import { AnimatedMolecule } from '../AnimatedMolecule/AnimatedMolecule';
+import { stubPhoneMedia } from './phoneMedia';
 
 /*
  * `fit` (design P11): on a phone the viewBox loses the empty rows above and below the

@@ -1,51 +1,84 @@
 import { type ReactNode } from 'react';
 
-import { type Glass, type Pairing, mixedLine } from '../data/kanna';
+import { Beaker as Glass, Sediment, WATER, mix } from '@shared/components';
+
+import { type Glass as PouredGlass, type Pairing, mixedLine } from '../data/kanna';
+import { solidColor, solutionColor } from '../data/litir';
+import type { Reaction, Salt } from '../engine/precipitation';
 
 /**
  * What Kanna draws: the beakers of the pouring bench and of the predictions
  * before it, so a glass looks the same in both.
  */
 
-/**
- * A beaker. Three states only — clear, cloudy, and not yet poured.
- *
- * Deliberately not colour-coded per precipitate: the colours are named in
- * words instead, because a student reading this on a phone in a lit classroom
- * should not have to distinguish pale yellow from white.
- */
-export function Beaker({
-  label,
-  tone,
-}: {
+interface BeakerProps {
   label: string;
-  tone: 'clear' | 'precipitate' | 'unknown';
-}) {
-  const fill =
-    tone === 'precipitate' ? 'bg-amber-200' : tone === 'clear' ? 'bg-sky-100' : 'bg-warm-100';
+  /** The colour of the solution; colourless when left out. */
+  solution?: string;
+  /** The colour of the solid on the bottom, when one has formed. */
+  solid?: string;
+  /** Nothing has been poured into it yet. */
+  empty?: boolean;
+}
+
+/**
+ * A beaker: clear, cloudy over a solid, or not yet poured.
+ *
+ * The solutions and the solids have their own colours (`data/litir.ts`), and the words beside
+ * them say the same, because a student reading this on a phone in a lit classroom should not
+ * have to tell pale yellow from white.
+ */
+export function Beaker({ label, solution, solid, empty = false }: BeakerProps) {
   return (
     <div className="text-center">
-      <div className="relative mx-auto h-24 w-20 rounded-b-xl border-2 border-warm-400 border-t-0 phone:h-14 phone:w-14">
-        <div className={`absolute inset-x-0 bottom-0 h-16 rounded-b-lg phone:h-10 ${fill}`} />
-        {tone === 'precipitate' && (
-          <div className="absolute inset-x-1 bottom-0 h-4 rounded-b-lg bg-amber-500/70" />
-        )}
-      </div>
-      <p className="mt-2 font-mono text-sm text-warm-700 phone:mt-1">{label}</p>
+      <svg
+        viewBox="0 0 84 96"
+        className="mx-auto block h-24 w-auto phone:h-16"
+        aria-hidden="true"
+        data-kanna-beaker={empty ? 'empty' : solid ? 'solid' : 'clear'}
+      >
+        <Glass
+          x={10}
+          y={8}
+          width={64}
+          height={80}
+          level={empty ? null : 32}
+          color={solid ? mix(solution ?? WATER, solid, 0.45) : solution}
+        >
+          {solid && <Sediment x={11} foot={87.4} width={62} height={17} color={solid} />}
+        </Glass>
+      </svg>
+      <p className="mt-1 font-mono text-sm text-warm-700 phone:mt-0.5">{label}</p>
     </div>
   );
 }
 
-const toneOf = (glass: Glass) => (glass.reaction.formsPrecipitate ? 'precipitate' : 'clear');
+const solidIn = (reaction: Reaction): string | undefined =>
+  reaction.precipitates[0] && solidColor(reaction.precipitates[0].formula);
+
+/** One of the two solutions, by the ions it holds. */
+export function Bottle({ salt }: { salt: Salt }) {
+  return (
+    <Beaker
+      label={salt.formula}
+      solution={solutionColor([salt.cation.formula, salt.anion.formula])}
+    />
+  );
+}
+
+/** The two solutions poured together. The ions that gave a solution its colour go into the solid. */
+export function Mixed({ reaction }: { reaction: Reaction }) {
+  return <Beaker label="Blandað" solid={solidIn(reaction)} />;
+}
 
 /** The two solutions and the empty glass they will be poured into. */
-export function Unpoured({ glass }: { glass: Glass }) {
+export function Unpoured({ glass }: { glass: PouredGlass }) {
   const [a, b] = glass.reaction.reactants;
   return (
     <div className="grid grid-cols-3 items-end gap-2 sm:gap-4" data-kanna-glasses>
-      <Beaker label={a.formula} tone="clear" />
-      <Beaker label={b.formula} tone="clear" />
-      <Beaker label="?" tone="unknown" />
+      <Bottle salt={a} />
+      <Bottle salt={b} />
+      <Beaker label="?" empty />
     </div>
   );
 }
@@ -54,7 +87,7 @@ export function Unpoured({ glass }: { glass: Glass }) {
  * The glass once poured, with what it shows in words. `named` is false while
  * the student has yet to work out what the solid is.
  */
-export function Poured({ glass, named = true }: { glass: Glass; named?: boolean }) {
+export function Poured({ glass, named = true }: { glass: PouredGlass; named?: boolean }) {
   return (
     <div
       className={`flex items-center gap-3 rounded-lg border-2 p-3 phone:gap-2 phone:p-2 ${
@@ -65,7 +98,7 @@ export function Poured({ glass, named = true }: { glass: Glass; named?: boolean 
       data-kanna-poured
     >
       <div className="shrink-0">
-        <Beaker label="Blandað" tone={toneOf(glass)} />
+        <Mixed reaction={glass.reaction} />
       </div>
       <p className="min-w-0 font-semibold text-warm-800 phone:text-sm">{mixedLine(glass, named)}</p>
     </div>
@@ -73,11 +106,11 @@ export function Poured({ glass, named = true }: { glass: Glass; named?: boolean 
 }
 
 /** The poured glass beside the sentence that sets up a question about it. */
-export function PouredBeside({ glass, children }: { glass: Glass; children: ReactNode }) {
+export function PouredBeside({ glass, children }: { glass: PouredGlass; children: ReactNode }) {
   return (
     <div className="flex items-center gap-3 phone:gap-2" data-kanna-glasses>
       <div className="shrink-0">
-        <Beaker label="Blandað" tone={toneOf(glass)} />
+        <Mixed reaction={glass.reaction} />
       </div>
       <p className="min-w-0 text-sm text-warm-700">{children}</p>
     </div>

@@ -51,7 +51,7 @@ export const PREDICTION = {
   outcome: 'staerri',
   /** The two glasses the outcome draws: before the dilution and after it. */
   glasses: [C1, C2] as number[],
-  caption: `Sömu ${UNITS} sameindirnar í báðum glösum, í tífalt meira vatni í því seinna. Vatnssameindir eru ekki sýndar.`,
+  caption: `Sömu ${UNITS} sameindirnar í báðum glösum. Í því seinna er tífalt meira vatn, meira en myndin sýnir. Vatnssameindir eru ekki sýndar.`,
   explanation: `Í ${M(C1)} lausninni hafa ${pct(C1)} % sameindanna klofnað en í ${M(C2)} lausninni ${pct(C2)} %: á myndinni ${ions(C1)} og ${ions(C2)} af ${UNITS}. Því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar. Ka breytist ekki við þynningu: hann lýsir sýrunni, en hlutinn sem klofnar fer eftir styrknum. Senurnar á eftir sýna hvers vegna.`,
 };
 

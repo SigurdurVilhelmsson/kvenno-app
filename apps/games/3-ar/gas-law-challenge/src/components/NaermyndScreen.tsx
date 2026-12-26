@@ -15,7 +15,7 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import { ActionButton, PredictionStep, SectionBar, ball, metal } from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -42,19 +42,10 @@ import {
   type GasVariable,
   type SceneKind,
 } from '../engine/naermynd';
+import { CYLINDER_VIEW, FLOOR, GasCylinder, WALL_L, WALL_R, heldIn, pistonAt } from './GasCylinder';
+import { OpeningPicture } from './OpeningPicture';
 
 const NAERMYND_TITLE = 'Nærmynd';
-
-const W = 240;
-const H = 280;
-/** What the opening prediction leaves off the top of its two drawings: empty cylinder. */
-const PREDICTION_CROP = 70;
-const WALL_L = 40;
-const WALL_R = 200;
-const FLOOR = 262;
-/** Drawn height of the cylinder at V_DRAW_MAX. */
-const FULL = 236;
-const R_DOT = 5;
 
 const fmtP = (p: number) => formatDecimal(p, 2);
 const fmtV = (v: number) => formatDecimal(v, 1);
@@ -91,15 +82,12 @@ function Cylinder({
   state,
   still,
   label,
-  crop = 0,
   fit = 'lg:max-h-[max(15rem,calc(100dvh-22rem))]',
 }: {
   kind: SceneKind;
   state: GasState;
   still: boolean;
   label: string;
-  /** Height left off the top of the drawing, where a small picture has only empty cylinder. */
-  crop?: number;
   /** The class that holds the drawing to the screen's height. */
   fit?: string;
 }) {
@@ -109,8 +97,7 @@ function Cylinder({
   const { speed } = kinetic(state);
   const speedRef = useRef(speed);
   speedRef.current = speed;
-  const top = FLOOR - (state.V / V_DRAW_MAX) * FULL;
-  const gasH = FLOOR - top;
+  const gasH = FLOOR - pistonAt(state.V);
   const gasHRef = useRef(gasH);
   gasHRef.current = gasH;
 
@@ -144,85 +131,20 @@ function Cylinder({
     return () => cancelAnimationFrame(raf);
   }, [still]);
 
-  const pad = R_DOT + 2;
-  const innerW = WALL_R - WALL_L - 2 * pad;
-  const innerH = Math.max(gasH - 2 * pad, 1);
-  const locked = kind === 'gayLussac';
-  const weighted = kind === 'charles' || kind === 'avogadro';
-
   return (
     <svg
-      viewBox={`0 ${crop} ${W} ${H - crop}`}
+      viewBox={`0 0 ${CYLINDER_VIEW.width} ${CYLINDER_VIEW.height}`}
       className={`mx-auto block h-auto w-full max-w-xs ${fit} phone:max-w-[11rem]`}
       role="img"
       aria-label={label}
       data-live
     >
-      {/* Cylinder walls and floor */}
-      <path
-        d={`M${WALL_L} 12 V${FLOOR} H${WALL_R} V12`}
-        fill="none"
-        stroke="#475569"
-        strokeWidth="4"
+      <GasCylinder
+        V={state.V}
+        held={heldIn(kind)}
+        dots={dots.current.slice(0, count)}
+        moving={!still}
       />
-      <rect x={WALL_L + 2} y={top} width={WALL_R - WALL_L - 4} height={gasH} fill="#eef2ff" />
-      {/* Stimpill and rod */}
-      <rect
-        x={WALL_R / 2 + WALL_L / 2 - 4}
-        y={Math.max(0, top - 60)}
-        width="8"
-        height={Math.min(60, top)}
-        fill="#94a3b8"
-      />
-      <rect
-        data-piston
-        x={WALL_L + 2}
-        y={top - 10}
-        width={WALL_R - WALL_L - 4}
-        height="10"
-        rx="2"
-        fill="#64748b"
-        style={{ transition: still ? undefined : 'y 150ms linear' }}
-      />
-      {weighted && top - 34 > 0 && (
-        <g>
-          <rect
-            x={(WALL_L + WALL_R) / 2 - 26}
-            y={top - 34}
-            width="52"
-            height="22"
-            rx="3"
-            fill="#334155"
-          />
-          <text
-            x={(WALL_L + WALL_R) / 2}
-            y={top - 19}
-            textAnchor="middle"
-            fontSize="10"
-            fill="#fff"
-            fontWeight="700"
-          >
-            lóð
-          </text>
-        </g>
-      )}
-      {locked && (
-        <g fill="#b91c1c">
-          <rect x={WALL_L - 14} y={top - 8} width="16" height="6" rx="1" />
-          <rect x={WALL_R - 2} y={top - 8} width="16" height="6" rx="1" />
-        </g>
-      )}
-      {/* Molecules: the first `count` of a fixed set, so adding gas adds circles */}
-      {dots.current.slice(0, count).map((d, i) => (
-        <circle
-          key={i}
-          cx={WALL_L + pad + d.x * innerW}
-          cy={top + pad + d.y * innerH}
-          r={R_DOT}
-          fill="#7c3aed"
-          fillOpacity="0.85"
-        />
-      ))}
     </svg>
   );
 }
@@ -237,25 +159,31 @@ function Gauge({ p }: { p: number }) {
   const ticks = [0, 0.5, 1, 1.5, 2, 2.5];
   return (
     <svg viewBox="0 0 120 70" className="block w-full max-w-[9rem]" aria-hidden="true">
+      {/* The casing and the face it holds */}
       <path
-        d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy}`}
-        fill="none"
-        stroke="#cbd5e1"
-        strokeWidth="6"
+        d={`M${cx - r - 8} ${cy + 8} V${cy} A${r + 8} ${r + 8} 0 0 1 ${cx + r + 8} ${cy} V${cy + 8} Z`}
+        fill={metal('#8c9ca7', 'across')}
+      />
+      <path
+        d={`M${cx - r - 3} ${cy + 4} V${cy} A${r + 3} ${r + 3} 0 0 1 ${cx + r + 3} ${cy} V${cy + 4} Z`}
+        fill="#fcfdfd"
       />
       {ticks.map((t) => {
         const a = Math.PI * (1 - t / P_GAUGE_MAX);
+        const at = (d: number) => `${cx + d * Math.cos(a)} ${cy - d * Math.sin(a)}`;
         return (
-          <text
-            key={t}
-            x={cx + (r - 14) * Math.cos(a)}
-            y={cy - (r - 14) * Math.sin(a) + 3}
-            textAnchor="middle"
-            fontSize="7"
-            fill="#475569"
-          >
-            {formatDecimal(t, t % 1 ? 1 : 0)}
-          </text>
+          <g key={t}>
+            <path d={`M${at(r + 1)} L${at(r - 5)}`} stroke="#5b6b76" strokeWidth="1.5" />
+            <text
+              x={cx + (r - 13) * Math.cos(a)}
+              y={cy - (r - 13) * Math.sin(a) + 3}
+              textAnchor="middle"
+              fontSize="7"
+              fill="#475569"
+            >
+              {formatDecimal(t, t % 1 ? 1 : 0)}
+            </text>
+          </g>
         );
       })}
       <line
@@ -267,7 +195,7 @@ function Gauge({ p }: { p: number }) {
         strokeWidth="2.5"
         strokeLinecap="round"
       />
-      <circle cx={cx} cy={cy} r="3" fill="#1f2937" />
+      <circle cx={cx} cy={cy} r="4" fill={ball('#334155')} />
     </svg>
   );
 }
@@ -417,43 +345,24 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   }, [predicted]);
   if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
 
-  const drawn = [
-    { title: 'Fyrir hitun', state: stateAt('charles', PREDICTION.from) },
-    { title: 'Eftir hitun', state: stateAt('charles', PREDICTION.to) },
-  ];
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100">
       <main ref={topRef} className="mx-auto max-w-4xl px-3 py-4 sm:px-4 sm:py-6 phone:py-2">
         <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
         <PredictionStep
-          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          setup={(revealed) => (
+            <>
+              <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+              <OpeningPicture revealed={revealed} />
+            </>
+          )}
           question={PREDICTION.question}
           options={PREDICTION.options}
           outcome={PREDICTION.outcome}
           explanation={PREDICTION.explanation}
           onDone={() => setPredicted(true)}
         >
-          <figure>
-            <div className="mx-auto grid max-w-xs grid-cols-2 gap-2">
-              {drawn.map((d) => (
-                <div key={d.title}>
-                  <p className="text-center text-xs font-semibold text-warm-700">
-                    {printDecimal(celsius(d.state.T), 0)} °C · {fmtV(d.state.V)} L
-                  </p>
-                  <Cylinder
-                    kind="charles"
-                    state={d.state}
-                    still
-                    label={cylinderLabel(d.title, d.state)}
-                    crop={PREDICTION_CROP}
-                  />
-                </div>
-              ))}
-            </div>
-            <figcaption className="mt-1 text-center text-xs text-warm-600">
-              {PREDICTION.caption}
-            </figcaption>
-          </figure>
+          <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
         </PredictionStep>
       </main>
     </div>

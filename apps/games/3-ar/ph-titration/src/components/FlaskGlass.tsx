@@ -1,3 +1,5 @@
+import { Ball, Vessel, WATER, darker, lighter, matte } from '@shared/components';
+
 import { EMPTY_GLASS, particleLines } from '../data/ferill';
 import type { Particles } from '../utils/ferill';
 
@@ -38,10 +40,34 @@ const CELLS: { x: number; y: number }[] = (() => {
 })();
 
 function Particle({ kind }: { kind: Kind }) {
-  if (kind === 'HA') return <circle r={4.2} fill="#93c5fd" stroke="#1d4ed8" strokeWidth={1.2} />;
-  if (kind === 'A') return <circle r={3.4} fill="#fff" stroke="#15803d" strokeWidth={2.4} />;
-  if (kind === 'H') return <circle r={2.4} fill="#b91c1c" />;
-  return <rect x={-3.3} y={-3.3} width={6.6} height={6.6} fill="#6d28d9" transform="rotate(45)" />;
+  if (kind === 'HA') return <Ball r={4.4} color="#5b9ff0" />;
+  if (kind === 'A') {
+    return (
+      <>
+        <circle r={3.5} fill="#ffffff" stroke="#15803d" strokeWidth={2.2} />
+        <path
+          d="M-3.4 -0.8 A3.5 3.5 0 0 1 -0.8 -3.4"
+          fill="none"
+          stroke={lighter('#15803d', 0.65)}
+          strokeWidth={1}
+          strokeLinecap="round"
+        />
+      </>
+    );
+  }
+  if (kind === 'H') return <Ball r={2.6} color="#d92d2d" />;
+  return (
+    <rect
+      x={-3.3}
+      y={-3.3}
+      width={6.6}
+      height={6.6}
+      fill={matte('#7c3aed')}
+      stroke={darker('#7c3aed', 0.3)}
+      strokeWidth={0.5}
+      transform="rotate(45)"
+    />
+  );
 }
 
 export function FlaskGlass({ particles }: { particles: Particles }) {
@@ -56,17 +82,19 @@ export function FlaskGlass({ particles }: { particles: Particles }) {
         aria-hidden="true"
         data-glass={drawn.length}
       >
-        <path
-          d={`M 2 1 V ${H - 8} Q 2 ${H - 2} 8 ${H - 2} H ${W - 8} Q ${W - 2} ${H - 2} ${W - 2} ${H - 8} V 1`}
-          fill="#f0f9ff"
-          stroke="#78716c"
-          strokeWidth={1.5}
-        />
-        {drawn.map((kind, i) => (
-          <g key={i} transform={`translate(${CELLS[i].x} ${CELLS[i].y})`}>
-            <Particle kind={kind} />
-          </g>
-        ))}
+        <Vessel
+          outline={`M 2 1 V ${H - 8} Q 2 ${H - 2} 8 ${H - 2} H ${W - 8} Q ${W - 2} ${H - 2} ${W - 2} ${H - 8} V 1`}
+          body={{ x: 2, width: W - 4 }}
+          level={{ y: 5, x: W / 2, rx: W / 2 - 3, ry: 2.4 }}
+          bottom={H - 2}
+          color={lighter(WATER, 0.35)}
+        >
+          {drawn.map((kind, i) => (
+            <g key={i} transform={`translate(${CELLS[i].x} ${CELLS[i].y})`}>
+              <Particle kind={kind} />
+            </g>
+          ))}
+        </Vessel>
       </svg>
       <span className="min-w-0 text-sm leading-tight">
         {lines.length === 0

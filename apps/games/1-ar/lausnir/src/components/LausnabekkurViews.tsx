@@ -1,11 +1,12 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
+import { GLASS_LINE, Vessel, glare, glass, liquid as liquidPaint, matte } from '@shared/components';
 
 import { sheetLabel, type Salt, type Surface } from '../data/lausnabekkur';
 import type { SheetId } from '../utils/lausnabekkur';
 
 // Drawing colours. Nothing here is green or red, which belong to the verdict
 // panel (docs/game-ux-standard.md).
-const GLASS = '#64748b';
 const INK = '#1c1917';
 
 // ------------------------------------------------------------------ the neck
@@ -35,8 +36,10 @@ export function NeckView({ surface, liquid }: { surface: Surface; liquid: string
       data-neck
       data-surface={surface}
     >
-      <path d={`M9 ${rim} Q22 ${dip} 35 ${rim} V52 H9 Z`} fill={liquid} />
-      <path d="M9 0 V52 M35 0 V52" fill="none" stroke={GLASS} strokeWidth={2.5} />
+      <rect x={9} width={26} height={52} fill={glass()} />
+      <path d={`M9 ${rim} Q22 ${dip} 35 ${rim} V52 H9 Z`} fill={liquidPaint(liquid)} />
+      <rect x={12} width={3} height={52} fill={glare()} />
+      <path d="M9 0 V52 M35 0 V52" fill="none" stroke={GLASS_LINE} strokeWidth={2.2} />
       <line x1={5} y1={MARK_Y} x2={39} y2={MARK_Y} stroke={INK} strokeWidth={1.5} />
     </svg>
   );
@@ -59,33 +62,19 @@ export function PipetteView({
   liquid: string;
   label: string;
 }) {
-  const clip = useId();
   return (
     <figure className="flex flex-col items-center" data-pipette data-filled={filled}>
       <svg viewBox="0 0 40 116" className="h-auto w-10 phone:w-8" role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${PIPETTE_TUBE} Z`} />
-          </clipPath>
-        </defs>
-        {filled && (
-          <rect
-            x={0}
-            y={PIPETTE_MARK}
-            width={40}
-            height={116}
-            fill={liquid}
-            clipPath={`url(#${clip})`}
-          />
-        )}
-        <ellipse cx={20} cy={12} rx={9} ry={10} fill="#a8a29e" />
-        <path
-          d={PIPETTE_TUBE}
-          fill="none"
-          stroke={GLASS}
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+        <ellipse cx={20} cy={12} rx={9} ry={10} fill={matte('#7d8791')} />
+        <rect x={16} y={18} width={8} height={6} rx={1.5} fill={matte('#7d8791')} />
+        <Vessel
+          outline={PIPETTE_TUBE}
+          body={{ x: 12, width: 16 }}
+          level={filled ? { y: PIPETTE_MARK, x: 20, rx: 2.6, ry: 0.7 } : null}
+          bottom={112}
+          color={liquid}
+          glareAt={{ x: 14.4, y: 57, height: 18, width: 1.8 }}
+          line={1.6}
         />
         <line x1={14} y1={PIPETTE_MARK} x2={26} y2={PIPETTE_MARK} stroke={INK} strokeWidth={1.5} />
       </svg>

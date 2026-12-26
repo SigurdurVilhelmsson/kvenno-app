@@ -25,8 +25,7 @@ const labelY = (svg: Element, text: string) =>
   Number([...svg.querySelectorAll('text')].find((t) => t.textContent === text)!.getAttribute('y'));
 
 /** The top of the titrant column: the meniscus. */
-const meniscusY = (svg: Element) =>
-  Number(svg.querySelector('rect[fill="#bfdbfe"]')!.getAttribute('y'));
+const meniscusY = (svg: Element) => Number(svg.querySelector('[data-titrant]')!.getAttribute('y'));
 
 describe('the burette', () => {
   it('reads 0 mL at the top and 60 mL at the bottom', () => {
@@ -47,9 +46,9 @@ describe('the burette', () => {
 
   it('stands above the flask, its tip in the neck', () => {
     const svg = draw(10);
-    const flask = svg.querySelector('path[stroke-width="2"]')!.getAttribute('d')!;
+    const flask = svg.querySelector('path[stroke-width="1.8"]')!.getAttribute('d')!;
     const neckTop = Number(flask.split(' ')[2]);
-    const tip = svg.querySelector('path[fill="#bfdbfe"]')!.getAttribute('d')!;
+    const tip = svg.querySelector('[data-tip]')!.getAttribute('d')!;
     const tipEnd = Math.max(
       ...tip
         .match(/[\d.]+/g)!

@@ -15,6 +15,7 @@ import {
   celsius,
   group,
   hydride,
+  setupText,
   tens,
 } from '../data/hydrides';
 
@@ -108,33 +109,37 @@ describe('Kanna’s five predictions', () => {
   it('never tell the answer before it is asked', () => {
     const by = Object.fromEntries(KANNA_STEPS.map((s) => [s.id, s]));
     // Water's own boiling point is in the answer, not the set-up or the question.
-    expect(by.vatn.setup + by.vatn.question).not.toMatch(/\b100\b/);
-    expect(by['ammoniak-og-hf'].setup + by['ammoniak-og-hf'].question).not.toMatch(/−33|19,5/);
-    expect(by.eter.setup + by.eter.question).not.toMatch(/78,4|−24,8/);
-    expect(by.styrkur.setup + by.styrkur.question).not.toMatch(/%/);
+    expect(setupText(by.vatn) + by.vatn.question).not.toMatch(/\b100\b/);
+    expect(setupText(by['ammoniak-og-hf']) + by['ammoniak-og-hf'].question).not.toMatch(/−33|19,5/);
+    expect(setupText(by.eter) + by.eter.question).not.toMatch(/78,4|−24,8/);
+    expect(setupText(by.styrkur) + by.styrkur.question).not.toMatch(/%/);
     // The force is named by the third answer and not before.
     for (const id of ['flokkur-14', 'vatn'] as const)
-      expect(by[id].setup + by[id].question + by[id].explanation, id).not.toMatch(/vetnisteng/i);
-    expect(by['ammoniak-og-hf'].setup + by['ammoniak-og-hf'].question).not.toMatch(/vetnisteng/i);
+      expect(setupText(by[id]) + by[id].question + by[id].explanation, id).not.toMatch(
+        /vetnisteng/i
+      );
+    expect(setupText(by['ammoniak-og-hf']) + by['ammoniak-og-hf'].question).not.toMatch(
+      /vetnisteng/i
+    );
     expect(by['ammoniak-og-hf'].explanation).toMatch(/Sá kraftur heitir vetnistengi\./);
   });
 
   it('print only numbers the constants hold', () => {
     const by = Object.fromEntries(KANNA_STEPS.map((s) => [s.id, s]));
     expect(said(by['flokkur-14'].explanation)).toEqual([
-      String(GROUP_14_MASSES.lightest),
-      String(GROUP_14_MASSES.heaviest),
+      String(GROUP_14_MASSES['CH₄']),
+      String(GROUP_14_MASSES['SnH₄']),
     ]);
-    expect(said(by.vatn.setup)).toEqual(['16', celsius(TREND[16])]);
+    expect(said(setupText(by.vatn))).toEqual(['16', celsius(TREND[16])]);
     expect(said(by.vatn.explanation)).toEqual(['100', '180']);
-    expect(said(by['ammoniak-og-hf'].setup)).toEqual([
+    expect(said(setupText(by['ammoniak-og-hf']))).toEqual([
       '15',
       '17',
       celsius(TREND[15]),
       celsius(TREND[17]),
     ]);
     expect(said(by['ammoniak-og-hf'].explanation)).toEqual(['−33', '19,5', '90', '130']);
-    expect(said(by.eter.setup)).toEqual([String(ISOMERS.molarMass)]);
+    expect(said(setupText(by.eter))).toEqual([String(ISOMERS.molarMass)]);
     expect(said(by.eter.explanation)).toEqual(['78,4', '−24,8']);
     expect(said(by.styrkur.explanation)).toEqual([
       String(HYDROGEN_BOND_SHARE.from),

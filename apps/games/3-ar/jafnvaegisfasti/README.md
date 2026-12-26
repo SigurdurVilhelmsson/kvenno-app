@@ -408,9 +408,10 @@ Breyting, Nú, which becomes Jafnvægi once the counts stop changing).
   motion nothing plays by itself and the particles do not fade.
 - **It opens on one prediction (2026-12-23),** before the flasks (`docs/game-ux-standard.md`,
   Nærmynd): a closed flask at 800 °C holds only the products, CO₂ and H₂; what does it hold at
-  equilibrium? The options are only CO₂ and H₂ as at the start, all four, and only CO and H₂O. The
-  outcome draws both flasks at the end of the path, 11 CO, 11 H₂O, 9 CO₂ and 9 H₂ in each, with
-  the colours named under them. It is the shared `PredictionStep`, asked on every opening, never
+  equilibrium? The options are only CO₂ and H₂ as at the start, all four, and only CO and H₂O.
+  A picture stands above the question since 2026-12-26 (`OpeningPicture.tsx`): the flask as it is
+  filled, and the same flask at equilibrium with a question mark in it, which the outcome opens on
+  11 CO, 11 H₂O, 9 CO₂ and 9 H₂. It is the shared `PredictionStep`, asked on every opening, never
   stored and never counted.
   `PREDICTION` is in `data/naermynd-prediction.ts`, a file of its own since this Nærmynd has no
   scenes file; its counts are `countsAt`'s (`docs/REVIEW-QUEUE.md` C55).
@@ -442,6 +443,13 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
   0,21 M and called them "hlutföll andrúmsloftsins", mole fractions written as molarities; air at
   2000 °C is far thinner. Δn = 0, so the fraction that becomes NO is the same either way, and the
   context now says so.
+
+## The drawings (2026-12-26)
+
+Shaded, as `docs/drawing-style.md` says. Nærmynd's two flasks and the opening card's are the shared
+`GasBox`, their molecules balls in the colours of `data/naermynd-colors.ts`; Kanna's two flasks are
+the shared `ConicalFlask`, with NO₂ as a brown tint as deep as its amount. The graph of Q keeps its
+notation.
 
 ## Open
 

@@ -75,7 +75,7 @@ describe('Nærmynd: the opening prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  it('asks before any scene, under a picture that stops where the question starts', () => {
     const { container } = render(<Naermynd onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -86,7 +86,13 @@ describe('Nærmynd: the opening prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The glass before the acid is drawn; what the one after it holds is a question mark.
+    expect(pictures(container)).toHaveLength(1);
+    expect(pictures(container)[0]).toContain('jónirnar eru það sem spurt er um');
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-particle="HA"]')).toHaveLength(ACID_PARTICLES);
+    expect(container.querySelectorAll('[data-particle="A"]')).toHaveLength(BASE_PARTICLES);
+    expect(container.querySelector('[data-particle="Cl"]')).toBeNull();
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
     expect(
@@ -111,7 +117,8 @@ describe('Nærmynd: the opening prediction', () => {
       );
       if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
       expect(shown, option.id).toContain(PREDICTION.explanation);
-      expect(pictures(container), option.id).toHaveLength(2);
+      expect(pictures(container), option.id).toHaveLength(1);
+      expect(container.querySelector('[data-unknown]'), option.id).toBeNull();
       expect(shown, option.id).not.toMatch(/\d\.\d/);
       for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
       unmount();
@@ -138,14 +145,17 @@ describe('Nærmynd: the opening prediction', () => {
     expect(spent.A).toBeGreaterThan(0);
     expect(spent.H3O).toBe(0);
     expect(PREDICTION.outcome).toBe('asetat');
-    const labels = pictures(container);
-    expect(labels[0]).toContain(`${fresh.HA} CH₃COOH, ${fresh.A} CH₃COO⁻`);
-    expect(labels[1]).toContain(`${spent.HA} CH₃COOH, ${spent.A} CH₃COO⁻`);
-    for (const label of labels) expect(label).not.toContain('H⁺');
-    PREDICTION.volumes.forEach((v, i) => {
+    const [label] = pictures(container);
+    expect(label).toContain(`Fyrir: ${fresh.HA} CH₃COOH, ${fresh.A} CH₃COO⁻`);
+    expect(label).toContain(`HCl: ${spent.HA} CH₃COOH, ${spent.A} CH₃COO⁻`);
+    expect(label).not.toContain('H⁺');
+    // Both glasses are drawn with those numbers, the second one now too.
+    expect(container.querySelectorAll('[data-particle="HA"]')).toHaveLength(fresh.HA + spent.HA);
+    expect(container.querySelectorAll('[data-particle="A"]')).toHaveLength(fresh.A + spent.A);
+    PREDICTION.volumes.forEach((v) => {
       const pH = comma(pHAfter('buffer', 'HCl', v));
-      expect(labels[i]).toContain(`pH ${pH}.`);
-      expect(text(container)).toContain(`pH = ${pH}`);
+      expect(label).toContain(`pH ${pH}.`);
+      expect(text(container)).toContain(`pH ${pH}`);
       expect(PREDICTION.setup).toContain(pH);
       expect(PREDICTION.explanation).toContain(comma(pHAfter('water', 'HCl', v)));
     });

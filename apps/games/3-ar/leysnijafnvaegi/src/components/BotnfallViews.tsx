@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 
+import { GlassMark, type GlassMarkState } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import { LOOK, lookOf, power } from '../data/botnfall';
@@ -18,48 +19,8 @@ import { AGCL } from '../engine/naermynd';
 
 /** What `Hvenær myndast botnfall?` draws. */
 
-export type GlassState = 'empty' | 'clear' | 'cloudy';
+export type GlassState = GlassMarkState;
 export const stateOf = (cloudy: boolean): GlassState => (cloudy ? 'cloudy' : 'clear');
-
-/**
- * One glass, at any size. The two kinds differ in shape as well as in colour: a cloudy glass
- * has grains in the liquid and a layer on the bottom, a clear one has neither, so they are
- * told apart in greyscale too. AgCl is white, drawn grey here to be seen on white.
- */
-export function GlassMark({ state, className = '' }: { state: GlassState; className?: string }) {
-  return (
-    <svg viewBox="0 0 24 26" className={className} aria-hidden="true" data-glass={state}>
-      {state !== 'empty' && (
-        <path
-          d="M4 8 H20 V21 Q20 24 17 24 H7 Q4 24 4 21 Z"
-          className={state === 'cloudy' ? 'fill-stone-300' : 'fill-sky-100'}
-        />
-      )}
-      {state === 'cloudy' && (
-        <>
-          <path d="M4 20 H20 V21 Q20 24 17 24 H7 Q4 24 4 21 Z" className="fill-stone-600" />
-          {[
-            [8, 11],
-            [13, 10.5],
-            [17, 13],
-            [10.5, 15],
-            [15, 16.5],
-            [7, 17],
-          ].map(([cx, cy]) => (
-            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.1" className="fill-stone-600" />
-          ))}
-        </>
-      )}
-      <path
-        d="M3.5 3 V21 Q3.5 24.5 7 24.5 H17 Q20.5 24.5 20.5 21 V3"
-        fill="none"
-        className={state === 'empty' ? 'stroke-warm-300' : 'stroke-warm-500'}
-        strokeWidth="1.2"
-        strokeDasharray={state === 'empty' ? '2 1.6' : undefined}
-      />
-    </svg>
-  );
-}
 
 /** A glass with what is in it written underneath: the opening prediction's pictures. */
 export function BigGlass({ state, children }: { state: GlassState; children: ReactNode }) {

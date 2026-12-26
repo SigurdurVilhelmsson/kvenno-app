@@ -3,6 +3,8 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { KerspennaScreen } from '../components/KerspennaScreen';
+import { KER_ITEMS } from '../data/kerspenna';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   advance,
@@ -12,8 +14,6 @@ import {
   startKerspenna,
   verdictText,
 } from './playthrough';
-import { KerspennaScreen } from '../components/KerspennaScreen';
-import { KER_ITEMS } from '../data/kerspenna';
 
 /**
  * Kerspenna: its teaching page with the ungraded Kanna, then ten items on the shared practice

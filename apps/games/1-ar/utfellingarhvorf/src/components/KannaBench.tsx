@@ -10,8 +10,8 @@ import {
   useIsWide,
 } from '@shared/utils';
 
-import { Beaker } from './KannaViews';
 import { SCENARIOS } from '../data/problems';
+import { Beaker, Bottle, Mixed } from './KannaViews';
 
 /**
  * The pouring bench: the free half of Kanna, after its predictions
@@ -179,12 +179,9 @@ export function KannaBench({ onComplete }: Props) {
             ref={beakersRef}
             className="mb-6 grid grid-cols-3 items-end gap-2 sm:gap-4 phone:mb-2"
           >
-            <Beaker label={reaction.reactants[0].formula} tone="clear" />
-            <Beaker label={reaction.reactants[1].formula} tone="clear" />
-            <Beaker
-              label={hasPoured ? 'Blandað' : '?'}
-              tone={hasPoured ? (reaction.formsPrecipitate ? 'precipitate' : 'clear') : 'unknown'}
-            />
+            <Bottle salt={reaction.reactants[0]} />
+            <Bottle salt={reaction.reactants[1]} />
+            {hasPoured ? <Mixed reaction={reaction} /> : <Beaker label="?" empty />}
           </div>
 
           <div ref={outcomeRef}>

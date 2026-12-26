@@ -35,18 +35,33 @@ describe('NaermyndScreen: the opening prediction', () => {
   const text = (container: HTMLElement) => container.textContent ?? '';
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
+  /** The particles in the picture, by kind. */
+  const drawn = (container: HTMLElement) => {
+    const counts: Record<string, number> = {};
+    for (const el of container.querySelectorAll('[data-particle]')) {
+      const kind = el.getAttribute('data-particle')!;
+      counts[kind] = (counts[kind] ?? 0) + 1;
+    }
+    return counts;
+  };
   const listed = (c: Record<string, number>) => SPECIES.map((s) => `${c[s]} ${s}`).join(', ');
 
-  it('asks before the flasks, with no picture drawn yet', () => {
+  it('asks before the flasks, and draws what it asks about as a question mark', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
-    expect(text(container)).toContain(PREDICTION.setup);
+    expect(text(container)).toContain(`${PREDICTION.setup} ${PREDICTION.equation}`);
     expect(text(container)).toContain(PREDICTION.question);
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    // The flask as it is filled, and the same flask with what it then holds left open.
+    const start = countsAt(PREDICTION.flask, 0);
+    expect(pictures(container)).toEqual([
+      `Lokuð flaska. Í byrjun: ${start['CO₂']} CO₂, ${start['H₂']} H₂. Við jafnvægi: innihaldið er það sem spurt er um.`,
+    ]);
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    expect(drawn(container)).toEqual({ 'CO₂': start['CO₂'], 'H₂': start['H₂'] });
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { name: 'Tvær leiðir að sama jafnvægi' })).toBeNull();
     expect(ui.queryByRole('slider')).toBeNull();
@@ -72,14 +87,15 @@ describe('NaermyndScreen: the opening prediction', () => {
       );
       if (option.id === PREDICTION.outcome) expect(shown).not.toContain('Spáin stóðst ekki');
       expect(shown, option.id).toContain(PREDICTION.explanation);
-      expect(pictures(container), option.id).toHaveLength(2);
+      expect(pictures(container), option.id).toHaveLength(1);
+      expect(container.querySelector('[data-unknown]'), option.id).toBeNull();
       expect(shown, option.id).not.toMatch(/\d\.\d/);
       for (const label of pictures(container)) expect(label, option.id).not.toMatch(/\d\.\d/);
       unmount();
     }
   });
 
-  it('draws both flasks at equilibrium, with the counts the engine gives', () => {
+  it('opens on the flask at equilibrium, with the counts the engine gives', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     predict(container);
     // The setup's flask: the products alone, as much of each.
@@ -96,13 +112,14 @@ describe('NaermyndScreen: the opening prediction', () => {
     expect(PREDICTION.outcome).toBe('oll');
     expect(end).toEqual(countsAt('hvarfefni', PREDICTION.time));
     expect(Math.abs(qAt(PREDICTION.flask, PREDICTION.time) - K) / K).toBeLessThan(0.005);
-    expect(pictures(container)).toEqual([
-      `Byrjað á hvarfefnum: ${listed(end)}.`,
-      `Byrjað á myndefnum: ${listed(end)}.`,
-    ]);
+    expect(pictures(container)[0]).toContain(`Við jafnvægi: ${listed(end)}.`);
+    // The two flasks together, so a species is counted in both.
+    expect(drawn(container)).toEqual(
+      Object.fromEntries(SPECIES.map((s) => [s, start[s] + end[s]]))
+    );
     // The explanation counts by species, so the picture says which colour is which.
-    const legend = [...container.querySelectorAll('figure li')].map((li) => li.textContent);
-    expect(legend).toEqual([...SPECIES]);
+    const legend = [...container.querySelectorAll('[data-picture-key] > span')];
+    expect(legend.map((el) => el.textContent)).toEqual([...SPECIES]);
     expect(PREDICTION.explanation).toContain(
       `${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂`
     );

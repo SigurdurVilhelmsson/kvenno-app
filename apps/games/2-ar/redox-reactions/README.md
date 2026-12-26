@@ -107,6 +107,10 @@ and marks `2,5` electrons wrong where the answer is 2.
 - **The diagram moves on every frame while running**, so its `<svg>` carries `data-live` and
   `scripts/desktop-compare.mjs` masks it. Its labels grow in viewBox units so they stay at least
   12 px when the SVG shrinks on a phone. `phone-play.test.tsx`.
+- **Its electrons stay in the metal (2026-12-26).** Until then they rose to y = 60 and crossed in the
+  open air, then fell through the salt bridge, which says the opposite of what a salt bridge does.
+  They now follow `electronAt`: up the anode, along the wire and down into the cathode.
+  `cell-readout.test.tsx` holds every point of the way to the metal.
 
 **Terminology and wording.**
 
@@ -153,9 +157,11 @@ src/components/Level2.tsx                Stig 2: teaching page, the practice, th
 src/components/Level3.tsx                Stig 3: teaching page and the four-step balancer
 src/components/KerspennaScreen.tsx       Kerspenna: teaching page with Kanna, and the practice
 src/components/NaermyndScreen.tsx        Nærmynd: the five-step particle view
+src/components/OpeningPicture.tsx        the two glasses on Nærmynd's opening card
 src/components/OxidationStateDisplay.tsx Stig 2's oxidation-number diagram and electron animation
 src/components/HalfReactionBalancer.tsx  explore panel: four half-reactions, five steps
 src/components/ElectrochemicalCell.tsx   explore panel: the running galvanic cell
+src/data/colors.ts                       the metals', ions' and solutions' colours
 src/data/oxidation-numbers.ts            Stig 1's rules and 10 problems, each with its terms and charge
 src/data/redox-reactions.ts              Stig 2's 8 reactions and its four question types
 src/data/half-reactions.ts               Stig 3's 6 problems, multipliers and the free hints
@@ -176,6 +182,19 @@ src/__tests__/                           playthrough.tsx and next-guard-clock.ts
 
 There are no side files. Run the tests from the repo root:
 `pnpm exec vitest run apps/games/2-ar/redox-reactions`.
+
+## The drawings (2026-12-26)
+
+Every picture is drawn in the shaded style (`docs/drawing-style.md`, Siggi's ruling). What this
+game adds:
+
+- **`src/data/colors.ts` is the one place for colours:** a metal, its ion and its solution look
+  alike on every screen. They are the substances' own. Only Cu²⁺ is blue and Fe²⁺ pale green; the
+  colourless ions are pale balls and their solution is `CLEAR`, paler than the shared `WATER`,
+  since here the question is whether a solution is blue.
+- `copperSolution(share)` is the blue at a share of the Cu²⁺ left. Nærmynd's flask, its opening card
+  and the tubes of Málmatilraunin all take it.
+- An oxidation number is a ball in the colour of its sign, on a light ground.
 
 ## Nærmynd (2026-11-15)
 
@@ -200,6 +219,8 @@ amounts sit left and the step's text and buttons right.
   The options are as blue as before, colourless and darker blue; the outcome is the flask at the
   end, every Cu²⁺ gone. It is the shared `PredictionStep`, asked on every opening, never stored
   and never counted. `PREDICTION` in `data/naermynd-steps.tsx`; its amounts are `amountsAt`'s.
+  Since 2026-12-26 a picture stands above the question (`OpeningPicture.tsx`): the plate as it goes
+  in, and the same glass, grey under a question mark, that opens on the outcome.
 - The book's word for the cell potential is `staðalkerspenna`, E°ker (ch17/m68823), and the
   view uses it.
 - Stig 2 said `oxunarefni`/`afoxunarefni` until 2026-11-15. The book's defining module

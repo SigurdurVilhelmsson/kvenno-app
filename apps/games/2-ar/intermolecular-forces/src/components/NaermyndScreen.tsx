@@ -10,7 +10,14 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
+import {
+  ActionButton,
+  PredictionStep,
+  SectionBar,
+  Shadow,
+  Vessel,
+  matte,
+} from '@shared/components';
 import {
   focusTarget,
   formatDecimal,
@@ -24,6 +31,8 @@ import {
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { LIQUIDS, type Liquid } from '../data/vapour-pressure';
 import { LIQUID_MOLECULES, PER_KPA, liquid, sameindir, vapourCount } from '../engine/naermynd';
+import { LiquidMolecule } from './Alcohol';
+import { Bubble, OpeningPicture } from './OpeningPicture';
 
 const W = 160;
 const H = 200;
@@ -35,8 +44,8 @@ const VAPOUR_SLOTS = (() => {
   for (let r = 0; r < 6; r++)
     for (let c = 0; c < 6; c++)
       out.push({
-        x: 24 + c * 22 + (r % 2 ? 9 : 0) + (((r * 5 + c * 3) % 7) - 3),
-        y: 24 + r * 17 + (((r * 3 + c * 5) % 5) - 2) * 2,
+        x: 28 + c * 20 + (r % 2 ? 7 : 0) + (((r * 5 + c * 3) % 7) - 3),
+        y: 28 + r * 16 + (((r * 3 + c * 5) % 5) - 2) * 2,
       });
   // 37 is prime, so (i + 1) · 11 mod 37 runs through 1 … 36 once each, well scattered.
   return Array.from({ length: out.length }, (_, i) => out[(((i + 1) * 11) % 37) - 1]);
@@ -45,46 +54,24 @@ const VAPOUR_SLOTS = (() => {
 const LIQUID_SLOTS = Array.from({ length: LIQUID_MOLECULES }, (_, i) => {
   const r = Math.floor(i / 5);
   const c = i % 5;
-  return { x: 28 + c * 26 + (r % 2 ? 10 : 0), y: SURFACE + 14 + r * 17 };
+  return { x: 28 + c * 25 + (r % 2 ? 5 : 0), y: SURFACE + 15 + r * 18 };
 });
 
-/** A whole molecule: carbons in a chain, then O and its H; water as H–O–H. */
-function Molecule({ id, x, y }: { id: Liquid['id']; x: number; y: number }) {
-  if (id === 'vatn') {
-    return (
-      <g transform={`translate(${x} ${y})`}>
-        <circle cx={-4} cy={2.5} r={2.2} fill="#fff" stroke="#64748b" strokeWidth={0.6} />
-        <circle cx={4} cy={2.5} r={2.2} fill="#fff" stroke="#64748b" strokeWidth={0.6} />
-        <circle cx={0} cy={0} r={3.6} fill="#dc2626" />
-      </g>
-    );
-  }
-  const n = liquid(id).carbons;
-  const start = -((n + 1) * 5.4) / 2 + 2.7;
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      {Array.from({ length: n }, (_, k) => (
-        <circle key={k} cx={start + k * 5.4} cy={k % 2 ? 1.5 : -1.5} r={3.2} fill="#334155" />
-      ))}
-      <circle cx={start + n * 5.4} cy={n % 2 ? 1.5 : -1.5} r={3.3} fill="#dc2626" />
-      <circle
-        cx={start + n * 5.4 + 3.6}
-        cy={n % 2 ? 4.5 : -4.5}
-        r={2}
-        fill="#fff"
-        stroke="#64748b"
-        strokeWidth={0.6}
-      />
-    </g>
-  );
-}
-
+/** The bubbles of boiling water, and where their molecules lie. Not to scale. */
 const BUBBLES = [
-  { x: 52, y: 166, r: 13 },
-  { x: 106, y: 150, r: 11 },
-  { x: 82, y: 178, r: 9 },
+  { x: 50, y: 164, r: 15 },
+  { x: 108, y: 150, r: 13 },
+  { x: 84, y: 180, r: 10.5 },
 ];
+const inBubble = ({ x, y }: { x: number; y: number }) =>
+  BUBBLES.some((b) => Math.hypot(b.x - x, b.y - y) < b.r + 7);
 
+const LEFT = 12;
+const RIGHT = W - 12;
+const FOOT = H - 6;
+const JAR = `M${LEFT} 12 V${FOOT - 12} Q${LEFT} ${FOOT} ${LEFT + 12} ${FOOT} H${RIGHT - 12} Q${RIGHT} ${FOOT} ${RIGHT} ${FOOT - 12} V12`;
+
+/** A closed jar: the liquid, and over it the vapour that has left it. */
 function Flask({ id, boil }: { id: Liquid['id']; boil: boolean }) {
   const l = liquid(id);
   const count = vapourCount(id);
@@ -93,27 +80,38 @@ function Flask({ id, boil }: { id: Liquid['id']; boil: boolean }) {
     : `${l.name} við 20 °C: ${sameindir(count)} í gufunni, ${formatDecimal(l.kPa, l.decimals)} kPa.`;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
-      <path
-        d={`M10 10 H${W - 10} V${H - 14} Q${W - 10} ${H - 4} ${W - 22} ${H - 4} H22 Q10 ${H - 4} 10 ${H - 14} Z`}
-        fill="#f8fafc"
-        stroke="#64748b"
-        strokeWidth="2"
+      <Shadow x={W / 2 + 3} y={FOOT + 1} width={W * 0.98} />
+      <Vessel
+        outline={JAR}
+        body={{ x: LEFT, width: RIGHT - LEFT }}
+        level={{ y: SURFACE, x: W / 2, rx: (RIGHT - LEFT) / 2 - 1.5, ry: 4.5 }}
+        bottom={FOOT}
+        glareAt={{ x: LEFT + 5, y: 26, height: H * 0.62, width: 4 }}
+        line={2}
+      >
+        {LIQUID_SLOTS.filter((p) => !boil || !inBubble(p)).map((p) => (
+          <LiquidMolecule key={`${p.x}-${p.y}`} id={id} x={p.x} y={p.y} />
+        ))}
+        {boil
+          ? BUBBLES.map((b) => (
+              <Bubble key={b.x} {...b}>
+                <LiquidMolecule id="vatn" x={b.x - b.r * 0.36} y={b.y - b.r * 0.3} />
+                <LiquidMolecule id="vatn" x={b.x + b.r * 0.36} y={b.y + b.r * 0.34} />
+              </Bubble>
+            ))
+          : VAPOUR_SLOTS.slice(0, count).map((p, i) => (
+              <LiquidMolecule key={`v${i}`} id={id} x={p.x} y={p.y} />
+            ))}
+      </Vessel>
+      {/* The lid: nothing leaves the jar. */}
+      <rect
+        x={LEFT - 4}
+        y={3}
+        width={RIGHT - LEFT + 8}
+        height={11}
+        rx={3}
+        fill={matte('#9a7b56')}
       />
-      <rect x={11} y={SURFACE} width={W - 22} height={H - 15 - SURFACE} fill="#bfdbfe" />
-      {LIQUID_SLOTS.map((p, i) => (
-        <Molecule key={`l${i}`} id={id} x={p.x} y={p.y} />
-      ))}
-      {boil
-        ? BUBBLES.map((b, i) => (
-            <g key={`b${i}`}>
-              <circle cx={b.x} cy={b.y} r={b.r} fill="#f8fafc" stroke="#60a5fa" />
-              <Molecule id="vatn" x={b.x - b.r / 3} y={b.y - b.r / 4} />
-              <Molecule id="vatn" x={b.x + b.r / 3} y={b.y + b.r / 4} />
-            </g>
-          ))
-        : VAPOUR_SLOTS.slice(0, count).map((p, i) => (
-            <Molecule key={`v${i}`} id={id} x={p.x} y={p.y} />
-          ))}
     </svg>
   );
 }
@@ -268,21 +266,19 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         <div className="mx-auto max-w-4xl">
           <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
           <PredictionStep
-            setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+            setup={(revealed) => (
+              <>
+                <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+                <OpeningPicture revealed={revealed} />
+              </>
+            )}
             question={PREDICTION.question}
             options={PREDICTION.options}
             outcome={PREDICTION.outcome}
             explanation={PREDICTION.explanation}
             onDone={() => setPredicted(true)}
           >
-            <figure>
-              <div className="mx-auto max-w-44 phone:max-w-36">
-                <Flask id="vatn" boil />
-              </div>
-              <figcaption className="mt-1 text-center text-xs text-warm-600">
-                {PREDICTION.caption}
-              </figcaption>
-            </figure>
+            <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
           </PredictionStep>
         </div>
       </div>

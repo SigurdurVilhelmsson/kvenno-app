@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { ballCss, darker, lighter } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import { getPHColor } from '../utils/ph-calculations';
@@ -9,16 +10,21 @@ interface PHMeterProps {
   isActive?: boolean;
 }
 
-/**
- * Digital pH Meter component
- */
+/** The meter's casing. */
+const CASE = '#5b6872';
+
+/** A digital pH meter: a casing with a pale display, and the pH scale under the reading. */
 export const PHMeter: React.FC<PHMeterProps> = ({ pH, isActive = true }) => {
   const pHColor = getPHColor(pH);
 
   return (
     <div className="flex flex-col items-center">
       <div
-        className="bg-warm-800 rounded-lg p-4 shadow-xl border-4 border-warm-700"
+        className="rounded-xl border p-4"
+        style={{
+          background: `linear-gradient(${lighter(CASE, 0.22)}, ${CASE} 30%, ${darker(CASE, 0.3)})`,
+          borderColor: darker(CASE, 0.5),
+        }}
         role="meter"
         aria-label={isActive ? `pH-mælir: ${formatDecimal(pH, 2)}` : 'pH-mælir: í biðstöðu'}
         aria-valuenow={isActive ? pH : undefined}
@@ -27,34 +33,28 @@ export const PHMeter: React.FC<PHMeterProps> = ({ pH, isActive = true }) => {
       >
         {/* Brand label */}
         <div className="text-center mb-2">
-          <p className="text-xs text-warm-400 font-bold">pH-MÆLIR</p>
+          <p className="text-xs text-white font-bold">pH-MÆLIR</p>
         </div>
 
         {/* Display screen */}
         <div
-          className="bg-warm-900 rounded px-6 py-4 mb-3 border-2 border-warm-600"
+          className="rounded px-6 py-4 mb-3 border-2"
           style={{
-            fontFamily: '"Courier New", monospace',
-            boxShadow: 'inset 0 2px 6px rgba(0, 0, 0, 0.5)',
+            background: 'linear-gradient(#d3e2ab, #e6f1c8 35%, #dcebb6)',
+            borderColor: darker(CASE, 0.55),
           }}
         >
           {isActive ? (
             <div className="text-center">
-              <div
-                className="text-4xl font-bold tabular-nums"
-                style={{
-                  color: pHColor,
-                  textShadow: `0 0 8px ${pHColor}`,
-                }}
-              >
+              <div className="text-4xl font-bold tabular-nums text-warm-900">
                 {formatDecimal(pH, 2)}
               </div>
-              <div className="text-xs text-green-400 mt-1">pH</div>
+              <div className="text-xs text-warm-700 mt-1">pH</div>
             </div>
           ) : (
             <div className="text-center">
-              <div className="text-4xl font-bold text-warm-600">---</div>
-              <div className="text-xs text-warm-600 mt-1">BIÐSTAÐA</div>
+              <div className="text-4xl font-bold text-warm-700">---</div>
+              <div className="text-xs text-warm-700 mt-1">BIÐSTAÐA</div>
             </div>
           )}
         </div>
@@ -88,7 +88,7 @@ export const PHMeter: React.FC<PHMeterProps> = ({ pH, isActive = true }) => {
         </div>
 
         {/* Scale numbers */}
-        <div className="flex justify-between mt-1 text-xs text-warm-400">
+        <div className="flex justify-between mt-1 text-xs text-white">
           <span>0</span>
           <span>7</span>
           <span>14</span>
@@ -97,8 +97,13 @@ export const PHMeter: React.FC<PHMeterProps> = ({ pH, isActive = true }) => {
 
       {/* Labels */}
       <div className="mt-2 text-center">
-        <p className="text-xs text-warm-600 font-semibold">
-          {pH < 7 ? '🔴 Súr lausn' : pH > 7 ? '🔵 Basísk lausn' : '🟢 Hlutlaus'}
+        <p className="inline-flex items-center gap-1.5 text-xs text-warm-600 font-semibold">
+          <span
+            aria-hidden="true"
+            className="h-3 w-3 rounded-full"
+            style={{ background: ballCss(pHColor) }}
+          />
+          {pH < 7 ? 'Súr lausn' : pH > 7 ? 'Basísk lausn' : 'Hlutlaus'}
         </p>
       </div>
     </div>

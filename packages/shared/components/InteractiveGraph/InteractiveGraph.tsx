@@ -1,5 +1,7 @@
 import React, { useRef, useEffect, useCallback, useState, useMemo } from 'react';
 
+import { formatDecimal } from '../../utils/numbers';
+import { canvasPixelRatio, useContainerWidth } from '../ResponsiveContainer/ResponsiveContainer';
 import {
   chooseLabelSpot,
   readableInk,
@@ -8,8 +10,6 @@ import {
   type LabelSpot,
 } from './labelLayout';
 import type { InteractiveGraphProps, DataPoint, DataSeries, Margin } from './types';
-import { formatDecimal } from '../../utils/numbers';
-import { canvasPixelRatio, useContainerWidth } from '../ResponsiveContainer/ResponsiveContainer';
 
 const DEFAULT_MARGIN: Margin = { top: 30, right: 30, bottom: 50, left: 60 };
 

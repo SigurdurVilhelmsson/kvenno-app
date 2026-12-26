@@ -1,5 +1,6 @@
-export { ParticleBeaker, ParticleGlyph, PARTICLE_LABEL } from './ParticleBeaker';
+export { ParticleBeaker, ParticleGlyph, PARTICLE_COLOR, PARTICLE_LABEL } from './ParticleBeaker';
 export type { GlyphText } from './ParticleBeaker';
+export { StillParticles, type StillGroup } from './StillParticles';
 export {
   RADIUS,
   addPair,

@@ -2,9 +2,9 @@
 import { fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { problems } from '../components/Level2';
 import { clockPastNextGuard } from './next-guard-clock';
 import { advance, button, formulaOf, poolButtons, setOrder, startLevel2 } from './playthrough';
-import { problems } from '../components/Level2';
 
 /**
  * Stig 2 asks the student to rank compounds, picking them from a pool. The pool listed them in

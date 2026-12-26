@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { GLASS_LINE, WATER, lighter, liquid } from '@shared/components';
 import { ParticleGlyph } from '@shared/components/ParticleBeaker';
 
 /**
@@ -24,8 +25,8 @@ const LAYOUT = Array.from({ length: UNITS }, (_, i) => {
   const naStart = cell(naFirst ? c : c + 1, r);
   const ohStart = cell(naFirst ? c + 1 : c, r);
   const angle = (i / UNITS) * Math.PI * 2 + 0.4;
-  const naEnd = { x: 185 + Math.cos(angle) * 72, y: 65 + Math.sin(angle) * 40 };
-  const ohEnd = { x: 185 + Math.cos(angle + 2.6) * 50, y: 65 + Math.sin(angle + 2.6) * 30 };
+  const naEnd = { x: 185 + Math.cos(angle) * 72, y: 58 + Math.sin(angle) * 36 };
+  const ohEnd = { x: 185 + Math.cos(angle + 2.6) * 50, y: 58 + Math.sin(angle + 2.6) * 28 };
   return { naStart, ohStart, naEnd, ohEnd };
 });
 
@@ -64,7 +65,15 @@ export function NaOHDissolve({ still }: { still: boolean }) {
       aria-label="NaOH leysist upp: hver eining verður að einni Na⁺-jón og einni OH⁻-jón"
       data-live
     >
-      <rect x={4} y={4} width={W - 8} height={H - 8} rx={12} fill="#e0f2fe" opacity={0.7} />
+      <rect
+        x={4}
+        y={4}
+        width={W - 8}
+        height={H - 8}
+        rx={12}
+        fill={liquid(lighter(WATER, 0.35))}
+        stroke={GLASS_LINE}
+      />
       <text x={14} y={22} fontSize={11} fill="#0369a1">
         vatn
       </text>

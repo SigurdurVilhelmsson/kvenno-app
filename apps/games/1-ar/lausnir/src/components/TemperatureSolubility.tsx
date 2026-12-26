@@ -1,5 +1,6 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
+import { Beaker, Crystal, Scattered, Thermometer, Unknown, lighter } from '@shared/components';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 import { formatDecimal } from '@shared/utils';
 
@@ -368,96 +369,85 @@ export function TemperatureSolubilityCurve({
 interface TemperatureBeakerProps {
   compound: SolubilityData;
   temperature: number;
-  showDissolving?: boolean;
+  /** How much dissolves is still the question: the beaker holds a question mark. */
+  asked?: boolean;
 }
 
+/** The substance in the beaker, drawn as this many pieces. */
+const PIECES = 20;
+const GLASS = { x: 9, y: 14, width: 60, height: 80, level: 28 };
+const FOOT = GLASS.y + GLASS.height;
+
+/** Where the pieces that stay undissolved lie: rows from the bottom up, eight, seven, six. */
+const heap = (count: number) => {
+  const places: { x: number; y: number }[] = [];
+  for (let row = 0, left = count; left > 0; row += 1) {
+    const here = Math.min(left, 8 - row);
+    for (let i = 0; i < here; i += 1)
+      places.push({
+        x: GLASS.x + GLASS.width / 2 - 1 + (i - (here - 1) / 2) * 6.2,
+        y: FOOT - 4 - row * 4.6,
+      });
+    left -= here;
+  }
+  return places;
+};
+
+/**
+ * A beaker with as much of the substance as dissolves at 100 °C, or at 0 °C for a gas. What is
+ * dissolved is spread through the water; what is not lies on the bottom as grains, and a gas is
+ * on its way out through the surface as bubbles.
+ */
 export function TemperatureBeaker({
   compound,
   temperature,
-  showDissolving = true,
+  asked = false,
 }: TemperatureBeakerProps) {
-  const [particles, setParticles] = useState<{ x: number; y: number; dissolved: boolean }[]>([]);
-
   const solubility = interpolateSolubility(compound, temperature);
-  const maxSolubility = Math.max(...compound.solubility);
-  const saturationRatio = solubility / maxSolubility;
-
-  // Generate particles based on temperature
-  useEffect(() => {
-    const particleCount = 20;
-    const dissolvedCount = Math.floor(particleCount * Math.min(saturationRatio, 1));
-
-    setParticles(
-      Array.from({ length: particleCount }).map((_, i) => ({
-        x: 15 + Math.random() * 50,
-        y: i < dissolvedCount ? 30 + Math.random() * 50 : 75 + Math.random() * 15,
-        dissolved: i < dissolvedCount,
-      }))
-    );
-  }, [temperature, saturationRatio]);
-
-  // Color intensity based on dissolved amount
-  const waterColor = `rgba(${compound.type === 'gas' ? '144, 238, 144' : '59, 130, 246'}, ${0.2 + saturationRatio * 0.4})`;
+  const share = solubility / Math.max(...compound.solubility);
+  const dissolved = Math.floor(PIECES * Math.min(share, 1));
+  const left = PIECES - dissolved;
+  const gas = compound.type === 'gas';
+  const rows = left > 15 ? 3 : left > 8 ? 2 : left > 0 ? 1 : 0;
 
   return (
     <div className="text-center">
-      <svg viewBox="0 0 80 100" className="w-24 h-32 mx-auto">
-        {/* Beaker */}
-        <path
-          d="M10 15 L10 85 Q10 95 20 95 L60 95 Q70 95 70 85 L70 15"
-          fill="none"
-          stroke="#374151"
-          strokeWidth="2"
-        />
-
-        {/* Water */}
-        <rect
-          x="11"
-          y="30"
-          width="58"
-          height="65"
-          fill={waterColor}
-          className="transition-all duration-500"
-        />
-
-        {/* Temperature indicator */}
-        <rect x="72" y="20" width="6" height="60" fill="#e5e7eb" rx="2" />
-        <rect
-          x="72"
-          y={80 - (temperature / 100) * 60}
-          width="6"
-          height={(temperature / 100) * 60}
-          fill={temperature > 60 ? '#ef4444' : temperature > 30 ? '#f59e0b' : '#3b82f6'}
-          rx="2"
-          className="transition-all duration-300"
-        />
-
-        {/* Particles */}
-        {showDissolving &&
-          particles.map((p, i) => (
-            <circle
-              key={i}
-              cx={p.x}
-              cy={p.y}
-              r={p.dissolved ? 2 : 3}
-              fill={compound.color}
-              opacity={p.dissolved ? 0.7 : 1}
-              className="transition-all duration-700"
-            />
-          ))}
-
-        {/* Undissolved sediment */}
-        {saturationRatio < 0.5 && (
-          <ellipse
-            cx="40"
-            cy="88"
-            rx={15 * (1 - saturationRatio)}
-            ry={5 * (1 - saturationRatio)}
-            fill={compound.color}
-            opacity="0.8"
-            className="transition-all duration-500"
-          />
-        )}
+      <svg viewBox="0 0 88 100" className="w-24 h-32 mx-auto">
+        <Beaker {...GLASS} line={1.4}>
+          {asked ? (
+            <Unknown x={GLASS.x + GLASS.width / 2} y={(GLASS.level + FOOT) / 2} size={34} />
+          ) : (
+            <>
+              <Scattered
+                groups={[{ kind: 'uppleyst', count: dissolved, color: compound.color, r: 2.1 }]}
+                room={(r) => ({
+                  left: GLASS.x + r + 5,
+                  right: GLASS.x + GLASS.width - r - 3,
+                  top: GLASS.level + r + (gas ? 14 : 4),
+                  bottom: FOOT - r - (gas ? 3 : 4 + rows * 4.8),
+                })}
+              />
+              {!gas &&
+                heap(left).map(({ x, y }) => (
+                  <Crystal key={`${x}-${y}`} x={x} y={y} size={4.8} color={compound.color} />
+                ))}
+              {gas &&
+                Array.from({ length: left }, (_, i) => (
+                  <circle
+                    key={i}
+                    cx={GLASS.x + 8 + ((i * 11) % 47)}
+                    cy={GLASS.level - 8 + ((i * 7) % 19)}
+                    r={2.4}
+                    fill="#ffffff"
+                    fillOpacity={0.75}
+                    stroke={lighter(compound.color, 0.2)}
+                    strokeWidth={0.8}
+                  />
+                ))}
+            </>
+          )}
+        </Beaker>
+        <Thermometer x={80} y={16} foot={95} width={5} share={temperature / 100} />
       </svg>
 
       <div className="mt-2">
@@ -466,7 +456,7 @@ export function TemperatureBeaker({
         </div>
         <div className="text-xs text-warm-600">{temperature}°C</div>
         <div className="text-xs font-bold" style={{ color: compound.color }}>
-          {formatSolubility(solubility)} g/100g
+          {asked ? '?' : formatSolubility(solubility)} g/100g
         </div>
       </div>
     </div>
@@ -504,11 +494,9 @@ export function TemperatureComparison({
         </div>
       </div>
 
-      <div
-        className={`text-center transition-opacity duration-300 ${showAfter ? 'opacity-100' : 'opacity-30'}`}
-      >
+      <div className="text-center">
         <div className="text-sm font-semibold mb-2 text-warm-700">Eftir</div>
-        <TemperatureBeaker compound={compound} temperature={showAfter ? tempAfter : tempBefore} />
+        <TemperatureBeaker compound={compound} temperature={tempAfter} asked={!showAfter} />
       </div>
 
       {showAfter && (

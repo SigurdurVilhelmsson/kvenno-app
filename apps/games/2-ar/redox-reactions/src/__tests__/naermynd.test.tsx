@@ -78,7 +78,7 @@ describe('Oxun og afoxun Nærmynd prediction', () => {
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
 
-  it('asks before any scene, with no picture drawn yet', () => {
+  it('asks before any scene, with the second solution still a question mark', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     const ui = within(container);
     expect(container.querySelector('h1')?.textContent).toBe('Nærmynd');
@@ -87,7 +87,14 @@ describe('Oxun og afoxun Nærmynd prediction', () => {
     expect(ui.getAllByRole('radio').map((el) => el.textContent)).toEqual(
       PREDICTION.options.map((o) => o.label)
     );
-    expect(pictures(container)).toEqual([]);
+    const [label, ...others] = pictures(container);
+    expect(others).toEqual([]);
+    expect(label).toContain('í blárri koparsúlfatlausn');
+    expect(label).toContain('er það sem spurt er um');
+    // Neither the colour nor what makes it is given away: no zinc ion and no copper on the strip.
+    expect(label).not.toMatch(/litlaus|Zn²⁺/);
+    expect(container.querySelector('[data-coat]')).toBeNull();
+    expect(container.querySelector('figure')?.textContent).not.toContain('Zn²⁺');
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { name: `1. ${STEPS[0].title}` })).toBeNull();
     expect(
@@ -118,12 +125,15 @@ describe('Oxun og afoxun Nærmynd prediction', () => {
     }
   });
 
-  it('draws the flask with every copper ion used up and zinc to spare', () => {
+  it('opens the second glass on a colourless solution and a coated strip', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     predict(container);
-    expect(pictures(container)).toEqual([
-      'Hvarfinu lokið: 0 Cu²⁺, 10 Zn²⁺ og 10 SO₄²⁻ í lausn; 4 sinkatóm og 10 koparatóm á yfirborði plötunnar.',
-    ]);
+    const [label, ...others] = pictures(container);
+    expect(others).toEqual([]);
+    expect(label).toContain('lausnin er litlaus');
+    expect(label).toContain('kopar hefur sest á plötuna');
+    expect(label).not.toContain('spurt er um');
+    expect(container.querySelector('[data-coat]')).not.toBeNull();
     expect(PREDICTION.xi).toBe(CU_START);
     expect(blueness(PREDICTION.xi)).toBe(0);
     expect(countsAt(PREDICTION.xi).Zn).toBeGreaterThan(0);

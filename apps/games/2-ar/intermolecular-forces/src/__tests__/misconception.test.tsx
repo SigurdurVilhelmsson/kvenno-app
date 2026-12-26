@@ -2,10 +2,10 @@
 import { fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { advance, button, setTicks, startLevel1 } from './playthrough';
 import { misconceptionFor, molecules } from '../components/Level1';
 import { type ForceId } from '../utils/slips';
+import { clockPastNextGuard } from './next-guard-clock';
+import { advance, button, setTicks, startLevel1 } from './playthrough';
 
 /**
  * Stig 1's feedback carries a misconception note, the one line a student who reads nothing

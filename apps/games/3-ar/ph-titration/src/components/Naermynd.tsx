@@ -32,6 +32,7 @@ import {
   speciesAt,
 } from '../utils/naermynd';
 import { NaOHDissolve } from './NaOHDissolve';
+import { OpeningPicture } from './OpeningPicture';
 import { ProgressCurve } from './ProgressCurve';
 
 /**
@@ -95,39 +96,24 @@ export function Naermynd({ onBack }: NaermyndProps) {
     }
   }, [predicted]);
   if (predicted) return <NaermyndScenes onBack={onBack} sceneRef={sceneRef} />;
-  const v = PREDICTION.volume;
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3">
       <div ref={topRef} className="mx-auto max-w-4xl">
         <SectionBar title={NAERMYND_TITLE} onBack={onBack} />
         <PredictionStep
-          setup={<p className="text-sm text-warm-700">{PREDICTION.setup}</p>}
+          setup={(revealed) => (
+            <>
+              <p className="mb-2 text-sm text-warm-700 phone:sr-only">{PREDICTION.setup}</p>
+              <OpeningPicture revealed={revealed} />
+            </>
+          )}
           question={PREDICTION.question}
           options={PREDICTION.options}
           outcome={PREDICTION.outcome}
           explanation={PREDICTION.explanation}
           onDone={() => setPredicted(true)}
         >
-          <figure>
-            <div className="mx-auto max-w-[11rem]">
-              <ParticleBeaker
-                counts={particleCountsAt(v)}
-                fill={(V_ACID + v) / (V_ACID + V_MAX)}
-                drip={false}
-                still
-                dimSpectator
-                label={beakerLabelAt(v)}
-                reagent={null}
-                height={220}
-              />
-            </div>
-            <div className="text-center text-sm font-semibold text-warm-700">
-              pH = {formatDecimal(pHAt(v), 2)}
-            </div>
-            <figcaption className="mt-1 text-center text-xs text-warm-600">
-              {PREDICTION.caption}
-            </figcaption>
-          </figure>
+          <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
         </PredictionStep>
       </div>
     </div>

@@ -800,7 +800,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         >
           {/* Molecule display with visualization */}
           <div
-            className={`bg-warm-900 rounded-xl p-4 sm:p-6 phone:p-3 ${wide ? '' : 'mb-6 phone:mb-3 phone-land:mb-0'}`}
+            className={`border border-warm-200 bg-warm-50 rounded-xl p-4 sm:p-6 phone:p-3 ${wide ? '' : 'mb-6 phone:mb-3 phone-land:mb-0'}`}
           >
             {/* On a phone the formula, its name and the 2D/3D toggle share one row. The name
                 may wrap under the formula, and a name too long to sit beside the toggle
@@ -809,11 +809,11 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               <div className="text-center mb-4 phone:mb-0 phone:text-left phone:flex-[1_1_6rem]">
                 <div
                   data-item-start
-                  className="text-4xl font-bold text-white mb-1 phone:text-2xl phone:inline phone:mr-2"
+                  className="text-4xl font-bold text-warm-900 mb-1 phone:text-2xl phone:inline phone:mr-2"
                 >
                   {molecule.formula}
                 </div>
-                <div className="text-warm-400 phone:inline">{molecule.name}</div>
+                <div className="text-warm-600 phone:inline">{molecule.name}</div>
               </div>
 
               {/* 2D/3D Toggle */}
@@ -838,7 +838,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                     className={`px-4 py-1.5 pointer-coarse:py-3 rounded-lg text-sm font-medium transition-colors ${
                       viewMode === mode
                         ? 'bg-kvenno-orange-700 text-white'
-                        : 'bg-warm-700 text-warm-300 hover:bg-warm-600'
+                        : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
                     }`}
                   >
                     {text}
@@ -849,7 +849,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
             {/* Molecular structure visualization */}
             {molecule.visualization && (
-              <div className="bg-warm-800 rounded-lg p-3 sm:p-4 mb-4 phone:p-2 phone:mb-2">
+              <div className="border border-warm-200 bg-white rounded-lg p-3 sm:p-4 mb-4 phone:p-2 phone:mb-2">
                 <div className="flex justify-center py-2 phone:py-0">
                   {viewMode === '2d' ? (
                     <AnimatedMolecule
@@ -881,12 +881,12 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 {/* Legend for partial charges */}
                 {molecule.isPolar && settled && viewMode === '2d' && (
                   <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs phone:gap-x-3 phone:mt-1">
-                    <span className="text-red-400">δ+ = Jákvætt skautað</span>
-                    <span className="text-blue-400">δ− = Neikvætt skautað</span>
+                    <span className="text-orange-700">δ+ = Jákvætt skautað</span>
+                    <span className="text-sky-700">δ− = Neikvætt skautað</span>
                   </div>
                 )}
                 {viewMode === '3d' && (
-                  <div className="text-xs text-warm-400 text-center mt-2 phone:mt-1">
+                  <div className="text-xs text-warm-600 text-center mt-2 phone:mt-1">
                     Dragðu til að snúa; klíptu eða skrunaðu til að stækka
                   </div>
                 )}
@@ -899,7 +899,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               {settled && (
                 <span
                   className={`px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium ${
-                    molecule.isPolar ? 'bg-blue-500 text-white' : 'bg-warm-600 text-warm-300'
+                    molecule.isPolar ? 'bg-blue-500 text-white' : 'bg-warm-200 text-warm-700'
                   }`}
                 >
                   {molecule.isPolar ? '⚡ Skautuð' : '○ Óskautuð'}

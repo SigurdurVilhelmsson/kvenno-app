@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  Beaker,
   FeedbackPanel,
   HintButton,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
+  Scattered,
   SectionBar,
+  Unknown,
   usePracticeRun,
 } from '@shared/components';
 import {
@@ -18,12 +21,12 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { ConcentrationComparison } from './ConcentrationComparison';
 import {
   KANNA_LEYSNI_TITLE,
   SolubilityExplorer,
   useSolubilityExplorer,
 } from './SolubilityExplorer';
-import { ConcentrationComparison } from './StoichiometryVisualization';
 import { TemperatureComparison, SOLUBILITY_DATA, SolubilityData } from './TemperatureSolubility';
 
 // Level 2: Application/Reasoning - "What happens when..." questions
@@ -577,6 +580,11 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
+/** The glass of the before and after pictures, and how tall the larger volume stands in it. */
+const GLASS = { x: 10, y: 14, width: 60, height: 96, line: 1.6 };
+const FOOT = GLASS.y + GLASS.height;
+const FULL = 84;
+
 /**
  * Before/after beakers for the concentration scenarios.
  *
@@ -615,16 +623,9 @@ function BeforeAfterVisual({
             role="img"
             aria-label="Óþekkt"
           >
-            <path
-              d="M10 10 L10 100 Q10 110 20 110 L60 110 Q70 110 70 100 L70 10"
-              fill="none"
-              stroke="#9ca3af"
-              strokeWidth="2"
-              strokeDasharray="4 3"
-            />
-            <text x="40" y="70" textAnchor="middle" fontSize="28" fill="#9ca3af" fontWeight="bold">
-              ?
-            </text>
+            <Beaker {...GLASS}>
+              <Unknown x={40} y={64} size={40} />
+            </Beaker>
           </svg>
           <div className="text-xs text-warm-500 mt-1">
             <div>?</div>
@@ -634,89 +635,24 @@ function BeforeAfterVisual({
       );
     }
 
-    const fillPercent = (data.volumeML / maxVolume) * 80;
-    const displayMolecules = Math.min(particlesIn(data), 50);
-
-    // Beaker boundaries in SVG coordinates (viewBox 0 0 80 120)
-    // Beaker inner walls: x=11 to x=69, liquid bottom at y=98
-    const beakerLeft = 13;
-    const beakerRight = 67;
-    const beakerBottom = 98;
-    const liquidTop = 100 - fillPercent + 2;
-    const availableLiquidHeight = Math.max(5, beakerBottom - liquidTop);
-    const liquidWidth = beakerRight - beakerLeft;
-
-    // Calculate grid layout for even distribution
-    const moleculeRadius = 1.5;
-    const cols = Math.max(
-      1,
-      Math.floor(
-        liquidWidth /
-          Math.max(
-            moleculeRadius * 3,
-            Math.min(7, Math.sqrt((liquidWidth * availableLiquidHeight) / displayMolecules))
-          )
-      )
-    );
-    const rows = Math.max(1, Math.ceil(displayMolecules / cols));
-
-    const xSpacing = liquidWidth / (cols + 1);
-    const ySpacing = availableLiquidHeight / (rows + 1);
-
+    const level = FOOT - (data.volumeML / maxVolume) * FULL;
     return (
       <div className="text-center">
         <div className="text-sm font-semibold mb-2 text-warm-700 phone:mb-1">{label}</div>
         <svg viewBox="0 0 80 120" className="w-24 h-32 mx-auto phone:w-18 phone:h-24">
-          {/* Beaker */}
-          <path
-            d="M10 10 L10 100 Q10 110 20 110 L60 110 Q70 110 70 100 L70 10"
-            fill="none"
-            stroke="#374151"
-            strokeWidth="2"
-          />
-          {/* Solution fill */}
-          <rect
-            x="11"
-            y={100 - fillPercent}
-            width="58"
-            height={fillPercent}
-            fill="#3b82f6"
-            opacity={Math.min(0.3 + data.concentration * 0.1, 0.8)}
-            className="transition-all duration-500"
-          />
-          {/* Molecules - distributed evenly throughout liquid */}
-          {Array.from({ length: displayMolecules }).map((_, i) => {
-            const row = Math.floor(i / cols);
-            const col = i % cols;
-
-            // Deterministic jitter for natural look
-            const jitterX = (((i * 7) % 5) - 2) * 0.4;
-            const jitterY = (((i * 11) % 5) - 2) * 0.4;
-
-            const x = beakerLeft + xSpacing * (col + 1) + jitterX;
-            const y = liquidTop + ySpacing * (row + 1) + jitterY;
-
-            // Clamp to stay within liquid boundaries
-            const clampedX = Math.max(
-              beakerLeft + moleculeRadius,
-              Math.min(beakerRight - moleculeRadius, x)
-            );
-            const clampedY = Math.max(
-              liquidTop + moleculeRadius,
-              Math.min(beakerBottom - moleculeRadius, y)
-            );
-
-            return (
-              <circle
-                key={i}
-                cx={clampedX}
-                cy={clampedY}
-                r={moleculeRadius}
-                fill="#1d4ed8"
-                className="transition-all duration-500"
-              />
-            );
-          })}
+          <Beaker {...GLASS} level={level}>
+            <Scattered
+              groups={[
+                { kind: 'eind', count: Math.min(particlesIn(data), 50), color: '#1d4ed8', r: 2.1 },
+              ]}
+              room={(r) => ({
+                left: GLASS.x + r + 2,
+                right: GLASS.x + GLASS.width - r - 2,
+                top: level + r + 4,
+                bottom: FOOT - r - 2,
+              })}
+            />
+          </Beaker>
         </svg>
         <div className="text-xs text-warm-600 mt-1">
           <div>{data.volumeML} mL</div>
@@ -981,8 +917,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                             molecules: particlesIn(scenario.visualAfter),
                             volumeML: scenario.visualAfter.volumeML,
                           }}
-                          showParticles={true}
-                          animate={false}
                         />
                       ) : (
                         <div className="text-center">

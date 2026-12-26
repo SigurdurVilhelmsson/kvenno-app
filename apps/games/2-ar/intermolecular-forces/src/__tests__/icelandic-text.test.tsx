@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { ForceStrengthAnimation } from '../components/ForceStrengthAnimation';
+import { molecules } from '../components/Level1';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   advance,
@@ -19,8 +21,6 @@ import {
   startLevel1,
   startLevel2,
 } from './playthrough';
-import { ForceStrengthAnimation } from '../components/ForceStrengthAnimation';
-import { molecules } from '../components/Level1';
 
 /**
  * Text defects this game shipped, each fixed and held here.

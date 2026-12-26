@@ -25,7 +25,19 @@ const SIZE: Record<string, number> = {
   Br: 6.9,
   I: 7.6,
   P: 6.4,
+  Si: 6.6,
+  Ge: 7.1,
+  Sn: 8,
 };
+
+/** An atom with four hydrogens round it, the fourth in front. */
+const tetrahedron = (el: string, reach: number): Atom[] => [
+  { el: 'H', x: 0, y: -reach },
+  { el: 'H', x: -reach * 0.9, y: reach * 0.46 },
+  { el: 'H', x: reach * 0.9, y: reach * 0.46 },
+  { el, x: 0, y: 0 },
+  { el: 'H', x: 0.6, y: reach * 0.6 },
+];
 
 /** Drawn in order, so the last atom lies in front. */
 const SHAPES = {
@@ -83,12 +95,31 @@ const SHAPES = {
     { el: 'N', x: 0, y: -0.8 },
     { el: 'H', x: 0, y: 4 },
   ],
-  CH4: [
-    { el: 'H', x: 0, y: -5.6 },
-    { el: 'H', x: -5, y: 2.6 },
-    { el: 'H', x: 5, y: 2.6 },
-    { el: 'C', x: 0, y: 0 },
-    { el: 'H', x: 0.6, y: 3.4 },
+  CH4: tetrahedron('C', 5.6),
+  SiH4: tetrahedron('Si', 7),
+  GeH4: tetrahedron('Ge', 7.5),
+  SnH4: tetrahedron('Sn', 8.5),
+  C2H5OH: [
+    { el: 'H', x: -12.6, y: -0.4 },
+    { el: 'H', x: -9.8, y: 7 },
+    { el: 'H', x: -3, y: -7.6 },
+    { el: 'H', x: 2.8, y: -7.4 },
+    { el: 'H', x: 11.8, y: -0.6 },
+    { el: 'O', x: 6.8, y: 1.8 },
+    { el: 'C', x: -0.2, y: -2 },
+    { el: 'C', x: -7.2, y: 1.8 },
+    { el: 'H', x: -4.8, y: 6.4 },
+  ],
+  CH3OCH3: [
+    { el: 'H', x: -12.6, y: -0.4 },
+    { el: 'H', x: -9.8, y: 7 },
+    { el: 'H', x: 12.6, y: -0.4 },
+    { el: 'H', x: 9.8, y: 7 },
+    { el: 'O', x: 0, y: -2 },
+    { el: 'C', x: -7.2, y: 1.8 },
+    { el: 'C', x: 7.2, y: 1.8 },
+    { el: 'H', x: -4.8, y: 6.4 },
+    { el: 'H', x: 4.8, y: 6.4 },
   ],
 } satisfies Record<string, Atom[]>;
 
@@ -110,12 +141,21 @@ export function SmallMolecule({
   scale?: number;
 }) {
   const atoms: Atom[] = SHAPES[name];
+  // The atoms are moved round, and the group is not turned: a turned group would turn the light
+  // on every ball with it.
+  const cos = Math.cos((turn * Math.PI) / 180);
+  const sin = Math.sin((turn * Math.PI) / 180);
+  const round = (n: number) => Math.round(n * 100) / 100;
   return (
-    <g
-      transform={`translate(${x} ${y})${turn ? ` rotate(${turn})` : ''}${scale !== 1 ? ` scale(${scale})` : ''}`}
-    >
+    <g transform={`translate(${x} ${y})${scale !== 1 ? ` scale(${scale})` : ''}`}>
       {atoms.map((a, i) => (
-        <circle key={i} cx={a.x} cy={a.y} r={SIZE[a.el]} fill={ball(ELEMENT_VISUALS[a.el].color)} />
+        <circle
+          key={i}
+          cx={round(a.x * cos - a.y * sin)}
+          cy={round(a.x * sin + a.y * cos)}
+          r={SIZE[a.el]}
+          fill={ball(ELEMENT_VISUALS[a.el].color)}
+        />
       ))}
     </g>
   );

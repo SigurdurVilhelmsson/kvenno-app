@@ -10,9 +10,10 @@ import {
   PAIR_CAPTIONS,
   type KannaStep,
 } from '../data/hydrides';
-import { ETHANOL_PAIR, ETHER_PAIR, WATER_PAIR } from '../data/vetnistengi';
+import { ETHANOL_PAIR, ETHER_PAIR } from '../data/vetnistengi';
 import { type Pair, nearestBond } from '../engine/vetnistengi';
 import { HydrideGraph } from './HydrideGraph';
+import { BondPicture, HydrideRow, IsomerPicture } from './KannaPictures';
 import { PairView } from './PairView';
 
 export const KANNA_TITLE = 'Kanna';
@@ -34,12 +35,15 @@ function Drawn({ pair, caption, label }: { pair: Pair; caption: string; label: s
   );
 }
 
-/** What stands beside the question, where a graph poses it. It never holds the answer. */
-const BEFORE: Partial<Record<KannaStep['id'], ReactNode>> = {
+/** What stands beside the question: a graph, or the molecules it is about. It never holds the answer. */
+const BEFORE: Record<KannaStep['id'], ReactNode> = {
+  'flokkur-14': <HydrideRow />,
   vatn: <HydrideGraph groups={[16]} lightest="trend" said={GRAPH_SAID.flokkur16Stefna} />,
   'ammoniak-og-hf': (
     <HydrideGraph groups={[15, 17]} lightest="trend" said={GRAPH_SAID.flokkar15og17Stefna} />
   ),
+  eter: <IsomerPicture />,
+  styrkur: <BondPicture revealed={false} />,
 };
 
 /** What the student sees once the prediction is in. */
@@ -64,11 +68,10 @@ const OUTCOME: Record<KannaStep['id'], ReactNode> = {
     </div>
   ),
   styrkur: (
-    <Drawn
-      pair={WATER_PAIR}
-      label="Tvær vatnssameindir. Vetnistengi liggur frá H í annarri að O í hinni."
-      caption={PAIR_CAPTIONS.vatn}
-    />
+    <>
+      <BondPicture revealed />
+      <p className="mt-1 text-center text-xs text-warm-600">{PAIR_CAPTIONS.vatn}</p>
+    </>
   ),
 };
 
@@ -113,12 +116,18 @@ export function KannaScreen({ onComplete, onBack }: Props) {
         <div ref={cardRef}>
           <PredictionStep
             key={step.id}
-            // The outcome draws the same graph with the answer in it, so the graph that poses
-            // the question gives way to it.
+            // The outcome draws the same thing with the answer in it, so what poses the
+            // question gives way to it.
             setup={(revealed) => (
               <>
-                <p className="text-sm text-warm-700">{step.setup}</p>
-                {!revealed && BEFORE[step.id] && <div className="mt-2">{BEFORE[step.id]}</div>}
+                <p className="text-sm text-warm-700">
+                  {step.setup.map(({ text, drawn }) => (
+                    <span key={text} className={drawn ? 'phone:sr-only' : undefined}>
+                      {text}{' '}
+                    </span>
+                  ))}
+                </p>
+                {!revealed && <div className="mt-2">{BEFORE[step.id]}</div>}
               </>
             )}
             question={step.question}

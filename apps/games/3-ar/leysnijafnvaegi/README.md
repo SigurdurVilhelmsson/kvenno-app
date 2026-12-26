@@ -295,13 +295,16 @@ particle-view template (`docs/particle-view-template.md`). Four scenes, all on s
 
 **Every picture is exaggerated, which this topic cannot avoid.** The ions carry a dashed ring and
 every scene says so; the counts show which way things go, and the numbers beside them are exact.
-The spectators Na⁺ and NO₃⁻ are drawn pale and named `meðjón`.
+The spectators Na⁺ and NO₃⁻ are drawn pale, without a ring, and named `meðjón`.
 
 **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
 Nærmynd). By the solubility rules AgCl is „torleyst“; 50 mL of 1,0 × 10⁻⁵ M AgNO₃ is poured
 into as much NaCl of the same strength: does AgCl come down? The options are nearly all of it, a
-small part of it, and none. The outcome is none, since Q = 2,5 × 10⁻¹¹ is below Ksp = 1,8 × 10⁻¹⁰,
-and it draws scene 3's glass after mixing, with no solid. It is the shared `PredictionStep`, asked
+small part of it, and none. The outcome is none, since Q = 2,5 × 10⁻¹¹ is below Ksp = 1,8 × 10⁻¹⁰.
+A picture stands above the question since 2026-12-26 (`OpeningPicture.tsx`): the two solutions with
+their ions, and the beaker they are poured into with a question mark in it, which the outcome opens
+on scene 3's glass after mixing (`mix-picture.ts`), with no solid. A phone keeps the sentence on the
+solubility rules above it and leaves the volumes to the picture. It is the shared `PredictionStep`, asked
 on every opening, never stored and never counted. `PREDICTION` in `data/naermynd-steps.tsx` takes
 its concentration from the scene's own list and Q from the engine (`docs/REVIEW-QUEUE.md` C55).
 
@@ -339,6 +342,14 @@ by Brown, 18-fold by the Icelandic book).
 - **Kanna says where the two books disagree** (decision 121). Every salt carrying a
   `divergenceNote` (AgI, Ag₂CrO₄, CaCO₃, BaSO₄) shows "Íslenska kennslubókin gefur annað gildi —
   hér er notað gildi Brown." under its card; the others do not (`screens.test.tsx`).
+
+## The drawings (2026-12-26)
+
+Shaded, as `docs/drawing-style.md` says. Nærmynd's glass is the shared `Beaker`, its ions `token`
+balls in the colours of `data/naermynd-colors.ts` and its solids shared `Crystal`s. The ions lie
+where `scatter` puts them, clear of each other, and drift to new places as before. The marks of
+Hvenær myndast botnfall? (the shared `GlassMark`) are small shaded glasses: a clouded one is darker, with white
+grains and a white layer, so the two kinds still differ in greyscale. The scales keep their notation.
 
 ## Open
 
