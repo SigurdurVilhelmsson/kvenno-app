@@ -23,11 +23,11 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { tabletBelowMd } from '../utils/tabletBand';
+import { geometryToMolecule } from '../utils/vseprConverter';
 import { BondAngleMeasurement } from './BondAngleMeasurement';
 import { ElectronRepulsionAnimation } from './ElectronRepulsionAnimation';
 import { ShapeTransitionAnimation } from './ShapeTransitionAnimation';
-import { tabletBelowMd } from '../utils/tabletBand';
-import { geometryToMolecule } from '../utils/vseprConverter';
 
 // Misconceptions for VSEPR geometry
 const VSEPR_MISCONCEPTIONS: Record<string, string> = {
@@ -774,7 +774,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             </button>
           </div>
 
-          <div className="bg-warm-900 rounded-xl p-3 sm:p-6 flex items-center justify-center min-h-48 phone:p-2 phone:min-h-0">
+          <div className="bg-white border border-warm-200 rounded-xl p-3 sm:p-6 flex items-center justify-center min-h-48 phone:p-2 phone:min-h-0">
             <div className="text-center w-full">
               {viewMode === '2d' ? (
                 <AnimatedMolecule
@@ -1049,7 +1049,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           }`}
         >
           {geo && (
-            <div className="bg-warm-900 p-3 sm:p-4 rounded-xl mb-6 flex flex-col items-center phone:p-2 phone:mb-3">
+            <div className="bg-white border border-warm-200 p-3 sm:p-4 rounded-xl mb-6 flex flex-col items-center phone:p-2 phone:mb-3">
               <AnimatedMolecule
                 molecule={geometryToMolecule({
                   id: geo.id,
@@ -1066,7 +1066,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 // Not the shape's name: several questions ask for it.
                 ariaLabel={`Sameindin ${geo.example}`}
               />
-              <div className="text-warm-300 text-sm mt-2 font-medium phone:mt-1">{geo.example}</div>
+              <div className="text-warm-700 text-sm mt-2 font-medium phone:mt-1">{geo.example}</div>
             </div>
           )}
 

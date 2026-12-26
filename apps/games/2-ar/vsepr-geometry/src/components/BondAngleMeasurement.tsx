@@ -1,6 +1,12 @@
 import { useState, useMemo, useEffect } from 'react';
 
+import { Ball, Stick, ballCss } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
+
+const CENTRE = '#6366f1';
+const OUTER = '#3b82f6';
+const STICK = '#8b98a5';
+const LONE_PAIR = '#fcd34d';
 
 interface BondAngleData {
   geometry: string;
@@ -175,7 +181,7 @@ export function BondAngleMeasurement({
     };
   };
 
-  const bondLength = compact ? 55 : 75;
+  const bondLength = compact ? 55 : 65;
   const idealBonds = getBondEndpoints(angleData.idealAngle, bondLength);
   const actualBonds = getBondEndpoints(angleData.actualAngle, bondLength);
 
@@ -189,7 +195,7 @@ export function BondAngleMeasurement({
 
   if (compact) {
     return (
-      <div className="bg-warm-800 rounded-lg p-3">
+      <div className="bg-white border border-warm-200 rounded-lg p-3">
         <div className="flex items-center gap-3">
           <svg
             width={svgSize}
@@ -202,44 +208,31 @@ export function BondAngleMeasurement({
             {/* Angle arc */}
             <path
               d={createArcPath(angleData.actualAngle, radius * 0.6)}
-              fill="rgba(45, 212, 191, 0.3)"
-              stroke="#2dd4bf"
+              fill="rgba(13, 148, 136, 0.16)"
+              stroke="#0d9488"
               strokeWidth="2"
             />
 
             {/* Bond lines */}
-            <line
-              x1={centerX}
-              y1={centerY}
-              x2={actualBonds.left.x}
-              y2={actualBonds.left.y}
-              stroke="#60a5fa"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-            <line
-              x1={centerX}
-              y1={centerY}
-              x2={actualBonds.right.x}
-              y2={actualBonds.right.y}
-              stroke="#60a5fa"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
+            {[actualBonds.left, actualBonds.right].map((end, i) => (
+              <g key={i} data-bond>
+                <Stick x1={centerX} y1={centerY} x2={end.x} y2={end.y} color={STICK} width={6} />
+              </g>
+            ))}
 
             {/* Central atom */}
-            <circle cx={centerX} cy={centerY} r="10" fill="#f472b6" />
+            <Ball x={centerX} y={centerY} r={10} color={CENTRE} />
 
             {/* Terminal atoms */}
-            <circle cx={actualBonds.left.x} cy={actualBonds.left.y} r="8" fill="#60a5fa" />
-            <circle cx={actualBonds.right.x} cy={actualBonds.right.y} r="8" fill="#60a5fa" />
+            <Ball x={actualBonds.left.x} y={actualBonds.left.y} r={8} color={OUTER} />
+            <Ball x={actualBonds.right.x} y={actualBonds.right.y} r={8} color={OUTER} />
 
             {/* Angle label */}
             <text
               x={centerX}
               y={centerY - radius * 0.3}
               textAnchor="middle"
-              fill="#2dd4bf"
+              fill="#0f766e"
               fontSize="14"
               fontWeight="bold"
             >
@@ -248,10 +241,10 @@ export function BondAngleMeasurement({
           </svg>
 
           <div>
-            <div className="font-bold text-white">{angleData.geometryName}</div>
-            <div className="text-sm text-warm-400">{angleData.example}</div>
+            <div className="font-bold text-warm-900">{angleData.geometryName}</div>
+            <div className="text-sm text-warm-600">{angleData.example}</div>
             {angleData.lonePairs > 0 && (
-              <div className="text-xs text-yellow-400 mt-1">
+              <div className="text-xs text-amber-800 mt-1">
                 {angleData.lonePairs === 1 ? '1 stakt par' : `${angleData.lonePairs} stök pör`} → -
                 {formatDecimal(angleDifference)}°
               </div>
@@ -263,8 +256,8 @@ export function BondAngleMeasurement({
   }
 
   return (
-    <div className="bg-gradient-to-br from-warm-800 to-warm-900 rounded-xl p-3 sm:p-5 shadow-lg">
-      <h3 className="text-white font-bold text-sm mb-4 flex items-center gap-2">
+    <div className="bg-white border border-warm-200 rounded-xl p-3 sm:p-5">
+      <h3 className="text-warm-900 font-bold text-sm mb-4 flex items-center gap-2">
         <span className="text-lg">📐</span>
         Tengihornamælir
       </h3>
@@ -277,8 +270,8 @@ export function BondAngleMeasurement({
             onClick={() => setSelectedGeometry(id)}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors pointer-coarse:min-h-11 pointer-coarse:min-w-11 ${
               selectedGeometry === id
-                ? 'bg-teal-500 text-white'
-                : 'bg-warm-700 text-warm-300 hover:bg-warm-600'
+                ? 'bg-teal-700 text-white'
+                : 'bg-warm-100 text-warm-700 hover:bg-warm-200'
             }`}
           >
             {data.example}
@@ -305,7 +298,7 @@ export function BondAngleMeasurement({
               cy={centerY}
               r={radius}
               fill="none"
-              stroke="#374151"
+              stroke="#b8aea2"
               strokeWidth="1"
               strokeDasharray="4,4"
               opacity="0.5"
@@ -315,8 +308,8 @@ export function BondAngleMeasurement({
             {showComparison && angleData.idealAngle !== angleData.actualAngle && (
               <path
                 d={createArcPath(angleData.idealAngle, radius * 0.5)}
-                fill="rgba(156, 163, 175, 0.2)"
-                stroke="#9ca3af"
+                fill="rgba(138, 129, 120, 0.12)"
+                stroke="#8a8178"
                 strokeWidth="1"
                 strokeDasharray="4,2"
               />
@@ -325,8 +318,8 @@ export function BondAngleMeasurement({
             {/* Actual angle arc */}
             <path
               d={createArcPath(angleData.actualAngle, radius * 0.7)}
-              fill="rgba(45, 212, 191, 0.3)"
-              stroke="#2dd4bf"
+              fill="rgba(13, 148, 136, 0.16)"
+              stroke="#0d9488"
               strokeWidth="2"
             />
 
@@ -346,7 +339,7 @@ export function BondAngleMeasurement({
                       y1={centerY + innerR * Math.sin(rad)}
                       x2={centerX + outerR * Math.cos(rad)}
                       y2={centerY + outerR * Math.sin(rad)}
-                      stroke="#4b5563"
+                      stroke="#8a8178"
                       strokeWidth="1"
                     />
                     {side === 1 && deg > 0 && deg % 60 === 0 && (
@@ -354,7 +347,7 @@ export function BondAngleMeasurement({
                         x={centerX + (radius + 15) * Math.cos(rad)}
                         y={centerY + (radius + 15) * Math.sin(rad) + 4}
                         textAnchor="middle"
-                        fill="#6b7280"
+                        fill="#5c534a"
                         fontSize="10"
                         className="max-sm:text-[12px] pointer-coarse:text-[12px]"
                       >
@@ -374,7 +367,7 @@ export function BondAngleMeasurement({
                   y1={centerY}
                   x2={idealBonds.left.x}
                   y2={idealBonds.left.y}
-                  stroke="#9ca3af"
+                  stroke="#8a8178"
                   strokeWidth="2"
                   strokeDasharray="4,4"
                   opacity="0.5"
@@ -384,7 +377,7 @@ export function BondAngleMeasurement({
                   y1={centerY}
                   x2={idealBonds.right.x}
                   y2={idealBonds.right.y}
-                  stroke="#9ca3af"
+                  stroke="#8a8178"
                   strokeWidth="2"
                   strokeDasharray="4,4"
                   opacity="0.5"
@@ -393,53 +386,27 @@ export function BondAngleMeasurement({
             )}
 
             {/* Actual bond lines */}
-            <line
-              x1={centerX}
-              y1={centerY}
-              x2={actualBonds.left.x}
-              y2={actualBonds.left.y}
-              stroke="#60a5fa"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-            <line
-              x1={centerX}
-              y1={centerY}
-              x2={actualBonds.right.x}
-              y2={actualBonds.right.y}
-              stroke="#60a5fa"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
+            {[actualBonds.left, actualBonds.right].map((end, i) => (
+              <g key={i} data-bond>
+                <Stick x1={centerX} y1={centerY} x2={end.x} y2={end.y} color={STICK} width={7} />
+              </g>
+            ))}
 
             {/* Central atom */}
-            <circle cx={centerX} cy={centerY} r="14" fill="#f472b6" stroke="#fff" strokeWidth="2" />
+            <Ball x={centerX} y={centerY} r={14} color={CENTRE} />
 
             {/* Terminal atoms */}
-            <circle
-              cx={actualBonds.left.x}
-              cy={actualBonds.left.y}
-              r="10"
-              fill="#60a5fa"
-              stroke="#fff"
-              strokeWidth="2"
-            />
-            <circle
-              cx={actualBonds.right.x}
-              cy={actualBonds.right.y}
-              r="10"
-              fill="#60a5fa"
-              stroke="#fff"
-              strokeWidth="2"
-            />
+            <Ball x={actualBonds.left.x} y={actualBonds.left.y} r={10} color={OUTER} />
+            <Ball x={actualBonds.right.x} y={actualBonds.right.y} r={10} color={OUTER} />
 
             {/* Lone pair indicators */}
             {angleData.lonePairs > 0 && (
               <g>
                 {Array.from({ length: Math.min(angleData.lonePairs, 2) }).map((_, i) => {
-                  const lpAngle = 90 + (i === 0 ? -25 : 25);
+                  // Opposite the bonds, on the side they are pressed away from.
+                  const lpAngle = angleData.lonePairs === 1 ? -90 : -90 + (i === 0 ? -38 : 38);
                   const lpRad = (lpAngle * Math.PI) / 180;
-                  const lpDist = 35;
+                  const lpDist = 21;
                   return (
                     <g key={i}>
                       <ellipse
@@ -447,9 +414,8 @@ export function BondAngleMeasurement({
                         cy={centerY - lpDist * Math.sin(lpRad)}
                         rx="8"
                         ry="12"
-                        fill="rgba(250, 204, 21, 0.5)"
-                        stroke="#facc15"
-                        strokeWidth="2"
+                        fill={LONE_PAIR}
+                        fillOpacity={0.75}
                         transform={`rotate(${90 - lpAngle}, ${centerX + lpDist * Math.cos(lpRad)}, ${centerY - lpDist * Math.sin(lpRad)})`}
                       />
                     </g>
@@ -463,7 +429,7 @@ export function BondAngleMeasurement({
               x={centerX}
               y={centerY - radius * 0.4}
               textAnchor="middle"
-              fill="#2dd4bf"
+              fill="#0f766e"
               fontSize="18"
               fontWeight="bold"
             >
@@ -474,9 +440,9 @@ export function BondAngleMeasurement({
             {showComparison && angleDifference > 0 && (
               <text
                 x={centerX}
-                y={centerY - radius * 0.4 - 20}
+                y={centerY + radius * 0.72}
                 textAnchor="middle"
-                fill="#9ca3af"
+                fill="#5c534a"
                 fontSize="12"
               >
                 (kjörhorn: {formatDecimal(angleData.idealAngle)}°)
@@ -487,40 +453,40 @@ export function BondAngleMeasurement({
 
         {/* Info panel */}
         <div className="flex-1 space-y-3">
-          <div className="bg-warm-700/50 rounded-lg p-3">
-            <div className="text-xs text-warm-400 mb-1">Lögun</div>
-            <div className="font-bold text-white text-lg">{angleData.geometryName}</div>
-            <div className="text-sm text-teal-400">{angleData.example}</div>
+          <div className="bg-warm-50 rounded-lg p-3">
+            <div className="text-xs text-warm-600 mb-1">Lögun</div>
+            <div className="font-bold text-warm-900 text-lg">{angleData.geometryName}</div>
+            <div className="text-sm text-teal-700">{angleData.example}</div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
-            <div className="bg-warm-700/50 rounded-lg p-3 text-center">
-              <div className="text-xs text-warm-400">Bindandi pör</div>
-              <div className="text-xl font-bold text-blue-400">{angleData.bondingPairs}</div>
+            <div className="bg-warm-50 rounded-lg p-3 text-center">
+              <div className="text-xs text-warm-600">Bindandi pör</div>
+              <div className="text-xl font-bold text-blue-700">{angleData.bondingPairs}</div>
             </div>
-            <div className="bg-warm-700/50 rounded-lg p-3 text-center">
-              <div className="text-xs text-warm-400">Stök pör</div>
-              <div className="text-xl font-bold text-yellow-400">{angleData.lonePairs}</div>
+            <div className="bg-warm-50 rounded-lg p-3 text-center">
+              <div className="text-xs text-warm-600">Stök pör</div>
+              <div className="text-xl font-bold text-amber-800">{angleData.lonePairs}</div>
             </div>
           </div>
 
           {/* Angle breakdown */}
-          <div className="bg-warm-700/50 rounded-lg p-3">
-            <div className="text-xs text-warm-400 mb-2">Horngreining</div>
+          <div className="bg-warm-50 rounded-lg p-3">
+            <div className="text-xs text-warm-600 mb-2">Horngreining</div>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">
-                <span className="text-warm-400">Kjörhorn:</span>
-                <span className="text-warm-300">{formatDecimal(angleData.idealAngle)}°</span>
+                <span className="text-warm-600">Kjörhorn:</span>
+                <span className="text-warm-800">{formatDecimal(angleData.idealAngle)}°</span>
               </div>
               {angleDifference > 0 && (
                 <div className="flex justify-between">
-                  <span className="text-yellow-400">Áhrif stakra para:</span>
-                  <span className="text-yellow-300">−{formatDecimal(angleDifference)}°</span>
+                  <span className="text-amber-800">Áhrif stakra para:</span>
+                  <span className="text-amber-800">−{formatDecimal(angleDifference)}°</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-warm-600 pt-1 mt-1">
-                <span className="text-teal-400 font-bold">Raunhorn:</span>
-                <span className="text-teal-300 font-bold">
+              <div className="flex justify-between border-t border-warm-200 pt-1 mt-1">
+                <span className="text-teal-700 font-bold">Raunhorn:</span>
+                <span className="text-teal-700 font-bold">
                   {formatDecimal(angleData.actualAngle)}°
                 </span>
               </div>
@@ -528,21 +494,21 @@ export function BondAngleMeasurement({
           </div>
 
           {/* Explanation */}
-          <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
-            <div className="text-xs text-yellow-400 font-semibold mb-1">💡 Útskýring</div>
-            <div className="text-sm text-yellow-200">{angleData.explanation}</div>
+          <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+            <div className="text-xs text-amber-800 font-semibold mb-1">💡 Útskýring</div>
+            <div className="text-sm text-amber-900">{angleData.explanation}</div>
           </div>
         </div>
       </div>
 
       {/* Comparison section */}
       {showComparison && (
-        <div className="mt-4 pt-4 border-t border-warm-700">
-          <div className="text-xs text-warm-400 mb-3">Samanburður: Áhrif stakra para</div>
+        <div className="mt-4 pt-4 border-t border-warm-200">
+          <div className="text-xs text-warm-600 mb-3">Samanburður: Áhrif stakra para</div>
           <div className="space-y-3">
             {Object.entries(comparisonGroups).map(([groupName, geometries]) => (
               <div key={groupName}>
-                <div className="text-xs text-warm-500 mb-1">{groupName}</div>
+                <div className="text-xs text-warm-600 mb-1">{groupName}</div>
                 <div className="flex gap-2 flex-wrap">
                   {geometries.map((geoId) => {
                     const data = BOND_ANGLES[geoId];
@@ -553,14 +519,14 @@ export function BondAngleMeasurement({
                         onClick={() => setSelectedGeometry(geoId)}
                         className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs transition-colors pointer-coarse:min-h-11 ${
                           selectedGeometry === geoId
-                            ? 'bg-teal-500/30 border border-teal-500'
-                            : 'bg-warm-700/50 hover:bg-warm-600/50'
+                            ? 'bg-teal-50 border border-teal-600'
+                            : 'bg-warm-50 hover:bg-warm-100 border border-warm-200'
                         }`}
                       >
-                        <span className="text-white font-medium">{data.example}</span>
-                        <span className="text-teal-400">{formatDecimal(data.actualAngle)}°</span>
+                        <span className="text-warm-900 font-medium">{data.example}</span>
+                        <span className="text-teal-700">{formatDecimal(data.actualAngle)}°</span>
                         {diff > 0 && (
-                          <span className="text-yellow-400 text-xs">
+                          <span className="text-amber-800 text-xs">
                             ({data.lonePairs} {data.lonePairs === 1 ? 'stakt par' : 'stök pör'})
                           </span>
                         )}
@@ -577,16 +543,16 @@ export function BondAngleMeasurement({
       {/* Legend */}
       <div className="mt-4 flex flex-wrap gap-4 text-xs">
         <div className="flex items-center gap-1">
-          <div className="w-4 h-1 bg-blue-400 rounded" />
-          <span className="text-warm-400">Efnatengi</span>
+          <div className="w-4 h-1.5 rounded" style={{ background: STICK }} />
+          <span className="text-warm-600">Efnatengi</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded-full bg-yellow-400/50 border border-yellow-400" />
-          <span className="text-warm-400">Stakt par</span>
+          <div className="w-4 h-4 rounded-full" style={{ background: ballCss(LONE_PAIR) }} />
+          <span className="text-warm-600">Stakt par</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-4 h-4 rounded-xs bg-teal-400/30 border border-teal-400" />
-          <span className="text-warm-400">Tengihorn</span>
+          <div className="w-4 h-4 rounded-xs bg-teal-100 border border-teal-600" />
+          <span className="text-warm-600">Tengihorn</span>
         </div>
       </div>
     </div>

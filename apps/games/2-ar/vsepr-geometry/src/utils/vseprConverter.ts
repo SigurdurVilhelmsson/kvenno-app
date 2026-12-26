@@ -71,7 +71,7 @@ const GEOMETRY_MAP: Record<string, MolecularGeometry | undefined> = {
 /**
  * Extract atom symbols from a chemical formula
  */
-function parseFormula(
+export function parseFormula(
   formula: string,
   centralHint?: string
 ): {

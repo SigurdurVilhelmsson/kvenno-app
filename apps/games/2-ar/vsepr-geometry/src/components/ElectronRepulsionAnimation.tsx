@@ -1,5 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
+import { Ball, Stick, ballCss } from '@shared/components';
+
+const CENTRE = '#6366f1';
+const BONDING = '#0d9488';
+const LONE = '#fbbf24';
+
 interface Domain {
   id: string;
   x: number;
@@ -335,26 +341,6 @@ export function ElectronRepulsionAnimation({
           aria-label="Hreyfimynd sem sýnir fráhrindingu rafeindapara og VSEPR lögun sameindar"
         >
           <title>Rafeindafráhrinding og VSEPR lögun</title>
-          {/* Central atom */}
-          <circle
-            cx={centerX}
-            cy={centerY}
-            r={0.08}
-            fill="#6366f1"
-            stroke="#4f46e5"
-            strokeWidth={0.01}
-          />
-          <text
-            x={centerX}
-            y={centerY + 0.025}
-            textAnchor="middle"
-            fill="white"
-            fontSize="0.06"
-            fontWeight="bold"
-          >
-            X
-          </text>
-
           {/* Force arrows (when showing forces and animating) */}
           {showForces &&
             phase === 'repelling' &&
@@ -410,30 +396,37 @@ export function ElectronRepulsionAnimation({
           {domains
             .filter((d) => d.type === 'bonding')
             .map((domain) => (
-              <line
+              <Stick
                 key={`bond-${domain.id}`}
                 x1={centerX}
                 y1={centerY}
                 x2={domain.x}
                 y2={domain.y}
-                stroke="#374151"
-                strokeWidth={0.015}
-                strokeLinecap="round"
+                color="#8b98a5"
+                width={0.03}
               />
             ))}
+
+          {/* Central atom */}
+          <Ball
+            x={centerX}
+            y={centerY}
+            r={0.08}
+            color={CENTRE}
+            text="X"
+            textColor="#ffffff"
+            textSize={0.07}
+          />
 
           {/* Electron domains */}
           {domains.map((domain, i) => (
             <g key={domain.id}>
               {/* Domain circle */}
-              <circle
-                cx={domain.x}
-                cy={domain.y}
+              <Ball
+                x={domain.x}
+                y={domain.y}
                 r={domain.type === 'lone' ? 0.05 : 0.06}
-                fill={domain.type === 'lone' ? '#fbbf24' : '#10b981'}
-                stroke={domain.type === 'lone' ? '#f59e0b' : '#059669'}
-                strokeWidth={0.008}
-                className="transition-all duration-75"
+                color={domain.type === 'lone' ? LONE : BONDING}
               />
               {/* Electron dots */}
               {domain.type === 'bonding' ? (
@@ -501,11 +494,11 @@ export function ElectronRepulsionAnimation({
       {/* Legend */}
       <div className="mt-4 flex flex-wrap gap-4 text-xs text-warm-600">
         <div className="flex items-center gap-1.5">
-          <div className="w-4 h-4 rounded-full bg-green-500 border-2 border-green-600" />
+          <div className="w-4 h-4 rounded-full" style={{ background: ballCss(BONDING) }} />
           <span>Bindandi par</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-4 h-4 rounded-full bg-yellow-400 border-2 border-yellow-500" />
+          <div className="w-4 h-4 rounded-full" style={{ background: ballCss(LONE) }} />
           <span>Stakt par</span>
         </div>
         {showForces && (

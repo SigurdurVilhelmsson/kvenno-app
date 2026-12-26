@@ -86,6 +86,8 @@ describe('a prediction', () => {
       container.querySelector('svg[aria-label^="Lewis-formúla metans á blaði"]')
     ).not.toBeNull();
     expect(container.querySelector('svg[aria-label^="Metan sem ferflötungur"]')).toBeNull();
+    // A question mark stands where the molecule itself goes.
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
     expect(container.querySelector('[data-bond="front"], [data-bond="back"]')).toBeNull();
     expect(container.textContent).not.toContain(metan.explanation);
     const reveal = ui.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement;
@@ -98,6 +100,7 @@ describe('a prediction', () => {
     expect(shown?.querySelector('[data-bond="front"]')).not.toBeNull();
     expect(shown?.querySelector('[data-bond="back"]')).not.toBeNull();
     expect(shown?.textContent).toContain('109,5°');
+    expect(container.querySelector('[data-unknown]')).toBeNull();
     expect(container.textContent).toContain(metan.explanation);
     expect(ui.getByRole('button', { name: 'Áfram' })).toBeTruthy();
   });
@@ -139,14 +142,21 @@ describe('a prediction', () => {
 });
 
 describe('water', () => {
-  it('has no picture before the prediction: the drawing would show the bend', () => {
+  it('leaves the second hydrogen and the lone pairs open: they would show the bend', () => {
     const game = open();
     goTo(game, 1);
     expect(game.container.textContent).toContain(KANNA_STEPS[1].question);
-    expect(game.container.querySelector('svg[role="img"]')).toBeNull();
+    const unfinished = game.container.querySelector('svg[aria-label^="Vatn"]');
+    expect(unfinished?.querySelector('[data-unknown]')).not.toBeNull();
+    expect(
+      Array.from(unfinished?.querySelectorAll('text') ?? []).map((t) => t.textContent)
+    ).toEqual(['?', 'O', 'H']);
+    expect(game.container.querySelector('[data-lone-pair]')).toBeNull();
+    expect(game.container.textContent).not.toContain('104,5°');
     predict(game, 0);
     const water = game.container.querySelector('svg[aria-label^="Vatn"]');
     expect(water).not.toBeNull();
+    expect(water?.querySelector('[data-unknown]')).toBeNull();
     expect(water?.querySelectorAll('[data-lone-pair]')).toHaveLength(4);
     expect(water?.textContent).toContain('104,5°');
   });
@@ -158,13 +168,26 @@ describe('the field', () => {
     goTo(game, 2);
     const { container } = game;
     expect(container.textContent).toContain(KANNA_STEPS[2].question);
-    // Both shapes are drawn before the prediction (the question is what the shape does).
-    expect(container.querySelectorAll('svg[role="img"]')).toHaveLength(2);
+    // Both shapes are drawn before the prediction (the question is what the shape does), with
+    // the field off: a charged plate would show which way each turns.
+    const picture = container.querySelector('svg[role="img"]') as SVGSVGElement;
+    const spots = () =>
+      Array.from(picture.querySelectorAll('g[transform]')).map((molecule) =>
+        Array.from(molecule.querySelectorAll('circle')).map((c) => c.getAttribute('cx'))
+      );
+    const before = spots();
+    expect(before.map((atoms) => atoms.length)).toEqual([3, 3]);
+    expect(picture.getAttribute('aria-label')).toContain('það sem spurt er um');
+    expect(picture.textContent).toBe('');
     expect(container.querySelector('[data-moment]')).toBeNull();
     expect(container.querySelector('[data-sum]')).toBeNull();
     expect(container.querySelector('[data-summed]')).toBeNull();
 
     predict(game, 0);
+    expect(picture.textContent).toBe('+−+−');
+    // Koldíoxíð lies as it did, and vatn has turned.
+    expect(spots()[0]).toEqual(before[0]);
+    expect(spots()[1]).not.toEqual(before[1]);
     const co2 = container.querySelector('[data-summed="co2"]') as HTMLElement;
     const h2o = container.querySelector('[data-summed="h2o"]') as HTMLElement;
     expect(co2.querySelectorAll('[data-moment]')).toHaveLength(2);

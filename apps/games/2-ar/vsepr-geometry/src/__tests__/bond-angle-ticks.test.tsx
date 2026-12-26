@@ -20,7 +20,7 @@ const bearing = (cx: number, cy: number, x: number, y: number) =>
 function diagram(geometryId: string) {
   const { container } = render(<BondAngleMeasurement geometryId={geometryId} />);
   const svg = container.querySelector('svg[aria-label^="Tengihornarit"]') as SVGSVGElement;
-  const bonds = [...svg.querySelectorAll('line[stroke="#60a5fa"][stroke-width="5"]')];
+  const bonds = [...svg.querySelectorAll('[data-bond] line')];
   const right = bonds[bonds.length - 1];
   const [cx, cy, x, y] = ['x1', 'y1', 'x2', 'y2'].map((a) => Number(right.getAttribute(a)));
   const label = (text: string) => {

@@ -99,7 +99,7 @@ describe('the shape-transition animation', () => {
       );
       const svg = rendered.container.querySelector('svg[aria-label*="umbreytingu"]')!;
       const center = 110; // compact: a 220-unit square
-      const circles = Array.from(svg.querySelectorAll('circle[fill="url(#domainGradient)"]'));
+      const circles = Array.from(svg.querySelectorAll('[data-domain] circle'));
       expect(circles.length, `${domains} domains`).toBe(domains);
       for (const c of circles) {
         const dx = Number(c.getAttribute('cx')) - center;
