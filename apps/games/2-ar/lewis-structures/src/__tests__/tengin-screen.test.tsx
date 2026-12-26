@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { TenginScreen } from '../components/TenginScreen';
 import { CC_BONDS, TENGIN_STEPS, TENGIN_SUMMARY, angstrom } from '../data/tengin';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Kanna, played through its real buttons: three predictions on measured bonds. The student
@@ -121,10 +121,34 @@ describe('the carbonate ion', () => {
     const formula = container.querySelector('[aria-label^="Lewis-formúla karbónatjónarinnar"]');
     expect(formula).not.toBeNull();
     expect(container.querySelector('[data-formal-charge]')).toBeNull();
-    expect(container.textContent).not.toContain('Mælingar sýna');
+    expect(container.querySelector('[data-measured-ion]')?.getAttribute('data-measured-ion')).toBe(
+      'asked'
+    );
+    expect(container.textContent).not.toContain('öll þrjú tengin eins');
     predict(game, 0);
-    expect(container.textContent).toContain('Mælingar sýna');
+    expect(container.querySelector('[data-measured-ion]')?.getAttribute('data-measured-ion')).toBe(
+      'shown'
+    );
+    expect(container.textContent).toContain('öll þrjú tengin eins');
     expect(container.textContent).toContain(TENGIN_STEPS[2].explanation);
+  });
+});
+
+describe('the bond energies', () => {
+  it('ask for the double bond on a scale that marks the single one and twice it', () => {
+    const game = open();
+    const { container } = game;
+    predict(game, 0);
+    fireEvent.click(game.ui.getByRole('button', { name: 'Áfram' }));
+    const energies = () =>
+      Array.from(container.querySelectorAll('[data-energy]'), (bar) =>
+        Number(bar.getAttribute('data-energy'))
+      );
+    expect(energies()).toEqual([CC_BONDS[0].energy]);
+    expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
+    predict(game, 0);
+    expect(energies()).toEqual(CC_BONDS.map((bond) => bond.energy));
+    expect(container.querySelector('[data-unknown]')).toBeNull();
   });
 });
 

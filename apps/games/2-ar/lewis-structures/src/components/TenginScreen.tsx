@@ -1,23 +1,18 @@
 import { type ReactNode, useState } from 'react';
 
-import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
+import { PredictionStep, ResultScreen, SectionBar, Unbroken } from '@shared/components';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
-import { BondEnergies, BondLengths, CarbonateBonds, CarbonateFormula } from './TenginViews';
-import { CC_BONDS, TENGIN_STEPS, TENGIN_SUMMARY, type TenginStep } from '../data/tengin';
+import { TENGIN_STEPS, TENGIN_SUMMARY, type TenginStep } from '../data/tengin';
+import { BondEnergies, BondLengths, CarbonatePicture } from './TenginViews';
 
 export const KANNA_TITLE = 'Kanna';
 
-/** What the student sees once the prediction is in. */
-const OUTCOME: Record<TenginStep['id'], ReactNode> = {
-  lengd: <BondLengths bonds={CC_BONDS} />,
-  orka: <BondEnergies bonds={CC_BONDS} />,
-  karbonat: <CarbonateBonds />,
-};
-
-/** A picture that belongs to the set-up, where the question is about one. */
-const BEFORE: Partial<Record<TenginStep['id'], ReactNode>> = {
-  karbonat: <CarbonateFormula />,
+/** Each question's picture: what is asked is a question mark until the prediction is in. */
+const PICTURE: Record<TenginStep['id'], (props: { revealed: boolean }) => ReactNode> = {
+  lengd: BondLengths,
+  orka: BondEnergies,
+  karbonat: CarbonatePicture,
 };
 
 interface Props {
@@ -46,6 +41,7 @@ export function TenginScreen({ onBack, onComplete }: Props) {
   }
 
   const step = TENGIN_STEPS[index];
+  const Picture = PICTURE[step.id];
   const advance = () => {
     if (index === TENGIN_STEPS.length - 1) onComplete();
     setIndex((n) => n + 1);
@@ -61,19 +57,21 @@ export function TenginScreen({ onBack, onComplete }: Props) {
       <div ref={cardRef}>
         <PredictionStep
           key={step.id}
-          setup={
+          setup={(revealed) => (
             <>
-              <p className="text-sm text-warm-700">{step.setup}</p>
-              {BEFORE[step.id] && <div className="mt-2">{BEFORE[step.id]}</div>}
+              <p className="mb-2 text-sm text-warm-700 phone:sr-only">
+                <Unbroken text={step.setup} />
+              </p>
+              <Picture revealed={revealed} />
             </>
-          }
+          )}
           question={step.question}
           options={step.options}
           outcome={step.outcome}
           explanation={step.explanation}
           onDone={advance}
         >
-          {OUTCOME[step.id]}
+          {null}
         </PredictionStep>
       </div>
     </div>

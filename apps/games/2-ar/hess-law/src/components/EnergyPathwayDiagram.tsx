@@ -74,7 +74,7 @@ export function EnergyPathwayDiagram({
         label: step.label,
         deltaH: step.deltaH,
         cumulativeH: cumulative,
-        color: step.deltaH < 0 ? '#ef4444' : '#3b82f6', // red for exothermic, blue for endothermic
+        color: step.deltaH < 0 ? '#dc2626' : '#2563eb', // red for exothermic, blue for endothermic
       };
     });
   }, [steps]);
@@ -138,11 +138,9 @@ export function EnergyPathwayDiagram({
       : energyToY(0);
 
   return (
-    <div
-      className={`bg-gradient-to-b from-warm-800 to-warm-900 rounded-xl shadow-lg ${dense ? 'p-3' : 'p-3 sm:p-4'}`}
-    >
+    <div className={`rounded-xl border border-warm-200 bg-white ${dense ? 'p-3' : 'p-3 sm:p-4'}`}>
       <div className={`flex items-center justify-between gap-3 ${dense ? 'mb-1' : 'mb-3'}`}>
-        <h3 className="text-white font-bold text-sm flex items-center gap-2">
+        <h3 className="text-warm-800 font-bold text-sm flex items-center gap-2">
           <span className="text-lg">📊</span>
           Orkuferillinn
         </h3>
@@ -161,13 +159,7 @@ export function EnergyPathwayDiagram({
           {/* Background grid */}
           <defs>
             <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path
-                d="M 40 0 L 0 0 0 40"
-                fill="none"
-                stroke="#374151"
-                strokeWidth="0.5"
-                opacity="0.3"
-              />
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e7e2db" strokeWidth="0.5" />
             </pattern>
           </defs>
           <rect width={width} height={height} fill="url(#grid)" />
@@ -178,14 +170,14 @@ export function EnergyPathwayDiagram({
             y1={energyToY(0)}
             x2={narrow || dense ? width - 4 : width - 20}
             y2={energyToY(0)}
-            stroke="#6b7280"
+            stroke="#8a8178"
             strokeWidth="1"
             strokeDasharray="4,4"
           />
           <text
             x={narrow ? 26 : 10}
             y={energyToY(0) + 4}
-            fill="#9ca3af"
+            fill="#5c534a"
             fontSize={narrow || dense ? 12 : 10}
             textAnchor={narrow ? 'end' : 'start'}
           >
@@ -200,14 +192,14 @@ export function EnergyPathwayDiagram({
                 y1={targetY}
                 x2={narrow || dense ? width - 4 : width - 20}
                 y2={targetY}
-                stroke="#f59e0b"
+                stroke="#b45309"
                 strokeWidth="2"
                 strokeDasharray="6,4"
               />
               <text
                 x={narrow || dense ? width - 4 : width - 18}
                 y={narrow || dense ? targetY - 6 : targetY + 4}
-                fill="#f59e0b"
+                fill="#b45309"
                 fontSize={narrow || dense ? 12 : 10}
                 fontWeight="bold"
                 textAnchor={narrow || dense ? 'end' : 'start'}
@@ -225,10 +217,10 @@ export function EnergyPathwayDiagram({
                 d={pathPoints}
                 fill="none"
                 stroke="#000"
-                strokeWidth="6"
+                strokeWidth="5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                opacity="0.3"
+                opacity="0.08"
                 transform="translate(2, 2)"
               />
 
@@ -236,7 +228,7 @@ export function EnergyPathwayDiagram({
               <path
                 d={pathPoints}
                 fill="none"
-                stroke={isCorrect ? '#22c55e' : '#60a5fa'}
+                stroke={isCorrect ? '#15803d' : '#2563eb'}
                 strokeWidth="4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -255,14 +247,14 @@ export function EnergyPathwayDiagram({
             cx={startX}
             cy={energyToY(0)}
             r="8"
-            fill="#22c55e"
+            fill="#15803d"
             stroke="#fff"
             strokeWidth="2"
           />
           <text
             x={startX}
             y={energyToY(0) - 15}
-            fill="#22c55e"
+            fill="#15803d"
             fontSize={narrow || dense ? 13 : 11}
             textAnchor="middle"
             fontWeight="bold"
@@ -324,7 +316,7 @@ export function EnergyPathwayDiagram({
                 <text
                   x={x}
                   y={y + (dense ? (step.deltaH < 0 ? 19 : -12) : 18)}
-                  fill="#9ca3af"
+                  fill="#5c534a"
                   fontSize={dense ? 11 : 9}
                   textAnchor="middle"
                 >
@@ -341,7 +333,7 @@ export function EnergyPathwayDiagram({
                 cx={startX + steps.length * stepWidth}
                 cy={finalY}
                 r="10"
-                fill={isCorrect ? '#22c55e' : '#60a5fa'}
+                fill={isCorrect ? '#15803d' : '#2563eb'}
                 stroke="#fff"
                 strokeWidth="3"
                 className={isCorrect ? 'animate-pulse' : ''}
@@ -365,7 +357,7 @@ export function EnergyPathwayDiagram({
           <text
             x={narrow ? 9 : 15}
             y={height / 2}
-            fill="#9ca3af"
+            fill="#5c534a"
             fontSize={narrow || dense ? 12 : 10}
             textAnchor="middle"
             transform={`rotate(-90, ${narrow ? 9 : 15}, ${height / 2})`}
@@ -390,7 +382,7 @@ export function EnergyPathwayDiagram({
               <span className="font-bold" style={{ color: step.color }}>
                 {kjLabel(step.deltaH)} kJ
               </span>
-              <span className="text-warm-400">
+              <span className="text-warm-600">
                 Σ = {printDecimal(Math.round(step.cumulativeH * 10) / 10)}
               </span>
             </li>
@@ -403,24 +395,24 @@ export function EnergyPathwayDiagram({
         className={`flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs ${dense ? 'mt-1' : 'mt-3'}`}
       >
         <div className="flex items-center gap-1 whitespace-nowrap">
-          <div className="w-3 h-3 rounded-full bg-red-500" aria-hidden="true" />
-          <span className="text-warm-400">▼ Útvermið (−ΔH)</span>
+          <div className="w-3 h-3 rounded-full bg-red-600" aria-hidden="true" />
+          <span className="text-warm-600">▼ Útvermið (−ΔH)</span>
         </div>
         <div className="flex items-center gap-1 whitespace-nowrap">
-          <div className="w-3 h-3 rounded-full bg-blue-500" aria-hidden="true" />
-          <span className="text-warm-400">▲ Innvermið (+ΔH)</span>
+          <div className="w-3 h-3 rounded-full bg-blue-600" aria-hidden="true" />
+          <span className="text-warm-600">▲ Innvermið (+ΔH)</span>
         </div>
         {targetY !== null && (
           <div className="flex items-center gap-1 whitespace-nowrap">
-            <div className="w-3 h-0.5 bg-yellow-500" style={{ width: '12px' }} />
-            <span className="text-warm-400">Markmið</span>
+            <div className="w-3 h-0.5 bg-amber-700" style={{ width: '12px' }} />
+            <span className="text-warm-600">Markmið</span>
           </div>
         )}
       </div>
 
       {/* Hess's Law reminder */}
       {steps.length > 0 && !dense && (
-        <div className="mt-3 text-center text-xs text-warm-400">
+        <div className="mt-3 text-center text-xs text-warm-600">
           💡 Lögmál Hess: Heildarorkubreytingin er sú sama óháð leiðinni
         </div>
       )}
