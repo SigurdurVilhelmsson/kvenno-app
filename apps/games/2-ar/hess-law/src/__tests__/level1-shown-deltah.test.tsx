@@ -99,16 +99,16 @@ describe('hess-law level 1: the ΔH a question asks for', () => {
  * out, picker button included, until the answer is checked.
  */
 describe('hess-law level 1: the state-path panel under challenge 5', () => {
-  const CO2_EXAMPLE = 'Myndun CO₂';
+  const CO2_EXAMPLE = 'CO₂';
   /** The panel, found by its heading: the card's own options also say -111. */
   const panel = (page: ReturnType<typeof within>) =>
-    page.getByText(/Ástandsfall: Mismunandi leiðir/).closest('.mt-6') as HTMLElement;
+    page.getByRole('region', { name: 'Ástandsfall: tvær leiðir, sama ΔH' });
 
   it('leaves out the example that prints the answer until it is checked', () => {
     const { page } = openChallenge(5);
     expect(page.queryByRole('button', { name: CO2_EXAMPLE })).toBeNull();
     expect(panel(page).textContent).not.toMatch(/−111\b|−110,5/);
-    expect(page.getByRole('button', { name: 'Myndun H₂O' })).toBeTruthy();
+    expect(page.getByRole('button', { name: 'H₂O(l)' })).toBeTruthy();
 
     // A first wrong try leaves it out still.
     answer(page, '+111 kJ');

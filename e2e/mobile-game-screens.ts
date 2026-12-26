@@ -7448,11 +7448,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 1 — ástandsfall',
-      steps: [
-        ...HESS_LEVEL1_OPEN,
-        { clickRole: ['button', 'Myndun NH₃'] },
-        { clickRole: ['switch', 'Sýna saman'] },
-      ],
+      steps: [...HESS_LEVEL1_OPEN, { clickRole: ['button', 'NH₃'] }],
     },
     {
       name: 'Stig 1 — niðurstaða',

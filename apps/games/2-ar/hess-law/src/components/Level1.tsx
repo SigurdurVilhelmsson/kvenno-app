@@ -627,7 +627,6 @@ export function Level1({ onComplete, onBack, only }: Level1Props) {
           <StatePathComparison
             // Remounted when the withheld example changes, so it cannot stay selected.
             key={withheldExample ?? 'all'}
-            compact={true}
             withheldExampleIds={withheldExample ? [withheldExample] : []}
           />
         </div>

@@ -56,6 +56,12 @@ export const FORMATION_ENTHALPY: Record<string, number> = {
   'S(s)': 0,
   'Zn(s)': 0,
 
+  // A lone atom is not its element's standard state either: these are what it takes to break
+  // the bonds of N₂ and H₂, per mole of atoms. Read on 2026-12-26 from Appendix G of the
+  // English original (OpenStax Chemistry 2e), the table `m68865` translates.
+  'H(g)': 217.97,
+  'N(g)': 472.704,
+
   // Diamond is not carbon's standard state, so it is not zero. The phase key
   // carries the allotrope, as the book's row does: `C(s) (demantur)`.
   'C(s, demantur)': 1.89,
