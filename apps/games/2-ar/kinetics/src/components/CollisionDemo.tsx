@@ -131,14 +131,6 @@ export function CollisionDemo({
     }
   }, []);
 
-  // Calculate effective activation energy region
-  const energyThresholdY = useMemo(() => {
-    // Higher activation energy = smaller "hot zone" at top
-    const baseHeight = 200;
-    const threshold = Math.max(10, Math.min(150, (activationEnergy / 100) * baseHeight));
-    return threshold;
-  }, [activationEnergy]);
-
   return (
     <div
       ref={containerRef}
@@ -153,25 +145,14 @@ export function CollisionDemo({
               shift "Hvörf" beside it and the mask covers the same box in every run. Any wider
               and the counters wrap under the title on desktop. */}
           <span className="text-amber-700 whitespace-nowrap tabular-nums" data-live>
-            Árekstrar/sek: <span className="inline-block w-[3ch] text-right">{collisionRate}</span>
+            Árekstrar á sekúndu:{' '}
+            <span className="inline-block w-[3ch] text-right">{collisionRate}</span>
           </span>
           <span className="text-green-700 whitespace-nowrap">Hvörf: {productCount}</span>
         </div>
       </div>
 
-      <div className="relative flex justify-center">
-        {/* Activation energy region indicator */}
-        <div
-          className="absolute top-0 left-0 right-0 bg-red-500/10 border-b-2 border-red-500/40 z-10 pointer-events-none"
-          style={{ height: `${(energyThresholdY / baseHeight) * 100}%` }}
-        >
-          {showLabels && (
-            <div className="absolute bottom-1 right-2 text-xs font-medium text-red-700">
-              Ea = {activationEnergy} kJ/mól
-            </div>
-          )}
-        </div>
-
+      <div className="flex justify-center">
         {/* Both sliders start the particles over, so every setting is seen from fifteen of
             each. The simulation does that itself for the temperature; for Ea the key does.
             Without it a student who had let everything react at a low Ea would raise it and
@@ -200,6 +181,7 @@ export function CollisionDemo({
           temperature={temperature}
           running={true}
           showLabels={showLabels}
+          showLegend={false}
           onCollisionCount={handleCollisionCount}
           onParticleCountChange={handleParticleCounts}
           ariaLabel="Árekstrarhermun: agnir A og B hvarfast í myndefni AB þegar árekstur hefur næga orku (E ≥ Ea)"
@@ -210,11 +192,11 @@ export function CollisionDemo({
       <div className="mt-3 flex flex-wrap gap-3 text-xs">
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded-full" style={{ background: ballCss('#f97316') }} />
-          <span className="text-warm-700 font-medium">● Hvarfefni A</span>
+          <span className="text-warm-700 font-medium">Hvarfefni A</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3" style={{ background: ballCss('#3b82f6') }} />
-          <span className="text-warm-700 font-medium">■ Hvarfefni B</span>
+          <span className="text-warm-700 font-medium">Hvarfefni B</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div
@@ -224,14 +206,14 @@ export function CollisionDemo({
               clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)',
             }}
           />
-          <span className="text-warm-700 font-medium">◆ Myndefni AB</span>
+          <span className="text-warm-700 font-medium">Myndefni AB</span>
         </div>
       </div>
 
       {/* Info text */}
       {captions && (
         <div className="mt-2 text-xs text-warm-600 text-center" data-demo-caption>
-          Agnir þurfa næga orku (E ≥ Ea) og rétta stefnu til að hvarfast
+          Hvarf verður aðeins þegar agnir rekast saman með næga orku (E ≥ Ea) og rétta stefnu.
         </div>
       )}
       <div className="mt-2 text-xs text-warm-600 text-center">{COLLISION_SCALE_NOTE}</div>

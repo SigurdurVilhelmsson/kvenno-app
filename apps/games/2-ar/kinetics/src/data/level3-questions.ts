@@ -39,7 +39,7 @@ export const challenges: MechanismChallenge[] = [
         id: 'a',
         text: 'F (flúoratóm)',
         correct: true,
-        explanation: 'F myndast í skrefi 1 og eyðist í skrefi 2 - klassískt milliefni!',
+        explanation: 'F myndast í skrefi 1 og eyðist í skrefi 2, svo það er milliefni.',
       },
       {
         id: 'b',
@@ -75,13 +75,14 @@ export const challenges: MechanismChallenge[] = [
         id: 'a',
         text: 'Skref 2 (hægt)',
         correct: true,
-        explanation: 'Hægasta skrefið er alltaf hraðatakmarkandi - það er "flöskuhálsinn".',
+        explanation:
+          'Hægasta skrefið er hraðatakmarkandi: ekkert skref á eftir því getur gengið hraðar en það.',
       },
       {
         id: 'b',
         text: 'Skref 1 (hratt jafnvægi)',
         correct: false,
-        explanation: 'Hröð skref bíða eftir hægari skrefum.',
+        explanation: 'Þetta skref er hratt, svo það tefur ekki hvarfið.',
       },
       {
         id: 'c',
@@ -117,13 +118,13 @@ export const challenges: MechanismChallenge[] = [
         text: 'hraði = k[NO]²[Br₂]',
         correct: true,
         explanation:
-          "Skref 2 er hægt, en NOBr₂ er milliefni. Setjum jafnvægi frá skrefi 1 inn → [NOBr₂] = K[NO][Br₂], svo hraði = k'[NO][Br₂][NO] = k[NO]²[Br₂].",
+          'Skref 2 er hægt, svo hraði = k₂[NOBr₂][NO]. NOBr₂ er milliefni. Jafnvægið í skrefi 1 gefur [NOBr₂] = K[NO][Br₂]. Sett inn: hraði = k₂K[NO]²[Br₂], og fastarnir tveir eru skrifaðir sem einn, k = k₂K.',
       },
       {
         id: 'b',
         text: 'hraði = k[NO][Br₂]',
         correct: false,
-        explanation: 'Þetta vantar annan NO þátt frá skrefi 2.',
+        explanation: 'Hér vantar NO úr skrefi 2. NO kemur fyrir í báðum skrefunum.',
       },
       {
         id: 'c',
@@ -136,21 +137,21 @@ export const challenges: MechanismChallenge[] = [
         id: 'd',
         text: 'hraði = k[Br₂]',
         correct: false,
-        explanation: 'Þetta tekur ekki tillit til NO styrks.',
+        explanation: 'Hér vantar styrk NO, sem tekur þátt í báðum skrefunum.',
       },
     ],
-    hint: 'Milliefni má ekki vera í hraðalögmáli - notaðu jafnvægið til að losna við það',
+    hint: 'Milliefni má ekki vera í hraðalögmálinu. Notaðu jafnvægið í skrefi 1 til að losna við það.',
     conceptExplanation:
-      'Þegar milliefni er í hraðatakmarkandi skrefi, notum við jafnvægislíkinguna til að skipta því út fyrir upprunalegu hvarfefnin.',
+      'Þegar milliefni er í hraðatakmarkandi skrefi er styrkur þess skrifaður með styrk hvarfefnanna, út frá jafnvæginu á undan.',
   },
   {
     id: 4,
     title: 'Hvatar í hvarfgangi',
-    description: 'Hvatar lækka virkjunarorku en breytast ekki sjálfir.',
-    overallReaction: '2H₂O₂ → 2H₂O + O₂ (hvataður af I⁻)',
+    description: 'Hvati tekur þátt í hvarfinu en er óbreyttur í lok þess.',
+    overallReaction: '2H₂O₂ → 2H₂O + O₂',
     mechanism: [
-      { equation: 'H₂O₂ + I⁻ → H₂O + IO⁻', type: 'slow', label: 'Skref 1' },
-      { equation: 'H₂O₂ + IO⁻ → H₂O + O₂ + I⁻', type: 'fast', label: 'Skref 2' },
+      { equation: 'H₂O₂ + I⁻ → H₂O + IO⁻', type: 'slow', label: 'Skref 1 (hægt)' },
+      { equation: 'H₂O₂ + IO⁻ → H₂O + O₂ + I⁻', type: 'fast', label: 'Skref 2 (hratt)' },
     ],
     question: 'Hvaða efni er hvatinn í þessu hvarfi?',
     type: 'identify_catalyst',
@@ -159,20 +160,20 @@ export const challenges: MechanismChallenge[] = [
         id: 'a',
         text: 'I⁻ (joðíð)',
         correct: true,
-        explanation: 'I⁻ eyðist í skrefi 1 og myndast aftur í skrefi 2 - klassískt hvataeinkenni!',
+        explanation: 'I⁻ eyðist í skrefi 1 og myndast aftur í skrefi 2, svo það er hvatinn.',
       },
       {
         id: 'b',
         text: 'IO⁻',
         correct: false,
-        explanation: 'IO⁻ er milliefni (myndast og eyðist), ekki hvati.',
+        explanation: 'IO⁻ myndast fyrst og eyðist svo, svo það er milliefni.',
       },
       { id: 'c', text: 'H₂O₂', correct: false, explanation: 'H₂O₂ er hvarfefni sem eyðist.' },
       { id: 'd', text: 'O₂', correct: false, explanation: 'O₂ er myndefni hvarfsins.' },
     ],
-    hint: 'Hvati birtist bæði sem hvarfefni og myndefni í heildarferlinu',
+    hint: 'Hvati er til staðar frá byrjun. Milliefni verður til á leiðinni.',
     conceptExplanation:
-      'Hvati tekur þátt í hvörfum en myndast aftur. Í hvarfgangi sést þetta þar sem hvatinn eyðist í einu skrefi og myndast í öðru.',
+      'Hvati eyðist í einu skrefi og myndast aftur í síðara skrefi. Milliefni fer öfuga leið: það myndast fyrst og eyðist svo. Hvorugt er í heildarjöfnunni.',
   },
   {
     id: 5,
@@ -189,22 +190,22 @@ export const challenges: MechanismChallenge[] = [
     options: [
       {
         id: 'a',
-        text: 'hraði = k[CHCl₃][Cl₂]^½',
+        text: 'hraði = k[CHCl₃]√[Cl₂]',
         correct: true,
         explanation:
-          "Skref 2 er hægt: hraði = k'[Cl][CHCl₃]. Frá jafnvægi skrefs 1: [Cl] = √(K[Cl₂]). Þannig: hraði = k[CHCl₃][Cl₂]^½.",
+          'Skref 2 er hægt, svo hraði = k₂[Cl][CHCl₃]. Jafnvægið í skrefi 1 er K = [Cl]²/[Cl₂], svo [Cl] = √(K[Cl₂]). Sett inn: hraði = k[CHCl₃]√[Cl₂], þar sem k = k₂√K.',
       },
       {
         id: 'b',
         text: 'hraði = k[Cl₂][CHCl₃]',
         correct: false,
-        explanation: 'Þetta væri rétt ef skref 2 notaði Cl₂ beint.',
+        explanation: 'Þetta væri rétt ef Cl₂-sameind tæki sjálf þátt í skrefi 2, en þar er það Cl.',
       },
       {
         id: 'c',
         text: 'hraði = k[Cl][CHCl₃]',
         correct: false,
-        explanation: 'Cl er milliefni - ekki má vera í lokahraðalögmáli.',
+        explanation: 'Cl er milliefni og má ekki vera í hraðalögmálinu.',
       },
       {
         id: 'd',
@@ -213,14 +214,14 @@ export const challenges: MechanismChallenge[] = [
         explanation: 'CHCl₃ tekur þátt í hraðatakmarkandi skrefi.',
       },
     ],
-    hint: 'Jafnvægi Cl₂ ⇌ 2Cl gefur [Cl] = √(K[Cl₂])',
+    hint: 'Jafnvægið Cl₂ ⇌ 2Cl gefur [Cl] = √(K[Cl₂])',
     conceptExplanation:
-      'Þegar milliefni (Cl) er í hraðatakmarkandi skrefi og kemur frá jafnvægi, þá kemur brotveldi (½) í hraðalögmálið.',
+      'Ein Cl₂-sameind gefur tvö Cl, svo [Cl] vex með kvaðratrótinni af [Cl₂]. Þess vegna er hvarfið af stigi ½ með tilliti til Cl₂.',
   },
   {
     id: 6,
     title: 'Greina hvarfgang',
-    description: 'Samræmdu hvarfgang og hraðalögmál.',
+    description: 'Hér eru skrefin þrjú og milliefnin geta verið fleiri en eitt.',
     overallReaction: '2N₂O₅ → 4NO₂ + O₂',
     mechanism: [
       { equation: 'N₂O₅ ⇌ NO₂ + NO₃', type: 'equilibrium', label: 'Skref 1 (hratt jafnvægi)' },
@@ -241,7 +242,7 @@ export const challenges: MechanismChallenge[] = [
         id: 'b',
         text: 'Aðeins NO₃',
         correct: false,
-        explanation: 'NO myndast líka tímabundið innan hvarfgangsins.',
+        explanation: 'NO₃ er milliefni, en það er ekki eina efnið sem myndast og eyðist.',
       },
       {
         id: 'c',
@@ -249,11 +250,16 @@ export const challenges: MechanismChallenge[] = [
         correct: false,
         explanation: 'NO₂ er lokaafurð, ekki milliefni.',
       },
-      { id: 'd', text: 'Aðeins NO', correct: false, explanation: 'NO₃ er einnig milliefni.' },
+      {
+        id: 'd',
+        text: 'Aðeins NO',
+        correct: false,
+        explanation: 'NO er milliefni, en það er ekki eina efnið sem myndast og eyðist.',
+      },
     ],
     hint: 'Leitaðu að efnum sem myndast og eyðast innan hvarfgangsins',
     conceptExplanation:
-      'Í flóknum hvarfgöngum geta verið mörg milliefni. Þau eru öll efni sem myndast og eyðast innan ferlisins.',
+      'Hvarfgangur með mörgum skrefum getur haft fleiri en eitt milliefni. Hvert þeirra myndast í einu skrefi og eyðist í síðara skrefi.',
   },
   {
     id: 7,

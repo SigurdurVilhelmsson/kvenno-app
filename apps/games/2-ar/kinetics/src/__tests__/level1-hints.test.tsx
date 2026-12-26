@@ -142,7 +142,7 @@ describe('Stig 1: a demo caption that states the answer waits for the last verdi
       .filter((challenge) => all.some((text) => ANSWER_SAYS[challenge.id].test(text)))
       .map((challenge) => challenge.id);
     expect(answered).toEqual(Object.keys(CAPTIONS_STATE_ANSWER).map(Number));
-    expect(ui.getByText('Gagnvirk hermun')).toBeTruthy();
+    expect(ui.getByText('Kannaðu sjálf/ur')).toBeTruthy();
   });
 
   it('keeps every other caption while one demo\u2019s are held back', () => {

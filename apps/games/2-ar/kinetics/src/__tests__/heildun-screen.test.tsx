@@ -61,12 +61,13 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
 
   it('keeps the first-order half-life fixed as [A]₀ moves, and no other', () => {
     render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);
-    const reading = () => screen.getByText(/^k = /).textContent;
+    /** The first half's time: `Úr 1,000 M í 0,500 M: 6,93 s`, without the concentrations. */
+    const reading = () => document.querySelector('[data-half-lives] strong')!.textContent;
     const slider = screen.getByLabelText(/Upphafsstyrkur/);
     const first = reading();
     fireEvent.change(slider, { target: { value: '2' } });
     expect(reading()).toBe(first);
-    fireEvent.click(screen.getByRole('button', { name: 'Annars stigs' }));
+    fireEvent.click(screen.getByRole('button', { name: '2. stig' }));
     const second = reading();
     fireEvent.change(slider, { target: { value: '0.5' } });
     expect(reading()).not.toBe(second);
@@ -170,7 +171,7 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
     start();
     fireEvent.change(screen.getByLabelText(/^Svar í/), { target: { value: '3' } });
     check();
-    expect(screen.getByText(/^Fyrsta stigs: ln\(\[A\]\/\[A\]₀\) = −kt/)).toBeTruthy();
+    expect(document.body.textContent).toContain('Fyrsta stigs: ln([A]/[A]₀) = −kt');
     expect(document.body.textContent).not.toContain('175');
   });
 

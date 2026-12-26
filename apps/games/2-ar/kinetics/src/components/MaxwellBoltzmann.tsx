@@ -461,11 +461,8 @@ export function MaxwellBoltzmann({
         <div className="flex items-center gap-2">
           <div className="w-4 h-3 rounded" style={{ backgroundColor: '#16a34a', opacity: 0.5 }} />
           <span className="text-green-700 text-sm font-semibold">
-            {percentAboveEa} % sameinda með E ≥ Ea
+            {percentAboveEa} % sameinda hafa næga orku (E ≥ Ea)
           </span>
-        </div>
-        <div className="text-xs text-warm-600 whitespace-nowrap">
-          Ea = {activationEnergy} kJ/mól
         </div>
       </div>
 
@@ -480,7 +477,7 @@ export function MaxwellBoltzmann({
       {/* Educational note */}
       {captions && (
         <div className="mt-2 text-xs text-warm-600 text-center" data-demo-caption>
-          Hærra hitastig → fleiri sameindir með nóga orku
+          Við hærra hitastig hafa fleiri sameindir næga orku.
         </div>
       )}
     </div>

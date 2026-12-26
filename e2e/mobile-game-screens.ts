@@ -8131,23 +8131,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — hvataáhrif',
-      steps: [
-        {
-          clickRole: ['button', 'Stig 1: Hraðahugtök'],
-        },
-        {
-          clickRole: ['button', 'Byrja'],
-        },
-        {
-          clickRole: ['button', 'Sýna hreyfingu'],
-        },
-        {
-          wait: 400,
-        },
-      ],
-    },
-    {
       name: 'Stig 2 — kynning',
       steps: [
         {

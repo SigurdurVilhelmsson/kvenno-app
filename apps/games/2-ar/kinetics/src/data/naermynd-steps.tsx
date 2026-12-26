@@ -56,12 +56,12 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Vinstra megin brotnar vetnisperoxíð niður, eins og í bókinni: 2H₂O₂ → 2H₂O + O₂. Það er
-          fyrsta stigs hvarf og styrkurinn byrjar í {M(firstOrderAt(0).concentration)}.
+          Vinstra megin brotnar vetnisperoxíð niður: 2H₂O₂ → 2H₂O + O₂. Það er fyrsta stigs hvarf og
+          styrkurinn byrjar í {M(firstOrderAt(0).concentration)}.
         </p>
         <p>
-          Hægra megin er hugsað hvarf af núllta stigi, valið svo að það byrji eins og hafi sama
-          fyrsta helmingunartíma. Hver ögn stendur fyrir 1/32 af upphafsstyrknum.
+          Hægra megin er ímyndað efni, A, sem hvarfast eftir núllta stigi. Upphafsstyrkurinn er sá
+          sami og fyrsti helmingunartíminn líka.
         </p>
       </>
     ),
