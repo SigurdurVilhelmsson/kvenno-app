@@ -157,8 +157,9 @@ The production server is a Linode instance running Ubuntu 24.04.
 ### Deploy
 
 ```bash
-./scripts/deploy.sh           # Build (pnpm build), then deploy to production
-./scripts/deploy.sh --dry-run # Build, then preview changes without deploying
+./scripts/deploy.sh           # Newest main, install, build, then deploy to production
+./scripts/deploy.sh --dry-run # The same, but only show what would be copied
+./scripts/deploy.sh --as-is   # Deploy this checkout as it stands, without getting main
 ```
 
 The deploy script:

@@ -51,22 +51,35 @@ Skip flags for faster iteration: `--skip-landing`, `--skip-games`,
 ### Manual (primary path today)
 
 ```bash
-./scripts/deploy.sh           # Build (pnpm build), then deploy to production
-./scripts/deploy.sh --dry-run # Build, then preview without changes
+./scripts/deploy.sh           # Newest main, install, build, then deploy to production
+./scripts/deploy.sh --dry-run # The same, but only show what would be copied
+./scripts/deploy.sh --as-is   # Deploy this checkout as it stands, without getting main
 ```
 
-The script:
+There is nothing to do first: no `git pull` and no `pnpm install`. The script:
 
-1. Rsyncs `dist/` → `/var/www/kvenno.app/` (with `--delete`)
-2. Builds a standalone backend bundle via `pnpm --filter kvenno-server deploy --prod`
+1. Gets the newest `main` from GitHub, and goes on with the copy of itself that
+   came with it. It stops, before anything is built or copied, if the checkout is
+   on another branch, has changes that are not committed, or holds a commit that is
+   not in `main` on GitHub. `--as-is` skips this step and ships what is checked out
+2. Runs `pnpm install --frozen-lockfile`, so the versions are the ones CI tested
+3. Runs `pnpm build`
+4. Builds a standalone backend bundle via `pnpm --filter kvenno-server deploy --prod`
    (compiled `dist/` + resolved production `node_modules`, no workspace context
-   needed on the host)
-3. Refuses to continue if that bundle has no `dist/index.js`
-4. Rsyncs the bundle → `/opt/kvenno-server/` (with `--delete`, preserving `.env`)
-5. Restarts the systemd service
-6. Sets permissions (`www-data:www-data`, 755)
-7. Health-checks the backend and fails loudly with recent journal logs if it
+   needed on the host), and refuses to continue if it has no `dist/index.js`
+5. Rsyncs `dist/` → `/var/www/kvenno.app/` (with `--delete`)
+6. Rsyncs the bundle → `/opt/kvenno-server/` (with `--delete`, preserving `.env`)
+7. Restarts the systemd service
+8. Health-checks the backend and fails loudly with recent journal logs if it
    did not come back up
+
+It ends by naming the commit it deployed. `--dry-run` does steps 1 to 4 for real and
+changes nothing on the server.
+
+> **Why it gets `main` itself.** Until 2026-12-26 it shipped whatever was checked out.
+> That day a deploy from a checkout nobody had pulled put the day before's version up
+> again: it built, passed the health check and said it was complete.
+> `scripts/__tests__/deploy.test.ts` holds the script to the steps above.
 
 ### Automated — removed 2026-09-19
 
