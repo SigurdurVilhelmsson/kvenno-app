@@ -107,8 +107,8 @@ export function checkAnswer(userAnswer: number, correctAnswer: number): boolean 
 }
 
 /**
- * Calculate delta H rxn from reactant and product formation enthalpies.
- * ΔH°rxn = Σ(n × ΔH°f products) - Σ(n × ΔH°f reactants)
+ * Calculate a reaction's ΔH° from reactant and product formation enthalpies.
+ * ΔH° = Σ(n × ΔH°f products) - Σ(n × ΔH°f reactants)
  */
 export function calculateDeltaHrxn(products: CompoundEntry[], reactants: CompoundEntry[]): number {
   const productsSum = products.reduce((sum, p) => sum + p.coefficient * p.deltaHf, 0);

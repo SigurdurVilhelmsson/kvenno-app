@@ -235,7 +235,7 @@ describe('Stig 3: a typed number', () => {
     const { container, ui } = start();
     answerLevel3(ui, 'mínus átta');
     expect(container.querySelector('.feedback-panel')).toBeNull();
-    expect(container.textContent).toContain('Skrifaðu svarið sem tölu í kJ/mól');
+    expect(container.textContent).toContain('Skrifaðu svarið sem tölu í kJ');
     // Both tries are still there.
     answerLevel3(ui, '1');
     expect(ui.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();

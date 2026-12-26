@@ -9062,7 +9062,7 @@ for confusion or misunderstanding? Is the interface consistent so everything "me
 each game?" He approved the plan the same day. The five questions and the table of what each word,
 colour, icon and sign means are in `docs/game-ux-standard.md`. One block here per game.
 
-**Which games are done:** Stilla efnajöfnur, Einingagreining. The menus are done in all 26.
+**Which games are done:** Stilla efnajöfnur, Einingagreining, Lögmál Hess. The menus are done in all 26.
 
 **The same in every game**
 
@@ -9082,6 +9082,8 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
       as Kanna's, and one place too (`InfoBox.tsx`). The games take it one by one.
 - [ ] **A coefficient stands right before its formula** (`2H₂O`), as the book writes it. Some games
       had a space there, and Stilla efnajöfnur had both.
+- [ ] **A result on a menu card is green only when all of it was right,** or `Lokið`. `4 af 6 rétt` is
+      grey, and `0 af 6 rétt` has no tick. It was green with a tick, which reads as passed.
 
 **Stilla efnajöfnur (`1-ar/stilla-efnajofnur`)**, wording drafted by Claude
 
@@ -9098,7 +9100,7 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
 - [ ] **Stig 3's card:** `Brunajöfnur og aðrar jöfnur sem þarf að stilla í fleiri skrefum. Notaðu lægstu heilu tölurnar sem ganga upp.`
 - [ ] **Four hints** (`data/reactions.ts`): `O₂ hefur 2 súrefnisatóm, svo þú þarft 2 CaO til að stilla.`,
       `Teldu vetni: hægra megin er H bæði í LiOH og í H₂.`,
-      `Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju Cl₂ eru 2.` and
+      `Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju HCl er aðeins 1.` and
       `Teldu atómin beggja megin áður en þú breytir nokkrum stuðli.`
 - [ ] **The common mistakes** now take their example from the equation on the screen:
       `Allir stuðlarnir eru enn 1. Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: í 3CaO eru 3 Ca og 3 O.` and
@@ -9147,6 +9149,47 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
       `Hvað sýna örvarnar?` and the key `Hver blár punktur er ör. Miðjan er rétta gildið.`
 - [ ] **Hitastig:** `Kaldur vetrardagur í Síberíu` over 233,15 K, where it said that the scales meet, and
       `Kvarðarnir þrír hafa ekki sama núllpunkt, svo hér dugar ekki að margfalda með stuðli.`
+
+**Lögmál Hess (`2-ar/hess-law`)**, wording drafted by Claude. The panel under Stig 1 is in C35.
+
+- [ ] **Units and signs, everywhere:** ΔH of an equation as it is written is in kJ, and kJ/mól is for
+      one mole of a substance. `ΔH°rxn` is `ΔH°`, as in the book. Útvermið is red and points down,
+      innvermið blue and up.
+- [ ] **Stig 1's teaching page,** `Leiðin skiptir ekki máli`. Two boxes: `Ástandsfall` (`Kolefni getur brunnið beint í CO₂. Það getur líka brunnið fyrst í CO og svo í CO₂. ΔH er það sama á báðum leiðum, af því að þær byrja og enda á sömu efnum. …`)
+      and `Mundu` with the two rules and
+      `ΔH í kJ á við jöfnuna eins og hún er skrifuð, með stuðlunum sem í henni standa.`
+- [ ] **Stig 1's items** are named `Formerkið á ΔH`, `Jöfnu snúið við`, `Jafna margfölduð`,
+      `Hvort tveggja í einu`, `Þrjú skref` (`data/challenges.ts`), with their sentences reworded. The
+      common mistakes name the mistake, for example
+      `Að halda formerkinu þegar jöfnunni er snúið við. Talan er sú sama en orkan fer í hina áttina.`
+      (`MISCONCEPTIONS` in `Level1.tsx`).
+- [ ] **Stig 2:** each equation has a number, and the drawing `ΔH skref fyrir skref` uses it. Its axis is
+      `Heildar-ΔH (kJ)`, its first point `Byrjun`, and the key says `Útvermið: ΔH er neikvætt` and
+      `Innvermið: ΔH er jákvætt`. The puzzles have new names and first sentences (`data/puzzles.ts`):
+      `Finndu ΔH þegar …`. Puzzle 3 says
+      `Héðan í frá sést samanlagða jafnan ekki fyrr en þú ýtir á Athuga. Leggðu jöfnurnar saman á blaði á meðan, eins og á prófi.`
+- [ ] **Stig 3's teaching page,** `ΔH reiknað úr myndunarvermi`, says what °, f, Σ and n mean:
+      `Hringurinn ° merkir staðalástand, 25 °C og 1 atm (einnar loftþyngdar þrýsting), og litla f stendur fyrir myndun (formation á ensku).`,
+      `Σ merkir að leggja saman öll myndefnin (eða öll hvarfefnin) og n er stuðull efnisins í jöfnunni.`
+      and why the formula holds:
+      `Þess vegna má hugsa sér að hvarfefnin brotni fyrst niður í frumefni og að myndefnin myndist svo úr þeim.`
+- [ ] **Stig 3's items and hints** are reworded (`Level3.tsx`), and the table's button is
+      `Sýna töflu yfir myndunarvermi`. Lykilatriði says
+      `Neikvætt ΔH°f: efnið er orkulægra en frumefnin sem það myndast úr.`, where it said that such a
+      substance is stable.
+- [ ] **Varmamælingar og tengjaorka, the teaching page:** three boxes in place of three colours. It says
+      what the two calorimeters are: `Kaffibollavarmamælir er tveir frauðbollar með loki.` and
+      `Sprengivarmamælir er lokað stálhylki í vatni, og efnið er brennt inni í hylkinu. Hylkið er kallað sprengja.`
+      The bar under the metal says `vatnið í upphafi`, `málmurinn í upphafi` and `í lokin`. A solution
+      names its source `Dæmið er úr kennslubókinni: kafli 5, …`.
+- [ ] **The two labs:** `Lokahitinn er mælingin sem er lengst frá upphafshitanum.`,
+      `q er varminn sem lausnin og bikarglasið taka til sín. Það er neikvætt ef þau kólna.`,
+      `Varminn sem lausnin og glasið tóku til sín, q(heild), kom frá upplausninni.`,
+      `Mínus þýðir að mælda talan er minni en sú viðurkennda, þegar formerki ΔH er sleppt.` Tvær leiðir
+      names its reactions when they are weighed: `Hvarf 2, NaOH-lausn og saltsýra`.
+- [ ] **Kanna's last line:** `Verði hvarfið við stöðugan þrýsting, til dæmis í opnu glasi, heitir þessi varmi vermibreyting, ΔH. Á henni hefst Stig 1.`
+- [ ] **The menu:** `Lykilformúlur` in words, `Úr myndunarvermi: ΔH° = summa n·ΔH°f myndefna − summa n·ΔH°f hvarfefna, þar sem n er stuðull efnisins`
+      (the old one left the coefficients out), and the paragraph under it.
 
 ## D. Work that needs no ruling
 

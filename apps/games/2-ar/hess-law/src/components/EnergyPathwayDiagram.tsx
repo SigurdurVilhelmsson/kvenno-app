@@ -1,20 +1,27 @@
-import { type ReactNode, useMemo, useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 import { printDecimal } from '@shared/utils';
 
 import { kjLabel } from '../utils/kj-label';
 
-interface EnergyStep {
+/** A step's direction has one colour in every game: útvermið red and down, innvermið blue and up. */
+const DOWN = '#dc2626';
+const UP = '#2563eb';
+const LEVEL = '#57534e';
+const RIGHT = '#15803d';
+
+export interface PathwayStep {
+  /** The equation as set on its card, for the drawing's text alternative. */
   label: string;
   deltaH: number;
-  cumulativeH: number;
-  color: string;
+  /** The number on the equation's card, which the drawing's point carries too. */
+  number: number;
 }
 
 interface EnergyPathwayDiagramProps {
-  /** Selected equations with their current deltaH values */
-  steps: { label: string; deltaH: number }[];
+  /** The chosen equations with their ΔH as set, in the order of the cards. */
+  steps: PathwayStep[];
   /**
    * Target ΔH to reach, drawn as the `Markmið` line, or null to leave it out. Stig 2 passes
    * null until the answer is checked: the card asks the student to find this value, and a
@@ -36,11 +43,26 @@ interface EnergyPathwayDiagramProps {
   aside?: ReactNode;
 }
 
+/** Room for a step's ΔH beside its arrow, in the drawing's units. */
+const LABEL_ROOM = 72;
+
+/** Three to six round marks over the range: 0, −200, −400. */
+export function axisTicks(min: number, max: number): number[] {
+  const rough = (max - min) / 6;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 5, 10].map((n) => n * power).find((n) => n >= rough) ?? 10 * power;
+  const ticks: number[] = [];
+  for (let t = Math.ceil(min / step) * step; t <= max; t += step) ticks.push(t === 0 ? 0 : t);
+  return ticks;
+}
+
 /**
- * EnergyPathwayDiagram - Visual "staircase" showing cumulative ΔH
+ * The chosen equations added one after another: each is an arrow from the running ΔH before it
+ * to the running ΔH after it, so the last level is their sum whatever the order.
  *
- * Demonstrates Hess's Law by showing how individual reaction steps
- * combine to reach the same final energy change regardless of path.
+ * Each point has its card's number, and the axis gives the running ΔH. Until 2026-12-26 the
+ * whole staircase was one blue line, down steps too, beside a key that says blue is innvermið,
+ * and each point had a `Σ = …` that nothing explained.
  */
 export function EnergyPathwayDiagram({
   steps,
@@ -50,10 +72,8 @@ export function EnergyPathwayDiagram({
   dense = false,
   aside,
 }: EnergyPathwayDiagramProps) {
-  // The staircase is laid out 400 units wide. Where its box is narrower (a phone, about 270 px)
-  // it is laid out at the box's own width instead of being scaled down, which would shrink its
-  // labels to 5 px. There is then no room beside each step for its ΔH and running Σ, so the
-  // steps are numbered on the drawing and their values listed underneath, in the same order.
+  // Laid out 400 units wide, or at the box's own width where that is narrower (a phone, about
+  // 270 px) instead of scaled down, which would shrink its labels to 5 px.
   const svgWrapRef = useRef<HTMLDivElement>(null);
   const containerWidth = useContainerWidth(svgWrapRef);
   const narrow = containerWidth !== null && containerWidth < 400;
@@ -63,87 +83,42 @@ export function EnergyPathwayDiagram({
       ? Math.floor(containerWidth)
       : 400;
   const height = narrow ? Math.min(preferredHeight, 240) : preferredHeight;
-  const startX = narrow ? 40 : 50;
+  const axisX = 56;
+  const startX = axisX + 26;
+  const stepWidth = (width - startX - 6) / (steps.length + 1);
+  // Where an arrow has no room for its ΔH beside it, the values are listed underneath.
+  const labelled = stepWidth >= LABEL_ROOM;
 
-  // Calculate cumulative energy at each step
-  const energySteps: EnergyStep[] = useMemo(() => {
-    let cumulative = 0;
-    return steps.map((step) => {
-      cumulative += step.deltaH;
-      return {
-        label: step.label,
-        deltaH: step.deltaH,
-        cumulativeH: cumulative,
-        color: step.deltaH < 0 ? '#dc2626' : '#2563eb', // red for exothermic, blue for endothermic
-      };
-    });
-  }, [steps]);
-
-  // Find the range for scaling
-  const allValues = [
+  let running = 0;
+  const points = steps.map((step) => {
+    const before = running;
+    running += step.deltaH;
+    return { ...step, before, after: running, colour: step.deltaH < 0 ? DOWN : UP };
+  });
+  const values = [
     0,
+    ...points.map((p) => p.after),
     ...(targetDeltaH === null ? [] : [targetDeltaH]),
-    ...energySteps.map((s) => s.cumulativeH),
   ];
-  const minEnergy = Math.min(...allValues) - 50;
-  const maxEnergy = Math.max(...allValues) + 50;
-  const range = maxEnergy - minEnergy;
+  const spread = Math.max(...values) - Math.min(...values);
+  const min = Math.min(...values) - (spread * 0.12 || 1);
+  const max = Math.max(...values) + (spread * 0.12 || 1);
+  const top = 22;
+  const bottom = height - 14;
+  const y = (h: number) => top + ((max - h) / (max - min)) * (bottom - top);
+  const levelX = (i: number) => startX + i * stepWidth;
 
-  // Convert energy to Y position (inverted: lower energy = higher position)
-  const energyToY = (energy: number): number => {
-    const normalized = (maxEnergy - energy) / range;
-    return 40 + normalized * (height - 80); // padding top and bottom
-  };
-
-  // Narrow: keep the last point clear of the right-aligned "Markmið" label on the target line.
-  const stepSpan = narrow ? width - startX - 40 : width - 100;
-  const stepWidth = steps.length > 0 ? stepSpan / (steps.length + 1) : stepSpan;
-
-  // Generate path points for the staircase
-  const pathPoints = useMemo(() => {
-    if (steps.length === 0) return '';
-
-    const points: string[] = [];
-    let x = startX;
-    let y = energyToY(0);
-
-    // Start point
-    points.push(`M ${x} ${y}`);
-
-    // Each step
-    energySteps.forEach((step) => {
-      const nextX = x + stepWidth;
-      const nextY = energyToY(step.cumulativeH);
-
-      // Horizontal line to middle
-      points.push(`L ${x + stepWidth / 2} ${y}`);
-      // Vertical line (the energy change)
-      points.push(`L ${x + stepWidth / 2} ${nextY}`);
-      // Horizontal line to next position
-      points.push(`L ${nextX} ${nextY}`);
-
-      x = nextX;
-      y = nextY;
-    });
-
-    return points.join(' ');
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: energyToY and steps.length are derived from existing deps
-  }, [energySteps, stepWidth, height, startX]);
-
-  // Target line position
-  const targetY = targetDeltaH === null ? null : energyToY(targetDeltaH);
-  const finalY =
-    energySteps.length > 0
-      ? energyToY(energySteps[energySteps.length - 1].cumulativeH)
-      : energyToY(0);
+  const summary = [
+    'Heildar-ΔH eftir hverja jöfnu.',
+    ...points.map(
+      (p) => `Jafna ${p.number}: ${kjLabel(p.deltaH)} kJ, samtals ${kjLabel(p.after)} kJ.`
+    ),
+  ].join(' ');
 
   return (
     <div className={`rounded-xl border border-warm-200 bg-white ${dense ? 'p-3' : 'p-3 sm:p-4'}`}>
       <div className={`flex items-center justify-between gap-3 ${dense ? 'mb-1' : 'mb-3'}`}>
-        <h3 className="text-warm-800 font-bold text-sm flex items-center gap-2">
-          <span className="text-lg">📊</span>
-          Orkuferillinn
-        </h3>
+        <h3 className="text-warm-800 font-bold text-sm">ΔH skref fyrir skref</h3>
         {aside}
       </div>
 
@@ -153,280 +128,186 @@ export function EnergyPathwayDiagram({
           viewBox={`0 0 ${width} ${height}`}
           className="overflow-visible"
           role="img"
-          aria-label="Orkuferill sem sýnir orkubreytingar í hvörfum"
+          aria-label={summary}
         >
-          <title>Orkuferill</title>
-          {/* Background grid */}
-          <defs>
-            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e7e2db" strokeWidth="0.5" />
-            </pattern>
-          </defs>
-          <rect width={width} height={height} fill="url(#grid)" />
-
-          {/* Zero energy reference line */}
-          <line
-            x1="30"
-            y1={energyToY(0)}
-            x2={narrow || dense ? width - 4 : width - 20}
-            y2={energyToY(0)}
-            stroke="#8a8178"
-            strokeWidth="1"
-            strokeDasharray="4,4"
-          />
+          {/* The axis: up is more vermi, and the marks are the running ΔH. */}
+          <g stroke="#8a8178" fill="#8a8178">
+            <line x1={axisX} x2={axisX} y1={bottom + 8} y2={top - 8} strokeWidth="1.5" />
+            <path d={`M${axisX - 4} ${top - 8} h8 l-4 -7 z`} stroke="none" />
+          </g>
+          {axisTicks(min, max).map((tick) => (
+            <g key={tick} data-tick>
+              <line
+                x1={axisX - 4}
+                x2={width - 4}
+                y1={y(tick)}
+                y2={y(tick)}
+                stroke={tick === 0 ? '#8a8178' : '#e7e2db'}
+                strokeWidth="1"
+                strokeDasharray={tick === 0 ? '4,4' : undefined}
+              />
+              <text x={axisX - 7} y={y(tick) + 4} fill="#5c534a" fontSize="11" textAnchor="end">
+                {printDecimal(tick)}
+              </text>
+            </g>
+          ))}
           <text
-            x={narrow ? 26 : 10}
-            y={energyToY(0) + 4}
+            x="11"
+            y={(top + bottom) / 2}
             fill="#5c534a"
-            fontSize={narrow || dense ? 12 : 10}
-            textAnchor={narrow ? 'end' : 'start'}
+            fontSize="12"
+            textAnchor="middle"
+            transform={`rotate(-90, 11, ${(top + bottom) / 2})`}
           >
-            0
+            Heildar-ΔH (kJ)
           </text>
 
-          {/* Target energy line */}
-          {targetY !== null && (
-            <>
+          {/* The target's own level, once the puzzle is solved */}
+          {targetDeltaH !== null && (
+            <g data-target-line>
               <line
-                x1="30"
-                y1={targetY}
-                x2={narrow || dense ? width - 4 : width - 20}
-                y2={targetY}
+                x1={axisX}
+                y1={y(targetDeltaH)}
+                x2={width - 4}
+                y2={y(targetDeltaH)}
                 stroke="#b45309"
                 strokeWidth="2"
                 strokeDasharray="6,4"
               />
               <text
-                x={narrow || dense ? width - 4 : width - 18}
-                y={narrow || dense ? targetY - 6 : targetY + 4}
+                x={width - 4}
+                y={y(targetDeltaH) + (points.at(-1)?.colour === DOWN ? 17 : -8)}
                 fill="#b45309"
-                fontSize={narrow || dense ? 12 : 10}
+                fontSize="12"
                 fontWeight="bold"
-                textAnchor={narrow || dense ? 'end' : 'start'}
+                textAnchor="end"
               >
                 Markmið
               </text>
-            </>
+            </g>
           )}
 
-          {/* Energy pathway (animated staircase) */}
-          {steps.length > 0 && (
-            <>
-              {/* Shadow for depth */}
-              <path
-                d={pathPoints}
-                fill="none"
-                stroke="#000"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity="0.08"
-                transform="translate(2, 2)"
+          {/* The levels, from arrow to arrow */}
+          <g stroke={LEVEL} strokeWidth="2.5" strokeLinecap="round">
+            <line x1={startX} x2={levelX(0) + stepWidth / 2} y1={y(0)} y2={y(0)} />
+            {points.map((p, i) => (
+              <line
+                key={p.number}
+                x1={levelX(i) + stepWidth / 2}
+                x2={levelX(i + 1) + (i < points.length - 1 ? stepWidth / 2 : 0)}
+                y1={y(p.after)}
+                y2={y(p.after)}
               />
+            ))}
+          </g>
 
-              {/* Main path */}
-              <path
-                d={pathPoints}
-                fill="none"
-                stroke={isCorrect ? '#15803d' : '#2563eb'}
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="transition-all duration-500"
-                style={{
-                  strokeDasharray: '1000',
-                  strokeDashoffset: '0',
-                  animation: 'drawPath 1s ease-out forwards',
-                }}
-              />
-            </>
-          )}
-
-          {/* Start point */}
-          <circle
-            cx={startX}
-            cy={energyToY(0)}
-            r="8"
-            fill="#15803d"
-            stroke="#fff"
-            strokeWidth="2"
-          />
-          <text
-            x={startX}
-            y={energyToY(0) - 15}
-            fill="#15803d"
-            fontSize={narrow || dense ? 13 : 11}
-            textAnchor="middle"
-            fontWeight="bold"
-          >
-            Byrjun
-          </text>
-
-          {/* Step markers */}
-          {energySteps.map((step, index) => {
-            const x = startX + (index + 1) * stepWidth;
-            const y = energyToY(step.cumulativeH);
-
-            if (narrow) {
-              return (
-                <g key={index}>
-                  <circle cx={x} cy={y} r="9" fill={step.color} stroke="#fff" strokeWidth="2" />
-                  <text
-                    x={x}
-                    y={y + 4}
-                    fill="#fff"
-                    fontSize="11"
-                    textAnchor="middle"
-                    fontWeight="bold"
-                  >
-                    {index + 1}
-                  </text>
-                </g>
-              );
-            }
-
+          {/* One arrow for each equation, down in red or up in blue */}
+          {points.map((p, i) => {
+            const x = levelX(i) + stepWidth / 2;
+            const from = y(p.before);
+            const to = y(p.after);
+            const way = to > from ? 1 : -1;
+            const length = Math.abs(to - from);
+            const head = Math.min(9, length);
+            // Beside a tall arrow the value stands at its middle; beside a short one it clears
+            // the level the arrow ends on.
+            const labelY = length >= 46 ? (from + to) / 2 + 4 : way > 0 ? to - 14 : to + 24;
             return (
-              <g key={index}>
-                {/* Step circle */}
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="6"
-                  fill={step.color}
-                  stroke="#fff"
-                  strokeWidth="2"
-                  className="transition-all duration-300"
+              <g key={p.number} data-step={p.number} data-direction={way > 0 ? 'down' : 'up'}>
+                <line
+                  x1={x}
+                  x2={x}
+                  y1={from}
+                  y2={to - way * head}
+                  stroke={p.colour}
+                  strokeWidth="3"
                 />
-
-                {/* Delta H label: on the riser, or beside it in the dense form, where the
-                    wider steps leave room and the number is not struck through. */}
-                <text
-                  x={dense ? x - stepWidth / 2 + 6 : x - stepWidth / 2}
-                  y={y + (step.deltaH < 0 ? -10 : 20)}
-                  fill={step.color}
-                  fontSize={dense ? 12 : 10}
-                  textAnchor={dense ? 'start' : 'middle'}
-                  fontWeight="bold"
-                >
-                  {kjLabel(step.deltaH)} kJ
-                </text>
-
-                {/* Cumulative label. In the dense form it stands above the point after a step
-                    up, clear of that step's ΔH, which is written under the new level. */}
-                <text
-                  x={x}
-                  y={y + (dense ? (step.deltaH < 0 ? 19 : -12) : 18)}
-                  fill="#5c534a"
-                  fontSize={dense ? 11 : 9}
-                  textAnchor="middle"
-                >
-                  Σ = {printDecimal(Math.round(step.cumulativeH * 10) / 10)}
-                </text>
+                <path d={`M${x - 6} ${to - way * head} h12 l-6 ${way * head} z`} fill={p.colour} />
+                {labelled && (
+                  <text x={x + 9} y={labelY} fill={p.colour} fontSize="12" fontWeight="bold">
+                    {kjLabel(p.deltaH)} kJ
+                  </text>
+                )}
               </g>
             );
           })}
 
-          {/* Final point indicator */}
-          {steps.length > 0 && (
-            <g>
-              <circle
-                cx={startX + steps.length * stepWidth}
-                cy={finalY}
-                r="10"
-                fill={isCorrect ? '#15803d' : '#2563eb'}
-                stroke="#fff"
-                strokeWidth="3"
-                className={isCorrect ? 'animate-pulse' : ''}
-              />
-              {(isCorrect || narrow) && (
+          {/* Where it starts, and where each equation leaves it, numbered as its card */}
+          <circle cx={startX} cy={y(0)} r="5" fill={LEVEL} />
+          <text
+            x={startX}
+            y={y(0) + (points[0]?.colour === UP ? 20 : -11)}
+            fill="#5c534a"
+            fontSize="12"
+            textAnchor="middle"
+          >
+            Byrjun
+          </text>
+          {points.map((p, i) => {
+            const last = i === points.length - 1;
+            const solved = last && isCorrect;
+            return (
+              <g key={p.number}>
+                <circle
+                  cx={levelX(i + 1)}
+                  cy={y(p.after)}
+                  r="10"
+                  fill={solved ? RIGHT : p.colour}
+                  stroke="#fff"
+                  strokeWidth="2"
+                />
                 <text
-                  x={startX + steps.length * stepWidth}
-                  y={finalY + 4}
+                  x={levelX(i + 1)}
+                  y={y(p.after) + 4}
                   fill="#fff"
-                  fontSize={narrow ? 13 : 12}
+                  fontSize="12"
                   textAnchor="middle"
                   fontWeight="bold"
                 >
-                  {isCorrect ? '✓' : steps.length}
+                  {solved ? '✓' : p.number}
                 </text>
-              )}
-            </g>
-          )}
-
-          {/* Y-axis label */}
-          <text
-            x={narrow ? 9 : 15}
-            y={height / 2}
-            fill="#5c534a"
-            fontSize={narrow || dense ? 12 : 10}
-            textAnchor="middle"
-            transform={`rotate(-90, ${narrow ? 9 : 15}, ${height / 2})`}
-          >
-            Orka (kJ)
-          </text>
+              </g>
+            );
+          })}
         </svg>
       </div>
 
-      {/* Narrow layout: each numbered step's ΔH and running total, as the wide drawing labels them */}
-      {narrow && energySteps.length > 0 && (
-        <ol className="mt-2 space-y-1 text-sm">
-          {energySteps.map((step, index) => (
-            <li key={index} className="flex items-center gap-2">
+      {/* No room beside the arrows: each equation's ΔH, by its number */}
+      {!labelled && (
+        <ol className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {points.map((p) => (
+            <li key={p.number} className="flex items-center gap-1.5 whitespace-nowrap">
               <span
                 className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                style={{ backgroundColor: step.color }}
-                aria-hidden="true"
+                style={{ backgroundColor: p.colour }}
               >
-                {index + 1}
+                {p.number}
               </span>
-              <span className="font-bold" style={{ color: step.color }}>
-                {kjLabel(step.deltaH)} kJ
-              </span>
-              <span className="text-warm-600">
-                Σ = {printDecimal(Math.round(step.cumulativeH * 10) / 10)}
+              <span className="font-bold" style={{ color: p.colour }}>
+                {kjLabel(p.deltaH)} kJ
               </span>
             </li>
           ))}
         </ol>
       )}
 
-      {/* Legend */}
+      {/* Key */}
       <div
-        className={`flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs ${dense ? 'mt-1' : 'mt-3'}`}
+        className={`flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-700 ${dense ? 'mt-1' : 'mt-3'}`}
       >
-        <div className="flex items-center gap-1 whitespace-nowrap">
-          <div className="w-3 h-3 rounded-full bg-red-600" aria-hidden="true" />
-          <span className="text-warm-600">▼ Útvermið (−ΔH)</span>
-        </div>
-        <div className="flex items-center gap-1 whitespace-nowrap">
-          <div className="w-3 h-3 rounded-full bg-blue-600" aria-hidden="true" />
-          <span className="text-warm-600">▲ Innvermið (+ΔH)</span>
-        </div>
-        {targetY !== null && (
-          <div className="flex items-center gap-1 whitespace-nowrap">
-            <div className="w-3 h-0.5 bg-amber-700" style={{ width: '12px' }} />
-            <span className="text-warm-600">Markmið</span>
-          </div>
-        )}
+        <span className="whitespace-nowrap">
+          <span style={{ color: DOWN }}>▼</span> Útvermið: ΔH er neikvætt
+        </span>
+        <span className="whitespace-nowrap">
+          <span style={{ color: UP }}>▲</span> Innvermið: ΔH er jákvætt
+        </span>
       </div>
 
-      {/* Hess's Law reminder */}
       {steps.length > 0 && !dense && (
-        <div className="mt-3 text-center text-xs text-warm-600">
-          💡 Lögmál Hess: Heildarorkubreytingin er sú sama óháð leiðinni
-        </div>
+        <p className="mt-3 text-center text-xs text-warm-600">
+          Lögmál Hess: heildar-ΔH er það sama, hver sem leiðin er.
+        </p>
       )}
-
-      <style>{`
-        @keyframes drawPath {
-          from {
-            stroke-dashoffset: 1000;
-          }
-          to {
-            stroke-dashoffset: 0;
-          }
-        }
-      `}</style>
     </div>
   );
 }

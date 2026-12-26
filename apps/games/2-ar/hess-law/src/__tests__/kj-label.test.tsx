@@ -11,7 +11,7 @@ import { kjLabel } from '../utils/kj-label';
  */
 describe('kjLabel', () => {
   it('keeps one decimal, a comma and a plus sign', () => {
-    expect(kjLabel(-787)).toBe('−787');
+    expect(kjLabel(-787)).toBe('−787,0');
     expect(kjLabel(-857.49)).toBe('−857,5');
     expect(kjLabel(277.6)).toBe('+277,6');
     expect(kjLabel(-1366.8000000001)).toBe('−1366,8');
@@ -21,9 +21,9 @@ describe('kjLabel', () => {
 describe('EnergyPathwayDiagram labels', () => {
   it('prints the step values and the total to one decimal', () => {
     const steps = [
-      { label: 'a', deltaH: -787 },
-      { label: 'b', deltaH: -857.4 },
-      { label: 'c', deltaH: 277.6 },
+      { label: 'a', deltaH: -787, number: 1 },
+      { label: 'b', deltaH: -857.4, number: 2 },
+      { label: 'c', deltaH: 277.6, number: 3 },
     ];
     const { container } = render(
       <EnergyPathwayDiagram steps={steps} targetDeltaH={-1366.8} isCorrect={false} />
@@ -31,7 +31,9 @@ describe('EnergyPathwayDiagram labels', () => {
     const texts = [...container.querySelectorAll('svg text')].map((t) => t.textContent);
     expect(texts).toContain('−857,4 kJ');
     expect(texts).toContain('+277,6 kJ');
-    expect(texts).toContain('Σ = −1366,8');
+    expect(container.querySelector('svg')?.getAttribute('aria-label')).toContain(
+      'samtals −1366,8 kJ'
+    );
     expect(texts.join(' ')).not.toMatch(/−1367|\+278/);
   });
 });

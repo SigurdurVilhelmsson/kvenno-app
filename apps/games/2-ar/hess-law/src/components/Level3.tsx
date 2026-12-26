@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -32,6 +33,7 @@ import {
 } from '../utils/hess-calculations';
 import { toggleSign } from '../utils/sign';
 import { formationMethod, formationSlip } from '../utils/slips';
+import { Notation } from './Notation';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL3_TITLE = 'Stig 3: Útreikningar';
@@ -71,7 +73,7 @@ const term = (formula: string, coefficient: number) => ({
 /** Answers are asked for, printed and graded to one decimal, as the book quotes them. */
 const oneDecimal = (x: number) => Math.round(x * 10) / 10;
 
-/** ΔH°rxn for 2CO + O₂ → 2CO₂: twice the book's ΔH°c of CO, −283,0 kJ/mól (m68727). */
+/** ΔH° for 2CO + O₂ → 2CO₂: twice the book's ΔH°c of CO, −283,0 kJ/mól (m68727). */
 export const CO_COMBUSTION_RXN = 2 * -283.0;
 
 /**
@@ -87,26 +89,26 @@ const challenges: Challenge[] = (
     {
       id: 1,
       title: 'Brennsla metans',
-      description: 'Reiknaðu ΔH°rxn fyrir brennslu metans með ΔH°f gildum.',
+      description: 'Reiknaðu ΔH° fyrir brennslu metans úr myndunarvermi efnanna.',
       type: 'calculate',
       equation: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)',
       reactants: [term('CH4(g)', 1), term('O2(g)', 2)],
       products: [term('CO2(g)', 1), term('H2O(l)', 2)],
-      unit: 'kJ/mól',
-      hint: 'ΔH°rxn = Σ(n × ΔH°f myndefni) − Σ(n × ΔH°f hvarfefni)',
-      explanation: 'ΔH°rxn = [1(−393,51) + 2(−285,83)] − [1(−74,6) + 2(0)] = −890,6 kJ/mól',
+      unit: 'kJ',
+      hint: 'Margfaldaðu ΔH°f hvers efnis með stuðlinum. Leggðu myndefnin saman, leggðu hvarfefnin saman og dragðu seinni summuna frá þeirri fyrri.',
+      explanation: 'ΔH° = [1 × (−393,51) + 2 × (−285,83)] − [1 × (−74,6) + 2 × (0)] = −890,6 kJ',
     },
     {
       id: 2,
       title: 'Myndun ammóníaks',
-      description: 'Finndu ΔH°rxn fyrir Haber-ferlið.',
+      description: 'Reiknaðu ΔH° fyrir myndun ammóníaks, eins og í Haber-ferlinu.',
       type: 'calculate',
       equation: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
       reactants: [term('N2(g)', 1), term('H2(g)', 3)],
       products: [term('NH3(g)', 2)],
-      unit: 'kJ/mól',
-      hint: 'Frumefni í stöðluðu ástandi hafa ΔH°f = 0',
-      explanation: 'ΔH°rxn = [2(−45,9)] − [1(0) + 3(0)] = −91,8 kJ/mól',
+      unit: 'kJ',
+      hint: 'Frumefni í staðalástandi hafa ΔH°f = 0. Það á við bæði N₂ og H₂.',
+      explanation: 'ΔH° = [2 × (−45,9)] − [1 × (0) + 3 × (0)] = −91,8 kJ',
     },
     {
       id: 3,
@@ -116,20 +118,20 @@ const challenges: Challenge[] = (
       equation: 'CaCO₃(s) → CaO(s) + CO₂(g)',
       reactants: [term('CaCO3(s)', 1)],
       products: [term('CaO(s)', 1), term('CO2(g)', 1)],
-      unit: 'kJ/mól',
-      hint: 'Jákvætt ΔH þýðir innvermið hvarf (tekur til sín varma)',
-      explanation: 'ΔH°rxn = [(−634,9) + (−393,51)] − [(−1220,0)] = +191,6 kJ/mól (innvermið)',
+      unit: 'kJ',
+      hint: 'Gættu að formerkjunum: að draga frá neikvæða tölu er það sama og að leggja við.',
+      explanation: 'ΔH° = [(−634,9) + (−393,51)] − [(−1220,0)] = +191,6 kJ (innvermið)',
     },
     {
       id: 4,
       title: 'Óþekkt myndunarvermi',
       description:
-        'Gefið er ΔH°rxn = −566,0 kJ fyrir hvarfið eins og það er skrifað. Finndu ΔH°f fyrir CO(g).',
+        'Gefið er ΔH° = −566,0 kJ fyrir hvarfið eins og það er skrifað. Finndu ΔH°f fyrir CO(g).',
       type: 'reverse',
       // The book's combustion enthalpy of CO (−283,0 kJ/mól, Staðalbrunavermi á mól in
       // kafli 5, m68727), doubled for the equation as written. The answer is worked back
       // from it and ΔH°f(CO₂), so it is the book's own Hess calculation. This replaced
-      // S + O₂ → SO₂, whose ΔH°rxn is ΔH°f(SO₂) and so printed the answer it asked for.
+      // S + O₂ → SO₂, whose ΔH° is ΔH°f(SO₂) and so printed the answer it asked for.
       equation: '2CO(g) + O₂(g) → 2CO₂(g)',
       reactants: [term('CO(g)', 2), term('O2(g)', 1)],
       products: [term('CO2(g)', 2)],
@@ -137,33 +139,33 @@ const challenges: Challenge[] = (
       givenDeltaHrxn: CO_COMBUSTION_RXN,
       correctAnswer: oneDecimal((2 * formationEnthalpy('CO2(g)') - CO_COMBUSTION_RXN) / 2),
       unit: 'kJ/mól',
-      hint: 'Settu upp ΔH°rxn = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og leystu fyrir óþekkta gildið. Mundu að stuðullinn fyrir CO er 2.',
+      hint: 'Settu þekktu gildin inn í formúluna og leystu hana fyrir óþekkta gildið. Mundu að stuðullinn við CO er 2.',
       explanation:
-        '−566,0 = 2(−393,51) − [2·ΔH°f(CO) + 0], svo 2·ΔH°f(CO) = −787,02 + 566,0 = −221,0 og ΔH°f(CO) = −110,5 kJ/mól.',
+        '−566,0 = 2 × (−393,51) − [2·ΔH°f(CO) + 0], svo 2·ΔH°f(CO) = −787,02 + 566,0 = −221,0 og ΔH°f(CO) = −110,5 kJ/mól.',
     },
     {
       id: 5,
       title: 'Brennsla etanóls',
-      description: 'Reiknaðu varmamyndun við brennslu etanóls.',
+      description: 'Reiknaðu ΔH° fyrir brennslu etanóls.',
       type: 'calculate',
       equation: 'C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(l)',
       reactants: [term('C2H5OH(l)', 1), term('O2(g)', 3)],
       products: [term('CO2(g)', 2), term('H2O(l)', 3)],
-      unit: 'kJ/mól',
-      hint: 'Mundu að margfalda ΔH°f með stuðlinum!',
-      explanation: 'ΔH°rxn = [2(−393,51) + 3(−285,83)] − [1(−277,6) + 3(0)] = −1366,9 kJ/mól',
+      unit: 'kJ',
+      hint: 'Mundu að margfalda ΔH°f með stuðlinum.',
+      explanation: 'ΔH° = [2 × (−393,51) + 3 × (−285,83)] − [1 × (−277,6) + 3 × (0)] = −1366,9 kJ',
     },
     {
       id: 6,
-      title: 'Termít-efnahvarfið',
-      description: 'Reiknaðu orkuna í termít-efnahvarfinu.',
+      title: 'Termít-hvarfið',
+      description: 'Reiknaðu ΔH° fyrir termít-hvarfið.',
       type: 'calculate',
       equation: '2Al(s) + Fe₂O₃(s) → Al₂O₃(s) + 2Fe(s)',
       reactants: [term('Al(s)', 2), term('Fe2O3(s)', 1)],
       products: [term('Al2O3(s)', 1), term('Fe(s)', 2)],
-      unit: 'kJ/mól',
-      hint: 'Þetta hvarf er mjög útvermið - notað til að sjóða saman járnbrautarteina.',
-      explanation: 'ΔH°rxn = [1(−1676) + 2(0)] − [2(0) + 1(−824,2)] = −851,8 kJ/mól',
+      unit: 'kJ',
+      hint: 'Al(s) og Fe(s) eru frumefni í staðalástandi, svo að aðeins oxíðin tvö telja.',
+      explanation: 'ΔH° = [1 × (−1676) + 2 × (0)] − [2 × (0) + 1 × (−824,2)] = −851,8 kJ',
     },
   ] satisfies ChallengeData[]
 ).map((c: ChallengeData) => ({
@@ -173,6 +175,22 @@ const challenges: Challenge[] = (
 
 /** The six items, for the tests that hold their slips to the data. */
 export const LEVEL3_CHALLENGES: readonly Challenge[] = challenges;
+
+/** The relation the level is about, printed one way wherever it stands. */
+function Formula() {
+  return (
+    <>
+      ΔH° ={' '}
+      <span className="whitespace-nowrap">
+        <Notation>{'Σ n·ΔH°f(myndefni)'}</Notation>
+      </span>{' '}
+      −{' '}
+      <span className="whitespace-nowrap">
+        <Notation>{'Σ n·ΔH°f(hvarfefni)'}</Notation>
+      </span>
+    </>
+  );
+}
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
@@ -328,7 +346,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const isHidden = (formula: string) =>
     !settled && challenge.type === 'reverse' && formula === challenge.unknownCompound;
   // Both totals wait for the last verdict too, on every challenge (decisions item 75). With
-  // them on screen ΔH°rxn was one subtraction away; the terms stay, so the student still
+  // them on screen ΔH° was one subtraction away; the terms stay, so the student still
   // does the adding up that the level is named for. A first wrong try leaves them hidden.
   const productsHidden = !settled || challenge.products.some((p) => isHidden(p.formula));
   const reactantsHidden = !settled || challenge.reactants.some((r) => isHidden(r.formula));
@@ -340,55 +358,54 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={LEVEL3_TITLE} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-5 mb-4 phone:space-y-3 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">Myndunarvermi</h2>
+            <h2 className="text-xl font-bold text-warm-800">ΔH reiknað úr myndunarvermi</h2>
 
-            <div className="bg-teal-50 border-l-4 border-teal-500 rounded-lg p-4">
-              <h3 className="font-bold text-teal-900 mb-2">Hvað er ΔH°f?</h3>
-              <p className="text-warm-700 text-sm leading-relaxed">
-                <strong>Staðalmyndunarvermi</strong> (ΔH°f) er varminn sem losnar eða þarf til að
-                mynda <strong>1 mól</strong> af efnasambandi úr frumefnum í staðalástandi (25 °C, 1
-                atm). Ef frumefnið er í sínu stöðugasta formi (t.d. O₂, C(grafít)) er ΔH°f = 0.
+            <InfoBox level={3} heading={<Notation>{'Myndunarvermi, ΔH°f'}</Notation>}>
+              <p>
+                <Notation>
+                  {
+                    'ΔH°f er ΔH þegar 1 mól af efni myndast úr frumefnunum í staðalástandi. Það stendur í töflu fyrir hvert efni. Hringurinn ° merkir staðalástand, 25 °C og 1 atm (einnar loftþyngdar þrýsting), og litla f stendur fyrir myndun (formation á ensku).'
+                  }
+                </Notation>
               </p>
-            </div>
+              <p className="mt-2">
+                <Notation>
+                  {
+                    'Frumefni í sínu stöðugasta formi, til dæmis O₂ og grafít, hafa ΔH°f = 0. Það þarf ekkert að gera til að mynda þau úr sjálfum sér.'
+                  }
+                </Notation>
+              </p>
+            </InfoBox>
 
-            <div className="bg-white border border-warm-200 rounded-lg p-4 space-y-3">
-              <h3 className="font-bold text-warm-800">Af hverju er formúlan til?</h3>
-              <p className="text-warm-700 text-sm">
-                Hess-lögmálið segir að ΔH sé ástandsfall — leiðin skiptir ekki máli. Ef við veljum{' '}
-                <strong>frumefni í staðalástandi sem viðmið</strong>, þá getum við reiknað
-                heildar-ΔH fyrir hvaða hvarf sem er með því einu að vita ΔH°f fyrir öll efnin:
+            <InfoBox level={3} heading="Formúlan">
+              <p>
+                Leiðin skiptir ekki máli. Þess vegna má hugsa sér að hvarfefnin brotni fyrst niður í
+                frumefni og að myndefnin myndist svo úr þeim. Vermibreytingin er þá summa
+                myndefnanna mínus summa hvarfefnanna:
               </p>
-              <div className="bg-teal-50 border border-teal-200 rounded-lg p-3 text-center">
-                <p className="font-mono text-teal-900 text-base">
-                  ΔH°<sub>rxn</sub> = Σ&nbsp;n·ΔH°f(myndefni) − Σ&nbsp;n·ΔH°f(hvarfefni)
-                </p>
-              </div>
-              <p className="text-xs text-warm-600">
-                Hér er <code>n</code> stuðullinn úr jöfnunni. Þetta er Hess-lögmálið — bara með
-                staðalástand frumefna sem núllpunkt.
+              <p className="my-3 text-center text-base font-semibold text-warm-900">
+                <Formula />
               </p>
-            </div>
+              <p>
+                Σ merkir að leggja saman öll myndefnin (eða öll hvarfefnin) og n er stuðull efnisins
+                í jöfnunni. ΔH° er í kJ fyrir jöfnuna eins og hún er skrifuð.
+              </p>
+            </InfoBox>
 
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm">
-              <h3 className="font-bold text-amber-800 mb-2">
-                Dæmi: CH₄ + 2&nbsp;O₂ → CO₂ + 2&nbsp;H₂O
-              </h3>
-              <p className="text-warm-700 mb-2">
-                Gefið: ΔH°f CH₄ = −75, CO₂ = −394, H₂O = −286 kJ/mól.
+            <InfoBox level={3} heading="Dæmi: CH₄ + 2O₂ → CO₂ + 2H₂O">
+              <p className="mb-2">
+                <Notation>
+                  {'Taflan gefur ΔH°f í kJ/mól: CH₄ −75, CO₂ −394, H₂O −286 og O₂ 0.'}
+                </Notation>
               </p>
-              <p className="font-mono text-warm-800">
-                ΔH°rxn = <span className="whitespace-nowrap">[(1)(−394) + (2)(−286)]</span> −{' '}
-                <span className="whitespace-nowrap">[(1)(−75) + (2)(0)]</span>
+              <p className="text-warm-800">
+                ΔH° = <span className="whitespace-nowrap">[1 × (−394) + 2 × (−286)]</span> −{' '}
+                <span className="whitespace-nowrap">[1 × (−75) + 2 × 0]</span>
               </p>
-              <p className="font-mono text-warm-800">
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; = (−966) − (−75) ={' '}
-                <strong>−891 kJ</strong>
+              <p className="text-warm-800">
+                ΔH° = −966 − (−75) = <strong>−891 kJ</strong>
               </p>
-              <p className="text-xs text-warm-700 mt-2">
-                O₂ er í staðalástandi → ΔH°f(O₂) = 0. Þetta er af hverju frumefni í staðalástandi
-                detta úr jöfnunni.
-              </p>
-            </div>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -419,15 +436,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     isHidden(term.formula) ? (
       <div key={i} className="flex items-center gap-2">
         <span className="min-w-0">
-          {term.coefficient} × ΔH°f({toSubscripts(term.formula)}) ={' '}
+          {term.coefficient} × <Notation>{`ΔH°f(${toSubscripts(term.formula)})`}</Notation> ={' '}
         </span>
-        <span className="shrink-0 whitespace-nowrap font-bold text-purple-600">? kJ</span>
+        <span className="shrink-0 whitespace-nowrap font-bold text-warm-800">? kJ</span>
       </div>
     ) : (
       <div key={i} className="flex items-center gap-2">
         <span className="min-w-0">
-          {term.coefficient} × ΔH°f({toSubscripts(term.formula)}) = {term.coefficient} × (
-          {printDecimal(term.deltaHf)}) ={' '}
+          {term.coefficient} × <Notation>{`ΔH°f(${toSubscripts(term.formula)})`}</Notation> ={' '}
+          {term.coefficient} × ({printDecimal(term.deltaHf)}) ={' '}
         </span>
         <span className="shrink-0 whitespace-nowrap font-bold">
           {printDecimal(term.coefficient * term.deltaHf, 1)} kJ
@@ -457,10 +474,12 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             >
               {challenge.title}
             </h2>
-            <p className="text-warm-600 mb-4 phone:mb-3">{challenge.description}</p>
+            <p className="text-warm-600 mb-4 phone:mb-3">
+              <Notation>{challenge.description}</Notation>
+            </p>
 
             {/* Chemical equation display */}
-            <div className="bg-purple-50 p-4 rounded-xl mb-4 phone:p-2 phone:mb-3">
+            <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-2 phone:mb-3">
               <div className="text-center font-mono text-lg sm:text-xl">{challenge.equation}</div>
             </div>
 
@@ -468,16 +487,16 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             <button
               type="button"
               onClick={() => setShowTable(!showTable)}
-              className="mb-4 text-purple-600 hover:text-purple-800 underline text-sm pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
+              className="mb-4 text-kvenno-orange-700 hover:text-kvenno-orange-800 underline text-sm pointer-coarse:py-3 pointer-coarse:-mt-3 pointer-coarse:mb-1"
             >
-              {showTable ? 'Fela ΔH°f töflu' : 'Sýna ΔH°f töflu'}
+              {showTable ? 'Fela töfluna' : 'Sýna töflu yfir myndunarvermi'}
             </button>
 
             {/* Formation enthalpy table */}
             {showTable && (
               <div className="bg-warm-50 p-4 rounded-xl mb-4 md:max-h-64 md:overflow-y-auto phone:p-3 phone:mb-3">
                 <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">
-                  Myndunarvermi (ΔH°f) í kJ/mól
+                  <Notation>{'Myndunarvermi, ΔH°f, í kJ/mól'}</Notation>
                 </h3>
                 {/* On a phone each compound is one line: formula, name, value.
                     Below 340 px that line is too narrow for the longer names
@@ -521,10 +540,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">Útreikningur</h3>
 
               {/* Formula reminder */}
-              <div className="bg-white p-3 rounded-lg border border-purple-200 mb-4 phone:p-2 phone:mb-2">
-                <p className="font-mono text-sm text-center text-purple-800">
-                  ΔH°<sub>rxn</sub> = Σ(n × ΔH°<sub>f</sub> Myndefni) − Σ(n × ΔH°<sub>f</sub>{' '}
-                  Hvarfefni)
+              <div className="bg-white p-3 rounded-lg border border-warm-200 mb-4 phone:p-2 phone:mb-2">
+                <p className="text-sm text-center font-semibold text-warm-800">
+                  <Formula />
                 </p>
               </div>
 
@@ -561,7 +579,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               >
                 {challenge.type === 'reverse'
                   ? `ΔH°f(${toSubscripts(challenge.unknownCompound ?? '')}) = `
-                  : 'ΔH°rxn = '}
+                  : 'ΔH° = '}
               </label>
               <div className="flex gap-2 phone:gap-1.5">
                 <input
@@ -610,7 +628,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 focus:outline-none phone:p-3 phone:mb-3"
               >
                 <span className="font-bold text-yellow-800">Vísbending: </span>
-                <span className="text-yellow-900">{challenge.hint}</span>
+                <span className="text-yellow-900">
+                  <Notation>{challenge.hint}</Notation>
+                </span>
               </div>
             )}
 
@@ -650,6 +670,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               >
                 <FeedbackPanel
                   feedback={{ isCorrect: run.isRight, explanation: reason() }}
+                  explanationView={<Notation>{reason()}</Notation>}
                   config={{
                     showExplanation: true,
                     showMisconceptions: false,
@@ -676,9 +697,18 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         <div className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3">
           <h3 className="font-bold text-warm-700 mb-2">Lykilatriði</h3>
           <ul className="text-sm text-warm-600 space-y-1">
-            <li>• Frumefni í stöðluðu ástandi hafa ΔH°f = 0</li>
-            <li>• Neikvætt ΔH°f = stöðugt efnasamband</li>
-            <li>• Mundu að nota stuðla í útreikningi</li>
+            <li>
+              <Notation>{'• Frumefni í staðalástandi hafa ΔH°f = 0.'}</Notation>
+            </li>
+            <li>
+              <Notation>
+                {'• Neikvætt ΔH°f: efnið er orkulægra en frumefnin sem það myndast úr.'}
+              </Notation>
+            </li>
+            <li>
+              <Notation>{'• Hvert ΔH°f er margfaldað með stuðli efnisins í jöfnunni, n.'}</Notation>
+            </li>
+            <li>• Σ merkir að leggja saman.</li>
           </ul>
         </div>
       </div>

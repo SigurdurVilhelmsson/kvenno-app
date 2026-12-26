@@ -62,6 +62,10 @@ import { BeakerView, Given, OpenBeakerView, ReadingsTable } from './VarmabekkurA
 
 export const VARMABEKKUR_TITLE = 'Varmatilraunin';
 
+/** What the sign of the difference says, since both values may be negative themselves. */
+const MUNUR_NOTE =
+  'Mínus þýðir að mælda talan er minni en sú viðurkennda, þegar formerki ΔH er sleppt.';
+
 /** The uncounted predictions stand in the sequence too. */
 const STEPS = BENCH_ITEMS.length + PREDICTIONS.length;
 const ITEMS_PER_SALT = BENCH_ITEMS.length / SALTS.length;
@@ -499,7 +503,7 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
           <LabBench
             task={prompt(
               `${salt.formula}: finndu lokahitann og reiknaðu ΔT.`,
-              `Þú helltir ${salt.formula} í vatnið, hrærðir varlega með hitamælinum og last af honum á hálfrar mínútu fresti.`
+              `${salt.formula} fór í vatnið og lesið var af hitamælinum á hálfrar mínútu fresti. Lokahitinn er mælingin sem er lengst frá upphafshitanum.`
             )}
             apparatus={
               <div className="grid grid-cols-2 items-center gap-2">
@@ -547,7 +551,7 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
             apparatusLabel="Gögn og formúlur"
             task={prompt(
               `${salt.formula}: reiknaðu q(lausn), q(gler) og q(heild).`,
-              'Varminn frá upplausninni fer í lausnina og í bikarglasið. q er neikvætt ef þau kólna.'
+              'q er varminn sem lausnin og bikarglasið taka til sín. Það er neikvætt ef þau kólna.'
             )}
             apparatus={
               <Given
@@ -604,8 +608,8 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
           <LabBench
             apparatusLabel="Gögn og formúlur"
             task={prompt(
-              `${salt.formula}: hver er mældur upplausnarvermi, ΔH, á hvert mól? Mundu formerkið.`,
-              'Upplausnarvermi er ΔH fyrir upplausnina. Á verkseðlinum heitir hann mólarleysnivarmi.'
+              `${salt.formula}: hvert er upplausnarvermið, ΔH, á hvert mól samkvæmt mælingunni? Mundu formerkið.`,
+              'Varminn sem lausnin og glasið tóku til sín, q(heild), kom frá upplausninni. Á verkseðli tilraunarinnar heitir upplausnarvermi mólarleysnivarmi.'
             )}
             apparatus={
               <Given
@@ -651,7 +655,8 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
           <LabBench
             apparatusLabel="Gögn og formúlur"
             task={prompt(
-              `${salt.formula}: hver er munurinn á mælda gildinu og viðurkennda gildinu, í prósentum?`
+              `${salt.formula}: hver er munurinn á mælda gildinu og viðurkennda gildinu, í prósentum?`,
+              MUNUR_NOTE
             )}
             apparatus={
               <Given

@@ -40,10 +40,10 @@ describe('Lögmál Hess, Icelandic only', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     expect(container.textContent).toContain('Brennsla metans');
     expect(container.textContent).toContain(
-      'Reiknaðu ΔH°rxn fyrir brennslu metans með ΔH°f gildum.'
+      'Reiknaðu ΔH° fyrir brennslu metans úr myndunarvermi efnanna.'
     );
     expect(ui.getByPlaceholderText('Sláðu inn svar...')).toBeTruthy();
-    expect(ui.getByRole('button', { name: 'Sýna ΔH°f töflu' })).toBeTruthy();
+    expect(ui.getByRole('button', { name: 'Sýna töflu yfir myndunarvermi' })).toBeTruthy();
     // A key that was never resolved would show as its own dotted name.
     expect(container.textContent).not.toMatch(/level3\.\w+/);
   });

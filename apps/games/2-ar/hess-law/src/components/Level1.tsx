@@ -5,12 +5,14 @@ import {
   choiceReason,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { Unknown } from '@shared/components/Shaded';
 import {
   printDecimal,
   revealSpan,
@@ -29,123 +31,130 @@ import { StatePathComparison } from './StatePathComparison';
 
 export const LEVEL1_TITLE = 'Stig 1: Skilningur';
 
-// The rule behind each item, printed with the answer after a last wrong try. It names the
-// answer's rule, so a first wrong verdict does not carry it.
+// The mistake behind each item's wrong options, printed with the answer after a last wrong try.
+// It names the mistake: the rule itself is the reason that stands above it.
 const MISCONCEPTIONS: Record<number, string> = {
-  1: 'Neikvætt ΔH þýðir að orka fer ÚT úr kerfinu (útvermið), ekki inn. Jákvætt þýðir að orka fer inn (innvermið).',
-  2: 'Þegar þú snýrð við hvörfum, snýrðu við FORMERKINU á ΔH. Ef ΔH = −X, þá verður öfugt hvarf ΔH = +X.',
-  3: 'Við margföldun breytist formerkið EKKI. Ef ΔH = −X, þá er 2×ΔH = −2X (enn neikvætt).',
-  4: 'Hér þarf hvort tveggja: snúa við (sundrun breytir formerkinu) OG margfalda (4 mól NH₃ = 2× jafnan). Röðin skiptir ekki máli.',
-  5: 'Til að nota Hess, þarftu að stilla jöfnur þannig að hvarfefni og myndefni styttist út rétt.',
-  6: 'Orkubraut: leiðin skiptir ekki máli, aðeins upphafs- og lokastaða. Heildar-ΔH er summa allra skrefa.',
+  1: 'Að lesa mínusinn eins og eitthvað kólni. Mínusinn segir að efnin sjálf missa orku, og hún fer út í umhverfið.',
+  2: 'Að halda formerkinu þegar jöfnunni er snúið við. Talan er sú sama en orkan fer í hina áttina.',
+  3: 'Að breyta formerkinu um leið og margfaldað er. Margföldun breytir stærðinni en ekki áttinni.',
+  4: 'Að gera aðeins annað af tvennu. Sundrun snýr formerkinu við, og 4 mól af NH₃ eru tvöföld jafnan.',
+  5: 'Að leggja ΔH-gildin saman án þess að snúa fyrst við jöfnunni sem gengur í öfuga átt.',
+  6: 'Að sleppa skrefi eða missa formerki þegar skrefin eru lögð saman.',
 };
 
-// Energy diagram component
+const signed = (deltaH: number): string => `${deltaH > 0 ? '+' : ''}${printDecimal(deltaH)}`;
+
+/** The equation as the student has set it: turned round, multiplied through, with its ΔH. */
+function asSet(equation: Equation): { left: string; right: string; deltaH: number } {
+  const { reactants, products, isReversed, multiplier } = equation;
+  return {
+    left: multiplyEquationCoefficients(isReversed ? products : reactants, multiplier),
+    right: multiplyEquationCoefficients(isReversed ? reactants : products, multiplier),
+    deltaH: equation.deltaH * multiplier * (isReversed ? -1 : 1),
+  };
+}
+
+/** The two levels' colours are the equation's: hvarfefni blue, myndefni green. */
+const REACTANT = '#1d4ed8';
+const PRODUCT = '#15803d';
+
+/**
+ * The equation as two levels of vermi with an arrow between them, drawn as the panel under the
+ * item draws its paths. The arrow's length follows the multiplier, so twice the equation is
+ * twice the arrow, and each level is labelled with the side of the equation as it now stands.
+ *
+ * Where ΔH is the question, the second level is left out: drawn, it would show the sign.
+ */
 function EnergyDiagram({
   equation,
-  showPath = true,
   hideDeltaH = false,
-  short = false,
 }: {
   equation: Equation;
-  showPath?: boolean;
   hideDeltaH?: boolean;
-  /** Beside the question on a laptop: lower, so the equation under it is on screen too. */
-  short?: boolean;
 }) {
-  const effectiveDeltaH = equation.deltaH * equation.multiplier * (equation.isReversed ? -1 : 1);
-  const isExothermic = effectiveDeltaH < 0;
-
-  // Calculate positions based on ΔH magnitude
-  // Base gap (at multiplier=1) is 20% from center, scales with multiplier
-  // Center is at 50%, so positions range from ~20% to ~80%
-  const baseGap = 15; // Base distance from center (%)
-  const gapPerMultiplier = 10; // Additional gap per multiplier level
-  const totalGap = baseGap + (equation.multiplier - 1) * gapPerMultiplier;
-
-  // Clamp the gap to keep bars within visible range (max 35% from center)
-  const clampedGap = Math.min(totalGap, 35);
-
-  // Calculate positions (0-100 scale, lower value = higher on screen = higher energy)
-  // For exothermic: reactants high (small top%), products low (large top%)
-  // For endothermic: reactants low (large top%), products high (small top%)
-  const reactantLevel = isExothermic ? 50 - clampedGap : 50 + clampedGap;
-  const productLevel = isExothermic ? 50 + clampedGap : 50 - clampedGap;
-
+  const { left, right, deltaH } = asSet(equation);
+  const down = deltaH < 0;
+  const middle = 78;
+  const half = 17 * equation.multiplier;
+  const y1 = hideDeltaH ? middle : down ? middle - half : middle + half;
+  const y2 = down ? middle + half : middle - half;
+  const colour = down ? '#dc2626' : '#2563eb';
+  const way = down ? 1 : -1;
+  const deltaText = hideDeltaH ? 'ΔH = ? kJ' : `ΔH = ${signed(deltaH)} kJ`;
   return (
-    // The labels switch layout on the diagram's own width (`@sm:`), not the
-    // viewport's: in landscape the diagram sits in half the screen. From 640 px
-    // up the diagram is always wider than `@sm` (384 px), so desktop is unchanged.
-    <div
-      className={`@container relative bg-gradient-to-b from-red-50 via-white to-blue-50 rounded-xl p-4 sm:p-6 phone:h-44 border-2 border-warm-200 ${
-        short ? 'h-52' : 'h-64'
-      }`}
-    >
-      {/* Y-axis label */}
-      <div className="absolute left-2 top-1/2 -translate-y-1/2 -rotate-90 text-xs text-warm-500 font-semibold">
-        Orka
-      </div>
-
-      {/* Energy levels */}
-      <div className="relative h-full ml-6 sm:ml-8">
-        {/* Reactants level */}
-        <div
-          className="absolute left-0 w-1/3 h-3 bg-blue-500 rounded-full flex items-center justify-center transition-all duration-500"
-          style={{ top: `${reactantLevel}%` }}
+    <div className="rounded-xl border-2 border-warm-200 bg-white p-2 phone:p-1">
+      <svg
+        viewBox="0 0 300 156"
+        className="mx-auto block h-auto w-full max-w-[24rem] phone:max-w-[19rem]"
+        role="img"
+        aria-label={
+          hideDeltaH
+            ? `Vermi: ${left} verður að ${right}. Spurt er hvort vermið hækkar eða lækkar og um hve mikið.`
+            : `Vermi: ${left} verður að ${right}. Vermið ${down ? 'lækkar' : 'hækkar'}, ${deltaText}.`
+        }
+      >
+        <g stroke="#8a8178" fill="#8a8178">
+          <line x1="8" x2="8" y1="146" y2="16" strokeWidth="1.5" />
+          <path d="M4 17 h8 l-4 -7 z" stroke="none" />
+        </g>
+        <text
+          x="22"
+          y="80"
+          fontSize="12"
+          fill="#5c534a"
+          textAnchor="middle"
+          transform="rotate(-90 22 80)"
         >
-          <span
-            className={`absolute left-0 @sm:left-auto @sm:-top-6 whitespace-nowrap text-xs font-semibold text-blue-700 ${
-              reactantLevel > productLevel ? 'top-4' : '-top-6'
-            }`}
-          >
-            {equation.isReversed ? equation.products : equation.reactants}
-          </span>
-        </div>
-
-        {/* Products level */}
-        <div
-          className="absolute right-0 w-1/3 h-3 bg-green-500 rounded-full flex items-center justify-center transition-all duration-500"
-          style={{ top: `${productLevel}%` }}
-        >
-          <span
-            className={`absolute right-0 @sm:right-auto @sm:-top-6 whitespace-nowrap text-xs font-semibold text-green-700 ${
-              productLevel > reactantLevel ? 'top-4' : '-top-6'
-            }`}
-          >
-            {equation.isReversed ? equation.reactants : equation.products}
-          </span>
-        </div>
-
-        {/* Arrow showing energy change */}
-        {showPath && (
-          <div
-            className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center"
-            style={{
-              top: `${Math.min(reactantLevel, productLevel) + 5}%`,
-              height: `${Math.abs(productLevel - reactantLevel) - 10}%`,
-            }}
-          >
-            <div className={`w-1 flex-1 ${isExothermic ? 'bg-red-400' : 'bg-blue-400'}`} />
-            <div className={`text-2xl ${isExothermic ? 'text-red-500' : 'text-blue-500'}`}>
-              {isExothermic ? '↓' : '↑'}
-            </div>
-          </div>
-        )}
-
-        {/* ΔH label */}
-        <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 whitespace-nowrap bg-white px-2 sm:px-3 py-1 rounded-lg border-2 border-warm-300 shadow-sm">
-          {hideDeltaH ? (
-            <span className="font-bold text-base sm:text-lg text-purple-600">ΔH = ? kJ</span>
-          ) : (
-            <span
-              className={`font-bold text-base sm:text-lg ${effectiveDeltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}
+          Vermi
+        </text>
+        <g strokeLinecap="round" strokeWidth="4">
+          <line x1="34" x2="134" y1={y1} y2={y1} stroke={REACTANT} />
+          {!hideDeltaH && <line x1="190" x2="290" y1={y2} y2={y2} stroke={PRODUCT} />}
+        </g>
+        <g fontSize="12" fontWeight="600" textAnchor="middle">
+          <text x="84" y={hideDeltaH || down ? y1 - 9 : y1 + 18} fill={REACTANT}>
+            {left}
+          </text>
+          <text x="240" y={hideDeltaH ? middle + 32 : down ? y2 + 18 : y2 - 9} fill={PRODUCT}>
+            {right}
+          </text>
+        </g>
+        {hideDeltaH ? (
+          <>
+            <Unknown x={240} y={middle} size={34} />
+            <text
+              x="162"
+              y={middle + 4}
+              fontSize="13"
+              fontWeight="700"
+              fill="#5c534a"
+              textAnchor="middle"
             >
-              ΔH = {effectiveDeltaH > 0 ? '+' : ''}
-              {printDecimal(effectiveDeltaH)} kJ
-            </span>
-          )}
-        </div>
-      </div>
+              →
+            </text>
+          </>
+        ) : (
+          <>
+            {/* The level the arrow leaves, carried across to it */}
+            <line x1="134" x2="162" y1={y1} y2={y1} stroke="#8a8178" strokeDasharray="3 3" />
+            <line x1="162" x2="190" y1={y2} y2={y2} stroke="#8a8178" strokeDasharray="3 3" />
+            <g data-arrow={down ? 'down' : 'up'} stroke={colour} fill={colour}>
+              <line x1="162" x2="162" y1={y1} y2={y2 - way * 9} strokeWidth="3" />
+              <path d={`M156 ${y2 - way * 9} h12 l-6 ${way * 9} z`} stroke="none" />
+            </g>
+            <text
+              x="172"
+              y={middle + 5}
+              fontSize="13"
+              fontWeight="700"
+              fill={colour}
+              className="tabular-nums"
+            >
+              {deltaText}
+            </text>
+          </>
+        )}
+      </svg>
     </div>
   );
 }
@@ -164,17 +173,7 @@ function EquationDisplay({
   showControls?: boolean;
   hideDeltaH?: boolean;
 }) {
-  const effectiveDeltaH = equation.deltaH * equation.multiplier * (equation.isReversed ? -1 : 1);
-
-  // Get the displayed reactants and products with multiplied coefficients
-  const displayReactants = multiplyEquationCoefficients(
-    equation.isReversed ? equation.products : equation.reactants,
-    equation.multiplier
-  );
-  const displayProducts = multiplyEquationCoefficients(
-    equation.isReversed ? equation.reactants : equation.products,
-    equation.multiplier
-  );
+  const { left, right, deltaH } = asSet(equation);
 
   return (
     <div
@@ -188,22 +187,19 @@ function EquationDisplay({
       {/* Equation */}
       <div className="text-center mb-3 phone:mb-1">
         <span className="font-mono text-lg">
-          <span className="text-blue-700">{displayReactants}</span>
+          <span className="text-blue-700">{left}</span>
           <span className="mx-2 text-warm-600">→</span>
-          <span className="text-green-700">{displayProducts}</span>
+          <span className="text-green-700">{right}</span>
         </span>
       </div>
 
       {/* ΔH value */}
       <div className="text-center mb-4 phone:mb-2">
         {hideDeltaH ? (
-          <span className="font-bold text-xl text-purple-600">ΔH = ? kJ/mól</span>
+          <span className="font-bold text-xl text-warm-700">ΔH = ? kJ</span>
         ) : (
-          <span
-            className={`font-bold text-xl ${effectiveDeltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}
-          >
-            ΔH = {effectiveDeltaH > 0 ? '+' : ''}
-            {printDecimal(effectiveDeltaH)} kJ/mól
+          <span className={`font-bold text-xl ${deltaH < 0 ? 'text-red-600' : 'text-blue-600'}`}>
+            ΔH = {signed(deltaH)} kJ
           </span>
         )}
       </div>
@@ -226,7 +222,6 @@ function EquationDisplay({
           </button>
 
           <div className="flex items-center gap-2 phone:gap-1">
-            <span className="text-sm text-warm-600">×</span>
             {[1, 2, 3].map((n) => (
               <button
                 key={n}
@@ -240,7 +235,7 @@ function EquationDisplay({
                     : 'bg-warm-200 hover:bg-blue-100 text-warm-700'
                 }`}
               >
-                {n}
+                ×{n}
               </button>
             ))}
           </div>
@@ -403,40 +398,36 @@ export function Level1({ onComplete, onBack, only }: Level1Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-4 mb-4 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">Lögmál Hess — Af hverju?</h2>
+            <h2 className="text-xl font-bold text-warm-800">Leiðin skiptir ekki máli</h2>
 
             <p className="text-warm-700">
-              <strong>Vermi (ΔH)</strong> er <em>ástandsfall</em> — það þýðir að heildarorkubreyting
-              fer eftir upphafs- og lokaástandi, <strong>ekki hvaða leið er farin</strong>.
+              <strong>Vermi (H)</strong> er orka sem efnin geyma. Þegar þau hvarfast breytist vermið
+              um <strong>ΔH</strong>. Neikvætt ΔH þýðir að varmi fer út í umhverfið, jákvætt ΔH að
+              efnin taka varma til sín.
             </p>
 
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="font-bold text-blue-800 mb-2">Hvað þýðir þetta?</h3>
-              <p className="text-sm text-blue-700">
-                Ef þú ferð frá A til B, skiptir ekki máli hvort þú ferð beina leið eða í gegnum C og
-                D. Heildar-ΔH er sú sama. Við getum því <em>sameinað</em> jöfnur til að finna ΔH sem
-                erfitt er að mæla beint.
-              </p>
-            </div>
+            <InfoBox level={3} heading="Ástandsfall">
+              Kolefni getur brunnið beint í CO₂. Það getur líka brunnið fyrst í CO og svo í CO₂. ΔH
+              er það sama á báðum leiðum, af því að þær byrja og enda á sömu efnum. Þess vegna er
+              vermi kallað <strong>ástandsfall</strong>, og þess vegna má leggja jöfnur saman til að
+              finna ΔH sem erfitt er að mæla beint. Það er <strong>lögmál Hess</strong>.
+            </InfoBox>
 
-            <div className="bg-teal-50 p-4 rounded-lg">
-              <h3 className="font-bold text-teal-800 mb-2">Tvær reglur</h3>
-              <div className="text-sm text-teal-800 space-y-2">
-                <p>
-                  <strong>1. Snúa við hvörfum:</strong> Ef þú snýrð við jöfnunni, breytist formerkið
-                  á ΔH. (t.d. −286 → +286)
-                </p>
-                <p>
-                  <strong>2. Margfalda jöfnu:</strong> Ef þú margfaldar jöfnu með 2, margfaldast ΔH
-                  líka. (t.d. −286 → −572)
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-warm-50 p-3 rounded-lg text-sm text-warm-700">
-              Í þessu stigi muntu sjá hvernig þessar reglur virka gagnvirkt — prófaðu að snúa við og
-              margfalda jöfnur og sjáðu hvað gerist.
-            </div>
+            <InfoBox kind="remember">
+              <ul className="space-y-1">
+                <li>
+                  <strong>Jöfnu snúið við:</strong> formerkið á ΔH snýst líka, til dæmis úr −286 kJ
+                  í +286 kJ.
+                </li>
+                <li>
+                  <strong>Jafna margfölduð með 2:</strong> ΔH margfaldast líka með 2, til dæmis úr
+                  −286 kJ í −572 kJ.
+                </li>
+                <li>
+                  ΔH í kJ á við jöfnuna eins og hún er skrifuð, með stuðlunum sem í henni standa.
+                </li>
+              </ul>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -508,14 +499,12 @@ export function Level1({ onComplete, onBack, only }: Level1Props) {
               {challenge.title}
             </h2>
             <p className="text-warm-700 mb-2 phone:text-sm">{challenge.description}</p>
-            <div className="bg-purple-50 p-3 rounded-lg border border-purple-200 mb-4 phone:p-2 phone:mb-2">
-              <p className="text-sm text-purple-800">
-                <strong>Lykilhugtak:</strong> {challenge.concept}
-              </p>
-            </div>
+            <InfoBox kind="remember" className="mb-4 phone:mb-2 phone:p-2">
+              {challenge.concept}
+            </InfoBox>
 
             <div className="mb-4 phone:mb-2">
-              <EnergyDiagram equation={equation} hideDeltaH={hideDeltaH} short={wide} />
+              <EnergyDiagram equation={equation} hideDeltaH={hideDeltaH} />
             </div>
 
             <div className="mb-4 phone:mb-3">

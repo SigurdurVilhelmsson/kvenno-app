@@ -1,19 +1,16 @@
 import { useState } from 'react';
 
 import { EquationText, Segments } from '@shared/components';
-import { printDecimal } from '@shared/utils';
 
 import { STATE_PATHS } from '../data/state-paths';
 import type { StatePathExample } from '../data/state-paths';
+import { kjLabel } from '../utils/kj-label';
 
 /** The two routes keep the colours they have in Tvær leiðir: teal in steps, amber straight there. */
 const STEPWISE = { line: '#0f766e', text: '#134e4a' };
 const DIRECT = { line: '#b45309', text: '#78350f' };
 
 const SUBSCRIPT = ['₁', '₂'] as const;
-
-/** One decimal on every value, so the steps stand over their sum as in a sum on paper. */
-const kj = (value: number): string => `${value > 0 ? '+' : ''}${printDecimal(value, 1)}`;
 
 /** The data writes `3/2` for the parser; on the page it stands as `½` does. */
 const written = (side: string): string => side.replace(/3\/2/g, '³⁄₂');
@@ -25,6 +22,8 @@ const equation = (reactants: string, products: string): string =>
 const VIEW = { width: 300, height: 226 };
 const LEVEL = { top: 28, bottom: 198 };
 const DIRECT_X = 274;
+/** Where a one-step arrow too short to see is drawn enlarged: right of the steps, clear of both. */
+const LENS = { left: 176, right: 294, top: 46, bottom: 88 };
 
 function Arrow({ x, from, to, colour }: { x: number; from: number; to: number; colour: string }) {
   const down = to > from ? 1 : -1;
@@ -39,6 +38,9 @@ function Arrow({ x, from, to, colour }: { x: number; from: number; to: number; c
     </g>
   );
 }
+
+/** A white edge behind a word in the drawing. */
+const EDGE = { stroke: '#ffffff', strokeWidth: 4, paintOrder: 'stroke' } as const;
 
 /**
  * The vermi of what is there before, between and after, as levels, with an arrow for each step.
@@ -55,10 +57,13 @@ function LevelDiagram({ example }: { example: StatePathExample }) {
   const climbs = middleH > 0;
   const firstX = 36;
   const secondX = climbs ? 148 : 138;
+  // Beside a step twenty times its size the one-step arrow is all but gone, so the gap it
+  // crosses is drawn again, enlarged, in a frame of its own.
+  const tiny = Math.abs(totalDeltaH) * 20 < Math.abs(middleH);
   const label = [
     `Vermi efnanna á báðum leiðum, frá ${written(start)} að ${written(end)}.`,
-    `Tvö skref: fyrst að ${written(middle)}, ΔH₁ = ${kj(steps[0].deltaH)} kJ, svo að ${written(end)}, ΔH₂ = ${kj(steps[1].deltaH)} kJ.`,
-    `Eitt skref: beint að ${written(end)}, ΔH = ${kj(totalDeltaH)} kJ.`,
+    `Tvö skref: fyrst að ${written(middle)}, ΔH₁ = ${kjLabel(steps[0].deltaH)} kJ, svo að ${written(end)}, ΔH₂ = ${kjLabel(steps[1].deltaH)} kJ.`,
+    `Eitt skref: beint að ${written(end)}, ΔH = ${kjLabel(totalDeltaH)} kJ.`,
   ].join(' ');
   return (
     <figure className="mx-auto w-full max-w-[27rem]" data-level-diagram>
@@ -91,7 +96,16 @@ function LevelDiagram({ example }: { example: StatePathExample }) {
         <Arrow x={firstX} from={y0} to={y1} colour={STEPWISE.line} />
         <Arrow x={secondX} from={y1} to={y2} colour={STEPWISE.line} />
         <Arrow x={DIRECT_X} from={y0} to={y2} colour={DIRECT.line} />
-        <g fontSize="12" fontWeight="600" fill="#292524">
+        {/* The frame's guide lines come before the words, and each word has a white edge, so a
+            line that has to pass behind a number is cut there and not drawn through it. */}
+        {tiny && (
+          <g fill="none" stroke="#a8a29e" strokeWidth="1" strokeDasharray="3,3">
+            <rect x={DIRECT_X - 9} y={y0 - 4} width="18" height={y2 - y0 + 8} />
+            <line x1={DIRECT_X - 9} x2={LENS.left} y1={y0 - 4} y2={LENS.bottom + 10} />
+            <line x1={DIRECT_X + 9} x2={LENS.right} y1={y0 - 4} y2={LENS.bottom + 10} />
+          </g>
+        )}
+        <g fontSize="12" fontWeight="600" fill="#292524" {...EDGE}>
           <text
             x={climbs ? secondX + 9 : (VIEW.width + 20) / 2}
             y={y0 - 8}
@@ -114,9 +128,9 @@ function LevelDiagram({ example }: { example: StatePathExample }) {
             {written(end)}
           </text>
         </g>
-        <g fontSize="12" className="tabular-nums">
+        <g fontSize="12" className="tabular-nums" {...EDGE}>
           <text x={firstX + 9} y={(y0 + y1) / 2 + 4} fill={STEPWISE.text}>
-            ΔH₁ = {kj(steps[0].deltaH)}
+            ΔH₁ = {kjLabel(steps[0].deltaH)}
           </text>
           <text
             x={climbs ? secondX + 9 : secondX - 9}
@@ -124,19 +138,43 @@ function LevelDiagram({ example }: { example: StatePathExample }) {
             textAnchor={climbs ? 'start' : 'end'}
             fill={STEPWISE.text}
           >
-            ΔH₂ = {kj(steps[1].deltaH)}
+            ΔH₂ = {kjLabel(steps[1].deltaH)}
           </text>
           <text
-            x={climbs ? 294 : DIRECT_X - 9}
-            y={climbs ? y2 + 17 : LEVEL.top + (LEVEL.bottom - LEVEL.top) * 0.6}
+            x={DIRECT_X - 9}
+            y={
+              tiny ? (LENS.top + LENS.bottom) / 2 + 4 : LEVEL.top + (LEVEL.bottom - LEVEL.top) * 0.6
+            }
             textAnchor="end"
             fill={DIRECT.text}
           >
-            ΔH = {kj(totalDeltaH)}
+            ΔH = {kjLabel(totalDeltaH)}
           </text>
         </g>
+        {tiny && (
+          <g data-lens>
+            <rect
+              x={LENS.left}
+              y={LENS.top - 10}
+              width={LENS.right - LENS.left}
+              height={LENS.bottom - LENS.top + 20}
+              rx="6"
+              fill="none"
+              stroke="#a8a29e"
+            />
+            <g stroke="#57534e" strokeWidth="2" strokeLinecap="round">
+              <line x1={LENS.left + 6} x2={LENS.right - 6} y1={LENS.top} y2={LENS.top} />
+              <line x1={LENS.left + 6} x2={LENS.right - 6} y1={LENS.bottom} y2={LENS.bottom} />
+            </g>
+            <Arrow x={DIRECT_X} from={LENS.top} to={LENS.bottom} colour={DIRECT.line} />
+          </g>
+        )}
       </svg>
-      <figcaption className="text-center text-xs text-warm-600">ΔH í kJ</figcaption>
+      <figcaption className="text-center text-xs text-warm-600">
+        ΔH í kJ.
+        {tiny &&
+          ' Örvarnar eru í réttum hlutföllum, svo að örin fyrir eitt skref er stækkuð í rammanum.'}
+      </figcaption>
     </figure>
   );
 }
@@ -170,7 +208,7 @@ function Row({
         <EquationText equation={text} />
       </span>
       <span className="ml-auto whitespace-nowrap text-right tabular-nums">
-        {symbol} = {kj(value)} kJ
+        {symbol} = {kjLabel(value)} kJ
       </span>
     </li>
   );

@@ -75,7 +75,7 @@ describe('the diagram beside the routes', () => {
   it.each(STATE_PATHS)('gives $id one arrow for each step and one straight there', (example) => {
     const { container, page } = open(example.product);
     const svg = page.getByRole('img');
-    expect(svg.querySelectorAll('[data-arrow]')).toHaveLength(3);
+    expect(svg.querySelectorAll('[data-arrow]:not([data-lens] *)')).toHaveLength(3);
     // The arrows carry the names of the rows beside them.
     for (const row of container.querySelectorAll('[data-route="stepwise"] li')) {
       const value = row.lastElementChild!.textContent!.replace(' kJ', '');
@@ -88,7 +88,9 @@ describe('the diagram beside the routes', () => {
 
   it('keeps ammonia’s straight arrow to the scale of the others', () => {
     const { page } = open('NH₃');
-    const lengths = [...page.getByRole('img').querySelectorAll('[data-arrow]')].map((arrow) => {
+    const lengths = [
+      ...page.getByRole('img').querySelectorAll('[data-arrow]:not([data-lens] *)'),
+    ].map((arrow) => {
       const [from, tip] = [
         Number(arrow.querySelector('line')!.getAttribute('y1')),
         // The head's own `d` ends in its height, signed the way it points.
@@ -101,5 +103,19 @@ describe('the diagram beside the routes', () => {
     expect(up).toBeLessThan(0);
     // 1 126,6 up and 1 172,5 down, so the straight one is what is left of the difference.
     expect(down + up).toBeCloseTo(straight + 2, 0);
+  });
+
+  it('enlarges the straight arrow in a frame where it is too short to see, and only there', () => {
+    for (const { product } of STATE_PATHS) {
+      const { container, page } = open(product);
+      const lens = page.getByRole('img').querySelector('[data-lens]');
+      if (product !== 'NH₃') {
+        expect(lens, product).toBeNull();
+        expect(container.textContent).not.toContain('stækkuð');
+        continue;
+      }
+      expect(lens!.querySelectorAll('[data-arrow]')).toHaveLength(1);
+      expect(container.textContent).toContain('örin fyrir eitt skref er stækkuð í rammanum');
+    }
   });
 });

@@ -69,10 +69,10 @@ describe('hess-law level 3 wrong-answer line', () => {
 
     again(page);
     const text = verdict(view);
-    expect(text).toContain('Þú slóst inn −800. Munurinn er +90,6 kJ/mól');
-    // 2 % of 890,6 kJ/mol is 17,8 kJ/mol — the old line said ±2.
-    expect(text).toMatch(/leyft svigrúm: ±17,8 kJ\/mól\)\./);
-    expect(text).toContain('Rétt svar: −890,6 kJ/mól');
+    expect(text).toContain('Þú slóst inn −800. Munurinn er +90,6 kJ (leyft');
+    // 2 % of 890,6 kJ is 17,8 kJ — the old line said ±2.
+    expect(text).toMatch(/leyft svigrúm: ±17,8 kJ\)\./);
+    expect(text).toContain('Rétt svar: −890,6 kJ');
     expect(page.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
@@ -85,10 +85,10 @@ describe('hess-law level 3 wrong-answer line', () => {
 
 describe('hess-law level 3 reverse challenge', () => {
   it('does not show the ΔH°f it asks for until the answer is checked', () => {
-    const { page } = start();
+    const { page, view } = start();
     advanceTo(page, 3);
-    expect(page.getByText(/Finndu ΔH°f fyrir CO\(g\)/)).toBeTruthy();
-    fireEvent.click(page.getByRole('button', { name: 'Sýna ΔH°f töflu' }));
+    expect(view.container.textContent).toContain('Finndu ΔH°f fyrir CO(g)');
+    fireEvent.click(page.getByRole('button', { name: 'Sýna töflu yfir myndunarvermi' }));
 
     const card = page.getByText('CO(g)', { selector: '.font-mono.font-bold' }).parentElement!;
     expect(card.textContent).toContain('? kJ/mól');
@@ -120,14 +120,14 @@ describe('hess-law level 3 reverse challenge', () => {
   });
 
   /**
-   * Year-2 audit, 2026-11-15: the old item was S + O₂ → SO₂ with ΔH°rxn given, which is
+   * Year-2 audit, 2026-11-15: the old item was S + O₂ → SO₂ with its ΔH° given, which is
    * ΔH°f(SO₂) itself, so the question printed its answer. The given value must differ from
    * the answer, and the answer must follow from it and the book's ΔH°f(CO₂).
    */
-  it('gives a ΔH°rxn that is not the answer', () => {
-    const { page } = start();
+  it('gives a ΔH° that is not the answer', () => {
+    const { page, view } = start();
     advanceTo(page, 3);
-    const desc = page.getByText(/Finndu ΔH°f fyrir CO\(g\)/).textContent ?? '';
+    const desc = view.container.textContent?.match(/Gefið er.*?fyrir CO\(g\)/)?.[0] ?? '';
     expect(desc).toContain('−566,0');
     expect(desc).not.toMatch(/110/);
     expect(CO_COMBUSTION_RXN).toBe(-566);

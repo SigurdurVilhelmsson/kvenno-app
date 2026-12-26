@@ -141,4 +141,4 @@ export const CUPS = [SAME_HEAT.small, SAME_HEAT.large].map((grams) => ({
 }));
 
 export const KANNA_SUMMARY =
-  'Kerfið er efnin sem breytast og umhverfið er allt annað. Varmi sem kerfið gefur frá sér er neikvæður (útvermið ferli) og varmi sem það tekur til sín er jákvæður (innvermið ferli). Við stöðugan þrýsting er þessi varmi vermibreytingin, ΔH, sem Stig 1 hefst á.';
+  'Kerfið er efnin sem breytast og umhverfið er allt annað. Varmi sem kerfið gefur frá sér er neikvæður (útvermið ferli) og varmi sem það tekur til sín er jákvæður (innvermið ferli). Verði hvarfið við stöðugan þrýsting, til dæmis í opnu glasi, heitir þessi varmi vermibreyting, ΔH. Á henni hefst Stig 1.';

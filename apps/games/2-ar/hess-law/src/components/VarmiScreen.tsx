@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActionButton,
   FeedbackPanel,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -114,15 +115,26 @@ function Kanna() {
         />
       </div>
       <div aria-hidden="true">
+        <p className="mb-6 text-sm font-semibold text-teal-900">Hitastig vatnsins og málmsins</p>
         <div className="relative h-4 rounded-full bg-gradient-to-r from-sky-200 to-red-300">
+          {/* The mark's own name and number ride with it, held inside the strip at its ends. */}
+          <span
+            className="absolute bottom-6 whitespace-nowrap text-xs font-semibold text-warm-900"
+            style={{
+              left: `${pos}%`,
+              transform: `translateX(-${Math.min(100, Math.max(0, pos))}%)`,
+            }}
+          >
+            í lokin: {printDecimal(tf, 1)} °C
+          </span>
           <div
             className="absolute top-[-4px] h-6 w-1.5 -translate-x-1/2 rounded bg-warm-900"
             style={{ left: `${pos}%` }}
           />
         </div>
         <div className="mt-1 flex justify-between text-xs text-warm-600">
-          <span>{WATER_T} °C</span>
-          <span>{METAL_T} °C</span>
+          <span>vatnið í upphafi: {WATER_T} °C</span>
+          <span>málmurinn í upphafi: {METAL_T} °C</span>
         </div>
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
@@ -235,7 +247,7 @@ export function VarmiScreen({ onComplete, onBack }: Props) {
   const reason = (): string => {
     const worked = [
       ...problem.steps.map((step, i) => `${i + 1}. ${step}`),
-      `Heimild: ${problem.source}.`,
+      `Dæmið er úr kennslubókinni: ${problem.source}.`,
     ].join('\n');
     if (run.isRight) return worked;
     const slip = matchSlip(value, problem.slips)?.text ?? null;
@@ -252,70 +264,71 @@ export function VarmiScreen({ onComplete, onBack }: Props) {
         <div className="mx-auto max-w-3xl">
           <SectionBar title={VARMI_TITLE} onBack={onBack} />
           <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
-            <section
-              aria-labelledby="varmi-mcdt"
-              className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-            >
-              <h2 id="varmi-mcdt" className="text-lg font-bold text-blue-800">
-                Varmi og eðlisvarmi
-              </h2>
-              <p className="text-sm text-blue-900">
+            <InfoBox level={2} heading="Varmi og eðlisvarmi">
+              <p>
                 <strong>Eðlisvarmi</strong> efnis, c, er varminn sem þarf til að hita 1 g af því um
-                1 °C. Vatn hefur háan eðlisvarma, {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C);
-                flestir málmar innan við 1 J/(g·°C). Varminn sem efni tekur til sín eða gefur frá
-                sér er
+                1 °C. Vatn hefur háan eðlisvarma, {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C), en
+                flestir málmar undir 1 J/(g·°C). Varminn sem efni tekur til sín eða gefur frá sér er
               </p>
-              <p className="text-center font-mono text-blue-900">q = m · c · ΔT</p>
-              <p className="text-sm text-blue-900">
-                með ΔT = T(lok) − T(upphaf). Hitni efnið er q jákvætt, kólni það er q neikvætt.
-                Massi sinnum eðlisvarmi, m·c, er <strong>varmarýmd</strong> hlutarins.
+              <p className="my-2 text-center text-base font-semibold text-warm-900">
+                q = m · c · ΔT
               </p>
-            </section>
+              <p>
+                Hér er q varminn í júlum (J), m massinn í grömmum og ΔT = T(lok) − T(upphaf). Hitni
+                efnið er q jákvætt, kólni það er q neikvætt. Massi sinnum eðlisvarmi, m · c, er{' '}
+                <strong>varmarýmd</strong> hlutarins.
+              </p>
+            </InfoBox>
 
-            <section
-              aria-labelledby="varmi-maelir"
-              className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-            >
-              <h2 id="varmi-maelir" className="text-lg font-bold text-cyan-800">
-                Varmamælir
-              </h2>
-              <p className="text-sm text-cyan-900">
-                Í varmamæli fer enginn varmi út í umhverfið. Varminn sem hvarfið gefur frá sér tekur
-                lausnin til sín, svo
+            <InfoBox level={2} heading="Varmamælir">
+              <p>
+                Í varmamæli fer enginn varmi út í umhverfið. Lausnin tekur til sín varmann sem
+                hvarfið gefur frá sér, og því er
               </p>
-              <p className="text-center font-mono text-cyan-900">q(hvarf) = −q(lausn)</p>
-              <p className="text-sm text-cyan-900">
-                Hitni lausnin er hvarfið útvermið og q(hvarf) neikvætt. Í kaffibollavarmamæli er
-                lausnin talin eins og vatn, 1,0 g/mL og {printDecimal(SPECIFIC_HEAT.vatn, 3)}{' '}
-                J/(g·°C). Í sprengivarmamæli hitnar sprengjan líka og varmarýmd hennar bætist við.
+              <p className="my-2 text-center text-base font-semibold text-warm-900">
+                q(hvarf) = −q(lausn)
               </p>
-            </section>
+              <p>
+                Hitni lausnin er hvarfið útvermið og q(hvarf) neikvætt. Kólni hún er hvarfið
+                innvermið og q(hvarf) jákvætt.
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5">
+                <li>
+                  <strong>Kaffibollavarmamælir</strong> er tveir frauðbollar með loki. Lausnin er
+                  talin eins og vatn: 1 mL er 1,0 g og eðlisvarminn er{' '}
+                  {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C).
+                </li>
+                <li>
+                  <strong>Sprengivarmamælir</strong> er lokað stálhylki í vatni, og efnið er brennt
+                  inni í hylkinu. Hylkið er kallað sprengja. Það hitnar líka, svo að varminn sem það
+                  tekur til sín bætist við varmann sem vatnið tekur til sín.
+                </li>
+              </ul>
+            </InfoBox>
 
             <Kanna />
 
-            <section
-              aria-labelledby="varmi-tengi"
-              className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-            >
-              <h2 id="varmi-tengi" className="text-lg font-bold text-amber-800">
-                Tengjaorka
-              </h2>
-              <p className="text-sm text-amber-900">
+            <InfoBox level={2} heading="Tengjaorka">
+              <p>
                 <strong>Tengjaorka</strong>, D, er orkan sem þarf til að rjúfa eitt mól af tilteknu
-                tengi í gasfasa, alltaf jákvæð tala. Að rjúfa tengi kostar orku, að mynda tengi
-                losar hana, svo vermibreyting hvarfs er um það bil
+                tengi í gasi. Hún er alltaf jákvæð tala, í kJ/mól. Það kostar orku að rjúfa tengi,
+                en orka losnar þegar tengi myndast. Vermibreyting hvarfs er því um það bil
               </p>
-              <p className="text-center font-mono text-amber-900">
-                ΔH ≈ Σ D(rofin tengi) − Σ D(mynduð tengi)
+              <p className="my-2 text-center text-base font-semibold text-warm-900">
+                ΔH ≈ <span className="whitespace-nowrap">Σ D(rofin tengi)</span> −{' '}
+                <span className="whitespace-nowrap">Σ D(mynduð tengi)</span>
               </p>
-              <p className="text-sm text-amber-900">
-                Gildin eru meðaltöl úr mörgum sameindum, svo þetta er mat. Til dæmis H₂ + Cl₂ →
-                2HCl: rofin eru H–H ({BOND_ENERGY['H–H']}) og Cl–Cl ({BOND_ENERGY['Cl–Cl']}), mynduð
-                tvö H–Cl ({BOND_ENERGY['H–Cl']}), svo ΔH ≈ {BOND_ENERGY['H–H']} +{' '}
-                {BOND_ENERGY['Cl–Cl']} − 2 × {BOND_ENERGY['H–Cl']} = −185 kJ. Myndunarvermi
-                bókarinnar gefur −184,6 kJ.
+              <p>
+                Σ merkir að leggja saman. Gildin eru meðaltöl úr mörgum sameindum, svo að útkoman er
+                mat.
               </p>
-            </section>
+              <p className="mt-2">
+                <strong>Dæmi: H₂ + Cl₂ → 2HCl.</strong> Tengin H–H ({BOND_ENERGY['H–H']}) og Cl–Cl (
+                {BOND_ENERGY['Cl–Cl']}) rofna og tvö H–Cl ({BOND_ENERGY['H–Cl']}) myndast. ΔH ≈{' '}
+                {BOND_ENERGY['H–H']} + {BOND_ENERGY['Cl–Cl']} − 2 × {BOND_ENERGY['H–Cl']} = −185 kJ.
+                Reiknað úr myndunarvermi er ΔH = −184,6 kJ.
+              </p>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>

@@ -58,7 +58,8 @@ Top to bottom, always in this order:
 5. The reset link.
 
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
-cannot end wrong.
+cannot end wrong. The chip is green only for `Lokið` and a full count, since green means right; a
+part of it is grey, and `0 af M rétt` has no tick.
 
 A section that goes beyond the course the game is taught in stays in the game and carries the mark
 `Ítarefni`: `extra` on its `MenuCard` draws the shared `ExtraMark` chip beside the title, grey on
