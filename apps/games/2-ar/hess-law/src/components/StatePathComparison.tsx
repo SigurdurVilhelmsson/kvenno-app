@@ -1,557 +1,266 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState } from 'react';
 
-import { useContainerWidth } from '@shared/components/ResponsiveContainer';
+import { EquationText, Segments } from '@shared/components';
 import { printDecimal } from '@shared/utils';
 
-import { kjLabel } from '../utils/kj-label';
+import { STATE_PATHS } from '../data/state-paths';
+import type { StatePathExample } from '../data/state-paths';
 
-interface PathStep {
-  label: string;
-  deltaH: number;
+/** The two routes keep the colours they have in Tvær leiðir: teal in steps, amber straight there. */
+const STEPWISE = { line: '#0f766e', text: '#134e4a' };
+const DIRECT = { line: '#b45309', text: '#78350f' };
+
+const SUBSCRIPT = ['₁', '₂'] as const;
+
+/** One decimal on every value, so the steps stand over their sum as in a sum on paper. */
+const kj = (value: number): string => `${value > 0 ? '+' : ''}${printDecimal(value, 1)}`;
+
+/** The data writes `3/2` for the parser; on the page it stands as `½` does. */
+const written = (side: string): string => side.replace(/3\/2/g, '³⁄₂');
+
+const equation = (reactants: string, products: string): string =>
+  `${written(reactants)} → ${written(products)}`;
+
+/** The drawing's own coordinates. A phone shows it at about its own size, a laptop larger. */
+const VIEW = { width: 300, height: 226 };
+const LEVEL = { top: 28, bottom: 198 };
+const DIRECT_X = 274;
+
+function Arrow({ x, from, to, colour }: { x: number; from: number; to: number; colour: string }) {
+  const down = to > from ? 1 : -1;
+  // Ammonia's straight route is 46 kJ on a scale of 1 170: an arrow too short for a shaft is
+  // all head, and still true to the scale.
+  const head = Math.min(8, Math.abs(to - from) - 2);
+  const tip = to - down;
+  return (
+    <g data-arrow stroke={colour} fill={colour}>
+      <line x1={x} x2={x} y1={from + down} y2={tip - down * head} strokeWidth="2.5" />
+      <path d={`M${x - 5} ${tip - down * head} h10 l-5 ${down * head} z`} stroke="none" />
+    </g>
+  );
 }
 
-interface ReactionPath {
-  id: string;
-  name: string;
-  color: string;
-  steps: PathStep[];
-  description: string;
+/**
+ * The vermi of what is there before, between and after, as levels, with an arrow for each step.
+ * Both routes leave the same level and end on the same level, which is the law. The arrows are
+ * to scale and carry the same names as the equations beside them.
+ */
+function LevelDiagram({ example }: { example: StatePathExample }) {
+  const { start, middle, end, middleH, totalDeltaH, steps } = example;
+  const top = Math.max(0, middleH, totalDeltaH);
+  const bottom = Math.min(0, middleH, totalDeltaH);
+  const y = (h: number) => LEVEL.top + ((top - h) / (top - bottom)) * (LEVEL.bottom - LEVEL.top);
+  const [y0, y1, y2] = [y(0), y(middleH), y(totalDeltaH)];
+  // A first step that takes heat in goes up past the start, and its middle level is the top one.
+  const climbs = middleH > 0;
+  const firstX = 36;
+  const secondX = climbs ? 148 : 138;
+  const label = [
+    `Vermi efnanna á báðum leiðum, frá ${written(start)} að ${written(end)}.`,
+    `Tvö skref: fyrst að ${written(middle)}, ΔH₁ = ${kj(steps[0].deltaH)} kJ, svo að ${written(end)}, ΔH₂ = ${kj(steps[1].deltaH)} kJ.`,
+    `Eitt skref: beint að ${written(end)}, ΔH = ${kj(totalDeltaH)} kJ.`,
+  ].join(' ');
+  return (
+    <figure className="mx-auto w-full max-w-[27rem]" data-level-diagram>
+      <svg
+        viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+        className="h-auto w-full"
+        role="img"
+        aria-label={label}
+      >
+        {/* Up is more vermi. */}
+        <g stroke="#8a8178" fill="#8a8178">
+          <line x1="8" x2="8" y1={LEVEL.bottom} y2={LEVEL.top + 6} strokeWidth="1.5" />
+          <path d={`M4 ${LEVEL.top + 7} h8 l-4 -7 z`} stroke="none" />
+        </g>
+        <text
+          x="22"
+          y={(LEVEL.top + LEVEL.bottom) / 2}
+          fontSize="12"
+          fill="#5c534a"
+          textAnchor="middle"
+          transform={`rotate(-90 22 ${(LEVEL.top + LEVEL.bottom) / 2})`}
+        >
+          Vermi
+        </text>
+        <g stroke="#57534e" strokeWidth="2" strokeLinecap="round">
+          <line x1="26" x2="294" y1={y0} y2={y0} />
+          <line x1={firstX - 10} x2={secondX + 10} y1={y1} y2={y1} />
+          <line x1="26" x2="294" y1={y2} y2={y2} />
+        </g>
+        <Arrow x={firstX} from={y0} to={y1} colour={STEPWISE.line} />
+        <Arrow x={secondX} from={y1} to={y2} colour={STEPWISE.line} />
+        <Arrow x={DIRECT_X} from={y0} to={y2} colour={DIRECT.line} />
+        <g fontSize="12" fontWeight="600" fill="#292524">
+          <text
+            x={climbs ? secondX + 9 : (VIEW.width + 20) / 2}
+            y={y0 - 8}
+            textAnchor={climbs ? 'start' : 'middle'}
+          >
+            {written(start)}
+          </text>
+          <text
+            x={climbs ? (firstX + secondX) / 2 : secondX + 16}
+            y={climbs ? y1 - 8 : y1 + 4}
+            textAnchor={climbs ? 'middle' : 'start'}
+          >
+            {written(middle)}
+          </text>
+          <text
+            x={climbs ? (firstX + secondX) / 2 : (VIEW.width + 20) / 2}
+            y={y2 + 17}
+            textAnchor="middle"
+          >
+            {written(end)}
+          </text>
+        </g>
+        <g fontSize="12" className="tabular-nums">
+          <text x={firstX + 9} y={(y0 + y1) / 2 + 4} fill={STEPWISE.text}>
+            ΔH₁ = {kj(steps[0].deltaH)}
+          </text>
+          <text
+            x={climbs ? secondX + 9 : secondX - 9}
+            y={(y1 + y2) / 2 + 4}
+            textAnchor={climbs ? 'start' : 'end'}
+            fill={STEPWISE.text}
+          >
+            ΔH₂ = {kj(steps[1].deltaH)}
+          </text>
+          <text
+            x={climbs ? 294 : DIRECT_X - 9}
+            y={climbs ? y2 + 17 : LEVEL.top + (LEVEL.bottom - LEVEL.top) * 0.6}
+            textAnchor="end"
+            fill={DIRECT.text}
+          >
+            ΔH = {kj(totalDeltaH)}
+          </text>
+        </g>
+      </svg>
+      <figcaption className="text-center text-xs text-warm-600">ΔH í kJ</figcaption>
+    </figure>
+  );
 }
 
-interface PathExample {
-  id: string;
-  title: string;
-  reactants: string;
-  products: string;
-  totalDeltaH: number;
-  paths: ReactionPath[];
-  explanation: string;
+/**
+ * One line of a route: which step, its equation, its ΔH. An upright phone has no room for the
+ * equation beside its ΔH, so there it takes a line of its own, under the step's name when it
+ * has one.
+ */
+function Row({
+  name,
+  text,
+  symbol,
+  value,
+  sum = false,
+}: {
+  name?: string;
+  text: string;
+  symbol: string;
+  value: number;
+  sum?: boolean;
+}) {
+  return (
+    <li
+      className={`flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-sm text-warm-800 ${
+        sum ? 'border-t border-warm-400 pt-1.5 font-semibold' : ''
+      }`}
+    >
+      {name && <span className="w-16 shrink-0 text-warm-600">{name}</span>}
+      <span className={`flex-1 max-sm:basis-full ${name ? 'max-sm:order-last' : ''}`}>
+        <EquationText equation={text} />
+      </span>
+      <span className="ml-auto whitespace-nowrap text-right tabular-nums">
+        {symbol} = {kj(value)} kJ
+      </span>
+    </li>
+  );
 }
-
-const EXAMPLES: PathExample[] = [
-  {
-    id: 'carbon-dioxide',
-    title: 'Myndun CO₂',
-    reactants: 'C(s) + O₂(g)',
-    products: 'CO₂(g)',
-    totalDeltaH: -393.5,
-    paths: [
-      {
-        id: 'direct',
-        name: 'Bein leið',
-        color: '#15803d',
-        steps: [{ label: 'C + O₂ → CO₂', deltaH: -393.5 }],
-        description: 'Fullkominn bruni kolefnis í einu skrefi',
-      },
-      {
-        id: 'via-co',
-        name: 'Gegnum CO',
-        color: '#1d4ed8',
-        steps: [
-          { label: 'C + ½O₂ → CO', deltaH: -110.5 },
-          { label: 'CO + ½O₂ → CO₂', deltaH: -283.0 },
-        ],
-        description: 'Fyrst ófullkominn bruni (CO), síðan áframhaldandi bruni',
-      },
-    ],
-    explanation:
-      'Hvort sem kolefni brennur beint í CO₂ eða fyrst í CO og síðan í CO₂, er heildarorkubreytingin sú sama: −393,5 kJ',
-  },
-  {
-    id: 'water-formation',
-    title: 'Myndun H₂O',
-    reactants: 'H₂(g) + ½O₂(g)',
-    products: 'H₂O(l)',
-    totalDeltaH: -285.8,
-    paths: [
-      {
-        id: 'direct',
-        name: 'Bein leið',
-        color: '#15803d',
-        steps: [{ label: 'H₂ + ½O₂ → H₂O(l)', deltaH: -285.8 }],
-        description: 'Bein myndun fljótandi vatns',
-      },
-      {
-        id: 'via-gas',
-        name: 'Gegnum H₂O(g)',
-        color: '#b45309',
-        steps: [
-          { label: 'H₂ + ½O₂ → H₂O(g)', deltaH: -241.8 },
-          { label: 'H₂O(g) → H₂O(l)', deltaH: -44.0 },
-        ],
-        description: 'Fyrst myndast vatnsgufa, síðan þéttist hún í vökva',
-      },
-    ],
-    explanation:
-      'Vatn getur myndast beint sem vökvi eða fyrst sem gufa sem síðan þéttist. Heildarorkan er alltaf −285,8 kJ',
-  },
-  {
-    id: 'ammonia',
-    title: 'Myndun NH₃',
-    reactants: '½N₂(g) + 3/2H₂(g)',
-    products: 'NH₃(g)',
-    totalDeltaH: -45.9,
-    paths: [
-      {
-        id: 'direct',
-        name: 'Haber-ferlið',
-        color: '#15803d',
-        steps: [{ label: '½N₂ + 3/2H₂ → NH₃', deltaH: -45.9 }],
-        description: 'Bein samsetning í Haber-ferlinu',
-      },
-      {
-        id: 'via-atoms',
-        name: 'Gegnum atóm',
-        color: '#b91c1c',
-        steps: [
-          { label: '½N₂ → N', deltaH: 472.7 },
-          { label: '3/2H₂ → 3H', deltaH: 653.9 },
-          { label: 'N + 3H → NH₃', deltaH: -1172.5 },
-        ],
-        description: 'Sundrun í atóm, síðan samsetning - þetta er óraunhæft en sýnir sömu orku',
-      },
-    ],
-    explanation:
-      'Þótt atómaleiðin sé ekki framkvæmanleg í raun, sýnir hún að orkubreytingin er ástand-háð, ekki leið-háð',
-  },
-];
 
 interface StatePathComparisonProps {
-  exampleId?: string;
-  compact?: boolean;
   /** Examples left out of the panel, e.g. one whose steps print an open question's answer. */
   withheldExampleIds?: string[];
 }
 
-export function StatePathComparison({
-  exampleId,
-  compact = false,
-  withheldExampleIds = [],
-}: StatePathComparisonProps) {
-  const examples = EXAMPLES.filter((e) => !withheldExampleIds.includes(e.id));
-  const [selectedExample, setSelectedExample] = useState(
-    examples.find((e) => e.id === exampleId) || examples[0]
-  );
-  const [visiblePaths, setVisiblePaths] = useState<string[]>(
-    selectedExample.paths.map((p) => p.id)
-  );
-  const [animating, setAnimating] = useState(false);
-  const [showOverlay, setShowOverlay] = useState(true);
-
-  // The drawing is laid out 450 units wide. Where its box is narrower (a phone, about 260 px),
-  // it is laid out at the box's own width instead of being scaled down, so its labels keep a
-  // readable size rather than shrinking to 5 px; the desktop drawing is unchanged.
-  const svgWrapRef = useRef<HTMLDivElement>(null);
-  const containerWidth = useContainerWidth(svgWrapRef);
-  const preferredWidth = 450;
-  const narrow = containerWidth !== null && containerWidth < preferredWidth;
-  const width = narrow ? Math.max(220, Math.floor(containerWidth)) : preferredWidth;
-  const height = narrow ? (compact ? 240 : 280) : compact ? 200 : 280;
-  // Narrow layout: tighter side margins, larger type, and the second path's step values
-  // below its points so they cannot collide with the first path's, which sit above.
-  const startX = narrow ? 44 : 60;
-  const endX = narrow ? width - 28 : width - 60;
-  const lineStartX = narrow ? 34 : 40;
-  const lineEndX = narrow ? width - 8 : width - 20;
-  const stepFont = narrow ? 12 : 9;
-  const smallFont = narrow ? 12 : 10;
-  const labelFont = narrow ? 13 : 11;
-  // At phone size the labels sit closer to the other path's line; an outline in the
-  // box's own colour keeps them readable where a line runs through them.
-  const halo = narrow
-    ? { stroke: '#ffffff', strokeWidth: 4, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
-    : {};
-
-  // Calculate energy scale
-  const allEnergies = useMemo(() => {
-    const energies: number[] = [0];
-    selectedExample.paths.forEach((path) => {
-      let cumulative = 0;
-      path.steps.forEach((step) => {
-        cumulative += step.deltaH;
-        energies.push(cumulative);
-      });
-    });
-    return energies;
-  }, [selectedExample]);
-
-  const minEnergy = Math.min(...allEnergies) - 50;
-  const maxEnergy = Math.max(...allEnergies) + 50;
-  const range = maxEnergy - minEnergy;
-
-  const energyToY = (energy: number): number => {
-    const normalized = (maxEnergy - energy) / range;
-    return 40 + normalized * (height - 80);
-  };
-
-  // Generate path data for each reaction path
-  const pathsData = useMemo(() => {
-    return selectedExample.paths.map((path, pathIndex) => {
-      const totalSteps = path.steps.length;
-      const stepWidth = (endX - startX) / (totalSteps + 0.5);
-
-      let cumulative = 0;
-      const points: { x: number; y: number; label: string; deltaH: number; cumulative: number }[] =
-        [];
-
-      // Start point
-      points.push({ x: startX, y: energyToY(0), label: 'Start', deltaH: 0, cumulative: 0 });
-
-      // Each step
-      path.steps.forEach((step, i) => {
-        cumulative += step.deltaH;
-        const x = startX + (i + 1) * stepWidth;
-        points.push({
-          x,
-          y: energyToY(cumulative),
-          label: step.label,
-          deltaH: step.deltaH,
-          cumulative,
-        });
-      });
-
-      // Generate SVG path with curves
-      let d = `M ${points[0].x} ${points[0].y}`;
-
-      for (let i = 1; i < points.length; i++) {
-        const prev = points[i - 1];
-        const curr = points[i];
-        const midX = (prev.x + curr.x) / 2;
-
-        // Curved path: horizontal, then curve down/up
-        if (showOverlay) {
-          // Offset paths slightly when overlaid
-          const offset = (pathIndex - (selectedExample.paths.length - 1) / 2) * 3;
-          d += ` L ${midX} ${prev.y + offset}`;
-          d += ` Q ${midX} ${curr.y + offset} ${curr.x} ${curr.y + offset}`;
-        } else {
-          d += ` L ${midX} ${prev.y}`;
-          d += ` Q ${midX} ${curr.y} ${curr.x} ${curr.y}`;
-        }
-      }
-
-      return { path, points, d };
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: energyToY is derived from existing deps
-  }, [selectedExample, width, height, showOverlay, startX, endX]);
-
-  // A step's ΔH value. Wide: above its point. Narrow: the second path's go below its points,
-  // so the two paths' values cannot land on each other.
-  const stepLabel = (
-    path: ReactionPath,
-    pathIndex: number,
-    point: { x: number; y: number; deltaH: number }
-  ) => (
-    <text
-      data-step-value
-      x={point.x}
-      y={narrow && pathIndex > 0 ? point.y + 22 : point.y - 12}
-      fill={path.color}
-      fontSize={stepFont}
-      textAnchor="middle"
-      fontWeight="bold"
-      {...halo}
-    >
-      {kjLabel(point.deltaH)}
-    </text>
-  );
-
-  const handleExampleChange = (example: PathExample) => {
-    setSelectedExample(example);
-    setVisiblePaths(example.paths.map((p) => p.id));
-    setAnimating(true);
-    setTimeout(() => setAnimating(false), 1000);
-  };
-
-  const togglePath = (pathId: string) => {
-    setVisiblePaths((prev) =>
-      prev.includes(pathId) ? prev.filter((p) => p !== pathId) : [...prev, pathId]
-    );
-  };
+/**
+ * The law as a worked example under every item of Stig 1: the same reaction in one step and in
+ * two, each written out as equations, beside a diagram of the levels they run between.
+ *
+ * **Until 2026-12-26 the routes were names without equations and had a switch, `Sýna saman`,
+ * that moved two curves by three units** (Siggi: it "doesn't seem to do anything"). Both routes
+ * now always stand side by side, so there is nothing to switch on.
+ */
+export function StatePathComparison({ withheldExampleIds = [] }: StatePathComparisonProps) {
+  const examples = STATE_PATHS.filter((e) => !withheldExampleIds.includes(e.id));
+  const [chosen, setChosen] = useState(examples[0].id);
+  const example = examples.find((e) => e.id === chosen) ?? examples[0];
+  const { start, end, steps, totalDeltaH } = example;
 
   return (
-    <div
-      className={`bg-gradient-to-br from-indigo-50 to-purple-50 rounded-xl border border-indigo-200 ${compact ? 'p-4' : 'p-6'}`}
+    <section
+      aria-labelledby="state-paths-title"
+      className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3"
+      data-state-paths
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3
-          className={`font-bold text-indigo-800 flex items-center gap-2 ${compact ? 'text-base' : 'text-lg'}`}
-        >
-          <span>🔀</span> Ástandsfall: Mismunandi leiðir
-        </h3>
-        {/* One switch, label included, so the whole row is the touch target and the switch
-            has an accessible name. */}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={showOverlay}
-          onClick={() => setShowOverlay(!showOverlay)}
-          className="flex shrink-0 items-center gap-2 pointer-coarse:min-h-11"
-        >
-          <span className="text-xs text-warm-600">Sýna saman:</span>
-          <span
-            className={`flex w-10 h-5 shrink-0 items-center rounded-full transition-colors ${showOverlay ? 'bg-indigo-500' : 'bg-warm-300'}`}
+      <h3 id="state-paths-title" className="mb-3 text-lg font-bold text-warm-800 phone:text-base">
+        Ástandsfall: tvær leiðir, sama ΔH
+      </h3>
+      <div className="mb-4 max-w-md phone:mb-3">
+        <Segments
+          label="Myndun"
+          options={examples.map((e) => ({ value: e.id, text: e.product }))}
+          value={example.id}
+          onChoose={setChosen}
+          columns={3}
+        />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-6 phone:gap-3">
+        <div className="space-y-3">
+          <div
+            className="rounded-r-lg border-l-4 bg-warm-50 p-3"
+            style={{ borderColor: DIRECT.line }}
+            data-route="direct"
           >
-            <span
-              className={`w-4 h-4 rounded-full bg-white transform transition-transform ${showOverlay ? 'translate-x-5' : 'translate-x-0.5'}`}
-            />
-          </span>
-        </button>
-      </div>
-
-      {/* Example selector */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {examples.map((example) => (
-          <button
-            key={example.id}
-            onClick={() => handleExampleChange(example)}
-            className={`px-3 py-1.5 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-all ${
-              selectedExample.id === example.id
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-warm-700 hover:bg-indigo-100 border border-warm-200'
-            }`}
+            <h4 className="font-semibold" style={{ color: DIRECT.text }}>
+              Í einu skrefi
+            </h4>
+            <p className="mb-2 text-sm text-warm-700">{example.direct}</p>
+            <ol>
+              <Row text={equation(start, end)} symbol="ΔH" value={totalDeltaH} />
+            </ol>
+          </div>
+          <div
+            className="rounded-r-lg border-l-4 bg-warm-50 p-3"
+            style={{ borderColor: STEPWISE.line }}
+            data-route="stepwise"
           >
-            {example.title}
-          </button>
-        ))}
-      </div>
-
-      {/* Reaction display */}
-      <div className="bg-white rounded-lg p-3 mb-4 text-center">
-        <div className="font-mono text-lg">
-          <span className="text-blue-700">{selectedExample.reactants}</span>
-          <span className="mx-2">→</span>
-          <span className="text-green-700">{selectedExample.products}</span>
-        </div>
-        <div className="text-lg font-bold text-indigo-600 mt-1">
-          ΔH = {printDecimal(selectedExample.totalDeltaH)} kJ
-        </div>
-      </div>
-
-      {/* Path toggles */}
-      <div className="flex flex-wrap gap-3 mb-4">
-        {selectedExample.paths.map((path) => (
-          <button
-            key={path.id}
-            onClick={() => togglePath(path.id)}
-            className={`flex items-center gap-2 px-3 py-2 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-all border-2 ${
-              visiblePaths.includes(path.id) ? 'bg-white shadow-xs' : 'bg-warm-100 opacity-50'
-            }`}
-            style={{
-              borderColor: visiblePaths.includes(path.id) ? path.color : '#d1d5db',
-            }}
-          >
-            <div className="w-4 h-4 rounded-full" style={{ backgroundColor: path.color }} />
-            <span>{path.name}</span>
-            <span className="text-warm-500">({path.steps.length} skref)</span>
-          </button>
-        ))}
-      </div>
-
-      {/* SVG Diagram */}
-      <div className="rounded-xl border border-warm-200 bg-white p-3 sm:p-4 mb-4">
-        <div ref={svgWrapRef}>
-          <svg
-            width="100%"
-            viewBox={`0 0 ${width} ${height}`}
-            className="overflow-visible"
-            role="img"
-            aria-label="Samanburður á orkuleiðum: bein leið og óbein leið gefa sömu orkubreytingu"
-          >
-            <title>Samanburður orkuleiða (lögmál Hess)</title>
-            {/* Grid */}
-            <defs>
-              <pattern id="state-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e7e2db" strokeWidth="0.5" />
-              </pattern>
-            </defs>
-            <rect width={width} height={height} fill="url(#state-grid)" />
-
-            {/* Zero line */}
-            <line
-              x1={lineStartX}
-              y1={energyToY(0)}
-              x2={lineEndX}
-              y2={energyToY(0)}
-              stroke="#8a8178"
-              strokeWidth="1"
-              strokeDasharray="4,4"
-            />
-            <text
-              x={narrow ? lineStartX - 4 : 20}
-              y={energyToY(0) + 4}
-              fill="#5c534a"
-              fontSize={smallFont}
-              textAnchor={narrow ? 'end' : 'middle'}
-            >
-              0
-            </text>
-
-            {/* Target line (final energy) */}
-            <line
-              x1={lineStartX}
-              y1={energyToY(selectedExample.totalDeltaH)}
-              x2={lineEndX}
-              y2={energyToY(selectedExample.totalDeltaH)}
-              stroke="#7e22ce"
-              strokeWidth="2"
-              strokeDasharray="8,4"
-            />
-            <text
-              x={narrow ? lineEndX : width - 15}
-              y={energyToY(selectedExample.totalDeltaH) + (narrow ? -6 : 4)}
-              fill="#7e22ce"
-              fontSize={smallFont}
-              fontWeight="bold"
-              textAnchor={narrow ? 'end' : 'start'}
-              {...halo}
-            >
-              {printDecimal(selectedExample.totalDeltaH)}
-            </text>
-
-            {/* Draw each path */}
-            {pathsData.map(({ path, points, d }, pathIndex) => {
-              if (!visiblePaths.includes(path.id)) return null;
-
-              return (
-                <g key={path.id}>
-                  {/* Path line */}
-                  <path
-                    d={d}
-                    fill="none"
-                    stroke={path.color}
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={animating ? 0 : 0.9}
-                    className={animating ? '' : 'transition-opacity duration-500'}
-                    style={
-                      animating
-                        ? {
-                            strokeDasharray: '1000',
-                            strokeDashoffset: '1000',
-                            animation: 'drawStatePath 1s ease-out forwards',
-                          }
-                        : {}
-                    }
-                  />
-
-                  {/* Step markers */}
-                  {points.map((point, i) => (
-                    <g key={i}>
-                      <circle
-                        cx={point.x}
-                        cy={point.y}
-                        r={i === 0 ? 8 : i === points.length - 1 ? 10 : 6}
-                        fill={path.color}
-                        stroke="#fff"
-                        strokeWidth="2"
-                      />
-                      {!narrow && i > 0 && i < points.length && stepLabel(path, pathIndex, point)}
-                    </g>
-                  ))}
-                </g>
-              );
-            })}
-
-            {/* Narrow layout: step values drawn after every path, so no line covers them */}
-            {narrow &&
-              pathsData.map(
-                ({ path, points }, pathIndex) =>
-                  visiblePaths.includes(path.id) && (
-                    <g key={path.id}>
-                      {points.map(
-                        (point, i) => i > 0 && <g key={i}>{stepLabel(path, pathIndex, point)}</g>
-                      )}
-                    </g>
-                  )
-              )}
-
-            {/* Start label */}
-            <text
-              x={startX}
-              y={energyToY(0) - 20}
-              fill="#15803d"
-              fontSize={labelFont}
-              textAnchor="middle"
-              fontWeight="bold"
-              {...halo}
-            >
-              Byrjun
-            </text>
-
-            {/* End label */}
-            <text
-              x={narrow ? width - 70 : width - 60}
-              y={energyToY(selectedExample.totalDeltaH) + (narrow ? 40 : 25)}
-              fill="#7e22ce"
-              fontSize={labelFont}
-              textAnchor="middle"
-              fontWeight="bold"
-              {...halo}
-            >
-              Endir: sama orka!
-            </text>
-
-            {/* Y-axis label */}
-            <text
-              x={narrow ? 10 : 12}
-              y={height / 2}
-              fill="#5c534a"
-              fontSize={smallFont}
-              textAnchor="middle"
-              transform={`rotate(-90, ${narrow ? 10 : 12}, ${height / 2})`}
-            >
-              Vermi (kJ)
-            </text>
-          </svg>
-        </div>
-
-        <style>{`
-          @keyframes drawStatePath {
-            to {
-              stroke-dashoffset: 0;
-            }
-          }
-        `}</style>
-      </div>
-
-      {/* Path descriptions */}
-      <div className="space-y-2 mb-4">
-        {selectedExample.paths.map(
-          (path) =>
-            visiblePaths.includes(path.id) && (
-              <div
-                key={path.id}
-                className="flex items-start gap-2 text-sm p-2 rounded-lg"
-                style={{ backgroundColor: `${path.color}15` }}
-              >
-                <div
-                  className="w-3 h-3 rounded-full mt-0.5 flex-shrink-0"
-                  style={{ backgroundColor: path.color }}
+            <h4 className="font-semibold" style={{ color: STEPWISE.text }}>
+              Í tveimur skrefum
+            </h4>
+            <p className="mb-2 text-sm text-warm-700">{example.stepwise}</p>
+            <ol className="space-y-1.5">
+              {steps.map((step, i) => (
+                <Row
+                  key={step.products}
+                  name={`Skref ${i + 1}`}
+                  text={equation(step.reactants, step.products)}
+                  symbol={`ΔH${SUBSCRIPT[i]}`}
+                  value={step.deltaH}
                 />
-                <div>
-                  <span className="font-medium" style={{ color: path.color }}>
-                    {path.name}:
-                  </span>
-                  <span className="text-warm-700 ml-1">{path.description}</span>
-                </div>
-              </div>
-            )
-        )}
+              ))}
+              <Row name="Samtals" text={equation(start, end)} symbol="ΔH" value={totalDeltaH} sum />
+            </ol>
+            <p className="mt-1.5 text-sm text-warm-700">{example.cancels}</p>
+          </div>
+        </div>
+        <LevelDiagram example={example} />
       </div>
 
-      {/* Key insight */}
-      <div className="bg-indigo-100 border border-indigo-300 rounded-lg p-3">
-        <div className="font-bold text-indigo-800 text-sm mb-1">💡 Lykilatriði:</div>
-        <p className="text-indigo-900 text-sm">{selectedExample.explanation}</p>
-      </div>
-
-      {/* State function reminder */}
-      <div className="mt-4 text-center text-xs text-warm-500">
-        Vermi (H) er <strong>ástandsfall</strong> — gildi þess fer aðeins eftir upphafs- og
-        lokaástandi, ekki leiðinni þar á milli.
-      </div>
-    </div>
+      <p className="mt-4 text-sm text-warm-800 phone:mt-3">
+        Báðar leiðir byrja á sömu efnum og enda á sömu efnum, svo að ΔH er það sama. Vermi (H) er{' '}
+        <strong>ástandsfall</strong>: gildi þess fer aðeins eftir upphafs- og lokaástandi, ekki
+        leiðinni þar á milli.
+      </p>
+    </section>
   );
 }

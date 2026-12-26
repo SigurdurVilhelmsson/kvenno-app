@@ -32,8 +32,10 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
   to try the rule on (`tool: 'afterVerdict'`; Siggi, 2026-12-24). `tool.test.tsx` holds the two
   apart: a tool is live before the try only where no single press prints the right option. The
   options are shuffled at render (`shuffleArray`, memoised on the item), so the data's
-  fixed order is not a defect. A state-path panel (`StatePathComparison`) sits under every item as
-  a worked example. There is no way back to an earlier item.
+  fixed order is not a defect. A panel (`StatePathComparison`, `Ástandsfall: tvær leiðir,
+sama ΔH`) sits under every item as a worked example: one formation reaction in one step and in
+  two, every step as an equation with its ΔH, summed like an addition on paper, beside a diagram
+  of the levels. There is no way back to an earlier item.
 - **Stig 2** (`components/Level2.tsx`, data in `data/puzzles.ts`) is a control that stays live,
   in the standard's sense: only a combination that builds the target is committed. It grades on
   the equation the chosen cards build (`reachesTarget` in `utils/equation-math.ts`), not on the
@@ -136,7 +138,7 @@ through the real level.
 
 - Stig 1 challenges 5 and 6 printed the asked-for ΔH on the drawn equation; challenge 5 also showed
   −110 against its own −111. The value now reads `?` until the answer is out, and challenge 5's
-  state-path example (which labels the same step) is withheld until then (decision 77).
+  state-path example (which writes out the same step) is withheld until then (decision 77).
   `__tests__/level1-shown-deltah.test.tsx`.
 - Stig 2 drew the target as a `Markmið` line as soon as a card was chosen, so a student could steer
   onto it. It appears only once the puzzle is solved (decision 76; until 2026-12-23 after any
@@ -150,7 +152,7 @@ through the real level.
 English and loan words for exo- and endothermic and for enthalpy (the glossary's `útvermið`,
 `innvermið`, `vermi`, `myndunarvermi`), a list of grammar slips, and Stig 1's old claim that the
 order of reversing and multiplying matters (it does not: both only scale ΔH). It also requires the
-decimal comma in every Icelandic string. `__tests__/state-path-text.test.tsx` does the same for the
+decimal comma in every Icelandic string. `__tests__/state-path-panel.test.tsx` does the same for the
 state-path panel. Stig 1's concept chips (decision 78) left with the move onto the one
 interface; `icelandic-text.test.ts` still bans the two coined ones. Platform-wide rulings that
 landed here, enforced by `governed-terms.test.ts`: `myndefni` for a product (18 occurrences in this
@@ -173,8 +175,9 @@ scroll under the column. Until then the target sat above both columns and the st
 px tall, so choosing a card pushed `Athuga` a screen down and the target off the top. In the
 document the action row still follows the verdict, as focus does.
 
-**Phones.** Both energy drawings lay themselves out at their box's width below the desktop size
-(`__tests__/diagram-layout.test.tsx`); opening a hint focuses the hint rather than `<body>`
+**Phones.** Stig 2's staircase lays itself out at its box's width below the desktop size
+(`__tests__/diagram-layout.test.tsx`), and Stig 1's diagram of two routes is drawn 300 units wide,
+so a phone shows its 12 px type at about that size; opening a hint focuses the hint rather than `<body>`
 (`__tests__/hint-focus.test.tsx`); the Stig 2 card is a group whose select control is a real
 toggle button, not a `role="button"` holding buttons (REVIEW-QUEUE D1, PR #79).
 
@@ -214,7 +217,7 @@ puzzle of Stig 1 or Stig 2:
 src/App.tsx                          menu of MenuCards, progress (localStorage key hess-law-progress)
 src/main.tsx, src/styles.css
 src/components/Level1.tsx            Stig 1: teaching page, 6 choices, the turn-and-scale tool
-src/components/StatePathComparison.tsx  Stig 1 state-function panel (three worked examples)
+src/components/StatePathComparison.tsx  Stig 1 panel: one reaction in one step and in two
 src/components/Level2.tsx            Stig 2: equation cards, the live check, Hreinsa and Sleppa
 src/components/EnergyPathwayDiagram.tsx Stig 2 staircase drawing
 src/components/Level3.tsx            Stig 3: teaching page, 6 items defined inline, ΔH°f table
@@ -223,6 +226,7 @@ src/components/KannaScreen.tsx, KannaViews.tsx           Kanna
 src/components/Varmabekkur.tsx, VarmabekkurApparatus.tsx Varmatilraunin
 src/components/TvaerLeidir.tsx, TvaerLeidirViews.tsx     Tvær leiðir
 src/data/challenges.ts               Stig 1 items, each option with its own reason
+src/data/state-paths.ts              the panel's three examples, each ΔH worked out
 src/data/puzzles.ts                  Stig 2 puzzles, equations and stored solutions
 src/data/varmi.ts, src/engine/varmi.ts  Varmamælingar: problems built from the book's constants
 src/data/kanna.ts, varmabekkur.ts, tvaer-leidir.ts       the three newer screens' numbers
@@ -402,6 +406,19 @@ showed −394 and −111. Their labels now keep one decimal where the value has 
 (`utils/kj-label.ts`, `kj-label.test.tsx`). Methane, which the plan first named for challenge 4,
 was not used: challenge 1 is methane's combustion and prints ΔH°f(CH₄). The new wording was
 drafted by Claude.
+
+**Fixed 2026-12-26** (Siggi, from the live page). The panel under Stig 1 named its routes
+`Bein leið`, `Gegnum CO`, `Gegnum H₂O(g)` and `Gegnum atóm` with no equation in sight, so the middle
+one read as making water by way of water. The numbers were right and the vapour was meant, but the
+steps' equations stood in the data and were never printed. Its switch, `Sýna saman`, moved two of
+the graph's lines by three units and did nothing else, `−393,5` was cut off at the graph's edge, and
+each step's ΔH stood at a point whose height was the running sum. Now both routes are always on
+screen and written out, and the switch is gone. `data/state-paths.ts` holds the three examples and
+works every ΔH out from `@shared/data/thermo`, which gained rows for the lone atoms N(g) and H(g).
+Ammonia's way round has two steps now, all bonds broken and then all made, where it had three, so
+every example is one step against two. `state-paths.test.ts` holds the steps to their sum as
+equations and as printed numbers, and `state-path-panel.test.tsx` what the panel shows. The wording
+was drafted by Claude.
 
 **Closed.** The hint penalty (2026-08-26), the formation-enthalpy source (decision 9), the running
 score (decision 1 (b)), and decisions 75–79, all above. The closing screen opened after Stig 3 whatever else was played (found and fixed 2026-11-02); the screen itself left on 2026-12-23, since the standard has no "all done" screen. Stig 2 puzzle 4's hint called NO a `millistig`; it says `milliefni` since 2026-11-02, and `icelandic-text.test.ts` bans the other word.

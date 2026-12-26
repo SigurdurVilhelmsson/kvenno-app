@@ -107,7 +107,10 @@ describe.each([2, 3])('item %i: the tool opens with the last verdict', (id) => {
     fireEvent.click(turn(ui)!);
     advance(ui);
     const next = CHALLENGES[index + 1];
-    const pressed = ui.queryAllByRole('button', { pressed: true });
+    const pressed = ui
+      .queryAllByRole('button', { pressed: true })
+      // The panel under the item has a pick of its own, which reaction it shows.
+      .filter((b) => !b.closest('[data-state-paths]'));
     // Item 4's tool is live: nothing pressed but ×1. Item 3's is closed.
     expect(pressed.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(
       next.tool === 'live' ? ['Margfalda með 1'] : []
