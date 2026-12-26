@@ -83,7 +83,7 @@ describe('the eight answers', () => {
       if (!equation) continue;
       const [left, right] = equation.split(' → ').map((side) =>
         side.split(' + ').reduce((sum, term) => {
-          const [, coefficient, formula] = /^(?:(\d+) )?(\S+)$/.exec(term)!;
+          const [, coefficient, formula] = /^(\d+)?(\D\S*)$/.exec(term)!;
           return sum + Number(coefficient ?? 1) * molarMassOf(formula);
         }, 0)
       );

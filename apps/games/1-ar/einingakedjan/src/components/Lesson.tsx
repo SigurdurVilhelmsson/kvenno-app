@@ -70,7 +70,7 @@ export function Lesson({ heading, statement, equivalence, forwardUse, flippedUse
       </div>
 
       <p ref={sentenceRef} className="mt-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
-        Svona snúið stendur{' '}
+        Þegar hlutfallið snýr svona stendur{' '}
         <strong>
           {oriented.den.unit}
           {oriented.den.species ? ` ${oriented.den.species}` : ''}

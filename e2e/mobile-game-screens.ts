@@ -7215,7 +7215,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: 'main h2' },
         action: { role: 'button', name: 'Snúa hlutfallinu við' },
         answer: [],
-        verdict: { text: 'Svona snúið stendur' },
+        verdict: { text: 'Þegar hlutfallið snýr svona' },
         next: { css: 'main .space-y-5 > [role=group]:nth-child(2) button' },
         scrollsToAction: 1,
         teachingFeedback: true,

@@ -60,7 +60,8 @@ const CARDS: {
     tone: 2,
     icon: '💡',
     title: '2. Skilja',
-    description: 'Mólmassi og eðlismassi — hvor um sig tvö brot.',
+    description:
+      'Hvert hlutfall má skrifa sem brot á tvo vegu: mólmassa, eðlismassa og stuðla í efnajöfnu.',
   },
   {
     id: 'leidakort',
@@ -194,7 +195,7 @@ function App() {
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-lg text-warm-600 phone:sr-only">
-              Byggðu leiðina frá mælingu að svari — og láttu einingarnar segja þér hvort hún gengur
+              Byggðu leiðina frá mælingu að svari og láttu einingarnar segja þér hvort hún gengur
               upp
             </p>
 
@@ -217,9 +218,9 @@ function App() {
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju einingakeðjur?</h2>
               <p className="text-sm text-amber-700">
                 Enginn mælir efni í mólum. Það er vigtað í grömmum, mælt í millilítrum og selt í
-                töflum — en efnajafnan talar bara um mól. Öll efnafræði sem er raunverulega notuð,
-                hvort sem það er skammtastærð lyfs eða kolefnisspor eldsneytis, byrjar á því að brúa
-                þetta bil. Einingarnar sjálfar segja þér hvort brúin heldur.
+                töflum, en efnajafnan telur mól. Öll efnafræði sem er raunverulega notuð, hvort sem
+                það er skammtastærð lyfs eða kolefnisspor eldsneytis, byrjar á því að brúa þetta
+                bil. Einingarnar sjálfar segja þér hvort brúin heldur.
               </p>
             </div>
 

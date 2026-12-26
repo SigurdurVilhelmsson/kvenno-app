@@ -190,6 +190,28 @@ describe('Kanna', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
+  it('names the rule only once all three are tried', () => {
+    render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
+    const rule = () => document.querySelector('[data-info-box="remember"]');
+    tapCard(': 40,30 g MgO');
+    tapCard(': 24,31 g Mg');
+    expect(rule()).toBeNull();
+    press('Snúa við hlutfalli númer 2');
+    expect(rule()?.textContent).toContain('sömu einingu af sama efni');
+  });
+
+  it('says to turn a card over only where that would help', () => {
+    render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
+    tapCard(': 24,31 g Mg');
+    expect(document.body.textContent).toContain('Prófaðu að snúa spjaldinu við.');
+    press('Snúa við hlutfalli númer 1');
+    expect(document.body.textContent).toContain('útkoman er eining sem þýðir eitthvað');
+    press('Hreinsa keðjuna');
+    tapCard(': 40,30 g MgO');
+    expect(document.body.textContent).not.toContain('Prófaðu að snúa spjaldinu við.');
+    expect(document.body.textContent).toContain('þótt spjaldinu sé snúið við');
+  });
+
   it('keeps a tick once it is earned, and says it to a screen reader', () => {
     render(<ExploreScreen onComplete={() => {}} onBack={() => {}} />);
     tapCard(': 24,31 g Mg');

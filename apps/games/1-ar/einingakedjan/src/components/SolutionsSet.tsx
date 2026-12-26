@@ -37,6 +37,10 @@ function MolarityPage({ onStart, onBack }: { onStart: () => void; onBack: () => 
           Mólstyrkur er gefinn á <strong>lítra</strong>. Rúmmál sem er mælt í millilítrum þarf því
           fyrst að verða að lítrum.
         </p>
+        <p className="mt-2 text-warm-700">
+          Á spjöldunum merkir (aq) að efnið er uppleyst í vatni:{' '}
+          <span className="whitespace-nowrap">1 L NaOH(aq)</span> er einn lítri af NaOH-lausn.
+        </p>
       </div>
 
       <Lesson

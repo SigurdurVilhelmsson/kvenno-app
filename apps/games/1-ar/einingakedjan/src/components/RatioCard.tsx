@@ -60,8 +60,13 @@ export function PoolCard({ equivalence, onAdd, disabled, className = '' }: PoolC
         {KIND_LABELS[equivalence.kind]}
       </span>
       <span className="block text-sm font-medium">
-        <SideText side={equivalence.left} /> <span className="opacity-60">=</span>{' '}
-        <SideText side={equivalence.right} />
+        {/* A narrow card breaks at the equals sign before it breaks inside a side. */}
+        <span className="inline-block">
+          <SideText side={equivalence.left} /> <span className="opacity-60">=</span>
+        </span>{' '}
+        <span className="inline-block">
+          <SideText side={equivalence.right} />
+        </span>
       </span>
       {equivalence.source && (
         <span className="mt-1 block text-xs opacity-70">{equivalence.source}</span>
