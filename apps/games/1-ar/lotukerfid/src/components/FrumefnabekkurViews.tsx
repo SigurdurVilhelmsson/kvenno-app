@@ -85,10 +85,11 @@ function Contents({ sample }: { sample: Sample }) {
       );
     case 'molar':
       return (
-        <g fill={ball(color)}>
-          <ellipse cx="31" cy="56" rx="9" ry="7" />
-          <ellipse cx="21" cy="70" rx="10" ry="8" />
-          <ellipse cx="42" cy="69" rx="11" ry="9.5" />
+        // Matt lumps: no point of light on them, only a paler edge that parts one from the next.
+        <g fill={matte(color)} stroke={lighter(color, 0.35)} strokeWidth="0.8">
+          <polygon points="22,58 27,49 36,50 40,57 34,63 25,63" strokeLinejoin="round" />
+          <polygon points="11,77 13,66 21,61 30,65 32,77" strokeLinejoin="round" />
+          <polygon points="32,78 34,66 42,60 51,65 53,78" strokeLinejoin="round" />
         </g>
       );
     case 'naglar':
@@ -346,8 +347,11 @@ export function SmallTable({
         </table>
       </div>
       <p className="mt-1 text-xs text-warm-600">
-        A: {SMALL_TABLE.left.toLowerCase()}, D: {SMALL_TABLE.right.toLowerCase()}. 1:{' '}
-        {SMALL_TABLE.top.toLowerCase()}, 4: {SMALL_TABLE.bottom.toLowerCase()}.
+        {SMALL_TABLE.key.map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
       </p>
       {fromModel && <p className="mt-1 text-xs text-warm-600">{SMALL_TABLE.fromModel}</p>}
     </figure>

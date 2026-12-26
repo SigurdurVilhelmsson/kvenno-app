@@ -69,7 +69,7 @@ describe('tableClickMisconception', () => {
     const sameRow = ELEMENTS.find(
       (e) => e.period === target.period && e.symbol !== target.symbol && e.group !== target.group
     )!;
-    expect(tableClickMisconception(target, sameRow)).toMatch(/sömu lotu/);
+    expect(tableClickMisconception(target, sameRow)).toMatch(/réttri lotu en öðrum flokki/);
   });
 
   it('names a click in the same flokkur', () => {
@@ -77,7 +77,7 @@ describe('tableClickMisconception', () => {
     const sameColumn = ELEMENTS.find(
       (e) => e.group === target.group && e.symbol !== target.symbol && e.period !== target.period
     )!;
-    expect(tableClickMisconception(target, sameColumn)).toMatch(/sama flokki/);
+    expect(tableClickMisconception(target, sameColumn)).toMatch(/réttum flokki en annarri lotu/);
   });
 
   it('says nothing when the click was right', () => {
@@ -97,7 +97,7 @@ describe('level2Misconception', () => {
   );
 
   it('keeps lota and flokkur the right way round', () => {
-    expect(level2Misconception('group-property')).toMatch(/flokkurinn — lóðrétti dálkurinn/);
+    expect(level2Misconception('group-property')).toMatch(/flokkurinn, lóðrétti dálkurinn/);
     expect(level2Misconception('group-property')).toMatch(/Lotan, lárétta röðin/);
   });
 });

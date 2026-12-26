@@ -19,7 +19,7 @@ import {
   WORKSHOP,
 } from '../data/atomsmidja';
 import { atomSymbol, changed, type Atom, type Particle } from '../utils/atom';
-import { AtomPanel, ParticleRows } from './AtomViews';
+import { AtomPanel, ParticleKey, ParticleRows } from './AtomViews';
 
 /**
  * Atómsmiðjan: what a proton, a neutron and an electron each do to an atom.
@@ -32,23 +32,30 @@ import { AtomPanel, ParticleRows } from './AtomViews';
 
 const PAGES = PREDICTIONS.length + 1;
 
-const note = <p className="mt-1.5 text-xs text-warm-600">{MODEL_NOTE}</p>;
+/** Under the first drawing; on a phone, whose first page is full, under the workshop's list. */
+const Note = ({ phone = false }: { phone?: boolean }) => (
+  <p className={`mt-1 text-xs text-warm-600 ${phone ? 'hidden phone:block' : 'phone:hidden'}`}>
+    {MODEL_NOTE}
+  </p>
+);
 
 function Workshop({ onDone }: { onDone: () => void }) {
   const [atom, setAtom] = useState<Atom>(CARBON_12);
   /** The atom that first met each find, by the find's id. */
   const [met, setMet] = useState<Record<string, Atom>>({});
-  const [line, setLine] = useState(WORKSHOP.start);
+  // The line is about the atom on screen, whether or not it is the first of its kind.
+  const line =
+    FINDS.filter((find) => find.met(atom))
+      .map((find) => find.said(atom))
+      .join(' ') || WORKSHOP.start;
   const done = FINDS.every(({ id }) => met[id]);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
 
   const change = (particle: Particle, by: 1 | -1) => {
     const next = changed(atom, particle, by);
     setAtom(next);
-    const fresh = FINDS.filter((find) => !met[find.id] && find.met(next));
-    if (fresh.length === 0) return;
-    setMet({ ...met, ...Object.fromEntries(fresh.map(({ id }) => [id, next])) });
-    setLine(fresh.map((find) => find.said(next)).join(' '));
+    const finds = FINDS.filter((find) => find.met(next));
+    setMet({ ...Object.fromEntries(finds.map(({ id }) => [id, next])), ...met });
   };
 
   return (
@@ -86,6 +93,7 @@ function Workshop({ onDone }: { onDone: () => void }) {
           </li>
         ))}
       </ul>
+      <Note phone />
       {done && (
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onDone}>
           <p className="font-semibold">{WORKSHOP.found[0]}</p>
@@ -132,7 +140,12 @@ export function AtomsmidjaScreen({ onComplete, onBack }: Props) {
                   <AtomPanel
                     atom={revealed ? prediction.after : CARBON_12}
                     from={revealed ? CARBON_12 : undefined}
-                    note={index === 0 ? note : undefined}
+                    note={
+                      <>
+                        <ParticleKey />
+                        {index === 0 && <Note />}
+                      </>
+                    }
                   />
                 </>
               )}

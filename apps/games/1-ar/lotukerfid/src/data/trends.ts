@@ -31,7 +31,6 @@ export interface TrendInfo {
   description: string;
   /** The rule itself, shown with the feedback */
   rule: string;
-  emoji: string;
 }
 
 export interface TrendQuestion {
@@ -48,21 +47,18 @@ export interface TrendQuestion {
 export const TREND_INFO: Record<TrendType, TrendInfo> = {
   'atomic-radius': {
     name: 'Atómradíus',
-    description: 'Stærð atómsins — fjarlægðin frá kjarnanum út í ysta rafeindahvolf.',
+    description: 'Stærð atómsins, fjarlægðin frá kjarnanum út í ysta rafeindahvolfið.',
     rule: 'Atómradíus minnkar til hægri yfir lotuna og stækkar niður flokkinn.',
-    emoji: '🔴',
   },
   'ionization-energy': {
     name: 'Jónunarorka',
     description: 'Orkan sem þarf til að losa ystu rafeindina frá atómi.',
     rule: 'Jónunarorka eykst til hægri yfir lotuna og minnkar niður flokkinn.',
-    emoji: '⚡',
   },
   electronegativity: {
     name: 'Rafneikvæðni',
     description: 'Hversu fast atóm dregur að sér rafeindir í efnatengi.',
     rule: 'Rafneikvæðni eykst til hægri yfir lotuna og minnkar niður flokkinn (eðalgös undanskilin).',
-    emoji: '🧲',
   },
 };
 
@@ -160,7 +156,7 @@ export const TREND_QUESTIONS: TrendQuestion[] = [
     answerSymbol: 'Cl',
     question: 'Hvort er rafneikvæðara: Na eða Cl?',
     explanation:
-      'Cl er rafneikvæðara. Rafneikvæðni eykst til hægri yfir lotuna, því þau atóm eru nær því að fylla ysta hvolf og sækjast eftir rafeindum.',
+      'Cl er rafneikvæðara. Rafneikvæðni eykst til hægri yfir lotuna, því virk kjarnhleðsla vex og kjarninn dregur rafeindirnar í efnatenginu fastar að sér.',
   },
   {
     id: 'en-2',
@@ -190,6 +186,6 @@ export const TREND_QUESTIONS: TrendQuestion[] = [
     answerSymbol: 'Br',
     question: 'Hvort er rafneikvæðara: K eða Br?',
     explanation:
-      'Br er rafneikvæðara. Br er halógen og vantar aðeins eina rafeind í fullt ysta hvolf, en K er alkalímálmur sem losar sig frekar við sína.',
+      'Br er rafneikvæðara. Br er halógen og vantar aðeins eina rafeind í fullt ysta hvolf, en K er alkalímálmur sem missir auðveldlega sína einu gildisrafeind.',
   },
 ];

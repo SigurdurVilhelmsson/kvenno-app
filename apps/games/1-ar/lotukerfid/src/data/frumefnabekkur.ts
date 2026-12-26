@@ -124,7 +124,7 @@ export const SAMPLES: readonly Sample[] = [
     element: element('C'),
     look: 'Svartir, mattir molar.',
     heft: 'Mjög léttir í sér og lita fingurna svarta.',
-    tell: 'Svartir og mattir molar sem lita frá sér eru kol, og kol eru kolefni.',
+    tell: 'Svartir og mattir molar sem lita frá sér eru kol, og kol eru kolefni. Þau eru svona létt af því að í þeim er fjöldi örsmárra hola.',
     hint: 'Viðarkol eru nær eingöngu úr þessu frumefni.',
     shape: 'molar',
     colour: '#26262a',
@@ -522,10 +522,8 @@ export function smallTable(
 
 export const SMALL_TABLE = {
   caption: 'Litla taflan þín',
-  left: 'Gljáandi',
-  right: 'Matt',
-  top: 'Létt í sér',
-  bottom: 'Þungt í sér',
+  /** What the letters and the numbers are, from one end to the other. */
+  key: ['A til D: frá mesta gljáa til minnsta.', '1 til 4: frá minnsta eðlismassa til mesta.'],
   /** Where a row was left wrong, the table is built from the row that is right. */
   fromModel: 'Þar sem röðun þín var ekki rétt er rétt röðun notuð í töflunni.',
   /** The button that opens both tables on a phone, at the last question. */
@@ -549,7 +547,7 @@ export const PREDICTION = {
   setup: 'Í litlu töflunni eru kolefni og brennisteinn ofar og lengra til hægri en kopar.',
   question: 'Hvar eru kolefni og brennisteinn í lotukerfinu, miðað við kopar?',
   options: [
-    { id: 'eins', label: 'Líka ofar og lengra til hægri' },
+    { id: 'eins', label: 'Ofar og lengra til hægri' },
     { id: 'ofugt', label: 'Neðar og lengra til vinstri' },
     { id: 'sama', label: 'Í sömu lotu og kopar' },
   ],
@@ -572,7 +570,7 @@ export const CONCLUSION = {
     },
     {
       id: 'mynstur',
-      text: 'Málmleysingjar eru ofarlega til hægri í lotukerfinu og málmar annars staðar. Neðar í flokki eru frumefni oftast þyngri í sér.',
+      text: 'Málmleysingjar aðrir en vetni eru ofarlega til hægri í lotukerfinu og flest önnur frumefni eru málmar. Neðar í flokki eru frumefni oftast þyngri í sér.',
       correct: true,
       explanation: `Kolefni og brennisteinn eru ofarlega til hægri. Blý er í sama flokki og kolefni, ${pb.period - c.period} lotum neðar: það er málmur og miklu þyngra í sér.`,
     },

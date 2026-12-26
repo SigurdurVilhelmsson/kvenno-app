@@ -84,6 +84,9 @@ export const ISOTOPE_SAMPLES: IsotopeSample[] = [
   },
 ];
 
+/** The sample worked out on Stig 3's teaching page, so no question asks for it. */
+export const WORKED_SAMPLE = ISOTOPE_SAMPLES.find((sample) => sample.symbol === 'B')!;
+
 /** Weighted mean: Σ mass × abundance / 100. */
 export function averageMass(sample: IsotopeSample): number {
   return sample.isotopes.reduce((sum, iso) => sum + (iso.mass * iso.percent) / 100, 0);
