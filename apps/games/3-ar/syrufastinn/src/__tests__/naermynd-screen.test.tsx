@@ -138,9 +138,11 @@ describe('Nærmynd: the opening prediction', () => {
       A: both[0].A + both[1].A,
       H3O: both[0].H3O + both[1].H3O,
     });
-    PREDICTION.glasses.forEach((c) => {
+    // One molecule takes the singular verb, so the two glasses are worded differently.
+    expect(both.map((n) => n.A)).toEqual([1, 3]);
+    PREDICTION.glasses.forEach((c, i) => {
       expect(pictures(container)[0]).toContain(
-        `${weakCounts(SCENE_ACID, c).A} af ${UNITS} sameindum hafa klofnað, ${pct(c)} %`
+        `${both[i].A} af ${UNITS} sameindum ${['hefur', 'hafa'][i]} klofnað, ${pct(c)} %`
       );
       expect(PREDICTION.explanation).toContain(`${pct(c)} %`);
     });

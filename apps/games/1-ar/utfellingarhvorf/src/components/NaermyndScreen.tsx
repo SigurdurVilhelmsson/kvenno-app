@@ -337,7 +337,7 @@ function NaermyndScenes({
 
   const label =
     `${step.title}: ${c.Pb2} Pb²⁺, ${c.I} I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ` +
-    `${c.PbI2} einingar af ${PRECIPITATE_FORMULA} í botnfallinu.`;
+    `${c.PbI2} ${c.PbI2 === 1 ? 'eining' : 'einingar'} af ${PRECIPITATE_FORMULA} í botnfallinu.`;
 
   const rows: [string, string, KeyKind?][] = [
     ['Kalíumjoðíðlausn bætt við', `${formatDecimal(a.addedMl, 1)} mL`],
