@@ -18,8 +18,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AtomCounter } from './AtomCounter';
-import { EquationEditor } from './EquationEditor';
 import {
   DESCRIBED_REACTIONS,
   STATE_DECOY,
@@ -33,6 +31,8 @@ import {
   checkBalance,
   diagnoseMisconception,
 } from '../utils/balanceChecker';
+import { AtomCounter } from './AtomCounter';
+import { EquationEditor } from './EquationEditor';
 
 /** Items per run, from the twelve described reactions. */
 export const DESCRIPTION_ITEMS = 6;
@@ -346,6 +346,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
                 </p>
               )}
               <EquationEditor
+                embedded
                 reactants={reactants}
                 products={products}
                 reactantCoeffs={rc}

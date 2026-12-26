@@ -539,6 +539,8 @@ to the count.
 - [ ] A view the student should think about first is behind a `PredictionStep`.
 - [ ] An experiment is a `LabBench` whose `Mæliblað` has the worksheet's columns.
 - [ ] On a 1366 by 768 laptop the view, the verdict and the action row are on screen together.
+- [ ] An equation stands on one line. Where its column is too narrow it breaks at the arrow, never
+      before the last product (Siggi, 2026-12-26). `EquationText` does that for a written one.
 - [ ] A heading under the menu cards (`Af hverju …?`) is an `h2`, since the cards have no heading.
       So is a heading over a group of them, where a menu has more cards than read as one list
       (Lífræn nafnagift's eleven stand under `Vetniskolefni` and `Virknihópar`).

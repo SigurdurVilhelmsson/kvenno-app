@@ -37,6 +37,15 @@ coefficients and does not. Stig 1 also draws the equation as whole units of each
 also highlights the unbalanced rows of the atom counter. Stig 2's reaction 13, CaCO₃ → CaO + CO₂, is
 balanced as printed, and its hint says so.
 
+**An equation stands on one line (2026-12-26).** Siggi saw the last product of a four-substance
+equation fall to a line of its own, on a laptop too, and called it "unnecessarily confusing". The
+`+` and `−` now stand over and under each substance rather than beside it, so a substance is no
+wider than what is written of it. The editor measures its own column (`@container`), not the screen.
+All 20 equations fit from 360 px up. Of the described ones, which carry states, the longest take two
+lines on a phone and then break at the arrow only. `e2e/stilla-equations-one-line.spec.ts` plays
+every equation at four sizes. A new equation longer than NaOH + H₂SO₄ → Na₂SO₄ + H₂O has to pass
+it. A written equation breaks the same way through the shared `EquationText`.
+
 There is no running score: each level ends on the shared `ResultScreen` (`N af M rétt`,
 `Til baka í valmynd`, `Æfa aftur` for a fresh shuffle), and the menu shows `N af M rétt` under each
 level played. Progress is saved under `stillaEfnajofnurProgress`.

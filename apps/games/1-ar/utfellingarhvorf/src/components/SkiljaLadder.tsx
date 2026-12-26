@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { EquationText } from '@shared/components';
 import {
   focusTarget,
   isPhone,
@@ -201,8 +202,8 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
             <>
               <p className="mb-3 text-sm text-warm-700 phone:mb-2">{s.blurb}</p>
               <p className="overflow-x-auto font-mono text-sm text-warm-900 md:text-base">
-                {i === 0 && renderEquation(reaction.molecular)}
-                {i === 1 && renderEquation(reaction.complete)}
+                {i === 0 && <EquationText equation={renderEquation(reaction.molecular)} />}
+                {i === 1 && <EquationText equation={renderEquation(reaction.complete)} />}
                 {i === 2 && <StruckThrough />}
               </p>
             </>

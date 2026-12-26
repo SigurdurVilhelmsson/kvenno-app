@@ -159,6 +159,7 @@ export {
   ExploreOnward,
   Unbroken,
   useExploreOnward,
+  EquationText,
   Segments,
   LabBench,
   LabRecord,
