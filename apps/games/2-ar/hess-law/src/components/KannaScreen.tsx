@@ -84,7 +84,9 @@ export function KannaScreen({ onBack, onComplete }: Props) {
           key={step.id}
           setup={(revealed) => (
             <>
-              <p className="mb-2 text-sm text-warm-700">{step.setup}</p>
+              <p className="mb-2 text-sm text-warm-700">
+                {step.setup} {step.named && <span className="phone:sr-only">{step.named}</span>}
+              </p>
               {PICTURE[step.id](revealed)}
             </>
           )}

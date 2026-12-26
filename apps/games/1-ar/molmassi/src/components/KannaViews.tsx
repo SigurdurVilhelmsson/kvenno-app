@@ -182,7 +182,14 @@ export interface OnBalanceProps {
 
 /** One balance with what is on it named above. */
 export function OnBalance({ caption, shown, load }: OnBalanceProps) {
-  return <BalanceView caption={caption} shown={shown} load={load} size="w-32 phone:w-28" />;
+  return (
+    <BalanceView
+      caption={caption}
+      shown={shown}
+      load={load}
+      size="w-32 phone:w-28 [@media(max-width:639.98px)_and_(max-height:600px)]:w-24"
+    />
+  );
 }
 
 /** Two balances side by side, for a comparison. */

@@ -255,7 +255,7 @@ export function SystemView({
   const said = `Kerfi: ${system}. Umhverfi: ${surroundings}. ${CROSSES[scene][revealed ? 'shown' : 'asked']}`;
   return (
     <figure
-      className="mx-auto w-full max-w-sm phone:max-w-xs"
+      className="mx-auto w-full max-w-sm phone:max-w-xs [@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[16rem]"
       data-system-view={revealed ? 'shown' : 'asked'}
     >
       <svg viewBox="0 0 320 146" className="w-full h-auto" role="img" aria-label={said}>
@@ -374,7 +374,10 @@ export function CupsView({ revealed }: { revealed: boolean }) {
       : `${cup.before} fyrir hvarfið`
   );
   return (
-    <div data-cups={revealed ? 'after' : 'before'}>
+    <div
+      className="mx-auto [@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[17rem]"
+      data-cups={revealed ? 'after' : 'before'}
+    >
       <CardPicture
         width={480}
         height={130}

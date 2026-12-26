@@ -101,7 +101,7 @@ export const DILUTION_ROWS: DilutionRow[] = [0, 1, 2, 3, 4, 5].map((times) => {
 
 export const DILUTION_PREDICTION = {
   id: 'thynning',
-  question: `Saltsýra með pH ${dec(DILUTION_ROWS[0].pH, 2)} er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað gerist með pH lausnarinnar?`,
+  question: `Saltsýra með pH ${dec(DILUTION_ROWS[0].pH, 2)} er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað gerist með pH?`,
   options: [
     {
       id: 'yfir',

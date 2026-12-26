@@ -7777,7 +7777,7 @@ Year 3 fit with the course. Claude drafted every word. C64 is left for the lab-r
 - [ ] **The names of the strong acids:** `vetnisbrómíðsýra`, `vetnisjoðíðsýra` and
       `perklórsýra`, as the book's table has them.
 - [ ] **The first prediction:**
-      `Saltsýra með pH 4,00 er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað gerist með pH lausnarinnar?`,
+      `Saltsýra með pH 4,00 er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað gerist með pH?`,
       its options
       `Það hækkar um einn við hverja þynningu og fer upp fyrir 7, svo lausnin verður basísk.`,
       `Það hækkar í átt að 7 en fer ekki yfir.` and `Það breytist ekki, því sýran er sú sama.`,

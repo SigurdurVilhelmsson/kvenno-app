@@ -234,7 +234,7 @@ export function FieldPicture({ revealed }: { revealed: boolean }) {
   const left = FIELD.width * 0.25;
   const right = FIELD.width * 0.75;
   return (
-    <div className="mx-auto max-w-sm phone-land:max-w-[17rem] [@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[15rem]">
+    <div className="mx-auto max-w-sm phone:max-w-[18rem] phone-land:max-w-[17rem] [@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[15rem]">
       <CardPicture
         width={FIELD.width}
         height={FIELD.height}

@@ -14,6 +14,10 @@ const H = PARTICLE_COLOR.H3O;
 
 const WIDTH = 480;
 
+/** A short phone needs the room for the options: a smaller picture, and no key under it. */
+const SHORT_PHONE =
+  '[@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[14rem] [@media(max-width:639.98px)_and_(max-height:600px)]:[&_[data-picture-key]]:hidden';
+
 // ───────────────────────────── thinned again and again ─────────────────────────────
 
 const ROW = { y: 8, width: 62, height: 84, level: 34 };
@@ -26,7 +30,7 @@ export function DilutionPicture({ revealed }: { revealed: boolean }) {
   const [first] = DILUTION_ROWS;
   const pH = (value: number) => formatDecimal(value, 2);
   return (
-    <div className="mx-auto max-w-[30rem]" data-grunnur-picture="thynning">
+    <div className={`mx-auto max-w-[30rem] ${SHORT_PHONE}`} data-grunnur-picture="thynning">
       <CardPicture
         width={WIDTH}
         height={100}
@@ -110,7 +114,7 @@ export function TitrationPicture({ revealed }: { revealed: boolean }) {
   const kinds = ['HA', 'A', 'Cl', 'H3O'] as const;
   return (
     <div
-      className="mx-auto max-w-[28rem] phone:max-w-[19rem] [@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[15rem] [@media(max-width:639.98px)_and_(max-height:600px)]:[&_[data-picture-key]]:hidden"
+      className={`mx-auto max-w-[28rem] phone:max-w-[19rem] ${SHORT_PHONE}`}
       data-grunnur-picture="titrun"
     >
       <CardPicture
