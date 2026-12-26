@@ -4,6 +4,7 @@ import {
   ActionButton,
   ExtraMark,
   FeedbackPanel,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
@@ -45,28 +46,57 @@ interface Level3Props {
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
+/**
+ * The noble gas and what comes after it, for the page's worked example. The level never asks for
+ * cobalt, so nothing here is an answer (`example-not-an-answer.test.tsx`).
+ */
+const ARGON = '1s² 2s² 2p⁶ 3s² 3p⁶';
+const AFTER_ARGON = '4s² 3d⁷';
+const MARKED = 'rounded bg-teal-100 px-1 text-teal-900';
+
 /** The two exceptions, taught before they are asked: on the opening page, or on their own. */
-function ExceptionsBox({ extra = false }: { extra?: boolean }) {
+function Exceptions({ extra = false }: { extra?: boolean }) {
   const Heading = extra ? 'h2' : 'h3';
   return (
-    <div className="bg-amber-50 border-2 border-amber-200 p-4 rounded-lg">
-      <Heading className="font-bold text-amber-800 mb-2">
-        ⚠️ Undantekningar
+    <section>
+      <Heading className={`mb-2 font-bold text-warm-800 ${extra ? 'text-xl' : ''}`}>
+        Tvær undantekningar, króm og kopar
         {extra && <ExtraMark afterWords className="ml-2 align-middle" />}
       </Heading>
-      <p className="text-sm text-amber-700 mb-2">
-        Sumir d-blokkarmálmar hafa óvænta rafeindaskipan vegna stöðugleika hálf- eða fullfyllts
-        d-undirhvolfs:
-      </p>
-      <div className="text-sm text-amber-700 font-mono space-y-1">
+      <InfoBox kind="watch">
         <p>
-          <strong>Cr (Z=24):</strong> [Ar] 4s¹ 3d⁵ (EKKI 4s² 3d⁴) — hálffyllt d
+          Króm og kopar fylgja ekki Aufbau-röðinni. Hálffullt eða fullt 3d er sérlega stöðugt, svo
+          ein rafeind er í 3d í stað 4s.
         </p>
-        <p>
-          <strong>Cu (Z=29):</strong> [Ar] 4s¹ 3d¹⁰ (EKKI 4s² 3d⁹) — fullfyllt d
-        </p>
-      </div>
-    </div>
+        <table className="mt-2 w-full max-w-md text-left">
+          <thead>
+            <tr className="border-b border-amber-300">
+              <th scope="col" className="py-1 pr-2 font-semibold">
+                Frumefni
+              </th>
+              <th scope="col" className="py-1 pr-2 font-semibold">
+                Röðin gæfi
+              </th>
+              <th scope="col" className="py-1 font-semibold">
+                Rétt er
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-b border-amber-200">
+              <td className="py-1 pr-2">Króm (Cr, 24)</td>
+              <td className="whitespace-nowrap py-1 pr-2">[Ar] 4s² 3d⁴</td>
+              <td className="whitespace-nowrap py-1 font-bold">[Ar] 4s¹ 3d⁵</td>
+            </tr>
+            <tr>
+              <td className="py-1 pr-2">Kopar (Cu, 29)</td>
+              <td className="whitespace-nowrap py-1 pr-2">[Ar] 4s² 3d⁹</td>
+              <td className="whitespace-nowrap py-1 font-bold">[Ar] 4s¹ 3d¹⁰</td>
+            </tr>
+          </tbody>
+        </table>
+      </InfoBox>
+    </section>
   );
 }
 
@@ -192,9 +222,9 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
       slip,
       run.isRight ? null : `Rétt svar: ${puzzle.fullShorthand}`,
       puzzle.isException ? puzzle.exceptionExplanation_is : null,
-      `Eðalgasgrunnur: ${puzzle.nobleGasCore}, Gildisrafeindir: ${valence.valence}`,
+      `${puzzle.nobleGasCore} er eðalgasið á undan. Gildisrafeindirnar, þær sem taka þátt í tengjum, eru ${valence.valence}.`,
       valence.core.length > 0
-        ? `${valence.core.join(' ')} er alveg fyllt og telst til kjarnarafeinda, ekki gildisrafeinda.`
+        ? `${valence.core.join(' ')} telst ekki með, því að það er ekki í ysta hvolfinu.`
         : null,
     ]
       .filter(Boolean)
@@ -210,23 +240,35 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Eðalgasstytting</h2>
             <p className="text-warm-700">
-              Í stað þess að skrifa alla rafeindaskipanina frá 1s² getum við notað
-              <strong> eðalgasstyttingu</strong> — byrjum á eðalgasinu á undan frumefninu í
-              lotukerfinu og skrifum aðeins rafeindirnar sem bætast við eftir það.
+              Rafeindaskipan þungra frumefna er löng, svo hún er oft stytt. Tákn eðalgassins á undan
+              frumefninu í lotukerfinu er sett í hornklofa, og það stendur fyrir allar rafeindir
+              eðalgassins. Á eftir koma aðeins rafeindirnar sem bætast við.
             </p>
 
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="font-bold text-blue-800 mb-2">Dæmi: Járn (Fe, Z=26)</h3>
-              <div className="text-sm text-blue-700 space-y-1">
-                <p>Full rafeindaskipan: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d⁶</p>
-                <p>Eðalgasið á undan: Argon (Ar, Z=18) = 1s² 2s² 2p⁶ 3s² 3p⁶</p>
-                <p>
-                  Stytting: <strong className="text-lg">[Ar] 4s² 3d⁶</strong>
-                </p>
-              </div>
-            </div>
+            <InfoBox heading="Dæmi: kóbalt (Co)" level={3}>
+              <p className="mb-2">
+                Sætistala kóbalts er 27. Eðalgasið á undan er argon (Ar), með sætistöluna 18.
+              </p>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-warm-800">
+                <dt className="font-semibold">Argon</dt>
+                <dd>
+                  <span className={MARKED}>{ARGON}</span>
+                </dd>
+                <dt className="font-semibold">Kóbalt</dt>
+                <dd>
+                  <span className={MARKED}>{ARGON}</span>{' '}
+                  <span className="whitespace-nowrap">{AFTER_ARGON}</span>
+                </dd>
+                <dt className="font-semibold">Stytt</dt>
+                <dd className="font-bold">
+                  <span className={MARKED}>[Ar]</span>{' '}
+                  <span className="whitespace-nowrap">{AFTER_ARGON}</span>
+                </dd>
+              </dl>
+              <p className="mt-2">Litaði hlutinn er sá sami: [Ar] kemur í stað hans.</p>
+            </InfoBox>
 
-            {!exceptionsAsExtras && <ExceptionsBox />}
+            {!exceptionsAsExtras && <Exceptions />}
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -243,7 +285,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
         <div className="max-w-3xl mx-auto">
           <SectionBar title={LEVEL3_TITLE} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3">
-            <ExceptionsBox extra />
+            <Exceptions extra />
           </div>
           <div className="flex">
             <ActionButton onClick={armedPage(() => setShowExtraPage(false))}>Byrja</ActionButton>
@@ -298,7 +340,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
                   {puzzle.element}
                 </div>
                 <div className={`text-sm ${markedException ? 'text-amber-600' : 'text-teal-600'}`}>
-                  Z = {puzzle.atomicNumber}
+                  Sætistala {puzzle.atomicNumber}
                 </div>
               </div>
               <div className="text-left">
@@ -308,7 +350,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
                 </div>
                 {markedException && (
                   <div className="text-xs text-amber-600 font-medium" data-exception-mark>
-                    ⚠️ Undantekning
+                    Undantekning
                   </div>
                 )}
               </div>

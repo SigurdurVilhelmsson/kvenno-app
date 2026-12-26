@@ -13,8 +13,8 @@ import { configPuzzles } from '../data/electron-configs';
  *   which has its spaces stripped, so `1s2 2s2` for hydrogen arrived as `1s22s2`
  *   and was counted as 22 electrons: "Þú ert með 21 rafeindir of mörg (heild:
  *   22, ætti að vera 1)". It now reads what the student typed.
- * - The hint's Icelandic: `vanta` takes the accusative (`Þig vantar`), the
- *   noun agrees with the number (`1 rafeind`), and `of mörg` agreed with nothing.
+ * - The hint says the two numbers in one sentence, what was written and what the atom has,
+ *   with the noun agreeing with the number (clarity review, 2026-12-26).
  * - The orbital diagram paired electrons before Hund's rule allows, so it drew
  *   carbon's 2p² as one full box and two empty ones directly above an
  *   explanation saying the opposite.
@@ -78,28 +78,28 @@ describe('the electron-count hint', () => {
   it('counts a spaced answer subshell by subshell, not as one merged number', () => {
     const { ui, container } = startLevel();
     submit(ui, '1s2 2s2');
-    expect(hint(container)).toBe('Þú ert með 3 rafeindir aukalega (heild: 4, ætti að vera 1).');
+    expect(hint(container)).toBe('Þú skrifaðir 4 rafeindir en atómið hefur 1.');
   });
 
   it('counts two-digit exponents and superscripts', () => {
     const { ui, container } = startLevel();
     advanceTo(ui, container, 'Fe');
     submit(ui, '1s2 2s2 2p6 3s2 3p6 4s2 3d8');
-    expect(hint(container)).toBe('Þú ert með 2 rafeindir aukalega (heild: 28, ætti að vera 26).');
+    expect(hint(container)).toBe('Þú skrifaðir 28 rafeindir en atómið hefur 26.');
   });
 
-  it('says what is missing in the accusative, with the noun agreeing with the number', () => {
+  it('says how many were written and how many the atom has', () => {
     const { ui, container } = startLevel();
     advanceTo(ui, container, 'C');
     submit(ui, '1s² 2s² 2p¹');
-    expect(hint(container)).toBe('Þig vantar 1 rafeind (heild: 5, ætti að vera 6).');
+    expect(hint(container)).toBe('Þú skrifaðir 5 rafeindir en atómið hefur 6.');
   });
 
   it('reads unspaced ASCII the only way it can be read', () => {
     const { ui, container } = startLevel();
     advanceTo(ui, container, 'Na');
     submit(ui, '1s22s22p63s2');
-    expect(hint(container)).toBe('Þú ert með 1 rafeind aukalega (heild: 12, ætti að vera 11).');
+    expect(hint(container)).toBe('Þú skrifaðir 12 rafeindir en atómið hefur 11.');
   });
 
   it('asks again, without a verdict or a used try, for text that is not a list of subshells', () => {
@@ -195,11 +195,11 @@ describe('the orbital diagram', () => {
   /** Electrons drawn in each box, grouped by subshell label. */
   function diagram(container: HTMLElement): Record<string, number[]> {
     const out: Record<string, number[]> = {};
-    for (const box of Array.from(container.querySelectorAll('.orbital-box'))) {
-      const group = box.parentElement!.parentElement!;
-      const label = group.querySelector('.font-mono')!.textContent!;
-      const arrows = (box.textContent!.match(/[↑↓]/g) ?? []).length;
-      (out[label] ??= []).push(arrows);
+    for (const group of Array.from(container.querySelectorAll('[data-subshell]'))) {
+      out[group.getAttribute('data-subshell')!] = Array.from(
+        group.querySelector('div')!.children,
+        (box) => (box.textContent!.match(/[↑↓]/g) ?? []).length
+      );
     }
     return out;
   }
@@ -239,11 +239,11 @@ describe('the orbital diagram', () => {
       fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
       return drawn;
     };
-    // "2p rafeindir dreifast í aðskilin svigrúm"
+    // "Þær fara hvor í sitt svigrúm"
     expect(drawnFor('C')['2p']).toEqual([1, 1, 0]);
-    // "eina í hverju svigrúmi (Hund)"
+    // "ein í hvert svigrúm"
     expect(drawnFor('N')['2p']).toEqual([1, 1, 1]);
-    // "eitt 2p svigrúm hefur rafeindapar, hin tvö hafa einstaka rafeind"
+    // "tvær rafeindir parast og tvær eru stakar"
     expect(drawnFor('O')['2p']).toEqual([2, 1, 1]);
   });
 });

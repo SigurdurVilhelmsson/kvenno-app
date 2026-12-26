@@ -93,7 +93,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       { value: 7 },
       {
         value: 17,
-        slip: 'Þú taldir 3d¹⁰ með. Fullfyllt d-undirhvolf undir ysta hvolfinu telst til kjarnarafeinda.',
+        slip: 'Þú taldir 3d¹⁰ með. Það er ekki í ysta hvolfinu, n = 4, og telst til kjarnarafeinda.',
       },
       { value: 5, slip: 'Þú taldir aðeins 4p. 4s-rafeindirnar eru líka í ysta hvolfinu, n = 4.' },
       { value: 35, slip: '35 er sætistala bróms, fjöldi allra rafeinda atómsins.' },

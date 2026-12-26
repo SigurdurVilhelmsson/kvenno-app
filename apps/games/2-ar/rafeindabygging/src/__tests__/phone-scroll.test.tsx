@@ -143,7 +143,7 @@ describe('Stig 1', () => {
     // The level's first page is opened by the menu, which does the scrolling.
     expect(scrollTo).not.toHaveBeenCalled();
 
-    const headings = ['Dæmi: n = 2', 'Dæmi: n = 3'];
+    const headings = ['Dæmi: annað hvolf, n = 2', 'Dæmi: þriðja hvolf, n = 3'];
     for (const [i, label] of ['Áfram', 'Áfram', 'Byrja'].entries()) {
       scrollTo.mockClear();
       fireEvent.click(view.getByRole('button', { name: label }));
