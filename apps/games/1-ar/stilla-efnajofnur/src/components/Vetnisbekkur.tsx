@@ -92,7 +92,11 @@ function Picture({ stage }: { stage: Stage }) {
     <div>
       <Drawing stage={stage} />
       {CAPTION[stage] && (
-        <p className="mt-1 text-center text-xs text-warm-600" data-picture-caption>
+        // A phone under 600 px tall has no room for the line; the picture's label says the same.
+        <p
+          className="mt-1 text-center text-xs text-warm-600 [@media(max-width:639.98px)_and_(max-height:600px)]:hidden"
+          data-picture-caption
+        >
           {CAPTION[stage]}
         </p>
       )}
