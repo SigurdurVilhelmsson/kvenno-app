@@ -34,8 +34,8 @@ import {
 import { ION, PBI2_COLOR, type Kind } from '../data/naermynd-colors';
 import { PREDICTION, STEPS, type Equation } from '../data/naermynd-steps';
 import {
+  IODIDE_FREE_START,
   IODIDE_MAX,
-  LEAD_START,
   LEAD_VOLUME_ML,
   PER_MMOL,
   PRECIPITATE_FORMULA,
@@ -220,8 +220,13 @@ function Side({ terms, strike }: { terms: Term[]; strike: boolean }) {
 function EquationLine({ eq }: { eq: Equation }) {
   return (
     <p className="font-mono text-sm text-teal-900 sm:text-base">
-      <Side terms={eq.left} strike={!!eq.strike} /> <span className="whitespace-nowrap">→</span>{' '}
-      <Side terms={eq.right} strike={!!eq.strike} />
+      {/* It breaks at its arrow only, as `EquationText` does. */}
+      <span className="inline-block">
+        <Side terms={eq.left} strike={!!eq.strike} /> →
+      </span>{' '}
+      <span className="inline-block">
+        <Side terms={eq.right} strike={!!eq.strike} />
+      </span>
     </p>
   );
 }
@@ -285,8 +290,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         onDone={() => setPredicted(true)}
       >
         <p className="text-center text-xs text-warm-600">
-          Hver jón og hver eining af {PRECIPITATE_FORMULA} stendur fyrir {mmol(1 / PER_MMOL)}.
-          Vatnssameindirnar eru ekki teiknaðar.
+          Hver jón á myndinni stendur fyrir ótalmargar jónir í bikarnum. Vatnssameindirnar eru ekki
+          teiknaðar.
         </p>
       </PredictionStep>
     </div>
@@ -310,7 +315,7 @@ function NaermyndScenes({
 }: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const wide = useIsWide();
   const [stepIndex, setStepIndex] = useState(0);
-  const [freeIodide, setFreeIodide] = useState(LEAD_START);
+  const [freeIodide, setFreeIodide] = useState(IODIDE_FREE_START);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -339,13 +344,15 @@ function NaermyndScenes({
     `${step.title}: ${c.Pb2} Pb²⁺, ${c.I} I⁻, ${c.K} K⁺ og ${c.NO3} NO₃⁻ í lausn; ` +
     `${c.PbI2} ${c.PbI2 === 1 ? 'eining' : 'einingar'} af ${PRECIPITATE_FORMULA} í botnfallinu.`;
 
+  // The word stands in the key and the table once a step has said what it means.
+  const spectator = step.dimSpectators ? ', meðjón' : '';
   const rows: [string, string, KeyKind?][] = [
     ['Kalíumjoðíðlausn bætt við', `${formatDecimal(a.addedMl, 1)} mL`],
     ['Rúmmál lausnar', `${formatDecimal(volumeAt(iodide), 1)} mL`],
     ['Pb²⁺(aq)', mmol(a.Pb2), 'Pb2'],
     ['I⁻(aq)', mmol(a.I), 'I'],
-    ['K⁺(aq), meðjón', mmol(a.K), 'K'],
-    ['NO₃⁻(aq), meðjón', mmol(a.NO3), 'NO3'],
+    [`K⁺(aq)${spectator}`, mmol(a.K), 'K'],
+    [`NO₃⁻(aq)${spectator}`, mmol(a.NO3), 'NO3'],
     [`${PRECIPITATE_FORMULA}(s), botnfall`, mmol(a.PbI2), 'PbI2'],
     [`${PRECIPITATE_FORMULA}(s), massi`, `${formatDecimal(precipitateMass(iodide), 2)} g`],
   ];
@@ -383,7 +390,7 @@ function NaermyndScenes({
         value={freeIodide}
         onChange={(e) => setFreeIodide(Number(e.target.value))}
         aria-valuetext={`${mmol(iodide)} af joðíði bætt við`}
-        className="w-full"
+        className="w-full accent-kvenno-orange"
       />
     </div>
   );
@@ -450,7 +457,7 @@ function NaermyndScenes({
           tabIndex={-1}
           className="mb-2 text-lg font-bold text-warm-800 phone:text-base"
         >
-          Blýnítrat og kalíumjoðíð
+          Blý(II)nítrat og kalíumjoðíð
         </h2>
 
         <nav aria-label="Skref" className="mb-4 phone:mb-3">
@@ -514,7 +521,7 @@ function NaermyndScenes({
                     <li key={k} className="flex items-center gap-1">
                       <KeyGlyph kind={k} />
                       {ION[k].label}
-                      {SPECTATOR_KINDS.includes(k) && ' (meðjón)'}
+                      {step.dimSpectators && SPECTATOR_KINDS.includes(k) && ' (meðjón)'}
                     </li>
                   ))}
                   <li className="flex items-center gap-1">

@@ -39,7 +39,7 @@ export type How =
   | 'equation-twice';
 
 const JA = 'Já, botnfall myndast';
-const NEI = 'Nei, ekkert gerist';
+const NEI = 'Nei, ekkert botnfall myndast';
 
 export function start(root: HTMLElement) {
   fireEvent.click(within(root).getByRole('button', { name: 'Byrja' }));
@@ -114,7 +114,7 @@ export function playScenario(
   }
   fireEvent.click(ui.getByRole('radio', { name: answer }));
   check(root);
-  expect(ui.getByText('Byggðu nettójónajöfnuna.'), id).toBeTruthy();
+  expect(ui.getByText('Hver er nettójónajafnan?'), id).toBeTruthy();
   expect(root.textContent, id).toContain(`✓ ${answer} fellur út.`);
 
   const build = () => {

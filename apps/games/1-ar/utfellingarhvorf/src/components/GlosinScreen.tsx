@@ -20,6 +20,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { Leysnireglur } from './Leysnireglur';
 import {
   arrangement,
   givesSolid,
@@ -30,7 +31,6 @@ import {
   testsThatAlwaysSuffice,
   type Naming,
 } from '../data/glosin';
-import { SOLUBILITY_RULES } from '../data/ions';
 
 /**
  * Hvað er í glösunum? The last application of the solubility rules.
@@ -88,6 +88,18 @@ const TUBE = { clear: 'clear', solid: 'cloudy', untested: 'empty' } as const;
 
 function Tube({ tone, small }: { tone: keyof typeof TUBE; small?: boolean }) {
   return <GlassMark state={TUBE[tone]} className={small ? 'h-4 w-4' : 'mx-auto block h-7 w-7'} />;
+}
+
+/** The colour of a cell that has been poured, in the table and in its key. */
+const CELL = { clear: 'border-sky-200 bg-sky-50', solid: 'border-amber-300 bg-amber-50' } as const;
+
+/** A cell of the table as the key shows it: the same glass on the same ground. */
+function KeyCell({ tone }: { tone: keyof typeof CELL }) {
+  return (
+    <span className={`rounded border px-0.5 ${CELL[tone]}`}>
+      <Tube tone={tone} small />
+    </span>
+  );
 }
 
 export function GlosinScreen({ round, onComplete, onBack }: Props) {
@@ -213,7 +225,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
       ? `${where(last)}: ${
           solidAt(last) ? 'botnfall myndast' : 'ekkert botnfall, lausnin er áfram tær'
         }.`
-      : 'Veldu reit í töflunni, glas og merkta lausn, og helltu saman.';
+      : 'Veldu reit í töflunni (glas og merkta lausn) og helltu saman.';
 
   const glasses = held.length;
   // The names are marked and no try is left to use: the table shows the answer.
@@ -289,7 +301,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
                         data-glosin-poured={tested[glass][r] ? '' : undefined}
                         className={`flex ${ROW} items-center justify-center rounded-lg border-2 ${
                           tested[glass][r] ? '' : 'border-dashed'
-                        } ${solid ? 'border-amber-300 bg-amber-50' : 'border-sky-200 bg-sky-50'}`}
+                        } ${solid ? CELL.solid : CELL.clear}`}
                       >
                         <Tube tone={solid ? 'solid' : 'clear'} />
                       </span>
@@ -327,7 +339,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
                     </span>
                     {named[glass] !== held[glass] && named[glass] !== null && (
                       <span className="text-[11px] text-warm-600">
-                        ekki{' '}
+                        þitt svar:{' '}
                         <span className="font-mono">{puzzle.unknowns[named[glass]].formula}</span>
                       </span>
                     )}
@@ -358,10 +370,10 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-xs text-warm-600">
         <span className="flex items-center gap-3">
           <span className="flex items-center gap-1">
-            <Tube tone="clear" small /> tær lausn
+            <KeyCell tone="clear" /> tær lausn
           </span>
           <span className="flex items-center gap-1">
-            <Tube tone="solid" small /> botnfall
+            <KeyCell tone="solid" /> botnfall
           </span>
           {settled && tested.some((row) => row.includes(false)) && (
             <span className="flex items-center gap-1" data-glosin-unpoured>
@@ -395,6 +407,9 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
           </li>
         ))}
       </ul>
+      <p className="mt-1" data-glosin-colour>
+        Botnfallið er teiknað hvítt í öllum reitunum, þótt sum þeirra séu lituð í raun.
+      </p>
       {run.isRight && (
         <p className="mt-2" data-glosin-enough>
           {used} {testsThatAlwaysSuffice(puzzle)} vel valdar prófanir duga alltaf, hvernig sem
@@ -443,7 +458,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
   const reason = run.isRight
     ? 'Öll glösin eru rétt merkt.'
     : run.showAnswer
-      ? 'Taflan sýnir nú hvað var í hverju glasi og hvar botnfall myndast.'
+      ? `${counted} Taflan sýnir nú hvað var í hverju glasi og hvar botnfall myndast.`
       : `${counted} Berðu prófanirnar saman við leysnireglurnar. Þú mátt prófa meira.`;
 
   const feedback = answered && (
@@ -465,21 +480,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
   );
 
   // The book's table, to read the tests against: closed until it is wanted.
-  const rules = (
-    <details className="rounded-lg border border-warm-200 bg-white p-4 phone:p-3">
-      <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
-        Leysnireglurnar
-      </summary>
-      <ul className="mt-3 space-y-2 text-sm text-warm-700">
-        {SOLUBILITY_RULES.map((rule) => (
-          <li key={rule.id} className="border-l-4 border-warm-200 pl-3">
-            <span className={rule.soluble ? 'text-sky-800' : 'text-amber-800'}>{rule.text}</span>{' '}
-            <span className="text-warm-500">{rule.exceptionText}</span>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
+  const rules = <Leysnireglur />;
 
   // Rendered inside the game's <main>, with no game header over it: no page frame here.
   return (

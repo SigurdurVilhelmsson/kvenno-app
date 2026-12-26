@@ -134,7 +134,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     soluble: true,
     exceptions: ['Ag⁺', 'Pb²⁺'],
     text: 'Klóríð (Cl⁻), brómíð (Br⁻) og joðíð (I⁻) eru auðleyst.',
-    exceptionText: 'Nema með Ag⁺, Pb²⁺ og Hg₂²⁺.',
+    exceptionText: 'Undantekningar: Ag⁺, Pb²⁺ og Hg₂²⁺.',
   },
   {
     id: 'fluorid',
@@ -143,7 +143,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     soluble: true,
     exceptions: ['Mg²⁺', 'Ca²⁺', 'Sr²⁺', 'Ba²⁺', 'Pb²⁺', 'Fe³⁺'],
     text: 'Flúoríð (F⁻) eru auðleyst.',
-    exceptionText: 'Nema með katjónum jarðalkalímálma (flokkur 2), Pb²⁺ og Fe³⁺.',
+    exceptionText: 'Undantekningar: katjónir jarðalkalímálma (flokkur 2), Pb²⁺ og Fe³⁺.',
   },
   {
     id: 'sulfot',
@@ -152,7 +152,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     soluble: true,
     exceptions: ['Ag⁺', 'Ba²⁺', 'Ca²⁺', 'Pb²⁺', 'Sr²⁺'],
     text: 'Súlföt (SO₄²⁻) eru auðleyst.',
-    exceptionText: 'Nema með Ag⁺, Ba²⁺, Ca²⁺, Pb²⁺, Sr²⁺ og Hg₂²⁺.',
+    exceptionText: 'Undantekningar: Ag⁺, Ba²⁺, Ca²⁺, Pb²⁺, Sr²⁺ og Hg₂²⁺.',
   },
   {
     id: 'thungir-anjonir',
@@ -161,7 +161,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     soluble: false,
     exceptions: [...ALWAYS_SOLUBLE_CATIONS],
     text: 'Karbónöt (CO₃²⁻), krómöt (CrO₄²⁻), fosföt (PO₄³⁻) og súlfíð (S²⁻) eru torleyst.',
-    exceptionText: 'Nema með katjónum úr flokki 1 og NH₄⁺.',
+    exceptionText: 'Undantekningar: katjónir úr flokki 1 og NH₄⁺.',
   },
   {
     id: 'hydroxid',
@@ -170,9 +170,17 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
     soluble: false,
     exceptions: [...ALWAYS_SOLUBLE_CATIONS, 'Ba²⁺'],
     text: 'Hýdroxíð (OH⁻) eru torleyst.',
-    exceptionText: 'Nema með katjónum úr flokki 1 og Ba²⁺.',
+    exceptionText: 'Undantekningar: katjónir úr flokki 1 og Ba²⁺.',
   },
 ];
+
+/**
+ * A rule as one of Æfa's options. One that has exceptions says so, since the salts that are exceptions are in
+ * the drill: without it `Torleyst` beside `Súlföt (SO₄²⁻) eru auðleyst.` looks like two answers that
+ * cannot both be right. Which ions they are is what the student has to know.
+ */
+export const optionText = (rule: SolubilityRule) =>
+  rule.exceptions.length === 0 ? rule.text : rule.text.replace(/\.$/, ', með undantekningum.');
 
 const byFormula = new Map<string, Ion>([...CATIONS, ...ANIONS].map((i) => [i.formula, i]));
 

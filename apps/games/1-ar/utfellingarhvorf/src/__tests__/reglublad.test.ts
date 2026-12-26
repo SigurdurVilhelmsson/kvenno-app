@@ -151,19 +151,22 @@ describe('the sentences', () => {
     expect(SHEET.map((f) => ruleSentence(f, f.answer))).toEqual([
       'Sölt með Na⁺, K⁺ eða NH₄⁺ eru auðleyst. Engar undantekningar.',
       'Nítröt eru auðleyst. Engar undantekningar.',
-      'Klóríð og joðíð eru auðleyst. Nema með Ag⁺ og Pb²⁺.',
-      'Súlföt eru auðleyst. Nema með Ba²⁺ og Sr²⁺.',
-      'Karbónöt, krómöt, fosföt og súlfíð eru torleyst. Nema með Na⁺ og K⁺.',
+      'Klóríð og joðíð eru auðleyst. Undantekningar: Ag⁺ og Pb²⁺.',
+      'Súlföt eru auðleyst. Undantekningar: Ba²⁺ og Sr²⁺.',
+      'Karbónöt, krómöt, fosföt og súlfíð eru torleyst. Undantekningar: Na⁺ og K⁺.',
     ]);
   });
 
   it('have a gap until a word is chosen, and list exceptions in the order of the chips', () => {
     const halides = SHEET.find((f) => f.rule.id === 'halid')!;
     expect(ruleSentence(halides, { soluble: null, exceptions: [] })).toBe(
-      'Klóríð og joðíð eru ___. Engar undantekningar.'
+      'Klóríð og joðíð eru ___.'
+    );
+    expect(ruleSentence(halides, { soluble: null, exceptions: ['Ag⁺'] })).toBe(
+      'Klóríð og joðíð eru ___. Undantekning: Ag⁺.'
     );
     expect(ruleSentence(halides, { soluble: true, exceptions: ['Pb²⁺', 'Ag⁺'] })).toBe(
-      'Klóríð og joðíð eru auðleyst. Nema með Ag⁺ og Pb²⁺.'
+      'Klóríð og joðíð eru auðleyst. Undantekningar: Ag⁺ og Pb²⁺.'
     );
   });
 

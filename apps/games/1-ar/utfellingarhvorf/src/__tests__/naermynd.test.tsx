@@ -8,6 +8,7 @@ import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import {
   amountsAt,
   countsAt,
+  IODIDE_FREE_START,
   IODIDE_EQUIVALENCE,
   IODIDE_MAX,
   IODIDE_PER_PRECIPITATE,
@@ -53,6 +54,17 @@ describe('Útfellingarhvörf Nærmynd engine', () => {
       expect(a.K).toBeCloseTo(n, 10);
       // The solution stays neutral.
       expect(2 * a.Pb2 + a.K).toBeCloseTo(a.NO3 + a.I, 10);
+    }
+  });
+
+  it('draws no lead or iodide too many wherever the slider can stand', () => {
+    expect(Number.isInteger(IODIDE_FREE_START)).toBe(true);
+    const start = countsAt(0);
+    for (let n = 0; n <= IODIDE_MAX; n += 1) {
+      const c = countsAt(n);
+      expect(c.Pb2 + c.PbI2, `${n} mmól`).toBe(start.Pb2);
+      expect(c.I + IODIDE_PER_PRECIPITATE * c.PbI2, `${n} mmól`).toBe(n * PER_MMOL);
+      expect(c.K, `${n} mmól`).toBe(n * PER_MMOL);
     }
   });
 
@@ -189,8 +201,10 @@ describe('Útfellingarhvörf Nærmynd prediction', () => {
       K: solutions.K + c.K,
       NO3: solutions.NO3 + c.NO3,
     });
-    expect(PREDICTION.explanation).toContain('5,00 mmól af K⁺ og 5,00 mmól af NO₃⁻');
-    expect(PREDICTION.explanation).toContain('KNO₃(aq)');
+    // In words: the scenes with the amounts come after it.
+    expect(PREDICTION.explanation).toContain('kalíumjónir (K⁺) og nítratjónir (NO₃⁻)');
+    expect(PREDICTION.explanation).not.toContain('mmól');
+    expect(PREDICTION.explanation).toContain('kalíumnítrati, KNO₃');
   });
 
   it('leads to the first scene, keeps nothing, and asks again at the next opening', () => {

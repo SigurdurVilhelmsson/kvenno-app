@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
 import { AefaScreen, SECOND_TRY_NOT_COUNTED } from '../components/AefaScreen';
-import { SOLUBILITY_RULES } from '../data/ions';
+import { SOLUBILITY_RULES, optionText } from '../data/ions';
 import { DRILL_ITEMS } from '../data/problems';
+import { decidingRules } from '../engine/precipitation';
 
 clockPastNextGuard();
 
@@ -54,7 +55,7 @@ function answer(root: HTMLElement, soluble: boolean, ruleId: string) {
   const ui = within(root);
   const rule = SOLUBILITY_RULES.find((r) => r.id === ruleId)!;
   fireEvent.click(ui.getByRole('radio', { name: word(soluble) }));
-  fireEvent.click(ui.getByRole('radio', { name: rule.text }));
+  fireEvent.click(ui.getByRole('radio', { name: optionText(rule) }));
   fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
 }
 
@@ -96,6 +97,36 @@ describe('a wrong first try', () => {
     expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
     unmount();
   });
+
+  it('says that a group 1 salt is an exception of the rule picked, and not which rule settles it', () => {
+    const { container, unmount } = mount();
+    // On through the run to a salt that the table names twice: (NH₄)₂S is soluble by the row of
+    // group 1, and one of the exceptions of the sulfides' row.
+    const settledTwice = () => {
+      const { salt } = itemOn(container);
+      const settling = decidingRules(salt).map((r) => r.id);
+      return SOLUBILITY_RULES.find(
+        (r) => r.exceptions.includes(salt.cation.formula) && !settling.includes(r.id)
+      );
+    };
+    let found = false;
+    for (let n = 0; n < 10; n += 1) {
+      const row = settledTwice();
+      const covers =
+        row && [row.ion, ...row.alsoCovers].includes(itemOn(container).salt.anion.formula);
+      if (row && covers) {
+        const { salt } = itemOn(container);
+        answer(container, true, row.id);
+        expect(panel(container)).toContain('Efnið er undantekning frá reglunni sem þú valdir');
+        for (const rule of decidingRules(salt)) expect(panel(container)).not.toContain(rule.text);
+        found = true;
+        break;
+      }
+      right(container);
+    }
+    expect(found, 'the run holds a group 1 salt of an insoluble row').toBe(true);
+    unmount();
+  }, 30_000);
 
   it('says the first answer is the part to look at again when the rule was right', () => {
     const { container, unmount } = mount();
@@ -139,7 +170,7 @@ describe('"Reyna aftur"', () => {
     answer(container, !item.verdict.soluble, item.verdict.rule.id);
     fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
 
-    expect(checked(container)).toEqual([item.verdict.rule.text]);
+    expect(checked(container)).toEqual([optionText(item.verdict.rule)]);
     expect(document.activeElement).toBe(
       ui.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })
     );
@@ -154,7 +185,7 @@ describe('the second try', () => {
     expect(item.verdict.byException, 'the run opens on an exception').toBe(true);
     answer(container, item.verdict.soluble, wrongRule(container));
     fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
-    fireEvent.click(ui.getByRole('radio', { name: item.verdict.rule.text }));
+    fireEvent.click(ui.getByRole('radio', { name: optionText(item.verdict.rule) }));
     fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
 
     expect(panel(container)).toContain('Rétt!');
