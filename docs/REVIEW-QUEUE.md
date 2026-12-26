@@ -3777,8 +3777,8 @@ vísbendingu`), so it does not share a name with the level's own `Vísbending`, 
       everywhere, the menu's rules included.
 - [ ] **The hint button that says what it costs** (2026-12-24, PR #292): `Sýna svarið` over
       `(svarið telst þá ekki með)`, the shared button's words, on the three problems of Stig 1
-      whose hint ends in the oxidation number and on the steps of Stig 3 whose answer the
-      problem's hint states.
+      whose hint ends in the oxidation number and on every step of Stig 3, where it opens that
+      step's `Rétt svar: …` from the verdict lines above.
 - [ ] **Stig 3's free hint, one sentence for each kind of step** (2026-12-25, PR #319). What is
       oxidised and what is reduced: `Berðu saman oxunartölu hvers frumefnis vinstra og hægra megin
 við örina. Hún hækkar þegar efnið oxast og lækkar þegar það afoxast.` The electrons of the
@@ -3803,10 +3803,14 @@ rafeindatalnanna tveggja. Svo margar rafeindir á hvort hálfhvarf að flytja.`
       Ruled (Siggi, 2026-12-25, decision card: "Make all ten"; PR #319): every step has a free hint
       about its method, one for each kind of step, and the present hint opens behind it with its
       cost on the button. The four sentences are in the wording list above.
-- [ ] **The costly hint gives the later steps away too** (found 2026-12-25, PR #319). It is the
-      problem's one hint, so a student who opens it on step 2 has read the answers of steps 3 and
-      4, and those still count when answered without it. Built so before; not changed. Say if the
-      rest of the problem should stop counting once it has been opened.
+- [x] **The costly hint gives the later steps away too** (found 2026-12-25, PR #319). It was the
+      problem's one hint, so a student who opened it on step 2 had read the answers of steps 3 and
+      4, and those still counted when answered without it.
+      Ruled (Siggi, 2026-12-26, decision card "Accept all four": "Oxun og afoxun Stig 3 shows one
+      step's answer at a time"; PR #323). `Sýna svarið` opens the answer to the step at hand alone,
+      in the words a second wrong try prints, so nothing here is new to read. All 24 steps offer
+      it, where two had none, and the six old hints are gone. A right answer with its answer open
+      is still not counted.
 - [x] **Stig 1's first verdict lets the answer be worked out.** It prints the sum the wrong
       answer makes and what the sum has to be, which is the rule applied and one subtraction from
       the answer. Stig 3's charge line does the same for electrons. Both stay (Siggi, 2026-12-23,

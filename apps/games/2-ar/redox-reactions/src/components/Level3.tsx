@@ -17,21 +17,16 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import {
-  METHOD_HINTS,
-  problems,
-  STEPS,
-  type HalfReaction,
-  type HalfReactionStep,
-} from '../data/half-reactions';
-import { HINT_GAVE_ANSWER, matchesSpecies, parseWholeNumber } from '../utils/answers';
+import { METHOD_HINTS, problems, STEPS, type HalfReactionStep } from '../data/half-reactions';
+import { HINT_GAVE_ANSWER, namesProduct, namesReactant, parseWholeNumber } from '../utils/answers';
 import { electronSlip, identifySlip, multiplierSlip } from '../utils/slips';
+import { stepAnswer, written } from '../utils/step-answer';
 
 interface Level3Props {
   /**
    * Called once, when the result opens: how many steps were answered right, out of how many.
    * Four per problem (identify, the two half-reactions, the multipliers). A right second try
-   * counts. A right answer given with a hint open that states it does not (REVIEW-QUEUE C3).
+   * counts. A right answer given with the step's answer open does not (REVIEW-QUEUE C3).
    */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -52,13 +47,6 @@ const EMPTY = {
   redMultiplier: '',
 };
 
-/** A half-reaction with its electrons written in: `Zn → Zn²⁺ + 2e⁻`. */
-function written(half: HalfReaction): string {
-  return half.isOxidation
-    ? `${half.speciesDisplay} → ${half.productDisplay} + ${half.electrons}e⁻`
-    : `${half.speciesDisplay} + ${half.electrons}e⁻ → ${half.productDisplay}`;
-}
-
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL3_TITLE = 'Stig 3: Stilla redox-jöfnur';
 
@@ -70,9 +58,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const run = usePracticeRun(problems.length * STEPS.length);
   const { index, answered, done, correctCount, total } = run;
   const [answers, setAnswers] = useState(EMPTY);
-  // 1: the step's method, free. 2: the problem's hint too, which states the step's answer.
+  // 1: the step's method, free. 2: the answer to this step too, and to no other.
   const [hintTier, setHintTier] = useState<0 | 1 | 2>(0);
-  // The right answer on screen was one the open hint had stated: said, and not counted.
+  // The right answer on screen was given with that answer open: said, and not counted.
   const [gaveAway, setGaveAway] = useState(false);
   const [uncounted, setUncounted] = useState(0);
   // Said in place of a verdict where a count is not a whole number: no try is used.
@@ -145,8 +133,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const redElectrons = parseWholeNumber(answers.redElectrons);
   const oxMultiplier = parseWholeNumber(answers.oxMultiplier);
   const redMultiplier = parseWholeNumber(answers.redMultiplier);
-  const oxidisedRight = matchesSpecies(answers.oxidized, oxidationHalf.species);
-  const reducedRight = matchesSpecies(answers.reduced, reductionHalf.species);
+  const oxidisedRight = namesReactant(answers.oxidized, oxidationHalf);
+  const reducedRight = namesReactant(answers.reduced, reductionHalf);
 
   /** What the step's fields hold: nothing yet, something that is not a count, or an answer. */
   const reading = (): { filled: boolean; readable: boolean; right: boolean } => {
@@ -192,7 +180,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       return;
     }
     setInvalid(false);
-    // A hint that states this step's answer makes a right answer a revealed one (C3).
+    // With this step's answer open, a right answer is a revealed one (C3).
     const stated = right && hintTier === 2;
     setGaveAway(stated);
     if (stated) setUncounted((n) => n + 1);
@@ -206,7 +194,6 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // `Sýna svarið` stands where `Vísbending` stood. The second tap of a double tap on the free
   // hint must not open the one that costs the count.
   const afterHint = useArmedSince();
-  const statesAnswer = problem.hintReveals.includes(step);
   const openHint = afterHint.guard(() => {
     afterHint.mark();
     setHintTier(hintTier === 0 ? 1 : 2);
@@ -245,32 +232,22 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         lines.push(identifySlip(oxidisedRight, reducedRight));
         // The product typed where the reactant is asked for: a slip worth naming.
         if (
-          (!oxidisedRight && matchesSpecies(answers.oxidized, oxidationHalf.product)) ||
-          (!reducedRight && matchesSpecies(answers.reduced, reductionHalf.product))
+          (!oxidisedRight && namesProduct(answers.oxidized, oxidationHalf)) ||
+          (!reducedRight && namesProduct(answers.reduced, reductionHalf))
         ) {
           lines.push('Spurt er um efnin vinstra megin við örina, ekki myndefnin.');
         }
-      } else {
-        lines.push(
-          `Rétt svar: ${oxidationHalf.speciesDisplay} oxast (gefur e⁻) og ${reductionHalf.speciesDisplay} afoxast (tekur e⁻).`
-        );
-      }
+      } else lines.push(...stepAnswer(problem, step));
     } else if (step === 'write-ox' || step === 'write-red') {
       const half = step === 'write-ox' ? oxidationHalf : reductionHalf;
       const typed = step === 'write-ox' ? oxElectrons : redElectrons;
       if (run.isRight) lines.push(written(half));
       else if (!run.showAnswer) lines.push(electronSlip(half, typed));
-      else lines.push(`Rétt svar: ${half.electrons} e⁻`, written(half));
+      else lines.push(...stepAnswer(problem, step));
     } else {
-      const moved = problem.multiplierOx * oxidationHalf.electrons;
       if (run.isRight) lines.push('Þú stilltir rafeindirnar rétt.');
       else if (!run.showAnswer) lines.push(multiplierSlip(problem, oxMultiplier, redMultiplier));
-      else {
-        lines.push(
-          `Rétt svar: ${problem.multiplierOx} fyrir oxun og ${problem.multiplierRed} fyrir afoxun.`,
-          `Þá flytjast ${moved} e⁻ í hvoru hálfhvarfi.`
-        );
-      }
+      else lines.push(...stepAnswer(problem, step));
     }
     if (run.isRight && gaveAway) lines.push(HINT_GAVE_ANSWER);
     return lines.join('\n');
@@ -614,7 +591,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   </span>
                   <div className="space-y-2 text-yellow-900">
                     <p>{METHOD_HINTS[step]}</p>
-                    {hintTier === 2 && <p>{problem.hint}</p>}
+                    {hintTier === 2 &&
+                      stepAnswer(problem, step).map((line) => <p key={line}>{line}</p>)}
                   </div>
                 </div>
               </div>
@@ -637,11 +615,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 canCheck={filled}
                 checkRef={checkRef}
                 secondary={
-                  hintTier === 0 || (hintTier === 1 && statesAnswer) ? (
+                  hintTier < 2 ? (
                     <HintButton
                       // The step's method first, free (Siggi, 2026-12-25). Behind it the
-                      // problem's hint, which states the answer: its button says so, and
-                      // that the answer will not count, before it opens (2026-12-24).
+                      // answer to this step alone (2026-12-26): its button says so, and that
+                      // the answer will not count, before it opens (2026-12-24).
                       costs={hintTier === 1 ? 'answer' : undefined}
                       onClick={openHint}
                     />

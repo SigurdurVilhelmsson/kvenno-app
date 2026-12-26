@@ -11907,7 +11907,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         ...REDOX_TO_STEP_2,
         { clickRole: ['button', 'Vísbending'] },
-        // The second hint stands where the first button stood, and drops a double tap's second half.
+        // The step's answer stands where the first button stood, and drops a double tap's
+        // second half.
+        { wait: 450 },
+        { css: 'button[data-hint-costs]' },
+        { wait: 300 },
+      ],
+    },
+    {
+      // Step 1 offers its answer too since 2026-12-26: the longest of the four, over two fields.
+      name: 'Stig 3 — skref 1, svarið sýnt',
+      steps: [
+        { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+        { clickRole: ['button', 'Byrja'] },
+        { clickRole: ['button', 'Vísbending'] },
         { wait: 450 },
         { css: 'button[data-hint-costs]' },
         { wait: 300 },

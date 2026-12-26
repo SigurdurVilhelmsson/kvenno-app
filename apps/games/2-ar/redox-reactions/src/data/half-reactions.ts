@@ -21,16 +21,6 @@ export interface RedoxProblem {
   multiplierRed: number;
   finalEquation: string;
   finalDisplay: string;
-  /** What `Sýna svarið` opens, behind the step's own free hint (`METHOD_HINTS`). */
-  hint: string;
-  /**
-   * The steps whose answer the hint states: which species gives and which takes electrons
-   * (`identify`), each half's electrons (`write-ox`, `write-red`) and the multipliers
-   * (`balance`). A right answer to one of them with the hint open is not counted
-   * (REVIEW-QUEUE C3, extended to this level 2026-11-15). On a step it does not state, it is
-   * not offered: it says nothing about that step and gives away the ones after it.
-   */
-  hintReveals: HalfReactionStep[];
 }
 
 /** The steps a student answers in each problem, in order. */
@@ -39,8 +29,8 @@ export type HalfReactionStep = (typeof STEPS)[number];
 
 /**
  * The first hint of each step: how it is worked out, on any reaction. It costs nothing
- * (Siggi, 2026-12-25). Until then 22 of the 24 steps had only the hint that states the answer.
- * It names no species and no number of electrons, so it says the same in all six problems.
+ * (Siggi, 2026-12-25). It names no species and no number of electrons, so it says the same in all
+ * six problems. Behind it `Sýna svarið` opens the step's own answer (`utils/step-answer.ts`).
  */
 export const METHOD_HINTS: Readonly<Record<HalfReactionStep, string>> = {
   identify:
@@ -85,8 +75,6 @@ export const problems: RedoxProblem[] = [
     multiplierRed: 1,
     finalEquation: 'Zn + Cu²⁺ → Zn²⁺ + Cu',
     finalDisplay: 'Zn + Cu²⁺ → Zn²⁺ + Cu',
-    hint: 'Bæði hálfhvörfin nota 2 rafeindir, svo margfaldarinn er 1',
-    hintReveals: ['write-ox', 'write-red', 'balance'],
   },
   {
     id: 2,
@@ -119,8 +107,6 @@ export const problems: RedoxProblem[] = [
     multiplierRed: 2,
     finalEquation: 'Fe + 2Ag⁺ → Fe²⁺ + 2Ag',
     finalDisplay: 'Fe + 2Ag⁺ → Fe²⁺ + 2Ag',
-    hint: 'Fe gefur 2e⁻, Ag⁺ tekur 1e⁻, þú þarft 2×Ag⁺',
-    hintReveals: ['identify', 'write-ox', 'write-red', 'balance'],
   },
   {
     id: 3,
@@ -153,8 +139,6 @@ export const problems: RedoxProblem[] = [
     multiplierRed: 3,
     finalEquation: '2Al + 6H⁺ → 2Al³⁺ + 3H₂',
     finalDisplay: '2Al + 6H⁺ → 2Al³⁺ + 3H₂',
-    hint: 'Al gefur 3e⁻, 2H⁺ tekur 2e⁻. 3 × 2 = 6 rafeindir, svo 2×Al og 3×(2H⁺)',
-    hintReveals: ['identify', 'write-ox', 'write-red', 'balance'],
   },
   {
     id: 4,
@@ -187,8 +171,6 @@ export const problems: RedoxProblem[] = [
     multiplierRed: 1,
     finalEquation: '2Mg + O₂ → 2MgO',
     finalDisplay: '2Mg + O₂ → 2MgO',
-    hint: 'Mg gefur 2e⁻, O₂ tekur 4e⁻, þú þarft 2×Mg',
-    hintReveals: ['identify', 'write-ox', 'write-red', 'balance'],
   },
   {
     id: 5,
@@ -221,8 +203,6 @@ export const problems: RedoxProblem[] = [
     multiplierRed: 1,
     finalEquation: 'Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂',
     finalDisplay: 'Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂',
-    hint: 'Bæði hálfhvörfin nota 2e⁻',
-    hintReveals: ['write-ox', 'write-red', 'balance'],
   },
   {
     id: 6,
@@ -255,7 +235,5 @@ export const problems: RedoxProblem[] = [
     multiplierRed: 2,
     finalEquation: '2Fe³⁺ + Sn²⁺ → 2Fe²⁺ + Sn⁴⁺',
     finalDisplay: '2Fe³⁺ + Sn²⁺ → 2Fe²⁺ + Sn⁴⁺',
-    hint: 'Sn²⁺ gefur 2e⁻, Fe³⁺ tekur 1e⁻, þú þarft 2×Fe³⁺',
-    hintReveals: ['identify', 'write-ox', 'write-red', 'balance'],
   },
 ];
