@@ -241,6 +241,7 @@ export {
   Sediment,
   Shadow,
   shadow,
+  haze,
   shine,
   SmallMolecule,
   Stick,

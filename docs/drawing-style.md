@@ -49,6 +49,7 @@ key: `fill={ball('#0d9488')}` where it said `fill="#0d9488"`.
 | `paper(color)`                   | A flat thing seen straight on that is read: a ruler, a strip, a card       |
 | `glass()`, `glare()`, `shadow()` | Empty glass, its streak of light, the shadow under a thing                 |
 | `shine(color)`                   | The light round a lit lamp, and nothing else                               |
+| `haze(color)`                    | Electrons whose arrangement is not known yet: soft, with no light on it    |
 
 The gradients live once per page, in an empty SVG at the end of `<body>`, and the flat colour stands
 behind each as SVG's own fallback. Two limits follow. A gradient runs over the shape's own box, so

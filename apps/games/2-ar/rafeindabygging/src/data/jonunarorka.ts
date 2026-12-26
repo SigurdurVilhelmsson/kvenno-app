@@ -119,6 +119,8 @@ export interface KannaStep {
   id: 'onnur' | 'stokk' | 'othekkt' | 'nytt-hvolf' | 'undirhvolf' | 'porun';
   /** What the student is told before the question. */
   setup: string;
+  /** The rest of it, which the card's picture shows: read out, not printed. */
+  drawn?: string;
   question: string;
   options: KannaOption[];
   /** The option that is what happens. */
@@ -137,7 +139,8 @@ export const X_GROUPS = [X_VALENCE - 2, X_VALENCE - 1, X_VALENCE, X_VALENCE + 1]
 export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'onnur',
-    setup: `Fyrsta jónunarorka er orkan sem þarf til að fjarlægja lausast bundnu rafeindina úr atómi á gasformi. Fyrir kalíum (K, sætistala ${K.z}) er hún ${kJ(K.kJ[0])} kJ/mól. Önnur jónunarorka er orkan sem þarf til að fjarlægja næstu rafeind, úr jóninni K⁺.`,
+    setup: `Fyrsta jónunarorka er orkan sem þarf til að fjarlægja lausast bundnu rafeindina úr atómi á gasformi.`,
+    drawn: `Fyrir kalíum (K, sætistala ${K.z}) er hún ${kJ(K.kJ[0])} kJ/mól. Önnur jónunarorka er orkan sem þarf til að fjarlægja næstu rafeind, úr jóninni K⁺.`,
     question: 'Hve mikla orku þarf til að fjarlægja aðra rafeindina úr kalíum?',
     options: [
       { id: 'minni', label: 'Minni orku en þá fyrstu' },
@@ -172,7 +175,8 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'nytt-hvolf',
-    setup: `Nú berum við saman fyrstu jónunarorku frumefnanna í röð eftir sætistölu. Vetni: ${kJ(H.kJ)} kJ/mól. Helíum, með tvær róteindir í kjarnanum: ${kJ(He.kJ)} kJ/mól.`,
+    setup: 'Nú berum við saman fyrstu jónunarorku frumefnanna í röð eftir sætistölu.',
+    drawn: `Vetni: ${kJ(H.kJ)} kJ/mól. Helíum, með tvær róteindir í kjarnanum: ${kJ(He.kJ)} kJ/mól.`,
     question: `Litíum (sætistala ${Li.z}) hefur einni róteind fleiri en helíum. Hver er fyrsta jónunarorka þess?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá helíum: kjarninn togar fastar' },
@@ -184,7 +188,8 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'undirhvolf',
-    setup: `Innan lotu hækkar fyrsta jónunarorka yfirleitt með sætistölu, því róteindum í kjarnanum fjölgar. Litíum: ${kJ(Li.kJ)} kJ/mól. Beryllíum: ${kJ(Be.kJ)} kJ/mól.`,
+    setup: `Innan lotu hækkar fyrsta jónunarorka yfirleitt með sætistölu, því róteindum í kjarnanum fjölgar.`,
+    drawn: `Litíum: ${kJ(Li.kJ)} kJ/mól. Beryllíum: ${kJ(Be.kJ)} kJ/mól.`,
     question: `Bór (sætistala ${B.z}) kemur næst. Hver er fyrsta jónunarorka þess?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá beryllíum' },
@@ -195,7 +200,9 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'porun',
-    setup: `Kolefni: ${kJ(C.kJ)} kJ/mól. Nitur: ${kJ(N.kJ)} kJ/mól. Undirhvolfið 2p hefur þrjú svigrúm og í hverju þeirra komast fyrir tvær rafeindir. Í nitri eru þrjár rafeindir í 2p.`,
+    setup:
+      'Undirhvolfið 2p hefur þrjú svigrúm og í hverju þeirra komast fyrir tvær rafeindir. Í nitri eru þrjár rafeindir í 2p.',
+    drawn: `Kolefni: ${kJ(C.kJ)} kJ/mól. Nitur: ${kJ(N.kJ)} kJ/mól.`,
     question: `Súrefni (sætistala ${O.z}) hefur fjórar rafeindir í 2p. Hver er fyrsta jónunarorka þess?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá nitri' },

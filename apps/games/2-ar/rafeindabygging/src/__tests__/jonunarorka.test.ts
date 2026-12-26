@@ -120,7 +120,7 @@ describe('the six predictions', () => {
     // „Nokkru meiri, innan við tvöfalt“ must be false for the outcome to be the only right one.
     expect(K.kJ[1] / K.kJ[0]).toBeGreaterThan(2);
     expect(jumpFactor(K.kJ)).toBe(7);
-    expect(s.setup).toContain(`${kJ(K.kJ[0])} kJ/mól`);
+    expect(s.drawn).toContain(`${kJ(K.kJ[0])} kJ/mól`);
     expect(s.explanation).toContain(`${kJ(K.kJ[1])} kJ/mól`);
     expect(s.explanation).toContain('um 7 sinnum');
     // „Fyrsta rafeindin var ein í ysta hvolfi atómsins.“
@@ -164,8 +164,8 @@ describe('the six predictions', () => {
     const s = step('nytt-hvolf');
     expect(s.outcome).toBe('laegri');
     expect(firstEnergy('Li').kJ).toBeLessThan(firstEnergy('He').kJ / 2);
-    expect(s.setup).toContain(`${kJ(firstEnergy('H').kJ)} kJ/mól`);
-    expect(s.setup).toContain(`${kJ(firstEnergy('He').kJ)} kJ/mól`);
+    expect(s.drawn).toContain(`${kJ(firstEnergy('H').kJ)} kJ/mól`);
+    expect(s.drawn).toContain(`${kJ(firstEnergy('He').kJ)} kJ/mól`);
     expect(s.explanation).toContain(`${kJ(firstEnergy('Li').kJ)} kJ/mól`);
     // „Sú þriðja byrjar nýtt hvolf.“
     expect(atomConfig(3).map((c) => c.n)).toEqual([1, 2]);
@@ -191,8 +191,8 @@ describe('the six predictions', () => {
     // „Í nitri eru þrjár rafeindir í 2p“; „súrefni hefur fjórar“.
     expect(subshell(7, 2, 1)).toBe(3);
     expect(subshell(8, 2, 1)).toBe(4);
-    expect(s.setup).toContain(`${kJ(firstEnergy('C').kJ)} kJ/mól`);
-    expect(s.setup).toContain(`${kJ(firstEnergy('N').kJ)} kJ/mól`);
+    expect(s.drawn).toContain(`${kJ(firstEnergy('C').kJ)} kJ/mól`);
+    expect(s.drawn).toContain(`${kJ(firstEnergy('N').kJ)} kJ/mól`);
     expect(s.explanation).toContain(`${kJ(firstEnergy('O').kJ)} kJ/mól`);
   });
 
@@ -201,6 +201,7 @@ describe('the six predictions', () => {
       KANNA_SUMMARY,
       ...KANNA_STEPS.flatMap((s) => [
         s.setup,
+        s.drawn ?? '',
         s.question,
         s.explanation,
         ...s.options.map((o) => o.label),
@@ -220,7 +221,7 @@ describe('the six predictions', () => {
     ];
     for (const [id, value] of hidden) {
       const s = step(id);
-      const before = [s.setup, s.question, ...s.options.map((o) => o.label)].join(' ');
+      const before = [s.setup, s.drawn, s.question, ...s.options.map((o) => o.label)].join(' ');
       expect(before).not.toContain(kJ(value));
     }
   });

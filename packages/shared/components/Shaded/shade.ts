@@ -292,6 +292,23 @@ export function shine(color: string): string {
   }));
 }
 
+/**
+ * Something spread out whose edge is not sharp: the electrons round a nucleus, before the student
+ * knows how they are arranged. It is not a surface, so no light falls on it.
+ */
+export function haze(color: string): string {
+  if (!parse(color)) return color;
+  return paint(idOf('haze', color), 'none', () => ({
+    type: 'radialGradient',
+    box: { cx: '0.5', cy: '0.5', r: '0.5' },
+    stops: [
+      { at: 0, color, opacity: 0.6 },
+      { at: 0.55, color, opacity: 0.38 },
+      { at: 1, color, opacity: 0 },
+    ],
+  }));
+}
+
 /** The line round glass. */
 export const GLASS_LINE = '#7d95a3';
 /** Water, and a colourless solution. */

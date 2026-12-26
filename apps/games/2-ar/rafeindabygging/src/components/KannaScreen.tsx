@@ -3,8 +3,6 @@ import { type ReactNode, useState } from 'react';
 import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
-import { EnergyDots, SuccessiveBars } from './KannaViews';
-import { SubshellBoxes } from './SvigrumViews';
 import {
   FIRST_ENERGIES,
   KANNA_STEPS,
@@ -13,18 +11,25 @@ import {
   shellFalls,
   type KannaStep,
 } from '../data/jonunarorka';
-import { ROWS, expectedFilling } from '../engine/svigrum';
+import {
+  BoronPicture,
+  CalciumPicture,
+  LithiumPicture,
+  OxygenPicture,
+  PotassiumPicture,
+} from './KannaAtoms';
+import { EnergyDots, SuccessiveBars } from './KannaViews';
 
 export const KANNA_TITLE = 'Kanna';
 
-const { K, Ca, As } = SUCCESSIVE;
+const { As } = SUCCESSIVE;
 const symbolBefore = (z: number) => FIRST_ENERGIES[z - 2].symbol;
-const P2 = ROWS.findIndex((r) => r.label === '2p');
 
-/** What the student sees once the prediction is in. */
-const OUTCOME: Record<KannaStep['id'], ReactNode> = {
-  onnur: <SuccessiveBars name="Kalíum (K)" energies={K.kJ.slice(0, 4)} jump />,
-  stokk: <SuccessiveBars name="Kalsíum (Ca)" energies={Ca.kJ.slice(0, 5)} jump />,
+/**
+ * What the student sees once the prediction is in, beside the card's own picture. The first two
+ * have nothing here: their picture opens on the atoms' shells and on the bars.
+ */
+const OUTCOME: Partial<Record<KannaStep['id'], ReactNode>> = {
   othekkt: <SuccessiveBars name="X er arsen (As)" energies={As.kJ} jump />,
   // Each noble gas and the element after it, and nothing between: the dips inside a period are
   // the next two predictions.
@@ -44,23 +49,18 @@ const OUTCOME: Record<KannaStep['id'], ReactNode> = {
     />
   ),
   porun: (
-    <>
-      <EnergyDots
-        groups={[FIRST_ENERGIES.map((e) => e.symbol)]}
-        mark={['O', 'S']}
-        values="marked"
-      />
-      <div className="mt-2 flex justify-center gap-6">
-        <SubshellBoxes caption="Nitur" label="2p" boxes={expectedFilling(7)[P2]} />
-        <SubshellBoxes caption="Súrefni" label="2p" boxes={expectedFilling(8)[P2]} />
-      </div>
-    </>
+    <EnergyDots groups={[FIRST_ENERGIES.map((e) => e.symbol)]} mark={['O', 'S']} values="marked" />
   ),
 };
 
-/** A picture that belongs to the set-up, where the question is about one. */
-const BEFORE: Partial<Record<KannaStep['id'], ReactNode>> = {
-  othekkt: <SuccessiveBars name="Óþekkt frumefni X" energies={As.kJ} />,
+/** What the question is about. It opens on the outcome, save the bars of the unknown element. */
+const SETUP: Record<KannaStep['id'], (revealed: boolean) => ReactNode> = {
+  onnur: (revealed) => <PotassiumPicture revealed={revealed} />,
+  stokk: (revealed) => <CalciumPicture revealed={revealed} />,
+  othekkt: () => <SuccessiveBars name="Óþekkt frumefni X" energies={As.kJ} />,
+  'nytt-hvolf': (revealed) => <LithiumPicture revealed={revealed} />,
+  undirhvolf: (revealed) => <BoronPicture revealed={revealed} />,
+  porun: (revealed) => <OxygenPicture revealed={revealed} />,
 };
 
 interface Props {
@@ -104,12 +104,14 @@ export function KannaScreen({ onBack, onComplete }: Props) {
       <div ref={cardRef}>
         <PredictionStep
           key={step.id}
-          setup={
+          setup={(revealed) => (
             <>
-              <p className="text-sm text-warm-700">{step.setup}</p>
-              {BEFORE[step.id] && <div className="mt-2">{BEFORE[step.id]}</div>}
+              <p className="text-sm text-warm-700">
+                {step.setup} {step.drawn && <span className="sr-only">{step.drawn}</span>}
+              </p>
+              <div className="mt-2">{SETUP[step.id](revealed)}</div>
             </>
-          }
+          )}
           question={step.question}
           options={step.options}
           outcome={step.outcome}

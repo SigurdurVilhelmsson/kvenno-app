@@ -237,23 +237,26 @@ const rafKannaPast = (steps: number): ScreenStep[] => [
   ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
 ];
 /**
- * What happens is a chart here, and the chart is what the check names. On an
- * upright phone the sentence `Spáin stóðst` stands between the chart and Áfram,
- * so holding those two on screen holds the sentence too. On a phone on its side
- * the chart fills the screen and the sentence is a short scroll below it
- * (REVIEW-QUEUE C42).
+ * From the third prediction on what happens is a chart, and the chart is what the
+ * check names. On an upright phone the sentence `Spáin stóðst` stands between the
+ * chart and Áfram, so holding those two on screen holds the sentence too. On a
+ * phone on its side the chart fills the screen and the sentence is a short scroll
+ * below it (REVIEW-QUEUE C42). The first two answers open in the card's own picture,
+ * so there the check names the sentence, as in Lögmál Hess.
  */
 const RAF_KANNA_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
   verdict: { css: '[data-prediction] [role="group"] figure' },
 };
+const RAF_KANNA_PHONES: LoopCheck['viewports'] = ['android', 'iphone', 'se'];
 /**
- * Four of the six also fit a 375 by 548 phone. The third does not, with a chart
- * in its set-up, nor the last, with two subshell pictures under its chart.
+ * Four of the six also fit a 375 by 548 phone. The first does not, with four options
+ * under a sentence that says what jónunarorka is, nor the third, with a chart in its
+ * set-up.
  */
 const RAF_KANNA_PREDICTION_SE: LoopCheck = {
   ...RAF_KANNA_PREDICTION,
-  viewports: ['android', 'iphone', 'se'],
+  viewports: RAF_KANNA_PHONES,
 };
 /**
  * Stig 3 opened from the Year 1 list (2026-12-25): six elements that follow the rule are
@@ -12389,12 +12392,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — kalíum, spá',
       steps: [...RAF_KANNA_OPEN, SETTLE],
-      loop: RAF_KANNA_PREDICTION_SE,
+      loop: HESS_KANNA_PREDICTION,
     },
     {
       name: 'Kanna — kalsíum, spá',
       steps: [...rafKannaPast(1), SETTLE],
-      loop: RAF_KANNA_PREDICTION_SE,
+      loop: { ...HESS_KANNA_PREDICTION, viewports: RAF_KANNA_PHONES },
     },
     {
       name: 'Kanna — óþekkt frumefni, spá',
@@ -12414,7 +12417,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — súrefni, spá',
       steps: [...rafKannaPast(5), SETTLE],
-      loop: RAF_KANNA_PREDICTION,
+      loop: RAF_KANNA_PREDICTION_SE,
     },
     {
       name: 'Kanna — kalíum, það sem gerist',

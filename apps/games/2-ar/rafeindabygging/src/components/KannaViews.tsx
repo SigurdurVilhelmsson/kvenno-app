@@ -105,12 +105,12 @@ export function EnergyDots({
   );
   const max = Math.max(...points.map((p) => p.kJ));
   const left = 14;
-  const width = 292;
+  const width = 272;
   // A gap of half a step between groups.
   const steps = points.length - 1 + (groups.length - 1) * 0.5;
   const step = steps > 0 ? width / steps : 0;
-  const base = 132;
-  const tallest = 100;
+  const base = 112;
+  const tallest = 88;
   const placed = points.map((p, i) => {
     const before = points[i - 1];
     const after = points[i + 1];
@@ -121,6 +121,8 @@ export function EnergyDots({
       // A dot lower than both its neighbours has the line rising on either side of it, so
       // its value is printed under it and not across the line.
       dip: before?.g === p.g && after?.g === p.g && before.kJ > p.kJ && after.kJ > p.kJ,
+      // Where the line falls steeply to the last dot, its value stands beside it.
+      fall: before?.g === p.g && after?.g !== p.g && p.kJ < before.kJ * 0.6,
     };
   });
   const said =
@@ -128,8 +130,8 @@ export function EnergyDots({
     groups.map((group) => group.map((s) => `${s} ${kJ(firstEnergy(s).kJ)}`).join(', ')).join('; ') +
     ' kJ/mól.';
   return (
-    <figure className="mx-auto w-full max-w-sm" data-energy-dots>
-      <svg viewBox="0 0 320 160" className="h-auto w-full" role="img" aria-label={said}>
+    <figure className="mx-auto w-full max-w-sm lg:max-w-xs" data-energy-dots>
+      <svg viewBox="0 0 320 130" className="h-auto w-full" role="img" aria-label={said}>
         <line x1="6" y1={base} x2="314" y2={base} stroke="#d6d3d1" strokeWidth="1.5" />
         {groups.map((_, g) => (
           <polyline
@@ -150,9 +152,9 @@ export function EnergyDots({
               <circle cx={p.x} cy={p.y} r={marked ? 5.5 : 4} fill={marked ? TEAL : TEAL_LIGHT} />
               {(values === 'all' || marked) && (
                 <text
-                  x={p.x}
-                  y={p.dip ? p.y + 17 : p.y - 9}
-                  textAnchor="middle"
+                  x={p.fall ? p.x + 9 : p.x}
+                  y={p.fall ? p.y + 2 : p.dip ? p.y + 17 : p.y - 9}
+                  textAnchor={p.fall ? 'start' : 'middle'}
                   fontSize="10"
                   fontWeight="600"
                   fill={INK}
