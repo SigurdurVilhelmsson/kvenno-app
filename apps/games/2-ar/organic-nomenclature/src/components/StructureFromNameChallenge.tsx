@@ -31,6 +31,7 @@ import {
   type BondType,
 } from '../utils/naming';
 import { organicToMolecule } from '../utils/organicConverter';
+import { CARBON_BALL } from './balls';
 import type { LevelProps } from './ChoiceLevel';
 import { WholeNames } from './WholeNames';
 
@@ -215,14 +216,14 @@ const BOND_LINES: Record<BondType, { count: number; colour: string; height: numb
   {
     single: {
       count: 1,
-      colour: 'bg-warm-400 group-hover:bg-warm-300',
+      colour: 'bg-warm-500 group-hover:bg-warm-600',
       height: BOND_HEIGHT,
       gap: 0,
     },
-    double: { count: 2, colour: 'bg-sky-400 group-hover:bg-sky-300', height: BOND_HEIGHT, gap: 3 },
+    double: { count: 2, colour: 'bg-sky-600 group-hover:bg-sky-700', height: BOND_HEIGHT, gap: 3 },
     triple: {
       count: 3,
-      colour: 'bg-purple-400 group-hover:bg-purple-300',
+      colour: 'bg-purple-600 group-hover:bg-purple-700',
       height: BOND_HEIGHT - 1,
       gap: 2,
     },
@@ -532,7 +533,7 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
             >
               <div
                 data-chain
-                className={`overflow-x-auto rounded-xl bg-warm-900 p-4 phone:p-3 ${CHAIN_VARS}`}
+                className={`overflow-x-auto rounded-xl border border-warm-200 bg-warm-50 p-4 phone:p-3 ${CHAIN_VARS}`}
               >
                 <div className="flex min-w-fit flex-wrap items-center justify-center gap-y-3 md:flex-nowrap">
                   {Array.from({ length: carbonCount }).map((_, i) => {
@@ -541,8 +542,9 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
                     return (
                       <div key={i} className="flex items-center">
                         <div
-                          className="flex select-none items-center justify-center rounded-full border-2 border-warm-500 bg-warm-700 font-bold text-white"
+                          className="flex select-none items-center justify-center rounded-full border border-warm-800 font-bold text-white"
                           style={{
+                            background: CARBON_BALL,
                             width: 'var(--atom)',
                             height: 'var(--atom)',
                             fontSize: 'var(--atom-font)',
@@ -586,28 +588,28 @@ export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
 
                 {!answered && (
                   <>
-                    <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-400">
+                    <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-600">
                       <span className="flex items-center gap-1">
-                        <span className="h-1 w-4 rounded bg-warm-400" /> ein
+                        <span className="h-1 w-4 rounded bg-warm-500" /> ein
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="flex flex-col gap-0.5">
-                          <span className="h-0.5 w-4 rounded bg-sky-400" />
-                          <span className="h-0.5 w-4 rounded bg-sky-400" />
+                          <span className="h-0.5 w-4 rounded bg-sky-600" />
+                          <span className="h-0.5 w-4 rounded bg-sky-600" />
                         </span>
                         tví
                       </span>
                       <span className="flex items-center gap-1">
                         <span className="flex flex-col gap-0.5">
-                          <span className="h-0.5 w-4 rounded bg-purple-400" />
-                          <span className="h-0.5 w-4 rounded bg-purple-400" />
-                          <span className="h-0.5 w-4 rounded bg-purple-400" />
+                          <span className="h-0.5 w-4 rounded bg-purple-600" />
+                          <span className="h-0.5 w-4 rounded bg-purple-600" />
+                          <span className="h-0.5 w-4 rounded bg-purple-600" />
                         </span>
                         þrí
                       </span>
                     </div>
                     {/* The bonds' title tooltip never shows on a touchscreen, so say it there. */}
-                    <p className="mt-2 hidden text-center text-xs text-warm-300 pointer-coarse:block">
+                    <p className="mt-2 hidden text-center text-xs text-warm-600 pointer-coarse:block">
                       Smelltu á tengingu til að breyta
                     </p>
                   </>
