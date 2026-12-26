@@ -1194,8 +1194,8 @@ Claude and want a teacher's read. Tick each with the date once read.
       `data/ratios.ts`): the three new Beita prompts and their ratio cards. The quantities follow the
       book's ch04/m68716 (Siggi 2026-11-15: titration and gravimetric analysis go here).
 - [ ] **Útfellingarhvörf, Hvers konar hvarf?** (`ReactionTypesScreen.tsx`, `data/reaction-types.ts`):
-      the nine reactions, the four type labels, their signs and notes. Recognition only (Siggi
-      2026-11-15). The combustion label is `Brunaefnahvarf`, as `ordabok.md` rules, where the book's
+      the nine reactions, the four type labels, their signs and notes (reworded in C84). Recognition
+      only (Siggi 2026-11-15). The combustion label is `Brunaefnahvarf`, as `ordabok.md` rules, where the book's
       ch04/m68710 says `brunahvarf`.
 - [x] **Classification of matter and physical/chemical change** (book ch. 1, _einsleit_,
       _eðlisbreyting_, _efnabreyting_): Siggi ruled 2026-11-15 that it stays class and lab work, not
@@ -2763,9 +2763,8 @@ one word with nothing to read: `Aspirín` (was `Asperín`) in Reynsluformúlur, 
       The same sentence stands after `Það gengi upp, en það er lengri leiðin.`
       Reynsluformúlur, Skilja, the column of moles:
       `Deildu massanum með mólmassa frumefnisins. Útkoman er fjöldi, ekki massi.`
-- [ ] **Lausnir Stig 1.** The hint ends `Einangraðu rúmmálið.` (was `Leysðu fyrir rúmmál.`, which
-      is not a word). `minnkar`, `hærri` and `eða` are in lower case in the three explanations of
-      the prediction, and `(þetta er þynning)` has no exclamation mark.
+- [x] **Lausnir Stig 1**, the hint and the three explanations of the prediction: reworded in the
+      clarity review, so read them in C84.
 - [ ] **Nafnakerfið, a hyphen that stood as a dash** is a comma or a colon in all thirteen hints
       that had one, ten of them on screen:
       `Í flokki 1 (alkalímálmar): alltaf málmur!`,
@@ -2781,8 +2780,7 @@ one word with nothing to read: `Aspirín` (was `Asperín`) in Reynsluformúlur, 
       `ZnCl₂ þarf 2 Cl, svo það þarf 2 HCl.`
       Einingagreining, six lines, among them `Keðjubreyting: tími` and
       `Þú bjóst til stuðul sem jafngildir 1, lykilhugtak í einingagreiningu!`
-      Lausnir, eight lines, two of them on the menu: `Sjónræn meðhöndlun, engir útreikningar` and
-      `Spáðu fyrir um breytingar: fjölval`. Takmarkandi hvarfefni, on the menu:
+      Lausnir, eight lines, all reworded since (C84). Takmarkandi hvarfefni, on the menu:
       `Skildu hugtökin sjónrænt: hvað eyðist fyrst?`
       `engir`, `betur` and `verr` are in lower case in Lausnir. A real dash, an exclamation mark
       and an emoji stay as they were.
@@ -2845,9 +2843,8 @@ svarið ekki. Lestu hana aftur með undantekningunum:` with the rule after it, a
 svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.`
 - [ ] **Æfa, a right second try that is not counted** (PR 298), printed over the reason:
       `Fyrri spurningin hefur aðeins tvo kosti, svo önnur tilraun við hana telst ekki með.`
-- [ ] **Beita's opening page:** the heading `Spáðu fyrir um hvarfið` and `Í hverju dæmi er tveimur
-lausnum hellt saman. Þú spáir í þremur skrefum: myndast botnfall, hvort efnið fellur út og hver
-nettójónajafnan er.` The four `Lykilskref` under it came from the menu unchanged.
+- [ ] **Beita's opening page:** the heading `Spáðu fyrir um hvarfið`. The text under it is new since
+      the clarity review (C84): the three questions of a scenario, each with the way to its answer.
 - [ ] **Beita, the reason at a step that has to be right:** `Það myndast botnfall hér: annað efnanna
 sem jónirnar geta myndað er torleyst.` and `KNO₃ er auðleyst.` with the rule after it.
 - [ ] **`auðleyst` and `torleyst` where the games said `leysanlegt` and `óleysanlegt`** (Siggi,
@@ -2860,7 +2857,8 @@ nítröt (NO₃⁻) eru auðleyst.` or `Hýdroxíð (OH⁻) eru torleyst.` Every
       Year 1 word was not quite true, which the new word no longer allows, and now reads `Í
 Útfellingarhvörfum lærðirðu að silfurklóríð sé torleyst. Það leysist samt, bara mjög lítið.`
       Its note on silver acetate opens `Langauðleystasta silfursaltið hér`. Útfellingarhvörf's
-      scenario with no reaction says `fjórar jónir sem allar eru á auðleystu hliðinni`. The
+      scenario with no reaction said `fjórar jónir sem allar eru á auðleystu hliðinni`, reworded
+      in the clarity review (C84). The
       boxes of C33, C44, C45, C54 and C55 that quote the old words are their threads' to bring up
       to date.
 - [ ] **Beita, a wrong first equation:** `Þú valdir meðjón. Jón sem er eins fyrir og eftir hvarfið á
@@ -2872,13 +2870,14 @@ myndast.` and `✓ PbI₂ fellur út.` After a second wrong equation: `Rétt jaf
       equation.
 - [ ] **Hvers konar hvarf?, after a second wrong try:** `Rétt svar: Útfellingarhvarf.` with the
       reason after it.
-- [ ] **Headings:** `Helltu saman og sjáðu` (Kanna), `Þrjár jöfnur, ein saga` (Skilja), `Blýnítrat
-og kalíumjoðíð` (Nærmynd). Each was the second half of a longer heading.
+- [ ] **Headings:** `Helltu saman og sjáðu` (Kanna), `Þrjár jöfnur, ein saga` (Skilja),
+      `Blý(II)nítrat og kalíumjoðíð` (Nærmynd). Each was the second half of a longer heading.
 
 _Rulings_
 
 - [x] **Three blocks left the menu:** the overview paragraph, the "Þú lærir" list and the
-      "Lykilskref" box. The box is now on Beita's opening page. Say if the other two should come
+      "Lykilskref" box. The box went to Beita's opening page, where the scenario's three questions
+      stand since 2026-12-26 (C84). Say if the other two should come
       back, and where.
       Accepted in bulk 2026-12-24 (Siggi, decision card).
 - [x] **In Beita the two questions with two options have to be right before the next opens.**
@@ -2921,7 +2920,7 @@ _Hand checks_
       `e2e/naermynd-laptop.spec.ts`, the Year 3 thread's check, holds both Year 1 games at
       1366 by 657 and 1280 by 593. Three things to accept or change. (a) The table of amounts
       is the key: each particle's row carries its mark, and the separate list of marks is not
-      drawn on a laptop. (b) The section bar, the heading `Blýnítrat og kalíumjoðíð` and the
+      drawn on a laptop. (b) The section bar, the heading `Blý(II)nítrat og kalíumjoðíð` and the
       numbered step chips are over the grid, so they are one scroll up while a scene shows.
       (c) The beaker is drawn 321 px tall at 1366 by 768, where it was 344, and 257 px in a
       window 593 px tall, to leave room for the table.
@@ -2935,17 +2934,16 @@ _Wording to read_
 
 - [ ] **Stig 0, the question over the three choices:** `Hvers konar efni er þetta í vatni?`
 - [ ] **Stig 0, a wrong first try**, which says what the chosen class means and asks:
-      `Veikur rafkleyfi: Klofnar aðeins að hluta. Fáar jónir, og lausnin leiðir illa. Á það við
-hér?` The description is the one on the teaching page. After a second wrong try: `Rétt svar:
+      `Veikur rafkleyfi: Klofnar aðeins að hluta í jónir. Jónirnar eru fáar, svo lausnin leiðir
+rafstraum illa. Á það við hér?` The description is the one on the teaching page. After a second wrong try: `Rétt svar:
 Sterkur rafkleyfi.` with the reason after it.
 - [ ] **Stig 0's result screen:** `Nú veistu hvað verður um efnið þegar það leysist. Næst er spurt
 hversu mikið af því er í lausninni. Það er styrkur, og um hann snýst Stig 1.`
-- [ ] **Stig 1, the table that answers a prediction:** the caption `Styrkurinn fyrir og eftir`, the
-      columns `Eindir`, `Rúmmál`, `Styrkur` and the rows `Fyrir`, `Tvöfalt rúmmál`, `10 eindum bætt
-við`, `Hálft rúmmál`.
+- [x] **Stig 1, the table that answers a prediction** is a row of beakers since 2026-12-26 (C84),
+      named `Fyrir`, `Tvöfalt rúmmál`, `10 fleiri eindir` and `Hálft rúmmál`.
 - [ ] **Stig 2, after a second wrong try:** the reason for the option chosen, then `Rétt svar:`
       with the right option and its reason. The 48 reasons lost their opening `Rétt!` and `Nei -`,
-      which repeated the verdict over them; nothing else in them changed.
+      which repeated the verdict over them, and were reworded in the clarity review (C84).
 - [ ] **Stig 3:** the hints are headed `Vísbending 1:` to `3:` (they were `Ábending`), and the slip
       for a missed step from mL to L reads `Athugaðu hvort þú breyttir mL í L` without `Ekki rétt.`
       before it.
@@ -2957,9 +2955,7 @@ hvort réttar tölur fóru í formúluna`.
 - [ ] **Stig 3, a right answer after the second or third hint** (PR 281), printed over the reason:
       `Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.` and `Síðasta vísbendingin gaf
 svarið, svo svarið telst ekki með.` The Year 2 games use the same two sentences.
-- [ ] **Kanna leysni's card and page** (PR 281): the card's line `Sjáðu hvernig hitastig hefur áhrif
-á leysni fastra efna og lofttegunda.`; on the page, where the button will stand, `Prófaðu að
-draga sleðann.`, and then `Byrja`.
+- [x] **Kanna leysni's card and page** (PR 281) are reworded in the clarity review; read them in C84.
 
 _Rulings_
 
@@ -3753,7 +3749,8 @@ undirhvolf fyrir undirhvolf.`
 **Oxun og afoxun: wording to read**
 
 Every sentence a wrong first try gets is worked out from the answer given (`utils/slips.ts` in the
-game), so none is stored beside a problem.
+game), so none is stored beside a problem. Several lines below were reworded on 2026-12-26, and Stig 2's
+half-reaction tool is gone: read the block on this game in C84 first.
 
 - [ ] **Stig 1, a wrong first try** shows the sum the answer makes: `Með Cl = +99 er summan (+1) +
 (+99) = +100, en hún á að vera 0.`, and for the one ion `… en hún á að vera −2, eins og hleðsla
@@ -3887,8 +3884,9 @@ gildisrafeindirnar flokksnúmerið mínus 10.`, `Leggðu saman gildisrafeindir a
 tegund sinnum gildisrafeindir hennar.` (with `OH⁻ er jón, svo hleðslan breytir fjöldanum.` for
       the ion), `Áttureglan miðar við 8 rafeindir í ysta hvolfi. Berðu það saman við
 gildisrafeindirnar sem atómið hefur.`
-- [ ] **Stig 1, the choice about the octet rule:** the option `6 rafeindir` now answers `Súrefni
-HEFUR 6 gildisrafeindir. Spurt er hve margar það VILL hafa.`, in capitals for the stress.
+- [ ] **Stig 1, the choice about the octet rule:** the option `6 rafeindir` answers `Stakt súrefnisatóm
+hefur 6 gildisrafeindir. Spurt er um fjöldann þegar það hefur myndað tengi.` (2026-12-26; it asked
+      how many electrons oxygen "wants").
 - [ ] **Stig 1, a field that holds no whole number** is asked for again and uses no try:
       `Skrifaðu fjöldann sem heila tölu, t.d. 12.`
 - [ ] **Stig 1's first page** has the heading `Hvað eru Lewis-formúlur?` over what the menu's
@@ -3898,17 +3896,17 @@ rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af flokknum sem frum
 - [ ] **Stig 2, the walkthrough:** a first wrong try at the lone pairs reads `Settu stök pör á
 ytri atómin fyrst, þar til hvert þeirra hefur 8 rafeindir í kringum sig (H fær engin). Það sem
 þá er eftir fer á miðatómið.`, a second prints `Rétt dreifing: P (miðatóm) 1 par, Cl 9 pör alls
-(3 á hvert atóm)`; a first wrong count of bonds reads `Eitt eintengi liggur frá miðatóminu til
-hvers ytra atóms.`, and a second wrong number `Rétt svar: 26`. The button past the example is
+(3 á hvert atóm)`; a first wrong count of bonds reads `Teldu ytri atómin í PCl₃. Hvert þeirra fær
+eitt eintengi.`, and a second wrong number `Rétt svar: 26`. The button past the example is
       `Sleppa dæminu` (it was `Sleppa dæminu og byrja að teikna`).
 - [ ] **Stig 2, a molecule finished with the solution open:** `Lausnin var opnuð, svo sameindin
 telst ekki með.` under `Rétt!`.
 - [ ] **Stig 3, reasons written for wrong options that had none or gave the answer:** `Óbundnar
 rafeindir tilheyra atóminu, svo þær eru dregnar frá en ekki lagðar við.`, `Neikvæð formleg
-hleðsla myndi þýða fleiri rafeindir en gildisrafeindir. Reiknaðu FC = V − (L + ½B) með tölunum
-við myndina.`, `Tvítengið þarf ekki að vera við sama O-atómið í öllum formúlunum.`, `Teldu
+hleðsla myndi þýða fleiri rafeindir en gildisrafeindir. Reiknaðu aftur með tölunum við
+myndina.`, `Tvítengið þarf ekki að vera við sama O-atómið í öllum vokmyndunum.`, `Teldu
 O-atómin sem tvítengið getur verið við.`, `Sameindin breytist ekki: tengin tvö í ósóni eru
-alltaf jafnlöng.`, `Báðar formúlurnar eru jafngildar, svo hvorug lýsir sameindinni ein.`
+alltaf jafnlöng.`, `Vokmyndirnar eru jafngildar, svo hvorug lýsir sameindinni ein.`
 - [ ] **Stig 3, the hint for CO₃²⁻** reads `Tvítengið getur verið við hvaða O-atóm sem er`; it
       said `Hvert súrefni getur haft tvöfalda tengið`, where the game's word is `tvítengi`.
 - [ ] **A second wrong try** prints `Rétt svar: …` before the explanation in Stig 1 and Stig 3,
@@ -4003,32 +4001,26 @@ Sameindarlögunin lýsir aðeins því hvar atómin eru.`, or what the shape pic
       of: `Þríhyrningslaga pýramídi er lögunin þegar 1 af 4 svæðum er stakt par.`, `T-laga er
 lögunin þegar 2 af 5 svæðum eru stök pör.`
 - [ ] **Stig 2, a wrong first angle:** `Þetta er hornið í rafeindalöguninni (ferflötungur) án
-stakra para. Stök pör hrinda meira en bindandi pör.`, `Þetta horn er í löguninni, en í henni
+stakra para. Stök pör hrinda meira frá sér en tengi.`, `Þetta horn er í löguninni, en í henni
 eru fleiri en eitt horn.`, `Þetta horn er í löguninni, en spurt er um hornið milli tengja sem
 liggja hlið við hlið.`, `Eitt hornið sem þú skrifaðir er ekki í þessari lögun.`, `Hornið
 passar ekki við þessa lögun.`
 - [ ] **Stig 2, a field that cannot be read** is asked for again and uses no try: `Skrifaðu heila
 tölu í báða reitina.`, `Skrifaðu hornið sem tölu í gráðum.`
 - [ ] **Stig 2, the verdicts:** a right count reads `Samtals svæði rafeindaþéttleika: 4`, a right
-      shape `Rafeindalögun: Ferflötungur → sameindarlögun: beygð.`, a right angle `Tengihornið er
-104,5°.`; a second wrong try prints `Rétt svar: 2 tengisvæði og 2 stök pör` (or the shape, or
-      the angle) first. After the hint that states the angle: `Tengihornið er 104,5°. Síðasta
-vísbendingin gaf svarið, svo svarið telst ekki með.`
-- [ ] **Stig 1, three reasons reworded** so a first wrong try does not give the answer: `Þú hefur
-ekki talið öll stöku pörin.`, `Súrefni hefur ekki svo mörg rafeindapör í ysta hvolfi.`,
-      `Þríhyrningslaga flatt hefur 3 svæði rafeindaþéttleika, ekki 4.` The note under a printed
-      answer reads `Rafeindalögun og sameindarlögun eru ekki það sama: stök pör sjást ekki í
-sameindarlögun.`; it said `Rafeindaröðun og sameindaröðun`, words no other screen uses.
-- [ ] **Stig 3, six reasons reworded** for the same reason: `O-H tengin eru skautuð. Jafnast
-tvískautsvægin út í beygðri lögun?`, `C=O tengin eru skautuð, en lögunin ræður líka. Í hvaða
-áttir vísa tvískautsvægin?` (and the same for `B-F tengin`), `Tvítengi er eitt σ-tengi og eitt
-π-tengi, ekki tvö π-tengi.`, `Lengdin ræður ekki. Hugsaðu um hvernig π-tengið liggur miðað við
-ásinn milli kolefnanna.`, `Tvítengi er einmitt eitt σ-tengi og eitt π-tengi.`
+      shape `Rafeindalögunin er ferflötungur, en 2 af 4 svæðum eru stök pör. Atómin mynda það sem
+eftir er: beygð.`, or without lone pairs `Ekkert svæðanna er stakt par, svo að sameindarlögunin
+er sú sama og rafeindalögunin.`; a right angle is drawn on the molecule and the verdict says
+      why it is so. A second wrong try prints `Rétt svar: 2 tengisvæði og 2 stök pör` (or the shape,
+      or the angle) first. After the hint that states the angle: `Síðasta vísbendingin gaf svarið,
+svo svarið telst ekki með.` (The shape and angle sentences are from the clarity review, C84.)
+- [ ] **Stig 1 and Stig 3's reasons** were reworded so a first wrong try does not give the answer.
+      The clarity review reworded them all again on the same rule: read them in `data/stig1.ts` and
+      `data/stig3.ts`, under C84.
 - [ ] **Stig 3's reference table** heads its first column `Svæði`; it said `Svið`, which the game
       bans for a region of electron density. The note after a settled question is headed
       `Hugtakaútskýring`, and a second wrong try prints `Rétt svar: …` before the reason in Stig 1
       and Stig 3.
-
 - [ ] **Stig 2, the line under the question that says the box may be skipped** (2026-12-24, PR
       #278):
       `Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu dæmi um útskýringu til samanburðar.`
@@ -4088,10 +4080,15 @@ rafeindaþéttleika fyrst, síðan athugaðu stök pör.` The menu keeps `Algeng
       Stig 2's ten molecules, had its control and `Athuga` on screen as it opened and its verdict
       with `Næsta` after a check, at 360 by 640, 375 by 548, 1366 by 657 and 1440 by 789. On the
       phones the drawn molecule opens above a settled shape step and is cut off there until the
-      angle step, where it is on screen with the question. At 1366 by 657 the 2D/3D switch above
-      the drawing is cut off once the shape of PCl₅, SF₄ or ClF₃ is settled.
+      angle step, where it is on screen with the question. At 1366 by 657 the switch between
+      `Teikning` and `Lögun í þrívídd` above the drawing may be cut off once the shape of PCl₅, SF₄ or
+      ClF₃ is settled.
 
 **Millisameindakraftar: wording to read**
+
+The clarity review of 2026-12-26 reworded many of these sentences: `tengt beint við F, O eða N` is
+`bundið beint við N, O eða F`, `O-H hópur` is `OH-hópur`, and Stig 3's reasons and Leysni's are new. The
+block on this game in C84 has them as they are now.
 
 - [ ] **Stig 1, a wrong first try** names the rule a wrong tick breaks and says only that
       something is missing, never what or how many (`utils/slips.ts` in the game):
@@ -5388,7 +5385,7 @@ items and one prediction. Claude drafted every word.
       `Í hverju móli af CuCl₂·2H₂O er eitt mól af CuCl₂, svo mólfjöldinn er sá sami.` and
       `Það sem vantar er kristalvatnið úr saltinu sem hvarfaðist.`
 - [ ] **The nine task lines and their notes**, such as
-      `Skrifaðu efnajöfnu hvarfsins og stilltu hana.`,
+      `Stilltu efnajöfnu hvarfsins.`,
       `Hve mörg mól af hvoru hvarfefni eyðast í hvarfinu?` and
       `Reiknaðu massa efnanna sem eru í glasinu í lokin.`
 - [ ] **The hints after a first wrong try**, above all
@@ -5444,7 +5441,7 @@ as before: each set ends `Lokið`. Claude drafted every new word.
       `Keðjan endar í …, eins og þú spáðir.` or `Þú spáðir …, en keðjan endar í ….`
 - [ ] **The outcome**: `Keðjan gengur upp. Allar einingar styttust út nema markið.`, the questions
       `Hvað þarf að laga?` and `Hvað þarf að gera?`, and the grey buttons `Hreinsa keðjuna`,
-      `Sýna öll skrefin strax` and `Prófa aðra leið`.
+      `Sýna öll skrefin strax`. (`Prófa aðra leið` went on 2026-12-26, C84.)
 - [ ] **Kanna**: `Prófaðu þetta þrennt (2/3)` over the three things to try, and `Búið:` read out
       before one that is done.
 - [ ] **Seven repair explanations lost their last clause** (`engine/chain.ts`), since each named
@@ -5510,8 +5507,8 @@ as before: each set ends `Lokið`. Claude drafted every new word.
 - [ ] **On the smallest phone (375 by 548) the repair's `Athuga` ends 20 px under the screen**,
       since the verdict that says why the chain failed stays above the repairs. Say if the verdict
       should scroll off instead.
-- [ ] **At 320 px `Sjá niðurstöður` breaks mid-word** beside `Prófa aðra leið` on a set's last
-      problem. The games are held to 360 px, where it is whole.
+- [x] **At 320 px `Sjá niðurstöður` broke mid-word** beside `Prófa aðra leið` on a set's last
+      problem. That button is gone (2026-12-26, C84), so the row has room.
 
 ### C42. Rafeindabygging: Kanna on ionisation energies, and Svigrúmsmyndir (2026-12-23)
 
@@ -5760,21 +5757,21 @@ salt.`); the controls `Klóríð og joðíð eru` over `auðleyst` (`leysast upp
 - [ ] **The five group headings**: `Sölt með Na⁺, K⁺ eða NH₄⁺`, `Nítröt (NO₃⁻)`, `Klóríð (Cl⁻) og
 joðíð (I⁻)`, `Súlföt (SO₄²⁻)`, `Karbónöt (CO₃²⁻), krómöt (CrO₄²⁻), fosföt (PO₄³⁻) og súlfíð
 (S²⁻)`.
-- [ ] **The sentence the student builds** (`Reglan þín`): `Klóríð og joðíð eru auðleyst. Nema með
-Ag⁺ og Pb²⁺.`, and with no ion picked `Engar undantekningar.`
+- [ ] **The sentence the student builds** (`Reglan þín`): `Klóríð og joðíð eru auðleyst.
+Undantekningar: Ag⁺ og Pb²⁺.` (as reworded in C84), and with a word but no ion picked `Engar undantekningar.`
 - [ ] **The verdicts.** Right: `Reglan þín stenst öll 12 söltin í listunum tveimur.` A rule that
       calls salts wrong: `Eftir reglunni þinni ættu 2 sölt sem mynduðu botnfall að leysast upp.
 Eftir henni ætti eitt salt sem leystist upp að mynda botnfall. Berðu regluna saman við
 listana tvo.` A rule that holds but the long way round: `Reglan þín stenst öll söltin í
 listunum, en undantekningarnar eru 4. Sé reglunni snúið við eru þær 2. Regla á að þurfa sem
 fæstar undantekningar.` (with no exception the other way: `eru þær engar`).
-- [ ] **The table page**: `Reglublaðið þitt og tafla kennslubókarinnar`; `Reglurnar sem þú
-skrifaðir eftir glösunum í Kanna eru reglur kennslubókarinnar. Bókin byggir á fleiri
-söltum en glösin sýndu. Þess vegna telur hún upp fleiri jónir og fleiri undantekningar,
-og hefur reglur um sölt sem glösin skera ekki úr um.`; the column labels `Þú skrifaðir`,
+- [ ] **The table page** (as reworded in C84): `Reglublaðið þitt og tafla kennslubókarinnar`;
+      `Reglurnar þínar eru þær sömu og í kennslubókinni. Hún byggir á fleiri söltum en þú sást í
+Kanna, svo hún nefnir fleiri jónir og fleiri undantekningar.`; the column labels `Þú skrifaðir`,
       `Kennslubókin`, `sama reglan`, `nær lengra en glösin`, and for fluorides and hydroxides
-      `Glösin skera ekki úr` with `Hvor reglan sem er þyrfti jafn margar undantekningar.`
-- [ ] **Skilja's card on the menu**: `Skrifaðu leysnireglurnar eftir glösunum og sjáðu þrjár jöfnur
+      `Sést ekki af glösunum` with `Glösin skiptast jafnt, svo af þeim sést ekki hvort er reglan
+og hvort undantekning.`
+- [ ] **Skilja's card on the menu**: `Finndu leysnireglurnar út frá glösunum og sjáðu þrjár jöfnur
 um sama efnahvarfið.` It read `Sameindajafna → heildarjónajafna → nettójónajafna.`
 
 **Rulings**
@@ -5801,8 +5798,8 @@ um sama efnahvarfið.` It read `Sameindajafna → heildarjónajafna → nettój�
       beaker in Lausnir does (`docs/game-ux-standard.md`, "A control that stays live"). The
       alternative is the counted loop of two tries, which would print the rule after the second.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [x] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru auðleyst. Nema með
-Ag⁺, Ca²⁺, Cu²⁺ og Zn²⁺.` accounts for the same nine salts as the book's rule and is sent
+- [x] **The fewest exceptions wins.** `Karbónöt, krómöt, fosföt og súlfíð eru auðleyst.
+Undantekningar: Ag⁺, Ca²⁺, Cu²⁺ og Zn²⁺.` accounts for the same nine salts as the book's rule and is sent
       back with the count of exceptions each way (4 against 2; for the sulfates also 4 against 2).
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The words are `auðleyst` and `torleyst`**, the glossary's (`soluble;auðleystur`,
@@ -5852,20 +5849,21 @@ merktu lausnirnar í dálkum. Aftast velur þú hvað er í glasinu.`; the colum
       (read out, not printed on a phone); a cell reads `Glas A, AgNO₃: óprófað`, then `botnfall`
       or `tær lausn`; the choice at a row's end reads `Lausnin í glasi A` and opens on `Veldu`; the
       legend `tær lausn`, `botnfall`, `ekki prófað`, and the count `Prófanir: 3`.
-- [ ] **The pouring**: the button `Helltu saman`; the line under it `Veldu reit í töflunni, glas og
-merkta lausn, og helltu saman.`, then `Valið: AgNO₃ í sýni úr glasi A.`, then `AgNO₃ í sýni
+- [ ] **The pouring**: the button `Helltu saman`; the line under it `Veldu reit í töflunni (glas og
+merkta lausn) og helltu saman.`, then `Valið: AgNO₃ í sýni úr glasi A.`, then `AgNO₃ í sýni
 úr glasi A: botnfall myndast.` or `…: ekkert botnfall, lausnin er áfram tær.`
 - [ ] **A solution named twice**: `NaCl er valið fyrir tvö glös. Hver lausn er aðeins í einu glasi.`
 - [ ] **The verdicts.** Right: `Öll glösin eru rétt merkt.` First miss: `Ekkert glas er rétt
 merkt.` or `2 af 4 glösum eru rétt merkt.` (`1 af 3 glösum er rétt merkt.`), followed by
       `Berðu prófanirnar saman við leysnireglurnar. Þú mátt prófa meira.` Second miss: the count,
-      then `Taflan sýnir nú hvað var í hverju glasi og hvar botnfall myndast.`
+      then `Taflan sýnir nú hvað var í hverju glasi og hvar botnfall myndast.` (The count comes
+      first there too since C84.)
 - [ ] **Under a settled verdict**: `Botnfall með AgNO₃: AgCl og Ag₂CO₃.` for each labelled
-      solution; under a wrong name in the table `ekki NaCl`; and after a right answer `Þú notaðir 4
+      solution; under a wrong name in the table `þitt svar: NaCl` (was `ekki NaCl`, C84); and after a right answer `Þú notaðir 4
 prófanir. 3 vel valdar prófanir duga alltaf, hvernig sem lausnirnar lenda í glösunum.` (with
       no test: `Þú merktir glösin án þess að prófa.`)
 - [ ] **The folded table of rules** under the bench is headed `Leysnireglurnar`, the same table
-      Skilja shows.
+      Skilja shows, and Beita since C84.
 
 **Rulings**
 
@@ -5941,34 +5939,34 @@ answer is told is new, and Claude drafted it: `utils/slips.ts` holds every sente
       `Þetta er fjöldi skipta. Margfaldaðu hann með stuðli myndefnisins.` and
       `Margfaldaðu fjölda skipta með stuðli myndefnisins, ekki hvarfefnisins.` Any other number gets
       the method:
-      `Deildu fjölda einda hvarfefnis með stuðli þess. Lægri talan segir hversu oft hvörfin geta gerst.`
+      `Deildu fjölda einda af hvoru hvarfefni með stuðli þess. Lægri talan segir hve oft hvarfið getur gerst.`
       or `Margfaldaðu fjölda skipta með stuðli myndefnisins.`
 - [ ] **Stig 3, a wrong first theoretical yield.**
-      `Þú reiknaðir út frá umframhvarfefninu. Fræðilegar heimtur koma eingöngu frá takmarkandi hvarfefninu.`,
+      `Þú reiknaðir út frá hvarfefninu sem verður eftir. Fræðilegar heimtur ráðast af takmarkandi hvarfefninu.`,
       `Hlutfall stuðlanna vantar. Notaðu stuðlana í jöfnunni til að fara úr mólum hvarfefnis í mól myndefnis.`,
       `Þetta er fjöldi móla af myndefninu. Margfaldaðu með mólmassa þess til að fá grömm.` and
-      `Þú lagðir saman massa hvarfefnanna. Hluti umframhvarfefnisins verður eftir, svo minna myndast.`
+      `Þú lagðir saman massa hvarfefnanna. Hluti af öðru þeirra verður eftir, svo minna myndast.`
       The method:
       `Breyttu massa takmarkandi hvarfefnisins í mól, notaðu stuðlana í jöfnunni til að finna mól myndefnis og margfaldaðu með mólmassa þess.`
 - [ ] **Stig 3, a wrong first percent yield.**
-      `Raunheimtur deilt með fræðilegum heimtum, ekki öfugt. Talan verður aldrei yfir 100 % hér.`,
+      `Þú snerir deilingunni við. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.`,
       `Þetta er hlutfallið sem tugabrot. Margfaldaðu með 100 til að fá prósentur.` and
-      `Prósentuheimtur verða ekki yfir 100 % hér. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.`
+      `Raunheimtur eru alltaf minni en fræðilegar heimtur í þessum dæmum, svo svarið er undir 100 %. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.`
       The method: `Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.`
 - [ ] **The lines that ask again**, which use no try: `Svarið er heil tala, stærri en núll.`
       (Stig 2), `Ógilt gildi. Skrifaðu tölu, t.d. 12,5` and
       `Svarið er stærra en núll. Skrifaðu tölu, t.d. 12,5` (Stig 3).
 - [ ] **Stig 3's card**: the chip `Dæmi 2 af 5 · Skref 3 af 3`; what earlier steps found, carried
-      on the card as `Takmarkandi hvarfefni: …`, `Fræðilegar heimtur: …` and
-      `Úr tilrauninni komu … g af …`; the questions `Hvort hvarfefnið er takmarkandi?`,
-      `Hverjar eru fræðilegar heimtur af …?` and `Hverjar eru prósentuheimturnar?`; and the
-      heading `Útreikningurinn` over the worked calculation.
-- [ ] **The shown answers**: `Rétt svar: 4. Lægri talan er 4, svo hvörfin geta gerst 4 sinnum.`
-      (Stig 2), `Rétt svar: … g. Takmarkandi hvarfefnið gefur … skipti af jöfnunni.` and
-      `Rétt svar: … %. … ÷ … × 100` (Stig 3).
+      on the card as `Takmarkandi hvarfefni: …`, `Fræðilegar heimtur: …` and `Raunheimtur: …`; and
+      the questions `Hvort hvarfefnið er takmarkandi?`,
+      `Hve mikið af … getur mest myndast (fræðilegar heimtur)?` and
+      `Hve mörg prósent fengust af fræðilegu heimtunum (prósentuheimtur)?` (reworded in C84).
+- [ ] **The shown answers**: `Rétt svar: …`, with the working in a blue box headed `Útreikningur`
+      (C84).
 - [ ] **Unchanged words now on shared parts**: the level names (`Stig 1: Grunnhugtök`,
       `Stig 2: Leiðbeind æfing`, `Stig 3: Meistarapróf`) and their card texts, Stig 1's teaching
-      page (`Aðferðin`) and its question `Hvort hvarfefnið eyðist fyrst?`.
+      page (`Aðferðin`) and its question `Hvort hvarfefnið klárast fyrst?` (it said `eyðist` until
+      the clarity review, C84).
 
 **Rulings**
 
@@ -6531,16 +6529,16 @@ functions. Detail: each game's README, "Nærmynd".
       bláa. Hver þeirra tekur við 2 rafeindum frá sinkinu og sest á plötuna sem koparatóm, svo
       af 5,00 mmól í byrjun eru 0,00 mmól eftir. Í staðinn koma sinkjónir, Zn²⁺, sem eru
       litlausar eins og súlfatjónirnar.“ The outcome draws the flask at the end.
-- [ ] **Read Útfellingarhvörf's prediction.** „Kalíumjoðíðlausn, KI(aq), er hellt út í 25,0 mL
-      af blýnítratlausn, Pb(NO₃)₂(aq), þar til allt blýið hefur fallið út sem gult botnfall,
-      PbI₂(s).“ „Hvað er þá í vökvanum ofan á botnfallinu, auk vatnsins?“ The options: „Ekkert
+- [ ] **Read Útfellingarhvörf's prediction.** „Kalíumjoðíðlausn (KI) er hellt út í 25,0 mL
+      af blý(II)nítratlausn (Pb(NO₃)₂) þar til allt blýið hefur fallið út sem gult botnfall,
+      PbI₂.“ „Hvað er þá í vökvanum ofan á botnfallinu, auk vatnsins?“ The options: „Ekkert
       annað: þetta er hreint vatn“, „Kalíumjónir og nítratjónir, K⁺ og NO₃⁻“, „Blýjónir og
-      joðíðjónir, Pb²⁺ og I⁻“. The explanation: „Í vökvanum eru 5,00 mmól af K⁺ og 5,00 mmól af
-      NO₃⁻. Þær jónir tóku engan þátt í hvarfinu, svo vökvinn er lausn af kalíumnítrati,
-      KNO₃(aq), en ekki hreint vatn. Blýjónirnar og joðíðjónirnar eru bundnar í botnfallinu.“ No
+      joðíðjónir, Pb²⁺ og I⁻“. The explanation: „Í vökvanum eru kalíumjónir (K⁺) og nítratjónir
+      (NO₃⁻). Þær jónir tóku engan þátt í hvarfinu, svo vökvinn er lausn af kalíumnítrati,
+      KNO₃, en ekki hreint vatn. Blýjónirnar og joðíðjónirnar eru bundnar í botnfallinu.“ No
       option uses the word `meðjón`, which the scenes introduce later.
-- [ ] **Read Lausnir's prediction.** „Matarsalt, NaCl, er leyst upp í vatni: 20,0 mL af 0,100 M
-      lausn. Tvö rafskaut með peru standa ofan í lausninni.“ „Hvað er þá í lausninni, auk
+- [ ] **Read Lausnir's prediction.** „Matarsalt, NaCl, er leyst upp í vatni. Tvö rafskaut úr
+      málmi standa ofan í lausninni og eru tengd við rafhlöðu og peru.“ „Hvað er þá í lausninni, auk
       vatnssameindanna?“ The options: „Heilar NaCl-einingar, dreifðar um vatnið“, „Jónirnar Na⁺
       og Cl⁻, lausar hvor frá annarri“, „Óhlaðin natríumatóm og klóratóm“. The explanation: „Í
       lausninni eru 4,00 mmól af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining
@@ -8728,11 +8726,12 @@ word.
 **Wording to read**
 
 - [ ] **The name and the menu card:** `Þrjár blöðrur` and `Hvað ræður því hve mikið myndast?`
-- [ ] **The first prediction:** `detta í sýruna, vetni myndast og blöðrurnar blásast upp.`,
+- [ ] **The first prediction:**
+      `Jafnstórir bútar af magnesíum detta úr blöðrunum í saltsýru, 50 mL í hverri flösku.`,
       `Hvernig verða blöðrurnar?`, `B og C verða jafnstórar` and
       `Í A kláraðist magnesíumið. Í B og C kláraðist sýran, og þá hætti vetni að myndast`
 - [ ] **The flask to set:** `Stærri blaðra en í C`, `Breyttu henni og fáðu stærri blöðru.`,
-      `Flöskurnar eru eins.`, `Jafnstór blaðra og í C.`, `Prófaðu fleiri stillingar.` and the labels
+      `Flöskurnar eru eins.`, `Þín blaðra er jafnstór og í C.`, `Prófaðu fleiri stillingar.` and the labels
       `Bútar` and `Sýra (mL)`
 - [ ] **What the flask shows:**
       `Þess vegna stækkar blaðran með meiri sýru en ekki með meira magnesíum.` and
@@ -8949,7 +8948,7 @@ with them, all drafts:
 - [ ] **Lögmál Hess:** the systems are named `efnin í pokanum`, `saltið og vatnið` and
       `efnin sem hvarfast`, beside `Umhverfi: vatnið` and `Kerfi: efnahvarfið`. The cups say
       `100 g af vatni` and `200 g af vatni`.
-- [ ] **Lewis-formúlur:** `Tengilengd`, `Tengið rofið`, `2 · 345 = 690`, and beside the carbonate ion
+- [ ] **Lewis-formúlur:** `Tengilengd`, `Tengið rofið`, `2 × 345 = 690`, and beside the carbonate ion
       `Mælingar sýna`, which opens on `öll þrjú tengin eins`.
 - [ ] **VSEPR-rúmfræði:** `Á blaði` and `Sameindin sjálf`, `4 tengi` and `2 tengi og 2 stök pör`,
       `Slökkt á rafsviðinu` and `Kveikt á rafsviðinu`, `snýr sér` and `snýr sér ekki`. The angle
@@ -8966,7 +8965,7 @@ with them, all drafts:
       `Saltsýra, pH 1,00` and `? mL NaOH`.
       The first question on dilution ends `Hvað gerist með pH?`, one word shorter.
 - [ ] **Lausnir, Stig 1 and Lausnatilraunin:** `10 fleiri eindir`,
-      `Hver kúla stendur fyrir jafnmörg mól af saltinu.` and
+      `Hver kúla stendur fyrir sama mólfjölda af saltinu.` and
       `Í henni er jafnmikið salt og áður, dreift um alla lausnina.`
 - [ ] **For screen readers alone:** each picture has a sentence that says what it shows and what is
       asked, such as `Hitastigið er það sem spurt er um.` and `Rautt duft á úrgleri.`
@@ -8975,8 +8974,8 @@ with them, all drafts:
 
 - [ ] **Oxun og afoxun's galvanic cell showed electrons going through the salt bridge.** They now go
       up the anode, along the wire and down into the cathode.
-- [ ] Millisameindakraftar's force comparison in Stig 1 moves real CH₄, HCl and H₂O molecules where
-      it had plain dots, and has no emoji.
+- [x] Millisameindakraftar's force comparison in Stig 1 moved real CH₄, HCl and H₂O molecules where
+      it had plain dots. The clarity review put still pictures in its place the same day (C84).
 
 ### C83. The new front page, chemistry pages and tiles (2026-12-26)
 
@@ -9063,7 +9062,8 @@ each game?" He approved the plan the same day. The five questions and the table 
 colour, icon and sign means are in `docs/game-ux-standard.md`. One block here per game.
 
 **Which games are done:** Stilla efnajöfnur, Einingagreining, Lögmál Hess, Mólhugtakið, Lífræn
-nafnagift. The menus are done in all 26.
+nafnagift, Hvarfhraði, Reynsluformúlur, Rafeindabygging, Oxun og afoxun,
+Lewis-formúlur, VSEPR-rúmfræði, Millisameindakraftar, Einingakeðjan, Takmarkandi hvarfefni, Útfellingarhvörf, Lausnir. The menus are done in all 26.
 
 **The same in every game**
 
@@ -9260,6 +9260,413 @@ nafnagift. The menus are done in all 26.
       `Þú mátt byggja keðjuna frá hvorum enda sem er. Tvítengi milli C4 og C5 byrjar á kolefni 2, talið frá hinum endanum, svo að sameindin er líka hex-2-en.`
 - [ ] **Karboxýlsýrur og esterar:** the first page says what `aðalhópur` is, and `kolefni er komið í stað vetnisins`
       stands where it said `alkýlhópur er kominn`, a word nothing explained.
+
+**Hvarfhraði (`2-ar/kinetics`)**, wording drafted by Claude
+
+- [ ] **Stig 1's teaching page** has two boxes. `Meðalhraði` says what the signs mean and
+      `Mínusinn gerir hraðann jákvæðan. Svona er jafnan þegar stuðlarnir í efnajöfnunni eru 1.`
+      `Hraðalögmál` says `Veldisvísarnir m og n heita stig efnahvarfsins og segja hve mikil áhrif styrkur hvors efnis hefur á hraðann.`
+      Then the table `Hvað breytir hraðanum?`, where a higher concentration raises the rate `oftast`,
+      since at order zero it does not.
+- [ ] **A catalyst** `opnar aðra leið að myndefnunum`, where Stig 1 said `annan hvarfgang`, a word that Stig 3
+      explains.
+- [ ] **The pictures under Stig 1's questions:** `Kannaðu sjálf/ur`,
+      `Dragðu sleðana og sjáðu hvað breytist á myndunum. Hér er ekkert metið.`,
+      `% sameinda hafa næga orku (E ≥ Ea)`, `Árekstrar á sekúndu` and
+      `Með hvatanum er hvarfið um 970 sinnum hraðara við 350 K.` A switch that moved a dot along the
+      catalyst's curve is gone, and so is a second percentage that disagreed with the first.
+- [ ] **Stig 2's teaching page** says what an `upphafshraði` is and how to find an order in three steps, with one
+      table: when a concentration doubles or triples, the rate is `óbreyttur`, × 2 or × 3, × 4 or × 9.
+      The tables and the rows name the substances of the equation (`Stig í [NO]:`), where every item
+      said A and B.
+- [ ] **Stig 3's teaching page** explains a fast equilibrium before a slow step in three numbered lines, and
+      what K is. The steps are marked `(hægt)` and `(hratt)` and only the slow one stands out. One item no
+      longer prints its own answer beside the question.
+- [ ] **Heildað hraðalögmál:** two boxes `Táknin`, `tíðnistuðull` for A in the Arrhenius equation (the
+      glossary's word), `Eining k við 2. stig er ýmist skrifuð L/(mól·s) eða M⁻¹s⁻¹. Þetta er sama einingin, því að M er mól/L.`,
+      and the item `Hve langur tími líður þar til 80,0 % sýnisins hafa brotnað niður?`
+- [ ] **Nærmynd:** the glasses are `Fyrsta stig: H₂O₂` and `Núllta stig: efnið A`, with
+      `Efnið A er ekki til: það er ímyndað, til samanburðar.`
+- [ ] **Hraðatilraunin:** `Hvarfið er S₂O₃²⁻ + H⁺ → S + HSO₃⁻. Brennisteinninn, S, gerir lausnina skýjaða svo að krossinn hverfur. Því hraðar sem hvarfið gengur, því styttri er tíminn t og því hærra 1/t.`
+      and `Hér stendur 1/t fyrir hraðann, því að það hækkar í réttu hlutfalli við hann.`
+- [ ] **The graph of concentration against time** moved from under Stig 2's puzzles to Heildað hraðalögmál, where
+      half-life is taught (ruled by Siggi on 2026-12-26, "Move it"). It stands beside the page's sliders
+      under `Kannaðu sjálf/ur: helmingunartíminn`:
+      `Ferlarnir þrír hafa sama upphafsstyrk og sömu tölu fyrir k, en hver sitt stig. Veldu stig og dragðu svo sleðana. Við hvaða stig breytist helmingunartíminn ekki þótt upphafsstyrkurinn breytist?`,
+      `Punktarnir á feita ferlinum sýna hvenær helmingur og fjórðungur er eftir.` and one sentence for each
+      order: `Styrkurinn lækkar jafnt og þétt, því að hraðinn er alltaf sá sami.`,
+      `Hraðinn lækkar í réttu hlutfalli við styrkinn, svo ferillinn verður æ flatari.`,
+      `Hraðinn lækkar enn hraðar en styrkurinn, svo síðustu leifarnar eru lengi að klárast.`
+
+**Reynsluformúlur (`1-ar/reynsluformulur`)**, wording drafted by Claude
+
+- [ ] **What a reynsluformúla is** was said nowhere. It now stands on the menu, on Kanna's page about the
+      atoms and first in Skilja: `Reynsluformúla sýnir hlutfall atómanna í efni með lægstu heilu tölum.`
+      Beita opens on `Sameindaformúla sýnir hve mörg atóm eru í hverri sameind. Hún er reynsluformúlan margfölduð með heilli tölu, n.`
+      with a worked example, and the box `Af hverju reynsluformúlur?` on the menu is new.
+- [ ] **`dálkur` where the game said `súla`:** `dálkur 1 af 3: Mól`, `Dálkurinn Mól er réttur.` The other
+      games and the book write `dálkur` for a column of a table and `súla` for a bar.
+- [ ] **Skilja's first column is `Massi`,** since it holds grams; it was headed `Prósenta`. The arithmetic
+      of each column stands under its line, and the box after the last one says which number to
+      multiply by: `1,50 × 2 = 3, 1,33 × 3 ≈ 4 og 1,25 × 4 = 5`.
+- [ ] **Æfa:** headings over the numbers and the fields, the molar masses the column divides by
+      (`Mólmassar í g/mól: H 1,008, O 15,999`), `Vikmörk: ±2 %`,
+      `Fyrst er farið öfuga leið, frá formúlu að prósentum.` and `Talan 1 er ekki skrifuð í formúlu.`
+- [ ] **The sentences about the compounds,** in Kanna and under Æfa's answers. Some spoke of the method
+      before it was taught, of an older version of the game or of the hardest problem.
+- [ ] **Brunaefnagreining** says how the grams follow: `Í hverjum 44,01 g af CO₂ eru 12,01 g af C.` and
+      `Í hverjum 18,02 g af H₂O eru 2,02 g af H, því að vetnisatómin eru tvö.` The worked answer is in
+      numbered steps, and each line now follows from the numbers printed above it.
+- [ ] **Kanna's first page** says `Deigla er postulínsskál með loki. Bútur af magnesíumborða er hitaður í henni …` The
+      lid is drawn lying beside the crucible, and the magnesium as a strip.
+
+**Rafeindabygging (`2-ar/rafeindabygging`)**, wording drafted by Claude
+
+- [ ] **Stig 1 opens on what an orbital is,** with a drawing of one s orbital and three p. Before, the
+      names of the four numbers stood alone.
+      `Rafeindir atóms raðast í hvolf, og hvert hvolf skiptist í undirhvolf. Í hverju undirhvolfi er eitt eða fleiri svigrúm: svæði í atóminu þar sem líklegast er að finna rafeind. Hvolf eru oft teiknuð sem hringir, en rafeindir ganga ekki eftir hringjum.`
+      Under the drawing: `s-svigrúm: kúla, eitt í undirhvolfi`, `p-svigrúm: eins og lóð, þrjú í undirhvolfi`,
+      `Þriðja p-svigrúmið snýr beint að þér.`
+- [ ] **The four numbers** (`QuantumPages.tsx`):
+      `Hver rafeind hefur fjórar skammtatölur. Saman segja þær hvar í atóminu hún á heima, eins og heimilisfang.`
+      Each says what it tells and which values it takes, for example
+      `Spunaskammtatalan segir hver spuni rafeindarinnar er. Rafeind hegðar sér eins og agnarsmár segull, og spuninn segir hvort hann vísar upp eða niður.`
+- [ ] **Stig 1's questions** end `Merktu við þær allar.`, and their explanations are reworded
+      (`data/quantum-numbers.ts`). The number l is in italic everywhere.
+- [ ] **Stig 2's teaching page** has a ladder of the subshells, 1s to 5s, with
+      `Hver kassi er eitt svigrúm. Bilin eru ekki í réttum hlutföllum.` and the reason for 4s:
+      `4s fyllist á undan 3d, þótt 4s sé í fjórða hvolfi og 3d í því þriðja. Fjórða hvolf nær lengra út, en rafeind í 4s er samt oftar alveg upp við kjarnann en rafeind í 3d. Kjarninn togar því meira í hana og orka hennar er lægri.`
+- [ ] **Stig 3 and Gildisrafeindir og jónir** say what a valence electron is where the word first stands:
+      `Gildisrafeindir eru þær rafeindir sem mynda tengi við önnur atóm. Í aðalflokkunum (1, 2 og 13 til 18) eru það rafeindirnar í ysta hvolfinu, því sem hefur hæsta n.`
+      A transition metal's d electrons count too: `Hjá hliðarmálmum (flokkar 3 til 12) teljast d-rafeindirnar þó með: kóbalt, [Ar] 4s² 3d⁷, hefur níu.`
+      Stig 3 counted them and this page did not say so.
+- [ ] **Ions:** `Þær fara úr ysta hvolfinu, p-rafeindirnar fyrst og svo s.` with kalíum and gallíum as
+      examples. The examples in all four sections are elements the section never asks about.
+- [ ] **Lewis symbols:** `Punktarnir dreifast fyrst á hliðarnar fjórar og parast svo.` and
+      `Í leiknum Lewis-formúlur sérðu hvernig þær mynda tengi og stök rafeindapör.`
+- [ ] **Kanna's last line:** `Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi.`
+- [ ] **The menu:** `Lærðu hvar rafeindir atóms eru: skammtatölur, svigrúm og rafeindaskipan.`, the card
+      `Skammtatölurnar fjórar`, and under `Af hverju rafeindabygging?`:
+      `Rafeindaskipanin ræður því hvernig frumefni tengjast. Hún skýrir hvers vegna natríum er hvarfgjarnt en argon ekki, og hvernig lotukerfið er í laginu.`
+
+**Oxun og afoxun (`2-ar/redox-reactions`)**, wording drafted by Claude
+
+- [x] **Stig 2's two panels stand in Kerspenna now** (Siggi, 2026-12-26, "Yes, in all three"). Under Stig 2's questions
+      stood a tool that balances half-reactions in acid (`Stilling hálfhvarfa`) and a running
+      `Galvaníker`. The questions use neither, and Kerspenna, which asks about both, showed no cell. The
+      cell is now Kerspenna's first page and the tool a worked example on its third.
+- [ ] **Oxun is orange and afoxun blue in every box.** Stig 2 had oxun blue in one box and red in the next.
+- [ ] **The six rules** in Stig 1 and on the menu: `Hreint frumefni hefur oxunartöluna 0`,
+      `Oxunartala einatóma jónar er jöfn hleðslu hennar`, `Vetni er yfirleitt +1`, `Súrefni er yfirleitt −2`,
+      `Halógenar eru yfirleitt −1`, `Summan er 0, eða hleðsla jónarinnar`, each with its exceptions and an example, and under
+      the second: `Í efnasamböndum eru málmar í flokki 1 alltaf +1 og málmar í flokki 2 alltaf +2.`
+- [ ] **What an oxidation number is:** `Oxunartala frumefnis í efnasambandi er hleðslan sem atóm þess hefðu ef efnasambandið væri jónískt. Formerki oxunartölu stendur á undan tölunni, t.d. +2, en formerki hleðslu á eftir, t.d. Ca²⁺.`
+- [ ] **Stig 2 asks** `Hvaða frumefni oxast?`, `Hvaða frumefni afoxast?`, `Hvaða efni er oxarinn?` and
+      `Hvaða efni er afoxarinn?`, since its answers are elements in the first two and substances in the
+      others. The reasons read `Oxunartala Na hækkar úr 0 í +1: Na tapar rafeindum og oxast.`
+- [ ] **Stig 3's teaching page** works Al and Cu²⁺ through all four steps:
+      `Oxunin gefur 3 rafeindir en afoxunin þarfnast 2 rafeinda. Minnsta sameiginlega margfeldi talnanna 3 og 2 er 6.`
+- [ ] **Kerspenna, page 1, `Hvað er galvaníker?`:** `Í galvaníkeri er redox-hvarfi skipt á tvö hálfker, svo að rafeindirnar þurfa að fara eftir vír. Þannig breytist efnaorka í raforku.`,
+      `Um saltbrúna fara neikvæðar jónir að anóðunni og jákvæðar að katóðunni, svo að lausnirnar haldast óhlaðnar.`,
+      the three steps `Við anóðuna oxast Zn`, `Rafeindirnar fara eftir vírnum`, `Við katóðuna afoxast Cu²⁺`, and
+      `Þess vegna er anóðan merkt (−).`
+- [ ] **Page 2, `Staðalkerspenna`:** what ° means (`styrkur lausna er 1 M, þrýstingur 1 bar og hitinn 25 °C`), and
+      `Sé sama hvarf skrifað í hina áttina skiptast anóðan og katóðan á, svo E°ker verður neikvæð: í þá átt er hvarfið ekki sjálfgengt.`
+      ΔG° is `breyting á frjálsri orku`: `Hún segir hve mikilli vinnu hvarfið getur skilað í mesta lagi, hér sem raforku`.
+- [ ] **Page 3, `Hálfhvörf í súrri lausn`:** four steps on NO₃⁻ → NO, for example
+      `Hleðslan er 3+ vinstra megin (1− og 4+) en 0 hægra megin. Þrjár rafeindir bætast við vinstra megin.`
+- [ ] **Nærmynd:** `Þess vegna er henni sleppt í neðri jöfnunni, nettójónajöfnunni.` and the menu card's
+      `blái liturinn dofnar en súlfatjónirnar breytast ekki.`
+- [ ] **The menu:** `Rafeindir flytjast á milli efna: hvað tapar þeim, hvað öðlast þær og hvernig er jafnan stillt?`
+
+**Lewis-formúlur (`2-ar/lewis-structures`)**, wording drafted by Claude
+
+- [ ] **Stig 1 opens on a drawn Lewis formula,** F₂, with what a line and two dots stand for:
+      `Tengi (rafeindapar sem atómin deila)` and `Stakt rafeindapar`. The page had none.
+      `Áttureglan: flest atóm mynda tengi þannig að þau hafi 8 rafeindir í ysta hvolfi. Hvort F-atóm á myndinni hefur 2 í tenginu og 6 í stökum pörum. Vetni er undantekning: ysta hvolf þess er fullt með 2 rafeindum.`
+- [ ] **How electrons are summed,** in words and on two ions the level never asks about:
+      `Neikvæð jón hefur fengið rafeindir, svo einni er bætt við fyrir hverja neikvæða hleðslu. Jákvæð jón hefur misst rafeindir, svo ein er dregin frá fyrir hverja jákvæða hleðslu.`,
+      `NO₃⁻: 5 + 3 × 6 + 1 = 24 gildisrafeindir`. The hints and explanations of all eight questions are reworded
+      to match (`data/level1.ts`). An atom no longer "wants" electrons.
+- [ ] **Formal charge is written in words:** `Formleg hleðsla = gildisrafeindir − (óbundnar + ½ × bundnar)`, with
+      `Óbundnar rafeindir eru í stökum pörum atómsins. Bundnar rafeindir eru í tengjum þess, og helmingur þeirra telst með hvoru atómi.`
+      It stood as `FC = V − (L + ½B)`, letters from English that no other page uses.
+- [ ] **Atoms that share a symbol are numbered on the board** in grey, `nr. 1`, `nr. 2`, and the steppers and the
+      solution call them the same (`Milli O og H nr. 1 á að vera eintengi.`). They were called H₁ and
+      H₂, which read as formulas.
+- [ ] **Under the board in Stig 2:** `Skrefin að Lewis-formúlu`, five steps in the book's order. It was a list of
+      facts. Above it: `Ýttu á strikin til að velja ein-, tví- eða þrítengi.`
+- [ ] **The walkthrough of PCl₃** keeps the total as `?` until step 1 is right, says why P is the central atom
+      (`P vantar 3 (8 − 5) en Cl vantar aðeins 1 (8 − 7), svo P er miðatómið.`), and ends on
+      `Rafeindir í kringum hvert atóm:` with `2 í tengi + 6 í stökum pörum = 8`.
+- [ ] **The three-dimensional view** is behind the button `Lögun í þrívídd` (it was `3D lögun`), and says
+      `Lewis-formúlan segir ekki til um lögunina. Hér sést hún, en ekki stöku pörin.`
+- [ ] **Stig 3 says `vokmynd` where it means one,** not `formúla`: `2 vokmyndir`, `3 vokmyndir`. The numbers
+      beside each drawing are named in words: `Gildisrafeindir: 6`, `Óbundnar: 4`, `Bundnar: 4`.
+- [ ] **When a formula is right by the octet but not the best,** the board says
+      `CO₂ á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Stig 3 skýrir hvers vegna ein formúla er betri en önnur.`
+- [ ] **Besta formúlan, guideline 4** says what `rafneikvæðara` is:
+      `því sem dregur rafeindir fastar að sér. O er rafneikvæðara en N, og N er rafneikvæðara en C og S.`
+- [ ] **Kanna** says what an angström is before it uses one: `1 Å er 10⁻¹⁰ m.`
+- [ ] **The menu:** `Lewis-formúla sýnir tengin í sameind og rafeindirnar sem taka ekki þátt í þeim`, and a new text under
+      `Af hverju Lewis-formúlur?` that ends on `hvernig lyf binst við prótein`.
+
+**VSEPR-rúmfræði (`2-ar/vsepr-geometry`)**, wording drafted by Claude
+
+- [x] **Three panels became one in Stig 1, and two went from Stig 2** (Siggi, 2026-12-26, "Yes, in all three"). Stig 1's page had
+      three pictures of the same thing under tabs (`Fráhrinding`, `Lögunarbreyting`, `Tengihorn`), and Stig 2 had
+      two more beside the question. Now there is one drawing on each screen. It has the lone pairs and the angles
+      on it, `Spila` shows the regions push each other into place, and `Lögun í þrívídd` turns the molecule.
+      Stig 3 now opens on a page that explains what it asks about; it opened on the first question.
+- [ ] **Stig 1's page** says what is counted before it shows a shape:
+      `Rafeindapörin umhverfis miðatómið hrinda hvert öðru frá sér og verða eins langt hvert frá öðru og hægt er.`,
+      `Hvert tengi er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi. Hvert stakt par er líka eitt svæði.`,
+      and under `Mundu`: `Rafeindalögun segir hvernig öll svæðin raðast. Sameindarlögun segir aðeins hvar atómin eru.`
+      Each of the eight shapes has a line on why it looks as it does (`data/shapes.ts`).
+- [ ] **Under the drawing:** `Ýttu á Spila og sjáðu svæðin hrinda hvert öðru frá sér.`,
+      `Stöku pörin taka meira rými og þrýsta tengjunum saman.`,
+      `Nú eru svæðin eins langt hvert frá öðru og þau komast.` The key names the signs: `vísar að þér`,
+      `vísar frá þér`, `stakt par á miðatóminu`.
+- [ ] **Stig 1's eight questions** have a picture that fits: the Lewis formula before the answer, the shape after
+      it. Every reason is reworded (`data/stig1.ts`). The note `Algeng villa:` now names a slip:
+      `að telja aðeins tengin. Hvert stakt par á miðatóminu er líka eitt svæði.`
+- [ ] **Stig 2 shows the Lewis formula while the regions are counted,** with
+      `Lewis-formúla. Hún sýnir tengi og stök pör, en ekki lögunina.` The angle's verdict says why:
+      `Fjögur svæði gefa 109,5°, en stöku pörin tvö þrýsta tengjunum saman.` The ten example explanations are reworded in full sentences (`data/molecules.ts`). The card says which molecule it is (`Sameind 1 af 10.`), and where the box is skipped the example stands under a question: `Af hverju er sameindarlögun H₂O beygð?`
+- [ ] **Stig 3's page, Svigrúmablöndun:** `Svigrúm er svæðið í atómi þar sem líklegast er að finna rafeind.`, `Það er skýrt með svigrúmablöndun: svigrúmin blandast og úr þeim verða jafnmörg blendingssvigrúm, eitt fyrir hvert svæði rafeindaþéttleika.`
+      with a drawing for 2 to 6 regions. Under it: `Hvert blátt p-svigrúm hefur tvo flipa, en hver fjólublár flipi er eitt blendingssvigrúm.` With 5 or 6 regions: `s- og p-svigrúmin eru aðeins fjögur, svo hér þarf líka d-svigrúm. Það á aðeins við um atóm í 3. lotu eða neðar.` Under `Athugaðu`: `Nafnið segir hvaða svigrúm blönduðust. Í sp² eru það eitt s-svigrúm og tvö p-svigrúm. Talan uppi er fjöldi svigrúma, ekki rafeinda.`
+- [ ] **Stig 3's page, σ-tengi og π-tengi:** `Línan milli kjarnanna heitir tengiás.`,
+      `svigrúmin skarast enda á enda, á tengiásnum`,
+      `óblönduð p-svigrúm, eitt á hvoru atómi, skarast hlið við hlið. Þau skarast bæði fyrir ofan og neðan tengiásinn, en það er samt eitt π-tengi.`
+- [ ] **Stig 3's page, Skautuð sameind,** and the first page of Skautuð eða óskautuð?: `Tengi er skautað þegar annað atómið er rafneikvæðara og dregur rafeindirnar í tenginu nær sér. Tengisvægi lýsir því hve skautað tengið er.` Then, in Stig 3: `Tvískautsvægi sameindar er summa tengisvæganna.` with BeF₂ and OF₂, which no
+      question asks about. `Tengisvægi` is one bond's and `tvískautsvægi` the molecule's, here and in the questions,
+      which used the second word for both.
+- [ ] **Stig 3's sixteen questions:** the hints, reasons and explanations are reworded (`data/stig3.ts`), and the verdict on a polar molecule shows its arrows added up. One wrong option on water was `Fer eftir jónstyrk`, a word the game never explains; it is now `Fer eftir magni vatnsins`.
+- [ ] **A flat arrangement is `í einu plani`** in all three levels, the book's word. The game also said `slétta`.
+- [ ] **The menu:** Stig 3 reads `Hvaða svigrúm mynda tengin, og hvenær jafnast skautuð tengi út? Líka í sameindum með tvö miðatóm.`
+      `Algeng sameindarlögun` shows the four molecules drawn, and beygð is `H₂O, 104,5°`, where it said `<109,5°`.
+      `Af hverju VSEPR?` no longer names DNA, whose double strand is not a VSEPR shape: `Vatnssameindin er beygð, svo skautuðu tengin í henni jafnast ekki út. Þess vegna leysir vatn mörg sölt.`
+
+**Millisameindakraftar (`2-ar/intermolecular-forces`)**, wording drafted by Claude
+
+- [x] **Stig 1's title and its moving panel** (Siggi, 2026-12-26, "Yes, in all three"). The title was
+      `Stig 1: Greina IMF tegundir`, with an English abbreviation the game never explained; it is
+      `Stig 1: Greina kraftana`. Under the three force cards stood a second panel,
+      `Styrkur millisameindakrafta`, that said the same again with an animation. The cards now carry a
+      drawing each, and one chart under them, `Hve sterkir eru þeir?`, shows the strengths.
+- [ ] **The three forces, each with its picture** (`data/forces.ts`). London: `Rafeindirnar eru á stöðugri hreyfingu. Eitt augnablik geta þær verið fleiri öðrum megin í sameindinni. Þá er hún tímabundið tvískaut: annar endinn er neikvæður og hinn jákvæður. Hún ýtir við rafeindum næstu sameindar og endarnir dragast saman. Þetta gerist í öllum sameindum.`
+      Dipole: `Skautuð sameind er alltaf tvískaut: annar endinn er með jákvæða hlutahleðslu og hinn með neikvæða.`
+      Hydrogen bond: `Vetnisatóm sem er bundið við N, O eða F fær sterka jákvæða hlutahleðslu. Það dregst að stöku rafeindapari á N, O eða F í næstu sameind.`
+      The examples are substances the ten questions do not ask about.
+- [ ] **The strengths are the ones the game already had,** 0,05 to 40, 5 to 25 and 10 to 40 kJ/mól. The
+      school's book does not print these ranges. Under London's bar stand `litlar sameindir` and
+      `stórar sameindir`, and under the chart:
+      `Í litlum sameindum eru London-kraftar oftast veikastir og vetnistengi sterkust. Það er ekki regla.`
+- [ ] **Two sentences set the forces beside a bond,** with the book's numbers for HCl:
+      `Um 17 kJ þarf til að breyta einu móli af fljótandi HCl í gas en um 430 kJ til að rjúfa tengin í sameindunum.`
+- [ ] **Under `Mundu`:** `London-kraftar verka á milli allra sameinda. Í skautuðum sameindum bætast tvískauts-tvískauts kraftar við. Þar sem H er bundið við N, O eða F bætast vetnistengi við hina kraftana tvo en koma ekki í staðinn fyrir þá.`
+- [ ] **Stig 1's ten molecules:** the reasons are full sentences, and the four notes under `Algeng villa:` name
+      the slip. The dipole arrow stands beside the molecule, where it ran through the atoms, with
+      `Örin vísar að neikvæða endanum`. The switch is `Teikning` and `Lögun í þrívídd`, as in VSEPR-rúmfræði.
+- [ ] **Stig 2:** the table names the three forces and ticks those that act (it wrote `H-tengi` and `Tvískaut`).
+      Three hints gave the order away and are reworded, for example
+      `Sameindirnar eru allar litlar. Þá skiptir mestu hvaða kraftar bætast við London-kraftana.`
+      Glýseról is `Glýserín`, the book's word.
+- [ ] **Stig 3's ten scenarios** are reworded throughout, questions, options, reasons and hints
+      (`components/Level3.tsx`). `H-tengi`, `gjafi`, `þegi`, `setae`, capitals and arrows are gone. The soap
+      bubble is now a water drop, `Af hverju eru vatnsdropar kúlulaga?`, since soap lowers the surface tension the
+      question is about. The two alkanes no longer show their boiling points beside the question that asks for them.
+- [ ] **Leysni's six reasons** say what the molecules do, for example
+      `Hexan getur ekki myndað vetnistengi í staðinn, svo að sykurinn situr eftir á botninum. Í vatni leysist hann vel.`
+      The rule is now `Líkt leysist í líku: skautuð efni og mörg jónaefni leysast í skautuðum leysum og óskautuð efni í óskautuðum leysum.`,
+      since the solubility rules have salts that do not.
+- [ ] **Fasabreytingar og fasarit:** the page explains every sign it uses (q, m, c, ΔT, n, ΔH) and now teaches
+      the Clausius-Clapeyron equation, which one question asked for without it. A typed question carries its
+      constants, after `Gefið:`, for example
+      `Fyrir vatn er c(ís) = 2,09, c(vatn) = 4,184 og c(gufa) = 1,84 J/(g·°C)`. `Fasi` is the one word for a
+      phase; two questions said `hamur`.
+- [ ] **Samþynningareiginleikar:** the page explains `mólalstyrkur`, `rafkleyfi`, `kjörlausn` and
+      `hálfgegndræp himna`, and under `Athugaðu`:
+      `Táknin eru lík. Hér er m mólalstyrkur (mól í hverju kg af leysi) en ekki massi, og M er mólstyrkur (mól í hverjum lítra lausnar).`
+      The typed questions carry their constants and molar masses here too.
+- [ ] **Every worked calculation in the two typed practices** can be followed on a calculator: a rounded step gives
+      the printed answer (`worked-lines.test.ts`). Several did not.
+- [ ] **Kanna's graphs** say what the dashed line is, `Strikalínan framlengir stefnuna upp flokkinn`, and the
+      hydrogen bond is a dotted line (`Punktalínan er vetnistengi`), so the two are not one sign.
+- [ ] **Nærmynd's flasks** say how many molecules are drawn, `2,33 kPa, 2 teiknaðar`, and
+      `Hver sameind í gufunni stendur fyrir um 1 kPa, svo að fjöldinn er námundaður.` The boiling water stands in an
+      open flask, and the text says so.
+- [ ] **The menu's table** says what each force acts between, and the vetnistengi row
+      `Oftast sterkasti krafturinn af þremur.`
+
+**Einingakeðjan (`1-ar/einingakedjan`)**, wording drafted by Claude
+
+- [ ] **The grey button `Prófa aðra leið` is gone** from a solved chain. Each of the fifteen problems has one
+      shortest route in its pool, so there was no other way to find.
+- [ ] **The answer is rounded like the measurement:** 5,00 g of magnesium gives `Svar: 8,29 g MgO`, where it
+      printed `8,289`, and under it stands `Námundað að þremur markverðum stöfum.` The steps keep a fourth figure,
+      and each printed line now follows from the one above it on a calculator. B2 starts from 4,50 g of matarsódi
+      instead of 4,60 g, since the old number landed between two roundings.
+- [ ] **Kanna** tells the student to turn a card over only where that helps. Where it does not:
+      `Ekkert styttist út í síðasta skrefi og útkoman er merkingarlaus eining. Það breytist ekki þótt spjaldinu sé snúið við.`
+      Once all three things are tried, under `Mundu`:
+      `Eining styttist aðeins út á móti sömu einingu af sama efni: g Mg á móti g Mg, en ekki á móti g MgO.`
+      The third thing to try is `Settu tvö hlutföll í röð. Hvaða einingar styttast út og hvað stendur eftir?`
+- [ ] **Skilja:** ethanol `flýtur ofan á vatni` was wrong, since the two mix. It reads
+      `Etanól er 0,789 g/mL, svo hver millilítri af því er léttari en millilítri af vatni, sem vegur 1,00 g.`
+      The amber box on the equation is a card like the two above it, `Stuðlar í efnajöfnu`, and names what the
+      coefficients count besides moles: `einda (atóma, sameinda eða formúlueininga)`. Under each ratio:
+      `Þegar hlutfallið snýr svona stendur g Mg í nefnaranum, svo sú eining styttist út: …`
+- [ ] **Keðjur með mólstyrk** explains the cards' sign:
+      `Á spjöldunum merkir (aq) að efnið er uppleyst í vatni: 1 L NaOH(aq) er einn lítri af NaOH-lausn.`
+- [ ] **A failed chain the student predicted rightly** says both things:
+      `Keðjan endar í g Mg·g Mg / mól Mg, eins og þú spáðir, en það er ekki markið.` The hint is a yellow box headed
+      `Vísbending:`, as in the other games.
+- [ ] **Flæðiritið:** a column is blue for a hvarfefni and green for a myndefni, with the word under the formula.
+      The two marks are `Byrjun` and `Markið`. The first map says what a ratio is worth, for example
+      `Eðlismassi, 0,692 g/mL, breytir mL af C₈H₁₈ í g af C₈H₁₈.` The second map adds
+      `Áloxíð er úr jónum, svo Al₂O₃ er formúlueining en ekki sameind.`
+- [ ] **The problems:** A1 holds `5,00 g rúllu af magnesíumborða` (a piece that heavy is metres long). A4 says what a
+      `formúlueining` of NaCl is. B8 explains `þyngdarmælingagreining`:
+      `Í þyngdarmælingagreiningu er efni fellt út úr lausn og vegið.` Several hints and reasons are plainer
+      (`data/problems.ts`).
+- [ ] **Smaller:** the prefix cards say `kíló: eitt þúsund. Gildir um öll efni.` and `milli: einn þúsundasti. Gildir um öll efni.`, the board says
+      `Ýttu á hlutfall til að byrja keðjuna.` and
+      `Ýttu á spjald til að setja það í keðjuna og snúðu því þar við ef þarf. Ekki þarf að nota öll spjöldin.`,
+      and Skilja's menu line is `Hvert hlutfall má skrifa sem brot á tvo vegu: mólmassa, eðlismassa og stuðla í efnajöfnu.`
+
+**Takmarkandi hvarfefni (`1-ar/takmarkandi`)**, wording drafted by Claude
+
+- [ ] **Stig 3 has a page before its problems,** `Heimtur í grömmum`:
+      `Á rannsóknarstofu eru efni vigtuð, ekki talin. Stuðlarnir í jöfnunni telja mól en ekki grömm, svo fyrst þarf að breyta grömmum í mól. Síðan er deilt með stuðlinum, eins og þegar eindir voru taldar.`
+      Under `Þrjú orð um heimtur`:
+      `Fræðilegar heimtur: það mesta sem getur myndast, þegar takmarkandi hvarfefnið klárast alveg.`,
+      `Raunheimtur: það sem fékkst í raun og veru og var vigtað.` and
+      `Prósentuheimtur: hve mörg prósent raunheimturnar eru af fræðilegu heimtunum.`
+      Then one worked example, 12,71 g of copper in 6,40 g of oxygen, and under `Mundu`:
+      `Berðu aldrei saman grömm hvarfefnanna. Breyttu þeim í mól og deildu með stuðlinum.`
+- [ ] **Stig 3's questions name what they ask for:**
+      `Hve mikið af CuO getur mest myndast (fræðilegar heimtur)?` and
+      `Hve mörg prósent fengust af fræðilegu heimtunum (prósentuheimtur)?`
+      Each step's answer now brings its own `Útreikningur`; all of it used to come after the last step.
+- [ ] **The numbers in Stig 3 can be followed on a calculator.** The table's molar masses have four figures
+      (`H₂: 2,016 g/mól`, it said `2,02`), and so has every result on the way (`worked-lines.test.ts`). The five
+      notes after the last step are reworded without dashes, for example
+      `Klórinn klárast fyrst þótt meira sé af honum í grömmum, því 60 g af klórgasi eru færri mól en 46 g af natríum.`
+- [ ] **Stig 2 shows only the step the question asks for:** `Aðferð:` with
+      `Deildu fjölda einda af hvoru hvarfefni með stuðli þess. Lægri talan segir hve oft hvarfið getur gerst.` or
+      `Margfaldaðu fjölda skipta með stuðli myndefnisins.` The questions are `Hve oft getur hvarfið gerst?` and
+      `Hve margar eindir af … myndast?`, and `Reiknaðu: min(Mg ÷ 3, N₂ ÷ 1)` became
+      `Í hvert skipti eyðast 3 Mg og 1 N₂.`
+- [ ] **One verb for running out:** a reactant `klárast`. It was also `eyðist` and `rennur út`. One reaction is
+      `hvarfið`, where some sentences said `hvörfin`.
+- [ ] **Stig 1's page** has the sandwiches first, the rule under `Mundu`, then `Aðferðin`:
+      `Í hvert skipti sem hvarfið gerist eyðast 2 Mg og 1 O₂. Deildu fjölda einda með stuðlinum. Þá sést í hve mörg skipti hvort hvarfefni dugar.`
+      Last: `Á myndunum er hver kúla ein eind af efninu, til dæmis eitt Mg eða eitt O₂.`
+- [ ] **Þrjár blöðrur** says what its colours and signs mean: `sýra eftir` and `sýran búin` for the liquid, `búin`
+      and `vantar` for the molecules, `vetni: 720 mL` under a balloon, and `Strikalína: massinn í byrjun` in the last
+      picture. A run that
+      cannot happen says `Ekki hægt: það þarf 3 sameindir af N₂ en aðeins 2 eru til, svo eina vantar.`
+      `umframmagn` is explained: `Hitt efnið er í umframmagni: hluti af því verður eftir.`
+- [ ] **Ál og kopar** explains the crystal water, `vatnssameindir eru bundnar í kristöllunum`, and its last answer
+      says `Massi AlCl₃ í lokin er fræðilegar heimtur þess: það mesta sem getur myndast.`
+- [ ] **The menu's three lines** say what a level asks for: `Hvort hvarfefnið klárast fyrst? Teldu eindirnar á myndunum.`,
+      `Reiknaðu hve oft hvarfið getur gerst og hve mikið myndast. Aðferðin er sýnd.` and
+      `Reiknaðu í grömmum: hvort efnið klárast fyrst, hve mikið getur myndast og hve stór hluti af því fékkst.`
+
+**Útfellingarhvörf (`1-ar/utfellingarhvorf`)**, wording drafted by Claude
+
+- [ ] **Beita's opening page has the three questions a scenario asks,** in the words it asks them in, each
+      with the way to its answer. It had four steps in other words than the questions:
+      `1. Myndast botnfall?` `Skoðaðu jónirnar fjórar og paraðu þær á hinn veginn. Botnfall myndast ef annað nýja efnið er torleyst samkvæmt leysnireglunum.`
+      `2. Hvort efnið fellur út?` `Torleysta efnið er botnfallið.`
+      `3. Hver er nettójónajafnan?` `Hún sýnir aðeins jónirnar sem mynda botnfallið. Hinar eru meðjónir: þær eru eins beggja vegna örvarinnar og styttast út.`
+- [ ] **The rules stand closed under every scenario in Beita,** as they do in Skilja and Hvað er í glösunum?.
+      The page said that the rules give the answer, and they were nowhere to be found. Under the table, in all
+      three: `Hg₂²⁺ er kvikasilfur(I)jón: tvö kvikasilfursatóm saman með hleðsluna 2+.` Æfa has no table, since the
+      rules are its answers.
+- [ ] **Æfa's rules say that they have exceptions:** `Súlföt (SO₄²⁻) eru auðleyst, með undantekningum.` Without
+      it `Torleyst` and that rule looked like two answers that could not both be right. The note after an
+      exception reads
+      `Þetta er undantekning: reglan segir að súlföt séu auðleyst, en með Sr²⁺ eru þau torleyst.` It said that the exceptions are where the questions are
+      written from.
+- [ ] **Æfa's verdicts say which of the two answers was right,** also after a second wrong try:
+      `Fyrra svarið er rétt, en ekki reglan.` or `Reglan er rétt, en ekki fyrra svarið.` A salt of Na⁺, K⁺ or
+      NH₄⁺ whose other ion's rule was picked hears
+      `Fyrra svarið er rétt. Efnið er undantekning frá reglunni sem þú valdir, en önnur regla segir beint að það sé auðleyst.`
+- [ ] **The sentence on each of the seventeen glasses** (`context` in `data/problems.ts`) says what is seen or
+      where the solid is met. Several pointed at something that was not on the screen (`hér að ofan`), called a
+      glass `Gildran`, or used `meðjón` and `nettójónajafna` in Kanna, before either word is taught. For example
+      `Blýjoðíð er skærgult. Áður fyrr var það litarefni listmálara og hét joðgult.` and
+      `Berðu þetta saman við BaCl₂ og Na₂SO₄: þar myndar súlfatjónin botnfall með Ba²⁺, en MgSO₄ leysist upp.`
+- [ ] **Hvers konar hvarf? no longer speaks of oxidation numbers,** which the first year has not met. The sign of a redox reaction is
+      `Rafeindir flytjast milli atóma. Það sést oft á því að frumefni, t.d. Zn eða Cl₂, stendur eitt og sér öðrum megin örvarinnar.`
+      Its page says `Brunaefnahvarf er líka redox-hvarf, en þá velur þú brunaefnahvarf.`, and a student who
+      calls a combustion redox hears `Þetta er líka redox-hvarf, en annar flokkur lýsir því betur.`
+- [ ] **Skilja's three equations:** `Fyrst eins og flöskurnar eru merktar: hvert efni með heilli formúlu, þótt jónaefni séu ekki sameindir. (aq) þýðir uppleyst í vatni og (s) þýðir fast efni.`,
+      then what the crossed-out ions are: `Þær heita meðjónir og taka ekki þátt í hvarfinu, svo þær styttast út. Hér eru þær yfirstrikaðar. Það sem eftir stendur er nettójónajafnan.`
+      The last box is a plain one. It was green, which is a verdict's colour.
+- [ ] **Nærmynd** says `blý(II)nítrat`, as Skilja does, and explains its units:
+      `M þýðir mól í hverjum lítra af lausn og mmól er þúsundasti hluti úr móli. Í jöfnunum þýðir (aq) uppleyst í vatni og (s) fast efni.`
+- [ ] **The menu:** `Hvenær myndast fast efni þegar tveimur tærum lausnum er hellt saman, og hvernig er því lýst með jöfnu?`,
+      and what the word means, under `Af hverju útfellingarhvörf?`:
+      `Útfellingarhvarf er efnahvarf þar sem fast efni, botnfall, myndast úr tveimur lausnum.` The scale in a
+      kettle is no longer an example there: it forms in one water that is heated.
+- [ ] **The exceptions of a rule are a list,** `Undantekningar: Ag⁺, Pb²⁺ og Hg₂²⁺.`, in the book's table and
+      in the rule the student builds. They were half a sentence of their own, `Nema með Ag⁺, Pb²⁺ og Hg₂²⁺.`
+- [ ] **Smaller rewordings:** Beita's second answer `Nei, ekkert botnfall myndast` (it was `Nei, ekkert gerist`);
+      Kanna's fourth glass
+      `Ef jónirnar pöruðust á nýjan hátt yrðu til NaNO₃ og KCl. Bæði voru uppleyst í glösunum á undan, svo ekkert botnfall myndast.`;
+      under the solids in Hvað er í glösunum?
+      `Botnfallið er teiknað hvítt í öllum reitunum, þótt sum þeirra séu lituð í raun.`; under Nærmynd's prediction
+      `Hver jón á myndinni stendur fyrir ótalmargar jónir í bikarnum.`; and in its first scene
+      `Lausnin sem bætt verður út í er 0,200 M kalíumjoðíðlausn, líka tær. Í henni er saltið sundrað í K⁺ og I⁻ á sama hátt.`
+
+**Lausnir (`1-ar/lausnir`)**, wording drafted by Claude
+
+- [ ] **Stig 0's page** opens
+      `Tvö rafskaut úr málmi standa ofan í glasi og eru tengd við rafhlöðu og peru. Hreint vatn leiðir varla nokkurn straum, svo það er slökkt á perunni.`
+      (it said `málmstautar`, and Nærmynd `rafskaut`). The battery is new, in the drawings too: without it the
+      ions looked like the source of the current. The last line of the box is
+      `Önnur sameindaefni, til dæmis sykur, leysast upp án þess að mynda jónir. Þau eru órafkleyf efni.`, since acids
+      are molecules as well. Under each equation its signs are in words:
+      `(aq) þýðir uppleyst í vatni og ⇌ að aðeins hluti efnisins klofnar.`
+- [ ] **Stig 1 says what is drawn before it is used:**
+      `Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ agnir. Hér er hún kölluð eind.`
+      The page shows one worked glass, `Mólstyrkurinn er því 0,20 mól ÷ 0,200 L = 1,00 M.`, and the prediction's
+      answer is drawn as glasses where it was a table. The six tasks say in one sentence what to do, and the
+      last `Hér má muna aðeins 3 %.`
+- [ ] **Stig 2's twelve questions are reworded** to say what is in the glass, how much and at what
+      temperature, with the numbers in the reasons (`data/scenarios.ts`). For example
+      `Súrefni í vatni`: `Vatnið í tjörn er 20 °C.` `Á heitum sumardegi hlýnar vatnið í 30 °C. Hvað gerist við súrefnið í því?`,
+      and its key idea, which now says that the figures are for pure oxygen:
+      `Í lofti er aðeins um fimmtungur súrefni, svo í tjörninni er um fimm sinnum minna af því.`
+- [ ] **Stig 2's pictures have a key and carry the numbers:** `Hver doppa, ein eind, stendur fyrir 0,01 mól.`,
+      `Doppurnar eru uppleyst efni, kornin á botninum óuppleyst. Leysnin er í 100 g af vatni.` and
+      `Doppurnar eru uppleyst gas, loftbólurnar gas á leið úr vatninu. Leysnin er í 100 g af vatni, með hreint gas yfir því við 1 atm.`
+      Until the answer is given, and where the drink is cooled, there are no bubbles and the key opens `Doppurnar sýna hve mikið gas getur verið uppleyst í vatninu.`
+      The table that repeated the change under the verdict is gone, since the picture shows it.
+- [ ] **Kanna leysni** draws solids and gases on an axis of their own, since oxygen's whole curve lay on
+      the axis beside sugar's. `Föst efni` and `Lofttegundir` choose between them, and `Byrja` comes once both the
+      slider and the gases have been tried: `Prófaðu að draga sleðann og skoða lofttegundirnar.` A curve too low to see says so:
+      `Leysni CaSO₄ er svo lítil að ferillinn liggur við ásinn. Hafðu aðeins CaSO₄ valið til að sjá hann.`
+      Under the gases: `Yfir vatninu er hreint gas og þrýstingurinn alls 1 atm, venjulegur loftþrýstingur. Við 100 °C sýður vatnið og ekkert gas helst uppleyst.`
+      What to take from the curves stands on this page alone, not in Stig 2's dialog, where it answered the questions.
+- [ ] **Stig 3's formula card** writes the words out (`massi efnis ÷ massi lausnar × 100 %`,
+      `1 er fyrir þynninguna, 2 eftir hana.`), and every worked line can be followed on a calculator from the
+      line above it (`worked-lines.test.ts`). A small mass is `8,6 × 10⁻⁷ g`, where it said `8,6e-7 g`.
+- [ ] **Nærmynd says what each class means where it names it:**
+      `Efni sem klofnar algjörlega í jónir er sterkur rafkleyfi.`, `Efni sem klofnar ekki í jónir er órafkleyft efni.`,
+      `Efni sem klofnar aðeins að hluta er veikur rafkleyfi.` The last scene said that saltsýra would light the
+      lamp exactly as brightly as natríumklóríð, which is wrong (it conducts three to four times as well):
+      `Í saltsýru af sama styrk logar peran líka skært, því hún klofnar algjörlega.`
+- [ ] **Lausnatilraunin** draws the salts in their own colours, CuCl₂·2H₂O blue-green and
+      Fe(NO₃)₃·9H₂O pale violet, and lausn 1 is no longer full once the pipette has been filled from it. The
+      result reads
+      `Hópurinn bjó til 100 mL af 0,1 M CuCl₂(aq) úr 1,70 g af CuCl₂·2H₂O og þynnti 25 mL af henni upp í 250 mL, svo úr varð 0,01 M lausn.`
+- [ ] **The menu:** Stig 0 asks `Hvað verður um efnið þegar það leysist upp, og leiðir lausnin rafstraum?`, Kanna leysni says
+      `Sjáðu hvernig hiti breytir leysni fastra efna og lofttegunda.` and Nærmynd
+      `Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, ögn fyrir ögn, og hvers vegna peran logar skært, dauft eða alls ekki.`
 
 ## D. Work that needs no ruling
 
