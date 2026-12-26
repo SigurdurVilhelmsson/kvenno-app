@@ -122,8 +122,10 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
     expect(singleDisplacements.map((r) => r.id).sort()).toEqual([17, 18]);
   });
 
-  it('names them with the governed term', () => {
-    expect(LEVEL3_CONFIG.menuDescription).toMatch(/einföld skiptihvörf/);
+  it('does not name a kind of reaction this course does not teach', () => {
+    // `Einföld skiptihvörf` stood here, right about ids 17 and 18 and unknown to the student:
+    // Tegundir efnahvarfa teaches samruni, niðurbrot and bruni (2026-12-26).
+    expect(LEVEL3_CONFIG.menuDescription).not.toMatch(/skiptihv/i);
   });
 
   // A double displacement swaps partners between two compounds, AB + CD → AD + CB,

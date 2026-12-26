@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   EquationText,
@@ -28,8 +28,10 @@ import {
   type ReactionKindItem,
 } from '../data/reaction-kinds';
 import { buildUnbalancedDiagnostic, checkBalance } from '../utils/balanceChecker';
+import { NOT_REDUCED, STATE_KEY, TASK, balancedReason, writeEquation } from '../utils/balanceWords';
 import { AtomCounter } from './AtomCounter';
 import { EquationEditor } from './EquationEditor';
+import { RightEquation } from './RightEquation';
 
 export const REACTION_KINDS_TITLE = 'Tegundir efnahvarfa';
 
@@ -42,7 +44,7 @@ const named = (kind: Kind) => KIND_LABEL[kind].toLowerCase();
 const QUESTION: Record<ReactionKindItem['type'], string> = {
   kind: 'Hvers konar efnahvarf er þetta?',
   products: 'Hvað myndast?',
-  balance: 'Stilltu efnajöfnuna.',
+  balance: TASK,
 };
 
 interface Props {
@@ -141,8 +143,8 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
           <SectionBar title={REACTION_KINDS_TITLE} onBack={onBack} />
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3">
             <p className="text-sm text-warm-700">
-              Mörg efnahvörf falla í fáeina flokka. Sá sem þekkir flokkinn getur oft sagt fyrir um
-              hvað myndast.
+              Mörg efnahvörf falla í fáeina flokka, og sum í fleiri en einn. Sá sem þekkir flokkinn
+              getur oft sagt fyrir um hvað myndast.
             </p>
             <dl className="mt-3 space-y-3 phone:space-y-2">
               {KIND_ORDER.map((kind) => (
@@ -164,6 +166,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
                 </div>
               ))}
             </dl>
+            <p className="mt-3 text-xs text-warm-600 phone:mt-2">{STATE_KEY}</p>
           </div>
           <button
             type="button"
@@ -206,7 +209,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
   // The panel prints the verdict itself, `Rétt!` or `Rangt`; this is the reason
   // under it. A first wrong try is answered with a question about the choice
   // made, never with the answer.
-  const feedback = (): string => {
+  const feedback = (): ReactNode => {
     if (item.type === 'kind') {
       const signs = item.kinds.map((kind) => KIND_SIGN[kind]).join(' ');
       const why = [item.kinds.length === 1 ? signs : null, item.note].filter(Boolean).join(' ');
@@ -221,16 +224,14 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
       if (run.showAnswer) return `Rétt svar: ${item.right}. ${item.note}`;
       return `Þetta er ${named(item.kind)}. ${KIND_SIGN[item.kind]} Hvaða efni geta þá myndast?`;
     }
-    const coefficients = [
-      ...item.reaction.reactants.map((m) => m.coefficient),
-      ...item.reaction.products.map((m) => m.coefficient),
-    ].join(', ');
-    const answer = run.showAnswer ? ` Réttir stuðlar eru: ${coefficients}.` : '';
-    if (run.isRight) return 'Efnajafnan er stillt.';
-    if (balance?.isBalanced) {
-      return `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum.${answer}`;
-    }
-    return `${balance ? buildUnbalancedDiagnostic(balance.elements) : ''}${answer}`;
+    if (run.isRight) return balancedReason([...rc, ...pc]);
+    const { reactants, products } = item.reaction;
+    return (
+      <>
+        {balance?.isBalanced ? NOT_REDUCED : balance && buildUnbalancedDiagnostic(balance.elements)}
+        {run.showAnswer && <RightEquation equation={writeEquation(reactants, products)} />}
+      </>
+    );
   };
 
   const promptBlock = (

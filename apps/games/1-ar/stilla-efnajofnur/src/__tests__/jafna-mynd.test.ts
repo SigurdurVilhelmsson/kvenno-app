@@ -13,6 +13,7 @@ import {
   atomsOf,
   framesOf,
   optionsOf,
+  pickedText,
   pictureLabel,
   questionOf,
   slipText,
@@ -55,12 +56,12 @@ describe('the items', () => {
 
   it('writes a coefficient of one as no number at all', () => {
     expect(equations.map(({ sides }) => writtenAs(sides))).toEqual([
-      'N₂ + 3 H₂ → 2 NH₃',
-      'H₂ + Cl₂ → 2 HCl',
-      '2 CO + O₂ → 2 CO₂',
-      '2 H₂O₂ → 2 H₂O + O₂',
-      'CH₄ + 2 O₂ → CO₂ + 2 H₂O',
-      'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O',
+      'N₂ + 3H₂ → 2NH₃',
+      'H₂ + Cl₂ → 2HCl',
+      '2CO + O₂ → 2CO₂',
+      '2H₂O₂ → 2H₂O + O₂',
+      'CH₄ + 2O₂ → CO₂ + 2H₂O',
+      'C₂H₄ + 3O₂ → 2CO₂ + 2H₂O',
     ]);
   });
 });
@@ -110,13 +111,24 @@ describe.each(JAFNA_MYND_ITEMS)('the options of $id', (item) => {
   });
 });
 
+it('says what the pick was once the answer is out, in each kind of item', () => {
+  for (const item of JAFNA_MYND_ITEMS) {
+    for (const option of optionsOf(item).filter(({ slip }) => slip !== null)) {
+      const text = plain(pickedText(item, option));
+      expect(text).toContain(writtenAs(option.sides));
+      expect(text.match(/[^.:]+[.:]/g)!.length).toBeGreaterThan(1);
+      expect(text).not.toMatch(/mynd:$|^\s|\s$| {2}/);
+    }
+  }
+});
+
 describe('the wrong options', () => {
   // Worked out by hand from the misreading each is named for.
   it.each([
-    ['vetni', ['H₆', '6 H', '2 H₃']],
-    ['vatn', ['H₄O₂', '4 H + 2 O', 'H₄O']],
-    ['ammoniak', ['N₂ + H₆ → N₂H₆', 'N₂ + H₂ → NH₃', 'N₂ + 4 H₂ → 2 NH₃ + H₂']],
-    ['vetnisklorid', ['H₂ + Cl₂ → H₂Cl₂', '2 H + 2 Cl → 2 HCl', 'H₂ + Cl₂ → HCl']],
+    ['vetni', ['H₆', '6H', '2H₃']],
+    ['vatn', ['H₄O₂', '4H + 2O', 'H₄O']],
+    ['ammoniak', ['N₂ + H₆ → N₂H₆', 'N₂ + H₂ → NH₃', 'N₂ + 4H₂ → 2NH₃ + H₂']],
+    ['vetnisklorid', ['H₂ + Cl₂ → H₂Cl₂', '2H + 2Cl → 2HCl', 'H₂ + Cl₂ → HCl']],
   ])('of %s are the misreadings a student makes', (id, expected) => {
     const item = JAFNA_MYND_ITEMS.find((candidate) => candidate.id === id)!;
     const wrong = optionsOf(item).filter(({ slip }) => slip !== null);
@@ -126,7 +138,7 @@ describe('the wrong options', () => {
 
 describe('the sentences', () => {
   it('ask about the substance by name, and about an equation without printing it', () => {
-    expect(plain(questionOf(JAFNA_MYND_ITEMS[0]))).toBe('Hvaða mynd sýnir 3 H₂?');
+    expect(plain(questionOf(JAFNA_MYND_ITEMS[0]))).toBe('Hvaða mynd sýnir 3H₂?');
     for (const item of equations) expect(questionOf(item)).not.toContain('→');
   });
 

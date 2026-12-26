@@ -7272,8 +7272,8 @@ word.
 - [ ] **With a screen reader:** each drawing is read by its label at each stage, the five
       glasses one by one, each act's line is announced, and focus goes to the verdict after
       `Athuga` and to the prediction's result after `Sjá hvað gerist`.
-- [ ] **In high contrast and in the large text size** (the game's `Aðgengisval`): the shades of
-      the five glasses can still be told apart, and the Mæliblað's words say them anyway.
+- [x] ~~**In high contrast and in the large text size**~~ The panel `Aðgengisval` was removed on
+      2026-12-26 (Siggi, decision card; C84).
 
 - **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664, 375 by 548
   and 1366 by 657 every step shows its prompt, its control and its way on without a scroll; the
@@ -7676,7 +7676,7 @@ graded items and one prediction, in the worksheet's order. Claude drafted every 
       `Athuga` and to the prediction's result after `Sjá hvað gerist`.
 - [ ] **With the page zoomed to 200 % on a laptop:** the curve, its dashed line and the pink of
       the turned litvísir can still be told from their backgrounds, and the Mæliblað's twelve
-      lines stay readable. The game has no `Aðgengisval` of its own.
+      lines stay readable.
 
 - **Fit, measured in CI's font with wrong answers first.** At 360 by 640, 390 by 664 and 375 by
   548 each of the run's 57 states has its task, its control, its verdict and its way on on
@@ -9054,6 +9054,67 @@ hold is in `docs/KVENNO-STRUCTURE.md` sections 5 and 6.
 
 - [ ] The front page on a phone: the seven pictures from Íslenskubraut show, and a year's panel and a
       card open what they say.
+
+### C84. The clarity review of all games (2026-12-26)
+
+Siggi, 2026-12-26: "Does the text and images make sense? Are they self-explanatory? Is there room
+for confusion or misunderstanding? Is the interface consistent so everything "means the same" in
+each game?" He approved the plan the same day. The five questions and the table of what each word,
+colour, icon and sign means are in `docs/game-ux-standard.md`. One block here per game.
+
+**Which games are done:** Stilla efnajöfnur. The menus are done in all 26.
+
+**The same in every game**
+
+- [x] **Jafnvægisstjóri's panel `Aðgengisval` is removed** (Siggi's answer on a decision card,
+      2026-12-26: "Remove it"). No other game had one. The shared hook and the high-contrast styles
+      behind it are used by nothing now, and stay until somebody clears them out.
+- [ ] **Kanna is one thing: an amber card with 🔎, named `Kanna`.** It was an opening prediction in
+      some games and a blue numbered section in others, with ten icons between them. Varmafræði's
+      `Könnun` is `Kanna`. The coordinator thread gave the go-ahead on the recommendation; the look
+      stands in one place (`MenuCard.tsx`), so say if it should be another.
+- [ ] **Three icons are kept for three cards:** 🔎 Kanna, 🔬 Nærmynd, 🧪 Tilraun. Sections that had one
+      of them have an icon of their own topic now.
+- [ ] **Hvenær myndast botnfall? in Leysnijafnvægi is a Kanna card,** since the student finds the
+      rule there. It was marked `Æfing`.
+- [ ] **A box on an explanation page is one of three:** no colour for ordinary text, blue `Mundu` for
+      the rule to take away, amber `Athugaðu` for an exception or a common mistake. The same go-ahead
+      as Kanna's, and one place too (`InfoBox.tsx`). The games take it one by one.
+- [ ] **A coefficient stands right before its formula** (`2H₂O`), as the book writes it. Some games
+      had a space there, and Stilla efnajöfnur had both.
+
+**Stilla efnajöfnur (`1-ar/stilla-efnajofnur`)**, wording drafted by Claude
+
+- [ ] **Over every equation:** `Stilltu efnajöfnuna með lægstu heilu tölunum.` In Stig 1
+      `Stilltu efnajöfnuna með + og −. Notaðu lægstu heilu tölurnar sem ganga upp.`
+- [ ] **When all can be divided:** `Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum. Þú getur deilt þeim öllum með sömu tölu.`
+- [ ] **When ones are the answer:** `Efnajafnan er stillt: hér nægir að allir stuðlar séu 1.`
+- [ ] **The answer** is the equation, `Rétt jafna: 2H₂ + O₂ → 2H₂O`, where it was a list of numbers.
+- [ ] **The key to the states:** `(s) fast efni · (l) vökvi · (g) gas · (aq) leyst í vatni`
+- [ ] **Stig 1's teaching page.** `Við stillum jöfnu með stuðlum. Stuðull er talan fyrir framan efni og margfaldar öll atóm í því: í 2H₂O eru 4 H og 2 O.`
+      Then the box `Mundu`: `Fjöldi atóma af hverju frumefni er sá sami beggja megin við örina. Þú mátt breyta stuðlunum en aldrei litlu tölunum: þær segja hvaða efni þetta er.`
+      The example is three numbered steps, and the method ends
+      `Í stuttri jöfnu, eins og jöfnu vatnsins, skiptir röðin litlu. Í lengri jöfnum sparar hún þér margar ferðir.`
+- [ ] **Stig 3's card:** `Brunajöfnur og aðrar jöfnur sem þarf að stilla í fleiri skrefum. Notaðu lægstu heilu tölurnar sem ganga upp.`
+- [ ] **Four hints** (`data/reactions.ts`): `O₂ hefur 2 súrefnisatóm, svo þú þarft 2 CaO til að stilla.`,
+      `Teldu vetni: hægra megin er H bæði í LiOH og í H₂.`,
+      `Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju Cl₂ eru 2.` and
+      `Teldu atómin beggja megin áður en þú breytir nokkrum stuðli.`
+- [ ] **The common mistakes** now take their example from the equation on the screen:
+      `Allir stuðlarnir eru enn 1. Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: í 3CaO eru 3 Ca og 3 O.` and
+      `O kemur fyrir í fleiri en einu efni sömu megin. Teldu atómin í þeim öllum, ekki bara í því sem þú ert að horfa á.`
+- [ ] **Frá lýsingu til jöfnu:** `Veldu öll hvarfefnin og öll myndefnin, hvert í réttum ham.` A wrong
+      pick says `þú valdir Mg í tvenns konar ham. Veldu þann ham sem lýsingin segir.`,
+      `að minnsta kosti ein formúla á ekki við` or `þig vantar efni sem lýsingin nefnir`.
+- [ ] **Jafna og mynd,** after the second wrong try: `Þú valdir …` or `Myndin sem þú valdir sýnir …`,
+      with the reason the first try had.
+- [ ] **Tegundir efnahvarfa:** `Mörg efnahvörf falla í fáeina flokka, og sum í fleiri en einn.`
+- [ ] **Vetnistilraunin, a line under each picture** (`CAPTION` in `data/vetnisbekkur.ts`):
+      `Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.`,
+      `Glas B er fullt af vetni. Droparnir á glerinu eru vatn.` and eight like them.
+- [ ] **The atoms in a frame** stand with the one that holds the others in the middle: H O H, O C O,
+      H O O H. They stood H H O, which reads as two bonded H.
+- [ ] **Kanna:** `heilum sameindum` where it said `heilum einingum`.
 
 ## D. Work that needs no ruling
 

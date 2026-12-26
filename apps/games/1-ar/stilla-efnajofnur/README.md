@@ -31,8 +31,8 @@ The student sets each coefficient with `+` and `−` steppers (1 to 9, `Equation
 there is no typed input. `Athuga` grades: right means the atoms balance **and** the coefficients are
 the lowest whole numbers (`isBalanced && isReduced`). **Since 2026-12-22 a wrong first try gets a
 second** (`usePracticeRun`): the verdict names the element that is off and never the coefficients,
-and offers `Reyna aftur` and `Næsta`. A right second try counts; a second wrong one prints the right
-coefficients and does not. Stig 1 also draws the equation as whole units of each substance
+and offers `Reyna aftur` and `Næsta`. A right second try counts; a second wrong one prints the
+balanced equation and does not. Stig 1 also draws the equation as whole units of each substance
 (`MoleculeTray.tsx`), so a student sees that a coefficient adds whole molecules. In Stig 1 the hint
 also highlights the unbalanced rows of the atom counter. Stig 2's reaction 13, CaCO₃ → CaO + CO₂, is
 balanced as printed, and its hint says so.
@@ -74,7 +74,7 @@ A practice card between Stig 1 and Stig 2 (`JafnaMyndScreen.tsx`, `data/jafna-my
 2026-12-25). Stig 1 draws the molecules of each equation as the student sets it, and Stig 2 no
 longer does. This card asks whether the student can read one from the other: a page with what the
 coefficient counts and what the subscript counts, then eight items, `N af 8 rétt`. Two ask which
-picture shows a substance (3 H₂, 2 H₂O), three which picture fits an equation, and three which
+picture shows a substance (3H₂, 2H₂O), three which picture fits an equation, and three which
 equation fits a picture.
 
 - **Every wrong option is worked out from a misreading**, none is written by hand: the coefficient
@@ -82,7 +82,8 @@ equation fits a picture.
   changed round, the coefficient given to the first atom alone, the coefficients left out, or one
   molecule more than the equation names. So a first wrong try can say what the student's own pick
   shows, and never the answer. After a wrong equation its picture is drawn under the reason, to be
-  held against the one in the question.
+  held against the one in the question. After the second wrong try the verdict still says what the
+  student's own pick was, under the right answer (2026-12-26).
 - **Only substances made of molecules** are asked about, since a frame is a molecule.
 - The options are shuffled each round. A picture's label for screen readers names its frames and
   atoms and neither the formula nor whether it is right.
@@ -200,7 +201,8 @@ the old check said `Rétt!`. `checkBalance` in `utils/balanceChecker.ts` now ret
 beside `isBalanced`, the level requires both, and a balanced but unreduced set gets its own
 feedback (`Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum …`) rather than a bare
 `Rangt`. The game also has to say the rule before grading it: Stig 1's banner reads `Notaðu lægstu
-heilu tölurnar sem ganga upp.`, and since 2026-10-23 (decisions item 49 (b)) the Stig 2 and Stig 3
+heilu tölurnar sem ganga upp.` (over the equation since 2026-12-26; the other screens say
+`Stilltu efnajöfnuna með lægstu heilu tölunum.` there), and since 2026-10-23 (decisions item 49 (b)) the Stig 2 and Stig 3
 menu descriptions carry the same sentence, since a student can start at either.
 `balance-checker.test.ts` was this game's first test file; it also checks that all 20 stored
 answer keys balance, are reduced and reject their own double. `wording.test.ts` holds the menu
@@ -255,6 +257,30 @@ src/__tests__/                    balance-checker, hint-agrees-with-grader, meth
 ```
 
 Run the tests from the repo root: `pnpm exec vitest run apps/games/1-ar/stilla-efnajofnur`.
+
+## The clarity review, 2026-12-26
+
+Every screen was read against the five questions in `docs/game-ux-standard.md` (Siggi's ask of the
+same day), every control pressed, and the pictures alone given to a reader who had not seen the
+code. No control was dead. What changed:
+
+- **Every balancing screen says what to do over the equation.** Stig 2 and Stig 3 opened on an
+  equation of ones with no instruction. `utils/balanceWords.ts` holds the sentences all the
+  screens share, among them `TASK` and `NOT_REDUCED`.
+- **An answer is printed as the balanced equation** (`RightEquation.tsx`), where it was a list of
+  numbers to be matched with the formulas. An equation that is balanced with ones alone says so.
+- **Stig 1's teaching page defines `stuðull`** and marks its three steps as steps. Its boxes had
+  four colours that meant nothing; it now has one `InfoBox`, `Mundu`.
+- **Coefficients are written against the formula** (`2H₂O`) in every section, as the book does.
+- **Frá lýsingu til jöfnu** says to pick all the substances, each in the right state, and a wrong
+  pick is told whether a substance is missing, does not belong or stands in two states.
+- **Vetnistilraunin** says under each picture what stands in glas A and glas B, prints the key to
+  (s), (l), (g) and (aq) under the Mæliblað, and marks the line being written.
+- **Jafna og mynd** keeps the student's own misreading in the verdict after the second try.
+- **The atoms in a frame** stand with the one that holds the others in the middle (`atomsInFrame`):
+  H O H and not H H O, which a reader took for two bonded H.
+
+New wording is listed in `docs/REVIEW-QUEUE.md` C84.
 
 ## Fixed 2026-11-15
 

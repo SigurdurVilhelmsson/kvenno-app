@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseFormula } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import {
   DESCRIPTION_ITEMS,
   FromDescription,
@@ -14,6 +13,7 @@ import {
 } from '../components/FromDescription';
 import { DESCRIBED_REACTIONS, label, type Species } from '../data/descriptions';
 import { checkBalance } from '../utils/balanceChecker';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -88,7 +88,25 @@ describe('judging the picked substances', () => {
     const wrongState = judgePick(r, { reactants, products: set('NaOH(s)', 'H₂(g)') })!;
     expect(wrongState).toMatch(/hamur NaOH/);
     expect(wrongState).not.toMatch(/\(aq\)/);
-    expect(judgePick(r, { reactants, products: set('Na₂O(s)', 'H₂(g)') })).toMatch(/passa ekki/);
+    expect(judgePick(r, { reactants, products: set('Na₂O(s)', 'H₂(g)') })).toMatch(
+      /passa ekki .*formúla á ekki við/
+    );
+  });
+
+  it('names what is wrong with the pick: two states at once, or a substance missing', () => {
+    const reactants = set('Na(s)', 'H₂O(l)');
+    const twice = judgePick(r, { reactants, products: set('NaOH(s)', 'NaOH(aq)', 'H₂(g)') })!;
+    expect(twice).toMatch(/þú valdir NaOH í tvenns konar ham/);
+    expect(twice).not.toMatch(/\((s|aq)\)/);
+    // Each such substance is named: one left out would read as right.
+    const both = judgePick(r, {
+      reactants,
+      products: set('NaOH(s)', 'NaOH(aq)', 'H₂(g)', 'H₂(aq)'),
+    });
+    expect(both).toMatch(/þú valdir bæði NaOH og H₂ í tvenns konar ham/);
+    const missing = judgePick(r, { reactants, products: set('NaOH(aq)') })!;
+    expect(missing).toMatch(/þig vantar efni/);
+    expect(missing).not.toContain('H₂');
   });
 
   it('prints the balanced equation with its states', () => {

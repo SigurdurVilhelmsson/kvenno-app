@@ -17,7 +17,7 @@ import type { Difficulty } from './types';
  * Varmafræði spámaður: ΔG° = ΔH° − TΔS°, and whether a reaction is spontaneous.
  *
  * The game is a menu and its sections (`docs/game-ux-standard.md`): "Gerist það af sjálfu sér?",
- * Könnun, Formerki ΔS, the three levels, ΔG° og K, and a timed Keppnishamur on each level. The
+ * Kanna, Formerki ΔS, the three levels, ΔG° og K, and a timed Keppnishamur on each level. The
  * game's header is the menu's; every section opens with its own bar and at the top of its page.
  */
 

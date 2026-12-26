@@ -84,7 +84,7 @@ const LEVELS: {
   {
     level: 1,
     mode: 'level1',
-    icon: '🔬',
+    icon: '🧲',
     title: LEVEL1_TITLE,
     description: 'Lærðu að greina hvaða kraftar eru til staðar í sameind',
   },
@@ -254,8 +254,7 @@ function App() {
             {/* Kanna: five predictions on boiling points, before any force has a name. They
                 cannot end wrong, so the card shows only that they were finished. */}
             <MenuCard
-              tone="naermynd"
-              icon="📈"
+              tone="kanna"
               data-level-card="kanna"
               onClick={() => setActiveLevel('kanna')}
               title={KANNA_TITLE}
@@ -268,7 +267,6 @@ function App() {
                 marked done; nothing in it is graded. */}
             <MenuCard
               tone="naermynd"
-              icon="🔎"
               data-level-card="naermynd"
               onClick={() => setActiveLevel('naermynd')}
               title={NAERMYND_TITLE}
@@ -278,8 +276,7 @@ function App() {
             {/* Six predictions about what dissolves in what. They cannot end wrong, so the card
                 shows only that they were finished. */}
             <MenuCard
-              tone="naermynd"
-              icon="🧪"
+              tone="kanna"
               data-level-card="leysni"
               onClick={() => setActiveLevel('leysni')}
               title={LEYSNI_TITLE}
@@ -306,7 +303,6 @@ function App() {
                 shows on the card and counts toward nothing else. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🔗"
               data-level-card="vetnistengi"
               onClick={() => setActiveLevel('vetnistengi')}
@@ -320,7 +316,6 @@ function App() {
             />
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🌡️"
               data-level-card="fasar"
               onClick={() => setActiveLevel('fasar')}
@@ -334,7 +329,6 @@ function App() {
             />
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🧂"
               data-level-card="lausnir"
               onClick={() => setActiveLevel('lausnir')}

@@ -163,7 +163,7 @@ export const BURNING: Skeleton = { reactants: ['H₂', 'O₂'], products: ['H₂
 export function written(equation: BalancedEquation): string {
   const side = (molecules: Molecule[]) =>
     molecules
-      .map(({ formula, coefficient }) => (coefficient > 1 ? `${coefficient} ${formula}` : formula))
+      .map(({ formula, coefficient }) => (coefficient > 1 ? `${coefficient}${formula}` : formula))
       .join(' + ');
   return `${side(equation.reactants)} → ${side(equation.products)}`;
 }

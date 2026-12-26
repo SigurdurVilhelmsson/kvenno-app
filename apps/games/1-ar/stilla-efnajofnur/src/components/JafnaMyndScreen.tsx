@@ -3,6 +3,7 @@ import { type ReactNode, useId, useRef, useState } from 'react';
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   PracticeFrame,
@@ -20,6 +21,7 @@ import {
   TEACH,
   framesOf,
   optionsOf,
+  pickedText,
   pictureLabel,
   questionOf,
   slipText,
@@ -150,18 +152,18 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
             {TEACH.heading}
           </h2>
           <p>{TEACH.why}</p>
-          <div className="rounded-xl bg-blue-50 p-4 text-blue-900 phone:p-3">
+          <InfoBox kind="remember">
             <Rules />
-          </div>
+          </InfoBox>
         </section>
         <section aria-labelledby={`${headings}-example`}>
           <h2 id={`${headings}-example`} className="font-bold text-warm-900">
             {TEACH.exampleHeading}
           </h2>
-          <div className="mt-2 space-y-2 rounded-xl border-2 border-warm-200 bg-warm-50 p-3 text-center">
+          <InfoBox className="mt-2 space-y-2 text-center">
             <p className="text-xl font-bold text-warm-900">{writtenAs(TEACH.example)}</p>
             <Mynd sides={TEACH.example} small={false} />
-          </div>
+          </InfoBox>
           <p className="mt-2">
             <Unbroken text={TEACH.exampleText} />
           </p>
@@ -230,6 +232,11 @@ function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number)
         toEquation && <Unbroken text={`{${writtenAs(item.sides)}}. `} />
       )}
       <Unbroken text={whyText(item)} />
+      {pick && pick.slip !== null && (
+        <span className="mt-1.5 block" data-picked>
+          <Unbroken text={pickedText(item, pick)} />
+        </span>
+      )}
     </>
   ) : pick && pick.slip !== null ? (
     <>

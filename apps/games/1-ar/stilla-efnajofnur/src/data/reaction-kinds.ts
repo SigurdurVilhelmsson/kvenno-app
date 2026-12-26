@@ -40,15 +40,15 @@ export const COMBUSTION_RULE = 'Efni úr kolefni og vetni mynda þá CO₂ og H�
  */
 export const KIND_EXAMPLE: Record<Kind, { equation: string; context: string }> = {
   samruni: {
-    equation: '2 Na(s) + Cl₂(g) → 2 NaCl(s)',
+    equation: '2Na(s) + Cl₂(g) → 2NaCl(s)',
     context: 'Natríum og klór mynda matarsalt.',
   },
   nidurbrot: {
-    equation: '2 NaN₃(s) → 2 Na(s) + 3 N₂(g)',
+    equation: '2NaN₃(s) → 2Na(s) + 3N₂(g)',
     context: 'Natríumasíð blæs upp loftpúða í bíl.',
   },
   bruni: {
-    equation: '2 C₄H₁₀(g) + 13 O₂(g) → 8 CO₂(g) + 10 H₂O(g)',
+    equation: '2C₄H₁₀(g) + 13O₂(g) → 8CO₂(g) + 10H₂O(g)',
     context: 'Bútan brennur í kveikjara.',
   },
 };
@@ -114,7 +114,7 @@ export const KIND_ITEMS: KindItem[] = [
   {
     type: 'kind',
     id: 'metan',
-    equation: 'CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(g)',
+    equation: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g)',
     context: 'Jarðgas brennur á gaseldavél.',
     kinds: ['bruni'],
     note: 'Tvö efni hvarfast, en tvö efni myndast líka, svo að þetta er ekki samruni.',
@@ -122,7 +122,7 @@ export const KIND_ITEMS: KindItem[] = [
   {
     type: 'kind',
     id: 'ammoniak',
-    equation: 'N₂(g) + 3 H₂(g) → 2 NH₃(g)',
+    equation: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
     context: 'Ammoníak er búið til úr nitri og vetni.',
     kinds: ['samruni'],
     note: 'Súrefni kemur hvergi við sögu, svo að þetta er ekki bruni.',
@@ -130,7 +130,7 @@ export const KIND_ITEMS: KindItem[] = [
   {
     type: 'kind',
     id: 'klorat',
-    equation: '2 KClO₃(s) → 2 KCl(s) + 3 O₂(g)',
+    equation: '2KClO₃(s) → 2KCl(s) + 3O₂(g)',
     context: 'Kalíumklórat er hitað.',
     kinds: ['nidurbrot'],
     note: 'Hér myndast súrefni. Í bruna er súrefni hvarfefni, ekki myndefni.',
@@ -138,7 +138,7 @@ export const KIND_ITEMS: KindItem[] = [
   {
     type: 'kind',
     id: 'vetni',
-    equation: '2 H₂(g) + O₂(g) → 2 H₂O(g)',
+    equation: '2H₂(g) + O₂(g) → 2H₂O(g)',
     context: 'Vetni brennur með hvelli.',
     kinds: ['samruni', 'bruni'],
     note: 'Þetta hvarf er hvort tveggja: tvö efni sameinast í eitt, og vetnið brennur í súrefni.',
@@ -146,7 +146,7 @@ export const KIND_ITEMS: KindItem[] = [
   {
     type: 'kind',
     id: 'peroxid',
-    equation: '2 H₂O₂(aq) → 2 H₂O(l) + O₂(g)',
+    equation: '2H₂O₂(aq) → 2H₂O(l) + O₂(g)',
     context: 'Vetnisperoxíð freyðir á sári.',
     kinds: ['nidurbrot'],
   },

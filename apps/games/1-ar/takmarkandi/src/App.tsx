@@ -32,7 +32,7 @@ const LEVEL_DESCRIPTIONS: Record<Level, string> = {
   3: 'Samþætt verkefni í grömmum: finndu takmarkandi hvarfefni, fræðilegar heimtur og prósentuheimtur',
 };
 
-const LEVEL_ICONS: Record<Level, string> = { 1: '🔍', 2: '🧮', 3: '⚖️' };
+const LEVEL_ICONS: Record<Level, string> = { 1: '💡', 2: '🧮', 3: '⚖️' };
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -186,9 +186,7 @@ function App() {
         <div className="space-y-4 phone:space-y-3">
           {/* What stops a reaction, seen before Stig 1 states the rule. Nothing is counted. */}
           <MenuCard
-            tone="naermynd"
-            eyebrow="Kanna"
-            icon="🎈"
+            tone="kanna"
             data-level-card="blodrur"
             onClick={() => setScreen('blodrur')}
             title={BLODRUR_TITLE}
@@ -212,8 +210,6 @@ function App() {
           {/* The class lab as a bench: a card of its own, not a fourth level. */}
           <MenuCard
             tone="tilraun"
-            eyebrow="Tilraun"
-            icon="🧪"
             data-level-card="alOgKopar"
             onClick={() => setScreen('alOgKopar')}
             title={AL_OG_KOPAR_TITLE}

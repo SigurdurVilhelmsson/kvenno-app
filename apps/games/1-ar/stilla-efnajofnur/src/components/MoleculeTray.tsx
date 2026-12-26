@@ -5,10 +5,23 @@ import type { Molecule } from '../data/reactions';
 /** Dark fills take white letters; the light ones (H, Al, Ag) take dark. */
 const LIGHT_FILL = new Set(['H', 'Al', 'Ag', 'Be', 'F', 'S', 'Au']);
 
-function atomsOf(molecule: Molecule): string[] {
-  return Object.entries(molecule.elements).flatMap(([element, count]) =>
-    Array.from({ length: count }, () => element)
-  );
+/**
+ * The atoms of one unit, left to right. A frame shows a count and no bonds, but neighbours in a
+ * row are read as bonded, so the atom that holds the others stands between them: H O H, O C O,
+ * H O O H, H N H H. A salt, an element and a unit of three elements stand as the formula is
+ * written.
+ */
+export function atomsInFrame({ elements }: Pick<Molecule, 'elements'>): string[] {
+  const row = (element: string, count = elements[element]) =>
+    Array.from({ length: count }, () => element);
+  const symbols = Object.keys(elements);
+  const centre = 'C' in elements ? 'C' : 'H' in elements ? symbols.find((s) => s !== 'H') : null;
+  const outer = symbols.find((s) => s !== centre);
+  if (!centre || !outer || symbols.length !== 2 || elements[outer] === 1) {
+    return symbols.flatMap((element) => row(element));
+  }
+  const before = Math.floor(elements[outer] / 2);
+  return [...row(outer, before), ...row(centre), ...row(outer, elements[outer] - before)];
 }
 
 /**
@@ -22,7 +35,7 @@ export function MoleculeUnit({ molecule, small = false }: { molecule: Molecule; 
       data-unit={molecule.formula}
       className="inline-flex flex-wrap items-center gap-px rounded-xl border border-warm-400 bg-warm-50 p-0.5 max-w-full"
     >
-      {atomsOf(molecule).map((element, i) => {
+      {atomsInFrame(molecule).map((element, i) => {
         const visual = ELEMENT_VISUALS[element];
         return (
           <span
@@ -53,7 +66,7 @@ function Side({
   coefficients: number[];
 }) {
   const atoms = molecules.reduce(
-    (sum, m, i) => sum + atomsOf(m).length * (coefficients[i] ?? 1),
+    (sum, m, i) => sum + atomsInFrame(m).length * (coefficients[i] ?? 1),
     0
   );
   // Many atoms: draw them smaller, so nine of anything still fits a phone.

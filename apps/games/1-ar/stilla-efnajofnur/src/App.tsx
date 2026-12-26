@@ -60,8 +60,8 @@ const LEVEL_KEYS: Record<LevelNumber, 'level1Completed' | 'level2Completed' | 'l
 const LEVELS: { level: LevelNumber; mode: AppMode; icon: string; config: typeof LEVEL1_CONFIG }[] =
   [
     { level: 1, mode: 'level1', icon: '⚖️', config: LEVEL1_CONFIG },
-    { level: 2, mode: 'level2', icon: '🔬', config: LEVEL2_CONFIG },
-    { level: 3, mode: 'level3', icon: '🧪', config: LEVEL3_CONFIG },
+    { level: 2, mode: 'level2', icon: '🧮', config: LEVEL2_CONFIG },
+    { level: 3, mode: 'level3', icon: '🧩', config: LEVEL3_CONFIG },
   ];
 
 const LEGACY_PROGRESS_KEYS = ['jafnaJofnurProgress'] as const;
@@ -202,13 +202,12 @@ function App() {
 
         <div className="space-y-4 phone:space-y-3">
           <MenuCard
-            tone="naermynd"
-            icon="🔎"
+            tone="kanna"
             data-level-card="kanna"
             onClick={() => setMode('kanna')}
             title="Kanna"
             subtitle="Hvað verður um atómin í efnahvarfi?"
-            description="Þrjár spár um flösku á vog og um formúlu vatns, og fyrsta jafnan stillt með heilum einingum."
+            description="Þrjár spár um flösku á vog og um formúlu vatns, og fyrsta jafnan stillt með heilum sameindum."
             result={progress.kannaCompleted ? resultLabel() : null}
           />
 
@@ -227,7 +226,6 @@ function App() {
               {level === 1 && (
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
                   icon="🖼️"
                   data-level-card="mynd"
                   onClick={() => setMode('mynd')}
@@ -245,7 +243,6 @@ function App() {
 
           <MenuCard
             tone="aefing"
-            eyebrow="Æfing"
             icon="📝"
             data-level-card="description"
             onClick={() => setMode('description')}
@@ -260,7 +257,6 @@ function App() {
 
           <MenuCard
             tone="aefing"
-            eyebrow="Æfing"
             icon="🔥"
             data-level-card="kinds"
             onClick={() => setMode('kinds')}
@@ -277,8 +273,6 @@ function App() {
               marked done. */}
           <MenuCard
             tone="tilraun"
-            eyebrow="Tilraun"
-            icon="⚗️"
             data-level-card="vetni"
             onClick={() => setMode('vetni')}
             title={VETNISBEKKUR_TITLE}

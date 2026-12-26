@@ -2705,11 +2705,11 @@ const MYND_RIGHT = [
   '3 rammar, hver með 2 H.',
   '2 rammar, hver með 2 H og 1 O.',
   '1 rammi með 2 N; 3 rammar',
-  'H₂ + Cl₂ → 2 HCl',
+  'H₂ + Cl₂ → 2HCl',
   '1 rammi með 2 O. Hægra megin: 2 rammar',
-  '2 H₂O₂ → 2 H₂O + O₂',
+  '2H₂O₂ → 2H₂O + O₂',
   '; 2 rammar, hver með 2 O. Hægra',
-  'C₂H₄ + 3 O₂ → 2 CO₂ + 2 H₂O',
+  'C₂H₄ + 3O₂ → 2CO₂ + 2H₂O',
 ];
 const myndPick = (name: string): ScreenStep => ({ clickRole: ['radio', name] });
 /** The first `count` items answered right, and on to the next, or to the result. */
@@ -5793,7 +5793,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Kanna — fyrsta jafnan stillt með einingum',
+      name: 'Kanna — fyrsta jafnan stillt með sameindum',
       steps: [
         { css: '[data-level-card="kanna"]' },
         { css: '[role="radio"]' },
@@ -6037,7 +6037,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Jafna og mynd — eten',
       steps: myndPast(7),
       loop: {
-        ...myndLoop('C₂H₄ + 6 O → 2 CO₂ + 2 H₂O'),
+        ...myndLoop('C₂H₄ + 6O → 2CO₂ + 2H₂O'),
         next: { role: 'button', name: 'Sjá niðurstöður' },
       },
     },
@@ -14878,47 +14878,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Há birtuskil — endurgjöf',
-      // On a phone Aðgengisval starts closed (a PhoneDisclosure): the first
-      // step opens it and the second ticks the box. Off a phone there is no
-      // disclosure button, so the first step ticks the box and the second
-      // lands on the panel's "Leturstærð" label, which does nothing —
-      // desktop-compare replays these paths at 1280x800. The panel sits below
-      // the game since 2026-11-17.
-      steps: [
-        {
-          css: 'main button[aria-controls][aria-expanded="false"], main input[type=checkbox]:not(:checked)',
-        },
-        {
-          css: 'main input[type=checkbox]:not(:checked), [data-a11y-note]',
-        },
-        {
-          wait: 200,
-        },
-        {
-          clickRole: ['button', 'Æfingahamur'],
-        },
-        {
-          wait: 600,
-        },
-        {
-          css: '.stress-btn',
-        },
-        {
-          wait: 300,
-        },
-        {
-          clickRole: ['radio', 'Til hægri'],
-        },
-        {
-          clickRole: ['button', 'Athuga'],
-        },
-        {
-          wait: 800,
-        },
-      ],
-    },
-    {
       name: 'Til baka í valmynd',
       steps: [
         {
@@ -15555,23 +15514,23 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     {
-      name: 'Könnun',
-      steps: [{ clickRole: ['button', 'Könnun'] }, { wait: 300 }],
+      name: 'Kanna',
+      steps: [{ clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] }, { wait: 300 }],
     },
     {
       // Past the umbreytingarhitastig the reaction is no longer spontaneous, and the
       // line that says what is left to try gives way to Byrja.
-      name: 'Könnun — hátt hitastig, Byrja komið',
+      name: 'Kanna — hátt hitastig, Byrja komið',
       steps: [
-        { clickRole: ['button', 'Könnun'] },
+        { clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] },
         { fill: ['#thermo-discover-temp', '900'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Könnun — Byrja opnar Stig 1',
+      name: 'Kanna — Byrja opnar Stig 1',
       steps: [
-        { clickRole: ['button', 'Könnun'] },
+        { clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] },
         { fill: ['#thermo-discover-temp', '900'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Byrja'] },
@@ -16540,12 +16499,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // Nothing is moved yet: the foot says what is left to try, and has no button.
       name: 'Kanna — opnað',
-      steps: [{ clickRole: ['button', 'Kanna'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', '1. Kanna'] }, { wait: 300 }],
     },
     {
       name: 'Kanna — sleðinn færður',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', '1. Kanna'] },
         { fill: ['input[type=range]', '3'] },
         { wait: 300 },
       ],
@@ -16553,7 +16512,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — Mn(OH)₂ í mestu samjón',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', '1. Kanna'] },
         { clickRole: ['button', 'Mn(OH)₂'] },
         { fill: ['input[type=range]', '5'] },
         { wait: 300 },
@@ -16562,7 +16521,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Valmynd — Kanna lokið',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', '1. Kanna'] },
         { fill: ['input[type=range]', '3'] },
         WAIT_GUARD,
         // "Áfram" opens Skilja; the menu is one step back, by the bar.
@@ -16767,7 +16726,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — salt valið',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      steps: [{ clickRole: ['button', '1. Kanna'] }],
       loop: {
         prompt: { css: 'main h2' },
         // Picking a salt brings its card on screen with the list, and focus to

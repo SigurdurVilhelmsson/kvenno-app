@@ -227,8 +227,7 @@ function App() {
             {/* Kanna: what ionisation energies show of shells and subshells, before Stig 1 names
                 the quantum numbers. Nothing in it is counted. */}
             <MenuCard
-              tone="naermynd"
-              icon="🔎"
+              tone="kanna"
               data-level-card="kanna"
               onClick={() => setActiveLevel('kanna')}
               title={KANNA_TITLE}
@@ -254,7 +253,6 @@ function App() {
                 {level === 2 && (
                   <MenuCard
                     tone="aefing"
-                    eyebrow="Æfing"
                     icon="↑↓"
                     data-level-card="svigrum"
                     onClick={() => setActiveLevel('svigrum')}
@@ -274,8 +272,7 @@ function App() {
                 count shows on the card and counts toward nothing else. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
-              icon="⚛️"
+              icon="⚡"
               data-level-card="gildi"
               onClick={() => setActiveLevel('gildi')}
               title={GILDI_TITLE}

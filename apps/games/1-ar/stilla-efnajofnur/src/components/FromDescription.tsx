@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   ActionButton,
+  EquationText,
   FeedbackPanel,
   PracticeActions,
   ResultScreen,
@@ -31,8 +32,10 @@ import {
   checkBalance,
   diagnoseMisconception,
 } from '../utils/balanceChecker';
+import { NOT_REDUCED, STATE_KEY, TASK, writeEquation } from '../utils/balanceWords';
 import { AtomCounter } from './AtomCounter';
 import { EquationEditor } from './EquationEditor';
+import { RightEquation } from './RightEquation';
 
 /** Items per run, from the twelve described reactions. */
 export const DESCRIPTION_ITEMS = 6;
@@ -74,7 +77,19 @@ export function judgePick(
       const off = chosen.find((c) => !rightLabels.has(c))!;
       return `${word} eru rétt efni, en hamur ${formulaOf(off)} passar ekki við lýsinguna. Lestu aftur hvort það er fast, fljótandi, gas eða leyst í vatni.`;
     }
-    return `${word} passa ekki við lýsinguna: eitt efni vantar, er ofaukið eða hefur ranga formúlu. Lestu aftur hvað ${side === 'reactants' ? 'hvarfast' : 'myndast'}.`;
+    const again = `Lestu aftur hvað ${side === 'reactants' ? 'hvarfast' : 'myndast'}.`;
+    // A substance picked in two states: the count is off, but no substance is. Every one is
+    // named, since one left out would read as right.
+    const twice = chosenFormulas.filter((f, i) => chosenFormulas.indexOf(f) !== i);
+    if (twice.length > 0) {
+      const which = twice.length > 1 ? `bæði ${twice.join(' og ')}` : twice[0];
+      return `${word} passa ekki við lýsinguna: þú valdir ${which} í tvenns konar ham. Veldu þann ham sem lýsingin segir.`;
+    }
+    const wrongFormula = chosenFormulas.some((f) => !rightFormulas.has(f));
+    const slip = wrongFormula
+      ? 'að minnsta kosti ein formúla á ekki við'
+      : 'þig vantar efni sem lýsingin nefnir';
+    return `${word} passa ekki við lýsinguna: ${slip}. ${again}`;
   }
   return null;
 }
@@ -88,14 +103,12 @@ const asMolecules = (species: Species[]): Molecule[] =>
 
 /** The balanced equation, as a student writes it. */
 export function equationText(reaction: DescribedReaction): string {
-  const side = (list: Species[]) =>
-    list
-      .map((s) => `${s.coefficient === 1 ? '' : s.coefficient}${label(s.formula, s.state)}`)
-      .join(' + ');
-  return `${side(reaction.reactants)} → ${side(reaction.products)}`;
+  return writeEquation(asMolecules(reaction.reactants), asMolecules(reaction.products));
 }
 
 const TITLE = 'Frá lýsingu til jöfnu';
+/** The first step's task; the second step's is every balancing screen's. */
+const PICK_TASK = 'Veldu öll hvarfefnin og öll myndefnin, hvert í réttum ham.';
 
 interface Props {
   /** Called once per run, as the result opens. */
@@ -301,8 +314,9 @@ export function FromDescription({ onComplete, onBack }: Props) {
         >
           <div ref={promptRef} data-item-start>
             <p className="text-lg text-warm-800 font-medium">{reaction.description}</p>
-            <p className="mt-1 text-xs text-warm-500">
-              (s) fast efni · (l) vökvi · (g) gas · (aq) leyst í vatni
+            <p className="mt-1 text-xs text-warm-500">{STATE_KEY}</p>
+            <p className="mt-2 font-semibold text-warm-800 phone:text-sm" data-task>
+              {balancing ? TASK : PICK_TASK}
             </p>
           </div>
 
@@ -317,9 +331,16 @@ export function FromDescription({ onComplete, onBack }: Props) {
                 <FeedbackPanel
                   feedback={{
                     isCorrect: right,
-                    explanation: right
-                      ? `${equationText(reaction)}`
-                      : `${balance && !balance.isBalanced ? buildUnbalancedDiagnostic(balance.elements) : 'Atómin stemma, en stuðlarnir eru ekki lægstu heilu tölurnar.'}${showEquation ? ` Rétt jafna: ${equationText(reaction)}` : ''}`,
+                    explanation: right ? (
+                      <EquationText equation={equationText(reaction)} />
+                    ) : (
+                      <>
+                        {balance && !balance.isBalanced
+                          ? buildUnbalancedDiagnostic(balance.elements)
+                          : NOT_REDUCED}
+                        {showEquation && <RightEquation equation={equationText(reaction)} />}
+                      </>
+                    ),
                     misconception,
                   }}
                   config={{ showExplanation: true }}
@@ -342,7 +363,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
             <div ref={editorRef} tabIndex={-1} className="space-y-3 outline-none">
               {pickTries === 1 && balanceTries === 0 && !answered && (
                 <p className="text-sm text-green-700 font-semibold">
-                  Efnin og hamur þeirra eru rétt. Stilltu nú jöfnuna.
+                  Efnin og hamur þeirra eru rétt.
                 </p>
               )}
               <EquationEditor

@@ -37,21 +37,27 @@ interface Progress {
   botnfall?: boolean;
 }
 
-const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
+const PHASES: {
+  id: Screen;
+  number: string;
+  name: string;
+  description: string;
+  tone: MenuCardTone;
+  icon?: string;
+}[] = [
   {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
     description: '„Torleyst“ er tala — og hún hreyfist þegar þú bætir við samjón.',
-
-    icon: '🔍',
+    tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
     description: 'Upplausnarjafna → Ksp → 4s³ → mólarleysni, á 2:1 salti.',
-
+    tone: 2,
     icon: '💡',
   },
   {
@@ -59,7 +65,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '3',
     name: 'Æfa',
     description: 'Reiknaðu mólarleysni út frá Ksp, og Ksp út frá mælingu.',
-
+    tone: 3,
     icon: '✏️',
   },
   {
@@ -68,7 +74,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     name: 'Beita',
     description:
       'Q á móti Ksp með raunverulegri þynningu. Tvö verkefni um hlutfellingu fylgja sem ítarefni.',
-
+    tone: 4,
     icon: '🎯',
   },
 ];
@@ -189,9 +195,7 @@ function App() {
                   Nærmynd and every phase print Ksp. None of the four phases, and nothing in
                   it is counted, so it ends `Lokið`. */}
               <MenuCard
-                tone="aefing"
-                icon="🧪"
-                eyebrow="Æfing"
+                tone="kanna"
                 title={BOTNFALL_TITLE}
                 subtitle="Blandaðu sextán glös og finndu töluna sem ræður hvort botnfall myndast."
                 result={progress.botnfall ? 'Lokið' : null}
@@ -204,7 +208,6 @@ function App() {
                   marked done; nothing in it is graded. */}
               <MenuCard
                 tone="naermynd"
-                icon="🔬"
                 title="Nærmynd"
                 subtitle="Sjáðu jónirnar: mettuð lausn, samjón, tvær lausnir blandaðar og Mohr-títrun."
                 className="mb-4 phone:mb-3"
@@ -212,10 +215,10 @@ function App() {
               />
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
-                {PHASES.map((phase, index) => (
+                {PHASES.map((phase) => (
                   <MenuCard
                     key={phase.id}
-                    tone={(index + 1) as MenuCardTone}
+                    tone={phase.tone}
                     icon={phase.icon}
                     title={`${phase.number}. ${phase.name}`}
                     subtitle={phase.description}

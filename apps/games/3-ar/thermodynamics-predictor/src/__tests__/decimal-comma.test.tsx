@@ -130,12 +130,12 @@ describe('decimal comma on screen', () => {
     expect(container.textContent).not.toMatch(/[-−]0°C/);
   });
 
-  it('in Könnun', () => {
+  it('in Kanna', () => {
     const { container } = render(<App />);
-    press(container, /Könnun/);
+    press(container, /ΔG breytist með hitastigi/);
     for (const T of ['200', '499', '500', '501', '1200']) {
       fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: T } });
-      readScreen(container, `Könnun at ${T} K`);
+      readScreen(container, `Kanna at ${T} K`);
     }
   });
 

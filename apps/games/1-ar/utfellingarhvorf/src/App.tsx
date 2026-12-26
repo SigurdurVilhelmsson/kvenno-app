@@ -38,13 +38,20 @@ interface Progress {
   glosinRounds?: number;
 }
 
-const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
+const PHASES: {
+  id: Screen;
+  number: string;
+  name: string;
+  description: string;
+  tone: MenuCardTone;
+  icon?: string;
+}[] = [
   {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
     description: 'Helltu saman tærum lausnum og sjáðu hvenær eitthvað gerist.',
-    icon: '🔍',
+    tone: 'kanna',
   },
   {
     id: 'skilja',
@@ -52,6 +59,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     name: 'Skilja',
     description:
       'Skrifaðu leysnireglurnar eftir glösunum og sjáðu þrjár jöfnur um sama efnahvarfið.',
+    tone: 2,
     icon: '💡',
   },
   {
@@ -59,6 +67,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '3',
     name: 'Æfa',
     description: 'Auðleyst eða ekki — og hvaða regla ræður því.',
+    tone: 3,
     icon: '✏️',
   },
   {
@@ -66,6 +75,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '4',
     name: 'Beita',
     description: 'Spáðu fyrir um botnfallið og byggðu nettójónajöfnuna sjálf/ur.',
+    tone: 4,
     icon: '🎯',
   },
 ];
@@ -174,17 +184,16 @@ function App() {
                   never marked done; nothing in it is graded. */}
               <MenuCard
                 tone="naermynd"
-                icon="🔬"
                 title="Nærmynd"
                 subtitle="Sjáðu blýnítrat og kalíumjoðíð jón fyrir jón: gult botnfall myndast og meðjónirnar standa í stað."
                 data-phase-card="naermynd"
                 onClick={() => setScreen('naermynd')}
               />
 
-              {PHASES.map((phase, index) => (
+              {PHASES.map((phase) => (
                 <MenuCard
                   key={phase.id}
-                  tone={(index + 1) as MenuCardTone}
+                  tone={phase.tone}
                   icon={phase.icon}
                   title={`${phase.number}. ${phase.name}`}
                   subtitle={phase.description}
@@ -198,8 +207,7 @@ function App() {
                   with no label, told apart by what precipitates. */}
               <MenuCard
                 tone="aefing"
-                eyebrow="Æfing"
-                icon="🧪"
+                icon="❓"
                 title={GLOSIN_TITLE}
                 subtitle="Ómerkt glös og merktar lausnir: finndu hvað er í hverju glasi."
                 result={sectionResult('glosin')}
@@ -211,7 +219,6 @@ function App() {
                   the four kinds of reaction in book ch04/m68710, recognition only. */}
               <MenuCard
                 tone="aefing"
-                eyebrow="Æfing"
                 icon="🧩"
                 title="Hvers konar hvarf?"
                 subtitle="Útfellingarhvarf, sýru-basa hvarf, redox-hvarf eða brunaefnahvarf"

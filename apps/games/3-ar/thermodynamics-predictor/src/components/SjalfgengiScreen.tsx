@@ -46,7 +46,7 @@ import {
 /**
  * "Gerist það af sjálfu sér?" — where ΔG comes from.
  *
- * The menu, Könnun and every level start from ΔG = ΔH − TΔS. Here the student arrives at it: six
+ * The menu, Kanna and every level start from ΔG = ΔH − TΔS. Here the student arrives at it: six
  * everyday processes show that heat alone does not decide what happens, four particles in two
  * boxes show what óreiða counts, and the ice in three rooms shows that it is the system and the
  * surroundings together that decide. A cold pack is then predicted from that rule, and the last

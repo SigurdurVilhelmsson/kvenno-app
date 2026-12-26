@@ -208,8 +208,7 @@ function App() {
                     draws unlike are measured alike) is the question vokmyndir answer there. */}
                 {level === 3 && (
                   <MenuCard
-                    tone="naermynd"
-                    icon="🔎"
+                    tone="kanna"
                     data-level-card="kanna"
                     onClick={() => setActiveLevel('kanna')}
                     title={KANNA_TITLE}
@@ -233,7 +232,6 @@ function App() {
             {/* The practice of Stig 3's formal charge: nothing else tells its formulas apart. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🧮"
               data-level-card="besta"
               onClick={() => setActiveLevel('besta')}

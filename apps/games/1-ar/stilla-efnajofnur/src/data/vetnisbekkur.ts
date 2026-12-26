@@ -13,6 +13,7 @@
  * of the glossary's and is a form the glossary guard refuses, so it is not printed here.
  */
 import { type BalanceResult, buildUnbalancedDiagnostic } from '../utils/balanceChecker';
+import { NOT_REDUCED, TASK } from '../utils/balanceWords';
 import {
   ACID_MOLARITY,
   type BalancedEquation,
@@ -207,8 +208,7 @@ export const items: BenchItem[] = [
   {
     id: 'jafna',
     kind: 'balance',
-    prompt:
-      'Í glasi A hvarfast magnesíum (á verkseðlinum: magníum) við saltsýru. Magnesíumklóríð og vetnisgas myndast. Stilltu efnajöfnuna.',
+    prompt: `Í glasi A hvarfast magnesíum (á verkseðlinum: magníum) við saltsýru. Magnesíumklóríð og vetnisgas myndast. ${TASK}`,
     equation: TUBE_A,
     lines: ['jafna'],
   },
@@ -325,8 +325,7 @@ export const items: BenchItem[] = [
     id: 'bruni',
     kind: 'balance',
     lab: 'eldspyta',
-    prompt:
-      'Vetnið brennur: það hvarfast við súrefni loftsins og vatn myndast. Stilltu efnajöfnuna.',
+    prompt: `Vetnið brennur: það hvarfast við súrefni loftsins og vatn myndast. ${TASK}`,
     equation: FLAME,
     lines: ['bruni'],
   },
@@ -430,6 +429,23 @@ export const PICTURE: Record<Stage, string> = {
   fog: 'Logandi eldspýta við opið á glasi C. Móða er innan á glerinu.',
 };
 
+/**
+ * What stands in the drawing, in words under it: a tube of thin lines holds nothing a student
+ * can name by sight. It never says what the question beside it asks.
+ */
+export const CAPTION: Partial<Record<Stage, string>> = {
+  empty: 'Glas A með tappa og slöngu, bikarglas með vatni og glas B.',
+  ready: 'Glas A: tómt. Glas B: fullt af vatni.',
+  strip: 'Glas A: magnesíum. Glas B: fullt af vatni.',
+  fizz: 'Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.',
+  less: 'Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.',
+  full: 'Glas A: magnesíum í saltsýru. Glas B: gas.',
+  lifted: 'Glas B er fullt af vetni. Droparnir á glerinu eru vatn.',
+  burnt: 'Droparnir á glerinu eru vatn.',
+  pair: 'Glas C er þurrt. Glas B er fullt af vetni og með vatnsdropa á glerinu.',
+  fog: 'Móða er innan á glasi C.',
+};
+
 // ------------------------------------------------------------------ Mæliblað
 
 export interface RecordLine {
@@ -493,21 +509,14 @@ export function choiceReason(item: ChoiceItem, picked: string | null, showAnswer
 }
 
 export const BALANCED = 'Efnajafnan er stillt.';
-export const NOT_REDUCED = 'Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum.';
 
 /**
- * What stands under the verdict of an equation: which atoms do not add up in the student's
- * own coefficients, and the right ones only once the second try is spent.
+ * What stands under the verdict of an equation: which atoms do not add up in the student's own
+ * coefficients. The screen prints the balanced equation after it once the second try is spent.
  */
-export function balanceReason(
-  item: BalanceItem,
-  result: BalanceResult,
-  showAnswer: boolean
-): string {
-  if (result.isBalanced && result.isReduced) return BALANCED;
-  const answer = showAnswer ? ` Réttir stuðlar eru: ${written(item.equation)}.` : '';
-  if (result.isBalanced) return `${NOT_REDUCED}${answer}`;
-  return `${buildUnbalancedDiagnostic(result.elements)}${answer}`;
+export function balanceReason(result: BalanceResult): string {
+  if (result.isBalanced) return result.isReduced ? BALANCED : NOT_REDUCED;
+  return buildUnbalancedDiagnostic(result.elements);
 }
 
 // -------------------------------------------------------------------- result

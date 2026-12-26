@@ -147,6 +147,26 @@ export function buildUnbalancedDiagnostic(elements: ElementCount[]): string {
 }
 
 /**
+ * What a coefficient does, shown on a compound of the student's own equation: `í 3NH₃ eru 3 N
+ * og 9 H`. The number is never the one the balanced equation has there, so the example does
+ * not give a coefficient away. It said 2H₂O until 2026-12-26, whatever the equation held.
+ */
+function multipliedExample(molecules: Molecule[]): string {
+  const compound =
+    molecules.find((m) => Object.values(m.elements).some((count) => count > 1) && isCompound(m)) ??
+    molecules.find(isCompound) ??
+    molecules[0];
+  const times = compound.coefficient === 2 ? 3 : 2;
+  const atoms = Object.entries(compound.elements).map(([el, count]) => `${count * times} ${el}`);
+  // A formula in Frá lýsingu til jöfnu ends on its state, `(aq)`.
+  const formula = compound.formula.replace(/\((?:s|l|g|aq)\)$/, '');
+  const list = atoms.length < 2 ? atoms[0] : `${atoms.slice(0, -1).join(', ')} og ${atoms.at(-1)}`;
+  return `í ${times}${formula} eru ${list}`;
+}
+
+const isCompound = (molecule: Molecule) => Object.keys(molecule.elements).length > 1;
+
+/**
  * Name the error a wrong coefficient set most likely comes from.
  *
  * `buildUnbalancedDiagnostic` says *what* does not add up; this says *why* it
@@ -181,10 +201,9 @@ export function diagnoseMisconception(
   // that you fix an equation by editing the formulas, so say what a coefficient
   // does before anything else.
   if (allCoeffs.every((c) => c === 1)) {
-    return (
-      'Stuðullinn framan við sameind margfaldar öll atóm í henni — 2H₂O er fjögur vetni og ' +
-      'tvö súrefni. Lágstöfunum (litlu tölunum) má aldrei breyta: þeir segja hvaða efni þetta er.'
-    );
+    return `Allir stuðlarnir eru enn 1. Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: ${multipliedExample(
+      [...products, ...reactants]
+    )}. Lágstöfunum (litlu tölunum) má aldrei breyta: þeir segja hvaða efni þetta er.`;
   }
 
   // Only one side has been touched, and the untouched side does need a
@@ -213,7 +232,7 @@ export function diagnoseMisconception(
   });
   if (unbalanced.length > 0 && spreadOut.length === unbalanced.length) {
     const names = spreadOut.map((e) => ELEMENT_NAMES_IS[e.element] ?? e.element).join(' og ');
-    return `${names} kemur fyrir í fleiri en einni sameind sömu megin. Teldu atómin í þeim öllum, ekki bara í þeirri sem þú ert að horfa á.`;
+    return `${names} kemur fyrir í fleiri en einu efni sömu megin. Teldu atómin í þeim öllum, ekki bara í því sem þú ert að horfa á.`;
   }
 
   // An element that only enters one side as a lone diatomic molecule can only

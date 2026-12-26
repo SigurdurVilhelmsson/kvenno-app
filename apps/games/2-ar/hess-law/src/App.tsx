@@ -77,7 +77,7 @@ const LEVELS: {
   {
     level: 1,
     mode: 'level1',
-    icon: '🔬',
+    icon: '↕️',
     title: LEVEL1_TITLE,
     subtitle: 'Orkubrautir og ΔH merki',
     description:
@@ -277,8 +277,7 @@ function App() {
           <div className="space-y-4 phone:space-y-3">
             {/* Kanna: system, surroundings and the sign of heat, before Stig 1 starts at ΔH. */}
             <MenuCard
-              tone="naermynd"
-              icon="🔎"
+              tone="kanna"
               data-level-card="kanna"
               onClick={() => setActiveLevel('kanna')}
               title={KANNA_TITLE}
@@ -305,7 +304,6 @@ function App() {
                 count shows on the card and counts toward nothing else. */}
             <MenuCard
               tone="aefing"
-              eyebrow="Æfing"
               icon="🌡️"
               data-level-card="varmi"
               onClick={() => setActiveLevel('varmi')}
@@ -321,8 +319,6 @@ function App() {
             {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
             <MenuCard
               tone="tilraun"
-              eyebrow="Tilraun"
-              icon="🧪"
               data-level-card="varmabekkur"
               onClick={() => setActiveLevel('varmabekkur')}
               title={VARMABEKKUR_TITLE}
@@ -339,8 +335,6 @@ function App() {
                 class worksheet: it goes one step past Tilraun 1. */}
             <MenuCard
               tone="tilraun"
-              eyebrow="Tilraun"
-              icon="🔀"
               data-level-card="tvaerleidir"
               onClick={() => setActiveLevel('tvaerleidir')}
               title={TVAER_LEIDIR_TITLE}

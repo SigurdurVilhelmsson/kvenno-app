@@ -232,7 +232,6 @@ function App() {
                 {/* The sketch comes first: Nærmynd and the levels all show the curve. */}
                 <MenuCard
                   tone="aefing"
-                  eyebrow="Æfing"
                   icon="✏️"
                   title={FERILL_TITLE}
                   subtitle="Skissa fyrst, svo átta spurningar"
@@ -244,7 +243,6 @@ function App() {
                 {/* Nærmynd: the Explore phase, before any level. Nothing is graded or stored. */}
                 <MenuCard
                   tone="naermynd"
-                  icon="🔬"
                   title="Nærmynd"
                   subtitle="Ediksýra títruð með NaOH, skref fyrir skref"
                   description="Sjáðu agnirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman: jafnvægi veikrar sýru, hálfjafngildispunkt og jafngildispunkt."
@@ -262,7 +260,7 @@ function App() {
                 />
                 <MenuCard
                   tone={2}
-                  icon="🧪"
+                  icon="💧"
                   title="Stig 2: Framkvæmd"
                   subtitle="Gagnvirk títrun í rannsóknarstofu"
                   description="Framkvæmdu títrun, veldu réttan litvísi og finndu jafngildispunkt. Byggðu upp færni í rannsóknarstofuvinnu."
@@ -295,8 +293,6 @@ function App() {
                 {/* The class's lab, Tilraun 4: last, since it uses what the levels teach. */}
                 <MenuCard
                   tone="tilraun"
-                  eyebrow="Tilraun"
-                  icon="⚗️"
                   title={EDIKSYRUBEKKUR_TITLE}
                   subtitle="Verkleg æfing: Títrun ediksýru með NaOH"
                   description="Æfðu þig fyrir tilraunina: búðu til NaOH-lausnina, títraðu ediksýru með litvísi og með pH-mæli og lestu jafngildispunktinn og pKₐ af ferlinum."

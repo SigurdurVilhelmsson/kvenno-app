@@ -435,7 +435,7 @@ describe('the menu', () => {
       localStorage.clear();
       scrollTo.mockClear();
       render(<App />);
-      press(/Kanna/);
+      press(/1\. Kanna/);
       // At every width: a menu is taller than a laptop screen.
       expect(scrollTo, width).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
       expect(focused()?.tagName, width).toBe('H1');
@@ -444,7 +444,7 @@ describe('the menu', () => {
       press(/Til baka/);
       expect(focused()?.getAttribute('data-phase-card'), width).toBe('kanna');
 
-      press(/Kanna/);
+      press(/1\. Kanna/);
       fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });
       later();
       // "Áfram" opens Skilja; back on the menu, Skilja is next.
@@ -459,7 +459,14 @@ describe('the menu', () => {
   it('shows the game’s header on the menu only: a section has its own bar', () => {
     render(<App />);
     expect(document.querySelector('header')).toBeTruthy();
-    for (const phase of [/Hvenær myndast botnfall/, /Nærmynd/, /Kanna/, /Skilja/, /Æfa/, /Beita/]) {
+    for (const phase of [
+      /Hvenær myndast botnfall/,
+      /Nærmynd/,
+      /1\. Kanna/,
+      /Skilja/,
+      /Æfa/,
+      /Beita/,
+    ]) {
       press(phase);
       expect(document.querySelector('header'), String(phase)).toBeNull();
       expect(screen.getAllByRole('heading', { level: 1 }), String(phase)).toHaveLength(1);

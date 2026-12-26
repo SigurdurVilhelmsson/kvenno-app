@@ -24,6 +24,7 @@ import {
 
 import {
   AT,
+  CAPTION,
   LABS,
   PICTURE,
   PREDICTION,
@@ -47,8 +48,11 @@ import {
   type Stage,
 } from '../data/vetnisbekkur';
 import { checkBalance } from '../utils/balanceChecker';
+import { STATE_KEY } from '../utils/balanceWords';
+import { written } from '../utils/vetnisbekkur';
 import { AtomCounter } from './AtomCounter';
 import { EquationEditor } from './EquationEditor';
+import { RightEquation } from './RightEquation';
 import { PairView, SeriesRow, SetupView, Tools, TubeView } from './VetnisbekkurViews';
 
 /** The page behind this section, as behind the game's other practices. */
@@ -84,6 +88,23 @@ const SETUP: Partial<
 };
 
 function Picture({ stage }: { stage: Stage }) {
+  return (
+    <div>
+      <Drawing stage={stage} />
+      {CAPTION[stage] && (
+        // A phone under 600 px tall has no room for the line; the picture's label says the same.
+        <p
+          className="mt-1 text-center text-xs text-warm-600 [@media(max-width:639.98px)_and_(max-height:600px)]:hidden"
+          data-picture-caption
+        >
+          {CAPTION[stage]}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Drawing({ stage }: { stage: Stage }) {
   const setup = SETUP[stage];
   if (setup) return <SetupView {...setup} label={PICTURE[stage]} />;
   if (stage === 'lifted') return <TubeView name="B" wet label={PICTURE.lifted} />;
@@ -312,9 +333,12 @@ export function Vetnisbekkur({ onBack, onComplete }: Props) {
       ? choiceReason(item, picked, run.showAnswer)
       : item.kind === 'several'
         ? severalReason(item, marked, run.showAnswer)
-        : balance
-          ? balanceReason(item, balance, run.showAnswer)
-          : '';
+        : balance && (
+            <>
+              {balanceReason(balance)}
+              {run.showAnswer && <RightEquation equation={written(item.equation)} />}
+            </>
+          );
 
   const feedback = answered && (
     <div ref={feedbackRef} role="group" tabIndex={-1} aria-label="Niðurstaða">
@@ -350,14 +374,20 @@ export function Vetnisbekkur({ onBack, onComplete }: Props) {
     if (bySight) return seen[bySight.after];
     return items.some((other) => other.lines.includes(line) && resolved(other.id));
   };
+  // The line marked is the one being written now: while the lab's acts run, the line they fill.
+  const actsFill = SEEN.find((entry) => entry.after === item.lab && !seen[entry.after])?.line;
+  const writing: LineId[] = actsFill ? [actsFill] : item.lines;
   const recordRows: LabRecordRow[] = RECORD.map(({ key, label, value }) => ({
     key,
     label,
-    current: item.lines.includes(key),
+    current: writing.includes(key),
     cells: { skrad: isWritten(key) ? <EquationText equation={value} /> : null },
   }));
   const record = (
-    <LabRecord rowHeading="Lína" columns={[{ key: 'skrad', label: 'Skráð' }]} rows={recordRows} />
+    <div className="space-y-2">
+      <LabRecord rowHeading="Lína" columns={[{ key: 'skrad', label: 'Skráð' }]} rows={recordRows} />
+      {isWritten('jafna') && <p className="text-xs text-warm-600">{STATE_KEY}</p>}
+    </div>
   );
 
   const act = () => {

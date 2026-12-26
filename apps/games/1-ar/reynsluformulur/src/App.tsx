@@ -23,19 +23,27 @@ interface Progress {
   beitaTotal?: number;
 }
 
-const PHASES: { id: Screen; number: string; name: string; description: string; icon: string }[] = [
+const PHASES: {
+  id: Screen;
+  number: string;
+  name: string;
+  description: string;
+  tone: MenuCardTone;
+  icon?: string;
+}[] = [
   {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
     description: 'Massahlutfall og fjöldi atóma eru ekki sami hluturinn.',
-    icon: '🔍',
+    tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
     description: 'Fjórar súlur: prósenta → mól → hlutfall → lágstafur.',
+    tone: 2,
     icon: '💡',
   },
   {
@@ -43,6 +51,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '3',
     name: 'Æfa',
     description: 'Fylltu töfluna sjálf/ur, súlu fyrir súlu.',
+    tone: 3,
     icon: '✏️',
   },
   {
@@ -50,6 +59,7 @@ const PHASES: { id: Screen; number: string; name: string; description: string; i
     number: '4',
     name: 'Beita',
     description: 'Sameindaformúla úr mólmassa, og reynsluformúla úr brunaefnagreiningu.',
+    tone: 4,
     icon: '🎯',
   },
 ];
@@ -143,10 +153,10 @@ function App() {
             </p>
 
             <div className="space-y-4 phone:space-y-3">
-              {PHASES.map((phase, index) => (
+              {PHASES.map((phase) => (
                 <MenuCard
                   key={phase.id}
-                  tone={(index + 1) as MenuCardTone}
+                  tone={phase.tone}
                   icon={phase.icon}
                   title={`${phase.number}. ${phase.name}`}
                   subtitle={phase.description}

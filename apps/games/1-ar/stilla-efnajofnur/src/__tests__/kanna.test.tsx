@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { KannaScreen } from '../components/KannaScreen';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Kanna: three predictions and a bench, met before any rule is stated. A
@@ -110,7 +110,7 @@ describe('the whole of Kanna', () => {
     fireEvent.click(up()[2]);
     fireEvent.click(up()[2]); // 4 H₂O
     expect(forward().disabled).toBe(true);
-    expect(screen.getByRole('status').textContent).toMatch(/ekki lægstu heilu tölurnar/);
+    expect(screen.getByRole('status').textContent).toMatch(/ekki í lægstu heilu tölum/);
 
     const down = screen.getAllByRole('button', { name: /^Lækka stuðul/ });
     fireEvent.click(down[0]);

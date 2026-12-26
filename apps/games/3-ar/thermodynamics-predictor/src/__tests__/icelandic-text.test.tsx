@@ -59,7 +59,7 @@ const REPLACED: [string, string][] = [
   // A promise the game does not keep: Æfingarhamur has no hints.
   ['Ótakmarkaður tími, vísbendingar', 'Ótakmarkaður tími'],
   // One name for the crossover temperature on both screens (mobile-pass decision 110):
-  // Könnun said `þveragahitastig`, the game `Umbreytingarhitastig`.
+  // Kanna said `þveragahitastig`, the game `Umbreytingarhitastig`.
   ['þveragahitastig', 'umbreytingarhitastig'],
   // The graph's key and the English subscript (Siggi, 2026-12-25). `Tcross` is how a page's
   // text reads `T<sub>cross</sub>`.
@@ -73,12 +73,12 @@ const REPLACED: [string, string][] = [
  */
 const GONE = ['Byrja æfingarhamur', 'Byrja æfingarham', 'Æfingarhamur'];
 
-/** Everything a student can read: the menu, Könnun, and one problem of each pattern of signs. */
+/** Everything a student can read: the menu, Kanna, and one problem of each pattern of signs. */
 function everyScreen(): string {
   const seen: string[] = [];
   const { container } = render(<App />);
   seen.push(container.textContent ?? '');
-  press(container, /Könnun/);
+  press(container, /ΔG breytist með hitastigi/);
   seen.push(container.textContent ?? '');
   fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: '900' } });
   seen.push(container.textContent ?? '');

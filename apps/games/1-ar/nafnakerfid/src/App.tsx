@@ -162,9 +162,7 @@ function App() {
 
         <div className="space-y-4 phone:space-y-3">
           <MenuCard
-            tone="naermynd"
-            eyebrow="Kanna"
-            icon="🧲"
+            tone="kanna"
             data-level-card="pusl"
             onClick={() => setScreen('pusl')}
             title={JONAPUSL_TITLE}
@@ -188,7 +186,6 @@ function App() {
               apart so the levels stay three. */}
           <MenuCard
             tone="aefing"
-            eyebrow="Æfing"
             icon="⚖️"
             data-level-card="formula"
             onClick={() => setScreen('formula')}

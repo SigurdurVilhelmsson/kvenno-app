@@ -38,15 +38,19 @@ Top to bottom, always in this order:
 1. `Header variant="game"` with the game's one name.
 2. One sentence on what the game is for.
 3. The cards, all `MenuCard`, in this order and these colours:
-   - the explore step or Nærmynd: `tone="naermynd"` (amber);
+   - the explore step, `tone="kanna"`, and Nærmynd, `tone="naermynd"`, both amber;
    - the sections, in teaching order: `tone={1}` to `{4}` (blue, green, purple, orange). A game
      keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
-   - practice beside the sections: `tone="aefing"`, with the eyebrow `Æfing`. A practice stands
+   - practice beside the sections: `tone="aefing"`. A practice stands
      directly after the section it exercises, not last on the menu (Siggi, 2026-12-24: Lengsta
      keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught). A
      practice the sections themselves build on stands before the first of them: Sýrur, basar og
      pH in Sýrufastinn, between Nærmynd and Kanna, and it is not numbered among them;
-   - a virtual experiment tied to a class lab: `tone="tilraun"`, with the eyebrow `Tilraun`.
+   - a virtual experiment tied to a class lab: `tone="tilraun"`.
+
+   The word and the icon of the four kinds are `MenuCard`'s own: the table under
+   [What means what](#what-means-what) says what each stands for.
+
 4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
    (`MoreGamesLink`), to the year's list of games. A game that another year's list carries too
    (`2-ar/rafeindabygging`, opened from Year 1's list with `?ar=1`) leads back to the list the
@@ -454,29 +458,29 @@ card shows `Lokið` for a run saved over eighteen questions, until the next run.
 
 One word for one job, in every game.
 
-| Job                                   | Word                                 |
-| ------------------------------------- | ------------------------------------ |
-| Commit an answer                      | `Athuga`                             |
-| Try the same item again               | `Reyna aftur`                        |
-| The verdict                           | `Rétt!` / `Rangt`                    |
-| Go to the next item                   | `Næsta`                              |
-| Leave the last item                   | `Sjá niðurstöður`                    |
-| Ask for a hint                        | `Vísbending`                         |
-| Leave a section                       | `← Til baka`                         |
-| Leave the game for the list of games  | `Fleiri leikir`                      |
-| Leave a result                        | `Til baka í valmynd`                 |
-| Run a section again                   | `Æfa aftur`                          |
-| Start practice after a teaching page  | `Byrja`                              |
-| Go on inside teaching or a prediction | `Áfram`                              |
-| Go back one scene in a Nærmynd        | `Fyrra skref`                        |
-| Run a view by itself, and stop it     | `Spila` / `Stöðva`                   |
-| Commit a prediction                   | `Sjá hvað gerist`                    |
-| A prediction that held, or did not    | `Spáin stóðst` / `Spáin stóðst ekki` |
-| The result                            | `N af M rétt`, or `Lokið`            |
-| The record on a lab bench             | `Mæliblað`                           |
-| Card eyebrows                         | `Æfing`, `Tilraun`                   |
-| Beyond the course                     | `Ítarefni`                           |
-| Open a section's Ítarefni items       | `Opna ítarefni`                      |
+| Job                                   | Word                                   |
+| ------------------------------------- | -------------------------------------- |
+| Commit an answer                      | `Athuga`                               |
+| Try the same item again               | `Reyna aftur`                          |
+| The verdict                           | `Rétt!` / `Rangt`                      |
+| Go to the next item                   | `Næsta`                                |
+| Leave the last item                   | `Sjá niðurstöður`                      |
+| Ask for a hint                        | `Vísbending`                           |
+| Leave a section                       | `← Til baka`                           |
+| Leave the game for the list of games  | `Fleiri leikir`                        |
+| Leave a result                        | `Til baka í valmynd`                   |
+| Run a section again                   | `Æfa aftur`                            |
+| Start practice after a teaching page  | `Byrja`                                |
+| Go on inside teaching or a prediction | `Áfram`                                |
+| Go back one scene in a Nærmynd        | `Fyrra skref`                          |
+| Run a view by itself, and stop it     | `Spila` / `Stöðva`                     |
+| Commit a prediction                   | `Sjá hvað gerist`                      |
+| A prediction that held, or did not    | `Spáin stóðst` / `Spáin stóðst ekki`   |
+| The result                            | `N af M rétt`, or `Lokið`              |
+| The record on a lab bench             | `Mæliblað`                             |
+| The kind of a card, over its title    | `Kanna`, `Nærmynd`, `Æfing`, `Tilraun` |
+| Beyond the course                     | `Ítarefni`                             |
+| Open a section's Ítarefni items       | `Opna ítarefni`                        |
 
 No label carries an arrow except `← Til baka`. No label names the thing it acts on (`Athuga`, not
 `Athuga svar`; `Næsta`, not `Næsta efnajafna`): the screen already says what the item is.
@@ -514,14 +518,98 @@ to the count.
 - Yellow is help and a second try: `Vísbending`, `Reyna aftur`.
 - Grey is a second way that is not help: `Æfa aftur`, `Fyrra skref`, a game's own `Sleppa`.
 - Green and red appear only in a verdict, through `FeedbackPanel`.
-- Blue panels are neutral information: a prediction's outcome, an instruction.
+- Blue panels are something to take in: the rule on an explanation page, a prediction's outcome,
+  where a screen being tried out stands.
 - Sky blue is something done with the hands at a bench (`LabAction`).
 - Menu colours follow position, as `MenuCard` sets them.
 - Grey on white with a grey border is the mark `Ítarefni`, on a card or beside a heading, and the
   button `Opna ítarefni` under a result.
 
+## What means what
+
+From the clarity review (Siggi, 2026-12-26: "Is the interface consistent so everything "means the
+same" in each game?"). A word, a colour, an icon or a sign has one meaning, the same in every game.
+The menus hold to it since that day. The colours inside the games are brought to it game by game,
+each with its own review; `docs/REVIEW-QUEUE.md` C84 says which are done.
+
+**The cards on a menu.** `MenuCard` carries the word and the icon, so a game cannot choose its own,
+and `ux-standard.test.ts` fails on a menu that writes 🔎, 🔬 or 🧪 itself.
+
+| Card                   | Icon                 | What it is                                                                                   |
+| ---------------------- | -------------------- | -------------------------------------------------------------------------------------------- |
+| `Kanna` (`kanna`)      | 🔎                   | The student tries things or predicts, and finds a rule. Nothing is counted: it ends `Lokið`. |
+| `Nærmynd` (`naermynd`) | 🔬                   | What the particles do, scene by scene. Not counted.                                          |
+| A numbered section     | one of its own topic | Taught and then practised, in the order the course takes it. Counted, `N af M rétt`.         |
+| `Æfing` (`aefing`)     | one of its own topic | Practice beside the sections. Counted.                                                       |
+| `Tilraun` (`tilraun`)  | 🧪                   | A lab the class does, with its worksheet's table. Counted.                                   |
+
+The kind stands as a word over the title, unless the title already says it. A card whose title is
+a question (`Gerist það af sjálfu sér?`) is a Kanna by what it does, not by its name.
+
+**The box on an explanation page** is `InfoBox`, and there are three:
+
+| Box       | Heading    | What stands in it                             |
+| --------- | ---------- | --------------------------------------------- |
+| No colour | its own    | Ordinary text, a worked example, an equation  |
+| Blue      | `Mundu`    | The rule to take away. One on a page, or two  |
+| Amber     | `Athugaðu` | An exception, or a mistake that is often made |
+
+Four boxes in four colours that mean nothing teach a student to look for a meaning. Green and red
+stay with the verdict, so a true sentence is never set in green. The one exception is a live check
+such as the count of atoms in Stilla efnajöfnur, which turns green when the two sides agree.
+
+**Particles and quantities.** A picture may use other colours for things not on this list, and says
+so in its key.
+
+| What                                  | Colour     |
+| ------------------------------------- | ---------- |
+| Hvarfefni                             | blue       |
+| Myndefni                              | green      |
+| Weak acid (HA)                        | blue       |
+| Its base (A⁻)                         | green      |
+| H⁺                                    | red        |
+| OH⁻                                   | purple     |
+| Meðjónir (Na⁺, Cl⁻)                   | grey, pale |
+| Oxun, and the anóða it happens at     | orange     |
+| Afoxun, and the katóða it happens at  | blue       |
+| Rafeind                               | blue       |
+| Róteind                               | red        |
+| Nifteind                              | grey       |
+| Heat given off (útvermið), arrow down | red        |
+| Heat taken in (innvermið), arrow up   | blue       |
+
+Oxun is never red and afoxun never green, since those two are the verdict's.
+
+**How things are written.**
+
+- A coefficient stands right before its formula, as the book writes it: `2H₂O`, not `2 H₂O`. A count
+  of atoms has a space: `4 H og 2 O`.
+- An answer that is an equation is printed as the equation, never as a list of its coefficients.
+- A quantity has its symbol and its unit the first time a screen shows it, and an axis has both.
+- `(s)`, `(l)`, `(g)` and `(aq)` have a key on the screen they first stand on.
+- Shorthand from code or from a teacher's notes (`ox# ↑`, `min(a, b)`, `vs`, `per`) is written out.
+
+## Five questions for every screen
+
+Asked of each screen in the clarity review, and of a new screen before it ships. Read it as a
+student does who has met only what comes before it.
+
+1. **Read cold.** Is it clear what this is, what to do and what it shows? Is every name, symbol and
+   abbreviation explained?
+2. **Pictures.** Are there axis names, units and a key? Does the picture agree with the text and
+   the numbers?
+3. **Controls.** Does the label say what the control does, and does pressing it change something
+   that matters?
+4. **Misunderstanding.** What wrong idea could a student take away?
+5. **Sameness.** Does each word, colour, icon and sign mean what the tables above say?
+
+The pictures alone, shown to somebody who has not read the code, answer the first one best.
+
 ## Checklist for a new or reworked screen
 
+- [ ] The five questions above are answered, and every control has been pressed.
+- [ ] Colours, icons and signs are the ones under What means what. A box on an explanation page is
+      an `InfoBox`.
 - [ ] Menu cards are `MenuCard`, in the order above.
 - [ ] A section or item the course does not teach carries `Ítarefni` (`extra`, `ExtraMark`), once
       Siggi has ruled that it is one. Marked items inside a counted section come last, behind its
@@ -578,7 +666,7 @@ to the count.
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Nærmynd, Kanna, Skilja, Æfa, Beita. |
-| `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Könnun, Formerki ΔS (the sign read from the moles of gas), the three levels, Keppnishamur, ΔG° og K. |
+| `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Kanna, Formerki ΔS (the sign read from the moles of gas), the three levels, Keppnishamur, ΔG° og K. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,
