@@ -3,37 +3,42 @@ import { type ReactNode, useState } from 'react';
 import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
-import { CupsView, LedgerView, SystemView } from './KannaViews';
 import { KANNA_STEPS, KANNA_SUMMARY, type KannaStep } from '../data/kanna';
+import { CupsView, LedgerCup, LedgerView, SystemView } from './KannaViews';
 
 export const KANNA_TITLE = 'Kanna';
 
-/** What the student sees once the prediction is in. */
-const OUTCOME: Record<KannaStep['id'], ReactNode> = {
-  handhitari: (
+/** The picture on each prediction: as it stands, and what happens once the prediction is in. */
+const PICTURE: Record<KannaStep['id'], (revealed: boolean) => ReactNode> = {
+  handhitari: (revealed) => (
     <SystemView
-      system="efnin í handhitaranum"
+      scene="handhitari"
+      system="efnin í pokanum"
       surroundings="höndin og loftið"
-      heat="out"
       note="q < 0: útvermið ferli"
+      revealed={revealed}
     />
   ),
-  bakstur: (
+  bakstur: (revealed) => (
     <SystemView
-      system="saltið og vatnið í pokanum"
+      scene="bakstur"
+      system="saltið og vatnið"
       surroundings="ökklinn og loftið"
-      heat="in"
       note="q > 0: innvermið ferli"
+      revealed={revealed}
     />
   ),
-  'tvo-glos': <CupsView when="after" />,
-  bokhald: <LedgerView />,
-  vir: <SystemView system="vírinn" surroundings="hendurnar" work="in" note="ΔU = q + w" />,
-};
-
-/** A picture that belongs to the set-up, where the question has a before. */
-const BEFORE: Partial<Record<KannaStep['id'], ReactNode>> = {
-  'tvo-glos': <CupsView when="before" />,
+  'tvo-glos': (revealed) => <CupsView revealed={revealed} />,
+  bokhald: (revealed) => <LedgerCup revealed={revealed} />,
+  vir: (revealed) => (
+    <SystemView
+      scene="vir"
+      system="vírinn"
+      surroundings="hendurnar"
+      note="ΔU = q + w"
+      revealed={revealed}
+    />
+  ),
 };
 
 interface Props {
@@ -77,19 +82,19 @@ export function KannaScreen({ onBack, onComplete }: Props) {
       <div ref={cardRef}>
         <PredictionStep
           key={step.id}
-          setup={
+          setup={(revealed) => (
             <>
-              <p className="text-sm text-warm-700">{step.setup}</p>
-              {BEFORE[step.id] && <div className="mt-2">{BEFORE[step.id]}</div>}
+              <p className="mb-2 text-sm text-warm-700">{step.setup}</p>
+              {PICTURE[step.id](revealed)}
             </>
-          }
+          )}
           question={step.question}
           options={step.options}
           outcome={step.outcome}
           explanation={step.explanation}
           onDone={advance}
         >
-          {OUTCOME[step.id]}
+          {step.id === 'bokhald' ? <LedgerView /> : null}
         </PredictionStep>
       </div>
     </div>

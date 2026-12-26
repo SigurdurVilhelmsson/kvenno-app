@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './level-play';
 import { KannaScreen } from '../components/KannaScreen';
 import { KANNA_STEPS, KANNA_SUMMARY } from '../data/kanna';
+import { clockPastNextGuard } from './level-play';
 
 /**
  * Kanna played through its real buttons: every prediction shows its outcome only once
@@ -24,7 +24,7 @@ function open() {
   return { container, page: within(container), onComplete, onBack };
 }
 
-const OUTCOME_VIEW = '[data-system-view], [data-cups="after"], [data-ledger]';
+const OUTCOME_VIEW = '[data-system-view="shown"], [data-cups="after"], [data-ledger]';
 
 /** Pick `label`, commit, and return whether the game said the prediction held. */
 function predict(page: ReturnType<typeof within>, label: string) {
@@ -67,24 +67,30 @@ describe('Kanna in Lögmál Hess', () => {
     expect(container.textContent).not.toMatch(/af \d+ rétt/);
   });
 
-  it('keeps both cups on screen, before and after, each named', () => {
+  it('shows both cups with their first reading, and the second once the prediction is in', () => {
     const { container, page } = open();
     for (const step of KANNA_STEPS.slice(0, 2)) {
       predict(page, step.options[0].label);
       fireEvent.click(page.getByRole('button', { name: 'Áfram' }));
     }
-    expect(container.querySelector('[data-cups="before"]')).not.toBeNull();
-    expect(container.querySelector('[data-cups="after"]')).toBeNull();
+    const read = () =>
+      Array.from(container.querySelectorAll('[data-cup-reading]')).map((el) => el.textContent);
+    // As much of the reactants in each cup, whatever the water.
+    const reactants = container.querySelectorAll('[data-particle="efni"]').length;
+    expect(reactants).toBe(12);
+    expect(read()).toEqual(['20,0 °C → ?', '20,0 °C → ?']);
     predict(page, KANNA_STEPS[2].options[0].label);
+    expect(read()).toEqual(['20,0 °C → 30,0 °C', '20,0 °C → 25,0 °C']);
+  });
 
-    const read = (when: string) =>
-      Array.from(container.querySelectorAll(`[data-cups="${when}"] [data-cup-reading]`)).map(
-        (el) => el.textContent
-      );
-    expect(read('before')).toEqual(['20,0 °C', '20,0 °C']);
-    expect(read('after')).toEqual(['30,0 °C', '25,0 °C']);
-    expect(page.getByText('Fyrir hvarfið')).toBeTruthy();
-    expect(page.getByText('Eftir hvarfið')).toBeTruthy();
+  it('names the system and its surroundings before the prediction, and says what is asked', () => {
+    const { container } = open();
+    const label = container.querySelector('[data-system-view] svg')?.getAttribute('aria-label');
+    expect(label).toContain('Kerfi: efnin í pokanum.');
+    expect(label).toContain('Umhverfi: höndin og loftið.');
+    expect(label).toContain('það sem spurt er um');
+    expect(container.querySelector('[data-flow]')).toBeNull();
+    expect(container.querySelector('[data-note]')).toBeNull();
   });
 
   it('draws the heat leaving the system for the hand warmer and entering it for the cold pack', () => {

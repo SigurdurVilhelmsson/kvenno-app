@@ -132,6 +132,46 @@ const STATIONS: Record<RunId, Station> = {
 /** All of it in one beaker, once the two are together. */
 const FULL = 100 + ACID.millilitres;
 
+/**
+ * The three reactions in their beakers: how much solution there is to warm in each, and by how
+ * much it warmed. Hvarf 3 stays a question here: its reading comes with the thermometer, after.
+ */
+function ThreeWarmings() {
+  const size = 'w-full max-w-[7rem] phone:max-w-[5.5rem]';
+  return (
+    <div className="grid grid-cols-3 gap-2" data-three-warmings>
+      <BeakerView
+        water
+        temp={FIRST.endTemp}
+        tone="warm"
+        caption="Hvarf 1"
+        reading={`+${degrees(FIRST.deltaT)} °C`}
+        holds="lausn"
+        size={size}
+      />
+      <BeakerView
+        water
+        temp={endTemp(RUN2)}
+        tone="warm"
+        caption="Hvarf 2"
+        reading={`+${degrees(deltaT(RUN2))} °C`}
+        volume={FULL}
+        holds="lausn"
+        size={size}
+      />
+      <BeakerView
+        water
+        temp={null}
+        asked
+        caption="Hvarf 3"
+        volume={FULL}
+        holds="lausn"
+        size={size}
+      />
+    </div>
+  );
+}
+
 const RECORD_COLUMNS = [
   { key: 'bikar', label: 'Massi bikars (g)' },
   { key: 'lausn', label: 'Massi lausnar (g)' },
@@ -352,30 +392,36 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
           outcome={predicting.outcome}
           explanation={predicting.explanation}
           onDone={() => setPredicted((p) => ({ ...p, [predicting.id]: true }))}
+          setup={(revealed) =>
+            predicting.id === 'blondun' ? (
+              // Before and after, both on screen and each named. No numbers: the
+              // readings come with the next item.
+              <div className="grid grid-cols-2 gap-2" data-before-after>
+                <BeakerView
+                  water
+                  temp={Number(RUN2.startTemp.replace(',', '.'))}
+                  caption="Fyrir"
+                  volume={STATIONS.hvarf2.millilitres}
+                  holds={STATIONS.hvarf2.holds}
+                  size="w-full max-w-[9rem] phone:max-w-[7rem]"
+                />
+                <BeakerView
+                  water
+                  temp={endTemp(RUN2)}
+                  tone={revealed ? 'warm' : 'room'}
+                  asked={!revealed}
+                  caption="Eftir"
+                  volume={FULL}
+                  holds="lausn"
+                  size="w-full max-w-[9rem] phone:max-w-[7rem]"
+                />
+              </div>
+            ) : (
+              <ThreeWarmings />
+            )
+          }
         >
-          {predicting.id === 'blondun' ? (
-            // Before and after, both on screen and each named. No numbers: the
-            // readings come with the next item.
-            <div className="grid grid-cols-2 gap-2" data-before-after>
-              <BeakerView
-                water
-                temp={Number(RUN2.startTemp.replace(',', '.'))}
-                caption="Fyrir"
-                volume={STATIONS.hvarf2.millilitres}
-                holds={STATIONS.hvarf2.holds}
-                size="w-full max-w-[8rem]"
-              />
-              <BeakerView
-                water
-                temp={endTemp(RUN2)}
-                tone="warm"
-                caption="Eftir"
-                volume={FULL}
-                holds="lausn"
-                size="w-full max-w-[8rem]"
-              />
-            </div>
-          ) : (
+          {predicting.id === 'blondun' ? null : (
             <WarmingBars sum={addedWarmings()} direct={deltaT(RUN3)} />
           )}
         </PredictionStep>

@@ -258,11 +258,11 @@ describe('Tvær leiðir on screen', () => {
     expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
     expect(screen.queryByText('Rangt')).toBeNull();
     // Before and after, with more in the beaker after and no reading on either.
-    const levels = [...document.querySelectorAll('[data-before-after] [data-liquid]')].map(
-      (liquid) => Number(liquid.getAttribute('y'))
+    const volumes = [...document.querySelectorAll('[data-before-after] [data-beaker]')].map(
+      (beaker) => Number(beaker.getAttribute('data-millilitres'))
     );
-    expect(levels).toHaveLength(2);
-    expect(levels[1]).toBeLessThan(levels[0]);
+    expect(volumes).toHaveLength(2);
+    expect(volumes[1]).toBeGreaterThan(volumes[0]);
     expect(page()).not.toContain(degrees(endTemp(run2)));
     press('Áfram');
 
