@@ -6,14 +6,16 @@ import { describe, it, expect, vi } from 'vitest';
 import { App } from '../App';
 import { PAGES } from '../components/Sheet';
 import { categories, getCategoryById } from '../data';
+import { ARASAAC_CREDIT } from '../data/myndir';
 import { Home } from '../pages/Home';
 
 // The site shows drafts to everyone while `DROG_BIRT` is on (src/birting.ts); these tests hold
 // what it does once the switch is off again. `drog-live.test.tsx` holds the live behaviour.
 vi.mock('../birting', () => ({ DROG_BIRT: false }));
 
-// Mock shared components to avoid pulling in heavy dependency chains (react-three/fiber)
-vi.mock('@kvenno/shared/components', () => ({
+// The page's frame is mocked; the rest (the tiles' light colours) is the real thing.
+vi.mock('@kvenno/shared/components', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   Header: ({ title, activeTrack }: { title?: string; activeTrack?: string }) => (
     <header data-testid="header">
       <a href="/">{title || 'Námsvefur Kvennó'}</a>
@@ -89,80 +91,67 @@ describe('Islenskubraut Home page', () => {
     }
   });
 
-  it('renders the Dyr category card', () => {
+  it('says on each card what it covers', () => {
     renderWithRouter(<Home />);
 
-    expect(screen.getByText('Dýr')).toBeDefined();
-    expect(screen.getByText('Orðaforði um dýr — gæludýr, villt dýr og húsdýr')).toBeDefined();
+    expect(screen.getByRole('link', { name: /Dýr.*Gæludýr, villt dýr og húsdýr/ })).toBeDefined();
+    expect(screen.getByRole('link', { name: /Manneskja.*Útlit, starf og athafnir/ })).toBeDefined();
   });
 
-  it('renders the Matur og drykkur category card', () => {
-    renderWithRouter(<Home />);
+  it('shows three words of each card with their approved pictures', () => {
+    renderWithRouter(<Home />, ['/?drog']);
 
-    expect(screen.getByText('Matur og drykkur')).toBeDefined();
-  });
-
-  it('renders the Farartaeki category card', () => {
-    renderWithRouter(<Home />);
-
-    expect(screen.getByText('Farartæki')).toBeDefined();
-  });
-
-  it('renders the Manneskja category card', () => {
-    renderWithRouter(<Home />);
-
-    expect(screen.getByText('Manneskja')).toBeDefined();
-  });
-
-  it('renders the Stadir og byggingar category card', () => {
-    renderWithRouter(<Home />);
-
-    expect(screen.getByText('Staðir og byggingar')).toBeDefined();
-  });
-
-  it('renders the Fot og klaednadur category card', () => {
-    renderWithRouter(<Home />);
-
-    expect(screen.getByText('Föt og klæðnaður')).toBeDefined();
-  });
-
-  it('renders the hero heading', () => {
-    renderWithRouter(<Home />);
-
-    expect(screen.getByText('Kennsluspjöld fyrir íslenskukennslu')).toBeDefined();
-  });
-
-  it('renders the how-it-works section', () => {
-    renderWithRouter(<Home />);
-
-    expect(screen.getByText('Veldu flokk')).toBeDefined();
-    expect(screen.getByText('Veldu stig')).toBeDefined();
-    expect(screen.getByText('Hladdu niður')).toBeDefined();
-  });
-
-  it('renders category icons', () => {
-    renderWithRouter(<Home />);
-
-    for (const category of published) {
-      expect(screen.getByText(category.icon)).toBeDefined();
+    for (const category of categories) {
+      const card = screen.getByText(category.name).closest('a')!;
+      const pictures = [...card.querySelectorAll('img')].map((img) => img.getAttribute('src'));
+      expect(pictures, category.name).toHaveLength(3);
+      expect(new Set(pictures).size, category.name).toBe(3);
     }
   });
 
-  it('category cards link to correct spjald paths', () => {
+  it("carries ARASAAC's credit, since it shows its pictograms", () => {
     renderWithRouter(<Home />);
 
-    for (const category of published) {
-      const link = screen.getByText(category.name).closest('a');
-      expect(link).toBeDefined();
-      expect(link?.getAttribute('href')).toBe(`/spjald/${category.id}`);
-    }
+    expect(screen.getByText(ARASAAC_CREDIT)).toBeDefined();
   });
 
-  it('renders "Skoda spjald" text on every category card', () => {
+  it('renders the heading, and one line for teachers', () => {
     renderWithRouter(<Home />);
 
-    const viewLinks = screen.getAllByText('Skoða spjald');
-    expect(viewLinks).toHaveLength(6);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Lærðu orð og segðu frá');
+    expect(screen.getByText('Fyrir kennara:')).toBeDefined();
+  });
+
+  const hrefs = () =>
+    published.map((c) => screen.getByText(c.name).closest('a')?.getAttribute('href'));
+
+  it('opens every card at A1 until another level is chosen', () => {
+    renderWithRouter(<Home />);
+
+    expect(hrefs()).toEqual(published.map((c) => `/spjald/${c.id}?stig=A1`));
+  });
+
+  it('opens every card at the level chosen, and keeps it in the address', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Home />
+        <LocationProbe />
+      </MemoryRouter>
+    );
+    const level = (name: RegExp) =>
+      within(screen.getByRole('group', { name: 'Stig' })).getByRole('button', { name });
+    fireEvent.click(level(/^B1/));
+
+    expect(level(/^B1/).getAttribute('aria-pressed')).toBe('true');
+    expect(level(/^A1/).getAttribute('aria-pressed')).toBe('false');
+    expect(hrefs()).toEqual(published.map((c) => `/spjald/${c.id}?stig=B1`));
+    expect(screen.getByTestId('location').textContent).toBe('/?stig=B1');
+  });
+
+  it('falls back to A1 for a level that does not exist', () => {
+    renderWithRouter(<Home />, ['/?stig=C2']);
+
+    expect(hrefs()[0]).toBe('/spjald/dyr?stig=A1');
   });
 });
 
@@ -386,7 +375,7 @@ describe('Islenskubraut App routing', () => {
   it('renders Home page at root path', () => {
     renderWithRouter(<App />, ['/']);
 
-    expect(screen.getByText('Kennsluspjöld fyrir íslenskukennslu')).toBeDefined();
+    expect(screen.getByText('Lærðu orð og segðu frá')).toBeDefined();
   });
 
   it('renders the app header with title', () => {

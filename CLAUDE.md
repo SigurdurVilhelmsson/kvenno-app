@@ -13,7 +13,7 @@ pnpm monorepo with Vite + React + TypeScript + Tailwind CSS.
 ```
 kvenno-app/
 ├── apps/
-│   ├── landing/          # Landing page (track selector) + chemistry year hubs (React SPA)
+│   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
 │   └── games/            # 26 chemistry games (single-file HTML, except the 3 Three.js ones)
@@ -33,10 +33,11 @@ kvenno-app/
 ## URL Structure
 
 ```
-/                                      # Track selector (Efnafræði, Íslenskubraut, ...)
-/efnafraedi/                           # Chemistry track hub (year tiles)
-/efnafraedi/{1-ar,2-ar,3-ar,val,f-bekkir}/  # Year hubs
-/efnafraedi/{1-ar,2-ar,3-ar}/games/    # Games hub (landing SPA — the only link from a year hub to a game)
+/                                      # Front page: three chemistry years, seven Íslenskubraut cards
+/efnafraedi/                           # Chemistry page: each year and every game by name
+/efnafraedi/{1-ar,2-ar,3-ar}/          # Year page: the year's games as picture tiles
+/efnafraedi/{val,f-bekkir}/            # On their way — linked from nowhere
+/efnafraedi/{1-ar,2-ar,3-ar}/games/    # The same year page — the address the games link back to
 /efnafraedi/{year}/games/*.html        # Chemistry games
 /efnafraedi/{year}/lab-reports/        # Lab reports SPA (2-ar, 3-ar)
 /islenskubraut/                        # Íslenskubraut SPA (category grid)
@@ -200,26 +201,38 @@ Shared styles (`packages/shared/styles/`):
 
 **Note:** Íslenskubraut uses its own header/footer (different design from the shared components).
 
-## Track System
+## Landing Pages
 
-Tracks are defined data-driven in `apps/landing/src/config/tracks.ts`. Each track has:
+**Rebuilt 2026-12-26** (Siggi: "Suggest changes that make the pages and tiles more interesting and
+organized … Keep it "educational" while interesting for 15-18 year olds"). A game is two clicks from
+the front page, where it was four, and the tiles are drawn in the games' own shaded style. What each
+page holds is in `docs/KVENNO-STRUCTURE.md` sections 5 and 6.
 
-- `id`, `path`, `title`, `description`, `icon`
-- `isExternal: true` for separate SPAs (e.g., íslenskubraut)
-
-To add a new track: add entry to `tracks.ts`, create the app, update `build-all.mjs` and nginx config.
+- **`GamesHub.tsx` is the page of a year.** `/efnafraedi/<year>` and `/efnafraedi/<year>/games/` show
+  the same page. Keep the second address: every game's `Fleiri leikir` links to it.
+- **Every game has a drawing of its own** in `apps/landing/src/pictures/`, on a 240 by 160 sheet, by
+  `docs/drawing-style.md`. The ground's colour is the year's (`GROUNDS`), so a drawing never sets
+  one. `games-hub.test.tsx` fails on a game with no drawing.
+- **`lab: true` on a game's card** draws the mark `Tilraun`: the game holds the virtual form of a lab
+  the class does.
+- **The front page's Íslenskubraut cards** are in `apps/landing/src/config/islenskubraut.ts`, since that
+  app is built apart. `front-page-cards.test.ts` holds names, order, colours and pictures to its data
+  and refuses a picture nobody has approved. A page that shows ARASAAC's pictograms carries its credit,
+  the front page too.
+- **Nothing that does not work yet gets a tile.** The tiles for planned tools and the paused lab
+  reports are gone; one quiet line names what is on its way.
 
 ## Build Output (dist/)
 
 ```
 dist/
-├── index.html                         # Track selector SPA
+├── index.html                         # Front page SPA
 ├── assets/                            # Landing JS/CSS
 ├── media/                             # Favicons
 ├── efnafraedi/
-│   ├── index.html                     # Chemistry hub (SPA fallback)
+│   ├── index.html                     # Chemistry page (SPA fallback)
 │   ├── 1-ar/
-│   │   ├── index.html                 # Year 1 hub (SPA fallback)
+│   │   ├── index.html                 # Year 1 page (SPA fallback)
 │   │   └── games/*.html               # Self-contained games (~275-400 KB each)
 │   ├── 2-ar/
 │   │   ├── index.html
@@ -681,7 +694,7 @@ table.
 
 1. Create `apps/games/[year]/[game-name]/` following existing game pattern
 2. Add entry to `scripts/build-games.mjs` games array
-3. Add a game card to `yearGamesConfigs` in `apps/landing/src/pages/GamesHub.tsx` (title, description, and `slug` matching the build-games.mjs output name), at the place the course teaches it; year 1 lists its cards under its two courses. **Not `YearHub.tsx`** — that file holds only the three aggregate "Leikir og æfingar" links, so editing it leaves the new game unreachable.
+3. Add a game card to `yearGamesConfigs` in `apps/landing/src/pages/GamesHub.tsx` (title, description, and `slug` matching the build-games.mjs output name), at the place the course teaches it; year 1 lists its cards under its two courses. The number on a tile and the counts on the front page follow from the list. Give the game a drawing in `apps/landing/src/pictures/` (one shape or scene a student recognises the game by, listed in `PICTURES` in its `index.tsx`), and `lab: true` if it holds the class's lab
 4. Update the `Námsleiðin` chain string in every sibling game's `App.tsx` for that year (`src/components/MenuScreen.tsx` for gas-law-challenge and thermodynamics-predictor)
    and put the book chapter under the new game's own chain line, `Kafli N — Efnafræði 2e` (the
    Icelandic book's numbering, not Brown's; Siggi, 2026-11-15). `menu-cites-book.test.ts` holds
@@ -844,7 +857,7 @@ prompt builders and the two year-specific pages are gone.
 
 ### Adding a new track
 
-1. Add entry to `apps/landing/src/config/tracks.ts`
+1. Add a section to `apps/landing/src/pages/Home.tsx` and a tab to the shared `Header` and `BottomNav`
 2. Create app in `apps/[track-name]/`
 3. Add to `pnpm-workspace.yaml` and root `package.json` scripts
 4. Add build step to `scripts/build-all.mjs`

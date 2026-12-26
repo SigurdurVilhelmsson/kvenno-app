@@ -1,6 +1,10 @@
+import { useSearchParams } from 'react-router-dom';
+
 import { Container } from '@kvenno/shared/components';
 
 import { CategoryCard } from '../components/CategoryCard';
+import { LEVELS } from '../components/LevelSelector';
+import { ArasaacCredit } from '../components/Pictogram';
 import { categories } from '../data';
 import { useDrog } from '../drog';
 
@@ -10,51 +14,65 @@ export function Home() {
   // (`DROG_BIRT`) it is on the grid for everyone.
   const { show } = useDrog();
   const shown = categories.filter((c) => !c.draft || show);
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('stig');
+  const level = LEVELS.find((l) => l.value === asked)?.value ?? 'A1';
+  const choose = (next: string) =>
+    setParams(
+      (now) => {
+        const after = new URLSearchParams(now);
+        after.set('stig', next);
+        return after;
+      },
+      { replace: true }
+    );
+
   return (
-    <Container className="py-10 sm:py-16">
-      {/* Hero section */}
-      <div className="text-center mb-12">
-        <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-warm-900 mb-4">
-          Kennsluspjöld fyrir íslenskukennslu
-        </h1>
-        <p className="text-lg sm:text-xl text-warm-600 max-w-2xl mx-auto leading-relaxed">
-          Veldu efnisflokk og erfiðleikastig til að búa til prentvæn spjöld sem styðja nemendur í að
-          lýsa myndum munnlega á íslensku.
-        </p>
-      </div>
-
-      {/* How it works */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-14">
-        <div className="text-center p-4">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-warm-900 text-white text-sm font-bold mb-3">
-            1
-          </div>
-          <p className="font-semibold text-warm-900 mb-1">Veldu flokk</p>
-          <p className="text-sm text-warm-500">Dýr, matur, farartæki og fleira</p>
+    <Container className="pt-6 md:pt-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-8">
+        <div>
+          <h1 className="font-heading text-3xl md:text-4xl font-bold text-warm-900">
+            Lærðu orð og segðu frá
+          </h1>
+          <p className="mt-1 text-warm-600 md:text-lg">
+            Veldu stig og spjald. Hlustaðu, segðu setningar og skrifaðu.
+          </p>
         </div>
-        <div className="text-center p-4">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-warm-900 text-white text-sm font-bold mb-3">
-            2
-          </div>
-          <p className="font-semibold text-warm-900 mb-1">Veldu stig</p>
-          <p className="text-sm text-warm-500">A1 byrjandi, A2 grunnþekking, B1 miðstig</p>
-        </div>
-        <div className="text-center p-4">
-          <div className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-warm-900 text-white text-sm font-bold mb-3">
-            3
-          </div>
-          <p className="font-semibold text-warm-900 mb-1">Hladdu niður</p>
-          <p className="text-sm text-warm-500">Fáðu PDF til að prenta og plasta</p>
+        <div
+          role="group"
+          aria-label="Stig"
+          className="flex w-full rounded-btn bg-warm-100 p-1 sm:w-auto"
+        >
+          {LEVELS.map(({ value, label, description }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={level === value}
+              onClick={() => choose(value)}
+              className={`min-h-12 flex-1 cursor-pointer rounded-md px-3 text-center leading-tight transition-colors sm:px-5 ${
+                level === value
+                  ? 'bg-white text-warm-900 shadow-sm'
+                  : 'text-warm-600 hover:text-warm-900'
+              }`}
+            >
+              <span className="block font-bold">{label}</span>
+              <span className="block text-xs">{description}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Category grid. Rows are added as needed and share one height, so a seventh
-          category starts a new row instead of overflowing a fixed three-by-two grid. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:auto-rows-fr gap-6">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-7 border-t border-warm-200 pt-5 sm:grid-cols-2 md:gap-y-9 md:pt-6 lg:grid-cols-4">
         {shown.map((category) => (
-          <CategoryCard key={category.id} category={category} />
+          <CategoryCard key={category.id} category={category} level={level} />
         ))}
       </div>
+
+      <p className="mt-10 border-t border-warm-200 pt-5 text-warm-600">
+        <strong className="font-semibold text-warm-800">Fyrir kennara:</strong> Með hverju spjaldi
+        fylgja blöð til að prenta: spjaldið sjálft, orðalisti, giskaleikur og ritunarverkefni.
+      </p>
+      <ArasaacCredit className="mt-4" />
     </Container>
   );
 }

@@ -8955,6 +8955,82 @@ with them, all drafts:
 - [ ] Millisameindakraftar's force comparison in Stig 1 moves real CH₄, HCl and H₂O molecules where
       it had plain dots, and has no emoji.
 
+### C83. The new front page, chemistry pages and tiles (2026-12-26)
+
+Siggi, 2026-12-26: "Review the overall design of the landing pages and tiles. Suggest changes that make
+the pages and tiles more interesting and organized. Use graphics where you find it appropriate and
+inviting. Stay away from flashy for flash's sake. Keep it "educational" while interesting for 15-18
+year olds." The proposal, each page beside the one it replaces:
+https://claude.ai/artifact/FNTJ79a4KSerwkf8vEyjuz. What the pages hold is in
+`docs/KVENNO-STRUCTURE.md` sections 5 and 6.
+
+**What is gone, and can come back**
+
+- [ ] The tiles for tools that are not made yet: AI Efnafræðikennari, Reiknitæki, the interactive
+      Lotukerfið, Efnahvörfur, Titrunarkúrfur, Sameindagerð and Litrófsgreining. Games
+      cover four of them by now (Lotukerfið, Stilla efnajöfnur, pH Títrun, VSEPR-rúmfræði).
+- [ ] The tiles for Valgreinar and F-bekkir, which led to empty pages. The addresses still answer.
+- [ ] The tile for the paused lab reports, now one line at the foot of years 2 and 3. It becomes a
+      link again when the pause ends (`apps/landing/src/pages/GamesHub.tsx`).
+
+**New Icelandic, drafted by Claude**
+
+- [ ] Front page: `Hvað ætlar þú að æfa?`, `Leikir og tilraunir í efnafræði, orð og myndir í íslensku.`,
+      `Allir leikir`, `Öll spjöld`, and a line for each year: `Atóm og tengi, mól og efnahvörf`,
+      `Orka, hraði og bygging sameinda`, `Gas, jafnvægi, sýrur og basar`.
+- [ ] Chemistry page: `Veldu ár, eða farðu beint í leik.`,
+      `Efni fyrir valgreinar og F-bekki er í vinnslu.`
+- [ ] Year pages: `Efnafræði, 1. ár`,
+      `Leikirnir standa í sömu röð og efnið er kennt. Merkið Tilraun er á leikjum þar sem þú getur æft verklega tilraun fyrir tímann.`,
+      the mark `Tilraun`, and `Tilraunaskýrslur: Yfirferð á skýrslum er í hléi.`
+- [ ] Íslenskubraut's front page: `Lærðu orð og segðu frá`,
+      `Veldu stig og spjald. Hlustaðu, segðu setningar og skrifaðu.`,
+      `Fyrir kennara: Með hverju spjaldi fylgja blöð til að prenta: spjaldið sjálft, orðalisti, giskaleikur og ritunarverkefni.`,
+      and what each card covers: `Gæludýr, villt dýr og húsdýr`, `Tegundir, bragð og undirbúningur`,
+      `Á landi, sjó og í lofti`, `Útlit, starf og athafnir`,
+      `Tegundir bygginga og hvað maður gerir þar`, `Tegundir, litir, efni og hvenær þau eru notuð`,
+      `Hlutir, staðir, fög og fyrirmæli`.
+
+**The line on each tile, 1. ár**
+
+- [ ] **Einingagreining:** `Breyttu milli eininga með umreikningsstuðlum`
+- [ ] **Lotukerfið:** `Byggðu atóm og finndu frumefnunum stað í töflunni`
+- [ ] **Nafnakerfið:** `Settu saman jónir og gefðu efnasamböndum nöfn`
+- [ ] **Stilla efnajöfnur:** `Hafðu jafnmörg atóm beggja vegna örvarinnar`
+- [ ] **Mólhugtakið:** `Teldu atóm með því að vigta þau`
+- [ ] **Reynsluformúlur:** `Finndu formúlu efnis út frá massa frumefnanna í því`
+- [ ] **Takmarkandi hvarfefni:** `Hvort hvarfefnið klárast fyrst, og hvað myndast mikið?`
+- [ ] **Útfellingarhvörf:** `Blandaðu lausnum og sjáðu hvenær botnfall myndast`
+- [ ] **Lausnir:** `Búðu til lausn með réttum mólstyrk og þynntu hana`
+- [ ] **Einingakeðjan:** `Finndu leiðina frá mælingu að svari`
+
+**The line on each tile, 2. ár**
+
+- [ ] **Lögmál Hess:** `Finndu vermisbreytingu efnahvarfs með því að leggja önnur saman`
+- [ ] **Lífræn nafnagift:** `Lestu nafn sameindar úr byggingu hennar`
+- [ ] **Hvarfhraði:** `Hvað ræður því hve hratt efnahvarf gengur?`
+- [ ] **Rafeindabygging:** `Skammtatölur, svigrúm og rafeindaskipan`
+- [ ] **Oxun og afoxun:** `Fylgdu rafeindunum frá einu efni til annars`
+- [ ] **Lewis-formúlur:** `Teiknaðu sameindir og sýndu hvar gildisrafeindirnar eru`
+- [ ] **VSEPR-rúmfræði:** `Spáðu fyrir um lögun sameinda og skoðaðu þær í þrívídd`
+- [ ] **Millisameindakraftar:** `Hvað heldur sameindum saman í vökva og föstu efni?`
+
+**The line on each tile, 3. ár**
+
+- [ ] **Gaslögmál:** `Þrýstingur, rúmmál og hitastig gass, og hvernig þau tengjast`
+- [ ] **Jafnvægisfastinn:** `Reiknaðu styrk efna við jafnvægi með Kc, Kp og ICE-töflum`
+- [ ] **Jafnvægisstjóri:** `Raskaðu jafnvægi og spáðu fyrir um hvert það hliðrast`
+- [ ] **Sýrufastinn:** `Hve stór hluti af veikri sýru klofnar í vatni?`
+- [ ] **Stuðpúðasmíði:** `Blandaðu lausn sem heldur pH nærri óbreyttu`
+- [ ] **pH Títrun:** `Finndu styrk sýru og lestu títrunarferilinn`
+- [ ] **Leysnijafnvægi:** `Hvenær er lausn mettuð, og hvað fellur út fyrst?`
+- [ ] **Varmafræði spámaður:** `Spáðu fyrir um hvaða efnahvörf eru sjálfgeng`
+
+**To check after the deploy**
+
+- [ ] The front page on a phone: the seven pictures from Íslenskubraut show, and a year's panel and a
+      card open what they say.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

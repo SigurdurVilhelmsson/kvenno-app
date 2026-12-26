@@ -1,0 +1,297 @@
+import {
+  Ball,
+  Beaker,
+  ConicalFlask,
+  Crystal,
+  GLASS_LINE,
+  Sediment,
+  Shadow,
+  SmallMolecule,
+  Thermometer,
+  Tube,
+  glare,
+  glass,
+  liquid,
+  matte,
+  metal,
+  paper,
+  scatter,
+} from '@kvenno/shared/components';
+
+import { Arrow, BENCH, INK, Text } from './bench';
+
+/** The pictures on the third year's tiles. */
+
+/** A gas under a weighted piston, and the gauge that reads its pressure. */
+export function Piston() {
+  const left = 34;
+  const right = 126;
+  const floor = BENCH + 2;
+  const top = 72;
+  const gauge = { x: 182, y: 78, r: 31 };
+  return (
+    <g>
+      <Shadow x={82} y={floor + 1} width={116} />
+      <rect x={left} y={22} width={right - left} height={floor - 22} fill={glass()} />
+      <rect x={left} y={top} width={right - left} height={floor - top} fill={liquid('#dfe3fb')} />
+      <path
+        d={`M${right} ${floor - 14} H${gauge.x} V${gauge.y + gauge.r - 2}`}
+        fill="none"
+        stroke="#7d8d98"
+        strokeWidth={7}
+        strokeLinejoin="round"
+      />
+      <rect x={76} y={12} width={8} height={50} fill={metal('#a3b1ba')} />
+      <rect x={52} y={34} width={56} height={26} rx={3} fill={matte('#43525d')} />
+      <rect
+        x={left + 1}
+        y={top - 12}
+        width={right - left - 2}
+        height={12}
+        rx={2}
+        fill={metal('#7d8d98')}
+      />
+      {scatter(15, { left: left + 10, right: right - 10, top: top + 9, bottom: floor - 9 }, 5).map(
+        (p, i) => (
+          <Ball key={i} x={p.x} y={p.y} r={5.4} color="#7c3aed" />
+        )
+      )}
+      <rect
+        x={left + 7}
+        y={30}
+        width={5}
+        height={floor - 48}
+        rx={2.5}
+        fill={glare()}
+        opacity={0.75}
+      />
+      <path
+        d={`M${left} 22 V${floor} H${right} V22`}
+        fill="none"
+        stroke={GLASS_LINE}
+        strokeWidth={3.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={gauge.x} cy={gauge.y} r={gauge.r + 5} fill={metal('#c08a3e')} />
+      <circle cx={gauge.x} cy={gauge.y} r={gauge.r} fill={paper('#ffffff')} stroke="#6b5023" />
+      {Array.from({ length: 9 }, (_, i) => {
+        const a = ((-130 + i * 32.5) * Math.PI) / 180;
+        return (
+          <path
+            key={i}
+            d={`M${gauge.x + 22 * Math.sin(a)} ${gauge.y - 22 * Math.cos(a)} L${gauge.x + 27 * Math.sin(a)} ${gauge.y - 27 * Math.cos(a)}`}
+            stroke={INK}
+            strokeWidth={i % 2 ? 1.2 : 2.2}
+          />
+        );
+      })}
+      <path
+        d={`M${gauge.x} ${gauge.y} L${gauge.x + 10} ${gauge.y - 19}`}
+        stroke="#d35a15"
+        strokeWidth={3.4}
+        strokeLinecap="round"
+      />
+      <circle cx={gauge.x} cy={gauge.y} r={4} fill="#d35a15" />
+    </g>
+  );
+}
+
+/** The equilibrium constant with the molecules themselves standing in it. */
+export function Fraction() {
+  return (
+    <g>
+      <Text x={46} y={94} size={44} weight={600}>
+        <tspan fontStyle="italic">K</tspan>
+      </Text>
+      <Text x={84} y={92} size={36} weight={500}>
+        =
+      </Text>
+      <path d="M108 80 H222" stroke={INK} strokeWidth={4} strokeLinecap="round" />
+      <SmallMolecule name="NO2" x={138} y={45} scale={2.5} />
+      <SmallMolecule name="NO2" x={192} y={45} scale={2.5} />
+      <SmallMolecule name="N2O4" x={165} y={117} scale={2.6} />
+    </g>
+  );
+}
+
+/** One equilibrium in three glasses, pushed one way and the other. */
+export function Shifted() {
+  const glasses = [
+    { x: 38, color: '#f6cf7a' },
+    { x: 104, color: '#e8792b' },
+    { x: 170, color: '#a61b1b' },
+  ];
+  return (
+    <g>
+      {glasses.map(({ x, color }) => (
+        <g key={x}>
+          <Shadow x={x + 17} y={BENCH + 4} width={40} />
+          <Tube x={x} y={24} width={32} height={114} level={56} color={color} />
+        </g>
+      ))}
+      {[87, 153].map((x) => (
+        <g key={x}>
+          <Arrow from={[x - 11, 86]} to={[x + 12, 86]} width={3} head={8} />
+          <Arrow from={[x + 11, 98]} to={[x - 12, 98]} width={3} head={8} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** A weak acid in water: most of it whole, one molecule in many split. */
+export function WeakAcid() {
+  const glass = { x: 44, y: 16, width: 152, height: 122 };
+  const whole = [
+    { x: 72, y: 66, turn: 10 },
+    { x: 118, y: 62, turn: 160 },
+    { x: 166, y: 74, turn: 60 },
+    { x: 70, y: 113, turn: 250 },
+    { x: 168, y: 116, turn: 200 },
+  ];
+  return (
+    <Beaker {...glass} level={38} color="#cfe6ee">
+      {whole.map((m) => (
+        <SmallMolecule key={`${m.x}-${m.y}`} name="CH3COOH" {...m} scale={1.35} />
+      ))}
+      <SmallMolecule name="CH3COO" x={112} y={112} turn={0} scale={1.35} />
+      <Ball x={137} y={97} r={8.5} color="#f36b22" text="+" textColor="#ffffff" textSize={16} />
+    </Beaker>
+  );
+}
+
+/** A solution that holds an acid and its base in equal parts, and the meter in it. */
+export function Buffer() {
+  const glass = { x: 26, y: 40, width: 104, height: 98 };
+  const places = scatter(12, { left: 38, right: 88, top: 76, bottom: 128 }, 4);
+  return (
+    <g>
+      <path d="M108 26 C108 6 150 4 172 40" fill="none" stroke="#3f4a52" strokeWidth={3.4} />
+      <Beaker {...glass} level={62} color="#cfe6ee">
+        {places.map((p, i) => (
+          <Ball key={i} x={p.x} y={p.y} r={7} color={i % 2 ? '#0d9488' : '#f0883e'} />
+        ))}
+        <rect
+          x={101}
+          y={22}
+          width={14}
+          height={86}
+          rx={6}
+          fill={metal('#e4e9ec')}
+          stroke="#8a969d"
+        />
+        <Ball x={108} y={108} r={7.5} color="#c9dde6" stroke="#8a969d" />
+      </Beaker>
+      <Shadow x={190} y={BENCH + 5} width={84} />
+      <rect x={152} y={40} width={74} height={98} rx={9} fill={matte('#4b5156')} />
+      <rect x={160} y={50} width={58} height={36} rx={3} fill="#e4f3c6" stroke="#2b3033" />
+      <text
+        x={189}
+        y={75}
+        textAnchor="middle"
+        fontSize={20}
+        fontWeight={700}
+        fontFamily="ui-monospace, monospace"
+        fill="#1c1917"
+      >
+        7,20
+      </text>
+      <Text x={189} y={105} size={15} fill="#ffffff">
+        pH
+      </Text>
+      {[172, 189, 206].map((x) => (
+        <circle key={x} cx={x} cy={121} r={5} fill="#aab4bb" />
+      ))}
+    </g>
+  );
+}
+
+/** A burette over a flask that has just turned. */
+export function Titration() {
+  const x = 128;
+  return (
+    <g>
+      <rect x={42} y={BENCH - 4} width={134} height={10} rx={3} fill={matte('#5c6b75')} />
+      <rect x={52} y={4} width={7} height={BENCH - 6} fill={metal('#94a3ad')} />
+      <rect x={52} y={24} width={x - 58} height={6} rx={2} fill={metal('#7d8d98', 'across')} />
+      <rect x={x - 9} y={-4} width={18} height={66} fill={glass()} />
+      <rect x={x - 9} y={12} width={18} height={50} fill={liquid('#c5e3ed')} />
+      {Array.from({ length: 11 }, (_, i) => (
+        <path
+          key={i}
+          d={`M${x - 9} ${6 + i * 5} h${i % 5 === 0 ? 9 : 5}`}
+          stroke={INK}
+          strokeWidth={i % 5 === 0 ? 1.3 : 0.8}
+        />
+      ))}
+      <path d={`M${x - 9} -4 V62 M${x + 9} -4 V62`} stroke={GLASS_LINE} strokeWidth={1.8} />
+      <rect x={x - 14} y={21} width={28} height={12} rx={3} fill={matte('#43525d')} />
+      <path
+        d={`M${x - 9} 62 L${x - 3} 69 V84 H${x + 3} V69 L${x + 9} 62 Z`}
+        fill={glass()}
+        stroke={GLASS_LINE}
+        strokeWidth={1.6}
+      />
+      <rect x={x - 11} y={66} width={22} height={6} rx={3} fill={metal('#d35a15', 'across')} />
+      <path d={`M${x} 87 q-4 6 0 8.5 q4 -2.5 0 -8.5 Z`} fill="#8fc7da" />
+      <ConicalFlask
+        cx={x}
+        y={80}
+        width={76}
+        height={58}
+        neck={24}
+        neckShare={0.26}
+        level={112}
+        color="#f2a0c4"
+      />
+    </g>
+  );
+}
+
+/** A solid that both dissolves and settles. */
+export function Dissolving() {
+  const glass = { x: 50, y: 20, width: 140, height: 118 };
+  const foot = glass.y + glass.height;
+  const silver = '#8d99a6';
+  const chloride = '#22a35a';
+  const ions = [
+    [66, 62],
+    [92, 56],
+    [120, 60],
+    [149, 55],
+    [174, 64],
+    [76, 88],
+    [120, 88],
+    [163, 88],
+  ];
+  return (
+    <Beaker {...glass} level={42} color="#cfe6ee">
+      <Sediment x={52} foot={foot - 2} width={136} height={25} color="#f1f0ea" />
+      {ions.map((p, i) => (
+        <Ball key={i} x={p[0]} y={p[1]} r={i % 2 ? 7.5 : 6.5} color={i % 2 ? chloride : silver} />
+      ))}
+      <Arrow from={[98, 110]} to={[98, 78]} color="#7c3aed" width={4.4} head={12} />
+      <Arrow from={[142, 78]} to={[142, 110]} color="#7c3aed" width={4.4} head={12} />
+    </Beaker>
+  );
+}
+
+/** Ice in a warm room. */
+export function Melting() {
+  return (
+    <g>
+      <Thermometer x={196} y={16} foot={BENCH + 4} width={15} share={0.62} />
+      <Shadow x={102} y={BENCH + 5} width={150} />
+      <path
+        d={`M24 ${BENCH + 2} q2 -12 34 -11 q50 -5 86 1 q34 2 34 9 q-2 9 -42 8 q-48 4 -84 0 q-28 0 -28 -7 Z`}
+        fill={liquid('#bfe3f0')}
+        stroke="#86bdd0"
+        strokeWidth={1}
+      />
+      <Crystal x={70} y={100} size={46} color="#c4e7f4" />
+      <Crystal x={122} y={103} size={40} color="#cdebf6" />
+      <Crystal x={94} y={58} size={40} color="#d3eef8" />
+    </g>
+  );
+}

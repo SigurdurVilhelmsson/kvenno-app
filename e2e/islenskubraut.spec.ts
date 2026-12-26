@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Islenskubraut — Category grid', () => {
   test('loads the category grid page', async ({ page }) => {
     await page.goto('/islenskubraut/');
-    await expect(page.locator('h1')).toContainText('Kennsluspjöld fyrir íslenskukennslu');
+    await expect(page.locator('h1')).toHaveText('Lærðu orð og segðu frá');
   });
 
   test('displays all 6 categories', async ({ page }) => {
@@ -21,11 +21,14 @@ test.describe('Islenskubraut — Category grid', () => {
     await expect(page.locator('text=Föt og klæðnaður').first()).toBeVisible();
   });
 
-  test('displays the "how it works" steps', async ({ page }) => {
+  test('opens the cards at the level chosen', async ({ page }) => {
     await page.goto('/islenskubraut/');
-    await expect(page.locator('text=Veldu flokk').first()).toBeVisible();
-    await expect(page.locator('text=Veldu stig').first()).toBeVisible();
-    await expect(page.locator('text=Hladdu niður').first()).toBeVisible();
+    await page.getByRole('group', { name: 'Stig' }).getByRole('button', { name: /^A2/ }).click();
+    await page.getByRole('link', { name: /Matur og drykkur/ }).click();
+    await page.waitForURL('**/islenskubraut/spjald/matur?stig=A2');
+    await expect(
+      page.getByRole('group', { name: 'Veldu erfiðleikastig' }).getByRole('button', { name: /^A2/ })
+    ).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('clicking a category navigates to card detail page', async ({ page }) => {
@@ -33,7 +36,7 @@ test.describe('Islenskubraut — Category grid', () => {
     // Click on the Dyr category card
     const dyrCard = page.locator('a', { hasText: 'Dýr' }).first();
     await dyrCard.click();
-    await page.waitForURL('**/islenskubraut/spjald/dyr');
+    await page.waitForURL('**/islenskubraut/spjald/dyr?stig=A1');
   });
 
   test('header shows site title and links islenskubraut track', async ({ page }) => {
@@ -85,7 +88,7 @@ test.describe('Islenskubraut — Teaching card page navigation', () => {
     await maturCard.click();
 
     // URL should match /islenskubraut/spjald/matur
-    await page.waitForURL('**/islenskubraut/spjald/matur');
+    await page.waitForURL('**/islenskubraut/spjald/matur?stig=A1');
 
     // Category name should be visible on the page
     await expect(page.locator('text=Matur og drykkur').first()).toBeVisible();
@@ -120,7 +123,7 @@ test.describe('Islenskubraut — Teaching card page navigation', () => {
     // Now navigate to a different category
     const manneskjaCard = page.locator('a', { hasText: 'Manneskja' }).first();
     await manneskjaCard.click();
-    await page.waitForURL('**/islenskubraut/spjald/manneskja');
+    await page.waitForURL('**/islenskubraut/spjald/manneskja?stig=A1');
     await expect(page.locator('text=Manneskja').first()).toBeVisible();
   });
 });

@@ -104,7 +104,8 @@ test.describe('Keyboard navigation - Chemistry hub', () => {
     const yearLabels = ['1. ár', '2. ár', '3. ár'];
     const foundLabels: string[] = [];
 
-    for (let i = 0; i < 20; i++) {
+    // Every game of a year is a link of its own between one year's tile and the next.
+    for (let i = 0; i < 40; i++) {
       await page.keyboard.press('Tab');
       const text = await page.locator(':focus').textContent();
       for (const label of yearLabels) {

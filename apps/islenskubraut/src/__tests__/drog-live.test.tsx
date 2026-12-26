@@ -25,7 +25,8 @@ vi.mock('../data/hljod', () => ({
     feldur: { file: 'c.mp3', approved: false, rejected: true },
   },
 }));
-vi.mock('@kvenno/shared/components', () => ({
+vi.mock('@kvenno/shared/components', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   Container: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
