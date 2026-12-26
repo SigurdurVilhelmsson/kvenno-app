@@ -8961,15 +8961,16 @@ Siggi, 2026-12-26: "Review the overall design of the landing pages and tiles. Su
 the pages and tiles more interesting and organized. Use graphics where you find it appropriate and
 inviting. Stay away from flashy for flash's sake. Keep it "educational" while interesting for 15-18
 year olds." The proposal, each page beside the one it replaces:
-https://claude.ai/artifact/FNTJ79a4KSerwkf8vEyjuz. What the pages hold is in
-`docs/KVENNO-STRUCTURE.md` sections 5 and 6.
+https://claude.ai/artifact/FNTJ79a4KSerwkf8vEyjuz. **Siggi chose "Build all of it" on 2026-12-26**
+(PR #330), over only the pictures, and over chemistry first with Íslenskubraut later. What the pages
+hold is in `docs/KVENNO-STRUCTURE.md` sections 5 and 6.
 
-**What is gone, and can come back**
+**What is gone with that choice, and can come back**
 
-- [ ] The tiles for tools that are not made yet: AI Efnafræðikennari, Reiknitæki, the interactive
+- [x] The tiles for tools that are not made yet: AI Efnafræðikennari, Reiknitæki, the interactive
       Lotukerfið, Efnahvörfur, Titrunarkúrfur, Sameindagerð and Litrófsgreining. Games
       cover four of them by now (Lotukerfið, Stilla efnajöfnur, pH Títrun, VSEPR-rúmfræði).
-- [ ] The tiles for Valgreinar and F-bekkir, which led to empty pages. The addresses still answer.
+- [x] The tiles for Valgreinar and F-bekkir, which led to empty pages. The addresses still answer.
 - [ ] The tile for the paused lab reports, now one line at the foot of years 2 and 3. It becomes a
       link again when the pause ends (`apps/landing/src/pages/GamesHub.tsx`).
 
