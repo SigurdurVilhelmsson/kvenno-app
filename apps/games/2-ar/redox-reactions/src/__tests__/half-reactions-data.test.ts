@@ -23,7 +23,6 @@ describe('half-reactions data integrity', () => {
       expect(p.multiplierOx).toBeGreaterThan(0);
       expect(p.multiplierRed).toBeGreaterThan(0);
       expect(p.finalEquation).toBeTruthy();
-      expect(p.hint).toBeTruthy();
     });
   });
 

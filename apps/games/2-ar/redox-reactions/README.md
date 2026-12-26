@@ -158,11 +158,12 @@ src/components/HalfReactionBalancer.tsx  explore panel: four half-reactions, fiv
 src/components/ElectrochemicalCell.tsx   explore panel: the running galvanic cell
 src/data/oxidation-numbers.ts            Stig 1's rules and 10 problems, each with its terms and charge
 src/data/redox-reactions.ts              Stig 2's 8 reactions and its four question types
-src/data/half-reactions.ts               Stig 3's 6 problems, multipliers and hints
+src/data/half-reactions.ts               Stig 3's 6 problems, multipliers and the free hints
 src/data/kerspenna.ts, naermynd-steps.tsx  Kerspenna's ten items; Nærmynd's five scenes
 src/engine/kerspenna.ts, naermynd.ts     every number those two show
 src/utils/slips.ts                       what a verdict says under Rangt, from the answer given
 src/utils/answers.ts                     normalizeSpecies, matchesSpecies, parseWholeNumber
+src/utils/step-answer.ts                 the answer to one step of Stig 3, in words
 src/utils/redox-balancing.ts             gcd, lcm, calculateMultipliers; imported only by its test
 src/__tests__/                           playthrough.tsx and next-guard-clock.ts are helpers;
                                          second-try, slips, right-count, app-complete,
@@ -311,26 +312,30 @@ prediction has been shown.
 **Fixed 2026-11-15** (Siggi extended `docs/REVIEW-QUEUE.md` C3 to Stig 1 and Stig 3, year-2
 audit). A right answer given with a hint open that states it is not counted, and the feedback
 says `Vísbendingin gaf svarið, svo svarið telst ekki með.` In Stig 1 that is the three hints that
-end `S þarf að vera +6`, `Mn … +7` and `N … +5` (`hintStatesAnswer`). In Stig 3 each problem lists
-the steps its hint states (`hintReveals` in `data/half-reactions.ts`): every step on four
-problems, all but identifying the species on the two whose hint names no species. Other hints
-change nothing. `right-count.test.tsx` plays each level with and without the hints. With the
-second try (2026-12-22) the rule is the same on either try, and the hint closes at each new step.
+end `S þarf að vera +6`, `Mn … +7` and `N … +5` (`hintStatesAnswer`). In Stig 3 it is the step's
+answer behind the free hint (below). Other hints change nothing. `right-count.test.tsx` plays each
+level with and without the hints. With the second try (2026-12-22) the rule is the same on either
+try, and the hint closes at each new step.
 
 **The button says so before it opens (2026-12-24)** (Siggi, decision card "Make all eleven").
 Where the hint states the answer its button reads `Sýna svarið` with `(svarið telst þá ekki
-með)` under it (the shared `HintButton` with `costs`), from the same `hintStatesAnswer` and
-`hintReveals` that decide the count. That is three of Stig 1's ten problems and 22 of Stig 3's
-24 steps.
+með)` under it (the shared `HintButton` with `costs`). That is three of Stig 1's ten problems, by
+the same `hintStatesAnswer` that decides the count, and every step of Stig 3.
 
 **Every step of Stig 3 has a free hint first (2026-12-25)** (Siggi, decision card "Make all ten";
 PR #319). `METHOD_HINTS` in `data/half-reactions.ts` has one sentence for each of the four kinds of
-step: what to compare, never a number from the problem. `Vísbending` opens it and costs nothing. On
-the 22 steps the problem's own hint answers, the button then becomes `Sýna svarið`, which opens
-that hint and keeps the step out of the count; on the other two the method is the only hint. The
-costly button stands where the free one stood, so it ignores a press within 400 ms
-(`useArmedSince`): the second tap of a double tap would have cost the count. The problem's hint
-still names the later steps' answers too, and those count (REVIEW-QUEUE C35).
+step: what to compare, never a number from the problem. `Vísbending` opens it and costs nothing,
+and the button then becomes `Sýna svarið`. That stands where the free one stood, so it ignores a
+press within 400 ms (`useArmedSince`): the second tap of a double tap would have cost the count.
+
+**`Sýna svarið` opens one step's answer (2026-12-26)** (Siggi, decision card "Accept all four"; PR
+#323). It opened one hint for the whole problem until then, so a student who opened it on step 2
+had read the answers of steps 3 and 4, and those still counted; two steps had no such button, since
+the hint did not state them. `stepAnswer` in `utils/step-answer.ts` is the answer to one step and
+nothing about the others, and a second wrong try prints the same lines. All 24 steps offer it, and a
+step answered with it open is not counted. `step-answer.test.ts` holds each answer to its own step.
+Where that answer writes a number in front (`2H⁺ afoxast`, `2Br⁻ oxast`), the field takes it so
+written: it marked `2H⁺` wrong before.
 
 **Fixed 2026-11-15** (year-2 audit, Phase 1). The galvanic cell's E° values come from the book's
 table in `packages/shared/data/electrode-potentials.ts` (appendix m68870), to two decimals. Iron

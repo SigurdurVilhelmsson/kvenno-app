@@ -7,6 +7,7 @@ import { METHOD_HINTS, problems as balancing, STEPS } from '../data/half-reactio
 import { KER_ITEMS } from '../data/kerspenna';
 import { problems as numbers } from '../data/oxidation-numbers';
 import { HINT_GAVE_ANSWER } from '../utils/answers';
+import { stepAnswer } from '../utils/step-answer';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL2_TOTAL,
@@ -109,39 +110,35 @@ describe('a hint', () => {
     );
   });
 
-  // Siggi, 2026-12-25: every step of Stig 3 has a free hint about its method, and the one that
-  // states the answer stands behind it. On the two steps it does not state there is nothing
-  // behind the free one.
-  it('Stig 3: the free hint opens first on every step, the one that states the answer behind it', () => {
+  /** Stig 3's item `i`: its problem, its step and the lines that state its answer. */
+  const level3Item = (i: number) => {
+    const problem = balancing[Math.floor(i / STEPS.length)];
+    const step = STEPS[i % STEPS.length];
+    return { problem, step, answer: stepAnswer(problem, step) };
+  };
+
+  // Siggi, 2026-12-25: every step of Stig 3 has a free hint about its method, and its answer
+  // stands behind it (2026-12-26: on all 24 steps, and that step's answer alone).
+  it("Stig 3: the free hint opens first on every step, that step's answer behind it", () => {
     const labels: (string | null | undefined)[][] = [];
     const hints: { method: boolean; answer: boolean }[] = [];
     playLevel3('correct', {
       before: (section) => {
-        const i = labels.length;
-        const problem = balancing[Math.floor(i / STEPS.length)];
+        const { step, answer } = level3Item(labels.length);
         const reads = () => section.container.textContent ?? '';
         const first = hintButton(section)?.textContent;
         openHint(section);
         hints.push({
-          method: reads().includes(METHOD_HINTS[STEPS[i % STEPS.length]]),
-          answer: reads().includes(problem.hint),
+          method: reads().includes(METHOD_HINTS[step]),
+          answer: answer.some((line) => reads().includes(line)),
         });
         labels.push([first, hintButton(section)?.textContent]);
       },
     });
-    expect(labels).toEqual(
-      Array.from({ length: LEVEL3_TOTAL }, (_, i) => [
-        'Vísbending',
-        balancing[Math.floor(i / STEPS.length)].hintReveals.includes(STEPS[i % STEPS.length])
-          ? COSTLY
-          : undefined,
-      ])
-    );
+    expect(labels).toEqual(Array.from({ length: LEVEL3_TOTAL }, () => ['Vísbending', COSTLY]));
     expect(hints).toEqual(
       Array.from({ length: LEVEL3_TOTAL }, () => ({ method: true, answer: false }))
     );
-    // Both kinds occur, so the comparison above is not one word all the way down.
-    expect(labels.filter(([, second]) => second === undefined)).toHaveLength(2);
   });
 
   it('Stig 3: the free hint changes nothing', () => {
@@ -156,21 +153,44 @@ describe('a hint', () => {
     for (const text of everyScreen(run)) expect(text).not.toContain(HINT_GAVE_ANSWER);
   });
 
-  // Steps run identify, write-ox, write-red, balance in each problem; `hintReveals` lists the
-  // steps whose answer the problem's hint states.
-  it('Stig 3: a step whose answer the open hint states is not counted', () => {
-    const revealed = (i: number) =>
-      balancing[Math.floor(i / STEPS.length)].hintReveals.includes(STEPS[i % STEPS.length]);
-    const counted = Array.from({ length: LEVEL3_TOTAL }, (_, i) => i).filter(
-      (i) => !revealed(i)
-    ).length;
-    expect(counted).toBeLessThan(LEVEL3_TOTAL);
+  it('Stig 3: a step answered with its answer open is not counted', () => {
     const run = playLevel3('correct', { before: openEveryHint });
-    expect(run).toMatchObject({ correct: counted, total: LEVEL3_TOTAL });
+    expect(run).toMatchObject({ correct: 0, total: LEVEL3_TOTAL });
     for (const [i, [only]] of run.verdicts.entries()) {
-      expect(only.includes(HINT_GAVE_ANSWER), `step ${i}`).toBe(revealed(i));
+      expect(only, `step ${i}`).toContain(HINT_GAVE_ANSWER);
     }
   });
+
+  // Until 2026-12-26 the button opened one hint for the whole problem: opened on step 2, it had
+  // given steps 3 and 4 away, and those counted.
+  it.each(STEPS)(
+    "Stig 3: the answer opened on '%s' costs that step and gives no later one",
+    (at) => {
+      const opened: string[] = [];
+      const run = playLevel3('correct', {
+        before: (section, i) => {
+          if (level3Item(i).step !== at) return;
+          openEveryHint(section);
+          opened.push(section.container.textContent ?? '');
+        },
+      });
+      expect(opened).toHaveLength(balancing.length);
+      opened.forEach((screen, p) => {
+        const { problem, answer } = level3Item(p * STEPS.length + STEPS.indexOf(at));
+        for (const line of answer) expect(screen).toContain(line);
+        for (const later of STEPS.slice(STEPS.indexOf(at) + 1)) {
+          for (const line of stepAnswer(problem, later)) {
+            // `Rétt svar: 2 e⁻` can be the answer to both halves: the line under it names which.
+            if (!answer.includes(line)) expect(screen, `${at}, ${later}`).not.toContain(line);
+          }
+        }
+      });
+      expect(run).toMatchObject({ correct: LEVEL3_TOTAL - balancing.length, total: LEVEL3_TOTAL });
+      for (const [i, [only]] of run.verdicts.entries()) {
+        expect(only.includes(HINT_GAVE_ANSWER), `step ${i}`).toBe(level3Item(i).step === at);
+      }
+    }
+  );
 
   it('Stig 3: without the hint every right step counts', () => {
     expect(playLevel3('correct').correct).toBe(LEVEL3_TOTAL);

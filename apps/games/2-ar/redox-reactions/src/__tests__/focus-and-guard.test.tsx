@@ -201,20 +201,20 @@ describe('Stig 3', () => {
     clock += 500;
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
 
-    // Step 2 of the first reaction, whose second hint states the electrons.
+    // Step 2 of the first reaction: behind the free hint stands the step's answer, 2 electrons.
     fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
     frame();
     expect(focused()?.textContent).toContain('Hver rafeind er −1');
     const costly = () => ui.getByRole('button', { name: /^Sýna svarið/ });
     clock += 150;
     fireEvent.click(costly());
-    expect(ui.queryByText(/margfaldarinn er 1/)).toBeNull();
+    expect(ui.queryByText('Rétt svar: 2 e⁻')).toBeNull();
 
     clock += 400;
     fireEvent.click(costly());
     frame();
     expect(focused()?.textContent).toContain('Hver rafeind er −1');
-    expect(focused()?.textContent).toContain('margfaldarinn er 1');
+    expect(focused()?.textContent).toContain('Rétt svar: 2 e⁻');
     expect(ui.queryByRole('button', { name: /^Sýna svarið/ })).toBeNull();
   });
 
