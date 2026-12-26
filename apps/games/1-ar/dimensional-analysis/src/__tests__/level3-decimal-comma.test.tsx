@@ -92,7 +92,7 @@ function screensOf(item: Level3Challenge): string[] {
 
   const send = () => {
     if (item.type === 'reverse') {
-      fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
+      fireEvent.click(view.getAllByRole('radio')[0]);
     } else if (item.type === 'derivation' && item.scientificNotation) {
       fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: '1' } });
       fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: '1' } });

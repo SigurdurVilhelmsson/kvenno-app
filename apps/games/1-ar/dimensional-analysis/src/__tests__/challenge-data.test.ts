@@ -228,11 +228,11 @@ describe('B17 — the efficiency items do not print the answer on the buttons', 
 
   it('settles which path was efficient in the worked solution instead', () => {
     // The block opens only once the answer is known: `level3-loop.test.tsx`
-    // plays a wrong first try and finds no "Skilvirkt" on screen.
+    // plays a wrong first try and finds no "Stysta leiðin" there.
     const start = source.indexOf('const solution = known ?');
     expect(start, 'the worked solution moved').toBeGreaterThan(-1);
     const solution = source.slice(start, source.indexOf('return (', start));
-    expect(solution).toMatch(/Skilvirkt/);
+    expect(solution).toMatch(/Stysta leiðin/);
     expect(solution).toMatch(/stepCount/);
   });
 
@@ -247,6 +247,28 @@ describe('B17 — the efficiency items do not print the answer on the buttons', 
           `${id}: a ${path.stepCount}-step path is marked efficient=${path.efficient}, fewest is ${fewest}`
         ).toBe(path.stepCount === fewest);
       }
+    }
+  );
+});
+
+/**
+ * One right choice in every item. L3-1 offered two routes that both work and accepted one of
+ * them, and L3-3 two paths of the same length (found 2026-12-26).
+ */
+describe('a choice has one right answer', () => {
+  it.each(level3Challenges.filter((c) => c.type === 'reverse').map((c) => [c.id, c] as const))(
+    '%s — one route works',
+    (_id, challenge) => {
+      if (challenge.type !== 'reverse') return;
+      expect(challenge.options.filter((o) => o.correct)).toHaveLength(1);
+    }
+  );
+
+  it.each(level3Challenges.filter((c) => c.type === 'efficiency').map((c) => [c.id, c] as const))(
+    '%s — one path is the shortest',
+    (_id, challenge) => {
+      if (challenge.type !== 'efficiency') return;
+      expect(challenge.possiblePaths.filter((p) => p.efficient)).toHaveLength(1);
     }
   );
 });

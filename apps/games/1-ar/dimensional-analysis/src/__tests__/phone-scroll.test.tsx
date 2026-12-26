@@ -186,7 +186,7 @@ describe('Stig 2', () => {
     press(button('Byrja'));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(screen.getByText(/Samhengi/)).toBeTruthy();
+    expect(screen.getByText(/Verkefni:/)).toBeTruthy();
   });
 
   it('does so at any width', () => {
@@ -222,7 +222,7 @@ describe('Stig 2', () => {
     press(button('Næsta'));
     expect(container.textContent).toContain(`2/${level2Problems.length}`);
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toMatch(/Samhengi/);
+    expect(focused()?.textContent).toMatch(/Verkefni:/);
   });
 
   it('returns focus to the value after Reyna aftur when the chain was right, and Enter there waits 400 ms', () => {
@@ -279,7 +279,7 @@ describe('the other levels', () => {
       const second = button('500 mL');
       second.focus();
       press(second);
-      expect(screen.getByText('Sömu einingarnar!')).toBeTruthy();
+      expect(screen.getByText('Sama einingin bæði uppi og niðri')).toBeTruthy();
     };
 
     wrongPair();

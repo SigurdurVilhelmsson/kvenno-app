@@ -345,6 +345,18 @@ data. Every prediction card has a picture that stops where its question starts:
   draws the line of sight from above and leaves open where it meets the scale; the outcome draws all
   three heights of the eye, each with its reading.
 
+## The clarity review (2026-12-26)
+
+Every screen was read by the five questions in `docs/game-ux-standard.md`; the new sentences are in
+`docs/REVIEW-QUEUE.md` C84. What not to undo:
+
+- **The balance in Stig 1** (`VolumeBalance.tsx`) goes down on the side of the fuller glass, and a
+  step the glass has no room for is grey. It tipped towards the empty glass before.
+  `volume-balance.test.tsx`.
+- **A choice in Stig 3 has one right answer.** L3-1 and L3-3 had two. `challenge-data.test.ts`.
+- **A chip in Stig 3 names one of the three kinds** the first page explains (`TYPE_LABELS`); the other
+  problems carry none.
+
 ## Open
 
 - **The drafted sentences and the choices made on the shared design** await Siggi:
@@ -359,8 +371,7 @@ default. HARVEST.md's line that significant figures are taught nowhere was overt
 
 Not recorded anywhere else; found while writing this file.
 
-- **Dead code.** `components/BalanceScale.tsx` and `components/UnitTile.tsx` have no importers.
-  `utils/unitConversion.ts` (from the removed prediction step) and `data/conversionFactors.ts` are
+- **Dead code.** `utils/unitConversion.ts` (from the removed prediction step) and `data/conversionFactors.ts` are
   reachable only through `utils/index.ts` and `data/index.ts`, which nothing imports.
 - **Stale comments.** `utils/grading.ts` and `thousands-dot.test.tsx` still call
   `dotReadAsDecimalNote` a draft awaiting Siggi's wording, settled 2026-10-23;

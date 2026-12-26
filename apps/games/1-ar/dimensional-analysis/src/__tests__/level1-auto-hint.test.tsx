@@ -36,10 +36,10 @@ describe('C1, the scale: a step towards 1 L is not a wrong try', () => {
     for (let i = 0; i < 3; i++) press('Bæta við 0,1 lítra');
     expect(hintShown()).toBe(false);
 
-    press('Draga frá 1 lítra'); // 0,3 → 0: further from 1 L
-    press('Draga frá 1 lítra'); // stays at 0
+    press('Draga frá 0,1 lítra'); // 0,3 → 0,2: further from 1 L
+    press('Draga frá 0,1 lítra'); // 0,1
     expect(hintShown()).toBe(false);
-    press('Draga frá 1 lítra'); // the third wrong try
+    press('Draga frá 0,1 lítra'); // the third wrong try
     expect(hintShown()).toBe(true);
   });
 });

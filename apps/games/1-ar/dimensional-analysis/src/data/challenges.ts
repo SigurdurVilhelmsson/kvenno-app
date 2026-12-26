@@ -219,7 +219,7 @@ export const level3Challenges: Level3Challenge[] = [
     id: 'L3-1',
     type: 'reverse',
     prompt:
-      'Nemandi byrjaði með 5000 mg og endaði með 0,005 kg. Hvaða umreikningsstuðla notaði hann líklega?',
+      'Nemandi byrjaði með 5000 mg og endaði með 0,005 kg. Hvaða umreikningsstuðla notaði hann?',
     setup: { start: '5000 mg', end: '0,005 kg', startValue: 5000, endValue: 0.005 },
     options: [
       {
@@ -229,10 +229,12 @@ export const level3Challenges: Level3Challenge[] = [
         steps: 2,
       },
       {
-        text: '1 kg / 1000000 mg',
-        factors: ['1 kg / 1000000 mg'],
-        correct: true,
-        steps: 1,
+        // One right route only: `1 kg / 1000000 mg` stood here as a second one, so a student who
+        // saw that both fit could not know which was wanted. Stysta leiðin poses that comparison.
+        text: '1000 mg / 1 g, síðan 1 kg / 1000 g',
+        factors: ['1000 mg / 1 g', '1 kg / 1000 g'],
+        correct: false,
+        steps: 2,
       },
       {
         text: '1000 g / 1 kg, síðan 1000 mg / 1 g',
@@ -251,20 +253,21 @@ export const level3Challenges: Level3Challenge[] = [
     incorrectWork: '250 mL × (1000 mL / 1 L) = 250000 L',
     correctAnswer: 0.25,
     correctUnit: 'L',
-    errorExplanation: 'María notaði stuðulinn öfugan: hún margfaldaði með mL í stað þess að deila',
+    errorExplanation:
+      'María sneri stuðlinum öfugt. Þá eru mL bæði í gildinu og í teljara stuðulsins og styttast ekki út.',
     correctMethod: ['1 L / 1000 mL'],
   },
   {
     id: 'L3-3',
     type: 'efficiency',
-    prompt: 'Breyttu 0,000005 km í mm. Finndu skilvirkustu leiðina (fæst skref).',
+    prompt: 'Breyttu 0,000005 km í mm. Veldu leiðina sem notar fæsta stuðla.',
     startValue: 0.000005,
     startUnit: 'km',
     targetUnit: 'mm',
     possiblePaths: [
       { steps: ['1000 m / 1 km', '1000 mm / 1 m'], stepCount: 2, efficient: true },
       { steps: ['1000 m / 1 km', '100 cm / 1 m', '10 mm / 1 cm'], stepCount: 3, efficient: false },
-      { steps: ['100000 cm / 1 km', '10 mm / 1 cm'], stepCount: 2, efficient: true },
+      { steps: ['1000 m / 1 km', '10 dm / 1 m', '100 mm / 1 dm'], stepCount: 3, efficient: false },
     ],
     targetAnswer: 5,
   },
@@ -280,7 +283,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'kg',
     expectedAnswer: 0.125,
     significantFigures: 3,
-    requiredSteps: ['🧪 Margfaldaðu rúmmál með eðlismassa (g = mL × g/mL)', '⚖️ 1 kg / 1000 g'],
+    requiredSteps: ['Margfaldaðu rúmmál með eðlismassa (g = mL × g/mL)', '× 1 kg / 1000 g'],
   },
   {
     id: 'L3-5',
@@ -294,12 +297,12 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 13,
     requireInteger: true,
     explanation:
-      'Svar verður að vera heiltala vegna þess að ekki er hægt að útbúa hluta af skammti',
+      '2,0 L = 2000 mL. 2000 mL ÷ 150 mL = 13,3. Aðeins heilir skammtar teljast, svo þeir verða 13.',
   },
   {
     id: 'L3-6',
     type: 'derivation',
-    prompt: 'Hraði ljóss er 3,00 × 10⁸ m/s. Birtu svarið í km/klst.',
+    prompt: 'Hraði ljóss er 3,00 × 10⁸ m/s. Hver er hann í km/klst?',
     startValue: 3.0e8,
     startUnit: 'm/s',
     targetUnit: 'km/klst',
@@ -338,13 +341,13 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'kg/m³',
     expectedAnswer: 8960,
     significantFigures: 3,
-    requiredSteps: ['⚖️ 1 kg / 1000 g', '📐 1000000 cm³ / 1 m³'],
+    requiredSteps: ['× 1 kg / 1000 g', '× 1000000 cm³ / 1 m³'],
   },
   {
     id: 'L3-9',
     type: 'error_analysis',
     prompt: 'Jón reyndi að breyta 3 klst í sekúndur. Hann fékk 180 s. Hvað fór úrskeiðis?',
-    incorrectWork: '3 klst × (60 mín / 1 klst) = 180',
+    incorrectWork: '3 klst × (60 mín / 1 klst) = 180 s',
     correctAnswer: 10800,
     correctUnit: 's',
     errorExplanation: 'Jón gleymdi að breyta mínútum í sekúndur',
@@ -353,7 +356,7 @@ export const level3Challenges: Level3Challenge[] = [
   {
     id: 'L3-10',
     type: 'efficiency',
-    prompt: 'Breyttu 500000 mg í kg. Veldu skilvirkustu leiðina.',
+    prompt: 'Breyttu 500000 mg í kg. Veldu leiðina sem notar fæsta stuðla.',
     startValue: 500000,
     startUnit: 'mg',
     targetUnit: 'kg',
@@ -383,7 +386,7 @@ export const level3Challenges: Level3Challenge[] = [
     id: 'L3-11',
     type: 'real_world',
     prompt:
-      '🧪 Í tilraun þarftu að mæla út 25 mL skammta af sýru. Þú ert með 500 mL bikar. Hversu marga skammta getur þú útbúið?',
+      'Í tilraun þarftu að mæla út 25 mL skammta af sýru. Í bikarglasi eru 500 mL af sýrunni. Hversu marga skammta getur þú útbúið?',
     startValue: 500,
     startUnit: 'mL',
     portionSize: 25,
@@ -398,7 +401,7 @@ export const level3Challenges: Level3Challenge[] = [
     // `0,500 mól`, not `0,5`: the given carries the three figures the item asks
     // for (decisions item 34 (b)). A lab quantity is measured to a precision.
     prompt:
-      '🔬 Þú ert að undirbúa tilraun sem krefst 0,500 mól af NaCl. Mólmassi NaCl er 58,5 g/mól. Hversu mörg grömm þarftu?',
+      'Þú ert að undirbúa tilraun sem krefst 0,500 mól af NaCl. Mólmassi NaCl er 58,5 g/mól. Hversu mörg grömm þarftu?',
     startValue: 0.5,
     startUnit: 'mól',
     startLabel: 'Efnismagn',
@@ -408,7 +411,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'g',
     expectedAnswer: 29.25,
     significantFigures: 3,
-    requiredSteps: ['⚗️ Margfaldaðu efnismagn með mólmassa (g = mól × g/mól)'],
+    requiredSteps: ['Margfaldaðu efnismagn með mólmassa (g = mól × g/mól)'],
   },
   {
     id: 'L3-13',
@@ -417,8 +420,10 @@ export const level3Challenges: Level3Challenge[] = [
       '💊 Lyf inniheldur 250 mg af virka efninu per töflu. Sjúklingur þarf 1,5 g á dag. Hversu margar töflur þarf hann?',
     startValue: 1.5,
     startUnit: 'g',
+    startLabel: 'Dagsskammtur',
     portionSize: 250,
     portionUnit: 'mg',
+    portionLabel: 'Í hverri töflu',
     expectedAnswer: 6,
     requireInteger: true,
     explanation: 'Fyrst breyta g í mg (1,5 g = 1500 mg), síðan deila með 250 mg/töflu = 6 töflur',
@@ -426,7 +431,7 @@ export const level3Challenges: Level3Challenge[] = [
   {
     id: 'L3-14',
     type: 'synthesis',
-    prompt: '⚗️ Þú mælir 75,0 mL af etanóli með eðlismassa 0,789 g/mL. Hvað vegur þetta í grömm?',
+    prompt: 'Þú mælir 75,0 mL af etanóli með eðlismassa 0,789 g/mL. Hver er massinn í grömmum?',
     startValue: 75.0,
     startUnit: 'mL',
     density: 0.789,
@@ -434,19 +439,19 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'g',
     expectedAnswer: 59.2,
     significantFigures: 3,
-    requiredSteps: ['🧪 Margfaldaðu rúmmál með eðlismassa (g = mL × g/mL)'],
+    requiredSteps: ['Margfaldaðu rúmmál með eðlismassa (g = mL × g/mL)'],
   },
   {
     id: 'L3-17',
     type: 'error_analysis',
     prompt:
-      '🔴 Nemandi reyndi að reikna massa úr rúmmáli. Hann hafði 50 mL og eðlismassa 2,7 g/mL en fékk 18,5 g. Hvað fór úrskeiðis?',
+      'Nemandi reyndi að reikna massa úr rúmmáli. Hann hafði 50 mL og eðlismassa 2,7 g/mL en fékk 18,5 g. Hvað fór úrskeiðis?',
     incorrectWork: '50 mL ÷ 2,7 g/mL = 18,5 g',
     correctAnswer: 135,
     correctUnit: 'g',
     errorExplanation:
       'Nemandinn deildi í stað þess að margfalda. Rétt: m = ρ × V = 2,7 g/mL × 50 mL = 135 g',
-    correctMethod: ['2,7 g/mL × 50 mL'],
+    correctMethod: ['2,7 g / 1 mL'],
   },
   {
     id: 'L3-18',
@@ -455,8 +460,10 @@ export const level3Challenges: Level3Challenge[] = [
       '💧 Efnafræðitilraun þarf 2,5 L af vatni. Þú hefur 250 mL flöskur. Hversu margar flöskur þarftu?',
     startValue: 2.5,
     startUnit: 'L',
+    startLabel: 'Vatn alls',
     portionSize: 250,
     portionUnit: 'mL',
+    portionLabel: 'Í hverri flösku',
     expectedAnswer: 10,
     requireInteger: true,
     explanation: 'Umbreyta 2,5 L í mL: 2500 mL. Síðan 2500 ÷ 250 = 10 flöskur',
@@ -490,7 +497,7 @@ export const level3Challenges: Level3Challenge[] = [
     factorLabel: 'Umreikningsstuðull',
     targetUnit: 'mL',
     expectedAnswer: 480,
-    requiredSteps: ['🥛 Margfaldaðu fjölda bolla með 240 mL/bolli'],
+    requiredSteps: ['Margfaldaðu fjölda bolla með 240 mL/bolli'],
   },
   {
     id: 'L3-COOK-2',
@@ -508,7 +515,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 113.4,
     // No significant-figure count: `4 oz` in a recipe carries one, so a declared
     // 4 asked for more than the givens hold (decisions item 34 (a)).
-    requiredSteps: ['⚖️ 28,35 g / 1 oz'],
+    requiredSteps: ['× 28,35 g / 1 oz'],
   },
   {
     id: 'L3-COOK-3',
@@ -546,8 +553,10 @@ export const level3Challenges: Level3Challenge[] = [
       '🍕 Pizzudeig krefst 500 g af hveiti. Þú átt 2 kg poka. Hversu mörg deig geturðu búið til?',
     startValue: 2,
     startUnit: 'kg',
+    startLabel: 'Hveiti í pokanum',
     portionSize: 500,
     portionUnit: 'g',
+    portionLabel: 'Í hvert deig',
     expectedAnswer: 4,
     requireInteger: true,
     explanation: '2 kg = 2000 g. 2000 g ÷ 500 g/deig = 4 deig.',
@@ -568,7 +577,7 @@ export const level3Challenges: Level3Challenge[] = [
     factorLabel: 'Skammtur',
     targetUnit: 'mg',
     expectedAnswer: 375,
-    requiredSteps: ['💊 Margfaldaðu líkamsþyngd með skammtinum (mg = kg × mg/kg)'],
+    requiredSteps: ['Margfaldaðu líkamsþyngd með skammtinum (mg = kg × mg/kg)'],
   },
   {
     id: 'L3-PHARM-2',
@@ -584,7 +593,7 @@ export const level3Challenges: Level3Challenge[] = [
     factorLabel: 'Skammtur',
     targetUnit: 'mL',
     expectedAnswer: 35,
-    requiredSteps: ['💉 Margfaldaðu líkamsþyngd með skammtinum (mL = kg × mL/kg)'],
+    requiredSteps: ['Margfaldaðu líkamsþyngd með skammtinum (mL = kg × mL/kg)'],
   },
   {
     id: 'L3-PHARM-3',
@@ -600,7 +609,7 @@ export const level3Challenges: Level3Challenge[] = [
     factorLabel: 'Styrkur lausnar',
     targetUnit: 'mL',
     expectedAnswer: 10,
-    requiredSteps: ['🧪 Margfaldaðu skammtinn með 5 mL / 125 mg'],
+    requiredSteps: ['Margfaldaðu skammtinn með 5 mL / 125 mg'],
   },
   {
     id: 'L3-PHARM-4',
@@ -610,8 +619,10 @@ export const level3Challenges: Level3Challenge[] = [
       '💊 Hvert hylki inniheldur 200 mg. Daglegur skammtur er 0,6 g. Hversu mörg hylki þarf á dag?',
     startValue: 0.6,
     startUnit: 'g',
+    startLabel: 'Dagsskammtur',
     portionSize: 200,
     portionUnit: 'mg',
+    portionLabel: 'Í hverju hylki',
     expectedAnswer: 3,
     requireInteger: true,
     explanation: '0,6 g = 600 mg. 600 mg ÷ 200 mg/hylki = 3 hylki.',
@@ -644,7 +655,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'kg',
     expectedAnswer: 1200,
     significantFigures: 2,
-    requiredSteps: ['🧱 Margfaldaðu rúmmál með eðlismassa (kg = m³ × kg/m³)'],
+    requiredSteps: ['Margfaldaðu rúmmál með eðlismassa (kg = m³ × kg/m³)'],
   },
   {
     id: 'L3-ENG-2',
@@ -654,8 +665,10 @@ export const level3Challenges: Level3Challenge[] = [
       '🔩 Skrúfupakki inniheldur 50 skrúfur. Verkefnið þarf 325 skrúfur. Hversu marga pakka þarftu að kaupa?',
     startValue: 325,
     startUnit: 'skrúfur',
+    startLabel: 'Skrúfur alls',
     portionSize: 50,
     portionUnit: 'skrúfur',
+    portionLabel: 'Í hverjum pakka',
     expectedAnswer: 7,
     requireInteger: true,
     explanation:
@@ -672,7 +685,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'kg/m³',
     expectedAnswer: 1600,
     significantFigures: 2,
-    requiredSteps: ['⚖️ 1 kg / 1000 g', '📐 1000000 cm³ / 1 m³'],
+    requiredSteps: ['× 1 kg / 1000 g', '× 1000000 cm³ / 1 m³'],
   },
   {
     id: 'L3-ENG-4',
@@ -682,8 +695,10 @@ export const level3Challenges: Level3Challenge[] = [
       '🧱 Múrsteinn vegur 2,5 kg. Flutningabíll ber 2 tonn. Hversu marga steina getur hann flutt?',
     startValue: 2,
     startUnit: 'tonn',
+    startLabel: 'Burðargeta bílsins',
     portionSize: 2.5,
     portionUnit: 'kg',
+    portionLabel: 'Massi múrsteins',
     expectedAnswer: 800,
     requireInteger: true,
     explanation: '2 tonn = 2000 kg. 2000 kg ÷ 2,5 kg/stein = 800 steinar.',
@@ -727,7 +742,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'm/s',
     expectedAnswer: 6.94,
     significantFigures: 3,
-    requiredSteps: ['📏 1000 m / 1 km', '⏱️ 1 klst / 3600 s'],
+    requiredSteps: ['× 1000 m / 1 km', '× 1 klst / 3600 s'],
   },
   {
     id: 'L3-SPORT-3',
@@ -737,8 +752,10 @@ export const level3Challenges: Level3Challenge[] = [
       '🏊 Sundlaugin er 25 m löng. Þjálfarinn vill að nemendur syndi 1 km. Hversu margar ferðir þurfa þeir að synda?',
     startValue: 1,
     startUnit: 'km',
+    startLabel: 'Vegalengd alls',
     portionSize: 25,
     portionUnit: 'm',
+    portionLabel: 'Lengd laugar',
     expectedAnswer: 40,
     requireInteger: true,
     explanation: '1 km = 1000 m. 1000 m ÷ 25 m/ferð = 40 ferðir.',
@@ -769,7 +786,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'mín/km',
     expectedAnswer: 1.33,
     significantFigures: 3,
-    requiredSteps: ['↔️ Snúðu hraðanum við: 1 klst / 45,0 km', '⏱️ 60 mín / 1 klst'],
+    requiredSteps: ['Snúðu hraðanum við: 1 klst / 45,0 km', '× 60 mín / 1 klst'],
   },
 
   // ─── FERÐALÖG ──────────────────────────────────────────────────────────────
@@ -784,7 +801,7 @@ export const level3Challenges: Level3Challenge[] = [
     targetUnit: 'mín',
     expectedAnswer: 510,
     significantFigures: 2,
-    requiredSteps: ['⏱️ 60 mín / 1 klst'],
+    requiredSteps: ['× 60 mín / 1 klst'],
   },
   {
     id: 'L3-TRAVEL-2',
@@ -799,7 +816,7 @@ export const level3Challenges: Level3Challenge[] = [
     factorLabel: 'Eyðsla',
     targetUnit: 'L',
     expectedAnswer: 24.5,
-    requiredSteps: ['⛽ Margfaldaðu vegalengdina með 7,0 L / 100 km'],
+    requiredSteps: ['Margfaldaðu vegalengdina með 7,0 L / 100 km'],
   },
   {
     id: 'L3-TRAVEL-3',
@@ -833,11 +850,13 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'real_world',
     context: 'ferðalög',
     prompt:
-      '🛫 Flugvélin er 73 m löng. Flugbrautin er 3,5 km. Hversu margar flugvélar komast fyrir á brautinni?',
+      '🛫 Flugvélar standa í einni röð á 3,5 km langri flugbraut. Hver þeirra er 73 m löng. Hversu margar komast fyrir?',
     startValue: 3.5,
     startUnit: 'km',
+    startLabel: 'Lengd flugbrautar',
     portionSize: 73,
     portionUnit: 'm',
+    portionLabel: 'Lengd flugvélar',
     expectedAnswer: 47,
     requireInteger: true,
     explanation:

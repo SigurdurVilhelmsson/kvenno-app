@@ -3046,7 +3046,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
-        { css: 'button[aria-label="Draga frá 1 lítra"]' },
+        { css: 'button[aria-label="Bæta við 0,5 lítra"]' },
       ],
     },
     {

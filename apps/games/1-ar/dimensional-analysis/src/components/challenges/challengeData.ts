@@ -15,11 +15,11 @@ export const challenges: Challenge[] = [
     id: 'C1',
     type: 'equivalence',
     title: 'Jafngildi eininga',
-    instruction: 'Finndu hversu margir LÍTRAR jafngilda 1000 mL. Notaðu takkana til að stilla.',
+    instruction: 'Hve margir lítrar eru sama rúmmál og 1000 mL? Bættu vatni í hægra glasið.',
     hints: {
-      topic: 'Þetta snýst um jafngildi milli mismunandi einingakerfa.',
-      strategy: 'Hugsaðu um hvernig mismunandi tölur geta táknað sama rúmmál.',
-      method: 'Mundu: 1 L = 1000 mL. Lítrar og millilítrar mæla sama rúmmál.',
+      topic: 'Sama rúmmál má skrifa með mismunandi einingum.',
+      strategy: 'Vogin er í jafnvægi þegar jafn mikið vatn er í báðum glösum.',
+      method: 'Mundu: 1 L = 1000 mL.',
       solution: '1000 mL = 1 L. Stilltu á 1 lítra.',
     },
     whyExplanation:
@@ -29,15 +29,15 @@ export const challenges: Challenge[] = [
     id: 'C2',
     type: 'factor_building',
     title: 'Byggja umreikningsstuðul',
-    instruction: 'Smelltu á einingar til að setja þær í brotið og búa til stuðul sem jafngildir 1.',
+    instruction: 'Veldu tvö rúmmál í brotið, svo það verði jafnt og 1.',
     hints: {
-      topic: 'Þetta snýst um umreikningsstuðla og hvernig þeir virka.',
+      topic: 'Umreikningsstuðull er brot sem er jafnt og 1.',
       strategy: 'Stuðull jafngildir 1 þegar teljari og nefnari tákna sama magn.',
-      method: 'Veldu tvær einingar sem tákna nákvæmlega sama rúmmál.',
+      method: 'Veldu tvö rúmmál sem eru jafn stór en hvort í sinni einingu.',
       solution: '1000 mL / 1 L = 1 eða 1 L / 1000 mL = 1',
     },
     whyExplanation:
-      'Þegar brot jafngildir 1, getum við margfaldað með því án þess að breyta gildinu',
+      'Þegar brot jafngildir 1 getum við margfaldað með því án þess að breyta magninu',
   },
   {
     id: 'C3',
@@ -70,28 +70,28 @@ export const challenges: Challenge[] = [
   {
     id: 'C5',
     type: 'cancellation',
-    title: 'Keðjubreyting',
+    title: 'Tveir stuðlar í keðju',
     instruction: 'Notaðu tvo stuðla til að breyta mg í kg.',
     hints: {
-      topic: 'Þetta snýst um keðjubreytingar með mörgum stuðlum.',
+      topic: 'Hér þarf tvo umreikningsstuðla, hvorn á eftir öðrum.',
       strategy: 'Fyrst mg → g, síðan g → kg. Fylgstu með hvernig einingarnar hverfa.',
       method: 'Í hverju skrefi þarf einingin sem á að hverfa að vera í nefnara.',
       solution: 'Skref 1: (1 g / 1000 mg), Skref 2: (1 kg / 1000 g)',
     },
-    whyExplanation: 'Keðjuumbreytingar nota mörg skref þegar engin ein umbreyting dugar',
+    whyExplanation: 'Keðja er margir umreikningsstuðlar í röð, notuð þegar einn stuðull dugar ekki',
   },
   {
     id: 'C6',
     type: 'cancellation',
-    title: 'Keðjubreyting: tími',
+    title: 'Tveir stuðlar í keðju: tími',
     instruction: 'Byggðu keðjuna til að breyta 1 klukkustund í sekúndur. Veldu rétta stuðla!',
     hints: {
-      topic: 'Þetta snýst um keðjubreytingar með tímaeiningum.',
+      topic: 'Hér þarf líka tvo umreikningsstuðla, nú með tímaeiningum.',
       strategy: 'Byrjaðu með klst → mín, síðan mín → s. Einingin sem á að hverfa fer í nefnara.',
       method: 'klst styttist út með klst í nefnara, mín styttist út með mín í nefnara.',
       solution: 'Skref 1: (60 mín / 1 klst), Skref 2: (60 s / 1 mín)',
     },
-    whyExplanation: 'Sama regla gildir um tímaeiningar og önnur stærðfræðileg sambönd',
+    whyExplanation: 'Sama regla gildir um tímaeiningar og allar aðrar einingar',
   },
 ];
 

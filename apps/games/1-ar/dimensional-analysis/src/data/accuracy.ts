@@ -58,7 +58,7 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
   {
     kind: 'target',
     id: 'w',
-    name: 'Bogmaður W',
+    name: 'Bogmaður 1',
     hits: [
       { x: 0.06, y: -0.05 },
       { x: -0.07, y: 0.04 },
@@ -71,7 +71,7 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
   {
     kind: 'target',
     id: 'x',
-    name: 'Bogmaður X',
+    name: 'Bogmaður 2',
     hits: [
       { x: 0.55, y: 0.5 },
       { x: 0.62, y: 0.56 },
@@ -84,7 +84,7 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
   {
     kind: 'target',
     id: 'y',
-    name: 'Bogmaður Y',
+    name: 'Bogmaður 3',
     hits: [
       { x: -0.75, y: -0.7 },
       { x: 0.72, y: -0.74 },
@@ -98,7 +98,7 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
     kind: 'set',
     id: 's1',
     name: 'Hóstasaft, skammtari nr. 1',
-    unit: 'ml',
+    unit: 'mL',
     target: 296,
     values: [283.3, 284.1, 283.9, 284.0, 284.1],
     accurateWithin: 3,
@@ -108,7 +108,7 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
     kind: 'set',
     id: 's2',
     name: 'Hóstasaft, skammtari nr. 2',
-    unit: 'ml',
+    unit: 'mL',
     target: 296,
     values: [298.3, 294.2, 296.0, 297.8, 293.9],
     accurateWithin: 3,
@@ -118,7 +118,7 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
     kind: 'set',
     id: 's3',
     name: 'Hóstasaft, skammtari nr. 3',
-    unit: 'ml',
+    unit: 'mL',
     target: 296,
     values: [296.1, 295.9, 296.1, 296.0, 296.1],
     accurateWithin: 3,
@@ -127,8 +127,8 @@ export const ACCURACY_ITEMS: AccuracyItem[] = [
   {
     kind: 'set',
     id: 'p',
-    name: '25 ml pípettur',
-    unit: 'ml',
+    name: '25 mL pípettur',
+    unit: 'mL',
     target: 25,
     values: [27.02, 26.99, 26.97, 27.01],
     accurateWithin: 0.1,

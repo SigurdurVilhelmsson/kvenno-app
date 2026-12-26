@@ -179,7 +179,7 @@ export const LATER_PREDICTIONS: readonly ScalePrediction[] = [
     outcome: 'sami',
     explanation: [
       `Gráðurnar eru jafnstórar á báðum kvörðum. Talan hækkar um ${WARM[1] - WARM[0]} á þeim báðum.`,
-      'Núllin standa hins vegar ekki á sama stað: {0 °C} eru {273,15 K}. Hér er það mismunurinn sem helst en ekki hlutfallið, svo enginn umreikningsstuðull er til. Æfingin Hitastig er um þennan umreikning.',
+      'Núllin standa hins vegar ekki á sama stað: {0 °C} eru {273 K}, eða nákvæmar {273,15 K}. Hér er það mismunurinn sem helst en ekki hlutfallið, svo enginn umreikningsstuðull er til. Æfingin Hitastig er um þennan umreikning.',
     ],
   },
 ];

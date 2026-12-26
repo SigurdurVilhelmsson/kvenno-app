@@ -72,19 +72,20 @@ export function OrientationChallenge({ onComplete, onAttempt }: OrientationChall
             <div className="p-3 bg-red-100 rounded-lg">
               <p className="text-red-800 text-sm font-semibold text-center mb-2">Virkar ekki!</p>
               <div className="flex items-center justify-center gap-1 text-sm mb-2 flex-wrap">
-                <span className="font-bold">5</span>
-                <span className="text-blue-600 font-bold">km</span>
+                <span>
+                  5 <strong className="text-blue-600">km</strong>
+                </span>
                 <span>×</span>
-                <span className="text-blue-600 font-bold">km</span>
-                <span>/</span>
-                <span className="text-green-600">m</span>
+                <span>
+                  1 <strong className="text-blue-600">km</strong> / 1000 m
+                </span>
               </div>
               <p className="text-red-600 text-xs text-center">
-                <span className="text-blue-600 font-bold">km</span> er í teljara <em>beggja</em> -
-                styttist ekki út!
+                <span className="text-blue-600 font-bold">km</span> er bæði í gildinu og í teljara
+                stuðulsins, svo ekkert styttist út.
               </p>
               <p className="text-red-500 text-xs text-center mt-1">
-                Við fáum km×km/m sem er vitlaust.
+                Eftir stendur km · km / m, en við viljum fá m.
               </p>
             </div>
           )}
@@ -114,16 +115,18 @@ export function OrientationChallenge({ onComplete, onAttempt }: OrientationChall
             <div className="p-3 bg-green-100 rounded-lg">
               <p className="text-green-800 text-sm font-semibold text-center mb-2">Virkar!</p>
               <div className="flex items-center justify-center gap-1 text-sm mb-2 flex-wrap">
-                <span className="font-bold">5</span>
-                <span className="text-red-400 line-through">km</span>
+                <span>
+                  5 <span className="text-warm-500 line-through">km</span>
+                </span>
                 <span>×</span>
-                <span className="text-green-600 font-bold">m</span>
-                <span>/</span>
-                <span className="text-red-400 line-through">km</span>
+                <span>
+                  1000 <strong className="text-green-700">m</strong> / 1{' '}
+                  <span className="text-warm-500 line-through">km</span>
+                </span>
               </div>
               <p className="text-green-600 text-xs text-center">
-                <span className="line-through text-red-400">km</span> styttist út →
-                <span className="text-green-600 font-bold"> m</span> verður eftir!
+                <span className="line-through text-warm-500">km</span> styttist út og{' '}
+                <span className="text-green-700 font-bold">m</span> verður eftir.
               </p>
               <p className="text-green-700 text-sm text-center mt-2 font-semibold">= 5000 m ✓</p>
             </div>

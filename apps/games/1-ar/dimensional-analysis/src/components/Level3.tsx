@@ -76,6 +76,10 @@ const withDecimalComma = (factor: string) => factor.replace(/(\d)\.(\d)/g, '$1,$
 /** Print a computed value as a student reads it: decimal comma, no float noise. */
 const printNumber = (value: number) => formatDecimal(Number(value.toPrecision(12)));
 
+/** `3 markverðum stöfum`, in the dative that `með` takes. */
+const withFigures = (count: number) =>
+  count === 1 ? '1 markverðum staf' : `${count} markverðum stöfum`;
+
 /** The number an item with a typed answer is graded against; `null` on a reverse item. */
 function expectedOf(problem: Level3Challenge): number | null {
   switch (problem.type) {
@@ -119,13 +123,14 @@ function printedAnswer(problem: Level3Challenge): string {
   }
 }
 
-const TYPE_LABELS: Record<Level3Challenge['type'], string> = {
-  reverse: 'Öfug greining',
-  error_analysis: 'Villugreining',
-  efficiency: 'Skilvirkni',
-  synthesis: 'Samsetning',
-  real_world: 'Raunveruleiki',
-  derivation: 'Afleiðing',
+/**
+ * What is special about an item, on the kinds that ask for more than a number. The other kinds
+ * carried chips too (`Samsetning`, `Afleiðing`), which told a student nothing.
+ */
+const TYPE_LABELS: Partial<Record<Level3Challenge['type'], string>> = {
+  reverse: 'Hvaða stuðlar?',
+  error_analysis: 'Finndu villuna',
+  efficiency: 'Stysta leiðin',
 };
 
 const TYPE_HINTS: Record<Level3Challenge['type'], string> = {
@@ -298,8 +303,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
           <div className="rounded-xl bg-blue-50 p-4 sm:p-5 phone:p-3">
             <h3 className="mb-2 font-bold text-blue-900">Af hverju þetta stig?</h3>
             <p className="text-warm-700">
-              Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig
-              umbreytingakeðjur virka. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
+              Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig keðja af
+              umreikningsstuðlum virkar. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
               vandamál — þar sem villur geta skipt máli.
             </p>
           </div>
@@ -307,12 +312,24 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
           <div className="grid gap-3">
             <div className="flex items-start gap-3 rounded-lg bg-warm-50 p-4 phone:p-3">
               <span className="mt-0.5 text-xl" aria-hidden="true">
-                🔍
+                🔀
               </span>
               <div>
-                <p className="font-semibold text-warm-800">Villugreining</p>
+                <p className="font-semibold text-warm-800">Hvaða stuðlar?</p>
                 <p className="text-sm text-warm-600">
-                  Finndu villur í útreikningum annarra — öfugir stuðlar, gleymdir skref.
+                  Þú sérð upphafið og útkomuna og velur stuðlana sem liggja á milli.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-lg bg-warm-50 p-4 phone:p-3">
+              <span className="mt-0.5 text-xl" aria-hidden="true">
+                ✏️
+              </span>
+              <div>
+                <p className="font-semibold text-warm-800">Finndu villuna</p>
+                <p className="text-sm text-warm-600">
+                  Þú sérð útreikning með villu og reiknar rétt. Kannski snýr stuðull öfugt eða það
+                  vantar skref.
                 </p>
               </div>
             </div>
@@ -321,7 +338,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                 ⚡
               </span>
               <div>
-                <p className="font-semibold text-warm-800">Skilvirkni</p>
+                <p className="font-semibold text-warm-800">Stysta leiðin</p>
                 <p className="text-sm text-warm-600">
                   Veldu leiðina með fæstum skrefum. Allar réttar leiðir gefa sama svar, en í styttri
                   leið er færra sem getur farið úrskeiðis.
@@ -330,12 +347,12 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
             </div>
             <div className="flex items-start gap-3 rounded-lg bg-warm-50 p-4 phone:p-3">
               <span className="mt-0.5 text-xl" aria-hidden="true">
-                🧪
+                🏠
               </span>
               <div>
-                <p className="font-semibold text-warm-800">Samsetning og raunveruleiki</p>
+                <p className="font-semibold text-warm-800">Dæmi úr daglegu lífi og tilraunum</p>
                 <p className="text-sm text-warm-600">
-                  Notaðu eðlismassa, rúmmál og styrk saman — eins og í rannsóknarstofu.
+                  Hér eru eðlismassi, hraði og skammtastærð líka notuð sem stuðlar.
                 </p>
               </div>
             </div>
@@ -374,6 +391,13 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
   // Only an item that asks for scientific notation takes it in two fields.
   const wantsScientific = problem.type === 'derivation' && problem.scientificNotation;
   const expected = expectedOf(problem);
+  /** The unit beside the answer field, on every item whose number has one. */
+  const answerUnit =
+    problem.type === 'error_analysis'
+      ? problem.correctUnit
+      : 'targetUnit' in problem
+        ? problem.targetUnit
+        : null;
 
   /** What the student typed, as a number; `null` where it cannot be read as one. */
   const typedNumber = (): number | null =>
@@ -473,7 +497,9 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
   const reason = (): string => {
     const answer = printedAnswer(problem);
     if (problem.type === 'reverse') {
-      return run.isRight ? 'Þessi leið gefur lokagildið.' : `${routeSlip()} Rétt svar: ${answer}.`;
+      return run.isRight
+        ? `Einingarnar styttast út og ${problem.setup.start} verða ${problem.setup.end}.`
+        : `${routeSlip()} Rétt svar: ${answer}.`;
     }
     if (problem.type === 'efficiency') {
       const path = choiceRight();
@@ -496,7 +522,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
       ? writtenFigures(userAnswer)
       : null;
 
-  const chip = (
+  const chip = TYPE_LABELS[problem.type] && (
     <span className="inline-flex items-center gap-2 rounded-lg bg-warm-100 px-3 py-1 text-sm font-bold text-warm-700 phone:px-2 phone:py-0.5 phone:text-xs">
       {TYPE_LABELS[problem.type]}
     </span>
@@ -541,7 +567,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                   {path.stepCount} skref
                 </span>
                 {path.efficient && (
-                  <span className="text-sm font-semibold text-blue-900">Skilvirkt</span>
+                  <span className="text-sm font-semibold text-blue-900">Stysta leiðin</span>
                 )}
                 {choice === idx && (
                   <span className="ml-auto text-sm font-semibold text-warm-700">þitt val</span>
@@ -550,8 +576,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
             ))}
           </div>
           <p className="mt-3 text-sm text-warm-700">
-            Skilvirkasta leiðin notar fæst skref. Allar leiðirnar hér gefa sama svarið — munurinn er
-            hversu mörg umreikningshlutföll þarf til.
+            Allar leiðirnar gefa sama svar en þær nota mismarga umreikningsstuðla. Stysta leiðin
+            notar fæsta.
           </p>
         </Solution>
       )}
@@ -572,7 +598,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
       )}
 
       {method && (
-        <Solution title="Rétt aðferð (stuðlaleiðin):">
+        <Solution title="Stuðlarnir sem þarf:">
           <div className="space-y-2">
             {method.map((step, idx) => (
               <div key={idx} className="flex items-center gap-3">
@@ -620,7 +646,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
     problem.type === 'reverse' || problem.type === 'efficiency' ? (
       <div>
         <p id={choiceLabelId} className="mb-2 font-bold text-warm-800">
-          {problem.type === 'reverse' ? 'Veldu rétta leið:' : 'Veldu leið:'}
+          {problem.type === 'reverse' ? 'Veldu rétta leið:' : 'Veldu stystu leiðina:'}
         </p>
         <div
           role="radiogroup"
@@ -643,12 +669,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                     : 'border-warm-200 hover:border-warm-300'
                 }`}
               >
-                <span className="flex items-center justify-between gap-3">
-                  <span className="min-w-0 font-medium">{withDecimalComma(option.text)}</span>
-                  <span className="shrink-0 whitespace-nowrap rounded-full bg-warm-100 px-3 py-1 text-sm font-semibold text-warm-700">
-                    {option.steps} skref
-                  </span>
-                </span>
+                <span className="font-medium">{withDecimalComma(option.text)}</span>
               </button>
             ))}
           {/* Efficiency problem paths: the steps to read and count, and nothing
@@ -716,7 +737,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
           }
           prompt={
             <div className="space-y-4 phone:space-y-3">
-              <div>{chip}</div>
+              {chip && <div>{chip}</div>}
               <h2 className="text-lg font-bold text-warm-800 sm:text-xl">{problem.prompt}</h2>
 
               {/* What the item gives, as the prompt writes it. */}
@@ -768,7 +789,9 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                   the student, so it is not red. */}
               {problem.type === 'error_analysis' && problem.incorrectWork && (
                 <div className="rounded-xl bg-warm-50 p-4 phone:p-3">
-                  <p className="mb-2 text-sm font-bold text-warm-800">Röng vinna:</p>
+                  <p className="mb-2 text-sm font-bold text-warm-800">
+                    Útreikningurinn með villunni:
+                  </p>
                   <p className="rounded-lg border-2 border-warm-300 bg-white p-3 font-mono text-base text-warm-900 sm:text-lg">
                     {problem.incorrectWork}
                   </p>
@@ -843,13 +866,11 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                         className="min-w-0 flex-1 rounded-xl border-2 border-warm-300 p-3 font-mono text-lg outline-hidden transition-all focus:border-kvenno-orange focus:ring-2 focus:ring-orange-200"
                       />
                     )}
-                    {problem.type !== 'error_analysis' &&
-                      'targetUnit' in problem &&
-                      problem.targetUnit && (
-                        <div className="shrink-0 whitespace-nowrap rounded-xl bg-warm-200 px-3 py-2 text-base font-bold text-warm-900 sm:px-4 sm:text-lg">
-                          {problem.targetUnit}
-                        </div>
-                      )}
+                    {answerUnit && (
+                      <div className="shrink-0 whitespace-nowrap rounded-xl bg-warm-200 px-3 py-2 text-base font-bold text-warm-900 sm:px-4 sm:text-lg">
+                        {answerUnit}
+                      </div>
+                    )}
                   </div>
                   {wantsScientific && (
                     <p className="mt-2 text-xs text-warm-600">{WRITTEN_NUMBER_HELP}</p>
@@ -904,13 +925,9 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                     className="mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"
                     data-figures
                   >
-                    <span className="font-bold">
-                      {figures === problem.significantFigures
-                        ? 'Markverðir stafir réttir'
-                        : 'Markverðir stafir rangir'}
-                    </span>
-                    {'. '}
-                    Þitt svar: {figures} stafir · Ætti: {problem.significantFigures} stafir
+                    {figures === problem.significantFigures
+                      ? `Svarið er skrifað með ${withFigures(figures)}, eins og það á að vera.`
+                      : `Svarið er skrifað með ${withFigures(figures)} en á að hafa ${problem.significantFigures}.`}
                   </p>
                 )}
                 {wide && solution}

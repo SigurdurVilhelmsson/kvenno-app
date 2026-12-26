@@ -49,9 +49,9 @@ import { countSigFigs, readWritten, toggleSign } from '../utils/sigfigs';
 type Part = 'telja' | 'namunda' | 'reikna';
 
 const PARTS: { id: Part; label: string }[] = [
-  { id: 'telja', label: 'Teldu' },
-  { id: 'namunda', label: 'Námundaðu' },
-  { id: 'reikna', label: 'Reiknireglurnar' },
+  { id: 'telja', label: '1. Telja' },
+  { id: 'namunda', label: '2. Námunda' },
+  { id: 'reikna', label: '3. Reikna' },
 ];
 
 type Item =
@@ -182,7 +182,14 @@ export function WrittenNumberRow({
         aria-label={digitsLabel}
         className={`w-0 min-w-0 flex-1 px-3 sm:w-40 sm:flex-none ${fieldClassName}`}
       />
-      <span className="shrink-0 whitespace-nowrap font-mono text-lg text-warm-700">× 10</span>
+      {/* Grey until there is a power: a plainly written 1200 is not 1200 × 10. */}
+      <span
+        className={`shrink-0 whitespace-nowrap font-mono text-lg ${
+          entry.exponent.trim() === '' ? 'text-warm-400' : 'text-warm-800'
+        }`}
+      >
+        × 10
+      </span>
       <input
         {...DECIMAL_INPUT_PROPS}
         value={entry.exponent}
@@ -192,7 +199,8 @@ export function WrittenNumberRow({
         disabled={disabled}
         autoComplete="off"
         aria-label="Veldisvísir"
-        className={`w-14 shrink-0 px-1 text-center font-mono sm:w-20 ${fieldClassName}`}
+        placeholder="veldi"
+        className={`w-14 shrink-0 px-1 text-center font-mono placeholder:text-sm sm:w-20 ${fieldClassName}`}
       />
       <button
         type="button"
@@ -304,9 +312,9 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
           <p className="mb-4 text-warm-700">
-            Mæling segir tvennt: hvað hún er, og hversu nákvæm hún er.{' '}
-            <strong>Markverðir stafir</strong> eru hvernig við skrifum það seinna niður. Í Stigi 3 í
-            þessum leik ertu þegar dæmd/ur á þá — hér er reglan sjálf.
+            Mæling segir tvennt: hvert gildið er og hversu nákvæmt það er. Fjöldi{' '}
+            <strong>markverðra stafa</strong> sýnir nákvæmnina. Hér eru reglurnar. Á þær reynir
+            aftur í Stigi 3.
           </p>
           <div className="space-y-4 phone:space-y-3">
             {RULES.map((rule) => (
@@ -322,7 +330,9 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
                   {rule.examples.map((ex) => (
                     <li key={ex.written} className="text-sm">
                       <code className="rounded bg-white px-2 py-0.5 font-mono">{ex.written}</code>
-                      <strong className="mx-2">{ex.count}</strong>
+                      <strong className="mx-2 whitespace-nowrap">
+                        {ex.count} {ex.count === 1 ? 'markverður' : 'markverðir'}
+                      </strong>
                       <span className="text-warm-500">{ex.why}</span>
                     </li>
                   ))}
@@ -355,8 +365,8 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
           run.restart();
         }}
       >
-        Þú kannt nú regluna sem Stig 3 dæmir þig á. Mundu tvennt: í margföldun og deilingu ræður
-        fæsti fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti fæsti fjöldi{' '}
+        Á þessar reglur reynir aftur í Stigi 3. Mundu tvennt: í margföldun og deilingu ræður fæsti
+        fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti fæsti fjöldi{' '}
         <strong>aukastafa</strong> — og umreikningsstuðlar eins og 1000 mg í grammi eru
         skilgreiningar, ekki mælingar, svo þeir takmarka ekkert.
       </ResultScreen>
@@ -458,16 +468,12 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
 
       {/* Which of the three parts this item belongs to. Not buttons: the run
           goes through them in order. */}
-      <ol className="mb-3 flex flex-wrap gap-2 text-xs phone:mb-2 phone:gap-1.5">
+      <ol className="mb-3 flex flex-wrap gap-x-4 text-sm phone:mb-2 phone:text-xs">
         {PARTS.map((part) => (
           <li
             key={part.id}
             aria-current={part.id === current.part ? 'step' : undefined}
-            className={`rounded-full px-3 py-1 phone:px-2.5 ${
-              part.id === current.part
-                ? 'bg-warm-700 font-semibold text-white'
-                : 'bg-warm-100 text-warm-600'
-            }`}
+            className={part.id === current.part ? 'font-bold text-warm-900' : 'text-warm-500'}
           >
             {part.label}
           </li>
@@ -499,7 +505,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
                     ? 'Hversu marga markverða stafi hefur þessi tala?'
                     : current.item.kind === 'margfeldi'
                       ? 'Hversu marga markverða stafi má svarið hafa?'
-                      : 'Hversu marga AUKASTAFI má svarið hafa?'}
+                      : 'Hversu marga aukastafi má svarið hafa?'}
                 </p>
                 <p
                   className={`rounded-lg bg-warm-50 px-4 py-6 text-center font-mono text-warm-900 phone:py-4 ${

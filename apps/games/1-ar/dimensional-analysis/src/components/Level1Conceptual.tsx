@@ -147,7 +147,7 @@ export function Level1Conceptual({
               <div>
                 <p className="font-semibold text-warm-800">{challenges.length} áskoranir</p>
                 <p className="text-sm text-warm-700">
-                  Hver áskorun kennir þér nýtt hugtak um umbreytingar.
+                  Hver áskorun sýnir eitt atriði um einingar og umreikningsstuðla.
                 </p>
               </div>
             </div>

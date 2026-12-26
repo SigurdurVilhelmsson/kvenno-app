@@ -53,7 +53,7 @@ function placeInChain(text: string) {
 /** Pick a placed item up, then tap the pool's own heading to hand it back. */
 function returnToPool(text: string) {
   fireEvent.click(itemIn(chain(), text));
-  fireEvent.click(within(pool()).getByText('Tiltæk atriði'));
+  fireEvent.click(within(pool()).getByText('Stuðlar í boði'));
 }
 function usedPanel(): HTMLElement | null {
   return screen.queryByText('Stuðlar notaðir:')?.parentElement ?? null;
@@ -200,14 +200,14 @@ describe('Level 2 — the mode toggle names a layout', () => {
 });
 
 describe('Level 2 — the empty chain', () => {
-  it('points at the pool, which sits above it', () => {
+  it('says what goes in it, with no arrow to read', () => {
     renderLevel();
     // The pool comes first in the document at every width (the builder is a
-    // column), so the cue must point up, never sideways.
+    // column). The line carried an arrow up to it, which read as "drag it up".
     expect(pool().compareDocumentPosition(chain()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The builder renders a zone's placeholder only while the zone is empty.
     const placeholder = chain().querySelector('.italic');
-    expect(placeholder?.textContent?.trim().startsWith('↑')).toBe(true);
-    expect(placeholder?.textContent).not.toMatch(/[←→]/);
+    expect(placeholder?.textContent).toContain('Settu stuðlana hingað');
+    expect(placeholder?.textContent).not.toMatch(/[←→↑↓]/);
   });
 });

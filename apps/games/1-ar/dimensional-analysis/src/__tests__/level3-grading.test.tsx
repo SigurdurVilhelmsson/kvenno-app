@@ -82,8 +82,9 @@ describe('the significant-figure panel reads the decimal comma', () => {
     fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: typed } });
     explain();
     fireEvent.click(submitButton());
-    expect(view.getByText(/Markverðir stafir réttir/)).toBeTruthy();
-    expect(view.getByText(/Þitt svar: 3 stafir/)).toBeTruthy();
+    expect(
+      view.getByText('Svarið er skrifað með 3 markverðum stöfum, eins og það á að vera.')
+    ).toBeTruthy();
   });
 
   it('still names a precision that is actually wrong', () => {
@@ -91,8 +92,9 @@ describe('the significant-figure panel reads the decimal comma', () => {
     fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '0,1250' } });
     explain();
     fireEvent.click(submitButton());
-    expect(view.getByText(/Markverðir stafir rangir/)).toBeTruthy();
-    expect(view.getByText(/Þitt svar: 4 stafir/)).toBeTruthy();
+    expect(
+      view.getByText('Svarið er skrifað með 4 markverðum stöfum en á að hafa 3.')
+    ).toBeTruthy();
   });
 });
 
@@ -166,7 +168,7 @@ describe('the submit button asks for what the item grades', () => {
     expect(view.queryByPlaceholderText('Sláðu inn svar')).toBeNull();
     explain();
     expect(submitButton().disabled).toBe(true);
-    fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
+    fireEvent.click(view.getAllByRole('radio')[0]);
     expect(submitButton().disabled).toBe(false);
   });
 
@@ -203,7 +205,7 @@ describe('the choices are shuffled, and graded in the order shown', () => {
     expect(item.options[0].correct, 'the data still lists the correct route first').toBe(true);
 
     const { view, explain, submitButton, verdict, onCorrectAnswer, onIncorrectAnswer } = play(item);
-    const shown = view.getAllByRole('radio', { name: /skref/ });
+    const shown = view.getAllByRole('radio');
     const correctText = item.options.find((o) => o.correct)!.text;
     expect(shown[0].textContent).not.toContain(correctText);
 
@@ -218,7 +220,7 @@ describe('the choices are shuffled, and graded in the order shown', () => {
   it('a reverse item: picking the wrong route shown first is wrong', () => {
     pinRandom();
     const { view, explain, submitButton, verdict } = play(byId('L3-7'));
-    fireEvent.click(view.getAllByRole('radio', { name: /skref/ })[0]);
+    fireEvent.click(view.getAllByRole('radio')[0]);
     explain();
     fireEvent.click(submitButton());
     expect(verdict()).toContain('Rangt');
@@ -245,7 +247,7 @@ describe('the choices are shuffled, and graded in the order shown', () => {
     const rows = view.getByText(/Leiðirnar bornar saman/).parentElement!;
     const picked = within(rows).getByText('þitt val').parentElement!;
     expect(picked.textContent).toContain(`Leið ${chosen + 1}`);
-    expect(picked.textContent).toContain('Skilvirkt');
+    expect(picked.textContent).toContain('Stysta leiðin');
     expect(verdict()).toContain('Rétt!');
   });
 });

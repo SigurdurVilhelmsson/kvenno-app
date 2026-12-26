@@ -41,7 +41,7 @@ export const level2Problems: Level2Problem[] = [
   {
     id: 'L2-1',
     difficulty: 'scaffolded_high',
-    context: 'Lyfjagjöf er 500 mg. Umbúðirnar sýna massann í g.',
+    context: 'Lyfjaskammtur er 500 mg. Hver er massi hans í g?',
     startValue: 500,
     startUnit: 'mg',
     targetUnit: 'g',
