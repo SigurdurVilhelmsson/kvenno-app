@@ -25,9 +25,12 @@ const h = (t: number) => `${formatDecimal(t, 1)} klst.`;
  * is after is the one the second scene names: that the second half goes as fast as the first.
  */
 export const PREDICTION = {
-  setup: `Vetnisperoxíð brotnar niður: 2H₂O₂ → 2H₂O + O₂. Styrkurinn byrjar í ${M(
-    firstOrderAt(0).concentration
-  )} og eftir ${h(T_HALF)} er helmingurinn eftir, ${M(firstOrderAt(T_HALF).concentration)}.`,
+  /** Braces keep an equation, or a number and its unit, on one line (`Unbroken`). */
+  setup: 'Vetnisperoxíð brotnar niður: {2H₂O₂ → 2H₂O + O₂}.',
+  /** What is known of the first half-life; the card's picture says it too. */
+  known: `Styrkurinn byrjar í {${M(firstOrderAt(0).concentration)}} og eftir {${h(
+    T_HALF
+  )}} er helmingurinn eftir, {${M(firstOrderAt(T_HALF).concentration)}}.`,
   question: `Hve mikið er eftir þegar aðrar ${h(T_HALF)} eru liðnar?`,
   options: [
     { id: 'ekkert', label: 'Ekkert, hvarfinu er lokið' },
@@ -35,9 +38,10 @@ export const PREDICTION = {
     { id: 'fjordungur', label: 'Fjórðungur af upphafsstyrknum' },
   ],
   outcome: 'fjordungur',
-  /** The two times the outcome draws, in klst. */
-  times: [T_HALF, 2 * T_HALF],
-  caption: 'Hver ögn stendur fyrir 1/32 af upphafsstyrknum; agnir sem hafa hvarfast eru strikaðar.',
+  /** The times the picture draws, in klst.; the last is the one asked about. */
+  times: [0, T_HALF, 2 * T_HALF],
+  caption:
+    'Hver H₂O₂-sameind á myndinni stendur fyrir 1/32 af upphafsstyrknum. Vatnið og súrefnið sem myndast eru ekki teiknuð.',
   explanation: `Fjórðungur er eftir, ${M(
     firstOrderAt(2 * T_HALF).concentration
   )}. Hraði þessa hvarfs er í réttu hlutfalli við styrkinn, svo það hægir á sér eftir því sem efnið eyðist. Á hverjum ${h(
@@ -68,7 +72,7 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Eftir {h(T_HALF)} er helmingurinn eftir í báðum flöskum,{' '}
+          Eftir {h(T_HALF)} er helmingurinn eftir í báðum glösum,{' '}
           {M(firstOrderAt(T_HALF).concentration)}. Hingað til er enginn munur að sjá.
         </p>
         <p>
@@ -84,13 +88,13 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Fyrsta stigs flaskan hefur aftur misst helming þess sem var eftir:{' '}
+          Fyrsta stigs glasið hefur aftur misst helming þess sem var eftir:{' '}
           {M(firstOrderAt(2 * T_HALF).concentration)}, fjórðungur. Hraðinn er í réttu hlutfalli við
           styrkinn, svo hann minnkar með honum.
         </p>
         <p>
-          Núllta stigs flaskan er tóm eftir {h(ZERO_EMPTY_AT)}: hraðinn er óháður styrknum, svo sami
-          fjöldi agna hvarfast á hverri klukkustund þar til ekkert er eftir.
+          Í núllta stigs glasinu er allt búið eftir {h(ZERO_EMPTY_AT)}: hraðinn er óháður styrknum,
+          svo sami fjöldi agna hvarfast á hverri klukkustund þar til ekkert er eftir.
         </p>
       </>
     ),
@@ -112,9 +116,9 @@ export const STEPS: Step[] = [
     body: (
       <p>
         Dragðu sleðann. Fylgstu með helmingunartímanum frá þeim styrk sem er eftir: hann er fastur í
-        fyrsta stigs flöskunni, {h(firstOrderAt(0).halfLifeNow)}, en styttist í núllta stigs
-        flöskunni, úr {h(zeroOrderAt(0).halfLifeNow)} í {h(zeroOrderAt(T_HALF).halfLifeNow)} eftir
-        einn helmingunartíma.
+        fyrsta stigs glasinu, {h(firstOrderAt(0).halfLifeNow)}, en styttist í núllta stigs glasinu,
+        úr {h(zeroOrderAt(0).halfLifeNow)} í {h(zeroOrderAt(T_HALF).halfLifeNow)} eftir einn
+        helmingunartíma.
       </p>
     ),
   },

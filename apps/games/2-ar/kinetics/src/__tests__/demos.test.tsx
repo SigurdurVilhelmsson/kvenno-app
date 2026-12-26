@@ -34,7 +34,7 @@ function peaks(container: HTMLElement): number[] {
 function plotTop(container: HTMLElement): number {
   // The y axis is the first vertical line from the top of the plot to the x axis.
   const axis = Array.from(container.querySelectorAll('svg line')).find(
-    (l) => l.getAttribute('x1') === l.getAttribute('x2') && l.getAttribute('stroke') === '#6b7280'
+    (l) => l.getAttribute('x1') === l.getAttribute('x2') && l.getAttribute('stroke') === '#7a7168'
   )!;
   return Math.min(Number(axis.getAttribute('y1')), Number(axis.getAttribute('y2')));
 }

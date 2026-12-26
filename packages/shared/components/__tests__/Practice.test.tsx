@@ -738,7 +738,7 @@ describe('BalanceView', () => {
     expect(balance.dataset.onPan).toBe('custom');
     expect(balance.querySelector('[data-screw]')).not.toBeNull();
     // The beaker and its water are not drawn under it.
-    expect(balance.querySelector('rect[fill="#bae6fd"]')).toBeNull();
+    expect(balance.querySelector('[data-liquid]')).toBeNull();
     expect(balance.querySelector('svg')?.getAttribute('aria-label')).toBe(
       'Vog. Skjárinn sýnir 25,0 g.'
     );
@@ -749,7 +749,7 @@ describe('BalanceView', () => {
     const { container } = render(<BalanceView shown="112,45" onPan="water" />);
     const balance = container.querySelector('[data-balance]') as HTMLElement;
     expect(balance.dataset.onPan).toBe('water');
-    expect(balance.querySelector('rect[fill="#bae6fd"]')).not.toBeNull();
+    expect(balance.querySelector('[data-liquid]')).not.toBeNull();
   });
 });
 

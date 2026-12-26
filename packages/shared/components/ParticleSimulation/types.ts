@@ -60,8 +60,6 @@ export interface CollisionFlash {
 
 /** Enhanced rendering options for visual polish */
 export interface EnhancedRenderingConfig {
-  /** Enable radial gradient shading on particles (sphere-like) */
-  gradientShading?: boolean;
   /** Enable motion trail behind fast particles */
   motionTrail?: boolean;
   /** Number of trail positions to track (default: 4) */
