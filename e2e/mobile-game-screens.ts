@@ -4577,7 +4577,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: 'main h2' },
         action: { role: 'button', name: 'Áfram' },
         answer: [],
-        verdict: { css: 'li[aria-current="step"]:has-text("Margfaldaðu upp þangað til")' },
+        verdict: {
+          css: 'li[aria-current="step"]:has-text("Margfaldaðu allar tölurnar með sömu tölu")',
+        },
         next: { role: 'button', name: 'Byrja' },
       },
     },

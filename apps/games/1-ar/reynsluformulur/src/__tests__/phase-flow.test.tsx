@@ -50,14 +50,14 @@ describe('the teaching phases lead on to the next phase', () => {
     expect(ui.getByLabelText('4 af 4')).toBeTruthy();
     // Nothing steps back: what was said about each column is still there.
     expect(ui.queryByRole('button', { name: /Fyrri/ })).toBeNull();
-    expect(container.textContent).toContain('Prósenta: Taktu 100 g sýni.');
+    expect(container.textContent).toContain('Massi: Hugsaðu þér 100 g sýni.');
     press(container, 'Byrja');
 
     // Æfa opens on percent composition (decision 3, 2026-11-15); the link skips to the table.
     expect(ui.getByRole('heading', { level: 1, name: 'Æfa' })).toBeTruthy();
     expect(container.textContent).toContain('Prósentusamsetning');
     press(container, 'Beint í reynsluformúluna');
-    expect(container.textContent).toContain('Reynsluformúla · súla 1 af 3');
+    expect(container.textContent).toContain('Reynsluformúla · dálkur 1 af 3');
 
     press(container, '← Til baka');
     expect(card(container, 'kanna').textContent).toContain('Lokið');

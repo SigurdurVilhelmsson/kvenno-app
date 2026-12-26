@@ -57,7 +57,7 @@ describe('the subscript is a lágstafur', () => {
     const ui = within(container);
     for (let i = 0; i < 3; i++) press(container, 'Áfram');
     expect(ui.getByRole('columnheader', { name: 'Lágstafur' })).toBeTruthy();
-    expect(container.textContent).toContain('Lágstafur: Margfaldaðu upp');
+    expect(container.textContent).toContain('Það eru lágstafirnir, litlu tölurnar');
   });
 
   it('Æfa labels the fields Lágstafur and names the step by it', () => {
@@ -70,7 +70,7 @@ describe('the subscript is a lágstafur', () => {
       press(container, 'Athuga');
     }
 
-    expect(container.textContent).toContain('súla 3 af 3: Lágstafur');
+    expect(container.textContent).toContain('dálkur 3 af 3: Lágstafur');
     for (const element of item.rows) {
       expect(ui.getByLabelText(`Lágstafur fyrir ${element}`)).toBeTruthy();
     }
@@ -80,16 +80,18 @@ describe('the subscript is a lágstafur', () => {
     expect(container.textContent).not.toMatch(/vísit[aö]l/i);
   });
 
-  it('the menu says lágstafur', () => {
+  it('the menu does not use the word before the game explains it', () => {
     const { container } = render(<App />);
     expect(container.textContent).not.toMatch(/vísit[aö]l/i);
-    expect(container.textContent).toContain('prósenta → mól → hlutfall → lágstafur');
+    expect(container.textContent).not.toContain('lágstaf');
   });
 
   it("n means one thing on Beita's teaching page", () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    expect(container.textContent).toContain('n = mólmassi / massi reynsluformúlu');
-    expect(container.textContent!.match(/\bn =/g)).toHaveLength(1);
+    expect(container.textContent).toContain('n = mólmassi efnisins / mólmassi reynsluformúlunnar');
+    // The rule and its worked example.
+    expect(container.textContent!.match(/\bn = (mólmassi|2\b)/g)).toHaveLength(2);
+    expect(container.textContent!.match(/\bn =/g)).toHaveLength(2);
     expect(container.textContent).toContain('mól, hlutfall, lágstafur');
   });
 });

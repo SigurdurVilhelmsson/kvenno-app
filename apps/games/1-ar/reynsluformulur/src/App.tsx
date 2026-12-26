@@ -35,14 +35,14 @@ const PHASES: {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
-    description: 'Massahlutfall og fjöldi atóma eru ekki sami hluturinn.',
+    description: 'Magnesíum er brennt og vigtað. Hvað segir massinn um fjölda atóma?',
     tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
-    description: 'Fjórar súlur: prósenta → mól → hlutfall → lágstafur.',
+    description: 'Frá massa að formúlu í fjórum skrefum. Efnið er ryð.',
     tone: 2,
     icon: '💡',
   },
@@ -50,7 +50,7 @@ const PHASES: {
     id: 'aefa',
     number: '3',
     name: 'Æfa',
-    description: 'Fylltu töfluna sjálf/ur, súlu fyrir súlu.',
+    description: 'Reiknaðu formúluna út frá massanum, einn dálk í einu.',
     tone: 3,
     icon: '✏️',
   },
@@ -58,7 +58,7 @@ const PHASES: {
     id: 'beita',
     number: '4',
     name: 'Beita',
-    description: 'Sameindaformúla úr mólmassa, og reynsluformúla úr brunaefnagreiningu.',
+    description: 'Finndu sameindaformúlu út frá mólmassa, og formúlu efnis sem er brennt.',
     tone: 4,
     icon: '🎯',
   },
@@ -148,8 +148,8 @@ function App() {
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-lg text-warm-600 phone:sr-only">
-              Efnagreining gefur þér prósentur. Formúlan er ekki í þeim — hún fæst með því að deila
-              massanum burt
+              Reynsluformúla sýnir hlutfall atómanna í efni með lægstu heilu tölum. Þú finnur hana
+              með því að vigta.
             </p>
 
             <div className="space-y-4 phone:space-y-3">
@@ -170,10 +170,9 @@ function App() {
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju reynsluformúlur?</h2>
               <p className="text-sm text-amber-700">
-                Þegar nýtt efni finnst — í plöntu, í þvagsýni, í fornri leirkrukku — veit enginn
-                formúluna. Tækið brennir sýnið og mælir hvað kemur út: svo mikið kolefni, svo mikið
-                vetni. Reynsluformúlan er fyrsta svarið sem hægt er að fá úr þeirri mælingu, og hún
-                er það sem stendur í greininni þegar nýtt efnasamband er birt.
+                Þegar nýtt efni finnst, til dæmis í plöntu, þekkir enginn formúlu þess. Sýni er
+                brennt og myndefnin vigtuð, og þá sést hve stór hluti massans er kolefni og hve stór
+                vetni. Út frá því er reynsluformúlan reiknuð.
               </p>
             </div>
 

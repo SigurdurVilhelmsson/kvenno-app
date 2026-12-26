@@ -50,7 +50,7 @@ const SOURCES: {
       { element: 'H', subscript: 3 },
     ],
     context:
-      'Fyrsta dæmi kennslubókarinnar: nitur er virka efnið í áburði, svo massaprósenta niturs segir hve mikið bóndinn fær fyrir peninginn.',
+      'Ammóníak er notað í áburð vegna nitursins. Prósentan segir hve stór hluti massans er nitur.',
   },
   {
     id: 'jarn3oxid',
@@ -59,7 +59,7 @@ const SOURCES: {
       { element: 'Fe', subscript: 2 },
       { element: 'O', subscript: 3 },
     ],
-    context: 'Ryð, og æfingadæmi bókarinnar: járnið er tæp 70 % af massanum.',
+    context: 'Tæp 70 % af massanum eru járn. Ryð er að mestu járn(III)oxíð.',
   },
   {
     id: 'asperin',
@@ -69,8 +69,7 @@ const SOURCES: {
       { element: 'H', subscript: 8 },
       { element: 'O', subscript: 4 },
     ],
-    context:
-      'Sýnidæmi bókarinnar. Prósenturnar leggjast saman í 100 %, sem er gott að athuga í lokin.',
+    context: 'Prósenturnar eiga alltaf að leggjast saman í 100 %. Það er gott að athuga í lokin.',
   },
 ];
 

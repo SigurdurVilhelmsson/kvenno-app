@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { InfoBox, SectionBar } from '@shared/components';
 import {
   focusTarget,
+  formatDecimal,
   isPhone,
   revealInline,
   revealOnDesktop,
@@ -12,7 +13,8 @@ import {
 } from '@shared/utils';
 
 import { PROBLEMS } from '../data/problems';
-import { deriveEmpirical } from '../engine/empirical';
+import { ATOMIC_MASSES } from '../data/elements';
+import { deriveEmpirical, type Row } from '../engine/empirical';
 
 /**
  * Skilja — the method, worked one column at a time on a real compound.
@@ -33,6 +35,9 @@ import { deriveEmpirical } from '../engine/empirical';
  * for. On a laptop the table is on the left and those lines, with the button
  * under them, on the right.
  *
+ * Each column's line carries its arithmetic for this compound, so a student sees where the number
+ * beside it comes from. On a phone only the newest line does.
+ *
  * The heading stands over the table, under the sentence that says what was
  * measured. From the third column on a phone cannot show the whole page, and
  * what it shows then is the heading, the table, the lines and the button: the
@@ -46,30 +51,52 @@ interface Props {
 
 const WORKED_ID = 'jarnoxid';
 
-const COLUMNS = [
+const fmt = (n: number, dp: number) => formatDecimal(n, dp);
+
+interface Column {
+  key: 'percent' | 'moles' | 'ratio' | 'subscript';
+  label: string;
+  caption: string;
+  /** The arithmetic behind the column, one line for each element it is done for. */
+  worked: (rows: Row[]) => string[];
+}
+
+const COLUMNS: Column[] = [
   {
     key: 'percent',
-    label: 'Prósenta',
-    caption: 'Taktu 100 g sýni. Þá er hvert prósent einfaldlega grömm.',
+    label: 'Massi',
+    caption: 'Hugsaðu þér 100 g sýni. Þá er hvert prósent eitt gramm.',
+    worked: () => [],
   },
   {
     key: 'moles',
     label: 'Mól',
-    caption: 'Deildu massanum með mólmassa frumefnisins. Útkoman er fjöldi, ekki massi.',
+    caption: 'Deildu massanum með mólmassa frumefnisins.',
+    worked: (rows) =>
+      rows.map(
+        (r) =>
+          `${r.element}: ${fmt(r.percent, 2)} g / ${fmt(ATOMIC_MASSES[r.element], 3)} g/mól = ${fmt(r.moles, 3)} mól`
+      ),
   },
   {
     key: 'ratio',
     label: 'Hlutfall',
     caption: 'Deildu öllum mólfjöldunum með þeim minnsta. Minnsta talan verður 1.',
+    worked: (rows) => {
+      const least = Math.min(...rows.map((r) => r.moles));
+      return rows
+        .filter((r) => r.moles !== least)
+        .map((r) => `${r.element}: ${fmt(r.moles, 3)} / ${fmt(least, 3)} = ${fmt(r.ratio, 2)}`);
+    },
   },
   {
     key: 'subscript',
     label: 'Lágstafur',
-    caption: 'Margfaldaðu upp þangað til allar tölurnar eru heilar. Þetta er skrefið sem klikkar.',
+    caption:
+      'Margfaldaðu allar tölurnar með sömu tölu þannig að þær verði heilar. Það eru lágstafirnir, litlu tölurnar fyrir aftan táknin í formúlunni.',
+    worked: () => [],
   },
-] as const;
-
-const fmt = (n: number, dp: number) => n.toFixed(dp).replace('.', ',');
+];
 
 /**
  * The element column, pinned while the table scrolls sideways on a phone. The
@@ -142,14 +169,15 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
       >
         <div className="min-w-0">
           <p className="mb-4 text-warm-700 phone:mb-3">
-            Efnagreining á ryði gefur{' '}
+            Reynsluformúla sýnir hlutfall atómanna í efni með lægstu heilu tölum. Hér er hún fundin
+            fyrir ryð. Mæling sýnir að af massa þess eru{' '}
             {problem.percentages.map((p, i) => (
               <span key={p.element}>
                 {i > 0 && ' og '}
-                <span className="whitespace-nowrap">{`${p.element} ${fmt(p.percent, 2)} %`}</span>
+                <span className="whitespace-nowrap">{`${fmt(p.percent, 2)} % ${p.element}`}</span>
               </span>
             ))}
-            . Leiðin að formúlunni er alltaf sama taflan.
+            .
           </p>
 
           <h2
@@ -157,7 +185,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             data-item-start
             className="mb-3 text-lg font-bold text-warm-800 phone:mb-2 phone:text-base"
           >
-            Fjórar súlur
+            Frá massa að formúlu
           </h2>
 
           {/* Five columns do not fit a phone, and there is no narrower way to
@@ -208,9 +236,6 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                         className={`whitespace-nowrap px-1.5 py-3 text-right font-mono sm:p-3 ${ROW}`}
                       >
                         {fmt(r.ratio, 2)}
-                        {Math.abs(r.ratio - 1.5) < 0.05 && (
-                          <span className="ml-1 text-amber-600">←</span>
-                        )}
                       </td>
                     )}
                     {shown >= 4 && (
@@ -238,32 +263,52 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                 className={i === shown - 1 ? 'text-warm-800' : undefined}
               >
                 <strong>{c.label}:</strong> {c.caption}
+                {c.worked(derived.rows).map((line) => (
+                  <span
+                    key={line}
+                    data-worked
+                    className={`mt-0.5 block font-mono text-xs ${i < shown - 1 ? 'phone:hidden' : ''}`}
+                  >
+                    {line}
+                  </span>
+                ))}
               </li>
             ))}
           </ol>
 
           {shown === 3 && (
-            <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 phone:mb-3 phone:p-3">
-              <p className="mb-1 font-semibold">Hér tapa flestir dæminu</p>
+            <InfoBox kind="watch" className="mb-6 phone:mb-3">
               <p>
-                Hlutfallið fyrir O er <strong>1,50</strong>. Það er ekki 2 sem búið er að mæla
-                ónákvæmt — það er nákvæmlega helmingur. Formúla getur ekki haft hálft atóm, svo
-                svarið er að <strong>margfalda allt með 2</strong>, ekki að námunda.
+                Hlutfallið fyrir O er <strong>1,50</strong>, mitt á milli 1 og 2. Þá má ekki
+                námunda: <strong>margfaldaðu allar tölurnar með 2</strong>. Aðeins tala sem er mjög
+                nálægt heilli tölu, eins og 1,99, er námunduð.
               </p>
-            </div>
+            </InfoBox>
           )}
 
           {shown === 4 && (
-            <div className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-900 phone:mb-3 phone:p-3">
+            <InfoBox className="mb-6 phone:mb-3">
               <p>
-                Margfaldað með <strong>{derived.multiplier}</strong>: 1 →{' '}
-                {derived.rows[0].subscript} og 1,5 → {derived.rows[1].subscript}. Reynsluformúlan er{' '}
-                <strong className="font-mono text-base">{derived.formula}</strong>.
+                {derived.rows.map((r, i) => (
+                  <span key={r.element}>
+                    {i > 0 && ' og '}
+                    <span className="whitespace-nowrap">
+                      {fmt(r.ratio, 2)} × {derived.multiplier} = {r.subscript}
+                    </span>
+                  </span>
+                ))}
+                . Reynsluformúlan er{' '}
+                <strong className="font-mono text-base">{derived.formula}</strong>: tvö járnatóm á
+                móti hverjum þremur súrefnisatómum.
               </p>
               <p className="mt-2">
-                Hefðirðu námundað 1,5 upp í 2 hefðirðu fengið FeO₂ — efni sem er ekki til.
+                Talan sem er margfaldað með fer eftir hlutfallinu:{' '}
+                <span className="whitespace-nowrap">1,50 × 2 = 3</span>,{' '}
+                <span className="whitespace-nowrap">1,33 × 3 ≈ 4</span> og{' '}
+                <span className="whitespace-nowrap">1,25 × 4 = 5</span>.
               </p>
-            </div>
+              <p className="mt-2">Ef 1,50 væri námundað í 2 fengist FeO₂, sem er röng formúla.</p>
+            </InfoBox>
           )}
 
           <div ref={buttonsRef}>

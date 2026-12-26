@@ -129,7 +129,7 @@ export interface CruciblePrediction {
 export const BURNING: CruciblePrediction = {
   id: 'bruni',
   setup:
-    'Í deiglunni er bútur af magnesíumborða. Hún er hituð með loki á, og magnesíumið brennur að hvítu dufti.',
+    'Deigla er postulínsskál með loki. Bútur af magnesíumborða er hitaður í henni með lokið á og brennur að hvítu dufti.',
   question: 'Hvað sýnir vogin þegar deiglan er vigtuð aftur?',
   options: [
     { id: 'minna', label: 'Minni massa en áður' },
@@ -193,9 +193,9 @@ export const ATOMS: CruciblePrediction = {
   ],
   outcome: 'jafnt',
   explanation: [
-    'Hvert magnesíumatóm er þyngra en súrefnisatóm. Þess vegna er magnesíum meira en helmingur massans þótt fjöldinn sé sá sami.',
+    'Magnesíumatómið er þyngra en súrefnisatómið. Þess vegna er magnesíum meira en helmingur massans þótt fjöldinn sé sá sami. (amu er atómmassaeining.)',
     `Magnesíum: ${molesText(SHORT.magnesium, MG)}`,
     `Súrefni: ${molesText(SHORT.oxygen, O)}`,
-    `Það er eitt atóm á móti einu, {${FORMULA}}.`,
+    `Það er eitt atóm á móti einu: {${FORMULA}}. Formúla sem sýnir hlutfall atómanna með lægstu heilu tölum heitir reynsluformúla.`,
   ],
 };

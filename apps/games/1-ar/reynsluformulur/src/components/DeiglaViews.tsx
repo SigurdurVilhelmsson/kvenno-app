@@ -22,54 +22,44 @@ import {
 
 /** In the balance's own coordinates: the pan's top is y = 44. */
 const CUP = 'M46 18 l5 21 q1 5 6 5 h16 q5 0 6 -5 l5 -21 z';
-/** The magnesium strip, curled up to fit in it. */
-const CURL = 'M54 20 q-2 -10 5 -11 q7 -1 6 6 q-1 5 -4 3 q-2 -3 3 -7 q7 -4 10 2 q2 4 0 8';
+/** The strip of magnesium ribbon standing in it, its upper end over the edge. */
+const STRIP = 'M58 34 C54 22 72 20 71 3';
 const RIBBON = '#8d979f';
 const PORCELAIN = '#ebe7e1';
 const PORCELAIN_EDGE = '#8a8178';
 const EDGE = { stroke: PORCELAIN_EDGE, strokeWidth: 1 };
 
-/** The crucible as it stands on the pan: open with the strip in it, or with the lid on. */
-function Crucible({ open }: { open: boolean }) {
+/** The lid, a dish with a knob on it, as it lies on the cup. */
+function Lid() {
   return (
     <>
-      {open && (
-        <path
-          d={CURL}
-          fill="none"
-          stroke={darker(RIBBON, 0.3)}
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-      )}
-      {open && (
-        <path
-          d={CURL}
-          fill="none"
-          stroke={lighter(RIBBON, 0.55)}
-          strokeWidth="1.1"
-          strokeLinecap="round"
-        />
-      )}
-      <path
-        d={CUP}
-        fill={metal(PORCELAIN)}
-        stroke={PORCELAIN_EDGE}
-        strokeWidth="1"
-        strokeLinejoin="round"
-      />
-      {open ? (
-        <path
-          d="M90 43 l16 -22 l3 2 l-15 21 z"
-          fill={metal(PORCELAIN, 'across')}
-          stroke={PORCELAIN_EDGE}
-        />
-      ) : (
-        <>
-          <rect x="61" y="9" width="8" height="6" rx="2" fill={metal(PORCELAIN)} {...EDGE} />
-          <path d="M43 18 q0 -4 5 -4 h34 q5 0 5 4 z" fill={metal(PORCELAIN)} {...EDGE} />
-        </>
-      )}
+      <rect x="61" y="9" width="8" height="6" rx="2" fill={metal(PORCELAIN)} {...EDGE} />
+      <path d="M43 18 q0 -4 5 -4 h34 q5 0 5 4 z" fill={metal(PORCELAIN)} {...EDGE} />
+    </>
+  );
+}
+
+/** The crucible as it stands on the pan: open, its lid beside it, or with the lid on. */
+function Crucible({ open }: { open: boolean }) {
+  const cup = <path d={CUP} fill={metal(PORCELAIN)} strokeLinejoin="round" {...EDGE} />;
+  if (!open) {
+    return (
+      <>
+        {cup}
+        <Lid />
+      </>
+    );
+  }
+  return (
+    <>
+      <g transform="translate(-21 0)">
+        <path d={STRIP} fill="none" stroke={darker(RIBBON, 0.35)} strokeWidth="7" />
+        <path d={STRIP} fill="none" stroke={lighter(RIBBON, 0.5)} strokeWidth="5.2" />
+        {cup}
+      </g>
+      <g transform="translate(27 26)">
+        <Lid />
+      </g>
     </>
   );
 }

@@ -67,7 +67,7 @@ describe('what a wrong combustion answer is told', () => {
     for (const problem of COMBUSTION_PROBLEMS) {
       const s = solveCombustion(problem);
       const steps = combustionSteps(problem).split('\n');
-      expect(steps, problem.name).toHaveLength(s.molecular ? 4 : 3);
+      expect(steps, problem.name).toHaveLength(s.molecular ? 6 : 5);
       steps.forEach((step, i) => expect(step, problem.name).toMatch(new RegExp(`^${i + 1}\\. `)));
       expect(steps.at(-1), problem.name).toContain(formulaText(s.molecular ?? s.empirical));
       expect(combustionSteps(problem)).not.toMatch(/\d\.\d/);
@@ -102,7 +102,7 @@ describe('the combustion problems in Beita', () => {
 
     answerBeita(container, BEITA_ITEMS[FIRST], { c: 3, h: 7 });
     expect(container.textContent).toContain('Massi C =');
-    expect(container.textContent).toContain('reynsluformúlan er CH₂');
+    expect(container.textContent).toContain('Reynsluformúlan er CH₂');
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 

@@ -21,8 +21,8 @@ import { fillColumn, playBeita, press } from './play';
  *  - Kanna named the first element in the formula as the one with "the most
  *    atoms" when two tied — H₂O₂, the compound it opens on, and NaCl.
  *  - Æfa named a column by pasting `súlan` onto its label, which put two of
- *    the three compounds in the wrong case. The name now stands in the line
- *    that opens the next column.
+ *    the three compounds in the wrong case. The line that opens the next column
+ *    now names it as it is headed: `Dálkurinn Mól er réttur.`
  *
  * A wrong first try is told what went wrong and not the answer
  * (`docs/game-ux-standard.md`); the working comes with a right answer and
@@ -73,14 +73,14 @@ describe('Beita: the line about the student’s own n', () => {
     return text;
   }
 
-  const OWN_N = /Þitt n gaf (\S+), sem hefur mólmassa ([\d,]+) g\/mól/;
+  const OWN_N = /verður formúlan (\S+) og mólmassinn ([\d,]+) g\/mól/;
 
   it('does not call the right formula wrong when n = 1,5 rounds back onto it', () => {
     const problem = MOLECULAR_PROBLEMS.find((p) => p.id === 'vetnisperoxid-sameind')!;
     const text = answer(MOLECULAR_PROBLEMS.indexOf(problem), '1,5');
 
     expect(text).toMatch(/Rangt/);
-    expect(text).not.toMatch(/Þitt n gaf/);
+    expect(text).not.toMatch(OWN_N);
   });
 
   it('for every problem and every entry, the formula it names has the mass it prints', () => {
@@ -103,7 +103,9 @@ describe('Beita: the line about the student’s own n', () => {
   it('still explains a whole n that is wrong', () => {
     const text = answer(0, '3');
     expect(text).toMatch(OWN_N);
-    expect(text).toContain('Þitt n gaf H₃O₃, sem hefur mólmassa 51,02 g/mól');
+    expect(text).toContain(
+      'Með n = 3 verður formúlan H₃O₃ og mólmassinn 51,02 g/mól. Mældi mólmassinn er 34,01 g/mól.'
+    );
   });
 
   it('never names a formula it cannot write, however large the n', () => {
@@ -122,7 +124,7 @@ describe('Beita: the line about the student’s own n', () => {
     MOLECULAR_PROBLEMS.forEach((_, index) => {
       for (const entry of ['1,5', '2,3', '0,5']) {
         const text = answer(index, entry);
-        expect(text, `problem ${index + 1}, n = ${entry}`).not.toMatch(/Þitt n gaf/);
+        expect(text, `problem ${index + 1}, n = ${entry}`).not.toMatch(OWN_N);
         expect(text, `problem ${index + 1}, n = ${entry}`).toContain('n er alltaf heil tala');
       }
     });
@@ -153,9 +155,7 @@ describe('Kanna: which element has the most atoms', () => {
   it.each(COMPOUNDS.map((c) => [c.name, c] as const))('%s', (name, compound) => {
     render(<CompoundsPage onDone={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name }));
-    const note = screen.getByText(
-      /Prósentan segir þér ekki fjöldann|Hér fer það saman/
-    ).textContent!;
+    const note = screen.getByText(/Prósentan segir því ekki|Hér fer það saman/).textContent!;
 
     const most = Math.max(...compound.counts.map((c) => c.subscript));
     const leaders = compound.counts.filter((c) => c.subscript === most).map((c) => c.element);
@@ -179,7 +179,7 @@ describe('Kanna: which element has the most atoms', () => {
 });
 
 describe('Æfa: the line that opens the next column names the one just passed', () => {
-  it('in the right form for each column that has one after it', () => {
+  it('for each column that has one after it', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     // A percent table, then an empirical one.
     const percent = AEFA_ITEMS[0];
@@ -187,37 +187,20 @@ describe('Æfa: the line that opens the next column names the one just passed', 
 
     fillColumn(container, percent, 0);
     press(container, 'Athuga');
-    expect(container.textContent).toContain('Massasúlan er rétt.');
+    expect(container.textContent).toContain('Dálkurinn Massi í 1 mól er réttur.');
 
     press(container, 'Beint í reynsluformúluna');
-    for (const [index, heading] of ['Mólsúlan', 'Hlutfallssúlan'].entries()) {
+    for (const [index, heading] of ['Mól', 'Hlutfall'].entries()) {
       fillColumn(container, empirical, index);
       press(container, 'Athuga');
-      expect(container.textContent).toContain(`${heading} er rétt.`);
+      expect(container.textContent).toContain(`Dálkurinn ${heading} er réttur.`);
     }
     // The line stays while its column is on screen, checked or not: taking it
     // away at Athuga would move the fields. It goes with the compound.
     fillColumn(container, empirical, 2, '0');
     press(container, 'Athuga');
-    expect(container.textContent).toContain('Hlutfallssúlan er rétt.');
+    expect(container.textContent).toContain('Dálkurinn Hlutfall er réttur.');
     press(container, 'Næsta');
-    expect(container.textContent).not.toContain('er rétt.');
-  });
-
-  it('has a written form for every column that opens another, and none for the last', () => {
-    // `Hlutfall` + `súlan` would be `Hlutfallsúlan`: the compound takes the genitive.
-    const forms: Record<string, string> = {
-      'Massi í 1 mól': 'Massasúlan',
-      Mól: 'Mólsúlan',
-      Hlutfall: 'Hlutfallssúlan',
-    };
-    for (const item of AEFA_ITEMS) {
-      item.columns.forEach((column, index) => {
-        const last = index + 1 === item.columns.length;
-        expect(column.heading, `${item.name}: ${column.label}`).toBe(
-          last ? undefined : forms[column.label]
-        );
-      });
-    }
+    expect(container.textContent).not.toContain('er réttur.');
   });
 });
