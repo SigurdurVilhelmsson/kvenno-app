@@ -566,6 +566,7 @@ const HRADA_PREDICT: ScreenStep[] = [
 const HRADA_PREDICTION: LoopCheck = {
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: 'Sjá hvað gerist' },
+  signature: { css: '[data-prediction-question]' },
   answer: [{ css: '[role="radio"]' }],
   verdict: { text: 'Spáin stóð' },
   next: { role: 'button', name: 'Áfram' },
@@ -605,6 +606,7 @@ const UTF_KANNA_BENCH: ScreenStep[] = [...utfKannaPast(5), WAIT_GUARD];
 const UTF_KANNA_PREDICTION: LoopCheck = {
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: 'Sjá hvað gerist' },
+  signature: { css: '[data-prediction-question]' },
   answer: [{ css: '[role="radio"]' }],
   verdict: { text: 'Spáin stóð' },
   next: { role: 'button', name: 'Áfram' },
@@ -698,6 +700,7 @@ const molKannaPast = (steps: number): ScreenStep[] => [
 const MOL_KANNA_PREDICTION: LoopCheck = {
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: 'Sjá hvað gerist' },
+  signature: { css: '[data-prediction-question]' },
   answer: [{ css: '[role="radio"]' }],
   verdict: { text: 'Spáin stóð' },
   next: { role: 'button', name: 'Áfram' },
@@ -1358,6 +1361,7 @@ const MALMA_TO_TRANSFER = [...MALMA_TO_ACID_OXIDISED, ...MALMA_PICK];
 const MALMA_PREDICTION: LoopCheck = {
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: 'Sjá hvað gerist' },
+  signature: { css: '[data-prediction-question]' },
   answer: [{ css: '[role="radio"]' }],
   verdict: { text: 'Spáin stóð' },
   next: { role: 'button', name: 'Áfram' },
@@ -3384,6 +3388,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -5781,6 +5786,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -6242,6 +6248,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -6392,6 +6399,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ clickRole: ['radio', 'Eykst'] }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -6825,6 +6833,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -7676,6 +7685,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -7735,6 +7745,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -7787,6 +7798,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -7855,6 +7867,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -10789,6 +10802,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -10800,6 +10814,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -13775,6 +13790,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
@@ -13860,6 +13876,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         // The first option is a wrong one, and the line then says so: either line fits.
         verdict: { text: 'Spáin stóð' },
@@ -15311,6 +15328,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Sjá hvað gerist' },
+        signature: { css: '[data-prediction-question]' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { text: 'Spáin stóð' },
         next: { role: 'button', name: 'Áfram' },
