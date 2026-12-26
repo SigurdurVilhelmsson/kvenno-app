@@ -21,6 +21,7 @@ import {
 
 import {
   ARROW_RULE,
+  BOND_MOMENT,
   CO2,
   H2O,
   LONG_BOND,
@@ -83,7 +84,9 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
 
       <section className="space-y-2">
         <h3 className="font-bold text-warm-800">1. Tengisvægi</h3>
-        <p className="text-sm text-warm-700">{ARROW_RULE}</p>
+        <p className="text-sm text-warm-700">
+          {BOND_MOMENT} {ARROW_RULE}
+        </p>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
           {[
             { bond: SHORT_BOND, moment: short },

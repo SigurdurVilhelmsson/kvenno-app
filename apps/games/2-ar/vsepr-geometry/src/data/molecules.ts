@@ -7,7 +7,6 @@ export interface Molecule {
   id: number;
   formula: string;
   name: string;
-  lewisStructure: string;
   centralAtom: string;
   bondingPairs: number;
   lonePairs: number;
@@ -17,6 +16,9 @@ export interface Molecule {
   correctGeometryId: string;
   bondAngle: string;
   isPolar: boolean;
+  /** Why the angle is what it is: told once the angle step is settled. */
+  whyAngle: string;
+  /** An example of the written explanation, to compare one's own with. */
   explanation: string;
 }
 
@@ -25,7 +27,6 @@ export const molecules: Molecule[] = [
     id: 1,
     formula: 'H₂O',
     name: 'Vatn',
-    lewisStructure: '::\nH — O — H\n::',
     centralAtom: 'O',
     bondingPairs: 2,
     lonePairs: 2,
@@ -35,14 +36,14 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'bent',
     bondAngle: '104,5°',
     isPolar: true,
+    whyAngle: 'Fjögur svæði gefa 109,5°, en stöku pörin tvö þrýsta tengjunum saman.',
     explanation:
-      'Súrefni hefur 6 gildisrafeindir. 2 fara í tengi við H, 4 mynda 2 stök pör. 4 svæði rafeindaþéttleika = ferflötungs rafeindalögun, en 2 stök pör gera sameindarlögunina beygða.',
+      'Súrefni hefur 6 gildisrafeindir. Tvær fara í tengin við H og hinar fjórar mynda tvö stök pör. Svæðin eru fjögur og raðast í ferflötung, en aðeins tvö þeirra eru tengi. Þess vegna er sameindin beygð.',
   },
   {
     id: 2,
     formula: 'NH₃',
     name: 'Ammóníak',
-    lewisStructure: '::\nH — N — H\n|\nH',
     centralAtom: 'N',
     bondingPairs: 3,
     lonePairs: 1,
@@ -52,14 +53,14 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'trigonal-pyramidal',
     bondAngle: '107°',
     isPolar: true,
+    whyAngle: 'Fjögur svæði gefa 109,5°, en staka parið þrýstir tengjunum saman.',
     explanation:
-      'Nitur hefur 5 gildisrafeindir. 3 fara í tengi við H, 2 mynda stakt par. 4 svæði rafeindaþéttleika gefa ferflötungs rafeindalögun, en 1 stakt par gerir sameindina að þríhyrningslaga pýramída.',
+      'Nitur hefur 5 gildisrafeindir. Þrjár fara í tengin við H og tvær mynda eitt stakt par. Svæðin eru fjögur og raðast í ferflötung, en staka parið telst ekki með í sameindarlöguninni. Eftir stendur þríhyrningslaga pýramídi.',
   },
   {
     id: 3,
     formula: 'CH₄',
     name: 'Metan',
-    lewisStructure: '    H\n    |\nH — C — H\n    |\n    H',
     centralAtom: 'C',
     bondingPairs: 4,
     lonePairs: 0,
@@ -69,14 +70,14 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'tetrahedral',
     bondAngle: '109,5°',
     isPolar: false,
+    whyAngle: 'Þetta er stærsta hornið sem fjögur svæði komast öll í hvert frá öðru.',
     explanation:
-      'Kolefni hefur 4 gildisrafeindir sem allar fara í tengi við H. 4 svæði rafeindaþéttleika, engin stök pör — fullkomin ferflötungs lögun.',
+      'Kolefni hefur 4 gildisrafeindir og þær fara allar í tengin við H. Svæðin eru fjögur og raðast í ferflötung. Ekkert þeirra er stakt par, svo að sameindarlögunin er líka ferflötungur.',
   },
   {
     id: 4,
     formula: 'CO₂',
     name: 'Koldíoxíð',
-    lewisStructure: 'O = C = O',
     centralAtom: 'C',
     bondingPairs: 2,
     lonePairs: 0,
@@ -86,14 +87,14 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'linear',
     bondAngle: '180°',
     isPolar: false,
+    whyAngle: 'Svæðin tvö fara hvort sínum megin við kolefnið.',
     explanation:
-      'Hvert tvítengi telur sem eitt svæði rafeindaþéttleika. 2 svæði = línuleg lögun með 180° horn.',
+      'Kolefni hefur 4 gildisrafeindir og þær fara allar í tvítengin tvö við O. Hvort tvítengi er eitt svæði. Svæðin tvö fara hvort sínum megin við kolefnið og sameindin er línuleg.',
   },
   {
     id: 5,
     formula: 'BF₃',
     name: 'Bórþríflúoríð',
-    lewisStructure: '    F\n    |\n F — B — F',
     centralAtom: 'B',
     bondingPairs: 3,
     lonePairs: 0,
@@ -103,14 +104,14 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'trigonal-planar',
     bondAngle: '120°',
     isPolar: false,
+    whyAngle: 'Svæðin þrjú skipta hringnum jafnt á milli sín: 360° ÷ 3 = 120°.',
     explanation:
-      'Bór hefur aðeins 3 gildisrafeindir og myndar 3 tengi án stakra para. 3 svæði = þríhyrningslaga flöt lögun.',
+      'Bór hefur aðeins 3 gildisrafeindir. Þær fara allar í tengin við F og engin stök pör verða eftir. Svæðin þrjú dreifast jafnt í einu plani, svo að lögunin er þríhyrningslaga flöt.',
   },
   {
     id: 6,
     formula: 'PCl₅',
     name: 'Fosfórpentaklóríð',
-    lewisStructure: '    Cl\n    |\nCl-P-Cl\n   / \\\n Cl Cl',
     centralAtom: 'P',
     bondingPairs: 5,
     lonePairs: 0,
@@ -120,14 +121,15 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'trigonal-bipyramidal',
     bondAngle: '90° og 120°',
     isPolar: false,
+    whyAngle:
+      '120° eru á milli svæðanna þriggja sem eru í einu plani, og 90° frá þeim að svæðunum fyrir ofan og neðan.',
     explanation:
-      'P er á 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör. 5 svæði rafeindaþéttleika = þríhyrndur tvípýramídi með 3 á miðsléttunni (120°) og 2 á ásnum (90°).',
+      'Fosfór hefur 5 gildisrafeindir og þær fara allar í tengin við Cl. Atóm í 3. lotu geta haft fleiri en fjögur rafeindapör umhverfis sig. Svæðin fimm raðast í þríhyrndan tvípýramída: þrjú í einu plani og tvö fyrir ofan og neðan það.',
   },
   {
     id: 7,
     formula: 'SF₄',
     name: 'Brennisteinstetraflúoríð',
-    lewisStructure: '::\nF — S — F\n/ \\\nF   F',
     centralAtom: 'S',
     bondingPairs: 4,
     lonePairs: 1,
@@ -137,14 +139,15 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'seesaw',
     bondAngle: '90° og 120°',
     isPolar: true,
+    whyAngle:
+      'Hornin eru þau sömu og í þríhyrndum tvípýramída. Staka parið þrýstir tengjunum aðeins saman, svo að mæld horn eru ögn minni.',
     explanation:
-      'Brennisteinn hefur 6 gildisrafeindir. 4 í tengi, 2 mynda stakt par. 5 svæði rafeindaþéttleika = þríhyrndur tvípýramídi, en staka parið gerir sameindina að vegasalti.',
+      'Brennisteinn hefur 6 gildisrafeindir. Fjórar fara í tengin við F og tvær mynda eitt stakt par. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Staka parið er eitt af þeim þremur sem eru í einu plani, og atómin mynda vegasalt.',
   },
   {
     id: 8,
     formula: 'SF₆',
     name: 'Brennisteinshexaflúoríð',
-    lewisStructure: '    F\n    |\nF-S-F\n   /|\\\n F F F',
     centralAtom: 'S',
     bondingPairs: 6,
     lonePairs: 0,
@@ -154,14 +157,14 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'octahedral',
     bondAngle: '90°',
     isPolar: false,
+    whyAngle: 'Hvert svæði er hornrétt á granna sína fjóra.',
     explanation:
-      'S er á 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör. 6 svæði rafeindaþéttleika í samhverfri áttflötungsröðun með öll horn 90°.',
+      'Brennisteinn hefur 6 gildisrafeindir og þær fara allar í tengin við F. Atóm í 3. lotu geta haft fleiri en fjögur rafeindapör umhverfis sig. Svæðin sex raðast í áttflötung og ekkert þeirra er stakt par.',
   },
   {
     id: 9,
     formula: 'XeF₄',
     name: 'Xenontetraflúoríð',
-    lewisStructure: '::  F  ::\n    |   \nF - Xe - F\n    |   \n    F',
     centralAtom: 'Xe',
     bondingPairs: 4,
     lonePairs: 2,
@@ -171,14 +174,15 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'square-planar',
     bondAngle: '90°',
     isPolar: false,
+    whyAngle:
+      'Stöku pörin eru fyrir ofan og neðan plan sameindarinnar og þrýsta jafnt á tengin úr báðum áttum. Hornin haldast því 90°.',
     explanation:
-      'Xenon hefur 8 gildisrafeindir. 4 í tengi, 4 mynda 2 stök pör. 6 svæði rafeindaþéttleika = áttflötungs rafeindalögun, en 2 stök pör (í andstæðum stöðum) gefa ferningslaga flata lögun.',
+      'Xenon hefur 8 gildisrafeindir. Fjórar fara í tengin við F og fjórar mynda tvö stök pör. Svæðin eru sex og raðast í áttflötung. Stöku pörin eru hvort á móti öðru og flúoratómin fjögur lenda í einu plani. Lögunin er ferningslaga flöt.',
   },
   {
     id: 10,
     formula: 'ClF₃',
     name: 'Klórþríflúoríð',
-    lewisStructure: '    F\n    |\n::Cl::\n   / \\\n  F   F',
     centralAtom: 'Cl',
     bondingPairs: 3,
     lonePairs: 2,
@@ -188,8 +192,10 @@ export const molecules: Molecule[] = [
     correctGeometryId: 't-shaped',
     bondAngle: '90°',
     isPolar: true,
+    whyAngle:
+      'Tengið í miðjunni er hornrétt á hin tvö. Stöku pörin þrýsta tengjunum aðeins saman, svo að mælt horn er ögn minna.',
     explanation:
-      'Klór hefur 7 gildisrafeindir. 3 í tengi, 4 mynda 2 stök pör. 5 svæði rafeindaþéttleika = þríhyrndur tvípýramídi, en 2 stök pör á miðsléttunni gefa T-laga.',
+      'Klór hefur 7 gildisrafeindir. Þrjár fara í tengin við F og fjórar mynda tvö stök pör. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Þrjú þeirra eru í einu plani og stöku pörin eru tvö af þeim, svo að atómin mynda bókstafinn T.',
   },
 ];
 
@@ -262,24 +268,41 @@ export function bondingDomainsPhrase(n: number): string {
 export function lonePairsPhrase(n: number): string {
   return n === 1 ? '1 stakt par' : `${n} stök pör`;
 }
-/** After `með`, which takes the dative. */
-export function lonePairsDative(n: number): string {
-  return n === 1 ? '1 stöku pari' : `${n} stökum pörum`;
+/** How many of a molecule's regions are lone pairs, as the end of a sentence. */
+export function lonePairShare(regions: number, lonePairs: number): string {
+  if (lonePairs === 0) return 'ekkert svæðanna er stakt par';
+  return `${lonePairs} af ${regions} svæðum ${lonePairs === 1 ? 'er stakt par' : 'eru stök pör'}`;
 }
 /** A shape name inside a sentence: lower-case, except the T of T-laga. */
 export function inSentence(name: string): string {
   return name.startsWith('T-') ? name : name.charAt(0).toLowerCase() + name.slice(1);
 }
+/** The same after `lögunin er`: feminine, where the name of a flat shape is neuter. */
+export function asShape(name: string): string {
+  return inSentence(name).replace(/flatt$/, 'flöt');
+}
 
-// Geometry IDs that have repulsion animations available
-export const ANIMATED_GEOMETRIES = new Set([
-  'linear',
-  'trigonal-planar',
-  'tetrahedral',
-  'trigonal-pyramidal',
-  'bent',
-  'octahedral',
-]);
+/** One line of the table of shapes: how the regions divide, the shape and its angles. */
+export interface ShapeRow {
+  bonding: number;
+  lonePairs: number;
+  shape: string;
+  angle: string;
+}
+
+export const SHAPE_TABLE: readonly ShapeRow[] = [
+  { bonding: 2, lonePairs: 0, shape: 'Línuleg', angle: '180°' },
+  { bonding: 3, lonePairs: 0, shape: 'Þríhyrningslaga flatt', angle: '120°' },
+  { bonding: 2, lonePairs: 1, shape: 'Beygð', angle: 'undir 120°' },
+  { bonding: 4, lonePairs: 0, shape: 'Ferflötungur', angle: '109,5°' },
+  { bonding: 3, lonePairs: 1, shape: 'Þríhyrningslaga pýramídi', angle: '107°' },
+  { bonding: 2, lonePairs: 2, shape: 'Beygð', angle: '104,5°' },
+  { bonding: 5, lonePairs: 0, shape: 'Þríhyrndur tvípýramídi', angle: '90° og 120°' },
+  { bonding: 4, lonePairs: 1, shape: 'Vegasalt', angle: '90° og 120°' },
+  { bonding: 3, lonePairs: 2, shape: 'T-laga', angle: '90°' },
+  { bonding: 6, lonePairs: 0, shape: 'Áttflötungur', angle: '90°' },
+  { bonding: 4, lonePairs: 2, shape: 'Ferningslaga flatt', angle: '90°' },
+];
 
 /** A typed count as a whole number, or NaN for anything else (blank, `2.5`, `2,5`). */
 export function wholeCount(text: string): number {

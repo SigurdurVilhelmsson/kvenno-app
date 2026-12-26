@@ -18,6 +18,7 @@
  */
 export const ELECTRONEGATIVITY = {
   H: 2.1,
+  Be: 1.5,
   B: 2.0,
   C: 2.5,
   N: 3.0,

@@ -161,7 +161,7 @@ describe('angleSlip', () => {
     for (const formula of ['H₂O', 'NH₃']) {
       const m = molecules.find((x) => x.formula === formula)!;
       expect(angleSlip(m, '109,5'), formula).toBe(
-        'Þetta er hornið í rafeindalöguninni (ferflötungur) án stakra para. Stök pör hrinda meira en bindandi pör.'
+        'Þetta er hornið í rafeindalöguninni (ferflötungur) án stakra para. Stök pör hrinda meira frá sér en tengi.'
       );
     }
   });

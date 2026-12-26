@@ -51,7 +51,7 @@ describe('vsepr-geometry text', () => {
     // Decision 6 (c): no English glosses outside a definition box, and no English subtitles
     // under the Icelandic shape names; the lone-pair and bonding-pair abbreviations are
     // written out in Icelandic.
-    ['an English gloss in parentheses', /\((?:electron|molecular|octahedral|hybridization)/i],
+    ['an English gloss in parentheses', /\((?:electron|molecular|octahedral|hybridization)(?!_)/i],
     ['English shape subtitles', /nameEn/],
     ['the pair abbreviations', /(?<![\w-])(?:lp|bp|LP|BP)(?![\w-])/],
     // Decisions item 68: sp³d² in complex-ion notation, offered as a wrong option on SF₆.

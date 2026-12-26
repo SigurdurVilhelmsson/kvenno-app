@@ -12,6 +12,7 @@ import {
   next,
   playMolecule,
   POOL,
+  printedAngles,
   retry,
   startLevel2,
   toAngleStep,
@@ -31,7 +32,8 @@ import {
  *  - XeF₄ said its lone pairs shrink the angle, where the two sit opposite and
  *    the angle stays 90°;
  *  - three Lewis sketches joined a lone pair to the atom with a bond stroke,
- *    so counting strokes gave the wrong number of bonding pairs.
+ *    so counting strokes gave the wrong number of bonding pairs
+ *    (`lewis-formula.test.tsx`).
  *
  * The correct counts are printed with the last verdict: a first wrong try gets a
  * second (`second-try.test.tsx`).
@@ -143,27 +145,27 @@ describe('the count step', () => {
 });
 
 describe('the geometry step', () => {
-  it('declines one lone pair after "með"', () => {
+  it('says what was counted, and one lone pair in the singular', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, at('NH₃'));
     expect(container.textContent).toContain('3 tengisvæði + 1 stakt par');
-    expect(container.textContent).toContain('Með 1 stöku pari, hvaða');
+    expect(container.textContent).toContain('Rafeindalögun: ferflötungur');
     hint(ui);
-    expect(container.textContent).toContain('Hversu mikil áhrif hefur 1 stakt par?');
+    expect(container.textContent).toContain('þegar 1 af 4 svæðum er stakt par?');
   });
 
-  it('declines several lone pairs after "með"', () => {
+  it('says several lone pairs in the plural', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, 0);
-    expect(container.textContent).toContain('Með 2 stökum pörum, hvaða');
+    expect(container.textContent).toContain('2 tengisvæði + 2 stök pör');
+    hint(ui);
+    expect(container.textContent).toContain('þegar 2 af 4 svæðum eru stök pör?');
   });
 
   it('names the question for a screen reader as it reads on screen', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, 0);
-    expect(
-      ui.getByRole('radiogroup', { name: 'Með 2 stökum pörum, hvaða sameindarlögun myndast?' })
-    ).toBeTruthy();
+    expect(ui.getByRole('radiogroup', { name: 'Hver er sameindarlögun H₂O?' })).toBeTruthy();
   });
 });
 
@@ -203,7 +205,7 @@ describe('the angle and explanation steps', () => {
 
     answerAngle(ui, container, m.angle);
     expect(isRight(container)).toBe(true);
-    expect(verdict(container)).toContain('Tengihornið er 107°.');
+    expect(printedAngles(container)).toEqual(['107°']);
   });
 
   it('says there are no lone pairs in the first hint where there are none', () => {
@@ -232,25 +234,14 @@ describe('the angle and explanation steps', () => {
   it('does not say lone pairs shrink the angle of square-planar XeF₄', () => {
     const { ui, container, m } = atAngleStep('XeF₄');
     answerAngle(ui, container, m.angle);
-    expect(verdict(container)).toContain('Tengihornið er 90°.');
-    expect(container.textContent).not.toContain('minnka hornið');
+    expect(printedAngles(container)).toEqual(['90°']);
+    expect(verdict(container)).toContain('þrýsta jafnt á tengin úr báðum áttum');
+    expect(verdict(container)).not.toContain('þrýsta tengjunum saman');
   });
 
   it('still says so for NH₃, where they do', () => {
     const { ui, container, m } = atAngleStep('NH₃');
     answerAngle(ui, container, m.angle);
-    expect(container.textContent).toContain('minnka hornið');
-  });
-});
-
-describe('the Lewis sketch shown before the prediction', () => {
-  it('draws one stroke per bonding domain, and none to a lone pair', () => {
-    const { ui, container } = start();
-    for (const m of POOL) {
-      const sketch = container.querySelector('.font-mono.whitespace-pre')?.textContent ?? '';
-      const strokes = (sketch.match(/[—\-|/\\=≡]/g) ?? []).length;
-      expect(strokes, `${m.formula}:\n${sketch}`).toBe(m.bondingPairs);
-      playMolecule(ui, container, m);
-    }
+    expect(verdict(container)).toContain('staka parið þrýstir tengjunum saman');
   });
 });

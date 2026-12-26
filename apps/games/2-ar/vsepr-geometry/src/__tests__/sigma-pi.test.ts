@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEVEL3_CHALLENGES } from '../components/Level3';
+import { LEVEL3_CHALLENGES } from '../data/stig3';
 
 /**
  * σ- og π-tengi, Stig 3's questions on what multiple bonds are made of (book ch. 8.3, m68746).

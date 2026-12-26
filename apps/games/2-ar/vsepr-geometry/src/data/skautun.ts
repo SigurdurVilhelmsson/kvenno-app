@@ -315,6 +315,10 @@ export const RULE =
 
 export const RULE_HEADING = 'Hvenær er sameind skautuð?';
 
+/** What a tengisvægi is, before how its arrow is drawn. */
+export const BOND_MOMENT =
+  'Tengi er skautað þegar annað atómið er rafneikvæðara og dregur rafeindirnar í tenginu nær sér. Tengisvægi lýsir því hve skautað tengið er.';
+
 /** How an arrow is drawn, for the reference beside the questions. */
 export const ARROW_RULE =
   'Tengisvægi er teiknað sem ör eftir tenginu, að rafneikvæðara atóminu. Örin er því lengri sem munurinn á rafneikvæðni er meiri.';
