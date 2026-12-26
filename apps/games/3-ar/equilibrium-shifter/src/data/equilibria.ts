@@ -15,8 +15,8 @@ export const equilibria: Equilibrium[] = [
     name: 'Dinitrogen Tetroxide',
     nameIs: 'Díniturtetroxíð',
     difficulty: 'beginner',
-    reactants: [{ formula: 'N₂O₄', coefficient: 1, phase: 'g', display: '⚫' }],
-    products: [{ formula: 'NO₂', coefficient: 2, phase: 'g', display: '🟤' }],
+    reactants: [{ formula: 'N₂O₄', coefficient: 1, phase: 'g' }],
+    products: [{ formula: 'NO₂', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: 55.3,
       type: 'endothermic',
@@ -46,10 +46,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Myndun vetnisjoðíðs',
     difficulty: 'beginner',
     reactants: [
-      { formula: 'H₂', coefficient: 1, phase: 'g', display: '⚪' },
-      { formula: 'I₂', coefficient: 1, phase: 'g', display: '🟣' },
+      { formula: 'H₂', coefficient: 1, phase: 'g' },
+      { formula: 'I₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'HI', coefficient: 2, phase: 'g', display: '⚪🟣' }],
+    products: [{ formula: 'HI', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -9.48,
       type: 'exothermic',
@@ -79,10 +79,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Phosphorus Pentachloride',
     nameIs: 'Fosfórpentaklóríð',
     difficulty: 'beginner',
-    reactants: [{ formula: 'PCl₅', coefficient: 1, phase: 'g', display: '🔷' }],
+    reactants: [{ formula: 'PCl₅', coefficient: 1, phase: 'g' }],
     products: [
-      { formula: 'PCl₃', coefficient: 1, phase: 'g', display: '🔹' },
-      { formula: 'Cl₂', coefficient: 1, phase: 'g', display: '🟢' },
+      { formula: 'PCl₃', coefficient: 1, phase: 'g' },
+      { formula: 'Cl₂', coefficient: 1, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: 87.9,
@@ -113,10 +113,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Metanólframleiðsla',
     difficulty: 'beginner',
     reactants: [
-      { formula: 'CO', coefficient: 1, phase: 'g', display: '⚫🔴' },
-      { formula: 'H₂', coefficient: 2, phase: 'g', display: '⚪' },
+      { formula: 'CO', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 2, phase: 'g' },
     ],
-    products: [{ formula: 'CH₃OH', coefficient: 1, phase: 'g', display: '🧪' }],
+    products: [{ formula: 'CH₃OH', coefficient: 1, phase: 'g' }],
     thermodynamics: {
       deltaH: -90.48,
       type: 'exothermic',
@@ -145,10 +145,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Calcium Carbonate Decomposition',
     nameIs: 'Niðurbrot kalsíumkarbónats',
     difficulty: 'beginner',
-    reactants: [{ formula: 'CaCO₃', coefficient: 1, phase: 's', display: '🪨' }],
+    reactants: [{ formula: 'CaCO₃', coefficient: 1, phase: 's' }],
     products: [
-      { formula: 'CaO', coefficient: 1, phase: 's', display: '⚪' },
-      { formula: 'CO₂', coefficient: 1, phase: 'g', display: '⚫🔴' },
+      { formula: 'CaO', coefficient: 1, phase: 's' },
+      { formula: 'CO₂', coefficient: 1, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: 191.59,
@@ -177,10 +177,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Járn-þíósýanatflókajón',
     difficulty: 'beginner',
     reactants: [
-      { formula: 'Fe³⁺', coefficient: 1, phase: 'aq', display: '🟡⁺' },
-      { formula: 'SCN⁻', coefficient: 1, phase: 'aq', display: '⚪⁻' },
+      { formula: 'Fe³⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'SCN⁻', coefficient: 1, phase: 'aq' },
     ],
-    products: [{ formula: 'FeSCN²⁺', coefficient: 1, phase: 'aq', display: '🔴' }],
+    products: [{ formula: 'FeSCN²⁺', coefficient: 1, phase: 'aq' }],
     thermodynamics: {
       deltaH: -20,
       type: 'exothermic',
@@ -206,10 +206,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Water Autoionization',
     nameIs: 'Sjálfjónun vatns',
     difficulty: 'beginner',
-    reactants: [{ formula: 'H₂O', coefficient: 1, phase: 'l', display: '💧' }],
+    reactants: [{ formula: 'H₂O', coefficient: 1, phase: 'l' }],
     products: [
-      { formula: 'H⁺', coefficient: 1, phase: 'aq', display: '⊕' },
-      { formula: 'OH⁻', coefficient: 1, phase: 'aq', display: '⊖' },
+      { formula: 'H⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'OH⁻', coefficient: 1, phase: 'aq' },
     ],
     thermodynamics: {
       deltaH: 55.83,
@@ -236,10 +236,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Acetic Acid Dissociation',
     nameIs: 'Klofnun ediksýru',
     difficulty: 'beginner',
-    reactants: [{ formula: 'CH₃COOH', coefficient: 1, phase: 'aq', display: '🧪' }],
+    reactants: [{ formula: 'CH₃COOH', coefficient: 1, phase: 'aq' }],
     products: [
-      { formula: 'CH₃COO⁻', coefficient: 1, phase: 'aq', display: '🧪⁻' },
-      { formula: 'H⁺', coefficient: 1, phase: 'aq', display: '⊕' },
+      { formula: 'CH₃COO⁻', coefficient: 1, phase: 'aq' },
+      { formula: 'H⁺', coefficient: 1, phase: 'aq' },
     ],
     thermodynamics: {
       deltaH: 5,
@@ -269,12 +269,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Ammóníak sem basi',
     difficulty: 'beginner',
     reactants: [
-      { formula: 'NH₃', coefficient: 1, phase: 'aq', display: '🔷' },
-      { formula: 'H₂O', coefficient: 1, phase: 'l', display: '💧' },
+      { formula: 'NH₃', coefficient: 1, phase: 'aq' },
+      { formula: 'H₂O', coefficient: 1, phase: 'l' },
     ],
     products: [
-      { formula: 'NH₄⁺', coefficient: 1, phase: 'aq', display: '🔷⁺' },
-      { formula: 'OH⁻', coefficient: 1, phase: 'aq', display: '⊖' },
+      { formula: 'NH₄⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'OH⁻', coefficient: 1, phase: 'aq' },
     ],
     // Unsourced: the book's table of species in water has no NH₃(aq) row. The game
     // stored −3 (exothermic) until 2026-11-14, but standard tables give
@@ -306,10 +306,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Silver Chloride Solubility',
     nameIs: 'Leysni silfurklóríðs',
     difficulty: 'beginner',
-    reactants: [{ formula: 'AgCl', coefficient: 1, phase: 's', display: '🔘' }],
+    reactants: [{ formula: 'AgCl', coefficient: 1, phase: 's' }],
     products: [
-      { formula: 'Ag⁺', coefficient: 1, phase: 'aq', display: '⚪⁺' },
-      { formula: 'Cl⁻', coefficient: 1, phase: 'aq', display: '🟢⁻' },
+      { formula: 'Ag⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'Cl⁻', coefficient: 1, phase: 'aq' },
     ],
     thermodynamics: {
       deltaH: 65.4,
@@ -339,10 +339,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Haber-aðferð',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'N₂', coefficient: 1, phase: 'g', display: '🔵' },
-      { formula: 'H₂', coefficient: 3, phase: 'g', display: '⚪' },
+      { formula: 'N₂', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 3, phase: 'g' },
     ],
-    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g', display: '🔷' }],
+    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -91.8,
       type: 'exothermic',
@@ -372,10 +372,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Snertiferlið',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'SO₂', coefficient: 2, phase: 'g', display: '💛' },
-      { formula: 'O₂', coefficient: 1, phase: 'g', display: '🔴' },
+      { formula: 'SO₂', coefficient: 2, phase: 'g' },
+      { formula: 'O₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'SO₃', coefficient: 2, phase: 'g', display: '🟡' }],
+    products: [{ formula: 'SO₃', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -197.78,
       type: 'exothermic',
@@ -404,12 +404,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Ostwald-aðferð',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'NH₃', coefficient: 4, phase: 'g', display: '🔷' },
-      { formula: 'O₂', coefficient: 5, phase: 'g', display: '🔴' },
+      { formula: 'NH₃', coefficient: 4, phase: 'g' },
+      { formula: 'O₂', coefficient: 5, phase: 'g' },
     ],
     products: [
-      { formula: 'NO', coefficient: 4, phase: 'g', display: '🔴⚫' },
-      { formula: 'H₂O', coefficient: 6, phase: 'g', display: '💧' },
+      { formula: 'NO', coefficient: 4, phase: 'g' },
+      { formula: 'H₂O', coefficient: 6, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: -906.32,
@@ -438,12 +438,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Vatnsgashvarfið',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'CO', coefficient: 1, phase: 'g', display: '⚫🔴' },
-      { formula: 'H₂O', coefficient: 1, phase: 'g', display: '💧' },
+      { formula: 'CO', coefficient: 1, phase: 'g' },
+      { formula: 'H₂O', coefficient: 1, phase: 'g' },
     ],
     products: [
-      { formula: 'CO₂', coefficient: 1, phase: 'g', display: '⚫🔴🔴' },
-      { formula: 'H₂', coefficient: 1, phase: 'g', display: '⚪' },
+      { formula: 'CO₂', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 1, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: -41.17,
@@ -472,10 +472,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Myndun nituroxíðs',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'NO', coefficient: 2, phase: 'g', display: '🔴⚫' },
-      { formula: 'O₂', coefficient: 1, phase: 'g', display: '🔴' },
+      { formula: 'NO', coefficient: 2, phase: 'g' },
+      { formula: 'O₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'NO₂', coefficient: 2, phase: 'g', display: '🟤' }],
+    products: [{ formula: 'NO₂', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -114.1,
       type: 'exothermic',
@@ -503,10 +503,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Boudouard-hvarf',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'C', coefficient: 1, phase: 's', display: '⚫' },
-      { formula: 'CO₂', coefficient: 1, phase: 'g', display: '⚫🔴🔴' },
+      { formula: 'C', coefficient: 1, phase: 's' },
+      { formula: 'CO₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'CO', coefficient: 2, phase: 'g', display: '⚫🔴' }],
+    products: [{ formula: 'CO', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: 172.47,
       type: 'endothermic',
@@ -534,12 +534,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Hvarf metans og vatnsgufu',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'CH₄', coefficient: 1, phase: 'g', display: '⚫⚪' },
-      { formula: 'H₂O', coefficient: 1, phase: 'g', display: '💧' },
+      { formula: 'CH₄', coefficient: 1, phase: 'g' },
+      { formula: 'H₂O', coefficient: 1, phase: 'g' },
     ],
     products: [
-      { formula: 'CO', coefficient: 1, phase: 'g', display: '⚫🔴' },
-      { formula: 'H₂', coefficient: 3, phase: 'g', display: '⚪' },
+      { formula: 'CO', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 3, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: 205.9,
@@ -569,12 +569,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Bakhvarf vatnsgashvarfsins',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'H₂', coefficient: 1, phase: 'g', display: '⚪' },
-      { formula: 'CO₂', coefficient: 1, phase: 'g', display: '⚫🔴🔴' },
+      { formula: 'H₂', coefficient: 1, phase: 'g' },
+      { formula: 'CO₂', coefficient: 1, phase: 'g' },
     ],
     products: [
-      { formula: 'H₂O', coefficient: 1, phase: 'g', display: '💧' },
-      { formula: 'CO', coefficient: 1, phase: 'g', display: '⚫🔴' },
+      { formula: 'H₂O', coefficient: 1, phase: 'g' },
+      { formula: 'CO', coefficient: 1, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: 41.17,
@@ -603,10 +603,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Niturbinding',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'N₂', coefficient: 1, phase: 'g', display: '🔵' },
-      { formula: 'O₂', coefficient: 1, phase: 'g', display: '🔴' },
+      { formula: 'N₂', coefficient: 1, phase: 'g' },
+      { formula: 'O₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'NO', coefficient: 2, phase: 'g', display: '🔴⚫' }],
+    products: [{ formula: 'NO', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: 180.5,
       type: 'endothermic',
@@ -633,12 +633,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Oxun brennisteinsvetnis',
     difficulty: 'intermediate',
     reactants: [
-      { formula: 'H₂S', coefficient: 2, phase: 'g', display: '💛⚪' },
-      { formula: 'O₂', coefficient: 3, phase: 'g', display: '🔴' },
+      { formula: 'H₂S', coefficient: 2, phase: 'g' },
+      { formula: 'O₂', coefficient: 3, phase: 'g' },
     ],
     products: [
-      { formula: 'H₂O', coefficient: 2, phase: 'g', display: '💧' },
-      { formula: 'SO₂', coefficient: 2, phase: 'g', display: '💛' },
+      { formula: 'H₂O', coefficient: 2, phase: 'g' },
+      { formula: 'SO₂', coefficient: 2, phase: 'g' },
     ],
     thermodynamics: {
       deltaH: -1036.1,
@@ -666,10 +666,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Carbonic Acid',
     nameIs: 'Kolsýra',
     difficulty: 'intermediate',
-    reactants: [{ formula: 'H₂CO₃', coefficient: 1, phase: 'aq', display: '💧⚫' }],
+    reactants: [{ formula: 'H₂CO₃', coefficient: 1, phase: 'aq' }],
     products: [
-      { formula: 'H⁺', coefficient: 1, phase: 'aq', display: '⊕' },
-      { formula: 'HCO₃⁻', coefficient: 1, phase: 'aq', display: '⊖' },
+      { formula: 'H⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'HCO₃⁻', coefficient: 1, phase: 'aq' },
     ],
     thermodynamics: {
       deltaH: 10,
@@ -695,10 +695,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Copper Ammonia Complex',
     nameIs: 'Kopar-ammóníakflókajón',
     difficulty: 'intermediate',
-    reactants: [{ formula: 'Cu(NH₃)₄²⁺', coefficient: 1, phase: 'aq', display: '🔵' }],
+    reactants: [{ formula: 'Cu(NH₃)₄²⁺', coefficient: 1, phase: 'aq' }],
     products: [
-      { formula: 'Cu²⁺', coefficient: 1, phase: 'aq', display: '💙' },
-      { formula: 'NH₃', coefficient: 4, phase: 'aq', display: '🔷' },
+      { formula: 'Cu²⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'NH₃', coefficient: 4, phase: 'aq' },
     ],
     thermodynamics: {
       deltaH: 42,
@@ -727,10 +727,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Bruni kolefnis í kolmónoxíð',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'C', coefficient: 2, phase: 's', display: '⚫' },
-      { formula: 'O₂', coefficient: 1, phase: 'g', display: '🔴' },
+      { formula: 'C', coefficient: 2, phase: 's' },
+      { formula: 'O₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'CO', coefficient: 2, phase: 'g', display: '⚫🔴' }],
+    products: [{ formula: 'CO', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -221.04,
       type: 'exothermic',
@@ -757,12 +757,12 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Stuðpúðakerfi (ediksýra)',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'CH₃COOH', coefficient: 1, phase: 'aq', display: '🧪' },
-      { formula: 'H₂O', coefficient: 1, phase: 'l', display: '💧' },
+      { formula: 'CH₃COOH', coefficient: 1, phase: 'aq' },
+      { formula: 'H₂O', coefficient: 1, phase: 'l' },
     ],
     products: [
-      { formula: 'CH₃COO⁻', coefficient: 1, phase: 'aq', display: '🧪⁻' },
-      { formula: 'H₃O⁺', coefficient: 1, phase: 'aq', display: '⊕' },
+      { formula: 'CH₃COO⁻', coefficient: 1, phase: 'aq' },
+      { formula: 'H₃O⁺', coefficient: 1, phase: 'aq' },
     ],
     thermodynamics: {
       deltaH: 0,
@@ -788,10 +788,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'K háð hitastigi',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'N₂', coefficient: 1, phase: 'g', display: '🔵' },
-      { formula: 'H₂', coefficient: 3, phase: 'g', display: '⚪' },
+      { formula: 'N₂', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 3, phase: 'g' },
     ],
-    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g', display: '🔷' }],
+    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -91.8,
       type: 'exothermic',
@@ -818,10 +818,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Þrýstingsháð iðnaðarferli',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'N₂', coefficient: 1, phase: 'g', display: '🔵' },
-      { formula: 'H₂', coefficient: 3, phase: 'g', display: '⚪' },
+      { formula: 'N₂', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 3, phase: 'g' },
     ],
-    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g', display: '🔷' }],
+    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -91.8,
       type: 'exothermic',
@@ -847,10 +847,10 @@ export const equilibria: Equilibrium[] = [
     name: 'Simultaneous Equilibria',
     nameIs: 'Fyrsta klofnunarþrep fosfórsýru',
     difficulty: 'advanced',
-    reactants: [{ formula: 'H₃PO₄', coefficient: 1, phase: 'aq', display: '🧪' }],
+    reactants: [{ formula: 'H₃PO₄', coefficient: 1, phase: 'aq' }],
     products: [
-      { formula: 'H⁺', coefficient: 1, phase: 'aq', display: '⊕' },
-      { formula: 'H₂PO₄⁻', coefficient: 1, phase: 'aq', display: '🧪⁻' },
+      { formula: 'H⁺', coefficient: 1, phase: 'aq' },
+      { formula: 'H₂PO₄⁻', coefficient: 1, phase: 'aq' },
     ],
     // Unsourced, like id 9: the book has no H₃PO₄(aq) row. The game stored +5
     // (endothermic) until 2026-11-14, but standard tables give
@@ -882,10 +882,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Misleit hvötun',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'N₂', coefficient: 1, phase: 'g', display: '🔵' },
-      { formula: 'H₂', coefficient: 3, phase: 'g', display: '⚪' },
+      { formula: 'N₂', coefficient: 1, phase: 'g' },
+      { formula: 'H₂', coefficient: 3, phase: 'g' },
     ],
-    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g', display: '🔷' }],
+    products: [{ formula: 'NH₃', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -91.8,
       type: 'exothermic',
@@ -911,10 +911,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Lögmál Le Chateliers í líffræði',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'Hb', coefficient: 1, phase: 'aq', display: '🔴' },
-      { formula: 'O₂', coefficient: 4, phase: 'aq', display: '🔴' },
+      { formula: 'Hb', coefficient: 1, phase: 'aq' },
+      { formula: 'O₂', coefficient: 4, phase: 'aq' },
     ],
-    products: [{ formula: 'Hb(O₂)₄', coefficient: 1, phase: 'aq', display: '🔴💧' }],
+    products: [{ formula: 'Hb(O₂)₄', coefficient: 1, phase: 'aq' }],
     thermodynamics: {
       deltaH: -50,
       type: 'exothermic',
@@ -945,10 +945,10 @@ export const equilibria: Equilibrium[] = [
     nameIs: 'Iðnaðarbestunarverkefni',
     difficulty: 'advanced',
     reactants: [
-      { formula: 'SO₂', coefficient: 2, phase: 'g', display: '💛' },
-      { formula: 'O₂', coefficient: 1, phase: 'g', display: '🔴' },
+      { formula: 'SO₂', coefficient: 2, phase: 'g' },
+      { formula: 'O₂', coefficient: 1, phase: 'g' },
     ],
-    products: [{ formula: 'SO₃', coefficient: 2, phase: 'g', display: '🟡' }],
+    products: [{ formula: 'SO₃', coefficient: 2, phase: 'g' }],
     thermodynamics: {
       deltaH: -197.78,
       type: 'exothermic',

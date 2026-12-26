@@ -12,21 +12,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import { GasBox, ball, ballCss } from '@shared/components';
+import { GasBox } from '@shared/components';
 import { formatDecimal, formatScientific, prefersReducedMotion } from '@shared/utils';
 
 import type { Mixture, MixtureFrame } from '../engine/mixture';
 import type { StressType } from '../types';
-
-const REACTANT_COLORS = ['#ea580c', '#ca8a04', '#be123c'];
-const PRODUCT_COLORS = ['#7c3aed', '#2563eb', '#0f766e'];
+import { SpeciesShape, reachOf } from './Species';
 
 export const FRAME_TITLES = ['Í jafnvægi', 'Strax eftir álagið', 'Nýtt jafnvægi'];
 
 const WIDTH = 320;
 const HEIGHT = 170;
 const PAD = 10;
-const RADIUS = 6;
+
+/** An atom may be this large and no larger, so a nearly empty box holds molecules and not balloons. */
+const LARGEST = 1.15;
 
 /** A small deterministic generator, so a system always draws the same way. */
 function seeded(seed: number) {
@@ -43,13 +43,15 @@ interface Slot {
   /** Position in the unit square. */
   x: number;
   y: number;
+  /** Degrees. */
+  turn: number;
 }
 
 /**
  * One slot per particle any frame needs, on a jittered grid, assigned once so a
  * particle that exists in two frames sits in the same place in both.
  */
-function slots(mixture: Mixture): Slot[] {
+function slots(mixture: Mixture): { places: Slot[]; cols: number; rows: number } {
   const most = mixture.species.map((s) =>
     Math.max(...mixture.frames.map((f) => f.counts[s.formula] ?? 0))
   );
@@ -69,16 +71,18 @@ function slots(mixture: Mixture): Slot[] {
     const j = Math.floor(rand() * (i + 1));
     [cells[i], cells[j]] = [cells[j], cells[i]];
   }
-  return keys.map((k, i) => {
+  const places = keys.map((k, i) => {
     const cell = cells[i];
     const c = cell % cols;
     const r = Math.floor(cell / cols);
     return {
       ...k,
-      x: (c + 0.5 + (rand() - 0.5) * 0.5) / cols,
-      y: (r + 0.5 + (rand() - 0.5) * 0.5) / rows,
+      x: (c + 0.5 + (rand() - 0.5) * 0.25) / cols,
+      y: (r + 0.5 + (rand() - 0.5) * 0.25) / rows,
+      turn: Math.round(rand() * 360),
     };
   });
+  return { places, cols, rows };
 }
 
 function sameCounts(a: MixtureFrame | undefined, b: MixtureFrame | undefined): boolean {
@@ -131,19 +135,7 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
   }, [shown, mixture]);
 
   const current = mixture.frames[Math.min(frame, shown - 1)];
-  const places = useMemo(() => slots(mixture), [mixture]);
-  const color = useMemo(() => {
-    const map: Record<string, string> = {};
-    let r = 0;
-    let p = 0;
-    for (const s of mixture.species) {
-      map[s.formula] =
-        s.side === 'reactant'
-          ? REACTANT_COLORS[r++ % REACTANT_COLORS.length]
-          : PRODUCT_COLORS[p++ % PRODUCT_COLORS.length];
-    }
-    return map;
-  }, [mixture]);
+  const { places, cols, rows } = useMemo(() => slots(mixture), [mixture]);
 
   // The box is drawn to the largest volume any frame has, so a compressed vessel
   // visibly narrows rather than everything else growing.
@@ -151,6 +143,13 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
   const innerW = WIDTH - 2 * PAD;
   const boxW = (innerW * current.volume) / largest;
   const boxX = PAD + (innerW - boxW) / 2;
+
+  // One scale for all the frames: the largest molecule fits its place in the narrowest box.
+  const reach = Math.max(...mixture.species.map((s) => reachOf(s.formula)));
+  const narrowest = Math.min(...mixture.frames.map((f) => f.volume)) / largest;
+  const place = Math.min((innerW * narrowest) / cols, (HEIGHT - 2 * PAD) / rows);
+  const scale = Math.min(LARGEST, (place * 0.5) / reach);
+  const edge = reach * scale + 2;
 
   const label = `${FRAME_TITLES[Math.min(frame, shown - 1)]}: ${mixture.species
     .map((s) => `${current.counts[s.formula]} ${s.formula}`)
@@ -206,21 +205,20 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
         />
         {places.map((p) => {
           const visible = p.index < (current.counts[p.formula] ?? 0);
-          const cx = boxX + RADIUS + 2 + p.x * (boxW - 2 * RADIUS - 4);
-          const cy = PAD + RADIUS + 2 + p.y * (HEIGHT - 2 * PAD - 2 * RADIUS - 4);
+          const cx = boxX + edge + p.x * (boxW - 2 * edge);
+          const cy = PAD + edge + p.y * (HEIGHT - 2 * PAD - 2 * edge);
           return (
-            <circle
+            <g
               key={`${p.formula}-${p.index}`}
-              r={RADIUS}
-              cx={0}
-              cy={0}
-              fill={ball(color[p.formula])}
               style={{
                 transform: `translate(${cx}px, ${cy}px)`,
                 opacity: visible ? 1 : 0,
                 transition,
               }}
-            />
+              data-particle={p.formula}
+            >
+              <SpeciesShape formula={p.formula} scale={scale} turn={p.turn} />
+            </g>
           );
         })}
       </svg>
@@ -228,11 +226,9 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
       <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
         {mixture.species.map((s) => (
           <li key={s.formula} className="flex items-center gap-1">
-            <span
-              aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-full"
-              style={{ background: ballCss(color[s.formula]) }}
-            />
+            <svg viewBox="-12 -12 24 24" className="h-5 w-5 shrink-0" aria-hidden="true">
+              <SpeciesShape formula={s.formula} scale={Math.min(1, 11.5 / reachOf(s.formula))} />
+            </svg>
             {s.formula} <span className="tabular-nums">{current.counts[s.formula]}</span>
           </li>
         ))}
