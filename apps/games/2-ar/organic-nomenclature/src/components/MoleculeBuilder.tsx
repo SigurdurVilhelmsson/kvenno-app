@@ -52,7 +52,6 @@ export function MoleculeBuilder({
     }));
   });
   const [branches, setBranches] = useState<number[]>([]);
-  const [showFormula, setShowFormula] = useState(true);
   // Shown when a click on a bond could not change it because another bond is already double
   // or triple, so the click is not silently ignored.
   const [oneMultipleNote, setOneMultipleNote] = useState(false);
@@ -139,38 +138,34 @@ export function MoleculeBuilder({
 
   // Chain dimensions live in CSS custom properties so the breakpoints can change them. Below
   // md the atoms shrink and the chain wraps onto rows (a phone cannot show eight 44 px atoms
-  // side by side); from md up the sizes are the original desktop ones. `--hit` grows each bond
+  // side by side); from md up eight atoms and their bonds take 628 px, the width of the page's
+  // column, and a narrower window wraps them as a phone does. `--hit` grows each bond
   // button to a 44 px touch target on coarse pointers, centred on the bond so nothing moves.
   const chainVars = compact
     ? '[--atom:32px] [--atom-font:12.8px] [--bond:40px] [--bar:4px] [--branch-bond:24px] [--branch-atom:26px] [--branch-font:8.32px] [--chain-pt:58px]'
-    : '[--atom:30px] [--atom-font:12px] [--bond:44px] [--bar:5px] [--branch-bond:20px] [--branch-atom:34px] [--branch-font:12px] [--chain-pt:0px] md:[--atom:44px] md:[--atom-font:17.6px] md:[--bond:56px] md:[--bar:6px] md:[--branch-bond:36px] md:[--branch-font:10.88px] md:[--chain-pt:78px]';
+    : '[--atom:30px] [--atom-font:12px] [--bond:44px] [--bar:5px] [--branch-bond:20px] [--branch-atom:34px] [--branch-font:12px] [--chain-pt:0px] md:[--atom:40px] md:[--atom-font:16px] md:[--bond:44px] md:[--bar:6px] md:[--branch-bond:36px] md:[--branch-font:10.88px] md:[--chain-pt:78px]';
   const bondBoxHeight = 'max(var(--hit), var(--atom))';
 
   return (
     <div
       className={`${compact ? 'p-3' : 'p-3 md:p-4'} bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl border border-teal-200`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-3">
-        <h3 className={`font-bold text-teal-800 ${compact ? 'text-sm' : 'text-base'}`}>
-          Sameindasmiður
-        </h3>
-        <label className="flex items-center gap-1.5 text-xs text-warm-600 cursor-pointer whitespace-nowrap pointer-coarse:min-h-11 pointer-coarse:gap-2">
-          <input
-            type="checkbox"
-            checked={showFormula}
-            onChange={(e) => setShowFormula(e.target.checked)}
-            className="rounded border-warm-300 shrink-0 pointer-coarse:size-6"
-          />
-          Sýna formúlu
-        </label>
-      </div>
+      <h3 className={`font-bold text-teal-800 ${compact ? 'text-sm' : 'text-base'}`}>
+        Sameindasmiður
+      </h3>
+      {/* What there is to press, before the chain rather than in one small line under it. */}
+      <p data-how className={`mt-1 mb-3 ${compact ? 'text-xs' : 'text-sm'} text-warm-700`}>
+        Ýttu á strikið milli tveggja kolefna til að breyta tenginu. Græni plúsinn yfir kolefni
+        hengir metýlhóp á það: hliðarhóp með einu kolefni, CH₃. Vetnisatómin á keðjunni eru ekki
+        teiknuð.
+      </p>
 
       {/* Carbon chain visualization */}
       <div
         className={`bg-white border border-warm-200 rounded-xl px-2 py-3 md:p-4 mb-4 overflow-x-auto [--hit:0px] pointer-coarse:[--hit:44px] ${chainVars}`}
       >
         <div
-          className="flex flex-wrap md:flex-nowrap items-end justify-center gap-y-3 min-w-fit"
+          className="flex flex-wrap items-end justify-center gap-y-3 min-w-fit"
           style={{ paddingTop: 'var(--chain-pt)' }}
         >
           {Array.from({ length: carbonCount }).map((_, i) => {
@@ -265,7 +260,7 @@ export function MoleculeBuilder({
                       height: bondBoxHeight,
                       marginBlock: `calc((var(--atom) - ${bondBoxHeight}) / 2)`,
                     }}
-                    aria-label={`Tenging ${i + 1}–${i + 2}: ${bonds.find((b) => b.position === i + 1)?.type === 'single' ? 'einföld' : bonds.find((b) => b.position === i + 1)?.type === 'double' ? 'tvöföld' : 'þreföld'}. Smelltu til að breyta.`}
+                    aria-label={`Tengið milli C${i + 1} og C${i + 2}: ${bonds.find((b) => b.position === i + 1)?.type === 'single' ? 'eintengi' : bonds.find((b) => b.position === i + 1)?.type === 'double' ? 'tvítengi' : 'þrítengi'}. Ýttu til að breyta.`}
                   >
                     {/* Bond lines */}
                     {(() => {
@@ -326,10 +321,10 @@ export function MoleculeBuilder({
                     {/* Bond type indicator */}
                     <div className="absolute -bottom-5 text-[10px] text-warm-600 opacity-0 group-hover:opacity-100 transition-opacity">
                       {bonds.find((b) => b.position === i + 1)?.type === 'single'
-                        ? 'ein'
+                        ? 'eintengi'
                         : bonds.find((b) => b.position === i + 1)?.type === 'double'
-                          ? 'tví'
-                          : 'þrí'}
+                          ? 'tvítengi'
+                          : 'þrítengi'}
                     </div>
                   </button>
                 )}
@@ -341,14 +336,14 @@ export function MoleculeBuilder({
         {/* Legend */}
         <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-600">
           <span className="flex items-center gap-1">
-            <span className="w-4 h-1 bg-warm-500 rounded" /> ein
+            <span className="w-4 h-1 bg-warm-500 rounded" /> eintengi
           </span>
           <span className="flex items-center gap-1">
             <span className="flex flex-col gap-0.5">
               <span className="w-4 h-0.5 bg-sky-600 rounded" />
               <span className="w-4 h-0.5 bg-sky-600 rounded" />
             </span>
-            tví
+            tvítengi
           </span>
           <span className="flex items-center gap-1">
             <span className="flex flex-col gap-0.5">
@@ -356,7 +351,7 @@ export function MoleculeBuilder({
               <span className="w-4 h-0.5 bg-purple-600 rounded" />
               <span className="w-4 h-0.5 bg-purple-600 rounded" />
             </span>
-            þrí
+            þrítengi
           </span>
           <span className="flex items-center gap-1">
             <span className="w-3 h-3 rounded-full" style={{ background: TEAL_BALL }} />
@@ -377,7 +372,7 @@ export function MoleculeBuilder({
               : 'bg-warm-100 text-warm-400 cursor-not-allowed'
           }`}
         >
-          -
+          −
         </button>
 
         <div className="text-center px-4">
@@ -421,7 +416,7 @@ export function MoleculeBuilder({
           >
             {compound.label}
           </span>
-          {showFormula && <span className="font-mono text-warm-600">{formula}</span>}
+          <span className="font-mono text-warm-600">{formula}</span>
         </div>
 
         <div
@@ -444,20 +439,18 @@ export function MoleculeBuilder({
             </span>
           )}
           {chainName.principal
-            ? `${chainName.principal.type === 'double' ? 'Tvítengi' : 'Þrítengi'} á stað ${chainName.principal.locant}${
+            ? `${chainName.principal.type === 'double' ? 'Tvítengi' : 'Þrítengi'} á kolefni ${chainName.principal.locant}${
                 chainName.reversed ? ` (talið frá C${carbonCount})` : ''
               }`
-            : 'Öll tengi eru einföld'}
+            : 'Öll tengin eru eintengi'}
         </div>
       </div>
 
-      {/* Instructions */}
-      <div className={`mt-3 text-center ${compact ? 'text-xs' : 'text-sm'} text-warm-600`}>
-        <p>
-          <strong>+/-</strong> bætir við/fjarlægir kolefni • <strong>Smelltu á tengingu</strong> til
-          að breyta • <strong className="text-teal-700">+</strong> bætir við metýlhópi
-        </p>
-        <p role="status" className={oneMultipleNote ? 'mt-1 text-amber-700' : undefined}>
+      {/* Why a press on a bond did nothing. */}
+      <div
+        className={`${oneMultipleNote ? 'mt-3' : ''} text-center ${compact ? 'text-xs' : 'text-sm'} text-warm-600`}
+      >
+        <p role="status" className={oneMultipleNote ? 'text-amber-700' : undefined}>
           {oneMultipleNote &&
             'Hér má sameindin hafa eitt tvítengi eða eitt þrítengi, ekki fleiri. Breyttu hinu fyrst í eintengi.'}
         </p>

@@ -2966,7 +2966,7 @@ const ORG_L1_CHAIN: ScreenStep[] = [orgCard('level1'), ...ORG_PAGE, ...ORG_PAGE]
 const ORG_L1_OPEN: ScreenStep[] = [
   ...ORG_L1_CHAIN,
   { clickRole: ['button', 'Bæta við kolefni'] },
-  { clickRole: ['button', 'Tenging 1–2'] },
+  { clickRole: ['button', 'Tengið milli C1 og C2'] },
   ...ORG_BEGIN,
 ];
 const ORG_L2_OPEN: ScreenStep[] = [orgCard('level2'), ...ORG_BEGIN];
@@ -3015,7 +3015,7 @@ const ORG_L2_WRONG_PARTS: ScreenStep[] = [
 ];
 /** `count` Stig 2 molecules passed by typing a name: `metan` is none of the fifteen. */
 const orgL2Past = (count: number): ScreenStep[] => [
-  { clickRole: ['button', 'Skipta í skrifa-ham'] },
+  { clickRole: ['button', 'Skrifa nafnið í staðinn'] },
   ...Array.from({ length: count }, (): ScreenStep[] => [
     { fill: [ORG_NAME_FIELD, 'metan'] },
     { clickRole: ['button', 'Athuga'] },
@@ -10514,7 +10514,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...Array.from({ length: 4 }, (): ScreenStep => ({
           clickRole: ['button', 'Bæta við kolefni'],
         })),
-        { clickRole: ['button', 'Tenging 1–2'] },
+        { clickRole: ['button', 'Tengið milli C1 og C2'] },
         { clickRole: ['button', 'Bæta við metýlhópi á C3'] },
         SETTLE,
       ],
@@ -10606,7 +10606,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Vísbending'] }, SETTLE],
     },
     {
-      name: 'Stig 2 — endurgjöf í draga-ham',
+      name: 'Stig 2 — endurgjöf, nafnið sett saman',
       steps: [...ORG_L2_OPEN, ...ORG_L2_WRONG_PARTS, { clickRole: ['button', 'Athuga'] }, SETTLE],
     },
     // The name as built stays under both verdicts; the second one prints the name.
@@ -10630,7 +10630,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         ...ORG_L2_OPEN,
         ...orgL2Past(5),
-        { clickRole: ['button', 'Skipta í draga-ham'] },
+        { clickRole: ['button', 'Setja nafnið saman úr hlutum'] },
         { css: '[data-drop-pool] [data-item-id="pos-2"]' },
         { css: '[data-zone-id="zone-position"]' },
         { css: '[data-drop-pool] [data-item-id="prefix-but"]' },
@@ -10642,8 +10642,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — skrifa-hamur',
-      steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Skipta í skrifa-ham'] }],
+      name: 'Stig 2 — nafnið skrifað',
+      steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Skrifa nafnið í staðinn'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -10663,20 +10663,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Text that is no name of this kind is asked for again and uses no try.
     {
-      name: 'Stig 2 — skrifa-hamur, ólæsilegt nafn',
+      name: 'Stig 2 — nafnið skrifað, ólæsilegt nafn',
       steps: [
         ...ORG_L2_OPEN,
-        { clickRole: ['button', 'Skipta í skrifa-ham'] },
+        { clickRole: ['button', 'Skrifa nafnið í staðinn'] },
         { fill: [ORG_NAME_FIELD, 'x'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
     },
     {
-      name: 'Stig 2 — skrifa-hamur, endurgjöf',
+      name: 'Stig 2 — nafnið skrifað, endurgjöf',
       steps: [
         ...ORG_L2_OPEN,
-        { clickRole: ['button', 'Skipta í skrifa-ham'] },
+        { clickRole: ['button', 'Skrifa nafnið í staðinn'] },
         { fill: [ORG_NAME_FIELD, 'própen'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
@@ -10727,7 +10727,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 3 — endurgjöf',
       steps: [
         ...ORG_L3_OPEN,
-        { clickRole: ['radio', 'Ketón (C=O)'] },
+        { clickRole: ['radio', 'Ketón (C–CO–C)'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
@@ -10736,11 +10736,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 3 — svarið eftir aðra tilraun',
       steps: [
         ...ORG_L3_OPEN,
-        { clickRole: ['radio', 'Ketón (C=O)'] },
+        { clickRole: ['radio', 'Ketón (C–CO–C)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
-        { clickRole: ['radio', 'Aldehýð (-CHO)'] },
+        { clickRole: ['radio', 'Aldehýð (–CHO)'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
@@ -10804,9 +10804,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...Array.from({ length: 4 }, (): ScreenStep => ({
           clickRole: ['button', 'Bæta við kolefni'],
         })),
-        { clickRole: ['button', 'Tenging 1–2'] },
-        { clickRole: ['button', 'Tenging 7–8'] },
-        { clickRole: ['button', 'Tenging 7–8'] },
+        { clickRole: ['button', 'Tengið milli C1 og C2'] },
+        { clickRole: ['button', 'Tengið milli C7 og C8'] },
+        { clickRole: ['button', 'Tengið milli C7 og C8'] },
         { clickRole: ['button', 'Vísbending'] },
         SETTLE,
       ],

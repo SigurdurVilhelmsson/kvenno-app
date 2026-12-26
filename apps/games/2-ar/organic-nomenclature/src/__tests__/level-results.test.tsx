@@ -95,7 +95,7 @@ describe('Stig 2', () => {
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     return { ui, container, onComplete };
   }
   const name = (ui: Ui, container: HTMLElement, answer: string) => {

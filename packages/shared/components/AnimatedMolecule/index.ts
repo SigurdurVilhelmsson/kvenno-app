@@ -94,7 +94,6 @@ export {
   calculateBondEndpoints,
   getContrastTextColor,
   getOrganicBondColor,
-  getOrganicBondGlow,
   getBondSymbol,
 } from './molecule.utils';
 

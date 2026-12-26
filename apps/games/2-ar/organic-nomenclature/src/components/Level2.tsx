@@ -211,7 +211,7 @@ export const molecules: Molecule[] = [
     formula: 'C₄H₁₀',
     correctName: '2-metýlprópan',
     branches: [{ atPosition: 2, length: 1 }],
-    remark: 'Sama summuformúla og bútan!',
+    remark: 'Sameindin hefur sömu sameindaformúlu og bútan, C₄H₁₀, en aðra byggingu.',
   },
   {
     id: 14,
@@ -233,9 +233,11 @@ export const molecules: Molecule[] = [
   },
 ];
 
-/** The second rule, on the teaching page and in the list to look things up in. */
+/** The first two rules, on the teaching page and in the list to look things up in. */
+const NAME_RULE =
+  'Nafnið er forskeyti (fjöldi kolefna í lengstu keðjunni) og viðskeyti (tegund tengja)';
 const NUMBER_RULE =
-  'Fyrir 4+ kolefni með tvítengi/þrítengi, bættu við staðsetningartölu á undan viðskeytinu';
+  'Tvítengi eða þrítengi í keðju með fjórum kolefnum eða fleiri fær tölu á undan viðskeytinu';
 
 // The worked examples of the teaching page. None of them is asked in the level. Each ends on
 // its name, kept on one line: a name written with hyphens would break at one on a phone.
@@ -248,7 +250,7 @@ const EXAMPLES: Array<{
   name: string;
 }> = [
   {
-    rule: 'Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)',
+    rule: NAME_RULE,
     molecule: { ...EXAMPLE, type: 'alkane', carbons: 3 },
     label: 'Þrjú kolefni í keðju, öll tengi eintengi',
     text: 'Þrjú kolefni gefa próp-, og öll tengin eru eintengi: -an.',
@@ -258,14 +260,14 @@ const EXAMPLES: Array<{
     rule: NUMBER_RULE,
     molecule: { ...EXAMPLE, type: 'alkene', carbons: 5, doublePosition: 2 },
     label: 'Fimm kolefni í keðju, tvítengi milli annars og þriðja kolefnis',
-    text: 'Fimm kolefni gefa pent-, og tvítengið gefur -en. Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Talan stendur á undan viðskeytinu, með bandstriki báðum megin.',
+    text: 'Fimm kolefni gefa pent-, og tvítengið gefur -en. Í svo langri keðju getur tvítengið verið á fleiri en einum stað, og talan segir á hvaða kolefni það byrjar. Teldu frá þeim enda sem gefur lægri tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Bandstrik er báðum megin við töluna.',
     name: 'pent-2-en',
   },
   {
     rule: 'Hliðarhópur fær tölu kolefnisins sem hann er tengdur við',
     molecule: { ...EXAMPLE, type: 'alkane', carbons: 5, branches: [{ atPosition: 2, length: 1 }] },
     label: 'Fimm kolefni í keðju og metýlhópur á öðru kolefni',
-    text: 'Lengsta keðjan hefur fimm kolefni: pentan. Á kolefni 2 er metýlhópur, talið frá þeim enda sem gefur lægri tölu.',
+    text: 'Lengsta keðjan hefur fimm kolefni: pentan. Við hana er tengdur hliðarhópur með einu kolefni, metýlhópur. Hann er á kolefni 2, talið frá þeim enda sem gefur lægri tölu.',
     name: '2-metýlpentan',
   },
 ];
@@ -437,16 +439,16 @@ export function Level2({ onComplete, onBack }: LevelProps) {
         id: 'zone-prefix',
         label: 'Forskeyti',
         maxItems: 1,
-        placeholder: '???-',
+        placeholder: phone ? 'forskeyti-' : '???-',
         acceptedCategories: ['prefix'],
       },
     ];
     if (needsPosition) {
       zones.push({
         id: 'zone-position',
-        label: 'Staðsetning',
+        label: 'Staðsetningartala',
         maxItems: 1,
-        placeholder: '-?-',
+        placeholder: phone ? '-tala-' : '-?-',
         acceptedCategories: ['position'],
       });
     }
@@ -454,12 +456,12 @@ export function Level2({ onComplete, onBack }: LevelProps) {
       id: 'zone-suffix',
       label: 'Viðskeyti',
       maxItems: 1,
-      placeholder: '-???',
+      placeholder: phone ? '-viðskeyti' : '-???',
       acceptedCategories: ['suffix'],
     });
 
     return { nameItems: items, nameZones: zones };
-  }, [molecule, wide]);
+  }, [molecule, wide, phone]);
 
   const handleDrop = (result: DropResult) => {
     const { itemId, zoneId } = result;
@@ -562,7 +564,8 @@ export function Level2({ onComplete, onBack }: LevelProps) {
             <div>
               <h2 className="text-xl font-bold text-warm-800 phone:text-lg">Nafnareglur</h2>
               <p className="mt-2 text-warm-700">
-                Nafn sameindar er lesið af byggingu hennar, einn hluta í einu.
+                Nafn sameindar er lesið af byggingu hennar, einn hluta í einu. Á myndunum eru
+                kolefnin númeruð, en vetnisatómin eru ekki teiknuð.
               </p>
             </div>
             {EXAMPLES.map((example, i) => (
@@ -582,7 +585,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                     animation="none"
                     showAtomLabels={true}
                     ariaLabel={example.label}
-                    fit
+                    fit="always"
                   />
                 </div>
                 <p className="text-sm text-warm-700">
@@ -677,10 +680,17 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                   animation="scale-in"
                   showAtomLabels={true}
                   ariaLabel={`${molecule.formula} kolefniskeðja`}
-                  fit
+                  fit="always"
                 />
               </div>
-              <div className="font-mono text-2xl font-bold text-warm-800">{molecule.formula}</div>
+              {/* The hydrogens the formula counts are not in the drawing, so that is said on
+                  the formula's own line, where it takes no height from a phone. */}
+              <div className="flex flex-wrap items-baseline justify-center gap-x-3">
+                <span className="font-mono text-2xl font-bold text-warm-800">
+                  {molecule.formula}
+                </span>
+                <span className="text-xs text-warm-600">Vetnisatómin eru ekki teiknuð.</span>
+              </div>
             </div>
 
             {showHint && !answered && (
@@ -705,7 +715,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                         ref={partsRef}
                         className="mb-2 text-sm font-medium text-warm-700 phone:mb-1"
                       >
-                        Dragðu hluta til að byggja nafnið:
+                        Settu nafnið saman úr hlutunum:
                       </p>
                       {/* On a phone: denser parts and zones (compact), and the zones side by
                           side, one row under the pool. */}
@@ -715,6 +725,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                         initialState={zoneState}
                         onDrop={handleDrop}
                         onRemove={handleRemove}
+                        poolLabel="Ýttu á hluta og svo á reit, eða dragðu hann"
                         orientation="horizontal"
                         compact
                         className="phone:gap-3"
@@ -794,19 +805,19 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                   molecule. A branched molecule's name is typed. */}
               {!answered && (
                 <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-                  {isBranched && (
-                    <span className="text-xs text-warm-600">
-                      Greinótt sameind — aðeins skrifa-hamur
-                    </span>
+                  {isBranched ? (
+                    <p className="text-xs text-warm-600">
+                      Hér þarf að skrifa nafnið, því sameindin er með hliðarhóp.
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setUseDragDrop(!useDragDrop)}
+                      className="rounded-full bg-warm-100 px-3 py-1 text-xs text-warm-700 hover:bg-warm-200 pointer-coarse:min-h-11 pointer-coarse:px-4"
+                    >
+                      {dragging ? 'Skrifa nafnið í staðinn' : 'Setja nafnið saman úr hlutum'}
+                    </button>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => setUseDragDrop(!useDragDrop)}
-                    disabled={isBranched}
-                    className="rounded-full bg-warm-100 px-3 py-1 text-xs text-warm-700 hover:bg-warm-200 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-11 pointer-coarse:px-4"
-                  >
-                    {dragging ? 'Skipta í skrifa-ham' : 'Skipta í draga-ham'}
-                  </button>
                 </div>
               )}
 
@@ -854,9 +865,10 @@ export function Level2({ onComplete, onBack }: LevelProps) {
         >
           <h3 className="mb-2 font-semibold text-warm-700 phone:sr-only">Nafnareglur</h3>
           <ul className="list-disc space-y-1 pl-5 text-xs text-warm-700">
-            <li>Forskeyti (kolefnisfjöldi) + viðskeyti (tengjategund)</li>
+            <li>{NAME_RULE}</li>
             <li>{NUMBER_RULE}</li>
-            <li>Númeraðu keðjuna svo tvítengi/þrítengi fái lægstu tölu</li>
+            <li>Hliðarhópur fær tölu kolefnisins sem hann er tengdur við</li>
+            <li>Teldu kolefnin frá þeim enda sem gefur lægri tölu</li>
           </ul>
         </PhoneDisclosure>
       </div>

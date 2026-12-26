@@ -19,7 +19,7 @@ const hub = readFileSync(
 describe('Lífræn nafnagift names the alcohol with its locant', () => {
   it('never says própanól without a number', () => {
     expect(src).not.toMatch(/própanól/i);
-    expect(src).toContain('PRÓPAN-1-ÓL');
+    expect(src).toContain('Hvaða formúlu hefur própan-1-ól?');
   });
 
   it('offers the alcohol on carbon 2 as the distractor the locant rules out', () => {

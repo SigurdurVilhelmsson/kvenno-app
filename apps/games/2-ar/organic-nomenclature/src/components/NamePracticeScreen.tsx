@@ -462,12 +462,13 @@ const OPENINGS: Record<PracticeId, Opening> = {
     explanation: (
       <>
         Karboxýlsýra endar á COOH: kolefni með tvítengt súrefni og OH-hóp. Kolefnið í COOH telst með
-        í keðjunni og er númer 1, og nafnið endar á -{FAMILY_SUFFIX.acid}: {E_ACID}. Í ester er
-        kolefni komið í stað vetnisins í OH-hópnum. Nafn esters er í tveimur hlutum. Seinni hlutinn
-        er keðjan sem C=O er í: nafn sýrunnar, {E_ACID}, verður {E_ACID_PART}. Fremst stendur
-        hópurinn hinum megin við súrefnið, {E_FAR_NAME}, án tölu. Sameindin heitir því{' '}
-        <Name>{ACIDS_RIGHT_NAME}</Name>. <Name>{capitalised(ACIDS_SWAPPED_NAME)}</Name> er önnur
-        sameind, þar sem C=O er í hlutanum með {withCarbons(E_FAR)}.
+        í keðjunni og er númer 1, og nafnið endar á -{FAMILY_SUFFIX.acid}: {E_ACID}. Hópurinn sem
+        nafnið endar á er hér kallaður aðalhópur. Í ester er kolefni komið í stað vetnisins í
+        OH-hópnum. Nafn esters er í tveimur hlutum. Seinni hlutinn er keðjan sem C=O er í: nafn
+        sýrunnar, {E_ACID}, verður {E_ACID_PART}. Fremst stendur hópurinn hinum megin við súrefnið,{' '}
+        {E_FAR_NAME}, án tölu. Sameindin heitir því <Name>{ACIDS_RIGHT_NAME}</Name>.{' '}
+        <Name>{capitalised(ACIDS_SWAPPED_NAME)}</Name> er önnur sameind, þar sem C=O er í hlutanum
+        með {withCarbons(E_FAR)}.
       </>
     ),
     shown: (

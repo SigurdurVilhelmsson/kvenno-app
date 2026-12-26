@@ -78,13 +78,13 @@ describe('Stig 1', () => {
     frame();
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe(LEVEL1_TITLE);
-    expect(container.textContent).toContain('Viðskeyti (tengjategund)');
+    expect(container.textContent).toContain('Viðskeyti (tegund tengja)');
 
     // Back to the first page is not offered; on through the chain to the questions.
     wait();
     press(ui, 'Áfram');
     press(ui, 'Bæta við kolefni');
-    fireEvent.click(ui.getByRole('button', { name: /^Tenging 1–2/ }));
+    fireEvent.click(ui.getByRole('button', { name: /^Tengið milli C1 og C2/ }));
     wait();
     begin(ui);
     frame();
@@ -146,7 +146,7 @@ describe('Stig 2', () => {
 
   it('a typed name: the verdict, then the field with what was typed, then the next molecule', () => {
     const { container, ui } = start();
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     typeName(container, 'própen');
     check(ui);
     frame();
@@ -193,7 +193,7 @@ describe('Stig 2', () => {
 
   it('an unreadable name leaves the field as it is and opens no verdict', () => {
     const { container, ui } = start();
-    press(ui, 'Skipta í skrifa-ham');
+    press(ui, 'Skrifa nafnið í staðinn');
     typeName(container, 'abc');
     check(ui);
     frame();

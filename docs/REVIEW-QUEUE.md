@@ -9062,7 +9062,8 @@ for confusion or misunderstanding? Is the interface consistent so everything "me
 each game?" He approved the plan the same day. The five questions and the table of what each word,
 colour, icon and sign means are in `docs/game-ux-standard.md`. One block here per game.
 
-**Which games are done:** Stilla efnajöfnur, Einingagreining, Lögmál Hess, Mólhugtakið. The menus are done in all 26.
+**Which games are done:** Stilla efnajöfnur, Einingagreining, Lögmál Hess, Mólhugtakið, Lífræn
+nafnagift. The menus are done in all 26.
 
 **The same in every game**
 
@@ -9220,6 +9221,45 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
 - [ ] **Einingagreining Stig 3, in the same change:** the length of a path is counted in `stuðlar` everywhere
       (`Veldu leiðina með fæstum stuðlum.`, `Teldu stuðlana í hverri leið.`, `2 stuðlar`). The questions
       said `stuðla` and the verdicts `skref`.
+
+**Lífræn nafnagift (`2-ar/organic-nomenclature`)**, wording drafted by Claude
+
+- [ ] **Double and triple bonds can be told apart.** At the size Stig 2 uses, the two sticks of a double
+      bond touched and read as three lines, and the light on a single bond made it look like two.
+      Every ball-and-stick picture in the games is drawn with the corrected sticks.
+- [ ] **Bonds are named with one set of words,** `eintengi`, `tvítengi`, `þrítengi`, where the legends said
+      `ein`, `tví`, `þrí`, and a place is `á kolefni 2`, where it was `á stað 2`.
+- [ ] **Stig 1, the first page:** `Lífræn efni eru efni úr kolefni, oftast með vetni, og nafn þeirra segir til um bygginguna.`
+- [ ] **Stig 1, the endings:** `Öll tengin í keðjunni eru eintengi. Efnið er alkan.`,
+      `Eitt tengið í keðjunni er tvítengi. Efnið er alken.` and the same for `alkýn`. Then
+      `Alkan er mettað efni: kolefnin bera eins mörg vetnisatóm og þau geta. Alken og alkýn eru ómettuð.`
+      Two answers in the quiz that belong to Stig 3 (`própanal`, `etanal`) are `bútýn` and `própen`, and the
+      two questions about an ending have three options.
+- [ ] **Stig 1, Sameindasmiður:** `Ýttu á strikið milli tveggja kolefna til að breyta tenginu. Græni plúsinn yfir kolefni hengir metýlhóp á það: hliðarhóp með einu kolefni, CH₃. Vetnisatómin á keðjunni eru ekki teiknuð.`
+      The formula always shows; the box `Sýna formúlu` is gone.
+- [ ] **Stig 2's rules:** `Nafnið er forskeyti (fjöldi kolefna í lengstu keðjunni) og viðskeyti (tegund tengja)`,
+      `Tvítengi eða þrítengi í keðju með fjórum kolefnum eða fleiri fær tölu á undan viðskeytinu`, with the
+      reason: `Í svo langri keðju getur tvítengið verið á fleiri en einum stað, og talan segir á hvaða kolefni það byrjar.`
+- [ ] **Stig 2's two ways to answer:** `Setja nafnið saman úr hlutum` and `Skrifa nafnið í staðinn`, where it
+      said `Skipta í draga-ham` and `Skipta í skrifa-ham`. A branched molecule says
+      `Hér þarf að skrifa nafnið, því sameindin er með hliðarhóp.` Beside every formula:
+      `Vetnisatómin eru ekki teiknuð.`
+- [ ] **Stig 3's cards show how the atoms are bonded,** each example drawn with its bonds and the group in
+      green. The page opens with
+      `Virknihópur er hópur atóma sem ræður mestu um hvernig sameindin hvarfast. Nafnið er kolefniskeðjan og viðskeyti hópsins: metan með OH-hópi heitir metanól. Kolefni hópsins telst með í keðjunni: CH₃CHO hefur tvö kolefni og heitir etanal. Í formúlu standa atómin í einni línu, og myndin sýnir hvernig þau tengjast.`
+      The descriptions are reworded (`Level3.tsx`), for example
+      `C=O á enda keðju, með vetni á sama kolefni. C=O heitir karbónýlhópur og er líka í hópunum hér á eftir.`
+      and the ester:
+      `Fremst í nafninu stendur hópurinn úr alkóhólinu. Hann er tengdur við súrefnið, lengst til hægri á myndinni: metýl. Svo kemur nafn sýrunnar, með -at í stað -sýra: etansýra verður etanat.`
+- [ ] **A bond in a formula is a dash** (`–OH`, `C–CO–C`) and a hyphen marks a part of a name (`-ól`). The
+      ketone's option is `Ketón (C–CO–C)`, since aldehyde and acid have C=O too.
+- [ ] **Stig 3's questions** ask `Hvaða virknihópur er í þessari sameind?` and `Hvað heitir þessi sameind?`
+      over the formula, and names are in ordinary letters, where they were in capitals. The table of
+      groups names each family.
+- [ ] **Byggja sameindir:** a long chain stands in one row on a laptop. The last line of its first page is
+      `Þú mátt byggja keðjuna frá hvorum enda sem er. Tvítengi milli C4 og C5 byrjar á kolefni 2, talið frá hinum endanum, svo að sameindin er líka hex-2-en.`
+- [ ] **Karboxýlsýrur og esterar:** the first page says what `aðalhópur` is, and `kolefni er komið í stað vetnisins`
+      stands where it said `alkýlhópur er kominn`, a word nothing explained.
 
 ## D. Work that needs no ruling
 

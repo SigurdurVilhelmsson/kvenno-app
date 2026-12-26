@@ -392,10 +392,10 @@ export function AnimatedMolecule({
     height,
   ]);
 
-  // `fit`, phone only: the vertical extent of everything drawn, from the same numbers the
+  // `fit`, on a phone or, as 'always', at every width: the vertical extent of everything drawn, from the same numbers the
   // sub-components draw with. Null means "keep the square".
   const phone = useIsPhone();
-  const fitted = fit && phone;
+  const fitted = fit === 'always' || (fit && phone);
   const verticalRange = useMemo(() => {
     if (!fitted) return null;
     let top = Infinity;

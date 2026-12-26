@@ -35,7 +35,7 @@ function renderBuilder() {
     addCarbon: () => fireEvent.click(ui.getByRole('button', { name: /^(\+|Bæta við kolefni)$/ })),
     removeCarbon: () =>
       fireEvent.click(ui.getByRole('button', { name: /^(-|Fjarlægja kolefni)$/ })),
-    bond: (from: number) => ui.getByRole('button', { name: new RegExp(`^Tenging ${from}–`) }),
+    bond: (from: number) => ui.getByRole('button', { name: new RegExp(`^Tengið milli C${from} `) }),
     addBranch: (k: number) =>
       fireEvent.click(ui.getByRole('button', { name: `Bæta við metýlhópi á C${k}` })),
   };
@@ -76,14 +76,14 @@ describe('Sameindasmiður: numbering gives the lowest locants', () => {
     const b = renderBuilder();
     fireEvent.click(b.bond(3));
     expect(b.name()).toBe('bút-1-en');
-    expect(b.detail()).toBe('Tvítengi á stað 1 (talið frá C4)');
+    expect(b.detail()).toBe('Tvítengi á kolefni 1 (talið frá C4)');
   });
 
   it('leaves a symmetric chain numbered from C1', () => {
     const b = renderBuilder();
     fireEvent.click(b.bond(2));
     expect(b.name()).toBe('bút-2-en');
-    expect(b.detail()).toBe('Tvítengi á stað 2');
+    expect(b.detail()).toBe('Tvítengi á kolefni 2');
   });
 
   it('gives a branch the lower of its two locants', () => {
@@ -115,7 +115,7 @@ describe('Sameindasmiður: no carbon gets a fifth bond', () => {
 
     // C2 already has four bonds (three to C1, one to C3): C2–C3 can only stay single
     fireEvent.click(b.bond(2));
-    expect(b.bond(2).getAttribute('aria-label')).toMatch(/einföld/);
+    expect(b.bond(2).getAttribute('aria-label')).toMatch(/eintengi/);
     expect(b.formula()).toBe('C₃H₄');
     expect(b.ui.queryByRole('button', { name: 'Bæta við metýlhópi á C2' })).toBeNull();
   });
@@ -154,7 +154,7 @@ describe('Sameindasmiður: one multiple bond', () => {
     expect(b.ui.getByRole('status').textContent).toBe('');
 
     fireEvent.click(b.bond(3));
-    expect(b.bond(3).getAttribute('aria-label')).toMatch(/: einföld\./);
+    expect(b.bond(3).getAttribute('aria-label')).toMatch(/: eintengi\./);
     expect(b.name()).toBe('bút-1-en');
     expect(b.ui.getByRole('status').textContent).toMatch(/eitt tvítengi eða eitt þrítengi/);
   });
@@ -168,7 +168,7 @@ describe('Sameindasmiður: one multiple bond', () => {
     fireEvent.click(b.bond(1));
     fireEvent.click(b.bond(3));
     expect(b.name()).toBe('bút-1-en');
-    expect(b.bond(3).getAttribute('aria-label')).toMatch(/: tvöföld\./);
+    expect(b.bond(3).getAttribute('aria-label')).toMatch(/: tvítengi\./);
     expect(b.ui.getByRole('status').textContent).toBe('');
   });
 });

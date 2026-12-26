@@ -184,7 +184,7 @@ function App() {
       <div className="min-h-screen p-4 md:p-8">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3">
-            Lærðu IUPAC nafnakerfið fyrir lífrænar sameindir
+            Lærðu IUPAC-nafnakerfið fyrir lífrænar sameindir
           </p>
 
           {/* Eleven cards are too many to read as one list, so they stand under two headings
@@ -330,7 +330,7 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200 phone:mt-4">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju lífræn nafnagift?</h2>
             <p className="text-sm text-amber-700">
-              Lyfjaefnafræðingar, líftæknifræðingar og matvælafræðingar nota IUPAC nöfn daglega.
+              Lyfjaefnafræðingar, líftæknifræðingar og matvælafræðingar nota IUPAC-nöfn daglega.
               Rétt nafn segir uppbyggingu sameindarinnar — forsenda samskipta í vísindum.
             </p>
           </div>

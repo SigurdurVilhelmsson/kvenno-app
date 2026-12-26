@@ -10,7 +10,7 @@ import type {
 
 import { Stick } from '../Shaded/Glassware';
 import { MOLECULE_COLORS, BOND_STYLES } from './molecule.constants';
-import { getOrganicBondColor, getOrganicBondGlow } from './molecule.utils';
+import { getOrganicBondColor } from './molecule.utils';
 
 export interface MoleculeBondProps {
   /** Bond data */
@@ -68,7 +68,10 @@ export function MoleculeBond({
   animationDelay = 0,
   reducedMotion = false,
 }: MoleculeBondProps) {
-  const bondStyle = BOND_STYLES[bond.type];
+  const { stick, space } = BOND_STYLES[bond.type];
+  const stickWidth = bondWidth * stick;
+  // From the middle of one stick to the middle of the next.
+  const spacing = stickWidth + bondWidth * space;
 
   // Determine stroke color based on mode
   let strokeColor: string;
@@ -81,9 +84,6 @@ export function MoleculeBond({
   } else {
     strokeColor = MOLECULE_COLORS.bond;
   }
-
-  // Get glow effect for organic mode
-  const glowColor = mode === 'organic' ? getOrganicBondGlow(bond.type) : null;
 
   // Calculate bond length for animation
   const dx = endPos.x - startPos.x;
@@ -114,7 +114,7 @@ export function MoleculeBond({
           x2={endPos.x}
           y2={endPos.y}
           color={strokeColor}
-          width={bondWidth}
+          width={stickWidth}
           style={animationStyle}
         />
       </g>
@@ -123,9 +123,7 @@ export function MoleculeBond({
 
   // Render double bond
   if (bond.type === 'double') {
-    const offset = getPerpendicularOffset(startPos, endPos, bondStyle.gap / 2);
-    const midX = (startPos.x + endPos.x) / 2;
-    const midY = (startPos.y + endPos.y) / 2;
+    const offset = getPerpendicularOffset(startPos, endPos, spacing / 2);
 
     return (
       <g
@@ -134,24 +132,13 @@ export function MoleculeBond({
         role={isInteractive ? 'button' : undefined}
         aria-label="double bond"
       >
-        {/* Glow effect for organic mode */}
-        {glowColor && (
-          <ellipse
-            cx={midX}
-            cy={midY}
-            rx={bondLength / 2 + 8}
-            ry={12}
-            fill={glowColor}
-            style={animationStyle}
-          />
-        )}
         <Stick
           x1={startPos.x + offset.dx}
           y1={startPos.y + offset.dy}
           x2={endPos.x + offset.dx}
           y2={endPos.y + offset.dy}
           color={strokeColor}
-          width={bondWidth}
+          width={stickWidth}
           style={animationStyle}
         />
         <Stick
@@ -160,7 +147,7 @@ export function MoleculeBond({
           x2={endPos.x - offset.dx}
           y2={endPos.y - offset.dy}
           color={strokeColor}
-          width={bondWidth}
+          width={stickWidth}
           style={{
             ...animationStyle,
             animationDelay: reducedMotion ? '0ms' : `${animationDelay + 50}ms`,
@@ -172,9 +159,7 @@ export function MoleculeBond({
 
   // Render triple bond
   if (bond.type === 'triple') {
-    const offset = getPerpendicularOffset(startPos, endPos, bondStyle.gap);
-    const midX = (startPos.x + endPos.x) / 2;
-    const midY = (startPos.y + endPos.y) / 2;
+    const offset = getPerpendicularOffset(startPos, endPos, spacing);
 
     return (
       <g
@@ -183,17 +168,6 @@ export function MoleculeBond({
         role={isInteractive ? 'button' : undefined}
         aria-label="triple bond"
       >
-        {/* Glow effect for organic mode */}
-        {glowColor && (
-          <ellipse
-            cx={midX}
-            cy={midY}
-            rx={bondLength / 2 + 8}
-            ry={14}
-            fill={glowColor}
-            style={animationStyle}
-          />
-        )}
         {/* Center line */}
         <Stick
           x1={startPos.x}
@@ -201,7 +175,7 @@ export function MoleculeBond({
           x2={endPos.x}
           y2={endPos.y}
           color={strokeColor}
-          width={bondWidth}
+          width={stickWidth}
           style={animationStyle}
         />
         {/* Top line */}
@@ -211,7 +185,7 @@ export function MoleculeBond({
           x2={endPos.x + offset.dx}
           y2={endPos.y + offset.dy}
           color={strokeColor}
-          width={bondWidth}
+          width={stickWidth}
           style={{
             ...animationStyle,
             animationDelay: reducedMotion ? '0ms' : `${animationDelay + 50}ms`,
@@ -224,7 +198,7 @@ export function MoleculeBond({
           x2={endPos.x - offset.dx}
           y2={endPos.y - offset.dy}
           color={strokeColor}
-          width={bondWidth}
+          width={stickWidth}
           style={{
             ...animationStyle,
             animationDelay: reducedMotion ? '0ms' : `${animationDelay + 100}ms`,

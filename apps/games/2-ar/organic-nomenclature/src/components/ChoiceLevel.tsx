@@ -43,8 +43,6 @@ import { WholeNames } from './WholeNames';
 /** One question of a level. */
 export interface ChoiceItem {
   id: number;
-  /** What kind of question it is, in a few words over it (`Nefna sameind`). */
-  kind?: string;
   question: string;
   /** The formula the question is about, drawn large under it. */
   formula?: string;
@@ -294,12 +292,9 @@ export function ChoiceLevel({
             data-item-start
             className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 text-center focus:outline-none sm:p-6 phone:p-3"
           >
-            {(item.kind || parts.inExtras) && (
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-warm-500">
-                {item.kind}
-                {parts.inExtras && (
-                  <ExtraMark afterWords className="ml-2 align-middle normal-case tracking-normal" />
-                )}
+            {parts.inExtras && (
+              <p className="mb-1">
+                <ExtraMark />
               </p>
             )}
             <h2 className="text-xl font-bold text-warm-800 md:text-2xl phone:text-lg">
@@ -315,7 +310,10 @@ export function ChoiceLevel({
           <div className="space-y-4 phone:space-y-3">
             <OptionList
               groupRef={optionsRef}
-              options={options.map(({ id, text }) => ({ id, label: text }))}
+              options={options.map(({ id, text }) => ({
+                id,
+                label: <WholeNames>{text}</WholeNames>,
+              }))}
               label={item.question}
               selected={selected}
               onSelect={setSelected}

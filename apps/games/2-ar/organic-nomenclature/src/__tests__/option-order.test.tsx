@@ -40,9 +40,9 @@ clockPastGuards();
  * questions in the order asked, then the seven of the Ítarefni.
  */
 const CORRECT_ANSWERS = [
-  'Alkóhól (-OH)',
-  'Karboxýlsýra (-COOH)',
-  'Aldehýð (-CHO)',
+  'Alkóhól (–OH)',
+  'Karboxýlsýra (–COOH)',
+  'Aldehýð (–CHO)',
   'etanól',
   'própansýra',
   'metanal',
@@ -54,7 +54,7 @@ const CORRECT_ANSWERS = [
 ];
 const EXTRA_ANSWERS = [
   'Eter (C–O–C)',
-  'Amíð (-CONH₂)',
+  'Amíð (–CONH₂)',
   'etoxýetan',
   'dímetýlamín',
   'cis-bút-2-en',
@@ -89,7 +89,7 @@ describe('the options a student sees are shuffled', () => {
   it('offers all four options, exactly once each', () => {
     const { container, unmount } = startChallenges();
     expect(optionTexts(container).sort()).toEqual(
-      ['Alkóhól (-OH)', 'Aldehýð (-CHO)', 'Karboxýlsýra (-COOH)', 'Ketón (C=O)'].sort()
+      ['Alkóhól (–OH)', 'Aldehýð (–CHO)', 'Karboxýlsýra (–COOH)', 'Ketón (C–CO–C)'].sort()
     );
     unmount();
   });

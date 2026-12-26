@@ -33,20 +33,6 @@ describe('organicToMolecule', () => {
       expect(molecule.bonds).toHaveLength(3); // 4 carbons = 3 bonds
       expect(molecule.bonds.every((b) => b.type === 'single')).toBe(true);
     });
-
-    it('does not highlight any bonds in alkane', () => {
-      const ethane: OrganicMolecule = {
-        id: 3,
-        type: 'alkane',
-        carbons: 2,
-        formula: 'C₂H₆',
-        correctName: 'etan',
-      };
-
-      const molecule = organicToMolecule(ethane);
-
-      expect(molecule.bonds.every((b) => b.highlight === false)).toBe(true);
-    });
   });
 
   describe('alkene molecules (double bond)', () => {
@@ -66,24 +52,6 @@ describe('organicToMolecule', () => {
       expect(molecule.bonds[0].type).toBe('double');
       // Bond at index 1 is between c-1 and c-2 (position 2) - should be single
       expect(molecule.bonds[1].type).toBe('single');
-    });
-
-    it('highlights the double bond', () => {
-      const butene: OrganicMolecule = {
-        id: 5,
-        type: 'alkene',
-        carbons: 4,
-        formula: 'C₄H₈',
-        correctName: 'bút-2-en',
-        doublePosition: 2,
-      };
-
-      const molecule = organicToMolecule(butene);
-
-      // Bond at position 2 (index 1) should be highlighted
-      expect(molecule.bonds[1].highlight).toBe(true);
-      // Single bonds should not be highlighted
-      expect(molecule.bonds[0].highlight).toBe(false);
     });
 
     it('creates correct carbon count for alkene', () => {
@@ -118,24 +86,6 @@ describe('organicToMolecule', () => {
 
       expect(molecule.bonds[0].type).toBe('triple');
       expect(molecule.bonds[1].type).toBe('single');
-    });
-
-    it('highlights the triple bond', () => {
-      const butyne: OrganicMolecule = {
-        id: 8,
-        type: 'alkyne',
-        carbons: 4,
-        formula: 'C₄H₆',
-        correctName: 'bút-1-ýn',
-        triplePosition: 1,
-      };
-
-      const molecule = organicToMolecule(butyne);
-
-      expect(molecule.bonds[0].highlight).toBe(true);
-      // Remaining bonds should not be highlighted
-      expect(molecule.bonds[1].highlight).toBe(false);
-      expect(molecule.bonds[2].highlight).toBe(false);
     });
   });
 

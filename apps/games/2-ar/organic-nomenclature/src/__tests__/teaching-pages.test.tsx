@@ -31,10 +31,10 @@ describe('Stig 1', () => {
   it('has three pages, the third a chain to try both controls on', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
-    expect(container.textContent).toContain('Forskeyti (kolefnisfjöldi)');
+    expect(container.textContent).toContain('Forskeyti (fjöldi kolefna)');
     expect(container.querySelectorAll('table tbody tr')).toHaveLength(10);
     onward(ui);
-    expect(container.textContent).toContain('Viðskeyti (tengjategund)');
+    expect(container.textContent).toContain('Viðskeyti (tegund tengja)');
     expect(
       [...container.querySelectorAll('[data-suffix-card]')].map((c) =>
         c.getAttribute('data-suffix-card')
@@ -50,7 +50,7 @@ describe('Stig 1', () => {
     expect(status()).toBe('Prófaðu að breyta fjölda kolefna og tengi (1/2)');
     press(ui, 'Fjarlægja kolefni');
     expect(status()).toBe('Prófaðu að breyta fjölda kolefna og tengi (1/2)');
-    fireEvent.click(ui.getByRole('button', { name: /^Tenging 1–2/ }));
+    fireEvent.click(ui.getByRole('button', { name: /^Tengið milli C1 og C2/ }));
     expect(container.querySelector('[data-waiting]')).toBeNull();
     begin(ui);
     expect(questionText(container)).toContain('?');
@@ -61,7 +61,7 @@ describe('Stig 1', () => {
     const ui = within(container);
     onward(ui);
     onward(ui);
-    fireEvent.click(ui.getByRole('button', { name: /^Tenging 1–2/ }));
+    fireEvent.click(ui.getByRole('button', { name: /^Tengið milli C1 og C2/ }));
     const classes = [...container.querySelectorAll('[class]')]
       .map((el) => el.getAttribute('class')!)
       .join(' ');

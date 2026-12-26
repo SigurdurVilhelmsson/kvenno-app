@@ -68,7 +68,6 @@ export function organicToMolecule(organic: OrganicMolecule): Molecule {
       from: `c-${i}`,
       to: `c-${i + 1}`,
       type: bondType,
-      highlight: bondType !== 'single',
     });
   }
 

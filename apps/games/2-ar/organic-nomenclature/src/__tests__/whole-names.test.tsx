@@ -31,8 +31,14 @@ describe('a name with hyphens is kept whole at the end of a line (Siggi, 2026-12
     ]);
   });
 
-  it('leaves every other word alone, a hyphenated ending and a number included', () => {
-    const said = 'Nafnið endar á -ól og OH-hópurinn er á kolefni 2.';
+  it('keeps an ending on its own whole, and a formula with a bond in it', () => {
+    expect(read('Nafnið endar á -ól (ekki -on).').kept).toEqual(['-ól', '-on).']);
+    expect(read('Karboxýlsýra (–COOH)').kept).toEqual(['(–COOH)']);
+    expect(read('Ketón (C–CO–C)').kept).toEqual(['(C–CO–C)']);
+  });
+
+  it('leaves every other word alone, a compound with a hyphen and a number included', () => {
+    const said = 'Efnið er alkóhól og OH-hópurinn er á kolefni 2.';
     expect(read(said)).toEqual({ text: said, kept: [] });
   });
 });

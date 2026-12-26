@@ -46,7 +46,7 @@ describe('the new items', () => {
     expect(answers).toEqual(
       expect.arrayContaining([
         'Eter (C–O–C)',
-        'Amíð (-CONH₂)',
+        'Amíð (–CONH₂)',
         'etoxýetan',
         'metýletanat',
         'dímetýlamín',
@@ -79,7 +79,7 @@ describe('the new items', () => {
   it('say amide, not amine, where the nitrogen sits on a carbonyl carbon', () => {
     const amide = byId(12);
     expect(amide.formula).toMatch(/CONH₂$/);
-    expect(amide.options).toContain('Amín (-NH₂)');
+    expect(amide.options).toContain('Amín (–NH₂)');
   });
 });
 
@@ -140,7 +140,7 @@ describe('the teaching pages', () => {
     const text = readPages()
       .map((page) => page.text)
       .join(' ');
-    expect(text).toContain('Karbónýlhópur');
+    expect(text).toContain('karbónýlhópur');
     expect(text).not.toMatch(/karbonýl/i);
   });
 });

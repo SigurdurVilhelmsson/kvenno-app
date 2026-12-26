@@ -68,7 +68,7 @@ export function throughLevel1Teaching(ui: Ui, tick: () => void = () => {}) {
   tick();
   onward(ui);
   press(ui, 'Bæta við kolefni');
-  fireEvent.click(ui.getByRole('button', { name: /^Tenging 1–2/ }));
+  fireEvent.click(ui.getByRole('button', { name: /^Tengið milli C1 og C2/ }));
   tick();
   begin(ui);
 }
@@ -126,7 +126,7 @@ export const questionText = (container: HTMLElement) =>
 export const nameField = (container: HTMLElement) =>
   container.querySelector<HTMLInputElement>('input[type=text]');
 
-/** Types a name. The field is there for a branched molecule, and after `Skipta í skrifa-ham`. */
+/** Types a name. The field is there for a branched molecule, and after `Skrifa nafnið í staðinn`. */
 export function typeName(container: HTMLElement, name: string) {
   const field = nameField(container);
   if (!field) throw new Error('no name field on screen');

@@ -1016,7 +1016,7 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
   const end = baseOf(slots.find((slot) => slot.kind === 'suffix')?.right ?? '');
   switch (slip) {
     case 'suffix':
-      return `Það sem stendur aftast í nafninu ræðst af aðalhópnum: -ól fyrir OH-hóp, -al fyrir C=O á enda keðju, -on fyrir C=O inni í keðju eða hring, -sýra fyrir COOH og -at fyrir ester, þar sem alkýlhópur er kominn í stað vetnisins í COOH.${
+      return `Það sem stendur aftast í nafninu ræðst af aðalhópnum: -ól fyrir OH-hóp, -al fyrir C=O á enda keðju, -on fyrir C=O inni í keðju eða hring, -sýra fyrir COOH og -at fyrir ester, þar sem kolefni er komið í stað vetnisins í COOH.${
         lower.length > 0
           ? ' Þegar virknihóparnir eru ólíkir ræður sá sem er aftar í þessari röð: alkóhól, ketón, aldehýð, ester, karboxýlsýra.'
           : ''
@@ -1189,7 +1189,7 @@ function explainMain(parent: Parent, principal: Family, slots: readonly Slot[]):
     default: {
       const first = slots.find((slot) => slot.kind === 'alkyl')?.right ?? '';
       return [
-        `Aðalhópurinn er COOH þar sem alkýlhópur er kominn í stað vetnisins, svo að nafnið endar á -${end}. Kolefnið í C=O er númer 1 og talan er ekki skrifuð.`,
+        `Aðalhópurinn er COOH þar sem kolefni er komið í stað vetnisins, svo að nafnið endar á -${end}. Kolefnið í C=O er númer 1 og talan er ekki skrifuð.`,
         `Hópurinn hinum megin við súrefnið, ${first}, stendur fremst í nafninu og fær enga tölu.`,
       ];
     }

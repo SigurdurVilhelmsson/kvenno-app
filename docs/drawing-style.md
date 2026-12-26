@@ -56,6 +56,11 @@ behind each as SVG's own fallback. Two limits follow. A gradient runs over the s
 **never paint a `<line>` with one** (a straight line has no box, and nothing is drawn): use `Stick`.
 And a test that reads `fill` finds `url(#kv-ball-0d9488) #0d9488`, so read `data-` attributes instead.
 
+**Bonds are counted.** One stick is a single bond, two a double and three a triple one, and in several
+games that count is the question. So the empty space between two sticks is about as wide as a stick,
+and the light on a stick is faint: a pale streak down its middle made one bond look like two
+(clarity review, 2026-12-26). `AnimatedMolecule` does both; a picture that draws its own bonds has to.
+
 `liquid`, `pool` and `glass` take `'across'` for a vessel that lies on its side.
 
 ## The pieces

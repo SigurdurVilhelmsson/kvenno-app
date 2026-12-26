@@ -242,7 +242,7 @@ describe('DragDropBuilder compact (design P6)', () => {
     expect(screen.getByRole('group', { name: 'Einn reitur' })).toBe(zone('one'));
   });
 
-  it('puts a multi-item count in the corner, with room kept for it, and drops a 1 / 1', () => {
+  it('puts a multi-item count in the corner, with room kept for it, and counts no single place', () => {
     const { container } = render(
       <DragDropBuilder items={items} zones={chainZones} initialState={{ chain: ['an'] }} compact />
     );
@@ -256,8 +256,8 @@ describe('DragDropBuilder compact (design P6)', () => {
       expect.arrayContaining(['phone:relative', 'phone:pr-10'])
     );
 
-    const single = within(zone('one')).getByText('0 / 1');
-    expect(classesOf(single)).toContain('phone:hidden');
+    // A zone for one item shows whether it is filled; `0 / 1` beside it says nothing more.
+    expect(zone('one').textContent).not.toMatch(/\d \/ \d/);
     // Every compact zone is the containing block for its sr-only label; only a zone with a
     // corner count reserves room on the right for it.
     expect(classesOf(zone('one'))).toContain('phone:relative');
