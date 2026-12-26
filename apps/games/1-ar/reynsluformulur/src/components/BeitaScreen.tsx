@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import {
   FeedbackPanel,
+  InfoBox,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -19,11 +20,13 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { solveCombustion } from '../data/combustion';
+import { M_CO2, M_H2O, solveCombustion } from '../data/combustion';
+import { ATOMIC_MASSES } from '../data/elements';
 import { formatFormula } from '../engine/empirical';
 import {
   BEITA_ITEMS,
   COMBUSTION_MESSAGES,
+  EXAMPLE,
   combustionStatement,
   combustionSteps,
   judgeCombustion,
@@ -32,6 +35,7 @@ import {
   molecularWorking,
 } from './beitaItems';
 import { FormulaFields } from './FormulaFields';
+import { MolarMasses } from './MolarMasses';
 
 /**
  * Beita — seven problems in one practice run (`docs/game-ux-standard.md`),
@@ -141,23 +145,40 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
 
         <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
           <h2 className="mb-2 text-lg font-bold text-warm-800 phone:text-base">
-            Frá reynslu að sameind
+            Frá reynsluformúlu að sameindaformúlu
           </h2>
           <p className="text-warm-700">
-            Reynsluformúlan ein og sér segir ekki hvaða efni þú ert með; til þess þarf mólmassann.
-            Sameindaformúlan er reynsluformúlan margfölduð með heilli tölu, <em>n</em>.
+            Reynsluformúla sýnir aðeins hlutfall atómanna. Sameindaformúla sýnir hve mörg atóm eru í
+            hverri sameind. Hún er reynsluformúlan margfölduð með heilli tölu, <em>n</em>.
           </p>
-          <p className="mt-3 rounded-lg bg-warm-50 p-3 font-mono text-sm text-warm-700">
-            n = mólmassi / massi reynsluformúlu
-          </p>
+          <InfoBox className="mt-3">
+            <p className="font-mono">n = mólmassi efnisins / mólmassi reynsluformúlunnar</p>
+            <p className="mt-1">
+              Dæmi: mólmassi {EXAMPLE.empirical} er {fmt(EXAMPLE.empiricalMass, 2)}{' '}
+              <span className="whitespace-nowrap">g/mól</span>. Ef mólmassi efnisins er{' '}
+              {fmt(EXAMPLE.molarMass, 2)} <span className="whitespace-nowrap">g/mól</span> er n ={' '}
+              {EXAMPLE.n} og sameindaformúlan {EXAMPLE.molecular}.
+            </p>
+          </InfoBox>
 
           <h2 className="mb-2 mt-6 text-lg font-bold text-warm-800 phone:mt-4 phone:text-base">
             Brunaefnagreining
           </h2>
-          <p className="mb-6 text-warm-700 phone:mb-4">
-            Sýnið er brennt í súrefni. Allt kolefnið fer í koldíoxíð og allt vetnið í vatn, svo
-            massi þeirra segir hve mikið C og H var í sýninu. Eftir það er leiðin sama taflan og í
-            Æfa: mól, hlutfall, lágstafur.
+          <p className="text-warm-700">
+            Sýnið er brennt í súrefni. Allt kolefnið fer í koldíoxíð, CO₂, og allt vetnið í vatn,
+            H₂O. Hvort tveggja er vigtað, og þá má reikna hve mörg grömm af C og H voru í sýninu:
+          </p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-warm-700">
+            <li>
+              Í hverjum {fmt(M_CO2, 2)} g af CO₂ eru {fmt(ATOMIC_MASSES.C, 2)} g af C.
+            </li>
+            <li>
+              Í hverjum {fmt(M_H2O, 2)} g af H₂O eru {fmt(2 * ATOMIC_MASSES.H, 2)} g af H, því að
+              vetnisatómin eru tvö.
+            </li>
+          </ul>
+          <p className="mb-6 mt-2 text-warm-700 phone:mb-4">
+            Eftir það er reiknað eins og í Æfa: mól, hlutfall, lágstafur.
           </p>
 
           <button
@@ -192,7 +213,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     const problem = item.problem;
     prompt = (
       <>
-        <p className="text-sm text-warm-500">Frá reynslu að sameind</p>
+        <p className="text-sm text-warm-500">Sameindaformúla</p>
         <p className="mt-1 text-warm-800">
           Reynsluformúla efnisins er{' '}
           <strong className="font-mono text-lg">{formatFormula(problem.empirical)}</strong>, og
@@ -203,9 +224,10 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           .
         </p>
         <p id="beita-prompt" className="mt-2 text-sm text-warm-700">
-          Hversu mörgum sinnum passar reynsluformúlan inn í sameindina? Þessi tala heitir <em>n</em>
-          .
+          Með hvaða heilu tölu, <em>n</em>, þarf að margfalda reynsluformúluna til að fá
+          sameindaformúluna?
         </p>
+        <MolarMasses elements={problem.empirical.map(({ element }) => element)} />
       </>
     );
     control = (
@@ -246,6 +268,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         <p id="beita-prompt" className="mt-2 text-warm-800">
           {combustionStatement(problem)}
         </p>
+        <MolarMasses elements={['C', 'H', 'O']} />
       </>
     );
     control = (

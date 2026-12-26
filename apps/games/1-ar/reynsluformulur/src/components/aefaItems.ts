@@ -13,25 +13,21 @@ import { deriveEmpirical, type Derivation } from '../engine/empirical';
 
 export interface TableColumn {
   key: string;
-  /** Names the fields (`Mól fyrir H`) and the step (`Súla 1 af 3: Mól`). */
+  /** Names the fields (`Mól fyrir H`), the step (`dálkur 1 af 3: Mól`) and the fields' heading. */
   label: string;
-  /**
-   * The column as the line that opens the next one names it (`Mólsúlan er
-   * rétt.`), the definite compound `…súlan`. It is not the label with `súlan`
-   * pasted on: `hlutfall` compounds on its genitive `hlutfalls-`, as
-   * `vatnssúla` and `kvikasilfurssúla` do in the textbook, so each form is
-   * written out. The last column has none: no column follows it.
-   */
-  heading?: string;
   prompt: string;
   /** Beside each field: what its answer is worked out from. */
   given?: (element: string) => string;
+  /** What stands over those numbers. */
+  givenLabel: string;
   expected: (element: string) => number;
   /** Decimals a right value is printed with, after a second wrong try. */
   decimals: number;
   unit?: string;
-  /** Said under a wrong verdict: what usually goes wrong in this column. */
+  /** Said under a wrong verdict: how this column is worked out. */
   hint: string;
+  /** The column divides by the elements' molar masses, so the screen lists them. */
+  needsMasses?: boolean;
 }
 
 export interface TableItem {
@@ -69,7 +65,7 @@ export function subscriptHint(derived: Derivation): string {
   }
   const off = derived.rows.find((r) => Math.abs(r.ratio - Math.round(r.ratio)) > 0.1);
   const example = off
-    ? ` ${fmt(off.ratio, 1)} námundað í ${Math.round(off.ratio)} gefur efni sem er ekki til.`
+    ? ` ${fmt(off.ratio, 1)} námundað í ${Math.round(off.ratio)} gefur ranga formúlu.`
     : '';
   return `Hlutföllin hér eru ekki heil. Margfaldaðu þau öll með sömu tölu, ${derived.multiplier} dugar, í stað þess að námunda hvert fyrir sig.${example}`;
 }
@@ -99,10 +95,10 @@ function percentTable(item: PercentItem): TableItem {
       {
         key: 'mass',
         label: 'Massi í 1 mól',
-        heading: 'Massasúlan',
         prompt:
-          'Hve mörg grömm af hverju frumefni eru í einu móli af efninu? Margfaldaðu fjölda atómanna með mólmassa frumefnisins.',
+          'Hve mörg grömm af hverju frumefni eru í einu móli af efninu? Margfaldaðu fjölda atómanna í formúlunni með mólmassa frumefnisins.',
         given: (el) => `${row(el).subscript} × ${fmt(row(el).atomicMass, 3)}`,
+        givenLabel: 'Fjöldi × g/mól',
         expected: (el) => row(el).mass,
         decimals: 2,
         unit: 'g',
@@ -113,6 +109,7 @@ function percentTable(item: PercentItem): TableItem {
         label: 'Massaprósenta',
         prompt: `Mólmassi efnisins er ${fmt(item.molarMass, 2)} g/mól. Deildu massa hvers frumefnis með honum og margfaldaðu með 100.`,
         given: (el) => `${fmt(row(el).mass, 2)} g`,
+        givenLabel: 'Massi',
         expected: (el) => row(el).percent,
         decimals: 2,
         unit: '%',
@@ -148,40 +145,51 @@ function empiricalTable(problem: EmpiricalProblem): TableItem {
       {
         key: 'moles',
         label: 'Mól',
-        heading: 'Mólsúlan',
         // A problem given in grams has no 100 g sample to assume: the masses are divided as they are.
         prompt: grams
           ? 'Massarnir eru mældir í grömmum. Deildu hverjum massa með mólmassa frumefnisins.'
-          : 'Deildu hverju prósenti (sem grömmum) með mólmassa frumefnisins.',
+          : 'Hugsaðu þér 100 g sýni. Þá er hvert prósent eitt gramm. Deildu grömmunum með mólmassa frumefnisins.',
+        given: (el) => `${fmt(row(el).percent, 2)} g`,
+        givenLabel: 'Massi',
+        unit: 'mól',
+        needsMasses: true,
         expected: (el) => row(el).moles,
         decimals: 3,
-        hint: 'Mundu að deila, ekki margfalda: prósentan er grömm og mólmassinn er g/mól, svo grömm ÷ (g/mól) gefur mól.',
+        hint: 'Deildu grömmunum með mólmassa sama frumefnis. Grömm deilt með g/mól gefa mól.',
       },
       {
         key: 'ratio',
         label: 'Hlutfall',
-        heading: 'Hlutfallssúlan',
-        prompt: 'Deildu hverjum mólfjölda með þeim minnsta.',
+        prompt:
+          'Deildu öllum mólfjöldunum með þeim minnsta. Þá sést hve mörg atóm koma á móti einu.',
         given: (el) => fmt(row(el).moles, 3),
+        givenLabel: 'Mól',
         expected: (el) => row(el).ratio,
         decimals: 2,
-        hint: 'Deildu öllum tölunum með þeirri minnstu, ekki þeirri stærstu. Minnsta talan á að verða nákvæmlega 1.',
+        hint: 'Deildu öllum tölunum með þeirri minnstu. Minnsta talan verður þá nákvæmlega 1.',
       },
       {
         key: 'subscript',
         label: 'Lágstafur',
-        prompt: 'Margfaldaðu hlutföllin upp þangað til allar tölurnar eru heilar.',
+        prompt:
+          'Eru allar tölurnar heilar, eða mjög nálægt því? Ef ekki, margfaldaðu þær allar með sömu tölu. Heilu tölurnar eru lágstafirnir í formúlunni.',
         given: (el) => fmt(row(el).ratio, 2),
+        givenLabel: 'Hlutfall',
         expected: (el) => row(el).subscript,
         decimals: 0,
         hint: subscriptHint(derived),
       },
     ],
-    solved: `Reynsluformúlan er ${problem.answer}${
-      problem.multiplier > 1
-        ? ` — hlutföllin þurftu að margfaldast með ${problem.multiplier}.`
-        : '.'
-    }\n${problem.context}`,
+    solved: [
+      [
+        `Reynsluformúlan er ${problem.answer}.`,
+        problem.multiplier > 1 && `Hlutföllin voru margfölduð með ${problem.multiplier}.`,
+        derived.rows.some((r) => r.subscript === 1) && 'Talan 1 er ekki skrifuð í formúlu.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+      problem.context,
+    ].join('\n'),
   };
 }
 

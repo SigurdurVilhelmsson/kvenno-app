@@ -1,6 +1,6 @@
 # Reynsluformúlur
 
-**Status: complete and registered.** Four phases, 171 tests of its own, in `build-games.mjs`, on the
+**Status: complete and registered.** Four phases, tests of its own, in `build-games.mjs`, on the
 hub, and in the Y1 `Námsleiðin` chain. On the platform's one interface since 2026-12-22
 (`docs/game-ux-standard.md`); see "One interface" below.
 
@@ -12,9 +12,9 @@ independently by the February review and again by `apps/games/1-ar/CURRICULUM_RE
 
 Percent composition in, formula out — the four columns every textbook prints:
 
-| Súla      | What happens                                     |
+| Dálkur    | What happens                                     |
 | --------- | ------------------------------------------------ |
-| Prósenta  | take a 100 g sample, so each percentage is grams |
+| Massi     | take a 100 g sample, so each percentage is grams |
 | Mól       | divide by the element's molar mass               |
 | Hlutfall  | divide every mole count by the smallest          |
 | Lágstafur | multiply up until every number is whole          |
@@ -74,7 +74,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   column is a step committed with `Athuga`:
   - a column that is not the last must be right before the next opens, so a wrong one has
     `Reyna aftur` and no `Næsta`; a right one opens the next at once, under a line that says so
-    (`Mólsúlan er rétt.`). The line stays while that column is open, checked or not: taking it
+    (`Dálkurinn Mól er réttur.`). The line stays while that column is open, checked or not: taking it
     away at `Athuga` moved the fields under the student's finger, which the phone check for a
     double tap caught;
   - the last column ends the compound as every practice item ends: `Rétt!` or `Rangt`, one second
@@ -208,17 +208,38 @@ src/components/DeiglaViews    the crucible on its balance, the strips and the po
 src/components/CompoundsPage  Kanna's last page, the list of compounds
 src/components/aefaItems.ts   Æfa's 13 tables as data: columns, prompts, hints, what was found
 src/components/beitaItems.ts  Beita's 7 problems, how each is judged and what its feedback says
+src/components/MolarMasses    the molar masses a problem is worked out from
 src/components/FormulaFields  the C and H count fields of a combustion answer
 src/__tests__/play.ts         how the tests play Æfa and Beita, through the fields and buttons
-src/__tests__/                171 tests in 13 files
+src/__tests__/clarity         what the clarity review found, held in place
 ```
 
 ## The drawings (2026-12-26)
 
 Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). Kanna's first four
-pages show the crucible: open with the magnesium strip curled up in it, and with its lid on once it
+pages show the crucible: open with the magnesium strip in it and its lid beside it, and with the lid on once it
 has been heated (`DeiglaViews.tsx`). The lid hides what is left unburnt, which is what the page is
 about. The strips' table and the mass bar keep a question mark until the student has said.
+
+## The clarity review (2026-12-26)
+
+The review of all games (`docs/REVIEW-QUEUE.md` C84) read every screen as a student who meets
+empirical formulas here for the first time. `clarity.test.tsx` holds what it found:
+
+- The word `reynsluformúla` was explained nowhere. It is now, on the menu, in Kanna and in Skilja.
+- Skilja's first column holds grams and was headed `Prósenta`. It is `Massi`, and the arithmetic of
+  each column stands under its line (on a phone only the newest column's).
+- Æfa and Beita divided by molar masses the screen did not give. `MolarMasses` lists them, from the
+  shared table the answers are worked out with.
+- Æfa's numbers had no headings, and a table's column was a `súla`; the other games say `dálkur`.
+- **The worked combustion analyses follow on a calculator.** They were printed from unrounded values, so
+  0,000164 / 0,000165 stood as 0,996. `combustionSteps` now works each line out from the numbers it
+  has printed, three significant figures each, trailing zeros kept.
+- A compound's sentence no longer speaks of the method before it is taught. `Compound.found` is said
+  under Æfa's answer where the sentence for Kanna would not do, and `Compound.written` is the
+  formula as people write it (`NH₄NO₃`), which a test holds to the counts.
+- FeO₂ was called a compound that does not exist. It does, at very high pressure, so the text says
+  that it is the wrong formula for rust.
 
 ## Open
 

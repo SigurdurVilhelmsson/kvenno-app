@@ -42,8 +42,15 @@ export interface Compound {
   /** The true formula, from which percentages are computed. */
   counts: { element: ElementSymbol; subscript: number }[];
   difficulty: 'ledd' | 'mid' | 'thung';
-  /** Where a student meets it. */
+  /**
+   * The formula as it is usually written, where that is not the atoms in a row: the same atoms,
+   * which a test counts. Kanna prints it; Æfa names it once the empirical formula is found.
+   */
+  written?: string;
+  /** Where a student meets it. Kanna says it, before anything about the method is known. */
   context: string;
+  /** What to notice in the formula found, said in Æfa in place of `context`. */
+  found?: string;
 }
 
 /**
@@ -62,8 +69,9 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 2 },
     ],
     difficulty: 'ledd',
-    context:
-      'Vetnisperoxíð er sótthreinsandi og bleikiefni — og reynsluformúlan HO er ekki sameindaformúlan.',
+    context: 'Vetnisperoxíð er notað til að sótthreinsa og bleikja.',
+    found:
+      'Sameindin sjálf er H₂O₂. Reynsluformúlan sýnir aðeins hlutfallið, eitt H á móti einu O.',
   },
   {
     id: 'natriumklorid',
@@ -73,7 +81,7 @@ export const COMPOUNDS: Compound[] = [
       { element: 'Cl', subscript: 1 },
     ],
     difficulty: 'ledd',
-    context: 'Matarsalt. Hlutfallið er 1:1, sem gerir það að góðu fyrsta dæmi.',
+    context: 'Þetta er matarsalt.',
   },
   {
     id: 'formaldehyd',
@@ -84,7 +92,8 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 1 },
     ],
     difficulty: 'ledd',
-    context: 'CH₂O er líka reynsluformúla glúkósa — sama reynsluformúla, ólík efni.',
+    context: 'Sykurinn glúkósi, C₆H₁₂O₆, hefur nákvæmlega sömu prósentur.',
+    found: 'Glúkósi, C₆H₁₂O₆, hefur sömu reynsluformúlu. Ólík efni geta haft sömu reynsluformúlu.',
   },
   {
     id: 'etanol',
@@ -95,7 +104,8 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 1 },
     ],
     difficulty: 'mid',
-    context: 'Hér er reynsluformúlan sú sama og sameindaformúlan.',
+    context: 'Etanól er alkóhólið í handspritti.',
+    found: 'Sameindin sjálf er líka C₂H₆O, því að tölurnar 2, 6 og 1 verða ekki lægri.',
   },
   {
     id: 'jarnoxid',
@@ -105,7 +115,7 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 3 },
     ],
     difficulty: 'mid',
-    context: 'Ryð. Hlutfallið kemur út sem 1 : 1,5 og verður að tvöfaldast.',
+    context: 'Ryð er að mestu járn(III)oxíð.',
   },
   {
     id: 'ammoniumnitrat',
@@ -116,8 +126,9 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 3 },
     ],
     difficulty: 'mid',
-    context:
-      'Áburður, og sama 1 : 1,5 gildran: hlutföllin koma út sem N 1, H 2, O 1,5. Gamla útgáfa þessa dæmis geymdi NH₂O₃ sem svar, sem er einmitt villan að námunda 1,5 upp í 2.',
+    written: 'NH₄NO₃',
+    context: 'Ammóníumnítrat er notað í áburð.',
+    found: 'Efnið er úr jónunum NH₄⁺ og NO₃⁻, svo formúlan er oftast skrifuð NH₄NO₃.',
   },
   {
     id: 'kaliumdikromat',
@@ -128,8 +139,7 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 7 },
     ],
     difficulty: 'thung',
-    context:
-      'Hlutföllin koma út sem 1 : 1 : 3,5 og verða að tvöfaldast. Efnið sjálft er krabbameinsvaldandi og er ekki lengur á hillum margra skóla — hér er það reikningsdæmi á blaði, ekki uppskrift.',
+    context: 'Efnið er krabbameinsvaldandi og margir skólar nota það ekki lengur.',
   },
   {
     id: 'magnesiumfosfat',
@@ -140,7 +150,9 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 8 },
     ],
     difficulty: 'thung',
-    context: 'Þyngsta dæmið: hlutföllin verða 1,5 : 1 : 4 og allt þarf að tvöfaldast.',
+    written: 'Mg₃(PO₄)₂',
+    context: 'Magnesíumfosfat er salt úr jónunum Mg²⁺ og PO₄³⁻.',
+    found: 'Efnið er úr jónunum Mg²⁺ og PO₄³⁻, svo formúlan er oftast skrifuð Mg₃(PO₄)₂.',
   },
   // The book's worked example (ch03/m68702), added 2026-11-15: the gas from fermenting
   // grain, 27,29 % C and 72,71 % O, which the percentages derived here reproduce.
@@ -152,8 +164,7 @@ export const COMPOUNDS: Compound[] = [
       { element: 'O', subscript: 2 },
     ],
     difficulty: 'ledd',
-    context:
-      'Sýnidæmi kennslubókarinnar: gasið sem myndast þegar korn gerjast í etanól. Hlutfallið 1 : 2 kemur beint út.',
+    context: 'Koldíoxíð er meðal annars gasið sem myndast þegar korn gerjast.',
   },
 ];
 
@@ -183,7 +194,7 @@ export const PROBLEMS: EmpiricalProblem[] = COMPOUNDS.map((c) => {
   return {
     id: c.id,
     name: c.name,
-    context: c.context,
+    context: c.found ?? c.context,
     difficulty: c.difficulty,
     basis: 'percent' as const,
     percentages: pct.map((p) => ({ element: p.element, percent: Number(p.percent.toFixed(2)) })),
@@ -212,8 +223,7 @@ const GRAM_SOURCES: {
       { element: 'O', grams: 8.4 },
     ],
     difficulty: 'thung',
-    context:
-      'Dæmi úr kennslubókinni, gefið í grömmum en ekki prósentum: þá þarf ekki að gera ráð fyrir 100 g sýni, heldur deilirðu mössunum beint með mólmössunum. Hlutfallið 1 : 3,5 verður að tvöfaldast.',
+    context: 'Hér voru massarnir mældir í grömmum, svo ekki þurfti að hugsa sér 100 g sýni.',
   },
 ];
 
@@ -279,7 +289,7 @@ const MOLECULAR_SOURCES: {
       { element: 'H', subscript: 2 },
       { element: 'O', subscript: 2 },
     ],
-    context: 'Reynsluformúlan er HO, en sameindin er H₂O₂ — tvöfalt stærri.',
+    context: 'Þetta er vetnisperoxíð.',
   },
   {
     id: 'glukosi',
@@ -290,7 +300,7 @@ const MOLECULAR_SOURCES: {
       { element: 'O', subscript: 6 },
     ],
     context:
-      'Glúkósi hefur sömu reynsluformúlu og formaldehýð, CH₂O. Reynsluformúlan ein og sér segir ekki hvaða efni þú ert með — til þess þarf mólmassann.',
+      'Þetta er glúkósi. Formaldehýð hefur sömu reynsluformúlu, CH₂O, og það er mólmassinn sem greinir efnin að.',
   },
   {
     id: 'bensen',
@@ -299,7 +309,8 @@ const MOLECULAR_SOURCES: {
       { element: 'C', subscript: 6 },
       { element: 'H', subscript: 6 },
     ],
-    context: 'Reynsluformúlan CH er sú sama og fyrir asetýlen (C₂H₂); mólmassinn aðskilur þau.',
+    context:
+      'Þetta er bensen. Asetýlen, C₂H₂, hefur sömu reynsluformúlu, og það er mólmassinn sem greinir efnin að.',
   },
   // The book's worked example (ch03/m68702), added 2026-11-15.
   {
@@ -310,8 +321,7 @@ const MOLECULAR_SOURCES: {
       { element: 'H', subscript: 14 },
       { element: 'N', subscript: 2 },
     ],
-    context:
-      'Sýnidæmi kennslubókarinnar: 74,02 % C, 8,710 % H og 17,27 % N gefa reynsluformúluna C₅H₇N, og mólmassinn, um 162 g/mól, er tvöfaldur massi hennar.',
+    context: 'Þetta er nikótín, efnið í tóbaki.',
   },
 ];
 
