@@ -56,7 +56,14 @@ import {
   type Row,
   type Verdict,
 } from '../data/hradabekkur';
-import { ClockBar, CrossView, LineTable, Statements, type RunState } from './HradabekkurViews';
+import {
+  ClockBar,
+  CrossView,
+  LineTable,
+  Statements,
+  TwoRunsPicture,
+  type RunState,
+} from './HradabekkurViews';
 
 export const HRADABEKKUR_TITLE = 'Hraðatilraunin';
 
@@ -295,12 +302,14 @@ export function Hradabekkur({ onBack, onComplete }: Props) {
   );
 
   if (predicting) {
-    // The two runs side by side as bars, each with its reading. They stand
-    // still: the explanation that names both times prints with them.
+    // The two mixtures first, side by side, and once the prediction is in both
+    // times as bars. They stand still: the explanation that names both times
+    // prints with them.
     return frame(
       <div>
         <PredictionStep
           key={predicting.id}
+          setup={(revealed) => <TwoRunsPicture prediction={predicting} revealed={revealed} />}
           question={predicting.question}
           options={predicting.options}
           outcome={predicting.outcome}

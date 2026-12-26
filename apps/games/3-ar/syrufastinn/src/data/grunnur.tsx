@@ -147,6 +147,9 @@ export interface TitrationRow {
 
 export const TITRATION_PREDICTION = {
   id: 'titrun',
+  /** What the two glasses have in common, over their picture. */
+  held: `Í hvoru glasi eru ${V_TEXT} mL af ${C_TEXT} M sýru.`,
+  /** The two glasses in words: what a screen reader hears in place of the picture. */
   setup: `Í tveimur glösum eru ${V_TEXT} mL af ${C_TEXT} M saltsýru, með pH ${dec(STRONG_PH, 2)}, og ${V_TEXT} mL af ${C_TEXT} M ediksýru, með pH ${dec(WEAK_PH, 2)}. Í ediksýrunni er um ${dec(TIMES_LESS_H, 0)} sinnum minna af H⁺.`,
   question: `${dec(TITRATION_BASE, 2)} M NaOH er bætt í hvort glas þar til öll sýran hefur hvarfast. Hvort glasið þarf meira af NaOH?`,
   options: [

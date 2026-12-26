@@ -71,6 +71,7 @@ import {
   type TeachBlock,
 } from '../data/grunnur';
 import { matchSlip } from '../engine/slips';
+import { DilutionPicture, TitrationPicture } from './GrunnurPictures';
 import { PhKvardi, powerLabel } from './PhKvardi';
 import { ScientificKeys } from './ScientificKeys';
 
@@ -224,6 +225,7 @@ function Prediction({ id, onDone }: { id: 'thynning' | 'titrun'; onDone: () => v
     const p = DILUTION_PREDICTION;
     return (
       <PredictionStep
+        setup={(revealed) => <DilutionPicture revealed={revealed} />}
         question={p.question}
         options={p.options}
         outcome={p.outcome}
@@ -275,9 +277,13 @@ function Prediction({ id, onDone }: { id: 'thynning' | 'titrun'; onDone: () => v
   const p = TITRATION_PREDICTION;
   return (
     <PredictionStep
-      // The two glasses are described above the options. Once the table is out it says
-      // the same of each glass, so the sentence gives way to it.
-      setup={(revealed) => (revealed ? null : <p className="text-sm text-warm-700">{p.setup}</p>)}
+      // The picture's label tells a screen reader what the glasses hold.
+      setup={(revealed) => (
+        <>
+          <p className="mb-1 text-center text-sm text-warm-700">{p.held}</p>
+          <TitrationPicture revealed={revealed} />
+        </>
+      )}
       question={p.question}
       options={p.options}
       outcome={p.outcome}
