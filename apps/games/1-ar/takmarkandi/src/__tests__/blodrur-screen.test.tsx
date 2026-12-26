@@ -71,7 +71,7 @@ describe('the flask to set', () => {
   it('gives no larger balloon for more magnesium, however often it is tried', () => {
     toFlask();
     for (const strips of ['8', '4', '2', '6', '8']) press(strips);
-    expect(flaskLine()).toBe('Jafnstór blaðra og í C.');
+    expect(flaskLine()).toBe('Þín blaðra er jafnstór og í C.');
     expect(onward()).toBeNull();
     press('100');
     expect(onward()).not.toBeNull();
@@ -81,7 +81,7 @@ describe('the flask to set', () => {
   it('asks a student who hits on it at once to try more, and counts a setting once', () => {
     toFlask();
     press('100');
-    expect(flaskLine()).toBe('Stærri blaðra en í C. Prófaðu fleiri stillingar.');
+    expect(flaskLine()).toBe('Þín blaðra er stærri en í C. Prófaðu fleiri stillingar.');
     press('100');
     press('100');
     expect(onward()).toBeNull();
@@ -91,7 +91,7 @@ describe('the flask to set', () => {
     expect(onward()).not.toBeNull();
     // Going on trying does not take the way on away again.
     press('50');
-    expect(flaskLine()).toBe('Jafnstór blaðra og í C.');
+    expect(flaskLine()).toBe('Þín blaðra er jafnstór og í C.');
     expect(onward()).not.toBeNull();
   });
 
@@ -115,7 +115,9 @@ describe('the table', () => {
     ]);
     press('3');
     expect(table()[2]).toEqual(['Í lokin', '−1', '0', '6']);
-    expect(tableLine()).toBe('Ekki hægt: 3 N₂ þarf en aðeins 2 eru til.');
+    expect(tableLine()).toBe(
+      'Ekki hægt: það þarf 3 sameindir af N₂ en aðeins 2 eru til, svo eina vantar.'
+    );
     expect(onward()).toBeNull();
     // What cannot be made is drawn as missing, not as there.
     const ammonia = document.querySelector('[data-row="NH₃"]')!;

@@ -56,8 +56,8 @@ const RUN_RANGES = {
  * Draw molecule counts for a limiting-reactant problem.
  *
  * Counts are whole multiples of their own coefficients. That is not decoration --
- * the game prints the method as `min(A ÷ c1, B ÷ c2)` (`Level2.tsx:157`) and tells
- * the student the lower number *is* how many times the reaction runs (`:233`).
+ * the game's method is to divide each count by its coefficient, and it tells the
+ * student the lower number *is* how many times the reaction runs (`TIMES_METHOD`).
  * Drawing the counts independently of the coefficients made that quotient
  * fractional on ~44% of level 2 and ~70% of level 3 problems, so a student who
  * followed the printed method was graded wrong; the code silently floored it.

@@ -89,10 +89,10 @@ export const larger = (flask: Flask) => balloonMl(flask) > balloonMl(FLASK_C);
 
 export const FLASK_PAGE = {
   heading: 'Stærri blaðra en í C',
-  body: `Þín flaska er eins og C: {${stripsText(FLASK_C.strips)}} í {${FLASK_C.acidMl} mL} af sýru. Breyttu henni og fáðu stærri blöðru.`,
+  body: `Þín flaska er í byrjun eins og C: {${stripsText(FLASK_C.strips)}} í {${FLASK_C.acidMl} mL} af sýru. Breyttu henni og fáðu stærri blöðru.`,
   found: [
     'Í C var sýran búin og magnesíum eftir. Þess vegna stækkar blaðran með meiri sýru en ekki með meira magnesíum.',
-    'Efnið sem klárast ræður því hve mikið myndast. Það heitir {takmarkandi hvarfefni}. Hitt efnið er í umframmagni.',
+    'Efnið sem klárast ræður því hve mikið myndast. Það heitir {takmarkandi hvarfefni}. Hitt efnið er í umframmagni: hluti af því verður eftir.',
   ],
 } as const;
 
@@ -100,10 +100,10 @@ export const FLASK_PAGE = {
 export function flaskLine(flask: Flask, tried: number, reached: boolean): string {
   if (isC(flask) && tried === 0) return 'Flöskurnar eru eins.';
   const size = larger(flask)
-    ? 'Stærri blaðra en í C.'
+    ? 'Þín blaðra er stærri en í C.'
     : balloonMl(flask) === balloonMl(FLASK_C)
-      ? 'Jafnstór blaðra og í C.'
-      : 'Minni blaðra en í C.';
+      ? 'Þín blaðra er jafnstór og í C.'
+      : 'Þín blaðra er minni en í C.';
   return reached && tried < ENOUGH ? `${size} Prófaðu fleiri stillingar.` : size;
 }
 
@@ -147,7 +147,7 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0'
 
 export const equationText = ({ reactant1, reactant2, products }: Reaction) => {
   const term = (coeff: number, formula: string) =>
-    `{${coeff === 1 ? formula : `${coeff} ${formula}`}}`;
+    `{${coeff === 1 ? formula : `${coeff}${formula}`}}`;
   return [
     `${term(reactant1.coeff, reactant1.formula)} + ${term(reactant2.coeff, reactant2.formula)}`,
     term(products[0].coeff, products[0].formula),
@@ -158,7 +158,7 @@ export const TABLE_PAGE = {
   heading: 'Hvenær stöðvast hvarfið?',
   body: `Jafnan er ${equationText(TABLE_REACTION)}. Láttu hvarfið gerast eins oft og hægt er.`,
   found: [
-    `${tableEnd.limitingReactant} er búið og hvarfið stöðvast. ${tableEnd.limitingReactant} er takmarkandi hvarfefni og {${tableEnd.excessRemaining} ${tableEnd.excessReactant}} eru eftir í umframmagni.`,
+    `${tableEnd.limitingReactant} er búið og hvarfið stöðvast. ${tableEnd.limitingReactant} er takmarkandi hvarfefni og {${tableEnd.excessRemaining} sameindir} af ${tableEnd.excessReactant} verða eftir.`,
     'Breytingin er alltaf stuðullinn margfaldaður með fjölda skipta.',
   ],
 } as const;
@@ -169,7 +169,8 @@ export function tableLine(runs: number): string {
   const [first, second] = tableAfter(runs);
   const short = [first, second].find(({ after }) => after < 0);
   if (short) {
-    return `Ekki hægt: {${short.before - short.after} ${short.formula}} þarf en aðeins ${short.before} eru til.`;
+    const missing = -short.after;
+    return `Ekki hægt: það þarf {${short.before - short.after} sameindir} af ${short.formula} en aðeins ${short.before} eru til, svo ${missing === 1 ? 'eina' : missing} vantar.`;
   }
   return runs === MOST_RUNS
     ? `${tableEnd.limitingReactant} er búið.`
@@ -210,7 +211,7 @@ export interface BalloonPrediction {
 
 export const FLASK_PREDICTION: BalloonPrediction = {
   id: 'blodrur',
-  setup: `Í hverri flösku eru {${FLASK_C.acidMl} mL} af saltsýru. Jafnstórir bútar af magnesíumborða detta í sýruna, vetni myndast og blöðrurnar blásast upp.`,
+  setup: `Jafnstórir bútar af magnesíum detta úr blöðrunum í saltsýru, {${FLASK_C.acidMl} mL} í hverri flösku. Vetni myndast og blöðrurnar blásast upp.`,
   question: 'Hvernig verða blöðrurnar?',
   options: [
     { id: 'c', label: 'C verður stærst' },
@@ -226,7 +227,7 @@ export const FLASK_PREDICTION: BalloonPrediction = {
 
 export const MOLECULE_PREDICTION: BalloonPrediction = {
   id: 'sameindir',
-  setup: `Jafnan er ${equationText(WATER)}. Í ílátinu eru {${WATER_START.r1} H₂} og {${WATER_START.r2} O₂}.`,
+  setup: `Jafnan er ${equationText(WATER)}. Í ílátinu eru {${WATER_START.r1} sameindir} af H₂ og ${WATER_START.r2} af O₂.`,
   question: 'Hvort hvarfefnið klárast fyrst?',
   options: [
     { id: 'H₂', label: 'H₂' },
@@ -235,7 +236,7 @@ export const MOLECULE_PREDICTION: BalloonPrediction = {
   ],
   outcome: waterEnd.limitingReactant,
   explanation: [
-    `Tvær H₂ hvarfast við hverja O₂. {${WATER_START.r1} H₂} duga því í ${waterEnd.timesFromR1} skipti en {${WATER_START.r2} O₂} í ${waterEnd.timesFromR2}.`,
+    `Í hvert skipti sem hvarfið gerist eyðast tvær sameindir af H₂ og ein af O₂. H₂ dugar því í ${waterEnd.timesFromR1} skipti en O₂ í ${waterEnd.timesFromR2}.`,
     'H₂ klárast fyrst þótt fleiri sameindir séu af því. Fjöldinn einn ræður ekki, stuðlarnir í jöfnunni skipta líka máli.',
   ],
 };

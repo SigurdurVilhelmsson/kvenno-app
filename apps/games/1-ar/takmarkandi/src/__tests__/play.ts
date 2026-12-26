@@ -5,6 +5,7 @@ import { formatDecimal } from '@shared/utils';
 
 import { clockPastNextGuard } from './next-guard-clock';
 import { YIELD_PROBLEMS, type YieldProblem } from '../data/yieldProblems';
+import { fourText } from '../utils/worked';
 
 /**
  * How a test plays this game: the fixed buttons of `docs/game-ux-standard.md`,
@@ -159,7 +160,7 @@ export function count2(): Count {
   const heading = screen.getByRole('heading', { level: 2 });
   const title = heading.textContent ?? '';
   const asked = `${cards.map((c) => c.textContent).join(' | ')} | ${title}`;
-  if (title.startsWith('Hversu oft')) {
+  if (title.startsWith('Hve oft')) {
     return { type: 'times', reactants, quotients, times, answer: times, asked };
   }
   const productCoeff = Number(
@@ -199,6 +200,13 @@ export function excessOf(problem: YieldProblem): string {
     ? reactant2.formula
     : reactant1.formula;
 }
+
+/**
+ * What the screen prints for the theoretical yield: to four figures, worked from the printed
+ * molar masses. An answer is compared with `result`, which nothing rounded.
+ */
+export const printedYield = (problem: YieldProblem) =>
+  `${fourText(problem.work.theoreticalGrams)} g`;
 
 /** A number as a student writes it, with the decimal comma. */
 export const comma = (n: number, places = 2) => formatDecimal(n, places);

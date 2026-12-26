@@ -60,6 +60,7 @@ function playStig2(right: number) {
 /** Plays Stig 3 to its result with every step of `right` problems right. */
 function playStig3(right: number) {
   open(3);
+  begin();
   for (let p = 0; p < YIELD_PROBLEMS.length; p++) {
     playProblem3(p < right ? [true, true, true] : [false, false, false]);
   }
