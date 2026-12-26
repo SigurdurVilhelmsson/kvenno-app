@@ -6567,11 +6567,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
+      // Both groups tried: what they have in common, and Byrja.
+      name: 'Kanna leysni — lofttegundirnar',
+      steps: [
+        { css: '[data-level-card="kannaleysni"]' },
+        { fill: ['input[type="range"]', '80'] },
+        { clickRole: ['button', 'Lofttegundir'] },
+        { wait: 300 },
+      ],
+    },
+    {
       // Byrja ignores a press within 400 ms of appearing.
       name: 'Kanna leysni — Byrja opnar Stig 2',
       steps: [
         { css: '[data-level-card="kannaleysni"]' },
         { fill: ['input[type="range"]', '80'] },
+        { clickRole: ['button', 'Lofttegundir'] },
         { wait: 450 },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
@@ -6665,12 +6676,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 450 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 250 },
-        { clickRole: ['radio', 'Nákvæmlega 2,0 M'] },
+        { clickRole: ['radio', '2,0 M, mitt á milli'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 450 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 250 },
-        { clickRole: ['radio', 'Leysni eykst lítillega'] },
+        { clickRole: ['radio', 'Leysnin eykst lítillega'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],

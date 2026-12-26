@@ -149,8 +149,8 @@ describe('the problem in ppm or ppb', () => {
     expect(s.mark()?.textContent).toContain(EXTRA_LABEL);
     expect(s.problem().type).toBe('ppm');
     const card = s.ui.getByRole('complementary', { name: 'Formúlukort' });
-    expect(card.textContent).toMatch(/ppm = .*10⁶/);
-    expect(card.textContent).toMatch(/ppb = .*10⁹/);
+    expect(card.textContent).toMatch(/ppm.*10⁶/);
+    expect(card.textContent).toMatch(/ppb.*10⁹/);
   });
 
   it('leads back to the same result, right or wrong, and records nothing new', () => {

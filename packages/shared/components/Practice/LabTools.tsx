@@ -20,6 +20,8 @@ export interface BalanceViewProps {
   shown: string | null;
   caption?: string;
   onPan?: OnPan;
+  /** The colour of a powder on the pan, for a salt that is not white. */
+  powder?: string;
   /** Width classes, for where several tools stand side by side. */
   size?: string;
   /** An earlier weighing, kept under the one shown now: "Tómt: 112,45 g". */
@@ -38,6 +40,7 @@ export function BalanceView({
   shown,
   caption,
   onPan = 'none',
+  powder = '#eceae7',
   size = 'w-36 phone:w-28',
   earlier,
   load,
@@ -60,7 +63,7 @@ export function BalanceView({
         {load}
         {drawn === 'powder' && (
           <>
-            <path d="M54 41 q6 -4 9 -12 q7 -7 14 0 q3 8 9 12 z" fill={matte('#eceae7')} />
+            <path d="M54 41 q6 -4 9 -12 q7 -7 14 0 q3 8 9 12 z" fill={matte(powder)} />
             <path
               d="M46 36 l6 8 h36 l6 -8 q-24 6 -48 0 z"
               fill={metal('#cfd8dd', 'across')}
@@ -115,7 +118,7 @@ export function BalanceView({
  * of the water, filled into the neck short of the mark, or at the mark with the
  * stopper in.
  */
-export type FlaskStage = 'tom' | 'botn' | 'half' | 'hals' | 'full';
+export type FlaskStage = 'tom' | 'botn' | 'half' | 'tekid' | 'hals' | 'full';
 
 export interface FlaskViewProps {
   stage: FlaskStage;
@@ -137,6 +140,7 @@ const FLASK_OUTLINE =
 const FLASK_LEVEL: Record<Exclude<FlaskStage, 'tom'>, { y: number; rx: number; ry: number }> = {
   botn: { y: 100, rx: 26, ry: 2.6 },
   half: { y: 84, rx: 26.6, ry: 3 },
+  tekid: { y: 77, rx: 23, ry: 2.8 },
   hals: { y: 42, rx: 6.4, ry: 1.2 },
   full: { y: 30, rx: 6.4, ry: 1.2 },
 };

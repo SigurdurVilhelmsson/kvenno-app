@@ -101,7 +101,8 @@ export const CLASSES: Record<
     name: 'Veikur rafkleyfi',
     short: 'Veikur',
     bulb: 'dim',
-    description: 'Klofnar aðeins að hluta. Fáar jónir, og lausnin leiðir illa.',
+    description:
+      'Klofnar aðeins að hluta í jónir. Jónirnar eru fáar, svo lausnin leiðir rafstraum illa.',
   },
   orafkleyft: {
     name: 'Órafkleyft efni',
@@ -126,8 +127,8 @@ export const SOLUTES: Solute[] = [
     name: 'Natríumklóríð',
     formula: 'NaCl',
     kind: 'jonaefni',
-    observable: 'Borðsalt. Hvítir kristallar sem hverfa fljótt í vatni.',
-    why: 'Jónaefni er þegar byggt úr jónum — vatnið dregur þær bara í sundur. Öll auðleyst jónaefni eru sterkir rafkleyfar.',
+    observable: 'Matarsalt. Hvítir kristallar sem hverfa fljótt í vatni.',
+    why: 'Jónaefni er byggt úr jónum og vatnið dregur þær í sundur. Öll auðleyst jónaefni eru sterkir rafkleyfar.',
     dissociation: 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)',
   },
   {
@@ -139,7 +140,7 @@ export const SOLUTES: Solute[] = [
     // is about — so it is right here even though CLAUDE.md flags the same name
     // as an open question in `1-ar/molmassi`, where it labels a molar mass.
     observable: 'Sýran í magasafa. Tær vökvi með stingandi lykt.',
-    why: 'Sterk sýra gefur frá sér allar H⁺ jónirnar sínar. Ekkert HCl verður eftir heilt í lausninni.',
+    why: 'Sterk sýra gefur frá sér allar H⁺-jónirnar sínar. Ekkert HCl verður eftir heilt í lausninni.',
     dissociation: 'HCl(aq) → H⁺(aq) + Cl⁻(aq)',
   },
   {
@@ -147,8 +148,8 @@ export const SOLUTES: Solute[] = [
     name: 'Natríumhýdroxíð',
     formula: 'NaOH',
     kind: 'sterkur-basi',
-    observable: 'Vítissódi, í stífluhreinsi. Hvítar kúlur sem hitna þegar þær leysast.',
-    why: 'Sterkur basi klofnar algjörlega og gefur OH⁻ jónir út í lausnina.',
+    observable: 'Vítissódi, í stífluhreinsi. Vatnið hitnar þegar hann leysist upp.',
+    why: 'Sterkur basi klofnar algjörlega og gefur OH⁻-jónir út í lausnina.',
     dissociation: 'NaOH(s) → Na⁺(aq) + OH⁻(aq)',
   },
   {
@@ -166,8 +167,8 @@ export const SOLUTES: Solute[] = [
     formula: 'H₂SO₄',
     kind: 'sterk-syra',
     observable: 'Sýran í bílarafgeymum. Þykk og olíukennd.',
-    why: 'Sterk sýra. Fyrsta róteindin fer af algjörlega, og lausnin er full af jónum.',
-    dissociation: 'H₂SO₄(aq) → 2H⁺(aq) + SO₄²⁻(aq)',
+    why: 'Sterk sýra. Fyrri róteindin fer af öllum sameindunum, svo lausnin er full af jónum. Sú seinni fer aðeins af hluta þeirra.',
+    dissociation: 'H₂SO₄(aq) → H⁺(aq) + HSO₄⁻(aq)',
   },
   {
     id: 'ch3cooh',
@@ -175,7 +176,7 @@ export const SOLUTES: Solute[] = [
     formula: 'CH₃COOH',
     kind: 'veik-syra',
     observable: 'Edik er um 5 % ediksýra í vatni.',
-    why: 'Veik sýra. Aðeins um ein sameind af hverjum hundrað gefur frá sér róteind — hinar eru heilar. Jafnvægið liggur til vinstri.',
+    why: 'Veik sýra. Í ediki gefur innan við ein sameind af hverjum hundrað frá sér róteind. Hinar eru heilar.',
     dissociation: 'CH₃COOH(aq) ⇌ CH₃COO⁻(aq) + H⁺(aq)',
   },
   {
@@ -183,8 +184,8 @@ export const SOLUTES: Solute[] = [
     name: 'Flússýra',
     formula: 'HF',
     kind: 'veik-syra',
-    observable: 'Notuð til að æta gler. Hættulegasta sýran í þessum lista.',
-    why: 'Hættuleg er ekki það sama og sterk. HF er veik sýra — tengið milli vetnis og flúors er of sterkt til að slitna alveg.',
+    observable: 'Notuð til að æta gler. Stórhættuleg á húð.',
+    why: 'Hættuleg er ekki það sama og sterk. Tengið milli vetnis og flúors er sterkt, svo aðeins hluti sameindanna klofnar.',
     dissociation: 'HF(aq) ⇌ H⁺(aq) + F⁻(aq)',
   },
   {
@@ -193,7 +194,7 @@ export const SOLUTES: Solute[] = [
     formula: 'NH₃',
     kind: 'veikur-basi',
     observable: 'Lyktin af sumum hreinsiefnum.',
-    why: 'Veikur basi. Tekur við róteind frá vatni, en aðeins lítill hluti sameindanna gerir það hverju sinni.',
+    why: 'Veikur basi. Ammóníak tekur við róteind frá vatni, en aðeins lítill hluti sameindanna gerir það.',
     dissociation: 'NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)',
   },
   {
@@ -201,8 +202,8 @@ export const SOLUTES: Solute[] = [
     name: 'Kolsýra',
     formula: 'H₂CO₃',
     kind: 'veik-syra',
-    observable: 'Myndast þegar koldíoxíð leysist í vatni — freyðingin í gosi.',
-    why: 'Veik sýra, og meira að segja óstöðug: mest af henni fer aftur út sem koldíoxíð.',
+    observable: 'Myndast þegar koldíoxíð leysist í vatni, til dæmis í gosi.',
+    why: 'Veik sýra. Aðeins lítill hluti sameindanna gefur frá sér róteind, svo jónirnar eru fáar.',
     dissociation: 'H₂CO₃(aq) ⇌ H⁺(aq) + HCO₃⁻(aq)',
   },
   {
@@ -211,7 +212,7 @@ export const SOLUTES: Solute[] = [
     formula: 'HNO₂',
     kind: 'veik-syra',
     observable: 'Nítrítsölt af henni eru notuð til að verja unnar kjötvörur.',
-    why: 'Veik sýra — og ekki sama efni og saltpéturssýra, HNO₃, sem er sterk. Eitt súrefnisatóm skilur á milli.',
+    why: 'Veik sýra. Hún er ekki sama efni og saltpéturssýra, HNO₃, sem er sterk. Eitt súrefnisatóm skilur á milli.',
     dissociation: 'HNO₂(aq) ⇌ H⁺(aq) + NO₂⁻(aq)',
   },
   {
@@ -220,7 +221,7 @@ export const SOLUTES: Solute[] = [
     formula: 'C₆H₁₂O₆',
     kind: 'sameindaefni',
     observable: 'Þrúgusykur. Leysist mjög vel í vatni.',
-    why: 'Leysist vel og myndar samt engar jónir. Sameindirnar dreifast heilar um vatnið — að leysast upp og að jónast er ekki sami hluturinn.',
+    why: 'Leysist vel og myndar samt engar jónir. Sameindirnar dreifast heilar um vatnið.',
   },
   {
     id: 'c2h5oh',
@@ -236,7 +237,7 @@ export const SOLUTES: Solute[] = [
     formula: 'CH₃OH',
     kind: 'sameindaefni',
     observable: 'Tréspíri, notaður sem frostlögur og eldsneyti.',
-    why: 'Sameindaefni eins og etanól — leysist, en klofnar ekki.',
+    why: 'Það er líkt etanóli: það leysist í vatni en klofnar ekki í jónir.',
   },
   {
     id: 'c12h22o11',
@@ -252,11 +253,26 @@ export const SOLUTES: Solute[] = [
     formula: 'CO(NH₂)₂',
     kind: 'sameindaefni',
     observable: 'Algengasti nituráburður í heimi.',
-    why: 'Sameindaefni þrátt fyrir nitrið. Leysist auðveldlega og jónast ekki.',
+    why: 'Það leysist auðveldlega í vatni en sameindirnar klofna ekki í jónir.',
   },
 ];
 
 /** The class every substance falls into, derived rather than declared. */
 export function classOf(solute: Solute): ElectrolyteClass {
   return classify(solute.kind);
+}
+
+/** The state symbols and arrows a printed equation uses, in words, for the line under it. */
+export function equationKey(equation: string): string {
+  const states = [
+    ['(s)', 'fast efni'],
+    ['(l)', 'vökva'],
+    ['(aq)', 'uppleyst í vatni'],
+  ]
+    .filter(([symbol]) => equation.includes(symbol))
+    .map(([symbol, name]) => `${symbol} þýðir ${name}`);
+  const arrow = equation.includes('⇌')
+    ? '⇌ að aðeins hluti efnisins klofnar'
+    : '→ að efnið klofnar alveg';
+  return `${states.join(', ')} og ${arrow}.`;
 }

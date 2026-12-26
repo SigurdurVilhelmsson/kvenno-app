@@ -16,8 +16,8 @@ switcher out.
 
 ## Structure
 
-Six menu cards, none gated: Nærmynd, four levels and the bench Lausnatilraunin (2026-12-23, its
-own section below). Stig 1–3 are the original concept → prediction → calculation progression;
+Seven menu cards, none gated: Nærmynd, four levels, Kanna leysni in front of Stig 2, and the bench
+Lausnatilraunin (2026-12-23, its own section below). Stig 1–3 are the original concept → prediction → calculation progression;
 Stig 0 was added on 2026-09-20.
 
 | Stig | Menu name     | What it asks                                                                              |
@@ -46,7 +46,7 @@ did not change; what did:
   `Næsta`. A right second try counts. A first wrong verdict gives the reason for the choice made
   (Stig 0 and 2) or names the slip (Stig 3) and keeps the answer back; the second prints
   `Rétt svar: …`. Stig 2's "after" picture, key idea and summary, and Stig 3's worked solution,
-  show once the answer is known.
+  show once the answer is known. (The summary went on 2026-12-26: its numbers are in the picture.)
 - **Stig 1** opens on a short teaching page (the note on units, which used to stand over the first
   prediction). Each challenge is a `PredictionStep`, never counted and not a gate, shown on the
   challenge's own numbers in a table, and then the beaker. A beaker that misses is not committed:
@@ -58,9 +58,9 @@ did not change; what did:
   a verdict. The "after" boxes of Stig 2's summary, which stand under a verdict, are blue.
 - **Kanna leysni has a menu card and a page of its own** (Siggi, 2026-12-24), in front of Stig 2:
   an amber card like Nærmynd's, never counted. `KannaLeysni.tsx` is a page to try things on: the
-  solubility curves, the substances to pick and the temperature slider, with `Prófaðu að draga
-sleðann.` where the button will stand. Once the slider has moved, `Byrja` marks the card
-  `Lokið` (`kannaLeysniCompleted` in the saved progress) and opens Stig 2. After Stig 1 the menu's
+  solubility curves, the substances to pick and the temperature slider, with a line that
+  says what is left to try where the button will stand. Once the slider has moved and the gases have been
+  looked at (since 2026-12-26), `Byrja` marks the card `Lokið` (`kannaLeysniCompleted` in the saved progress) and opens Stig 2. After Stig 1 the menu's
   focus goes to this card, and to Stig 2 once it is done. On a laptop the chart is on the left and
   the picker, the key idea and `Byrja` on the right, so the page fits 1366 by 768.
 - **The grey `Kanna leysni` button stays inside Stig 2**, since three of the level's hints send the
@@ -258,7 +258,7 @@ precipitation of KI with Pb(NO₃)₂.
 **Stig 2's temperature scenarios read the curve the screen draws.**
 
 - **B3 (fixed 2026-08-18):** the gas curves were in g/L under a `g/100 g H₂O` axis, ten times too
-  high. The data in `components/TemperatureSolubility.tsx` is now one unit throughout, gas values at
+  high. The data in `data/solubility.ts` is now one unit throughout, gas values at
   1 atm of the pure gas; `formatSolubility` keeps a small gas value from rendering as `0.0`.
   `solubility-data.test.ts` guards it.
 - **The cooling direction (2026-08-27 harvest):** every temperature scenario used to heat. Two were
@@ -266,7 +266,7 @@ precipitation of KI with Pb(NO₃)₂.
   (CaSO₄, retrograde). `cooling-scenarios.test.ts` recomputes their quoted figures from
   `SOLUBILITY_DATA` rather than trusting the prose. See `HARVEST.md` for why the roadmap's premise for
   this row was false.
-- **`getCompound` throws on an unknown formula** (`components/Level2.tsx:62`). It used to fall back to
+- **`getCompound` throws on an unknown formula** (`data/scenarios.ts`). It used to fall back to
   KNO₃, silently drawing the wrong curve under a question.
 - **B16 (fixed 2026-08-27):** the concentration scenarios drew the "after" beaker in full at 30 %
   opacity before the student answered. It is now an outline with a question mark until an answer is
@@ -287,22 +287,24 @@ source.
 ```
 src/App.tsx                                  menu, level routing, progress (localStorage key lausnirProgress)
 src/components/Level0Electrolytes.tsx        Stig 0
-src/components/Level1.tsx                    Stig 1, 6 challenges defined inline
-src/components/Level2.tsx                    Stig 2, SCENARIOS defined inline
+src/components/Level1.tsx                    Stig 1, on the six challenges of data/stig1.ts
+src/components/Level2.tsx                    Stig 2, on data/scenarios.ts
+src/components/Stig2Pictures.tsx             Stig 2's before and after pictures
 src/components/Level3.tsx                    Stig 3, 10 counted problems and one Ítarefni per set
 src/components/NaermyndElectrolytes.tsx      Nærmynd
 src/components/OpeningPicture.tsx            the picture on Nærmynd's opening card
 src/components/ElectrolyteViews.tsx          the conductivity cell of Stig 0 and Nærmynd
 src/components/Lausnabekkur.tsx              Lausnatilraunin, the class lab as a bench
 src/components/LausnabekkurViews.tsx         its neck, pipette, facts box and worksheet picker
-src/components/Beaker.tsx                    Stig 1 beaker
-src/components/ConcentrationComparison.tsx   Stig 2 concentration before/after, under the verdict
-src/components/TemperatureSolubility.tsx     SOLUBILITY_DATA, curves, Stig 2 temperature visuals
+src/components/Beaker.tsx, StyrkurPicture.tsx  Stig 1's beaker, and the row of beakers on its cards
+src/components/SolubilityCurves.tsx          the chart, its slider and what dissolves there
 src/components/KannaLeysni.tsx               Kanna leysni, the page behind its menu card
 src/components/SolubilityExplorer.tsx        the curves, picker and slider, for the page and Stig 2's dialog
 src/components/FormulaCard.tsx, StepBySolution.tsx  Stig 3 reference and worked solution
 src/data/chemicals.ts                        20 chemicals: molar mass, form, maxMolarity
-src/data/electrolytes.ts                     Stig 0 solutes and classOf
+src/data/electrolytes.ts                     Stig 0 solutes, classOf and equationKey
+src/data/stig1.ts, scenarios.ts              Stig 1's challenges, Stig 2's scenarios
+src/data/solubility.ts                       SOLUBILITY_DATA and how a figure is read and printed
 src/data/lausnabekkur.ts                     the bench's wording, items and grading
 src/utils/problem-generator.ts               Stig 3 generators
 src/utils/validation.ts                      input parsing and the 2 % check
@@ -314,7 +316,7 @@ src/__tests__/                               electrolytes, weighable-substances,
                                              level-results, stig3-grading, app-progress,
                                              phone-scroll, naermynd, concentration-definition,
                                              icelandic-text, decimal-comma, utils,
-                                             lausnabekkur, lausnabekkur-screen
+                                             lausnabekkur, lausnabekkur-screen, worked-lines
 HARVEST.md                                   the 2026-08-27 saturation harvest
 LEVEL1_README.md                             April prototype notes; stale, see below
 ```
@@ -345,16 +347,45 @@ test needs the root config's DOM environment.
 Every drawing is on `docs/drawing-style.md`. One cell, `ConductivityCell`, stands in Stig 0 and in
 Nærmynd, on the shared `Beaker` and `LightBulb`. Stig 1's beaker is paler or deeper by the
 concentration, where it used to darken towards black. In Stig 2 the glass that is still the question
-holds a question mark at full strength, and `TemperatureBeaker` draws what does not dissolve as
+holds a question mark at full strength, and `WarmedGlass` draws what does not dissolve as
 grains on the bottom, or for a gas as bubbles at the surface; a gas used to sink. The pieces stand
 where the shared `scatter` puts them, so a picture is the same each time it is drawn.
 
+## The clarity review (2026-12-26)
+
+Every screen was read cold with the five questions of `docs/game-ux-standard.md`. What changed:
+
+- **One dot is one eind, and it is said before it is used.** Stig 1's page, its predictions and
+  Stig 2's concentration pictures draw the same beaker at the same scale, 0,01 mól a dot. The
+  prediction's answer is a row of beakers (`StyrkurPicture`), where it was a table of numbers.
+- **Stig 2's pictures carry the numbers,** each with a key under it (`PictureKey`), so the table
+  that repeated them under the verdict is gone. A heated glass holds the same twenty pieces before
+  and after. A gas is scaled to what dissolves in the colder of the two glasses, and
+  bubbles are drawn only where the water is warmed. The key names them only once they are drawn,
+  since before the answer they would be the answer. A solid lies on the bottom until it dissolves.
+- **The conductivity cell has a battery** (`ConductivityCell`), in the drawing and in the text.
+  Without one the ions looked like the source of the current.
+- **The curves are drawn solids apart from gases,** each group on an axis that fits it
+  (`axisTop`). On one axis every gas, and CaSO₄, lay flat on the bottom and could not be read. A
+  curve still too low beside the others says so and tells the student what to do.
+- **Kanna leysni asks for the slider and the gases** before `Byrja`, and the three things to take
+  from it stand on that page alone. In Stig 2's dialog they gave the answers away.
+- **Every printed sum can be followed on a calculator.** `worked-lines.test.ts` works each one out
+  again from the numbers printed in it. It found moles rounded too early in the mixing problems, a
+  mass printed as `8,6e-7 g` and a sixteen-figure decimal.
+- **A class is defined where it is named** in Nærmynd, and Stig 0 writes its equations' signs in
+  words (`equationKey`). The scene that said saltsýra lights the lamp exactly as brightly as
+  natríumklóríð is corrected: it conducts three to four times as well.
+- **Lausnatilraunin's drawings follow the acts:** the flask of lausn 1 is `tekid` once the pipette
+  has been filled from it, and the salt on the balance has its own colour (`crystals`). The line of
+  the Mæliblað that the step fills is lit.
+
 ## Open
 
-- **The O₂ and CO₂ curves end at 0 at 100 °C** (`TemperatureSolubility.tsx`), where the basis the
-  chart states, 1 atm of the gas over the solution, gives a value above zero. Neither point, nor the
-  others, has a recorded source. Needs a sourced 100 °C value or the gas curves ending at 80 °C,
-  which the six-point arrays do not allow yet.
+- **The gas figures have no recorded source.** Their basis is a total pressure of 1 atm, the water's
+  own vapour included, which is why both curves end at 0 where the water boils; the page says so
+  since 2026-12-26. The figures at 60 °C fit that basis. Those at 80 °C look high for it (O₂ 0,0018
+  where about 0,0014 is expected), so a sourced table would settle them. No question reads them.
 - **Molar masses are typed twice** in `data/chemicals.ts` (`molarMass` and `molarMassDisplay`), most
   rounded to whole numbers, so NaCl is 58,5 here and 58,44 in Mólhugtakið. Every rounded value is
   inside Stig 3's 2 % tolerance. `packages/shared/utils/formula.ts` reads brackets since

@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  EquationText,
   FeedbackPanel,
+  InfoBox,
+  OptionList,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -9,9 +12,16 @@ import {
   usePracticeRun,
   type BulbLight,
 } from '@shared/components';
-import { useIsWide, useScreenTop } from '@shared/utils';
+import { useIsPhone, useIsWide, useScreenTop } from '@shared/utils';
 
-import { CLASSES, KIND_NAMES, SOLUTES, classOf, type ElectrolyteClass } from '../data/electrolytes';
+import {
+  CLASSES,
+  KIND_NAMES,
+  SOLUTES,
+  classOf,
+  equationKey,
+  type ElectrolyteClass,
+} from '../data/electrolytes';
 import { BULB_LABEL, ConductivityCell } from './ElectrolyteViews';
 
 /**
@@ -62,6 +72,7 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
   const choicesRef = useRef<HTMLDivElement>(null);
 
   const wide = useIsWide();
+  const phone = useIsPhone();
   // The teaching page, the practice and the result each replace the screen: it
   // opens at its heading.
   useScreenTop(teaching ? 'teach' : done ? 'done' : 'play', { anyWidth: true });
@@ -79,9 +90,9 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
           <p className="mb-6 text-warm-700 phone:mb-4">
-            Settu tvo málmstauta ofan í glas og tengdu peru við. Hreint vatn leiðir varla nokkurn
-            straum. En leystu eitthvað upp í því og stundum kviknar á perunni — stundum skært,
-            stundum dauft, stundum alls ekki. Það sem ræður því er hvort efnið{' '}
+            Tvö rafskaut úr málmi standa ofan í glasi og eru tengd við rafhlöðu og peru. Hreint vatn
+            leiðir varla nokkurn straum, svo það er slökkt á perunni. Ef efni er leyst upp í vatninu
+            getur kviknað á henni, skært eða dauft. Það fer eftir því hvort efnið{' '}
             <em>klofnar í jónir</em> þegar það leysist.
           </p>
 
@@ -98,36 +109,38 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
             ))}
           </div>
 
-          <div className="mb-6 rounded-xl bg-orange-50 p-5 phone:mb-4 phone:p-3">
-            <h2 className="mb-2 font-bold text-orange-800">Hvernig þekkirðu þau í sundur?</h2>
-            <ul className="space-y-2 text-sm text-orange-900">
+          <InfoBox heading="Hvernig þekkirðu þau í sundur?" level={2} className="mb-4 phone:mb-3">
+            <ul className="space-y-2">
               <li>
-                <strong>Auðleyst jónaefni</strong> er þegar byggt úr jónum. Vatnið dregur þær í
-                sundur og lausnin fyllist af jónum — sterkur rafkleyfi.
+                <strong>Auðleyst jónaefni</strong> er byggt úr jónum. Vatnið dregur þær í sundur og
+                lausnin fyllist af jónum. Það er sterkur rafkleyfi.
               </li>
               <li>
-                <strong>Sterk sýra eða sterkur basi</strong> klofnar líka algjörlega. Sterkur
+                <strong>Sterk sýra eða sterkur basi</strong> klofnar líka algjörlega og er sterkur
                 rafkleyfi.
               </li>
               <li>
-                <strong>Veik sýra eða veikur basi</strong> klofnar aðeins að hluta. Fáar jónir —
-                veikur rafkleyfi.
+                <strong>Veik sýra eða veikur basi</strong> klofnar aðeins að hluta. Jónirnar eru
+                fáar, svo hún er veikur rafkleyfi.
               </li>
               <li>
-                <strong>Sameindaefni</strong> leysist upp án þess að mynda jónir. Órafkleyft efni.
+                <strong>Önnur sameindaefni</strong>, til dæmis sykur, leysast upp án þess að mynda
+                jónir. Þau eru órafkleyf efni.
               </li>
             </ul>
-          </div>
+          </InfoBox>
 
-          <div className="rounded-xl border-2 border-amber-200 bg-amber-50 p-5 phone:p-3">
-            <h2 className="mb-2 font-bold text-amber-800">Gildran</h2>
-            <p className="text-sm text-amber-900">
-              Að <strong>leysast upp</strong> og að <strong>klofna í jónir</strong> eru ekki sami
-              hluturinn. Sykur leysist frábærlega í vatni og sykurvatn leiðir samt engan straum:
-              sykursameindirnar dreifast heilar um vatnið. Og öfugt — það að efni sé hættulegt segir
-              ekkert um hvort það er sterkt. Flússýra ætir gler og er samt veik sýra.
+          <InfoBox kind="watch" level={2}>
+            <p>
+              Að <strong>leysast upp</strong> og að <strong>klofna í jónir</strong> er ekki það
+              sama. Sykur leysist mjög vel í vatni en sykurvatn leiðir samt engan straum, því
+              sykursameindirnar dreifast heilar um vatnið.
             </p>
-          </div>
+            <p className="mt-2">
+              Hættulegt efni er ekki endilega sterkur rafkleyfi. Flússýra ætir gler en er samt veik
+              sýra.
+            </p>
+          </InfoBox>
         </div>
 
         <button type="button" onClick={() => setTeaching(false)} className={ORANGE}>
@@ -215,37 +228,19 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
           }
           control={
             <>
-              <p id="lausnir-l0-question" className="mb-2 font-semibold text-warm-800">
-                {QUESTION}
-              </p>
-              <div
-                ref={choicesRef}
-                role="radiogroup"
-                tabIndex={-1}
-                aria-labelledby="lausnir-l0-question"
-                className="grid gap-2 outline-none"
-              >
-                {ORDER.map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={choice === id}
-                    disabled={answered}
-                    onClick={() => setChoice(id)}
-                    className={`min-h-11 rounded-lg border-2 px-3 py-2 text-left font-semibold transition-colors disabled:cursor-not-allowed ${
-                      choice === id
-                        ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-                        : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
-                    } ${
-                      // Once the verdict shows, a phone keeps only the class that was picked.
-                      answered && choice !== id ? 'phone:hidden' : ''
-                    }`}
-                  >
-                    {CLASSES[id].name}
-                  </button>
-                ))}
-              </div>
+              <p className="mb-2 font-semibold text-warm-800">{QUESTION}</p>
+              <OptionList
+                groupRef={choicesRef}
+                label={QUESTION}
+                // Once the verdict shows, a phone keeps only the class that was picked.
+                options={ORDER.filter((id) => !(phone && answered) || id === choice).map((id) => ({
+                  id,
+                  label: CLASSES[id].name,
+                }))}
+                selected={choice}
+                onSelect={(id) => setChoice(id as ElectrolyteClass)}
+                disabled={answered}
+              />
             </>
           }
           verdict={
@@ -257,13 +252,20 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
                   config={{ showExplanation: true }}
                 />
                 {known && (
-                  <p
-                    className={`rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800 ${
-                      item.dissociation ? 'font-mono' : ''
-                    }`}
-                  >
-                    {item.dissociation ?? 'Engin klofnunarjafna — efnið myndar engar jónir.'}
-                  </p>
+                  <div className="rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800">
+                    {item.dissociation ? (
+                      <>
+                        <p className="font-mono">
+                          <EquationText equation={item.dissociation} />
+                        </p>
+                        <p className="mt-1 text-xs text-warm-600">
+                          {equationKey(item.dissociation)}
+                        </p>
+                      </>
+                    ) : (
+                      <p>Engin klofnunarjafna: efnið myndar engar jónir.</p>
+                    )}
+                  </div>
                 )}
               </div>
             ) : null

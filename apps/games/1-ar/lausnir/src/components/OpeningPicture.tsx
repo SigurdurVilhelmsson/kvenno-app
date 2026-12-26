@@ -3,7 +3,7 @@ import { formatDecimal } from '@shared/utils';
 
 import { GLYPH } from '../data/naermynd-colors';
 import { PREDICTION } from '../data/naermynd-steps';
-import { AMOUNT_MMOL, CONCENTRATION_M, beakerState } from '../utils/naermynd';
+import { AMOUNT_MMOL, beakerState } from '../utils/naermynd';
 import { BULB_LABEL, ConductivityCell } from './ElectrolyteViews';
 
 /**
@@ -52,12 +52,12 @@ export function OpeningPicture({ revealed }: { revealed: boolean }) {
     <CardPicture
       width={WIDTH}
       height={HEIGHT}
-      label={`Matarsalt, NaCl, í kornum. Sama salt uppleyst í vatni, með tveimur rafskautum og peru: ${solution}.`}
+      label={`Matarsalt, NaCl, í kornum. Sama salt uppleyst í vatni, með tveimur rafskautum, rafhlöðu og peru: ${solution}.`}
       columns={[
         { at: 92, name: 'Matarsalt, NaCl', value: `${formatDecimal(AMOUNT_MMOL, 2)} mmól` },
         {
           at: MIDDLE,
-          name: `Uppleyst í vatni, ${formatDecimal(CONCENTRATION_M, 3)} M`,
+          name: 'Uppleyst í vatni',
           value: revealed ? 'Na⁺ og Cl⁻' : '?',
           asked: !revealed,
         },

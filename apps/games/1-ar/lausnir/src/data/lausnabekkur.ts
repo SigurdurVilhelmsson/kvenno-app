@@ -82,6 +82,8 @@ export interface Salt {
   /** The solution in its flask. */
   solution: string;
   ion: Ion;
+  /** The colour of the salt in its jar, crystal water and all. */
+  crystals: string;
   /** The colour of lausn 1 and of the thinner lausn 2. */
   liquid: { stock: string; diluted: string };
   /** "blárri": the colour of the solution in the dative, for a flask's label. */
@@ -97,6 +99,7 @@ export const SALTS: Salt[] = [
     name: 'kopar(II)klóríð',
     solution: `${SHEETS.a.formula}(aq)`,
     ion: { symbol: 'Cl⁻', one: 'klóríðjón', many: 'klóríðjónir', manyGenitive: 'klóríðjóna' },
+    crystals: '#5fb6b8',
     liquid: { stock: '#38bdf8', diluted: '#bae6fd' },
     colour: 'blárri',
   },
@@ -108,6 +111,7 @@ export const SALTS: Salt[] = [
     name: 'járn(III)nítrat',
     solution: `${SHEETS.b.formula}(aq)`,
     ion: { symbol: 'NO₃⁻', one: 'nítratjón', many: 'nítratjónir', manyGenitive: 'nítratjóna' },
+    crystals: '#cfc3e2',
     liquid: { stock: '#fbbf24', diluted: '#fde68a' },
     colour: 'gulbrúnni',
   },
@@ -470,7 +474,7 @@ export const MOMENT = {
   /** What a screen reader hears of the second flask once shown. */
   same: 'Í henni er jafnmikið salt og áður, dreift um alla lausnina.',
   /** What the balls in the flasks stand for. */
-  key: 'Hver kúla stendur fyrir jafnmörg mól af saltinu.',
+  key: 'Hver kúla stendur fyrir sama mólfjölda af saltinu.',
 };
 
 /** Every step of the bench: the items and the prediction. */
@@ -711,7 +715,7 @@ export const RESULT_NOTE = 'Spáin telst ekki með.';
 export function resultLine(id: SheetId): string {
   const sheet = SHEETS[id];
   const salt = saltById(id);
-  return `Hópurinn bjó til ${sheet.stockMl} mL af ${stockMText(id)} M ${salt.solution} úr ${gramsShown(id).text} g af ${salt.weighed} og þynnti ${volumeShown(id).text} mL af henni í ${sheet.dilutedMl} mL af ${dilutedMText(id)} M lausn.`;
+  return `Hópurinn bjó til ${sheet.stockMl} mL af ${stockMText(id)} M ${salt.solution} úr ${gramsShown(id).text} g af ${salt.weighed} og þynnti ${volumeShown(id).text} mL af henni upp í ${sheet.dilutedMl} mL, svo úr varð ${dilutedMText(id)} M lausn.`;
 }
 
 /** Where the worksheet's last part is: the teacher's precipitation of KI with Pb(NO₃)₂. */

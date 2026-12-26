@@ -231,12 +231,17 @@ describe('a level is recorded as its result opens, and stays on its result', () 
       expect(screen.getByRole('heading', { level: 1, name: 'Kanna leysni' })).toBeDefined();
       expect(screen.queryByRole('button', { name: 'Athuga' })).toBeNull();
 
-      // A line stands where the button will, until the slider has been moved.
-      expect(screen.getByRole('status').textContent).toBe('Prófaðu að draga sleðann.');
+      // A line stands where the button will, until the slider has been moved and the gases looked at.
+      expect(screen.getByRole('status').textContent).toBe(
+        'Prófaðu að draga sleðann og skoða lofttegundirnar.'
+      );
       expect(screen.queryByRole('button', { name: 'Byrja' })).toBeNull();
       fireEvent.change(screen.getByRole('slider', { name: /Hitastig/ }), {
         target: { value: '60' },
       });
+      expect(screen.getByRole('status').textContent).toBe('Skoðaðu nú lofttegundirnar.');
+      expect(screen.queryByRole('button', { name: 'Byrja' })).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Lofttegundir' }));
       expect(screen.queryByRole('status')).toBeNull();
 
       // The button has only just appeared: a tap still on its way to the

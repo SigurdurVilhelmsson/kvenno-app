@@ -3,8 +3,9 @@ import { describe, it, expect } from 'vitest';
 
 import { formatDecimal } from '@shared/utils';
 
+import { Level2 } from '../components/Level2';
+import { SCENARIOS } from '../data/scenarios';
 import { clockPastNextGuard } from './next-guard-clock';
-import { Level2, SCENARIOS } from '../components/Level2';
 
 // These tests press Næsta at once; step the clock past its 400 ms guard.
 clockPastNextGuard();
@@ -35,7 +36,7 @@ function visual(): HTMLElement {
 
 /** Check the right option, or a wrong one. */
 function answerCurrentScenario(scenario: (typeof SCENARIOS)[number], correct: boolean) {
-  const option = scenario.options.find((o) => o.isCorrect === correct)!;
+  const option = scenario.options.find((o) => o.correct === correct)!;
   fireEvent.click(screen.getByText(option.text).closest('button')!);
   fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
 }
@@ -92,5 +93,27 @@ describe('Lausnir Level 2 does not show the answer before the student answers', 
 
       fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
     }
+  });
+
+  it('names the bubbles only once they are drawn, and never where a gas is cooled', () => {
+    render(<Level2 onComplete={() => {}} onBack={() => {}} />);
+    const picture = () => document.querySelector('[data-before-after]')?.textContent ?? '';
+    let warmed = 0;
+    let cooled = 0;
+
+    for (const scenario of SCENARIOS) {
+      // Before the answer, `loftbólurnar gas á leið úr vatninu` would say that the gas leaves.
+      expect(picture(), scenario.title).not.toContain('loftbólur');
+      answerCurrentScenario(scenario, true);
+      if (scenario.type === 'temperature' && scenario.compound.type === 'gas') {
+        const heats = scenario.tempAfter > scenario.tempBefore;
+        expect(picture().includes('loftbólur'), scenario.title).toBe(heats);
+        if (heats) warmed += 1;
+        else cooled += 1;
+      }
+      fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
+    }
+    expect(warmed).toBeGreaterThan(0);
+    expect(cooled).toBeGreaterThan(0);
   });
 });

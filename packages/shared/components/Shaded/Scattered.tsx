@@ -25,10 +25,12 @@ interface ScatteredProps {
 /**
  * Balls spread through a glass, without symbols, for a picture on an introduction card: a phone
  * would shrink a symbol past reading, so the key beside the picture names the colours. A given
- * set always lies the same way.
+ * set always lies the same way in the same room.
  */
 export function Scattered({ groups, room, seed = 7 }: ScatteredProps) {
-  const key = groups.map((g) => `${g.kind}${g.count}`).join(' ');
+  // A picture that turns to its next glass keeps its place on the page, so the layout follows the
+  // room and the colours as well as the counts.
+  const key = JSON.stringify(groups.map((group) => [group, room(group.r)]));
   const placed = useMemo(() => {
     const taken: Place[] = [];
     return groups.flatMap((group) => {
@@ -36,7 +38,7 @@ export function Scattered({ groups, room, seed = 7 }: ScatteredProps) {
       taken.push(...places);
       return places.map((place) => ({ group, ...place }));
     });
-    // The groups are named by `key`; the room is the drawing's own and does not change.
+    // `key` spells out the groups and their room, which are new objects on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, seed]);
   return (

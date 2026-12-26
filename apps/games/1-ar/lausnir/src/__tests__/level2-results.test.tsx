@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatDecimal, parseStudentNumber } from '@shared/utils';
 
+import { Level2 } from '../components/Level2';
+import { SCENARIOS } from '../data/scenarios';
 import { clockPastNextGuard } from './next-guard-clock';
-import { Level2, SCENARIOS } from '../components/Level2';
 
 // These tests press Næsta at once; step the clock past its 400 ms guard.
 clockPastNextGuard();
@@ -19,17 +20,17 @@ clockPastNextGuard();
  *   the answer when it is checked, and `handleNext` added it again on the way
  *   out, so a perfect 12 of 12 reported 1300 points. The level reports a count
  *   now, not points (decision 58 (b)); the double count is still guarded.
- * - **Scenario 1's summary contradicted the scenario.** "Samantekt á
- *   breytingum" turns the particle count back into a molarity, and scenario 1
- *   stored 40 particles in 100 mL of what its prose calls 2,0 M — so the panel
- *   said 4,00 M before and 2,00 M after, against options that give 1,0 M.
+ * - **Scenario 1's picture contradicted the scenario.** The numbers beside the
+ *   glasses turn the particle count back into a molarity, and scenario 1 stored
+ *   40 particles in 100 mL of what its prose calls 2,0 M, so they said 4,00 M
+ *   before and 2,00 M after, against options that give 1,0 M.
  */
 
 afterEach(cleanup);
 
 /** Pick an option by whether it is the right one, then check it. */
 function answer(scenarioIndex: number, correct: boolean) {
-  const option = SCENARIOS[scenarioIndex].options.find((o) => o.isCorrect === correct);
+  const option = SCENARIOS[scenarioIndex].options.find((o) => o.correct === correct);
   if (!option) throw new Error(`scenario ${scenarioIndex + 1} has no such option`);
   const button = screen.getByText(option.text).closest('button');
   if (!button) throw new Error(`no button for "${option.text}"`);
@@ -71,7 +72,7 @@ describe('Stig 2 reports how many the student got right', () => {
       next();
     });
     fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
-    expect(screen.getByText(SCENARIOS[0].question)).toBeTruthy();
+    expect(document.body.textContent).toContain(SCENARIOS[0].question);
     SCENARIOS.forEach((_, i) => {
       answer(i, false);
       next();
@@ -93,26 +94,26 @@ describe('a reason does not repeat the verdict above it', () => {
   it('a first wrong try gets the reason its own option fails, and not the answer', () => {
     render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const scenario = SCENARIOS[0];
-    const wrong = scenario.options.find((o) => !o.isCorrect)!;
-    const right = scenario.options.find((o) => o.isCorrect)!;
+    const wrong = scenario.options.find((o) => !o.correct)!;
+    const right = scenario.options.find((o) => o.correct)!;
     answer(0, false);
     const panel = document.querySelector('.feedback-panel')?.textContent ?? '';
     expect(panel).toContain(wrong.explanation);
     expect(panel).not.toContain(right.explanation);
     expect(panel).not.toContain('Rétt svar');
-    expect(document.body.textContent).not.toContain('Lykilhugtak');
+    expect(document.body.textContent).not.toContain('Mundu');
 
     // The second wrong try prints the answer and the key idea.
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
     answer(0, false);
     const after = document.querySelector('.feedback-panel')?.textContent ?? '';
     expect(after).toContain(`Rétt svar: ${right.text}.`);
-    expect(document.body.textContent).toContain('Lykilhugtak');
+    expect(document.body.textContent).toContain('Mundu');
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 });
 
-describe('the concentration summary agrees with its scenario', () => {
+describe('the numbers under the glasses agree with the scenario', () => {
   const concentration = SCENARIOS.map((s, index) => ({ s, index })).filter(
     ({ s }) => s.type === 'concentration'
   );
@@ -122,7 +123,7 @@ describe('the concentration summary agrees with its scenario', () => {
   });
 
   it.each(concentration.map(({ s, index }) => [s.id, index] as const))(
-    'scenario %i: the molarity it states is the one the panel shows',
+    'scenario %i: the molarity it states is the one under the glass',
     (_id, index) => {
       const scenario = SCENARIOS[index];
       if (scenario.type !== 'concentration') throw new Error('filtered above');
@@ -138,12 +139,10 @@ describe('the concentration summary agrees with its scenario', () => {
       }
       answer(index, true);
 
-      const heading = screen.getByText('Samantekt á breytingum:');
-      const panel = heading.parentElement!.textContent ?? '';
-      const before = `${formatDecimal(scenario.visualBefore.concentration, 2)} M`;
-      const after = `${formatDecimal(scenario.visualAfter.concentration, 2)} M`;
-      expect(panel, `summary: ${panel}`).toContain(before);
-      expect(panel, `summary: ${panel}`).toContain(after);
+      const picture = document.querySelector('[data-before-after]')?.textContent ?? '';
+      for (const state of [scenario.visualBefore, scenario.visualAfter]) {
+        expect(picture).toContain(`${state.volumeML} mL${formatDecimal(state.concentration, 1)} M`);
+      }
     }
   );
 });
