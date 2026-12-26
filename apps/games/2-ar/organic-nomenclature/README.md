@@ -548,6 +548,12 @@ onExtras`, as Stig 2 of `2-ar/hess-law` is:
   question names an Ítarefni family, the marks, the two tables, the result's offer, and that the
   Ítarefni reports no second result.
 
+## The drawings (2026-12-26)
+
+The ball-and-stick chains are shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling), on a light
+ground. The balls carry letters, so they take the paints made for that (`components/balls.ts`),
+which keep the letters' contrast. The line drawings are the book's notation and are unchanged.
+
 ## Open
 
 - **The old repo's `Level4.tsx` for this game was never carried over** (`ORPHANED_GAMES_ASSESSMENT.md`

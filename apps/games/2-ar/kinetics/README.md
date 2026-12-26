@@ -183,7 +183,8 @@ src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips a
 src/components/NaermyndScreen.tsx      Nærmynd: the opening card and the five steps
 src/components/HalvingViews.tsx        Its drawings: the card's three glasses, the scenes' two
 src/components/Hradabekkur.tsx         Hraðatilraunin: the class lab's screen
-src/components/HradabekkurViews.tsx    its glass over the cross, clock and small tables
+src/components/HradabekkurViews.tsx    its glass over the cross, the two glasses on its predictions,
+                                       clock and small tables
 src/data/hradabekkur.ts                its five times, items, predictions, grading
 src/data/level1-questions.ts           6 questions
 src/data/level2-questions.ts           6 tables, rateConstantOf, rateConstantMatches
@@ -287,6 +288,10 @@ nothing, and the menu shows only its best run (`hradabekkurCorrect`, `hradabekku
   the order in H⁺ from lines 2, 4 and 5; the hraðalögmál; k for line 2; the mean of the five k.
   The practice loop is the shared one (`usePracticeRun`, `PracticeActions`): a second try, the
   worked answer after a second miss, `N af 7 rétt`. A prediction is never counted.
+- **Both predictions have a picture since 2026-12-26** (`TwoRunsPicture`, `docs/drawing-style.md`):
+  the line already timed and the line asked about, each a glass on its cross seen from above, with
+  its ions as balls, one for every 0,0125 M. The second glass's time is a question mark until the
+  student has said.
 - **Only the five times are stored** (138, 71, 34, 68 and 66 s, invented: REVIEW-QUEUE C39).
   1/t, the ratios, the orders, k and the mean are derived, so the law the bench reports is the law
   its own readings give: `hraði = k[S₂O₃²⁻]`, k = 0,146 M⁻¹s⁻¹. `hradabekkur.test.ts` recomputes

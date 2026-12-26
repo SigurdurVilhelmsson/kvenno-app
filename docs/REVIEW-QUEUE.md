@@ -8918,6 +8918,34 @@ drawings of the whole game are shaded. The words under the pictures are Claude's
 - [ ] **Oxun og afoxun:** the zinc plate in blue copper sulfate, `Í byrjun / blá`, and the same glass
       `Hvarfinu lokið / ?`, which becomes `litlaus`.
 
+**The other games (2026-12-26)**
+
+The rest of the drawings are shaded and every prediction card has a picture. The words that came
+with them, all drafts:
+
+- [ ] **Lögmál Hess:** the systems are named `efnin í pokanum`, `saltið og vatnið` and
+      `efnin sem hvarfast`, beside `Umhverfi: vatnið` and `Kerfi: efnahvarfið`. The cups say
+      `100 g af vatni` and `200 g af vatni`.
+- [ ] **Lewis-formúlur:** `Tengilengd`, `Tengið rofið`, `2 · 345 = 690`, and beside the carbonate ion
+      `Mælingar sýna`, which opens on `öll þrjú tengin eins`.
+- [ ] **VSEPR-rúmfræði:** `Á blaði` and `Sameindin sjálf`, `4 tengi` and `2 tengi og 2 stök pör`,
+      `Slökkt á rafsviðinu` and `Kveikt á rafsviðinu`, `snýr sér` and `snýr sér ekki`. The angle
+      drawing in Stig 2 says `Stök pör minnka hornið frá fullkominni röðun`.
+- [ ] **Rafeindabygging:** `Kjarni`, `Rafeind`, `Rafeind í 2p`, `1. rafeind` to `4. rafeind`,
+      `Fyrsta jónunarorka`, `Önnur jónunarorka` and `Jónunarorka (kJ/mól)`. Where the electrons lie is
+      a haze until the student has said.
+- [ ] **Hliðrun jafnvægis:** all 30 systems are drawn as their molecules and ions, where they had
+      emoji, so the atoms on each side can be counted. No new words.
+- [ ] **Hraðatilraunin in Hvarfhraði:** the two mixtures over their crosses. Both questions lost the
+      sentence that said how long the first line took, since the picture says it.
+- [ ] **Sýrufastinn, Sýrur, basar og pH:** `Í hvoru glasi eru 25,0 mL af 0,10 M sýru.`,
+      `Saltsýra, pH 1,00` and `? mL NaOH`.
+- [ ] **Lausnir, Stig 1 and Lausnatilraunin:** `10 fleiri eindir`,
+      `Hver kúla stendur fyrir jafnmörg mól af saltinu.` and
+      `Í henni er jafnmikið salt og áður, dreift um alla lausnina.`
+- [ ] **For screen readers alone:** each picture has a sentence that says what it shows and what is
+      asked, such as `Hitastigið er það sem spurt er um.` and `Rautt duft á úrgleri.`
+
 **Changed beside the style**
 
 - [ ] **Oxun og afoxun's galvanic cell showed electrons going through the salt bridge.** They now go

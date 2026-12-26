@@ -213,6 +213,13 @@ src/__tests__/play.ts         how the tests play Æfa and Beita, through the fie
 src/__tests__/                171 tests in 13 files
 ```
 
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). Kanna's first four
+pages show the crucible: open with the magnesium strip curled up in it, and with its lid on once it
+has been heated (`DeiglaViews.tsx`). The lid hides what is left unburnt, which is what the page is
+about. The strips' table and the mass bar keep a question mark until the student has said.
+
 ## Open
 
 - Nothing is open in the game itself. Percent composition is drilled in Æfa and combustion

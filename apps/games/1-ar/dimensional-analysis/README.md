@@ -333,6 +333,18 @@ render tests need the root config's DOM environment.
 - `level2-problem-wording.test.ts` holds all of it, and checks that every Stig 2 chain carries the
   start unit to the target unit.
 
+## The drawings (2026-12-26)
+
+The tools are shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling): the measuring cylinder, the
+ruler, the glass and the thermometer with two scales. The scale lines still come from the tool's own
+data. Every prediction card has a picture that stops where its question starts:
+
+- **Tveir kvarðar** shows the glass with its mL scale alone, and the dL scale beside it once the
+  student has said how it will read (`KvardarViews.tsx`). The strips are cut from coloured paper.
+- **Mælitilraunin**'s card on the height of the eye (`SightPicture` in `MaelibekkurApparatus.tsx`)
+  draws the line of sight from above and leaves open where it meets the scale; the outcome draws all
+  three heights of the eye, each with its reading.
+
 ## Open
 
 - **The drafted sentences and the choices made on the shared design** await Siggi:

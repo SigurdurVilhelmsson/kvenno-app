@@ -262,6 +262,14 @@ The two "Af hverju" cards said atoms only change their `tengsl`, a relationship;
 and the sentence now says the atoms `raðast bara saman á nýjan hátt` (year-1 audit, Phase 0 item
 5). `wording.test.ts` bans the old phrase.
 
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). Vetnistilraunin's
+set-up is one still picture, tube A with its stopper and hose, the beaker of water and tube B on its
+head in it, and the bench says in words what happens between two of them
+(`VetnisbekkurViews.tsx`). The molecules in the tray are balls in the colours all the games give the
+elements.
+
 ## Open
 
 - **The counter can be chased.** The August review noted the atom counter is never gated, so a
