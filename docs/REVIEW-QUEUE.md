@@ -4245,9 +4245,32 @@ kJ/mól, t.d. -123,4.` (the unit is the item's).
       per topic (`varmiMethod` in `src/utils/slips.ts`), each restating the relation the teaching
       page gives. The problems' own slips are from 2026-11-15 and unchanged.
 - [ ] **Varmamælingar, the line on its result screen** and the card's eyebrow `Æfing`.
+- [ ] **Stig 1, the panel under every item (2026-12-26, PR #331).** All of its text is new:
+      the heading `Ástandsfall: tvær leiðir, sama ΔH`, the row `Myndun` with `CO₂`, `H₂O(l)` and
+      `NH₃`, the two routes `Í einu skrefi` and `Í tveimur skrefum`, and the rows `Skref 1`,
+      `Skref 2` and `Samtals`. Each example says what happens on each route:
+  - CO₂: `Kolefnið brennur alveg og verður strax að koldíoxíði, CO₂.` and `Fyrst brennur kolefnið
+aðeins að hluta og verður að kolmónoxíði, CO. Síðan brennur kolmónoxíðið og verður að
+koldíoxíði, CO₂.` with `CO myndast í skrefi 1 og hvarfast í skrefi 2, svo að það styttist út.`
+  - H₂O: `Vetni og súrefni mynda strax fljótandi vatn, H₂O(l).` and `Fyrst myndast vatnsgufa,
+H₂O(g). Síðan þéttist gufan og verður að fljótandi vatni, H₂O(l).` with `Vatnsgufan myndast í
+skrefi 1 og þéttist í skrefi 2, svo að hún styttist út.`
+  - NH₃: `Nitur og vetni hvarfast og verða að ammóníaki, NH₃, eins og í Haber-ferlinu.` and
+    `Fyrst rofna tengin í N₂ og H₂, svo að eftir verða stök atóm. Síðan mynda atómin tengin í
+ammóníaki, NH₃. Þessi leið er aðeins hugsuð, en ΔH verður samt það sama.` with `Atómin verða
+til í skrefi 1 og hvarfast í skrefi 2, svo að þau styttast út.`
+  - Under all three: `Báðar leiðir byrja á sömu efnum og enda á sömu efnum, svo að ΔH er það
+sama. Vermi (H) er ástandsfall: gildi þess fer aðeins eftir upphafs- og lokaástandi, ekki
+leiðinni þar á milli.`
 
 **Lögmál Hess: rulings**
 
+- [x] **The panel under Stig 1 shows its steps, and its switch is gone** (Siggi, 2026-12-26, from
+      the live page: "What does "gegnum CO" mean? There are no indicators or stepwise equations
+      shown"; PR #331). Each route is written out as equations with ΔH, and the diagram beside
+      them is the book's kind, with a level for what is there before, between and after. `Sýna
+saman` moved two lines by three units, so both routes simply always show. `Gegnum H₂O(g)`
+      meant water vapour and was right, but nothing said so. The game's README has the rest.
 - [x] **Stig 2 is a control that stays live, and it has a way past.** Only a combination that
       builds the target is committed, so a puzzle may be checked any number of times and a wrong
       check costs nothing. `Sleppa`, grey, appears after the first wrong check and goes to the

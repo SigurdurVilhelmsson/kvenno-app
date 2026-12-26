@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
-import { fireEvent, render, within } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EnergyPathwayDiagram } from '../components/EnergyPathwayDiagram';
-import { StatePathComparison } from '../components/StatePathComparison';
 
 /**
- * Both energy drawings used a fixed viewBox (400 and 450 units) that the browser scaled down to
- * fit. On a 360 px phone their boxes are about 260 px wide, so every label shrank to 5–6 px.
- * They now lay themselves out at the box's own width when it is narrower, with larger type,
- * and keep the fixed desktop drawing otherwise.
+ * Stig 2's energy drawing used a fixed viewBox of 400 units that the browser scaled down to
+ * fit. On a 360 px phone its box is about 260 px wide, so every label shrank to 5–6 px. It now
+ * lays itself out at the box's own width when that is narrower, with larger type, and keeps the
+ * fixed desktop drawing otherwise. Stig 1's diagram of two routes is drawn 300 units wide with
+ * 12 px type, so it needs no second layout (`state-path-panel.test.tsx`).
  *
  * jsdom has no layout, so the box width is stubbed on `clientWidth`, which is what the shared
  * `useContainerWidth` hook reads. Queries are scoped to each render's container because the
@@ -80,44 +80,5 @@ describe('EnergyPathwayDiagram layout', () => {
       // The last point stays clear of the right-aligned "Markmið" label.
       expect(cx + r).toBeLessThanOrEqual(232 - 40);
     }
-  });
-});
-
-function renderComparison(px: number) {
-  stubContainerWidth(px);
-  const { container } = render(<StatePathComparison compact={true} />);
-  const svg = container.querySelector('svg[role="img"]') as SVGSVGElement;
-  return { container, svg };
-}
-
-describe('StatePathComparison layout', () => {
-  it('keeps the 450-wide drawing where there is room', () => {
-    const { svg } = renderComparison(800);
-    expect(svg.getAttribute('viewBox')).toBe('0 0 450 200');
-  });
-
-  it('lays out at the box width on a phone, with its step values drawn over every line', () => {
-    const { svg } = renderComparison(260);
-    expect(svg.getAttribute('viewBox')).toBe('0 0 260 240');
-
-    // Document order is paint order in SVG. Each step value must come after the last path
-    // line, or the other route's line is painted across it.
-    const nodes = [...svg.querySelectorAll('path, text')];
-    const lastLine = nodes.map((n) => n.tagName).lastIndexOf('path');
-    const stepValues = nodes.filter(
-      (n) => n.tagName === 'text' && n.hasAttribute('data-step-value')
-    );
-    expect(stepValues.map((n) => n.textContent)).toEqual(
-      expect.arrayContaining(['−393,5', '−110,5', '−283'])
-    );
-    for (const n of stepValues) expect(nodes.indexOf(n)).toBeGreaterThan(lastLine);
-  });
-
-  it('puts the overlay toggle and its label in one named switch', () => {
-    const { container } = renderComparison(800);
-    const toggle = within(container).getByRole('switch', { name: 'Sýna saman:' });
-    expect(toggle.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(toggle);
-    expect(toggle.getAttribute('aria-checked')).toBe('false');
   });
 });
