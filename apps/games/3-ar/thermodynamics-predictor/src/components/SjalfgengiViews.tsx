@@ -1,7 +1,7 @@
-import { Unbroken } from '@shared/components';
+import { Crystal, GLASS_LINE, Unbroken, WATER, pool, tokenCss } from '@shared/components';
 import { printDecimal } from '@shared/utils';
 
-import { BOX_WORDS, CROWD_SIZE, CROWD_WORDS, ENERGY_WORDS } from '../data/sjalfgengi';
+import { BOX_WORDS, CROWD_WORDS, ENERGY_WORDS } from '../data/sjalfgengi';
 import {
   balance,
   freeEnergy,
@@ -28,6 +28,11 @@ const TONE = {
 };
 
 // --- two boxes ----------------------------------------------------------------------------------
+
+/** The boxes are glass, as the closed boxes of gas in the drawings are: grey-blue at the walls. */
+const GLASS_BOX =
+  'linear-gradient(to right, #dbe6ec, #f7fafb 8%, #ffffff 50%, #f4f8fa 92%, #d3e0e7)';
+const PARTICLE = tokenCss('#0275ad');
 
 /** Where a particle's own place is in either box, in hundredths of the box. */
 const PLACE: Record<Particle, { left: number; top: string }> = {
@@ -58,9 +63,14 @@ export function TwoBoxes({
           <span key={name}>{name}</span>
         ))}
       </div>
-      <div className="relative mt-1 h-28 rounded-xl border-2 border-warm-400 bg-sky-50" data-boxes>
+      <div
+        className="relative mt-1 h-28 rounded-xl border-2"
+        style={{ borderColor: GLASS_LINE, background: GLASS_BOX }}
+        data-boxes
+      >
         <span
-          className="absolute inset-y-0 left-1/2 -ml-px border-l-2 border-dashed border-warm-400"
+          className="absolute inset-y-0 left-1/2 -ml-px border-l-2 border-dashed"
+          style={{ borderColor: GLASS_LINE }}
           aria-hidden="true"
         />
         {PARTICLES.map((particle) => {
@@ -73,8 +83,8 @@ export function TwoBoxes({
               aria-label={BOX_WORDS.particle(particle, onLeft)}
               data-particle={particle}
               onClick={() => onMove(particle)}
-              style={{ left: `${left / 2 + (onLeft ? 0 : 50)}%`, top }}
-              className="absolute -ml-[22px] -mt-[22px] h-11 w-11 rounded-full bg-sky-600 text-base font-bold text-white shadow transition-[left] duration-300 ease-out hover:bg-sky-700 motion-reduce:transition-none"
+              style={{ left: `${left / 2 + (onLeft ? 0 : 50)}%`, top, background: PARTICLE }}
+              className="absolute -ml-[22px] -mt-[22px] h-11 w-11 rounded-full text-base font-bold text-white shadow transition-[left] duration-300 ease-out hover:brightness-90 motion-reduce:transition-none"
             >
               {particle}
             </button>
@@ -140,68 +150,33 @@ export function ArrangementTable({ found, all }: { found: Arrangement[]; all: bo
 
 // --- a hundred particles ------------------------------------------------------------------------
 
-/** One hundred dots over both boxes. Their places come from a fixed rule, so they never jump. */
-const DOTS = Array.from({ length: CROWD_SIZE }, (_, i) => ({
-  x: 6 + ((i * 61.8034) % 100) * 2.88,
-  y: 6 + ((i * 38.1966 + i * i * 0.7) % 100) * 0.58,
-}));
-
-export function Crowd() {
+/** How often every particle is on the left, for four, ten and a hundred of them. */
+export function Odds() {
   return (
-    <>
-      <svg
-        viewBox="0 0 300 70"
-        role="img"
-        aria-label={CROWD_WORDS.picture}
-        className="mx-auto w-full max-w-sm"
-      >
-        <rect
-          x="1"
-          y="1"
-          width="298"
-          height="68"
-          rx="6"
-          className="fill-sky-50 stroke-warm-400"
-          strokeWidth="2"
-        />
-        <line
-          x1="150"
-          y1="1"
-          x2="150"
-          y2="69"
-          className="stroke-warm-400"
-          strokeWidth="2"
-          strokeDasharray="5 4"
-        />
-        {DOTS.map(({ x, y }, place) => (
-          <circle key={place} cx={x} cy={y} r="2.6" className="fill-sky-600" />
-        ))}
-      </svg>
-      <table className="mx-auto mt-2 w-full max-w-sm text-center text-sm text-warm-800" data-odds>
-        <thead className="text-xs text-warm-600">
-          <tr>
-            <th scope="col" className="px-1 py-1 font-semibold">
-              {CROWD_WORDS.head.particles}
+    <table className="mx-auto w-full max-w-sm text-center text-sm text-warm-800" data-odds>
+      <thead className="text-xs text-warm-600">
+        <tr>
+          <th scope="col" className="px-1 py-1 font-semibold">
+            {CROWD_WORDS.head.particles}
+          </th>
+          <th scope="col" className="px-1 py-1 font-semibold">
+            {CROWD_WORDS.head.odds}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {CROWD_WORDS.rows.map(({ particles, odds }) => (
+          <tr key={particles} className="border-t border-warm-200">
+            <th scope="row" className="px-1 py-1 font-semibold">
+              {particles}
             </th>
-            <th scope="col" className="px-1 py-1 font-semibold">
-              {CROWD_WORDS.head.odds}
-            </th>
+            <td className="px-1 py-1">
+              <Unbroken text={odds} />
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          {CROWD_WORDS.rows.map(({ particles, odds }) => (
-            <tr key={particles} className="border-t border-warm-200">
-              <th scope="row" className="px-1 py-1 font-semibold">
-                {particles}
-              </th>
-              <td className="px-1 py-1">
-                <Unbroken text={odds} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -327,6 +302,8 @@ export function EnergyAccount({ process }: { process: Process }) {
   );
 }
 
+const ICE = '#b4e0f2';
+
 /** The room the ice stands in: its temperature, and whether there is a puddle under it. */
 export function IceRoom({
   process,
@@ -346,22 +323,14 @@ export function IceRoom({
         aria-hidden="true"
       >
         {outcome !== 'not' && (
-          <ellipse
-            cx="32"
-            cy="38"
-            rx={outcome === 'even' ? 20 : 30}
-            ry="5"
-            className="fill-sky-300"
-          />
+          <ellipse cx="32" cy="38" rx={outcome === 'even' ? 22 : 30} ry="5" fill={pool(WATER)} />
         )}
-        <rect
-          x={outcome === 'happens' ? 20 : 15}
-          y={outcome === 'happens' ? 17 : 7}
-          width={outcome === 'happens' ? 24 : 34}
-          height={outcome === 'happens' ? 21 : 31}
-          rx="5"
-          className="fill-sky-100 stroke-sky-500"
-          strokeWidth="2"
+        <Crystal
+          x={outcome === 'happens' ? 29 : 28}
+          y={outcome === 'happens' ? 28 : 24}
+          size={outcome === 'happens' ? 21 : 29}
+          height={outcome === 'happens' ? 18 : 27}
+          color={ICE}
         />
       </svg>
       <p role="status" className="text-sm text-warm-800" data-ice-state>

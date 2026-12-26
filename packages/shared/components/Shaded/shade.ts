@@ -222,6 +222,20 @@ export function matte(color: string): string {
   }));
 }
 
+/** A flat thing seen straight on: paper, a ruler, a card. Little enough shade to read on. */
+export function paper(color: string): string {
+  if (!parse(color)) return color;
+  return paint(idOf('paper', color), color, () => ({
+    type: 'linearGradient',
+    box: { x1: '0', y1: '0', x2: '0', y2: '1' },
+    stops: [
+      { at: 0, color: lighter(color, 0.35) },
+      { at: 0.35, color },
+      { at: 1, color: darker(color, 0.1) },
+    ],
+  }));
+}
+
 /** Empty glass: clear in the middle, grey-blue at the walls. */
 export function glass(along: Along = 'up'): string {
   return paint(along === 'up' ? 'kv-glass' : 'kv-glass-across', 'none', () => ({

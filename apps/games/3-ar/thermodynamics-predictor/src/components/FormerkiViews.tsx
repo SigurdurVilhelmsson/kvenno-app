@@ -6,6 +6,7 @@
 
 import type { ReactNode } from 'react';
 
+import { Crystal, GasBox, WATER, pool, token } from '@shared/components';
 import type { EnthalpyTerm } from '@shared/data/thermo';
 import { formatDecimal } from '@shared/utils';
 
@@ -21,6 +22,8 @@ const FLOAT = [
   { x: 58, y: 38 },
   { x: 30, y: 50 },
 ];
+
+const SOLID = '#b9ada0';
 
 const FILL: Record<string, string> = {
   'H₂O': '#0369a1',
@@ -52,31 +55,27 @@ function Flask({
   return (
     <figure className="min-w-0 flex-1">
       <svg viewBox="0 0 120 66" className="block w-full" aria-hidden="true">
-        <rect
-          x="1"
-          y="1"
-          width="118"
-          height="64"
-          rx="8"
-          className="fill-white stroke-warm-300"
-          strokeWidth="2"
-        />
-        {liquid && <rect x="2" y="36" width="116" height="28" rx="6" className="fill-sky-200" />}
+        <GasBox x={1.5} y={1.5} width={117} height={63} />
+        {liquid && (
+          <path
+            d="M2.6 38 H117.4 V56.5 Q117.4 63.4 110.5 63.4 H9.5 Q2.6 63.4 2.6 56.5 Z"
+            fill={pool(WATER)}
+          />
+        )}
         {solid &&
+          // From the back and the bottom, so every grain stands in front of the one before it.
           Array.from({ length: 12 }, (_, i) => (
-            <rect
+            <Crystal
               key={i}
-              x={37 + (i % 4) * 12}
-              y={28 + Math.floor(i / 4) * 12}
-              width="11"
-              height="11"
-              rx="2"
-              className="fill-warm-500"
+              x={76 - (i % 4) * 11}
+              y={57 - Math.floor(i / 4) * 11}
+              size={11}
+              color={SOLID}
             />
           ))}
         {balls.map((formula, i) => (
           <g key={i}>
-            <circle cx={FLOAT[i].x} cy={FLOAT[i].y} r="12.5" fill={FILL[formula]} />
+            <circle cx={FLOAT[i].x} cy={FLOAT[i].y} r="12.5" fill={token(FILL[formula])} />
             <text
               x={FLOAT[i].x}
               y={FLOAT[i].y + 3.5}
@@ -91,7 +90,7 @@ function Flask({
         ))}
         {ions.map(({ formula }, i) => (
           <g key={formula}>
-            <circle cx={36 + i * 48} cy={50} r="11.5" fill={FILL[formula]} />
+            <circle cx={36 + i * 48} cy={50} r="11.5" fill={token(FILL[formula])} />
             <text
               x={36 + i * 48}
               y={53.5}

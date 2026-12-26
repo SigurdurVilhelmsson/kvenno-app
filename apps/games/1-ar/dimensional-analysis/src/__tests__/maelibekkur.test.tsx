@@ -117,24 +117,32 @@ describe('the two predictions', () => {
       'disabled',
       true
     );
-    expect(document.querySelector('[data-three-views]')).toBeNull();
+    // One eye above the water, and what it reads is open.
+    const picture = document.querySelector('[data-sight]')!;
+    expect(picture.getAttribute('data-sight')).toBe('open');
+    expect(picture.getAttribute('aria-label')).toMatch(/er það sem spurt er um\.$/);
+    expect(picture.querySelectorAll('[data-sees]')).toHaveLength(0);
+    expect(picture.textContent).not.toMatch(/\d/);
   });
 
-  it("shows the cylinder from the worksheet's three heights, each with its reading", () => {
+  it("draws the line of sight from the worksheet's three heights, each with its reading", () => {
     openBench();
     fireEvent.click(screen.getByRole('radio', { name: 'Réttur' }));
     press('Sjá hvað gerist');
-    const views = document.querySelector('[data-three-views]')!;
-    expect([...views.querySelectorAll('figcaption')].map((el) => el.textContent)).toEqual([
-      'Fyrir ofan',
-      'Sama hæð',
-      'Fyrir neðan',
+    const picture = document.querySelector('[data-sight="known"]')!;
+    expect(
+      [...picture.querySelectorAll('[data-sees]')].map((el) => [
+        el.getAttribute('data-sees'),
+        el.textContent,
+      ])
+    ).toEqual([
+      ['ofan', '64,5 mL'],
+      ['sama', '62,5 mL'],
+      ['nedan', '60,5 mL'],
     ]);
-    expect([...views.querySelectorAll('[data-reading]')].map((el) => el.textContent)).toEqual([
-      '64,5 mL',
-      '62,5 mL',
-      '60,5 mL',
-    ]);
+    expect(picture.getAttribute('aria-label')).toContain(
+      'Ofan frá hittir hún kvarðann við 64,5 mL'
+    );
     // Not counted and not red: the neutral panel says only whether it held.
     expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
     expect(screen.queryByText('Rangt')).toBeNull();

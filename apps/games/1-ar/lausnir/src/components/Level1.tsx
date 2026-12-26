@@ -22,6 +22,7 @@ import {
 } from '@shared/utils';
 
 import { Beaker } from './Beaker';
+import { StyrkurPicture } from './StyrkurPicture';
 
 // Types for Level 1
 interface Challenge {
@@ -306,7 +307,8 @@ interface Prediction {
   outcome: 'increase' | 'decrease' | 'unchanged';
   explanation: string;
   /** The challenge's own beaker, before and after the change the question names. */
-  rows: { label: string; molecules: number; volumeML: number }[];
+  /** `name` is the change in few words, under its beaker in the picture. */
+  rows: { name: string; label: string; molecules: number; volumeML: number }[];
 }
 
 /**
@@ -316,13 +318,21 @@ interface Prediction {
  */
 function predictionFor(challenge: Challenge): Prediction {
   const { molecules, volumeML } = challenge.initialState;
-  const before = { label: 'Fyrir', molecules, volumeML };
+  const before = { name: 'Fyrir', label: 'Fyrir', molecules, volumeML };
   if (challenge.type === 'dilution') {
     return {
       question: 'Ef þú bætir við vatni (eykur rúmmál), hvað gerist við styrkinn?',
       outcome: 'decrease',
       explanation: 'Þegar þú bætir við vatni, dreifast eindir á stærra svæði og styrkur minnkar.',
-      rows: [before, { label: 'Tvöfalt rúmmál', molecules, volumeML: volumeML * 2 }],
+      rows: [
+        before,
+        {
+          name: 'Tvöfalt rúmmál',
+          label: 'Tvöfalt rúmmál',
+          molecules,
+          volumeML: volumeML * 2,
+        },
+      ],
     };
   }
   if (challenge.type === 'concentrationMatch') {
@@ -330,7 +340,15 @@ function predictionFor(challenge: Challenge): Prediction {
       question: 'Ef þú bætir við fleiri eindum í sama rúmmáli, hvað gerist við styrkinn?',
       outcome: 'increase',
       explanation: 'Fleiri eindir í sama rúmmáli þýðir hærri styrk.',
-      rows: [before, { label: '10 eindum bætt við', molecules: molecules + 10, volumeML }],
+      rows: [
+        before,
+        {
+          name: '10 fleiri eindir',
+          label: '10 eindum bætt við',
+          molecules: molecules + 10,
+          volumeML,
+        },
+      ],
     };
   }
   // buildSolution. The question has to be one that "Eykst / Minnkar /
@@ -342,11 +360,19 @@ function predictionFor(challenge: Challenge): Prediction {
     explanation: 'Þú getur bætt við eindum eða minnkað rúmmálið til að auka styrk.',
     rows: [
       before,
-      { label: '10 eindum bætt við', molecules: molecules + 10, volumeML },
-      { label: 'Hálft rúmmál', molecules, volumeML: volumeML / 2 },
+      {
+        name: '10 fleiri eindir',
+        label: '10 eindum bætt við',
+        molecules: molecules + 10,
+        volumeML,
+      },
+      { name: 'Hálft rúmmál', label: 'Hálft rúmmál', molecules, volumeML: volumeML / 2 },
     ],
   };
 }
+
+/** The colour of a challenge's solution, the same in its prediction and on its bench. */
+const liquidOf = (challenge: Challenge) => (challenge.type === 'dilution' ? '#f97316' : '#3b82f6');
 
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
@@ -452,7 +478,19 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         <div className="mx-auto max-w-4xl">{bar}</div>
         <PredictionStep
           key={index}
-          setup={task}
+          setup={(revealed) => (
+            <>
+              <div className="mb-2 phone:sr-only">{task}</div>
+              <StyrkurPicture
+                beakers={prediction.rows.map((row) => ({
+                  ...row,
+                  molarity: molarity(row.molecules, row.volumeML),
+                }))}
+                color={liquidOf(challenge)}
+                revealed={revealed}
+              />
+            </>
+          )}
           question={prediction.question}
           options={PREDICTION_OPTIONS}
           outcome={prediction.outcome}
@@ -618,7 +656,7 @@ function Bench({
                     volume={volumeML}
                     maxVolume={constraints.maxVolume}
                     concentration={current}
-                    color={challenge.type === 'dilution' ? '#f97316' : '#3b82f6'}
+                    color={liquidOf(challenge)}
                     label={`${molecules} eindir\n${volumeML} mL\n${formatDecimal(current, 2)} M`}
                     compact={wide}
                     caption={!wide}

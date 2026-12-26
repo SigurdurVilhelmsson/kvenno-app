@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { ParticleSimulation, PHYSICS_PRESETS } from '@shared/components';
+import { GLASS_LINE, ParticleSimulation, PHYSICS_PRESETS } from '@shared/components';
 import type {
   ParticleType,
   ParticleGroup,
@@ -38,7 +38,7 @@ export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
   const particleType: ParticleType = useMemo(
     () => ({
       id: 'entropy',
-      color: '#a78bfa',
+      color: '#7c3aed',
       radius: 5,
       label: '',
       mass: 1,
@@ -65,8 +65,8 @@ export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
     () => ({
       width: containerWidth,
       height: containerHeight,
-      backgroundColor: '#0f172a',
-      borderColor: '#475569',
+      backgroundColor: '#f4f8fa',
+      borderColor: GLASS_LINE,
       borderWidth: 2,
     }),
     []
@@ -139,13 +139,7 @@ export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
   const afterParticles = isIncreasing ? positiveAfterParticles : negativeAfterParticles;
 
   // Container border color indicates the state change
-  const beforeContainer: ContainerConfig = useMemo(
-    () => ({
-      ...baseContainer,
-      borderColor: '#64748b',
-    }),
-    [baseContainer]
-  );
+  const beforeContainer = baseContainer;
 
   const afterContainer: ContainerConfig = useMemo(
     () => ({
@@ -161,7 +155,7 @@ export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
         {
           xMin: Math.floor(containerWidth * 0.45),
           xMax: Math.floor(containerWidth * 0.47),
-          color: 'rgba(148, 163, 184, 0.5)',
+          color: 'rgba(125, 149, 163, 0.55)',
           label: '',
         },
       ]

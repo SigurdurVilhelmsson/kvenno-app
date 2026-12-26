@@ -12,6 +12,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
+import { GasBox, ball, ballCss } from '@shared/components';
 import { formatDecimal, formatScientific, prefersReducedMotion } from '@shared/utils';
 
 import type { Mixture, MixtureFrame } from '../engine/mixture';
@@ -196,15 +197,11 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
         aria-label={label}
         data-live
       >
-        <rect
+        <GasBox
           x={boxX}
           y={PAD}
           width={boxW}
           height={HEIGHT - 2 * PAD}
-          rx={8}
-          fill="#f8fafc"
-          stroke="#94a3b8"
-          strokeWidth={2}
           style={{ transition: still ? undefined : 'x 600ms ease, width 600ms ease' }}
         />
         {places.map((p) => {
@@ -217,9 +214,7 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
               r={RADIUS}
               cx={0}
               cy={0}
-              fill={color[p.formula]}
-              stroke="#1f2937"
-              strokeOpacity={0.35}
+              fill={ball(color[p.formula])}
               style={{
                 transform: `translate(${cx}px, ${cy}px)`,
                 opacity: visible ? 1 : 0,
@@ -233,9 +228,11 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
       <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
         {mixture.species.map((s) => (
           <li key={s.formula} className="flex items-center gap-1">
-            <svg width="12" height="12" aria-hidden="true">
-              <circle cx="6" cy="6" r="5" fill={color[s.formula]} />
-            </svg>
+            <span
+              aria-hidden="true"
+              className="h-3 w-3 shrink-0 rounded-full"
+              style={{ background: ballCss(color[s.formula]) }}
+            />
             {s.formula} <span className="tabular-nums">{current.counts[s.formula]}</span>
           </li>
         ))}

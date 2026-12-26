@@ -15,6 +15,7 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  Unknown,
   usePracticeRun,
   type FlaskStage,
   type LabRecordRow,
@@ -60,7 +61,15 @@ import {
   type Verdict,
 } from '../data/lausnabekkur';
 import { SHEETS, type SheetId } from '../utils/lausnabekkur';
-import { Facts, Named, NeckView, PipetteView, SheetPicker, Tools } from './LausnabekkurViews';
+import {
+  Facts,
+  Named,
+  NeckView,
+  PipetteView,
+  SaltInFlask,
+  SheetPicker,
+  Tools,
+} from './LausnabekkurViews';
 
 /** Where each item stands in the run. */
 const AT = Object.fromEntries(itemsFor('a').map((item, i) => [item.id, i])) as Record<
@@ -307,14 +316,16 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
       label={label}
     />
   );
-  const dilutedFlask = (stage: FlaskStage, label: string) => (
+  const dilutedFlask = (stage: FlaskStage, label: string, inside?: ReactNode) => (
     <FlaskView
       stage={stage}
       liquid={stage === 'full' ? salt.liquid.diluted : salt.liquid.stock}
       capacity={`${sheet.dilutedMl} mL`}
       label={label}
       size={BIG}
-    />
+    >
+      {inside}
+    </FlaskView>
   );
   const stockFull = `${sheet.stockMl} mL mæliflaska með tappa, full að strikinu af ${salt.colour} lausn.`;
   const dilutedLabel: Record<FlaskStage, string> = {
@@ -330,19 +341,41 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
       <div>
         <PredictionStep
           key="spa"
-          setup={<p className="text-sm text-warm-700">{PREDICTION.setup(id)}</p>}
+          setup={(revealed) => (
+            <>
+              <p className="mb-2 text-sm text-warm-700">{PREDICTION.setup(id)}</p>
+              <Tools>
+                <Named name={MOMENT.before}>
+                  {dilutedFlask(
+                    'botn',
+                    `${MOMENT.before}: lítið af lausn 1 í botni flöskunnar.`,
+                    <SaltInFlask stage="botn" color={salt.liquid.stock} />
+                  )}
+                </Named>
+                <Named name={MOMENT.after}>
+                  {dilutedFlask(
+                    'full',
+                    `${MOMENT.after}: ${dilutedLabel.full} ${
+                      revealed ? MOMENT.same : 'Hve mikið salt er í henni er það sem spurt er um.'
+                    }`,
+                    revealed ? (
+                      <SaltInFlask stage="full" color={salt.liquid.stock} />
+                    ) : (
+                      <Unknown x={40} y={89} size={30} />
+                    )
+                  )}
+                </Named>
+              </Tools>
+              <p className="mt-1 text-center text-xs text-warm-600">{MOMENT.key}</p>
+            </>
+          )}
           question={PREDICTION.question}
           options={PREDICTION.options}
           outcome={PREDICTION.outcome}
           explanation={PREDICTION.explanation}
           onDone={() => setPredicted(true)}
         >
-          <Tools>
-            <Named name={MOMENT.before}>
-              {dilutedFlask('botn', `${MOMENT.before}: lítið af lausn 1 í botni flöskunnar.`)}
-            </Named>
-            <Named name={MOMENT.after}>{dilutedFlask('full', dilutedLabel.full)}</Named>
-          </Tools>
+          {null}
         </PredictionStep>
       </div>,
       position

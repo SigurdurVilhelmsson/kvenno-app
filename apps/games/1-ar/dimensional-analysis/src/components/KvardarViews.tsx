@@ -1,3 +1,5 @@
+import { Thermometer, Vessel, darker, paper } from '@shared/components';
+
 import {
   CM_PER_TOMMA,
   CM_PER_TOMMA_TEXT,
@@ -13,6 +15,7 @@ import {
   tommurText,
   type Strip,
 } from '../data/kvardar';
+import { RULER_WOOD } from './MaelibekkurApparatus';
 
 /** The drawings of Tveir kvarðar: one amount, and the two scales it is read on. */
 
@@ -39,17 +42,13 @@ export function TwoScaleGlass({ both }: { both: boolean }) {
           : `Mæliglas með mL-kvarða. Vatnið nær upp að ${GLASS_ML} mL.`
       }
     >
-      <rect
-        x={GLASS.left}
-        y={level}
-        width={GLASS.right - GLASS.left}
-        height={GLASS.bottom - level}
-        className="fill-sky-200"
-      />
-      <path
-        d={`M${GLASS.left} ${GLASS.top}V${GLASS.bottom}H${GLASS.right}V${GLASS.top}`}
-        className="fill-none stroke-warm-500"
-        strokeWidth={2}
+      <Vessel
+        outline={`M${GLASS.left} ${GLASS.top}V${GLASS.bottom}H${GLASS.right}V${GLASS.top}`}
+        body={{ x: GLASS.left, width: GLASS.right - GLASS.left }}
+        mouth={{ x: (GLASS.left + GLASS.right) / 2, y: GLASS.top, rx: 32, ry: 3 }}
+        level={{ y: level, x: (GLASS.left + GLASS.right) / 2, rx: 31.4, ry: 2.6 }}
+        bottom={GLASS.bottom}
+        glareAt={{ x: 102, y: GLASS.top + 10, height: 100, width: 4 }}
       />
       <g className="fill-warm-700 text-[10px]">
         {marks(100, 300, 100).map((ml) => (
@@ -104,6 +103,8 @@ export function TwoScaleGlass({ both }: { both: boolean }) {
 // --- The ruler --------------------------------------------------------------------------------
 
 const RULER = { left: 14, perCm: 12, top: 30, bottom: 84 };
+/** The coloured paper the strips are cut from. */
+const PAPER = '#8fd0ef';
 const CM_SHOWN = 26;
 const TOMMUR_SHOWN = 10;
 const alongCm = (cm: number) => RULER.left + cm * RULER.perCm;
@@ -125,7 +126,8 @@ export function StripOnRuler({ strip }: { strip: Strip }) {
         width={end - RULER.left}
         height={16}
         rx={2}
-        className="fill-sky-300 stroke-sky-600"
+        fill={paper(PAPER)}
+        stroke={darker(PAPER, 0.5)}
       />
       <text
         x={(RULER.left + end) / 2}
@@ -141,7 +143,8 @@ export function StripOnRuler({ strip }: { strip: Strip }) {
         width={336}
         height={RULER.bottom - RULER.top}
         rx={3}
-        className="fill-amber-50 stroke-amber-500"
+        fill={paper(RULER_WOOD)}
+        stroke={darker(RULER_WOOD, 0.5)}
       />
       <g className="fill-warm-700 stroke-warm-600 text-[10px]">
         {marks(0, CM_SHOWN, 1).map((cm) => (
@@ -201,6 +204,51 @@ export function StripOnRuler({ strip }: { strip: Strip }) {
   );
 }
 
+/** The strip with its length in cm over it. The other name of that length comes afterwards. */
+export function StripTwoNames({ both }: { both: boolean }) {
+  const length = 220;
+  const span = (y: number) =>
+    `M10 ${y - 4} v8 M10 ${y} H${10 + length} M${10 + length} ${y - 4} v8`;
+  const cm = `${cmText(STRIP_ASKED)} cm`;
+  const tommur = `${tommurText(STRIP_ASKED)} tommur`;
+  return (
+    <svg
+      viewBox={`0 0 ${length + 20} 72`}
+      className="mx-auto mb-1 block h-auto w-full max-w-72 phone:max-w-56"
+      role="img"
+      aria-label={
+        both ? `Borði ${STRIP_ASKED.id}: ${cm} og ${tommur}.` : `Borði ${STRIP_ASKED.id}: ${cm}.`
+      }
+      data-strip-names={both ? 2 : 1}
+    >
+      <rect
+        x={10}
+        y={26}
+        width={length}
+        height={20}
+        rx={2}
+        fill={paper(PAPER)}
+        stroke={darker(PAPER, 0.5)}
+      />
+      <g className="fill-warm-900 text-[12px] font-bold" textAnchor="middle">
+        <text x={10 + length / 2} y={40.5}>
+          {STRIP_ASKED.id}
+        </text>
+        <text x={10 + length / 2} y={11}>
+          {cm}
+        </text>
+        {both && (
+          <text x={10 + length / 2} y={69}>
+            {tommur}
+          </text>
+        )}
+      </g>
+      <path d={span(19)} className="fill-none stroke-warm-700" />
+      {both && <path d={span(53)} className="fill-none stroke-warm-700" />}
+    </svg>
+  );
+}
+
 // --- The factor -------------------------------------------------------------------------------
 
 /**
@@ -253,28 +301,12 @@ export function TwoScaleThermometer({ read }: { read: boolean }) {
         (read ? ` Við ${warm} °C standa ${kelvinText(warm)} K.` : '')
       }
     >
-      <rect
-        x={TUBE.x}
+      <Thermometer
+        x={TUBE.x + TUBE.width / 2}
         y={TUBE.top - 6}
+        foot={TUBE.bottom + 22}
         width={TUBE.width}
-        height={TUBE.bottom - TUBE.top + 12}
-        rx={6}
-        className="fill-white stroke-warm-500"
-        strokeWidth={1.5}
-      />
-      <circle
-        cx={TUBE.x + TUBE.width / 2}
-        cy={TUBE.bottom + 11}
-        r={10}
-        className="fill-red-500 stroke-warm-500"
-        strokeWidth={1.5}
-      />
-      <rect
-        x={TUBE.x + 3.5}
-        y={tubeY(top)}
-        width={TUBE.width - 7}
-        height={TUBE.bottom + 6 - tubeY(top)}
-        className="fill-red-500"
+        columnTop={tubeY(top)}
       />
       {marks(TUBE.low, TUBE.high, 10).map((celsius) => (
         <g key={celsius} className="stroke-warm-500">

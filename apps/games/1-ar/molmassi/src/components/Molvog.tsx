@@ -3,7 +3,6 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { BalanceView, LabAction, LabBench, LabField, LabRecord } from '@shared/components';
 import { parseStudentNumber, revealSpan, useArmedAfter } from '@shared/utils';
 
-import { PanPile } from './KannaViews';
 import {
   MOLES_TO_WEIGH,
   ONE_MOLE,
@@ -21,6 +20,7 @@ import {
   type ScaleSubstance,
   type Weighing,
 } from '../data/kanna';
+import { PanPile } from './KannaViews';
 
 type SubstanceId = ScaleSubstance['id'];
 
@@ -120,12 +120,7 @@ export function Molvog({ onDone }: Props) {
             : substance.look === 'water'
               ? { onPan: 'water' as const }
               : {
-                  load:
-                    substance.look === 'dark' ? (
-                      <PanPile fill="#292524" stroke="#1c1917" />
-                    ) : (
-                      <PanPile fill="#f5f5f4" />
-                    ),
+                  load: <PanPile color={substance.look === 'dark' ? '#3b3733' : '#eceae7'} />,
                 })}
         />
         <dl className="min-w-0 space-y-2 text-sm phone:space-y-1" data-scale-count>

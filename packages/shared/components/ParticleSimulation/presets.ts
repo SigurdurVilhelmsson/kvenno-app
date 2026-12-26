@@ -163,33 +163,33 @@ export const CONTAINER_PRESETS = {
   small: {
     width: 300,
     height: 200,
-    borderColor: '#374151',
+    borderColor: '#7d95a3',
     borderWidth: 2,
-    backgroundColor: '#1e293b',
+    backgroundColor: '#f4f8fa',
   } as ContainerConfig,
 
   medium: {
     width: 400,
     height: 300,
-    borderColor: '#374151',
+    borderColor: '#7d95a3',
     borderWidth: 2,
-    backgroundColor: '#1e293b',
+    backgroundColor: '#f4f8fa',
   } as ContainerConfig,
 
   large: {
     width: 500,
     height: 350,
-    borderColor: '#374151',
+    borderColor: '#7d95a3',
     borderWidth: 2,
-    backgroundColor: '#1e293b',
+    backgroundColor: '#f4f8fa',
   } as ContainerConfig,
 
   flask: {
     width: 300,
     height: 400,
-    borderColor: '#64748b',
+    borderColor: '#7d95a3',
     borderWidth: 3,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#f4f8fa',
   } as ContainerConfig,
 };
 

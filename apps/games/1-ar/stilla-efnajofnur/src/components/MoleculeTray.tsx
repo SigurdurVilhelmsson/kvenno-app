@@ -1,4 +1,4 @@
-import { ELEMENT_VISUALS } from '@shared/components';
+import { ELEMENT_VISUALS, tokenCss } from '@shared/components';
 
 import type { Molecule } from '../data/reactions';
 
@@ -31,7 +31,7 @@ export function MoleculeUnit({ molecule, small = false }: { molecule: Molecule; 
               LIGHT_FILL.has(element) ? 'text-warm-900' : 'text-white'
             }`}
             style={{
-              backgroundColor: visual?.color ?? '#9CA3AF',
+              background: tokenCss(visual?.color ?? '#9CA3AF'),
               boxShadow: visual?.strokeColor ? `inset 0 0 0 1px ${visual.strokeColor}` : undefined,
             }}
           >

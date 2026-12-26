@@ -33,12 +33,13 @@ import {
 } from '../data/sjalfgengi';
 import { PROCESSES, balance } from '../utils/entropy-account';
 import { PARTICLES, moved, withLeft, type Arrangement, type Particle } from '../utils/two-boxes';
+import { CrowdPicture, PackPicture } from './SjalfgengiPictures';
 import {
   Account,
   ArrangementTable,
-  Crowd,
   EnergyAccount,
   IceRoom,
+  Odds,
   TwoBoxes,
 } from './SjalfgengiViews';
 
@@ -422,25 +423,35 @@ export function SjalfgengiScreen({ onComplete, onBack }: Props) {
         {index === 2 && (
           <PredictionStep
             key="crowd"
-            setup={<p className="mb-2 text-sm text-warm-700">{CROWD_WORDS.setup}</p>}
+            setup={(revealed) => (
+              <>
+                <p className="mb-2 text-sm text-warm-700">{CROWD_WORDS.setup}</p>
+                <CrowdPicture revealed={revealed} />
+              </>
+            )}
             question={CROWD_WORDS.question}
             options={CROWD_WORDS.options}
             outcome={CROWD_WORDS.outcome}
             explanation={<Paragraphs text={CROWD_WORDS.explanation} />}
             onDone={next}
           >
-            <Crowd />
+            <Odds />
           </PredictionStep>
         )}
         {index === 3 && <IcePage onNext={next} />}
         {index === 4 && (
           <PredictionStep
             key="pack"
-            setup={
-              <p className="mb-2 text-sm text-warm-700">
-                <Unbroken text={PACK_WORDS.setup} />
-              </p>
-            }
+            setup={(revealed) => (
+              <>
+                <p className="mb-2 text-sm text-warm-700">
+                  <Unbroken text={PACK_WORDS.setup} />
+                </p>
+                <div className="mx-auto max-w-sm phone:max-w-none">
+                  <PackPicture revealed={revealed} />
+                </div>
+              </>
+            )}
             question={PACK_WORDS.question}
             options={PACK_WORDS.options.map(({ id, label }) => ({
               id,

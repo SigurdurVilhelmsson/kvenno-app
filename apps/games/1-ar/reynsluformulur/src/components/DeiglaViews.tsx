@@ -1,4 +1,4 @@
-import { BalanceView } from '@shared/components';
+import { BalanceView, darker, lighter, metal } from '@shared/components';
 
 import {
   ATOMS_DRAWN,
@@ -22,6 +22,12 @@ import {
 
 /** In the balance's own coordinates: the pan's top is y = 44. */
 const CUP = 'M46 18 l5 21 q1 5 6 5 h16 q5 0 6 -5 l5 -21 z';
+/** The magnesium strip, curled up to fit in it. */
+const CURL = 'M54 20 q-2 -10 5 -11 q7 -1 6 6 q-1 5 -4 3 q-2 -3 3 -7 q7 -4 10 2 q2 4 0 8';
+const RIBBON = '#8d979f';
+const PORCELAIN = '#ebe7e1';
+const PORCELAIN_EDGE = '#8a8178';
+const EDGE = { stroke: PORCELAIN_EDGE, strokeWidth: 1 };
 
 /** The crucible as it stands on the pan: open with the strip in it, or with the lid on. */
 function Crucible({ open }: { open: boolean }) {
@@ -29,20 +35,39 @@ function Crucible({ open }: { open: boolean }) {
     <>
       {open && (
         <path
-          d="M54 20 q-2 -10 5 -11 q7 -1 6 6 q-1 5 -4 3 q-2 -3 3 -7 q7 -4 10 2 q2 4 0 8"
+          d={CURL}
           fill="none"
-          stroke="#78716c"
-          strokeWidth="2.5"
+          stroke={darker(RIBBON, 0.3)}
+          strokeWidth="2.8"
           strokeLinecap="round"
         />
       )}
-      <path d={CUP} fill="#fafaf9" stroke="#78716c" strokeWidth="1.5" strokeLinejoin="round" />
+      {open && (
+        <path
+          d={CURL}
+          fill="none"
+          stroke={lighter(RIBBON, 0.55)}
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+      )}
+      <path
+        d={CUP}
+        fill={metal(PORCELAIN)}
+        stroke={PORCELAIN_EDGE}
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
       {open ? (
-        <path d="M90 43 l16 -22 l3 2 l-15 21 z" fill="#e7e5e4" stroke="#78716c" />
+        <path
+          d="M90 43 l16 -22 l3 2 l-15 21 z"
+          fill={metal(PORCELAIN, 'across')}
+          stroke={PORCELAIN_EDGE}
+        />
       ) : (
         <>
-          <rect x="43" y="14" width="44" height="4" rx="2" fill="#e7e5e4" stroke="#78716c" />
-          <rect x="61" y="9" width="8" height="5" rx="2" fill="#e7e5e4" stroke="#78716c" />
+          <rect x="61" y="9" width="8" height="6" rx="2" fill={metal(PORCELAIN)} {...EDGE} />
+          <path d="M43 18 q0 -4 5 -4 h34 q5 0 5 4 z" fill={metal(PORCELAIN)} {...EDGE} />
         </>
       )}
     </>
@@ -135,8 +160,11 @@ export function StripTable({ revealed }: { revealed: boolean }) {
             <td className="py-1.5">
               <span
                 aria-hidden="true"
-                className="block h-2 rounded-sm bg-warm-500"
-                style={{ width: `${(strip.magnesium / STRIP_G) * 1.75}rem` }}
+                className="block h-2 rounded-sm"
+                style={{
+                  width: `${(strip.magnesium / STRIP_G) * 1.75}rem`,
+                  background: `linear-gradient(${lighter(RIBBON, 0.55)}, ${RIBBON} 45%, ${darker(RIBBON, 0.45)})`,
+                }}
               />
             </td>
             <td className={cell}>{grams(strip.magnesium)} g</td>

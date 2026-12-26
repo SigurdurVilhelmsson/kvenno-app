@@ -1,5 +1,7 @@
 import { Fragment } from 'react';
 
+import { Balloon, ConicalFlask, WATER, ball, darker, metal } from '@shared/components';
+
 import {
   GRAMS,
   GRAMS_LEFT,
@@ -21,16 +23,20 @@ import { Molecule } from './Molecule';
 // --- The flasks -------------------------------------------------------------------------------
 
 const NECK = { x: 50, y: 68 };
-const BODY = { top: 82, bottom: 116, neck: 6, base: 30 };
+const BOTTOM = 115;
+const HALF_NECK = 6;
+/** The acid, and what stands in the flask once it has all reacted. Both are clear liquids; the
+ * acid has the pale yellow it has on every page of this opening. */
+const ACID = '#f3d987';
+const RUBBER = '#fb923c';
+const STRIP = '#8d979f';
 /** The largest balloon the page can blow up, and the radius it is drawn with. */
 const LARGEST = { ml: 1920, r: 33 };
 
 /** The balloon is a sphere: its radius goes as the cube root of the gas in it. */
 const balloonR = (ml: number) => LARGEST.r * Math.cbrt(ml / LARGEST.ml);
 
-const halfWidth = (y: number) =>
-  BODY.neck + ((y - BODY.top) / (BODY.bottom - BODY.top)) * (BODY.base - BODY.neck);
-const acidTop = (ml: number) => BODY.bottom - 4 - (ml / 50) * 6;
+const acidTop = (ml: number) => BOTTOM - 4 - (ml / 50) * 6;
 
 function Strips({ count, left, y, columns }: Record<'count' | 'left' | 'y' | 'columns', number>) {
   return Array.from({ length: count }, (_, i) => (
@@ -40,8 +46,10 @@ function Strips({ count, left, y, columns }: Record<'count' | 'left' | 'y' | 'co
       y={y + Math.floor(i / columns) * 5}
       width={7}
       height={3}
-      rx={1}
-      className="fill-warm-600"
+      rx={0.8}
+      fill={metal(STRIP, 'across')}
+      stroke={darker(STRIP, 0.45)}
+      strokeWidth={0.4}
       data-strip
     />
   ));
@@ -66,7 +74,6 @@ export function BalloonFlask({
 }) {
   const level = acidTop(flask.acidMl);
   const r = balloonR(balloonMl(flask));
-  const wide = halfWidth(level);
   return (
     <figure className="min-w-0 text-center" data-flask={name}>
       <svg
@@ -79,45 +86,39 @@ export function BalloonFlask({
             : `${name}: ${flask.acidMl} mL af sýru í flöskunni og ${stripsText(flask.strips)} í tómri blöðru.`
         }
       >
-        <path
-          d={`M${NECK.x - wide} ${level}H${NECK.x + wide}L${NECK.x + BODY.base} ${BODY.bottom}H${NECK.x - BODY.base}Z`}
-          className={!run || acidLeft(flask) ? 'fill-amber-200' : 'fill-sky-200'}
-        />
-        <path
-          d={`M${NECK.x - BODY.neck} ${NECK.y}V${BODY.top}L${NECK.x - BODY.base} ${BODY.bottom}H${NECK.x + BODY.base}L${NECK.x + BODY.neck} ${BODY.top}V${NECK.y}`}
-          className="fill-none stroke-warm-500"
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
+        <ConicalFlask
+          cx={NECK.x}
+          y={NECK.y}
+          width={60}
+          height={BOTTOM - NECK.y}
+          neck={2 * HALF_NECK}
+          level={level}
+          color={!run || acidLeft(flask) ? ACID : WATER}
+        >
+          {run && (
+            <Strips count={stripsLeft(flask)} left={NECK.x - 22} y={BOTTOM - 4} columns={5} />
+          )}
+        </ConicalFlask>
         {run ? (
-          <>
-            <circle
-              cx={NECK.x}
-              cy={NECK.y - r}
-              r={r}
-              className="fill-orange-300 stroke-orange-500"
-              strokeWidth={1.5}
-            />
-            <Strips count={stripsLeft(flask)} left={NECK.x - 22} y={BODY.bottom - 4} columns={5} />
-          </>
+          <Balloon
+            x={NECK.x}
+            y={NECK.y + 3}
+            r={r}
+            color={RUBBER}
+            neck={{ half: HALF_NECK + 2.4, height: 3.4 }}
+          />
         ) : (
           <>
+            {/* Empty: it hangs over the side of the neck with the strips lying in it. */}
             <path
-              d={`M${NECK.x - BODY.neck} ${NECK.y}C${NECK.x - BODY.neck} 54 88 50 92 76C94 98 68 98 68 80C68 72 62 ${NECK.y} ${NECK.x + BODY.neck} ${NECK.y}Z`}
-              className="fill-orange-300 stroke-orange-500"
-              strokeWidth={1.5}
+              d={`M${NECK.x - HALF_NECK - 2.4} ${NECK.y + 3}C${NECK.x - HALF_NECK - 1} 54 88 50 92 76C94 98 68 98 68 82C68 75 62 ${NECK.y + 1} ${NECK.x + HALF_NECK + 2.4} ${NECK.y + 3}Z`}
+              fill={ball(RUBBER)}
+              stroke={darker(RUBBER, 0.25)}
+              strokeWidth={1}
             />
             <Strips count={flask.strips} left={71.5} y={76} columns={2} />
           </>
         )}
-        <line
-          x1={NECK.x - BODY.neck - 2}
-          x2={NECK.x + BODY.neck + 2}
-          y1={NECK.y}
-          y2={NECK.y}
-          className="stroke-orange-600"
-          strokeWidth={3}
-        />
       </svg>
       <figcaption className="text-sm leading-snug text-warm-800 phone-land:text-xs">
         <span className="font-bold">{name}</span>

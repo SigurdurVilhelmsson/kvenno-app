@@ -99,7 +99,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
   const pixelRatio = canvasPixelRatio();
   const borderColor = container.borderColor || getBorderColorFromPressure(container.pressure);
   const borderWidth = container.borderWidth || getBorderWidthFromPressure(container.pressure);
-  const backgroundColor = container.backgroundColor || '#1e293b';
+  const backgroundColor = container.backgroundColor || '#f4f8fa';
   const legendInk = legendTextColor(backgroundColor);
 
   // Create particle type lookup
@@ -416,7 +416,10 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
       // Container border
       ctx.strokeStyle = borderColor;
       ctx.lineWidth = borderWidth;
-      ctx.strokeRect(0, 0, width, height);
+      // Inside the canvas and round at the corners, as the canvas itself is cut (`rounded-lg`).
+      ctx.beginPath();
+      ctx.roundRect(borderWidth / 2, borderWidth / 2, width - borderWidth, height - borderWidth, 7);
+      ctx.stroke();
 
       // Collision flashes (draw before particles so they appear behind)
       if (enhanced.collisionFlash) {

@@ -464,7 +464,14 @@ export const PREDICTION: Prediction = {
 };
 
 /** Over the flasks of the prediction: as it stood, and as it stands once shown. */
-export const MOMENT = { before: 'Fyrir', after: 'Eftir' };
+export const MOMENT = {
+  before: 'Fyrir',
+  after: 'Eftir',
+  /** What a screen reader hears of the second flask once shown. */
+  same: 'Í henni er jafnmikið salt og áður, dreift um alla lausnina.',
+  /** What the balls in the flasks stand for. */
+  key: 'Hver kúla stendur fyrir jafnmörg mól af saltinu.',
+};
 
 /** Every step of the bench: the items and the prediction. */
 export const STEPS = itemsFor('a').length + 1;

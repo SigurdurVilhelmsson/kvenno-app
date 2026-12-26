@@ -46,6 +46,7 @@ key: `fill={ball('#0d9488')}` where it said `fill="#0d9488"`.
 | `surface(color)`                 | The liquid's surface                                                       |
 | `metal(color, 'up'\|'across')`   | Metal that stands up, or lies along the page                               |
 | `matte(color)`                   | A tool's casing, a stopper, a heap of powder                               |
+| `paper(color)`                   | A flat thing seen straight on that is read: a ruler, a strip, a card       |
 | `glass()`, `glare()`, `shadow()` | Empty glass, its streak of light, the shadow under a thing                 |
 | `shine(color)`                   | The light round a lit lamp, and nothing else                               |
 

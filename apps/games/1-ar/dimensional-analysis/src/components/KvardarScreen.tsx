@@ -33,6 +33,7 @@ import {
 import {
   FactorLine,
   StripOnRuler,
+  StripTwoNames,
   ThermometerSums,
   TwoScaleGlass,
   TwoScaleThermometer,
@@ -177,7 +178,12 @@ function PredictionPicture({
     case 'vatn':
       return <TwoScaleGlass both={revealed} />;
     case 'studull':
-      return <FactorLine worked={revealed} />;
+      return (
+        <>
+          <StripTwoNames both={revealed} />
+          <FactorLine worked={revealed} />
+        </>
+      );
     case 'hiti':
       return <TwoScaleThermometer read={revealed} />;
   }

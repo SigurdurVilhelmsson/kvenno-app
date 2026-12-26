@@ -1,3 +1,5 @@
+import { Ball, GLASS_LINE, Shadow, darker, lighter, matte, paper, token } from '@shared/components';
+
 import { ionLabel, type Ion } from '../data/ions';
 import { ROOM, chargeLeft, statusLine, type Counts } from '../data/jonapusl';
 
@@ -8,6 +10,8 @@ const PEG = 8;
 /** Between the two columns while a peg or a hole is still free. */
 const APART = 12;
 const EDGE = 1;
+const PLUS = '#fcc48c';
+const MINUS = '#a5d8f3';
 
 const rows = (ion: Ion) => Math.abs(ion.charge);
 
@@ -47,8 +51,8 @@ export function IonPuzzle({ plus, minus, counts, room = ROOM, className = '' }: 
   const left = (APART - gap) / 2;
   const right = left + WIDTH + gap;
   const pieces = [
-    { ion: plus, count: counts.cation, x: left, outline: pegged, look: 'fill-orange-200' },
-    { ion: minus, count: counts.anion, x: right, outline: holed, look: 'fill-sky-200' },
+    { ion: plus, count: counts.cation, x: left, outline: pegged, color: PLUS },
+    { ion: minus, count: counts.anion, x: right, outline: holed, color: MINUS },
   ];
   return (
     <svg
@@ -61,14 +65,15 @@ export function IonPuzzle({ plus, minus, counts, room = ROOM, className = '' }: 
       style={{ height: room * ROW }}
       data-ion-puzzle
     >
-      {pieces.map(({ ion, count, x, outline, look }) =>
+      {pieces.map(({ ion, count, x, outline, color }) =>
         Array.from({ length: count }, (_, n) => {
           const y = n * rows(ion) * ROW;
           return (
             <g key={`${ion.id}-${n}`}>
               <path
                 d={outline(x, y, rows(ion))}
-                className={`${look} stroke-warm-600`}
+                fill={paper(color)}
+                stroke={darker(color, 0.5)}
                 strokeWidth={1}
                 strokeLinejoin="round"
               />
@@ -89,7 +94,47 @@ export function IonPuzzle({ plus, minus, counts, room = ROOM, className = '' }: 
   );
 }
 
-const ATOM = { C: { r: 15, look: 'fill-warm-600' }, O: { r: 13, look: 'fill-red-400' } } as const;
+/** Grains on the heap's face, for a powder that is not one smooth lump. */
+const GRAINS = [
+  [44, 28],
+  [52, 22],
+  [57, 29],
+  [63, 16],
+  [66, 24],
+  [73, 20],
+  [77, 28],
+  [85, 25],
+  [90, 29],
+];
+
+/** An oxide as it looks in the lab, a powder on a watch glass. It is as tall as two rows of pieces. */
+export function OxideHeap({ color, label }: { color: string; label: string }) {
+  return (
+    <svg
+      viewBox={`-1 0 ${2 * WIDTH + APART + 2} ${2 * ROW}`}
+      role="img"
+      aria-label={label}
+      className="mx-auto block max-w-full"
+      style={{ height: 2 * ROW }}
+      data-oxide-heap
+    >
+      <Shadow x={66} y={37} width={76} />
+      <path d="M16 23 Q66 46 116 23 Q66 31 16 23 Z" fill="#e9f1f5" />
+      <path
+        d="M35 30 Q50 11 66 9 Q82 11 97 30 Q66 37 35 30 Z"
+        fill={matte(color)}
+        stroke={darker(color, 0.35)}
+        strokeWidth={0.8}
+      />
+      {GRAINS.map(([x, y], i) => (
+        <Ball key={x} x={x} y={y} r={1.1} color={(i % 2 ? darker : lighter)(color, 0.08)} />
+      ))}
+      <path d="M16 23 Q66 46 116 23" fill="none" stroke={GLASS_LINE} strokeWidth={1.8} />
+    </svg>
+  );
+}
+
+const ATOM = { C: { r: 15, color: '#57534e' }, O: { r: 13, color: '#dc2626' } } as const;
 
 /** A molecule of one carbon atom and one or two oxygen atoms: atoms that share, and no charges. */
 export function CarbonOxide({ oxygens }: { oxygens: 1 | 2 }) {
@@ -107,13 +152,7 @@ export function CarbonOxide({ oxygens }: { oxygens: 1 | 2 }) {
   return (
     <svg viewBox="0 0 100 34" aria-hidden="true" className="mx-auto block h-9">
       {atoms.map(([symbol, x]) => (
-        <circle
-          key={x}
-          cx={x}
-          cy={17}
-          r={ATOM[symbol].r}
-          className={`${ATOM[symbol].look} stroke-warm-800`}
-        />
+        <circle key={x} cx={x} cy={17} r={ATOM[symbol].r} fill={token(ATOM[symbol].color)} />
       ))}
       {atoms.map(([symbol, x]) => (
         <text

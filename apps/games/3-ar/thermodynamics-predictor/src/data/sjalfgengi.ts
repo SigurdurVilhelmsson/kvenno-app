@@ -126,7 +126,15 @@ export const CROWD_WORDS = {
         : `{1 af ${formatDecimal(arrangementsOf(particles))}}`,
   })),
   head: { particles: 'Agnir', odds: 'Allar vinstra megin' },
-  picture: 'Hundrað agnir dreifðar um báða kassana',
+  gathered: {
+    picture:
+      'Hundrað agnir, allar í vinstri kassanum. Hversu oft það gerist er það sem spurt er um.',
+    caption: 'Allar 100 vinstra megin: hversu oft?',
+  },
+  spread: {
+    picture: 'Hundrað agnir dreifðar um báða kassana',
+    caption: 'Svona eru þær alltaf: dreifðar um báða kassana.',
+  },
   explanation: [
     'Enginn kraftur ýtir gasinu yfir í tómu flöskuna. Dreifðu örástöndin eru svo miklu fleiri að gasið er alltaf í einhverju þeirra.',
     'Óreiða gassins vex og þess vegna er ferlið sjálfgengt, þótt enginn varmi flytjist.',
@@ -184,6 +192,13 @@ export const PACK_WORDS = {
     { id: 'more', label: `Hún vex um meira en {${loss} J/K}` },
   ],
   outcome: 'more',
+  picture: {
+    crystal: 'Bikarglas með vatni og kristal úr sex NH₄⁺ og sex NO₃⁻.',
+    open: 'Við hlið þess er annað bikarglas. Hvernig óreiðan er þar er það sem spurt er um.',
+    dissolved: 'Við hlið þess er annað bikarglas, þar sem sömu jónir eru dreifðar um allt vatnið.',
+    before: 'Saltið sett í vatn',
+    after: 'Saltið uppleyst',
+  },
   rows: { system: 'Saltið og vatnið', surroundings: 'Umhverfið', total: 'Samtals' },
   explanation: [
     'Jónirnar sátu fastar í kristalnum og dreifast nú um allt vatnið. Óreiða kerfisins vex meira en óreiða umhverfisins minnkar.',
