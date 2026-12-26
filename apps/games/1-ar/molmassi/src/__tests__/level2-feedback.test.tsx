@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
 import {
@@ -13,7 +13,7 @@ import {
   verdictText,
   write,
 } from './play';
-import { Level2, NOT_POSITIVE, unreadableAnswerMessage } from '../components/Level2';
+import { Level2, NOT_POSITIVE, UNREADABLE } from '../components/Level2';
 
 /**
  * What Stig 2 shows after Athuga.
@@ -25,9 +25,8 @@ import { Level2, NOT_POSITIVE, unreadableAnswerMessage } from '../components/Lev
  * - An answer the parser could not read did nothing at all: no feedback, no
  *   message, the button still live. It is asked for again under the field,
  *   and is not a try.
- * - The reference card gave three factors for four kinds of conversion: on a
- *   replay, which skips the teaching page, nothing on screen gave the molar
- *   volume a gas question needs.
+ * - The reference card gave no molar volume: on a replay, which skips the
+ *   teaching page, nothing on screen gave what a gas question needs.
  */
 
 setup();
@@ -36,8 +35,8 @@ function start() {
   return render(<Level2 title={TITLES[2]} onBack={vi.fn()} onComplete={vi.fn()} initialProgress />);
 }
 
-/** Every worked solution's first line starts with this; the reference card does not. */
-const SOLUTION_HEADING = 'Einingagreining:';
+/** Every worked solution stands under this, and the reference card does not. */
+const SOLUTION_HEADING = 'Útreikningur';
 
 function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
@@ -50,12 +49,13 @@ describe('Stig 2 feedback', () => {
     check();
     expect(verdictText()).toContain('Rangt');
     expect(count(container.textContent ?? '', SOLUTION_HEADING)).toBe(0);
-    expect(verdictText()).not.toContain('Útreikningur:');
 
     retry();
     write('0,000002');
     check();
-    expect(verdictText()).toContain('Útreikningur:');
+    expect(verdictText()).toContain(SOLUTION_HEADING);
+    // The first problem of every run is one of mass: its line opens on the molar mass.
+    expect(verdictText()).toMatch(/Mólmassi \S+: [\d,]+ g\/mól/);
     expect(count(container.textContent ?? '', SOLUTION_HEADING)).toBe(1);
     // The reason is in the open: the panel's "Af hverju?" starts expanded.
     expect(verdictText()).toContain('Rétt svar er');
@@ -66,7 +66,7 @@ describe('Stig 2 feedback', () => {
     // Half a power of ten: the parser refuses it rather than grade the mantissa.
     write('3,5 × 10');
     check();
-    expect(entryAlert()).toMatch(/Ógilt gildi/);
+    expect(entryAlert()).toBe(UNREADABLE);
     expect(field().getAttribute('aria-invalid')).toBe('true');
     expect(verdict()).toBeNull();
 
@@ -87,22 +87,26 @@ describe('Stig 2 feedback', () => {
     expect(verdict()).toBeNull();
   });
 
-  it('suggests the notation the keyboard can type', () => {
-    expect(unreadableAnswerMessage('text')).toContain('2,5e20');
-    expect(unreadableAnswerMessage('decimal')).not.toContain('e24');
+  it('opens the periodic table, which four of its ten problems need', () => {
+    start();
+    fireEvent.click(screen.getByRole('button', { name: 'Lotukerfið' }));
+    expect(screen.getByRole('dialog', { name: 'Lotukerfið' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Loka lotukerfinu' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement?.textContent).toBe('Lotukerfið');
   });
 
-  it('keeps all four conversion factors beside the question', () => {
+  it('keeps the three conversion factors beside the question', () => {
     const { container } = start();
     const question = container.querySelector('#molmassi-l2-question');
     // In one column the card stands above the question, which is against the field.
     const card = question?.previousElementSibling;
-    expect(card?.querySelector('h2')?.textContent).toBe('Einingagreining — umreikningsstuðlar');
-    expect(card?.textContent).toContain('(1 mól / M g)');
-    expect(card?.textContent).toContain('(M g / 1 mól)');
-    expect(card?.textContent).toContain('(6,022×10²³ / 1 mól)');
-    expect(card?.textContent).toContain('mól → L af gasi við STP');
-    expect(card?.textContent).toContain('(22,4 L / 1 mól)');
+    expect(card?.querySelector('h2')?.textContent).toBe('Umreikningsstuðlar');
+    // In words: `(1 mól / M g)` read as magnesium.
+    expect(card?.textContent).toContain('mólmassi í g / 1 mól');
+    expect(card?.textContent).toContain('6,022 × 10²³ eindir / 1 mól');
+    // The molar volume never stands without its conditions.
+    expect(card?.textContent).toContain('gas við STP og mól22,4 L / 1 mól');
   });
 
   it('names the unit of the answer beside the field', () => {

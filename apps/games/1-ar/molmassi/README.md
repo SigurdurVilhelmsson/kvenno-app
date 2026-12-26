@@ -33,8 +33,9 @@ card, and the menu sends a student who has done neither Kanna nor Stig 1 to it.
 | 3    | Samþætt æfing    | Two-step problems from a fixed pool of 15: mass→particles, particles→mass, mass→moles of one element                                        | 8       |
 
 Stig 1 grades at an absolute tolerance by difficulty (0,5 / 1,0 / 2,0 g/mól); Stig 2 and 3 grade
-at 5 % relative. A periodic table with atomic masses is available in Stig 1 and 3 (the grey
-`Lotukerfið` button under the field); it is the student's route to the answer, so do not mask it.
+at 5 % relative, and each field says so beside its label (`Vikmörk: ±5 %`). A periodic table with
+atomic masses is available in all three levels (the grey `Lotukerfið` button under the field); it is
+the student's route to the answer, so do not mask it.
 
 **All three levels are on the shared standard since 2026-12-22** (`docs/game-ux-standard.md`): the
 menu is four `MenuCard`s, each level opens with `SectionBar`, practises on `usePracticeRun`,
@@ -43,7 +44,7 @@ means here:
 
 - **Two tries.** A wrong first answer gets a reason and `Reyna aftur` beside `Næsta`; a right
   second answer counts; a second wrong one prints the answer. The worked sum (Stig 1's breakdown,
-  Stig 2's `Útreikningur`, Stig 3's `Lausnarleiðin`) states the answer, so it comes only once the
+  Stig 2's line and Stig 3's steps, each headed `Útreikningur`) states the answer, so it comes only once the
   answer is out.
 - **The first-try reason is worked out from the number given and never prints the answer**
   (`src/utils/slips.ts`). Stig 1 reads the formula the wrong ways a student does (crystal water
@@ -61,8 +62,9 @@ means here:
 - **No field takes focus as a question opens**, so no keyboard covers the question before it is
   read: focus is on the prompt, after `Athuga` on the verdict, after `Reyna aftur` in the field.
   Enter in the field waits 400 ms after `Reyna aftur`, as `Athuga` does (`phone-scroll.test.tsx`).
-- **Stig 2's card of conversion factors has four lines**, the gas factor added: on a replay, which
-  skips the teaching page, nothing on screen gave 22,4 L/mól. In one column the card stands above
+- **Stig 2's card of conversion factors has three lines**, one for each relationship the teaching page
+  teaches, the gas factor among them: on a replay, which skips the teaching page, nothing on screen
+  gave 22,4 L/mól. In one column the card stands above
   the question, so the question is against the field when a phone's keyboard is up; on a laptop
   the question is read first.
 
@@ -116,10 +118,13 @@ parser could read a superscript back — Stig 2 graded `3,5 × 10²³` as 3,5, a
 scientific-notation branch was unreachable. Both now use `src/utils/parseAnswer.ts`, which accepts a
 decimal comma, superscripts and a trailing unit, and returns `null` rather than a mantissa when part
 of the number is not understood. Guarded by `parse-answer.test.ts`. All three answer fields are
-`type="text"`. Stig 1 sets `inputMode="decimal"`; Stig 3 does not; Stig 2 chooses per question
-(`answerInputMode` in `Level2.tsx`): the decimal keypad, except for the Avogadro-scale molecule and
-atom counts, which get the full keyboard and Stig 3's line on how to write `2,5e20`. Guarded by
-`phone-input.test.ts`.
+`type="text"` with the decimal keypad. **A count of particles is written in two fields** since the
+clarity review (2026-12-26), the digits and a power of ten after `× 10`, as Einingagreining writes a
+large number: the shared `WrittenNumberRow`. It was one field with the full keyboard and a line on
+how to write `2,5e20`, which is calculator shorthand and not how the game or the book writes a
+number. `parseCount` joins the two; it reads neither an empty first field nor a power that is not a
+whole number. Enter in the digits goes to the power while that is empty. Guarded by
+`phone-input.test.ts` and `notation-examples.test.tsx`.
 
 The full history of the Phase 3 harvest is in `HARVEST.md`; the rulings are in the repo's
 `CLAUDE.md` and `docs/README.md`.
@@ -138,6 +143,7 @@ src/components/Level2.tsx          intro + seven conversion types, each with its
 src/components/Level3.tsx          fixed two-step problem pool, each with its slips
 src/components/AnswerField.tsx     the one answer field of all three levels, and the grey tool button
 src/components/CalculationBreakdown.tsx  per-element breakdown shown once Stig 1's answer is out
+src/components/WorkedText.tsx       a worked line, each number in staðalform kept on one line
 src/components/PeriodicTable.tsx   the lookup table
 src/data/compounds.ts              29 compounds; molar mass derived, state at STP, dative and
                                    genitive name, ionic or molecular
@@ -145,7 +151,7 @@ src/data/atomWords.ts              the stem each element takes in `-atóm` (`sú
 src/data/elements.ts               atomic masses, with period, group and category
 src/data/index.ts                  empty
 src/utils/calculations.ts          breakdown generator, including hydrates
-src/utils/parseAnswer.ts           parseScientificAnswer
+src/utils/parseAnswer.ts           parseScientificAnswer, and parseCount for the two fields of a count
 src/utils/slips.ts                 what a first wrong answer is told: formula misreadings, slips
 src/__tests__/                     play.ts (how a test plays the game), breakdown-sums,
                                    compound-names, element-atoms, gas-volume, parse-answer,
@@ -153,10 +159,31 @@ src/__tests__/                     play.ts (how a test plays the game), breakdow
                                    level2-feedback, name-cases, notation-examples,
                                    periodic-table, wording, level3-varied-answers, kanna,
                                    kanna-screen, and from the move to the standard slips,
-                                   second-try, level-results, level-recorded, phone-scroll
+                                   second-try, level-results, level-recorded, phone-scroll,
+                                   and from the clarity review worked-lines
 HARVEST.md                         the 2026-08-27 harvest and the parser defect
 LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 that did not ship
 ```
+
+## The clarity review (2026-12-26)
+
+Every screen read as a student does who has met only what comes before it (the five questions in
+`docs/game-ux-standard.md`). What to keep when touching the game:
+
+- **A worked line follows from the numbers it prints.** Stig 3 printed
+  `2,499 mól × 6,022 × 10²³ = 1,51 × 10²⁴`, which a calculator makes 1,50, and one line in ten of
+  Stig 2's was off in its last figure, since it printed the molar mass to two decimals. Stig 2 prints
+  all three decimals now, `middleMoles` in `Level3.tsx` gives the middle step as many as the last one
+  needs, and a count is printed as the problem holds it (`1,2044 × 10²⁴`). `worked-lines.test.ts`
+  works every line out again from its own text.
+- **The periodic table's search works in the table**, where it only filtered the list: what does not
+  match is dimmed. `Tafla`/`Listi` and `Námundaður massi`/`Nákvæmur massi` are pairs of buttons that show
+  which one is in force. The elements of the compound asked about carry a dark ring, and a line says
+  so. Cl is 35,5 among the rounded masses, not 35.
+- **The molar mass of a hydrate** is said to be a salt with crystal water before it is asked for.
+- **`t.d. 18,02` is gone from Stig 1's field**: it was water's molar mass, an answer.
+- **Stig 2's three relationships are three factors**, in the same order and words on the teaching page
+  and on the card beside the question.
 
 ## The drawings (2026-12-26)
 

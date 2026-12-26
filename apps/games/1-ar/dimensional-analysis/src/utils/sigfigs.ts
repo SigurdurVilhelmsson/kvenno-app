@@ -236,17 +236,3 @@ export function readWritten(entry: ScientificEntry): { digits: string; value: nu
   );
   return Number.isFinite(value) ? { digits, value } : null;
 }
-
-/**
- * Flip the sign of a typed power of ten: `5` → `-5`, `-5` → `5`, empty → `-`.
- *
- * An iPhone's decimal keypad has no minus key, so a negative power could not be
- * typed at all without this. Same behaviour as `3-ar/jafnvaegisfasti`'s
- * `ScientificInput`; games do not import from each other. An explicit `+5`
- * flips to `-5`, not `-+5`, which `readWritten` could not read.
- */
-export function toggleSign(value: string): string {
-  const trimmed = value.trim();
-  if (trimmed.startsWith('-') || trimmed.startsWith('\u2212')) return trimmed.slice(1);
-  return `-${trimmed.replace(/^\+/, '')}`;
-}

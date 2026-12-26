@@ -40,8 +40,25 @@ export const onward = () => press('Áfram');
 export const begin = () => press('Byrja');
 export const button = (name: string | RegExp) => screen.queryByRole('button', { name });
 
-export const field = () => screen.getByRole<HTMLInputElement>('textbox');
+/** The answer field; for a count of particles, the first of its two, which holds the digits. */
+export const field = (): HTMLInputElement => {
+  const input = document.querySelector<HTMLInputElement>('input[id$="-answer"]');
+  if (!input) throw new Error('No answer field on screen');
+  return input;
+};
+/** The power of ten beside the digits, or null where the answer is one plain number. */
+export const power = () => screen.queryByRole<HTMLInputElement>('textbox', { name: 'Veldisvísir' });
 export const write = (text: string) => fireEvent.change(field(), { target: { value: text } });
+
+/**
+ * Fills the whole answer: the number, and the power beside it where the answer is a count. Enter
+ * in the digits goes to the power while that is empty, so a test of Enter fills both.
+ */
+export function writeBoth(digits: string, exponent = '5'): void {
+  write(digits);
+  const second = power();
+  if (second) fireEvent.change(second, { target: { value: exponent } });
+}
 
 /** A number as a student writes it, with the decimal comma, read exactly by every level. */
 export const written = (n: number) => String(Number(n.toPrecision(8))).replace('.', ',');

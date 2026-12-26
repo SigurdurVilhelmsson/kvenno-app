@@ -6,16 +6,15 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
+  WrittenNumberRow,
   usePracticeRun,
 } from '@shared/components';
 import {
-  DECIMAL_INPUT_PROPS,
   formatDecimal,
   useArmedSince,
   useIsWide,
   useScreenTop,
   type ScientificEntry,
-  isEnterPress,
 } from '@shared/utils';
 
 import {
@@ -28,7 +27,7 @@ import {
   type RoundItem,
 } from '../data/sigfig-items';
 import { dotReadAsDecimal, dotReadAsDecimalNote } from '../utils/grading';
-import { countSigFigs, readWritten, toggleSign } from '../utils/sigfigs';
+import { countSigFigs, readWritten } from '../utils/sigfigs';
 
 /**
  * Stig 0 — Markverðir stafir.
@@ -127,92 +126,6 @@ export function checkWritten(
     return Math.abs(shift - Math.round(shift)) < 1e-9 ? 'veldi' : 'gildi';
   }
   return countSigFigs(written.digits) === item.figures ? 'rett' : 'stafir';
-}
-
-/**
- * A written number as two fields: the digits, `× 10`, and a power of ten.
- *
- * Stig 3 uses this row too, for the one kind of item that asks for scientific
- * notation, so the game has one way of writing it and not two. Both fields
- * raise the decimal keypad; that keypad has no minus key on an iPhone, so the
- * `±` button flips the sign of the power. It shows only on a touch screen — a
- * desktop keyboard has a minus key.
- *
- * Neither field carries a numeric placeholder. Stig 0's old one, `t.d. 2,50`,
- * was the answer to its own third item.
- */
-export function WrittenNumberRow({
-  entry,
-  onChange,
-  disabled = false,
-  digitsLabel,
-  fieldClassName = 'rounded-lg border-2 border-warm-300 py-2 text-lg',
-  onEnter,
-  enterKeyHint,
-}: {
-  entry: ScientificEntry;
-  onChange: (patch: Partial<ScientificEntry>) => void;
-  disabled?: boolean;
-  /** The accessible name of the digits field. */
-  digitsLabel: string;
-  /** Border, padding and type size, so each level keeps its own look. */
-  fieldClassName?: string;
-  /** Enter in either field: send the answer (Stig 0) or move on to the next field (Stig 3). */
-  onEnter?: () => void;
-  /** The label on the phone keyboard's Enter key. */
-  enterKeyHint?: 'done' | 'next';
-}) {
-  const onKeyDown = onEnter
-    ? (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (!isEnterPress(e)) return;
-        e.preventDefault();
-        onEnter();
-      }
-    : undefined;
-  return (
-    <div className="flex w-full min-w-0 items-center gap-1.5 sm:w-auto sm:gap-2">
-      <input
-        {...DECIMAL_INPUT_PROPS}
-        value={entry.mantissa}
-        onChange={(e) => onChange({ mantissa: e.target.value })}
-        onKeyDown={onKeyDown}
-        enterKeyHint={enterKeyHint}
-        disabled={disabled}
-        autoComplete="off"
-        aria-label={digitsLabel}
-        className={`w-0 min-w-0 flex-1 px-3 sm:w-40 sm:flex-none ${fieldClassName}`}
-      />
-      {/* Grey until there is a power: a plainly written 1200 is not 1200 × 10. */}
-      <span
-        className={`shrink-0 whitespace-nowrap font-mono text-lg ${
-          entry.exponent.trim() === '' ? 'text-warm-400' : 'text-warm-800'
-        }`}
-      >
-        × 10
-      </span>
-      <input
-        {...DECIMAL_INPUT_PROPS}
-        value={entry.exponent}
-        onChange={(e) => onChange({ exponent: e.target.value })}
-        onKeyDown={onKeyDown}
-        enterKeyHint={enterKeyHint}
-        disabled={disabled}
-        autoComplete="off"
-        aria-label="Veldisvísir"
-        placeholder="veldi"
-        className={`w-14 shrink-0 px-1 text-center font-mono placeholder:text-sm sm:w-20 ${fieldClassName}`}
-      />
-      <button
-        type="button"
-        onClick={() => onChange({ exponent: toggleSign(entry.exponent) })}
-        disabled={disabled}
-        aria-label="Skipta um formerki á veldisvísi"
-        className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-warm-300 bg-white font-mono text-lg text-warm-700 disabled:opacity-60 pointer-coarse:inline-flex"
-      >
-        ±
-      </button>
-    </div>
-  );
 }
 
 /** Under the row: the power is optional, so a plainly written number is fine. */

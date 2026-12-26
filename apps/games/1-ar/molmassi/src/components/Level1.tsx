@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -66,19 +67,17 @@ export function getTolerance(difficulty: Compound['difficulty']): number {
 
 const TOTAL = 10;
 
-const DIFFICULTY_WORD: Record<Compound['difficulty'], string> = {
-  easy: 'Auðvelt',
-  medium: 'Miðlungs',
-  hard: 'Erfitt',
-};
-
-/** Shown when an answer cannot be read as a number; the example is the placeholder's. */
-export const UNREADABLE_ANSWER = 'Ógilt gildi. Skrifaðu tölu, t.d. 18,02';
+/** Shown when an answer cannot be read as a number. The example is no compound's molar mass. */
+export const UNREADABLE_ANSWER = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu tölu, t.d. 12,5';
 /** A molar mass of nothing or less is no answer to check: it is asked for again. */
-export const NOT_POSITIVE = 'Mólmassi er alltaf stærri en núll. Skrifaðu tölu, t.d. 18,02';
+export const NOT_POSITIVE = 'Mólmassi er alltaf stærri en núll.';
 
 /** The hint: masses to reckon with, for a student without the table open. */
-export const HINT = 'Algengir atómmassar: H≈1, C≈12, N≈14, O≈16, Na≈23, S≈32, Cl≈35,5, K≈39, Ca≈40';
+export const HINT =
+  'Námundaðir atómmassar: H 1, C 12, N 14, O 16, Na 23, S 32, Cl 35,5, K 39 og Ca 40. Hinir standa í lotukerfinu.';
+
+/** What the dot in a hydrate's formula is, for a student meeting one for the first time. */
+export const HYDRATE_NOTE = 'Punkturinn merkir að vatnssameindir (kristalvatn) fylgja saltinu.';
 
 /**
  * Font size for the formula headline. At text-5xl the hydrates are wider than a
@@ -94,6 +93,80 @@ export function formulaSizeClass(formula: string): string {
 
 const TEACH_BUTTON =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+
+interface TeachAtom {
+  symbol: string;
+  count: number;
+  mass: string;
+  product: string;
+}
+
+/** One worked molar mass on a teaching page. Both examples lay the same three steps out alike. */
+function TeachExample({
+  headingRef,
+  name,
+  formula,
+  intro,
+  atoms,
+  total,
+  children,
+}: {
+  headingRef: Ref<HTMLHeadingElement>;
+  name: string;
+  formula: string;
+  intro: string;
+  atoms: TeachAtom[];
+  total: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="bg-white rounded-xl shadow-lg p-6 space-y-4 animate-fade-in-up phone:p-4">
+      <h2 ref={headingRef} className="text-xl font-bold text-warm-800">
+        Dæmi: {name}, {formula}
+      </h2>
+      <p className="text-warm-700">{intro}</p>
+      <InfoBox>
+        <ol className="space-y-3 text-base">
+          <li>
+            <p className="font-semibold text-warm-800">Skref 1: Teldu atómin</p>
+            <p className="ml-4">
+              {atoms.map((atom, i) => (
+                <span key={atom.symbol}>
+                  {i > 0 && ' og '}
+                  <strong>
+                    {atom.count} {atom.symbol}
+                  </strong>
+                </span>
+              ))}
+            </p>
+          </li>
+          <li>
+            <p className="font-semibold text-warm-800">Skref 2: Flettu upp atómmassa</p>
+            {atoms.map((atom) => (
+              <p key={atom.symbol} className="ml-4 font-mono">
+                {atom.symbol}: {atom.mass} g/mól
+              </p>
+            ))}
+          </li>
+          <li>
+            <p className="font-semibold text-warm-800">Skref 3: Margfaldaðu og leggðu saman</p>
+            {atoms.map((atom) => (
+              <p key={atom.symbol} className="ml-4 font-mono">
+                {atom.symbol}: {atom.count} × {atom.mass}{' '}
+                <span className="whitespace-nowrap">= {atom.product} g/mól</span>
+              </p>
+            ))}
+          </li>
+        </ol>
+        <p className="mt-3 border-t border-warm-300 pt-3 text-base font-semibold text-warm-800">
+          Mólmassi {formula}: {atoms.map((atom) => atom.product).join(' + ')}{' '}
+          <span className="whitespace-nowrap">= {total} g/mól</span>
+        </p>
+      </InfoBox>
+      {children}
+    </div>
+  );
+}
 
 /**
  * Stig 1: three teaching pages, then ten molar masses
@@ -196,20 +269,17 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                 Hvað er mólmassi?
               </h2>
               <p className="text-warm-700">
-                <strong>Mólmassi (M)</strong> er massi eins móls af efni, mældur í g/mól. Hann segir
+                <strong>Mólmassi</strong> er massi eins móls af efni, mældur í g/mól. Hann segir
                 okkur hversu þungar 6,022 × 10²³ eindir (atóm eða sameindir) eru.
               </p>
-              <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                <p className="text-blue-800 font-mono text-center text-lg">
-                  M = Σ (fjöldi atóma × atómmassi)
+              <InfoBox kind="remember">
+                <p className="text-base">
+                  Mólmassi efnis er atómmassar allra atómanna í formúlunni, lagðir saman.
                 </p>
-                <p className="text-sm text-blue-600 text-center mt-1">
-                  Leggðu saman massa allra atóma í formúlunni
-                </p>
-              </div>
-              <p className="text-warm-600 text-sm">
-                Til dæmis: Vatn (H₂O) hefur 2 vetnisatóm og 1 súrefnisatóm. Mólmassi vatns er massi
-                þessara atóma samanlagður.
+              </InfoBox>
+              <p className="text-warm-700">
+                Atómmassarnir standa í lotukerfinu. Kolefni er til dæmis 12,01: eitt atóm vegur
+                12,01 amu (atómmassaeiningar) og eitt mól af kolefnisatómum vegur 12,01 g.
               </p>
               <button type="button" onClick={() => setTeachStep(1)} className={TEACH_BUTTON}>
                 Áfram
@@ -219,110 +289,45 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
 
           {/* Step 1: Walkthrough with H₂O */}
           {teachStep === 1 && (
-            <div className="bg-white rounded-xl shadow-lg p-6 space-y-4 animate-fade-in-up phone:p-4">
-              <h2 ref={stepHeadingRef} className="text-xl font-bold text-warm-800">
-                Dæmi: H₂O (Vatn)
-              </h2>
-              <p className="text-warm-700">Reiknum mólmassa vatns skref fyrir skref:</p>
-
-              <div className="bg-warm-50 p-4 rounded-lg space-y-3">
-                <div>
-                  <p className="font-semibold text-warm-800">Skref 1: Teldu atómin</p>
-                  <p className="text-warm-600 ml-4">
-                    H₂O hefur <strong>2 H</strong> og <strong>1 O</strong>
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-warm-800">Skref 2: Flettu upp atómmassa</p>
-                  <p className="text-warm-600 ml-4">
-                    <span className="whitespace-nowrap">H ≈ 1,008 g/mól</span> &bull;{' '}
-                    <span className="whitespace-nowrap">O ≈ 16,00 g/mól</span>
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-warm-800">
-                    Skref 3: Margfaldaðu og leggðu saman
-                  </p>
-                  <div className="ml-4 font-mono text-warm-700 space-y-1">
-                    <p>
-                      H: 2 × 1,008 <span className="whitespace-nowrap">= 2,016 g/mól</span>
-                    </p>
-                    <p>
-                      O: 1 × 16,00 <span className="whitespace-nowrap">= 16,00 g/mól</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-teal-50 border-2 border-teal-300 p-4 rounded-lg text-center">
-                <p className="text-sm text-teal-700 font-semibold">Heildarmólmassi:</p>
-                {/* The sum of the two terms shown, to the fewest decimals among
-                    them, as the CO₂ example below does. It said 18,015 — the
-                    total with O at 15,999, not the 16,00 this screen uses. */}
-                <p className="text-2xl font-bold text-teal-800">
-                  2,016 + 16,00 = <span className="text-3xl">18,02 g/mól</span>
-                </p>
-              </div>
-
+            <TeachExample
+              headingRef={stepHeadingRef}
+              name="vatn"
+              formula="H₂O"
+              intro="Reiknum mólmassa vatns skref fyrir skref."
+              atoms={[
+                { symbol: 'H', count: 2, mass: '1,008', product: '2,016' },
+                { symbol: 'O', count: 1, mass: '16,00', product: '16,00' },
+              ]}
+              // The sum of the two terms shown, to the fewest decimals among them, as the CO₂
+              // example does. It said 18,015: the total with O at 15,999, not the 16,00 shown.
+              total="18,02"
+            >
               <button type="button" onClick={() => setTeachStep(2)} className={TEACH_BUTTON}>
                 Áfram
               </button>
-            </div>
+            </TeachExample>
           )}
 
-          {/* Step 2: Second example — CO₂ */}
+          {/* Step 2: Second example, CO₂ */}
           {teachStep === 2 && (
-            <div className="bg-white rounded-xl shadow-lg p-6 space-y-4 animate-fade-in-up phone:p-4">
-              <h2 ref={stepHeadingRef} className="text-xl font-bold text-warm-800">
-                Dæmi: CO₂ (Koldíoxíð)
-              </h2>
+            <TeachExample
+              headingRef={stepHeadingRef}
+              name="koldíoxíð"
+              formula="CO₂"
+              intro="Eins með koldíoxíð, en hér eru O-atómin tvö."
+              atoms={[
+                { symbol: 'C', count: 1, mass: '12,01', product: '12,01' },
+                { symbol: 'O', count: 2, mass: '16,00', product: '32,00' },
+              ]}
+              total="44,01"
+            >
               <p className="text-warm-700">
-                Nú geturðu reynt sjálf/ur. CO₂ hefur 1 kolefnisatóm og 2 súrefnisatóm.
+                Nú reiknar þú mólmassa tíu efna. Lotukerfið opnast með hnappi undir svarinu.
               </p>
-
-              <div className="bg-warm-50 p-4 rounded-lg space-y-3">
-                <div>
-                  <p className="font-semibold text-warm-800">Skref 1: Teldu atómin</p>
-                  <p className="text-warm-600 ml-4">
-                    <strong>1 C</strong> og <strong>2 O</strong>
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-warm-800">Skref 2: Atómmassi</p>
-                  <p className="text-warm-600 ml-4">
-                    <span className="whitespace-nowrap">C ≈ 12,01 g/mól</span> &bull;{' '}
-                    <span className="whitespace-nowrap">O ≈ 16,00 g/mól</span>
-                  </p>
-                </div>
-                <div>
-                  <p className="font-semibold text-warm-800">Skref 3: Reiknaðu</p>
-                  <div className="ml-4 font-mono text-warm-700 space-y-1">
-                    <p>
-                      C: 1 × 12,01 <span className="whitespace-nowrap">= 12,01 g/mól</span>
-                    </p>
-                    <p>
-                      O: 2 × 16,00 <span className="whitespace-nowrap">= 32,00 g/mól</span>
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-teal-50 border-2 border-teal-300 p-4 rounded-lg text-center">
-                <p className="text-sm text-teal-700 font-semibold">Heildarmólmassi:</p>
-                <p className="text-2xl font-bold text-teal-800">
-                  12,01 + 32,00 = <span className="text-3xl">44,01 g/mól</span>
-                </p>
-              </div>
-
-              <div className="bg-blue-50 p-3 rounded-lg text-sm text-blue-800">
-                <strong>Aðferðin er alltaf sú sama:</strong> Telja → fletta upp → margfalda → leggja
-                saman.
-              </div>
-
               <button type="button" onClick={() => setPhase('practice')} className={TEACH_BUTTON}>
                 Byrja
               </button>
-            </div>
+            </TeachExample>
           )}
         </div>
       </div>
@@ -370,9 +375,9 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
             retryFocus={() => inputRef.current}
             prompt={
               <div className="space-y-3 phone:space-y-2">
-                <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 phone:py-2">
-                  <strong>Aðferð:</strong> Telja atóm → fletta upp atómmassa → margfalda → leggja
-                  saman
+                <p className="rounded-xl border border-warm-200 bg-warm-50 p-3 text-sm text-warm-700 phone:py-2">
+                  <strong>Aðferð:</strong> Teldu atómin, flettu upp atómmassa, margfaldaðu og leggðu
+                  saman.
                 </p>
                 <div
                   id="molmassi-compound"
@@ -394,10 +399,9 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                     {compound.formula}
                   </div>
                   <p className="text-warm-700">{compound.name}</p>
-                  {/* How close the answer must be. Grey: green and red are a verdict's. */}
-                  <span className="mt-2 inline-block rounded-full border border-warm-300 bg-white px-2 py-0.5 text-xs font-medium text-warm-700 phone:mt-1">
-                    {DIFFICULTY_WORD[compound.difficulty]} (±{formatDecimal(tolerance)} g/mól)
-                  </span>
+                  {compound.formula.includes('·') && (
+                    <p className="mt-1 text-xs text-warm-600">{HYDRATE_NOTE}</p>
+                  )}
                 </div>
               </div>
             }
@@ -405,6 +409,7 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
               <AnswerField
                 id="molmassi-l1-answer"
                 unit="g/mól"
+                tolerance={`±${formatDecimal(tolerance)} g/mól`}
                 value={input}
                 onChange={(value) => {
                   setInput(value);
@@ -412,8 +417,6 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                 }}
                 onEnter={afterRetry.guard(check)}
                 inputRef={inputRef}
-                inputMode="decimal"
-                placeholder="t.d. 18,02"
                 readOnly={answered}
                 alert={alert}
               >
@@ -476,6 +479,7 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
           }}
           showApproximate={true}
           highlightElements={compound.elements.map((e) => e.symbol)}
+          highlightLabel={compound.formula}
         />
       )}
     </div>

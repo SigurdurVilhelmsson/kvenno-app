@@ -213,9 +213,9 @@ export function Molvog({ onDone }: Props) {
       <LabBench
         task={
           <>
-            Þessi vog telur eins og vogin í búðinni: hún sýnir líka fjölda móla og fjölda einda í
-            því sem á henni er. <strong>Vigtaðu {ONE_MOLE} mól af tveimur efnum.</strong> Prófaðu
-            þig áfram.
+            Þessi vog telur eins og vogin í búðinni: hún sýnir líka fjölda móla og fjölda einda
+            (atóma eða sameinda) í því sem á henni er.{' '}
+            <strong>Vigtaðu {ONE_MOLE} mól af tveimur efnum.</strong> Prófaðu þig áfram.
           </>
         }
         apparatus={apparatus}

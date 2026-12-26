@@ -3087,7 +3087,7 @@ regluna sem Stig 3 dæmir þig á. Mundu tvennt: …`, with `Mundu` where it sai
       `Byrja upp á nýtt`, which the standard keeps for nothing.
 - [ ] **Stig 2, the right chain with a wrong number:** `Keðjan er rétt en lokagildið ekki. Reiknaðu
 það aftur.` After a second wrong try: `Rétt svar: 500 mg × (1 g / 1000 mg) = 0,5 g.`
-- [ ] **Stig 3's teaching page:** `Veldu leiðina með fæstum skrefum. Allar réttar leiðir gefa sama
+- [ ] **Stig 3's teaching page:** `Veldu leiðina með fæstum stuðlum. Allar réttar leiðir gefa sama
 svar, en í styttri leið er færra sem getur farið úrskeiðis.` It said that shorter routes give
       more precise results, which the level's own solutions contradict.
 - [ ] **Stig 3, the explanation box** (PR 281). Under it: `Þú mátt sleppa þessu. Enginn metur
@@ -3104,8 +3104,8 @@ stærð. Athugaðu hvort hver stuðull snýr rétt.` where the answer is off by 
       `Hér á svarið að vera heil tala.` where a whole number is asked, and otherwise `Farðu aftur
 yfir útreikninginn: hvaða einingar styttast út og hvaða eining verður eftir?`
 - [ ] **Stig 3, an efficiency item:** `Leiðin er sú stysta.` with `Reiknaðu lokagildið aftur.`;
-      `Gildið er rétt, en önnur leið notar færri skref.` with `Teldu skrefin í hverri leið.`;
-      `Önnur leið notar færri skref, og lokagildið er ekki rétt.` with `Teldu skrefin og reiknaðu
+      `Gildið er rétt, en önnur leið notar færri stuðla.` with `Teldu stuðlana í hverri leið.`;
+      `Önnur leið notar færri stuðla, og lokagildið er ekki rétt.` with `Teldu stuðlana og reiknaðu
 aftur.`
 - [ ] **Stig 3, a reverse item:** right, `Þessi leið gefur lokagildið.`; wrong, `Með þeirri leið
 verður talan …, en nemandinn endaði með …` with the number the chosen route gives and the
@@ -9062,7 +9062,7 @@ for confusion or misunderstanding? Is the interface consistent so everything "me
 each game?" He approved the plan the same day. The five questions and the table of what each word,
 colour, icon and sign means are in `docs/game-ux-standard.md`. One block here per game.
 
-**Which games are done:** Stilla efnajöfnur, Einingagreining, Lögmál Hess. The menus are done in all 26.
+**Which games are done:** Stilla efnajöfnur, Einingagreining, Lögmál Hess, Mólhugtakið. The menus are done in all 26.
 
 **The same in every game**
 
@@ -9190,6 +9190,36 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
 - [ ] **Kanna's last line:** `Verði hvarfið við stöðugan þrýsting, til dæmis í opnu glasi, heitir þessi varmi vermibreyting, ΔH. Á henni hefst Stig 1.`
 - [ ] **The menu:** `Lykilformúlur` in words, `Úr myndunarvermi: ΔH° = summa n·ΔH°f myndefna − summa n·ΔH°f hvarfefna, þar sem n er stuðull efnisins`
       (the old one left the coefficients out), and the paragraph under it.
+
+**Mólhugtakið (`1-ar/molmassi`)**, wording drafted by Claude
+
+- [ ] **A count of particles is written in two fields,** the digits and the power of ten, as in
+      Einingagreining. Under them: `Töluna 2,5 × 10²⁰ skrifar þú svona: 2,5 í fyrri reitinn og 20 í þann seinni.`
+      It was one field and `2,5e20`.
+- [ ] **Three worked lines in Stig 3 and one in ten in Stig 2 were off in the last figure** when worked
+      out from the numbers they print. They all add up now, and a test holds them to it.
+- [ ] **How close an answer must be** stands at every field: `Vikmörk: ±1 g/mól` in Stig 1, `Vikmörk: ±5 %`
+      in Stig 2 and 3, which said nothing.
+- [ ] **The menu:** `Lærðu um mólmassa, mól og tölu Avogadros`, and under `Af hverju mólmassi?`:
+      `Efnajafna segir hve margar sameindir hvarfast hver við aðra, en á tilraunastofunni eru efni vigtuð í grömmum. …`
+- [ ] **Stig 1's teaching pages** show the steps by name (`Skref 1: Teldu atómin`, `Skref 2: Flettu upp atómmassa`,
+      `Skref 3: Margfaldaðu og leggðu saman`). `Mundu`: `Mólmassi efnis er atómmassar allra atómanna í formúlunni, lagðir saman.`
+      Then: `Kolefni er til dæmis 12,01: eitt atóm vegur 12,01 amu (atómmassaeiningar) og eitt mól af kolefnisatómum vegur 12,01 g.`
+- [ ] **A hydrate:** `Punkturinn merkir að vatnssameindir (kristalvatn) fylgja saltinu.`
+- [ ] **Stig 2's teaching page** has three relationships, and the card beside each question the same
+      three as factors, with `Hverjum stuðli má snúa við: einingin sem á að hverfa fer í nefnara.` `Athugaðu`:
+      `Síðasta sambandið gildir aðeins um gas, og aðeins við STP. Það eru staðalaðstæður: 0 °C og 1 atm þrýstingur. …`
+- [ ] **Stig 3:** `Skrifaðu aðeins lokasvarið.` under each question. The steps are named for what is done
+      (`Skref 2: Breyttu grömmum í mól`), and the tags say the way: `Úr massa í sameindir`.
+- [ ] **The periodic table:** the search works in the table and not only in the list, the elements of the
+      compound asked about have a dark ring (`Dökkur rammi er um frumefnin í H₂O.`), and the foot says
+      `Talan undir tákninu er atómmassinn: massi eins atóms í amu og eins móls í g. Hér eru 42 frumefni af 118.`
+      Chlorine's rounded mass is 35,5 and not 35. Stig 2 has the table too.
+- [ ] **Kanna:** moles below one are given to three figures (`0,157 mól` of copper), since `0,16 mól` did
+      not agree with the count of atoms beside it.
+- [ ] **Einingagreining Stig 3, in the same change:** the length of a path is counted in `stuðlar` everywhere
+      (`Veldu leiðina með fæstum stuðlum.`, `Teldu stuðlana í hverri leið.`, `2 stuðlar`). The questions
+      said `stuðla` and the verdicts `skref`.
 
 ## D. Work that needs no ruling
 

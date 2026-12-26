@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
+import { toggleSign } from '@shared/components';
+
 import {
   countDecimalPlaces,
   countSigFigs,
@@ -7,7 +9,6 @@ import {
   readWritten,
   roundToSigFigs,
   sigFigsAfterMultiply,
-  toggleSign,
 } from '../utils/sigfigs';
 
 /**

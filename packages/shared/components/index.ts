@@ -85,6 +85,9 @@ export type { MoleculeViewerProps, MoleculeViewerGridProps } from './MoleculeVie
 // ScientificInput - an answer as a number and a power of ten (3-ar games)
 export { ScientificInput, toggleSign } from './ScientificInput';
 
+// WrittenNumberRow - the same with a power of ten that may be left empty (1-ar games)
+export { WrittenNumberRow } from './WrittenNumberRow';
+
 // FeedbackPanel - detailed feedback for game answers
 export { FeedbackPanel } from './FeedbackPanel';
 export type {

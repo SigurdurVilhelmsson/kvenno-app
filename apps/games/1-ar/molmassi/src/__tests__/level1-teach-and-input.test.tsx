@@ -59,9 +59,9 @@ describe('Stig 1 teaching pages', () => {
     expect(screen.getByRole('heading', { level: 1, name: TITLES[1] })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: 'Hvað er mólmassi?' })).toBeTruthy();
     onward();
-    expect(screen.getByRole('heading', { level: 2, name: 'Dæmi: H₂O (Vatn)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Dæmi: vatn, H₂O' })).toBeTruthy();
     onward();
-    expect(screen.getByRole('heading', { level: 2, name: 'Dæmi: CO₂ (Koldíoxíð)' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Dæmi: koldíoxíð, CO₂' })).toBeTruthy();
     expect(button('Áfram')).toBeNull();
     begin();
     expect(field()).toBeTruthy();
@@ -84,7 +84,7 @@ describe('Stig 1 answer field', () => {
 
     write('≈ 18');
     check();
-    expect(entryAlert()).toMatch(/Ógilt gildi\. Skrifaðu tölu/);
+    expect(entryAlert()).toMatch(/Þetta er ekki hægt að lesa sem tölu/);
     expect(field().getAttribute('aria-invalid')).toBe('true');
     // Nothing was graded.
     expect(verdict()).toBeNull();

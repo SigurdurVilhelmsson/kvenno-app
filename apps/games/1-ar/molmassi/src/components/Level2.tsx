@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 import {
   FeedbackPanel,
+  InfoBox,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -20,7 +21,9 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AnswerField } from './AnswerField';
+import { AnswerField, ToolButton } from './AnswerField';
+import { PeriodicTable } from './PeriodicTable';
+import { WorkedText } from './WorkedText';
 import { atomWord } from '../data/atomWords';
 import {
   AVOGADRO,
@@ -29,8 +32,19 @@ import {
   STP_LABEL,
   type Compound,
 } from '../data/compounds';
-import { parseScientificAnswer } from '../utils/parseAnswer';
-import { RELATIVE_TOLERANCE, conversionSlip, distinctSlips, type Slip } from '../utils/slips';
+import {
+  COUNT_HELP,
+  COUNT_UNREADABLE,
+  parseCount,
+  parseScientificAnswer,
+} from '../utils/parseAnswer';
+import {
+  RELATIVE_TOLERANCE,
+  TOLERANCE_TEXT,
+  conversionSlip,
+  distinctSlips,
+  type Slip,
+} from '../utils/slips';
 
 const TOTAL = 10;
 
@@ -61,7 +75,6 @@ export interface Problem {
   /** The unit the answer is in, named beside the field: `mól`, `g`, `L`, `sameindir`, `atóm`. */
   unit: string;
   questionText: string;
-  solutionFormula: string;
   solutionSteps: string;
   /** The numbers known mistakes make on this problem, and what each is told on a first try. */
   slips: Slip[];
@@ -106,13 +119,13 @@ export function answerLabel(problem: Problem): string {
 }
 
 /**
- * A molar mass as printed in a worked solution: two decimals, as the intro's
- * `18,02 g/mól` does. The value itself is summed from the atomic masses and
- * carries float noise (HCl is 36.458000000000006), which must not reach the
- * screen; the answer is still graded against the unrounded value.
+ * A molar mass as printed in a worked solution: the three decimals of the game's atomic masses,
+ * as in Stig 1 and 3. That is all of it, so the line gives the printed result on a calculator;
+ * with two decimals one line in ten was off in its last figure (`worked-lines.test.ts`). The sum
+ * itself carries float noise (HCl is 36.458000000000006), which must not reach the screen.
  */
 function fmtMolarMass(M: number): string {
-  return formatDecimal(M, 2);
+  return formatDecimal(M, 3);
 }
 
 function randRange(min: number, max: number, step: number): number {
@@ -203,8 +216,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(m)} g af ${label}?`,
-      solutionFormula: 'Einingagreining: g × (1 mól / g) → mól',
-      solutionSteps: `${formatDecimal(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${fmt(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
+      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(m)} g × (1 mól / ${fmtMolarMass(M)} g) = ${fmt(ans)} mól\nEiningin g styttist út og mól verður eftir.`,
     };
   }
   if (type === 'moles_to_mass') {
@@ -227,8 +239,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hvað vega ${formatDecimal(n)} mól af ${label} í grömmum?`,
-      solutionFormula: 'Einingagreining: mól × (g / 1 mól) → g',
-      solutionSteps: `${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${fmt(ans)} g\nEiningin mól styttist út og g verður eftir.`,
+      solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${fmt(ans)} g\nEiningin mól styttist út og g verður eftir.`,
     };
   }
   if (type === 'moles_to_particles') {
@@ -252,7 +263,6 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} mól af ${label}?`,
-      solutionFormula: `Einingagreining: mól × (${particles} / 1 mól) → ${particles}`,
       solutionSteps: `${formatDecimal(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${fmt(ans)} ${particles}\nEiningin mól styttist út.`,
     };
   }
@@ -293,11 +303,8 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${formatDecimal(n)} mól af ${label}?`,
-      // The first factor turns moles of compound into moles of the element, as
-      // the worked line below does. It used to put atoms over moles there too,
-      // which leaves atoms squared over moles once the second factor is applied.
-      solutionFormula: 'Einingagreining: mól × (mól af frumefninu / 1 mól) × (atóm / 1 mól) → atóm',
-      solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${formatDecimal(n)} mól × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól) = ${fmt(ans)} atóm\nEiningin mól styttist út tvisvar.`,
+      // Each `mól` says what it is a mole of, so that the two that cancel can be told apart.
+      solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${formatDecimal(n)} mól ${c.formula} × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól ${element.symbol}) = ${fmt(ans)} atóm\nEiningarnar mól ${c.formula} og mól ${element.symbol} styttast út.`,
     };
   }
 
@@ -327,8 +334,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
           },
         ]),
         questionText: `Hvaða rúmmál taka ${formatDecimal(n)} mól af ${label} við ${STP_LABEL}?`,
-        solutionFormula: 'Einingagreining: mól × (L / 1 mól) → L',
-        solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${fmt(ans)} L\nEiningin mól styttist út. Þetta gildir aðeins um gas — 22,4 L/mól segir ekkert um fast efni eða vökva.`,
+        solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${fmt(ans)} L\nEiningin mól styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
       };
     }
 
@@ -351,8 +357,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         },
       ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(volume)} L af ${label} við ${STP_LABEL}?`,
-      solutionFormula: 'Einingagreining: L × (1 mól / L) → mól',
-      solutionSteps: `${formatDecimal(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${fmt(ans)} mól\nEiningin L styttist út. Þetta gildir aðeins um gas.`,
+      solutionSteps: `${formatDecimal(volume)} L × (1 mól / ${formatDecimal(STANDARD_MOLAR_VOLUME)} L) = ${fmt(ans)} mól\nEiningin L styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
     };
   }
 
@@ -377,45 +382,35 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
       },
     ]),
     questionText: `Hversu mörg mól eru ${formatDecimal(coeff)} × 10²³ sameindir?`,
-    solutionFormula: 'Einingagreining: sameindir × (1 mól / sameindir) → mól',
     solutionSteps: `${formatDecimal(coeff)} × 10²³ sameindir × (1 mól / 6,022 × 10²³ sameindir) = ${fmt(ans)} mól\nEiningin sameindir styttist út.`,
   };
 }
 
 /**
- * The keyboard a phone should open for an answer. Molecule and atom counts are
- * Avogadro-scale, and a decimal keypad has no `e`, `×` or `^` to write them with,
- * so those questions get the full keyboard; everything else keeps the keypad.
- * `parseScientificAnswer` reads `2,5e20` and `2,5 x 10^20` alike.
+ * Is the answer a count of particles? Those are of the size of Avogadro's number and are written
+ * in two fields, the digits and a power of ten; every other answer is one plain number.
  */
-export function answerInputMode(correctAnswer: number): 'decimal' | 'text' {
-  return Math.abs(correctAnswer) >= 1e6 ? 'text' : 'decimal';
+export function isCount(correctAnswer: number): boolean {
+  return Math.abs(correctAnswer) >= 1e6;
 }
 
-/**
- * What to say when an answer cannot be read. The keyboard decides which: on the
- * full keyboard the likely slip is a half-written power of ten.
- *
- * The notation example is deliberately far below any count this level asks
- * for (the smallest is 0,1 mól, 6,0 × 10²²): an example that is an answer is
- * an answer leak, which is what Stig 3's `1,2e24` was.
- */
-export function unreadableAnswerMessage(mode: 'decimal' | 'text'): string {
-  return mode === 'text'
-    ? 'Ógilt gildi. Notaðu t.d. 2,5e20 eða 2,5 × 10^20'
-    : 'Ógilt gildi. Skrifaðu tölu, t.d. 2,5';
-}
+/** What is said of an answer in one field that cannot be read. */
+export const UNREADABLE = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu tölu, t.d. 2,5.';
 
 function withinTolerance(user: number, correct: number): boolean {
   if (correct === 0) return Math.abs(user) < 0.001;
   return Math.abs(user - correct) / Math.abs(correct) <= RELATIVE_TOLERANCE;
 }
 
+/** The three factors of the level, each written one way up: which way it goes is the student's. */
+const FACTORS = [
+  { between: 'g og mól', factor: 'mólmassi í g / 1 mól' },
+  { between: 'eindir og mól', factor: '6,022 × 10²³ eindir / 1 mól' },
+  { between: 'gas við STP og mól', factor: `${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól` },
+];
+
 /** Nothing this level asks for is zero or less: such an entry is asked for again. */
 export const NOT_POSITIVE = 'Svarið þarf að vera stærra en núll.';
-
-/** How to write a power of ten, under the field of an Avogadro-scale answer. */
-export const NOTATION_HELP = 'Hægt að nota vísisrithátt: 2,5e20, 2,5 × 10^20, eða venjulega tölu';
 
 /**
  * Stig 2: a teaching page, then ten conversions between grams, moles,
@@ -434,9 +429,12 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
   const run = usePracticeRun(TOTAL);
   const { index, answered, done } = run;
   const problem = problems[index];
-  const inputMode = answerInputMode(problem.correctAnswer);
+  const count = isCount(problem.correctAnswer);
 
   const [input, setInput] = useState('');
+  // The power of ten beside the digits, where the answer is a count of particles.
+  const [power, setPower] = useState('');
+  const [showPT, setShowPT] = useState(false);
   // The number the verdict on screen is about.
   const [given, setGiven] = useState<number | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
@@ -444,6 +442,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
 
   const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
+  const tableButtonRef = useRef<HTMLDivElement>(null);
 
   // The teaching page, the practice and the result each open at the top with
   // the heading focused, at every width.
@@ -474,10 +473,9 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
 
   const check = () => {
     if (answered || !input.trim()) return;
-    const value = parseScientificAnswer(input);
+    const value = count ? parseCount(input, power) : parseScientificAnswer(input);
     if (value === null) {
-      // Half a power of ten (`3,5 × 10`) is refused rather than graded as 3,5.
-      setAlert(unreadableAnswerMessage(inputMode));
+      setAlert(count ? COUNT_UNREADABLE : UNREADABLE);
       return;
     }
     if (value <= 0) {
@@ -491,6 +489,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
 
   const clearItem = () => {
     setInput('');
+    setPower('');
     setGiven(null);
     setAlert(null);
   };
@@ -504,82 +503,63 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
 
           <div className="bg-white rounded-xl shadow-lg p-6 space-y-5 phone:p-4 phone:space-y-4">
             {/* What is a mole? */}
-            <div>
-              <h2 className="text-xl font-bold text-warm-800 mb-2">Hvað er mól?</h2>
+            <div className="space-y-2">
+              <h2 className="text-xl font-bold text-warm-800">Hvað er mól?</h2>
               <p className="text-warm-700">
-                Eitt mól er 6,022 × 10²³ eindir — jafn margar og atóm í 12 g af kolefni-12. Þetta er{' '}
-                <strong>tala Avogadros</strong>.
+                Eitt mól er 6,022 × 10²³ eindir, jafn margar og atómin í 12 g af kolefni-12. Talan
+                heitir <strong>tala Avogadros</strong>.
+              </p>
+              <p className="text-warm-700">
+                Í vatni eru eindirnar sameindir. Í salti eru þær formúlueiningar: ein formúlueining
+                af NaCl er eitt Na⁺ og eitt Cl⁻.
               </p>
             </div>
 
             {/* Three key relationships */}
-            <div>
-              <h3 className="text-lg font-bold text-warm-800 mb-3">Fjögur lykilsambönd</h3>
-              <div className="space-y-3">
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                  <p className="font-mono text-blue-800 text-center">
-                    massi (g) ÷ mólmassi (g/mól) = fjöldi móla
-                  </p>
-                </div>
-                <div className="bg-purple-50 border border-purple-200 rounded-lg p-3">
-                  <p className="font-mono text-purple-800 text-center">
-                    fjöldi móla × 6,022 × 10²³ = fjöldi einda
-                  </p>
-                </div>
-                <div className="bg-teal-50 border border-teal-200 rounded-lg p-3">
-                  <p className="font-mono text-teal-800 text-center">
-                    fjöldi móla × {formatDecimal(STANDARD_MOLAR_VOLUME)} L/mól = rúmmál{' '}
-                    <strong>gass</strong>
-                  </p>
-                  <p className="text-xs text-teal-700 text-center mt-2">
-                    Aðeins við {STP_LABEL} — og aðeins fyrir gas. Eitt mól af hvaða gasi sem er
-                    tekur sama rúmmál, því sameindirnar eru svo langt hver frá annarri að stærð
-                    þeirra skiptir ekki máli. Eitt mól af salti eða vatni gerir það ekki.
-                  </p>
-                </div>
-                <div className="bg-warm-50 border border-warm-200 rounded-lg p-3 text-sm text-warm-700 text-center">
-                  Þetta er bara margföldun og deiling — sama einingagreining og í Stigi 1.
-                </div>
-              </div>
+            <div className="space-y-3">
+              <h3 className="text-lg font-bold text-warm-800">Þrjú lykilsambönd</h3>
+              <InfoBox>
+                <ul className="space-y-2 text-center font-mono text-warm-800">
+                  <li>massi (g) ÷ mólmassi (g/mól) = fjöldi móla</li>
+                  <li>fjöldi móla × 6,022 × 10²³ = fjöldi einda</li>
+                  <li>fjöldi móla × {formatDecimal(STANDARD_MOLAR_VOLUME)} L/mól = rúmmál gass</li>
+                </ul>
+              </InfoBox>
+              <InfoBox kind="watch">
+                <p>
+                  Síðasta sambandið gildir aðeins um gas, og aðeins við STP. Það eru staðalaðstæður:
+                  0 °C og 1 atm þrýstingur. Eitt mól af hvaða gasi sem er tekur þá sama rúmmál, því
+                  sameindirnar eru svo langt hver frá annarri að stærð þeirra skiptir ekki máli.
+                  Eitt mól af salti eða vatni gerir það ekki.
+                </p>
+              </InfoBox>
             </div>
 
             {/* How big Avogadro's number actually is. Harvested with the
                 problems: the level named the number and moved straight to
                 arithmetic with it, which teaches it as a symbol rather than a
                 quantity. */}
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <h3 className="font-bold text-amber-800 mb-2">Hversu stór er þessi tala?</h3>
-              <ul className="text-sm text-amber-900 space-y-2 list-disc list-inside">
+            <InfoBox heading="Hversu stór er tala Avogadros?" level={3}>
+              <ul className="list-disc space-y-2 pl-5">
                 <li>
-                  Ef þú teldir eina milljón atóma á sekúndu tæki það um{' '}
-                  <strong>19 milljarða ára</strong> að telja eitt mól — meira en aldur alheimsins.
+                  Ef þú teldir eina milljón atóma á sekúndu tæki það um 19 milljarða ára að telja
+                  eitt mól. Það er lengri tími en aldur alheimsins.
                 </li>
+                <li>Eitt mól af borðtenniskúlum myndi hylja alla jörðina í um 60 km þykku lagi.</li>
                 <li>
-                  Eitt mól af borðtenniskúlum myndi hylja alla jörðina í um{' '}
-                  <strong>60 km þykku lagi</strong>.
-                </li>
-                <li>
-                  Í einu glasi af vatni (250 mL) eru um <strong>8 × 10²⁴ sameindir</strong> — meira
-                  en tíu mól.
+                  Í einu glasi af vatni (250 mL) eru um 8 × 10²⁴ sameindir, eða meira en tíu mól.
                 </li>
               </ul>
-            </div>
+            </InfoBox>
 
-            {/* Worked example */}
-            <div className="bg-teal-50 border-2 border-teal-200 rounded-xl p-4">
-              <h3 className="font-bold text-teal-800 mb-2">Dæmi: Vatn (H₂O)</h3>
-              <p className="text-teal-700 text-sm mb-3">
-                Mólmassi vatns er 18,02 g/mól. Það þýðir að 18,02 g af vatni er nákvæmlega 1 mól.
+            {/* A worked conversion, set up as every worked line after an answer is. */}
+            <InfoBox heading="Dæmi: Hversu mörg mól eru í 9,01 g af vatni?" level={3}>
+              <p>Mólmassi H₂O: 18,02 g/mól</p>
+              <p className="my-1 font-mono text-warm-800">
+                9,01 g × (1 mól / 18,02 g) <span className="whitespace-nowrap">= 0,500 mól</span>
               </p>
-              <div className="bg-white rounded-lg p-3 space-y-2">
-                <p className="text-sm text-warm-700">
-                  <strong>Spurning:</strong> Hversu margar vatnssameindir eru í 1 móli?
-                </p>
-                <p className="font-mono text-warm-800 text-center text-sm">
-                  1 mól × 6,022 × 10²³ = 6,022 × 10²³ sameindir
-                </p>
-              </div>
-            </div>
+              <p>Einingin g styttist út og mól verður eftir.</p>
+            </InfoBox>
 
             <button
               type="button"
@@ -631,30 +611,18 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
   const factors = (
     <div className="rounded-xl border border-warm-200 bg-warm-50 p-3 phone:p-2">
       <h2 className="mb-2 text-center text-xs font-normal text-warm-600 phone:mb-1">
-        Einingagreining — umreikningsstuðlar
+        Umreikningsstuðlar
       </h2>
-      <div className="space-y-1 text-center font-mono text-sm text-warm-700">
-        <div>
-          g → mól: margfaldaðu með{' '}
-          <span className="whitespace-nowrap font-bold">(1 mól / M g)</span>
-        </div>
-        <div>
-          mól → g: margfaldaðu með{' '}
-          <span className="whitespace-nowrap font-bold">(M g / 1 mól)</span>
-        </div>
-        <div>
-          mól → sameindir: margfaldaðu með{' '}
-          <span className="whitespace-nowrap font-bold">(6,022×10²³ / 1 mól)</span>
-        </div>
-        <div>
-          mól → L af gasi við STP: margfaldaðu með{' '}
-          <span className="whitespace-nowrap font-bold">
-            ({formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól)
-          </span>
-        </div>
-      </div>
-      <p className="mt-2 text-center text-xs text-warm-600 phone:mt-1">
-        M = mólmassi (g/mól) — einingin sem á að hverfa fer í nefnara
+      <dl className="mx-auto grid w-fit grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1 text-sm text-warm-700 phone:gap-x-3 phone:text-xs">
+        {FACTORS.map(({ between, factor }) => (
+          <Fragment key={between}>
+            <dt>{between}</dt>
+            <dd className="whitespace-nowrap font-mono font-bold phone:font-sans">{factor}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      <p className="mt-2 text-balance text-center text-xs text-warm-600 phone:mt-1">
+        Hverjum stuðli má snúa við: einingin sem á að hverfa fer í nefnara.
       </p>
     </div>
   );
@@ -685,6 +653,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
               <AnswerField
                 id="molmassi-l2-answer"
                 unit={problem.unit}
+                tolerance={TOLERANCE_TEXT}
                 value={input}
                 onChange={(value) => {
                   setInput(value);
@@ -692,12 +661,26 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
                 }}
                 onEnter={afterRetry.guard(check)}
                 inputRef={inputRef}
-                inputMode={inputMode}
-                placeholder={inputMode === 'text' ? 't.d. 2,5e20' : ''}
+                power={
+                  count
+                    ? {
+                        value: power,
+                        onChange: (value) => {
+                          setPower(value);
+                          setAlert(null);
+                        },
+                      }
+                    : undefined
+                }
                 readOnly={answered}
                 alert={alert}
-                help={inputMode === 'text' ? NOTATION_HELP : undefined}
-              />
+                help={count ? COUNT_HELP : undefined}
+              >
+                {/* On every item, since knowing which one needs a molar mass is part of it. */}
+                <div ref={tableButtonRef}>
+                  <ToolButton onClick={() => setShowPT(true)}>Lotukerfið</ToolButton>
+                </div>
+              </AnswerField>
             }
             verdict={
               answered ? (
@@ -710,10 +693,11 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
                   {/* The worked line states the answer, so it comes with it. */}
                   {known && (
                     <VerdictDetail>
-                      <p className="mb-1 font-semibold">Útreikningur:</p>
-                      <p className="font-mono">{problem.solutionFormula}</p>
+                      <h2 className="mb-1 font-semibold">Útreikningur</h2>
                       {/* The steps end on a line of their own saying which unit cancels. */}
-                      <p className="whitespace-pre-line font-mono">{problem.solutionSteps}</p>
+                      <p className="whitespace-pre-line font-mono">
+                        <WorkedText text={problem.solutionSteps} />
+                      </p>
                     </VerdictDetail>
                   )}
                 </div>
@@ -738,6 +722,24 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
           />
         </div>
       </div>
+
+      {/* The table is the game's own tool: it opens over the page and closes
+          back to the button that opened it. */}
+      {showPT && (
+        <PeriodicTable
+          onClose={() => {
+            setShowPT(false);
+            tableButtonRef.current?.querySelector('button')?.focus();
+          }}
+          // One item asks about molecules of nothing in particular.
+          {...(problem.type === 'particles_to_moles'
+            ? {}
+            : {
+                highlightElements: problem.compound.elements.map((e) => e.symbol),
+                highlightLabel: problem.compound.formula,
+              })}
+        />
+      )}
     </div>
   );
 }

@@ -311,6 +311,11 @@ a line under the field and uses no try (`EntryAlert`). `Verdict`, `VerdictDetail
 `useRetryFocus` in `Practice/StepParts.tsx` are the parts a stepped item is built from, and
 `useColumns` says when the problem stands beside the step being worked.
 
+How close a typed number must be stands beside its label (`Vikmörk: ±5 %`). A worked answer under a
+verdict is a `VerdictDetail` headed `Útreikningur`, and each of its lines gives the printed result on
+a calculator: a middle result carries as many figures as the next line needs (`worked-lines.test.ts`
+in Mólhugtakið works every line out from its own text).
+
 An item that many answers fill (a recipe for an ordered buffer, in Stuðpúðasmíði) is tested by the
 game and not compared with a stored answer. The first wrong verdict says what the test of the
 student's own answer showed, and the answer printed after a second one is an example:
