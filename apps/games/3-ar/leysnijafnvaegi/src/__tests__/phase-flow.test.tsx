@@ -64,7 +64,7 @@ describe('each phase’s finish goes where it says', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
 
-    fireEvent.click(ui.getByRole('button', { name: /Kanna/ }));
+    fireEvent.click(ui.getByRole('button', { name: /1\. Kanna/ }));
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     expect(ui.getByRole('heading', { name: 'Skilja-skjár' })).toBeTruthy();
 

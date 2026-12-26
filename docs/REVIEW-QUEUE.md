@@ -9078,16 +9078,19 @@ colour, icon and sign means are in `docs/game-ux-standard.md`. One block here pe
       `Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju Cl₂ eru 2.` and
       `Teldu atómin beggja megin áður en þú breytir nokkrum stuðli.`
 - [ ] **The common mistakes** now take their example from the equation on the screen:
-      `Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: í 3CaO eru 3 Ca og 3 O.` and
+      `Allir stuðlarnir eru enn 1. Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: í 3CaO eru 3 Ca og 3 O.` and
       `O kemur fyrir í fleiri en einu efni sömu megin. Teldu atómin í þeim öllum, ekki bara í því sem þú ert að horfa á.`
 - [ ] **Frá lýsingu til jöfnu:** `Veldu öll hvarfefnin og öll myndefnin, hvert í réttum ham.` A wrong
-      pick says `þú valdir Mg í tvenns konar ham. Veldu þann sem lýsingin segir.`,
+      pick says `þú valdir Mg í tvenns konar ham. Veldu þann ham sem lýsingin segir.`,
       `að minnsta kosti ein formúla á ekki við` or `þig vantar efni sem lýsingin nefnir`.
 - [ ] **Jafna og mynd,** after the second wrong try: `Þú valdir …` or `Myndin sem þú valdir sýnir …`,
       with the reason the first try had.
 - [ ] **Tegundir efnahvarfa:** `Mörg efnahvörf falla í fáeina flokka, og sum í fleiri en einn.`
 - [ ] **Vetnistilraunin, a line under each picture** (`CAPTION` in `data/vetnisbekkur.ts`):
-      `Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.` and nine like it.
+      `Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.`,
+      `Glas B er fullt af vetni. Droparnir á glerinu eru vatn.` and eight like them.
+- [ ] **The atoms in a frame** stand with the one that holds the others in the middle: H O H, O C O,
+      H O O H. They stood H H O, which reads as two bonded H.
 - [ ] **Kanna:** `heilum sameindum` where it said `heilum einingum`.
 
 ## D. Work that needs no ruling

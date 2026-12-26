@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 import { LEVEL1_CONFIG, LEVEL2_CONFIG, LEVEL3_CONFIG } from '../components/levelConfigs';
+import { atomsInFrame } from '../components/MoleculeTray';
 import { REACTIONS, type Reaction } from '../data/reactions';
 import { checkBalance, coefficientsAreReduced } from '../utils/balanceChecker';
 import { NOT_REDUCED, balancedReason } from '../utils/balanceWords';
@@ -169,5 +170,25 @@ describe('the game states the rule it now enforces', () => {
   it('says why an equation balanced as it stands is right', () => {
     expect(balancedReason([1, 1, 1])).toMatch(/allir stuðlar séu 1/);
     expect(balancedReason([2, 1, 2])).toBe('Efnajafnan er stillt.');
+  });
+});
+
+describe('the atoms in a frame', () => {
+  it.each([
+    [{ H: 2, O: 1 }, 'H O H'],
+    [{ C: 1, O: 2 }, 'O C O'],
+    [{ H: 2, O: 2 }, 'H O O H'],
+    [{ N: 1, H: 3 }, 'H N H H'],
+    [{ C: 1, H: 4 }, 'H H C H H'],
+    [{ C: 2, H: 4 }, 'H H C C H H'],
+    // An element, a pair, a salt and a unit of three elements stand as the formula is written.
+    [{ O: 2 }, 'O O'],
+    [{ H: 1, Cl: 1 }, 'H Cl'],
+    [{ C: 1, O: 1 }, 'C O'],
+    [{ Fe: 2, O: 3 }, 'Fe Fe O O O'],
+    [{ Li: 1, O: 1, H: 1 }, 'Li O H'],
+  ] as [Record<string, number>, string][])('%o stands as %s', (elements, row) => {
+    // Neighbours in a row are read as bonded: H H O said that the two H were.
+    expect(atomsInFrame({ elements }).join(' ')).toBe(row);
   });
 });

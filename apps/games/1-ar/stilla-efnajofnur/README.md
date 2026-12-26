@@ -277,6 +277,8 @@ code. No control was dead. What changed:
 - **Vetnistilraunin** says under each picture what stands in glas A and glas B, prints the key to
   (s), (l), (g) and (aq) under the Mæliblað, and marks the line being written.
 - **Jafna og mynd** keeps the student's own misreading in the verdict after the second try.
+- **The atoms in a frame** stand with the one that holds the others in the middle (`atomsInFrame`):
+  H O H and not H H O, which a reader took for two bonded H.
 
 New wording is listed in `docs/REVIEW-QUEUE.md` C84.
 

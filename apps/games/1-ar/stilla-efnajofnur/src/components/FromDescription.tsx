@@ -78,10 +78,12 @@ export function judgePick(
       return `${word} eru rétt efni, en hamur ${formulaOf(off)} passar ekki við lýsinguna. Lestu aftur hvort það er fast, fljótandi, gas eða leyst í vatni.`;
     }
     const again = `Lestu aftur hvað ${side === 'reactants' ? 'hvarfast' : 'myndast'}.`;
-    // One substance picked in two states: the count is off, but no substance is.
-    const twice = chosenFormulas.find((f, i) => chosenFormulas.indexOf(f) !== i);
-    if (twice) {
-      return `${word} passa ekki við lýsinguna: þú valdir ${twice} í tvenns konar ham. Veldu þann sem lýsingin segir.`;
+    // A substance picked in two states: the count is off, but no substance is. Every one is
+    // named, since one left out would read as right.
+    const twice = chosenFormulas.filter((f, i) => chosenFormulas.indexOf(f) !== i);
+    if (twice.length > 0) {
+      const which = twice.length > 1 ? `bæði ${twice.join(' og ')}` : twice[0];
+      return `${word} passa ekki við lýsinguna: þú valdir ${which} í tvenns konar ham. Veldu þann ham sem lýsingin segir.`;
     }
     const wrongFormula = chosenFormulas.some((f) => !rightFormulas.has(f));
     const slip = wrongFormula

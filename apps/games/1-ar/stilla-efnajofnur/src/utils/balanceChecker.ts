@@ -201,10 +201,9 @@ export function diagnoseMisconception(
   // that you fix an equation by editing the formulas, so say what a coefficient
   // does before anything else.
   if (allCoeffs.every((c) => c === 1)) {
-    return `Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: ${multipliedExample([
-      ...products,
-      ...reactants,
-    ])}. Lágstöfunum (litlu tölunum) má aldrei breyta: þeir segja hvaða efni þetta er.`;
+    return `Allir stuðlarnir eru enn 1. Stuðull margfaldar öll atóm í efninu sem hann stendur framan við: ${multipliedExample(
+      [...products, ...reactants]
+    )}. Lágstöfunum (litlu tölunum) má aldrei breyta: þeir segja hvaða efni þetta er.`;
   }
 
   // Only one side has been touched, and the untouched side does need a

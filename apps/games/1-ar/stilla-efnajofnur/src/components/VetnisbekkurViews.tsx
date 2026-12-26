@@ -289,7 +289,7 @@ export function TubeView({ name, wet = false, match = false, fog = false, label 
               opacity={0.75}
             />
           )}
-          {(wet || fog) && <Drops />}
+          {wet && <Drops />}
         </Vessel>
         <text x={60} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
           {name}

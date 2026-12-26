@@ -16503,12 +16503,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // Nothing is moved yet: the foot says what is left to try, and has no button.
       name: 'Kanna — opnað',
-      steps: [{ clickRole: ['button', 'Kanna'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', '1. Kanna'] }, { wait: 300 }],
     },
     {
       name: 'Kanna — sleðinn færður',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', '1. Kanna'] },
         { fill: ['input[type=range]', '3'] },
         { wait: 300 },
       ],
@@ -16516,7 +16516,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — Mn(OH)₂ í mestu samjón',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', '1. Kanna'] },
         { clickRole: ['button', 'Mn(OH)₂'] },
         { fill: ['input[type=range]', '5'] },
         { wait: 300 },
@@ -16525,7 +16525,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Valmynd — Kanna lokið',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', '1. Kanna'] },
         { fill: ['input[type=range]', '3'] },
         WAIT_GUARD,
         // "Áfram" opens Skilja; the menu is one step back, by the bar.
@@ -16730,7 +16730,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna — salt valið',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      steps: [{ clickRole: ['button', '1. Kanna'] }],
       loop: {
         prompt: { css: 'main h2' },
         // Picking a salt brings its card on screen with the list, and focus to

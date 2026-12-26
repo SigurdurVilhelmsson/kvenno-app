@@ -98,6 +98,12 @@ describe('judging the picked substances', () => {
     const twice = judgePick(r, { reactants, products: set('NaOH(s)', 'NaOH(aq)', 'H₂(g)') })!;
     expect(twice).toMatch(/þú valdir NaOH í tvenns konar ham/);
     expect(twice).not.toMatch(/\((s|aq)\)/);
+    // Each such substance is named: one left out would read as right.
+    const both = judgePick(r, {
+      reactants,
+      products: set('NaOH(s)', 'NaOH(aq)', 'H₂(g)', 'H₂(aq)'),
+    });
+    expect(both).toMatch(/þú valdir bæði NaOH og H₂ í tvenns konar ham/);
     const missing = judgePick(r, { reactants, products: set('NaOH(aq)') })!;
     expect(missing).toMatch(/þig vantar efni/);
     expect(missing).not.toContain('H₂');

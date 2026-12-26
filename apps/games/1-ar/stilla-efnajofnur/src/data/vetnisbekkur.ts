@@ -440,9 +440,9 @@ export const CAPTION: Partial<Record<Stage, string>> = {
   fizz: 'Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.',
   less: 'Glas A: magnesíum í saltsýru. Glas B: gas efst, vatn neðst.',
   full: 'Glas A: magnesíum í saltsýru. Glas B: gas.',
-  lifted: 'Glas B er fullt af vetni og blautt að innan.',
-  burnt: 'Glas B er blautt að innan.',
-  pair: 'Glas C er þurrt. Glas B er fullt af vetni og blautt að innan.',
+  lifted: 'Glas B er fullt af vetni. Droparnir á glerinu eru vatn.',
+  burnt: 'Droparnir á glerinu eru vatn.',
+  pair: 'Glas C er þurrt. Glas B er fullt af vetni og með vatnsdropa á glerinu.',
   fog: 'Móða er innan á glasi C.',
 };
 

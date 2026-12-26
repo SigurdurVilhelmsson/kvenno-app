@@ -62,7 +62,7 @@ describe('the opening search on the menu', () => {
     const { container, card, text } = open();
     expect(container.querySelector('button.game-card')).toBe(card());
     expect(card()?.textContent).toContain(TITLE);
-    expect(card()?.textContent).toContain('Æfing');
+    expect(card()?.textContent).toContain('Kanna');
     expect(text().indexOf(TITLE)).toBeLessThan(text().indexOf('Nærmynd'));
   });
 
