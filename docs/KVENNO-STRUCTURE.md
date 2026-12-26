@@ -48,7 +48,7 @@ Deployment is handled by the unified monorepo build system:
 
 ```bash
 pnpm build          # Build everything to dist/
-./scripts/deploy.sh # rsync to server + restart backend
+./scripts/deploy.sh # Newest main, install, build, rsync to server + restart backend
 ```
 
 The build script (`scripts/build-all.mjs`) handles multi-path builds automatically:
@@ -564,7 +564,7 @@ sudo journalctl -u kvenno-backend -f
 sudo journalctl -u kvenno-backend -n 100
 
 # Update backend code — do NOT edit on the server.
-# Edit server/src/index.ts locally, then:  ./scripts/deploy.sh  (it runs pnpm build first)
+# Edit server/src/ locally, merge it to main, then:  ./scripts/deploy.sh  (it gets main and builds)
 # (deploy.sh rsyncs a compiled bundle to /opt/kvenno-server and restarts the service)
 ```
 
@@ -825,7 +825,7 @@ kvenno-app/
 ### Deployment Workflow
 
 ```bash
-# Build everything and deploy to production (pnpm build, rsync, restart backend)
+# Deploy the newest main to production (pull, pnpm install, pnpm build, rsync, restart backend)
 ./scripts/deploy.sh
 ```
 

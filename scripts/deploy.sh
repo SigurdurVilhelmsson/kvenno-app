@@ -2,14 +2,17 @@
 #
 # Deploy kvenno.app to production server
 #
-# Usage: ./scripts/deploy.sh [--dry-run]
+# Usage: ./scripts/deploy.sh [--dry-run] [--as-is]
+#
+#   --dry-run  build, and show what would be copied; nothing on the server changes
+#   --as-is    ship this checkout as it stands, without getting the newest main first
 #
 # Prerequisites:
 #   - SSH access to server (siggi@server)
-#   - dependencies installed (pnpm install)
+#   - pnpm
 #
-# It builds first (pnpm build), so what ships is always the checkout you run it
-# from. Pull before deploying.
+# It gets the newest main from GitHub, installs the packages and builds, in that
+# order, so what ships is main as it is on GitHub. No pull or pnpm install first.
 
 set -euo pipefail
 
@@ -23,14 +26,88 @@ DIST_DIR="$ROOT_DIR/dist"
 SERVER_DIR="$ROOT_DIR/server"
 
 DRY_RUN=""
-if [[ "${1:-}" == "--dry-run" ]]; then
-  DRY_RUN="--dry-run"
-  echo "🔍 DRY RUN MODE - no changes will be made"
+AS_IS=""
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN="--dry-run" ;;
+    --as-is) AS_IS="yes" ;;
+    *)
+      # A mistyped --dry-run must not become a real deploy.
+      echo "❌ Unknown option: $arg"
+      echo "   Usage: ./scripts/deploy.sh [--dry-run] [--as-is]"
+      exit 2
+      ;;
+  esac
+done
+
+if [ -n "$DRY_RUN" ]; then
+  echo "🔍 DRY RUN MODE - nothing on the server will change"
 fi
 
-echo "🚀 Deploying kvenno.app at $(git -C "$ROOT_DIR" log -1 --format='%h %s')"
+# Step 0: Get the newest main.
+# The script used to ship whatever was checked out. On 2026-12-26 a deploy from
+# a checkout nobody had pulled put the previous day's version up again: it
+# built, passed the health check and said it was complete.
+#
+# Everything here refuses rather than repairs. Switching branch, stashing or
+# dropping a commit is for the person whose work it is, and --as-is ships the
+# checkout as it stands when that is what they want.
+if [ -n "$AS_IS" ]; then
+  echo "⚠️  --as-is: shipping this checkout as it stands, without getting the newest main."
+else
+  BRANCH="$(git -C "$ROOT_DIR" symbolic-ref --short -q HEAD || echo "no branch")"
+  if [ "$BRANCH" != "main" ]; then
+    echo "❌ This checkout is on $BRANCH, not main. Nothing was deployed."
+    echo "   Run 'git switch main' first, or use --as-is to ship it as it stands."
+    exit 1
+  fi
 
-# Step 0: Build the static site (dist/) and the backend (server/dist/).
+  CHANGED="$(git -C "$ROOT_DIR" status --porcelain --untracked-files=no)"
+  if [ -n "$CHANGED" ]; then
+    echo "❌ This checkout has changes that are not committed. Nothing was deployed."
+    echo "$CHANGED"
+    echo "   Commit them, put them aside with 'git stash', or use --as-is to ship them."
+    exit 1
+  fi
+
+  echo "⬇️  Getting the newest main from GitHub..."
+  BEFORE="$(git -C "$ROOT_DIR" rev-parse HEAD)"
+  # fetch and merge, not pull: a pull.rebase setting cannot change what this does.
+  if ! git -C "$ROOT_DIR" fetch origin main; then
+    echo "❌ Could not reach GitHub. Nothing was deployed."
+    exit 1
+  fi
+  NEWEST="$(git -C "$ROOT_DIR" rev-parse FETCH_HEAD)"
+  UNPUSHED="$(git -C "$ROOT_DIR" log --oneline "$NEWEST..HEAD")"
+  if [ -n "$UNPUSHED" ]; then
+    echo "❌ This checkout has commits that are not in main on GitHub. Nothing was deployed."
+    echo "$UNPUSHED"
+    echo "   Push them through a pull request, or use --as-is to ship them."
+    exit 1
+  fi
+  if ! git -C "$ROOT_DIR" merge --ff-only --no-stat "$NEWEST"; then
+    echo "❌ Could not bring this checkout up to main. Nothing was deployed."
+    exit 1
+  fi
+
+  # What was fetched may have changed this script, so hand over to the copy that
+  # is on disk now. It finds nothing new to fetch and goes on from here.
+  if [ "$BEFORE" != "$NEWEST" ]; then
+    exec "$BASH" "$SCRIPT_DIR/deploy.sh" "$@"
+  fi
+fi
+
+COMMIT="$(git -C "$ROOT_DIR" log -1 --format='%h %s')"
+echo ""
+echo "🚀 Deploying kvenno.app at $COMMIT"
+
+# Step 1: Install the packages the lockfile names. --frozen-lockfile, so an
+# install never rewrites the lockfile and ships versions CI has not tested.
+echo ""
+echo "📥 Installing packages (pnpm install)..."
+(cd "$ROOT_DIR" && pnpm install --frozen-lockfile)
+
+# Step 2: Build the static site (dist/) and the backend (server/dist/).
 # Deploying used to ship whatever an earlier `pnpm build` had left behind. On
 # 2026-10-06 a deploy without one shipped the previous backend, and the health
 # check below passed against it, so the fix it carried never went live.
@@ -43,7 +120,7 @@ if [ ! -d "$DIST_DIR" ]; then
   exit 1
 fi
 
-# Step 1: Build and validate the backend bundle — before anything is shipped.
+# Step 3: Build and validate the backend bundle — before anything is shipped.
 # Nothing reaches the server until we know both halves are deployable;
 # otherwise a bad backend leaves the site on a new frontend against an old API.
 #
@@ -75,7 +152,7 @@ if [ ! -f "$BUNDLE_DIR/dist/index.js" ]; then
   exit 1
 fi
 
-# Step 2: Deploy frontend
+# Step 4: Deploy frontend
 #
 # $WEB_ROOT must be owned by the deploying user with group www-data, set up
 # once with:
@@ -97,14 +174,14 @@ rsync -avz --delete ${DRY_RUN:+"$DRY_RUN"} \
   --exclude='node_modules' \
   "$DIST_DIR/" "$SERVER:$WEB_ROOT/"
 
-# Step 3: Deploy backend
+# Step 5: Deploy backend
 echo ""
 echo "⚙️  Deploying backend to $BACKEND_DIR..."
 rsync -avz --delete ${DRY_RUN:+"$DRY_RUN"} \
   --exclude='.env' \
   "$BUNDLE_DIR/" "$SERVER:$BACKEND_DIR/"
 
-# Step 4: Restart backend
+# Step 6: Restart backend
 if [ -z "$DRY_RUN" ]; then
   echo ""
   echo "🔄 Restarting backend..."
@@ -139,7 +216,7 @@ if [ -z "$DRY_RUN" ]; then
   echo "   ✅ Backend healthy (HTTP 200)"
 
   echo ""
-  echo "✅ Deployment complete!"
+  echo "✅ Deployment complete: $COMMIT"
   echo "   Frontend: https://kvenno.app/"
   echo "   Backend:  http://127.0.0.1:$BACKEND_PORT/health"
 else

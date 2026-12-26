@@ -111,6 +111,22 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
   - **Not seen:** the host itself, so not `journalctl -u kvenno-backend` and not what lies under
     `/opt/kvenno-server`. A request from outside cannot show them.
 
+- [x] **The 2026-12-26 deploy, checked from outside the same night** (the PR carrying this entry).
+      Siggi ran `deploy.sh` twice. The first, at 01:03, shipped `ebd8c3e` again, since the checkout
+      had not been pulled; the second, at 01:31, shipped `main` at `2be891d` (PR #322). From this
+      entry's PR on, `deploy.sh` gets `main` and installs the packages itself.
+  - **The site is that build.** All 933 files of a fresh build of `2be891d` answer 200 on
+    kvenno.app. 821 are the same byte for byte, and the other 112, the PDFs under
+    `islenskubraut/spjold/`, hold the same content. The 38 files only the build before had answer 404.
+  - **The backend is the new one:** `/api/process-document`, removed in PR #304, answers 404, and
+    `/api/lab-reports/assess` still answers 503, as intended (D4). Its bundle is installed from the
+    lockfile, so it carries helmet 9 (PR #313), though a request from outside cannot show that.
+  - **In a browser:** the same thirteen pages open with no console error, both lab-reports pages
+    show the pause text, and a 3D view in VSEPR-rúmfræði loads.
+  - **nginx:** `server/nginx-site.conf` has two parts that are not live and need the hand install:
+    the 12 MB limit on `/api/` (C64) and the site's CSP without `cdnjs.cloudflare.com` (PR #304).
+    Neither matters before lab reports opens.
+
 - [x] **Node on the host is 26.15.1** (Siggi, 2026-12-25: `/usr/bin/node --version`, the binary
       `kvenno-backend.service` runs). That is the newest 26, with December's security fixes, and 26
       is supported until April 2029. A plain `node -v` in a login shell there answers 22.22.2, an

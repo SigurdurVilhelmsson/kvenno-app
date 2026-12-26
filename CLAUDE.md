@@ -97,7 +97,7 @@ pnpm test:e2e             # Playwright E2E (incl. the Three.js lazy-load guard)
 pnpm check-all            # type-check + lint + format:check — all three pass (2026-09-19).
                           #   The long-standing format:check backlog is cleared; keep it that way
                           #   by running `pnpm format` before committing.
-./scripts/deploy.sh       # Deploy to production server
+./scripts/deploy.sh       # Get the newest main, install, build and deploy to production
 ```
 
 ## Design System
@@ -1296,11 +1296,16 @@ the teachers' review goes through the review pages only**, so the workbook stays
 ### Deployment
 
 ```bash
-./scripts/deploy.sh        # pnpm build, then rsync to server + restart backend
+./scripts/deploy.sh            # newest main, pnpm install, pnpm build, rsync, restart backend
+./scripts/deploy.sh --dry-run  # the same up to the build, then only shows what would be copied
+./scripts/deploy.sh --as-is    # ships this checkout as it stands, without getting main
 ```
 
-`deploy.sh` runs `pnpm build` itself (since 2026-10-06), so what ships is always the checkout it
-runs from — pull first.
+`deploy.sh` gets the newest main, runs `pnpm install` and `pnpm build` itself, so there is nothing to
+do first (since 2026-12-26, when a deploy from a checkout nobody had pulled put the day before's
+version up again). It refuses a checkout that is on another branch, has uncommitted changes or
+holds a commit that is not in main on GitHub; `--as-is` ships such a checkout on purpose.
+`scripts/__tests__/deploy.test.ts` runs the script with stand-ins for `pnpm`, `rsync` and `ssh`.
 
 `deploy.sh` runs on a dev machine and pushes over SSH. It does **not** install
 `server/nginx-site.conf`: copy that to the server and run `sudo nginx -t && sudo systemctl reload nginx`
