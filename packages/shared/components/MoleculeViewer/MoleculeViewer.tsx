@@ -1,8 +1,8 @@
 /**
  * MoleculeViewer - A standardized wrapper for displaying molecules
  *
- * Provides a consistent dark background for optimal visibility of all atom types,
- * especially hydrogen (white/light gray) and carbon.
+ * The ground is light, as under every drawing (docs/drawing-style.md): the atoms are shaded
+ * and outlined, so a white hydrogen shows on it.
  *
  * Usage:
  * ```tsx
@@ -40,15 +40,15 @@ export function MoleculeViewer({
 
   // Variant-specific styling
   const variantStyles = {
-    default: 'bg-slate-900 rounded-xl p-4',
-    compact: 'bg-slate-900 rounded-lg p-2',
-    card: 'bg-slate-900 rounded-xl p-6 shadow-lg border border-slate-700',
+    default: 'bg-white border border-warm-200 rounded-xl p-4',
+    compact: 'bg-white border border-warm-200 rounded-lg p-2',
+    card: 'bg-white border border-warm-200 rounded-xl p-6 shadow-lg',
   };
 
   const labelStyles = {
-    default: 'text-slate-200 text-sm font-medium',
-    compact: 'text-slate-300 text-xs',
-    card: 'text-white text-lg font-semibold',
+    default: 'text-warm-800 text-sm font-medium',
+    compact: 'text-warm-700 text-xs',
+    card: 'text-warm-900 text-lg font-semibold',
   };
 
   return (

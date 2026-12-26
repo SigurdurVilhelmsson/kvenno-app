@@ -1,13 +1,23 @@
 import { useMemo, useState } from 'react';
 
-import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
+import {
+  Ball,
+  PredictionStep,
+  ResultScreen,
+  SectionBar,
+  Vessel,
+  glare,
+  matte,
+  metal,
+  shadow,
+} from '@shared/components';
 import { formatDecimal, useArmedAfter, useIsWide, useItemTop, useScreenTop } from '@shared/utils';
 
+import { REACTIONS, type Molecule } from '../data/reactions';
+import { checkBalance } from '../utils/balanceChecker';
 import { AtomCounter } from './AtomCounter';
 import { EquationEditor } from './EquationEditor';
 import { MoleculeTray, MoleculeUnit } from './MoleculeTray';
-import { REACTIONS, type Molecule } from '../data/reactions';
-import { checkBalance } from '../utils/balanceChecker';
 
 /**
  * The bottle on the balance. 5,0 g of baking soda (0,0595 mól) gives 0,0595 mól
@@ -21,6 +31,19 @@ const grams = (value: number) => `${formatDecimal(value, 1)} g`;
 /** Water forming: the equation the bench at the end of Kanna balances. */
 const WATER = REACTIONS.find((r) => r.id === 1)!;
 const PEROXIDE: Molecule = { formula: 'H₂O₂', elements: { H: 2, O: 2 }, coefficient: 1 };
+
+const BOTTLE = 'M70 26 v22 q-22 10 -22 34 v34 q0 8 8 8 h48 q8 0 8 -8 v-34 q0 -24 -22 -34 v-22';
+const DRINK = '#f3d06f';
+const BUBBLES = [
+  [64, 104, 3],
+  [80, 98, 4],
+  [95, 108, 3],
+] as const;
+/** The gas that cannot leave a closed bottle. */
+const BUBBLES_HELD = [
+  [80, 72, 3],
+  [73, 60, 2.5],
+] as const;
 
 /** `after` is the bottle once the fizzing has stopped; the other is the bottle as it starts. */
 function Bottle({
@@ -50,30 +73,27 @@ function Bottle({
             <path d="M86 16 q6 -7 0 -14" />
           </g>
         )}
-        {/* cap */}
-        {!open && <rect x="68" y="18" width="24" height="9" rx="2" fill="#57534e" />}
-        {/* bottle */}
-        <path
-          d="M70 26 h20 v22 q22 10 22 34 v34 q0 8 -8 8 h-48 q-8 0 -8 -8 v-34 q0 -24 22 -34 z"
-          fill="#f8fafc"
-          stroke="#64748b"
-          strokeWidth="2"
-        />
-        {/* liquid */}
-        <path d="M49 88 h62 v28 q0 7 -7 7 h-48 q-7 0 -7 -7 z" fill="#fde68a" opacity="0.9" />
-        {fizz && (
-          <g fill="#ffffff" stroke="#94a3b8" strokeWidth="1">
-            <circle cx="64" cy="104" r="3" />
-            <circle cx="80" cy="96" r="4" />
-            <circle cx="95" cy="108" r="3" />
-            {!open && <circle cx="80" cy="70" r="3" />}
-            {!open && <circle cx="72" cy="58" r="2.5" />}
-          </g>
-        )}
+        <ellipse cx="83" cy="166.5" rx="72" ry="3.5" fill={shadow()} />
+        <Vessel
+          outline={BOTTLE}
+          body={{ x: 48, width: 64 }}
+          mouth={{ x: 80, y: 26, rx: 10.5, ry: 2 }}
+          level={{ y: 88, x: 80, rx: 31, ry: 3 }}
+          bottom={124}
+          color={DRINK}
+          glareAt={{ x: 53, y: 72, height: 42, width: 3.5 }}
+        >
+          {fizz &&
+            [...BUBBLES, ...(open ? [] : BUBBLES_HELD)].map(([x, y, r]) => (
+              <Ball key={y} x={x} y={y} r={r} color="#ffffff" stroke="#9aaab3" />
+            ))}
+        </Vessel>
+        {!open && <rect x="68" y="18" width="24" height="10" rx="2" fill={metal('#57534e')} />}
         {/* balance */}
-        <rect x="24" y="124" width="112" height="8" rx="3" fill="#a8a29e" />
-        <rect x="14" y="132" width="132" height="34" rx="6" fill="#44403c" />
-        <rect x="44" y="139" width="72" height="20" rx="3" fill="#ecfccb" />
+        <rect x="24" y="124" width="112" height="8" rx="3" fill={metal('#b4bcc2', 'across')} />
+        <rect x="14" y="132" width="132" height="34" rx="6" fill={matte('#4b5156')} />
+        <rect x="44" y="139" width="72" height="20" rx="3" fill="#e4f3c6" stroke="#2b3033" />
+        <rect x="46" y="140.5" width="68" height="5" rx="2" fill={glare()} opacity="0.5" />
         <text
           x="80"
           y="154"

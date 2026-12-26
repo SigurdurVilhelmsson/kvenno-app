@@ -67,7 +67,7 @@ export interface TenginOption {
 
 export interface TenginStep {
   id: 'lengd' | 'orka' | 'karbonat';
-  /** What the student is told before the question. */
+  /** What the student is told before the question. Braces keep a bond on one line. */
   setup: string;
   question: string;
   options: TenginOption[];
@@ -102,7 +102,7 @@ export const TENGIN_STEPS: TenginStep[] = [
   },
   {
     id: 'orka',
-    setup: `Tengjaorka er orkan sem þarf til að rjúfa eitt mól af tilteknu tengi. Fyrir C–C eintengi er hún ${SINGLE.energy} kJ/mól. Í C=C tvítengi deila atómin tveimur rafeindapörum.`,
+    setup: `Tengjaorka er orkan sem þarf til að rjúfa eitt mól af tilteknu tengi. Fyrir {C–C} eintengi er hún {${SINGLE.energy} kJ/mól}. Í {C=C} tvítengi deila atómin tveimur rafeindapörum.`,
     question: 'Hver er tengjaorka C=C tvítengis?',
     options: [
       { id: 'minni', label: `Minni en ${SINGLE.energy} kJ/mól` },
@@ -115,7 +115,7 @@ export const TENGIN_STEPS: TenginStep[] = [
   },
   {
     id: 'karbonat',
-    setup: `Lewis-formúla karbónatjónarinnar, CO₃²⁻, sýnir eitt C=O tvítengi og tvö C–O eintengi. Í öðrum efnum er C=O tvítengi að meðaltali ${angstrom(CO_DOUBLE.length)} og C–O eintengi ${angstrom(CO_SINGLE.length)}.`,
+    setup: `Lewis-formúla karbónatjónarinnar, CO₃²⁻, sýnir eitt {C=O} tvítengi og tvö {C–O} eintengi. Í öðrum efnum er {C=O} tvítengi að meðaltali {${angstrom(CO_DOUBLE.length)}} og {C–O} eintengi {${angstrom(CO_SINGLE.length)}}.`,
     question: 'Hvað sýna mælingar á tengjunum þremur í karbónatjóninni?',
     options: [
       { id: 'eitt-stutt', label: 'Eitt tengið er styttra en hin tvö' },

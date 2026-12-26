@@ -94,7 +94,7 @@ describe('a molecule', () => {
     const back = methane.querySelectorAll('line[data-bond="back"]');
     expect(back).toHaveLength(1);
     expect(back[0].getAttribute('stroke-dasharray')).toBeTruthy();
-    expect(methane.querySelectorAll('line[data-bond="plane"]')).toHaveLength(2);
+    expect(methane.querySelectorAll('[data-bond="plane"]')).toHaveLength(2);
     cleanup();
     // A flat molecule has neither.
     const flat = draw(byId('bf3'));
@@ -136,7 +136,7 @@ describe('a molecule', () => {
         label="Vatn"
       />
     );
-    expect(container.querySelectorAll('path')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-angle-arc]')).toHaveLength(1);
     expect(container.textContent).toContain('104,5°');
   });
 

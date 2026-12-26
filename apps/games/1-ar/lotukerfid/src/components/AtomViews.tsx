@@ -1,6 +1,6 @@
 import { type ReactNode, type RefObject } from 'react';
 
-import { PhoneDisclosure } from '@shared/components';
+import { PhoneDisclosure, ball, token } from '@shared/components';
 
 import {
   PARTICLE_WORDS,
@@ -25,10 +25,10 @@ const CENTRE = SIZE / 2;
 const SHELL_RADII = [48, 63, 78, 93];
 const NUCLEON = 5.4;
 
-const COLOURS: Record<Particle, { fill: string; stroke: string }> = {
-  protons: { fill: '#ef4444', stroke: '#991b1b' },
-  neutrons: { fill: '#cbd5e1', stroke: '#475569' },
-  electrons: { fill: '#2563eb', stroke: '#1e3a8a' },
+const COLOURS: Record<Particle, { color: string; stroke: string }> = {
+  protons: { color: '#dc2626', stroke: '#991b1b' },
+  neutrons: { color: '#b9c6d2', stroke: '#5b6b7b' },
+  electrons: { color: '#2563eb', stroke: '#1e3a8a' },
 };
 
 /** Where the nucleons lie: a sunflower spiral, so any number of them makes a round cluster. */
@@ -51,11 +51,18 @@ function isProton(place: number, protons: number, total: number): boolean {
 
 /** A proton is red with a plus, a neutron grey and plain, an electron small and blue with a minus. */
 function ParticleMark({ kind, x, y, r }: { kind: Particle; x: number; y: number; r: number }) {
-  const { fill, stroke } = COLOURS[kind];
+  const { color, stroke } = COLOURS[kind];
   const arm = r * 0.55;
   return (
     <g>
-      <circle cx={x} cy={y} r={r} fill={fill} stroke={stroke} strokeWidth={r * 0.14} />
+      <circle
+        cx={x}
+        cy={y}
+        r={r}
+        fill={kind === 'neutrons' ? ball(color) : token(color)}
+        stroke={stroke}
+        strokeWidth={r * 0.08}
+      />
       {kind !== 'neutrons' && (
         <path
           d={`M${x - arm} ${y}h${2 * arm}${kind === 'protons' ? `M${x} ${y - arm}v${2 * arm}` : ''}`}

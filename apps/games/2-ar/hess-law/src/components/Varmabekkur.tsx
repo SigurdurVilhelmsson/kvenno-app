@@ -58,7 +58,7 @@ import {
   type Salt,
   type Verdict,
 } from '../data/varmabekkur';
-import { BeakerView, Given, ReadingsTable } from './VarmabekkurApparatus';
+import { BeakerView, Given, OpenBeakerView, ReadingsTable } from './VarmabekkurApparatus';
 
 export const VARMABEKKUR_TITLE = 'Varmatilraunin';
 
@@ -281,36 +281,49 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
           outcome={predicting.outcome}
           explanation={predicting.explanation}
           onDone={() => setPredicted((p) => ({ ...p, [predicting.id]: true }))}
+          setup={(revealed) =>
+            predicting.id === 'opid-bikarglas' ? (
+              <>
+                <OpenBeakerView temp={endTemp(predicting.salt)} revealed={revealed} />
+                <dl
+                  className="mx-auto mt-2 grid w-fit grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-warm-800"
+                  data-two-values
+                >
+                  <dt className="font-semibold text-warm-700">Mælt gildi</dt>
+                  <dd className="tabular-nums">{deltaHText(predicting.salt)} kJ/mól</dd>
+                  <dt className="font-semibold text-warm-700">Viðurkennt gildi</dt>
+                  <dd className="tabular-nums">
+                    {revealed ? (
+                      `${acceptedShown(predicting.salt)} kJ/mól`
+                    ) : (
+                      <span className="font-bold text-kvenno-orange-700">?</span>
+                    )}
+                  </dd>
+                </dl>
+              </>
+            ) : (
+              // Before and after, both on screen and each named. No numbers: the
+              // readings come with the next item.
+              <div className="grid grid-cols-2 gap-2" data-before-after>
+                <BeakerView
+                  water
+                  temp={Number(predicting.salt.startTemp.replace(',', '.'))}
+                  caption="Fyrir"
+                  size="w-full max-w-[9rem] phone:max-w-[7rem]"
+                />
+                <BeakerView
+                  water
+                  temp={endTemp(predicting.salt)}
+                  tone={revealed ? tone : 'room'}
+                  asked={!revealed}
+                  caption="Eftir"
+                  size="w-full max-w-[9rem] phone:max-w-[7rem]"
+                />
+              </div>
+            )
+          }
         >
-          {predicting.id === 'opid-bikarglas' ? (
-            <dl
-              className="mx-auto grid max-w-xs grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-warm-800"
-              data-two-values
-            >
-              <dt className="font-semibold text-warm-700">Mælt gildi</dt>
-              <dd className="tabular-nums">{deltaHText(predicting.salt)} kJ/mól</dd>
-              <dt className="font-semibold text-warm-700">Viðurkennt gildi</dt>
-              <dd className="tabular-nums">{acceptedShown(predicting.salt)} kJ/mól</dd>
-            </dl>
-          ) : (
-            // Before and after, both on screen and each named. No numbers: the
-            // readings come with the next item.
-            <div className="grid grid-cols-2 gap-2" data-before-after>
-              <BeakerView
-                water
-                temp={Number(predicting.salt.startTemp.replace(',', '.'))}
-                caption="Fyrir"
-                size="w-full max-w-[8rem]"
-              />
-              <BeakerView
-                water
-                temp={endTemp(predicting.salt)}
-                tone={tone}
-                caption="Eftir"
-                size="w-full max-w-[8rem]"
-              />
-            </div>
-          )}
+          {null}
         </PredictionStep>
       </div>
     );

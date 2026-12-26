@@ -282,8 +282,8 @@ at ΔH. Kanna is five predictions on the shared `PredictionStep`, never counted,
   `data/varmabekkur.ts`, so Kanna and the bench agree (`data/kanna.ts`, `kanna.test.ts`).
 - **It names no reaction.** The class lab's first part has the students find the hand warmer's
   reaction from its contents, and the bench asks which way the temperature goes for each salt.
-- **Pictures** are `components/KannaViews.tsx`: the book's system-in-surroundings drawing with a q
-  or w arrow, two cups before and after, and the ledger as a small table.
+- **Pictures** are `components/KannaViews.tsx`: each system in its surroundings with a q or w arrow,
+  two cups before and after, and the ledger's cup over its small table (_The drawings_ below).
 
 Drafted wording and the open rulings: `docs/REVIEW-QUEUE.md` C31.
 
@@ -362,6 +362,23 @@ level.
 **Every section starts at the top of the page at any width (2026-12-22).** The menu is taller
 than a laptop screen, and a section opened from its lower cards kept the menu's scroll, its title
 bar above the screen (`anyWidth` on the app's `useScreenTop`; `section-hosts.test.tsx`).
+
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). Each of Kanna's five
+cards and of the two benches' predictions has a picture that stops where its question starts:
+
+- **System and surroundings** (`SystemView` in `KannaViews.tsx`): the book's drawing with the thing
+  itself in place of the circle. A hand warmer lies in a hand, a cold pack on an ankle, and a wire is
+  bent between two fists. The system is named in green, and the arrow for the heat or the work that
+  crosses is drawn only once the prediction is in.
+- **The two cups** stand to scale: twice the water stands twice as high, and the thermometers read
+  before the reaction until the student has said.
+- **The ledger's cup** shows what the water took up and asks for the reaction's q.
+- **The benches** (`VarmabekkurApparatus.tsx`): the 250 mL beaker with a thermometer whose column
+  follows the temperature, and the open beaker, which shows where heat leaves it afterwards.
+
+The energy diagrams of Stig 1 and 2 are graphs and keep their plain lines, on a light ground now.
 
 ## Open
 

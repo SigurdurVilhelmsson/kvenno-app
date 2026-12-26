@@ -347,6 +347,14 @@ hvaða tungumáli sem er` (decision 41; `App.test.tsx`).
   steps exactly was marked wrong under a summary that printed the very parts they had joined.
   `normalizeAnswer` now folds the two forms together (`level2-prefix-elision.test.tsx`).
 
+## The drawings (2026-12-26)
+
+Jónapúsl's pieces are shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). They still say
+which ions lie there and whether they close, and never the formula, since a page may ask for it. Two
+prediction cards have a picture of the substances themselves: the red and the black powder of the
+two copper oxides on a watch glass (`OxideHeap`), which open on their ions, and the molecules CO and CO₂ (`CarbonOxide`), which open
+on their names.
+
 ## Open
 
 - **Two endings on one compound are not offered as a slip in Stig 2**: a name with the right metal

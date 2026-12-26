@@ -414,13 +414,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         {viewToggle('3d', '3D')}
       </div>
 
-      <div className="bg-warm-900 rounded-xl p-4 sm:p-6 phone:p-3">
+      <div className="bg-white border border-warm-200 rounded-xl p-4 sm:p-6 phone:p-3">
         <div className="text-center">
           {/* On a phone the formula and its name share one line. */}
-          <div className="text-3xl font-bold text-white mb-2 phone:text-2xl phone:mb-0 phone:inline phone:mr-2">
+          <div className="text-3xl font-bold text-warm-900 mb-2 phone:text-2xl phone:mb-0 phone:inline phone:mr-2">
             {molecule.formula}
           </div>
-          <div className="text-warm-400 mb-4 phone:mb-1 phone:inline">{molecule.name}</div>
+          <div className="text-warm-600 mb-4 phone:mb-1 phone:inline">{molecule.name}</div>
           <div className="flex justify-center py-4 phone:py-1">
             {viewMode === '2d' ? (
               <AnimatedMolecule
@@ -446,7 +446,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             )}
           </div>
           {viewMode === '3d' && (
-            <div className="text-xs text-warm-500 mt-2">
+            <div className="text-xs text-warm-600 mt-2">
               Dragðu til að snúa; klíptu eða skrunaðu til að stækka
             </div>
           )}
@@ -455,19 +455,19 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     </div>
   ) : (
     // Before the shape is settled: the Lewis structure, which is what the student counts from.
-    <div className="bg-warm-900 rounded-xl p-4 sm:p-6 phone:p-3">
+    <div className="bg-white border border-warm-200 rounded-xl p-4 sm:p-6 phone:p-3">
       <div className="text-center">
         <div
           data-item-start={stepIndex === 0 ? '' : undefined}
-          className="text-3xl font-bold text-white mb-2 phone:text-2xl phone:mb-0 phone:inline phone:mr-2"
+          className="text-3xl font-bold text-warm-900 mb-2 phone:text-2xl phone:mb-0 phone:inline phone:mr-2"
         >
           {molecule.formula}
         </div>
-        <div className="text-warm-400 mb-2 phone:mb-0 phone:inline">{molecule.name}</div>
-        <div className="font-mono text-teal-400 my-4 whitespace-pre text-sm phone:my-2">
+        <div className="text-warm-600 mb-2 phone:mb-0 phone:inline">{molecule.name}</div>
+        <div className="font-mono text-teal-800 my-4 whitespace-pre text-sm phone:my-2">
           {molecule.lewisStructure}
         </div>
-        <div className="text-warm-400 text-sm">Spáðu fyrir um lögun sameindarinnar</div>
+        <div className="text-warm-600 text-sm">Spáðu fyrir um lögun sameindarinnar</div>
       </div>
     </div>
   );

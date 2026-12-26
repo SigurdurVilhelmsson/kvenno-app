@@ -72,11 +72,15 @@ through the shared `PredictionStep`, never counted, so the card comes back `Loki
 (`kannaCompleted`) and Kanna is not one of the three levels the menu counts.
 
 1. **Metan.** The Lewis formula on paper has 90° between its bonds; what is the angle in the
-   molecule? The outcome draws the ferflötungur with a wedge and a dashed bond and the 109,5°.
-2. **Vatn.** Four regions as in methane, two of them lone pairs; what is the H–O–H angle? No
-   picture stands before this prediction, since any drawing of water is its answer.
-3. **Rafsvið.** Koldíoxíð and vatn both have two polar bonds; which turns in a field? The
-   outcome draws both molecules with their tengisvægi and the arrows laid end to end.
+   molecule? The formula stands beside a question mark, which becomes the ferflötungur with its
+   109,5°.
+2. **Vatn.** Four regions as in methane, two of them lone pairs; what is the H–O–H angle? Methane
+   stands beside water with one hydrogen in place and the other anywhere on its arc. The lone pairs
+   are named under it and not drawn, since on the drawing they would show which way the bonds are
+   pressed.
+3. **Rafsvið.** Koldíoxíð and vatn both have two polar bonds; which turns in a field? Both lie
+   between two plates with the field off, and then on. The outcome also draws each molecule's
+   tengisvægi and the arrows laid end to end.
 
 Every number is worked out: the tetrahedral angle from the shape's corners, the paper's 90° from
 the flat cross, the third outcome by adding the arrows. Only water's 104,5° is the book's
@@ -304,6 +308,14 @@ src/__tests__/play.ts, next-guard-clock.ts   test helpers (play.ts: correct, wro
 There are no side files. Run the tests from the repo root
 (`pnpm exec vitest run apps/games/2-ar/vsepr-geometry`): the render tests need the root config's
 DOM environment.
+
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). The pictures on Kanna's
+three cards are `KannaPictures.tsx`. Stig 2's drawing of an angle (`AngleDiagram.tsx`) is laid out
+from the shape's own corners, so a bond and a lone pair stand where the arrangement puts them, and
+it is shown only with the last verdict of the angle step, whose answer it is. The two animations in
+Stig 1 stand on a light ground. Wedges and dashed bonds are the book's notation and are kept.
 
 ## Open
 

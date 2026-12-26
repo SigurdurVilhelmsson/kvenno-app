@@ -1,9 +1,10 @@
 import type { Ref } from 'react';
 
 import { neighbours, type Skeleton } from '../utils/skeleton';
+import { CARBON_BALL, MARKED_BALL, TEAL_BALL } from './balls';
 
 /**
- * A carbon skeleton drawn on its grid: one round cell for each carbon and a line for each
+ * A carbon skeleton drawn on its grid: one shaded ball for each carbon and a line for each
  * bond. Three uses, one drawing:
  *
  *  - `onTap` with no `choose`: every carbon is a button that marks or unmarks it;
@@ -122,9 +123,9 @@ export function SkeletonView({
                   ? 'stroke-teal-700'
                   : bothMarked
                     ? 'stroke-kvenno-orange'
-                    : 'stroke-warm-400'
+                    : 'stroke-warm-500'
               }
-              strokeWidth={inChain ? 5 : bothMarked ? 4 : 3}
+              strokeWidth={inChain ? 6 : 5}
             />
           );
         })}
@@ -137,21 +138,22 @@ export function SkeletonView({
         const isChosen = chosen === carbon.id;
         // Orange is the student's own choice, as on every chip; teal is the chain once it
         // is right. An end that can be picked is drawn hollow and dashed, to say "press me".
-        const look =
+        const [look, background] =
           isChosen || isMarked
-            ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+            ? ['border-2 border-kvenno-orange text-warm-900', MARKED_BALL]
             : pressable && choose
-              ? 'border-dashed border-teal-700 bg-white text-teal-800'
+              ? ['border-2 border-dashed border-teal-700 bg-white text-teal-800', undefined]
               : inChain
-                ? 'border-teal-700 bg-teal-700 text-white'
-                : 'border-warm-300 bg-white text-warm-700';
+                ? ['border border-teal-900 text-white', TEAL_BALL]
+                : ['border border-warm-800 text-white', CARBON_BALL];
         const style = {
+          background,
           left: carbon.col * (cell + gap),
           top: carbon.row * (cell + gap),
           width: cell,
           height: cell,
         };
-        const shape = `absolute flex items-center justify-center rounded-full border-2 font-bold ${
+        const shape = `absolute flex items-center justify-center rounded-full font-bold ${
           compact ? 'text-sm' : 'text-base'
         } ${look}`;
         const badge =

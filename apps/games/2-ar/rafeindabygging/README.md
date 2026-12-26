@@ -299,6 +299,23 @@ are Year 2's, and Kanna, Stig 1 and Svigrúmsmyndir carry no mark (accepted by S
 `docs/REVIEW-QUEUE.md` C32). Gildisrafeindir og jónir still asks for Cu²⁺, `[Ar] 3d⁹`, which comes
 out the same whether or not a student knows that Cu is an exception.
 
+## The drawings (2026-12-26)
+
+Kanna's cards have pictures, shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling), in
+`KannaAtoms.tsx`: atoms that lose one electron each, with the energy it takes under them.
+
+- **Where the electrons lie is a haze until the student has said,** and opens into shells. Kanna's
+  numbers are the evidence for shells and subshells, so no picture may show one before the
+  prediction it belongs to. The electrons in 2p get a colour of their own from the
+  outcome of bór's card, where 2p is the answer.
+- **The electron counts come from the configuration** the game already holds, and the energies from
+  `data/jonunarorka.ts`.
+- **Element X keeps its chart** and no picture, since the six bars are the question.
+- On a phone 600 px tall or less the picture is smaller and has no key under it, so the options and
+  the button stay on screen.
+
+The boxes of Svigrúmsmyndir and the levels' diagrams are notation and are unchanged.
+
 ## Open
 
 - **Energy ordering has little practice.** Why 4s fills before 3d is a teaching panel in Stig 2;

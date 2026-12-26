@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 
+import { Ball, Stick } from '@shared/components';
+
 /**
  * ShapeTransitionAnimation
  *
@@ -321,36 +323,13 @@ export function ShapeTransitionAnimation({
           width={size}
           height={size}
           viewBox={`0 0 ${size} ${size}`}
-          className="bg-warm-900 rounded-xl max-w-full h-auto"
+          className="bg-white border border-indigo-100 rounded-xl max-w-full h-auto"
           role="img"
           aria-label="Hreyfimynd sem sýnir umbreytingu milli VSEPR löguna"
           // Moves on every frame, so scripts/desktop-compare.mjs masks it.
           data-live
         >
           <title>VSEPR lögunarumbreyting</title>
-          <defs>
-            {/* Glow filter for domains */}
-            <filter id="domainGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-              <feMerge>
-                <feMergeNode in="coloredBlur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-
-            {/* Gradient for central atom */}
-            <radialGradient id="centralGradient" cx="30%" cy="30%">
-              <stop offset="0%" stopColor="#818cf8" />
-              <stop offset="100%" stopColor="#4f46e5" />
-            </radialGradient>
-
-            {/* Gradient for domains */}
-            <radialGradient id="domainGradient" cx="30%" cy="30%">
-              <stop offset="0%" stopColor="#67e8f9" />
-              <stop offset="100%" stopColor="#06b6d4" />
-            </radialGradient>
-          </defs>
-
           {/* Trail paths (ghost positions) */}
           {showTrail &&
             domains.map((d) => {
@@ -367,10 +346,10 @@ export function ShapeTransitionAnimation({
                     y1={center + d.y}
                     x2={center + d.targetX}
                     y2={center + d.targetY}
-                    stroke="#94a3b8"
+                    stroke="#64748b"
                     strokeWidth="1"
                     strokeDasharray="4 4"
-                    opacity="0.4"
+                    opacity="0.6"
                   />
                   {/* Target ghost */}
                   <circle
@@ -378,10 +357,10 @@ export function ShapeTransitionAnimation({
                     cy={center + d.targetY}
                     r={domainRadius}
                     fill="none"
-                    stroke="#94a3b8"
+                    stroke="#64748b"
                     strokeWidth="1.5"
                     strokeDasharray="4 4"
-                    opacity="0.3"
+                    opacity="0.5"
                   />
                 </g>
               );
@@ -389,55 +368,43 @@ export function ShapeTransitionAnimation({
 
           {/* Bonds from center to domains */}
           {domains.map((d) => (
-            <line
-              key={`bond-${d.id}`}
-              x1={center}
-              y1={center}
-              x2={center + d.x}
-              y2={center + d.y}
-              stroke="#64748b"
-              strokeWidth="4"
-              strokeLinecap="round"
-              opacity={d.opacity * 0.8}
-            />
-          ))}
-
-          {/* Central atom */}
-          <circle
-            cx={center}
-            cy={center}
-            r={centralRadius}
-            fill="url(#centralGradient)"
-            filter="url(#domainGlow)"
-          />
-          <text
-            x={center}
-            y={center}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fill="white"
-            fontSize={compact ? '12' : '14'}
-            fontWeight="bold"
-          >
-            X
-          </text>
-
-          {/* Electron domains */}
-          {domains.map((d) => (
-            <g key={d.id} opacity={d.opacity}>
-              <circle
-                cx={center + d.x}
-                cy={center + d.y}
-                r={domainRadius}
-                fill="url(#domainGradient)"
-                filter="url(#domainGlow)"
-                className={d.isNew ? 'animate-pulse' : ''}
+            <g key={`bond-${d.id}`} opacity={d.opacity}>
+              <Stick
+                x1={center}
+                y1={center}
+                x2={center + d.x}
+                y2={center + d.y}
+                color="#8b98a5"
+                width={6}
               />
             </g>
           ))}
 
+          {/* Central atom */}
+          <Ball
+            x={center}
+            y={center}
+            r={centralRadius}
+            color="#6366f1"
+            text="X"
+            textColor="#ffffff"
+            textSize={compact ? 14 : 16}
+          />
+
+          {/* Electron domains */}
+          {domains.map((d) => (
+            <g
+              key={d.id}
+              opacity={d.opacity}
+              className={d.isNew ? 'animate-pulse' : ''}
+              data-domain
+            >
+              <Ball x={center + d.x} y={center + d.y} r={domainRadius} color="#0d9488" />
+            </g>
+          ))}
+
           {/* Domain count label */}
-          <text x={size - 12} y={20} textAnchor="end" fill="#94a3b8" fontSize="12">
+          <text x={size - 12} y={20} textAnchor="end" fill="#5c534a" fontSize="12">
             {domainCount} svæði
           </text>
         </svg>

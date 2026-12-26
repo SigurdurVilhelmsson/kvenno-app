@@ -38,7 +38,6 @@ import {
   TOOLS,
   ZERO_OFFSET,
   answerText,
-  apparentLevel,
   densityOf,
   judgeConversion,
   judgeError,
@@ -55,7 +54,7 @@ import {
   type Sample,
   type Verdict,
 } from '../data/maelibekkur';
-import { CylinderView, RulerView } from './MaelibekkurApparatus';
+import { CylinderView, RulerView, SightPicture } from './MaelibekkurApparatus';
 
 export const MAELIBEKKUR_TITLE = 'Mælitilraunin';
 
@@ -294,6 +293,9 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
       <div>
         <PredictionStep
           key="meniscus"
+          setup={(revealed) => (
+            <SightPicture tool={STAERRA} level={READING_LEVEL} revealed={revealed} />
+          )}
           question="Þú lest af mæliglasi með augað fyrir ofan vatnsyfirborðið. Hvernig verður aflesturinn?"
           options={[
             { id: 'har', label: 'Of hár' },
@@ -304,19 +306,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
           explanation="Kvarðinn er framan á glasinu en neðsti hluti vatnsborðsins er í miðju þess. Sjónlína ofan frá hittir kvarðann því ofar en vatnsborðið er, og aflesturinn verður of hár. Neðan frá verður hann of lágur. Þess vegna á augað að vera í sömu hæð og vatnsyfirborðið."
           onDone={() => setPredicted((p) => ({ ...p, meniscus: true }))}
         >
-          <div className="grid grid-cols-3 gap-2" data-three-views>
-            {EYE_ORDER.map((where) => (
-              <CylinderView
-                key={where}
-                tool={STAERRA}
-                level={READING_LEVEL}
-                eye={where}
-                caption={EYE_LABEL[where]}
-                reading={formatDecimal(apparentLevel(READING_LEVEL, where, STAERRA.division), 1)}
-                size="w-full max-w-[7rem]"
-              />
-            ))}
-          </div>
+          {null}
         </PredictionStep>
       </div>
     );

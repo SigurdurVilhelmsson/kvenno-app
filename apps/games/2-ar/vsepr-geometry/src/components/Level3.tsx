@@ -1138,21 +1138,21 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             {/* The kind of question. On a phone it runs inline, on the molecule's first line. */}
             {!phone && <div className="mb-4">{badge}</div>}
 
-            <div className="bg-warm-900 rounded-xl p-3 sm:p-4 mb-6 text-center phone:p-2 phone:mb-3">
+            <div className="bg-white border border-warm-200 rounded-xl p-3 sm:p-4 mb-6 text-center phone:p-2 phone:mb-3">
               {phone ? (
                 <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
                   {badge}
-                  <span className="text-2xl font-bold text-white">{challenge.formula}</span>
-                  <span className="text-warm-400">{challenge.name}</span>
+                  <span className="text-2xl font-bold text-warm-900">{challenge.formula}</span>
+                  <span className="text-warm-600">{challenge.name}</span>
                 </div>
               ) : (
                 <>
-                  <div className="text-3xl font-bold text-white">{challenge.formula}</div>
-                  <div className="text-warm-400">{challenge.name}</div>
+                  <div className="text-3xl font-bold text-warm-900">{challenge.formula}</div>
+                  <div className="text-warm-600">{challenge.name}</div>
                 </>
               )}
               {challenge.lewisStructure && (
-                <div className="font-mono text-teal-400 mt-2 whitespace-pre phone:mt-1">
+                <div className="font-mono text-teal-800 mt-2 whitespace-pre phone:mt-1">
                   {challenge.lewisStructure}
                 </div>
               )}

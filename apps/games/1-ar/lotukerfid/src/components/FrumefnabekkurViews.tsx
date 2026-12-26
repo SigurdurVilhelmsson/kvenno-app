@@ -1,4 +1,4 @@
-import { OptionList } from '@shared/components';
+import { OptionList, Vessel, ball, darker, lighter, matte, metal } from '@shared/components';
 
 import { ELEMENTS, nameInSentence } from '../data/elements';
 import {
@@ -24,56 +24,89 @@ import {
  * beside it. Every word comes from `data/frumefnabekkur.ts`.
  */
 
-const GLASS = '#78716c';
+/** A lump with two faces, one in the light: its outline and the face that the light falls on. */
+function Lump({ outline, face, color }: { outline: string; face: string; color: string }) {
+  return (
+    <g strokeLinejoin="round">
+      <polygon
+        points={outline}
+        fill={matte(color)}
+        stroke={darker(color, 0.45)}
+        strokeWidth="0.8"
+      />
+      <polygon points={face} fill={lighter(color, 0.4)} opacity="0.85" />
+    </g>
+  );
+}
+
+/** A strip or a nail: its dark edge, its body and the light along it. */
+function Rod({ d, color, width }: { d: string; color: string; width: number }) {
+  return (
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} stroke={darker(color, 0.45)} strokeWidth={width + 1.2} />
+      <path d={d} stroke={color} strokeWidth={width} />
+      <path d={d} stroke={lighter(color, 0.65)} strokeWidth={width * 0.3} />
+    </g>
+  );
+}
 
 /** What is in a glass, drawn in the element's own colour. */
 function Contents({ sample }: { sample: Sample }) {
-  const fill = sample.colour;
-  const shine = sample.shiny ? 'rgba(255,255,255,0.75)' : null;
+  const color = sample.colour;
   switch (sample.shape) {
     case 'bitar':
       return (
         <g>
-          <polygon points="13,76 19,62 30,60 34,76" fill={fill} />
-          <polygon points="31,76 36,59 47,61 51,76" fill={fill} />
-          <polygon points="21,61 27,51 37,53 35,61" fill={fill} />
-          {shine && (
-            <path d="M20,66 l6,-3 M38,64 l6,1 M27,55 l5,0" stroke={shine} strokeWidth="1.5" />
-          )}
+          <Lump outline="21,63 27,50 38,52 36,64" face="27,50 38,52 30,57 24,57" color={color} />
+          <Lump outline="12,78 18,62 30,60 35,78" face="18,62 30,60 25,69 16,70" color={color} />
+          <Lump outline="32,78 37,59 48,61 52,78" face="37,59 48,61 43,68 35,68" color={color} />
         </g>
       );
     case 'duft':
-      return <path d="M10,77 Q20,57 32,55 Q46,55 54,77 Z" fill={fill} />;
+      return (
+        <path
+          d="M8 79 Q18 58 32 55 Q47 56 56 79 Z"
+          fill={matte(color)}
+          stroke={darker(color, 0.25)}
+          strokeWidth="0.8"
+        />
+      );
     case 'thynna':
       return (
-        <g>
-          <polygon points="12,76 16,52 27,59 34,44 43,56 52,49 52,76" fill={fill} />
-          <path
-            d="M16,52 L24,72 M27,59 L36,74 M34,44 L41,70 M43,56 L48,74"
-            stroke="rgba(255,255,255,0.8)"
-            strokeWidth="1.2"
-            fill="none"
-          />
+        <g strokeLinejoin="round" stroke={darker(color, 0.4)} strokeWidth="0.7">
+          <polygon points="12,78 16,52 27,59 34,44 43,56 52,49 53,78" fill={matte(color)} />
+          <g stroke="none">
+            <polygon points="16,52 27,59 22,74" fill={lighter(color, 0.7)} />
+            <polygon points="34,44 43,56 38,70" fill={lighter(color, 0.75)} />
+            <polygon points="27,59 34,44 31,72" fill={darker(color, 0.15)} opacity="0.7" />
+            <polygon points="43,56 52,49 49,74" fill={darker(color, 0.12)} opacity="0.7" />
+          </g>
         </g>
       );
     case 'molar':
       return (
-        <g fill={fill}>
-          <ellipse cx="22" cy="69" rx="9" ry="7" />
-          <ellipse cx="41" cy="67" rx="10" ry="9" />
-          <ellipse cx="31" cy="55" rx="8" ry="6" />
+        <g fill={ball(color)}>
+          <ellipse cx="31" cy="56" rx="9" ry="7" />
+          <ellipse cx="21" cy="70" rx="10" ry="8" />
+          <ellipse cx="42" cy="69" rx="11" ry="9.5" />
         </g>
       );
     case 'naglar':
       return (
-        <g stroke={fill} strokeWidth="3" strokeLinecap="round">
-          <line x1="15" y1="74" x2="43" y2="50" />
-          <line x1="22" y1="76" x2="52" y2="60" />
-          <line x1="14" y1="60" x2="42" y2="75" />
-          <circle cx="43" cy="50" r="2.5" fill={fill} />
-          <circle cx="52" cy="60" r="2.5" fill={fill} />
-          <circle cx="14" cy="60" r="2.5" fill={fill} />
-          <g stroke="none" fill="#9a4a1c">
+        <g>
+          {(
+            [
+              ['M15 74 L43 50', 43, 50],
+              ['M22 76 L52 60', 52, 60],
+              ['M42 75 L14 60', 14, 60],
+            ] as const
+          ).map(([d, x, y]) => (
+            <g key={d}>
+              <Rod d={d} color={color} width={3} />
+              <circle cx={x} cy={y} r="3.1" fill={ball(color)} />
+            </g>
+          ))}
+          <g fill="#9a4a1c">
             <circle cx="27" cy="64" r="1.6" />
             <circle cx="36" cy="68" r="1.6" />
             <circle cx="30" cy="70" r="1.4" />
@@ -84,47 +117,40 @@ function Contents({ sample }: { sample: Sample }) {
       return (
         <g>
           {/* The vapour over the crystals: what tells this glass from the rest. */}
-          <rect x="10" y="24" width="44" height="40" fill="#7c3aed" opacity="0.16" />
-          <g fill={fill}>
-            <polygon points="16,76 21,66 26,76" />
-            <polygon points="25,76 31,63 37,76" />
-            <polygon points="36,76 42,67 48,76" />
-            <polygon points="20,68 25,60 30,68" />
-          </g>
-          {shine && (
-            <path d="M30,68 l2,4 M41,70 l2,3 M21,69 l1,3" stroke={shine} strokeWidth="1.2" />
-          )}
+          <rect x="8" y="24" width="48" height="50" fill="#7c3aed" opacity="0.2" />
+          <Lump outline="20,70 25,58 31,70" face="20,70 25,58 25,70" color={color} />
+          <Lump outline="13,78 19,65 26,78" face="13,78 19,65 19,78" color={color} />
+          <Lump outline="24,78 31,62 39,78" face="24,78 31,62 31,78" color={color} />
+          <Lump outline="37,78 43,66 50,78" face="37,78 43,66 43,78" color={color} />
         </g>
       );
     case 'strimill':
-      return (
-        <g fill="none" strokeLinecap="round">
-          <path d="M14,74 C22,48 30,82 38,56 S50,62 52,44" stroke={fill} strokeWidth="5" />
-          <path
-            d="M14,74 C22,48 30,82 38,56 S50,62 52,44"
-            stroke="rgba(255,255,255,0.7)"
-            strokeWidth="1.2"
-          />
-        </g>
-      );
+      return <Rod d="M14 74 C22 48 30 82 38 56 S50 62 52 44" color={color} width={4.6} />;
     case 'korn':
       return (
-        <g fill={fill}>
-          {[14, 22, 30, 38, 46].map((x) => (
-            <circle key={`a${x}`} cx={x + 2} cy="73" r="3.6" />
+        <g>
+          {GRAINS.map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="4.3" fill={ball(color)} />
           ))}
-          {[18, 26, 34, 42].map((x) => (
-            <circle key={`b${x}`} cx={x + 2} cy="66" r="3.6" />
-          ))}
-          {[24, 32].map((x) => (
-            <circle key={`c${x}`} cx={x + 4} cy="59" r="3.6" />
-          ))}
-          {shine &&
-            [17, 33, 45].map((x) => <circle key={`s${x}`} cx={x} cy="71" r="1" fill={shine} />)}
         </g>
       );
   }
 }
+
+/** Grains lying on each other, the upper rows first. */
+const GRAINS: [number, number][] = [
+  [27, 60],
+  [36, 59.5],
+  [19, 67],
+  [28, 67.5],
+  [37, 67],
+  [46, 67.5],
+  [14, 74.5],
+  [23, 74.5],
+  [32, 74.5],
+  [41, 74.5],
+  [50, 74.5],
+];
 
 /** A glass with a lid. Its number stands in words beside it, not in the drawing. */
 export function JarView({
@@ -141,11 +167,16 @@ export function JarView({
       aria-hidden="true"
       data-jar={sample.glass}
     >
-      <rect x="8" y="20" width="48" height="59" rx="7" fill="#fafaf9" />
-      <Contents sample={sample} />
-      <rect x="8" y="20" width="48" height="59" rx="7" fill="none" stroke={GLASS} strokeWidth="2" />
-      <rect x="16" y="11" width="32" height="10" fill="#fafaf9" stroke={GLASS} strokeWidth="2" />
-      <rect x="13" y="4" width="38" height="9" rx="2" fill="#a8a29e" />
+      <Vessel
+        outline="M16 12 V20 Q8 21 8 28 V73 Q8 79 15 79 H49 Q56 79 56 73 V28 Q56 21 48 20 V12"
+        body={{ x: 8, width: 48 }}
+        bottom={79}
+        glareAt={{ x: 12, y: 28, height: 42, width: 3 }}
+        line={1.8}
+      >
+        <Contents sample={sample} />
+      </Vessel>
+      <rect x="13" y="4" width="38" height="10" rx="2" fill={metal('#a7afb5')} />
     </svg>
   );
 }

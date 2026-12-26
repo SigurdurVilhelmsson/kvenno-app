@@ -222,6 +222,20 @@ export function matte(color: string): string {
   }));
 }
 
+/** A flat thing seen straight on: paper, a ruler, a card. Little enough shade to read on. */
+export function paper(color: string): string {
+  if (!parse(color)) return color;
+  return paint(idOf('paper', color), color, () => ({
+    type: 'linearGradient',
+    box: { x1: '0', y1: '0', x2: '0', y2: '1' },
+    stops: [
+      { at: 0, color: lighter(color, 0.35) },
+      { at: 0.35, color },
+      { at: 1, color: darker(color, 0.1) },
+    ],
+  }));
+}
+
 /** Empty glass: clear in the middle, grey-blue at the walls. */
 export function glass(along: Along = 'up'): string {
   return paint(along === 'up' ? 'kv-glass' : 'kv-glass-across', 'none', () => ({
@@ -273,6 +287,23 @@ export function shine(color: string): string {
     stops: [
       { at: 0, color: '#ffffff', opacity: 1 },
       { at: 0.3, color: lighter(color, 0.5), opacity: 0.95 },
+      { at: 1, color, opacity: 0 },
+    ],
+  }));
+}
+
+/**
+ * Something spread out whose edge is not sharp: the electrons round a nucleus, before the student
+ * knows how they are arranged. It is not a surface, so no light falls on it.
+ */
+export function haze(color: string): string {
+  if (!parse(color)) return color;
+  return paint(idOf('haze', color), 'none', () => ({
+    type: 'radialGradient',
+    box: { cx: '0.5', cy: '0.5', r: '0.5' },
+    stops: [
+      { at: 0, color, opacity: 0.6 },
+      { at: 0.55, color, opacity: 0.38 },
       { at: 1, color, opacity: 0 },
     ],
   }));

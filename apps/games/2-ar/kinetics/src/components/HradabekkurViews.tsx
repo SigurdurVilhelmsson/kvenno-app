@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react';
 
-import { GLASS_LINE, pool, shadow } from '@shared/components';
+import { CardPicture, GLASS_LINE, Scattered, pool, shadow } from '@shared/components';
 
-import { K_UNIT, inverseText, molarityText, rateConstantText, type Row } from '../data/hradabekkur';
+import {
+  K_UNIT,
+  inverseText,
+  molarity,
+  molarityText,
+  rateConstantText,
+  type Prediction,
+  type Row,
+} from '../data/hradabekkur';
 
 /** Where a run on the bench stands: before the pouring, while the clock runs, once the cross is gone. */
 export type RunState = 'ready' | 'running' | 'done';
@@ -12,6 +20,55 @@ const CROSS_LABEL: Record<RunState, string> = {
   running: 'Saltsýran er komin út í. Lausnin gruggast.',
   done: 'Lausnin er orðin gruggug. Krossinn sést ekki lengur.',
 };
+
+/**
+ * A beaker of clear solution standing on a cross, seen from above, 140 by 140. What is in the
+ * solution (the sulfur, the ions) is drawn over the cross and under the glass's rim.
+ */
+function GlassOnCross({ children }: { children: ReactNode }) {
+  return (
+    <>
+      {/* The sheet of paper and the cross drawn on it. */}
+      <rect x="6" y="6" width="128" height="128" rx="4" fill="#fffbeb" stroke="#d6d3d1" />
+      <path
+        d="M46 46 L94 94 M94 46 L46 94"
+        stroke="#1c1917"
+        strokeWidth="7"
+        strokeLinecap="round"
+        data-cross-mark
+      />
+      {/* The beaker's shadow on the paper. */}
+      <circle cx="75" cy="76" r="60" fill={shadow()} opacity="0.7" />
+      {/* The solution: clear at first, then clouded by the sulfur. */}
+      <circle cx="70" cy="70" r="47" fill={pool('#cfeaf3')} opacity="0.5" />
+      {children}
+      {/* The beaker's rim, with its thickness and its spout, and the light on it. */}
+      <path
+        d="M70 21 a49 49 0 1 1 -0.1 0 M62 22 l8 -9 l8 9"
+        fill="none"
+        stroke="#dbe6ec"
+        strokeWidth="5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M70 18.5 a51.5 51.5 0 1 1 -0.1 0 M60 20.5 l10 -11 l10 11"
+        fill="none"
+        stroke={GLASS_LINE}
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+      <circle cx="70" cy="70" r="46.5" fill="none" stroke={GLASS_LINE} strokeWidth="1.1" />
+      <path
+        d="M32 47 A44 44 0 0 1 50 31"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="4"
+        strokeLinecap="round"
+        opacity="0.85"
+      />
+    </>
+  );
+}
 
 /**
  * The beaker on its cross, seen from above, as the student stands over it in
@@ -41,57 +98,106 @@ export function CrossView({
         role="img"
         aria-label={CROSS_LABEL[state]}
       >
-        {/* The sheet of paper and the cross drawn on it. */}
-        <rect x="6" y="6" width="128" height="128" rx="4" fill="#fffbeb" stroke="#d6d3d1" />
-        <path
-          d="M46 46 L94 94 M94 46 L46 94"
-          stroke="#1c1917"
-          strokeWidth="7"
-          strokeLinecap="round"
-          data-cross-mark
-        />
-        {/* The beaker's shadow on the paper. */}
-        <circle cx="75" cy="76" r="60" fill={shadow()} opacity="0.7" />
-        {/* The solution: clear at first, then clouded by the sulfur. */}
-        <circle cx="70" cy="70" r="47" fill={pool('#cfeaf3')} opacity="0.5" />
-        <circle
-          cx="70"
-          cy="70"
-          r="47"
-          fill={pool('#fdeeb8')}
-          data-clouding
-          style={{
-            opacity: state === 'ready' ? 0 : 1,
-            transition:
-              state === 'running' ? `opacity ${runMs}ms cubic-bezier(0.45, 0, 1, 1)` : 'none',
-          }}
-        />
-        {/* The beaker's rim, with its thickness and its spout, and the light on it. */}
-        <path
-          d="M70 21 a49 49 0 1 1 -0.1 0 M62 22 l8 -9 l8 9"
-          fill="none"
-          stroke="#dbe6ec"
-          strokeWidth="5"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M70 18.5 a51.5 51.5 0 1 1 -0.1 0 M60 20.5 l10 -11 l10 11"
-          fill="none"
-          stroke={GLASS_LINE}
-          strokeWidth="1.3"
-          strokeLinejoin="round"
-        />
-        <circle cx="70" cy="70" r="46.5" fill="none" stroke={GLASS_LINE} strokeWidth="1.1" />
-        <path
-          d="M32 47 A44 44 0 0 1 50 31"
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity="0.85"
-        />
+        <GlassOnCross>
+          <circle
+            cx="70"
+            cy="70"
+            r="47"
+            fill={pool('#fdeeb8')}
+            data-clouding
+            style={{
+              opacity: state === 'ready' ? 0 : 1,
+              transition:
+                state === 'running' ? `opacity ${runMs}ms cubic-bezier(0.45, 0, 1, 1)` : 'none',
+            }}
+          />
+        </GlassOnCross>
       </svg>
     </figure>
+  );
+}
+
+/** One ball for this many moles in a litre, the same for both ions. */
+const MOLAR_PER_BALL = 0.0125;
+const ballsFor = (row: Row, reactant: 'thio' | 'acid') =>
+  Math.round(molarity(row, reactant) / MOLAR_PER_BALL);
+
+const THIO_COLOR = '#d97706';
+const ACID_COLOR = '#f1f5f9';
+const ACID_EDGE = '#64748b';
+
+/** The solution seen from above, for the balls spread in it. */
+const inSolution = (r: number) => ({
+  left: 24 + r,
+  right: 116 - r,
+  top: 24 + r,
+  bottom: 116 - r,
+  inside: (x: number, y: number) => Math.hypot(x - 70, y - 70) < 45 - r,
+});
+
+/**
+ * The two runs a prediction compares, just mixed: their ions on one scale, so twice the
+ * concentration is twice the balls. The time of the second is the question.
+ */
+export function TwoRunsPicture({
+  prediction,
+  revealed,
+}: {
+  prediction: Prediction;
+  revealed: boolean;
+}) {
+  const { against, reveals } = prediction;
+  const runs = [
+    { row: against, at: 70, asked: false },
+    { row: reveals, at: 230, asked: !revealed },
+  ];
+  const described = runs.map(
+    ({ row, asked }) =>
+      `Lína ${row.line}: ${molarityText(row, 'thio')} M Na₂S₂O₃ og ${molarityText(row, 'acid')} M saltsýra, ${
+        asked ? 'tíminn er það sem spurt er um.' : `krossinn hvarf eftir ${row.time} s.`
+      }`
+  );
+  return (
+    <div
+      className="mx-auto max-w-[24rem] phone:max-w-[17rem] [@media(max-width:639.98px)_and_(max-height:600px)]:max-w-[12rem]"
+      data-two-runs-picture
+    >
+      <CardPicture
+        width={300}
+        height={140}
+        label={`Tvö glös á krossi, séð ofan í þau um leið og lausnunum er hellt saman. ${described.join(' ')}`}
+        columns={runs.map(({ row, at, asked }) => ({
+          at,
+          name: `Lína ${row.line}`,
+          value: asked ? '?' : `${row.time} s`,
+          asked,
+        }))}
+        keys={[
+          { color: THIO_COLOR, name: 'S₂O₃²⁻' },
+          { color: ACID_COLOR, edge: ACID_EDGE, name: 'H⁺' },
+        ]}
+      >
+        {runs.map(({ row, at }) => (
+          <g key={row.line} transform={`translate(${at - 70} 0)`} data-run={row.line}>
+            <GlassOnCross>
+              <Scattered
+                groups={[
+                  { kind: 'thio', count: ballsFor(row, 'thio'), color: THIO_COLOR, r: 4.6 },
+                  {
+                    kind: 'acid',
+                    count: ballsFor(row, 'acid'),
+                    color: ACID_COLOR,
+                    edge: ACID_EDGE,
+                    r: 2.2,
+                  },
+                ]}
+                room={inSolution}
+              />
+            </GlassOnCross>
+          </g>
+        ))}
+      </CardPicture>
+    </div>
   );
 }
 

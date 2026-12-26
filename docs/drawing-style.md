@@ -46,8 +46,10 @@ key: `fill={ball('#0d9488')}` where it said `fill="#0d9488"`.
 | `surface(color)`                 | The liquid's surface                                                       |
 | `metal(color, 'up'\|'across')`   | Metal that stands up, or lies along the page                               |
 | `matte(color)`                   | A tool's casing, a stopper, a heap of powder                               |
+| `paper(color)`                   | A flat thing seen straight on that is read: a ruler, a strip, a card       |
 | `glass()`, `glare()`, `shadow()` | Empty glass, its streak of light, the shadow under a thing                 |
 | `shine(color)`                   | The light round a lit lamp, and nothing else                               |
+| `haze(color)`                    | Electrons whose arrangement is not known yet: soft, with no light on it    |
 
 The gradients live once per page, in an empty SVG at the end of `<body>`, and the flat colour stands
 behind each as SVG's own fallback. Two limits follow. A gradient runs over the shape's own box, so
@@ -58,15 +60,15 @@ And a test that reads `fill` finds `url(#kv-ball-0d9488) #0d9488`, so read `data
 
 ## The pieces
 
-| File                | Holds                                                                                                                                                                                                                 |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Glassware.tsx`     | `Beaker`, `Tube`, `ConicalFlask`, and `Vessel` for any other glass (give it the outline); `Shadow`; `Ball`; `Stick` (a bond, a rod); `Unknown` (the orange question mark)                                             |
-| `Tools.tsx`         | `Flame`, `Burner`, `Tongs`, `Balloon`, `Crystal` (a grain, a cube of ice), `GasBox`, `Sediment` (a settled solid), `LightBulb`, `Thermometer`                                                                         |
-| `SmallMolecule.tsx` | H₂O₂, CO₂ and others as touching balls, in the colours every game gives the elements                                                                                                                                  |
-| `CardPicture.tsx`   | The frame of an introduction card's picture: the drawing, the names and readings under it, the key. Its words are the page's text, so a phone does not shrink them. `Becomes` is the arrow from one state to the next |
-| `Scattered.tsx`     | Balls spread through a glass, the same way every time. `StillParticles`, beside the particle beaker, does it for acids and bases                                                                                      |
-| `PouringPicture`    | Two solutions poured into one beaker, which holds the question mark                                                                                                                                                   |
-| `GlassMark`         | A small glass for a table: still to be mixed, clear, or clouded                                                                                                                                                       |
+| File                | Holds                                                                                                                                                                                                                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Glassware.tsx`     | `Beaker`, `Tube`, `ConicalFlask`, and `Vessel` for any other glass (give it the outline); `Shadow`; `Ball`; `Stick` (a bond, a rod); `Unknown` (the orange question mark)                                                                                                                                |
+| `Tools.tsx`         | `Flame`, `Burner`, `Tongs`, `Balloon`, `Crystal` (a grain, a cube of ice), `GasBox`, `Sediment` (a settled solid), `LightBulb`, `Thermometer`                                                                                                                                                            |
+| `SmallMolecule.tsx` | More than fifty molecules, ions and atoms as touching balls, in the colours every game gives the elements. `isMoleculeName` says whether one is drawn, `moleculeAtoms` lists its atoms (so a test can count both sides of an equation) and `moleculeBox` its size. A new substance is one more row there |
+| `CardPicture.tsx`   | The frame of an introduction card's picture: the drawing, the names and readings under it, the key. Its words are the page's text, so a phone does not shrink them. `Becomes` is the arrow from one state to the next                                                                                    |
+| `Scattered.tsx`     | Balls spread through a glass, the same way every time. `StillParticles`, beside the particle beaker, does it for acids and bases                                                                                                                                                                         |
+| `PouringPicture`    | Two solutions poured into one beaker, which holds the question mark                                                                                                                                                                                                                                      |
+| `GlassMark`         | A small glass for a table: still to be mixed, clear, or clouded                                                                                                                                                                                                                                          |
 
 The balance, the volumetric flask and the particle beaker are shared tools drawn with them. A piece
 that a second game needs moves here.

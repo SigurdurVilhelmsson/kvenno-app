@@ -100,7 +100,7 @@ export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'svid',
     setup:
-      'Í koldíoxíði, CO₂, og vatni, H₂O, eru tvö skautuð tengi: í hvoru tengi dregur súrefnið rafeindirnar fastar að sér. Sameind með neikvæðan enda og jákvæðan snýr sér í rafsviði.',
+      'Í koldíoxíði og vatni eru tvö skautuð tengi: í hvoru tengi dregur súrefnið rafeindirnar fastar að sér. Sameind með neikvæðan enda og jákvæðan snýr sér í rafsviði.',
     question: 'Hvor sameindin snýr sér í rafsviði?',
     options: [
       { id: 'baedar', label: 'Báðar' },

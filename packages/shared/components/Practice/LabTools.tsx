@@ -127,6 +127,8 @@ export interface FlaskViewProps {
   label: string;
   /** Width classes, for where several tools stand side by side. */
   size?: string;
+  /** What lies in the liquid, in the drawing's own units (100 by 116): particles, a question mark. */
+  children?: ReactNode;
 }
 
 const FLASK_OUTLINE =
@@ -150,6 +152,7 @@ export function FlaskView({
   capacity,
   label,
   size = 'w-25 phone:w-20',
+  children,
 }: FlaskViewProps) {
   return (
     <figure className="flex flex-col items-center" data-flask data-stage={stage}>
@@ -164,7 +167,9 @@ export function FlaskView({
           color={liquid}
           glareAt={{ x: 18.5, y: 80, height: 18, width: 3.4 }}
           line={1.8}
-        />
+        >
+          {children}
+        </Vessel>
         <line x1={29} y1={30} x2={51} y2={30} stroke="#1c1917" strokeWidth={1.5} />
         <text x={54} y={33} fontSize={8} fontWeight={700} fill="#44403c">
           {capacity}

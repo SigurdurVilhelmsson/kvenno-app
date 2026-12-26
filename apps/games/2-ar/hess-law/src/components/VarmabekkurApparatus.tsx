@@ -1,24 +1,97 @@
+import { Beaker, Thermometer, Unknown } from '@shared/components';
 import { printDecimal } from '@shared/utils';
 
 import type { Reading } from '../data/varmabekkur';
 
 /** The thermometer's column runs over this range, °C. Both salts stay well inside it. */
 const SCALE = { from: 5, to: 40 };
-const TUBE = { x: 96, top: 10, bottom: 128 };
+const TUBE = { x: 96, top: 8, foot: 136, width: 9 };
 
 /** How the liquid looks: as it came from the tap, warmed, or cooled. */
 export type BeakerTone = 'room' | 'warm' | 'cold';
 
 /** The beaker's marks: 50 mL at `first`, and `step` up for each 50 mL more. */
-const MARKS = { first: 124, step: 21, floor: 140 };
+const MARKS = { first: 124, step: 21, floor: 141 };
 const levelOf = (millilitres: number): number =>
   MARKS.first - ((millilitres - 50) / 50) * MARKS.step;
+const GLASS = { x: 24, y: 24, width: 92 };
 
 const LIQUID: Record<BeakerTone, string> = {
-  room: '#bae6fd',
-  warm: '#fecaca',
-  cold: '#a5b4fc',
+  room: '#a9d8e7',
+  warm: '#f3b9b0',
+  cold: '#a3b1ee',
 };
+
+interface BeakerDrawing {
+  /** Whether the liquid is in the beaker yet. */
+  water: boolean;
+  /** What the thermometer shows, or `null` where it is not in the beaker yet. */
+  temp: number | null;
+  tone?: BeakerTone;
+  /** How much liquid there is, in mL: its surface stands at that mark. */
+  volume?: number;
+  /** What the liquid is, in the dative, for the picture's name: "vatni", "lausn". */
+  holds?: string;
+  /** The temperature is what the student is asked about: a question mark stands for the thermometer. */
+  asked?: boolean;
+}
+
+/** What a screen reader hears of the beaker. */
+const beakerLabel = ({ water, temp, holds = 'vatni', asked }: BeakerDrawing): string =>
+  [
+    water ? `Bikarglas með ${holds}.` : 'Tómt bikarglas.',
+    asked
+      ? 'Hitastigið er það sem spurt er um.'
+      : temp === null
+        ? ''
+        : `Hitamælirinn sýnir ${printDecimal(temp, 1)} °C.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/** The 250 mL beaker and the thermometer in it, 140 by 150. */
+function DrawnBeaker({ water, temp, tone = 'room', volume = 100, asked }: BeakerDrawing) {
+  return (
+    <>
+      <Beaker
+        {...GLASS}
+        height={MARKS.floor - GLASS.y}
+        level={water ? levelOf(volume) : null}
+        color={LIQUID[tone]}
+        line={2}
+      >
+        {asked ? (
+          <Unknown
+            x={GLASS.x + GLASS.width / 2}
+            y={(levelOf(volume) + MARKS.floor) / 2}
+            size={36}
+          />
+        ) : (
+          temp !== null && (
+            <Thermometer
+              x={TUBE.x}
+              y={TUBE.top}
+              foot={TUBE.foot}
+              width={TUBE.width}
+              share={(temp - SCALE.from) / (SCALE.to - SCALE.from)}
+            />
+          )
+        )}
+      </Beaker>
+      {[50, 100, 150, 200].map((ml, i) => (
+        <line
+          key={ml}
+          x1="26"
+          x2="35"
+          y1={MARKS.first - i * MARKS.step}
+          y2={MARKS.first - i * MARKS.step}
+          stroke="#64748b"
+          strokeWidth="1.2"
+        />
+      ))}
+    </>
+  );
+}
 
 /**
  * The 250 mL beaker with the thermometer standing in it. The column's height
@@ -26,21 +99,12 @@ const LIQUID: Record<BeakerTone, string> = {
  * other tools on a bench print theirs.
  */
 export function BeakerView({
-  water,
-  temp,
-  tone = 'room',
   caption,
   reading,
   earlier,
   size = 'w-36 phone:w-28',
-  volume = 100,
-  holds = 'vatni',
-}: {
-  /** Whether the liquid is in the beaker yet. */
-  water: boolean;
-  /** What the thermometer shows, or `null` where it is not in the beaker yet. */
-  temp: number | null;
-  tone?: BeakerTone;
+  ...beaker
+}: BeakerDrawing & {
   caption?: string;
   /** The reading, written under the picture where the bench gives it. */
   reading?: string;
@@ -48,79 +112,26 @@ export function BeakerView({
   earlier?: string;
   /** Width classes, for where three tools stand side by side. */
   size?: string;
-  /** How much liquid there is, in mL: its surface stands at that mark. */
-  volume?: number;
-  /** What the liquid is, in the dative, for the picture's name: "vatni", "lausn". */
-  holds?: string;
 }) {
-  const share =
-    temp === null ? 0 : Math.max(0, Math.min(1, (temp - SCALE.from) / (SCALE.to - SCALE.from)));
-  const columnTop = TUBE.bottom - share * (TUBE.bottom - TUBE.top - 6);
-  const label = [
-    water ? `Bikarglas með ${holds}.` : 'Tómt bikarglas.',
-    temp === null ? '' : `Hitamælirinn sýnir ${printDecimal(temp, 1)} °C.`,
-  ]
-    .filter(Boolean)
-    .join(' ');
   return (
-    <figure className={`mx-auto ${size}`} data-beaker data-tone={tone}>
+    <figure
+      className={`mx-auto ${size}`}
+      data-beaker
+      data-tone={beaker.tone ?? 'room'}
+      data-millilitres={beaker.water ? (beaker.volume ?? 100) : 0}
+    >
       {caption && (
         <figcaption className="text-center text-xs font-semibold text-warm-600">
           {caption}
         </figcaption>
       )}
-      <svg viewBox="0 0 140 150" className="w-full h-auto" role="img" aria-label={label}>
-        {water && (
-          <rect
-            x="24"
-            y={levelOf(volume)}
-            width="92"
-            height={MARKS.floor - levelOf(volume)}
-            fill={LIQUID[tone]}
-            data-liquid
-          />
-        )}
-        {/* The beaker: straight sides, a lip and a spout. */}
-        <path
-          d="M18 24 l6 6 v104 q0 8 8 8 h76 q8 0 8 -8 v-104 l6 -6"
-          fill="none"
-          stroke="#64748b"
-          strokeWidth="2.5"
-          strokeLinejoin="round"
-        />
-        {[50, 100, 150, 200].map((ml, i) => (
-          <line
-            key={ml}
-            x1="24"
-            x2="34"
-            y1={MARKS.first - i * MARKS.step}
-            y2={MARKS.first - i * MARKS.step}
-            stroke="#94a3b8"
-            strokeWidth="1"
-          />
-        ))}
-        {temp !== null && (
-          <g data-thermometer>
-            <rect
-              x={TUBE.x - 4}
-              y={TUBE.top}
-              width="8"
-              height={TUBE.bottom - TUBE.top}
-              rx="4"
-              fill="#ffffff"
-              stroke="#57534e"
-              strokeWidth="1.2"
-            />
-            <rect
-              x={TUBE.x - 1.5}
-              y={columnTop}
-              width="3"
-              height={TUBE.bottom - columnTop}
-              fill="#dc2626"
-            />
-            <circle cx={TUBE.x} cy={TUBE.bottom + 2} r="6" fill="#dc2626" stroke="#57534e" />
-          </g>
-        )}
+      <svg
+        viewBox="0 0 140 150"
+        className="w-full h-auto"
+        role="img"
+        aria-label={beakerLabel(beaker)}
+      >
+        <DrawnBeaker {...beaker} />
       </svg>
       {earlier && (
         <p className="text-center text-xs text-warm-600 whitespace-nowrap" data-earlier>
@@ -136,6 +147,44 @@ export function BeakerView({
         </p>
       )}
     </figure>
+  );
+}
+
+const HEAT = '#dc2626';
+/** Where heat leaves the warm beaker: over its open mouth, and through its walls. */
+const LOSSES = [
+  'M52 14 V-14 M46 -6 L52 -15 L58 -6',
+  'M10 104 H-20 M-11 98 L-21 104 L-11 110',
+  'M130 104 H160 M151 98 L161 104 L151 110',
+];
+
+/** The open beaker with the warm solution in it, and once shown, the heat that leaves it. */
+export function OpenBeakerView({ temp, revealed }: { temp: number; revealed: boolean }) {
+  return (
+    <svg
+      viewBox="-30 -18 200 168"
+      className="mx-auto h-auto w-44 phone:w-32"
+      role="img"
+      aria-label={`Opið bikarglas með heitri lausn stendur á borði.${
+        revealed ? ' Varmi fer úr því upp í loftið og út um glerið.' : ''
+      }`}
+      data-open-beaker
+    >
+      <DrawnBeaker water temp={temp} tone="warm" />
+      {revealed &&
+        LOSSES.map((d) => (
+          <path
+            key={d}
+            d={d}
+            fill="none"
+            stroke={HEAT}
+            strokeWidth={3}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            data-heat-loss
+          />
+        ))}
+    </svg>
   );
 }
 

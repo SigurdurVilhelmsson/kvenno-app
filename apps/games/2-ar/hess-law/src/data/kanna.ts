@@ -44,6 +44,8 @@ export interface KannaStep {
   id: 'handhitari' | 'bakstur' | 'tvo-glos' | 'bokhald' | 'vir';
   /** What the student is told before the question. */
   setup: string;
+  /** What the picture says too, in the names on it. A phone leaves it to a screen reader. */
+  named?: string;
   question: string;
   options: KannaOption[];
   /** The option that is what happens. */
@@ -54,8 +56,8 @@ export interface KannaStep {
 export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'handhitari',
-    setup:
-      'Þú heldur á handhitara. Í pokanum verður efnahvarf og höndin hitnar. Efnin í pokanum eru kerfið. Höndin og loftið í kring eru umhverfið.',
+    setup: 'Þú heldur á handhitara. Í pokanum verður efnahvarf og höndin hitnar.',
+    named: 'Efnin í pokanum eru kerfið. Höndin og loftið í kring eru umhverfið.',
     question:
       'Hvarfinu er lokið og pokinn hefur kólnað aftur niður í stofuhita. Hve mikla orku hefur kerfið nú?',
     options: [
@@ -70,7 +72,8 @@ export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'bakstur',
     setup:
-      'Kaldur bakstur (kælipoki) er lagður á tognaðan ökkla. Í pokanum leysist salt upp í vatni og pokinn verður ískaldur. Saltið og vatnið eru kerfið. Ökklinn er hluti af umhverfinu.',
+      'Kaldur bakstur (kælipoki) er lagður á tognaðan ökkla. Í pokanum leysist salt upp í vatni og pokinn verður ískaldur.',
+    named: 'Saltið og vatnið eru kerfið. Ökklinn er hluti af umhverfinu.',
     question: 'Hvað flyst á milli pokans og ökklans?',
     options: [
       { id: 'kuldi', label: 'Kuldi, úr pokanum í ökklann' },
@@ -109,7 +112,8 @@ export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'vir',
     setup:
-      'Þú beygir málmvír hratt fram og til baka mörgum sinnum. Ekkert heitt kemur nálægt vírnum. Vírinn er kerfið.',
+      'Þú beygir málmvír hratt fram og til baka mörgum sinnum. Ekkert heitt kemur nálægt vírnum.',
+    named: 'Vírinn er kerfið.',
     question: 'Hvað gerist með hitastig vírsins þar sem hann bognar?',
     options: [
       { id: 'haekkar', label: 'Það hækkar' },

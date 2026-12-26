@@ -182,6 +182,32 @@ describe('the two predictions', () => {
   });
 });
 
+describe('the pictures on the two predictions', () => {
+  const labels = (container: HTMLElement) =>
+    [...container.querySelectorAll('svg[role="img"]')].map((svg) => svg.getAttribute('aria-label'));
+
+  it('gather the hundred particles on one side until the student has said', () => {
+    const { container } = open();
+    toPage(container, 3);
+    expect(labels(container)).toContain(CROWD_WORDS.gathered.picture);
+    predict(container, label(CROWD_WORDS));
+    expect(labels(container)).toContain(CROWD_WORDS.spread.picture);
+    expect(labels(container)).not.toContain(CROWD_WORDS.gathered.picture);
+  });
+
+  it('leave the dissolved salt open, and then spread the same twelve ions', () => {
+    const { container } = open();
+    toPage(container, 5);
+    const { crystal, open: asked, dissolved } = PACK_WORDS.picture;
+    expect(labels(container)).toContain(`${crystal} ${asked}`);
+    expect(container.querySelectorAll('[data-particle]')).toHaveLength(0);
+    predict(container, label(PACK_WORDS));
+    expect(labels(container)).toContain(`${crystal} ${dissolved}`);
+    expect(container.querySelectorAll('[data-particle="NH4"]')).toHaveLength(6);
+    expect(container.querySelectorAll('[data-particle="NO3"]')).toHaveLength(6);
+  });
+});
+
 describe('the ice in three rooms', () => {
   it('asks its question once all three have been looked at', () => {
     const { container } = open();

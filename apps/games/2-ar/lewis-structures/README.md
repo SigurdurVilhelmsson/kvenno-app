@@ -254,6 +254,23 @@ There are no side files. Run the tests from the repo root
 (`pnpm exec vitest run apps/games/2-ar/lewis-structures`): the render tests need the root config's
 DOM environment.
 
+## The drawings (2026-12-26)
+
+Kanna's three cards have pictures, shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling), in
+`TenginViews.tsx`. They are balls and sticks and no Lewis formulas, since the questions are about
+measured bonds, one stick for each shared pair:
+
+- **Bond lengths:** three bonds under each other from one line, the second atom a question mark. The
+  outcome puts each atom at its measured distance, to scale.
+- **Bond energies:** bars on one scale with a line at the single bond's energy and one at twice
+  that. The double bond's bar is open until the student has said.
+- **The carbonate ion:** one Lewis formula with the lengths it gives, beside the ion as it is
+  measured, three question marks that become three oxygens at one distance. No length is printed on
+  the ion, since the book gives none.
+
+Every Lewis formula in the levels and in Besta formúlan is notation and is drawn as the book prints
+it.
+
 ## Open
 
 - **Rulings and wording for Siggi** from the move onto the one interface are in

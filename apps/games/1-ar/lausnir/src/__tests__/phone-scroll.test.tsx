@@ -296,14 +296,18 @@ describe('Stig 1', () => {
     press(button(ui, 'Byrja'));
 
     press(ui.getByRole('radio', { name: 'Eykst' }));
-    // The numbers that answer the question are not on screen before the commit.
-    expect(container.textContent).not.toContain('Tvöfalt rúmmál');
+    // The number that answers the question is not on screen before the commit, nor in the picture.
+    expect(container.textContent).toContain('5,00 M');
+    expect(container.textContent).not.toContain('2,50 M');
+    expect(container.querySelectorAll('[data-particle="eind"]')).toHaveLength(50);
     press(button(ui, 'Sjá hvað gerist'));
     expect(focused()?.getAttribute('role')).toBe('group');
     expect(focused()?.textContent).toContain('Spáin stóðst ekki');
     // 50 eindir in 100 mL, then in 200 mL.
     expect(focused()?.textContent).toContain('5,00 M');
     expect(focused()?.textContent).toContain('2,50 M');
+    // As many particles in twice the water.
+    expect(container.querySelectorAll('[data-particle="eind"]')).toHaveLength(100);
     expect(container.querySelector('.feedback-panel')).toBeNull();
     expect(container.textContent).not.toMatch(/Rangt|Reyna aftur/);
 

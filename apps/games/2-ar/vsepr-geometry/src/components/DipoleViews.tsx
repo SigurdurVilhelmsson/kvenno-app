@@ -1,3 +1,6 @@
+import { Ball, Stick, Unknown } from '@shared/components';
+import { getContrastTextColor, getElementVisual } from '@shared/components/AnimatedMolecule';
+
 import { drawingLabel, sumLabel, type SkautunItem } from '../data/skautun';
 import {
   bondDepth,
@@ -15,6 +18,9 @@ import {
 /** The drawings' pens: the theme's warm ink, its orange for a tengisvægi and teal for a sum. */
 const INK = '#2e2823';
 const BOND = '#5c534a';
+const STICK = '#8b98a5';
+/** The region a lone pair fills, behind its two dots. */
+const LONE_PAIR = '#fcd34d';
 const MOMENT = '#d35a15';
 const SUM = '#0f766e';
 
@@ -25,12 +31,13 @@ const BOND_LENGTH = 66;
  * foreshortened, so the whole drawing is a little larger and they keep room for an arrow.
  */
 const BOND_LENGTH_SLANTED = 78;
-/** The white disc an atom's symbol stands on. */
-const ATOM = 12;
+/** An atom's radius; a hydrogen is drawn a little smaller. */
+const ATOM = 13;
+const HYDROGEN = 11;
 /** The longest arrow of a drawing: most of the visible part of a bond drawn in the page. */
 const LONGEST = BOND_LENGTH - 2 * ATOM - 4;
-/** Half the gap between the two lines of a double bond. */
-const DOUBLE = 3;
+/** Half the gap between the two sticks of a double bond. */
+const DOUBLE = 4;
 
 const bondLength = (shape: PolarMolecule['shape']) =>
   shape === 'tetrahedral' || shape === 'trigonal-pyramidal' ? BOND_LENGTH_SLANTED : BOND_LENGTH;
@@ -113,6 +120,8 @@ export interface AngleMark {
   between: [number, number];
   /** What is written at the arc: `109,5°`. */
   label: string;
+  /** How far to the right of its place the label stands, where a bond would run through it. */
+  aside?: number;
 }
 
 interface MoleculeDrawingProps {
@@ -126,16 +135,22 @@ interface MoleculeDrawingProps {
   arrows?: boolean;
   /** Other corners than the shape's own: a formula laid flat on paper, or a measured angle. */
   sites?: readonly Vec3[];
-  angle?: AngleMark;
+  angle?: AngleMark | readonly AngleMark[];
+  /** Where the lone pairs stand, where the side the bonds leave free is not enough to say. */
+  pairSites?: readonly Vec3[];
+  /** The formula as it is written on paper: symbols and lines, no atoms. */
+  onPaper?: boolean;
+  /** Only the drawing's room and a question mark: the drawing is what the student is asked for. */
+  asked?: boolean;
   /** Arrow length per unit of difference, where two drawings share a scale. */
   scale?: number;
   className?: string;
 }
 
 /**
- * A molecule as a textbook draws it: symbols joined by lines (two for a double bond), a wedge
- * for a bond toward the reader and dashes for one away, and the central atom's lone pairs as
- * dots. A bond in the page is the same length in every drawing of a shape.
+ * A molecule of atoms joined by sticks (two for a double bond), with a textbook's wedge for a
+ * bond toward the reader and dashes for one away, and the central atom's lone pairs as dots on
+ * the room they take. A bond in the page is the same length in every drawing of a shape.
  */
 export function MoleculeDrawing({
   molecule,
@@ -143,10 +158,13 @@ export function MoleculeDrawing({
   arrows = false,
   sites,
   angle,
+  pairSites,
+  onPaper = false,
+  asked = false,
   scale,
   className = '',
 }: MoleculeDrawingProps) {
-  const perUnit = scale ?? scaleOf(molecule);
+  const perUnit = arrows ? (scale ?? scaleOf(molecule)) : 0;
   const corners = sites ?? sitesOf(molecule);
   if (corners.length !== molecule.outer.length) {
     throw new Error(`${molecule.formula}: ${corners.length} corners for its atoms`);
@@ -170,32 +188,40 @@ export function MoleculeDrawing({
       -1
     )
   );
-  const pairDirections =
-    molecule.lonePairs === 0
+  const pairDirections = pairSites
+    ? pairSites.map((site) => unit(project(molecule.shape, site)))
+    : molecule.lonePairs === 0
       ? []
       : molecule.lonePairs === 1
         ? [away]
         : [turn(away, -42), turn(away, 42)];
+  const lobes = pairDirections.map((dir) => ({
+    at: times(dir, ATOM + 6),
+    turn: (Math.atan2(dir.y, dir.x) * 180) / Math.PI,
+  }));
   const pairs = pairDirections.map((dir) => {
-    const middle = times(dir, ATOM + 5);
+    const middle = times(dir, ATOM + 7);
     const side = times(perpendicular(dir), 4.5);
     return [add(middle, side), add(middle, times(side, -1))];
   });
 
-  // The arc of a marked angle, and where its size is written.
-  const arc = (() => {
-    if (!angle) return null;
-    const [a, b] = angle.between.map((i) => unit(atoms[i].at));
+  // The arc of each marked angle, and where its size is written.
+  const marks: readonly AngleMark[] = angle ? ('between' in angle ? [angle] : angle) : [];
+  const arcs = marks.map((mark, i) => {
+    const [a, b] = mark.between.map((site) => unit(atoms[site].at));
     const cross = a.x * b.y - a.y * b.x;
-    const radius = 25;
+    const radius = 26 + i * 4;
     const start = times(a, radius);
     const end = times(b, radius);
-    const bisector = unit(add(a, b));
+    // The two bonds of a straight angle leave no side between them: the arc goes over the top.
+    const between = add(a, b);
+    const bisector = length(between) < 0.01 ? { x: 0, y: -1 } : unit(between);
     return {
-      path: `M ${n(start.x)} ${n(start.y)} A ${radius} ${radius} 0 0 ${cross > 0 ? 1 : 0} ${n(end.x)} ${n(end.y)}`,
-      text: times(bisector, radius + 17),
+      path: `M ${n(start.x)} ${n(start.y)} A ${radius} ${radius} 0 0 ${cross > 0 || length(between) < 0.01 ? 1 : 0} ${n(end.x)} ${n(end.y)}`,
+      text: add(times(bisector, radius + 17), { x: mark.aside ?? 0, y: 0 }),
+      label: mark.label,
     };
-  })();
+  });
 
   // Arrows lie on the bonds, between the atoms, so they add nothing to the picture's size.
   const moments = arrows
@@ -218,26 +244,34 @@ export function MoleculeDrawing({
       { x: p.x - ATOM, y: p.y - ATOM },
       { x: p.x + ATOM, y: p.y + ATOM },
     ]),
-    ...pairs.flat().map((p) => ({ x: p.x, y: p.y - 3 })),
-    ...pairs.flat().map((p) => ({ x: p.x, y: p.y + 3 })),
-    ...(arc
-      ? [
-          { x: arc.text.x - 24, y: arc.text.y - 9 },
-          { x: arc.text.x + 24, y: arc.text.y + 9 },
-        ]
-      : []),
+    ...lobes.flatMap(({ at }) => [
+      { x: at.x - 9, y: at.y - 9 },
+      { x: at.x + 9, y: at.y + 9 },
+    ]),
+    ...arcs.flatMap(({ text }) => [
+      { x: text.x - 24, y: text.y - 9 },
+      { x: text.x + 24, y: text.y + 9 },
+    ]),
   ];
   const box = boxOf(extent, 3);
+  const frame = {
+    viewBox: `${box.minX} ${box.minY} ${box.width} ${box.height}`,
+    width: box.width,
+    height: box.height,
+    role: 'img',
+    'aria-label': label,
+    className: `block h-auto max-w-full ${className}`,
+  };
+  if (asked) {
+    return (
+      <svg {...frame}>
+        <Unknown x={n(box.minX + box.width / 2)} y={n(box.minY + box.height / 2)} size={56} />
+      </svg>
+    );
+  }
 
   return (
-    <svg
-      viewBox={`${box.minX} ${box.minY} ${box.width} ${box.height}`}
-      width={box.width}
-      height={box.height}
-      role="img"
-      aria-label={label}
-      className={`block h-auto max-w-full ${className}`}
-    >
+    <svg {...frame}>
       {atoms.map((atom, i) => {
         if (atom.depth === 'front') {
           const side = times(perpendicular(unit(atom.at)), 4.5);
@@ -256,16 +290,23 @@ export function MoleculeDrawing({
           return (
             <g key={i} data-bond="double">
               {[side, times(side, -1)].map((off, j) => (
-                <line
+                <Stick
                   key={j}
                   x1={n(off.x)}
                   y1={n(off.y)}
                   x2={n(atom.at.x + off.x)}
                   y2={n(atom.at.y + off.y)}
-                  stroke={BOND}
-                  strokeWidth={2}
+                  color={STICK}
+                  width={4.5}
                 />
               ))}
+            </g>
+          );
+        }
+        if (atom.depth === 'plane' && !onPaper) {
+          return (
+            <g key={i} data-bond="plane">
+              <Stick x1={0} y1={0} x2={n(atom.at.x)} y2={n(atom.at.y)} color={STICK} width={6} />
             </g>
           );
         }
@@ -284,9 +325,9 @@ export function MoleculeDrawing({
         );
       })}
 
-      {arc && (
-        <>
-          <path d={arc.path} fill="none" stroke={SUM} strokeWidth={1.75} />
+      {arcs.map((arc, i) => (
+        <g key={i}>
+          <path d={arc.path} fill="none" stroke={SUM} strokeWidth={1.75} data-angle-arc />
           <text
             x={n(arc.text.x)}
             y={n(arc.text.y)}
@@ -296,27 +337,55 @@ export function MoleculeDrawing({
             fontWeight={700}
             fill={SUM}
           >
-            {angle?.label}
-          </text>
-        </>
-      )}
-
-      {[{ symbol: molecule.central, at: centre }, ...atoms].map((atom, i) => (
-        <g key={i}>
-          <circle cx={n(atom.at.x)} cy={n(atom.at.y)} r={ATOM} fill="#ffffff" />
-          <text
-            x={n(atom.at.x)}
-            y={n(atom.at.y)}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize={15}
-            fontWeight={700}
-            fill={INK}
-          >
-            {atom.symbol}
+            {arc.label}
           </text>
         </g>
       ))}
+
+      {lobes.map(({ at, turn: degrees }, i) => (
+        <ellipse
+          key={i}
+          cx={n(at.x)}
+          cy={n(at.y)}
+          rx={8}
+          ry={9}
+          fill={LONE_PAIR}
+          fillOpacity={0.75}
+          transform={`rotate(${n(degrees)} ${n(at.x)} ${n(at.y)})`}
+        />
+      ))}
+
+      {[{ symbol: molecule.central, at: centre }, ...atoms].map((atom, i) => {
+        const { color, strokeColor } = getElementVisual(atom.symbol);
+        return onPaper ? (
+          <g key={i}>
+            <circle cx={n(atom.at.x)} cy={n(atom.at.y)} r={12} fill="#ffffff" />
+            <text
+              x={n(atom.at.x)}
+              y={n(atom.at.y)}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={15}
+              fontWeight={700}
+              fill={INK}
+            >
+              {atom.symbol}
+            </text>
+          </g>
+        ) : (
+          <Ball
+            key={i}
+            x={n(atom.at.x)}
+            y={n(atom.at.y)}
+            r={atom.symbol === 'H' ? HYDROGEN : ATOM}
+            color={color}
+            stroke={atom.symbol === 'H' ? strokeColor : undefined}
+            text={atom.symbol}
+            textColor={getContrastTextColor(color)}
+            textSize={14}
+          />
+        );
+      })}
 
       {pairs.flat().map((dot, i) => (
         <circle key={i} cx={n(dot.x)} cy={n(dot.y)} r={2.2} fill={INK} data-lone-pair />
@@ -413,9 +482,12 @@ export function ArrowLegend({ sum }: { sum: boolean }) {
 export function SummedMolecule({
   molecule,
   framed = false,
+  narrow = false,
 }: {
   molecule: SkautunItem;
   framed?: boolean;
+  /** Two stand side by side on a laptop, each with its words under it as on a phone. */
+  narrow?: boolean;
 }) {
   const verdict = polarity(molecule);
   return (
@@ -427,7 +499,11 @@ export function SummedMolecule({
     >
       <MoleculeDrawing molecule={molecule} label={drawingLabel(molecule, true)} arrows />
       <MomentSum molecule={molecule} label={sumLabel(molecule)} />
-      <figcaption className="max-w-[13rem] text-sm text-warm-700 phone:max-w-none phone:basis-full phone:text-center">
+      <figcaption
+        className={`max-w-[13rem] text-sm text-warm-700 phone:max-w-none phone:basis-full phone:text-center ${
+          narrow ? 'lg:max-w-none lg:basis-full lg:text-center' : ''
+        }`}
+      >
         <strong className="text-warm-800">
           {molecule.name}, {molecule.formula}.
         </strong>{' '}

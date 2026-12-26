@@ -158,6 +158,14 @@ HARVEST.md                         the 2026-08-27 harvest and the parser defect
 LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 that did not ship
 ```
 
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). Kanna's balances carry
+real things: ten screws and ten nuts that can be counted, a heap of several hundred that cannot,
+and a boat of each element in its own colour (`KannaViews.tsx`). The heaps of screws and of nuts are
+laid out the same way, so two of them compare. The balance is the shared `BalanceView`, and what is
+on its pan is drawn in its coordinates: the pan's top is y = 44.
+
 ## Open
 
 - **Kanna's wording and choices** await Siggi: `docs/REVIEW-QUEUE.md` C36.

@@ -234,6 +234,7 @@ src/data/constants.ts             sourced K per system, the eight unsourced reas
 src/data/index.ts                 data exports
 src/engine/stress.ts              what a stress does to Q, K and the mixture
 src/utils/le-chatelier.ts         the qualitative shift and its explanations
+src/components/Species.tsx        each side of the reaction as its molecules and ions
 src/components/QKComparison.tsx   the Q vs K bars, drawn from the shift direction
 src/components/NumbersPanel.tsx   the same comparison in computed numbers
 src/engine/mixture.ts             particle counts per frame, from applyStress, on one scale
@@ -407,6 +408,23 @@ A student who once chose another language, here or in another game, still has `k
 stored. Nothing here reads it. `icelandic-only.test.tsx` plays a question with `en` and with `pl`
 stored and expects the Icelandic name, description and explanation, and no language control; the
 game is in `STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
+
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). **Each system is drawn as
+the molecules and ions it is made of** (`components/Species.tsx`), one drawing for each unit the
+equation counts, so the atoms on the left can be counted against those on the right. Until then a
+system was a row of emoji: a test tube stood for methanol, acetic acid and phosphoric acid alike.
+
+- The shapes are the shared `SmallMolecule`'s, found by the formula (`readFormula` splits off the
+  charge, which is printed under the drawing and not on it). Hemoglobin is four lobes with an O₂ on
+  each.
+- `species.test.tsx` holds that every system can be drawn and has the same atoms on both sides. A
+  system with a new substance needs its shape added in
+  `packages/shared/components/Shaded/SmallMolecule.tsx`.
+- The mixture view draws the same molecules, turned at random, at one scale in all three frames.
+- Jafnvægistilraunin's beaker and five glasses are glass seen from the side, in the fixed shades the
+  Mæliblað names.
 
 ## Open
 

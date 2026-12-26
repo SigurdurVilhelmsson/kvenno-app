@@ -7,6 +7,7 @@ import {
   nextBondType,
   type BondType,
 } from '../utils/naming';
+import { CARBON_BALL, TEAL_BALL } from './balls';
 
 /**
  * MoleculeBuilder
@@ -166,7 +167,7 @@ export function MoleculeBuilder({
 
       {/* Carbon chain visualization */}
       <div
-        className={`bg-warm-900 rounded-xl px-2 py-3 md:p-4 mb-4 overflow-x-auto [--hit:0px] pointer-coarse:[--hit:44px] ${chainVars}`}
+        className={`bg-white border border-warm-200 rounded-xl px-2 py-3 md:p-4 mb-4 overflow-x-auto [--hit:0px] pointer-coarse:[--hit:44px] ${chainVars}`}
       >
         <div
           className="flex flex-wrap md:flex-nowrap items-end justify-center gap-y-3 min-w-fit"
@@ -194,8 +195,9 @@ export function MoleculeBuilder({
                         {/* Branch CH₃ atom */}
                         <div className="relative">
                           <div
-                            className="flex items-center justify-center rounded-full bg-teal-700 border-2 border-teal-400 text-teal-100 font-bold select-none"
+                            className="flex items-center justify-center rounded-full border border-teal-900 text-white font-bold select-none"
                             style={{
+                              background: TEAL_BALL,
                               width: 'var(--branch-atom)',
                               height: 'var(--branch-atom)',
                               fontSize: 'var(--branch-font)',
@@ -214,7 +216,7 @@ export function MoleculeBuilder({
                         </div>
                         {/* Vertical bond line */}
                         <div
-                          className="bg-teal-400 rounded-full"
+                          className="bg-teal-600 rounded-full"
                           style={{
                             width: 3,
                             height: 'var(--branch-bond)',
@@ -232,7 +234,7 @@ export function MoleculeBuilder({
                         aria-label={`Bæta við metýlhópi á C${carbonPosition}`}
                         title="Metýlhópur"
                       >
-                        <span className="w-6 h-6 rounded-full bg-teal-600/40 group-hover/branch:bg-teal-500/60 text-teal-300 text-sm font-bold flex items-center justify-center transition-colors">
+                        <span className="w-6 h-6 rounded-full bg-teal-100 group-hover/branch:bg-teal-200 text-teal-800 text-sm font-bold flex items-center justify-center transition-colors">
                           +
                         </span>
                       </button>
@@ -241,10 +243,9 @@ export function MoleculeBuilder({
 
                   {/* Carbon atom */}
                   <div
-                    className={`flex items-center justify-center rounded-full border-2 text-white font-bold select-none ${
-                      hasBranch ? 'bg-warm-700 border-teal-400' : 'bg-warm-700 border-warm-500'
-                    }`}
+                    className="flex items-center justify-center rounded-full border border-warm-800 text-white font-bold select-none"
                     style={{
+                      background: CARBON_BALL,
                       width: 'var(--atom)',
                       height: 'var(--atom)',
                       fontSize: 'var(--atom-font)',
@@ -274,7 +275,7 @@ export function MoleculeBuilder({
                       if (bondType === 'single') {
                         return (
                           <div
-                            className="bg-warm-400 group-hover:bg-warm-300 rounded-full"
+                            className="bg-warm-500 group-hover:bg-warm-600 rounded-full"
                             style={{ width: '100%', height: 'var(--bar)' }}
                           />
                         );
@@ -284,11 +285,11 @@ export function MoleculeBuilder({
                         return (
                           <>
                             <div
-                              className="bg-sky-400 group-hover:bg-sky-300 rounded-full"
+                              className="bg-sky-600 group-hover:bg-sky-700 rounded-full"
                               style={{ width: '100%', height: 'var(--bar)', marginBottom: 4 }}
                             />
                             <div
-                              className="bg-sky-400 group-hover:bg-sky-300 rounded-full"
+                              className="bg-sky-600 group-hover:bg-sky-700 rounded-full"
                               style={{ width: '100%', height: 'var(--bar)' }}
                             />
                           </>
@@ -299,7 +300,7 @@ export function MoleculeBuilder({
                       return (
                         <>
                           <div
-                            className="bg-purple-400 group-hover:bg-purple-300 rounded-full"
+                            className="bg-purple-600 group-hover:bg-purple-700 rounded-full"
                             style={{
                               width: '100%',
                               height: 'calc(var(--bar) - 1px)',
@@ -307,7 +308,7 @@ export function MoleculeBuilder({
                             }}
                           />
                           <div
-                            className="bg-purple-400 group-hover:bg-purple-300 rounded-full"
+                            className="bg-purple-600 group-hover:bg-purple-700 rounded-full"
                             style={{
                               width: '100%',
                               height: 'calc(var(--bar) - 1px)',
@@ -315,7 +316,7 @@ export function MoleculeBuilder({
                             }}
                           />
                           <div
-                            className="bg-purple-400 group-hover:bg-purple-300 rounded-full"
+                            className="bg-purple-600 group-hover:bg-purple-700 rounded-full"
                             style={{ width: '100%', height: 'calc(var(--bar) - 1px)' }}
                           />
                         </>
@@ -323,7 +324,7 @@ export function MoleculeBuilder({
                     })()}
 
                     {/* Bond type indicator */}
-                    <div className="absolute -bottom-5 text-[10px] text-warm-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute -bottom-5 text-[10px] text-warm-600 opacity-0 group-hover:opacity-100 transition-opacity">
                       {bonds.find((b) => b.position === i + 1)?.type === 'single'
                         ? 'ein'
                         : bonds.find((b) => b.position === i + 1)?.type === 'double'
@@ -338,27 +339,27 @@ export function MoleculeBuilder({
         </div>
 
         {/* Legend */}
-        <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-400">
+        <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-warm-600">
           <span className="flex items-center gap-1">
-            <span className="w-4 h-1 bg-warm-400 rounded" /> ein
+            <span className="w-4 h-1 bg-warm-500 rounded" /> ein
           </span>
           <span className="flex items-center gap-1">
             <span className="flex flex-col gap-0.5">
-              <span className="w-4 h-0.5 bg-sky-400 rounded" />
-              <span className="w-4 h-0.5 bg-sky-400 rounded" />
+              <span className="w-4 h-0.5 bg-sky-600 rounded" />
+              <span className="w-4 h-0.5 bg-sky-600 rounded" />
             </span>
             tví
           </span>
           <span className="flex items-center gap-1">
             <span className="flex flex-col gap-0.5">
-              <span className="w-4 h-0.5 bg-purple-400 rounded" />
-              <span className="w-4 h-0.5 bg-purple-400 rounded" />
-              <span className="w-4 h-0.5 bg-purple-400 rounded" />
+              <span className="w-4 h-0.5 bg-purple-600 rounded" />
+              <span className="w-4 h-0.5 bg-purple-600 rounded" />
+              <span className="w-4 h-0.5 bg-purple-600 rounded" />
             </span>
             þrí
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-full bg-teal-700 border border-teal-400" />
+            <span className="w-3 h-3 rounded-full" style={{ background: TEAL_BALL }} />
             metýlhópur
           </span>
         </div>

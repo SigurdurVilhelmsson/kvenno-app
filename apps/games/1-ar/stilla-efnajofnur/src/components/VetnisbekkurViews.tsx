@@ -1,19 +1,27 @@
-import { useId, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+
+import {
+  Ball,
+  Flame,
+  Shadow,
+  Stick,
+  Vessel,
+  WATER,
+  darker,
+  lighter,
+  metal,
+} from '@shared/components';
 
 import { HYDROGEN, SERIES } from '../utils/vetnisbekkur';
 
 // Drawing colours. Nothing here is green or red, which belong to the verdict
 // panel (docs/game-ux-standard.md).
-const GLASS = '#64748b';
 const INK = '#1c1917';
-const WATER = '#bae6fd';
-const ACID = '#e0f2fe';
-const METAL = '#94a3b8';
-const RUBBER = '#44403c';
-const HAZE = '#cbd5e1';
-const FLAME = '#f59e0b';
-const FLAME_EDGE = '#b45309';
-const WOOD = '#a16207';
+const ACID = '#d3e8ef';
+const MAGNESIUM = '#9aa5ad';
+const RUBBER = '#4a4643';
+const HAZE = '#c3ced6';
+const WOOD = '#c29254';
 
 /** The pictures of one moment at the bench, side by side. */
 export function Tools({ children }: { children: ReactNode }) {
@@ -64,6 +72,19 @@ const B_MOUTH = 126;
 /** The surface of the acid in tube A, and the bottom the strip rests on. */
 const ACID_Y = 84;
 const A_FLOOR = 124;
+/** Bubbles on their way up tube B: x, y and size. */
+const RISING: [number, number, number][] = [
+  [176, 112, 2],
+  [173, 98, 1.6],
+  [179, 86, 1.8],
+];
+/** Bubbles on the strip: x, how far under its upper end, and size. */
+const FIZZ: [number, number, number][] = [
+  [35, 4, 1.6],
+  [49, -4, 1.4],
+  [36, -12, 1.8],
+  [47, 10, 1.3],
+];
 
 export interface SetupViewProps {
   /** Tube B stands on its head in the beaker, full of water. */
@@ -83,9 +104,6 @@ export interface SetupViewProps {
  * head in it. A still picture: the bench says in words what happens between two of them.
  */
 export function SetupView({ inverted, strip, running, gas, label }: SetupViewProps) {
-  const clipA = useId();
-  const clipB = useId();
-  const clipBeaker = useId();
   // The stopper sits in the tube once the acid is in; before that it is held above it.
   const lift = running ? 0 : 10;
   const stopperTop = 34 - lift;
@@ -93,6 +111,7 @@ export function SetupView({ inverted, strip, running, gas, label }: SetupViewPro
   const surface = inverted ? 86 - 6 * gas : 88;
   const gasBottom = B_TOP + (B_MOUTH - 4 - B_TOP) * gas;
   const stripLength = strip === null ? 0 : 4 + 24 * strip;
+  const hose = `M42 ${stopperTop} V20 Q42 10 52 10 H130 Q140 10 140 20 V124 Q140 134 150 134 H166 Q176 134 176 124 V116`;
   return (
     <figure
       className="mx-auto w-72 max-w-full phone:w-60"
@@ -102,105 +121,109 @@ export function SetupView({ inverted, strip, running, gas, label }: SetupViewPro
       data-gas={gas}
     >
       <svg viewBox="0 0 270 150" className="h-auto w-full" role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clipA}>
-            <path d={`${TUBE_A} Z`} />
-          </clipPath>
-          <clipPath id={clipB}>
-            <path d={`${TUBE_B} Z`} />
-          </clipPath>
-          <clipPath id={clipBeaker}>
-            <path d={`${BEAKER} Z`} />
-          </clipPath>
-        </defs>
+        <Shadow x={180} y={142.5} width={112} />
 
-        {/* The beaker and its water. */}
-        <g clipPath={`url(#${clipBeaker})`}>
-          <rect x={120} y={surface} width={114} height={142 - surface} fill={WATER} />
-        </g>
-
-        {/* Tube B: water as far as the gas has not pushed it out. */}
-        {inverted ? (
-          <g>
-            <g clipPath={`url(#${clipB})`}>
-              <rect x={160} y={B_TOP} width={32} height={B_MOUTH - B_TOP} fill="white" />
-              <rect x={160} y={gasBottom} width={32} height={B_MOUTH - gasBottom} fill={WATER} />
-              {gas > 0 && <line x1={160} y1={gasBottom} x2={192} y2={gasBottom} stroke={GLASS} />}
+        {/* The beaker and its water, with tube B on its head in it. */}
+        <Vessel
+          outline={BEAKER}
+          body={{ x: 124, width: 106 }}
+          mouth={{ x: 177, y: 62, rx: 53, ry: 3.5 }}
+          level={{ y: surface, x: 177, rx: 52, ry: 3 }}
+          bottom={142}
+          color={WATER}
+          glareAt={{ x: 129, y: 70, height: 60, width: 3.5 }}
+        >
+          {inverted && (
+            <Vessel
+              outline={TUBE_B}
+              body={{ x: 164, width: 24 }}
+              level={gas < 1 ? { y: gasBottom, x: 176, rx: gas > 0 ? 11.5 : 0, ry: 1.6 } : null}
+              bottom={B_MOUTH}
+              color={WATER}
+              glareAt={{ x: 167.5, y: 34, height: 82, width: 2.5 }}
+            >
               {running &&
                 gas < 1 &&
-                [
-                  [176, 112, 2],
-                  [173, 98, 1.6],
-                  [179, 86, 1.8],
-                ]
-                  .filter(([, y]) => y > gasBottom + 4)
-                  .map(([x, y, r]) => (
-                    <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="white" stroke={GLASS} />
-                  ))}
-            </g>
-            <path d={TUBE_B} fill="none" stroke={GLASS} strokeWidth={2} />
-            <text x={176} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
-              B
-            </text>
-          </g>
+                RISING.filter(([, y]) => y > gasBottom + 4).map(([x, y, r]) => (
+                  <Ball key={y} x={x} y={y} r={r} color="#ffffff" stroke="#9aaab3" />
+                ))}
+            </Vessel>
+          )}
+        </Vessel>
+        {inverted ? (
+          <text x={176} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
+            B
+          </text>
         ) : (
           <g>
-            <path d={TUBE_B_ASIDE} fill="white" stroke={GLASS} strokeWidth={2} />
+            <Vessel
+              outline={TUBE_B_ASIDE}
+              body={{ x: 238, width: 24 }}
+              mouth={{ x: 250, y: 44, rx: 12, ry: 1.8 }}
+              bottom={130}
+              glareAt={{ x: 241.5, y: 52, height: 64, width: 2.5 }}
+            />
             <text x={250} y={146} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
               B
             </text>
           </g>
         )}
-        <line x1={124} y1={surface} x2={inverted ? 164 : 230} y2={surface} stroke={GLASS} />
-        {inverted && <line x1={188} y1={surface} x2={230} y2={surface} stroke={GLASS} />}
-        <path d={BEAKER} fill="none" stroke={GLASS} strokeWidth={2} />
 
         {/* Tube A: the acid, the strip and the bubbles on it. */}
-        <g clipPath={`url(#${clipA})`}>
-          <rect x={26} y={36} width={32} height={96} fill="white" />
-          {running && <rect x={26} y={ACID_Y} width={32} height={50} fill={ACID} />}
-          {running && <line x1={26} y1={ACID_Y} x2={58} y2={ACID_Y} stroke={GLASS} />}
+        <Vessel
+          outline={TUBE_A}
+          body={{ x: 30, width: 24 }}
+          mouth={{ x: 42, y: 40, rx: 12, ry: 1.8 }}
+          level={running ? { y: ACID_Y, x: 42, rx: 11.5, ry: 1.6 } : null}
+          bottom={130}
+          color={ACID}
+          glareAt={{ x: 33.5, y: 50, height: 64, width: 2.5 }}
+        >
           {strip !== null && (
             <rect
               x={39.5}
               y={A_FLOOR - stripLength}
               width={5}
               height={stripLength}
-              fill={METAL}
-              stroke={GLASS}
+              fill={metal(MAGNESIUM)}
+              stroke={darker(MAGNESIUM, 0.35)}
+              strokeWidth={0.6}
               data-strip
             />
           )}
           {running &&
             strip !== null &&
             strip > 0.1 &&
-            [
-              [35, A_FLOOR - stripLength + 4, 1.6],
-              [49, A_FLOOR - stripLength - 4, 1.4],
-              [36, A_FLOOR - stripLength - 12, 1.8],
-              [47, A_FLOOR - stripLength + 10, 1.3],
-            ].map(([x, y, r]) => (
-              <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="white" stroke={GLASS} />
+            FIZZ.map(([x, up, r]) => (
+              <Ball
+                key={up}
+                x={x}
+                y={A_FLOOR - stripLength + up}
+                r={r}
+                color="#ffffff"
+                stroke="#9aaab3"
+              />
             ))}
-        </g>
-        <path d={TUBE_A} fill="none" stroke={GLASS} strokeWidth={2} />
+        </Vessel>
         <text x={42} y={146} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
           A
         </text>
 
         {/* The stopper and the hose from it, down into the beaker and up into tube B. */}
+        <path d={hose} fill="none" stroke={RUBBER} strokeWidth={3.4} strokeLinecap="round" />
         <path
-          d={`M42 ${stopperTop} V20 Q42 10 52 10 H130 Q140 10 140 20 V124 Q140 134 150 134 H166 Q176 134 176 124 V116`}
+          d={hose}
           fill="none"
-          stroke={RUBBER}
-          strokeWidth={3}
+          stroke={lighter(RUBBER, 0.45)}
+          strokeWidth={0.9}
           strokeLinecap="round"
         />
         <path
           d={`M28 ${stopperTop} H56 L53 ${stopperTop + 12} H31 Z`}
-          fill={RUBBER}
-          stroke={INK}
-          strokeWidth={1}
+          fill={metal(RUBBER)}
+          stroke={darker(RUBBER, 0.4)}
+          strokeWidth={0.8}
+          strokeLinejoin="round"
         />
       </svg>
     </figure>
@@ -214,23 +237,23 @@ const TUBE_DOWN = 'M48 118 V36 A12 12 0 0 1 72 36 V118';
 
 /** Drops on the inside of a tube that was full of water. */
 const DROPS: [number, number][] = [
-  [53, 50],
+  [57, 50],
   [66, 64],
-  [54, 82],
+  [57, 82],
   [67, 98],
-  [58, 108],
+  [59, 109],
 ];
+
+/** The drops themselves, moved down by so much. */
+function Drops({ down = 0 }: { down?: number }) {
+  return DROPS.map(([x, y]) => <Ball key={y} x={x} y={y + down} r={1.7} color="#8fcbe0" />);
+}
 
 function Match({ x, y }: { x: number; y: number }) {
   return (
     <g data-match>
-      <line x1={x + 30} y1={y + 22} x2={x + 3} y2={y + 6} stroke={WOOD} strokeWidth={3} />
-      <path
-        d={`M${x} ${y - 10} C${x + 6} ${y - 3} ${x + 6} ${y + 6} ${x} ${y + 8} C${x - 6} ${y + 6} ${x - 6} ${y - 3} ${x} ${y - 10} Z`}
-        fill={FLAME}
-        stroke={FLAME_EDGE}
-        strokeWidth={1}
-      />
+      <Stick x1={x + 30} y1={y + 22} x2={x + 2} y2={y + 7} color={WOOD} width={3.2} />
+      <Flame x={x} y={y + 9} height={24} />
     </g>
   );
 }
@@ -249,24 +272,25 @@ export interface TubeViewProps {
 
 /** One tube held with its mouth down, out of the water. */
 export function TubeView({ name, wet = false, match = false, fog = false, label }: TubeViewProps) {
-  const clip = useId();
   return (
     <figure className="mx-auto w-32 phone:w-24" data-tube={name} data-match={match} data-fog={fog}>
       <svg viewBox="0 0 120 150" className="h-auto w-full" role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clip}>
-            <path d={`${TUBE_DOWN} Z`} />
-          </clipPath>
-        </defs>
-        <g clipPath={`url(#${clip})`}>
-          <rect x={44} y={20} width={32} height={100} fill="white" />
-          {fog && <rect x={44} y={20} width={32} height={84} fill={HAZE} opacity={0.7} />}
-          {(wet || fog) &&
-            DROPS.map(([x, y]) => (
-              <circle key={`${x}-${y}`} cx={x} cy={y} r={1.6} fill={WATER} stroke={GLASS} />
-            ))}
-        </g>
-        <path d={TUBE_DOWN} fill="none" stroke={GLASS} strokeWidth={2} />
+        <Vessel
+          outline={TUBE_DOWN}
+          body={{ x: 48, width: 24 }}
+          mouth={{ x: 60, y: 118, rx: 12, ry: 1.8 }}
+          bottom={118}
+          glareAt={{ x: 51.5, y: 36, height: 74, width: 2.5 }}
+        >
+          {fog && (
+            <path
+              d="M48.5 104 V36 A11.5 11.5 0 0 1 71.5 36 V104 Q60 109 48.5 104 Z"
+              fill={HAZE}
+              opacity={0.75}
+            />
+          )}
+          {(wet || fog) && <Drops />}
+        </Vessel>
         <text x={60} y={16} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
           {name}
         </text>
@@ -278,23 +302,25 @@ export function TubeView({ name, wet = false, match = false, fog = false, label 
 
 /** Tube C on its head on top of tube B, mouth to mouth, after the two were turned. */
 export function PairView({ label }: { label: string }) {
-  const clip = useId();
   return (
     <figure className="mx-auto w-28 phone:w-20" data-pair>
       <svg viewBox="0 0 120 190" className="h-auto w-full" role="img" aria-label={label}>
-        <defs>
-          <clipPath id={clip}>
-            <path d="M48 98 V160 A12 12 0 0 0 72 160 V98 Z" />
-          </clipPath>
-        </defs>
-        <path d="M48 92 V30 A12 12 0 0 1 72 30 V92" fill="white" stroke={GLASS} strokeWidth={2} />
-        <g clipPath={`url(#${clip})`}>
-          <rect x={44} y={96} width={32} height={80} fill="white" />
-          {DROPS.map(([x, y]) => (
-            <circle key={`${x}-${y}`} cx={x} cy={y + 56} r={1.6} fill={WATER} stroke={GLASS} />
-          ))}
-        </g>
-        <path d="M48 98 V160 A12 12 0 0 0 72 160 V98" fill="none" stroke={GLASS} strokeWidth={2} />
+        <Vessel
+          outline="M48 92 V30 A12 12 0 0 1 72 30 V92"
+          body={{ x: 48, width: 24 }}
+          mouth={{ x: 60, y: 92, rx: 12, ry: 1.8 }}
+          bottom={92}
+          glareAt={{ x: 51.5, y: 30, height: 54, width: 2.5 }}
+        />
+        <Vessel
+          outline="M48 98 V160 A12 12 0 0 0 72 160 V98"
+          body={{ x: 48, width: 24 }}
+          mouth={{ x: 60, y: 98, rx: 12, ry: 1.8 }}
+          bottom={172}
+          glareAt={{ x: 51.5, y: 106, height: 54, width: 2.5 }}
+        >
+          <Drops down={56} />
+        </Vessel>
         <text x={90} y={64} textAnchor="middle" fontSize={12} fontWeight={700} fill={INK}>
           C
         </text>

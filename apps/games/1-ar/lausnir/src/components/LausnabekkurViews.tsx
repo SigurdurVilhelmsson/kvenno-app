@@ -1,6 +1,16 @@
 import type { ReactNode } from 'react';
 
-import { GLASS_LINE, Vessel, glare, glass, liquid as liquidPaint, matte } from '@shared/components';
+import {
+  GLASS_LINE,
+  Scattered,
+  Vessel,
+  darker,
+  glare,
+  glass,
+  liquid as liquidPaint,
+  matte,
+} from '@shared/components';
+import type { ScatterRegion } from '@shared/components';
 
 import { sheetLabel, type Salt, type Surface } from '../data/lausnabekkur';
 import type { SheetId } from '../utils/lausnabekkur';
@@ -79,6 +89,34 @@ export function PipetteView({
         <line x1={14} y1={PIPETTE_MARK} x2={26} y2={PIPETTE_MARK} stroke={INK} strokeWidth={1.5} />
       </svg>
     </figure>
+  );
+}
+
+// ------------------------------------------------------------------ the prediction
+
+/** Balls of salt in each flask of the prediction: as many before the water as after it. */
+export const SALT_BALLS = 10;
+
+/** Where the salt lies in a flask filled to each stage, for a ball of this radius. */
+const SALT_ROOM: Record<'botn' | 'full', (r: number) => ScatterRegion> = {
+  botn: (r) => ({ left: 19, right: 61, top: 101 + r, bottom: 108.6 - r }),
+  full: (r) => ({
+    left: 12 + r,
+    right: 68 - r,
+    top: 68,
+    bottom: 108 - r,
+    inside: (x, y) => ((x - 40) / (27 - r)) ** 2 + ((y - 89) / (20 - r)) ** 2 < 1,
+  }),
+};
+
+/** The salt in the mæliflaska, handed to `FlaskView` as what lies in its liquid. */
+export function SaltInFlask({ stage, color }: { stage: 'botn' | 'full'; color: string }) {
+  return (
+    <Scattered
+      groups={[{ kind: 'salt', count: SALT_BALLS, color: darker(color, 0.4), r: 2.3 }]}
+      room={SALT_ROOM[stage]}
+      seed={3}
+    />
   );
 }
 

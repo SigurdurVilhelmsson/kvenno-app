@@ -30,7 +30,7 @@ import {
   statusLine,
   type PuzzlePrediction,
 } from '../data/jonapusl';
-import { CarbonOxide, IonPuzzle } from './IonPuzzle';
+import { CarbonOxide, IonPuzzle, OxideHeap } from './IonPuzzle';
 
 /**
  * Jónapúsl: ions fitted together until the charges cancel, before any rule of naming is read. One
@@ -209,6 +209,11 @@ const CA = cation('ca');
 const CL = anion('cl');
 const NO3 = anion('no3');
 const O = anion('o');
+/** The two oxides of copper as they look: one red powder, one black. */
+const OXIDE = {
+  cu1: { color: '#b4442f', label: 'Rautt duft á úrgleri.' },
+  cu2: { color: '#3b3836', label: 'Svart duft á úrgleri.' },
+};
 
 /** What each prediction asks about, and what it becomes once the student has chosen. */
 function PredictionPicture({ id, revealed }: { id: PuzzlePrediction['id']; revealed: boolean }) {
@@ -236,12 +241,14 @@ function PredictionPicture({ id, revealed }: { id: PuzzlePrediction['id']; revea
     case 'kopar':
       return (
         <div key={revealed ? 'after' : 'before'} className="grid grid-cols-2 gap-3">
-          {['cu1', 'cu2'].map((which) => {
+          {(['cu1', 'cu2'] as const).map((which) => {
             const copper = cation(which);
             return (
               <Captioned key={which} formula={formulaOf(copper, O)} name={compoundName(copper, O)}>
-                {revealed && (
+                {revealed ? (
                   <IonPuzzle plus={copper} minus={O} counts={lowestCounts(copper, O)} room={2} />
+                ) : (
+                  <OxideHeap {...OXIDE[which]} />
                 )}
               </Captioned>
             );

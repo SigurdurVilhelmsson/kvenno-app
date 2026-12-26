@@ -448,6 +448,15 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
   equilibrium. The band is half a per cent of |ΔH°|, at most 1 kJ/mol, which is the same as
   being within half a per cent of T_cross (`equilibriumBand`).
 
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). The two boxes of the
+opening are glass and their particles balls. Its two prediction cards have a picture each
+(`SjalfgengiPictures.tsx`): a hundred particles on the left with the question over them, which open
+on both boxes, and a crystal of ammonium nitrate in water with six of each ion, which opens on the
+same twelve spread through the water. Every place comes from a fixed rule, so a particle never jumps
+between two drawings. Formerki ΔS draws its moles of gas as the same balls.
+
 ## Open
 
 - **The protein problem's words (2026-12-24).** Siggi gave `umbrotið` for a folded protein and

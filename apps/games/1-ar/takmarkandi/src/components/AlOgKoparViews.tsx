@@ -1,5 +1,7 @@
 import type { KeyboardEvent, ReactNode, Ref } from 'react';
 
+import { Beaker, darker, matte, metal } from '@shared/components';
+
 import {
   MAX_COEFFICIENT,
   PRODUCTS,
@@ -266,17 +268,27 @@ export type Solid = 'ekkert' | 'al-kopar' | 'kopar';
 
 const LIQUID_FILL: Record<Exclude<Liquid, 'tomt'>, string> = {
   blagraen: '#2dd4bf',
-  ljos: '#99f6e4',
-  litlaus: '#e0f2fe',
+  ljos: '#a7ecdf',
+  litlaus: '#deecf0',
 };
+const FOIL = '#c9d2d8';
+const COPPER = '#a8492a';
 
 /** Rolled-up pieces of foil on the bottom of the glass. */
 const PIECES = [
-  { x: 40, y: 88, r: 6 },
-  { x: 55, y: 90, r: 5 },
-  { x: 69, y: 88, r: 6.5 },
-  { x: 83, y: 90, r: 5 },
+  { x: 38, y: 89, r: 6 },
+  { x: 53, y: 90.5, r: 5 },
+  { x: 67, y: 89, r: 6.5 },
+  { x: 81, y: 90.5, r: 5 },
 ];
+
+/** How far each corner of a crumpled piece stands from its middle, in shares of its radius. */
+const CREASES = [1.06, 0.93, 1.03, 0.95, 1.05, 0.92, 1, 0.96];
+const crumpled = (x: number, y: number, r: number, turn: number) =>
+  `M${CREASES.map((out, i) => {
+    const angle = ((i + turn) / CREASES.length) * 2 * Math.PI;
+    return `${(x + r * out * Math.cos(angle)).toFixed(1)} ${(y + r * out * Math.sin(angle)).toFixed(1)}`;
+  }).join('L')}Z`;
 
 /**
  * The beaker of the lab: empty, with the blue-green solution, and with what
@@ -305,34 +317,27 @@ export function BeakerView({
       data-solid={solid}
     >
       <svg viewBox="0 0 120 108" className={`h-auto ${size}`} role="img" aria-label={label}>
-        {liquid !== 'tomt' && (
-          <path
-            d="M27 42 h66 v46 q0 9 -9 9 h-48 q-9 0 -9 -9 z"
-            fill={LIQUID_FILL[liquid]}
-            opacity={liquid === 'litlaus' ? 0.7 : 0.85}
-          />
-        )}
-        {solid !== 'ekkert' &&
-          PIECES.map((piece) => (
-            <circle
-              key={piece.x}
-              cx={piece.x}
-              cy={piece.y}
-              r={piece.r}
+        <Beaker
+          x={22}
+          y={10}
+          width={74}
+          height={88}
+          level={liquid === 'tomt' ? null : 42}
+          color={liquid === 'tomt' ? undefined : LIQUID_FILL[liquid]}
+        >
+          {solid !== 'ekkert' &&
+            PIECES.map(({ x, y, r }, i) => (
               // Foil under a brown coat, or the brown solid alone once the foil is gone.
-              fill={solid === 'al-kopar' ? '#cbd5e1' : '#9a3412'}
-              stroke="#9a3412"
-              strokeWidth={solid === 'al-kopar' ? 2.5 : 0}
-            />
-          ))}
-        <path
-          d="M20 8 h6 v80 q0 10 10 10 h48 q10 0 10 -10 v-80 h6"
-          fill="none"
-          stroke="#64748b"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
+              <path
+                key={x}
+                d={crumpled(x, y, r, i * 0.7)}
+                fill={solid === 'al-kopar' ? metal(FOIL) : matte(COPPER)}
+                stroke={solid === 'al-kopar' ? COPPER : darker(COPPER, 0.35)}
+                strokeWidth={solid === 'al-kopar' ? 2.4 : 0.8}
+                strokeLinejoin="round"
+              />
+            ))}
+        </Beaker>
       </svg>
       {caption && (
         <figcaption className="text-xs font-semibold text-warm-600">{caption}</figcaption>

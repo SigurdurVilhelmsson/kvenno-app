@@ -26,7 +26,6 @@ export interface Molecule {
   formula: string;
   coefficient: number;
   phase: Phase;
-  display: string; // Emoji representation
 }
 
 export interface Thermodynamics {

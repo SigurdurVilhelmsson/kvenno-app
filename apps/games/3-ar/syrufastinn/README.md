@@ -352,11 +352,19 @@ src/data/naermynd-steps.tsx    Nærmynd's three scenes
 src/engine/grunnur.ts         Kw, pH and pOH, strong acids and bases: the arithmetic before Ka
 src/data/grunnur.tsx          Sýrur, basar og pH: its predictions, teaching pages and seventeen items
 src/components/               ExploreScreen, UnderstandScreen, PracticeScreen, ApplyScreen, KlofnunBar,
-                              ScientificKeys, NaermyndScreen, GrunnurScreen, PhKvardi
+                              ScientificKeys, NaermyndScreen, GrunnurScreen,
+                              GrunnurPictures, PhKvardi
 src/__tests__/                ka, grade, problems, slips, second-try, chain-string, phone-input,
                               phone-scroll, phase-flow, wording; `play.tsx` plays Æfa and Beita for them;
                               grunnur, grunnur-screen, grunnur-menu
 ```
+
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). Both predictions
+of Sýrur, basar og pH have a picture (`GrunnurPictures.tsx`), on one fixed scale of particles: the
+same glass thinned tenfold again and again, with the pH of all but the first asked for, and the two
+acids side by side with `? mL NaOH` under each. Nærmynd's glasses and its card are described above.
 
 ## On the shared design (2026-12-22)
 

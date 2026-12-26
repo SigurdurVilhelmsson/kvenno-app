@@ -2,6 +2,9 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { formatDecimal } from '@shared/utils';
+
+import { TitrationPicture } from '../components/GrunnurPictures';
 import { fieldName, GrunnurScreen, interludesBefore } from '../components/GrunnurScreen';
 import {
   CLOSING,
@@ -176,6 +179,38 @@ describe('Sýrur, basar og pH: the order of the run', () => {
     );
     // The scale marks each of the six strengths.
     expect(root.querySelectorAll('[data-ph-mark]')).toHaveLength(DILUTION_ROWS.length);
+  });
+
+  it('draws the first glass and its tenth, and asks for the pH of the five that follow', () => {
+    const { root, ui } = open();
+    const picture = () => root.querySelector('[data-grunnur-picture="thynning"]')!;
+    const label = () => picture().querySelector('svg')!.getAttribute('aria-label')!;
+    const counts = [...picture().querySelectorAll('[data-glass]')].map((glass) =>
+      Number(glass.getAttribute('data-count'))
+    );
+    expect(counts).toHaveLength(DILUTION_ROWS.length);
+    expect(counts[0]).toBe(10 * counts[1]);
+    expect(counts.slice(2).every((count) => count === 0)).toBe(true);
+    expect(label()).toMatch(/það sem spurt er um\.$/);
+    expect(picture().textContent!.match(/\?/g)).toHaveLength(DILUTION_ROWS.length - 1);
+
+    fireEvent.click(ui.getAllByRole('radio')[0]);
+    press(ui, 'Sjá hvað gerist');
+    expect(picture().textContent).not.toContain('?');
+    expect(label()).toContain(formatDecimal(DILUTION_ROWS.at(-1)!.pH, 2));
+  });
+
+  it('draws as much acid in both glasses before the titration, and no volume of base', () => {
+    const { container: root, rerender } = render(<TitrationPicture revealed={false} />);
+    const count = (kind: string) => root.querySelectorAll(`[data-particle="${kind}"]`).length;
+    // The saltsýra is all ions; the ediksýra is whole but for the one that has come apart.
+    expect(count('HA') + count('A')).toBe(count('Cl'));
+    expect(count('A')).toBe(1);
+    expect(count('H3O')).toBe(count('Cl') + count('A'));
+    const volume = TITRATION_PREDICTION.rows[0].base;
+    expect(root.innerHTML).not.toContain(`${volume} NaOH`);
+    rerender(<TitrationPicture revealed />);
+    expect(root.textContent!.split(`${volume} NaOH`)).toHaveLength(3);
   });
 
   it('goes from the prediction to the first teaching page and from there to item 1', () => {

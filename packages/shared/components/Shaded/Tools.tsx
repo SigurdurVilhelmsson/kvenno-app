@@ -343,14 +343,16 @@ export interface ThermometerProps {
   foot: number;
   width: number;
   /** How far up its scale the column stands, 0 to 1. */
-  share: number;
+  share?: number;
+  /** Where the column ends, for a caller that draws a scale of its own beside it. */
+  columnTop?: number;
 }
 
 /** A thermometer: a glass tube, and a red column that stands as high as the share says. */
-export function Thermometer({ x, y, foot, width, share }: ThermometerProps) {
+export function Thermometer({ x, y, foot, width, share = 0, columnTop }: ThermometerProps) {
   const bulb = width * 0.78;
   const bottom = foot - bulb * 1.7;
-  const top = bottom - Math.max(0, Math.min(1, share)) * (bottom - y - width);
+  const top = columnTop ?? bottom - Math.max(0, Math.min(1, share)) * (bottom - y - width);
   const red = '#dc2626';
   return (
     <g data-thermometer>

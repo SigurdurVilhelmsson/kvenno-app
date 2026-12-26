@@ -304,6 +304,13 @@ HARVEST.md                       the 2026-08-27 periodic-trends harvest; current
 
 Run the tests from the repo root: `pnpm exec vitest run apps/games/1-ar/lotukerfid`.
 
+## The drawings (2026-12-26)
+
+The atom, the nine glasses of Frumefnatilraunin and what lies in them are shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling).
+A lump has a lit face, a strip and a nail a bright edge, and iodine and sulfur lie as
+grains, each in the element's own colour (`FrumefnabekkurViews.tsx`). The number of a glass stands
+beside it in words, never on it. The periodic tables are tables and keep their flat colours.
+
 ## Open
 
 - **What the move to the one interface left for Siggi** is in `docs/REVIEW-QUEUE.md` C34, under

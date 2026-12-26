@@ -30,6 +30,7 @@ import { MixtureView } from './MixtureView';
 import { NumbersPanel } from './NumbersPanel';
 import { DirectionChoice, useBeside } from './practice';
 import { QKComparison } from './QKComparison';
+import { SpeciesSide } from './Species';
 
 /** Time limit per question in Keppnishamur. */
 export const CHALLENGE_SECONDS = 20;
@@ -555,26 +556,15 @@ export function GameScreen({
           </div>
 
           {/* Side by side at every width: the game is about "left" and "right", so the
-              reactants stay on the left and the products on the right. Below md, and
-              wherever this row has only half the card, each molecule is an inline-block,
-              so a long side wraps between molecules. */}
+              reactants stay on the left and the products on the right. A long side wraps
+              between molecules. */}
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 items-center mb-6 phone:order-1 phone:mt-4 phone:mb-3 phone-land:col-start-1 phone-land:row-start-2 phone-land:mt-0 lg:col-start-1 lg:row-start-2 lg:mb-4">
             <div
               className={`molecule-container reactants-side ${shown === 'left' ? 'glowing' : ''}`}
             >
               <div className="text-center min-w-0">
                 <div className="text-sm text-warm-600 mb-2 font-semibold">Hvarfefni</div>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {equilibrium.reactants.map((r, idx) => (
-                    <div key={idx} className="molecule">
-                      {Array.from({ length: r.coefficient }, (_, i) => (
-                        <span key={i} className="inline-block">
-                          {r.display}
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                </div>
+                <SpeciesSide molecules={equilibrium.reactants} />
               </div>
             </div>
 
@@ -591,17 +581,7 @@ export function GameScreen({
             >
               <div className="text-center min-w-0">
                 <div className="text-sm text-warm-600 mb-2 font-semibold">Myndefni</div>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {equilibrium.products.map((p, idx) => (
-                    <div key={idx} className="molecule">
-                      {Array.from({ length: p.coefficient }, (_, i) => (
-                        <span key={i} className="inline-block">
-                          {p.display}
-                        </span>
-                      ))}
-                    </div>
-                  ))}
-                </div>
+                <SpeciesSide molecules={equilibrium.products} />
               </div>
             </div>
           </div>

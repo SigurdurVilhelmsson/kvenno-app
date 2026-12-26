@@ -338,6 +338,14 @@ Nafnakerfið write P₄O₁₀. They are now `S₈ + 8O₂ → 8SO₂` and `P₄
 `reactions-balanced.test.ts` holds every reaction in the pool to its atoms, which nothing did
 before (year-1 audit, Phase 0 item 7).
 
+## The drawings (2026-12-26)
+
+Shaded, as every drawing in the games is (`docs/drawing-style.md`, Siggi's ruling). A balloon in Þrjár
+blöðrur is a sphere, so its radius goes as the cube root of the gas in it, and what was not used up
+lies in the flask (`BlodrurViews.tsx`). Ál og kopar's beaker holds crumpled pieces of foil, the
+blue-green solution and what the reaction leaves (`AlOgKoparViews.tsx`); its label says what is seen
+and never names the solid before the student has.
+
 ## Open
 
 **Fixed 2026-09-23**, each guarded since 2026-12-23 by `level1.test.tsx`, `level2.test.tsx`,

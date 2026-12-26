@@ -349,6 +349,32 @@ describe('Hraðatilraunin on screen', () => {
     expect(row('3').getAttribute('aria-current')).toBe('true');
   });
 
+  it('draws both mixtures on one scale and holds the second time back until the prediction', () => {
+    start();
+    answer('inverse');
+    forward();
+    const balls = (prediction: typeof thioPrediction, ion: 'thio' | 'acid') =>
+      [prediction.against, prediction.reveals].map(
+        (run) =>
+          document.querySelectorAll(`[data-run="${run.line}"] [data-particle="${ion}"]`).length
+      );
+    const label = () => screen.getByRole('img', { name: /^Tvö glös á krossi/ });
+
+    const thio = balls(thioPrediction, 'thio');
+    expect(thio[1]).toBe(2 * thio[0]);
+    const acid = balls(thioPrediction, 'acid');
+    expect(acid[1]).toBe(acid[0]);
+    // 0,5 M beside 0,05 M.
+    expect(acid[0]).toBe(10 * thio[0]);
+    expect(label().getAttribute('aria-label')).toMatch(/það sem spurt er um\.$/);
+
+    fireEvent.click(screen.getByRole('radio', { name: labelOf(thioPrediction) }));
+    press('Sjá hvað gerist');
+    expect(label().getAttribute('aria-label')).toContain(
+      `krossinn hvarf eftir ${thioPrediction.reveals.time} s.`
+    );
+  });
+
   it('opens the order question once line 3 is run, with the series beside it', () => {
     start();
     playTo('orderThio');

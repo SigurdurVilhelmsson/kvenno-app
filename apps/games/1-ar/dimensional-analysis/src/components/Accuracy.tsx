@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import {
+  Ball,
   FeedbackPanel,
   PracticeActions,
   PracticeFrame,
@@ -43,14 +44,14 @@ function Target({ item }: { item: TargetItem }) {
         <circle
           key={f}
           r={r * f}
-          fill={i % 2 === 0 ? '#fff7ed' : '#fed7aa'}
+          fill={i % 2 === 0 ? '#fffaf3' : '#fdc792'}
           stroke="#c2410c"
           strokeWidth={0.8}
         />
       ))}
       <circle r={r * 0.08} fill="#c2410c" />
       {item.hits.map((h, i) => (
-        <circle key={i} cx={h.x * r} cy={h.y * r} r={4} fill="#1e3a8a" stroke="#fff" />
+        <Ball key={i} x={h.x * r} y={h.y * r} r={4.2} color="#1e3a8a" stroke="#fff" />
       ))}
     </svg>
   );

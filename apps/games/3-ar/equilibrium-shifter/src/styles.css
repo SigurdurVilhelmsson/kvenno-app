@@ -48,23 +48,6 @@
   transition: all 0.5s ease;
 }
 
-.molecule {
-  font-size: 2rem;
-  transition: all 0.3s ease;
-  animation: float 2s ease-in-out infinite;
-  display: inline-block;
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
 .reactants-side {
   background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
 }
@@ -179,10 +162,6 @@
 @media (max-width: 768px) {
   .equilibrium-arrows {
     font-size: 2rem;
-  }
-
-  .molecule {
-    font-size: 1.5rem;
   }
 
   .molecule-container {

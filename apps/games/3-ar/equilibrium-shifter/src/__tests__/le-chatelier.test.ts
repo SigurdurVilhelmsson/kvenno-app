@@ -24,10 +24,10 @@ const makeEquilibrium = (overrides: Partial<Equilibrium> = {}): Equilibrium => (
   nameIs: 'Haber-ferlið',
   difficulty: 'beginner',
   reactants: [
-    { formula: 'N2', coefficient: 1, phase: 'g', display: '🔵' },
-    { formula: 'H2', coefficient: 3, phase: 'g', display: '⚪' },
+    { formula: 'N2', coefficient: 1, phase: 'g' },
+    { formula: 'H2', coefficient: 3, phase: 'g' },
   ],
-  products: [{ formula: 'NH3', coefficient: 2, phase: 'g', display: '🟢' }],
+  products: [{ formula: 'NH3', coefficient: 2, phase: 'g' }],
   thermodynamics: { deltaH: 92, type: 'endothermic' },
   gasMoles: { reactants: 4, products: 2 },
   description: 'Synthesis of ammonia',
@@ -52,10 +52,10 @@ const moreProductMolesEq = makeEquilibrium({
 
 const noGasEq = makeEquilibrium({
   gasMoles: { reactants: 0, products: 0 },
-  reactants: [{ formula: 'AgCl', coefficient: 1, phase: 's', display: '⬜' }],
+  reactants: [{ formula: 'AgCl', coefficient: 1, phase: 's' }],
   products: [
-    { formula: 'Ag+', coefficient: 1, phase: 'aq', display: '🔘' },
-    { formula: 'Cl-', coefficient: 1, phase: 'aq', display: '🟡' },
+    { formula: 'Ag+', coefficient: 1, phase: 'aq' },
+    { formula: 'Cl-', coefficient: 1, phase: 'aq' },
   ],
 });
 

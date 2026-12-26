@@ -12,6 +12,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Lausnabekkur } from '../components/Lausnabekkur';
+import { SALT_BALLS } from '../components/LausnabekkurViews';
 import {
   anionShown,
   DILUTION,
@@ -349,12 +350,19 @@ describe('Lausnatilraunin on screen', () => {
     expect(screen.getByText(PREDICTION.question)).toBeTruthy();
     expect(screen.getByText(PREDICTION.setup('a'))).toBeTruthy();
     expect(screen.queryByRole('table')).toBeNull();
-    expect(document.querySelector('[data-flask]')).toBeNull();
+    // The second flask is open: how much salt is in it is what is asked.
+    const saltIn = () =>
+      [...document.querySelectorAll('[data-flask]')].map(
+        (flask) => flask.querySelectorAll('[data-particle="salt"]').length
+      );
+    expect(flasks()).toEqual(['botn', 'full']);
+    expect(saltIn()).toEqual([SALT_BALLS, 0]);
 
     // A prediction that does not hold is still seen through, and is not marked wrong.
     fireEvent.click(screen.getByRole('radio', { name: 'Hann minnkar' }));
     press('Sjá hvað gerist');
     expect(flasks()).toEqual(['botn', 'full']);
+    expect(saltIn()).toEqual([SALT_BALLS, SALT_BALLS]);
     expect(page()).toContain(MOMENT.before);
     expect(page()).toContain(MOMENT.after);
     expect(page()).toContain(PREDICTION.explanation);

@@ -39,14 +39,14 @@ const EXAMPLES: PathExample[] = [
       {
         id: 'direct',
         name: 'Bein leið',
-        color: '#22c55e',
+        color: '#15803d',
         steps: [{ label: 'C + O₂ → CO₂', deltaH: -393.5 }],
         description: 'Fullkominn bruni kolefnis í einu skrefi',
       },
       {
         id: 'via-co',
         name: 'Gegnum CO',
-        color: '#3b82f6',
+        color: '#1d4ed8',
         steps: [
           { label: 'C + ½O₂ → CO', deltaH: -110.5 },
           { label: 'CO + ½O₂ → CO₂', deltaH: -283.0 },
@@ -67,14 +67,14 @@ const EXAMPLES: PathExample[] = [
       {
         id: 'direct',
         name: 'Bein leið',
-        color: '#22c55e',
+        color: '#15803d',
         steps: [{ label: 'H₂ + ½O₂ → H₂O(l)', deltaH: -285.8 }],
         description: 'Bein myndun fljótandi vatns',
       },
       {
         id: 'via-gas',
         name: 'Gegnum H₂O(g)',
-        color: '#f59e0b',
+        color: '#b45309',
         steps: [
           { label: 'H₂ + ½O₂ → H₂O(g)', deltaH: -241.8 },
           { label: 'H₂O(g) → H₂O(l)', deltaH: -44.0 },
@@ -95,14 +95,14 @@ const EXAMPLES: PathExample[] = [
       {
         id: 'direct',
         name: 'Haber-ferlið',
-        color: '#22c55e',
+        color: '#15803d',
         steps: [{ label: '½N₂ + 3/2H₂ → NH₃', deltaH: -45.9 }],
         description: 'Bein samsetning í Haber-ferlinu',
       },
       {
         id: 'via-atoms',
         name: 'Gegnum atóm',
-        color: '#ef4444',
+        color: '#b91c1c',
         steps: [
           { label: '½N₂ → N', deltaH: 472.7 },
           { label: '3/2H₂ → 3H', deltaH: 653.9 },
@@ -156,10 +156,10 @@ export function StatePathComparison({
   const stepFont = narrow ? 12 : 9;
   const smallFont = narrow ? 12 : 10;
   const labelFont = narrow ? 13 : 11;
-  // At phone size the labels sit closer to the other path's line; a dark outline in the
+  // At phone size the labels sit closer to the other path's line; an outline in the
   // box's own colour keeps them readable where a line runs through them.
   const halo = narrow
-    ? { stroke: '#1c1813', strokeWidth: 4, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
+    ? { stroke: '#ffffff', strokeWidth: 4, strokeLinejoin: 'round' as const, paintOrder: 'stroke' }
     : {};
 
   // Calculate energy scale
@@ -349,7 +349,7 @@ export function StatePathComparison({
       </div>
 
       {/* SVG Diagram */}
-      <div className="bg-warm-900 rounded-xl p-3 sm:p-4 mb-4">
+      <div className="rounded-xl border border-warm-200 bg-white p-3 sm:p-4 mb-4">
         <div ref={svgWrapRef}>
           <svg
             width="100%"
@@ -362,13 +362,7 @@ export function StatePathComparison({
             {/* Grid */}
             <defs>
               <pattern id="state-grid" width="30" height="30" patternUnits="userSpaceOnUse">
-                <path
-                  d="M 30 0 L 0 0 0 30"
-                  fill="none"
-                  stroke="#374151"
-                  strokeWidth="0.5"
-                  opacity="0.2"
-                />
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#e7e2db" strokeWidth="0.5" />
               </pattern>
             </defs>
             <rect width={width} height={height} fill="url(#state-grid)" />
@@ -379,14 +373,14 @@ export function StatePathComparison({
               y1={energyToY(0)}
               x2={lineEndX}
               y2={energyToY(0)}
-              stroke="#6b7280"
+              stroke="#8a8178"
               strokeWidth="1"
               strokeDasharray="4,4"
             />
             <text
               x={narrow ? lineStartX - 4 : 20}
               y={energyToY(0) + 4}
-              fill="#9ca3af"
+              fill="#5c534a"
               fontSize={smallFont}
               textAnchor={narrow ? 'end' : 'middle'}
             >
@@ -399,14 +393,14 @@ export function StatePathComparison({
               y1={energyToY(selectedExample.totalDeltaH)}
               x2={lineEndX}
               y2={energyToY(selectedExample.totalDeltaH)}
-              stroke="#a855f7"
+              stroke="#7e22ce"
               strokeWidth="2"
               strokeDasharray="8,4"
             />
             <text
               x={narrow ? lineEndX : width - 15}
               y={energyToY(selectedExample.totalDeltaH) + (narrow ? -6 : 4)}
-              fill="#a855f7"
+              fill="#7e22ce"
               fontSize={smallFont}
               fontWeight="bold"
               textAnchor={narrow ? 'end' : 'start'}
@@ -477,7 +471,7 @@ export function StatePathComparison({
             <text
               x={startX}
               y={energyToY(0) - 20}
-              fill="#22c55e"
+              fill="#15803d"
               fontSize={labelFont}
               textAnchor="middle"
               fontWeight="bold"
@@ -490,7 +484,7 @@ export function StatePathComparison({
             <text
               x={narrow ? width - 70 : width - 60}
               y={energyToY(selectedExample.totalDeltaH) + (narrow ? 40 : 25)}
-              fill="#a855f7"
+              fill="#7e22ce"
               fontSize={labelFont}
               textAnchor="middle"
               fontWeight="bold"
@@ -503,7 +497,7 @@ export function StatePathComparison({
             <text
               x={narrow ? 10 : 12}
               y={height / 2}
-              fill="#9ca3af"
+              fill="#5c534a"
               fontSize={smallFont}
               textAnchor="middle"
               transform={`rotate(-90, ${narrow ? 10 : 12}, ${height / 2})`}

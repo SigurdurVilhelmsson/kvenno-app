@@ -704,9 +704,9 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
             height={drawingHeight}
             aside={
               // The running sum of the chosen cards: a value, never a verdict.
-              <span className="text-sm font-semibold text-warm-100">
+              <span className="text-sm font-semibold text-warm-800">
                 Heildar-ΔH:{' '}
-                <span className={currentSum < 0 ? 'text-red-300' : 'text-blue-300'}>
+                <span className={currentSum < 0 ? 'text-red-700' : 'text-blue-700'}>
                   {runningDeltaH}
                 </span>
               </span>
