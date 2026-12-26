@@ -32,6 +32,22 @@ describe('MenuCard', () => {
     expect(screen.getByText('✓ 6 af 8 rétt')).toBeTruthy();
   });
 
+  it('colours the result green only when all of it was right, and ticks no empty score', () => {
+    const chip = (result: string) => {
+      cleanup();
+      render(<MenuCard tone={1} icon="⚖️" title="Stig 1" result={result} />);
+      return document.querySelector<HTMLElement>('[data-result-chip]')!;
+    };
+    for (const whole of ['8 af 8 rétt', 'Lokið']) {
+      expect(chip(whole).className, whole).toMatch(/green/);
+      expect(chip(whole).textContent).toBe(`✓ ${whole}`);
+    }
+    expect(chip('6 af 8 rétt').className).not.toMatch(/green/);
+    expect(chip('6 af 8 rétt').textContent).toBe('✓ 6 af 8 rétt');
+    expect(chip('0 af 8 rétt').className).not.toMatch(/green/);
+    expect(chip('0 af 8 rétt').textContent).toBe('0 af 8 rétt');
+  });
+
   it('keeps one colour per number, whatever the game calls the section', () => {
     render(
       <>

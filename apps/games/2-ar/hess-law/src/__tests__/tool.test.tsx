@@ -87,7 +87,7 @@ describe.each([2, 3])('item %i: the tool opens with the last verdict', (id) => {
     fireEvent.click(id === 2 ? turn(ui)! : times(ui, 3)!);
     expect(container.textContent).not.toBe(before);
     expect(container.textContent).toContain(
-      `ΔH = ${signed(onePress(CHALLENGES[index].equation.deltaH)[id === 2 ? 0 : 2])}/mól`
+      `ΔH = ${signed(onePress(CHALLENGES[index].equation.deltaH)[id === 2 ? 0 : 2])}`
     );
   });
 

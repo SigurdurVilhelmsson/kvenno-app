@@ -28,7 +28,7 @@
   }
 }
 
-/* Subscripts in the ΔH°f / ΔH°rxn symbols are part of what a student reads.
+/* The lowered f of ΔH°f is part of what a student reads.
    The base 75% makes them 10.5 px in 14 px text; on touch screens keep them
    at 12 px or more. Desktop keeps the 75% rule untouched. */
 @media (pointer: coarse) {

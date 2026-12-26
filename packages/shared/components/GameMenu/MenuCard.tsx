@@ -89,7 +89,8 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
   description?: ReactNode;
   /**
    * The section's result once done — "6 af 8 rétt", or "Lokið" where a section cannot
-   * end wrong — shown as a green chip beside the title. Nothing before it is done.
+   * end wrong — shown as a chip beside the title. Nothing before it is done. Green is a right
+   * answer's colour, so only a full count and `Lokið` have it, and `0 af 8 rétt` has no tick.
    */
   result?: string | null;
   /**
@@ -102,6 +103,16 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
 /** Whether the title already says the kind, as `Kanna`, `1. Kanna` and `Kanna leysni` do. */
 function namesKind(title: ReactNode, word: string): boolean {
   return typeof title === 'string' && title.split(' ').includes(word);
+}
+
+/** The result chip's look: green when all was right, grey for a part of it. */
+function resultLook(result: string): { chip: string; tick: boolean } {
+  const [, correct, total] = result.match(/^(\d+) af (\d+)/) ?? [];
+  const whole = correct === total;
+  return {
+    chip: whole ? 'bg-green-700 text-white' : 'bg-warm-200 text-warm-800',
+    tick: whole || correct !== '0',
+  };
 }
 
 /**
@@ -123,6 +134,7 @@ export function MenuCard({
 }: MenuCardProps) {
   const t = TONES[tone];
   const kind = typeof tone === 'string' ? KINDS[tone] : undefined;
+  const chip = result ? resultLook(result) : null;
   return (
     <button
       type={type}
@@ -142,9 +154,13 @@ export function MenuCard({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={`text-xl font-bold phone:text-lg ${t.title}`}>{title}</span>
             {extra && <ExtraMark />}
-            {result && (
-              <span className="bg-green-700 text-white text-xs px-2 py-1 rounded-full whitespace-nowrap">
-                ✓ {result}
+            {chip && (
+              <span
+                className={`${chip.chip} text-xs px-2 py-1 rounded-full whitespace-nowrap`}
+                data-result-chip
+              >
+                {chip.tick && '✓ '}
+                {result}
               </span>
             )}
           </div>

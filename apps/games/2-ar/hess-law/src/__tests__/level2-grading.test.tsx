@@ -53,7 +53,7 @@ describe('hess-law level 2 grading', () => {
 
     // A tenth from the target's −98,9, which a grader on the number alone would pass.
     // Printed with the decimal comma.
-    expect(page.getByText(/ΔH = −99,0 kJ/)).toBeTruthy();
+    expect(page.getAllByText('−99,0 kJ').length).toBeGreaterThan(0);
 
     check(page);
     expect(verdictText(view.container)).toMatch(/^✗\s*Rangt/);

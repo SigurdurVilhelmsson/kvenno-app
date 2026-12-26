@@ -49,7 +49,7 @@ export const LIVE_SUM_PUZZLES = 2;
 
 /** On the first puzzle after them: what has changed, said once. */
 export const SUM_NOW_WAITS =
-  'Frá og með þessari þraut sést samanlagða jafnan fyrst þegar þú ýtir á Athuga. Leggðu jöfnurnar saman á blaði á meðan, eins og á prófi.';
+  'Héðan í frá sést samanlagða jafnan ekki fyrr en þú ýtir á Athuga. Leggðu jöfnurnar saman á blaði á meðan, eins og á prófi.';
 
 /** One side of the summed equation, with the species the verdict points at marked. */
 function SumSide({ terms, flagged, tone }: { terms: Term[]; flagged?: string; tone: string }) {
@@ -78,6 +78,7 @@ function SumSide({ terms, flagged, tone }: { terms: Term[]; flagged?: string; to
 // Equation block component
 function EquationBlock({
   equation,
+  number,
   onReverse,
   onMultiply,
   isSelected,
@@ -86,6 +87,8 @@ function EquationBlock({
   dense = false,
 }: {
   equation: Equation;
+  /** Its place in the list: the hints, the verdicts and the drawing call it `jafna 2`. */
+  number: number;
   onReverse: () => void;
   onMultiply: (n: number) => void;
   isSelected: boolean;
@@ -99,9 +102,11 @@ function EquationBlock({
   dense?: boolean;
 }) {
   const effectiveDeltaH = equation.deltaH * equation.multiplier * (equation.isReversed ? -1 : 1);
-  const displayMultiplier = equation.multiplier !== 1 ? `${equation.multiplier} × ` : '';
+  // Brackets only where the whole equation is multiplied: around an equation on its own they
+  // say nothing.
+  const multiplied = equation.multiplier !== 1;
 
-  const label = `${equation.step ? `${equation.step}: ` : ''}${equation.isReversed ? equation.products : equation.reactants} → ${equation.isReversed ? equation.reactants : equation.products}, ΔH = ${printDecimal(effectiveDeltaH, 1)} kJ`;
+  const label = `Jafna ${number}: ${equation.step ? `${equation.step}: ` : ''}${equation.isReversed ? equation.products : equation.reactants} → ${equation.isReversed ? equation.reactants : equation.products}, ΔH = ${printDecimal(effectiveDeltaH, 1)} kJ`;
 
   // The card is a plain group, and choosing it is a real button: the equation and its ΔH.
   // It used to be a role="button" div holding its own Snúa and ×n buttons, which a screen
@@ -113,7 +118,7 @@ function EquationBlock({
       role="group"
       aria-label={label}
       onClick={disabled ? undefined : onSelect}
-      className={`${dense ? 'flex items-center gap-3 p-3' : 'p-4 phone:p-3'} rounded-xl border-3 transition-all ${disabled ? '' : 'cursor-pointer'} ${
+      className={`${dense ? 'flex items-center gap-3 p-3' : 'relative p-4 phone:p-3'} rounded-xl border-3 transition-all ${disabled ? '' : 'cursor-pointer'} ${
         isSelected ? 'ring-4 ring-orange-400/50' : ''
       } ${
         // A changed card is marked in blue. Red and green are a verdict's colours.
@@ -122,6 +127,15 @@ function EquationBlock({
           : 'bg-white border-warm-300 hover:border-orange-300'
       }`}
     >
+      <span
+        aria-hidden="true"
+        data-equation-number
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warm-600 text-xs font-bold text-white ${
+          dense ? '' : 'absolute left-2.5 top-2.5'
+        }`}
+      >
+        {number}
+      </span>
       <button
         type="button"
         data-equation-select
@@ -146,11 +160,14 @@ function EquationBlock({
           </span>
         )}
         {/* Equation display */}
-        <span className={`block text-center font-mono ${dense ? 'mb-1' : 'mb-3 phone:mb-1'}`}>
-          {displayMultiplier && (
-            <span className="text-orange-600 font-bold">{displayMultiplier}</span>
+        <span
+          className={`block text-center font-mono ${dense ? 'mb-1' : 'px-7 mb-3 phone:mb-1 phone:px-6'}`}
+        >
+          {multiplied && (
+            <>
+              <span className="text-orange-600 font-bold">{equation.multiplier} × </span>(
+            </>
           )}
-          (
           <span className="text-blue-700">
             {equation.isReversed ? equation.products : equation.reactants}
           </span>
@@ -158,7 +175,7 @@ function EquationBlock({
           <span className="text-green-700">
             {equation.isReversed ? equation.reactants : equation.products}
           </span>
-          )
+          {multiplied && ')'}
         </span>
 
         {/* ΔH */}
@@ -189,7 +206,7 @@ function EquationBlock({
             equation.isReversed ? 'bg-blue-500 text-white' : 'bg-warm-200 hover:bg-blue-100'
           }`}
         >
-          Snúa
+          Snúa við
         </button>
 
         <div className="flex gap-1" role="group" aria-label="Margfaldari">
@@ -471,8 +488,9 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
           ? `${eq.products} → ${eq.reactants}`
           : `${eq.reactants} → ${eq.products}`,
         deltaH: eq.deltaH * eq.multiplier * (eq.isReversed ? -1 : 1),
+        number: equations.indexOf(eq) + 1,
       })),
-    [chosen]
+    [chosen, equations]
   );
 
   // --- Result ---
@@ -546,10 +564,11 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
             : 'grid md:grid-cols-2 lg:grid-cols-1 gap-4 phone:gap-2 phone-land:grid-cols-2'
         }
       >
-        {equations.map((eq) => (
+        {equations.map((eq, i) => (
           <EquationBlock
             key={eq.id}
             equation={eq}
+            number={i + 1}
             isSelected={selectedEquations.includes(eq.id)}
             onSelect={() => toggleSelect(eq.id)}
             onReverse={() => handleReverse(eq.id)}
@@ -773,14 +792,12 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
             {/* The running sum of the chosen cards: a value, never a verdict. */}
             {selectedEquations.length > 0 && (
               <div className="mb-4 p-4 phone:mb-3 phone:p-3 rounded-xl border-2 bg-warm-100 border-warm-300">
-                <h3 className="text-sm font-semibold text-warm-700 mb-2 phone:mb-1">
-                  📊 Heildar-ΔH:
-                </h3>
+                <h3 className="text-sm font-semibold text-warm-700 mb-2 phone:mb-1">Heildar-ΔH:</h3>
                 <div className="text-center">
                   <span
                     className={`text-2xl font-bold ${currentSum < 0 ? 'text-red-600' : 'text-blue-600'}`}
                   >
-                    ΔH = {runningDeltaH}
+                    {runningDeltaH}
                   </span>
                 </div>
               </div>

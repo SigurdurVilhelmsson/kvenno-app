@@ -7544,7 +7544,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 3 — tafla og vísbending',
       steps: [
         ...HESS_LEVEL3_OPEN,
-        { clickRole: ['button', 'Sýna ΔH°f töflu'] },
+        { clickRole: ['button', 'Sýna töflu yfir myndunarvermi'] },
         { clickRole: ['button', 'Vísbending'] },
       ],
     },

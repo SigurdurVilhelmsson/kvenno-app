@@ -99,8 +99,8 @@ const STATIONS: Record<RunId, Station> = {
       { label: 'Vigta saltsýruna', gives: 'added' },
       { label: 'Mæla hitastig lausnarinnar', gives: 'start' },
     ],
-    task: 'Hvarf 2: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar saltsýran er komin út í.',
-    note: `Hvarf 1 var mælt í Varmatilrauninni. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
+    task: 'Hvarf 2, NaOH-lausn og saltsýra: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar saltsýran er komin út í.',
+    note: `Hvarf 1, upplausn NaOH, var mælt í Varmatilrauninni. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
     liquidCaption: 'Bikarglas með NaOH-lausn',
     addedCaption: 'Saltsýra',
     addedOnPan: 'water',
@@ -108,7 +108,7 @@ const STATIONS: Record<RunId, Station> = {
     filled: true,
     millilitres: 100,
     poured:
-      'Þú helltir saltsýrunni út í NaOH-lausnina, hrærðir varlega með hitamælinum og last af honum á hálfrar mínútu fresti.',
+      'Saltsýran fór út í NaOH-lausnina og lesið var af hitamælinum á hálfrar mínútu fresti. Lokahitinn er mælingin sem er lengst frá upphafshitanum.',
   },
   hvarf3: {
     steps: [
@@ -116,7 +116,7 @@ const STATIONS: Record<RunId, Station> = {
       { label: 'Vigta NaOH', gives: 'added' },
       { label: 'Mæla hitastig sýrunnar', gives: 'start' },
     ],
-    task: 'Hvarf 3: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar NaOH er komið út í.',
+    task: 'Hvarf 3, fast NaOH og saltsýra: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar NaOH er komið út í.',
     note: `Nú fer fast NaOH beint út í sýruna. Í bikarglasið fara fyrst 100 mL af vatni og ${acid}, og svo jafnmikið NaOH og í hvarfi 1.`,
     liquidCaption: 'Bikarglas með þynntri sýru',
     addedCaption: 'NaOH',
@@ -125,7 +125,7 @@ const STATIONS: Record<RunId, Station> = {
     filled: false,
     millilitres: 100 + ACID.millilitres,
     poured:
-      'Þú helltir NaOH út í þynntu sýruna, hrærðir varlega með hitamælinum þar til allt var uppleyst og last af honum á hálfrar mínútu fresti.',
+      'NaOH fór út í þynntu sýruna og lesið var af hitamælinum á hálfrar mínútu fresti. Lokahitinn er mælingin sem er lengst frá upphafshitanum.',
   },
 };
 
@@ -660,7 +660,7 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
             apparatusLabel="Gögn og formúlur"
             task={prompt(
               `Hvarf ${reaction.number}: reiknaðu q(heild) og ΔH hvarfsins á hvert mól. Mundu formerkið.`,
-              'Varminn frá hvarfinu fer í lausnina og í bikarglasið. ΔH er reiknað á hvert mól af því hvarfefni sem klárast.'
+              'q(heild) er varminn sem lausnin og bikarglasið taka til sín, og hann kom frá hvarfinu. ΔH er reiknað á hvert mól af því hvarfefni sem klárast.'
             )}
             apparatus={
               <Given
@@ -716,7 +716,8 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
           <LabBench
             apparatusLabel="Gögn og formúlur"
             task={prompt(
-              'Hver er munurinn á ΔH₃ eins og það mældist og summunni ΔH₁ + ΔH₂, í prósentum?'
+              'Hver er munurinn á ΔH₃ eins og það mældist og summunni ΔH₁ + ΔH₂, í prósentum?',
+              'Mínus þýðir að mælda talan er minni en summan, þegar formerki ΔH er sleppt.'
             )}
             apparatus={
               <div className="space-y-3 phone:space-y-2">

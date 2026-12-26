@@ -3,7 +3,7 @@
 Chain position 1 of 8 in Year 2, before Lífræn nafnagift, the order the course teaches in
 (EFNA2EH05; the hub and the `Námsleiðin` line since 2026-12-22). The game teaches that
 `vermi` (ΔH) is an `ástandsfall`: what happens to ΔH when an equation is reversed or multiplied,
-how equations combine to reach a target, and how ΔH°rxn follows from formation enthalpies
+how equations combine to reach a target, and how a reaction's ΔH° follows from formation enthalpies
 (`myndunarvermi`). The menu credits Kafli 5 of Brown et al.
 
 ## Structure
@@ -83,7 +83,7 @@ sama ΔH`) sits under every item as a worked example: one formation reaction in 
   same result. `Æfa aftur` starts the six again. The menu keeps the best run among runs over the
   same number of puzzles (`bestCorrect`), so a count saved as `N af 8` shows as saved until the
   next run replaces it. `level2-extras.test.tsx` holds it.
-- **Stig 3** (`components/Level3.tsx`) asks for ΔH°rxn on five items and for ΔH°f(CO) on the
+- **Stig 3** (`components/Level3.tsx`) asks for the reaction's ΔH° on five items and for ΔH°f(CO) on the
   fourth. The input is `type="text"` + `inputMode="decimal"` read through `parseStudentNumber`,
   graded at 2 % relative (`ANSWER_TOLERANCE`, `utils/hess-calculations.ts`). What was typed stays
   in the field for the second try. A first wrong number is told the slip it matches
@@ -144,7 +144,7 @@ through the real level.
   onto it. It appears only once the puzzle is solved (decision 76; until 2026-12-23 after any
   check). `__tests__/level2-target-line.test.tsx`.
 - Stig 3's reverse challenge printed the asked-for ΔH°f in its own table, and both workspace
-  totals left ΔH°rxn one subtraction away. The unknown and both totals read `?` until the answer
+  totals left ΔH° one subtraction away. The unknown and both totals read `?` until the answer
   is out, so through a first wrong try too; the n × ΔH°f terms stay (decision 75).
   `__tests__/level3-display.test.tsx`.
 
@@ -384,6 +384,30 @@ cards and of the two benches' predictions has a picture that stops where its que
 
 The energy diagrams of Stig 1 and 2 are graphs and keep their plain lines, on a light ground now.
 
+## The clarity review (2026-12-26)
+
+Siggi asked that every word and picture explain itself and mean the same in every game
+(`docs/game-ux-standard.md`, "What means what"; `docs/REVIEW-QUEUE.md` C84). What it left here:
+
+- **ΔH of an equation as written is in kJ, everywhere.** `kJ/mól` is for one mole of a substance:
+  ΔH°f, a bond energy, and what the benches find. Stig 1 wrote kJ/mól over an equation it had just
+  doubled. A reaction's own value is `ΔH°`, as the book writes it, not `ΔH°rxn`.
+- **ΔH is red and points down for útvermið, blue and up for innvermið**, in Stig 1's diagram and in
+  Stig 2's staircase (`EnergyPathwayDiagram`). The staircase was one blue line, down steps too,
+  beside a key that says blue is innvermið. Each arrow is one card, by the number on the card
+  (`data-step`), its axis is named `Heildar-ΔH (kJ)` and carries round marks, and it has no `Σ = …`.
+  Its numbers are printed as the cards print them (`kjLabel`).
+- **Stig 1's diagram names each level with the equation as it is set**, doubled when it is doubled.
+  Where the picture would answer the question it stops at the start level with a `?`.
+- **`Notation` lowers the f of ΔH°f** in the texts of Stig 3, which are plain strings.
+- **Ammonia's one-step arrow** is 46 kJ on a scale of 1 170, so the gap it crosses is drawn a second
+  time, enlarged, in a frame (`data-lens`). The arrows themselves stay to scale.
+- **The mistakes of Stig 1** (`MISCONCEPTIONS`) name the mistake. They stated the rule, under a label
+  that says `Algeng villa`.
+- **Each bench says what `Lokahiti` is** where it asks for it: the reading furthest from the start.
+  The readings turn back, and the last one was as likely a guess. It also says where q(heild) came
+  from, and what a minus in `Munur` means.
+
 ## Open
 
 - **Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are
@@ -396,9 +420,9 @@ The energy diagrams of Stig 1 and 2 are graphs and keep their plain lines, on a 
   `icelandic-only.test.tsx` holds the menu and Stig 3 to Icelandic with each value in it. The
   game is in `STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
 
-**Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 3 challenge 4 gave ΔH°rxn for
+**Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 3 challenge 4 gave ΔH° for
 S + O₂ → SO₂ and asked for ΔH°f(SO₂), which is the same number, so it printed its answer. It is now
-2CO + O₂ → 2CO₂ with ΔH°rxn = −566,0 kJ, twice the book's combustion enthalpy of CO (−283,0,
+2CO + O₂ → 2CO₂ with ΔH° = −566,0 kJ, twice the book's combustion enthalpy of CO (−283,0,
 kafli 5, m68727). The student works ΔH°f(CO) = −110,5 back from it and ΔH°f(CO₂).
 `level3-display.test.tsx` holds it. The diagrams printed every ΔH to a whole kJ, so Stig 2
 puzzle 3's staircase read −1367 beside a card saying −1366,8, and Stig 1's state-path panel

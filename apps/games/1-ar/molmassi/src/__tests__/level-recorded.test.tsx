@@ -139,6 +139,8 @@ describe('Stig 2 is recorded at any count', () => {
     expect(result()).toBe('0 af 10 rétt');
     expect(saved()).toMatchObject({ level2Completed: true, level2Correct: 0, level2Total: 10 });
     press('Til baka í valmynd');
-    expect(screen.getByRole('button', { name: /Stig 2/ }).textContent).toContain('✓ 0 af 10 rétt');
+    expect(screen.getByRole('button', { name: /Stig 2/ }).textContent).toMatch(
+      /(?<!✓ )0 af 10 rétt/
+    );
   });
 });

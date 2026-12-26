@@ -54,9 +54,9 @@ export function fig3(value: number, signed = false): string {
 const C_WATER = SPECIFIC_HEAT.vatn;
 const SIGN_SLIP_REL =
   'Formerkið snýst við. Varmi sem lausnin tekur til sín kom frá hvarfinu: q(hvarf) = −q(lausn).';
-const SRC_5_1 = 'Kafli 5, „Grundvallaratriði orku“';
-const SRC_5_2 = 'Kafli 5, „Varmamælingar“';
-const SRC_7_5 = 'Kafli 7, „Styrkur jóna- og samgildra tengja“';
+const SRC_5_1 = 'kafli 5, „Grundvallaratriði orku“';
+const SRC_5_2 = 'kafli 5, „Varmamælingar“';
+const SRC_7_5 = 'kafli 7, „Styrkur jóna- og samgildra tengja“';
 
 function pan(): VarmiProblem {
   const m = 502;
@@ -78,7 +78,7 @@ function pan(): VarmiProblem {
       `q = m·c·ΔT = ${m} × ${d(c, 3)} × ${dT} = ${d(Math.round(q))} J`,
       `${d(Math.round(q))} J = ${fig3(q / 1000)} kJ`,
     ],
-    slips: [{ value: q, text: 'Svarið er í júlum. Deildu með 1000 til að fá kJ.' }],
+    slips: [{ value: q, text: 'Svarið þitt er í júlum. Deildu með 1000 til að fá kJ.' }],
     source: `${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að mæla hita`,
   };
 }
@@ -250,7 +250,7 @@ function glucose(): VarmiProblem {
     given: [
       'hitastigið hækkar úr 23,8 °C í 35,6 °C',
       `${mW} g vatn, c = ${d(C_WATER, 3)} J/(g·°C)`,
-      `varmarýmd sprengjunnar ${cBomb} J/°C`,
+      `varmarýmd stálhylkisins (sprengjunnar) ${cBomb} J/°C`,
     ],
     question: 'Hvert er q(hvarf), í kJ, með formerki?',
     unit: 'kJ',
@@ -259,14 +259,14 @@ function glucose(): VarmiProblem {
     steps: [
       `ΔT = 35,6 − 23,8 = ${d(dT, 1)} °C`,
       `q(vatn) = ${mW} × ${d(C_WATER, 3)} × ${d(dT, 1)} = ${d(Math.round(qW))} J`,
-      `q(sprengja) = ${cBomb} × ${d(dT, 1)} = ${d(Math.round(qB))} J`,
-      `q(hvarf) = −(q(vatn) + q(sprengja)) = ${fig3(q, true)} kJ`,
+      `q(hylki) = ${cBomb} × ${d(dT, 1)} = ${d(Math.round(qB))} J`,
+      `q(hvarf) = −(q(vatn) + q(hylki)) = ${fig3(q, true)} kJ`,
     ],
     slips: [
       { value: -q, text: SIGN_SLIP_REL },
       {
         value: -qW / 1000,
-        text: 'Sprengjan sjálf hitnar líka: bættu við varmanum sem hún tekur til sín.',
+        text: 'Stálhylkið hitnar líka: bættu við varmanum sem það tekur til sín.',
       },
     ],
     source: `${SRC_5_2}, dæmið Varmamæling með sprengivarmamæli`,

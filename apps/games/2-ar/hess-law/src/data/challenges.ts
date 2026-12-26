@@ -52,8 +52,9 @@ export interface Challenge {
 export const CHALLENGES: Challenge[] = [
   {
     id: 1,
-    title: 'Hvað er ΔH?',
-    description: 'Vermi (ΔH) segir okkur hvort hvörf gefi frá sér orku eða taki til sín orku.',
+    title: 'Formerkið á ΔH',
+    description:
+      'Vermibreytingin, ΔH, segir hvort hvarf gefur frá sér orku eða tekur til sín orku.',
     concept:
       'Neikvætt ΔH = útvermið (gefur frá sér varma). Jákvætt ΔH = innvermið (tekur til sín varma).',
     equation: {
@@ -64,32 +65,32 @@ export const CHALLENGES: Challenge[] = [
       isReversed: false,
       multiplier: 1,
     },
-    question: 'Brennsla metans gefur ΔH = −891 kJ/mól. Er þetta hvarf útvermið eða innvermið?',
+    question: 'Þegar metan brennur er ΔH = −891 kJ. Er þetta hvarf útvermið eða innvermið?',
     options: [
       {
         text: 'Útvermið (gefur frá sér varma)',
         correct: true,
-        explanation: 'Neikvætt ΔH þýðir að kerfið gefur frá sér orku til umhverfisins.',
+        explanation: 'Neikvætt ΔH þýðir að efnin gefa frá sér orku til umhverfisins.',
       },
       {
         text: 'Innvermið (tekur til sín varma)',
         correct: false,
-        explanation: 'Neikvætt ΔH þýðir að orka fer ÚT úr kerfinu, ekki inn.',
+        explanation: 'Neikvætt ΔH þýðir að orka fer út úr kerfinu, ekki inn.',
       },
     ],
     hints: {
       topic: 'Þetta snýst um formerki ΔH og hvað það þýðir.',
       strategy: 'Hugsaðu um hvort orka fer inn í kerfið eða út úr því.',
       method: 'Neikvætt ΔH = orka fer út (útvermið). Jákvætt ΔH = orka fer inn (innvermið).',
-      solution: 'ΔH = −891 kJ er neikvætt, svo orka fer ÚT úr kerfinu. Þetta er útvermið hvarf.',
+      solution: 'ΔH = −891 kJ er neikvætt, svo að orka fer út úr kerfinu. Þetta er útvermið hvarf.',
     },
   },
   {
     id: 2,
-    title: 'Snúa við hvörfum',
+    title: 'Jöfnu snúið við',
     tool: 'afterVerdict',
     description: 'Þegar þú snýrð við efnahvörfum (hvarfefni ↔ myndefni), þá snýst formerkið á ΔH.',
-    concept: 'Ef A → B hefur ΔH = −100 kJ, þá hefur B → A ΔH = +100 kJ',
+    concept: 'Ef A → B hefur ΔH = −100 kJ, þá hefur B → A ΔH = +100 kJ.',
     equation: {
       id: 'eq2',
       reactants: 'H₂(g) + ½O₂(g)',
@@ -131,10 +132,10 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 3,
-    title: 'Margfalda jöfnur',
+    title: 'Jafna margfölduð',
     tool: 'afterVerdict',
     description: 'Þegar þú margfaldar alla stuðla í jöfnu, þá margfaldar þú einnig ΔH.',
-    concept: 'Ef jafna hefur ΔH = −100 kJ, þá hefur 2× jafnan ΔH = −200 kJ',
+    concept: 'Ef jafna hefur ΔH = −100 kJ, þá hefur tvöföld jafnan ΔH = −200 kJ.',
     equation: {
       id: 'eq3',
       reactants: 'C(s) + O₂(g)',
@@ -176,9 +177,9 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 4,
-    title: 'Sameina bæði',
+    title: 'Hvort tveggja í einu',
     tool: 'live',
-    description: 'Þú getur snúið við OG margfaldað jöfnu. Gættu þess að gera hvort tveggja!',
+    description: 'Það má bæði snúa jöfnu við og margfalda hana.',
     concept:
       'Að snúa við breytir formerkinu og að margfalda breytir stærðinni. Röðin skiptir ekki máli.',
     equation: {
@@ -224,7 +225,7 @@ export const CHALLENGES: Challenge[] = [
     id: 5,
     title: 'Lögmál Hess í verki',
     description: 'Við getum fundið ΔH fyrir hvörf með því að leggja saman ΔH úr öðrum hvörfum.',
-    concept: 'Ef A → B og B → C, þá A → C = ΔH₁ + ΔH₂',
+    concept: 'Ef A → B hefur ΔH₁ og B → C hefur ΔH₂, þá hefur A → C ΔH = ΔH₁ + ΔH₂.',
     equation: {
       id: 'eq5',
       reactants: 'C(s) + ½O₂(g)',
@@ -263,7 +264,7 @@ export const CHALLENGES: Challenge[] = [
       },
     ],
     hints: {
-      topic: 'Þetta snýst um að nota Hess lögmál til að finna ΔH.',
+      topic: 'Þetta snýst um að nota lögmál Hess til að finna ΔH.',
       strategy: 'Þú þarft að stilla jöfnur þannig að CO sé myndefni og annað styttist út.',
       method: 'Nota jöfnu (1) eins og hún er. Snúa við jöfnu (2) svo CO verði myndefni.',
       solution: 'Jafna (1): −394 kJ. Öfug jafna (2): +283 kJ. Heildar: −394 + 283 = −111 kJ.',
@@ -271,10 +272,11 @@ export const CHALLENGES: Challenge[] = [
   },
   {
     id: 6,
-    title: 'Orkubraut',
+    title: 'Þrjú skref',
     description:
       'Hugsaðu um ΔH sem hæðarmismun. Leiðin skiptir ekki máli, aðeins upphafs- og lokastaða.',
-    concept: 'Sama og að ganga upp fjall: sama hæð hvort sem þú ferð beina leið eða hringinn.',
+    concept:
+      'Þetta er eins og að ganga á fjall: hækkunin er sú sama hvort sem þú ferð beint upp eða lengri leið.',
     equation: {
       id: 'eq6',
       reactants: 'A',
@@ -305,7 +307,7 @@ export const CHALLENGES: Challenge[] = [
       { text: '+50 kJ', correct: false, explanation: 'Formerkið er rangt.' },
     ],
     hints: {
-      topic: 'Þetta snýst um orkubraut og summu ΔH.',
+      topic: 'Þetta snýst um summu ΔH yfir öll skrefin.',
       strategy: 'Leggðu saman öll ΔH á leiðinni. Gættu að formerkjum.',
       method: 'A→B: −30. B→C: +10. C→D: −30. Leggðu saman: −30 + 10 + (−30).',
       solution: '−30 + 10 + (−30) = −30 + 10 − 30 = −50 kJ.',

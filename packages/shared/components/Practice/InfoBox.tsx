@@ -30,20 +30,29 @@ export interface InfoBoxProps {
   kind?: InfoBoxKind;
   /** What a plain box is about. The other two are headed by their own word. */
   heading?: ReactNode;
+  /** Where the box is a part of its page: the level its heading has among the page's others. */
+  level?: 2 | 3;
   children: ReactNode;
   /** Layout only: margins, alignment. Never a colour. */
   className?: string;
 }
 
-export function InfoBox({ kind = 'plain', heading, children, className = '' }: InfoBoxProps) {
+export function InfoBox({
+  kind = 'plain',
+  heading,
+  level,
+  children,
+  className = '',
+}: InfoBoxProps) {
   const look = LOOK[kind];
   const title = look.word ?? heading;
+  const Title = level ? (`h${level}` as const) : 'p';
   return (
     <div
       data-info-box={kind}
       className={`rounded-lg border p-4 text-sm leading-relaxed phone:p-3 ${look.box} ${className}`}
     >
-      {title && <p className={`mb-1 font-bold ${look.heading}`}>{title}</p>}
+      {title && <Title className={`mb-1 font-bold ${look.heading}`}>{title}</Title>}
       {children}
     </div>
   );

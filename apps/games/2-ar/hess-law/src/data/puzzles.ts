@@ -113,9 +113,9 @@ export const CSF_LATTICE = Number(
 export const PUZZLES: Puzzle[] = [
   {
     id: 1,
-    title: 'Kolmónoxíð - iðnaðargas',
+    title: 'Kolmónoxíð: iðnaðargas',
     description:
-      '🏭 CO er mikilvægt iðnaðargas notað í stálframleiðslu og efnasmíði. Finndu myndunarvermið.',
+      '🏭 CO er mikilvægt iðnaðargas notað í stálframleiðslu og efnasmíði. Finndu ΔH þegar CO myndast úr frumefnunum.',
     targetEquation: {
       reactants: 'C(s) + ½O₂(g)',
       products: 'CO(g)',
@@ -149,9 +149,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 2,
-    title: 'Vatn - vetnisorkugjafi',
+    title: 'Vatnsgufa úr vetni og súrefni',
     description:
-      '🚀 Myndun vatns er grunnur að vetnisefnarafölum og eldsneytisknippi eldflaugar. Finndu hvarfvermið.',
+      '🚀 Þetta hvarf knýr efnarafala og sumar eldflaugar. Finndu ΔH þegar vatnsgufa, H₂O(g), myndast.',
     targetEquation: {
       reactants: 'H₂(g) + ½O₂(g)',
       products: 'H₂O(g)',
@@ -184,9 +184,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 3,
-    title: 'Etanól - lífeldsneyti',
+    title: 'Etanól: lífeldsneyti',
     description:
-      '🌽 Etanól er umhverfisvænt lífeldsneyti framleitt úr korni og sykurreyr. Notað í bílum í Brasilíu og E85 blöndum.',
+      '🌽 Etanól er lífeldsneyti sem er framleitt úr korni og sykurreyr og notað á bíla, til dæmis í Brasilíu. Finndu ΔH þegar etanól brennur.',
     targetEquation: {
       reactants: 'C₂H₅OH(l) + 3O₂(g)',
       products: '2CO₂(g) + 3H₂O(l)',
@@ -228,9 +228,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 4,
-    title: 'NO₂ - loftmengun',
+    title: 'NO₂: loftmengun',
     description:
-      '🚗 NO₂ myndast í bifreiðum og veldur loftmengun. Skilningur á þessu hjálpar við útblásturshreinsikerfi (hvarfakúta).',
+      '🚗 NO₂ myndast í bílvélum og veldur loftmengun. Hvarfakútur í bílnum dregur úr því. Finndu ΔH þegar NO₂ myndast úr frumefnunum.',
     targetEquation: {
       reactants: '½N₂(g) + O₂(g)',
       products: 'NO₂(g)',
@@ -263,9 +263,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 5,
-    title: 'SO₃ - Snertiferlið',
+    title: 'SO₃: snertiferlið',
     description:
-      '🏭 SO₃ framleiðsla er lykilskref í snertiferlinu sem framleiðir brennisteinssýru - mest framleidda efnið í heiminum!',
+      '🏭 Í snertiferlinu er brennisteinssýra framleidd, og SO₃ er skref á leiðinni. Finndu ΔH þegar SO₂ verður að SO₃.',
     targetEquation: {
       reactants: 'SO₂(g) + ½O₂(g)',
       products: 'SO₃(g)',
@@ -298,9 +298,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 6,
-    title: 'Termít - járnbrautaviðgerðir',
+    title: 'Termít: járnbrautarteinar soðnir saman',
     description:
-      '🔥 Termít-efnahvörf (2700°C!) eru notuð til að bræða saman járnbrautarteina. Einnig notuð í hernaði og eldflaugum.',
+      '🔥 Termít-hvarfið verður svo heitt (um 2700 °C) að járnið bráðnar, og það er notað til að sjóða saman járnbrautarteina. Finndu ΔH fyrir hvarfið.',
     targetEquation: {
       reactants: '2Al(s) + Fe₂O₃(s)',
       products: 'Al₂O₃(s) + 2Fe(s)',
@@ -329,11 +329,11 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq2', reverse: true, multiply: 1 },
     ],
     hint: 'Fe₂O₃ er hvarfefni í markmiðinu (neysla), en myndefni í jöfnu 2 (myndun).',
-    explanation: 'Jafna 1 + öfug jafna 2: −1676 + 824,2 = −851,8 kJ. Þetta er termít-efnahvarfið!',
+    explanation: 'Jafna 1 + öfug jafna 2: −1676 + 824,2 = −851,8 kJ. Þetta er termít-hvarfið.',
   },
   {
     id: 7,
-    title: 'Grindarorka sesínflúoríðs - Born-Haber',
+    title: 'Grindarorka sesínflúoríðs: Born-Haber-hringferlið',
     description:
       '🧂 Grindarorka er orkan sem þarf til að aðskilja eitt mól af föstu jónaefni í jónir á gasformi. Hana er ekki hægt að mæla beint, en Born-Haber-hringferlið reiknar hana með lögmáli Hess úr skrefum sem má mæla.',
     targetEquation: {
@@ -363,7 +363,7 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 8,
-    title: 'Rafeindasækni flúors - hringferlið hina leiðina',
+    title: 'Rafeindasækni flúors: hringferlið hina leiðina',
     description:
       '🔁 Born-Haber-hringferlið má leysa fyrir hvaða skref sem er, ef hin eru þekkt. Notaðu grindarorku CsF úr síðustu þraut til að finna rafeindasækni flúors.',
     targetEquation: {

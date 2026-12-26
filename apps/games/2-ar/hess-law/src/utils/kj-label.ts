@@ -1,14 +1,12 @@
 import { printDecimal } from '@shared/utils';
 
 /**
- * A ΔH for a diagram label, to one decimal where it has one: `-787`, `-1366,8`.
+ * A ΔH for a diagram label, with its sign and one decimal: `−787,0`, `+277,6`. The cards print
+ * one decimal too, so a number on a drawing is written as it is on the card it stands for.
  *
- * The diagrams printed `toFixed(0)`, so a staircase whose steps were -787,0, -857,5 and
- * +277,6 showed -787, -858 (or -857) and +278 under a total of -1367 while the card beside
- * it said -1366,8 (year-2 audit, 2026-11-15). Rounding each label on its own made the
- * labels disagree with the sum and with the card. Whole values stay short.
+ * The diagrams once printed `toFixed(0)`, so a staircase showed −858 and a total of −1367
+ * beside a card that said −1366,8 (year-2 audit, 2026-11-15).
  */
 export function kjLabel(value: number): string {
-  const text = printDecimal(Math.round(value * 10) / 10);
-  return value > 0 ? `+${text}` : text;
+  return `${value > 0 ? '+' : ''}${printDecimal(value, 1)}`;
 }

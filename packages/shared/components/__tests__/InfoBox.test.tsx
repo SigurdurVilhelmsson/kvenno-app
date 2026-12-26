@@ -30,6 +30,15 @@ describe('InfoBox', () => {
     expect(box().textContent).toBe('2H₂O');
   });
 
+  it('gives its heading a level of the page when it is a part of it', () => {
+    render(
+      <InfoBox level={3} heading="Dæmi">
+        2H₂O
+      </InfoBox>
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'Dæmi' })).toBeTruthy();
+  });
+
   it('never takes a colour of the verdict', () => {
     for (const kind of ['plain', 'remember', 'watch'] as const) {
       render(<InfoBox kind={kind}>x</InfoBox>);

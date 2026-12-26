@@ -125,7 +125,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂', elements: { H: 2 }, coefficient: 3 },
     ],
     difficulty: 'medium',
-    hint: 'Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju Cl₂ eru 2.',
+    hint: 'Byrjaðu á klór: í hverju AlCl₃ eru 3 Cl, en í hverju HCl er aðeins 1.',
   },
   {
     id: 10,

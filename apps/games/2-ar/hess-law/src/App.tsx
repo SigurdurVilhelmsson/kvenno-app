@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -72,37 +72,34 @@ const LEVELS: {
   icon: string;
   title: string;
   subtitle: string;
-  description: ReactNode;
+  description: string;
 }[] = [
   {
     level: 1,
     mode: 'level1',
     icon: '↕️',
     title: LEVEL1_TITLE,
-    subtitle: 'Orkubrautir og ΔH merki',
+    subtitle: 'Formerki ΔH og reglurnar tvær',
     description:
-      'Sjáðu hvernig ΔH breytist þegar þú snýrð við eða margfaldar jöfnur. Byggðu innsæi fyrir lögmál Hess.',
+      'Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð, og hvers vegna leiðin skiptir ekki máli.',
   },
   {
     level: 2,
     mode: 'level2',
     icon: '🧩',
     title: LEVEL2_TITLE,
-    subtitle: 'Sameina jöfnur til að ná markmiðsjöfnu',
+    subtitle: 'Jöfnur lagðar saman',
     description:
-      'Notaðu 2–5 jöfnur til að búa til nýja jöfnu. Tvær Born-Haber-þrautir fylgja sem ítarefni.',
+      'Veldu jöfnur, snúðu þeim við eða margfaldaðu þær og leggðu saman, þangað til markmiðsjafnan er komin. Tvær þrautir í viðbót fylgja sem ítarefni.',
   },
   {
     level: 3,
     mode: 'level3',
     icon: '📐',
     title: LEVEL3_TITLE,
-    subtitle: 'Myndunarvermi og flókin hvörf',
-    description: (
-      <>
-        Notaðu ΔH°<sub>f</sub> töflur til að reikna ΔH°<sub>rxn</sub>. Leystu öfug verkefni.
-      </>
-    ),
+    subtitle: 'ΔH reiknað úr myndunarvermi',
+    description:
+      'Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf, eða öfugt.',
   },
 ];
 
@@ -308,7 +305,7 @@ function App() {
               data-level-card="varmi"
               onClick={() => setActiveLevel('varmi')}
               title={VARMI_TITLE}
-              description="q = m·c·ΔT, varmamælar og ΔH metið út frá tengjum"
+              description="Reiknaðu varma úr hitabreytingu, með og án varmamælis, og mettu ΔH út frá tengjum sem rofna og myndast."
               result={
                 progress.varmiTotal !== undefined
                   ? resultLabel(progress.varmiCorrect ?? 0, progress.varmiTotal)
@@ -350,20 +347,20 @@ function App() {
 
           {/* Formula reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h2>
-            <div className="font-mono text-sm space-y-2 text-warm-600">
+            <h2 className="font-semibold text-warm-700 mb-2">Lykilformúlur</h2>
+            <div className="text-sm space-y-2 text-warm-700">
               <p>
-                <strong>Lögmál Hess:</strong> ΔH<sub>heild</sub> = Σ&nbsp;ΔH<sub>skref</sub>
+                <strong>Lögmál Hess:</strong> ΔH fyrir heilt hvarf = ΔH₁ + ΔH₂ + … fyrir skrefin
               </p>
               <p>
-                <strong>Snúa við hvörfum:</strong> ΔH → −ΔH
+                <strong>Jöfnu snúið við:</strong> ΔH skiptir um formerki
               </p>
               <p>
-                <strong>Margfalda jöfnu:</strong> n × jafna → n × ΔH
+                <strong>Jafna margfölduð með n:</strong> ΔH margfaldast líka með n
               </p>
               <p>
-                <strong>Myndunarvermi:</strong> ΔH°<sub>rxn</sub> = Σ&nbsp;ΔH°<sub>f</sub>
-                (myndefni) - Σ&nbsp;ΔH°<sub>f</sub>(hvarfefni)
+                <strong>Úr myndunarvermi:</strong> ΔH° = summa n·ΔH°<sub>f</sub> myndefna − summa
+                n·ΔH°<sub>f</sub> hvarfefna, þar sem n er stuðull efnisins
               </p>
             </div>
           </div>
@@ -372,8 +369,8 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju lögmál Hess?</h2>
             <p className="text-sm text-amber-700">
-              Sum hvörf er ómögulegt að mæla beint í tilraunastofu. Lögmál Hess leyfir okkur að
-              reikna ΔH með því að sameina jöfnur sem VIÐ GETUM mælt — undirstaða varmafræðinnar.
+              Fyrir sum hvörf er ekki hægt að mæla ΔH beint, til dæmis þegar annað hvarf verður um
+              leið. Með lögmáli Hess má reikna það úr hvörfum sem hægt er að mæla.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

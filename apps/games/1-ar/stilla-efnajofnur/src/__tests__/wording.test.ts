@@ -162,3 +162,15 @@ describe('Stig 2 and 3 state the lowest-whole-number rule before grading it', ()
     expect(config.menuDescription).toContain(RULE);
   });
 });
+
+describe('the hints', () => {
+  it('name only substances and elements of their own equation', () => {
+    // The hint for Al + HCl counted the chlorine in Cl₂, which is not in that equation.
+    for (const { id, hint = '', reactants, products } of REACTIONS) {
+      const molecules = [...reactants, ...products];
+      const known = new Set(molecules.flatMap((m) => [m.formula, ...Object.keys(m.elements)]));
+      const named = hint.split(/[\s:,.]+/).filter((word) => /^(?:[A-Z][a-z]?[₀-₉]*)+$/.test(word));
+      for (const formula of named) expect(known, `reaction ${id}: "${hint}"`).toContain(formula);
+    }
+  });
+});
