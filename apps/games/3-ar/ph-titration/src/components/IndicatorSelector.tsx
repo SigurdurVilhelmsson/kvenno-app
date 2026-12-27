@@ -14,7 +14,9 @@ interface IndicatorSelectorProps {
 }
 
 /**
- * Indicator Selector component
+ * The litvísar to choose from, each with its range and its colour on either side of it. The
+ * colours are labelled by the pH where they hold: they said `Súr` and `Basísk` until 2026-12-27,
+ * but metýlrautt is yellow at pH 6,5, which is an acidic solution.
  */
 export const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
   selectedIndicator,
@@ -58,7 +60,8 @@ export const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
                     aria-hidden="true"
                   />
                   <span className="text-[10px] max-lg:text-xs text-warm-600 mt-0.5">
-                    Súr<span className="sr-only">: {indicator.colorAcidicName}</span>
+                    undir {formatDecimal(indicator.pHRange[0], 1)}
+                    <span className="sr-only">: {indicator.colorAcidicName}</span>
                   </span>
                 </div>
                 <div className="flex flex-col items-center">
@@ -68,7 +71,8 @@ export const IndicatorSelector: React.FC<IndicatorSelectorProps> = ({
                     aria-hidden="true"
                   />
                   <span className="text-[10px] max-lg:text-xs text-warm-600 mt-0.5">
-                    Basísk<span className="sr-only">: {indicator.colorBasicName}</span>
+                    yfir {formatDecimal(indicator.pHRange[1], 1)}
+                    <span className="sr-only">: {indicator.colorBasicName}</span>
                   </span>
                 </div>
               </div>

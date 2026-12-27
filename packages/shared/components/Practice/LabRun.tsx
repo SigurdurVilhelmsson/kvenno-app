@@ -20,6 +20,7 @@ import {
 import { FeedbackPanel } from '../FeedbackPanel';
 import { LabAction, LabBench, LabField, LabRecord, type LabRecordRow } from './LabBench';
 import { OptionList } from './OptionList';
+import { Powers } from './Powers';
 import { PracticeActions } from './PracticeActions';
 import { PredictionStep } from './PredictionStep';
 import { ResultScreen } from './ResultScreen';
@@ -351,6 +352,7 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
     <div ref={feedbackRef} role="group" tabIndex={-1} aria-label="Niðurstaða">
       <FeedbackPanel
         feedback={{ isCorrect: run.isRight, explanation: reason }}
+        explanationView={reason ? <Powers text={reason} /> : undefined}
         config={{ showExplanation: true }}
       />
     </div>

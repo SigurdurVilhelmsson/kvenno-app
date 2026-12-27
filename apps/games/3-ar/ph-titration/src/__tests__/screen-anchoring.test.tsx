@@ -73,7 +73,7 @@ function expectVerdictFocused() {
 describe('Level 1', () => {
   it('focuses its intro heading on arrival, then the level name over the first question', () => {
     render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-    expect(focused().textContent).toBe('Títrun — um hvað snýst þetta?');
+    expect(focused().textContent).toBe('Um hvað snýst títrun?');
     press('Byrja');
     expect(focused().tagName).toBe('H1');
     expect(focused().textContent).toBe('Stig 1: Skilningur');

@@ -20,7 +20,7 @@ is no closing screen. The last card, marked `Tilraun`, is the class's lab on thi
 
 | Stig | Menu name              | What it asks                                                                                                                                                                          |
 | ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Skilningur`   | A teaching card ("Títrun — um hvað snýst þetta?"), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features                                 |
+| 1    | `Stig 1: Skilningur`   | A teaching card (`Um hvað snýst títrun?`), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features                                         |
 | 2    | `Stig 2: Framkvæmd`    | 6 titrations at the bench: choose a litvísir, titrate a sample of unknown concentration to its colour change, then work the concentration out                                         |
 | 3    | `Stig 3: Útreikningar` | 9 calculations that count: 2 concentration, 1 volume, 1 Henderson-Hasselbalch ratio, 1 hálfjafngildispunktur, 4 points on one titration curve; then 2 on fjölvirkar sýrur as Ítarefni |
 
@@ -29,8 +29,7 @@ is no closing screen. The last card, marked `Tilraun`, is the class's lab on thi
   The options are the shared `OptionList` (2026-12-23), so they look as in every aligned game:
   semibold, 14 px on a phone and 16 px from 640 px wide. A phone's lists are a little shorter for
   it and a laptop's up to 72 px taller (question 7), with `Athuga` still on screen at 1366 by 657.
-  `Vísbending` opens three hints one at a time; the data's fourth, which states the answer, is not
-  offered. **No hint that is offered gives the answer** (Siggi, 2026-12-23: a hint or a first
+  `Vísbending` opens three hints one at a time. **No hint that is offered gives the answer** (Siggi, 2026-12-23: a hint or a first
   verdict never does, in any game). Until then the third hint of questions 1 to 6, and the second
   of question 6, did (`Ef pH < 8,3, þá er fenólftalín á súru formi → litlaust.`); those seven now
   end where the student's own step begins, mostly in a question. `second-try.test.tsx` lists per
@@ -77,8 +76,9 @@ is no closing screen. The last card, marked `Tilraun`, is the class's lab on thi
   problem's hint; the final verdict has the explanation and the worked steps under `Útreikningur`,
   open when the answer was printed. A reference panel (`Uppflettitöflur`: a pKₐ table and the key equations) sits under the
   card, closed on a phone (`PhoneDisclosure`). Problems 8 to 11 (2026-11-14) walk one
-  titration, 25,0 mL of 0,100 M ediksýra with 0,100 M NaOH, the flask Stig 2 and Nærmynd draw: the
-  initial pH, pH after 10,0 mL, at equivalence and after 30,0 mL. Each carries `fromCurve`, and
+  titration, since 2026-12-27 20,0 mL of 0,100 M maurasýra with 0,100 M KOH: the initial pH, pH after
+  15,0 mL, at equivalence and after 25,0 mL. It was ediksýra with NaOH, the flask Stig 2 and Nærmynd
+  draw, so other pages printed the answers. Each carries `fromCurve`, and
   `level3-grading.test.ts` holds its answer to the game's own `calculatePH` there. The buffer-only
   Henderson-Hasselbalch problem (0,15 M ediksýra, 0,20 M asetat) went then, Siggi leaving it to
   judgement: the 10,0 mL problem asks the same thing inside a titration.
@@ -168,7 +168,7 @@ The burette, the flasks, the pH meter and the particles are shaded drawings
 textbook's ch. 14 worked example (equivalence at pH 8,72). Seven scenes, then a slider:
 ediksýra í vatni, NaOH leysist upp (Na⁺ named a spectator and drawn faded from then on), OH⁻
 hvarfast við ediksýru (full ionic and net ionic equations), hálfjafngildispunktur, stuðpúðinn
-tæmist, jafngildispunktur (basajónun asetats, Kb, why pH > 7), eftir jafngildispunkt, and
+tæmist, jafngildispunktur (the reaction of acetate with water, Kb, why pH > 7), eftir jafngildispunkt, and
 Kannaðu sjálf/ur. Each scene drips in its NaOH from the last one's volume, so the particles, the
 pH readout and the curve move together. Nothing is graded or stored.
 
@@ -240,7 +240,7 @@ not count it; its best run is saved as `ferillCorrect` and `ferillTotal`.
 **What to know before changing it:**
 
 - Every number is worked out in `utils/ferill.ts`. The curves are the exact charge balance; the
-  printed values are the methods' own, which is what Stig 3 grades. The two part by 0,0005 at
+  printed values are the methods' own, as in Stig 3. The two part by 0,0005 at
   12,5 mL (4,7452 and 4,7447), where two decimals round apart, so the graph prints one.
 - One particle is 0,125 mmól, so the acid is 20. The start's glass has no H⁺: 1,3 % is less than
   one particle, and the reason says so.
@@ -406,13 +406,15 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   Since decision 1 (b) (2026-10-03) there are no points at all, and since 2026-12-22 the game no
   longer uses `HintSystem`: each level opens its hints with the shared `HintButton`.
   `hint-cost.test.tsx` plays each of the three levels with and without every hint open and expects
-  the same full count both ways, and holds that Stig 1 never offers the data's fourth tier;
+  the same full count both ways;
   `result-count.test.tsx` covers the counts of all three levels, the menu and the result screen.
-- **Stig 1's misconception note names the question's own mistake (decision 112, 2026-10-23).** Every
-  wrong answer used to say pH does not always go to 7. Now questions 1, 2, 5, 6 and 7 each carry
-  their own note and 3 and 4 none (`MISCONCEPTION_BY_CHALLENGE` in `Level1.tsx`). Each note states
-  the fact the question asks for, so since 2026-12-22 it shows only with a printed answer, never
-  with a first wrong try. `misconception.test.tsx`.
+- **Stig 1's misconception note belongs to the option picked (decision 112, 2026-10-23, and the
+  clarity review).** Every wrong answer used to say pH does not always go to 7; then each question had
+  one note, which fitted one of its wrong options. Now each wrong option of questions 1, 2, 5, 6 and 7
+  carries its own (`mistake` in `data/level1-challenges.ts`) and 3 and 4 none. It is worded as the
+  mistake, since the panel prints it after `Algeng villa:`, and gives the answer away, so it shows only
+  with a printed answer, never with a first wrong try. The options are shuffled and lettered anew, so
+  the note is looked up among the options on screen. `misconception.test.tsx`.
 
 **Everything a student reads is Icelandic, with a decimal comma.**
 
@@ -421,12 +423,8 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   Icelandic data fields and the canvas labels and bans `toFixed` and raw stored numbers in
   components; `play-through.test.tsx` plays every question of every level and fails on a decimal
   point on screen or a counter past the total.
-- **The English fields are not rendered.** The data carries English beside Icelandic:
-  `question`/`label`/`explanation` (Stig 1), `task`/`hint`/`explanation` (Stig 2), and
-  `title`/`description`/`hint`/`explanation`/`solutionSteps` (Stig 3). Only the `…Is` fields reach
-  the screen (`questionIs`, `labelIs`, `explanationIs`, `taskIs`, `hintIs`, `titleIs`,
-  `descriptionIs`, `solutionStepsIs`); Stig 1's tiered `hints` and the litvísir `description` are
-  Icelandic only. The English keeps its full stop.
+- **The data is in Icelandic only.** Its English twins, which no screen showed, went on 2026-12-27; the
+  fields keep their names (`questionIs`, `labelIs`, `taskIs`, `titleIs`).
 - **Acid and reagent names:** HF is `flússýra` — Siggi's ruling, 2026-09-19, which went against
   platform frequency; this game had said both spellings at once — and HNO₃ `saltpéturssýra`, both
   `governed-terms.test.ts` rows. `Saltsýra` (not with a doubled s) and `Ammóníak` (with its acute)
@@ -477,7 +475,9 @@ src/components/TitrationApparatus.tsx  Stig 2 bench: stand, búretta, keiluflask
 src/components/BenchReadings.tsx  Stig 2 readings beside it; phCharacter
 src/components/IndicatorSelector.tsx  Stig 2 list of 5 litvísar, no descriptions
 src/components/TitrationCurve.tsx Stig 2 curve on InteractiveGraph, ResizeObserver
-src/components/PHMeter.tsx        imported by nothing (see Leftovers)
+src/components/Symbols.tsx        text with powers raised, Kb and Kw with the letter lowered, and a
+                                    number kept on one line with its unit
+src/utils/curve-colours.ts        the one set of colours every curve is drawn with
 src/data/titrations.ts            the 6 titrations Stig 1 and 2 draw
 src/data/indicators.ts            5 litvísar, isIndicatorAppropriate, getIndicatorColor
 src/data/level1-challenges.ts     Stig 1 questions
@@ -498,6 +498,34 @@ src/__tests__/                    data: ph-calculations, titration-data, level2-
 
 No side files. Run the tests from the repo root, since the render tests need the root config's DOM
 environment: `pnpm exec vitest run apps/games/3-ar/ph-titration`.
+
+## The clarity review (2026-12-26)
+
+Siggi asked of every game whether its text and pictures explain themselves, whether there is room for
+misunderstanding, and whether the same thing means the same everywhere. `docs/game-ux-standard.md` has
+the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What changed here:
+
+- **Stig 3's curve problems have a titration of their own.** Their four pH values stood printed in
+  Nærmynd, in `Teiknaðu ferilinn` and in Stig 1 (`level3-grading.test.ts` holds the new ones to the
+  game's own curve). Their titles name the place on the curve; they said `Títrunarferill 1/4` with no
+  curve on the screen.
+- **A wrong option gets its own note** in Stig 1, and the points on a curve are explained before a
+  question uses their names, `hálfjafngildispunktur` with them.
+- **One set of colours for the curves** (`utils/curve-colours.ts`): the curve, the equivalence point, the
+  half-way point and the endpoint. Each screen had its own.
+- **A litvísir's two colours are labelled by pH** (`undir 4,4`, `yfir 6,2`). They said `Súr` and `Basísk`,
+  which is wrong of metýlrautt: it is yellow at pH 6,5.
+- **`Halda inni til að hella` pours 0,1 mL at a single press.** It did nothing until held, and under the
+  answer Stig 2 now says when the student also poured past the colour change.
+- **Powers and constants are printed as they are written by hand** (`Symbols.tsx`, on the shared
+  `Powers`), and every worked line follows on a calculator from the line above it.
+- **The shared lab run prints a verdict's powers raised too** (`LabRun.tsx`), for every lab on it.
+- **Nærmynd's particles glow only when they react.** On a jump between scenes every particle glowed as
+  though it had just been exchanged.
+- **`Teiknaðu ferilinn` has the game's page and margins,** and a key for the student's own sketch.
+
+Two fresh readers, given the pictures alone, looked at the game before and after. Every control was
+pressed, and each changes something a student can see.
 
 ## Open
 
@@ -520,7 +548,7 @@ the shared result screen; `result-count.test.tsx` holds that none opens.
 
 Not recorded anywhere else; found while writing this file.
 
-- **`components/PHMeter.tsx` and `data/index.ts` have no importers.**
+- **`data/index.ts` has no importer.**
 - **Unused data and helpers:** `getTitrationsByDifficulty` and `getRandomTitration` in
   `data/titrations.ts` are never called. Each titration's `equivalencePH`, `halfEquivalencePH` and
   `difficulty` are read by no component (the curve derives its own values), and `initialPH` only by
@@ -528,5 +556,3 @@ Not recorded anywhere else; found while writing this file.
   (HF said 8,08 and formic acid 8,35 against 7,97 and 8,28).
 - **Stig 3 problems 4 and 5 carry an `equivalencePointIndex`** that nothing reads (their
   `titrationId`s, naming the deleted polyprotic titrations, went on 2026-11-14).
-- **Stig 1's fourth hint tier (`hints.solution`) and each puzzle's and problem's English fields**
-  are in the data and never shown.

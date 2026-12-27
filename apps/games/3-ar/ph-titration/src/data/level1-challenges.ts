@@ -4,16 +4,21 @@ import type { TieredHints } from '@shared/types';
 
 export interface Level1Challenge {
   id: number;
-  type: 'match-curve' | 'predict-color' | 'find-equivalence' | 'curve-feature';
+  type: 'match-curve' | 'predict-color' | 'choose-indicator' | 'curve-feature';
   questionIs: string;
-  question: string;
 
   // For multiple choice
   options?: {
     id: string;
     labelIs: string;
-    label: string;
     isCorrect: boolean;
+    /**
+     * On a wrong option, the mistake that leads to it: the last wrong verdict prints it after
+     * the panel's words `Algeng villa:`, so it is worded as the mistake, and then what is true
+     * instead. It gives the answer away, so a first wrong verdict never shows it. Questions 3
+     * and 4 read a colour off a litvísir's range, and no wrong colour names a mistake.
+     */
+    mistake?: string;
     /**
      * A curve to draw as the option, unlabelled: the student reads the shape.
      * `labelIs` then describes it to a screen reader, and shows after the result.
@@ -26,9 +31,12 @@ export interface Level1Challenge {
   pH?: number;
   indicatorId?: string;
 
-  hints: TieredHints;
+  /**
+   * What `Vísbending` opens, one at a time: where to look, how to think about it, and the
+   * method. None of them gives the answer (`second-try.test.tsx`).
+   */
+  hints: Pick<TieredHints, 'topic' | 'strategy' | 'method'>;
   explanationIs: string;
-  explanation: string;
 }
 
 export const LEVEL1_CHALLENGES: Level1Challenge[] = [
@@ -36,311 +44,284 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
     id: 1,
     type: 'match-curve',
     questionIs:
-      'Hver þessara ferla sýnir títrun á STERKRI SÝRU með sterkum basa (t.d. HCl + NaOH)?',
-    question: 'Which of these curves shows STRONG ACID + strong base (e.g., HCl + NaOH)?',
+      'Hver þessara ferla sýnir títrun á sterkri sýru með sterkum basa (t.d. HCl með NaOH)?',
     options: [
       {
         id: 'A',
-        labelIs: 'pH byrjar lágt (~1), stígur hægt, skarpt stökk við pH 7, helst hátt',
-        label: 'pH starts low (~1), rises slowly, sharp jump at pH 7, stays high',
+        labelIs:
+          'pH byrjar lágt (um 1), hækkar hægt, stekkur upp við jafngildispunkt (pH 7) og endar hátt',
         isCorrect: true,
         curve: 'strong-strong',
       },
       {
         id: 'B',
-        labelIs: 'pH byrjar lágt (~3), stuðpúðasvæði, stökk yfir pH 7, endar hátt',
-        label: 'pH starts low (~3), buffer region, jump above pH 7, ends high',
+        labelIs:
+          'pH byrjar í um 3, hækkar hægt, stekkur upp við jafngildispunkt (yfir pH 7) og endar hátt',
         isCorrect: false,
+        mistake:
+          'Að horfa aðeins á lok ferilsins. Ferlar sterkrar og veikrar sýru enda eins; upphafs-pH og jafngildispunkturinn greina þá að.',
         curve: 'weak-strong',
       },
       {
         id: 'C',
-        labelIs: 'pH byrjar hátt (~11), lækkar hægt, stökk niður, endar lágt',
-        label: 'pH starts high (~11), decreases slowly, sharp drop, ends low',
+        labelIs:
+          'pH byrjar hátt (um 11), lækkar hægt, fellur við jafngildispunkt (undir pH 7) og endar lágt',
         isCorrect: false,
+        mistake:
+          'Að víxla sýrunni og basanum. Ferill sem byrjar hátt og lækkar sýnir basa í flöskunni og sýru í búrettunni.',
         curve: 'strong-weak',
       },
     ],
     curveType: 'strong-strong',
     hints: {
-      topic: 'Þetta snýst um títrunarferla sterkra sýra og basa.',
+      topic: 'Skoðaðu fyrst hvar hver ferill byrjar og í hvora áttina hann fer.',
       strategy: 'Hugsaðu um upphafs-pH og hvar jafngildispunkturinn er.',
       method:
-        'Sterk sýra jónast að fullu, svo upphafs-pH er mjög lágt. Saltið sem myndast er hlutlaust. Hvar er jafngildispunkturinn þá?',
-      solution: 'pH byrjar við ~1, jafngildispunktur við pH 7. Sterk sýra + sterkur basi.',
+        'Sterk sýra klofnar að fullu, svo upphafs-pH er mjög lágt. Saltið sem myndast er hlutlaust. Hvar er jafngildispunkturinn þá?',
     },
     explanationIs:
-      'Sterk sýra + sterkur basi hefur jafngildispunkt við pH = 7 vegna þess að saltið sem myndast (t.d. NaCl) er hlutlaust. Upphafs-pH er lágt (~1) vegna þess að sýran jónast að fullu.',
-    explanation:
-      'Strong acid + strong base has equivalence point at pH = 7 because the salt formed (e.g., NaCl) is neutral. Initial pH is low (~1) because the acid is fully dissociated.',
+      'Saltið sem myndast (t.d. NaCl) breytir ekki pH, svo jafngildispunkturinn er við pH 7. Upphafs-pH er lágt (um 1), því sterk sýra klofnar að fullu.',
   },
   {
     id: 2,
     type: 'match-curve',
     questionIs:
-      'Hvaða einkenni á títrunarferill fyrir VEIKA SÝRU + sterkan basa (t.d. CH₃COOH + NaOH)?',
-    question:
-      'What feature does a titration curve for WEAK ACID + strong base (e.g., CH₃COOH + NaOH) have?',
+      'Hvað einkennir títrunarferil þegar veik sýra er títruð með sterkum basa (t.d. CH₃COOH með NaOH)?',
     options: [
       {
         id: 'A',
-        labelIs: 'Jafngildispunktur við pH = 7',
-        label: 'Equivalence point at pH = 7',
+        labelIs: 'Jafngildispunktur við pH 7',
         isCorrect: false,
+        mistake:
+          'Að halda að pH sé alltaf 7 við jafngildispunkt. Svo er aðeins þegar bæði sýran og basinn eru sterk.',
       },
       {
         id: 'B',
         labelIs: 'Stuðpúðasvæði þar sem pH breytist lítið og jafngildispunktur yfir pH 7',
-        label: 'Buffer region where pH changes little and equivalence point above pH 7',
         isCorrect: true,
       },
       {
         id: 'C',
-        labelIs: 'Mjög lágt upphafs-pH (u.þ.b. 1)',
-        label: 'Very low initial pH (~1)',
+        labelIs: 'Mjög lágt upphafs-pH (um 1)',
         isCorrect: false,
+        mistake:
+          'Að halda að upphafs-pH fari aðeins eftir styrknum. Veik sýra klofnar aðeins að hluta, svo pH er hærra en í HCl-lausn af sama styrk.',
       },
       {
         id: 'D',
         labelIs: 'Jafngildispunktur undir pH 7',
-        label: 'Equivalence point below pH 7',
         isCorrect: false,
+        mistake:
+          'Að víxla sýrunni og basanum. Jafngildispunkturinn er undir pH 7 þegar veikur basi er títraður með sterkri sýru.',
       },
     ],
     curveType: 'weak-strong',
     hints: {
-      topic: 'Þetta snýst um títrunarferla veikra sýra og sterkra basa.',
+      topic: 'Berðu veiku sýruna saman við sterka sýru af sama styrk. Hvað verður öðruvísi?',
       strategy:
-        'Veik sýra jónast ekki að fullu, svo upphafs-pH er hærra. Hugsaðu hvað myndast við jafngildispunkt.',
+        'Veik sýra klofnar ekki að fullu, svo upphafs-pH er hærra. Hugsaðu hvað myndast við jafngildispunkt.',
       method:
         'Við jafngildispunkt er öll sýran orðin að samoka basa sínum. Er lausn af honum súr, hlutlaus eða basísk?',
-      solution:
-        'Stuðpúðasvæði + jafngildispunktur yfir pH 7 eru lykileinkenni veikrar sýru + sterks basa.',
     },
     explanationIs:
-      'Veik sýra + sterkur basi hefur: 1) Hærra upphafs-pH (t.d. 2,87 í 0,100 M ediksýru) vegna þess að sýran jónast aðeins að hluta, 2) Stuðpúðasvæði við hálfjafngildispunkt þar sem pH ≈ pKₐ, 3) Jafngildispunkt YFIR pH 7 vegna þess að samoka basinn (t.d. CH₃COO⁻) er basískur.',
-    explanation:
-      'Weak acid + strong base has: 1) Higher initial pH (e.g. 2.87 in 0.100 M acetic acid) due to partial dissociation, 2) Buffer region at half-equivalence where pH ≈ pKₐ, 3) Equivalence point ABOVE pH 7 because conjugate base (e.g., CH₃COO⁻) is basic.',
+      'Þrennt einkennir ferilinn. Upphafs-pH er hærra (t.d. 2,87 í 0,100 M ediksýru), því veik sýra klofnar aðeins að hluta. Kringum hálfjafngildispunkt er stuðpúðasvæði, þar sem pH er nálægt pKₐ. Jafngildispunkturinn er yfir pH 7, því samoka basinn (t.d. CH₃COO⁻) er basískur.',
   },
   {
     id: 3,
     type: 'predict-color',
     questionIs:
-      'Fenólftalín breytir lit frá litlausu í bleikt við pH 8,3-10,0. Hvaða lit sýnir fenólftalín við jafngildispunkt títrunar HCl + NaOH (pH = 7)?',
-    question:
-      'Phenolphthalein changes from colorless to pink at pH 8.3-10.0. What color does phenolphthalein show at the equivalence point of HCl + NaOH titration (pH = 7)?',
+      'Fenólftalín skiptir um lit, úr litlausu í bleikt, við pH 8,3–10,0. Hvernig er það á litinn við jafngildispunkt þegar HCl er títrað með NaOH (pH 7)?',
     pH: 7.0,
     indicatorId: 'phenolphthalein',
     options: [
       {
         id: 'A',
-        labelIs: 'Bleikur',
-        label: 'Pink',
+        labelIs: 'Bleikt',
         isCorrect: false,
       },
       {
         id: 'B',
-        labelIs: 'Litlaus',
-        label: 'Colorless',
+        labelIs: 'Litlaust',
         isCorrect: true,
       },
       {
         id: 'C',
-        labelIs: 'Rauður',
-        label: 'Red',
+        labelIs: 'Rautt',
         isCorrect: false,
       },
     ],
     hints: {
-      topic: 'Þetta snýst um litabreytingasvið litvísa og pH gildi.',
-      strategy: 'Fenólftalín breytir lit YFIR pH 8,3. Berðu saman við pH 7.',
+      topic: 'Litvísir hefur einn lit neðan við litabreytingasvið sitt og annan ofan við það.',
+      strategy: 'Fenólftalín byrjar að skipta um lit við pH 8,3. Berðu það saman við pH 7.',
       method:
         'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni.',
-      solution: 'pH 7 < 8,3, svo fenólftalín er LITLAUST við jafngildispunkt HCl + NaOH.',
     },
     explanationIs:
-      'Við pH 7 (jafngildispunktur HCl + NaOH) er fenólftalín LITLAUST vegna þess að pH < 8,3. Það kemur ekki að sök: ferillinn er nær lóðréttur við jafngildispunktinn, svo brot úr dropa í viðbót lyftir pH upp fyrir 8,3 og lausnin verður bleik. Fenólftalín hentar því við títrun sterkrar sýru með sterkum basa, eins og metýlrautt og brómþýmólblátt.',
-    explanation:
-      'At pH 7 (HCl + NaOH equivalence point), phenolphthalein is COLORLESS because pH < 8.3. That does not matter: the curve is nearly vertical at equivalence, so a fraction of a drop more takes the pH above 8.3 and the solution turns pink. Phenolphthalein works for a strong acid with a strong base, as do methyl red and bromothymol blue.',
+      'pH 7 er undir litabreytingasviðinu, svo fenólftalín er litlaust. Það kemur ekki að sök: ferillinn er nær lóðréttur við jafngildispunktinn, svo brot úr dropa í viðbót lyftir pH upp fyrir 8,3 og lausnin verður bleik. Fenólftalín hentar því við títrun sterkrar sýru með sterkum basa, eins og metýlrautt og brómþýmólblátt.',
   },
   {
     id: 4,
     type: 'predict-color',
     questionIs:
-      'Metýlappelsínugult breytir lit frá rauðu í gult við pH 3,1–4,4. Hvaða lit sýnir það við pH 2?',
-    question:
-      'Methyl orange changes from red to yellow at pH 3.1-4.4. What color does it show at pH 2?',
+      'Metýlappelsínugult skiptir um lit, úr rauðu í gult, við pH 3,1–4,4. Hvernig er það á litinn við pH 2?',
     pH: 2.0,
     indicatorId: 'methyl-orange',
     options: [
       {
         id: 'A',
-        labelIs: 'Appelsínugulur',
-        label: 'Orange',
+        labelIs: 'Appelsínugult',
         isCorrect: false,
       },
       {
         id: 'B',
-        labelIs: 'Gulur',
-        label: 'Yellow',
+        labelIs: 'Gult',
         isCorrect: false,
       },
       {
         id: 'C',
-        labelIs: 'Rauður',
-        label: 'Red',
+        labelIs: 'Rautt',
         isCorrect: true,
       },
     ],
     hints: {
-      topic: 'Þetta snýst um litabreytingasvið metýlappelsínuguls.',
+      topic: 'Er pH 2 undir litabreytingasviðinu, inni á því eða yfir því?',
       strategy:
-        'pH 2 er UNDIR litabreytingasviðinu (3,1-4,4). Hvaða lit hefur litvísirinn í súrri lausn?',
+        'pH 2 er undir litabreytingasviðinu, 3,1–4,4. Hvaða lit hefur litvísirinn í súrri lausn?',
       method:
         'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni, og inni í því blandast þeir.',
-      solution: 'pH 2 < 3,1, svo metýlappelsínugult er RAUTT.',
     },
     explanationIs:
-      'Við pH 2 er lausnin mjög súr (undir 3,1), svo metýlappelsínugult sýnir RAUÐAN lit. Í sýru hefur litvísirinn tekið við róteind.',
-    explanation:
-      'At pH 2, the solution is very acidic (below 3.1), so methyl orange shows RED color. In acid, the indicator is in its protonated form.',
+      'pH 2 er undir litabreytingasviðinu, svo metýlappelsínugult er rautt. Í svo súrri lausn hefur litvísirinn tekið við róteind, og þannig er hann rauður.',
   },
   {
     id: 5,
     type: 'curve-feature',
-    questionIs: 'Á títrunarferli fyrir veika sýru + sterkan basa, hvar er stuðpúðasvæðið?',
-    question: 'On a titration curve for weak acid + strong base, where is the buffer region?',
+    questionIs: 'Ferillinn sýnir títrun á veikri sýru með sterkum basa. Hvar er stuðpúðasvæðið?',
     curveType: 'weak-strong',
     options: [
       {
         id: 'A',
         labelIs: 'Við jafngildispunkt',
-        label: 'At the equivalence point',
         isCorrect: false,
+        mistake:
+          'Að leita að stuðpúðasvæðinu við jafngildispunktinn. Þar er öll veika sýran búin og pH breytist mest.',
       },
       {
         id: 'B',
-        labelIs: 'Fyrir og eftir hálfjafngildispunkt (pH = pKₐ ± 1)',
-        label: 'Before and after half-equivalence point (pH = pKₐ ± 1)',
+        labelIs: 'Beggja vegna hálfjafngildispunkts, þar sem pH er innan við 1 frá pKₐ',
         isCorrect: true,
       },
       {
         id: 'C',
         labelIs: 'Eftir jafngildispunkt',
-        label: 'After the equivalence point',
         isCorrect: false,
+        mistake:
+          'Að halda að hver flatur kafli sé stuðpúði. Eftir jafngildispunkt er veika sýran búin og aðeins bætist við OH⁻ sem var þar fyrir.',
       },
       {
         id: 'D',
         labelIs: 'Við upphaf títrunar',
-        label: 'At the start of titration',
         isCorrect: false,
+        mistake:
+          'Að halda að veika sýran ein sé stuðpúði. Stuðpúði þarf líka samoka basann, og hann myndast fyrst þegar basa er bætt við.',
       },
     ],
     hints: {
-      topic: 'Þetta snýst um stuðpúðasvæði á títrunarferli.',
+      topic: 'Á stuðpúðasvæði breytist pH lítið þótt basa sé bætt við.',
       strategy:
         'Stuðpúði myndast þegar bæði veik sýra og samoka basi hennar eru til staðar í sambærilegu magni.',
       method:
-        'Í upphafi er nær eingöngu HA í flöskunni og við jafngildispunkt nær eingöngu A⁻. Hvar á leiðinni þar á milli er jafnmikið af hvoru?',
-      solution: 'Stuðpúðasvæðið er fyrir og eftir hálfjafngildispunkt (pH = pKₐ ± 1).',
+        'Í upphafi er nær eingöngu veika sýran (HA) í flöskunni og við jafngildispunkt nær eingöngu samoka basi hennar (A⁻). Hvar á leiðinni þar á milli er jafnmikið af hvoru?',
     },
     explanationIs:
-      'Stuðpúðasvæðið er við pH = pKₐ ± 1. Við hálfjafngildispunkt er [HA] = [A⁻], svo pH = pKₐ (Henderson-Hasselbalch). Þetta svæði stenst pH-breytingar best.',
-    explanation:
-      'The buffer region is at pH = pKₐ ± 1. At half-equivalence point, [HA] = [A⁻], so pH = pKₐ (Henderson-Hasselbalch). This region resists pH changes best.',
+      'Við hálfjafngildispunkt er helmingur sýrunnar orðinn að samoka basa: [HA] = [A⁻], svo pH = pKₐ. Þar í kring, á bilinu pKₐ − 1 til pKₐ + 1, er nóg af báðum og pH breytist minnst.',
   },
   {
     id: 6,
-    type: 'curve-feature',
+    type: 'choose-indicator',
     questionIs: 'Hvernig er besti litvísirinn valinn fyrir títrun?',
-    question: 'How is the best indicator chosen for a titration?',
     options: [
       {
         id: 'A',
         labelIs:
           'Litvísirinn þarf að skipta um lit á bratta kafla ferilsins, við jafngildispunktinn',
-        label: 'The indicator must change colour on the steep part of the curve, at equivalence',
         isCorrect: true,
       },
       {
         id: 'B',
         labelIs: 'Allir litvísar virka fyrir allar títranir',
-        label: 'All indicators work for all titrations',
         isCorrect: false,
+        mistake:
+          'Að halda að einu gildi hvaða litvísir er notaður. Metýlappelsínugult skiptir til dæmis um lit við pH 3,1–4,4, löngu fyrir jafngildispunktinn þegar ediksýra er títruð með NaOH.',
       },
       {
         id: 'C',
-        labelIs: 'Velja alltaf fenólftalín',
-        label: 'Always choose phenolphthalein',
+        labelIs: 'Fenólftalín er alltaf besti kosturinn',
         isCorrect: false,
+        mistake:
+          'Að nota alltaf sama litvísinn. Þegar veikur basi er títraður með sterkri sýru missir fenólftalín litinn löngu fyrir jafngildispunktinn.',
       },
       {
         id: 'D',
-        labelIs: 'Litabreytingasvið litvísisins þarf að vera við pH 7',
-        label: "The indicator's color change range must be at pH 7",
+        labelIs: 'Litvísirinn þarf að skipta um lit við pH 7',
         isCorrect: false,
+        mistake:
+          'Að halda að litvísir verði að skipta um lit við pH 7. Hann þarf að gera það þar sem ferillinn er brattastur, og sá staður er ekki alltaf við pH 7.',
       },
     ],
     hints: {
-      topic: 'Þetta snýst um val á litvísi fyrir títrun.',
+      topic: 'Litaskiptin segja þér hvenær þú átt að hætta að títra.',
       strategy:
         'Jafngildispunktur er ekki alltaf við pH 7. Hvað á litvísirinn að sýna þér þegar hann skiptir um lit?',
       method:
         'Við jafngildispunktinn er ferillinn nær lóðréttur: einn dropi breytir pH um nokkrar einingar. Hvað gerist ef litvísirinn skiptir um lit löngu fyrir þann kafla, eða löngu eftir hann?',
-      solution:
-        'HCl + NaOH (pH 7) → brómþýmólblátt, metýlrautt eða fenólftalín; CH₃COOH + NaOH (pH 8,7) → fenólftalín.',
     },
     explanationIs:
-      'Góður litvísir skiptir um lit á bratta kafla ferilsins, svo endapunkturinn fellur innan dropa frá jafngildispunktinum. Hjá sterkri sýru og sterkum basa nær sá kafli frá pH 4 upp í 10, svo nokkrir litvísar duga: HCl + NaOH (pH 7) → brómþýmólblátt, metýlrautt eða fenólftalín. Hjá veikri sýru er hann styttri og ofar: CH₃COOH + NaOH (pH 8,7) → fenólftalín.',
-    explanation:
-      'A good indicator changes colour on the steep part of the curve, so the endpoint falls within a drop of equivalence. For a strong acid with a strong base that part runs from pH 4 to 10, so several indicators work: HCl + NaOH (pH 7) → bromothymol blue, methyl red or phenolphthalein. For a weak acid it is shorter and higher: CH₃COOH + NaOH (pH 8.7) → phenolphthalein.',
+      'Góður litvísir skiptir um lit á bratta kafla ferilsins, svo endapunkturinn fellur innan dropa frá jafngildispunktinum. Hjá sterkri sýru og sterkum basa nær sá kafli frá pH 4 upp í 10, svo nokkrir litvísar duga, t.d. fyrir HCl með NaOH: brómþýmólblátt, metýlrautt og fenólftalín. Hjá veikri sýru er hann styttri og ofar, t.d. fyrir CH₃COOH með NaOH: fenólftalín.',
   },
   {
     id: 7,
     type: 'match-curve',
     questionIs:
       'Ammóníak (NH₃, veikur basi) er títrað með saltsýru (HCl). Hvaða lýsing passar við ferilinn og litvísinn?',
-    question:
-      'Ammonia (NH₃, a weak base) is titrated with hydrochloric acid (HCl). Which description fits the curve and the indicator?',
     options: [
       {
         id: 'A',
-        labelIs: 'pH byrjar um 11 og lækkar; jafngildispunktur undir pH 7 (~5,3); metýlrautt',
-        label: 'pH starts near 11 and falls; equivalence below pH 7 (~5.3); methyl red',
+        labelIs:
+          'pH byrjar í um 11 og lækkar; jafngildispunktur er undir pH 7 (um 5,3); metýlrautt',
         isCorrect: true,
       },
       {
         id: 'B',
-        labelIs: 'pH byrjar um 11 og lækkar; jafngildispunktur við pH 7; brómþýmólblátt',
-        label: 'pH starts near 11 and falls; equivalence at pH 7; bromothymol blue',
+        labelIs: 'pH byrjar í um 11 og lækkar; jafngildispunktur er við pH 7; brómþýmólblátt',
         isCorrect: false,
+        mistake:
+          'Að halda að pH sé alltaf 7 við jafngildispunkt. Hér er veik sýra (NH₄⁺) í flöskunni, svo pH er undir 7.',
       },
       {
         id: 'C',
-        labelIs: 'pH byrjar um 11 og lækkar; jafngildispunktur yfir pH 7 (~8,7); fenólftalín',
-        label: 'pH starts near 11 and falls; equivalence above pH 7 (~8.7); phenolphthalein',
+        labelIs:
+          'pH byrjar í um 11 og lækkar; jafngildispunktur er yfir pH 7 (um 8,7); fenólftalín',
         isCorrect: false,
+        mistake:
+          'Að víxla sýrunni og basanum. Jafngildispunkturinn er yfir pH 7 þegar veik sýra er títruð með sterkum basa.',
       },
       {
         id: 'D',
-        labelIs: 'pH byrjar lágt og hækkar; jafngildispunktur undir pH 7 (~5,3); metýlrautt',
-        label: 'pH starts low and rises; equivalence below pH 7 (~5.3); methyl red',
+        labelIs: 'pH byrjar lágt og hækkar; jafngildispunktur er undir pH 7 (um 5,3); metýlrautt',
         isCorrect: false,
+        mistake:
+          'Að horfa á lausnina í búrettunni. Ferillinn sýnir pH í flöskunni, og þar er basinn í byrjun.',
       },
     ],
     curveType: 'strong-weak',
     hints: {
-      topic: 'Þetta snýst um títrun veiks basa með sterkri sýru.',
+      topic: 'Ferillinn sýnir pH í flöskunni, ekki í búrettunni. Hér er basinn í flöskunni.',
       strategy: 'Hvað er í flöskunni í upphafi, og hvað er eftir í henni við jafngildispunkt?',
       method:
         'Sýru er bætt í basa, svo pH lækkar. Við jafngildispunkt er NH₄⁺ eftir, sem er veik sýra. Veldu svo litvísi sem skiptir um lit á bratta kaflanum.',
-      solution:
-        'pH byrjar hátt og lækkar; NH₄⁺ gerir lausnina súra við jafngildispunkt (pH ~5,3), og metýlrautt (pH 4,4–6,2) skiptir um lit þar.',
     },
     explanationIs:
-      'Í upphafi er aðeins veikur basi í flöskunni, svo pH er um 11, og það lækkar þegar sýrunni er bætt við. Við jafngildispunkt er allt NH₃ orðið að NH₄⁺, sem er veik sýra, svo pH er undir 7 (~5,3). Metýlrautt (pH 4,4–6,2) skiptir um lit innan við 0,1 mL frá jafngildispunktinum; brómþýmólblátt og fenólftalín skipta of snemma.',
-    explanation:
-      'At the start only the weak base is in the flask, so the pH is near 11, and it falls as acid is added. At equivalence all the NH₃ has become NH₄⁺, a weak acid, so the pH is below 7 (~5.3). Methyl red (pH 4.4–6.2) changes colour within 0.1 mL of equivalence; bromothymol blue and phenolphthalein change too early.',
+      'Í upphafi er aðeins veikur basi í flöskunni, svo pH er um 11, og það lækkar þegar sýrunni er bætt við. Við jafngildispunkt er allt NH₃ orðið að NH₄⁺, sem er veik sýra, svo pH er undir 7 (um 5,3). Metýlrautt (pH 4,4–6,2) skiptir um lit innan við 0,1 mL frá jafngildispunktinum; brómþýmólblátt og fenólftalín skipta um lit of snemma.',
   },
 ];

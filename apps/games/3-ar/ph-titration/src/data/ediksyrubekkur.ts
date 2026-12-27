@@ -215,7 +215,7 @@ export const LABS: Record<LabId, Lab> = {
     task: `Títraðu ${SAMPLE_ML} mL af ediksýrulausninni með ${BASE}-lausninni. Litvísirinn er ${LITVISIR} (á verkseðlinum: fenólþalein).`,
     status: [
       null,
-      `Búrettan er skoluð með ${BASE}-lausninni og fyllt. Lesið er af botni skálarinnar á vökvanum: ${SHOWN.start.text} mL.`,
+      `Búrettan er skoluð með ${BASE}-lausninni og fyllt. Yfirborð vökvans er bogið og lesið er af lægsta hluta þess, botni skálarinnar: ${SHOWN.start.text} mL.`,
       `Í keiluflöskunni eru ${SAMPLE_ML} mL af ediksýrulausn og 2 til 3 dropar af ${LITVISIR}i. Lausnin er litlaus.`,
       `Bleikur litur helst í lausninni þótt flöskunni sé snúið. Búrettan sýnir ${SHOWN.end.text} mL.`,
     ],
@@ -231,7 +231,7 @@ export const LABS: Record<LabId, Lab> = {
   },
   titra: {
     actions: [`Bæta við ${FINE_STEP} mL í einu`, `Títra ${WINDOW_ML} mL fram yfir stökkið`],
-    task: `Nú nálgast rúmmálið úr fyrri títruninni. Bættu við ${FINE_STEP} mL í einu og haltu síðan áfram ${WINDOW_ML} mL fram yfir jafngildispunktinn.`,
+    task: `Nú er bráðum komið jafnmikið af ${BASE} og þurfti í fyrri títruninni. Bættu við ${FINE_STEP} mL í einu og haltu síðan áfram ${WINDOW_ML} mL fram yfir jafngildispunktinn.`,
     status: [
       null,
       'Á einum stað tekur pH stökk. Eftir það hækkar það hægt á ný.',
@@ -256,7 +256,7 @@ export const items: LabItem[] = [
     lab: 'lausn',
     prompt: `Vogin sýndi ${SHOWN.weighedGrams.text} g af ${BASE} og lausnin er ${FLASK_ML} mL. Hver er nákvæmur styrkur ${BASE}-lausnarinnar?`,
     fields: [{ key: 'styrkur', label: `Styrkur ${BASE}`, unit: 'M' }],
-    answer: `n = ${SHOWN.weighedGrams.text} g / ${SHOWN.molarMass.text} g/mól = ${SHOWN.weighedMoles.text} mól. c = ${SHOWN.weighedMoles.text} mól / ${FLASK_L} L = ${SHOWN.baseMolar.text} M.`,
+    answer: `n = ${SHOWN.weighedGrams.text} g ÷ ${SHOWN.molarMass.text} g/mól = ${SHOWN.weighedMoles.text} mól. C = ${SHOWN.weighedMoles.text} mól ÷ ${FLASK_L} L = ${SHOWN.baseMolar.text} M.`,
   },
   {
     id: 'notad',
@@ -271,7 +271,7 @@ export const items: LabItem[] = [
     line: 'syra1',
     prompt: 'Hver er mólstyrkur ediksýrunnar samkvæmt títruninni með litvísi?',
     fields: [{ key: 'syra1', label: `[${ACID}]`, unit: 'M' }],
-    answer: `Eitt mól af ${BASE} hlutleysir eitt mól af ediksýru. n(${BASE}) = ${SHOWN.baseMolar.text} M × ${USED_L} L = ${SHOWN.usedMoles.text} mól, og jafn mörg mól af ${ACID} voru í sýninu. c = ${SHOWN.usedMoles.text} mól / ${SAMPLE_L} L = ${SHOWN.acidByIndicator.text} M.`,
+    answer: `Eitt mól af ${BASE} hlutleysir eitt mól af ediksýru. n(${BASE}) = ${SHOWN.baseMolar.text} M × ${USED_L} L = ${SHOWN.usedMoles.text} mól, og jafnmörg mól af ${ACID} voru í sýninu. C = ${SHOWN.usedMoles.text} mól ÷ ${SAMPLE_L} L = ${SHOWN.acidByIndicator.text} M.`,
   },
   {
     id: 'upphaf',
@@ -281,23 +281,23 @@ export const items: LabItem[] = [
     options: [
       {
         id: 'jonir',
-        text: 'Aðeins H⁺ og CH₃COO⁻ jónir',
+        text: 'Aðeins H⁺- og CH₃COO⁻-jónir',
         correct: false,
         look: `Ef hver einasta sameind hefði gefið frá sér H⁺ væri pH um ${d(allSplitPH(), 1)}. Mælirinn sýnir ${SHOWN.startPH.text}.`,
       },
       {
         id: 'sameindir',
-        text: `Aðeins ${ACID} sameindir`,
+        text: `Aðeins ${ACID}-sameindir`,
         correct: false,
         look: `Lausnin er súr, pH ${SHOWN.startPH.text}. Hvaðan kemur þá H⁺?`,
       },
       {
         id: 'badar',
-        text: `Mest ${ACID} sameindir og svolítið af H⁺ og CH₃COO⁻`,
+        text: `Mest ${ACID}-sameindir og svolítið af H⁺ og CH₃COO⁻`,
         correct: true,
       },
     ],
-    answer: `Ediksýra er veik sýra. pH ${SHOWN.startPH.text} gefur [H⁺] = 10^(−${SHOWN.startPH.text}) = ${d(startHydrogen(), HYDROGEN_DECIMALS)} M, sem er aðeins um ${d(startShare(), WORKED.share)} % af ${SHOWN.acidByIndicator.text} M. Hitt er enn ${ACID} sameindir. Þetta er punktur A á ferlinum á verkseðlinum.`,
+    answer: `Ediksýra er veik sýra. pH ${SHOWN.startPH.text} gefur [H⁺] = 10^(−${SHOWN.startPH.text}) = ${d(startHydrogen(), HYDROGEN_DECIMALS)} M, sem er aðeins um ${d(startShare(), WORKED.share)} % af ${SHOWN.acidByIndicator.text} M. Hitt er enn ${ACID}-sameindir. Þetta er punktur A á ferlinum á verkseðlinum.`,
   },
   {
     id: 'jafngildi',
@@ -312,28 +312,28 @@ export const items: LabItem[] = [
     line: 'syra2',
     prompt: `Jafngildispunkturinn er skráður við ${SHOWN.equivalence.text} mL á mæliblaðinu. Hver er mólstyrkur ediksýrunnar samkvæmt títruninni með pH-mæli?`,
     fields: [{ key: 'syra2', label: `[${ACID}]`, unit: 'M' }],
-    answer: `n(${BASE}) = ${SHOWN.baseMolar.text} M × ${EQUIVALENCE_L} L = ${SHOWN.meterMoles.text} mól. c = ${SHOWN.meterMoles.text} mól / ${SAMPLE_L} L = ${SHOWN.acidByMeter.text} M.`,
+    answer: `n(${BASE}) = ${SHOWN.baseMolar.text} M × ${EQUIVALENCE_L} L = ${SHOWN.meterMoles.text} mól. C = ${SHOWN.meterMoles.text} mól ÷ ${SAMPLE_L} L = ${SHOWN.acidByMeter.text} M.`,
   },
   {
     id: 'fravik',
     line: 'fravik',
-    prompt: `Aðferðirnar tvær gáfu ${SHOWN.acidByIndicator.text} M og ${SHOWN.acidByMeter.text} M. Hve miklu munar á þeim, í prósentum af styrknum?`,
+    prompt: `Aðferðirnar tvær gáfu ${SHOWN.acidByIndicator.text} M og ${SHOWN.acidByMeter.text} M. Hve miklu munar á þeim, í prósentum af öðru gildinu?`,
     fields: [{ key: 'fravik', label: 'Frávik', unit: '%' }],
-    answer: `(${SHOWN.acidByIndicator.text} − ${SHOWN.acidByMeter.text}) / ${SHOWN.acidByMeter.text} × 100 % = ${SHOWN.deviation.text} %. Sama tala fæst þótt deilt sé með hinu gildinu. Búrettan er lesin með ${READING_ML} mL nákvæmni, en mælingarnar á ferlinum eru ${FINE_STEP} mL hver frá annarri, svo jafngildispunkturinn af ferlinum er óvissari.`,
+    answer: `(${SHOWN.acidByIndicator.text} − ${SHOWN.acidByMeter.text}) ÷ ${SHOWN.acidByMeter.text} × 100 % = ${SHOWN.deviation.text} %. Sama tala fæst þótt deilt sé með hinu gildinu. Búrettan er lesin með ${READING_ML} mL nákvæmni, en mælingarnar á ferlinum eru ${FINE_STEP} mL hver frá annarri, svo jafngildispunkturinn af ferlinum er óvissari.`,
   },
   {
     id: 'halft',
-    prompt: `Hvar á ferlinum er jafn mikið af ${ACID} og CH₃COO⁻ í lausninni?`,
+    prompt: `Hvar á ferlinum er jafnmikið af ${ACID} og CH₃COO⁻ í lausninni?`,
     options: [
       {
         id: 'upphaf',
         text: `Í upphafi, áður en ${BASE} er bætt við`,
         correct: false,
-        look: `Í upphafi var nær öll sýran enn ${ACID} sameindir. Hvað þarf að gerast til að meira verði til af CH₃COO⁻?`,
+        look: `Í upphafi var nær öll sýran enn ${ACID}-sameindir. Hvað þarf að gerast til að meira verði til af CH₃COO⁻?`,
       },
       {
         id: 'halft',
-        text: `Þegar helmingurinn af ${BASE} að jafngildispunkti er kominn í`,
+        text: `Þegar helmingurinn er kominn af því ${BASE} sem þarf til að ná jafngildispunkti`,
         correct: true,
       },
       {
@@ -343,7 +343,7 @@ export const items: LabItem[] = [
         look: `Í jafngildispunktinum hefur ${BASE} hvarfast við alla sýruna. Hve mikið er þá eftir af ${ACID}?`,
       },
     ],
-    answer: `Hvert mól af ${BASE} breytir einu móli af ${ACID} í CH₃COO⁻. Þegar helmingurinn af ${BASE} að jafngildispunkti er kominn í, ${SHOWN.equivalence.text} mL / 2 = ${SHOWN.half.text} mL, er helmingur sýrunnar orðinn að CH₃COO⁻ og [${ACID}] = [CH₃COO⁻]. Þetta er hálfjafngildispunkturinn.`,
+    answer: `Hvert mól af ${BASE} breytir einu móli af ${ACID} í CH₃COO⁻. Þegar helmingurinn er kominn af því ${BASE} sem þarf til að ná jafngildispunkti, ${SHOWN.equivalence.text} mL ÷ 2 = ${SHOWN.half.text} mL, er helmingur sýrunnar orðinn að CH₃COO⁻ og [${ACID}] = [CH₃COO⁻]. Þetta er hálfjafngildispunkturinn.`,
   },
   {
     id: 'pka',
@@ -365,7 +365,7 @@ export const items: LabItem[] = [
         id: 'umfram',
         text: `${BASE} er sterkur basi, svo svolítið af því er eftir í lausninni`,
         correct: false,
-        look: `Í jafngildispunktinum eru mólin af ${BASE} jafn mörg og mólin af sýrunni voru, svo ekkert ${BASE} er umfram. Hvaða ögn er þá komin í stað sýrunnar?`,
+        look: `Í jafngildispunktinum eru mólin af ${BASE} jafnmörg og mólin af sýrunni voru, svo ekkert ${BASE} er umfram. Hvaða ögn er þá komin í stað sýrunnar?`,
       },
       {
         id: 'litvisir',
@@ -682,7 +682,7 @@ export const TARGETS = {
     slips: [
       {
         value: Math.abs(acidByIndicator() - acidByMeter()),
-        text: 'Þetta er munurinn á styrknum, í M. Hve mörg prósent er hann af styrknum?',
+        text: 'Þetta er munurinn á styrknum, í M. Hve mörg prósent er hann af öðru gildinu?',
       },
       {
         value: deviationRaw() / 100,
@@ -690,11 +690,11 @@ export const TARGETS = {
       },
       {
         value: (acidByMeter() / acidByIndicator()) * 100,
-        text: 'Þetta er annað gildið sem hlutfall af hinu. Frávikið er munurinn á þeim sem hlutfall af styrknum.',
+        text: 'Þetta er annað gildið sem hlutfall af hinu. Hér er spurt um muninn á þeim.',
       },
       {
         value: (acidByIndicator() / acidByMeter()) * 100,
-        text: 'Þetta er annað gildið sem hlutfall af hinu. Frávikið er munurinn á þeim sem hlutfall af styrknum.',
+        text: 'Þetta er annað gildið sem hlutfall af hinu. Hér er spurt um muninn á þeim.',
       },
     ],
     general:

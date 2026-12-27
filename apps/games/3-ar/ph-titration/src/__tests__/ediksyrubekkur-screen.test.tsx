@@ -12,6 +12,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { powersText } from '@shared/components';
+
 import { Ediksyrubekkur } from '../components/Ediksyrubekkur';
 import {
   CURVE_TO,
@@ -141,7 +143,7 @@ describe('Ediksýrutilraunin on screen', () => {
       expect(screen.getByText(`${step}/${STEPS}`)).toBeTruthy();
       answer(id);
       expect(within(verdict()).getByText('Rétt!')).toBeTruthy();
-      expect(verdict().textContent).toContain(item(id).answer);
+      expect(verdict().textContent).toContain(powersText(item(id).answer));
       forward(id);
     }
 
@@ -520,7 +522,7 @@ describe('Ediksýrutilraunin on screen', () => {
       press('Athuga');
       expect(within(verdict()).getByText('Rangt')).toBeTruthy();
       expect(verdict().textContent).toContain(first.look);
-      expect(verdict().textContent).not.toContain(entry.answer);
+      expect(verdict().textContent).not.toContain(powersText(entry.answer));
       // After a commit focus is with the verdict.
       settle();
       expect(document.activeElement).toBe(verdict());
@@ -535,7 +537,7 @@ describe('Ediksýrutilraunin on screen', () => {
 
       pick(second.text);
       press('Athuga');
-      expect(verdict().textContent).toContain(entry.answer);
+      expect(verdict().textContent).toContain(powersText(entry.answer));
       expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
       forward(id);
     }

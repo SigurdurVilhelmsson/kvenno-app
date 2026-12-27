@@ -62,7 +62,7 @@ const WRONG: { form: RegExp; why: string }[] = [
   { form: /molfjöld/i, why: 'flattened: mólfjöldi' },
   {
     form: /sundurgrein/i,
-    why: 'sundurgreina means to analyse; a strong acid jónast að fullu (corpus 9)',
+    why: 'sundurgreina means to analyse; a strong acid klofnar að fullu (the book: jónast)',
   },
   { form: /mótstöðist/, why: 'not a word' },
   { form: /hlutlausast/, why: 'not a word: the verb is hlutleysast, 3rd person hlutleysist' },

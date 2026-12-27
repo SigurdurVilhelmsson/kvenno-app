@@ -67,7 +67,7 @@ describe('Level 2 puzzles agree with the titration they serve', () => {
     'puzzle %i: the explanation describes the same reaction',
     (id, puzzle) => {
       const t = titrationOf(id);
-      expect(puzzle.explanationIs).toContain(`${t.analyte.formula} + ${t.titrant.formula}`);
+      expect(puzzle.explanationIs).toContain(`${t.analyte.formula} og ${t.titrant.formula} gefa `);
     }
   );
 
@@ -143,19 +143,18 @@ describe('Level 2 accepts an indicator that changes colour at equivalence', () =
   });
 
   it("Level 1's worked examples obey the rule they teach", () => {
-    const byFormula: Record<string, number> = { 'HCl + NaOH': 1, 'CH₃COOH + NaOH': 5 };
-    const question6 = LEVEL1_CHALLENGES.find((c) => c.id === 6)!;
-    for (const text of [question6.hints.solution, question6.explanationIs]) {
-      const examples = [
-        ...text.matchAll(/(HCl \+ NaOH|CH₃COOH \+ NaOH) \(pH [\d,]+\) → ([^;.]+)/g),
-      ];
-      expect(examples.length, text).toBeGreaterThan(0);
-      for (const [, reaction, names] of examples) {
-        const named = namedIndicators(names);
-        expect(named.length, names).toBeGreaterThan(0);
-        for (const indicator of named) {
-          expect(suits(byFormula[reaction], indicator), `${indicator} for ${reaction}`).toBe(true);
-        }
+    const bySample: Record<string, number> = { HCl: 1, 'CH₃COOH': 5 };
+    const { explanationIs: text } = LEVEL1_CHALLENGES.find((c) => c.id === 6)!;
+    const examples = [...text.matchAll(/(HCl|CH₃COOH) með NaOH: ([^;.]+)/g)];
+    expect(
+      examples.map(([, sample]) => sample),
+      text
+    ).toEqual(['HCl', 'CH₃COOH']);
+    for (const [, sample, names] of examples) {
+      const named = namedIndicators(names);
+      expect(named.length, names).toBeGreaterThan(0);
+      for (const indicator of named) {
+        expect(suits(bySample[sample], indicator), `${indicator} for ${sample}`).toBe(true);
       }
     }
   });

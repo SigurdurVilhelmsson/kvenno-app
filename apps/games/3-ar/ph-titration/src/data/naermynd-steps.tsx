@@ -74,7 +74,7 @@ function hh(v: number): ReactNode {
       pH = pK<sub>a</sub> + log
       <span className="whitespace-nowrap">([CH₃COO⁻]/[CH₃COOH])</span>{' '}
       <span className="whitespace-nowrap">
-        = {formatDecimal(PKA, 2)} + log({c.A}/{c.HA})
+        = {formatDecimal(PKA, 2)} + log({c.A} ÷ {c.HA})
       </span>{' '}
       <span className="whitespace-nowrap">= {formatDecimal(hhPH(v), 2)}</span>
     </>
@@ -91,7 +91,7 @@ const afterS = speciesAt(after);
  * neutral solution. Never counted, never stored; the picture is the flask at that volume.
  */
 export const PREDICTION = {
-  setup: `Ediksýra, ${formatDecimal(V_ACID, 1)} mL af ${formatDecimal(C_ACID, 3)} M lausn, er títruð með ${formatDecimal(C_BASE, 3)} M NaOH. Í jafngildispunktinum, eftir ${mL(V_EQ)} mL, er mólfjöldi OH⁻ sem bætt hefur verið við jafn mólfjölda ediksýrunnar í upphafi.`,
+  setup: `Ediksýra, ${formatDecimal(V_ACID, 1)} mL af ${formatDecimal(C_ACID, 3)} M lausn, er títruð með ${formatDecimal(C_BASE, 3)} M NaOH. Eftir ${mL(V_EQ)} mL er jafnmikið komið af OH⁻ og var af ediksýrunni í byrjun. Það er jafngildispunkturinn.`,
   question: 'Hvert er pH lausnarinnar í jafngildispunktinum?',
   options: [
     { id: 'undir', label: 'Undir 7' },
@@ -101,7 +101,7 @@ export const PREDICTION = {
   outcome: 'yfir',
   volume: V_EQ,
   caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Ein CH₃COOH og ein OH⁻ eru ýktar með strikahring, svo þær sjáist. Na⁺ er meðjón og vatnssameindir eru ekki sýndar.`,
-  explanation: `Öll ediksýran hefur hvarfast, en eftir er asetatjónin, CH₃COO⁻. Hún er samoka basi veikrar sýru og þar með veikur basi: hún tekur róteind frá vatni og myndar OH⁻. Því er pH = ${ph(V_EQ)}, yfir 7. Væri sýran sterk, til dæmis HCl, væri pH 7,00 í jafngildispunktinum. Senurnar á eftir sýna títrunina frá byrjun.`,
+  explanation: `Öll ediksýran hefur hvarfast, en eftir er asetatjónin, CH₃COO⁻. Hún er samoka basi veikrar sýru og þar með veikur basi: hún tekur róteind frá vatni og myndar OH⁻. Því er pH = ${ph(V_EQ)}, yfir 7. Væri sýran sterk, til dæmis HCl, væri pH 7,00 í jafngildispunktinum. Næst sérðu títrunina frá byrjun, skref fyrir skref.`,
 };
 
 export const STEPS: Step[] = [
@@ -130,7 +130,7 @@ export const STEPS: Step[] = [
           haldast þau sömu.
         </p>
         <p>
-          pH = −log √(K<sub>a</sub> · C) = {ph(0)}
+          pH = −log √(K<sub>a</sub> · C) = {ph(0)}, þar sem C er styrkur sýrunnar.
         </p>
       </>
     ),
@@ -150,8 +150,9 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í búrettunni er {formatDecimal(C_BASE, 3)} M NaOH. Natríumhýdroxíð er sterkur basi og
-          jónast að fullu í vatni: hver NaOH-eining verður að einni Na⁺-jón og einni OH⁻-jón.
+          Í búrettunni er {formatDecimal(C_BASE, 3)} M NaOH-lausn. Natríumhýdroxíð er sterkur basi
+          og klofnar að fullu þegar það leysist í vatni: hver NaOH-eining verður að einni Na⁺-jón og
+          einni OH⁻-jón.
         </p>
         <p>
           <strong>Na⁺ er meðjón.</strong> Hún hvarfast hvorki við ediksýru, asetatjónir né vatn og
@@ -263,9 +264,9 @@ export const STEPS: Step[] = [
     equations: [
       <Eq left="CH₃COO⁻(aq) + H₂O(l)" arrow="⇌" right="CH₃COOH(aq) + OH⁻(aq)" />,
       <>
-        K<sub>b</sub> = K<sub>w</sub> / K<sub>a</sub> ={' '}
+        K<sub>b</sub> = K<sub>w</sub> ÷ K<sub>a</sub> ={' '}
         <span className="whitespace-nowrap">
-          {sci(KW)} / {sci(KA)}
+          {sci(KW)} ÷ {sci(KA)}
         </span>{' '}
         <span className="whitespace-nowrap">= {sci(KB)}</span>
       </>,
@@ -273,18 +274,18 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Eftir {mL(V_EQ)} mL er mólfjöldi OH⁻ sem bætt hefur verið við jafn mólfjölda ediksýrunnar
-          í upphafi ({formatDecimal(N_ACID, 2)} mmól). Öll CH₃COOH hefur hvarfast og eftir eru
-          CH₃COO⁻ og Na⁺ í vatni: natríumasetatlausn.
+          Eftir {mL(V_EQ)} mL er jafnmikið komið af OH⁻ og var af ediksýrunni í byrjun,{' '}
+          {formatDecimal(N_ACID, 2)} mmól. Öll CH₃COOH hefur hvarfast og eftir eru CH₃COO⁻ og Na⁺ í
+          vatni: natríumasetatlausn.
         </p>
         <p>
           <strong>Af hverju er pH yfir 7?</strong> Asetatjónin er samoka basi veikrar sýru og þar
-          með veikur basi. Hún tekur róteind frá vatni og myndar OH⁻ (basajónun asetats). Na⁺ hefur
-          engin slík áhrif. Því er lausnin basísk:
+          með veikur basi. Hún tekur róteind frá vatni og myndar OH⁻. Na⁺ hefur engin slík áhrif.
+          Því er lausnin basísk:
         </p>
         <p>
-          Rúmmálið er orðið {formatDecimal(eqS.totalVolume, 1)} mL, svo [CH₃COO⁻] ={' '}
-          {formatDecimal(eqS.conc.A, 4)} M.
+          K<sub>w</sub> er klofningsfasti vatns. Rúmmálið er orðið{' '}
+          {formatDecimal(eqS.totalVolume, 1)} mL, svo [CH₃COO⁻] = {formatDecimal(eqS.conc.A, 4)} M.
           <br />
           <span className="whitespace-nowrap">
             [OH⁻] = √(K<sub>b</sub> · C)
@@ -331,7 +332,7 @@ export const STEPS: Step[] = [
             [OH⁻] = ({formatDecimal(after * C_BASE, 2)} − {formatDecimal(N_ACID, 2)}) mmól
           </span>{' '}
           <span className="whitespace-nowrap">
-            / {formatDecimal(afterS.totalVolume, 1)} mL = {formatDecimal(afterS.conc.OH, 4)} M,
+            ÷ {formatDecimal(afterS.totalVolume, 1)} mL = {formatDecimal(afterS.conc.OH, 4)} M,
           </span>{' '}
           <span className="whitespace-nowrap">pH = {ph(after)}</span>
         </p>

@@ -11,7 +11,6 @@ export interface Level2Puzzle {
   id: number;
   titrationId: number; // Reference to titrations.ts
   taskIs: string;
-  task: string;
   /**
    * How far the endpoint, the burette reading where the student stopped, may
    * be from the equivalence volume, in mL. 0,2 since the endpoint became a
@@ -22,9 +21,7 @@ export interface Level2Puzzle {
   /** Derived by Level 1's rule, never listed by hand: see `acceptableIndicatorsFor`. */
   acceptableIndicators: IndicatorType[];
   hintIs: string;
-  hint: string;
   explanationIs: string;
-  explanation: string;
 }
 
 /** A puzzle as written; its acceptable indicators are derived below. */
@@ -164,85 +161,62 @@ const PUZZLES: Level2PuzzleData[] = [
     id: 1,
     titrationId: 1, // HCl + NaOH (strong-strong)
     taskIs:
-      'Títraðu 25,0 mL af HCl af óþekktum styrk með 0,100 M NaOH. Veldu litvísi, finndu endapunktinn og reiknaðu styrk sýrunnar.',
-    task: 'Titrate 25.0 mL of HCl of unknown concentration with 0.100 M NaOH. Choose an indicator, find the endpoint and calculate the acid concentration.',
+      'Títraðu 25,0 mL af saltsýru (HCl) af óþekktum styrk með 0,100 M NaOH. Veldu litvísi, finndu endapunktinn og reiknaðu styrk sýrunnar.',
     volumeTolerance: 0.2,
     hintIs:
-      'Fyrir sterka sýru + sterkan basa er jafngildispunktur við pH = 7, og ferillinn er nær lóðréttur þar. Veldu litvísi sem skiptir um lit einhvers staðar á lóðrétta kaflanum.',
-    hint: 'For strong acid + strong base, equivalence point is at pH = 7, and the curve is nearly vertical there. Choose an indicator that changes colour somewhere on the vertical part.',
+      'Þegar sterk sýra er títruð með sterkum basa er jafngildispunkturinn við pH 7 og ferillinn nær lóðréttur þar. Veldu litvísi sem skiptir um lit einhvers staðar á lóðrétta kaflanum.',
     explanationIs:
-      'HCl + NaOH gefur NaCl + H₂O. Saltið NaCl er hlutlaust, svo jafngildispunktur er við pH = 7. Ferillinn fer nær lóðrétt frá pH 4 upp í 10, svo metýlrautt, brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
-    explanation:
-      'HCl + NaOH produces NaCl + H₂O. The salt NaCl is neutral, so equivalence point is at pH = 7. The curve rises nearly vertically from pH 4 to 10, so methyl red, bromothymol blue, phenolphthalein and thymol blue all change colour within 0.1 mL of equivalence.',
+      'HCl og NaOH gefa NaCl og H₂O. Saltið NaCl er hlutlaust, svo jafngildispunkturinn er við pH 7. Ferillinn fer nær lóðrétt frá pH 4 upp í 10, svo metýlrautt, brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
   },
   {
     id: 2,
     titrationId: 5, // CH₃COOH + NaOH (weak-strong)
     taskIs:
-      'Títraðu 25,0 mL af ediksýru (CH₃COOH) af óþekktum styrk með 0,100 M NaOH. Athugaðu að jafngildispunktur er EKKI við pH 7!',
-    task: 'Titrate 25.0 mL of acetic acid (CH₃COOH) of unknown concentration with 0.100 M NaOH. Note that equivalence point is NOT at pH 7!',
+      'Títraðu 25,0 mL af ediksýru (CH₃COOH) af óþekktum styrk með 0,100 M NaOH. Athugaðu að jafngildispunkturinn er ekki við pH 7.',
     volumeTolerance: 0.2,
     hintIs:
-      'Veik sýra + sterkur basi myndar basískan samoka basa við jafngildispunkt. pH verður hærra en 7.',
-    hint: 'Weak acid + strong base forms basic conjugate base at equivalence. pH will be higher than 7.',
+      'Þegar veik sýra hefur öll hvarfast við sterkan basa er samoka basi hennar eftir í flöskunni. Því er pH hærra en 7 við jafngildispunkt.',
     explanationIs:
-      'CH₃COOH + NaOH gefur CH₃COONa. Asetatjónin (CH₃COO⁻) er veikur basi, svo lausnin verður basísk við jafngildispunkt (~pH 8,7). Fenólftalín (pH 8,3-10,0) eða þýmólblátt (pH 8,0-9,6) eru góðir litvísar.',
-    explanation:
-      'CH₃COOH + NaOH produces CH₃COONa. The acetate ion (CH₃COO⁻) is a weak base, so solution becomes basic at equivalence (~pH 8.7). Phenolphthalein (pH 8.3-10.0) or thymol blue (pH 8.0-9.6) are good indicators.',
+      'CH₃COOH og NaOH gefa CH₃COONa og H₂O. Asetatjónin (CH₃COO⁻) er veikur basi, svo lausnin er basísk við jafngildispunkt, um pH 8,7. Fenólftalín (pH 8,3–10,0) og þýmólblátt (pH 8,0–9,6) eru góðir litvísar.',
   },
   {
     id: 3,
     titrationId: 2, // HNO₃ + KOH
     taskIs: 'Títraðu 30,0 mL af saltpéturssýru (HNO₃) af óþekktum styrk með 0,100 M KOH.',
-    task: 'Titrate 30.0 mL of nitric acid (HNO₃) of unknown concentration with 0.100 M KOH.',
     volumeTolerance: 0.2,
-    hintIs: 'Þetta er títrun sterkrar sýru með sterkum basa, svipað og HCl + NaOH.',
-    hint: 'This is a strong acid + strong base titration, similar to HCl + NaOH.',
+    hintIs: 'Hér er sterk sýra títruð með sterkum basa, eins og þegar saltsýra er títruð með NaOH.',
     explanationIs:
-      'HNO₃ + KOH gefur KNO₃ + H₂O. Eins og í allri títrun sterkrar sýru með sterkum basa er jafngildispunktur við pH = 7 og ferillinn nær lóðréttur þar. Metýlrautt, brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
-    explanation:
-      'HNO₃ + KOH produces KNO₃ + H₂O. Like all strong-strong titrations, equivalence point is at pH = 7 and the curve is nearly vertical there. Methyl red, bromothymol blue, phenolphthalein and thymol blue all change colour within 0.1 mL of equivalence.',
+      'HNO₃ og KOH gefa KNO₃ og H₂O. Eins og í allri títrun sterkrar sýru með sterkum basa er jafngildispunkturinn við pH 7 og ferillinn nær lóðréttur þar. Metýlrautt, brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
   },
   {
     id: 4,
     titrationId: 9, // NH₃ + HCl (weak base + strong acid)
     taskIs:
-      'Títraðu 25,0 mL af ammóníaki (NH₃) af óþekktum styrk með 0,100 M HCl. Þetta er veikur basi + sterk sýra!',
-    task: 'Titrate 25.0 mL of ammonia (NH₃) of unknown concentration with 0.100 M HCl. This is weak base + strong acid!',
+      'Títraðu 25,0 mL af ammóníaki (NH₃) af óþekktum styrk með 0,100 M HCl. Hér er veikur basi títraður með sterkri sýru.',
     volumeTolerance: 0.2,
     hintIs:
-      'Veikur basi + sterk sýra myndar súra samoka sýru við jafngildispunkt. pH verður lægra en 7.',
-    hint: 'Weak base + strong acid forms acidic conjugate acid at equivalence. pH will be lower than 7.',
+      'Þegar veikur basi hefur allur hvarfast við sterka sýru er samoka sýra hans eftir í flöskunni. Því er pH lægra en 7 við jafngildispunkt.',
     explanationIs:
-      'NH₃ + HCl gefur NH₄Cl. Ammóníumjónin (NH₄⁺) er veik sýra, svo lausnin verður súr við jafngildispunkt (~pH 5,3). Metýlrautt (pH 4,4-6,2) er góður litvísir.',
-    explanation:
-      'NH₃ + HCl produces NH₄Cl. The ammonium ion (NH₄⁺) is a weak acid, so solution becomes acidic at equivalence (~pH 5.3). Methyl red (pH 4.4-6.2) is a good indicator.',
+      'NH₃ og HCl gefa NH₄Cl. Ammóníumjónin (NH₄⁺) er veik sýra, svo lausnin er súr við jafngildispunkt, um pH 5,3. Metýlrautt (pH 4,4–6,2) er góður litvísir.',
   },
   {
     id: 5,
     titrationId: 6, // HF + NaOH
     taskIs: 'Títraðu 30,0 mL af flússýru (HF) af óþekktum styrk með 0,100 M NaOH. HF er veik sýra.',
-    task: 'Titrate 30.0 mL of hydrofluoric acid (HF) of unknown concentration with 0.100 M NaOH. HF is a weak acid.',
     volumeTolerance: 0.2,
-    hintIs: 'HF er veik sýra þó hún sé halógenvetnissýra. Jafngildispunktur verður yfir pH 7.',
-    hint: 'HF is a weak acid despite being a halogen acid. Equivalence point will be above pH 7.',
+    hintIs:
+      'HF er veik sýra, þótt HCl, HBr og HI séu sterkar. Jafngildispunkturinn er því yfir pH 7.',
     explanationIs:
-      'HF + NaOH gefur NaF. Flúoríðjónin (F⁻) er veikur basi (samoka basi HF), svo lausnin verður basísk við jafngildispunkt. pKₐ(HF) ≈ 3,17. Við jafngildispunkt er pH um 8,0 og ferillinn brattur, svo brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá honum.',
-    explanation:
-      'HF + NaOH produces NaF. The fluoride ion (F⁻) is a weak base (conjugate base of HF), so solution becomes basic at equivalence. pKₐ(HF) ≈ 3.17. At equivalence the pH is about 8.0 and the curve is steep, so bromothymol blue, phenolphthalein and thymol blue all change colour within 0.1 mL of it.',
+      'HF og NaOH gefa NaF og H₂O. Flúoríðjónin (F⁻) er samoka basi HF og veikur basi, svo lausnin er basísk við jafngildispunkt, um pH 8,0. Ferillinn er brattur þar, svo brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
   },
   {
     id: 6,
     titrationId: 7, // HCOOH + KOH (formic acid)
     taskIs: 'Títraðu 20,0 mL af maurasýru (HCOOH) af óþekktum styrk með 0,100 M KOH.',
-    task: 'Titrate 20.0 mL of formic acid (HCOOH) of unknown concentration with 0.100 M KOH.',
     volumeTolerance: 0.2,
-    hintIs: 'Maurasýra er veik sýra eins og ediksýra. Jafngildispunktur verður yfir pH 7.',
-    hint: 'Formic acid is a weak acid like acetic acid. Equivalence point will be above pH 7.',
+    hintIs: 'Maurasýra er veik sýra eins og ediksýra, svo jafngildispunkturinn er yfir pH 7.',
     explanationIs:
-      'HCOOH + KOH gefur HCOOK. Formiatjónin (HCOO⁻) er veikur basi, svo lausnin verður basísk við jafngildispunkt. pKₐ(HCOOH) ≈ 3,74. Fenólftalín (pH 8,3-10,0) eða þýmólblátt (pH 8,0-9,6) eru góðir litvísar.',
-    explanation:
-      'HCOOH + KOH produces HCOOK. The formate ion (HCOO⁻) is a weak base, so solution becomes basic at equivalence. pKₐ(HCOOH) ≈ 3.74. Phenolphthalein (pH 8.3-10.0) or thymol blue (pH 8.0-9.6) are good indicators.',
+      'HCOOH og KOH gefa HCOOK og H₂O. Formíatjónin (HCOO⁻) er veikur basi, svo lausnin er basísk við jafngildispunkt, um pH 8,3. Fenólftalín (pH 8,3–10,0) og þýmólblátt (pH 8,0–9,6) eru góðir litvísar.',
   },
 ];
 
