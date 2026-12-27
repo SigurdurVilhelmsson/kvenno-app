@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { formatDecimal, formatScientific } from '@shared/utils';
 
+import { Sci } from '../components/Sci';
 import {
   AG2CRO4,
   AGCL,
@@ -51,6 +52,8 @@ export interface Step {
 
 const sci = (v: number) => formatScientific(v, 2);
 const millions = formatDecimal(WATER_PER_ION / 1e6, 1);
+/** Rounded down to whole hundreds, so it holds for the two solubilities as they are printed. */
+const timesLess = Math.floor(COMMON_FACTOR / 100) * 100;
 
 /** The opening prediction's two solutions: the third of the mixing scene's four strengths. */
 const PREDICTION_C = MIX_CONCENTRATIONS[2];
@@ -76,8 +79,8 @@ export const PREDICTION = {
   /** The strength of both solutions before they are mixed, M. */
   concentration: PREDICTION_C,
   caption:
-    'Jónirnar eru ýktar: í raun eru þær allt of fáar til að teikna. Na⁺ og NO₃⁻ eru meðjónir.',
-  explanation: `Rúmmálið tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = ${sci(PREDICTION_MIX.diluted.cation)} M og Q = [Ag⁺][Cl⁻] = ${sci(PREDICTION_MIX.q)}. Það er minna en Ksp = ${sci(AGCL.ksp)}, svo ekkert fellur út: allar jónirnar haldast í lausn. „Torleyst“ salt leysist líka, aðeins mjög lítið, og þessi blanda er þynnri en mettuð lausn af AgCl. Senurnar á eftir sýna hvar mörkin liggja.`,
+    'Í raun eru jónirnar miklu færri á móti vatninu en hér er teiknað. Na⁺ og NO₃⁻ eru meðjónir.',
+  explanation: `Rúmmálið tvöfaldast við blöndunina, svo [Ag⁺] = [Cl⁻] = ${sci(PREDICTION_MIX.diluted.cation)} M. Hvarfstuðullinn Q er margfeldi þeirra: Q = [Ag⁺][Cl⁻] = ${sci(PREDICTION_MIX.q)}. Það er minna en Ksp = ${sci(AGCL.ksp)}, svo ekkert fellur út. „Torleyst“ salt leysist líka, bara mjög lítið, og þessi blanda er þynnri en mettuð lausn af AgCl. Á næstu síðum sérðu hvar mörkin liggja.`,
 };
 
 export const STEPS: Step[] = [
@@ -96,16 +99,17 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Silfurklóríð á botni glass með vatni. Svolítið af því leysist upp, og þegar lausnin er
-          mettuð er styrkur hvorrar jónar {sci(S_WATER)} M, kvaðratrótin af Ksp.
+          Silfurklóríð liggur á botni glass með vatni. Svolítið af því leysist upp. Þegar lausnin er
+          mettuð er styrkur hvorrar jónar <Sci value={S_WATER} unit="M" />. Sú tala í öðru veldi er
+          Ksp.
         </p>
         <p>
           Upplausnin hættir ekki: jónir losna úr kristalnum og aðrar setjast á hann, jafnhratt, svo
           styrkurinn helst sá sami. Það er jafnvægið sem Ksp lýsir.
         </p>
         <p>
-          Myndin ýkir jónirnar mikið. Í raun er ein Ag⁺ á hverjar {millions} milljónir
-          vatnssameinda.
+          Í raun er aðeins ein Ag⁺ á hverjar {millions} milljónir vatnssameinda. Hér eru teiknaðar
+          miklu fleiri svo að þær sjáist.
         </p>
       </>
     ),
@@ -126,18 +130,15 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Nú er glasið með {formatDecimal(COMMON_CL, 3)} M natríumklóríði í stað vatns. Klóríðið er
-          samjón: það er þegar í lausninni áður en silfurklóríðið leysist.
+          Nú er {formatDecimal(COMMON_CL, 3)} M natríumklóríðlausn í glasinu í stað vatns. Cl⁻ er
+          samjón: jón sem er bæði í saltinu og í lausninni fyrir.
         </p>
         <p>
           Með svo mikið Cl⁻ þarf aðeins örlítið Ag⁺ til að margfeldið [Ag⁺][Cl⁻] nái Ksp.
-          Mólarleysnin fellur í {sci(S_COMMON)} M, {formatDecimal(COMMON_FACTOR, 0)} sinnum minna en
-          í hreinu vatni. Silfrið sem var leyst sest aftur á kristallinn. Þetta eru samjónahrif.
+          Mólarleysnin er því aðeins <Sci value={S_COMMON} unit="M" />. Það er meira en {timesLess}{' '}
+          sinnum minna en í hreinu vatni. Þetta eru samjónahrif.
         </p>
-        <p>
-          Myndin sýnir eina Ag⁺; í raun eru þær {formatDecimal(COMMON_FACTOR, 0)} sinnum færri en
-          áður.
-        </p>
+        <p>Hér er teiknuð ein Ag⁺ en voru þrjár á síðustu mynd. Í raun er munurinn miklu meiri.</p>
       </>
     ),
   },
@@ -148,13 +149,12 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Jöfnu rúmmáli af silfurnítratlausn og natríumklóríðlausn er hellt saman. Rúmmálið
-          tvöfaldast, svo styrkur hvorrar jónar helmingast áður en nokkuð annað gerist.
+          Jafnmiklu af AgNO₃-lausn og NaCl-lausn er hellt saman. Rúmmálið tvöfaldast, svo styrkur
+          hverrar jónar helmingast.
         </p>
         <p>
-          Ef Q, reiknað úr þynntu styrkjunum, er stærra en Ksp fellur silfurklóríð út þar til Q =
-          Ksp. Ef það er minna myndast ekkert botnfall, þótt efnið sé „torleyst“ eftir
-          leysnireglunum. Prófaðu styrkina.
+          Q er reiknað úr styrknum eftir blöndun. Ef Q er stærra en Ksp fellur AgCl út þar til Q =
+          Ksp. Ef Q er minna en Ksp myndast ekkert botnfall. Prófaðu alla fjóra styrkina.
         </p>
       </>
     ),
@@ -167,15 +167,18 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Lausnin inniheldur bæði klóríð og krómat, 0,010 M af hvoru, og silfurjónum er bætt við.
-          Hvítt silfurklóríð fellur út þegar [Ag⁺] nær {sci(AG_FOR_AGCL)} M; rautt silfurkrómat ekki
-          fyrr en við {sci(AG_FOR_AG2CRO4)} M, þótt Ksp þess sé lægra ({sci(AG2CRO4.ksp)} á móti{' '}
-          {sci(AGCL.ksp)}). Ksp silfurkrómats hefur [Ag⁺] í öðru veldi, svo það segir ekki eitt og
-          sér hvort fellur fyrst.
+          Með Mohr-títrun er styrkur Cl⁻ mældur: Ag⁺ er bætt út í þar til allt Cl⁻ er fallið út. Hér
+          er líka CrO₄²⁻ í lausninni, og í upphafi er 0,010 M af hvorri jón.
         </p>
         <p>
-          Þegar rauði liturinn birtist er {formatDecimal(CL_GONE_AT_RED * 100, 1)} % af klóríðinu
-          fallið út. Þess vegna er krómatið litvísir: rauði liturinn segir að klóríðið sé búið.
+          Hvítt AgCl fellur út þegar [Ag⁺] nær <Sci value={AG_FOR_AGCL} unit="M" /> en rautt Ag₂CrO₄
+          ekki fyrr en við <Sci value={AG_FOR_AG2CRO4} unit="M" />. Samt er Ksp þess lægra,{' '}
+          <Sci value={AG2CRO4.ksp} /> á móti <Sci value={AGCL.ksp} />. Ástæðan er að [Ag⁺] er í öðru
+          veldi í Ksp fyrir Ag₂CrO₄, svo tölurnar er ekki hægt að bera beint saman.
+        </p>
+        <p>
+          Þegar rauði liturinn birtist er {formatDecimal(CL_GONE_AT_RED * 100, 1)} % af Cl⁻ fallið
+          út. CrO₄²⁻ er því litvísir: rauði liturinn segir að Cl⁻ sé næstum búið.
         </p>
       </>
     ),

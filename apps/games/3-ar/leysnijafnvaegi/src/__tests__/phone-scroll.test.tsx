@@ -212,7 +212,7 @@ describe('Æfa', () => {
       // No sticky header in jsdom: the problem's top goes to 8 px.
       expect(scrollBy, width).toHaveBeenLastCalledWith({ top: -308, behavior: 'smooth' });
       expect(focused()?.hasAttribute('data-item-start'), width).toBe(true);
-      expect(focused()?.textContent, width).toMatch(/^Hver er mólarleysni BaSO₄/);
+      expect(focused()?.textContent, width).toMatch(/^Hver er mólarleysni FeCO₃/);
       cleanup();
       top = 100;
     }
@@ -268,7 +268,7 @@ describe('Beita', () => {
     press('Næsta');
     expect(position()).toBe('2 af 6');
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toMatch(/látið falla út\?/);
+    expect(focused()?.textContent).toMatch(/blandað saman\. Fellur AgCl út\?/);
   });
 
   it('brings the working in through Næsta, at any width, where it ran past the edge', () => {
@@ -395,7 +395,7 @@ describe('Kanna', () => {
   it('says what is left to try until the slider has moved, and then shows Áfram', () => {
     const onComplete = vi.fn();
     render(<KannaScreen onComplete={onComplete} onBack={vi.fn()} />);
-    expect(screen.getByRole('status').textContent).toBe('Prófaðu að draga sleðann.');
+    expect(screen.getByRole('status').textContent).toBe('Dragðu sleðann til að halda áfram.');
     expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
 
     fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });

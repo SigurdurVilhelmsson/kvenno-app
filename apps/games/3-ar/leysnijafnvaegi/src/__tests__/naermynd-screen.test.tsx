@@ -64,7 +64,7 @@ describe('Leysnijafnvægi Nærmynd: the opening prediction', () => {
     expect(pictures(container)).toHaveLength(1);
     expect(pictures(container)[0]).toContain('hvort botnfall myndast er það sem spurt er um');
     expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
-    expect(drawn(container)).toEqual({ Ag: 5, NO3: 5, Na: 5, Cl: 5 });
+    expect(drawn(container)).toEqual({ Ag: 7, NO3: 7, Na: 7, Cl: 7 });
     expect(text(container)).not.toContain('Ekkert botnfall');
     expect(text(container)).not.toContain(PREDICTION.explanation);
     expect(ui.queryByRole('heading', { level: 3 })).toBeNull();
@@ -109,10 +109,10 @@ describe('Leysnijafnvægi Nærmynd: the opening prediction', () => {
     // The mixture is thinner than a saturated solution, as the reason says.
     expect(mix.diluted.cation).toBeLessThan(S_WATER);
     expect(pictures(container)[0]).toContain(
-      'Eftir blöndun: 5 Ag⁺, 5 Cl⁻, 5 Na⁺, 5 NO₃⁻, allar í lausn, ekkert botnfall.'
+      'Eftir blöndun: 7 Ag⁺, 7 Cl⁻, 7 Na⁺, 7 NO₃⁻, allar í lausn, ekkert botnfall.'
     );
     // The same ions in the two solutions and in the mixture, and no solid.
-    expect(drawn(container)).toEqual({ Ag: 10, NO3: 10, Na: 10, Cl: 10 });
+    expect(drawn(container)).toEqual({ Ag: 14, NO3: 14, Na: 14, Cl: 14 });
     expect(container.querySelector('[data-crystal]')).toBeNull();
     expect(mixPicture(PREDICTION.concentration).solid).toEqual({ white: 0, red: 0 });
     for (const value of [mix.diluted.cation, mix.q, AGCL.ksp]) {
@@ -181,7 +181,7 @@ describe('Leysnijafnvægi Nærmynd', () => {
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe(
       'Mettuð lausn: 3 Ag⁺, 3 Cl⁻; botnfall, hvítt silfurklóríð.'
     );
-    expect(screen.getByText(/Jónirnar eru ýktar/)).toBeTruthy();
+    expect(screen.getByText(/teiknaðar miklu fleiri en þær eru í raun/)).toBeTruthy();
   });
 
   it('tips the Q meter when the solutions are dilute enough', () => {
@@ -198,9 +198,9 @@ describe('Leysnijafnvægi Nærmynd', () => {
     fireEvent.click(screen.getByRole('button', { name: '4. Mohr-títrun, Ítarefni' }));
     const slider = screen.getByRole('slider');
     fireEvent.change(slider, { target: { value: '-6' } });
-    expect(screen.getByText(/Hvítt silfurklóríð fellur út; ekkert rautt enn/)).toBeTruthy();
+    expect(screen.getByText(/Hvítt AgCl fellur út\. Ekkert rautt enn\./)).toBeTruthy();
     fireEvent.change(slider, { target: { value: '-4.5' } });
-    expect(screen.getByText(/Rautt silfurkrómat fellur út/)).toBeTruthy();
+    expect(screen.getByText(/Rautt Ag₂CrO₄ fellur út: Cl⁻ er næstum búið\./)).toBeTruthy();
   });
 
   it('has four scenes, each with an equation', () => {

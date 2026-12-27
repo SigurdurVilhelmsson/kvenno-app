@@ -36,7 +36,13 @@ import {
 } from '@shared/utils';
 
 import { AG2CRO4_COLOR, AGCL_COLOR, ION } from '../data/naermynd-colors';
-import { PREDICTION, STEPS, type IonKind, type Picture } from '../data/naermynd-steps';
+import {
+  PREDICTION,
+  STEPS,
+  type IonKind,
+  type Picture,
+  type SceneKind,
+} from '../data/naermynd-steps';
 import {
   AGCL,
   AG_FOR_AG2CRO4,
@@ -44,6 +50,7 @@ import {
   MIX_CONCENTRATIONS,
   MIX_VOLUME_ML,
   MOHR_CL,
+  MOHR_CRO4,
   MOHR_LOG_MAX,
   MOHR_LOG_MIN,
   mixAt,
@@ -62,21 +69,45 @@ const GLASS = { x: 18, y: 8, width: W - 36, height: H - 18 };
 const LEVEL = 22;
 const FLOOR = GLASS.y + GLASS.height;
 
-/** The Mohr flask: chromate throughout, chloride falling as AgCl comes down. */
+/** The ions drawn in the Mohr flask before any silver is added: 0,010 M of each. */
+const MOHR_DRAWN = { cl: 10, cro4: 10 };
+
+/** What each kind of scene has to say about how many ions it draws. */
+const SCALE_NOTE: Record<SceneKind, string> = {
+  still:
+    'Jónir með strikuðum hring eru teiknaðar miklu fleiri en þær eru í raun. Tölurnar eru réttar.',
+  mix: 'Alltaf eru 7 af hverri jón í glasinu, hver sem styrkurinn er, og hver teningur er ein Ag⁺ og ein Cl⁻. Myndin sýnir hve stór hluti fellur út.',
+  mohr: 'Hver kúla er 0,001 M af Cl⁻ eða CrO₄²⁻. Ag⁺ í lausninni er í mesta lagi 0,0001 M og er því ekki teiknuð.',
+};
+
+/** The Mohr flask: chloride falling as AgCl comes down, then chromate as Ag₂CrO₄ does. */
 function mohrPicture(logAg: number): Picture {
   const s = mohrAt(10 ** logAg);
-  const cl = Math.round((10 * s.cl) / MOHR_CL);
+  // Rounded down, so the first crystal of each salt is there as soon as it starts to form.
+  const cl = Math.floor((MOHR_DRAWN.cl * s.cl) / MOHR_CL);
+  const cro4 = Math.floor((MOHR_DRAWN.cro4 * s.cro4) / MOHR_CRO4);
   return {
-    solid: { white: 10 - cl, red: s.ag2cro4 ? 4 : 0 },
+    solid: { white: MOHR_DRAWN.cl - cl, red: MOHR_DRAWN.cro4 - cro4 },
     ions: [
       { kind: 'Cl', count: cl },
-      { kind: 'CrO4', count: 5 },
+      { kind: 'CrO4', count: cro4 },
     ],
     exchange: false,
   };
 }
 
-function Solution({ picture, label, still }: { picture: Picture; label: string; still: boolean }) {
+function Solution({
+  picture,
+  label,
+  still,
+  ringed,
+}: {
+  picture: Picture;
+  label: string;
+  still: boolean;
+  /** Whether the reacting ions carry the dashed ring that the note below the glass explains. */
+  ringed: boolean;
+}) {
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (still || !picture.exchange) return;
@@ -147,7 +178,7 @@ function Solution({ picture, label, still }: { picture: Picture; label: string; 
             }}
           >
             <circle r={ion.r} fill={token(ion.color)} stroke="#1f2937" strokeOpacity="0.3" />
-            {!ion.spectator && (
+            {ringed && !ion.spectator && (
               <circle
                 r={ion.r + 3}
                 fill="none"
@@ -180,17 +211,26 @@ function QMeter({ q, ksp }: { q: number; ksp: number }) {
   const over = q > ksp;
   return (
     <div className="rounded-xl border border-warm-200 p-3">
-      <div className="mb-2 text-sm font-semibold text-warm-700">Q á móti Ksp (lograkvarði)</div>
-      <div className="relative h-10">
-        <div className="absolute inset-x-0 top-4 h-2 rounded bg-gradient-to-r from-sky-100 via-warm-100 to-amber-200" />
-        <div className="absolute top-1 h-8 w-0.5 bg-warm-800" style={{ left: `${pos(ksp)}%` }} />
+      <div className="mb-1 text-sm font-semibold text-warm-700">Q á móti Ksp</div>
+      <div aria-hidden="true" className="relative h-12">
+        <div className="absolute inset-x-0 top-7 h-2 rounded bg-gradient-to-r from-sky-100 via-warm-100 to-amber-200" />
         <div
-          className={`absolute top-2 h-6 w-3 -translate-x-1/2 rounded ${over ? 'bg-amber-600' : 'bg-sky-600'} transition-all duration-500 motion-reduce:transition-none`}
+          className="absolute top-0 -translate-x-1/2 text-xs font-bold text-warm-800"
+          style={{ left: `${pos(ksp)}%` }}
+        >
+          Ksp
+        </div>
+        <div className="absolute top-4 h-8 w-0.5 bg-warm-800" style={{ left: `${pos(ksp)}%` }} />
+        <div
+          className={`absolute top-5 h-6 w-5 -translate-x-1/2 rounded text-center text-xs font-bold leading-6 text-white ${over ? 'bg-amber-700' : 'bg-sky-700'} transition-all duration-500 motion-reduce:transition-none`}
           style={{ left: `${Math.max(0, Math.min(100, pos(q)))}%` }}
-        />
+        >
+          Q
+        </div>
       </div>
-      <div className="flex justify-between text-xs text-warm-500">
+      <div className="flex justify-between gap-2 text-xs text-warm-600">
         <span>10⁻¹⁴</span>
+        <span>[Ag⁺][Cl⁻], lograkvarði</span>
         <span>10⁻⁴</span>
       </div>
       <p className="mt-1 text-sm text-warm-800">
@@ -333,7 +373,7 @@ function NaermyndScenes({
         wide ? 'max-w-md [&>svg]:mx-auto [&>svg]:max-h-[max(10rem,calc(100dvh-16rem))]' : 'max-w-sm'
       }`}
     >
-      <Solution picture={picture} label={label} still={still} />
+      <Solution picture={picture} label={label} still={still} ringed={step.kind === 'still'} />
       <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-warm-700">
         {legend.map((k) => (
           <li key={k} className="flex items-center gap-1">
@@ -361,10 +401,7 @@ function NaermyndScenes({
           </li>
         )}
       </ul>
-      <p className="mt-1 text-xs text-warm-500">
-        Jónirnar eru ýktar (strikaður hringur): í raun eru þær allt of fáar til að teikna. Tölurnar
-        í textanum eru réttar.
-      </p>
+      <p className="mt-1 text-xs text-warm-500">{SCALE_NOTE[step.kind]}</p>
     </div>
   );
 
@@ -374,7 +411,8 @@ function NaermyndScenes({
       <>
         <fieldset className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
           <legend className="px-1 text-sm font-semibold text-warm-800">
-            Styrkur beggja lausna fyrir blöndun ({MIX_VOLUME_ML} mL af hvorri)
+            Styrkur beggja lausna fyrir blöndun{' '}
+            <span className="whitespace-nowrap">({MIX_VOLUME_ML} mL af hvorri)</span>
           </legend>
           <div className="flex flex-wrap gap-2">
             {MIX_CONCENTRATIONS.map((c) => (
@@ -405,7 +443,8 @@ function NaermyndScenes({
       <>
         <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
           <label htmlFor="mohr-ag" className="mb-1 block text-sm font-semibold text-warm-800">
-            Silfurjónum bætt við: [Ag⁺] = {M(mohr.ag)}
+            Ag⁺ bætt út í þar til í lausninni er{' '}
+            <span className="whitespace-nowrap">[Ag⁺] = {M(mohr.ag)}</span>
           </label>
           <input
             id="mohr-ag"
@@ -416,7 +455,7 @@ function NaermyndScenes({
             value={logAg}
             onChange={(e) => setLogAg(Number(e.target.value))}
             aria-valuetext={`[Ag⁺] ${M(mohr.ag)}`}
-            className="w-full"
+            className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
           />
         </div>
         <div
@@ -424,17 +463,25 @@ function NaermyndScenes({
           className="rounded-xl border border-warm-200 p-3 text-sm text-warm-800"
         >
           <p>
-            [Cl⁻] í lausn: {M(mohr.cl)} ({formatDecimal((mohr.cl / MOHR_CL) * 100, 1)} % eftir)
+            [Cl⁻] í lausn: {M(mohr.cl)}{' '}
+            <span className="whitespace-nowrap">
+              ({formatDecimal((mohr.cl / MOHR_CL) * 100, 1)} % eftir)
+            </span>
+            <br />
+            [CrO₄²⁻] í lausn: {M(mohr.cro4)}{' '}
+            <span className="whitespace-nowrap">
+              ({formatDecimal((mohr.cro4 / MOHR_CRO4) * 100, 1)} % eftir)
+            </span>
           </p>
           <p className="mt-1 font-semibold">
             {mohr.ag2cro4
-              ? 'Rautt silfurkrómat fellur út: klóríðið er nær búið.'
+              ? 'Rautt Ag₂CrO₄ fellur út: Cl⁻ er næstum búið.'
               : mohr.agcl
-                ? 'Hvítt silfurklóríð fellur út; ekkert rautt enn.'
+                ? 'Hvítt AgCl fellur út. Ekkert rautt enn.'
                 : 'Ekkert botnfall enn.'}
           </p>
           <p className="mt-1 text-xs text-warm-500">
-            AgCl við [Ag⁺] = {M(AG_FOR_AGCL)}, Ag₂CrO₄ við {M(AG_FOR_AG2CRO4)}.
+            AgCl byrjar að falla út við [Ag⁺] = {M(AG_FOR_AGCL)} og Ag₂CrO₄ við {M(AG_FOR_AG2CRO4)}.
           </p>
         </div>
       </>

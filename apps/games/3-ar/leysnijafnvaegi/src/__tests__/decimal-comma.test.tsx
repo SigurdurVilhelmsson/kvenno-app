@@ -4,19 +4,19 @@ import { join } from 'node:path';
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { check, next, pick } from './play';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { MIXING_PROBLEMS } from '../data/problems';
+import { clockPastNextGuard } from './next-guard-clock';
+import { check, next, pick } from './play';
 
 /**
  * Every number a student reads is printed with the Icelandic decimal comma.
  *
  * Kanna printed its slider steps, its bar label and its suppression factor
  * with a full stop (`0.0001`, `Í 0.01 M Cl⁻`, `1.0-falt`), and Beita printed
- * `Q / Ksp = 2.73` — each through `toFixed` or plain interpolation, beside
- * scientific numbers that already used the comma. These render the real
+ * how Q compares with Ksp the same way — each through `toFixed` or plain
+ * interpolation, beside scientific numbers that already used the comma. These render the real
  * screens and read what is on them.
  */
 
@@ -40,7 +40,6 @@ describe('Kanna', () => {
       '0,0001',
       '0,001',
       '0,01',
-      '0,05',
       '0,1',
     ]);
   });
@@ -52,20 +51,20 @@ describe('Kanna', () => {
     expect(within(container).getByRole('slider').getAttribute('aria-valuetext')).toBe('0,01 M');
   });
 
-  it('prints a small suppression factor with a comma', () => {
+  it('prints a small change in solubility with a comma', () => {
     const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
-    // PbCl₂ is soluble enough that 0,0001 M chloride barely moves it.
+    // PbCl₂ is soluble enough that 0,01 M chloride moves it little.
     fireEvent.click(within(container).getByRole('button', { name: 'PbCl₂' }));
-    setSlider(container, 1);
-    expect(within(container).getByText('1,0-falt')).toBeTruthy();
+    setSlider(container, 3);
+    expect(container.textContent).toMatch(/Leysnin er \d,\d sinnum minni en í hreinu vatni\./);
   });
 });
 
 describe('Beita', () => {
-  it('prints Q / Ksp with a comma', () => {
+  it('prints how many times larger Q is than Ksp with a comma', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    // Walk to the 25 mL against 75 mL problem, where Q / Ksp is below ten and
-    // so printed to two decimals.
+    // Walk to the problem where Q / Ksp is below ten and
+    // so printed with a decimal.
     const index = MIXING_PROBLEMS.findIndex((p) => p.ratio < 10 && p.ratio > 1);
     expect(index).toBeGreaterThanOrEqual(0);
     for (let i = 0; i <= index; i++) {
@@ -73,9 +72,8 @@ describe('Beita', () => {
       check(container);
       if (i < index) next(container);
     }
-    const ratio = MIXING_PROBLEMS[index].ratio.toFixed(2).replace('.', ',');
-    expect(within(container).getByText(`Q / Ksp = ${ratio}`)).toBeTruthy();
-    expect(container.textContent).not.toMatch(/Q \/ Ksp = \d+\.\d/);
+    const ratio = MIXING_PROBLEMS[index].ratio.toFixed(1).replace('.', ',');
+    expect(container.textContent).toContain(`Q er um ${ratio} sinnum stærra en Ksp.`);
   });
 });
 

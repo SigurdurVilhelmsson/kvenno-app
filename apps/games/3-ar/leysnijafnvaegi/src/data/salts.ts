@@ -34,8 +34,12 @@ interface SaltSource {
   cation: string;
   anion: string;
   colour?: string;
-  /** Where a student meets it. */
-  context: string;
+  /**
+   * What the salt is, and what to compare it with. Kanna lists the salts that have one. A salt
+   * without one is met in Æfa only: Kanna prints the Ksp of every salt it lists, which is what
+   * some of Æfa's problems ask for.
+   */
+  context?: string;
   /** Set only where the compound is NOT in the agreeing set, with the reason. */
   divergenceNote?: string;
 }
@@ -48,7 +52,7 @@ const SOURCES: SaltSource[] = [
     anion: 'Cl⁻',
     colour: 'hvítt',
     context:
-      'Sama efnið og fellur út í klóríðprófinu í Útfellingarhvörfum. Þar var svarið „torleyst“; hér færðu töluna á bak við það orð.',
+      'Botnfallið úr klóríðprófinu í Útfellingarhvörfum. Þar var svarið „torleyst“. Hér er talan á bak við það orð.',
   },
   {
     formula: 'AgBr',
@@ -56,8 +60,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Ag⁺',
     anion: 'Br⁻',
     colour: 'fölgult',
-    context:
-      'Ljósnæma efnið í gamaldags ljósmyndafilmum. Torleystara en silfurklóríð — og það sést á Ksp.',
+    context: 'Ljósnæma efnið í ljósmyndafilmum. Það er torleystara en AgCl, og Ksp er líka lægra.',
   },
   {
     formula: 'AgI',
@@ -65,7 +68,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Ag⁺',
     anion: 'I⁻',
     colour: 'gult',
-    context: 'Notað til að sá í ský til að framkalla úrkomu. Torleystast silfurhalíðanna þriggja.',
+    context: 'Notað til að sá í ský svo að rigni. Það er torleystast af AgCl, AgBr og AgI.',
     divergenceNote:
       'Íslenska kennslubókin segir 1,5 × 10⁻¹⁶ þar sem Brown segir 8,3 × 10⁻¹⁷ — tæplega tvöfaldur munur. Haldið hér vegna þess að silfurhalíðin þrjú saman sýna leysniröðina, og munurinn er minni en stærðarþrep.',
   },
@@ -76,7 +79,7 @@ const SOURCES: SaltSource[] = [
     anion: 'F⁻',
     colour: 'hvítt',
     context:
-      'Steintegundin flúorít, og ástæðan fyrir því að flúor sest í glerung tanna. Hlutfallið 1:2 er það sem brýtur √Ksp-regluna.',
+      'Steintegundin flúorít. Tvær flúoríðjónir eru á móti hverri kalsíumjón, svo hlutfallið er 1:2.',
   },
   {
     formula: 'PbCl₂',
@@ -84,7 +87,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Pb²⁺',
     anion: 'Cl⁻',
     colour: 'hvítt',
-    context: 'Eitt af fáum blýsöltum sem leysist merkjanlega — og það sést á því hve Ksp er stórt.',
+    context: 'Það leysist mun betur en flest önnur blýsölt, og Ksp er hátt eftir því.',
   },
   {
     formula: 'PbF₂',
@@ -92,7 +95,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Pb²⁺',
     anion: 'F⁻',
     colour: 'hvítt',
-    context: 'Annað 1:2 salt, svo hægt er að bera það beint saman við kalsíumflúoríð.',
+    context: 'Hlutfallið er 1:2 eins og í CaF₂, svo það saltið sem hefur hærra Ksp leysist betur.',
   },
   {
     formula: 'Ag₂CrO₄',
@@ -101,7 +104,7 @@ const SOURCES: SaltSource[] = [
     anion: 'CrO₄²⁻',
     colour: 'múrsteinsrautt',
     context:
-      'Hlutfallið er 2:1, svo Ksp = [Ag⁺]²[CrO₄²⁻] og mólarleysnin er ekki kvaðratrótin. Þetta er efnið sem afhjúpar hvort þú kannt almenna formúluna.',
+      'Hlutfallið er 2:1. Berðu það saman við AgCl: Ksp er lægra, en samt leysist meira af því.',
     divergenceNote:
       'Bækurnar tvær eru 7,5-falt á milli hér (Brown 1,2 × 10⁻¹², íslenska bókin 9,0 × 10⁻¹²). Haldið vegna þess að 2:1 hlutfall er nauðsynlegt til kennslu og ekkert samþykkt efni hefur það.',
   },
@@ -111,7 +114,8 @@ const SOURCES: SaltSource[] = [
     cation: 'Ag⁺',
     anion: 'CO₃²⁻',
     colour: 'fölgult',
-    context: 'Annað 2:1 salt, og bækurnar tvær eru sammála um það upp á tölustaf.',
+    context:
+      'Hlutfallið er 2:1 eins og í Ag₂CrO₄, svo það saltið sem hefur hærra Ksp leysist betur.',
   },
   {
     formula: 'Ag₂SO₄',
@@ -119,8 +123,6 @@ const SOURCES: SaltSource[] = [
     cation: 'Ag⁺',
     anion: 'SO₄²⁻',
     colour: 'hvítt',
-    context:
-      'Langauðleystasta silfursaltið hér — Ksp er 10⁻⁵, ekki 10⁻¹⁰. „Silfursölt eru torleyst“ er regla með undantekningum.',
   },
   {
     formula: 'CaCO₃',
@@ -144,7 +146,12 @@ const SOURCES: SaltSource[] = [
     cation: 'Sr²⁺',
     anion: 'CO₃²⁻',
     colour: 'hvítt',
-    context: 'Notað í flugelda til að gefa rauðan lit.',
+  },
+  {
+    formula: 'CuCO₃',
+    name: 'Kopar(II)karbónat',
+    cation: 'Cu²⁺',
+    anion: 'CO₃²⁻',
   },
   {
     formula: 'FeCO₃',
@@ -152,7 +159,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Fe²⁺',
     anion: 'CO₃²⁻',
     colour: 'hvítt',
-    context: 'Steintegundin síderít, ein helsta járngrýtistegundin.',
+    context: 'Steintegundin síderít, sem járn er unnið úr.',
   },
   {
     formula: 'BaSO₄',
@@ -161,7 +168,7 @@ const SOURCES: SaltSource[] = [
     anion: 'SO₄²⁻',
     colour: 'hvítt',
     context:
-      'Sjúklingur drekkur það fyrir röntgenmyndatöku þótt baríumjónir séu eitraðar — og Ksp er nákvæmlega ástæðan fyrir því að það er óhætt.',
+      'Sjúklingur drekkur það fyrir röntgenmyndatöku þótt baríumjónir séu eitraðar. Það er óhætt af því að svo lítið leysist upp.',
     divergenceNote:
       '**Stærsta ósamræmið í safninu: 209-faldur munur.** Brown segir 1,1 × 10⁻¹⁰, íslenska bókin 2,3 × 10⁻⁸, sem munar 14-földu í mólarleysni. Haldið vegna þess að röntgendæmið er það sannfærandasta sem til er um hvað Ksp þýðir í raun — en ef nemandi flettir því upp í íslensku bókinni fær hann annað svar, og það er þess virði að segja honum það.',
   },
@@ -171,7 +178,13 @@ const SOURCES: SaltSource[] = [
     cation: 'Mn²⁺',
     anion: 'OH⁻',
     colour: 'fölbleikt',
-    context: 'Hýdroxíð með 1:2 hlutfalli, og bækurnar eru sammála um það.',
+  },
+  {
+    formula: 'NiCO₃',
+    name: 'Nikkel(II)karbónat',
+    cation: 'Ni²⁺',
+    anion: 'CO₃²⁻',
+    colour: 'ljósgrænt',
   },
 ];
 
@@ -196,6 +209,11 @@ export const SALTS: Salt[] = SOURCES.map((s) => {
     colour: s.colour,
   };
 });
+
+/** The salts Kanna lists, each with its Ksp: those with something to say about them. */
+export const KANNA_SALTS = SALTS.filter(
+  (salt) => SOURCES.find((source) => source.formula === salt.formula)?.context !== undefined
+);
 
 /** The prose that goes with each salt, kept beside the pool but out of the maths. */
 export const SALT_NOTES = new Map(

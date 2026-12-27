@@ -16590,11 +16590,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Kanna — Mn(OH)₂ í mestu samjón',
+      name: 'Kanna — AgI í mestu samjón',
       steps: [
         { clickRole: ['button', '1. Kanna'] },
-        { clickRole: ['button', 'Mn(OH)₂'] },
-        { fill: ['input[type=range]', '5'] },
+        { clickRole: ['button', 'AgI'] },
+        { fill: ['input[type=range]', '4'] },
         { wait: 300 },
       ],
     },
@@ -16624,7 +16624,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Áfram'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Áfram'] },
-        { css: 'summary' },
         { wait: 300 },
       ],
     },
@@ -16658,11 +16657,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The first problem is AgCl: s = 1,34 × 10⁻⁵ M.
+      // The first problem is CuCO₃: s = 1,5 × 10⁻⁵ M.
       name: 'Æfa — rétt svar',
       steps: [
         { clickRole: ['button', 'Æfa'] },
-        { fill: ['input[aria-label="Tala"]', '1,34'] },
+        { fill: ['input[aria-label="Tala"]', '1,5'] },
         { fill: ['input[aria-label="Veldisvísir"]', '-5'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },

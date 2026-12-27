@@ -21,7 +21,7 @@ import {
   type MixingProblem,
 } from '../data/problems';
 import { saltBy } from '../data/salts';
-import { kspExpression } from '../engine/ksp';
+import { formatScientific, kspExpression } from '../engine/ksp';
 import { Sci } from './Sci';
 
 /**
@@ -324,7 +324,8 @@ function MixingPrompt({ problem }: { problem: MixingProblem }) {
   return (
     <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
       <p className="mb-3 text-warm-800 phone:mb-2">
-        Er <span className="font-mono">{problem.formula}</span> látið falla út?
+        Þessum lausnum er blandað saman. Fellur <span className="font-mono">{problem.formula}</span>{' '}
+        út?
       </p>
       <ul className="space-y-1 font-mono text-sm text-warm-700">
         <li>
@@ -339,49 +340,85 @@ function MixingPrompt({ problem }: { problem: MixingProblem }) {
       <p className="mt-3 font-mono text-sm text-warm-600 phone:mt-2">
         {kspExpression(saltBy(problem.formula))} = <Sci value={problem.ksp} />
       </p>
+      <p className="mt-1 text-sm text-warm-600">
+        Hvarfstuðullinn Q er reiknaður eins og Ksp, en úr styrk jónanna eftir blöndun.
+      </p>
     </div>
   );
+}
+
+/** One line of working, which a phone breaks before an equals sign and nowhere else. */
+function WorkingLine({ parts }: { parts: string[] }) {
+  return (
+    <p className="font-mono">
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 && ' '}
+          <span className="whitespace-nowrap">{i > 0 ? `= ${part}` : part}</span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** `27 000`: a count to two figures, with a space between the thousands. */
+const rounded = (n: number) =>
+  n < 10 ? formatDecimal(n, 1) : String(Number(n.toPrecision(2))).replace(/\B(?=(\d{3})+$)/g, ' ');
+
+/** Q against Ksp in words. Under a factor of two the number would say less than the words. */
+function comparison(ratio: number): string {
+  const factor = ratio > 1 ? ratio : 1 / ratio;
+  const way = ratio > 1 ? 'stærra' : 'minna';
+  return factor < 2
+    ? `Q er aðeins ${way} en Ksp.`
+    : `Q er um ${rounded(factor)} sinnum ${way} en Ksp.`;
 }
 
 /** The dilution, Q against Ksp, and what the problem is there to show. */
 function MixingWorking({ problem }: { problem: MixingProblem }) {
   const salt = saltBy(problem.formula);
+  const mL = (volume: number) => `${formatDecimal(volume * 1000, 0)} mL`;
+  const total = mL(problem.cation.volume + problem.anion.volume);
+  const diluted = [
+    { ion: salt.cation, from: problem.cation, to: problem.diluted.cation, power: salt.x },
+    { ion: salt.anion, from: problem.anion, to: problem.diluted.anion, power: salt.y },
+  ];
+  const inQ = diluted
+    .map(({ to, power }) => (power === 1 ? formatScientific(to) : `(${formatScientific(to)})²`))
+    .join(' × ');
   return (
     <VerdictDetail>
-      <p className="mb-2 font-semibold">
-        {problem.precipitates ? 'Botnfall myndast.' : 'Ekkert botnfall myndast.'}
+      <h3 className="font-semibold">Útreikningur</h3>
+      {diluted.map(({ ion, from, to }) => (
+        <WorkingLine
+          key={ion}
+          parts={[
+            `[${ion}]`,
+            `${formatScientific(from.concentration)} M × ${mL(from.volume)} / ${total}`,
+            `${formatScientific(to)} M`,
+          ]}
+        />
+      ))}
+      <WorkingLine
+        parts={['Q', kspExpression(salt).split(' = ')[1], inQ, formatScientific(problem.q)]}
+      />
+      <p className="mt-1">
+        {comparison(problem.ratio)}{' '}
+        <strong>{problem.precipitates ? 'Botnfall myndast.' : 'Ekkert botnfall myndast.'}</strong>
       </p>
-      <dl className="mb-2 space-y-1 font-mono">
-        {/* Each "[ion] = value" is held whole, so a phone breaks the line
-            between the two concentrations rather than at an equals sign in
-            the middle of one. */}
-        <div>
-          Eftir þynningu:{' '}
-          <span className="whitespace-nowrap">
-            [{salt.cation}] = <Sci value={problem.diluted.cation} figures={3} unit="M" />,
-          </span>{' '}
-          <span className="whitespace-nowrap">
-            [{salt.anion}] = <Sci value={problem.diluted.anion} figures={3} unit="M" />
-          </span>
-        </div>
-        <div>
-          <span className="whitespace-nowrap">
-            Q = <Sci value={problem.q} figures={3} />
-          </span>{' '}
-          ·{' '}
-          <span className="whitespace-nowrap">
-            Ksp = <Sci value={problem.ksp} />
-          </span>
-        </div>
-        <div>
-          Q / Ksp ={' '}
-          {problem.ratio < 10 ? formatDecimal(problem.ratio, 2) : Math.round(problem.ratio)}
-        </div>
-      </dl>
-      <p>{problem.context}</p>
+      <p className="mt-1">{problem.context}</p>
     </VerdictDetail>
   );
 }
+
+/** The ion a salt brings to the solution, as opposed to the one that is added. */
+const otherIon = (problem: FractionalProblem, formula: string) => {
+  const salt = saltBy(formula);
+  return problem.sharedIon === 'cation' ? salt.anion : salt.cation;
+};
+
+/** `0,0050`: a concentration to two figures, as a plain decimal. */
+const twoFigures = (c: number) => formatDecimal(c, 1 - Math.floor(Math.log10(c)));
 
 function FractionalPrompt({ problem }: { problem: FractionalProblem }) {
   return (
@@ -391,9 +428,25 @@ function FractionalPrompt({ problem }: { problem: FractionalProblem }) {
         Hlutfelling
         <ExtraMark afterWords className="ml-2 align-middle" />
       </h2>
+      <p className="mb-2 text-warm-800">
+        Í lausninni eru{' '}
+        {problem.candidates.map((c, i) => (
+          <span key={c.formula}>
+            <span className="whitespace-nowrap">
+              {otherIon(problem, c.formula)} ({twoFigures(c.otherIonConcentration)} M)
+            </span>
+            {i < problem.candidates.length - 2
+              ? ', '
+              : i === problem.candidates.length - 2
+                ? ' og '
+                : '.'}
+          </span>
+        ))}{' '}
+        {problem.sharedIonName} er bætt hægt út í, svo söltin falla út eitt af öðru. Það heitir
+        hlutfelling.
+      </p>
       <p className="mb-3 text-warm-800 phone:mb-2">
-        {problem.sharedIonName} er bætt hægt út í. Raðaðu efnunum eftir því hvað fellur út fyrst —
-        smelltu í réttri röð.
+        Hvert fellur út fyrst? Ýttu á söltin í réttri röð.
       </p>
       <ul className="space-y-1 font-mono text-sm text-warm-700">
         {problem.candidates.map((c) => (
@@ -406,26 +459,46 @@ function FractionalPrompt({ problem }: { problem: FractionalProblem }) {
   );
 }
 
+/**
+ * `[Ag⁺] = √(Ksp / [CrO₄²⁻]) = … M`. The other ion stands alone in every salt asked about, and the
+ * one that is added is in the second power where the salt holds two of it.
+ */
+function thresholdParts(
+  problem: FractionalProblem,
+  { formula, threshold }: FractionalProblem['order'][number]
+): string[] {
+  const salt = saltBy(formula);
+  const other = problem.candidates.find((c) => c.formula === formula)!.otherIonConcentration;
+  const root = (problem.sharedIon === 'cation' ? salt.x : salt.y) === 2;
+  const held = (text: string) => (root ? `√(${text})` : text);
+  return [
+    `[${problem.sharedIonName}]`,
+    held(`Ksp / [${otherIon(problem, formula)}]`),
+    held(`${formatScientific(salt.ksp)} / ${twoFigures(other)}`),
+    `${formatScientific(threshold)} M`,
+  ];
+}
+
 /** What each salt needs of the shared ion, in the order they come down. */
 function FractionalWorking({ problem }: { problem: FractionalProblem }) {
   return (
     <VerdictDetail>
-      <p className="mb-2 font-semibold">Rétt röð:</p>
-      <ol className="mb-2 space-y-1 font-mono">
+      <h3 className="font-semibold">Útreikningur</h3>
+      <p>Styrkur {problem.sharedIonName} sem þarf til að Q nái Ksp:</p>
+      <ol className="my-1 space-y-1">
         {problem.order.map((o, i) => (
           <li key={o.formula}>
-            {i + 1}. {o.formula} — þarf{' '}
-            <span className="whitespace-nowrap">
-              [{problem.sharedIonName}] = <Sci value={o.threshold} figures={3} unit="M" />
+            <span className="font-mono">
+              {i + 1}. {o.formula}
             </span>
+            <WorkingLine parts={thresholdParts(problem, o)} />
           </li>
         ))}
       </ol>
       {problem.defeatsKspOrdering && (
-        <p className="mb-2">
-          Taktu eftir: þetta er <strong>ekki</strong> sama röð og Ksp gefur. Lægsta Ksp fellur ekki
-          út fyrst þegar hlutföllin eru ólík, því þá fer jónin í mismunandi veldi í hvoru
-          margfeldinu.
+        <p className="mb-1">
+          {problem.order[problem.order.length - 1].formula} fellur út síðast þótt það hafi lægst
+          Ksp. Ksp er aðeins hægt að bera beint saman þegar hlutfall jónanna er það sama í söltunum.
         </p>
       )}
       <p>{problem.context}</p>

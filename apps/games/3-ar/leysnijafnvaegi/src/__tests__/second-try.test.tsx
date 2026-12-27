@@ -127,7 +127,7 @@ describe('Æfa: the second try', () => {
         press(container, 'Reyna aftur');
         answer(container, p.answer * 1.4);
         const unit = p.direction === 'kspToS' ? ' M' : '';
-        expect(verdict(container)).toContain(`Rétt svar: ${formatScientific(p.answer, 3)}${unit}.`);
+        expect(verdict(container)).toContain(`Rétt svar: ${formatScientific(p.answer)}${unit}.`);
         expect(has(container, 'Reyna aftur')).toBe(false);
       } else {
         answer(container, p.answer);
@@ -169,15 +169,15 @@ describe('Beita: an item with two possible answers has one try', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     MIXING_PROBLEMS.forEach((p, i) => {
       // The dilution is the student's to do: nothing of it shows before the check.
-      expect(container.textContent, p.id).not.toMatch(/Eftir þynningu/);
+      expect(container.textContent, p.id).not.toMatch(/Útreikningur/);
       pick(container, !p.precipitates);
-      expect(container.textContent, p.id).not.toMatch(/Eftir þynningu/);
+      expect(container.textContent, p.id).not.toMatch(/Útreikningur/);
       check(container);
       expect(verdict(container), p.id).toMatch(/Rangt/);
       expect(verdict(container), p.id).toContain(
         `Rétt svar: ${p.precipitates ? 'Já, Q > Ksp' : 'Nei, Q < Ksp'}.`
       );
-      expect(verdictGroup(container)!.textContent, p.id).toMatch(/Eftir þynningu/);
+      expect(verdictGroup(container)!.textContent, p.id).toMatch(/Útreikningur/);
       expect(has(container, 'Reyna aftur'), p.id).toBe(false);
       if (i + 1 < MIXING_PROBLEMS.length) next(container);
     });
@@ -237,7 +237,7 @@ describe('Beita: an order of three salts has a second try', () => {
     // Neither the order nor the numbers it rests on.
     expect(group.textContent).not.toContain(order.join(', '));
     for (const o of problem.order) {
-      expect(group.textContent).not.toContain(formatScientific(o.threshold, 3));
+      expect(group.textContent).not.toContain(formatScientific(o.threshold));
     }
     expect(has(container, 'Reyna aftur')).toBe(true);
   });
@@ -274,7 +274,7 @@ describe('Beita: an order of three salts has a second try', () => {
     expect(verdict(container)).toContain(`Rétt svar: ${order.join(', ')}.`);
     const group = verdictGroup(container)!;
     for (const o of problem.order) {
-      expect(group.textContent).toContain(formatScientific(o.threshold, 3));
+      expect(group.textContent).toContain(formatScientific(o.threshold));
     }
     expect(has(container, 'Reyna aftur')).toBe(false);
   });

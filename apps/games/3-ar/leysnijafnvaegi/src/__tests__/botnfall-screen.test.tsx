@@ -267,7 +267,11 @@ describe('the last page: a hundred times more silver ion', () => {
     const play = open();
     toLast(play);
     expect(play.text()).toContain(shown(LAST_WORDS.setup));
-    expect(play.container.querySelector('[data-last-table]')).toBeNull();
+    // The table stands there from the start, with the number asked for left open.
+    const asked = [...play.container.querySelectorAll('[data-last-table] tbody tr')].map(
+      (row) => row.querySelectorAll('td')[1].textContent
+    );
+    expect(asked[1]).toBe('?');
     predict(play, optionOf(LAST_WORDS.options, 'eins'));
     const rows = [...play.container.querySelectorAll('[data-last-table] tbody tr')].map((row) =>
       [...row.querySelectorAll('td')].map((cell) => (cell.textContent ?? '').replace(/\s+/g, ' '))
