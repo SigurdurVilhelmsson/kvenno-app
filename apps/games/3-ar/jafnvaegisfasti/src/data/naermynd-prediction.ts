@@ -1,7 +1,7 @@
 import { equationOf } from '@shared/engine/equilibrium';
 import { formatDecimal } from '@shared/utils';
 
-import { K, PARTICLES_PER_M, REACTION, T_MAX, countsAt, type FlaskId } from '../engine/naermynd';
+import { PARTICLES_PER_M, REACTION, T_MAX, countsAt, type FlaskId } from '../engine/naermynd';
 
 /**
  * The one prediction asked before Nærmynd's two flasks, on every opening: what a flask
@@ -30,5 +30,5 @@ export const PREDICTION = {
   flask: FLASK,
   time: T_MAX,
   caption: `Ein ögn = ${formatDecimal(1 / PARTICLES_PER_M, 3)} M.`,
-  explanation: `Hvarfið gengur líka til vinstri: CO₂ og H₂ hvarfast og mynda CO og H₂O þar til Q = K = ${formatDecimal(K, 2)}. Þá eru ${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂ á myndinni, sama blanda og fæst þegar byrjað er á hvarfefnunum. Hvörfin hætta ekki við jafnvægi: þau ganga jafnhratt í báðar áttir. Á næsta skjá sérðu leiðina þangað.`,
+  explanation: `Hvarfið gengur líka til vinstri: CO₂ og H₂ hvarfast og mynda CO og H₂O. Í jafnvægi eru öll fjögur efnin í flöskunni, á myndinni ${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂. Það er sama blanda og fæst þegar byrjað er á jafnmiklu af hvarfefnunum. Á næsta skjá sérðu leiðina þangað.`,
 };

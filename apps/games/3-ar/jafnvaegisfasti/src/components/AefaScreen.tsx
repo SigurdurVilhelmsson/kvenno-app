@@ -6,6 +6,7 @@ import {
   ResultScreen,
   SectionBar,
   TaskStrip,
+  Unbroken,
   usePracticeRun,
 } from '@shared/components';
 import {
@@ -23,10 +24,8 @@ import {
 import {
   focusTarget,
   formatDecimal,
-  formatScientific,
   gradeScientific,
   isPhone,
-  printDecimal,
   revealSpan,
   revealTop,
   useArmedAfter,
@@ -48,6 +47,17 @@ import {
   kpSlip,
   type KpSlip,
 } from '../data/problems';
+import {
+  deltaNLine,
+  given,
+  kelvinLine,
+  kpLine,
+  quotientLine,
+  routeLine,
+  written,
+  writtenEntry,
+  writtenK,
+} from '../engine/written';
 import { CHIP, Detail, EntryAlert, OptionList, useRetryFocus, Verdict } from './practice';
 import { ScientificInput } from './ScientificInput';
 
@@ -285,7 +295,10 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   );
 }
 
-const EXPRESSION_QUESTION = 'Hvaða efni eiga heima í jafnvægisstæðunni?';
+const EXPRESSION_QUESTION = 'Veldu öll efnin sem eiga heima í jafnvægisstæðunni.';
+
+/** What the letter after a formula says. Shown where the item has more than gases in it. */
+const PHASE_KEY = '(g) gas · (aq) uppleyst í vatni · (s) fast efni · (l) hreinn vökvi';
 
 /** What a wrong first choice is told: which way it is wrong, and the rule, not the answer. */
 const EXPRESSION_WRONG = {
@@ -376,7 +389,8 @@ function ExpressionTask({ closes, onItem, onDone }: TaskProps) {
           <p className="mb-2 font-mono text-lg text-warm-800 phone:mb-1">
             {equationOf(problem.reaction)}
           </p>
-          <p className="text-sm text-warm-600">{EXPRESSION_QUESTION}</p>
+          <p className="text-sm text-warm-700">{EXPRESSION_QUESTION}</p>
+          <p className="mt-1 text-xs text-warm-600">{PHASE_KEY}</p>
         </div>
 
         <div>
@@ -421,9 +435,12 @@ function ExpressionTask({ closes, onItem, onDone }: TaskProps) {
                     <p className="font-mono">{kcExpression(problem.reaction)}</p>
                     {omitted.length > 0 && (
                       <p className="mt-1">
-                        Utan stæðu:{' '}
+                        Ekki í stæðunni:{' '}
                         {omitted
-                          .map((s) => `${s.formula} (${s.phase === 's' ? 'fast' : 'hreinn vökvi'})`)
+                          .map(
+                            (s) =>
+                              `${s.formula} (${s.phase === 's' ? 'fast efni' : 'hreinn vökvi'})`
+                          )
                           .join(', ')}
                         .
                       </p>
@@ -462,6 +479,9 @@ const DIRECTION_WRONG: Record<Direction, string> = {
   afturabak: 'Þú valdir afturábak. Þá þyrfti Q að vera stærra en K.',
   jafnvaegi: 'Þú valdir jafnvægi. Þá þyrfti Q að vera jafnt K.',
 };
+
+/** How Q stands to K when the reaction runs this way. */
+const DIRECTION_SIGN: Record<Direction, string> = { afram: '<', afturabak: '>', jafnvaegi: '=' };
 
 const DIRECTIONS: Direction[] = ['afram', 'afturabak', 'jafnvaegi'];
 
@@ -527,13 +547,15 @@ function DirectionTask({ closes, onItem, onDone }: TaskProps) {
         <div ref={problemRef} data-item-start className={PROBLEM_CARD}>
           <p className="mb-2 font-mono text-warm-800 phone:mb-1">{equationOf(problem.reaction)}</p>
           <p className="mb-3 font-mono text-sm text-warm-700 phone:mb-2">
-            K = <span className="whitespace-nowrap">{formatScientific(problem.k, 2)}</span>
+            <Unbroken
+              text={`{K = ${writtenK(problem.k)}} {við ${problem.reaction.constant!.temperatureC} °C}`}
+            />
           </p>
           <dl className="grid grid-cols-1 gap-x-4 gap-y-1 font-mono text-sm text-warm-700 min-[360px]:grid-cols-2 sm:gap-x-6">
             {Object.entries(problem.amounts).map(([formula, value]) => (
               <div key={formula} className="flex justify-between gap-2">
                 <dt>[{formula}]</dt>
-                <dd className="whitespace-nowrap">{value.toString().replace('.', ',')} M</dd>
+                <dd className="whitespace-nowrap">{given(value)} M</dd>
               </div>
             ))}
           </dl>
@@ -561,25 +583,18 @@ function DirectionTask({ closes, onItem, onDone }: TaskProps) {
               >
                 {revealed && (
                   <Detail>
-                    <p className="font-mono">
-                      <span className="whitespace-nowrap">
-                        Q = {Number.isFinite(problem.q) ? formatScientific(problem.q, 3) : '∞'}
-                      </span>{' '}
-                      ·{' '}
-                      <span className="whitespace-nowrap">
-                        K = {formatScientific(problem.k, 2)}
-                      </span>{' '}
-                      ·{' '}
-                      <span className="whitespace-nowrap">
-                        Q{' '}
-                        {problem.direction === 'afram'
-                          ? '<'
-                          : problem.direction === 'afturabak'
-                            ? '>'
-                            : '='}{' '}
-                        K
-                      </span>
-                    </p>
+                    <div className="space-y-1 font-mono">
+                      <p>{kcExpression(problem.reaction).replace('Kc', 'Q')}</p>
+                      <p>
+                        <Unbroken
+                          text={quotientLine(problem.reaction, problem.amounts, problem.q)}
+                        />
+                      </p>
+                      <p>
+                        {written(problem.q, 3)} {DIRECTION_SIGN[problem.direction]}{' '}
+                        {writtenK(problem.k)}, svo Q {DIRECTION_SIGN[problem.direction]} K
+                      </p>
+                    </div>
                   </Detail>
                 )}
               </Verdict>
@@ -604,19 +619,19 @@ type WrongOutcome = Exclude<GradeOutcome, 'rett' | 'ogilt'>;
 
 const KP_WRONG: Record<WrongOutcome, string> = {
   veldisvisir:
-    'Tölustafirnir stemma en veldisvísirinn ekki: talan er rétt en tíuveldið skakkt. Athugaðu formerkið á veldisvísinum og hvort kommunni hafi verið hliðrað.',
-  tolustafir: 'Rétt stærðarþrep en tölurnar stemma ekki. Reiknaðu (R·T) aftur.',
-  baedi: 'Hvorugt stemmir. Byrjaðu á Δn og skrifaðu svo (R·T) í rétt veldi.',
+    'Tölustafirnir stemma en veldisvísirinn ekki. Athugaðu formerkið á honum og hvar komman stendur.',
+  tolustafir: 'Veldisvísirinn stemmir en talan ekki. Reiknaðu (R·T) aftur.',
+  baedi: 'Hvorki talan né veldisvísirinn stemmir. Byrjaðu á Δn og settu svo (R·T) í það veldi.',
 };
 
 // A slip that can be read off the value outranks the generic message for its outcome.
 const KP_SLIP: Record<KpSlip, string> = {
-  formerki: 'Þetta er það sem fæst með Δn öfugt. Δn er gasmól myndefna mínus gasmól hvarfefna.',
-  celsius:
-    'Þetta er það sem fæst með hitastigið í °C. Í R·T fer hitastigið í kelvin: T = t + 273,15.',
+  formerki:
+    'Þetta fæst með öfugu formerki á Δn. Δn er mól af gasi í myndefnum mínus mól af gasi í hvarfefnum.',
+  celsius: 'Þetta fæst með hitastigið í °C. Í R·T á hitastigið að vera í kelvin: T = t + 273,15.',
 };
 
-const KP_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi, t.d. 2,8 og −3.';
+const KP_EMPTY = 'Fylltu í báða reitina: tölu og veldisvísi, t.d. 2,8 og −3.';
 
 function KpTask({ closes, onItem, onDone }: TaskProps) {
   const run = usePracticeRun(KP_PROBLEMS.length);
@@ -709,7 +724,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
   const reason = run.isRight
     ? ''
     : run.showAnswer
-      ? `${slip ? `${KP_SLIP[slip]} ` : ''}Rétt svar: Kp = ${formatScientific(problem.kp, 3)}.`
+      ? `${slip ? `${KP_SLIP[slip]} ` : ''}Rétt svar: Kp = ${writtenEntry(problem.kp, 3)}.`
       : slip
         ? KP_SLIP[slip]
         : outcome
@@ -722,8 +737,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
         <div ref={problemRef} data-item-start className={PROBLEM_CARD}>
           <p className="mb-2 font-mono text-warm-800 phone:mb-1">{equationOf(problem.reaction)}</p>
           <p className="font-mono text-sm text-warm-700">
-            Kc = <span className="whitespace-nowrap">{formatScientific(problem.kc, 3)}</span> við{' '}
-            {problem.temperatureC} °C
+            <Unbroken text={`{Kc = ${writtenK(problem.kc)}} {við ${problem.temperatureC} °C}`} />
           </p>
           <p className="mt-3 text-sm text-warm-600 phone:mt-2">
             Hvert er Kp? Notaðu Kp = Kc · (R·T)
@@ -752,7 +766,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
               onSubmit={afterRetry.guard(check)}
             />
             <p className="mt-2 text-xs text-warm-500 phone:mt-1">
-              Tvær tölur: fyrst talan, svo veldisvísirinn. Bæði komma og punktur virka.
+              Dæmi: <Unbroken text="{2,8 × 10⁻³}" /> er skrifað sem 2,8 og −3.
             </p>
           </div>
 
@@ -769,22 +783,17 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
               >
                 {revealed && (
                   <Detail>
-                    <p className="font-mono">
-                      <span className="whitespace-nowrap">Δn = {printDecimal(problem.deltaN)}</span>{' '}
-                      ·{' '}
-                      <span className="whitespace-nowrap">
-                        T = {problem.temperatureC} + 273,15 K
-                      </span>{' '}
-                      ·{' '}
-                      <span className="whitespace-nowrap">
-                        Kp = {formatScientific(problem.kp, 3)}
-                      </span>
-                    </p>
-                    {problem.deltaN === 0 && (
-                      <p className="mt-1">
-                        Δn er núll, svo (R·T)<sup className="pointer-coarse:text-[12px]">0</sup> = 1
-                        og Kp er nákvæmlega sama talan og Kc.
+                    <div className="space-y-1 font-mono">
+                      <p>{deltaNLine(problem.reaction)}</p>
+                      <p>{kelvinLine(problem.temperatureC)}</p>
+                      <p>
+                        <Unbroken
+                          text={kpLine(problem.reaction, problem.kc, problem.temperatureC)}
+                        />
                       </p>
+                    </div>
+                    {problem.deltaN === 0 && (
+                      <p className="mt-1">Δn er núll, svo (R·T)⁰ = 1, og Kp er sama talan og Kc.</p>
                     )}
                   </Detail>
                 )}
@@ -805,6 +814,9 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
   );
 }
 
+/** The factors the screen offers, as the power K goes to. */
+const POWER_NAME: Record<number, string> = { 2: 'annað', 3: 'þriðja' };
+
 interface Choice {
   reversed: boolean;
   factor: number;
@@ -814,18 +826,21 @@ interface Choice {
 type Shape = 'open' | 'wrong' | 'right' | 'shown';
 
 const SHAPE_WRONG =
-  'Þessi jafna er ekki markjafnan enn. Berðu saman hlið fyrir hlið: hvaða efni eiga að standa vinstra megin og hvaða stuðlar? Það efni sem á að styttast út þarf að standa sitt hvorum megin með sama stuðli.';
+  'Þessi jafna er ekki markjafnan enn. Berðu saman hlið fyrir hlið: hvaða efni eiga að standa vinstra megin, og með hvaða stuðlum?';
+
+/** With two equations to add, a species the target does not have must cancel. */
+const SHAPE_WRONG_CANCEL =
+  ' Efni sem er ekki í markjöfnunni þarf að standa sitt hvorum megin með sama stuðli, svo það styttist út.';
 
 const CONSTANT_WRONG: Record<WrongOutcome, string> = {
   veldisvisir:
-    'Tölustafirnir stemma en veldisvísirinn ekki. Fór margföldunarstuðullinn í veldi á öllum fastanum?',
-  tolustafir:
-    'Rétt stærðarþrep en tölurnar stemma ekki. Athugaðu hvort þú hafir snúið réttum fasta við.',
-  baedi:
-    'Hvorugt stemmir enn. Farðu í gegnum aðgerðirnar eina í einu: umhverfa, svo veldi, svo margfeldi.',
+    'Tölustafirnir stemma en veldisvísirinn ekki. Athugaðu formerkið á honum og hvar komman stendur.',
+  tolustafir: 'Veldisvísirinn stemmir en talan ekki. Farðu yfir aðgerðirnar eina í einu.',
+  baedi: 'Hvorki talan né veldisvísirinn stemmir enn. Farðu yfir aðgerðirnar eina í einu.',
 };
 
-const CONSTANT_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi.';
+const CONSTANT_EMPTY =
+  'Fylltu í báða reitina: tölu og veldisvísi. Tala eins og 5,0 er skrifuð sem 5,0 og 0.';
 
 /**
  * The operations chosen for one given, as one line, for a phone once they are
@@ -1044,14 +1059,17 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
 
   const folded = phone && !building;
 
-  // What carrying K through means for the operations now set.
+  // What carrying K through means for the operations now set, a sentence for each.
+  const factors = [...new Set(current.map((c) => c.factor).filter((n) => n > 1))];
   const rules = [
-    current.some((c) => c.reversed) && 'snúið → umhverfa',
-    current.some((c) => c.factor > 1) && 'margfaldað → veldi',
-    problem.givens.length > 1 ? 'lagt saman → margfeldi' : 'einn fasti eftir',
+    current.some((c) => c.reversed) && 'Fyrir jöfnu sem var snúið við notarðu 1/K.',
+    ...factors.map(
+      (n) => `Fyrir jöfnu sem var margfölduð með ${n} fer K í ${POWER_NAME[n]} veldi.`
+    ),
+    problem.givens.length > 1 && 'Jöfnurnar voru lagðar saman, svo tölurnar margfaldast.',
   ]
     .filter(Boolean)
-    .join(', ');
+    .join(' ');
 
   // The equation being built. On a phone it sits under the target, pinned with
   // it; on a desktop window it keeps its place under the givens, in the DOM as
@@ -1059,8 +1077,8 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
   // nothing focusable, so neither place changes the tab order.
   const composedBox: ReactNode = (
     <div className="mb-4 rounded-xl border-2 border-dashed border-warm-300 p-4 phone:mb-2 phone:px-3 phone:py-1.5">
-      <p className="mb-1 text-xs uppercase tracking-wide text-warm-500 phone:mb-0">
-        {problem.givens.length > 1 ? 'Summa jafnanna' : 'Jafnan eins og þú stilltir hana'}
+      <p className="mb-1 text-xs font-semibold text-warm-600 phone:mb-0">
+        {problem.givens.length > 1 ? 'Summa jafnanna' : 'Jafnan eins og hún er núna'}
       </p>
       <p className="font-mono text-warm-800">{equationOf(composed)}</p>
     </div>
@@ -1077,7 +1095,7 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
         className="mb-4 rounded-xl border-2 border-warm-300 bg-warm-50 p-5 phone:mb-1.5 phone:flex phone:flex-wrap phone:items-baseline phone:gap-x-2 phone:px-3 phone:py-1.5"
       >
         <p className="mb-1 text-sm font-semibold text-warm-800 phone:mb-0 phone:text-xs">
-          Markjafnan — finndu K fyrir hana
+          Markjafnan: finndu K fyrir hana
         </p>
         <p className="font-mono text-lg text-warm-900 phone:order-last phone:w-full phone:text-base">
           {equationOf(problem.target)}
@@ -1099,20 +1117,25 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
         {building ? <TaskStrip>{strip}</TaskStrip> : strip}
 
         <div ref={givensRef}>
-          {problem.givens.map((given, i) => {
+          {building && (
+            <p className="mb-2 text-sm text-warm-700">
+              {problem.givens.length > 1
+                ? 'Breyttu jöfnunum svo summa þeirra verði markjafnan.'
+                : 'Breyttu þessari jöfnu í markjöfnuna.'}
+            </p>
+          )}
+          {problem.givens.map((start, i) => {
             const summary = chosenOperations(current[i]);
             return (
               <div
-                key={given.id}
+                key={start.id}
                 className="mb-3 rounded-xl border-2 border-warm-200 bg-warm-50 p-3 sm:p-4 phone:mb-2 phone:py-2"
               >
-                <p className="font-mono text-sm text-warm-800">{equationOf(given)}</p>
+                <p className="font-mono text-sm text-warm-800">{equationOf(start)}</p>
                 <p className={`font-mono text-sm text-warm-700 ${folded ? '' : 'mb-3 phone:mb-2'}`}>
-                  Kc ={' '}
-                  <span className="whitespace-nowrap">
-                    {formatScientific(given.constant!.value, 2)}
-                  </span>{' '}
-                  við {given.constant!.temperatureC} °C
+                  <Unbroken
+                    text={`{K = ${writtenK(start.constant!.value)}} {við ${start.constant!.temperatureC} °C}`}
+                  />
                 </p>
                 {folded ? (
                   summary && <p className="text-sm font-semibold text-warm-800">{summary}</p>
@@ -1173,10 +1196,10 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
                 right={shape === 'right'}
                 reason={
                   shape === 'wrong'
-                    ? SHAPE_WRONG
+                    ? `${SHAPE_WRONG}${problem.givens.length > 1 ? SHAPE_WRONG_CANCEL : ''}`
                     : shape === 'right'
-                      ? `Jafnan stemmir. Nú fastinn: ${rules}.`
-                      : `Þessi jafna er ekki markjafnan heldur. Réttu aðgerðirnar eru nú valdar hér fyrir ofan. Nú fastinn: ${rules}.`
+                      ? `Jafnan stemmir. Reiknaðu nú K. ${rules}`
+                      : `Þetta var ekki heldur markjafnan. Réttu aðgerðirnar eru nú valdar, svo hér fyrir ofan stendur markjafnan. Reiknaðu nú K. ${rules}`
                 }
                 className="mb-4 phone:mb-3"
               />
@@ -1187,7 +1210,7 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
                     {shape === 'right'
                       ? 'Jafnan stemmir.'
                       : 'Réttu aðgerðirnar eru valdar hér fyrir ofan.'}{' '}
-                    Nú fastinn: {rules}.
+                    {rules}
                   </p>
                 </Detail>
               </div>
@@ -1235,7 +1258,7 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
                     constantRight
                       ? problem.context
                       : printed
-                        ? `Rétt svar: K = ${formatScientific(answer, 2)}.`
+                        ? `Rétt svar: K = ${writtenEntry(answer, 2)}.`
                         : CONSTANT_WRONG[constant as WrongOutcome]
                   }
                   className="mb-4 phone:mb-3"
@@ -1243,12 +1266,15 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
                   {constantRight && (
                     <Detail>
                       <p className="font-mono">
-                        K = <span className="whitespace-nowrap">{formatScientific(answer, 2)}</span>
+                        <Unbroken text={routeLine(problem.route, answer)} />
                       </p>
                     </Detail>
                   )}
                   {printed && (
                     <Detail>
+                      <p className="mb-1 font-mono">
+                        <Unbroken text={routeLine(problem.route, answer)} />
+                      </p>
                       <p>{problem.context}</p>
                     </Detail>
                   )}

@@ -1,6 +1,13 @@
 import { useRef, useState } from 'react';
 
-import { ActionButton, PracticeActions, ResultScreen, SectionBar } from '@shared/components';
+import {
+  ActionButton,
+  EquationText,
+  PracticeActions,
+  ResultScreen,
+  SectionBar,
+  Unbroken,
+} from '@shared/components';
 import { APPROXIMATION_THRESHOLD, activeReactants, equationOf } from '@shared/engine/equilibrium';
 import {
   formatDecimal,
@@ -17,6 +24,14 @@ import {
 } from '@shared/utils';
 
 import { BEITA_PROBLEMS } from '../data/problems';
+import {
+  atEquilibrium,
+  equationInX,
+  given,
+  written,
+  writtenEntry,
+  writtenK,
+} from '../engine/written';
 import { Detail, EntryAlert, OptionList, useColumns, useRetryFocus, Verdict } from './practice';
 import { ScientificInput } from './ScientificInput';
 
@@ -82,25 +97,26 @@ type Step = 'way' | 'extent' | 'rule' | 'done';
 
 const WAY_QUESTION = 'Hvora áttina gengur hvarfið?';
 const WAYS: { id: Way; label: string }[] = [
-  { id: 'afram', label: 'Áfram — myndefnin aukast' },
-  { id: 'afturabak', label: 'Afturábak — hvarfefnin aukast' },
+  { id: 'afram', label: 'Áfram (til hægri)' },
+  { id: 'afturabak', label: 'Afturábak (til vinstri)' },
 ];
 
 const RULE_QUESTION = 'Mátti sleppa x í nefnaranum?';
 const RULES: { id: Rule; label: string }[] = [
-  { id: 'ja', label: 'Já — nálgunin hefði dugað' },
-  { id: 'nei', label: 'Nei — það verður að leysa nákvæmlega' },
+  { id: 'ja', label: 'Já, nálgunin dugar' },
+  { id: 'nei', label: 'Nei, það verður að leysa nákvæmlega' },
 ];
 
 const EXTENT_WRONG: Record<WrongOutcome, string> = {
   veldisvisir:
-    'Tölustafirnir stemma en veldisvísirinn ekki. Athugaðu hvort stuðull hafi fallið úr veldisvísi í stæðunni.',
+    'Tölustafirnir stemma en veldisvísirinn ekki. Athugaðu formerkið á honum og hvar komman stendur.',
   tolustafir:
-    'Rétt stærðarþrep en tölurnar stemma ekki. Farðu aftur yfir stæðuna — fóru allir stuðlar í veldisvísi?',
-  baedi: 'Hvorugt stemmir enn. Skoðaðu stæðuna aftur.',
+    'Veldisvísirinn stemmir en talan ekki. Farðu aftur yfir stæðuna: fóru allir stuðlar í veldisvísi?',
+  baedi:
+    'Hvorki talan né veldisvísirinn stemmir enn. Farðu aftur yfir stæðuna: er síðasti dálkur töflunnar rétt settur inn?',
 };
 
-const EXTENT_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi.';
+const EXTENT_EMPTY = 'Fylltu í báða reitina: tölu og veldisvísi, t.d. 2,6 og −2.';
 
 /**
  * The problem and its table beside the step being worked: on a phone held
@@ -110,6 +126,7 @@ const EXTENT_EMPTY = 'Fylltu í báða reitina — tölu og veldisvísi.';
 const BESIDE =
   'phone-land:grid phone-land:grid-cols-2 phone-land:items-start phone-land:gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8';
 
+/** An amount at equilibrium: four decimals, so a column adds up, and a power of ten below them. */
 const decimals = (value: number) =>
   Math.abs(value) < 1e-3 ? formatScientific(value, 3) : formatDecimal(value, 4);
 
@@ -349,12 +366,11 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
     reset();
   };
 
-  const q = Number.isFinite(result.initialQuotient)
-    ? formatScientific(result.initialQuotient, 3)
-    : '∞';
   // Why the reaction runs the way it does. Under the direction's verdict, and
   // as a plain line once x has been tried.
-  const wayReason = `Q = ${q} og ${constantSymbol} = ${formatScientific(k, 3)}, svo hvarfið gengur ${
+  const wayReason = `Q = ${written(result.initialQuotient, 3)} og ${constantSymbol} = ${writtenK(k)}. Q er ${
+    backwards ? 'stærra' : 'minna'
+  } en ${constantSymbol}, svo hvarfið gengur ${
     backwards ? 'afturábak' : 'áfram'
   }. Breytingarnar í töflunni fylgja stuðlunum.`;
   // The direction's verdict is the newest until x is checked. After that the
@@ -371,12 +387,12 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
       </div>
     );
 
-  const ruleReason = `Stærsta breytingin er ${formatDecimal(result.relativeChange * 100, 2)} % af ${startingAmount}, sem er ${
+  const ruleReason = `Stærsta breytingin er ${written(result.relativeChange * 100, 2)} % af ${startingAmount}, sem er ${
     result.approximationSafe ? 'undir' : 'yfir'
   } ${Math.round(APPROXIMATION_THRESHOLD * 100)} %. ${
     result.approximationSafe
-      ? 'Nálgunin hefði gefið sama svar.'
-      : 'Nálgunin hefði gefið rangt svar hér.'
+      ? 'Nálgunin gefur því nánast sama svar.'
+      : 'Nálgunin gefur því rangt svar hér.'
   }`;
 
   // The manometer. Δn ≠ 0 and the reading moves with the extent; Δn = 0 and it
@@ -386,42 +402,43 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
     <div className="mb-4 rounded-lg border border-warm-300 bg-warm-50 p-4 text-sm text-warm-800 phone:mb-3 phone:p-3">
       {totals.equilibrium === null ? (
         <p>
-          Jafnmargar gaseindir hvoru megin, svo heildarþrýstingurinn stendur í{' '}
-          <span className="font-mono">{decimals(totals.initial)} atm</span> allan tímann. Mælirinn
-          hreyfist ekki — hann er ekki bilaður, það er bara ekkert að mæla, og hér verður að nota
-          stæðuna.
+          Jafnmörg mól af gasi eru hvorum megin, svo heildarþrýstingurinn er{' '}
+          <Unbroken text={`{${written(totals.initial, 3)} atm}`} /> allan tímann. Hér sýnir
+          þrýstimælir því ekki hvort hvarfið gengur.
         </p>
       ) : (
         <p>
-          Heildarþrýstingurinn fer úr{' '}
-          <span className="font-mono">{decimals(totals.initial)} atm</span> í{' '}
-          <span className="font-mono">{decimals(totals.equilibrium)} atm</span>. Hann breytist um Δn
-          · x, svo mælirinn einn og sér gefur x — án þess að nokkur hlutþrýstingur sé mældur.
+          Heildarþrýstingurinn fer úr <Unbroken text={`{${written(totals.initial, 3)} atm}`} /> í{' '}
+          <Unbroken text={`{${written(totals.equilibrium, 3)} atm}`} />. Breytingin er{' '}
+          <Unbroken text="{Δn · x}" />, svo x má líka lesa af þrýstimæli.
         </p>
       )}
     </div>
   );
 
-  // What is printed once the problem is done: the two values of x where the
-  // five per cent question was asked, why it was not where it was skipped, and
-  // where the numbers came from.
+  // What is printed once the problem is done: the equation the table gave, the two values of x
+  // where the five per cent question was asked, why it was not where it was skipped, and where
+  // the numbers came from.
   const closing = (
     <Detail>
-      {skipRule ? (
+      <div className="mb-1 space-y-1 font-mono">
+        <p>
+          <Unbroken text={equationInX(problem.reaction, problem.initial, k, backwards)} />
+        </p>
+        {!skipRule && result.approximateExtent !== null && (
+          <p>
+            <Unbroken
+              text={`{Nálgun: x ≈ ${written(result.approximateExtent, 3)}} · {Nákvæmt: x = ${written(x, 3)}}`}
+            />
+          </p>
+        )}
+      </div>
+      {skipRule && (
         <p className="mb-1">
           {noDenominator
-            ? 'Hér er enginn nefnari — x² = Kp er leyst nákvæmlega og engin nálgun þarf.'
-            : 'Hér eru öll efnin til staðar í upphafi og hvarfið gengur afturábak, svo nálgunin á ekki við — x er leyst nákvæmlega.'}
+            ? 'Hér er enginn nefnari, svo engu þarf að sleppa: x er kvaðratrótin af Kp.'
+            : 'Hér eru öll efnin til staðar í upphafi og hvarfið gengur afturábak. Þá á nálgunin ekki við.'}
         </p>
-      ) : (
-        result.approximateExtent !== null && (
-          <p className="mb-1 font-mono">
-            <span className="whitespace-nowrap">
-              Nálgun: x ≈ {formatScientific(result.approximateExtent, 3)}
-            </span>{' '}
-            · <span className="whitespace-nowrap">Nákvæmt: x = {formatScientific(x, 3)}</span>
-          </p>
-        )
       )}
       <p>{problem.context}</p>
     </Detail>
@@ -429,8 +446,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
 
   const xLine = (
     <p className="font-mono">
-      {'x = '}
-      <span className="whitespace-nowrap">{formatScientific(x, 3)}</span>
+      <span className="whitespace-nowrap">x = {writtenEntry(x, 3)}</span>
     </p>
   );
 
@@ -451,18 +467,18 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                 className="mb-6 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:mb-2 phone:px-3 phone:py-2"
               >
                 <p className="mb-2 font-mono text-lg text-warm-800 phone:mb-1">
-                  {equationOf(problem.reaction)}
+                  <EquationText equation={equationOf(problem.reaction)} />
                 </p>
                 <p className="mb-1 font-mono text-sm text-warm-700">{problem.expression}</p>
                 <p className="font-mono text-sm text-warm-700">
-                  {constantSymbol}
-                  {' = '}
-                  <span className="whitespace-nowrap">{formatScientific(k, 3)}</span>
+                  <span className="whitespace-nowrap">
+                    {constantSymbol} = {writtenK(k)}
+                  </span>
                 </p>
                 {totals !== null && (
                   <p className="mt-2 text-sm text-warm-600">
                     Heildarþrýstingur í upphafi:{' '}
-                    <span className="font-mono">{decimals(totals.initial)} atm</span>
+                    <span className="font-mono">{written(totals.initial, 3)} atm</span>
                   </p>
                 )}
               </div>
@@ -500,7 +516,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                         {row.formula}
                       </td>
                       <td className="whitespace-nowrap py-2 phone:py-1 pl-2 text-right text-warm-800 sm:pl-0">
-                        {row.initial.toString().replace('.', ',')}
+                        {given(row.initial)}
                       </td>
                       <td className="whitespace-nowrap py-2 phone:py-1 pl-2 text-right text-warm-600 sm:pl-0">
                         {step === 'way'
@@ -511,9 +527,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                         {step === 'way'
                           ? '—'
                           : step === 'extent'
-                            ? `${row.initial.toString().replace('.', ',')} ${sign(row.side)} ${
-                                row.coefficient === 1 ? '' : row.coefficient
-                              }x`
+                            ? atEquilibrium(row.initial, row.coefficient, sign(row.side))
                             : decimals(row.equilibrium)}
                       </td>
                     </tr>
@@ -527,9 +541,9 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
             {step === 'way' && (
               <div>
                 <p className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-                  Fyrsta skrefið er alltaf það sama: hvora áttina gengur hvarfið? Reiknaðu Q úr{' '}
-                  {unit === 'M' ? 'upphafsstyrkjunum' : 'upphafsþrýstingunum'} og berðu við{' '}
-                  {constantSymbol}.
+                  Hvora áttina gengur hvarfið? Reiknaðu Q úr{' '}
+                  {unit === 'M' ? 'upphafsstyrkjunum' : 'upphafsþrýstingunum'} og berðu það saman
+                  við {constantSymbol}.
                 </p>
                 <OptionList
                   label={WAY_QUESTION}
@@ -550,8 +564,8 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
               <div>
                 {beside && wayNote}
                 <p className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-                  Settu {unit === 'M' ? 'jafnvægisstyrkina' : 'jafnvægisþrýstingana'} inn í stæðuna,
-                  leystu fyrir x og sláðu svarið inn.
+                  Settu síðasta dálkinn inn í stæðuna og leystu fyrir x ({problem.unit}).
+                  {problem.cubic && ' Jafnan er þriðja stigs: láttu reiknivél leysa hana.'}
                 </p>
                 <div ref={inputRowRef}>
                   <ScientificInput
@@ -621,15 +635,14 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                 <Verdict
                   groupRef={extentRef}
                   right={extentRight}
-                  reason={extentRight ? '' : `Rétt svar: x = ${formatScientific(x, 3)}.`}
+                  reason={extentRight ? '' : `Rétt svar: x = ${writtenEntry(x, 3)}.`}
                   className="mb-4 phone:mb-3"
                 >
                   {extentRight && <Detail>{xLine}</Detail>}
                 </Verdict>
                 {manometer}
                 <p className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-                  Síðasta skrefið: mátti sleppa x í nefnaranum? Reglan er að breytingin verði að
-                  vera minni en{' '}
+                  Mátti sleppa x í nefnaranum? Það má ef breytingin er minni en{' '}
                   <span className="whitespace-nowrap">
                     {Math.round(APPROXIMATION_THRESHOLD * 100)} %
                   </span>{' '}
@@ -679,7 +692,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
                     <Verdict
                       groupRef={extentRef}
                       right={extentRight}
-                      reason={extentRight ? '' : `Rétt svar: x = ${formatScientific(x, 3)}.`}
+                      reason={extentRight ? '' : `Rétt svar: x = ${writtenEntry(x, 3)}.`}
                       className="mb-4 phone:mb-3"
                     >
                       {extentRight && <Detail>{xLine}</Detail>}

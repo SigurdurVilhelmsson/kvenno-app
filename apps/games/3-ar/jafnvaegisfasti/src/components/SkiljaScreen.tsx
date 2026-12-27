@@ -1,57 +1,90 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { EquationText, InfoBox, SectionBar, Unbroken } from '@shared/components';
 import {
-  deltaNGas,
   equationOf,
   kcExpression,
-  kcToKp,
   kpExpression,
   omittedFromK,
   reverseReaction,
   R_GAS,
   scaleReaction,
+  type Reaction,
 } from '@shared/engine/equilibrium';
 import {
   focusTarget,
   formatDecimal,
-  formatScientific,
-  printDecimal,
   revealSpan,
   useArmedAfter,
   useRevealTopOnDesktop,
 } from '@shared/utils';
 
+import {
+  SMALL_LINES,
+  SMALL_PERCENT,
+  SMALL_REACTION,
+  SMALL_START_WRITTEN,
+  TABLE_END,
+  TABLE_K,
+  TABLE_LINES,
+  TABLE_REACTION,
+  TABLE_ROWS,
+} from '../data/ice-example';
 import { reactionBy } from '../data/reactions';
+import { deltaNLine, kelvinLine, kpLine, written, writtenK } from '../engine/written';
 import { CHIP } from './practice';
 
 /**
- * Skilja — the four things that make K more than a formula.
+ * Skilja — what K is, how it is written, and what it is used for.
  *
- * Worked on reactions the book itself works, and the order is the book's:
- * write the expression, then see solids drop out of it, then see the same
- * constant written two ways, then meet Q as the same expression away from
- * equilibrium.
+ * The order is the book's: write the expression, see solids drop out of it, write the constant
+ * with pressures, meet Q as the same expression away from equilibrium, combine equations, and
+ * last the ICE table, which Beita is all about. Until 2026-12-27 the table and the five per cent
+ * rule were named on the menu and used in Beita, and explained nowhere.
  *
- * The heterogeneous step uses the lead-chloride example deliberately. Its K
- * is a leysnimargfeldi, so a student who has played Leysnijafnvægi meets a
- * quantity they already know arriving from the general rule rather than as a
- * separate fact — which is the whole claim this node makes about the topic.
+ * **No example here is an item of Æfa or Beita** (`worked-examples.test.ts`). Four of them were:
+ * three expressions, a Kp and two of the coupled constants stood here worked out before the
+ * practice asked for them.
  *
- * A teaching page in five steps (`docs/game-ux-standard.md`): the bar counts
+ * **Nothing here leans on a later game.** This one comes second in the third year, before
+ * Jafnvægisstjóri and Leysnijafnvægi, so a sentence may point on to them and never back.
+ *
+ * A teaching page in six steps (`docs/game-ux-standard.md`): the bar counts
  * the steps, each ends in one orange "Áfram", and the last in "Byrja", since
- * practice follows. Nothing here is a verdict, so nothing is green or red.
+ * practice follows. Nothing here is a verdict, so nothing is green or red, and a box is plain
+ * unless it opens on `Mundu` or `Athugaðu` (`InfoBox`).
  */
 
-const ammoniak = reactionBy('ammoniak');
-const kalksteinn = reactionBy('kalksteinn');
-const blyklorid = reactionBy('blyklorid');
+const so2 = reactionBy('so2-so3');
+const so2K = so2.constant!.value;
+const kobolt = reactionBy('kobolt-koloxid');
+const ammoniumklorid = reactionBy('ammoniumklorid');
+const cs2 = reactionBy('kolefnistvisulfid');
+const cs2Kc = cs2.constant!.value;
+const cs2Celsius = cs2.constant!.temperatureC!;
 const vatnsgas = reactionBy('vatnsgas');
-const vetnisjodid = reactionBy('vetnisjodid');
 
-/** The three operations, worked on equations the student has already seen. */
-const ammoniakBakhvarf = reverseReaction(ammoniak);
-const vetnisjodidTvofalt = scaleReaction(vetnisjodid, 2);
+/** What a step is worked on: an equation, its expression, the sums under it. */
+function Example({ heading, children }: { heading?: string; children: ReactNode }) {
+  return (
+    <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
+      {heading && <p className="mb-2 text-sm font-semibold text-warm-800">{heading}</p>}
+      {children}
+    </div>
+  );
+}
+
+function Equation({ reaction }: { reaction: Reaction }) {
+  return (
+    <p className="mb-2 font-mono text-warm-800">
+      <EquationText equation={equationOf(reaction)} />
+    </p>
+  );
+}
+
+function Expression({ children }: { children: ReactNode }) {
+  return <p className="font-mono font-semibold text-kvenno-orange-700">{children}</p>;
+}
 
 interface Props {
   onComplete: () => void;
@@ -61,9 +94,10 @@ interface Props {
 const STEPS = [
   'Stuðlarnir verða veldisvísar',
   'Föst efni og hreinir vökvar detta út',
-  'Sami fasti, tvær leiðir: Kc og Kp',
+  'Kc og Kp: styrkur eða þrýstingur',
   'Q er sama stæðan, utan jafnvægis',
   'Þrjár aðgerðir á jöfnu',
+  'ICE-tafla: hvar endar blandan?',
 ] as const;
 
 export function SkiljaScreen({ onComplete, onBack }: Props) {
@@ -103,7 +137,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
       />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
         {/* Below `md` only the current step is named and the rest are numbers:
-            five full labels wrap to five rows on a phone and push every
+            six full labels wrap to six rows on a phone and push every
             step's content a third of the way down the screen, and to three
             rows on a phone held sideways, where the screen is 360 px tall. */}
         <ol ref={stepsRef} className="mb-6 flex flex-wrap gap-2 text-xs phone:mb-3">
@@ -124,236 +158,293 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
           ))}
         </ol>
 
-        {step === 0 && (
-          <section
-            ref={sectionRef}
-            role="group"
-            aria-labelledby={labelId}
-            className="space-y-4 phone:space-y-3"
-          >
-            <p className="text-warm-700">
-              Jafnvægisfastinn er eitt brot: myndefnin uppi, hvarfefnin niðri, og{' '}
-              <strong>stuðullinn úr stilltu jöfnunni verður veldisvísir</strong>. Ekki margfaldari,
-              ekki summa — veldisvísir.
-            </p>
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-3 font-mono text-lg text-warm-800">{equationOf(ammoniak)}</p>
-              <p className="font-mono text-lg font-semibold text-kvenno-orange-700">
-                {kcExpression(ammoniak)}
+        <section
+          key={step}
+          ref={sectionRef}
+          role="group"
+          aria-labelledby={labelId}
+          className="space-y-4 text-warm-700 phone:space-y-3"
+        >
+          {step === 0 && (
+            <>
+              <p>
+                Jafnvægisfastinn er eitt brot. Styrkir myndefnanna eru í teljaranum og styrkir
+                hvarfefnanna í nefnaranum, og{' '}
+                <strong>stuðullinn úr stilltu jöfnunni verður veldisvísir</strong>.
               </p>
-            </div>
-            <p className="text-sm text-warm-600">
-              Stuðullinn 3 á vetninu gerir það að verkum að tvöföldun á [H₂] deilir Q með átta.
-              Þetta er ástæðan fyrir því að lítil breyting á vetnisstyrk hefur svona mikil áhrif í
-              Haber-ferlinu.
-            </p>
-          </section>
-        )}
+              <Example>
+                <Equation reaction={so2} />
+                <Expression>{kcExpression(so2)}</Expression>
+              </Example>
+              <p>
+                Stuðullinn 2 við SO₃ og SO₂ margfaldar ekki styrkinn, hann setur hann í annað veldi.
+                Ef [SO₃] tvöfaldast fjórfaldast því teljarinn. Stuðullinn við O₂ er 1, og þá er
+                enginn veldisvísir skrifaður.
+              </p>
+              <p>
+                Litla c-ið í Kc segir að stæðan sé skrifuð með styrkjum. Oft er því sleppt og aðeins
+                skrifað K.
+              </p>
+            </>
+          )}
 
-        {step === 1 && (
-          <section
-            ref={sectionRef}
-            role="group"
-            aria-labelledby={labelId}
-            className="space-y-4 phone:space-y-3"
-          >
-            <p className="text-warm-700">
-              Fast efni og hreinn vökvi fara <strong>ekki</strong> í stæðuna. Styrkur þeirra er
-              eiginleiki efnisins sjálfs — kalksteinsmoli er jafn þéttur hvort sem molinn er stór
-              eða lítill — svo hann breytist ekki þegar hvarfið gengur.
-            </p>
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 font-mono text-warm-800">{equationOf(kalksteinn)}</p>
-              <p className="mb-3 font-mono font-semibold text-kvenno-orange-700">
-                {kcExpression(kalksteinn)}
+          {step === 1 && (
+            <>
+              <p>
+                Fast efni og hreinn vökvi fara <strong>ekki</strong> í stæðuna. Styrkur þeirra er
+                eiginleiki efnisins sjálfs og breytist ekki þegar hvarfið gengur: stór klumpur af
+                kóbalti er jafnþéttur og lítill klumpur.
               </p>
-              <p className="text-sm text-warm-600">
-                Bæði{' '}
-                {omittedFromK(kalksteinn)
-                  .map((s) => s.formula)
-                  .join(' og ')}{' '}
-                eru föst efni og detta út. Eftir stendur einn liður.
+              <p className="text-sm">
+                Hamurinn stendur í sviga á eftir efninu: (s) er fast efni, (l) hreinn vökvi, (g) gas
+                og (aq) efni uppleyst í vatni.
               </p>
-            </div>
-            <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 font-mono text-purple-900">{equationOf(blyklorid)}</p>
-              <p className="mb-3 font-mono font-semibold text-purple-900">
-                {kcExpression(blyklorid)}
-              </p>
-              <p className="text-sm text-purple-900">
-                Þessa stæðu þekkirðu. Saltið er fast og dettur út, svo eftir stendur margfeldi
-                jónastyrkjanna — sem er nákvæmlega <strong>leysnimargfeldið</strong> úr
-                Leysnijafnvægi. Þar var það sérstök regla um torleyst sölt; hér kemur það út úr
-                almennu reglunni án þess að nokkuð sé bætt við.
-              </p>
-            </div>
-          </section>
-        )}
-
-        {step === 2 && (
-          <section
-            ref={sectionRef}
-            role="group"
-            aria-labelledby={labelId}
-            className="space-y-4 phone:space-y-3"
-          >
-            <p className="text-warm-700">
-              Fyrir gashvörf má skrifa fastann með styrkjum (Kc) eða með hlutþrýstingi (Kp).{' '}
-              <strong>Þetta er sami fastinn, ekki tveir.</strong> Sambandið kemur beint úr
-              kjörgasjöfnunni.
-            </p>
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-3 font-mono text-lg text-warm-800">
-                Kp = Kc · (R·T)<sup>Δn</sup>
-              </p>
-              <p className="text-sm text-warm-600">
-                Δn er <strong>mól af gasi</strong> í myndefnum mínus mól af gasi í hvarfefnum.
-                Aðeins gas telur — uppleyst efni er í K en ekki í Δn. R = {formatDecimal(R_GAS)}{' '}
-                L·atm/(mól·K).
-              </p>
-            </div>
-            <div className="rounded-xl border-2 border-warm-200 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 font-mono text-warm-800">{equationOf(ammoniak)}</p>
-              <p className="mb-1 font-mono text-sm text-warm-700">{kpExpression(ammoniak)}</p>
-              <p className="font-mono text-sm text-warm-700">
-                Δn = 2 − (1 + 3) = {printDecimal(deltaNGas(ammoniak))}
-              </p>
-              <p className="mt-2 font-mono text-sm font-semibold text-kvenno-orange-700">
-                Kc = 0,50 við 400 °C → Kp ={' '}
-                <span className="whitespace-nowrap">
-                  {formatScientific(kcToKp(0.5, deltaNGas(ammoniak), 400), 2)}
-                </span>
-              </p>
-            </div>
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 phone:p-3">
-              Þegar Δn er núll fellur (R·T) út og <strong>Kp er nákvæmlega sama talan og Kc</strong>
-              . Það gerist í hverju hvarfi þar sem jafn mörg gasmól eru beggja vegna, til dæmis
-              vatnsgashvarfinu.
-            </div>
-          </section>
-        )}
-
-        {step === 3 && (
-          <section
-            ref={sectionRef}
-            role="group"
-            aria-labelledby={labelId}
-            className="space-y-4 phone:space-y-3"
-          >
-            <p className="text-warm-700">
-              <strong>Hvarfstuðullinn</strong> Q er sama stæðan og K — sömu efni, sömu veldisvísar.
-              Munurinn er bara hvenær þú reiknar hana: K á við blöndu í jafnvægi, Q á við hvaða
-              blöndu sem er.
-            </p>
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 font-mono text-warm-800">{equationOf(vatnsgas)}</p>
-              <p className="font-mono text-warm-700">{kcExpression(vatnsgas).replace('Kc', 'Q')}</p>
-              <p className="mt-2 font-mono text-warm-700">{kcExpression(vatnsgas)}</p>
-              <p className="mt-2 text-sm text-warm-600">Sama brot. Annað augnablik.</p>
-            </div>
-            <div className="grid gap-3 md:grid-cols-3">
-              <div className="rounded-lg border-2 border-blue-300 bg-blue-50 p-4 text-sm phone:p-3">
-                <p className="mb-1 font-mono font-bold text-blue-900">Q &lt; K</p>
-                <p className="text-blue-900">
-                  Of lítið af myndefnum. Hvarfið gengur áfram þar til Q hefur hækkað upp í K.
+              <Example>
+                <Equation reaction={kobolt} />
+                <Expression>{kcExpression(kobolt)}</Expression>
+                <p className="mt-2 text-sm">
+                  {omittedFromK(kobolt)
+                    .map((s) => s.formula)
+                    .join(' og ')}{' '}
+                  eru föst efni og detta út. Eftir standa gösin tvö.
                 </p>
-              </div>
-              <div className="rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-sm phone:p-3">
-                <p className="mb-1 font-mono font-bold text-amber-900">Q &gt; K</p>
-                <p className="text-amber-900">
-                  Of mikið af myndefnum. Hvarfið gengur afturábak þar til Q hefur lækkað niður í K.
+              </Example>
+              <Example>
+                <Equation reaction={ammoniumklorid} />
+                <Expression>{kcExpression(ammoniumklorid)}</Expression>
+                <p className="mt-2 text-sm">
+                  Eina hvarfefnið er fast. Þá er enginn nefnari, og K er margfeldi styrks
+                  myndefnanna.
                 </p>
-              </div>
-              <div className="rounded-lg border-2 border-warm-300 bg-warm-50 p-4 text-sm phone:p-3">
-                <p className="mb-1 font-mono font-bold text-warm-900">Q = K</p>
-                <p className="text-warm-900">
-                  Jafnvægi. Bæði hvörfin ganga enn, jafn hratt, svo ekkert breytist á yfirborðinu.
+              </Example>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <p>
+                Fyrir gashvörf má skrifa fastann með styrkjum (Kc) eða með hlutþrýstingi (Kp), það
+                er þrýstingi hverrar gastegundar í blöndunni. Báðir fastarnir lýsa sama jafnvæginu,
+                en tölurnar eru oftast ólíkar, því styrkurinn er í M en þrýstingurinn í atm.
+                Fastarnir eru sjálfir skrifaðir án einingar. Sambandið kemur úr kjörgaslögmálinu.
+              </p>
+              <Example>
+                <Expression>
+                  Kp = Kc · (R·T)<sup>Δn</sup>
+                </Expression>
+                <p className="mt-2 text-sm">
+                  Δn er <strong>mól af gasi</strong> í myndefnum mínus mól af gasi í hvarfefnum.
+                  Aðeins gas telur. R er{' '}
+                  <Unbroken text={`{${formatDecimal(R_GAS)} L·atm/(mól·K)}`} /> og T er hitastigið í
+                  kelvin.
                 </p>
+              </Example>
+              <Example>
+                <Equation reaction={cs2} />
+                <p className="font-mono text-sm">{kpExpression(cs2)}</p>
+                <div className="mt-2 space-y-1 font-mono text-sm">
+                  <p>
+                    <Unbroken text={`{Kc = ${writtenK(cs2Kc)}} {við ${cs2Celsius} °C}`} />
+                  </p>
+                  <p>{deltaNLine(cs2)}</p>
+                  <p>{kelvinLine(cs2Celsius)}</p>
+                  <p className="font-semibold text-kvenno-orange-700">
+                    <Unbroken text={kpLine(cs2, cs2Kc, cs2Celsius)} />
+                  </p>
+                </div>
+              </Example>
+              <InfoBox heading="Þegar Δn er núll">
+                Þá er (R·T)⁰ = 1, svo Kp og Kc eru sama talan. Það gerist þegar jafnmörg mól af gasi
+                eru beggja vegna, til dæmis í vatnsgashvarfinu.
+              </InfoBox>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <p>
+                <strong>Hvarfstuðullinn</strong> Q er sama stæðan og K, með sömu efnum og sömu
+                veldisvísum. Munurinn er hvenær hún er reiknuð: K á við blöndu í jafnvægi, Q á við
+                hvaða blöndu sem er.
+              </p>
+              <Example>
+                <Equation reaction={vatnsgas} />
+                <p className="font-mono">{kcExpression(vatnsgas).replace('Kc', 'Q')}</p>
+              </Example>
+              <div className="grid gap-3 md:grid-cols-3">
+                <InfoBox heading="Q < K">
+                  Of lítið er af myndefnum. Hvarfið gengur áfram, til hægri, þar til Q hefur hækkað
+                  upp í K.
+                </InfoBox>
+                <InfoBox heading="Q > K">
+                  Of mikið er af myndefnum. Hvarfið gengur afturábak, til vinstri, þar til Q hefur
+                  lækkað niður í K.
+                </InfoBox>
+                <InfoBox heading="Q = K">
+                  Jafnvægi. Hvarfið gengur enn í báðar áttir, en jafnhratt, svo styrkirnir breytast
+                  ekki.
+                </InfoBox>
               </div>
-            </div>
-            <p className="text-sm text-warm-600">
-              Þetta er svarið við því sem Hliðrun jafnvægis sýndi þér: þegar þú bætir efni út í
-              færirðu Q frá K, og kerfið hliðrast í þá átt sem færir Q til baka.
-            </p>
-          </section>
-        )}
+              <p>
+                Ef efni er bætt út í blöndu í jafnvægi breytist Q en ekki K. Hvarfið gengur þá þar
+                til Q er aftur orðið jafnt K. Um það er leikurinn Jafnvægisstjóri.
+              </p>
+            </>
+          )}
 
-        {step === 4 && (
-          <section
-            ref={sectionRef}
-            role="group"
-            aria-labelledby={labelId}
-            className="space-y-4 phone:space-y-3"
-          >
-            <p className="text-warm-700">
-              Oft er fastinn sem þú þarft ekki í töflunni, en fastar fyrir{' '}
-              <strong>tengd jafnvægi</strong> eru það — efnahvörf sem eiga hvarfefni eða myndefni
-              sameiginleg. Þá má smíða jöfnuna sem þig vantar úr þeim sem þú hefur, og fastinn
-              fylgir með. Aðgerðirnar eru þrjár.
-            </p>
+          {step === 4 && (
+            <>
+              <p>
+                Stundum er K ekki þekkt fyrir jöfnuna sem þú ert með, en þekkt fyrir aðrar jöfnur
+                með sömu efnum. Þá má búa jöfnuna til úr hinum og reikna K um leið. Það kallast{' '}
+                <strong>tengd jafnvægi</strong>. Aðgerðirnar eru þrjár.
+              </p>
 
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 text-sm font-semibold text-warm-800">
-                1. Snúa jöfnunni við → K verður umhverfa sín
-              </p>
-              <p className="font-mono text-sm text-warm-700">{equationOf(ammoniak)}</p>
-              <p className="mb-2 font-mono text-sm text-warm-700">
-                Kc = {ammoniak.constant!.value.toString().replace('.', ',')}
-              </p>
-              <p className="font-mono text-sm text-warm-800">{equationOf(ammoniakBakhvarf)}</p>
-              <p className="font-mono text-sm font-semibold text-kvenno-orange-700">
-                Kc = 1 / {ammoniak.constant!.value.toString().replace('.', ',')} ={' '}
-                <span className="whitespace-nowrap">
-                  {formatScientific(ammoniakBakhvarf.constant!.value, 2)}
-                </span>
-              </p>
-            </div>
+              <Example heading="Byrjum á þessari jöfnu">
+                <Equation reaction={so2} />
+                <p className="font-mono text-sm">
+                  <Unbroken
+                    text={`{K = ${writtenK(so2K)}} {við ${so2.constant!.temperatureC} °C}`}
+                  />
+                </p>
+              </Example>
 
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 text-sm font-semibold text-warm-800">
-                2. Margfalda stuðlana með n → K fer í n-ta veldi
-              </p>
-              <p className="font-mono text-sm text-warm-700">{equationOf(vetnisjodid)}</p>
-              <p className="mb-2 font-mono text-sm text-warm-700">
-                Kc = {vetnisjodid.constant!.value}
-              </p>
-              <p className="font-mono text-sm text-warm-800">{equationOf(vetnisjodidTvofalt)}</p>
-              <p className="font-mono text-sm font-semibold text-kvenno-orange-700">
-                Kc = {vetnisjodid.constant!.value}² ={' '}
-                <span className="whitespace-nowrap">
-                  {formatScientific(vetnisjodidTvofalt.constant!.value, 2)}
-                </span>
-              </p>
-            </div>
+              <Example heading="1. Jöfnunni er snúið við: nýja K er 1 deilt með því gamla">
+                <Equation reaction={reverseReaction(so2)} />
+                <p className="font-mono text-sm font-semibold text-kvenno-orange-700">
+                  <Unbroken text={`{K = 1 / ${writtenK(so2K)}} {= ${written(1 / so2K, 3)}}`} />
+                </p>
+              </Example>
 
-            <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-4 sm:p-5 phone:p-3">
-              <p className="mb-2 text-sm font-semibold text-warm-800">
-                3. Leggja tvær jöfnur saman → fastarnir margfaldast
-              </p>
-              <p className="font-mono text-sm text-warm-700">A ⇌ B&nbsp;&nbsp;&nbsp;K₁</p>
-              <p className="mb-2 font-mono text-sm text-warm-700">B ⇌ C&nbsp;&nbsp;&nbsp;K₂</p>
-              <p className="font-mono text-sm text-warm-800">A ⇌ C</p>
-              <p className="font-mono text-sm font-semibold text-kvenno-orange-700">K = K₁ · K₂</p>
-              <p className="mt-2 text-sm text-warm-600">
-                B stendur sitt hvorum megin og styttist út. Það sama gerist með öll efni sem koma
-                fram beggja vegna — líka föst efni, sem voru hvort eð er ekki í K.
-              </p>
-            </div>
+              <Example heading="2. Allir stuðlar eru margfaldaðir með 2: K fer í annað veldi">
+                <Equation reaction={scaleReaction(so2, 2)} />
+                <p className="font-mono text-sm font-semibold text-kvenno-orange-700">
+                  <Unbroken text={`{K = ${writtenK(so2K)}²} {= ${written(so2K ** 2, 3)}}`} />
+                </p>
+                <p className="mt-2 text-sm">Með 3 fer K í þriðja veldi, og svo framvegis.</p>
+              </Example>
 
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 phone:p-3">
-              <strong>Engin af þessum þremur er ný regla.</strong> K er brot með myndefnum uppi og
-              hvarfefnum niðri, svo það að víxla hliðunum snýr brotinu við, það að margfalda
-              stuðlana hefur hvern lið upp í það veldi, og það að leggja saman margfaldar brotin tvö
-              og styttir út það sem stendur beggja vegna. Ein staðreynd, þrjár afleiðingar.
-            </div>
+              <Example heading="3. Tvær jöfnur eru lagðar saman: K þeirra margfaldast">
+                <div className="font-mono text-sm">
+                  <p>
+                    <Unbroken text="{A ⇌ B} {með K₁}" />
+                  </p>
+                  <p>
+                    <Unbroken text="{B ⇌ C} {með K₂}" />
+                  </p>
+                  <p className="font-semibold text-kvenno-orange-700">
+                    <Unbroken text="{A ⇌ C} {með K = K₁ · K₂}" />
+                  </p>
+                </div>
+                <p className="mt-2 text-sm">
+                  B stendur sitt hvorum megin og styttist út. Það gera öll efni sem standa beggja
+                  vegna, líka föst efni.
+                </p>
+              </Example>
 
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 phone:p-3">
-              <strong>Eitt skilyrði:</strong> fastarnir verða að eiga við sama hitastig. K er háð
-              hitastigi, svo margfeldi tveggja fasta sem mældir voru við sitt hvort hitastigið lýsir
-              engu kerfi.
-            </div>
-          </section>
-        )}
+              <InfoBox heading="Hvers vegna?">
+                K er brot. Þegar hliðum jöfnunnar er víxlað snýst brotið við. Þegar stuðlarnir eru
+                margfaldaðir með 2 fer hver liður í annað veldi. Þegar jöfnur eru lagðar saman
+                margfaldast brotin, og það sem stendur beggja vegna styttist út.
+              </InfoBox>
+
+              <InfoBox kind="watch">
+                Öll K verða að eiga við sama hitastig. K breytist með hitastigi, svo ekki má
+                margfalda saman K við ólíkt hitastig.
+              </InfoBox>
+            </>
+          )}
+
+          {step === 5 && (
+            <>
+              <p>
+                Þegar K og styrkirnir í upphafi eru þekkt má reikna hvar blandan endar. Það er sett
+                upp í <strong>ICE-töflu</strong>. Nafnið er úr ensku: <i lang="en">initial</i>,{' '}
+                <i lang="en">change</i> og <i lang="en">equilibrium</i>, það er upphaf, breyting og
+                jafnvægi.
+              </p>
+              <Example>
+                <Equation reaction={TABLE_REACTION} />
+                <p className="font-mono text-sm">
+                  <Unbroken
+                    text={`{K = ${writtenK(TABLE_K)}} {við ${TABLE_REACTION.constant!.temperatureC} °C}`}
+                  />
+                </p>
+                <table className="mt-2 w-full border-collapse text-[13px] min-[360px]:text-sm">
+                  <thead>
+                    <tr className="border-b-2 border-warm-300 text-left">
+                      <th className="py-1">Efni</th>
+                      <th className="py-1 pl-2 text-right">Upphaf (M)</th>
+                      <th className="py-1 pl-2 text-right">Breyting</th>
+                      <th className="py-1 pl-2 text-right">Jafnvægi (M)</th>
+                    </tr>
+                  </thead>
+                  <tbody className="font-mono">
+                    {TABLE_ROWS.map((row) => (
+                      <tr key={row.formula} className="border-b border-warm-200">
+                        <td className="py-1">{row.formula}</td>
+                        <td className="py-1 pl-2 text-right">{row.initial}</td>
+                        <td className="py-1 pl-2 text-right">{row.change}</td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right">
+                          {row.equilibrium}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="mt-2 text-sm">
+                  Ekkert myndefni er í upphafi, svo hvarfið gengur áfram og x er styrkurinn sem
+                  hvarfast. Stuðlarnir segja hve mörg x fylgja hverju efni. Hér eru þeir allir 1, en
+                  við stuðulinn 2 væri breytingin 2x.
+                </p>
+              </Example>
+
+              <Example heading="Síðasti dálkurinn fer inn í stæðuna">
+                <div className="space-y-1 font-mono text-sm">
+                  {TABLE_LINES.map((line) => (
+                    <p key={line}>
+                      <Unbroken text={line} />
+                    </p>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm">
+                  Hér mátti taka kvaðratrót beggja vegna. Við jafnvægi eru því{' '}
+                  <Unbroken text={`{${TABLE_END.left}} af CO og H₂O og {${TABLE_END.formed}}`} /> af
+                  CO₂ og H₂.
+                </p>
+              </Example>
+
+              <Example heading="Má sleppa x í nefnaranum?">
+                <p className="text-sm">
+                  Þegar K er mjög lítið hvarfast aðeins örlítið, og þá breytir nánast engu hvort x
+                  er dregið frá. Dæmi með <Unbroken text={`{${SMALL_START_WRITTEN}}`} /> af hvoru
+                  hvarfefni:
+                </p>
+                <div className="mt-2">
+                  <Equation reaction={SMALL_REACTION} />
+                </div>
+                <div className="space-y-1 font-mono text-sm">
+                  {SMALL_LINES.map((line) => (
+                    <p key={line}>
+                      <Unbroken text={line} />
+                    </p>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm">
+                  Breytingin er aðeins <Unbroken text={`{${SMALL_PERCENT} %}`} /> af
+                  upphafsstyrknum, svo nálgunin á við.
+                </p>
+              </Example>
+
+              <InfoBox kind="remember">
+                <Unbroken text="{5 % reglan:}" /> sleppa má x ef breytingin er minni en{' '}
+                <Unbroken text="{5 %}" /> af upphafsstyrknum. Annars þarf að leysa jöfnuna
+                nákvæmlega, oftast annars stigs jöfnu. Í fyrra dæminu hvarfast{' '}
+                <Unbroken text={`{${TABLE_END.percent} %}`} />, svo þar má ekki sleppa x.
+              </InfoBox>
+            </>
+          )}
+        </section>
 
         {/* Separate keyed buttons, so the one that replaces "Áfram" on the last
             step is a new element, not the same one relabelled. */}

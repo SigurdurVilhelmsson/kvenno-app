@@ -107,7 +107,7 @@ describe('the problem that runs backwards', () => {
     // species is present at the start, and no percentage of a starting amount that grows.
     expect(panelText()).toContain('Rétt!');
     expect(screen.queryByRole('radio', { name: RULE_YES })).toBeNull();
-    expect(screen.getByText(/nálgunin á ekki við/)).toBeTruthy();
+    expect(screen.getByText(/Þá á nálgunin ekki við/)).toBeTruthy();
     expect(screen.queryByText(/Stærsta breytingin/)).toBeNull();
     expect(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ })).toBeTruthy();
   });

@@ -179,16 +179,20 @@ function joinTerms(terms: string[]): string {
   return terms.join('·');
 }
 
-/** Below the line a product needs its brackets: `a / b·c` reads as `(a / b)·c`. */
-function joinBelow(terms: string[]): string {
-  return terms.length > 1 ? `(${joinTerms(terms)})` : joinTerms(terms);
+/**
+ * What stands below the line, with the line. A product needs its brackets: `a / b·c` reads as
+ * `(a / b)·c`. Where every reactant is left out nothing is written: `Kc = [NH₃]·[HCl]`, as the
+ * book has it, and not `[NH₃]·[HCl] / 1`.
+ */
+function below(terms: string[]): string {
+  if (terms.length === 0) return '';
+  return terms.length > 1 ? ` / (${joinTerms(terms)})` : ` / ${terms[0]}`;
 }
 
 /** `Kc = [NH₃]² / ([N₂]·[H₂]³)`, with solids and pure liquids left out. */
 export function kcExpression(reaction: Reaction): string {
   const top = joinTerms(activeProducts(reaction).map(bracketTerm));
-  const bottom = joinBelow(activeReactants(reaction).map(bracketTerm));
-  return `Kc = ${top} / ${bottom}`;
+  return `Kc = ${top}${below(activeReactants(reaction).map(bracketTerm))}`;
 }
 
 /**
@@ -202,8 +206,7 @@ export function kpExpression(reaction: Reaction): string | null {
   const active = [...activeReactants(reaction), ...activeProducts(reaction)];
   if (active.length === 0 || active.some((s) => s.phase !== 'g')) return null;
   const top = joinTerms(activeProducts(reaction).map(pressureTerm));
-  const bottom = joinBelow(activeReactants(reaction).map(pressureTerm));
-  return `Kp = ${top} / ${bottom}`;
+  return `Kp = ${top}${below(activeReactants(reaction).map(pressureTerm))}`;
 }
 
 /** `N₂(g) + 3H₂(g) ⇌ 2NH₃(g)` */

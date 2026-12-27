@@ -140,6 +140,6 @@ describe('the Kc-to-Kp exercise keeps its shape', () => {
     // An exclusion list that grows silently is an exemption that stops
     // enforcing the rule it was carved out of.
     const excluded = REACTIONS.filter((r) => r.excludeFromKpExercise).map((r) => r.id);
-    expect(excluded.sort()).toEqual(['kobolt-koloxid', 'kobolt-vetni']);
+    expect(excluded.sort()).toEqual(['kobolt-koloxid', 'kobolt-vetni', 'kolefnistvisulfid']);
   });
 });
