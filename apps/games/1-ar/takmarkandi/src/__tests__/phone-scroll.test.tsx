@@ -243,6 +243,8 @@ describe('Stig 2', () => {
 describe('Stig 3', () => {
   function start() {
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={vi.fn()} />);
+    press(named('Byrja'));
+    later();
   }
 
   function checkLimiting() {
@@ -277,7 +279,7 @@ describe('Stig 3', () => {
     press(named('Næsta'));
     expect(position()).toBe('3/15');
     expectPromptFocused();
-    expect(focused()?.textContent).toMatch(/prósentuheimturnar/);
+    expect(focused()?.textContent).toMatch(/prósentuheimtur/);
   });
 
   it('wider than a phone, focus moves the same way', () => {

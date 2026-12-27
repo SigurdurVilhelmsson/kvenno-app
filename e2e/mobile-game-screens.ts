@@ -815,7 +815,8 @@ const TAK_OPEN: Record<1 | 2 | 3, ScreenStep[]> = {
   // One teaching page, then the eight.
   1: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }],
   2: [{ css: '[data-level-card="2"]' }],
-  3: [{ css: '[data-level-card="3"]' }],
+  // One page on the three words and an example, then the fifteen steps.
+  3: [{ css: '[data-level-card="3"]' }, { clickRole: ['button', 'Byrja'] }],
 };
 /** A choice of two: the first option, checked. One try, so the verdict offers Næsta alone. */
 const TAK_PICK: ScreenStep[] = [{ css: '[role="radio"]' }, { clickRole: ['button', 'Athuga'] }];
@@ -6125,7 +6126,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...takToResult(1), SETTLE],
     },
     {
-      // "Hversu oft getur hvarfið átt sér stað?"
+      // "Hve oft getur hvarfið gerst?"
       name: 'Stig 2 — fjöldi skipta',
       steps: [...TAK_OPEN[2], SETTLE],
       // On the SE the first item opens with Athuga about 20 px under the screen: the bar
@@ -6133,7 +6134,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: takTypedLoop(2, '#takmarkandi-l2-counts', ['android', 'iphone']),
     },
     {
-      // "Hversu margar eindir af myndefninu myndast?"
+      // "Hve margar eindir af myndefninu myndast?"
       name: 'Stig 2 — fjöldi myndefnis',
       steps: [...TAK_OPEN[2], ...takPast(2, 1), SETTLE],
       loop: takTypedLoop(2, '#takmarkandi-l2-counts', ['android', 'iphone', 'se']),
@@ -6160,6 +6161,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 2 — niðurstaða',
       steps: [...takToResult(2), SETTLE],
+    },
+    {
+      name: 'Stig 3 — kynning',
+      steps: [{ css: '[data-level-card="3"]' }, SETTLE],
+    },
+    {
+      name: 'Stig 3 — takmarkandi, svarið',
+      steps: [...TAK_OPEN[3], ...TAK_PICK, SETTLE],
     },
     {
       name: 'Stig 3 — takmarkandi',

@@ -39,9 +39,11 @@ import {
   type Flask,
 } from '../data/blodrur';
 import {
+  AcidKey,
   BalloonFlask,
   ChangeTable,
   MassBars,
+  MoleculeKey,
   MoleculeRows,
   type MoleculeRow,
 } from './BlodrurViews';
@@ -87,6 +89,7 @@ function FlaskPage({ onDone }: { onDone: () => void }) {
             <BalloonFlask name="C" flask={FLASK_C} run />
             <BalloonFlask name="Þín flaska" flask={flask} run />
           </div>
+          <AcidKey />
           <div className="mt-2 space-y-2">
             <Segments
               label="Bútar"
@@ -155,6 +158,7 @@ function TablePage({ onDone }: { onDone: () => void }) {
       view={
         <div ref={viewRef}>
           <MoleculeRows rows={rows} label={rowsLabel(rows)} />
+          <MoleculeKey missing />
           <div className="mt-2">
             <Segments
               label="Fjöldi skipta"
@@ -204,15 +208,23 @@ function PredictionPicture({
   switch (id) {
     case 'blodrur':
       return (
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-2 phone:max-w-[18rem]">
-          {FLASKS.map(({ id: name, ...flask }) => (
-            <BalloonFlask key={name} name={name} flask={flask} run={revealed} top={19} />
-          ))}
-        </div>
+        <>
+          <div className="mx-auto grid max-w-md grid-cols-3 gap-2 phone:max-w-[18rem]">
+            {FLASKS.map(({ id: name, ...flask }) => (
+              <BalloonFlask key={name} name={name} flask={flask} run={revealed} top={19} />
+            ))}
+          </div>
+          {revealed && <AcidKey />}
+        </>
       );
     case 'sameindir': {
       const rows = waterRows(revealed);
-      return <MoleculeRows rows={rows} label={rowsLabel(rows)} />;
+      return (
+        <>
+          <MoleculeRows rows={rows} label={rowsLabel(rows)} />
+          {revealed && <MoleculeKey />}
+        </>
+      );
     }
     case 'gromm':
       return <MassBars run={revealed} />;

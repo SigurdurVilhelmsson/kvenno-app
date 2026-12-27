@@ -87,8 +87,10 @@ describe('the menu', () => {
     const { container } = render(<App />);
     const card = container.querySelector('[data-level-card="3"]')!;
     expect(card.textContent).toMatch(/í grömmum/);
-    expect(card.textContent).toMatch(/fræðilegar heimtur/);
-    expect(card.textContent).toMatch(/prósentuheimtur/);
+    expect(card.textContent).toMatch(/hve mikið getur myndast/);
+    expect(card.textContent).toMatch(/hve stór hluti af því fékkst/);
+    // The words for these come on the level's own first page, which says what they mean.
+    expect(card.textContent).not.toMatch(/heimtur/);
     // Stig 3 never asks for the reactant in excess; its worked calculation only shows it.
     expect(card.textContent).not.toMatch(/afgang/);
   });

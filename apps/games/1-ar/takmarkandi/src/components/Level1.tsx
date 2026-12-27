@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import {
   FeedbackPanel,
+  InfoBox,
   OptionList,
   PracticeActions,
   PracticeFrame,
@@ -93,7 +94,7 @@ function buildQuestions(): Question[] {
   return questions;
 }
 
-const QUESTION = 'Hvort hvarfefnið eyðist fyrst?';
+const QUESTION = 'Hvort hvarfefnið klárast fyrst?';
 
 const BYRJA =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
@@ -148,48 +149,45 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                 Takmarkandi hvarfefni
               </h2>
               <p className="text-warm-600">
-                Af hverju skiptir máli hvaða hvarfefni er takmarkandi?
+                Hvað gerist þegar annað hvarfefnið klárast á undan hinu?
               </p>
             </div>
 
-            {/* The principle. Orange, the game's own colour: red is a verdict's. */}
-            <div className="bg-orange-50 border border-orange-200 rounded-xl p-4 phone:p-3">
-              <h3 className="font-bold text-warm-800 mb-1">Meginreglan</h3>
-              <p className="text-warm-700">
-                Þegar eitt hvarfefni klárast, <strong>stöðvast hvarfið</strong> — sama hversu mikið
-                er eftir af hinu hvarfefninu. Hvarfefnið sem klárast fyrst kallast{' '}
-                <strong>takmarkandi hvarfefni</strong>.
-              </p>
-            </div>
+            <InfoBox heading="Samlokur" level={3}>
+              Í hverja samloku fara 2 brauðsneiðar og 1 ostsneið. Úr 10 brauðsneiðum og 3 ostsneiðum
+              er bara hægt að búa til 3 samlokur. Osturinn klárast fyrst og 4 brauðsneiðar verða
+              eftir.
+            </InfoBox>
 
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 phone:p-3">
-              <h3 className="font-bold text-amber-800 mb-1">Samlokudæmið</h3>
-              <p className="text-amber-700">
-                Ef þú hefur 10 brauðsneiðar og 3 osta, geturðu bara gert 3 samlokur —{' '}
-                <strong>osturinn er takmarkandi</strong>. Þú átt 4 brauðsneiðar eftir sem þú getur
-                ekki notað.
-              </p>
-            </div>
+            <InfoBox kind="remember">
+              Þegar annað hvarfefnið klárast <strong>stöðvast hvarfið</strong>, sama hve mikið er
+              eftir af hinu. Hvarfefnið sem klárast fyrst heitir{' '}
+              <strong>takmarkandi hvarfefni</strong>.
+            </InfoBox>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 phone:p-3">
-              <h3 className="font-bold text-blue-800 mb-1">Aðferðin</h3>
-              <p className="text-blue-700 mb-3 phone:mb-2">
-                Deildu fjölda einda með stuðlinum — <strong>lægri talan</strong> segir þér hvað
-                rennur fyrst út.
+            <InfoBox heading="Aðferðin" level={3}>
+              <p className="mb-2 text-center font-mono text-base">2Mg + O₂ → 2MgO</p>
+              <p>
+                Í ílátinu eru 6 Mg og 2 O₂. Í hvert skipti sem hvarfið gerist eyðast 2 Mg og 1 O₂.
+                Deildu fjölda einda með stuðlinum. Þá sést í hve mörg skipti hvort hvarfefni dugar.
               </p>
-              <div className="bg-white rounded-lg p-4 font-mono text-sm text-warm-700 space-y-1 phone:p-3">
-                <div>2 Mg + O₂ → 2 MgO</div>
-                <div className="mt-2">
+              <div className="my-2 text-center font-mono">
+                <div>
                   Mg: 6 ÷ 2 = <strong>3</strong> skipti
                 </div>
                 <div>
                   O₂: 2 ÷ 1 = <strong>2</strong> skipti
                 </div>
-                <div className="mt-2 font-bold text-kvenno-orange-700">
-                  O₂ er takmarkandi <span className="whitespace-nowrap">(2 &lt; 3)</span>
-                </div>
               </div>
-            </div>
+              <p>
+                O₂ dugar í færri skipti. Það klárast fyrst og er <strong>takmarkandi</strong>.
+              </p>
+            </InfoBox>
+
+            <p className="text-sm text-warm-700">
+              Á myndunum er hver kúla ein <strong>eind</strong> af efninu, til dæmis eitt Mg eða
+              eitt O₂.
+            </p>
 
             <button type="button" onClick={() => setPhase('practice')} className={BYRJA}>
               Byrja
@@ -236,7 +234,7 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
   const explanation = !answered
     ? ''
     : run.isRight
-      ? `${divisions} ${limiting} eyðist fyrst.`
+      ? `${divisions} ${limiting} klárast fyrst.`
       : `Rétt svar: ${limiting}. ${divisions}`;
   const misconception =
     answered && !run.isRight && selected !== null
@@ -284,9 +282,7 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-warm-800 phone:text-lg">{QUESTION}</h2>
-                  <p className="text-warm-600 phone:text-sm">
-                    Skoðaðu stuðlana og fjölda einda. Hvort hvarfefnið mun klárast fyrst?
-                  </p>
+                  <p className="text-warm-600 phone:text-sm">Skoðaðu stuðlana og fjölda einda.</p>
                 </div>
               </div>
             }

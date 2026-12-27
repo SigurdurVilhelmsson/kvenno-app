@@ -578,8 +578,8 @@ describe.each(IDS)('grading hópur %i', (id) => {
       'M(CuCl₂·2H₂O) = 63,55 + 2 × 35,45 + 2 × (2 × 1,008 + 16,00) = 170,48 g/mól. M(AlCl₃) = 26,98 + 3 × 35,45 = 133,33 g/mól.'
     );
     expect(answers[itemIndex('startMoles')]).toBe(
-      `n(Al) = ${c.mass.al.text} g / 26,98 g/mól = ${c.start.al.text} mól. ` +
-        `n(CuCl₂·2H₂O) = ${c.mass.salt.text} g / 170,48 g/mól = ${c.start.salt.text} mól. ` +
+      `n(Al) = ${c.mass.al.text} g ÷ 26,98 g/mól = ${c.start.al.text} mól. ` +
+        `n(CuCl₂·2H₂O) = ${c.mass.salt.text} g ÷ 170,48 g/mól = ${c.start.salt.text} mól. ` +
         'Í hverju móli af CuCl₂·2H₂O er eitt mól af CuCl₂, svo mólfjöldinn er sá sami.'
     );
     expect(answers[itemIndex('endMasses')]).toContain(
@@ -849,7 +849,7 @@ describe('the items', () => {
     expect(right).toHaveLength(1);
     expect(right[0].text).toContain(formulaOf(c.limiting));
     expect(right[0].explanation).toContain(
-      `Al: ${c.start.al.text} mól / 2 = ${c.quotient.al.text}. CuCl₂: ${c.start.salt.text} mól / 3 = ${c.quotient.salt.text}.`
+      `Al: ${c.start.al.text} mól ÷ 2 = ${c.quotient.al.text}. CuCl₂: ${c.start.salt.text} mól ÷ 3 = ${c.quotient.salt.text}.`
     );
     // A wrong pick is told what misled it, never which answer is right.
     for (const option of limiting.filter((o) => !o.correct)) {

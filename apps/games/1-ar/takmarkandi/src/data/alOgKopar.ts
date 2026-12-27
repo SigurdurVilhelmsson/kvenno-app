@@ -474,7 +474,7 @@ function solidOptions(): ChoiceOption[] {
 function limitingOptions(chain: Chain): ChoiceOption[] {
   const { limiting, excess, start, quotient, mass } = chain;
   const line = (reactant: ReactantId) =>
-    `${formulaOf(reactant)}: ${start[reactant].text} mól / ${COEFFICIENTS[reactant]} = ${quotient[reactant].text}.`;
+    `${formulaOf(reactant)}: ${start[reactant].text} mól ÷ ${COEFFICIENTS[reactant]} = ${quotient[reactant].text}.`;
   const right = `${line('al')} ${line('salt')} Lægri talan er hjá ${formulaOf(limiting)}. Það klárast því fyrst og er takmarkandi hvarfefnið. ${formulaOf(excess)} er í umframmagni.`;
   const method = 'Deildu mólfjölda hvors hvarfefnis með stuðli þess í jöfnunni og berðu saman.';
   const misled =
@@ -516,7 +516,7 @@ export function itemsFor(chain: Chain): BenchItem[] {
   return [
     {
       type: 'equation',
-      prompt: 'Skrifaðu efnajöfnu hvarfsins og stilltu hana.',
+      prompt: 'Stilltu efnajöfnu hvarfsins.',
       note: `Ál hvarfast við ${salt.name} í vatnslausn. Þá myndast ${cu.name} og ${alcl3.name}.`,
     },
     {
@@ -529,7 +529,7 @@ export function itemsFor(chain: Chain): BenchItem[] {
     {
       type: 'molarMass',
       prompt: 'Reiknaðu mólmassa efnasambandanna tveggja.',
-      note: `Saltið í krukkunni er með kristalvatni: ${WEIGHED_SALT.formula}. Vatnið var vigtað með og telst því með í mólmassanum. Mólmassar áls og kopars eru þegar á mæliblaðinu.`,
+      note: `Saltið í krukkunni er með kristalvatni, ${WEIGHED_SALT.formula}: vatnssameindir eru bundnar í kristöllunum. Vatnið var vigtað með og telst því með í mólmassanum. Mólmassar áls og kopars eru þegar á mæliblaðinu.`,
       fields: (['salt', 'alcl3'] as Species[]).map((species) => ({
         key: species,
         species,
@@ -575,7 +575,7 @@ export function itemsFor(chain: Chain): BenchItem[] {
       type: 'endMasses',
       prompt: 'Reiknaðu massa efnanna sem eru í glasinu í lokin.',
       note:
-        `Massi ${alcl3.formula} í lokin er það sem kallast fræðilegar heimtur.` +
+        `Massi ${alcl3.formula} í lokin er fræðilegar heimtur þess: það mesta sem getur myndast.` +
         (excess === 'salt'
           ? ` Afgangurinn af saltinu er talinn eins og það var vigtað, sem ${WEIGHED_SALT.formula}.`
           : ''),
@@ -1160,7 +1160,7 @@ export function answerText(chain: Chain, item: BenchItem): string {
     case 'startMoles':
       return `${REACTANTS.map(
         (reactant) =>
-          `n(${weighedFormulaOf(reactant)}) = ${mass[reactant].text} g / ${molarMass(reactant).text} g/mól = ${start[reactant].text} mól.`
+          `n(${weighedFormulaOf(reactant)}) = ${mass[reactant].text} g ÷ ${molarMass(reactant).text} g/mól = ${start[reactant].text} mól.`
       ).join(
         ' '
       )} Í hverju móli af ${WEIGHED_SALT.formula} er eitt mól af ${formulaOf('salt')}, svo mólfjöldinn er sá sami.`;

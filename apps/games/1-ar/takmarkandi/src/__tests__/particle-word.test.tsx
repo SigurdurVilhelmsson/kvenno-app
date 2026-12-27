@@ -88,7 +88,8 @@ describe('Stig 2', () => {
       expectNoMolecules(container, `question ${q + 1}, first verdict`);
       // The 1st, 3rd, 5th and 7th ask how often the reaction runs, and their
       // reason is the line that named the particles.
-      if (q % 2 === 0) expect(container.textContent).toMatch(/Deildu fjölda einda hvarfefnis/);
+      if (q % 2 === 0)
+        expect(container.textContent).toMatch(/Deildu fjölda einda af hvoru hvarfefni/);
       next();
     }
     expectNoMolecules(container, 'the result');

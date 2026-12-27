@@ -1,7 +1,6 @@
-import { molarMassOf } from '@shared/utils';
-
 import { REACTIONS } from './reactions';
 import type { Reaction } from '../types';
+import { printedMolarMass, workYield, type WorkedYield, type YieldGivens } from '../utils/worked';
 import { MAX_SENSIBLE_PERCENT, solveMassYield, type MassYield } from '../utils/yield';
 
 /**
@@ -29,8 +28,10 @@ export interface YieldProblem {
   productFormula: string;
   /** Why this one is in the set — shown after the answer. */
   context: string;
-  /** Derived, all of it. */
+  /** Derived, all of it, from unrounded numbers: what an answer is compared with. */
   result: MassYield;
+  /** The same calculation as it is printed, each line worked from the ones above it. */
+  work: WorkedYield;
 }
 
 const by = (id: string): Reaction => {
@@ -57,7 +58,7 @@ const ORDER: Given[] = [
     gramsR2: 48.0, // O₂
     actualGrams: 30.0,
     context:
-      'Vetnið klárast fyrst þótt það sé miklu léttara — 4 g af vetni eru tvö mól, en 48 g af súrefni eru bara eitt og hálft. Massinn segir ekki hvað er takmarkandi, og mólfjöldinn einn og sér ekki heldur. Það gerir mólfjöldi deilt með stuðli: 2 ÷ 2 ≈ 1 skipti fyrir vetnið, 1,5 ÷ 1 = 1,5 skipti fyrir súrefnið.',
+      'Vetnið klárast fyrst þótt mólin af því séu fleiri en af súrefninu. Í hvert skipti sem hvarfið gerist eyðast tvær sameindir af H₂ en aðeins ein af O₂. Þess vegna þarf að deila mólfjöldanum með stuðlinum.',
   },
   {
     id: 'magnesiumoxid',
@@ -66,7 +67,7 @@ const ORDER: Given[] = [
     gramsR2: 16.0, // O₂
     actualGrams: 18.5,
     context:
-      'Klassísk brennsla úr verklegri kennslu. Heimturnar verða sjaldan fullar hér: hluti oxíðsins rýkur burt sem hvítur reykur áður en það næst á vogina.',
+      'Heimturnar verða sjaldan 100 % þegar magnesíum er brennt, því hluti oxíðsins rýkur burt sem hvítur reykur áður en það er vigtað.',
   },
   {
     id: 'natriumklorid',
@@ -79,7 +80,7 @@ const ORDER: Given[] = [
     gramsR2: 60.0, // Cl₂
     actualGrams: 85.0,
     context:
-      'Hér er klórinn takmarkandi, þótt meira sé af honum í grömmum: 60 g af klórgasi eru um 0,85 mól, en 46 g af natríum eru tvö mól. Deilt með stuðli: 2 ÷ 2 = 1 skipti fyrir natríumið, 0,85 ÷ 1 = 0,85 skipti fyrir klórinn. Grömmin ein segja ekki til um hvað klárast fyrst.',
+      'Klórinn klárast fyrst þótt meira sé af honum í grömmum, því 60 g af klórgasi eru færri mól en 46 g af natríum. Grömmin ein segja ekki hvað klárast fyrst.',
   },
   {
     id: 'ammoniak',
@@ -88,7 +89,7 @@ const ORDER: Given[] = [
     gramsR2: 9.0, // H₂
     actualGrams: 24.0,
     context:
-      'Haber-ferlið. Í iðnaði er þetta einmitt hvarf þar sem heimturnar skipta öllu máli — lítil hækkun á prósentunni sparar gríðarlega orku í verksmiðju.',
+      'Þetta er Haber-ferlið, sem er notað til að framleiða ammóníak í áburð. Svo mikið er framleitt að hvert prósent í heimtunum skiptir máli.',
   },
   {
     id: 'thermit',
@@ -98,7 +99,7 @@ const ORDER: Given[] = [
     actualGrams: 132.0,
     productFormula: 'Cu',
     context:
-      'Álhvarfið, og fyrsta dæmið hér með tveimur myndefnum. Þá þarf að segja hvort þú vigtar — hér er það koparinn, ekki áloxíðið, og fræðilegar heimtur eru ekki þær sömu fyrir bæði.',
+      'Hér myndast tvö efni, kopar og áloxíð. Þess vegna þarf að segja hvort þeirra er vigtað: fræðilegar heimtur af kopar eru ekki þær sömu og af áloxíði.',
   },
 ];
 
@@ -113,14 +114,39 @@ export const YIELD_PROBLEMS: YieldProblem[] = ORDER.map((p) => {
         `Lækkaðu actualGrams.`
     );
   }
-  return { ...p, reaction, productFormula, result };
+  return {
+    ...p,
+    reaction,
+    productFormula,
+    result,
+    work: workYield({ ...p, reaction, productFormula }),
+  };
 });
 
-/** The molar masses a student needs, so the screen can print the table. */
+/**
+ * The example worked on the page before the problems. It is none of them, and its limiting
+ * reactant is the heavier one, which the first guess from the grams gets wrong.
+ */
+export const EXAMPLE: YieldGivens = {
+  reaction: {
+    id: 'daemi',
+    equation: '2Cu + O₂ → 2CuO',
+    reactant1: { formula: 'Cu', coeff: 2, color: '#b45309' },
+    reactant2: { formula: 'O₂', coeff: 1, color: '#ef4444' },
+    products: [{ formula: 'CuO', coeff: 2, color: '#1f2937' }],
+    difficulty: 'hard',
+  },
+  gramsR1: 12.71,
+  gramsR2: 6.4,
+  actualGrams: 14.3,
+  productFormula: 'CuO',
+};
+
+/** The molar masses a student needs, to the figures the calculation uses. */
 export function molarMassTable(problem: YieldProblem): { formula: string; mass: number }[] {
   return [
     problem.reaction.reactant1.formula,
     problem.reaction.reactant2.formula,
     problem.productFormula,
-  ].map((formula) => ({ formula, mass: molarMassOf(formula) }));
+  ].map((formula) => ({ formula, mass: printedMolarMass(formula) }));
 }
