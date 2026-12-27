@@ -207,11 +207,11 @@ describe('the run', () => {
     }
     // Each sum can be followed on a calculator from what is printed before it.
     expect(items[AT.naoh].answer).toContain(`${SHOWN.neededMoles.text} mól × `);
-    expect(items[AT.styrkur].answer).toContain(`${SHOWN.weighedMoles.text} mól / `);
-    expect(items[AT.syra1].answer).toContain(`${SHOWN.usedMoles.text} mól / `);
-    expect(items[AT.syra2].answer).toContain(`${SHOWN.meterMoles.text} mól / `);
+    expect(items[AT.styrkur].answer).toContain(`${SHOWN.weighedMoles.text} mól ÷ `);
+    expect(items[AT.syra1].answer).toContain(`${SHOWN.usedMoles.text} mól ÷ `);
+    expect(items[AT.syra2].answer).toContain(`${SHOWN.meterMoles.text} mól ÷ `);
     expect(items[AT.fravik].answer).toContain(
-      `(${SHOWN.acidByIndicator.text} − ${SHOWN.acidByMeter.text}) / ${SHOWN.acidByMeter.text}`
+      `(${SHOWN.acidByIndicator.text} − ${SHOWN.acidByMeter.text}) ÷ ${SHOWN.acidByMeter.text}`
     );
   });
 

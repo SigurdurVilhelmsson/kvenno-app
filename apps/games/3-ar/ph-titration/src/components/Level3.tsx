@@ -5,6 +5,7 @@ import {
   ExtraMark,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PhoneDisclosure,
   PracticeActions,
   PracticeFrame,
@@ -25,6 +26,7 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
+import { formatMolarity } from '../data/level2-puzzles';
 import {
   isAnswerCorrect,
   LEVEL3_EXTRAS,
@@ -32,6 +34,7 @@ import {
   type Level3Challenge,
 } from '../data/level3-challenges';
 import { answerText, matchSlip } from '../data/level3-slips';
+import { Symbols } from './Symbols';
 
 const TITLE = 'Stig 3: Útreikningar';
 
@@ -48,10 +51,20 @@ const TYPE_LABEL: Record<Level3Challenge['type'], string> = {
   'find-concentration': 'Styrkur',
   'find-volume': 'Rúmmál',
   polyprotic: 'Fjölvirk sýra',
-  'henderson-hasselbalch': 'H-H jafna',
-  combined: 'Samansett',
+  'henderson-hasselbalch': 'Stuðpúði',
+  combined: 'Hálfjafngildispunktur',
   'titration-curve': 'Títrunarferill',
 };
+
+/** Table D.1 of Brown, to two decimals: the constants the platform uses. */
+const PKA_TABLE = [
+  ['HF', '3,17'],
+  ['HCOOH', '3,74'],
+  ['CH₃COOH', '4,74'],
+  ['H₂CO₃', '6,37 og 10,25'],
+  ['H₃PO₄', '2,12; 7,21 og 12,38'],
+  ['NH₄⁺', '9,26'],
+] as const;
 
 interface Level3Props {
   /** Called with the count as the result screen opens. The hint never changes it. */
@@ -238,7 +251,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                 {challenge.extra && <ExtraMark afterWords className="ml-2 align-middle" />}
               </h2>
               <p className="mb-3 text-lg text-warm-900 phone:mb-2 phone:text-base phone:leading-snug">
-                {challenge.descriptionIs}
+                <Symbols text={challenge.descriptionIs} />
               </p>
 
               <div
@@ -253,13 +266,11 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                     <Given label="Rúmmál sýnis:">{formatDecimal(given.analyteVolume, 1)} mL</Given>
                   )}
                   {given.analyteMolarity && (
-                    <Given label="Styrkur sýnis:">
-                      {formatDecimal(given.analyteMolarity, 3)} M
-                    </Given>
+                    <Given label="Styrkur sýnis:">{formatMolarity(given.analyteMolarity)} M</Given>
                   )}
                   {given.titrantMolarity && (
                     <Given label="Styrkur títrants:">
-                      {formatDecimal(given.titrantMolarity, 3)} M
+                      {formatMolarity(given.titrantMolarity)} M
                     </Given>
                   )}
                   {given.titrantAdded && (
@@ -275,12 +286,6 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                   {given.pKa && <Given label="pKₐ:">{formatDecimal(given.pKa, 2)}</Given>}
                   {given.Ka && <Given label="Kₐ:">{formatScientific(given.Ka, 2)}</Given>}
                   {given.pH && <Given label="pH:">{formatDecimal(given.pH, 2)}</Given>}
-                  {given.acidConcentration && (
-                    <Given label="[Sýra]:">{formatDecimal(given.acidConcentration, 2)} M</Given>
-                  )}
-                  {given.baseConcentration && (
-                    <Given label="[Basi]:">{formatDecimal(given.baseConcentration, 2)} M</Given>
-                  )}
                 </div>
                 {given.formula && (
                   <div className="mt-2 border-t border-warm-200 pt-2 text-sm">
@@ -325,7 +330,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                 Skekkjumörk:{' '}
                 {challenge.absoluteTolerance !== undefined
                   ? `±${formatDecimal(challenge.absoluteTolerance, 2)}`
-                  : `±${formatDecimal(challenge.tolerance * 100, 0)}%`}
+                  : `±${formatDecimal(challenge.tolerance * 100, 0)} %`}
               </p>
               {unreadable && !run.answered && (
                 <div className="mt-3 phone:mt-2">
@@ -345,9 +350,14 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                 <FeedbackPanel
                   key={`${run.index}-${run.attempts}`}
                   feedback={{ isCorrect: run.isRight, explanation: reason }}
+                  explanationView={<Symbols text={reason} />}
                   config={{ showExplanation: true }}
                 />
-                {run.showAnswer && <VerdictDetail>{challenge.explanationIs}</VerdictDetail>}
+                {run.showAnswer && (
+                  <VerdictDetail>
+                    <Symbols text={challenge.explanationIs} />
+                  </VerdictDetail>
+                )}
                 {final && (
                   // The worked steps: open under a printed answer, and one tap
                   // away under a right one, which the student worked out.
@@ -360,7 +370,9 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                     </summary>
                     <ol className="mt-2 list-inside list-decimal space-y-1 font-mono text-warm-800">
                       {challenge.solutionStepsIs.map((step) => (
-                        <li key={step}>{step}</li>
+                        <li key={step}>
+                          <Symbols text={step} />
+                        </li>
                       ))}
                     </ol>
                   </details>
@@ -377,7 +389,10 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                   tabIndex={-1}
                   className="mb-3 animate-fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:mb-2 phone:p-2.5"
                 >
-                  {challenge.hintIs}
+                  <p className="font-bold">Vísbending</p>
+                  <p>
+                    <Symbols text={challenge.hintIs} />
+                  </p>
                 </div>
               )}
               <PracticeActions
@@ -402,68 +417,51 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
         className="rounded-xl bg-white p-4 shadow-lg phone:p-3"
         buttonClassName="text-warm-700"
       >
-        <h3 className="mb-3 font-bold text-warm-700 phone:sr-only">Uppflettitöflur</h3>
+        <h2 className="mb-3 font-bold text-warm-700 phone:sr-only">Uppflettitöflur</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Common pKa values */}
-          <div className="rounded-lg bg-blue-50 p-3">
-            <h4 className="mb-2 font-semibold text-blue-800">Algeng pKₐ gildi</h4>
-            <table className="w-full text-sm">
+          <InfoBox heading="pKₐ-gildi nokkurra sýra" level={3}>
+            <table className="w-full">
               <thead>
-                <tr className="text-left text-blue-700">
+                <tr className="text-left">
                   <th>Sýra</th>
                   <th>pKₐ</th>
                 </tr>
               </thead>
-              <tbody className="text-blue-900">
-                <tr>
-                  <td>HF</td>
-                  <td>3,17</td>
-                </tr>
-                <tr>
-                  <td>HCOOH</td>
-                  <td>3,74</td>
-                </tr>
-                <tr>
-                  <td>CH₃COOH</td>
-                  <td>4,74</td>
-                </tr>
-                <tr>
-                  <td>H₂CO₃</td>
-                  <td>6,37; 10,25</td>
-                </tr>
-                <tr>
-                  <td>H₃PO₄</td>
-                  <td>2,12; 7,21; 12,38</td>
-                </tr>
-                <tr>
-                  <td>NH₄⁺</td>
-                  <td>9,26</td>
-                </tr>
+              <tbody className="text-warm-800">
+                {PKA_TABLE.map(([acid, pKa]) => (
+                  <tr key={acid}>
+                    <td>{acid}</td>
+                    <td>{pKa}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
-          </div>
+            <p className="mt-2 text-xs">
+              Fjölvirk sýra hefur eitt pKₐ-gildi fyrir hvert H⁺ sem hún getur gefið frá sér.
+            </p>
+          </InfoBox>
 
-          {/* Key formulas */}
-          <div className="rounded-lg bg-purple-50 p-3">
-            <h4 className="mb-2 font-semibold text-purple-800">Lykiljöfnur</h4>
-            <div className="space-y-2 text-sm text-purple-900">
+          <InfoBox heading="Lykiljöfnur" level={3}>
+            <div className="space-y-2">
               <div>
-                <span className="font-semibold">Títrun:</span>
-                <div className="font-mono">M₁V₁ = M₂V₂</div>
+                <span className="font-semibold">Við jafngildispunkt, ef hvarfið gengur 1:1:</span>
+                <div className="font-mono text-warm-800">C₁V₁ = C₂V₂</div>
                 <div className="text-xs">
-                  Aðeins þegar hvarfahlutfallið er 1:1. Annars: n(basi) = hlutfall × n(sýra).
+                  C er styrkur og V rúmmál, 1 er sýran og 2 er basinn. Ef hlutfallið er annað þarf
+                  að reikna með mólfjölda.
                 </div>
               </div>
               <div>
-                <span className="font-semibold">Henderson-Hasselbalch:</span>
-                <div className="font-mono">pH = pKₐ + log([A⁻]/[HA])</div>
+                <span className="font-semibold">Henderson-Hasselbalch, fyrir stuðpúða:</span>
+                <div className="font-mono text-warm-800">pH = pKₐ + log([A⁻]/[HA])</div>
+                <div className="text-xs">HA er veika sýran og A⁻ samoka basi hennar.</div>
               </div>
               <div>
-                <span className="font-semibold">Hálfjafngildispunktur:</span>
-                <div className="font-mono">pH = pKₐ (þegar [HA] = [A⁻])</div>
+                <span className="font-semibold">Við hálfjafngildispunkt:</span>
+                <div className="font-mono text-warm-800">[HA] = [A⁻], svo pH = pKₐ</div>
               </div>
             </div>
-          </div>
+          </InfoBox>
         </div>
       </PhoneDisclosure>
     </div>

@@ -11,6 +11,13 @@ import type {
 import { formatDecimal } from '@shared/utils';
 
 import { Titration } from '../types';
+import {
+  BUFFER_REGION,
+  CURVE,
+  ENDPOINT,
+  EQUIVALENCE,
+  HALF_EQUIVALENCE,
+} from '../utils/curve-colours';
 import { calculatePH } from '../utils/ph-calculations';
 
 interface TitrationCurveProps {
@@ -70,7 +77,7 @@ export const TitrationCurve: React.FC<TitrationCurveProps> = ({
       {
         id: 'titration-curve',
         data: dataPoints,
-        color: '#3b82f6',
+        color: CURVE,
         lineWidth: 3,
       },
     ];
@@ -88,12 +95,12 @@ export const TitrationCurve: React.FC<TitrationCurveProps> = ({
         regions.push({
           yMin: pKa - 1,
           yMax: pKa + 1,
-          color: 'rgba(251, 191, 36, 0.15)',
+          color: BUFFER_REGION,
           label: 'Stuðpúðasvæði',
         });
         horizontalLines.push({
           y: pKa,
-          color: '#f59e0b',
+          color: HALF_EQUIVALENCE,
           lineDash: [5, 5],
           label: `pKₐ = ${formatDecimal(pKa, 2)}`,
           labelPosition: 'right',
@@ -111,7 +118,7 @@ export const TitrationCurve: React.FC<TitrationCurveProps> = ({
       markers.push({
         x: titration.equivalenceVolume,
         y: calculatePH(titration, titration.equivalenceVolume),
-        color: '#22c55e',
+        color: EQUIVALENCE,
         icon: '⭐',
         radius: 8,
         label: 'Jafngildispunktur',
@@ -126,18 +133,20 @@ export const TitrationCurve: React.FC<TitrationCurveProps> = ({
       markers.push({
         x: markedVolume,
         y: titration ? calculatePH(titration, markedVolume) : 7,
-        color: '#f36b22',
+        color: ENDPOINT,
         icon: '◆',
         radius: 10,
         label: markedLabel,
       });
     }
 
-    // Current point (shown via InteractiveGraph's currentPoint prop)
-    const currentPoint: DataPoint | undefined =
-      currentVolume > 0 ? { x: currentVolume, y: currentPH } : undefined;
+    // Where the titration is now, in the curve's own colour. Once the endpoint
+    // is read the diamond stands in that very place, so this one gives way.
+    if (currentVolume > 0 && markedVolume == null) {
+      markers.push({ x: currentVolume, y: currentPH, color: CURVE, radius: 7 });
+    }
 
-    return { series, regions, horizontalLines, markers, currentPoint };
+    return { series, regions, horizontalLines, markers };
   }, [
     curveData,
     currentVolume,
@@ -154,12 +163,16 @@ export const TitrationCurve: React.FC<TitrationCurveProps> = ({
         width={renderWidth}
         height={renderHeight}
         series={graphData.series}
-        xAxis={{ min: 0, max: 60, label: 'Rúmmál bætt við (mL)', tickInterval: 10 }}
+        xAxis={{
+          min: 0,
+          max: 60,
+          label: `${titration?.titrant.formula ?? 'Títranti'} bætt við (mL)`,
+          tickInterval: 10,
+        }}
         yAxis={{ min: 0, max: 14, label: 'pH', tickInterval: 2 }}
         regions={graphData.regions}
         horizontalLines={graphData.horizontalLines}
         markers={graphData.markers}
-        currentPoint={graphData.currentPoint}
         ariaLabel="Títrunarferill – pH sem fall af rúmmáli"
       />
     </div>

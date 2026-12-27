@@ -2,6 +2,8 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { powersText } from '@shared/components';
+
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
 import { LEVEL3_TAUGHT } from '../data/level3-challenges';
@@ -79,7 +81,7 @@ describe('ph-titration hints cost nothing', () => {
     openLevel3(onComplete);
     for (const challenge of LEVEL3_TAUGHT) {
       press('Vísbending');
-      expect(hintsShown()).toEqual([challenge.hintIs]);
+      expect(hintsShown()).toEqual([powersText(challenge.hintIs)]);
       answer3(challenge);
       onward();
     }
@@ -106,17 +108,16 @@ describe('Stig 1 opens its hints one at a time, and never the one that states th
   it('offers the topic, the strategy and the method, then no more', () => {
     openLevel1();
     for (const challenge of LEVEL1_CHALLENGES) {
-      const { topic, strategy, method, solution } = challenge.hints;
+      const { topic, strategy, method } = challenge.hints;
       press('Vísbending');
       expect(hintsShown()).toEqual([topic]);
       press('Vísbending');
       expect(hintsShown()).toEqual([topic, strategy]);
       press('Vísbending');
       expect(hintsShown()).toEqual([topic, strategy, method]);
-      // The data's fourth tier states the answer. The loop prints the answer
-      // itself after a second wrong try, so the tier is not offered.
+      // There is no fourth: the loop prints the answer itself after a second
+      // wrong try.
       expect(button('Vísbending')).toBeNull();
-      expect(text()).not.toContain(solution);
       answer1(challenge);
       onward();
       // A new question starts with its hints closed and the button back.

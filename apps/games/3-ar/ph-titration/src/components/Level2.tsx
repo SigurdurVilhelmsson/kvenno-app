@@ -31,6 +31,7 @@ import { BenchReadings } from './BenchReadings';
 import { IndicatorSelector } from './IndicatorSelector';
 import { TitrationApparatus } from './TitrationApparatus';
 import { TitrationCurve } from './TitrationCurve';
+import { Symbols } from './Symbols';
 import { indicators } from '../data/indicators';
 import {
   acceptableIndicatorsFor,
@@ -74,6 +75,9 @@ const STAGES: [Stage, string][] = [
   ['titrating', 'Títra'],
   ['calculate', 'Reikna'],
 ];
+
+/** What a held pour adds as it starts, and again every twentieth of a second, mL. */
+const HELD_POUR_ML = 0.1;
 
 /** Which of the three things a titration is graded on were right. */
 interface Parts {
@@ -322,7 +326,7 @@ function Level2Run({
   useEffect(() => {
     if (!isPouring || !titration) return;
     const interval = setInterval(() => {
-      setVolumeAdded((prev) => Math.round(Math.min(prev + 0.1, 60) * 100) / 100);
+      setVolumeAdded((prev) => Math.round(Math.min(prev + HELD_POUR_ML, 60) * 100) / 100);
       setIsSwirling(true);
     }, 50);
     return () => {
@@ -340,6 +344,13 @@ function Level2Run({
     setVolumeAdded((prev) => Math.round(Math.min(prev + ml, 60) * 1000) / 1000);
     setIsSwirling(true);
     setTimeout(() => setIsSwirling(false), swirlMs);
+  };
+
+  // The first of it runs at once, so a short press pours too: until 2026-12-27
+  // a click on the button did nothing.
+  const startPouring = () => {
+    pour(HELD_POUR_ML, 200);
+    setIsPouring(true);
   };
 
   // The hint is about the step it was opened on, so it closes as the bench
@@ -450,6 +461,20 @@ function Level2Run({
       ? [...wrong, answerLine].join(' ')
       : wrong.join(' ');
 
+  // Beside a litvísir that does not suit, the verdict judges the litvísir alone. If the
+  // student also poured past its colour change, or stopped short of it, that is said here,
+  // where the window it changes in is printed.
+  let stoppedOff = '';
+  if (final && !parts.indicator && chosen && endpoint !== null) {
+    const poured = endpoint - titration.equivalenceVolume;
+    const [from, to] = colourChangeWindow(titration, chosen.id);
+    if (poured > to + puzzle.volumeTolerance) {
+      stoppedOff = ` Þú fórst ${formatDecimal(poured - to, 2)} mL fram yfir litaskiptin.`;
+    } else if (poured < from - puzzle.volumeTolerance) {
+      stoppedOff = ` Þú stöðvaðir ${formatDecimal(from - poured, 2)} mL áður en litaskiptin byrjuðu.`;
+    }
+  }
+
   // The curve a pH meter in the flask would draw, as far as poured. The
   // equivalence point is drawn on it only once the answer is out.
   const curve = (
@@ -485,7 +510,11 @@ function Level2Run({
         Títrunin þín
       </h3>
       <div className={wide ? 'grid auto-cols-fr grid-flow-col items-start gap-3' : 'space-y-2'}>
-        {run.showAnswer && <VerdictDetail>{puzzle.explanationIs}</VerdictDetail>}
+        {run.showAnswer && (
+          <VerdictDetail>
+            <Symbols text={puzzle.explanationIs} />
+          </VerdictDetail>
+        )}
         <VerdictDetail>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
             <dt className="font-semibold">Þinn endapunktur:</dt>
@@ -517,18 +546,18 @@ function Level2Run({
         </VerdictDetail>
         {chosen && (
           <VerdictDetail>
-            <div className="mb-1 font-bold">Jafngildispunktur ≠ Endapunktur</div>
-            <strong>Jafngildispunktur:</strong> {formatDecimal(titration.equivalenceVolume, 2)} mL
-            (pH {formatDecimal(calculatePH(titration, titration.equivalenceVolume), 1)}) — þar sem
-            mólfjöldi sýru = mólfjöldi basa.
+            <h4 className="mb-1 font-bold">Endapunktur er ekki jafngildispunktur</h4>
+            <strong>Jafngildispunktur</strong> er þar sem jafnmikið er í mólum af sýru og basa. Hér
+            er hann við {formatDecimal(titration.equivalenceVolume, 2)} mL og pH{' '}
+            {formatDecimal(calculatePH(titration, titration.equivalenceVolume), 1)}.
             <br />
-            <strong>Endapunktur:</strong> þar sem litvísirinn skiptir um lit. {chosen.name} breytist
-            við pH {chosen.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')}, sem þessi ferill
-            nær milli{' '}
+            <strong>Endapunktur</strong> er þar sem litvísirinn skiptir um lit. {chosen.name} gerir
+            það við pH {chosen.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')}, og þar er þessi
+            ferill á milli{' '}
             {colourChangeWindow(titration, chosen.id)
               .map((dv) => formatDecimal(titration.equivalenceVolume + dv, 2))
               .join(' og ')}{' '}
-            mL.
+            mL.{stoppedOff}
             <br />
             Góður litvísir skiptir um lit innan við {formatDecimal(ENDPOINT_WINDOW_ML, 1)} mL frá
             jafngildispunktinum.
@@ -561,7 +590,7 @@ function Level2Run({
           tabIndex={-1}
           className="animate-fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
         >
-          {puzzle.hintIs}
+          <span className="font-bold">Vísbending:</span> {puzzle.hintIs}
         </div>
       )}
 
@@ -585,8 +614,8 @@ function Level2Run({
       {stage === 'titrating' && (
         <div ref={pourRef} className="space-y-2">
           <p className="rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800 phone:leading-snug">
-            Bættu við títranti þar til liturinn í flöskunni breytist og helst. Farðu dropa fyrir
-            dropa (+0,05 mL) þegar nálgast. Lestu þá af búrettunni: það er endapunkturinn.{' '}
+            Bættu við títranti, og dropa fyrir dropa (+0,05 mL) þegar pH fer að breytast hratt.
+            Þegar liturinn í flöskunni breytist og helst er komið að endapunktinum: skráðu hann.{' '}
             <span className="whitespace-nowrap">Leyfilegt svigrúm: ±{tolerance} mL</span> frá
             jafngildispunktinum.
           </p>
@@ -620,7 +649,7 @@ function Level2Run({
               pointercancel stops a hold the browser cancelled. */}
           <button
             type="button"
-            onPointerDown={() => setIsPouring(true)}
+            onPointerDown={() => startPouring()}
             onPointerUp={() => setIsPouring(false)}
             onPointerLeave={() => setIsPouring(false)}
             onPointerCancel={() => setIsPouring(false)}
@@ -628,7 +657,7 @@ function Level2Run({
             onKeyDown={(e) => {
               if (e.code === 'Space' || e.code === 'Enter') {
                 e.preventDefault();
-                setIsPouring(true);
+                if (!e.repeat) startPouring();
               }
             }}
             onKeyUp={(e) => {
@@ -680,8 +709,8 @@ function Level2Run({
             disabled={run.answered}
           />
           <p className="text-xs text-warm-600">
-            Skekkjumörk: ±{formatDecimal(CONCENTRATION_TOLERANCE * 100, 0)}% af því sem þinn
-            endapunktur gefur.
+            Skekkjumörk: ±{formatDecimal(CONCENTRATION_TOLERANCE * 100, 0)} % frá þeim styrk sem
+            endapunkturinn þinn gefur.
           </p>
           {unreadable && !run.answered && (
             <EntryAlert
@@ -733,7 +762,9 @@ function Level2Run({
           <h2 className="mb-1 text-lg font-bold text-warm-800 phone:mb-0.5 phone:text-base">
             {titration.name}
           </h2>
-          <p>{puzzle.taskIs}</p>
+          <p>
+            <Symbols text={puzzle.taskIs} />
+          </p>
           {/* The names are nominative, so they stand after the colon. */}
           <p className="mt-2 text-sm text-warm-700 phone:mt-1">
             <span className="font-semibold">Sýni:</span> {titration.analyte.name} (

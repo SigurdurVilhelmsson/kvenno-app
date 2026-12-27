@@ -3,6 +3,7 @@ import { useRef, type KeyboardEvent, type MouseEvent, type PointerEvent } from '
 import { formatDecimal } from '@shared/utils';
 
 import { POINT_UNPLACED, pointName } from '../data/ferill';
+import { CURVE } from '../utils/curve-colours';
 import {
   curvePH,
   PH_MAX,
@@ -31,9 +32,11 @@ const X1 = W - PAD.right;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 const x = (volume: number) => X0 + ((X1 - X0) * volume) / VOLUME_MAX;
 
-const COLOUR: Record<CurveId, string> = { ediksyra: '#7c3aed', saltsyra: '#0e7490' };
+const COLOUR: Record<CurveId, string> = { ediksyra: CURVE, saltsyra: '#0e7490' };
 const NAME: Record<CurveId, string> = { ediksyra: 'ediksýra', saltsyra: 'saltsýra' };
 const SKETCH = '#c2410c';
+/** Words on the graph keep clear of a line that runs behind them. */
+const HALO = { paintOrder: 'stroke', stroke: '#fff', strokeWidth: 4 } as const;
 
 /** The volumes a curve is drawn through: closer together where it jumps. */
 const DRAWN: number[] = (() => {
@@ -248,6 +251,7 @@ export function FerillGraph({
             fontSize={12}
             textAnchor="middle"
             fill={COLOUR[curve]}
+            {...HALO}
             aria-hidden="true"
           >
             {NAME[curve]}
@@ -260,6 +264,7 @@ export function FerillGraph({
           fontSize={12}
           textAnchor="middle"
           fill={COLOUR[curves[0]]}
+          {...HALO}
           aria-hidden="true"
         >
           {NAME[curves[0]]}
@@ -282,6 +287,24 @@ export function FerillGraph({
         placed.map(({ i, volume, pH }) => (
           <circle key={i} cx={x(volume)} cy={y(pH)} r={4} fill={SKETCH} />
         ))}
+
+      {/* What the dashed line is, on every graph that has the real curve beside it. */}
+      {!onPlace && placed.length > 1 && (
+        <g aria-hidden="true" data-sketch-key>
+          <line
+            x1={X0 + 8}
+            x2={X0 + 32}
+            y1={y(13)}
+            y2={y(13)}
+            stroke={SKETCH}
+            strokeWidth={2}
+            strokeDasharray="6 4"
+          />
+          <text x={X0 + 38} y={y(13) + 4} fontSize={12} fill={SKETCH} {...HALO}>
+            skissan þín
+          </text>
+        </g>
+      )}
 
       {onPlace &&
         SKETCH_VOLUMES.map((volume, i) => {
@@ -350,6 +373,7 @@ export function FerillGraph({
             fontWeight={700}
             textAnchor={labelAt(mark).anchor}
             fill="#1c1917"
+            {...HALO}
           >
             pH {read(main, mark)}
           </text>

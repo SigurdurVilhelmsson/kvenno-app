@@ -9,7 +9,7 @@
  *
  * The items stop at four places on the curve of ediksýra and ask two things at each: what
  * is in the flask, and how the pH is worked out from that. They are the shared practice
- * loop. Stig 3 asks for the pH itself at the same four places.
+ * loop. Stig 3 asks for the pH itself at four such places, in another titration.
  *
  * The sketches are predictions (`docs/game-ux-standard.md`): never counted, and asked in
  * the first round of a visit only. Every word comes from `data/ferill.ts` and every number
@@ -57,6 +57,10 @@ import {
 } from '../utils/ferill';
 import { FerillGraph } from './FerillGraph';
 import { FlaskGlass } from './FlaskGlass';
+import { Symbols } from './Symbols';
+
+const PAGE =
+  'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
 
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600 disabled:cursor-not-allowed disabled:opacity-50';
@@ -135,30 +139,32 @@ function FerillRun({ sketches, kept, onSketched, onBack, onDone }: FerillRunProp
   }, []);
 
   return (
-    <div ref={boxRef} className="mx-auto max-w-5xl" data-ferill-page={pageKey}>
-      <SectionBar
-        title={FERILL_TITLE}
-        onBack={onBack}
-        position={task ? undefined : { current: run.index + 1, total: run.total }}
-      />
-      {task ? (
-        <SketchPage
-          key={task.curve}
-          task={task}
-          behind={sketches.slice(0, passed).map((earlier) => earlier.curve)}
-          onDone={(sketch) => {
-            if (task.curve === 'ediksyra') onSketched(sketch);
-            setPassed((n) => n + 1);
-          }}
+    <div className={PAGE}>
+      <div ref={boxRef} className="mx-auto max-w-5xl" data-ferill-page={pageKey}>
+        <SectionBar
+          title={FERILL_TITLE}
+          onBack={onBack}
+          position={task ? undefined : { current: run.index + 1, total: run.total }}
         />
-      ) : (
-        <Item
-          item={ITEMS[run.index]}
-          run={run}
-          sketch={kept}
-          onNext={() => (run.isLast ? onDone(run.correctCount) : run.next())}
-        />
-      )}
+        {task ? (
+          <SketchPage
+            key={task.curve}
+            task={task}
+            behind={sketches.slice(0, passed).map((earlier) => earlier.curve)}
+            onDone={(sketch) => {
+              if (task.curve === 'ediksyra') onSketched(sketch);
+              setPassed((n) => n + 1);
+            }}
+          />
+        ) : (
+          <Item
+            item={ITEMS[run.index]}
+            run={run}
+            sketch={kept}
+            onNext={() => (run.isLast ? onDone(run.correctCount) : run.next())}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -294,7 +300,10 @@ function Method({ label }: { label: string }) {
   const [name, formula] = label.split(': ');
   return formula ? (
     <>
-      {name}: <span className="inline-block">{formula}</span>
+      <Symbols text={name} />:{' '}
+      <span className="inline-block">
+        <Symbols text={formula} />
+      </span>
     </>
   ) : (
     name
@@ -363,9 +372,14 @@ function Item({ item, run, sketch, onNext }: ItemProps) {
               <FeedbackPanel
                 key={`${run.index}-${run.attempts}`}
                 feedback={{ isCorrect: run.isRight, explanation }}
+                explanationView={<Symbols text={explanation} />}
                 config={{ showExplanation: true }}
               />
-              {final && <VerdictDetail>{item.why}</VerdictDetail>}
+              {final && (
+                <VerdictDetail>
+                  <Symbols text={item.why} />
+                </VerdictDetail>
+              )}
             </div>
           ) : null
         }

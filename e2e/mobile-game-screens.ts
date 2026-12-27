@@ -1309,9 +1309,9 @@ const PH_STIG1: ScreenStep[] = [
   { clickRole: ['button', 'Byrja'] },
   { wait: 400 },
 ];
-const PH_CURVE_RIGHT: ScreenStep = { clickRole: ['radio', 'pH byrjar lágt (~1)'] };
-const PH_CURVE_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar lágt (~3)'] };
-const PH_CURVE_OTHER_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar hátt (~11)'] };
+const PH_CURVE_RIGHT: ScreenStep = { clickRole: ['radio', 'pH byrjar lágt (um 1)'] };
+const PH_CURVE_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar í um 3, hækkar hægt'] };
+const PH_CURVE_OTHER_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar hátt (um 11)'] };
 // `count` of Stig 1's questions left behind: the first option, whatever it is, then on.
 const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
   Array.from({ length: count }, (_, i): ScreenStep[] => [

@@ -1,5 +1,6 @@
 import { formatDecimal } from '@shared/utils';
 
+import { CURVE, EQUIVALENCE, HALF_EQUIVALENCE } from '../utils/curve-colours';
 import { PKA, V_EQ, V_HALF, V_MAX, pHAt } from '../utils/naermynd';
 
 /**
@@ -98,7 +99,13 @@ export function ProgressCurve({ volume, className = 'w-full h-auto' }: ProgressC
         />
       )}
       {volume > 0 && (
-        <text x={x(V_HALF)} y={y(PKA + 1) - 4} fontSize={11} textAnchor="middle" fill="#15803d">
+        <text
+          x={x(V_HALF)}
+          y={y(PKA + 1) - 4}
+          fontSize={11}
+          textAnchor="middle"
+          fill={HALF_EQUIVALENCE}
+        >
           stuðpúðasvæði
         </text>
       )}
@@ -113,7 +120,7 @@ export function ProgressCurve({ volume, className = 'w-full h-auto' }: ProgressC
         </>
       )}
 
-      <path d={pathTo(volume)} fill="none" stroke="#7c3aed" strokeWidth={2.5} />
+      <path d={pathTo(volume)} fill="none" stroke={CURVE} strokeWidth={2.5} />
 
       {reachedHalf && (
         <g>
@@ -122,7 +129,7 @@ export function ProgressCurve({ volume, className = 'w-full h-auto' }: ProgressC
             x2={x(V_HALF)}
             y1={y(PKA)}
             y2={y(PKA)}
-            stroke="#15803d"
+            stroke={HALF_EQUIVALENCE}
             strokeDasharray="4 3"
           />
           <line
@@ -130,10 +137,10 @@ export function ProgressCurve({ volume, className = 'w-full h-auto' }: ProgressC
             x2={x(V_HALF)}
             y1={y(PKA)}
             y2={Y0}
-            stroke="#15803d"
+            stroke={HALF_EQUIVALENCE}
             strokeDasharray="4 3"
           />
-          <circle cx={x(V_HALF)} cy={y(PKA)} r={5} fill="#15803d" />
+          <circle cx={x(V_HALF)} cy={y(PKA)} r={5} fill={HALF_EQUIVALENCE} />
           <text x={x(V_HALF) + 8} y={y(PKA) + 16} fontSize={11} fill="#14532d">
             pH = pKₐ = {formatDecimal(PKA, 2)}
           </text>
@@ -146,10 +153,10 @@ export function ProgressCurve({ volume, className = 'w-full h-auto' }: ProgressC
             x2={x(V_EQ)}
             y1={y(pHEq)}
             y2={Y0}
-            stroke="#b45309"
+            stroke={EQUIVALENCE}
             strokeDasharray="4 3"
           />
-          <circle cx={x(V_EQ)} cy={y(pHEq)} r={5} fill="#b45309" />
+          <circle cx={x(V_EQ)} cy={y(pHEq)} r={5} fill={EQUIVALENCE} />
           <text x={x(V_EQ) - 9} y={y(pHEq) - 6} fontSize={11} textAnchor="end" fill="#78350f">
             jafngildispunktur, pH {formatDecimal(pHEq, 2)}
           </text>
@@ -157,7 +164,7 @@ export function ProgressCurve({ volume, className = 'w-full h-auto' }: ProgressC
       )}
 
       {/* Where the titration is now. */}
-      <circle cx={x(volume)} cy={y(pH)} r={6} fill="#fff" stroke="#7c3aed" strokeWidth={3} />
+      <circle cx={x(volume)} cy={y(pH)} r={6} fill="#fff" stroke={CURVE} strokeWidth={3} />
     </svg>
   );
 }

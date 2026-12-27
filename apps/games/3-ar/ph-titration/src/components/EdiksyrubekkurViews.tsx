@@ -11,6 +11,7 @@ import {
 import { formatDecimal, useIsWide } from '@shared/utils';
 
 import { CHART, LIQUID, STRIP, stopText } from '../data/ediksyrubekkur';
+import { CURVE } from '../utils/curve-colours';
 import { DECIMALS, type MeterReading } from '../utils/ediksyrubekkur';
 
 // Drawing colours. The solutions keep their own: everything is colourless until the litvísir
@@ -18,7 +19,6 @@ import { DECIMALS, type MeterReading } from '../utils/ediksyrubekkur';
 const INK = '#1c1917';
 const STAND = '#a3afb8';
 const CASE = '#dbe3ea';
-const CURVE = '#4338ca';
 const GRID = '#e2e8f0';
 const AXIS = '#475569';
 
@@ -203,7 +203,9 @@ interface CurveViewProps {
   label: string;
 }
 
-const PLOT = { left: 26, right: 292, top: 12, bottom: 136 } as const;
+const PLOT = { left: 28, right: 290, top: 20, bottom: 132 } as const;
+/** The size of the numbers and names on the axes: 10 px or more where the chart is drawn. */
+const AXIS_TEXT = 11;
 const plotX = (ml: number): number => PLOT.left + ((PLOT.right - PLOT.left) * ml) / CHART.maxMl;
 const plotY = (pH: number): number => PLOT.bottom - ((PLOT.bottom - PLOT.top) * pH) / CHART.maxPH;
 const steps = (max: number, step: number): number[] =>
@@ -228,7 +230,13 @@ export function CurveView({ points, mark, label }: CurveViewProps) {
               stroke={GRID}
               strokeWidth={1}
             />
-            <text x={PLOT.left - 4} y={plotY(pH) + 3} textAnchor="end" fontSize={8} fill={AXIS}>
+            <text
+              x={PLOT.left - 4}
+              y={plotY(pH) + 4}
+              textAnchor="end"
+              fontSize={AXIS_TEXT}
+              fill={AXIS}
+            >
               {pH}
             </text>
           </g>
@@ -243,7 +251,13 @@ export function CurveView({ points, mark, label }: CurveViewProps) {
               stroke={AXIS}
               strokeWidth={1}
             />
-            <text x={plotX(ml)} y={PLOT.bottom + 12} textAnchor="middle" fontSize={8} fill={AXIS}>
+            <text
+              x={plotX(ml)}
+              y={PLOT.bottom + 14}
+              textAnchor="middle"
+              fontSize={AXIS_TEXT}
+              fill={AXIS}
+            >
               {ml}
             </text>
           </g>
@@ -254,14 +268,21 @@ export function CurveView({ points, mark, label }: CurveViewProps) {
           stroke={AXIS}
           strokeWidth={1.2}
         />
-        <text x={PLOT.left - 4} y={8} textAnchor="end" fontSize={9} fontWeight={700} fill={INK}>
+        <text
+          x={PLOT.left + 2}
+          y={10}
+          textAnchor="end"
+          fontSize={AXIS_TEXT}
+          fontWeight={700}
+          fill={INK}
+        >
           {CHART.yLabel}
         </text>
         <text
           x={PLOT.right}
-          y={PLOT.bottom + 24}
+          y={PLOT.bottom + 28}
           textAnchor="end"
-          fontSize={9}
+          fontSize={AXIS_TEXT}
           fontWeight={700}
           fill={INK}
         >
@@ -279,13 +300,13 @@ export function CurveView({ points, mark, label }: CurveViewProps) {
             data-curve-mark
           />
         )}
-        <polyline points={path} fill="none" stroke={CURVE} strokeWidth={1.4} />
+        <polyline points={path} fill="none" stroke={CURVE} strokeWidth={1.8} />
         {points.map((point) => (
           <circle
             key={point.ml}
             cx={plotX(point.ml)}
             cy={plotY(point.pH)}
-            r={1.8}
+            r={2.2}
             fill={CURVE}
             data-curve-point
           />
