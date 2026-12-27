@@ -107,7 +107,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 11,
       reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'Haber-aðferðin',
+      name: 'Haber-Bosch-ferlið',
       deltaH: -91.8,
       deltaS: -199,
       defaultTemp: 500,

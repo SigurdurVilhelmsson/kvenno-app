@@ -1,6 +1,13 @@
 import { Fragment, useState } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuReset,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -304,17 +311,8 @@ function App() {
 
         {/* Reset */}
         {anyProgress && (
-          <div className="mt-6 text-center">
-            <button
-              onClick={() => {
-                if (confirm('Ertu viss um að þú viljir endurstilla framvinduna?')) {
-                  resetProgress();
-                }
-              }}
-              className="text-xs text-warm-400 hover:text-warm-600 underline pointer-coarse:py-3.5 pointer-coarse:-my-3.5"
-            >
-              Endurstilla framvindu
-            </button>
+          <div className="mt-6 flex justify-center">
+            <MenuReset onReset={resetProgress} />
           </div>
         )}
       </main>

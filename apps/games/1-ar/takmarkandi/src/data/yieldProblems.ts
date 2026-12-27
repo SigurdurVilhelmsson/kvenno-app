@@ -89,7 +89,7 @@ const ORDER: Given[] = [
     gramsR2: 9.0, // H₂
     actualGrams: 24.0,
     context:
-      'Þetta er Haber-ferlið, sem er notað til að framleiða ammóníak í áburð. Svo mikið er framleitt að hvert prósent í heimtunum skiptir máli.',
+      'Þetta er Haber-Bosch-ferlið, sem er notað til að framleiða ammóníak í áburð. Svo mikið er framleitt að hvert prósent í heimtunum skiptir máli.',
   },
   {
     id: 'thermit',

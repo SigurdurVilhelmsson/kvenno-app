@@ -258,7 +258,7 @@ function KannaSlider({
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
         aria-valuetext={shown}
-        className="w-full accent-kvenno-orange pointer-coarse:h-11"
+        className="w-full accent-kvenno-orange-600 pointer-coarse:h-11"
       />
     </div>
   );
@@ -361,6 +361,8 @@ const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8
 
 export function HeildunScreen({ onBack, onComplete }: Props) {
   const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  // Opened again from `Skýring`, the page leads back to a problem already begun.
+  const [begun, setBegun] = useState(false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(HEILDUN_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
@@ -592,7 +594,14 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
             </p>
           </div>
           <div className="flex">
-            <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>
+            <ActionButton
+              onClick={() => {
+                setBegun(true);
+                setPhase('aefa');
+              }}
+            >
+              {begun ? 'Áfram' : 'Byrja'}
+            </ActionButton>
           </div>
         </div>
       </div>

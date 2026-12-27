@@ -727,7 +727,8 @@ export function LewisDrawingCanvas({
             <button
               type="button"
               onClick={reset}
-              className="px-4 py-3 pointer-coarse:min-h-11 rounded-xl bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold transition-colors"
+              aria-disabled={electronsUsed === 0}
+              className="px-4 py-3 pointer-coarse:min-h-11 rounded-xl bg-warm-200 hover:bg-warm-300 text-warm-800 font-bold transition-colors aria-disabled:opacity-50 aria-disabled:hover:bg-warm-200"
             >
               Hreinsa
             </button>

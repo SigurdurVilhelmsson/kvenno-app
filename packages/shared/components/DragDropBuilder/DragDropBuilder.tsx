@@ -362,7 +362,7 @@ export function DragDropBuilder({
           <div className="text-xs font-medium text-blue-700" aria-live="polite">
             {selectedId !== null &&
               (selectedInZone
-                ? 'Veldu annan reit, eða smelltu hér til að skila atriðinu'
+                ? 'Veldu annan reit, eða ýttu hér til að skila atriðinu'
                 : 'Veldu reit fyrir valið atriði')}
           </div>
         </div>

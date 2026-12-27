@@ -119,7 +119,7 @@ export const STATE_PATHS: StatePathExample[] = [
       start: '½N₂(g) + 3/2H₂(g)',
       middle: 'N(g) + 3H(g)',
       end: 'NH₃(g)',
-      direct: 'Nitur og vetni hvarfast og verða að ammóníaki, NH₃, eins og í Haber-ferlinu.',
+      direct: 'Nitur og vetni hvarfast og verða að ammóníaki, NH₃, eins og í Haber-Bosch-ferlinu.',
       stepwise:
         'Fyrst rofna tengin í N₂ og H₂, svo að eftir verða stök atóm. Síðan mynda atómin tengin í ammóníaki, NH₃. Þessi leið er aðeins hugsuð, en ΔH verður samt það sama.',
       cancels: 'Atómin verða til í skrefi 1 og hvarfast í skrefi 2, svo að þau styttast út.',

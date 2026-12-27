@@ -144,7 +144,7 @@ function NaermyndScenes({
         value={freeT}
         onChange={(e) => setFreeT(Number(e.target.value))}
         aria-valuetext={h(t)}
-        className="w-full accent-kvenno-orange"
+        className="w-full accent-kvenno-orange-600"
       />
     </div>
   );

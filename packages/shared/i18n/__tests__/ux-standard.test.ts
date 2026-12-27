@@ -90,6 +90,9 @@ const REPLACED: { pattern: RegExp; use: string }[] = [
   { pattern: /Byrja (æfingar|æfingu|að æfa)/, use: 'Byrja' },
   { pattern: /Spila aftur|Byrja aftur|Byrja upp á nýtt/, use: 'Æfa aftur' },
   { pattern: /Til baka í (aðal)?valmyndina|Aftur í valmynd/, use: 'Til baka í valmynd' },
+  // One name for one thing in every game (the clarity review, 2026-12-26).
+  { pattern: /[Bb]orðsalt/, use: 'matarsalt, the book’s word' },
+  { pattern: /Haber-(ferl|aðferð)/, use: 'Haber-Bosch-ferlið, the book’s word' },
 ];
 
 /** An arrow beside an action word: `Næsta →`, `← Næsta`. Only `← Til baka` carries one. */
@@ -186,6 +189,17 @@ describe('an aligned game is built from the shared parts', () => {
     expect(menu).toMatch(/<MenuCard\b/);
     // A card is the element that carries `data-level-card`; none is a bare button.
     expect(menu).not.toMatch(/<button[^>]*data-level-card/s);
+  });
+
+  it.each(ALIGNED)('%s: the menu starts over in one way', (game) => {
+    // `MenuReset` asks before it clears. Some games cleared on one press, four opened a
+    // browser's own dialog, and four offered no way (the clarity review, 2026-12-26).
+    const text = menuFiles(game)
+      .map((file) => withoutComments(readFileSync(file, 'utf8')))
+      .join('\n');
+    expect(text).toMatch(/<Menu(Progress|Reset)\b/);
+    const screens = sourceFiles(join(gamesRoot, game, 'src'));
+    expect(screens.flatMap((file) => hits(file, /\b(window\.)?confirm\(/))).toEqual([]);
   });
 
   it.each(ALIGNED)('%s: every screen with a back control opens with SectionBar', (game) => {
