@@ -12,7 +12,7 @@ import {
 import { focusTarget, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
 import { type Compound } from '../data/compounds';
-import { type MorphemeKind } from '../data/naming';
+import { segmentName, type MorphemeKind } from '../data/naming';
 import { builderSlip } from '../utils/builderSlips';
 import { dropEarlyClicks } from '../utils/dropEarlyClicks';
 import { distanceTable, editDistance } from '../utils/editDistance';
@@ -79,16 +79,28 @@ interface Level3Props {
 /**
  * One colour per kind of part, so the four naming ingredients stay visually
  * distinct — a Greek prefix is not the same kind of decision as a Roman numeral.
- * The legend under the tray names them.
+ * The key over the tray names them, and the colours are the ones Stig 1 and 2
+ * give the rule each belongs to: orange for a prefix, purple for a charge, teal
+ * for a polyatomic ion.
  */
 const KIND_STYLES: Record<MorphemeKind, string> = {
-  prefix: 'bg-blue-100 text-blue-700 hover:bg-blue-200 focus-visible:ring-blue-400',
+  prefix: 'bg-orange-100 text-orange-800 hover:bg-orange-200 focus-visible:ring-orange-400',
   root: 'bg-warm-100 text-warm-700 hover:bg-warm-200 focus-visible:ring-warm-400',
-  ion: 'bg-purple-100 text-purple-700 hover:bg-purple-200 focus-visible:ring-purple-400',
-  charge: 'bg-amber-100 text-amber-800 hover:bg-amber-200 focus-visible:ring-amber-400',
+  ion: 'bg-teal-100 text-teal-800 hover:bg-teal-200 focus-visible:ring-teal-400',
+  charge: 'bg-purple-100 text-purple-800 hover:bg-purple-200 focus-visible:ring-purple-400',
   acid: 'bg-rose-100 text-rose-800 hover:bg-rose-200 focus-visible:ring-rose-400',
   water: 'bg-sky-100 text-sky-800 hover:bg-sky-200 focus-visible:ring-sky-400',
 };
+
+/** The key over the tray. It lists only the kinds that this item's tray holds. */
+const KIND_KEY: { kind: MorphemeKind; label: string; swatch: string }[] = [
+  { kind: 'root', label: 'frumefni, líka með -íð', swatch: 'bg-warm-200' },
+  { kind: 'prefix', label: 'forskeyti', swatch: 'bg-orange-200' },
+  { kind: 'charge', label: 'hleðsla', swatch: 'bg-purple-200' },
+  { kind: 'ion', label: 'fjölatóma jón', swatch: 'bg-teal-200' },
+  { kind: 'acid', label: 'sýruending', swatch: 'bg-rose-200' },
+  { kind: 'water', label: 'hýdratorð', swatch: 'bg-sky-200' },
+];
 
 /**
  * The polyatomic-ion caveat, which both ionic rules need: a variable-charge
@@ -96,22 +108,25 @@ const KIND_STYLES: Record<MorphemeKind, string> = {
  * (Kopar(II)súlfat, Járn(III)nítrat), and the rule shown after the answer has
  * to describe the name just built.
  */
-const POLYATOMIC_CAVEAT =
-  'Ef fjölatóma jón er til staðar (t.d. SO₄²⁻ = súlfat) heldur hún föstu nafni.';
+const POLYATOMIC_CAVEAT = 'Hér er líka fjölatóma jón, og hún heldur föstu nafni sínu.';
 
 /** Naming rule explanation for a compound, shown after it is answered. */
 export function ruleFor(c: Compound): string {
+  const hasIon = (segmentName(c.name) ?? []).some((part) => part.kind === 'ion');
+  const caveat = hasIon ? ` ${POLYATOMIC_CAVEAT}` : '';
   if (c.category === 'hýdrat')
-    return `Hýdrat: nafn vatnsfría efnisins, og svo sérstakt orð úr grísku forskeyti og „hýdrat“. Forskeytið segir hve margar vatnssameindir fylgja hverri formúlueiningu (·5H₂O = pentahýdrat). ${POLYATOMIC_CAVEAT}`;
+    return `Hýdrat: fyrst nafn efnisins án vatnsins, og svo sérstakt orð úr grísku forskeyti og „hýdrat“. Forskeytið segir hve margar vatnssameindir fylgja hverri formúlueiningu.${caveat}`;
   if (c.category === 'sýra' && c.name.startsWith('Vetnis'))
-    return 'Tvíundarsýra: vetnis- + nafn anjónarinnar + sýra. HCl leyst í vatni er vetnisklóríðsýra.';
+    return 'Tvíundarsýra er vetni og eitt annað frumefni, leyst í vatni: vetnis- + nafn anjónarinnar + sýra.';
   if (c.category === 'sýra')
-    return 'Oxósýra: vetninu er sleppt og stofn anjónarinnar tekinn; -at verður -sýra og -ít verður -sýrlingur (súlfat → brennisteinssýra, súlfít → brennisteinssýrlingur).';
+    return 'Oxósýra er úr vetni og fjölatóma jón með súrefni. Vetnið er ekki nefnt, og ending jónarinnar breytist: -at verður -sýra og -ít verður -sýrlingur.';
   if (c.category === 'málmar-breytilega-hleðsla')
-    return `Breytileg hleðsla: Málmur(rómversk tala) + málmleysingi-íð. Rómverska talan segir hvaða hleðslu málmurinn hefur — þetta þarf þegar málmur getur haft fleiri en eina hleðslu (t.d. járn: +2 eða +3). ${POLYATOMIC_CAVEAT}`;
+    return `Málmurinn getur haft fleiri en eina hleðslu, svo rómversk tala í sviga á eftir nafni hans segir hver hún er. ${hasIon ? POLYATOMIC_CAVEAT : 'Málmleysinginn fær endinguna -íð.'}`;
   if (c.type === 'molecular')
-    return 'Sameindaefni: Grísk forskeyti + frumefni-íð. Forskeytin segja hversu mörg atóm eru af hverri tegund (dí=2, trí=3, tetra=4...). Mónó- er sleppt fyrir fyrra frumefnið.';
-  return `Jónaefni: Málmur + málmleysingi-íð. Málmurinn heldur nafni sínu, málmleysinginn fær endinguna -íð (t.d. klór → klóríð). ${POLYATOMIC_CAVEAT}`;
+    return 'Sameindaefni: grísk forskeyti segja hve mörg atóm eru af hvoru frumefni, og seinna frumefnið fær endinguna -íð. Mónó- er sleppt fyrir framan fyrra frumefnið.';
+  return hasIon
+    ? 'Jónaefni með fjölatóma jón: fyrst jákvæða jónin og svo sú neikvæða. Fjölatóma jón heldur föstu nafni sínu.'
+    : 'Einfalt jónaefni: málmurinn heldur nafni sínu og málmleysinginn fær endinguna -íð.';
 }
 
 /** The name the parts chosen spell, with its capital. */
@@ -332,19 +347,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                     Tiltækir partar:
                   </div>
                   <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-warm-600 pointer-coarse:text-xs">
-                    <span className="flex items-center gap-1">
-                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-blue-200" /> forskeyti
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-warm-200" /> frumefni
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-purple-200" />{' '}
-                      fjölatóma jón
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-200" /> hleðsla
-                    </span>
+                    {KIND_KEY.filter(({ kind }) => dealt.some((part) => part.kind === kind)).map(
+                      ({ kind, label, swatch }) => (
+                        <span key={kind} className="flex items-center gap-1">
+                          <span className={`inline-block h-2.5 w-2.5 rounded-sm ${swatch}`} />{' '}
+                          {label}
+                        </span>
+                      )
+                    )}
                   </div>
                   <div
                     ref={trayRef}
@@ -380,7 +390,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                     <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
                       <p className="mb-1 font-semibold text-amber-800">Þú varst nálægt:</p>
                       <p className="font-mono text-base">
-                        Þú skrifaðir: <span>{renderDiff(displayName, compound.name)}</span>
+                        Þitt nafn: <span>{renderDiff(displayName, compound.name)}</span>
                       </p>
                       <p className="font-mono text-base">
                         Rétt: <span className="text-green-700">{compound.name}</span>
@@ -426,30 +436,42 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           </button>
           {rulesOpen && (
             <ul className="space-y-1 px-3 pb-3 text-warm-700">
+              {/* No compound here is one the level asks for (`rules-panel.test.tsx`). */}
               <li>
-                <strong>Jónaefni:</strong> Málmur + málmleysingi-íð (NaCl = Natríumklóríð)
+                <strong>Einfalt jónaefni:</strong> málmur + málmleysingi með endingunni -íð. Dæmi:
+                Na₂S er natríumsúlfíð.
               </li>
               <li>
-                <strong>Sameindaefni:</strong> Forskeyti + frumefni-íð (CO₂ = Koldíoxíð)
-              </li>
-              <li>
-                <strong>Breytileg hleðsla:</strong> Málmur(tala) + -íð (Fe₂O₃ = Járn(III)oxíð)
+                <strong>Breytileg hleðsla:</strong> málmur + rómversk tala í sviga + málmleysingi
+                með endingunni -íð. Dæmi: FeO er járn(II)oxíð.
               </li>
               <li>
                 {/* Stig 1 and 2 teach súlfat, nítrat, karbónat and hýdroxíð; the
                     pool also holds these four, which the line under the formula
                     used to name before the answer (decision 38 (a)). */}
-                <strong>Fjölatóma jónir:</strong> halda föstu nafni (K₂SO₄ = Kalíumsúlfat). Einnig
-                ammóníum (NH₄⁺), fosfat (PO₄³⁻), bíkarbónat (HCO₃⁻) og díkrómat (Cr₂O₇²⁻).
+                <strong>Fjölatóma jón</strong> heldur föstu nafni sínu. Dæmi: Li₂CO₃ er
+                litíumkarbónat. Aðrar jónir eru ammóníum (NH₄⁺), fosfat (PO₄³⁻), bíkarbónat (HCO₃⁻)
+                og díkrómat (Cr₂O₇²⁻).
               </li>
               <li>
-                <strong>Sýrur:</strong> tvíundarsýra = vetnis- + anjón + sýra (HCl(aq) =
-                Vetnisklóríðsýra). Oxósýra: -at → -sýra, -ít → -sýrlingur (HNO₃ = Saltpéturssýra,
-                HNO₂ = Saltpéturssýrlingur).
+                <strong>Sameindaefni:</strong> forskeyti + fyrra frumefni + forskeyti + seinna
+                frumefni með endingunni -íð. Mónó- er sleppt fremst. Dæmi: NO₂ er niturdíoxíð.
+                Forskeytin eru mónó (1), dí (2), trí (3), tetra (4), penta (5), hexa (6), hepta (7),
+                okta (8), nóna (9) og deka (10).
               </li>
               <li>
-                <strong>Hýdröt:</strong> nafn efnisins + forskeyti og „hýdrat“ sem sér orð
-                (CuSO₄·5H₂O = Kopar(II)súlfat pentahýdrat).
+                <strong>Tvíundarsýra</strong> er vetni og eitt annað frumefni, leyst í vatni:
+                vetnis- + nafn neikvæðu jónarinnar (anjónarinnar) + sýra. Dæmi: HI(aq) er
+                vetnisjoðíðsýra, og (aq) merkir að efnið er leyst í vatni.
+              </li>
+              <li>
+                <strong>Oxósýra</strong> er úr vetni og fjölatóma jón með súrefni. Í stað -at kemur
+                -sýra og í stað -ít kemur -sýrlingur. Dæmi: ClO₃⁻ er klórat og HClO₃ er klórsýra.
+                Sýrur með nitri taka stofninn saltpéturs-.
+              </li>
+              <li>
+                <strong>Hýdrat</strong> er salt sem hefur vatn í kristöllunum: nafn saltsins og svo
+                forskeyti + hýdrat sem sér orð. Dæmi: BaCl₂·2H₂O er baríumklóríð díhýdrat.
               </li>
             </ul>
           )}

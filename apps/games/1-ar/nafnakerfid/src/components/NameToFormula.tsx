@@ -201,11 +201,9 @@ export function NameToFormula({ onComplete, onBack }: Props) {
               <div className="text-center">
                 <p className="text-sm font-bold text-warm-700">Hver er formúlan?</p>
                 <p className="text-2xl font-bold text-warm-800 sm:text-3xl">{item.compound.name}</p>
-                <p
-                  className="mt-2 min-h-[2rem] font-mono text-2xl text-warm-800"
-                  aria-label={built ? `Formúlan þín: ${built}` : 'Formúlan þín er tóm'}
-                >
-                  {built || '?'}
+                <p className="mt-2 flex min-h-[2rem] items-baseline justify-center gap-2">
+                  <span className="text-sm text-warm-600">Formúlan þín:</span>
+                  <span className="font-mono text-2xl text-warm-800">{built || '?'}</span>
                 </p>
                 {/* Kept in place before both ions are picked, so the controls
                     under it do not move at the second pick. */}

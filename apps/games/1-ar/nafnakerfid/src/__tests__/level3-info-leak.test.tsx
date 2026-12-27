@@ -53,9 +53,9 @@ describe('the line under the formula, before the answer', () => {
   });
 
   it('moved what it said on the items that leaked to after the answer', () => {
-    expect(byFormula('Co(NO₃)₂').why).toBe('Kóbalt +2');
-    expect(byFormula('NH₄Cl').why).toBe('Ammóníum (NH₄⁺) + Klóríð');
-    expect(byFormula('Fe(NO₃)₃').why).toBe('Járn +3, þrjú nítrat');
+    expect(byFormula('Co(NO₃)₂').why).toContain('Co²⁺');
+    expect(byFormula('NH₄Cl').why).toContain('NH₄⁺ er fjölatóma jónin ammóníum');
+    expect(byFormula('Fe(NO₃)₃').why).toContain('Fe³⁺');
     expect(byFormula('Co(NO₃)₂').observable).toBeUndefined();
     expect(byFormula('NH₄Cl').observable).toBeUndefined();
   });
@@ -82,10 +82,10 @@ function play(formula: string) {
 describe('Stig 3 on screen', () => {
   it('shows the charge behind Járn(III)nítrat only once the answer is out', () => {
     const { before, first, after } = play('Fe(NO₃)₃');
-    expect(before).not.toContain('Járn +3');
+    expect(before).not.toContain('Fe³⁺');
     // A wrong first try still has a second one coming: no charge yet.
-    expect(first).not.toContain('Járn +3');
-    expect(after).toContain('Járn +3, þrjú nítrat');
+    expect(first).not.toContain('Fe³⁺');
+    expect(after).toContain('svo járnið er Fe³⁺');
   });
 
   it('shows what is observable before, and the reason after', () => {
@@ -93,7 +93,7 @@ describe('Stig 3 on screen', () => {
     expect(before).toContain('Sterkur basi');
     expect(before).not.toContain('OH⁻');
     expect(first).not.toContain('OH⁻');
-    expect(after).toContain('Hýdroxíð (OH⁻)');
+    expect(after).toContain('OH⁻ er fjölatóma jónin hýdroxíð');
   });
 
   it('shows Fe₃O₄’s mixture of charges before the answer', () => {

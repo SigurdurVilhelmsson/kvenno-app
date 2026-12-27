@@ -73,6 +73,14 @@ const TYPE_COLORS: Record<string, { border: string; text: string; light: string 
   orange: { border: 'border-orange-400', text: 'text-orange-800', light: 'bg-orange-50' },
 };
 
+/** The kinds as the card under the step names them, the same words as in Stig 1. */
+const RULE_LABELS: Record<CompoundType, string> = {
+  'ionic-simple': 'Einfalt jónaefni',
+  'ionic-variable': 'Breytileg hleðsla',
+  'ionic-polyatomic': 'Fjölatóma jón',
+  molecular: 'Sameindaefni',
+};
+
 const TYPE_OPTIONS = (Object.keys(typeNames) as CompoundType[]).map((type) => ({
   id: type,
   label: typeNames[type].name,
@@ -294,25 +302,23 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               Hvernig er nafnið byggt upp?
             </h2>
             <div className={`${colors.light} border-2 ${colors.border} rounded-xl p-4 phone:p-3`}>
-              <p className="mb-3 text-warm-700 phone:mb-2">{challenge.steps.identifyType}</p>
+              <p className="mb-3 text-warm-700 phone:mb-2">
+                <strong>Reglan:</strong> {TYPE_PATTERNS[challenge.type]}
+              </p>
               <div className="space-y-2 rounded-lg bg-white p-4 phone:p-3">
-                {support === 'none' ? (
-                  <div className="text-warm-700">
-                    <div className="mb-1 font-bold">Mynstrið fyrir þessa tegund:</div>
-                    <div>{TYPE_PATTERNS[challenge.type]}</div>
-                  </div>
-                ) : (
+                {support !== 'none' &&
                   challenge.steps.nameParts.map((part, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
+                    <div key={idx} data-worked-part className="flex items-center gap-2">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-warm-200 text-sm font-bold">
                         {idx + 1}
                       </span>
                       <span>{fadePart(part, support)}</span>
                     </div>
-                  ))
-                )}
-                <p className="mt-2 border-t pt-2 font-bold text-warm-700">
-                  Byggðu nafnið upp eftir reglunni.
+                  ))}
+                <p
+                  className={`font-bold text-warm-700 ${support === 'none' ? '' : 'mt-2 border-t border-warm-200 pt-2'}`}
+                >
+                  Settu nafnið saman í huganum. Þú skrifar það í næsta skrefi.
                 </p>
               </div>
             </div>
@@ -320,9 +326,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             {challenge.type === 'molecular' && (
               <div className="rounded-xl bg-orange-50 p-4 phone:p-3">
                 <div className="mb-2 font-bold text-orange-800">Grísk forskeyti:</div>
-                <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                  {greekPrefixes.slice(0, 8).map((p) => (
-                    <div key={p.count} className="rounded bg-white p-2 text-center">
+                <div className="grid grid-cols-3 gap-2 text-sm sm:grid-cols-4">
+                  {greekPrefixes.map((p) => (
+                    <div
+                      key={p.count}
+                      className="whitespace-nowrap rounded bg-white px-1 py-2 text-center"
+                    >
                       <span className="font-bold">{p.count}</span> = {p.prefix.replace('-', '')}
                     </div>
                   ))}
@@ -341,12 +350,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     );
   } else {
     // The reason under the verdict; the panel prints `Rétt!` or `Rangt` itself.
+    const built = `Svona er nafnið sett saman: ${challenge.steps.builtFrom}.`;
     const explanation = run.isRight
       ? misspelt
-        ? `Skrifaðu það samt með íslensku stöfunum: ${challenge.correctName}. ${challenge.steps.finalName}`
-        : challenge.steps.finalName
+        ? `Skrifaðu það samt með íslensku stöfunum: ${challenge.correctName}. ${built}`
+        : built
       : run.showAnswer
-        ? `Rétt nafn: ${challenge.correctName}. ${challenge.steps.finalName}`
+        ? `Rétt nafn: ${challenge.correctName}. ${built}`
         : nameSlip(challenge, userAnswer);
     frame = (
       <PracticeFrame
@@ -354,12 +364,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         answered={answered}
         retries={retries}
         retryFocus={() => inputRef.current}
-        prompt={
-          <>
-            {formula}
-            <p className="mt-2 text-center text-sm text-warm-600">{challenge.steps.identifyType}</p>
-          </>
-        }
+        prompt={formula}
         control={
           <div className="space-y-3">
             <label
@@ -398,7 +403,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 tabIndex={-1}
                 className="rounded-xl border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none"
               >
-                {challenge.hint}
+                <span className="font-semibold">Vísbending:</span> {challenge.hint}
               </p>
             )}
           </div>
@@ -451,24 +456,16 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
         {/* The four patterns, kept under the buttons so the step comes first. */}
         <div className="mt-4 rounded-xl bg-white/70 p-3 phone:mt-3">
-          <h2 className="mb-2 text-sm font-semibold text-warm-700">Flýtileiðbeiningar:</h2>
-          <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
-            <div className="rounded border border-blue-200 bg-blue-50 p-2">
-              <div className="font-bold text-blue-700">Jónaefni</div>
-              <div className="text-blue-700">málmur + -íð</div>
-            </div>
-            <div className="rounded border border-purple-200 bg-purple-50 p-2">
-              <div className="font-bold text-purple-700">Breytileg</div>
-              <div className="text-purple-700">málmur(X) + -íð</div>
-            </div>
-            <div className="rounded border border-teal-200 bg-teal-50 p-2">
-              <div className="font-bold text-teal-700">Fjölatóma</div>
-              <div className="text-teal-700">málmur + jón</div>
-            </div>
-            <div className="rounded border border-orange-200 bg-orange-50 p-2">
-              <div className="font-bold text-orange-700">Sameindaefni</div>
-              <div className="text-orange-700">forskeyti + -íð</div>
-            </div>
+          <h2 className="mb-2 text-sm font-semibold text-warm-700">Nafnareglur:</h2>
+          <div className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+            {(Object.keys(TYPE_PATTERNS) as CompoundType[]).map((type) => {
+              const { border, light, text } = TYPE_COLORS[typeNames[type].color];
+              return (
+                <div key={type} className={`rounded border p-2 ${border} ${light} ${text}`}>
+                  <span className="font-bold">{RULE_LABELS[type]}:</span> {TYPE_PATTERNS[type]}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

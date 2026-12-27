@@ -381,7 +381,7 @@ describe('Stig 2', () => {
     toName(view);
     press(view.getByRole('button', { name: 'Vísbending' }));
     const hint = view.getByRole('note');
-    expect(hint.textContent).toMatch(/K er málmur í flokki 1/);
+    expect(hint.textContent).toMatch(/^Vísbending: K er kalíum/);
     expect(focused()).toBe(hint);
     expect(view.queryByRole('button', { name: 'Vísbending' })).toBeNull();
 

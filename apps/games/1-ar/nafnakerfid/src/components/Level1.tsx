@@ -10,7 +10,6 @@ import {
 } from '@shared/components';
 import { shuffleArray, useArmedAfter, useIsWide, useItemTop, useScreenTop } from '@shared/utils';
 
-import { Choices, type Choice } from './Choices';
 import {
   MISCONCEPTIONS,
   namingRules,
@@ -20,6 +19,7 @@ import {
   type WarmupQuestion,
 } from '../data/rules';
 import { dropEarlyClicks } from '../utils/dropEarlyClicks';
+import { Choices, type Choice } from './Choices';
 
 export { quizQuestions } from '../data/rules';
 
@@ -281,21 +281,21 @@ export function Level1({ onComplete, onBack }: Level1Props) {
     const { element } = item;
     right = element.isMetal ? 'metal' : 'nonmetal';
     options = METAL_OPTIONS;
-    explanation = run.isRight
-      ? element.hint
-      : `${element.name} er ${element.isMetal ? 'málmur' : 'málmleysingi'}. ${element.hint}`;
+    explanation = `${element.name} er ${element.isMetal ? 'málmur' : 'málmleysingi'}. ${element.hint}`;
   } else {
     const { question } = item;
     right = question.options[question.correctIndex];
     options = item.options.map((option) => ({ id: option, label: option }));
     explanation = run.isRight
-      ? question.hints.solution
+      ? question.solution
       : run.showAnswer
-        ? `Rétt svar: ${right}. ${question.hints.solution}`
+        ? `Rétt svar: ${right}. ${question.solution}`
         : picked
           ? question.reasons[picked]
           : '';
-    misconception = run.showAnswer ? MISCONCEPTIONS[question.ruleId] : undefined;
+    misconception = run.showAnswer
+      ? (question.misconception ?? MISCONCEPTIONS[question.ruleId])
+      : undefined;
   }
 
   const rule =
@@ -400,29 +400,35 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div className="rounded bg-blue-50 p-2">
                   <span className="font-bold text-blue-700">Málmar:</span> vinstra megin og í miðju
-                  (flokkar 1–12, nema vetni)
+                  (flokkar 1–12, nema vetni), og líka ál, tin og blý
                 </div>
                 <div className="rounded bg-orange-50 p-2">
                   <span className="font-bold text-orange-700">Málmleysingjar:</span> efst til hægri
-                  (flokkar 14–18, að hluta)
+                  (flokkar 14–18, að hluta), og vetni
                 </div>
               </div>
             </>
           ) : (
             <>
-              <h2 className="mb-2 text-sm font-semibold text-warm-700">Minnisblað:</h2>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <div className="rounded bg-blue-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-blue-700">Jónaefni:</span> málmur + -íð
+              {/* Which rule goes with which kind, never a rule's own ending: that is
+                  the first question. */}
+              <h2 className="mb-2 text-sm font-semibold text-warm-700">Nafnareglur:</h2>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="rounded bg-blue-50 px-2 py-1.5 sm:p-2">
+                  <span className="font-bold text-blue-700">Einfalt jónaefni:</span> nafn málmsins,
+                  svo málmleysinginn með nýrri endingu
                 </div>
-                <div className="rounded bg-purple-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-purple-700">Breytileg:</span> rómverskar tölur
+                <div className="rounded bg-purple-50 px-2 py-1.5 sm:p-2">
+                  <span className="font-bold text-purple-700">Breytileg hleðsla:</span> rómversk
+                  tala í sviga á eftir málminum
                 </div>
-                <div className="rounded bg-teal-50 px-1 py-2 sm:p-2">
-                  <span className="font-bold text-teal-700">Fjölatóma:</span> sérstök nöfn
+                <div className="rounded bg-teal-50 px-2 py-1.5 sm:p-2">
+                  <span className="font-bold text-teal-700">Fjölatóma jón:</span> heldur föstu nafni
+                  sínu
                 </div>
-                <div className="rounded bg-orange-50 px-1 py-2 sm:p-2">
+                <div className="rounded bg-orange-50 px-2 py-1.5 sm:p-2">
                   <span className="font-bold text-orange-700">Sameindaefni:</span> grísk forskeyti
+                  telja atómin
                 </div>
               </div>
             </>

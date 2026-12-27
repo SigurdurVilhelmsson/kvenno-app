@@ -47,7 +47,9 @@ function build(parts: string[]) {
   const early = view.queryByText('Þú varst nálægt:') !== null;
   fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
   fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-  const line = view.getByText('Þú skrifaðir:', { exact: false });
+  const line = within(view.getByText('Þú varst nálægt:').parentElement!).getByText('Þitt nafn:', {
+    exact: false,
+  });
   const red = Array.from(line.querySelectorAll('span.text-red-700'))
     .map((s) => s.textContent)
     .join('');
