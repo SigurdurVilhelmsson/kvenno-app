@@ -163,7 +163,7 @@ describe('Æfingahamur', () => {
     const level3 = getQuestionsForLevel(3);
     expect(level3).toHaveLength(4);
 
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
     settle();
 
     // 1: right with every hint open, the last among them. Does not count.

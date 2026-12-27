@@ -381,6 +381,7 @@ Plan file: `mighty-mixing-puffin.md` — the April 2026 restructure, phases 1 th
 - ✅ pH Titration `TitrationCurve` responsive — ResizeObserver in `TitrationCurve.tsx`, shrinks to container width
 - ✅ Organic L2 branched molecules — 3 new entries (2-metýlprópan, 2-metýlbútan, 3-metýlpentan) with explicit positions via extended `organicConverter.ts`; drag-drop auto-disables when branched
 - ✅ Buffer L2/L3 `BufferCapacityVisualization` — wired into completion explanation screens in both levels
+  (merged with the two flasks into one panel, `BufferTest`, 2026-12-27)
 
 **Three.js code-split (Aug 2026):** VSEPR, Lewis, and IMF now load ~380–400 KB up front instead
 of ~2.9 MB. See the drei follow-up below for the deferred payload's final size.
@@ -556,8 +557,8 @@ shared parts in `packages/shared/components/Practice/` build them:
 - **What means what** (clarity review, Siggi, 2026-12-26): the standard has one table for the cards,
   the colours of particles and quantities, and how things are written (`2H₂O`, no space), and five
   questions to ask of every screen before it ships. `InfoBox` is the box on an explanation page:
-  plain, blue `Mundu` or amber `Athugaðu`, and no other colour. The menus follow it; the games'
-  insides are brought to it one at a time (`docs/REVIEW-QUEUE.md` C84 names those done).
+  plain, blue `Mundu` or amber `Athugaðu`, and no other colour. All 26 games were brought to it
+  (`docs/REVIEW-QUEUE.md` C84). A menu starts over through `MenuReset`, which asks first.
   `MenuCard extra` draws the mark `Ítarefni` (`ExtraMark`; the word is `EXTRA_LABEL`, one constant)
   on a section the course does not teach, and `ExtraMark` stands beside the heading of such an item
   inside a section. A marked card counts as any other. Marked items inside a counted section are
@@ -788,6 +789,14 @@ games were migrated; the design's Outcome section has the before→after per gam
   A path step `{ query: '?sett=titrun' }` loads the game again with that query string, for a
   screen opened by its address, and a loop whose steps leave the screen part-way through an item
   says `midItem`, which holds arrival to the prompt being on screen (2026-12-22).
+- **Every control changes something a student can see** (2026-12-27).
+  `node scripts/controls-respond.mjs [--game <year>/<game>]` opens every recorded screen on a
+  laptop, presses each control once and fails on one that changes no word and next to nothing in the
+  picture, as Lögmál Hess's `Sýna saman` did. CI's `controls` job runs it as a gate, on the games
+  the PR touches (`scripts/touched-games.sh`). A button with nothing to do yet is `disabled`, or
+  `aria-disabled` where pressing it would take the focus away; a chosen option says so with
+  `aria-pressed` or `aria-checked`. A control with a reason to change nothing goes in `ALLOWED`
+  with the reason.
 - **Desktop must not move.** `scripts/desktop-compare.mjs --base <base dist> --head dist` serves
   both builds and replays every recorded state and loop at 1280×800: geometry and full-page PNGs
   must be identical (a pixel off by at most 16/255 in every channel is anti-aliasing, noted and

@@ -323,7 +323,7 @@ function Kanna() {
           value={added}
           onChange={(e) => setAdded(Number(e.target.value))}
           aria-valuetext={`${printDecimal(added)} kJ`}
-          className="w-full accent-kvenno-orange pointer-coarse:h-11"
+          className="w-full accent-kvenno-orange-600 pointer-coarse:h-11"
         />
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">

@@ -363,7 +363,7 @@ export const items: LabItem[] = [
       },
       {
         id: 'jonir',
-        text: `H⁺- og Cl⁻-jónir, því ${ACID} jónast að fullu í vatni`,
+        text: `H⁺- og Cl⁻-jónir, því ${ACID} klofnar að fullu í vatni`,
         correct: true,
       },
       {
@@ -373,7 +373,7 @@ export const items: LabItem[] = [
         look: 'Sýra klofnar ekki í frumefnin sín í vatni. Hvað einkennir allar súrar lausnir?',
       },
     ],
-    answer: `${ACID} er sterk sýra og jónast að fullu í vatni, svo í lausninni eru H⁺- og Cl⁻-jónir og nær engar ${ACID}-sameindir. M stendur fyrir mól í hverjum lítra: í ${ACID_M} M saltsýru eru ${ACID_M} mól af H⁺ og ${ACID_M} mól af Cl⁻ í hverjum lítra.`,
+    answer: `${ACID} er sterk sýra og klofnar að fullu í vatni, svo í lausninni eru H⁺- og Cl⁻-jónir og nær engar ${ACID}-sameindir. M stendur fyrir mól í hverjum lítra: í ${ACID_M} M saltsýru eru ${ACID_M} mól af H⁺ og ${ACID_M} mól af Cl⁻ í hverjum lítra.`,
   },
   {
     id: 'thynning',
@@ -645,7 +645,7 @@ export const TARGETS = {
         text: 'Það vantar styrk þynntu sýrunnar í útreikninginn.',
       },
     ],
-    general: 'Mólin af HCl eru jafnmörg fyrir og eftir þynninguna: M₁V₁ = M₂V₂. Leystu fyrir V₁.',
+    general: 'Mólin af HCl eru jafnmörg fyrir og eftir þynninguna: M₁V₁ = M₂V₂. Einangraðu V₁.',
   },
 } satisfies Record<string, Target>;
 

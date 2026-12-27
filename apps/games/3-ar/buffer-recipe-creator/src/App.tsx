@@ -244,7 +244,7 @@ function App() {
                 <MenuCard
                   tone={1}
                   icon="⚖️"
-                  title="Stig 1: Hugmyndafræði"
+                  title="Stig 1: Hugmyndin"
                   subtitle="Hlutfall sýru og basa ræður pH"
                   description="Bættu sýru og basa í lausn þar til pH er rétt, án þess að reikna. Prófaðu svo hvað stuðpúðinn þinn þolir."
                   result={resultOf('level1')}

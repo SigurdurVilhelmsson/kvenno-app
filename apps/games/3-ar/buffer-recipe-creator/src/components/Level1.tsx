@@ -17,7 +17,7 @@ import {
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data';
 import { BufferTest } from './BufferTest';
 
-const TITLE = 'Stig 1: Hugmyndafræði';
+const TITLE = 'Stig 1: Hugmyndin';
 
 /** Maximum molecules per species in the mixer. */
 const MAX_MOLECULES = 30;

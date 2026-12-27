@@ -79,6 +79,9 @@ const REPLACED: { pattern: RegExp; use: string }[] = [
   { pattern: /Athuga (svar|svör|svarið|efnin|jöfnuna|spá)/, use: 'Athuga' },
   { pattern: /Staðfesta/, use: 'Athuga' },
   { pattern: /Senda inn/, use: 'Athuga' },
+  // A phone has no click.
+  { pattern: /[Ss]melltu/, use: 'Ýttu á' },
+  { pattern: /[⁺⁻] jón/, use: 'a hyphen: H⁺-jónir' },
   {
     pattern:
       /Næsta (spurning|efnajafna|jafna|lýsing|dæmi|verkefni|þraut|atriði|sameind|efni|hvarf|mæling)/,

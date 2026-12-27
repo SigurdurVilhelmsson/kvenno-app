@@ -29,7 +29,7 @@ export const LEVELS: {
   {
     level: 3,
     icon: '⚖️',
-    title: 'Stig 3: Samanburður',
+    title: 'Stig 3: Fleiri lögmál',
     subtitle: 'Sameinaða gaslögmálið og lögmál Avogadros',
     description:
       'Fleiri stærðir breytast í einu eða gasi er bætt við. Þú velur fyrst lögmálið og reiknar svo.',
