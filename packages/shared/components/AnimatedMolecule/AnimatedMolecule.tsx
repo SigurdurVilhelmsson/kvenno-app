@@ -58,6 +58,12 @@ export function fontBoostFor(renderedWidth: number, naturalWidth: number): numbe
   return Math.min(naturalWidth / renderedWidth, MAX_FONT_BOOST);
 }
 
+/** From the outermost atom's edge to the middle of the dipole arrow beside the molecule. */
+const DIPOLE_GAP = 18;
+
+/** Half of the arrow's width across: its crossbar and stroke. */
+const DIPOLE_HALF_WIDTH = 9;
+
 /** Smallest rendered size, in CSS px, for the numbering and charge text beside the atoms. */
 export const MIN_LABEL_PX = 12;
 
@@ -299,11 +305,26 @@ export function AnimatedMolecule({
       molecule.dipoleMoment?.magnitude
     );
 
+    // The arrow stands beside the molecule: to its right when it points up or down, below it when
+    // it points sideways. Through the middle it lay under the atoms, so that only its two ends
+    // showed and it read as part of a bond.
+    const vertical = dipoleDirection === 'up' || dipoleDirection === 'down';
+    const edges = atomsWithIds.flatMap((atom) => {
+      const p = atomPositions.get(atom.id);
+      if (!p) return [];
+      const scale = depthInfo.get(atom.id)?.scale ?? 1;
+      return (vertical ? p.x : p.y) + drawRadius * getElementVisual(atom.symbol).radius * scale;
+    });
+    const across = Math.min(
+      Math.max(...edges) + DIPOLE_GAP,
+      (vertical ? width : height) - DIPOLE_HALF_WIDTH
+    );
+
     return {
       direction: dipoleDirection,
       magnitude: molecule.dipoleMoment?.magnitude,
       length: dipoleLength,
-      center: { x: width / 2, y: height / 2 },
+      center: vertical ? { x: across, y: height / 2 } : { x: width / 2, y: across },
     };
   }, [
     showDipoleMoment,
@@ -311,6 +332,8 @@ export function AnimatedMolecule({
     molecule.isPolar,
     atomsWithIds,
     atomPositions,
+    depthInfo,
+    drawRadius,
     width,
     height,
   ]);

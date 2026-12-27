@@ -20,7 +20,7 @@ const FORCE_IN_SENTENCE: Record<ForceId, string> = {
 const BROKEN_RULE: Record<Exclude<ForceId, 'london'>, string> = {
   dipole:
     'Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar. Skautuð tengi gera sameind skautaða nema lögun hennar jafni þau út.',
-  hydrogen: 'Vetnistengi krefjast H sem er tengt beint við F, O eða N.',
+  hydrogen: 'Vetnistengi krefjast H sem er bundið beint við N, O eða F.',
 };
 
 /**

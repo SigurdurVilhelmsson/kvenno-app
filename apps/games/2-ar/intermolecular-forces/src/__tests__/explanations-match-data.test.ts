@@ -8,12 +8,12 @@ import { problems } from '../components/Level2';
  * "þrátt fyrir lægsta mólmassa", beside ethane at 30 g/mol against methanol's 32, so a
  * student checking the table found the explanation contradicting it.
  *
- * Every sentence claiming a compound has the lowest or highest molar mass is checked against
- * the compounds in its problem. The compound is the sentence's subject, its first word, by
- * name or formula.
+ * Every sentence claiming a compound has the lowest or highest molar mass, or the lightest or
+ * heaviest molecule, is checked against the compounds in its problem. The compound is the
+ * sentence's subject, its first word, by name or formula.
  */
 
-const CLAIM = /\b(lægst|hæst)\S* mólmass/;
+const CLAIM = /(lægst|hæst)\S* mólmass|sameindin sé (léttust|þyngst)/;
 
 describe('Stig 2 explanations', () => {
   const claims = problems.flatMap((problem) =>
@@ -24,7 +24,7 @@ describe('Stig 2 explanations', () => {
   );
 
   it('finds the claims it checks', () => {
-    // Problem 7 says NH₃ boils highest despite the lowest molar mass, which is true.
+    // Problem 7 says NH₃ boils highest though its molecule is the lightest, which is true.
     expect(claims.length).toBeGreaterThan(0);
   });
 
@@ -36,8 +36,9 @@ describe('Stig 2 explanations', () => {
       expect(compound, `subject "${subject}" is one of the problem's compounds`).toBeDefined();
 
       const masses = problem.compounds.map((c) => c.molarMass);
-      const extreme =
-        CLAIM.exec(sentence)![1] === 'lægst' ? Math.min(...masses) : Math.max(...masses);
+      const [, molarMass, molecule] = CLAIM.exec(sentence)!;
+      const least = molarMass === 'lægst' || molecule === 'léttust';
+      const extreme = least ? Math.min(...masses) : Math.max(...masses);
       expect(compound!.molarMass).toBe(extreme);
     }
   );

@@ -113,7 +113,8 @@ export interface LoopCheck {
    * The element whose text names the item, where the prompt's own text changes at
    * the commit: a prediction whose set-up picture, inside the prompt, shows what
    * happened once it is revealed (Millisameindakraftar's Kanna). The anti-skip
-   * check then compares this element's text alone, before and after.
+   * check then compares this element's text alone, before and after. Also where two
+   * items in a row are asked in the same words.
    */
   signature?: LocatorSpec;
   /**
@@ -10065,17 +10066,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ css: '[data-level-card="1"]' }, { wait: 300 }],
     },
     {
-      name: 'Stig 1 — samanburður krafta',
-      steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Bera saman'] }],
-    },
-    {
-      name: 'Stig 1 — valinn kraftur',
-      steps: [
-        { css: '[data-level-card="1"]' },
-        { css: '[aria-label="Veldu krafttegund"] button:nth-child(2)' },
-      ],
-    },
-    {
       name: 'Stig 1 — spurning',
       steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
     },
@@ -10243,6 +10233,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
           next: { role: 'button', name: 'Næsta' },
         },
+        // The first two problems ask in the same words, so the table of compounds tells them apart.
+        signature: { css: 'table' },
         // Not the 548 px phone: four of the ten problems (a long formula, or four compounds)
         // leave Athuga under the screen there. Every problem fits 360 by 640.
         viewports: ['android', 'iphone', 'landscape'],
@@ -10290,7 +10282,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 3 — rétt svar og dýpri skilningur',
       steps: [
         { css: '[data-level-card="3"]' },
-        { clickRole: ['radio', 'Etanól hefur O-H hóp sem myndar vetnistengi'] },
+        { clickRole: ['radio', 'Etanól hefur OH-hóp sem myndar vetnistengi'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],

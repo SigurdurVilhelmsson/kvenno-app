@@ -5,6 +5,7 @@ import {
   AnimatedMolecule,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PhoneDisclosure,
   PracticeActions,
@@ -26,18 +27,21 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { FORCES } from '../data/forces';
 import { imfToMolecule } from '../utils/imfConverter';
 import { forceSlipLines, listForces, type ForceId } from '../utils/slips';
-import { ForceStrengthAnimation } from './ForceStrengthAnimation';
+import { ForcePicture, ForceRanges } from './ForcePictures';
 
 // The mistake behind a settled wrong answer, by kind.
 const MISCONCEPTIONS = {
   polar:
-    'Skautaðar sameindir hafa bæði London-krafta OG tvískauts-tvískauts krafta. Mundu: London er ALLTAF til staðar!',
+    'London-kraftar verka á milli allra sameinda. Í skautaðri sameind bætast tvískauts-tvískauts kraftar við þá en koma ekki í staðinn.',
   nonpolar:
-    'Óskautaðar sameindir hafa AÐEINS London-krafta. Samhverf sameind (eins og CO₂, CCl₄) getur haft skautuð tengi en samt verið óskautuð í heild.',
-  hbond:
-    'Vetnistengi krefst þess að H sé bundið við F, O, eða N. Ef H er bundið við C eða Cl, þá eru engin vetnistengi.',
+    'Óskautaðar sameindir hafa aðeins London-krafta. Samhverf sameind, eins og BF₃, getur haft skautuð tengi en samt verið óskautuð í heild.',
+  hydrogenTicked:
+    'Það nægir ekki að sameindin hafi vetnisatóm. H þarf að vera bundið við N, O eða F. H sem er bundið við C eða Cl myndar ekki vetnistengi.',
+  hydrogenMissed:
+    'Vetnistengi gleymist oft þegar sameindin er líka skautuð. Þar sem H er bundið við N, O eða F verka allir þrír kraftarnir.',
 };
 
 interface Level1Props {
@@ -48,41 +52,6 @@ interface Level1Props {
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
-
-interface IMFType {
-  id: ForceId;
-  name: string;
-  description: string;
-  strength: string;
-  examples: string[];
-}
-
-const IMF_TYPES: IMFType[] = [
-  {
-    id: 'london',
-    name: 'London-dreifikraftar',
-    description:
-      'Aðdráttur milli tímabundinna tvískauta. Til staðar í öllum sameindum. Oftast veikastir, en þeir vaxa með stærð sameindar og geta í stórum sameindum orðið sterkari en hinir kraftarnir.',
-    strength: 'Veikastur',
-    examples: ['CH₄', 'Ar', 'CO₂', 'CCl₄', 'I₂'],
-  },
-  {
-    id: 'dipole',
-    name: 'Tvískauts-tvískauts kraftar',
-    description:
-      'Aðdráttarkraftar milli skautaðra sameinda þar sem δ+ hluti einnar sameindar laðar að δ− hluta annarrar.',
-    strength: 'Meðal',
-    examples: ['HCl', 'SO₂', 'CHCl₃', 'H₂S'],
-  },
-  {
-    id: 'hydrogen',
-    name: 'Vetnistengi',
-    description:
-      'Sérstaklega sterkur tvískauts-tvískauts kraftur þegar H er bundið við F, O, eða N. Almennt sterkastur millisameindakraftanna.',
-    strength: 'Sterkastur',
-    examples: ['H₂O', 'NH₃', 'HF', 'CH₃OH', 'DNA'],
-  },
-];
 
 interface AtomVisualization {
   symbol: string;
@@ -105,7 +74,6 @@ interface BondVisualization {
   from: string; // position
   to: string; // position
   type: 'single' | 'double' | 'triple';
-  polar?: boolean;
 }
 
 // No stored dipole: the arrow is derived from the δ+ and δ− atoms as drawn (imfConverter).
@@ -122,9 +90,13 @@ interface Molecule {
   structure?: string;
   isPolar: boolean;
   hasHBond: boolean;
+  /** What the hydrogen is bonded to, where there is one. */
+  hydrogenOn?: string;
   molarMass: number;
   correctIMFs: ForceId[];
   explanation: string;
+  /** What the drawing leaves out. */
+  note?: string;
   visualization?: MoleculeVisualization;
 }
 
@@ -135,10 +107,11 @@ export const molecules: Molecule[] = [
     name: 'Vatn',
     isPolar: true,
     hasHBond: true,
+    hydrogenOn: 'O',
     molarMass: 18,
     correctIMFs: ['london', 'dipole', 'hydrogen'],
     explanation:
-      'Vatn hefur alla þrjá krafta: London (alltaf), tvískauts-tvískauts (skautuð), og vetnistengi (O-H tengi).',
+      'Allir þrír kraftarnir verka: London-kraftar eins og alltaf, tvískauts-tvískauts kraftar því að sameindin er skautuð og vetnistengi því að H er bundið við O.',
     visualization: {
       atoms: [
         { symbol: 'O', partialCharge: 'negative', position: 'center', size: 'large', color: 'red' },
@@ -158,8 +131,8 @@ export const molecules: Molecule[] = [
         },
       ],
       bonds: [
-        { from: 'center', to: 'top-left', type: 'single', polar: true },
-        { from: 'center', to: 'top-right', type: 'single', polar: true },
+        { from: 'center', to: 'top-left', type: 'single' },
+        { from: 'center', to: 'top-right', type: 'single' },
       ],
       shape: 'bent',
     },
@@ -170,9 +143,11 @@ export const molecules: Molecule[] = [
     name: 'Metan',
     isPolar: false,
     hasHBond: false,
+    hydrogenOn: 'C',
     molarMass: 16,
     correctIMFs: ['london'],
-    explanation: 'Metan er óskautuð sameind svo hún hefur aðeins London-krafta.',
+    explanation:
+      'Metan er óskautuð sameind og H er bundið við C. Þess vegna verka aðeins London-kraftar.',
     visualization: {
       atoms: [
         { symbol: 'C', partialCharge: 'none', position: 'center', size: 'medium', color: 'gray' },
@@ -196,10 +171,11 @@ export const molecules: Molecule[] = [
     name: 'Vetnisklóríð',
     isPolar: true,
     hasHBond: false,
+    hydrogenOn: 'Cl',
     molarMass: 36.5,
     correctIMFs: ['london', 'dipole'],
     explanation:
-      'HCl er skautuð (Cl er rafneikvæðara) en H er ekki bundið við F, O, eða N — engin vetnistengi.',
+      'HCl er skautuð sameind, því að Cl er rafneikvæðara en H. H er ekki bundið við N, O eða F, svo að engin vetnistengi myndast.',
     visualization: {
       atoms: [
         { symbol: 'H', partialCharge: 'positive', position: 'left', size: 'small', color: 'white' },
@@ -211,7 +187,7 @@ export const molecules: Molecule[] = [
           color: 'green',
         },
       ],
-      bonds: [{ from: 'left', to: 'right', type: 'single', polar: true }],
+      bonds: [{ from: 'left', to: 'right', type: 'single' }],
       shape: 'diatomic',
     },
   },
@@ -221,10 +197,11 @@ export const molecules: Molecule[] = [
     name: 'Ammóníak',
     isPolar: true,
     hasHBond: true,
+    hydrogenOn: 'N',
     molarMass: 17,
     correctIMFs: ['london', 'dipole', 'hydrogen'],
     explanation:
-      'Ammóníak hefur N-H tengi sem geta myndað vetnistengi, auk þess að vera skautuð sameind.',
+      'Ammóníak er skautuð sameind og H er bundið við N. Vetnistengi bætast því við London-krafta og tvískauts-tvískauts krafta.',
     visualization: {
       atoms: [
         {
@@ -257,9 +234,9 @@ export const molecules: Molecule[] = [
         },
       ],
       bonds: [
-        { from: 'center', to: 'bottom-left', type: 'single', polar: true },
-        { from: 'center', to: 'bottom', type: 'single', polar: true },
-        { from: 'center', to: 'bottom-right', type: 'single', polar: true },
+        { from: 'center', to: 'bottom-left', type: 'single' },
+        { from: 'center', to: 'bottom', type: 'single' },
+        { from: 'center', to: 'bottom-right', type: 'single' },
       ],
       shape: 'trigonal-pyramidal',
     },
@@ -273,7 +250,7 @@ export const molecules: Molecule[] = [
     molarMass: 44,
     correctIMFs: ['london'],
     explanation:
-      'Þó C=O tengin séu skautuð, er sameindin línuleg og óskautuð — aðeins London-kraftar.',
+      'C=O tengin eru skautuð, en sameindin er línuleg svo að þau jafna hvort annað út. Sameindin er óskautuð og hefur aðeins London-krafta.',
     visualization: {
       atoms: [
         { symbol: 'O', partialCharge: 'negative', position: 'left', size: 'medium', color: 'red' },
@@ -287,8 +264,8 @@ export const molecules: Molecule[] = [
         { symbol: 'O', partialCharge: 'negative', position: 'right', size: 'medium', color: 'red' },
       ],
       bonds: [
-        { from: 'left', to: 'center', type: 'double', polar: true },
-        { from: 'center', to: 'right', type: 'double', polar: true },
+        { from: 'left', to: 'center', type: 'double' },
+        { from: 'center', to: 'right', type: 'double' },
       ],
       shape: 'linear',
     },
@@ -299,9 +276,12 @@ export const molecules: Molecule[] = [
     name: 'Metanól',
     isPolar: true,
     hasHBond: true,
+    hydrogenOn: 'C og O',
     molarMass: 32,
     correctIMFs: ['london', 'dipole', 'hydrogen'],
-    explanation: 'Metanól hefur O-H hóp sem gerir kleift að mynda vetnistengi.',
+    explanation:
+      'Metanól er skautuð sameind og eitt H-atómið er bundið við O. Þess vegna myndast líka vetnistengi.',
+    note: 'H-atómin þrjú á C eru ekki teiknuð.',
     visualization: {
       atoms: [
         {
@@ -327,8 +307,8 @@ export const molecules: Molecule[] = [
         },
       ],
       bonds: [
-        { from: 'left', to: 'center', type: 'single', polar: true },
-        { from: 'center', to: 'top-right', type: 'single', polar: true },
+        { from: 'left', to: 'center', type: 'single' },
+        { from: 'center', to: 'top-right', type: 'single' },
       ],
       shape: 'bent',
     },
@@ -341,7 +321,8 @@ export const molecules: Molecule[] = [
     hasHBond: false,
     molarMass: 154,
     correctIMFs: ['london'],
-    explanation: 'CCl₄ er samhverfur ferflötungur — óskautuð þrátt fyrir skautuð C-Cl tengi.',
+    explanation:
+      'C-Cl tengin eru skautuð, en sameindin er samhverf svo að þau jafna hvert annað út. Sameindin er óskautuð og hefur aðeins London-krafta.',
     visualization: {
       atoms: [
         {
@@ -381,10 +362,10 @@ export const molecules: Molecule[] = [
         },
       ],
       bonds: [
-        { from: 'center', to: 'top', type: 'single', polar: true },
-        { from: 'center', to: 'bottom', type: 'single', polar: true },
-        { from: 'center', to: 'left', type: 'single', polar: true },
-        { from: 'center', to: 'right', type: 'single', polar: true },
+        { from: 'center', to: 'top', type: 'single' },
+        { from: 'center', to: 'bottom', type: 'single' },
+        { from: 'center', to: 'left', type: 'single' },
+        { from: 'center', to: 'right', type: 'single' },
       ],
       shape: 'tetrahedral',
     },
@@ -395,9 +376,11 @@ export const molecules: Molecule[] = [
     name: 'Klóróform',
     isPolar: true,
     hasHBond: false,
+    hydrogenOn: 'C',
     molarMass: 119,
     correctIMFs: ['london', 'dipole'],
-    explanation: 'Klóróform er ósamhverft og skautað, en H er bundið við C — engin vetnistengi.',
+    explanation:
+      'Klóróform er ekki samhverf sameind og því skautuð. H er bundið við C, svo að engin vetnistengi myndast.',
     visualization: {
       atoms: [
         { symbol: 'C', partialCharge: 'none', position: 'center', size: 'medium', color: 'gray' },
@@ -426,9 +409,9 @@ export const molecules: Molecule[] = [
       ],
       bonds: [
         { from: 'center', to: 'top', type: 'single' },
-        { from: 'center', to: 'bottom-left', type: 'single', polar: true },
-        { from: 'center', to: 'bottom', type: 'single', polar: true },
-        { from: 'center', to: 'bottom-right', type: 'single', polar: true },
+        { from: 'center', to: 'bottom-left', type: 'single' },
+        { from: 'center', to: 'bottom', type: 'single' },
+        { from: 'center', to: 'bottom-right', type: 'single' },
       ],
       shape: 'tetrahedral',
     },
@@ -439,9 +422,11 @@ export const molecules: Molecule[] = [
     name: 'Vetnisflúoríð',
     isPolar: true,
     hasHBond: true,
+    hydrogenOn: 'F',
     molarMass: 20,
     correctIMFs: ['london', 'dipole', 'hydrogen'],
-    explanation: 'HF hefur H-F tengi sem myndar mjög sterk vetnistengi.',
+    explanation:
+      'HF er skautuð sameind og H er bundið við F, rafneikvæðasta frumefnið. Vetnistengin eru því sterk.',
     visualization: {
       atoms: [
         { symbol: 'H', partialCharge: 'positive', position: 'left', size: 'small', color: 'white' },
@@ -453,7 +438,7 @@ export const molecules: Molecule[] = [
           color: 'yellow',
         },
       ],
-      bonds: [{ from: 'left', to: 'right', type: 'single', polar: true }],
+      bonds: [{ from: 'left', to: 'right', type: 'single' }],
       shape: 'diatomic',
     },
   },
@@ -466,7 +451,7 @@ export const molecules: Molecule[] = [
     molarMass: 254,
     correctIMFs: ['london'],
     explanation:
-      'I₂ er óskautuð tvíatóma sameind — aðeins London-kraftar. En þeir eru sterkir vegna stórs mólmassa.',
+      'I₂ er óskautuð sameind og hefur aðeins London-krafta. Þeir eru sterkir, því að sameindin er stór: joð er fast efni við stofuhita.',
     visualization: {
       atoms: [
         { symbol: 'I', partialCharge: 'none', position: 'left', size: 'large', color: 'purple' },
@@ -479,46 +464,40 @@ export const molecules: Molecule[] = [
 ];
 
 /** The section's name: on its menu card and in its bar. */
-export const LEVEL1_TITLE = 'Stig 1: Greina IMF tegundir';
+export const LEVEL1_TITLE = 'Stig 1: Greina kraftana';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
-/** The force chips of the teaching page and the reference: one hue per force, none of them the verdict's red or green. */
-const TONE: Record<ForceId, { card: string; disc: string; chip: string; icon: string }> = {
-  london: {
-    card: 'bg-purple-50 border-purple-200',
-    disc: 'bg-purple-200',
-    chip: 'bg-purple-200 text-purple-800',
-    icon: '🌫️',
-  },
-  dipole: {
-    card: 'bg-blue-50 border-blue-200',
-    disc: 'bg-blue-200',
-    chip: 'bg-blue-200 text-blue-800',
-    icon: '⚡',
-  },
-  hydrogen: {
-    card: 'bg-teal-50 border-teal-200',
-    disc: 'bg-teal-200',
-    chip: 'bg-teal-200 text-teal-900',
-    icon: '🔗',
-  },
+/** One hue for each force, none of them the verdict's red or green. */
+const TONE: Record<ForceId, { card: string; name: string }> = {
+  london: { card: 'bg-purple-50 border-purple-200', name: 'text-purple-800' },
+  dipole: { card: 'bg-blue-50 border-blue-200', name: 'text-blue-800' },
+  hydrogen: { card: 'bg-teal-50 border-teal-200', name: 'text-teal-800' },
+};
+
+/** When each force acts, as the table under the questions says it. */
+const ACTS: Record<ForceId, string> = {
+  london: 'Í öllum sameindum',
+  dipole: 'Í skautuðum sameindum',
+  hydrogen: 'H bundið við N, O eða F',
 };
 
 /** The same hint for every molecule: one that named the polarity gave the answer away. */
 const HINT =
-  'Farðu í gegnum kraftana einn í einu. London-kraftar eru alltaf til staðar. Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar: skautuð tengi gera sameindina skautaða nema lögun hennar jafni þau út. Vetnistengi krefjast H sem er tengt beint við F, O eða N.';
+  'Farðu í gegnum kraftana einn í einu. London-kraftar eru alltaf til staðar. Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar: skautuð tengi gera sameindina skautaða nema lögun hennar jafni þau út. Vetnistengi krefjast H sem er bundið beint við N, O eða F.';
 
 /**
- * The mistake a settled wrong answer made, said outside the "Af hverju?" fold. Ticking
- * hydrogen bonds for a molecule without them (H on C or Cl) is the commonest one.
+ * The mistake a settled wrong answer made, said outside the "Af hverju?" fold. A hydrogen bond
+ * ticked where none forms (H on C or Cl) and one left out are two mistakes, each with its own
+ * words: until 2026-12-26 both read as the first.
  */
 export function misconceptionFor(
   molecule: Pick<Molecule, 'isPolar' | 'hasHBond'>,
   ticked: ReadonlySet<string>
 ): string | undefined {
-  if (molecule.hasHBond !== ticked.has('hydrogen')) return MISCONCEPTIONS.hbond;
+  if (!molecule.hasHBond && ticked.has('hydrogen')) return MISCONCEPTIONS.hydrogenTicked;
+  if (molecule.hasHBond && !ticked.has('hydrogen')) return MISCONCEPTIONS.hydrogenMissed;
   if (molecule.isPolar && (!ticked.has('dipole') || !ticked.has('london'))) {
     return MISCONCEPTIONS.polar;
   }
@@ -529,6 +508,8 @@ export function misconceptionFor(
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: the three forces, then the molecules.
   const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
+  // The page opened again from a question leads back to it: `Áfram`, since nothing begins.
+  const [started, setStarted] = useState(false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(molecules.length);
   const { index, answered, done, correctCount, total } = run;
@@ -677,79 +658,87 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               decorative emoji compact (design §3). */}
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 md:p-8 mb-6 phone:p-3 phone:mb-3">
             <h2 className="text-xl sm:text-2xl font-bold text-warm-800 mb-3 phone:mb-2">
-              Hvað eru millisameindakraftar (IMF)?
+              Hvað eru millisameindakraftar?
             </h2>
-            <p className="text-warm-700 mb-3">
-              <strong>Millisameindakraftar</strong> eru aðdráttarkraftar milli sameinda sem ákvarða
-              eðliseiginleika eins og suðumark, bræðslumark og seigju. Þeir eru veikari en efnatengi
-              en afar mikilvægir fyrir hegðun efna.
+            <p className="text-warm-700 mb-2">
+              <strong>Millisameindakraftar</strong> eru aðdráttarkraftar á milli sameinda. Þeir
+              halda sameindunum saman í vökva og föstu efni. Því sterkari sem þeir eru, því hærra er
+              suðumarkið.
+            </p>
+            <p className="text-warm-700">
+              Þeir eru miklu veikari en efnatengin inni í sameindinni. Um 17 kJ þarf til að breyta
+              einu móli af fljótandi HCl í gas en um 430 kJ til að rjúfa tengin í sameindunum.
             </p>
 
-            <div className="space-y-6 mt-6 phone:space-y-3 phone:mt-3">
-              {IMF_TYPES.map((imf) => (
-                <div
-                  key={imf.id}
-                  className={`p-4 sm:p-6 phone:p-3 rounded-xl border-2 ${TONE[imf.id].card}`}
+            <h3 className="mt-6 mb-1 text-lg font-bold text-warm-800 phone:mt-4">
+              Kraftarnir þrír
+            </h3>
+            <p className="text-sm text-warm-700">
+              Á myndunum er <span className="whitespace-nowrap font-bold text-orange-700">δ+</span>{' '}
+              jákvæð hlutahleðsla,{' '}
+              <span className="whitespace-nowrap font-bold text-sky-700">δ−</span> neikvæð
+              hlutahleðsla og punktalínan krafturinn sem dregur sameindirnar saman.
+            </p>
+            <div className="mt-3 space-y-4 phone:space-y-3">
+              {FORCES.map((force) => (
+                <section
+                  key={force.id}
+                  aria-labelledby={`kraftur-${force.id}`}
+                  className={`rounded-xl border-2 p-4 phone:p-3 sm:grid sm:grid-cols-[19rem_minmax(0,1fr)] sm:items-center sm:gap-5 phone-land:block ${TONE[force.id].card}`}
                 >
-                  <div className="flex items-start gap-3 sm:gap-4">
-                    <div
-                      aria-hidden="true"
-                      className={`w-12 h-12 sm:w-16 sm:h-16 phone:w-10 phone:h-10 phone:text-lg shrink-0 rounded-full flex items-center justify-center text-xl sm:text-2xl ${TONE[imf.id].disc}`}
+                  <figure className="mb-3 rounded-lg border border-warm-200 bg-white p-2 sm:mb-0 phone-land:mb-3">
+                    <ForcePicture id={force.id} />
+                    <figcaption className="mt-1 text-center text-xs text-warm-600">
+                      {force.caption}
+                    </figcaption>
+                  </figure>
+                  <div>
+                    <h4
+                      id={`kraftur-${force.id}`}
+                      className={`mb-1 text-lg font-bold ${TONE[force.id].name}`}
                     >
-                      {TONE[imf.id].icon}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg sm:text-xl font-bold text-warm-800 mb-2">
-                        {imf.name}
-                      </h3>
-                      <p className="text-warm-700 mb-3">{imf.description}</p>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <span
-                          className={`px-3 py-1 rounded-full text-sm font-medium ${TONE[imf.id].chip}`}
-                        >
-                          {imf.strength}
-                        </span>
-                        <span className="text-sm text-warm-600">
-                          Dæmi: {imf.examples.join(', ')}
-                        </span>
-                      </div>
-                    </div>
+                      {force.name}
+                    </h4>
+                    <p className="text-warm-700">{force.text}</p>
+                    <p className="mt-2 text-sm text-warm-600">{force.examples}</p>
                   </div>
-                </div>
+                </section>
               ))}
             </div>
 
             {/* The order is the usual one, not a law: the book's group 15–17 hydrides boil
                 higher down each group as growing London forces outweigh falling polarity. */}
-            <p className="text-warm-700 text-sm mt-4 phone:mt-3">
-              Þetta er algengasta röðin, ekki regla. London-kraftar vaxa með stærð sameinda: niður
-              flokk 17 hækkar suðumarkið frá HCl til HI þótt skautunin minnki.
+            <h3 className="mt-6 mb-1 text-lg font-bold text-warm-800 phone:mt-4">
+              Hve sterkir eru þeir?
+            </h3>
+            <p className="mb-3 text-sm text-warm-700">
+              Súlurnar sýna orkuna sem þarf til að skilja að eitt mól af sameindum. Hver súla nær
+              frá veikustu kröftunum af sinni gerð til þeirra sterkustu.
+            </p>
+            <ForceRanges />
+            <p className="mt-3 text-sm text-warm-700">
+              Í litlum sameindum eru London-kraftar oftast veikastir og vetnistengi sterkust. Það er
+              ekki regla. London-kraftar vaxa með stærð sameinda og geta í stórum sameindum orðið
+              sterkari en hinir. Niður flokk 17 hækkar suðumarkið frá HCl til HI þótt skautunin
+              minnki.
             </p>
 
-            <div className="mt-6 phone:mt-4 bg-yellow-50 p-4 phone:p-3 rounded-xl border border-yellow-200">
-              <h3 className="font-bold text-yellow-800 mb-2">🔑 Lykilatriði</h3>
-              <ul className="space-y-1 text-yellow-900 text-sm">
-                <li>
-                  • <strong>Öll efni</strong> hafa London-krafta — þeir eru alltaf til staðar
-                </li>
-                <li>
-                  • <strong>Skautaðar sameindir</strong> hafa einnig tvískauts-tvískauts krafta
-                </li>
-                <li>
-                  • <strong>H-F, H-O, eða H-N</strong> tengi gefa vetnistengi
-                </li>
-                <li>• Stærra atóm / mólmassi = sterkari London-kraftar</li>
-              </ul>
-            </div>
-
-            {/* Force Strength Animation */}
-            <div className="mt-8 phone:mt-4">
-              <ForceStrengthAnimation interactive={true} animate={true} compact={false} />
-            </div>
+            <InfoBox kind="remember" className="mt-5 phone:mt-4">
+              London-kraftar verka á milli allra sameinda. Í skautuðum sameindum bætast
+              tvískauts-tvískauts kraftar við. Þar sem H er bundið við N, O eða F bætast vetnistengi
+              við hina kraftana tvo en koma ekki í staðinn fyrir þá.
+            </InfoBox>
           </div>
 
           <div className="flex">
-            <ActionButton onClick={() => setPhase('practice')}>Byrja</ActionButton>
+            <ActionButton
+              onClick={() => {
+                setStarted(true);
+                setPhase('practice');
+              }}
+            >
+              {started ? 'Áfram' : 'Byrja'}
+            </ActionButton>
           </div>
         </div>
       </div>
@@ -802,9 +791,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           <div
             className={`border border-warm-200 bg-warm-50 rounded-xl p-4 sm:p-6 phone:p-3 ${wide ? '' : 'mb-6 phone:mb-3 phone-land:mb-0'}`}
           >
-            {/* On a phone the formula, its name and the 2D/3D toggle share one row. The name
+            {/* On a phone the formula, its name and the view's switch share one row. The name
                 may wrap under the formula, and a name too long to sit beside the toggle
-                (Kolefnistetraklóríð) moves the toggle to its own line rather than breaking. */}
+                (Kolefnistetraklóríð) moves the switch to its own line rather than breaking. */}
             <div className="phone:flex phone:flex-wrap phone:items-center phone:justify-between phone:gap-x-2 phone:gap-y-1 phone:mb-2">
               <div className="text-center mb-4 phone:mb-0 phone:text-left phone:flex-[1_1_6rem]">
                 <div
@@ -816,28 +805,27 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 <div className="text-warm-600 phone:inline">{molecule.name}</div>
               </div>
 
-              {/* 2D/3D Toggle */}
+              {/* The flat drawing, or the shape in space. */}
               <div
-                className="flex justify-center gap-2 mb-4 phone:mb-0 phone:ml-auto phone:shrink-0"
+                className="flex justify-center gap-2 mb-4 phone:mb-0 phone:ml-auto phone:shrink-0 phone:gap-1.5"
                 role="radiogroup"
                 aria-label="Birtingarmáti"
               >
                 {(
                   [
-                    ['2d', '2D', 'Tvívíð birting'],
-                    ['3d', '3D', 'Þrívíð birting'],
+                    ['2d', 'Teikning'],
+                    ['3d', 'Lögun í þrívídd'],
                   ] as const
-                ).map(([mode, text, label]) => (
+                ).map(([mode, text]) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setViewMode(mode)}
                     role="radio"
                     aria-checked={viewMode === mode}
-                    aria-label={label}
-                    className={`px-4 py-1.5 pointer-coarse:py-3 rounded-lg text-sm font-medium transition-colors ${
+                    className={`px-4 py-1.5 pointer-coarse:min-h-11 phone:px-2.5 rounded-lg text-sm font-medium transition-colors phone:text-xs ${
                       viewMode === mode
-                        ? 'bg-kvenno-orange-700 text-white'
+                        ? 'bg-warm-700 text-white'
                         : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
                     }`}
                   >
@@ -856,7 +844,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                       molecule={drawn}
                       mode="simple"
                       size="md"
-                      fit
+                      fit="always"
                       animation="fade-in"
                       // δ labels and the dipole arrow appear only on polar molecules, so
                       // before the last verdict they would answer the question (decisions
@@ -881,39 +869,40 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 {/* Legend for partial charges */}
                 {molecule.isPolar && settled && viewMode === '2d' && (
                   <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mt-3 text-xs phone:gap-x-3 phone:mt-1">
-                    <span className="text-orange-700">δ+ = Jákvætt skautað</span>
-                    <span className="text-sky-700">δ− = Neikvætt skautað</span>
+                    <span className="text-orange-700">δ+ jákvæð hlutahleðsla</span>
+                    <span className="text-sky-700">δ− neikvæð hlutahleðsla</span>
+                    <span className="text-violet-700">Örin vísar að neikvæða endanum</span>
                   </div>
                 )}
                 {viewMode === '3d' && (
                   <div className="text-xs text-warm-600 text-center mt-2 phone:mt-1">
-                    Dragðu til að snúa; klíptu eða skrunaðu til að stækka
+                    Dragðu til að snúa. Klíptu eða skrunaðu til að stækka.
                   </div>
                 )}
               </div>
             )}
 
-            {/* Molecule properties badges. Polarity and the H–F/O/N bond together decide the
-                answer, so those two wait for the last verdict; the molar mass does not. */}
-            <div className="flex justify-center gap-3 flex-wrap phone:gap-1.5">
-              {settled && (
-                <span
-                  className={`px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium ${
-                    molecule.isPolar ? 'bg-blue-500 text-white' : 'bg-warm-200 text-warm-700'
-                  }`}
+            {molecule.note && (
+              <p className="mb-2 text-center text-xs text-warm-600 phone:mb-1.5">{molecule.note}</p>
+            )}
+
+            {/* What else is known of the molecule. Polarity and what H is bonded to together
+                decide the answer, so those two wait for the last verdict; the molar mass does
+                not. */}
+            <ul className="flex flex-wrap justify-center gap-2 text-sm text-warm-800 phone:gap-1.5 phone:text-xs">
+              {[
+                `Mólmassi: ${formatDecimal(molecule.molarMass)} g/mól`,
+                ...(settled ? [molecule.isPolar ? 'Skautuð sameind' : 'Óskautuð sameind'] : []),
+                ...(settled && molecule.hydrogenOn ? [`H bundið við ${molecule.hydrogenOn}`] : []),
+              ].map((fact) => (
+                <li
+                  key={fact}
+                  className="rounded-lg border border-warm-300 bg-white px-2.5 py-1 phone:px-2 phone:py-0.5"
                 >
-                  {molecule.isPolar ? '⚡ Skautuð' : '○ Óskautuð'}
-                </span>
-              )}
-              <span className="px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium bg-purple-500 text-white">
-                M = {formatDecimal(molecule.molarMass)} g/mól
-              </span>
-              {molecule.hasHBond && settled && (
-                <span className="px-3 py-1.5 phone:px-2 phone:py-1 rounded-full text-xs font-medium bg-teal-600 text-white">
-                  🔗 H-F/O/N tengi
-                </span>
-              )}
-            </div>
+                  {fact}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div>
@@ -927,7 +916,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             <OptionList
               multiple
               groupRef={optionsRef}
-              options={IMF_TYPES.map((imf) => ({ id: imf.id, label: imf.name }))}
+              options={FORCES.map((force) => ({ id: force.id, label: force.name }))}
               selected={selected}
               onSelect={toggle}
               disabled={answered}
@@ -1011,25 +1000,26 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
         {/* Quick reference: on a phone it starts closed behind its own heading (design P9). */}
         <PhoneDisclosure
-          summary="Flýtileiðbeiningar"
+          summary="Hvenær verkar hver kraftur?"
           className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3 phone:p-3"
           buttonClassName="text-warm-700"
         >
-          <h3 className="font-bold text-warm-700 mb-2 phone:sr-only">Flýtileiðbeiningar</h3>
+          <h3 className="font-bold text-warm-700 mb-2 phone:sr-only">
+            Hvenær verkar hver kraftur?
+          </h3>
           {/* Phones: one row per force; three columns split 'Vetnistengi' mid-word. */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-            <div className="bg-purple-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
-              <div className="font-bold text-purple-700 whitespace-nowrap">London</div>
-              <div className="text-purple-700">ALLTAF til staðar</div>
-            </div>
-            <div className="bg-blue-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
-              <div className="font-bold text-blue-700 whitespace-nowrap">Tvískauts-tvískauts</div>
-              <div className="text-blue-700">Skautaðar sameindir</div>
-            </div>
-            <div className="bg-teal-50 p-2 rounded flex items-center justify-between gap-2 text-right sm:block sm:text-center">
-              <div className="font-bold text-teal-800 whitespace-nowrap">Vetnistengi</div>
-              <div className="text-teal-800">H-F, H-O, H-N</div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm phone:text-xs">
+            {FORCES.map((force) => (
+              <div
+                key={force.id}
+                className={`rounded border p-2 flex items-center justify-between gap-2 text-right sm:block sm:text-center ${TONE[force.id].card}`}
+              >
+                <div className={`font-bold whitespace-nowrap ${TONE[force.id].name}`}>
+                  {force.short}
+                </div>
+                <div className="text-warm-800">{ACTS[force.id]}</div>
+              </div>
+            ))}
           </div>
         </PhoneDisclosure>
 

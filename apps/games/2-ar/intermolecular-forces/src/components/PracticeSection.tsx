@@ -31,6 +31,8 @@ interface AskedBase {
   id: string;
   /** What is given, read before the question. */
   setting: string;
+  /** Constants and molar masses the working needs, so nobody has to look them up. */
+  given?: string;
   question: string;
   /** Where in the book the item is from. */
   source: string;
@@ -83,6 +85,8 @@ const PAGE =
 export function PracticeSection({ title, items, children, summary, onBack, onComplete }: Props) {
   // Taught before it is asked: the teaching page, then the questions.
   const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  // Opened again from a question, the page leads back to it and starts nothing.
+  const [begun, setBegun] = useState(false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
@@ -227,7 +231,14 @@ export function PracticeSection({ title, items, children, summary, onBack, onCom
             {children}
           </div>
           <div className="flex">
-            <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>
+            <ActionButton
+              onClick={() => {
+                setBegun(true);
+                setPhase('aefa');
+              }}
+            >
+              {begun ? 'Áfram' : 'Byrja'}
+            </ActionButton>
           </div>
         </div>
       </div>
@@ -264,6 +275,11 @@ export function PracticeSection({ title, items, children, summary, onBack, onCom
           <div ref={questionRef} data-item-start className="space-y-2 focus:outline-none">
             <p className="text-sm text-warm-700">{item.setting}</p>
             <h2 className="text-lg font-bold text-warm-800">{item.question}</h2>
+            {item.given && (
+              <p data-given className="text-sm text-warm-600 phone:text-xs">
+                <span className="font-semibold">Gefið:</span> {item.given}
+              </p>
+            )}
           </div>
 
           {item.kind === 'tala' ? (

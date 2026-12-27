@@ -108,7 +108,7 @@ const SECTIONS: [number | string, string][] = [
   ['kanna', 'Kanna'],
   ['naermynd', 'Nærmynd'],
   ['leysni', 'Leysni'],
-  [1, 'Stig 1: Greina IMF tegundir'],
+  [1, 'Stig 1: Greina kraftana'],
   [2, 'Stig 2: Raða eftir eiginleikum'],
   [3, 'Stig 3: Flókin greining'],
   ['vetnistengi', 'Hvar verkar vetnistengið?'],
@@ -161,7 +161,7 @@ describe('Stig 1', () => {
     const { container } = startLevel1();
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: Greina IMF tegundir');
+    expect(focused()?.textContent).toBe('Stig 1: Greina kraftana');
     expect(position(container)).toBe('1 af 10');
   });
 

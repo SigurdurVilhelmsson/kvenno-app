@@ -65,7 +65,7 @@ describe('Fasabreytingar og fasarit', () => {
     unmount = rendered.unmount;
     const view = within(rendered.container);
     expect(rendered.container.querySelector('input[aria-label^="Svar í"]')).toBeNull();
-    const slider = view.getByLabelText(/Varmi bætt við/);
+    const slider = view.getByLabelText(/Varmi sem bætt er við/);
     fireEvent.change(slider, { target: { value: '20' } });
     expect(view.getByText(/Hitastig:/).textContent).toMatch(/0 °C.*bráðnar/);
     fireEvent.change(slider, { target: { value: '30' } });
@@ -90,7 +90,7 @@ describe('Fasabreytingar og fasarit', () => {
     type(container, '65,7');
     check(container);
     expect(verdict(container)).toContain('Rangt');
-    expect(verdict(container)).toContain('Þú reiknaðir aðeins hitunina');
+    expect(verdict(container)).toContain('Þú reiknaðir aðeins hitabreytinguna');
     expect(container.textContent).not.toContain('Rétt svar');
     expect(container.textContent).not.toContain('415');
     expect(container.textContent).not.toContain('Heimild:');
@@ -99,8 +99,8 @@ describe('Fasabreytingar og fasarit', () => {
     // The number stays in the field, to be corrected.
     expect(field(container).value).toBe('65,7');
     check(container);
-    expect(verdict(container)).toContain('Rétt svar: 415 kJ.');
-    expect(verdict(container)).toContain('Þú reiknaðir aðeins hitunina');
+    expect(verdict(container)).toContain('Rétt svar: 415,5 kJ.');
+    expect(verdict(container)).toContain('Þú reiknaðir aðeins hitabreytinguna');
     expect(verdict(container)).toContain('Heimild: kafli 10, „Fasabreytingar“');
     expect(buttonTexts(container)).not.toContain('Reyna aftur');
     expect(buttonTexts(container)).toContain('Næsta');

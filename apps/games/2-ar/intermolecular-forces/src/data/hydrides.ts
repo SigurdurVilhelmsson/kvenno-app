@@ -145,10 +145,10 @@ export const KANNA_STEPS: KannaStep[] = [
     id: 'vatn',
     setup: [
       {
-        text: `Hýdríð flokks 16 eru H₂O, H₂S, H₂Se og H₂Te. Grafið sýnir suðumark þriggja þeirra þyngstu. Haldi stefnan áfram upp flokkinn ætti léttasta efnið að sjóða við um ${celsius(TREND[16])} °C, þar sem spurningarmerkið er.`,
+        text: `Hýdríð flokks 16 eru H₂O, H₂S, H₂Se og H₂Te. Grafið sýnir suðumark þriggja þeirra þyngstu. Strikalínan framlengir stefnuna upp flokkinn: eftir henni ætti léttasta efnið að sjóða við um ${celsius(TREND[16])} °C, þar sem spurningarmerkið er.`,
       },
     ],
-    question: 'Léttasta efnið í flokknum er vatn (H₂O). Stenst spá grafsins?',
+    question: 'Sýður vatn (H₂O), léttasta efnið í flokknum, þar sem stefnan segir?',
     options: [
       { id: 'stenst', label: `Já, vatn sýður við um ${celsius(TREND[16])} °C` },
       { id: 'haerra', label: 'Nei, vatn sýður við miklu hærri hita' },
@@ -161,7 +161,7 @@ export const KANNA_STEPS: KannaStep[] = [
     id: 'ammoniak-og-hf',
     setup: [
       {
-        text: `Léttustu hýdríðin í flokkum 15 og 17 eru ammóníak (NH₃) og vetnisflúoríð (HF). Eftir stefnu þyngri efnanna ætti NH₃ að sjóða við um ${celsius(TREND[15])} °C og HF við um ${celsius(TREND[17])} °C.`,
+        text: `Léttustu hýdríðin í flokkum 15 og 17 eru ammóníak (NH₃) og vetnisflúoríð (HF). Eftir strikalínunum ætti NH₃ að sjóða við um ${celsius(TREND[15])} °C og HF við um ${celsius(TREND[17])} °C.`,
       },
     ],
     question: 'Fylgja NH₃ og HF stefnu sinna flokka?',
@@ -211,7 +211,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'sterkara', label: 'Miklu sterkara' },
     ],
     outcome: 'veikara',
-    explanation: `Vetnistengi er millisameindakraftur en ekki efnatengi, þrátt fyrir nafnið. Það er aðeins um ${HYDROGEN_BOND_SHARE.from} til ${HYDROGEN_BOND_SHARE.to} % jafn sterkt og samgilt tengi, en þó sterkara en aðrir tvískauts-tvískauts kraftar og London-kraftar milli lítilla sameinda. Þess vegna slitna vetnistengin þegar vatn sýður en sameindirnar sjálfar haldast heilar.`,
+    explanation: `Vetnistengi er millisameindakraftur en ekki efnatengi, þrátt fyrir nafnið. Styrkur þess er aðeins um ${HYDROGEN_BOND_SHARE.from} til ${HYDROGEN_BOND_SHARE.to} % af styrk samgilds tengis, en það er þó sterkara en aðrir tvískauts-tvískauts kraftar og London-kraftar milli lítilla sameinda. Þess vegna slitna vetnistengin þegar vatn sýður en sameindirnar sjálfar haldast heilar.`,
   },
 ];
 
@@ -225,14 +225,14 @@ export const GRAPH_SAID = {
   flokkur16Stefna: `Graf af suðumarki H₂S, H₂Se og H₂Te eftir lotu. Suðumarkið hækkar niður flokkinn. Strikalína framlengir stefnuna að spurningarmerki í 2. lotu, við um ${celsius(TREND[16])} °C.`,
   flokkur16: `Sama graf með vatni. H₂O er við ${celsius(boils(water))} °C, langt fyrir ofan spurningarmerkið.`,
   flokkar15og17Stefna:
-    'Graf af suðumarki hýdríða 15. og 17. flokks í 3. til 5. lotu. Strikalínur framlengja stefnu hvors flokks að spurningarmerki í 2. lotu.',
+    'Graf af suðumarki hýdríða 15. og 17. flokks í 3. til 5. lotu. Strikalínur framlengja stefnu hvors flokks að NH₃ og HF í 2. lotu, merktum með spurningarmerki.',
   flokkar15og17:
-    'Sama graf með NH₃ og HF. Bæði efnin eru langt fyrir ofan spurningarmerki síns flokks.',
+    'Sama graf með NH₃ og HF. Bæði efnin eru langt fyrir ofan staðinn sem stefna flokksins gefur.',
 };
 
 /** Captions of the two drawings of the fourth prediction and of the fifth. */
 export const PAIR_CAPTIONS = {
-  etanol: `Etanól sýður við ${celsius(etanol.boils)} °C. Strikalínan er vetnistengi.`,
+  etanol: `Etanól sýður við ${celsius(etanol.boils)} °C. Punktalínan er vetnistengi.`,
   eter: `Dímetýleter sýður við ${celsius(eter.boils)} °C. Ekkert vetnistengi myndast.`,
-  vatn: 'Heilu strikin eru samgild tengi innan sameindanna. Strikalínan er vetnistengi á milli þeirra.',
+  vatn: 'Heilu strikin eru samgild tengi innan sameindanna. Punktalínan er vetnistengi á milli þeirra.',
 };

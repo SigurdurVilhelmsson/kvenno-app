@@ -167,8 +167,8 @@ const WATER: Molecule = {
     { id: 'h2', symbol: 'H', partialCharge: 'positive', position: { x: 0.527, y: -0.408 } },
   ],
   bonds: [
-    { from: 'o', to: 'h1', type: 'single', polar: true },
-    { from: 'o', to: 'h2', type: 'single', polar: true },
+    { from: 'o', to: 'h1', type: 'single' },
+    { from: 'o', to: 'h2', type: 'single' },
   ],
 };
 
@@ -303,7 +303,7 @@ describe('AnimatedMolecule text', () => {
     }
   });
 
-  it('draws the dipole arrow under the atoms, so it cannot strike through a symbol', () => {
+  it('draws the dipole arrow beside the molecule, clear of every atom', () => {
     const { container } = render(
       <AnimatedMolecule
         molecule={WATER}
@@ -314,10 +314,14 @@ describe('AnimatedMolecule text', () => {
         showDipoleMoment
       />
     );
-    const dipole = container.querySelector('.molecule-dipole')!;
-    const atoms = container.querySelector('.molecule-atoms')!;
-    expect(dipole).not.toBeNull();
-    expect(dipole.compareDocumentPosition(atoms) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // It used to lie through the middle, under the atoms, and only its two ends showed.
+    const shaft = container.querySelector('.molecule-dipole line')!;
+    const x = Number(shaft.getAttribute('x1'));
+    expect(Number(shaft.getAttribute('x2'))).toBeCloseTo(x);
+    const atoms = drawnAtoms(container);
+    expect(atoms).toHaveLength(3);
+    for (const atom of atoms) expect(x - (atom.x + atom.r)).toBeGreaterThan(8);
+    expect(x).toBeLessThan(180);
   });
 });
 

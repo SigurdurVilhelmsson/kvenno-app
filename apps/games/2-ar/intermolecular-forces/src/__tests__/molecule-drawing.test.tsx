@@ -43,6 +43,8 @@ const DIATOMIC: Record<string, [string, string]> = {
   HF: ['H', 'F'],
   'I₂': ['I', 'I'],
 };
+/** The shared drawing's `md` canvas, in its own units. */
+const CANVAS = 180;
 const POLAR = new Set(['H₂O', 'HCl', 'NH₃', 'CH₃OH', 'CHCl₃', 'HF']);
 
 interface DrawnAtom {
@@ -87,8 +89,8 @@ describe('Stig 1 molecule drawings', () => {
       seen.push(formula);
       const drawing = () => container.querySelector('svg[role="img"]') as SVGSVGElement;
       let svg = drawing();
-      const [, , w, h] = svg.getAttribute('viewBox')!.split(' ').map(Number);
-      const mid = { x: w / 2, y: h / 2 };
+      // The drawing is cropped to the molecule, so its middle is the canvas's, not the crop's.
+      const mid = { x: CANVAS / 2, y: CANVAS / 2 };
       let atoms = drawnAtoms(svg);
 
       expect(

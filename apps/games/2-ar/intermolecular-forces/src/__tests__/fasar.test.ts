@@ -70,7 +70,7 @@ describe('the items', () => {
 
   it('names the forgotten plateau, the missing mole and the J', () => {
     const heating = numeric.find((i) => i.id === 'vatn-hitun')!;
-    expect(numberSlip(heating, 65.7)).toMatch(/aðeins hitunina/);
+    expect(numberSlip(heating, 65.7)).toMatch(/aðeins hitabreytinguna/);
     expect(numberSlip(heating, 415.4 - 304.7)).toMatch(/Gufunin gleymdist/);
     const cooling = numeric.find((i) => i.id === 'vatn-kolnun')!;
     expect(numberSlip(cooling, -68.7)).toMatch(/jákvæð tala/);

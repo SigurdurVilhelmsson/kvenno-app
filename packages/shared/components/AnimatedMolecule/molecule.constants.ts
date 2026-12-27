@@ -195,7 +195,6 @@ export const MOLECULE_COLORS = {
   // Bond colors
   bond: '#374151',
   bondHighlight: '#3B82F6',
-  bondPolar: '#6366F1',
 
   // Charge colors
   formalChargePositive: '#EF4444',

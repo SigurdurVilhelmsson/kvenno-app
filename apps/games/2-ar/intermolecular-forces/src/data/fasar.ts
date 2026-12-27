@@ -167,7 +167,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
     id: 'gufunarvermi-etanol',
     kind: 'gufunarvermi',
     setting: 'Við 20,0 °C er gufunarþrýstingur etanóls 5,95 kPa og við 63,5 °C er hann 53,3 kPa.',
-    question: 'Metið gufunarvermi etanóls.',
+    question: 'Hvert er gufunarvermi etanóls?',
     unit: 'kJ/mól',
     t1: 20,
     p1: 5.95,
@@ -180,8 +180,8 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
     id: 'val-undir-thripunkti',
     kind: 'val',
     setting:
-      'Þrípunktur vatns er við 0,01 °C og 0,61 kPa. Við lægri þrýsting en það getur vatn ekki verið vökvi.',
-    question: 'Í hvaða ham er vatn við 50 °C og 0,3 kPa?',
+      'Þrípunktur vatns er við 0,01 °C og 0,61 kPa. Við lægri þrýsting en 0,61 kPa getur vatn ekki verið vökvi.',
+    question: 'Í hvaða fasa er vatn við 50 °C og 0,3 kPa?',
     options: [
       { text: 'Gas' },
       {
@@ -194,30 +194,30 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
       },
     ],
     why: [
-      'Undir þrípunktinum skilur aðeins ferillinn milli fasts efnis og gass fasana að.',
-      'Við 50 °C og 0,3 kPa er vatn hægra megin við hann, í gasham. Þar þurrgufar ís án þess að bráðna, sem er nýtt við frostþurrkun.',
+      'Við lægri þrýsting en í þrípunktinum er aðeins einn ferill á fasaritinu, sá milli fasts efnis og gass.',
+      'Við 50 °C og 0,3 kPa er vatn hægra megin við hann og því gas. Þar þurrgufar ís án þess að bráðna, sem er nýtt við frostþurrkun.',
     ],
     source: `${M68769}, sýnidæmið Að ákvarða ástand vatns`,
   },
   {
     id: 'val-thurris',
     kind: 'val',
-    setting: 'Þrípunktur koldíoxíðs er vel yfir 1 atm.',
+    setting: 'Þrýstingurinn í þrípunkti koldíoxíðs er vel yfir 1 atm.',
     question: 'Hvað verður um þurrís, fast CO₂, sem hitnar við 1 atm?',
     options: [
       { text: 'Hann þurrgufar: verður beint að gasi' },
       {
         text: 'Hann bráðnar fyrst og sýður svo',
-        slip: 'Til þess þyrfti þrýstingurinn að vera yfir þrýstingi þrípunktsins. Við 1 atm er enginn vökvaferill að fara yfir.',
+        slip: 'Til þess þyrfti þrýstingurinn að vera yfir þrýstingi þrípunktsins. Við 1 atm getur CO₂ ekki verið vökvi.',
       },
       {
         text: 'Hann bráðnar en sýður ekki',
-        slip: 'Fljótandi CO₂ er ekki til við 1 atm, því þrýstingurinn er undir þrípunktinum.',
+        slip: 'Fljótandi CO₂ er ekki til við 1 atm, því að þrýstingurinn er lægri en í þrípunktinum.',
       },
     ],
     why: [
       'Undir þrýstingi þrípunktsins getur efni ekki verið vökvi, hvert sem hitastigið er.',
-      'Þrípunktur CO₂ er yfir 1 atm, svo við venjulegan loftþrýsting fer fast CO₂ beint í gas. Þess vegna heitir það þurrís.',
+      'Þrýstingurinn í þrípunkti CO₂ er hærri en 1 atm, svo að við venjulegan loftþrýsting fer fast CO₂ beint í gas. Þess vegna heitir það þurrís.',
     ],
     source: `${M68769}, fasarit koldíoxíðs`,
   },

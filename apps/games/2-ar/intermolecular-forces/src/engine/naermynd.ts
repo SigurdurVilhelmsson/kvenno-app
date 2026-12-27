@@ -27,6 +27,11 @@ export function ratio(a: Liquid['id'], b: Liquid['id']): number {
   return liquid(a).kPa / liquid(b).kPa;
 }
 
+/** "1 teiknuð", "12 teiknaðar": how many of the vapour's molecules a flask shows. */
+export function teiknadar(n: number): string {
+  return n % 10 === 1 && n % 100 !== 11 ? `${n} teiknuð` : `${n} teiknaðar`;
+}
+
 /** "1 sameind", "21 sameind", "12 sameindir": Icelandic takes the singular after 1, 21, 31 … */
 export function sameindir(n: number): string {
   return n % 10 === 1 && n % 100 !== 11 ? `${n} sameind` : `${n} sameindir`;

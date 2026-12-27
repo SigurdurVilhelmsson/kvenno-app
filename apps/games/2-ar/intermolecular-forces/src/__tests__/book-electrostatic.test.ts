@@ -56,6 +56,6 @@ describe('Stig 1 does not call the hydrogen bond the strongest force without qua
   it('drops "Sterkasta IMF"', () => {
     const src = readFileSync(resolve(__dirname, '../components/Level1.tsx'), 'utf8');
     expect(src).not.toContain('Sterkasta IMF');
-    expect(src).toMatch(/geta í stórum sameindum orðið sterkari/);
+    expect(src.replace(/\s+/g, ' ')).toMatch(/geta í stórum sameindum orðið sterkari/);
   });
 });
