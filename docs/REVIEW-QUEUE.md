@@ -3495,7 +3495,7 @@ word.
 - [x] **Two substances are enough.** `Áfram` opens once two of the four (carbon, water, table salt,
       sucrose) are on the Mæliblað. Say if it should ask for all four.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
-- [x] **`amu` for a molecule and a formula unit too**, as in `Ein formúlueining af borðsalti vegur
+- [x] **`amu` for a molecule and a formula unit too**, as in `Ein formúlueining af matarsalti vegur
 58,440 amu.`
       **Stays as built (Siggi, 2026-12-24, on part B: "I agree with your recommendations";
       PR 290).**
@@ -7020,7 +7020,7 @@ match. Eleven graded items and one prediction. Claude drafted every word.
 - [ ] **The options** of the seven choices, such as
       `ΔH > 0, því það þurfti loga til að kveikja í magnesíuminu`,
       `Magnesíum oxast en ekkert afoxast`, `Logandi eldspýta við opið gefur hvell`,
-      `H⁺- og Cl⁻-jónir, því HCl jónast að fullu í vatni` and
+      `H⁺- og Cl⁻-jónir, því HCl klofnar að fullu í vatni` and
       `Oxunar-afoxunarhvarf, því rafeindir flytjast frá Mg til H⁺`, and the line each wrong one
       gets, such as
       `Loginn kom hvarfinu af stað. Hvað gerðist eftir að kviknaði í bútnum: tók hann til sín orku eða gaf hann hana frá sér?`,
@@ -9063,6 +9063,18 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
       had a space there, and Stilla efnajöfnur had both.
 - [ ] **A result on a menu card is green only when all of it was right,** or `Lokið`. `4 af 6 rétt` is
       grey, and `0 af 6 rétt` has no tick. It was green with a tick, which reads as passed.
+- [ ] **Starting over asks first, in every game** (2026-12-27): `Endurstilla`, then
+      `Eyða framvindu?` with `Já, endurstilla` and `Hætta við`. In Year 1 four games opened the
+      browser's own dialog, two cleared on one press, and Einingagreining, Reynsluformúlur,
+      Útfellingarhvörf and Einingakeðjan offered no way. Their menus still have no progress line:
+      each card says its own result.
+- [ ] **Words that differed between games** (2026-12-27): `Ýttu á`, not `Smelltu á`;
+      `matarsalt`, not `borðsalt`; `Haber-Bosch-ferlið`, the book's word, where five games had
+      `Haber-ferlið` or `Haber-aðferðin`; and `H⁺-jónir` with a hyphen.
+- [ ] **A slider is orange and its empty half light** (2026-12-27). Some were blue, the colour of an
+      explanation, and the rest had a nearly black empty half, which read as the filled one.
+- [ ] **A lab's or a practice's teaching page opened again** from `Skýring` leads back with `Áfram`
+      where it said `Byrja`, in Lögmál Hess, Hvarfhraði and Rafeindabygging (2026-12-27).
 
 **Stilla efnajöfnur (`1-ar/stilla-efnajofnur`)**, wording drafted by Claude
 
