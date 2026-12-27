@@ -53,7 +53,7 @@ describe('every question', () => {
     for (const challenge of challenges.filter((c) => c.resonanceForms)) {
       const right = challenge.options.find((option) => option.correct)!;
       const valid = challenge.resonanceForms!.filter((form) => form.isValid).length;
-      expect(right.text, challenge.title).toBe(`${valid} formúlur`);
+      expect(right.text, challenge.title).toBe(`${valid} vokmyndir`);
     }
   });
 

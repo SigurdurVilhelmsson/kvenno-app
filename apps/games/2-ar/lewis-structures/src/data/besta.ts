@@ -173,11 +173,11 @@ export const GUIDELINES: { number: 1 | 2 | 3 | 4; text: string }[] = [
   },
   {
     number: 3,
-    text: 'Formúla er æskilegri þegar aðlægar formlegar hleðslur eru núll eða með gagnstæðu formerki.',
+    text: 'Formúla er æskilegri þegar formlegar hleðslur atóma hlið við hlið eru núll eða með gagnstæðu formerki.',
   },
   {
     number: 4,
-    text: 'Þegar hleðslurnar eru jafn stórar er sú formúla æskilegri þar sem neikvæða formlega hleðslan er á rafneikvæðara atóminu.',
+    text: 'Þegar hleðslurnar eru jafn stórar er sú formúla æskilegri þar sem neikvæða formlega hleðslan er á rafneikvæðara atóminu, því sem dregur rafeindir fastar að sér. O er rafneikvæðara en N, og N er rafneikvæðara en C og S.',
   },
 ];
 

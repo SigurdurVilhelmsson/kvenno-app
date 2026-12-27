@@ -130,7 +130,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">2. Koldíoxíð, CO₂</h3>
         <p className="text-sm text-warm-700">
-          Atómin þrjú má tengja á þrjá vegu, og í öllum þremur formúlunum hefur hvert atóm áttund:
+          Hér eru þrjár formúlur með þessum þremur atómum, og í þeim öllum hefur hvert atóm áttund:
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           {BESTA_EXAMPLE.candidates.map((c) => (

@@ -89,7 +89,7 @@ export const TENGIN_STEPS: TenginStep[] = [
   {
     id: 'lengd',
     setup:
-      'Tvö kolefnisatóm geta deilt einu, tveimur eða þremur rafeindapörum: eintengi, tvítengi eða þrítengi. Tengilengd er fjarlægðin milli kjarna atómanna tveggja, og hana má mæla.',
+      'Tvö kolefnisatóm geta deilt einu, tveimur eða þremur rafeindapörum: eintengi, tvítengi eða þrítengi. Tengilengd er fjarlægðin milli kjarna atómanna tveggja. Hún er mæld í angström: 1 Å er 10⁻¹⁰ m.',
     question: 'Hvert tengjanna er styst?',
     options: [
       { id: PAIR_ID[1], label: 'Eintengið, C–C' },
@@ -98,7 +98,7 @@ export const TENGIN_STEPS: TenginStep[] = [
       { id: 'eins', label: 'Þau eru öll jafnlöng' },
     ],
     outcome: PAIR_ID[[...CC_BONDS].sort((a, b) => a.length - b.length)[0].pairs],
-    explanation: `Því fleiri rafeindapörum sem atómin deila, því styttra er tengið: C–C er ${angstrom(SINGLE.length)}, C=C ${angstrom(DOUBLE.length)} og C≡C ${angstrom(TRIPLE.length)}. Eitt angström, 1 Å, er 10⁻¹⁰ m.`,
+    explanation: `Því fleiri rafeindapörum sem atómin deila, því styttra er tengið: C–C er ${angstrom(SINGLE.length)}, C=C ${angstrom(DOUBLE.length)} og C≡C ${angstrom(TRIPLE.length)}.`,
   },
   {
     id: 'orka',
@@ -111,7 +111,7 @@ export const TENGIN_STEPS: TenginStep[] = [
       { id: 'meiri', label: `Meiri en ${TWICE_SINGLE} kJ/mól` },
     ],
     outcome: energyBand(DOUBLE.energy),
-    explanation: `Tengjaorka C=C er ${DOUBLE.energy} kJ/mól. Tvítengið er sterkara en eintengið, en ekki tvöfalt sterkara: 2 · ${SINGLE.energy} = ${TWICE_SINGLE}. Þrítengið C≡C er ${TRIPLE.energy} kJ/mól. Tengi með fleiri rafeindapörum eru bæði styttri og sterkari.`,
+    explanation: `Tengjaorka C=C er ${DOUBLE.energy} kJ/mól. Tvítengið er sterkara en eintengið, en ekki tvöfalt sterkara: 2 × ${SINGLE.energy} = ${TWICE_SINGLE}. Þrítengið C≡C er ${TRIPLE.energy} kJ/mól. Tengi með fleiri rafeindapörum eru bæði styttri og sterkari.`,
   },
   {
     id: 'karbonat',
@@ -125,7 +125,7 @@ export const TENGIN_STEPS: TenginStep[] = [
     // The book's observation, not something the table decides.
     outcome: 'jofn',
     explanation:
-      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Stig 3 sýnir hvernig slík jón er teiknuð, með vokmyndum.',
+      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Stig 3 sýnir hvernig slík jón er teiknuð, með vokmyndum.',
   },
 ];
 

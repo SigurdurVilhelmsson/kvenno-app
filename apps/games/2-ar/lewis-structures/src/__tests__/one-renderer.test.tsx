@@ -76,8 +76,8 @@ describe('Stig 2: the board and the structure shown after it agree', () => {
     expect(offsets(shown)).toEqual(onBoard);
     expect(container.querySelector('.animated-molecule')).toBeNull();
     // The legend describes what is drawn, not the board's old colours.
-    expect(container.textContent).not.toContain('Miðatóm');
-    expect(container.textContent).not.toContain('Ytri atóm');
+    expect(ui.queryByText('Miðatóm')).toBeNull();
+    expect(ui.queryByText('Ytri atóm')).toBeNull();
   });
 });
 

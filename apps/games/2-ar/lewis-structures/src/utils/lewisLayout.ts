@@ -76,6 +76,8 @@ export const LEWIS_SIZES = {
   /** Distance between the lines of a double or triple bond. */
   bondGap: 5,
   symbolSize: 26,
+  /** The board's `nr. 1` beside atoms that share a symbol. */
+  numberSize: 11,
 } as const;
 
 /**
@@ -88,6 +90,7 @@ export const LEWIS_COLORS = {
   bond: '#374151',
   pair: '#0f766e',
   placeholder: '#d1d5db',
+  note: '#6b7280',
   error: '#b45309',
 } as const;
 
@@ -221,6 +224,20 @@ export function lewisGeometry(
       maxY: Math.max(...ys),
     },
   };
+}
+
+/**
+ * Where an outer atom's number stands on the Stig 2 board: on its far side, on the diagonal
+ * between its pairs, which `outerPairAngles` leaves free for up to three of them. Of the two
+ * such diagonals it takes the one further to the right and down, clear of the place a charge
+ * is written.
+ */
+export function numberAt(atom: Point, bondAngle: number): Point {
+  const [a, b] = [bondAngle - 45 * DEG, bondAngle + 45 * DEG].map((angle) => ({
+    x: atom.x + Math.cos(angle) * 30,
+    y: atom.y + Math.sin(angle) * 30,
+  }));
+  return b.y >= a.y ? b : a;
 }
 
 /** "+", "−", "2−": how a charge is written beside a symbol or a bracket. */

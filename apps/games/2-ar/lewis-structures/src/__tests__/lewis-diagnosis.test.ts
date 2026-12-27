@@ -50,7 +50,7 @@ const NO: DiagnosisStructure = {
 const labels = (structure: DiagnosisStructure) => (i: number) => {
   const sym = structure.surroundingAtoms[i].symbol;
   const same = structure.surroundingAtoms.filter((a) => a.symbol === sym).length;
-  return same === 1 ? sym : `${sym}${'₁₂₃₄₅₆'[i]}`;
+  return same === 1 ? sym : `${sym} nr. ${i + 1}`;
 };
 
 const diagnose = (molecule: string, total: number, s: DiagnosisStructure, state: DrawingState) =>
@@ -77,9 +77,9 @@ describe('diagnoseDrawing', () => {
       surroundingLP: [0, 0],
     });
     expect(messages).toEqual([
-      'H₁ er ekki tengt O. Hvert ytra atóm þarf að minnsta kosti eitt tengi.',
-      'H₂ er ekki tengt O. Hvert ytra atóm þarf að minnsta kosti eitt tengi.',
-      '8 rafeindir eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í formúlunni — í tengjum eða stökum pörum.',
+      'H nr. 1 er ekki tengt O. Hvert ytra atóm þarf að minnsta kosti eitt tengi.',
+      'H nr. 2 er ekki tengt O. Hvert ytra atóm þarf að minnsta kosti eitt tengi.',
+      '8 rafeindir eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í formúlunni, í tengjum eða stökum pörum.',
     ]);
   });
 
@@ -89,7 +89,7 @@ describe('diagnoseDrawing', () => {
       centralLP: 0,
       surroundingLP: [0, 0],
     });
-    expect(messages).toContain('O hefur 4 rafeindir í kringum sig — áttureglan krefst 8.');
+    expect(messages).toContain('O hefur 4 rafeindir í kringum sig, en áttureglan krefst 8.');
   });
 
   it('caps hydrogen at two electrons', () => {
@@ -99,7 +99,7 @@ describe('diagnoseDrawing', () => {
       surroundingLP: [0, 0],
     });
     expect(messages).toContain(
-      'H₁ hefur 4 rafeindir í kringum sig. Vetni rúmar aðeins 2 — eitt eintengi og engin stök pör.'
+      'H nr. 1 hefur 4 rafeindir í kringum sig. Vetni rúmar aðeins 2: eitt eintengi og engin stök pör.'
     );
   });
 
@@ -136,7 +136,7 @@ describe('diagnoseDrawing', () => {
       surroundingLP: [1, 3],
     });
     expect(messages).toHaveLength(1);
-    expect(messages[0]).toMatch(/formleg hleðsla hvers atóms er sem næst núlli/);
+    expect(messages[0]).toMatch(/CO₂ á sér betri formúlu/);
   });
 
   it('never prints the answer key', () => {
@@ -155,7 +155,7 @@ describe('diagnoseDrawing', () => {
       const messages = diagnose(molecule, total, s, state);
       expect(messages.length, molecule).toBeGreaterThan(0);
       for (const m of messages) {
-        expect(m).not.toMatch(/ætti að vera|Einfalt|Tvöfalt|Þrefalt/);
+        expect(m).not.toMatch(/á að (vera|hafa)|eintengi\b|tvítengi|þrítengi/);
         expect(m).not.toMatch(/\d+ (stök )?(par|pör)\b/);
       }
     }

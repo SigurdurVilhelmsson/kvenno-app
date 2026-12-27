@@ -31,7 +31,7 @@ export interface Level2Challenge {
 export const challenges: Level2Challenge[] = [
   {
     id: 1,
-    title: 'Vatn (H₂O)',
+    title: 'Vatn',
     molecule: 'H₂O',
     totalElectrons: 8,
     correctStructure: {
@@ -43,16 +43,16 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 2,
     },
     hints: [
-      'H getur aðeins myndað 1 tengi, þannig að O verður að vera miðatómið.',
-      'Súrefni myndar 2 eintengi við vetni.',
-      'O hefur 2 stök rafeindapör (8 − 4 í tengjum = 4 óbundnar = 2 pör).',
+      'H myndar aðeins 1 tengi, svo O verður að vera miðatómið.',
+      'O tengist hvoru H-atómi með eintengi.',
+      'O hefur 2 stök pör: þegar tengin eru teiknuð eru 8 − 4 = 4 rafeindir eftir.',
     ],
     finalExplanation:
-      'H₂O: O í miðju með 2 H tengd og 2 stök rafeindapör. Þetta gefur 4 rafeindapör í kringum O.',
+      'O er í miðju með tveimur eintengjum og 2 stökum pörum. Í kringum O eru þá 4 rafeindapör, eða 8 rafeindir.',
   },
   {
     id: 2,
-    title: 'Ammóníak (NH₃)',
+    title: 'Ammóníak',
     molecule: 'NH₃',
     totalElectrons: 8,
     correctStructure: {
@@ -65,16 +65,16 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 1,
     },
     hints: [
-      'N hefur 5 gildisrafeindir og getur myndað 3 tengi.',
-      'Þrjú N-H eintengi nota 6 rafeindir.',
-      'N hefur 1 stakt par (8 − 6 = 2 óbundnar = 1 par).',
+      'N hefur 5 gildisrafeindir. Það þarf 3 í viðbót til að ná áttund og myndar því 3 tengi.',
+      'Þrjú N–H eintengi nota 6 rafeindir.',
+      'N hefur 1 stakt par: þegar tengin eru teiknuð eru 8 − 6 = 2 rafeindir eftir.',
     ],
     finalExplanation:
-      'NH₃: N í miðju með 3 H tengd og 1 stakt rafeindapar. Þetta gerir N ferflötungslaga en sameindina pýramídalaga.',
+      'N er í miðju með þremur eintengjum og 1 stöku pari. Í kringum N eru þá 4 rafeindapör, eða 8 rafeindir.',
   },
   {
     id: 3,
-    title: 'Koldíoxíð (CO₂)',
+    title: 'Koldíoxíð',
     molecule: 'CO₂',
     totalElectrons: 16,
     correctStructure: {
@@ -86,16 +86,16 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 0,
     },
     hints: [
-      'C þarf 4 tengi og hvert O þarf 2 tengi til að fá áttund.',
-      'Prófaðu tvítengi milli C og hvors O.',
-      'Hvert O hefur 2 stök rafeindapör. C hefur engin.',
+      'C þarf 4 tengi og hvort O þarf 2 tengi til að fá áttund.',
+      'Prófaðu tvítengi milli C og hvors O-atóms.',
+      'Hvort O hefur 2 stök pör. C hefur engin.',
     ],
     finalExplanation:
-      'CO₂: O=C=O með tveimur tvítengjum. Hvert O hefur 2 stök pör. Þetta er línuleg sameind.',
+      'C er tengt hvoru O-atómi með tvítengi, O=C=O, og hvort O hefur 2 stök pör. Hvert atóm hefur þá 8 rafeindir í kringum sig.',
   },
   {
     id: 4,
-    title: 'Metan (CH₄)',
+    title: 'Metan',
     molecule: 'CH₄',
     totalElectrons: 8,
     correctStructure: {
@@ -110,15 +110,15 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'C myndar 4 tengi og H myndar 1.',
-      'Fjögur C-H eintengi nota allar 8 rafeindirnar.',
-      'Engin stök pör á neinu atómi.',
+      'Fjögur C–H eintengi nota allar 8 rafeindirnar.',
+      'Ekkert atóm í sameindinni hefur stök pör.',
     ],
     finalExplanation:
-      'CH₄: C í miðju með 4 H tengd. Engin stök rafeindapör. Þetta er ferflötungslaga sameind.',
+      'C er í miðju með fjórum eintengjum. Þau nota allar 8 rafeindirnar, svo engin stök pör eru í sameindinni.',
   },
   {
     id: 5,
-    title: 'Nituroxíð (NO)',
+    title: 'Nituroxíð',
     molecule: 'NO',
     totalElectrons: 11,
     correctStructure: {
@@ -128,16 +128,16 @@ export const challenges: Level2Challenge[] = [
       centralUnpairedElectron: true,
     },
     hints: [
-      'Sameindir með oddatölu rafeinda eru stakeindir.',
-      'N=O tvítengi. O hefur 2 stök pör.',
-      'N hefur 1 stakt par + 1 óparaða rafeind (alls 11 rafeindir).',
+      'Rafeindirnar eru 11. Þegar fjöldinn er oddatala er ein rafeind ópöruð.',
+      'Milli N og O er tvítengi, og O hefur 2 stök pör.',
+      'N hefur 1 stakt par og 1 óparaða rafeind.',
     ],
     finalExplanation:
-      'NO: Tvítengi N=O með óparaðri rafeind á N. Þetta er stakeind og hún er mjög hvarfgjörn.',
+      'Milli N og O er tvítengi, og ein ópöruð rafeind er á N. Sameind með óparaða rafeind kallast stakeind og er yfirleitt mjög hvarfgjörn.',
   },
   {
     id: 6,
-    title: 'Vetnisklóríð (HCl)',
+    title: 'Vetnisklóríð',
     molecule: 'HCl',
     totalElectrons: 8,
     correctStructure: {
@@ -146,17 +146,17 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 3,
     },
     hints: [
-      'Cl þarf aðeins 1 rafeind til að ná áttureglunni.',
-      'Eitt H-Cl eintengi.',
-      'Cl hefur 3 stök pör (7 gildisrafeindir − 1 í tengi = 6 = 3 pör).',
+      'Cl þarf aðeins 1 rafeind í viðbót til að ná áttund.',
+      'Milli H og Cl er eitt eintengi.',
+      'Cl hefur 3 stök pör: þegar tengið er teiknað eru 8 − 2 = 6 rafeindir eftir.',
     ],
     finalExplanation:
-      'HCl: Eintengi milli H og Cl. Cl hefur 3 stök rafeindapör. Bæði H og Cl hafa fullt ysta hvolf.',
+      'Milli H og Cl er eintengi, og Cl hefur 3 stök pör. Cl hefur þá 8 rafeindir í kringum sig og H hefur 2, svo ysta hvolf beggja er fullt.',
   },
   // === OCTET RULE EXCEPTIONS ===
   {
     id: 7,
-    title: 'Bórþríflúoríð (BF₃)',
+    title: 'Bórþríflúoríð',
     molecule: 'BF₃',
     totalElectrons: 24,
     correctStructure: {
@@ -171,16 +171,16 @@ export const challenges: Level2Challenge[] = [
       centralElectrons: 6,
     },
     hints: [
-      'B er í flokki 13 og myndar venjulega 3 tengi.',
-      'Þrjú B-F eintengi. Hvert F hefur 3 stök pör.',
-      'B hefur aðeins 6 rafeindir — undantekning frá áttureglunni!',
+      'B er í flokki 13, hefur 3 gildisrafeindir og myndar 3 tengi.',
+      'Þrjú B–F eintengi. Hvert F hefur 3 stök pör.',
+      'B hefur aðeins 6 rafeindir í kringum sig. Það er undantekning frá áttureglunni.',
     ],
     finalExplanation:
       'BF₃ er dæmi um rafeindaskort: bór hefur aðeins 6 rafeindir í kringum sig, ekki 8. Þess vegna er BF₃ mjög hvarfgjarnt og tekur auðveldlega við stöku rafeindapari, til dæmis frá NH₃.',
   },
   {
     id: 8,
-    title: 'Fosfórpentaklóríð (PCl₅)',
+    title: 'Fosfórpentaklóríð',
     molecule: 'PCl₅',
     totalElectrons: 40,
     correctStructure: {
@@ -197,16 +197,16 @@ export const challenges: Level2Challenge[] = [
       centralElectrons: 10,
     },
     hints: [
-      'P er á 3. lotu og getur haft fleiri en 8 rafeindir.',
-      'Fimm P-Cl eintengi. Hvert Cl hefur 3 stök pör.',
-      'P hefur 10 rafeindir — fleiri en átta.',
+      'P er í 3. lotu og getur haft fleiri en 8 rafeindir í kringum sig.',
+      'Fimm P–Cl eintengi. Hvert Cl hefur 3 stök pör.',
+      'P hefur 10 rafeindir í kringum sig, tveimur fleiri en áttureglan segir til um.',
     ],
     finalExplanation:
-      'PCl₅ er ofgild sameind: fosfór hefur 10 rafeindir í kringum sig. P er á 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör.',
+      'P hefur 10 rafeindir í kringum sig. Þegar miðatóm hefur fleiri en 8 er sameindin kölluð ofgild. P er í 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör.',
   },
   {
     id: 9,
-    title: 'Brennisteinshexaflúoríð (SF₆)',
+    title: 'Brennisteinshexaflúoríð',
     molecule: 'SF₆',
     totalElectrons: 48,
     correctStructure: {
@@ -224,11 +224,11 @@ export const challenges: Level2Challenge[] = [
       centralElectrons: 12,
     },
     hints: [
-      'S er á 3. lotu og getur haft meira en 8 rafeindir.',
-      'Sex S-F eintengi. Hvert F hefur 3 stök pör.',
-      'S hefur 12 rafeindir, fjórum fleiri en áttureglan segir til um.',
+      'S er í 3. lotu og getur haft fleiri en 8 rafeindir í kringum sig.',
+      'Sex S–F eintengi. Hvert F hefur 3 stök pör.',
+      'S hefur 12 rafeindir í kringum sig, fjórum fleiri en áttureglan segir til um.',
     ],
     finalExplanation:
-      'SF₆ er ofgild sameind: S hefur 12 rafeindir í kringum sig (6 tengi). S er á 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör.',
+      'SF₆ er líka ofgild sameind: S hefur 12 rafeindir í kringum sig, í sex tengjum. S er í 3. lotu og nógu stórt til að rúma fleiri en fjögur rafeindapör.',
   },
 ];

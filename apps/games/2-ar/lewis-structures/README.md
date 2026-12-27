@@ -31,7 +31,7 @@ under the localStorage key `lewis-structures-progress`.
   often as it takes. After two misses (`MISSES_BEFORE_SOLUTION`) `Sýna lausn` offers the key,
   and a molecule finished with it open is not counted, which the button says before it is
   pressed (`SOLUTION_COSTS`) and the verdict after (`SOLUTION_WAS_OPEN`). A right drawing shows the structure again, with a "Lewis-formúla" /
-  "3D lögun" switch; that switch is the only place the game mounts the 3D viewer.
+  "Lögun í þrívídd" switch; that switch is the only place the game mounts the 3D viewer.
 - **Stig 3** (`components/Level3.tsx`, data in `data/level3.ts`) asks each question through an
   `OptionList`, shuffled once per item. Every wrong option carries its own reason (its `explanation`),
   which is the first verdict. One hint per item. Four of the eight leave no chemistry to do
@@ -87,6 +87,24 @@ formúlan.
   guidelines (`useIsWide`), so nothing scrolls before a verdict at 1366 by 657. On a phone the
   guidelines are a `PhoneDisclosure` under the card.
 
+## The clarity review (2026-12-26)
+
+Every screen was read with the five questions of `docs/game-ux-standard.md`, every control pressed,
+and the pictures shown to a reader who had not seen the game. The wording is listed for Siggi in
+`docs/REVIEW-QUEUE.md` C84. What to keep:
+
+- **A Lewis formula is shown before it is asked about.** Stig 1's page draws F₂ with
+  `LewisLegend`, the one place that says what a line and two dots stand for; a finished drawing in
+  Stig 2 uses the same legend. Its examples (F₂, NO₃⁻, NH₄⁺) are not among the level's questions.
+- **No letters for the formal charge.** `ChargeFormula` writes it in words on the page Stig 3 opens
+  on and in the reference card. `icelandic-text.test.ts` bans `FC =` and `Σ`.
+- **Atoms that share a symbol are numbered `nr. 1`, `nr. 2`,** on the board, on the steppers and in the
+  solution, never with a subscript: H₂ is a molecule. `numberAt` places the number, and
+  `lewis-layout.test.ts` holds it clear of every dot, bond and symbol.
+- **The walkthrough shows a number once the student has found it.** The counter says `?` for the total
+  until step 1 is right, and step 3 does not name the number of bonds it asks for.
+- **An atom does not want anything.** The texts say what it has and what it lacks.
+
 ## What matters before touching it
 
 **One interface with every other game (`docs/game-ux-standard.md`, 2026-12-22).**
@@ -95,7 +113,7 @@ formúlan.
   `Byrja`, `Áfram`, `Sjá niðurstöður` all come from `PracticeActions`, `ActionButton` and
   `HintButton`; `packages/shared/i18n/__tests__/ux-standard.test.ts` lists the game in `ALIGNED`
   and fails on a hand-written one. The game's own controls keep their words, in grey: `Hreinsa`,
-  `Sýna lausn`, `Sleppa dæminu`, the Lewis-formúla / 3D lögun switch.
+  `Sýna lausn`, `Sleppa dæminu`, the Lewis-formúla / Lögun í þrívídd switch.
 - **A first wrong try says what is wrong and keeps the answer back; a right second try counts; a
   second wrong try prints the answer.** In Stig 1 the sentence is worked out from the number
   typed (`utils/slips.ts`: the group number, the atomic number, each element counted once, the
