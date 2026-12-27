@@ -237,7 +237,9 @@ describe('Nærmynd: stuðpúði og vatn', () => {
     expect(
       screen.getByText(`pH = ${comma(pHAfter('water', 'NaOH', 3))}`, { exact: false })
     ).toBeTruthy();
-    expect(screen.getByText(/Stuðpúðinn er búinn/)).toBeTruthy();
+    // The fourth scene's button carries the same words, so look past the buttons.
+    const said = screen.getAllByText(/Stuðpúðinn er búinn/).filter((e) => !e.closest('button'));
+    expect(said.length).toBeGreaterThan(0);
     expectNoDecimalPoint('explore');
   });
 });

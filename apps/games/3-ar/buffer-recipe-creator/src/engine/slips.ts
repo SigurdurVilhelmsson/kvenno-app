@@ -105,8 +105,8 @@ export const massSlipText = (slip: MassSlip, ratio: string): string =>
 
 export function massOffText(off: PairOff): string {
   const parts: string[] = [];
-  if (off.acid) parts.push(`Massi sýrunnar er ${off.acid === 'high' ? 'of hár' : 'of lágur'}.`);
-  if (off.base) parts.push(`Massi basans er ${off.base === 'high' ? 'of hár' : 'of lágur'}.`);
+  if (off.acid) parts.push(`Massi sýrunnar er ${off.acid === 'high' ? 'of mikill' : 'of lítill'}.`);
+  if (off.base) parts.push(`Massi basans er ${off.base === 'high' ? 'of mikill' : 'of lítill'}.`);
   return parts.join(' ');
 }
 
@@ -167,14 +167,14 @@ export function volumeSlip(
 export const VOLUME_SLIP_TEXT: Record<VolumeSlip, string> = {
   litrar: 'Þetta eru rúmmálin í lítrum. Svarið á að vera í mL: margfaldaðu með 1000.',
   reitir:
-    'Rúmmálin hafa víxlast á milli reita: sýrubirgðin fer í fyrri reitinn og basabirgðin í þann seinni.',
+    'Rúmmálin hafa víxlast á milli reita: rúmmál sýrunnar fer í fyrri reitinn og rúmmál basans í þann seinni.',
   margfaldad:
-    'V = n / C: deildu mólunum með styrk birgðalausnarinnar í stað þess að margfalda með honum.',
+    'V = n ÷ C: deildu mólunum með styrk birgðalausnarinnar í stað þess að margfalda með honum.',
 };
 
 export function volumeOffText(off: PairOff): string {
   const parts: string[] = [];
-  if (off.acid) parts.push(`Rúmmál sýrubirgðar er ${off.acid === 'high' ? 'of hátt' : 'of lágt'}.`);
-  if (off.base) parts.push(`Rúmmál basabirgðar er ${off.base === 'high' ? 'of hátt' : 'of lágt'}.`);
+  if (off.acid) parts.push(`Rúmmál sýrunnar er ${off.acid === 'high' ? 'of mikið' : 'of lítið'}.`);
+  if (off.base) parts.push(`Rúmmál basans er ${off.base === 'high' ? 'of mikið' : 'of lítið'}.`);
   return parts.join(' ');
 }

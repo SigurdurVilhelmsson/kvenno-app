@@ -48,7 +48,7 @@ const fresh = countsAfter('buffer', 'HCl', 0);
  */
 export const PREDICTION = {
   setup: `Í ${V_SAMPLE} mL af stuðpúða eru ediksýra, CH₃COOH, og asetatjónir, CH₃COO⁻, jafnmikið af hvoru. ${formatDecimal(SOME, 1)} mL af ${formatDecimal(C_REAGENT, 1)} M saltsýru er dreypt í hann og pH lækkar aðeins úr ${ph('buffer', 'HCl', 0)} í ${ph('buffer', 'HCl', SOME)}.`,
-  question: 'Hvað varð um H⁺ jónirnar úr saltsýrunni?',
+  question: 'Hvað varð um H⁺-jónirnar úr saltsýrunni?',
   options: [
     { id: 'lausar', label: 'Þær eru enn lausar í lausninni' },
     { id: 'asetat', label: 'Asetatjónir tóku við þeim og urðu að ediksýru' },
@@ -58,7 +58,7 @@ export const PREDICTION = {
   /** mL of saltsýra in the two glasses the outcome draws: the buffer before and after. */
   volumes: [0, SOME] as number[],
   caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Na⁺ og Cl⁻ eru meðjónir og vatnssameindir eru ekki sýndar.`,
-  explanation: `Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru ${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${some.HA} og ${some.A}, og engin H⁺ er laus. pH fylgir hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺: sama saltsýra færir pH þar úr ${ph('water', 'HCl', 0)} í ${ph('water', 'HCl', SOME)}. Senurnar á eftir sýna þetta dropa fyrir dropa.`,
+  explanation: `Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru ${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${some.HA} og ${some.A}, og engin H⁺ er laus. pH fylgir hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺: sama saltsýra færir pH þar úr ${ph('water', 'HCl', 0)} í ${ph('water', 'HCl', SOME)}. Á næstu síðum sérðu þetta gerast dropa fyrir dropa.`,
 };
 
 export const STEPS: Step[] = [
@@ -71,13 +71,13 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Vinstra glasið geymir {V_SAMPLE} mL af stuðpúðanum úr fyrsta verkefni Stigs 2: ediksýru,
-          CH₃COOH, og asetatjónir, CH₃COO⁻, jafnmikið af hvoru. Na⁺ fylgir asetatinu og er meðjón.
-          pH = pK<sub>a</sub> = {formatDecimal(PKA, 2)}.
+          Í vinstra glasinu eru {V_SAMPLE} mL af stuðpúða: ediksýra, CH₃COOH, og asetatjónir,
+          CH₃COO⁻, jafnmikið af hvoru. Þá er pH = pK<sub>a</sub> = {formatDecimal(PKA, 2)}. Na⁺
+          fylgir asetatinu og er meðjón: hún er í lausninni en tekur ekki þátt í hvarfinu.
         </p>
         <p>
-          Hægra glasið geymir jafnmikið af hreinu vatni, pH {ph('water', 'HCl', 0)}. Í báðum glösum
-          fer sama saltsýran, 1,0 M, úr búrettu.
+          Í hægra glasinu er jafnmikið af hreinu vatni, pH {ph('water', 'HCl', 0)}. Jafnmikið af 1,0
+          M saltsýru drýpur úr búrettu í bæði glösin.
         </p>
       </>
     ),
@@ -114,7 +114,7 @@ export const STEPS: Step[] = [
           CH₃COO⁻, og pH fylgir hlutfalli þeirra:
         </p>
         <p>
-          pH ≈ pK<sub>a</sub> + log({some.A}/{some.HA}) = {formatDecimal(PKA, 2)} + log({some.A}/
+          pH = pK<sub>a</sub> + log({some.A}/{some.HA}) = {formatDecimal(PKA, 2)} + log({some.A}/
           {some.HA}) = {formatDecimal(PKA + Math.log10(some.A / some.HA), 2)}
         </p>
         <p>
@@ -125,7 +125,7 @@ export const STEPS: Step[] = [
     ),
   },
   {
-    title: 'Stuðpúðinn þrýtur',
+    title: 'Stuðpúðinn er búinn',
     reagent: 'HCl',
     volume: PAST,
     drip: true,
@@ -137,9 +137,9 @@ export const STEPS: Step[] = [
           Stuðpúðinn getur tekið við jafnmiklu af sýru og hann á af basa, og þá er hann búinn.
         </p>
         <p>
-          Dropar eftir það standa eftir sem H⁺, eins og í vatninu, og pH stuðpúðans hrapar í{' '}
-          {ph('buffer', 'HCl', PAST)}. Þetta er stuðpúðageta: hversu mikla sýru eða basa stuðpúðinn
-          tekur við áður en pH breytist mikið.
+          Eftir það verður H⁺ úr hverjum dropa eftir í lausninni, eins og í vatninu, og pH
+          stuðpúðans hrapar í {ph('buffer', 'HCl', PAST)}. Stuðpúðageta segir hve miklu af sýru eða
+          basa stuðpúði tekur við áður en pH breytist mikið.
         </p>
       </>
     ),
@@ -153,9 +153,9 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Byrjum aftur með óbreytt glös og bætum natríumhýdroxíði, 1,0 M, við dropa fyrir dropa. Í
-          stuðpúðanum tekur ediksýran við hverri OH⁻ og verður að asetatjón og vatni. pH hækkar
-          aðeins í {ph('buffer', 'NaOH', SOME)}.
+          Nú byrja glösin upp á nýtt og 1,0 M natríumhýdroxíð drýpur í þau. Í stuðpúðanum tekur
+          ediksýran við hverri OH⁻ og verður að asetatjón og vatni. pH hækkar aðeins í{' '}
+          {ph('buffer', 'NaOH', SOME)}.
         </p>
         <p>
           Í vatninu safnast OH⁻ upp og pH hækkar í {ph('water', 'NaOH', SOME)}. Stuðpúðinn ver sig í

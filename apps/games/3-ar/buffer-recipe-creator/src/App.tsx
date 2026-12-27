@@ -1,12 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import {
-  Header,
   ErrorBoundary,
   FadePresence,
+  Header,
+  InfoBox,
   MenuCard,
   MenuProgress,
   MoreGamesLink,
+  Powers,
 } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
@@ -206,26 +208,17 @@ function App() {
           <div className="min-h-screen p-4 md:p-8 phone:p-3">
             <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
               <p className="text-warm-600 mb-4 phone:mb-2">
-                Lærðu að búa til stuðpúða með Henderson-Hasselbalch jöfnunni
+                Lærðu að búa til stuðpúða með því pH sem þú þarft
               </p>
 
-              {/* Pedagogical explanation */}
-              <div className="bg-purple-50 p-4 sm:p-6 rounded-xl mb-8 phone:p-3 phone:mb-3">
-                <h2 className="font-bold mb-3 text-purple-800 phone:mb-1">Hvað er stuðpúði?</h2>
-                <p className="text-purple-900 text-sm mb-4 phone:mb-2">
-                  <strong>Stuðpúði</strong> er lausn sem getur viðhaldið stöðugu pH þegar litlu
-                  magni af sýru eða basa er bætt við. Hann samanstendur af veikri sýru og samoka
-                  basa hennar (eða veikum basa og samoka sýru hans).
+              {/* What a buffer is, before any section says the word. */}
+              <InfoBox kind="plain" heading="Hvað er stuðpúði?" className="mb-8 phone:mb-3">
+                <p>
+                  <strong>Stuðpúði</strong> er lausn sem heldur pH nærri óbreyttu þótt svolitlu af
+                  sterkri sýru eða sterkum basa sé bætt út í hana. Í honum er bæði veik sýra, HA, og
+                  samoka basi hennar, A⁻. Sýran eyðir OH⁻ og basinn tekur við H⁺.
                 </p>
-                <div className="bg-white p-3 rounded-lg border border-purple-200 phone:p-2">
-                  <p className="text-sm font-mono text-center text-purple-800">
-                    pH = pK<sub>a</sub> + log([A⁻]/[HA])
-                  </p>
-                  <p className="text-xs text-warm-600 text-center mt-1">
-                    Henderson-Hasselbalch jafnan
-                  </p>
-                </div>
-              </div>
+              </InfoBox>
 
               {/* Level selection */}
               <div className="space-y-4 phone:space-y-2">
@@ -234,7 +227,7 @@ function App() {
                   tone="naermynd"
                   title="Nærmynd"
                   subtitle="Stuðpúði og vatn, skref fyrir skref"
-                  description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla, og hvenær hann þrýtur."
+                  description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla, og hvenær hann er búinn."
                   onClick={() => open('naermynd')}
                 />
                 {/* Er þetta stuðpúði?: what a buffer is made of, before the levels work
@@ -252,8 +245,8 @@ function App() {
                   tone={1}
                   icon="⚖️"
                   title="Stig 1: Hugmyndafræði"
-                  subtitle="Sjónræn sameindameðferð - engar tölur!"
-                  description="Skildu hvernig hlutfall sýru/basa hefur áhrif á pH. Lærðu að pH = pKa þegar jafnt er af hvoru tveggja."
+                  subtitle="Hlutfall sýru og basa ræður pH"
+                  description="Bættu sýru og basa í lausn þar til pH er rétt, án þess að reikna. Prófaðu svo hvað stuðpúðinn þinn þolir."
                   result={resultOf('level1')}
                   data-level-card="level1"
                   onClick={() => open('level1')}
@@ -262,8 +255,8 @@ function App() {
                   tone={2}
                   icon="📐"
                   title="Stig 2: Útreikningar"
-                  subtitle="Henderson-Hasselbalch útreikningar"
-                  description="Reiknaðu hlutfall [Basi]/[Sýra] og massa hvers efnis. 3-skrefa ferli: stefna → hlutfall → massi."
+                  subtitle="Henderson-Hasselbalch-jafnan og massi efna"
+                  description="Reiknaðu úr pH og pKa hve mörg grömm þarf af sýrunni og af basanum."
                   result={resultOf('level2')}
                   data-level-card="level2"
                   onClick={() => open('level2')}
@@ -272,8 +265,8 @@ function App() {
                   tone={3}
                   icon="🏭"
                   title="Stig 3: Hönnun"
-                  subtitle="Birgðalausnir og rúmmálsútreikningar"
-                  description="Notaðu tilbúnar birgðalausnir til að búa til stuðpúða. Reiknaðu rúmmál til að taka úr hverri birgðalausn."
+                  subtitle="Stuðpúði úr birgðalausnum"
+                  description="Birgðalausn er tilbúin lausn með þekktan styrk. Reiknaðu hve marga millilítra þarf af hvorri."
                   result={resultOf('level3')}
                   data-level-card="level3"
                   onClick={() => open('level3')}
@@ -300,22 +293,25 @@ function App() {
 
               {/* Formula reference */}
               <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
-                <div className="font-mono text-sm space-y-2 text-warm-600">
+                <h3 className="font-semibold text-warm-700 mb-2">Lykilformúlur</h3>
+                <div className="text-sm space-y-2 text-warm-700">
                   <p>
-                    <strong>Henderson-Hasselbalch:</strong> pH = pK<sub>a</sub> + log([A⁻]/[HA])
+                    <strong>Henderson-Hasselbalch-jafnan:</strong> pH = pK<sub>a</sub> +
+                    log([Basi]/[Sýra])
                   </p>
                   <p>
-                    <strong>Hlutfall:</strong> [A⁻]/[HA] = 10
-                    <sup>
-                      (pH − pK<sub>a</sub>)
-                    </sup>
-                  </p>
-                  <p>
-                    <strong>Stuðpúðasvæði:</strong> pH = pK<sub>a</sub> ± 1
+                    <strong>Hlutfallið:</strong> <Powers text="[Basi]/[Sýra] = 10^(pH − pKa)" />
                   </p>
                   <p>
                     <strong>Massi:</strong> m = n × M (mól × mólmassi)
+                  </p>
+                  <p>
+                    <strong>Rúmmál birgðalausnar:</strong> V = n ÷ C (mól ÷ styrkur)
+                  </p>
+                  <p>
+                    [Sýra] er styrkur veiku sýrunnar, oft skrifaður [HA], og [Basi] er styrkur
+                    samoka basans, [A⁻]. Stuðpúði virkar vel þegar pH er innan við 1 frá pK
+                    <sub>a</sub>.
                   </p>
                 </div>
               </div>
@@ -324,8 +320,8 @@ function App() {
               <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
                 <h3 className="font-semibold text-amber-800 mb-2">Af hverju stuðpúðar?</h3>
                 <p className="text-sm text-amber-700">
-                  Blóð mannsins er stuðpúðað við pH 7,4 — ef pH breytist um meira en 0,3 er
-                  lífshætta. Stuðpúðalausnir eru einnig mikilvægar í umhverfisefnafræði og líftækni.
+                  Stuðpúðar halda pH blóðsins nálægt 7,4. Ef það breytist um meira en 0,3 er
+                  lífshætta. Stuðpúðar eru líka notaðir í umhverfisefnafræði og líftækni.
                 </p>
               </div>
               <div className="mt-3 text-center text-xs text-warm-500">

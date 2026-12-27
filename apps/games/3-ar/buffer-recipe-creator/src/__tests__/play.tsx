@@ -122,7 +122,7 @@ export function playRatio(ratio: number, how: Play = 'right') {
 
 export function playMasses(puzzle: Level2Puzzle, how: Play = 'right') {
   const t = truth2(puzzle);
-  playFields({ Sýrumassi: typed(t.acidMass), Basamassi: typed(t.baseMass) }, how);
+  playFields({ 'Massi sýru': typed(t.acidMass), 'Massi basa': typed(t.baseMass) }, how);
 }
 
 /** One Stig 2 puzzle, up to its last verdict. */

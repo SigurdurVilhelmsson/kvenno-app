@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { ActionButton, ResultScreen, SectionBar } from '@shared/components';
+import { ActionButton, InfoBox, ResultScreen, SectionBar } from '@shared/components';
+import { PARTICLE_COLOR } from '@shared/components/ParticleBeaker';
+import { tokenCss } from '@shared/components/Shaded';
 import {
   focusTarget,
   formatDecimal,
@@ -13,12 +15,15 @@ import {
 } from '@shared/utils';
 
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data';
-import { BufferCapacityVisualization } from './BufferCapacityVisualization';
+import { BufferTest } from './BufferTest';
 
 const TITLE = 'Stig 1: Hugmyndafræði';
 
 /** Maximum molecules per species in the mixer. */
 const MAX_MOLECULES = 30;
+
+/** Moles one drawn ball stands for, in the litre the mixture is made up to. */
+const PER_BALL = 0.01;
 
 interface Level1Props {
   /**
@@ -56,8 +61,10 @@ export function startMixture(index: number): { acid: number; base: number } {
 
 const GREY =
   'flex-1 rounded-lg py-3 font-bold transition-colors pointer-coarse:min-h-11 phone:py-2';
-const REMOVE = `${GREY} bg-warm-200 text-warm-800 hover:bg-warm-300 disabled:bg-warm-100 disabled:text-warm-400`;
-const ADD = `${GREY} bg-warm-700 text-white hover:bg-warm-800 disabled:bg-warm-300`;
+// At its limit a button stays focusable, so a keyboard user does not lose their place.
+const AT_LIMIT = 'aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
+const REMOVE = `${GREY} bg-warm-200 text-warm-800 hover:bg-warm-300 ${AT_LIMIT}`;
+const ADD = `${GREY} bg-warm-700 text-white hover:bg-warm-800 ${AT_LIMIT}`;
 
 /**
  * Stig 1: what the ratio of base to acid does to a buffer's pH.
@@ -66,6 +73,7 @@ const ADD = `${GREY} bg-warm-700 text-white hover:bg-warm-800 disabled:bg-warm-3
  * reached by adding and removing molecules while the pH is shown live. Nothing
  * is checked and nothing is counted. The line where "Áfram" stands says how the
  * pH lies against the target, and the button opens once the mixture is on it.
+ * Then the buffer the student has made can be tried too (`BufferTest`).
  * No calculation is asked for here; that is Stig 2.
  */
 export default function Level1({ onComplete, onBack }: Level1Props) {
@@ -136,7 +144,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             setMix(startMixture(0));
           }}
         >
-          Hlutfallið [Basi]/[Sýra] ræður pH stuðpúðans. Í stigi 2 reiknar þú það.
+          Hlutfallið [Basi]/[Sýra] og pKa ráða pH stuðpúðans. Í stigi 2 reiknar þú hlutfallið.
         </ResultScreen>
       </div>
     );
@@ -197,8 +205,8 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
     <div className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 phone:mb-3">
       {(
         [
-          { id: 'acid', name: 'Sýra', tone: 'text-amber-800', count: acid, of: 'sýrusameind' },
-          { id: 'base', name: 'Basi', tone: 'text-indigo-800', count: base, of: 'basasameind' },
+          { id: 'acid', name: 'Sýra', tone: 'text-blue-800', count: acid, of: 'sýrusameind' },
+          { id: 'base', name: 'Basi', tone: 'text-green-800', count: base, of: 'basasameind' },
         ] as const
       ).map((s) => (
         <div key={s.id}>
@@ -207,7 +215,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             <button
               type="button"
               onClick={() => change(s.id, -1)}
-              disabled={s.count === 0}
+              aria-disabled={s.count === 0}
               aria-label={`Fjarlægja ${s.of}`}
               className={REMOVE}
             >
@@ -216,7 +224,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             <button
               type="button"
               onClick={() => change(s.id, 1)}
-              disabled={s.count >= MAX_MOLECULES}
+              aria-disabled={s.count >= MAX_MOLECULES}
               aria-label={`Bæta við ${s.of}`}
               className={ADD}
             >
@@ -236,7 +244,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
       className="mb-3 rounded-lg border-2 border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 phone:p-2.5"
     >
       {missing
-        ? 'Þetta er ekki stuðpúði: hann þarf bæði sýru og basa.'
+        ? 'Þetta er ekki stuðpúði: hann þarf bæði sýru og basa. Hér er pH aðeins reiknað þegar bæði eru í blöndunni.'
         : reached
           ? // Whole molecules cannot always land on the target itself.
             `${shown === target ? 'Markmiðinu er náð.' : `Markmiðinu er náð: pH er ${shown}, nógu nálægt ${target}.`} ${challenge.explanation}`
@@ -262,70 +270,64 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
       {controls}
       {status}
       {forwardRow}
+      {reached && (
+        <p className="mt-3 text-sm text-warm-700 phone:mt-2">
+          Þú getur líka prófað stuðpúðann þinn hér fyrir neðan.
+        </p>
+      )}
     </div>
   );
 
   // The molecules themselves, and the share of each as one bar.
+  const parts = [
+    { id: 'acid', name: challenge.acidName, form: challenge.acidFormula, count: acid, mark: 'HA' },
+    { id: 'base', name: challenge.baseName, form: challenge.baseFormula, count: base, mark: 'A⁻' },
+  ].map((s, i) => ({
+    ...s,
+    ...PARTICLE_COLOR[i === 0 ? 'HA' : 'A'],
+    head: i === 0 ? 'text-blue-800' : 'text-green-800',
+    text: i === 0 ? 'text-blue-950' : 'text-green-950',
+    share: i === 0 ? acidShare : 100 - acidShare,
+  }));
   const flask = (
     <div data-flask>
-      <div className="mb-4 phone:mb-3">
+      <p className="mb-3 text-sm text-warm-700 phone:mb-2">
+        Hver kúla stendur fyrir {formatDecimal(PER_BALL)} mól í 1 L af lausn.
+      </p>
+      <div className="mb-4 phone:mb-3" aria-hidden="true">
         <div className="flex h-8 overflow-hidden rounded-lg border-2 border-warm-300 phone:h-6">
-          <div
-            className="flex items-center justify-center bg-amber-700 text-xs font-bold text-white transition-all duration-300"
-            style={{ width: `${acidShare}%` }}
-          >
-            {acidShare > 15 && acid}
-          </div>
-          <div
-            className="flex items-center justify-center bg-indigo-600 text-xs font-bold text-white transition-all duration-300"
-            style={{ width: `${100 - acidShare}%` }}
-          >
-            {100 - acidShare > 15 && base}
-          </div>
+          {parts.map((s) => (
+            <div
+              key={s.id}
+              className={`flex items-center justify-center text-xs font-bold transition-all duration-300 ${s.text}`}
+              style={{ width: `${s.share}%`, backgroundColor: s.color }}
+            >
+              {s.share > 15 && s.count}
+            </div>
+          ))}
         </div>
         <div className="mt-1 flex justify-between text-xs text-warm-600">
-          <span>Sýra (HA)</span>
-          <span>Basi (A⁻)</span>
+          <span>Sýran, HA</span>
+          <span>Basinn, A⁻</span>
         </div>
       </div>
-      {(
-        [
-          {
-            id: 'acid',
-            name: challenge.acidName,
-            count: acid,
-            mark: 'HA',
-            head: 'text-amber-800',
-            chip: 'bg-amber-100 text-amber-900',
-            box: 'bg-amber-50',
-            dot: 'bg-amber-700',
-          },
-          {
-            id: 'base',
-            name: challenge.baseName,
-            count: base,
-            mark: 'A⁻',
-            head: 'text-indigo-800',
-            chip: 'bg-indigo-100 text-indigo-900',
-            box: 'bg-indigo-50',
-            dot: 'bg-indigo-600',
-          },
-        ] as const
-      ).map((s) => (
+      {parts.map((s) => (
         <div key={s.id} className="mb-3 last:mb-0 phone:mb-2">
-          <div className="mb-1 flex items-center justify-between">
-            <span className={`font-bold ${s.head}`}>{s.name}</span>
-            <span className={`rounded px-2 py-0.5 font-mono text-sm ${s.chip}`}>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <span className={`font-bold ${s.head}`}>
+              {s.name}, {s.form}
+            </span>
+            <span className="shrink-0 rounded bg-warm-100 px-2 py-0.5 text-sm text-warm-800">
               Fjöldi: {s.count}
             </span>
           </div>
-          <div
-            className={`flex min-h-[52px] flex-wrap gap-1.5 rounded-lg p-2 phone:min-h-11 ${s.box}`}
-          >
+          <div className="flex min-h-[52px] flex-wrap gap-1.5 rounded-lg bg-warm-50 p-2 phone:min-h-11">
             {Array.from({ length: s.count }).map((_, i) => (
               <div
                 key={i}
-                className={`animate-fade-in flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm ${s.dot}`}
+                aria-hidden="true"
+                className={`animate-fade-in flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${s.text}`}
+                style={{ background: tokenCss(s.color), border: `1px solid ${s.edge}` }}
               >
                 {s.mark}
               </div>
@@ -336,15 +338,27 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
     </div>
   );
 
-  const keyIdea = (
-    <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
-      <h3 className="mb-2 font-bold text-blue-900 phone:mb-1">Lykilhugmynd:</h3>
-      <ul className="space-y-1 text-sm text-blue-900">
-        <li>• pH = pKa þegar [Basi] = [Sýra]</li>
-        <li>• Meira af basa gefur hærra pH</li>
-        <li>• Meira af sýru gefur lægra pH</li>
+  // The rules the six tasks show, in one box. They stood in two until 2026-12-27.
+  const remember = (
+    <InfoBox kind="remember" level={3}>
+      <ul className="list-disc space-y-1 pl-5">
+        <li>Í stuðpúða er bæði veik sýra og samoka basi hennar.</li>
+        <li>Þegar jafnmikið er af báðum er pH = pKa.</li>
+        <li>Meira af basanum gefur hærra pH, og meira af sýrunni gefur lægra pH.</li>
       </ul>
-    </div>
+    </InfoBox>
+  );
+
+  // The buffer the student has made, to try. A changed mixture starts afresh.
+  const test = reached && (
+    <BufferTest
+      key={`${index}:${acid}:${base}`}
+      pKa={challenge.pKa}
+      acid={acid * PER_BALL}
+      base={base * PER_BALL}
+      acidForm={challenge.acidFormula}
+      baseForm={challenge.baseFormula}
+    />
   );
 
   const card = 'rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3';
@@ -371,7 +385,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             </div>
             <div className="space-y-4">
               <div className={card}>{mixer}</div>
-              {keyIdea}
+              {remember}
             </div>
           </div>
         ) : (
@@ -387,40 +401,12 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
               <div className={phone ? '' : 'mt-4'}>{mixer}</div>
               {phone && <div className="mt-4">{flask}</div>}
             </div>
-            {keyIdea}
           </div>
         )}
-
-        {/* The mixture as a buffer: what adding strong acid or base does to its pH. */}
-        <div className="mt-6 phone:mt-3">
-          <BufferCapacityVisualization
-            pKa={challenge.pKa}
-            acidConc={acid * 0.01}
-            baseConc={base * 0.01}
-            totalConc={(acid + base) * 0.01}
-            acidName={challenge.acidName}
-            baseName={challenge.baseName}
-            showAdditionSim={true}
-          />
-        </div>
-
-        <div className="mt-6 rounded-lg bg-warm-100 p-6 phone:mt-3 phone:p-3">
-          <h3 className="mb-3 text-lg font-bold phone:mb-2 phone:text-base">Hvað ertu að læra?</h3>
-          <div className="grid gap-4 text-sm md:grid-cols-3 phone:gap-2">
-            <div className="rounded bg-white p-3">
-              <div className="mb-1 font-bold">1. Samsetning stuðpúða</div>
-              <p className="text-warm-600">Stuðpúði þarf BÆÐI veika sýru og samoka basa hennar</p>
-            </div>
-            <div className="rounded bg-white p-3">
-              <div className="mb-1 font-bold">2. Hlutfall skiptir máli</div>
-              <p className="text-warm-600">Hlutfall [Basi]/[Sýra] ákvarðar pH stuðpúðans</p>
-            </div>
-            <div className="rounded bg-white p-3">
-              <div className="mb-1 font-bold">3. pKa er miðpunktur</div>
-              <p className="text-warm-600">Þegar pH = pKa, þá er jafnt af sýru og basa</p>
-            </div>
-          </div>
-        </div>
+        {/* One place in the tree for both layouts, so what has been added to the buffer
+            stays when the window is resized or the tablet turned. */}
+        {test && <div className="mt-6 phone:mt-3">{test}</div>}
+        {!wide && <div className="mt-4 phone:mt-3">{remember}</div>}
       </div>
     </div>
   );

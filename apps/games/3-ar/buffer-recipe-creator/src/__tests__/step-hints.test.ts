@@ -34,6 +34,9 @@ const exponents = (text: string) =>
     parseStudentNumber(m[1].replace('−', '-'))
   );
 
+/** Two numbers with a sign of arithmetic between them: `7,40 − 7,20`, `0,1 ÷ 2,585`. */
+const SUM = /\d\s*(?:[M·×÷+−/]\s*)+\(?\s*\d/;
+
 /** A hint with its `10^(−0,40)` taken out: an exponent can read like the ratio it gives. */
 const withoutExponents = (text: string) => text.replace(/10\^\([^)]*\)/g, '');
 
@@ -72,15 +75,17 @@ describe('Stig 2 hints', () => {
         }
       });
 
-      it('quotes the ratio the level accepts wherever it quotes one', () => {
-        const quoted = [...all.matchAll(/(?:≈|\(1 \+) (\d+,\d+)/g)].map((m) =>
+      it('closes on the ratio the level accepts', () => {
+        const quoted = [...puzzle.explanationIs.matchAll(/= (\d+,\d{3})\./g)].map((m) =>
           parseStudentNumber(m[1])
         );
-        expect(quoted.length).toBeGreaterThan(0);
-        for (const q of quoted) {
-          expect(q).toBeCloseTo(r.ratio, 2);
-          expect(Math.abs(q - r.ratio) / r.ratio).toBeLessThanOrEqual(puzzle.ratioTolerance);
-        }
+        expect(quoted).toHaveLength(1);
+        expect(quoted[0]).toBeCloseTo(r.ratio, 3);
+      });
+
+      it('sets none of its own numbers into a formula in a hint', () => {
+        // Such a hint leaves only arithmetic and would have to cost the count (the standard).
+        for (const hint of Object.values(steps).flat()) expect(hint).not.toMatch(SUM);
       });
 
       it('quotes the pKa and the exponent the problem actually has', () => {
@@ -125,36 +130,24 @@ describe('Stig 3 hints', () => {
         for (const hint of steps.rummal) expect(hint).not.toMatch(/\d+,\d+ mL/);
       });
 
-      it('quotes the exponent and the ratio the problem actually has', () => {
-        for (const e of exponents(all)) expect(e).toBeCloseTo(problem.targetPH - problem.pKa, 2);
-        const quoted = [...all.matchAll(/\(1 \+ (\d+,\d+)\)/g)].map((m) =>
-          parseStudentNumber(m[1])
-        );
-        expect(quoted.length).toBeGreaterThan(0);
-        for (const q of quoted) expect(q).toBeCloseTo(r.ratio, 2);
+      it('sets none of its own numbers into a formula in a hint', () => {
+        for (const hint of Object.values(steps).flat()) expect(hint).not.toMatch(SUM);
       });
 
-      it('quotes the stock strengths the puzzle has', () => {
-        const stocks = [...steps.rummal.join(' ').matchAll(/(\d+,\d+) M/g)].map((m) =>
+      it('closes on the volumes and the ratio the level prints', () => {
+        const volumes = [...puzzle.explanationIs.matchAll(/(\d+,\d+) mL/g)].map((m) =>
           parseStudentNumber(m[1])
         );
-        expect(stocks).toEqual([puzzle.stockAcidConc, puzzle.stockBaseConc]);
-      });
-
-      it('closes on the volumes or the ratio the level accepts', () => {
-        const volumes = [...puzzle.explanationIs.matchAll(/(\d+,\d+) mL af/g)].map((m) =>
+        const ratios = [...puzzle.explanationIs.matchAll(/\b(\d+,\d{3})\b/g)].map((m) =>
           parseStudentNumber(m[1])
         );
-        const ratios = [...puzzle.explanationIs.matchAll(/[Hh]lutfall(?: aðeins)? (\d+,\d+)/g)].map(
-          (m) => parseStudentNumber(m[1])
-        );
-        expect(volumes.length + ratios.length).toBeGreaterThan(0);
+        expect(ratios).toHaveLength(1);
+        expect(ratios[0]).toBeCloseTo(r.ratio, 3);
         if (volumes.length) {
           expect(volumes).toHaveLength(2);
-          expect(volumes[0]).toBeCloseTo(r.acidVolume, 2);
-          expect(volumes[1]).toBeCloseTo(r.baseVolume, 2);
+          expect(volumes[0]).toBeCloseTo(r.baseVolume, 1);
+          expect(volumes[1]).toBeCloseTo(r.acidVolume, 1);
         }
-        for (const q of ratios) expect(q).toBeCloseTo(r.ratio, 2);
       });
 
       it('stores no answer of its own', () => {

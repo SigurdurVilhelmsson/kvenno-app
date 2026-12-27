@@ -24,6 +24,7 @@ import {
   EntryAlert,
   FeedbackPanel,
   OptionList,
+  Powers,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
@@ -261,7 +262,9 @@ function Block({ block }: { block: TeachBlock }) {
     return (
       <ul className="list-disc space-y-1 pl-5">
         {block.items.map((line) => (
-          <li key={line}>{line}</li>
+          <li key={line}>
+            <Powers text={line} />
+          </li>
         ))}
       </ul>
     );
@@ -404,7 +407,16 @@ function CapacityTable({ rows }: { rows: CapacityRow[] }) {
 }
 
 /** What a recipe's test showed. */
-function RecipeTestTable({ order, test }: { order: Order; test: RecipeTest }) {
+function RecipeTestTable({
+  order,
+  test,
+  own,
+}: {
+  order: Order;
+  test: RecipeTest;
+  /** The student's own recipe, not the one printed as an answer. */
+  own: boolean;
+}) {
   const rows = [
     [RECIPE_LABELS.before, test.before],
     [RECIPE_LABELS.after(order), test.after],
@@ -412,7 +424,7 @@ function RecipeTestTable({ order, test }: { order: Order; test: RecipeTest }) {
   ] as const;
   return (
     <div data-recipe-test>
-      <Table caption={TEST_LABELS.caption}>
+      <Table caption={own ? RECIPE_LABELS.own : RECIPE_LABELS.model}>
         <tbody>
           {rows.map(([label, value]) => (
             <tr key={label} className="border-b border-blue-200 last:border-b-0">
@@ -794,13 +806,17 @@ function ItemCard({ item, run, onNext }: ItemCardProps) {
     } else if (item.kind === 'addition') {
       detail = additionWhy(item.item);
     } else if (item.kind === 'ratio') {
-      detail = ratioWhy(item.order);
+      detail = <Powers text={ratioWhy(item.order)} />;
     } else {
       // A right recipe is shown its own test; a printed one, the test of the model.
-      const shown = run.isRight && tested ? tested : item.order.modelTest;
+      const own = run.isRight ? tested : null;
       detail = (
         <>
-          <RecipeTestTable order={item.order} test={shown} />
+          <RecipeTestTable
+            order={item.order}
+            test={own ?? item.order.modelTest}
+            own={own !== null}
+          />
           <p className="mt-2">{RECIPE_WHY}</p>
         </>
       );
@@ -810,7 +826,7 @@ function ItemCard({ item, run, onNext }: ItemCardProps) {
   return (
     <div className="rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3" data-aefing-item={item.id}>
       {item.kind === 'glass' && (
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-warm-500 phone:mb-1.5">
+        <p className="mb-2 text-sm font-semibold text-warm-600 phone:mb-1.5">
           {glassName(item.number)}
         </p>
       )}

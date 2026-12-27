@@ -15971,11 +15971,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...naermyndScenes(NAERMYND_BY_NAME), { wait: 600 }],
     },
     {
-      name: 'Nærmynd — stuðpúðinn þrýtur',
+      name: 'Nærmynd — stuðpúðinn er búinn',
       steps: [
         ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
-        { clickRole: ['button', '4. Stuðpúðinn þrýtur'] },
+        { clickRole: ['button', '4. Stuðpúðinn er búinn'] },
         { wait: 600 },
       ],
     },
@@ -16006,13 +16006,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — markmiði náð og samanburður við vatn',
+      name: 'Stig 1 — markmiði náð og stuðpúðinn prófaður',
       steps: [
         { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
         { wait: 400 },
         ...bufferBase(4),
-        { clickRole: ['button', 'Bæta við 0,01 M sterkri sýru'] },
-        { clickRole: ['button', 'Sýna samanburð við vatn'] },
+        { clickRole: ['button', 'Sterk sýra: + 0,01 mól'] },
         { wait: 300 },
       ],
     },
@@ -16095,7 +16094,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rétt svar, flöskur og stuðpúðageta',
+      name: 'Stig 2 — rétt svar og stuðpúðinn prófaður',
       steps: [
         ...BUFFER_STIG2_MASS,
         { fill: ['#buffer-l2-acid-mass', '4,64'] },
@@ -16333,7 +16332,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['#buffer-l2-base-mass', '99'] },
           WAIT_GUARD,
         ],
-        verdict: { text: 'Massi sýrunnar er of hár' },
+        verdict: { text: 'Massi sýrunnar er of mikill' },
         next: { role: 'button', name: 'Næsta' },
         // The masses are typed from the ratio, which the step before left written above.
         typedTogether: [[{ text: 'Hlutfallið [Basi]/[Sýra] er' }, { css: '#buffer-l2-base-mass' }]],
@@ -16415,7 +16414,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['#buffer-l3-base-volume', '99'] },
           WAIT_GUARD,
         ],
-        verdict: { text: 'Rúmmál sýrubirgðar er of hátt' },
+        verdict: { text: 'Rúmmál sýrunnar er of mikið' },
         next: { role: 'button', name: 'Næsta' },
         // The volumes are typed from the moles, which the step before left written above.
         typedTogether: [[{ text: 'Mól sýru:' }, { css: '#buffer-l3-base-volume' }]],

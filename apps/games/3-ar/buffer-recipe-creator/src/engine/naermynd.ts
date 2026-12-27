@@ -8,9 +8,9 @@ import { solveBuffer } from './buffer';
  * The chemistry behind this game's Nærmynd: 50 mL of a buffer beside 50 mL of
  * pure water, with 1,0 M saltsýra or natríumhýdroxíð dripped into both.
  *
- * The buffer is problem 1, the first one Stig 2 sets: an ediksýra buffer at
- * pH 4,74, 0,10 M in all. `solveBuffer` gives its acid and base amounts, so the
- * scene and Stig 2 describe one solution.
+ * The buffer is problem 1 of `data/problems.ts`: an ediksýra buffer at pH 4,74,
+ * 0,10 M in all, which is also the mixture Stig 1 opens on. `solveBuffer` gives
+ * its acid and base amounts.
  *
  * The pH is exact, from the charge balance of the whole solution, not from
  * Henderson-Hasselbalch: that formula holds only while both the acid and its

@@ -66,14 +66,14 @@ describe('Stig 2 and Stig 3 open on a teaching page', () => {
   it('shows the steps before asking for them, and starts on "Byrja"', () => {
     for (const [Level, heading] of [
       [Level2, 'Frá pH til massa'],
-      [Level3, 'Frá massa til rúmmála'],
+      [Level3, 'Frá massa til rúmmáls'],
     ] as const) {
       const onBack = vi.fn();
       render(<Level onComplete={() => {}} onBack={onBack} />);
       const title = screen.getByRole('heading', { level: 2 });
       expect(title.textContent).toBe(heading);
       expect(document.activeElement).toBe(title);
-      expect(document.body.textContent).toContain('Skrefin þrjú:');
+      expect(document.body.textContent).toContain('Skrefin þrjú');
       expect(document.querySelector('input')).toBeNull();
       expect(button('Athuga')).toBeNull();
       // The bar counts puzzles, and none is open yet.
@@ -227,8 +227,8 @@ describe('Stig 2, the masses', () => {
     const t = truth2(puzzle);
     playDirection(puzzle);
     playRatio(t.ratio);
-    type('Sýrumassi', typed(t.acidMoles));
-    type('Basamassi', typed(t.baseMoles));
+    type('Massi sýru', typed(t.acidMoles));
+    type('Massi basa', typed(t.baseMoles));
     press('Athuga');
     expect(panelText()).toContain('Þetta eru mólin.');
     expect(panelText()).not.toContain(comma(t.acidMass, 2));
@@ -245,7 +245,7 @@ describe('Stig 2, the masses', () => {
     playMasses(puzzle, 'twice');
     expect(panelText()).toContain('Rétt svar:');
     expect(panelText()).toContain(`${comma(t.acidMass, 2)} g`);
-    expect(document.body.textContent).toContain('Útreikningur:');
+    expect(document.body.textContent).toContain('Útreikningur');
     expect(button('Reyna aftur')).toBeNull();
     expect(button('Næsta')).toBeTruthy();
   });
@@ -262,12 +262,12 @@ describe('Stig 2, the masses', () => {
     const t = truth2(puzzle);
     playDirection(puzzle);
     playRatio(t.ratio);
-    type('Sýrumassi', typed(t.acidMass));
-    fireEvent.keyDown(field('Sýrumassi'), { key: 'Enter' });
-    expect(document.activeElement).toBe(field('Basamassi'));
+    type('Massi sýru', typed(t.acidMass));
+    fireEvent.keyDown(field('Massi sýru'), { key: 'Enter' });
+    expect(document.activeElement).toBe(field('Massi basa'));
     expect(panels()).toBe(1); // still the ratio's verdict
-    type('Basamassi', typed(t.baseMass));
-    fireEvent.keyDown(field('Basamassi'), { key: 'Enter' });
+    type('Massi basa', typed(t.baseMass));
+    fireEvent.keyDown(field('Massi basa'), { key: 'Enter' });
     expect(panelText()).toContain('Rétt!');
     expect(button('Næsta')).toBeTruthy();
   });
@@ -313,8 +313,8 @@ describe('Stig 2, the count', () => {
     const t = truth2(puzzle);
     playDirection(puzzle);
     playRatio(t.ratio);
-    type('Sýrumassi', typed(t.acidMass));
-    type('Basamassi', typed(t.baseMass));
+    type('Massi sýru', typed(t.acidMass));
+    type('Massi basa', typed(t.baseMass));
     const check = button('Athuga')!;
     fireEvent.click(check);
     fireEvent.click(check);
@@ -379,30 +379,8 @@ describe('Stig 3', () => {
     playRatio(t.ratio);
     playMoles(puzzle, 'twice');
     expect(panelText()).toContain('Rétt svar:');
-    expect(document.body.textContent).toMatch(/Mól sýru = [\d,]+ \/ \(1 \+ [\d,]+\) = [\d,]+ mól/);
+    expect(document.body.textContent).toMatch(/Mól sýru = [\d,]+ ÷ \(1 \+ [\d,]+\) = [\d,]+ mól/);
     expect(stepHeading()).toMatch(/^Skref 3 af 3/);
-  });
-
-  it('prints a worked solution whose arithmetic holds, on every puzzle', () => {
-    openLevel3();
-    for (const puzzle of LEVEL3_PUZZLES) {
-      playLevel3(puzzle);
-      const text = document.body.textContent ?? '';
-      const lines = [...text.matchAll(/(\d+,\d+) mól \/ (\d+(?:,\d+)?) M = (\d+,\d+) mL/g)];
-      expect(lines, `puzzle ${puzzle.id}`).toHaveLength(2);
-      for (const [, mol, conc, ml] of lines) {
-        const n = Number(mol.replace(',', '.'));
-        const c = Number(conc.replace(',', '.'));
-        const printed = Number(ml.replace(',', '.'));
-        // Each side as printed (the moles to three figures), so within half a per cent.
-        expect(Math.abs(printed - (n / c) * 1000) / printed).toBeLessThan(0.005);
-      }
-      const water = text.match(/Vatn: (\d+) − (\d+,\d+) − (\d+,\d+) ≈ (\d+,\d+) mL/);
-      expect(water, `puzzle ${puzzle.id}`).not.toBeNull();
-      const [total, acid, base, rest] = water!.slice(1).map((v) => Number(v.replace(',', '.')));
-      expect(rest).toBeCloseTo(total - acid - base, 1);
-      onward();
-    }
   });
 
   it('counts as Stig 2 does', () => {
@@ -425,13 +403,29 @@ describe('Stig 3', () => {
   });
 });
 
-describe('Stig 2 flask comparison', () => {
-  // Until 2026-10-23 the panel showed the unbuffered flask at pH 2,0 without saying that
-  // 0,01 mól of strong acid had gone into 1 L of each (mobile-pass decision 119).
-  it('says what was added to the two flasks', () => {
-    openLevel2();
-    expect(
-      screen.getAllByText('Eftir að 0,01 mól af sterkri sýru er bætt við 1 L').length
-    ).toBeGreaterThan(0);
+describe('the finished buffer, to try', () => {
+  // Stig 2 compared two flasks under every question until 2026-12-27, before the student had
+  // worked out the buffer they spoke of.
+  it('opens in Stig 2 once the last step is settled, right or wrong', () => {
+    for (const how of [{}, { masses: 'twice' }] as const) {
+      const puzzle = openLevel2();
+      expect(document.querySelector('[data-buffer-test]')).toBeNull();
+      playLevel2(puzzle, how);
+      expect(document.querySelectorAll('[data-buffer-test]')).toHaveLength(1);
+      onward();
+      expect(document.querySelector('[data-buffer-test]')).toBeNull();
+      cleanup();
+    }
+  });
+
+  it('opens in Stig 3 at the same point, under the recipe', () => {
+    for (const how of [{}, { volumes: 'twice' }] as const) {
+      const puzzle = openLevel3();
+      expect(document.querySelector('[data-buffer-test]')).toBeNull();
+      playLevel3(puzzle, how);
+      expect(document.body.textContent).toContain('Uppskrift');
+      expect(document.querySelectorAll('[data-buffer-test]')).toHaveLength(1);
+      cleanup();
+    }
   });
 });

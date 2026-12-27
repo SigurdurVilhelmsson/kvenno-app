@@ -3,7 +3,7 @@
 Chain position 5 in Year 3, between Sýrufastinn and pH Títrun, the order the course teaches in
 since 2026-12-22 (the chain chip labels this node `Stuðpúðar`). The game teaches buffers through the Henderson–Hasselbalch equation,
 pH = pKa + log([A⁻]/[HA]): first as a ratio you can see, then as masses to weigh out, then as
-volumes to draw from stock solutions. The menu cites Brown et al., chapter 17.
+volumes to measure from stock solutions. The menu cites the Icelandic book, `Kafli 14 — Efnafræði 2e`.
 
 > This file replaced an **unedited scaffold template** on 2026-09-22. The old one was headed
 > "Kvennaskólinn Chemistry Game Template", documented a `create-game.sh` that does not exist in this
@@ -11,11 +11,11 @@ volumes to draw from stock solutions. The menu cites Brown et al., chapter 17.
 
 ## The shape
 
-| Stig | Menu label                           | What the student does                                        | Items |
-| ---- | ------------------------------------ | ------------------------------------------------------------ | ----- |
-| 1    | Hugmyndafræði                        | Add and remove acid/base molecules until the pH is on target | 6     |
-| 2    | Útreikningar                         | Direction (more acid or more base?), then ratio, then masses | 5     |
-| 3    | Birgðalausnir og rúmmálsútreikningar | Ratio, then moles, then the volume of each stock solution    | 5     |
+| Stig | Menu label    | What the student does                                        | Items |
+| ---- | ------------- | ------------------------------------------------------------ | ----- |
+| 1    | Hugmyndafræði | Add and remove acid/base molecules until the pH is on target | 6     |
+| 2    | Útreikningar  | Direction (more acid or more base?), then ratio, then masses | 5     |
+| 3    | Hönnun        | Ratio, then moles, then the volume of each stock solution    | 5     |
 
 Stig 1 is a page to try things on: nothing is typed, checked or counted. The way on opens when
 [base]/[acid] is inside the task's `targetRatioMin`–`targetRatioMax` band, and the six bands all
@@ -31,9 +31,8 @@ Five scenes and a slider; nothing is graded or stored. It is built on the shared
 (`@shared/components/ParticleBeaker`, `docs/particle-view-template.md`), Nærmynd in `3-ar/ph-titration`
 being the first consumer.
 
-- **The buffer is Stig 2's first problem** (problem 1, ediksýra at pH 4,74, 0,10 M), and
-  `engine/naermynd.ts` takes its amounts from `solveBuffer`, so the scene and Stig 2 describe one
-  solution.
+- **The buffer is problem 1 of `data/problems.ts`** (ediksýra at pH 4,74, 0,10 M), the mixture Stig 1
+  opens on, and `engine/naermynd.ts` takes its amounts from `solveBuffer`.
 - **The pH is exact**, from the charge balance of the whole solution (`pHAfter`), not from
   Henderson-Hasselbalch, which fails exactly where the scene is going: the buffer running out. The
   scenes print Henderson-Hasselbalch on the particle counts where it holds, and a test holds the two
@@ -167,8 +166,7 @@ until 2026-09-19 because that scan did not read `.html`. Hub card, `<title>` and
 say `Stuðpúðasmíði`, held by `game-titles-agree.test.ts`.
 
 The language switcher was stripped on 2026-09-19 (`switcher-earns-its-place.test.ts`); the game
-renders hardcoded Icelandic. The `En`/`Pl` fields in the data files are no longer read by any
-component.
+renders hardcoded Icelandic. The unread `En` and `Pl` fields left the data files on 2026-12-27.
 
 ## Layout
 
@@ -189,8 +187,10 @@ src/data/level2-puzzles.ts                5 puzzles; hints per step, their numbe
 src/data/level3-puzzles.ts                5 puzzles; stock concentrations authored, everything else derived
 src/components/StepPractice.tsx           the stepped practice screen Stig 2 and 3 share, and ProblemCard
 src/components/LevelIntro.tsx             the teaching page Stig 2 and 3 open on
-src/components/                           Level1, Level2, Level3, FlaskComparison,
-                                          BufferCapacityVisualization
+src/engine/profun.ts                      the finished buffer's test: pH after an addition, and the capacity
+src/engine/worked.ts                      the printed working: each line follows from the line above it
+src/components/BufferTest.tsx             `Prófaðu stuðpúðann`, the panel in Stig 1, 2 and 3
+src/components/                           Level1, Level2, Level3
 src/__tests__/                            engine, data, text and played-through tests; play.tsx plays
                                           a level for them
 LEVEL1_README.md, PROTOTYPE_SUMMARY.md,   historical notes from the Level 1 prototype;
@@ -222,8 +222,7 @@ with `toFixed` printed a full stop, beside answer fields that teach the comma. C
 format through `formatDecimal` from `@shared/utils` (the printing half of `parseStudentNumber`),
 and the Icelandic and Polish data strings use the comma; English fields keep their full stop.
 `decimal-comma.test.ts` fails on a decimal point in any Icelandic data string and on any
-`toFixed` in a component other than the SVG path geometry in `BufferCapacityVisualization`,
-where a comma would break the path.
+`toFixed` in a component.
 
 ## Fixed 2026-09-23, beside the mobile pass
 
@@ -245,7 +244,7 @@ Each has a test that fails against the version before it.
   M amount by 1000); the comparison measured the buffer's ΔpH from 7, so an acetate buffer that moved
   0,18 read 2,44 — more than the water — under "Stuðpúðinn verndar pH"; adding base also took the
   amount off the acid total, so neutralisation was counted twice; and the comparison stayed empty until
-  something was added (`buffer-capacity-sim.test.tsx`). Its "Stuðpúðinn verndar pH" tip now appears
+  something was added. Its "Stuðpúðinn verndar pH" tip now appears
   only when the water's change really is the larger one, so additions that cancel make no claim.
 - **Answer placeholders were answers.** `t.d. 1.58` was Stig 2 puzzle 1's ratio, and Stig 3's
   `t.d. 1.58`, `0.0039`, `0.0061`, `7.76` and `12.24` were its puzzle 1's ratio, moles and volumes —
@@ -286,10 +285,11 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
   Past exhaustion the pH now comes from the excess strong acid or base, or from the weak acid or
   base left where that sets more H⁺ or OH⁻ (at the point one runs out); while both remain it is
   Henderson–Hasselbalch, held between those two limits. The curve's marker stops at the edge of
-  the plot. `buffer-capacity-sim.test.tsx` checks 2,87 at exhaustion, 1,30 and 1,00 past it,
+  the plot. `profun.test.ts` checks 2,87 at exhaustion, 1,30 and 1,00 past it,
   12,70 on the base side, and a pH that falls at every step.
 - **Stig 2's flask comparison says what was added** (decision 119): a caption, "Eftir að 0,01 mól
-  af sterkri sýru er bætt við 1 L", read from the panel's own props (`second-try.test.tsx`).
+  af sterkri sýru er bætt við 1 L", read from the panel's own props. Since 2026-12-27 the student adds
+  it in `BufferTest`, whose line says what has gone in.
 
 ## On the shared design (2026-12-22)
 
@@ -338,9 +338,9 @@ names are its own (Siggi's November ruling). What that changed:
 - **Nærmynd** has the bar with the scene's position, grey chips, grey `Fyrra skref` and `Spila`
   (the scene's drip again; the label lost its `aftur`, a word the standard keeps for `Æfa aftur`),
   orange `Áfram`, and `Til baka í valmynd` on the last scene.
-- **Colour.** Green and red are the verdict's alone. The two pictures (`FlaskComparison`,
-  `BufferCapacityVisualization`) use violet, sky, amber and indigo; the flasks keep the indicator's
-  colours, which are the chemistry.
+- **Colour.** Green and red are the verdict's alone. The buffer's readings are violet and the
+  water's sky blue, on every screen of the game. The weak acid is blue and its base green, as
+  everywhere (since 2026-12-27; they were amber and indigo in Stig 1).
 - **On a laptop** Stig 1 has the molecules beside the buttons, and Stig 2 and 3 put the problem and
   the steps that stand beside the step being worked, so the verdict and its buttons are on screen
   at 1366 by 657. **On a phone** a step with two fields has them side by side, each under its
@@ -356,11 +356,45 @@ and choices for Siggi: `docs/REVIEW-QUEUE.md` C33.
 
 ## The drawings (2026-12-26)
 
-Shaded, as every drawing in the games (`docs/drawing-style.md`). The two flasks of the capacity
-view (`FlaskComparison.tsx`) are the shared `ConicalFlask` in the pH scale's colours, with the pH on
-a pale plate, and they no longer pulse. Its panel and the capacity curve's
-(`BufferCapacityVisualization.tsx`) stand on a light ground, with the name of the best range above
-the plot, where the curve does not cross it.
+Shaded, as every drawing in the games (`docs/drawing-style.md`). The two flasks that compared the
+buffer with water went on 2026-12-27, when `BufferTest` took their place (below).
+
+## The clarity review (2026-12-26)
+
+Siggi asked of every game whether its text and pictures explain themselves, whether there is room for
+misunderstanding, and whether the same thing means the same everywhere. `docs/game-ux-standard.md` has
+the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What changed here:
+
+- **Two panels became one, `Prófaðu stuðpúðann`** (`BufferTest.tsx`, `engine/profun.ts`). One drew the
+  capacity curve under the title `β (stuðpúðageta) vs pH`, without a unit, and hid the comparison with
+  water behind a button. The other set two flasks under every question of Stig 2, beside a buffer the
+  student had not worked out yet. The one panel has buttons for a strong acid and a strong base, the pH
+  of the buffer and of water before and after, what is left of each form, and the capacity curve with
+  its axis named and its height said in words. **It opens only once the buffer is made:** when the
+  target is reached in Stig 1, and after a puzzle's last step in Stig 2 and 3 (`second-try.test.tsx`).
+  It stands at one place in the tree at every width, so what was added survives a turned phone.
+- **The amounts are one number on every line.** The buttons add moles to 1 L, the bars show the moles
+  left and the curve counts mmól in 1 L, so the parts can be checked against each other
+  (`profun.test.ts`, `buffer-test.test.tsx`).
+- **Every printed sum follows on a calculator from the line above it** (`engine/worked.ts`,
+  `worked-lines.test.tsx`). The moles were carried on with more digits than the line showed.
+- **Powers are printed as powers.** The hints and the working said `10^(pH − pKa)`. The shared `Powers`
+  (`packages/shared/components/Practice/Powers.tsx`) raises the exponent, and a screen reader hears it
+  in words.
+- **The hints stop before the student's own numbers** (`step-hints.test.ts`). Some had set the item's own numbers into the formula, which by the standard keeps a right answer from counting. The first hint of
+  each step says instead what `[Basi]/[Sýra]` counts, or how `10ˣ` is found on a calculator.
+- **`birgðalausn sýrunnar`** for the coinage `sýrubirgð`. Stig 3's card on the menu and its teaching page say what a birgðalausn is.
+- **Stig 1 says what a ball is:** 0,01 mól in 1 L. The acid is blue and the base green there and in
+  every other section. The three reminders under the task are the shared `Mundu` box.
+- **Contexts that said nothing are gone** (`Lítillega súr asetatstuðpúði`, or that a buffer was for a
+  research laboratory). Each puzzle's line tells between which pH values that buffer is useful.
+- **The curve in Nærmynd has a key,** and a change of reagent starts two fresh glasses: they were
+  reset with every particle glowing as though it had just reacted.
+- **A recipe's test says whose recipe it is** (`Þín uppskrift prófuð`, or `Uppskriftin í svarinu
+prófuð` after a second wrong try, when the model's readings are shown).
+
+Two fresh readers, given the pictures alone, looked at the game before and after. Every control was
+pressed, and each changes something a student can see.
 
 ## Open
 
