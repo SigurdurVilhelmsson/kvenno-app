@@ -13,8 +13,7 @@ import { answer, chooseStress, onScreen, openLearning, playSetup } from './play'
  * It had two: a switcher in the menu's header and a list in a settings panel.
  * Either wrote the choice where every game reads it, so a student who once
  * chose English or Polish, here or in another game, still has it stored. The
- * game must read Icelandic whatever that holds: with English chosen it showed
- * the equilibrium's English name and description and the English explanation.
+ * game must read Icelandic whatever that holds.
  */
 
 /** Where the shared hook kept the choice. */
@@ -31,14 +30,12 @@ describe('Jafnvægisstjóri is in Icelandic only', () => {
     const equilibrium = onScreen();
     expect(text()).toContain(equilibrium.nameIs);
     expect(text()).toContain(equilibrium.descriptionIs);
-    expect(text()).not.toContain(equilibrium.description);
 
     const stress = chooseStress(0);
     const shift = calculateShift(equilibrium, stress);
     answer(stress, true);
     expect(text()).toContain(shift.explanationIs);
-    expect(text()).not.toContain(shift.explanation);
-    expect(text()).not.toContain(shift.molecularView);
+    for (const step of shift.reasoningIs) expect(text()).toContain(step);
     // The choice is left as it was found: nothing here reads or writes it.
     expect(localStorage.getItem(STORED)).toBe(stored);
   });

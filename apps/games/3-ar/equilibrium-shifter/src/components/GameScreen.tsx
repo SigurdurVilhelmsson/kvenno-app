@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -10,7 +11,6 @@ import {
 } from '@shared/components';
 import {
   focusTarget,
-  printDecimal,
   isPhone,
   revealSpan,
   revealTop,
@@ -25,11 +25,11 @@ import { applyStress, equilibrate } from '../engine/stress';
 import type { DifficultyLevel, Equilibrium, GameMode, ShiftDirection, Stress } from '../types';
 import { DIRECTION_TEXT, hintTiers, methodHint } from '../utils/hints';
 import { calculateShift, getStressDescriptionIs } from '../utils/le-chatelier';
+import { deltaHText } from '../utils/numbers';
 import { drawRun, drawStress, RUN_LENGTH, stressKey } from '../utils/run';
 import { MixtureView } from './MixtureView';
-import { NumbersPanel } from './NumbersPanel';
 import { DirectionChoice, useBeside } from './practice';
-import { QKComparison } from './QKComparison';
+import { QKPanel } from './QKPanel';
 import { SpeciesSide } from './Species';
 
 /** Time limit per question in Keppnishamur. */
@@ -41,16 +41,18 @@ const MENU_FADE_MS = 200;
 const QUESTION = 'Hvert mun jafnvægið hliðrast?';
 
 /**
- * ΔH as the student reads it: decimal comma, `kJ/mól`, and útvermið or
- * innvermið only where ΔH has a sign. A ΔH of zero is neither, and one system
- * (the acetic-acid buffer) is stored at exactly zero.
+ * ΔH as the student reads it. The arrow is the one the games use for heat given off and taken in
+ * (`docs/game-ux-standard.md`).
  */
-function heatLabel(deltaH: number): string {
-  const value = `ΔH = ${printDecimal(deltaH)} kJ/mól`;
-  if (deltaH < 0) return `${value} (Útvermið)`;
-  if (deltaH > 0) return `${value} (Innvermið)`;
-  return value;
-}
+const heatLabel = (deltaH: number): string =>
+  deltaH < 0 ? `▼ ${deltaHText(deltaH)} (útvermið)` : `▲ ${deltaHText(deltaH)} (innvermið)`;
+
+/** Which way the equilibrium went, under the arrows of the equation. */
+const SHIFT_MARK: Record<ShiftDirection, { arrow: string | null; word: string }> = {
+  left: { arrow: '←', word: 'hliðrun' },
+  right: { arrow: '→', word: 'hliðrun' },
+  none: { arrow: null, word: 'engin hliðrun' },
+};
 
 /** Keppnishamur's points for a right answer: the difficulty, the streak so far and speed. */
 function pointsFor(difficulty: DifficultyLevel, streak: number, timeRemaining: number): number {
@@ -89,8 +91,8 @@ export interface GameScreenProps {
  * - **Æfingahamur.** The student puts a stress on the equilibrium and says
  *   which way it shifts. A wrong first try says how to decide and offers
  *   `Reyna aftur` beside `Næsta`; a second wrong try prints the answer. Once
- *   the answer is out the explanation, the Q against K panel, the numbers and
- *   the reasoning are read. `Prófa annað álag` is the next question on the same
+ *   the answer is out the explanation, the Q against K panel and the three
+ *   steps of the shift are read. `Prófa annað álag` is the next question on the same
  *   equilibrium, `Næsta` the next on a new one, and the run ends in
  *   `N af 10 rétt`. A right answer counts unless the last hint, which states
  *   the answer, was open when it was checked (Siggi, 2026-10-23).
@@ -440,44 +442,21 @@ export function GameScreen({
   const reading = answerShown && shift && stress && (
     <div className="mb-4 space-y-4 phone:mb-3 phone:space-y-3">
       {withNumbers && (
-        <QKComparison
-          shiftDirection={shift.direction}
+        <QKPanel
+          equilibrium={equilibrium}
           stress={stress}
-          isExothermic={equilibrium.thermodynamics.type === 'exothermic'}
-          gasMoles={equilibrium.gasMoles}
-          animate={true}
-        />
-      )}
-
-      {/* The same comparison in real numbers, where the system carries a sourced
-          constant. The rest show the reasoning and no figures, rather than figures nobody
-          can source. */}
-      {withNumbers && outcome && constant && (
-        <NumbersPanel
-          outcome={outcome}
+          direction={shift.direction}
           constant={constant}
-          order={[
-            ...equilibrium.reactants.map((m) => m.formula),
-            ...equilibrium.products.map((m) => m.formula),
-          ]}
+          outcome={outcome}
         />
       )}
-
-      {learning && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
-          <div className="font-semibold text-blue-900 mb-2 phone:mb-1">Rökstuðningur:</div>
-          <ul className="list-disc list-inside space-y-1 text-sm text-blue-900">
-            {shift.reasoningIs.map((r, idx) => (
-              <li key={idx}>{r}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
-        <div className="font-semibold text-blue-900 mb-2 phone:mb-1">Sameindasjónarhorn:</div>
-        <p className="text-sm text-blue-900 italic">{shift.molecularViewIs}</p>
-      </div>
+      <InfoBox heading="Hvað gerist eftir álagið?" level={3}>
+        <ol className="list-decimal space-y-1 pl-5">
+          {shift.reasoningIs.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </InfoBox>
     </div>
   );
 
@@ -489,8 +468,12 @@ export function GameScreen({
   })();
 
   const { deltaH, type } = equilibrium.thermodynamics;
-  // A ΔH of zero is neither útvermið nor innvermið, so it gets neither colour nor icon.
-  const heat = deltaH === 0 ? 'neutral' : type;
+  // ΔH answers a change of temperature and nothing else, so it stands only where the student can
+  // choose one. The two ways of writing acetic acid's dissociation are stored with different,
+  // unsourced values (+5 and 0) and offer none, so the student no longer reads both.
+  const heatAsked = equilibrium.possibleStresses.some(
+    (s) => s.type === 'increase-temp' || s.type === 'decrease-temp'
+  );
   const shown = answerShown ? shift?.direction : undefined;
 
   return (
@@ -511,14 +494,14 @@ export function GameScreen({
               aria-label={`${timeRemaining} sekúndur eftir`}
               className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg font-bold whitespace-nowrap ${timeRemaining <= 5 ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-800'}`}
             >
-              ⏱️ {timeRemaining}s
+              ⏱️ {timeRemaining} s
             </div>
             <div className="bg-yellow-50 px-3 py-2 phone:px-2 phone:py-1 rounded-lg border border-yellow-200 font-bold text-yellow-800">
               Stig: {stats.score}
             </div>
             {stats.streak > 0 && (
               <div className="bg-blue-50 px-3 py-2 phone:px-2 phone:py-1 rounded-lg border border-blue-200 font-bold text-blue-800">
-                🔥 {stats.streak} í röð
+                🔥 {stats.streak} rétt í röð
               </div>
             )}
           </div>
@@ -546,19 +529,20 @@ export function GameScreen({
               <div className="text-lg text-warm-600 mb-2 phone:text-sm phone:mb-0">
                 {equilibrium.nameIs}
               </div>
-              <div
-                className={`thermo-indicator ${heat} phone:gap-1! phone:px-3! phone:py-1! phone:text-sm`}
-              >
-                {heat === 'exothermic' ? '🔥' : heat === 'endothermic' ? '❄️' : null}
-                {heatLabel(deltaH)}
-              </div>
+              {heatAsked && (
+                <div
+                  className={`thermo-indicator ${type} phone:gap-1! phone:px-3! phone:py-1! phone:text-sm`}
+                >
+                  {heatLabel(deltaH)}
+                </div>
+              )}
             </div>
           </div>
 
           {/* Side by side at every width: the game is about "left" and "right", so the
               reactants stay on the left and the products on the right. A long side wraps
               between molecules. */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 items-center mb-6 phone:order-1 phone:mt-4 phone:mb-3 phone-land:col-start-1 phone-land:row-start-2 phone-land:mt-0 lg:col-start-1 lg:row-start-2 lg:mb-4">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 mb-6 phone:order-1 phone:mt-4 phone:mb-3 phone-land:col-start-1 phone-land:row-start-2 phone-land:mt-0 lg:col-start-1 lg:row-start-2 lg:mb-4">
             <div
               className={`molecule-container reactants-side ${shown === 'left' ? 'glowing' : ''}`}
             >
@@ -568,12 +552,25 @@ export function GameScreen({
               </div>
             </div>
 
-            <div className="text-center">
-              <div
-                className={`equilibrium-arrows ${shown ? (shown === 'right' ? 'shift-right' : shown === 'left' ? 'shift-left' : 'no-shift') : ''}`}
-              >
-                ⇌
-              </div>
+            <div className="self-center text-center">
+              <div className="equilibrium-arrows">⇌</div>
+              {shown && (
+                <div className="shift-mark" data-shift={shown}>
+                  {SHIFT_MARK[shown].arrow && (
+                    <span aria-hidden="true" className="block text-3xl leading-none font-bold">
+                      {SHIFT_MARK[shown].arrow}
+                    </span>
+                  )}
+                  <span className="block max-w-16 text-xs leading-tight font-semibold">
+                    {SHIFT_MARK[shown].word}
+                    {shown !== 'none' && (
+                      <span className="sr-only">
+                        {shown === 'right' ? ' til hægri' : ' til vinstri'}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div
@@ -612,10 +609,13 @@ export function GameScreen({
               <div>
                 <h2
                   ref={stressHeadingRef}
-                  className="text-lg font-semibold text-warm-800 mb-3 phone:text-base phone:mb-2"
+                  className="text-lg font-semibold text-warm-800 mb-1 phone:text-base"
                 >
-                  Veldu álag sem þú vilt beita:
+                  Hvaða álag viltu setja á kerfið?
                 </h2>
+                <p className="mb-3 text-sm text-warm-700 phone:mb-2">
+                  Álag er breyting sem raskar jafnvæginu.
+                </p>
                 <div className="grid sm:grid-cols-2 gap-3 phone:gap-2">
                   {untried.map((option) => (
                     <button
@@ -637,10 +637,10 @@ export function GameScreen({
                   role="status"
                   aria-live="polite"
                   ref={stressBoxRef}
-                  className="bg-yellow-50 border-2 border-yellow-300 rounded-lg p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3"
+                  className="bg-warm-100 border-2 border-warm-300 rounded-lg p-4 mb-4 phone:px-3 phone:py-2 phone:mb-3"
                 >
                   <div className="font-semibold text-warm-800 mb-1 phone:mb-0 phone:text-sm">
-                    Álag sem beitt er:
+                    Álagið:
                   </div>
                   <div className="text-lg text-warm-700 phone:text-base">
                     {getStressDescriptionIs(stress)}

@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
 
-import { Equilibrium, Stress } from '../types';
+import { CONSTANTS, STARTING_MIXTURES } from '../data/constants';
+import { equilibria } from '../data/equilibria';
+import { applyStress } from '../engine/stress';
+import type { Equilibrium, Stress } from '../types';
 import {
   calculateShift,
   getStressDescriptionIs,
-  getStressDescription,
   isReactant,
   isProduct,
 } from '../utils/le-chatelier';
@@ -20,7 +22,6 @@ import {
 const makeEquilibrium = (overrides: Partial<Equilibrium> = {}): Equilibrium => ({
   id: 1,
   equation: 'N2(g) + 3H2(g) ⇌ 2NH3(g)',
-  name: 'Haber process',
   nameIs: 'Haber-ferlið',
   difficulty: 'beginner',
   reactants: [
@@ -30,7 +31,6 @@ const makeEquilibrium = (overrides: Partial<Equilibrium> = {}): Equilibrium => (
   products: [{ formula: 'NH3', coefficient: 2, phase: 'g' }],
   thermodynamics: { deltaH: 92, type: 'endothermic' },
   gasMoles: { reactants: 4, products: 2 },
-  description: 'Synthesis of ammonia',
   descriptionIs: 'Myndun ammóníaks',
   possibleStresses: [],
   ...overrides,
@@ -68,30 +68,29 @@ describe('calculateShift - concentration changes', () => {
     const stress: Stress = { type: 'add-reactant', target: 'N2' };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('right');
-    expect(result.explanation).toContain('N2');
-    expect(result.explanationIs).toContain('N2');
-    expect(result.reasoning.length).toBeGreaterThan(0);
+    expect(result.explanationIs).toContain('N2 er hvarfefni');
+    expect(result.reasoningIs).toHaveLength(3);
   });
 
   it('shifts left when a product is added', () => {
     const stress: Stress = { type: 'add-product', target: 'NH3' };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('left');
-    expect(result.explanation).toContain('NH3');
+    expect(result.explanationIs).toContain('NH3 er myndefni');
   });
 
   it('shifts left when a reactant is removed', () => {
     const stress: Stress = { type: 'remove-reactant', target: 'H2' };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('left');
-    expect(result.explanation).toContain('H2');
+    expect(result.explanationIs).toContain('H2 er hvarfefni');
   });
 
   it('shifts right when a product is removed', () => {
     const stress: Stress = { type: 'remove-product', target: 'NH3' };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('right');
-    expect(result.explanation).toContain('NH3');
+    expect(result.explanationIs).toContain('NH3 er myndefni');
   });
 });
 
@@ -104,30 +103,28 @@ describe('calculateShift - temperature changes', () => {
     const stress: Stress = { type: 'increase-temp', target: null };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('right');
-    expect(result.explanation).toContain('ENDOTHERMIC');
-    expect(result.explanationIs).toContain('INNVERMIÐ');
+    expect(result.explanationIs).toContain('innvermið');
   });
 
   it('shifts left when temperature increases in an exothermic reaction', () => {
     const stress: Stress = { type: 'increase-temp', target: null };
     const result = calculateShift(exothermicEq, stress);
     expect(result.direction).toBe('left');
-    expect(result.explanation).toContain('EXOTHERMIC');
-    expect(result.explanationIs).toContain('ÚTVERMIÐ');
+    expect(result.explanationIs).toContain('útvermið');
   });
 
   it('shifts left when temperature decreases in an endothermic reaction', () => {
     const stress: Stress = { type: 'decrease-temp', target: null };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('left');
-    expect(result.explanation).toContain('ENDOTHERMIC');
+    expect(result.explanationIs).toContain('innvermið');
   });
 
   it('shifts right when temperature decreases in an exothermic reaction', () => {
     const stress: Stress = { type: 'decrease-temp', target: null };
     const result = calculateShift(exothermicEq, stress);
     expect(result.direction).toBe('right');
-    expect(result.explanation).toContain('EXOTHERMIC');
+    expect(result.explanationIs).toContain('útvermið');
   });
 });
 
@@ -140,7 +137,7 @@ describe('calculateShift - pressure changes', () => {
     const stress: Stress = { type: 'increase-pressure', target: null };
     const result = calculateShift(equalMolesEq, stress);
     expect(result.direction).toBe('none');
-    expect(result.explanation).toContain('Equal moles');
+    expect(result.explanationIs).toContain('Jafnmörg mól af gasi');
   });
 
   it('shifts right when pressure increases with more reactant gas moles', () => {
@@ -148,49 +145,49 @@ describe('calculateShift - pressure changes', () => {
     const stress: Stress = { type: 'increase-pressure', target: null };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('right');
-    expect(result.explanation).toContain('FEWER');
+    expect(result.explanationIs).toContain('færri mól af gasi');
   });
 
   it('shifts left when pressure increases with more product gas moles', () => {
     const stress: Stress = { type: 'increase-pressure', target: null };
     const result = calculateShift(moreProductMolesEq, stress);
     expect(result.direction).toBe('left');
-    expect(result.explanation).toContain('FEWER');
+    expect(result.explanationIs).toContain('færri mól af gasi');
   });
 
   it('shifts left when pressure decreases with more reactant gas moles', () => {
     const stress: Stress = { type: 'decrease-pressure', target: null };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('left');
-    expect(result.explanation).toContain('MORE');
+    expect(result.explanationIs).toContain('fleiri mól af gasi');
   });
 
   it('shifts right when pressure decreases with more product gas moles', () => {
     const stress: Stress = { type: 'decrease-pressure', target: null };
     const result = calculateShift(moreProductMolesEq, stress);
     expect(result.direction).toBe('right');
-    expect(result.explanation).toContain('MORE');
+    expect(result.explanationIs).toContain('fleiri mól af gasi');
   });
 
   it('no shift when pressure increases with no gas molecules', () => {
     const stress: Stress = { type: 'increase-pressure', target: null };
     const result = calculateShift(noGasEq, stress);
     expect(result.direction).toBe('none');
-    expect(result.explanation).toContain('without gas molecules');
+    expect(result.explanationIs).toContain('Ekkert gas er í kerfinu');
   });
 
   it('no shift when pressure decreases with no gas molecules', () => {
     const stress: Stress = { type: 'decrease-pressure', target: null };
     const result = calculateShift(noGasEq, stress);
     expect(result.direction).toBe('none');
-    expect(result.explanation).toContain('without gas molecules');
+    expect(result.explanationIs).toContain('Ekkert gas er í kerfinu');
   });
 
   it('no shift when pressure decreases with equal gas moles', () => {
     const stress: Stress = { type: 'decrease-pressure', target: null };
     const result = calculateShift(equalMolesEq, stress);
     expect(result.direction).toBe('none');
-    expect(result.explanation).toContain('Equal moles');
+    expect(result.explanationIs).toContain('Jafnmörg mól af gasi');
   });
 });
 
@@ -203,28 +200,74 @@ describe('calculateShift - catalyst', () => {
     const stress: Stress = { type: 'add-catalyst', target: null };
     const result = calculateShift(endothermicEq, stress);
     expect(result.direction).toBe('none');
-    expect(result.explanation).toContain('CATALYST');
-    expect(result.explanationIs).toContain('HVATI');
-    expect(result.reasoning).toContain('NO SHIFT - this is critical to understand!');
+    expect(result.explanationIs).toContain('Engin hliðrun verður og K breytist ekki.');
   });
 });
 
 // ---------------------------------------------------------------------------
-// calculateShift — ShiftResult shape
+// calculateShift — the steps told by the rates
 // ---------------------------------------------------------------------------
 
-describe('calculateShift - result structure', () => {
-  it('always returns all ShiftResult fields', () => {
-    const stress: Stress = { type: 'add-reactant', target: 'N2' };
-    const result = calculateShift(endothermicEq, stress);
+describe('calculateShift - the three steps', () => {
+  /** Which reaction the steps say is the faster one while the mixture changes. */
+  const faster = (steps: string[]) =>
+    /framhvarfið er hraðara/.test(steps.join(' '))
+      ? 'right'
+      : /bakhvarfið er hraðara/.test(steps.join(' '))
+        ? 'left'
+        : 'none';
 
-    expect(result).toHaveProperty('direction');
-    expect(result).toHaveProperty('explanation');
-    expect(result).toHaveProperty('explanationIs');
-    expect(result).toHaveProperty('reasoning');
-    expect(result).toHaveProperty('molecularView');
-    expect(Array.isArray(result.reasoning)).toBe(true);
-    expect(typeof result.molecularView).toBe('string');
+  it('lead to the shift named above them, for every stress in the game', () => {
+    for (const eq of equilibria) {
+      for (const stress of eq.possibleStresses) {
+        const { direction, reasoningIs } = calculateShift(eq, stress);
+        const label = `${eq.id} ${stress.type} ${stress.target ?? ''}`;
+        expect(faster(reasoningIs), label).toBe(direction);
+        const last = reasoningIs[reasoningIs.length - 1];
+        if (direction !== 'none') expect(last, label).toContain('nýtt jafnvægi');
+      }
+    }
+  });
+
+  it('end with more of what was added than before the stress, and less than was put in', () => {
+    // The law works against the stress in part. The numbers say so for every sourced system.
+    let checked = 0;
+    for (const eq of equilibria) {
+      const constant = CONSTANTS[eq.id];
+      const start = STARTING_MIXTURES[eq.id];
+      if (!constant || !start) continue;
+      for (const stress of eq.possibleStresses) {
+        if (!stress.target) continue;
+        const outcome = applyStress(eq, constant, start, stress);
+        if (!outcome?.afterEquilibrium) continue;
+        const [before, put, settled] = [
+          outcome.before[stress.target],
+          outcome.afterStress[stress.target],
+          outcome.afterEquilibrium[stress.target],
+        ];
+        const last = calculateShift(eq, stress).reasoningIs[2];
+        const label = `${eq.id} ${stress.type} ${stress.target}`;
+        if (put > before) {
+          expect(settled, label).toBeGreaterThan(before);
+          expect(settled, label).toBeLessThan(put);
+          expect(last, label).toContain(`með meira af ${stress.target} en fyrir álagið`);
+        } else {
+          expect(settled, label).toBeLessThan(before);
+          expect(settled, label).toBeGreaterThan(put);
+          expect(last, label).toContain(`með minna af ${stress.target} en fyrir álagið`);
+        }
+        checked += 1;
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
+  });
+
+  it('bring CO₂ over kalksteinn back to the concentration it had, since K is that alone', () => {
+    const lime = equilibria.find((e) => e.id === 5)!;
+    const stress = lime.possibleStresses.find((s) => s.target === 'CO₂')!;
+    expect(calculateShift(lime, stress).reasoningIs[2]).toContain(
+      'svo styrkurinn verður sá sami og fyrir álagið'
+    );
   });
 });
 
@@ -239,39 +282,21 @@ describe('getStressDescriptionIs', () => {
       { stress: { type: 'add-product', target: 'NH3' }, expected: 'Bæta við NH3 (myndefni)' },
       { stress: { type: 'remove-reactant', target: 'H2' }, expected: 'Fjarlægja H2 (hvarfefni)' },
       { stress: { type: 'remove-product', target: 'NH3' }, expected: 'Fjarlægja NH3 (myndefni)' },
-      { stress: { type: 'increase-temp', target: null }, expected: 'Auka hitastig' },
+      { stress: { type: 'increase-temp', target: null }, expected: 'Hækka hitastig' },
       { stress: { type: 'decrease-temp', target: null }, expected: 'Lækka hitastig' },
-      { stress: { type: 'increase-pressure', target: null }, expected: 'Auka þrýsting' },
-      { stress: { type: 'decrease-pressure', target: null }, expected: 'Minnka þrýsting' },
+      {
+        stress: { type: 'increase-pressure', target: null },
+        expected: 'Auka þrýsting: rúmmálið helmingað',
+      },
+      {
+        stress: { type: 'decrease-pressure', target: null },
+        expected: 'Minnka þrýsting: rúmmálið tvöfaldað',
+      },
       { stress: { type: 'add-catalyst', target: null }, expected: 'Bæta við hvata' },
     ];
 
     for (const { stress, expected } of cases) {
       expect(getStressDescriptionIs(stress)).toBe(expected);
-    }
-  });
-});
-
-// ---------------------------------------------------------------------------
-// getStressDescription — English descriptions
-// ---------------------------------------------------------------------------
-
-describe('getStressDescription', () => {
-  it('returns English description for each stress type', () => {
-    const cases: Array<{ stress: Stress; expected: string }> = [
-      { stress: { type: 'add-reactant', target: 'N2' }, expected: 'Add N2 (reactant)' },
-      { stress: { type: 'add-product', target: 'NH3' }, expected: 'Add NH3 (product)' },
-      { stress: { type: 'remove-reactant', target: 'H2' }, expected: 'Remove H2 (reactant)' },
-      { stress: { type: 'remove-product', target: 'NH3' }, expected: 'Remove NH3 (product)' },
-      { stress: { type: 'increase-temp', target: null }, expected: 'Increase temperature' },
-      { stress: { type: 'decrease-temp', target: null }, expected: 'Decrease temperature' },
-      { stress: { type: 'increase-pressure', target: null }, expected: 'Increase pressure' },
-      { stress: { type: 'decrease-pressure', target: null }, expected: 'Decrease pressure' },
-      { stress: { type: 'add-catalyst', target: null }, expected: 'Add catalyst' },
-    ];
-
-    for (const { stress, expected } of cases) {
-      expect(getStressDescription(stress)).toBe(expected);
     }
   });
 });

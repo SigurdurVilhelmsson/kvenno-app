@@ -14730,7 +14730,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
       loop: {
         // The stress stays on screen through the answer; the question does not.
-        prompt: { text: 'Álag sem beitt er:' },
+        prompt: { text: 'Álagið:' },
         action: { role: 'button', name: 'Athuga' },
         answer: [{ css: '[role="radio"]' }],
         verdict: { css: '.feedback-panel' },
@@ -14739,7 +14739,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         together: [
           [
             { css: '[data-item-start]' },
-            { text: 'Álag sem beitt er:' },
+            { text: 'Álagið:' },
             { role: 'radio', name: 'Til vinstri' },
             { role: 'button', name: 'Athuga' },
           ],

@@ -100,19 +100,19 @@ function stressCaption(type: StressType): string {
   switch (type) {
     case 'add-reactant':
     case 'add-product':
-      return 'Efninu er bætt við: fleiri agnir af því, hinar óbreyttar.';
+      return 'Efninu er bætt við, svo fleiri agnir eru af því en áður. Hinar eru jafnmargar.';
     case 'remove-reactant':
     case 'remove-product':
-      return 'Hluti efnisins er tekinn burt: færri agnir af því, hinar óbreyttar.';
+      return 'Hluti efnisins er tekinn burt, svo færri agnir eru af því en áður. Hinar eru jafnmargar.';
     case 'increase-pressure':
-      return 'Rúmmálið er helmingað: jafnmargar agnir í helmingi minna rými.';
+      return 'Rúmmálið er helmingað. Agnirnar eru jafnmargar en rýmið helmingi minna, svo styrkurinn tvöfaldast.';
     case 'decrease-pressure':
-      return 'Rúmmálið er tvöfaldað: jafnmargar agnir í tvöfalt stærra rými.';
+      return 'Rúmmálið er tvöfaldað. Agnirnar eru jafnmargar en rýmið tvöfalt stærra, svo styrkurinn helmingast.';
     case 'increase-temp':
     case 'decrease-temp':
-      return 'Blandan er óbreytt. Hitabreytingin breytir K, ekki fjölda agnanna.';
+      return 'Agnirnar eru þær sömu og áður. Hitabreytingin breytir K en ekki blöndunni.';
     case 'add-catalyst':
-      return 'Hvati breytir engu í blöndunni; hann flýtir aðeins fyrir báðum hvörfum.';
+      return 'Hvati breytir engu í blöndunni. Hann flýtir aðeins fyrir báðum hvörfum.';
   }
 }
 
@@ -234,8 +234,9 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
         ))}
       </ul>
       <p className="mt-1 text-xs text-warm-500">
-        Ein ögn ≈ {perParticle(mixture.scale)} mól. Fjöldinn er námundaður að heilli ögn og
-        reiknaður út frá K.
+        {mixture.solution ? 'Lausnin er 1 L' : 'Ílátið er 1 L í upphafi'} og hver ögn á myndinni
+        stendur fyrir um {perParticle(mixture.scale)} mól. Fjöldinn er reiknaður út frá K og
+        námundaður, svo lítil breyting á styrk sést ekki alltaf.
       </p>
     </div>
   );

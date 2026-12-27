@@ -45,6 +45,8 @@ export interface Mixture {
   species: MixtureSpecies[];
   /** Particles per mol. */
   scale: number;
+  /** True for dissolved species: the vessel is then a solution and not a gas. */
+  solution: boolean;
   frames: MixtureFrame[];
 }
 
@@ -113,5 +115,8 @@ export function mixtureFrames(
       frames.push(frame(outcome.afterEquilibrium, v));
     }
   }
-  return { species, scale, frames };
+  const solution = [...equilibrium.reactants, ...equilibrium.products].some(
+    (m) => m.phase === 'aq'
+  );
+  return { species, scale, solution, frames };
 }

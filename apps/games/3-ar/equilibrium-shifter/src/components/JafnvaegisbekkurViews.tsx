@@ -1,4 +1,4 @@
-import { Ball, Beaker, Tube, matte } from '@shared/components';
+import { Beaker, Tube, matte } from '@shared/components';
 
 import type { Shade } from '../engine/jafnvaegisbekkur';
 
@@ -16,34 +16,20 @@ export const SHADE_FILL: Record<Shade, string> = {
   dokk: '#a61b1b',
 };
 
-/** The white solid in the round foot of a glass, with a few grains still on their way down. */
+/** The white solid, settled in the round foot of a glass. Loose grains above it read as bubbles. */
 function Precipitate({ x, bottom, width }: { x: number; bottom: number; width: number }) {
   const r = width / 2 - 0.8;
   const left = x + 0.8;
-  const top = bottom - 0.8 - r;
+  const foot = bottom - 0.8 - r;
+  const top = foot - r * 0.55;
   return (
     <g data-precipitate>
       <path
-        d={`M${left} ${top} q${r * 0.5} ${-r * 0.3} ${r} 0 t${r} 0 A${r} ${r} 0 0 1 ${left} ${top} Z`}
+        d={`M${left} ${top} q${r * 0.5} ${-r * 0.35} ${r} 0 t${r} 0 V${foot} A${r} ${r} 0 0 1 ${left} ${foot} Z`}
         fill={matte(SOLID)}
         stroke={SOLID_EDGE}
         strokeWidth={0.7}
       />
-      {[
-        [0.32, 0.75],
-        [0.68, 0.55],
-        [0.5, 1.35],
-      ].map(([across, up]) => (
-        <Ball
-          key={across}
-          x={x + width * across}
-          y={top - r * up}
-          r={1.4}
-          color={SOLID}
-          stroke={SOLID_EDGE}
-          strokeWidth={0.5}
-        />
-      ))}
     </g>
   );
 }

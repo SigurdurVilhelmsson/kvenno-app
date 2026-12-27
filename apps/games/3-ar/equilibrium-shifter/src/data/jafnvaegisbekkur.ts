@@ -126,7 +126,7 @@ const capital = (text: string): string => text.charAt(0).toUpperCase() + text.sl
 export const LABS: Record<LabId, Lab> = {
   lausn: {
     actions: [
-      `Hella ${VOLUME_ML} mL af KSCN lausninni í bikarglas`,
+      `Hella ${VOLUME_ML} mL af KSCN-lausninni í bikarglas`,
       'Taka svolítið af lausninni frá í tilraunaglas',
     ],
     task: `Kennarinn hefur þynnt sterkari lausn niður í ${KSCN_M} M. Helltu lausninni í bikarglas og taktu svolítið af henni frá í tilraunaglas.`,
@@ -150,8 +150,11 @@ export const LABS: Record<LabId, Lab> = {
   },
   geymt: {
     actions: [`Bæta ${SILVER_DROPS} dropum af silfurnítratlausn í glasið sem tekið var frá`],
-    task: `Í glasinu sem tekið var frá er KSCN lausn án járns. Settu ${SILVER_DROPS} dropa af ${SILVER_M} M silfurnítratlausn í það.`,
-    status: [null, 'Hvítt botnfall myndast í litlausu lausninni.'],
+    task: `Í glasinu sem tekið var frá er KSCN-lausn án járns. Settu ${SILVER_DROPS} dropa af ${SILVER_M} M silfurnítratlausn í það.`,
+    status: [
+      null,
+      'Í glasinu sem tekið var frá mynda KSCN-lausnin og silfurnítratlausnin hvítt botnfall. Lausnin ofan á því er litlaus.',
+    ],
   },
 };
 
@@ -180,11 +183,11 @@ export const items: LabItem[] = [
   {
     id: 'jonir',
     lab: 'lausn',
-    prompt: `Hvaða agnir úr saltinu eru í litlausu ${SALT.thiocyanate} lausninni?`,
+    prompt: `Hvaða agnir úr saltinu eru í litlausu ${SALT.thiocyanate}-lausninni?`,
     options: [
-      { id: 'jonir', text: 'K⁺ og SCN⁻ jónir', correct: true },
-      { id: 'atom', text: 'K⁺, S²⁻, C⁴⁺ og N³⁻ jónir', correct: false, look: POLYATOMIC },
-      { id: 'sameindir', text: 'Óklofnar KSCN sameindir', correct: false, look: IONIC },
+      { id: 'jonir', text: 'K⁺- og SCN⁻-jónir', correct: true },
+      { id: 'atom', text: 'K⁺-, S²⁻-, C⁴⁺- og N³⁻-jónir', correct: false, look: POLYATOMIC },
+      { id: 'sameindir', text: 'Óklofnar KSCN-sameindir', correct: false, look: IONIC },
     ],
     answer: `${SALT.thiocyanate} er jónaefni og sterkur rafkleyfi: ${EQUATION.dissolving}. Þíósýanatjónin, SCN⁻, er fjölatóma jón og helst heil í lausninni. Báðar jónirnar eru litlausar.`,
   },
@@ -196,16 +199,16 @@ export const items: LabItem[] = [
     options: [
       {
         id: 'fe',
-        text: 'Fe³⁺ jónin',
+        text: 'Fe³⁺-jónin',
         correct: false,
         look: `Járnlausnin sjálf er gulbrún og aðeins ${IRON_DROPS} dropar fóru í bikarglasið. Liturinn sem kom er annar og sterkari. Hvaða ögn getur orðið til þegar jónirnar úr lausnunum tveimur mætast?`,
       },
       { id: 'fescn', text: 'Flókajónin FeSCN²⁺', correct: true },
       {
         id: 'medjonir',
-        text: 'K⁺ og NO₃⁻ jónirnar',
+        text: 'K⁺- og NO₃⁻-jónirnar',
         correct: false,
-        look: 'K⁺ var í litlausu KSCN lausninni og nítratjónir eru litlausar. Hvaða ögn getur orðið til þegar jónirnar úr lausnunum tveimur mætast?',
+        look: 'K⁺ var í litlausu KSCN-lausninni og nítratjónir eru litlausar. Hvaða ögn getur orðið til þegar jónirnar úr lausnunum tveimur mætast?',
       },
     ],
     answer: `Fe³⁺ og SCN⁻ mynda flókajónina FeSCN²⁺, sem er rauð: ${EQUATION.equilibrium}. Hvarfið gengur ekki til enda heldur nær jafnvægi, svo í lausninni eru allar þrjár agnirnar. K⁺ og NO₃⁻ taka ekki þátt og eru meðjónir.`,
@@ -219,7 +222,7 @@ export const items: LabItem[] = [
         id: 'meiri',
         text: 'Q > K',
         correct: false,
-        look: 'Skoðaðu hvar [Fe³⁺] stendur í Q. Hækkar brotið eða lækkar þegar sú tala stækkar?',
+        look: 'Skoðaðu hvar [Fe³⁺] stendur í Q. Stækkar brotið eða minnkar þegar sú tala stækkar?',
       },
       {
         id: 'jafn',
@@ -229,7 +232,7 @@ export const items: LabItem[] = [
       },
       { id: 'minni', text: 'Q < K', correct: true },
     ],
-    answer: `Q = ${EQUATION.quotient}. [Fe³⁺] er í nefnaranum, svo Q lækkar þegar [Fe³⁺] hækkar: Q < K. Þá hefur framhvarfið yfirhöndina þar til Q = K á ný. Meira myndast af FeSCN²⁺ og liturinn dökknar. K sjálft breytist ekki, því hitastigið er óbreytt. Þetta er hliðrun jafnvægis til hægri (á verkseðlinum: breyting á jafnvægisstöðu).`,
+    answer: `Q = ${EQUATION.quotient}. [Fe³⁺] er í nefnaranum, svo Q minnkar þegar [Fe³⁺] hækkar: Q < K. Þá er framhvarfið hraðara en bakhvarfið þar til Q = K á ný. Meira myndast af FeSCN²⁺ og liturinn dökknar. K sjálft breytist ekki, því hitastigið er óbreytt. Þetta er hliðrun jafnvægis til hægri (á verkseðlinum: breyting á jafnvægisstöðu).`,
   },
   {
     id: 'fall',
@@ -276,7 +279,7 @@ export const items: LabItem[] = [
         look: 'Í glas 3 fóru líka dropar af lausn, og þar dökknaði liturinn. Svo fáir dropar þynna lausnina lítið. Hvað myndaðist í glasinu um leið og liturinn dofnaði?',
       },
     ],
-    answer: `Ag⁺ fellir SCN⁻ út sem AgSCN(s), svo [SCN⁻] lækkar. Þá er Q > K og bakhvarfið hefur yfirhöndina: FeSCN²⁺ klofnar í Fe³⁺ og SCN⁻ og rauði liturinn dofnar. Jafnvægi hliðrast líka þegar efni er tekið úr því, ekki aðeins þegar efni er bætt við.`,
+    answer: `Ag⁺ fellir SCN⁻ út sem AgSCN(s), svo [SCN⁻] lækkar. Þá er Q > K og bakhvarfið er hraðara: FeSCN²⁺ klofnar í Fe³⁺ og SCN⁻ og rauði liturinn dofnar. Jafnvægi hliðrast líka þegar efni er tekið úr því, ekki aðeins þegar efni er bætt við.`,
   },
   {
     id: 'vermi',
@@ -352,11 +355,11 @@ export const RECORD: { key: LineId; label: string; value: string }[] = [
     value: SHOWN.thiocyanateGrams.text,
   },
   { key: 'jarn', label: `${SALT.ironWeighed} í ${VOLUME_ML} mL (g)`, value: SHOWN.ironGrams.text },
-  { key: 'blanda', label: 'KSCN lausn og járnlausn', value: capital(SHADE_WORD.vidmid) },
+  { key: 'blanda', label: 'KSCN-lausn og járnlausn', value: capital(SHADE_WORD.vidmid) },
   { key: 'glas1', label: 'Glas 1, viðmiðunarglas', value: `${capital(shadeOf(1))}, óbreytt` },
   { key: 'glas2', label: 'Glas 2, fast KSCN', value: capital(shadeOf(2)) },
   { key: 'glas3', label: 'Glas 3, járnlausn', value: capital(shadeOf(3)) },
-  { key: 'geymt', label: 'KSCN lausn og silfurnítrat', value: 'Hvítt botnfall' },
+  { key: 'geymt', label: 'KSCN-lausn og silfurnítrat', value: 'Hvítt botnfall' },
   { key: 'glas4', label: 'Glas 4, silfurnítrat', value: `${capital(shadeOf(4))}, hvítt botnfall` },
   { key: 'glas5', label: `Glas 5, ${BATH} °C vatnsbað`, value: capital(shadeOf(5)) },
 ];

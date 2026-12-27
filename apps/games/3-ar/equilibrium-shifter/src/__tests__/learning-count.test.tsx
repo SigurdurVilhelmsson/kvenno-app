@@ -132,7 +132,7 @@ describe('Æfingahamur', () => {
     press('Til baka í valmynd');
     advance(300);
     expect(screen.getByText('✓ 7 af 10 rétt')).toBeTruthy();
-    expect(screen.getByText(/Verkefni kláruð: 7/)).toBeTruthy();
+    expect(screen.getByText(/Rétt svör: 7/)).toBeTruthy();
     expect(savedProblems()).toBe(7);
   });
 
@@ -145,7 +145,7 @@ describe('Æfingahamur', () => {
     press(/Til baka/);
     advance(300);
 
-    expect(screen.getByText(/Verkefni kláruð: 5/)).toBeTruthy();
+    expect(screen.getByText(/Rétt svör: 5/)).toBeTruthy();
     const challenge = screen.getByRole('button', { name: /Keppnishamur/ });
     expect(challenge.hasAttribute('disabled')).toBe(false);
     press(/Keppnishamur/);
@@ -161,7 +161,7 @@ describe('Æfingahamur', () => {
 
     expect(screen.queryByText(/af 10 rétt/)).toBeNull();
     expect(JSON.parse(localStorage.getItem(LEARNING_KEY) ?? '{}').total).toBeUndefined();
-    expect(screen.getByText(/Verkefni kláruð: 1/)).toBeTruthy();
+    expect(screen.getByText(/Rétt svör: 1/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
       true
     );
@@ -238,8 +238,6 @@ describe('Keppnishamur', () => {
   it('names the practice mode as its card does', () => {
     render(<App />);
     expect(screen.getByRole('button', { name: /^Æfingahamur/ })).toBeTruthy();
-    expect(
-      screen.getByText('Opnast þegar þú hefur klárað 5 verkefni í æfingaham (5 eftir).')
-    ).toBeTruthy();
+    expect(screen.getByText('Opnast eftir 5 rétt svör í æfingaham (5 eftir).')).toBeTruthy();
   });
 });

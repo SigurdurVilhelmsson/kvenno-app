@@ -1,34 +1,38 @@
 import { describe, expect, it } from 'vitest';
 
 import { equilibria } from '../data/equilibria';
-import { methodHint } from '../utils/hints';
+import { hintTiers, methodHint } from '../utils/hints';
+import { calculateShift } from '../utils/le-chatelier';
 
 /**
- * The «Aðferð» tier says how to decide and never which way it shifts. It used to
- * end every stress with the answer, while only the solution tier counted as
- * giving it away.
+ * Every hint but the last says how to decide and never which way it shifts. The third used to
+ * end every stress with the answer, while only the last counted as giving it away.
  */
 const NAMES_A_DIRECTION =
   /til (hægri|vinstri)|engin hliðrun|breytir ekki|→|←|hliðrun (til|í)|jafnt →/i;
 
-describe('the method hint', () => {
-  it('names no direction, for every stress the game offers', () => {
+describe('the hints', () => {
+  it('name no direction before the last, for every stress the game offers', () => {
     let checked = 0;
     for (const eq of equilibria) {
       for (const stress of eq.possibleStresses) {
-        const hint = methodHint(eq, stress);
-        expect(hint, `${eq.id} ${stress.type}`).not.toBe('');
-        expect(hint, `${eq.id} ${stress.type}: ${hint}`).not.toMatch(NAMES_A_DIRECTION);
+        const tiers = hintTiers(eq, stress, calculateShift(eq, stress));
+        expect(tiers).toHaveLength(4);
+        for (const hint of tiers.slice(0, 3)) {
+          expect(hint, `${eq.id} ${stress.type}: ${hint}`).not.toMatch(NAMES_A_DIRECTION);
+        }
+        expect(tiers[3]).toMatch(/^Rétt svar: /);
         checked += 1;
       }
     }
     expect(checked).toBeGreaterThan(80);
   });
 
-  it('still gives the student the counts they need for a pressure stress', () => {
+  it('ask the student to count the gas, and print no counts', () => {
     const haber = equilibria.find((e) => e.id === 11)!;
     const hint = methodHint(haber, { type: 'increase-pressure', target: null });
-    expect(hint).toContain('hvarfefni 4');
-    expect(hint).toContain('myndefni 2');
+    expect(hint).toContain('Leggðu saman stuðlana framan við efnin sem eru merkt (g)');
+    // `Efni án tölu hefur stuðulinn 1` is the one number in it.
+    expect(hint.match(/\d+/g)).toEqual(['1']);
   });
 });
