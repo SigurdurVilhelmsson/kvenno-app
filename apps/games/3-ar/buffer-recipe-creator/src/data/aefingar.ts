@@ -319,11 +319,12 @@ export const glassAnswer = (glass: Glass): 'buffer' | 'not' => (glass.buffer ? '
 export const glassName = (number: number): string => `Glas ${number}`;
 
 /** A two-option item has one try, so a wrong pick is told the answer at once. */
-export const rightAnswer = (words: string): string => `Rétt svar: ${words}`;
+export const rightAnswer = (words: string): string =>
+  `Rétt svar: ${words}${words.endsWith('.') ? '' : '.'}`;
 
 /** The three readings of a glass's test, as the table under its verdict names them. */
 export const TEST_LABELS = {
-  caption: 'Prófið',
+  caption: 'Glasið prófað',
   reading: 'Mæling',
   glass: 'Glasið',
   water: 'Hreint vatn',
@@ -356,7 +357,7 @@ export const SORT_TEACHING: TeachPage = {
     },
     {
       kind: 'text',
-      text: 'Jón sterkrar sýru, eins og Cl⁻, tekur ekki við H⁺. Sterk sýra og salt hennar eru því ekki stuðpúði.',
+      text: 'Gáðu að því úr hvaða sýru jónin er. Jón sterkrar sýru, eins og NO₃⁻ úr saltpéturssýru, tekur ekki við H⁺.',
     },
     {
       kind: 'text',
@@ -498,12 +499,12 @@ export function additionVerdict(item: Addition, value: number): string {
       : `Þetta er pH ef basinn færi í hreint vatn. Í stuðpúðanum eyðir ${acidForm} öllu OH⁻.`;
   }
   if (item.slips.oneForm.some((slip) => near(slip, 0.012))) {
-    return `Aðeins annað formið breyttist í útreikningnum. ${change} um jafn mikið.`;
+    return `Í útreikningnum breyttust aðeins mól annars efnisins. ${change} um jafnmikið.`;
   }
   if (near(item.slips.inverted, 0.012)) {
     return `Hlutfallið snýr öfugt: n(${baseForm}) stendur fyrir ofan strik og n(${acidForm}) fyrir neðan.`;
   }
-  return `Finndu fyrst mólin eftir viðbótina: ${change} um jafn mikið. Settu þau svo inn í pH = pKa + log( n(${baseForm}) / n(${acidForm}) ).`;
+  return `Finndu fyrst mólin eftir viðbótina: ${change} um jafnmikið. Settu þau svo inn í pH = pKa + log( n(${baseForm}) / n(${acidForm}) ).`;
 }
 
 export function additionWhy(item: Addition): string {
@@ -651,8 +652,8 @@ function orderOf(source: OrderSource): Order {
     title: `Pöntun ${source.number}`,
     lines: [
       `${twoSig(source.volume)} L af stuðpúða með pH ${ph(source.targetPH)} (± ${ph(source.window)})`,
-      `Þolir ${twoSig(source.added)} mól af ${source.reagent}: pH breytist mest um ${ph(source.limit)}`,
-      `Mest ${twoSig(source.cap)} mól af efnum samtals`,
+      `Þolir ${twoSig(source.added)} mól af ${source.reagent}: pH breytist í mesta lagi um ${ph(source.limit)}`,
+      `Í mesta lagi ${twoSig(source.cap)} mól af efnum samtals`,
     ],
   };
 }
@@ -697,6 +698,9 @@ export function ratioVerdict(order: Order, value: number): string {
 
 /** What a recipe's test showed, as the table under its verdict reads. */
 export const RECIPE_LABELS = {
+  /** Whose recipe the table tests: the student's own, or the one printed as an answer. */
+  own: 'Þín uppskrift prófuð',
+  model: 'Uppskriftin í svarinu prófuð',
   before: 'pH í byrjun',
   after: (order: Order) => `Eftir ${twoSig(order.added)} mól af ${order.reagent}`,
   shift: 'Breyting',
@@ -724,7 +728,7 @@ export function recipeVerdict(order: Order, test: RecipeTest): string {
   }
   if (!test.withinCap) {
     said.push(
-      `Uppskriftin notar ${written(test.total)} mól, en mest má nota ${twoSig(order.cap)} mól.`
+      `Uppskriftin notar ${written(test.total)} mól, en nota má í mesta lagi ${twoSig(order.cap)} mól.`
     );
   }
   return said.join(' ');
@@ -857,7 +861,7 @@ export const ORDER_TEACHING: Record<number, TeachPage> = {
     blocks: [
       {
         kind: 'text',
-        text: 'Þegar sterkri sýru er bætt í stuðpúða tekur samoka basinn við öllu H⁺. Mólum hans fækkar um það sem bætt var í og mólum sýrunnar fjölgar um jafn mikið. Sterkur basi verkar á hinn veginn: veika sýran eyðir öllu OH⁻, mólum hennar fækkar og mólum basans fjölgar um jafn mikið.',
+        text: 'Þegar sterkri sýru er bætt í stuðpúða tekur samoka basinn við öllu H⁺. Mólum hans fækkar um það sem bætt var í og mólum sýrunnar fjölgar um jafnmikið. Sterkur basi verkar á hinn veginn: veika sýran eyðir öllu OH⁻, mólum hennar fækkar og mólum basans fjölgar um jafnmikið.',
       },
       { kind: 'formula', lines: ['A⁻ + H⁺ → HA', 'HA + OH⁻ → A⁻ + H₂O'] },
       {

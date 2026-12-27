@@ -16,6 +16,7 @@ export type { PredictionStepProps, PredictionOption } from './PredictionStep';
 export { ExplorePage, ExploreOnward, Unbroken, useExploreOnward } from './ExplorePage';
 export type { ExplorePageProps, ExploreOnwardProps } from './ExplorePage';
 export { EquationText } from './EquationText';
+export { Powers, powersText } from './Powers';
 export { InfoBox } from './InfoBox';
 export type { InfoBoxProps, InfoBoxKind } from './InfoBox';
 export { Segments } from './Segments';

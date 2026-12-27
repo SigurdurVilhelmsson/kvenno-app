@@ -32,7 +32,7 @@ import {
   type Glass,
   type Reagent,
 } from '../engine/naermynd';
-import { BufferCurve, CURVE_COLOR } from './BufferCurve';
+import { BufferCurve, BufferCurveKey, CURVE_COLOR } from './BufferCurve';
 import { OpeningPicture } from './OpeningPicture';
 
 /**
@@ -277,7 +277,10 @@ function NaermyndScenes({
           {GLASS_NAME[glass]}
         </span>
       </div>
+      {/* A change of reagent is a new pair of glasses: without the key the particles would all
+          turn back at once, each with the glow that says it has just reacted. */}
       <ParticleBeaker
+        key={reagent}
         counts={counts}
         fill={fillAt(volume)}
         drip={drip}
@@ -309,22 +312,24 @@ function NaermyndScenes({
     </div>
   );
   const curveNote = (
-    <p className="text-xs text-warm-500 mt-1">
-      Strikalínan sýnir hvar stuðpúðinn þrýtur. pH er reiknað nákvæmlega, út frá K<sub>a</sub> og
-      öllum jónum lausnarinnar.
-    </p>
+    <>
+      <BufferCurveKey />
+      <p className="text-xs text-warm-500 mt-1">
+        pH er reiknað út frá K<sub>a</sub> og öllum jónum í lausninni.
+      </p>
+    </>
   );
   const scaleNote = (
     <>
       Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól, og hvert glas geymir{' '}
-      {V_SAMPLE} mL. Vatnssameindir eru ekki sýndar, og ekki heldur þær H⁺ og OH⁻ sem vatnið og
-      stuðpúðinn eiga sjálf: þær eru langt undir einni ögn.
+      {V_SAMPLE} mL. Gulur bjarmi merkir ögn sem var að breytast. Vatnssameindir eru ekki sýndar, og
+      ekki heldur þær H⁺ og OH⁻ sem voru í glösunum fyrir: þær eru langt undir einni ögn.
     </>
   );
   const countsNote = (
     <>
-      Hver ögn er {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Agnirnar eru reiknaðar af
-      hlutföllum efnahvarfsins og eru heilar tölur, svo ekkert er námundað.
+      Hver ögn er {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Fjöldinn er reiknaður úr
+      hlutföllum efnahvarfsins.
     </>
   );
 
@@ -461,7 +466,7 @@ function NaermyndScenes({
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-warm-200 p-2 [&>svg]:mx-auto [&>svg]:max-h-36">
                   {curveTitle}
-                  <BufferCurve reagent={reagent} volume={volume} />
+                  <BufferCurve reagent={reagent} volume={volume} low />
                   {curveNote}
                 </div>
                 <div>{countsTable(true)}</div>
@@ -596,7 +601,7 @@ function ExploreText({ reagent, volume }: { reagent: Reagent; volume: number }) 
           CH₃COO⁻:
         </p>
         <p>
-          pH ≈ {formatDecimal(PKA, 2)} + log({c.A}/{c.HA}) ={' '}
+          pH = {formatDecimal(PKA, 2)} + log({c.A}/{c.HA}) ={' '}
           {formatDecimal(PKA + Math.log10(c.A / c.HA), 2)}
         </p>
         <p>

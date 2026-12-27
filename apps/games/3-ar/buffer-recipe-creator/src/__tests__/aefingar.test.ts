@@ -201,7 +201,7 @@ describe('Stuðpúði eftir pöntun: pH after an addition', () => {
       const slips: [number, string][] = [
         [item.before, 'Þetta er pH áður'],
         [item.slips.strongAlone, 'hreint vatn'],
-        ...item.slips.oneForm.map((slip): [number, string] => [slip, 'Aðeins annað formið']),
+        ...item.slips.oneForm.map((slip): [number, string] => [slip, 'aðeins mól annars efnisins']),
       ];
       for (const [value, words] of slips) {
         expect(gradeAddition(item, value)).toBe(false);
@@ -399,7 +399,7 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
       expect(recipeVerdict(order, low)).toContain('meira af basanum');
       expect(recipeVerdict(order, low)).toContain(ph(low.before));
       expect(recipeVerdict(order, high)).toContain('minna af basanum');
-      expect(recipeVerdict(order, much)).toContain('mest má nota');
+      expect(recipeVerdict(order, much)).toContain('nota má í mesta lagi');
       expect(recipeVerdict(order, much)).toContain(written(much.total));
       for (const test of [thin, low, high, much]) {
         expect(test.passes).toBe(false);
@@ -416,8 +416,8 @@ describe('Stuðpúði eftir pöntun: the orders', () => {
     expect(first.title).toBe('Pöntun 1');
     expect(first.lines).toEqual([
       '1,0 L af stuðpúða með pH 5,00 (± 0,05)',
-      'Þolir 0,010 mól af HCl: pH breytist mest um 0,10',
-      'Mest 0,50 mól af efnum samtals',
+      'Þolir 0,010 mól af HCl: pH breytist í mesta lagi um 0,10',
+      'Í mesta lagi 0,50 mól af efnum samtals',
     ]);
     expect(second.lines[0]).toBe('0,50 L af stuðpúða með pH 7,40 (± 0,05)');
     expect(second.lines[1]).toContain('0,0050 mól af NaOH');

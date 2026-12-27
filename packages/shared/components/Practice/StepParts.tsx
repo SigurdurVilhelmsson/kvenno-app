@@ -15,9 +15,12 @@ import { FeedbackPanel } from '../FeedbackPanel';
  * The verdict on one step: the shared panel, which prints `Rétt!` or `Rangt`,
  * with the reason under it, inside the group focus moves to. `children` is what
  * the game prints once the answer is out: the expression, the worked numbers.
+ * `caption` names what was judged, where the verdict stands above a new question
+ * and `Rangt` would otherwise read as the answer to that one.
  */
 export function Verdict({
   groupRef,
+  caption,
   right,
   reason,
   reasonView,
@@ -25,6 +28,7 @@ export function Verdict({
   className = '',
 }: {
   groupRef?: Ref<HTMLDivElement>;
+  caption?: string;
   right: boolean;
   reason: string;
   /** `reason` laid out by the game (a unit kept on one line), in the same words. */
@@ -41,6 +45,7 @@ export function Verdict({
       data-verdict
       className={`space-y-2 outline-none ${className}`}
     >
+      {caption && <p className="text-sm font-semibold text-warm-700">{caption}</p>}
       <FeedbackPanel
         feedback={{ isCorrect: right, explanation: reason }}
         explanationView={reasonView}

@@ -15,8 +15,6 @@ export interface BufferProblem {
   acidMolarMass: number;
   baseMolarMass: number;
   context: string;
-  contextEn?: string;
-  contextPl?: string;
   // No correctAcidMass / correctBaseMass / correctAcidMoles / correctBaseMoles /
   // ratio here on purpose. They were stored until Sep 2026 and 13 of 29 problems
   // had at least one that disagreed with the others; derive them with

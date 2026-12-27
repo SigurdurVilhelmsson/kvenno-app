@@ -93,9 +93,6 @@ function walk() {
 
   render(<Level1 onComplete={() => {}} onBack={() => {}} />);
   record();
-  fireEvent.click(screen.getByRole('button', { name: 'Bæta við 0,01 M sterkri sýru' }));
-  fireEvent.click(screen.getByRole('button', { name: /Sýna samanburð/ }));
-  record();
   LEVEL1_CHALLENGES.forEach(() => {
     const forward = () => screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
     for (let taps = 0; forward().disabled && taps < 30; taps += 1) {
@@ -103,6 +100,12 @@ function walk() {
       press(low ? 'Bæta við basasameind' : 'Fjarlægja basasameind');
       record();
     }
+    // The finished buffer, tried with each reagent and until it is used up.
+    press('Sterk sýra: + 0,01 mól');
+    record();
+    press('Sterkur basi: + 0,05 mól');
+    press('Sterkur basi: + 0,05 mól');
+    record();
     fireEvent.click(forward());
   });
   record();
@@ -128,13 +131,13 @@ function walk() {
       press('Athuga');
       openHints();
       record('level2');
-      type('Sýrumassi', typed(t.acidMoles));
-      type('Basamassi', typed(t.baseMoles));
+      type('Massi sýru', typed(t.acidMoles));
+      type('Massi basa', typed(t.baseMoles));
       press('Athuga');
       record('level2');
       press('Reyna aftur');
-      type('Sýrumassi', how === 'twice' ? WRONG : typed(t.acidMass));
-      type('Basamassi', how === 'twice' ? WRONG : typed(t.baseMass));
+      type('Massi sýru', how === 'twice' ? WRONG : typed(t.acidMass));
+      type('Massi basa', how === 'twice' ? WRONG : typed(t.baseMass));
       press('Athuga');
       record('level2');
       onward();
