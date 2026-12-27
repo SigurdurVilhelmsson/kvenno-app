@@ -37,10 +37,9 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
     says.
 - [x] **Visitor report, set up once** (PR #360): Siggi ran the install on the server 2026-12-27, and
       the first report was read there the same day.
-- [ ] **Visitor report, counted again without the scraper** (2026-12-27): run
-      `./scripts/traffic.sh --install --recount`. Expect it to ask for the server's sudo password and
-      to open a report in the browser with about 800 visitors in 90 days instead of 1,668.
-      `docs/DEPLOYMENT.md`, "Visitor numbers", says what it does.
+- [x] **Visitor report, counted again without the scraper** (PR #360): Siggi ran the recount on the
+      server 2026-12-27. 90 days went from 1,668 visitors to 659; those from Google (55) and Inna (41)
+      stayed as they were.
 - [ ] **Phone smoke test.** On a phone, play one question of a few games, e.g. Stilla efnajöfnur,
       Mólhugtakið and Lögmál Hess.
   - Expect question → answer → feedback → Næsta with little or no scrolling.
