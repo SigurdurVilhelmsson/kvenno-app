@@ -1,6 +1,6 @@
 /**
  * Kerspenna: cell potentials and ΔG° from the book's table, and half-reactions in acid (book
- * ch. 17, m68821, m68823, m68824). A teaching page with an ungraded Kanna comes first, then ten
+ * ch. 17, m68821, m68823, m68824). Three teaching pages come first (`KerspennaPages.tsx`), then ten
  * items on the shared practice loop (`docs/game-ux-standard.md`): answer, `Athuga`, one second
  * try, then the answer, ending `N af M rétt`. Every key is worked out from the table
  * (`engine/kerspenna.ts`). A first wrong try names the slip behind the answer where it can be
@@ -28,6 +28,7 @@ import {
   formatDecimal,
   parseStudentNumber,
   shuffleArray,
+  useArmedAfter,
   useArmedSince,
   useItemTop,
   useRevealAfterCommit,
@@ -35,15 +36,18 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { KANNA_COUPLES, KER_ITEMS, coupleLabel, type KerItem } from '../data/kerspenna';
+import { KER_ITEMS, type KerItem } from '../data/kerspenna';
 import {
   closeTo,
   deltaG,
   ecell,
   electronsTransferred,
+  oxidationOf,
   spontaneousCell,
   type Cell,
 } from '../engine/kerspenna';
+import { volts } from '../utils/volts';
+import { KERSPENNA_PAGES, type KerspennaPage } from './KerspennaPages';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const KERSPENNA_TITLE = 'Kerspenna';
@@ -56,10 +60,6 @@ interface Props {
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
-
-/** A potential or energy with a sign and a decimal comma: as the book gives it, or to `digits`. */
-export const volts = (e: number, digits?: number) =>
-  `${e > 0 ? '+' : e < 0 ? '−' : ''}${formatDecimal(Math.abs(e), digits)}`;
 
 const halfReaction = (c: Couple) => ELECTRODE_POTENTIALS[c].halfReaction;
 
@@ -117,7 +117,7 @@ export function working(item: KerItem): string[] {
   if (item.kind === 'halfhvarf') {
     return [
       'Fyrst eru önnur atóm en O og H stillt, svo O með H₂O, H með H⁺ og loks hleðslan með e⁻.',
-      `Taflan bókarinnar: ${halfReaction(item.couple)}, E° = ${volts(standardPotential(item.couple))} V.`,
+      `Taflan í viðauka kennslubókarinnar: ${halfReaction(item.couple)}, E° = ${volts(standardPotential(item.couple))} V.`,
     ];
   }
   const cell = cellOf(item)!;
@@ -126,7 +126,7 @@ export function working(item: KerItem): string[] {
   const e = ecell(cell);
   const lines = [
     `Katóða (afoxun): ${halfReaction(cell.cathode)}, E° = ${volts(ec)} V.`,
-    `Anóða (oxun): ${halfReaction(cell.anode)}, E° = ${volts(ea)} V.`,
+    `Anóða (oxun): ${oxidationOf(cell.anode)}, E° = ${volts(ea)} V.`,
     `E°ker = ${volts(ec)} − (${volts(ea)}) = ${volts(e, 2)} V.`,
   ];
   if (item.kind === 'stefna') {
@@ -145,72 +145,11 @@ export function working(item: KerItem): string[] {
   return lines;
 }
 
-function Kanna() {
-  const [a, setA] = useState<Couple>('Zn2+/Zn');
-  const [b, setB] = useState<Couple>('Cu2+/Cu');
-  const cell = spontaneousCell(a, b);
-  const e = ecell(cell);
-  const select = (id: string, label: string, value: Couple, set: (c: Couple) => void) => (
-    <div className="min-w-0 flex-1">
-      <label htmlFor={id} className="block text-sm font-semibold text-teal-900">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(ev) => set(ev.target.value as Couple)}
-        className="w-full rounded-lg border-2 border-teal-300 bg-white px-2 py-2 pointer-coarse:min-h-11"
-      >
-        {KANNA_COUPLES.map((c) => (
-          <option key={c} value={c}>
-            {coupleLabel(c)} ({volts(standardPotential(c))} V)
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-  return (
-    <section
-      aria-labelledby="ker-kanna"
-      className="space-y-3 rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 phone:p-3"
-    >
-      <h2 id="ker-kanna" className="text-lg font-bold text-teal-800">
-        Kannaðu: settu saman galvaníker
-      </h2>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        {select('ker-a', 'Hálfker 1', a, setA)}
-        {select('ker-b', 'Hálfker 2', b, setB)}
-      </div>
-      <div aria-live="polite" className="space-y-1 text-sm text-warm-900">
-        {a === b ? (
-          <p>Sama hálfker báðum megin: engin spenna, ekkert hvarf.</p>
-        ) : (
-          <>
-            <p>
-              <strong>Katóða</strong> (afoxun, hærra E°): {halfReaction(cell.cathode)}
-            </p>
-            <p>
-              <strong>Anóða</strong> (oxun): {halfReaction(cell.anode)}
-            </p>
-            <p>
-              E°ker = {volts(standardPotential(cell.cathode))} − (
-              {volts(standardPotential(cell.anode))}) = <strong>{volts(e, 2)} V</strong>, n ={' '}
-              {electronsTransferred(cell)}, ΔG° = <strong>{volts(deltaG(cell), 0)} kJ</strong>.
-            </p>
-          </>
-        )}
-      </div>
-      <p className="text-sm text-warm-700">
-        Því lengra sem hálfkerin eru hvort frá öðru í töflunni, því hærri er spennan. Snúðu
-        hálfkerunum við: katóðan og anóðan fylgja E°, ekki röðinni sem þú velur.
-      </p>
-    </section>
-  );
-}
-
 export function KerspennaScreen({ onComplete, onBack }: Props) {
-  // Taught before it is asked; the Skýring link under the questions leads back here.
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  // Taught before it is asked, on three pages; null once the questions are open.
+  const [page, setPage] = useState<KerspennaPage | null>(0);
+  // The Skýring link under a question opens the one page that question is about.
+  const [lookup, setLookup] = useState(false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(KER_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
@@ -237,10 +176,10 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
   // The answer and the working are printed after a right answer or the last wrong one.
   const lastWrong = answered && !run.isRight && (run.showAnswer || twoOptions);
 
-  // A screen swap (the teaching page, the questions, the result, a new run) starts at the top
+  // A screen swap (a teaching page, the questions, the result, a new run) starts at the top
   // with the section's name focused. Each new question brings the card's top back and focuses
   // the question.
-  useScreenTop(phase === 'skilja' ? 'skilja' : done ? 'done' : `aefa-${round}`, {
+  useScreenTop(page !== null ? `page-${page}` : done ? 'done' : `aefa-${round}`, {
     anyWidth: true,
   });
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true });
@@ -272,6 +211,8 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
     }),
     { anyWidth: true }
   );
+
+  const armedPage = useArmedAfter(400, page);
 
   // The result is recorded when its screen opens: there is no button to "finish" the practice.
   const report = useRef(onComplete);
@@ -339,83 +280,26 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
     return [`Rétt svar: ${keyText(item)}`, slip, worked].filter(Boolean).join('\n');
   };
 
-  // --- Teaching page ---
-  if (phase === 'skilja') {
+  // --- Teaching pages ---
+  if (page !== null) {
+    const Page = KERSPENNA_PAGES[page];
+    const last = lookup || page === KERSPENNA_PAGES.length - 1;
+    const onward = () => {
+      setPage(last ? null : ((page + 1) as KerspennaPage));
+      setLookup(false);
+    };
     return (
       <div className={PAGE}>
-        <div className="mx-auto max-w-3xl">
+        <div className={`mx-auto max-w-3xl ${page === 0 ? 'lg:max-w-5xl' : ''}`}>
           <SectionBar title={KERSPENNA_TITLE} onBack={onBack} />
-          <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
-            <section
-              aria-labelledby="ker-ecell"
-              className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-            >
-              <h2 id="ker-ecell" className="text-lg font-bold text-blue-800">
-                Staðalkerspenna
-              </h2>
-              <p className="text-sm text-blue-900">
-                Tafla bókarinnar gefur <strong>staðalrafskautsspennu</strong>, E°, hvers hálfkers,
-                alltaf skrifaða sem afoxun. Í galvaníkeri er hálfkerið með hærra E° katóðan, þar sem
-                afoxun verður, og hitt anóðan, þar sem oxun verður. Staðalkerspennan er
-              </p>
-              <p className="text-center font-mono text-blue-900">E°ker = E°katóða − E°anóða</p>
-              <p className="text-sm text-blue-900">
-                Hálfhvarfið við anóðuna er skrifað öfugt, en E° þess er ekki snúið við:
-                frádrátturinn sér um það. Margfaldist hálfhvarf með tölu breytist E° ekki. Sink og
-                kopar: E°ker = {volts(standardPotential('Cu2+/Cu'))} − (
-                {volts(standardPotential('Zn2+/Zn'))}) ={' '}
-                {volts(ecell({ cathode: 'Cu2+/Cu', anode: 'Zn2+/Zn' }), 2)} V.
-              </p>
-            </section>
-
-            <section
-              aria-labelledby="ker-dg"
-              className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-            >
-              <h2 id="ker-dg" className="text-lg font-bold text-cyan-800">
-                Stefna hvarfs og ΔG°
-              </h2>
-              <p className="text-sm text-cyan-900">
-                Sé E°ker jákvæð er hvarfið sjálfgengt eins og það er skrifað; sé hún neikvæð gengur
-                það í hina áttina. Sama segir ΔG°:
-              </p>
-              <p className="text-center font-mono text-cyan-900">ΔG° = −n · F · E°ker</p>
-              <p className="text-sm text-cyan-900">
-                þar sem n er fjöldi móla rafeinda sem flytjast í hverju móli hvarfs og F,
-                Faraday-fastinn, er 96 485 C/mól. Volt sinnum coulomb er joule, svo ΔG° kemur í J og
-                er deilt með 1000 fyrir kJ.
-              </p>
-            </section>
-
-            <Kanna />
-
-            <section
-              aria-labelledby="ker-surt"
-              className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-            >
-              <h2 id="ker-surt" className="text-lg font-bold text-amber-800">
-                Hálfhvörf í súrri lausn
-              </h2>
-              <ol className="list-decimal space-y-1 pl-5 text-sm text-amber-900">
-                <li>Stilltu öll atóm nema O og H.</li>
-                <li>Stilltu O með H₂O þeim megin sem vantar O.</li>
-                <li>Stilltu H með H⁺ þeim megin sem vantar H.</li>
-                <li>Stilltu hleðsluna með rafeindum, e⁻.</li>
-              </ol>
-              <p className="text-sm text-amber-900">
-                MnO₄⁻ → Mn²⁺: fjögur O kalla á 4H₂O hægra megin, þau á 8H⁺ vinstra megin, og
-                hleðslan 7+ vinstra megin á móti 2+ hægra megin kallar á 5e⁻:{' '}
-                {halfReaction('MnO4-/Mn2+')}.
-              </p>
-            </section>
-
-            <p className="text-xs text-warm-600">
-              Heimild: Efnafræði 2e, kafli 17 (staðalkerspenna, ΔG° og E°, stilling
-              oxunar-afoxunarhvarfa) og viðauki um staðalrafskautsspennu.
-            </p>
+          <div className="mb-4 space-y-4 rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:mb-3 phone:space-y-3 phone:p-3">
+            <Page />
           </div>
           <div className="flex">
-            <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>
+            {/* A page's button ignores a press for 400 ms, so a double tap turns one page. */}
+            <ActionButton onClick={armedPage(onward)}>
+              {last && !lookup ? 'Byrja' : 'Áfram'}
+            </ActionButton>
           </div>
         </div>
       </div>
@@ -562,7 +446,10 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
           <div className="text-center">
             <button
               type="button"
-              onClick={() => setPhase('skilja')}
+              onClick={() => {
+                setPage(item.kind === 'halfhvarf' ? 2 : 1);
+                setLookup(true);
+              }}
               className="text-sm text-teal-700 underline pointer-coarse:-my-3 pointer-coarse:py-3"
             >
               Skýring

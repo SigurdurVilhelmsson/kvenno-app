@@ -6,6 +6,7 @@ import { questionTypes, reactions } from '../data/redox-reactions';
 import {
   answerTo,
   chargeOf,
+  chargeText,
   derivedAnswer,
   electronSlip,
   explanationParts,
@@ -97,7 +98,9 @@ describe('Stig 2: the reason for each question', () => {
       expect(oxidation, reaction.equation).toMatch(/ og oxast\.$/);
       expect(oxidation, reaction.equation).not.toMatch(/afoxast/);
       expect(reduction, reaction.equation).toMatch(/ og afoxast\.$/);
-      expect(`${oxidation} ${reduction}`).toBe(reaction.explanation);
+      // Each says which way the oxidation number goes, and from what to what.
+      expect(oxidation, reaction.equation).toMatch(/^Oxunartala \S+ hækkar úr \S+ í \S+: /);
+      expect(reduction, reaction.equation).toMatch(/^Oxunartala \S+ lækkar úr \S+ í \S+: /);
     }
   });
 
@@ -143,6 +146,11 @@ describe('Stig 3: charge and electrons', () => {
     expect(chargeOf('Zn')).toBe(0);
   });
 
+  it('writes a charge with its size before its sign, unlike an oxidation number', () => {
+    expect([2, 1, 0, -1, -2].map(chargeText)).toEqual(['2+', '1+', '0', '1−', '2−']);
+    expect([2, 1, 0, -1, -2].map(signed)).toEqual(['+2', '+1', '0', '−1', '−2']);
+  });
+
   it('balances the charge of every half-reaction with its own count of electrons', () => {
     for (const problem of balancing) {
       for (const half of [problem.oxidationHalf, problem.reductionHalf]) {
@@ -160,7 +168,7 @@ describe('Stig 3: charge and electrons', () => {
           const { left, right } = halfCharges(half, electrons);
           expect(left).not.toBe(right);
           expect(electronSlip(half, electrons)).toBe(
-            `Með ${electrons} e⁻ er hleðslan ${signed(left)} vinstra megin við örina en ${signed(right)} hægra megin. Hún á að vera sú sama báðum megin.`
+            `Með ${electrons}\u00a0e⁻ er hleðslan ${chargeText(left)} vinstra megin við örina en ${chargeText(right)} hægra megin. Hún á að vera sú sama báðum megin.`
           );
         }
       }
@@ -176,13 +184,13 @@ describe('Stig 3: charge and electrons', () => {
       // The stored multipliers are the smallest pair that moves the same electrons both ways.
       expect(a * ox.electrons).toBe(b * red.electrons);
       expect(multiplierSlip(problem, a + 1, b)).toBe(
-        `Með þessum margföldurum gefur oxunin ${(a + 1) * ox.electrons} e⁻ en afoxunin þarfnast ${b * red.electrons} e⁻. Fjöldinn á að vera sá sami.`
+        `Með þessum tölum gefur oxunin ${(a + 1) * ox.electrons}\u00a0e⁻ en afoxunin tekur við ${b * red.electrons}\u00a0e⁻. Fjöldinn á að vera sá sami.`
       );
       // Twice the right pair moves equal electrons, but is not the smallest.
       expect(multiplierSlip(problem, 2 * a, 2 * b)).toBe(
-        `Rafeindirnar stemma, ${2 * a * ox.electrons} e⁻ í hvoru hálfhvarfi, en notaðu minnstu heilu tölurnar sem ganga upp.`
+        `Rafeindirnar stemma, ${2 * a * ox.electrons}\u00a0e⁻ í hvoru hálfhvarfi, en notaðu minnstu heilu tölurnar sem ganga upp.`
       );
-      expect(multiplierSlip(problem, 0, b)).toBe('Margfaldari er heil tala, 1 eða hærri.');
+      expect(multiplierSlip(problem, 0, b)).toBe('Skrifaðu heila tölu, 1 eða hærri.');
     }
   });
 

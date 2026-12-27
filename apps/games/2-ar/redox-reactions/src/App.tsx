@@ -18,6 +18,7 @@ import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { Malmabekkur } from './components/Malmabekkur';
 import { NAERMYND_TITLE, NaermyndScreen } from './components/NaermyndScreen';
 import { MALMABEKKUR_TITLE } from './data/malmabekkur';
+import { oxidationRules } from './data/oxidation-numbers';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
@@ -70,21 +71,21 @@ const LEVELS: {
     mode: 'level1',
     icon: '🔢',
     title: LEVEL1_TITLE,
-    description: 'Lærðu reglurnar og æfðu þig',
+    description: 'Lærðu sex reglur um oxunartölur og finndu oxunartölu frumefnis í efni.',
   },
   {
     level: 2,
     mode: 'level2',
     icon: '🔄',
     title: LEVEL2_TITLE,
-    description: 'Greindu hvað oxast og afoxast',
+    description: 'Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvort efnið er oxari.',
   },
   {
     level: 3,
     mode: 'level3',
     icon: '⚖️',
     title: LEVEL3_TITLE,
-    description: 'Notaðu hálfhvarfsaðferðina',
+    description: 'Skiptu hvarfi í tvö hálfhvörf og stilltu jöfnuna með því að telja rafeindir.',
   },
 ];
 
@@ -217,7 +218,8 @@ function App() {
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
-            Lærðu um rafeindaflutning og redox-hvörf
+            Rafeindir flytjast á milli efna: hvað tapar þeim, hvað öðlast þær og hvernig er jafnan
+            stillt?
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -228,7 +230,7 @@ function App() {
               data-level-card="naermynd"
               onClick={() => setActiveLevel('naermynd')}
               title={NAERMYND_TITLE}
-              description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar og meðjónin stendur í stað."
+              description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar en súlfatjónirnar breytast ekki."
             />
 
             {LEVELS.map(({ level, mode, icon, title, description }) => (
@@ -255,7 +257,7 @@ function App() {
               onClick={() => setActiveLevel('kerspenna')}
               title={KERSPENNA_TITLE}
               extra
-              description="E°ker úr töflu bókarinnar, ΔG° og hálfhvörf í súrri lausn"
+              description="Skoðaðu galvaníker, reiknaðu spennu þess og segðu til um hvort hvarf er sjálfgengt."
               result={
                 progress.kerspennaTotal !== undefined
                   ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
@@ -271,7 +273,7 @@ function App() {
               onClick={() => setActiveLevel('malmabekkur')}
               title={MALMABEKKUR_TITLE}
               subtitle="Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma"
-              description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru, og skýrðu það sem gerist með virkniröð málma."
+              description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru, og skýrðu það sem gerist."
               result={
                 progress.malmabekkurTotal !== undefined
                   ? resultLabel(progress.malmabekkurCorrect, progress.malmabekkurTotal)
@@ -283,10 +285,11 @@ function App() {
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
             <h2 className="font-semibold text-warm-700 mb-2">📋 Reglur um oxunartölur</h2>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 text-sm">
-              <div className="bg-white p-2 rounded border">Hreint frumefni = 0</div>
-              <div className="bg-white p-2 rounded border">Einatóma jón = hleðsla</div>
-              <div className="bg-white p-2 rounded border">H = +1 (yfirleitt)</div>
-              <div className="bg-white p-2 rounded border">O = −2 (yfirleitt)</div>
+              {oxidationRules.map((rule) => (
+                <div key={rule.id} className="rounded border border-warm-200 bg-white p-2">
+                  {rule.short}
+                </div>
+              ))}
             </div>
           </div>
 
@@ -294,8 +297,8 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju oxun og afoxun?</h2>
             <p className="text-sm text-amber-700">
-              Rafhlöður, ryð, rafgreining og ljóstillífun — allt eru redox-hvörf. Skilningur á
-              rafeindaflutningi er lykillinn að orkutækni og efnafræði lífsins.
+              Í rafhlöðum, ryði, rafgreiningu og ljóstillífun flytjast rafeindir á milli efna. Það
+              eru allt redox-hvörf, sem er stytting á oxunar-afoxunarhvörf.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

@@ -1,9 +1,7 @@
 /**
  * Stig 2: eight reactions, each asked about four ways (what is oxidised, what is reduced, which
- * is the oxidising agent, which the reducing agent).
- *
- * `explanation` is always two sentences, the oxidation first and the reduction second: the
- * verdict under a question prints only the half that question is about (`utils/slips.ts`).
+ * is the oxidising agent, which the reducing agent). The reason under a verdict is worked out
+ * from `species` (`utils/slips.ts`), so it cannot disagree with the numbers in the picture.
  */
 
 export interface RedoxReaction {
@@ -15,7 +13,6 @@ export interface RedoxReaction {
   reduced: string;
   oxidizingAgent: string;
   reducingAgent: string;
-  explanation: string;
 }
 
 export const reactions: RedoxReaction[] = [
@@ -31,7 +28,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'Cl',
     oxidizingAgent: 'Cl₂',
     reducingAgent: 'Na',
-    explanation: 'Na tapar rafeindum (0→+1) og oxast. Cl öðlast rafeindir (0→−1) og afoxast.',
   },
   {
     id: 2,
@@ -45,7 +41,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'Cu',
     oxidizingAgent: 'Cu²⁺',
     reducingAgent: 'Fe',
-    explanation: 'Fe tapar rafeindum (0→+2) og oxast. Cu²⁺ öðlast rafeindir (+2→0) og afoxast.',
   },
   {
     id: 3,
@@ -59,7 +54,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'H',
     oxidizingAgent: 'H⁺',
     reducingAgent: 'Zn',
-    explanation: 'Zn tapar rafeindum (0→+2) og oxast. H⁺ öðlast rafeindir (+1→0) og afoxast.',
   },
   {
     id: 4,
@@ -73,7 +67,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'O',
     oxidizingAgent: 'O₂',
     reducingAgent: 'Mg',
-    explanation: 'Mg tapar rafeindum (0→+2) og oxast. O öðlast rafeindir (0→−2) og afoxast.',
   },
   {
     id: 5,
@@ -87,7 +80,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'Ag',
     oxidizingAgent: 'Ag⁺',
     reducingAgent: 'Cu',
-    explanation: 'Cu tapar rafeindum (0→+2) og oxast. Ag⁺ öðlast rafeindir (+1→0) og afoxast.',
   },
   {
     id: 6,
@@ -101,7 +93,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'Fe',
     oxidizingAgent: 'Fe₂O₃',
     reducingAgent: 'C',
-    explanation: 'C tapar rafeindum (0→+4) og oxast. Fe³⁺ öðlast rafeindir (+3→0) og afoxast.',
   },
   {
     id: 7,
@@ -115,7 +106,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'Cl',
     oxidizingAgent: 'Cl₂',
     reducingAgent: 'Br⁻',
-    explanation: 'Br⁻ tapar rafeindum (−1→0) og oxast. Cl öðlast rafeindir (0→−1) og afoxast.',
   },
   {
     id: 8,
@@ -129,7 +119,6 @@ export const reactions: RedoxReaction[] = [
     reduced: 'Cu',
     oxidizingAgent: 'CuO',
     reducingAgent: 'Al',
-    explanation: 'Al tapar rafeindum (0→+3) og oxast. Cu²⁺ öðlast rafeindir (+2→0) og afoxast.',
   },
 ];
 
@@ -142,16 +131,24 @@ export interface Question {
 }
 
 export const questionTypes: Question[] = [
-  { type: 'oxidized', label: 'Hvað oxast?', hint: 'Hvað tapar rafeindum? (ox# hækkar)' },
-  { type: 'reduced', label: 'Hvað afoxast?', hint: 'Hvað öðlast rafeindir? (ox# lækkar)' },
+  {
+    type: 'oxidized',
+    label: 'Hvaða frumefni oxast?',
+    hint: 'Frumefni sem oxast tapar rafeindum og oxunartala þess hækkar.',
+  },
+  {
+    type: 'reduced',
+    label: 'Hvaða frumefni afoxast?',
+    hint: 'Frumefni sem afoxast öðlast rafeindir og oxunartala þess lækkar.',
+  },
   {
     type: 'oxidizing-agent',
-    label: 'Hvað er oxarinn?',
-    hint: 'Efnið sem veldur oxun (tekur við rafeindum)',
+    label: 'Hvaða efni er oxarinn?',
+    hint: 'Oxarinn tekur rafeindir frá hinu efninu og afoxast sjálfur.',
   },
   {
     type: 'reducing-agent',
-    label: 'Hvað er afoxarinn?',
-    hint: 'Efnið sem veldur afoxun (gefur rafeindir)',
+    label: 'Hvaða efni er afoxarinn?',
+    hint: 'Afoxarinn gefur hinu efninu rafeindir og oxast sjálfur.',
   },
 ];

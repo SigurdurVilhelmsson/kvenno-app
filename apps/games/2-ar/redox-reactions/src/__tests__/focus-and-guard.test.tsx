@@ -122,14 +122,14 @@ describe('Stig 1', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     expect(ui.getByLabelText('2 af 10')).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toMatch(/Hvað er oxunartala\s*H₂O/);
+    expect(focused()?.textContent).toMatch(/Hver er oxunartala O í þessu efnasambandi\?/);
   });
 
   it('focuses the hint when it is opened, not <body>', () => {
     const { ui } = startLevel1();
     fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
     frame();
-    expect(focused()?.textContent).toMatch(/Natríum er \+1, summan er 0/);
+    expect(focused()?.textContent).toMatch(/Natríum er \+1 og summan er 0/);
   });
 });
 
@@ -143,12 +143,12 @@ describe('Stig 2', () => {
 
     clock += 150;
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
-    expect(ui.getByRole('heading', { name: 'Hvað oxast?' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: 'Hvaða frumefni oxast?' })).toBeTruthy();
 
     clock += 400;
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
-    expect(ui.getByRole('heading', { name: 'Hvað afoxast?' })).toBeTruthy();
-    expect(focused()?.textContent).toBe('Hvað afoxast?');
+    expect(ui.getByRole('heading', { name: 'Hvaða frumefni afoxast?' })).toBeTruthy();
+    expect(focused()?.textContent).toBe('Hvaða frumefni afoxast?');
   });
 
   it('moves focus to the new reaction, not only its question, when one opens', () => {
@@ -258,9 +258,9 @@ describe('Stig 3', () => {
 
 describe('Kerspenna', () => {
   it('focuses the verdict, then the field again on Reyna aftur and the question on Næsta', () => {
-    const { ui } = startKerspenna();
+    const { ui } = startKerspenna(() => (clock += 500));
     const field = () => ui.getByLabelText(/^Svar í/) as HTMLInputElement;
-    fireEvent.change(field(), { target: { value: '-1,10' } });
+    fireEvent.change(field(), { target: { value: '-0,59' } });
     fireEvent.keyDown(field(), { key: 'Enter' });
     frame();
     expectVerdictFocused('Rangt');
@@ -269,9 +269,9 @@ describe('Kerspenna', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
     frame();
     expect(focused()).toBe(field());
-    expect(field().value).toBe('-1,10');
+    expect(field().value).toBe('-0,59');
 
-    fireEvent.change(field(), { target: { value: '1,10' } });
+    fireEvent.change(field(), { target: { value: '0,59' } });
     clock += 500;
     check(ui);
     frame();
@@ -284,9 +284,9 @@ describe('Kerspenna', () => {
   });
 
   it('Enter within 400 ms of "Reyna aftur" spends no try on the number just marked wrong', () => {
-    const { container, ui } = startKerspenna();
+    const { container, ui } = startKerspenna(() => (clock += 500));
     const field = () => ui.getByLabelText(/^Svar í/) as HTMLInputElement;
-    fireEvent.change(field(), { target: { value: '-1,10' } });
+    fireEvent.change(field(), { target: { value: '-0,59' } });
     check(ui);
     frame();
     clock += 500;

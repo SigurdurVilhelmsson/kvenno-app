@@ -6,8 +6,6 @@ import {
   CONCENTRATION_M,
   CU_START,
   E_CELL,
-  E_COPPER,
-  E_ZINC,
   ELECTRONS,
   VOLUME_ML,
   amountsAt,
@@ -86,8 +84,8 @@ export const STEPS: Step[] = [
           sest á plötuna sem koparatóm.
         </p>
         <p>
-          Sinkið oxast og koparjónin afoxast. Hvert sinkatóm gefur jafn margar rafeindir og hver
-          koparjón tekur við, svo margfaldarinn er 1.
+          Sinkið oxast og koparjónin afoxast. Hvert sinkatóm gefur jafnmargar rafeindir og hver
+          koparjón tekur við, svo eitt sinkatóm hvarfast við eina koparjón.
         </p>
       </>
     ),
@@ -105,7 +103,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           SO₄²⁻ er <strong>meðjón</strong>: hún er í lausninni fyrir og eftir en tekur ekki þátt í
-          hvarfinu. Þess vegna er hún strikuð út, og eftir stendur nettójónajafnan, neðri jafnan.
+          hvarfinu. Þess vegna er henni sleppt í neðri jöfnunni, nettójónajöfnunni.
         </p>
       </>
     ),
@@ -113,9 +111,7 @@ export const STEPS: Step[] = [
   {
     title: 'Hvarfinu lýkur',
     xi: CU_START,
-    equations: [
-      `E°ker = E°(Cu²⁺/Cu) − E°(Zn²⁺/Zn) = ${d(E_COPPER, 3)} V − (${d(E_ZINC, 3)} V) = ${d(E_CELL)} V`,
-    ],
+    equations: ['Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)'],
     body: (
       <>
         <p>
@@ -123,9 +119,10 @@ export const STEPS: Step[] = [
           {mmol(amountsAt(CU_START).electrons)} af rafeindum hafa farið frá sinki til kopars.
         </p>
         <p>
-          Staðalkerspennan, E°ker, er jákvæð, {d(E_CELL)} V, svo hvarfið er sjálfgengt: það gengur
-          af sjálfu sér þegar sinkið snertir lausnina. Settu koparplötu í sinksúlfatlausn og ekkert
-          gerist, því öfuga hvarfið hefur neikvæða spennu.
+          Hvarfið er sjálfgengt: það gerist af sjálfu sér þegar sinkið snertir lausnina. Settu
+          koparplötu í sinksúlfatlausn og ekkert gerist. Séu sinkið og koparjónirnar hvort í sínum
+          bikarnum og vír á milli knýr sama hvarf rafeindirnar um vírinn með {d(E_CELL)}&nbsp;V
+          spennu. Um það er Kerspenna.
         </p>
       </>
     ),

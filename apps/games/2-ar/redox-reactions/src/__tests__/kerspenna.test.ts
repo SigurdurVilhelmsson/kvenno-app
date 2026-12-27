@@ -3,8 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { ELECTRODE_POTENTIALS } from '@shared/data/electrode-potentials';
 
 import { answerOf, numberSlip, working } from '../components/KerspennaScreen';
-import { KANNA_COUPLES, KER_ITEMS, coupleLabel } from '../data/kerspenna';
 import {
+  ACID_EXAMPLE,
+  EXAMPLE_COUPLES,
+  KANNA_COUPLES,
+  KER_ITEMS,
+  coupleLabel,
+} from '../data/kerspenna';
+import {
+  cellHalves,
   closeTo,
   deltaG,
   ecell,
@@ -12,6 +19,7 @@ import {
   electronsTransferred,
   imbalance,
   isBalanced,
+  oxidationOf,
   spontaneousCell,
 } from '../engine/kerspenna';
 
@@ -62,6 +70,59 @@ describe('the balance check', () => {
   });
 });
 
+describe('a cell’s two half-reactions', () => {
+  it('writes the one at the anóða backwards, multiplied until the electrons match', () => {
+    expect(oxidationOf('Zn2+/Zn')).toBe('Zn → Zn²⁺ + 2e⁻');
+    expect(cellHalves({ anode: 'Zn2+/Zn', cathode: 'Ag+/Ag' })).toEqual({
+      anode: 'Zn → Zn²⁺ + 2e⁻',
+      cathode: '2Ag⁺ + 2e⁻ → 2Ag',
+    });
+    expect(cellHalves({ anode: 'Al3+/Al', cathode: 'Cu2+/Cu' })).toEqual({
+      anode: '2Al → 2Al³⁺ + 6e⁻',
+      cathode: '3Cu²⁺ + 6e⁻ → 3Cu',
+    });
+  });
+
+  it('keeps every pair of the table balanced', () => {
+    for (const a of KANNA_COUPLES) {
+      for (const b of KANNA_COUPLES) {
+        if (a === b) continue;
+        const { anode, cathode } = cellHalves(spontaneousCell(a, b));
+        expect(isBalanced(anode), anode).toBe(true);
+        expect(isBalanced(cathode), cathode).toBe(true);
+      }
+    }
+  });
+});
+
+describe('the teaching pages', () => {
+  it('work no example that is one of the questions', () => {
+    const asked = KER_ITEMS.flatMap((item) =>
+      item.kind === 'ecell' || item.kind === 'dg' ? [[...item.couples].sort().join()] : []
+    );
+    expect(asked).not.toContain([...EXAMPLE_COUPLES].sort().join());
+    // The first page's voltmeter shows zinc and copper, whose potential no item asks for.
+    const potentials = KER_ITEMS.filter((item) => item.kind === 'ecell');
+    for (const item of potentials) {
+      expect([...item.couples].sort()).not.toEqual(['Cu2+/Cu', 'Zn2+/Zn']);
+    }
+    const halves = KER_ITEMS.flatMap((item) => (item.kind === 'halfhvarf' ? [item.couple] : []));
+    expect(halves).not.toContain(ACID_EXAMPLE.couple);
+  });
+
+  it('end the four steps in acid on the table’s own row', () => {
+    const { steps, couple, from, to } = ACID_EXAMPLE;
+    const lines = steps.map((step) => step.equation);
+    expect(lines[0]).toBe(`${from} → ${to}`);
+    expect(lines[3]).toBe(ELECTRODE_POTENTIALS[couple].halfReaction);
+    // Each step mends what the line before it left: O, then H, then the charge alone.
+    expect(imbalance(lines[0]).atoms).toEqual(['O']);
+    expect(imbalance(lines[1]).atoms).toEqual(['H']);
+    expect(imbalance(lines[2])).toEqual({ atoms: [], charge: true });
+    expect(isBalanced(lines[3])).toBe(true);
+  });
+});
+
 describe('the data', () => {
   it('writes couples as a student reads them', () => {
     expect(coupleLabel('Cr2O72-/Cr3+')).toBe('Cr₂O₇²⁻/Cr³⁺');
@@ -104,9 +165,9 @@ describe('the data', () => {
   });
 
   it('names the slips it can tell', () => {
-    const zn = KER_ITEMS.find((i) => i.id === 'ecell-zn-cu')!;
-    expect(numberSlip(zn, -1.1)).toMatch(/Formerkið/);
-    expect(numberSlip(zn, -0.42)).toMatch(/lagðir E° saman/);
+    const ni = KER_ITEMS.find((i) => i.id === 'ecell-ni-cu')!;
+    expect(numberSlip(ni, -0.59)).toMatch(/Formerkið/);
+    expect(numberSlip(ni, 0.08)).toMatch(/lagðir E° saman/);
     const dg = KER_ITEMS.find((i) => i.id === 'dg-zn-cu')!;
     expect(numberSlip(dg, -106.0)).toMatch(/n vantar/);
     expect(numberSlip(dg, 212)).toMatch(/Formerkið/);

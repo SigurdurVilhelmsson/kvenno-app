@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -20,6 +21,7 @@ import {
 import { isIon, oxidationRules, problems } from '../data/oxidation-numbers';
 import { HINT_GAVE_ANSWER, parseWholeNumber } from '../utils/answers';
 import { signed, sumSlip, sumWorked } from '../utils/slips';
+import { HalfBox } from './HalfBox';
 
 export { problems } from '../data/oxidation-numbers';
 
@@ -190,22 +192,28 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Hvað eru redox-hvörf?</h2>
             <p className="text-warm-700">
-              Redox-hvörf fela í sér flutning rafeinda á milli efna. Oxun þýðir að tapa rafeindum,
-              afoxun þýðir að öðlast rafeindir.
+              Redox-hvarf, eða oxunar-afoxunarhvarf, er efnahvarf þar sem rafeindir flytjast frá
+              einu efni til annars. Efnið sem tapar rafeindum <strong>oxast</strong> og efnið sem
+              öðlast þær <strong>afoxast</strong>.
             </p>
-            <div className="grid grid-cols-2 gap-4 text-sm phone:gap-3">
-              <div className="bg-blue-100 p-3 rounded-lg text-center">
-                <div className="font-bold text-blue-800">Oxun</div>
-                <div className="text-blue-700">Tapa e⁻ → ox# ↑</div>
-              </div>
-              <div className="bg-amber-100 p-3 rounded-lg text-center">
-                <div className="font-bold text-amber-900">Afoxun</div>
-                <div className="text-amber-800">Öðlast e⁻ → ox# ↓</div>
-              </div>
+            <div className="grid grid-cols-2 gap-4 phone:gap-3">
+              <HalfBox half="oxun" heading="Oxun">
+                Efnið tapar rafeindum. Oxunartalan hækkar.
+              </HalfBox>
+              <HalfBox half="afoxun" heading="Afoxun">
+                Efnið öðlast rafeindir. Oxunartalan lækkar.
+              </HalfBox>
             </div>
+            <h2 className="text-lg font-bold text-warm-800">Hvað er oxunartala?</h2>
             <p className="text-warm-700">
-              <strong>Oxunartala:</strong> Ímynduð hleðsla ef öll tengi væru jónatengi
+              Oxunartala frumefnis í efnasambandi er hleðslan sem atóm þess hefðu ef efnasambandið
+              væri jónískt. Formerki oxunartölu stendur á undan tölunni, t.d. +2, en formerki
+              hleðslu á eftir, t.d. Ca²⁺.
             </p>
+            <InfoBox heading="Dæmi: Ca + F₂ → CaF₂">
+              <p>Kalsíum fer úr 0 í +2: það tapar rafeindum og oxast.</p>
+              <p>Flúor fer úr 0 í −1: það öðlast rafeindir og afoxast.</p>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setPage(1)}>Áfram</ActionButton>
@@ -225,15 +233,22 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             <h2 className="text-xl font-bold text-warm-800">Reglur um oxunartölur</h2>
             <ol className="grid gap-3 md:grid-cols-2">
               {oxidationRules.map((rule) => (
-                <li key={rule.id} className="bg-blue-50 border border-blue-200 rounded-xl p-3">
-                  <div className="font-bold text-blue-800">
+                <li
+                  key={rule.id}
+                  className="rounded-lg border border-warm-200 bg-warm-50 p-3 text-sm text-warm-700"
+                >
+                  <div className="text-base font-bold text-warm-800">
                     {rule.id}. {rule.rule}
                   </div>
-                  <div className="mt-2 bg-white rounded-lg px-3 py-2">
-                    <span className="text-xs text-warm-500">Dæmi: </span>
-                    <span className="font-mono text-warm-800">{rule.example}</span>
+                  <p className="mt-1">{rule.explanation}</p>
+                  <div className="mt-1 text-warm-800">
+                    <span className="font-semibold">Dæmi: </span>
+                    {rule.example.split('\n').map((line) => (
+                      <span key={line} className="block first-of-type:inline">
+                        {line}
+                      </span>
+                    ))}
                   </div>
-                  <p className="mt-2 text-sm text-blue-800">{rule.explanation}</p>
                 </li>
               ))}
             </ol>
@@ -277,16 +292,15 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               data-item-start
               className="bg-warm-50 p-6 lg:p-4 rounded-xl mb-6 lg:mb-4 text-center phone:p-3 phone:mb-3"
             >
-              <div className="text-lg text-warm-600 mb-2 phone:mb-1">Hvað er oxunartala</div>
-              <div className="text-4xl font-mono font-bold text-warm-800 mb-4 lg:mb-3 phone:text-3xl phone:mb-2">
-                {problem.compoundDisplay}
+              <div className="text-lg text-warm-700 mb-2 phone:mb-1">
+                Hver er oxunartala{' '}
+                <span className="font-mono text-xl font-bold text-warm-900">
+                  {problem.targetElement}
+                </span>{' '}
+                {isIon(problem) ? 'í þessari jón?' : 'í þessu efnasambandi?'}
               </div>
-              <div className="inline-block bg-amber-100 px-4 py-2 rounded-full">
-                <span className="text-amber-900 font-bold text-xl">{problem.targetElement}</span>
-                <span className="text-amber-800">
-                  {' '}
-                  {isIon(problem) ? 'í þessari jón?' : 'í þessu efnasambandi?'}
-                </span>
+              <div className="text-4xl font-mono font-bold text-warm-800 phone:text-3xl">
+                {problem.compoundDisplay}
               </div>
             </div>
 
@@ -327,13 +341,13 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   />
                 </div>
                 <p className="text-center text-sm text-warm-500 mt-2">
-                  Notaðu neikvæðar tölur fyrir neikvæðar oxunartölur (t.d. −2)
+                  Skrifaðu formerkið með ef talan er neikvæð, t.d. −4.
                 </p>
               </div>
 
               {!answered && invalid && (
                 <p role="alert" className="mb-3 text-center text-sm font-semibold text-amber-800">
-                  Skrifaðu oxunartöluna sem tölu, t.d. −2 eða 3.
+                  Skrifaðu oxunartöluna sem tölu, t.d. −4 eða 1.
                 </p>
               )}
 
@@ -400,15 +414,14 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
         {/* The rules, to look up while answering. */}
         <div className="mt-4 bg-white/70 p-3 sm:p-4 rounded-xl phone:mt-3">
-          <h2 className="font-semibold text-warm-700 mb-2">Muna reglurnar:</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
-            <div className="bg-white p-2 rounded border">Frumefni hafa oxunartölu 0</div>
-            <div className="bg-white p-2 rounded border">Einatóma jónir: oxunartala = hleðsla</div>
-            <div className="bg-white p-2 rounded border">Vetni er venjulega +1</div>
-            <div className="bg-white p-2 rounded border">Súrefni er venjulega −2</div>
-            <div className="bg-white p-2 rounded border">Halógen = −1</div>
-            <div className="bg-white p-2 rounded border">Summa oxunartalna = heildarhleðsla</div>
-          </div>
+          <h2 className="font-semibold text-warm-700 mb-2">Reglurnar</h2>
+          <ul className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+            {oxidationRules.map((rule) => (
+              <li key={rule.id} className="bg-white p-2 rounded border border-warm-200">
+                {rule.short}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>

@@ -39,6 +39,46 @@ export const KANNA_COUPLES: readonly Couple[] = [
   'Cl2/Cl-',
 ];
 
+/** The pair worked on the teaching page, and the one its Kanna opens on. No item asks it. */
+export const EXAMPLE_COUPLES: [Couple, Couple] = ['Fe2+/Fe', 'Ag+/Ag'];
+
+/**
+ * The half-reaction in acid worked on the teaching page, a line after each of the four steps. The
+ * last line is the table's own row (`kerspenna.test.ts`), and no item asks for it.
+ */
+export const ACID_EXAMPLE: {
+  couple: Couple;
+  from: string;
+  to: string;
+  steps: readonly { rule: string; why: string; equation: string }[];
+} = {
+  couple: 'NO3-/NO',
+  from: 'NO₃⁻',
+  to: 'NO',
+  steps: [
+    {
+      rule: 'Stilltu öll atóm nema O og H',
+      why: 'Eitt N er hvorum megin, svo það stemmir.',
+      equation: 'NO₃⁻ → NO',
+    },
+    {
+      rule: 'Stilltu O með H₂O',
+      why: 'Vinstra megin eru þrjú O en hægra megin eitt. Tvær H₂O-sameindir bætast við hægra megin.',
+      equation: 'NO₃⁻ → NO + 2H₂O',
+    },
+    {
+      rule: 'Stilltu H með H⁺',
+      why: 'Nú eru fjögur H hægra megin en ekkert vinstra megin. Fjórar H⁺-jónir bætast við þar.',
+      equation: 'NO₃⁻ + 4H⁺ → NO + 2H₂O',
+    },
+    {
+      rule: 'Stilltu hleðsluna með rafeindum, e⁻',
+      why: 'Hleðslan er 3+ vinstra megin (1− og 4+) en 0 hægra megin. Þrjár rafeindir bætast við vinstra megin.',
+      equation: 'NO₃⁻ + 4H⁺ + 3e⁻ → NO + 2H₂O',
+    },
+  ],
+};
+
 interface Base {
   id: string;
   question: string;
@@ -79,10 +119,11 @@ export type KerItem = PotentialItem | FreeEnergyItem | DirectionItem | HalfReact
 
 export const KER_ITEMS: readonly KerItem[] = [
   {
-    id: 'ecell-zn-cu',
+    // Not zinc and copper, whose 1,10 V stands on the voltmeter of the first teaching page.
+    id: 'ecell-ni-cu',
     kind: 'ecell',
-    couples: ['Zn2+/Zn', 'Cu2+/Cu'],
-    question: 'Galvaníker er gert úr hálfkerunum Zn²⁺/Zn og Cu²⁺/Cu. Hver er E°ker?',
+    couples: ['Ni2+/Ni', 'Cu2+/Cu'],
+    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Cu²⁺/Cu. Hver er E°ker?',
   },
   {
     id: 'ecell-mg-ag',

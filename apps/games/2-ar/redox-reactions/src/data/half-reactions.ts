@@ -46,7 +46,7 @@ export const METHOD_HINTS: Readonly<Record<HalfReactionStep, string>> = {
 export const problems: RedoxProblem[] = [
   {
     id: 1,
-    description: 'Sink í kopar(II) lausn',
+    description: 'Sink og kopar(II)jónir',
     overallReaction: 'Zn + Cu²⁺ → Zn²⁺ + Cu',
     overallDisplay: 'Zn + Cu²⁺ → Zn²⁺ + Cu',
     oxidationHalf: {
@@ -78,7 +78,7 @@ export const problems: RedoxProblem[] = [
   },
   {
     id: 2,
-    description: 'Járn og silfurjón',
+    description: 'Járn og silfurjónir',
     overallReaction: 'Fe + Ag⁺ → Fe²⁺ + Ag',
     overallDisplay: 'Fe + Ag⁺ → Fe²⁺ + Ag',
     oxidationHalf: {
@@ -110,7 +110,7 @@ export const problems: RedoxProblem[] = [
   },
   {
     id: 3,
-    description: 'Ál og vetnisjón',
+    description: 'Ál og vetnisjónir',
     overallReaction: 'Al + H⁺ → Al³⁺ + H₂',
     overallDisplay: 'Al + H⁺ → Al³⁺ + H₂',
     oxidationHalf: {
@@ -206,7 +206,7 @@ export const problems: RedoxProblem[] = [
   },
   {
     id: 6,
-    description: 'Járn(III) og tin(II)',
+    description: 'Járn(III)jónir og tin(II)jónir',
     overallReaction: 'Fe³⁺ + Sn²⁺ → Fe²⁺ + Sn⁴⁺',
     overallDisplay: 'Fe³⁺ + Sn²⁺ → Fe²⁺ + Sn⁴⁺',
     oxidationHalf: {
