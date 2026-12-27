@@ -51,7 +51,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
         id="game-content"
       >
         <p className="mb-4 text-warm-600 phone:mb-3">
-          Lærðu um Gibbs frjálsa orku og sjálfgengi efnahvarfa
+          Finndu hvort efnahvarf er sjálfgengt og hvað hitastigið gerir
         </p>
 
         <div className="space-y-4 phone:space-y-3">
@@ -69,8 +69,8 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           <MenuCard
             tone="kanna"
             title="Kanna"
-            subtitle="Sjáðu hvernig ΔG breytist með hitastigi"
-            description="Stillanlegur hita-sleði og rauntíma-útreikningur. Ekkert er metið."
+            subtitle="Sjáðu hvernig ΔG° breytist með hitastigi"
+            description="Dragðu hitastigið og finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið."
             data-mode-start="discover"
             onClick={() => onOpen({ name: 'discover' })}
           />
@@ -159,8 +159,8 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           </h2>
 
           <p className="text-sm text-blue-700">
-            Til að spá fyrir um hvort hvörf gerist sjálfkrafa (sjálfgengt) þurfum við að skoða{' '}
-            <strong>tvo drifkrafta</strong>:
+            Hvarf er <strong>sjálfgengt</strong> ef það gerist af sjálfu sér, án þess að nokkur
+            hjálpi til. Tvennt ræður því, varminn og óreiðan:
           </p>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -173,9 +173,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             <div className="rounded-lg bg-white p-3">
               <strong className="text-violet-800">ΔS (óreiða)</strong>
               <p className="mt-1 text-sm text-warm-700">
-                Náttúran stefnir í meiri óreiðu → ΔS &gt; 0 er hagstætt.
-                <br />
-                (Eins og herbergi sem verður alltaf ósnyrtilegra)
+                Óreiða kerfisins vex þegar agnir þess dreifast → ΔS &gt; 0 er hagstætt.
               </p>
             </div>
           </div>
@@ -185,23 +183,27 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
               <strong>Gibbs</strong> sameinaði hvort tveggja í eina jöfnu:
             </p>
             <p className="text-center font-mono text-lg text-blue-900">ΔG = ΔH − TΔS</p>
-            <div className="mt-2 space-y-1 text-xs text-blue-700">
-              <p>
-                • Ef ΔG &lt; 0 → hvörfin eru <strong>sjálfgeng</strong> (geta gerst sjálfkrafa)
-              </p>
-              <p>
-                • Ef ΔG &gt; 0 → hvörfin eru <strong>ekki sjálfgeng</strong>
-              </p>
-              <p>
-                • Ef ΔG = 0 → kerfið er í <strong>jafnvægi</strong>
-              </p>
-            </div>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-blue-800">
+              <li>
+                ΔG &lt; 0: hvarfið er <strong>sjálfgengt</strong>
+              </li>
+              <li>
+                ΔG &gt; 0: hvarfið er <strong>ekki sjálfgengt</strong>, en bakhvarfið er það
+              </li>
+              <li>
+                ΔG = 0: kerfið er í <strong>jafnvægi</strong>
+              </li>
+            </ul>
+            <p className="mt-2 text-sm text-blue-800">
+              ΔG° með hring á við staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M. Það er
+              reiknað í stigunum.
+            </p>
           </div>
 
-          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
-            <strong>Hlutverk hitastigs:</strong> T margfaldar ΔS. Við hátt hitastig ráða óreiðuáhrif
-            meiru (TΔS stórt). Við lágt hitastig ráða orkuáhrifin (ΔH). Þess vegna geta sum hvörf
-            verið sjálfgeng aðeins við ákveðið hitastig.
+          <div className="rounded-lg border border-blue-200 bg-white p-4 text-sm text-blue-800 phone:p-3">
+            <strong>Hlutverk hitastigsins:</strong> T margfaldar ΔS, svo óreiðan vegur þyngra eftir
+            því sem hitastigið hækkar. Við lágt hitastig ræður ΔH mestu. Þess vegna eru sum hvörf
+            aðeins sjálfgeng við lágt hitastig og önnur aðeins við hátt.
           </div>
         </div>
 
@@ -209,7 +211,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
           <div className="space-y-2 font-mono text-base text-warm-600 md:text-sm">
             <p>
-              <strong>Gibbs:</strong> <span className="whitespace-nowrap">ΔG° = ΔH° − T·ΔS°</span>
+              <strong>Gibbs:</strong> <span className="whitespace-nowrap">ΔG° = ΔH° − TΔS°</span>
             </p>
             <p>
               <strong>Umbreytingarhitastig:</strong>{' '}
@@ -225,9 +227,9 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
         <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:p-3">
           <h2 className="mb-2 font-semibold text-amber-800">Af hverju varmafræði?</h2>
           <p className="text-sm text-amber-700">
-            ΔG segir okkur hvort efnahvörf GETA gerst sjálfkrafa — ekki bara hvort þau losa orku.
-            Þetta útskýrir af hverju ís bráðnar, af hverju salt leysist í vatni, og hvernig lífverur
-            nýta orku.
+            ΔG segir hvort efnahvarf getur gerst af sjálfu sér, ekki bara hvort það losar varma. Það
+            skýrir af hverju ís bráðnar, af hverju salt leysist upp í vatni og hvernig lífverur nýta
+            orku.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

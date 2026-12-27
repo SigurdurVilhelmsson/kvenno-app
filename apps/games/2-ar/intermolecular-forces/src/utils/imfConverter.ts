@@ -1,5 +1,5 @@
 /**
- * Utility to convert IMF game visualization format to AnimatedMolecule format
+ * Utility to convert this game's visualization format to AnimatedMolecule format
  */
 
 import type {
@@ -34,7 +34,6 @@ export interface BondVisualization {
   from: string;
   to: string;
   type: 'single' | 'double' | 'triple';
-  polar?: boolean;
 }
 
 /**
@@ -57,7 +56,7 @@ export interface IMFMolecule {
 }
 
 /**
- * Map IMF shape to AnimatedMolecule geometry
+ * Map this game's shape to AnimatedMolecule geometry
  */
 const SHAPE_TO_GEOMETRY: Record<string, MolecularGeometry | undefined> = {
   linear: 'linear',
@@ -107,7 +106,7 @@ function positionToId(position: string, symbol: string, index: number): string {
 }
 
 /**
- * Convert IMF visualization to AnimatedMolecule Molecule format
+ * Convert this game's visualization to AnimatedMolecule Molecule format
  */
 export function imfToMolecule(imf: IMFMolecule): Molecule {
   const atoms: MoleculeAtom[] = [];
@@ -158,7 +157,6 @@ export function imfToMolecule(imf: IMFMolecule): Molecule {
         from: fromId,
         to: toId,
         type: bond.type as BondType,
-        polar: bond.polar,
       });
     }
   });

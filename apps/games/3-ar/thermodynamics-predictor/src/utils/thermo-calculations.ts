@@ -82,10 +82,13 @@ export function isDeltaGCorrect(answer: string, correctDeltaG: number): boolean 
 }
 
 /**
- * Half the height of the ΔG°-against-T graph's y-axis, in kJ/mol: ±500, or the next of
- * ±1000, ±2000, ±5000 … that holds the whole line over [tMin, tMax]. A fixed ±500 left the
- * graph empty for methane combustion (ΔG° ≈ −800) and photosynthesis (ΔG° ≈ +2870).
- * ΔG° is linear in T, so the two ends bound it.
+ * Half the height of the ΔG°-against-T graph's y-axis, in kJ/mol: the least of ±5, ±10, ±20,
+ * ±50, ±100 … that holds the whole line over [tMin, tMax]. ΔG° is linear in T, so the two ends
+ * bound it.
+ *
+ * It was ±500 for every reaction that fits in it, and freezing water, whose ΔG° runs from −1,6
+ * to +20,4 kJ/mol, lay flat on the zero line: the one thing the graph is there to show, on which
+ * side of zero the line is, could not be seen.
  */
 export function deltaGAxisHalfRange(
   deltaH: number,
@@ -97,7 +100,7 @@ export function deltaGAxisHalfRange(
     Math.abs(calculateDeltaG(deltaH, deltaS, tMin)),
     Math.abs(calculateDeltaG(deltaH, deltaS, tMax))
   );
-  for (let decade = 100; ; decade *= 10) {
+  for (let decade = 1; ; decade *= 10) {
     for (const step of [5, 10, 20]) {
       if (step * decade >= extreme) return step * decade;
     }

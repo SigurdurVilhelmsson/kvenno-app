@@ -11,6 +11,7 @@ import {
   Becomes,
   CardPicture,
   Crystal,
+  ELEMENT_VISUALS,
   GasBox,
   Scattered,
   SmallMolecule,
@@ -21,6 +22,7 @@ import {
   scatter,
   surface,
   type MoleculeName,
+  type PictureKey,
 } from '@shared/components';
 
 import type { Prediction } from './LeysniScreen';
@@ -71,7 +73,19 @@ interface Look {
   together: ReactNode;
   /** The colour of the liquid then, where the substance gives it one. */
   color?: string;
+  /** What the particles in that glass are, named once they are drawn. */
+  keys?: PictureKey[];
 }
+
+const SODIUM = { color: '#f5f5f4', edge: '#78716c' };
+const CHLORIDE = { color: '#8f8a85' };
+const element = (symbol: string): PictureKey => ({
+  color: ELEMENT_VISUALS[symbol].color,
+  edge: symbol === 'H' ? '#94a3b8' : undefined,
+  name: symbol,
+});
+/** Said under every picture with hexane in it, since a student may look for the yellow liquid. */
+const HEXANE_KEY: PictureKey = { color: HEXANE, edge: '#b8a86a', name: 'Hexan (í raun litlaust)' };
 
 const tube = (color: string) => (
   <Tube x={SAMPLE - 15} y={26} width={30} height={FOOT - 26} level={56} color={color} />
@@ -84,12 +98,16 @@ const LOOKS: Record<string, Look> = {
     together: (
       <Scattered
         groups={[
-          { kind: 'Na⁺', count: 9, color: '#8b5cf6', r: 4 },
-          { kind: 'Cl⁻', count: 9, color: '#22c55e', r: 4.8 },
+          { kind: 'Na⁺', count: 9, ...SODIUM, r: 4 },
+          { kind: 'Cl⁻', count: 9, ...CHLORIDE, r: 5.4 },
         ]}
         room={inBoth}
       />
     ),
+    keys: [
+      { ...SODIUM, name: 'Na⁺' },
+      { ...CHLORIDE, name: 'Cl⁻' },
+    ],
   },
   'olia-vatn': {
     sample: tube(OIL),
@@ -115,6 +133,7 @@ const LOOKS: Record<string, Look> = {
     sample: grains('#4b3a63', SAMPLE, FOOT),
     together: spread('I2', 7, 0.8, 13),
     color: '#b79be8',
+    keys: [{ ...element('I'), name: 'I, tvö í hverri sameind' }],
   },
   'sykur-hexan': {
     sample: grains('#f4f1ea', SAMPLE, FOOT),
@@ -136,10 +155,12 @@ const LOOKS: Record<string, Look> = {
       </>
     ),
     together: spread('NH3', 9, 0.95, 10),
+    keys: [element('N'), element('H')],
   },
   'etanol-hexan': {
     sample: tube(WATER),
     together: spread('C2H5OH', 6, 0.85, 14),
+    keys: [element('O'), element('C'), element('H')],
   },
 };
 
@@ -155,7 +176,8 @@ export function LeysniPicture({
 }) {
   const { solute, solvent } = item;
   const look = LOOKS[item.id];
-  const color = solvent.formula === 'H₂O' ? WATER : HEXANE;
+  const inWater = solvent.formula === 'H₂O';
+  const color = inWater ? WATER : HEXANE;
   return (
     <CardPicture
       width={WIDTH}
@@ -166,6 +188,8 @@ export function LeysniPicture({
         { at: SOLVENT.x + SOLVENT.width / 2, name: solvent.formula },
         { at: MIDDLE, name: revealed ? (item.dissolves ? 'Leysist' : 'Leysist ekki') : 'Saman' },
       ]}
+      keys={[...(inWater ? [] : [HEXANE_KEY]), ...(revealed ? (look.keys ?? []) : [])]}
+      keyLines={1}
     >
       {look.sample}
       <path

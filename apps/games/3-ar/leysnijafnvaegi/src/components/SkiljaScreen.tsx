@@ -1,9 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { InfoBox, SectionBar } from '@shared/components';
 import { focusTarget, revealSpan, useArmedAfter } from '@shared/utils';
 
-import { Sci } from './Sci';
 import { saltBy } from '../data/salts';
 import {
   dissolutionEquation,
@@ -11,6 +10,7 @@ import {
   kspExpression,
   molarSolubility,
 } from '../engine/ksp';
+import { Sci } from './Sci';
 
 /**
  * Skilja — from the dissolution equation to a molar solubility, one rung at a
@@ -19,8 +19,8 @@ import {
  * **Worked on Ag₂CrO₄ deliberately.** A 1:1 salt lets a student write
  * `s = √Ksp`, get the right answer, and learn nothing transferable — and then
  * fail on the next question. Silver chromate is 2:1, so the square root is
- * wrong by a factor of sixty, and the only way through is to write the ICE
- * relation out. The contrast panel at the end shows both numbers side by side,
+ * wrong by a factor of sixty, and the only way through is to write each ion's
+ * concentration out. The contrast panel at the end shows both numbers side by side,
  * because seeing the wrong method's answer is what makes the right one stick.
  */
 
@@ -52,33 +52,42 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   // A double tap on `Áfram` must not press the next one, or `Byrja`.
   const armed = useArmedAfter(400, step);
   const naive = Math.sqrt(SALT.ksp);
+  // "um 60 sinnum": to one figure, so it holds for the two numbers as they are printed.
+  const wrongBy = Number((s / naive).toPrecision(1));
 
   const steps = [
     {
       title: '1. Skrifaðu upplausnarjöfnuna',
-      body: 'Fast efni í jafnvægi við jónirnar sínar. Taktu eftir stuðlinum 2 — hver formúlueining gefur tvær silfurjónir.',
+      body: 'Fast efni er í jafnvægi við jónir sínar í lausninni. Stuðullinn 2 segir að hver eining af Ag₂CrO₄ gefi tvær silfurjónir.',
       content: dissolutionEquation(SALT),
     },
     {
       title: '2. Skrifaðu leysnimargfeldið',
-      body: 'Hver jón fer í veldi sem er stuðullinn hennar í jöfnunni. Fasta efnið kemur ekki fyrir — styrkur fasts efnis er ekki breytistærð.',
+      body: 'Hver jón fer í veldi sem er stuðullinn hennar í jöfnunni. Fasta efnið er ekki með, því styrkur þess er alltaf sá sami.',
       content: kspExpression(SALT),
     },
     {
       title: '3. Settu mólarleysnina inn',
-      body: 'Ef s mól leysast upp í lítra, þá myndast 2s mól af silfurjónum og s mól af krómatjónum. Þetta er ICE-taflan, bara stutt.',
-      content: 'Ksp = (2s)²(s) = 4s³',
+      body: 'Mólarleysnin s er hve mörg mól af saltinu leysast upp í einum lítra af lausn. Þá verða 2s mól af silfurjónum og s mól af krómatjónum í lítranum.',
+      content: (
+        <>
+          <span className="block">[Ag⁺] = 2s, [CrO₄²⁻] = s</span>
+          <span className="whitespace-nowrap">Ksp = (2s)² · s</span>{' '}
+          <span className="whitespace-nowrap">= 4s² · s</span>{' '}
+          <span className="whitespace-nowrap">= 4s³</span>
+        </>
+      ),
     },
     {
-      title: '4. Leystu fyrir s',
-      body: 'Þriðja rótin, ekki kvaðratrótin — og ekki gleyma fjarkanum.',
+      title: '4. Finndu s',
+      body: 'Deildu fyrst með 4. Taktu svo þriðju rótina, því s er í þriðja veldi.',
       // Held together in three pieces, so a phone breaks the line at an
       // equals sign and never inside a number.
       content: (
         <>
           <span className="whitespace-nowrap">s = ∛(Ksp / 4)</span>{' '}
           <span className="whitespace-nowrap">= ∛({formatScientific(SALT.ksp)} / 4)</span>{' '}
-          <span className="whitespace-nowrap">= {formatScientific(s, 3)} M</span>
+          <span className="whitespace-nowrap">= {formatScientific(s)} M</span>
         </>
       ),
     },
@@ -97,9 +106,9 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
         </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
-          Silfurkrómat, <span className="font-mono">Ag₂CrO₄</span>. Það er valið hér af ástæðu:
-          hlutfallið er 2:1, svo aðferðin sem virkar fyrir silfurklóríð gefur rangt svar. Ef þú
-          kannt þetta dæmi kanntu þau öll.
+          Dæmið er silfurkrómat, <span className="font-mono">Ag₂CrO₄</span>. Í því er hlutfall
+          jónanna 2:1, svo það þarf aðeins meiri reikning en silfurklóríð. Sama aðferð virkar fyrir
+          öll söltin.
         </p>
 
         <div className="space-y-4 phone:space-y-3">
@@ -131,54 +140,41 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
         </div>
 
         {step === steps.length - 1 && (
-          <div className="mt-6 rounded-lg border-2 border-amber-300 bg-amber-50 p-3 sm:p-4 phone:mt-3">
-            <h3 className="mb-2 font-semibold text-amber-900">Af hverju ekki bara kvaðratrótin?</h3>
-            {/* Side by side only where a whole number fits in each half; on a
-                phone the two stack, one above the other, rather than each
-                breaking at its × sign. */}
-            <div className="mb-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 sm:gap-4">
-              <div className="rounded bg-white/70 p-3">
-                <p className="text-amber-800">√Ksp — röng aðferð</p>
-                <p className="font-mono text-lg text-amber-900">
-                  <Sci value={naive} figures={3} unit="M" />
-                </p>
-              </div>
-              <div className="rounded bg-white/70 p-3">
-                <p className="text-amber-800">∛(Ksp/4) — rétt</p>
-                <p className="font-mono text-lg text-amber-900">
-                  <Sci value={s} figures={3} unit="M" />
-                </p>
-              </div>
-            </div>
-            <p className="text-sm text-amber-900">
-              Munurinn er <strong>{Math.round(s / naive)}-faldur</strong>. Kvaðratrótin á aðeins við
-              þegar hlutfallið er 1:1, því þá — og aðeins þá — er Ksp = s². Almenna reglan er{' '}
-              <span className="font-mono">
-                <span className="whitespace-nowrap">s =</span>{' '}
-                <span className="whitespace-nowrap">(Ksp / (xˣ · yʸ))^(1/(x+y))</span>
-              </span>
-              , og hún gefur kvaðratrótina sjálfkrafa þegar x = y = 1.
+          <InfoBox level={3} heading="Hvers vegna ekki kvaðratrótin?" className="mt-6 phone:mt-3">
+            <p>
+              Í salti með hlutfallinu 1:1 er{' '}
+              <span className="whitespace-nowrap">Ksp = s · s = s²</span>, og þá er s = √Ksp. Hér er
+              Ksp = 4s³. Kvaðratrótin gæfi <Sci value={naive} unit="M" />, sem er um {wrongBy}{' '}
+              sinnum of lítið.
             </p>
-          </div>
+            <p className="mt-2">
+              Almenna reglan: ef hver eining af saltinu gefur x plúsjónir og y mínusjónir, er{' '}
+              <span className="whitespace-nowrap font-mono">
+                Ksp = x<sup>x</sup> · y<sup>y</sup> · s<sup>x + y</sup>
+              </span>
+              .
+            </p>
+          </InfoBox>
         )}
 
-        {/* An aside for after the ladder: it opens with the last rung. */}
+        {/* What Kanna let the student see and did not explain: it opens with the last rung. */}
         {step === steps.length - 1 && (
-          <details className="mt-6 rounded-lg border border-warm-200 bg-white p-4 phone:mt-3 phone:p-3">
-            <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-3 pointer-coarse:py-3">
-              Samjónahrif — af hverju leysnin fellur
-            </summary>
-            <p className="mt-3 text-sm text-warm-700">
-              Ksp er fasti: hann breytist ekki þótt lausnin geri það. Ef þú eykur styrk annarrar
-              jónarinnar verður hin að minnka á móti til að margfeldið haldist það sama. Þess vegna
-              leysist silfurklóríð sjö þúsund sinnum verr í 0,10 M saltvatni en í hreinu vatni — það
-              er ekki nýtt efnahvarf, bara sama jafnan að halda sér.
+          <InfoBox
+            level={3}
+            heading="Samjónahrif: hvers vegna leysnin minnkar"
+            className="mt-4 phone:mt-3"
+          >
+            <p>
+              Ksp breytist ekki þótt jón sé bætt við. Þegar styrkur annarrar jónarinnar eykst verður
+              styrkur hinnar að minnka, svo að margfeldið haldist það sama. Þess vegna leysist um{' '}
+              <span className="whitespace-nowrap">7 000</span> sinnum minna af silfurklóríði í 0,10
+              M NaCl-lausn en í hreinu vatni.
             </p>
-            <p className="mt-2 text-sm text-warm-700">
-              Þetta er Le Chatelier séð frá hinni hliðinni, og þú hefur reiknað sams konar dæmi í
-              Hliðrun jafnvægis.
+            <p className="mt-2">
+              Þetta er lögmál Le Chateliers: jafnvægið hliðrast frá jóninni sem bætt er við. Þú
+              hefur séð sams konar dæmi í Hliðrun jafnvægis.
             </p>
-          </details>
+          </InfoBox>
         )}
 
         {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):

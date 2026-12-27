@@ -165,7 +165,7 @@ export const ICE_WORDS = {
     'ice-warm': 'Ísinn bráðnar.',
   } as Record<IceId, string>,
   rows: { system: 'Ísinn', surroundings: 'Herbergið', total: 'Samtals' },
-  left: (names: string[]) => `Eftir að skoða: ${names.join(' og ')}.`,
+  left: (names: string[]) => `Þú átt eftir að skoða ${names.join(' og ')}.`,
   question: 'Hvenær bráðnar ísinn af sjálfu sér?',
   options: [
     { id: 'system', label: 'Þegar óreiða íssins vex' },
@@ -173,7 +173,7 @@ export const ICE_WORDS = {
   ] as { id: IceRule; label: string }[],
   reply: `Óreiðubreyting íssins er {+${formatDecimal(PROCESSES[ICE_START].system, 1)} J/K} við öll þrjú hitastigin, líka þar sem hann bráðnar ekki.`,
   found: [
-    'Þetta er annað lögmál varmafræðinnar: ferli er sjálfgengt ef óreiða kerfis og umhverfis vex samtals.',
+    'Þetta er annað lögmál varmafræðinnar: ferli er sjálfgengt ef óreiða kerfis (hér íssins) og umhverfis (hér herbergisins) vex samtals.',
     'Óreiðubreyting umhverfisins finnst með því að deila varmanum með hitastiginu í kelvinum. Þess vegna vegur sami varmi þyngra í köldu herbergi.',
   ],
 };
@@ -214,7 +214,7 @@ export type Sign = 'minus' | 'plus';
 
 export const ENERGY_WORDS = {
   heading: 'Ein tala um kerfið',
-  body: 'Varminn sem umhverfið fær kemur frá kerfinu. Ef reikningurinn er margfaldaður með {−T} verður hann allur um kerfið. Skoðaðu öll fimm ferlin.',
+  body: 'Varminn sem umhverfið fær kemur frá kerfinu. Séu óreiðubreytingarnar margfaldaðar með {−T} stendur eftir varmi kerfisins, ΔH, í stað umhverfisins. Þá er allt reiknað út frá kerfinu. Skoðaðu öll fimm ferlin.',
   control: 'Ferli',
   names: {
     'ice-cold': 'Ís, −10 °C',
@@ -231,12 +231,15 @@ export const ENERGY_WORDS = {
     split: '2H₂O(l) → 2H₂(g) + O₂(g)',
   } as Record<EnergyId, string>,
   verdict: {
-    happens: 'Sjálfgengt.',
-    even: 'Í jafnvægi.',
-    not: 'Ekki sjálfgengt.',
+    happens: 'Sjálfgengt',
+    even: 'Í jafnvægi',
+    not: 'Ekki sjálfgengt',
   },
+  /** The temperature the row `−T` is worked out at, beside the verdict. */
+  at: ({ celsius, kelvin }: { celsius: number; kelvin: number }) =>
+    `við ${celsius < 0 ? '−' : ''}${Math.abs(celsius)} °C (T = ${kelvin} K)`,
   rows: { system: 'Kerfið', surroundings: 'Umhverfið', total: 'Samtals' } as const,
-  head: { entropy: 'Óreiðubreyting', energy: 'Sinnum −T', symbol: 'Tákn' },
+  head: { entropy: 'Óreiðubreyting', energy: 'Margfaldað með −T', symbol: 'Tákn' },
   symbols: { system: '−TΔS', surroundings: 'ΔH', total: 'ΔG' },
   left: (rest: number) => (rest === 1 ? 'Eitt ferli er eftir.' : `${rest} ferli eru eftir.`),
   question: 'Hvaða formerki hefur ΔG þegar ferlið er sjálfgengt?',

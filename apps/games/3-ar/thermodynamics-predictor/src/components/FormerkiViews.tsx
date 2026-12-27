@@ -191,9 +191,7 @@ export function EntropyScale() {
                   {values.map((entropy) => (
                     <span
                       key={entropy}
-                      className={`absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white ${
-                        entropy < 0 ? 'bg-amber-600' : 'bg-teal-600'
-                      }`}
+                      className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white bg-sky-700"
                       style={{ left: place(entropy) }}
                     />
                   ))}

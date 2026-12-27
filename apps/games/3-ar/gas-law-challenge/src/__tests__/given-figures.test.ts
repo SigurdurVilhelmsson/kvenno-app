@@ -21,6 +21,10 @@ import { givenLabel, statedGiven } from '../utils/given';
 
 const VARS = ['P', 'V', 'T', 'n'] as const;
 
+/** The step of the worked solution that puts the numbers into the law, units and all. */
+const substitutionOf = (steps: readonly string[]) =>
+  steps.find((step) => step.startsWith('Setja inn')) ?? '';
+
 describe('the givens panel', () => {
   for (const q of questions) {
     for (const v of VARS) {
@@ -28,7 +32,7 @@ describe('the givens panel', () => {
       if (!g) continue;
       it(`question ${q.id}: ${v} prints as the worked substitution writes it`, () => {
         const printed = givenLabel(g);
-        expect(q.solution.substitution, `${printed} ${g.unit}`).toContain(`${printed} ${g.unit}`);
+        expect(substitutionOf(q.solution.steps), printed).toContain(`${printed} ${g.unit}`);
       });
       it(`question ${q.id}: ${v} prints as the question states it`, () => {
         const stated = statedGiven(v, g);
@@ -54,11 +58,14 @@ describe('the givens panel', () => {
 
 describe('the givens panel reads the labels', () => {
   it('prints every given through givenLabel, never the bare number', () => {
-    const screen = readFileSync(join(__dirname, '..', 'components', 'GameScreen.tsx'), 'utf8');
-    expect(screen).not.toMatch(/formatDecimal\([^)]*given/);
-    expect(screen).not.toMatch(/given\.(value|unit|label|celsius)/);
-    // One `Givens` prints the chips of both panels: the law step's and `Gefnar upplýsingar`.
-    expect(screen).toMatch(/statedGiven\(v, given\)/);
-    expect(screen.match(/<Givens /g)?.length).toBe(2);
+    const source = (name: string) =>
+      readFileSync(join(__dirname, '..', 'components', name), 'utf8');
+    for (const name of ['GameScreen.tsx', 'GivenStates.tsx']) {
+      expect(source(name), name).not.toMatch(/formatDecimal\([^)]*given/);
+      expect(source(name), name).not.toMatch(/given\.(value|unit|label|celsius)/);
+    }
+    // One list prints them on both screens: the law step's and `Gefnar upplýsingar`.
+    expect(source('GivenStates.tsx')).toMatch(/statedGiven\(variable, given!\)/);
+    expect(source('GameScreen.tsx').match(/<GivenStates /g)?.length).toBe(2);
   });
 });

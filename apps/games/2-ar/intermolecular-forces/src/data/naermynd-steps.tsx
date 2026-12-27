@@ -75,9 +75,10 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Við 100 °C er gufunarþrýstingur vatns {formatDecimal(WATER_AT_100_KPA, 1)} kPa, jafn
-          loftþrýstingnum, {formatDecimal(ONE_ATM_KPA, 1)} kPa. Þá myndast gufubólur inni í vökvanum
-          sjálfum: vatnið sýður.
+          Nú er flaskan opin og vatnið hitað í 100 °C. Þá er gufunarþrýstingur þess{' '}
+          {formatDecimal(WATER_AT_100_KPA, 1)} kPa, jafn loftþrýstingnum,{' '}
+          {formatDecimal(ONE_ATM_KPA, 1)} kPa. Gufubólur myndast inni í vökvanum sjálfum: vatnið
+          sýður.
         </p>
         <p>
           Í bólunum eru heilar H₂O-sameindir, ekki vetni og súrefni. Suða rýfur kraftana milli

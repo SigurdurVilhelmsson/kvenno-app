@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 import { render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GameScreen } from '../components/GameScreen';
 import { questions } from '../data';
@@ -91,11 +91,6 @@ describe('Icelandic in this game', () => {
 
 describe('the answer label', () => {
   const noop = () => {};
-
-  beforeEach(() => {
-    // jsdom has no canvas; the particle simulation copes with a missing context.
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  });
 
   afterEach(() => {
     vi.restoreAllMocks();

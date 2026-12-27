@@ -343,23 +343,28 @@ function App() {
             />
           </div>
 
-          {/* IMF Reference */}
+          {/* The three forces, for reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
             <h2 className="font-semibold text-warm-700 mb-3">📋 Tegundir millisameindakrafta</h2>
             <div className="space-y-2 text-sm">
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 p-2 bg-purple-50 rounded">
                 <span className="font-bold text-purple-700 w-44 shrink-0">London</span>
                 <span className="text-purple-600">
-                  Öll efni — eykst með mólmassa og yfirborðsflatarmáli
+                  Milli allra sameinda. Þeir styrkjast með mólmassa og snertifleti sameindanna.
                 </span>
               </div>
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 p-2 bg-blue-50 rounded">
                 <span className="font-bold text-blue-700 w-44 shrink-0">Tvískauts-tvískauts</span>
-                <span className="text-blue-600">Skautaðar sameindir — δ+ laðar að δ−</span>
+                <span className="text-blue-600">
+                  Milli skautaðra sameinda: jákvæður endi (δ+) dregst að neikvæðum enda (δ−).
+                </span>
               </div>
               <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3 p-2 bg-teal-50 rounded">
                 <span className="font-bold text-teal-800 w-44 shrink-0">Vetnistengi</span>
-                <span className="text-teal-700">H bundið við F, O, eða N — sterkasta IMF</span>
+                <span className="text-teal-700">
+                  H bundið við N, O eða F dregst að N, O eða F í næstu sameind. Oftast sterkasti
+                  krafturinn af þremur.
+                </span>
               </div>
             </div>
           </div>
@@ -368,8 +373,9 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju millisameindakraftar?</h2>
             <p className="text-sm text-amber-700">
-              IMF útskýra af hverju vatn er fljótandi en metan er gas, af hverju gekkóar klifra á
-              veggi, og af hverju ís flýtur. Suðumark, seigja og leysni — allt ræðst af kraftunum.
+              Þeir skýra af hverju vatn er fljótandi við stofuhita en metan gas, af hverju gekkóar
+              geta klifrað upp veggi og af hverju ís flýtur. Suðumark, seigja og leysni ráðast af
+              þeim.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

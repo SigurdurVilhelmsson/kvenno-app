@@ -67,7 +67,7 @@ describe('Gasblöndur screen', () => {
       answer(right(i));
       expect(feedback()).toMatch(/^✓Rétt!/);
       // A right answer is shown its worked solution too.
-      expect(feedback()).toContain('Lausn:');
+      expect(feedback()).toContain('Útreikningur');
       expect(onComplete).not.toHaveBeenCalled();
       next();
     });
@@ -91,7 +91,7 @@ describe('Gasblöndur screen', () => {
     expect(feedback()).toContain('°C');
     expect(feedback()).toContain('kelvinum');
     expect(feedback()).not.toContain(shownAnswer(first));
-    expect(feedback()).not.toContain('Lausn:');
+    expect(feedback()).not.toContain('Útreikningur');
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
 
     // Reyna aftur: the same problem, with what was typed still in the field.
@@ -119,7 +119,7 @@ describe('Gasblöndur screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
     answer('998');
     expect(feedback()).toContain(`Rétt svar er ${shownAnswer(second)} ${second.unit}.`);
-    expect(feedback()).toContain('Lausn:');
+    expect(feedback()).toContain('Útreikningur');
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     next();
 

@@ -31,7 +31,7 @@ import {
   type IceRule,
   type Sign,
 } from '../data/sjalfgengi';
-import { PROCESSES, balance } from '../utils/entropy-account';
+import { PROCESSES, balance, degrees } from '../utils/entropy-account';
 import { PARTICLES, moved, withLeft, type Arrangement, type Particle } from '../utils/two-boxes';
 import { CrowdPicture, PackPicture } from './SjalfgengiPictures';
 import {
@@ -357,7 +357,8 @@ function EnergyPage({ onDone }: { onDone: () => void }) {
             <span className="block font-mono text-xs phone-land:text-[0.65rem]">
               {ENERGY_WORDS.equation[id]}
             </span>
-            <span className="font-bold">{ENERGY_WORDS.verdict[balance(PROCESSES[id])]}</span>
+            <span className="font-bold">{ENERGY_WORDS.verdict[balance(PROCESSES[id])]}</span>{' '}
+            {ENERGY_WORDS.at(degrees(PROCESSES[id]))}
           </p>
           <div className="mt-1">
             <EnergyAccount process={PROCESSES[id]} />

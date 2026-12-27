@@ -49,14 +49,16 @@ const PHASES: {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
-    description: '„Torleyst“ er tala — og hún hreyfist þegar þú bætir við samjón.',
+    description:
+      'Sjáðu hve mikið leysist af „torleystum“ söltum, og hvernig það minnkar þegar önnur jónin er í lausninni fyrir.',
     tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
-    description: 'Upplausnarjafna → Ksp → 4s³ → mólarleysni, á 2:1 salti.',
+    description:
+      'Skref fyrir skref frá leysnimargfeldinu Ksp að mólarleysni, fyrir salt með hlutfallinu 2:1.',
     tone: 2,
     icon: '💡',
   },
@@ -64,7 +66,7 @@ const PHASES: {
     id: 'aefa',
     number: '3',
     name: 'Æfa',
-    description: 'Reiknaðu mólarleysni út frá Ksp, og Ksp út frá mælingu.',
+    description: 'Reiknaðu mólarleysni út frá Ksp, og Ksp út frá mólarleysni.',
     tone: 3,
     icon: '✏️',
   },
@@ -73,7 +75,7 @@ const PHASES: {
     number: '4',
     name: 'Beita',
     description:
-      'Q á móti Ksp með raunverulegri þynningu. Tvö verkefni um hlutfellingu fylgja sem ítarefni.',
+      'Reiknaðu hvort botnfall myndast þegar tveimur lausnum er blandað. Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.',
     tone: 4,
     icon: '🎯',
   },
@@ -178,17 +180,12 @@ function App() {
                 seen. */}
             <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:flex phone:flex-col phone:p-3">
               <p className="mb-4 text-warm-600 phone:mb-3">
-                Í fyrsta bekk var svarið „torleyst“. Hér er talan á bak við orðið — og hvenær hún
-                ræður úrslitum
+                Í Útfellingarhvörfum flettirðu upp hvort salt er auðleyst eða torleyst. Hér reiknar
+                þú hve mikið leysist og hvenær botnfall myndast.
               </p>
-              <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:mb-3 phone:text-xl">
-                Fjórir áfangar
-              </h2>
               <p className="mb-6 text-warm-600 phone:order-1 phone:mb-0 phone:mt-4">
-                Útfellingarhvörf svöruðu spurningunni eftir reglu: flettu jónunum upp í
-                leysnitöflunni og segðu já eða nei. Hér er sama spurning svöruð með tölu, og svarið
-                er ekki alltaf það sama — hvort botnfall myndast fer eftir því hversu sterkar
-                lausnirnar voru sem þú blandaðir.
+                Leysnireglurnar segja aðeins já eða nei. Þegar þú reiknar sérðu að svarið fer líka
+                eftir því hve sterkum lausnum er blandað saman.
               </p>
 
               {/* The opening search: which number decides, and how large it is. First, because
@@ -197,7 +194,7 @@ function App() {
               <MenuCard
                 tone="kanna"
                 title={BOTNFALL_TITLE}
-                subtitle="Blandaðu sextán glös og finndu töluna sem ræður hvort botnfall myndast."
+                subtitle="Blandaðu í sextán glös og finndu töluna sem ræður hvort botnfall myndast."
                 result={progress.botnfall ? 'Lokið' : null}
                 className="mb-4 phone:mb-3"
                 data-phase-card="botnfall"
@@ -209,11 +206,15 @@ function App() {
               <MenuCard
                 tone="naermynd"
                 title="Nærmynd"
-                subtitle="Sjáðu jónirnar: mettuð lausn, samjón, tvær lausnir blandaðar og Mohr-títrun."
+                subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
                 className="mb-4 phone:mb-3"
                 onClick={() => setScreen('naermynd')}
               />
 
+              {/* The heading stands over the four it counts, not over the two cards above. */}
+              <h2 className="mb-3 mt-6 text-2xl font-bold text-warm-800 phone:mb-2 phone:mt-1 phone:text-xl">
+                Fjórir áfangar
+              </h2>
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
                 {PHASES.map((phase) => (
                   <MenuCard
@@ -240,28 +241,33 @@ function App() {
                 <ul className="space-y-1.5 text-sm text-warm-700">
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>Að skrifa leysnimargfeldi út frá upplausnarjöfnu</span>
+                    <span>Að skrifa leysnimargfeldið, Ksp, út frá upplausnarjöfnu</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Að reikna mólarleysni úr Ksp — og af hverju kvaðratrótin dugar bara fyrir 1:1
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>Samjónahrif: af hverju salt leysist verr í lausn sem á jónina fyrir</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>
-                      Að bera Q saman við Ksp — og að þynna fyrst, sem er skrefið sem klikkar
+                      Að reikna mólarleysni úr Ksp, og hvers vegna kvaðratrótin dugar aðeins þegar
+                      hlutfall jónanna er 1:1
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Hlutfellingu, þar sem lægra Ksp fellur ekki endilega út fyrst
+                      Samjónahrif: hvers vegna salt leysist verr þegar önnur jón þess er í lausninni
+                      fyrir
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span>
+                      Að reikna Q eftir blöndun og bera það saman við Ksp. Þynningin kemur fyrst, og
+                      hún gleymist oft
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span>
+                      Hlutfellingu: hvaða salt fellur út fyrst þegar fleiri en eitt geta fallið út
                       <ExtraMark afterWords className="ml-2 align-middle" />
                     </span>
                   </li>
@@ -270,22 +276,32 @@ function App() {
 
               <div className="mt-6 rounded-lg bg-warm-50 p-4 phone:order-1">
                 <h3 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h3>
+                <p className="mb-2 text-sm text-warm-600">
+                  s er mólarleysnin. Q er margfeldi jónastyrkjanna eins og Ksp, en reiknað úr
+                  blöndunni áður en nokkuð fellur út. c er styrkur og V rúmmál.
+                </p>
                 {/* Each formula wraps as a whole, onto the line below its label,
                     rather than breaking between its terms on a phone. */}
                 <div className="space-y-2 font-mono text-sm text-warm-600">
                   <p>
-                    <strong>Ksp:</strong>{' '}
-                    <span className="whitespace-nowrap">AₓB_y(s) ⇌ xAʸ⁺ + yBˣ⁻,</span>{' '}
-                    <span className="whitespace-nowrap">Ksp = [Aʸ⁺]ˣ[Bˣ⁻]ʸ</span>
+                    <strong>Leysnimargfeldi,</strong> dæmi:{' '}
+                    <span className="whitespace-nowrap">CaF₂(s) ⇌ Ca²⁺(aq) + 2F⁻(aq),</span>{' '}
+                    <span className="whitespace-nowrap">Ksp = [Ca²⁺][F⁻]²</span>
                   </p>
                   <p>
-                    <strong>Mólarleysni:</strong> <span className="whitespace-nowrap">s =</span>{' '}
-                    <span className="whitespace-nowrap">(Ksp / (xˣ · yʸ))^(1/(x+y))</span>
+                    <strong>Mólarleysni, hlutfall 1:1:</strong>{' '}
+                    <span className="whitespace-nowrap">Ksp = s²,</span>{' '}
+                    <span className="whitespace-nowrap">s = √Ksp</span>
                   </p>
                   <p>
-                    <strong>Botnfall:</strong>{' '}
-                    <span className="whitespace-nowrap">Q &gt; Ksp → fellur út</span> ·{' '}
-                    <span className="whitespace-nowrap">Q &lt; Ksp → ekkert gerist</span>
+                    <strong>Mólarleysni, hlutfall 1:2 eða 2:1:</strong>{' '}
+                    <span className="whitespace-nowrap">Ksp = 4s³,</span>{' '}
+                    <span className="whitespace-nowrap">s = ∛(Ksp / 4)</span>
+                  </p>
+                  <p>
+                    <strong>Botnfall:</strong> myndast ef{' '}
+                    <span className="whitespace-nowrap">Q &gt; Ksp</span>, en ekki ef{' '}
+                    <span className="whitespace-nowrap">Q &lt; Ksp</span>
                   </p>
                   <p>
                     <strong>Þynning:</strong> <span className="whitespace-nowrap">c₁V₁ = c₂V₂</span>
@@ -298,9 +314,9 @@ function App() {
                 <h3 className="mb-2 font-semibold text-amber-800">Af hverju leysnijafnvægi?</h3>
                 <p className="text-sm text-amber-700">
                   Sjúklingur drekkur baríumsúlfat viljandi fyrir röntgenmyndatöku þótt baríumjónir
-                  séu eitraðar, og Ksp er nákvæmlega ástæðan fyrir því að það er óhætt. Nýrnasteinar
-                  eru kalsíumoxalat sem fór yfir mörkin. Kalkið í katlinum, þungmálmahreinsun í
-                  skólpi, og af hverju tannkrem með flúor virkar — allt sama jafnan.
+                  séu eitraðar. Það er óhætt af því að Ksp er svo lágt að nær ekkert leysist upp.
+                  Sams konar reikningar skýra kalkið í katlinum, nýrnasteina úr kalsíumoxalati og
+                  hvernig þungmálmar eru felldir út úr skólpi.
                 </p>
               </div>
 

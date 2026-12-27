@@ -4,14 +4,15 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS } from '../data/problems';
-import { SALTS, SALT_NOTES } from '../data/salts';
+import { KANNA_SALTS, SALT_NOTES, saltBy } from '../data/salts';
+import { molarSolubility } from '../engine/ksp';
 
 /**
  * Prose that states a number must agree with the number the engine derives.
  *
  * Nothing in this game stores an answer — but the sentences beside the
  * problems do make claims about them, and two of those had drifted from
- * Appendix D.3. The SrCO₃ mixing problem's reveal said `Ekkert botnfall
+ * Appendix D.3. A SrCO₃ mixing problem's reveal once said `Ekkert botnfall
  * myndast.` (Q = 9,0 × 10⁻¹⁰ against Ksp = 9,3 × 10⁻¹⁰) and then, in the next
  * line, that Q lands just *above* Ksp. And SrCO₃'s Kanna note called its Ksp
  * nearly the same as silver carbonate's, which is 8,1 × 10⁻¹² — 115 times
@@ -19,47 +20,83 @@ import { SALTS, SALT_NOTES } from '../data/salts';
  */
 
 describe('the mixing problems say what the numbers say', () => {
-  it('a stated multiple of Ksp is Q / Ksp, rounded', () => {
-    let checked = 0;
-    for (const p of MIXING_PROBLEMS) {
-      const stated = p.context.match(/Q er (\d+)-falt Ksp/);
-      if (!stated) continue;
-      checked++;
-      expect(Math.round(p.ratio), p.id).toBe(Number(stated[1]));
-    }
-    expect(checked).toBeGreaterThan(0);
+  const saying = (words: RegExp) => {
+    const found = MIXING_PROBLEMS.filter((p) => words.test(p.context));
+    expect(found, String(words)).toHaveLength(1);
+    return found[0];
+  };
+
+  it('none states how Q compares with Ksp: the screen works that out', () => {
+    for (const p of MIXING_PROBLEMS) expect(p.context, p.id).not.toMatch(/-falt|sinnum Ksp/);
   });
 
-  it('"just above" and "just below" Ksp agree with the verdict', () => {
-    let checked = 0;
-    for (const p of MIXING_PROBLEMS) {
-      const stated = p.context.match(/rétt (yfir|undir) Ksp/);
-      if (!stated) continue;
-      checked++;
-      if (stated[1] === 'yfir') {
-        expect(p.precipitates, p.id).toBe(true);
-        expect(p.ratio, p.id).toBeLessThan(1.5);
-      } else {
-        expect(p.precipitates, p.id).toBe(false);
-        expect(p.ratio, p.id).toBeGreaterThan(1 / 1.5);
-      }
-    }
-    // The close call is the point of one problem; this must not pass vacuously.
-    expect(checked).toBeGreaterThan(0);
+  it('the thinner solutions are a hundred times thinner than those of problem 1', () => {
+    const first = MIXING_PROBLEMS[0];
+    const thinner = saying(/Sömu efni og í dæmi 1 en hundrað sinnum þynnri lausnir/);
+    expect(thinner.formula).toBe(first.formula);
+    expect(first.cation.concentration / thinner.cation.concentration).toBeCloseTo(100, 9);
+    expect(first.anion.concentration / thinner.anion.concentration).toBeCloseTo(100, 9);
+    expect(thinner.precipitates).toBe(false);
+  });
+
+  it('a mixture said to go cloudy does, and one said to halve both does', () => {
+    expect(saying(/verður strax skýjuð/).precipitates).toBe(true);
+    const halved = saying(/styrkur beggja jóna helmingast/);
+    expect(halved.diluted.cation / halved.cation.concentration).toBeCloseTo(0.5, 12);
+    expect(halved.diluted.anion / halved.anion.concentration).toBeCloseTo(0.5, 12);
+  });
+
+  it('a quarter and three quarters are what the unequal volumes give', () => {
+    const p = saying(/\[Ba²⁺\] verður fjórðungur .* \[SO₄²⁻\] þrír fjórðu/);
+    expect(p.diluted.cation / p.cation.concentration).toBeCloseTo(0.25, 12);
+    expect(p.diluted.anion / p.anion.concentration).toBeCloseTo(0.75, 12);
+  });
+
+  it('the close call is close, and the ion said to be squared is', () => {
+    const close = saying(/munar svo litlu/).ratio;
+    expect(Math.max(close, 1 / close)).toBeLessThan(1.5);
+    const squared = saying(/Hlutfallið er 1:2, svo \[F⁻\] fer í annað veldi/);
+    expect(saltBy(squared.formula)).toMatchObject({ x: 1, y: 2, anion: 'F⁻' });
   });
 });
 
 describe('the salt notes say what the constants say', () => {
-  it('a salt said to share a Ksp with another is within a factor of two of it', () => {
-    for (const salt of SALTS) {
-      const context = SALT_NOTES.get(salt.formula)!.context;
-      const stated = context.match(/sama Ksp og (\S+?)[\s.,]/i);
-      if (!stated) continue;
-      const other = SALTS.find((s) => s.name.toLowerCase() === stated[1].toLowerCase());
-      expect(other, `${salt.formula} names ${stated[1]}`).toBeDefined();
-      const ratio = Math.max(salt.ksp, other!.ksp) / Math.min(salt.ksp, other!.ksp);
-      expect(ratio, `${salt.formula} against ${other!.formula}`).toBeLessThan(2);
+  const note = (formula: string) => SALT_NOTES.get(saltBy(formula).formula)!.context!;
+  const s = (formula: string) => molarSolubility(saltBy(formula));
+  const ksp = (formula: string) => saltBy(formula).ksp;
+
+  it('the three silver halides go down in the order their notes give', () => {
+    expect(note('AgBr')).toContain('torleystara en AgCl, og Ksp er líka lægra');
+    expect(s('AgBr')).toBeLessThan(s('AgCl'));
+    expect(ksp('AgBr')).toBeLessThan(ksp('AgCl'));
+    expect(note('AgI')).toContain('torleystast af AgCl, AgBr og AgI');
+    expect(s('AgI')).toBeLessThan(s('AgBr'));
+  });
+
+  it('two salts of one ratio follow Ksp, and two of different ratios need not', () => {
+    for (const [formula, other] of [
+      ['PbF₂', 'CaF₂'],
+      ['Ag₂CO₃', 'Ag₂CrO₄'],
+    ]) {
+      expect(note(formula)).toContain(`eins og í ${other}`);
+      expect(note(formula)).toContain('það saltið sem hefur hærra Ksp leysist betur');
+      expect(saltBy(formula)).toMatchObject({ x: saltBy(other).x, y: saltBy(other).y });
+      expect(ksp(formula) > ksp(other)).toBe(s(formula) > s(other));
     }
+    expect(note('Ag₂CrO₄')).toContain('við AgCl: Ksp er lægra, en samt leysist meira af því');
+    expect(ksp('Ag₂CrO₄')).toBeLessThan(ksp('AgCl'));
+    expect(s('Ag₂CrO₄')).toBeGreaterThan(s('AgCl'));
+  });
+
+  it('every ratio a note gives is the salt’s own', () => {
+    let checked = 0;
+    for (const salt of KANNA_SALTS) {
+      const ratio = note(salt.formula).match(/(\d):(\d)/);
+      if (!ratio) continue;
+      checked++;
+      expect([salt.x, salt.y], salt.formula).toEqual([Number(ratio[1]), Number(ratio[2])]);
+    }
+    expect(checked).toBeGreaterThan(2);
   });
 });
 

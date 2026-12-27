@@ -10,7 +10,7 @@ import { calculateDeltaG } from '../utils/thermo-calculations';
  * - **ΔG° from ΔfG°**: the book's appendix G (m68865) lists ΔfG° beside ΔfH° and S°; the
  *   values are written out here and summed, so the ΔG° on screen is the book's.
  * - **ΔG° from ΔH° and ΔS°**: this game's own problem data, through this game's own
- *   `calculateDeltaG`, so the screen and the Æfingahamur cannot disagree about a reaction.
+ *   `calculateDeltaG`, so the screen and the levels cannot disagree about a reaction.
  * - **K given**: Appendix D (Ka), or the Kc the book quotes in a worked example.
  */
 
@@ -89,7 +89,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     note: 'Reiknaðu fyrst ΔG° = ΔH° − TΔS°, svo K.',
     deltaH: haber.deltaH,
     deltaS: haber.deltaS,
-    source: 'ΔH° og ΔS° eins og í Æfingahamnum',
+    source: 'ΔH° og ΔS° eins og í Stigi 2',
   },
   {
     id: 'haber-700',
@@ -101,7 +101,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     note: 'Sama hvarf við hærra hitastig. ΔH° og ΔS° eru talin óháð hitastigi.',
     deltaH: haber.deltaH,
     deltaS: haber.deltaS,
-    source: 'ΔH° og ΔS° eins og í Æfingahamnum',
+    source: 'ΔH° og ΔS° eins og í Stigi 2',
   },
   {
     id: 'atp',
@@ -124,7 +124,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     symbol: 'Ka',
     note: 'Sýrufastinn er jafnvægisfasti eins og hver annar.',
     k: APPENDIX_D1_ACIDS.acetic.ka[0],
-    source: 'Ka úr viðauka D',
+    source: 'úr töflu yfir sýrufasta',
   },
   {
     id: 'vetnisjodid',

@@ -8,9 +8,19 @@ export const LEVEL: Record<
   Difficulty,
   { number: 1 | 2 | 3; icon: string; name: string; subtitle: string }
 > = {
-  beginner: { number: 1, icon: '🌱', name: 'Auðvelt', subtitle: 'Einföld hvarfefni' },
-  intermediate: { number: 2, icon: '🏭', name: 'Miðlungs', subtitle: 'Iðnaðarhvarfefni' },
-  advanced: { number: 3, icon: '🧮', name: 'Erfitt', subtitle: 'Háþróaðir útreikningar' },
+  beginner: { number: 1, icon: '🌱', name: 'Auðvelt', subtitle: 'Einföld efnahvörf' },
+  intermediate: {
+    number: 2,
+    icon: '🏭',
+    name: 'Miðlungs',
+    subtitle: 'Efnahvörf úr iðnaði og náttúru',
+  },
+  advanced: {
+    number: 3,
+    icon: '🧮',
+    name: 'Erfitt',
+    subtitle: 'Sami reikningur og spurning til umhugsunar',
+  },
 };
 
 /** `Stig 1: Auðvelt`: the menu card's title and the level's bar. */

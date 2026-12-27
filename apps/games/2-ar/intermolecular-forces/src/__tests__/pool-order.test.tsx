@@ -39,9 +39,9 @@ describe('Stig 2 pool order', () => {
         ordersSeen[p].add(pool.join(' | '));
 
         // The information table lists the compounds in the same order as the pool.
-        // The cell's first span is the formula; a phone prints the molar mass after it.
-        const rows = [...container.querySelectorAll('tbody tr td:first-child')].map((td) =>
-          td.querySelector('span')!.textContent!.trim()
+        // The row header's first span is the formula; its name follows.
+        const rows = [...container.querySelectorAll('tbody th[scope="row"]')].map((th) =>
+          th.querySelector('span')!.textContent!.trim()
         );
         expect(rows, `problem ${problem.id}: table`).toEqual(pool);
 

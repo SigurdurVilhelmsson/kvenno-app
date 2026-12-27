@@ -9,7 +9,7 @@ import App from '../App';
  * **Why this exists.** Five defects lived here, none visible from the code at a glance:
  *
  * - When the 90 seconds ran out on an empty or unreadable field, the auto-check only
- *   printed "Vinsamlegast sláðu inn gilt númer" and the question never ended: the clock
+ *   printed "Sláðu inn tölu, til dæmis 2,5" and the question never ended: the clock
  *   sat at 0 s and nothing was recorded.
  * - When they ran out on a typed answer, the timer effect graded it, then ran again when
  *   the screen changed and graded it a second time, so one question counted twice. From
@@ -52,8 +52,6 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.spyOn(Math, 'random').mockReturnValue(0);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  // jsdom has no canvas; the particle simulation copes with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
 
 afterEach(() => {
@@ -69,8 +67,8 @@ describe('challenge timer', () => {
     tick(90);
 
     expect(screen.getByText('Tíminn rann út!')).toBeTruthy();
-    expect(screen.getByText('Skref fyrir skref lausn:')).toBeTruthy();
-    expect(screen.queryByText('Vinsamlegast sláðu inn gilt númer')).toBeNull();
+    expect(screen.getByText('Lausnin skref fyrir skref')).toBeTruthy();
+    expect(screen.queryByText('Sláðu inn tölu, til dæmis 2,5')).toBeNull();
     expect(run().questionsAnswered).toBe(1);
     expect(run().correctAnswers).toBe(0);
   });
@@ -93,7 +91,7 @@ describe('challenge timer', () => {
 
     tick(90);
 
-    expect(screen.getByText('Skref fyrir skref lausn:')).toBeTruthy();
+    expect(screen.getByText('Lausnin skref fyrir skref')).toBeTruthy();
     expect(run().questionsAnswered).toBe(1);
     expect(run().correctAnswers).toBe(1);
     // Exact answer, no time bonus at 0 s left.
@@ -106,12 +104,12 @@ describe('challenge timer', () => {
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
     tick(20);
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-    expect(screen.getByRole('timer').textContent).toContain('70s');
+    expect(screen.getByRole('timer').textContent).toContain('70 s');
 
     tick(120);
 
     // Still the first verdict, at the time it was given.
-    expect(screen.getByRole('timer').textContent).toContain('70s');
+    expect(screen.getByRole('timer').textContent).toContain('70 s');
     expect(run().questionsAnswered).toBe(1);
     expect(screen.queryByText('Tíminn rann út!')).toBeNull();
   });
@@ -127,7 +125,7 @@ describe('challenge timer', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Næsta' }));
 
-    expect(screen.getByRole('timer').textContent).toContain('90s');
+    expect(screen.getByRole('timer').textContent).toContain('90 s');
     expect(screen.queryByText('Tíminn rann út!')).toBeNull();
     expect((screen.getByLabelText(/Svar fyrir/) as HTMLInputElement).disabled).toBe(false);
   });
@@ -143,7 +141,7 @@ describe('challenge timer', () => {
       vi.advanceTimersByTime(1000);
     });
 
-    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+    expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
     expect(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' })).toBeTruthy();
     // Graded once: a second grading would have made the run's best 300.
     expect(screen.getByText(/Met: 150 stig/)).toBeTruthy();
@@ -183,7 +181,7 @@ describe('Enter key', () => {
     fireEvent.keyDown(document.body, { key: 'Enter' });
 
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+    expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
   });
 
   it('leaves H and S typed into the answer field to the field', () => {
@@ -227,7 +225,7 @@ describe('Enter key', () => {
 
     // Still the first verdict: the second Enter spent no second try.
     expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
-    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+    expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
   });
 
   it('still checks the answer on Enter from outside the field once the law is chosen', () => {
@@ -237,7 +235,7 @@ describe('Enter key', () => {
 
     fireEvent.keyDown(document.body, { key: 'Enter' });
 
-    expect(screen.getByText('Skref fyrir skref lausn:')).toBeTruthy();
+    expect(screen.getByText('Lausnin skref fyrir skref')).toBeTruthy();
     expect(screen.getByText(/Fullkomið/)).toBeTruthy();
   });
 });
@@ -248,7 +246,7 @@ describe('validation message', () => {
     fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: 'abc' } });
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
-    expect(screen.getByRole('alert').textContent).toBe('Vinsamlegast sláðu inn gilt númer');
+    expect(screen.getByRole('alert').textContent).toBe('Sláðu inn tölu, til dæmis 2,5');
 
     fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
     act(() => {

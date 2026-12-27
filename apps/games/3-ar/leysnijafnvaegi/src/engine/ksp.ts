@@ -19,6 +19,7 @@
  */
 
 import { APPENDIX_D3_KSP } from '@shared/data/appendix-d';
+import { gradeScientific, type ScientificEntry } from '@shared/utils';
 
 export type CompoundFormula = keyof typeof APPENDIX_D3_KSP;
 
@@ -240,6 +241,25 @@ export {
   type ScientificEntry,
 } from '@shared/utils';
 
+/** A value to two significant figures, as every Ksp in the game is given. */
+export const toTwoFigures = (value: number): number => Number(value.toExponential(1));
+
+/**
+ * Æfa's grader: within 2 % of the answer, or the answer rounded to two figures.
+ *
+ * A Ksp is given to two figures, so two figures are what the answer deserves, and rounding to
+ * them can move it by more than 2 %: Ag₂CO₃'s 1,27 × 10⁻⁴ M rounds to 1,3. Until 2026-12-27
+ * such an answer was marked wrong.
+ */
+export function gradeAnswer(entry: ScientificEntry, expected: number) {
+  const graded = gradeScientific(entry, expected);
+  if (graded.outcome === 'rett' || graded.outcome === 'ogilt') return graded;
+  const roundedAnswer = gradeScientific(entry, toTwoFigures(expected), 1e-6);
+  return roundedAnswer.outcome === 'rett' || roundedAnswer.outcome === 'veldisvisir'
+    ? roundedAnswer
+    : graded;
+}
+
 /**
  * Whether the textbook common-ion approximation is safe for this case.
  *
@@ -279,8 +299,9 @@ export type SolubilitySlip = 'kvadratrot' | 'gleymdi-fjarkanum';
  *
  * Only for a salt whose Ksp is 4s³ (a 1:2 or 2:1 salt), where both slips give a number of their
  * own: `√Ksp` is the 1:1 formula used where it does not apply, and `∛Ksp` is the right root with
- * the 4 forgotten. Each is called only within 2 % of the entry, the grader's own tolerance, so an
- * answer that merely lands nearby is not told it made a mistake it did not make. For a 1:1 salt
+ * the 4 forgotten. Each is called only within 2 % of the entry or as the slip rounded to two
+ * figures, as the grader reads an answer, so an entry that merely lands nearby is not told it
+ * made a mistake it did not make. For a 1:1 salt
  * `√Ksp` is the answer, and nothing is diagnosed.
  */
 export function solubilitySlip(
@@ -289,7 +310,9 @@ export function solubilitySlip(
   tolerance = 0.02
 ): SolubilitySlip | null {
   if (salt.x + salt.y !== 3 || !(value > 0)) return null;
-  const near = (target: number) => Math.abs(value - target) / target <= tolerance;
+  const near = (target: number) =>
+    Math.abs(value - target) / target <= tolerance ||
+    Math.abs(value / toTwoFigures(target) - 1) < 1e-6;
   if (near(Math.sqrt(salt.ksp))) return 'kvadratrot';
   if (near(Math.cbrt(salt.ksp))) return 'gleymdi-fjarkanum';
   return null;

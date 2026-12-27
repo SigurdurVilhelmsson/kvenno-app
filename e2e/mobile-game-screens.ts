@@ -113,7 +113,8 @@ export interface LoopCheck {
    * The element whose text names the item, where the prompt's own text changes at
    * the commit: a prediction whose set-up picture, inside the prompt, shows what
    * happened once it is revealed (Millisameindakraftar's Kanna). The anti-skip
-   * check then compares this element's text alone, before and after.
+   * check then compares this element's text alone, before and after. Also where two
+   * items in a row are asked in the same words.
    */
   signature?: LocatorSpec;
   /**
@@ -1663,7 +1664,7 @@ const BLODRU_TO_UNCERTAINTY = [...BLODRU_TO_YIELD, ...lausnType(BLODRU_YIELD, '8
  */
 const MG_OPEN: ScreenStep[] = [{ css: '[data-menu-card="magnesiumbekkur"]' }, { wait: 400 }];
 const MG_COEFFICIENTS = ['Stuðull Mg', 'Stuðull HCl', 'Stuðull MgCl₂', 'Stuðull H₂'];
-const MG_MOST = 'Magnesíum mest';
+const MG_MOST = 'Mesti massi Mg';
 const MG_LONGEST = 'Lengsti bútur';
 const MG_MOLES = 'Magnesíum í bútnum';
 const MG_MOLAR = '[Mg²⁺]';
@@ -2453,7 +2454,7 @@ const FORMERKI_UP = formerkiPick('Mólum af gasi fjölgar', 'ΔS > 0');
 const FORMERKI_DOWN = formerkiPick('Mólum af gasi fækkar', 'ΔS < 0');
 const FORMERKI_SOLID_GOES = formerkiPick('Fast efni bráðnar eða leysist upp', 'ΔS > 0');
 const FORMERKI_SOLID_FORMS = formerkiPick('Fast efni myndast', 'ΔS < 0');
-const FORMERKI_EVEN = formerkiPick('Jafn mörg mól af gasi', 'Erfitt að spá');
+const FORMERKI_EVEN = formerkiPick('Jafnmörg mól af gasi', 'Erfitt að spá');
 const FORMERKI_RIGHT: ScreenStep[][] = [
   FORMERKI_UP,
   FORMERKI_SOLID_GOES,
@@ -10065,17 +10066,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ css: '[data-level-card="1"]' }, { wait: 300 }],
     },
     {
-      name: 'Stig 1 — samanburður krafta',
-      steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Bera saman'] }],
-    },
-    {
-      name: 'Stig 1 — valinn kraftur',
-      steps: [
-        { css: '[data-level-card="1"]' },
-        { css: '[aria-label="Veldu krafttegund"] button:nth-child(2)' },
-      ],
-    },
-    {
       name: 'Stig 1 — spurning',
       steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
     },
@@ -10243,6 +10233,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
           next: { role: 'button', name: 'Næsta' },
         },
+        // The first two problems ask in the same words, so the table of compounds tells them apart.
+        signature: { css: 'table' },
         // Not the 548 px phone: four of the ten problems (a long formula, or four compounds)
         // leave Athuga under the screen there. Every problem fits 360 by 640.
         viewports: ['android', 'iphone', 'landscape'],
@@ -10290,7 +10282,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 3 — rétt svar og dýpri skilningur',
       steps: [
         { css: '[data-level-card="3"]' },
-        { clickRole: ['radio', 'Etanól hefur O-H hóp sem myndar vetnistengi'] },
+        { clickRole: ['radio', 'Etanól hefur OH-hóp sem myndar vetnistengi'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -13268,7 +13260,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
@@ -13702,7 +13694,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         // Not the SE (375x548): one question of the six is ten lines long and cannot share
         // that screen with Athuga, and the deck is shuffled, so the check would fail one run
         // in six. Stig 3 below is the same screen and holds the SE: all four of its
@@ -13736,7 +13728,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
@@ -13758,7 +13750,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
         // Keppnishamur gives one try, so the verdict prints the answer with its worked
@@ -15596,14 +15588,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna',
-      steps: [{ clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] }, { wait: 300 }],
     },
     {
       // Past the umbreytingarhitastig the reaction is no longer spontaneous, and the
       // line that says what is left to try gives way to Byrja.
       name: 'Kanna — hátt hitastig, Byrja komið',
       steps: [
-        { clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] },
+        { clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] },
         { fill: ['#thermo-discover-temp', '900'] },
         { wait: 300 },
       ],
@@ -15611,7 +15603,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — Byrja opnar Stig 1',
       steps: [
-        { clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] },
+        { clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] },
         { fill: ['#thermo-discover-temp', '900'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Byrja'] },
@@ -15718,7 +15710,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 1 — hitastigi breytt fyrir svar',
       steps: [
         { clickRole: ['button', 'Stig 1: Auðvelt'] },
-        { fill: ['input[aria-label="Hitastig í Kelvinum"]', '650'] },
+        { fill: ['input[aria-label="Hitastig í kelvinum"]', '650'] },
         { wait: 300 },
       ],
     },
@@ -15763,7 +15755,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Stig 1: Auðvelt'] },
         ...VARMA_WRONG,
         ...VARMA_SECOND_WRONG,
-        { fill: ['input[aria-label="Hitastig í Kelvinum"]', '900'] },
+        { fill: ['input[aria-label="Hitastig í kelvinum"]', '900'] },
         { wait: 300 },
       ],
     },
@@ -15933,7 +15925,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Formerki ΔS — jafn mörg mól af gasi',
+      name: 'Formerki ΔS — jafnmörg mól af gasi',
       steps: formerkiPast(3),
       loop: formerkiLoop(FORMERKI_EVEN, { viewports: ['android', 'iphone', 'landscape'] }),
     },
@@ -16590,11 +16582,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Kanna — Mn(OH)₂ í mestu samjón',
+      name: 'Kanna — AgI í mestu samjón',
       steps: [
         { clickRole: ['button', '1. Kanna'] },
-        { clickRole: ['button', 'Mn(OH)₂'] },
-        { fill: ['input[type=range]', '5'] },
+        { clickRole: ['button', 'AgI'] },
+        { fill: ['input[type=range]', '4'] },
         { wait: 300 },
       ],
     },
@@ -16624,7 +16616,6 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Áfram'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Áfram'] },
-        { css: 'summary' },
         { wait: 300 },
       ],
     },
@@ -16658,11 +16649,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      // The first problem is AgCl: s = 1,34 × 10⁻⁵ M.
+      // The first problem is CuCO₃: s = 1,5 × 10⁻⁵ M.
       name: 'Æfa — rétt svar',
       steps: [
         { clickRole: ['button', 'Æfa'] },
-        { fill: ['input[aria-label="Tala"]', '1,34'] },
+        { fill: ['input[aria-label="Tala"]', '1,5'] },
         { fill: ['input[aria-label="Veldisvísir"]', '-5'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },

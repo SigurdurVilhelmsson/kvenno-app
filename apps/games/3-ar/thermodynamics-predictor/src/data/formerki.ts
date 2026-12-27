@@ -151,7 +151,7 @@ export const CHANGES: readonly { id: Change; label: string }[] = [
   { id: 'gasDown', label: 'Mólum af gasi fækkar' },
   { id: 'solidGoes', label: 'Fast efni bráðnar eða leysist upp' },
   { id: 'solidForms', label: 'Fast efni myndast' },
-  { id: 'gasEven', label: 'Jafn mörg mól af gasi' },
+  { id: 'gasEven', label: 'Jafnmörg mól af gasi' },
 ];
 
 export const SIGNS: readonly { id: Sign; label: string }[] = [
@@ -171,7 +171,7 @@ const SIGN_TEXT: Record<Sign, string> = {
 /** The hint: the rule, and nothing about the item. It costs nothing. */
 export const HINT: readonly string[] = [
   'Teldu fyrst mólin sem eru merkt (g). Fjölgi þeim er {ΔS > 0}, fækki þeim er {ΔS < 0}.',
-  'Séu þau jafn mörg er erfitt að spá.',
+  'Séu þau jafnmörg er erfitt að spá.',
   'Sé ekkert gas ræður fasta efnið: bráðni það eða leysist upp er {ΔS > 0}, myndist það er {ΔS < 0}.',
 ];
 
@@ -244,7 +244,7 @@ export function sumText(item: SignItem): string {
 export const TEACH = {
   gasHeading: 'Gasið vegur þyngst',
   gas: [
-    'Gas dreifist um allt rýmið sem það hefur, svo örástönd þess eru margfalt fleiri en örástönd vökva eða fasts efnis. Eitt mól af gasi hefur því mikla óreiðu, og munurinn á einu gasi og öðru er lítill í samanburði.',
+    'Gas dreifist um allt rýmið sem það hefur, svo agnir þess geta raðast á margfalt fleiri vegu en agnir vökva eða fasts efnis: örástöndin eru fleiri. Eitt mól af gasi hefur því mikla óreiðu, og munurinn á einu gasi og öðru er lítill í samanburði.',
   ],
   chart: 'Staðalóreiða S° við {25 °C}, í {J/(mól·K)}',
   ruleHeading: 'Þrjár spurningar, í þessari röð',
@@ -255,7 +255,7 @@ export const TEACH = {
         'Teldu aðeins það sem er merkt (g), með stuðlunum. Fjölgi mólunum er {ΔS > 0}. Fækki þeim er {ΔS < 0}.',
     },
     {
-      question: 'Eru mólin af gasi jafn mörg fyrir og eftir?',
+      question: 'Eru mólin af gasi jafnmörg fyrir og eftir?',
       answer:
         'Þá er erfitt að spá. Breytingin er lítil og getur verið ýmist jákvæð eða neikvæð, svo taflan þarf að skera úr.',
     },
@@ -304,7 +304,7 @@ export const SMALLEST_WITH_GAS = Math.min(...gasSizes);
 export const LARGEST_WITHOUT = Math.max(...otherSizes);
 
 export const RESULT = {
-  heading: 'Óreiðubreytingarnar tólf, í {J/(mól·K)}',
+  heading: 'Óreiðubreytingarnar tólf, í {J/(mól·K)}. Hver punktur er eitt dæmi.',
   closing: `Þegar mólum af gasi fjölgar eða fækkar er breytingin í þessum dæmum yfir {${formatDecimal(
     Math.floor(SMALLEST_WITH_GAS),
     0

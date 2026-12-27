@@ -14,6 +14,7 @@ import {
   ActionButton,
   PredictionStep,
   SectionBar,
+  Segments,
   Shadow,
   Vessel,
   matte,
@@ -30,7 +31,14 @@ import {
 
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { LIQUIDS, type Liquid } from '../data/vapour-pressure';
-import { LIQUID_MOLECULES, PER_KPA, liquid, sameindir, vapourCount } from '../engine/naermynd';
+import {
+  LIQUID_MOLECULES,
+  PER_KPA,
+  liquid,
+  sameindir,
+  teiknadar,
+  vapourCount,
+} from '../engine/naermynd';
 import { LiquidMolecule } from './Alcohol';
 import { Bubble, OpeningPicture } from './OpeningPicture';
 
@@ -71,12 +79,18 @@ const RIGHT = W - 12;
 const FOOT = H - 6;
 const JAR = `M${LEFT} 12 V${FOOT - 12} Q${LEFT} ${FOOT} ${LEFT + 12} ${FOOT} H${RIGHT - 12} Q${RIGHT} ${FOOT} ${RIGHT} ${FOOT - 12} V12`;
 
-/** A closed jar: the liquid, and over it the vapour that has left it. */
+/** Vapour drawn over the boiling water: enough to be seen, and not a count. */
+const STEAM = 16;
+
+/**
+ * A jar with the liquid and, over it, the vapour that has left it. It is closed at 20 °C and
+ * open where the water boils, since there it is the air's pressure the vapour has to match.
+ */
 function Flask({ id, boil }: { id: Liquid['id']; boil: boolean }) {
   const l = liquid(id);
   const count = vapourCount(id);
   const label = boil
-    ? `${l.name} við 100 °C: gufubólur með heilum H₂O-sameindum inni í vökvanum.`
+    ? `${l.name} við 100 °C í opinni flösku: gufubólur með heilum H₂O-sameindum inni í vökvanum og gufa yfir honum.`
     : `${l.name} við 20 °C: ${sameindir(count)} í gufunni, ${formatDecimal(l.kPa, l.decimals)} kPa.`;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label={label}>
@@ -92,26 +106,29 @@ function Flask({ id, boil }: { id: Liquid['id']; boil: boolean }) {
         {LIQUID_SLOTS.filter((p) => !boil || !inBubble(p)).map((p) => (
           <LiquidMolecule key={`${p.x}-${p.y}`} id={id} x={p.x} y={p.y} />
         ))}
-        {boil
-          ? BUBBLES.map((b) => (
-              <Bubble key={b.x} {...b}>
-                <LiquidMolecule id="vatn" x={b.x - b.r * 0.36} y={b.y - b.r * 0.3} />
-                <LiquidMolecule id="vatn" x={b.x + b.r * 0.36} y={b.y + b.r * 0.34} />
-              </Bubble>
-            ))
-          : VAPOUR_SLOTS.slice(0, count).map((p, i) => (
-              <LiquidMolecule key={`v${i}`} id={id} x={p.x} y={p.y} />
-            ))}
+        {boil &&
+          BUBBLES.map((b) => (
+            <Bubble key={b.x} {...b}>
+              <LiquidMolecule id="vatn" x={b.x - b.r * 0.36} y={b.y - b.r * 0.3} />
+              <LiquidMolecule id="vatn" x={b.x + b.r * 0.36} y={b.y + b.r * 0.34} />
+            </Bubble>
+          ))}
+        {VAPOUR_SLOTS.slice(0, boil ? STEAM : count).map((p, i) => (
+          <LiquidMolecule key={`v${i}`} id={id} x={p.x} y={p.y} />
+        ))}
       </Vessel>
-      {/* The lid: nothing leaves the jar. */}
-      <rect
-        x={LEFT - 4}
-        y={3}
-        width={RIGHT - LEFT + 8}
-        height={11}
-        rx={3}
-        fill={matte('#9a7b56')}
-      />
+      {/* The lid: nothing leaves the jar. Boiling water stands open. */}
+      {!boil && (
+        <rect
+          data-lid
+          x={LEFT - 4}
+          y={3}
+          width={RIGHT - LEFT + 8}
+          height={11}
+          rx={3}
+          fill={matte('#9a7b56')}
+        />
+      )}
     </svg>
   );
 }
@@ -187,26 +204,16 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   );
 
   const picker = step.flasks === null && (
-    <fieldset className="mb-3 rounded-xl border-2 border-teal-200 bg-teal-50 p-3">
-      <legend className="px-1 text-sm font-semibold text-teal-900">Vökvi við hlið vatns</legend>
-      <div className="flex flex-wrap gap-2">
-        {LIQUIDS.filter((l) => l.id !== 'vatn').map((l) => (
-          <button
-            key={l.id}
-            type="button"
-            onClick={() => setChosen(l.id)}
-            aria-pressed={l.id === chosen}
-            className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
-              l.id === chosen
-                ? 'border-teal-700 bg-teal-700 text-white'
-                : 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100'
-            }`}
-          >
-            {l.name}
-          </button>
-        ))}
-      </div>
-    </fieldset>
+    <div className="mb-3">
+      <Segments
+        label="Vökvi við hlið vatns"
+        options={LIQUIDS.filter((l) => l.id !== 'vatn').map((l) => ({ value: l.id, text: l.name }))}
+        value={chosen}
+        onChoose={setChosen}
+        columns={4}
+        stacked
+      />
+    </div>
   );
 
   const view = (
@@ -221,8 +228,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
                 <span className="font-semibold">{l.name}</span> {l.formula}
                 <br />
                 {step.boil
-                  ? '100 °C'
-                  : `${formatDecimal(l.kPa, l.decimals)} kPa, ${sameindir(vapourCount(id))}`}
+                  ? '100 °C, flaskan er opin'
+                  : `${formatDecimal(l.kPa, l.decimals)} kPa, ${teiknadar(vapourCount(id))}`}
               </figcaption>
             </figure>
           );
@@ -230,8 +237,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       </div>
       <p className="mb-3 text-xs text-warm-500">
         {step.boil
-          ? 'Bólurnar eru ekki teiknaðar á kvarða.'
-          : `Hver sameind í gufunni stendur fyrir ${PER_KPA} kPa; í raun er gufan miklu þynnri en vökvinn.`}{' '}
+          ? 'Bólurnar og gufan yfir vatninu eru ekki teiknaðar á kvarða.'
+          : `Hver sameind í gufunni stendur fyrir um ${PER_KPA} kPa, svo að fjöldinn er námundaður. Í raun er gufan miklu þynnri en vökvinn.`}{' '}
         Rautt er súrefni, grátt kolefni og hvítt vetni; vetnisatómin á kolefninu eru ekki teiknuð.
         Gufunarþrýstingurinn er úr bókinni (kafli 10 og viðauki).
       </p>

@@ -85,7 +85,7 @@ describe('Beita and its Ítarefni problems', () => {
     const { container, onComplete } = open();
     BEITA_TAUGHT.forEach((_, i) => {
       expect(position(container)).toBe(`${i + 1}/${N}`);
-      expect(container.textContent).toMatch(/látið falla út\?/);
+      expect(container.textContent).toMatch(/blandað saman\. Fellur \S+ út\?/);
       expect(container.querySelector('[data-extra-mark]')).toBeNull();
       expect(resultCount(container)).toBeNull();
       answerBeita(container, i);
@@ -184,7 +184,7 @@ describe('the menu', () => {
   it('says on the card that two problems follow as Ítarefni, and marks what the list promises', () => {
     const { container } = render(<App />);
     expect(card(container).textContent).toContain(
-      'Tvö verkefni um hlutfellingu fylgja sem ítarefni.'
+      'Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.'
     );
     // The phase is taught: the mark is on the two problems, not on its card.
     expect(card(container).querySelector('[data-extra-mark]')).toBeNull();
@@ -193,7 +193,7 @@ describe('the menu', () => {
       li.querySelector('[data-extra-mark]')
     );
     expect(marked).toHaveLength(1);
-    expect(marked[0].textContent).toMatch(/^✓Hlutfellingu, .*, Ítarefni$/);
+    expect(marked[0].textContent).toMatch(/^✓Hlutfellingu: .*, Ítarefni$/);
   });
 
   it('saves the count over six, and the Ítarefni problems change nothing saved', () => {

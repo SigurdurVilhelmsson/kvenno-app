@@ -66,8 +66,6 @@ beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  // jsdom has no canvas; the particle simulation copes with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   // Næsta drops a press within 400 ms of appearing (the double-tap guard); every read of
   // the clock here is half a second after the last.
   let t = 0;

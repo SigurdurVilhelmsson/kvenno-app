@@ -9,7 +9,8 @@
 
 import { useState } from 'react';
 
-import { printDecimal, molarMassOf } from '@shared/utils';
+import { InfoBox, Segments } from '@shared/components';
+import { molarMassOf, printDecimal } from '@shared/utils';
 
 import { LAUSNIR_ITEMS, type LausnirItem, type NumericItem, type PointItem } from '../data/lausnir';
 import {
@@ -21,12 +22,10 @@ import {
   osmoticPressure,
   raoult,
 } from '../engine/lausnir';
+import { atSig3, decimalsOf, round, sig3, sig3Decimals } from '../utils/worked';
 import { type Asked, PracticeSection, type PracticeScreenProps } from './PracticeSection';
 
 export const LAUSNIR_TITLE = 'Samþynningareiginleikar';
-
-/** Three significant figures, with a decimal comma. */
-export const sig3 = (x: number) => printDecimal(Number(x.toPrecision(3)));
 
 const isNumeric = (item: LausnirItem): item is NumericItem => item.kind !== 'val';
 
@@ -114,49 +113,105 @@ export function numberSlip(item: NumericItem, value: number): string | null {
   }
 }
 
+/** The change of a boiling or freezing point, from the numbers its line prints. */
+const printedChange = (item: PointItem): number => {
+  const solvent = SOLVENTS[item.solvent];
+  const K = item.kind === 'sudumark' ? solvent.Kb : solvent.Kf;
+  return atSig3(item.i * K * printedMolality(item));
+};
+/** The molality as given, or as the masses give it to three figures. */
+const printedMolality = (item: PointItem): number =>
+  item.solute && item.solventGrams !== undefined
+    ? atSig3(molality(printedMoles(item.solute), item.solventGrams))
+    : molalityOf(item);
+const printedMoles = ({ formula, grams }: { formula: string; grams: number }) =>
+  atSig3(grams / molarMassOf(formula));
+const mass2 = (formula: string) => printDecimal(molarMassOf(formula), 2);
+
+/** The answer as it is printed, without its unit. */
+export function printedAnswer(item: NumericItem): string {
+  if (item.kind !== 'sudumark' && item.kind !== 'frostmark') return sig3(numericAnswer(item));
+  const solvent = SOLVENTS[item.solvent];
+  const start = item.kind === 'sudumark' ? solvent.boils : solvent.freezes;
+  const change = printedChange(item);
+  // As many decimals as the coarser of the two numbers has. Water's 0 °C is exact.
+  const fine = sig3Decimals(change);
+  const decimals = start === 0 ? fine : Math.min(fine, Math.max(1, decimalsOf(start)));
+  return printDecimal(
+    round(item.kind === 'sudumark' ? start + change : start - change, decimals),
+    decimals
+  );
+}
+
 /** The working shown after an answer. */
 export function working(item: LausnirItem): string[] {
   switch (item.kind) {
     case 'raoult': {
-      const nSolvent = item.solvent.grams / molarMassOf(item.solvent.formula);
-      const nSolute = item.solute.grams / molarMassOf(item.solute.formula);
+      const [nSolvent, nSolute] = [printedMoles(item.solvent), printedMoles(item.solute)];
       const X = nSolvent / (nSolvent + nSolute);
+      const moles = ({ name, formula, grams }: typeof item.solvent) =>
+        `n(${name}) = ${printDecimal(grams)} g / ${mass2(formula)} g/mól = ${sig3(grams / molarMassOf(formula))} mól.`;
       return [
-        `Mól leysis: ${sig3(nSolvent)} mól. Mól uppleysts efnis: ${sig3(nSolute)} mól.`,
-        `Mólbrot leysisins: X = ${sig3(nSolvent)} / (${sig3(nSolvent)} + ${sig3(nSolute)}) = ${sig3(X)}.`,
-        `Lögmál Raoults: P = X · P° = ${sig3(X)} × ${printDecimal(item.pure)} = ${sig3(numericAnswer(item))} ${item.unit}.`,
+        moles(item.solvent),
+        moles(item.solute),
+        `Mólbrot leysisins: X(leysis) = ${sig3(nSolvent)} / (${sig3(nSolvent)} + ${sig3(nSolute)}) = ${sig3(X)}.`,
+        `Lögmál Raoults: P = X(leysis) · P° = ${sig3(X)} × ${printDecimal(item.pure)} ${item.unit} = ${printedAnswer(item)} ${item.unit}.`,
       ];
     }
     case 'sudumark':
     case 'frostmark': {
       const solvent = SOLVENTS[item.solvent];
-      const m = molalityOf(item);
+      const m = printedMolality(item);
+      const change = printedChange(item);
       const lines: string[] = [];
       if (item.solute && item.solventGrams !== undefined) {
-        const n = item.solute.grams / molarMassOf(item.solute.formula);
+        const { grams, formula } = item.solute;
+        const n = printedMoles(item.solute);
         lines.push(
-          `n = ${printDecimal(item.solute.grams)} g / ${printDecimal(molarMassOf(item.solute.formula), 2)} g/mól = ${sig3(n)} mól, svo m = ${sig3(n)} mól / ${printDecimal(item.solventGrams / 1000, 3)} kg = ${sig3(m)} m.`
+          `n = ${printDecimal(grams)} g / ${mass2(formula)} g/mól = ${sig3(n)} mól.`,
+          `m = ${sig3(n)} mól / ${printDecimal(item.solventGrams / 1000)} kg = ${sig3(m)} m.`
         );
       }
-      const K = item.kind === 'sudumark' ? solvent.Kb : solvent.Kf;
-      const change = item.i * K * m;
+      const boiling = item.kind === 'sudumark';
+      const symbols = `${item.i > 1 ? 'i · ' : ''}${boiling ? 'Kb' : 'Kf'} · m`;
       lines.push(
-        item.kind === 'sudumark'
-          ? `ΔTb = ${item.i > 1 ? `i · ` : ''}Kb · m = ${item.i > 1 ? `${item.i} × ` : ''}${printDecimal(K)} °C/m × ${sig3(m)} m = ${sig3(change)} °C.`
-          : `ΔTf = ${item.i > 1 ? `i · ` : ''}Kf · m = ${item.i > 1 ? `${item.i} × ` : ''}${printDecimal(K)} °C/m × ${sig3(m)} m = ${sig3(change)} °C.`,
-        item.kind === 'sudumark'
-          ? `Suðumark: ${printDecimal(solvent.boils)} °C + ${sig3(change)} °C = ${printDecimal(numericAnswer(item), 2)} °C.`
-          : `Frostmark: ${printDecimal(solvent.freezes)} °C − ${sig3(change)} °C = ${sig3(numericAnswer(item))} °C.`
+        `${boiling ? 'ΔTb' : 'ΔTf'} = ${symbols} = ${item.i > 1 ? `${item.i} × ` : ''}${printDecimal(boiling ? solvent.Kb : solvent.Kf)} °C/m × ${printDecimal(m)} m = ${sig3(change)} °C.`,
+        boiling
+          ? `Suðumark: ${printDecimal(solvent.boils)} °C + ${sig3(change)} °C = ${printedAnswer(item)} °C.`
+          : `Frostmark: ${printDecimal(solvent.freezes)} °C − ${sig3(change)} °C = ${printedAnswer(item)} °C.`
       );
       return lines;
     }
     case 'osmosa':
       return [
-        `Π = M · R · T, með T í kelvin: ${printDecimal(item.celsius)} °C = ${printDecimal(item.celsius + 273.15)} K.`,
-        `Π = ${printDecimal(item.M)} mól/L × ${printDecimal(R_ATM)} L·atm/(mól·K) × ${printDecimal(item.celsius + 273.15)} K = ${sig3(numericAnswer(item))} atm.`,
+        `T = ${printDecimal(item.celsius)} + 273,15 = ${printDecimal(item.celsius + 273.15, 2)} K.`,
+        `Π = M · R · T = ${printDecimal(item.M, 2)} mól/L × ${printDecimal(R_ATM)} L·atm/(mól·K) × ${printDecimal(item.celsius + 273.15, 2)} K = ${printedAnswer(item)} atm.`,
       ];
     case 'val':
       return [...item.why];
+  }
+}
+
+/** The constants and molar masses an item needs, printed under its question. */
+export function givenFor(item: LausnirItem): string | undefined {
+  switch (item.kind) {
+    case 'raoult':
+      return `Mólmassi: ${item.solvent.name} ${mass2(item.solvent.formula)} g/mól og ${item.solute.name} ${mass2(item.solute.formula)} g/mól.`;
+    case 'sudumark':
+    case 'frostmark': {
+      const solvent = SOLVENTS[item.solvent];
+      const own =
+        item.kind === 'sudumark'
+          ? `Suðumark hreins leysis er ${printDecimal(solvent.boils)} °C og Kb = ${printDecimal(solvent.Kb)} °C/m.`
+          : `Frostmark hreins leysis er ${printDecimal(solvent.freezes)} °C og Kf = ${printDecimal(solvent.Kf)} °C/m.`;
+      return item.solute
+        ? `${own} Mólmassi ${item.solute.shown} er ${mass2(item.solute.formula)} g/mól.`
+        : own;
+    }
+    case 'osmosa':
+      return `R = ${printDecimal(R_ATM)} L·atm/(mól·K).`;
+    case 'val':
+      return undefined;
   }
 }
 
@@ -166,9 +221,9 @@ export function methodOf(item: NumericItem): string {
     case 'raoult':
       return 'Lögmál Raoults: P = X(leysis) · P°. Finndu fyrst mólbrot leysisins úr mólfjöldunum.';
     case 'sudumark':
-      return 'ΔTb = i · Kb · m. Bættu hækkuninni við suðumark hreins leysis.';
+      return 'Hækkunin er ΔTb = i · Kb · m. Bættu henni við suðumark hreins leysis.';
     case 'frostmark':
-      return 'ΔTf = i · Kf · m. Dragðu lækkunina frá frostmarki hreins leysis.';
+      return 'Lækkunin er ΔTf = i · Kf · m. Dragðu hana frá frostmarki hreins leysis.';
     case 'osmosa':
       return 'Π = M · R · T, með T í kelvin.';
   }
@@ -179,6 +234,7 @@ export function asked(item: LausnirItem): Asked {
   const base = {
     id: item.id,
     setting: item.setting,
+    given: givenFor(item),
     question: item.question,
     source: item.source,
     working: working(item),
@@ -188,7 +244,7 @@ export function asked(item: LausnirItem): Asked {
     ...base,
     kind: 'tala',
     unit: item.unit,
-    answer: sig3(numericAnswer(item)),
+    answer: printedAnswer(item),
     isRight: (value) => isRight(item, value),
     slip: (value) => numberSlip(item, value),
     method: methodOf(item),
@@ -213,33 +269,20 @@ function Kanna() {
   return (
     <section
       aria-labelledby="lausnir-kanna"
-      className="space-y-3 rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 phone:p-3"
+      className="space-y-3 rounded-xl border-2 border-warm-200 p-4 phone:p-3"
     >
-      <h2 id="lausnir-kanna" className="text-lg font-bold text-teal-800">
-        Kannaðu: efni leyst í vatni
+      <h2 id="lausnir-kanna" className={HEADING}>
+        Prófaðu: efni leyst í vatni
       </h2>
-      <fieldset>
-        <legend className="mb-1 text-sm font-semibold text-teal-900">Uppleyst efni</legend>
-        <div className="flex flex-wrap gap-2">
-          {KANNA_SOLUTES.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => setSolute(s.id)}
-              aria-pressed={s.id === solute}
-              className={`rounded-lg border-2 px-3 py-1.5 text-sm pointer-coarse:min-h-11 ${
-                s.id === solute
-                  ? 'border-teal-700 bg-teal-700 text-white'
-                  : 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100'
-              }`}
-            >
-              {s.name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <Segments
+        label="Uppleyst efni"
+        options={KANNA_SOLUTES.map(({ id, name }) => ({ value: id, text: name }))}
+        value={solute}
+        onChoose={setSolute}
+        stacked
+      />
       <div>
-        <label htmlFor="lausnir-m" className="block text-sm font-semibold text-teal-900">
+        <label htmlFor="lausnir-m" className="block text-sm font-semibold text-warm-700">
           Mólalstyrkur: {printDecimal(m, 1)} m
         </label>
         <input
@@ -251,7 +294,7 @@ function Kanna() {
           value={m}
           onChange={(e) => setM(Number(e.target.value))}
           aria-valuetext={`${printDecimal(m, 1)} m`}
-          className="w-full"
+          className="w-full accent-kvenno-orange pointer-coarse:h-11"
         />
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
@@ -260,13 +303,17 @@ function Kanna() {
         <strong>{printDecimal(fp, 2)} °C</strong>.
       </p>
       <p className="text-sm text-warm-700">
-        Berðu saman súkrósa og NaCl við sama mólalstyrk: NaCl gefur tvær agnir á hverja
-        formúlueiningu og breytir báðum mörkunum tvöfalt meira. Frostmarkið færist meira en
-        suðumarkið, því Kf vatns er stærri en Kb.
+        Berðu saman súkrósa og NaCl við sama mólalstyrk. NaCl gefur tvær agnir á hverja
+        formúlueiningu og breytir suðumarki og frostmarki tvöfalt meira. Frostmarkið færist meira en
+        suðumarkið, því að Kf vatns er stærri en Kb.
       </p>
     </section>
   );
 }
+
+const HEADING = 'text-lg font-bold text-warm-800';
+const FORMULA =
+  'rounded-lg border border-warm-200 bg-warm-50 px-2 py-1.5 text-center font-mono text-warm-900';
 
 /**
  * The section's own pages and items, on the practice screen every `Æfing` of this game
@@ -280,68 +327,82 @@ export function LausnirScreen(screen: PracticeScreenProps) {
       items={ITEMS}
       summary="Gufunarþrýstingur, suðumark, frostmark og osmósuþrýstingur lausnar fara öll eftir fjölda uppleystra agna, ekki gerð þeirra."
     >
-      <section
-        aria-labelledby="lausnir-agnir"
-        className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-      >
-        <h2 id="lausnir-agnir" className="text-lg font-bold text-blue-800">
+      <section aria-labelledby="lausnir-agnir" className="space-y-2 text-sm text-warm-700">
+        <h2 id="lausnir-agnir" className={HEADING}>
           Fjöldi agna ræður
         </h2>
-        <p className="text-sm text-blue-900">
+        <p>
           <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda uppleystra agna í
-          tilteknu magni leysis, ekki af gerð þeirra. Þeir eru lækkun gufunarþrýstings, hækkun
-          suðumarks, lækkun frostmarks og osmósuþrýstingur.
+          tilteknu magni leysis, ekki af gerð þeirra. Þeir eru fjórir: lækkun gufunarþrýstings,
+          hækkun suðumarks, lækkun frostmarks og osmósuþrýstingur.
         </p>
-        <p className="text-sm text-blue-900">
-          Styrkurinn er oftast <strong>mólalstyrkur</strong>, m: mól uppleysts efnis í hverju
-          kílógrammi leysis. Rafkleyfi gefur fleiri agnir en formúlueiningarnar:{' '}
-          <strong>van &apos;t Hoff-stuðullinn</strong>, i, er 1 fyrir súkrósa, 2 fyrir NaCl og 3
-          fyrir CaCl₂ við fullkomna sundrun.
+        <p>
+          Styrkurinn er oftast gefinn sem <strong>mólalstyrkur</strong>, m, sem er fjöldi móla af
+          uppleystu efni í hverju kílógrammi leysis. Eining hans er mól/kg og hún er líka skrifuð m:
+          0,5 m lausn hefur 0,5 mól í hverju kg af leysi.
+        </p>
+        <p>
+          <strong>Rafkleyfi</strong> er efni sem klofnar í jónir þegar það leysist upp, og gefur því
+          fleiri agnir en eina. <strong>van &apos;t Hoff-stuðullinn</strong>, i, segir hve margar
+          agnir hver eining efnisins gefur: 1 fyrir súkrósa, sem klofnar ekki, 2 fyrir NaCl (Na⁺ og
+          Cl⁻) og 3 fyrir CaCl₂ (Ca²⁺ og tvær Cl⁻) ef efnið klofnar að fullu.
+        </p>
+        <InfoBox kind="watch">
+          Táknin eru lík. Hér er m mólalstyrkur (mól í hverju kg af leysi) en ekki massi, og M er
+          mólstyrkur (mól í hverjum lítra lausnar).
+        </InfoBox>
+      </section>
+
+      <section aria-labelledby="lausnir-raoult" className="space-y-2 text-sm text-warm-700">
+        <h2 id="lausnir-raoult" className={HEADING}>
+          Gufunarþrýstingur og lögmál Raoults
+        </h2>
+        <p>
+          <strong>Órokgjarnt</strong> efni gufar ekki upp úr lausninni. Þegar það er leyst upp eru
+          færri leysisameindir við yfirborðið. Þá gufa færri upp og gufunarþrýstingurinn lækkar.
+          Lögmál Raoults segir hve mikið:
+        </p>
+        <p className={FORMULA}>P = X(leysis) · P°</p>
+        <p>
+          P er gufunarþrýstingur lausnarinnar, P° gufunarþrýstingur hreins leysis og X(leysis)
+          mólbrot leysisins, það er fjöldi móla af leysi deilt með heildarfjölda móla. Lausn sem
+          fylgir lögmálinu nákvæmlega kallast <strong>kjörlausn</strong>.
         </p>
       </section>
 
-      <section
-        aria-labelledby="lausnir-raoult"
-        className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-      >
-        <h2 id="lausnir-raoult" className="text-lg font-bold text-cyan-800">
-          Gufunarþrýstingur og lögmál Raoults
+      <section aria-labelledby="lausnir-mork" className="space-y-2 text-sm text-warm-700">
+        <h2 id="lausnir-mork" className={HEADING}>
+          Suðumark hækkar og frostmark lækkar
         </h2>
-        <p className="text-sm text-cyan-900">
-          Órokgjarnar agnir við yfirborðið hindra leysisameindirnar í að gufa upp, svo
-          gufunarþrýstingurinn lækkar. Lögmál Raoults segir, með X mólbrot leysisins og P°
-          gufunarþrýsting hreins leysis,
+        <p>
+          Þegar gufunarþrýstingurinn er lægri þarf lausnin hærra hitastig til að sjóða, og hún frýs
+          við lægra hitastig en hreinn leysir:
         </p>
-        <p className="text-center font-mono text-cyan-900">P = X(leysis) · P°</p>
-        <p className="text-sm text-cyan-900">
-          Lægri gufunarþrýstingur þýðir að lausnin þarf hærra hitastig til að sjóða, og hún frýs við
-          lægra hitastig:
-        </p>
-        <p className="text-center font-mono text-cyan-900">ΔTb = i · Kb · m</p>
-        <p className="text-center font-mono text-cyan-900">ΔTf = i · Kf · m</p>
-        <p className="text-sm text-cyan-900">
-          Kb og Kf eru fastar leysisins. Fyrir vatn eru þeir {printDecimal(SOLVENTS.vatn.Kb)} og{' '}
-          {printDecimal(SOLVENTS.vatn.Kf)} °C/m.
+        <p className={FORMULA}>ΔTb = i · Kb · m</p>
+        <p className={FORMULA}>ΔTf = i · Kf · m</p>
+        <p>
+          ΔTb er hækkun suðumarksins og ΔTf lækkun frostmarksins. Kb er suðumarkshækkunarfasti
+          leysisins og Kf frostmarkslækkunarfasti hans. Fyrir vatn er Kb ={' '}
+          {printDecimal(SOLVENTS.vatn.Kb)} °C/m og Kf = {printDecimal(SOLVENTS.vatn.Kf)} °C/m.
         </p>
       </section>
 
       <Kanna />
 
-      <section
-        aria-labelledby="lausnir-osmosa"
-        className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-      >
-        <h2 id="lausnir-osmosa" className="text-lg font-bold text-amber-800">
+      <section aria-labelledby="lausnir-osmosa" className="space-y-2 text-sm text-warm-700">
+        <h2 id="lausnir-osmosa" className={HEADING}>
           Osmósa
         </h2>
-        <p className="text-sm text-amber-900">
-          Í <strong>osmósu</strong> flæðir leysir gegnum hálfgegndræpa himnu úr þynnri lausn yfir í
-          þéttari. <strong>Osmósuþrýstingur</strong> er þrýstingurinn sem þarf til að stöðva flæðið:
+        <p>
+          Hálfgegndræp himna hleypir leysinum í gegnum sig en ekki uppleystu ögnunum. Í{' '}
+          <strong>osmósu</strong> flæðir leysir gegnum slíka himnu úr þynnri lausn yfir í þéttari.{' '}
+          <strong>Osmósuþrýstingur</strong>, Π, er þrýstingurinn sem þarf til að stöðva flæðið:
         </p>
-        <p className="text-center font-mono text-amber-900">Π = i · M · R · T</p>
-        <p className="text-sm text-amber-900">
-          með M mólstyrk, R = {printDecimal(R_ATM)} L·atm/(mól·K) og T í kelvin. Blóðkorn í þéttari
-          lausn en sinni eigin missa vatn og skreppa saman; í þynnri lausn bólgna þau.
+        <p className={FORMULA}>Π = i · M · R · T</p>
+        <p>
+          M er mólstyrkur lausnarinnar, R = {printDecimal(R_ATM)} L·atm/(mól·K) og T hitastigið í
+          kelvin. Rauð blóðkorn í þéttari lausn en er innan í þeim missa vatn og skreppa saman. Í
+          þynnri lausn bólgna þau.
         </p>
       </section>
 

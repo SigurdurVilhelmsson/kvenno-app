@@ -20,6 +20,6 @@ describe('Stig 3 challenge names', () => {
 
   it('challenge 7 no longer uses the word "kagala"', () => {
     expect(text(7)).not.toContain('kagala');
-    expect(text(7)).toContain('sem skapar opna formgerð.');
+    expect(text(7)).toContain('opinni grind');
   });
 });

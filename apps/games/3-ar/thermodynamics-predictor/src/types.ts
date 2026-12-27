@@ -8,6 +8,8 @@ export interface Problem {
   scenario: 1 | 2 | 3 | 4;
   difficulty: 'Auðvelt' | 'Miðlungs' | 'Erfitt';
   advancedTask?: string;
+  /** Why ΔS° has its sign, where the equation alone does not say it (`reaction-entropy.ts`). */
+  entropyNote?: string;
   /** The advanced task is worked and graded in ΔG° og K, and the box says so. */
   inGibbsK?: true;
 }

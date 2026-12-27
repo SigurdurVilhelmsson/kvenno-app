@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { InfoBox, SectionBar } from '@shared/components';
 import { printDecimal, revealSpan, useArmedAfter, useIsWide } from '@shared/utils';
 
 import { formatRounded } from '../utils/format';
@@ -31,9 +31,9 @@ const DEMO = { deltaH: -100, deltaS: -200 } as const;
 const START_T = 298;
 
 const OUTCOME = {
-  spontaneous: { word: 'Sjálfgengt', sign: 'ΔG < 0' },
-  equilibrium: { word: 'Jafnvægi', sign: 'ΔG ≈ 0' },
-  'non-spontaneous': { word: 'Ekki sjálfgengt', sign: 'ΔG > 0' },
+  spontaneous: { word: 'Sjálfgengt', sign: 'ΔG° < 0' },
+  equilibrium: { word: 'Jafnvægi', sign: 'ΔG° ≈ 0' },
+  'non-spontaneous': { word: 'Ekki sjálfgengt', sign: 'ΔG° > 0' },
 } as const;
 
 export function KonnunScreen({ onStart, onBack }: Props) {
@@ -93,14 +93,14 @@ export function KonnunScreen({ onStart, onBack }: Props) {
         <div className="text-xl font-bold text-warm-900 phone:text-lg">
           {printDecimal(DEMO.deltaH)} kJ/mól
         </div>
-        <div className="mt-1 text-xs text-warm-700">Losun varma → styður sjálfgengi</div>
+        <div className="mt-1 text-xs text-warm-700">Losar varma: stuðlar að sjálfgengi</div>
       </div>
       <div className="min-w-0 rounded-lg border border-violet-200 bg-violet-50 p-3 phone:p-2">
         <div className="text-xs font-semibold text-warm-700">ΔS° (óreiðubreyting)</div>
         <div className="text-xl font-bold text-warm-900 phone:text-lg">
           {printDecimal(DEMO.deltaS)} J/(mól·K)
         </div>
-        <div className="mt-1 text-xs text-warm-700">Minni óreiða → andmælir</div>
+        <div className="mt-1 text-xs text-warm-700">Óreiða minnkar: vinnur gegn því</div>
       </div>
     </div>
   );
@@ -108,7 +108,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
   const slider = (
     <div className="rounded-xl border-2 border-warm-200 bg-white p-4 phone:p-3">
       <label htmlFor="thermo-discover-temp" className="mb-2 block font-semibold phone:mb-1">
-        🌡️ Hitastig: {temperature} K ({printDecimal(temperature - 273)}°C)
+        🌡️ Hitastig: {temperature} K ({printDecimal(temperature - 273)} °C)
       </label>
       <input
         ref={sliderRef}
@@ -119,7 +119,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
         value={temperature}
         onChange={(e) => move(parseInt(e.target.value, 10))}
         className="w-full"
-        aria-valuetext={`${temperature} Kelvin`}
+        aria-valuetext={`${temperature} kelvin`}
       />
       <div className="mt-1 flex justify-between text-xs text-warm-600">
         <span>200 K</span>
@@ -144,7 +144,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
         </span>
       </div>
       <div className="mt-1 text-sm" data-konnun-outcome>
-        <strong>{OUTCOME[outcome].word}</strong> — {OUTCOME[outcome].sign}
+        <strong>{OUTCOME[outcome].word}</strong>: {OUTCOME[outcome].sign}
       </div>
     </div>
   );
@@ -155,25 +155,30 @@ export function KonnunScreen({ onStart, onBack }: Props) {
     </div>
   );
 
-  const seen = (
-    <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
-      <h3 className="mb-2 font-bold text-blue-900">Hvað sést?</h3>
-      <ul className="list-inside list-disc space-y-2 text-sm text-blue-900 phone:space-y-1.5">
+  // Only once the student has been past the turning point: until then it is what they look for.
+  const seen = crossed && (
+    <InfoBox heading="Hvað sést?" level={3}>
+      <ul className="list-outside list-disc space-y-2 pl-5 text-sm phone:space-y-1.5">
         <li>
-          Við lágt hitastig vinnur <strong>ΔH</strong> og hvarfið er <strong>sjálfgengt</strong> (ΔG
-          &lt; 0).
+          ΔH° er −100 kJ/mól við öll hitastig. Liðurinn −TΔS° er plústala hér, af því að ΔS° er
+          mínustala, og hann stækkar með hitastiginu.
         </li>
         <li>
-          Þegar T vex, vex <strong>TΔS</strong>-liðurinn. Þar sem ΔS er neikvætt, þýðir það stórt
-          jákvætt tillag til ΔG.
+          Við lágt hitastig vegur ΔH° þyngra. Þá er ΔG° neikvætt og hvarfið{' '}
+          <strong>sjálfgengt</strong>.
         </li>
         <li>
-          Við <strong>umbreytingarhitastig T = ΔH/ΔS ≈ {formatRounded(crossover, 0)} K</strong>{' '}
-          verða liðurnir jafnir og hvarfið nær jafnvægi.
+          Við {formatRounded(crossover, 0)} K eru liðirnir jafn stórir og ΔG° = 0. Það er{' '}
+          <strong>umbreytingarhitastigið</strong>:{' '}
+          <span className="whitespace-nowrap">T = ΔH° / ΔS°</span> ={' '}
+          <span className="whitespace-nowrap">−100 ÷ (−0,2)</span> ={' '}
+          <span className="whitespace-nowrap">{formatRounded(crossover, 0)} K</span>.
         </li>
-        <li>Ofan við umbreytingarhitastigið verður hvarfið ekki sjálfgengt.</li>
+        <li>
+          Við hærra hitastig vegur −TΔS° þyngra og hvarfið er <strong>ekki sjálfgengt</strong>.
+        </li>
       </ul>
-    </div>
+    </InfoBox>
   );
 
   const foot = crossed ? (
@@ -197,11 +202,11 @@ export function KonnunScreen({ onStart, onBack }: Props) {
 
       <div className="space-y-4 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
         <h2 className="text-xl font-bold text-warm-900 phone:text-lg">
-          Hvernig hitastig hefur áhrif á ΔG
+          Hvernig breytist ΔG° með hitastigi?
         </h2>
         <p className="text-warm-700 phone:text-sm">
-          Hér er dæmi um efnahvarf sem losar varma (ΔH = −100 kJ/mól) en óreiða minnkar (ΔS = −200
-          J/(mól·K)). Dragðu hitastigs-sleðann og sjáðu hvernig ΔG breytist.
+          Hvarfið hér losar varma en óreiða þess minnkar, svo liðirnir tveir toga hvor í sína átt.
+          Hringurinn (°) merkir staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M.
         </p>
 
         {/* On a laptop the slider sits beside what it drives, and the way on under the ΔG°

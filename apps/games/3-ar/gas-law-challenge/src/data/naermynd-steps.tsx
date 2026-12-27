@@ -46,7 +46,7 @@ export const PREDICTION = {
   from: T0,
   to: T_HEATED,
   caption: `Sami strokkur fyrir og eftir hitun. Hver hringur er ${formatDecimal(MOL_PER_PARTICLE, 3)} mól.`,
-  explanation: `Rúmmál gass við fastan þrýsting er í beinu hlutfalli við hitastigið í kelvinum, ekki í °C. Í kelvinum fór hitastigið úr ${kelvin(T0)} K í ${kelvin(T_HEATED)} K, sem er ${formatDecimal(growth, 0)} % hækkun, og rúmmálið jókst jafnmikið, úr ${litres(before.V)} L í ${litres(heated.V)} L. Til að tvöfalda rúmmálið þarf ${kelvin(2 * T0)} K. Senurnar á eftir sýna hvað sameindirnar gera, eitt lögmál í einu.`,
+  explanation: `Rúmmál gass við fastan þrýsting er í beinu hlutfalli við hitastigið í kelvinum, ekki í °C. Í kelvinum fór hitastigið úr ${kelvin(T0)} K í ${kelvin(T_HEATED)} K, sem er ${formatDecimal(growth, 0)} % hækkun, og rúmmálið jókst jafnmikið, úr ${litres(before.V)} L í ${litres(heated.V)} L. Til að tvöfalda rúmmálið þarf ${kelvin(2 * T0)} K. Skrefin fjögur á eftir sýna hvað sameindirnar gera, eitt lögmál í hverju.`,
 };
 
 export const STEPS: Step[] = [
@@ -79,8 +79,8 @@ export const STEPS: Step[] = [
         <p>
           Stimpillinn er laus og lóðið ofan á honum heldur þrýstingnum í 1,00 atm. Þegar gasið
           hitnar hreyfast agnirnar hraðar og rekast oftar og fastar á stimpilinn, svo hann lyftist
-          þar til árekstrarnir dreifast nóg til að þrýstingurinn sé aftur sá sami. Í nýju stöðunni
-          eru árekstrarnir færri á sekúndu en hver þeirra fastari, og margfeldið er aftur 1,00.
+          þar til árekstrunum hefur fækkað nóg og þrýstingurinn er aftur sá sami. Í nýju stöðunni
+          eru árekstrarnir færri á sekúndu en í upphafi, en hver þeirra er fastari.
         </p>
         <p>
           Línuritið sýnir rúmmálið á móti hitastiginu í °C. Framlengd hittir línan V = 0 við
@@ -102,9 +102,10 @@ export const STEPS: Step[] = [
           fastar á hann, og þrýstingurinn hækkar.
         </p>
         <p>
-          Súlurnar sýna hvort tveggja: árekstrum fjölgar eins og √T og hvert högg verður fastara
-          eins og √T, svo þrýstingurinn fylgir T í kelvinum. Þess vegna getur lokaður kútur sprungið
-          í eldi.
+          Súlurnar sýna hvort tveggja. Hraði agnanna er í beinu hlutfalli við √T. Ef T tvöfaldast,
+          úr {kelvin(T0)} K í {kelvin(2 * T0)} K, verða árekstrarnir √2 sinnum fleiri og hver þeirra
+          √2 sinnum fastari (√2 ≈ {formatDecimal(Math.SQRT2, 2)}). Þrýstingurinn verður því √2 · √2
+          = 2 sinnum hærri. Þess vegna getur lokaður kútur sprungið í eldi.
         </p>
       </>
     ),

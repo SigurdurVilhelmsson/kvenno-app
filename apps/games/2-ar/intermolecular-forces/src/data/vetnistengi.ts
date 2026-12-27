@@ -240,11 +240,11 @@ export const VETNISTENGI_INTRO = {
     },
     {
       name: 'Atóm sem tekur við',
-      text: 'Í hinni sameindinni er N-, O- eða F-atóm með stakt rafeindapar.',
+      text: 'Í hinni sameindinni er N-, O- eða F-atóm með stakt rafeindapar. Ekkert atóm flyst á milli.',
     },
   ],
   drawing:
-    'Í hverju dæmi eru tvær sameindir teiknaðar. Strikin eru samgild tengi og CH₃ er kolefnisatóm með þremur vetnisatómum. Merktu atómin tvö sem vetnistengi verkar á milli, eða veldu að ekkert vetnistengi myndist.',
+    'Í hverju dæmi eru tvær sameindir teiknaðar. Strikin eru samgild tengi og CH₃ er kolefnisatóm með þremur vetnisatómum. Teikningin sýnir ekki lögun sameindanna. Merktu atómin tvö sem vetnistengi verkar á milli, eða veldu að ekkert vetnistengi myndist.',
 };
 
 /** Said after a first wrong try: what is wrong with the two atoms marked, never where to look. */
@@ -268,6 +268,6 @@ export const SLIP_TEXT: Record<Slip, string> = {
 export const TURNED = 'Í vökva snúast sameindirnar þannig að þessi tvö atóm ná saman.';
 
 /** Said before the reason when a second wrong try ends an item. */
-export const SHOWN_BOND = 'Strikalínan á myndinni sýnir nú vetnistengið.';
+export const SHOWN_BOND = 'Punktalínan á myndinni sýnir nú vetnistengið.';
 export const NO_BOND = 'Hér myndast ekkert vetnistengi.';
 export const NONE_LABEL = 'Ekkert vetnistengi myndast hér';

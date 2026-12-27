@@ -44,6 +44,7 @@ import {
   GlassGrid,
   GlassKey,
   ProductRuler,
+  RulerKey,
   stateOf,
   stepLabel,
 } from './BotnfallViews';
@@ -182,6 +183,9 @@ function SortPage({ onNext }: { onNext: () => void }) {
           )}
           <div className="mt-1.5">
             <GlassKey />
+            {quantity && (
+              <p className="mt-1 text-center text-xs text-warm-600">{SORT_WORDS.rounded}</p>
+            )}
           </div>
         </div>
       }
@@ -268,6 +272,7 @@ function SearchPage({ onNext }: { onNext: () => void }) {
               cloudy={cloudy ?? SEARCH_STEPS[SEARCH_STEPS.length - 1]}
               named={closed}
             />
+            <RulerKey />
           </div>
         </div>
       }
@@ -321,6 +326,38 @@ function OpeningGlasses({ revealed }: { revealed: boolean }) {
   );
 }
 
+/** The border as it was found, and the new glass: what is asked about stands as a question mark. */
+function LastTable({ revealed }: { revealed: boolean }) {
+  return (
+    <table className="w-full text-center text-sm text-warm-800" data-last-table>
+      <thead>
+        <tr className="text-warm-600">
+          {LAST_WORDS.tableHead.map((head) => (
+            <th key={head} scope="col" className="whitespace-nowrap pb-1 font-semibold">
+              {head}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {LAST_WORDS.rows.map((row, line) => (
+          <tr key={row[0]} className="border-t border-warm-200">
+            {row.map((value, column) => (
+              <td key={column} className="py-1.5 phone:py-1">
+                {line === 1 && column > 0 && !revealed ? (
+                  <strong>?</strong>
+                ) : (
+                  <Sci value={value} unit={column < 2 ? 'M' : undefined} />
+                )}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function BotnfallScreen({
   onComplete,
   onBack,
@@ -360,39 +397,19 @@ export function BotnfallScreen({
         {index === 4 && (
           <PredictionStep
             key="last"
-            setup={
-              <p className="text-sm text-warm-700">
-                <Unbroken text={LAST_WORDS.setup} />
-              </p>
-            }
+            setup={(revealed) => (
+              <>
+                <p className="mb-2 text-sm text-warm-700">{LAST_WORDS.setup}</p>
+                <LastTable revealed={revealed} />
+              </>
+            )}
             question={LAST_WORDS.question}
             options={optionsOf(LAST_WORDS.options)}
             outcome={LAST_WORDS.outcome}
             explanation={LAST_WORDS.explanation}
             onDone={onComplete}
           >
-            <table className="w-full text-center text-sm text-warm-800" data-last-table>
-              <thead>
-                <tr className="text-warm-600">
-                  {LAST_WORDS.tableHead.map((head) => (
-                    <th key={head} scope="col" className="whitespace-nowrap pb-1 font-semibold">
-                      {head}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {LAST_WORDS.rows.map((row) => (
-                  <tr key={row[0]} className="border-t border-warm-200">
-                    {row.map((value, column) => (
-                      <td key={column} className="py-1.5">
-                        <Sci value={value} unit={column < 2 ? 'M' : undefined} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            {null}
           </PredictionStep>
         )}
       </div>

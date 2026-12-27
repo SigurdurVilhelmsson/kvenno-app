@@ -68,7 +68,8 @@ export const SLIP_TEXT: Record<SumSlip, string> = {
 };
 
 /** The way into the sum, for a wrong ΔG° that is none of the mistakes above. */
-export const METHOD_TEXT = 'Breyttu ΔS° í kJ/(mól·K) og settu svo inn í ΔG° = ΔH° − TΔS°.';
+export const METHOD_TEXT =
+  'Margfaldaðu fyrst T og ΔS° og dragðu útkomuna svo frá ΔH°. Gættu að formerkjunum.';
 
 /**
  * A first wrong try whose ΔG° was right: how its sign is read. The rule, not the verdict.

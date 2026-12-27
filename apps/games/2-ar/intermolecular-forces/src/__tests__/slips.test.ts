@@ -31,7 +31,7 @@ describe('a wrong set of forces', () => {
     const lines = forceSlipLines(['london'], new Set(['london', 'dipole', 'hydrogen']));
     expect(lines).toHaveLength(2);
     expect(lines[0]).toMatch(/^Tvískauts-tvískauts kraftar krefjast skautaðrar sameindar/);
-    expect(lines[1]).toMatch(/^Vetnistengi krefjast H sem er tengt beint við F, O eða N/);
+    expect(lines[1]).toMatch(/^Vetnistengi krefjast H sem er bundið beint við N, O eða F/);
   });
 
   it('says that something is missing without naming or counting it', () => {
@@ -50,7 +50,7 @@ describe('a wrong set of forces', () => {
     // HCl: London and dipole forces. Hydrogen bonds ticked alone.
     const lines = forceSlipLines(['london', 'dipole'], new Set(['hydrogen']));
     expect(lines).toEqual([
-      'Vetnistengi krefjast H sem er tengt beint við F, O eða N.',
+      'Vetnistengi krefjast H sem er bundið beint við N, O eða F.',
       'Það vantar líka í svarið.',
     ]);
   });

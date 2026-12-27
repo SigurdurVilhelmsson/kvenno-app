@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { formatScientific } from '@shared/utils';
+
+import App from '../App';
+import { answerOf, formatK } from '../components/GibbsKScreen';
+import { GIBBS_K_PROBLEMS, problemDeltaG, type GibbsKProblem } from '../data/gibbs-k';
+import { formatRounded } from '../utils/format';
 import {
   clockPastGuards,
   entryAlert,
@@ -15,10 +21,6 @@ import {
   stubBrowser,
   verdictGroup,
 } from './play';
-import App from '../App';
-import { answerOf, formatK } from '../components/GibbsKScreen';
-import { GIBBS_K_PROBLEMS, problemDeltaG, type GibbsKProblem } from '../data/gibbs-k';
-import { formatRounded } from '../utils/format';
 
 /**
  * "ΔG° og K", played through the menu as a student would: the teaching page with its slider,
@@ -75,11 +77,17 @@ function answer(container: HTMLElement, value: number) {
   press(container, 'Athuga');
 }
 
+/** K in the form the two fields take, beside its plain form where that is how it is printed. */
+const asTyped = (k: number) => {
+  const power = formatScientific(k, 2);
+  return formatK(k) === power ? power : `${formatK(k)} (${power})`;
+};
+
 /** The answer as the panel prints it once it is out. */
 const printed = (p: GibbsKProblem) =>
   p.kind === 'G-fra-K'
     ? `ΔG° = ${formatRounded(answerOf(p), 1)} kJ/mól`
-    : `${p.symbol} = ${formatK(answerOf(p))}`;
+    : `${p.symbol} = ${asTyped(answerOf(p))}`;
 
 /** The problem's name on screen. */
 const heading = (container: HTMLElement) =>

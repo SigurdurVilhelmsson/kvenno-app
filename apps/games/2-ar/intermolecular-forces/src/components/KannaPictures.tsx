@@ -44,17 +44,17 @@ export function HydrideRow() {
         name: formula,
         value: `${GROUP_14_MASSES[formula]} g/mól`,
       }))}
-      notes={[{ x: 214, y: 11, text: 'Suðumark' }]}
+      notes={[{ x: 210, y: 11, text: 'Suðumark' }]}
     >
       <path
-        d="M20 11 H164 M282 11 H458 M449 5 L458 11 L449 17"
+        d="M20 11 H150 M302 11 H458 M449 5 L458 11 L449 17"
         fill="none"
         stroke="#a8a29e"
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <Unknown x={266} y={11} size={26} />
+      <Unknown x={284} y={11} size={26} />
       {ROW.map(({ name }, i) => (
         <SmallMolecule key={name} name={name} x={60 + i * 120} y={64} scale={2.7} />
       ))}
@@ -99,15 +99,15 @@ export function BondPicture({ revealed }: { revealed: boolean }) {
       height={112}
       label={`Tvær vatnssameindir. Samgilt tengi heldur H við O í annarri þeirra og vetnistengi liggur frá því H-atómi að O í hinni. ${
         revealed
-          ? `Vetnistengið er um ${from} til ${to} % jafn sterkt og samgilda tengið.`
+          ? `Styrkur vetnistengisins er um ${from} til ${to} % af styrk samgilda tengisins.`
           : 'Styrkur vetnistengisins er það sem spurt er um.'
       }`}
       columns={[
-        { at: 160, name: 'Samgilt tengi', value: '100 %' },
+        { at: 160, name: 'Samgilt tengi', value: 'Styrkur 100 %' },
         {
           at: 292,
           name: 'Vetnistengi',
-          value: revealed ? `um ${from} til ${to} %` : '? %',
+          value: revealed ? `Um ${from} til ${to} %` : 'Styrkur ?',
           asked: !revealed,
         },
       ]}

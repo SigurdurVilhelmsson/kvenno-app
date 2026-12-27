@@ -59,9 +59,13 @@ describe('crossoverTemperature', () => {
 
 /** The note that names the umbreytingarhitastig, under the problem or the graph. */
 const NOTE = /^🎯 Umbreytingarhitastig:/;
+/** The line that places the temperature against it, once the answer is out. */
+const PLACE = / K er (undir|yfir|við) umbreytingarhitastigi/;
+/** The purple point's entry in the graph's key. */
+const KEY = 'Umbreytingarhitastig: ΔG° = 0';
 
 describe('the crossover on screen', () => {
-  it('every "ΔG = 0" point on the graph lies on the problem’s own line', () => {
+  it('every "ΔG° = 0" point on the graph lies on the problem’s own line', () => {
     for (const { problem } of ALL_PROBLEMS) {
       drawn.length = 0;
       openProblem(problem.id);
@@ -70,7 +74,7 @@ describe('the crossover on screen', () => {
         const deltaG = calculateDeltaG(problem.deltaH, problem.deltaS, line.x);
         expect(Math.abs(deltaG), `id ${problem.id}: T_cross at ${line.x} K`).toBeLessThan(1e-9);
       }
-      for (const marker of (graph.markers ?? []).filter((m) => m.label === 'ΔG = 0')) {
+      for (const marker of (graph.markers ?? []).filter((m) => m.y === 0)) {
         const deltaG = calculateDeltaG(problem.deltaH, problem.deltaS, marker.x);
         expect(Math.abs(deltaG - marker.y), `id ${problem.id}: marker`).toBeLessThan(1e-9);
       }
@@ -85,12 +89,13 @@ describe('the crossover on screen', () => {
     for (const { problem } of oneSigned) {
       const { container } = openProblem(problem.id);
       // Neither the note before the answer nor, once it is out, the line that places the
-      // temperature against it. The graph's key, which explains the purple point in general,
-      // stays.
+      // temperature against it.
       expect(within(container).queryByText(NOTE), `id ${problem.id}`).toBeNull();
       answerRight(container);
       expect(within(container).queryByText(NOTE), `id ${problem.id}`).toBeNull();
-      expect(within(container).queryByText(/^📍/), `id ${problem.id}`).toBeNull();
+      expect(container.textContent, `id ${problem.id}`).not.toMatch(PLACE);
+      // The key names the purple point only where one is drawn.
+      expect(container.textContent, `id ${problem.id}`).not.toContain(KEY);
       cleanup();
     }
   });
@@ -101,16 +106,16 @@ describe('the crossover on screen', () => {
     expect(within(container).getByText(NOTE)).toBeTruthy();
     expect(container.textContent).toContain('461 K');
     answerRight(container);
-    expect(within(container).getByText(/^📍/).textContent).toBe(
-      '📍 500 K er yfir umbreytingarhitastiginu'
-    );
+    expect(container.textContent).toContain('500 K er yfir umbreytingarhitastiginu');
+    expect(container.textContent).toMatch(PLACE);
+    expect(container.textContent).toContain(KEY);
   });
 
   it('says undir, yfir or við with the case each takes', () => {
     const haber = ALL_PROBLEMS.find(({ problem }) => problem.id === 11)!.problem;
     const place = (temperature: number) => {
       const { container } = render(<CrossoverPlace problem={haber} temperature={temperature} />);
-      const text = container.textContent!.replace(/^📍 .* K er /, '');
+      const text = container.textContent!.replace(/^.* K er /, '');
       cleanup();
       return text;
     };
@@ -122,10 +127,10 @@ describe('the crossover on screen', () => {
   });
 
   it('marks it on the graph as a T, with no English word under the letter', () => {
-    // The key under the graph names the dashed line: `Umbreytingarhitastig (ΔG° = 0)`.
+    // The key under the graph names the point the dashed line runs to.
     const { container } = openProblem(11);
     expect(drawn.at(-1)!.verticalLines?.map((line) => line.label)).toEqual(['T = 461 K']);
-    expect(container.textContent).toContain('Umbreytingarhitastig (ΔG° = 0)');
+    expect(container.textContent).toContain(KEY);
     expect(container.querySelector('sub')).toBeNull();
   });
 });

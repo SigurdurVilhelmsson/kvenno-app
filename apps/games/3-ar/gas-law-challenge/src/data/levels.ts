@@ -17,21 +17,22 @@ export const LEVELS: {
     icon: '🎈',
     title: 'Stig 1: Kjörgaslögmálið',
     subtitle: 'PV = nRT',
-    description: 'Lærðu miðlögmálið og allar fjórar breyturnar.',
+    description: 'Þrjár stærðir af fjórum eru gefnar. Þú finnur þá fjórðu.',
   },
   {
     level: 2,
     icon: '🔧',
     title: 'Stig 2: Sérstök tilvik',
-    subtitle: 'Boyle / Charles / Gay-Lussac',
-    description: 'Sjáðu hvað gerist þegar ein breyta er föst.',
+    subtitle: 'Lögmál Boyles, Charles og Gay-Lussac',
+    description: 'Tvær stærðir eru fastar. Þú velur fyrst lögmálið sem á við og reiknar svo.',
   },
   {
     level: 3,
     icon: '⚖️',
     title: 'Stig 3: Samanburður',
-    subtitle: 'Sameinað + Avogadro',
-    description: 'Beittu mörgum lögmálum saman.',
+    subtitle: 'Sameinaða gaslögmálið og lögmál Avogadros',
+    description:
+      'Fleiri stærðir breytast í einu eða gasi er bætt við. Þú velur fyrst lögmálið og reiknar svo.',
   },
 ];
 

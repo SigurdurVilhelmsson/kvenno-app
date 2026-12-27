@@ -186,6 +186,9 @@ function Gauge({ p }: { p: number }) {
           </g>
         );
       })}
+      <text x={cx} y={cy - 15} textAnchor="middle" fontSize="7" fill="#475569">
+        atm
+      </text>
       <line
         x1={cx}
         y1={cy}
@@ -205,13 +208,13 @@ function KineticBars({ state }: { state: GasState }) {
   const k = kinetic(state);
   const rows = [
     { key: 'hits', label: 'Árekstrar á stimpilinn á sekúndu', value: k.hits },
-    { key: 'push', label: 'Högg hvers áreksturs', value: k.push },
-    { key: 'p', label: 'Þrýstingur (margfeldið)', value: k.pressureRatio },
+    { key: 'push', label: 'Hve fastur hver árekstur er', value: k.push },
+    { key: 'p', label: 'Þrýstingur, margfeldi hinna tveggja', value: k.pressureRatio },
   ];
   const max = 2.5;
   return (
     <div className="rounded-xl border border-warm-200 p-3">
-      <div className="mb-2 text-sm font-semibold text-warm-700">Miðað við upphafsstöðuna</div>
+      <div className="mb-2 text-sm font-semibold text-warm-700">Breyting frá upphafsstöðunni</div>
       <div className="space-y-2">
         {rows.map((r) => (
           <div key={r.key} className={r.key === 'p' ? 'border-t border-warm-200 pt-2' : ''}>
@@ -223,7 +226,7 @@ function KineticBars({ state }: { state: GasState }) {
             </div>
             <div className="relative mt-0.5 h-2.5 rounded bg-warm-100">
               <div
-                className="absolute inset-y-0 w-px bg-warm-500"
+                className="absolute -inset-y-0.5 z-10 w-0.5 bg-warm-700"
                 style={{ left: `${100 / max}%` }}
               />
               <div
@@ -235,8 +238,9 @@ function KineticBars({ state }: { state: GasState }) {
         ))}
       </div>
       <p className="mt-2 text-xs text-warm-500">
-        Árekstrum fjölgar með fleiri ögnum, hraðari ögnum og minna rúmmáli; hvert högg verður
-        fastara með hraðanum. Hraðinn fylgir √T.
+        Strikið á hverri súlu er upphafsstaðan, × 1,00: 1,00 mól í 24,6 L við 300 K. Árekstrum
+        fjölgar þegar agnirnar eru fleiri, hraðari eða í minna rúmmáli. Hver árekstur er fastari
+        þegar agnirnar eru hraðari.
       </p>
     </div>
   );
@@ -263,7 +267,21 @@ function AbsoluteZero({ state, compact = false }: { state: GasState; compact?: b
         aria-label={`Bein lína frá alkuli, −273,15 °C og 0 L, upp í ${fmtV(at(max))} L við ${printDecimal(celsius(max), 0)} °C. Gasið er nú við ${printDecimal(celsius(state.T), 0)} °C og ${fmtV(state.V)} L.`}
       >
         <line x1={gx(tMin)} y1={gy(0)} x2={gx(tMax)} y2={gy(0)} stroke="#94a3b8" />
-        <line x1={gx(0)} y1={gy(0)} x2={gx(0)} y2={gy(V_DRAW_MAX)} stroke="#cbd5e1" />
+        <line x1={gx(0)} y1={gy(0)} x2={gx(0)} y2={gy(V_DRAW_MAX)} stroke="#94a3b8" />
+        <text x={gx(0) - 5} y={gy(V_DRAW_MAX) + 4} textAnchor="end" fontSize="9" fill="#475569">
+          V (L)
+        </text>
+        <text x={gx(tMax) + 2} y={gy(0) + 13} textAnchor="end" fontSize="9" fill="#475569">
+          t (°C)
+        </text>
+        {[20, 40].map((v) => (
+          <g key={v}>
+            <line x1={gx(0) - 3} y1={gy(v)} x2={gx(0) + 3} y2={gy(v)} stroke="#94a3b8" />
+            <text x={gx(0) + 6} y={gy(v) + 3} fontSize="8" fill="#475569">
+              {v}
+            </text>
+          </g>
+        ))}
         <line
           x1={gx(zero)}
           y1={gy(0)}
@@ -291,7 +309,8 @@ function AbsoluteZero({ state, compact = false }: { state: GasState; compact?: b
         <circle cx={gx(celsius(state.T))} cy={gy(state.V)} r="5" fill="#dc2626" />
       </svg>
       <p className="text-xs text-warm-500">
-        Heila línan er það sem sleðinn nær yfir; strikaða línan er framlengingin niður í alkul.
+        Rauði punkturinn er gasið núna. Heila línan nær yfir hitastigin á sleðanum og strikaða línan
+        framlengir hana niður í alkul.
       </p>
     </figure>
   );
@@ -425,9 +444,9 @@ function NaermyndScenes({
       <h3 tabIndex={-1} className="mb-2 text-xl font-bold text-warm-800 phone:text-lg">
         {stepIndex + 1}. {step.title}
       </h3>
-      <div className="mb-3 space-y-1 rounded-xl border border-purple-200 bg-purple-50 p-3 text-center">
+      <div className="mb-3 space-y-1 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
         {step.equations.map((e) => (
-          <p key={e} className="font-mono text-sm text-purple-900 sm:text-base">
+          <p key={e} className="font-mono text-sm text-warm-900 sm:text-base">
             {e}
           </p>
         ))}
@@ -447,19 +466,19 @@ function NaermyndScenes({
         fit={wide ? 'max-h-[min(20rem,max(15rem,calc(100dvh-22rem)))]' : undefined}
       />
       <p className="mt-1 text-xs text-warm-500">
-        Hver hringur er {formatDecimal(MOL_PER_PARTICLE, 3)} mól, um 3,0 × 10²² sameindir, námundað.
-        Í raun eru sameindirnar óteljandi og ósýnilegar; tölurnar eru réttar.
+        Hver hringur stendur fyrir {formatDecimal(MOL_PER_PARTICLE, 3)} mól, um 3,0 × 10²²
+        sameindir. Tölurnar á skjánum eru reiknaðar með PV = nRT, ekki taldar af myndinni.
       </p>
     </div>
   );
 
   const controlCard = (
-    <div className="rounded-xl border-2 border-purple-200 bg-purple-50 p-3">
+    <div className="rounded-xl border-2 border-warm-300 bg-warm-50 p-3">
       <label
         htmlFor="gas-naermynd-control"
-        className="mb-1 block text-sm font-semibold text-purple-900"
+        className="mb-1 block text-sm font-semibold text-warm-900"
       >
-        {step.action}: {controlText}
+        {step.action}: <span className="whitespace-nowrap">{controlText}</span>
       </label>
       <input
         id="gas-naermynd-control"
@@ -470,7 +489,7 @@ function NaermyndScenes({
         value={x}
         onChange={(e) => setValues((v) => ({ ...v, [step.kind]: Number(e.target.value) }))}
         aria-valuetext={controlText}
-        className="w-full"
+        className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
       />
     </div>
   );
@@ -488,7 +507,7 @@ function NaermyndScenes({
             >
               {readout(v, state)}
               {fixed.includes(v) && (
-                <span className="ml-1 text-xs font-normal text-warm-500">fast</span>
+                <span className="ml-1.5 text-xs font-normal text-warm-500">breytist ekki</span>
               )}
             </dd>
           </div>
