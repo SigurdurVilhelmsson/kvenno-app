@@ -131,7 +131,7 @@ describe('each screen opens at its top', () => {
     fakeFade();
     render(<App />);
     const total = getQuestionsForLevel(3).length;
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
     settle();
     for (let i = 0; i < total; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Sleppa' }));
@@ -146,7 +146,7 @@ describe('each screen opens at its top', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
     expect(screen.getByLabelText(`1 af ${total}`)).toBeTruthy();
     expect(document.activeElement?.tagName).toBe('H1');
-    expect(document.activeElement?.textContent).toBe('Stig 3: Samanburður');
+    expect(document.activeElement?.textContent).toBe('Stig 3: Fleiri lögmál');
   });
 
   it('in the law step, moves focus to the law verdict, back to the laws, then to the answer card', async () => {

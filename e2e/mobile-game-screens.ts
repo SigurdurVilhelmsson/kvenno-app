@@ -13408,7 +13408,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — æfingu lokið',
       steps: [
-        { clickRole: ['button', 'Stig 3: Samanburður'] },
+        { clickRole: ['button', 'Stig 3: Fleiri lögmál'] },
         {
           wait: 400,
         },
@@ -13501,7 +13501,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Valmynd með árangri',
       steps: [
-        { clickRole: ['button', 'Stig 3: Samanburður'] },
+        { clickRole: ['button', 'Stig 3: Fleiri lögmál'] },
         {
           wait: 400,
         },
@@ -13645,7 +13645,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — lausnarskref með vísbendingum og lausn',
       steps: [
-        { clickRole: ['button', 'Stig 3: Samanburður'] },
+        { clickRole: ['button', 'Stig 3: Fleiri lögmál'] },
         {
           wait: 400,
         },
@@ -13706,7 +13706,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — lausnarskref',
       steps: [
-        { clickRole: ['button', 'Stig 3: Samanburður'] },
+        { clickRole: ['button', 'Stig 3: Fleiri lögmál'] },
         {
           wait: 400,
         },
@@ -15989,7 +15989,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — ekki stuðpúði',
       steps: [
-        { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
+        { clickRole: ['button', 'Stig 1: Hugmyndin'] },
         { wait: 400 },
         // The first task opens with six of the acid and two of the base.
         { clickRole: ['button', 'Fjarlægja basasameind'] },
@@ -16000,7 +16000,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — markmiði náð og stuðpúðinn prófaður',
       steps: [
-        { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
+        { clickRole: ['button', 'Stig 1: Hugmyndin'] },
         { wait: 400 },
         ...bufferBase(4),
         { clickRole: ['button', 'Sterk sýra: + 0,01 mól'] },
@@ -16010,7 +16010,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 1 — niðurstaða',
       steps: [
-        { clickRole: ['button', 'Stig 1: Hugmyndafræði'] },
+        { clickRole: ['button', 'Stig 1: Hugmyndin'] },
         { wait: 400 },
         // Base molecules to add or take away from what each task opens with.
         ...[4, 4, -2, -4, 3, 3].flatMap((change): ScreenStep[] => [
@@ -16222,7 +16222,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 1 — blandan',
-      steps: [{ clickRole: ['button', 'Stig 1: Hugmyndafræði'] }, { wait: 400 }],
+      steps: [{ clickRole: ['button', 'Stig 1: Hugmyndin'] }, { wait: 400 }],
       loop: {
         // The task's own sentence: three tasks share a heading (the acetate pair).
         prompt: { css: '[data-item-start] + p' },

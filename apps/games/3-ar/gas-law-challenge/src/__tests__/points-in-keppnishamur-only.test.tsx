@@ -83,7 +83,7 @@ describe('Æfingahamur', () => {
     const level3 = getQuestionsForLevel(3);
     expect(level3).toHaveLength(4);
 
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
     settle();
     expect(screen.getByLabelText('1 af 4')).toBeTruthy();
 
@@ -119,7 +119,7 @@ describe('Æfingahamur', () => {
     // The round ends in the shared result screen, and is recorded as that opens.
     expect(JSON.parse(localStorage.getItem(KEY) ?? '{}').practice).toBeUndefined();
     next();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stig 3: Samanburður');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stig 3: Fleiri lögmál');
     expect(screen.getByText('2 af 4 rétt')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Næsta' })).toBeNull();
     expect(container.textContent).not.toMatch(SCORE_TEXT);
@@ -127,7 +127,7 @@ describe('Æfingahamur', () => {
     // The menu shows the round, not points.
     fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
     settle(1000);
-    expect(screen.getByRole('button', { name: /Stig 3: Samanburður/ }).textContent).toContain(
+    expect(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }).textContent).toContain(
       '✓ 2 af 4 rétt'
     );
     expect(screen.getByText(/1 af 3 stigum/)).toBeTruthy();
@@ -139,7 +139,7 @@ describe('Æfingahamur', () => {
 
   it('plays the level again from the end of a round, from a fresh count', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
     settle();
     for (let i = 0; i < 4; i++) {
       answer('999999');
@@ -164,7 +164,7 @@ describe('Æfingahamur', () => {
   it('keeps the best round, not the last', () => {
     render(<App />);
     const level3 = getQuestionsForLevel(3);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Samanburður/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
     settle();
     answer(answerText(level3[0]));
     next();

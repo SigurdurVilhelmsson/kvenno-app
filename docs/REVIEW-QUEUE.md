@@ -9439,7 +9439,7 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
 
 **Millisameindakraftar (`2-ar/intermolecular-forces`)**, wording drafted by Claude
 
-- [x] **Stig 1's title and its moving panel** (Siggi, 2026-12-26, "Yes, in all three"). The title was
+- [x] **Stig 1's title and its moving panel** (Siggi, 2026-12-26, "Yes, in all three", and 2026-12-27, "Rename both"). The title was
       `Stig 1: Greina IMF tegundir`, with an English abbreviation the game never explained; it is
       `Stig 1: Greina kraftana`. Under the three force cards stood a second panel,
       `Styrkur millisameindakrafta`, that said the same again with an animation. The cards now carry a
@@ -9743,7 +9743,7 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
       `Gas í lokuðu íláti í verksmiðju: P₁ = 3,0 atm, V₁ = 10,0 L og t₁ = 27 °C. Því er þjappað þar til P₂ = 6,0 atm og V₂ = 6,0 L. Hvert er nýja hitastigið í kelvinum?`
 - [ ] **`Fyrir` and `Eftir`.** The givens of a question with two states stand in two cards, with `?` on what is asked, and
       the gas drawn in each under `Gasið er teiknað í strokki með stimpli, hvert sem ílátið er í dæminu.` This replaces the
-      moving particles beside the question, which showed the state before the change only.
+      moving particles beside the question, which showed the state before the change only (Siggi, 2026-12-27: "Replace it").
 - [ ] **The first wrong pick of the ideal gas law** in Stig 2 and 3:
       `Kjörgaslögmálið lýsir gasi í einu ástandi, en hér eru tvö: fyrir og eftir.` The law is still not told.
 - [ ] **The sentence on significant figures** in the worked solutions: `Minnsti fjöldi markverðra stafa í gögnunum er tveir`.
@@ -9761,8 +9761,8 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
       table shows, `Hve nákvæm er hver mæling?` with `Fyrri talan er minnsta skrefið í mælingunni.`
 - [ ] **Magnesíumtilraunin:** `Magnesíum stendur á undan vetni í virkniröð málma, svo það er vetnislosandi málmur.`, and
       `M stendur fyrir mól í hverjum lítra: í 2,0 M saltsýru eru 2,0 mól af H⁺ og 2,0 mól af Cl⁻ í hverjum lítra.`
-- [ ] **Stig 3 is called `Samanburður`**, and nothing in it is compared: it holds the combined gas law and Avogadro's. The name
-      is as it was, since renaming a section is Siggi's to decide.
+- [x] **Stig 3 is `Fleiri lögmál`.** It was `Samanburður`, and nothing in it is compared: it holds the combined gas law and
+      Avogadro's. Siggi, 2026-12-27: "Rename both".
 
 **Jafnvægisfastinn (`3-ar/jafnvaegisfasti`)**, wording drafted by Claude
 
@@ -9927,7 +9927,8 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
 - [ ] **The two practices:** a recipe's test says whose it is, `Þín uppskrift prófuð` or `Uppskriftin í svarinu prófuð`. The
       page before the glasses no longer names Cl⁻, which answered the second glass:
       `Gáðu að því úr hvaða sýru jónin er. Jón sterkrar sýru, eins og NO₃⁻ úr saltpéturssýru, tekur ekki við H⁺.`
-- **Not changed, to be asked with the other names:** `Stig 1: Hugmyndafræði`. The word is mostly used of ideologies.
+- [x] **Stig 1 is `Hugmyndin`.** It was `Hugmyndafræði`, a word mostly used of ideologies. Siggi, 2026-12-27: "Rename it to
+      Hugmyndin".
 
 **pH Títrun (`3-ar/ph-titration`)**, wording drafted by Claude
 
