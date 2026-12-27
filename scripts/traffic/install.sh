@@ -41,7 +41,7 @@ BEFORE="$(sed -nE 's/^[[:space:]]*access_log[[:space:]]+(\/[^[:space:];]+).*/\1/
 BEFORE="${BEFORE:-/var/log/nginx/access.log}"
 
 # A log of the site's own. nginx's ordinary log does not say which site a line is for.
-# The name ends in .log, so nginx's own logrotate rule covers it: 14 days, then deleted.
+# The name ends in .log, so nginx's own logrotate rule covers it.
 if ! grep -qF "$LOG" "$SITE"; then
   echo "📝 Giving kvenno.app a log of its own in $SITE..."
   # Made here, since nginx would make it readable by everyone.

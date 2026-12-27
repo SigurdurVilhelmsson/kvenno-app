@@ -263,18 +263,18 @@ put back if nginx refuses it), reads the visits already in the old log, and star
 `kvenno-traffic.timer`, which updates the report every 15 minutes. `scripts/deploy.sh` does none
 of this, so run `--install` again when something in `scripts/traffic/` changes.
 
-| On the server                                | What it is                                            |
-| -------------------------------------------- | ----------------------------------------------------- |
-| `/var/log/nginx/kvenno.app.access.log`       | The log. nginx's logrotate rule deletes it in 14 days |
-| `/usr/local/lib/kvenno-traffic/`             | The program, `scripts/traffic/kvenno-traffic.py`      |
-| `/var/lib/kvenno-traffic/report.html`        | The report, readable only by the one who installed it |
-| `/var/lib/kvenno-traffic/db/`                | The totals, kept for 500 days                         |
-| `journalctl -u kvenno-traffic` (with `sudo`) | What each run said                                    |
+| On the server                                | What it is                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------- |
+| `/var/log/nginx/kvenno.app.access.log`       | The log. logrotate deletes it after 90 days, as set on the server |
+| `/usr/local/lib/kvenno-traffic/`             | The program, `scripts/traffic/kvenno-traffic.py`                  |
+| `/var/lib/kvenno-traffic/report.html`        | The report, readable only by the one who installed it             |
+| `/var/lib/kvenno-traffic/db/`                | The totals, kept for 500 days                                     |
+| `journalctl -u kvenno-traffic` (with `sudo`) | What each run said                                                |
 
-**No visitor's address is kept beyond the log's 14 days.** Many visitors are students, and
+**No visitor's address is in the report or the totals.** Many visitors are students, and
 GoAccess 1.8.1 (Ubuntu 24.04's) writes full addresses into its database even with
 `--anonymize-ip`. So the program replaces each address before GoAccess sees it, by a stand-in made
-with a random number that is new every day and thrown away with the log.
+with a random number that is new every day and thrown away a few days later.
 `scripts/__tests__/traffic.test.ts` holds it to that. Do not put the report on the web.
 
 **What the numbers do not say:**

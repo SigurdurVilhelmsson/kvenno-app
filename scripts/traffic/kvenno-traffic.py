@@ -5,7 +5,7 @@
 
 Installed by install.sh and run by kvenno-traffic.timer every 15 minutes. Each run reads what is
 new in the log, adds it to the totals kept in DIR/db and writes DIR/report.html. The totals
-outlive the log, which nginx's logrotate deletes after 14 days.
+outlive the log, which logrotate deletes after 90 days on the server.
 
 Two things happen to a line before GoAccess sees it:
 
@@ -14,8 +14,8 @@ Two things happen to a line before GoAccess sees it:
   loads and every scanner that asks for /wp-login.php.
 - The visitor's address is replaced. Many visitors are students, and GoAccess 1.8.1 writes full
   addresses into its database even with --anonymize-ip. The stand-in is made from the address and
-  a random number that is new every day and thrown away with the log. So a visitor is counted
-  once a day, and nobody can be followed from one day to the next or be found afterwards.
+  a random number that is new every day and soon thrown away. So a visitor is counted once a
+  day, and nobody can be followed from one day to the next or be found in the totals afterwards.
 """
 
 import argparse
@@ -34,8 +34,9 @@ import sys
 LOG = "/var/log/nginx/kvenno.app.access.log*"
 STATE = "/var/lib/kvenno-traffic"
 
-# Longer than logrotate keeps the log (14 days), so a day's lines always meet the same number.
-SALT_DAYS = 20
+# A day's number is needed while lines of that day are still being read, and a little longer in
+# case the timer has been stopped.
+SALT_DAYS = 3
 # How long the totals are kept: a school year and a little more, so two autumns can be compared.
 KEEP_DAYS = 500
 
@@ -131,12 +132,17 @@ def count(line, salts, now):
     )
 
 
-def read(pattern):
-    """Every line of the log and the older files logrotate keeps beside it, oldest first."""
-    for name in sorted(glob.glob(pattern), key=os.path.getmtime):
+def read(pattern, since, shared):
+    """The lines of the log and of the older files logrotate keeps beside it, oldest first.
+
+    A file last written before `since` has nothing new. GoAccess itself passes over the lines it
+    has counted in the others.
+    """
+    files = [(os.path.getmtime(name), name) for name in glob.glob(pattern)]
+    for _, name in sorted(file for file in files if file[0] >= since):
         opener = gzip.open if name.endswith(".gz") else open
         with opener(name, "rt", encoding="utf-8", errors="replace") as file:
-            yield from file
+            yield from ours(file) if shared else file
 
 
 def ours(lines):
@@ -174,19 +180,20 @@ def main():
     if os.path.exists(salt_file):
         with open(salt_file) as file:
             salts = json.load(file)
+    report = os.path.join(options.state, "report.html")
+    since = os.path.getmtime(report) - 3600 if os.path.exists(report) else 0
+
+    log = read(options.log, since, options.shared)
+    lines = [counted for line in log if (counted := count(line, salts, now))]
     oldest = (now - datetime.timedelta(days=SALT_DAYS)).date().isoformat()
     salts = {day: salt for day, salt in salts.items() if day >= oldest}
-
-    log = ours(read(options.log)) if options.shared else read(options.log)
-    lines = [counted for line in log if (counted := count(line, salts, now))]
     with open(salt_file + ".new", "w") as file:
         json.dump(salts, file)
     os.replace(salt_file + ".new", salt_file)
     if not lines:
-        print("No visits in the log yet, so there is nothing to report.")
+        print("No visits in the log since the last report.")
         return 0
 
-    report = os.path.join(options.state, "report.html")
     fresh = os.path.join(options.state, "new.html")
     run = subprocess.run(
         [*GOACCESS, f"--db-path={database}", f"--output={fresh}"],

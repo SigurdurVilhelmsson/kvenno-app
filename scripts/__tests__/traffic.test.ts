@@ -186,10 +186,15 @@ describe('what the visitor report keeps of a visitor', () => {
   });
 });
 
+it('throws the random number of an old day away', () => {
+  counted([{ path: '/', day: '01/Nov/2026' }]);
+  expect(readFileSync(join(root, 'state/salts.json'), 'utf8')).toBe('{}');
+});
+
 it('reads the log that nginx writes', () => {
   const read = (file: string) => readFileSync(join(REPO, file), 'utf8');
   const log = /^\s*access_log (\S+);$/m.exec(read('server/nginx-site.conf'))?.[1];
-  // logrotate deletes what matches /var/log/nginx/*.log after 14 days.
+  // logrotate looks after, and in time deletes, what matches /var/log/nginx/*.log.
   expect(log).toMatch(/^\/var\/log\/nginx\/[^/]+\.log$/);
   expect(read('scripts/traffic/install.sh')).toContain(`LOG="${log}"`);
   expect(read('scripts/traffic/kvenno-traffic.py')).toContain(`LOG = "${log}*"`);
