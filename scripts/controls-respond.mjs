@@ -16,10 +16,10 @@
  *
  * **What is not pressed.** A disabled control; the option already chosen (pressing it again
  * changes nothing, rightly), which must say so with `aria-pressed`, `aria-checked`,
- * `aria-selected` or `aria-current`; and the ways out of a screen in LEAVES. A control is
- * pressed on the first screen that has it: the same name under the same heading is one control,
- * whatever numbers it carries. A button the recorded steps pressed last may change nothing when
- * pressed again, as `Athuga` on an entry that is not a number, whose answer stands there already.
+ * `aria-selected` or `aria-current`; the control the recorded steps pressed last, whose answer
+ * stands there already, as `Athuga` on an entry that is not a number; and the ways out of a screen
+ * in LEAVES. A control is pressed on the first recorded screen that has it otherwise: the same
+ * name under the same heading is one control, whatever numbers it carries.
  *
  * A control with a reason to change nothing goes in ALLOWED with that reason.
  *
@@ -180,8 +180,8 @@ function controlsOn(page) {
         (role === 'radio' && said('aria-checked'));
       const option =
         role !== 'switch' && el.matches('[role=radio], [role=checkbox], [aria-pressed], select');
-      // Pressed last on the way here, so its answer is on the screen already.
-      const repeats = !option && role !== 'switch' && el === window.lastPressed;
+      // Pressed last on the way here, so its answer is on the screen already. A switch turns back.
+      const repeats = role !== 'switch' && el === window.lastPressed;
       const shown = el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
       return { index, name, chosen, option, repeats, shown };
     })
@@ -358,6 +358,9 @@ let pressed = 0;
 for (const game of games) {
   const screens = GAME_SCREENS[game];
   const seen = new Set();
+  // The screens take their controls in the recorded order, whichever opens first, so that every
+  // run presses the same control on the same screen.
+  const turns = screens.map(() => Promise.withResolvers());
   let count = 0;
   await pool([...screens.keys()], size, async (at) => {
     const screen = screens[at];
@@ -366,14 +369,17 @@ for (const game of games) {
     try {
       page = await twice(() => open(browser, url, game, screen));
       const heading = await headingOf(page);
+      const controls = await controlsOn(page);
       const fresh = [];
-      for (const control of await controlsOn(page)) {
+      await turns[at - 1]?.promise;
+      for (const control of controls) {
         const key = `${heading}|${control.name.replace(/[\d,]+/g, '#')}`;
-        if (!control.shown || control.chosen || LEAVES.test(control.name) || seen.has(key))
-          continue;
+        const spent = control.chosen || control.repeats || LEAVES.test(control.name);
+        if (!control.shown || spent || seen.has(key)) continue;
         seen.add(key);
         fresh.push(control);
       }
+      turns[at].resolve();
       count += fresh.length;
       // Options first and all on one page, since picking one leaves the others where they are.
       const rest = [];
@@ -383,7 +389,7 @@ for (const game of games) {
         }
       }
       let touched = fresh.some((control) => control.option);
-      for (const { index, name, repeats } of rest) {
+      for (const { index, name } of rest) {
         const short = name.slice(0, 60);
         try {
           const responds = await twice(async () => {
@@ -397,7 +403,7 @@ for (const game of games) {
           if (responds) continue;
           const pixels = await twice(() => pixelsMoved(browser, url, game, screen, index));
           if (args.verbose) console.log(`  ${pixels} px  ${where}: ${short}`);
-          if (pixels >= MIN_PIXELS || repeats || ALLOWED[`${where}: ${name}`]) continue;
+          if (pixels >= MIN_PIXELS || ALLOWED[`${where}: ${name}`]) continue;
           dead.push(`${where}: \`${short}\` (${pixels} pixels)`);
         } catch (error) {
           broken.push(`${where}, ${short}: ${error.message.split('\n')[0]}`);
@@ -406,6 +412,7 @@ for (const game of games) {
     } catch (error) {
       broken.push(`${where}: ${error.message.split('\n')[0]}`);
     } finally {
+      turns[at].resolve();
       await page?.context().close();
     }
   });
