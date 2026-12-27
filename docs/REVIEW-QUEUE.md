@@ -35,8 +35,11 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
     `sudo nginx -t && sudo systemctl reload nginx`.
   - The live file is `/etc/nginx/sites-available/kvenno.app` (Siggi, 2026-10-25), as every doc
     says.
-- [ ] **Visitor report, set up once** (2026-12-27): run `./scripts/traffic.sh --install`. Expect it to
-      ask for the server's sudo password and to open a report in the browser.
+- [x] **Visitor report, set up once** (PR #360): Siggi ran the install on the server 2026-12-27, and
+      the first report was read there the same day.
+- [ ] **Visitor report, counted again without the scraper** (2026-12-27): run
+      `./scripts/traffic.sh --install --recount`. Expect it to ask for the server's sudo password and
+      to open a report in the browser with about 800 visitors in 90 days instead of 1,668.
       `docs/DEPLOYMENT.md`, "Visitor numbers", says what it does.
 - [ ] **Phone smoke test.** On a phone, play one question of a few games, e.g. Stilla efnajöfnur,
       Mólhugtakið and Lögmál Hess.

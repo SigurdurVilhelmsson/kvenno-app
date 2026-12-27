@@ -250,6 +250,7 @@ sends none on a same-origin GET.
 ```bash
 ./scripts/traffic.sh            # Fetch the visitor report and open it
 ./scripts/traffic.sh --install  # Set it up on the server, or update it there (once)
+./scripts/traffic.sh --install --recount  # and make the totals again from the logs
 ```
 
 There is no tracking on the pages: no script, no cookie, nothing sent to another company. The
@@ -261,7 +262,10 @@ browser, and which site sent them (Facebook, Google and so on).
 of its own (one `access_log` line in the site's nginx file, which is tested before nginx reloads and
 put back if nginx refuses it), reads the visits already in the old log, and starts
 `kvenno-traffic.timer`, which updates the report every 15 minutes. `scripts/deploy.sh` does none
-of this, so run `--install` again when something in `scripts/traffic/` changes.
+of this, so run `--install` again when something in `scripts/traffic/` changes, and add `--recount`
+when the change is in what is counted: visits already in the totals stay as they were counted. A
+recount reaches only as far back as the logs do, 90 days, and keeps the totals it replaces in
+`/var/lib/kvenno-traffic/before-recount/`.
 
 | On the server                                | What it is                                                        |
 | -------------------------------------------- | ----------------------------------------------------------------- |
@@ -284,7 +288,9 @@ with a random number that is new every day and thrown away a few days later.
 - **Moving within the front pages or within Íslenskubraut loads nothing**, so only the first page
   opened there is seen. Every game, PDF and recording is a request of its own.
 - **Bots that say they are bots are left out**, and so is every address the site does not have. One
-  that passes itself off as a browser is counted.
+  that passes itself off as a browser is counted, except one that can be told: a scraper that is
+  always the same iPhone of 2019 (`iPhone OS 13_2_3`), about eight visitors a day and half of all
+  visitors in the first report (2026-12-27).
 
 ## Verification
 

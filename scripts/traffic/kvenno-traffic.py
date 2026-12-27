@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The visitor report for kvenno.app: nginx's own log, through GoAccess.
 
-    kvenno-traffic.py [--log PATTERN] [--shared] [--state DIR]
+    kvenno-traffic.py [--log PATTERN] [--shared PATTERN] [--state DIR]
 
 Installed by install.sh and run by kvenno-traffic.timer every 15 minutes. Each run reads what is
 new in the log, adds it to the totals kept in DIR/db and writes DIR/report.html. The totals
@@ -46,12 +46,18 @@ LINE = re.compile(
 )
 SECTION = re.compile(r"^/(efnafraedi|islenskubraut)(/|$)")
 OWN = re.compile(r"^https?://(www\.)?kvenno\.app(/|$)")
-# Programs that say what they are. GoAccess knows many of these but not the newer ones.
+# Programs that say what they are. GoAccess knows many of these but not the newer ones. The last one
+# does not say: a scraper that opens front pages from a new address each time, always as the same
+# iPhone of 2019. It was half of all visitors when the report was set up.
 PROGRAM = re.compile(
     r"bot|crawl|spider|slurp|preview|scan|monitor|externalhit|meta-external|headless|lighthouse"
-    r"|curl|wget|python|java/|go-http|okhttp|axios|node|libwww|httpx",
+    r"|curl|wget|python|java/|go-http|okhttp|axios|node|libwww|httpx"
+    r"|iPhone OS 13_2_3 ",
     re.IGNORECASE,
 )
+# No page of the site is ever shown over plain http, so no browser can come from one. A program that
+# follows the redirect to https says it does.
+REDIRECTED = re.compile(r"^http://(www\.)?kvenno\.app(/|$)")
 
 GOACCESS = [
     "goaccess",
@@ -116,6 +122,8 @@ def count(line, salts, now):
         return None
     if match["agent"] in ("", "-") or PROGRAM.search(match["agent"]):
         return None
+    if REDIRECTED.match(match["referer"]):
+        return None
     where = page(match["path"])
     if where is None:
         return None
@@ -155,7 +163,7 @@ def ours(lines):
     here = set()
     for line in lines:
         match = LINE.match(line)
-        if match and OWN.match(match["referer"]):
+        if match and OWN.match(match["referer"]) and not REDIRECTED.match(match["referer"]):
             here.add((match["ip"], match["agent"]))
     for line in lines:
         match = LINE.match(line)
@@ -167,7 +175,7 @@ def main():
     parser = argparse.ArgumentParser(description="Update the visitor report for kvenno.app.")
     parser.add_argument("--log", default=LOG, help=f"the log files (default {LOG})")
     parser.add_argument("--state", default=STATE, help=f"totals and report (default {STATE})")
-    parser.add_argument("--shared", action="store_true", help="the log holds other sites too")
+    parser.add_argument("--shared", help="older log files that hold other sites too, read first")
     options = parser.parse_args()
 
     os.umask(0o077)
@@ -183,7 +191,8 @@ def main():
     report = os.path.join(options.state, "report.html")
     since = os.path.getmtime(report) - 3600 if os.path.exists(report) else 0
 
-    log = read(options.log, since, options.shared)
+    log = [*read(options.shared, since, True)] if options.shared else []
+    log += read(options.log, since, False)
     lines = [counted for line in log if (counted := count(line, salts, now))]
     oldest = (now - datetime.timedelta(days=SALT_DAYS)).date().isoformat()
     salts = {day: salt for day, salt in salts.items() if day >= oldest}

@@ -6,6 +6,9 @@
 #
 # which copies this folder over and runs this file with sudo. Running it again is safe: it
 # updates the program and the timer and leaves the totals alone.
+#
+#   --recount  make the totals again from the logs, after a change in what is counted. They then
+#              reach only as far back as the logs do, 90 days.
 
 set -euo pipefail
 
@@ -16,6 +19,13 @@ STATE="/var/lib/kvenno-traffic"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OWNER="${SUDO_USER:-}"
 
+case "${1:-}" in
+  "" | --recount) ;;
+  *)
+    echo "❌ Unknown option: $1"
+    exit 2
+    ;;
+esac
 if [ "$(id -u)" != 0 ] || [ -z "$OWNER" ] || [ "$OWNER" = root ]; then
   echo "❌ Run this with sudo, from the account that is to read the report."
   exit 1
@@ -58,10 +68,18 @@ if ! grep -qF "$LOG" "$SITE"; then
   systemctl reload nginx
 fi
 
+if [ "${1:-}" = --recount ] && [ -e "$STATE/report.html" ]; then
+  # Not while the timer is adding to them.
+  systemctl stop kvenno-traffic.timer kvenno-traffic.service
+  rm -rf "$STATE/before-recount"
+  install -d -o "$OWNER" -g "$(id -gn "$OWNER")" -m 700 "$STATE/before-recount"
+  mv "$STATE/db" "$STATE/report.html" "$STATE/salts.json" "$STATE/before-recount/"
+fi
+
 if [ ! -e "$STATE/report.html" ]; then
-  echo "📊 Reading the visits already in $BEFORE..."
+  echo "📊 Reading the visits already in the logs..."
   runuser -u "$OWNER" -G adm -- /usr/bin/python3 "$PROGRAM/kvenno-traffic.py" \
-    --log "$BEFORE*" --shared --state "$STATE"
+    --log "$LOG*" --shared "$BEFORE*" --state "$STATE"
 fi
 
 echo "⏱  Starting the timer..."

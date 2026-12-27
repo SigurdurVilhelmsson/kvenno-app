@@ -2,10 +2,11 @@
 #
 # Who visits kvenno.app: fetch the visitor report and open it
 #
-# Usage: ./scripts/traffic.sh [--install]
+# Usage: ./scripts/traffic.sh [--install [--recount]]
 #
 #   --install  set the report up on the server, or update it there; asks for the
 #              sudo password once
+#   --recount  and make the totals again from the logs, after a change in what is counted
 #
 # The report is a file on the server that only you can read. Nothing of it is on the
 # web. See "Visitor numbers" in docs/DEPLOYMENT.md.
@@ -17,17 +18,17 @@ REPORT="/var/lib/kvenno-traffic/report.html"
 LOCAL="$HOME/kvenno-traffic.html"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-case "${1:-}" in
+case "$*" in
   "") ;;
-  --install)
+  --install | "--install --recount")
     COPY="$(ssh "$SERVER" 'mktemp -d')"
     tar -C "$SCRIPT_DIR/traffic" -c . | ssh "$SERVER" "tar -C '$COPY' -x"
     # -t: sudo on the server asks for a password, and needs a terminal for that.
-    ssh -t "$SERVER" "sudo bash '$COPY/install.sh'; done=\$?; rm -rf '$COPY'; exit \$done"
+    ssh -t "$SERVER" "sudo bash '$COPY/install.sh' ${2:-}; done=\$?; rm -rf '$COPY'; exit \$done"
     ;;
   *)
-    echo "❌ Unknown option: $1"
-    echo "   Usage: ./scripts/traffic.sh [--install]"
+    echo "❌ Unknown option: $*"
+    echo "   Usage: ./scripts/traffic.sh [--install [--recount]]"
     exit 2
     ;;
 esac

@@ -45,14 +45,20 @@ const line = ({
 }: Request) =>
   `${ip} - - [${day}:10:00:00 +0000] "${method} ${path} HTTP/2.0" ${status} 512 "${referer}" "${agent}"`;
 
-/** What GoAccess is given for these requests. */
-function counted(requests: Request[], ...args: string[]) {
+/** What GoAccess is given for these requests, those of a log shared with other sites first. */
+function counted(requests: Request[], shared: Request[] = []) {
   writeFileSync(join(root, 'access.log'), requests.map(line).join('\n') + '\n');
+  writeFileSync(join(root, 'shared.log'), shared.map(line).join('\n') + '\n');
   const given = join(root, 'given');
   rmSync(given, { force: true });
   const run = spawnSync(
     'python3',
-    [PROGRAM, '--log', join(root, 'access.log*'), '--state', join(root, 'state'), ...args],
+    [
+      PROGRAM,
+      ...['--log', join(root, 'access.log*')],
+      ...['--shared', join(root, 'shared.log*')],
+      ...['--state', join(root, 'state')],
+    ],
     {
       env: {
         ...process.env,
@@ -124,6 +130,20 @@ describe('what the visitor report counts', () => {
     ).toEqual([]);
   });
 
+  it('leaves out the scraper that poses as an iPhone, and what follows the redirect to https', () => {
+    const iphone = (version: string) =>
+      `Mozilla/5.0 (iPhone; CPU iPhone OS ${version} like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0.3 Mobile/15E148 Safari/604.1`;
+    expect(
+      paths(
+        { path: '/', agent: iphone('13_2_3') },
+        { path: '/', referer: 'http://kvenno.app/' },
+        { path: '/', referer: 'http://www.kvenno.app' },
+        { path: '/efnafraedi', agent: iphone('13_2') },
+        { path: '/islenskubraut', referer: 'https://kvenno.app/' }
+      )
+    ).toEqual(['/efnafraedi', '/islenskubraut']);
+  });
+
   it('gives a page one name', () => {
     expect(
       paths(
@@ -150,14 +170,19 @@ describe('what the visitor report counts', () => {
   });
 
   it("does not count another site's front page from a log they share", () => {
-    const requests = [
+    const shared = [
       { path: '/', ip: '192.0.2.1' },
       { path: '/assets/index-abc.js', ip: '192.0.2.1', referer: 'https://kvenno.app/' },
       { path: '/', ip: '192.0.2.2' },
       { path: '/assets/app.js', ip: '192.0.2.2', referer: 'https://example.com/' },
       { path: '/islenskubraut', ip: '192.0.2.3' },
+      { path: '/', ip: '192.0.2.4', referer: 'http://kvenno.app/' },
     ];
-    expect(counted(requests, '--shared').map(({ path }) => path)).toEqual(['/', '/islenskubraut']);
+    const own = [{ path: '/efnafraedi', ip: '192.0.2.1' }];
+    const visits = counted(own, shared);
+    expect(visits.map(({ path }) => path)).toEqual(['/', '/islenskubraut', '/efnafraedi']);
+    // One visitor, though the site got a log of its own between the two pages.
+    expect(visits[2].visitor).toBe(visits[0].visitor);
   });
 });
 
