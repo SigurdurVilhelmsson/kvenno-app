@@ -162,6 +162,11 @@ const LEGEND: Record<NaermyndSolute, Glyph[]> = {
 
 const mmol = (v: number) => `${formatDecimal(v, 2)} mmól`;
 
+/** What one particle on a picture stands for, with the unit in words. */
+const SCALE = `Hver ögn stendur fyrir ${mmol(
+  1 / PER_MMOL
+)} (1 mmól er þúsundasti hluti úr móli). Vatnssameindirnar eru ekki teiknaðar.`;
+
 interface NaermyndElectrolytesProps {
   onBack: () => void;
 }
@@ -201,9 +206,7 @@ export function NaermyndElectrolytes({ onBack }: NaermyndElectrolytesProps) {
         explanation={PREDICTION.explanation}
         onDone={() => setPredicted(true)}
       >
-        <p className="text-center text-xs text-warm-600">
-          Hver ögn stendur fyrir {mmol(1 / PER_MMOL)}. Vatnssameindirnar eru ekki teiknaðar.
-        </p>
+        <p className="text-center text-xs text-warm-600">{SCALE}</p>
       </PredictionStep>
     </div>
   );
@@ -298,11 +301,7 @@ function NaermyndScenes({
       ))}
     </ul>
   );
-  const scaleNote = (
-    <p className="mt-1 text-xs text-warm-500">
-      Hver ögn stendur fyrir {mmol(1 / PER_MMOL)}. Vatnssameindirnar eru ekki teiknaðar.
-    </p>
-  );
+  const scaleNote = <p className="mt-1 text-xs text-warm-500">{SCALE}</p>;
   const exaggeration = step.note && (
     <p
       className="mt-2 rounded-lg border border-dashed border-amber-500 bg-amber-50 p-2 text-sm text-amber-900"

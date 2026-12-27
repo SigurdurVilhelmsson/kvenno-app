@@ -16,7 +16,7 @@ export function validateInput(value: string): ValidationResult {
   try {
     numValue = parseStudentNumber(value);
   } catch {
-    return { valid: false, error: 'Ógilt snið' };
+    return { valid: false, error: 'Sláðu inn tölu' };
   }
 
   // Check if it's a valid number
@@ -31,7 +31,7 @@ export function validateInput(value: string): ValidationResult {
 
   // Check reasonable bounds
   if (numValue >= 1000) {
-    return { valid: false, error: 'Talan er of há (< 1000)' };
+    return { valid: false, error: 'Talan þarf að vera lægri en 1000' };
   }
 
   return { valid: true, error: null, value: numValue };
@@ -48,6 +48,25 @@ export function validateInput(value: string): ValidationResult {
  */
 export function formatAnswer(value: number): string {
   return formatDecimal(Number.parseFloat(value.toPrecision(3)));
+}
+
+/**
+ * How an amount on the way to an answer is printed: to three significant
+ * figures, or to as many more as it takes for the next line, worked from the
+ * number printed, to give the answer that line states. 1,5 g of CaCl₂ in 53 mL
+ * is 0,01351 mol; three decimals printed 0,014, and 0,014 ÷ 0,053 is 0,264
+ * where the page said 0,255.
+ */
+export function formatCarried(
+  value: number,
+  answer: number,
+  next: (printed: number) => number
+): string {
+  for (let figures = 3; figures < 8; figures++) {
+    const printed = Number.parseFloat(value.toPrecision(figures));
+    if (formatAnswer(next(printed)) === formatAnswer(answer)) return formatDecimal(printed);
+  }
+  return formatDecimal(Number.parseFloat(value.toPrecision(8)));
 }
 
 export function checkAnswer(
@@ -68,6 +87,14 @@ export function checkAnswer(
 export const FAR_OFF = 'Talsvert frá. Athugaðu einingarnar og hvort réttar tölur fóru í formúluna';
 export const ML_SLIP = 'Athugaðu hvort þú breyttir mL í L';
 
+/** The slip an answer came from, when it lands on one of the problem's wrong routes. */
+export function matchedSlip(
+  userValue: number,
+  wrongRoutes: { value: number; message: string }[] = []
+): string | undefined {
+  return wrongRoutes.find((r) => checkAnswer(userValue, r.value))?.message;
+}
+
 /**
  * Which slip the answer came from, when it lands within the tolerance of one of
  * the problem's wrong routes; otherwise how far off it is.
@@ -77,20 +104,19 @@ export function diagnoseAnswer(
   correctAnswer: number,
   wrongRoutes: { value: number; message: string }[] = []
 ): string {
-  const route = wrongRoutes.find((r) => checkAnswer(userValue, r.value));
-  return route ? route.message : getContextualFeedback(userValue, correctAnswer);
+  return matchedSlip(userValue, wrongRoutes) ?? getContextualFeedback(userValue, correctAnswer);
 }
 
 export function getContextualFeedback(userValue: number, correctAnswer: number): string {
   const percentError = Math.abs((userValue - correctAnswer) / correctAnswer) * 100;
 
   if (percentError > 50) {
-    return 'Mjög langt frá! Athugaðu hvort þú valdir rétta formúlu';
+    return 'Langt frá. Athugaðu hvort þú valdir rétta formúlu.';
   } else if (percentError > 20) {
     return FAR_OFF;
   } else if (percentError > 5) {
-    return 'Nálægt! Kannski reiknivilla eða aukastafavilla';
+    return 'Nálægt. Farðu aftur yfir útreikninginn.';
   } else {
-    return 'Mjög nálægt en utan vikmarka. Athugaðu nákvæmni';
+    return 'Mjög nálægt, en svarið má muna 2 % í mesta lagi. Námundaðu ekki fyrr en í lokin.';
   }
 }

@@ -2,6 +2,8 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { EXPLANATION_NOTE, wholeCount } from '../components/Level2';
+import { molecules } from '../data/molecules';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   answerAngle,
@@ -14,8 +16,6 @@ import {
   typeCount,
   verdict,
 } from './play';
-import { EXPLANATION_NOTE, wholeCount } from '../components/Level2';
-import { molecules } from '../data/molecules';
 
 /**
  * Two grading slips in Stig 2, found 2026-11-02:
@@ -134,8 +134,9 @@ describe('Stig 2 grading', () => {
     // No empty box is left beside the example, and the note has done its work.
     expect(container.querySelector('textarea')).toBeNull();
     expect(container.textContent).not.toContain(EXPLANATION_NOTE);
-    // The question the example answers still stands above it.
-    expect(container.textContent).toContain('Útskýrðu af hverju sameindarlögun');
+    // The question the example answers stands above it, and no longer asks for writing.
+    expect(container.textContent).toContain('Af hverju er sameindarlögun H₂O beygð?');
+    expect(container.textContent).not.toContain('Útskýrðu');
     expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
 

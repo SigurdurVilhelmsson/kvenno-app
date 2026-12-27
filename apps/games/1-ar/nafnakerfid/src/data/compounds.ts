@@ -50,7 +50,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Na', 'Cl'],
-    observable: 'Málmur + Málmleysingi → Jónaefni',
+    observable: 'Matarsalt',
   },
   {
     formula: 'H₂O',
@@ -59,7 +59,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameindaefni',
     difficulty: 'easy',
     elements: ['H', 'O'],
-    observable: 'Eina efnið með sérheiti!',
+    observable: 'Efni með eigið heiti',
     excludeFromNameBuilder: true,
   },
   {
@@ -69,7 +69,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameindaefni',
     difficulty: 'easy',
     elements: ['C', 'O'],
-    observable: 'Tvíefnasamband: tvær súrefniseiningar',
+    observable: 'Gas sem við öndum frá okkur',
   },
   {
     formula: 'NH₃',
@@ -88,7 +88,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Mg', 'O'],
-    observable: 'Málmur + Súrefni → Oxíð',
+    observable: 'Hvítt duft sem myndast þegar magnesíum brennur',
   },
   {
     formula: 'CaCl₂',
@@ -97,7 +97,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Ca', 'Cl'],
-    why: 'Ca²⁺ þarf tvær Cl⁻ jónir',
+    why: 'Tvær Cl⁻ þarf á móti hverri Ca²⁺. Fjöldinn kemur ekki fram í nafninu.',
   },
   {
     formula: 'KBr',
@@ -106,7 +106,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['K', 'Br'],
-    observable: 'Endingin -íð í tvíefnasamböndum',
+    observable: 'Hvítt salt, líkt matarsalti í útliti',
   },
   {
     formula: 'LiF',
@@ -115,7 +115,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Li', 'F'],
-    observable: 'Einfaldasta jónaefnið',
+    observable: 'Hvítt, torleyst salt',
   },
   {
     formula: 'CH₄',
@@ -174,7 +174,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Na', 'F'],
-    observable: 'Notað í tannkremi',
+    observable: 'Notað í tannkrem',
   },
   {
     formula: 'KCl',
@@ -183,7 +183,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['K', 'Cl'],
-    observable: 'Líkt og borðsalt',
+    observable: 'Hvítt salt, notað í áburð',
   },
   {
     formula: 'BaO',
@@ -192,7 +192,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Ba', 'O'],
-    observable: 'Málmoxíð',
+    observable: 'Hvítt duft',
   },
   {
     formula: 'AlCl₃',
@@ -201,7 +201,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Al', 'Cl'],
-    why: 'Ál hefur +3 hleðslu',
+    why: 'Ál hefur alltaf hleðsluna +3, svo rómverska talan er óþörf.',
   },
   {
     formula: 'Na₂O',
@@ -210,7 +210,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Na', 'O'],
-    why: 'Tvö Na⁺ fyrir hvert O²⁻',
+    why: 'Tvær Na⁺ þarf á móti hverri O²⁻. Fjöldinn kemur ekki fram í nafninu.',
   },
   {
     formula: 'MgCl₂',
@@ -219,7 +219,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Mg', 'Cl'],
-    observable: 'Algengt salt',
+    observable: 'Salt sem er í sjó',
   },
   {
     formula: 'CaO',
@@ -237,7 +237,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'easy',
     elements: ['Li', 'O'],
-    observable: 'Tvö litíum, eitt súrefni',
+    observable: 'Notað í glerjung',
   },
 
   // MEDIUM (18 compounds)
@@ -248,7 +248,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Al', 'O'],
-    observable: 'Tvö ál, þrjú súrefni',
+    observable: 'Er í rúbínum og safírum',
   },
   {
     formula: 'Fe₂O₃',
@@ -258,7 +258,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'medium',
     elements: ['Fe', 'O'],
     observable: 'Ryð',
-    why: 'Járn með +3 hleðslu',
+    why: 'Þrjár O²⁻ hafa samtals hleðsluna −6, svo hvor járnjónin er Fe³⁺.',
   },
   {
     formula: 'CuSO₄',
@@ -267,7 +267,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'medium',
     elements: ['Cu', 'S', 'O'],
-    why: 'Kopar + Súlfat (SO₄²⁻)',
+    why: 'Súlfatjónin er SO₄²⁻, svo koparinn er Cu²⁺.',
   },
   {
     formula: 'Na₂CO₃',
@@ -276,7 +276,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Na', 'C', 'O'],
-    why: 'Fjölatóma jón: CO₃²⁻ (karbónat)',
+    why: 'CO₃²⁻ er fjölatóma jónin karbónat.',
   },
   {
     formula: 'NH₄Cl',
@@ -285,7 +285,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['N', 'H', 'Cl'],
-    why: 'Ammóníum (NH₄⁺) + Klóríð',
+    why: 'NH₄⁺ er fjölatóma jónin ammóníum.',
   },
   {
     formula: 'NaOH',
@@ -295,7 +295,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'medium',
     elements: ['Na', 'O', 'H'],
     observable: 'Sterkur basi',
-    why: 'Hýdroxíð (OH⁻)',
+    why: 'OH⁻ er fjölatóma jónin hýdroxíð.',
   },
   {
     formula: 'Ca(OH)₂',
@@ -304,7 +304,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Ca', 'O', 'H'],
-    why: 'Ca²⁺ + tvö OH⁻',
+    why: 'OH⁻ er hýdroxíð, og tvær þarf á móti hverri Ca²⁺.',
   },
   {
     formula: 'KNO₃',
@@ -313,7 +313,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['K', 'N', 'O'],
-    why: 'Fjölatóma jón: NO₃⁻ (nítrat)',
+    why: 'NO₃⁻ er fjölatóma jónin nítrat.',
   },
   {
     formula: 'N₂O₄',
@@ -331,7 +331,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'medium',
     elements: ['S', 'O'],
-    observable: 'Mengun frá bruna á brennisteinsríkum kolum',
+    observable: 'Gas sem losnar í eldgosum',
   },
   {
     formula: 'K₂SO₄',
@@ -340,7 +340,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['K', 'S', 'O'],
-    why: 'Tvö kalíum + súlfat',
+    why: 'SO₄²⁻ er fjölatóma jónin súlfat.',
   },
   {
     formula: 'ZnO',
@@ -358,7 +358,8 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Na', 'S', 'O'],
-    observable: 'Algengt í sápu',
+    observable: 'Notað í þvottaduft',
+    why: 'SO₄²⁻ er fjölatóma jónin súlfat.',
   },
   {
     formula: 'CaCO₃',
@@ -368,6 +369,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'medium',
     elements: ['Ca', 'C', 'O'],
     observable: 'Kalksteinn, skeljabrot',
+    why: 'CO₃²⁻ er fjölatóma jónin karbónat.',
   },
   {
     formula: 'AgCl',
@@ -385,7 +387,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Mg', 'N', 'O'],
-    why: 'Mg²⁺ + tvö NO₃⁻',
+    why: 'NO₃⁻ er nítrat, og tvær þarf á móti hverri Mg²⁺.',
   },
   {
     formula: 'P₄O₁₀',
@@ -394,7 +396,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'medium',
     elements: ['P', 'O'],
-    observable: 'Fjórir fosfórar, tíu súrefni',
+    observable: 'Fjögur fosfóratóm, tíu súrefnisatóm',
   },
   {
     formula: '(NH₄)₂SO₄',
@@ -403,7 +405,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['N', 'H', 'S', 'O'],
-    why: 'Tvö ammóníum + súlfat',
+    why: 'NH₄⁺ er ammóníum og SO₄²⁻ er súlfat.',
   },
 
   // HARD (20 compounds)
@@ -414,7 +416,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Fe', 'N', 'O'],
-    why: 'Járn +3, þrjú nítrat',
+    why: 'Þrjár NO₃⁻ hafa samtals hleðsluna −3, svo járnið er Fe³⁺.',
   },
   {
     formula: 'Cu₂O',
@@ -423,7 +425,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Cu', 'O'],
-    why: 'Kopar með +1 hleðslu',
+    why: 'O²⁻ er á móti tveimur koparjónum, svo hvor þeirra er Cu⁺.',
   },
   {
     formula: 'Mn₂O₇',
@@ -432,7 +434,8 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Mn', 'O'],
-    observable: 'Hæsta oxunarstig',
+    observable: 'Dökkgrænn vökvi',
+    why: 'Sjö O²⁻ hafa samtals hleðsluna −14, svo hvor manganjónin er Mn⁷⁺.',
   },
   {
     formula: 'Cr₂O₃',
@@ -441,7 +444,8 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Cr', 'O'],
-    observable: 'Grænn litur',
+    observable: 'Grænt litarefni',
+    why: 'Þrjár O²⁻ hafa samtals hleðsluna −6, svo hvor krómjónin er Cr³⁺.',
   },
   {
     formula: 'Pb(NO₃)₂',
@@ -450,7 +454,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Pb', 'N', 'O'],
-    why: 'Blý +2, tvö nítrat',
+    why: 'Tvær NO₃⁻ hafa samtals hleðsluna −2, svo blýið er Pb²⁺.',
   },
   {
     formula: 'HgCl₂',
@@ -459,7 +463,8 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Hg', 'Cl'],
-    observable: 'Eitrað efni',
+    observable: 'Mjög eitrað',
+    why: 'Tvær Cl⁻ hafa samtals hleðsluna −2, svo kvikasilfrið er Hg²⁺.',
   },
   {
     formula: 'SnO₂',
@@ -468,7 +473,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Sn', 'O'],
-    why: 'Tin með +4 hleðslu',
+    why: 'Tvær O²⁻ hafa samtals hleðsluna −4, svo tinið er Sn⁴⁺.',
   },
   {
     formula: 'Co(NO₃)₂',
@@ -477,7 +482,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'málmar-breytilega-hleðsla',
     difficulty: 'hard',
     elements: ['Co', 'N', 'O'],
-    why: 'Kóbalt +2',
+    why: 'Tvær NO₃⁻ hafa samtals hleðsluna −2, svo kóbaltið er Co²⁺.',
   },
   {
     formula: 'Al₂(SO₄)₃',
@@ -486,7 +491,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'hard',
     elements: ['Al', 'S', 'O'],
-    why: 'Tvö ál, þrjú súlfat',
+    why: 'SO₄²⁻ er súlfat, og þrjár þarf á móti tveimur Al³⁺.',
   },
   {
     formula: 'Ca₃(PO₄)₂',
@@ -495,7 +500,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'hard',
     elements: ['Ca', 'P', 'O'],
-    why: 'Þrjú kalsíum, tvö fosfat',
+    why: 'PO₄³⁻ er fosfat, og tvær þarf á móti þremur Ca²⁺.',
   },
   {
     formula: 'N₂O₅',
@@ -513,7 +518,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'hard',
     elements: ['S', 'F'],
-    observable: 'Einn brennisteinn, sex flúor',
+    observable: 'Eitt brennisteinsatóm, sex flúoratóm',
   },
   {
     formula: 'PCl₅',
@@ -522,7 +527,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'hard',
     elements: ['P', 'Cl'],
-    observable: 'Einn fosfór, fimm klór',
+    observable: 'Eitt fosfóratóm, fimm klóratóm',
   },
   {
     formula: 'IF₇',
@@ -531,7 +536,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'hard',
     elements: ['I', 'F'],
-    observable: 'Eitt joð, sjö flúor',
+    observable: 'Eitt joðatóm, sjö flúoratóm',
   },
   {
     formula: 'XeF₄',
@@ -540,7 +545,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'hard',
     elements: ['Xe', 'F'],
-    observable: 'Eðalgas sem myndar efnasamband',
+    observable: 'Eitt fárra efna sem eðalgas myndar',
   },
   {
     formula: 'Cl₂O₇',
@@ -549,7 +554,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sameind',
     difficulty: 'hard',
     elements: ['Cl', 'O'],
-    observable: 'Tvö klór, sjö súrefni',
+    observable: 'Tvö klóratóm, sjö súrefnisatóm',
   },
   {
     formula: 'NH₄NO₃',
@@ -559,6 +564,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'hard',
     elements: ['N', 'H', 'O'],
     observable: 'Notað í áburð',
+    why: 'NH₄⁺ er ammóníum og NO₃⁻ er nítrat.',
   },
   {
     formula: 'NaHCO₃',
@@ -568,6 +574,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'hard',
     elements: ['Na', 'H', 'C', 'O'],
     observable: 'Matarsódi',
+    why: 'HCO₃⁻ er fjölatóma jónin bíkarbónat.',
   },
   {
     formula: 'K₂Cr₂O₇',
@@ -576,7 +583,8 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'hard',
     elements: ['K', 'Cr', 'O'],
-    observable: 'Appelsínugulur litur',
+    observable: 'Appelsínugulir kristallar',
+    why: 'Cr₂O₇²⁻ er fjölatóma jónin díkrómat.',
   },
   {
     formula: 'Fe₃O₄',
@@ -586,6 +594,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'hard',
     elements: ['Fe', 'O'],
     observable: 'Segulsteinn, blanda Fe²⁺ og Fe³⁺',
+    why: 'Ein Fe²⁺ og tvær Fe³⁺ hafa samtals hleðsluna +8, á móti fjórum O²⁻.',
   },
   // ACIDS and HYDRATES, from the book's ch02/m68698 (year-1 plan item 13, 2026-11-15).
   // The observable names neither the anion nor the water count; `why` says both.
@@ -596,7 +605,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sýra',
     difficulty: 'medium',
     elements: ['H', 'Cl'],
-    observable: 'Tvíundarsýra: vetnisklóríð leyst í vatni',
+    observable: 'Tvíundarsýra: gas leyst í vatni',
     why: 'Vetnis- + klóríð + sýra. Hún kallast líka saltsýra.',
   },
   {
@@ -646,7 +655,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sýra',
     difficulty: 'hard',
     elements: ['H', 'N', 'O'],
-    observable: 'Oxósýra: einu súrefnisatómi færra en systursýran',
+    observable: 'Oxósýra: einu súrefnisatómi færra en í sterkustu sýru sama frumefnis',
     why: 'NO₂⁻ er nítrít; -ít verður -sýrlingur.',
   },
   {
@@ -666,7 +675,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sýra',
     difficulty: 'hard',
     elements: ['H', 'S', 'O'],
-    observable: 'Oxósýra: einu súrefnisatómi færra en systursýran',
+    observable: 'Oxósýra: einu súrefnisatómi færra en í sterkustu sýru sama frumefnis',
     why: 'SO₃²⁻ er súlfít; -ít verður -sýrlingur.',
   },
   {
@@ -686,7 +695,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'hýdrat',
     difficulty: 'hard',
     elements: ['Cu', 'S', 'O', 'H'],
-    observable: 'Blár kristall',
+    observable: 'Bláir kristallar',
     why: 'Cu²⁺ og súlfat, og fimm vatnssameindir: penta + hýdrat.',
   },
   {
@@ -696,7 +705,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'hýdrat',
     difficulty: 'hard',
     elements: ['Mg', 'S', 'O', 'H'],
-    observable: 'Notað í baðsölt',
+    observable: 'Notað í baðsalt',
     why: 'Sjö vatnssameindir á hverja formúlueiningu: hepta + hýdrat.',
   },
   {
@@ -716,7 +725,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'hýdrat',
     difficulty: 'hard',
     elements: ['Co', 'Cl', 'O', 'H'],
-    observable: 'Rauðbleikur kristall',
+    observable: 'Rauðbleikir kristallar',
     why: 'Co²⁺ og klóríð, og sex vatnssameindir: hexa + hýdrat.',
   },
 ];

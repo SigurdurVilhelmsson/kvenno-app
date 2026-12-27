@@ -6,6 +6,7 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
+  VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
 import { shuffleArray, useArmedSince, useIsWide, useScreenTop, isEnterPress } from '@shared/utils';
@@ -13,7 +14,13 @@ import { shuffleArray, useArmedSince, useIsWide, useScreenTop, isEnterPress } fr
 import { REACTIONS } from '../data/reactions';
 import type { Reaction } from '../types';
 import { calculateCorrectAnswer, generateReactantCounts } from '../utils/calculations';
-import { countAnswer, countSlip, type CountQuestion } from '../utils/slips';
+import {
+  PRODUCTS_METHOD,
+  TIMES_METHOD,
+  countAnswer,
+  countSlip,
+  type CountQuestion,
+} from '../utils/slips';
 import { Molecule } from './Molecule';
 
 interface Level2Props {
@@ -149,31 +156,31 @@ export function Level2({ title, onBack, onComplete }: Level2Props) {
   const known = run.isRight || run.showAnswer;
   const solution =
     q.type === 'times'
-      ? `Lægri talan er ${times}, svo hvörfin geta gerst ${times} sinnum.`
-      : `Hvörfin geta gerst ${times} sinnum. Myndefni: ${times} × ${product.coeff} = ${correctValue} ${product.formula}.`;
+      ? `Hvarfið getur gerst ${times} sinnum. Þá er ${answer.limitingReactant} búið.`
+      : `${correctValue} eindir af ${product.formula} myndast.`;
   const explanation = !answered
     ? ''
     : run.isRight
       ? solution
       : run.showAnswer
-        ? `Rétt svar: ${correctValue}. ${solution}`
+        ? `Rétt svar: ${correctValue}.`
         : countSlip(q.type, q.reaction, q.r1Count, q.r2Count, answer, given ?? 0);
 
   const questionTitle =
     q.type === 'times'
-      ? 'Hversu oft getur hvarfið átt sér stað?'
-      : `Hversu mikið myndast af ${product.formula}?`;
+      ? 'Hve oft getur hvarfið gerst?'
+      : `Hve margar eindir af ${product.formula} myndast?`;
   const questionGiven =
     q.type === 'times'
-      ? `Reiknaðu: min(${reactant1.formula} ÷ ${reactant1.coeff}, ${reactant2.formula} ÷ ${reactant2.coeff})`
-      : `Hvörfin geta gerst ${times} sinnum. Stuðull ${product.formula} er ${product.coeff}.`;
+      ? `Í hvert skipti eyðast ${reactant1.coeff} ${reactant1.formula} og ${reactant2.coeff} ${reactant2.formula}.`
+      : `Hvarfið getur gerst ${times} sinnum. Stuðull ${product.formula} er ${product.coeff}.`;
 
   // The worked sum states the answer, so it comes with it: under the verdict on a phone, and
   // on a laptop under the action row, beside the verdict, so both show without a scroll.
   const worked = known ? (
-    <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 phone:p-3">
-      <h3 className="mb-2 font-bold text-blue-800 phone:mb-1">Útreikningur:</h3>
-      <div className="space-y-1 text-sm text-warm-700">
+    <VerdictDetail>
+      <h2 className="mb-1 font-semibold">Útreikningur</h2>
+      <div className="space-y-1">
         <div>
           {reactant1.formula}: {q.r1Count} ÷ {reactant1.coeff} = {answer.timesFromR1} skipti
         </div>
@@ -181,27 +188,24 @@ export function Level2({ title, onBack, onComplete }: Level2Props) {
           {reactant2.formula}: {q.r2Count} ÷ {reactant2.coeff} = {answer.timesFromR2} skipti
         </div>
         <div>
-          Takmarkandi: <strong>{answer.limitingReactant}</strong> (færri skipti)
-        </div>
-        <div>
-          Hvörfin gerast: <strong>{times}</strong> sinnum
+          Lægri talan er hjá <strong>{answer.limitingReactant}</strong>, svo það er takmarkandi og
+          hvarfið gerist <strong>{times}</strong> sinnum.
         </div>
         {q.type === 'products' && (
           <div>
-            {product.formula} myndast: {times} × {product.coeff} = <strong>{correctValue}</strong>
+            {product.formula}: {times} × {product.coeff} = <strong>{correctValue}</strong> eindir
           </div>
         )}
       </div>
-    </div>
+    </VerdictDetail>
   ) : null;
 
   // The method stands over the counts, not between them and the field: what the answer is
   // typed from then stays against the field when a phone's keyboard is up. On a laptop it
   // is over the field, in the column beside the counts.
   const method = (
-    <p className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 phone:p-2">
-      <strong>Aðferð:</strong> Deildu fjölda hverrar tegundar með stuðli hennar. Lægri talan =
-      takmarkandi hvarfefni. Margfaldaðu þá tölu með stuðli myndefnisins.
+    <p className="rounded-xl border border-warm-200 bg-warm-50 p-3 text-sm text-warm-700 phone:p-2">
+      <strong>Aðferð:</strong> {q.type === 'times' ? TIMES_METHOD : PRODUCTS_METHOD}
     </p>
   );
 

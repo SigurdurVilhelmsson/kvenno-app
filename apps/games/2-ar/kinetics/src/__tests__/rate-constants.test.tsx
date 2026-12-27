@@ -3,7 +3,7 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
-import { playLevel2 } from './playthrough';
+import { orderButton, playLevel2 } from './playthrough';
 import { Level2 } from '../components/Level2';
 import { challenges, rateConstantMatches, rateConstantOf } from '../data/level2-questions';
 
@@ -44,6 +44,13 @@ describe('the rate constant shown after each Level 2 challenge', () => {
       checked.push(index);
     });
     expect(checked).toHaveLength(challenges.length);
+  });
+
+  it('names the substances the table is of, and a second one only where it varies', () => {
+    for (const { substances, equation, data, title } of challenges) {
+      for (const name of substances) if (name) expect(equation, title).toContain(name);
+      expect(substances[1] !== null, title).toBe(data.some((d) => d.concentrationB > 0));
+    }
   });
 
   it('each table is consistent with a single rate law', () => {
@@ -96,26 +103,15 @@ describe('the challenges that ask for k', () => {
     const index = challenges.findIndex((c) => c.asksForRateConstant);
     for (let i = 0; i < index; i++) {
       const c = challenges[i];
-      const pick = (reactant: 'A' | 'B', order: number) =>
-        fireEvent.click(
-          within(ui.getByText(`Stig í [${reactant}]:`).parentElement!).getByRole('button', {
-            name: String(order),
-          })
-        );
-      pick('A', c.correctOrderA);
-      if (c.data.some((d) => d.concentrationB > 0)) pick('B', c.correctOrderB);
+      const [first, second] = c.substances;
+      fireEvent.click(orderButton(container, first, c.correctOrderA));
+      if (second) fireEvent.click(orderButton(container, second, c.correctOrderB));
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
       fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     }
     const c = challenges[index];
-    const pickOrder = (reactant: 'A' | 'B', order: number) =>
-      fireEvent.click(
-        within(ui.getByText(`Stig í [${reactant}]:`).parentElement!).getByRole('button', {
-          name: String(order),
-        })
-      );
-    pickOrder('A', c.correctOrderA);
-    pickOrder('B', c.correctOrderB);
+    fireEvent.click(orderButton(container, c.substances[0], c.correctOrderA));
+    fireEvent.click(orderButton(container, c.substances[1]!, c.correctOrderB));
     return { ui, unmount };
   }
 

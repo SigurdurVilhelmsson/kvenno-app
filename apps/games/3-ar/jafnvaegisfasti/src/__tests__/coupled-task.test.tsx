@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { formatScientific } from '@shared/utils';
 
+import { writtenEntry } from '../engine/written';
+
 import { clockPastNextGuard } from './next-guard-clock';
 import { givenCards, openAefa, panelText, press } from './play';
 import { COUPLED_PROBLEMS } from '../data/coupled';
@@ -85,7 +87,7 @@ describe('the coupled-equilibria task', () => {
       press('Næsta');
     }
     // The last Næsta opened the first task still without a result.
-    expect(screen.getByText('Hvaða efni eiga heima í jafnvægisstæðunni?')).toBeTruthy();
+    expect(screen.getByText('Veldu öll efnin sem eiga heima í jafnvægisstæðunni.')).toBeTruthy();
   });
 
   it('refuses a wrong set of operations instead of letting it through', () => {
@@ -146,7 +148,7 @@ describe('the coupled-equilibria task', () => {
     press('Reyna aftur');
     press('Athuga');
     expect(panelText()).toContain(
-      `Rétt svar: K = ${formatScientific(COUPLED_PROBLEMS[0].result.constant!.value, 2)}`
+      `Rétt svar: K = ${writtenEntry(COUPLED_PROBLEMS[0].result.constant!.value, 2)}`
     );
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
@@ -156,9 +158,9 @@ describe('the coupled-equilibria task', () => {
     // before committing, which is what makes stage one a construction rather
     // than a guess.
     openCoupledTask();
-    const before = screen.getByText(/Jafnan eins og þú stilltir hana/).parentElement!.textContent;
+    const before = screen.getByText(/Jafnan eins og hún er núna/).parentElement!.textContent;
     fireEvent.click(within(givenCards()[0]).getByText('Snúa við'));
-    const after = screen.getByText(/Jafnan eins og þú stilltir hana/).parentElement!.textContent;
+    const after = screen.getByText(/Jafnan eins og hún er núna/).parentElement!.textContent;
     expect(after).not.toBe(before);
   });
 });

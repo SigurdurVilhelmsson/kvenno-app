@@ -131,7 +131,7 @@ describe('the bench as it opens', () => {
     expect(cells(container)).toEqual(first.unknowns.map(() => first.reagents.map(() => 'oprofad')));
     expect(selects(container).map((select) => select.value)).toEqual(['', '', '']);
     expect(tests(container)).toBe('Prófanir: 0');
-    expect(status(container)).toBe('Veldu reit í töflunni, glas og merkta lausn, og helltu saman.');
+    expect(status(container)).toBe('Veldu reit í töflunni (glas og merkta lausn) og helltu saman.');
     expect(panel(container)).toBeNull();
   });
 
@@ -409,7 +409,7 @@ describe('once the answer is out', () => {
       held.map((u, glass) =>
         named[glass] === u
           ? [puzzle.unknowns[u].formula]
-          : [puzzle.unknowns[u].formula, `ekki ${puzzle.unknowns[named[glass]].formula}`]
+          : [puzzle.unknowns[u].formula, `þitt svar: ${puzzle.unknowns[named[glass]].formula}`]
       )
     );
     expect(selects(container)).toEqual([]);

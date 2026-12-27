@@ -461,10 +461,12 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
         rows={recordRows}
       />
       {/* The column is headed as the equation writes the salt; the balance met it with its water. */}
-      <p className="px-1 text-xs text-warm-600" data-record-note>
-        Saltið var vigtað sem {WEIGHED_SALT.formula}. Massi og mólmassi í dálki {formulaOf('salt')}{' '}
-        eru því með kristalvatninu.
-      </p>
+      {weighed.salt && (
+        <p className="px-1 text-xs text-warm-600" data-record-note>
+          Saltið var vigtað sem {WEIGHED_SALT.formula}. Massi og mólmassi í dálki{' '}
+          {formulaOf('salt')} eru því með kristalvatninu.
+        </p>
+      )}
     </div>
   );
 

@@ -123,11 +123,32 @@ export function BalloonFlask({
       <figcaption className="text-sm leading-snug text-warm-800 phone-land:text-xs">
         <span className="font-bold">{name}</span>
         <span className="block whitespace-nowrap font-semibold tabular-nums">
-          {run ? balloonText(flask) : stripsText(flask.strips)}
+          {run ? `vetni: ${balloonText(flask)}` : stripsText(flask.strips)}
         </span>
         {run && <span className="block whitespace-nowrap">eftir: {leftText(flask)}</span>}
       </figcaption>
     </figure>
+  );
+}
+
+/** What the two colours of liquid in the flasks stand for. */
+export function AcidKey() {
+  return (
+    <p className="mt-1 flex flex-wrap justify-center gap-x-4 text-xs text-warm-700" data-acid-key>
+      {[
+        { color: ACID, text: 'sýra eftir' },
+        { color: WATER, text: 'sýran búin' },
+      ].map(({ color, text }) => (
+        <span key={text} className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-sm border border-warm-300"
+            style={{ backgroundColor: color }}
+          />
+          {text}
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -142,6 +163,30 @@ export interface MoleculeRow {
   there: number;
   /** Called for but not to be had: an outline. */
   missing?: number;
+}
+
+/** What a faint ball and a dashed ring stand for. */
+export function MoleculeKey({ missing = false }: { missing?: boolean }) {
+  return (
+    <p
+      className="mt-1 flex flex-wrap justify-center gap-x-4 text-xs text-warm-700"
+      data-molecule-key
+    >
+      <span className="flex items-center gap-1.5">
+        <span aria-hidden="true" className="size-3 rounded-full bg-warm-600 opacity-25" />
+        búin
+      </span>
+      {missing && (
+        <span className="flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="size-3 rounded-full border border-dashed border-warm-500"
+          />
+          vantar
+        </span>
+      )}
+    </p>
+  );
 }
 
 /** A row for each substance: what is there, what has been used up and what is missing. */
@@ -206,7 +251,7 @@ export function ChangeTable({ columns }: { columns: readonly TableColumn[] }) {
               scope="col"
               className="whitespace-nowrap px-1 py-0.5 text-right font-semibold"
             >
-              {coeff > 1 && `${coeff} `}
+              {coeff > 1 && coeff}
               {formula}
             </th>
           ))}
@@ -249,7 +294,7 @@ export function MassBars({ run }: { run: boolean }) {
     { name: 'Vatn', before: 0, after: GRAMS_LEFT.vatn, fill: 'bg-violet-500' },
   ];
   const width = (grams: number) => `${(grams / MOST_GRAMS) * 100}%`;
-  return (
+  const chart = (
     <div
       role="img"
       aria-label={`${run ? 'Eftir hvarfið' : 'Fyrir hvarfið'}: ${bars
@@ -279,5 +324,13 @@ export function MassBars({ run }: { run: boolean }) {
         </Fragment>
       ))}
     </div>
+  );
+  return (
+    <>
+      {chart}
+      {run && (
+        <p className="mt-1 text-center text-xs text-warm-700">Strikalína: massinn í byrjun</p>
+      )}
+    </>
   );
 }

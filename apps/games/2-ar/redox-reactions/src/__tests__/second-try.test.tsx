@@ -2,7 +2,7 @@
 import { fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { answerOf, numberSlip, volts, working } from '../components/KerspennaScreen';
+import { answerOf, numberSlip, working } from '../components/KerspennaScreen';
 import { problems as balancing, STEPS } from '../data/half-reactions';
 import { KER_ITEMS } from '../data/kerspenna';
 import { problems as numbers } from '../data/oxidation-numbers';
@@ -16,6 +16,7 @@ import {
   sumSlip,
   sumWorked,
 } from '../utils/slips';
+import { volts } from '../utils/volts';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL2_TOTAL,

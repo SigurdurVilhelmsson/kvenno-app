@@ -12,6 +12,7 @@ import {
 import { useIsWide, useScreenTop } from '@shared/utils';
 
 import {
+  COMBUSTION_TOO,
   REACTION_ITEMS,
   TYPE_LABEL,
   TYPE_ORDER,
@@ -103,6 +104,7 @@ export function ReactionTypesScreen({ onComplete, onBack }: Props) {
               </div>
             ))}
           </dl>
+          <p className="mt-3 text-sm text-warm-700 phone:mt-2">{COMBUSTION_TOO}</p>
         </div>
         <button type="button" onClick={() => setShowIntro(false)} className={ORANGE}>
           Byrja
@@ -134,9 +136,11 @@ export function ReactionTypesScreen({ onComplete, onBack }: Props) {
     ? why
     : run.showAnswer
       ? `Rétt svar: ${TYPE_LABEL[right]}. ${why}`
-      : picked
-        ? `${TYPE_LABEL[picked]}: ${TYPE_SIGN[picked]} Sést það hér?`
-        : '';
+      : picked === 'redox' && right === 'bruni'
+        ? 'Þetta er líka redox-hvarf, en annar flokkur lýsir því betur.'
+        : picked
+          ? `${TYPE_LABEL[picked]}: ${TYPE_SIGN[picked]} Sést það hér?`
+          : '';
 
   return (
     <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg'}`}>

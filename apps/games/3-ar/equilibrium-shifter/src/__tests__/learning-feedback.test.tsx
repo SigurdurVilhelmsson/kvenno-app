@@ -11,9 +11,8 @@ import { answer, chooseStress, LAST_HINT, onScreen, openLearning, playSetup, pre
  * - **No points and no streak.** The platform rule is no scoring during
  *   learning, and the menu card itself promises Æfingahamur none; points,
  *   streaks and a speed bonus are what Keppnishamur's card lists.
- * - **Icelandic reasoning.** The «Rökstuðningur» list and the
- *   «Sameindasjónarhorn» line were English strings inside the Icelandic
- *   screen.
+ * - **Icelandic reasoning.** The steps under «Hvað gerist eftir álagið?» were
+ *   once English strings inside the Icelandic screen.
  * - **ΔH as the rest of the game prints it**: decimal comma, `kJ/mól`, and no
  *   útvermið/innvermið label on a ΔH of exactly zero.
  * - **One verdict, in the shared panel**, which prints `Rétt!` or `Rangt`
@@ -72,7 +71,7 @@ describe('Æfingahamur feedback', () => {
       const stress = chooseStress(i);
       directions.add(calculateShift(onScreen(), stress).direction);
       answer(stress, true);
-      expect(screen.getByText('Niðurstaða')).toBeTruthy();
+      expect(screen.getByText('Q borið saman við K')).toBeTruthy();
       expect(coloured()).toEqual([]);
       cleanup();
     }
@@ -82,34 +81,32 @@ describe('Æfingahamur feedback', () => {
   it('is read before Næsta in one column', () => {
     openLearningOn(0);
     answer(chooseStress(0), true);
-    const reading = screen.getByText('Rökstuðningur:');
+    const reading = screen.getByText('Hvað gerist eftir álagið?');
     const next = screen.getByRole('button', { name: 'Næsta' });
     expect(reading.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('gives its reasoning and the molecular view in Icelandic', () => {
+  it('gives the steps of the shift in Icelandic, in order', () => {
     openLearningOn(0);
     answer(chooseStress(0), true);
 
-    const heading = screen.getByText('Rökstuðningur:');
-    const items = [...heading.parentElement!.querySelectorAll('li')].map((li) => li.textContent);
-    expect(items.length).toBeGreaterThan(0);
+    const heading = screen.getByText('Hvað gerist eftir álagið?');
+    const items = [...heading.parentElement!.querySelectorAll('ol > li')].map(
+      (li) => li.textContent
+    );
+    expect(items).toHaveLength(3);
     for (const item of items) expect(item).not.toMatch(ENGLISH);
-
-    const view = screen.getByText('Sameindasjónarhorn:').nextElementSibling?.textContent ?? '';
-    expect(view.length).toBeGreaterThan(0);
-    expect(view).not.toMatch(ENGLISH);
   });
 
   it('the strategy hint for cooling does not speak of added heat', () => {
     openLearningOn(0);
     press('Lækka hitastig');
-    // Tier 1 is the topic, tier 2 the strategy.
+    // The first hint is what to look at, the second the rule.
     press('Vísbending');
     press('Vísbending');
     const text = document.body.textContent ?? '';
-    expect(text).toMatch(/„myndar" varma í stað þess sem var tekinn burt/);
-    expect(text).not.toMatch(/viðbætt/);
+    expect(text).toContain('Við kælingu hliðrast kerfið í þá átt sem gefur frá sér varma.');
+    expect(text).not.toContain('Við hitun');
   });
 
   it('opens the hints one at a time, and the button goes with the last', () => {
@@ -132,15 +129,14 @@ describe('Æfingahamur feedback', () => {
   it('prints ΔH with a decimal comma and kJ/mól', () => {
     const haber = equilibria.findIndex((e) => e.thermodynamics.deltaH === -91.8);
     openLearningOn(haber);
-    expect(screen.getByText(/ΔH = −91,8 kJ\/mól \(Útvermið\)$/)).toBeTruthy();
+    expect(screen.getByText(/ΔH = −91,8 kJ\/mól \(útvermið\)$/)).toBeTruthy();
   });
 
-  it('does not call a ΔH of zero útvermið', () => {
-    const zero = equilibria.findIndex((e) => e.thermodynamics.deltaH === 0);
-    expect(zero).toBeGreaterThanOrEqual(0);
-    openLearningOn(zero);
-    const pill = screen.getByText(/^ΔH = 0 kJ\/mól/);
-    expect(pill.textContent).toBe('ΔH = 0 kJ/mól');
-    expect(document.body.textContent).not.toMatch(/Útvermið|Innvermið|Varmalosandi|Varmabindandi/);
+  // Acetic acid's dissociation is stored twice, as +5 and as 0, and neither has a source.
+  it.each([8, 9, 24, 27])('shows no ΔH on system %i, where no change of heat is offered', (id) => {
+    const index = equilibria.findIndex((e) => e.id === id);
+    expect(equilibria[index].possibleStresses.some((s) => /temp/.test(s.type))).toBe(false);
+    openLearningOn(index);
+    expect(document.body.textContent).not.toMatch(/ΔH|útvermið|innvermið|[▲▼]/);
   });
 });

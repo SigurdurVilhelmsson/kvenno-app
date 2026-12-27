@@ -123,7 +123,8 @@ describe('NaermyndScreen: the opening prediction', () => {
     expect(PREDICTION.explanation).toContain(
       `${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂`
     );
-    expect(PREDICTION.explanation).toContain(`Q = K = ${showQ(K)}`);
+    // Q and K are the next screen's: the two flasks show them moving, and say what they are.
+    expect(PREDICTION.explanation).not.toMatch(/\b[QK]\b/);
   });
 
   it('leads to the two flasks, keeps nothing, and asks again at the next opening', () => {

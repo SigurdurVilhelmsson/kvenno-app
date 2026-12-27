@@ -1,6 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+  Unbroken,
+} from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useRevealTopOnDesktop, useScreenTop } from '@shared/utils';
@@ -34,14 +41,14 @@ const PHASES: {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
-    description: 'Fjórar ólíkar blöndur af sama hvarfi. Hvar enda þær?',
+    description: 'Flöskur með ólíkum blöndum. Hvaða stæða gefur alltaf sömu töluna?',
     tone: 'kanna',
   },
   {
     id: 'skilja',
     number: '2',
     name: 'Skilja',
-    description: 'Stæðan, föstu efnin sem detta út, Kc á móti Kp, og Q.',
+    description: 'Stæðan fyrir K, Kc og Kp, munurinn á Q og K, tengd jafnvægi og ICE-taflan.',
     tone: 2,
     icon: '💡',
   },
@@ -49,7 +56,8 @@ const PHASES: {
     id: 'aefa',
     number: '3',
     name: 'Æfa',
-    description: 'Skrifa stæðuna, spá fyrir um stefnu, breyta Kc í Kp, tengja jafnvægi saman.',
+    description:
+      'Veldu efnin í stæðuna, finndu áttina, breyttu Kc í Kp og reiknaðu K fyrir nýja jöfnu.',
     tone: 3,
     icon: '✏️',
   },
@@ -57,11 +65,24 @@ const PHASES: {
     id: 'beita',
     number: '4',
     name: 'Beita',
-    description: 'ICE-töflur í styrkjum og í hlutþrýstingi — og dæmi þar sem nálgunin dugar ekki.',
+    description: 'Reiknaðu hvar blandan endar með ICE-töflu, í styrk og í hlutþrýstingi.',
     tone: 4,
     icon: '🎯',
   },
 ];
+
+const LEARN = [
+  'Að skrifa jafnvægisstæðu þar sem stuðlarnir verða veldisvísar, og hvers vegna föst efni og hreinir vökvar eru ekki með',
+  'Að breyta Kc í Kp með (R·T) í veldinu Δn, þar sem Δn telur aðeins gas',
+  'Að bera Q saman við K og sjá í hvora áttina hvarfið gengur',
+  'Að reikna K fyrir jöfnu sem er búin til úr öðrum jöfnum',
+  'Að reikna styrki í jafnvægi með ICE-töflu, og hvenær {5 % reglan} leyfir styttri leiðina',
+];
+
+/** A small raised letter or number, kept readable on a phone. */
+function Small({ children }: { children: ReactNode }) {
+  return <sup className="pointer-coarse:text-[12px]">{children}</sup>;
+}
 
 function App() {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -152,16 +173,15 @@ function App() {
                 the tab order is what is seen. */}
             <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:flex phone:flex-col phone:p-3">
               <p className="mb-4 text-warm-600 phone:mb-3">
-                Ein tala segir hvar hvarfið stöðvast — og hvaða leið blandan þarf að fara til að
-                komast þangað
+                Ein tala segir í hvora áttina hvarfið gengur og hvar blandan nær jafnvægi.
               </p>
               <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:mb-2 phone:text-xl">
                 Fjórir áfangar
               </h2>
               <p className="mb-6 text-warm-600 phone:order-1 phone:mb-0 phone:mt-4">
-                Þú hefur séð efnajafnvægi hliðrast til hægri og vinstri. Hér kemur talan á bak við
-                það: hvernig hún er skrifuð, hvað hún segir um blönduna, og hvernig maður reiknar út
-                hvar jafnvægið lendir í stað þess að segja bara í hvora áttina það færist.
+                Mörg efnahvörf ganga ekki alla leið. Eftir verður blanda af hvarfefnum og myndefnum
+                í jafnvægi. Hér lærir þú að skrifa jafnvægisfastann, hvað hann segir um blönduna og
+                hvernig styrkirnir í jafnvægi eru reiknaðir.
               </p>
 
               {/* Nærmynd: the approach to equilibrium, drawn. Not one of the four phases
@@ -169,7 +189,7 @@ function App() {
               <MenuCard
                 tone="naermynd"
                 title="Nærmynd"
-                subtitle="Sjáðu sameindirnar: ein blanda úr hvarfefnum, önnur úr myndefnum, og Q sem stefnir á K í báðum."
+                subtitle="Sameindir í tveimur flöskum. Önnur byrjar með hvarfefnunum, hin með myndefnunum. Hvar enda þær?"
                 className="mb-4 phone:mb-3"
                 onClick={() => setScreen('naermynd')}
               />
@@ -198,34 +218,14 @@ function App() {
               <div className="mt-6 rounded-lg border border-warm-200 bg-warm-50 p-4 phone:order-1">
                 <h3 className="mb-2 font-semibold text-warm-800">Þú lærir</h3>
                 <ul className="space-y-1.5 text-sm text-warm-700">
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>
-                      Að skrifa jafnvægisstæðu þar sem stuðlarnir verða veldisvísar — og af hverju
-                      föst efni og hreinir vökvar eru ekki með
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>
-                      Að Kc og Kp eru sami fastinn, tengd með (R·T) í veldinu Δn — og að Δn telur
-                      aðeins gas
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>
-                      Að hvarfstuðullinn Q er sama stæðan utan jafnvægis, svo Q á móti K segir í
-                      hvora áttina hvarfið gengur
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>
-                      Að reikna jafnvægisstyrki með ICE-töflu, og hvenær{' '}
-                      <span className="whitespace-nowrap">5 % reglan</span> leyfir styttri leiðina
-                    </span>
-                  </li>
+                  {LEARN.map((line) => (
+                    <li key={line} className="flex items-start gap-2">
+                      <span className="mt-0.5 text-orange-500">✓</span>
+                      <span>
+                        <Unbroken text={line} />
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
@@ -233,18 +233,25 @@ function App() {
                 <h3 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h3>
                 <div className="space-y-2 font-mono text-sm text-warm-600">
                   <p>
-                    <strong>Jafnvægisstæðan:</strong> Kc = [myndefni]ⁿ / [hvarfefni]ᵐ
+                    <strong>Jafnvægisstæðan</strong> fyrir aA + bB ⇌ cC + dD:{' '}
+                    <span className="whitespace-nowrap">
+                      Kc = [C]<Small>c</Small>[D]<Small>d</Small> / ([A]<Small>a</Small>[B]
+                      <Small>b</Small>)
+                    </span>
                   </p>
                   <p>
-                    <strong>Hvarfstuðullinn:</strong> Q = sama stæða, hvenær sem er
+                    <strong>Hvarfstuðullinn:</strong> Q er sama stæðan, reiknuð úr hvaða blöndu sem
+                    er
                   </p>
                   <p>
-                    <strong>Kc og Kp:</strong> Kp = Kc · (R·T)
-                    <sup className="pointer-coarse:text-[12px]">Δn</sup>, Δn = mól gass í myndefnum
-                    − í hvarfefnum
+                    <strong>Kc og Kp:</strong>{' '}
+                    <span className="whitespace-nowrap">
+                      Kp = Kc · (R·T)<Small>Δn</Small>
+                    </span>
+                    , Δn = mól af gasi í myndefnum − mól af gasi í hvarfefnum
                   </p>
                   <p>
-                    <strong>Nálgunin:</strong> sleppa x ef breytingin er undir{' '}
+                    <strong>Nálgunin:</strong> sleppa má x í nefnaranum ef breytingin er minni en{' '}
                     <span className="whitespace-nowrap">5 %</span> af upphafsstyrknum
                   </p>
                 </div>
@@ -253,12 +260,11 @@ function App() {
               <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:order-1">
                 <h3 className="mb-2 font-semibold text-amber-800">Af hverju jafnvægisfastinn?</h3>
                 <p className="text-sm text-amber-700">
-                  Haber-ferlið bindur nitur úr andrúmsloftinu í áburð og heldur þar með uppi
-                  matvælaframleiðslu fyrir milljarða manna. Jafnvægisfastinn er talan sem segir
-                  verkfræðingnum hversu mikið ammóníak fæst við tiltekinn hita og þrýsting — og hún
-                  er líka ástæðan fyrir því að ferlið er keyrt við aðstæður sem eru dýrar en gefa
-                  meira. Sama tala ræður því hversu mikið súrefni blóðrauðinn þinn sleppir í vöðva,
-                  og hversu mikill kalksteinn leysist upp í dropasteinshelli.
+                  Í Haber-ferlinu er ammóníak búið til úr nitri í andrúmsloftinu, og úr því er
+                  gerður áburður sem matur milljarða manna byggist á. Úr jafnvægisfastanum er
+                  reiknað hve mikið ammóníak getur myndast og hve háan þrýsting þarf til. Sams konar
+                  tala segir hve mikið súrefni blóðrauðinn í þér bindur og hve mikið af kalksteini
+                  leysist upp í dropasteinshelli.
                 </p>
               </div>
 

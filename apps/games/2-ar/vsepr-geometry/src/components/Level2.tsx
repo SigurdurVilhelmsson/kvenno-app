@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 
 import {
   ActionButton,
-  AnimatedMolecule,
   FeedbackPanel,
   HintButton,
   OptionList,
@@ -12,7 +11,6 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
-import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
 import {
   revealSpan,
   useArmedSince,
@@ -25,22 +23,24 @@ import {
 } from '@shared/utils';
 
 import {
-  ANIMATED_GEOMETRIES,
+  asShape,
   bondingDomainsPhrase,
   ELECTRON_GEOMETRY_NAME,
   GEOMETRIES_BY_DOMAINS,
   inSentence,
-  lonePairsDative,
+  lonePairShare,
   lonePairsPhrase,
   molecules,
+  SHAPE_TABLE,
   VALENCE_ELECTRONS,
   wholeCount,
 } from '../data/molecules';
 import { gradeBondAngle, parseAngles } from '../utils/bondAngles';
+import type { RegionShapeId } from '../utils/regions';
 import { angleSlip, countSlip, shapeSlip } from '../utils/slips';
 import { vseprToMolecule } from '../utils/vseprConverter';
-import { AngleDiagram } from './AngleDiagram';
-import { ElectronRepulsionAnimation } from './ElectronRepulsionAnimation';
+import { LewisFormula } from './LewisFormula';
+import { ShapeView } from './ShapeView';
 
 export { wholeCount } from '../data/molecules';
 
@@ -73,6 +73,9 @@ const STEPS = [
 type GradedStep = 'count' | 'geometry' | 'angle';
 const GRADED: readonly GradedStep[] = ['count', 'geometry', 'angle'];
 
+/** The drawing of a shape. The one bent molecule of the level has two lone pairs. */
+const drawingFor = (id: string) => (id === 'bent' ? 'bent-4' : id) as RegionShapeId;
+
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 const FIELD =
@@ -100,7 +103,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // Said in place of a verdict where the fields hold nothing to grade: no try is used.
   const [invalid, setInvalid] = useState(false);
   const [retrying, setRetrying] = useState(false);
-  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const [round, setRound] = useState(0);
 
   const moleculeIndex = Math.floor(index / GRADED.length);
@@ -315,9 +317,9 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       return `${molecule.centralAtom} hefur ${VALENCE_ELECTRONS[molecule.centralAtom]} gildisrafeindir. Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi. Hve mörg tengisvæði eru, og hve mörg stök pör eru eftir?`;
     }
     if (step === 'geometry') {
-      return `Stök pör taka meira pláss en bindandi pör og hrinda þeim saman. ${molecule.lonePairs === 0 ? 'Engin stök pör — rafeindalögun = sameindarlögun.' : `Hversu mikil áhrif ${molecule.lonePairs === 1 ? 'hefur' : 'hafa'} ${lonePairsPhrase(molecule.lonePairs)}?`}`;
+      return `Sameindarlögun segir aðeins hvar atómin eru. Hvaða form mynda þau þegar ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}?`;
     }
-    return `Rafeindalögunin er ${ELECTRON_GEOMETRY_NAME[molecule.electronDomains].toLowerCase()}. Hvaða horn eru milli svæða rafeindaþéttleika í henni? ${molecule.lonePairs === 0 ? 'Hér eru engin stök pör til að breyta þeim.' : 'Hvernig breyta stöku pörin þeim?'}`;
+    return `Rafeindalögunin er ${asShape(ELECTRON_GEOMETRY_NAME[molecule.electronDomains])}. Hvaða horn eru milli svæða rafeindaþéttleika í henni? ${molecule.lonePairs === 0 ? 'Hér eru engin stök pör til að breyta þeim.' : 'Hvernig breyta stöku pörin þeim?'}`;
   };
   // The angle step has a second hint behind the first, and it states the angle.
   const moreHints = hintTier === 0 || (step === 'angle' && hintTier === 1);
@@ -327,7 +329,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
    * slip the answer shows, and the answer itself is kept back for the second try.
    */
   const reason = (): string => {
-    const shapeLine = `Rafeindalögun: ${molecule.electronGeometry} → sameindarlögun: ${inSentence(molecule.molecularGeometry)}.`;
+    const shapeLine =
+      molecule.lonePairs === 0
+        ? 'Ekkert svæðanna er stakt par, svo að sameindarlögunin er sú sama og rafeindalögunin.'
+        : `Rafeindalögunin er ${asShape(molecule.electronGeometry)}, en ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}. Atómin mynda það sem eftir er: ${inSentence(molecule.molecularGeometry)}.`;
     if (step === 'count') {
       const sum = `Samtals svæði rafeindaþéttleika: ${molecule.electronDomains}`;
       if (run.isRight) return sum;
@@ -341,11 +346,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     }
     if (run.isRight) {
       return gaveAway
-        ? `Tengihornið er ${molecule.bondAngle}. Síðasta vísbendingin gaf svarið, svo svarið telst ekki með.`
-        : `Tengihornið er ${molecule.bondAngle}.`;
+        ? `${molecule.whyAngle}\nSíðasta vísbendingin gaf svarið, svo svarið telst ekki með.`
+        : molecule.whyAngle;
     }
     if (!settled) return angleSlip(molecule, angle);
-    return `Rétt svar: ${molecule.bondAngle}`;
+    return `Rétt svar: ${molecule.bondAngle}\n${molecule.whyAngle}`;
   };
 
   // --- Result ---
@@ -376,106 +381,43 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     isPolar: molecule.isPolar,
   });
 
-  // Why the shape forms, once it has been settled. On a laptop it sits under the molecule. In
-  // one column it follows the step's action row, so nothing is inserted between the step and
-  // the student's finger; from the angle step on a phone keeps it behind a button, already
-  // seen.
-  const why = revealed && ANIMATED_GEOMETRIES.has(molecule.correctGeometryId) && (
-    <ElectronRepulsionAnimation
-      geometryId={molecule.correctGeometryId}
-      autoPlay={true}
-      showForces={true}
-      compact={true}
-    />
-  );
-  // The angle, drawn: it prints the angle, so it waits for the angle step's last verdict.
-  const angleDrawn = ((step === 'angle' && settled) || explaining !== null) && (
-    <AngleDiagram molecule={molecule} />
-  );
+  // The angle is printed in the drawing once the angle step has been settled: until then it is
+  // the answer.
+  const anglesShown = (step === 'angle' && settled) || explaining !== null;
 
-  const viewToggle = (mode: '2d' | '3d', label: string) => (
-    <button
-      type="button"
-      onClick={() => setViewMode(mode)}
-      aria-pressed={viewMode === mode}
-      className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
-        viewMode === mode ? 'bg-teal-700 text-white' : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
-      }`}
-    >
-      {label}
-    </button>
-  );
-
-  const view = revealed ? (
+  const view = (
     // data-revealed marks the molecule the phone reveal lands on, for the tests.
-    <div ref={revealedRef} data-revealed>
-      <div className="flex justify-center gap-2 mb-3 phone:mb-2">
-        {viewToggle('2d', '2D')}
-        {viewToggle('3d', '3D')}
-      </div>
-
-      <div className="bg-white border border-warm-200 rounded-xl p-4 sm:p-6 phone:p-3">
-        <div className="text-center">
-          {/* On a phone the formula and its name share one line. */}
-          <div className="text-3xl font-bold text-warm-900 mb-2 phone:text-2xl phone:mb-0 phone:inline phone:mr-2">
-            {molecule.formula}
-          </div>
-          <div className="text-warm-600 mb-4 phone:mb-1 phone:inline">{molecule.name}</div>
-          <div className="flex justify-center py-4 phone:py-1">
-            {viewMode === '2d' ? (
-              <AnimatedMolecule
-                molecule={drawn}
-                mode="vsepr"
-                size="lg"
-                fit
-                animation="scale-in"
-                showLonePairs={true}
-                ariaLabel={`${molecule.name} VSEPR lögun`}
-              />
-            ) : (
-              <MoleculeViewer3DLazy
-                molecule={drawn}
-                style="ball-stick"
-                showLabels={true}
-                autoRotate={true}
-                autoRotateSpeed={1.5}
-                height={200}
-                width="100%"
-                backgroundColor="transparent"
-              />
-            )}
-          </div>
-          {viewMode === '3d' && (
-            <div className="text-xs text-warm-600 mt-2">
-              Dragðu til að snúa; klíptu eða skrunaðu til að stækka
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  ) : (
-    // Before the shape is settled: the Lewis structure, which is what the student counts from.
-    <div className="bg-white border border-warm-200 rounded-xl p-4 sm:p-6 phone:p-3">
-      <div className="text-center">
+    <div
+      ref={revealed ? revealedRef : undefined}
+      data-revealed={revealed ? '' : undefined}
+      className="rounded-xl border border-warm-200 bg-white p-4 phone:p-2"
+    >
+      {/* On a phone the formula and its name share one line. */}
+      <div className="mb-3 text-center phone:mb-1">
         <div
           data-item-start={stepIndex === 0 ? '' : undefined}
-          className="text-3xl font-bold text-warm-900 mb-2 phone:text-2xl phone:mb-0 phone:inline phone:mr-2"
+          className="text-3xl font-bold text-warm-900 phone:mr-2 phone:inline phone:text-xl"
         >
           {molecule.formula}
         </div>
-        <div className="text-warm-600 mb-2 phone:mb-0 phone:inline">{molecule.name}</div>
-        <div className="font-mono text-teal-800 my-4 whitespace-pre text-sm phone:my-2">
-          {molecule.lewisStructure}
-        </div>
-        <div className="text-warm-600 text-sm">Spáðu fyrir um lögun sameindarinnar</div>
+        <div className="text-warm-600 phone:inline">{molecule.name}</div>
       </div>
-    </div>
-  );
-
-  const whyPanel = why && (
-    <div className="bg-indigo-50 rounded-xl p-3 sm:p-4 border border-indigo-200">
-      <div className="text-sm font-bold text-indigo-800 mb-2">Hvers vegna þessi lögun?</div>
-      {why}
+      {revealed ? (
+        <ShapeView
+          key={molecule.id}
+          shapeId={drawingFor(molecule.correctGeometryId)}
+          formula={molecule.formula}
+          centralAtom={molecule.centralAtom}
+          angles={anglesShown}
+          label={`${molecule.formula}: ${inSentence(molecule.molecularGeometry)}.${
+            anglesShown ? ` Tengihorn: ${molecule.bondAngle}.` : ''
+          }`}
+          molecule={drawn}
+        />
+      ) : (
+        // Before the shape is settled: the Lewis formula, which the student counts from.
+        <LewisFormula formula={molecule.formula} />
+      )}
     </div>
   );
 
@@ -484,10 +426,15 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       // The box may be left empty (Siggi, 2026-12-24): nobody reads it, and the example
       // follows either way. An empty box is not kept on screen beside the example.
       const skipped = explaining === 'shown' && explanation.trim() === '';
-      const ask = (
+      const shapeText = asShape(molecule.molecularGeometry);
+      // With no box on screen there is nothing left to write: the example answers a question.
+      const ask = skipped ? (
         <>
-          Útskýrðu af hverju sameindarlögun {molecule.formula} er{' '}
-          {inSentence(molecule.molecularGeometry)}:
+          Af hverju er sameindarlögun {molecule.formula} {shapeText}?
+        </>
+      ) : (
+        <>
+          Útskýrðu af hverju sameindarlögun {molecule.formula} er {shapeText}:
         </>
       );
       return (
@@ -539,7 +486,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       return (
         <div className="space-y-4 phone:space-y-0 phone:flex phone:flex-col phone:gap-3">
           <p data-item-start={stepIndex === 0 ? undefined : ''} className="text-warm-700">
-            Teldu svæði rafeindaþéttleika í kringum miðatómið:
+            Teldu svæði rafeindaþéttleika á miðatóminu.
           </p>
           <div className="grid grid-cols-2 gap-4 phone:gap-3">
             <div>
@@ -584,22 +531,22 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       );
     }
     if (step === 'geometry') {
-      const question = `Með ${lonePairsDative(molecule.lonePairs)}, hvaða sameindarlögun myndast?`;
+      const question = `Hver er sameindarlögun ${molecule.formula}?`;
       return (
         <div className="space-y-4 phone:space-y-0 phone:flex phone:flex-col phone:gap-2">
           {/* What the count step found: the shape is chosen from it. */}
           <div className="bg-teal-50 p-3 rounded-lg phone:p-2">
-            <div className="text-sm text-teal-900">
-              <strong>{molecule.electronDomains} svæði rafeindaþéttleika</strong> → rafeindalögun:{' '}
-              <strong>{ELECTRON_GEOMETRY_NAME[molecule.electronDomains]}</strong>
-            </div>
-            <div className="text-sm text-teal-800 mt-1">
+            <p className="text-sm text-teal-900">
+              <strong>{molecule.electronDomains} svæði rafeindaþéttleika:</strong>{' '}
               {bondingDomainsPhrase(molecule.bondingPairs)} + {lonePairsPhrase(molecule.lonePairs)}
-            </div>
+            </p>
+            <p className="mt-1 text-sm text-teal-900">
+              <strong>Rafeindalögun:</strong>{' '}
+              {inSentence(ELECTRON_GEOMETRY_NAME[molecule.electronDomains])}
+            </p>
           </div>
           <p data-item-start className="text-warm-700">
-            Með {lonePairsDative(molecule.lonePairs)}, hvaða <strong>sameindarlögun</strong>{' '}
-            myndast?
+            Hver er <strong>sameindarlögun</strong> {molecule.formula}?
           </p>
           <OptionList
             options={shapeOptions.map((option) => ({ id: option.id, label: option.name }))}
@@ -614,7 +561,9 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     return (
       <div className="space-y-4 phone:space-y-0 phone:flex phone:flex-col phone:gap-3">
         <label htmlFor="vsepr-angle" data-item-start className="block text-warm-700">
-          Hvert er (eru) tengihornið/-in í {molecule.formula}?
+          {parseAngles(molecule.bondAngle).length > 1
+            ? `Hver eru tengihornin í ${molecule.formula}? Þau eru tvö.`
+            : `Hvert er tengihornið í ${molecule.formula}?`}
         </label>
         {/* A text field with the full keyboard: an answer may hold two angles (`90 og 120`),
             which a number pad cannot write. */}
@@ -624,7 +573,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           value={angle}
           onChange={(e) => setAngle(e.target.value)}
           disabled={answered}
-          placeholder="Horn í gráðum"
+          placeholder="Hornið í gráðum"
           onKeyDown={checkOnEnter}
           enterKeyHint="done"
           autoComplete="off"
@@ -686,11 +635,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               : 'phone-land:grid phone-land:grid-cols-2 phone-land:gap-x-4 phone-land:items-start'
           }`}
         >
-          <div className={`mb-4 phone:mb-3 ${wide ? 'mb-0 space-y-4' : 'phone-land:mb-0'}`}>
-            {view}
-            {wide && angleDrawn}
-            {wide && whyPanel}
-          </div>
+          <div className={`mb-4 phone:mb-3 ${wide ? 'mb-0' : 'phone-land:mb-0'}`}>{view}</div>
 
           <div ref={stepNumber === 0 ? undefined : itemRef} className="min-w-0">
             <div
@@ -698,7 +643,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               className="bg-warm-50 rounded-xl p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3"
             >
               <h3 className="font-bold text-warm-700 mb-4 phone:mb-2">
-                Miðatóm: {molecule.centralAtom}
+                Sameind {moleculeIndex + 1} af {molecules.length}. Miðatóm: {molecule.centralAtom}
               </h3>
               {renderStep()}
             </div>
@@ -803,22 +748,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 nextRef={nextRef}
               />
             )}
-
-            {!wide && angleDrawn && <div className="mt-4 phone:mt-3">{angleDrawn}</div>}
-            {!wide &&
-              whyPanel &&
-              (phone && !(step === 'geometry' && !explaining) ? (
-                <PhoneDisclosure
-                  summary="Hvers vegna þessi lögun?"
-                  className="mt-3"
-                  buttonClassName="text-sm text-indigo-800 bg-indigo-50"
-                  contentClassName="bg-indigo-50 rounded-xl p-3 border border-indigo-200"
-                >
-                  {why}
-                </PhoneDisclosure>
-              ) : (
-                <div className="mt-4 phone:mt-3">{whyPanel}</div>
-              ))}
           </div>
         </div>
 
@@ -830,97 +759,35 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         >
           <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">Lögunartafla</h3>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs sm:text-sm">
+            <table className="w-full text-xs text-warm-800 sm:text-sm">
               <thead>
-                <tr className="bg-warm-50">
-                  <th className="p-1 sm:p-2 text-left">Svæði rafeindaþéttleika</th>
-                  <th className="p-1 sm:p-2 text-left">Tengisvæði</th>
-                  <th className="p-1 sm:p-2 text-left">Stök pör</th>
-                  <th className="p-1 sm:p-2 text-left">Lögun</th>
-                  <th className="p-1 sm:p-2 text-left">Horn</th>
+                <tr className="bg-warm-50 text-left">
+                  {['Svæði alls', 'Tengisvæði', 'Stök pör', 'Sameindarlögun', 'Tengihorn'].map(
+                    (heading) => (
+                      <th key={heading} scope="col" className="p-1 sm:p-2">
+                        {heading}
+                      </th>
+                    )
+                  )}
                 </tr>
               </thead>
               <tbody>
-                <tr className="border-t">
-                  <td className="p-1 sm:p-2">2</td>
-                  <td>2</td>
-                  <td>0</td>
-                  <td>Línuleg</td>
-                  <td>180°</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-1 sm:p-2">3</td>
-                  <td>3</td>
-                  <td>0</td>
-                  <td>Þríhyrningslaga flatt</td>
-                  <td>120°</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-1 sm:p-2">3</td>
-                  <td>2</td>
-                  <td>1</td>
-                  <td>Beygð</td>
-                  <td>&lt;120°</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-1 sm:p-2">4</td>
-                  <td>4</td>
-                  <td>0</td>
-                  <td>Ferflötungur</td>
-                  <td>109,5°</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-1 sm:p-2">4</td>
-                  <td>3</td>
-                  <td>1</td>
-                  <td>Þríhyrningslaga pýramídi</td>
-                  <td>107°</td>
-                </tr>
-                <tr className="border-t">
-                  <td className="p-1 sm:p-2">4</td>
-                  <td>2</td>
-                  <td>2</td>
-                  <td>Beygð</td>
-                  <td>104,5°</td>
-                </tr>
-                <tr className="border-t bg-purple-50">
-                  <td className="p-1 sm:p-2">5</td>
-                  <td>5</td>
-                  <td>0</td>
-                  <td>Þríhyrndur tvípýramídi</td>
-                  <td>90°, 120°</td>
-                </tr>
-                <tr className="border-t bg-purple-50">
-                  <td className="p-1 sm:p-2">5</td>
-                  <td>4</td>
-                  <td>1</td>
-                  <td>Vegasalt</td>
-                  <td>~90°, ~120°</td>
-                </tr>
-                <tr className="border-t bg-purple-50">
-                  <td className="p-1 sm:p-2">5</td>
-                  <td>3</td>
-                  <td>2</td>
-                  <td>T-laga</td>
-                  <td>90°</td>
-                </tr>
-                <tr className="border-t bg-indigo-50">
-                  <td className="p-1 sm:p-2">6</td>
-                  <td>6</td>
-                  <td>0</td>
-                  <td>Áttflötungur</td>
-                  <td>90°</td>
-                </tr>
-                <tr className="border-t bg-indigo-50">
-                  <td className="p-1 sm:p-2">6</td>
-                  <td>4</td>
-                  <td>2</td>
-                  <td>Ferningslaga flatt</td>
-                  <td>90°</td>
-                </tr>
+                {SHAPE_TABLE.map((row) => (
+                  <tr key={`${row.bonding} ${row.lonePairs}`} className="border-t border-warm-200">
+                    <td className="p-1 sm:p-2">{row.bonding + row.lonePairs}</td>
+                    <td className="p-1 sm:p-2">{row.bonding}</td>
+                    <td className="p-1 sm:p-2">{row.lonePairs}</td>
+                    <td className="p-1 sm:p-2">{row.shape}</td>
+                    <td className="p-1 sm:p-2">{row.angle}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-2 text-xs text-warm-600">
+            Stök pör þrýsta tengjunum saman. Mæld horn í vegasalti og T-laga sameind eru því ögn
+            minni en hér stendur.
+          </p>
         </PhoneDisclosure>
       </div>
     </div>

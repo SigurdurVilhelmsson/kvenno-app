@@ -101,7 +101,7 @@ describe('Stig 2, the masses', () => {
     const r = solveBuffer(problem);
     const total = problem.totalConcentration * problem.volume;
     const step = fields(LEVEL2_ITEMS[i], 'massi');
-    const ratioText = comma(r.ratio, 2);
+    const ratioText = comma(r.ratio, 3);
     const truth = {
       totalMoles: total,
       acidMoles: r.acidMoles,
@@ -138,10 +138,10 @@ describe('Stig 2, the masses', () => {
     it(`${where}: says which mass is off, and which way, for any other number`, () => {
       const graded = step.grade([r.acidMass * 1.3, r.baseMass]);
       expect(graded.right).toBe(false);
-      expect(graded.reason).toBe('Massi sýrunnar er of hár.');
-      expect(step.grade([r.acidMass, r.baseMass * 0.7]).reason).toBe('Massi basans er of lágur.');
+      expect(graded.reason).toBe('Massi sýrunnar er of mikill.');
+      expect(step.grade([r.acidMass, r.baseMass * 0.7]).reason).toBe('Massi basans er of lítill.');
       expect(step.grade([r.acidMass * 0.7, r.baseMass * 1.3]).reason).toBe(
-        'Massi sýrunnar er of lágur. Massi basans er of hár.'
+        'Massi sýrunnar er of lítill. Massi basans er of mikill.'
       );
     });
 
@@ -176,7 +176,7 @@ describe('Stig 3, the moles and the volumes', () => {
         [r.totalMoles, r.totalMoles],
       ];
       const n = {
-        ratio: comma(r.ratio, 2),
+        ratio: comma(r.ratio, 3),
         volumeMl: String(puzzle.targetVolume).replace('.', ','),
         volumeL: String(puzzle.targetVolume / 1000).replace('.', ','),
       };
@@ -211,10 +211,10 @@ describe('Stig 3, the moles and the volumes', () => {
       expect(moles.grade([r.acidMoles * 1.4, r.baseMoles]).reason).toBe('Mól sýru eru of mörg.');
       expect(moles.grade([r.acidMoles, r.baseMoles * 0.6]).reason).toBe('Mól basa eru of fá.');
       expect(volumes.grade([r.acidVolume * 1.3, r.baseVolume]).reason).toBe(
-        'Rúmmál sýrubirgðar er of hátt.'
+        'Rúmmál sýrunnar er of mikið.'
       );
       expect(volumes.grade([r.acidVolume, r.baseVolume * 0.7]).reason).toBe(
-        'Rúmmál basabirgðar er of lágt.'
+        'Rúmmál basans er of lítið.'
       );
     });
 

@@ -3,6 +3,7 @@ import { type ReactNode, useId, useRef, useState } from 'react';
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   OptionList,
   PracticeActions,
   PracticeFrame,
@@ -132,9 +133,9 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
             {TEACH.heading}
           </h2>
           <p>{TEACH.why}</p>
-          <div className="rounded-xl bg-blue-50 p-4 text-blue-900 phone:p-3">
+          <InfoBox kind="remember">
             <Checks />
-          </div>
+          </InfoBox>
         </section>
         <section aria-labelledby={`${headings}-example`}>
           <h2 id={`${headings}-example`} className="font-bold text-warm-900">

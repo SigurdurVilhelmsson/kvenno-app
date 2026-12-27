@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -45,7 +46,16 @@ export interface Question {
   explanation: string;
   /** Elements relevant to highlight on the periodic table */
   highlightSymbols: string[];
+  /** A trend question's rule, which is its hint: the teaching page is gone by then. */
+  rule?: string;
 }
+
+/**
+ * Vetni is a málmleysingi at the top left, among the metals, so the rule this level teaches and
+ * its hint both say the wrong thing about it. The teaching page names the exception and no
+ * question asks about it, as with the pairs `hasMassInversion` draws around.
+ */
+const CLASSIFY_POOL = ELEMENTS.filter((e) => e.period <= 4 && e.symbol !== 'H');
 
 function pickRandom<T>(arr: T[], n: number): T[] {
   return shuffleArray(arr).slice(0, n);
@@ -235,21 +245,19 @@ function makeTrendQuestion(trend: TrendQuestion): Question {
 
   return {
     type: 'trend',
-    text: `${info.emoji} ${trend.question}`,
+    text: trend.question,
     options: shuffleArray([nameOf(trend.answerSymbol), nameOf(other)]),
     correctOption: nameOf(trend.answerSymbol),
     explanation: `${trend.explanation} Regla: ${info.rule}`,
     highlightSymbols: [trend.element1Symbol, trend.element2Symbol],
+    rule: info.rule,
   };
 }
 
 /** Exported for tests: the level's whole question pool for one run. */
 export function generateQuestions(): Question[] {
   const questions: Question[] = [];
-  const classifyElements = pickRandom(
-    ELEMENTS.filter((e) => e.period <= 4),
-    4
-  );
+  const classifyElements = pickRandom(CLASSIFY_POOL, 4);
 
   for (const el of classifyElements) {
     questions.push(makeClassifyQuestion(el));
@@ -293,15 +301,15 @@ export function optionsTwoUp(options: string[]): boolean {
 
 function hintFor(question: Question): string {
   if (question.type === 'trend') {
-    return 'Finndu bæði frumefnin í lotukerfinu. Eru þau í sömu lotu (láréttri röð) eða sama flokki (lóðréttum dálki)? Reglan fyrir hvora átt er í kennslunni.';
+    return `Finndu bæði frumefnin í lotukerfinu. Eru þau í sömu lotu (láréttri röð) eða sama flokki (lóðréttum dálki)? Reglan er: ${question.rule}`;
   }
   if (question.type === 'classify') {
-    return 'Skoðaðu hvar frumefnið er í lotukerfinu: málmar eru vinstra megin, hálfmálmar á landamærum, málmleysingjar hægra megin og efst.';
+    return 'Skoðaðu hvar frumefnið er í lotukerfinu: hálfmálmar mynda þrep niður til hægri. Málmar eru vinstra megin við þrepið og neðan við það, málmleysingjar hægra megin og ofan við það.';
   }
   if (question.type === 'order-by-mass') {
-    return 'Meðalatómmassi vex frá vinstri til hægri og niður eftir lotunum.';
+    return 'Meðalatómmassi vex almennt með sætistölunni, tölunni efst í reitnum.';
   }
-  return 'Flokkurinn (dálkurinn) ákvarðar eiginleikana. Sjáðu hvar táknin eru í lotukerfinu.';
+  return 'Frumefnin þrjú eru í sama flokki (dálki). Finndu þau í lotukerfinu og lestu númer flokksins fyrir ofan dálkinn.';
 }
 
 export function Level2({ onBack, onComplete }: Level2Props) {
@@ -337,71 +345,68 @@ export function Level2({ onBack, onComplete }: Level2Props) {
         onBack={onBack}
         onStart={() => setShowIntro(false)}
       >
-        <h2 className="text-xl font-bold text-warm-800">Lotukerfið — mynstur og flokkar</h2>
+        <h2 className="text-xl font-bold text-warm-800">Mynstur í lotukerfinu</h2>
 
-        <div className="bg-blue-50 p-4 rounded-lg">
-          <h3 className="font-bold text-blue-800 mb-2">Málmar, málmleysingjar og hálfmálmar</h3>
-          <p className="text-sm text-blue-700">
-            <strong>Málmar</strong> eru vinstra megin (flestir). <strong>Málmleysingjar</strong> eru
-            hægra megin.
-            <strong> Hálfmálmar</strong> (B, Si, Ge, As, Sb, Te) eru á mörkum þeirra — stiginn í
-            lotukerfinu.
+        <InfoBox heading="Málmar, málmleysingjar og hálfmálmar" level={3}>
+          <p>
+            <strong>Hálfmálmar</strong> mynda þrep niður til hægri: B, Si, Ge og As.{' '}
+            <strong>Málmar</strong> eru vinstra megin við þrepið og neðan við það, og flest frumefni
+            eru málmar. <strong>Málmleysingjar</strong> eru hægra megin við þrepið og ofan við það.
           </p>
-        </div>
+        </InfoBox>
 
-        <div className="bg-green-50 p-4 rounded-lg">
-          <h3 className="font-bold text-green-800 mb-2">Mikilvægustu flokkarnir</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-            <div className="bg-white p-2 rounded">
-              <strong className="text-red-700">Flokkur 1:</strong> Alkalímálmar (Li, Na, K...) — 1
-              gildisrafeind
-            </div>
-            <div className="bg-white p-2 rounded">
-              <strong className="text-orange-700">Flokkur 2:</strong> Jarðalkalímálmar (Be, Mg,
-              Ca...) — 2 gildisrafeindir
-            </div>
-            <div className="bg-white p-2 rounded">
-              <strong className="text-purple-700">Flokkur 17:</strong> Halógen (F, Cl, Br...) — 7
-              gildisrafeindir
-            </div>
-            <div className="bg-white p-2 rounded">
-              <strong className="text-blue-700">Flokkur 18:</strong> Eðalgös (He, Ne, Ar...) — fullt
-              hvolf
-            </div>
-          </div>
-        </div>
+        <InfoBox kind="watch" level={3}>
+          <p>Vetni (H) er málmleysingi, þótt það standi efst til vinstri hjá málmunum.</p>
+        </InfoBox>
 
-        <div className="bg-purple-50 p-4 rounded-lg">
-          <h3 className="font-bold text-purple-800 mb-2">Lotubundnir eiginleikar</h3>
-          <p className="text-sm text-purple-700 mb-2">
-            Þrír eiginleikar breytast eftir reglu þegar farið er um lotukerfið — og allir þrír eiga
-            sér sömu skýringu: hversu fast kjarninn heldur í ystu rafeindirnar.
+        <InfoBox heading="Fjórir flokkar" level={3}>
+          <ul className="space-y-1">
+            <li>
+              <strong>Flokkur 1:</strong> alkalímálmar (Li, Na, K …), 1 gildisrafeind
+            </li>
+            <li>
+              <strong>Flokkur 2:</strong> jarðalkalímálmar (Be, Mg, Ca …), 2 gildisrafeindir
+            </li>
+            <li>
+              <strong>Flokkur 17:</strong> halógen (F, Cl, Br …), 7 gildisrafeindir
+            </li>
+            <li>
+              <strong>Flokkur 18:</strong> eðalgös (He, Ne, Ar …), fullt ysta hvolf
+            </li>
+          </ul>
+        </InfoBox>
+
+        <InfoBox heading="Lotubundnir eiginleikar" level={3}>
+          <p>
+            Þrír eiginleikar breytast eftir reglu í lotukerfinu. Allir eiga þeir sömu skýringu:
+            hversu fast kjarninn heldur í ystu rafeindirnar. Aðdráttaraflið sem þær finna í raun
+            fyrir frá kjarnanum kallast <strong>virk kjarnhleðsla</strong>.
           </p>
-          <div className="space-y-2 text-sm">
+          <ul className="mt-3 space-y-3">
             {(Object.keys(TREND_INFO) as (keyof typeof TREND_INFO)[]).map((key) => (
-              <div key={key} className="bg-white p-2 rounded">
-                <strong className="text-purple-700">
-                  {TREND_INFO[key].emoji} {TREND_INFO[key].name}:
-                </strong>{' '}
-                {TREND_INFO[key].description}
-                <p className="text-warm-600 mt-1">{TREND_INFO[key].rule}</p>
-              </div>
+              <li key={key}>
+                <strong>{TREND_INFO[key].name}:</strong> {TREND_INFO[key].description}
+                <p className="mt-0.5">{TREND_INFO[key].rule}</p>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </InfoBox>
 
-        <div className="bg-warm-50 p-4 rounded-lg">
-          <h3 className="font-bold text-warm-800 mb-2">Meðalatómmassi</h3>
-          <p className="text-sm text-warm-700">
-            Meðalatómmassi eykst almennt eftir því sem sætistalan hækkar. Frumefni í sama flokki
-            (lóðrétt) hafa svipaða efnaeiginleika en aukinn massa.
+        <InfoBox heading="Meðalatómmassi" level={3}>
+          <p>
+            Meðalatómmassi, talan neðst í reitnum, vex almennt með sætistölunni: frá vinstri til
+            hægri eftir lotunni og svo áfram í næstu lotu fyrir neðan.
           </p>
-          <p className="text-sm text-warm-600 mt-2">
-            <strong>Almennt</strong> — ekki alltaf. Argon (18) er þyngra en kalíum (19), og kóbalt
-            (27) þyngra en nikkel (28), því meðalatómmassi er meðaltal yfir samsætur. Þess vegna er
-            lotukerfinu raðað eftir sætistölu en ekki massa.
+        </InfoBox>
+
+        <InfoBox kind="watch" level={3}>
+          <p>
+            Massinn vex ekki alltaf með sætistölunni. Argon (sætistala 18) hefur hærri
+            meðalatómmassa en kalíum (sætistala 19), og kóbalt (27) hærri en nikkel (28), því
+            meðalatómmassi er meðaltal yfir samsætur. Þess vegna er lotukerfinu raðað eftir
+            sætistölu en ekki massa.
           </p>
-        </div>
+        </InfoBox>
       </TeachingPage>
     );
   }
@@ -450,10 +455,10 @@ export function Level2({ onBack, onComplete }: Level2Props) {
       showMasses={showMasses}
       note={
         showCategories && showMasses
-          ? 'Lotukerfið til hliðsjónar — staðsetningin segir þér mest.'
+          ? 'Frumefnin í spurningunni eru með dökkum ramma.'
           : showCategories
-            ? 'Meðalatómmassinn er falinn þar til svarið er komið fram — notaðu regluna um sætistöluna.'
-            : 'Flokkalitirnir eru faldir þar til svarið er komið fram — notaðu staðsetninguna.'
+            ? 'Meðalatómmassinn er falinn þar til svarið er komið fram. Notaðu regluna um sætistöluna.'
+            : 'Litirnir eru faldir þar til svarið er komið fram. Notaðu sæti frumefnisins í töflunni.'
       }
     />
   );

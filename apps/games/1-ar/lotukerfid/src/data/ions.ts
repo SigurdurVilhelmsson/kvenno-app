@@ -29,6 +29,9 @@ export const IONS: Ion[] = [
   { symbol: 'Br', charge: -1, name: 'brómíðjónin' },
 ];
 
+/** The two ions worked out on Stig 3's teaching page, so no question asks for them. */
+export const WORKED_IONS: readonly string[] = ['Na', 'O'];
+
 const SUPERSCRIPT: Record<string, string> = { '1': '¹', '2': '²', '3': '³', '+': '⁺', '-': '⁻' };
 
 /** `Na⁺`, `Mg²⁺`, `O²⁻`: the charge as a superscript, the 1 left out. */

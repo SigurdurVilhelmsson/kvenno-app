@@ -89,14 +89,16 @@ export function builderSlip(compound: Compound, chosen: Pick<Morpheme, 'text' | 
   // What is left is the elements.
   const roots = [of(target, 'root'), of(chosen, 'root')];
   const last = (list: string[]) => list[list.length - 1] ?? '';
+  if (roots[1].length < roots[0].length && roots[1].some((root) => !roots[0].includes(root)))
+    return 'Partur í nafninu passar ekki við formúluna, og auk þess vantar part. Berðu táknin í formúlunni saman við partana.';
   if (roots[1].length < roots[0].length)
-    return 'Það vantar hluta í nafnið. Hvert frumefni í formúlunni á sinn hlut í því.';
+    return 'Það vantar part í nafnið. Hvert frumefni í formúlunni á sinn part í því.';
   if (roots[1].length > roots[0].length)
-    return 'Í nafninu er hluta ofaukið. Hvert frumefni í formúlunni kemur einu sinni fyrir.';
+    return 'Í nafninu er parti ofaukið. Hvert frumefni í formúlunni kemur einu sinni fyrir.';
   if (last(roots[0]).endsWith('íð') && !last(roots[1]).endsWith('íð') && ions[0].length === 0)
     return 'Seinna frumefnið fær endinguna -íð.';
   if (!same(roots[0], roots[1]))
     return 'Eitt frumefnanna í nafninu passar ekki við formúluna. Berðu táknin í formúlunni saman við partana.';
 
-  return 'Nafnið passar ekki við formúluna. Farðu yfir það lið fyrir lið: hvert frumefni eða jón í formúlunni á sinn hlut í nafninu.';
+  return 'Nafnið passar ekki við formúluna. Farðu yfir það part fyrir part: hvert frumefni eða jón í formúlunni á sinn part í nafninu.';
 }

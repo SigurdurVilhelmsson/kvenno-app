@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { cleanup, render } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
-import { SCENARIOS } from '../components/Level2';
 import { StepBySolution } from '../components/StepBySolution';
-import { formatSolubility } from '../components/TemperatureSolubility';
 import { CHEMICALS } from '../data';
+import { SCENARIOS } from '../data/scenarios';
+import { formatSolubility } from '../data/solubility';
 import type { Difficulty, Problem } from '../types';
 import { generateProblem } from '../utils/problem-generator';
 

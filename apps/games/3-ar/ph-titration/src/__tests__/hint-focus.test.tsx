@@ -6,6 +6,7 @@ import {
   button,
   chooseIndicator,
   hintsShown,
+  hintWords,
   openLevel1,
   openLevel2,
   openLevel3,
@@ -52,7 +53,7 @@ describe('ph-titration hint focus', () => {
     for (const hint of [topic, strategy, method]) {
       openHint();
       expect(focused()).not.toBe(document.body);
-      expect(focused().textContent).toBe(hint);
+      expect(hintWords(focused().textContent)).toBe(hint);
     }
     expect(button('Vísbending')).toBeNull();
   });
@@ -60,14 +61,14 @@ describe('ph-titration hint focus', () => {
   it('Stig 2: opening the hint focuses the hint, not <body>', () => {
     openLevel2();
     openHint();
-    expect(focused().textContent).toBe(LEVEL2_PUZZLES[0].hintIs);
+    expect(hintWords(focused().textContent)).toBe(LEVEL2_PUZZLES[0].hintIs);
     expect(button('Vísbending')).toBeNull();
   });
 
   it('Stig 3: opening the hint focuses the hint, not <body>', () => {
     openLevel3();
     openHint();
-    expect(focused().textContent).toBe(LEVEL3_CHALLENGES[0].hintIs);
+    expect(hintWords(focused().textContent)).toBe(LEVEL3_CHALLENGES[0].hintIs);
     expect(button('Vísbending')).toBeNull();
   });
 });

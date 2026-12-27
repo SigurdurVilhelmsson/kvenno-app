@@ -62,7 +62,7 @@ export const SKETCH_TASKS: readonly SketchTask[] = [
     curve: 'saltsyra',
     question: 'Hvernig verður ferillinn ef saltsýra er í flöskunni?',
     setup: `Nú eru í flöskunni ${mL(V_ACID)} af ${M(C_ACID)} HCl. NaOH er það sama og áður. Daufa línan er ferill ediksýru.`,
-    explanation: `Ferill saltsýru byrjar neðar, í ${ph(curvePH('saltsyra', 0))}, en stekkur á sama stað, því mólin af sýru eru jafn mörg. Eftir stökkið falla ferlarnir saman. Hvers vegna þeir eru ólíkir fram að því sést á því sem er í flöskunni.`,
+    explanation: `Ferill saltsýru byrjar neðar, í ${ph(curvePH('saltsyra', 0))}, en stekkur á sama stað, því mólin af sýru eru jafnmörg. Eftir stökkið falla ferlarnir saman. Hvers vegna þeir eru ólíkir fram að því sést á því sem er í flöskunni.`,
   },
 ];
 
@@ -235,7 +235,7 @@ export const ITEMS: readonly FerillItem[] = [
       },
     ],
     right: 'hh',
-    why: `Jafn mikið er af CH₃COOH og CH₃COO⁻. Þá er log(1) = 0 og pH = pKₐ = ${ph(PKA)}.`,
+    why: `Jafnmikið er af CH₃COOH og CH₃COO⁻. Þá er log(1) = 0 og pH = pKₐ = ${ph(PKA)}.`,
   },
   {
     id: 'jafngildi-flaska',
@@ -255,7 +255,7 @@ export const ITEMS: readonly FerillItem[] = [
       ),
     ],
     right: 'asetat',
-    why: `Í flöskuna eru komin ${mmol(atEq.added)} af OH⁻, jafn mikið og var af sýrunni. Öll ediksýran er orðin að asetati. Þetta er jafngildispunktur.`,
+    why: `Í flöskuna eru komin ${mmol(atEq.added)} af OH⁻, jafnmikið og var af sýrunni. Öll ediksýran er orðin að asetati. Þetta er jafngildispunktur.`,
   },
   {
     id: 'jafngildi-ph',
@@ -275,7 +275,7 @@ export const ITEMS: readonly FerillItem[] = [
       },
     ],
     right: 'kb',
-    why: `Asetat er veikur basi: Kb = Kw/Kₐ = ${formatScientific(KB)}. Styrkur þess er ${mmol(atEq.A)} í ${mL(atEq.volume)}, eða ${formatDecimal(EQ_ACETATE, 4)} M. Þá er [OH⁻] = ${formatScientific(EQ_OH)} M og pH = ${ph(curvePH('ediksyra', PLACES.equivalence))}.`,
+    why: `Asetat er veikur basi: Kb = Kw ÷ Kₐ = ${formatScientific(KB)}. Styrkur þess er ${mmol(atEq.A)} í ${mL(atEq.volume)}, eða ${formatDecimal(EQ_ACETATE, 4)} M. Þá er [OH⁻] = ${formatScientific(EQ_OH)} M og pH = ${ph(curvePH('ediksyra', PLACES.equivalence))}.`,
   },
   {
     id: 'afgangur-flaska',
@@ -315,12 +315,12 @@ export const ITEMS: readonly FerillItem[] = [
       },
     ],
     right: 'heild',
-    why: `[OH⁻] = ${mmol(past.OH)} / ${mL(past.volume)} = ${formatDecimal(BEYOND_OH, 4)} M. Þá er pOH = ${ph(-Math.log10(BEYOND_OH))} og pH = ${ph(curvePH('ediksyra', PLACES.beyond))}.`,
+    why: `[OH⁻] = ${mmol(past.OH)} ÷ ${mL(past.volume)} = ${formatDecimal(BEYOND_OH, 4)} M. Þá er pOH = ${ph(-Math.log10(BEYOND_OH))} og pH = ${ph(curvePH('ediksyra', PLACES.beyond))}.`,
   },
 ];
 
 /** Under the glasses: what they leave out, and what one particle stands for. */
-export const GLASS_NOTE = `Vatn og Na⁺ eru ekki teiknuð. Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól.`;
+export const GLASS_NOTE = `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatn og Na⁺ eru ekki teiknuð og ekki heldur efni sem minna er af en hálf ögn.`;
 
 /** The answer as a sentence prints it after a second wrong try. */
 export function answerOf(item: FerillItem): string {
@@ -328,4 +328,4 @@ export function answerOf(item: FerillItem): string {
 }
 
 export const CLOSING =
-  'Stig 3 spyr um pH-gildin sjálf á þessum fjórum stöðum. Í Nærmynd sjást agnirnar hvarfast.';
+  'Stig 3 spyr um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun. Í Nærmynd sjást agnirnar hvarfast.';

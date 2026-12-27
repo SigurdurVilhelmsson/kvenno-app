@@ -54,8 +54,8 @@ describe('Stig 2 indicator cards', () => {
     openLevel2();
     const card = indicatorCard('phenolphthalein');
     expect(card.getAttribute('aria-pressed')).toBe('false');
-    expect(card.textContent).toContain('Súr: litlaus');
-    expect(card.textContent).toContain('Basísk: bleik');
+    expect(card.textContent).toContain('undir 8,3: litlaus');
+    expect(card.textContent).toContain('yfir 10,0: bleik');
     fireEvent.click(card);
     expect(indicatorCard('phenolphthalein').getAttribute('aria-pressed')).toBe('true');
   });

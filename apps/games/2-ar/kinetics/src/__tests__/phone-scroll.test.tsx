@@ -234,7 +234,7 @@ describe('Stig 2', () => {
     expect(focused()?.textContent).toBe('Stig 2: Hraðalögmál');
     expect(view.getByRole('heading', { level: 2, name: 'Einföld hvörf' })).toBeTruthy();
 
-    // Every "Stig í" row: order 0.
+    // Every row of order buttons: order 0.
     for (const row of container.querySelectorAll('.space-y-4 > div')) {
       fireEvent.click(row.querySelector('button')!);
     }
@@ -265,7 +265,7 @@ describe('Stig 2', () => {
     clock += 500;
     press(view.getByRole('button', { name: 'Reyna aftur' }));
     expect(focused()?.getAttribute('aria-labelledby')).toBe('kinetics-l2-orders');
-    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-order-row] [aria-pressed="true"]')).toHaveLength(2);
   });
 
   it('Athuga drops a press within 400 ms of "Reyna aftur", so a double press spends no try', () => {

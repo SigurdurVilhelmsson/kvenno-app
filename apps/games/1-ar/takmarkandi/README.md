@@ -20,8 +20,8 @@ game's Apply phase, and that is where percent yield went (his call, 2026-09-22).
 
 | Stig | Question                               | Units     |
 | ---- | -------------------------------------- | --------- |
-| 1    | Which reactant runs out first?         | molecules |
-| 2    | How much product, how much left over?  | molecules |
+| 1    | Which reactant runs out first?         | particles |
+| 2    | How often it runs, how much product?   | particles |
 | 3    | Limiting → theoretical yield → % yield | **grams** |
 
 ## Heimtur — what Stig 3 asks
@@ -144,7 +144,7 @@ ends `Lokið`:
    way on opens when a larger balloon has been seen and three settings tried, so a lucky first press
    does not end the page. Then the two terms: `takmarkandi hvarfefni` and `umframmagn`.
 3. **Predict 6 H₂ and 4 O₂.** H₂ runs out first, though there are more of it.
-4. **The table** `Í byrjun`, `Breyting`, `Í lokin` for N₂ + 3 H₂ → 2 NH₃ from 2 N₂ and 9 H₂. The
+4. **The table** `Í byrjun`, `Breyting`, `Í lokin` for N₂ + 3H₂ → 2NH₃ from 2 N₂ and 9 H₂. The
    student sets how many times it runs. Three times leaves `−1` N₂, which is drawn as missing. Here
    N₂ runs out, of which there are fewer, so no rule about the count alone survives both pages.
 5. **Predict 10 g of each,** hydrogen and oxygen. The grams do not tell either: the oxygen runs out
@@ -178,12 +178,12 @@ student meets:
   coefficient), else the method, and gets `Reyna aftur` beside `Næsta`. The second wrong answer
   prints the answer and the worked sum (`Útreikningur`). An entry that is not a whole number above
   zero is asked for again under the field and uses no try.
-- **Stig 3** is one run of fifteen steps: five problems, each the limiting reactant (a choice, one
+- **Stig 3** opens on one page (below) and is then one run of fifteen steps: five problems, each the limiting reactant (a choice, one
   try), the theoretical yield and the percent yield (typed, two tries each). The chip over the
   card says `Dæmi 2 af 5 · Skref 3 af 3`. What a step found stays on the card for the next step,
   which works from it, so a student who missed step 1 still works step 2 from the right reactant.
-  The whole calculation (`Útreikningurinn`) comes under the last step's final verdict; the
-  separate review page between problems is gone. The result counts steps, `N af 15 rétt`.
+  Each step's final verdict brings its own `Útreikningur`, and the last step's the whole
+  calculation; the separate review page between problems is gone. The result counts steps, `N af 15 rétt`.
 - **The reasons live in `utils/slips.ts`**, one function per step (`pickSlip`, `countSlip`,
   `limitingPickSlip`, `theoreticalSlip`, `percentSlip`). Each computes the wrong numbers the known
   slips make from the problem itself and answers the one the student typed. `slips.test.ts` holds
@@ -317,15 +317,17 @@ and the section in `App.tsx`). Its phone paths and loops are the `Ál og kopar` 
 packages/shared/data/elements.ts    atomic masses, the platform's single source
 packages/shared/utils/formula.ts    parse a formula, weigh it
 src/utils/calculations.ts           the molecule-count maths for Stig 1-2
-src/utils/yield.ts                  the mass maths for Stig 3
+src/utils/yield.ts                  the mass maths for Stig 3, which an answer is compared with
+src/utils/worked.ts                 the same calculation as it is printed, to four figures a line
 src/data/reactions.ts               20 reactions
 src/data/yieldProblems.ts           5 mass problems; only the givens are written down
 src/utils/slips.ts                  what each wrong answer is told, per step
 src/data/alOgKopar.ts               the class lab: six groups' masses, items, grading
 src/data/blodrur.ts                 the opening: flasks, the setting, the table, 10 g of each
-src/components/                     Level1, Level2, Level3, AnswerField, Molecule, AlOgKopar,
-                                    AlOgKoparViews, BlodrurScreen, BlodrurViews
-src/__tests__/                      data-integrity, yield, slips, level1, level2, level3,
+src/components/                     Level1, Level2, Level3, YieldIntro, YieldWork, AnswerField,
+                                    Molecule, AlOgKopar, AlOgKoparViews, BlodrurScreen,
+                                    BlodrurViews
+src/__tests__/                      data-integrity, yield, worked-lines, slips, level1, level2, level3,
                                     level-recorded, phone-scroll, icelandic-text, particle-word,
                                     reactions-balanced, al-og-kopar (three files), blodrur (two)
 ```
@@ -345,6 +347,33 @@ blöðrur is a sphere, so its radius goes as the cube root of the gas in it, and
 lies in the flask (`BlodrurViews.tsx`). Ál og kopar's beaker holds crumpled pieces of foil, the
 blue-green solution and what the reaction leaves (`AlOgKoparViews.tsx`); its label says what is seen
 and never names the solid before the student has.
+
+## The clarity review (2026-12-26)
+
+Every screen was read cold with the five questions of `docs/game-ux-standard.md`. What changed:
+
+- **Stig 3 opens on a page of its own** (`YieldIntro.tsx`). The level asked for `fræðilegar heimtur`
+  and `prósentuheimtur` without saying what either is. The page says why grams become moles, gives
+  the three words one line each and works one example, copper in oxygen, which is none of the five
+  problems and whose limiting reactant is the heavier one.
+- **Every printed line follows from the one above it on a calculator** (`utils/worked.ts`,
+  `YieldWork.tsx`, `worked-lines.test.ts`). The table said `H₂: 2,02 g/mól` and the calculation used
+  2,016, so `9,00 g ÷ 2,02 g/mól` was 4,464 mól on screen and 4,455 on a calculator. Molar masses and
+  results are now to four figures, each carried on as printed. An answer is still compared with the
+  unrounded `solveMassYield`.
+- **Each step brings its own working.** It came only after the last of the three, so a student who
+  missed the limiting reactant was told `Rétt svar: H₂.` and met the reason two steps later.
+- **Stig 2 shows the method for the question it asks.** One box gave the whole method on every item,
+  and the line under the question said `Reiknaðu: min(Mg ÷ 3, N₂ ÷ 1)`. The box now carries the one
+  step asked for, and the line says what one run uses up: `Í hvert skipti eyðast 3 Mg og 1 N₂.`
+- **One verb:** a reactant `klárast`. It was `eyðist`, `rennur út` and `klárast` for one event, and
+  `eyðast` is now only what a run uses up. One reaction is `hvarfið`, never the plural.
+- **Þrjár blöðrur** has a key for the liquid's colour (`sýra eftir`, `sýran búin`) and for the
+  molecules that are gone (`búin`) or missing (`vantar`), names the number under a balloon
+  (`vetni: 720 mL`) and says that `umframmagn` means some of it is left.
+- **Ál og kopar** writes division as `÷`, says what kristalvatn is where its molar mass is asked for,
+  and what `fræðilegar heimtur` are in its last answer. `Skrifaðu efnajöfnu hvarfsins og stilltu
+hana.` is `Stilltu efnajöfnu hvarfsins.`, since the equation is given.
 
 ## Open
 

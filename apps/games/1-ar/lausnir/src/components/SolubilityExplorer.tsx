@@ -1,25 +1,35 @@
 import { type ReactNode, useCallback, useState } from 'react';
 
+import { Segments } from '@shared/components';
 import { useIsPhone } from '@shared/utils';
 
-import { SOLUBILITY_DATA, TemperatureSolubilityCurve } from './TemperatureSolubility';
+import { SOLUBILITY_DATA, type SolubilityData } from '../data/solubility';
+import { SolubilityCurves } from './SolubilityCurves';
 
 /**
- * The solubility curves to try things on: a temperature slider, a choice of
- * substances and what to take from them. Nothing here is graded.
+ * The solubility curves to try things on: a temperature slider and a choice of
+ * substances, solids or gases. Nothing here is graded.
  *
- * It is shown in two places and is the same in both: on the page `Kanna
- * leysni`, which has a card of its own on the menu (Siggi, 2026-12-24), and in
- * the dialog Stig 2's grey button opens over a question, where three of the
- * level's hints send the student to read a curve.
+ * It is shown in two places: on the page `Kanna leysni`, which has a card of
+ * its own on the menu (Siggi, 2026-12-24), and in the dialog Stig 2's grey
+ * button opens over a question, where the level's hints send the student to
+ * read a curve. What to take from the curves is the page's (`KannaLeysni.tsx`)
+ * and not the dialog's, where it would answer the question behind it.
+ *
+ * Solids and gases have an axis each. On one axis every gas lay flat on it: a
+ * gas dissolves a hundred times less than table salt does.
  */
 
 /** The page's name: on its menu card, its bar, Stig 2's button and the dialog's heading. */
 export const KANNA_LEYSNI_TITLE = 'Kanna leysni';
 
+type Kind = SolubilityData['type'];
+
 export interface SolubilityExplorerState {
   temperature: number;
   setTemperature: (temperature: number) => void;
+  kind: Kind;
+  setKind: (kind: Kind) => void;
   compounds: string[];
   toggleCompound: (formula: string) => void;
 }
@@ -30,6 +40,7 @@ export interface SolubilityExplorerState {
  */
 export function useSolubilityExplorer(): SolubilityExplorerState {
   const [temperature, setTemperature] = useState(25);
+  const [kind, setKind] = useState<Kind>('solid');
   const [compounds, setCompounds] = useState<string[]>(['KNO₃', 'NaCl', 'CO₂']);
   const toggleCompound = useCallback(
     (formula: string) =>
@@ -38,101 +49,89 @@ export function useSolubilityExplorer(): SolubilityExplorerState {
       ),
     []
   );
-  return { temperature, setTemperature, compounds, toggleCompound };
+  return { temperature, setTemperature, kind, setKind, compounds, toggleCompound };
 }
 
 interface SolubilityExplorerProps {
   state: SolubilityExplorerState;
   /** Called when the student moves the temperature slider. */
   onTemperatureMoved?: () => void;
-  /** The level of the heading over what to take from the curves: 3 under a dialog's own heading. */
-  insightLevel?: 2 | 3;
   /**
    * The page's layout on a laptop: the chart and its slider on the left, the
-   * choice of substances, what to take from them and `aside` on the right, so
-   * all of it is on a 1366 by 768 screen at once. The dialog does not use it.
+   * choice of substances and `aside` on the right, so all of it is on a 1366
+   * by 768 screen at once. The dialog does not use it.
    */
   columns?: boolean;
-  /** With `columns`: what stands under the right-hand column (the page's way on). */
+  /** What follows the choice of substances: the page's takeaways and its way on. */
   aside?: ReactNode;
 }
 
 export function SolubilityExplorer({
   state,
   onTemperatureMoved,
-  insightLevel = 3,
   columns = false,
   aside,
 }: SolubilityExplorerProps) {
-  const InsightHeading = insightLevel === 2 ? 'h2' : 'h3';
-  const { temperature, setTemperature, compounds, toggleCompound } = state;
+  const { temperature, setTemperature, kind, setKind, compounds, toggleCompound } = state;
   const phoneLayout = useIsPhone();
+  const group = SOLUBILITY_DATA.filter((d) => d.type === kind);
 
-  const compoundPicker = (
-    <div className="mb-4 phone:mb-0">
-      <div className="mb-2 text-sm font-semibold text-warm-700">Veldu efni til að skoða:</div>
-      <div className="flex flex-wrap gap-2">
-        {SOLUBILITY_DATA.map((compound) => (
-          <button
-            key={compound.formula}
-            type="button"
-            aria-pressed={compounds.includes(compound.formula)}
-            onClick={() => toggleCompound(compound.formula)}
-            className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
-              compounds.includes(compound.formula)
-                ? 'text-white'
-                : 'bg-warm-100 text-warm-700 hover:bg-warm-200'
-            }`}
-            style={{
-              backgroundColor: compounds.includes(compound.formula) ? compound.color : undefined,
-            }}
-          >
-            {compound.emoji} {compound.formula}
-            {compound.type === 'gas' && ' (gas)'}
-          </button>
-        ))}
+  const picker = (
+    <div className="space-y-2">
+      <Segments
+        label="Hvað viltu skoða?"
+        stacked
+        columns={2}
+        options={[
+          { value: 'solid', text: 'Föst efni' },
+          { value: 'gas', text: 'Lofttegundir' },
+        ]}
+        value={kind}
+        onChoose={setKind}
+      />
+      <div role="group" aria-label="Efni á grafinu" className="flex flex-wrap gap-2">
+        {group.map((d) => {
+          const on = compounds.includes(d.formula);
+          return (
+            <button
+              key={d.formula}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggleCompound(d.formula)}
+              className={`flex items-center gap-2 rounded-full border-2 px-3 py-1 text-left text-sm font-medium transition-colors pointer-coarse:min-h-11 ${
+                on ? 'bg-white text-warm-900' : 'border-warm-200 bg-warm-100 text-warm-600'
+              }`}
+              style={on ? { borderColor: d.color } : undefined}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-3 w-3 shrink-0 rounded-full border-2 ${on ? '' : 'border-warm-400'}`}
+                style={on ? { borderColor: d.color, backgroundColor: d.color } : undefined}
+              />
+              {d.compound}, {d.formula}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
 
   const intro = (
-    <p className="mb-4 text-warm-600 phone:mb-2 phone:text-sm">
-      Dragðu sleðann til að sjá hvernig hitastig hefur áhrif á leysni mismunandi efna. Taktu eftir
-      muninum á föstum efnum og lofttegundum!
+    <p className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
+      Dragðu sleðann og sjáðu hvernig leysnin breytist með hitastigi. Berðu síðan saman föst efni og
+      lofttegundir.
     </p>
   );
 
-  const curve = (
-    <TemperatureSolubilityCurve
-      selectedCompounds={compounds}
+  const curves = (
+    <SolubilityCurves
+      chosen={group.filter((d) => compounds.includes(d.formula))}
       temperature={temperature}
       onTemperatureChange={(next) => {
         setTemperature(next);
         onTemperatureMoved?.();
       }}
-      interactive={true}
-      showCurve={true}
     />
-  );
-
-  const insight = (
-    <div className={`rounded-xl bg-warm-50 p-4 phone:mt-3 phone:p-3 ${columns ? '' : 'mt-4'}`}>
-      <InsightHeading className="mb-2 font-bold text-warm-800">Lykilatriði</InsightHeading>
-      <ul className="space-y-1 text-sm text-warm-800">
-        <li>
-          • <strong>Föst efni:</strong> Flest leysast betur við hærra hitastig (KNO₃, sykur)
-        </li>
-        <li>
-          • <strong>Undantekning:</strong> Sum efni eins og CaSO₄ leysast verr við hærra hitastig
-        </li>
-        <li>
-          • <strong>Lofttegundir:</strong> Leysast verr við hærra hitastig (O₂, CO₂)
-        </li>
-        <li>
-          • <strong>NaCl:</strong> Næstum óháð hitastigi (sértilfelli)
-        </li>
-      </ul>
-    </div>
   );
 
   if (columns) {
@@ -140,10 +139,9 @@ export function SolubilityExplorer({
       <>
         {intro}
         <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-6">
-          {curve}
+          {curves}
           <div>
-            {compoundPicker}
-            {insight}
+            {picker}
             {aside && <div className="mt-4">{aside}</div>}
           </div>
         </div>
@@ -154,16 +152,12 @@ export function SolubilityExplorer({
   return (
     <>
       {intro}
-
-      {!phoneLayout && compoundPicker}
-
-      {curve}
-
+      {!phoneLayout && <div className="mb-3">{picker}</div>}
+      {curves}
       {/* On a phone the chart, its slider and the readouts come first, and the
-          compound choice follows them. */}
-      {phoneLayout && <div className="mt-3">{compoundPicker}</div>}
-
-      {insight}
+          choice of substances follows them. */}
+      {phoneLayout && <div className="mt-3">{picker}</div>}
+      {aside && <div className="mt-3">{aside}</div>}
     </>
   );
 }

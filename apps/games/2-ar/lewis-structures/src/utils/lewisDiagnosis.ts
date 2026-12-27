@@ -68,7 +68,7 @@ export function targetElectrons(structure: DiagnosisStructure): {
 /**
  * The rule-based messages for a drawing that is not the correct one, most
  * basic first. Empty only when the drawing is correct. `label(i)` names outer
- * atom i as the controls do (F₁, F₂, …).
+ * atom i as the controls do (F nr. 1, F nr. 2, …).
  */
 export function diagnoseDrawing(
   molecule: string,
@@ -105,8 +105,8 @@ export function diagnoseDrawing(
   if (remaining > 0 && !unpairedShown) {
     messages.push(
       remaining === 1
-        ? `Ein rafeind er enn ónotuð. Allar gildisrafeindirnar eiga heima í formúlunni — í tengjum eða stökum pörum.`
-        : `${electronCount(remaining)} eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í formúlunni — í tengjum eða stökum pörum.`
+        ? `Ein rafeind er enn ónotuð. Allar gildisrafeindirnar eiga heima í formúlunni, í tengjum eða stökum pörum.`
+        : `${electronCount(remaining)} eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í formúlunni, í tengjum eða stökum pörum.`
     );
   }
 
@@ -115,10 +115,10 @@ export function diagnoseDrawing(
   const atomMessage = (name: string, symbol: string, n: number, target: number): string | null => {
     if (n === target || n === 0) return null; // 0: an unbonded atom, said above
     if (symbol === 'H') {
-      return `${name} hefur ${electronCount(n)} í kringum sig. Vetni rúmar aðeins 2 — eitt eintengi og engin stök pör.`;
+      return `${name} hefur ${electronCount(n)} í kringum sig. Vetni rúmar aðeins 2: eitt eintengi og engin stök pör.`;
     }
     if (target === 8) {
-      return `${name} hefur ${electronCount(n)} í kringum sig — áttureglan krefst 8.`;
+      return `${name} hefur ${electronCount(n)} í kringum sig, en áttureglan krefst 8.`;
     }
     return `${name} hefur ${electronCount(n)} í kringum sig, en í ${molecule} á ${symbol} að hafa ${target}.`;
   };
@@ -139,7 +139,7 @@ export function diagnoseDrawing(
   // question, which Stig 3 teaches; here it is named, not solved.
   if (!isCorrect && messages.length === 0) {
     messages.push(
-      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig — en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi: best er þegar formleg hleðsla hvers atóms er sem næst núlli.`
+      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Stig 3 skýrir hvers vegna ein formúla er betri en önnur.`
     );
   }
 

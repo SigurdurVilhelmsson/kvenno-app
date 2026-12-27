@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { Powers, SectionBar, Unbroken } from '@shared/components';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
-import { BufferCapacityVisualization } from './BufferCapacityVisualization';
+import { BufferTest } from './BufferTest';
 import { IntroBox, LevelIntro } from './LevelIntro';
 import { ProblemCard, StepPractice, type StepItem, type StepPracticeProps } from './StepPractice';
 import { LEVEL3_PUZZLES, type Level3Puzzle } from '../data/level3-puzzles';
@@ -21,6 +21,7 @@ import {
   volumeOffText,
   volumeSlip,
 } from '../engine/slips';
+import { printedMoles, printedVolume } from '../engine/worked';
 
 interface Level3Props {
   /** The stepped screen's own report: the count, as its result screen opens. */
@@ -33,8 +34,6 @@ const TITLE = 'Stig 3: Hönnun';
 const fmt = formatDecimal;
 /** A signed difference the way the formulas print it: 0,20 or −0,20. */
 const signed = (n: number) => (n < 0 ? `−${fmt(-n, 2)}` : fmt(n, 2));
-/** Three significant figures: the precision the moles are read and typed to. */
-const sig3 = (n: number) => String(Number(n.toPrecision(3))).replace('.', ',');
 
 /** The ratio and the moles are graded within ten per cent, as they always were. */
 const RATIO_TOLERANCE = 0.1;
@@ -56,31 +55,35 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
     return (
       <LevelIntro
         bar={<SectionBar title={TITLE} onBack={onBack} />}
-        heading="Frá massa til rúmmála"
+        heading="Frá massa til rúmmáls"
         onStart={() => setIntro(false)}
       >
         <p className="text-warm-700">
-          Í stigi 2 reiknuðum við út <strong>massa</strong> hreinna efna (n × M). Í þessu stigi
-          notum við <strong>birgðalausnir</strong> sem þegar eru leystar upp í vatni — við mælum því
-          út rúmmál í stað þess að vigta.
+          Í stigi 2 vigtaðir þú hrein efni. Hér tekur þú efnin úr <strong>birgðalausnum</strong>,
+          lausnum sem eru til tilbúnar og með þekktan styrk. Þess vegna reiknar þú rúmmál í stað
+          massa.
         </p>
-        <IntroBox heading="Þynningarformúlan: C₁V₁ = C₂V₂">
+        <IntroBox heading="Þynning: C₁V₁ = C₂V₂">
           <p className="text-sm text-warm-800">
-            Þegar við þynnum birgðalausn (C₁) í lokalausn með styrk C₂ og rúmmál V₂, helst
-            mólfjöldinn óbreyttur: n = C₁V₁ = C₂V₂. Við vitum mólfjöldann sem við þurfum (úr
-            hlutfalli og heildarstyrk) og birgðastyrkinn — þannig leysum við fyrir V₁.
+            Mólin eru jafnmörg fyrir og eftir þynningu, n = C₁V₁ = C₂V₂, því aðeins vatni er bætt
+            við. Hér veistu hve mörg mól þarf (n) og styrk birgðalausnarinnar (C₁). Þá er rúmmálið
+            sem þú tekur af henni V₁ = n ÷ C₁.
+          </p>
+          <p className="mt-2 text-sm text-warm-800">
+            Dæmi: 0,020 mól úr 0,8 M lausn eru 0,020 ÷ 0,8 = 0,025 L, eða 25 mL.
           </p>
         </IntroBox>
-        <IntroBox heading="Skrefin þrjú:">
-          <ol className="list-inside list-decimal space-y-1 text-sm text-warm-800">
+        <IntroBox heading="Skrefin þrjú">
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-warm-800">
             <li>
-              <strong>Hlutfall</strong> [Basi]/[Sýra] úr Henderson-Hasselbalch
+              <strong>Hlutfall:</strong> [Basi]/[Sýra] reiknað úr pH og pKa
             </li>
             <li>
-              <strong>Mólfjöldi</strong> hvors efnis úr markmiðsstyrk × lokarúmmáli
+              <strong>Mól:</strong> heildarmól = lokastyrkur × lokarúmmál í lítrum, skipt eftir
+              hlutfallinu
             </li>
             <li>
-              <strong>Rúmmál</strong> birgðalausnar: V = n / C₁
+              <strong>Rúmmál</strong> hvorrar birgðalausnar: V = n ÷ C
             </li>
           </ol>
         </IntroBox>
@@ -99,19 +102,16 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
           <h3 className="mb-2 font-semibold text-warm-700">Lykilformúlur</h3>
           <div className="space-y-2 rounded-lg bg-warm-50 p-3 text-sm">
             <p>
-              <strong>Henderson-Hasselbalch:</strong> pH = pK<sub>a</sub> + log([A⁻]/[HA])
+              <strong>Henderson-Hasselbalch:</strong> pH = pK<sub>a</sub> + log([Basi]/[Sýra])
             </p>
             <p>
-              <strong>Hlutfall:</strong> [A⁻]/[HA] = 10
-              <sup>
-                (pH − pK<sub>a</sub>)
-              </sup>
+              <strong>Hlutfall:</strong> <Powers text="[Basi]/[Sýra] = 10^(pH − pKa)" />
             </p>
             <p>
               <strong>Mól:</strong> n = C × V
             </p>
             <p>
-              <strong>Þynning:</strong> V<sub>birgð</sub> = n / C<sub>birgð</sub>
+              <strong>Rúmmál birgðalausnar:</strong> V = n ÷ C
             </p>
           </div>
         </>
@@ -126,20 +126,28 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
   // Every correct answer on this screen is derived, never stored: see engine/buffer.ts.
   const recipe = solveStockRecipe(problem, puzzle);
 
+  // `H₂PO₄⁻ / HPO₄²⁻`: the two forms as they are in the solution.
+  const [acidForm, baseForm] = problem.system.split(' / ');
   const diff = problem.targetPH - problem.pKa;
   const pH = fmt(problem.targetPH, 2);
   const pKa = fmt(problem.pKa, 2);
-  const ratio = fmt(recipe.ratio, 2);
+  // What the page prints, each number worked from the printed one before it.
+  const print = printedMoles(recipe.ratio, recipe.totalMoles);
+  const ratio = fmt(print.ratio, 3);
   const volumeMl = fmt(puzzle.targetVolume);
   const volumeL = fmt(puzzle.targetVolume / 1000);
   const conc = fmt(puzzle.targetConcentration);
-  const totalMoles = fmt(recipe.totalMoles, 4);
-  const acidMoles = sig3(recipe.acidMoles);
-  const baseMoles = sig3(recipe.baseMoles);
+  const totalMoles = fmt(Number(recipe.totalMoles.toPrecision(6)));
+  const acidMoles = fmt(print.acid, print.decimals);
+  const baseMoles = fmt(print.base, print.decimals);
   const stockAcid = fmt(puzzle.stockAcidConc);
   const stockBase = fmt(puzzle.stockBaseConc);
-  const acidVolume = fmt(recipe.acidVolume, 2);
-  const baseVolume = fmt(recipe.baseVolume, 2);
+  const acidMl = printedVolume(print.acid, puzzle.stockAcidConc);
+  const baseMl = printedVolume(print.base, puzzle.stockBaseConc);
+  const acidVolume = fmt(acidMl, 1);
+  const baseVolume = fmt(baseMl, 1);
+  const waterVolume = fmt(puzzle.targetVolume - acidMl - baseMl, 1);
+  const litres = (moles: number, stock: number) => fmt(Number((moles / stock).toPrecision(4)));
   const truth = {
     totalMoles: recipe.totalMoles,
     acidMoles: recipe.acidMoles,
@@ -159,14 +167,14 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
           { label: 'Lokastyrkur', value: `${conc} M` },
         ]}
         acid={{
-          label: 'Sýrubirgð',
+          label: 'Birgðalausn sýru',
           name: problem.acidName,
-          note: `${stockAcid} M birgðalausn`,
+          note: `${stockAcid} M`,
         }}
         base={{
-          label: 'Basabirgð',
+          label: 'Birgðalausn basa',
           name: problem.baseName,
-          note: `${stockBase} M birgðalausn`,
+          note: `${stockBase} M`,
         }}
       />
     ),
@@ -174,12 +182,14 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
       {
         kind: 'fields',
         key: 'hlutfall',
-        heading: 'Reiknaðu [Basi]/[Sýra] hlutfallið',
+        heading: 'Reiknaðu hlutfallið [Basi]/[Sýra]',
         aid: (
           <>
-            <p>pH = pKa + log(hlutfall), svo hlutfall = 10^(pH − pKa).</p>
+            <p>
+              <Powers text="pH = pKa + log(hlutfall), svo hlutfall = 10^(pH − pKa)." />
+            </p>
             <p className="mt-1">
-              Hér: hlutfall = 10^({pH} − {pKa}) = 10^({signed(diff)}).
+              <Powers text={`Hér: hlutfall = 10^(${pH} − ${pKa}) = 10^(${signed(diff)}).`} />
             </p>
           </>
         ),
@@ -209,12 +219,24 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
             <p>
               Heildarmól: n = C × V = {conc} M × {volumeL} L = {totalMoles} mól.
             </p>
-            <p className="mt-1">Skipting: notaðu hlutfallið {ratio} til að skipta mólunum.</p>
+            <p className="mt-1">
+              Skiptu þeim á milli sýru og basa eftir hlutfallinu [Basi]/[Sýra] = {ratio}.
+            </p>
           </>
         ),
         fields: [
-          { id: 'buffer-l3-acid-moles', label: 'Mól sýru', unit: 'mól', placeholder: '0,0000' },
-          { id: 'buffer-l3-base-moles', label: 'Mól basa', unit: 'mól', placeholder: '0,0000' },
+          {
+            id: 'buffer-l3-acid-moles',
+            label: 'Mól sýru',
+            unit: 'mól',
+            placeholder: 't.d. 0,0125',
+          },
+          {
+            id: 'buffer-l3-base-moles',
+            label: 'Mól basa',
+            unit: 'mól',
+            placeholder: 't.d. 0,0125',
+          },
         ],
         grade: ([acid, base]) => {
           const off = pairOff(acid, base, recipe.acidMoles, recipe.baseMoles, MOLES_TOLERANCE);
@@ -230,7 +252,7 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
         worked: (
           <ul className="space-y-1">
             <li>
-              Mól sýru = {totalMoles} / (1 + {ratio}) = {acidMoles} mól
+              Mól sýru = {totalMoles} ÷ (1 + {ratio}) = {acidMoles} mól
             </li>
             <li>
               Mól basa = {totalMoles} − {acidMoles} = {baseMoles} mól
@@ -243,19 +265,29 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
       {
         kind: 'fields',
         key: 'rummal',
-        heading: 'Reiknaðu rúmmál af birgðalausnum (í mL)',
+        heading: 'Reiknaðu rúmmál hvorrar birgðalausnar (í mL)',
         aid: (
           <>
-            <p>V = n / C (rúmmál = mól / styrkur birgðalausnar).</p>
+            <p>V = n ÷ C, það er rúmmál = mól ÷ styrkur birgðalausnarinnar.</p>
             {/* The stock strengths again, beside the fields they are typed from. */}
             <p className="mt-1">
-              Sýrubirgð er {stockAcid} M, basabirgð er {stockBase} M.
+              Birgðalausn sýrunnar er {stockAcid} M og birgðalausn basans {stockBase} M.
             </p>
           </>
         ),
         fields: [
-          { id: 'buffer-l3-acid-volume', label: 'Rúmmál sýru', unit: 'mL', placeholder: '0,00' },
-          { id: 'buffer-l3-base-volume', label: 'Rúmmál basa', unit: 'mL', placeholder: '0,00' },
+          {
+            id: 'buffer-l3-acid-volume',
+            label: 'Rúmmál sýru',
+            unit: 'mL',
+            placeholder: 't.d. 25,0',
+          },
+          {
+            id: 'buffer-l3-base-volume',
+            label: 'Rúmmál basa',
+            unit: 'mL',
+            placeholder: 't.d. 25,0',
+          },
         ],
         grade: ([acid, base]) => {
           const off = pairOff(
@@ -273,31 +305,43 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
           });
           return { right: false, reason: slip ? VOLUME_SLIP_TEXT[slip] : volumeOffText(off) };
         },
-        empty: 'Sláðu inn bæði rúmmálin í mL, t.d. 25,00.',
-        answer: `${acidVolume} mL af sýrubirgð og ${baseVolume} mL af basabirgð.`,
-        done: `Draga þarf ${acidVolume} mL af sýrubirgð og ${baseVolume} mL af basabirgð.`,
+        empty: 'Sláðu inn bæði rúmmálin í mL, t.d. 25,0.',
+        answer: `${acidVolume} mL af birgðalausn sýrunnar og ${baseVolume} mL af birgðalausn basans.`,
+        done: `Mæla þarf ${acidVolume} mL af birgðalausn sýrunnar og ${baseVolume} mL af birgðalausn basans.`,
         hints: puzzle.stepHints.rummal,
       },
     ],
     solved: puzzle.explanationIs,
     worked: (
       <>
-        <p className="mb-1 font-semibold">Útreikningur:</p>
+        <h3 className="mb-1 font-semibold">Útreikningur</h3>
         <ul className="space-y-1">
           <li>
-            Hlutfall = 10^({pH} − {pKa}) = {ratio}
+            <Powers text={`Hlutfall = 10^(${pH} − ${pKa}) = 10^(${signed(diff)}) = ${ratio}`} />
           </li>
           <li>
             Heildarmól = {conc} M × {volumeL} L = {totalMoles} mól
           </li>
           <li>
-            Sýra: {acidMoles} mól / {stockAcid} M = {acidVolume} mL
+            Mól sýru = {totalMoles} ÷ (1 + {ratio}) = {acidMoles} mól
           </li>
           <li>
-            Basi: {baseMoles} mól / {stockBase} M = {baseVolume} mL
+            Mól basa = {totalMoles} − {acidMoles} = {baseMoles} mól
           </li>
           <li>
-            Vatn: {volumeMl} − {acidVolume} − {baseVolume} ≈ {fmt(recipe.waterVolume, 1)} mL
+            Rúmmál sýru = {acidMoles} mól ÷ {stockAcid} M ={' '}
+            <Unbroken
+              text={`{${litres(print.acid, puzzle.stockAcidConc)} L} = {${acidVolume} mL}`}
+            />
+          </li>
+          <li>
+            Rúmmál basa = {baseMoles} mól ÷ {stockBase} M ={' '}
+            <Unbroken
+              text={`{${litres(print.base, puzzle.stockBaseConc)} L} = {${baseVolume} mL}`}
+            />
+          </li>
+          <li>
+            Vatn = {volumeMl} − {acidVolume} − {baseVolume} = {waterVolume} mL
           </li>
         </ul>
       </>
@@ -312,26 +356,24 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
         {/* The recipe as it would be carried out at the bench. */}
         <div className="rounded-xl border border-warm-200 bg-white p-4 phone:p-3">
           <h3 className="mb-2 font-bold text-warm-800">Uppskrift</h3>
-          <ol className="list-inside list-decimal space-y-1 text-sm text-warm-800">
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-warm-800">
             <li>
-              Bættu <strong>{acidVolume} mL</strong> af {stockAcid} M {problem.acidName}
+              Settu <strong>{acidVolume} mL</strong> af {stockAcid} M {problem.acidName}-lausn í{' '}
+              {volumeMl} mL mæliflösku.
             </li>
             <li>
-              Bættu <strong>{baseVolume} mL</strong> af {stockBase} M {problem.baseName}
+              Bættu <strong>{baseVolume} mL</strong> af {stockBase} M {problem.baseName}-lausn við.
             </li>
-            <li>
-              Fylltu upp í <strong>{volumeMl} mL</strong> með eimuðu vatni
-            </li>
+            <li>Fylltu flöskuna að strikinu með eimuðu vatni og blandaðu vel.</li>
           </ol>
         </div>
         {/* The buffer just worked out, to try: it holds its pH against added acid and base. */}
-        <BufferCapacityVisualization
+        <BufferTest
           pKa={problem.pKa}
-          acidConc={recipe.acidMoles / (puzzle.targetVolume / 1000)}
-          baseConc={recipe.baseMoles / (puzzle.targetVolume / 1000)}
-          totalConc={puzzle.targetConcentration}
-          acidName={problem.acidName}
-          baseName={problem.baseName}
+          acid={recipe.acidMoles / (puzzle.targetVolume / 1000)}
+          base={recipe.baseMoles / (puzzle.targetVolume / 1000)}
+          acidForm={acidForm}
+          baseForm={baseForm}
         />
       </div>
     ),

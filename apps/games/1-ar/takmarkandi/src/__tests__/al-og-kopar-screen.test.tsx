@@ -214,11 +214,8 @@ describe('Ál og kopar on screen', () => {
       'Mól í lokin (mól)',
       'Massi í lok (g)',
     ]);
-    // The column is headed as the equation writes the salt, and a line under the
-    // table says that its mass and molar mass count the crystal water.
-    expect(document.querySelector('[data-record-note]')!.textContent).toBe(
-      'Saltið var vigtað sem CuCl₂·2H₂O. Massi og mólmassi í dálki CuCl₂ eru því með kristalvatninu.'
-    );
+    // The line on what was weighed waits until the salt has been on the balance.
+    expect(document.querySelector('[data-record-note]')).toBeNull();
     // Nothing is weighed yet. The molar masses of the two elements are given,
     // and there is none of either product before the reaction.
     expect(cells('Massi í byrjun (g)')).toEqual(['·', '·', '0', '0']);
@@ -449,7 +446,12 @@ describe('Ál og kopar on screen', () => {
         .slice(1)
         .map((row) => row.textContent)
     ).toEqual(['Al26,98', 'Cu63,55', 'Cl35,45', 'H1,008', 'O16,00']);
-    expect(page()).toContain('Saltið í krukkunni er með kristalvatni: CuCl₂·2H₂O.');
+    expect(page()).toContain('Saltið í krukkunni er með kristalvatni, CuCl₂·2H₂O');
+    // The column is headed as the equation writes the salt, and a line under the
+    // table says that its mass and molar mass count the crystal water.
+    expect(document.querySelector('[data-record-note]')!.textContent).toBe(
+      'Saltið var vigtað sem CuCl₂·2H₂O. Massi og mólmassi í dálki CuCl₂ eru því með kristalvatninu.'
+    );
 
     // The molar mass without the water is told what it left out, and not the number.
     type('Mólmassi CuCl₂·2H₂O', '134,45');

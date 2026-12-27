@@ -177,17 +177,15 @@ describe('the problem set', () => {
     expect(nacl.result.limitingFormula).toBe('Cl₂');
   });
 
-  it("states natriumklorid's figures as the engine derives them", () => {
-    // The context quotes the moles and the times; the masses are the only
-    // givens, so the prose must follow them. It used to say the chlorine was
-    // in excess although it is much heavier, the grams reasoning backwards.
+  it('says of natriumklorid what is true of its masses and moles', () => {
+    // The masses are the only givens, so the prose must follow them. It used to say the
+    // chlorine was in excess although it is much heavier, the grams reasoning backwards.
     const nacl = by('natriumklorid');
-    const comma = (n: number, places: number) => n.toFixed(places).replace('.', ',');
-    expect(nacl.context).toContain(`${comma(nacl.result.molesR2, 2)} mól`);
-    expect(Math.round(nacl.result.molesR1)).toBe(2);
-    expect(nacl.context).toContain('tvö mól');
-    expect(nacl.context).toContain(`${comma(nacl.result.extentR2, 2)} skipti fyrir klórinn`);
-    expect(Math.round(nacl.result.extentR1)).toBe(1);
+    expect(nacl.context).toContain('Klórinn klárast fyrst þótt meira sé af honum í grömmum');
+    expect(nacl.gramsR2).toBeGreaterThan(nacl.gramsR1);
+    expect(nacl.context).toContain('60 g af klórgasi eru færri mól en 46 g af natríum');
+    expect([nacl.gramsR2, nacl.gramsR1]).toEqual([60, 46]);
+    expect(nacl.result.molesR2).toBeLessThan(nacl.result.molesR1);
     expect(nacl.context).not.toMatch(/umframmagni|miklu þyngra/);
   });
 
@@ -206,7 +204,7 @@ describe('the problem set', () => {
     const checked = YIELD_PROBLEMS.filter((p) => molesMislead(p) && explainsTheChoice(p.context));
     expect(checked.map((p) => p.id)).toContain('vatn');
     for (const p of checked) {
-      expect(p.context, p.id).toMatch(/deilt með stuðli/);
+      expect(p.context, p.id).toMatch(/deila mólfjöldanum með stuðlinum/);
     }
   });
 

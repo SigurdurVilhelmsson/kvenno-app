@@ -24,7 +24,7 @@ interface Props {
  */
 export function FormulaFields({ label, c, h, locked, onC, onH, onEnter, firstRef }: Props) {
   const field = (name: 'C' | 'H', value: string, onChange: (value: string) => void) => (
-    <>
+    <span className="inline-flex items-center gap-2">
       <span>{name}</span>
       <input
         ref={name === 'C' ? firstRef : undefined}
@@ -38,11 +38,11 @@ export function FormulaFields({ label, c, h, locked, onC, onH, onEnter, firstRef
         onKeyDown={(e) => isEnterPress(e) && onEnter()}
         className="w-16 rounded-lg border-2 border-warm-300 px-2 py-1 text-center"
       />
-    </>
+    </span>
   );
   return (
     <div className="flex flex-wrap items-center gap-2 font-mono text-lg">
-      <span>{label}</span>
+      <span className="phone:text-base">{label}</span>
       {field('C', c, onC)}
       {field('H', h, onH)}
     </div>

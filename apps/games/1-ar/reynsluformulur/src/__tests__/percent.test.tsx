@@ -74,11 +74,11 @@ describe('percent composition in Æfa', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
 
     for (const table of PERCENT_TABLES) {
-      expect(container.textContent).toContain('Prósentusamsetning · súla 1 af 2');
+      expect(container.textContent).toContain('Prósentusamsetning · dálkur 1 af 2');
       playTable(container, table);
       expect(container.textContent).toMatch(/ og [\d,]+ % \S+\. Samtals 100,00 %/);
       press(container, 'Næsta');
     }
-    expect(container.textContent).toContain('Reynsluformúla · súla 1 af 3: Mól');
+    expect(container.textContent).toContain('Reynsluformúla · dálkur 1 af 3: Mól');
   });
 });

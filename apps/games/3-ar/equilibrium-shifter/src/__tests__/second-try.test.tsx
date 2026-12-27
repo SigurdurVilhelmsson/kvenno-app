@@ -46,8 +46,8 @@ describe('a wrong first try', () => {
     expect(verdict()).not.toMatch(/Rétt svar/);
     expect(verdict()).not.toContain(shift.explanationIs);
     // No explanation, no reasoning, no panel of numbers.
-    expect(screen.queryByText('Rökstuðningur:')).toBeNull();
-    expect(screen.queryByText('Sameindasjónarhorn:')).toBeNull();
+    expect(screen.queryByText('Hvað gerist eftir álagið?')).toBeNull();
+    expect(screen.queryByText('Q borið saman við K')).toBeNull();
     // Neither side glows and the arrows stay as they were.
     expect(glowing()).toBe(0);
     expect(arrows()).not.toMatch(/shift-|no-shift/);
@@ -96,7 +96,7 @@ describe('a wrong first try', () => {
 
     expect(verdict()).toMatch(/Rétt!/);
     expect(verdict()).toContain(shift.explanationIs);
-    expect(screen.getByText('Rökstuðningur:')).toBeTruthy();
+    expect(screen.getByText('Hvað gerist eftir álagið?')).toBeTruthy();
     expect(savedProblems()).toBe(1);
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     if (shift.direction !== 'none') expect(glowing()).toBe(1);
@@ -115,7 +115,7 @@ describe('a wrong first try', () => {
     expect(verdict()).toMatch(/Rangt/);
     expect(verdict()).toMatch(/Rétt svar: (til vinstri ←|til hægri →|engin hliðrun ⇌)\./);
     expect(verdict()).toContain(shift.explanationIs);
-    expect(screen.getByText('Sameindasjónarhorn:')).toBeTruthy();
+    expect(screen.getByText('Q borið saman við K')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
     expect(savedProblems()).toBe(0);

@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { powersText } from '@shared/components';
+
 import { Level2 } from '../components/Level2';
 import { indicators } from '../data/indicators';
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
@@ -270,7 +272,7 @@ describe('Stig 3: a wrong first try', () => {
       press('Athuga');
 
       expect(verdict()).toBe(false);
-      expect(panelText()).toContain(challenge.hintIs);
+      expect(panelText()).toContain(powersText(challenge.hintIs));
       expect(panelText()).not.toContain('Rétt svar');
       expect(shown(challenge.explanationIs)).toBe(false);
       expect(document.querySelector('details')).toBeNull();

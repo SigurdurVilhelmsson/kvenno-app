@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -21,7 +22,7 @@ import {
 
 import { challenges, rateConstantMatches, rateConstantOf } from '../data/level2-questions';
 import { formatSignificant } from '../utils/format';
-import { ConcentrationTimeGraph } from './ConcentrationTimeGraph';
+import { keepFormulasWhole } from '../utils/keep-formulas-whole';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const LEVEL2_TITLE = 'Stig 2: Hraðalögmál';
@@ -40,6 +41,48 @@ const listed = (parts: string[]) =>
 
 const sentence = (text: string) => (/[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
 
+/**
+ * What each order does to the rate, for a concentration doubled and tripled: the items do both,
+ * and the five sentences this replaces spoke of doubling alone.
+ */
+function OrderTable() {
+  const cell = 'border border-warm-200 px-2 py-1 text-center';
+  return (
+    <table className="mt-3 w-full border-collapse bg-white text-sm text-warm-800">
+      <caption className="pb-1 text-left text-sm text-warm-700">Hvað verður um hraðann?</caption>
+      <thead>
+        <tr className="bg-warm-100">
+          <th scope="col" className={`${cell} text-left`}>
+            Styrkurinn
+          </th>
+          {[0, 1, 2].map((order) => (
+            <th key={order} scope="col" className={cell}>
+              {order}. stig
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {[
+          { times: 2, word: 'tvöfaldast' },
+          { times: 3, word: 'þrefaldast' },
+        ].map(({ times, word }) => (
+          <tr key={word}>
+            <th scope="row" className={`${cell} text-left font-semibold`}>
+              {word}
+            </th>
+            {[0, 1, 2].map((order) => (
+              <td key={order} className={cell}>
+                {order === 0 ? 'óbreyttur' : `× ${times ** order}`}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export function Level2({ onComplete, onBack }: Level2Props) {
   const [showIntro, setShowIntro] = useState(true);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
@@ -55,6 +98,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const challenge = challenges[index];
 
   const hasSecondReactant = challenge.data.some((d) => d.concentrationB > 0);
+  const nameA = challenge.substances[0];
+  const nameB = challenge.substances[1] ?? 'B';
   const answerComplete =
     orderA !== null &&
     (!hasSecondReactant || orderB !== null) &&
@@ -149,8 +194,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const reason = (): string => {
     if (final) return challenge.explanation;
     const parts = [
-      aCorrect ? null : 'stigið í [A]',
-      !hasSecondReactant || bCorrect ? null : 'stigið í [B]',
+      aCorrect ? null : `stigið í [${nameA}]`,
+      !hasSecondReactant || bCorrect ? null : `stigið í [${nameB}]`,
       kCorrect ? null : 'hraðafastann k',
     ].filter((part): part is string => part !== null);
     return `Skoðaðu aftur ${listed(parts)}. ${sentence(challenge.hint)}`;
@@ -168,39 +213,36 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             </h2>
 
             <p className="text-warm-700">
-              Hraðalögmálið er: <strong className="font-mono">hraði = k[A]ᵐ[B]ⁿ</strong>.
-              Veldisvísarnir m og n (stig efnahvarfsins) segja hversu mikil áhrif styrkur hefur á
-              hraðann.
+              Í hraðalögmálinu,{' '}
+              <span className="whitespace-nowrap font-mono">hraði = k[A]ᵐ[B]ⁿ</span>, segja
+              veldisvísarnir m og n hve mikil áhrif styrkur hvors efnis hefur á hraðann. Þeir heita
+              stig efnahvarfsins, og þá þarf að mæla.
+            </p>
+            <p className="text-warm-700">
+              Hvarfið er látið ganga nokkrum sinnum með mismunandi styrk. Í hvert sinn er{' '}
+              <strong>upphafshraðinn</strong> mældur, það er hraðinn meðan styrkurinn er enn sá sem
+              stendur í töflunni.
             </p>
 
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="font-bold text-blue-800 mb-2">Hlutfallsaðferðin (3 skref)</h3>
-              <div className="text-sm text-blue-700 space-y-2">
-                <p>
-                  <strong>1.</strong> Finndu tvö tilraunasett þar sem <em>aðeins eitt hvarfefni</em>{' '}
-                  breytist (hitt er fast).
-                </p>
-                <p>
-                  <strong>2.</strong> Reiknaðu hlutfall: hraði₂/hraði₁ og [A]₂/[A]₁
-                </p>
-                <p>
-                  <strong>3.</strong> Ef styrkur tvöfaldaðist og hraðinn tvöfaldaðist → m = 1.
-                  <br />
-                  Ef styrkur tvöfaldaðist og hraðinn fjórfaldaðist → m = 2.
-                  <br />
-                  Ef styrkur tvöfaldaðist en hraðinn breyttist ekki → m = 0.
-                </p>
-              </div>
-            </div>
+            <InfoBox heading="Aðferðin" level={3}>
+              <ol className="list-decimal space-y-1 pl-5">
+                <li>Finndu tvær tilraunir þar sem styrkur aðeins annars efnisins breytist.</li>
+                <li>Athugaðu hve margfaldur styrkurinn verður og hve margfaldur hraðinn verður.</li>
+                <li>Lestu stigið úr töflunni.</li>
+              </ol>
+              <OrderTable />
+            </InfoBox>
 
-            <div className="bg-green-50 p-4 rounded-lg">
-              <h3 className="font-bold text-green-800 mb-2">Dæmi</h3>
-              <div className="text-sm text-green-700 space-y-1">
-                <p>Tilraun 1: [A] = 0,1; hraði = 2,0</p>
-                <p>Tilraun 2: [A] = 0,2; hraði = 8,0 (styrkur × 2, hraði × 4)</p>
-                <p className="font-mono mt-2">2ᵐ = 4 → m = 2 (annars stigs)</p>
-              </div>
-            </div>
+            <InfoBox heading="Dæmi" level={3}>
+              <p>
+                Í tilraun 1 er [A] = 0,1 M og hraðinn 2,0 M/s. Í tilraun 2 er [A] = 0,2 M og hraðinn
+                8,0 M/s.
+              </p>
+              <p className="mt-1">
+                Styrkurinn tvöfaldast og hraðinn fjórfaldast. 2² = 4, svo hvarfið er 2. stigs með
+                tilliti til A.
+              </p>
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -229,13 +271,16 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   /** One row of order buttons. The mark says right or wrong; the value waits for `final`. */
   const orderRow = (
-    name: 'A' | 'B',
+    name: string,
     value: number | null,
     setValue: (order: number) => void,
     isRight: boolean,
     correctOrder: number
   ) => (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-4 phone:flex-wrap">
+    <div
+      data-order-row={name}
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap sm:gap-4 phone:flex-wrap"
+    >
       <span className="font-mono font-bold whitespace-nowrap min-w-24 sm:w-32">
         Stig í [{name}]:
       </span>
@@ -302,9 +347,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 <thead>
                   <tr className="bg-warm-100 text-xs sm:text-sm">
                     <th className="px-1.5 py-2 sm:p-3 phone:py-1 text-left">Tilraun</th>
-                    <th className="px-1.5 py-2 sm:p-3 phone:py-1 text-center">[A] (M)</th>
+                    <th className="px-1.5 py-2 sm:p-3 phone:py-1 text-center whitespace-nowrap">
+                      [{nameA}] (M)
+                    </th>
                     {hasSecondReactant && (
-                      <th className="px-1.5 py-2 sm:p-3 phone:py-1 text-center">[B] (M)</th>
+                      <th className="px-1.5 py-2 sm:p-3 phone:py-1 text-center whitespace-nowrap">
+                        [{nameB}] (M)
+                      </th>
                     )}
                     <th className="px-1.5 py-2 sm:p-3 phone:py-1 text-center">
                       Upphafshraði (M/s)
@@ -347,19 +396,19 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               </h3>
 
               <div className="space-y-4 phone:space-y-2">
-                {orderRow('A', orderA, setOrderA, aCorrect, challenge.correctOrderA)}
+                {orderRow(nameA, orderA, setOrderA, aCorrect, challenge.correctOrderA)}
                 {hasSecondReactant &&
-                  orderRow('B', orderB, setOrderB, bCorrect, challenge.correctOrderB)}
+                  orderRow(nameB, orderB, setOrderB, bCorrect, challenge.correctOrderB)}
               </div>
 
               {/* Rate law preview */}
               {(orderA !== null || orderB !== null) && (
                 <div className="mt-4 p-3 bg-white rounded-lg border border-warm-200 phone:mt-2 phone:py-1.5">
                   <div className="font-mono text-center text-lg">
-                    hraði = k[A]<sup>{orderA ?? '?'}</sup>
+                    hraði = k[{nameA}]<sup>{orderA ?? '?'}</sup>
                     {hasSecondReactant && (
                       <>
-                        [B]<sup>{orderB ?? '?'}</sup>
+                        [{nameB}]<sup>{orderB ?? '?'}</sup>
                       </>
                     )}
                   </div>
@@ -407,7 +456,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 className="bg-yellow-50 border border-yellow-200 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3"
               >
                 <span className="font-bold text-yellow-800">Vísbending: </span>
-                <span className="text-yellow-900">{challenge.hint}</span>
+                <span className="text-yellow-900">{keepFormulasWhole(challenge.hint)}</span>
               </div>
             )}
 
@@ -446,10 +495,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 />
                 {final && (
                   <div className="mt-3 rounded-lg border border-warm-200 bg-warm-50 p-3 font-mono text-sm text-warm-800 phone:mt-2 phone:p-2">
-                    <strong>Hraðalögmál:</strong> hraði = k[A]<sup>{challenge.correctOrderA}</sup>
+                    <strong>Hraðalögmál:</strong> hraði = k[{nameA}]
+                    <sup>{challenge.correctOrderA}</sup>
                     {hasSecondReactant && (
                       <>
-                        [B]<sup>{challenge.correctOrderB}</sup>
+                        [{nameB}]<sup>{challenge.correctOrderB}</sup>
                       </>
                     )}
                     <br />
@@ -475,26 +525,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         {/* Method reminder */}
         <div className="mt-6 bg-white rounded-xl p-4 shadow-sm">
           <h3 className="font-bold text-warm-700 mb-2">Aðferð til að finna stig efnahvarfsins:</h3>
-          <ol className="text-sm text-warm-600 space-y-1 list-decimal list-inside">
-            <li>Finndu tvær tilraunir þar sem aðeins EINN styrkur breytist</li>
-            <li>
-              Reiknaðu hlutfallið: (hraði₂/hraði₁) = ([A]₂/[A]₁)<sup>m</sup>
-            </li>
-            <li>Ef styrkur tvöfaldast og hraðinn tvöfaldast → m = 1</li>
-            <li>Ef styrkur tvöfaldast og hraðinn fjórfaldast → m = 2</li>
-            <li>Ef styrkur breytist en hraðinn helst sá sami → m = 0</li>
-          </ol>
-        </div>
-
-        {/* Concentration vs Time Graph. It opens on the same order in every puzzle and compares
-            the three only once the answer is printed, so it never shows the answer early. */}
-        <div className="mt-6">
-          <ConcentrationTimeGraph
-            initialConcentration={1.0}
-            rateConstant={0.1}
-            showComparison={final}
-            interactive={true}
-          />
+          <p className="text-sm text-warm-600">
+            Finndu tvær tilraunir þar sem aðeins einn styrkur breytist. Berðu saman hve margfaldur
+            styrkurinn verður og hve margfaldur hraðinn verður.
+          </p>
+          <OrderTable />
         </div>
       </div>
     </div>

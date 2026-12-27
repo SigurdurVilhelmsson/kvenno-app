@@ -1,11 +1,14 @@
-import { Beaker as Glass, darker, lighter, mix } from '@shared/components';
+import { useMemo } from 'react';
+
+import { Ball, Beaker as Glass, darker, lighter, mix, scatter } from '@shared/components';
 import { formatDecimal, useIsPhone } from '@shared/utils';
 
 interface BeakerProps {
   volume: number;
   maxVolume?: number;
   concentration?: number;
-  color?: string;
+  /** The dissolved particles, drawn through the liquid. */
+  particles?: number;
   label?: string;
   /**
    * Drawn 160 px tall instead of 200, with its text set larger in the drawing's
@@ -22,24 +25,41 @@ const HEIGHT = 200;
 const FLOOR = 180;
 /** How tall a full beaker's liquid stands. */
 const FULL = 150;
+/** The glass's own edges, and a particle's size in it. */
+const LEFT = 20;
+const RIGHT = 100;
+const R = 2.6;
 /** The concentration at which the colour is at its deepest, in M. */
 const DEEPEST = 5;
 
-/** A stronger solution has a deeper colour: pale at 0 M, full at 5 M. */
-const colorAt = (color: string, concentration = DEEPEST) =>
-  mix(lighter(color, 0.78), darker(color, 0.22), Math.min(1, concentration / DEEPEST));
+/** The one solution of Stig 1: its particles, and the liquid they colour. */
+const SOLUTE = '#3b82f6';
+export const PARTICLE_COLOR = darker(SOLUTE, 0.3);
+/** A stronger solution has a deeper colour, light enough at 5 M that the particles still show. */
+export const solutionColor = (concentration = DEEPEST) =>
+  mix(lighter(SOLUTE, 0.86), lighter(SOLUTE, 0.36), Math.min(1, concentration / DEEPEST));
 
 export function Beaker({
   volume,
   maxVolume = 500,
   concentration,
-  color = '#3b82f6',
+  particles = 0,
   label,
   compact = false,
   caption = true,
 }: BeakerProps) {
   const phone = useIsPhone();
   const levelOf = (mL: number) => FLOOR - (mL / maxVolume) * FULL;
+  const level = levelOf(volume);
+
+  // Laid out once for a count, in a full glass, and drawn closer together or farther apart as the
+  // liquid stands lower or higher: added water spreads the particles that are there.
+  const spots = useMemo(
+    () => scatter(particles, { left: LEFT + R + 4, right: RIGHT - R - 4, top: 0, bottom: 100 }),
+    [particles]
+  );
+  const top = level + R + 5;
+  const bottom = FLOOR - R - 4;
 
   return (
     <div className="text-center">
@@ -58,14 +78,25 @@ export function Beaker({
       >
         <title>{`Bikarglas með ${volume} mL lausn${concentration ? ` af styrk ${formatDecimal(concentration, 2)} M` : ''}`}</title>
         <Glass
-          x={20}
+          x={LEFT}
           y={18}
-          width={80}
+          width={RIGHT - LEFT}
           height={FLOOR - 18}
-          level={volume > 0 ? levelOf(volume) : null}
-          color={colorAt(color, concentration)}
+          level={volume > 0 ? level : null}
+          color={solutionColor(concentration)}
           line={2}
-        />
+        >
+          {spots.map((spot, i) => (
+            <g key={i} data-particle="eind">
+              <Ball
+                x={spot.x}
+                y={bottom - (1 - spot.y / 100) * (bottom - top)}
+                r={R}
+                color={PARTICLE_COLOR}
+              />
+            </g>
+          ))}
+        </Glass>
 
         {/* Graduation marks */}
         {[100, 200, 300, 400, 500]
@@ -88,22 +119,6 @@ export function Beaker({
               </g>
             );
           })}
-
-        {/* Numeric concentration overlay (accessible to color-blind users) */}
-        {concentration !== undefined && FLOOR - levelOf(volume) > 10 && (
-          <text
-            x={WIDTH / 2}
-            y={(FLOOR + levelOf(volume)) / 2}
-            fontSize="11"
-            fontWeight="700"
-            className={`max-sm:text-[13px] pointer-coarse:text-[13px] phone:text-[18px] ${compact ? 'text-[14px]' : 'text-[11px]'}`}
-            fill="#1f2937"
-            textAnchor="middle"
-            style={{ paintOrder: 'stroke', stroke: 'white', strokeWidth: 3 }}
-          >
-            {formatDecimal(concentration, 2)} M
-          </text>
-        )}
       </svg>
       {/* On a phone the label's lines run on one line, separated by dots,
           and the beaker is drawn 128 px tall instead of 200 (its text is set

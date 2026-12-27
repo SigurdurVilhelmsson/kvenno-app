@@ -120,7 +120,7 @@ describe('Lewis Stig 3, a hint that leaves no chemistry to do', () => {
     ]);
     // A hint that writes the formula out with the numbers in is always marked.
     for (const challenge of level3) {
-      if (/^FC = [+−]?\d/.test(challenge.hint)) expect(challenge.hintSettles).toBe('sum');
+      if (/^\d+ gildisrafeindir −/.test(challenge.hint)) expect(challenge.hintSettles).toBe('sum');
     }
   });
 

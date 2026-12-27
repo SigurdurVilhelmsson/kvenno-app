@@ -94,7 +94,7 @@ export function KannaBench({ onComplete }: Props) {
     <div className={wide ? 'mt-4' : 'mt-8 border-t border-warm-200 pt-6 phone:mt-4 phone:pt-3'}>
       <p className={`text-sm text-warm-600 ${wide ? 'mb-2' : 'mb-3'}`}>
         {seenBoth
-          ? 'Þú hefur séð bæði — glas sem verður skýjað og glas sem gerir ekkert. Næsti áfangi segir hvað ræður því.'
+          ? 'Þú hefur séð bæði glas þar sem botnfall myndast og glas þar sem ekkert gerist. Í næsta áfanga finnur þú hvað ræður því.'
           : 'Prófaðu að minnsta kosti eina blöndu sem gefur botnfall og eina sem gerir það ekki.'}
       </p>
       <button
@@ -119,8 +119,7 @@ export function KannaBench({ onComplete }: Props) {
 
       <p className={`text-warm-700 phone:mb-3 ${wide ? 'mb-4' : 'mb-6'}`}>
         Tvær tærar lausnir. Stundum myndast fast efni þegar þeim er hellt saman, stundum ekki.
-        Prófaðu nokkrar og athugaðu hvort þú sérð mynstur — hvaða jónir eru til staðar þegar
-        eitthvað gerist?
+        Prófaðu nokkrar og leitaðu að mynstri: hvaða jónir eru í glasinu þegar botnfall myndast?
       </p>
 
       {/* On a laptop, and on a phone on its side, the pairs sit beside the

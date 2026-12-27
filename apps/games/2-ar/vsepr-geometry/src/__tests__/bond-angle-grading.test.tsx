@@ -9,6 +9,7 @@ import {
   check,
   isRight,
   POOL,
+  printedAngles,
   retry,
   startLevel2,
   toAngleStep,
@@ -62,14 +63,14 @@ describe('the angle step reads what a student types', () => {
     const { ui, container } = atAngleStep(CH4);
     answerAngle(ui, container, '107,6');
     expect(isRight(container)).toBe(true);
-    expect(verdict(container)).toContain('Tengihornið er');
+    expect(printedAngles(container)).toEqual(['109,5°']);
   });
 
   it('reads two angles separated by a space', () => {
     const { ui, container } = atAngleStep(PCL5);
     answerAngle(ui, container, '90 120');
     expect(isRight(container)).toBe(true);
-    expect(verdict(container)).toContain('Tengihornið er 90° og 120°');
+    expect(printedAngles(container)).toEqual(['90°', '120°']);
   });
 
   it('rejects a list of every common angle', () => {
@@ -112,10 +113,12 @@ describe('the angle step reads what a student types', () => {
 });
 
 describe('angles are printed with the decimal comma', () => {
-  it('in the feedback, the diagram and the reference table', () => {
+  it('in the drawing and the reference table', () => {
     const { ui, container } = atAngleStep(CH4);
+    // Until the answer is in, the drawing keeps the angle to itself.
+    expect(printedAngles(container)).toEqual([]);
     answerAngle(ui, container, '109,5');
-    expect(verdict(container)).toContain('Tengihornið er 109,5°');
+    expect(printedAngles(container)).toEqual(['109,5°']);
     expect(container.textContent).not.toMatch(/\d\.\d+\s*°/);
   });
 });

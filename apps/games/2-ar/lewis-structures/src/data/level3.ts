@@ -19,7 +19,8 @@ export interface Level3Challenge {
   id: number;
   title: string;
   type: 'calculate_fc' | 'best_structure' | 'resonance';
-  molecule: string;
+  /** Left out of a question that is about no one molecule. */
+  molecule?: string;
   description: string;
   /** The whole molecule, drawn as every structure in the game is. */
   drawing?: LewisDrawing;
@@ -74,39 +75,40 @@ export const HINT_COSTS: Record<HintSettles, HintCost> = { sum: 'arithmetic', an
 export const challenges: Level3Challenge[] = [
   {
     id: 1,
-    title: 'Formleg hleðsla — formúlan',
+    title: 'Að reikna formlega hleðslu',
     type: 'calculate_fc',
-    molecule: 'Formleg hleðsla',
-    description: 'Formleg hleðsla segir til um hvernig rafeindum er dreift á atóm í Lewis-formúlu.',
-    question: 'Hvaða formúla er notuð til að reikna formlega hleðslu?',
+    description:
+      'Óbundnar rafeindir atóms eru í stökum pörum á því. Bundnar rafeindir eru í tengjum þess.',
+    question: 'Hvernig er formleg hleðsla atóms reiknuð?',
     correctAnswer: 'fc_formula',
     options: [
       {
         id: 'fc_formula',
-        text: 'FC = Gildisraf. − (óbundnar + ½ bundnar)',
+        text: 'Gildisrafeindir − (óbundnar + ½ × bundnar)',
         correct: true,
       },
       {
         id: 'wrong1',
-        text: 'FC = Gildisraf. − (óbundnar + bundnar)',
+        text: 'Gildisrafeindir − (óbundnar + bundnar)',
         correct: false,
-        explanation: 'Bundnar rafeindir eru sameiginlegar, þannig að þú deilir með 2.',
+        explanation:
+          'Atómin tvö í tengi eiga rafeindir þess saman, svo hvort þeirra á ekki þær allar.',
       },
       {
         id: 'wrong2',
-        text: 'FC = Gildisraf. + óbundnar − bundnar',
+        text: 'Gildisrafeindir + óbundnar − bundnar',
         correct: false,
         explanation:
           'Óbundnar rafeindir tilheyra atóminu, svo þær eru dregnar frá en ekki lagðar við.',
       },
     ],
-    hint: 'Bundnar rafeindir eru sameiginlegar á milli atóma',
+    hint: 'Rafeindum í tengi er skipt jafnt á milli atómanna tveggja.',
     explanation:
-      'FC = V − (L + ½B) þar sem V = gildisrafeindir, L = óbundnar rafeindir, B = bundnar rafeindir.',
+      'Frá gildisrafeindunum eru dregnar þær rafeindir sem atómið á í formúlunni: allar óbundnar og helmingur þeirra bundnu.',
   },
   {
     id: 2,
-    title: 'Reikna formlega hleðslu: Súrefni í vatni',
+    title: 'Formleg hleðsla súrefnis í vatni',
     type: 'calculate_fc',
     molecule: 'H₂O',
     description:
@@ -135,7 +137,7 @@ export const challenges: Level3Challenge[] = [
         text: '−1',
         correct: false,
         explanation:
-          'Neikvæð formleg hleðsla myndi þýða fleiri rafeindir en gildisrafeindir. Reiknaðu FC = V − (L + ½B) með tölunum við myndina.',
+          'Formleg hleðsla er neikvæð þegar atómið á fleiri rafeindir í formúlunni en gildisrafeindir þess eru. Reiknaðu aftur með tölunum við myndina.',
       },
       {
         id: '0',
@@ -146,21 +148,21 @@ export const challenges: Level3Challenge[] = [
         id: '+1',
         text: '+1',
         correct: false,
-        explanation: 'Jákvæð formleg hleðsla myndi þýða of fáar rafeindir.',
+        explanation:
+          'Formleg hleðsla er jákvæð þegar atómið á færri rafeindir í formúlunni en gildisrafeindir þess eru. Reiknaðu aftur með tölunum við myndina.',
       },
     ],
-    hint: 'FC = 6 − (4 óbundnar + ½ × 4 bundnar)',
+    hint: '6 gildisrafeindir − (4 óbundnar + ½ × 4 bundnar)',
     hintSettles: 'sum',
-    explanation:
-      'O í H₂O: FC = 6 − (4 + 2) = 0. Súrefnið hefur enga formlega hleðslu, sem er æskilegt.',
+    explanation: 'O í H₂O: 6 − (4 + ½ × 4) = 0. Súrefnið hefur enga formlega hleðslu.',
   },
   {
     id: 3,
-    title: 'Reikna formlega hleðslu: Nitur í ammóníum',
+    title: 'Formleg hleðsla niturs í ammóníumjón',
     type: 'calculate_fc',
     molecule: 'NH₄⁺',
     description:
-      'Í ammóníumjóninni er nitur tengt 4 vetnisatómum með eintengjum og hefur engin stök pör.',
+      'Í ammóníumjóninni er nitur tengt 4 vetnisatómum með eintengjum (8 bundnar rafeindir) og hefur engin stök pör.',
     drawing: {
       central: { symbol: 'N', lonePairs: 0, formalCharge: 1 },
       outer: [
@@ -187,7 +189,8 @@ export const challenges: Level3Challenge[] = [
         id: '0',
         text: '0',
         correct: false,
-        explanation: 'Nitur deilir 8 rafeindum en á aðeins 5 gildisrafeindir.',
+        explanation:
+          'Formleg hleðsla er 0 þegar atómið á jafnmargar rafeindir í formúlunni og gildisrafeindir þess eru. Nitur á aðeins helming bundnu rafeindanna.',
       },
       {
         id: '+1',
@@ -198,11 +201,13 @@ export const challenges: Level3Challenge[] = [
         id: '-1',
         text: '−1',
         correct: false,
-        explanation: 'Neikvæð formleg hleðsla myndi þýða fleiri rafeindir en gildisrafeindir.',
+        explanation:
+          'Formleg hleðsla er neikvæð þegar atómið á fleiri rafeindir í formúlunni en gildisrafeindir þess eru. Nitur á aðeins helming bundnu rafeindanna.',
       },
     ],
-    hint: 'Nitur hefur 5 gildisrafeindir en deilir 8 í tengjum',
-    explanation: 'N í NH₄⁺: FC = 5 − (0 + 4) = +1. Þetta samræmist við +1 hleðslu jónarinnar.',
+    hint: 'Nitur hefur 5 gildisrafeindir og 8 bundnar rafeindir, en engin stök pör.',
+    explanation:
+      'N í NH₄⁺: 5 − (0 + ½ × 8) = +1. Formleg hleðsla H-atómanna er núll, svo summan er +1, eins og hleðsla jónarinnar.',
   },
   {
     id: 4,
@@ -210,7 +215,7 @@ export const challenges: Level3Challenge[] = [
     type: 'best_structure',
     molecule: 'CO',
     description:
-      'Kolmónoxíð getur teiknast á mismunandi vegu. Formleg hleðsla hjálpar okkur að velja bestu formúluna.',
+      'Hér eru tvær Lewis-formúlur fyrir kolmónoxíð, með formlegri hleðslu hvers atóms. Gættu bæði að áttundinni og formlegu hleðslunum.',
     structures: [
       {
         id: 'triple',
@@ -224,8 +229,7 @@ export const challenges: Level3Challenge[] = [
           { atom: 'O', charge: +1 },
         ],
         isPreferred: true,
-        explanation:
-          'Með þrítengi fá bæði atómin áttund, þó formlegu hleðslurnar (C⁻ og O⁺) séu ekki núll — áttureglan vegur þyngra.',
+        explanation: 'Með þrítengi fá bæði atómin áttund, þótt formlegu hleðslurnar séu ekki núll.',
       },
       {
         id: 'double',
@@ -247,30 +251,31 @@ export const challenges: Level3Challenge[] = [
     options: [
       {
         id: 'triple',
-        text: ':C≡O: með þrítengi',
+        text: 'C≡O með þrítengi',
         correct: true,
       },
       {
         id: 'double',
         text: 'C=O með tvítengi',
         correct: false,
-        explanation: 'Kolefni fengi aðeins 6 rafeindir og næði ekki áttund.',
+        explanation:
+          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í staka parinu, og nær ekki áttund.',
       },
     ],
-    hint: 'Áttureglan vegur þyngra en að hafa formlegar hleðslur sem lægstar',
+    hint: 'Áttundin gengur fyrir: formlegu hleðslurnar skera úr þegar hvert atóm hefur áttund.',
     explanation:
-      'Í CO er þrítengi æskilegast þó það gefi formlegu hleðslurnar C⁻ og O⁺, vegna þess að þá fá bæði atómin áttund.',
+      'Með þrítengi hafa bæði atómin áttund. Það vegur þyngra en hitt, að formlegu hleðslurnar eru þá −1 á C og +1 á O. Með tvítengi hefur C aðeins 6 rafeindir í kringum sig.',
   },
   {
     id: 5,
-    title: 'Vokmyndir I',
+    title: 'Vokmyndir nítrítjónarinnar',
     type: 'resonance',
     molecule: 'NO₂⁻',
     description: 'Í nítrítjóninni er N miðatóm, tengt tveimur O-atómum.',
     resonanceForms: [
       {
         id: 'a',
-        structure: 'O=N-O⁻',
+        structure: 'O=N–O⁻',
         drawing: {
           central: { symbol: 'N', lonePairs: 1 },
           outer: [
@@ -283,7 +288,7 @@ export const challenges: Level3Challenge[] = [
       },
       {
         id: 'b',
-        structure: '⁻O-N=O',
+        structure: '⁻O–N=O',
         drawing: {
           central: { symbol: 'N', lonePairs: 1 },
           outer: [
@@ -300,37 +305,37 @@ export const challenges: Level3Challenge[] = [
     options: [
       {
         id: '1',
-        text: '1 formúla',
+        text: '1 vokmynd',
         correct: false,
-        explanation: 'Tvítengið þarf ekki að vera við sama O-atómið í öllum formúlunum.',
+        explanation: 'Tvítengið þarf ekki að vera við sama O-atómið í öllum vokmyndunum.',
       },
       {
         id: '2',
-        text: '2 formúlur',
+        text: '2 vokmyndir',
         correct: true,
       },
       {
         id: '3',
-        text: '3 formúlur',
+        text: '3 vokmyndir',
         correct: false,
         explanation: 'Teldu O-atómin sem tvítengið getur verið við.',
       },
     ],
-    hint: 'Tvítengið getur verið við hvort O-atómið sem er',
+    hint: 'Tvítengið getur verið við hvort O-atómið sem er.',
     hintSettles: 'answer',
     explanation:
       'NO₂⁻ hefur tvær vokmyndir, með tvítengið við sitt hvort súrefnisatómið. Raunverulega jónin er vokblendingur beggja.',
   },
   {
     id: 6,
-    title: 'Vokmyndir II',
+    title: 'Vokmyndir karbónatjónarinnar',
     type: 'resonance',
     molecule: 'CO₃²⁻',
-    description: 'Karbónatjónin er klassískt dæmi um vok.',
+    description: 'Í karbónatjóninni er C miðatóm, tengt þremur O-atómum.',
     resonanceForms: [
       {
         id: 'a',
-        structure: 'O=C(-O⁻)₂',
+        structure: 'O=C(–O⁻)₂',
         drawing: {
           central: { symbol: 'C', lonePairs: 0 },
           outer: [
@@ -344,7 +349,7 @@ export const challenges: Level3Challenge[] = [
       },
       {
         id: 'b',
-        structure: '⁻O-C(=O)-O⁻',
+        structure: '⁻O–C(=O)–O⁻',
         drawing: {
           central: { symbol: 'C', lonePairs: 0 },
           outer: [
@@ -358,7 +363,7 @@ export const challenges: Level3Challenge[] = [
       },
       {
         id: 'c',
-        structure: '(⁻O)₂-C=O',
+        structure: '(⁻O)₂–C=O',
         drawing: {
           central: { symbol: 'C', lonePairs: 0 },
           outer: [
@@ -376,30 +381,30 @@ export const challenges: Level3Challenge[] = [
     options: [
       {
         id: '2',
-        text: '2 formúlur',
+        text: '2 vokmyndir',
         correct: false,
         explanation: 'Teldu O-atómin sem tvítengið getur verið við.',
       },
       {
         id: '3',
-        text: '3 formúlur',
+        text: '3 vokmyndir',
         correct: true,
       },
       {
         id: '4',
-        text: '4 formúlur',
+        text: '4 vokmyndir',
         correct: false,
         explanation: 'Teldu O-atómin sem tvítengið getur verið við.',
       },
     ],
-    hint: 'Tvítengið getur verið við hvaða O-atóm sem er',
+    hint: 'Tvítengið getur verið við hvaða O-atóm sem er.',
     hintSettles: 'answer',
     explanation:
-      'CO₃²⁻ hefur þrjár vokmyndir. Öll þrjú C-O tengin eru jafnlöng, á milli lengdar eintengis og tvítengis.',
+      'CO₃²⁻ hefur þrjár vokmyndir, með tvítengið við sitt hvert súrefnisatómið. Í raunverulegu jóninni eru öll þrjú C–O tengin jafnlöng, styttri en eintengi og lengri en tvítengi.',
   },
   {
     id: 7,
-    title: 'Raunverulega sameindin',
+    title: 'Vokmyndir og raunverulega sameindin',
     type: 'resonance',
     molecule: 'O₃',
     description: 'Ósón hefur tvær vokmyndir.',
@@ -408,56 +413,58 @@ export const challenges: Level3Challenge[] = [
     options: [
       {
         id: 'flips',
-        text: 'Sameindin skiptir sífellt á milli formúlanna',
+        text: 'Sameindin skiptir sífellt á milli vokmyndanna',
         correct: false,
         explanation: 'Sameindin breytist ekki: tengin tvö í ósóni eru alltaf jafnlöng.',
       },
       {
         id: 'hybrid',
-        text: 'Sameindin er vokblendingur allra formúlanna',
+        text: 'Sameindin er vokblendingur beggja vokmyndanna',
         correct: true,
       },
       {
         id: 'one',
-        text: 'Aðeins ein formúla er rétt',
+        text: 'Aðeins önnur vokmyndin er rétt',
         correct: false,
-        explanation: 'Báðar formúlurnar eru jafngildar, svo hvorug lýsir sameindinni ein.',
+        explanation: 'Vokmyndirnar eru jafngildar, svo hvorug lýsir sameindinni ein.',
       },
     ],
-    hint: 'Vokmyndir sýna takmarkanir Lewis-formúla',
+    hint: 'Engin ein Lewis-formúla nær að lýsa ósóni.',
     explanation:
-      'Vokmyndir eru ekki mismunandi form sameindarinnar. Raunverulega sameindin er einn vokblendingur, meðaltal allra vokmyndanna.',
+      'Ósón er alltaf eins, og bæði tengin eru jafnlöng. Sameindin er vokblendingur, meðaltal vokmyndanna tveggja.',
   },
   {
     id: 8,
-    title: 'Formleg hleðsla og stöðugleiki',
+    title: 'Að velja á milli formúla',
     type: 'best_structure',
     molecule: 'SCN⁻',
-    description: 'Þíósýanatjónin getur teiknast á nokkra vegu.',
-    question: 'Hvaða regla gildir um bestu Lewis-formúluna?',
+    description:
+      'Þíósýanatjónina má teikna á nokkra vegu þannig að hvert atóm hafi áttund. Þá skera formlegu hleðslurnar úr.',
+    question: 'Hvað einkennir bestu formúluna?',
     correctAnswer: 'minimize',
     options: [
       {
         id: 'maximize',
-        text: 'Hámarka formlegar hleðslur',
+        text: 'Formlegu hleðslurnar eru sem lengst frá núlli',
         correct: false,
-        explanation: 'Háar formlegar hleðslur gera sameindir óstöðugri.',
+        explanation: 'Formúla með stórar formlegar hleðslur lýsir jóninni verr.',
       },
       {
         id: 'minimize',
-        text: 'Lágmarka formlegar hleðslur (helst 0)',
+        text: 'Formlegu hleðslurnar eru sem næst núlli',
         correct: true,
       },
       {
         id: 'negative',
-        text: 'Setja neikvæða hleðslu á C',
+        text: 'Neikvæða formlega hleðslan er á C',
         correct: false,
-        explanation: 'Neikvæð hleðsla ætti að vera á rafneikvæðasta atóminu.',
+        explanation:
+          'Neikvæð formleg hleðsla á best heima á rafneikvæðasta atóminu, því sem dregur rafeindir fastast að sér. Það er ekki C.',
       },
     ],
-    hint: 'Stöðugri formúlur hafa lægri formlegar hleðslur',
+    hint: 'Því minni sem formlegu hleðslurnar eru, því betri er formúlan.',
     hintSettles: 'answer',
     explanation:
-      'Besta Lewis-formúlan hefur: (1) áttund á hverju atómi þar sem það er hægt, (2) sem lægstar formlegar hleðslur, (3) neikvæða hleðslu á rafneikvæðasta atóminu.',
+      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af þeim formúlum er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
   },
 ];

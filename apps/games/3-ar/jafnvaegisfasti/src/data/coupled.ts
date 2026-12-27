@@ -70,7 +70,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
     ),
     rules: ['snua'],
     context:
-      'Ein aðgerð, og hún er sú einfaldasta: sama jafnan lesin aftur á bak. Hvarfefnin og myndefnin skipta um hlutverk, svo stæðan fer á hvolf og K verður umhverfa sín.',
+      'Hvarfefnin og myndefnin skipta um hlutverk. Það sem var uppi í stæðunni er nú niðri, svo nýja K er 1 deilt með því gamla.',
   },
   {
     id: 'snua-no2',
@@ -83,8 +83,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
       reactionBy('no2-n2o4')
     ),
     rules: ['snua'],
-    context:
-      'Sama aðgerð á kerfi sem þú hittir aftur í Hliðrun jafnvægis. Taktu eftir hvað stórt K verður lítið þegar því er snúið við: 1,6 × 10² verður 6,3 × 10⁻³, og hvorug talan segir neitt annað en hin.',
+    context: 'Stórt K verður lítið þegar jöfnunni er snúið við. Báðar tölurnar lýsa sama jafnvægi.',
   },
   {
     id: 'margfalda-vetnisjodid',
@@ -98,7 +97,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
     ),
     rules: ['margfalda'],
     context:
-      'Stuðlarnir tvöfaldast, svo hver liður í stæðunni fer í annað veldi og K fer í annað veldi með þeim. Þetta er ástæðan fyrir því að K er marklaust tala án jöfnunnar sem hann á við: sama efnahvarfið, tvær réttar jöfnur, tveir ólíkir fastar.',
+      'Stuðlarnir tvöfaldast, svo hver liður í stæðunni fer í annað veldi og K líka. Báðar jöfnurnar eru réttar en K er ekki það sama, svo jafnan þarf alltaf að fylgja með K.',
   },
   {
     id: 'ammoniak-jod',
@@ -112,7 +111,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
     ),
     rules: ['snua', 'margfalda', 'leggja'],
     context:
-      'Sýnidæmi bókarinnar, og það notar allar þrjár aðgerðirnar. Vetnið kemur hvergi fram í heildarjöfnunni — 3H₂ stendur sitt hvorum megin eftir að jöfnurnar eru lagðar saman og styttist út.',
+      'Fyrri jöfnunni er snúið við og sú seinni margfölduð með 3. Þá stendur 3H₂ sitt hvorum megin og styttist út þegar jöfnurnar eru lagðar saman.',
   },
   {
     id: 'kobolt',
@@ -126,7 +125,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
     ),
     rules: ['snua', 'leggja'],
     context:
-      'Föstu efnin eru það sem styttist út hér: CoO og Co standa sitt hvorum megin eftir að jöfnunum er snúið og þær lagðar saman, og hvorugt var í K hvort eð er. Eftir stendur vatnsgashvarfið afturábak — sama jafna og Vatnsgashvarfið í þessum leik, en við 550 °C í stað 800 °C, og fastarnir tveir eru gjörólíkir. Það er ekki ósamræmi: K er háð hitastigi.',
+      'Fyrri jöfnunni er snúið við. Þá standa CoO og Co sitt hvorum megin og styttast út. Eftir stendur vatnsgashvarfið afturábak. Við 800 °C er K fyrir það 1,6 en við 550 °C aðeins 0,14, því K breytist með hitastigi.',
   },
 ];
 

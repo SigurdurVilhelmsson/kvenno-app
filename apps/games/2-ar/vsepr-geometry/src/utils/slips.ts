@@ -1,10 +1,11 @@
-import { ANGLE_TOLERANCE, parseAngles, SHAPE_ANGLES } from './bondAngles';
 import {
   ELECTRON_GEOMETRY_NAME,
   GEOMETRIES_BY_DOMAINS,
   inSentence,
+  lonePairShare,
   type Molecule,
 } from '../data/molecules';
+import { ANGLE_TOLERANCE, parseAngles, SHAPE_ANGLES } from './bondAngles';
 
 /**
  * What Stig 2 says under a first wrong try: which part of the answer to look at, and the
@@ -57,10 +58,7 @@ export function shapeSlip(
   if (picked.lonePairs === 0) {
     return 'Þetta er rafeindalögunin, sem telur stöku pörin með. Sameindarlögunin lýsir aðeins því hvar atómin eru.';
   }
-  const of = `${picked.lonePairs} af ${molecule.electronDomains} svæðum`;
-  return picked.lonePairs === 1
-    ? `${picked.name} er lögunin þegar ${of} er stakt par.`
-    : `${picked.name} er lögunin þegar ${of} eru stök pör.`;
+  return `${picked.name} er lögunin þegar ${lonePairShare(molecule.electronDomains, picked.lonePairs)}.`;
 }
 
 /** The ideal angle between the regions of each electron geometry, in degrees. */
@@ -86,9 +84,8 @@ export function angleSlip(
     !stored.some((s) => near(s, ideal)) &&
     given.some((a) => near(a, ideal))
   ) {
-    const name = ELECTRON_GEOMETRY_NAME[molecule.electronDomains];
-    const shape = inSentence(name);
-    return `Þetta er hornið í rafeindalöguninni (${shape}) án stakra para. Stök pör hrinda meira en bindandi pör.`;
+    const shape = inSentence(ELECTRON_GEOMETRY_NAME[molecule.electronDomains]);
+    return `Þetta er hornið í rafeindalöguninni (${shape}) án stakra para. Stök pör hrinda meira frá sér en tengi.`;
   }
   // Every angle written is in the shape, but one the answer needs is missing.
   if (given.every(fits) && stored.some((s) => !given.some((a) => near(a, s)))) {

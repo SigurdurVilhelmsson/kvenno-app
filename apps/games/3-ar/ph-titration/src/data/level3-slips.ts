@@ -42,7 +42,7 @@ const firstEquivalence = (c: Level3Challenge) => acidAmount(c) / given(c, 'titra
 const pKaOf = (c: Level3Challenge) => minusLog(given(c, 'Ka'));
 
 const POH = 'Þetta er pOH. pH = 14,00 − pOH.';
-const UNDILUTED = 'Deildu umframmagninu með heildarrúmmálinu: sýninu og NaOH-lausninni samanlagt.';
+const UNDILUTED = 'Deildu umframmagninu með heildarrúmmálinu: sýninu og basalausninni samanlagt.';
 
 const CONCENTRATION: Rule[] = [
   {
@@ -105,7 +105,7 @@ const RULES: Record<number, Rule[]> = {
   8: [
     {
       value: (c) => minusLog(given(c, 'analyteMolarity')),
-      text: 'Þetta er pH sterkrar sýru af þessum styrk. Ediksýra er veik og klofnar aðeins að litlu leyti, svo [H⁺] er miklu minni en styrkur sýrunnar.',
+      text: 'Þetta er pH sterkrar sýru af þessum styrk. Maurasýra er veik og klofnar aðeins að litlu leyti, svo [H⁺] er miklu minni en styrkur sýrunnar.',
     },
     {
       value: pKaOf,
@@ -118,7 +118,7 @@ const RULES: Record<number, Rule[]> = {
         const base = given(c, 'titrantMolarity') * given(c, 'titrantAdded');
         return pKaOf(c) + Math.log10((acidAmount(c) - base) / base);
       },
-      text: 'Hlutfallið snýr öfugt. Í Henderson-Hasselbalch-jöfnunni er samoka basinn (CH₃COO⁻) í teljara og sýran (CH₃COOH) í nefnara.',
+      text: 'Hlutfallið snýr öfugt. Í Henderson-Hasselbalch-jöfnunni er samoka basinn (HCOO⁻) í teljara og sýran (HCOOH) í nefnara.',
     },
     {
       value: (c) =>
@@ -128,7 +128,7 @@ const RULES: Record<number, Rule[]> = {
     },
     {
       value: pKaOf,
-      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er meira eftir af sýrunni.',
+      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er meira komið af basanum en eftir er af sýrunni.',
     },
   ],
   10: [
@@ -145,7 +145,7 @@ const RULES: Record<number, Rule[]> = {
     },
     {
       value: (c) => 14 - minusLog(Math.sqrt((KW / given(c, 'Ka')) * given(c, 'analyteMolarity'))),
-      text: 'Rúmmálið hefur aukist við títrunina, svo styrkur asetatjónarinnar er minni en upphafsstyrkur sýrunnar. Deildu mólfjöldanum með heildarrúmmálinu.',
+      text: 'Rúmmálið hefur aukist við títrunina, svo styrkur formíatjónarinnar er minni en upphafsstyrkur sýrunnar. Deildu mólfjöldanum með heildarrúmmálinu.',
     },
   ],
   11: [

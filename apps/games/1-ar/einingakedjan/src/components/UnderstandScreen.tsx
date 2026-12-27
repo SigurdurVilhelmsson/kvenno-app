@@ -30,7 +30,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           Hvert hlutfall er í raun tvö
         </h2>
         <p className="mt-2 text-warm-700">
-          Sérhver staðreynd sem tengir tvær einingar má skrifa sem brot — og brotið má snúa við án
+          Sérhverja staðreynd sem tengir tvær einingar má skrifa sem brot, og brotinu má snúa við án
           þess að staðreyndin breytist. Bæði brotin eru jöfn einum, svo það breytir aldrei stærðinni
           sem þú ert með að margfalda með þeim. Það eina sem breytist er{' '}
           <strong>hvaða eining styttist út</strong>.
@@ -51,20 +51,21 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
         />
         <Lesson
           heading="Eðlismassi"
-          statement="Eðlismassi segir hvað hver millilítri af efninu vegur. Etanól er 0,789 g/mL, sem er ástæðan fyrir því að það flýtur ofan á vatni."
+          statement="Eðlismassi segir hvað hver millilítri af efninu vegur. Etanól er 0,789 g/mL, svo hver millilítri af því er léttari en millilítri af vatni, sem vegur 1,00 g."
           equivalence={ratioById('edlismassi-etanol')}
           forwardUse="millilítrar verða að grömmum."
           flippedUse="grömm verða að millilítrum."
         />
       </div>
 
-      <div className="mt-5 rounded-xl border-2 border-amber-300 bg-amber-50 p-5 phone:mt-3 phone:p-3">
-        <h3 className="font-semibold text-amber-900">Og eitt hlutfall í viðbót: efnajafnan</h3>
-        <p className="mt-2 text-sm text-amber-900">
-          Stuðlarnir í stilltri efnajöfnu eru líka hlutfall — á milli <strong>móla</strong> eða
-          sameinda, aldrei á milli gramma. Í jöfnunni 2 Mg + O₂ → 2 MgO stendur 2 mól Mg á móti 2
-          mólum MgO. Það er eina hlutfallið í leiknum sem færir þig á milli tveggja ólíkra efna, og
-          þess vegna þarftu að komast inn í mól áður en þú notar það.
+      <div className="mt-5 rounded-xl bg-white p-5 shadow-sm phone:mt-3 phone:p-3">
+        <h3 className="text-lg font-semibold text-warm-800">Stuðlar í efnajöfnu</h3>
+        <p className="mt-2 text-warm-700">
+          Stuðlarnir í stilltri efnajöfnu eru líka hlutfall, á milli <strong>móla</strong> eða á
+          milli einda (atóma, sameinda eða formúlueininga), en aldrei á milli gramma. Í jöfnunni{' '}
+          <span className="whitespace-nowrap">2Mg + O₂ → 2MgO</span> standa 2 mól af Mg á móti 2
+          mólum af MgO. Það er eina hlutfallið í leiknum sem færir þig frá einu efni yfir í annað,
+          og þess vegna þarftu að komast í mól áður en þú notar það.
         </p>
       </div>
 

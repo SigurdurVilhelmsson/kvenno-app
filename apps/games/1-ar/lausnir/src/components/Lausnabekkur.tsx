@@ -89,9 +89,12 @@ const CURRENT: Record<ItemId, string> = {
   yfir: 'V2',
 };
 
+/** The 250 mL flask is only ever filled. */
+type FillStage = Exclude<FlaskStage, 'tekid'>;
+
 /** The flask of lausn 1 after each act, and the flask of lausn 2 after each of its acts. */
 const STOCK_STAGE: FlaskStage[] = ['tom', 'tom', 'half', 'hals'];
-const DILUTED_STAGE: FlaskStage[] = ['tom', 'tom', 'botn', 'full'];
+const DILUTED_STAGE: FillStage[] = ['tom', 'tom', 'botn', 'full'];
 
 /** Wider than the 100 mL flask beside it, so the two are told apart at a glance. */
 const BIG = 'w-30 phone:w-24';
@@ -316,7 +319,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
       label={label}
     />
   );
-  const dilutedFlask = (stage: FlaskStage, label: string, inside?: ReactNode) => (
+  const dilutedFlask = (stage: FillStage, label: string, inside?: ReactNode) => (
     <FlaskView
       stage={stage}
       liquid={stage === 'full' ? salt.liquid.diluted : salt.liquid.stock}
@@ -328,7 +331,8 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
     </FlaskView>
   );
   const stockFull = `${sheet.stockMl} mL mæliflaska með tappa, full að strikinu af ${salt.colour} lausn.`;
-  const dilutedLabel: Record<FlaskStage, string> = {
+  const stockUsed = `${sheet.stockMl} mL mæliflaska með lausn 1. Búið er að taka ${taken} mL úr henni.`;
+  const dilutedLabel: Record<FillStage, string> = {
     tom: `Tóm ${sheet.dilutedMl} mL mæliflaska.`,
     botn: `${sheet.dilutedMl} mL mæliflaska með ${taken} mL af lausn 1 í botninum.`,
     half: `${sheet.dilutedMl} mL mæliflaska, um það bil hálf.`,
@@ -421,7 +425,8 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
   const line = (key: string, label: string, value: string | null): LabRecordRow => ({
     key,
     label,
-    current: CURRENT[item.id] === key,
+    // While lausn 2 is being made up, the line being filled is its volume.
+    current: (item.id === 'jonir' && inLab ? 'V2' : CURRENT[item.id]) === key,
     cells: { skrad: value },
   });
   const recordRows: LabRecordRow[] = [
@@ -488,6 +493,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
               <BalanceView
                 shown={acts === 1 ? gramsShown(id).text : null}
                 onPan={acts === 1 ? 'powder' : 'none'}
+                powder={salt.crystals}
               />
             )}
             {stockFlask(stage, label)}
@@ -520,7 +526,9 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
         if (inLab) {
           return (
             <Tools>
-              <Named name="Lausn 1">{stockFlask('full', stockFull)}</Named>
+              <Named name="Lausn 1">
+                {acts === 0 ? stockFlask('full', stockFull) : stockFlask('tekid', stockUsed)}
+              </Named>
               <PipetteView
                 filled={acts === 1}
                 liquid={salt.liquid.stock}

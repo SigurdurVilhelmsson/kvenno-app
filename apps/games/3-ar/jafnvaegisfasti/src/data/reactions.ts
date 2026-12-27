@@ -168,6 +168,8 @@ export const REACTIONS: Reaction[] = [
   },
   {
     id: 'kolefnistvisulfid',
+    // Worked out in Skilja, as the book works it out, so Æfa does not ask for it.
+    excludeFromKpExercise: true,
     name: 'Vetnun kolefnistvísúlfíðs',
     reactants: [
       { formula: 'CS₂', coefficient: 1, phase: 'g' },

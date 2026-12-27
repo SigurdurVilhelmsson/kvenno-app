@@ -20,9 +20,10 @@ export interface NamingChallenge {
   prefix1?: string;
   prefix2?: string;
   steps: {
-    identifyType: string;
+    /** The name's parts, worked. What follows a `→` is blanked at `partial` support. */
     nameParts: string[];
-    finalName: string;
+    /** The parts put together, shown once the name is out. */
+    builtFrom: string;
   };
   hint: string;
 }
@@ -36,11 +37,10 @@ export const challenges: NamingChallenge[] = [
     metal: 'Kalíum',
     nonmetal: 'brómíð',
     steps: {
-      identifyType: 'Jónaefni (málmur + málmleysingi)',
-      nameParts: ['Kalíum (málmur)', 'bróm → brómíð'],
-      finalName: 'Kalíum + brómíð = Kalíumbrómíð',
+      nameParts: ['Málmurinn: kalíum', 'Málmleysinginn: bróm → brómíð'],
+      builtFrom: 'kalíum + brómíð',
     },
-    hint: 'K er málmur í flokki 1, Br er málmleysingi',
+    hint: 'K er kalíum og Br er bróm. Hvort þeirra fær nýja endingu?',
   },
   {
     id: 2,
@@ -50,11 +50,10 @@ export const challenges: NamingChallenge[] = [
     metal: 'Kalsíum',
     nonmetal: 'oxíð',
     steps: {
-      identifyType: 'Jónaefni (málmur + málmleysingi)',
-      nameParts: ['Kalsíum (málmur)', 'súrefni → oxíð'],
-      finalName: 'Kalsíum + oxíð = Kalsíumoxíð',
+      nameParts: ['Málmurinn: kalsíum', 'Málmleysinginn: súrefni → oxíð'],
+      builtFrom: 'kalsíum + oxíð',
     },
-    hint: 'Ca er málmur í flokki 2, O er súrefni',
+    hint: 'Ca er kalsíum og O er súrefni. Hvað verður súrefni þegar það fær endinguna -íð?',
   },
   {
     id: 3,
@@ -65,11 +64,14 @@ export const challenges: NamingChallenge[] = [
     nonmetal: 'klóríð',
     oxidationState: 'III',
     steps: {
-      identifyType: 'Jónaefni með breytilega hleðslu',
-      nameParts: ['Járn (breytileg hleðsla)', '3 Cl⁻ → Fe³⁺ → (III)', 'klór → klóríð'],
-      finalName: 'Járn(III) + klóríð = Járn(III)klóríð',
+      nameParts: [
+        'Málmurinn: járn, sem hefur breytilega hleðslu',
+        'Þrjár Cl⁻ hafa samtals hleðsluna −3 → járnið er Fe³⁺, skrifað (III)',
+        'Málmleysinginn: klór → klóríð',
+      ],
+      builtFrom: 'járn(III) + klóríð',
     },
-    hint: 'Járn getur haft +2 eða +3 hleðslu. 3 klór þýðir Fe³⁺',
+    hint: 'Hver Cl⁻ hefur hleðsluna −1. Hvaða hleðslu þarf járnið að hafa til að summan verði núll?',
   },
   {
     id: 4,
@@ -80,11 +82,14 @@ export const challenges: NamingChallenge[] = [
     nonmetal: 'oxíð',
     oxidationState: 'I',
     steps: {
-      identifyType: 'Jónaefni með breytilega hleðslu',
-      nameParts: ['Kopar (breytileg hleðsla)', '2 Cu + O²⁻ → 2Cu⁺ → (I)', 'súrefni → oxíð'],
-      finalName: 'Kopar(I) + oxíð = Kopar(I)oxíð',
+      nameParts: [
+        'Málmurinn: kopar, sem hefur breytilega hleðslu',
+        'Ein O²⁻ er á móti tveimur koparjónum → hvor koparjón er Cu⁺, skrifað (I)',
+        'Málmleysinginn: súrefni → oxíð',
+      ],
+      builtFrom: 'kopar(I) + oxíð',
     },
-    hint: '2 kopar deila einni O²⁻, svo hver Cu er +1',
+    hint: 'O²⁻ hefur hleðsluna −2 og koparjónirnar eru tvær. Hvaða hleðslu þarf hvor þeirra að hafa til að summan verði núll?',
   },
   {
     id: 5,
@@ -94,11 +99,10 @@ export const challenges: NamingChallenge[] = [
     metal: 'Natríum',
     polyatomicIon: 'súlfat',
     steps: {
-      identifyType: 'Jónaefni með fjölatóma jón',
-      nameParts: ['Natríum (málmur)', 'SO₄²⁻ = súlfat (fjölatóma jón)'],
-      finalName: 'Natríum + súlfat = Natríumsúlfat',
+      nameParts: ['Málmurinn: natríum', 'Fjölatóma jónin: SO₄²⁻ heitir súlfat'],
+      builtFrom: 'natríum + súlfat',
     },
-    hint: 'SO₄ er súlfatjónin, fjölatóma jón með fast nafn',
+    hint: 'Algengustu fjölatóma jónirnar eru súlfat, nítrat, karbónat og hýdroxíð. Hvaða frumefni er með súrefninu í þessari?',
   },
   {
     id: 6,
@@ -108,11 +112,10 @@ export const challenges: NamingChallenge[] = [
     metal: 'Kalíum',
     polyatomicIon: 'nítrat',
     steps: {
-      identifyType: 'Jónaefni með fjölatóma jón',
-      nameParts: ['Kalíum (málmur)', 'NO₃⁻ = nítrat (fjölatóma jón)'],
-      finalName: 'Kalíum + nítrat = Kalíumnítrat',
+      nameParts: ['Málmurinn: kalíum', 'Fjölatóma jónin: NO₃⁻ heitir nítrat'],
+      builtFrom: 'kalíum + nítrat',
     },
-    hint: 'NO₃ er nítratjónin',
+    hint: 'Algengustu fjölatóma jónirnar eru súlfat, nítrat, karbónat og hýdroxíð. Hvaða frumefni er með súrefninu í þessari?',
   },
   {
     id: 7,
@@ -122,11 +125,14 @@ export const challenges: NamingChallenge[] = [
     prefix1: '',
     prefix2: 'dí',
     steps: {
-      identifyType: 'Sameindaefni (tveir málmleysingjar)',
-      nameParts: ['C: 1 atóm → (sleppum mónó)', 'O: 2 atóm → dí', 'súrefni → oxíð'],
-      finalName: 'Kol + dí + oxíð = Koldíoxíð',
+      nameParts: [
+        'Kolefni: eitt atóm → kol, og mónó er sleppt',
+        'Súrefni: tvö atóm → dí',
+        'Súrefni með endingunni -íð → oxíð',
+      ],
+      builtFrom: 'kol + dí + oxíð',
     },
-    hint: 'Bæði C og O eru málmleysingjar, svo þetta er sameindaefni',
+    hint: 'C er kolefni, sem verður kol- í nafninu, og O er súrefni. Hvaða forskeyti segir að atómin séu tvö?',
   },
   {
     id: 8,
@@ -136,11 +142,14 @@ export const challenges: NamingChallenge[] = [
     prefix1: 'dí',
     prefix2: 'tetra',
     steps: {
-      identifyType: 'Sameindaefni (tveir málmleysingjar)',
-      nameParts: ['N: 2 atóm → dí', 'O: 4 atóm → tetra', 'súrefni → oxíð'],
-      finalName: 'Dí + nitur + tetra + oxíð = Díniturtetraoxíð',
+      nameParts: [
+        'Nitur: tvö atóm → dínitur',
+        'Súrefni: fjögur atóm → tetra',
+        'Súrefni með endingunni -íð → oxíð',
+      ],
+      builtFrom: 'dí + nitur + tetra + oxíð',
     },
-    hint: 'N og O eru báðir málmleysingjar',
+    hint: 'N er nitur og O er súrefni. Hér fá bæði frumefnin forskeyti, því af hvorugu er eitt atóm.',
   },
   {
     id: 9,
@@ -150,11 +159,14 @@ export const challenges: NamingChallenge[] = [
     prefix1: '',
     prefix2: 'hexa',
     steps: {
-      identifyType: 'Sameindaefni (tveir málmleysingjar)',
-      nameParts: ['S: 1 atóm → (sleppum mónó)', 'F: 6 atóm → hexa', 'flúor → flúoríð'],
-      finalName: 'Brennisteinn + hexa + flúoríð = Brennisteinshexaflúoríð',
+      nameParts: [
+        'Brennisteinn: eitt atóm → brennisteins, og mónó er sleppt',
+        'Flúor: sex atóm → hexa',
+        'Flúor með endingunni -íð → flúoríð',
+      ],
+      builtFrom: 'brennisteins + hexa + flúoríð',
     },
-    hint: 'S og F eru báðir málmleysingjar',
+    hint: 'S er brennisteinn, sem verður brennisteins- í nafninu, og F er flúor. Teldu flúoratómin.',
   },
   {
     id: 10,
@@ -164,11 +176,13 @@ export const challenges: NamingChallenge[] = [
     metal: 'Kalsíum',
     polyatomicIon: 'nítrat',
     steps: {
-      identifyType: 'Jónaefni með fjölatóma jón',
-      nameParts: ['Kalsíum (málmur)', 'NO₃⁻ = nítrat (×2 breytir ekki nafninu)'],
-      finalName: 'Kalsíum + nítrat = Kalsíumnítrat',
+      nameParts: [
+        'Málmurinn: kalsíum',
+        'Fjölatóma jónin: NO₃⁻ heitir nítrat, líka þegar þær eru tvær',
+      ],
+      builtFrom: 'kalsíum + nítrat',
     },
-    hint: 'Sviginn sýnir að það eru 2 nítratjónir, en nafnið er samt bara nítrat',
+    hint: 'Talan utan við svigann segir hve margar jónirnar eru, og það kemur ekki fram í nafninu. Hvaða jón er í sviganum?',
   },
   {
     id: 11,
@@ -179,11 +193,14 @@ export const challenges: NamingChallenge[] = [
     nonmetal: 'oxíð',
     oxidationState: 'IV',
     steps: {
-      identifyType: 'Jónaefni með breytilega hleðslu',
-      nameParts: ['Blý (breytileg hleðsla)', '2 O²⁻ = -4 → Pb⁴⁺ → (IV)', 'súrefni → oxíð'],
-      finalName: 'Blý(IV) + oxíð = Blý(IV)oxíð',
+      nameParts: [
+        'Málmurinn: blý, sem hefur breytilega hleðslu',
+        'Tvær O²⁻ hafa samtals hleðsluna −4 → blýið er Pb⁴⁺, skrifað (IV)',
+        'Málmleysinginn: súrefni → oxíð',
+      ],
+      builtFrom: 'blý(IV) + oxíð',
     },
-    hint: 'Blý getur haft +2 eða +4 hleðslu. 2 súrefni = -4, svo blý er +4',
+    hint: 'Pb er blý, og hvor O²⁻ hefur hleðsluna −2. Hvaða hleðslu þarf blýið að hafa til að summan verði núll?',
   },
   {
     id: 12,
@@ -193,11 +210,14 @@ export const challenges: NamingChallenge[] = [
     prefix1: '',
     prefix2: 'penta',
     steps: {
-      identifyType: 'Sameindaefni (tveir málmleysingjar)',
-      nameParts: ['P: 1 atóm → (sleppum mónó)', 'Cl: 5 atóm → penta', 'klór → klóríð'],
-      finalName: 'Fosfór + penta + klóríð = Fosfórpentaklóríð',
+      nameParts: [
+        'Fosfór: eitt atóm → fosfór, og mónó er sleppt',
+        'Klór: fimm atóm → penta',
+        'Klór með endingunni -íð → klóríð',
+      ],
+      builtFrom: 'fosfór + penta + klóríð',
     },
-    hint: 'P og Cl eru báðir málmleysingjar',
+    hint: 'P er fosfór og Cl er klór. Teldu klóratómin.',
   },
 ];
 
@@ -206,22 +226,22 @@ export const typeNames: Record<CompoundType, { name: string; color: string; desc
     'ionic-simple': {
       name: 'Einfalt jónaefni',
       color: 'blue',
-      description: 'Málmur + málmleysingi, fær endinguna -íð',
+      description: 'Málmur sem hefur alltaf sömu hleðslu, og málmleysingi',
     },
     'ionic-variable': {
       name: 'Jónaefni (breytileg hleðsla)',
       color: 'purple',
-      description: 'Málmur með breytilega hleðslu, notar rómverskar tölur',
+      description: 'Málmur sem getur haft fleiri en eina hleðslu',
     },
     'ionic-polyatomic': {
       name: 'Jónaefni (fjölatóma jón)',
       color: 'teal',
-      description: 'Inniheldur fjölatóma jón eins og súlfat, nítrat eða karbónat',
+      description: 'Í efninu er jón eins og súlfat, nítrat eða karbónat',
     },
     molecular: {
       name: 'Sameindaefni',
       color: 'orange',
-      description: 'Tveir málmleysingjar, notar grísk forskeyti',
+      description: 'Eingöngu málmleysingjar',
     },
   };
 
@@ -262,12 +282,13 @@ export function fadePart(part: string, support: SupportLevel): string {
   return arrow === -1 ? part : `${part.slice(0, arrow + 1)} ?`;
 }
 
-/** The naming pattern for a type, shown once the worked parts are withdrawn. */
+/** The naming pattern for a type: over the worked parts, in the card under the step and in a wrong name's verdict. */
 export const TYPE_PATTERNS: Record<CompoundType, string> = {
-  'ionic-simple': 'málmur + málmleysingi með -íð endingu',
-  'ionic-variable': 'málmur + (rómversk tala fyrir hleðsluna) + -íð',
+  'ionic-simple': 'málmur + málmleysingi með endingunni -íð',
+  'ionic-variable': 'málmur + rómversk tala í sviga + málmleysingi með endingunni -íð',
   'ionic-polyatomic': 'málmur + nafn fjölatóma jónarinnar',
-  molecular: 'grískt forskeyti + fyrra frumefni, forskeyti + seinna með -íð',
+  molecular:
+    'forskeyti + fyrra frumefni + forskeyti + seinna frumefni með endingunni -íð. Mónó- er sleppt fremst',
 };
 
 export const greekPrefixes = [
@@ -279,6 +300,8 @@ export const greekPrefixes = [
   { count: 6, prefix: 'hexa-', note: '' },
   { count: 7, prefix: 'hepta-', note: '' },
   { count: 8, prefix: 'okta-', note: '' },
+  { count: 9, prefix: 'nóna-', note: '' },
+  { count: 10, prefix: 'deka-', note: '' },
 ];
 
 /**

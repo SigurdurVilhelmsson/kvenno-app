@@ -19,6 +19,7 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { ChargeFormula } from './ChargeFormula';
 import { FormalChargeExample } from './FormalChargeExample';
 import { LewisStructure } from './LewisStructure';
 import {
@@ -216,9 +217,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       />
       <div className="text-xs text-warm-600 text-left whitespace-nowrap shrink-0">
         <div className="font-bold text-warm-700 mb-1">{atom.symbol}:</div>
-        <div>V = {atom.valenceElectrons}</div>
-        <div>L = {atom.lonePairElectrons}</div>
-        <div>B = {atom.bondingElectrons}</div>
+        <div>Gildisrafeindir: {atom.valenceElectrons}</div>
+        <div>Óbundnar: {atom.lonePairElectrons}</div>
+        <div>Bundnar: {atom.bondingElectrons}</div>
       </div>
     </div>
   );
@@ -347,15 +348,17 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               >
                 {challenge.title}
               </h2>
-              <div className="inline-block bg-warm-50 px-4 py-2 rounded-lg mb-4 phone:mb-0 phone:px-3 phone:py-1">
-                <span
-                  className="font-mono text-2xl font-bold text-warm-800 phone:text-xl"
-                  role="img"
-                  aria-label={`Sameind: ${challenge.molecule}`}
-                >
-                  {challenge.molecule}
-                </span>
-              </div>
+              {challenge.molecule && (
+                <div className="inline-block bg-warm-50 px-4 py-2 rounded-lg mb-4 phone:mb-0 phone:px-3 phone:py-1">
+                  <span
+                    className="font-mono text-2xl font-bold text-warm-800 phone:text-xl"
+                    role="img"
+                    aria-label={`Sameind: ${challenge.molecule}`}
+                  >
+                    {challenge.molecule}
+                  </span>
+                </div>
+              )}
             </div>
 
             <p className="text-warm-600 mb-4 phone:mb-3">{challenge.description}</p>
@@ -363,7 +366,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             {challenge.atoms && challenge.drawing && (
               <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
                 <h3 className={`font-bold text-warm-700 mb-3 phone:mb-0 ${SHORT_PHONE_SR_ONLY}`}>
-                  Rafeindasamsetning:
+                  Lewis-formúlan:
                 </h3>
                 {formalChargeProblem(challenge.drawing, challenge.atoms[0])}
               </div>
@@ -371,7 +374,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
             {challenge.structures && (
               <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
-                <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">Möguleg form:</h3>
+                <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">
+                  Tvær formúlur og formlegar hleðslur þeirra:
+                </h3>
                 {structureComparison(challenge.structures)}
               </div>
             )}
@@ -482,27 +487,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             back while question 1 is open, since question 1 asks for this formula. */}
         {!(asksForFormula && !settled) && (
           <PhoneDisclosure
-            summary="Formúla formlegrar hleðslu"
+            summary="Hvernig er formleg hleðsla reiknuð?"
             className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3 phone:p-2"
             buttonClassName="text-warm-700 border-transparent"
           >
             <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">
-              Formúla formlegrar hleðslu
+              Hvernig er formleg hleðsla reiknuð?
             </h3>
-            <div className="bg-warm-50 p-3 rounded-lg text-center font-mono mb-3">
-              <strong>FC = V − (L + ½B)</strong>
-            </div>
-            <ul className="text-sm text-warm-600 space-y-1">
-              <li>
-                <strong>V</strong> = Gildisrafeindir (frá lotukerfinu)
-              </li>
-              <li>
-                <strong>L</strong> = Óbundnar rafeindir (í stökum pörum)
-              </li>
-              <li>
-                <strong>B</strong> = Bundnar rafeindir (í tengjum)
-              </li>
-            </ul>
+            <ChargeFormula />
           </PhoneDisclosure>
         )}
       </div>

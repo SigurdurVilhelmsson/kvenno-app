@@ -66,24 +66,24 @@ describe('the teaching intro', () => {
     const { container } = renderLevel();
     const text = container.textContent!;
     expect(text).not.toMatch(/nánast/i);
-    expect(text).toMatch(/eðalgasinu á undan frumefninu/);
+    expect(text).toMatch(/eðalgassins á undan frumefninu/);
   });
 });
 
 describe('the valence electrons named after an answer', () => {
   it('leaves a full 3d¹⁰ out of a main-group element’s valence electrons', () => {
     const shown = feedbackByElement();
-    expect(shown.Br).toContain('Gildisrafeindir: 4s² 4p⁵');
-    expect(shown.Se).toContain('Gildisrafeindir: 4s² 4p⁴');
-    expect(shown.Br).toContain('3d¹⁰ er alveg fyllt og telst til kjarnarafeinda');
+    expect(shown.Br).toContain('taka þátt í tengjum, eru 4s² 4p⁵.');
+    expect(shown.Se).toContain('taka þátt í tengjum, eru 4s² 4p⁴.');
+    expect(shown.Br).toContain('3d¹⁰ telst ekki með, því að það er ekki í ysta hvolfinu.');
   });
 
   it('keeps ns and (n − 1)d for a transition metal', () => {
     const shown = feedbackByElement();
-    expect(shown.Fe).toContain('Gildisrafeindir: 4s² 3d⁶');
-    expect(shown.Cu).toContain('Gildisrafeindir: 4s¹ 3d¹⁰');
-    expect(shown.Ca).toContain('Gildisrafeindir: 4s²');
-    expect(shown.Fe).not.toContain('kjarnarafeinda');
+    expect(shown.Fe).toContain('taka þátt í tengjum, eru 4s² 3d⁶.');
+    expect(shown.Cu).toContain('taka þátt í tengjum, eru 4s¹ 3d¹⁰.');
+    expect(shown.Ca).toContain('taka þátt í tengjum, eru 4s².');
+    expect(shown.Fe).not.toContain('telst ekki með');
   });
 });
 
@@ -187,7 +187,7 @@ describe('the exception mark over Cr and Cu', () => {
       check();
       if (mark(container)) {
         marked.push(puzzle.element);
-        expect(mark(container)!.textContent).toBe('⚠️ Undantekning');
+        expect(mark(container)!.textContent).toBe('Undantekning');
         expect(amber(container)).toBe(true);
       }
       next();

@@ -1,10 +1,9 @@
 import { useState } from 'react';
 
-import { SectionBar } from '@shared/components';
+import { Powers, SectionBar, Unbroken } from '@shared/components';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
-import { BufferCapacityVisualization } from './BufferCapacityVisualization';
-import FlaskComparison from './FlaskComparison';
+import { BufferTest } from './BufferTest';
 import { IntroBox, LevelIntro } from './LevelIntro';
 import { ProblemCard, StepPractice, type StepItem, type StepPracticeProps } from './StepPractice';
 import { LEVEL2_PUZZLES, type Level2Puzzle } from '../data/level2-puzzles';
@@ -19,6 +18,7 @@ import {
   pairOff,
   ratioSlip,
 } from '../engine/slips';
+import { printedMass, printedMoles } from '../engine/worked';
 
 interface Level2Props {
   /** The stepped screen's own report: the count, as its result screen opens. */
@@ -53,22 +53,33 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
         onStart={() => setIntro(false)}
       >
         <p className="text-warm-700">
-          Í stigi 1 stilltir þú hlutfallið með því að bæta við sameindum. Hér reiknar þú það og
-          finnur hve mörg <strong>grömm</strong> þarf að vigta af hvoru efni.
+          Í stigi 1 fannst þú rétta blöndu með því að prófa. Hér reiknar þú hlutfallið og finnur svo
+          hve mörg <strong>grömm</strong> þarf að vigta af hvoru efni.
         </p>
-        <IntroBox heading="Henderson-Hasselbalch: pH = pKa + log([Basi]/[Sýra])">
-          <p className="text-sm text-warm-800">
-            Umraðað gefur jafnan hlutfallið: [Basi]/[Sýra] = 10^(pH − pKa). Ef pH er hærra en pKa er
-            hlutfallið stærra en 1 og meira þarf af basa en sýru.
+        <IntroBox heading="Hlutfallið: Henderson-Hasselbalch-jafnan">
+          <p className="text-center font-mono text-warm-900">pH = pKa + log([Basi]/[Sýra])</p>
+          <p className="mt-2 text-sm text-warm-800">
+            Þegar jafnan er leyst fyrir hlutfallið fæst{' '}
+            <Powers text="[Basi]/[Sýra] = 10^(pH − pKa)." /> Hornklofarnir tákna styrk. Ef pH er
+            hærra en pKa er hlutfallið stærra en 1, og þá þarf meira af basa en sýru.
           </p>
         </IntroBox>
-        <IntroBox heading="Skrefin þrjú:">
-          <ol className="list-inside list-decimal space-y-1 text-sm text-warm-800">
+        <IntroBox heading="Mólunum skipt eftir hlutfallinu">
+          <p className="text-sm text-warm-800">
+            Ef hlutfallið er 1,5, þá koma 1,5 hlutar af basa á móti 1 hluta af sýru, alls 2,5
+            hlutar. Af 0,10 mólum fær sýran 0,10 ÷ 2,5 = 0,040 mól og basinn afganginn, 0,060 mól.
+          </p>
+          <p className="mt-2 text-sm text-warm-800">
+            Almennt: mól sýru = heildarmól ÷ (1 + hlutfall).
+          </p>
+        </IntroBox>
+        <IntroBox heading="Skrefin þrjú">
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-warm-800">
             <li>
               <strong>Stefna:</strong> er markmiðs-pH hærra eða lægra en pKa?
             </li>
             <li>
-              <strong>Hlutfall</strong> [Basi]/[Sýra] úr Henderson-Hasselbalch
+              <strong>Hlutfall:</strong> [Basi]/[Sýra] reiknað úr pH og pKa
             </li>
             <li>
               <strong>Massi</strong> hvors efnis: mól × mólmassi
@@ -90,10 +101,10 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
           <h3 className="mb-2 font-semibold text-warm-700">Henderson-Hasselbalch</h3>
           <div className="rounded-lg bg-warm-50 p-3 text-center">
             <p className="font-mono text-lg">
-              pH = pK<sub>a</sub> + log([A⁻]/[HA])
+              pH = pK<sub>a</sub> + log([Basi]/[Sýra])
             </p>
-            <p className="mt-2 text-sm text-warm-600">
-              Þar sem [A⁻] = styrkur basa og [HA] = styrkur sýru
+            <p className="mt-2 text-sm text-warm-700">
+              <Powers text="Hlutfallið er þá [Basi]/[Sýra] = 10^(pH − pKa)." />
             </p>
           </div>
         </>
@@ -108,11 +119,18 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
   // Every correct answer on this screen is derived, never stored: see engine/buffer.ts.
   const solution = solveBuffer(problem);
 
+  // `H₂PO₄⁻ / HPO₄²⁻`: the two forms as they are in the solution.
+  const [acidForm, baseForm] = problem.system.split(' / ');
   const diff = problem.targetPH - problem.pKa;
   const pH = fmt(problem.targetPH, 2);
   const pKa = fmt(problem.pKa, 2);
-  const ratio = fmt(solution.ratio, 2);
   const totalMoles = problem.totalConcentration * problem.volume;
+  // What the page prints, each number worked from the printed one before it.
+  const print = printedMoles(solution.ratio, totalMoles);
+  const ratio = fmt(print.ratio, 3);
+  const total = fmt(Number(totalMoles.toPrecision(6)));
+  const acidMoles = fmt(print.acid, print.decimals);
+  const baseMoles = fmt(print.base, print.decimals);
   const direction = Math.abs(diff) < 0.01 ? 'jafnt' : diff > 0 ? 'haerra' : 'laegra';
   const compared = { haerra: 'hærra en', laegra: 'lægra en', jafnt: 'jafnt' }[direction];
   const needs = {
@@ -120,8 +138,8 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
     laegra: 'svo meira þarf af sýru en basa',
     jafnt: 'svo jafnmikið þarf af sýru og basa',
   }[direction];
-  const acidMass = fmt(solution.acidMass, 2);
-  const baseMass = fmt(solution.baseMass, 2);
+  const acidMass = fmt(printedMass(print.acid, problem.acidMolarMass), 2);
+  const baseMass = fmt(printedMass(print.base, problem.baseMolarMass), 2);
 
   return {
     key: puzzle.id,
@@ -172,12 +190,14 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
       {
         kind: 'fields',
         key: 'hlutfall',
-        heading: 'Reiknaðu [Basi]/[Sýra] hlutfallið',
+        heading: 'Reiknaðu hlutfallið [Basi]/[Sýra]',
         aid: (
           <>
-            <p>pH = pKa + log(hlutfall), svo hlutfall = 10^(pH − pKa).</p>
+            <p>
+              <Powers text="pH = pKa + log(hlutfall), svo hlutfall = 10^(pH − pKa)." />
+            </p>
             <p className="mt-1">
-              Hér: hlutfall = 10^({pH} − {pKa}) = 10^({signed(diff)}).
+              <Powers text={`Hér: hlutfall = 10^(${pH} − ${pKa}) = 10^(${signed(diff)}).`} />
             </p>
           </>
         ),
@@ -206,8 +226,8 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
           <>
             <p>
               Notaðu heildarstyrkinn ({fmt(problem.totalConcentration)} M) og rúmmálið (
-              {fmt(problem.volume)} L) til að finna heildarmól. Skiptu síðan á milli sýru og basa
-              samkvæmt hlutfallinu.
+              {fmt(problem.volume)} L) til að finna heildarmól. Skiptu þeim svo á milli sýru og basa
+              eftir hlutfallinu.
             </p>
             <p className="mt-1">massi = mól × mólmassi</p>
             {/* The molar masses again, beside the fields they are typed from: the cards
@@ -219,8 +239,8 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
           </>
         ),
         fields: [
-          { id: 'buffer-l2-acid-mass', label: 'Sýrumassi', unit: 'g', placeholder: 't.d. 3,50' },
-          { id: 'buffer-l2-base-mass', label: 'Basamassi', unit: 'g', placeholder: 't.d. 3,50' },
+          { id: 'buffer-l2-acid-mass', label: 'Massi sýru', unit: 'g', placeholder: 't.d. 3,50' },
+          { id: 'buffer-l2-base-mass', label: 'Massi basa', unit: 'g', placeholder: 't.d. 3,50' },
         ],
         grade: ([acid, base]) => {
           const off = pairOff(
@@ -249,55 +269,47 @@ function buildItem(puzzle: Level2Puzzle): StepItem {
     solved: puzzle.explanationIs,
     worked: (
       <>
-        <p className="mb-1 font-semibold">Útreikningur:</p>
+        <h3 className="mb-1 font-semibold">Útreikningur</h3>
         <ul className="space-y-1">
           <li>
             pH − pKa = {pH} − {pKa} = {signed(diff)}
           </li>
           <li>
-            Hlutfall = 10^({signed(diff)}) = {ratio}
+            <Powers text={`Hlutfall = 10^(${signed(diff)}) = ${ratio}`} />
           </li>
           <li>
-            Heildarmól = {fmt(problem.totalConcentration)} M × {fmt(problem.volume)} L ={' '}
-            {fmt(totalMoles, 4)} mól
+            Heildarmól = {fmt(problem.totalConcentration)} M × {fmt(problem.volume)} L = {total} mól
           </li>
           <li>
-            Sýra: {fmt(solution.acidMoles, 4)} mól × {fmt(problem.acidMolarMass)} g/mól = {acidMass}{' '}
-            g
+            Mól sýru = {total} ÷ (1 + {ratio}) = {acidMoles} mól
           </li>
           <li>
-            Basi: {fmt(solution.baseMoles, 4)} mól × {fmt(problem.baseMolarMass)} g/mól = {baseMass}{' '}
-            g
+            Mól basa = {total} − {acidMoles} = {baseMoles} mól
+          </li>
+          <li>
+            Massi sýru = {acidMoles} mól × {fmt(problem.acidMolarMass)} g/mól ={' '}
+            <Unbroken text={`{${acidMass} g}`} />
+          </li>
+          <li>
+            Massi basa = {baseMoles} mól × {fmt(problem.baseMolarMass)} g/mól ={' '}
+            <Unbroken text={`{${baseMass} g}`} />
           </li>
         </ul>
       </>
     ),
-    aside: (
-      <div className="space-y-4 phone:space-y-3">
-        {problem.context && (
-          <p className="rounded-lg border border-warm-200 bg-white p-3 text-sm text-warm-700">
-            {problem.context}
-          </p>
-        )}
-        {/* What the finished buffer is for: the same 0,01 mól of strong acid in it and in water. */}
-        <FlaskComparison
-          targetPH={problem.targetPH}
-          pKa={problem.pKa}
-          addedAcidMoles={0.01}
-          addedBaseMoles={0}
-          bufferConcentration={problem.totalConcentration}
-        />
-      </div>
-    ),
+    aside: problem.context ? (
+      <p className="rounded-lg border border-warm-200 bg-white p-3 text-sm text-warm-700">
+        {problem.context}
+      </p>
+    ) : undefined,
     // The buffer just worked out, to try: it holds its pH against added acid and base.
     extras: (
-      <BufferCapacityVisualization
+      <BufferTest
         pKa={problem.pKa}
-        acidConc={solution.acidConc}
-        baseConc={solution.baseConc}
-        totalConc={problem.totalConcentration}
-        acidName={problem.acidName}
-        baseName={problem.baseName}
+        acid={solution.acidConc}
+        base={solution.baseConc}
+        acidForm={acidForm}
+        baseForm={baseForm}
       />
     ),
   };

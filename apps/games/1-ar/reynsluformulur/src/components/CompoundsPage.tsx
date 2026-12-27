@@ -1,9 +1,17 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 
-import { focusTarget, isPhone, revealOnDesktop, revealSpan, useIsWide } from '@shared/utils';
+import { InfoBox } from '@shared/components';
+import {
+  focusTarget,
+  formatDecimal,
+  isPhone,
+  revealOnDesktop,
+  revealSpan,
+  useIsWide,
+} from '@shared/utils';
 
 import { COMPOUNDS } from '../data/problems';
-import { percentComposition } from '../engine/empirical';
+import { formatFormula, percentComposition } from '../engine/empirical';
 
 /**
  * `Massi er ekki fjöldi`, the last page of Kanna. No right or wrong.
@@ -81,9 +89,8 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
         </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
-          Veldu efni og skoðaðu hvað efnagreining myndi mæla: hversu stór hluti massans kemur frá
-          hverju frumefni. Taktu eftir hvort frumefnið sem á stærsta hlutann er líka það sem á flest
-          atóm.
+          Veldu efni og berðu saman tvær tölur fyrir hvert frumefni: hve stóran hluta massans það á
+          og hve mörg atóm þess eru í formúlunni. Á sama frumefnið mestan massa og flest atóm?
         </p>
 
         <div
@@ -127,9 +134,14 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
             <table className="w-full text-sm">
               <thead className="bg-warm-50 text-warm-700">
                 <tr>
-                  <th className="px-2 py-3 text-left sm:p-3 phone:px-2 phone:py-2">Frumefni</th>
+                  <th className="px-2 py-3 text-left sm:p-3 phone:px-2 phone:py-2">
+                    Frumefni í{' '}
+                    <span className="whitespace-nowrap font-mono" data-written-formula>
+                      {compound.written ?? formatFormula(compound.counts)}
+                    </span>
+                  </th>
                   <th className="px-1.5 py-3 text-right sm:p-3 phone:px-1.5 phone:py-2">
-                    Hlutfall massa
+                    Massaprósenta
                   </th>
                   <th className="px-1.5 py-3 text-right sm:p-3 phone:px-1.5 phone:py-2">
                     Fjöldi atóma
@@ -153,7 +165,7 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
                             />
                           </div>
                           <span className="whitespace-nowrap text-right font-mono sm:w-16 phone-land:w-auto">
-                            {p.percent.toFixed(2).replace('.', ',')} %
+                            {formatDecimal(p.percent, 2)} %
                           </span>
                         </div>
                       </td>
@@ -167,41 +179,37 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
             </table>
           </div>
 
-          <div
-            ref={noteRef}
-            className={`mb-6 rounded-lg border p-4 text-sm phone:mb-3 phone:p-3 phone-land:mb-0 ${
-              theyDisagree
-                ? 'border-amber-300 bg-amber-50 text-amber-900'
-                : 'border-sky-200 bg-sky-50 text-sky-900'
-            }`}
-          >
-            {theyDisagree ? (
-              <p>
-                <strong>{heaviestShare.element}</strong> á stærsta hlutann af massanum (
-                {heaviestShare.percent.toFixed(1).replace('.', ',')} %), en{' '}
-                {tied ? (
-                  <>
-                    {mostAtoms.map((c, i) => (
-                      <Fragment key={c.element}>
-                        {i > 0 && (i === mostAtoms.length - 1 ? ' og ' : ', ')}
-                        <strong>{c.element}</strong>
-                      </Fragment>
-                    ))}{' '}
-                    eiga jafnmörg atóm.
-                  </>
-                ) : (
-                  <>
-                    <strong>{mostAtoms[0].element}</strong> á flest atómin ({mostCount}).
-                  </>
-                )}{' '}
-                Prósentan segir þér ekki fjöldann — til þess þarf að deila með mólmassanum.
-              </p>
-            ) : (
-              <p>
-                Hér fer það saman: <strong>{heaviestShare.element}</strong> á bæði stærsta hlutann
-                af massanum og flest atómin. Prófaðu efni þar sem það gerir það ekki.
-              </p>
-            )}
+          <div ref={noteRef} className="mb-6 phone:mb-3 phone-land:mb-0" data-compound-note>
+            <InfoBox>
+              {theyDisagree ? (
+                <p>
+                  <strong>{heaviestShare.element}</strong> á stærsta hlutann af massanum (
+                  {formatDecimal(heaviestShare.percent, 1)} %), en{' '}
+                  {tied ? (
+                    <>
+                      {mostAtoms.map((c, i) => (
+                        <Fragment key={c.element}>
+                          {i > 0 && (i === mostAtoms.length - 1 ? ' og ' : ', ')}
+                          <strong>{c.element}</strong>
+                        </Fragment>
+                      ))}{' '}
+                      eiga jafnmörg atóm.
+                    </>
+                  ) : (
+                    <>
+                      <strong>{mostAtoms[0].element}</strong> á flest atómin ({mostCount}).
+                    </>
+                  )}{' '}
+                  Prósentan segir því ekki til um fjöldann. Til þess þarf að deila massa hvers
+                  frumefnis með mólmassa þess.
+                </p>
+              ) : (
+                <p>
+                  Hér fer það saman: <strong>{heaviestShare.element}</strong> á bæði stærsta hlutann
+                  af massanum og flest atómin. Finndu efni þar sem svo er ekki.
+                </p>
+              )}
+            </InfoBox>
           </div>
         </div>
 

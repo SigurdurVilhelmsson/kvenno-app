@@ -206,7 +206,7 @@ describe('the menu and the phases', () => {
 });
 
 describe('Kanna: the compounds', () => {
-  const note = () => screen.getByText(/hlutann af massanum/).closest('div')!;
+  const note = () => screen.getByText(/hlutann af massanum/).closest('[data-compound-note]')!;
 
   it('on a desktop window, brings the table and its sentence into view when they are below', () => {
     stickyHeader();
@@ -300,7 +300,7 @@ describe('Skilja', () => {
     expect(to).toHaveBeenCalledWith({ left: 363 - 294, behavior: 'smooth' });
     expect(screen.getAllByRole('columnheader').map((th) => th.textContent)).toEqual([
       'Frumefni',
-      'Prósenta',
+      'Massi',
       'Mól',
       'Hlutfall',
     ]);
@@ -335,7 +335,7 @@ describe('Skilja', () => {
     fireEvent.click(next());
     expect(focused()?.textContent).toMatch(/^Mól: Deildu massanum með mólmassa/);
     expect(screen.getAllByRole('listitem').map((li) => li.textContent?.split(':')[0])).toEqual([
-      'Prósenta',
+      'Massi',
       'Mól',
     ]);
   });
@@ -421,8 +421,8 @@ describe('Æfa', () => {
 
     expect(scrollBy).not.toHaveBeenCalled();
     expect(focused()).toBe(promptBox());
-    expect(focused()?.textContent).toContain('súla 2 af 2');
-    expect(focused()?.textContent).toContain('Massasúlan er rétt.');
+    expect(focused()?.textContent).toContain('dálkur 2 af 2');
+    expect(focused()?.textContent).toContain('Dálkurinn Massi í 1 mól er réttur.');
     expect(field(first, 1)).toBeTruthy();
   });
 
@@ -434,7 +434,7 @@ describe('Æfa', () => {
     later();
     fireEvent.click(button('Athuga'));
 
-    expect(screen.getByText(/súla 2 af 2/)).toBeTruthy();
+    expect(screen.getByText(/dálkur 2 af 2/)).toBeTruthy();
     expect(scrollBy).toHaveBeenCalledTimes(1);
     expect(scrollBy.mock.calls[0][0].top).toBeLessThan(0);
   });

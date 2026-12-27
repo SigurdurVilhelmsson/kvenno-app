@@ -107,13 +107,28 @@ describe('Atómsmiðjan', () => {
   it('lets the student change one particle at a time and says what it made', () => {
     toWorkshop();
     expect(position()).toBe('4/4');
-    expect(screen.getByRole('status').textContent).toBe('Smiðjan byrjar á kolefni-12.');
+    expect(screen.getByRole('status').textContent).toBe(
+      'Þetta er kolefni-12, skrifað ¹²C. Talan framan við táknið er massatalan.'
+    );
     add('neutrons', 1);
     expect([count('protons'), count('neutrons'), count('electrons')]).toEqual([6, 7, 6]);
     expect(readout('massNumber')).toBe('13');
     expect(screen.getByRole('status').textContent).toContain('¹³C er samsæta ¹²C');
     expect(document.querySelectorAll('[data-met]')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
+  });
+
+  it('speaks of the atom on screen, not of the last find', () => {
+    toWorkshop();
+    const line = () => screen.getByRole('status').textContent!;
+    add('neutrons', 1);
+    add('neutrons', 1);
+    expect(line()).toContain('¹⁴C er samsæta ¹²C');
+    expect(line()).not.toContain('¹³C');
+    add('neutrons', -2);
+    expect(line()).toMatch(/^Þetta er kolefni-12/);
+    // The find stays ticked with the atom that first made it.
+    expect(document.querySelectorAll('[data-met]')).toHaveLength(1);
   });
 
   it('ticks two finds when one press makes both, and names both', () => {
@@ -165,7 +180,7 @@ describe('Smíðað eftir pöntun', () => {
     expect(position()).toBe(`1/${ORDERS.length}`);
     expect(document.querySelector('[data-readouts]')).toBeNull();
     expect(document.querySelector('[data-lit-table]')).toBeNull();
-    expect(page()).toContain('Þú byrjar með ¹²C.');
+    expect(page()).toContain('Í byrjun er þetta kolefni-12, ¹²C.');
   });
 
   it('is checked only once the atom is another than the one it started with', () => {
@@ -189,7 +204,7 @@ describe('Smíðað eftir pöntun', () => {
     expect(count('protons')).toBe(7);
     check();
     expect(verdict()!.textContent).toContain(
-      'Atómið hefur 6 róteindir, 8 nifteindir og 6 rafeindir.'
+      'Þú smíðaðir ¹³N⁺. Rétt svar: 6 róteindir, 8 nifteindir og 6 rafeindir.'
     );
     expect(document.querySelector('[data-order-worked]')!.textContent).toContain(
       'massatala 6 + 8 = 14'

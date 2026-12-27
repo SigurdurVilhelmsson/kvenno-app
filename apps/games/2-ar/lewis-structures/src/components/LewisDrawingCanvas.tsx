@@ -10,8 +10,8 @@ import {
 } from '@shared/utils';
 
 import { BOND_E, diagnoseDrawing, type BondType } from '../utils/lewisDiagnosis';
-import { LEWIS_COLORS, lewisGeometry } from '../utils/lewisLayout';
-import { pairCount } from '../utils/lonePairs';
+import { LEWIS_COLORS, LEWIS_SIZES, lewisGeometry, numberAt } from '../utils/lewisLayout';
+import { lonePairCount } from '../utils/lonePairs';
 import { AtomSymbol, BondLines, ElectronDot } from './LewisStructure';
 
 interface CorrectAtom {
@@ -65,10 +65,10 @@ const NEXT_BOND: Record<BondType, BondType> = {
   triple: 'none',
 };
 const BOND_LABEL: Record<BondType, string> = {
-  none: 'Ekkert',
-  single: 'Einfalt',
-  double: 'Tvöfalt',
-  triple: 'Þrefalt',
+  none: 'ekkert tengi',
+  single: 'eintengi',
+  double: 'tvítengi',
+  triple: 'þrítengi',
 };
 
 /**
@@ -220,14 +220,17 @@ export function LewisDrawingCanvas({
     [centralAtom, centralLP, showUnpaired, surroundingAtoms, surroundingLP, bonds, cx, cy]
   );
 
-  // --- Atom label for controls ---
+  // Atoms that share a symbol are numbered, on the board and in every name for them. The
+  // number was a subscript (F₁) that stood only on the steppers, so a student could not tell
+  // which F it was, and a subscript in a formula counts atoms (the clarity review, 2026-12-26).
+  const atomNumber = (i: number): number | null => {
+    const same = (list: CorrectAtom[]) =>
+      list.filter((a) => a.symbol === surroundingAtoms[i].symbol).length;
+    return same(surroundingAtoms) > 1 ? same(surroundingAtoms.slice(0, i + 1)) : null;
+  };
   const atomLabel = (i: number): string => {
-    const sym = surroundingAtoms[i].symbol;
-    const sameCount = surroundingAtoms.filter((a) => a.symbol === sym).length;
-    if (sameCount === 1) return sym;
-    const idx = surroundingAtoms.slice(0, i + 1).filter((a) => a.symbol === sym).length;
-    const subs = ['₁', '₂', '₃', '₄', '₅', '₆'];
-    return `${sym}${subs[idx - 1]}`;
+    const number = atomNumber(i);
+    return `${surroundingAtoms[i].symbol}${number === null ? '' : ` nr. ${number}`}`;
   };
 
   // --- Event handlers ---
@@ -412,12 +415,12 @@ export function LewisDrawingCanvas({
     <>
       {remaining === 1 && correctStructure.centralUnpairedElectron && (
         <div className="text-xs text-amber-800 bg-amber-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
-          1 rafeind eftir — ópöruð rafeind: {molecule} er stakeind
+          Ein rafeind er eftir og er ópöruð. {molecule} er stakeind.
         </div>
       )}
       {remaining < 0 && (
         <div className="text-xs text-amber-800 bg-amber-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
-          Of margar rafeindir notaðar! Fjarlægðu tengi eða stök pör.
+          Of margar rafeindir eru notaðar. Fjarlægðu tengi eða stök pör.
         </div>
       )}
     </>
@@ -468,30 +471,31 @@ export function LewisDrawingCanvas({
         {geometry.outer.map((p, i) => (
           <AtomSymbol key={`atom-${i}`} at={p} symbol={surroundingAtoms[i].symbol} />
         ))}
-
-        {/* Instruction (drawn as HTML below the compact board, where 11 units would be too small to read) */}
-        {canInteract && !compact && (
-          <text
-            x={W / 2}
-            y={H - 8}
-            textAnchor="middle"
-            fill="#9ca3af"
-            fontSize={11}
-            className="pointer-events-none select-none"
-          >
-            Smelltu eða notaðu Tab + Enter til að breyta tengjum
-          </text>
-        )}
+        {geometry.outer.map((p, i) => {
+          const number = atomNumber(i);
+          if (number === null) return null;
+          const at = numberAt(p, p.angle);
+          return (
+            <text
+              key={`nr-${i}`}
+              x={at.x}
+              y={at.y}
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontSize={LEWIS_SIZES.numberSize}
+              fill={LEWIS_COLORS.note}
+              className="pointer-events-none select-none"
+            >
+              nr. {number}
+            </text>
+          );
+        })}
       </svg>
-      {canInteract && compact && (
-        <p className="text-xs text-warm-500 text-center pb-1">
-          {/* No Tab key on a phone: say what a finger does. */}
-          <span className="pointer-coarse:hidden">
-            Smelltu eða notaðu Tab + Enter til að breyta tengjum
-          </span>
-          <span className="hidden pointer-coarse:inline">
-            Smelltu á strikin til að breyta tengjum
-          </span>
+      {canInteract && (
+        <p className="pb-1 text-center text-xs text-warm-600">
+          Ýttu á strikin til að velja ein-, tví- eða þrítengi.
+          {/* No Tab key on a phone. */}
+          <span className="pointer-coarse:hidden"> Tab og Enter virka líka.</span>
         </p>
       )}
     </div>
@@ -506,7 +510,7 @@ export function LewisDrawingCanvas({
           <div className="flex justify-between items-center text-center">
             <div>
               <div className="text-xl font-bold text-warm-800">{totalElectrons}</div>
-              <div className="text-xs text-warm-500">Alls</div>
+              <div className="text-xs text-warm-500">Rafeindir alls</div>
             </div>
             <div className="text-warm-400 text-lg">−</div>
             <div>
@@ -629,9 +633,7 @@ export function LewisDrawingCanvas({
         )}
 
         {!hasNonH && (
-          <div className="text-xs text-warm-500 italic">
-            Vetni (H) hefur ekki stök pör í þessum sameindum.
-          </div>
+          <div className="text-xs text-warm-500 italic">Vetni (H) hefur aldrei stök pör.</div>
         )}
       </div>
 
@@ -692,20 +694,19 @@ export function LewisDrawingCanvas({
             <ul className="text-sm text-amber-900 space-y-1">
               {solution.bondErrors.map((e, i) => (
                 <li key={`be-${i}`}>
-                  • {centralAtom}–{atomLabel(e.index)}: {BOND_LABEL[e.got]} → ætti að vera{' '}
-                  <strong>{BOND_LABEL[e.expected]}</strong>
+                  • Milli {centralAtom} og {atomLabel(e.index)} á að vera{' '}
+                  <strong>{BOND_LABEL[e.expected]}</strong>.
                 </li>
               ))}
               {solution.centralLPError && (
                 <li>
-                  • {centralAtom}: {pairCount(solution.centralLPError.got)} → ætti að vera{' '}
-                  <strong>{solution.centralLPError.expected}</strong>
+                  • {centralAtom} á að hafa{' '}
+                  <strong>{lonePairCount(solution.centralLPError.expected)}</strong>.
                 </li>
               )}
               {solution.surroundingLPErrors.map((e, i) => (
                 <li key={`le-${i}`}>
-                  • {atomLabel(e.index)}: {pairCount(e.got)} → ætti að vera{' '}
-                  <strong>{e.expected}</strong>
+                  • {atomLabel(e.index)} á að hafa <strong>{lonePairCount(e.expected)}</strong>.
                 </li>
               ))}
             </ul>

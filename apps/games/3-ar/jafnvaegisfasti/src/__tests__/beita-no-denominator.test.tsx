@@ -20,7 +20,7 @@ import { BEITA_PROBLEMS } from '../data/problems';
  *
  * **Why this exists** (mobile-pass decision 97 (a), ruled 2026-10-23). Beita's last step asked
  * whether x could be dropped from the denominator. Here both gases start at 0 atm, the screen
- * reported `0,00 % af upphafsþrýstingnum`, and it marked `Nei — það verður að leysa nákvæmlega`
+ * reported `0,00 % af upphafsþrýstingnum`, and it marked `Nei, það verður að leysa nákvæmlega`
  * wrong, though x² = Kp is exact. The step is now skipped, with the reason given instead.
  */
 
@@ -28,7 +28,7 @@ clockPastNextGuard();
 
 afterEach(cleanup);
 
-const SENTENCE = 'Hér er enginn nefnari — x² = Kp er leyst nákvæmlega og engin nálgun þarf.';
+const SENTENCE = 'Hér er enginn nefnari, svo engu þarf að sleppa: x er kvaðratrótin af Kp.';
 const SALT = BEITA_PROBLEMS.findIndex((p) => p.reaction.id === 'ammoniumklorid');
 
 describe('a Beita problem with no denominator', () => {

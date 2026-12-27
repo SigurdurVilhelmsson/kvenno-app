@@ -231,20 +231,20 @@ export function playLevel1(picks: Picks = 'correct', options: Options = {}): Pla
 export const DRAWINGS: { bonds: number[]; central: number; outer: Record<string, number> }[] = [
   { bonds: [1, 1], central: 2, outer: {} }, // H₂O
   { bonds: [1, 1, 1], central: 1, outer: {} }, // NH₃
-  { bonds: [2, 2], central: 0, outer: { 'O₁': 2, 'O₂': 2 } }, // CO₂
+  { bonds: [2, 2], central: 0, outer: { 'O nr. 1': 2, 'O nr. 2': 2 } }, // CO₂
   { bonds: [1, 1, 1, 1], central: 0, outer: {} }, // CH₄
   { bonds: [2], central: 1, outer: { O: 2 } }, // NO
   { bonds: [1], central: 3, outer: {} }, // HCl
-  { bonds: [1, 1, 1], central: 0, outer: { 'F₁': 3, 'F₂': 3, 'F₃': 3 } }, // BF₃
+  { bonds: [1, 1, 1], central: 0, outer: { 'F nr. 1': 3, 'F nr. 2': 3, 'F nr. 3': 3 } }, // BF₃
   {
     bonds: [1, 1, 1, 1, 1],
     central: 0,
-    outer: { 'Cl₁': 3, 'Cl₂': 3, 'Cl₃': 3, 'Cl₄': 3, 'Cl₅': 3 },
+    outer: { 'Cl nr. 1': 3, 'Cl nr. 2': 3, 'Cl nr. 3': 3, 'Cl nr. 4': 3, 'Cl nr. 5': 3 },
   }, // PCl₅
   {
     bonds: [1, 1, 1, 1, 1, 1],
     central: 0,
-    outer: { 'F₁': 3, 'F₂': 3, 'F₃': 3, 'F₄': 3, 'F₅': 3, 'F₆': 3 },
+    outer: { 'F nr. 1': 3, 'F nr. 2': 3, 'F nr. 3': 3, 'F nr. 4': 3, 'F nr. 5': 3, 'F nr. 6': 3 },
   }, // SF₆
 ];
 
@@ -307,14 +307,14 @@ export function playLevel2(
 
 /** Stig 3's correct options, in question order, written out as the student reads them. */
 export const LEVEL3_ANSWERS = [
-  'FC = Gildisraf. − (óbundnar + ½ bundnar)',
+  'Gildisrafeindir − (óbundnar + ½ × bundnar)',
   '0',
   '+1',
-  ':C≡O: með þrítengi',
-  '2 formúlur',
-  '3 formúlur',
-  'Sameindin er vokblendingur allra formúlanna',
-  'Lágmarka formlegar hleðslur (helst 0)',
+  'C≡O með þrítengi',
+  '2 vokmyndir',
+  '3 vokmyndir',
+  'Sameindin er vokblendingur beggja vokmyndanna',
+  'Formlegu hleðslurnar eru sem næst núlli',
 ];
 
 /** The questions with two options: a wrong pick is told the answer at once. */

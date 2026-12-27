@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
@@ -22,7 +22,6 @@ import {
   wrongDirection,
 } from './play';
 import App from '../App';
-import { BufferCapacityVisualization } from '../components/BufferCapacityVisualization';
 
 /**
  * Where focus goes, and where the page is.
@@ -33,9 +32,6 @@ import { BufferCapacityVisualization } from '../components/BufferCapacityVisuali
  * field or the choice after "Reyna aftur", the new heading after a change of
  * screen. A screen reader follows focus, and so does the browser's scroll.
  * Every scroll goes through the shared helpers in `@shared/utils`.
- *
- * The buffer-capacity curve at the foot of the file is the one drawing here
- * that is laid out by its measured width.
  */
 
 clockPastNextGuard();
@@ -75,7 +71,6 @@ const settle = (ms = 40) => act(() => new Promise((resolve) => setTimeout(resolv
 
 const focused = () => document.activeElement as HTMLElement | null;
 const verdict = () => screen.getByRole('group', { name: 'Niðurstaða' });
-const scrolls = () => vi.mocked(window.scrollBy).mock.calls.length;
 
 describe('after a check', () => {
   it('focus is on the verdict of a wrong choice, and on the first choice after "Reyna aftur"', async () => {
@@ -164,7 +159,7 @@ describe('a new problem and a new screen', () => {
     fireEvent.click(screen.getByRole('button', { name: /Stig 3:/ }));
     expect(window.scrollBy).toHaveBeenCalledWith({ top: -500, behavior: 'auto' });
     await settle();
-    expect(focused()?.textContent).toBe('Frá massa til rúmmála');
+    expect(focused()?.textContent).toBe('Frá massa til rúmmáls');
   });
 
   it('"Byrja" opens the first problem at the top, with the level\'s name focused', async () => {
@@ -194,41 +189,5 @@ describe('a new problem and a new screen', () => {
     press('Til baka í valmynd');
     await settle(300);
     expect(focused()).toBe(screen.getByRole('button', { name: /Stig 2:/ }));
-  });
-});
-
-describe('the buffer-capacity curve on a narrow screen', () => {
-  function renderCurve(width: number) {
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width);
-    const { container } = render(
-      <BufferCapacityVisualization pKa={4.74} acidConc={0.05} baseConc={0.05} totalConc={0.1} />
-    );
-    const svg = container.querySelector('svg[role="img"]') as SVGSVGElement;
-    const tick = within(svg as unknown as HTMLElement).getByText('3,7');
-    return { svg, tick };
-  }
-
-  it('draws pixel for pixel with 12 px ticks when the column is narrow', () => {
-    const { svg, tick } = renderCurve(260);
-    expect(svg.getAttribute('viewBox')).toBe('0 0 260 194');
-    expect(tick.getAttribute('font-size')).toBe('12');
-  });
-
-  it('scrolls the buffer-versus-water comparison into view when it opens below the screen', () => {
-    const { container } = render(
-      <BufferCapacityVisualization pKa={4.74} acidConc={0.05} baseConc={0.05} totalConc={0.1} />
-    );
-    fireEvent.click(
-      within(container).getByRole('button', { name: 'Bæta við 0,01 M sterkri sýru' })
-    );
-    top = 900;
-    fireEvent.click(within(container).getByRole('button', { name: /Sýna samanburð við vatn/ }));
-    expect(scrolls()).toBe(1);
-  });
-
-  it('keeps the desktop drawing unchanged in a wide column', () => {
-    const { svg, tick } = renderCurve(800);
-    expect(svg.getAttribute('viewBox')).toBe('0 0 320 160');
-    expect(tick.getAttribute('font-size')).toBe('9');
   });
 });

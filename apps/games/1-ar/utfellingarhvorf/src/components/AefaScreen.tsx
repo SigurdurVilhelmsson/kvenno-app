@@ -18,8 +18,9 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { SOLUBILITY_RULES } from '../data/ions';
+import { SOLUBILITY_RULES, optionText } from '../data/ions';
 import { DRILL_ITEMS } from '../data/problems';
+import { SALTS_OF } from '../data/reglublad';
 import { decidingRules } from '../engine/precipitation';
 
 /**
@@ -220,16 +221,32 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const answerText =
     `${item.salt.formula} er ${item.verdict.soluble ? 'auðleyst' : 'torleyst'}.` +
     rules.map((r) => ` ${r.text} ${r.exceptionText}`).join('');
+  // The salt is an exception of the rule that was picked, and another rule says outright that it
+  // is soluble: the salts of group 1 and of NH₄⁺.
+  const exceptionOfPicked =
+    picked !== undefined &&
+    [picked.ion, ...picked.alsoCovers].includes(item.salt.anion.formula) &&
+    picked.exceptions.includes(item.salt.cation.formula);
   const explanation =
     run.isRight && missedFirst
       ? `${SECOND_TRY_NOT_COUNTED}\n${answerText}`
-      : run.isRight || run.showAnswer
+      : run.isRight
         ? answerText
-        : verdictRight
-          ? 'Fyrra svarið er rétt, en það er önnur regla sem ræður því.'
-          : ruleRight && picked
-            ? `Reglan er rétt valin, en fyrra svarið ekki. Lestu hana aftur með undantekningunum: ${picked.text} ${picked.exceptionText}`
-            : 'Hvorugt svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.';
+        : run.showAnswer
+          ? `${
+              verdictRight
+                ? 'Fyrra svarið er rétt, en ekki reglan.\n'
+                : ruleRight
+                  ? 'Reglan er rétt, en ekki fyrra svarið.\n'
+                  : ''
+            }${answerText}`
+          : verdictRight
+            ? exceptionOfPicked
+              ? 'Fyrra svarið er rétt. Efnið er undantekning frá reglunni sem þú valdir, en önnur regla segir beint að það sé auðleyst.'
+              : 'Fyrra svarið er rétt, en það er önnur regla sem ræður því.'
+            : ruleRight && picked
+              ? `Reglan er rétt valin, en fyrra svarið ekki. Lestu hana aftur með undantekningunum: ${picked.text} ${picked.exceptionText}`
+              : 'Hvorugt svarið er rétt. Finndu fyrst regluna sem nefnir jónirnar í efninu.';
 
   const verdict = answered ? (
     <div
@@ -246,9 +263,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
       />
       {(run.isRight || run.showAnswer) && item.verdict.byException && (
         <p className="rounded-lg border border-amber-300 bg-amber-50 p-2 text-sm text-amber-900">
-          Þetta er undantekning. Almenna reglan segir{' '}
-          {item.verdict.rule.soluble ? 'auðleyst' : 'torleyst'}, en {item.salt.cation.formula} snýr
-          því við. Undantekningarnar eru ekki aukaatriði — þær eru þar sem dæmin eru samin.
+          Þetta er undantekning: reglan segir að {SALTS_OF[item.salt.anion.formula]} séu{' '}
+          {item.verdict.rule.soluble ? 'auðleyst' : 'torleyst'}, en með {item.salt.cation.formula}{' '}
+          eru þau {item.verdict.soluble ? 'auðleyst' : 'torleyst'}.
         </p>
       )}
     </div>
@@ -358,7 +375,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
                       answered && ruleId !== r.id ? 'phone:hidden' : ''
                     }`}
                   >
-                    {r.text}
+                    {optionText(r)}
                   </button>
                 ))}
               </div>

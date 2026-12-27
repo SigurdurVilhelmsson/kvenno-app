@@ -28,7 +28,7 @@ export const COMBUSTION_PROBLEMS: CombustionProblem[] = [
   {
     id: 'polyetylen',
     name: 'Pólýetýlen',
-    context: 'Fjölliða úr kolefni og vetni, notuð í matarpoka og sveigjanlegt plast.',
+    context: 'Plastið í matarpokum. Aðeins úr kolefni og vetni.',
     unit: 'g',
     sample: 0.00126,
     co2: 0.00394,
@@ -37,7 +37,7 @@ export const COMBUSTION_PROBLEMS: CombustionProblem[] = [
   {
     id: 'polystyren',
     name: 'Pólýstýren',
-    context: 'Önnur fjölliða úr kolefni og vetni.',
+    context: 'Efnið í frauðplasti. Aðeins úr kolefni og vetni.',
     unit: 'g',
     sample: 0.00215,
     co2: 0.00726,
@@ -46,7 +46,7 @@ export const COMBUSTION_PROBLEMS: CombustionProblem[] = [
   {
     id: 'naftalen',
     name: 'Naftalen',
-    context: 'Aðalefnið í mölkúlum; inniheldur aðeins kolefni og vetni.',
+    context: 'Aðalefnið í mölkúlum. Aðeins úr kolefni og vetni.',
     unit: 'mg',
     sample: 3.0,
     co2: 10.3,

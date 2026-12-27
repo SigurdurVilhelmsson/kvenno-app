@@ -137,24 +137,21 @@ export function configSlip(typed: string, correct: string): string {
   const mineCount = countElectrons(typed);
   const rightCount = countElectrons(correct);
   if (mineCount !== null && rightCount !== null && mineCount !== rightCount) {
-    const diff = rightCount - mineCount;
-    return diff > 0
-      ? `Þig vantar ${diff} ${rafeindir(diff)} (heild: ${mineCount}, ætti að vera ${rightCount}).`
-      : `Þú ert með ${-diff} ${rafeindir(-diff)} aukalega (heild: ${mineCount}, ætti að vera ${rightCount}).`;
+    return `Þú skrifaðir ${mineCount} ${rafeindir(mineCount)} en atómið hefur ${rightCount}.`;
   }
 
   const order = firstOutOfOrder(typed, correct);
   if (order) {
     return `Réttar rafeindir, en skrifaðu í Aufbau-röð: ${order[0]} fyllist á undan ${order[1]}.`;
   }
-  return 'Rafeindirnar eru rétt taldar, en ekki í réttum undirhvolfum. Hvert undirhvolf fyllist alveg áður en það næsta í Aufbau-röðinni byrjar.';
+  return 'Rafeindirnar eru rétt taldar, en ekki í réttum undirhvolfum. Hvert undirhvolf fyllist alveg áður en rafeind fer í það næsta í Aufbau-röðinni.';
 }
 
 /** Said in place of a verdict where the text typed is not a configuration at all. */
 export function unreadableConfig(typed: string): string {
   return typed.includes('[')
     ? 'Skrifaðu alla rafeindaskipanina frá 1s, án eðalgasstyttingar.'
-    : 'Leikurinn les þetta ekki sem rafeindaskipan. Skrifaðu hvert undirhvolf með fjölda rafeinda og bil á milli, t.d. 1s2 2s2 2p1 (bór).';
+    : 'Leikurinn les þetta ekki sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda í því, og bil á milli, t.d. 1s2 2s2 2p1 (bór).';
 }
 
 // --- Stig 3: a noble-gas shorthand chosen from four ---

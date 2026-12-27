@@ -17,6 +17,8 @@
  * what lets the engine catch it instead of silently accepting it.
  */
 
+import { formatDecimal, formatScientific } from '@shared/utils';
+
 /** A single unit symbol, optionally bound to a chemical species. */
 export interface UnitToken {
   /** The unit symbol itself: 'g', 'mol', 'mL', 'agnir'. */
@@ -256,6 +258,9 @@ const superscript = (n: number): string =>
     .map((c) => SUPERSCRIPTS[c] ?? c)
     .join('');
 
+/** 5,00 × 24,31 is 121,55, which the machine holds a hair under: a half is rounded up as by hand. */
+const toFigures = (x: number, sig: number): number => Number((x * (1 + 1e-12)).toPrecision(sig));
+
 /**
  * Round to `sig` significant digits and render with an Icelandic decimal comma.
  *
@@ -263,7 +268,7 @@ const superscript = (n: number): string =>
  * exponential notation, so this stays a plain decimal.
  */
 const decimal = (x: number, sig: number): string =>
-  Number(x.toPrecision(sig)).toString().replace('.', ',');
+  Number(toFigures(x, sig).toPrecision(sig)).toString().replace('.', ',');
 
 /**
  * Icelandic number formatting: comma as the decimal separator, and scientific
@@ -290,6 +295,27 @@ export function formatNumber(value: number): string {
   }
 
   return decimal(value, 4);
+}
+
+/**
+ * The number {@link formatNumber} prints, as a number. A worked solution carries it from step to
+ * step, so each printed line follows from the one above it on a calculator.
+ */
+export const asPrinted = (value: number): number => {
+  const abs = Math.abs(value);
+  return value === 0 ? 0 : toFigures(value, abs >= 1e5 || abs < 1e-3 ? 3 : 4);
+};
+
+/**
+ * The answer to a problem, printed to the figures its data has, trailing zeros
+ * and all. The steps above it are printed by {@link formatNumber} to four, so
+ * only the last line is rounded to what the measurement can bear.
+ */
+export function formatAnswer(value: number, figures: number): string {
+  const rounded = toFigures(value, figures);
+  const magnitude = Math.floor(Math.log10(Math.abs(rounded)));
+  if (magnitude >= 5 || magnitude < -3) return formatScientific(rounded, figures);
+  return formatDecimal(rounded, Math.max(0, figures - 1 - magnitude));
 }
 
 /**

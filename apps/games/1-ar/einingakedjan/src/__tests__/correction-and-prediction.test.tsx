@@ -342,7 +342,9 @@ describe('the prediction', () => {
     expect(text).toContain('Rangt');
     expect(text).toContain('Spáin stóðst');
     expect(text).not.toContain('Spáin stóðst ekki');
-    expect(text).toContain('Keðjan endar í g Mg·g Mg / mól Mg, eins og þú spáðir.');
+    expect(text).toContain(
+      'Keðjan endar í g Mg·g Mg / mól Mg, eins og þú spáðir, en það er ekki markið.'
+    );
   });
 
   it('is not asked in a set without it', () => {

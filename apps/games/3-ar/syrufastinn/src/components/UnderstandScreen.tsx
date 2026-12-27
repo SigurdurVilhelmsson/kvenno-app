@@ -21,7 +21,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { SectionBar, STEP_CHIP } from '@shared/components';
+import { InfoBox, SectionBar, STEP_CHIP } from '@shared/components';
 import { APPENDIX_D2_BASES } from '@shared/data/appendix-d';
 import {
   formatDecimal,
@@ -35,6 +35,7 @@ import {
 } from '@shared/utils';
 
 import { KlofnunBar } from './KlofnunBar';
+import { Prose } from './Prose';
 import { MONOPROTIC_ACIDS } from '../data/acids';
 import { percentDissociation } from '../engine/grade';
 import { kaFromKb, kbFromKa, pKa, solveWeakAcid, solveWeakBase } from '../engine/ka';
@@ -94,11 +95,12 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
   const ammoniumKa = kaFromKb(ammoniakKb);
   const ammoniumPH = -Math.log10(solveWeakAcid(ammoniumKa, C).hApprox);
 
-  // The counter-example, from the same pool: same method, rule fails.
-  const weakRule = MONOPROTIC_ACIDS.find((a) => a.id === 'maurasyra')!;
-  const weakC = 0.01;
-  const weakS = solveWeakAcid(weakRule.ka, weakC);
-  const weakPct = percentDissociation(weakRule.ka, weakC);
+  // The counter-example: the same acid thinned a hundredfold, where the rule fails. It was
+  // another acid at another concentration, so what had carried the share over the limit was
+  // not to be seen from the pair.
+  const thinC = 0.001;
+  const thin = solveWeakAcid(acid.ka, thinC);
+  const thinPct = percentDissociation(acid.ka, thinC);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -113,7 +115,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           Hvaðan jafnan kemur
         </h2>
         <p className="mb-6 text-warm-600 phone:mb-3">
-          Dæmið í gegn er 0,100 M ediksýra — sama lausn og pH Títrun byrjar á.
+          Dæmið í fyrstu fimm skrefunum er ediksýra, CH₃COOH.
         </p>
 
         {/* On a phone the five steps are one row: the current step is named and
@@ -159,19 +161,19 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           {step === 0 && (
             <div>
               <h3 id="skilja-step" className="mb-3 text-lg font-semibold text-warm-800">
-                Sýran klofnar — að hluta
+                Sýran klofnar að hluta
               </h3>
               <div className="mb-4 rounded-lg bg-warm-50 p-4 text-center font-mono text-base text-warm-800 sm:text-lg">
                 CH₃COOH ⇌ H⁺ + CH₃COO⁻
               </div>
               <p className="mb-3 text-warm-700">
-                Örin snýr í báðar áttir og það er allur munurinn á veikri sýru og sterkri. Saltsýra
-                klofnar alveg: setur þú 0,1 mól í lítra færðu 0,1 mól af H⁺. Ediksýra kemst í
-                jafnvægi þar sem meirihlutinn er enn óklofinn.
+                Örin snýr í báðar áttir og það er munurinn á veikri sýru og sterkri. Saltsýra er
+                sterk og klofnar öll: 0,1 mól í lítra af lausn gefur 0,1 mól af H⁺. Ediksýra er veik
+                og kemst í jafnvægi þar sem meirihlutinn er enn óklofinn.
               </p>
               <p className="text-warm-700">
-                Spurningin sem eftir stendur er <em>hversu langt</em> jafnvægið nær — og því svarar
-                ein tala fyrir hverja sýru.
+                Hve stór hluti klofnar? Því svarar ein tala fyrir hverja sýru, sýrufastinn Ka, og
+                næstu skref sýna hvernig.
               </p>
             </div>
           )}
@@ -181,11 +183,18 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
               <h3 id="skilja-step" className="mb-3 text-lg font-semibold text-warm-800">
                 ICE: byrjun, breyting, jafnvægi
               </h3>
+              <p className="mb-3 text-warm-700">
+                Styrkur efnanna er settur upp í <strong>ICE-töflu</strong>. Nafnið er úr ensku:{' '}
+                <i lang="en">initial</i>, <i lang="en">change</i> og <i lang="en">equilibrium</i>.
+                Hér stendur x fyrir styrk þeirrar sýru sem klofnar.
+              </p>
               <div className="overflow-x-auto">
                 <table className="w-full text-center text-sm">
                   <thead>
                     <tr className="border-b border-warm-200 text-warm-600">
-                      <th scope="col" className="py-2 text-left"></th>
+                      <th scope="col" className="py-2 text-left font-normal">
+                        Styrkur (M)
+                      </th>
                       <th scope="col" className="py-2">
                         CH₃COOH
                       </th>
@@ -203,7 +212,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                         Byrjun
                       </th>
                       <td className="py-2">0,100</td>
-                      <td className="py-2">~0</td>
+                      <td className="py-2">≈ 0</td>
                       <td className="py-2">0</td>
                     </tr>
                     <tr className="border-b border-warm-100">
@@ -226,9 +235,10 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 </table>
               </div>
               <p className="mt-4 text-warm-700">
-                Allt hvílir á neðstu línunni. Sýran sem klofnaði er <strong>farin</strong> úr fyrsta
-                dálkinum — þess vegna stendur þar 0,100 − x en ekki 0,100. Það er nákvæmlega þetta
-                mínus-x sem nálgunin síðar hendir út.
+                Neðsta línan er sú sem reiknað er með. Sýran sem klofnaði er ekki lengur CH₃COOH, og
+                þess vegna stendur þar 0,100 − x en ekki 0,100. Á móti hefur myndast jafnmikið, x,
+                af hvorri jón. Í byrjun er styrkur H⁺ nánast 0 (≈ 0), því hreint vatn gefur aðeins{' '}
+                <span className="whitespace-nowrap">1,0 × 10⁻⁷ M</span>.
               </p>
             </div>
           )}
@@ -236,7 +246,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           {step === 2 && (
             <div>
               <h3 id="skilja-step" className="mb-3 text-lg font-semibold text-warm-800">
-                Sýrufastinn er neðsta línan, sett í jöfnu
+                Neðsta línan sett inn í Ka
               </h3>
               {/* Each side of an = stays whole, so a phone breaks the chain at an
                   equals sign rather than inside a fraction. */}
@@ -246,56 +256,64 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 <span className="whitespace-nowrap">= x² / (C − x)</span>
               </div>
               <p className="mb-3 text-warm-700">
-                Þetta er sama jafnan og þú notaðir í Kanna til að reikna Ka út frá mældu pH — bara
-                lesin í hina áttina. Þar gafstu henni x og fékkst Ka; hér gefurðu henni Ka og leitar
-                að x.
+                HA stendur fyrir veika sýru, hér CH₃COOH, og A⁻ fyrir samoka basa hennar, CH₃COO⁻. C
+                er upphafsstyrkur sýrunnar, hér 0,100 M.
+              </p>
+              <p className="mb-3 text-warm-700">
+                Þetta er sama jafna og í Kanna. Þar var x þekkt, úr mældu pH, og Ka reiknað. Hér er
+                Ka þekkt og x óþekkt. Þá er jöfnunni umraðað:
               </p>
               <div className="mb-3 rounded-lg bg-warm-50 p-4 text-center font-mono text-warm-800">
                 x² + Ka·x − Ka·C = 0
               </div>
               <p className="text-warm-700">
-                Umraðað er þetta venjuleg annars stigs jafna, og hún er alltaf rétt. Fyrir 0,100 M
-                ediksýru gefur hún{' '}
+                Þetta er annars stigs jafna þar sem x er óþekkta stærðin. Fyrir 0,100 M ediksýru
+                gefur hún{' '}
                 <span className="whitespace-nowrap">x = {formatScientific(s.hExact, 3)} M</span>,
                 sem er pH <strong>{fmt(s.pH, 4)}</strong>.
               </p>
-              <div className="mt-4 rounded-lg border border-sky-200 bg-sky-50 p-4 phone:p-3">
-                <p className="mb-2 text-center font-mono text-warm-800">pKa = −log Ka</p>
-                <p className="text-warm-700">
-                  Ka spannar marga tugi, svo hann er oft gefinn upp sem pKa, á sama hátt og [H⁺] sem
-                  pH. Fyrir ediksýru er pKa = −log({formatScientific(acid.ka, 2)}) ={' '}
-                  {fmt(pKa(acid.ka), 2)}. Því sterkari sem sýran er, því lægra er pKa. Í pH Títrun
-                  og Stuðpúðasmíði færðu pKa gefinn upp; þetta er talan á bak við hann.
+              <InfoBox heading="pKa er sama tala á lograkvarða" className="mt-4">
+                <p className="mb-2 text-center font-mono text-base text-warm-800">pKa = −log Ka</p>
+                <p>
+                  Sýrufastar eru mjög misstórir, svo í töflum stendur oft pKa í stað Ka, á sama hátt
+                  og pH í stað [H⁺]. Fyrir ediksýru er{' '}
+                  <span className="whitespace-nowrap">
+                    pKa = −log({formatScientific(acid.ka, 2)}) = {fmt(pKa(acid.ka), 2)}
+                  </span>
+                  . Því sterkari sem sýran er, því lægra er pKa.
                 </p>
-              </div>
+              </InfoBox>
             </div>
           )}
 
           {step === 3 && (
             <div>
               <h3 id="skilja-step" className="mb-3 text-lg font-semibold text-warm-800">
-                Nálgunin — og forsendan sem hún byggir á
+                Nálgunin og forsendan sem hún byggir á
               </h3>
               <p className="mb-3 text-warm-700">
-                Annars stigs jafnan er alltaf rétt en það er leiðinlegt að leysa hana. Svo við gerum
-                eina <strong>forsendu</strong>, og hún er skrifuð hér svo þú getir seinna athugað
-                hvort hún hélt:
+                Annars stigs jafnan gefur alltaf rétt svar en það er seinlegt að leysa hana. Oft má
+                stytta sér leið með einni <strong>forsendu</strong>:
               </p>
-              <div className="mb-4 rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-center text-amber-900">
+              <div className="mb-4 rounded-lg bg-warm-50 p-4 text-center text-warm-800">
                 <span className="font-mono">x ≪ C</span>
-                <span className="block text-sm">— svo lítið klofnar að C − x er nánast C</span>
+                <span className="mt-1 block text-sm">
+                  x er miklu minna en C, svo C − x er nánast C
+                </span>
               </div>
-              <p className="mb-3 text-warm-700">Gefi maður sér það styttist allt saman:</p>
+              <p className="mb-3 text-warm-700">
+                Þá má setja C í stað C − x undir strikið, og eftir stendur (≈ merkir „um það bil
+                jafnt og“):
+              </p>
               <div className="mb-4 rounded-lg bg-warm-50 p-4 text-center font-mono text-warm-800">
                 <span className="whitespace-nowrap">Ka ≈ x² / C &nbsp;→&nbsp;</span>{' '}
                 <span className="whitespace-nowrap">x ≈ √(Ka · C)</span>
               </div>
               <p className="text-warm-700">
                 Fyrir 0,100 M ediksýru gefur nálgunin pH <strong>{fmt(s.pHApprox, 4)}</strong> á
-                móti {fmt(s.pH, 4)} úr nákvæmu jöfnunni. Munurinn er{' '}
-                {fmt(Math.abs(s.pH - s.pHApprox), 4)} — minni en síðasti aukastafurinn þegar svarið
-                er gefið upp með tveimur aukastöfum. Þess vegna er{' '}
-                <strong>{fmt(s.pHApprox, 2)}</strong> talan sem stendur í bókinni.
+                móti {fmt(s.pH, 4)} úr annars stigs jöfnunni. Munurinn er aðeins{' '}
+                {fmt(Math.abs(s.pH - s.pHApprox), 4)}, svo nálgunin dugir vel. Í bókinni stendur{' '}
+                <strong>{fmt(s.pHApprox, 2)}</strong>, svar nálgunarinnar.
               </p>
             </div>
           )}
@@ -306,43 +324,34 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 5 % reglan: hvenær forsendan heldur
               </h3>
               <p className="mb-4 text-warm-700">
-                Forsendan var <span className="font-mono">x ≪ C</span>. Hlutfallið x/C er einmitt{' '}
-                <strong>klofnunarhlutfallið</strong>, svo það er sú tala sem segir þér hvort
-                forsendan hélt. Venjan er að draga strikið við 5 %.
+                Forsendan var að x væri miklu minna en C. Hlutfallið x / C er{' '}
+                <strong>klofnunarhlutfallið</strong>, svo það segir til um hvort forsendan hélt.
+                Venjan er að miða við 5 %: sé hlutfallið lægra má nota nálgunina.
               </p>
 
-              {/* The two cases in the game's own tints: green and red are the
-                  verdict panel's alone. */}
-              <div className="mb-5 rounded-lg border border-blue-200 bg-blue-50 p-4">
-                <p className="mb-2 text-sm font-semibold text-blue-900">
-                  0,100 M ediksýra — forsendan heldur
-                </p>
+              <InfoBox heading="0,100 M ediksýra: forsendan heldur" className="mb-4">
                 <KlofnunBar percent={pct} valid />
-                <p className="mt-2 text-sm text-blue-900">
+                <p className="mt-2">
                   {/* Three decimals, not two: 0,100 M ediksýra sits on a rounding
                       boundary, so to two decimals the roots print as 2,87 and 2,88,
                       and a gap of 0,003 would read as 0,01. */}
-                  {fmt(pct, 2)} % klofnar. Nálgunin gefur {fmt(s.pHApprox, 3)}, nákvæma jafnan{' '}
-                  {fmt(s.pH, 3)} — munurinn er aðeins {fmt(Math.abs(s.pH - s.pHApprox), 3)}.
+                  Nálgunin gefur pH {fmt(s.pHApprox, 3)} og annars stigs jafnan {fmt(s.pH, 3)}.
+                  Munurinn er aðeins {fmt(Math.abs(s.pH - s.pHApprox), 3)}.
                 </p>
-              </div>
+              </InfoBox>
 
-              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-                <p className="mb-2 text-sm font-semibold text-amber-900">
-                  0,010 M maurasýra — forsendan heldur ekki
+              <InfoBox heading="0,0010 M ediksýra: forsendan heldur ekki">
+                <KlofnunBar percent={thinPct} valid={false} />
+                <p className="mt-2">
+                  Nú gefur nálgunin pH {fmt(thin.pHApprox, 3)} en annars stigs jafnan{' '}
+                  {fmt(thin.pH, 3)}. Munurinn, {fmt(Math.abs(thin.pH - thin.pHApprox), 3)}, sést í
+                  svari með tveimur aukastöfum. Þá þarf að leysa annars stigs jöfnuna.
                 </p>
-                <KlofnunBar percent={weakPct} valid={false} />
-                <p className="mt-2 text-sm text-amber-900">
-                  {fmt(weakPct, 2)} % klofnar. Nú gefur nálgunin {fmt(weakS.pHApprox, 2)} en rétta
-                  svarið er {fmt(weakS.pH, 2)}. Munurinn er orðinn stærri en aukastafirnir sem þú
-                  gefur upp — sem sagt beinlínis rangt svar, ekki bara ónákvæmt.
-                </p>
-              </div>
+              </InfoBox>
 
               <p className="mt-4 text-warm-700">
-                Athugaðu að hvorugt hangir á því hvort sýran sé „sterk“ eða „veik“. Sama sýran fer
-                yfir mörkin ef þú þynnir hana nógu mikið — það er þynningin sem hækkar
-                klofnunarhlutfallið, alveg eins og taflan í Kanna sýndi.
+                Þetta er sama sýran með sama Ka. Það var þynningin sem hækkaði klofnunarhlutfallið
+                og færði það yfir mörkin, eins og súlurnar í Kanna sýndu.
               </p>
             </div>
           )}
@@ -359,30 +368,37 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 <span className="block">NH₃ + H₂O ⇌ NH₄⁺ + OH⁻</span>
                 <span className="block whitespace-nowrap">Kb = [NH₄⁺][OH⁻] / [NH₃]</span>
               </div>
-              <p className="mb-4 text-warm-700">
-                Reikningurinn er sá sami, nema x er nú [OH⁻]. Fyrir 0,10 M ammóníak (Kb ={' '}
-                {formatScientific(ammoniakKb, 2)}) er{' '}
-                <span className="whitespace-nowrap">
+              <p className="mb-3 text-warm-700">
+                Reikningurinn er sá sami, nema x er nú [OH⁻]. Fyrir 0,10 M ammóníak er{' '}
+                <Prose text={`{Kb = ${formatScientific(ammoniakKb, 2)}}`} />:
+              </p>
+              <div className="mb-4 rounded-lg bg-warm-50 p-4 text-center font-mono text-warm-800 phone:px-2 phone:text-sm">
+                <span className="block whitespace-nowrap">
                   x = √(Kb · C) = {formatScientific(base.hApprox, 3)} M
                 </span>
-                , pOH = −log x = {fmt(basePOH, 2)} og pH = 14,00 − pOH ={' '}
-                <strong>{fmt(14 - basePOH, 2)}</strong>, sama pH og ammóníaklausnin í pH Títrun
-                byrjar á.
-              </p>
+                <span className="block whitespace-nowrap">pOH = −log x = {fmt(basePOH, 2)}</span>
+                <span className="block whitespace-nowrap">
+                  pH = 14,00 − pOH = <strong>{fmt(14 - basePOH, 2)}</strong>
+                </span>
+              </div>
               <p className="mb-2 text-warm-700">
-                Salt leysist alveg upp í jónir, og hver jón er annaðhvort meðjón, sem hefur engin
-                áhrif á pH, eða samoka sýra eða basi veiks efnis. Lausnirnar hér eru 0,10 M:
+                Lausnir salta geta líka verið súrar eða basískar. Jónir sem koma frá sterkri sýru
+                eða sterkum basa, eins og Cl⁻ og Na⁺, hafa engin áhrif á pH og kallast hér meðjónir.
+                Jón sem kemur frá veikri sýru er samoka basi hennar, og jón sem kemur frá veikum
+                basa er samoka sýra hans. Dæmi um þrjár 0,10 M lausnir:
               </p>
               <ul className="mb-4 space-y-2 text-sm text-warm-700">
-                <li className="rounded-lg border border-sky-200 bg-sky-50 p-3">
+                <li className="rounded-lg border border-warm-200 bg-warm-50 p-3">
                   <strong>Natríumasetat:</strong> Na⁺ er meðjón; asetatjónin er samoka basi
-                  ediksýru, með Kb = Kw / Ka = {formatScientific(acetateKb, 2)}. Lausnin er basísk,
-                  pH {fmt(acetatePH, 2)}.
+                  ediksýru, með{' '}
+                  <Prose text={`Kb = {Kw / Ka} = ${formatScientific(acetateKb, 2)}`} />. Lausnin er
+                  basísk, pH {fmt(acetatePH, 2)}.
                 </li>
-                <li className="rounded-lg border border-amber-200 bg-amber-50 p-3">
+                <li className="rounded-lg border border-warm-200 bg-warm-50 p-3">
                   <strong>Ammóníumklóríð:</strong> Cl⁻ er meðjón; ammóníumjónin er samoka sýra
-                  ammóníaks, með Ka = Kw / Kb = {formatScientific(ammoniumKa, 2)}. Lausnin er súr,
-                  pH {fmt(ammoniumPH, 2)}.
+                  ammóníaks, með{' '}
+                  <Prose text={`Ka = {Kw / Kb} = ${formatScientific(ammoniumKa, 2)}`} />. Lausnin er
+                  súr, pH {fmt(ammoniumPH, 2)}.
                 </li>
                 <li className="rounded-lg border border-warm-200 bg-warm-50 p-3">
                   <strong>Natríumklóríð:</strong> báðar jónirnar eru meðjónir, svo lausnin er
@@ -390,8 +406,9 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 </li>
               </ul>
               <p className="text-warm-700">
-                Þetta heitir <strong>vatnsrof salta</strong>. Brúin er Ka · Kb = Kw: því veikari sem
-                sýran er, því sterkari er samoka basi hennar.
+                Þegar jónir úr salti hvarfast svona við vatn heitir það{' '}
+                <strong>vatnsrof salta</strong>. Fyrir samoka par gildir Ka · Kb = Kw, svo því
+                veikari sem sýran er, því sterkari er samoka basi hennar.
               </p>
             </div>
           )}

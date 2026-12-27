@@ -273,7 +273,7 @@ describe('a desktop window keeps what the game did before', () => {
   });
 
   it('scrolls the hint into view when it opens below the screen, and leaves it open', () => {
-    rules.push([(el) => el.classList.contains('bg-sky-50'), box(760, 840)]);
+    rules.push([(el) => el.hasAttribute('data-chain-hint'), box(760, 840)]);
     renderSet('aefa');
     press('Vísbending');
 
@@ -282,11 +282,11 @@ describe('a desktop window keeps what the game did before', () => {
     // An open hint has no button: it stays for the rest of the problem, and
     // focus is on it, since the button pressed has gone.
     expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
-    expect(focused()?.classList.contains('bg-sky-50')).toBe(true);
+    expect(focused()?.hasAttribute('data-chain-hint')).toBe(true);
 
     tapCard(': 24,31 g Mg');
     press('Hreinsa keðjuna');
-    expect(document.querySelector('.bg-sky-50')).not.toBeNull();
+    expect(document.querySelector('[data-chain-hint]')).not.toBeNull();
   });
 
   it('reveals the new card and the unit it produced together in Kanna', () => {

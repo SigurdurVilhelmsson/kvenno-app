@@ -183,7 +183,7 @@ describe('Skilja', () => {
   it('makes "Byrja" a new element, not "Áfram" relabelled', () => {
     const onComplete = vi.fn();
     render(<SkiljaScreen onComplete={onComplete} onBack={vi.fn()} />);
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       later();
       fireEvent.click(button('Áfram'));
     }

@@ -52,7 +52,7 @@ const CH13 = 'Efnafræði 2e, kafli 13';
  * ruling 103, 2026-10-23). It states no temperature, so none is written here, and a
  * temperature stress on these systems says K moves without saying how far.
  */
-const APP_K = 'Efnafræði 2e, viðauki K — myndunarfastar flókajóna';
+const APP_K = 'Efnafræði 2e, viðauki K, myndunarfastar flókajóna';
 
 /**
  * Ion product of water at 25 °C.
@@ -75,45 +75,45 @@ export const CONSTANTS: Record<number, EquilibriumConstant> = {
     value: 1 / 1.6e2,
     kind: 'Kc',
     temperatureC: 25,
-    source: `${CH13} — sýnidæmi um hvarfstuðul`,
+    source: `${CH13}, sýnidæmi um hvarfstuðul`,
     reversedFrom: '2NO₂ ⇌ N₂O₄, Kc = 1,6 × 10²',
   },
-  2: { value: 50, kind: 'Kc', temperatureC: 400, source: `${CH13} — tengd efnahvörf` },
+  2: { value: 50, kind: 'Kc', temperatureC: 400, source: `${CH13}, tengd efnahvörf` },
   3: {
     value: 0.0211,
     kind: 'Kc',
-    source: `${CH13} — útreikningur á jafnvægisstyrkjum`,
+    source: `${CH13}, útreikningur á jafnvægisstyrkjum`,
   },
   // CO + 2H₂ ⇌ CH₃OH — the reverse of the methanol decomposition.
   4: {
     value: 1 / 0.0952,
     kind: 'Kc',
     temperatureC: 227,
-    source: `${CH13} — útreikningur á Kp`,
+    source: `${CH13}, útreikningur á Kp`,
     reversedFrom: 'CH₃OH ⇌ CO + 2H₂, Kc = 0,0952',
   },
   // Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺, as appendix K writes it.
   6: { value: 8.9e2, kind: 'Kf', source: APP_K },
-  7: { value: KW, kind: 'Kw', temperatureC: 25, source: 'Klofningsfasti vatns' },
+  7: { value: KW, kind: 'Kw', temperatureC: 25, source: 'Efnafræði 2e, kafli 14' },
   8: { value: APPENDIX_D1_ACIDS.acetic.ka[0], kind: 'Ka', temperatureC: 25, source: D1 },
   9: { value: APPENDIX_D2_BASES.ammonia.kb, kind: 'Kb', temperatureC: 25, source: D2 },
   10: { value: APPENDIX_D3_KSP.AgCl.ksp, kind: 'Ksp', temperatureC: 25, source: D3 },
-  11: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13} — tengd efnahvörf` },
-  12: { value: 4.32, kind: 'Kc', temperatureC: 600, source: `${CH13} — athugaðu vinnuna þína` },
-  14: { value: 0.64, kind: 'Kc', temperatureC: 800, source: `${CH13} — stefna efnahvarfs` },
+  11: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13}, tengd efnahvörf` },
+  12: { value: 4.32, kind: 'Kc', temperatureC: 600, source: `${CH13}, „Athugaðu vinnuna þína“` },
+  14: { value: 0.64, kind: 'Kc', temperatureC: 800, source: `${CH13}, stefna efnahvarfs` },
   // H₂ + CO₂ ⇌ H₂O + CO is the water-gas shift written backwards.
   18: {
     value: 1 / 0.64,
     kind: 'Kc',
     temperatureC: 800,
-    source: `${CH13} — stefna efnahvarfs`,
+    source: `${CH13}, stefna efnahvarfs`,
     reversedFrom: 'CO + H₂O ⇌ CO₂ + H₂, Kc = 0,64',
   },
   19: {
     value: 4.1e-4,
     kind: 'Kc',
     temperatureC: 2000,
-    source: `${CH13} — jafnvægisstyrkur sem vantar`,
+    source: `${CH13}, jafnvægisstyrkur sem vantar`,
   },
   21: { value: APPENDIX_D1_ACIDS.carbonic.ka[0], kind: 'Ka', temperatureC: 25, source: D1 },
   // Cu(NH₃)₄²⁺ ⇌ Cu²⁺ + 4NH₃ is appendix K's formation written backwards.
@@ -124,11 +124,11 @@ export const CONSTANTS: Record<number, EquilibriumConstant> = {
     reversedFrom: 'Cu²⁺ + 4NH₃ ⇌ Cu(NH₃)₄²⁺, Kf = 1,7 × 10¹³',
   },
   24: { value: APPENDIX_D1_ACIDS.acetic.ka[0], kind: 'Ka', temperatureC: 25, source: D1 },
-  25: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13} — tengd efnahvörf` },
-  26: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13} — tengd efnahvörf` },
+  25: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13}, tengd efnahvörf` },
+  26: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13}, tengd efnahvörf` },
   27: { value: APPENDIX_D1_ACIDS.phosphoric.ka[0], kind: 'Ka', temperatureC: 25, source: D1 },
-  28: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13} — tengd efnahvörf` },
-  30: { value: 4.32, kind: 'Kc', temperatureC: 600, source: `${CH13} — athugaðu vinnuna þína` },
+  28: { value: 0.5, kind: 'Kc', temperatureC: 400, source: `${CH13}, tengd efnahvörf` },
+  30: { value: 4.32, kind: 'Kc', temperatureC: 600, source: `${CH13}, „Athugaðu vinnuna þína“` },
 };
 
 /**

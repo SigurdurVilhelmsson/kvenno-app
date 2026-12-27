@@ -208,6 +208,7 @@ export interface BenchItem {
   /** The line a typed item calculates for. */
   row?: Row;
   prompt: string;
+  /** Braces keep a formula on one line. */
   note?: string;
   /** A multiple-choice item's answers, in the order shown. A typed item has none. */
   options?: ChoiceOption[];
@@ -352,7 +353,7 @@ export const BENCH_ITEMS: BenchItem[] = [
     row: rowByLine(1),
     prompt:
       'Helltu lausnunum saman og taktu tímann þar til krossinn sést ekki lengur. Reiknaðu svo 1/t.',
-    note: `Lína 1: ${mixText(rowByLine(1))}.`,
+    note: `Lína 1: ${mixText(rowByLine(1))}. Hvarfið er {${EQUATION.replace(/\((aq|s)\)/g, '')}}. Brennisteinninn, S, gerir lausnina skýjaða svo að krossinn hverfur. Því hraðar sem hvarfið gengur, því styttri er tíminn t og því hærra 1/t.`,
   },
   {
     type: 'orderThio',
@@ -382,7 +383,7 @@ export const BENCH_ITEMS: BenchItem[] = [
     type: 'constant',
     row: CONSTANT_ROW,
     prompt: `Reiknaðu hraðafastann k fyrir línu ${CONSTANT_ROW.line}.`,
-    note: `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann og styrkurinn er tekinn úr töflunni. ${HALVED_NOTE}`,
+    note: `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann, því að það hækkar í réttu hlutfalli við hann. Styrkurinn er tekinn úr töflunni, eins og á vinnublaðinu. ${HALVED_NOTE} Einingin er s⁻¹/M = ${K_UNIT}, því að 1/t er í s⁻¹.`,
   },
   {
     type: 'mean',

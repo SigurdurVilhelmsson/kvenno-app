@@ -15,7 +15,8 @@
  *   line. "Reyna aftur" returns focus to the control.
  * - The page moves only when what opened is off the screen: a laptop with everything in
  *   view stays put, and only focus moves.
- * - Stig 1's explore widgets are tabs on a phone, under a radio-group shape picker.
+ * - A shape picked on Stig 1's opening page fills the one picture below the picker, and the page
+ *   shows it.
  *
  * jsdom has no layout, so every box is stubbed. Queries are scoped to the rendered container
  * (vitest `retry: 2`).
@@ -161,65 +162,49 @@ describe('the menu', () => {
 });
 
 describe('Stig 1, explore', () => {
-  // The shape-transition animation loops on animation frames, which the stub above runs at
-  // once; nothing on this screen waits for a frame, so frames never run here.
-  beforeEach(() => {
-    vi.mocked(window.requestAnimationFrame).mockImplementation(() => 0);
-  });
-
-  it('on a phone: the shape picker is a radio group, and the widgets are tabs under it', () => {
+  const start = () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
+    return { container, view: within(container) };
+  };
 
-    const picker = view.getByRole('radiogroup');
-    const radios = within(picker).getAllByRole('radio');
-    expect(radios).toHaveLength(8);
-    expect(radios[0].getAttribute('tabindex')).toBe('0');
+  for (const at of ['phone', 'tablet', 'desktop'] as const) {
+    it(`on a ${at}: a picked shape fills the one picture, and it is brought into view`, () => {
+      width = at;
+      const { container, view } = start();
+      const radios = within(view.getByRole('radiogroup')).getAllByRole('radio');
+      expect(radios).toHaveLength(8);
+      // The first shape is already drawn, so the page opens on something to look at.
+      expect(radios[0].getAttribute('aria-checked')).toBe('true');
+      expect(container.querySelectorAll('[data-region-view]')).toHaveLength(1);
+      expect(scrollBy).not.toHaveBeenCalled();
 
-    const tabs = view.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['Fráhrinding', 'Lögunarbreyting', 'Tengihorn', 'Lýsing']);
-    // One panel shows at a time, and every widget stays mounted.
-    expect(container.querySelectorAll('[role=tabpanel]')).toHaveLength(4);
-    expect(container.querySelectorAll('[role=tabpanel]:not([hidden])')).toHaveLength(1);
-    expect(view.getByRole('tabpanel').textContent).toContain('Fráhrinding');
+      fireEvent.click(view.getByRole('radio', { name: /^Áttflötungur/ }));
+      expect(container.querySelector('[data-region-view]')?.getAttribute('data-region-view')).toBe(
+        'octahedral'
+      );
+      expect(container.textContent).toContain('Svæðin sex vísa út í horn áttflötungs');
+      expect(scrollBy).toHaveBeenCalledWith({ top: -308, behavior: 'smooth' });
+    });
+  }
 
-    // Arrow keys move along the tabs, and the tab they land on opens.
-    fireEvent.keyDown(view.getByRole('tab', { name: 'Fráhrinding' }), { key: 'ArrowLeft' });
-    expect(focused()?.textContent).toBe('Lýsing');
-    expect(view.getByRole('tab', { name: 'Lýsing' }).getAttribute('aria-selected')).toBe('true');
-    expect(view.getByRole('tabpanel').textContent).toContain('Smelltu á lögun');
-
-    // A pick is shown in the open tab, and the tabs and that tab are brought into view.
-    fireEvent.click(view.getByRole('radio', { name: /^Áttflötungur/ }));
-    expect(view.getByRole('radio', { name: /Áttflötungur/ }).getAttribute('aria-checked')).toBe(
-      'true'
-    );
-    expect(view.getByRole('tabpanel').textContent).toContain('Sex svæði rafeindaþéttleika');
-    expect(scrollBy).toHaveBeenCalledWith({ top: -308, behavior: 'smooth' });
-
-    // Arrow keys move the pick along the shapes, and focus with it.
-    fireEvent.keyDown(focused()!, { key: 'ArrowRight' });
-    fireEvent.keyDown(view.getByRole('radio', { name: /Áttflötungur/ }), { key: 'ArrowRight' });
+  it('arrow keys move the pick along the shapes, and focus with it', () => {
+    const { view } = start();
+    const last = view.getByRole('radio', { name: /^Áttflötungur/ });
+    fireEvent.keyDown(view.getByRole('radio', { name: /^Línuleg/ }), { key: 'ArrowLeft' });
+    expect(focused()).toBe(last);
+    expect(last.getAttribute('aria-checked')).toBe('true');
+    expect(last.getAttribute('tabindex')).toBe('0');
+    fireEvent.keyDown(last, { key: 'ArrowRight' });
     expect(focused()?.textContent).toContain('Línuleg');
     expect(focused()?.getAttribute('aria-checked')).toBe('true');
   });
 
-  it('elsewhere keeps the widgets stacked and the grid of buttons', () => {
+  it('a laptop with the picture in view stays put', () => {
     width = 'desktop';
-    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    expect(view.queryByRole('tablist')).toBeNull();
-    expect(view.queryByRole('radiogroup')).toBeNull();
-    fireEvent.click(view.getByRole('button', { name: /^Línuleg/ }));
-    expect(view.getByText('Rafeindalögun')).toBeTruthy();
+    boxTop = 100;
+    const { view } = start();
+    fireEvent.click(view.getByRole('radio', { name: /^Beygð .*H₂O/ }));
     expect(scrollBy).not.toHaveBeenCalled();
-  });
-
-  it('between a phone and md, brings the details into view as the old helper did', () => {
-    width = 'tablet';
-    const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
-    fireEvent.click(within(container).getByRole('button', { name: /^Línuleg/ }));
-    expect(scrollBy).toHaveBeenCalledWith({ top: -300, behavior: 'smooth' });
   });
 });
 
@@ -352,11 +337,11 @@ describe('Stig 2', () => {
     clock += 150;
     fireEvent.click(view.getByRole('button', { name: 'Næsta' }));
     expect(position(container)).toBe('1 af 30');
-    expect(view.queryByText(/hvaða/)).toBeNull();
+    expect(view.queryByText(/^Hver er/)).toBeNull();
 
     next();
     expect(position(container)).toBe('2 af 30');
-    expect(focused()?.textContent).toMatch(/^Með 2 stökum pörum, hvaða/);
+    expect(focused()?.textContent).toBe('Hver er sameindarlögun H₂O?');
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
   });
 
@@ -410,23 +395,6 @@ describe('Stig 2', () => {
     expect(isVerdict(focused())).toBe(true);
   });
 
-  it('on a phone the repulsion animation follows Næsta, and is behind a button from the angle step', () => {
-    const { view, count, next, check, pick } = start();
-    count('2', '2');
-    next();
-    pick('Beygð');
-    check();
-    const nextButton = view.getByRole('button', { name: 'Næsta' });
-    const why = view.getByText('Hvers vegna þessi lögun?');
-    expect(nextButton.compareDocumentPosition(why) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-
-    next();
-    const disclosure = view.getByRole('button', { name: 'Hvers vegna þessi lögun?' });
-    expect(disclosure.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(disclosure);
-    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
-  });
-
   it('Enter in the angle field checks it', () => {
     const { view, count, next, check, pick, container } = start();
     count('2', '2');
@@ -434,12 +402,11 @@ describe('Stig 2', () => {
     pick('Beygð');
     check();
     next();
-    const field = view.getByLabelText(/tengihornið/) as HTMLInputElement;
+    const field = view.getByLabelText(/tengihorni/) as HTMLInputElement;
     fireEvent.change(field, { target: { value: '104,5' } });
     fireEvent.keyDown(field, { key: 'Enter' });
-    expect(container.querySelector('.feedback-panel')?.textContent).toContain(
-      'Tengihornið er 104,5°.'
-    );
+    expect(isVerdict(focused())).toBe(true);
+    expect(container.querySelector('.feedback-panel')?.textContent).toContain('Rétt!');
   });
 
   it('the example of an explanation takes focus, and Næsta opens the next molecule', () => {
@@ -449,7 +416,7 @@ describe('Stig 2', () => {
     pick('Beygð');
     check();
     next();
-    fireEvent.change(view.getByLabelText(/tengihornið/), { target: { value: '104,5' } });
+    fireEvent.change(view.getByLabelText(/tengihorni/), { target: { value: '104,5' } });
     check();
     next();
     // The explanation is not an item of the run: the bar still says 3 of 30.
@@ -478,13 +445,10 @@ describe('Stig 2', () => {
     expect(isVerdict(focused())).toBe(true);
     expect(scrollBy).not.toHaveBeenCalled();
     expect(scrollTo).not.toHaveBeenCalled();
-    // The repulsion animation is not behind a button.
-    expect(view.queryByRole('button', { name: 'Hvers vegna þessi lögun?' })).toBeNull();
-    expect(view.getByText('Hvers vegna þessi lögun?')).toBeTruthy();
 
     boxTop = -300;
     next();
-    fireEvent.change(view.getByLabelText(/tengihornið/), { target: { value: '90' } });
+    fireEvent.change(view.getByLabelText(/tengihorni/), { target: { value: '90' } });
     scrollBy.mockClear();
     check();
     expect(scrollBy).toHaveBeenCalledWith({ top: -308, behavior: 'smooth' });
@@ -492,9 +456,25 @@ describe('Stig 2', () => {
 });
 
 describe('Stig 3', () => {
-  it('after Athuga focuses the verdict, and Næsta focuses the next question', () => {
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+  /** The level past its teaching page, on the first question. */
+  function start(onComplete = vi.fn()) {
+    const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
     const view = within(container);
+    fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
+    return { container, view };
+  }
+
+  it('its questions open at the top, with the section named and focused', () => {
+    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+    scrollTo.mockClear();
+    fireEvent.click(within(container).getByRole('button', { name: 'Byrja' }));
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(focused()?.textContent).toBe('Stig 3: Svigrúmablöndun og skautun');
+    expect(position(container)).toBe('1 af 16');
+  });
+
+  it('after Athuga focuses the verdict, and Næsta focuses the next question', () => {
+    const { container, view } = start();
     fireEvent.click(view.getAllByRole('radio')[0]);
     fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
     expect(isVerdict(focused())).toBe(true);
@@ -510,17 +490,15 @@ describe('Stig 3', () => {
   });
 
   it('on a phone the reference tables start closed behind their headings', () => {
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
-    const view = within(container);
-    for (const name of [/Tafla um svigrúmablöndun/, /Skautun/]) {
+    const { view } = start();
+    for (const name of ['Tafla um svigrúmablöndun', 'Skautun sameinda']) {
       expect(view.getByRole('button', { name }).getAttribute('aria-expanded')).toBe('false');
     }
   });
 
   it('the result opens at the top, with the level named and focused', () => {
     const onComplete = vi.fn();
-    const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
-    const view = within(container);
+    const { view } = start(onComplete);
     for (let q = 0; q < 16; q++) {
       fireEvent.click(view.getAllByRole('radio')[0]);
       fireEvent.click(view.getByRole('button', { name: 'Athuga' }));

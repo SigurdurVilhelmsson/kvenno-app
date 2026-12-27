@@ -47,17 +47,17 @@ export function particleMisconception(
         return `${particle} eru taldar með sætistölunni, ekki massatölunni (${a}). Massatalan telur róteindir og nifteindir saman.`;
       }
       if (given === n && n !== z) {
-        return 'Þú gafst upp fjölda nifteinda. Sætistalan telur róteindirnar; nifteindirnar eru massatalan mínus sætistalan.';
+        return 'Þú gafst upp fjölda nifteinda. Sætistalan telur róteindirnar, en nifteindirnar eru massatalan mínus sætistalan.';
       }
       if (given === Math.round(element.atomicMass) && given !== z) {
-        return 'Talan neðst í reitnum í lotukerfinu er meðalatómmassi — meðaltal yfir samsætur — ekki fjöldi agna. Sætistalan efst í reitnum er sú sem þú vilt.';
+        return 'Talan neðst í reitnum í lotukerfinu er meðalatómmassi, meðaltal yfir samsætur, en ekki fjöldi agna. Sætistalan er efst í reitnum.';
       }
       return undefined;
     }
 
     case 'neutrons': {
       if (given === z) {
-        return 'Þú gafst upp fjölda róteinda. Sætistalan telur róteindirnar; nifteindirnar eru það sem eftir stendur af massatölunni þegar þær eru dregnar frá.';
+        return 'Þú gafst upp fjölda róteinda. Sætistalan telur róteindirnar, en nifteindirnar eru það sem eftir stendur af massatölunni þegar þær eru dregnar frá.';
       }
       if (given === a) {
         return `Massatalan (${a}) telur róteindir og nifteindir saman. Til að fá nifteindirnar einar þarf að draga sætistöluna frá.`;
@@ -66,17 +66,17 @@ export function particleMisconception(
         return 'Hér er lagt saman þar sem á að draga frá. Massatalan inniheldur róteindirnar nú þegar, svo sætistalan er dregin frá henni.';
       }
       if (given === Math.round(element.atomicMass) - z && given !== n) {
-        return 'Þú notaðir meðalatómmassann af lotukerfinu. Hann er meðaltal yfir samsætur og á ekki við um eina tiltekna samsætu — notaðu massatöluna sem stendur í heiti hennar.';
+        return 'Þú notaðir meðalatómmassann úr lotukerfinu. Hann er meðaltal yfir samsætur og á ekki við um eina tiltekna samsætu. Notaðu massatöluna, sem stendur í heiti samsætunnar.';
       }
       return undefined;
     }
 
     case 'identify-by-particles': {
       if (given === n && n !== z) {
-        return 'Þú valdir frumefnið eftir nifteindafjöldanum. Það er sætistalan — fjöldi róteinda — sem ræður hvaða frumefni þetta er; nifteindirnar segja bara hvaða samsæta.';
+        return 'Þú valdir frumefnið eftir nifteindafjöldanum. Það er sætistalan, fjöldi róteinda, sem ræður hvaða frumefni þetta er. Nifteindirnar segja aðeins hvaða samsæta það er.';
       }
       if (given === a) {
-        return 'Þú valdir eftir massatölunni. Sætistalan — fjöldi róteinda — ræður hvaða frumefni þetta er; massatalan segir hvaða samsæta.';
+        return 'Þú valdir eftir massatölunni. Sætistalan, fjöldi róteinda, ræður hvaða frumefni þetta er. Massatalan segir hvaða samsæta það er.';
       }
       return undefined;
     }
@@ -94,13 +94,13 @@ export function tableClickMisconception(target: Element, clicked: Element): stri
   if (clicked.symbol === target.symbol) return undefined;
 
   if (clicked.period === target.period) {
-    return 'Þú valdir frumefni í sömu lotu — sömu láréttu röð. Lota er lárétt röð, flokkur er lóðréttur dálkur.';
+    return 'Þú valdir frumefni í réttri lotu en öðrum flokki. Lota er lárétt röð og flokkur er lóðréttur dálkur.';
   }
   if (clicked.group === target.group) {
-    return 'Þú valdir frumefni í sama flokki — sama lóðrétta dálki. Flokkur er lóðréttur dálkur, lota er lárétt röð.';
+    return 'Þú valdir frumefni í réttum flokki en annarri lotu. Flokkur er lóðréttur dálkur og lota er lárétt röð.';
   }
   if (Math.abs(clicked.atomicNumber - target.atomicNumber) === 1) {
-    return 'Þú lentir á næsta frumefni við hliðina. Sætistölurnar hlaupa frá vinstri til hægri eftir hverri lotu og halda svo áfram í næstu línu fyrir neðan.';
+    return 'Þú lentir á næsta frumefni í röðinni. Sætistölurnar hækka frá vinstri til hægri eftir lotunni og halda svo áfram lengst til vinstri í næstu lotu fyrir neðan.';
   }
   return undefined;
 }
@@ -118,13 +118,13 @@ export function level2Misconception(
 ): string | undefined {
   switch (type) {
     case 'classify':
-      return 'Flokkun ræðst af staðsetningu, ekki af nafninu. Málmar eru vinstra megin, málmleysingjar hægra megin og efst, og hálfmálmarnir liggja á stiganum þarna á milli — B, Si, Ge, As, Sb, Te.';
+      return 'Tegundin ræðst af sæti frumefnisins, ekki af nafninu. Hálfmálmar mynda þrep niður til hægri: B, Si, Ge og As. Málmar eru vinstra megin við þrepið og neðan við það, málmleysingjar hægra megin og ofan við það.';
     case 'order-by-mass':
-      return 'Meðalatómmassi vex almennt með sætistölunni, svo röðin fylgir lestrarröðinni í lotukerfinu: frá vinstri til hægri eftir lotunni og svo niður í næstu.';
+      return 'Meðalatómmassi vex almennt með sætistölunni. Hún hækkar frá vinstri til hægri eftir lotunni og heldur svo áfram í næstu lotu fyrir neðan.';
     case 'group-property':
-      return 'Það er flokkurinn — lóðrétti dálkurinn — sem gefur frumefnum svipaða eiginleika, því hann ræður fjölda gildisrafeinda. Lotan, lárétta röðin, gerir það ekki.';
+      return 'Það er flokkurinn, lóðrétti dálkurinn, sem gefur frumefnum svipaða eiginleika, því hann segir til um fjölda gildisrafeinda. Lotan, lárétta röðin, gerir það ekki.';
     case 'trend':
-      return 'Lotubundnir eiginleikar eiga sér allir sömu skýringu: hversu fast kjarninn heldur í ystu rafeindirnar. Athugaðu fyrst hvort frumefnin tvö eru í sömu lotu eða sama flokki — reglan snýst við eftir því.';
+      return 'Lotubundnir eiginleikar eiga sér allir sömu skýringu: hversu fast kjarninn heldur í ystu rafeindirnar. Athugaðu fyrst hvort frumefnin tvö eru í sömu lotu eða sama flokki, því reglan er ekki sú sama fyrir hvort tveggja.';
   }
 }
 
@@ -140,13 +140,13 @@ export function level2FirstTry(
 ): string {
   switch (type) {
     case 'classify':
-      return 'Tegundin ræðst af staðsetningunni í lotukerfinu, ekki af nafninu. Málmar eru vinstra megin, málmleysingjar hægra megin og efst, og hálfmálmarnir á stiganum þar á milli.';
+      return 'Tegundin ræðst af sæti frumefnisins, ekki af nafninu. Hálfmálmar mynda þrep niður til hægri. Málmar eru vinstra megin við þrepið og neðan við það, málmleysingjar hægra megin og ofan við það.';
     case 'order-by-mass':
-      return 'Meðalatómmassi vex almennt með sætistölunni, svo röðin fylgir lestrarröðinni í lotukerfinu: frá vinstri til hægri eftir lotunni og svo niður í næstu.';
+      return 'Meðalatómmassi vex almennt með sætistölunni. Hún hækkar frá vinstri til hægri eftir lotunni og heldur svo áfram í næstu lotu fyrir neðan.';
     case 'group-property':
       return 'Það er flokkurinn, lóðrétti dálkurinn, sem gefur frumefnum svipaða eiginleika. Finndu táknin þrjú í lotukerfinu og sjáðu í hvaða dálki þau standa.';
     case 'trend':
-      return 'Athugaðu fyrst hvort frumefnin tvö eru í sömu lotu eða sama flokki: reglan snýst við eftir því.';
+      return 'Athugaðu fyrst hvort frumefnin tvö eru í sömu lotu eða sama flokki, því reglan er ekki sú sama fyrir hvort tveggja.';
   }
 }
 

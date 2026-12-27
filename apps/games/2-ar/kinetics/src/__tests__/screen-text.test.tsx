@@ -15,7 +15,7 @@ import App from '../App';
 import { clockPastNextGuard } from './next-guard-clock';
 import { CatalystEffectDemo } from '../components/CatalystEffectDemo';
 import { CollisionDemo } from '../components/CollisionDemo';
-import { ConcentrationTimeGraph } from '../components/ConcentrationTimeGraph';
+import { HeildunScreen } from '../components/HeildunScreen';
 import { MaxwellBoltzmann } from '../components/MaxwellBoltzmann';
 import { challenges as level1 } from '../data/level1-questions';
 import { challenges as level2 } from '../data/level2-questions';
@@ -180,14 +180,16 @@ describe('what a student reads in Hvarfhraði', () => {
       seen.push(readable(cat.container));
       cat.unmount();
     }
-    for (const showComparison of [false, true]) {
-      const graph = render(<ConcentrationTimeGraph showComparison={showComparison} />);
-      const ui = within(graph.container);
+    {
+      const page = render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);
+      // The exploration alone: the table above it runs `ln 2/k` and `2.` together when read as text.
+      const kanna = page.container.querySelector<HTMLElement>('[aria-labelledby="heildun-kanna"]')!;
+      const ui = within(kanna);
       for (const order of [0, 1, 2]) {
         fireEvent.click(ui.getByRole('button', { name: `${order}. stig` }));
-        seen.push(readable(graph.container));
+        seen.push(readable(kanna));
       }
-      graph.unmount();
+      page.unmount();
     }
     const collisions = render(<CollisionDemo />);
     seen.push(readable(collisions.container));

@@ -165,20 +165,14 @@ export function playLevel1(picks: Picks, { useHints = false } = {}): Playthrough
   return run;
 }
 
-/** The order buttons (0, 1, 2) in the row labelled `Stig í [X]:`. */
-export function orderButton(
-  container: HTMLElement,
-  species: 'A' | 'B',
-  order: number
-): HTMLElement {
-  const label = Array.from(container.querySelectorAll('span')).find(
-    (s) => s.textContent?.trim() === `Stig í [${species}]:`
-  );
-  if (!label) throw new Error(`no order row for [${species}]`);
-  const button = Array.from(label.parentElement!.querySelectorAll('button')).find(
+/** The order buttons (0, 1, 2) in the row of one substance, named as the table names it. */
+export function orderButton(container: HTMLElement, species: string, order: number): HTMLElement {
+  const row = container.querySelector<HTMLElement>(`[data-order-row="${species}"]`);
+  if (!row) throw new Error(`no order row for ${species}`);
+  const button = Array.from(row.querySelectorAll('button')).find(
     (b) => b.textContent?.trim() === String(order)
   );
-  if (!button) throw new Error(`no order button ${order} for [${species}]`);
+  if (!button) throw new Error(`no order button ${order} for ${species}`);
   return button;
 }
 
@@ -201,7 +195,7 @@ export function playLevel2(
       fireEvent.click(
         orderButton(
           container,
-          'A',
+          challenge.substances[0],
           right ? challenge.correctOrderA : wrong(challenge.correctOrderA)
         )
       );
@@ -209,7 +203,7 @@ export function playLevel2(
         fireEvent.click(
           orderButton(
             container,
-            'B',
+            challenge.substances[1]!,
             right ? challenge.correctOrderB : wrong(challenge.correctOrderB)
           )
         );

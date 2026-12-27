@@ -12,7 +12,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 1,
     equation: 'N₂O₄(g) ⇌ 2NO₂(g)',
-    name: 'Dinitrogen Tetroxide',
     nameIs: 'Díniturtetroxíð',
     difficulty: 'beginner',
     reactants: [{ formula: 'N₂O₄', coefficient: 1, phase: 'g' }],
@@ -25,8 +24,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 1,
       products: 2,
     },
-    description: 'Colorless N₂O₄ gas converts to brown NO₂ gas when heated.',
-    descriptionIs: 'Litlaust N₂O₄ gas breytist í brúnt NO₂ gas við upphitun.',
+    descriptionIs:
+      'N₂O₄ er litlaust gas en NO₂ brúnt, svo litur blöndunnar sýnir hvert jafnvægið hliðrast.',
     possibleStresses: [
       { type: 'add-reactant', target: 'N₂O₄' },
       { type: 'add-product', target: 'NO₂' },
@@ -42,7 +41,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 2,
     equation: 'H₂(g) + I₂(g) ⇌ 2HI(g)',
-    name: 'Hydrogen Iodide Formation',
     nameIs: 'Myndun vetnisjoðíðs',
     difficulty: 'beginner',
     reactants: [
@@ -58,8 +56,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 2,
       products: 2,
     },
-    description: 'Simple formation reaction used to teach equilibrium constants.',
-    descriptionIs: 'Einfalt myndunarhvarf sem notað er til að kenna jafnvægisfasta.',
+    descriptionIs: 'Öll þrjú efnin eru gastegundir: vetni, joð og vetnisjoðíð.',
     possibleStresses: [
       { type: 'add-reactant', target: 'H₂' },
       { type: 'add-reactant', target: 'I₂' },
@@ -76,7 +73,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 3,
     equation: 'PCl₅(g) ⇌ PCl₃(g) + Cl₂(g)',
-    name: 'Phosphorus Pentachloride',
     nameIs: 'Fosfórpentaklóríð',
     difficulty: 'beginner',
     reactants: [{ formula: 'PCl₅', coefficient: 1, phase: 'g' }],
@@ -92,8 +88,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 1,
       products: 2,
     },
-    description: 'Decomposition of PCl₅ upon heating.',
-    descriptionIs: 'Niðurbrot PCl₅ við upphitun.',
+    descriptionIs: 'PCl₅ brotnar niður í PCl₃ og klórgas. Öll efnin eru gastegundir.',
     possibleStresses: [
       { type: 'add-reactant', target: 'PCl₅' },
       { type: 'add-product', target: 'Cl₂' },
@@ -109,7 +104,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 4,
     equation: 'CO(g) + 2H₂(g) ⇌ CH₃OH(g)',
-    name: 'Methanol Synthesis',
     nameIs: 'Metanólframleiðsla',
     difficulty: 'beginner',
     reactants: [
@@ -125,8 +119,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 3,
       products: 1,
     },
-    description: 'Industrial production of methanol for fuel and chemicals.',
-    descriptionIs: 'Iðnaðarframleiðsla á metanóli sem eldsneyti og efni.',
+    descriptionIs:
+      'Metanól er framleitt svona í iðnaði. Það er notað sem eldsneyti og til að búa til önnur efni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'CO' },
       { type: 'add-reactant', target: 'H₂' },
@@ -142,7 +136,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 5,
     equation: 'CaCO₃(s) ⇌ CaO(s) + CO₂(g)',
-    name: 'Calcium Carbonate Decomposition',
     nameIs: 'Niðurbrot kalsíumkarbónats',
     difficulty: 'beginner',
     reactants: [{ formula: 'CaCO₃', coefficient: 1, phase: 's' }],
@@ -158,8 +151,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 1,
     },
-    description: 'Limestone decomposition, used in cement production.',
-    descriptionIs: 'Kalksteinn við upphitun, notað í sementframleiðslu.',
+    descriptionIs:
+      'Kalksteinn (CaCO₃) brotnar niður í CaO og CO₂. Hvarfið er notað í sementsframleiðslu.',
     possibleStresses: [
       { type: 'remove-product', target: 'CO₂' },
       { type: 'increase-temp', target: null },
@@ -173,7 +166,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 6,
     equation: 'Fe³⁺(aq) + SCN⁻(aq) ⇌ FeSCN²⁺(aq)',
-    name: 'Iron Thiocyanate Complex',
     nameIs: 'Járn-þíósýanatflókajón',
     difficulty: 'beginner',
     reactants: [
@@ -189,8 +181,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Blood-red complex ion, used in chemistry demonstrations.',
-    descriptionIs: 'Blóðrauð flókajón, notuð í efnafræðisýningum.',
+    descriptionIs: 'FeSCN²⁺ er blóðrauð flókajón, sú sama og í Jafnvægistilrauninni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'Fe³⁺' },
       { type: 'add-reactant', target: 'SCN⁻' },
@@ -203,7 +194,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 7,
     equation: 'H₂O(l) ⇌ H⁺(aq) + OH⁻(aq)',
-    name: 'Water Autoionization',
     nameIs: 'Sjálfjónun vatns',
     difficulty: 'beginner',
     reactants: [{ formula: 'H₂O', coefficient: 1, phase: 'l' }],
@@ -219,8 +209,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Self-ionization of water, basis of pH system.',
-    descriptionIs: 'Sjálfjónun vatns, grunnur pH-kerfisins.',
+    descriptionIs:
+      'Í hreinu vatni klofnar örlítill hluti sameindanna í jónir. Á því byggist pH-kvarðinn.',
     possibleStresses: [
       { type: 'add-product', target: 'H⁺' },
       { type: 'add-product', target: 'OH⁻' },
@@ -233,7 +223,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 8,
     equation: 'CH₃COOH(aq) ⇌ CH₃COO⁻(aq) + H⁺(aq)',
-    name: 'Acetic Acid Dissociation',
     nameIs: 'Klofnun ediksýru',
     difficulty: 'beginner',
     reactants: [{ formula: 'CH₃COOH', coefficient: 1, phase: 'aq' }],
@@ -249,8 +238,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Acetic acid, typical weak acid equilibrium.',
-    descriptionIs: 'Ediksýra, dæmigert veikt sýrujafnvægi.',
+    descriptionIs: 'Ediksýra er veik sýra: aðeins lítill hluti hennar klofnar í jónir.',
     // No temperature stress (mobile-pass decision 102 (b)). The stored +5 is
     // unsourced, id 24 stores 0 for the same chemistry, and the literature
     // value is near 0, so heating has no direction to grade. Until an aqueous
@@ -265,7 +253,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 9,
     equation: 'NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)',
-    name: 'Ammonia Base',
     nameIs: 'Ammóníak sem basi',
     difficulty: 'beginner',
     reactants: [
@@ -291,8 +278,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Ammonia as a weak base in water.',
-    descriptionIs: 'Ammóníak sem veikur basi í vatni.',
+    descriptionIs: 'Ammóníak er veikur basi: aðeins lítill hluti þess tekur við róteind frá vatni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'NH₃' },
       { type: 'add-product', target: 'OH⁻' },
@@ -303,7 +289,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 10,
     equation: 'AgCl(s) ⇌ Ag⁺(aq) + Cl⁻(aq)',
-    name: 'Silver Chloride Solubility',
     nameIs: 'Leysni silfurklóríðs',
     difficulty: 'beginner',
     reactants: [{ formula: 'AgCl', coefficient: 1, phase: 's' }],
@@ -319,8 +304,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Solubility equilibrium of silver chloride, white precipitate.',
-    descriptionIs: 'Leysnijafnvægi silfurklóríðs, hvítt botnfall.',
+    descriptionIs:
+      'Silfurklóríð er torleyst salt. Hér er hvítt botnfall þess í jafnvægi við jónirnar í mettaðri lausn.',
     possibleStresses: [
       { type: 'add-product', target: 'Ag⁺' },
       { type: 'add-product', target: 'Cl⁻' },
@@ -335,7 +320,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 11,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    name: 'Haber Process',
     nameIs: 'Haber-aðferð',
     difficulty: 'intermediate',
     reactants: [
@@ -351,8 +335,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 4,
       products: 2,
     },
-    description: 'Haber process, industrial ammonia synthesis for fertilizers.',
-    descriptionIs: 'Haber-aðferð, iðnaðarframleiðsla á ammóníaki fyrir áburð.',
+    descriptionIs: 'Ammóníak er framleitt svona í iðnaði og er einkum notað í áburð.',
     possibleStresses: [
       { type: 'add-reactant', target: 'N₂' },
       { type: 'add-reactant', target: 'H₂' },
@@ -368,7 +351,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 12,
     equation: '2SO₂(g) + O₂(g) ⇌ 2SO₃(g)',
-    name: 'Contact Process',
     nameIs: 'Snertiferlið',
     difficulty: 'intermediate',
     reactants: [
@@ -384,8 +366,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 3,
       products: 2,
     },
-    description: 'Sulfuric acid production in industry.',
-    descriptionIs: 'Brennisteinssýruframleiðsla í iðnaði.',
+    descriptionIs: 'Milliskref þegar brennisteinssýra, H₂SO₄, er framleidd í iðnaði.',
     possibleStresses: [
       { type: 'add-reactant', target: 'SO₂' },
       { type: 'add-reactant', target: 'O₂' },
@@ -400,7 +381,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 13,
     equation: '4NH₃(g) + 5O₂(g) ⇌ 4NO(g) + 6H₂O(g)',
-    name: 'Ostwald Process',
     nameIs: 'Ostwald-aðferð',
     difficulty: 'intermediate',
     reactants: [
@@ -419,8 +399,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 9,
       products: 10,
     },
-    description: 'Nitrogen oxide production for nitric acid.',
-    descriptionIs: 'Nituroxíðframleiðsla fyrir saltpéturssýru.',
+    descriptionIs: 'Fyrsta skrefið þegar saltpéturssýra, HNO₃, er framleidd úr ammóníaki.',
     possibleStresses: [
       { type: 'add-reactant', target: 'NH₃' },
       { type: 'increase-temp', target: null },
@@ -434,7 +413,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 14,
     equation: 'CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g)',
-    name: 'Water Gas Shift',
     nameIs: 'Vatnsgashvarfið',
     difficulty: 'intermediate',
     reactants: [
@@ -453,8 +431,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 2,
       products: 2,
     },
-    description: 'Important in hydrogen production and industry.',
-    descriptionIs: 'Mikilvægt í vetnisframleiðslu og iðnaði.',
+    descriptionIs: 'Hvarfið er notað til að fá meira vetni úr blöndu af CO og vatnsgufu.',
     possibleStresses: [
       { type: 'add-reactant', target: 'CO' },
       { type: 'remove-product', target: 'H₂' },
@@ -468,8 +445,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 15,
     equation: '2NO(g) + O₂(g) ⇌ 2NO₂(g)',
-    name: 'Nitrogen Oxide Formation',
-    nameIs: 'Myndun nituroxíðs',
+    nameIs: 'Myndun niturdíoxíðs',
     difficulty: 'intermediate',
     reactants: [
       { formula: 'NO', coefficient: 2, phase: 'g' },
@@ -484,8 +460,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 3,
       products: 2,
     },
-    description: 'Air pollution and industrial reaction.',
-    descriptionIs: 'Loftmengun og iðnaðarhvarf.',
+    descriptionIs:
+      'NO úr bílvélum hvarfast við súrefni í lofti og myndar brúnt NO₂, sem er loftmengun.',
     possibleStresses: [
       { type: 'add-reactant', target: 'NO' },
       { type: 'increase-temp', target: null },
@@ -499,7 +475,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 16,
     equation: 'C(s) + CO₂(g) ⇌ 2CO(g)',
-    name: 'Boudouard Reaction',
     nameIs: 'Boudouard-hvarf',
     difficulty: 'intermediate',
     reactants: [
@@ -515,8 +490,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 1,
       products: 2,
     },
-    description: 'Carbon reaction in high-temperature furnaces and metallurgy.',
-    descriptionIs: 'Kolefnishvarf í háhitaofnum og málmvinnslu.',
+    descriptionIs:
+      'Hvarfið er mikilvægt í járnvinnslu. Kolmónoxíðið tekur súrefnið úr járngrýtinu.',
     possibleStresses: [
       { type: 'increase-temp', target: null },
       { type: 'decrease-temp', target: null },
@@ -530,7 +505,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 17,
     equation: 'CH₄(g) + H₂O(g) ⇌ CO(g) + 3H₂(g)',
-    name: 'Steam Reforming',
     nameIs: 'Hvarf metans og vatnsgufu',
     difficulty: 'intermediate',
     reactants: [
@@ -549,8 +523,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 2,
       products: 4,
     },
-    description: 'Primary method for hydrogen production from natural gas.',
-    descriptionIs: 'Helsta aðferð við vetnisframleiðslu úr náttúrugasi.',
+    descriptionIs: 'Algengasta aðferðin til að framleiða vetni. Metanið kemur úr jarðgasi.',
     possibleStresses: [
       { type: 'add-reactant', target: 'CH₄' },
       { type: 'increase-temp', target: null },
@@ -565,7 +538,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 18,
     equation: 'H₂(g) + CO₂(g) ⇌ H₂O(g) + CO(g)',
-    name: 'Reverse Water Gas',
     nameIs: 'Bakhvarf vatnsgashvarfsins',
     difficulty: 'intermediate',
     reactants: [
@@ -584,8 +556,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 2,
       products: 2,
     },
-    description: 'Reverse of the Water Gas Shift reaction.',
-    descriptionIs: 'Bakhvarf vatnsgashvarfsins.',
+    descriptionIs: 'Þetta er vatnsgashvarfið skrifað í hina áttina.',
     possibleStresses: [
       { type: 'add-reactant', target: 'H₂' },
       { type: 'increase-temp', target: null },
@@ -599,7 +570,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 19,
     equation: 'N₂(g) + O₂(g) ⇌ 2NO(g)',
-    name: 'Nitrogen Fixation',
     nameIs: 'Niturbinding',
     difficulty: 'intermediate',
     reactants: [
@@ -615,8 +585,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 2,
       products: 2,
     },
-    description: 'Lightning in atmosphere fixes nitrogen.',
-    descriptionIs: 'Eldingar í andrúmslofti binda nitur.',
+    descriptionIs: 'Eldingar gefa næga orku til að nitur og súrefni í lofti hvarfist saman.',
     possibleStresses: [
       { type: 'add-reactant', target: 'N₂' },
       { type: 'increase-temp', target: null },
@@ -629,7 +598,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 20,
     equation: '2H₂S(g) + 3O₂(g) ⇌ 2H₂O(g) + 2SO₂(g)',
-    name: 'Hydrogen Sulfide Oxidation',
     nameIs: 'Oxun brennisteinsvetnis',
     difficulty: 'intermediate',
     reactants: [
@@ -648,8 +616,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 5,
       products: 4,
     },
-    description: 'Combustion of hydrogen sulfide, rotten egg smell.',
-    descriptionIs: 'Brennsla brennisteinsvetnis, lykt af rotnum eggjum.',
+    descriptionIs: 'Brennisteinsvetni lyktar eins og rotin egg. Hér brennur það í súrefni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'H₂S' },
       { type: 'increase-temp', target: null },
@@ -663,8 +630,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 21,
     equation: 'H₂CO₃(aq) ⇌ H⁺(aq) + HCO₃⁻(aq)',
-    name: 'Carbonic Acid',
-    nameIs: 'Kolsýra',
+    nameIs: 'Klofnun kolsýru',
     difficulty: 'intermediate',
     reactants: [{ formula: 'H₂CO₃', coefficient: 1, phase: 'aq' }],
     products: [
@@ -679,8 +645,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Carbonic acid in water, important in blood buffer system.',
-    descriptionIs: 'Kolsýra í vatni, mikilvæg í stuðpúðakerfi blóðsins.',
+    descriptionIs:
+      'Kolsýra er veik sýra í blóði og gosdrykkjum. Hér gefur hún frá sér fyrri róteindina.',
     possibleStresses: [
       { type: 'add-reactant', target: 'H₂CO₃' },
       { type: 'add-product', target: 'H⁺' },
@@ -692,7 +658,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 22,
     equation: 'Cu(NH₃)₄²⁺(aq) ⇌ Cu²⁺(aq) + 4NH₃(aq)',
-    name: 'Copper Ammonia Complex',
     nameIs: 'Kopar-ammóníakflókajón',
     difficulty: 'intermediate',
     reactants: [{ formula: 'Cu(NH₃)₄²⁺', coefficient: 1, phase: 'aq' }],
@@ -708,8 +673,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Deep blue copper-ammonia complex, example of ligand exchange.',
-    descriptionIs: 'Djúpblá kopar-ammóníakflókajón, dæmi um tenglaskipti.',
+    descriptionIs:
+      'Djúpblá kopar-ammóníakflókajón, dæmi um tenglaskipti: vatnssameindir taka sæti ammóníaks á koparjóninni.',
     possibleStresses: [
       { type: 'add-product', target: 'NH₃' },
       { type: 'increase-temp', target: null },
@@ -723,7 +688,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 23,
     equation: '2C(s) + O₂(g) ⇌ 2CO(g)',
-    name: 'Coupled Carbon Equilibria',
     nameIs: 'Bruni kolefnis í kolmónoxíð',
     difficulty: 'advanced',
     reactants: [
@@ -739,8 +703,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 1,
       products: 2,
     },
-    description: 'Complex coupled reactions in combustion processes.',
-    descriptionIs: 'Flókin samtenging hvarfa í brennsluferli.',
+    descriptionIs: 'Kolefni brennur í CO þegar lítið er af súrefni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'O₂' },
       { type: 'increase-temp', target: null },
@@ -753,7 +716,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 24,
     equation: 'CH₃COOH(aq) + H₂O(l) ⇌ CH₃COO⁻(aq) + H₃O⁺(aq)',
-    name: 'Buffer System (Acetic Acid)',
     nameIs: 'Stuðpúðakerfi (ediksýra)',
     difficulty: 'advanced',
     reactants: [
@@ -772,8 +734,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Buffer system that maintains stable pH.',
-    descriptionIs: 'Stuðpúðakerfi sem heldur pH stöðugu.',
+    descriptionIs:
+      'Veik sýra og samoka basi hennar í sömu lausn mynda stuðpúða, lausn sem heldur pH nær stöðugu.',
     possibleStresses: [
       { type: 'add-product', target: 'H₃O⁺' },
       { type: 'add-product', target: 'CH₃COO⁻' },
@@ -784,8 +746,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 25,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    name: 'Temperature-Dependent K',
-    nameIs: 'K háð hitastigi',
+    nameIs: 'Haber-aðferð við ólíkan hita',
     difficulty: 'advanced',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
@@ -800,8 +761,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 4,
       products: 2,
     },
-    description: 'How equilibrium constant changes with temperature.',
-    descriptionIs: 'Hvernig jafnvægisfasti breytist með hitastigi.',
+    descriptionIs: 'Hitastigið skiptir máli bæði fyrir hraða hvarfsins og stærð K.',
     possibleStresses: [
       { type: 'increase-temp', target: null },
       { type: 'decrease-temp', target: null },
@@ -814,8 +774,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 26,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    name: 'Pressure-Dependent Industrial Process',
-    nameIs: 'Þrýstingsháð iðnaðarferli',
+    nameIs: 'Haber-aðferð við háan þrýsting',
     difficulty: 'advanced',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
@@ -830,8 +789,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 4,
       products: 2,
     },
-    description: 'Real industrial optimization with trade-offs.',
-    descriptionIs: 'Raunveruleg iðnaðarbestun með málamiðlunum.',
+    descriptionIs: 'Í verksmiðjum er þrýstingurinn oft 150 til 250 atm.',
     possibleStresses: [
       { type: 'increase-pressure', target: null },
       { type: 'decrease-pressure', target: null },
@@ -844,7 +802,6 @@ export const equilibria: Equilibrium[] = [
   {
     id: 27,
     equation: 'H₃PO₄(aq) ⇌ H⁺(aq) + H₂PO₄⁻(aq)',
-    name: 'Simultaneous Equilibria',
     nameIs: 'Fyrsta klofnunarþrep fosfórsýru',
     difficulty: 'advanced',
     reactants: [{ formula: 'H₃PO₄', coefficient: 1, phase: 'aq' }],
@@ -866,8 +823,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Stepwise deprotonation of phosphoric acid.',
-    descriptionIs: 'Þrepaskipt klofnun fosfórsýru.',
+    descriptionIs:
+      'Fosfórsýra getur gefið frá sér þrjár róteindir, eina í einu. Hér fer sú fyrsta.',
     possibleStresses: [
       { type: 'add-product', target: 'H⁺' },
       { type: 'remove-product', target: 'H⁺' },
@@ -878,8 +835,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 28,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    name: 'Heterogeneous Catalysis',
-    nameIs: 'Misleit hvötun',
+    nameIs: 'Haber-aðferð með hvata',
     difficulty: 'advanced',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
@@ -894,8 +850,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 4,
       products: 2,
     },
-    description: 'How catalysts speed equilibrium without shifting it.',
-    descriptionIs: 'Hvernig hvatar flýta fyrir jafnvægi án þess að hliðra því.',
+    descriptionIs: 'Í verksmiðjum er hvarfið látið gerast á yfirborði hvata.',
     possibleStresses: [
       { type: 'add-catalyst', target: null },
       { type: 'increase-temp', target: null },
@@ -907,8 +862,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 29,
     equation: 'Hb(aq) + 4O₂(aq) ⇌ Hb(O₂)₄(aq)',
-    name: 'Le Chatelier in Biology',
-    nameIs: 'Lögmál Le Chateliers í líffræði',
+    nameIs: 'Súrefnisbinding blóðrauða',
     difficulty: 'advanced',
     reactants: [
       { formula: 'Hb', coefficient: 1, phase: 'aq' },
@@ -928,8 +882,8 @@ export const equilibria: Equilibrium[] = [
       reactants: 0,
       products: 0,
     },
-    description: 'Hemoglobin binding oxygen in blood.',
-    descriptionIs: 'Binding súrefnis við blóðrauða í blóði.',
+    descriptionIs:
+      'Blóðrauði (Hb) flytur súrefni í blóðinu. Hver sameind getur bundið fjórar súrefnissameindir.',
     possibleStresses: [
       { type: 'add-reactant', target: 'O₂' },
       { type: 'remove-reactant', target: 'O₂' },
@@ -941,8 +895,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 30,
     equation: '2SO₂(g) + O₂(g) ⇌ 2SO₃(g)',
-    name: 'Industrial Optimization Problem',
-    nameIs: 'Iðnaðarbestunarverkefni',
+    nameIs: 'Snertiferlið í iðnaði',
     difficulty: 'advanced',
     reactants: [
       { formula: 'SO₂', coefficient: 2, phase: 'g' },
@@ -957,8 +910,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 3,
       products: 2,
     },
-    description: 'Real industrial decision-making with multiple variables.',
-    descriptionIs: 'Raunveruleg iðnaðarákvörðun með mörgum breytum.',
+    descriptionIs: 'Í verksmiðjum þarf hvarfið bæði að vera nógu hratt og skila nógu miklu SO₃.',
     possibleStresses: [
       { type: 'increase-temp', target: null },
       { type: 'decrease-temp', target: null },

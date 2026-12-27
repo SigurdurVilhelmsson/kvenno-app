@@ -69,7 +69,7 @@ Three things _are_ genuinely different, and each of the four problems exists for
    `extentFromTotalPressure` inverts it. Where Δn = 0 it reads **nothing at all**, however far the
    reaction has run — Cl₂ + Br₂ ⇌ 2BrCl is in the set for that alone, and the engine **refuses**
    rather than returning a number, because an extent taken from a measurement carrying none is
-   invented. The screen says so in as many words: the instrument is not broken.
+   invented. The screen says that a pressure gauge does not show whether that reaction runs.
 
 **Read the book's BrCl exercise carefully before reusing it.** Its 0,115 and 0,450 atm are the
 pressures _in the mixture_ — equilibrium values, not initial ones — so it is a missing-pressure
@@ -88,7 +88,7 @@ same care `3-ar/syrufastinn` needed over `√(Ka·C)` against the quadratic.
 The book's three operations (`ch13/m68798`): reverse an equation and K becomes 1/K; multiply it
 through by n and K becomes Kⁿ; add two equations and the K values multiply.
 
-**None of the three is a new rule, and the Skilja step says so in as many words.** K is a ratio of
+**None of the three is a new rule, and the box `Hvers vegna?` on the Skilja step shows why.** K is a ratio of
 product terms over reactant terms, so swapping the sides inverts the ratio, multiplying the
 coefficients raises every term to that power, and adding two equations multiplies the two ratios and
 cancels whatever stands on both sides. One fact, three consequences — which is worth more to a
@@ -140,8 +140,9 @@ denominator and builds the numerator — and it sweeps 0 to infinity across the 
 there is exactly one root and bisection always finds it.
 
 The payoff is that stoichiometry stops mattering. N₂ + 3H₂ ⇌ 2NH₃ from 1,0 and 3,0 M is a **quartic**
-by hand; here it is the same call as a 1:1 case, and a test checks the mass balance across the
-table. Every textbook restricts its ICE problems to algebra a student can do; this one does not have
+by hand, though from that 1 : 3 mixture a square root of both sides brings it down to a quadratic,
+which is what the screen says; here it is the same call as a 1:1 case, and a test checks the mass
+balance across the table. Every textbook restricts its ICE problems to algebra a student can do; this one does not have
 to, so the Beita phase can pose the reaction the chapter is actually about.
 
 Heterogeneous reactions are **refused**, not approximated: a solid does not appear in K, so an ICE
@@ -151,12 +152,12 @@ to remove.
 ## Agreement with the rest of the platform, asserted
 
 - **HCN.** The book's algebra-simplifying example is HCN at Kc = 4,9 × 10⁻¹⁰, which is the same
-  number as its sýrufasti, and `3-ar/syrufastinn` ships that from Brown Table D.1. The Skilja phase
-  claims they are the same quantity rather than two that happen to agree, so a test holds the two
+  number as its sýrufasti, and `3-ar/syrufastinn` ships that from Brown Table D.1. The HCN problem
+  in Beita says that K for the dissociation of an acid is called sýrufasti, so a test holds the two
   files to it.
 - **PbCl₂.** The book's first heterogeneous example is `PbCl₂(s) ⇌ Pb²⁺ + 2Cl⁻` with
-  Kc = [Pb²⁺][Cl⁻]² — which _is_ a leysnimargfeldi. `3-ar/leysnijafnvaegi` ships that salt. Skilja
-  derives the Ksp expression from the general rule and says so.
+  Kc = [Pb²⁺][Cl⁻]² — which _is_ a leysnimargfeldi. `3-ar/leysnijafnvaegi` ships that salt. Æfa's
+  item on it says so, and points on to that game, which comes later in the course.
 - **The five per cent rule.** Same threshold as `syrufastinn` and `leysnijafnvaegi`, which is also
   the book's. Three nodes in one chain with three thresholds would teach that the number is
   arbitrary.
@@ -234,7 +235,8 @@ Siggi ruled in November. What changed, and what to keep:
 - **Every section opens with `SectionBar`** and has no game `Header`, which is on the menu only:
   Kanna (position = the page), Skilja (the step), Æfa and Beita (the item) and Nærmynd (no
   position: it is one view driven by a slider).
-- **Æfa is one counted section of 26 items over its four tasks**, with one result, `N af 26 rétt`.
+- **Æfa is one counted section of 25 items over its four tasks**, with one result, `N af 25 rétt`
+  (26 until 2026-12-26, when the CS₂ item became Skilja's worked example).
   The task chips are grey and open a task out of order. A task's last item reads `Næsta` and opens
   the next task not yet done; the last task left reads `Sjá niðurstöður`. On a small phone a task
   opens with its `Athuga` on screen, and the chips are a short scroll up where both do not fit.
@@ -274,7 +276,7 @@ Siggi ruled in November. What changed, and what to keep:
   last verdict, and the worked numbers below it.
 - **Kanna ends in `Áfram`**, which opens Skilja. On its last page a status line stands where the
   button will be until all four mixtures have been tried
-  (`Prófaðu allar fjórar blöndurnar (2/4)`). **Skilja ends in `Áfram` four times and then
+  (`Prófaðu allar fjórar blöndurnar (2/4)`). **Skilja ends in `Áfram` five times and then
   `Byrja`**, which opens Æfa.
 - **Nærmynd's play button is grey**: `Spila`, and `Stöðva` while it runs.
 - **The menu shows each counted section's result**, `N af M rétt`, and keeps the best count. A
@@ -282,7 +284,7 @@ Siggi ruled in November. What changed, and what to keep:
   when its screen opens; leaving before that records nothing. The storage key is unchanged.
 - **The tests play through `src/__tests__/play.tsx`**: one helper per step of each task, so a test
   says what the student does. `aefa-result`, `beita-result` and `menu-results` hold the counts.
-- **No recorded path reaches a result screen.** A browser test has 30 seconds, and 26 items do not
+- **No recorded path reaches a result screen.** A browser test has 30 seconds, and 25 items do not
   fit in it; the shared `ResultScreen` is replayed in Gaslögmál's paths and counted in the unit
   tests here.
 - **Skilja's loop in `e2e/mobile-game-screens.ts` names `main h1` as its prompt**, and the steps
@@ -321,14 +323,48 @@ once the student has found it:
   and the second prediction's 175 px, while the search and the four mixtures are on screen. On a
   1366×768 laptop every page is whole.
 
+## The clarity review (2026-12-26)
+
+Every screen was read cold, every control pressed, and the pictures shown to two fresh readers, one
+before the changes and one after. The questions and the shared rules are in
+`docs/game-ux-standard.md`; the new wording is in `docs/REVIEW-QUEUE.md` C84.
+
+- **ICE is taught before it is asked for.** Beita opened on an empty ICE table that no page had
+  explained. Skilja has a sixth page, `ICE-taflan`: what the three letters stand for, one table
+  worked through to its numbers, and the five per cent rule with one example where x may be dropped
+  and one where it may not. Its two reactions are not Beita's, and `ice-example.test.ts` holds that.
+- **A constant is written one way.** The same K stood as `0,64`, `6,4 × 10⁻¹` and `6,40 × 10⁻¹` on
+  neighbouring screens. `engine/written.ts` writes all of them now, plain from 0,01 up to 1000 and
+  with a power of ten outside that, to the figures the book gives. An answer the fields take as
+  a number and a power is printed both ways (`0,135 = 1,35 × 10⁻¹`).
+- **Every printed line follows from the one above it on a calculator**, held by
+  `worked-examples.test.tsx`, which reads the lines off the screens and works them out.
+- **No text points back to a game the student has not reached.** Several said "as you saw in Hliðrun
+  jafnvægis" or "from Leysnijafnvægi", which both come later. They point on now
+  (`Um það er leikurinn Jafnvægisstjóri`), and a test holds it.
+- **The reasons in Æfa and Beita explain the item**, where many commented on it
+  (`Kennslubókardæmið.`, `Sama regla, meiri bókhald.`). One was false: the Haber problem was said to
+  be out of reach of pen and paper, and a square root of both sides leaves a quadratic.
+- **Kanna's third mixture is its own.** It was the book's second experiment, which Æfa and Beita ask
+  about, so the page gave their answer. The fourth was called `Tífalt þynnra` and is
+  `Þynnri hvarfefni`, since it is ten times thinner than only one of the other three.
+- **Nærmynd:** the graph's two lines take the colours of the flasks' headings, blue for the one that
+  started with hvarfefni and green for myndefni; K is a dashed grey line; the expression for Q
+  stands on the screen, which a student opens before any other; and the note says that the counts are
+  rounded while Q is not, since 9 · 9 / (11 · 11) is 0,67 and the screen says 0,64.
+- **`Kc = [Pb²⁺]·[Cl⁻]²`** where nothing is below the line. It read `… / 1`, beside a sentence that
+  said there was no denominator. In the shared engine, so any game that prints one follows.
+
 ## Layout
 
 ```
 packages/shared/engine/equilibrium.ts   the maths; no React, no Icelandic
                                         (shared with `3-ar/equilibrium-shifter`)
 src/data/reactions.ts       24 reactions, every constant cited to a module
-src/data/problems.ts        7 expression · 6 direction · 8 Kc→Kp · 7 ICE (M) · 4 ICE (atm)
+src/data/problems.ts        7 expression · 6 direction · 7 Kc→Kp · 7 ICE (M) · 4 ICE (atm)
 src/data/coupled.ts         5 coupled: 3 single-rule, then the book's 2 combinations
+src/data/ice-example.ts     Skilja's two worked ICE examples, computed and written line by line
+src/engine/written.ts       how a constant, a quotient and an answer are written, in one place
 src/engine/naermynd.ts       Nærmynd's two flasks: path, counts and Q at each moment
 src/engine/kanna.ts         Kanna's flasks, and what each combination gives in them
 src/data/kanna.ts           Kanna's sentences, with the numbers put in from the engine

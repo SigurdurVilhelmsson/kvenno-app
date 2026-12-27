@@ -83,12 +83,14 @@ describe('the flasks', () => {
 
   it('compares the balloons in the line below, and never names the setting to change', () => {
     expect(flaskLine(FLASK_C, 0, false)).toBe('Flöskurnar eru eins.');
-    expect(flaskLine({ strips: 8, acidMl: 50 }, 1, false)).toBe('Jafnstór blaðra og í C.');
-    expect(flaskLine({ strips: 2, acidMl: 50 }, 2, false)).toBe('Minni blaðra en í C.');
+    expect(flaskLine({ strips: 8, acidMl: 50 }, 1, false)).toBe('Þín blaðra er jafnstór og í C.');
+    expect(flaskLine({ strips: 2, acidMl: 50 }, 2, false)).toBe('Þín blaðra er minni en í C.');
     expect(flaskLine({ strips: 6, acidMl: 100 }, 1, true)).toBe(
-      'Stærri blaðra en í C. Prófaðu fleiri stillingar.'
+      'Þín blaðra er stærri en í C. Prófaðu fleiri stillingar.'
     );
-    expect(flaskLine({ strips: 6, acidMl: 100 }, ENOUGH, true)).toBe('Stærri blaðra en í C.');
+    expect(flaskLine({ strips: 6, acidMl: 100 }, ENOUGH, true)).toBe(
+      'Þín blaðra er stærri en í C.'
+    );
     for (const flask of settings) {
       expect(flaskLine(flask, 1, larger(flask))).not.toMatch(/sýr|magnesíum|bút/);
     }
@@ -126,9 +128,9 @@ describe('the table', () => {
       'Hvarfið er ekki byrjað.',
       'Bæði hvarfefnin eru enn til.',
       'N₂ er búið.',
-      'Ekki hægt: {3 N₂} þarf en aðeins 2 eru til.',
+      'Ekki hægt: það þarf {3 sameindir} af N₂ en aðeins 2 eru til, svo eina vantar.',
     ]);
-    expect(TABLE_PAGE.found[0]).toContain('N₂ er takmarkandi hvarfefni og {3 H₂}');
+    expect(TABLE_PAGE.found[0]).toContain('N₂ er takmarkandi hvarfefni og {3 sameindir} af H₂');
   });
 
   it('writes a change with its sign, a true minus and a bare zero', () => {
@@ -170,9 +172,9 @@ describe('the predictions', () => {
   });
 
   it('ask before they tell: no setup or question holds what the reveal says', () => {
-    expect(FLASK_PREDICTION.setup).toContain('Í hverri flösku eru {50 mL} af saltsýru.');
-    expect(MOLECULE_PREDICTION.setup).toContain('{6 H₂} og {4 O₂}');
-    expect(MOLECULE_PREDICTION.explanation[0]).toContain('duga því í 3 skipti en {4 O₂} í 4.');
+    expect(FLASK_PREDICTION.setup).toContain('{50 mL} í hverri flösku');
+    expect(MOLECULE_PREDICTION.setup).toContain('{6 sameindir} af H₂ og 4 af O₂');
+    expect(MOLECULE_PREDICTION.explanation[0]).toContain('H₂ dugar því í 3 skipti en O₂ í 4.');
     expect(GRAM_PREDICTION.explanation[0]).toContain('{5,0 mól}');
     expect(GRAM_PREDICTION.explanation[0]).toContain('{0,31 mól}');
     for (const { setup, question } of PREDICTIONS) {

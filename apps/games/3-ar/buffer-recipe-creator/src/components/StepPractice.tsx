@@ -25,6 +25,7 @@ import {
   EntryAlert,
   HintButton,
   OptionList,
+  Powers,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -33,6 +34,8 @@ import {
   Verdict,
   VerdictDetail,
 } from '@shared/components';
+import { PARTICLE_COLOR } from '@shared/components/ParticleBeaker';
+import { ballCss } from '@shared/components/Shaded';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -102,7 +105,7 @@ export interface StepItem {
   solved: string;
   /** The whole working, printed once the last step's answer is out. */
   worked: ReactNode;
-  /** Under the problem on a laptop, after the steps on a phone: context, a comparison. */
+  /** Under the item: where such a buffer is used. */
   aside?: ReactNode;
   /** Under the item once its answer is out: something to try with the finished buffer. */
   extras?: ReactNode;
@@ -409,15 +412,18 @@ function StepRun({
       </div>
     )
   );
+  const settledReason =
+    latest < 0 || settled[latest].how === 'right'
+      ? ''
+      : `${settled[latest].reason} Rétt svar: ${item.steps[latest].answer}`;
   const panel = latest >= 0 && !tried && (
     <Verdict
       groupRef={beforeRef}
+      // The next step stands open right under this verdict, so it says whose it is.
+      caption={`Svar þitt við skrefi ${latest + 1}:`}
       right={settled[latest].how === 'right'}
-      reason={
-        settled[latest].how === 'right'
-          ? ''
-          : `${settled[latest].reason} Rétt svar: ${item.steps[latest].answer}`
-      }
+      reason={settledReason}
+      reasonView={<Powers text={settledReason} />}
       className="mb-4 phone:mb-2"
     >
       <VerdictDetail>
@@ -503,19 +509,20 @@ function StepRun({
       </div>
     );
 
+  const verdictReason =
+    isLast && run.isRight
+      ? settled.some((s) => s.how === 'printed')
+        ? `${item.solved} ${NOT_COUNTED}`
+        : item.solved
+      : isLast && run.showAnswer
+        ? `${reason} Rétt svar: ${step.answer}`
+        : reason;
   const verdict = closed && (
     <Verdict
       groupRef={verdictRef}
       right={isLast && run.isRight}
-      reason={
-        isLast && run.isRight
-          ? settled.some((s) => s.how === 'printed')
-            ? `${item.solved} ${NOT_COUNTED}`
-            : item.solved
-          : isLast && run.showAnswer
-            ? `${reason} Rétt svar: ${step.answer}`
-            : reason
-      }
+      reason={verdictReason}
+      reasonView={<Powers text={verdictReason} />}
       className="mb-4 phone:mb-3"
     >
       {final && <VerdictDetail>{item.worked}</VerdictDetail>}
@@ -676,11 +683,18 @@ export function ProblemCard({
         {[acid, base].map((part, i) => (
           <div
             key={part.label}
-            className={`rounded-lg p-3 phone:px-2 phone:py-1 ${i === 0 ? 'bg-amber-50' : 'bg-indigo-50'}`}
+            className="rounded-lg border border-warm-200 bg-white p-3 phone:px-2 phone:py-1"
           >
-            <div
-              className={`text-xs font-semibold ${i === 0 ? 'text-amber-800' : 'text-indigo-800'}`}
-            >
+            {/* The colours of the balls in Stig 1 and of the bars under the item. */}
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-warm-700">
+              <span
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 rounded-full"
+                style={{
+                  background: ballCss(PARTICLE_COLOR[i === 0 ? 'HA' : 'A'].color),
+                  border: `1px solid ${PARTICLE_COLOR[i === 0 ? 'HA' : 'A'].edge}`,
+                }}
+              />
               {part.label}
             </div>
             <div className="font-bold text-warm-900">{part.name}</div>

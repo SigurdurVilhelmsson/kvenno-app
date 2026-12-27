@@ -48,7 +48,7 @@ describe('the Beita problem set', () => {
   it('labels every problem with the symbol its constant is stated in', () => {
     for (const p of BEITA_PROBLEMS) {
       expect(p.constantSymbol, p.id).toBe(p.reaction.constant!.basis === 'Kp' ? 'Kp' : 'K');
-      expect(p.expression, p.id).toContain(p.constantSymbol === 'Kp' ? 'Kp =' : 'Kc =');
+      expect(p.expression.startsWith(`${p.constantSymbol} = `), p.id).toBe(true);
     }
   });
 
@@ -99,7 +99,7 @@ describe('the screen reads its unit off the problem', () => {
     expect(index).toBeGreaterThanOrEqual(0);
     openProblem(index);
     revealExtent(index);
-    expect(screen.getByText(/stendur í/)).toBeTruthy();
+    expect(screen.getByText(/sýnir þrýstimælir því ekki/)).toBeTruthy();
     expect(screen.queryByText(/Heildarþrýstingurinn fer úr/)).toBeNull();
   });
 

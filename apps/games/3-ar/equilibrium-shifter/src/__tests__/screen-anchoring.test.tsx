@@ -75,7 +75,7 @@ describe('the game keeps its place and its focus', () => {
   async function openLearning() {
     render(<App />);
     press(/Æfingahamur/);
-    await screen.findByText('Veldu álag sem þú vilt beita:');
+    await screen.findByText('Hvaða álag viltu setja á kerfið?');
     // Let the menu finish fading, so the screen swap has run.
     await settle();
   }
@@ -84,7 +84,8 @@ describe('the game keeps its place and its focus', () => {
   function pickFirstStress(right: boolean) {
     const eq = onScreen();
     const stress = eq.possibleStresses[0];
-    if (screen.queryByText('Veldu álag sem þú vilt beita:')) press(getStressDescriptionIs(stress));
+    if (screen.queryByText('Hvaða álag viltu setja á kerfið?'))
+      press(getStressDescriptionIs(stress));
     const answer = calculateShift(eq, stress).direction;
     const choice = right
       ? answer
@@ -161,11 +162,11 @@ describe('the game keeps its place and its focus', () => {
 
     top = -900;
     press('Prófa annað álag');
-    await screen.findByText('Veldu álag sem þú vilt beita:');
+    await screen.findByText('Hvaða álag viltu setja á kerfið?');
     await settle();
     expect(scrollBy).not.toHaveBeenCalled();
     expect(equation()?.textContent).toBe(first);
-    expect(document.activeElement?.textContent).toBe('Veldu álag sem þú vilt beita:');
+    expect(document.activeElement?.textContent).toBe('Hvaða álag viltu setja á kerfið?');
   });
 
   it('a press on Næsta or Prófa annað álag within 400 ms of the verdict is dropped', async () => {
@@ -182,7 +183,7 @@ describe('the game keeps its place and its focus', () => {
 
     now += 450;
     press('Prófa annað álag');
-    await screen.findByText('Veldu álag sem þú vilt beita:');
+    await screen.findByText('Hvaða álag viltu setja á kerfið?');
   });
 
   it('a stress cannot be chosen by the second tap of the press that brought the list', async () => {
@@ -192,13 +193,13 @@ describe('the game keeps its place and its focus', () => {
     // A frozen clock from here: the list appears and is pressed in the same moment.
     vi.spyOn(performance, 'now').mockImplementation(() => now);
     press('Prófa annað álag');
-    await screen.findByText('Veldu álag sem þú vilt beita:');
+    await screen.findByText('Hvaða álag viltu setja á kerfið?');
     const second = getStressDescriptionIs(onScreen().possibleStresses[1]);
     press(second);
-    expect(screen.getByText('Veldu álag sem þú vilt beita:')).toBeTruthy();
+    expect(screen.getByText('Hvaða álag viltu setja á kerfið?')).toBeTruthy();
     now += 450;
     press(second);
-    expect(screen.queryByText('Veldu álag sem þú vilt beita:')).toBeNull();
+    expect(screen.queryByText('Hvaða álag viltu setja á kerfið?')).toBeNull();
   });
 
   it('Keppnishamur: Næsta brings the clock and the next equation into view', async () => {

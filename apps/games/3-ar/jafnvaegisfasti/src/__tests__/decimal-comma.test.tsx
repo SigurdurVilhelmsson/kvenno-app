@@ -55,13 +55,13 @@ function expectCommaOnly(where: string) {
 describe('the decimal comma on screen', () => {
   it('Skilja writes R with a comma, and so does every other step', () => {
     render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
-    for (let step = 0; step < 5; step += 1) {
+    for (let step = 0; step < 6; step += 1) {
       expectCommaOnly(`Skilja step ${step + 1}`);
       if (step === 2) {
-        expect(document.body.textContent).toContain('R = 0,0821');
-        expect(document.body.textContent).toContain('Δn = 2 − (1 + 3) = −2');
+        expect(document.body.textContent).toContain('R er 0,0821');
+        expect(document.body.textContent).toContain('Δn = 3 − 5 = −2');
       }
-      fireEvent.click(screen.getByText(step === 4 ? 'Byrja' : 'Áfram'));
+      fireEvent.click(screen.getByText(step === 5 ? 'Byrja' : 'Áfram'));
     }
   });
 
@@ -79,7 +79,9 @@ describe('the decimal comma on screen', () => {
       press('Athuga');
       const { deltaN } = problem;
       const shown = deltaN < 0 ? `−${-deltaN}` : String(deltaN);
-      expect(document.body.textContent, problem.id).toContain(`Δn = ${shown} `);
+      expect(document.body.textContent, problem.id).toMatch(
+        new RegExp(`Δn = \\d − \\d = ${shown}(?!\\d)`)
+      );
       onward();
     }
   });

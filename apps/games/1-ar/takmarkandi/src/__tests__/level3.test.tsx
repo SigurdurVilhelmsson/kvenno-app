@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   FAR_OFF_MASS,
   TITLES,
+  begin,
   button,
   check,
   comma,
@@ -19,6 +20,7 @@ import {
   playProblem3,
   position,
   press,
+  printedYield,
   problem3,
   question3,
   result,
@@ -29,7 +31,7 @@ import {
   write,
 } from './play';
 import { Level3, NOT_POSITIVE, UNREADABLE_ANSWER } from '../components/Level3';
-import { YIELD_PROBLEMS } from '../data/yieldProblems';
+import { EXAMPLE, YIELD_PROBLEMS } from '../data/yieldProblems';
 import {
   PERCENT_AS_FRACTION,
   PERCENT_INVERTED,
@@ -42,7 +44,8 @@ setup();
 
 /**
  * Stig 3 on the practice loop of `docs/game-ux-standard.md`: five problems of
- * three steps each, one run of fifteen, `N af 15 rétt`.
+ * three steps each, one run of fifteen, `N af 15 rétt`, after one page on the
+ * three words it asks with.
  *
  * **The molar masses are the route to the answer here**, so a test reads them
  * off the screen: a level that asks for grams of product while hiding the
@@ -56,8 +59,13 @@ const STEPS = PROBLEMS * 3;
 
 function start(onComplete = vi.fn()) {
   render(<Level3 title={TITLES[3]} onComplete={onComplete} onBack={vi.fn()} />);
+  begin();
   return onComplete;
 }
+
+/** Which parts of the calculation are worked on screen. */
+const workedParts = () =>
+  [...document.querySelectorAll('[data-yield-part]')].map((e) => e.getAttribute('data-yield-part'));
 
 /** Past the first step of the problem on screen, answered right. */
 function toTheoretical() {
@@ -79,6 +87,7 @@ describe('what is on the card', () => {
     const { container } = render(
       <Level3 title={TITLES[3]} onComplete={vi.fn()} onBack={vi.fn()} />
     );
+    begin();
     expect(container.querySelector('h1')?.textContent).toBe(TITLES[3]);
     expect(position()).toBe(`1/${STEPS}`);
     expect(container.textContent).toContain(`Dæmi 1 af ${PROBLEMS} · Skref 1 af 3`);
@@ -105,6 +114,7 @@ describe('what is on the card', () => {
     const { container } = render(
       <Level3 title={TITLES[3]} onComplete={vi.fn()} onBack={vi.fn()} />
     );
+    begin();
     const problem = problem3();
     const { result: r } = problem;
     // Nothing of the answer before the first step is answered.
@@ -115,18 +125,20 @@ describe('what is on the card', () => {
     next();
     expect(container.textContent).toContain(`Takmarkandi hvarfefni: ${r.limitingFormula}`);
     expect(container.textContent).not.toContain('Fræðilegar heimtur:');
-    expect(question3()).toBe(`Hverjar eru fræðilegar heimtur af ${problem.productFormula}?`);
+    expect(question3()).toBe(
+      `Hve mikið af ${problem.productFormula} getur mest myndast (fræðilegar heimtur)?`
+    );
     // Wrong on the second, left after one try: the third still has the mass.
     write(FAR_OFF_MASS);
     check();
     next();
     expect(container.textContent).toContain(
-      `Fræðilegar heimtur: ${comma(r.theoreticalGrams)} g ${problem.productFormula}`
+      `Fræðilegar heimtur: ${printedYield(problem)} af ${problem.productFormula}`
     );
     expect(container.textContent).toContain(
-      `Úr tilrauninni komu ${comma(r.actualGrams)} g af ${problem.productFormula}.`
+      `Raunheimtur: ${comma(r.actualGrams)} g af ${problem.productFormula}`
     );
-    expect(question3()).toBe('Hverjar eru prósentuheimturnar?');
+    expect(question3()).toBe('Hve mörg prósent fengust af fræðilegu heimtunum (prósentuheimtur)?');
   });
 });
 
@@ -264,31 +276,31 @@ describe('the theoretical yield', () => {
     const onComplete = start();
     // Problem 1: wrong, then right.
     toTheoretical();
-    let { result: r } = problem3();
+    const first = problem3();
     write(FAR_OFF_MASS);
     check();
     retry();
     expect(field().value).toBe(FAR_OFF_MASS);
     expect(field().readOnly).toBe(false);
-    write(comma(r.theoreticalGrams));
+    write(comma(first.result.theoreticalGrams));
     check();
     expect(verdictText()).toContain('Rétt!');
     next();
-    write(comma(r.percent, 1));
+    write(comma(first.result.percent, 1));
     check();
     next();
     // Problem 2: wrong twice.
     toTheoretical();
-    ({ result: r } = problem3());
+    const second = problem3();
     write(FAR_OFF_MASS);
     check();
     retry();
     write('0,002');
     check();
-    expect(verdictText()).toContain(`Rétt svar: ${comma(r.theoreticalGrams)} g.`);
+    expect(verdictText()).toContain(`Rétt svar: ${printedYield(second)}.`);
     expect(button('Reyna aftur')).toBeNull();
     next();
-    write(comma(r.percent, 1));
+    write(comma(second.result.percent, 1));
     check();
     next();
     for (let p = 2; p < PROBLEMS; p++) playProblem3([true, true, true]);
@@ -371,21 +383,18 @@ describe('the percent yield', () => {
     start();
     toPercent();
     const problem = problem3();
-    const { result: r } = problem;
-    expect(screen.queryByText('Útreikningurinn')).toBeNull();
+    expect(workedParts()).toEqual([]);
     write('3');
     check();
     // A first wrong try: the reason, and nothing that states the answer.
-    expect(screen.queryByText('Útreikningurinn')).toBeNull();
-    expect(verdictText()).not.toContain(problem.context);
+    expect(workedParts()).toEqual([]);
+    expect(document.body.textContent).not.toContain(problem.context);
     retry();
-    write(comma(r.percent, 1));
+    write(comma(problem.result.percent, 1));
     check();
     expect(verdictText()).toContain('Rétt!');
-    expect(verdictText()).toContain('Útreikningurinn');
-    expect(verdictText()).toContain(`${r.excessFormula} eftir:`);
-    expect(verdictText()).toContain(`Prósentuheimtur:${comma(r.percent, 1)} %`);
-    expect(verdictText()).toContain(problem.context);
+    expect(workedParts()).toEqual(['limiting', 'theoretical', 'percent']);
+    expect(document.body.textContent).toContain(problem.context);
   });
 
   it('shows it after a second wrong answer too, with the answer', () => {
@@ -398,18 +407,48 @@ describe('the percent yield', () => {
     write('4');
     check();
     expect(verdictText()).toContain(`Rétt svar: ${comma(r.percent, 1)} %.`);
-    expect(verdictText()).toContain('Útreikningurinn');
+    expect(workedParts()).toHaveLength(3);
   });
+});
 
-  it('does not show it under the first two steps', () => {
+describe('the working of a step', () => {
+  it('comes with the step it explains, right or wrong, and only once its answer is out', () => {
     start();
-    pick(problem3().result.limitingFormula);
+    const problem = problem3();
+    expect(workedParts()).toEqual([]);
+    pick(excessOf(problem));
     check();
-    expect(screen.queryByText('Útreikningurinn')).toBeNull();
+    expect(workedParts()).toEqual(['limiting']);
+    expect(document.body.textContent).toContain(
+      `Lægri talan er hjá ${problem.result.limitingFormula}, svo það klárast fyrst.`
+    );
     next();
-    write(comma(problem3().result.theoreticalGrams));
+    expect(workedParts()).toEqual([]);
+    write(FAR_OFF_MASS);
     check();
-    expect(screen.queryByText('Útreikningurinn')).toBeNull();
+    expect(workedParts(), 'the working stood under a first wrong try').toEqual([]);
+    retry();
+    write(comma(problem.result.theoreticalGrams));
+    check();
+    expect(workedParts()).toEqual(['theoretical']);
+  });
+});
+
+describe('the page before the problems', () => {
+  it('says what the three words mean and works one example, which is no problem here', () => {
+    const { container } = render(
+      <Level3 title={TITLES[3]} onComplete={vi.fn()} onBack={vi.fn()} />
+    );
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Heimtur í grömmum');
+    for (const word of ['Fræðilegar heimtur:', 'Raunheimtur:', 'Prósentuheimtur:']) {
+      expect(container.textContent).toContain(word);
+    }
+    expect(workedParts()).toEqual(['limiting', 'theoretical', 'percent']);
+    expect(container.textContent).toContain(EXAMPLE.reaction.equation);
+    expect(YIELD_PROBLEMS.map((p) => p.reaction.equation)).not.toContain(EXAMPLE.reaction.equation);
+    expect(position()).toBeNull();
+    begin();
+    expect(position()).toBe(`1/${STEPS}`);
   });
 });
 

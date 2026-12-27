@@ -215,6 +215,30 @@ describe('particles in a picture that stands still', () => {
     expect(flagged).toHaveLength(3);
     expect(flagged[0].querySelector('[stroke-dasharray]')).not.toBeNull();
   });
+
+  // Lausnir's Stig 2 goes from one pair of glasses to the next in place: thirty particles in a
+  // full glass, then thirty in a half full one, which were drawn above the water.
+  it('lays scattered particles out again when their room or colour changes, the count the same', () => {
+    const glass = (top: number, color: string) => (
+      <svg>
+        <Scattered
+          groups={[{ kind: 'eind', count: 12, color, r: 2 }]}
+          room={() => ({ left: 0, right: 60, top, bottom: 100 })}
+        />
+      </svg>
+    );
+    const { container, rerender } = render(glass(10, '#1d4ed8'));
+    const heights = () =>
+      [...container.querySelectorAll('[data-particle] circle')].map((c) =>
+        Number(c.getAttribute('cy'))
+      );
+    expect(Math.min(...heights())).toBeLessThan(60);
+    const before = container.innerHTML;
+    rerender(glass(60, '#1d4ed8'));
+    expect(Math.min(...heights())).toBeGreaterThanOrEqual(58);
+    rerender(glass(10, '#16a34a'));
+    expect(container.innerHTML).not.toBe(before);
+  });
 });
 
 describe('the frame of a picture on an introduction card', () => {

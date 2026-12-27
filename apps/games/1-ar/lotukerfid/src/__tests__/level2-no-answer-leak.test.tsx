@@ -28,7 +28,7 @@ function periodicGrid() {
 
 /** The legend a student can read: on screen, and not the hidden copy that holds its space. */
 function legend(): HTMLElement | null {
-  const label = screen.queryByText(/Al — Alkalímálmar/);
+  const label = screen.queryByText('Alkalímálmar');
   return label && !label.closest('[aria-hidden="true"]') ? label : null;
 }
 

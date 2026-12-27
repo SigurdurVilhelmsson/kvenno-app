@@ -4,6 +4,9 @@ import { SCALE_WORDS } from '../data/grunnur';
  * The pH scale from 0 to 14 with the strength of H⁺ above it: ten times less for
  * every step to the right.
  *
+ * `hlutlaus` is one line, at pH 7. It was a white band as wide as the word until 2026-12-27,
+ * and read off the bar pH 5,5 to 8,5 was neutral.
+ *
  * A row of fifteen equal cells, so pH 7 stands at the middle of the bar and a mark
  * at any pH is `(pH + 0,5) / 15` of the way across. The strength is printed as a
  * power of ten at every other step, which is as close as the labels can stand on a
@@ -70,6 +73,11 @@ export function PhKvardi({ marks = [], className = '' }: PhKvardiProps) {
 
         <span />
         <div>
+          <div className="grid grid-cols-[1fr_auto_1fr] text-center text-[11px] leading-4 text-warm-800">
+            <span>{SCALE_WORDS.acidic}</span>
+            <span className="font-semibold">{SCALE_WORDS.neutral}</span>
+            <span>{SCALE_WORDS.basic}</span>
+          </div>
           {marks.length > 0 && (
             <div className="relative h-2.5">
               {marks.map((pH, index) => (
@@ -82,12 +90,14 @@ export function PhKvardi({ marks = [], className = '' }: PhKvardiProps) {
               ))}
             </div>
           )}
-          <div className="grid h-5 grid-cols-[1fr_auto_1fr] items-center overflow-hidden rounded border border-warm-300 text-center text-[11px] leading-4">
-            <span className="h-full bg-amber-100 text-warm-800">{SCALE_WORDS.acidic}</span>
-            <span className="h-full bg-white px-1 font-semibold text-warm-800">
-              {SCALE_WORDS.neutral}
-            </span>
-            <span className="h-full bg-indigo-100 text-warm-800">{SCALE_WORDS.basic}</span>
+          <div className="relative grid h-2.5 grid-cols-2 overflow-hidden rounded border border-warm-300">
+            <span className="bg-amber-200" />
+            <span className="bg-indigo-200" />
+            <span
+              data-neutral-line
+              className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-warm-900"
+              style={{ left: `${scalePosition(7)}%` }}
+            />
           </div>
         </div>
 

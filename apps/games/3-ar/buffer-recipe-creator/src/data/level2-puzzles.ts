@@ -2,6 +2,7 @@
 // Students apply the formula to calculate ratios and masses
 
 import { solveBuffer } from '../engine/buffer';
+import { printedMoles } from '../engine/worked';
 import type { BufferProblem } from '../types';
 import { BUFFER_PROBLEMS } from './problems';
 
@@ -26,7 +27,9 @@ export type Level2Step = 'stefna' | 'hlutfall' | 'massi';
  * **The hints belong to a step and never give its answer** (2026-12-22,
  * `docs/game-ux-standard.md`). Until then a puzzle had four tiers for the whole
  * of it, the last of which was the worked solution; the level now prints that
- * itself, once the answer is out. A hint may quote what an earlier step found.
+ * itself, once the answer is out. Since 2026-12-27 none of them sets the
+ * item's own numbers into a formula either, so every one is free: they say how
+ * the step is worked, and the student does the arithmetic.
  */
 export interface Level2Puzzle {
   id: number;
@@ -46,8 +49,6 @@ interface Level2PuzzleSource {
   taskIs: string;
   ratioTolerance: number;
   massTolerance: number;
-  /** The first hint of the first step, naming the system. May quote the problem's pKa. */
-  topicIs: (problem: BufferProblem) => string;
   /** A sentence appended to the derived explanation — context, not arithmetic. */
   noteIs: string;
 }
@@ -63,6 +64,14 @@ function findProblem(id: number): BufferProblem {
   if (!problem) throw new Error(`Level 2 puzzle points at missing problem ${id}`);
   return problem;
 }
+
+/** Where the key for 10ˣ is, and what goes into it. Stig 3 gives it too. */
+export const CALCULATOR_HINT =
+  'Á mörgum reiknivélum er 10ˣ slegið inn með SHIFT og log. Settu mismuninn pH − pKa þar inn, með formerki.';
+
+/** How moles are split by a ratio, without a number of the item's. Stig 3 gives it too. */
+export const SPLIT_HINT =
+  'Hlutfallið segir hve margir hlutar af basa koma á móti 1 hluta af sýru. Mól sýru = heildarmól ÷ (1 + hlutfall), og mól basa eru afgangurinn.';
 
 function build(source: Level2PuzzleSource): Level2Puzzle {
   const problem = findProblem(source.problemId);
@@ -82,35 +91,36 @@ function build(source: Level2PuzzleSource): Level2Puzzle {
   const diff = problem.targetPH - problem.pKa;
   const pH = fmt(problem.targetPH, 2);
   const pKa = fmt(problem.pKa, 2);
-  const ratio = fmt(r.ratio, 2);
-  const totalMoles = problem.totalConcentration * problem.volume;
+  // To three decimals, as the level prints it.
+  const ratio = fmt(printedMoles(r.ratio, problem.totalConcentration * problem.volume).ratio, 3);
+  const [acidForm, baseForm] = problem.system.split(' / ');
+  const from = (form: string, salt: string) => (form === salt ? form : `${form} (úr ${salt})`);
 
   const side = diff > 0 ? 'hærra' : diff < 0 ? 'lægra' : null;
   const stepHints: Record<Level2Step, string[]> = {
-    stefna: [source.topicIs(problem), `Berðu markmiðs-pH (${pH}) saman við pKa (${pKa}).`],
+    stefna: [
+      `Hér er sýran ${from(acidForm, problem.acidName)} og basinn ${from(baseForm, problem.baseName)}.`,
+      `Berðu markmiðs-pH (${pH}) saman við pKa (${pKa}).`,
+    ],
     hlutfall: [
       side
         ? `Markmiðs-pH er ${side} en pKa, svo hlutfallið á að vera ${diff > 0 ? 'stærra' : 'minna'} en 1.`
         : 'Markmiðs-pH er jafnt pKa, svo veldisvísirinn er 0.',
-      `Notaðu 10ˣ á reiknivélinni: 10^(${signed(diff)}).`,
+      CALCULATOR_HINT,
     ],
     massi: [
-      `Heildarmól = ${fmt(problem.totalConcentration, 3)} M × ${fmt(problem.volume, 1)} L = ` +
-        `${fmt(totalMoles, 4)} mól.`,
-      `Mól sýru = heildarmól / (1 + hlutfall) = ${fmt(totalMoles, 4)} / (1 + ${ratio}). ` +
-        'Mól basa eru afgangurinn.',
-      `Massi = mól × mólmassi: ${fmt(problem.acidMolarMass, 2)} g/mól fyrir sýruna og ` +
-        `${fmt(problem.baseMolarMass, 2)} g/mól fyrir basann.`,
+      'Heildarmól = heildarstyrkur × rúmmál í lítrum.',
+      SPLIT_HINT,
+      'Massi = mól × mólmassi. Mólmassi beggja efna stendur hér fyrir ofan.',
     ],
   };
 
-  const where = diff > 0 ? 'yfir' : diff < 0 ? 'undir' : 'jafnt';
   const offset =
-    diff === 0
+    side === null
       ? `pH ${pH} er jafnt pKa`
-      : `pH ${pH} er ${fmt(Math.abs(diff), 2)} einingum ${where} pKa (${pKa})`;
+      : `pH ${pH} er ${fmt(Math.abs(diff), 2)} ${side} en pKa (${pKa})`;
   const explanationIs =
-    `${offset}, svo hlutfallið [Basi]/[Sýra] = 10^(${signed(diff)}) ≈ ${ratio}. ` + source.noteIs;
+    `${offset}, svo [Basi]/[Sýra] = 10^(${signed(diff)}) = ${ratio}. ` + source.noteIs;
 
   return {
     id: source.id,
@@ -127,10 +137,9 @@ const SOURCES: Level2PuzzleSource[] = [
   {
     id: 1,
     problemId: 11, // Phosphate pH 7.40 - Blood buffer
-    taskIs: 'Búðu til fosfatstuðpúða við blóð-pH (7,40) úr NaH₂PO₄ og Na₂HPO₄.',
+    taskIs: 'Búðu til fosfatstuðpúða með sama pH og blóð, 7,40, úr NaH₂PO₄ og Na₂HPO₄.',
     ratioTolerance: 0.1,
     massTolerance: 0.05,
-    topicIs: () => 'Þetta snýst um Henderson-Hasselbalch jöfnuna: pH = pKa + log([Basi]/[Sýra]).',
     noteIs:
       'Þetta er pH blóðs. Inni í frumum, þar sem fosfat er helsti stuðpúðinn, er pH nálægt þessu.',
   },
@@ -140,9 +149,7 @@ const SOURCES: Level2PuzzleSource[] = [
     taskIs: 'Búðu til asetatstuðpúða við pH 5,00 úr ediksýru og natríumasetati.',
     ratioTolerance: 0.1,
     massTolerance: 0.05,
-    topicIs: (p) =>
-      `Asetatstuðpúði notar Henderson-Hasselbalch jöfnuna með pKa = ${fmt(p.pKa, 2)}.`,
-    noteIs: 'Þetta þýðir næstum tvöfalt meira af basa en sýru.',
+    noteIs: 'Mól basa eru þá næstum tvöfalt fleiri en mól sýru.',
   },
   {
     // Was problem 17, ammonium chloride and ammonia, until 2026-11-14: it asked
@@ -152,27 +159,23 @@ const SOURCES: Level2PuzzleSource[] = [
     taskIs: 'Búðu til karbónatstuðpúða við pH 9,80 úr NaHCO₃ og Na₂CO₃.',
     ratioTolerance: 0.1,
     massTolerance: 0.05,
-    topicIs: (p) =>
-      `Í karbónatstuðpúða er sýran HCO₃⁻ (úr NaHCO₃) og basinn CO₃²⁻ (úr Na₂CO₃), pKa = ${fmt(p.pKa, 2)}.`,
-    noteIs: 'pH er undir pKa, svo meira þarf af sýruforminu en basaforminu.',
+    noteIs: 'Hlutfallið er minna en 1, svo meira þarf af HCO₃⁻ en CO₃²⁻.',
   },
   {
     id: 5,
     problemId: 19, // Formic acid pH 4.00
-    taskIs: 'Búðu til maurasýrustuðpúða við pH 4,00.',
+    taskIs: 'Búðu til maurasýrustuðpúða við pH 4,00 úr maurasýru og natríumformati.',
     ratioTolerance: 0.1,
     massTolerance: 0.05,
-    topicIs: (p) => `Maurasýra (HCOOH) hefur pKa = ${fmt(p.pKa, 2)}, lægra en ediksýra.`,
     noteIs: 'Maurasýra er einfaldasta karboxýlsýran (HCOOH).',
   },
   {
     id: 6,
     problemId: 21, // Phosphate pH 7.00
-    taskIs: 'Búðu til fosfatstuðpúða við pH 7,00 (hlutlaust).',
+    taskIs: 'Búðu til fosfatstuðpúða við hlutlaust pH, 7,00.',
     ratioTolerance: 0.1,
     massTolerance: 0.05,
-    topicIs: (p) => `Í fosfatstuðpúða er sýran H₂PO₄⁻ og basinn HPO₄²⁻, pKa = ${fmt(p.pKa, 2)}.`,
-    noteIs: 'Þetta þýðir um 60 % meira af sýru en basa.',
+    noteIs: 'Mól sýru eru þá um 60 % fleiri en mól basa.',
   },
 ];
 

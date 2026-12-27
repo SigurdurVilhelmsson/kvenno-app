@@ -72,11 +72,11 @@ function expectPositionWithin(total: number, where: string) {
 }
 
 describe('Level 1 played through', () => {
-  it('keeps a space before the gloss on the intro term', () => {
+  it('keeps the space around the terms the intro sets in bold', () => {
     render(<Level1 onComplete={() => {}} onBack={() => {}} />);
-    // JSX dropped the line break after </strong>, so the intro read
-    // "títrunarferil(pH sem fall af …)".
-    expect(document.body.textContent).toContain('títrunarferil (pH sem fall af');
+    // JSX drops a line break beside a tag, so a term once ran into the word after it.
+    expect(document.body.textContent).toContain('Hún heitir títrantur. Á meðan');
+    expect(document.body.textContent).toContain('títrantsins heitir títrunarferill.');
   });
 
   it('lets the shuffle letter the options, so no label carries a letter of its own', () => {

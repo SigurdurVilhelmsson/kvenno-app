@@ -81,7 +81,7 @@ export const SVIGRUM_TITLE = 'Svigrúmsmyndir';
 
 /** The practice's opening page: what a box and an arrow are, and the three rules. */
 export const SVIGRUM_INTRO = {
-  lead: 'Svigrúmsmynd sýnir rafeindaskipan atóms sem mynd. Hver kassi er eitt svigrúm og hver ör ein rafeind. Þú smellir á kassa til að setja í hann rafeind, smellir aftur til að para hana og einu sinni enn til að tæma kassann.',
+  lead: 'Svigrúmsmynd sýnir rafeindaskipan atóms sem mynd. Hver kassi er eitt svigrúm og hver ör ein rafeind. Ýttu á kassa til að setja í hann rafeind, aftur til að para hana og einu sinni enn til að tæma hann.',
   rules: [
     {
       name: 'Aufbau-reglan',
@@ -89,7 +89,7 @@ export const SVIGRUM_INTRO = {
     },
     {
       name: 'Einsetulögmál Paulis',
-      text: 'Í hverju svigrúmi komast fyrir mest tvær rafeindir, og þá með gagnstæðan spuna: ein ör upp og ein niður.',
+      text: 'Í hverju svigrúmi rúmast mest tvær rafeindir, og þá með gagnstæðan spuna: ein ör upp og ein niður.',
     },
     {
       name: 'Regla Hunds',

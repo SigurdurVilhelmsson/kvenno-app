@@ -15,8 +15,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Almennur rannsóknarstofustuðpúði',
-    contextEn: 'General laboratory buffer',
-    contextPl: 'Ogólny bufor laboratoryjny',
   },
   {
     id: 2,
@@ -32,10 +30,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     baseMolarMass: 141.96,
     context:
       '🧬 Frumustuðpúði: Fosfatstuðpúði er aðalstuðpúði inni í frumum (intracellular). Viðheldur pH fyrir ensím.',
-    contextEn:
-      '🧬 Cell buffer: Phosphate buffer is the main intracellular buffer. Maintains pH for enzymes.',
-    contextPl:
-      '🧬 Bufor komórkowy: Bufor fosforanowy jest głównym buforem wewnątrzkomórkowym. Utrzymuje pH dla enzymów.',
   },
   {
     id: 3,
@@ -50,8 +44,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 53.49,
     baseMolarMass: 17.03,
     context: 'Basískur rannsóknarstofustuðpúði',
-    contextEn: 'Basic laboratory buffer',
-    contextPl: 'Zasadowy bufor laboratoryjny',
   },
   {
     id: 4,
@@ -66,8 +58,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 46.03,
     baseMolarMass: 68.01,
     context: 'Súr stuðpúði fyrir sýrudæmi',
-    contextEn: 'Acidic buffer for acid experiments',
-    contextPl: 'Kwaśny bufor do doświadczeń z kwasami',
   },
   {
     id: 5,
@@ -82,8 +72,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Stærra rúmmál fyrir kennslustofunotkun',
-    contextEn: 'Larger volume for classroom use',
-    contextPl: 'Większa objętość do użytku w klasie',
   },
   {
     id: 6,
@@ -98,8 +86,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
     context: 'Minni styrkur fyrir viðkvæm tilraunir',
-    contextEn: 'Lower concentration for sensitive experiments',
-    contextPl: 'Niższe stężenie do wrażliwych doświadczeń',
   },
   {
     id: 7,
@@ -114,8 +100,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 122.12,
     baseMolarMass: 144.1,
     context: 'Bensósýrustuðpúði',
-    contextEn: 'Benzoic acid buffer',
-    contextPl: 'Bufor kwasu benzoesowego',
   },
   {
     id: 8,
@@ -130,8 +114,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Stórt magn fyrir kennslustofubirgðir',
-    contextEn: 'Large quantity for classroom stock',
-    contextPl: 'Duża ilość na zapas do klasy',
   },
   {
     id: 9,
@@ -146,8 +128,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
     context: 'Hærri styrkur fyrir aukna stuðpúðagetu',
-    contextEn: 'Higher concentration for increased buffer capacity',
-    contextPl: 'Wyższe stężenie dla większej pojemności buforowej',
   },
   {
     id: 10,
@@ -162,8 +142,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 53.49,
     baseMolarMass: 17.03,
     context: 'Lítið rúmmál fyrir nákvæmar mælingar',
-    contextEn: 'Small volume for precise measurements',
-    contextPl: 'Mała objętość do precyzyjnych pomiarów',
   },
 
   // INTERMEDIATE (12 problems)
@@ -180,11 +158,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
     context:
-      '🩸 Fosfat í frumum: fosfatstuðpúði er helsti stuðpúðinn inni í frumum. Í blóðinu vega bíkarbónatkerfið og prótínin þyngra.',
-    contextEn:
-      '🩸 Phosphate in cells: the phosphate buffer is the main buffer inside cells. In blood, the bicarbonate system and proteins matter more.',
-    contextPl:
-      '🩸 Fosforan w komórkach: bufor fosforanowy jest głównym buforem wewnątrz komórek. We krwi większą rolę odgrywają układ wodorowęglanowy i białka.',
+      'Fosfatstuðpúði er helsti stuðpúðinn inni í frumum. Í blóðinu vega bíkarbónatkerfið og prótínin þyngra.',
   },
   {
     id: 12,
@@ -199,11 +173,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 84.01,
     baseMolarMass: 105.99,
     context:
-      'Karbónatstuðpúði úr NaHCO₃ og Na₂CO₃, tveimur föstum söltum sem má vigta. Notaður á rannsóknarstofu við pH nálægt 10.',
-    contextEn:
-      'Carbonate buffer from NaHCO₃ and Na₂CO₃, two solid salts that can be weighed. Used in the laboratory near pH 10.',
-    contextPl:
-      'Bufor węglanowy z NaHCO₃ i Na₂CO₃, dwóch stałych soli, które można zważyć. Stosowany w laboratorium przy pH bliskim 10.',
+      'Karbónatstuðpúði er gerður úr NaHCO₃ og Na₂CO₃, tveimur föstum söltum sem má vigta. Hann er notaður við pH nálægt 10.',
   },
   {
     id: 14,
@@ -217,9 +187,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.1,
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
-    context: 'Lítillega súr asetatstuðpúði',
-    contextEn: 'Acetate buffer, slightly acidic',
-    contextPl: 'Bufor octanowy, lekko kwaśny',
+    context: 'Asetatstuðpúði hentar þegar lausnin á að vera súr, með pH á bilinu 3,7 til 5,7.',
   },
   {
     id: 15,
@@ -233,9 +201,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.15,
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
-    context: 'Fosfatstuðpúði á súrari hluta stuðpúðasvæðisins',
-    contextEn: 'Phosphate buffer in the acidic side region',
-    contextPl: 'Bufor fosforanowy w zakresie kwaśnym',
+    context: 'Fosfatstuðpúði hentar við pH á bilinu 6,2 til 8,2, innan við 1 frá pKa.',
   },
   {
     id: 16,
@@ -250,8 +216,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Súrari asetatstuðpúði',
-    contextEn: 'More acidic acetate buffer',
-    contextPl: 'Bardziej kwaśny bufor octanowy',
   },
   {
     id: 17,
@@ -265,9 +229,8 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.1,
     acidMolarMass: 53.49,
     baseMolarMass: 17.03,
-    context: 'Basískari ammóníumstuðpúði',
-    contextEn: 'More basic ammonium buffer',
-    contextPl: 'Bardziej zasadowy bufor amonowy',
+    context:
+      'Ammóníumstuðpúði hentar þegar lausnin á að vera basísk, með pH á bilinu 8,3 til 10,3.',
   },
   {
     id: 18,
@@ -282,8 +245,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
     context: 'Þéttari fosfatstuðpúði',
-    contextEn: 'More concentrated phosphate buffer',
-    contextPl: 'Bardziej stężony bufor fosforanowy',
   },
   {
     id: 19,
@@ -297,9 +258,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.1,
     acidMolarMass: 46.03,
     baseMolarMass: 68.01,
-    context: 'Maurasýrustuðpúði',
-    contextEn: 'Formic acid buffer',
-    contextPl: 'Bufor kwasu mrówkowego',
+    context: 'Maurasýrustuðpúði hentar við lægra pH en asetatstuðpúði, á bilinu 2,7 til 4,7.',
   },
   {
     id: 20,
@@ -314,8 +273,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Stærra rúmmál af asetatstuðpúða',
-    contextEn: 'Larger volume acetate',
-    contextPl: 'Większa objętość octanu',
   },
   {
     id: 21,
@@ -329,9 +286,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.1,
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
-    context: 'Fosfat við pH 7,0',
-    contextEn: 'Phosphate at pH 7.0',
-    contextPl: 'Fosforan przy pH 7,0',
+    context: 'Fosfatstuðpúði er oft notaður nálægt hlutlausu pH, því pKa hans er 7,20.',
   },
   {
     id: 22,
@@ -346,8 +301,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 53.49,
     baseMolarMass: 17.03,
     context: 'Súrari ammóníumstuðpúði',
-    contextEn: 'More acidic ammonium',
-    contextPl: 'Bardziej kwaśny amonowy',
   },
 
   // ADVANCED (8 problems)
@@ -364,8 +317,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Stuðpúðageta: getur hlutleyst ±0,02 mól HCl eða NaOH',
-    contextEn: 'Buffer capacity: can neutralize ±0.02 mol HCl or NaOH',
-    contextPl: 'Pojemność buforowa: może zobojętnić ±0,02 mol HCl lub NaOH',
   },
   {
     id: 24,
@@ -380,8 +331,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
     context: 'Þynning úr birgðalausnum: reikna þörf rúmmál',
-    contextEn: 'Dilution from stock solutions: calculate required volumes',
-    contextPl: 'Rozcieńczanie z roztworów podstawowych: oblicz wymagane objętości',
     stockSolution: true,
     acidVolume: 77.6,
     baseVolume: 122.4,
@@ -399,8 +348,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 40.0,
     context: 'pH leiðrétting: Byrja með 0,100 M CH₃COOH, hversu mikið NaOH?',
-    contextEn: 'pH adjustment: Start with 0.100 M CH₃COOH, how much NaOH?',
-    contextPl: 'Korekta pH: Zacznij od 0,100 M CH₃COOH, ile NaOH?',
     phAdjustment: true,
   },
   {
@@ -417,10 +364,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     baseMolarMass: 258.07,
     context:
       '🍊 Matvælaiðnaður & blóðbanki: Sítrónusýrustuðpúði er notaður til að varðveita blóð í blóðbönkum og í gosdrykki. Þrívirk sýra með 3 pKa gildi.',
-    contextEn:
-      '🍊 Food industry & blood bank: Citric acid buffer is used to preserve blood in blood banks and in soft drinks. Triprotic acid with 3 pKa values.',
-    contextPl:
-      '🍊 Przemysł spożywczy i bank krwi: Bufor kwasu cytrynowego jest używany do konserwacji krwi w bankach krwi oraz w napojach gazowanych. Kwas trójprotonowy z 3 wartościami pKa.',
   },
   {
     id: 28,
@@ -435,8 +378,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
     context: 'Lyfjafræðileg samsætning - stærra magn',
-    contextEn: 'Pharmaceutical formulation - larger quantity',
-    contextPl: 'Formulacja farmaceutyczna - większa ilość',
   },
   {
     id: 29,
@@ -451,8 +392,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 60.05,
     baseMolarMass: 82.03,
     context: 'Iðnaðar-skali stuðpúði (1000 L)',
-    contextEn: 'Industrial-scale buffer (1000 L)',
-    contextPl: 'Bufor w skali przemysłowej (1000 L)',
   },
   {
     id: 30,
@@ -467,8 +406,6 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 100.0,
     baseMolarMass: 122.0,
     context: 'Stuðpúðasvæði ákvörðun: Hvaða pH svæði er virkt?',
-    contextEn: 'Buffer range determination: What pH range is effective?',
-    contextPl: 'Określanie zakresu buforowego: Jaki zakres pH jest skuteczny?',
     rangeQuestion: true,
     effectiveRange: 'pH 4,20–6,20',
   },

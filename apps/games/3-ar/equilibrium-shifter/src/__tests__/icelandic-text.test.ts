@@ -32,15 +32,18 @@ describe('the feedback a student reads is Icelandic', () => {
   });
 
   it.each(everyShift)('$label', ({ shift }) => {
-    const shown = [shift.explanationIs, ...shift.reasoningIs, shift.molecularViewIs];
-    expect(shift.reasoningIs.length).toBeGreaterThan(0);
-    expect(shift.molecularViewIs.length).toBeGreaterThan(0);
+    const shown = [shift.explanationIs, ...shift.reasoningIs];
+    expect(shift.reasoningIs.length).toBeGreaterThan(1);
     for (const text of shown) {
       expect(text).not.toMatch(ENGLISH);
       // ΔH in the Icelandic strings: decimal comma, and the unit as the
       // numbers panel writes it.
       expect(text).not.toMatch(/\d\.\d/);
       expect(text).not.toMatch(/kJ\/mol\b/);
+      // Whole sentences: no word in capitals for weight, and no arrow in place of one. A
+      // formula is not a word.
+      expect(text).not.toMatch(/(?<![\p{L}₀-₉])\p{Lu}{4,}(?![\p{L}₀-₉⁰-⁹⁺⁻])/u);
+      expect(text).not.toMatch(/[→←↑↓]/);
     }
   });
 });

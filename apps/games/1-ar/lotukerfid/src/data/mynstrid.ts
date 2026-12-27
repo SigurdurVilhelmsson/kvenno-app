@@ -123,9 +123,11 @@ export const WITH_NOBLE_GASES: Row[] = FILLED.map((row, index) => [...row, NOBLE
 export const LEGEND = {
   mass: 'Efri talan: atómmassi.',
   number: 'Efri talan: sætistala.',
-  hydrogens: 'Neðri talan: vetnisatóm (H) sem eitt atóm tengist.',
-  outer: 'Neðri talan: rafeindir (e⁻) á ysta hvolfi.',
+  // The colours of the cells go by the hydrogens on every page, whatever the lower number is.
+  hydrogens: 'Neðri talan og litur: vetnisatóm (H) á hvert atóm.',
+  outer: 'Neðri talan: rafeindir (e⁻) á ysta hvolfi. Litur: vetnisatóm á hvert atóm.',
 };
+export const TICK_LEGEND = '✓: dálkur með sömu neðri tölu.';
 
 export type TopNumber = 'mass' | 'number';
 export type BottomNumber = 'hydrogens' | 'outer';
@@ -153,7 +155,7 @@ export const TABLE_LABEL = 'Frumefnin í röðum';
 
 export const ROWS_PAGE = {
   heading: 'Sextán frumefni eftir atómmassa',
-  body: 'Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist, eins og {4 í CH₄}. Hve mörg frumefni þurfa að vera í hverri röð svo að sama talan standi niður hvern dálk?',
+  body: 'Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist, eins og {4 í CH₄}. Hve mörg frumefni þurfa að vera í hverri röð svo að neðri talan sé sú sama í hverjum dálki?',
   setting: 'Frumefni í hverri röð',
   status: (length: number) => {
     const count = matchingColumns(inRows(FIRST_SIXTEEN, length)).length;
@@ -172,11 +174,11 @@ const GAP_WORDS = ['Án eyðu', 'Með einni eyðu', 'Með tveimur eyðum'];
 
 export const GAPS_PAGE = {
   heading: 'Þrjú frumefni til viðbótar',
-  body: 'Á eftir kalsíum koma tíu hliðarmálmar, sem bíða. Þar á eftir þekktu menn árið 1869 næst arsen, selen og bróm. Hve margar eyður þarf á undan arseni svo að öll þrjú lendi í réttum dálki?',
+  body: 'Á eftir kalsíum koma tíu hliðarmálmar, sem við sleppum hér. Næstu frumefni sem menn þekktu árið 1869 voru arsen, selen og bróm. Hve margar eyður þarf á undan arseni svo að öll þrjú lendi í réttum dálki?',
   setting: 'Eyður á undan arseni',
   status: (gaps: number) => {
     const count = fitting(gaps).length;
-    return `${GAP_WORDS[gaps]} ${count > 1 ? 'passa' : 'passar'} ${FITTED[count]}.`;
+    return `${GAP_WORDS[gaps]} ${count > 1 ? 'hafa' : 'hefur'} ${FITTED[count]} sömu neðri tölu og dálkurinn.`;
   },
   found: [
     'Þá eru tvær eyður, undir áli og kísli.',

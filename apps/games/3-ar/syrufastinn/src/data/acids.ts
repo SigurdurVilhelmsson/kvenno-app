@@ -110,7 +110,7 @@ export const WEAK_ACIDS: WeakAcid[] = [
     ka: 1.8e-5,
     protons: 1,
     nameEstablished: '3-ar/equilibrium-shifter, 3-ar/buffer-recipe-creator',
-    context: 'Edik er um 5% ediksýra í vatni.',
+    context: 'Edik er um 5 % ediksýra í vatni.',
   },
   {
     id: 'propansyra',

@@ -78,16 +78,16 @@ may not say the student approximated.
 
 Both were in problems I had just written, and both are shapes this repo has shipped before.
 
-- **A question that disagreed with its own grader.** `apply-ka` asks for Ka given
-  pH = 2,87 in a 0,100 M solution, and stored the tidy table value 1,8 × 10⁻⁵. The stated pH
+- **A question that disagreed with its own grader.** `apply-ka` asked for Ka given
+  pH = 2,87 in a 0,100 M solution (since 2026-12-27 it is pH 2,18 in 0,250 M), and stored the tidy table value 1,8 × 10⁻⁵. The stated pH
   actually implies **1,84 × 10⁻⁵** — 2,5 % away, outside the 1 % tolerance. A student doing
   the arithmetic correctly would have been marked wrong. The answer is now computed by
   `kaFromMeasuredPH` from the pH the question states.
 - **A tolerance that accepted zero.** `apply-klofnun` originally asked for fenól's
   klofnunarhlutfall at 1,0 M — **0,0011 %** — under an absolute ±0,1 percentage-point
   tolerance, which accepts a bare `0`. That is B13 exactly. Klofnunarhlutfall is now graded
-  relatively and the question uses ediksýra at 0,100 M (1,33 %), where the answer is a
-  number a student can reason about.
+  relatively and the question was moved to a solution where the answer is a number a student can
+  reason about (propansýra at 0,050 M today, 1,60 %).
 
 `problems.test.ts` guards both, and each was verified to fail against the pre-fix code.
 The general guard is `never lets a tolerance admit a trivially wrong answer`, which asserts
@@ -179,8 +179,8 @@ a pH.
 
 **2026-11-15, the Year-3 development plan's Phase 4.** pH Títrun and Stuðpúðasmíði hand the
 student pKa as given data, and until now no game said what it is. Skilja's Sýrufastinn step now
-states `pKa = −log Ka` with ediksýra's value computed from its Ka (4,74) and names the two games
-that use it; Beita's pKa problem checks it, with a misconception for the dropped minus sign.
+states `pKa = −log Ka` with ediksýra's value computed from its Ka (4,74) and says it is the same
+number on a logarithmic scale; Beita's pKa problem checks it, with a misconception for the dropped minus sign.
 Held by `problems.test.ts` (`pKa`).
 
 **Which pair per acid was not in the ruling, and the grader decided it: the most dilute.** Near
@@ -227,7 +227,9 @@ solution an earlier explanation solved`).
 **Decision 106 (a) and (b), 2026-10-23.** Æfa used to take "five evenly spaced" problems through
 the sorted pool, which gave three ediksýra problems and ended at 2,65 %, nowhere near the line its
 comment promised. It now poses **seven**, one per acid, from fenól at 1,0 M (0,0011 %) to the
-tightest valid pair in the pool, maurasýra at 0,100 M (4,15 %). The pairs are named in
+tightest valid pair in the pool, maurasýra at 0,100 M (4,15 %). **Since 2026-12-27** ediksýra is at
+0,250 M and propansýra at 0,100 M, so that no solution in the game is posed twice or worked through
+before it is asked. The pairs are named in
 `PRACTICE_PAIRS`; every number still comes from the engine, and the import throws on a pair that
 is not answerable or not inside the rule. α depends only on Ka/C, so saltpéturssýrlingur at
 0,25 M and ediksýra at 0,010 M tie maurasýra's 4,15 %; the decision named maurasýra.
@@ -253,8 +255,8 @@ marked done and grades nothing.
 
 **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
 Nærmynd): flússýra at 1,0 M, where 2,6 % of the molecules have dissociated, is diluted tenfold, so
-what share has dissociated then? The options are a smaller share, the same share since Ka does not
-change, and a larger share. A picture stands above the question since 2026-12-26 (`OpeningPicture.tsx`): the 1,0 M
+what share has dissociated then? The options are a smaller share, the same share since the acid is
+the same, and a larger share. A picture stands above the question since 2026-12-26 (`OpeningPicture.tsx`): the 1,0 M
 solution with its 40 molecules, and a second glass with a question mark in it, which the outcome
 opens on the same 40 molecules, 3 of them dissociated. The second glass is drawn fuller but not ten
 times as full, and the caption says so. It is the shared `PredictionStep`, asked on every opening,
@@ -351,9 +353,10 @@ src/engine/naermynd.ts         Nærmynd's particle counts, pH and Ka read back
 src/data/naermynd-steps.tsx    Nærmynd's three scenes
 src/engine/grunnur.ts         Kw, pH and pOH, strong acids and bases: the arithmetic before Ka
 src/data/grunnur.tsx          Sýrur, basar og pH: its predictions, teaching pages and seventeen items
+src/engine/measure.ts         what Kanna's pH meter reads, and Ka worked out from the reading as printed
 src/components/               ExploreScreen, UnderstandScreen, PracticeScreen, ApplyScreen, KlofnunBar,
                               ScientificKeys, NaermyndScreen, GrunnurScreen,
-                              GrunnurPictures, PhKvardi
+                              GrunnurPictures, PhKvardi, Prose
 src/__tests__/                ka, grade, problems, slips, second-try, chain-string, phone-input,
                               phone-scroll, phase-flow, wording; `play.tsx` plays Æfa and Beita for them;
                               grunnur, grunnur-screen, grunnur-menu
@@ -402,13 +405,50 @@ names are its own (Siggi's November ruling). What that changed:
   the page 19 px). On a phone a right x leaves the problem on screen with the check and the pH
   field, at 360 by 640 and 375 by 548 in both the local font and CI's.
 
+## The clarity review (2026-12-26)
+
+Siggi asked of every game whether its text and pictures explain themselves, whether there is room for
+misunderstanding, and whether the same thing means the same everywhere. `docs/game-ux-standard.md` has
+the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What changed here:
+
+- **Kanna's table can be worked through by hand.** The meter read pH to two decimals, and Ka worked out
+  from that reading by a student is 1,7 × 10⁻⁵ for ediksýra at 0,100 M where the column said 1,8. It
+  reads three decimals now, and `engine/measure.ts` works out [H⁺] from the reading and Ka from C and
+  that [H⁺], each rounded as it is printed (`kanna-table.test.ts`). HA, C, x and Ka are explained
+  above the table, and the share dissociated in each solution stands on one scale under it.
+- **The dissociation bar runs from 0 to 25 %,** with its ends and the 5 % line labelled. It ran to 10 %,
+  so Beita's three rule-breakers (12,6, 19,1 and 22,9 %) all filled it to the end, and a line of small
+  print had to say what the scale was.
+- **No worked example is a graded answer.** Skilja works ediksýra at 0,100 M through, and Beita asked
+  for the Ka of that solution and for Kb of asetatjón, which stood on Skilja's last page. They are now
+  maurasýra at 0,250 M, measured as pH 2,18, and Kb of the ion of fenól. Æfa's
+  ediksýra is at 0,250 M. `problems.test.ts` (`poses no solution twice …`).
+- **No page prints an answer that Æfa or Beita asks for.** Kanna's meter leaves out the solutions Æfa and Beita ask
+  about (`exploreSeries`; `kanna-table.test.ts`), and it opens on ediksýra, which Skilja works through.
+  Nærmynd's two dilution scenes print the share dissociated and no pH: the pH of flússýra at 1,0 and
+  0,010 M is what Æfa and Beita ask for (`showsPH` in `naermynd-steps.tsx`). `Kannaðu sjálf/ur` still shows the pH of whatever the student
+  sets there.
+- **Skilja says what its letters mean.** The ICE table's name, HA, A⁻, C, x, `≪` and `≈` are explained
+  where they first stand; pKa has a box of its own; the step on the exact solution compares ediksýra at
+  0,100 M with 0,0010 M, where the approximation is 0,03 out.
+- **Æfa's last hint sets the numbers in,** so it is marked and the problem is not counted
+  (`HintButton costs="arithmetic"`, the ruling of 2026-12-23). The placeholders and the lines for an
+  unreadable entry no longer show a number that is an answer.
+- **`−log`, not `−log₁₀`,** with one sentence on the third teaching page of Sýrur, basar og pH saying
+  that log is `tugalogrinn`, the key on the calculator. Powers are written as powers (`10^−pH`), not
+  `10 í veldinu −pH`.
+- **`Prose`** prints a sentence with the number, its power of ten and its unit on one line, and a
+  written root or fraction in braces unbroken. `proseText` is the same sentence without the marks.
+- **Cl⁻ in the particle views is pale grey,** the colour of a meðjón in every game
+  (`packages/shared/components/ParticleBeaker`), so pH Títrun and Stuðpúðasmíði have it too.
+
 ## Playing on a phone
 
 **The answer fields keep the decimal keypad, and two keys make up what it lacks.** Æfa's first
 step and Beita's Ka and Kb are answered in scientific notation — the placeholder and the hints
-show `1,3e-3` and `1,8e-5`, which is what `parseStudentNumber` reads — but a phone's decimal
+show `2,5e-4` and `2,5e-6`, which is what `parseStudentNumber` reads — but a phone's decimal
 keypad has no `e`, and an iPhone's has no minus either. Without them the only route to Beita's Kb
-(5,6 × 10⁻¹⁰) was typing nine zeros. `ScientificKeys` puts an `e` key and a `−` key beside those
+(7,7 × 10⁻⁵, and 5,6 × 10⁻¹⁰ then) was typing the zeros. `ScientificKeys` puts an `e` key and a `−` key beside those
 fields on touch screens only (`pointer-coarse:`), inserting at the caret without taking focus from
 the field, so the keypad stays up. Desktop is unchanged. `phone-input.test.tsx` plays Æfa's x and
 Beita's Ka and Kb through the keys, and asserts that every scientific answer in the game can be
@@ -450,8 +490,8 @@ From `docs/plans/2026-09-23-mobile-pass-decisions.md`:
 prints when it states the klofnunarhlutfall`).
 - **106 (a) and (b)** — Æfa, above. Held by `problems.test.ts`.
 - **107 (a) — the menu no longer says pKa was met earlier.** pH Títrun and Stuðpúðar come after
-  this game, so the overview now reads `Í pH Títrun og Stuðpúðum færðu pKa gefinn upp í dæmum. Hér
-kemur talan sjálf: …`. Held by `wording.test.tsx` (`does not say pKa was met earlier …`).
+  this game, so the overview then read `Í pH Títrun og Stuðpúðum færðu pKa gefinn upp í dæmum. Hér
+kemur talan sjálf: …` (gone since the menus of 2026-12-26). Held by `wording.test.tsx` (`does not say pKa was met earlier …`).
 - **108 — constants at the source's figures.** Æfa printed `Ka = 1,80e-5`, Skilja
   `x = 1,333e-3 M` and Kanna's table `4,90 × 10⁻¹⁰`. Ka is now `formatScientific` to Appendix D's
   two figures everywhere, as Beita prints it; computed x to three, the figures Æfa's x step grades

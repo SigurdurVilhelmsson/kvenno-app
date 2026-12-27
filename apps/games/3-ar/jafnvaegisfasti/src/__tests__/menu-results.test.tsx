@@ -135,7 +135,7 @@ describe('the menu', () => {
     press('Áfram');
     // Straight on to Skilja, as the button says.
     expect(screen.getByRole('heading', { level: 1, name: 'Skilja' })).toBeTruthy();
-    for (let step = 0; step < 4; step += 1) press('Áfram');
+    for (let step = 0; step < 5; step += 1) press('Áfram');
     press('Byrja');
     expect(screen.getByRole('heading', { level: 1, name: 'Æfa' })).toBeTruthy();
     press('← Til baka');

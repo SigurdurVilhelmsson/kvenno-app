@@ -1,6 +1,6 @@
 # Útfellingarhvörf
 
-**Status: complete and registered.** Four phases, a particle view and a practice, 188 tests of its
+**Status: complete and registered.** Four phases, a particle view and a practice, over 300 tests of its
 own, in `build-games.mjs`, on the hub, and in the Y1 `Námsleiðin` chain.
 
 Phase 5 of the games roadmap. The third of the four confirmed curriculum gaps to close, after
@@ -161,8 +161,7 @@ not touched; what changed is the frame round them.
 - **The menu is one sentence and seven `MenuCard`s**: Nærmynd, the four phases and the two
   practices, `Hvað er í glösunum?` (since 2026-12-23, below) and `Hvers konar hvarf?`. The site
   `Header` is on the menu only. Every section screen opens with
-  `SectionBar`. The overview paragraph and the "Þú lærir" list left the menu; the "Lykilskref" box
-  is on Beita's opening page.
+  `SectionBar`. The overview paragraph, the "Þú lærir" list and the "Lykilskref" box left the menu.
 - **Kanna** opens on five predictions (the shared `PredictionStep`, since 2026-12-23, below), then
   pours with a `LabAction` (`Helltu saman`) and ends in `Áfram`. **Skilja** opens on the
   rule sheet (since 2026-12-23, below), then climbs its ladder with `Áfram` and ends in `Byrja`.
@@ -342,8 +341,8 @@ uses no try. A first wrong naming hears how many glasses are right and never whi
 opens the bench again with the names and the tests kept, so the student can pour more. Once the
 answer is out (right, or wrong twice) **the table is the answer**: every cell shows what its test
 gives, the ones never poured with a dashed border and the legend `ekki prófað`, each row ends in
-what the glass held with `ekki X` under it where the student said X, and the pouring leaves the
-bench. The verdict lists the solid each labelled solution gives (`solidsByReagent`).
+what the glass held with `þitt svar: X` under it where the student said X, and the pouring leaves
+the bench. The verdict lists the solid each labelled solution gives (`solidsByReagent`).
 
 **Tests are counted and never scored.** `Prófanir: n` stands under the table. A right answer is
 told how many tests it used and how many always suffice when each is chosen well:
@@ -359,8 +358,8 @@ readers there: printed, it broke as `Gla` and `s`. A name is chosen in a `<selec
 shared touch rule sets at 16 px, which is why puzzle 3's labelled solution is BaCl₂ and not the
 nitrate: the shorter formula heads a narrow column.
 
-The book's table is folded under the bench (`Leysnireglurnar`), the same list as under Skilja's
-ladder.
+The book's table is folded under the bench (`Leysnireglurnar`, `components/Leysnireglur.tsx`), the
+same one as under Skilja's ladder and under Beita's scenarios.
 
 Tests: `glosin.test.ts` (the puzzles as facts, every cell against the engine, the two refusals, the
 deal, the judge, the fewest tests), `glosin-screen.test.tsx` (the bench played through its cells,
@@ -476,10 +475,11 @@ Phase 0 item 6) and are radio groups with `aria-checked` since 2026-12-22
 Siggi's Phase 4 ruling on the year-1 plan: classifying reactions (book ch04/m68710, the module this
 game follows) is taught here, recognition only. A practice card beside the phases, not a fifth
 phase: nine equations, each an útfellingarhvarf, sýru-basa hvarf, redox-hvarf or brunaefnahvarf
-(`src/data/reaction-types.ts`, `ReactionTypesScreen.tsx`). No oxidation numbers are worked and no pH
-is computed. The items are picked to catch the look-alikes: a solid forming from a metal and a
+(`src/data/reaction-types.ts`, `ReactionTypesScreen.tsx`). No oxidation number is worked or named
+(the notes say which atom gives electrons, since 2026-12-26) and no pH is computed. The items are picked to catch the look-alikes: a solid forming from a metal and a
 solution (Cu + AgNO₃) or from two elements is redox, a solid dissolving in acid (Mg(OH)₂) is
-acid–base, a metal in acid (Zn + HCl) is redox, and a combustion is also redox, which its note says.
+acid–base, a metal in acid (Zn + HCl) is redox, and a combustion is also redox, which the teaching
+page, its note and the first verdict on `Redox-hvarf` say.
 A test holds that every non-precipitation item forming a solid carries a note. The run ends
 `N af M rétt`, kept as `flokkarCorrect`/`flokkarTotal`; since 2026-12-22 a wrong first try gets
 `Reyna aftur`, a right second try counts, and a second wrong try shows the answer uncounted. `brunaefnahvarf` is `ordabok.md`'s (Siggi, 2026-08-27) where the
@@ -494,6 +494,40 @@ black CuS, red-brown Fe(OH)₃. `data/litir.ts` holds them, the words beside the
 and `litir.test.ts` holds the two to each other. A glass with a precipitate also differs in shape, by
 the layer on its bottom and the grains above it. The marks of Hvað er í glösunum? are the shared
 `GlassMark`, always with a white solid, since its colour would name some of the glasses.
+
+## The clarity review (2026-12-26)
+
+Every screen was read cold with the five questions of `docs/game-ux-standard.md`. What changed:
+
+- **Beita's opening page asks the scenario's own three questions,** in the words the scenario uses
+  (`QUESTION`), each with the way to its answer. It had four steps in other words, and one of them
+  pointed at rules the section did not show.
+- **The book's rules are one component,** `components/Leysnireglur.tsx`, closed under Skilja's
+  ladder, every scenario of Beita and Hvað er í glösunum?. There were two copies of the table, and
+  Beita had none. It says what Hg₂²⁺ is. **Æfa has none on purpose:** there the rules are the answers.
+- **Æfa's rule options end `, með undantekningum.` where they have exceptions** (`optionText`).
+  `Torleyst` beside `Súlföt (SO₄²⁻) eru auðleyst.` read as two answers that could not both be right.
+  Which ions the exceptions are is still the student's to know. Every verdict names the half that
+  was right, and a group-1 or NH₄⁺ salt whose anion's row was picked is told why that row is not it.
+- **`context` says what is seen, and nothing else** (`data/problems.ts`). Kanna prints it before
+  any rule or equation is taught, and Beita after the verdict, so it uses neither `auðleyst` nor
+  `meðjón` and never points at another part of a screen. `problems.test.ts` holds the words. Beita
+  leaves it out where it would say what the verdict just said.
+- **Hvers konar hvarf? speaks of electrons given and taken,** not of `oxunartala`, which the first
+  year has not met, and its coefficients stand against the formula (`2KI`).
+- **Skilja:** the last box is the shared `InfoBox`, not a green one, since green is a verdict's
+  colour; the crossed-out ions are said to be crossed out; the rule sheet's sentence no longer says
+  `Engar undantekningar.` before the student has chosen a word.
+- **Hvað er í glösunum?:** the key's glasses stand on the cells' own colours, and a wrong name reads
+  `þitt svar: NaCl`.
+- **Nærmynd:** the slider opens on a whole mmól (`IODIDE_FREE_START`), since at 2,5 the picture
+  rounded both the lead left and the lead fallen out up and showed one too many. M, mmól, (aq) and
+  (s) are explained in the first scene. A crossed-out equation breaks at its arrow only. The
+  prediction gives no amounts, since the scenes that explain mmól come after it, and `meðjón`
+  stands in the key and the table from the third scene, which says what it means.
+- **A rule's exceptions are a list,** `Undantekningar: Ag⁺, Pb²⁺ og Hg₂²⁺.`, in the book's table
+  (`exceptionText`) and in the rule the student builds (`ruleSentence`).
+- **The steppers in Beita are `aria-disabled` at a limit,** so a tap at the limit does not drop focus.
 
 ## Open
 

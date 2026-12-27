@@ -77,7 +77,7 @@ describe('the journeys', () => {
     for (const { id, equation } of JOURNEYS) {
       const [left, right] = equation.split(' → ').map((side) =>
         side.split(' + ').reduce((sum, term) => {
-          const [, coefficient, formula] = /^(?:(\d+) )?(\S+)$/.exec(term)!;
+          const [, coefficient, formula] = /^(\d+)?(\D\S*)$/.exec(term)!;
           return sum + Number(coefficient ?? 1) * molarMassOf(formula);
         }, 0)
       );
@@ -89,9 +89,20 @@ describe('the journeys', () => {
     for (const { id, equation, substances } of JOURNEYS) {
       for (const { formula } of substances) {
         expect(
-          equation.split(/ (?:→|\+) /).map((term) => term.replace(/^\d+ /, '')),
+          equation.split(/ (?:→|\+) /).map((term) => term.replace(/^\d+/, '')),
           id
         ).toContain(formula);
+      }
+    }
+  });
+
+  it('say of each substance which side of the arrow it is on', () => {
+    for (const { id, equation, substances } of JOURNEYS) {
+      const [left, right] = equation
+        .split(' → ')
+        .map((side) => side.split(' + ').map((term) => term.replace(/^\d+/, '')));
+      for (const { formula, role } of substances) {
+        expect(role === 'hvarfefni' ? left : right, id).toContain(formula);
       }
     }
   });
@@ -148,13 +159,13 @@ describe('a step', () => {
     const across = visit(al, start, at(1, 'g'));
     expect(across.route).toEqual(start);
     expect(across.line).toBe(
-      'Ekkert eitt hlutfall breytir {g af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir, hvorki grömm né millilítra.'
+      'Ekkert eitt hlutfall breytir {g af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir (atóm eða sameindir), hvorki grömm né millilítra.'
     );
     expect(visit(al, start, at(0, 'eindir')).line).toBe(
       'Ekkert eitt hlutfall breytir {g af Al} í {atóm af Al}. Það er stöð á milli.'
     );
     expect(stepLine(al, at(0, 'mól'), at(1, 'g'))).toBe(
-      'Ekkert eitt hlutfall breytir {mólum af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir, hvorki grömm né millilítra.'
+      'Ekkert eitt hlutfall breytir {mólum af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir (atóm eða sameindir), hvorki grömm né millilítra.'
     );
     expect(stepLine(al, at(0, 'mól'), at(1, 'eindir'))).toBe(
       'Ekkert eitt hlutfall breytir {mólum af Al} í {formúlueiningar af Al₂O₃}. Stuðlarnir bera saman mól og mól eða eindir og eindir.'
@@ -168,7 +179,7 @@ describe('a step', () => {
       line: 'Mólmassi breytir {g af Al} í {mól af Al}.',
     });
     expect(visit(al, route, al.from)).toEqual({ route: start, line: startLine(al) });
-    expect(startLine(al)).toBe('Leiðin byrjar á {g af Al}. Veldu næstu stöð.');
+    expect(startLine(al)).toBe('Leiðin byrjar á {g af Al}. Ýttu á næstu stöð.');
   });
 });
 

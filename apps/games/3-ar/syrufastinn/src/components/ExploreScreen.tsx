@@ -12,13 +12,17 @@
  *  1. measure at least three solutions, with the Ka column showing `?`, since
  *     it is the answer to the question that follows;
  *  2. the shared prediction step: what will that column show? Never counted;
- *  3. the table again with Ka in it, free to measure more and to change the
- *     acid, and `Áfram` to Skilja.
+ *  3. the table again with Ka in it, how large a share came apart in each solution,
+ *     free to measure more and to change the acid, and `Áfram` to Skilja.
+ *
+ * Every number in a row follows from the ones before it on a calculator: [H⁺] from the pH as
+ * printed, and Ka from C and that [H⁺]. That is why the meter reads three decimals
+ * (`kanna-table.test.ts`).
  */
 
 import { useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 
-import { PredictionStep, SectionBar } from '@shared/components';
+import { InfoBox, PhoneDisclosure, PredictionStep, SectionBar, Unbroken } from '@shared/components';
 import {
   formatDecimal,
   focusTarget,
@@ -30,32 +34,22 @@ import {
   useItemTop,
 } from '@shared/utils';
 
-import { KlofnunBar } from './KlofnunBar';
+import { formatPercent } from './KlofnunBar';
 import { EXPLORABLE_ACIDS, exploreSeries } from '../data/problems';
-import { percentDissociation } from '../engine/grade';
-import { kaFromMeasuredPH, solveWeakAcid } from '../engine/ka';
+import { type Measurement, measureSolution, niceScale } from '../engine/measure';
 
 const fmt = formatDecimal;
-
-/**
- * Two figures, the source's: Appendix D gives every Ka to two, so the column
- * recovering Ka prints `1,8 × 10⁻⁵` as Beita does, not `1,80 × 10⁻⁵`, and [H⁺]
- * read from a two-decimal pH carries no more (decision 108).
- */
-const sci = (n: number) => formatScientific(n, 2);
 
 /** How many solutions show the pattern. */
 const NEEDED = 3;
 
-type Stage = 'maela' | 'spa' | 'sed';
+/** Skilja works ediksýra through and looks back at what was measured here, so it opens on it. */
+const FIRST_ACID = EXPLORABLE_ACIDS.find((a) => a.id === 'ediksyra') ?? EXPLORABLE_ACIDS[0];
 
-interface Row {
-  c: number;
-  pH: number;
-  h: number;
-  ka: number;
-  pct: number;
-}
+/** The number of solutions as a sentence opens on it: `Þrjár lausnir`. */
+const COUNT_WORDS = ['', '', '', 'Þrjár', 'Fjórar', 'Fimm', 'Sex', 'Sjö'];
+
+type Stage = 'maela' | 'spa' | 'sed';
 
 const KA_HEADING = (
   <>
@@ -69,35 +63,28 @@ function MeasuredTable({
   ka,
   tableRef,
 }: {
-  rows: Row[];
-  ka: 'hidden' | 'shown' | 'alone';
+  rows: Measurement[];
+  ka: 'hidden' | 'shown';
   tableRef?: Ref<HTMLTableElement>;
 }) {
-  const measured = ka !== 'alone';
   return (
     // On the narrowest phones the four columns fit only at 12 px, and the
     // column that would otherwise scroll out of sight is Ka's.
-    <table ref={tableRef} tabIndex={-1} className="w-full text-sm outline-none max-[359px]:text-xs">
+    <table ref={tableRef} tabIndex={-1} className="w-full text-sm outline-none max-[374px]:text-xs">
       <caption className="sr-only">
-        {measured
-          ? 'Mældar lausnir: styrkur, pH, styrkur vetnisjóna og reiknaður sýrufasti'
-          : 'Sýrufastinn reiknaður út frá hverri mælingu'}
+        Mældar lausnir: styrkur, pH, styrkur vetnisjóna og reiknaður sýrufasti
       </caption>
       <thead>
         <tr className="border-b border-warm-200 text-left text-warm-600">
           <th scope="col" className="py-2 pr-1.5 sm:pr-3">
-            C (mól/L)
+            C (M)
           </th>
-          {measured && (
-            <>
-              <th scope="col" className="py-2 pr-1.5 sm:pr-3">
-                Mælt pH
-              </th>
-              <th scope="col" className="py-2 pr-1.5 sm:pr-3">
-                [H⁺]
-              </th>
-            </>
-          )}
+          <th scope="col" className="py-2 pr-1.5 sm:pr-3">
+            Mælt pH
+          </th>
+          <th scope="col" className="py-2 pr-1.5 sm:pr-3">
+            <Unbroken text="{x = [H⁺]} (M)" />
+          </th>
           <th scope="col" className="py-2">
             {KA_HEADING}
           </th>
@@ -107,16 +94,14 @@ function MeasuredTable({
         {rows.map((r) => (
           <tr key={r.c} className="border-b border-warm-100">
             <td className="py-2 pr-1.5 sm:pr-3">{fmt(r.c, 3)}</td>
-            {measured && (
-              <>
-                <td className="py-2 pr-1.5 font-semibold text-kvenno-orange-700 sm:pr-3">
-                  {fmt(r.pH, 2)}
-                </td>
-                {/* A number in scientific notation is one token: it must not
-                    break at the spaces around × on a phone. */}
-                <td className="whitespace-nowrap py-2 pr-1.5 text-warm-600 sm:pr-3">{sci(r.h)}</td>
-              </>
-            )}
+            <td className="py-2 pr-1.5 font-semibold text-kvenno-orange-700 sm:pr-3">
+              {fmt(r.pH, 3)}
+            </td>
+            {/* A number in scientific notation is one token: it must not
+                break at the spaces around × on a phone. */}
+            <td className="whitespace-nowrap py-2 pr-1.5 text-warm-600 sm:pr-3">
+              {formatScientific(r.x, 3)}
+            </td>
             <td className="whitespace-nowrap py-2 font-semibold text-indigo-700">
               {ka === 'hidden' ? (
                 <>
@@ -126,7 +111,7 @@ function MeasuredTable({
                   <span className="sr-only">falið þar til þú hefur spáð</span>
                 </>
               ) : (
-                sci(r.ka)
+                formatScientific(r.ka, 2)
               )}
             </td>
           </tr>
@@ -136,30 +121,60 @@ function MeasuredTable({
   );
 }
 
+/**
+ * How large a share of the acid came apart in each solution measured: a bar for each, on a scale
+ * that ends just past the acid's own largest share, since what is compared is one solution with
+ * the next. The 5 % rule's limit is not on it: the rule is taught two pages on.
+ */
+function SharePerSolution({ rows, scale }: { rows: Measurement[]; scale: number }) {
+  return (
+    <div>
+      <ul className="space-y-1.5 text-xs sm:text-sm">
+        {rows.map((r) => (
+          <li key={r.c} className="grid grid-cols-[3.75rem_1fr_4.25rem] items-center gap-2">
+            <span className="whitespace-nowrap text-warm-700">{fmt(r.c, 3)} M</span>
+            <span aria-hidden="true" className="block h-4 rounded bg-warm-100">
+              <span
+                data-share={r.pct}
+                className="block h-4 min-w-[3px] rounded bg-indigo-600"
+                style={{ width: `${(r.pct / scale) * 100}%` }}
+              />
+            </span>
+            <span className="whitespace-nowrap font-semibold text-indigo-700">
+              {formatPercent(r.pct)} %
+            </span>
+          </li>
+        ))}
+      </ul>
+      <div
+        aria-hidden="true"
+        className="mt-1 grid grid-cols-[3.75rem_1fr_4.25rem] gap-2 text-xs text-warm-600"
+      >
+        <span className="col-start-2 flex justify-between">
+          <span className="whitespace-nowrap">0 %</span>
+          <span className="whitespace-nowrap">{String(scale).replace('.', ',')} %</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 interface ExploreScreenProps {
   onComplete: () => void;
   onBack: () => void;
 }
 
 export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
-  const [acid, setAcid] = useState(EXPLORABLE_ACIDS[0]);
+  const [acid, setAcid] = useState(FIRST_ACID);
   const [measured, setMeasured] = useState<number[]>([]);
   const [stage, setStage] = useState<Stage>('maela');
 
   const series = useMemo(() => exploreSeries(acid), [acid]);
-  const rows: Row[] = measured
-    .map((c) => {
-      const { hExact } = solveWeakAcid(acid.ka, c);
-      const pH = -Math.log10(hExact);
-      return {
-        c,
-        pH,
-        h: hExact,
-        ka: kaFromMeasuredPH(pH, c),
-        pct: percentDissociation(acid.ka, c),
-      };
-    })
-    .sort((a, b) => b.c - a.c);
+  const rows = measured.map((c) => measureSolution(acid, c)).sort((a, b) => b.c - a.c);
+  // One scale for the acid, whatever has been measured of it: a new row moves no other bar.
+  const scale = niceScale(
+    Math.max(...series.map(({ concentration }) => measureSolution(acid, concentration).pct))
+  );
 
   const measure = (c: number) => setMeasured((prev) => (prev.includes(c) ? prev : [...prev, c]));
 
@@ -238,30 +253,34 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
         <SectionBar title="Kanna" onBack={onBack} />
         <div ref={stageRef}>
           <PredictionStep
-            setup={
-              <>
-                <p className="mb-2 text-sm text-warm-700">
-                  Þú hefur mælt {rows.length} lausnir af {acid.nameDative}. pH-gildin eru ólík.
-                </p>
-                <MeasuredTable rows={rows} ka="hidden" />
-              </>
+            // One table: it gives way to the same table with its last column filled in.
+            setup={(revealed) =>
+              revealed ? null : (
+                <>
+                  <p className="mb-2 text-sm text-warm-700">
+                    {COUNT_WORDS[rows.length]} lausnir af {acid.nameDative}, hver með sitt pH.
+                    Taflan á eftir að reikna Ka úr hverri mælingu.
+                  </p>
+                  <MeasuredTable rows={rows} ka="hidden" />
+                </>
+              )
             }
-            question="Hvað heldurðu að Ka-dálkurinn sýni þegar hann birtist?"
+            question="Hvað heldurðu að Ka-dálkurinn sýni?"
             options={[
-              { id: 'sami', label: 'Hann helst sá sami' },
-              { id: 'breytist', label: 'Hann breytist með styrknum' },
+              { id: 'sami', label: 'Sama gildi í öllum lausnunum' },
+              { id: 'breytist', label: 'Ólík gildi, eftir styrk lausnarinnar' },
             ]}
             outcome="sami"
             explanation={
               <>
-                Þynntu lausnina tífalt og pH hækkar, [H⁺] fellur, en{' '}
-                <strong>Ka kemur eins út í hvert einasta skipti</strong>. Það er ekki tilviljun:
-                hlutfallið x²/(C − x) er einmitt smíðað þannig að styrkurinn styttist út.
+                <strong>Ka er sama talan í öllum lausnunum</strong>, þótt pH og [H⁺] séu ólík. Ka er
+                jafnvægisfasti hvarfsins HA ⇌ H⁺ + A⁻. Þegar lausn er þynnt hliðrast jafnvægið þar
+                til x² / (C − x) hefur aftur sama gildi.
               </>
             }
             onDone={() => setStage('sed')}
           >
-            <MeasuredTable rows={rows} ka="alone" />
+            <MeasuredTable rows={rows} ka="shown" />
           </PredictionStep>
         </div>
       </div>
@@ -276,10 +295,34 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
         <h2 className="mb-2 text-xl font-bold text-warm-800 phone:mb-1 phone:text-base">
           Hvaðan kemur Ka?
         </h2>
-        <p className="mb-6 text-warm-600 phone:mb-3">
-          Þú ert með sýru og pH-mæli. Mældu nokkrar lausnir af sömu sýru, hverja með sínum styrk, og
-          reiknaðu Ka út frá hverri mælingu. Fylgstu með hvað breytist og hvað gerir það ekki.
+        <p className="mb-3 text-warm-600">
+          Þú ert með sýru og pH-mæli. Mældu pH í nokkrum lausnum af sömu sýru, hverri með sínum
+          styrk. Taflan reiknar síðan eina tölu, Ka, úr hverri mælingu.
         </p>
+        <PhoneDisclosure
+          summary="Táknin í töflunni"
+          className="mb-6 phone:mb-3"
+          buttonClassName="text-sm text-warm-700"
+        >
+          <InfoBox heading={<span className="phone:sr-only">Táknin í töflunni</span>}>
+            <ul className="space-y-1">
+              <li>
+                <strong>HA</strong> er sýran. Hluti hennar klofnar í vatni: HA ⇌ H⁺ + A⁻
+              </li>
+              <li>
+                <strong>C</strong> er styrkur sýrunnar áður en hún klofnar, í mól/L (stytt M).
+              </li>
+              <li>
+                <strong>x</strong> er það sem klofnaði, jafnt [H⁺], og finnst úr pH: x = 10
+                <sup>−pH</sup>
+              </li>
+              <li>
+                <strong>Ka</strong> er jafnvægisfasti hvarfsins. Af hvorri jón er x en C − x er
+                eftir af HA, svo Ka = [H⁺][A⁻] / [HA] = <Unbroken text="{x² / (C − x)}" />.
+              </li>
+            </ul>
+          </InfoBox>
+        </PhoneDisclosure>
 
         <div className="mb-6 phone:mb-3">
           <label htmlFor="acid-picker" className="mb-2 block text-sm font-semibold text-warm-700">
@@ -301,7 +344,7 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
         </div>
 
         <div ref={concRef} className="mb-6 phone:mb-3">
-          <p className="mb-2 text-sm font-semibold text-warm-700">Veldu styrk og mældu (mól/L)</p>
+          <p className="mb-2 text-sm font-semibold text-warm-700">Veldu styrk og mældu pH</p>
           {/* On a phone the seven concentrations are two rows of four (one row
               of seven on its side) rather than three ragged rows. They are the
               page's own control, so they are grey. */}
@@ -327,16 +370,6 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
         {rows.length > 0 && (
           <div ref={rowsRef} className="fade-in mb-6 overflow-x-auto phone:mb-3">
             <MeasuredTable rows={rows} ka={seen ? 'shown' : 'hidden'} tableRef={tableRef} />
-
-            <div className="mt-4">
-              <p className="mb-2 text-sm font-semibold text-warm-700">
-                Hversu mikið af sýrunni klofnaði í þynnstu lausninni?
-              </p>
-              <KlofnunBar
-                percent={rows[rows.length - 1].pct}
-                valid={rows[rows.length - 1].pct < 5}
-              />
-            </div>
           </div>
         )}
 
@@ -349,21 +382,28 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
             role="group"
             tabIndex={-1}
             aria-labelledby="kanna-payoff"
-            className="mb-6 rounded-lg border-2 border-purple-300 bg-purple-50 p-4 outline-none phone:mb-3 phone:p-3"
+            className="mb-6 outline-none phone:mb-3"
           >
-            <h3 id="kanna-payoff" className="mb-2 font-semibold text-purple-900">
-              Ka er fasti — pH er það ekki
+            <h3 id="kanna-payoff" className="mb-2 font-semibold text-warm-800">
+              Ka er fasti en pH ekki
             </h3>
-            <p className="mb-3 text-sm text-purple-900">
-              Þess vegna heitir hann <strong>sýrufasti</strong> en ekki „sýrustyrkur“. Hann lýsir
-              sýrunni sjálfri, ekki lausninni sem þú bjóst til. Sama tala gildir í maganum á þér og
-              í tilraunaglasi.
-            </p>
-            <p className="text-sm text-purple-900">
-              Hitt sem taflan sýnir: <strong>klofnunarhlutfallið hækkar við þynningu.</strong> Því
-              minna sem er af sýrunni, því stærri hluti hennar klofnar — jafnvel þótt [H⁺] lækki.
-              Það kemur flestum á óvart og er beinlínis það sem Ka-jafnan spáir fyrir um.
-            </p>
+            <InfoBox kind="remember">
+              Talan heitir <strong>sýrufasti</strong>. Hún lýsir sýrunni sjálfri en ekki lausninni
+              sem þú bjóst til. Við sama hita er Ka alltaf eins, hvort sem styrkur lausnarinnar er
+              hár eða lágur.
+            </InfoBox>
+            {rows.length > 0 && (
+              <>
+                <h3 className="mb-2 mt-4 font-semibold text-warm-800">
+                  Hve stór hluti sýrunnar klofnaði: x / C
+                </h3>
+                <SharePerSolution rows={rows} scale={scale} />
+                <p className="mt-2 text-sm text-warm-700">
+                  Þetta er <strong>klofnunarhlutfallið</strong>. Það hækkar við þynningu: því lægri
+                  sem styrkurinn er, því stærri hluti sýrunnar klofnar, þótt [H⁺] lækki um leið.
+                </p>
+              </>
+            )}
           </div>
         )}
 

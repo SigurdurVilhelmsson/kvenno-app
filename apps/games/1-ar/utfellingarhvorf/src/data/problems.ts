@@ -21,7 +21,11 @@ import { solubility, type Verdict } from '../engine/precipitation';
 
 export interface Scenario {
   id: string;
-  /** Where a student meets this, in one sentence. */
+  /**
+   * What is worth knowing of this glass. Kanna prints it before any rule or equation has been
+   * taught, and Beita prints it last, so it says what is seen and uses neither `auðleyst`,
+   * `meðjón` nor the name of an equation, and it never points at another part of a screen.
+   */
   context: string;
   difficulty: 'ledd' | 'mid' | 'thung';
   reaction: Reaction;
@@ -41,15 +45,14 @@ const SOURCES: {
     b: ['Na⁺', 'Cl⁻'],
     difficulty: 'ledd',
     context:
-      'Klassíska prófið á klóríð: dropi af silfurnítrati í saltvatn gefur hvítt botnfall samstundis. Svona er klóríð mælt í drykkjarvatni.',
+      'Svona er klóríð mælt í drykkjarvatni: silfurnítrat er látið út í og hvítt botnfall sýnir að klóríð er í vatninu.',
   },
   {
     id: 'pbno3-ki',
     a: ['Pb²⁺', 'NO₃⁻'],
     b: ['K⁺', 'I⁻'],
     difficulty: 'ledd',
-    context:
-      'Blýjoðíð er skærgult og fellur út í gylltum flögum — kennslubókin kallar það joðgult og það var einu sinni notað sem litarefni listamanna.',
+    context: 'Blýjoðíð er skærgult. Áður fyrr var það litarefni listmálara og hét joðgult.',
   },
   {
     id: 'bacl2-na2so4',
@@ -57,7 +60,7 @@ const SOURCES: {
     b: ['Na⁺', 'SO₄²⁻'],
     difficulty: 'ledd',
     context:
-      'Baríumsúlfat er svo torleyst að sjúklingur má drekka það fyrir röntgenmyndatöku, þótt baríumjónir séu eitraðar.',
+      'Baríumjónir eru eitraðar, en svo lítið af baríumsúlfati leysist upp í vatni að sjúklingur má drekka það fyrir röntgenmyndatöku.',
   },
   {
     id: 'cacl2-na2co3',
@@ -65,7 +68,7 @@ const SOURCES: {
     b: ['Na⁺', 'CO₃²⁻'],
     difficulty: 'ledd',
     context:
-      'Þetta er kalkið í hraðsuðukatlinum: kalsíumjónir úr hörðu vatni mæta karbónati og setjast sem kalsíumkarbónat.',
+      'Þetta er kalkið í hraðsuðukatlinum: kalsíumjónir og karbónatjónir úr hörðu vatni setjast sem kalsíumkarbónat.',
   },
   {
     id: 'fecl3-naoh',
@@ -73,7 +76,7 @@ const SOURCES: {
     b: ['Na⁺', 'OH⁻'],
     difficulty: 'mid',
     context:
-      'Rauðbrúnt járn(III)hýdroxíð fellur út sem hlaup. Hreinsistöðvar bæta járn(III)salti í skólpið: járnhýdroxíðið sem fellur út tekur fosfat með sér.',
+      'Járn(III)hýdroxíð er rauðbrúnt og líkist hlaupi. Hreinsistöðvar bæta járn(III)salti í skólpið, og járnhýdroxíðið sem fellur út tekur fosfat með sér.',
   },
   {
     id: 'cuso4-na2s',
@@ -81,7 +84,7 @@ const SOURCES: {
     b: ['Na⁺', 'S²⁻'],
     difficulty: 'mid',
     context:
-      'Koparsúlfíð er nær svart. Þungmálmar eru oft felldir út sem súlfíð því súlfíðin eru með þeim torleystustu sem til eru.',
+      'Kopar(II)súlfíð er nær svart. Þungmálmar eru oft teknir úr vatni með því að fella þá út sem súlfíð.',
   },
   {
     id: 'nicl2-naoh',
@@ -95,8 +98,7 @@ const SOURCES: {
     a: ['Ag⁺', 'NO₃⁻'],
     b: ['K⁺', 'CrO₄²⁻'],
     difficulty: 'thung',
-    context:
-      'Silfurkrómat er múrsteinsrautt. Hlutfallið er ekki 1:1 — það þarf tvær silfurjónir á hverja krómatjón, og stuðlarnir í nettójónajöfnunni sýna það.',
+    context: 'Silfurkrómat er múrsteinsrautt. Í því eru tvær silfurjónir á móti hverri krómatjón.',
   },
   {
     id: 'cacl2-na3po4',
@@ -104,7 +106,7 @@ const SOURCES: {
     b: ['Na⁺', 'PO₄³⁻'],
     difficulty: 'thung',
     context:
-      'Kalsíumfosfat er meginuppistaðan í beinum og tönnum. Þyngsta stillingin í leiknum: 3 á móti 2.',
+      'Kalsíumfosfat er meginuppistaðan í beinum og tönnum. Í því eru þrjár kalsíumjónir á móti tveimur fosfatjónum.',
   },
   {
     id: 'nacl-kno3',
@@ -112,14 +114,14 @@ const SOURCES: {
     b: ['K⁺', 'NO₃⁻'],
     difficulty: 'ledd',
     context:
-      'Ekkert gerist. Allar fjórar jónirnar verða áfram í lausn — og þá er engin nettójónajafna til, því allar jónirnar eru meðjónir.',
+      'Nýju efnin tvö, NaNO₃ og KCl, leysast bæði upp í vatni, svo jónirnar fjórar eru áfram lausar í því.',
   },
   {
     id: 'mgno3-nacl',
     a: ['Mg²⁺', 'NO₃⁻'],
     b: ['Na⁺', 'Cl⁻'],
     difficulty: 'mid',
-    context: 'Aftur ekkert botnfall: bæði MgCl₂ og NaNO₃ eru auðleyst.',
+    context: 'Nýju efnin tvö, MgCl₂ og NaNO₃, leysast bæði upp í vatni.',
   },
   {
     id: 'bacl2-naoh',
@@ -127,7 +129,7 @@ const SOURCES: {
     b: ['Na⁺', 'OH⁻'],
     difficulty: 'thung',
     context:
-      'Gildran: hýdroxíð eru torleyst — nema með flokki 1 og Ba²⁺. Ba(OH)₂ er einmitt undantekningin, svo ekkert fellur út.',
+      'Berðu þetta saman við FeCl₃ og NaOH: þar myndar hýdroxíðjónin botnfall með Fe³⁺, en Ba(OH)₂ leysist upp.',
   },
   {
     id: 'mgcl2-na2so4',
@@ -135,23 +137,21 @@ const SOURCES: {
     b: ['Na⁺', 'SO₄²⁻'],
     difficulty: 'thung',
     context:
-      'Berðu þetta saman við baríumklóríð og natríumsúlfat hér að ofan: sama anjónin, sama súlfatreglan, en ekkert botnfall. Magnesíum er ekki á undantekningalistanum og það er allur munurinn.',
+      'Berðu þetta saman við BaCl₂ og Na₂SO₄: þar myndar súlfatjónin botnfall með Ba²⁺, en MgSO₄ leysist upp.',
   },
   {
     id: 'nh4cl-nano3',
     a: ['NH₄⁺', 'Cl⁻'],
     b: ['Na⁺', 'NO₃⁻'],
     difficulty: 'ledd',
-    context:
-      'Ammóníum, natríum, nítrat og klóríð — fjórar jónir sem allar eru á auðleystu hliðinni. Ekkert getur fallið út.',
+    context: 'Nýju efnin tvö, NH₄NO₃ og NaCl, leysast bæði upp í vatni.',
   },
   {
     id: 'cano3-naf',
     a: ['Ca²⁺', 'NO₃⁻'],
     b: ['Na⁺', 'F⁻'],
     difficulty: 'thung',
-    context:
-      'Kalsíumflúoríð er steintegundin flúorít, og hún er líka ástæðan fyrir því að flúor sest í glerung tanna. Flúoríð eru auðleyst — nema með jarðalkalímálmum.',
+    context: 'Kalsíumflúoríð finnst í náttúrunni sem steintegundin flúorít.',
   },
   {
     id: 'znso4-na2co3',
@@ -166,7 +166,7 @@ const SOURCES: {
     b: ['Na⁺', 'SO₄²⁻'],
     difficulty: 'thung',
     context:
-      'Strontíum er í sama flokki og baríum og hegðar sér eins: strontíumsúlfat er líka undantekning frá súlfatreglunni.',
+      'Strontíum er í sama flokki og baríum í lotukerfinu, og súlfat þess myndar líka botnfall.',
   },
 ];
 

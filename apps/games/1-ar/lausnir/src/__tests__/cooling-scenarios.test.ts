@@ -16,8 +16,8 @@
 
 import { describe, it, expect } from 'vitest';
 
-import { SCENARIOS } from '../components/Level2';
-import { SOLUBILITY_DATA } from '../components/TemperatureSolubility';
+import { SCENARIOS } from '../data/scenarios';
+import { SOLUBILITY_DATA } from '../data/solubility';
 
 const TEMPERATURES = [0, 20, 40, 60, 80, 100];
 
@@ -36,7 +36,7 @@ const scenario = (id: number) => {
   return found;
 };
 const correctOption = (id: number) => {
-  const options = scenario(id).options.filter((o) => o.isCorrect);
+  const options = scenario(id).options.filter((o) => o.correct);
   expect(options, `scenario ${id} must have exactly one correct option`).toHaveLength(1);
   return options[0];
 };
@@ -50,7 +50,7 @@ describe('the level asks about cooling at all', () => {
   it('every scenario has exactly one correct option', () => {
     for (const s of SCENARIOS) {
       expect(
-        s.options.filter((o) => o.isCorrect),
+        s.options.filter((o) => o.correct),
         s.title
       ).toHaveLength(1);
     }

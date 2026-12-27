@@ -22,9 +22,9 @@ describe('Hvarfhraði, year-2 audit fixes', () => {
 
   it('marks the chosen order with aria-pressed, not colour alone', () => {
     const src = readFileSync(resolve(__dirname, '../components/Level2.tsx'), 'utf8');
-    // One row component draws both the [A] and the [B] buttons.
+    // One row component draws the buttons of both substances.
     expect(src).toContain('aria-pressed={value === order}');
-    expect(src).toContain("orderRow('A', orderA,");
-    expect(src).toContain("orderRow('B', orderB,");
+    expect(src).toContain('orderRow(nameA, orderA,');
+    expect(src).toContain('orderRow(nameB, orderB,');
   });
 });

@@ -36,17 +36,17 @@ describe('Oxun og afoxun, Icelandic only', () => {
     expect(ui.queryByRole('button', { name: /Tungumál|Language|Język/i })).toBeNull();
 
     // The menu, which read its sentence, its cards and its rules through the switcher.
-    expect(container.textContent).toContain('Lærðu um rafeindaflutning og redox-hvörf');
-    expect(container.textContent).toContain('Greindu hvað oxast og afoxast');
-    expect(container.textContent).toContain('Hreint frumefni = 0');
+    expect(container.textContent).toContain('Rafeindir flytjast á milli efna');
+    expect(container.textContent).toContain('Notaðu oxunartölur til að sjá hvað oxast');
+    expect(container.textContent).toContain('Hreint frumefni: 0');
 
     // Stig 1's teaching page, the longest text that came from the translations.
     fireEvent.click(ui.getByRole('button', { name: /Stig 1: Oxunartölur/ }));
     expect(container.textContent).toContain('Hvað eru redox-hvörf?');
     expect(container.textContent).toContain(
-      'Redox-hvörf fela í sér flutning rafeinda á milli efna.'
+      'efnahvarf þar sem rafeindir flytjast frá einu efni til annars'
     );
-    expect(container.textContent).toContain('Ímynduð hleðsla ef öll tengi væru jónatengi');
+    expect(container.textContent).toContain('Hvað er oxunartala?');
     // A key that was never resolved would show as its own dotted name.
     expect(container.textContent).not.toMatch(/\b(menu|intro|rules|concepts|levels)\.\w+/);
   });

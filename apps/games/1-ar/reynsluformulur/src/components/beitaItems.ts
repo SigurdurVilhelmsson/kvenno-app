@@ -32,8 +32,32 @@ export const BEITA_ITEMS: BeitaItem[] = [
   })),
 ];
 
+/** The worked example on the page Beita opens with. No problem asks for it. */
+export const EXAMPLE = (() => {
+  const empirical = [
+    { element: 'C' as const, subscript: 1 },
+    { element: 'H' as const, subscript: 3 },
+  ];
+  const n = 2;
+  const empiricalMass = empirical.reduce(
+    (sum, { element, subscript }) => sum + ATOMIC_MASSES[element] * subscript,
+    0
+  );
+  return {
+    empirical: formatFormula(empirical),
+    empiricalMass,
+    molarMass: n * empiricalMass,
+    n,
+    molecular: formatFormula(empirical.map((e) => ({ ...e, subscript: e.subscript * n }))),
+  };
+})();
+
 const fixed = (n: number, dp: number) => formatDecimal(n, dp);
-const sig = (n: number, figures = 3): string => formatDecimal(Number(n.toPrecision(figures)));
+const FIGURES = 3;
+/** A number as it is printed: three significant figures, a trailing zero kept (`3,00`). */
+const rounded = (n: number) => Number(n.toPrecision(FIGURES));
+const sig = (n: number): string =>
+  formatDecimal(rounded(n), Math.max(0, FIGURES - 1 - Math.floor(Math.log10(rounded(n)))));
 
 // ---------------------------------------------------------------------------
 // Sameindaformúla: the student enters n.
@@ -54,18 +78,19 @@ export function judgeMolecular(problem: MolecularProblem, given: number): boolea
  */
 export function molecularHint(problem: MolecularProblem, given: number): string {
   if (!(Number.isSafeInteger(given) && given >= 1)) {
-    return 'n er alltaf heil tala. Deildu mælda mólmassanum með massa reynsluformúlunnar.';
+    return 'n er alltaf heil tala. Deildu mælda mólmassanum með mólmassa reynsluformúlunnar.';
   }
   const built = formatFormula(
     problem.empirical.map((e) => ({ ...e, subscript: e.subscript * given }))
   );
-  return `Þitt n gaf ${built}, sem hefur mólmassa ${fixed(problem.empiricalMass * given, 2)} g/mól — ekki þann sem var mældur.`;
+  return `Með n = ${given} verður formúlan ${built} og mólmassinn ${fixed(problem.empiricalMass * given, 2)} g/mól. Mældi mólmassinn er ${fixed(problem.molarMass, 2)} g/mól.`;
 }
 
 /** The working, shown with a right answer and after a second wrong one. */
 export function molecularWorking(problem: MolecularProblem): string {
   return [
-    `Massi reynsluformúlunnar er ${fixed(problem.empiricalMass, 2)} g/mól. n = ${fixed(problem.molarMass, 2)} ÷ ${fixed(problem.empiricalMass, 2)} = ${problem.n}.`,
+    `Mólmassi reynsluformúlunnar er ${fixed(problem.empiricalMass, 2)} g/mól.`,
+    `n = ${fixed(problem.molarMass, 2)} / ${fixed(problem.empiricalMass, 2)} = ${problem.n}.`,
     `Sameindaformúlan er ${problem.answer}.`,
     problem.context,
   ].join('\n');
@@ -104,46 +129,67 @@ export function judgeCombustion(p: CombustionProblem, c: number, h: number): Com
 /** What went wrong, where the answer shows it. None of them gives the formula. */
 export const COMBUSTION_MESSAGES: Record<Exclude<CombustionVerdict, 'right'>, string> = {
   empirical:
-    'Þetta er reynsluformúlan. Mólmassinn er gefinn: deildu honum með massa reynsluformúlunnar til að fá n.',
+    'Þetta er reynsluformúlan. Mólmassinn er gefinn: deildu honum með mólmassa reynsluformúlunnar til að fá n.',
   'half-h':
-    'Hver vatnssameind, H₂O, ber tvö vetnisatóm, svo mól af vetni eru tvöföld mól af vatni.',
+    'Í hverri vatnssameind, H₂O, eru tvö vetnisatóm. Mólin af vetni eru því tvöfalt fleiri en mólin af vatni.',
   swapped: 'Þú víxlaðir tölunum. Kolefnið kemur úr CO₂ og vetnið úr H₂O.',
-  wrong: 'Farðu skref fyrir skref: massi C og H, síðan mól, síðan hlutfall.',
+  wrong:
+    'Taktu eitt skref í einu. Finndu fyrst grömmin af C og H í sýninu, síðan mólin og loks hlutfallið.',
 };
 
 /** What the sample gave, as the problem states it. */
 export function combustionStatement(p: CombustionProblem): string {
   const u = p.unit;
   return [
-    `${sig(p.sample, 4)} ${u} sýnis gefa ${sig(p.co2)} ${u} af CO₂${
+    `Þegar ${sig(p.sample)} ${u} af efninu brenna myndast ${sig(p.co2)} ${u} af CO₂${
       p.h2o !== undefined ? ` og ${sig(p.h2o)} ${u} af H₂O` : ''
     }.`,
-    p.h2o === undefined ? 'Vetnið er það sem eftir er af massa sýnisins.' : null,
-    p.molarMass !== undefined ? `Mólmassi efnisins er um ${sig(p.molarMass, 5)} g/mól.` : null,
+    p.h2o === undefined ? 'Það sem er ekki kolefni í sýninu er vetni.' : null,
+    p.molarMass !== undefined ? `Mólmassi efnisins er ${fixed(p.molarMass, 2)} g/mól.` : null,
   ]
     .filter(Boolean)
     .join(' ');
 }
 
-/** The working from the measured masses, one numbered step a line. */
+/**
+ * The working from the measured masses, one numbered step a line. Every number is worked out from
+ * the numbers printed above it, so a student who follows it on a calculator gets what is shown.
+ */
 export function combustionSteps(p: CombustionProblem): string {
   const s = solveCombustion(p);
   const u = p.unit;
-  const molC = s.massC / ATOMIC_MASSES.C!;
-  const molH = s.massH / ATOMIC_MASSES.H!;
+  const mol = u === 'mg' ? 'mmól' : 'mól';
+  const [C, H] = [ATOMIC_MASSES.C, ATOMIC_MASSES.H];
+  const massC = rounded(s.massC);
+  // Hydrogen by difference has the decimals of the two masses it comes from.
+  const massH = s.hByDifference ? Number((p.sample - massC).toFixed(2)) : rounded(s.massH);
+  const massHText = s.hByDifference ? fixed(massH, 2) : sig(massH);
+  const molC = rounded(massC / C);
+  const molH = rounded(massH / H);
+  const least = Math.min(molC, molH);
+  const ratio = (moles: number) => formatDecimal(rounded(moles / least));
+  const { multiplier } = s.derivation;
+  const found = `${ratio(molC)} : ${ratio(molH)}`;
+  const whole = `${s.empirical.C} : ${s.empirical.H}`;
   const steps = [
-    `Massi C = ${sig(p.co2)} ${u} × ${sig(ATOMIC_MASSES.C!, 5)} / ${sig(M_CO2, 5)} = ${sig(s.massC)} ${u}`,
+    `Massi C = ${sig(p.co2)} ${u} × ${fixed(C, 3)} / ${fixed(M_CO2, 3)} = ${sig(massC)} ${u}`,
     s.hByDifference
-      ? `Massi H = ${sig(p.sample, 4)} − ${sig(s.massC)} = ${sig(s.massH)} ${u}`
-      : `Massi H = ${sig(p.h2o!)} ${u} × 2 × ${sig(ATOMIC_MASSES.H!, 4)} / ${sig(M_H2O, 5)} = ${sig(s.massH)} ${u}`,
-    `Mólhlutfall H : C = ${sig(molH)} : ${sig(molC)} = ${sig(molH / molC)} : 1, svo reynsluformúlan er ${formulaText(s.empirical)}.`,
+      ? `Massi H = ${sig(p.sample)} ${u} − ${sig(massC)} ${u} = ${massHText} ${u}`
+      : `Massi H = ${sig(p.h2o!)} ${u} × 2 × ${fixed(H, 3)} / ${fixed(M_H2O, 3)} = ${massHText} ${u}`,
+    `Mól C = ${sig(massC)} / ${fixed(C, 3)} = ${sig(molC)} ${mol}`,
+    `Mól H = ${massHText} / ${fixed(H, 3)} = ${sig(molH)} ${mol}`,
+    `Hlutfall C : H = ${found}${
+      multiplier > 1
+        ? `, og sinnum ${multiplier} er það ${whole}`
+        : found === whole
+          ? ''
+          : ` ≈ ${whole}`
+    }. Reynsluformúlan er ${formulaText(s.empirical)}.`,
   ];
   if (s.molecular) {
+    const empiricalMass = s.empirical.C * C + s.empirical.H * H;
     steps.push(
-      `n = ${sig(p.molarMass!, 5)} ÷ ${sig(
-        s.empirical.C * ATOMIC_MASSES.C! + s.empirical.H * ATOMIC_MASSES.H!,
-        4
-      )} ≈ ${s.n}, svo sameindaformúlan er ${formulaText(s.molecular)}.`
+      `n = ${fixed(p.molarMass!, 2)} / ${fixed(empiricalMass, 2)} = ${s.n}. Sameindaformúlan er ${formulaText(s.molecular)}.`
     );
   }
   return steps.map((step, i) => `${i + 1}. ${step}`).join('\n');

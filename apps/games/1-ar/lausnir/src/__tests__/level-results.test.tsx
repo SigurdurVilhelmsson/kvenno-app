@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Level0Electrolytes } from '../components/Level0Electrolytes';
 import { Level1 } from '../components/Level1';
-import { Level2, SCENARIOS } from '../components/Level2';
+import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
 import { CLASSES, SOLUTES, classOf } from '../data/electrolytes';
+import { SCENARIOS } from '../data/scenarios';
 import type { Problem } from '../types';
 import { clockPastNextGuard } from './next-guard-clock';
 
@@ -167,7 +168,7 @@ describe('Stig 1 reports completion, not a count', () => {
     STIG1_MOVES.forEach((move) => {
       expectNoRunningScore(container);
       // The prediction is never counted, right or wrong.
-      fireEvent.click(radio(ui, 'Óbreytt'));
+      fireEvent.click(radio(ui, 'Breytist ekki'));
       fireEvent.click(button(ui, 'Sjá hvað gerist'));
       expect(container.textContent).toContain('Spáin stóðst ekki');
       fireEvent.click(button(ui, 'Áfram'));
@@ -205,7 +206,7 @@ describe('Stig 1 reports completion, not a count', () => {
     const ui = within(container);
     fireEvent.click(button(ui, 'Byrja'));
     const predict = () => {
-      fireEvent.click(radio(ui, 'Óbreytt'));
+      fireEvent.click(radio(ui, 'Breytist ekki'));
       fireEvent.click(button(ui, 'Sjá hvað gerist'));
       fireEvent.click(button(ui, 'Áfram'));
     };
@@ -216,16 +217,16 @@ describe('Stig 1 reports completion, not a count', () => {
     next(ui);
     predict();
 
-    for (const name of ['-1', '-10', '+1', '+10']) {
+    for (const name of ['−1', '−10', '+1', '+10']) {
       const step = button(ui, name) as HTMLButtonElement;
       step.focus();
-      expect(step.getAttribute('aria-disabled'), name).toBe(name === '-10' ? 'true' : 'false');
+      expect(step.getAttribute('aria-disabled'), name).toBe(name === '−10' ? 'true' : 'false');
       for (let i = 0; i < 120; i++) fireEvent.click(step);
       expect(step.getAttribute('aria-disabled'), name).toBe('true');
       expect(step.disabled, name).toBe(false);
       expect(document.activeElement, name).toBe(step);
       // Back from the top, so `+10` has somewhere to go.
-      if (name === '+1') for (let i = 0; i < 3; i++) fireEvent.click(button(ui, '-10'));
+      if (name === '+1') for (let i = 0; i < 3; i++) fireEvent.click(button(ui, '−10'));
     }
   });
 });
@@ -238,8 +239,8 @@ describe('Stig 2 shows no running score and reports a count', () => {
     let right = 0;
     SCENARIOS.forEach((scenario, i) => {
       expectNoRunningScore(container);
-      const good = scenario.options.find((o) => o.isCorrect)!;
-      const bad = scenario.options.find((o) => !o.isCorrect)!;
+      const good = scenario.options.find((o) => o.correct)!;
+      const bad = scenario.options.find((o) => !o.correct)!;
       if (i % 3 === 0) {
         fireEvent.click(radio(ui, new RegExp(escape(good.text))));
         fireEvent.click(button(ui, 'Athuga'));

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   PracticeFrame,
   PredictionStep,
@@ -11,7 +12,6 @@ import {
   usePracticeRun,
   type PracticeRun,
 } from '@shared/components';
-import type { TieredHints } from '@shared/types';
 import {
   focusTarget,
   formatDecimal,
@@ -21,263 +21,81 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import {
+  CHALLENGES,
+  MOL_PER_PARTICLE,
+  PREDICTION_OPTIONS,
+  predictionFor,
+  type Challenge,
+} from '../data/stig1';
 import { Beaker } from './Beaker';
 import { StyrkurPicture } from './StyrkurPicture';
 
-// Types for Level 1
-interface Challenge {
-  id: number;
-  type: 'dilution' | 'buildSolution' | 'concentrationMatch';
-  title: string;
-  description: string;
-  targetConcentration: number;
-  tolerance: number; // percentage tolerance for answer
-  initialState: {
-    molecules: number;
-    volumeML: number;
-    molecules2?: number;
-    volumeML2?: number;
-  };
-  constraints: {
-    minVolume: number;
-    maxVolume: number;
-    minMolecules: number;
-    maxMolecules: number;
-    canChangeMolecules: boolean;
-    canChangeVolume: boolean;
-  };
-  hints: TieredHints;
-  conceptMessage: string;
-}
+/** The beaker on the teaching page, which shows what a drawn particle stands for. */
+const EXAMPLE = { name: '20 eindir í 200 mL', molecules: 20, volumeML: 200 };
 
-const CHALLENGES: Challenge[] = [
-  // Challenge 1: Simple dilution - understand inverse relationship
-  {
-    id: 1,
-    type: 'dilution',
-    title: 'Þynning: skilja vensl',
-    description: 'Bættu við vatni til að ná markmiðsstyrk. Fylgstu með hvernig eindir dreifast.',
-    targetConcentration: 2.0,
-    tolerance: 5,
-    initialState: { molecules: 50, volumeML: 100 },
-    constraints: {
-      minVolume: 100,
-      maxVolume: 500,
-      minMolecules: 50,
-      maxMolecules: 50, // Can't change molecules in dilution!
-      canChangeMolecules: false,
-      canChangeVolume: true,
-    },
-    hints: {
-      topic: 'Þetta snýst um þynningu og hvernig styrkur breytist með rúmmáli.',
-      strategy: 'Þegar þú bætir við vatni, dreifast eindir á stærra svæði.',
-      method:
-        'Mólstyrkur = mól / L, og hver eind táknar 0,01 mól. Finndu rúmmálið sem gefur 2,0 M.',
-      solution: '50 eindir × 0,01 = 0,5 mól. 0,5 mól / 2,0 M = 0,25 L = 250 mL',
-    },
-    conceptMessage: 'Mólstyrkur = mól / L',
-  },
-  // Challenge 2: Build concentration from scratch
-  {
-    id: 2,
-    type: 'buildSolution',
-    title: 'Byggja lausn',
-    description: 'Bættu við eindum og stilltu rúmmál til að ná 1,5 M styrk.',
-    targetConcentration: 1.5,
-    tolerance: 5,
-    initialState: { molecules: 20, volumeML: 200 },
-    constraints: {
-      minVolume: 100,
-      maxVolume: 400,
-      minMolecules: 10,
-      maxMolecules: 100,
-      canChangeMolecules: true,
-      canChangeVolume: true,
-    },
-    hints: {
-      topic: 'Þetta snýst um að búa til lausn með ákveðnum styrk.',
-      strategy: 'Þú getur breytt bæði eindum og rúmmáli til að ná markmiði.',
-      method:
-        'Mól = eindir × 0,01, og mólstyrkur = mól / rúmmál í lítrum. Prófaðu mismunandi samsetningar.',
-      solution: 'Til dæmis: 30 eindir í 200 mL gefur 0,3 mól / 0,2 L = 1,5 M',
-    },
-    conceptMessage: 'Meira af eindum í sama rúmmáli = hærri styrkur',
-  },
-  // Challenge 3: More dilution practice
-  {
-    id: 3,
-    type: 'dilution',
-    title: 'Nákvæm þynning',
-    description: 'Þú ert með sterka lausn. Þynntu hana niður í 0,8 M.',
-    targetConcentration: 0.8,
-    tolerance: 5,
-    initialState: { molecules: 40, volumeML: 100 },
-    constraints: {
-      minVolume: 100,
-      maxVolume: 600,
-      minMolecules: 40,
-      maxMolecules: 40,
-      canChangeMolecules: false,
-      canChangeVolume: true,
-    },
-    hints: {
-      topic: 'Þetta snýst um þynningu sterkrar lausnar.',
-      strategy: 'Eindir haldast óbreyttar. Aðeins rúmmálið breytist!',
-      method: 'Mól = eindir × 0,01, og mólstyrkur = mól / rúmmál í lítrum. Einangraðu rúmmálið.',
-      solution: '40 × 0,01 = 0,4 mól. 0,4 mól / 0,8 M = 0,5 L = 500 mL',
-    },
-    conceptMessage: 'Við þynningu: eindir haldast, styrkur minnkar',
-  },
-  // Challenge 4: Concentration matching with molecules
-  {
-    id: 4,
-    type: 'concentrationMatch',
-    title: 'Styrkjamöt',
-    description: 'Breyttu fjölda einda til að ná 3,0 M styrk í 150 mL.',
-    targetConcentration: 3.0,
-    tolerance: 5,
-    initialState: { molecules: 30, volumeML: 150 },
-    constraints: {
-      minVolume: 150,
-      maxVolume: 150, // Fixed volume
-      minMolecules: 10,
-      maxMolecules: 100,
-      canChangeMolecules: true,
-      canChangeVolume: false,
-    },
-    hints: {
-      topic: 'Þetta snýst um að stilla fjölda einda til að ná ákveðnum styrk.',
-      strategy: 'Rúmmálið er fast. Þú þarft að finna réttan fjölda einda.',
-      method: 'eindir = Styrkur × rúmmál í lítrum / 0,01',
-      solution: '3,0 M × 0,15 L = 0,45 mól. 0,45 / 0,01 = 45 eindir',
-    },
-    conceptMessage: 'Fleiri eindir í sama rúmmáli = hærri styrkur',
-  },
-  // Challenge 5: Advanced dilution
-  {
-    id: 5,
-    type: 'dilution',
-    title: 'Þrefalt þynnt',
-    description: 'Þynntu 5 M lausnina niður í einn þriðja af upphaflega styrknum.',
-    targetConcentration: 1.67,
-    tolerance: 5,
-    initialState: { molecules: 50, volumeML: 100 },
-    constraints: {
-      minVolume: 100,
-      maxVolume: 500,
-      minMolecules: 50,
-      maxMolecules: 50,
-      canChangeMolecules: false,
-      canChangeVolume: true,
-    },
-    hints: {
-      topic: 'Þetta snýst um hlutfallslega þynningu.',
-      strategy: 'Til að þynna í þriðjung þarftu þrefalt meira rúmmál!',
-      method: 'Upphaflegt: 5 M í 100 mL. Markmiðsstyrkur er ~1,67 M (þriðjungur).',
-      solution: 'Þrefalda rúmmálið: 100 mL × 3 = 300 mL gefur ~1,67 M',
-    },
-    conceptMessage: 'Mólstyrkur × rúmmál = fasti (mól uppleysta efnisins)',
-  },
-  // Challenge 6: Build specific concentration
-  {
-    id: 6,
-    type: 'buildSolution',
-    title: 'Sérsmíðuð lausn',
-    description: 'Búðu til nákvæmlega 2,5 M lausn með því að stilla bæði eindir og rúmmál.',
-    targetConcentration: 2.5,
-    tolerance: 3,
-    initialState: { molecules: 25, volumeML: 200 },
-    constraints: {
-      minVolume: 50,
-      maxVolume: 500,
-      minMolecules: 10,
-      maxMolecules: 150,
-      canChangeMolecules: true,
-      canChangeVolume: true,
-    },
-    hints: {
-      topic: 'Þetta snýst um að búa til nákvæman styrk með tveimur breytum.',
-      strategy: 'Margar samsetningar virka! Finndu eina þar sem niðurstaðan er 2,5 M.',
-      method:
-        'Mól = eindir × 0,01, og mólstyrkur = mól / rúmmál í lítrum. Prófaðu auðveldar tölur.',
-      solution: 'Til dæmis: 50 eindir í 200 mL: 0,5 mól / 0,2 L = 2,5 M',
-    },
-    conceptMessage: 'Sami styrkur getur orðið með mismunandi magni',
-  },
-];
-
-// Concentration indicator with color feedback
+/**
+ * The molarity the beaker stands at, in words and on a bar with the target marked. It turns yellow
+ * when it is near and green when it will be accepted, before `Athuga`. Far off is grey, not red:
+ * nothing has been answered yet.
+ */
 function ConcentrationIndicator({
   current,
   target,
   tolerance,
+  start,
   compact = false,
 }: {
   current: number;
   target: number;
   tolerance: number;
+  /** The molarity the beaker had at first: the bar is long enough to show it. */
+  start: number;
   /** The phone's tighter spacing at any width: a laptop has the height of a phone to spare. */
   compact?: boolean;
 }) {
-  const difference = Math.abs(current - target);
-  const percentOff = (difference / target) * 100;
+  const percentOff = (Math.abs(current - target) / target) * 100;
   const isCorrect = percentOff <= tolerance;
   const isClose = percentOff <= tolerance * 2;
-
-  let bgColor: string;
-  let textColor: string;
-  let indicator: string;
-
-  if (isCorrect) {
-    bgColor = 'bg-green-100 border-green-400';
-    textColor = 'text-green-700';
-    indicator = '✓';
-  } else if (isClose) {
-    bgColor = 'bg-yellow-100 border-yellow-400';
-    textColor = 'text-yellow-700';
-    indicator = current < target ? '↑' : '↓';
-  } else {
-    bgColor = 'bg-red-50 border-red-300';
-    textColor = 'text-red-700';
-    indicator = current < target ? '↑↑' : '↓↓';
-  }
+  const side = current < target ? 'lágur' : 'hár';
+  const word = isCorrect ? 'passar' : isClose ? `aðeins of ${side}` : `of ${side}`;
+  const look = isCorrect
+    ? { box: 'bg-green-100 border-green-400', text: 'text-green-700', bar: 'bg-green-500' }
+    : isClose
+      ? { box: 'bg-yellow-100 border-yellow-400', text: 'text-yellow-800', bar: 'bg-yellow-500' }
+      : { box: 'bg-warm-50 border-warm-300', text: 'text-warm-800', bar: 'bg-warm-400' };
+  const full = Math.max(target * 2, start);
+  const share = (molar: number) => `${Math.min(100, (molar / full) * 100)}%`;
 
   return (
     <div
       data-concentration-indicator
-      className={`${compact ? 'p-3' : 'p-4'} phone:p-3 rounded-xl border-2 ${bgColor} transition-all duration-300`}
+      className={`${compact ? 'p-3' : 'p-4'} phone:p-2 rounded-xl border-2 ${look.box} text-center transition-all duration-300`}
     >
-      <div className="text-center">
-        <div className={`text-sm text-warm-600 ${compact ? '' : 'mb-1'} phone:mb-0`}>
-          Núverandi styrkur
-        </div>
-        <div
-          className={`${compact ? 'text-2xl' : 'text-3xl'} phone:text-2xl font-bold ${textColor}`}
-        >
-          {formatDecimal(current, 2)} M {indicator}
-        </div>
-        <div className={`text-sm text-warm-500 ${compact ? '' : 'mt-1'}`}>
-          Markmið: {formatDecimal(target, 2)} M (±{tolerance}%)
-        </div>
+      <div className="text-sm text-warm-600">Styrkurinn núna</div>
+      <div className={`${compact ? 'text-xl' : 'text-2xl'} phone:text-xl font-bold ${look.text}`}>
+        {formatDecimal(current, 2)} M <span className="text-base font-semibold">{word}</span>
       </div>
 
-      {/* Visual bar comparison */}
+      {/* The bar runs from 0 M. The dark line is the target. */}
       <div
-        className={`${compact ? 'mt-2 h-3' : 'mt-3 h-4'} phone:mt-2 relative phone:h-3 bg-warm-200 rounded-full overflow-hidden`}
+        className={`${compact ? 'mt-2 h-3' : 'mt-3 h-4'} phone:mt-1 phone:h-3 relative rounded-full bg-warm-200`}
       >
         <div
-          className="absolute h-full bg-warm-400 opacity-50"
-          style={{
-            left: `${Math.max(0, (target / (target * 2)) * 100 - 5)}%`,
-            width: '10%',
-          }}
+          className={`absolute h-full rounded-full transition-all duration-300 ${look.bar}`}
+          style={{ width: share(current) }}
         />
         <div
-          className={`absolute h-full transition-all duration-300 ${isCorrect ? 'bg-green-500' : isClose ? 'bg-yellow-500' : 'bg-orange-500'}`}
-          style={{
-            width: `${Math.min(100, (current / (target * 2)) * 100)}%`,
-          }}
+          className="absolute -top-0.5 -bottom-0.5 -ml-0.5 w-1 rounded-full bg-warm-900"
+          style={{ left: share(target) }}
         />
+      </div>
+      <div className="mt-1.5 text-sm text-warm-700">
+        <span
+          aria-hidden="true"
+          className="mr-1.5 inline-block h-3.5 w-1 rounded-full bg-warm-900 align-[-0.15em]"
+        />
+        Markmið: {formatDecimal(target, 2)} M (má muna {tolerance} %)
       </div>
     </div>
   );
@@ -290,90 +108,11 @@ interface Level1Props {
 
 const TITLE = 'Stig 1: Hugtök';
 
-/** Moles one drawn particle stands for. */
-const MOL_PER_PARTICLE = 0.01;
-
 const molarity = (molecules: number, volumeML: number) =>
   (molecules * MOL_PER_PARTICLE) / (volumeML / 1000);
 
-const PREDICTION_OPTIONS = [
-  { id: 'increase', label: 'Eykst' },
-  { id: 'decrease', label: 'Minnkar' },
-  { id: 'unchanged', label: 'Óbreytt' },
-];
-
-interface Prediction {
-  question: string;
-  outcome: 'increase' | 'decrease' | 'unchanged';
-  explanation: string;
-  /** The challenge's own beaker, before and after the change the question names. */
-  /** `name` is the change in few words, under its beaker in the picture. */
-  rows: { name: string; label: string; molecules: number; volumeML: number }[];
-}
-
-/**
- * What each challenge asks the student to predict before the beaker opens, and
- * the numbers that answer it: the challenge's starting beaker, then the same
- * beaker after the change the question names.
- */
-function predictionFor(challenge: Challenge): Prediction {
-  const { molecules, volumeML } = challenge.initialState;
-  const before = { name: 'Fyrir', label: 'Fyrir', molecules, volumeML };
-  if (challenge.type === 'dilution') {
-    return {
-      question: 'Ef þú bætir við vatni (eykur rúmmál), hvað gerist við styrkinn?',
-      outcome: 'decrease',
-      explanation: 'Þegar þú bætir við vatni, dreifast eindir á stærra svæði og styrkur minnkar.',
-      rows: [
-        before,
-        {
-          name: 'Tvöfalt rúmmál',
-          label: 'Tvöfalt rúmmál',
-          molecules,
-          volumeML: volumeML * 2,
-        },
-      ],
-    };
-  }
-  if (challenge.type === 'concentrationMatch') {
-    return {
-      question: 'Ef þú bætir við fleiri eindum í sama rúmmáli, hvað gerist við styrkinn?',
-      outcome: 'increase',
-      explanation: 'Fleiri eindir í sama rúmmáli þýðir hærri styrk.',
-      rows: [
-        before,
-        {
-          name: '10 fleiri eindir',
-          label: '10 eindum bætt við',
-          molecules: molecules + 10,
-          volumeML,
-        },
-      ],
-    };
-  }
-  // buildSolution. The question has to be one that "Eykst / Minnkar /
-  // Óbreytt" answers: it used to ask what the student could do to raise the
-  // concentration, which none of the three options is.
-  return {
-    question: 'Ef þú bætir við eindum eða minnkar rúmmálið, hvað gerist við styrkinn?',
-    outcome: 'increase',
-    explanation: 'Þú getur bætt við eindum eða minnkað rúmmálið til að auka styrk.',
-    rows: [
-      before,
-      {
-        name: '10 fleiri eindir',
-        label: '10 eindum bætt við',
-        molecules: molecules + 10,
-        volumeML,
-      },
-      { name: 'Hálft rúmmál', label: 'Hálft rúmmál', molecules, volumeML: volumeML / 2 },
-    ],
-  };
-}
-
-/** The colour of a challenge's solution, the same in its prediction and on its bench. */
-const liquidOf = (challenge: Challenge) => (challenge.type === 'dilution' ? '#f97316' : '#3b82f6');
-
+const SLIDER =
+  'h-2 w-full cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat';
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 /* At its limit a button is `aria-disabled`, not `disabled`: a button that switches
@@ -421,20 +160,28 @@ export function Level1({ onComplete, onBack }: Level1Props) {
       <div className="mx-auto max-w-2xl">
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
-          <p className="mb-4 text-warm-700 phone:mb-3">Skildu hugtökin, engir útreikningar!</p>
-          <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 phone:p-3">
-            <h2 className="mb-2 font-semibold text-blue-900">Um einingar í þessu verkefni</h2>
-            <ul className="space-y-1 text-sm text-blue-900">
-              <li>
-                Í þessu stigi notum við <strong>&laquo;eindir&raquo;</strong> sem abstrakta einingu
-                &mdash; hver eind táknar 0,01 mól.
-              </li>
-              <li>Á stigi 3 notum við raunverulegar einingar: grömm, mól og mólmassa.</li>
-              <li>
-                Hugmyndin er sú sama: <strong>styrkur = magn efnis &divide; rúmmál lausnar</strong>.
-              </li>
-            </ul>
-          </div>
+          <p className="mb-3 text-warm-700">
+            Hér stillirðu glös þar til styrkurinn er réttur. Þú þarft ekki að reikna, því styrkurinn
+            er sýndur jafnóðum.
+          </p>
+          <StyrkurPicture
+            beakers={[{ ...EXAMPLE, molarity: molarity(EXAMPLE.molecules, EXAMPLE.volumeML) }]}
+            revealed
+          />
+          <InfoBox heading="Eindirnar á myndunum" level={2} className="mt-3">
+            Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ agnir. Hér
+            er hún kölluð eind.
+          </InfoBox>
+          <InfoBox kind="remember" level={2} className="mt-3">
+            <p>
+              Mólstyrkur er mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum. Einingin
+              er M, sem er það sama og mól/L.
+            </p>
+            <p className="mt-2">
+              Í glasinu á myndinni eru 20 eindir, eða 0,20 mól, í 0,200 L. Mólstyrkurinn er því 0,20
+              mól ÷ 0,200 L = 1,00 M.
+            </p>
+          </InfoBox>
         </div>
         <button type="button" onClick={armed(() => setPhase('predict'))} className={ORANGE}>
           Byrja
@@ -454,10 +201,13 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         }}
       >
         <ul className="space-y-1 text-left">
-          <li>Mólstyrkur = mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum</li>
-          <li>Þynning: eindir haldast, rúmmál eykst → styrkur minnkar</li>
-          <li>Fleiri eindir í sama rúmmáli = hærri styrkur</li>
-          <li>Styrkur og rúmmál hafa öfug tengsl við þynningu</li>
+          <li>Mólstyrkur er mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum.</li>
+          <li>Fleiri eindir í sama rúmmáli gefa hærri styrk.</li>
+          <li>
+            Við þynningu bætist aðeins vatn við. Eindirnar eru jafnmargar en rúmmálið meira, svo
+            styrkurinn minnkar.
+          </li>
+          <li>Tvöfalt rúmmál gefur hálfan styrk, þrefalt rúmmál þriðjung.</li>
         </ul>
       </ResultScreen>
     );
@@ -486,7 +236,6 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   ...row,
                   molarity: molarity(row.molecules, row.volumeML),
                 }))}
-                color={liquidOf(challenge)}
                 revealed={revealed}
               />
             </>
@@ -515,9 +264,9 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             </thead>
             <tbody>
               {prediction.rows.map((row) => (
-                <tr key={row.label} className="border-b border-warm-100 last:border-0">
+                <tr key={row.name} className="border-b border-warm-100 last:border-0">
                   <th scope="row" className="py-1 pr-2 text-left font-normal text-warm-700">
-                    {row.label}
+                    {row.name}
                   </th>
                   <td className="py-1 pr-2 text-right font-mono text-warm-900">{row.molecules}</td>
                   <td className="whitespace-nowrap py-1 pr-2 text-right font-mono text-warm-900">
@@ -617,18 +366,13 @@ function Bench({
   const facts = (
     <>
       {!constraints.canChangeMolecules && (
-        <div className="rounded-lg bg-warm-100 p-2 text-center text-sm text-warm-600">
-          Eindir eru fastar við {molecules} (þetta er þynning)
-        </div>
-      )}
-      {!constraints.canChangeVolume && (
-        <div className="rounded-lg bg-warm-100 p-2 text-center text-sm text-warm-600">
-          Rúmmál er fast við {volumeML} mL
+        <div className="rounded-lg bg-warm-100 p-2 text-center text-sm text-warm-700">
+          Fjöldi einda breytist ekki, því aðeins vatni er bætt við.
         </div>
       )}
       <div className="rounded-lg bg-warm-50 p-2 text-center">
-        <div className="mb-1 text-xs text-warm-500">
-          Mólstyrkur = mól ÷ L · hver eind = 0,01 mól
+        <div className="mb-1 text-xs text-warm-600">
+          Mólstyrkur = mól ÷ lítrar, og ein eind er 0,01 mól
         </div>
         <div className="font-mono text-sm text-warm-700">
           {molecules} × 0,01 mól ÷ {formatDecimal(volumeML / 1000, 3)} L ={' '}
@@ -656,7 +400,7 @@ function Bench({
                     volume={volumeML}
                     maxVolume={constraints.maxVolume}
                     concentration={current}
-                    color={liquidOf(challenge)}
+                    particles={molecules}
                     label={`${molecules} eindir\n${volumeML} mL\n${formatDecimal(current, 2)} M`}
                     compact={wide}
                     caption={!wide}
@@ -679,6 +423,7 @@ function Bench({
                 current={current}
                 target={targetConcentration}
                 tolerance={tolerance}
+                start={molarity(challenge.initialState.molecules, challenge.initialState.volumeML)}
                 compact={wide}
               />
 
@@ -691,7 +436,7 @@ function Bench({
                   <div
                     className={`text-sm font-semibold text-warm-700 ${wide ? '' : 'mb-2 phone:mb-1'}`}
                   >
-                    Eindir
+                    Fjöldi einda
                   </div>
                   <div className="flex items-center justify-center gap-2">
                     <button
@@ -701,7 +446,7 @@ function Bench({
                       aria-disabled={molecules <= constraints.minMolecules}
                       className={`h-11 w-12 ${STEP}`}
                     >
-                      -10
+                      −10
                     </button>
                     <button
                       type="button"
@@ -710,7 +455,7 @@ function Bench({
                       aria-disabled={molecules <= constraints.minMolecules}
                       className={`h-11 w-11 ${STEP}`}
                     >
-                      -1
+                      −1
                     </button>
                     <span className="w-14 text-center text-2xl font-bold text-warm-900">
                       {molecules}
@@ -740,7 +485,7 @@ function Bench({
               {constraints.canChangeVolume && (
                 <div className="rounded-xl bg-warm-50 p-3 phone:p-2">
                   <div className="mb-2 text-sm font-semibold text-warm-700 phone:mb-0">
-                    Rúmmál (mL)
+                    Rúmmál lausnar
                   </div>
                   {/* On touch the track itself is 44 px tall, with the thin
                       bar painted as a background stripe. Padding would not
@@ -756,11 +501,11 @@ function Bench({
                     onChange={(e) => changeVolume(parseInt(e.target.value, 10))}
                     aria-label="Rúmmál lausnar í millilítrum"
                     aria-valuetext={`${volumeML} millilítrar af ${constraints.maxVolume}`}
-                    className="h-3 w-full cursor-pointer appearance-none rounded-lg bg-blue-200 accent-blue-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-blue-200),var(--color-blue-200))] pointer-coarse:bg-[length:100%_12px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                    className={SLIDER}
                   />
                   <div className="mt-1 flex justify-between text-sm text-warm-600">
                     <span>{constraints.minVolume} mL</span>
-                    <span className="font-bold text-blue-700">{volumeML} mL</span>
+                    <span className="font-bold text-warm-900">{volumeML} mL</span>
                     <span>{constraints.maxVolume} mL</span>
                   </div>
                 </div>
@@ -773,7 +518,7 @@ function Bench({
                   ref={hintRef}
                   className="rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 phone:p-2"
                 >
-                  <span className="font-semibold">Vísbending:</span> {challenge.hints.method}
+                  <span className="font-semibold">Vísbending:</span> {challenge.hint}
                 </p>
               )}
             </div>
@@ -786,21 +531,19 @@ function Bench({
                   isCorrect: true,
                   explanation:
                     challenge.type === 'dilution'
-                      ? 'Við þynningu haldast eindir óbreyttar. Meira rúmmál = lægri styrkur!'
-                      : 'Mólstyrkur = mól / L. Þú getur breytt fjölda einda og rúmmáli til að ná markmiði!',
+                      ? 'Eindirnar eru jafnmargar og áður en rúmmálið meira, svo styrkurinn er lægri.'
+                      : 'Styrkurinn er mól deilt með lítrum, svo fjöldi einda og rúmmál ráða honum saman.',
                 }}
                 config={{ showExplanation: true }}
               />
             ) : missShown ? (
-              // The readout's arrows already say which way to go, so the
-              // message points at them.
               <FeedbackPanel
                 key={`miss-${missAt}`}
                 feedback={{
                   isCorrect: false,
                   explanation: `Styrkurinn er of ${
                     current < targetConcentration ? 'lágur' : 'hár'
-                  }. Fylgstu með örvunum við núverandi styrk: þær sýna í hvaða átt þú átt að fara.`,
+                  }: ${formatDecimal(current, 2)} M, en markmiðið er ${formatDecimal(targetConcentration, 2)} M.`,
                 }}
                 config={{ showExplanation: true }}
               />

@@ -64,6 +64,24 @@ interface Progress {
   tilraunTotal?: number;
 }
 
+/** The formulas the levels use, each with what its symbols stand for. */
+const KEY_FORMULAS: { name: string; formula: string; note?: string }[] = [
+  {
+    name: 'Við jafngildispunkt, ef hvarfið gengur 1:1',
+    formula: 'C₁V₁ = C₂V₂',
+    note: 'C er styrkur og V rúmmál, 1 er sýran og 2 er basinn.',
+  },
+  {
+    name: 'Henderson-Hasselbalch, fyrir stuðpúða',
+    formula: 'pH = pKₐ + log([A⁻]/[HA])',
+    note: 'HA er veika sýran og A⁻ samoka basi hennar.',
+  },
+  {
+    name: 'Stuðpúðasvæði',
+    formula: 'pH frá pKₐ − 1 til pKₐ + 1',
+  },
+];
+
 const DEFAULT_PROGRESS: Progress = {
   level1Completed: false,
   level2Completed: false,
@@ -203,28 +221,18 @@ function App() {
           <div className="min-h-screen p-4 md:p-8">
             <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8">
               <p className="text-warm-600 mb-4 phone:mb-3">
-                Lærðu um sýru-basa títranir, títrunarferla og litvísa
+                Lærðu um títrun sýru og basa, títrunarferla og litvísa
               </p>
 
               {/* Pedagogical explanation */}
               <div className="bg-purple-50 p-4 sm:p-6 rounded-xl mb-8 phone:mb-4">
                 <h2 className="font-bold text-purple-800 mb-3">Hvað er títrun?</h2>
-                <p className="text-purple-900 text-sm mb-4">
-                  <strong>Títrun</strong> er aðferð til að ákvarða styrk óþekkts efnis með því að
-                  bæta við þekktu efni (títrantur) þar til efnahvarfinu er lokið. Við mælum pH allan
-                  tímann og finnum <em>jafngildispunktinn</em> þar sem öll sýra/basi hefur hvarfast.
+                <p className="text-purple-900 text-sm">
+                  <strong>Títrun</strong> er aðferð til að finna óþekktan styrk lausnar. Bætt er við
+                  hana annarri lausn með þekktan styrk, <strong>títranti</strong>, og hún hvarfast
+                  við efnið. Við mælum pH allan tímann og finnum <strong>jafngildispunktinn</strong>
+                  , þar sem títranturinn hefur einmitt náð að hvarfast við allt efnið.
                 </p>
-                <div className="bg-white p-3 rounded-lg border border-purple-200">
-                  <p className="text-base md:text-sm text-purple-800 font-mono text-center">
-                    {/* Each side kept whole, so a narrow phone breaks at the = */}
-                    <span className="whitespace-nowrap">
-                      V<sub>sýra</sub> × M<sub>sýra</sub>
-                    </span>{' '}
-                    <span className="whitespace-nowrap">
-                      = V<sub>basa</sub> × M<sub>basa</sub>
-                    </span>
-                  </p>
-                </div>
               </div>
 
               {/* Level selection */}
@@ -253,7 +261,7 @@ function App() {
                   icon="📈"
                   title="Stig 1: Skilningur"
                   subtitle="Títrunarferlar og litvísar"
-                  description="Skildu hvernig títrunarferlar líta út fyrir mismunandi sýru-basa samsetningar. Lærðu um litvísa og litabreytingar."
+                  description="Skoðaðu hvernig ferillinn fer eftir því hvort sýran og basinn eru sterk eða veik, og hvaða litvísir hentar hverri títrun."
                   result={progress.level1Completed ? resultLabel(1) : null}
                   data-level-card="level1"
                   onClick={() => setActiveLevel('level1')}
@@ -263,7 +271,7 @@ function App() {
                   icon="💧"
                   title="Stig 2: Framkvæmd"
                   subtitle="Gagnvirk títrun í rannsóknarstofu"
-                  description="Framkvæmdu títrun, veldu réttan litvísi og finndu jafngildispunkt. Byggðu upp færni í rannsóknarstofuvinnu."
+                  description="Veldu litvísi, títraðu þar til hann skiptir um lit og reiknaðu styrk sýnisins út frá því."
                   result={progress.level2Completed ? resultLabel(2) : null}
                   data-level-card="level2"
                   onClick={() => setActiveLevel('level2')}
@@ -273,7 +281,7 @@ function App() {
                   icon="📐"
                   title="Stig 3: Útreikningar"
                   subtitle="Styrkreikningar og títrunarferill"
-                  description="Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni."
+                  description="Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch-jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni."
                   result={progress.level3Completed ? resultLabel(3) : null}
                   data-level-card="level3"
                   onClick={() => setActiveLevel('level3')}
@@ -282,7 +290,7 @@ function App() {
                     game Einingakeðjan, which no menu there offers and this line opens by its
                     address. The link's text is that set's own title. */}
                 <p className="-mt-2 px-1 text-sm text-warm-600 phone:-mt-1" data-chain-practice>
-                  Æfðu útreikninginn skref fyrir skref:{' '}
+                  Æfðu útreikninginn skref fyrir skref í leiknum Einingakeðjan:{' '}
                   <a
                     href={TITRATION_CHAINS_HREF}
                     className="inline-block font-medium text-kvenno-orange-700 underline underline-offset-4 hover:text-kvenno-orange-800 pointer-coarse:-my-3 pointer-coarse:py-3"
@@ -314,32 +322,24 @@ function App() {
               {/* Formula reference */}
               <div className="mt-6 bg-warm-50 p-4 rounded-xl">
                 <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
-                <div className="font-mono text-base md:text-sm space-y-2 text-warm-600">
-                  <p>
-                    <strong>Títrunarjafna:</strong>{' '}
-                    <span className="whitespace-nowrap">
-                      V<sub>sýra</sub> × M<sub>sýra</sub>
-                    </span>{' '}
-                    <span className="whitespace-nowrap">
-                      = V<sub>basa</sub> × M<sub>basa</sub>
-                    </span>
-                  </p>
-                  <p>
-                    <strong>Henderson-Hasselbalch:</strong> pH = pKₐ + log([A⁻]/[HA])
-                  </p>
-                  <p>
-                    <strong>Stuðpúðasvæði:</strong>{' '}
-                    <span className="whitespace-nowrap">pH = pKₐ ± 1</span>
-                  </p>
-                </div>
+                <dl className="space-y-3 text-sm text-warm-700">
+                  {KEY_FORMULAS.map(({ name, formula, note }) => (
+                    <div key={name}>
+                      <dt className="font-semibold">{name}</dt>
+                      <dd className="font-mono text-base text-warm-800 md:text-sm">{formula}</dd>
+                      {note && <dd className="text-xs">{note}</dd>}
+                    </div>
+                  ))}
+                </dl>
               </div>
 
               {/* Why this matters + curriculum */}
               <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
                 <h3 className="font-semibold text-amber-800 mb-2">Af hverju títrun?</h3>
                 <p className="text-sm text-amber-700">
-                  Títrun er ein mikilvægasta greiningaraðferð efnafræðinnar. Hún er notuð til að
-                  ákvarða styrk sýru í regni, magasýru í meltingarfærum, og vítamín C í ávöxtum.
+                  Títrun er ein mikilvægasta greiningaraðferð efnafræðinnar. Með henni má til dæmis
+                  finna hversu mikil sýra er í regni eða magasafa og hversu mikið er af C-vítamíni í
+                  ávöxtum.
                 </p>
               </div>
               <div className="mt-3 text-center text-xs text-warm-500">

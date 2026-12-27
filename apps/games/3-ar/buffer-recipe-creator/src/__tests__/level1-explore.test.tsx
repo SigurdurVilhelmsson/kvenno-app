@@ -140,11 +140,13 @@ describe('the page', () => {
     tap('Fjarlægja basasameind', base);
     expect(read('ph')).toBe('–');
     expect(read('ratio')).toBe('–');
-    expect(status()).toBe('Þetta er ekki stuðpúði: hann þarf bæði sýru og basa.');
+    expect(status()).toContain('Þetta er ekki stuðpúði: hann þarf bæði sýru og basa.');
     expect(forward().disabled).toBe(true);
-    expect(
-      (screen.getByRole('button', { name: 'Fjarlægja basasameind' }) as HTMLButtonElement).disabled
-    ).toBe(true);
+    // Greyed at its limit, but still in the tab order, so focus is not lost under the finger.
+    const remove = screen.getByRole('button', { name: 'Fjarlægja basasameind' });
+    expect(remove.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(remove);
+    expect(status()).toContain('Þetta er ekki stuðpúði: hann þarf bæði sýru og basa.');
   });
 
   it('opens "Áfram" on target, with what the mixture shows', () => {
@@ -206,7 +208,7 @@ describe('the level', () => {
     expect(document.querySelector('[data-result]')?.textContent).toBe('Lokið');
     expect(document.body.textContent).not.toMatch(/\d af \d rétt/);
     expect(document.body.textContent).toContain(
-      'Hlutfallið [Basi]/[Sýra] ræður pH stuðpúðans. Í stigi 2 reiknar þú það.'
+      'Hlutfallið [Basi]/[Sýra] og pKa ráða pH stuðpúðans. Í stigi 2 reiknar þú hlutfallið.'
     );
   });
 

@@ -39,11 +39,14 @@ const mount = () => {
 };
 
 describe('the page before the first scenario', () => {
-  it('says what is asked and gives the four steps, and asks nothing yet', () => {
+  it('gives the three questions of an example, each with its way to the answer, and asks nothing yet', () => {
     const { container, ui, unmount } = mount();
     expect(ui.getByRole('heading', { level: 1, name: 'Beita' })).toBeTruthy();
-    expect(ui.getByRole('heading', { name: 'Lykilskref' })).toBeTruthy();
-    expect(container.querySelectorAll('ol > li')).toHaveLength(4);
+    expect([...container.querySelectorAll('ol > li > strong')].map((q) => q.textContent)).toEqual([
+      '1. Myndast botnfall?',
+      '2. Hvort efnið fellur út?',
+      '3. Hver er nettójónajafnan?',
+    ]);
     expect(ui.queryByRole('radio')).toBeNull();
     expect(ui.queryByRole('button', { name: 'Athuga' })).toBeNull();
 
@@ -174,10 +177,25 @@ describe('what stays on screen once a scenario is over', () => {
     expect(group.textContent).toContain('Ekkert botnfall myndast hér.');
     expect(group.textContent).toContain('engin nettójónajafna er til');
     expect(group.textContent).not.toContain('Meðjónir:');
-    expect(group.textContent).toContain(scenario.context);
+    // Its own sentence says the same, that both products dissolve, so it is not printed again.
+    expect(group.textContent).not.toContain(scenario.context);
     // The step is not tried again: the answer is on screen.
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
+    unmount();
+  });
+});
+
+describe('the sentence of a glass where nothing precipitates', () => {
+  it('is printed where it adds something: the other glass the same ion is in', () => {
+    const { container, ui, unmount } = mount();
+    start(container);
+    while (currentScenario(container).id !== 'bacl2-naoh') playScenario(container);
+    fireEvent.click(ui.getByRole('radio', { name: 'Nei, ekkert botnfall myndast' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    expect(ui.getByRole('group', { name: 'Niðurstaða' }).textContent).toContain(
+      currentScenario(container).context
+    );
     unmount();
   });
 });

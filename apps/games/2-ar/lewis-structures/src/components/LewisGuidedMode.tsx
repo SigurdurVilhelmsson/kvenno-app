@@ -14,7 +14,7 @@ import {
 } from '@shared/utils';
 
 import type { LewisDrawing } from '../utils/lewisLayout';
-import { pairCount } from '../utils/lonePairs';
+import { lonePairCount, pairCount } from '../utils/lonePairs';
 import { LewisStructure } from './LewisStructure';
 
 interface Atom {
@@ -106,11 +106,24 @@ export function LewisGuidedMode({
     (a, i, arr) => arr.findIndex((x) => x.symbol === a.symbol) === i
   );
 
+  // "P hefur 5 gildisrafeindir og Cl hefur 7.": the numbers the first step adds up.
+  const kinds = [...(centralAtom ? [centralAtom] : []), ...uniqueSurrounding];
+  const valences = `${kinds
+    .map((a, i) => `${a.symbol} hefur ${a.valenceElectrons}${i === 0 ? ' gildisrafeindir' : ''}`)
+    .join(' og ')}.`;
+  // Why the central atom is the one it is: what each is short of its full shell.
+  const missing = `${kinds
+    .map((a, i) => {
+      const full = a.symbol === 'H' ? 2 : 8;
+      return `${a.symbol} vantar ${i === 0 ? '' : 'aðeins '}${full - a.valenceElectrons} (${full} − ${a.valenceElectrons})`;
+    })
+    .join(' en ')}, svo ${centralAtom?.symbol} er miðatómið.`;
+
   const steps: GuidedStep[] = [
     {
       id: 1,
       title: 'Telja gildisrafeindir',
-      instruction: `Hversu margar gildisrafeindir eru alls í ${molecule}?`,
+      instruction: `${valences} Hversu margar gildisrafeindir eru alls í ${molecule}?`,
       action: 'count',
       targetValue: totalElectrons,
       completed: false,
@@ -118,22 +131,23 @@ export function LewisGuidedMode({
     {
       id: 2,
       title: 'Velja miðatóm',
-      instruction: `Miðatómið er ${centralAtom?.symbol}. Það hefur ${centralAtom?.valenceElectrons} gildisrafeindir og getur myndað flest tengi.`,
+      instruction: `Í miðjuna fer atómið sem vantar flestar rafeindir upp í 8, því það myndar flest tengi. ${missing}`,
       action: 'place-central',
       completed: false,
     },
     {
       id: 3,
       title: 'Teikna eintengi',
-      instruction: `Teiknaðu ${expectedBonds} eintengi frá ${centralAtom?.symbol} til ytri atómanna. Hvert tengi notar 2 rafeindir.`,
+      instruction: `Hvert ytra atóm tengist miðatóminu með eintengi. Í hverju tengi eru 2 rafeindir, ein frá hvoru atómi. Hversu mörg eintengi þarf?`,
       action: 'draw-bonds',
       targetValue: expectedBonds,
       completed: false,
     },
     {
       id: 4,
-      title: 'Dreifa eftirstandandi rafeindum',
-      instruction: `${totalElectrons} − ${electronsInBonds} = ${electronsForLonePairs} rafeindir eftir. Dreifðu þeim sem stökum pörum (2 rafeindir á hvert par).`,
+      title: 'Setja stök pör',
+      instruction:
+        'Rafeindirnar sem eftir eru fara í stök pör, 2 í hvert. Settu þær fyrst á ytri atómin, svo á miðatómið.',
       action: 'distribute',
       targetValue: electronsForLonePairs / 2,
       completed: false,
@@ -141,14 +155,15 @@ export function LewisGuidedMode({
     {
       id: 5,
       title: 'Athuga átturegluna',
-      instruction: 'Athugaðu hvort öll atóm uppfylla átturegluna (8 rafeindir, nema H sem vill 2).',
+      instruction:
+        'Teldu rafeindirnar í kringum hvert atóm: 2 fyrir hvert tengi og 2 fyrir hvert stakt par. Þær eiga að vera 8, en 2 hjá H.',
       action: 'check-octet',
       completed: false,
     },
     {
       id: 6,
-      title: 'Lokið!',
-      instruction: `Þú hefur teiknað Lewis-formúlu fyrir ${molecule}!`,
+      title: 'Formúlan er tilbúin',
+      instruction: `Þetta er Lewis-formúla ${molecule}. Næst teiknar þú formúlur annarra sameinda með sömu skrefum.`,
       action: 'complete',
       completed: false,
     },
@@ -387,8 +402,8 @@ export function LewisGuidedMode({
     }
     if (misses < 2) {
       return step.action === 'count'
-        ? 'Leggðu saman gildisrafeindir allra atóma. Flokksnúmer segir fjölda gildisrafeinda.'
-        : 'Eitt eintengi liggur frá miðatóminu til hvers ytra atóms.';
+        ? 'Margfaldaðu gildisrafeindir hvers frumefnis með fjölda atóma þess og leggðu saman.'
+        : `Teldu ytri atómin í ${molecule}. Hvert þeirra fær eitt eintengi.`;
     }
     return `Rétt svar: ${step.targetValue}`;
   };
@@ -405,6 +420,9 @@ export function LewisGuidedMode({
   const closed = showFeedback;
   const pairButton =
     'flex-1 rounded py-2 font-semibold transition-colors pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50';
+
+  // The first step asks for the total, so the count over it leaves the total open until then.
+  const counted = currentStep > 0 || (showFeedback && isCorrect);
 
   // What stands above the step: the example's name, where the student is in it, and the
   // running count of electrons.
@@ -438,8 +456,13 @@ export function LewisGuidedMode({
       <div className="bg-white rounded-lg p-4 mb-4 shadow-xs phone:px-3 phone:py-1.5 phone:mb-2">
         <div className="flex justify-between items-center">
           <div className="text-center phone:flex phone:flex-row-reverse phone:items-baseline phone:gap-1">
-            <div className="text-2xl font-bold text-warm-800 phone:text-lg">{totalElectrons}</div>
-            <div className="text-xs text-warm-500">Alls</div>
+            <div className="text-2xl font-bold text-warm-800 phone:text-lg">
+              {counted ? totalElectrons : '?'}
+            </div>
+            <div className="text-xs text-warm-500">
+              <span className="phone:hidden">Rafeindir alls</span>
+              <span className="hidden phone:inline">Alls</span>
+            </div>
           </div>
           <div className="text-warm-400">−</div>
           <div className="text-center phone:flex phone:flex-row-reverse phone:items-baseline phone:gap-1">
@@ -451,7 +474,7 @@ export function LewisGuidedMode({
             <div
               className={`text-2xl font-bold phone:text-lg ${electronsRemaining === 0 ? 'text-teal-700' : 'text-warm-800'}`}
             >
-              {printDecimal(electronsRemaining)}
+              {counted ? printDecimal(electronsRemaining) : '?'}
             </div>
             <div className="text-xs text-warm-500">Eftir</div>
           </div>
@@ -490,8 +513,8 @@ export function LewisGuidedMode({
                 return (
                   <div key={atom.symbol} className="flex items-center gap-1">
                     {idx > 0 && <span className="text-warm-400">+</span>}
-                    <span className="bg-warm-100 px-2 py-1 rounded text-warm-800 font-mono">
-                      {count} × {atom.symbol}({atom.valenceElectrons})
+                    <span className="bg-white px-2 py-1 rounded text-warm-800">
+                      {atom.symbol}: {count} × {atom.valenceElectrons}
                     </span>
                   </div>
                 );
@@ -541,13 +564,9 @@ export function LewisGuidedMode({
           {/* The skeleton: dashed where a bond is still to be drawn */}
           {!wide && structure}
 
-          <div className="text-center text-sm text-warm-600">
-            Hvert einfalt tengi notar 2 rafeindir (ein frá hvoru atómi)
-          </div>
-
           <div className="flex gap-3 items-center">
             <label htmlFor={bondInputId} className="text-warm-700">
-              Fjöldi tengja:
+              Fjöldi eintengja:
             </label>
             <input
               id={bondInputId}
@@ -570,8 +589,8 @@ export function LewisGuidedMode({
         <div className="space-y-4 phone:space-y-2">
           {!wide && structure}
           <div className="bg-warm-50 p-3 rounded-lg text-sm text-warm-800 phone:p-2">
-            Rafeindir eftir: <strong>{electronsRemaining}</strong> ={' '}
-            {electronsRemaining === 2 ? '1 stakt par' : `${electronsRemaining / 2} stök pör`}
+            Eftir eru <strong>{electronsRemaining}</strong> rafeindir, eða{' '}
+            {lonePairCount(electronsRemaining / 2)}.
           </div>
 
           {/* Interactive lone pair placement, drawn as the board's own steppers are: the
@@ -615,10 +634,10 @@ export function LewisGuidedMode({
               >
                 <div className="font-bold text-warm-800 mb-2 flex items-center justify-between gap-2 phone:mb-1">
                   <span>
-                    {atom.symbol} (ytri
-                    {surroundingAtoms.filter((a) => a.symbol === atom.symbol).length > 1 &&
-                      `, ${surroundingAtoms.filter((a) => a.symbol === atom.symbol).length} atóm`}
-                    )
+                    {atom.symbol}{' '}
+                    {surroundingAtoms.filter((a) => a.symbol === atom.symbol).length > 1
+                      ? `(öll ${surroundingAtoms.filter((a) => a.symbol === atom.symbol).length} saman)`
+                      : '(ytri)'}
                   </span>
                   <span className="text-sm bg-white px-2 py-0.5 rounded whitespace-nowrap">
                     {pairCount(getAtomLonePairs(atom.symbol))}
@@ -653,16 +672,18 @@ export function LewisGuidedMode({
       {step.action === 'check-octet' && (
         <div className="space-y-4 phone:space-y-2">
           {!wide && structure}
-          <div className="bg-white p-3 sm:p-4 rounded-lg border">
-            <div className="text-sm font-medium text-warm-600 mb-3">Athugun á áttureglunni:</div>
+          <div className="bg-white p-3 sm:p-4 rounded-lg border border-warm-200">
+            <div className="text-sm font-medium text-warm-600 mb-3">
+              Rafeindir í kringum hvert atóm:
+            </div>
 
             {/* Central atom */}
             <div className="mb-3 p-3 bg-warm-50 rounded">
               <div className="flex justify-between items-center gap-3">
                 <span className="font-bold text-warm-800">{centralAtom?.symbol}</span>
                 <span className="text-sm text-right">
-                  {bondsDrawn.length * 2} (tengi) +{' '}
-                  {getAtomLonePairs(centralAtom?.symbol || '') * 2} (pör) ={' '}
+                  {bondsDrawn.length * 2} í tengjum +{' '}
+                  {getAtomLonePairs(centralAtom?.symbol || '') * 2} í stökum pörum ={' '}
                   <span
                     className={`font-bold ${
                       bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2 === 8
@@ -670,8 +691,7 @@ export function LewisGuidedMode({
                         : 'text-amber-700'
                     }`}
                   >
-                    {bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2}{' '}
-                    rafeindir
+                    {bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2}
                   </span>
                 </span>
               </div>
@@ -688,9 +708,9 @@ export function LewisGuidedMode({
                   <div className="flex justify-between items-center gap-3">
                     <span className="font-bold text-warm-800">{atom.symbol}</span>
                     <span className="text-sm text-right">
-                      2 (tengi) + {pairsPerAtom(atom.symbol) * 2} (pör) ={' '}
+                      2 í tengi + {pairsPerAtom(atom.symbol) * 2} í stökum pörum ={' '}
                       <span className={`font-bold ${full ? 'text-teal-700' : 'text-amber-700'}`}>
-                        {electrons} rafeindir
+                        {electrons}
                       </span>
                     </span>
                   </div>
@@ -702,12 +722,7 @@ export function LewisGuidedMode({
       )}
 
       {step.action === 'complete' && (
-        <div className="text-center py-4 phone:py-1">
-          <p className="text-warm-800 font-medium mb-4 phone:mb-2">
-            Þú hefur lokið við Lewis-formúlu fyrir {molecule}!
-          </p>
-          {!wide && structure}
-        </div>
+        <div className="text-center py-4 phone:py-1">{!wide && structure}</div>
       )}
 
       {/* The verdict of a step with an answer: the group focused after a check (P3). The
@@ -783,15 +798,17 @@ export function LewisGuidedMode({
       </div>
       <div className="text-warm-700">
         {step.action === 'count' &&
-          'Leggðu saman gildisrafeindir allra atóma. Flokksnúmer segir fjölda gildisrafeinda.'}
+          'Fjöldi gildisrafeinda er flokksnúmerið, eða flokksnúmerið mínus 10 í flokkum 13–18.'}
         {step.action === 'place-central' &&
-          'Miðatómið er venjulega það sem getur myndað flest tengi (ekki H).'}
+          'H er aldrei miðatóm, því það myndar aðeins eitt tengi.'}
         {step.action === 'draw-bonds' &&
-          'Byrjaðu alltaf á eintengjum. Tví- og þrítengi koma seinna ef þarf.'}
-        {step.action === 'distribute' && 'Settu stök pör á ytri atóm fyrst, síðan miðatómið.'}
-        {step.action === 'check-octet' && 'H vill 2 rafeindir, flest önnur vilja 8 rafeindir.'}
+          'Byrjað er á eintengjum. Tví- og þrítengi koma aðeins ef miðatómið nær ekki áttund.'}
+        {step.action === 'distribute' &&
+          'Atóm með eitt eintengi þarf 3 stök pör til að hafa 8 rafeindir í kringum sig.'}
+        {step.action === 'check-octet' &&
+          'Rafeindir í tengi teljast með báðum atómunum, því þau deila þeim.'}
         {step.action === 'complete' &&
-          'Sömu skref virka á hverja sameind: telja, velja miðatóm, eintengi, stök pör, athuga.'}
+          'Vanti miðatómið rafeindir í lokin má breyta stöku pari ytra atóms í tengi, svo að úr verði tví- eða þrítengi.'}
       </div>
     </div>
   );

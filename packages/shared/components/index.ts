@@ -163,6 +163,8 @@ export {
   Unbroken,
   useExploreOnward,
   EquationText,
+  Powers,
+  powersText,
   InfoBox,
   Segments,
   LabBench,

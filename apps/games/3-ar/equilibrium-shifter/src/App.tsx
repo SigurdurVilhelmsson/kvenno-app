@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type ReactNode } from 'react';
 
 import {
   Header,
   ErrorBoundary,
   FadePresence,
+  InfoBox,
   MenuCard,
   MenuProgress,
   MoreGamesLink,
@@ -20,6 +21,11 @@ import './styles.css';
 
 /** How long the outgoing screen fades before it unmounts. */
 const SCREEN_FADE_MS = 200;
+
+/** An exponent of the general K: at least 12 px on a touch screen. */
+function Small({ children }: { children: ReactNode }) {
+  return <sup className="pointer-coarse:text-[12px]">{children}</sup>;
+}
 
 /** Right answers out of the questions of one Æfingahamur run. */
 interface LearningResult {
@@ -215,24 +221,29 @@ function App() {
     <div ref={menuRoot} className="max-w-3xl mx-auto">
       <div className="bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
         <p className="text-warm-600 mb-4 phone:mb-3">
-          Lærðu lögmál Le Chateliers í gegnum gagnvirkar æfingar
+          Raskaðu jafnvægi og spáðu fyrir um hvert það hliðrast.
         </p>
 
-        {/* Conceptual intro — WHY does Le Chatelier work? */}
         {/* A teaching blurb, read before the modes on purpose (design §5). */}
-        <div className="bg-indigo-50 p-4 sm:p-6 rounded-xl mb-8 border border-indigo-200 phone:p-3 phone:mb-4">
-          <h2 className="font-bold text-indigo-800 mb-3">Hvað er hliðrun jafnvægis?</h2>
-          <p className="text-sm text-indigo-700 mb-3">
-            Þegar efnahvörf ná <strong>jafnvægi</strong> er hraði framhvarfsins jafn hraða
-            bakhvarfsins. Ef við truflum kerfið (bætum við efni, breytum hitastigi eða þrýstingi) er
-            jafnvægið rofið.
+        <InfoBox
+          heading="Hvað er hliðrun jafnvægis?"
+          level={2}
+          className="mb-8 space-y-2 phone:mb-4"
+        >
+          <p>
+            Í <strong>jafnvægi</strong> er hraði framhvarfsins jafn hraða bakhvarfsins.{' '}
+            <strong>Álag</strong> er breyting sem raskar því: efni er bætt við eða það fjarlægt, eða
+            hitastigi eða þrýstingi er breytt.
           </p>
-
-          <p className="text-xs text-indigo-600">
-            <strong>Lögmál Le Chateliers:</strong> Kerfið bregst við álagi þannig að það dragi úr
-            áhrifum álagsins — það er afleiðing þess að Q ≠ K eftir truflun.
+          <p>
+            <strong>Lögmál Le Chateliers:</strong> Þegar álag raskar jafnvægi hliðrast kerfið í þá
+            átt sem vinnur að hluta á móti álaginu, þar til nýtt jafnvægi næst.
           </p>
-        </div>
+          <p>
+            Hliðrun <strong>til hægri</strong> þýðir að meira myndast af myndefnunum. Hliðrun{' '}
+            <strong>til vinstri</strong> þýðir að meira myndast af hvarfefnunum.
+          </p>
+        </InfoBox>
 
         <div className="space-y-4 phone:space-y-3">
           {/* The class sees the shifts in its own lab before it is asked to predict them. */}
@@ -241,7 +252,7 @@ function App() {
             tone="tilraun"
             title={JAFNVAEGISBEKKUR_TITLE}
             subtitle="Verkleg æfing: Jafnvægi í efnahvörfum"
-            description="Æfðu þig fyrir tilraunina: járn(III)jónir og þíósýanatjónir í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
+            description="Æfðu þig fyrir tilraunina: járn(III)jónir, Fe³⁺, og þíósýanatjónir, SCN⁻, í fimm tilraunaglösum. Spáðu fyrir um litinn í hverju glasi og skýrðu hann með Q og K."
             result={labResult}
             data-menu-card="jafnvaegisbekkur"
             onClick={startLab}
@@ -252,7 +263,7 @@ function App() {
             icon="📚"
             title="Æfingahamur"
             subtitle="Taktu þér tíma, notaðu vísbendingar og lærðu á þínum hraða"
-            description="Tíu spurningar. Engin tímatakmörkun, ítarlegar útskýringar, vísbendingakerfi og útskýrð svör."
+            description="Tíu spurningar. Þú velur álagið og segir hvert jafnvægið hliðrast. Á eftir sérðu hvað verður um Q, K og efnin í kerfinu."
             result={learningResult}
             onClick={() => startGame('learning')}
           />
@@ -269,8 +280,8 @@ function App() {
           </h2>
           <p className="text-sm text-warm-600 mt-1">
             {challengeUnlocked
-              ? 'Tíu tímasettar spurningar, 20 sekúndur á hverja, með stigagjöf og hraðbónus.'
-              : `Opnast þegar þú hefur klárað ${CHALLENGE_UNLOCK_THRESHOLD} verkefni í æfingaham (${remaining} eftir).`}
+              ? 'Tíu spurningar, 20 sekúndur á hverja. Erfiðari spurningar, hröð svör og rétt svör í röð gefa fleiri stig.'
+              : `Opnast eftir ${CHALLENGE_UNLOCK_THRESHOLD} rétt svör í æfingaham (${remaining} eftir).`}
           </p>
           <button
             ref={challengeStartRef}
@@ -297,7 +308,7 @@ function App() {
             }}
             className="mt-6"
           >
-            Verkefni kláruð: {progress.problemsCompleted}
+            Rétt svör: {progress.problemsCompleted}
           </MenuProgress>
         )}
 
@@ -306,18 +317,23 @@ function App() {
           <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
           <div className="text-sm text-warm-600 space-y-1">
             <p>
-              <strong>K</strong> = jafnvægisfastinn (breytist EKKI nema T breytist)
+              <strong>K</strong> er jafnvægisfastinn. Fyrir{' '}
+              <span className="whitespace-nowrap">aA + bB ⇌ cC + dD</span> er{' '}
+              <span className="whitespace-nowrap">
+                K = [C]<Small>c</Small>[D]<Small>d</Small> / ([A]<Small>a</Small>[B]<Small>b</Small>
+                )
+              </span>
+              . Hann breytist aðeins ef hitastigið breytist.
             </p>
             <p>
-              <strong>Q</strong> = hvarfstuðullinn (reiknað úr núverandi styrk)
+              <strong>Q</strong> er hvarfstuðullinn. Hann er reiknaður eins og K, en úr styrk
+              efnanna eins og hann er núna.
             </p>
-            <p className="mt-2">
-              • Ef Q &lt; K → framhvarf er hraðara → hliðrun <strong>til hægri →</strong>
-            </p>
-            <p>
-              • Ef Q &gt; K → bakhvarf er hraðara → hliðrun <strong>← til vinstri</strong>
-            </p>
-            <p>• Ef Q = K → jafnvægi ⇌</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>Ef Q &lt; K er framhvarfið hraðara og kerfið hliðrast til hægri.</li>
+              <li>Ef Q &gt; K er bakhvarfið hraðara og kerfið hliðrast til vinstri.</li>
+              <li>Ef Q = K er kerfið í jafnvægi og engin hliðrun verður.</li>
+            </ul>
           </div>
         </div>
 
@@ -325,8 +341,9 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h3 className="font-semibold text-amber-800 mb-2">Af hverju efnajafnvægi?</h3>
           <p className="text-sm text-amber-700">
-            Haber-ferlið framleiðir ammóníak til áburðargerðar og nærir milljarða manna. Lögmál Le
-            Chateliers hjálpar verkfræðingum að hámarka framleiðslu í iðnaði.
+            Ammóníak í áburð er framleitt með Haber-aðferðinni, og stór hluti matvæla heimsins er
+            ræktaður með þeim áburði. Lögmál Le Chateliers segir til um hvernig hiti og þrýstingur
+            hafa áhrif á hve mikið ammóníak fæst.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

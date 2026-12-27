@@ -75,18 +75,23 @@ interface PeriodicTableProps {
  */
 let swipedThisVisit = false;
 
-/** Two-letter Icelandic category abbreviation rendered in each cell. */
-const CATEGORY_ABBR: Record<ElementCategory, string> = {
-  'alkali-metal': 'Al',
+/**
+ * The two letters in a cell's corner, which say what its colour says to a student who does not
+ * see the colour. None of them is an element's symbol: `Al` and `Tm` stood here until 2026-12-26,
+ * in cells that already carry one symbol, and are aluminium and thulium
+ * (`__tests__/table-reading.test.tsx`).
+ */
+export const CATEGORY_ABBR: Record<ElementCategory, string> = {
+  'alkali-metal': 'Ak',
   'alkaline-earth': 'Jm',
   'transition-metal': 'Hl',
-  'post-transition-metal': 'Tm',
+  'post-transition-metal': 'Tr',
   metalloid: 'Hm',
   nonmetal: 'Ml',
   halogen: 'Ha',
   'noble-gas': 'Eð',
-  lanthanide: 'La',
-  actinide: 'Ac',
+  lanthanide: 'Ln',
+  actinide: 'An',
 };
 
 function ElementCell({
@@ -372,18 +377,19 @@ export function PeriodicTable({
   // `málmur` pluralises to `málmar`, not `málmurar`, so the six -ur nouns here
   // came out as non-words. `Halógen` is neuter and unchanged in the plural.
   const categories: { key: ElementCategory; label: string }[] = [
-    { key: 'alkali-metal', label: 'Al — Alkalímálmar' },
-    { key: 'alkaline-earth', label: 'Jm — Jarðalkalímálmar' },
-    { key: 'transition-metal', label: 'Hl — Hliðarmálmar' },
-    { key: 'post-transition-metal', label: 'Tm — Tregir málmar' },
-    { key: 'metalloid', label: 'Hm — Hálfmálmar' },
-    { key: 'nonmetal', label: 'Ml — Aðrir málmleysingjar' },
-    { key: 'halogen', label: 'Ha — Halógen' },
-    { key: 'noble-gas', label: 'Eð — Eðalgös' },
+    { key: 'alkali-metal', label: 'Alkalímálmar' },
+    { key: 'alkaline-earth', label: 'Jarðalkalímálmar' },
+    { key: 'transition-metal', label: 'Hliðarmálmar' },
+    { key: 'post-transition-metal', label: 'Tregir málmar' },
+    { key: 'metalloid', label: 'Hálfmálmar' },
+    { key: 'nonmetal', label: 'Aðrir málmleysingjar' },
+    { key: 'halogen', label: 'Halógen' },
+    { key: 'noble-gas', label: 'Eðalgös' },
   ];
 
   const legend = (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap items-center gap-1.5">
+      <p className="mr-1 text-xs text-warm-600">Litur reits og stafir í horni:</p>
       {categories.map((cat) => {
         const colors = CATEGORY_COLORS[cat.key];
         return (
@@ -391,7 +397,7 @@ export function PeriodicTable({
             key={cat.key}
             className={`px-2 py-0.5 rounded text-xs font-medium ${colors.bg} ${colors.text} ${colors.border} border`}
           >
-            {cat.label}
+            <b>{CATEGORY_ABBR[cat.key]}</b> {cat.label}
           </div>
         );
       })}
@@ -430,7 +436,7 @@ export function PeriodicTable({
           onTouchCancel={() => {
             touching.current = false;
           }}
-          className="overflow-x-auto overscroll-x-contain px-1.5 py-1 md:overflow-visible md:p-0"
+          className="overflow-x-auto overscroll-x-contain py-1 pl-4 pr-1.5 md:overflow-visible md:py-0 md:pr-0"
         >
           {/* A labelled group of buttons, not a grid: the cells sit straight in one CSS grid
               with no row elements, and role="grid" without rows and cells is a broken grid
@@ -444,7 +450,7 @@ export function PeriodicTable({
             {Array.from({ length: 18 }, (_, i) => (
               <div
                 key={`group-${i + 1}`}
-                className="text-center text-xs text-warm-400 font-semibold py-0.5 phone:py-0"
+                className="text-center text-xs text-warm-600 font-semibold py-0.5 phone:py-0"
               >
                 {i + 1}
               </div>
@@ -456,8 +462,18 @@ export function PeriodicTable({
               return row.map((element, groupIdx) => (
                 <div
                   key={`${periodIdx}-${groupIdx}`}
-                  className={placeholder ? 'aspect-square phone:aspect-auto' : 'aspect-square'}
+                  className={`relative ${placeholder ? 'aspect-square phone:aspect-auto' : 'aspect-square'}`}
                 >
+                  {/* The number of the lota, beside its first cell. A cell's own name says it. */}
+                  {groupIdx === 0 && !(lastRowEmpty && periodIdx === lastRow) && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-full top-1/2 -translate-y-1/2 pr-1 text-xs font-semibold text-warm-600"
+                      data-period
+                    >
+                      {periodIdx + 1}
+                    </span>
+                  )}
                   {element ? (
                     <ElementCell
                       element={element}

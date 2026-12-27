@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { EquationText } from '@shared/components';
+import { EquationText, InfoBox } from '@shared/components';
 import {
   focusTarget,
   isPhone,
@@ -10,9 +10,9 @@ import {
   useIsWide,
 } from '@shared/utils';
 
-import { SOLUBILITY_RULES } from '../data/ions';
+import { Leysnireglur } from './Leysnireglur';
 import { SCENARIOS } from '../data/problems';
-import { renderEquation, renderSide } from '../engine/precipitation';
+import { renderEquation } from '../engine/precipitation';
 
 /**
  * The three-equation ladder, revealed one rung at a time: the second half of
@@ -31,8 +31,8 @@ import { renderEquation, renderSide } from '../engine/precipitation';
  * spectators are struck through in place before they disappear, so the student
  * sees where the short equation came from rather than being handed it.
  *
- * The solubility table sits open beside the worked example, not behind a hint
- * button. The old game charged 50 points for a hint that was the answer
+ * The solubility table (`Leysnireglur.tsx`) stands under the worked example, not
+ * behind a hint button. The old game charged 50 points for a hint that was the answer
  * (`ORPHANED_GAMES_ASSESSMENT.md:548`); hints are never penalised here, so
  * there is no reason to hide the reference at all.
  *
@@ -58,17 +58,17 @@ const STEPS = [
   {
     title: '1. Sameindajafna',
     blurb:
-      'Fyrst eins og flöskurnar eru merktar: heil efnasambönd, stillt. (aq) þýðir uppleyst í vatni, (s) þýðir fast efni.',
+      'Fyrst eins og flöskurnar eru merktar: hvert efni með heilli formúlu, þótt jónaefni séu ekki sameindir. (aq) þýðir uppleyst í vatni og (s) þýðir fast efni.',
   },
   {
     title: '2. Heildarjónajafna',
     blurb:
-      'Uppleyst jónaefni er ekki heilt í vatninu — það er sundrað í lausar jónir. Skrifum þær allar. Botnfallið er fast og sundrast ekki, svo það stendur óbreytt.',
+      'Uppleyst jónaefni er ekki heilt í vatninu: það er sundrað í lausar jónir. Skrifum þær allar. Botnfallið er fast efni og sundrast ekki, svo það stendur óbreytt.',
   },
   {
     title: '3. Nettójónajafna',
     blurb:
-      'Sumar jónir standa óbreyttar beggja vegna örvarinnar. Þær heita meðjónir og þær gera ekkert — styttum þær út. Eftir stendur efnahvarfið sjálft.',
+      'Sumar jónir eru eins beggja vegna örvarinnar. Þær heita meðjónir og taka ekki þátt í hvarfinu, svo þær styttast út. Hér eru þær yfirstrikaðar. Það sem eftir stendur er nettójónajafnan.',
   },
 ] as const;
 
@@ -106,25 +106,19 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
 
   const summary =
     step === STEPS.length - 1 ? (
-      <div
-        className={`rounded-lg border-2 border-green-300 bg-green-50 p-4 phone:p-3 ${
-          wide ? 'mb-4' : 'mt-6 phone:mt-3'
-        }`}
-      >
-        <h3 className="mb-2 font-semibold text-green-900">Nettójónajafnan</h3>
-        <p className="font-mono text-base text-green-900">{renderEquation(reaction.net)}</p>
-        <p className="mt-3 text-sm text-green-800">
-          Meðjónirnar hér eru {reaction.spectators.map((s) => s.formula).join(' og ')}. Þær voru í
-          glasinu allan tímann og eru það enn — þær breyttust hvorki efnafræðilega né
-          eðlisfræðilega, og þess vegna eiga þær ekki heima í jöfnunni.
+      <InfoBox heading="Nettójónajafnan" level={3} className={wide ? 'mb-4' : 'mt-6 phone:mt-3'}>
+        <p className="font-mono text-base text-warm-900">
+          <EquationText equation={renderEquation(reaction.net)} />
         </p>
-        <p className="mt-2 text-sm text-green-800">
-          Taktu eftir hvað þetta þýðir: nettójónajafnan segir að{' '}
-          <span className="font-mono">{renderSide(reaction.net.left)}</span> gefi botnfall{' '}
-          <em>hvaðan sem jónirnar koma</em>. Það þarf hvorki að vera blý(II)nítrat né kalíumjoðíð —
-          hvaða uppleysta blý- og joðíðsalt sem er gerir það sama.
+        <p className="mt-2">
+          Meðjónirnar hér eru {reaction.spectators.map((s) => s.formula).join(' og ')}. Þær eru
+          lausar í vatninu bæði fyrir og eftir hvarfið, svo þær eru ekki í jöfnunni.
         </p>
-      </div>
+        <p className="mt-2">
+          Jafnan segir að Pb²⁺ og I⁻ myndi botnfall, hvaðan sem jónirnar koma. Öll auðleyst blýsölt
+          og joðíðsölt gefa því sama botnfall þegar lausnum þeirra er hellt saman.
+        </p>
+      </InfoBox>
     ) : null;
 
   const context = (
@@ -133,7 +127,9 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
         wide ? 'mb-4' : 'mb-6'
       }`}
     >
-      <p className="text-sm text-warm-700">{WORKED.context}</p>
+      <p className="text-sm text-warm-700">
+        Blý(II)nítratlausn og kalíumjoðíðlausn er hellt saman. {WORKED.context}
+      </p>
     </div>
   );
 
@@ -161,25 +157,7 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
     </div>
   );
 
-  const rules = (
-    <details
-      className={`rounded-lg border border-warm-200 bg-white p-4 phone:p-3 ${
-        wide ? 'mt-4' : 'mt-8 phone:mt-4'
-      }`}
-    >
-      <summary className="cursor-pointer font-semibold text-warm-800 pointer-coarse:-my-2.5 pointer-coarse:py-2.5">
-        Leysnireglurnar — hafðu þær opnar
-      </summary>
-      <ul className="mt-3 space-y-2 text-sm text-warm-700">
-        {SOLUBILITY_RULES.map((r) => (
-          <li key={r.id} className="border-l-4 border-warm-200 pl-3">
-            <span className={r.soluble ? 'text-sky-800' : 'text-amber-800'}>{r.text}</span>{' '}
-            <span className="text-warm-500">{r.exceptionText}</span>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
+  const rules = <Leysnireglur className={wide ? 'mt-4' : 'mt-8 phone:mt-4'} />;
 
   const ladder = (
     <div className="space-y-4 phone:space-y-3">
@@ -192,7 +170,7 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
           role="group"
           aria-labelledby={`skilja-step-${i}`}
           className={`rounded-lg border-2 p-4 transition-opacity phone:p-3 ${
-            i <= step ? 'border-orange-300 bg-orange-50' : 'border-warm-200 bg-white opacity-40'
+            i <= step ? 'border-warm-300 bg-white' : 'border-warm-200 bg-warm-50 opacity-40'
           }`}
         >
           <h3 id={`skilja-step-${i}`} className="mb-2 font-semibold text-warm-800">
@@ -223,8 +201,8 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
         </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
-          Sama efnahvarfið, skrifað á þrjá vegu. Hver þeirra segir satt — en þær segja ekki það
-          sama, og sú síðasta segir það sem raunverulega gerðist.
+          Hér er sama efnahvarfið skrifað á þrjá vegu. Allar jöfnurnar eru réttar, en sú síðasta
+          sýnir aðeins þær jónir sem breytast.
         </p>
 
         {wide ? (
@@ -270,7 +248,9 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
       ));
     return (
       <>
-        {side(reaction.complete.left)} → {side(reaction.complete.right)}
+        {/* It breaks at its arrow only, as `EquationText` does. */}
+        <span className="inline-block">{side(reaction.complete.left)} →</span>{' '}
+        <span className="inline-block">{side(reaction.complete.right)}</span>
       </>
     );
   }

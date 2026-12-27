@@ -1,6 +1,6 @@
 import { RatioFraction } from './RatioCard';
 import { UnitsDisplay } from './UnitsDisplay';
-import type { StepResult } from '../engine/units';
+import { asPrinted, formatNumber, type StepResult } from '../engine/units';
 
 interface SolveTraceProps {
   start: StepResult['before'];
@@ -20,8 +20,16 @@ interface SolveTraceProps {
  * shown rather than hidden behind an error. Seeing `g Mg·g Mg / mol Mg` on screen
  * is what makes an inverted ratio obvious; being told "wrong" does not. The
  * step that broke the chain is marked in amber: red is the verdict's alone.
+ *
+ * Each line is worked from the number printed on the line above, so it can be
+ * followed on a calculator. The answer beside it comes from the unrounded value.
  */
 export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: SolveTraceProps) {
+  const carried = [start.value];
+  for (const { ratio } of steps) {
+    carried.push(asPrinted((carried[carried.length - 1] * ratio.num.value) / ratio.den.value));
+  }
+
   return (
     <ol className="space-y-3 phone:space-y-2" aria-live="polite">
       <li className="rounded-lg bg-white p-3 shadow-sm phone:p-2.5">
@@ -49,7 +57,7 @@ export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: S
               <UnitsDisplay
                 quantity={step.before}
                 marks={step.marks.quantity}
-                valueLabel={index === 0 ? startLabel : undefined}
+                valueLabel={index === 0 ? startLabel : formatNumber(carried[index])}
               />
               <span aria-hidden="true" className="text-warm-400">
                 ×
@@ -60,13 +68,14 @@ export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: S
               </span>
               <UnitsDisplay
                 quantity={step.after}
+                valueLabel={formatNumber(carried[index + 1])}
                 className={broke ? 'text-amber-800' : 'text-warm-900'}
               />
             </div>
             <p className="mt-2 text-sm text-warm-600 phone:mt-1">
               {step.cancelCount > 0
                 ? `${step.cancelCount === 1 ? 'Ein eining styttist' : `${step.cancelCount} einingar styttast`} út.`
-                : 'Ekkert styttist út — engin eining á sér samsvörun hinum megin við strikið.'}
+                : 'Ekkert styttist út: engin eining stendur bæði fyrir ofan og neðan strik.'}
             </p>
           </li>
         );

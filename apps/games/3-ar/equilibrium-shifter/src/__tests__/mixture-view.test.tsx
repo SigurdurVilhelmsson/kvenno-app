@@ -39,6 +39,8 @@ describe('MixtureView', () => {
 
   it('prints the scale with a decimal comma', () => {
     render(<MixtureView mixture={mixture} stress={stress.type} available={1} />);
-    expect(screen.getByText(/Ein ögn ≈/).textContent).not.toMatch(/\d\.\d/);
+    const line = screen.getByText(/hver ögn á myndinni\s+stendur fyrir um/).textContent!;
+    expect(line).toMatch(/um \d,\d+ mól\./);
+    expect(line).not.toMatch(/\d\.\d/);
   });
 });

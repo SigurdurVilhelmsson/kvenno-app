@@ -27,9 +27,9 @@ const LEVEL_TITLES: Record<Level, string> = {
 };
 
 const LEVEL_DESCRIPTIONS: Record<Level, string> = {
-  1: 'Skildu hugtökin sjónrænt: hvað eyðist fyrst?',
-  2: 'Leystu verkefni skref fyrir skref með leiðsögn',
-  3: 'Samþætt verkefni í grömmum: finndu takmarkandi hvarfefni, fræðilegar heimtur og prósentuheimtur',
+  1: 'Hvort hvarfefnið klárast fyrst? Teldu eindirnar á myndunum.',
+  2: 'Reiknaðu hve oft hvarfið getur gerst og hve mikið myndast. Aðferðin er sýnd.',
+  3: 'Reiknaðu í grömmum: hvort efnið klárast fyrst, hve mikið getur myndast og hve stór hluti af því fékkst.',
 };
 
 const LEVEL_ICONS: Record<Level, string> = { 1: '💡', 2: '🧮', 3: '⚖️' };
@@ -227,8 +227,9 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju takmarkandi hvarfefni?</h2>
           <p className="text-sm text-amber-700">
-            Í iðnaði skiptir máli að vita hvaða hráefni klárast fyrst — það ákvarðar hversu mikið
-            myndefni verður. Lyfjafyrirtæki nota þetta til að hámarka framleiðslu og lágmarka sóun.
+            Hráefnið sem klárast fyrst ræður því hve mikið er hægt að framleiða. Í lyfjaframleiðslu
+            er þess vegna reiknað út fyrir fram hve mikið þarf af hverju efni, svo að sem minnst
+            fari til spillis.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

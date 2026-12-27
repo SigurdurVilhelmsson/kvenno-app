@@ -26,7 +26,13 @@ import {
 import { Problem, ProblemType } from '../types';
 import { generateUnitProblem, type UnitProblemType } from '../utils/concentration-units';
 import { generateProblem } from '../utils/problem-generator';
-import { validateInput, checkAnswer, formatAnswer, diagnoseAnswer } from '../utils/validation';
+import {
+  checkAnswer,
+  diagnoseAnswer,
+  formatAnswer,
+  matchedSlip,
+  validateInput,
+} from '../utils/validation';
 import { FormulaCard } from './FormulaCard';
 import { StepBySolution } from './StepBySolution';
 
@@ -244,6 +250,11 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
   const slip = answered
     ? diagnoseAnswer(parseStudentNumber(input), problem.answer, problem.wrongRoutes)
     : '';
+  // After the last try, a slip it can name; how far off the number was no
+  // longer helps once the answer stands beside it.
+  const namedSlip = answered
+    ? matchedSlip(parseStudentNumber(input), problem.wrongRoutes)
+    : undefined;
   const answerLine = `Rétt svar: ${formatAnswer(problem.answer)}${unit}`;
   const rightLine =
     run.isRight && helped ? `${HINT_NOT_COUNTED[helped]}\n${answerLine}` : answerLine;
@@ -289,7 +300,7 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
                   htmlFor="lausnir-l3-answer"
                   className="mb-1 block text-sm font-semibold text-warm-700"
                 >
-                  Svar:
+                  Svar (má muna 2 %):
                 </label>
                 <input
                   ref={fieldRef}
@@ -305,7 +316,6 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
                     if (isEnterPress(e)) afterRetry.guard(check)();
                   }}
                   enterKeyHint="done"
-                  placeholder="0,000"
                   autoComplete="off"
                   disabled={answered}
                   aria-invalid={inputError ? true : undefined}
@@ -334,20 +344,16 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
                 feedback={{
                   isCorrect: run.isRight,
                   explanation: known ? rightLine : slip,
-                  misconception: run.showAnswer ? slip : undefined,
+                  misconception: run.showAnswer ? namedSlip : undefined,
                 }}
                 config={{
                   showExplanation: true,
-                  showMisconceptions: run.showAnswer,
+                  showMisconceptions: run.showAnswer && namedSlip !== undefined,
                   showRelatedConcepts: false,
                   showNextSteps: false,
                 }}
               />
-              {known && (
-                <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 phone:p-2">
-                  <StepBySolution problem={problem} />
-                </div>
-              )}
+              {known && <StepBySolution problem={problem} />}
             </div>
           ) : null
         }

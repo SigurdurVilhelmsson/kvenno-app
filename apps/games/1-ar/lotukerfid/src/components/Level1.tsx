@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -37,10 +38,10 @@ export function hintFor(question: Question): string {
     return `${el.name} er ${categoryLabel}. Leitaðu í lotu ${el.period}.`;
   }
   if (question.type === 'find-by-position') {
-    return `Lotan segir til um fjölda rafeindahvolfa og flokkurinn um gildisrafeindir. Fyrsti bókstafur nafnsins er "${el.name.charAt(0).toUpperCase()}".`;
+    return `Lota er lárétt röð og flokkur lóðréttur dálkur. Númer flokkanna standa fyrir ofan töfluna og númer lotanna vinstra megin við hana. Nafnið byrjar á „${el.name.charAt(0).toUpperCase()}“.`;
   }
   // name-by-symbol
-  return `Frumefnið er ${categoryLabel}. Nafnið byrjar á "${el.name.charAt(0).toUpperCase()}".`;
+  return `Frumefnið er ${categoryLabel}. Nafnið byrjar á „${el.name.charAt(0).toUpperCase()}“.`;
 }
 
 /**
@@ -189,52 +190,52 @@ export function Level1({ onBack, onComplete }: Level1Props) {
           Hvernig á að lesa lotukerfið
         </h2>
 
-        {/* Rows = Periods */}
-        <div className="bg-green-50 rounded-xl p-4 sm:p-6 border-l-4 border-green-500">
-          <h3 className="font-bold text-green-800 mb-3">Lotur (raðir)</h3>
-          <p className="text-warm-700 mb-2">
-            Lotukerfið hefur <strong>7 lotur</strong> (láréttar raðir). Lota segir þér hversu mörg
-            rafeindahvolf frumefnið hefur.
+        <InfoBox heading="Lotur (láréttar raðir)" level={3}>
+          <p>
+            Lotukerfið hefur <strong>7 lotur</strong>. Númer lotunnar segir hve mörg rafeindahvolf
+            atómið hefur.
           </p>
-          <p className="text-warm-700 text-sm">
-            Dæmi: Vetni (H) er í <strong>lotu 1</strong> — það hefur 1 rafeindahvolf. Natríum (Na)
-            er í <strong>lotu 3</strong> — 3 rafeindahvolf.
+          <p className="mt-2">
+            Dæmi: Vetni (H) er í lotu 1 og hefur 1 rafeindahvolf. Natríum (Na) er í lotu 3 og hefur
+            3 rafeindahvolf.
           </p>
-        </div>
+        </InfoBox>
 
-        {/* Columns = Groups */}
-        <div className="bg-blue-50 rounded-xl p-4 sm:p-6 border-l-4 border-blue-500">
-          <h3 className="font-bold text-blue-800 mb-3">Flokkar (dálkar)</h3>
-          <p className="text-warm-700 mb-2">
-            Það eru <strong>18 flokkar</strong> (lóðréttir dálkar). Frumefni í sama flokki hafa
-            svipaða efnaeiginleika vegna þess að þau hafa jafn margar{' '}
-            <strong>gildisrafeindir</strong>.
+        <InfoBox heading="Flokkar (lóðréttir dálkar)" level={3}>
+          <p>
+            Flokkarnir eru <strong>18</strong>. Frumefni í sama flokki hafa svipaða efnaeiginleika,
+            því atómin hafa yfirleitt jafnmargar <strong>gildisrafeindir</strong>, en það eru
+            rafeindirnar á ysta hvolfinu.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3 text-sm">
-            <div className="bg-white p-3 rounded-lg">
-              <p className="font-semibold text-warm-800">Flokkur 1</p>
-              <p className="text-warm-600">Alkalímálmar — 1 gildisrafeind</p>
-            </div>
-            <div className="bg-white p-3 rounded-lg">
-              <p className="font-semibold text-warm-800">Flokkur 18</p>
-              <p className="text-warm-600">Eðalgös — fullt ysta hvolf</p>
-            </div>
-          </div>
-        </div>
+          <ul className="mt-2 list-disc space-y-1 pl-5">
+            <li>
+              <strong>Flokkur 1:</strong> alkalímálmar, 1 gildisrafeind
+            </li>
+            <li>
+              <strong>Flokkur 18:</strong> eðalgös, fullt ysta hvolf
+            </li>
+          </ul>
+        </InfoBox>
 
-        {/* How to find an element */}
-        <div className="bg-amber-50 rounded-xl p-4 sm:p-6 border-l-4 border-amber-500">
-          <h3 className="font-bold text-amber-800 mb-3">Hvernig finnur þú frumefni?</h3>
-          <p className="text-warm-700 mb-2">
-            Hvert hólf sýnir <strong>efnatáknið</strong> (t.d. Na) og <strong>sætistöluna</strong>{' '}
-            (fjöldi róteinda), og <strong>liturinn</strong> segir þér tegund frumefnisins (málmur,
-            málmleysingi eða hálfmálmur).
+        <InfoBox heading="Hvernig finnur þú frumefni?" level={3}>
+          <p>
+            Í hverjum reit er <strong>sætistalan</strong> efst (fjöldi róteinda),{' '}
+            <strong>efnatáknið</strong> í miðjunni (t.d. Na) og <strong>meðalatómmassinn</strong>{' '}
+            neðst. <strong>Liturinn</strong> segir hvaða tegundar frumefnið er, og litirnir eru
+            skýrðir með töflunni.
           </p>
-          <p className="text-warm-700 text-sm">
-            Til dæmis: Ef þú leitar að kopar (Cu), veistu að hann er málmur — leitaðu í miðjunni á
-            lotukerfinu, í lotu 4.
+          <p className="mt-2">
+            Dæmi: Kopar (Cu) er hliðarmálmur. Hliðarmálmarnir eru í miðri töflunni, og kopar er í
+            lotu 4. Málmarnir hægra megin við þá, til dæmis ál og blý, kallast tregir málmar.
           </p>
-        </div>
+        </InfoBox>
+
+        <InfoBox kind="watch" level={3}>
+          <p>
+            Taflan í leiknum sýnir {ELEMENTS.length} af 118 frumefnum: öll í lotum 1 til 4 og sex að
+            auki. Þess vegna eru eyður í lotum 5 og 6, og lotu 7 vantar.
+          </p>
+        </InfoBox>
       </TeachingPage>
     );
   }
@@ -382,7 +383,7 @@ export function Level1({ onBack, onComplete }: Level1Props) {
                         Meðalatómmassi: {formatDecimal(question.element.atomicMass)} amu
                       </div>
                       <div className="text-warm-600">
-                        Lota {question.element.period}, Flokkur {question.element.group}
+                        Lota {question.element.period}, flokkur {question.element.group}
                       </div>
                     </div>
                   </div>

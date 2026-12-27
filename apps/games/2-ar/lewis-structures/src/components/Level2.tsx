@@ -21,8 +21,10 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { DrawingSteps } from './DrawingSteps';
 import { LewisDrawingCanvas } from './LewisDrawingCanvas';
 import { LewisGuidedMode } from './LewisGuidedMode';
+import { LewisLegend } from './LewisLegend';
 import { LewisStructure } from './LewisStructure';
 import { challenges } from '../data/level2';
 import { lewisToMolecule } from '../utils/lewisConverter';
@@ -274,7 +276,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
           }`}
         >
-          3D lögun
+          Lögun í þrívídd
         </button>
       </div>
 
@@ -294,7 +296,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               backgroundColor="#f9fafb"
             />
             <div className="text-xs text-warm-500 text-center mt-2">
-              Dragðu til að snúa; klíptu eða skrunaðu til að stækka
+              Dragðu til að snúa. Klíptu eða skrunaðu til að stækka.
             </div>
           </div>
         )}
@@ -302,22 +304,16 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
       {/* Legend. On a phone it is one row, its label leading. */}
       <div className="mt-4 pt-4 border-t border-warm-200 phone:mt-1 phone:pt-2 phone:flex phone:flex-wrap phone:items-center phone:gap-x-3 phone:gap-y-1">
-        <div className="text-xs text-warm-500 mb-2 font-medium phone:mb-0">Skýringar:</div>
-        <div className="flex flex-wrap gap-4 text-xs phone:gap-x-3 phone:gap-y-1">
-          <div className="flex items-center gap-1.5">
-            <svg width="20" height="8" viewBox="0 0 20 8" aria-hidden="true">
-              <line x1="1" y1="4" x2="19" y2="4" stroke="#374151" strokeWidth="2.5" />
-            </svg>
-            <span>Tengi (rafeindapar sem atómin deila)</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <svg width="14" height="8" viewBox="0 0 14 8" aria-hidden="true">
-              <circle cx="4" cy="4" r="2.5" fill="#0f766e" />
-              <circle cx="10" cy="4" r="2.5" fill="#0f766e" />
-            </svg>
-            <span>Stakt rafeindapar</span>
-          </div>
-        </div>
+        {viewMode === '2d' ? (
+          <>
+            <div className="text-xs text-warm-500 mb-2 font-medium phone:mb-0">Á myndinni:</div>
+            <LewisLegend />
+          </>
+        ) : (
+          <p className="text-xs text-warm-600">
+            Lewis-formúlan segir ekki til um lögunina. Hér sést hún, en ekki stöku pörin.
+          </p>
+        )}
 
         {/* Octet exception */}
         {challenge.correctStructure.octetException &&
@@ -454,13 +450,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
         {/* Quick reference */}
         <div className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3">
-          <h3 className="font-bold text-warm-700 mb-2">Skref til að teikna Lewis-formúlu:</h3>
-          <ol className="text-sm text-warm-600 space-y-1 list-decimal list-inside">
-            <li>Finndu miðatóm (oftast það sem myndar flest tengi, aldrei H)</li>
-            <li>Teiknaðu tengi til allra ytri atóma (smelltu á strikin)</li>
-            <li>Dreifðu eftirstandandi rafeindum sem stök pör</li>
-            <li>Breyttu í tví- eða þrítengi ef þarf til að uppfylla átturegluna</li>
-          </ol>
+          <h3 className="font-bold text-warm-700 mb-2">Skrefin að Lewis-formúlu</h3>
+          <DrawingSteps />
         </div>
 
         {/* Octet exceptions reference. Shown with every molecule and highlighting none, so it
@@ -479,21 +470,21 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             <div className="p-3 rounded-lg bg-warm-50">
               <div className="font-bold text-warm-800">Rafeindaskortur</div>
               <div className="text-warm-600">
-                Atóm eins og B og Al geta haft færri en 8 rafeindir í kringum sig
+                Miðatóm eins og B og Al geta haft færri en 8 rafeindir í kringum sig.
               </div>
               <div className="text-xs text-warm-500 mt-1">Dæmi: BCl₃, AlCl₃</div>
             </div>
             <div className="p-3 rounded-lg bg-warm-50">
               <div className="font-bold text-warm-800">Ofgildar sameindir</div>
               <div className="text-warm-600">
-                Atóm á 3. lotu og neðar eru nógu stór til að rúma fleiri en fjögur rafeindapör
+                Miðatóm í 3. lotu og neðar geta haft fleiri en 8 rafeindir í kringum sig.
               </div>
               <div className="text-xs text-warm-500 mt-1">Dæmi: ClF₃, SF₄, XeF₄</div>
             </div>
             <div className="p-3 rounded-lg bg-warm-50">
-              <div className="font-bold text-warm-800">Oddatala rafeinda (stakeindir)</div>
+              <div className="font-bold text-warm-800">Stakeindir</div>
               <div className="text-warm-600">
-                Sameindir með oddatölu rafeinda hafa óparaða rafeind
+                Sé fjöldi gildisrafeinda oddatala verður ein rafeind ópöruð, þ.e. ekki í pari.
               </div>
               <div className="text-xs text-warm-500 mt-1">Dæmi: NO₂, ClO₂</div>
             </div>

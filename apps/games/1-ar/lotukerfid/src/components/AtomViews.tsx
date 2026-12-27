@@ -3,6 +3,7 @@ import { type ReactNode, type RefObject } from 'react';
 import { PhoneDisclosure, ball, token } from '@shared/components';
 
 import {
+  KEY_LABELS,
   PARTICLE_WORDS,
   READOUT_LABELS,
   TABLE_HEADING,
@@ -154,6 +155,22 @@ export function Readouts({ atom, from }: { atom: Atom; from?: Atom }) {
   );
 }
 
+/** What each mark in the drawing is. The workshop's rows carry the marks and need no key. */
+export function ParticleKey() {
+  return (
+    <ul className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-warm-700" data-key>
+      {PARTICLES.map((particle) => (
+        <li key={particle} className="flex items-center gap-1">
+          <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+            <ParticleMark kind={particle} x={10} y={10} r={particle === 'electrons' ? 7 : 8.5} />
+          </svg>
+          {KEY_LABELS[particle]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // --- plus and minus -------------------------------------------------------------------------------
 
 /** One row per particle: what it is, how many there are, one fewer and one more. */
@@ -184,7 +201,7 @@ export function ParticleRows({
             onClick={() => {
               if (!atLimit) onChange(particle, by);
             }}
-            className="h-11 w-12 shrink-0 rounded-lg phone-land:w-11 border-2 border-warm-300 bg-white text-xl font-bold leading-none text-warm-800 transition-colors hover:border-kvenno-orange disabled:opacity-50 aria-disabled:opacity-40"
+            className="h-11 w-12 shrink-0 rounded-lg phone-land:w-11 border-2 border-warm-300 bg-white text-xl font-bold leading-none text-warm-800 transition-colors hover:border-kvenno-orange disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             <span aria-hidden="true">{sign}</span>
           </button>

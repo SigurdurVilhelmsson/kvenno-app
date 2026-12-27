@@ -13,7 +13,9 @@ setup();
  * hydrogen, groups 13–14 were missing (Al, Sn and Pb, all asked about in Stig
  * 2–3) and 15–16 hold metals too. The card now says where on the table each
  * sits, with the groups as a guide and its exceptions named. The labels are
- * unchanged.
+ * unchanged. Since the clarity review (2026-12-26) it also names the metals to
+ * the right of group 12 that the game asks about, and puts hydrogen where it
+ * belongs.
  */
 
 function card() {
@@ -27,8 +29,10 @@ describe('the card on metals and non-metals', () => {
     const [metals, nonmetals] = [...card().querySelectorAll('.grid > div')].map(
       (d) => d.textContent
     );
-    expect(metals).toBe('Málmar: vinstra megin og í miðju (flokkar 1–12, nema vetni)');
-    expect(nonmetals).toBe('Málmleysingjar: efst til hægri (flokkar 14–18, að hluta)');
+    expect(metals).toBe(
+      'Málmar: vinstra megin og í miðju (flokkar 1–12, nema vetni), og líka ál, tin og blý'
+    );
+    expect(nonmetals).toBe('Málmleysingjar: efst til hægri (flokkar 14–18, að hluta), og vetni');
   });
 
   it('no longer gives the old group lists', () => {

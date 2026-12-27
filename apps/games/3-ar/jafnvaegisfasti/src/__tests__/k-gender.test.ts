@@ -56,9 +56,9 @@ describe('K and Q are neuter', () => {
     expect(hits).toEqual([]);
   });
 
-  it('says the neuter where the game used to say both', () => {
+  it('says the neuter where a sentence needs one', () => {
     const all = files.map((file) => readFileSync(file, 'utf8')).join('\n');
-    for (const form of ['K er háð', 'K örsmátt', 'K stórt', 'Stórt Kp', 'Kp er örsmátt']) {
+    for (const form of ['K er mjög lítið', 'K er örsmátt', 'K er stórt', 'Kp er stórt']) {
       expect(all).toContain(form);
     }
   });

@@ -24,11 +24,13 @@ import {
   playPractice,
   position,
   press,
+  pressHint,
   typed,
   xOf,
   type Play,
 } from './play';
 import App from '../App';
+import { proseText } from '../components/Prose';
 import { APPLY_PROBLEMS, PRACTICE_PROBLEMS } from '../data/problems';
 import { PH_METHOD, X_METHOD } from '../engine/slips';
 
@@ -210,6 +212,30 @@ describe('Æfa, the count', () => {
     expect(document.body.textContent).toContain(`${counted} af ${PRACTICE_PROBLEMS.length} rétt`);
   });
 
+  it.each(['x', 'pH'] as const)(
+    'does not count a problem whose %s sum the last hint set out, and says so',
+    (step) => {
+      const onResult = vi.fn();
+      openPractice(0, onResult);
+      PRACTICE_PROBLEMS.forEach((p, i) => {
+        if (i > 0) return void (playPractice(p), onward());
+        if (step === 'pH') checkX(typed(xOf(p)));
+        pressHint();
+        pressHint();
+        // The two before it cost nothing; the third says what it costs before it is opened.
+        expect(button('Sýna útreikninginn (svarið telst þá ekki með)')).toBeTruthy();
+        pressHint();
+        if (step === 'x') checkX(typed(xOf(p)));
+        checkPH(phOf(p));
+        expect(document.body.textContent).toContain(
+          'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.'
+        );
+        onward();
+      });
+      expect(onResult).toHaveBeenCalledWith(PRACTICE_PROBLEMS.length - 1, PRACTICE_PROBLEMS.length);
+    }
+  );
+
   it('does not count a problem left with Næsta after a wrong pH', () => {
     const onResult = vi.fn();
     openPractice(0, onResult);
@@ -248,9 +274,9 @@ describe('Beita', () => {
       openApply(i);
       checkApply(WRONG);
       expect(panelText(), p.id).toContain('Rangt');
-      expect(panelText(), p.id).toContain(p.method);
-      expect(panelText(), p.id).not.toContain(p.answerText);
-      expect(panelText(), p.id).not.toContain(p.explanation);
+      expect(panelText(), p.id).toContain(proseText(p.method));
+      expect(panelText(), p.id).not.toContain(proseText(p.answerText));
+      expect(panelText(), p.id).not.toContain(proseText(p.explanation));
       expect(button('Reyna aftur'), p.id).toBeTruthy();
       expect(button(i + 1 === APPLY_PROBLEMS.length ? 'Sjá niðurstöður' : 'Næsta')).toBeTruthy();
       press('Reyna aftur');
@@ -269,8 +295,8 @@ describe('Beita', () => {
         slip.mode === 'absolute' ? slip.value.toFixed(3).replace('.', ',') : typed(slip.value, 4)
       );
       expect(panelText(), p.id).toContain('Rangt');
-      expect(panelText(), p.id).toContain(slip.text);
-      expect(panelText(), p.id).not.toContain(p.method);
+      expect(panelText(), p.id).toContain(proseText(slip.text));
+      expect(panelText(), p.id).not.toContain(proseText(p.method));
       cleanup();
     });
   });
@@ -279,8 +305,8 @@ describe('Beita', () => {
     APPLY_PROBLEMS.forEach((p, i) => {
       openApply(i);
       playApply(p, 'twice');
-      expect(panelText(), p.id).toContain(`Rétt svar: ${p.answerText}.`);
-      expect(document.body.textContent, p.id).toContain(p.explanation);
+      expect(panelText(), p.id).toContain(`Rétt svar: ${proseText(p.answerText)}.`);
+      expect(document.body.textContent, p.id).toContain(proseText(p.explanation));
       expect(button('Reyna aftur'), p.id).toBeNull();
       // The bar stands by the answer wherever the question is about a solution.
       expect(screen.queryAllByRole('img').length, p.id).toBe(p.solutionK === undefined ? 0 : 1);
@@ -293,7 +319,7 @@ describe('Beita', () => {
     checkApply(applyAnswer(p));
     expect(panelText()).toContain('Rétt!');
     expect(panelText()).not.toContain('Rétt svar');
-    expect(document.body.textContent).toContain(p.explanation);
+    expect(document.body.textContent).toContain(proseText(p.explanation));
   });
 
   it('does not spend a try on an empty or unreadable entry', () => {

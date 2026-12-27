@@ -177,7 +177,7 @@ export const KANNA_STEPS: KannaStep[] = [
     id: 'nytt-hvolf',
     setup: 'Nú berum við saman fyrstu jónunarorku frumefnanna í röð eftir sætistölu.',
     drawn: `Vetni: ${kJ(H.kJ)} kJ/mól. Helíum, með tvær róteindir í kjarnanum: ${kJ(He.kJ)} kJ/mól.`,
-    question: `Litíum (sætistala ${Li.z}) hefur einni róteind fleiri en helíum. Hver er fyrsta jónunarorka þess?`,
+    question: `Litíum (sætistala ${Li.z}) hefur einni róteind fleiri en helíum. Hvernig er fyrsta jónunarorka þess miðað við helíum?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá helíum: kjarninn togar fastar' },
       { id: 'svipud', label: 'Svipuð og hjá helíum' },
@@ -190,20 +190,20 @@ export const KANNA_STEPS: KannaStep[] = [
     id: 'undirhvolf',
     setup: `Innan lotu hækkar fyrsta jónunarorka yfirleitt með sætistölu, því róteindum í kjarnanum fjölgar.`,
     drawn: `Litíum: ${kJ(Li.kJ)} kJ/mól. Beryllíum: ${kJ(Be.kJ)} kJ/mól.`,
-    question: `Bór (sætistala ${B.z}) kemur næst. Hver er fyrsta jónunarorka þess?`,
+    question: `Bór (sætistala ${B.z}) kemur næst. Hvernig er fyrsta jónunarorka þess miðað við beryllíum?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá beryllíum' },
       { id: 'laegri', label: 'Lægri en hjá beryllíum' },
     ],
     outcome: 'laegri',
-    explanation: `Fyrsta jónunarorka bórs er ${kJ(B.kJ)} kJ/mól, lægri en hjá beryllíum. Þriðja og fjórða rafeindin fylla undirhvolfið 2s. Sú fimmta byrjar nýtt undirhvolf í sama hvolfi, 2p, sem hefur aðeins hærri orku, og er því lausar bundin. Hvolf skiptast sem sagt í undirhvolf. Sama dýfa sést við ál í næstu lotu.`,
+    explanation: `Fyrsta jónunarorka bórs er ${kJ(B.kJ)} kJ/mól, lægri en hjá beryllíum. Annað hvolf skiptist í tvö undirhvolf, 2s og 2p, og orkan er aðeins hærri í 2p. Þriðja og fjórða rafeindin fylla 2s. Sú fimmta fer í 2p og er því lausar bundin. Sama dýfa sést við ál í næstu lotu.`,
   },
   {
     id: 'porun',
     setup:
-      'Undirhvolfið 2p hefur þrjú svigrúm og í hverju þeirra komast fyrir tvær rafeindir. Í nitri eru þrjár rafeindir í 2p.',
+      'Rafeindir eru í svigrúmum, svæðum sem rúma mest tvær rafeindir hvert. Undirhvolfið 2p hefur þrjú svigrúm, og í nitri eru þrjár rafeindir í 2p.',
     drawn: `Kolefni: ${kJ(C.kJ)} kJ/mól. Nitur: ${kJ(N.kJ)} kJ/mól.`,
-    question: `Súrefni (sætistala ${O.z}) hefur fjórar rafeindir í 2p. Hver er fyrsta jónunarorka þess?`,
+    question: `Súrefni (sætistala ${O.z}) hefur fjórar rafeindir í 2p. Hvernig er fyrsta jónunarorka þess miðað við nitur?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá nitri' },
       { id: 'laegri', label: 'Lægri en hjá nitri' },
@@ -214,4 +214,4 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun, og um hana fjalla stigin sem á eftir koma.';
+  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun, og um hana fjalla stigin sem á eftir koma.';

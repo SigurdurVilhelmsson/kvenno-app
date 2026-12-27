@@ -3,9 +3,11 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import {
   FeedbackPanel,
   HintButton,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
+  Unbroken,
   usePracticeRun,
 } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
@@ -21,11 +23,12 @@ import {
 } from '@shared/utils';
 
 import { ELEMENTS, nameInSentence, type Element } from '../data/elements';
-import { chargeText, ionFormula, IONS, type Ion } from '../data/ions';
+import { chargeText, ionFormula, IONS, WORKED_IONS, type Ion } from '../data/ions';
 import {
   AVERAGE_MASS_TOLERANCE,
   averageMass,
   ISOTOPE_SAMPLES,
+  WORKED_SAMPLE,
   type IsotopeSample,
 } from '../data/isotopes';
 import {
@@ -106,10 +109,13 @@ function particleCount(n: number, singular: string, plural: string): string {
   return `${n} ${n % 10 === 1 && n % 100 !== 11 ? singular : plural}`;
 }
 
+/** The element worked out on the teaching page, whose counts no question asks for. */
+const WORKED_ELEMENT = 'C';
+
 /** Exported for tests: the level's whole question pool for one run. */
 export function generateQuestions(): Question[] {
   const pool = pickRandom(
-    ELEMENTS.filter((e) => e.period <= 4),
+    ELEMENTS.filter((e) => e.period <= 4 && e.symbol !== WORKED_ELEMENT),
     12
   );
   const questions: Question[] = [];
@@ -124,7 +130,7 @@ export function generateQuestions(): Question[] {
       correctAnswer: el.atomicNumber,
       // Written with the name as the subject: `Sætistala X` wants X in the
       // genitive, and `það` fits only the neuter names.
-      explanation: `${el.name} hefur sætistöluna ${el.atomicNumber} og því ${particleCount(el.atomicNumber, 'róteind', 'róteindir')}. Fjöldi róteinda = sætistala.`,
+      explanation: `${el.name} hefur sætistöluna ${el.atomicNumber} og því ${particleCount(el.atomicNumber, 'róteind', 'róteindir')}. Fjöldi róteinda er sætistalan.`,
     });
   }
 
@@ -136,7 +142,7 @@ export function generateQuestions(): Question[] {
       element: el,
       text: `Hversu margar rafeindir hefur ${nameInSentence(el)} (${el.symbol}) sem hlutlaust atóm?`,
       correctAnswer: el.atomicNumber,
-      explanation: `Hlutlaust atóm hefur jafn margar rafeindir og róteindir. ${el.name} hefur ${particleCount(el.atomicNumber, 'rafeind', 'rafeindir')}.`,
+      explanation: `Hlutlaust atóm hefur jafnmargar rafeindir og róteindir. ${el.name} hefur ${particleCount(el.atomicNumber, 'rafeind', 'rafeindir')}.`,
     });
   }
 
@@ -149,7 +155,7 @@ export function generateQuestions(): Question[] {
       element: el,
       text: `Hversu margar nifteindir hefur ${nameInSentence(el)}-${el.massNumber} (${el.symbol}-${el.massNumber})?`,
       correctAnswer: n,
-      explanation: `Nifteindir = massatala - sætistala = ${el.massNumber} - ${el.atomicNumber} = ${n}.`,
+      explanation: `Nifteindir = massatala − sætistala = ${el.massNumber} − ${el.atomicNumber} = ${n}.`,
     });
   }
 
@@ -162,13 +168,16 @@ export function generateQuestions(): Question[] {
       element: el,
       text: `Hvaða frumefni hefur ${particleCount(el.atomicNumber, 'róteind', 'róteindir')} og ${particleCount(n, 'nifteind', 'nifteindir')}?`,
       correctAnswer: el.atomicNumber,
-      explanation: `Frumefni með ${particleCount(el.atomicNumber, 'róteind', 'róteindir')} er ${nameInSentence(el)} (${el.symbol}). Sætistalan ákvarðar hvaða frumefni það er.`,
+      explanation: `Frumefni með ${particleCount(el.atomicNumber, 'róteind', 'róteindir')} er ${nameInSentence(el)} (${el.symbol}). Sætistalan ræður hvaða frumefni það er.`,
       requiresTableClick: true,
     });
   }
 
   // 2 ion questions: the electrons of an ion the main groups form
-  for (const ion of pickRandom(IONS, 2)) {
+  for (const ion of pickRandom(
+    IONS.filter((i) => !WORKED_IONS.includes(i.symbol)),
+    2
+  )) {
     const el = elementOf(ion.symbol);
     const electrons = el.atomicNumber - ion.charge;
     const lostOrGained =
@@ -186,7 +195,10 @@ export function generateQuestions(): Question[] {
   }
 
   // 2 average-mass questions, from the book's samples
-  for (const sample of pickRandom(ISOTOPE_SAMPLES, 2)) {
+  for (const sample of pickRandom(
+    ISOTOPE_SAMPLES.filter((s) => s !== WORKED_SAMPLE),
+    2
+  )) {
     const want = averageMass(sample);
     const terms = sample.isotopes
       .map((iso) => `${formatDecimal(iso.percent / 100, 4)} × ${asPrinted(iso.mass)}`)
@@ -197,7 +209,7 @@ export function generateQuestions(): Question[] {
       sample,
       text: averageMassText(sample),
       correctAnswer: want,
-      explanation: `Meðalatómmassi = summa massa × gnægð hverrar samsætu = ${terms} = ${formatDecimal(want, 2)} amu. ${sample.note}`,
+      explanation: `Meðalatómmassi er summan af gnægð × massa hverrar samsætu: ${terms} = ${formatDecimal(want, 2)} amu. ${sample.note}`,
     });
   }
 
@@ -208,21 +220,21 @@ const TOTAL = 12;
 
 function hintFor(question: Question): string {
   if (question.type === 'protons') {
-    return 'Fjöldi róteinda = sætistala (Z). Finndu frumefnið í lotukerfinu og lestu sætistöluna.';
+    return 'Fjöldi róteinda er sætistalan. Finndu frumefnið í lotukerfinu og lestu töluna efst í reitnum.';
   }
   if (question.type === 'electrons') {
-    return 'Hlutlaust atóm hefur jafnmargar rafeindir og róteindir (= sætistala).';
+    return 'Hlutlaust atóm hefur jafnmargar rafeindir og róteindir, og fjöldi róteinda er sætistalan.';
   }
   if (question.type === 'neutrons') {
-    return 'Nifteindir = massatala − sætistala. Massatalan er talan í heiti samsætunnar (t.d. 63 í Cu-63) — hún er ekki meðalatómmassinn sem stendur á lotukerfinu.';
+    return 'Nifteindir = massatala − sætistala. Massatalan er talan í heiti samsætunnar, til dæmis 13 í kolefni-13, en ekki meðalatómmassinn neðst í reitnum.';
   }
   if (question.type === 'ion-electrons') {
-    return 'Byrjaðu á sætistölunni: svo margar rafeindir hefur hlutlausa atómið. Jákvæð jón hefur misst rafeindir, neikvæð hefur fengið þær; hleðslan segir hve margar.';
+    return 'Byrjaðu á sætistölunni: svo margar rafeindir hefur hlutlausa atómið. Jákvæð jón hefur misst rafeindir en neikvæð jón fengið þær, og hleðslan segir hve margar.';
   }
   if (question.type === 'average-mass') {
     return 'Margfaldaðu massa hverrar samsætu með gnægð hennar sem hlutfalli (80,1 % = 0,801) og leggðu saman.';
   }
-  return 'Sætistalan (fjöldi róteinda) ákvarðar hvaða frumefni þetta er. Leitaðu að þeirri sætistölu í lotukerfinu.';
+  return 'Sætistalan, fjöldi róteinda, ræður hvaða frumefni þetta er. Leitaðu að þeirri sætistölu í lotukerfinu.';
 }
 
 /**
@@ -273,7 +285,7 @@ function IsotopeCard({ sample }: { sample: IsotopeSample }) {
             <th className="text-left font-normal">Samsæta</th>
             <th className="font-normal">Massi (amu)</th>
             <th className="font-normal">Gnægð</th>
-            <th className="font-normal">Framlag</th>
+            <th className="font-normal">Massi × gnægð</th>
           </tr>
         </thead>
         <tbody>
@@ -291,7 +303,7 @@ function IsotopeCard({ sample }: { sample: IsotopeSample }) {
             <td className="text-left font-sans" colSpan={3}>
               Meðalatómmassi
             </td>
-            <td>{formatDecimal(averageMass(sample), 2)}</td>
+            <td>{formatDecimal(averageMass(sample), 2)} amu</td>
           </tr>
         </tbody>
       </table>
@@ -353,74 +365,87 @@ export function Level3({ onBack, onComplete }: Level3Props) {
       >
         <h2 className="text-xl font-bold text-warm-800">Róteindir, nifteindir og rafeindir</h2>
 
-        <div className="bg-blue-50 p-4 rounded-lg space-y-2">
-          <p className="text-sm text-blue-800">
-            <strong>Róteindir (p⁺):</strong> Jákvætt hlaðnar agnir í kjarnanum. Fjöldi róteinda ={' '}
-            <strong>sætistala (Z)</strong>.
-          </p>
-          <p className="text-sm text-blue-800">
-            <strong>Rafeindir (e⁻):</strong> Neikvætt hlaðnar agnir utan kjarnans. Í hlutlausu
-            atómi: rafeindir = róteindir.
-          </p>
-          <p className="text-sm text-blue-800">
-            <strong>Nifteindir (n⁰):</strong> Hlutlausar agnir í kjarnanum. Fjöldi nifteinda ={' '}
-            <strong>massatala − sætistala</strong>.
-          </p>
-        </div>
+        <InfoBox heading="Þrjár agnir" level={3}>
+          <ul className="space-y-2">
+            <li>
+              <strong>Róteindir</strong> eru jákvætt hlaðnar og í kjarnanum. Fjöldi þeirra er{' '}
+              <strong>sætistalan</strong>.
+            </li>
+            <li>
+              <strong>Nifteindir</strong> eru óhlaðnar og líka í kjarnanum. Róteindir og nifteindir
+              samanlagt gefa <strong>massatöluna</strong>, svo nifteindir = massatala − sætistala.
+            </li>
+            <li>
+              <strong>Rafeindir</strong> eru neikvætt hlaðnar og utan kjarnans. Hlutlaust atóm hefur
+              jafnmargar rafeindir og róteindir.
+            </li>
+          </ul>
+        </InfoBox>
 
-        <div className="bg-green-50 p-4 rounded-lg">
-          <h3 className="font-bold text-green-800 mb-2">Dæmi: Kolefni-12 (C-12)</h3>
-          <div className="text-sm text-green-700 space-y-1 font-mono">
-            <p>
-              Sætistala (Z) = 6 → <strong>6 róteindir</strong>
-            </p>
-            <p>
-              Hlutlaust atóm → <strong>6 rafeindir</strong>
-            </p>
-            <p>
-              Massatala = 12 → Nifteindir = 12 − 6 = <strong>6 nifteindir</strong>
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-amber-50 p-4 rounded-lg">
-          <h3 className="font-bold text-amber-800 mb-2">Hvar finn ég upplýsingarnar?</h3>
-          <p className="text-sm text-amber-700">
-            Í lotukerfinu: sætistalan er efst (t.d. 6 fyrir C) og meðalatómmassinn er neðst (t.d.
-            12,01 fyrir C). Meðalatómmassinn er meðaltal allra samsæta frumefnisins og er því ekki
-            massatalan: massatalan á við eina tiltekna samsætu og er alltaf heiltala. Hún stendur í
-            heiti samsætunnar — 12 í kolefni-12 (C-12) — og spurningarnar hér gefa hana því beint.
+        <InfoBox heading="Dæmi: kolefni-12" level={3}>
+          <p>
+            Talan í heitinu er massatalan. Kolefni-12 er líka skrifað C-12 eða ¹²C.{' '}
+            <strong>Samsætur</strong> sama frumefnis, til dæmis C-12 og C-13, hafa jafnmargar
+            róteindir en mismargar nifteindir.
           </p>
-        </div>
+          <ul className="mt-2 space-y-1">
+            <li>
+              Sætistalan er 6: <strong>6 róteindir</strong>
+            </li>
+            <li>
+              Atómið er hlutlaust: <strong>6 rafeindir</strong>
+            </li>
+            <li>
+              Massatalan er 12: 12 − 6 = <strong>6 nifteindir</strong>
+            </li>
+          </ul>
+        </InfoBox>
 
-        <div className="bg-purple-50 p-4 rounded-lg">
-          <h3 className="font-bold text-purple-800 mb-2">Jónir: rafeindum bætt við eða teknar</h3>
-          <p className="text-sm text-purple-700 mb-2">
-            Atóm sem missir rafeindir verður jákvætt hlaðið og kallast <strong>katjón</strong>; atóm
+        <InfoBox heading="Hvar finn ég upplýsingarnar?" level={3}>
+          <p>
+            Í reit frumefnisins í lotukerfinu: sætistalan er efst (6 fyrir C) og meðalatómmassinn er
+            neðst (12,0 fyrir C).
+          </p>
+        </InfoBox>
+
+        <InfoBox kind="watch" level={3}>
+          <p>
+            Meðalatómmassinn er ekki massatala. Hann er meðaltal yfir samsætur frumefnisins, en
+            massatala á við eina samsætu og er alltaf heil tala. Hana lestu úr heiti samsætunnar í
+            spurningunni, ekki úr töflunni.
+          </p>
+        </InfoBox>
+
+        <InfoBox heading="Jónir: rafeindum bætt við eða þær teknar burt" level={3}>
+          <p>
+            Atóm sem missir rafeindir verður jákvætt hlaðið og kallast <strong>katjón</strong>. Atóm
             sem fær rafeindir verður neikvætt hlaðið og kallast <strong>anjón</strong>. Róteindirnar
             breytast ekki, og því ekki frumefnið heldur.
           </p>
-          <div className="text-sm text-purple-700 space-y-1 font-mono">
-            <p>
-              Na: 11 rafeindir → Na⁺ missir eina → <strong>10 rafeindir</strong>
-            </p>
-            <p>
-              O: 8 rafeindir → O²⁻ fær tvær → <strong>10 rafeindir</strong>
-            </p>
-          </div>
-        </div>
+          <ul className="mt-2 space-y-1">
+            <li>
+              Na hefur 11 rafeindir. Na⁺ hefur misst eina: <strong>10 rafeindir</strong>
+            </li>
+            <li>
+              O hefur 8 rafeindir. O²⁻ hefur fengið tvær: <strong>10 rafeindir</strong>
+            </li>
+          </ul>
+        </InfoBox>
 
-        <div className="bg-sky-50 p-4 rounded-lg">
-          <h3 className="font-bold text-sky-800 mb-2">Meðalatómmassi: vegið meðaltal</h3>
-          <p className="text-sm text-sky-700 mb-2">
-            Talan neðst í reitnum er meðaltal yfir allar samsætur frumefnisins, þar sem hver samsæta
-            vegur eftir því hve algeng hún er (<strong>gnægð</strong>). Bór er 19,9 % B-10 (10,0129
-            amu) og 80,1 % B-11 (11,0093 amu):
+        <InfoBox heading="Meðalatómmassi: vegið meðaltal" level={3}>
+          <p>
+            Algeng samsæta vegur þyngra í meðaltalinu en sjaldgæf. Hlutfall samsætunnar af öllum
+            atómum frumefnisins kallast <strong>gnægð</strong>. Massi atóma er mældur í
+            atómmassaeiningum, <strong>amu</strong>.
           </p>
-          <p className="text-sm text-sky-700 font-mono">
-            0,199 × 10,0129 + 0,801 × 11,0093 = <strong>10,81 amu</strong>
+          <p className="mt-2">
+            <Unbroken text="Dæmi: Bór er {19,9 %} {B-10} {(10,0129 amu)} og {80,1 %} {B-11} {(11,0093 amu)}." />
           </p>
-        </div>
+          <p className="mt-2 font-mono">
+            0,199 × 10,0129 + 0,801 × 11,0093 ={' '}
+            <strong className="whitespace-nowrap">10,81 amu</strong>
+          </p>
+        </InfoBox>
       </TeachingPage>
     );
   }
@@ -512,7 +537,7 @@ export function Level3({ onBack, onComplete }: Level3Props) {
       showMasses={known || question.type !== 'average-mass'}
       note={
         question.type === 'average-mass' && !known
-          ? 'Meðalatómmassinn er falinn þar til svarið er komið fram — reiknaðu hann út frá samsætunum.'
+          ? 'Meðalatómmassinn er falinn þar til svarið er komið fram. Reiknaðu hann út frá samsætunum.'
           : undefined
       }
     />
@@ -648,8 +673,12 @@ export function Level3({ onBack, onComplete }: Level3Props) {
                           <div className="font-bold text-lg">{neutronCount(question.element)}</div>
                         </div>
                       </div>
-                      <p className="text-xs text-warm-500 mt-2 text-center">
-                        Massatala = róteindir + nifteindir = {question.element.massNumber}
+                      <p className="text-xs text-warm-600 mt-2 text-center">
+                        {/* Only a question on nifteindir names its isotope; the others are
+                            answered without one, so the card says which one it counts. */}
+                        {question.type !== 'neutrons' &&
+                          `Hér er talið í algengustu samsætunni, ${nameInSentence(question.element)}-${question.element.massNumber}. `}
+                        Massatala = róteindir + nifteindir
                       </p>
                     </div>
                   ))}

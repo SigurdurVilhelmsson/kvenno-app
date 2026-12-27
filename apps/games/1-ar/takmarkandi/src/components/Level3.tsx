@@ -8,6 +8,7 @@ import {
   ResultScreen,
   SectionBar,
   STEP_CHIP,
+  VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
 import {
@@ -27,7 +28,10 @@ import {
   percentSlip,
   theoreticalSlip,
 } from '../utils/slips';
+import { fourText } from '../utils/worked';
 import { AnswerField } from './AnswerField';
+import { YieldIntro } from './YieldIntro';
+import { YieldWork, type YieldPart } from './YieldWork';
 
 interface Level3Props {
   /** The section's name, as its menu card has it. */
@@ -58,8 +62,12 @@ interface Level3Props {
  * is `N af 15 rétt`. Which reactant is limiting has two options and so one
  * try; the two masses typed have two, and a wrong first one is told the
  * mistake its number makes (`utils/slips.ts`), never the answer. What a step
- * found stays on the card for the next step, which needs it, and the whole
- * calculation comes under the last step's final verdict.
+ * found stays on the card for the next step, which needs it. Each step's final
+ * verdict brings its own working, and the last one the whole calculation.
+ *
+ * **One page comes first** (`YieldIntro`): the level asks with three words,
+ * fræðilegar heimtur, raunheimtur and prósentuheimtur, and in grams, and
+ * nothing before it said what any of them is (clarity review, 2026-12-26).
  */
 
 const TOTAL = YIELD_PROBLEMS.length;
@@ -76,67 +84,22 @@ export const NOT_POSITIVE = 'Svarið er stærra en núll. Skrifaðu tölu, t.d. 
 
 const LIMITING_QUESTION = 'Hvort hvarfefnið er takmarkandi?';
 
-/** The whole calculation, once the last step's answer is out. */
-function Worked({ problem }: { problem: YieldProblem }) {
-  const { reaction, result } = problem;
-  const reactantLine = (
-    formula: string,
-    grams: number,
-    moles: number,
-    coeff: number,
-    extent: number
-  ) => (
-    // Phones: the arithmetic drops under its label, and breaks only between steps.
-    <div className="flex flex-wrap justify-between gap-x-2">
-      <span>{formula}:</span>
-      <span className="ml-auto text-right font-mono">
-        <span className="whitespace-nowrap">
-          {decimals(grams)} g → {decimals(moles, 3)} mól
-        </span>{' '}
-        <span className="whitespace-nowrap">
-          ÷ {coeff} = <strong>{decimals(extent, 3)}</strong>
-        </span>
-      </span>
-    </div>
-  );
-  const line = (label: string, value: string, ruled = false) => (
-    <div
-      className={`flex justify-between gap-x-2 ${ruled ? 'mt-1 border-t border-blue-200 pt-1' : ''}`}
-    >
-      <span>{label}</span>
-      <strong className="whitespace-nowrap">{value}</strong>
-    </div>
-  );
+/** The parts of the calculation a step's answer brings with it: its own, and all of them last. */
+const SHOWN: Record<(typeof STEPS)[number], readonly YieldPart[]> = {
+  limiting: ['limiting'],
+  theoretical: ['theoretical'],
+  percent: ['limiting', 'theoretical', 'percent'],
+};
+
+/** The working under a verdict, once the step's answer is out. */
+function Worked({ problem, step }: { problem: YieldProblem; step: (typeof STEPS)[number] }) {
   return (
     <div className="space-y-2">
-      <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-warm-800 phone:p-2.5">
-        <h3 className="mb-2 font-bold text-blue-800 phone:mb-1">Útreikningurinn</h3>
-        <div className="space-y-1">
-          {reactantLine(
-            reaction.reactant1.formula,
-            problem.gramsR1,
-            result.molesR1,
-            reaction.reactant1.coeff,
-            result.extentR1
-          )}
-          {reactantLine(
-            reaction.reactant2.formula,
-            problem.gramsR2,
-            result.molesR2,
-            reaction.reactant2.coeff,
-            result.extentR2
-          )}
-          {line('Takmarkandi:', result.limitingFormula, true)}
-          {line(`${result.excessFormula} eftir:`, `${decimals(result.excessLeftGrams)} g`)}
-          {line(
-            'Fræðilegar heimtur:',
-            `${decimals(result.theoreticalGrams)} g ${problem.productFormula}`
-          )}
-          {line('Raunheimtur:', `${decimals(result.actualGrams)} g`)}
-          {line('Prósentuheimtur:', `${decimals(result.percent, 1)} %`, true)}
-        </div>
-      </div>
-      <p className="text-sm text-warm-600">{problem.context}</p>
+      <VerdictDetail>
+        <h2 className="mb-1 font-semibold">Útreikningur</h2>
+        <YieldWork work={problem.work} parts={SHOWN[step]} />
+      </VerdictDetail>
+      {step === 'percent' && <p className="text-sm text-warm-600">{problem.context}</p>}
     </div>
   );
 }
@@ -149,8 +112,9 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
   const stepNumber = (index % STEPS.length) + 1;
   const step = STEPS[stepNumber - 1];
   const problem = problems[problemIndex];
-  const { reaction, result } = problem;
+  const { reaction, result, work } = problem;
 
+  const [started, setStarted] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [input, setInput] = useState('');
   // The number the verdict on screen is about.
@@ -160,10 +124,14 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
 
   const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // The problems and the result each open at the top of the page, at every
-  // width: the button that brought them has gone.
-  useScreenTop(done, { anyWidth: true });
+  // The page before the problems, the problems and the result each open at the
+  // top of the page, at every width: the button that brought them has gone.
+  useScreenTop(`${started}:${done}`, {
+    anyWidth: true,
+    focus: started ? undefined : headingRef,
+  });
 
   const report = useRef(onComplete);
   report.current = onComplete;
@@ -181,6 +149,17 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
     setGiven(null);
     setAlert(null);
   };
+
+  if (!started) {
+    return (
+      <YieldIntro
+        title={title}
+        headingRef={headingRef}
+        onStart={() => setStarted(true)}
+        onBack={onBack}
+      />
+    );
+  }
 
   // ==================== RESULT ====================
   if (done) {
@@ -203,8 +182,8 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
 
   // ==================== PRACTICE ====================
   const masses = molarMassTable(problem);
-  const theoretical = `${decimals(result.theoreticalGrams)} g`;
-  const percent = `${decimals(result.percent, 1)} %`;
+  const theoretical = `${fourText(work.theoreticalGrams)} g`;
+  const percent = `${decimals(work.percent, 1)} %`;
 
   const check = () => {
     if (answered) return;
@@ -233,13 +212,12 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
 
   // The answer is out: after a right answer, or a wrong one with no try left.
   const known = answered && (run.isRight || run.showAnswer || step === 'limiting');
-  const extents = `${reaction.reactant1.formula}: ${decimals(result.extentR1, 3)} skipti, ${reaction.reactant2.formula}: ${decimals(result.extentR2, 3)} skipti.`;
   const feedback = (): { explanation: string; misconception?: string } => {
     if (step === 'limiting') {
       return run.isRight
         ? { explanation: `${result.limitingFormula} klárast fyrst.` }
         : {
-            explanation: `Rétt svar: ${result.limitingFormula}. ${extents}`,
+            explanation: `Rétt svar: ${result.limitingFormula}.`,
             misconception: limitingPickSlip(problem, selected),
           };
     }
@@ -251,20 +229,13 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
       }
       return {
         explanation: run.showAnswer
-          ? `Rétt svar: ${theoretical}. Takmarkandi hvarfefnið gefur ${decimals(
-              Math.min(result.extentR1, result.extentR2),
-              3
-            )} skipti af jöfnunni.`
+          ? `Rétt svar: ${theoretical}.`
           : theoreticalSlip(problem, given ?? 0),
       };
     }
     if (run.isRight) return { explanation: `Prósentuheimtur eru ${percent}.` };
     return {
-      explanation: run.showAnswer
-        ? `Rétt svar: ${percent}. ${decimals(result.actualGrams)} ÷ ${decimals(
-            result.theoreticalGrams
-          )} × 100.`
-        : percentSlip(problem, given ?? 0),
+      explanation: run.showAnswer ? `Rétt svar: ${percent}.` : percentSlip(problem, given ?? 0),
     };
   };
 
@@ -272,8 +243,8 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
     step === 'limiting'
       ? LIMITING_QUESTION
       : step === 'theoretical'
-        ? `Hverjar eru fræðilegar heimtur af ${problem.productFormula}?`
-        : 'Hverjar eru prósentuheimturnar?';
+        ? `Hve mikið af ${problem.productFormula} getur mest myndast (fræðilegar heimtur)?`
+        : 'Hve mörg prósent fengust af fræðilegu heimtunum (prósentuheimtur)?';
 
   const massTile = (formula: string, grams: number) => (
     <div className="rounded-lg border-2 border-warm-200 p-2 text-center sm:p-3">
@@ -284,9 +255,9 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
     </div>
   );
 
-  // What the three steps built, once the last answer is out: under the verdict on a phone,
+  // The working, once the step's answer is out: under the verdict on a phone,
   // and on a laptop under the action row, beside the verdict, so both show without a scroll.
-  const worked = known && step === 'percent' ? <Worked problem={problem} /> : null;
+  const worked = known ? <Worked problem={problem} step={step} /> : null;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white p-4 phone:p-2">
@@ -327,7 +298,7 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
                   <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-warm-700">
                     {masses.map((m) => (
                       <span key={m.formula} className="whitespace-nowrap">
-                        {m.formula} = {decimals(m.mass)} g/mól
+                        {m.formula}: {fourText(m.mass)} g/mól
                       </span>
                     ))}
                   </div>
@@ -338,23 +309,23 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
                     id="takmarkandi-l3-given"
                     className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900 phone:p-2"
                   >
-                    <p>
-                      Takmarkandi hvarfefni: <strong>{result.limitingFormula}</strong>
-                    </p>
-                    {step === 'percent' && (
+                    {step === 'theoretical' ? (
+                      <p>
+                        Takmarkandi hvarfefni: <strong>{result.limitingFormula}</strong>
+                      </p>
+                    ) : (
                       <>
                         <p>
                           Fræðilegar heimtur:{' '}
                           <strong className="whitespace-nowrap">
-                            {theoretical} {problem.productFormula}
+                            {theoretical} af {problem.productFormula}
                           </strong>
                         </p>
                         <p>
-                          Úr tilrauninni komu{' '}
+                          Raunheimtur:{' '}
                           <strong className="whitespace-nowrap">
-                            {decimals(result.actualGrams)} g
-                          </strong>{' '}
-                          af {problem.productFormula}.
+                            {decimals(result.actualGrams)} g af {problem.productFormula}
+                          </strong>
                         </p>
                       </>
                     )}

@@ -1,5 +1,6 @@
 import { ActionButton } from '@shared/components';
 
+import { ChargeFormula } from './ChargeFormula';
 import { LewisStructure } from './LewisStructure';
 import { chargeLines, signed, withCharges } from '../utils/formalCharge';
 import type { LewisDrawing } from '../utils/lewisLayout';
@@ -60,7 +61,8 @@ function Calculation({ drawing, names }: { drawing: LewisDrawing; names: string[
     <ul className="text-sm font-mono space-y-0.5 text-warm-800">
       {chargeLines(drawing).map((l, i) => (
         <li key={i}>
-          {names[i]}: {l.valence} − ({l.lone} + ½·{l.bonding}) = <strong>{signed(l.charge)}</strong>
+          {names[i]}: {l.valence} − ({l.lone} + ½ × {l.bonding}) ={' '}
+          <strong>{signed(l.charge)}</strong>
         </li>
       ))}
     </ul>
@@ -85,12 +87,10 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
           Formleg hleðsla er hleðslan sem atóm hefði ef rafeindunum í hverju tengi væri skipt jafnt
           á milli atómanna tveggja. Hún er reiknuð fyrir hvert atóm:
         </p>
-        <div className="bg-warm-50 p-3 rounded-lg text-center font-mono">
-          <strong>FC = V − (L + ½B)</strong>
-        </div>
-        <p className="text-xs text-warm-600">
-          V = gildisrafeindir, L = óbundnar rafeindir (í stökum pörum), B = bundnar rafeindir (í
-          tengjum).
+        <ChargeFormula />
+        <p className="text-sm text-warm-700">
+          Þetta er ekki raunveruleg hleðsla atómsins, heldur bókhald sem hjálpar til við að velja á
+          milli Lewis-formúla.
         </p>
       </section>
 
@@ -125,7 +125,8 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         <p className="text-sm text-warm-700">
           Summa formlegu hleðslnanna er 0 í báðum, eins og hún á að vera fyrir óhlaðna sameind. Í
           báðum hefur hvert atóm áttund, svo formleg hleðsla ræður: <strong>O=C=O</strong> er
-          æskilegri, því þar eru allar formlegar hleðslur núll.
+          æskilegri, því þar eru allar formlegar hleðslur núll. Áttundin gengur þó fyrir: vanti atóm
+          áttund í annarri formúlunni skera formlegu hleðslurnar ekki úr.
         </p>
       </section>
 
@@ -134,7 +135,8 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         <p className="text-sm text-warm-700">
           Stundum má teikna fleiri en eina jafngilda Lewis-formúlu sem greinast aðeins á því hvar
           tengin liggja. Þær kallast <strong>vokmyndir</strong>. Í SO₂ getur tvítengið verið við
-          hvort O-atómið sem er:
+          hvort O-atómið sem er. Formlegu hleðslurnar eru jafn stórar í báðum, svo þær skera ekki
+          úr. Þeim er sleppt á myndunum:
         </p>
         <div className="flex justify-center items-center gap-3 phone:flex-col phone:gap-1">
           <LewisStructure
@@ -144,7 +146,7 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
             maxWidth={200}
           />
           <div className="text-2xl text-warm-500 font-bold phone:rotate-90" aria-hidden="true">
-            ↔
+            ⟷
           </div>
           <LewisStructure
             drawing={SO2_FORMS[1]}

@@ -20,6 +20,7 @@ import {
 } from '@shared/utils';
 
 import { AEFA_ITEMS, PERCENT_TABLES } from './aefaItems';
+import { MolarMasses } from './MolarMasses';
 
 /**
  * Æfa — the student fills a table, one column at a time, compound by compound:
@@ -124,7 +125,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     if (missed.length === 0 && !lastColumn) {
       // The next column shows these values beside its own fields, so a right
       // column needs no verdict of its own: the next one opens.
-      setPassed(column.heading ?? null);
+      setPassed(column.label);
       openColumn(columnIndex + 1);
       return;
     }
@@ -192,12 +193,19 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
   const prompt = (
     <>
-      <p className="text-sm text-warm-500">
-        {item.partName} · súla {columnIndex + 1} af {item.columns.length}: {column.label}
-      </p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+        <p className="text-sm text-warm-500 phone:text-xs">
+          {item.partName} · dálkur {columnIndex + 1} af {item.columns.length}: {column.label}
+        </p>
+        {column.decimals > 0 && (
+          <p id="aefa-tolerance" className="text-xs text-warm-600">
+            Vikmörk: ±{item.tolerance * 100} %
+          </p>
+        )}
+      </div>
       <p className="mt-1 text-warm-800">
         <strong>{item.name}</strong>
-        {item.part === 'percent' ? ', ' : ' — '}
+        {item.part === 'percent' ? ', ' : ': '}
         {item.lead}
         {item.given.map((part, i) => (
           <span key={part}>
@@ -208,18 +216,31 @@ export function AefaScreen({ onComplete, onBack }: Props) {
           </span>
         ))}
       </p>
-      {passed && <p className="mt-2 text-sm font-semibold text-green-700">{passed} er rétt.</p>}
+      {passed && (
+        <p className="mt-2 text-sm font-semibold text-green-700">Dálkurinn {passed} er réttur.</p>
+      )}
       <p id="aefa-prompt" className="mt-2 text-sm text-warm-700">
         {column.prompt}
       </p>
+      {column.needsMasses && <MolarMasses elements={item.rows} />}
     </>
   );
 
   // A row fits a 360 px phone; where the mark does not fit beside the field
   // it drops under it rather than squeezing it.
-  const givenWidth = item.part === 'percent' ? 'w-24' : 'w-14';
+  const givenWidth = item.part === 'percent' ? 'w-24' : 'w-16';
   const control = (
     <div role="group" aria-labelledby="aefa-prompt" className="space-y-2">
+      <div
+        className="flex items-end gap-x-2 text-xs font-semibold text-warm-600 sm:gap-x-3 phone:mb-0.5"
+        data-column-heads
+      >
+        <span className="w-8 sm:w-10" />
+        <span className={`${givenWidth} whitespace-nowrap text-right`}>{column.givenLabel}</span>
+        <span className="w-24 whitespace-nowrap text-right sm:w-28 phone-land:w-24">
+          {column.label}
+        </span>
+      </div>
       {item.rows.map((el, i) => {
         const missed = wrong?.includes(el) ?? false;
         const marked = answered ? missed : flagged.includes(el);
@@ -250,6 +271,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
               disabled={answered}
               autoComplete="off"
               aria-label={`${column.label} fyrir ${el}`}
+              aria-describedby={column.decimals > 0 ? 'aefa-tolerance' : undefined}
               className={`w-24 rounded-lg border-2 px-3 py-2 text-right font-mono sm:w-28 phone-land:w-24 ${
                 marked
                   ? 'border-red-400 bg-red-50'
@@ -283,7 +305,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     ? item.solved
     : [
         showValues
-          ? 'Rétt gildi eru sýnd við hvern rangan reit.'
+          ? lastColumn
+            ? 'Rétt gildi eru sýnd við hvern rangan reit.'
+            : 'Rétt gildi eru sýnd við hvern rangan reit. Skrifaðu þau til að opna næsta dálk.'
           : wrong?.length === 1
             ? 'Reiturinn sem er merktur ✗ er rangur. Lagaðu hann og athugaðu aftur.'
             : 'Reitirnir sem eru merktir ✗ eru rangir. Lagaðu þá og athugaðu aftur.',
@@ -338,7 +362,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
       <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
         {item.part === 'percent' && (
           <p className="mb-3 text-sm text-warm-600 phone:mb-2">
-            Fyrst öfuga leiðin: frá formúlu að prósentum.{' '}
+            Fyrst er farið öfuga leið, frá formúlu að prósentum.{' '}
             <button
               type="button"
               onClick={() => openItem(PERCENT_TABLES.length)}

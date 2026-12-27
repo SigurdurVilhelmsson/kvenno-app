@@ -159,7 +159,10 @@ src/App.tsx                     menu, level routing, progress
 src/components/KannaScreen.tsx  Kanna: six predictions on ionisation energies
 src/components/KannaViews.tsx   its bars, its chart of first ionisation energies, subshell boxes
 src/components/Level1.tsx       Stig 1: three teaching pages, then the tick boxes
+src/components/QuantumPages.tsx   those three pages; OrbitalShapes.tsx draws the first one's shapes
+src/components/QuantumText.tsx  the italic l and a configuration that stays on one line
 src/components/Level2.tsx       Stig 2: intro, typed configuration, orbital diagram with the answer
+src/components/EnergyLadder.tsx   the intro's drawing of the subshells' energies, 1s to 5s
 src/components/Level3.tsx       Stig 3: intro, multiple choice, valence feedback
 src/components/SvigrumScreen.tsx  Svigrúmsmyndir: the rules, then six diagrams to fill
 src/components/SvigrumViews.tsx   the fifteen boxes, as buttons
@@ -181,7 +184,7 @@ src/__tests__/                  data-integrity, electrons, gildi, slips, second-
                                 completion, level1-options, level2-feedback, level3-feedback,
                                 gildi-screen, phone-scroll, example-not-an-answer,
                                 icelandic-text, chain-string, jonunarorka, kanna-screen,
-                                svigrum, svigrum-screen, opening-host; playthrough.tsx and
+                                svigrum, svigrum-screen, opening-host, clarity; playthrough.tsx and
                                 next-guard-clock.ts are helpers
 ```
 
@@ -316,6 +319,34 @@ Kanna's cards have pictures, shaded, as every drawing in the games is (`docs/dra
 
 The boxes of Svigrúmsmyndir and the levels' diagrams are notation and are unchanged.
 
+## The clarity review (2026-12-26)
+
+Every screen was read cold, with the five questions of `docs/game-ux-standard.md`, by the author and
+by two readers who saw only the pictures. The new Icelandic is in `docs/REVIEW-QUEUE.md` C84.
+
+- **Stig 1 opens on what an orbital is.** The page showed four coloured tiles with the names of the
+  numbers and never said what a `svigrúm` is or looks like. It has the shapes now
+  (`OrbitalShapes.tsx`, shaded: one s orbital and the three p of a shell), then the four numbers
+  with what each tells and which values it takes. The pages for n = 2 and n = 3 are tables worked
+  out from n (`QuantumPages.tsx`).
+- **l is italic everywhere** (`QuantumText.tsx`), since an upright l reads as 1 or I. `Config` keeps
+  a configuration on one line.
+- **Stig 2 has an energy ladder** (`EnergyLadder.tsx`), 1s to 5s with 4s and 3d marked, and
+  the reason 4s fills first. The order of filling was a line of text. The boxes are drawn as in the
+  verdict, so the diagram after an answer is not the first the student sees.
+- **Worked examples are never a graded answer,** in all four sections: flúor in Stig 2, kóbalt in
+  Stig 3, kalíum, arsen, gallíum and kóbalt in Gildisrafeindir og jónir. `example-not-an-answer`
+  holds it. The graded elements are listed in the table above.
+- **A valence electron is defined** where the word first stands, and a transition metal's d electrons
+  count as valence electrons in both places that say so (Stig 3's verdict and Gildisrafeindir og
+  jónir), as in the book.
+- **Colours that meant nothing are gone** from the teaching pages: boxes are plain, blue `Mundu` or
+  amber `Athugaðu`. In Kanna's pictures and the levels an element that is chosen is orange, as every
+  choice is.
+
+`clarity.test.tsx` holds the ladder's order to the order the grader uses, the tables to their n and
+the pages to the names they must explain.
+
 ## Open
 
 - **Energy ordering has little practice.** Why 4s fills before 3d is a teaching panel in Stig 2;
@@ -332,9 +363,6 @@ worked example of oxygen is teaching and unchanged.
 
 Not recorded anywhere else; found while writing this file.
 
-- **English fields nothing renders.** All three data files still carry `description_en`,
-  `explanation_en`, `elementName_en` and `exceptionExplanation_en`, left from before the i18n strip.
-  No component reads a `_en` field.
 - **`apps/games/2-ar/REVIEW_TRACKER.md`** still describes this game's April state (for example the
   ten-call `normalizeConfig` and the hint wording since corrected); `docs/README.md` says those
   trackers are superseded. Nothing in it is a live item.

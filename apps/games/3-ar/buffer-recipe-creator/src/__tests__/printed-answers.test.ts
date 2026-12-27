@@ -68,9 +68,8 @@ describe('Stig 3', () => {
   });
 
   it('prints moles from which the volumes it accepts follow', () => {
-    // The volume step is typed from the two moles the step before printed, to
-    // three significant figures: dividing those by the stock strengths must
-    // land inside the tolerance.
+    // The volume step is typed from the two moles the step before printed:
+    // dividing those by the stock strengths must land inside the tolerance.
     LEVEL3_ITEMS.forEach((item, i) => {
       const puzzle = LEVEL3_PUZZLES[i];
       const moles = item.steps.find((s) => s.key === 'mol')!;

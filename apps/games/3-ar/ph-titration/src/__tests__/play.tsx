@@ -83,12 +83,15 @@ export function openHints(): number {
   return opened;
 }
 
+/** A hint's own words, without the heading its box carries. */
+export const hintWords = (text: string | null) => (text ?? '').replace(/^Vísbending:? ?/, '');
+
 /** The hints on screen, in order. */
 export const hintsShown = () =>
   [...document.querySelectorAll('[data-hints]')].flatMap((box) =>
     box.tagName === 'UL'
-      ? [...box.children].map((li) => li.textContent ?? '')
-      : [box.textContent ?? '']
+      ? [...box.children].map((li) => hintWords(li.textContent))
+      : [hintWords(box.textContent)]
   );
 
 /** How an item is played: right at once, right on the second try, or wrong twice. */

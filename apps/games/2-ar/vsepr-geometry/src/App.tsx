@@ -15,8 +15,10 @@ import { KannaScreen } from './components/KannaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
+import { RegionPicture } from './components/ShapeView';
 import { SkautunScreen } from './components/SkautunScreen';
 import { KANNA_TITLE } from './data/kanna';
+import { shapeOf } from './data/shapes';
 import { SKAUTUN_TITLE } from './data/skautun';
 
 type LevelNumber = 1 | 2 | 3;
@@ -71,9 +73,9 @@ const LEVELS: {
     mode: 'level1',
     icon: '🔮',
     title: LEVEL1_TITLE,
-    subtitle: 'Kynntu þér mismunandi sameindarlögun',
+    subtitle: 'Kynntu þér mismunandi lögun sameinda',
     description:
-      'Sjáðu hvernig svæði rafeindaþéttleika hrinda hvert öðru og mynda mismunandi rúmfræði.',
+      'Sjáðu hvernig svæði rafeindaþéttleika hrinda hvert öðru frá sér og ráða löguninni.',
   },
   {
     level: 2,
@@ -89,9 +91,18 @@ const LEVELS: {
     icon: '🧭',
     title: LEVEL3_TITLE,
     subtitle: 'Ákvarðaðu svigrúmablöndun og hvort sameind sé skautuð',
-    description: 'Flóknari sameindir með mörgum miðatómum og tvískautsvægi.',
+    description:
+      'Hvaða svigrúm mynda tengin, og hvenær jafnast skautuð tengi út? Líka í sameindum með tvö miðatóm.',
   },
 ];
+
+/** The four shapes the menu shows, with the angle of the molecule drawn. */
+const COMMON_SHAPES = [
+  { id: 'linear', angle: '180°' },
+  { id: 'trigonal-planar', angle: '120°' },
+  { id: 'tetrahedral', angle: '109,5°' },
+  { id: 'bent-4', angle: '104,5°' },
+] as const;
 
 /** The best of the stored count and the new one. A count out of another total is replaced. */
 function best(
@@ -244,23 +255,26 @@ function App() {
 
           {/* Geometry reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-3">📐 Algeng sameindarlögun</h2>
+            <h2 className="font-semibold text-warm-700 mb-3">Algeng sameindarlögun</h2>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-              {[
-                ['—', 'Línuleg', '180°'],
-                ['△', 'Þríhyrningslaga flatt', '120°'],
-                ['◇', 'Ferflötungur', '109,5°'],
-                ['∠', 'Beygð', '<109,5°'],
-              ].map(([mark, name, angle]) => (
-                // Less side padding on a phone: „Þríhyrningslaga“ needs the tile's whole width.
-                <div key={name} className="bg-white p-2 rounded border text-center phone:px-1">
-                  <div className="text-lg mb-1" aria-hidden="true">
-                    {mark}
+              {COMMON_SHAPES.map(({ id, angle }) => {
+                const { molecularGeometry: name, example } = shapeOf(id);
+                return (
+                  // Less side padding on a phone: „Þríhyrningslaga“ needs the tile's whole width.
+                  <div
+                    key={id}
+                    className="flex flex-col items-center rounded border border-warm-200 bg-white p-2 text-center phone:px-1"
+                  >
+                    <div className="flex h-20 items-center [&_svg]:max-h-20 [&_svg]:w-auto">
+                      <RegionPicture shapeId={id} formula={example} label={`${example}: ${name}`} />
+                    </div>
+                    <div className="mt-1 font-bold text-warm-800">{name}</div>
+                    <div className="text-xs text-warm-600">
+                      {example}, {angle}
+                    </div>
                   </div>
-                  <div className="font-bold text-warm-800">{name}</div>
-                  <div className="text-xs text-warm-500">{angle}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -268,8 +282,9 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju VSEPR?</h2>
             <p className="text-sm text-amber-700">
-              Lögun sameinda ákvarðar virkni þeirra — af hverju vatn er beygt (og leysir), af hverju
-              DNA er tvíþráður, af hverju lyf passa í ensím. Lögunin skýrir eiginleikana.
+              Lögunin ræður miklu um eiginleika sameindar. Vatnssameindin er beygð, svo skautuðu
+              tengin í henni jafnast ekki út. Þess vegna leysir vatn mörg sölt. Mörg lyf virka
+              aðeins ef lögun þeirra passar við próteinið sem þau eiga að bindast.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

@@ -73,7 +73,7 @@ export type InvalidReason = 'tomt' | 'olaesilegt' | 'ekki-jakvaett';
 /** What to tell a student whose entry graded `ogilt`, for the two reasons that are not "empty". */
 export const INVALID_ENTRY_MESSAGE: Record<Exclude<InvalidReason, 'tomt'>, string> = {
   olaesilegt:
-    'Í fyrri reitinn fer talan sjálf, t.d. 2,8, og í þann seinni heil tala fyrir veldisvísinn — ekki × 10 eða e.',
+    'Í fyrri reitinn fer talan sjálf, t.d. 2,8. Í þann seinni fer aðeins veldisvísirinn, sem er heil tala.',
   'ekki-jakvaett': 'Svarið þarf að vera stærra en núll.',
 };
 

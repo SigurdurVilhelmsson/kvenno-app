@@ -115,8 +115,8 @@ describe('a question', () => {
     write(String(count.answer));
     check();
     expect(verdictText()).toContain('Rétt!');
-    expect(verdictText()).toContain('Útreikningur:');
-    expect(verdictText()).toContain(`Hvörfin gerast: ${count.times} sinnum`);
+    expect(verdictText()).toContain('Útreikningur');
+    expect(verdictText()).toContain(`og hvarfið gerist ${count.times} sinnum.`);
     expect(button('Reyna aftur')).toBeNull();
   });
 });
@@ -197,7 +197,7 @@ describe('a wrong first answer', () => {
       write(String(count.answer));
       check();
       expect(verdictText()).toContain('Rétt!');
-      expect(verdictText()).toContain('Útreikningur:');
+      expect(verdictText()).toContain('Útreikningur');
       next();
     }
     expect(result()).toBe('8 af 8 rétt');
@@ -214,7 +214,7 @@ describe('a wrong first answer', () => {
     check();
     expect(verdictText()).toContain('Rangt');
     expect(verdictText()).toContain(`Rétt svar: ${count.answer}.`);
-    expect(verdictText()).toContain('Útreikningur:');
+    expect(verdictText()).toContain('Útreikningur');
     expect(button('Reyna aftur')).toBeNull();
     next();
     for (let q = 1; q < 8; q++) right();

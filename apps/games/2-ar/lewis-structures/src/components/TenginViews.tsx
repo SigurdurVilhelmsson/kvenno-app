@@ -174,7 +174,7 @@ export function BondEnergies({ revealed }: { revealed: boolean }) {
       notes={[
         { x: 83, y: 10, text: 'Tengið rofið' },
         { x: barEnd(single.energy), y: 10, text: single.energy },
-        { x: barEnd(TWICE_SINGLE), y: 10, text: `2 · ${single.energy} = ${TWICE_SINGLE}` },
+        { x: barEnd(TWICE_SINGLE), y: 10, text: `2 × ${single.energy} = ${TWICE_SINGLE}` },
       ]}
     >
       {bonds.map((bond, i) => {
@@ -241,7 +241,10 @@ export function CarbonatePicture({ revealed }: { revealed: boolean }) {
         <figcaption className="mt-1 text-center text-sm leading-tight text-warm-700 phone:text-xs">
           Lewis-formúlan segir
           <span className="block font-bold text-warm-900">
-            {CARBONATE_EXPECTED.map((b) => angstrom(b.length).replace(' Å', '')).join(' · ')} Å
+            {CARBONATE_EXPECTED.slice(0, -1)
+              .map((b) => angstrom(b.length))
+              .join(', ')}{' '}
+            og {angstrom(CARBONATE_EXPECTED[CARBONATE_EXPECTED.length - 1].length)}
           </span>
         </figcaption>
       </figure>

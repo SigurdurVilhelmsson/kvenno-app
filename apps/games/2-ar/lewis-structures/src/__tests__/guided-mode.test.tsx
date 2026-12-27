@@ -78,7 +78,7 @@ function reachDistribution(g: ReturnType<typeof renderGuide>) {
   g.type('2');
   g.click('Athuga');
   g.click('Áfram');
-  expect(g.ui.getByText('Dreifa eftirstandandi rafeindum')).toBeTruthy();
+  expect(g.ui.getByText('Setja stök pör')).toBeTruthy();
 }
 
 afterEach(cleanup);
@@ -96,7 +96,7 @@ describe('a wrong answer can be tried again', () => {
     // A worked example is followed to its end: no way on past a wrong step.
     expect(g.ui.queryByRole('button', { name: 'Áfram' })).toBeNull();
     // The first miss is told how to count, not the count.
-    expect(g.verdict()).toContain('Leggðu saman gildisrafeindir allra atóma');
+    expect(g.verdict()).toContain('Margfaldaðu gildisrafeindir hvers frumefnis');
     expect(g.verdict()).not.toContain('Rétt svar');
     // The field stays, closed, with what was typed.
     expect(g.input()!.disabled).toBe(true);
@@ -148,7 +148,7 @@ describe('a wrong answer can be tried again', () => {
     g.click('Áfram');
     g.type('3');
     g.click('Athuga');
-    expect(g.verdict()).toContain('Eitt eintengi liggur frá miðatóminu til hvers ytra atóms.');
+    expect(g.verdict()).toContain('Teldu ytri atómin í H₂O. Hvert þeirra fær eitt eintengi.');
     g.click('Reyna aftur');
     g.type('2');
     g.click('Athuga');
@@ -167,7 +167,7 @@ describe('the walkthrough speaks the words every game does', () => {
     g.click('Athuga');
     g.click('Áfram');
     // Step 5 checks the octets and asks nothing.
-    expect(g.ui.getByText('Athugun á áttureglunni:')).toBeTruthy();
+    expect(g.ui.getByText('Rafeindir í kringum hvert atóm:')).toBeTruthy();
     g.click('Áfram');
     expect(g.onComplete).not.toHaveBeenCalled();
     g.click('Byrja');
@@ -225,7 +225,7 @@ describe('step 4 prints the distribution in the unit its counters count in', () 
     expect(g.verdict()).not.toContain('Rétt dreifing');
     g.click('Reyna aftur');
     g.click('Athuga');
-    // The card reads "Cl (ytri, 3 atóm)" and counts the group's pairs, so the answer does too.
+    // The card reads "Cl (öll 3 saman)" and counts the group's pairs, so the answer does too.
     expect(g.verdict()).toContain(
       'Rétt dreifing: P (miðatóm) 1 par, Cl 9 pör alls (3 á hvert atóm)'
     );
@@ -266,9 +266,9 @@ describe('step 4 checks where the pairs went, not only how many', () => {
     // belong to the verdict panel.
     g.click('Áfram');
     const full = [...g.container.querySelectorAll('.font-bold.text-teal-700')]
-      .map((el) => el.textContent)
-      .filter((t) => t?.endsWith('rafeindir'));
-    expect(full).toEqual(['8 rafeindir', '2 rafeindir', '2 rafeindir']);
+      .filter((el) => el.closest('.bg-warm-50'))
+      .map((el) => el.textContent);
+    expect(full).toEqual(['8', '2', '2']);
   });
 
   it('also rejects a pair split between O and H', () => {

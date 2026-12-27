@@ -11,6 +11,7 @@ import {
 } from '@shared/components';
 import { focusTarget, useArmedAfter, useIsWide } from '@shared/utils';
 
+import { MERCURY_ION } from './Leysnireglur';
 import {
   FAMILIES,
   SHEET,
@@ -342,9 +343,8 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
           Reglublaðið þitt og tafla kennslubókarinnar
         </h2>
         <p className="mb-4 text-warm-700 phone:mb-3 phone:text-sm">
-          Reglurnar sem þú skrifaðir eftir glösunum í Kanna eru reglur kennslubókarinnar. Bókin
-          byggir á fleiri söltum en glösin sýndu. Þess vegna telur hún upp fleiri jónir og fleiri
-          undantekningar, og hefur reglur um sölt sem glösin skera ekki úr um.
+          Reglurnar þínar eru þær sömu og í kennslubókinni. Hún byggir á fleiri söltum en þú sást í
+          Kanna, svo hún nefnir fleiri jónir og fleiri undantekningar.
         </p>
 
         <ul className="space-y-3 phone:space-y-2">
@@ -365,11 +365,11 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
                   // As many salts each way: either rule would do, so the sheet
                   // asked for none. The salts say why.
                   <>
-                    <p className="text-xs font-semibold text-warm-600">Glösin skera ekki úr</p>
+                    <p className="text-xs font-semibold text-warm-600">Sést ekki af glösunum</p>
                     <p className="mt-0.5 text-sm text-warm-700">
                       Leystust upp: {formulas(family, true)}. Mynduðu botnfall:{' '}
-                      {formulas(family, false)}. Hvor reglan sem er þyrfti jafn margar
-                      undantekningar.
+                      {formulas(family, false)}. Glösin skiptast jafnt, svo af þeim sést ekki hvort
+                      er reglan og hvort undantekning.
                     </p>
                   </>
                 )}
@@ -394,6 +394,7 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
             </li>
           ))}
         </ul>
+        <p className="mt-3 text-xs text-warm-600">{MERCURY_ION}</p>
 
         <div className="mt-6 border-t border-warm-200 pt-4 phone:mt-4 phone:pt-3">
           <div className="flex">

@@ -10,7 +10,7 @@ import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaBench } from '../components/KannaBench';
 import { LADDER_STEPS, SkiljaLadder } from '../components/SkiljaLadder';
 import { skiljaBar } from '../components/SkiljaScreen';
-import { SOLUBILITY_RULES } from '../data/ions';
+import { SOLUBILITY_RULES, optionText } from '../data/ions';
 import { DRILL_ITEMS, SCENARIOS } from '../data/problems';
 
 /**
@@ -352,7 +352,7 @@ describe('Æfa', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999999);
   });
 
-  const HYDROXIDE = 'Hýdroxíð (OH⁻) eru torleyst.';
+  const HYDROXIDE = 'Hýdroxíð (OH⁻) eru torleyst, með undantekningum.';
   const first = () => {
     const formula = document.querySelector('p.text-3xl')!.textContent!;
     return DRILL_ITEMS.find((d) => d.salt.formula === formula)!;
@@ -421,7 +421,7 @@ describe('Æfa', () => {
     // The second tap of a double tap lands where "Athuga" now is. With the
     // right rule already chosen it would be read as the second try.
     const rule = SOLUBILITY_RULES.find((r) => r.id === first().verdict.rule.id)!;
-    fireEvent.click(radio(rule.text));
+    fireEvent.click(radio(optionText(rule)));
     press('Athuga');
     expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
 
@@ -462,7 +462,7 @@ describe('Beita', () => {
   const precipitate = reaction.precipitates[0].formula;
   const spectator = reaction.spectators[0].formula;
   const JA = 'Já, botnfall myndast';
-  const NEI = 'Nei, ekkert gerist';
+  const NEI = 'Nei, ekkert botnfall myndast';
 
   const mount = () => {
     const view = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);

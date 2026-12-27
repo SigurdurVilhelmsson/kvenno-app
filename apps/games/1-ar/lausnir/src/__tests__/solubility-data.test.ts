@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { SOLUBILITY_DATA, formatSolubility } from '../components/TemperatureSolubility';
+import { SOLUBILITY_DATA, formatSolubility } from '../data/solubility';
 
 const at = (formula: string) => {
   const d = SOLUBILITY_DATA.find((x) => x.formula === formula);

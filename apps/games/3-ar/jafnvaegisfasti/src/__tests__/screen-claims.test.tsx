@@ -14,21 +14,19 @@ import { reactionBy } from '../data/reactions';
 afterEach(cleanup);
 
 describe("Skilja's first step", () => {
-  it('says what doubling [H₂] really does to Q', () => {
-    // Q = [NH₃]² / ([N₂][H₂]³). The coefficient 3 puts [H₂] cubed in the
-    // DENOMINATOR, so doubling it divides Q by eight. The step used to say it
-    // multiplied Q by eight — the opposite direction, on the one step whose
-    // whole point is what a coefficient does.
-    const ammoniak = reactionBy('ammoniak');
-    const base = { 'N₂': 0.5, 'H₂': 0.5, 'NH₃': 0.5 };
-    const ratio =
-      reactionQuotient(ammoniak, { ...base, 'H₂': 1.0 }) / reactionQuotient(ammoniak, base);
-    expect(ratio).toBeCloseTo(1 / 8, 12);
+  it('says what doubling [SO₃] really does', () => {
+    // Kc = [SO₃]² / ([SO₂]²·[O₂]). A step whose whole point is what a coefficient does once said
+    // the opposite of what its own equation gives (a species below the line was said to raise Q),
+    // so the claim is worked out here.
+    const so2 = reactionBy('so2-so3');
+    const base = { 'SO₂': 0.5, 'O₂': 0.5, 'SO₃': 0.5 };
+    const ratio = reactionQuotient(so2, { ...base, 'SO₃': 1.0 }) / reactionQuotient(so2, base);
+    expect(ratio).toBeCloseTo(4, 12);
 
     render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
-    const text = document.body.textContent ?? '';
-    expect(text).toContain('tvöföldun á [H₂] deilir Q með átta');
-    expect(text).not.toMatch(/áttfaldar Q/);
+    expect((document.body.textContent ?? '').replace(/\s+/g, ' ')).toContain(
+      'Ef [SO₃] tvöfaldast fjórfaldast því teljarinn.'
+    );
   });
 });
 
@@ -42,7 +40,7 @@ describe("Kanna's counter", () => {
     // No button stands there that cannot be pressed: the line is in its place.
     expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
 
-    for (const preset of ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra']) {
+    for (const preset of ['Bara myndefni', 'Mikið af myndefnum', 'Þynnri hvarfefni']) {
       fireEvent.click(screen.getByText(preset));
     }
     const done = screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;

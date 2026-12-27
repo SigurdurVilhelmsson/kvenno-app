@@ -126,7 +126,7 @@ export const LATER_PREDICTIONS: PuzzlePrediction[] = [
     outcome: 'brackets',
     explanation: [
       'Svigi er settur utan um jónina og talan á eftir honum segir að þær séu tvær.',
-      'Í {CaN₂O₆} eru jafn mörg atóm, en þar sést ekki lengur að þetta eru nítratjónir.',
+      'Í {CaN₂O₆} eru jafnmörg atóm, en þar sést ekki lengur að þetta eru nítratjónir.',
     ],
   },
   {

@@ -57,7 +57,7 @@ function open(search: string) {
     result: () => container.querySelector('[data-result]')?.textContent ?? null,
     /** The element on screen, found by its atomic number. */
     puzzle: () => {
-      const z = Number(/Z = (\d+)/.exec(container.textContent ?? '')?.[1]);
+      const z = Number(/Sætistala (\d+)/.exec(container.textContent ?? '')?.[1]);
       return periodicPuzzles.find((p) => p.atomicNumber === z)!;
     },
   };
@@ -91,7 +91,7 @@ describe('Stig 3 opened from the Year 1 list', () => {
     expect(game.card()).toContain(YEAR_1_LEVEL3);
     expect(game.card()).not.toMatch(EXCEPTION);
     game.openLevel();
-    expect(game.container.textContent).toContain('Dæmi: Járn');
+    expect(game.container.textContent).toContain('Dæmi: kóbalt');
     expect(game.container.textContent).not.toMatch(EXCEPTION);
 
     game.press('Byrja');
@@ -123,7 +123,7 @@ describe('Stig 3 opened from the Year 1 list', () => {
 
     game.press(EXTRAS_OPEN);
     const heading = game.ui.getByRole('heading', { level: 2 });
-    expect(heading.textContent).toContain('Undantekningar');
+    expect(heading.textContent).toContain('Tvær undantekningar');
     expect(heading.textContent).toContain(EXTRA_LABEL);
     expect(game.container.textContent).toContain('[Ar] 4s¹ 3d⁵');
     expect(game.container.textContent).toContain('[Ar] 4s¹ 3d¹⁰');
@@ -137,7 +137,7 @@ describe('Stig 3 opened from the Year 1 list', () => {
     expect(saved()).toMatchObject({ level3Correct: 6, level3Total: 6 });
     // They can be opened again, from their page.
     game.press(EXTRAS_OPEN);
-    expect(game.ui.getByRole('heading', { level: 2 }).textContent).toContain('Undantekningar');
+    expect(game.ui.getByRole('heading', { level: 2 }).textContent).toContain('Tvær undantekningar');
   });
 
   it('drops the second tap of a double tap on Opna ítarefni', () => {
@@ -147,7 +147,7 @@ describe('Stig 3 opened from the Year 1 list', () => {
     answer(game, 6);
     game.press(EXTRAS_OPEN);
     fireEvent.click(game.ui.getByRole('button', { name: 'Byrja' }));
-    expect(game.ui.getByRole('heading', { level: 2 }).textContent).toContain('Undantekningar');
+    expect(game.ui.getByRole('heading', { level: 2 }).textContent).toContain('Tvær undantekningar');
   });
 
   it('starts the six again from Æfa aftur after the Ítarefni', () => {
@@ -167,9 +167,9 @@ describe('Stig 3 opened from the Year 1 list', () => {
 describe('Stig 3 opened from the Year 2 list', () => {
   it('teaches the exceptions first and counts all eight, with no mark and nothing after', () => {
     const game = open('');
-    expect(game.card()).toContain('undantekningar Cr og Cu');
+    expect(game.card()).toContain('tvær undantekningar, króm og kopar');
     game.openLevel();
-    expect(game.container.textContent).toContain('Undantekningar');
+    expect(game.container.textContent).toContain('Tvær undantekningar');
     expect(game.mark()).toBeNull();
     game.press('Byrja');
     const seen = answer(game, 8);

@@ -24,6 +24,7 @@ import { useRef, useState } from 'react';
 
 import {
   EntryAlert,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -33,7 +34,6 @@ import {
   VerdictDetail,
 } from '@shared/components';
 import {
-  formatDecimal,
   DECIMAL_INPUT_PROPS,
   parseStudentNumber,
   useColumns,
@@ -48,14 +48,13 @@ import { APPLY_PROBLEMS, gradeApply } from '../data/problems';
 import { percentDissociation } from '../engine/grade';
 import { matchSlip } from '../engine/slips';
 import { KlofnunBar } from './KlofnunBar';
+import { Prose, proseText } from './Prose';
 import { ScientificKeys } from './ScientificKeys';
 
-const fmt = formatDecimal;
-
 const EMPTY = 'Sláðu svarið inn í reitinn áður en þú athugar.';
-const UNREADABLE = 'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 2,87.';
+const UNREADABLE = 'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 3,45.';
 const UNREADABLE_SCIENTIFIC =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 1,8e-5 fyrir 1,8 × 10⁻⁵.';
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 2,5e-6 fyrir 2,5 × 10⁻⁶.';
 
 interface ApplyScreenProps {
   /** Called with the count as the result screen opens. */
@@ -206,16 +205,21 @@ function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
           valid={problem.approximationValid}
         />
       )}
-      <VerdictDetail>{problem.explanation}</VerdictDetail>
+      <VerdictDetail>
+        <h3 className="font-bold">Útreikningur</h3>
+        <p>
+          <Prose text={problem.explanation} />
+        </p>
+      </VerdictDetail>
     </>
   );
 
   const question = (
     <>
       {!problem.approximationValid && (
-        <p className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 phone:mb-3 phone:px-3 phone:py-2">
-          Ekki ganga út frá því að nálgunin megi standa. Athugaðu klofnunarhlutfallið fyrst.
-        </p>
+        <InfoBox kind="watch" className="mb-4 phone:mb-3">
+          Ekki er víst að nálgunin dugi hér. Athugaðu klofnunarhlutfallið áður en þú svarar.
+        </InfoBox>
       )}
       <p
         ref={questionRef}
@@ -223,7 +227,7 @@ function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
         tabIndex={-1}
         className="mb-5 text-lg text-warm-800 outline-none phone:mb-3 phone:text-base"
       >
-        {problem.question}
+        <Prose text={problem.question} />
       </p>
     </>
   );
@@ -273,7 +277,8 @@ function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
           <Verdict
             groupRef={verdictRef}
             right={run.isRight}
-            reason={reason}
+            reason={proseText(reason)}
+            reasonView={<Prose text={reason} />}
             className="mb-4 phone:mb-3"
           >
             {/* In one column the worked line is read before Næsta. */}
@@ -319,13 +324,7 @@ function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
         )}
 
         <p className="mt-6 border-t border-warm-200 pt-4 text-xs text-warm-500 phone:mt-3 phone:pt-2">
-          Svar upp á{' '}
-          {fmt(
-            problem.grading.tolerance * (problem.grading.mode === 'relative' ? 100 : 1),
-            problem.grading.mode === 'relative' ? 0 : 2
-          )}
-          {problem.grading.mode === 'relative' ? ' % ' : ' '}
-          frá réttu gildi telst rétt.
+          Lítil frávik vegna námundunar gera ekkert til.
         </p>
       </div>
     </div>

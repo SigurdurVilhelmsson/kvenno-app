@@ -4,6 +4,7 @@ import {
   ActionButton,
   FeedbackPanel,
   HintButton,
+  InfoBox,
   InteractiveGraph,
   OptionList,
   PracticeActions,
@@ -19,55 +20,22 @@ import { focusTarget, revealSpan, shuffleArray, useIsPhone, useScreenTop } from 
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data/level1-challenges';
 import { titrations } from '../data/titrations';
 import type { MonoproticTitration } from '../types';
+import { CURVE, EQUIVALENCE } from '../utils/curve-colours';
 import { calculatePH, generateTitrationCurve } from '../utils/ph-calculations';
 
 const TITLE = 'Stig 1: Skilningur';
 
-// Misconceptions for titration concepts
-const TITRATION_MISCONCEPTIONS = {
-  strong_strong:
-    'Sterk sýra + sterkur basi gefur pH = 7 við jafngildi vegna þess að salt og vatn myndast.',
-  weak_strong:
-    'Veik sýra + sterkur basi gefur pH > 7 við jafngildi vegna þess að samoka basinn er eftir.',
-  // Level 1's rule, as question 6 states it and Level 2 grades it (2026-11-14).
-  indicator:
-    'Litvísirinn þarf að skipta um lit þar sem ferillinn er brattastur, við jafngildispunktinn, ekki endilega við pH 7.',
-  weak_base:
-    'Veikur basi + sterk sýra gefur pH < 7 við jafngildi vegna þess að samoka sýran (NH₄⁺) er eftir.',
-  buffer_region: 'Á milli upphafs og jafngildis er stuðpúðasvæðið þar sem pH breytist hægt.',
-};
-
-/**
- * The note the last wrong answer shows, by question id: the mistake that
- * question can diagnose, or none. Questions 3 and 4 read a colour off an
- * indicator's range, and no note here names that mistake, so they show none.
- * Until 2026-10-23 every wrong answer showed one note about pH 7 at
- * equivalence, so a student wrong about methyl orange's colour at pH 2 was
- * told about pH 7 (mobile-pass decision 112).
- *
- * Each note states the fact the question asks for, so it comes with the answer
- * and not with the first wrong try.
- */
-const MISCONCEPTION_BY_CHALLENGE: Partial<Record<number, string>> = {
-  1: TITRATION_MISCONCEPTIONS.strong_strong,
-  2: TITRATION_MISCONCEPTIONS.weak_strong,
-  5: TITRATION_MISCONCEPTIONS.buffer_region,
-  6: TITRATION_MISCONCEPTIONS.indicator,
-  7: TITRATION_MISCONCEPTIONS.weak_base,
-};
-
 const TYPE_HEADING: Record<Level1Challenge['type'], string> = {
   'match-curve': 'Þekktu ferilinn',
   'predict-color': 'Spáðu um litinn',
-  'find-equivalence': 'Finndu jafngildispunkt',
+  'choose-indicator': 'Veldu litvísinn',
   'curve-feature': 'Einkenni ferilsins',
 };
 
 /**
- * The hints `Vísbending` opens, one at a time: what the question is about, how
- * to think about it, and the method. The data's fourth tier states the answer;
- * it is not offered, since the loop prints the answer itself after a second
- * wrong try (2026-12-22).
+ * The hints `Vísbending` opens, one at a time: where to look, how to think about
+ * the question, and the method. None states the answer, since the loop prints it
+ * itself after a second wrong try (2026-12-22).
  */
 const hintsOf = (challenge: Level1Challenge): string[] => [
   challenge.hints.topic,
@@ -108,6 +76,7 @@ const PAGE =
  * second wrong try prints the answer. The level ends in the shared result.
  */
 export function Level1({ onComplete, onBack }: Level1Props) {
+  const phone = useIsPhone();
   const [intro, setIntro] = useState(true);
   const [result, setResult] = useState<number | null>(null);
   const [round, setRound] = useState(0);
@@ -134,37 +103,52 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               tabIndex={-1}
               className="text-xl font-bold text-warm-800 outline-none phone:text-lg"
             >
-              Títrun — um hvað snýst þetta?
+              Um hvað snýst títrun?
             </h2>
             <p className="text-warm-700">
-              Í títrun bætum við hægt og rólega basa (eða sýru) úr búrettu við óþekkt magn af sýru
-              (eða basa) í kolbu. Við fylgjumst með pH-gildi á meðan — og teiknum{' '}
-              <strong>títrunarferil</strong> (pH sem fall af rúmmáli sem bætt er við).
+              Í keiluflösku er sýni af sýru eða basa, og styrkur þess er óþekktur. Úr búrettu er
+              bætt við lausn sem hvarfast við sýnið og hefur þekktan styrk. Hún heitir{' '}
+              <strong>títrantur</strong>. Á meðan er fylgst með pH í flöskunni. Grafið af pH á móti
+              rúmmáli títrantsins heitir <strong>títrunarferill</strong>.
             </p>
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4 phone:p-3">
-              <div className="mb-1 font-bold text-blue-800">Mikilvægustu atriði á ferlinum:</div>
-              <ul className="list-inside list-disc space-y-1 text-sm text-blue-900">
+            <figure>
+              <TitrationCurvePreview curveType="weak-strong" compact={phone} />
+              <figcaption className="mt-1 text-center text-sm text-warm-700">
+                Ferill þegar 25 mL af 0,1 M ediksýru eru títraðir með 0,1 M NaOH
+              </figcaption>
+            </figure>
+            <InfoBox heading="Punktar á ferlinum">
+              <ul className="list-inside list-disc space-y-1">
                 <li>
-                  <strong>Jafngildispunktur</strong> = þar sem mólfjöldi sýru = mólfjöldi basa.
-                  Ferillinn er brattastur þar — pH breytist mest á lítilli rúmmálsviðbót.
+                  <strong>Jafngildispunktur</strong> er þar sem títranturinn hefur einmitt náð að
+                  hvarfast við allt sýnið. Þegar hvarfið gengur 1:1 er þá jafnmikið í mólum af sýru
+                  og basa. Þar er ferillinn brattastur.
                 </li>
                 <li>
-                  <strong>Endapunktur</strong> = þar sem litvísirinn skiptir um lit. Þetta er nálgun
-                  á jafngildispunkt — ekki alveg það sama!
+                  <strong>Endapunktur</strong> er þar sem litvísirinn skiptir um lit og þú hættir að
+                  títra. Vel valinn litvísir setur hann mjög nálægt jafngildispunktinum.
+                </li>
+                <li>
+                  <strong>Hálfjafngildispunktur</strong> er þar sem komið er helmingur af því
+                  rúmmáli sem þarf til að ná jafngildispunkti. Þá hefur helmingur sýnisins hvarfast.
                 </li>
               </ul>
-            </div>
-            <div className="rounded-lg border border-warm-200 bg-warm-50 p-4 phone:p-3">
-              <div className="mb-1 font-bold text-warm-800">Hvað ræður lögun ferilsins?</div>
-              <p className="text-sm text-warm-800">
-                <strong>Sterk sýra + sterkur basi</strong> → jafngildispunktur við pH 7 (hlutlaust).
-                <br />
-                <strong>Veik sýra + sterkur basi</strong> → jafngildispunktur við pH &gt; 7 (samoka
-                basinn er eftir).
-                <br />
-                <strong>Sterk sýra + veikur basi</strong> → jafngildispunktur við pH &lt; 7.
-              </p>
-            </div>
+            </InfoBox>
+            <InfoBox heading="Hvert er pH við jafngildispunkt?">
+              <ul className="list-inside list-disc space-y-1">
+                <li>
+                  <strong>Sterk sýra og sterkur basi:</strong> pH er 7, lausnin er hlutlaus.
+                </li>
+                <li>
+                  <strong>Veik sýra og sterkur basi:</strong> pH er yfir 7, því samoka basinn er
+                  eftir í flöskunni.
+                </li>
+                <li>
+                  <strong>Veikur basi og sterk sýra:</strong> pH er undir 7, því samoka sýran er
+                  eftir í flöskunni.
+                </li>
+              </ul>
+            </InfoBox>
             <div className="flex">
               <ActionButton onClick={() => setIntro(false)}>Byrja</ActionButton>
             </div>
@@ -344,6 +328,11 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
                 {TYPE_HEADING[challenge.type]}
               </h2>
               <p className="text-lg text-warm-900 phone:text-base">{challenge.questionIs}</p>
+              {curves && (
+                <p className="mt-1 text-sm text-warm-600 phone:text-xs">
+                  Lóðrétti ásinn er pH, sá lárétti rúmmál títrantsins. Punktalínan er við pH 7.
+                </p>
+              )}
               {curveInPrompt && (
                 <div className="mt-4 phone:mt-2">
                   <TitrationCurvePreview curveType={challenge.curveType} compact={phone} />
@@ -397,7 +386,7 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
                     isCorrect: run.isRight,
                     explanation: reason,
                     misconception: run.showAnswer
-                      ? MISCONCEPTION_BY_CHALLENGE[challenge.id]
+                      ? options.find((o) => o.id === picked)?.mistake
                       : undefined,
                   }}
                   config={{ showExplanation: true, showMisconceptions: run.showAnswer }}
@@ -419,7 +408,7 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
                       tabIndex={-1}
                       className="animate-fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
                     >
-                      {hint}
+                      <span className="font-bold">Vísbending:</span> {hint}
                     </li>
                   ))}
                 </ul>
@@ -452,7 +441,7 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
  * `Athuga` share one screen.
  */
 function TitrationCurvePreview({ curveType, compact }: { curveType?: string; compact?: boolean }) {
-  const { series, marker } = useMemo(() => {
+  const { series, marker, titrant, onSeven } = useMemo(() => {
     let curveData: { volume: number; pH: number }[];
     let equivVolume = 25;
     let equivPH = 7;
@@ -471,20 +460,28 @@ function TitrationCurvePreview({ curveType, compact }: { curveType?: string; com
     const curveSeries: DataSeries = {
       id: 'titration',
       data: dataPoints,
-      color: '#3b82f6',
+      color: CURVE,
       lineWidth: 3,
     };
 
+    const onSeven = Math.abs(equivPH - 7) < 0.05;
     // The game's own colours for a picture, never the verdict's green.
     const equivMarker: MarkerConfig = {
       x: equivVolume,
       y: equivPH,
-      color: '#7c3aed',
+      color: EQUIVALENCE,
       radius: 6,
-      label: 'Jafngildispunktur',
+      // On the pH 7 line the point says so itself. The line's own name would push the point's
+      // onto the curve, which stands upright there.
+      label: onSeven ? 'Jafngildispunktur, pH 7' : 'Jafngildispunktur',
     };
 
-    return { series: [curveSeries], marker: equivMarker };
+    return {
+      series: [curveSeries],
+      marker: equivMarker,
+      titrant: titration?.titrant.formula ?? 'títrantur',
+      onSeven,
+    };
   }, [curveType]);
 
   return (
@@ -493,18 +490,22 @@ function TitrationCurvePreview({ curveType, compact }: { curveType?: string; com
         width={500}
         height={compact ? 190 : 300}
         series={series}
-        xAxis={{ min: 0, max: 50, label: 'Rúmmál (mL)', tickInterval: 10 }}
+        xAxis={{ min: 0, max: 50, label: `${titrant} bætt við (mL)`, tickInterval: 10 }}
         yAxis={{ min: 0, max: 14, label: 'pH', tickInterval: 2 }}
         markers={[marker]}
-        horizontalLines={[
-          {
-            y: 7,
-            color: '#94a3b8',
-            lineDash: [5, 5],
-            label: 'pH 7',
-            labelPosition: 'right',
-          },
-        ]}
+        horizontalLines={
+          onSeven
+            ? []
+            : [
+                {
+                  y: 7,
+                  color: '#94a3b8',
+                  lineDash: [5, 5],
+                  label: 'pH 7',
+                  labelPosition: 'right',
+                },
+              ]
+        }
         ariaLabel="Títrunarferill"
       />
     </div>
@@ -533,7 +534,7 @@ function MiniCurve({ curveType }: { curveType: string }) {
     <svg viewBox="0 0 100 70" aria-hidden="true" className="w-full max-w-[9rem]">
       <path d="M 6 4 L 6 66 L 96 66" fill="none" stroke="#94a3b8" strokeWidth={1} />
       <line x1={6} x2={96} y1={35} y2={35} stroke="#cbd5e1" strokeDasharray="3 3" />
-      <path d={path} fill="none" stroke="#3b82f6" strokeWidth={2} strokeLinejoin="round" />
+      <path d={path} fill="none" stroke={CURVE} strokeWidth={2} strokeLinejoin="round" />
     </svg>
   );
 }

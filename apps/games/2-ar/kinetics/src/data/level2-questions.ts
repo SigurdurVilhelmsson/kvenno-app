@@ -10,6 +10,12 @@ export interface RateLawChallenge {
   title: string;
   description: string;
   equation: string;
+  /**
+   * What the table's two concentrations are of, the second `null` where there is only one. The
+   * columns, the rows of buttons and the rate law are written with these. They said [A] and [B]
+   * for every reaction until 2026-12-26, and only the hint told that A was BrO₃⁻.
+   */
+  substances: readonly [string, string | null];
   data: ExperimentData[];
   correctOrderA: number;
   correctOrderB: number;
@@ -55,6 +61,7 @@ export const challenges: RateLawChallenge[] = [
   {
     id: 1,
     title: 'Einföld hvörf',
+    substances: ['A', 'B'],
     description:
       'Finndu stig efnahvarfsins með tilliti til A og B með því að bera saman tilraunir.',
     equation: 'A + B → myndefni',
@@ -68,13 +75,15 @@ export const challenges: RateLawChallenge[] = [
     rateConstantUnit: 'M⁻²s⁻¹',
     hint: 'Berðu saman tilraunir þar sem aðeins einn styrkur breytist',
     explanation:
-      'Tilraun 1→2: [A] tvöfaldast, hraðinn tvöfaldast → 1. stig í A. Tilraun 1→3: [B] tvöfaldast, hraðinn fjórfaldast → 2. stig í B.',
+      'Tilraunir 1 og 2: [A] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [B] tvöfaldast og hraðinn fjórfaldast, svo stigið er 2.',
   },
   {
     id: 2,
     title: 'Mettað ensím',
-    description: 'Ensímhvarf þar sem ensímið er mettað. Finndu stig efnahvarfsins.',
-    equation: 'S → P (ensímhvörf)',
+    substances: ['S', null],
+    description:
+      'Ensím breytir hvarfefninu S í myndefnið P. Ensímið er mettað: hver einasta ensímsameind er þegar upptekin. Finndu stig efnahvarfsins með tilliti til S.',
+    equation: 'S → P',
     data: [
       { experiment: 1, concentrationA: 0.5, concentrationB: 0, initialRate: 0.02 },
       { experiment: 2, concentrationA: 1.0, concentrationB: 0, initialRate: 0.02 },
@@ -82,15 +91,16 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 0,
     correctOrderB: 0,
-    rateConstantUnit: 'M·s⁻¹',
+    rateConstantUnit: 'M/s',
     hint: 'Ef hraðinn breytist ekki þegar styrkur breytist, hvert er stigið?',
     explanation:
-      'Styrkur tvöfaldast en hraðinn helst sá sami → 0. stigs hvörf, svo hraði = k = 0,020 M·s⁻¹ (eining: styrkur/tími fyrir 0. stigs hvörf). Þegar ensím eru mettuð virka hvörf oft á 0. stigi.',
+      '[S] tvöfaldast en hraðinn helst sá sami, svo hvarfið er 0. stigs og hraðinn er alltaf k = 0,020 M/s. Meira S flýtir ekki fyrir þegar allar ensímsameindirnar eru uppteknar.',
   },
   {
     id: 3,
     title: 'Niðurbrot NO₂',
-    description: 'Finndu hraðalögmálið fyrir þetta hvarf.',
+    substances: ['NO₂', null],
+    description: 'Finndu stig efnahvarfsins með tilliti til NO₂.',
     equation: '2NO₂ → 2NO + O₂',
     data: [
       { experiment: 1, concentrationA: 0.01, concentrationB: 0, initialRate: 0.001 },
@@ -100,14 +110,16 @@ export const challenges: RateLawChallenge[] = [
     correctOrderA: 2,
     correctOrderB: 0,
     rateConstantUnit: 'M⁻¹s⁻¹',
-    hint: 'Hvað gerist við hraðann þegar styrkur tvöfaldast? Þrefaldast?',
+    hint: 'Hvað verður um hraðann þegar styrkurinn tvöfaldast? En þegar hann þrefaldast?',
     explanation:
-      'Tilraun 1→2: [NO₂] tvöfaldast (×2), hraðinn fjórfaldast (×4 = 2²) → 2. stigs. k = hraði/[A]² = 0,001/0,01² = 10 M⁻¹s⁻¹.',
+      'Tilraunir 1 og 2: [NO₂] tvöfaldast og hraðinn fjórfaldast, 2² = 4, svo hvarfið er 2. stigs. k = hraði/[NO₂]² = 0,001/0,01² = 10 M⁻¹s⁻¹.',
   },
   {
     id: 4,
     title: 'Tvö hvarfefni',
-    description: 'Greindu stig efnahvarfsins með tilliti til bæði BrO₃⁻ og Br⁻.',
+    substances: ['BrO₃⁻', 'Br⁻'],
+    description:
+      'Finndu stig efnahvarfsins með tilliti til BrO₃⁻ og Br⁻. [H⁺] er sá sami í öllum tilraununum.',
     equation: 'BrO₃⁻ + 5Br⁻ + 6H⁺ → 3Br₂ + 3H₂O',
     data: [
       { experiment: 1, concentrationA: 0.1, concentrationB: 0.1, initialRate: 0.8 },
@@ -117,14 +129,16 @@ export const challenges: RateLawChallenge[] = [
     correctOrderA: 1,
     correctOrderB: 1,
     rateConstantUnit: 'M⁻¹s⁻¹',
-    hint: 'A = BrO₃⁻, B = Br⁻. [H⁺] er sá sami í öllum tilraununum.',
+    hint: 'Í tilraunum 1 og 3 þrefaldast [Br⁻]. Hve margfaldast hraðinn þá?',
     explanation:
-      'Tilraun 1→2: [A] tvöfaldast → hraðinn tvöfaldast → 1. stig í A. Tilraun 1→3: [B] þrefaldast → hraðinn þrefaldast → 1. stig í B. Hvarfið er líka 2. stigs í H⁺: hraði = k[BrO₃⁻][Br⁻][H⁺]². Hér er [H⁺] sá sami í öllum tilraunum, svo hraðafastinn sem reiknast úr töflunni er k[H⁺]², ekki k sjálfur.',
+      'Tilraunir 1 og 2: [BrO₃⁻] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [Br⁻] þrefaldast og hraðinn þrefaldast, svo stigið er 1. Hvarfið er líka 2. stigs með tilliti til H⁺, en [H⁺] breytist ekki hér, svo gildið sem reiknast úr töflunni er k[H⁺]², ekki k sjálfur.',
   },
   {
     id: 5,
-    title: 'Flóknari tilfelli',
-    description: 'Ákvarðaðu heildarstig efnahvarfsins.',
+    title: 'Heildarstig',
+    substances: ['H₂', 'NO'],
+    description:
+      'Finndu stig efnahvarfsins með tilliti til H₂ og NO. Heildarstig hvarfsins er summa þeirra.',
     equation: '2H₂ + 2NO → N₂ + 2H₂O',
     data: [
       { experiment: 1, concentrationA: 0.1, concentrationB: 0.1, initialRate: 0.005 },
@@ -134,14 +148,15 @@ export const challenges: RateLawChallenge[] = [
     correctOrderA: 1,
     correctOrderB: 2,
     rateConstantUnit: 'M⁻²s⁻¹',
-    hint: 'A = H₂, B = NO. Heildarstig = m + n',
+    hint: 'Finndu tvær tilraunir þar sem aðeins [H₂] breytist og aðrar tvær þar sem aðeins [NO] breytist.',
     explanation:
-      '1. stig með tilliti til H₂ og 2. stig með tilliti til NO. Heildarstig = 1 + 2 = 3, svo hvörfin eru 3. stigs.',
+      'Tilraunir 1 og 2: [H₂] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [NO] tvöfaldast og hraðinn fjórfaldast, svo stigið er 2. Heildarstigið er 1 + 2 = 3.',
   },
   {
     id: 6,
     title: 'Reikna k',
-    description: 'Þú veist nú stig efnahvarfsins. Reiknaðu hraðafastann k.',
+    substances: ['A', 'B'],
+    description: 'Finndu fyrst stigin og reiknaðu svo hraðafastann k.',
     equation: 'A + 2B → C',
     data: [
       { experiment: 1, concentrationA: 0.5, concentrationB: 0.5, initialRate: 0.25 },
@@ -152,8 +167,8 @@ export const challenges: RateLawChallenge[] = [
     correctOrderB: 2,
     rateConstantUnit: 'M⁻²s⁻¹',
     asksForRateConstant: true,
-    hint: 'k = hraði / ([A]^m × [B]^n)',
+    hint: 'k = hraði/([A]^m[B]^n). Settu inn tölurnar úr einni tilraun.',
     explanation:
-      'hraði = k[A][B]². Notum tilraun 1: k = 0,250 / (0,50 × 0,50²) = 0,250 / 0,125 = 2,0 M⁻²s⁻¹.',
+      'hraði = k[A][B]². Úr tilraun 1: k = 0,250/(0,50 × 0,50²) = 0,250/0,125 = 2,0 M⁻²s⁻¹.',
   },
 ];

@@ -34,6 +34,9 @@ export function SuccessiveBars({
     (jump ? ` Stóra stökkið kemur á eftir ${after}. rafeindinni.` : '');
   return (
     <figure className="mx-auto w-full max-w-xs" data-successive-bars data-jump={jump || undefined}>
+      <p aria-hidden="true" className="mb-1 text-center text-xs text-warm-600">
+        {name}: {energies.length} fyrstu jónunarorkurnar (kJ/mól)
+      </p>
       <svg viewBox="0 0 320 160" className="h-auto w-full" role="img" aria-label={said}>
         <line x1={left} y1={base} x2={left + width} y2={base} stroke="#d6d3d1" strokeWidth="1.5" />
         {energies.map((value, i) => {
@@ -78,9 +81,11 @@ export function SuccessiveBars({
           />
         )}
       </svg>
-      <figcaption className="mt-1 text-center text-xs text-warm-600">
-        {name}: jónunarorka (kJ/mól) fyrir hverja rafeind í röð
-      </figcaption>
+      {jump && (
+        <figcaption className="mt-1 text-center text-xs text-warm-600">
+          Stökkið kemur við brotnu línuna.
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -131,6 +136,9 @@ export function EnergyDots({
     ' kJ/mól.';
   return (
     <figure className="mx-auto w-full max-w-sm lg:max-w-xs" data-energy-dots>
+      <figcaption className="mb-1 text-center text-xs text-warm-600">
+        Fyrsta jónunarorka (kJ/mól)
+      </figcaption>
       <svg viewBox="0 0 320 130" className="h-auto w-full" role="img" aria-label={said}>
         <line x1="6" y1={base} x2="314" y2={base} stroke="#d6d3d1" strokeWidth="1.5" />
         {groups.map((_, g) => (
@@ -176,9 +184,6 @@ export function EnergyDots({
           );
         })}
       </svg>
-      <figcaption className="mt-1 text-center text-xs text-warm-600">
-        Fyrsta jónunarorka (kJ/mól)
-      </figcaption>
     </figure>
   );
 }

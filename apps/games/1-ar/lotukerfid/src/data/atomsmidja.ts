@@ -104,6 +104,13 @@ export function drawingLabel(atom: Atom, shells: number[]): string {
   return shells.length > 0 ? `${counts} Rafeindir á hvolfum: ${shells.join(', ')}.` : counts;
 }
 
+/** What the marks in the drawing are, beside each. */
+export const KEY_LABELS: Record<Particle, string> = {
+  protons: 'róteind',
+  neutrons: 'nifteind',
+  electrons: 'rafeind',
+};
+
 export const MODEL_NOTE = 'Myndin er einfölduð: kjarninn er í raun miklu minni.';
 
 export const TABLE_HEADING = 'Fyrstu 20 frumefnin';
@@ -181,7 +188,8 @@ export const WORKSHOP = {
   heading: 'Nú smíðar þú',
   body: 'Bættu við eða taktu burt og finndu allt fernt á listanum.',
   listHeading: 'Finndu',
-  start: 'Smiðjan byrjar á {kolefni-12}.',
+  /** Said of the atom the workshop starts from, and again whenever the student is back at it. */
+  start: 'Þetta er {kolefni-12}, skrifað {¹²C}. Talan framan við táknið er massatalan.',
   found: [
     'Róteindirnar segja hvert frumefnið er. Nifteindirnar breyta aðeins massatölunni og rafeindirnar aðeins hleðslunni.',
     'Smiðjan leyfir hvaða samsetningu sem er, en í náttúrunni eru fæstar þeirra stöðugar.',
@@ -192,7 +200,7 @@ export interface Find {
   id: string;
   label: string;
   met: (atom: Atom) => boolean;
-  /** Said when the student's atom first meets it, with that atom's own numbers. */
+  /** Said of an atom that meets it, with that atom's own numbers. */
   said: (atom: Atom) => string;
 }
 
@@ -340,8 +348,8 @@ const SLIPS: Record<Ask, (made: Atom) => string> = {
 export const slipText = (ask: Ask, made: Atom): string =>
   `Þú smíðaðir {${atomSymbol(made)}}. ${SLIPS[ask](made)}`;
 
-export const answerText = ({ ordered }: Order): string =>
-  `Atómið hefur {${countOf('protons', ordered.protons)}}, {${countOf('neutrons', ordered.neutrons)}} og {${countOf('electrons', ordered.electrons)}}.`;
+export const answerText = ({ ordered }: Order, made: Atom): string =>
+  `Þú smíðaðir {${atomSymbol(made)}}. Rétt svar: {${countOf('protons', ordered.protons)}}, {${countOf('neutrons', ordered.neutrons)}} og {${countOf('electrons', ordered.electrons)}}.`;
 
 /** The three numbers of the finished atom, each worked out from the counts. */
 export function workedText({ ordered }: Order): string {
@@ -358,7 +366,8 @@ export const HINT = [
 ];
 
 export const PRACTICE = {
-  start: (order: Order) => `Þú byrjar með {${atomSymbol(order.start)}}.`,
+  start: ({ start }: Order) =>
+    `Í byrjun er þetta {${nameInSentence(elementOf(start))}-${massNumberOf(start)}}, {${atomSymbol(start)}}.`,
   closing:
     'Fyrst róteindirnar, þá er frumefnið komið. Nifteindirnar fylla upp í massatöluna og rafeindirnar ráða hleðslunni.',
 };

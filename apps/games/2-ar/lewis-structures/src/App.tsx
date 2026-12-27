@@ -198,7 +198,7 @@ function App() {
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
-            Lærðu að teikna rafeindasamsetningu sameinda
+            Lewis-formúla sýnir tengin í sameind og rafeindirnar sem taka ekki þátt í þeim
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -274,8 +274,9 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju Lewis-formúlur?</h2>
             <p className="text-sm text-amber-700">
-              Lewis-formúlur sýna hvernig rafeindir tengjast milli atóma — lykillinn að lyfjahönnun,
-              efnafræðilegri hvarfgirni og skilningi á hvernig efni hegða sér.
+              Af Lewis-formúlu má sjá hvernig atómin í sameind tengjast og hvar stöku pörin eru. Af
+              því ræðst lögun sameindarinnar og hvernig hún hvarfast við önnur efni, til dæmis
+              hvernig lyf binst við prótein.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

@@ -201,6 +201,6 @@ describe('galvanic-cell labels on a narrow screen', () => {
     expect(svg.getAttribute('class')).toContain('w-full');
     expect(svg.getAttribute('class')).toContain('h-auto');
     expect(svg.style.maxWidth).toBe('400px');
-    expect(svg.getAttribute('viewBox')).toBe('0 0 400 250');
+    expect(svg.getAttribute('viewBox')).toBe('0 -20 400 270');
   });
 });

@@ -130,6 +130,9 @@ function NaermyndScenes({
   const [playing, setPlaying] = useState(false);
   const [replay, setReplay] = useState(0);
   const [drip, setDrip] = useState(false);
+  // Counts the jumps to another place in the titration, where no particle has reacted. Each
+  // draws the flask anew: otherwise every particle that turned back would glow as if it had.
+  const [jumps, setJumps] = useState(0);
   const [still] = useState(prefersReducedMotion);
   const fromRef = useRef(0);
   const volumeRef = useRef(0);
@@ -176,6 +179,13 @@ function NaermyndScenes({
     return () => cancelAnimationFrame(raf);
   }, [stepIndex, replay, step, still]);
 
+  /** Straight to another place in the titration, with the flask drawn anew. */
+  const jumpTo = (v: number) => {
+    if (v === volumeRef.current) return;
+    setVolume(v);
+    setJumps((n) => n + 1);
+  };
+
   const goTo = (index: number) => {
     const next = Math.max(0, Math.min(TOTAL - 1, index));
     // A scene plays from the one before it only when stepped to in order;
@@ -186,6 +196,7 @@ function NaermyndScenes({
       if (next === stepIndex + 1 && target.drip && volumeRef.current > target.volume) {
         fromRef.current = target.volume;
       }
+      jumpTo(fromRef.current);
     }
     setStepIndex(next);
   };
@@ -195,7 +206,7 @@ function NaermyndScenes({
     const prev = stepIndex > 0 ? STEPS[stepIndex - 1].volume : 0;
     fromRef.current = prev;
     setDrip(false);
-    setVolume(prev);
+    jumpTo(prev);
     setReplay((r) => r + 1);
   };
 
@@ -271,7 +282,7 @@ function NaermyndScenes({
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {step?.dissolve && (
         <div className="rounded-xl border border-warm-200 p-2 sm:col-start-2 sm:row-start-1 sm:[&>svg]:max-w-xs">
-          <div className="text-sm font-semibold text-warm-700 mb-1">Í búrettunni</div>
+          <div className="text-sm font-semibold text-warm-700 mb-1">Þegar NaOH leysist í vatni</div>
           <NaOHDissolve still={still} />
         </div>
       )}
@@ -286,6 +297,7 @@ function NaermyndScenes({
           Lausnin í keiluflöskunni, stækkuð
         </div>
         <ParticleBeaker
+          key={jumps}
           counts={counts}
           fill={(V_ACID + volume) / (V_ACID + V_MAX)}
           drip={drip}
@@ -307,14 +319,22 @@ function NaermyndScenes({
             {formatDecimal(volume, 2)} mL NaOH
           </span>
         </div>
-        {/* From a tablet up the curve takes the height the flask gives the row (less
-            the dissolving, where it shows): drawn out of the flow, it adds none. */}
-        <div className="sm:relative sm:flex-1 sm:min-h-28">
-          <ProgressCurve
-            volume={volume}
-            className="w-full h-auto sm:absolute sm:inset-0 sm:h-full"
-          />
-        </div>
+        {step?.dissolve ? (
+          // Nothing has left the burette, so the curve is the one point it was in the scene
+          // before. Drawn in what the dissolving leaves of the row, no number on it could be read.
+          <p className="text-sm text-warm-700">
+            Ekkert NaOH er komið í flöskuna, svo ferillinn er enn á byrjunarstað.
+          </p>
+        ) : (
+          // From a tablet up the curve takes the height the flask gives the row: drawn out of
+          // the flow, it adds none.
+          <div className="sm:relative sm:flex-1 sm:min-h-28">
+            <ProgressCurve
+              volume={volume}
+              className="w-full h-auto sm:absolute sm:inset-0 sm:h-full"
+            />
+          </div>
+        )}
         <div
           className="mt-auto pt-1 text-center text-3xl font-bold text-warm-800 phone:text-2xl"
           aria-live="polite"
@@ -506,7 +526,7 @@ function NaermyndScenes({
               {heading}
               {stepIndex === EXPLORE && (
                 <div className="mb-3">
-                  <ExploreControls volume={volume} onChange={setVolume} />
+                  <ExploreControls volume={volume} onSlide={setVolume} onJump={jumpTo} />
                 </div>
               )}
               <div className="space-y-3 text-warm-800 leading-relaxed mb-4">{text}</div>
@@ -533,7 +553,9 @@ function NaermyndScenes({
               </ul>
               <p className="text-xs text-warm-500">{scaleNote}</p>
 
-              {stepIndex === EXPLORE && <ExploreControls volume={volume} onChange={setVolume} />}
+              {stepIndex === EXPLORE && (
+                <ExploreControls volume={volume} onSlide={setVolume} onJump={jumpTo} />
+              )}
             </div>
 
             {stepRow}
@@ -574,7 +596,15 @@ function NaermyndScenes({
   );
 }
 
-function ExploreControls({ volume, onChange }: { volume: number; onChange: (v: number) => void }) {
+function ExploreControls({
+  volume,
+  onSlide,
+  onJump,
+}: {
+  volume: number;
+  onSlide: (v: number) => void;
+  onJump: (v: number) => void;
+}) {
   return (
     <div className="rounded-xl border-2 border-warm-200 bg-warm-50 p-3">
       <label htmlFor="naermynd-volume" className="block text-sm font-semibold text-warm-900 mb-2">
@@ -587,7 +617,7 @@ function ExploreControls({ volume, onChange }: { volume: number; onChange: (v: n
         max={V_MAX}
         step={0.25}
         value={volume}
-        onChange={(e) => onChange(Number(e.target.value))}
+        onChange={(e) => onSlide(Number(e.target.value))}
         aria-valuetext={`${formatDecimal(volume, 2)} mL, pH ${formatDecimal(pHAt(volume), 2)}`}
         className="w-full accent-warm-700 pointer-coarse:h-11"
       />
@@ -600,7 +630,7 @@ function ExploreControls({ volume, onChange }: { volume: number; onChange: (v: n
           <button
             key={label}
             type="button"
-            onClick={() => onChange(v)}
+            onClick={() => onJump(v)}
             className="text-sm px-3 py-1.5 rounded-lg border border-warm-300 bg-white text-warm-800 hover:bg-warm-100 pointer-coarse:min-h-11"
           >
             {label}
@@ -631,13 +661,13 @@ function ExploreText({ volume }: { volume: number }) {
         </p>
         {c.HA > 0 && c.A > 0 && (
           <p>
-            pH ≈ pK<sub>a</sub> + log({c.A}/{c.HA}) = {formatDecimal(PKA, 2)} + log({c.A}/{c.HA}) ={' '}
-            {formatDecimal(hhPH(volume), 2)}
+            pH ≈ pK<sub>a</sub> + log({c.A} ÷ {c.HA}) = {formatDecimal(PKA, 2)} + log({c.A} ÷ {c.HA}
+            ) = {formatDecimal(hhPH(volume), 2)}
           </p>
         )}
         <p className="text-sm text-warm-600">
-          Henderson-Hasselbalch reiknar hér með ögnum, sem eru námundaðar; pH-mælirinn notar
-          nákvæman mólfjölda.
+          Hér er Henderson-Hasselbalch-jafnan reiknuð með fjölda agna, sem er námundaður. Undir
+          ferlinum stendur pH reiknað með nákvæmum mólfjölda.
         </p>
       </>
     );

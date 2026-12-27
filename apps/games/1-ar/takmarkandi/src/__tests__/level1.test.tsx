@@ -91,7 +91,7 @@ describe('a question', () => {
     expect(verdictText()).toContain(
       `${right.formula}: ${right.count} ÷ ${right.coeff} = ${right.count / right.coeff} skipti.`
     );
-    expect(verdictText()).toContain(`${[left, right][side].formula} eyðist fyrst.`);
+    expect(verdictText()).toContain(`${[left, right][side].formula} klárast fyrst.`);
   });
 
   it('a wrong pick gets the answer at once and no second try', () => {

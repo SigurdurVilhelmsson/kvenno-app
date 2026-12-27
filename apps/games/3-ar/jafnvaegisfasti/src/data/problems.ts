@@ -46,46 +46,45 @@ export const EXPRESSION_PROBLEMS: ExpressionProblem[] = [
     id: 'ozon',
     reaction: reactionBy('ozon'),
     difficulty: 'ledd',
-    point: 'Stuðlarnir verða veldisvísar. Ekkert annað gerist hér.',
+    point: 'Stuðlarnir 3 og 2 verða veldisvísar.',
   },
   {
     id: 'ammoniak',
     reaction: reactionBy('ammoniak'),
     difficulty: 'ledd',
-    point: 'Tvö hvarfefni, svo nefnarinn er margfeldi — ekki summa.',
+    point: 'Hvarfefnin eru tvö, svo nefnarinn er margfeldi en ekki summa.',
   },
   {
     id: 'ammoniakbruni',
     reaction: reactionBy('ammoniakbruni'),
     difficulty: 'mid',
-    point: 'Fjögur efni og stórir stuðlar. Sama regla, meiri bókhald.',
+    point: 'Efnin eru fjögur og stuðlarnir stærri, en reglan er sú sama.',
   },
   {
     id: 'kalksteinn',
     reaction: reactionBy('kalksteinn'),
     difficulty: 'thung',
-    point:
-      'Bæði föstu efnin detta út. Eftir stendur einn liður í nefnaranum og talan 1 í teljaranum.',
+    point: 'Bæði föstu efnin detta út. Eftir stendur styrkur CO₂ í nefnara og talan 1 í teljara.',
   },
   {
     id: 'kolefnistvisulfid-fast',
     reaction: reactionBy('kolefnistvisulfid-fast'),
     difficulty: 'thung',
-    point: 'Kolefnið er fast efni og dettur út; brennisteinsgufan er gas og situr eftir.',
+    point: 'Kolefnið er fast efni og dettur út. Brennisteinninn er gas og er með.',
   },
   {
     id: 'brom',
     reaction: reactionBy('brom'),
     difficulty: 'thung',
     point:
-      'Sama efnið beggja vegna, í sitt hvorum fasa. Vökvinn dettur út og K er einfaldlega styrkur gufunnar — skrifað sem Kp er það gufunarþrýstingurinn.',
+      'Sama efnið er beggja vegna, sem vökvi og sem gas. Vökvinn dettur út, svo K er styrkur gassins. Skrifað með þrýstingi er það gufunarþrýstingurinn.',
   },
   {
     id: 'blyklorid',
     reaction: reactionBy('blyklorid'),
     difficulty: 'thung',
     point:
-      'Saltið er fast og dettur út, svo K er margfeldi jónastyrkjanna — þetta er leysnimargfeldið úr Leysnijafnvægi, komið úr hinni áttinni.',
+      'Saltið er fast og dettur út, svo K er margfeldi jónastyrkjanna. Fyrir torleyst sölt heitir það leysnimargfeldi, og um það er leikurinn Leysnijafnvægi.',
   },
 ];
 
@@ -115,38 +114,40 @@ const DIRECTION_ORDER: {
     reactionId: 'vatnsgas',
     difficulty: 'ledd',
     amounts: { CO: 0.02, 'H₂O': 0.02, 'CO₂': 0.004, 'H₂': 0.004 },
-    context: 'Tilraun 1 úr kennslubókinni.',
+    context: 'Q er minna en K: of lítið er af myndefnum, svo meira myndast af þeim.',
   },
   {
     reactionId: 'vatnsgas',
     difficulty: 'ledd',
     amounts: { CO: 0.011, 'H₂O': 0.0011, 'CO₂': 0.037, 'H₂': 0.046 },
-    context: 'Tilraun 2 — hér er mun meira af myndefnum til staðar í upphafi.',
+    context: 'Q er miklu stærra en K: of mikið er af myndefnum, svo þau hvarfast til baka.',
   },
   {
     reactionId: 'vatnsgas',
     difficulty: 'mid',
     amounts: { CO: 0.0094, 'H₂O': 0.0025, 'CO₂': 0.0015, 'H₂': 0.0076 },
-    context: 'Tilraun 3 — hér dugar ekki að horfa á tölurnar, það verður að reikna Q.',
+    context:
+      'Áttin sést ekki á styrkjunum einum, það verður að reikna Q. Það er aðeins minna en K.',
   },
   {
     reactionId: 'no2-n2o4',
     difficulty: 'ledd',
     amounts: { 'NO₂': 0.1, 'N₂O₄': 0 },
     context:
-      'Ekkert myndefni enn. Q er núll, sem er minna en hvaða K sem er — svo hvarfið hlýtur að ganga áfram.',
+      'Ekkert myndefni er í blöndunni, svo Q er núll. Það er minna en hvaða K sem er, svo hvarfið hlýtur að ganga áfram.',
   },
   {
     reactionId: 'ammoniak',
     difficulty: 'mid',
     amounts: { 'N₂': 0.5, 'H₂': 0.5, 'NH₃': 0.5 },
-    context: 'Jafnir styrkir. Stuðullinn 3 á vetninu ræður úrslitum, ekki magnið.',
+    context:
+      'Styrkirnir eru allir jafnir, en Q er samt ekki 1: stuðlarnir verða veldisvísar, og [H₂] fer í þriðja veldi. Q er stærra en K.',
   },
   {
     reactionId: 'vetnisjodid',
     difficulty: 'mid',
     amounts: { 'H₂': 0.1, 'I₂': 0.1, HI: 2.0 },
-    context: 'Mikið af vetnisjoðíði fyrir. K er 50, en Q er hærra.',
+    context: 'Mikið er af HI, og styrkur þess fer í annað veldi. Q er því stærra en K.',
   },
 ];
 
@@ -244,28 +245,28 @@ const ICE_ORDER: {
     difficulty: 'ledd',
     initial: { 'PCl₅': 1.0, 'PCl₃': 0, 'Cl₂': 0 },
     context:
-      'Kennslubókardæmið. Eitt hvarfefni, tvö myndefni, allir stuðlar 1 — svo algebran er annars stigs jafna og nálgunin er ekki nógu góð.',
+      'x stendur tvisvar í teljaranum, svo jafnan er annars stigs. K er ekki nógu lítið til að sleppa megi x.',
   },
   {
     reactionId: 'blasyra',
     difficulty: 'ledd',
     initial: { HCN: 0.15, 'H⁺': 0, 'CN⁻': 0 },
     context:
-      'Hér er K örsmátt, svo x er hverfandi á móti 0,15 og nálgunin heldur með miklum afgangi. Sama dæmi og Sýrufastinn leysir sem sýru — jafnvægisfasti og sýrufasti eru sama stærðin.',
+      'K er örsmátt, svo x er hverfandi á móti 0,15 M. HCN er veik sýra, og K fyrir klofnun sýru heitir sýrufasti. Um hann er leikurinn Sýrufastinn.',
   },
   {
     reactionId: 'nituroxid',
     difficulty: 'mid',
     initial: { 'N₂': 0.781, 'O₂': 0.21, NO: 0 },
     context:
-      'Loft við 2000 °C. Styrkirnir eru í sama hlutfalli og nitur og súrefni í andrúmsloftinu (raunverulegt loft við þennan hita er miklu þynnra), en jafnmörg mól gass eru hvorum megin, svo hlutfallið sem verður að NO er það sama. K er svo lítið að nituroxíðið verður hverfandi — sem er einmitt af hverju það myndast bara í vélum og eldingum.',
+      'Styrkirnir eru í sama hlutfalli og nitur og súrefni í andrúmsloftinu. K er svo lítið að aðeins örlítið myndast af NO, jafnvel við 2000 °C. Þess vegna myndast það helst þar sem mjög heitt er, eins og í bílvélum og eldingum.',
   },
   {
     reactionId: 'vetnisjodid',
     difficulty: 'mid',
     initial: { 'H₂': 1.0, 'I₂': 2.0, HI: 0 },
     context:
-      'Ójafnir upphafsstyrkir. Hér er K stórt, svo nálgunin fellur — og það er rétt niðurstaða, ekki villa.',
+      'K er stórt, svo x er stór hluti af upphafsstyrknum og ekki má sleppa því. Jafnan er annars stigs.',
   },
   // The one problem that runs backwards (mobile-pass decision 96 (b)). Every
   // other problem starts with no products, so Q = 0 and the direction step's
@@ -283,14 +284,15 @@ const ICE_ORDER: {
     reactionId: 'no2-n2o4',
     difficulty: 'thung',
     initial: { 'NO₂': 0.1, 'N₂O₄': 0 },
-    context: 'Stuðullinn 2 fer í veldisvísi, svo þetta er ekki línulegt í x.',
+    context:
+      'Stuðullinn 2 kemur tvisvar fyrir: breytingin er 2x, og hún fer í annað veldi í nefnaranum. Jafnan er annars stigs.',
   },
   {
     reactionId: 'ammoniak',
     difficulty: 'thung',
     initial: { 'N₂': 1.0, 'H₂': 3.0, 'NH₃': 0 },
     context:
-      'Haber-ferlið úr kjörhlutföllum. Algebran hér er fjórða stigs jafna — engin leið með blaði og penna, og samt nákvæmlega sama aðferð.',
+      'Blandan er í hlutföllunum 1 : 3, eins og í jöfnunni, svo nefnarinn verður 27 · (1 − x)⁴. Þá má taka kvaðratrót beggja vegna, og eftir stendur annars stigs jafna.',
   },
 ];
 
@@ -335,6 +337,8 @@ export interface PressureProblem {
   /** Partial pressures in atm. */
   initial: Amounts;
   context: string;
+  /** The equation in x is of the third degree, and nothing in it may be dropped. */
+  cubic?: true;
   /** Derived. */
   result: IceResult;
   initialTotal: number;
@@ -347,20 +351,20 @@ const PRESSURE_ORDER: {
   difficulty: Difficulty;
   initial: Amounts;
   context: string;
+  cubic?: true;
 }[] = [
   {
     reactionId: 'brennisteinsvetni',
     difficulty: 'ledd',
     initial: { 'H₂S': 0.824, 'H₂': 0, 'S₂': 0 },
     context:
-      'Kennslubókardæmið, og það er valið vegna þess að Kp er örsmátt: breytingin er hverfandi á móti 0,824 atm og 5 % reglan heldur með miklum afgangi. Sama nálgun og í styrkjum — ekkert nýtt nema einingin.',
+      'Kp er örsmátt, svo breytingin er lítil á móti 0,824 atm. Aðferðin er sú sama og með styrk, aðeins einingin er önnur.',
   },
   {
     reactionId: 'bromklorid',
     difficulty: 'mid',
     initial: { 'Cl₂': 0.6, 'Br₂': 0.9, BrCl: 0 },
-    context:
-      'Δn er núll hér, svo heildarþrýstingurinn hreyfist ekki hvað sem hvarfið gengur langt. Mælitækið segir ekkert — það er ekki bilað, það er bara ekkert að mæla.',
+    context: 'Kp er lítið en ekki nógu lítið til að sleppa megi x. Jafnan er annars stigs.',
   },
   {
     reactionId: 'ammoniumklorid',
@@ -369,14 +373,14 @@ const PRESSURE_ORDER: {
     // in K, gets no ICE row, and cannot move the answer — which a test checks.
     initial: { 'NH₄Cl': 1, 'NH₃': 0, HCl: 0 },
     context:
-      'Fasta saltið dettur út úr Kp, svo stæðan er bara margfeldi gasþrýstinganna tveggja — og jafnan gerir þá jafna, svo hvor um sig er kvaðratrótin af Kp.',
+      'Fasta saltið er ekki í Kp, svo stæðan er margfeldi hlutþrýstings NH₃ og HCl. Þeir eru jafnir, því jafnmikið myndast af báðum, svo hvor þeirra er kvaðratrótin af Kp.',
   },
   {
     reactionId: 'nituroxidklorid',
     difficulty: 'thung',
     initial: { NO: 1.0, 'Cl₂': 1.0, NOCl: 0 },
-    context:
-      'Stórt Kp, svo hvarfið gengur nánast til enda og nálgunin á ekkert erindi. Δn er −1, svo heildarþrýstingurinn fellur mælanlega meðan á því stendur.',
+    cubic: true,
+    context: 'Kp er stórt, svo nánast allt NO hvarfast og ekki má sleppa x.',
   },
 ];
 
@@ -420,6 +424,8 @@ export interface BeitaProblem {
   result: IceResult;
   /** `M` for concentrations, `atm` for partial pressures. */
   unit: 'M' | 'atm';
+  /** No pen-and-paper way to x: the step says that a calculator solves this one. */
+  cubic?: true;
   /** What the student is handed — `K` or `Kp`. */
   constantSymbol: 'K' | 'Kp';
   /** The expression, written in whichever of the two the problem uses. */
@@ -437,7 +443,8 @@ export const BEITA_PROBLEMS: BeitaProblem[] = [
     ...p,
     unit: 'M',
     constantSymbol: 'K',
-    expression: kcExpression(p.reaction),
+    // Named as the line under it names its value: `K = 0,0211`, not `Kc` over `K`.
+    expression: kcExpression(p.reaction).replace('Kc', 'K'),
     totals: null,
   })),
   ...PRESSURE_PROBLEMS.map((p): BeitaProblem => {
@@ -451,6 +458,7 @@ export const BEITA_PROBLEMS: BeitaProblem[] = [
       difficulty: p.difficulty,
       initial: p.initial,
       context: p.context,
+      cubic: p.cubic,
       result: p.result,
       unit: 'atm',
       constantSymbol: 'Kp',

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ActionButton,
   FeedbackPanel,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
@@ -16,7 +17,10 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
+import { EnergyLadder } from './EnergyLadder';
+import { SubshellBoxes } from './SvigrumViews';
 import { configPuzzles, normalizeConfig } from '../data/electron-configs';
+import type { Occupancy } from '../engine/svigrum';
 import { hundFilling, rafeindir, readSubshells } from '../utils/electrons';
 import { configSlip, unreadableConfig } from '../utils/slips';
 
@@ -27,6 +31,37 @@ interface Level2Props {
   /** Called once, when the result opens, with the run's count. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
+}
+
+/** The order the subshells fill in, as far as the level's elements and the next two rows go. */
+const AUFBAU = '1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p → 5s → 4d → 5p';
+
+/**
+ * The page's worked example. The level never asks for fluorine, so nothing here is an answer
+ * (`example-not-an-answer.test.tsx`).
+ */
+const EXAMPLE = [
+  { subshell: '1s', electrons: 2 },
+  { subshell: '2s', electrons: 2 },
+  { subshell: '2p', electrons: 5 },
+];
+
+const ORBITALS: Record<string, number> = { s: 1, p: 3, d: 5 };
+
+/** Subshells side by side with their electrons in them, filled by Hund's rule. */
+function OrbitalRow({ subshells }: { subshells: { subshell: string; electrons: number }[] }) {
+  return (
+    <div className="flex flex-wrap items-end justify-center gap-x-3 gap-y-2">
+      {subshells.map(({ subshell, electrons }) => (
+        <SubshellBoxes
+          key={subshell}
+          small
+          label={subshell}
+          boxes={hundFilling(electrons, ORBITALS[subshell[1]]) as Occupancy[]}
+        />
+      ))}
+    </div>
+  );
 }
 
 const PAGE =
@@ -139,46 +174,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     return [`Rétt svar: ${puzzle.correctConfig}`, slip, puzzle.explanation_is].join('\n');
   };
 
-  // Orbital box diagram
-  const renderOrbitalDiagram = () => {
-    return (
-      <div className="flex flex-wrap gap-4 justify-center items-end phone:gap-x-3 phone:gap-y-2">
-        {puzzle.orbitalOrder.map((orbital, idx) => {
-          const count = puzzle.electronCounts[idx];
-          const maxE = puzzle.maxElectrons[idx];
-          const numBoxes = maxE <= 2 ? 1 : maxE / 2;
-
-          return (
-            <div key={orbital} className="text-center">
-              <div className="flex gap-0.5 justify-center mb-1">
-                {/* Hund's rule, which this level teaches: one electron in every
-                    orbital before any pairs. Filling box by box drew carbon's 2p²
-                    as one pair and two empty boxes. */}
-                {hundFilling(count, numBoxes).map((electronsInBox, boxIdx) => {
-                  const boxClass =
-                    electronsInBox === 2
-                      ? 'orbital-box filled'
-                      : electronsInBox === 1
-                        ? 'orbital-box half-filled'
-                        : 'orbital-box empty';
-
-                  return (
-                    <div key={boxIdx} className={boxClass}>
-                      {electronsInBox >= 1 && <span className="text-blue-600 text-sm">↑</span>}
-                      {electronsInBox >= 2 && <span className="text-red-600 text-sm">↓</span>}
-                      {electronsInBox === 0 && <span className="text-gray-300 text-sm">_</span>}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="text-xs font-mono text-warm-600">{orbital}</div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
   // --- Teaching page ---
   if (showIntro) {
     return (
@@ -186,76 +181,54 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={LEVEL2_TITLE} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">Hvernig fylla á í svigrúm?</h2>
+            <h2 className="text-xl font-bold text-warm-800">Í hvaða röð fyllast svigrúmin?</h2>
             <p className="text-warm-700">
-              Rafeindir fylla svigrúm í ákveðinni röð — frá lægstu orku til hæstu. Þetta kallast{' '}
-              <strong>Aufbau-reglan</strong>.
+              Rafeindir fara fyrst þangað sem orkan er lægst. Undirhvolfin fyllast því neðan frá, og
+              1s er neðst. Þetta er <strong>Aufbau-reglan</strong>. Nafnið er þýskt og merkir
+              uppbygging.
             </p>
+            <EnergyLadder />
+            <p className="text-center font-mono text-sm font-semibold text-warm-800">{AUFBAU}</p>
 
-            <div className="bg-blue-50 p-4 rounded-lg">
-              <h3 className="font-bold text-blue-800 mb-2">Aufbau-röðin</h3>
-              <p className="font-mono text-sm text-blue-700 text-center">
-                1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p → 5s → ...
-              </p>
-              <p className="text-xs text-blue-600 mt-2 text-center">
-                Athugið: 4s fyllist FYRIR 3d (lægri orka)
-              </p>
-            </div>
+            <InfoBox kind="watch">
+              4s fyllist á undan 3d, þótt 4s sé í fjórða hvolfi og 3d í því þriðja. Fjórða hvolf nær
+              lengra út, en rafeind í 4s er samt oftar alveg upp við kjarnann en rafeind í 3d.
+              Kjarninn togar því meira í hana og orka hennar er lægri.
+            </InfoBox>
 
-            <div className="bg-indigo-50 p-4 rounded-lg">
-              <h3 className="font-bold text-indigo-800 mb-2">Orkuröðun — af hverju 4s &lt; 3d?</h3>
-              <div className="my-3 text-xs font-mono">
-                <div className="text-right text-indigo-700">
-                  <div>5s 5p 4d ────────────</div>
-                  <div className="mt-1">4p ────</div>
-                  <div className="mt-1">3d ───</div>
-                  <div className="mt-1">4s ──</div>
-                  <div className="mt-1">3s 3p ──</div>
-                  <div className="mt-1">2s 2p ─</div>
-                  <div className="mt-1">1s ─</div>
-                </div>
-                <p className="text-indigo-700 text-center mt-2">↑ hærri orka · neðst = lægri</p>
+            <InfoBox heading="Einsetulögmál Paulis" level={3}>
+              Í hverju svigrúmi rúmast mest tvær rafeindir, og þær hafa gagnstæðan spuna. Rafeind er
+              teiknuð sem ör, upp eða niður eftir spunanum: ↑↓. Á máli skammtatalna: engar tvær
+              rafeindir í sama atómi hafa allar fjórar tölurnar eins.
+            </InfoBox>
+
+            <InfoBox heading="Regla Hunds" level={3}>
+              <p>
+                Í undirhvolfi með mörg svigrúm fer fyrst ein rafeind í hvert þeirra. Þær parast ekki
+                fyrr en öll hafa fengið eina, því að rafeindir hrinda hver annarri frá sér.
+              </p>
+              <div className="mt-2 flex flex-wrap justify-center gap-x-8 gap-y-2">
+                <SubshellBoxes small label="2p" caption="Þrjár rafeindir" boxes={[1, 1, 1]} />
+                <SubshellBoxes small label="2p" caption="Fjórar rafeindir" boxes={[2, 1, 1]} />
               </div>
-              <p className="text-sm text-indigo-700">
-                3d-svigrúmið er <strong>minna ígengt</strong> og meira skýlt fyrir kjarnanum en
-                4s-svigrúmið. Því er 4s-orkan aðeins lægri — og rafeindir fylla það fyrst.
-              </p>
-            </div>
+            </InfoBox>
 
-            <div className="bg-purple-50 p-4 rounded-lg">
-              <h3 className="font-bold text-purple-800 mb-2">Einsetulögmál Paulis</h3>
-              <p className="text-sm text-purple-700">
-                Engar tvær rafeindir í sama atómi mega hafa allar fjórar skammtatölur eins — þar með
-                er ljóst að í hverju svigrúmi (sömu n, l, m<sub className="text-[0.875em]">l</sub>)
-                rúmast að hámarki <strong>tvær rafeindir</strong> með gagnstæðan spuna (m
-                <sub className="text-[0.875em]">s</sub> = +½ og −½).
+            <InfoBox heading="Dæmi: flúor (F)" level={3}>
+              <p className="mb-2">
+                Sætistala flúors er 9, svo atómið hefur 9 rafeindir. Tvær fylla 1s og tvær fylla 2s.
+                Þá eru fimm eftir, og þær fara í 2p.
               </p>
-            </div>
-
-            <div className="bg-teal-50 p-4 rounded-lg">
-              <h3 className="font-bold text-teal-800 mb-2">Dæmi: Súrefni (O, Z=8)</h3>
-              <div className="text-sm text-teal-700 font-mono space-y-1">
-                <p>1s² → 2 rafeindir (samtals 2 af 8)</p>
-                <p>2s² → 2 rafeindir (samtals 4 af 8)</p>
-                <p>2p⁴ → 4 rafeindir (samtals 8 af 8) ✓</p>
-              </div>
-              <p className="text-sm text-teal-700 mt-2">
-                Rafeindaskipan: <strong>1s² 2s² 2p⁴</strong>
+              <OrbitalRow subshells={EXAMPLE} />
+              <p className="mt-2">
+                Rafeindaskipanin er <strong className="whitespace-nowrap">1s² 2s² 2p⁵</strong>.
+                Hávísirinn, litla talan uppi, segir hve margar rafeindir eru í undirhvolfinu.
               </p>
-            </div>
+            </InfoBox>
 
-            <div className="bg-amber-50 p-4 rounded-lg">
-              <h3 className="font-bold text-amber-800 mb-2">Regla Hunds</h3>
-              <p className="text-sm text-amber-700">
-                Rafeindir dreifast fyrst einar (↑) í öll svigrúm undirhvolfs áður en þær byrja að
-                parast (↑↓). Þetta lágmarkar fráhrindingu.
-              </p>
-            </div>
-
-            <div className="bg-warm-50 p-3 rounded-lg text-sm text-warm-700">
-              <strong>Skrifaðu svona:</strong> 1s2 eða 1s² — bæði virka. Hafðu bil milli
-              undirhvolfa: 1s2 2s2 2p1 (bór)
-            </div>
+            <InfoBox heading="Skrifaðu svona" level={3}>
+              Skrifaðu 1s2 eða 1s², hvort tveggja gengur. Hafðu bil á milli undirhvolfa, til dæmis
+              1s2 2s2 2p1 fyrir bór.
+            </InfoBox>
           </div>
           <div className="flex">
             <ActionButton onClick={() => setShowIntro(false)}>Byrja</ActionButton>
@@ -295,7 +268,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 <div className="text-4xl font-bold text-teal-800 phone:text-3xl">
                   {puzzle.element}
                 </div>
-                <div className="text-sm text-teal-600">Z = {puzzle.atomicNumber}</div>
+                <div className="text-sm text-teal-600">Sætistala {puzzle.atomicNumber}</div>
               </div>
               <div className="text-left">
                 <div className="text-lg font-semibold text-warm-800">{puzzle.elementName_is}</div>
@@ -308,7 +281,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
           {/* Aufbau reminder */}
           <div className="bg-blue-50 p-3 rounded-lg mb-6 lg:mb-4 text-sm text-blue-800 phone:p-2 phone:mb-3">
-            <strong>Aufbau-röð:</strong> 1s → 2s → 2p → 3s → 3p → 4s → 3d → 4p → 5s → 4d → 5p
+            <strong>Aufbau-röð:</strong> {AUFBAU}
           </div>
 
           {/* Input. What was typed stays in the field for the second try. */}
@@ -340,7 +313,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               }}
             />
             <p className="text-xs text-warm-500 mt-1">
-              Notaðu tölustafi (1s2) eða hávísa (1s²) — bæði virka.
+              Notaðu tölustafi (1s2) eða hávísa (1s²), hvort tveggja gengur.
             </p>
           </div>
 
@@ -386,9 +359,14 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               {final && (
                 <div className="bg-warm-50 p-4 lg:p-3 rounded-xl mt-4 lg:mt-3 phone:p-3 phone:mt-3">
                   <h3 className="text-sm font-semibold text-warm-700 mb-3 lg:mb-2 text-center phone:mb-2">
-                    Svigrúmsmynd:
+                    Svigrúmsmynd
                   </h3>
-                  {renderOrbitalDiagram()}
+                  <OrbitalRow
+                    subshells={puzzle.orbitalOrder.map((subshell, i) => ({
+                      subshell,
+                      electrons: puzzle.electronCounts[i],
+                    }))}
+                  />
                 </div>
               )}
             </div>

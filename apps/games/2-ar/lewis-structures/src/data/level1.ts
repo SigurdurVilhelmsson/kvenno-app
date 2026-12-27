@@ -73,7 +73,7 @@ export const challenges: Level1Challenge[] = [
       topic: 'Gildisrafeindir tengjast flokksnúmeri frumefnisins í lotukerfinu.',
       strategy: 'Finndu kolefni (C) í lotukerfinu og athugaðu í hvaða flokki það er.',
       method:
-        'Kolefni er í flokki 14 (IV A). Fyrir frumefni í flokkum 13–18 (nema He): gildisrafeindir = flokksnúmer − 10.',
+        'Kolefni er í flokki 14. Í flokkum 13–18 (nema hjá He) eru gildisrafeindirnar flokksnúmerið mínus 10.',
       solution: 'C er í flokki 14: 14 − 10 = 4 gildisrafeindir.',
     },
     explanation:
@@ -89,12 +89,12 @@ export const challenges: Level1Challenge[] = [
     hints: {
       topic: 'Halógenar eru í flokki 17 í lotukerfinu.',
       strategy: 'Finndu klór og athugaðu hvaða flokki það tilheyrir.',
-      method: 'Klór er halógen í flokki 17 (VII A). Gildisrafeindir = 17 − 10 = 7.',
-      solution: 'Cl hefur 7 gildisrafeindir og þarf því 1 rafeind til að ná áttureglunni.',
+      method: 'Klór er halógen í flokki 17. Gildisrafeindir = 17 − 10 = 7.',
+      solution: 'Cl hefur 7 gildisrafeindir og þarf því 1 rafeind í viðbót til að ná áttund.',
     },
     revealsAt: 3,
     explanation:
-      'Cl er í flokki 17 (VII A), sem þýðir 7 gildisrafeindir. Halógenar þurfa 1 rafeind til að ná áttureglunni.',
+      'Cl er í flokki 17, svo gildisrafeindirnar eru 17 − 10 = 7. Halógenar þurfa 1 rafeind í viðbót til að ná áttund.',
   },
   {
     id: 3,
@@ -108,13 +108,14 @@ export const challenges: Level1Challenge[] = [
     ],
     correctAnswer: 8,
     hints: {
-      topic: 'Heildarfjöldi gildisrafeinda er summa allra atóma í sameindinni.',
-      strategy: 'Leggðu saman gildisrafeindir hvers atóms: fjöldi × gildisrafeindir.',
-      method: 'H₂O: 2×H + 1×O = 2×(1) + 1×(6)',
-      solution: '2(1) + 1(6) = 2 + 6 = 8 gildisrafeindir.',
+      topic: 'Heildarfjöldinn er summa gildisrafeinda allra atómanna í sameindinni.',
+      strategy:
+        'Margfaldaðu gildisrafeindir hvers frumefnis með fjölda atóma þess og leggðu saman.',
+      method: 'Í H₂O eru 2 H-atóm með 1 gildisrafeind hvort og 1 O-atóm með 6.',
+      solution: '2 × 1 + 1 × 6 = 2 + 6 = 8 gildisrafeindir.',
     },
     explanation:
-      'H₂O: 2(1) + 1(6) = 2 + 6 = 8 gildisrafeindir. Þetta er lykilskref áður en þú teiknar Lewis-formúlu.',
+      'H₂O: 2 × 1 + 1 × 6 = 8 gildisrafeindir. Þær þarf að telja áður en Lewis-formúla er teiknuð.',
   },
   {
     id: 4,
@@ -129,11 +130,12 @@ export const challenges: Level1Challenge[] = [
     correctAnswer: 8,
     hints: {
       topic: 'Nitur (N) er í flokki 15, vetni (H) í flokki 1.',
-      strategy: 'Margfaldaðu fjölda hvers atóms með gildisrafeindafjölda þess.',
-      method: 'NH₃: 1×N + 3×H = 1×(5) + 3×(1)',
-      solution: '1(5) + 3(1) = 5 + 3 = 8 gildisrafeindir.',
+      strategy:
+        'Margfaldaðu gildisrafeindir hvers frumefnis með fjölda atóma þess og leggðu saman.',
+      method: 'Í NH₃ er 1 N-atóm með 5 gildisrafeindir og 3 H-atóm með 1 hvert.',
+      solution: '1 × 5 + 3 × 1 = 5 + 3 = 8 gildisrafeindir.',
     },
-    explanation: 'NH₃: 1(5) + 3(1) = 5 + 3 = 8 gildisrafeindir. Nitur hefur 5 og hvert vetni 1.',
+    explanation: 'NH₃: 1 × 5 + 3 × 1 = 8 gildisrafeindir. Nitur hefur 5 og hvert vetnisatóm 1.',
   },
   {
     id: 5,
@@ -148,12 +150,13 @@ export const challenges: Level1Challenge[] = [
     correctAnswer: 16,
     hints: {
       topic: 'Kolefni (C) hefur 4 gildisrafeindir, súrefni (O) hefur 6.',
-      strategy: 'Leggðu saman: fjöldi hvers atóms × gildisrafeindir þess.',
-      method: 'CO₂: 1×C + 2×O = 1×(4) + 2×(6)',
-      solution: '1(4) + 2(6) = 4 + 12 = 16 gildisrafeindir (8 rafeindapör).',
+      strategy:
+        'Margfaldaðu gildisrafeindir hvers frumefnis með fjölda atóma þess og leggðu saman.',
+      method: 'Í CO₂ er 1 C-atóm með 4 gildisrafeindir og 2 O-atóm með 6 hvort.',
+      solution: '1 × 4 + 2 × 6 = 4 + 12 = 16 gildisrafeindir.',
     },
     explanation:
-      'CO₂: 1(4) + 2(6) = 4 + 12 = 16 gildisrafeindir. Þetta eru 8 rafeindapör til að skipta á milli atóma.',
+      'CO₂: 1 × 4 + 2 × 6 = 16 gildisrafeindir. Það eru 8 rafeindapör, sem skiptast á tengi og stök pör.',
   },
   {
     id: 6,
@@ -169,31 +172,34 @@ export const challenges: Level1Challenge[] = [
     correctAnswer: 8,
     hints: {
       topic: 'Hleðsla jónar hefur áhrif á heildarfjölda gildisrafeinda.',
-      strategy: 'Neikvæð hleðsla bætir við rafeindum, jákvæð dregur frá.',
-      method: 'OH⁻: O + H + hleðsla = 6 + 1 + 1 (vegna −1)',
-      solution: '6 + 1 + 1 = 8 gildisrafeindir. Neikvæð hleðsla = fleiri rafeindir.',
+      strategy: 'Neikvæð jón hefur fengið rafeindir, jákvæð jón hefur misst rafeindir.',
+      method: 'O hefur 6 gildisrafeindir og H hefur 1. Jónin OH⁻ hefur einni rafeind meira en það.',
+      solution: '6 + 1 + 1 = 8 gildisrafeindir.',
     },
     explanation:
-      'OH⁻: 6 + 1 + 1 (vegna −1 hleðslu) = 8 gildisrafeindir. Neikvæð hleðsla = fleiri rafeindir.',
+      'OH⁻: 6 + 1 + 1 = 8 gildisrafeindir. Síðasta rafeindin er sú sem jónin hefur fengið og gefur henni hleðsluna −1.',
   },
   {
     id: 7,
     title: 'Áttureglan',
     type: 'octet_rule',
-    question: 'Hversu margar rafeindir vill súrefni hafa í ysta hvolfi sínu?',
+    question:
+      'Hversu margar rafeindir hefur súrefni í ysta hvolfi þegar það hefur myndað tengi og uppfyllir átturegluna?',
     correctAnswer: 8,
     options: [
       {
         id: 'two',
         text: '2 rafeindir',
         correct: false,
-        explanation: 'Þetta á við um vetni (H) og helíum (He).',
+        explanation:
+          'Tvær rafeindir fylla ysta hvolf vetnis (H) og helíums (He), en ekki súrefnis.',
       },
       {
         id: 'six',
         text: '6 rafeindir',
         correct: false,
-        explanation: 'Súrefni HEFUR 6 gildisrafeindir. Spurt er hve margar það VILL hafa.',
+        explanation:
+          'Stakt súrefnisatóm hefur 6 gildisrafeindir. Spurt er um fjöldann þegar það hefur myndað tengi.',
       },
       {
         id: 'eight',
@@ -209,30 +215,32 @@ export const challenges: Level1Challenge[] = [
       },
     ],
     hints: {
-      topic: 'Áttureglan er grundvallarregla í efnafræði.',
-      strategy: 'Hugsaðu um eðalgastegundir - þær eru stöðugar vegna fulls ysta hvolfs.',
-      method: 'Flest atóm vilja líkja eftir eðalgastegundum með 8 rafeindir í ysta hvolfi.',
-      solution: 'Súrefni vill hafa 8 rafeindir í ysta hvolfi (áttureglan).',
+      topic:
+        'Áttureglan segir hve margar rafeindir eru í kringum flest atóm sem hafa myndað tengi.',
+      strategy: 'Hugsaðu um eðalgösin: þau eru stöðug vegna þess að ysta hvolf þeirra er fullt.',
+      method:
+        'Flest atóm mynda tengi þannig að þau hafi 8 rafeindir í ysta hvolfi, eins og eðalgösin.',
+      solution: 'Súrefni hefur þá 8 rafeindir í ysta hvolfi.',
     },
     revealsAt: 3,
     explanation:
-      'Áttureglan: Atóm vilja hafa 8 rafeindir í ysta hvolfi til að vera stöðug (eins og eðalgastegundir).',
+      'Áttureglan: flest atóm mynda tengi þannig að þau hafi 8 rafeindir í ysta hvolfi, eins og eðalgösin.',
   },
   {
     id: 8,
     title: 'Rafeindir sem vantar',
     type: 'electron_need',
     question:
-      'Ef klór hefur 7 gildisrafeindir, hversu margar rafeindir vantar til að uppfylla átturegluna?',
+      'Klór hefur 7 gildisrafeindir. Hversu margar rafeindir vantar til að það uppfylli átturegluna?',
     has: 7,
     correctAnswer: 1,
     hints: {
-      topic: 'Áttureglan segir að atóm vilja hafa 8 rafeindir í ysta hvolfi.',
-      strategy: 'Reiknaðu mismuninn á milli 8 og núverandi gildisrafeinda.',
+      topic: 'Áttureglan miðar við 8 rafeindir í ysta hvolfi.',
+      strategy: 'Berðu 8 saman við gildisrafeindirnar sem atómið hefur.',
       method: 'Rafeindir sem vantar = 8 − gildisrafeindir',
-      solution: '8 − 7 = 1 rafeind. Þess vegna myndar Cl eitt efnatengi.',
+      solution: '8 − 7 = 1 rafeind. Þess vegna myndar Cl yfirleitt eitt tengi.',
     },
     explanation:
-      'Klór þarf 8 − 7 = 1 rafeind til að uppfylla átturegluna. Þess vegna myndar Cl gjarnan eitt efnatengi.',
+      'Klór þarf 8 − 7 = 1 rafeind í viðbót til að uppfylla átturegluna. Þess vegna myndar Cl yfirleitt eitt tengi.',
   },
 ];

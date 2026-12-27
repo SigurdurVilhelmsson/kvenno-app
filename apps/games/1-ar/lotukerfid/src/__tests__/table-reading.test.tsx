@@ -5,7 +5,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
 import { Level3 } from '../components/Level3';
-import { PeriodicTable } from '../components/PeriodicTable';
+import { CATEGORY_ABBR, PeriodicTable } from '../components/PeriodicTable';
 import { CATEGORY_LABELS, getClassification } from '../data/elements';
 
 /**
@@ -25,6 +25,13 @@ describe('reading a cell', () => {
     // The cell is a flex column, so source order is top-to-bottom order.
     expect(text.indexOf('6')).toBeLessThan(text.indexOf('C'));
     expect(text.indexOf('C')).toBeLessThan(text.indexOf('12,0'));
+  });
+
+  it('numbers the lotur beside the rows as it numbers the flokkar above them', () => {
+    const { container } = render(<PeriodicTable interactive={false} />);
+    const numbers = [...container.querySelectorAll('[data-period]')].map((e) => e.textContent);
+    // Lota 7 is not in the table, so it has no number either.
+    expect(numbers).toEqual(['1', '2', '3', '4', '5', '6']);
   });
 
   it('is a labelled group of buttons, not a grid without rows', () => {
@@ -57,9 +64,22 @@ describe('the legend', () => {
     expect(getClassification('noble-gas')).toBe('málmleysingi');
     const { container } = render(<PeriodicTable interactive={false} />);
     const text = container.textContent ?? '';
-    expect(text).toContain('Ml — Aðrir málmleysingjar');
-    expect(text).toContain('Tm — Tregir málmar');
+    expect(text).toContain('Ml Aðrir málmleysingjar');
+    expect(text).toContain('Tr Tregir málmar');
     expect(text).not.toMatch(/P-málm/);
+  });
+
+  it('gives no kind a code that is the symbol of an element', () => {
+    // `Al`, `Tm`, `La` and `Ac` were, and `Al` stood in the corner of Na's cell. Every
+    // element's symbol, so that a code cannot be read as one that the table leaves out either.
+    const symbols =
+      'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(
+        ' '
+      );
+    expect(symbols).toHaveLength(118);
+    const codes = Object.values(CATEGORY_ABBR);
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(codes.filter((code) => symbols.includes(code))).toEqual([]);
   });
 
   it('labels each category with the ruled word', () => {

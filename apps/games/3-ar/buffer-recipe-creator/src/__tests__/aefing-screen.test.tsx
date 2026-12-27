@@ -18,6 +18,7 @@ import {
   ORDER_TITLE,
   RATIO_FIELD,
   RECIPE_EMPTY,
+  RECIPE_LABELS,
   RECIPE_UNREADABLE,
   RECIPE_WHY,
   SORT_CLOSING,
@@ -36,6 +37,8 @@ import {
   type Glass,
   type OrderItem,
 } from '../data/aefingar';
+import { powersText } from '@shared/components';
+
 import { testRecipe } from '../engine/blanda';
 import { RATIO_SLIP_TEXT } from '../engine/slips';
 
@@ -568,7 +571,7 @@ describe('Stuðpúði eftir pöntun: the ratio', () => {
     type(ui, RATIO_FIELD, '99');
     press(ui, 'Athuga');
     expect(panel(root)).toContain(`Rétt svar: ${ph(order.ratio)}`);
-    expect(root.textContent).toContain(ratioWhy(order));
+    expect(root.textContent).toContain(powersText(ratioWhy(order)));
   });
 
   it('asks again for an entry it cannot read', () => {
@@ -652,6 +655,7 @@ describe('Stuðpúði eftir pöntun: the recipe', () => {
     press(ui, 'Athuga');
     expect(panel(root)).not.toContain('Rétt svar');
     const table = root.querySelector('[data-recipe-test]');
+    expect(table?.querySelector('caption')?.textContent).toBe(RECIPE_LABELS.own);
     expect(table?.textContent).toContain(ph(test.before));
     expect(table?.textContent).toContain(ph(test.after));
     expect(table?.textContent).toContain(ph(test.shift));
@@ -663,7 +667,7 @@ describe('Stuðpúði eftir pöntun: the recipe', () => {
     type(ui, fields.acid, '0,30');
     type(ui, fields.base, '0,546');
     press(ui, 'Athuga');
-    expect(panel(root)).toContain('mest má nota');
+    expect(panel(root)).toContain('nota má í mesta lagi');
     press(ui, 'Reyna aftur');
     type(ui, fields.acid, '0,20');
     type(ui, fields.base, '0,20');
@@ -672,6 +676,8 @@ describe('Stuðpúði eftir pöntun: the recipe', () => {
     expect(panel(root)).toContain(modelAnswer(order));
     expect(panel(root)).toContain('til dæmis');
     const table = root.querySelector('[data-recipe-test]');
+    // The model's test is said to be the model's, not the student's.
+    expect(table?.querySelector('caption')?.textContent).toBe(RECIPE_LABELS.model);
     expect(table?.textContent).toContain(ph(order.modelTest.before));
     expect(table?.textContent).toContain(ph(order.modelTest.shift));
   });

@@ -29,15 +29,12 @@ clockPastNextGuard();
 
 type Ui = ReturnType<typeof within>;
 
-/** The oxidation-number diagram: the dark panel whose legend explains the badge colours. */
-function diagram(ui: Ui): HTMLElement {
-  const legend = ui.getByText('Neikvæð oxunartala');
-  return legend.closest('.shadow-lg') as HTMLElement;
-}
+/** The oxidation numbers before and after the reaction. */
+const diagram = (ui: Ui): HTMLElement => ui.getByTestId('oxidation-numbers');
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-const LABELS = /OXAST|AFOXAST|oxast:|afoxast:|Tapar|Öðlast/;
+const LABELS = /oxast|tapar|öðlast/i;
 
 /** Pick an option of item `index`, right or wrong, and check it. */
 function answer(section: Section, index: number, right = true) {
@@ -61,26 +58,26 @@ describe('Stig 2 does not print the answer above its question', () => {
     wait(3000);
     const panel = diagram(ui);
     // The route to the answer stays: both oxidation numbers, before and after.
-    expect(panel.querySelector('[aria-label="Oxunartala Na: +1"]')).not.toBeNull();
-    expect(panel.querySelector('[aria-label="Oxunartala Cl: −1"]')).not.toBeNull();
+    expect(panel.querySelector('[aria-label="Oxunartala Na eftir hvarfið: +1"]')).not.toBeNull();
+    expect(panel.querySelector('[aria-label="Oxunartala Cl eftir hvarfið: −1"]')).not.toBeNull();
     // The answer does not.
     expect(panel.textContent).not.toMatch(LABELS);
 
-    // Not after the first answer either, nor while "Hvað afoxast?" is asked.
+    // Not after the first answer either, nor while "Hvaða frumefni afoxast?" is asked.
     answer(section, 0);
     wait(3000);
     expect(diagram(ui).textContent).not.toMatch(LABELS);
     next(ui);
     wait(3000);
-    expect(ui.getByRole('heading', { name: 'Hvað afoxast?' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: 'Hvaða frumefni afoxast?' })).toBeTruthy();
     expect(diagram(ui).textContent).not.toMatch(LABELS);
 
     // A wrong second answer brings them in as well: the verdict has then said both.
     answer(section, 1, false);
     wait(3000);
-    expect(diagram(ui).textContent).toMatch(/↑ OXAST/);
-    expect(diagram(ui).textContent).toMatch(/Na oxast: 0 → \+1/);
-    expect(diagram(ui).textContent).toMatch(/Cl afoxast: 0 → −1/);
+    const boxOf = (half: string) => diagram(ui).querySelector(`[data-half="${half}"]`)?.textContent;
+    expect(boxOf('oxun')).toBe('Na oxastHvert atóm tapar 1 rafeind.');
+    expect(boxOf('afoxun')).toBe('Cl afoxastHvert atóm öðlast 1 rafeind.');
   });
 
   it('does not say what is reduced in the verdict on what is oxidised', () => {
@@ -98,27 +95,27 @@ describe('Stig 2 does not print the answer above its question', () => {
     for (let question = 2; question <= 3; question++) {
       next(ui);
       wait(3000);
-      expect(diagram(ui).textContent, `question ${question + 1}`).toMatch(/↑ OXAST/);
+      expect(diagram(ui).textContent, `question ${question + 1}`).toMatch(/Na oxast/);
       answer(section, question);
     }
     next(ui);
     wait(3000);
     expect(ui.getByText('Fe + CuSO₄ → FeSO₄ + Cu')).toBeTruthy();
-    expect(diagram(ui).textContent).not.toMatch(/OXAST|AFOXAST|oxast:|afoxast:/);
+    expect(diagram(ui).textContent).not.toMatch(LABELS);
   });
 
-  it('does not replay the animation, and hide the explanation, when a hint is opened', () => {
+  it('does not send the electrons again when a hint is opened', () => {
     const section = startLevel2();
     const { ui } = section;
     pastSecondAnswer(section);
     next(ui);
     wait(3000);
-    expect(diagram(ui).textContent).toMatch(/Na oxast:/);
+    const electrons = () => diagram(ui).querySelectorAll('[class*="animate-electron"]').length;
+    expect(electrons()).toBe(0);
 
-    // The level's own hint button (the half-reaction tool below has one of its own).
     fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
-    wait(600); // past the 500 ms at which a restarted animation hides the explanation
-    expect(diagram(ui).textContent).toMatch(/Na oxast:/);
+    wait(600); // past the 500 ms after which they would set off
+    expect(electrons()).toBe(0);
   });
 });
 
@@ -174,8 +171,8 @@ describe('electron animation direction', () => {
       />
     );
     wait(600);
-    expect(container.querySelectorAll('.animate-electron-transfer-left')).toHaveLength(4);
-    expect(container.querySelectorAll('.animate-electron-transfer')).toHaveLength(0);
+    expect(container.querySelectorAll('.animate-electron-left')).toHaveLength(4);
+    expect(container.querySelectorAll('.animate-electron-right')).toHaveLength(0);
   });
 
   it('keeps the left-to-right flight where the oxidised species is drawn first', () => {
@@ -188,8 +185,8 @@ describe('electron animation direction', () => {
       />
     );
     wait(600);
-    expect(container.querySelectorAll('.animate-electron-transfer')).toHaveLength(1);
-    expect(container.querySelectorAll('.animate-electron-transfer-left')).toHaveLength(0);
+    expect(container.querySelectorAll('.animate-electron-right')).toHaveLength(1);
+    expect(container.querySelectorAll('.animate-electron-left')).toHaveLength(0);
   });
 
   it('draws no electrons while the verdict is hidden', () => {
@@ -203,7 +200,7 @@ describe('electron animation direction', () => {
       />
     );
     wait(600);
-    expect(container.querySelectorAll('[class*="animate-electron-transfer"]')).toHaveLength(0);
-    expect(container.textContent).not.toMatch(/OXAST|AFOXAST/);
+    expect(container.querySelectorAll('[class*="animate-electron"]')).toHaveLength(0);
+    expect(container.textContent).not.toMatch(LABELS);
   });
 });

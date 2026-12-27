@@ -12,11 +12,11 @@ import {
   type Station,
 } from '../data/leidakort';
 
-/** Sky for the substance a journey starts from, violet for the other one. */
-const SIDES = [
-  { head: 'text-sky-900', station: 'border-sky-300 bg-sky-50 text-sky-900' },
-  { head: 'text-violet-900', station: 'border-violet-300 bg-violet-50 text-violet-900' },
-] as const;
+/** Blue for a hvarfefni and green for a myndefni, as in every game (`game-ux-standard.md`). */
+const ROLES = {
+  hvarfefni: { head: 'text-blue-900', station: 'border-blue-300 bg-blue-50 text-blue-900' },
+  myndefni: { head: 'text-green-900', station: 'border-green-300 bg-green-50 text-green-900' },
+} as const;
 
 /** Whether two stations follow each other on the route, in either order. */
 const travelled = (route: readonly Station[], a: Station, b: Station) =>
@@ -84,9 +84,9 @@ export function RouteMap({ journey, route, onVisit }: RouteMapProps) {
     const on = route.some((other) => sameStation(other, at));
     const current = sameStation(here, at);
     const mark = sameStation(at, journey.from)
-      ? 'Upphaf'
+      ? 'Byrjun'
       : sameStation(at, journey.to)
-        ? 'Endir'
+        ? 'Markið'
         : null;
     const amount = on ? amountAt(journey, at) : null;
     return (
@@ -101,7 +101,7 @@ export function RouteMap({ journey, route, onVisit }: RouteMapProps) {
             ? 'border-kvenno-orange bg-kvenno-orange text-white'
             : on
               ? 'border-kvenno-orange bg-kvenno-orange-50 text-warm-900'
-              : SIDES[at.side].station
+              : ROLES[journey.substances[at.side].role].station
         }`}
       >
         <span className="whitespace-nowrap">
@@ -114,6 +114,15 @@ export function RouteMap({ journey, route, onVisit }: RouteMapProps) {
     );
   };
 
+  const heading = (side: 0 | 1) => {
+    const { formula, role } = journey.substances[side];
+    return (
+      <span className={`pb-1 text-center font-bold leading-tight ${ROLES[role].head}`}>
+        {formula} <span className="block text-xs font-normal phone-land:inline">{role}</span>
+      </span>
+    );
+  };
+
   return (
     <div
       role="group"
@@ -121,13 +130,9 @@ export function RouteMap({ journey, route, onVisit }: RouteMapProps) {
       className="mx-auto grid max-w-md grid-cols-[1fr_5.75rem_1fr] items-stretch"
       data-route-map
     >
-      <span className={`pb-1 text-center font-bold ${SIDES[0].head}`}>
-        {journey.substances[0].formula}
-      </span>
+      {heading(0)}
       <span />
-      <span className={`pb-1 text-center font-bold ${SIDES[1].head}`}>
-        {journey.substances[1].formula}
-      </span>
+      {heading(1)}
       {ROWS.map((unit, row) => (
         <Fragment key={unit}>
           {station({ side: 0, row })}
@@ -187,12 +192,10 @@ export function MassPair({ picture, revealed }: { picture: MassPicture; revealed
             </span>
           ))
         ) : (
-          <span className="block h-full w-full rounded border-2 border-dashed border-warm-300" />
+          <span className="self-center font-bold text-warm-600">?</span>
         )}
       </span>
-      <span className="whitespace-nowrap text-right font-semibold">
-        {revealed ? end.label : '?'}
-      </span>
+      <span className="whitespace-nowrap text-right font-semibold">{revealed && end.label}</span>
     </div>
   );
 }

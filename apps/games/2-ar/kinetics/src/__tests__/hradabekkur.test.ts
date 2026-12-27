@@ -525,7 +525,7 @@ describe('the wording', () => {
       'Í glasinu er styrkur hvors efnis helmingi lægri, því að 20 mL af hvorri lausn er hellt saman.'
     );
     expect(item('constant').note).toBe(
-      `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann og styrkurinn er tekinn úr töflunni. ${HALVED_NOTE}`
+      `Hraðalögmálið er ${law()}. Hér stendur 1/t fyrir hraðann, því að það hækkar í réttu hlutfalli við hann. Styrkurinn er tekinn úr töflunni, eins og á vinnublaðinu. ${HALVED_NOTE} Einingin er s⁻¹/M = ${K_UNIT}, því að 1/t er í s⁻¹.`
     );
     // The line is said once, and the worked answer still divides by the table's value.
     expect(everything.filter((text) => text.includes(HALVED_NOTE))).toHaveLength(1);

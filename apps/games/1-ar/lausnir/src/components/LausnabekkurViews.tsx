@@ -41,7 +41,7 @@ export function NeckView({ surface, liquid }: { surface: Surface; liquid: string
   return (
     <svg
       viewBox="0 0 44 52"
-      className="h-13 w-11 shrink-0"
+      className="h-13 w-11 shrink-0 sm:h-16 sm:w-13.5 phone:h-13 phone:w-11"
       aria-hidden="true"
       data-neck
       data-surface={surface}

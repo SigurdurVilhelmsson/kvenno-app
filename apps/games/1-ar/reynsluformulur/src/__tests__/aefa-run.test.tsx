@@ -53,8 +53,8 @@ describe('Æfa: a column that must be right', () => {
     fillColumn(container, FIRST, 0);
     press(container, 'Athuga');
 
-    expect(container.textContent).toContain(`${FIRST.columns[0].heading} er rétt.`);
-    expect(container.textContent).toContain(`súla 2 af 2: ${FIRST.columns[1].label}`);
+    expect(container.textContent).toContain(`Dálkurinn ${FIRST.columns[0].label} er réttur.`);
+    expect(container.textContent).toContain(`dálkur 2 af 2: ${FIRST.columns[1].label}`);
     expect(names(container)).toContain('Athuga');
     expect(names(container)).not.toContain('Næsta');
     // The values just entered stand beside the new fields.
@@ -149,7 +149,7 @@ describe('Æfa: the run', () => {
     press(container, 'Beint í reynsluformúluna');
     const skipped = PERCENT_TABLES.length;
     expect(ui.getByLabelText(`${skipped + 1} af ${TOTAL}`)).toBeTruthy();
-    expect(container.textContent).toContain('Reynsluformúla · súla 1 af 3: Mól');
+    expect(container.textContent).toContain('Reynsluformúla · dálkur 1 af 3: Mól');
     // The link belongs to percent composition and goes with it.
     expect(ui.queryByRole('button', { name: 'Beint í reynsluformúluna' })).toBeNull();
 

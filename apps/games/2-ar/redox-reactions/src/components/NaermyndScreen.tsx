@@ -279,10 +279,13 @@ function NaermyndScenes({
     `${step.title}: ${c.Cu2} Cu²⁺, ${c.Zn2} Zn²⁺ og ${c.SO4} SO₄²⁻ í lausn; ` +
     `${c.Zn} sinkatóm og ${c.Cu} koparatóm á yfirborði plötunnar.`;
 
+  // The word waits for the scene that explains it, the third.
+  const spectator = stepIndex >= 2 ? ' (meðjón)' : '';
+
   const rows: [string, number][] = [
     ['Cu²⁺(aq)', a.Cu2],
     ['Zn²⁺(aq)', a.Zn2],
-    ['SO₄²⁻(aq), meðjón', a.SO4],
+    [`SO₄²⁻(aq)${spectator}`, a.SO4],
     ['Cu(s) á plötunni', a.Cu],
     ['Rafeindir fluttar', a.electrons],
   ];
@@ -332,7 +335,7 @@ function NaermyndScenes({
               />
             </svg>
             {k === 'Zn' ? 'Zn(s)' : k === 'Cu' ? 'Cu(s)' : ION[k].label}
-            {k === 'SO4' && ' (meðjón)'}
+            {k === 'SO4' && spectator}
           </li>
         ))}
       </ul>

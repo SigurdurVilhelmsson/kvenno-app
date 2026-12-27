@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActionButton,
   FeedbackPanel,
+  InfoBox,
   OptionList,
   PracticeActions,
   ResultScreen,
@@ -19,6 +20,7 @@ import {
 } from '@shared/components';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
+import { Config } from './QuantumText';
 import { GILDI_ITEMS, KANNA_ELEMENTS, NAME_OF, type GildiItem } from '../data/gildi';
 import {
   atomConfig,
@@ -75,11 +77,11 @@ export function explanation(item: GildiItem): string[] {
     const n = valence[0].n;
     const v = valenceElectrons(item.z);
     const lines = [
-      `${name} (Z = ${item.z}): ${shorthand(atom)}.`,
-      `Hæsta n er ${n}, svo gildisrafeindirnar eru ${valence.map(subshellText).join(' ')}: ${v} talsins.`,
+      `${name} (sætistala ${item.z}): ${shorthand(atom)}.`,
+      `Ysta hvolfið er n = ${n}, svo gildisrafeindirnar eru ${valence.map(subshellText).join(' ')}: ${v} talsins.`,
     ];
     if (atom.some((s) => s.l === 2 && s.n === n - 1 && s.e === 10)) {
-      lines.push(`Fullfyllt ${n - 1}d-undirhvolf telst til kjarnarafeinda.`);
+      lines.push(`${n - 1}d¹⁰ er ekki í ysta hvolfinu og telst til kjarnarafeinda.`);
     }
     if (item.kind === 'lewis') {
       lines.push(
@@ -165,13 +167,15 @@ function Kanna() {
   return (
     <section
       aria-labelledby="gildi-kanna"
-      className="space-y-3 rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-cyan-50 p-4 phone:p-3"
+      className="space-y-3 rounded-lg border border-warm-200 bg-warm-50 p-4 phone:p-3"
     >
-      <h2 id="gildi-kanna" className="text-lg font-bold text-teal-800">
-        Kannaðu: frá rafeindaskipan að Lewis-tákni
+      <h2 id="gildi-kanna" className="text-lg font-bold text-warm-800">
+        Frá rafeindaskipan að Lewis-tákni
       </h2>
       <fieldset>
-        <legend className="mb-1 text-sm font-semibold text-teal-900">Frumefni</legend>
+        <legend className="mb-1 text-sm text-warm-700">
+          Veldu frumefni og sjáðu gildisrafeindir þess, Lewis-tákn og jón.
+        </legend>
         <div className="flex flex-wrap gap-1.5">
           {KANNA_ELEMENTS.map((e) => (
             <button
@@ -182,8 +186,8 @@ function Kanna() {
               aria-label={e.name}
               className={`w-11 rounded-lg border-2 py-1 text-sm font-semibold pointer-coarse:min-h-11 ${
                 e.z === z
-                  ? 'border-teal-700 bg-teal-700 text-white'
-                  : 'border-teal-300 bg-white text-teal-900 hover:bg-teal-100'
+                  ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                  : 'border-warm-300 bg-white text-warm-800 hover:bg-warm-50'
               }`}
             >
               {e.symbol}
@@ -196,19 +200,19 @@ function Kanna() {
           <LewisSymbol symbol={element.symbol} sides={lewisSides(v)} size={96} />
         </div>
         <dl aria-live="polite" className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt className="font-semibold text-teal-900">Frumefni</dt>
+          <dt className="font-semibold text-warm-800">Frumefni</dt>
           <dd>
-            {element.name}, Z = {z}
+            {element.name}, sætistala {z}
           </dd>
-          <dt className="font-semibold text-teal-900">Rafeindaskipan</dt>
+          <dt className="font-semibold text-warm-800">Rafeindaskipan</dt>
           <dd className="font-mono">{fullText(atom)}</dd>
-          <dt className="font-semibold text-teal-900">Stytt</dt>
+          <dt className="font-semibold text-warm-800">Eðalgasstytting</dt>
           <dd className="font-mono">{shorthand(atom)}</dd>
-          <dt className="font-semibold text-teal-900">Gildisrafeindir</dt>
+          <dt className="font-semibold text-warm-800">Gildisrafeindir</dt>
           <dd>
             <span className="font-mono">{valence.map(subshellText).join(' ')}</span>: {v}
           </dd>
-          <dt className="font-semibold text-teal-900">Jón</dt>
+          <dt className="font-semibold text-warm-800">Jón</dt>
           <dd>
             {ion === undefined ? (
               'myndar sjaldan jón'
@@ -222,7 +226,7 @@ function Kanna() {
         </dl>
       </div>
       <p className="text-sm text-warm-700">
-        Gakktu eftir þriðju lotu, frá Na til Ar: einum punkti fleira í hverju skrefi. Málmarnir
+        Prófaðu þriðju lotu, frá Na til Ar: punktunum fjölgar um einn í hverju skrefi. Málmarnir
         missa gildisrafeindirnar og málmleysingjarnir fylla upp í átta, svo jónir beggja fá
         rafeindaskipan eðalgass.
       </p>
@@ -338,69 +342,71 @@ export function GildiScreen({ onComplete, onBack }: Props) {
         <div className="mx-auto max-w-3xl">
           <SectionBar title={GILDI_TITLE} onBack={onBack} />
           <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
-            <section
-              aria-labelledby="gildi-skilja"
-              className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-            >
-              <h2 id="gildi-skilja" className="text-lg font-bold text-blue-800">
+            <section aria-labelledby="gildi-skilja" className="space-y-2 text-warm-700">
+              <h2 id="gildi-skilja" className="text-lg font-bold text-warm-800">
                 Gildisrafeindir og kjarnarafeindir
               </h2>
-              <p className="text-sm text-blue-900">
-                Rafeindirnar í ysta hvolfinu, því sem hefur hæsta n, eru{' '}
-                <strong>gildisrafeindir</strong>. Hinar eru <strong>kjarnarafeindir</strong>, og þær
-                eru eðalgasið í styttu rafeindaskipaninni. Natríum er [Ne] 3s¹: ein gildisrafeind og
-                tíu kjarnarafeindir.
+              <p>
+                <strong>Gildisrafeindir</strong> eru þær rafeindir sem mynda tengi við önnur atóm. Í
+                aðalflokkunum (1, 2 og 13 til 18) eru það rafeindirnar í ysta hvolfinu, því sem
+                hefur hæsta n. Hinar eru <strong>kjarnarafeindir</strong>. Kalíum er{' '}
+                <Config>[Ar] 4s¹</Config>: ein gildisrafeind og átján kjarnarafeindir.
               </p>
-              <p className="text-sm text-blue-900">
-                Fullfyllt d-undirhvolf undir ysta hvolfinu telst til kjarnans. Bróm er [Ar] 4s² 3d¹⁰
-                4p⁵ og hefur sjö gildisrafeindir, 4s² 4p⁵. Hjá aðalflokkunum er fjöldinn sá sami
-                niður hvern flokk: allir halógenarnir hafa sjö.
+              <p>
+                Fjöldinn er sá sami niður hvern aðalflokk. Öll frumefni í flokki 1 hafa til dæmis
+                eina gildisrafeind.
               </p>
+              <InfoBox kind="watch">
+                Teldu eftir hvolfum en ekki eftir því hvað er skrifað á eftir eðalgasinu. Arsen er{' '}
+                <Config>[Ar] 4s² 3d¹⁰ 4p³</Config> og hefur fimm gildisrafeindir,{' '}
+                <Config>4s² 4p³</Config>. Undirhvolfið 3d er ekki í ysta hvolfinu. Hjá hliðarmálmum
+                (flokkar 3 til 12) teljast d-rafeindirnar þó með: kóbalt,{' '}
+                <Config>[Ar] 4s² 3d⁷</Config>, hefur níu.
+              </InfoBox>
             </section>
 
-            <section
-              aria-labelledby="gildi-lewis"
-              className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-            >
-              <h2 id="gildi-lewis" className="text-lg font-bold text-amber-800">
+            <section aria-labelledby="gildi-lewis" className="space-y-2 text-warm-700">
+              <h2 id="gildi-lewis" className="text-lg font-bold text-warm-800">
                 Lewis-tákn
               </h2>
-              <p className="text-sm text-amber-900">
+              <p>
                 <strong>Lewis-tákn</strong> er tákn frumefnisins með einum punkti fyrir hverja
-                gildisrafeind. Punktarnir fara fyrst einn á hverja af fjórum hliðum og para sig svo,
-                eins og rafeindirnar dreifast í p-svigrúmin eftir reglu Hunds.
+                gildisrafeind. Punktarnir dreifast fyrst á hliðarnar fjórar og parast svo. Þetta eru
+                Lewis-tákn þriðju lotu:
               </p>
-              <div className="flex flex-wrap justify-center gap-2 text-amber-950">
+              <div className="flex flex-wrap justify-center gap-2 text-warm-900">
                 {['Na', 'Mg', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'].map((symbol, i) => (
                   <LewisSymbol key={symbol} symbol={symbol} sides={lewisSides(i + 1)} size={56} />
                 ))}
               </div>
-              <p className="text-sm text-amber-900">
-                Þetta eru Lewis-tákn þriðju lotu. Í næsta leik, Lewis-formúlum, verða punktarnir að
-                tengjum og stökum rafeindapörum.
+              <p>
+                Punktarnir sýna aðeins hve margar gildisrafeindirnar eru, ekki í hvaða svigrúmum þær
+                eru. Í leiknum Lewis-formúlur sérðu hvernig þær mynda tengi og stök rafeindapör.
               </p>
             </section>
 
-            <section
-              aria-labelledby="gildi-jonir"
-              className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-            >
-              <h2 id="gildi-jonir" className="text-lg font-bold text-cyan-800">
+            <section aria-labelledby="gildi-jonir" className="space-y-2 text-warm-700">
+              <h2 id="gildi-jonir" className="text-lg font-bold text-warm-800">
                 Rafeindaskipan jóna
               </h2>
-              <p className="text-sm text-cyan-900">
-                Katjón hefur misst rafeindir. Þær fara úr ysta hvolfinu, hæsta n, og innan þess úr p
-                á undan s: Na⁺ er [Ne]. Anjón hefur fengið rafeindir, og þær fara í næstu lausu
-                svigrúm eftir Aufbau-röð: Cl⁻ er [Ar].
+              <p>
+                <strong>Katjón</strong> hefur misst rafeindir. Þær fara úr ysta hvolfinu,
+                p-rafeindirnar fyrst og svo s. Kalíum missir eina, svo <Config>K⁺ er [Ar]</Config>.
+                Gallíum, <Config>[Ar] 4s² 3d¹⁰ 4p¹</Config>, missir þrjár, svo Ga³⁺ er{' '}
+                <Config>[Ar] 3d¹⁰</Config>.
               </p>
-              <p className="text-sm text-cyan-900">
-                <strong>Hliðarmálmar missa 4s-rafeindirnar á undan 3d</strong>, þótt 4s hafi fyllst
-                fyrst. Járn er [Ar] 4s² 3d⁶, svo Fe²⁺ er [Ar] 3d⁶ og Fe³⁺ er [Ar] 3d⁵.
+              <p>
+                <strong>Anjón</strong> hefur fengið rafeindir. Þær fara í næstu lausu svigrúm eftir
+                Aufbau-röðinni: <Config>Cl⁻ er [Ar]</Config>.
               </p>
+              <InfoBox kind="watch">
+                Hliðarmálmar missa 4s-rafeindirnar á undan 3d, þótt 4s hafi fyllst fyrst, því að 4s
+                er í ysta hvolfinu. Kóbalt er <Config>[Ar] 4s² 3d⁷</Config>, svo Co²⁺ er{' '}
+                <Config>[Ar] 3d⁷</Config> og Co³⁺ er <Config>[Ar] 3d⁶</Config>.
+              </InfoBox>
             </section>
 
             <Kanna />
-
             <p className="text-xs text-warm-600">
               Heimild: Efnafræði 2e, kafli 6, „Rafeindabygging atóma (rafeindaskipan)“, og kafli 7,
               „Lewis-tákn og Lewis-myndir“.

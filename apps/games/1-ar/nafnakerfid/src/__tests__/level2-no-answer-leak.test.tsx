@@ -15,7 +15,7 @@ import {
   verdictText,
 } from './play';
 import { Level2, TYPE_CHECKS, challenges, supportLadder } from '../components/Level2';
-import { typeNames } from '../data/challenges';
+import { TYPE_PATTERNS, typeNames } from '../data/challenges';
 
 setup();
 
@@ -94,14 +94,15 @@ describe('Nafnakerfið Stig 2 does not print the name it asks for', () => {
   it('fades all four types across the twelve shipped items', () => {
     render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
 
-    let fullyWorked = 0;
+    let partsShown = 0;
     for (let i = 0; i < challenges.length; i++) {
       pickType(challenge2().type);
       check();
 
       // Step 2 always names what to do next, whatever the support level.
-      expect(screenText()).toContain('Byggðu nafnið upp eftir reglunni.');
-      if (!screenText().includes('Mynstrið fyrir þessa tegund')) fullyWorked++;
+      expect(screenText()).toContain('Settu nafnið saman í huganum.');
+      expect(screenText()).toContain(`Reglan: ${TYPE_PATTERNS[challenge2().type]}`);
+      if (document.querySelector('[data-worked-part]')) partsShown++;
       onward();
 
       typeName(challenge2().correctName);
@@ -111,6 +112,6 @@ describe('Nafnakerfið Stig 2 does not print the name it asks for', () => {
 
     // Four types, each worked in full once and faded once: eight items keep the
     // parts, four are down to the pattern alone.
-    expect(fullyWorked).toBe(8);
+    expect(partsShown).toBe(8);
   });
 });

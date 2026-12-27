@@ -21,26 +21,26 @@ one screen, `components/GameScreen.tsx`, and a run of ten questions (`RUN_LENGTH
 **The menu's first card is a lab since 2026-12-24**: Jafnvægistilraunin, the class's five glasses
 (its own section below). It is not a mode and asks nothing from the pool.
 
-| Mode             | What it asks                                                                                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Æfingahamur**  | The student puts a stress on the equilibrium, picks left / none / right and checks it. Two tries, four hints, then the explanation, the Q vs K panel, the numbers and the reasoning   |
-| **Keppnishamur** | The game puts the stress on. 20 seconds a question (`CHALLENGE_SECONDS` in `GameScreen.tsx`), one try, points, a streak and a speed bonus. Opens after five right Æfingahamur answers |
+| Mode             | What it asks                                                                                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Æfingahamur**  | The student puts a stress on the equilibrium, picks left / none / right and checks it. Two tries, four hints, then the explanation, `Q borið saman við K` and `Hvað gerist eftir álagið?` |
+| **Keppnishamur** | The game puts the stress on. 20 seconds a question (`CHALLENGE_SECONDS` in `GameScreen.tsx`), one try, points, a streak and a speed bonus. Opens after five right Æfingahamur answers     |
 
 **The practice mode is `Æfingahamur` since 2026-12-23.** Siggi ruled one name for the practice mode
 of every Year 3 game (`docs/REVIEW-QUEUE.md` C27); this game said `Lærdómshamur` until then, and its
 lock text `í lærdómshamri`, a hammer's dative, now reads `í æfingaham`. Ids, progress keys and file
 names keep `learning`. `icelandic-text.test.ts` fails if the old name returns to the source.
 
-The Q vs K and numbers panels show in Æfingahamur once the answer is out, and after a wrong answer
-in Keppnishamur. Hints are free and never change the count, except the fourth, which states the
+`Q borið saman við K` and `Hvað gerist eftir álagið?` show in Æfingahamur once the answer is out, and
+after a wrong answer in Keppnishamur, which shows the second alone after a right one. Hints are free and never change the count, except the fourth, which states the
 answer (below). Points and streaks are Keppnishamur's only (mobile-pass decision 1 (b)).
 
 **How far K moves with temperature is Ítarefni** (Siggi's ruling, 2026-12-23). Which way heating
 or cooling shifts an equilibrium is taught and is what the game asks; the size of the change in K
-(van 't Hoff) goes beyond EFNA3JL05. So the numbers panel carries the shared mark beside its
-heading whenever it puts a number on that change, and on no other stress. A temperature change it
-has no number for (`kUnknown`) shows none and gets no mark. The panel is never counted, so the
-mark is all there is (`numbers-panel.test.tsx`).
+(van 't Hoff) goes beyond EFNA3JL05. So the part `Hve mikið breytist K?` of the panel
+carries the shared mark beside its heading; which way K moves stands above it without one. A
+temperature change it has no number for (`kUnknown`) says so and gets no mark. The panel is never
+counted, so the mark is all there is (`qk-panel.test.tsx`).
 
 ## On the shared design since 2026-12-22
 
@@ -62,9 +62,9 @@ changed, and what to keep:
   decide and never which way (`hints.test.ts` and `second-try.test.tsx` hold that for every stress
   of every equilibrium), with `Reyna aftur` and `Næsta`. A right second try counts. A second wrong
   one prints `Rétt svar: til hægri →.` and the explanation.
-- **Everything that draws the answer waits for it:** the explanation, the Q vs K panel, the
-  numbers, `Rökstuðningur:`, `Sameindasjónarhorn:`, the side of the reaction that glows, the
-  arrows between the sides and the mixture's third frame. After a first wrong try none of them
+- **Everything that draws the answer waits for it:** the explanation, `Q borið saman við K`,
+  `Hvað gerist eftir álagið?`, the ring round the side that grows, the arrow between the sides and
+  the mixture's third frame. After a first wrong try none of them
   shows.
 - **`Vísbending`** opens the four tiers one at a time in a yellow box (topic, strategy, method,
   answer; `hintTiers` in `utils/hints.ts`). The first three never change the count. The fourth
@@ -84,8 +84,8 @@ changed, and what to keep:
   `Stig: N · Besta röð: M` under it. Running out of time is a wrong answer that says
   `Tíminn rann út.` The old screen moved on six seconds after an answer and three after a timeout,
   with `Næsta strax →` to hurry it; that machinery went wrong three ways in September and is gone.
-- **Green and red are the verdict panel's only.** The arrows and the glowing side are indigo and
-  pink after the answer, and the Q vs K panel's conclusion is indigo for either direction. It used
+- **Green and red are the verdict panel's only.** The arrow and the ring round the side that
+  grows are indigo for either direction, and so is Q in the panel. It used
   to be green for a shift to the right and red for one to the left, so a right answer could stand
   over a red conclusion.
 - **Where `Næsta` stands.** In Æfingahamur in one column the explanation is read before `Næsta`,
@@ -186,7 +186,7 @@ is.
 **`kUnknown` is not `inert`, and must not be merged into it.** A temperature stress on a system with
 no reference temperature or no derivable ΔH leaves K and the mixture unmoved — numerically the same
 as a catalyst, and the opposite in meaning. `StressOutcome` carries both flags, and
-`numbers-panel.test.tsx` and `numbers.test.ts` hold them apart.
+`qk-panel.test.tsx` and `numbers.test.ts` hold them apart.
 
 **22 of the 30 systems carry a sourced constant; 8 carry none, each with a written reason.**
 `src/data/constants.ts` takes acids, bases and Ksp from `@shared/data/appendix-d`, gas-phase Kc
@@ -207,10 +207,10 @@ were answered backwards on a beginner system. It is now −9,48 (`equilibria.ts:
 the other book, not Brown, and has not been checked against Brown; two values moved by more than
 rounding (N₂O₄ ⇌ 2NO₂ to 55,3, CaCO₃ ⇌ CaO + CO₂ to 191,6) without changing a sign.
 
-**The Q vs K panel's pressure sentence depends on the sign of Δn.** Compressing multiplies every gas
-concentration by f, so Q moves by f^Δn. `QKComparison.tsx` used to say Q rises for every pressure
+**The panel's pressure sentence depends on the sign of Δn.** Compressing multiplies every gas
+concentration by f, so Q moves by f^Δn. The panel used to say Q rises for every pressure
 increase — wrong on 14 of the 21 systems offering a pressure stress, and contradicting its own
-bars. `qk-pressure.test.tsx` drives the real component.
+bars. `utils/quotient.ts` words it now, and `qk-panel.test.tsx` drives the real component.
 
 **Six slots are two reactions repeated, on purpose.** The Haber process appears four times and the
 contact process twice, each with its own framing and name; acetic acid appears twice as two
@@ -235,8 +235,10 @@ src/data/index.ts                 data exports
 src/engine/stress.ts              what a stress does to Q, K and the mixture
 src/utils/le-chatelier.ts         the qualitative shift and its explanations
 src/components/Species.tsx        each side of the reaction as its molecules and ions
-src/components/QKComparison.tsx   the Q vs K bars, drawn from the shift direction
-src/components/NumbersPanel.tsx   the same comparison in computed numbers
+src/utils/quotient.ts             what the stress does to Q or K, in words, for the panel
+src/utils/numbers.ts              how a number and ΔH are printed
+src/components/QKPanel.tsx        Q compared with K: the fraction, the axis, the table, the source
+src/components/QKAxis.tsx         the axis: where Q and K stand after the stress
 src/engine/mixture.ts             particle counts per frame, from applyStress, on one scale
 src/components/MixtureView.tsx    the mixture's particles, three frames
 src/components/Jafnvaegisbekkur.tsx       Jafnvægistilraunin: the configuration for Tilraun 2
@@ -244,9 +246,8 @@ src/components/JafnvaegisbekkurViews.tsx  its beaker, the glass kept aside and t
 src/engine/jafnvaegisbekkur.ts    its sums, and each glass by the game's own function
 src/data/jafnvaegisbekkur.ts      its items, predictions, slips, marking and every word
 src/types.ts, src/styles.css, src/main.tsx
-src/__tests__/                    le-chatelier, numbers, numbers-panel, qk-pressure,
-                                  screen-anchoring, bar-labels, learning-count, challenge-round,
-                                  second-try, learning-feedback, hints, ruled-names, mixture,
+src/__tests__/                    le-chatelier, numbers, qk-panel, screen-anchoring,
+                                  learning-count, challenge-round, second-try, learning-feedback, hints, ruled-names, mixture,
                                   mixture-view, icelandic-text; play.tsx is the
                                   helper; jafnvaegisbekkur, -screen and -menu, with playLab.tsx
 ```
@@ -268,13 +269,13 @@ desktop one, which was checked pixel-identical at 1280 and 768. Four choices are
   menu and the game fade into each other (`FadePresence`), which mounts the new one a render
   later, so `App.tsx` runs the swap's steps as the new root attaches, and without setting state.
 - **The numbers table scrolls sideways inside its own box** where a row of scientific notation is
-  wider than the phone (the weak acids at 360 px, most systems at 320 px). The species column is
+  wider than the phone (most systems at 320 px). At 360 px a value in standard form breaks before
+  its × instead, since a hidden last column held the new equilibrium. The species column is
   pinned (`.table-pin`) and a shadow marks the
   hidden right edge (`.table-scroll-cue`), both in `styles.css`. The note under the table sits
   outside the scrolling box, so it does not scroll out of view with the numbers.
-- **A K or Q bar is never narrower than its label, and both share the wider label's floor**
-  (`BarValue` in `NumbersPanel.tsx`), so a pinned bar can come out level with the other but never
-  longer than a bar whose value is larger.
+- **Q and K on the axis are always the same distance apart** (`QKAxis.tsx`), so two long numbers
+  would meet between them: the outer one then starts at the edge of the picture.
 
 The shared pieces it depends on: `packages/shared/engine/equilibrium.ts`,
 `packages/shared/data/thermo.ts`, `packages/shared/data/appendix-d.ts`. `MIGRATION-SUMMARY.md` is a
@@ -349,7 +350,7 @@ From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
 
 The card promises Keppnishamur opens after five problems in Æfingahamur, and the menu counts
 them as «Verkefni kláruð», but only the end of a Keppnishamur round wrote that count, so the gate
-in front of Keppnishamur could never open. On 2026-09-19 Siggi ruled that the gate stays; on
+in front of Keppnishamur could never open. (The menu says `Rétt svör` since 2026-12-26.) On 2026-09-19 Siggi ruled that the gate stays; on
 2026-10-23 Siggi ruled what it counts (mobile-pass decision 101 (a)): each right Æfingahamur answer
 the sitting counts adds one. A repeat the game had already shown, and a wrong answer, add nothing.
 A Keppnishamur round still adds its right answers. `learning-count.test.tsx` plays five right
@@ -383,10 +384,10 @@ Each has a test that fails against the version before it.
   points that were added.
 - **Æfingahamur showed points and a streak**, against the no-scoring-during-learning rule. They now
   appear in Keppnishamur only. `learning-feedback.test.tsx`.
-- **English inside the Icelandic feedback.** `calculateShift` now returns `reasoningIs` and
-  `molecularViewIs` beside the English ones, and the Icelandic screen reads them.
+- **English inside the Icelandic feedback.** `calculateShift` got Icelandic steps beside the
+  English ones, and since 2026-12-26 has the Icelandic alone.
 - **ΔH** is printed with a decimal comma and `kJ/mól` in the pill and in the explanations, as the
-  numbers panel already did, and the acetic-acid buffer's ΔH of 0 is no longer labelled exothermic.
+  numbers under it already did.
 - **Terms settled by `ordabok.md`** replaced ungoverned ones across the game: `útvermið`/`innvermið`
   (was `varmalosandi`/`varmabindandi`), `varmi` for heat, `virkjunarorka`, `sameind`, `framhvarf`/
   `bakhvarf`, `sjálfjónun`, `klofnun`, `niðurbrot`, `útfelling`, `botnfall`, `flókajón`,
@@ -433,6 +434,40 @@ system was a row of emoji: a test tube stood for methanol, acetic acid and phosp
 - Jafnvægistilraunin's beaker and five glasses are glass seen from the side, in the fixed shades the
   Mæliblað names.
 
+## The clarity review (2026-12-26)
+
+Every screen was read cold, every control pressed, and the pictures shown to two fresh readers, one
+before the changes and one after. The questions and the shared rules are in
+`docs/game-ux-standard.md`; the new wording is in `docs/REVIEW-QUEUE.md` C84.
+
+- **One panel compares Q with K, where there were two that disagreed.** The bars under the verdict
+  took their widths from the direction alone and a second panel below them printed the numbers, so
+  the bars looked like amounts and were none. `Q borið saman við K` (`QKPanel.tsx`)
+  now opens on the fraction, since nobody can say what a stress does to Q without it, and names what
+  the fraction leaves out. An axis shows which of the two moved and which way the shift brings Q
+  back, and says that it does not show how much. The table of concentrations, the K at the new
+  temperature and the source follow. `qk-panel.test.tsx` holds words, axis and numbers to each other
+  for every stress of every system.
+- **`Hvað gerist eftir álagið?` is one list of three steps** (`reasoningIs`): which of the two
+  reactions the stress speeds up or slows down, what that does to the amounts, and when it is over.
+  It replaced `Rökstuðningur:` and `Sameindasjónarhorn:`, which told the same story twice, the
+  second as a row of arrows.
+- **Every number is printed one way.** One ΔH stood as −197,78 over the equation and as −198 in
+  the panel under it. `utils/numbers.ts` prints them all.
+- **ΔH stands only where the student can heat or cool the system.** Acetic acid's dissociation is in
+  the pool twice, with a stored +5 and a stored 0.
+- **The stresses say what is done:** `Auka þrýsting: rúmmálið helmingað`, which is what the numbers
+  assume, and the third hint no longer counts the moles of gas for the student.
+- **Hvarfefni are blue and myndefni green**, as in every game; they were blue and pink. Útvermið is
+  ▼ red and innvermið ▲ blue. The side that grows has an indigo ring and an arrow with the word
+  `hliðrun` under the ⇌.
+- **The 30 descriptions say something about the reaction.** Several were the name again
+  (`Bakhvarf vatnsgashvarfsins.`) or said nothing of it (`Flókin samtenging hvarfa í brennsluferli.`). The English ones nothing showed are gone.
+- **The menu tells what a shift is before the first question**, and `Lykilformúlur` has the formula
+  it promised.
+- **In Jafnvægistilraunin** the white solid lies in the foot of the glass. It was three loose balls,
+  which both readers took for bubbles.
+
 ## Open
 
 - **The eight unsourced systems** (hemoglobin, the two with nothing on one side of K, five gas
@@ -442,11 +477,6 @@ system was a row of emoji: a test tube stood for methanol, acetic acid and phosp
   of the book's `m68865` since 2026-10-23 (Siggi's ruling). That derives ΔH for water's
   autoionisation (+55,83, was 56) and AgCl dissolving (+65,4, was 65), but the book has no row for
   the weak acids, ammonia, SCN⁻ or the complex ions in water, so ids 6, 8, 9, 21, 22, 24 and 27
-  keep a stored, unsourced ΔH (8, 9, 24 and 27 offer no temperature stress) and the numbers panel reports K as unknown when they are heated. Acetic acid's +5 (id 8) no longer reaches a question (below), but
-  it still disagrees with the 0 stored for the same chemistry as id 24 until a source is ruled on.
-- **English text nothing shows.** The game is in Icelandic only since 2026-12-24 (below), and the
-  English it could switch to is still in the source: each equilibrium's `name` and `description`
-  (`data/equilibria.ts`), `calculateShift`'s `explanation`, `reasoning` and `molecularView`, and
-  `getStressDescription` (`utils/le-chatelier.ts`), with the tests in `le-chatelier.test.ts` that
-  read them. Deleting them is a change to the data's type and those tests and nothing a student
-  sees.
+  keep a stored, unsourced ΔH, and the panel says that K has no new number when one is heated.
+  Ids 8, 9, 24 and 27 offer no temperature stress, so their ΔH is stored and not shown. Id 8's +5
+  and id 24's 0 are the same chemistry, and disagree until a source is ruled on.

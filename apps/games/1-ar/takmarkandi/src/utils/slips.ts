@@ -21,7 +21,7 @@ export interface Slip {
 
 /** Said only to a student who picked the reactant there is less of. */
 export const FEWER_IS_NOT_LIMITING =
-  'Það er ekki alltaf það sem er minna af — stuðlarnir skipta máli.';
+  'Það klárast ekki alltaf fyrst sem minna er af. Stuðlarnir skipta líka máli.';
 
 /** The mistake behind a wrong pick in Stig 1, where the pick shows one. */
 export function pickSlip(
@@ -41,7 +41,7 @@ export function pickSlip(
 export type CountQuestion = 'times' | 'products';
 
 export const TIMES_METHOD =
-  'Deildu fjölda einda hvarfefnis með stuðli þess. Lægri talan segir hversu oft hvörfin geta gerst.';
+  'Deildu fjölda einda af hvoru hvarfefni með stuðli þess. Lægri talan segir hve oft hvarfið getur gerst.';
 export const PRODUCTS_METHOD = 'Margfaldaðu fjölda skipta með stuðli myndefnisins.';
 
 export const LARGER_QUOTIENT =
@@ -135,24 +135,24 @@ export function limitingPickSlip(problem: YieldProblem, picked: string | null): 
   const pickedMoles = pickedFirst ? result.molesR1 : result.molesR2;
   const otherMoles = pickedFirst ? result.molesR2 : result.molesR1;
   if (pickedGrams < otherGrams) {
-    return 'Þú valdir hvarfefnið sem minna er af í grömmum, en léttara hvarfefni getur vel verið í umframmagni. Berðu saman mólfjölda deilt með stuðli.';
+    return 'Þú valdir hvarfefnið sem minna er af í grömmum, en léttara hvarfefni getur vel klárast síðast. Berðu saman mólfjölda deilt með stuðli.';
   }
   if (pickedMoles < otherMoles) {
     return 'Mólfjöldinn einn og sér segir ekki hvað klárast fyrst. Deildu mólfjölda hvors hvarfefnis með stuðli þess í jöfnunni.';
   }
-  return 'Berðu saman mólfjölda deilt með stuðli — ekki grömmin. Þyngra hvarfefni getur vel verið það sem klárast síðast.';
+  return 'Berðu saman mólfjölda deilt með stuðli, ekki grömmin. Þyngra hvarfefni getur vel klárast síðast.';
 }
 
 export const THEORETICAL_METHOD =
   'Breyttu massa takmarkandi hvarfefnisins í mól, notaðu stuðlana í jöfnunni til að finna mól myndefnis og margfaldaðu með mólmassa þess.';
 export const MASS_FROM_EXCESS =
-  'Þú reiknaðir út frá umframhvarfefninu. Fræðilegar heimtur koma eingöngu frá takmarkandi hvarfefninu.';
+  'Þú reiknaðir út frá hvarfefninu sem verður eftir. Fræðilegar heimtur ráðast af takmarkandi hvarfefninu.';
 export const NO_MOLE_RATIO =
   'Hlutfall stuðlanna vantar. Notaðu stuðlana í jöfnunni til að fara úr mólum hvarfefnis í mól myndefnis.';
 export const MOLES_NOT_GRAMS =
   'Þetta er fjöldi móla af myndefninu. Margfaldaðu með mólmassa þess til að fá grömm.';
 export const SUM_OF_MASSES =
-  'Þú lagðir saman massa hvarfefnanna. Hluti umframhvarfefnisins verður eftir, svo minna myndast.';
+  'Þú lagðir saman massa hvarfefnanna. Hluti af öðru þeirra verður eftir, svo minna myndast.';
 
 /**
  * The masses the known mistakes make of a problem's theoretical yield, the
@@ -185,11 +185,11 @@ export function theoreticalSlip(problem: YieldProblem, given: number): string {
 
 export const PERCENT_METHOD = 'Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.';
 export const PERCENT_INVERTED =
-  'Raunheimtur deilt með fræðilegum heimtum, ekki öfugt. Talan verður aldrei yfir 100 % hér.';
+  'Þú snerir deilingunni við. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.';
 export const PERCENT_AS_FRACTION =
   'Þetta er hlutfallið sem tugabrot. Margfaldaðu með 100 til að fá prósentur.';
 export const PERCENT_OVER_100 =
-  'Prósentuheimtur verða ekki yfir 100 % hér. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.';
+  'Raunheimtur eru alltaf minni en fræðilegar heimtur í þessum dæmum, svo svarið er undir 100 %. Deildu raunheimtum með fræðilegum heimtum og margfaldaðu með 100.';
 
 /** How close a fraction must be to the yield as a fraction to be read as one. */
 const FRACTION_TOLERANCE = 0.01;

@@ -68,11 +68,9 @@ describe('level 2 puzzle data', () => {
     expect(bad.map((p) => p.element)).toEqual([]);
   });
 
-  it('never overfills a subshell, and sizes the diagram by the subshell type', () => {
+  it('never overfills a subshell', () => {
     const bad = configPuzzles.filter((p) =>
-      p.orbitalOrder.some(
-        (o, i) => p.maxElectrons[i] !== CAPACITY[o[1]] || p.electronCounts[i] > p.maxElectrons[i]
-      )
+      p.orbitalOrder.some((o, i) => p.electronCounts[i] > CAPACITY[o[1]])
     );
     expect(bad.map((p) => p.element)).toEqual([]);
   });

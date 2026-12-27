@@ -4,6 +4,7 @@ import {
   LEWIS_SIZES,
   chargeText,
   lewisGeometry,
+  numberAt,
   outerAngles,
   type LewisDrawing,
   type Point,
@@ -99,6 +100,25 @@ describe('lewisGeometry', () => {
     expect(g.dots.filter((d) => d.odd)).toHaveLength(1);
     expect(g.dots.filter((d) => d.atom === -1)).toHaveLength(3);
   });
+});
+
+describe('the numbers beside atoms that share a symbol', () => {
+  // `nr. 1` is about 22 units wide and 11 high, so half of that each way from its middle.
+  const covers = (at: Point, p: Point, r: number) =>
+    Math.abs(p.x - at.x) < 11 + r && Math.abs(p.y - at.y) < 5.5 + r;
+
+  it.each(shapes.filter(([n]) => n > 1))(
+    '%i outer atoms, %i central pairs, %i pairs each: no number on a dot, a bond or a symbol',
+    (n, c, o) => {
+      const g = lewisGeometry(drawingOf(n, c, o));
+      for (const p of g.outer) {
+        const at = numberAt(p, p.angle);
+        for (const d of g.dots) expect(covers(at, d, LEWIS_SIZES.dotRadius)).toBe(false);
+        for (const a of [g.central, ...g.outer]) expect(covers(at, a, 6)).toBe(false);
+        for (const b of g.bonds) expect(segmentDistance(at, b.from, b.to)).toBeGreaterThan(12);
+      }
+    }
+  );
 });
 
 describe('chargeText', () => {

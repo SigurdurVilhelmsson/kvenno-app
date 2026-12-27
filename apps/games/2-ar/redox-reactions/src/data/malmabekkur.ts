@@ -49,6 +49,10 @@ export const ROD_ARROW = 'Afoxunarhæfni eykst';
 /** The worksheet's rule, with the row's name as the bench says it. */
 export const RULE = `Málmur sem er fast efni getur gefið jónum sem eru hægra megin við hann í ${ROD.dative} rafeindir. Hann verður þá að jón en jónirnar verða fast efni sem myndar botnfall.`;
 
+/** What the arrow's word and the bracket in the row mean, under the rule on the opening page. */
+export const ROD_NOTE =
+  'Því meiri sem afoxunarhæfni málms er, því auðveldar gefur hann frá sér rafeindir og afoxar annað efni. [H] stendur fyrir vetni. Það er ekki málmur en er haft með til samanburðar.';
+
 /** The row read out: its name, its entries in order, the arrow, and what is marked. */
 export function seriesLabel(marked: readonly SeriesEntry[] = []): string {
   const row = `${ROD.title}: ${SERIES.join(', ')}. ${ROD_ARROW} til vinstri.`;

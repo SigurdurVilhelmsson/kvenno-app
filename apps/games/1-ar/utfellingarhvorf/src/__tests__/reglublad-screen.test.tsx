@@ -162,10 +162,10 @@ describe('a rule of the sheet', () => {
     fireEvent.click(chip(container, 'Pb²⁺'));
     fireEvent.click(chip(container, 'Ag⁺'));
     // In the order of the chips, whichever was tapped first.
-    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Nema með Ag⁺ og Pb²⁺.');
+    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Undantekningar: Ag⁺ og Pb²⁺.');
 
     fireEvent.click(chip(container, 'Pb²⁺'));
-    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Nema með Ag⁺.');
+    expect(sentence(container)).toBe('Klóríð og joðíð eru auðleyst. Undantekning: Ag⁺.');
   });
 
   it('a miss says how the rule fails, names no salt, and leaves the rule open', () => {
@@ -317,7 +317,8 @@ describe('the sheet', () => {
         expect(word.getAttribute('aria-checked')).toBe('false');
       }
       expect(sentence(container)).toContain('___');
-      expect(sentence(container)).toContain('Engar undantekningar.');
+      // Nothing is said of the exceptions before the student has said anything.
+      expect(sentence(container)).not.toContain('undantekningar');
       expect(panel(container)).toBeNull();
 
       writeRule(container, family, family.answer!);
@@ -382,7 +383,7 @@ describe('the sheet beside the table of the book', () => {
         expect(text).not.toContain('sker ekki úr');
       } else {
         expect(OFF_SHEET).toContain(family);
-        expect(text).toContain('Glösin skera ekki úr');
+        expect(text).toContain('Sést ekki af glösunum');
         expect(text).not.toContain('Þú skrifaðir');
         // Its salts say why: as many each way.
         for (const seen of family.seen) expect(text).toContain(seen.salt.formula);
