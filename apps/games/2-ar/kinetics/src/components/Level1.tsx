@@ -392,7 +392,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 onChange={(e) => setTemperature(Number(e.target.value))}
                 aria-label="Hitastig í kelvin"
                 aria-valuetext={`${temperature} kelvin (250 til 500)`}
-                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-kvenno-orange-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
               />
               <div className="mt-1 flex justify-between text-xs text-warm-500">
                 <span>250 K</span>
@@ -418,7 +418,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 onChange={(e) => setActivationEnergy(Number(e.target.value))}
                 aria-label="Virkjunarorka í kJ/mól"
                 aria-valuetext={`${activationEnergy} kJ á mól (20 til 80)`}
-                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+                className="w-full h-2 bg-warm-200 rounded-lg appearance-none cursor-pointer accent-kvenno-orange-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
               />
               <div className="mt-1 flex justify-between text-xs text-warm-500">
                 <span>20 kJ/mól</span>

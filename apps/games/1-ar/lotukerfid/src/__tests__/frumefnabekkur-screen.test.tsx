@@ -642,8 +642,7 @@ describe('the menu card', () => {
     expect(card().textContent).toContain(`${COUNTED} af ${COUNTED} rétt`);
   });
 
-  it('is cleared with the rest by Endurstilla framvindu, which a finished lab alone brings up', () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+  it('is cleared with the rest by Endurstilla, which a finished lab alone brings up', () => {
     localStorage.setItem(
       'lotukerfidProgress',
       JSON.stringify({
@@ -656,9 +655,9 @@ describe('the menu card', () => {
     );
     render(<App />);
     expect(card().textContent).toContain(`9 af ${COUNTED} rétt`);
-    press('Endurstilla framvindu');
+    press('Endurstilla');
+    press('Já, endurstilla');
     expect(card().textContent).not.toMatch(/Lokið|rétt/);
-    expect(screen.queryByRole('button', { name: 'Endurstilla framvindu' })).toBeNull();
-    confirm.mockRestore();
+    expect(screen.queryByRole('button', { name: 'Endurstilla' })).toBeNull();
   });
 });

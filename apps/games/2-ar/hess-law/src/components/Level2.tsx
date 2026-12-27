@@ -354,6 +354,9 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
     );
   };
   // `Hreinsa`: the cards as the puzzle hands them out. The misses so far stay counted.
+  const untouched =
+    selectedEquations.length === 0 &&
+    equations.every((eq) => !eq.isReversed && eq.multiplier === 1);
   const handleClear = () => {
     setEquations(freshCards(puzzle));
     setSelectedEquations([]);
@@ -555,7 +558,7 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
   const cards = (
     <div ref={cardsRef} className={wide ? 'mb-4' : 'mb-6 phone:mb-3'}>
       <h3 className="text-sm font-semibold text-warm-700 mb-3 phone:mb-2">
-        📦 Tiltækar jöfnur (smelltu til að velja):
+        📦 Tiltækar jöfnur (ýttu til að velja):
       </h3>
       <div
         className={
@@ -659,7 +662,12 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
     >
       <div ref={actionsRef} className="flex gap-3 phone:gap-2">
         {!solved && (
-          <button type="button" onClick={handleClear} className={GREY}>
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-disabled={untouched}
+            className={`${GREY} aria-disabled:opacity-50 aria-disabled:hover:bg-warm-200`}
+          >
             Hreinsa
           </button>
         )}

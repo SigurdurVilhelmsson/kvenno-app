@@ -101,6 +101,7 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
             <button
               key={c.id}
               type="button"
+              aria-pressed={c.id === id}
               onClick={() => setId(c.id)}
               className={`game-btn rounded-lg border-2 px-3 py-2 text-sm pointer-coarse:min-h-11 phone:px-2.5 ${
                 c.id === id

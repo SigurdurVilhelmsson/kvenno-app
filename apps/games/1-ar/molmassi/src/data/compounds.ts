@@ -125,9 +125,9 @@ const DEFINITIONS: CompoundDefinition[] = [
   {
     formula: 'NaCl',
     state: 'fast',
-    name: 'Borðsalt',
-    nameDative: 'borðsalti',
-    nameGenitive: 'borðsalts',
+    name: 'Matarsalt',
+    nameDative: 'matarsalti',
+    nameGenitive: 'matarsalts',
     ionic: true,
     elements: [
       { symbol: 'Na', count: 1 },

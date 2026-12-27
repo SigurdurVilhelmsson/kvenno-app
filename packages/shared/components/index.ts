@@ -136,7 +136,7 @@ export type { TaskStripProps, PinnedActionsProps } from './PinnedTask';
 export { Presence, FadePresence } from './Transition';
 
 // Game menus: the card and progress line every Year-3 menu shares (2026-11-17)
-export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress } from './GameMenu';
+export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress, MenuReset } from './GameMenu';
 export type { ExtraMarkProps, MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
 
 // The small parts a practice screen puts around the loop: the verdict group, the

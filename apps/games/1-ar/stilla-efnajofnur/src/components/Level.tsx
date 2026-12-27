@@ -243,7 +243,7 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
       return NOT_REDUCED;
     }
     if (unbalanced.length === 0) {
-      return 'Efnajafnan lítur út fyrir að vera stillt — smelltu á Athuga!';
+      return 'Efnajafnan lítur út fyrir að vera stillt — ýttu á Athuga!';
     }
     const el = unbalanced[0];
     const direction =

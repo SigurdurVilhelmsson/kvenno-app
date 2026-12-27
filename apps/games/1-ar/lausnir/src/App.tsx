@@ -1,6 +1,13 @@
 import { Fragment, useState } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuReset,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -250,14 +257,8 @@ function App() {
             <MoreGamesLink href="/efnafraedi/1-ar/games/" />
 
             {anyProgress && (
-              <div className="mt-6 text-center">
-                <button
-                  type="button"
-                  onClick={resetProgress}
-                  className="text-xs text-warm-400 underline hover:text-warm-600 pointer-coarse:-my-3.5 pointer-coarse:py-3.5"
-                >
-                  Endurstilla
-                </button>
+              <div className="mt-6 flex justify-center">
+                <MenuReset onReset={resetProgress} />
               </div>
             )}
           </div>

@@ -118,7 +118,9 @@ describe('Gildisrafeindir og jónir screen', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     fireEvent.click(ui.getByRole('button', { name: 'Skýring' }));
     expect(within(container).getByRole('heading', { name: 'Lewis-tákn' })).toBeTruthy();
-    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    // Nothing begins the second time: the button leads back to the problem left.
+    expect(ui.queryByRole('button', { name: 'Byrja' })).toBeNull();
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     expect(container.querySelector('[aria-label="2 af 10"]')).toBeTruthy();
   });
 });

@@ -324,7 +324,7 @@ export const particleClause = (substance: ScaleSubstance): string =>
 
 /**
  * `Ein sameind af vatni vegur 18,015 amu.` For salt, whose particle is a word no student has
- * met: `Ein formúlueining af borðsalti (eitt Na⁺ og eitt Cl⁻) vegur 58,443 amu.`
+ * met: `Ein formúlueining af matarsalti (eitt Na⁺ og eitt Cl⁻) vegur 58,443 amu.`
  */
 export const particleLine = (substance: ScaleSubstance): string => {
   const { particle, particleIs, nameDative, molarMass } = substance;

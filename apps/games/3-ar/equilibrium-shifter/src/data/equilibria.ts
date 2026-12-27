@@ -320,7 +320,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 11,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    nameIs: 'Haber-aðferð',
+    nameIs: 'Haber-Bosch-ferlið',
     difficulty: 'intermediate',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
@@ -746,7 +746,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 25,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    nameIs: 'Haber-aðferð við ólíkan hita',
+    nameIs: 'Haber-Bosch-ferlið við ólíkan hita',
     difficulty: 'advanced',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
@@ -774,7 +774,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 26,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    nameIs: 'Haber-aðferð við háan þrýsting',
+    nameIs: 'Haber-Bosch-ferlið við háan þrýsting',
     difficulty: 'advanced',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
@@ -835,7 +835,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 28,
     equation: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
-    nameIs: 'Haber-aðferð með hvata',
+    nameIs: 'Haber-Bosch-ferlið með hvata',
     difficulty: 'advanced',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },

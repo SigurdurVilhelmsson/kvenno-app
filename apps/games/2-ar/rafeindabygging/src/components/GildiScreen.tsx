@@ -237,6 +237,8 @@ function Kanna() {
 export function GildiScreen({ onComplete, onBack }: Props) {
   // Taught before it is asked; the Skýring link under the questions leads back here.
   const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  // Opened again from `Skýring`, the page leads back to a problem already begun.
+  const [begun, setBegun] = useState(false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(GILDI_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
@@ -413,7 +415,14 @@ export function GildiScreen({ onComplete, onBack }: Props) {
             </p>
           </div>
           <div className="flex">
-            <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>
+            <ActionButton
+              onClick={() => {
+                setBegun(true);
+                setPhase('aefa');
+              }}
+            >
+              {begun ? 'Áfram' : 'Byrja'}
+            </ActionButton>
           </div>
         </div>
       </div>

@@ -1,6 +1,13 @@
 import { useState, useCallback } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuReset,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -48,9 +55,12 @@ type CountedSection =
  */
 function App() {
   const [screen, setScreen] = useState<'menu' | 'kvardar' | 'level1' | CountedSection>('menu');
-  const { progress, updateProgress } = useGameProgress<Progress>('dimensional-analysis-progress', {
-    completed: [],
-  });
+  const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
+    'dimensional-analysis-progress',
+    {
+      completed: [],
+    }
+  );
   const completedLevels = progress.completed;
 
   /** A counted section is recorded as its result screen opens; the best run is kept. */
@@ -89,6 +99,13 @@ function App() {
     completedLevels.includes(level) ||
     (level !== 1 && progress[`level${level as 0 | 2 | 3}Total`] !== undefined);
   const LEVELS = [0, 1, 2, 3];
+  const anyProgress =
+    LEVELS.some(levelDone) ||
+    progress.kvardarCompleted ||
+    progress.staerdTotal !== undefined ||
+    progress.temperatureTotal !== undefined ||
+    progress.accuracyTotal !== undefined ||
+    progress.maelibekkurTotal !== undefined;
   // Someone new starts at the opening. Someone with a level behind them goes on with the levels,
   // so an opening added later does not pull them back.
   const nextCard =
@@ -257,6 +274,12 @@ function App() {
               </div>
               <div className="mt-2 text-center text-xs text-warm-400">Kafli 1 — Efnafræði 2e</div>
               <MoreGamesLink href="/efnafraedi/1-ar/games/" />
+
+              {anyProgress && (
+                <div className="mt-6 flex justify-center">
+                  <MenuReset onReset={resetProgress} />
+                </div>
+              )}
             </div>
           )}
 

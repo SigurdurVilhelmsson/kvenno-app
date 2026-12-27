@@ -145,7 +145,12 @@ describe('Mólvogin', () => {
       expect(substance.name, substance.id).toBe(compound.name);
       expect(substance.nameDative, substance.id).toBe(compound.nameDative);
     }
-    expect(SCALE_SUBSTANCES.map((s) => s.name)).toEqual(['Kolefni', 'Vatn', 'Borðsalt', 'Súkrósi']);
+    expect(SCALE_SUBSTANCES.map((s) => s.name)).toEqual([
+      'Kolefni',
+      'Vatn',
+      'Matarsalt',
+      'Súkrósi',
+    ]);
   });
 
   /**
@@ -200,7 +205,7 @@ describe('Mólvogin', () => {
     expect(SCALE_SUBSTANCES.map(particleLine)).toEqual([
       'Eitt atóm af kolefni vegur 12,011 amu.',
       'Ein sameind af vatni vegur 18,015 amu.',
-      'Ein formúlueining af borðsalti (eitt Na⁺ og eitt Cl⁻) vegur 58,440 amu.',
+      'Ein formúlueining af matarsalti (eitt Na⁺ og eitt Cl⁻) vegur 58,440 amu.',
       'Ein sameind af súkrósa vegur 342,297 amu.',
     ]);
   });

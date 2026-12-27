@@ -222,7 +222,7 @@ describe('Kanna in Mólhugtakið: Mólvogin', () => {
   it('counts formula units in a salt', () => {
     const { container, page } = open();
     toBalance(page);
-    fireEvent.click(page.getByRole('radio', { name: /^Borðsalt/ }));
+    fireEvent.click(page.getByRole('radio', { name: /^Matarsalt/ }));
     weigh(page, '58,44');
     expect(readout(container)).toEqual({
       moles: '1,000 mól',

@@ -97,9 +97,7 @@ describe('DragDropBuilder tap-to-place', () => {
     fireEvent.click(item('-an'));
     fireEvent.click(zone('suffix'));
     fireEvent.click(within(zone('suffix')).getByRole('button', { name: '-an' }));
-    expect(
-      screen.getByText('Veldu annan reit, eða smelltu hér til að skila atriðinu')
-    ).toBeTruthy();
+    expect(screen.getByText('Veldu annan reit, eða ýttu hér til að skila atriðinu')).toBeTruthy();
 
     fireEvent.click(pool);
 

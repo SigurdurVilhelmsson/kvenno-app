@@ -224,8 +224,8 @@ describe('the result screen', () => {
   });
 });
 
-describe('Endurstilla framvindu', () => {
-  const reset = () => screen.queryByRole('button', { name: 'Endurstilla framvindu' });
+describe('Endurstilla', () => {
+  const reset = () => screen.queryByRole('button', { name: 'Endurstilla' });
 
   it('is not offered while there is nothing to clear', () => {
     render(<App />);
@@ -242,17 +242,15 @@ describe('Endurstilla framvindu', () => {
       alOgKoparTotal: 9,
     });
     render(<App />);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     fireEvent.click(reset()!);
-    expect(confirm).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Hætta við' }));
     expect(card(1).textContent).toContain('8 af 8 rétt');
 
-    confirm.mockReturnValue(true);
     fireEvent.click(reset()!);
+    fireEvent.click(screen.getByRole('button', { name: 'Já, endurstilla' }));
     expect(card(1).textContent).not.toMatch(/rétt|Lokið/);
     expect(card('alOgKopar').textContent).not.toMatch(/af \d+ rétt/);
     expect(reset()).toBeNull();
-    confirm.mockRestore();
   });
 
   it('is offered after the bench alone', () => {

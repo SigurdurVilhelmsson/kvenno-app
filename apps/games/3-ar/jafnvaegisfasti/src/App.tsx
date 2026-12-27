@@ -260,7 +260,7 @@ function App() {
               <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:order-1">
                 <h3 className="mb-2 font-semibold text-amber-800">Af hverju jafnvægisfastinn?</h3>
                 <p className="text-sm text-amber-700">
-                  Í Haber-ferlinu er ammóníak búið til úr nitri í andrúmsloftinu, og úr því er
+                  Í Haber-Bosch-ferlinu er ammóníak búið til úr nitri í andrúmsloftinu, og úr því er
                   gerður áburður sem matur milljarða manna byggist á. Úr jafnvægisfastanum er
                   reiknað hve mikið ammóníak getur myndast og hve háan þrýsting þarf til. Sams konar
                   tala segir hve mikið súrefni blóðrauðinn í þér bindur og hve mikið af kalksteini

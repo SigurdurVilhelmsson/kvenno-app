@@ -343,19 +343,7 @@ jobs:
         id: games
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          changed=$(git diff --name-only "$BASE_SHA"...HEAD)
-          if echo "$changed" | grep -qE '^(packages/shared/|e2e/|scripts/|apps/games/shared-vite-config\.ts|package\.json|pnpm-lock\.yaml)'; then
-            echo "args=" >> "$GITHUB_OUTPUT"
-          else
-            games=$(echo "$changed" | sed -nE 's#^apps/games/([0-9]-ar/[^/]+)/.*#\1#p' | sort -u)
-            if [ -z "$games" ]; then
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              echo "No game changed; nothing to compare." >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "args=$(echo "$games" | sed 's/^/--game /' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
-            fi
-          fi
+        run: scripts/touched-games.sh
 
       - name: Download the head build
         if: steps.games.outputs.skip != 'true'
@@ -410,3 +398,80 @@ jobs:
           name: desktop-compare
           path: desktop-compare/
           retention-days: 7
+
+  # Lögmál Hess had a switch that changed nothing a student could see, and no check had ever
+  # pressed it (Siggi, 2026-12-26). This presses every control on every recorded screen of the
+  # games the PR touches, on a laptop, and fails when one changes nothing. On main it presses
+  # those of all 26.
+  controls:
+    name: Controls respond, part ${{ matrix.part }} of 3
+    runs-on: ubuntu-latest
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Get pnpm store directory
+        id: pnpm-cache
+        shell: bash
+        run: echo "STORE_PATH=$(pnpm store path)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.pnpm-cache.outputs.STORE_PATH }}
+          key: pnpm-store-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Choose the games to press
+        id: games
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: scripts/touched-games.sh
+
+      - name: Download the build
+        if: steps.games.outputs.skip != 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
+
+      - name: Install Playwright browsers
+        if: steps.games.outputs.skip != 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium --with-deps
+
+      - name: Install Playwright system deps
+        if: steps.games.outputs.skip != 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Press every control
+        if: steps.games.outputs.skip != 'true'
+        run: >
+          node scripts/controls-respond.mjs --part ${{ matrix.part }}/3 --jobs 12
+          --markdown "$GITHUB_STEP_SUMMARY"
+          ${{ steps.games.outputs.args }}
