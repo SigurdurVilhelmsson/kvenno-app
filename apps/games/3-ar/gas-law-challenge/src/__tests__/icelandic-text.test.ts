@@ -31,8 +31,6 @@ function displayedStrings(): { where: string; text: string }[] {
     const at = (field: string) => `question ${q.id} ${field}`;
     out.push({ where: at('scenario'), text: q.scenario_is });
     q.hints.forEach((h, i) => out.push({ where: at(`hint ${i + 1}`), text: h }));
-    out.push({ where: at('formula'), text: q.solution.formula });
-    out.push({ where: at('substitution'), text: q.solution.substitution });
     out.push({ where: at('calculation'), text: q.solution.calculation });
     q.solution.steps.forEach((s, i) => out.push({ where: at(`step ${i + 1}`), text: s }));
   }

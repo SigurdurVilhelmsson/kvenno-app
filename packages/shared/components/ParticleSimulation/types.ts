@@ -77,8 +77,8 @@ export interface ContainerConfig {
   /**
    * Width in pixels — the size the physics runs at. A container narrower than this shrinks the
    * canvas by CSS with its aspect ratio kept, so it also gets shorter: a caller that wraps the
-   * simulation in a fixed-height box should pass the box's own inner size here (as
-   * gas-law-challenge's GasLawSimulator does), or the box shows an empty band under the canvas.
+   * simulation in a fixed-height box should pass the box's own inner size here, or the box shows
+   * an empty band under the canvas.
    */
   width: number;
   /** Height in pixels */

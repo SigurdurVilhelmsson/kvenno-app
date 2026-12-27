@@ -27,7 +27,7 @@ a P3 failure. The iteration-5 restructure split them by law into the three curri
 above (`LEVEL_LAWS`, `src/data/questions.ts`).
 
 - **Æfingahamur** — no timer, unlimited hints, a "Sýna lausn" panel, and no points or streak. On
-  Levels 2 and 3 the student first picks which law applies ("Skref 1: Hvaða lögmál á við?"); a
+  Levels 2 and 3 the student first picks which law applies ("Skref 1 af 2: Hvaða lögmál á við?"); a
   wrong pick is tried again, and a second wrong pick is told the law. A wrong answer gets `Reyna
 aftur` and `Næsta`, a right second try counts, and a second wrong try prints the answer. The
   round ends in the shared result screen, `N af M rétt`, and the menu shows each level's best
@@ -37,9 +37,9 @@ aftur` and `Næsta`, a right second try counts, and a second wrong try prints th
   with more than 60 seconds left. One try, and the answer comes with the verdict. Each run starts
   from 0; the menu shows the best run on the selected level and the longest streak.
 
-The verdict opens under the answer field, on the same screen as the question and the simulator.
+The verdict opens under the answer field, on the same screen as the question and its data.
 Once the answer is printed it shows the student's and the correct answer, the step-by-step
-solution, and an "Af hverju virkar …?" card carrying the law's molecular-level `principleIs` from
+solution, and an "Af hverju gildir …?" box carrying the law's molecular-level `principleIs` from
 `src/types.ts`.
 
 ## On the shared design since 2026-12-22
@@ -65,7 +65,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   is now dropped for 400 ms after `Reyna aftur`, as a press on `Athuga` is (`useArmedSince`), in
   the levels and in Gasblöndur (`enter-after-retry.test.tsx`).
 - **There is no feedback screen.** `FeedbackScreen.tsx` is gone; the verdict is a focus group
-  under the field (`#gas-law-verdict`), and the simulator shows the answer once the verdict prints
+  under the field (`#gas-law-verdict`), and the data box shows the answer once the verdict prints
   it. Side by side (from 768 px, and on a phone on its side) `Næsta` sits under the verdict with
   the worked solution below it; in one column the solution is read before `Næsta`.
 - **A round is recorded when its result screen opens**, after `Sjá niðurstöður`, not on the last
@@ -313,7 +313,7 @@ and phone paths.
   vocabulary or a decimal point in any question string or `GAS_LAW_INFO` field. The law is
   `Kjörgaslögmálið`, as `ordabok.md` has it; `governed-terms.test.ts` bans the old
   `lofttegundalögmál` compound. Numbers formatted at render time — the given values, the revealed
-  answer, the feedback screen and the simulator's readouts — go through `formatDecimal` from
+  answer and the feedback screen — go through `formatDecimal` from
   `@shared/utils` since 2026-09-22 (they printed a full stop until then);
   `src/__tests__/decimal-comma.test.ts` fails on a `toFixed`, a raw `{….value}` or a raw `{R}` in
   `App.tsx` or any component.
@@ -362,13 +362,16 @@ src/components/Blodrubekkur.tsx      Blöðrutilraunin: the configuration for Ti
 src/components/BlodrubekkurViews.tsx its bottle with the balloon and its tools
 src/engine/blodrubekkur.ts           the bench's numbers, each from the worksheet's figures
 src/data/blodrubekkur.ts             its items, slips, grading and every word
-src/components/GasLawSimulator.tsx   particle view of the question's P, V, T, n
+src/components/GivenStates.tsx       what a question states, in one state or two, and the gas drawn
+src/components/GasCylinder.tsx       the cylinder with its stimpill, Nærmynd's and the questions'
+src/components/OverWater.tsx         gas collected over water, on Gasblöndur's teaching page
 src/__tests__/gas-calculations.test.ts
 src/__tests__/icelandic-text.test.ts
 src/__tests__/answer-unit.test.ts
 src/__tests__/answers-derive.test.ts          every stored answer re-derived from its question
 src/__tests__/answer-display.test.tsx         a printed answer is one the grader accepts
-src/__tests__/simulator-readouts.test.tsx     the simulator shows only what the question gives
+src/__tests__/given-states.test.tsx           the data box and its drawing show only what the
+                                              question gives
 src/__tests__/challenge-timer-and-keys.test.tsx
 src/__tests__/icelandic-grammar.test.tsx
 src/__tests__/points-in-keppnishamur-only.test.tsx   practice counts, Keppnishamur points
@@ -414,11 +417,9 @@ atm**: torr and kPa are in Gasblöndur og efnahvörf.
 - **Eight of the 23 questions state their temperature in °C**: 1, 6, 9 and 10 (Stig 1), 16 and 18
   (Stig 2), 20 and 21 (Stig 3). The data keeps the kelvin the law needs and adds the stated value,
   `T: { value: 310, unit: 'K', celsius: 37 }`, by the game's own K = °C + 273. The scenario, the
-  givens panel (`t: 37 °C`, `statedGiven` in `src/utils/given.ts`) and the simulator
-  (`t = 37 °C`) print the °C and **nothing prints the kelvin before the answer**; lower-case `t`
-  is °C and `T` kelvin, as in Gasblöndur. One of the two free hints says to convert, without
-  doing it, and the worked solution opens with `T = 37 + 273 = 310 K`. Once the question is
-  answered the simulator shows the kelvin. Questions 17 and 19 ask for a temperature and keep
+  data box (`t = 37 °C`, `statedGiven` in `src/utils/given.ts`) print the °C and **nothing prints
+  the kelvin before the answer**; lower-case `t` is °C and `T` kelvin, as in Gasblöndur. One of the two free hints says to convert, without
+  doing it, and the worked solution opens with `T = 37 + 273 = 310 K`. Questions 17 and 19 ask for a temperature and keep
   their kelvin with the °C in brackets. `celsius-given.test.tsx`.
 - **Which ones:** those whose kelvin ended in a zero (300, 310, 400, 450 K), where the figures of
   a whole number cannot be counted, and those whose scenario spoke in °C already. A whole °C plus
@@ -429,7 +430,7 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
   (`isCelsiusSlip` in `src/utils/derive.ts`). A temperature below zero makes the slip negative;
   the field takes no negative number, so its size is what is recognised.
 - **Every two-state question carries its second state in the data** (`second`), which the slip
-  and the derivation need. The givens panel still prints the first state only, and
+  and the derivation need, and which the data box prints since 2026-12-26 (`Fyrir`, `Eftir`).
   `answers-derive.test.ts` holds each second-state value to the scenario's wording.
 - **Every printed answer has the figures of its least precise given.** `deriveAnswer` works the
   answer from the question's own numbers and the test holds the stored `answer` to that value
@@ -437,17 +438,15 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
   two-figure answer would read badly (a temperature, a pressure just under 1 atm) the data states
   a third figure instead and the answer stands: 1,00 atm, 0,200 mól, 25,0 L. The worked solution
   and the last hint show the calculator's number and then the rounded one with the reason
-  (`V = 3,816 L ≈ 3,8 L`; `Fæstir markverðir stafir í gögnunum eru tveir …`).
+  (`V = 3,816 L ≈ 3,8 L`; `Minnsti fjöldi markverðra stafa í gögnunum er tveir …`).
 - **The grader still takes the calculator's number.** `tolerance` stays about 2 % of the printed
   answer, and the test holds that the unrounded value, and it written to three and to four
   figures, is right on every question, and that nothing, half, double and a tenth off are wrong.
   "Within 1 %" for the praise and Keppnishamur's 150 points is measured against the nearer of the
   printed and the unrounded value.
-- **The simulator prints each value as the question states it** (`text` on a known readout in
-  `GasLawSimulator.tsx`): a given by its label and the answer as the worked solution prints it.
-  Until then every readout had a fixed count of decimals, so an answer of 3,7 atm stood beside
-  `P = 3,70 atm` and a temperature read `T = 310,00 K`. `simulator-readouts.test.tsx` holds that
-  no number in the picture is longer than the question's own.
+- **The data box prints each value as the question states it**, by its label, and the answer as the
+  worked solution prints it. `given-states.test.tsx` holds that nothing there is longer than the
+  question's own figures.
 - **Question 6's 150 mól is the one whole number with a trailing zero left.** Its 1,0 atm has two
   figures, so the answer has two however 150 is read, and it is printed `4900 L`, with
   `4,9 × 10³ L` in the worked solution.
@@ -455,9 +454,41 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
 ## The drawings (2026-12-26)
 
 Shaded, as every drawing in the games (`docs/drawing-style.md`). Nærmynd's cylinder is
-`GasCylinder.tsx`, one drawing for the scenes and the opening card. The question simulator moved
-from a black ground to a light one, and both gauges are dials in a metal casing. The two lab runs
+`GasCylinder.tsx`, one drawing for the scenes, the opening card and the questions. The gauges are
+dials in a metal casing. The two lab runs
 use the shared `Balloon`, `Burner`, `Flame`, `Tongs` and `Tube`. The graphs keep their plain lines.
+
+## The clarity review (2026-12-26)
+
+Every screen was read cold, with Siggi's five questions (`docs/game-ux-standard.md`). What changed:
+
+- **The questions show both states.** The moving particle view beside each question
+  (`GasLawSimulator.tsx`) drew only the state before the change, so on Stig 2 and 3 it stood still
+  while the question asked about what came after, and on Stig 1 it printed the data box a second
+  time. It is replaced by `GivenStates.tsx` inside `Gefnar upplýsingar`: `Fyrir` and `Eftir` with
+  `P₁`, `V₁`, `P₂` and the quantity asked about as `?`, and the gas drawn in Nærmynd's cylinder in
+  each state. Volumes and the number of circles are in proportion between the two states, and the
+  asked one opens only with the answer.
+- **Every question names its container and ends in a question.** Nineteen of the 23 stories are
+  reworded; no number, answer or tolerance changed.
+- **Brackets in the formulas:** `V = nRT/P` stands, but `n = PV/(RT)` and `T = PV/(nR)`, since
+  `PV/RT` can be typed into a calculator as `PV/R · T`.
+- **Nærmynd says what its bars compare.** They are headed `Breyting frá upphafsstöðunni`, carry a
+  mark at the start value and are named for what they are (how often, how hard, and the product).
+  Quantities that are held say `breytist ekki`. The graph has axis names and tick numbers.
+- **Gasblöndur draws the gas collected over water** (`OverWater.tsx`), and its teaching page goes
+  law, mixture, water, reactions, in the shared boxes.
+- **In a lab, a line of the Mæliblað is marked only while the question is about it** (shared
+  `LabRun`), and the balloon lab's question on uncertainty marks none, since the mark gave the
+  answer away.
+- **The first wrong pick of `PV = nRT` says why it cannot be used** (one state, and here there are
+  two), without naming the law that can.
+- **A lab's table heading keeps its letters** (shared `LabRun`): `PV = nRT` read as `PV = NRT` in
+  capitals.
+- **Fit.** The two-state box is 13 px text on a phone, so `P₂ = 0,50 atm` stays inside its card at
+  360 px. The two states stand above each other between 768 and 1024 px, where the
+  column is narrow. Every question of the three levels fits 375 by 548 in CI's font but the car tyre of
+  Stig 2, which is ten lines long.
 
 ## Open
 
@@ -470,8 +501,7 @@ use the shared `Balloon`, `Burner`, `Flame`, `Tongs` and `Tube`. The graphs keep
   gas). Each starts at 1,00 mól, 300 K and 1,00 atm, holds two quantities fixed and marks them; one
   circle is 0,050 mól, which the screen states. Two bars split P/P₀ into hits on the stimpill per
   second and the push of each hit, the kinetic model's factors, and `naermynd.test.ts` holds their
-  product equal to the gauge. Nothing is graded. The question simulator (`GasLawSimulator.tsx`) is
-  unchanged; whether Nærmynd should replace it is left open. The Icelandic was drafted by Claude.
+  product equal to the gauge. Nothing is graded. The Icelandic was drafted by Claude.
 - **Nærmynd opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
   Nærmynd): 1,00 mól under a free stimpill at 1,00 atm is heated from 27 °C to 54 °C, so the number
   on the thermometer doubles; what does the volume do? The options are that it doubles, that it

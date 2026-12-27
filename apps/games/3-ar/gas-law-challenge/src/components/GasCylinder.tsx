@@ -12,8 +12,8 @@ export const CYLINDER_VIEW = { width: 240, height: 280 };
 export const WALL_L = 40;
 export const WALL_R = 200;
 export const FLOOR = 262;
-/** Drawn height of the cylinder at V_DRAW_MAX. */
-const FULL = 236;
+/** Drawn height of the gas at V_DRAW_MAX: low enough that the weight always has room above it. */
+const FULL = 224;
 export const R_DOT = 5;
 const PARTICLE = '#7c3aed';
 const GAS = '#dfe3fb';
@@ -70,7 +70,7 @@ export function GasCylinder({ V, rim = 12, held, dots = [], moving = false }: Ga
           />
         </>
       )}
-      {V !== undefined && held === 'weight' && top - 34 > 0 && (
+      {V !== undefined && held === 'weight' && (
         <g>
           <rect
             x={MIDDLE - 26}

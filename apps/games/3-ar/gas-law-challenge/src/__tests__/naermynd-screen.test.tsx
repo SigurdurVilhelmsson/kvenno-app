@@ -163,9 +163,9 @@ describe('Gaslögmál Nærmynd screen', () => {
     expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('1. Lögmál Boyles');
     expect(readout('P')).toMatch(/^1,00 atm/);
     expect(readout('T')).toContain('300 K (27 °C)');
-    expect(readout('T')).toContain('fast');
-    expect(readout('n')).toContain('fast');
-    expect(readout('P')).not.toContain('fast');
+    expect(readout('T')).toContain('breytist ekki');
+    expect(readout('n')).toContain('breytist ekki');
+    expect(readout('P')).not.toContain('breytist ekki');
   });
 
   it('doubles the pressure when the volume is halved', () => {
@@ -184,7 +184,7 @@ describe('Gaslögmál Nærmynd screen', () => {
     expect(screen.queryByText('Rúmmál á móti hitastigi í °C')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '2. Lögmál Charles' }));
     expect(screen.getByText('Rúmmál á móti hitastigi í °C')).toBeTruthy();
-    expect(readout('P')).toContain('fast');
+    expect(readout('P')).toContain('breytist ekki');
   });
 
   it('adds one circle per step of the mólfjöldi slider (Avogadro)', () => {
@@ -223,6 +223,6 @@ describe('Gaslögmál Nærmynd screen', () => {
 
   it('states the scale of the picture on screen', () => {
     scenes();
-    expect(screen.getByText(/Hver hringur er 0,050 mól/)).toBeTruthy();
+    expect(screen.getByText(/Hver hringur stendur fyrir 0,050 mól/)).toBeTruthy();
   });
 });

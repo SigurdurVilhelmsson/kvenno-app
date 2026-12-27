@@ -18,7 +18,7 @@ import { answerText } from '../utils/gas-calculations';
  *
  * What that needs of the screen, and this holds:
  * - nothing prints the kelvin before the student answers: not the scenario, not the
- *   givens panel, not the simulator;
+ *   givens panel;
  * - an answer worked with the °C in place of kelvin gets a first verdict that names the
  *   slip and keeps the answer back, as Gasblöndur og efnahvörf does (a first verdict may
  *   say what is wrong with the student's own number, never the answer: Siggi, 2026-12-23);
@@ -65,8 +65,6 @@ beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  // jsdom has no canvas; the particle simulation copes with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   // Næsta and Reyna aftur drop a press within 400 ms of appearing (the double-tap guard).
   let t = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => (t += 500));
@@ -78,7 +76,7 @@ afterEach(() => {
 });
 
 describe('a question that states its temperature in °C', () => {
-  it('prints the °C in the givens and the simulator, and the kelvin nowhere', () => {
+  it('prints the °C in the givens, and the kelvin nowhere', () => {
     const { container } = render(<App />);
     const first = getQuestionsForLevel(1)[0];
     expect(first.given.T).toMatchObject({ value: 310, celsius: 37 });
@@ -86,10 +84,9 @@ describe('a question that states its temperature in °C', () => {
     settle();
 
     const text = container.textContent ?? '';
-    expect(text).toContain('t: 37 °C');
     expect(text).toContain('t = 37 °C');
     expect(text).not.toContain('310');
-    expect(text).not.toMatch(/T[:=]? ?=? ?\d/);
+    expect(text).not.toMatch(/T = \d/);
   });
 
   it('names the slip in the first verdict without the answer, and a right second try counts', () => {
@@ -107,7 +104,7 @@ describe('a question that states its temperature in °C', () => {
     // to it: no kelvin, no answer, no worked solution.
     expect(verdict()).not.toContain(answerText(first));
     expect(verdict()).not.toContain('310');
-    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+    expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
     settle();
@@ -149,7 +146,7 @@ describe('a question that states its temperature in °C', () => {
 
     skipLaw();
     const text = document.body.textContent ?? '';
-    expect(text).toContain('t: 27 °C');
+    expect(text).toContain('t₁ = 27 °C');
     expect(text).not.toContain('300');
     expect(text).not.toContain('450');
     answer(typedSlip(celsiusSlip(charles)!));
@@ -179,7 +176,7 @@ describe('a question that states its temperature in kelvin', () => {
     answer('999999');
     next();
     const text = container.textContent ?? '';
-    expect(text).toContain('T: 288 K');
+    expect(text).toContain('T = 288 K');
     expect(text).toContain('T = 288 K');
     expect(text).not.toContain('°C');
   });

@@ -215,7 +215,7 @@ describe('temperatures stated in °C', () => {
         expect(converts).toBeGreaterThanOrEqual(0);
         expect(converts).toBeLessThan(substitutes);
         expect(q.solution.steps.join(' ')).toContain(`${celsius} + 273 = ${given.value} K`);
-        expect(q.solution.substitution).toContain(`${given.value} K`);
+        expect(q.solution.steps[substitutes]).toContain(`${given.value} K`);
       }
       // A hint before the substitution reminds the student to convert, without doing it.
       const early = q.hints.slice(0, -2).join(' ');

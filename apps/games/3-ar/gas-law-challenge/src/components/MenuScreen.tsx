@@ -1,11 +1,18 @@
 import type { Ref } from 'react';
 
-import { Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
+import {
+  Header,
+  InfoBox,
+  MenuCard,
+  MenuProgress,
+  MoreGamesLink,
+  Unbroken,
+} from '@shared/components';
 
-import { LEVELS, questions, type Level } from '../data';
+import { LEVELS, type Level } from '../data';
 import { BLODRUBEKKUR_TITLE } from '../data/blodrubekkur';
 import { MAGNESIUMBEKKUR_TITLE } from '../data/magnesiumbekkur';
-import { GameMode, GasLawProgress } from '../types';
+import { GAS_LAW_INFO, GameMode, GasLawProgress } from '../types';
 
 interface MenuScreenProps {
   progress: GasLawProgress;
@@ -66,11 +73,9 @@ export function MenuScreen({
         <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Gaslögmál" />
         <div className="min-h-screen p-4 md:p-8 phone:p-3">
           <main className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-            <p className="text-warm-600 mb-1">
-              Lærðu að leysa verkefni um kjörgaslögmálið: PV = nRT
-            </p>
-            <p className="text-sm text-warm-500 mb-4 phone:mb-3">
-              {questions.length} spurningar í boði
+            <p className="text-warm-600 mb-4 phone:mb-3">
+              Finndu hvernig þrýstingur, rúmmál, hitastig og mólfjöldi gass tengjast og reiknaðu með
+              kjörgaslögmálinu, PV = nRT.
             </p>
 
             <div className="space-y-4 phone:space-y-3">
@@ -153,7 +158,7 @@ export function MenuScreen({
                 ⏱️ Keppnishamur
               </h2>
               <p className="text-sm text-warm-600 mt-1">
-                90 sekúndur á spurningu, tímabónus fyrir hraða og vísbendingar í boði.
+                90 sekúndur á spurningu og aukastig fyrir hraða. Vísbendingar kosta ekkert.
               </p>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {([1, 2, 3] as const).map((level) => {
@@ -190,71 +195,54 @@ export function MenuScreen({
             )}
 
             {/* What the laws say. Below the cards, since Kanna's readings lead up to it. */}
-            <div className="bg-purple-50 p-4 sm:p-6 rounded-xl mt-6 border border-purple-200 phone:p-3">
-              <h2 className="font-bold text-purple-800 mb-3">Hvað segir PV = nRT?</h2>
-              <p className="text-sm text-purple-700 mb-3">
-                Gasagnir (sameindir) eru á stöðugri hreyfingu. Þegar þær rekast á veggi ílátsins
-                skapa þær <strong>þrýsting</strong>. Þetta tengir saman fjórar stærðir:
+            <InfoBox heading="Hvað segir PV = nRT?" level={2} className="mt-6">
+              <p>
+                Sameindir gass eru á stöðugri hreyfingu og rekast á veggi ílátsins. Árekstrarnir
+                valda <strong>þrýstingnum, P</strong>. Hann hækkar þegar:
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-3">
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-blue-700">P (þrýstingur)</strong> — fleiri og harðari
-                  árekstrar = meiri þrýstingur
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-green-700">V (rúmmál)</strong> — minna ílát = fleiri
-                  árekstrar
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-red-700">T (hitastig)</strong> — hærra T = hraðari agnir =
-                  fleiri og harðari árekstrar
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <strong className="text-amber-700">n (mólfjöldi)</strong> — fleiri agnir = fleiri
-                  árekstrar
-                </div>
-              </div>
-              <div className="bg-white p-3 rounded-lg text-center">
-                <p className="font-mono text-purple-800 text-lg">PV = nRT</p>
-                <p className="text-xs text-purple-600 mt-1">
-                  R = 0,08206 L·atm/(mól·K) — tengir einingarnar saman
-                </p>
-              </div>
-              <p className="text-xs text-purple-600 mt-3">
-                <strong>Mikilvægt:</strong> T verður alltaf að vera í Kelvin (K = °C + 273). Þetta
-                lögmál gildir best fyrir gas við lágan þrýsting og hátt hitastig (kjörgas).
-              </p>
-            </div>
+              <ul className="my-2 list-disc space-y-1 pl-5">
+                <li>
+                  <strong>rúmmálið, V,</strong> minnkar: sameindirnar eru þéttar og rekast oftar á
+                  veggina
+                </li>
+                <li>
+                  <strong>hitastigið, T,</strong> hækkar: sameindirnar fara hraðar og rekast oftar
+                  og fastar á veggina
+                </li>
+                <li>
+                  <strong>mólfjöldinn, n,</strong> eykst: fleiri sameindir rekast á veggina
+                </li>
+              </ul>
+              <p>Lögmálið gildir best við lágan þrýsting og hátt hitastig.</p>
+            </InfoBox>
+            <InfoBox kind="remember" className="mt-3">
+              T er alltaf í kelvinum: <Unbroken text="{K = °C + 273}" />. Hitastig í °C er táknað
+              með litlu t. Gasfastinn er <Unbroken text="{R = 0,08206 L·atm/(mól·K)}" />, svo P þarf
+              að vera í atm og V í L.
+            </InfoBox>
 
-            {/* Formula reference */}
-            <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-              <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
-              <div className="font-mono text-base md:text-sm space-y-2 text-warm-600">
-                <p>
-                  <strong>Kjörgaslögmálið:</strong>{' '}
-                  <span className="whitespace-nowrap">PV = nRT</span>,{' '}
-                  <span className="whitespace-nowrap">R = 0,08206 L·atm/(mól·K)</span>
-                </p>
-                <p>
-                  <strong>Sameinaða gaslögmálið:</strong>{' '}
-                  <span className="whitespace-nowrap">P₁V₁/T₁ = P₂V₂/T₂</span>
-                </p>
-                <p>
-                  <strong>Kelvin:</strong> <span className="whitespace-nowrap">K = °C + 273</span>
-                </p>
-              </div>
+            {/* Every law of the game by its name */}
+            <InfoBox heading="Formúlurnar" level={2} className="mt-3">
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+                {Object.values(GAS_LAW_INFO).map((law) => (
+                  <div key={law.id} className="flex flex-wrap gap-x-2">
+                    <dt>{law.nameIs}:</dt>
+                    <dd className="whitespace-nowrap font-mono">{law.formula}</dd>
+                  </div>
+                ))}
+              </dl>
               <p className="mt-3 text-xs text-warm-600 pointer-coarse:hidden">
                 Lyklaborð: <kbd className="px-1 bg-warm-200 rounded">Enter</kbd> athuga svar ·{' '}
                 <kbd className="px-1 bg-warm-200 rounded">H</kbd> vísbending ·{' '}
                 <kbd className="px-1 bg-warm-200 rounded">S</kbd> sýna lausn
               </p>
-            </div>
+            </InfoBox>
 
             <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-              <h3 className="font-semibold text-amber-800 mb-2">Af hverju gaslögmálin?</h3>
+              <h2 className="font-semibold text-amber-800 mb-2">Af hverju gaslögmálin?</h2>
               <p className="text-sm text-amber-700">
-                Gaslögmálin útskýra veður, köfunarhættur, hvernig bílvélar virka, og af hverju
-                flugvélar eru þrýstijafnaðar. Þau tengja saman þrýsting, hitastig og rúmmál.
+                Gaslögmálin skýra veðrið, hættur við köfun, hvernig bílvélar vinna og hvers vegna
+                þrýstingi er haldið uppi í farþegarými flugvéla.
               </p>
             </div>
             <div className="mt-3 text-center text-xs text-warm-500">

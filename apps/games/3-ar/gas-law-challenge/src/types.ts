@@ -33,7 +33,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     id: 'ideal',
     nameIs: 'Kjörgaslögmálið',
     formula: 'PV = nRT',
-    description: 'Tengir þrýsting, rúmmál, mól og hitastig',
+    description: 'Tengir þrýsting, rúmmál, mólfjölda og hitastig',
     constants: 'R = 0,08206 L·atm/(mól·K)',
     principleIs:
       'Gasagnir hreyfast stöðugt og rekast á veggi ílátsins. Þrýstingurinn (P) ræðst af því hve oft og hve fast þær rekast á hvern fermetra veggjarins. PV = nRT tengir hann við plássið sem agnirnar hafa (V), fjölda agna (n) og hitastigið (T), sem er mælikvarði á meðalhreyfiorku agnanna. R er fastinn sem gerir einingarnar samstæðar.',
@@ -45,7 +45,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Þrýstingur og rúmmál eru í öfugu hlutfalli',
     constants: 'T og n eru föst',
     principleIs:
-      'Ef þú minnkar rúmmálið (V↓) án þess að breyta hitastigi eða fjölda agna, þá þéttast agnirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu → hærri þrýstingur. P og V eru því í öfugu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
+      'Ef þú minnkar rúmmálið án þess að breyta hitastigi eða fjölda agna, þá þéttast agnirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu. Þá hækkar þrýstingurinn. P og V eru því í öfugu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
   },
   charles: {
     id: 'charles',
@@ -63,16 +63,16 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Þrýstingur og hitastig eru í beinu hlutfalli',
     constants: 'V og n eru föst',
     principleIs:
-      'Í lokuðu íláti (V fast) hreyfast agnirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina. Hærra T → hærri P. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
+      'Í lokuðu íláti (V fast) hreyfast agnirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina og þrýstingurinn hækkar. P og T eru í beinu hlutfalli, í kelvinum. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
   },
   combined: {
     id: 'combined',
     nameIs: 'Sameinaða gaslögmálið',
     formula: 'P₁V₁/T₁ = P₂V₂/T₂',
-    description: 'Sameinar Boyles, Charles og Gay-Lussac',
+    description: 'Sameinar lögmál Boyles, Charles og Gay-Lussac',
     constants: 'n er fast',
     principleIs:
-      'Þegar fjöldi agna er fastur (n₁ = n₂) þá má sameina Boyles, Charles og Gay-Lussac í eina formúlu. Stuðullinn PV/T er fastur fyrir sama gas svo lengi sem ekkert tapast eða bætist við.',
+      'Þegar fjöldi agna er fastur er PV/T = nR alltaf sama talan, hvernig sem P, V og T breytast. Þess vegna er PV/T jafnt fyrir og eftir breytinguna. Lögmál Boyles, Charles og Gay-Lussac eru sértilvik þar sem ein stærð í viðbót er föst.',
   },
   avogadro: {
     id: 'avogadro',
@@ -81,7 +81,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Rúmmál og mólfjöldi eru í beinu hlutfalli',
     constants: 'P og T eru föst',
     principleIs:
-      'Við sama þrýsting og hitastig þurfa fleiri agnir (n↑) meira pláss, svo hver fermetri veggjarins verði áfram fyrir jafnmörgum árekstrum. Þess vegna hefur 1 mól af hvaða gasi sem er sama rúmmál við sömu aðstæður (22,4 L við STP).',
+      'Við sama þrýsting og hitastig þurfa fleiri agnir meira pláss, svo hver fermetri veggjarins verði áfram fyrir jafnmörgum árekstrum. Þess vegna hefur 1 mól af hvaða gasi sem er sama rúmmál við sömu aðstæður, til dæmis 22,4 L við 0 °C og 1 atm.',
   },
 };
 
@@ -97,8 +97,8 @@ export interface GasValue {
   label?: string;
   /**
    * A temperature the question states in °C (Siggi, 2026-12-24). `value` is still the
-   * kelvin the law needs, by the game's own K = °C + 273; the givens panel, the simulator
-   * and the scenario print this number, and the worked solution opens with the conversion.
+   * kelvin the law needs, by the game's own K = °C + 273; the data panel and the
+   * scenario print this number, and the worked solution opens with the conversion.
    */
   celsius?: number;
 }
@@ -116,8 +116,8 @@ export interface GasLawQuestion {
   given: GasState;
   /**
    * What a two-state question states about its second state, as its scenario words it.
-   * The givens panel prints the first state only; this is what the answer is derived
-   * from and what a slip is recognised by (`utils/derive.ts`).
+   * The data panel prints it beside the first state, and the answer is derived from both
+   * (`utils/derive.ts`).
    */
   second?: GasState;
   find: Variable; // Which variable to solve for
@@ -126,10 +126,10 @@ export interface GasLawQuestion {
   tolerance: number; // ±tolerance for correct answer
   hints: string[]; // Progressive hints
   solution: {
-    formula: string;
-    substitution: string;
-    calculation: string;
+    /** The worked solution, one line a step, each number with its unit. */
     steps: string[];
+    /** The last line of the arithmetic. The answer is printed as this writes it. */
+    calculation: string;
   };
 }
 

@@ -68,8 +68,6 @@ function numberIn(text: string): number {
 }
 
 beforeEach(() => {
-  // jsdom has no canvas; the particle simulation copes with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
   // Reyna aftur drops a press within 400 ms of appearing (the double-tap guard); every
   // read of the clock here is half a second after the last.
@@ -87,7 +85,11 @@ describe('the answer the game shows is an answer it accepts', () => {
     (_id, question) => {
       renderQuestion(question);
       fireEvent.click(screen.getByRole('button', { name: /^Sýna lausn/ }));
-      const shown = numberIn(screen.getByText(/^Svar:/).textContent ?? '');
+      // The last step that gives the quantity asked about ends on the answer.
+      const asked = new RegExp(`${question.find}₂? = `);
+      const step = question.solution.steps.filter((text) => asked.test(text)).at(-1)!;
+      const last = screen.getByText(step).textContent ?? '';
+      const shown = numberIn(last.slice(last.lastIndexOf('=')));
       expect(checkAnswer(shown, question.answer, question.tolerance)).toBe(true);
     }
   );
@@ -126,7 +128,7 @@ describe('the first wrong verdict keeps the answer back', () => {
     const verdict = document.getElementById('gas-law-verdict')!;
     expect(verdict.textContent).toContain('Rangt');
     expect(screen.queryByText('Rétt svar:')).toBeNull();
-    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+    expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
     expect(verdict.textContent).not.toContain('Rétt svar er');
   });
 });

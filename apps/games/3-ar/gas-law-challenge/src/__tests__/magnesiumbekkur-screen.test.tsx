@@ -229,13 +229,13 @@ describe('Magnesíumtilraunin on screen', () => {
     doAct();
     expect(lines()).toEqual(filled('logi', 'aska', 'syra'));
     doAct();
-    type('Magnesíum mest', '0,243');
+    type('Mesti massi Mg', '0,243');
     type('Lengsti bútur', shown('L'));
     press('Athuga');
     // A wrong first try writes nothing.
     expect(lines()).toEqual(filled('logi', 'aska', 'syra'));
     press('Reyna aftur');
-    type('Magnesíum mest', shown('m'));
+    type('Mesti massi Mg', shown('m'));
     press('Athuga');
     expect(lines()).toEqual(filled('logi', 'aska', 'syra', 'lengst'));
     forward('lengd');
@@ -338,7 +338,7 @@ describe('Magnesíumtilraunin on screen', () => {
     const lab = LABS.syra;
 
     expect(screen.getByText(lab.task)).toBeTruthy();
-    expect(screen.queryByLabelText('Magnesíum mest')).toBeNull();
+    expect(screen.queryByLabelText('Mesti massi Mg')).toBeNull();
     expect(picture()).toBe(PICTURE.tubeEmpty);
 
     doAct();
@@ -346,7 +346,7 @@ describe('Magnesíumtilraunin on screen', () => {
     expect(picture()).toBe(PICTURE.cylinder);
     doAct();
     expect(action()).toBeNull();
-    expect(screen.getByLabelText('Magnesíum mest')).toBeTruthy();
+    expect(screen.getByLabelText('Mesti massi Mg')).toBeTruthy();
     expect(screen.getByLabelText('Lengsti bútur')).toBeTruthy();
     expect(document.activeElement).not.toBe(document.body);
     // Neither answer is on screen with the question.
@@ -477,7 +477,7 @@ describe('Magnesíumtilraunin on screen', () => {
     doLab(item('lengd'));
 
     // One HCl for each Mg: the hint names the slip, never the grams.
-    type('Magnesíum mest', '0,243');
+    type('Mesti massi Mg', '0,243');
     type('Lengsti bútur', shown('L'));
     press('Athuga');
     expect(verdict().textContent).toContain('Skoðaðu stuðlana í efnajöfnunni');
@@ -485,10 +485,10 @@ describe('Magnesíumtilraunin on screen', () => {
     settle();
     expect(document.activeElement).toBe(verdict());
     press('Reyna aftur');
-    const field = screen.getByLabelText('Magnesíum mest') as HTMLInputElement;
+    const field = screen.getByLabelText('Mesti massi Mg') as HTMLInputElement;
     expect(field.value).toBe('0,243');
     expect(document.activeElement).not.toBe(document.body);
-    type('Magnesíum mest', shown('m'));
+    type('Mesti massi Mg', shown('m'));
     press('Athuga');
     expect(verdict().textContent).toContain(item('lengd').answer);
     forward('lengd');
@@ -558,14 +558,14 @@ describe('Magnesíumtilraunin on screen', () => {
     playTo('lengd');
     doLab(item('lengd'));
 
-    type('Magnesíum mest', 'abc');
+    type('Mesti massi Mg', 'abc');
     type('Lengsti bútur', shown('L'));
     press('Athuga');
     expect(screen.getByRole('alert').textContent).toContain(UNREADABLE);
     expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
 
     // 0,1 is the grams rounded too far to tell from a wrong method.
-    type('Magnesíum mest', '0,1');
+    type('Mesti massi Mg', '0,1');
     expect(screen.queryByRole('alert')).toBeNull();
     press('Athuga');
     expect(screen.getByRole('alert').textContent).toContain('tveimur markverðum stöfum');
@@ -573,7 +573,7 @@ describe('Magnesíumtilraunin on screen', () => {
     expect(check()).toBeTruthy();
 
     // The first try is still to come.
-    type('Magnesíum mest', '1,22');
+    type('Mesti massi Mg', '1,22');
     expect(screen.queryByRole('alert')).toBeNull();
     press('Athuga');
     expect(verdict().textContent).toContain('komman er ekki á réttum stað');
@@ -585,7 +585,7 @@ describe('Magnesíumtilraunin on screen', () => {
     start();
     playTo('lengd');
     doLab(item('lengd'));
-    type('Magnesíum mest', '0,12');
+    type('Mesti massi Mg', '0,12');
     type('Lengsti bútur', '7,5');
     press('Athuga');
     expect(within(verdict()).getByText('Rétt!')).toBeTruthy();

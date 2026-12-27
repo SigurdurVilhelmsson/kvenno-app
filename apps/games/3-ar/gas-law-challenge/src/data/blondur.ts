@@ -158,7 +158,8 @@ function massablanda(): BlondurProblem {
     id: 'massablanda',
     topic: 'dalton',
     name: 'Blanda gefin í grömmum',
-    setting: 'Vetni, nitur og argon eru saman í lokuðu íláti.',
+    setting:
+      'Vetni, nitur og argon eru saman í lokuðu íláti. Massi hverrar lofttegundar er gefinn.',
     given: [`V = ${d(V, 2)} L, t = ${c} °C`, ...gases.map((g) => `${d(g.m, g.digits)} g ${g.f}`)],
     question: 'Hver er heildarþrýstingurinn í ílátinu?',
     unit: 'atm',
@@ -232,12 +233,13 @@ function thurtSurefni(): BlondurProblem {
     id: 'thurt-surefni',
     topic: 'vatn',
     name: 'Þurrt súrefni',
-    setting: 'Súrefni er safnað yfir vatni. Hvað tæki súrefnið eitt mikið pláss, án vatnsgufunnar?',
+    setting:
+      'Súrefni er safnað yfir vatni, svo í flöskunni er líka vatnsgufa. Hún er síðan fjarlægð.',
     given: [
       `V = ${d(V, 3)} L, P(heild) = ${P} torr, t = ${d(c, 1)} °C`,
       `Gufunarþrýstingur vatns við ${c} °C: ${d(water, 1)} torr`,
     ],
-    question: `Hvert væri rúmmál þurra súrefnisins við ${P} torr og ${d(c, 1)} °C?`,
+    question: `Hvert er rúmmál þurra súrefnisins við ${P} torr og ${d(c, 1)} °C?`,
     unit: 'L',
     answer,
     steps: [
@@ -269,7 +271,7 @@ function etylen(): BlondurProblem {
     name: 'Etýlen brennur',
     setting:
       'Etýlen brennur í súrefni og myndar koldíoxíð og vatnsgufu. Öll rúmmálin eru mæld við 25 °C og 760 torr.',
-    given: ['C₂H₄(g) + 3 O₂(g) → 2 CO₂(g) + 2 H₂O(g)', `${d(V, 1)} L C₂H₄`],
+    given: ['C₂H₄(g) + 3O₂(g) → 2CO₂(g) + 2H₂O(g)', `${d(V, 1)} L C₂H₄`],
     question: 'Hversu mikið rúmmál af súrefni þarf?',
     unit: 'L',
     answer,
@@ -278,7 +280,7 @@ function etylen(): BlondurProblem {
       `V(O₂) = ${d(V, 1)} L × 3/1 = ${d(answer, 1)} L`,
     ],
     slips: [
-      { value: V, text: 'Rúmmálin fylgja stuðlunum: 3 O₂ á móti 1 C₂H₄.' },
+      { value: V, text: 'Rúmmálin fylgja stuðlunum í jöfnunni: 3 L af O₂ á móti 1 L af C₂H₄.' },
       { value: 2 * V, text: 'Stuðullinn 2 tilheyrir CO₂ og H₂O. Súrefnið hefur stuðulinn 3.' },
       { value: V / 3, text: 'Hlutfallið snerist við: þrisvar sinnum meira súrefni en etýlen.' },
     ],
@@ -302,7 +304,7 @@ function gallin(): BlondurProblem {
     name: 'Vetni úr gallíni',
     setting: 'Gallín hvarfast við umframmagn af saltsýru og vetni myndast.',
     given: [
-      '2 Ga(s) + 6 HCl(aq) → 2 GaCl₃(aq) + 3 H₂(g)',
+      '2Ga(s) + 6HCl(aq) → 2GaCl₃(aq) + 3H₂(g)',
       `${d(m, 2)} g Ga`,
       `Vetnið við ${c} °C og ${torr} torr`,
     ],
@@ -318,7 +320,7 @@ function gallin(): BlondurProblem {
     slips: [
       {
         value: volumeOf(nGa, T, P),
-        text: 'Mólin af gallíni eru ekki mólin af vetni: 2 Ga gefa 3 H₂, svo margfaldaðu með 3/2.',
+        text: 'Mólfjöldi vetnis er ekki sá sami og gallíns: 2 mól af Ga gefa 3 mól af H₂, svo margfaldaðu með 3/2.',
       },
       {
         value: volumeOf(nH2, T, torr),

@@ -10,7 +10,7 @@ import { describe, it, expect } from 'vitest';
  * **Why this exists.** The question data moved to the comma on 2026-09-22
  * (guarded by `icelandic-text.test.ts`), but the numbers the components format
  * at render time still wrote a full stop: the answer and the difference on the
- * feedback screen, the revealed answer, the simulator's readouts and the given
+ * feedback screen, the revealed answer and the given
  * values themselves (`0.26 atm` beside a question that says `0,26 atm`). A
  * student was taught one format and shown another.
  *

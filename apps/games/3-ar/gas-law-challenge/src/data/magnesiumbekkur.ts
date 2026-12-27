@@ -232,7 +232,7 @@ export const items: LabItem[] = [
       { id: 'rett', text: EQUATION.burning, correct: true },
       { id: 'mg2o', text: '4Mg(s) + O₂(g) → 2Mg₂O(s)', correct: false, look: CHARGES_LOOK },
     ],
-    answer: `Magnesíum er í flokki 2, hefur tvær gildisrafeindir og myndar jónina Mg²⁺. Súrefni myndar O²⁻, svo oxíðið er ${OXIDE}. Súrefni er tvíatóma, O₂, og því þarf tvö Mg-atóm á móti hverri O₂ sameind: ${EQUATION.burning}. Hvíta askan er magnesíumoxíð.`,
+    answer: `Magnesíum er í flokki 2, hefur tvær gildisrafeindir og myndar jónina Mg²⁺. Súrefni myndar O²⁻, svo oxíðið er ${OXIDE}. Súrefni er tvíatóma, O₂, og því þarf tvö Mg-atóm á móti hverri O₂-sameind: ${EQUATION.burning}. Hvíta askan er magnesíumoxíð.`,
   },
   {
     id: 'vermi',
@@ -294,7 +294,7 @@ export const items: LabItem[] = [
     lab: 'syra',
     prompt: `Hver cm af borðanum vegur ${PER_CM} g. Hve mörg grömm af magnesíum getur sýran í glasinu mest leyst upp, og hve langur bútur er það?`,
     fields: [
-      { key: 'm', label: 'Magnesíum mest', unit: 'g' },
+      { key: 'm', label: 'Mesti massi Mg', unit: 'g' },
       { key: 'L', label: 'Lengsti bútur', unit: 'cm' },
     ],
     answer: `n(${ACID}) = ${ACID_L} L × ${ACID_M} M = ${SHOWN.acidMoles.text} mól. Hvert Mg-atóm þarf ${PER_METAL} ${ACID}, svo mest leysast ${SHOWN.acidMoles.text} / ${PER_METAL} = ${SHOWN.mostMoles.text} mól af ${METAL}. ${SHOWN.mostMoles.text} mól × ${SHOWN.molarMass.text} g/mól = ${SHOWN.mostGrams.text} g. ${SHOWN.mostGrams.text} g / ${PER_CM} g/cm = ${SHOWN.longest.text} cm.`,
@@ -308,7 +308,7 @@ export const items: LabItem[] = [
       { key: 'n', label: 'Magnesíum í bútnum', unit: 'mól' },
       { key: 'c', label: '[Mg²⁺]', unit: 'M' },
     ],
-    answer: `${STRIP_CM} cm × ${PER_CM} g/cm = ${SHOWN.stripGrams.text} g. ${SHOWN.stripGrams.text} g / ${SHOWN.molarMass.text} g/mól = ${SHOWN.stripMoles.text} mól. Hvert Mg-atóm verður að einni Mg²⁺ jón og rúmmál lausnarinnar er enn um ${ACID_ML} mL: ${SHOWN.stripMoles.text} mól / ${ACID_L} L = ${SHOWN.ionMolar.text} M. Búturinn notaði aðeins ${SHOWN.acidUsed.text} mól af ${SHOWN.acidMoles.text} mólum af ${ACID}, svo sýran var í umframmagni.`,
+    answer: `${STRIP_CM} cm × ${PER_CM} g/cm = ${SHOWN.stripGrams.text} g. ${SHOWN.stripGrams.text} g / ${SHOWN.molarMass.text} g/mól = ${SHOWN.stripMoles.text} mól. Hvert Mg-atóm verður að einni Mg²⁺-jón og rúmmál lausnarinnar er enn um ${ACID_ML} mL: ${SHOWN.stripMoles.text} mól / ${ACID_L} L = ${SHOWN.ionMolar.text} M. Búturinn notaði aðeins ${SHOWN.acidUsed.text} mól af ${SHOWN.acidMoles.text} mólum af ${ACID}, svo sýran var í umframmagni.`,
   },
   {
     id: 'vetni',
@@ -357,23 +357,23 @@ export const items: LabItem[] = [
     options: [
       {
         id: 'sameindir',
-        text: `${ACID} sameindir, ${ACID_M} mól í hverjum lítra`,
+        text: `${ACID}-sameindir, ${ACID_M} mól í hverjum lítra`,
         correct: false,
         look: `${ACID} er sterk sýra. Hvað verður um sameindir sterkrar sýru í vatni?`,
       },
       {
         id: 'jonir',
-        text: `H⁺ og Cl⁻ jónir, því ${ACID} jónast að fullu í vatni`,
+        text: `H⁺- og Cl⁻-jónir, því ${ACID} jónast að fullu í vatni`,
         correct: true,
       },
       {
         id: 'frumefni',
-        text: `H₂ og Cl₂ sameindir, því ${ACID} klofnar í frumefnin sín`,
+        text: `H₂- og Cl₂-sameindir, því ${ACID} klofnar í frumefnin sín`,
         correct: false,
         look: 'Sýra klofnar ekki í frumefnin sín í vatni. Hvað einkennir allar súrar lausnir?',
       },
     ],
-    answer: `${ACID} er sterk sýra og jónast að fullu í vatni, svo í lausninni eru H⁺ og Cl⁻ jónir og nær engar ${ACID} sameindir. M stendur fyrir mól í hverjum lítra: í ${ACID_M} M saltsýru eru ${ACID_M} mól af H⁺ og ${ACID_M} mól af Cl⁻ í hverjum lítra.`,
+    answer: `${ACID} er sterk sýra og jónast að fullu í vatni, svo í lausninni eru H⁺- og Cl⁻-jónir og nær engar ${ACID}-sameindir. M stendur fyrir mól í hverjum lítra: í ${ACID_M} M saltsýru eru ${ACID_M} mól af H⁺ og ${ACID_M} mól af Cl⁻ í hverjum lítra.`,
   },
   {
     id: 'thynning',
@@ -405,7 +405,7 @@ export const items: LabItem[] = [
         correct: true,
       },
     ],
-    answer: `Mg-atómið lætur frá sér tvær rafeindir og oxast í Mg²⁺. H⁺ jónirnar taka við þeim og afoxast í H₂: ${EQUATION.net}. Cl⁻ tekur ekki þátt og er meðjón. Magnesíum stendur á undan vetni í virkniröð málma, svo það er vetnislosandi málmur.`,
+    answer: `Mg-atómið lætur frá sér tvær rafeindir og oxast í Mg²⁺. H⁺-jónirnar taka við þeim og afoxast í H₂: ${EQUATION.net}. Cl⁻ tekur ekki þátt og er meðjón. Magnesíum stendur á undan vetni í virkniröð málma, svo það er vetnislosandi málmur.`,
   },
 ];
 
@@ -528,7 +528,7 @@ export const TOLERANCE = {
 } as const;
 
 const ML_AS_LITRES = 'Rúmmálið var notað í mL. Mólstyrkur er mól í hverjum lítra.';
-const SAME_COUNT = 'Hvert Mg-atóm verður að einni Mg²⁺ jón, svo mólin eru jafn mörg.';
+const SAME_COUNT = 'Hvert Mg-atóm verður að einni Mg²⁺-jón, svo mólin eru jafnmörg.';
 
 export const TARGETS = {
   m: {
@@ -610,7 +610,7 @@ export const TARGETS = {
       },
       {
         value: WORKSHEET.acidMolar,
-        text: 'Þetta er styrkur saltsýrunnar. Hér er spurt um Mg²⁺ jónirnar sem komu úr bútnum.',
+        text: 'Þetta er styrkur saltsýrunnar. Hér er spurt um Mg²⁺-jónirnar sem komu úr bútnum.',
       },
       {
         value: mostMoles() / acidLitres(),
@@ -645,7 +645,7 @@ export const TARGETS = {
         text: 'Það vantar styrk þynntu sýrunnar í útreikninginn.',
       },
     ],
-    general: 'Mólin af HCl eru jafn mörg fyrir og eftir þynninguna: M₁V₁ = M₂V₂. Leystu fyrir V₁.',
+    general: 'Mólin af HCl eru jafnmörg fyrir og eftir þynninguna: M₁V₁ = M₂V₂. Leystu fyrir V₁.',
   },
 } satisfies Record<string, Target>;
 

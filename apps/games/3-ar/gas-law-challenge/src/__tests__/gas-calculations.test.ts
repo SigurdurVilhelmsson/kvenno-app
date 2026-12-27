@@ -165,11 +165,11 @@ describe('getFormula', () => {
   });
 
   it('returns correct formula for T', () => {
-    expect(getFormula('T')).toBe('T = PV/nR');
+    expect(getFormula('T')).toBe('T = PV/(nR)');
   });
 
   it('returns correct formula for n', () => {
-    expect(getFormula('n')).toBe('n = PV/RT');
+    expect(getFormula('n')).toBe('n = PV/(RT)');
   });
 });
 

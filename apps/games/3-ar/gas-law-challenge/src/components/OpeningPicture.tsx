@@ -82,6 +82,13 @@ export function OpeningPicture({ revealed }: { revealed: boolean }) {
           strokeDasharray="6 5"
           data-stood-at={revealed || undefined}
         />
+        {/* What the broken line is */}
+        <text x={WALL_R + 16} y={line - 2} fontSize={13} fill="#9a3412">
+          fyrir
+        </text>
+        <text x={WALL_R + 16} y={line + 12} fontSize={13} fill="#9a3412">
+          hitun
+        </text>
         {!revealed && <Unknown x={(WALL_L + WALL_R) / 2} y={(line + FLOOR) / 2} size={70} />}
       </g>
     </CardPicture>

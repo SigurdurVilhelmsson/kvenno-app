@@ -222,7 +222,7 @@ export const items: BenchItem[] = [
     id: 'mol',
     line: 'n',
     prompt:
-      'Loftið yfir edikinu var í flöskunni fyrir hvarfið og er þar enn, svo aðeins rúmmál blöðrunnar telst. Hve mörg mól af CO₂ mynduðust?',
+      'Loft var í flöskunni fyrir hvarfið, svo rúmmál blöðrunnar er rúmmál gassins sem bættist við. Hve mörg mól af CO₂ mynduðust?',
     fields: [{ key: 'n', label: 'CO₂ sem myndaðist', unit: 'mól' }],
     answer: `n = PV/(RT) = ${SHOWN.atm.text} × ${SHOWN.litres.text} / (${d(R)} × ${KELVIN}) = ${SHOWN.co2.text} mól. Loftið yfir edikinu er ekki talið með, því það var í flöskunni fyrir hvarfið.`,
   },
@@ -234,8 +234,8 @@ export const items: BenchItem[] = [
     answer: `${SHOWN.co2.text} mól / ${SHOWN.most.text} mól × 100 % = ${pct(SHOWN.percent.value, DECIMALS.percent)}. Hluti koldíoxíðsins varð eftir uppleystur í vökvanum, eins og í gosi, og blaðran er ekki nákvæm kúla.`,
   },
   {
+    // No line of the Mæliblað is marked here: the marked one would be the answer.
     id: 'ovissa',
-    line: 'C',
     prompt: 'Hvar er mesta óvissan í þessum mælingum?',
     look: 'Hve stór hluti af hverri mælingu er óvissan? Og hvaða mæling er sett í þriðja veldi?',
     options: [
@@ -263,7 +263,7 @@ export const FACTS: Partial<Record<ItemId, FactSheet>> = {
   takmarkandi: {
     caption: 'Hvarfefnin',
     rows: [
-      ['Matarsódi í blöðrunni', `${SHOWN.sodaMoles.text} mól`],
+      ['Matarsódi (NaHCO₃) í blöðrunni', `${SHOWN.sodaMoles.text} mól`],
       [`Ediksýra í ${WORKSHEET.vinegarMl} mL af ediki`, `${SHOWN.acidMoles.text} mól`],
     ],
     note: EQUATION,
@@ -310,12 +310,13 @@ export const FACTS: Partial<Record<ItemId, FactSheet>> = {
     ],
   },
   ovissa: {
-    caption: 'Hve nákvæmt les hvert tæki?',
+    caption: 'Hve nákvæm er hver mæling?',
     rows: [
       ['Vogin', `${d(STEP.balanceG, 2)} g af ${SHOWN.grams.text} g`],
       ['Málbandið', `${d(STEP.tapeCm)} cm af ${CIRCUMFERENCE} cm`],
-      ['Loftþrýstingur', `${STEP.pressureHpa} hPa af ${READINGS.pressureHpa} hPa`],
+      ['Loftþrýstingurinn', `${STEP.pressureHpa} hPa af ${READINGS.pressureHpa} hPa`],
     ],
+    note: 'Fyrri talan er minnsta skrefið í mælingunni.',
   },
 };
 
@@ -358,7 +359,7 @@ export const PREDICTION: Prediction = {
   ],
   outcome: 'minna',
   seen: `Það freyðir í flöskunni og blaðran blæs út. Brotna línan sýnir kúlu sem tekur ${SHOWN.mostLitres.text} L.`,
-  explanation: `Blaðran varð minni en ${SHOWN.mostLitres.text} L. Loftið yfir edikinu var í flöskunni fyrir hvarfið og er þar enn, svo blaðran stækkar aðeins um gasið sem bættist við. Hluti koldíoxíðsins verður líka eftir uppleystur í vökvanum, eins og í gosi.`,
+  explanation: `Blaðran varð minni en ${SHOWN.mostLitres.text} L. Loft var í flöskunni fyrir hvarfið, svo blaðran stækkar aðeins um gasið sem bættist við. Hluti koldíoxíðsins verður líka eftir uppleystur í vökvanum, eins og í gosi.`,
 };
 
 /** Counted items and the prediction, for the bar's position. */
