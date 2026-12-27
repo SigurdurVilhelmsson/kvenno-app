@@ -123,7 +123,7 @@ describe('the menu', () => {
     // Stig 2 opened in the middle of its answer options.
     press(button(within(container), /Stig 2: Rökstuðningur/));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(within(container).getByText('Þynning með vatni')).toBeTruthy();
+    expect(within(container).getByText('Vatni bætt við')).toBeTruthy();
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe('Stig 2: Rökstuðningur');
   });
@@ -193,12 +193,16 @@ describe('the menu', () => {
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe('Kanna leysni');
 
-    // Moving the slider brings the button; focus stays on the slider.
+    // The slider moved and the gases looked at bring the button; focus stays where it was.
     const slider = ui.getByRole('slider', { name: /Hitastig/ });
     slider.focus();
     fireEvent.change(slider, { target: { value: '70' } });
     frame();
     expect(focused()).toBe(slider);
+    const gases = button(ui, 'Lofttegundir');
+    gases.focus();
+    press(gases);
+    expect(focused()).toBe(gases);
 
     scrollTo.mockClear();
     later();
@@ -282,10 +286,10 @@ describe('Stig 1', () => {
     const { container } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
     press(button(ui, 'Byrja'));
-    expect(ui.getByText('Um einingar í þessu verkefni')).toBeTruthy();
+    expect(ui.getByText('Eindirnar á myndunum')).toBeTruthy();
     later();
     press(button(ui, 'Byrja'));
-    expect(ui.queryByText('Um einingar í þessu verkefni')).toBeNull();
+    expect(ui.queryByText('Eindirnar á myndunum')).toBeNull();
     expect(focused()?.tagName).toBe('H1');
   });
 
@@ -356,7 +360,7 @@ describe('Stig 1', () => {
 
     // 50 eindir in 100 mL is 5,0 M, over the 2,0 M asked for.
     press(button(ui, 'Athuga'));
-    expectVerdictFocused(/Rangt.*Styrkurinn er of hár\./);
+    expectVerdictFocused(/Rangt.*Styrkurinn er of hár: 5,00 M, en markmiðið er 2,00 M\./);
     expect(scrollBy).toHaveBeenCalled();
     // A miss leaves the beaker live: Athuga stays, and nothing else is offered.
     expect(button(ui, 'Athuga')).toBeTruthy();
@@ -368,7 +372,7 @@ describe('Stig 1', () => {
 
     later();
     press(button(ui, 'Athuga'));
-    expectVerdictFocused(/Styrkurinn er of lágur\./);
+    expectVerdictFocused(/Styrkurinn er of lágur: 1,25 M/);
 
     // Right: the one verdict, and no miss beside it.
     fireEvent.change(ui.getByRole('slider'), { target: { value: '250' } });
@@ -406,7 +410,7 @@ describe('Stig 2', () => {
     press(next);
     expect(ui.getByLabelText('2 af 12')).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect(focused()?.textContent).toMatch(/^Bæta við uppleystu efni/);
+    expect(focused()?.textContent).toMatch(/^Meira leyst upp/);
   });
 
   it('on a desktop, leaves the page alone when all is on screen, and brings back a prompt scrolled above', () => {
@@ -453,8 +457,9 @@ describe('Stig 2', () => {
     press(button(ui, 'Kanna leysni'));
     expect((ui.getByRole('slider', { name: /Hitastig/ }) as HTMLInputElement).value).toBe('80');
     expect(button(ui, /CaSO₄/).getAttribute('aria-pressed')).toBe('true');
-    // The same page as the menu's card opens, with the same things to take from it.
-    expect(ui.getByRole('heading', { level: 3, name: 'Lykilatriði' })).toBeTruthy();
+    // The same graph as on the menu's card, without that page's takeaways: here they would
+    // answer the questions about leysni behind the dialog.
+    expect(within(ui.getByRole('dialog')).queryByText('Mundu')).toBeNull();
   });
 });
 
@@ -462,7 +467,7 @@ describe('Stig 3', () => {
   it('focuses the verdict after Athuga and the next problem after Næsta', () => {
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    fireEvent.change(ui.getByRole('textbox'), { target: { value: '999' } });
     press(button(ui, 'Athuga'));
     expectVerdictFocused(/Rangt/);
 
@@ -474,20 +479,20 @@ describe('Stig 3', () => {
     press(next);
     expect(ui.getByLabelText('2 af 10')).toBeTruthy();
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
-    expect((ui.getByPlaceholderText('0,000') as HTMLInputElement).value).toBe('');
+    expect((ui.getByRole('textbox') as HTMLInputElement).value).toBe('');
   });
 
   it('returns focus to the field after Reyna aftur, and Enter there waits 400 ms', () => {
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    fireEvent.change(ui.getByRole('textbox'), { target: { value: '999' } });
     press(button(ui, 'Athuga'));
     later();
     press(button(ui, 'Reyna aftur'));
     expect(focused()?.tagName).toBe('INPUT');
 
     // The second Enter of a double press lands in the field, on the same wrong answer.
-    const field = ui.getByPlaceholderText('0,000');
+    const field = ui.getByRole('textbox');
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(container.querySelector('.feedback-panel')).toBeNull();
     later();
@@ -505,7 +510,7 @@ describe('Stig 3', () => {
     top = 100;
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
-    fireEvent.change(ui.getByPlaceholderText('0,000'), { target: { value: '999' } });
+    fireEvent.change(ui.getByRole('textbox'), { target: { value: '999' } });
     press(button(ui, 'Athuga'));
     expect(scrollBy).not.toHaveBeenCalled();
 

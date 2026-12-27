@@ -57,20 +57,20 @@ const LEVEL_ICONS = { 1: '💧', 2: '🤔', 3: '📐' } as const;
 const LEVEL_TEXT = {
   1: {
     name: 'Stig 1: Hugtök',
-    description: 'Sjónræn meðhöndlun, engir útreikningar',
-    details:
-      'Dragðu, smelltu og sjáðu hvernig styrkur breytist í rauntíma. Byggðu innsæi fyrir M = n/V.',
+    description: 'Stilltu styrkinn í bikarglasi, án útreikninga',
+    details: 'Bættu við efni eða vatni og sjáðu hvað verður um styrkinn.',
   },
   2: {
     name: 'Stig 2: Rökstuðningur',
-    description: 'Spáðu fyrir um breytingar: fjölval',
-    details: '"Hvað gerist ef...?" spurningar. Notaðu hugtökin sem þú lærðir.',
+    description: 'Hvað verður um styrkinn og leysnina?',
+    details:
+      'Vatni er bætt við, lausnum blandað saman eða hitanum breytt. Þú velur svar og færð skýringu.',
   },
   3: {
     name: 'Stig 3: Útreikningar',
-    description: 'Reikna styrk með einingagreiningu',
+    description: 'Reiknaðu styrk, massa og rúmmál',
     details:
-      'Notaðu umreikningsstuðla og einingagreiningu til að leysa þynningar- og styrkreikningsdæmi. Eitt dæmi í ppm eða ppb fylgir sem ítarefni.',
+      'Mólstyrkur, þynning, massaprósenta og mólhlutfall, með formúlukorti til hliðar. Eitt dæmi í ppm eða ppb fylgir sem ítarefni.',
   },
 } as const;
 
@@ -180,7 +180,7 @@ function App() {
                 data-level-card={0}
                 onClick={() => setScreen('level0')}
                 title="Stig 0: Rafkleyfi"
-                subtitle="Hvað verður um efnið þegar það leysist — og leiðir lausnin straum?"
+                subtitle="Hvað verður um efnið þegar það leysist upp, og leiðir lausnin rafstraum?"
                 description="Sterkur rafkleyfi, veikur rafkleyfi, órafkleyft efni"
                 result={levelResult(0)}
               />
@@ -197,7 +197,7 @@ function App() {
                       data-level-card="kannaleysni"
                       onClick={() => setScreen('kannaleysni')}
                       title={KANNA_LEYSNI_TITLE}
-                      subtitle="Sjáðu hvernig hitastig hefur áhrif á leysni fastra efna og lofttegunda."
+                      subtitle="Sjáðu hvernig hiti breytir leysni fastra efna og lofttegunda."
                       result={progress.kannaLeysniCompleted ? resultLabel() : null}
                     />
                   )}

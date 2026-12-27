@@ -57,7 +57,7 @@ describe('validateInput', () => {
   it('returns error when value is >= 1000', () => {
     const result = validateInput('1000');
     expect(result.valid).toBe(false);
-    expect(result.error).toBe('Talan er of há (< 1000)');
+    expect(result.error).toBe('Talan þarf að vera lægri en 1000');
   });
 
   it('accepts valid positive number below 1000', () => {
@@ -76,7 +76,7 @@ describe('validateInput', () => {
   it('rejects scientific notation that exceeds bounds', () => {
     const result = validateInput('1e4');
     expect(result.valid).toBe(false);
-    expect(result.error).toBe('Talan er of há (< 1000)');
+    expect(result.error).toBe('Talan þarf að vera lægri en 1000');
   });
 });
 
@@ -113,7 +113,7 @@ describe('checkAnswer', () => {
 describe('getContextualFeedback', () => {
   it('returns "very far" message for > 50% error', () => {
     const feedback = getContextualFeedback(200, 100);
-    expect(feedback).toContain('Mjög langt frá');
+    expect(feedback).toContain('Langt frá');
   });
 
   it('gives the general line for a 20-50% error, and asks nothing about mL', () => {

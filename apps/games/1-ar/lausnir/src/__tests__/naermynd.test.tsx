@@ -57,6 +57,14 @@ function predict(container: HTMLElement, option: string = PREDICTION.outcome) {
   fireEvent.click(ui.getByRole('button', { name: 'Sjá hvað gerist' }));
 }
 
+it('draws the battery the text speaks of, in every conductivity cell', () => {
+  const { container } = render(<Level0Electrolytes onBack={() => {}} onComplete={() => {}} />);
+  expect(container.textContent).toContain('tengd við rafhlöðu og peru');
+  const cells = container.querySelectorAll('[data-bulb]');
+  expect(cells).toHaveLength(3);
+  expect(container.querySelectorAll('[data-battery]')).toHaveLength(cells.length);
+});
+
 /** Nærmynd at its scenes: the opening prediction made and left with `Áfram`. */
 function scenes(onBack: () => void = () => {}) {
   const view = render(<NaermyndElectrolytes onBack={onBack} />);
@@ -199,7 +207,7 @@ describe('Stig 0 Nærmynd screen', () => {
       'Ediksýra: dauf pera; 19 heilar sameindir og eitt jónapar, teiknað ýkt.'
     );
     expect(screen.getByTestId('exaggerated-pair')).toBeTruthy();
-    expect(screen.getByTestId('exaggeration-note').textContent).toContain('0,27');
+    expect(screen.getByTestId('exaggeration-note').textContent).toContain('innan við ein');
   });
 
   it('compares the three side by side', () => {

@@ -48,7 +48,8 @@ const solution = `${d(VOLUME_ML, 1)} mL af ${d(CONCENTRATION_M, 3)} M lausn`;
  * dissolved salt is whole units of NaCl spread through the water, as sugar molecules are.
  */
 export const PREDICTION = {
-  setup: `Matarsalt, NaCl, er leyst upp í vatni: ${solution}. Tvö rafskaut með peru standa ofan í lausninni.`,
+  setup:
+    'Matarsalt, NaCl, er leyst upp í vatni. Tvö rafskaut úr málmi standa ofan í lausninni og eru tengd við rafhlöðu og peru.',
   question: 'Hvað er þá í lausninni, auk vatnssameindanna?',
   options: [
     { id: 'einingar', label: 'Heilar NaCl-einingar, dreifðar um vatnið' },
@@ -71,13 +72,13 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í bikarnum eru {solution}: {mmol(AMOUNT_MMOL)} af NaCl. Í vatninu klofnar hver einasta
-          eining í Na⁺ og Cl⁻, svo í lausninni eru {mmol(ionsMmol(NACL.ionPairs))} af jónum og engin
-          heil NaCl-eining.
+          Í bikarnum eru {solution}. M er mól í lítra, svo í honum eru {mmol(AMOUNT_MMOL)} af NaCl.
+          Í vatninu klofnar hver einasta eining í Na⁺ og Cl⁻. Því eru{' '}
+          {mmol(ionsMmol(NACL.ionPairs))} af jónum í lausninni og engin heil NaCl-eining.
         </p>
         <p>
-          Jónirnar bera strauminn milli rafskautanna og peran logar skært. Natríumklóríð er{' '}
-          <strong>{CLASSES[NACL.electrolyte].name.toLowerCase()}</strong>.
+          Jónirnar bera strauminn milli rafskautanna og peran logar skært. Efni sem klofnar
+          algjörlega í jónir er <strong>{CLASSES[NACL.electrolyte].name.toLowerCase()}</strong>.
         </p>
       </>
     ),
@@ -89,13 +90,13 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Sami styrkur, {solution}: {mmol(AMOUNT_MMOL)} af glúkósa. Hann leysist vel upp, en
-          sameindirnar dreifast heilar um vatnið. Engin jón myndast.
+          Hér er jafnmikið af glúkósa, {mmol(AMOUNT_MMOL)}. Hann leysist vel upp, en sameindirnar
+          dreifast heilar um vatnið. Engin jón myndast.
         </p>
         <p>
-          Án jóna ber ekkert strauminn og peran er slökkt. Glúkósi er{' '}
-          <strong>{CLASSES[GLUCOSE.electrolyte].name.toLowerCase()}</strong>: að leysast upp og að
-          klofna í jónir er ekki sami hluturinn.
+          Án jóna ber ekkert strauminn og peran er slökkt. Efni sem klofnar ekki í jónir er{' '}
+          <strong>{CLASSES[GLUCOSE.electrolyte].name.toLowerCase()}</strong>. Að leysast upp og að
+          klofna í jónir er ekki það sama.
         </p>
       </>
     ),
@@ -107,21 +108,21 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Aftur {solution}: {mmol(AMOUNT_MMOL)} af ediksýru. Tvöfalda örin segir að hún klofni
-          aðeins að hluta. Við þennan styrk klofna um {d(100 * ACETIC_FRACTION, 1)} % sameindanna,
-          svo í lausninni eru aðeins {mmol(ACETIC_IONS_MMOL)} af jónum.
+          Hér er líka jafnmikið af ediksýru, {mmol(AMOUNT_MMOL)}. Tvöfalda örin í jöfnunni segir að
+          hún klofni aðeins að hluta. Við þennan styrk klofna um {d(100 * ACETIC_FRACTION, 1)} %
+          sameindanna og hver þeirra gefur tvær jónir, svo í lausninni eru aðeins{' '}
+          {mmol(ACETIC_IONS_MMOL)} af jónum.
         </p>
         <p>
-          Fáar jónir bera lítinn straum og peran logar dauft. Ediksýra er{' '}
+          Fáar jónir bera lítinn straum og peran logar dauft. Efni sem klofnar aðeins að hluta er{' '}
           <strong>{CLASSES[ACETIC.electrolyte].name.toLowerCase()}</strong>.
         </p>
       </>
     ),
     note: (
       <>
-        Eitt jónapar er teiknað með strikalínu. Í raun klofna aðeins {d(ACETIC.trueIonPairs)} af
-        þeim {UNITS} sameindum sem teiknaðar eru, minna en ein; án parsins liti ediksýran út eins og
-        glúkósi.
+        Jónaparið innan strikalínunnar er teiknað til að sýna hvaða jónir myndast. Af {UNITS}{' '}
+        sameindum klofnar innan við ein, svo í réttu hlutfalli sæist engin jón á myndinni.
       </>
     ),
   },
@@ -137,11 +138,11 @@ export const STEPS: Step[] = [
           natríumklóríði, {mmol(ACETIC_IONS_MMOL)} úr ediksýru og {mmol(0)} úr glúkósa.
         </p>
         <p>
-          Birta perunnar fylgir jónunum, ekki því hve vel efnið leysist. Sterk sýra eins og saltsýra
-          myndi lýsa jafnskært og natríumklóríð, því hún klofnar líka algjörlega.
+          Birta perunnar fylgir jónunum, ekki því hve vel efnið leysist. Í saltsýru af sama styrk
+          logar peran líka skært, því hún klofnar algjörlega.
         </p>
       </>
     ),
-    note: <>Ediksýran sýnir eitt jónapar með strikalínu, eins og í skrefinu á undan.</>,
+    note: <>Jónaparið í ediksýrunni er teiknað innan strikalínu, eins og á myndinni á undan.</>,
   },
 ];

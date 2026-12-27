@@ -295,7 +295,7 @@ describe('the run', () => {
 
   it('says on the result what the group made', () => {
     expect(resultLine('a')).toBe(
-      'Hópurinn bjó til 100 mL af 0,1 M CuCl₂(aq) úr 1,70 g af CuCl₂·2H₂O og þynnti 25 mL af henni í 250 mL af 0,01 M lausn.'
+      'Hópurinn bjó til 100 mL af 0,1 M CuCl₂(aq) úr 1,70 g af CuCl₂·2H₂O og þynnti 25 mL af henni upp í 250 mL, svo úr varð 0,01 M lausn.'
     );
     expect(resultLine('b')).toContain('úr 4,04 g af Fe(NO₃)₃·9H₂O og þynnti 20 mL');
   });

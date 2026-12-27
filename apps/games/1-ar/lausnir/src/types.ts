@@ -52,8 +52,8 @@ export interface Problem {
   unit: string;
   difficulty: Difficulty;
   hints: string[];
-  /** The worked solution, for a type StepBySolution has no layout of its own for. */
-  steps?: { title: string; lines: string[] }[];
+  /** The worked solution, a heading and its lines for each step. */
+  steps: { title: string; lines: string[] }[];
   /**
    * Answers a likely slip produces, each with what to say when a student's
    * answer lands on one. Outside the answer's tolerance by construction.

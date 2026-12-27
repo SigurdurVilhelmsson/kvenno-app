@@ -1,12 +1,7 @@
-import {
-  Beaker as Glass,
-  CardPicture,
-  Scattered,
-  Unknown,
-  darker,
-  lighter,
-} from '@shared/components';
+import { Beaker as Glass, CardPicture, Scattered, Unknown } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
+
+import { PARTICLE_COLOR, solutionColor } from './Beaker';
 
 /** One beaker of the picture: how it differs from the first, what is in it and its molarity. */
 export interface StyrkurBeaker {
@@ -19,8 +14,6 @@ export interface StyrkurBeaker {
 interface StyrkurPictureProps {
   /** The beaker at the start, then one for each change the question names. */
   beakers: StyrkurBeaker[];
-  /** The colour of the challenge's own beaker, which comes after the prediction. */
-  color: string;
   revealed: boolean;
 }
 
@@ -36,9 +29,10 @@ const PARTICLE = 4.2;
 /**
  * The picture on each prediction in Stig 1: the challenge's beaker as it starts, with its
  * particles, and an open one for each change the question names. The particles and the volumes are
- * the challenge's own, so what the student sees is what the molarity is worked out from.
+ * the challenge's own, so what the student sees is what the molarity is worked out from. The
+ * teaching page in front of them shows one beaker, to say what a drawn particle stands for.
  */
-export function StyrkurPicture({ beakers, color, revealed }: StyrkurPictureProps) {
+export function StyrkurPicture({ beakers, revealed }: StyrkurPictureProps) {
   const middle = (i: number) => (WIDTH / beakers.length) * (i + 0.5);
   const known = (i: number) => revealed || i === 0;
   const inside = beakers.map((b, i) =>
@@ -69,13 +63,11 @@ export function StyrkurPicture({ beakers, color, revealed }: StyrkurPictureProps
             width={GLASS_WIDTH}
             height={FOOT - TOP}
             level={known(i) ? level : null}
-            color={lighter(color, 0.62)}
+            color={known(i) ? solutionColor(b.molarity) : undefined}
           >
             {known(i) ? (
               <Scattered
-                groups={[
-                  { kind: 'eind', count: b.molecules, color: darker(color, 0.12), r: PARTICLE },
-                ]}
+                groups={[{ kind: 'eind', count: b.molecules, color: PARTICLE_COLOR, r: PARTICLE }]}
                 room={(r) => ({
                   left: left + r + 6,
                   right: left + GLASS_WIDTH - r - 6,

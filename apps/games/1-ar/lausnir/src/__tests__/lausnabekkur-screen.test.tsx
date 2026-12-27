@@ -309,15 +309,18 @@ describe('Lausnatilraunin on screen', () => {
     expect(status()).toBe(lab.status('a')[0]);
     expect(flasks()).toEqual(['full', 'tom']);
     expect(pipette()!.getAttribute('data-filled')).toBe('false');
+    // The line lit is the volume being made up, and the ion's molarity once it is asked.
+    const lit = () => document.querySelector('[data-lab-record] [aria-current]')!.textContent;
+    expect(lit()).toMatch(/^Lausn 2: rúmmál/);
 
     settle();
     fireEvent.click(action()!);
     expect(pipette()!.getAttribute('data-filled')).toBe('true');
-    expect(flasks()).toEqual(['full', 'tom']);
+    expect(flasks()).toEqual(['tekid', 'tom']);
     settle();
     fireEvent.click(action()!);
     expect(pipette()!.getAttribute('data-filled')).toBe('false');
-    expect(flasks()).toEqual(['full', 'botn']);
+    expect(flasks()).toEqual(['tekid', 'botn']);
     settle();
     fireEvent.click(action()!);
 
@@ -328,6 +331,7 @@ describe('Lausnatilraunin on screen', () => {
     // The salt's molarity is given from the worksheet; the ion's is the question.
     expect(document.querySelector('[data-facts]')!.textContent).toContain('0,01 M');
     expect(page()).not.toContain('0,02');
+    expect(lit()).toMatch(/^Lausn 2: mólstyrkur/);
     expect(document.activeElement).not.toBe(document.body);
   });
 

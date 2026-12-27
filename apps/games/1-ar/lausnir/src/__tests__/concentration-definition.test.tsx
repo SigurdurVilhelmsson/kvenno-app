@@ -19,13 +19,13 @@ const level1 = readFileSync(join(__dirname, '..', 'components', 'Level1.tsx'), '
 const level2 = readFileSync(join(__dirname, '..', 'components', 'Level2.tsx'), 'utf8');
 
 describe('Stig 1 defines concentration as the book does', () => {
-  it('writes mólstyrkur = mól / L and never particles over volume', () => {
-    expect(level1).toMatch(/Mólstyrkur = mól \/ L/);
+  it('writes mólstyrkur = mól ÷ lítrar and never particles over volume', () => {
+    expect(level1).toMatch(/Mólstyrkur = mól ÷ lítrar/);
     expect(level1).not.toMatch(/Styrkur = \(?s?a?meind/i);
   });
 
   it('says what one drawn particle stands for on the play screen', () => {
-    expect(level1).toMatch(/hver eind = 0,01 mól/);
+    expect(level1).toMatch(/ein eind er 0,01 mól/);
   });
 
   it('calls the drawn particles eindir, in Stig 1 and Stig 2', () => {

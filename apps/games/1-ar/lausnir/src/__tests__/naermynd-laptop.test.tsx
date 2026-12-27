@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WIDE_QUERY } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { NaermyndElectrolytes } from '../components/NaermyndElectrolytes';
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Stig 0's Nærmynd on a laptop (Siggi, 2026-12-24: a scene needed scrolling to be seen whole,

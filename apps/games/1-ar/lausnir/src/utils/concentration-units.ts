@@ -1,8 +1,8 @@
-import { formatDecimal, molarMassOf } from '@shared/utils';
+import { formatDecimal, formatScientific, molarMassOf, parseStudentNumber } from '@shared/utils';
 
 import { CHEMICALS } from '../data';
 import { type Chemical, type Problem } from '../types';
-import { formatAnswer } from './validation';
+import { formatAnswer, formatCarried } from './validation';
 
 /**
  * Concentration units other than molarity, from the book's ch03/m68704
@@ -59,9 +59,9 @@ export function generateMassPercentProblem(): Problem {
     unit: '%',
     difficulty: 'hard',
     hints: [
-      'Massaprósenta = (massi efnis / massi lausnar) × 100 %',
+      'Massaprósenta = massi efnis ÷ massi lausnar × 100 %',
       `Massi lausnar = massi efnis + massi vatns = ${solute} g + ${water} g = ${solution} g`,
-      `Massaprósenta = (${solute} / ${solution}) × 100 % = ${formatAnswer(answer)} %`,
+      `Massaprósenta = ${solute} g ÷ ${solution} g × 100 % = ${formatAnswer(answer)} %`,
     ],
     steps: [
       { title: 'Gefið:', lines: [`Massi efnis: ${solute} g`, `Massi vatns: ${water} g`] },
@@ -70,8 +70,8 @@ export function generateMassPercentProblem(): Problem {
         lines: [`Lausnin er efnið og vatnið saman: ${solute} g + ${water} g = ${solution} g`],
       },
       {
-        title: 'Skref 2: Hlutfall sem prósenta',
-        lines: [`(${solute} g / ${solution} g) × 100 % = ${formatAnswer(answer)} %`],
+        title: 'Skref 2: Massi efnis deilt með massa lausnar',
+        lines: [`${solute} g ÷ ${solution} g × 100 % = ${formatAnswer(answer)} %`],
       },
     ],
     wrongRoutes: [
@@ -112,6 +112,8 @@ export function generatePpmProblem(): Problem {
   const answer = ((traceMass * toGrams) / sample) * factor;
   const unit = ppb ? 'ppb' : 'ppm';
   const power = ppb ? '10⁹' : '10⁶';
+  // µg are millionths of a gram: written out, 0,86 µg is seven decimals.
+  const grams = ppb ? formatScientific(traceMass * toGrams, 2) : formatAnswer(traceMass * toGrams);
   return {
     id: crypto.randomUUID(),
     type: 'ppm',
@@ -122,9 +124,9 @@ export function generatePpmProblem(): Problem {
     unit,
     difficulty: 'hard',
     hints: [
-      `${unit} = (massi efnis / massi lausnar) × ${power}, báðir massar í sömu einingu`,
-      `${n(traceMass)} ${unitMass} = ${formatAnswer(traceMass * toGrams)} g`,
-      `${unit} = (${formatAnswer(traceMass * toGrams)} / ${n(sample)}) × ${power} = ${formatAnswer(answer)} ${unit}`,
+      `${unit} = massi efnis ÷ massi lausnar × ${power}, og báðir massar í sömu einingu`,
+      `${n(traceMass)} ${unitMass} = ${grams} g`,
+      `${unit} = ${grams} g ÷ ${n(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`,
     ],
     steps: [
       {
@@ -133,13 +135,11 @@ export function generatePpmProblem(): Problem {
       },
       {
         title: 'Skref 1: Sama massaeining',
-        lines: [`${n(traceMass)} ${unitMass} = ${formatAnswer(traceMass * toGrams)} g`],
+        lines: [`${n(traceMass)} ${unitMass} = ${grams} g`],
       },
       {
-        title: `Skref 2: Hlutfall × ${power}`,
-        lines: [
-          `(${formatAnswer(traceMass * toGrams)} g / ${n(sample)} g) × ${power} = ${formatAnswer(answer)} ${unit}`,
-        ],
+        title: `Skref 2: Massi efnis deilt með massa lausnar, sinnum ${power}`,
+        lines: [`${grams} g ÷ ${n(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`],
       },
     ],
     // For ppm, forgetting mg → g and multiplying by 10⁹ both give 1000 times
@@ -225,6 +225,19 @@ export function generateMoleFractionProblem(): Problem {
   const mass = Math.max(1, Math.round(ratio * nWater * molarMass));
   const nSolute = mass / molarMass;
   const answer = nSolute / (nSolute + nWater);
+  // Both amounts to as many figures as it takes for the two printed numbers to give the answer
+  // printed. Where the answer lies close to a rounding step, the water's needs more than four.
+  const fromPrinted = (solutes: number, waters: number) => solutes / (solutes + waters);
+  let printedWater = nWater;
+  let molSolute = '';
+  for (let figures = 4; figures < 9; figures++) {
+    printedWater = Number.parseFloat(nWater.toPrecision(figures));
+    molSolute = formatCarried(nSolute, answer, (p) => fromPrinted(p, printedWater));
+    const carried = fromPrinted(parseStudentNumber(molSolute), printedWater);
+    if (formatAnswer(carried) === formatAnswer(answer)) break;
+  }
+  const molWater = n(printedWater);
+  const total = n(Number.parseFloat((parseStudentNumber(molSolute) + printedWater).toPrecision(8)));
   return {
     id: crypto.randomUUID(),
     type: 'moleFraction',
@@ -235,9 +248,9 @@ export function generateMoleFractionProblem(): Problem {
     unit: '',
     difficulty: 'hard',
     hints: [
-      'Mólhlutfall efnis = mól efnisins / mól allra efna í lausninni',
-      `mól ${solute.gen} = ${mass} / ${n(molarMass)} = ${formatAnswer(nSolute)}; mól vatns = ${water} / ${n(WATER_MOLAR_MASS)} = ${formatAnswer(nWater)}`,
-      `Mólhlutfall = ${formatAnswer(nSolute)} / (${formatAnswer(nSolute)} + ${formatAnswer(nWater)}) = ${formatAnswer(answer)}`,
+      'Mólhlutfall = mól efnis ÷ mól allra efna í lausninni',
+      `Mól ${solute.gen}: ${mass} g ÷ ${n(molarMass)} g/mól = ${molSolute} mól. Mól vatns: ${water} g ÷ ${n(WATER_MOLAR_MASS)} g/mól = ${molWater} mól`,
+      `Mólhlutfall = ${molSolute} ÷ (${molSolute} + ${molWater}) = ${formatAnswer(answer)}`,
     ],
     steps: [
       {
@@ -250,15 +263,16 @@ export function generateMoleFractionProblem(): Problem {
       {
         title: 'Skref 1: Mól hvors efnis',
         lines: [
-          `mól ${solute.gen} = ${mass} g / ${n(molarMass)} g/mól = ${formatAnswer(nSolute)} mól`,
-          `mól vatns = ${water} g / ${n(WATER_MOLAR_MASS)} g/mól = ${formatAnswer(nWater)} mól`,
+          `Mól ${solute.gen}: ${mass} g ÷ ${n(molarMass)} g/mól = ${molSolute} mól`,
+          `Mól vatns: ${water} g ÷ ${n(WATER_MOLAR_MASS)} g/mól = ${molWater} mól`,
         ],
       },
       {
-        title: 'Skref 2: Deilt með heildarfjölda móla',
+        title: 'Skref 2: Mól efnis deilt með mólum alls',
         lines: [
-          `${formatAnswer(nSolute)} / (${formatAnswer(nSolute)} + ${formatAnswer(nWater)}) = ${formatAnswer(answer)}`,
-          'Mólhlutfall hefur enga einingu, og mólhlutföll allra efna í lausninni eru samtals 1.',
+          `Alls: ${molSolute} mól + ${molWater} mól = ${total} mól`,
+          `Mólhlutfall = ${molSolute} mól ÷ ${total} mól = ${formatAnswer(answer)}`,
+          'Mólhlutfall hefur enga einingu.',
         ],
       },
     ],
