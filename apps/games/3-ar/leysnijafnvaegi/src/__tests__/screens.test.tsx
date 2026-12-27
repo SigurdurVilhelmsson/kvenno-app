@@ -5,7 +5,7 @@ import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { KannaScreen } from '../components/KannaScreen';
 import { MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../data/problems';
-import { SALTS, SALT_NOTES, saltBy } from '../data/salts';
+import { KANNA_SALTS, SALTS, SALT_NOTES, saltBy } from '../data/salts';
 import { gradeScientific, molarSolubility } from '../engine/ksp';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
@@ -42,7 +42,7 @@ describe('Kanna draws a bar for every solubility it can show', () => {
     const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
     const slider = within(container).getByRole('slider');
     const steps = Number(slider.getAttribute('max')) + 1;
-    for (const salt of SALTS) {
+    for (const salt of KANNA_SALTS) {
       fireEvent.click(within(container).getByRole('button', { name: salt.formula }));
       for (let step = 0; step < steps; step++) {
         fireEvent.change(slider, { target: { value: String(step) } });
@@ -63,14 +63,15 @@ describe('Kanna draws a bar for every solubility it can show', () => {
 describe('Kanna says where the two books disagree', () => {
   // The four divergence notes in salts.ts were maintainer prose no screen rendered, though
   // BaSO₄'s says a student checking the Icelandic appendix finds a 14 times different molar
-  // solubility, and Æfa asks for exactly that (mobile-pass decision 121, 2026-10-23).
-  const LINE = 'Íslenska kennslubókin gefur annað gildi — hér er notað gildi Brown.';
+  // solubility (mobile-pass decision 121, 2026-10-23).
+  const LINE =
+    'Íslenska kennslubókin gefur annað Ksp. Hér er notað gildið úr ensku kennslubókinni (Brown).';
 
   it('on every salt the books disagree about, BaSO₄ among them, and on no other', () => {
     const { container } = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />);
-    const divergent = SALTS.filter((s) => SALT_NOTES.get(s.formula)?.divergenceNote);
+    const divergent = KANNA_SALTS.filter((s) => SALT_NOTES.get(s.formula)?.divergenceNote);
     expect(divergent.map((s) => s.formula)).toContain('BaSO₄');
-    for (const salt of SALTS) {
+    for (const salt of KANNA_SALTS) {
       fireEvent.click(within(container).getByRole('button', { name: salt.formula }));
       const shown = within(container).queryByText(LINE) !== null;
       expect(shown, salt.formula).toBe(divergent.includes(salt));

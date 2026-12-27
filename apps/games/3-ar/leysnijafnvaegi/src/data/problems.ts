@@ -9,13 +9,13 @@
  * one drift in a file is the whole argument for not keeping two copies.
  */
 
-import { SALTS, saltBy } from './salts';
 import {
   molarSolubility,
   mixAndCompare,
   precipitationOrder,
   solubilityWithCommonIon,
 } from '../engine/ksp';
+import { SALTS, saltBy } from './salts';
 
 export type Difficulty = 'ledd' | 'mid' | 'thung';
 
@@ -29,21 +29,29 @@ export interface SolubilityProblem {
   answer: number;
 }
 
+/**
+ * No page before Æfa prints what one of these asks for. Skilja works Ag₂CrO₄ out, Nærmynd and
+ * the opening search give AgCl's solubility, and Kanna gives a solubility to one figure only,
+ * which is not enough for an answer; until 2026-12-27 five of the ten answers stood on those
+ * pages. The salts asked about from the other end, from s to Ksp, are not in Kanna's list.
+ * The first is CuCO₃ and not CaCO₃, whose 6,7 × 10⁻⁵ M is by chance also Skilja's answer.
+ * NiCO₃ is a 1:1 salt after a row of cube roots, so the ratio has to be read each time.
+ */
 const SOLUBILITY_ORDER: {
   formula: string;
   difficulty: Difficulty;
   direction: 'kspToS' | 'sToKsp';
 }[] = [
-  { formula: 'AgCl', difficulty: 'ledd', direction: 'kspToS' },
-  { formula: 'BaSO₄', difficulty: 'ledd', direction: 'kspToS' },
-  { formula: 'AgBr', difficulty: 'ledd', direction: 'sToKsp' },
+  { formula: 'CuCO₃', difficulty: 'ledd', direction: 'kspToS' },
+  { formula: 'FeCO₃', difficulty: 'ledd', direction: 'kspToS' },
+  { formula: 'SrCO₃', difficulty: 'ledd', direction: 'sToKsp' },
   { formula: 'CaF₂', difficulty: 'mid', direction: 'kspToS' },
   { formula: 'PbF₂', difficulty: 'mid', direction: 'kspToS' },
   { formula: 'Mn(OH)₂', difficulty: 'mid', direction: 'sToKsp' },
-  { formula: 'Ag₂CrO₄', difficulty: 'thung', direction: 'kspToS' },
-  { formula: 'Ag₂CO₃', difficulty: 'thung', direction: 'kspToS' },
-  { formula: 'Ag₂SO₄', difficulty: 'thung', direction: 'sToKsp' },
   { formula: 'PbCl₂', difficulty: 'mid', direction: 'kspToS' },
+  { formula: 'Ag₂CO₃', difficulty: 'thung', direction: 'kspToS' },
+  { formula: 'NiCO₃', difficulty: 'thung', direction: 'kspToS' },
+  { formula: 'Ag₂SO₄', difficulty: 'thung', direction: 'sToKsp' },
 ];
 
 export const SOLUBILITY_PROBLEMS: SolubilityProblem[] = SOLUBILITY_ORDER.map((p) => {
@@ -127,7 +135,7 @@ const MIXING_ORDER: Omit<
     difficulty: 'ledd',
     cation: { concentration: 2.0e-4, volume: 0.05, source: 'AgNO₃' },
     anion: { concentration: 2.0e-4, volume: 0.05, source: 'NaCl' },
-    context: 'Vel yfir mörkunum — Q er 56-falt Ksp, svo botnfallið sést strax.',
+    context: 'Blandan verður strax skýjuð.',
   },
   {
     formula: 'AgCl',
@@ -135,7 +143,7 @@ const MIXING_ORDER: Omit<
     cation: { concentration: 2.0e-6, volume: 0.05, source: 'AgNO₃' },
     anion: { concentration: 2.0e-6, volume: 0.05, source: 'NaCl' },
     context:
-      'Sömu efni, hundraðfalt þynnri. Nú gerist ekkert — og það er allur munurinn á „torleyst“ og „fellur út“.',
+      'Sömu efni og í dæmi 1 en hundrað sinnum þynnri lausnir. Nú helst allt uppleyst, þótt AgCl sé torleyst.',
   },
   {
     formula: 'BaSO₄',
@@ -144,7 +152,7 @@ const MIXING_ORDER: Omit<
     // "does not" by the Icelandic book, whose Ksp for BaSO₄ is 209 times larger.
     cation: { concentration: 1.0e-3, volume: 0.1, source: 'BaCl₂' },
     anion: { concentration: 1.0e-3, volume: 0.1, source: 'Na₂SO₄' },
-    context: 'Jafnstór rúmmál, svo báðir styrkir helmingast áður en nokkuð annað gerist.',
+    context: 'Rúmmálin eru jöfn, svo styrkur beggja jóna helmingast við blöndunina.',
   },
   {
     formula: 'BaSO₄',
@@ -153,7 +161,7 @@ const MIXING_ORDER: Omit<
     cation: { concentration: 4.0e-3, volume: 0.025, source: 'BaCl₂' },
     anion: { concentration: 4.0e-3, volume: 0.075, source: 'Na₂SO₄' },
     context:
-      'Ójöfn rúmmál: 25 mL á móti 75 mL. Styrkirnir þynnast ekki jafnt, og þar fellur flest fólk.',
+      'Rúmmálin eru ekki jöfn: [Ba²⁺] verður fjórðungur af því sem var en [SO₄²⁻] þrír fjórðu. Algeng villa er að helminga styrk beggja jóna.',
   },
   {
     formula: 'CaF₂',
@@ -162,7 +170,7 @@ const MIXING_ORDER: Omit<
     // small number, since the two BaSO₄ problems had to move far over the line.
     cation: { concentration: 1.2e-3, volume: 0.05, source: 'CaCl₂' },
     anion: { concentration: 1.2e-3, volume: 0.05, source: 'NaF' },
-    context: 'Hlutfallið 1:2, svo flúoríðstyrkurinn fer í annað veldi í Q.',
+    context: 'Hlutfallið er 1:2, svo [F⁻] fer í annað veldi í Q.',
   },
   {
     // The close call is AgBr, which both books give as 5,0 × 10⁻¹³. It was SrCO₃,
@@ -172,8 +180,7 @@ const MIXING_ORDER: Omit<
     difficulty: 'mid',
     cation: { concentration: 1.3e-6, volume: 0.05, source: 'AgNO₃' },
     anion: { concentration: 1.3e-6, volume: 0.05, source: 'NaBr' },
-    context:
-      'Naumt: Q lendir rétt undir Ksp. Svona dæmi er ekki hægt að giska á — það verður að reikna.',
+    context: 'Hér munar svo litlu að ekki er hægt að giska. Það verður að reikna.',
   },
 ];
 
@@ -212,10 +219,12 @@ const FRACTIONAL_ORDER: Omit<FractionalProblem, 'order' | 'defeatsKspOrdering'>[
     sharedIonName: 'Ag⁺',
     difficulty: 'thung',
     context:
-      'Mohr-títrun. Lausnin inniheldur bæði klóríð og krómat í 0,010 M, og silfurnítrati er dreypt í. Silfurkrómat er með mun lægra Ksp en silfurklóríð — 150-falt lægra hjá Brown, 18-falt í íslensku bókinni — og fellur samt út á eftir. Það er einmitt þess vegna sem rauði liturinn virkar sem litvísir: hann kemur ekki fyrr en klóríðið er uppurið.',
+      'Þetta er Mohr-títrun, sem mælir styrk klóríðs. Rautt Ag₂CrO₄ sést ekki fyrr en næstum allt Cl⁻ er fallið út, svo CrO₄²⁻ nýtist sem litvísir.',
+    // Not the 0,010 M of each that Nærmynd's scene shows, so the numbers are still to be worked
+    // out here; the chromate is as dilute as an indicator is.
     candidates: [
-      { formula: 'AgCl', otherIonConcentration: 0.01 },
-      { formula: 'Ag₂CrO₄', otherIonConcentration: 0.01 },
+      { formula: 'AgCl', otherIonConcentration: 0.1 },
+      { formula: 'Ag₂CrO₄', otherIonConcentration: 0.005 },
     ],
   },
   {
@@ -224,7 +233,7 @@ const FRACTIONAL_ORDER: Omit<FractionalProblem, 'order' | 'defeatsKspOrdering'>[
     sharedIonName: 'CO₃²⁻',
     difficulty: 'mid',
     context:
-      'Lausn með kalsíum, strontíum og járni(II), öll í 0,010 M. Natríumkarbónati er bætt hægt út í. Hér eru öll þrjú söltin 1:1, svo röðin fylgir Ksp — berðu það saman við Mohr-dæmið.',
+      'Hér er hlutfallið 1:1 í öllum söltunum og styrkur jónanna sá sami, svo röðin fylgir Ksp. Berðu það saman við dæmið á undan.',
     candidates: [
       { formula: 'CaCO₃', otherIonConcentration: 0.01 },
       { formula: 'SrCO₃', otherIonConcentration: 0.01 },

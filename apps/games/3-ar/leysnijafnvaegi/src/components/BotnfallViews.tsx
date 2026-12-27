@@ -3,7 +3,7 @@ import { type ReactNode } from 'react';
 import { GlassMark, type GlassMarkState } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
-import { LOOK, lookOf, power } from '../data/botnfall';
+import { LOOK, SEARCH_WORDS, lookOf, power } from '../data/botnfall';
 import {
   EXPONENTS,
   SEARCH_STEPS,
@@ -233,6 +233,15 @@ export function ProductRuler({
           data-tested={step}
         />
       ))}
+      <text
+        x={RULER.right + 14}
+        y={RULER.y - 20}
+        textAnchor="end"
+        className="fill-warm-700"
+        fontSize="13"
+      >
+        {SEARCH_WORDS.axis}
+      </text>
       {named && (
         <g data-ksp-mark>
           <line
@@ -256,6 +265,24 @@ export function ProductRuler({
         </g>
       )}
     </svg>
+  );
+}
+
+/** What the marks on the scale are: a dot for each glass tried, and the gap still open. */
+export function RulerKey() {
+  return (
+    <ul className="flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-xs text-warm-700">
+      {[
+        { mark: 'rounded-full border-2 border-sky-600 bg-white', name: LOOK.clear },
+        { mark: 'rounded-full border-2 border-stone-700 bg-stone-600', name: LOOK.cloudy },
+        { mark: 'border border-amber-300 bg-amber-100', name: SEARCH_WORDS.gap },
+      ].map(({ mark, name }) => (
+        <li key={name} className="flex items-center gap-1.5">
+          <span aria-hidden="true" className={`h-3 w-3 ${mark}`} />
+          {name}
+        </li>
+      ))}
+    </ul>
   );
 }
 

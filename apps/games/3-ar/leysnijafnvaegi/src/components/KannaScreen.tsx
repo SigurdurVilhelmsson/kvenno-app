@@ -3,9 +3,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { SectionBar } from '@shared/components';
 import { focusTarget, formatDecimal, revealSpan, useArmedAfter } from '@shared/utils';
 
-import { Sci } from './Sci';
-import { SALTS, SALT_NOTES } from '../data/salts';
+import { power as formatPower } from '../data/botnfall';
+import { KANNA_SALTS, SALT_NOTES } from '../data/salts';
 import { formatScientific, molarSolubility, solubilityWithCommonIon } from '../engine/ksp';
+import { Sci } from './Sci';
 
 /**
  * Kanna — the discovery phase. No right or wrong, no score.
@@ -14,13 +15,15 @@ import { formatScientific, molarSolubility, solubilityWithCommonIon } from '../e
  *
  * **"Torleyst" is a number.** A Year-1 student learned from
  * `1-ar/utfellingarhvorf` that AgCl does not dissolve. It does: 1,3 × 10⁻⁵ M of
- * it, which is small and is not zero. Lining the pool up by Ksp shows a range
- * of twelve orders of magnitude hiding inside one word.
+ * it, which is small and is not zero. Eleven salts to pick from show a range
+ * of many orders of magnitude hiding inside one word. A solubility is printed
+ * to one figure, `um 1 × 10⁻⁵ M`: enough to compare salts by, and not the answer
+ * to a problem Æfa asks a page later (it was, until 2026-12-27).
  *
  * **Adding one of its own ions makes it far less soluble still.**
  * `samjónahrif`. The slider is the phase's whole argument: drag it and AgCl's
  * solubility falls by a factor of seven thousand, without anything being
- * removed from the beaker.
+ * removed from the beaker. What happens is said only once it has happened.
  */
 
 interface Props {
@@ -28,18 +31,35 @@ interface Props {
   onBack: () => void;
 }
 
-const STEPS = [0, 0.0001, 0.001, 0.01, 0.05, 0.1];
+/** Each step adds ten times as much as the one before it. */
+const STEPS = [0, 0.0001, 0.001, 0.01, 0.1];
 
 // The bar's log scale, taken from every solubility the screen can draw: each
 // salt in pure water and at each slider step. A fixed floor used to sit at
 // 10⁻⁹ M, and the slider takes AgI, AgBr, FeCO₃ and Mn(OH)₂ below it — so the
 // most suppressed cases, the ones the phase exists to show, drew an empty
 // bar, which reads as a solubility of zero.
-const LOG_SOLUBILITIES = SALTS.flatMap((s) =>
+const LOG_SOLUBILITIES = KANNA_SALTS.flatMap((s) =>
   STEPS.map((c) => Math.log10(solubilityWithCommonIon(s, 'anion', c).exact))
 );
 const LOG_LO = Math.floor(Math.min(...LOG_SOLUBILITIES));
 const LOG_HI = Math.ceil(Math.max(...LOG_SOLUBILITIES));
+/** The powers of ten printed under the bars: every third one, from one end to the other. */
+const TICKS = Array.from({ length: (LOG_HI - LOG_LO) / 3 + 1 }, (_, i) => LOG_LO + 3 * i);
+
+/** One figure: enough to compare salts by, and never an answer to a problem in Æfa. */
+const about = (value: number) => `um ${formatScientific(value, 1)}`;
+
+/** How many times less dissolves, in words: the size of the change, not its digits. */
+function timesLess(factor: number): string {
+  if (factor < 1.1) return 'Leysnin er næstum sú sama og í hreinu vatni. Dragðu sleðann lengra.';
+  if (factor < 10) {
+    return `Leysnin er ${formatDecimal(factor, 1)} sinnum minni en í hreinu vatni.`;
+  }
+  const power = Math.min(Math.floor(Math.log10(factor)), 6);
+  const words = ['', '10', '100', '1 000', '10 000', '100 000', 'milljón'][power];
+  return `Leysnin er meira en ${words} sinnum minni en í hreinu vatni.`;
+}
 
 export function KannaScreen({ onComplete, onBack }: Props) {
   const [formula, setFormula] = useState('AgCl');
@@ -53,6 +73,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
   const onwardRef = useRef<HTMLButtonElement>(null);
   const commonIonHeadingId = useId();
   const saltNameId = useId();
+  const sliderId = useId();
   // The slider brings "Áfram" in: a press that lands on it at once is dropped.
   const armed = useArmedAfter(400, moved);
 
@@ -95,7 +116,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
     };
   }, []);
 
-  const salt = SALTS.find((s) => s.formula === formula)!;
+  const salt = KANNA_SALTS.find((s) => s.formula === formula)!;
   const note = SALT_NOTES.get(salt.formula);
   const pure = molarSolubility(salt);
   const concentration = STEPS[stepIndex];
@@ -118,21 +139,25 @@ export function KannaScreen({ onComplete, onBack }: Props) {
         </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
-          Í Útfellingarhvörfum lærðirðu að silfurklóríð sé torleyst. Það leysist samt, bara mjög
-          lítið. Hér er talan á bak við orðið, og hún er ekki sú sama fyrir öll efni sem
-          leysnireglurnar kalla torleyst.
+          Torleyst salt leysist líka, bara mjög lítið. Veldu sölt og berðu þau saman.{' '}
+          <strong>Mólarleysnin s</strong> er hve mörg mól af saltinu eru í einum lítra af mettaðri
+          lausn. <strong>Leysnimargfeldið Ksp</strong> er reiknað úr styrk jónanna í henni við{' '}
+          <span className="whitespace-nowrap">25 °C</span>.
         </p>
 
-        {/* On a phone a grid of four (three below 360 px, seven on its side),
+        {/* On a phone a grid of four (three below 360 px, six on its side),
             each formula whole on one line in its cell. */}
         <div
           ref={chipsRef}
-          className="mb-6 flex flex-wrap gap-2 phone:mb-3 phone:grid phone:grid-cols-3 phone:gap-1.5 min-[360px]:phone:grid-cols-4 phone-land:grid-cols-7"
+          role="group"
+          aria-label="Salt"
+          className="mb-6 flex flex-wrap gap-2 phone:mb-3 phone:grid phone:grid-cols-3 phone:gap-1.5 min-[360px]:phone:grid-cols-4 phone-land:grid-cols-6"
         >
-          {SALTS.map((s) => (
+          {KANNA_SALTS.map((s) => (
             <button
               key={s.formula}
               type="button"
+              aria-pressed={s.formula === formula}
               onClick={() => pick(s.formula)}
               className={`game-btn rounded-lg border-2 px-3 py-2 font-mono text-sm pointer-coarse:min-h-11 phone:whitespace-nowrap phone:px-0.5 phone:py-1.5 ${
                 s.formula === formula
@@ -166,15 +191,15 @@ export function KannaScreen({ onComplete, onBack }: Props) {
               stack. */}
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 sm:gap-4 phone:gap-x-3 phone:gap-y-1 min-[360px]:phone:grid-cols-2">
               <div>
-                <dt className="text-warm-600">Leysnimargfeldi</dt>
+                <dt className="text-warm-600">Leysnimargfeldi, Ksp</dt>
                 <dd className="font-mono text-lg text-warm-900 phone:text-base">
                   <Sci value={salt.ksp} />
                 </dd>
               </div>
               <div>
-                <dt className="text-warm-600">Mólarleysni í hreinu vatni</dt>
+                <dt className="text-warm-600">Mólarleysni í hreinu vatni, s</dt>
                 <dd className="font-mono text-lg text-warm-900 phone:text-base">
-                  <Sci value={pure} figures={3} unit="M" />
+                  <span className="whitespace-nowrap">{about(pure)} M</span>
                 </dd>
               </div>
             </dl>
@@ -187,7 +212,8 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                 the student (mobile-pass decision 121). */}
             {note?.divergenceNote && (
               <p className="mt-2 text-sm text-warm-600">
-                Íslenska kennslubókin gefur annað gildi — hér er notað gildi Brown.
+                Íslenska kennslubókin gefur annað Ksp. Hér er notað gildið úr ensku kennslubókinni
+                (Brown).
               </p>
             )}
           </div>
@@ -199,28 +225,31 @@ export function KannaScreen({ onComplete, onBack }: Props) {
             className="mb-6 rounded-xl border-2 border-sky-200 bg-sky-50 p-4 sm:p-5 phone:mb-3 phone:p-3"
           >
             <h3 id={commonIonHeadingId} className="mb-1 font-semibold text-sky-900">
-              Bættu {salt.anion} út í — jóninni sem efnið á sjálft
+              Bættu {salt.anion} út í, jón sem er líka í saltinu
             </h3>
             <p className="mb-4 text-sm text-sky-800 phone:mb-2">
-              Ekkert er tekið úr glasinu. Samt fellur leysnin.
+              Jónin kemur úr öðru salti, sem er auðleyst. Fylgstu með leysninni.
             </p>
+            <label htmlFor={sliderId} className="block text-sm font-semibold text-sky-900">
+              Styrkur {salt.anion} sem bætt er við (M)
+            </label>
 
             {/* The track is 16 px tall; on a touch screen the whole 44 px strip
               around it takes the finger. */}
             <input
+              id={sliderId}
               ref={sliderRef}
               type="range"
               min={0}
               max={STEPS.length - 1}
               step={1}
               value={stepIndex}
-              aria-label={`Styrkur af ${salt.anion}`}
               aria-valuetext={`${formatDecimal(concentration)} M`}
               onChange={(e) => {
                 setStepIndex(Number(e.target.value));
                 setMoved(true);
               }}
-              className="w-full pointer-coarse:h-11"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
             />
             <div className="mb-4 flex justify-between font-mono text-xs text-sky-700 phone:mb-2">
               {STEPS.map((s) => (
@@ -229,31 +258,57 @@ export function KannaScreen({ onComplete, onBack }: Props) {
             </div>
 
             <div ref={barsRef} className="space-y-2">
+              <p className="text-sm font-semibold text-sky-900">Mólarleysni {salt.formula}</p>
               <Bar
-                label="Hreint vatn"
+                label="Í hreinu vatni"
                 width={barWidth(pure)}
-                value={formatScientific(pure, 3)}
+                value={about(pure)}
                 tone="bg-sky-400"
               />
               <Bar
                 label={
                   concentration === 0
-                    ? 'Sami mælikvarði'
+                    ? `Engu ${salt.anion} bætt við enn`
                     : `Í ${formatDecimal(concentration)} M ${salt.anion}`
                 }
                 width={barWidth(exact)}
-                value={formatScientific(exact, 3)}
+                value={about(exact)}
                 tone="bg-orange-400"
               />
+              {/* The scale the two bars are read on. The end labels stay inside the box. */}
+              <div aria-hidden="true" className="relative h-5 font-mono text-xs text-sky-700">
+                {TICKS.map((power, i) => (
+                  <span
+                    key={power}
+                    style={{ left: `${((power - LOG_LO) / (LOG_HI - LOG_LO)) * 100}%` }}
+                    className="absolute h-1 border-l border-sky-600"
+                  >
+                    <span
+                      className={`absolute top-1 whitespace-nowrap ${
+                        i === 0 ? 'left-0' : i === TICKS.length - 1 ? 'right-0' : '-translate-x-1/2'
+                      }`}
+                    >
+                      {formatPower(power)}
+                    </span>
+                  </span>
+                ))}
+              </div>
+              <p className="text-xs text-sky-800">
+                Lograkvarði: hver merkt tala er <span className="whitespace-nowrap">1 000</span>{' '}
+                sinnum stærri en sú næsta til vinstri.
+              </p>
             </div>
 
             {concentration > 0 && (
               <p className="mt-4 rounded-lg bg-white/70 p-3 text-sm text-sky-900 phone:mt-2 phone:px-3 phone:py-2">
-                <strong>
-                  {suppression < 10 ? formatDecimal(suppression, 1) : Math.round(suppression)}-falt
-                </strong>{' '}
-                minni leysni en í hreinu vatni. Þetta heita <strong>samjónahrif</strong>, og
-                skýringin kemur í næsta áfanga.
+                {timesLess(suppression)}
+                {suppression >= 1.1 && (
+                  <>
+                    {' '}
+                    Þetta heita <strong>samjónahrif</strong>, og skýringin kemur í{' '}
+                    <span className="whitespace-nowrap">2. Skilja</span>.
+                  </>
+                )}
               </p>
             )}
           </div>
@@ -264,23 +319,17 @@ export function KannaScreen({ onComplete, onBack }: Props) {
             been tried. */}
         <div className="border-t border-warm-200 pt-6 phone:pt-3">
           {moved ? (
-            <>
-              <p className="mb-3 text-sm text-warm-600 phone:mb-2">
-                Taktu eftir að súlurnar eru á lógaritmískum kvarða — annars sæist hreina vatnið
-                varla heldur.
-              </p>
-              <button
-                ref={onwardRef}
-                type="button"
-                onClick={armed(onComplete)}
-                className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
-              >
-                Áfram
-              </button>
-            </>
+            <button
+              ref={onwardRef}
+              type="button"
+              onClick={armed(onComplete)}
+              className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+            >
+              Áfram
+            </button>
           ) : (
             <p role="status" className="text-center text-sm text-warm-600">
-              Prófaðu að draga sleðann.
+              Dragðu sleðann til að halda áfram.
             </p>
           )}
         </div>

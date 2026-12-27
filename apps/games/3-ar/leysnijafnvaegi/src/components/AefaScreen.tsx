@@ -7,6 +7,7 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
+  Unbroken,
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
@@ -17,11 +18,12 @@ import { saltBy } from '../data/salts';
 import {
   dissolutionEquation,
   formatScientific,
-  gradeScientific,
+  gradeAnswer,
   kspExpression,
   molarSolubility,
   solubilitySlip,
   type GradeOutcome,
+  type Salt,
   type SolubilitySlip,
 } from '../engine/ksp';
 import { Sci } from './Sci';
@@ -80,7 +82,7 @@ const RUN = [...SOLUBILITY_PROBLEMS].sort((a, b) => ORDER[a.difficulty] - ORDER[
  */
 const EXAMPLE = { mantissa: '2,5', exponent: '−7' } as const;
 
-const EMPTY = `Fylltu í báða reitina — tölu og veldisvísi, t.d. ${EXAMPLE.mantissa} og ${EXAMPLE.exponent}.`;
+const EMPTY = `Fylltu í báða reitina: tölu og veldisvísi, t.d. ${EXAMPLE.mantissa} og ${EXAMPLE.exponent}.`;
 
 /**
  * What a wrong answer's two fields show, under the panel's own `Rangt`. Each
@@ -193,7 +195,7 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
 
   const check = () => {
     if (run.answered) return;
-    const graded = gradeScientific({ mantissa, exponent }, problem.answer);
+    const graded = gradeAnswer({ mantissa, exponent }, problem.answer);
     if (graded.outcome === 'ogilt') {
       setInvalid(graded.reason ?? 'tomt');
       setRefusals((n) => n + 1);
@@ -225,12 +227,12 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
     setInvalid(null);
   };
 
-  const answerText = `${formatScientific(problem.answer, 3)}${asksForSolubility ? ' M' : ''}`;
+  const answerText = `${formatScientific(problem.answer)}${asksForSolubility ? ' M' : ''}`;
   // The panel prints `Rétt!` or `Rangt`; this is the reason under it. A first
   // wrong try is told which root it took, where it is one of the two the topic
   // is known for, and otherwise which of the two fields is off.
   const said = slip ? SLIP[slip] : wrong ? WRONG[wrong] : '';
-  const reason = run.isRight ? '' : run.showAnswer ? `${said} Rétt svar: ${answerText}.` : said;
+  const reason = run.isRight ? '' : run.showAnswer ? `${said} Rétt svar: {${answerText}}.` : said;
 
   return (
     <div ref={rootRef} className="mx-auto max-w-5xl">
@@ -296,7 +298,8 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
                   onSubmit={() => checkRef.current?.click()}
                 />
                 <p className="mt-2 text-xs text-warm-500 phone:mt-1">
-                  Tvær tölur: fyrst talan, svo veldisvísirinn. Bæði komma og punktur virka.
+                  Fyrst talan með tveimur markverðum stöfum, svo veldisvísirinn. Bæði komma og
+                  punktur virka.
                 </p>
               </div>
               {!run.answered && invalid && (
@@ -312,23 +315,11 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
                 <FeedbackPanel
                   key={`${run.index}-${run.attempts}`}
                   feedback={{ isCorrect: run.isRight, explanation: reason }}
+                  explanationView={<Unbroken text={reason} />}
                   config={{ showExplanation: true }}
                 />
-                {/* Why the square root does not do, once the answer is out. */}
-                {final && asksForSolubility && salt.x * salt.y > 1 && (
-                  <VerdictDetail>
-                    Hlutfallið er {salt.x}:{salt.y}, svo Ksp = {salt.x > 1 ? `(${salt.x}s)` : 's'}
-                    {salt.x > 1 ? <sup className="pointer-coarse:text-[12px]">{salt.x}</sup> : ''}
-                    {salt.y > 1 ? `(${salt.y}s)` : '(s)'}
-                    {salt.y > 1 ? (
-                      <sup className="pointer-coarse:text-[12px]">{salt.y}</sup>
-                    ) : (
-                      ''
-                    )} = {Math.pow(salt.x, salt.x) * Math.pow(salt.y, salt.y)}s
-                    <sup className="pointer-coarse:text-[12px]">{salt.x + salt.y}</sup>.
-                    Kvaðratrótin á ekki við hér.
-                  </VerdictDetail>
-                )}
+                {/* The way to the answer, once it is out. */}
+                {final && <Working salt={salt} pure={pure} toSolubility={asksForSolubility} />}
               </div>
             ) : null
           }
@@ -344,5 +335,58 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
         />
       </div>
     </div>
+  );
+}
+
+/**
+ * How the answer is reached, for this salt's ratio and with this problem's numbers. Each line
+ * follows from the one above it, and the last one is the answer as printed.
+ */
+function Working({
+  salt,
+  pure,
+  toSolubility,
+}: {
+  salt: Salt;
+  pure: number;
+  toSolubility: boolean;
+}) {
+  const oneToOne = salt.x === 1 && salt.y === 1;
+  const ions = `${salt.x > 1 ? `(${salt.x}s)²` : 's'} · ${salt.y > 1 ? `(${salt.y}s)²` : 's'}`;
+  const inS = oneToOne ? 's²' : '4s³';
+  const ksp = formatScientific(salt.ksp);
+  const s = formatScientific(pure, 3);
+  const lines = toSolubility
+    ? [
+        `Ksp = ${ions} = ${inS}`,
+        oneToOne ? 's = √Ksp' : 's = ∛(Ksp / 4)',
+        `s = ${oneToOne ? `√(${ksp})` : `∛(${ksp} / 4)`} = ${formatScientific(pure)} M`,
+      ]
+    : [
+        `Ksp = ${ions} = ${inS}`,
+        `Ksp = ${oneToOne ? `(${s})²` : `4 · (${s})³`} = ${formatScientific(salt.ksp)}`,
+      ];
+  return (
+    <VerdictDetail>
+      <h3 className="font-semibold">Útreikningur</h3>
+      <p>
+        {oneToOne
+          ? 'Hlutfall jónanna er 1:1, svo styrkur beggja er s.'
+          : `Hlutfall jónanna er ${salt.x}:${salt.y}, svo styrkur ${
+              salt.x > 1 ? salt.cation : salt.anion
+            } er 2s. Kvaðratrótin á ekki við hér.`}
+      </p>
+      {lines.map((line) => (
+        <p key={line} className="font-mono">
+          {/* Broken only before an equals sign, never inside a number. */}
+          {line.split(' = ').map((part, i) => (
+            <span key={i}>
+              {i > 0 && ' '}
+              <span className="whitespace-nowrap">{i > 0 ? `= ${part}` : part}</span>
+            </span>
+          ))}
+        </p>
+      ))}
+    </VerdictDetail>
   );
 }

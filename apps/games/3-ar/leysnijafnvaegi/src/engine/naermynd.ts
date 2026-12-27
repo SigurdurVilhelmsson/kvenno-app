@@ -1,5 +1,5 @@
-import { mixAndCompare, molarSolubility, precipitationOrder, solubilityWithCommonIon } from './ksp';
 import { saltBy } from '../data/salts';
+import { mixAndCompare, molarSolubility, precipitationOrder, solubilityWithCommonIon } from './ksp';
 
 /**
  * The chemistry behind this game's Nærmynd: silver chloride saturated, with a
@@ -69,6 +69,8 @@ export interface MohrState {
   ag: number;
   /** [Cl⁻] still dissolved, M. */
   cl: number;
+  /** [CrO₄²⁻] still dissolved, M. */
+  cro4: number;
   agcl: boolean;
   ag2cro4: boolean;
 }
@@ -76,10 +78,12 @@ export interface MohrState {
 /** What the titration flask holds at a given free [Ag⁺]. */
 export function mohrAt(ag: number): MohrState {
   const agcl = ag > AG_FOR_AGCL;
+  const ag2cro4 = ag > AG_FOR_AG2CRO4;
   return {
     ag,
     cl: agcl ? AGCL.ksp / ag : MOHR_CL,
+    cro4: ag2cro4 ? AG2CRO4.ksp / (ag * ag) : MOHR_CRO4,
     agcl,
-    ag2cro4: ag > AG_FOR_AG2CRO4,
+    ag2cro4,
   };
 }

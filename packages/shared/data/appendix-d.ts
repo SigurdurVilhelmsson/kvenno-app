@@ -207,5 +207,7 @@ export const ICELANDIC_APPENDIX_KSP: Record<string, number> = {
   'SrCO₃': 7e-10,
   'FeCO₃': 2.1e-11,
   'BaSO₄': 2.3e-8,
+  'CuCO₃': 2.5e-10,
   'Mn(OH)₂': 2e-13,
+  'NiCO₃': 1.4e-7,
 };

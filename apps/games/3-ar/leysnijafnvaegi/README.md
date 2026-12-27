@@ -1,6 +1,6 @@
 # Leysnijafnvægi
 
-**Status: complete and registered.** An opening search, four phases and a Nærmynd, 184 tests of its
+**Status: complete and registered.** An opening search, four phases and a Nærmynd, 197 tests of its
 own, in `build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun
 and before Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on
 2026-12-22). On the one interface for games since 2026-12-22: see _On the shared design_ below.
@@ -131,7 +131,7 @@ names the concept and the international symbol names the constant — exactly th
 
 ```
 src/engine/ksp.ts              the maths; no React, no Icelandic
-src/data/salts.ts              14 salts, every constant read from Appendix D.3
+src/data/salts.ts              16 salts, every constant read from Appendix D.3
 src/data/problems.ts           10 solubility · 6 common-ion · 6 mixing · 2 fractional
 src/engine/botnfall.ts         the opening search's numbers: sixteen glasses, four ways to sort them
 src/data/botnfall.ts           every word of the opening search
@@ -141,7 +141,7 @@ src/components/                BotnfallScreen, BotnfallViews (its drawings), Nae
                                KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen,
                                ScientificInput (the answer row, with the `±` key) and
                                Sci (a number held on one line)
-src/__tests__/                 184 tests — ksp.test.ts, both-books.test.ts, stated-claims.test.ts,
+src/__tests__/                 197 tests — ksp.test.ts, answers.test.tsx, both-books.test.ts, stated-claims.test.ts,
                                screens.test.tsx, second-try.test.tsx, phase-flow.test.tsx,
                                phone-play.test.tsx, phone-scroll.test.tsx, decimal-comma.test.tsx,
                                naermynd.test.ts, naermynd-screen.test.tsx and the three botnfall
@@ -166,7 +166,7 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `revealSpan`,
 - Every screen opens at its top with its name focused, at any width, and back on the menu the next
   phase not yet done is on screen and focused. On a phone the menu shows all four phases first,
   with the overview paragraph after them; in landscape they are 2 × 2.
-- Kanna: the salts are a grid of four on a phone (three below 360 px, seven on its side). Picking
+- Kanna: the salts are a grid of four on a phone (three below 360 px, six on its side). Picking
   one brings its card on screen with the list and moves focus to the card. Letting go of the
   slider — its `change`, never while the finger is still dragging — brings in the bars through
   `Áfram`, on a laptop too, since the first move is what brings that button. On its side, the salt
@@ -189,7 +189,7 @@ November ruling); the buttons, the bar and the result are the shared ones.
 - **The site header is on the menu only.** Every section opens with `SectionBar`: `← Til baka`,
   the section's name and, in Skilja, Æfa, Beita and Nærmynd, where the student is (`3/10`). The
   game's own `BackButton` is gone.
-- **Kanna** says `Prófaðu að draga sleðann.` in a status line until the slider has moved, and then
+- **Kanna** says `Dragðu sleðann til að halda áfram.` in a status line until the slider has moved, and then
   shows `Áfram`, which opens Skilja. **Skilja**'s rungs end in `Áfram` and the last in `Byrja`,
   which opens Æfa; the note on samjónahrif opens with the last rung.
 - **Æfa** is one run of ten on `usePracticeRun` and `PracticeActions`, ending in `ResultScreen`
@@ -203,7 +203,7 @@ November ruling); the buttons, the bar and the result are the shared ones.
   `useRunWithExtras`: six problems, the result, and on it `Opna ítarefni`, which poses the Mohr
   pair and the order of three as `1/2` and `2/2` under the heading `Hlutfelling` with the mark,
   nothing counted, and back to the same result (`beita-extras.test.tsx`). The menu card says
-  `Tvö verkefni um hlutfellingu fylgja sem ítarefni.` and carries no mark; of the menu's
+  `Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.` and carries no mark; of the menu's
   `Þú lærir` lines the one on hlutfelling does. A count saved over the old eight stays on the
   card until the phase is run again. A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
   radios, the shared `OptionList` since 2026-12-23 and 44 px tall where they were 52, their words
@@ -283,8 +283,8 @@ particle-view template (`docs/particle-view-template.md`). Four scenes, all on s
 1. **Mettuð lausn:** AgCl on the bottom of a glass, a few ions in solution, drifting. The text gives
    s = √Ksp and says how far the picture exaggerates: one Ag⁺ per 4,1 million water molecules.
 2. **Samjón bætt við:** the same glass in 0,010 M NaCl. Solubility falls about 750-fold (the exact
-   root from `solubilityWithCommonIon`), and the picture keeps one Ag⁺, saying it is 750 times too
-   many.
+   root from `solubilityWithCommonIon`), and the picture keeps one Ag⁺ where the first scene had three, saying that the real
+   difference is much larger.
 3. **Tvær lausnir blandaðar:** 50 mL each of AgNO₃ and NaCl at a chosen concentration, the dilution
    done first, and a Q meter on a log axis that tips past Ksp. The four offered concentrations are
    each at least a factor of 3 from the line (`naermynd.test.ts`), so neither book's Ksp flips them.
@@ -293,8 +293,9 @@ particle-view template (`docs/particle-view-template.md`). Four scenes, all on s
    This scene is Ítarefni (`extra: true` in `data/naermynd-steps.tsx`, 2026-12-24): its heading
    and its place in the row of scenes carry the mark. Nærmynd counts nothing, so that is all.
 
-**Every picture is exaggerated, which this topic cannot avoid.** The ions carry a dashed ring and
-every scene says so; the counts show which way things go, and the numbers beside them are exact.
+**Every picture is exaggerated, which this topic cannot avoid.** In the two still scenes the ions carry a dashed ring, and the scene says there are far fewer. In the other two a ball stands for a
+share or an amount, and the line under the picture says which: 7 of each ion in all in the mixing, 0,001 M
+a ball in the Mohr titration.
 The spectators Na⁺ and NO₃⁻ are drawn pale, without a ring, and named `meðjón`.
 
 **It opens on one prediction (2026-12-23),** before any scene (`docs/game-ux-standard.md`,
@@ -325,10 +326,8 @@ the six. The two BaSO₄ problems precipitated by Brown (1,1 × 10⁻¹⁰) and 
 (2,3 × 10⁻⁸), and the close call on SrCO₃ was 3 % under Brown's Ksp and 29 % over the book's
 7 × 10⁻¹⁰. The BaSO₄ problems are now ten times more concentrated, the close call is AgBr (both
 books 5,0 × 10⁻¹³, Q at 0,85 of it), and CaF₂ moved to Q = 5,5 Ksp so one problem still has a
-small ratio. `packages/shared/data/appendix-d.ts` gained `ICELANDIC_APPENDIX_KSP` for the 14 salts
-in the pool, and `both-books.test.ts` holds every mixing verdict and both precipitation orders to
-it, at least 10 % from the line in both books. The Mohr context now gives both factors (150-fold
-by Brown, 18-fold by the Icelandic book).
+small ratio. `packages/shared/data/appendix-d.ts` gained `ICELANDIC_APPENDIX_KSP` for the salts in the pool (16 of them since 2026-12-27), and `both-books.test.ts` holds every mixing verdict and both precipitation orders to
+it, at least 10 % from the line in both books. The Mohr context gave both factors (150-fold by Brown, 18-fold by the Icelandic book) until the clarity review dropped them.
 
 ## Fixed 2026-10-23, mobile-pass decisions 120 and 121
 
@@ -340,8 +339,7 @@ by Brown, 18-fold by the Icelandic book).
   `solubilitySlip` in `engine/ksp.ts` decides it; `ksp.test.ts` holds the
   engine and `screens.test.tsx` plays both slips, and a plain wrong answer, through the screen.
 - **Kanna says where the two books disagree** (decision 121). Every salt carrying a
-  `divergenceNote` (AgI, Ag₂CrO₄, CaCO₃, BaSO₄) shows "Íslenska kennslubókin gefur annað gildi —
-  hér er notað gildi Brown." under its card; the others do not (`screens.test.tsx`).
+  `divergenceNote` (AgI, Ag₂CrO₄, CaCO₃, BaSO₄) shows `Íslenska kennslubókin gefur annað Ksp. Hér er notað gildið úr ensku kennslubókinni (Brown).` under its card; the others do not (`screens.test.tsx`).
 
 ## The drawings (2026-12-26)
 
@@ -350,6 +348,34 @@ balls in the colours of `data/naermynd-colors.ts` and its solids shared `Crystal
 where `scatter` puts them, clear of each other, and drift to new places as before. The marks of
 Hvenær myndast botnfall? (the shared `GlassMark`) are small shaded glasses: a clouded one is darker, with white
 grains and a white layer, so the two kinds still differ in greyscale. The scales keep their notation.
+
+## The clarity review (2026-12-26)
+
+The five questions of `docs/game-ux-standard.md`, asked of every screen, with two fresh readers who saw
+only pictures. The new wording is in `docs/REVIEW-QUEUE.md` C84.
+
+- **All ten of Æfa's answers stood in Kanna,** which listed every salt with its Ksp and its solubility to three
+  figures. Skilja works Ag₂CrO₄ out too, and Nærmynd and the opening search give AgCl's.
+  Kanna now lists the eleven salts it has something to say about and prints solubility to one figure
+  (`um 1 × 10⁻⁵ M`), and Æfa poses salts and directions no page before it answers. CuCO₃ and NiCO₃ joined
+  the pool for that, with both books' constants. `answers.test.tsx` holds it.
+- **A two-figure answer is right.** Some answers rounded to two figures lie outside 2 % of the exact number, so
+  a student who rounded as asked could be marked wrong. `gradeAnswer` takes either, and so does the
+  check for the two known slips.
+- **Every verdict has its working,** under `Útreikningur`, and each printed line follows on a calculator from
+  the line above. Æfa gave only the formula, and Beita printed
+  Q without saying how it came about.
+- **Pictures agree with the numbers beside them.** The mixing scene draws seven of each ion whatever the
+  strength, so what comes down is a share that can be counted; it drew ten of each where some came down
+  and five where none did. The Mohr scene draws ten balls of each ion, 0,001 M a ball.
+- **The scales say what they show:** `lograkvarði`, what one mark on it is worth, and [Ag⁺][Cl⁻] on the Q meter.
+  On a phone Kanna's first two and last two marks had run together.
+- **Words.** The page that opened with a promise ("if you can do this one you can do them all") says what the
+  steps are; Hlutfelling says what the word means before it asks for an order; the menu's formulas say what
+  their letters are.
+
+Left as they were: the names of the phases, Nærmynd's colours, Beita's question of which way round Q and
+Ksp stand, and the reminder to dilute.
 
 ## Open
 
