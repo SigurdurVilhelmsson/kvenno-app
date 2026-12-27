@@ -155,7 +155,7 @@ describe('each screen opens at its top', () => {
     press(container, '← Til baka');
     expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
-    for (const card of [/ΔG breytist með hitastigi/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
+    for (const card of [/ΔG° breytist með hitastigi/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
       scrollTo().mockClear();
       press(container, card);
       expect(scrollTo(), String(card)).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
@@ -170,7 +170,7 @@ describe('each screen opens at its top', () => {
     expect(container.querySelector('header')).not.toBeNull();
     for (const card of [
       /Stig 1: Auðvelt/,
-      /ΔG breytist með hitastigi/,
+      /ΔG° breytist með hitastigi/,
       /ΔG° og K/,
       'Byrja keppni: Stig 2',
     ]) {

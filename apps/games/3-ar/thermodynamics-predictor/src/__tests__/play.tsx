@@ -118,7 +118,7 @@ export function answer(container: HTMLElement, value: string, verdict: Spontanei
 /** The level's temperature slider; Keppnishamur has none. */
 export const slider = (container: HTMLElement) =>
   within(container).queryByRole('slider', {
-    name: 'Hitastig í Kelvinum',
+    name: 'Hitastig í kelvinum',
   }) as HTMLInputElement | null;
 
 export const setTemperature = (container: HTMLElement, kelvin: number) =>
@@ -198,7 +198,9 @@ export const entryAlert = (container: HTMLElement) =>
 
 /** Where the bar says the student is, `3 af 10`; null where it counts nothing. */
 export const position = (container: HTMLElement) =>
-  container.querySelector('[aria-label*=" af "]')?.getAttribute('aria-label') ?? null;
+  [...container.querySelectorAll('[aria-label*=" af "]')]
+    .map((el) => el.getAttribute('aria-label')!)
+    .find((name) => /^\d+ af \d+$/.test(name)) ?? null;
 
 /** The result screen's count, `N af M rétt`. */
 export const resultCount = (container: HTMLElement) =>

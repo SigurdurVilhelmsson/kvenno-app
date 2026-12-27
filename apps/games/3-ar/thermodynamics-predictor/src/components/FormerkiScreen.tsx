@@ -128,9 +128,9 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
           </section>
           <section
             aria-labelledby={`${headings}-rules`}
-            className="rounded-xl bg-blue-50 p-4 text-blue-900 phone:p-3"
+            className="rounded-xl border border-warm-200 bg-warm-50 p-4 text-warm-900 phone:p-3"
           >
-            <h2 id={`${headings}-rules`} className="text-lg font-bold text-blue-800">
+            <h2 id={`${headings}-rules`} className="text-lg font-bold text-warm-900">
               {TEACH.ruleHeading}
             </h2>
             <ol className="mt-2 list-decimal space-y-2 pl-5 text-sm sm:text-base">

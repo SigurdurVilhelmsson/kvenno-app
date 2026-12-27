@@ -126,13 +126,13 @@ describe('decimal comma on screen', () => {
 
   it('prints the crossover for freezing water as 0 °C, not -0 °C', () => {
     const { container } = openProblem(2);
-    expect(container.textContent).toContain('273 K (0°C)');
-    expect(container.textContent).not.toMatch(/[-−]0°C/);
+    expect(container.textContent).toContain('273 K (0 °C)');
+    expect(container.textContent).not.toMatch(/[-−]0 °C/);
   });
 
   it('in Kanna', () => {
     const { container } = render(<App />);
-    press(container, /ΔG breytist með hitastigi/);
+    press(container, /ΔG° breytist með hitastigi/);
     for (const T of ['200', '499', '500', '501', '1200']) {
       fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: T } });
       readScreen(container, `Kanna at ${T} K`);

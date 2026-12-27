@@ -1,241 +1,83 @@
 import { useMemo } from 'react';
 
 import { GLASS_LINE, ParticleSimulation, PHYSICS_PRESETS } from '@shared/components';
-import type {
-  ParticleType,
-  ParticleGroup,
-  PhysicsConfig,
-  ContainerConfig,
-} from '@shared/components';
+import type { ContainerConfig, ParticleType, PhysicsConfig } from '@shared/components';
+import { printDecimal } from '@shared/utils';
 
-import { FAVOUR, OPPOSE } from './TugOfWar';
+import { gasBeforeAfter } from '../utils/reaction-entropy';
 
-interface EntropyVisualizationProps {
-  deltaS: number;
+/** Particles drawn for a mole of gas. An even number, so that half a mole of O₂ can be drawn. */
+const PER_MOLE = 4;
+
+const SIZE = { width: 150, height: 110 };
+
+const GAS: ParticleType[] = [{ id: 'gas', color: '#7c3aed', radius: 5, label: '', mass: 1 }];
+
+const BOX: ContainerConfig = {
+  ...SIZE,
+  backgroundColor: '#f4f8fa',
+  borderColor: GLASS_LINE,
+  borderWidth: 2,
+};
+
+/**
+ * The same speed and the same temperature in both boxes: what differs is how much gas there
+ * is, and entropy is not how fast it moves.
+ */
+const PHYSICS: PhysicsConfig = {
+  ...PHYSICS_PRESETS.brownian,
+  speedMultiplier: 0.6,
+  enableCollisions: true,
+  friction: 0,
+};
+
+function Box({ name, moles }: { name: string; moles: number }) {
+  const particles = useMemo(() => [{ typeId: 'gas', count: moles * PER_MOLE }], [moles]);
+  const amount = `${printDecimal(moles)} mól af gasi`;
+  return (
+    <figure className="flex flex-col items-center">
+      <figcaption className="mb-1 text-center text-xs text-warm-700">
+        <strong>{name}:</strong> {amount}
+      </figcaption>
+      <ParticleSimulation
+        container={BOX}
+        particleTypes={GAS}
+        particles={particles}
+        physics={PHYSICS}
+        temperature={300}
+        running={moles > 0}
+        ariaLabel={`${name}: ${amount}`}
+      />
+    </figure>
+  );
 }
 
 /**
- * EntropyVisualization — Microstate-based entropy visualization
+ * The gas of the problem's own reaction, before and after. Nothing is drawn for a reaction
+ * with no gas in it.
  *
- * Shows BEFORE and AFTER states side by side to illustrate entropy change:
- * - Positive ΔS: particles confined to left half → spread across full container (more microstates)
- * - Negative ΔS: particles dispersed → organized in a tight central cluster (fewer microstates)
- *
- * CRITICAL: Both states use the SAME particle speed and temperature to decouple
- * entropy from temperature. Entropy is about the number of accessible microstates (W),
- * not particle speed.
+ * It was one picture for every reaction with ΔS° > 0 and one for every other: the particles of
+ * a gas let out of half a box, or drawn into a lump. Beside the melting of ice, or a reaction
+ * that makes ammonia, neither was what happens.
  */
-export function EntropyVisualization({ deltaS }: EntropyVisualizationProps) {
-  const isIncreasing = deltaS > 0;
-  const particleCount = 20;
-
-  // Container dimensions for each simulation panel
-  const containerWidth = 150;
-  const containerHeight = 110;
-
-  // Shared particle type — same color in both panels to emphasize
-  // that it's the SAME system, only spatial distribution changes
-  const particleType: ParticleType = useMemo(
-    () => ({
-      id: 'entropy',
-      color: '#7c3aed',
-      radius: 5,
-      label: '',
-      mass: 1,
-    }),
-    []
-  );
-
-  // CRITICAL: Identical physics for both simulations.
-  // Same speed, same temperature — entropy ≠ temperature.
-  const physics: PhysicsConfig = useMemo(
-    () => ({
-      ...PHYSICS_PRESETS.brownian,
-      speedMultiplier: 0.6,
-      enableCollisions: true,
-      friction: 0,
-    }),
-    []
-  );
-
-  const temperature = 300;
-
-  // Shared container styling
-  const baseContainer: ContainerConfig = useMemo(
-    () => ({
-      width: containerWidth,
-      height: containerHeight,
-      backgroundColor: '#f4f8fa',
-      borderColor: GLASS_LINE,
-      borderWidth: 2,
-    }),
-    []
-  );
-
-  // --- Particle groups for each scenario ---
-
-  // Positive ΔS (entropy increases):
-  //   BEFORE: particles confined to left half of container
-  //   AFTER:  particles spread across full container
-  const positiveBeforeParticles: ParticleGroup[] = useMemo(
-    () => [
-      {
-        typeId: 'entropy',
-        count: particleCount,
-        spawnRegion: {
-          xMin: 0,
-          xMax: containerWidth * 0.45,
-          yMin: 0,
-          yMax: containerHeight,
-        },
-      },
-    ],
-    []
-  );
-
-  const positiveAfterParticles: ParticleGroup[] = useMemo(
-    () => [
-      {
-        typeId: 'entropy',
-        count: particleCount,
-        // No spawnRegion — full container
-      },
-    ],
-    []
-  );
-
-  // Negative ΔS (entropy decreases):
-  //   BEFORE: particles spread across full container
-  //   AFTER:  particles clustered tightly in center (lattice-like)
-  const negativeBeforeParticles: ParticleGroup[] = useMemo(
-    () => [
-      {
-        typeId: 'entropy',
-        count: particleCount,
-        // No spawnRegion — full container
-      },
-    ],
-    []
-  );
-
-  const negativeAfterParticles: ParticleGroup[] = useMemo(
-    () => [
-      {
-        typeId: 'entropy',
-        count: particleCount,
-        spawnRegion: {
-          xMin: containerWidth * 0.3,
-          xMax: containerWidth * 0.7,
-          yMin: containerHeight * 0.25,
-          yMax: containerHeight * 0.75,
-        },
-      },
-    ],
-    []
-  );
-
-  // Select before/after particle groups based on deltaS sign
-  const beforeParticles = isIncreasing ? positiveBeforeParticles : negativeBeforeParticles;
-  const afterParticles = isIncreasing ? positiveAfterParticles : negativeAfterParticles;
-
-  // Container border color indicates the state change
-  const beforeContainer = baseContainer;
-
-  const afterContainer: ContainerConfig = useMemo(
-    () => ({
-      ...baseContainer,
-      borderColor: isIncreasing ? FAVOUR : OPPOSE,
-    }),
-    [baseContainer, isIncreasing]
-  );
-
-  // Divider line for "before" state when ΔS > 0 to show confinement boundary
-  const beforeRegions = isIncreasing
-    ? [
-        {
-          xMin: Math.floor(containerWidth * 0.45),
-          xMax: Math.floor(containerWidth * 0.47),
-          color: 'rgba(125, 149, 163, 0.55)',
-          label: '',
-        },
-      ]
-    : undefined;
-
-  // Cluster boundary hint for "after" state when ΔS < 0
-  const afterRegions = !isIncreasing
-    ? [
-        {
-          xMin: Math.floor(containerWidth * 0.28),
-          xMax: Math.floor(containerWidth * 0.72),
-          yMin: Math.floor(containerHeight * 0.23),
-          yMax: Math.floor(containerHeight * 0.77),
-          color: 'rgba(245, 158, 11, 0.12)',
-          label: '',
-        },
-      ]
-    : undefined;
-
+export function EntropyVisualization({ reaction }: { reaction: string }) {
+  const [before, after] = gasBeforeAfter(reaction);
+  if (before + after === 0) return null;
   return (
-    <div>
-      {/* Formula */}
-      <div className="text-center text-xs text-gray-500 mb-2 font-mono">S = k·ln(W)</div>
-
-      {/* Before / After: side by side from sm up; stacked below it, where two panels beside an
-          arrow would shrink each canvas to about two thirds of its size. */}
-      <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-3 justify-center">
-        {/* BEFORE */}
-        <div className="flex flex-col items-center">
-          <div className="text-xs font-semibold text-gray-600 mb-1">Fyrir</div>
-          <ParticleSimulation
-            container={beforeContainer}
-            particleTypes={[particleType]}
-            particles={beforeParticles}
-            physics={physics}
-            temperature={temperature}
-            running={isIncreasing ? false : true}
-            regions={beforeRegions}
-            ariaLabel={
-              isIncreasing
-                ? 'Fyrir: agnir bundnar við vinstri hluta ílátsins'
-                : 'Fyrir: agnir dreifðar um allt ílátið'
-            }
-          />
-        </div>
-
-        {/* Arrow */}
-        <div className="text-xl text-gray-400 font-bold sm:mt-4" aria-hidden="true">
+    <div data-entropy-gas>
+      {/* Side by side from sm up; stacked below it, where two boxes beside an arrow would
+          shrink each to about two thirds of its size. */}
+      <div className="flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-3">
+        <Box name="Fyrir" moles={before} />
+        <div className="text-xl font-bold text-warm-500 sm:mt-4" aria-hidden="true">
           <span className="sm:hidden">↓</span>
           <span className="hidden sm:inline">→</span>
         </div>
-
-        {/* AFTER */}
-        <div className="flex flex-col items-center">
-          <div className="text-xs font-semibold text-gray-600 mb-1">Eftir</div>
-          <ParticleSimulation
-            container={afterContainer}
-            particleTypes={[particleType]}
-            particles={afterParticles}
-            physics={physics}
-            temperature={temperature}
-            running={isIncreasing ? true : false}
-            regions={afterRegions}
-            ariaLabel={
-              isIncreasing
-                ? 'Eftir: agnir dreifðar um allt ílátið — fleiri örástönd'
-                : 'Eftir: agnir skipulagðar í miðju — færri örástönd'
-            }
-          />
-        </div>
+        <Box name="Eftir" moles={after} />
       </div>
-
-      {/* Label */}
-      <div
-        className={`text-center text-xs font-semibold mt-2 ${
-          isIncreasing ? 'text-teal-700' : 'text-amber-700'
-        }`}
-      >
-        {isIncreasing ? '↑ Fleiri örástönd (ΔS > 0)' : '↓ Færri örástönd (ΔS < 0)'}
-      </div>
+      <p className="mt-1 text-center text-xs text-warm-600">
+        Kúlurnar eru gasið, {PER_MOLE} fyrir hvert mól.
+      </p>
     </div>
   );
 }

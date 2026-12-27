@@ -2453,7 +2453,7 @@ const FORMERKI_UP = formerkiPick('Mólum af gasi fjölgar', 'ΔS > 0');
 const FORMERKI_DOWN = formerkiPick('Mólum af gasi fækkar', 'ΔS < 0');
 const FORMERKI_SOLID_GOES = formerkiPick('Fast efni bráðnar eða leysist upp', 'ΔS > 0');
 const FORMERKI_SOLID_FORMS = formerkiPick('Fast efni myndast', 'ΔS < 0');
-const FORMERKI_EVEN = formerkiPick('Jafn mörg mól af gasi', 'Erfitt að spá');
+const FORMERKI_EVEN = formerkiPick('Jafnmörg mól af gasi', 'Erfitt að spá');
 const FORMERKI_RIGHT: ScreenStep[][] = [
   FORMERKI_UP,
   FORMERKI_SOLID_GOES,
@@ -15596,14 +15596,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Kanna',
-      steps: [{ clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] }, { wait: 300 }],
     },
     {
       // Past the umbreytingarhitastig the reaction is no longer spontaneous, and the
       // line that says what is left to try gives way to Byrja.
       name: 'Kanna — hátt hitastig, Byrja komið',
       steps: [
-        { clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] },
+        { clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] },
         { fill: ['#thermo-discover-temp', '900'] },
         { wait: 300 },
       ],
@@ -15611,7 +15611,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — Byrja opnar Stig 1',
       steps: [
-        { clickRole: ['button', 'Sjáðu hvernig ΔG breytist með hitastigi'] },
+        { clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] },
         { fill: ['#thermo-discover-temp', '900'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Byrja'] },
@@ -15718,7 +15718,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 1 — hitastigi breytt fyrir svar',
       steps: [
         { clickRole: ['button', 'Stig 1: Auðvelt'] },
-        { fill: ['input[aria-label="Hitastig í Kelvinum"]', '650'] },
+        { fill: ['input[aria-label="Hitastig í kelvinum"]', '650'] },
         { wait: 300 },
       ],
     },
@@ -15763,7 +15763,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Stig 1: Auðvelt'] },
         ...VARMA_WRONG,
         ...VARMA_SECOND_WRONG,
-        { fill: ['input[aria-label="Hitastig í Kelvinum"]', '900'] },
+        { fill: ['input[aria-label="Hitastig í kelvinum"]', '900'] },
         { wait: 300 },
       ],
     },
@@ -15933,7 +15933,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Formerki ΔS — jafn mörg mól af gasi',
+      name: 'Formerki ΔS — jafnmörg mól af gasi',
       steps: formerkiPast(3),
       loop: formerkiLoop(FORMERKI_EVEN, { viewports: ['android', 'iphone', 'landscape'] }),
     },

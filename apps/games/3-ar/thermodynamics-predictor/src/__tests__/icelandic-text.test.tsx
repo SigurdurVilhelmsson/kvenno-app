@@ -36,26 +36,19 @@ const REPLACED: [string, string][] = [
   ['ΔH (entalpía)', 'ΔH (vermi)'],
   ['ΔS (óregla/entrópia)', 'ΔS (óreiða)'],
   ['meiri óreglu', 'meiri óreiðu'],
-  ['óreguáhrif', 'óreiðuáhrif'],
-  ['en entrópía minnkar', 'en óreiða minnkar'],
+  ['en entrópía minnkar', 'en óreiða þess minnkar'],
   ['ΔH° (varmamismunur)', 'ΔH° (vermibreyting)'],
   ['ΔS° (óreiðumismunur)', 'ΔS° (óreiðubreyting)'],
-  ['Entalpía (ΔH°)', 'Vermi (ΔH°)'],
+  ['Entalpía (ΔH°)', 'Vermibreyting (ΔH°)'],
   ['Varmalosandi', 'Útvermið'],
   ['Varmabindandi', 'Innvermið'],
   ['entrópía eykst', 'óreiða eykst'],
   ['entrópía minnkar', 'óreiða minnkar'],
-  ['vinnur entrópía', 'vinnur óreiða'],
-  ['örstaður', 'örástönd'],
   // English.
   ['Óreiða (Entropy)', 'Óreiða'],
-  ['solid → liquid → gas', 'fast efni → vökvi → gas'],
-  ['gas → liquid → solid', 'gas → vökvi → fast efni'],
-  // Grammar.
-  ['tvær drifkraftir', 'tvo drifkrafta'],
-  ['ræður orkuáhrifin', 'ráða orkuáhrifin'],
-  ['Fjögur Atburðarás', 'Fjórar atburðarásir'],
-  ['Lofttegundir hvarf', 'Lofttegundir hverfa'],
+  // `Tilvik` is the book's word for each of the four patterns of signs (ch. 16.4).
+  ['Fjögur Atburðarás', 'Tilvikin fjögur'],
+  ['Atburðarás', 'Tilvik 3: ΔH° < 0, ΔS° < 0'],
   // A promise the game does not keep: Æfingarhamur has no hints.
   ['Ótakmarkaður tími, vísbendingar', 'Ótakmarkaður tími'],
   // One name for the crossover temperature on both screens (mobile-pass decision 110):
@@ -63,29 +56,48 @@ const REPLACED: [string, string][] = [
   ['þveragahitastig', 'umbreytingarhitastig'],
   // The graph's key and the English subscript (Siggi, 2026-12-25). `Tcross` is how a page's
   // text reads `T<sub>cross</sub>`.
-  ['Y-skurður', 'Skurðpunktur við y-ás'],
+  ['Y-skurður', 'Framlengd að 0 K sker hún y-ásinn í ΔH°.'],
   ['Tcross', 'Reikna umbreytingarhitastig'],
 ];
 
 /**
  * Words that left with the screen they stood on. The menu's two mode buttons became a card
- * per level (`docs/game-ux-standard.md`), so their label, once a grammar slip, is gone.
+ * per level (`docs/game-ux-standard.md`), so their label, once a grammar slip, is gone. The rest
+ * went in the clarity review (2026-12-26): the panel that said the same of ΔS° whatever the
+ * reaction, and the menu's box that called an untidy room entropy.
  */
-const GONE = ['Byrja æfingarhamur', 'Byrja æfingarham', 'Æfingarhamur'];
+const GONE = [
+  'Byrja æfingarhamur',
+  'Byrja æfingarham',
+  'Æfingarhamur',
+  'óreguáhrif',
+  'örstaður',
+  'vinnur entrópía',
+  'solid → liquid → gas',
+  'gas → liquid → solid',
+  'drifkraft',
+  'orkuáhrifin',
+  'Lofttegundir hv',
+  'Lofttegundir myndast',
+  'k·ln',
+  'herbergi sem',
+  'ΔH<<0',
+  'GETA',
+];
 
 /** Everything a student can read: the menu, Kanna, and one problem of each pattern of signs. */
 function everyScreen(): string {
   const seen: string[] = [];
   const { container } = render(<App />);
   seen.push(container.textContent ?? '');
-  press(container, /ΔG breytist með hitastigi/);
+  press(container, /ΔG° breytist með hitastigi/);
   seen.push(container.textContent ?? '');
   fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: '900' } });
   seen.push(container.textContent ?? '');
   cleanup();
-  // Id 9 has ΔS° > 0 and id 10 ΔS° < 0. The reasoning for each pattern of signs comes with
-  // the answer, after a second wrong try.
-  for (const id of [9, 10, 3, 4]) {
+  // Id 9 has ΔS° > 0 and id 10 ΔS° < 0, and id 5 turns at a temperature the slider reaches. The
+  // reasoning for each pattern of signs comes with the answer, after a second wrong try.
+  for (const id of [9, 10, 3, 4, 5]) {
     const view = openProblem(id);
     seen.push(view.container.textContent ?? '');
     failTwice(view.container);
@@ -116,14 +128,13 @@ describe('words that left with their screen', () => {
 });
 
 describe('the name of the practice mode', () => {
-  // Siggi, 2026-12-23: one name in every Year 3 game. The menu no longer names the mode, but
-  // two ΔG° og K problems say where their numbers come from, and kept this game's old
-  // spelling until then. `hamur` is `hamnum` in the definite dative (BÍN).
+  // No menu card carries the practice mode's name, so two ΔG° og K problems, which say where
+  // their numbers come from, name the level that asks about the same reaction.
   const sources = GIBBS_K_PROBLEMS.map((p) => p.source).join('\n');
 
-  it('is spelt as ruled where ΔG° og K names it', () => {
-    expect(sources).toContain('eins og í Æfingahamnum');
-    expect(sources).not.toMatch(/æfingarham/i);
+  it('is not used, since no card on the menu carries it', () => {
+    expect(sources).toContain('eins og í Stigi 2');
+    expect(sources).not.toMatch(/æfingar?ham/i);
   });
 });
 
@@ -188,7 +199,7 @@ describe('the Erfitt prompts', () => {
   it('labels the box as reflection that is not graded', () => {
     const { container } = openProblem(23);
     const text = container.textContent ?? '';
-    expect(text).toContain('Til umhugsunar (ekki metið):');
+    expect(text).toContain('Til umhugsunar (ekki metið)');
     expect(text).not.toContain('Áskorun');
   });
 });

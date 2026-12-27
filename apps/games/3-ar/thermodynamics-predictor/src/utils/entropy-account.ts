@@ -54,6 +54,12 @@ export function ice(id: ProcessId, celsius: number): Process {
   };
 }
 
+/** The surroundings' temperature in whole degrees, on both scales. */
+export const degrees = ({ temperature }: Process) => ({
+  celsius: Math.round(temperature - CELSIUS_OFFSET),
+  kelvin: Math.round(temperature),
+});
+
 export const PROCESSES: Record<ProcessId, Process> = {
   'ice-cold': ice('ice-cold', -10),
   'ice-even': ice('ice-even', 0),

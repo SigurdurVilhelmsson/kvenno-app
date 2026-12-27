@@ -62,10 +62,22 @@ describe('the ΔG° graph', () => {
     }
   });
 
-  it('keeps the ±500 kJ/mol axis wherever the line fits in it', () => {
-    openProblem(11); // Haber: −52,2 … +146,8 kJ/mol over 200–1200 K
-    const graph = drawn.at(-1)!;
-    expect([graph.yAxis.min, graph.yAxis.max, graph.yAxis.tickInterval]).toEqual([-500, 500, 100]);
-    expect(graph.yAxis.tickFormat!(-300)).toBe('−300');
+  it('fits the axis to the line, with zero marked', () => {
+    // Every line under ±500 kJ/mol was once drawn on one axis of ±500: melting ice, which runs
+    // from −20 to +2, lay flat on zero and its umbreytingarhitastig could not be read.
+    for (const { problem } of ALL_PROBLEMS) {
+      drawn.length = 0;
+      openProblem(problem.id);
+      const { yAxis, series } = drawn.at(-1)!;
+      const reach = Math.max(...series.flatMap((s) => s.data.map(({ y }) => Math.abs(y))));
+      expect(yAxis.max, `id ${problem.id}`).toBe(-yAxis.min);
+      if (yAxis.max > 5) expect(reach / yAxis.max, `id ${problem.id}`).toBeGreaterThan(0.39);
+      expect((0 - yAxis.min) % yAxis.tickInterval!, `id ${problem.id}`).toBe(0);
+      cleanup();
+    }
+    openProblem(11); // Haber: −52,0 … +147,0 kJ/mol over 200–1200 K
+    const { yAxis } = drawn.at(-1)!;
+    expect([yAxis.min, yAxis.max, yAxis.tickInterval]).toEqual([-200, 200, 100]);
+    expect(yAxis.tickFormat!(-100)).toBe('−100');
   });
 });

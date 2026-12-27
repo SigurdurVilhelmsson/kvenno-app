@@ -139,16 +139,16 @@ describe('Keppnishamur', () => {
     press(container, '← Til baka');
 
     press(container, 'Byrja keppni: Stig 1');
-    expect(points(container)).toBe('🏆 0');
+    expect(points(container)).toBe('🏆 0 stig');
     answerRight(container);
     expect(panel(container)).toContain('Rétt!');
     expect(within(container).getByText('+100 stig')).toBeTruthy();
-    expect(points(container)).toBe('🏆 100');
-    expect(streak(container)).toBe('🔥 1');
+    expect(points(container)).toBe('🏆 100 stig');
+    expect(streak(container)).toBe('🔥 1 í röð');
     next(container);
     answerRight(container);
     expect(within(container).getByText('+110 stig')).toBeTruthy();
-    expect(points(container)).toBe('🏆 210');
+    expect(points(container)).toBe('🏆 210 stig');
 
     press(container, '← Til baka');
     expect(within(container).getByText('Met: 210 stig')).toBeTruthy();
@@ -156,8 +156,8 @@ describe('Keppnishamur', () => {
 
     // A new run starts from 0 again.
     press(container, 'Byrja keppni: Stig 1');
-    expect(points(container)).toBe('🏆 0');
-    expect(streak(container)).toBe('🔥 0');
+    expect(points(container)).toBe('🏆 0 stig');
+    expect(streak(container)).toBe('🔥 0 í röð');
   });
 
   it('has one try, no second, and no end', () => {
@@ -166,7 +166,7 @@ describe('Keppnishamur', () => {
     answerWrong(container);
     expect(panel(container)).toMatch(/Rangt.*Rétt svar: ΔG° = /);
     expect(has(container, 'Reyna aftur')).toBe(false);
-    expect(streak(container)).toBe('🔥 0');
+    expect(streak(container)).toBe('🔥 0 í röð');
     for (let i = 0; i < TOTAL + 2; i++) {
       expect(has(container, 'Næsta')).toBe(true);
       next(container);

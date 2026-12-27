@@ -119,7 +119,7 @@ describe('the Keppnishamur clock', () => {
     press(container, 'Byrja keppni: Stig 1');
     tick(91);
     expect(isRight(container)).toBe(false);
-    expect(panel(container)).toMatch(/Tíminn rann út! Rétt svar: ΔG° = /);
+    expect(panel(container)).toMatch(/Tíminn rann út\. Rétt svar: ΔG° = /);
   });
 
   it('a timed-out run does not time out a level', () => {
@@ -127,7 +127,7 @@ describe('the Keppnishamur clock', () => {
     const { container } = render(<App />);
     press(container, 'Byrja keppni: Stig 1');
     tick(91);
-    expect(panel(container)).toContain('Tíminn rann út!');
+    expect(panel(container)).toContain('Tíminn rann út.');
 
     press(container, '← Til baka');
     tick(1);
@@ -143,12 +143,12 @@ describe('the Keppnishamur clock', () => {
     const { container } = render(<App />);
     press(container, 'Byrja keppni: Stig 1');
     tick(30);
-    expect(clock(container)).toBe('⏱️ 60s');
+    expect(clock(container)).toBe('⏱️ 60 s');
 
     press(container, '← Til baka');
     tick(1);
     press(container, 'Byrja keppni: Stig 1');
-    expect(clock(container)).toBe('⏱️ 90s');
+    expect(clock(container)).toBe('⏱️ 90 s');
   });
 });
 
@@ -181,15 +181,15 @@ describe('the worked solution states the grader’s verdict', () => {
     expect(calculateDeltaG(250, 750, 332)).toBe(1);
     failTwice(container);
     expect(panel(container)).toContain('Rétt svar: ΔG° = 1,0 kJ/mól, ekki sjálfgengt.');
-    expect(within(container).getByText(/→ EKKI SJÁLFGENGT/)).toBeTruthy();
-    expect(within(container).queryByText(/→ JAFNVÆGI/)).toBeNull();
+    expect(container.textContent).toContain('ΔG° > 0: hvarfið er ekki sjálfgengt');
+    expect(container.textContent).not.toContain('ΔG° ≈ 0: jafnvægiTilvik');
   });
 });
 
 describe('Kanna', () => {
   function open() {
     const { container } = render(<App />);
-    press(container, /ΔG breytist með hitastigi/);
+    press(container, /ΔG° breytist með hitastigi/);
     const move = (kelvin: number) =>
       fireEvent.change(within(container).getByLabelText(/Hitastig:/), {
         target: { value: String(kelvin) },
@@ -198,18 +198,18 @@ describe('Kanna', () => {
     return { container, move, outcome };
   }
 
-  it('calls ΔG = 0 equilibrium, not "ΔG > 0"', () => {
+  it('calls ΔG° = 0 equilibrium, not "ΔG° > 0"', () => {
     const { move, outcome } = open();
     move(500);
-    expect(outcome()).toBe('Jafnvægi — ΔG ≈ 0');
+    expect(outcome()).toBe('Jafnvægi: ΔG° ≈ 0');
   });
 
   it('still calls either side of it spontaneous and not', () => {
     const { move, outcome } = open();
     move(300);
-    expect(outcome()).toBe('Sjálfgengt — ΔG < 0');
+    expect(outcome()).toBe('Sjálfgengt: ΔG° < 0');
     move(900);
-    expect(outcome()).toBe('Ekki sjálfgengt — ΔG > 0');
+    expect(outcome()).toBe('Ekki sjálfgengt: ΔG° > 0');
   });
 
   it('says what is left to try, then offers Byrja, which opens Stig 1', () => {

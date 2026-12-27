@@ -61,6 +61,7 @@ afterEach(() => {
 // with a T_cross of 461 K inside the slider's range.
 const HABER = 11;
 const HABER_DELTA_G = '7,7 kJ/mól';
+const HABER_PLACE = '500 K er yfir umbreytingarhitastiginu';
 /** The graph's point at the temperature in use, the one labelled with its ΔG°. */
 const temperaturePoint = () => drawn.at(-1)!.markers?.find((m) => m.x === 500);
 /** The two bars of ΔH° against TΔS°, which sum to ΔG°. */
@@ -69,8 +70,8 @@ const tugOfWar = (container: HTMLElement) => within(container).queryByText(/^Rei
 function expectHidden(container: HTMLElement) {
   const text = container.textContent ?? '';
   expect(text).not.toContain(HABER_DELTA_G);
-  expect(text).not.toContain('📍');
-  expect(text).not.toContain('Lausn:');
+  expect(text).not.toContain(HABER_PLACE);
+  expect(text).not.toContain('Útreikningur');
   expect(tugOfWar(container)).toBeNull();
   expect(temperaturePoint()).toBeUndefined();
   // The substituted formula and T_cross stay.
@@ -83,8 +84,8 @@ function expectHidden(container: HTMLElement) {
 function expectShown(container: HTMLElement) {
   const text = container.textContent ?? '';
   expect(text).toContain(HABER_DELTA_G);
-  expect(text).toContain('📍 500 K er yfir umbreytingarhitastiginu');
-  expect(text).toContain('Lausn:');
+  expect(text).toContain(HABER_PLACE);
+  expect(text).toContain('Útreikningur við 500 K');
   expect(tugOfWar(container)).not.toBeNull();
   expect(temperaturePoint()?.label).toBe('8 kJ/mól');
 }
@@ -147,14 +148,14 @@ describe('the temperature slider', () => {
   it('says from the start why it will stop moving', () => {
     const { container } = openProblem(HABER);
     const note = container.querySelector(`#${slider(container)!.getAttribute('aria-describedby')}`);
-    expect(note!.textContent).toBe('Hitastigið er fast eftir fyrstu tilraun.');
+    expect(note!.textContent).toBe('Læst frá fyrsta svari þar til lausnin birtist.');
   });
 
   it('is not offered in Keppnishamur, which asks at the problem’s own temperature', () => {
     // With the slider free a player could slide to T_cross and answer 0 and jafnvægi.
     const { container } = openProblem(HABER, 'challenge');
     expect(slider(container)).toBeNull();
-    expect(within(container).getByText('500 K (227°C)')).toBeTruthy();
+    expect(within(container).getByText('500 K (227 °C)')).toBeTruthy();
     expect(field(container).getAttribute('aria-label')).toBe('ΔG° við 500 K í kJ/mól');
   });
 });

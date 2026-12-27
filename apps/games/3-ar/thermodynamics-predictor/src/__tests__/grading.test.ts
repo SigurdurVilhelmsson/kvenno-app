@@ -90,7 +90,8 @@ describe('deltaGAxisHalfRange', () => {
   });
 
   it('keeps the ±500 axis for a line that fits in it', () => {
-    expect(deltaGAxisHalfRange(-92, -199, 200, 1200)).toBe(500);
+    expect(deltaGAxisHalfRange(-92, -199, 200, 1200)).toBe(200);
+    expect(deltaGAxisHalfRange(6, 22, 200, 1200)).toBe(50);
     expect(deltaGAxisHalfRange(-802, -5, 200, 1200)).toBe(1000);
     expect(deltaGAxisHalfRange(2803, -210, 200, 1200)).toBe(5000);
   });

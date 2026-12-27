@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 
-import { InteractiveGraph, PhoneDisclosure } from '@shared/components';
+import { InfoBox, InteractiveGraph, PhoneDisclosure } from '@shared/components';
 import type {
   DataPoint,
   DataSeries,
@@ -12,6 +12,7 @@ import { printDecimal } from '@shared/utils';
 
 import type { Problem, Spontaneity } from '../types';
 import { formatRounded } from '../utils/format';
+import { reasonText } from '../utils/reaction-entropy';
 import {
   calculateDeltaG,
   crossoverTemperature,
@@ -35,19 +36,21 @@ const CROSS = '#7c3aed';
 /** The slider's range, which is also the graph's temperature axis. */
 export const T_RANGE = { min: 200, max: 1200 } as const;
 
+const SCENARIOS = [1, 2, 3, 4] as const;
+
 const SCENARIO_SIGNS: Record<Problem['scenario'], string> = {
-  1: 'ΔH<0, ΔS>0',
-  2: 'ΔH>0, ΔS<0',
-  3: 'ΔH<0, ΔS<0',
-  4: 'ΔH>0, ΔS>0',
+  1: 'ΔH° < 0, ΔS° > 0',
+  2: 'ΔH° > 0, ΔS° < 0',
+  3: 'ΔH° < 0, ΔS° < 0',
+  4: 'ΔH° > 0, ΔS° > 0',
 };
 
-/** What each pattern of signs means, as the solution closes on it. */
-export const SCENARIO_TEXT: Record<Problem['scenario'], string> = {
-  1: 'Alltaf sjálfgengt (ΔH<0, ΔS>0 eða ΔH<<0)',
-  2: 'Aldrei sjálfgengt (ΔH>0, ΔS<0)',
-  3: 'Sjálfgengt við lágt hitastig (ΔH<0, ΔS<0)',
-  4: 'Sjálfgengt við hátt hitastig (ΔH>0, ΔS>0)',
+/** What each pattern of signs means, in the reference card and as the solution closes on it. */
+const SCENARIO_TEXT: Record<Problem['scenario'], string> = {
+  1: 'Sjálfgengt við öll hitastig',
+  2: 'Ekki sjálfgengt við neitt hitastig',
+  3: 'Sjálfgengt við lágt hitastig, ekki við hátt',
+  4: 'Sjálfgengt við hátt hitastig, ekki við lágt',
 };
 
 /** The three verdicts as a sentence names them. */
@@ -73,15 +76,14 @@ export function crossoverInRange(problem: Problem): number | null {
 export function ThinkAbout({ problem, className = '' }: { problem: Problem; className?: string }) {
   if (!problem.advancedTask) return null;
   return (
-    <div className={`rounded border-l-4 border-yellow-400 bg-yellow-50 p-3 phone:p-2 ${className}`}>
-      <div className="text-sm font-bold">Til umhugsunar (ekki metið):</div>
-      <div className="text-sm">{problem.advancedTask}</div>
+    <InfoBox heading="Til umhugsunar (ekki metið)" className={className}>
+      <p>{problem.advancedTask}</p>
       {problem.inGibbsK && (
-        <div className="mt-1 text-sm">
-          Reiknað og metið í <strong>ΔG° og K</strong> í valmyndinni.
-        </div>
+        <p className="mt-1">
+          Þú getur reiknað þetta í hlutanum <strong>ΔG° og K</strong> í valmyndinni.
+        </p>
       )}
-    </div>
+    </InfoBox>
   );
 }
 
@@ -99,9 +101,8 @@ export function ProblemCard({ problem, children }: { problem: Problem; children?
         <span
           className={`inline-block rounded-full px-3 py-0.5 text-sm text-white scenario-${problem.scenario}`}
         >
-          Atburðarás {problem.scenario}: {SCENARIO_SIGNS[problem.scenario]}
+          Tilvik {problem.scenario}: {SCENARIO_SIGNS[problem.scenario]}
         </span>
-        <span className="text-sm text-warm-600">{problem.difficulty}</span>
       </div>
 
       <h2 className="mb-1 text-xl font-bold text-warm-900 phone:text-base">{problem.name}</h2>
@@ -112,16 +113,24 @@ export function ProblemCard({ problem, children }: { problem: Problem; children?
       {/* Two-up at every width: each value wraps at the space before its unit. */}
       <div data-thermo-given className="grid grid-cols-2 gap-3 phone:gap-2">
         <div className="min-w-0 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 phone:px-2.5 phone:py-1.5">
-          <div className="text-sm text-warm-600 phone:text-xs">Vermi (ΔH°)</div>
+          <div className="text-sm text-warm-600 phone:text-xs">Vermibreyting (ΔH°)</div>
           <div className="text-xl font-bold text-warm-900 phone:text-base">
             {signed(problem.deltaH)} kJ/mól
           </div>
           <div className="mt-0.5 text-xs text-warm-700">
-            {problem.deltaH < 0 ? '🔥 Útvermið' : '❄️ Innvermið'}
+            {problem.deltaH < 0 ? (
+              <>
+                <span className="text-red-700">▼</span> Útvermið
+              </>
+            ) : (
+              <>
+                <span className="text-blue-700">▲</span> Innvermið
+              </>
+            )}
           </div>
         </div>
         <div className="min-w-0 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 phone:px-2.5 phone:py-1.5">
-          <div className="text-sm text-warm-600 phone:text-xs">Óreiða (ΔS°)</div>
+          <div className="text-sm text-warm-600 phone:text-xs">Óreiðubreyting (ΔS°)</div>
           <div className="text-xl font-bold text-warm-900 phone:text-base">
             {signed(problem.deltaS)} J/(mól·K)
           </div>
@@ -159,7 +168,7 @@ export function TemperatureControl({
     <div className="flex items-baseline justify-between gap-3">
       <h3 className="font-bold text-warm-900">🌡️ Hitastig</h3>
       <span className="whitespace-nowrap text-xl font-bold text-kvenno-orange-700 phone:text-lg">
-        {temperature} K ({printDecimal(temperature - 273)}°C)
+        {temperature} K ({printDecimal(temperature - 273)} °C)
       </span>
     </div>
   );
@@ -179,8 +188,8 @@ export function TemperatureControl({
           disabled={disabled}
           aria-describedby="thermo-temp-note"
           className="min-w-0 flex-1 disabled:cursor-not-allowed disabled:opacity-50"
-          aria-label="Hitastig í Kelvinum"
-          aria-valuetext={`${temperature} Kelvin (${printDecimal(temperature - 273)} gráður á Celsíus)`}
+          aria-label="Hitastig í kelvinum"
+          aria-valuetext={`${temperature} kelvin (${printDecimal(temperature - 273)} gráður á Celsíus)`}
         />
         <span className="whitespace-nowrap">{T_RANGE.max} K</span>
       </div>
@@ -217,11 +226,11 @@ export function CrossoverNote({
     >
       <strong className="text-violet-800">🎯 Umbreytingarhitastig:</strong>{' '}
       <span className="whitespace-nowrap font-mono font-bold">{formatRounded(cross, 0)} K</span>{' '}
-      <span className="whitespace-nowrap text-warm-600">({formatRounded(cross - 273, 0)}°C)</span>
+      <span className="whitespace-nowrap text-warm-600">({formatRounded(cross - 273, 0)} °C)</span>
       {turns && (
         <span className={`text-xs text-violet-800 ${compact ? 'ml-2' : 'mt-1 block'}`}>
-          ⚡ Þetta hvarf er sjálfgengt <strong>{problem.scenario === 3 ? 'undir' : 'yfir'}</strong>{' '}
-          þessu hitastigi
+          Hvarfið er sjálfgengt <strong>{problem.scenario === 3 ? 'undir' : 'yfir'}</strong> þessu
+          hitastigi
         </span>
       )}
     </div>
@@ -241,7 +250,7 @@ export function CrossoverPlace({
   const side = temperature < cross ? 'undir' : temperature > cross ? 'yfir' : 'við';
   return (
     <p className="text-sm text-warm-800">
-      📍 {temperature} K er <strong>{side}</strong>{' '}
+      {temperature} K er <strong>{side}</strong>{' '}
       {side === 'við' ? 'umbreytingarhitastigið (jafnvægi)' : 'umbreytingarhitastiginu'}
     </p>
   );
@@ -291,20 +300,28 @@ export function GraphCard({
     const series: DataSeries[] = [
       { id: 'deltaG', data: points, color: '#f36b22', lineWidth: 3, label: 'ΔG°' },
     ];
+    // A half's name stands at its middle, at the side where the line is furthest from it.
+    const labelSide = (middle: number) => {
+      const clear = (from: number, to: number) => {
+        const [a, b] = [from, to].map((t) => problem.deltaH - t * slope - middle);
+        return a * b < 0 ? 0 : Math.min(Math.abs(a), Math.abs(b));
+      };
+      return clear(T_RANGE.min, 450) >= clear(950, T_RANGE.max) ? 'left' : 'right';
+    };
     const regions: RegionConfig[] = [
       {
         yMin: -yHalf,
         yMax: 0,
         color: 'rgba(15, 118, 110, 0.1)',
         label: 'Sjálfgengt',
-        labelPosition: 'left',
+        labelPosition: labelSide(-yHalf / 2),
       },
       {
         yMin: 0,
         yMax: yHalf,
         color: 'rgba(180, 83, 9, 0.1)',
         label: 'Ekki sjálfgengt',
-        labelPosition: 'left',
+        labelPosition: labelSide(yHalf / 2),
       },
     ];
 
@@ -331,15 +348,16 @@ export function GraphCard({
         label: `T = ${formatRounded(cross, 0)} K`,
         labelPosition: 'bottom',
       });
-      markers.push({ x: cross, y: 0, color: CROSS, radius: 8, label: 'ΔG = 0' });
+      // The line it stands on is labelled `ΔG° = 0`, and the key names the point.
+      markers.push({ x: cross, y: 0, color: CROSS, radius: 8 });
     }
-    return { series, regions, markers, verticalLines, yHalf };
+    return { series, regions, markers, verticalLines, yHalf, cross: cross !== null };
   }, [problem, temperature, showPoint]);
 
   return (
     <div className="rounded-xl border-2 border-warm-200 bg-white p-3">
       <h3 className={compact ? 'sr-only' : 'mb-2 font-bold text-warm-900 phone:mb-1'}>
-        📊 ΔG° vs Hitastig
+        📊 ΔG° eftir hitastigi
       </h3>
       <InteractiveGraph
         width={500}
@@ -349,39 +367,38 @@ export function GraphCard({
         yAxis={{
           min: -graph.yHalf,
           max: graph.yHalf,
-          label: 'ΔG (kJ/mól)',
-          tickInterval: graph.yHalf / 5,
+          label: 'ΔG° (kJ/mól)',
+          // Zero is where the verdict turns, so it is always one of the five marks.
+          tickInterval: graph.yHalf / 2,
           tickFormat: (value) => printDecimal(value),
         }}
         regions={graph.regions}
         markers={graph.markers}
         verticalLines={graph.verticalLines}
-        horizontalLines={[{ y: 0, color: '#374151', lineWidth: 2, label: 'ΔG = 0' }]}
-        ariaLabel="ΔG vs Hitastig graf"
+        horizontalLines={[{ y: 0, color: '#374151', lineWidth: 2, label: 'ΔG° = 0' }]}
+        ariaLabel="Graf: ΔG° eftir hitastigi"
       />
-      <div
-        className={`mt-2 gap-y-1 text-xs text-warm-700 ${compact ? 'flex flex-wrap gap-x-4' : 'grid grid-cols-2 gap-x-2'}`}
-      >
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-warm-700">
         <div>
           <Swatch color="#f36b22" />
-          Línuhalli: −ΔS°
+          ΔG° við hvert hitastig
         </div>
         <div>
           <Swatch color={FAVOUR} />
           Sjálfgengt: ΔG° &lt; 0
         </div>
-        <div>
-          <Swatch color="#374151" />
-          Skurðpunktur við <span className="whitespace-nowrap">y-ás: ΔH°</span>
-        </div>
+        {graph.cross && (
+          <div>
+            <Swatch color={CROSS} round />
+            Umbreytingarhitastig: ΔG° = 0
+          </div>
+        )}
         <div>
           <Swatch color={OPPOSE} />
           Ekki sjálfgengt: ΔG° &gt; 0
         </div>
-        <div className="col-span-2">
-          <Swatch color={CROSS} round />
-          Umbreytingarhitastig (ΔG° = 0)
-        </div>
+        {/* The axis starts at 200 K, so the line does not meet it at ΔH°. */}
+        <p>Halli línunnar er −ΔS°. Framlengd að 0 K sker hún y-ásinn í ΔH°.</p>
       </div>
       {children}
     </div>
@@ -395,19 +412,22 @@ export function GraphCard({
 export function Solution({ problem, temperature }: { problem: Problem; temperature: number }) {
   const deltaG = calculateDeltaG(problem.deltaH, problem.deltaS, temperature);
   const verdict = getSpontaneity(deltaG, problem.deltaH);
-  const cross = crossoverTemperature(problem.deltaH, problem.deltaS);
+  const cross = crossoverInRange(problem);
+  const turns = problem.scenario === 3 || problem.scenario === 4;
   const sKJ = printDecimal(problem.deltaS / 1000);
   return (
     <div className="rounded-xl border-2 border-warm-200 bg-white p-4 sm:p-6 phone:p-3">
-      <h3 className="mb-3 text-lg font-bold text-warm-900 phone:mb-2">📝 Lausn:</h3>
+      <h3 className="mb-3 text-lg font-bold text-warm-900 phone:mb-2">
+        📝 Útreikningur við {temperature} K
+      </h3>
       <div className="space-y-3 text-sm">
         <div>
-          <strong>Skref 1:</strong> Umbreyta ΔS° í kJ/(mól·K)
+          <strong>Skref 1:</strong> Breyta ΔS° í kJ/(mól·K)
           <br />
           ΔS° = {printDecimal(problem.deltaS)} J/(mól·K) × (1 kJ / 1000 J) = {sKJ} kJ/(mól·K)
         </div>
         <div>
-          <strong>Skref 2:</strong> Beita Gibbs jöfnunni
+          <strong>Skref 2:</strong> Setja inn í jöfnuna
           <br />
           ΔG° = ΔH° − TΔS°
           <br />
@@ -421,87 +441,73 @@ export function Solution({ problem, temperature }: { problem: Problem; temperatu
           <strong>ΔG° = {formatRounded(deltaG, 1)} kJ/mól</strong>
         </div>
         <div>
-          <strong>Skref 3:</strong> Túlka niðurstöðu
+          <strong>Skref 3:</strong> Lesa úr formerkinu
           <br />
           {/* The grader's own verdict, so the two cannot disagree at the edge of the band. */}
-          {verdict === 'spontaneous' && 'ΔG° < 0 → SJÁLFGENGT'}
-          {verdict === 'equilibrium' && 'ΔG° ≈ 0 → JAFNVÆGI'}
-          {verdict === 'non-spontaneous' && 'ΔG° > 0 → EKKI SJÁLFGENGT'}
+          {verdict === 'spontaneous' && 'ΔG° < 0: hvarfið er sjálfgengt'}
+          {verdict === 'equilibrium' && 'ΔG° ≈ 0: jafnvægi'}
+          {verdict === 'non-spontaneous' && 'ΔG° > 0: hvarfið er ekki sjálfgengt'}
         </div>
-        {(problem.scenario === 3 || problem.scenario === 4) && cross && (
+        {turns && cross !== null && (
           <div className="rounded border-l-4 border-violet-500 bg-violet-50 p-3">
             <strong>Skref 4:</strong> Reikna umbreytingarhitastig
             <br />
             <div className="mt-1 font-mono">
-              Þegar ΔG° = 0: ΔH° = TΔS°
+              Þegar ΔG° = 0 er ΔH° = TΔS°
               <br />
               T = ΔH° / ΔS°
-              <br />T = {printDecimal(problem.deltaH)} / {sKJ}
+              <br />T = ({printDecimal(problem.deltaH)}) ÷ ({sKJ})
               <br />
               <strong>
-                T = {formatRounded(cross, 0)} K ({formatRounded(cross - 273, 0)}°C)
+                T = {formatRounded(cross, 0)} K ({formatRounded(cross - 273, 0)} °C)
               </strong>
             </div>
             <div className="mt-2 text-sm">
-              🔹 Við T &lt; {formatRounded(cross, 0)} K: ΔG°{' '}
-              {problem.scenario === 3 ? '< 0 (sjálfgengt)' : '> 0 (ekki sjálfgengt)'}
-              <br />
-              🔹 Við T &gt; {formatRounded(cross, 0)} K: ΔG°{' '}
-              {problem.scenario === 3 ? '> 0 (ekki sjálfgengt)' : '< 0 (sjálfgengt)'}
+              Undir {formatRounded(cross, 0)} K er hvarfið{' '}
+              {problem.scenario === 3 ? 'sjálfgengt' : 'ekki sjálfgengt'}, en yfir því er það{' '}
+              {problem.scenario === 3 ? 'ekki sjálfgengt' : 'sjálfgengt'}.
             </div>
           </div>
         )}
-        <div className="rounded bg-blue-50 p-3">
-          <strong>Atburðarás {problem.scenario}:</strong>
-          <br />
-          {SCENARIO_TEXT[problem.scenario]}
-        </div>
+        <InfoBox heading={`Tilvik ${problem.scenario}: ${SCENARIO_SIGNS[problem.scenario]}`}>
+          {SCENARIO_TEXT[problem.scenario]}.
+          {turns && cross === null && (
+            <>
+              {' '}
+              Hér er umbreytingarhitastigið utan við {T_RANGE.min} til {T_RANGE.max} K.
+            </>
+          )}
+        </InfoBox>
       </div>
     </div>
   );
 }
 
-/** What the sign of ΔS° looks like, the four patterns of signs, and the two formulas. */
+/** Why ΔS° has its sign in this reaction, the four patterns of signs, and the two formulas. */
 export function Reference({ problem }: { problem: Problem }) {
   const rising = problem.deltaS > 0;
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 phone:gap-3">
       <div className="rounded-xl border-2 border-warm-200 bg-white p-4 phone:p-3">
-        <h3 className="mb-3 font-bold text-warm-900 phone:mb-2">🎲 Óreiða</h3>
-        <EntropyVisualization deltaS={problem.deltaS} />
-        <div className="mt-3 text-sm">
-          <div className="font-bold text-warm-900">
-            {rising ? '↑ Óreiða eykst (ΔS° > 0)' : '↓ Óreiða minnkar (ΔS° < 0)'}
-          </div>
-          <div className="mt-1 text-xs">Eftirfarandi gerist:</div>
-          <ul className="mt-1 list-inside list-disc text-xs">
-            <li>{rising ? 'Lofttegundir myndast' : 'Lofttegundir hverfa'}</li>
-            <li>
-              {rising
-                ? 'Fasaskipti: fast efni → vökvi → gas'
-                : 'Fasaskipti: gas → vökvi → fast efni'}
-            </li>
-            <li>{rising ? 'Uppleysingarferli' : 'Útfelling'}</li>
-          </ul>
-        </div>
+        <h3 className="mb-3 font-bold text-warm-900 phone:mb-2">
+          🎲 Óreiða {rising ? 'eykst (ΔS° > 0)' : 'minnkar (ΔS° < 0)'}
+        </h3>
+        <EntropyVisualization reaction={problem.reaction} />
+        <p className="mt-3 text-sm text-warm-800">{reasonText(problem)}</p>
       </div>
 
       <div className="rounded-xl border-2 border-warm-200 bg-white p-4 phone:p-3">
-        <h3 className="mb-3 font-bold text-warm-900 phone:mb-2">🎯 Fjórar atburðarásir</h3>
-        <div className="space-y-2 text-xs">
-          <div className="scenario-1 rounded p-2 text-white">
-            <strong>1: ΔH&lt;0, ΔS&gt;0</strong> → Alltaf sjálfgengt
-          </div>
-          <div className="scenario-2 rounded p-2 text-white">
-            <strong>2: ΔH&gt;0, ΔS&lt;0</strong> → Aldrei sjálfgengt
-          </div>
-          <div className="scenario-3 rounded p-2 text-white">
-            <strong>3: ΔH&lt;0, ΔS&lt;0</strong> → Sjálfgengt við lágt T
-          </div>
-          <div className="scenario-4 rounded p-2 text-white">
-            <strong>4: ΔH&gt;0, ΔS&gt;0</strong> → Sjálfgengt við hátt T
-          </div>
-        </div>
+        <h3 className="mb-3 font-bold text-warm-900 phone:mb-2">🎯 Tilvikin fjögur</h3>
+        <dl className="space-y-2 text-xs">
+          {SCENARIOS.map((n) => (
+            <div key={n} className={`scenario-${n} rounded p-2 text-white`}>
+              <dt className="font-bold">
+                Tilvik {n}: {SCENARIO_SIGNS[n]}
+              </dt>
+              <dd>{SCENARIO_TEXT[n]}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       {/* Reference, so closed on a phone until opened (design P9). It is the last block both
@@ -519,11 +525,19 @@ export function Reference({ problem }: { problem: Problem }) {
             <span className="whitespace-nowrap">T = ΔH° / ΔS°</span>
           </div>
         </div>
-        <div className="mt-3 text-xs text-warm-600">
-          R = 8,314 J/(mól·K)
-          <br />T í Kelvin (K = °C + 273)
-          <br />
-          ΔG° &lt; 0 → sjálfgengt
+        <div className="mt-3 space-y-1 text-xs text-warm-700">
+          <p>T er í kelvinum (K = °C + 273) og ΔS° í kJ/(mól·K).</p>
+          <p>
+            ΔG° &lt; 0: sjálfgengt
+            <br />
+            ΔG° ≈ 0: jafnvægi
+            <br />
+            ΔG° &gt; 0: ekki sjálfgengt
+          </p>
+          <p>
+            Veldu jafnvægi ef ΔG° er innan við 1 kJ/mól frá núlli og um leið innan við 0,5 % af ΔH°.
+          </p>
+          <p>Tölurnar í kJ/mól eiga við jöfnuna eins og hún er skrifuð.</p>
         </div>
       </PhoneDisclosure>
     </div>
