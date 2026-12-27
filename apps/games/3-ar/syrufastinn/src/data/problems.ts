@@ -18,7 +18,6 @@
 import { APPENDIX_D2_BASES } from '@shared/data/appendix-d';
 import { formatDecimal, formatScientific } from '@shared/utils';
 
-import { ANSWERABLE_PAIRS, MONOPROTIC_ACIDS, type WeakAcid } from './acids';
 import {
   KA_FROM_PH_TOLERANCE,
   KA_RELATIVE_TOLERANCE,
@@ -36,6 +35,7 @@ import {
   solveWeakBase,
 } from '../engine/ka';
 import type { Slip } from '../engine/slips';
+import { ANSWERABLE_PAIRS, MONOPROTIC_ACIDS, type WeakAcid } from './acids';
 
 export type ApplyKind = 'pH' | 'ka' | 'kb' | 'pKa' | 'klofnun' | 'basePH' | 'saltPH';
 
@@ -78,12 +78,15 @@ const ALL = ANSWERABLE_PAIRS.map(({ acid, concentration }) => toProblem(acid, co
  * maurasýra at 0,100 M, 4,15 %. (Ka/C decides α, and saltpéturssýrlingur at
  * 0,25 M and ediksýra at 0,010 M share maurasýra's 1,8 × 10⁻³, so they tie it;
  * the decision names maurasýra.) `problems.test.ts` holds all of it.
+ *
+ * No solution is posed twice, here or in Beita, and none is one the game has worked through:
+ * Skilja's example is ediksýra at 0,100 M, so Æfa's ediksýra is at 0,250 M (2026-12-27).
  */
 const PRACTICE_PAIRS: ReadonlyArray<[acidId: string, concentration: number]> = [
   ['fenol', 1.0],
   ['vetnissyanid', 0.25],
-  ['propansyra', 0.25],
-  ['ediksyra', 0.1],
+  ['ediksyra', 0.25],
+  ['propansyra', 0.1],
   ['flussyra', 1.0],
   ['saltpeturssyrlingur', 0.5],
   ['maurasyra', 0.1],
@@ -222,15 +225,16 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     acid: propansyra,
     concentration: 0.25,
     solutionK: propansyra.ka,
-    question: `Hvert er pH í 0,25 M lausn af ${propansyra.nameDative} (Ka = ${sci(propansyra.ka)})?`,
+    question: `Hvert er pH í {0,25 M} lausn af ${propansyra.nameDative} {(Ka = ${sci(propansyra.ka)})?}`,
     answer: referencePH(propansyra.ka, 0.25),
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pH, tveir aukastafir',
     answerText: `pH = ${fmt(referencePH(propansyra.ka, 0.25), 2)}`,
     explanation:
-      `x = √(Ka · C) = √(${sci(propansyra.ka)} · 0,25) og pH = −log x. ` +
-      `Klofnunarhlutfallið er ${fmt(percentDissociation(propansyra.ka, 0.25), 2)} %, ` +
-      'vel innan 5 %, svo nálgunina má nota.',
+      `x = √(Ka · C) = {√(${sci(propansyra.ka)} · 0,25)} = {${formatScientific(solveWeakAcid(propansyra.ka, 0.25).hApprox, 3)} M} ` +
+      `og pH = −log x = ${fmt(referencePH(propansyra.ka, 0.25), 2)}. ` +
+      `Klofnunarhlutfallið er {${fmt(percentDissociation(propansyra.ka, 0.25), 2)} %}, ` +
+      'undir 5 %, svo nálgunina má nota.',
     method: 'Finndu fyrst x = [H⁺] úr Ka og C, og síðan pH = −log x.',
     slips: [
       minusSlip(referencePH(propansyra.ka, 0.25), 'pH', '[H⁺]'),
@@ -243,62 +247,64 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     approximationValid: true,
   });
 
+  // Not ediksýra at 0,100 M with pH 2,87, which it was until 2026-12-27: Skilja works that very
+  // solution through and names its Ka on every page.
+  const KA_C = 0.25;
+  const KA_PH = 2.18;
+  const measuredX = 10 ** -KA_PH;
   out.push({
     id: 'apply-ka',
     kind: 'ka',
-    acid: ediksyra,
-    concentration: 0.1,
-    solutionK: ediksyra.ka,
-    question:
-      'Þú mælir pH = 2,87 í 0,100 M lausn af óþekktri veikri sýru. Hver er sýrufasti hennar Ka?',
-    // Computed from the pH the question states, not from the acid's table value.
-    // Those differ — 1,84 × 10⁻⁵ against 1,8 × 10⁻⁵ — because 2,87 is itself
-    // rounded, and the graded answer has to be the one the question implies.
-    answer: kaFromMeasuredPH(2.87, 0.1),
+    acid: maurasyra,
+    concentration: KA_C,
+    solutionK: maurasyra.ka,
+    question: `Þú mælir pH = ${fmt(KA_PH, 2)} í {${fmt(KA_C, 3)} M} lausn af óþekktri veikri sýru. Hver er sýrufasti hennar, Ka?`,
+    // Computed from the pH the question states, not from the acid's table value: the reading is
+    // itself rounded, and the graded answer has to be the one the question implies.
+    answer: kaFromMeasuredPH(KA_PH, KA_C),
     grading: { mode: 'relative', tolerance: KA_FROM_PH_TOLERANCE },
-    answerHint: 'Ka, t.d. 1,8e-5',
-    answerText: `Ka = ${formatScientific(kaFromMeasuredPH(2.87, 0.1), 2)}`,
+    answerHint: 'Ka, þar sem 2,5e-6 er 2,5 × 10⁻⁶',
+    answerText: `Ka = {${formatScientific(kaFromMeasuredPH(KA_PH, KA_C), 2)}}`,
     explanation:
-      '[H⁺] = 10 í veldinu −2,87 = 1,3 × 10⁻³ M. Ka = x² / (C − x) = 1,8 × 10⁻⁵ — þetta er ediksýra. ' +
-      'Þetta er áttin sem sýrufastinn er raunverulega ákvarðaður í: mælt pH, reiknaður Ka. ' +
-      // Shown whether the answer was right or wrong, so it says what a
-      // calculation from the measured pH gives — not what the student's gave.
-      'Taflan gefur 1,8 × 10⁻⁵; útreikningur út frá mældu pH gefur 1,84 × 10⁻⁵ og bæði teljast rétt, ' +
-      'því pH upp á tvo aukastafi ræður ekki við fleiri markverða stafi en það.',
-    method: 'Byrjaðu á [H⁺] = 10 í veldinu −pH. Það er x, og Ka = x² / (C − x).',
+      `x = [H⁺] = 10^{−${fmt(KA_PH, 2)}} = {${formatScientific(measuredX, 3)} M}. ` +
+      `Ka = x² / (C − x) = {(${formatScientific(measuredX, 3)})²} / {(${fmt(KA_C, 3)} − ${fmt(measuredX, 5)})} = {${formatScientific(kaFromMeasuredPH(KA_PH, KA_C), 2)}}. ` +
+      `Þetta er Ka ${maurasyra.nameGenitive}. Svona er sýrufasti fundinn: pH er mælt og Ka reiknað út frá því.`,
+    method: 'Byrjaðu á x = [H⁺] = 10^{−pH}. Þá er Ka = {x² / (C − x)}.',
     slips: [
       {
-        value: 10 ** -2.87,
+        value: measuredX,
         mode: 'relative',
-        text: 'Þetta er [H⁺], ekki Ka. Ka er hlutfallið x²/(C − x), ekki styrkurinn sjálfur.',
+        text: 'Þetta er [H⁺], ekki Ka. Ka = {x² / (C − x)}, þar sem x er [H⁺].',
       },
     ],
     approximationValid: true,
   });
 
+  // Fenól, not ediksýra: Skilja's last page works out Kb of asetatjón. To two figures the answer
+  // is within the 1 % it is graded to, which it is not for every acid (flússýra: 1,47 against 1,5).
   out.push({
     id: 'apply-kb',
     kind: 'kb',
-    acid: ediksyra,
+    acid: fenol,
     concentration: 0.1,
-    question: `Basafasti Kb fyrir ${ediksyra.conjugateBaseName} (samoka basa ${ediksyra.nameGenitive}, Ka = ${sci(ediksyra.ka)}) — hver er hann?`,
-    answer: kbFromKa(ediksyra.ka),
+    question: `Ka ${fenol.nameGenitive} er {${sci(fenol.ka)}}. Hver er basafasti samoka basans, Kb fyrir ${fenol.conjugateBaseName} (${fenol.conjugateBase})?`,
+    answer: kbFromKa(fenol.ka),
     grading: { mode: 'relative', tolerance: KA_RELATIVE_TOLERANCE },
-    answerHint: 'Kb, t.d. 5,6e-10',
-    answerText: `Kb = ${formatScientific(kbFromKa(ediksyra.ka), 2)}`,
+    answerHint: 'Kb, þar sem 2,5e-6 er 2,5 × 10⁻⁶',
+    answerText: `Kb = {${formatScientific(kbFromKa(fenol.ka), 2)}}`,
     explanation:
-      'Ka · Kb = Kw = 1,0 × 10⁻¹⁴, svo Kb = Kw / Ka = 5,6 × 10⁻¹⁰. ' +
-      'Það er engin sérstök basareikningsfræði að læra — bara þetta samband.',
-    method: 'Notaðu sambandið Ka · Kb = Kw, með Kw = 1,0 × 10⁻¹⁴.',
+      `Ka · Kb = Kw = {1,0 × 10⁻¹⁴}, svo Kb = Kw / Ka = {${formatScientific(kbFromKa(fenol.ka), 2)}}. ` +
+      `${fenol.name} er mjög veik sýra, svo samoka basinn er tiltölulega sterkur: Kb ammóníaks er {${sci(APPENDIX_D2_BASES.ammonia.kb)}}, lægra en þetta.`,
+    method: 'Notaðu sambandið Ka · Kb = Kw, með Kw = {1,0 × 10⁻¹⁴}.',
     slips: [
       // Kw − Ka and Ka − Kw are both Ka to every figure a student would type.
-      ...[ediksyra.ka, -ediksyra.ka].map((value): Slip => ({
+      ...[fenol.ka, -fenol.ka].map((value): Slip => ({
         value,
         mode: 'relative',
-        text: 'Þetta fæst með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með deilingu. Í pK-formi verður það pKa + pKb = 14, og þá má leggja saman.',
+        text: 'Þetta fæst með frádrætti. Sambandið er margföldun, Ka · Kb = Kw, svo Kb fæst með deilingu.',
       })),
       {
-        value: ediksyra.ka / 1e-14,
+        value: fenol.ka / 1e-14,
         mode: 'relative',
         text: 'Þetta er Ka / Kw, hlutfallið á hvolfi. Deilt er í Kw með Ka.',
       },
@@ -312,29 +318,27 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     kind: 'pKa',
     acid: maurasyra,
     concentration: 0.1,
-    question: `Í pH Títrun og Stuðpúðasmíði eru sýrur gefnar upp með pKa í stað Ka. Hvert er pKa ${maurasyra.nameGenitive} (Ka = ${sci(maurasyra.ka)})?`,
+    question: `Í töflum er oft gefið upp pKa í stað Ka. Hvert er pKa ${maurasyra.nameGenitive} {(Ka = ${sci(maurasyra.ka)})?}`,
     answer: pKa(maurasyra.ka),
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pKa, tveir aukastafir',
     answerText: `pKa = ${fmt(pKa(maurasyra.ka), 2)}`,
     explanation:
-      `pKa = −log Ka = −log(${sci(maurasyra.ka)}) = ${fmt(pKa(maurasyra.ka), 2)}. ` +
-      `Því sterkari sem sýran er, því stærri er Ka og því lægri pKa: ${ediksyra.name.toLowerCase()} hefur pKa ${fmt(pKa(ediksyra.ka), 2)} ` +
-      `og ${fenol.name.toLowerCase()} ${fmt(pKa(fenol.ka), 2)}.`,
+      `pKa = −log Ka = {−log(${sci(maurasyra.ka)})} = ${fmt(pKa(maurasyra.ka), 2)}. ` +
+      `Því sterkari sem sýra er, því hærra er Ka og því lægra er pKa: ${ediksyra.name.toLowerCase()} er veikari og hefur pKa ${fmt(pKa(ediksyra.ka), 2)}, ` +
+      `fenól veikast af þessum þremur með pKa ${fmt(pKa(fenol.ka), 2)}.`,
     method: 'pKa er skilgreint eins og pH: pKa = −log Ka.',
     slips: [
       {
         value: -pKa(maurasyra.ka),
         mode: 'absolute',
-        text: 'Mínusmerkið gleymdist: pKa = −log Ka, og fyrir veika sýru er það jákvæð tala.',
+        text: 'Mínusinn gleymdist: pKa = −log Ka, og fyrir veika sýru er það jákvæð tala.',
       },
     ],
     approximationValid: true,
   });
 
-  // Not ediksýra at 0,100 M: apply-ka's explanation prints [H⁺] = 1,3 × 10⁻³ M
-  // for exactly that solution, which made this answer 1,3 % by reading. Propansýra
-  // at 0,050 M, against apply-ph's 0,25 M, also shows dilution raising it.
+  // Propansýra at 0,050 M, against apply-ph's 0,25 M, also shows dilution raising the share.
   const klofnunAcid = propansyra;
   const KLOFNUN_C = 0.05;
   const klofnunX = solveWeakAcid(klofnunAcid.ka, KLOFNUN_C).hApprox;
@@ -344,7 +348,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     acid: klofnunAcid,
     concentration: KLOFNUN_C,
     solutionK: klofnunAcid.ka,
-    question: `Hversu hátt er klofnunarhlutfall ${fmt(KLOFNUN_C, 3)} M lausnar af ${klofnunAcid.nameDative} (Ka = ${sci(klofnunAcid.ka)})? Svaraðu í prósentum.`,
+    question: `Hvert er klofnunarhlutfallið í {${fmt(KLOFNUN_C, 3)} M} lausn af ${klofnunAcid.nameDative} {(Ka = ${sci(klofnunAcid.ka)})?} Svaraðu í prósentum.`,
     answer: percentDissociation(klofnunAcid.ka, KLOFNUN_C),
     grading: { mode: 'relative', tolerance: PERCENT_RELATIVE_TOLERANCE },
     answerHint: '% af sýrunni',
@@ -354,9 +358,8 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     // the x it prints: x_approx / C, 1,61 %. The graded answer stays the exact α
     // (1,60 %), which the relative tolerance admits either way. Decision 105 (a).
     explanation:
-      `x = √(Ka · C) = ${formatScientific(klofnunX, 3)} M og klofnunarhlutfallið er x/C = ${fmt((klofnunX / KLOFNUN_C) * 100, 2)} %. ` +
-      `Til samanburðar klofnar ${fenol.name.toLowerCase()} aðeins ` +
-      `${fmt(percentDissociation(fenol.ka, 1.0), 4)} % í 1,0 M lausn — þúsundfalt minna, og samt er sú lausn súr.`,
+      `x = √(Ka · C) = {${formatScientific(klofnunX, 3)} M} og klofnunarhlutfallið er x / C = {${fmt((klofnunX / KLOFNUN_C) * 100, 2)} %}. ` +
+      `Í {0,25 M} lausn sömu sýru er það {${fmt(percentDissociation(klofnunAcid.ka, 0.25), 2)} %}: það hækkar við þynningu.`,
     method: 'Finndu x = √(Ka · C) og deildu með C. Svarið er í prósentum.',
     // Each number is the one that mistake produces at this C. An earlier text was
     // written when this problem was fenól at 1,0 M, where x/C is x itself, so
@@ -365,12 +368,12 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       {
         value: percentDissociation(klofnunAcid.ka, KLOFNUN_C) / 100,
         mode: 'relative',
-        text: 'Þetta er hlutfallið x/C sem brot. Margfaldaðu með 100 til að fá prósentur.',
+        text: 'Þetta er hlutfallið x / C sem brot. Margfaldaðu með 100 til að fá prósentur.',
       },
       {
         value: klofnunX,
         mode: 'relative',
-        text: 'Þetta er styrkurinn x. Klofnunarhlutfallið er x/C sem prósenta, ekki x sjálft.',
+        text: 'Þetta er styrkurinn x. Klofnunarhlutfallið er x / C sem prósenta, ekki x sjálft.',
       },
     ],
     approximationValid: true,
@@ -387,16 +390,16 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     kind: 'basePH',
     concentration: BASE_C,
     solutionK: ammoniakKb,
-    question: `Hvert er pH í ${fmt(BASE_C, 2)} M lausn af ammóníaki, NH₃ (Kb = ${sci(ammoniakKb)})?`,
+    question: `Hvert er pH í {${fmt(BASE_C, 2)} M} lausn af ammóníaki, NH₃ {(Kb = ${sci(ammoniakKb)})?}`,
     answer: base.approximationValid ? base.pHApprox : base.pH,
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pH, tveir aukastafir',
     answerText: `pH = ${fmt(base.approximationValid ? base.pHApprox : base.pH, 2)}`,
     explanation:
-      `NH₃ + H₂O ⇌ NH₄⁺ + OH⁻. Sama aðferð og fyrir sýru, nema x er [OH⁻]: ` +
-      `x = √(Kb · C) = ${formatScientific(base.hApprox, 3)} M, pOH = ${fmt(basePOH, 2)} ` +
+      `{NH₃ + H₂O ⇌ NH₄⁺ + OH⁻}. Sama aðferð og fyrir sýru, nema x er [OH⁻]: ` +
+      `x = √(Kb · C) = {${formatScientific(base.hApprox, 3)} M}, pOH = −log x = ${fmt(basePOH, 2)} ` +
       `og pH = 14,00 − pOH = ${fmt(14 - basePOH, 2)}. ` +
-      `Ammóníakið hvarfast ${fmt(base.fractionDissociated * 100, 2)} %, vel innan 5 %.`,
+      `Aðeins {${fmt(base.fractionDissociated * 100, 2)} %} ammóníaksins hvarfast við vatnið, undir 5 %, svo nálgunina má nota.`,
     method: 'Sama aðferð og fyrir sýru, nema x er [OH⁻]: finndu pOH fyrst og breyttu því svo í pH.',
     slips: [
       {
@@ -421,16 +424,16 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     concentration: SALT_C,
     solutionK: ammoniumKa,
     question:
-      `Ammóníumklóríð, NH₄Cl, leysist alveg upp í vatni. Hvert er pH í ${fmt(SALT_C, 2)} M lausn af því? ` +
-      `Kb ammóníaks er ${sci(ammoniakKb)}.`,
+      `Ammóníumklóríð, NH₄Cl, leysist alveg upp í vatni. Hvert er pH í {${fmt(SALT_C, 2)} M} lausn af því? ` +
+      `Kb ammóníaks er {${sci(ammoniakKb)}}.`,
     answer: saltPH,
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerHint: 'pH, tveir aukastafir',
     answerText: `pH = ${fmt(saltPH, 2)}`,
     explanation:
       'Klóríðjónin er samoka basi sterkrar sýru, svo hún hefur engin áhrif á pH: hún er meðjón. ' +
-      `NH₄⁺ er samoka sýra ammóníaks: NH₄⁺ ⇌ NH₃ + H⁺, með Ka = Kw / Kb = ${sci(ammoniumKa)}. ` +
-      `x = √(Ka · C) = ${formatScientific(salt.hApprox, 3)} M og pH = ${fmt(saltPH, 2)}. ` +
+      `NH₄⁺ er samoka sýra ammóníaks: {NH₄⁺ ⇌ NH₃ + H⁺}, með Ka = Kw / Kb = {${sci(ammoniumKa)}}. ` +
+      `x = √(Ka · C) = {${formatScientific(salt.hApprox, 3)} M} og pH = ${fmt(saltPH, 2)}. ` +
       'Lausn af salti er því ekki endilega hlutlaus: þetta er vatnsrof salta.',
     method:
       'Finndu fyrst hvor jónin hefur áhrif á pH og hvort hún er sýra eða basi. Fastinn hennar fæst úr Ka · Kb = Kw.',
@@ -462,21 +465,22 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       acid: p.acid,
       concentration: p.concentration,
       solutionK: p.acid.ka,
-      question: `Hvert er pH í ${fmt(p.concentration, 3)} M lausn af ${p.acid.nameDative} (Ka = ${sci(p.acid.ka)})? Athugaðu 5 % regluna áður en þú svarar.`,
+      question: `Hvert er pH í {${fmt(p.concentration, 3)} M} lausn af ${p.acid.nameDative} {(Ka = ${sci(p.acid.ka)})?}`,
       answer: p.answer,
       grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
       answerHint: 'pH, tveir aukastafir',
       answerText: `pH = ${fmt(p.answer, 2)}`,
       explanation:
-        `Klofnunarhlutfallið er ${fmt(p.percentDissociated, 2)} % — yfir 5 %, svo nálgunina má ekki nota hér. ` +
-        `√(Ka · C) gefur pH = ${fmt(s.pHApprox, 2)}, en rétta svarið úr annars stigs jöfnunni er ${fmt(s.pH, 2)}.`,
+        `Jafnan x² + Ka·x − Ka·C = 0 gefur x = {${formatScientific(s.hExact, 3)} M} og pH = ${fmt(s.pH, 2)}. ` +
+        `Klofnunarhlutfallið er x / C = {${fmt((Number(s.hExact.toPrecision(3)) / p.concentration) * 100, 1)} %}, yfir 5 %. ` +
+        `Þess vegna má ekki nota nálgunina: √(Ka · C) gefur pH = ${fmt(s.pHApprox, 2)}.`,
       method:
-        'Finndu x og athugaðu klofnunarhlutfallið x/C áður en þú tekur logrann. Sé það yfir 5 % þarf að leysa x² + Ka·x − Ka·C = 0.',
+        'Finndu x með nálguninni og athugaðu klofnunarhlutfallið x / C. Sé það yfir 5 % þarf að leysa jöfnuna {x² + Ka·x − Ka·C = 0}.',
       slips: [
         {
           value: s.pHApprox,
           mode: 'absolute',
-          text: `Þetta er það sem √(Ka · C) gefur. Það er nálgunin, og hún byggir á að x sé hverfandi miðað við C — en hér er x ${fmt(p.percentDissociated, 1)} % af C. Leystu x² + Ka·x − Ka·C = 0.`,
+          text: `Þetta er það sem nálgunin √(Ka · C) gefur. Hún byggir á því að x sé hverfandi miðað við C, en hér er x {${fmt(p.percentDissociated, 1)} %} af C. Leystu jöfnuna {x² + Ka·x − Ka·C = 0}.`,
         },
         minusSlip(p.answer, 'pH', '[H⁺]'),
       ],
@@ -487,9 +491,22 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
   return out;
 })();
 
-/** Every concentration of one acid, for the Kanna phase's constant-Ka table. */
+/**
+ * The solutions Æfa and Beita ask about. Kanna's meter does not offer them: maurasýra at
+ * 0,010 M read 2,90 there, and that is the answer to one of Beita's problems.
+ */
+const POSED = new Set([
+  ...PRACTICE_PROBLEMS.map((p) => p.id),
+  ...APPLY_PROBLEMS.flatMap((p) =>
+    p.acid && p.solutionK ? [`${p.acid.id}-${p.concentration}`] : []
+  ),
+]);
+
+/** One acid at every concentration no problem asks about, for Kanna's constant-Ka table. */
 export function exploreSeries(acid: WeakAcid): PHProblem[] {
-  return ALL.filter((p) => p.acid.id === acid.id).sort((a, b) => b.concentration - a.concentration);
+  return ALL.filter((p) => p.acid.id === acid.id && !POSED.has(p.id)).sort(
+    (a, b) => b.concentration - a.concentration
+  );
 }
 
 /** Acids the Kanna phase may offer — those with enough concentrations to show a trend. */

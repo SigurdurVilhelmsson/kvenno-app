@@ -21,6 +21,10 @@ export const WRONG = '99';
 
 export const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
+/** The hint button, whose name says what the last hint of a step costs. */
+export const pressHint = () =>
+  fireEvent.click(screen.getByRole('button', { name: /^(Vísbending|Sýna útreikninginn)/ }));
+
 /** The verdict panel on screen: `Rétt!` or `Rangt`, and the reason under it. */
 export const panelText = () => document.querySelector('.feedback-panel')?.textContent ?? '';
 

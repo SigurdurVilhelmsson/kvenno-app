@@ -9,7 +9,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Nærmynd walked through with reduced motion: it opens on one prediction, then
- * each scene shows the pH and the ions of its glasses, and nothing on screen
+ * each scene shows the ions of its glasses, and nothing on screen
  * writes a decimal point.
  */
 
@@ -174,7 +174,7 @@ describe('Nærmynd: the opening prediction', () => {
 });
 
 describe('Nærmynd: hversu mikið klofnar?', () => {
-  it('walks every scene with the pH and ions of its glasses', () => {
+  it('walks every scene with the ions of its glasses, and the pH only where pH is compared', () => {
     scenes();
     STEPS.forEach((step, i) => {
       expect(screen.getByRole('heading', { level: 3 }).textContent).toBe(`${i + 1}. ${step.title}`);
@@ -182,7 +182,10 @@ describe('Nærmynd: hversu mikið klofnar?', () => {
       expect(images).toHaveLength(step.glasses.length);
       step.glasses.forEach((g, k) => {
         const pH = g.strong ? strongPH(g.c) : weakPH(SCENE_ACID, g.c);
-        expect(images[k].getAttribute('aria-label')).toContain(`pH ${comma(pH)}`);
+        const label = images[k].getAttribute('aria-label');
+        if (step.showsPH) expect(label).toContain(`pH ${comma(pH)}`);
+        // Beita asks for the pH of 0,010 M flússýra, so the dilution scenes print none.
+        else expect(document.body.textContent).not.toContain(comma(pH));
         if (!g.strong) {
           expect(images[k].getAttribute('aria-label')).toContain(
             `${weakCounts(SCENE_ACID, g.c).A} F⁻`

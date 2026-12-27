@@ -16,6 +16,7 @@ import {
   phOf,
   playPractice,
   press,
+  pressHint,
   typed,
   xOf,
 } from './play';
@@ -188,9 +189,9 @@ describe('constants as the source gives them', () => {
     const statement = screen.getByText(/lausn af/).closest('p')?.textContent ?? '';
     expect(statement).toContain(`Ka = ${formatScientific(p.acid.ka, 2)}`);
     expect(found(statement, eForm)).toBeUndefined();
-    for (let i = 0; i < 3; i += 1) press('Vísbending');
+    for (let i = 0; i < 3; i += 1) pressHint();
     // Three hints, and then the button is gone.
-    expect(screen.queryByRole('button', { name: 'Vísbending' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(Vísbending|Sýna)/ })).toBeNull();
     const hint = screen.getByText(/^Hér: x =/).textContent ?? '';
     expect(hint).toContain(formatScientific(p.acid.ka, 2));
     expect(found(hint, eForm)).toBeUndefined();
@@ -211,7 +212,7 @@ describe('constants as the source gives them', () => {
     fireEvent.click(screen.getByRole('button', { name: '0,100 M' }));
     fireEvent.click(screen.getByRole('button', { name: '0,010 M' }));
     press('Áfram');
-    fireEvent.click(screen.getByRole('radio', { name: 'Hann helst sá sami' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sama gildi í öllum lausnunum' }));
     press('Sjá hvað gerist');
     press('Áfram');
     expect(screen.getAllByRole('table')).toHaveLength(1);
@@ -243,7 +244,7 @@ describe('Kanna, predict before observe', () => {
     // The prediction: the same table, still without Ka, and a guess to make.
     press('Áfram');
     for (const cell of kaCells()) expect(cell.textContent).not.toMatch(/10⁻/);
-    fireEvent.click(screen.getByRole('radio', { name: 'Hann breytist með styrknum' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Ólík gildi, eftir styrk lausnarinnar' }));
     for (const cell of kaCells()) expect(cell.textContent).not.toMatch(/10⁻/);
     press('Sjá hvað gerist');
     expect(document.body.textContent).toContain('Spáin stóðst ekki');
@@ -264,7 +265,7 @@ describe('Kanna, predict before observe', () => {
       fireEvent.click(screen.getByRole('button', { name: c }));
     }
     press('Áfram');
-    fireEvent.click(screen.getByRole('radio', { name: 'Hann helst sá sami' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sama gildi í öllum lausnunum' }));
     press('Sjá hvað gerist');
     expect(document.body.textContent).toContain('Spáin stóðst');
     expect(document.body.textContent).not.toContain('Spáin stóðst ekki');
@@ -283,7 +284,7 @@ describe('Kanna, predict before observe', () => {
 });
 
 describe('Skilja, bases and salts', () => {
-  it('works 0,10 M ammóníak to the pH pH Títrun starts from, and sorts the three salts', () => {
+  it('works 0,10 M ammóníak to its pH, and sorts the three salts', () => {
     render(<UnderstandScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: '6. Basar og sölt' }));
     const text = screen.getByRole('group').textContent ?? '';
@@ -311,11 +312,33 @@ describe('Skilja', () => {
     expect(found(document.body.textContent ?? '', /ósýnileg\p{L}*/u)).toBeUndefined();
 
     fireEvent.click(screen.getByRole('button', { name: /^5\./ }));
-    const green = screen.getByText(/nákvæma jafnan/).textContent ?? '';
-    expect(green).not.toMatch(/sama svar/);
-    // Whatever it prints, the two values it compares must show their gap.
-    const [a, b] = [...green.matchAll(/(\d+,\d+)/g)].slice(1, 3).map((m) => m[1]);
-    expect(a).not.toBe(b);
+    const compared = screen.getAllByText(/annars stigs jafnan/).map((el) => el.textContent ?? '');
+    expect(compared).toHaveLength(2);
+    for (const line of compared) {
+      expect(line).not.toMatch(/sama svar/);
+      // The two values it compares show their gap, and the gap it prints is theirs.
+      const [a, b, gap] = [...line.matchAll(/(\d+,\d+)/g)].map((m) =>
+        Number(m[1].replace(',', '.'))
+      );
+      expect(a, line).not.toBe(b);
+      expect(Math.abs(b - a), line).toBeCloseTo(gap, 10);
+    }
+  });
+
+  it('carries one acid over the 5 % limit by thinning it, and nothing else', () => {
+    // The two cases were two acids at two concentrations, so the text's point, that it is the
+    // dilution that does it, was not to be seen from them.
+    render(<UnderstandScreen onComplete={() => {}} onBack={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: /^5\./ }));
+    const bars = screen.getAllByRole('img').map((el) => el.getAttribute('aria-label'));
+    expect(bars).toHaveLength(2);
+    expect(bars[0]).toMatch(/undir 5 prósenta/);
+    expect(bars[1]).toMatch(/yfir 5 prósenta/);
+    expect(screen.getByText('0,100 M ediksýra: forsendan heldur')).toBeTruthy();
+    expect(screen.getByText('0,0010 M ediksýra: forsendan heldur ekki')).toBeTruthy();
+    const thin = solveWeakAcid(ediksyra.ka, 0.001);
+    // Past the tolerance the game marks by, so the shortcut's answer is a wrong one.
+    expect(Math.abs(thin.pH - thin.pHApprox)).toBeGreaterThan(0.02);
   });
 });
 

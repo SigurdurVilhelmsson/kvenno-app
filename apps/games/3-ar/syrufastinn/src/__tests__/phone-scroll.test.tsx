@@ -33,6 +33,7 @@ import {
   panels,
   position,
   press,
+  pressHint,
   type,
   typed,
   xOf,
@@ -234,8 +235,8 @@ describe('Æfa', () => {
       top = 600;
       openPractice();
       scrollBy.mockClear();
-      for (let i = 1; i <= 3; i += 1) press('Vísbending');
-      expect(screen.queryByRole('button', { name: 'Vísbending' }), width).toBeNull();
+      for (let i = 1; i <= 3; i += 1) pressHint();
+      expect(screen.queryByRole('button', { name: /^(Vísbending|Sýna)/ }), width).toBeNull();
       expect(focused()?.tagName, width).toBe('LI');
       expect(focused()?.textContent, width).toMatch(/Hér: x = √/);
       // Three hints push Athuga down, on a laptop too.
@@ -395,7 +396,7 @@ describe('Kanna', () => {
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
     expect(focused()?.textContent).toMatch(/Hvað heldurðu að Ka-dálkurinn sýni/);
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Hann helst sá sami' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sama gildi í öllum lausnunum' }));
     pressLater('Sjá hvað gerist');
     // What happened: the Ka column, and whether the guess held.
     expect(focused()?.getAttribute('role')).toBe('group');
@@ -473,7 +474,7 @@ describe('the menu', () => {
       )
     );
     pressLater('Áfram');
-    fireEvent.click(screen.getByRole('radio', { name: 'Hann helst sá sami' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Sama gildi í öllum lausnunum' }));
     pressLater('Sjá hvað gerist');
     pressLater('Áfram');
     // Kanna's last Áfram opens Skilja; back on the menu, Skilja is next.

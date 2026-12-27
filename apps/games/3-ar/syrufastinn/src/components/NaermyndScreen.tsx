@@ -44,6 +44,7 @@ import {
   SCENE_ACID,
 } from '../engine/naermynd';
 import { OpeningPicture } from './OpeningPicture';
+import { Prose } from './Prose';
 
 const EXPLORE = STEPS.length;
 const TOTAL = STEPS.length + 1;
@@ -86,7 +87,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         question={PREDICTION.question}
         options={PREDICTION.options}
         outcome={PREDICTION.outcome}
-        explanation={PREDICTION.explanation}
+        explanation={<Prose text={PREDICTION.explanation} />}
         onDone={() => setPredicted(true)}
       >
         <p className="text-center text-xs text-warm-600">{PREDICTION.caption}</p>
@@ -178,14 +179,17 @@ function NaermyndScenes({
   // On a laptop the glasses stand in a column narrower than the page, so they are drawn
   // taller: the particles keep their size and get the room.
   const glassHeight = glasses.length === 3 ? (wide ? 400 : 220) : wide ? 300 : 260;
+  const showsPH = !step || step.showsPH;
   const glassCards = glasses.map((g, i) => {
     const counts = g.strong ? strongCounts() : weakCounts(shownAcid, g.c);
     const pH = g.strong ? strongPH(g.c) : weakPH(shownAcid, g.c);
     const pct = g.strong ? 100 : fraction(shownAcid, g.c) * 100;
     const name = g.strong ? 'HCl' : shownAcid.formula;
     const label = g.strong
-      ? `${M(g.c)} HCl: ${UNITS} H⁺ og ${UNITS} Cl⁻, engin óklofin sameind. pH ${formatDecimal(pH, 2)}.`
-      : `${M(g.c)} ${name}: ${counts.HA} óklofnar sameindir, ${counts.A} ${shownAcid.conjugateBase} og ${counts.H3O} H⁺. pH ${formatDecimal(pH, 2)}.`;
+      ? `${M(g.c)} HCl: ${UNITS} H⁺ og ${UNITS} Cl⁻, engin óklofin sameind.`
+      : `${M(g.c)} ${name}: ${counts.HA} óklofnar sameindir, ${counts.A} ${shownAcid.conjugateBase} og ${counts.H3O} H⁺.`;
+    const pHText = formatDecimal(pH, 2);
+    const share = g.strong ? 'Klofnar öll' : `${formatDecimal(pct, 1)} % klofnað`;
     return (
       <div
         key={`${setKey}-${i}`}
@@ -202,7 +206,7 @@ function NaermyndScenes({
           drip={false}
           still={still}
           dimSpectator
-          label={label}
+          label={showsPH ? `${label} pH ${pHText}.` : label}
           reagent={null}
           height={glassHeight}
           exchange={!g.strong}
@@ -210,11 +214,9 @@ function NaermyndScenes({
         />
         <div className="mt-1 text-center" aria-live="polite" aria-atomic="true">
           <div className="text-xl font-bold text-warm-800 phone:text-lg">
-            pH = {formatDecimal(pH, 2)}
+            {showsPH ? `pH = ${pHText}` : share}
           </div>
-          <div className="text-sm text-warm-600">
-            {g.strong ? 'Klofnar öll' : `${formatDecimal(pct, 1)} % klofnað`}
-          </div>
+          {showsPH && <div className="text-sm text-warm-600">{share}</div>}
         </div>
       </div>
     );
@@ -234,8 +236,8 @@ function NaermyndScenes({
   );
   const scaleNote = (
     <>
-      Hvert glas geymir {UNITS} sýrusameindir; vatnssameindir eru ekki sýndar. Fjöldi jóna er
-      námundaður að heilli ögn; prósentan er nákvæm.
+      Í hverju glasi voru {UNITS} sýrusameindir áður en þær klofnuðu. Vatnssameindir eru ekki
+      sýndar. Fjöldi jóna er námundaður að heilli tölu, svo prósentan er nákvæmari en myndin.
     </>
   );
 
@@ -418,10 +420,12 @@ function ExploreText({ acid, c }: { acid: WeakAcid; c: number }) {
   return (
     <>
       <p>
-        Í {M(c)} lausn af {acid.nameDative} klofna {formatDecimal(fraction(acid, c) * 100, 1)} %
-        sameindanna: {formatDecimal(ions, 1)} af {UNITS}
-        {Math.round(ions) === 0 ? ', minna en ein ögn, svo engin jón er sýnd' : ''}. Í saltsýru af
-        sama styrk klofna þær allar.
+        Í {M(c)} lausn af {acid.nameDative} klofna{' '}
+        <Prose text={`${formatDecimal(fraction(acid, c) * 100, 1)} %`} /> sameindanna, það er{' '}
+        {Math.round(ions) === 0
+          ? `innan við ein af ${UNITS}, svo engin jón er sýnd`
+          : `um ${Math.round(ions)} af ${UNITS}`}
+        . Í saltsýru af sama styrk klofna þær allar.
       </p>
       <p>
         Prófaðu aðra styrki: því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar, en pH

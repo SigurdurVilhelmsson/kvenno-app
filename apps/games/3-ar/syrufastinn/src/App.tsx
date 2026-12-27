@@ -39,7 +39,7 @@ const PHASES: {
     id: 'kanna',
     number: '1',
     name: 'Kanna',
-    description: 'Mældu sömu sýru í mismunandi styrk. Ekkert rétt eða rangt.',
+    description: 'Mældu pH í sömu sýru við ólíkan styrk. Ekkert rétt eða rangt.',
     tone: 'kanna',
   },
   {
@@ -63,7 +63,7 @@ const PHASES: {
     id: 'beita',
     number: '4',
     name: 'Beita',
-    description: 'Ka, Kb og klofnunarhlutfall — og dæmi þar sem nálgunin bregst.',
+    description: 'Ka, Kb og klofnunarhlutfall, og dæmi þar sem nálgunin bregst.',
     tone: 4,
     icon: '🎯',
   },
@@ -166,8 +166,8 @@ function App() {
                 place and the tab order is what is seen. */}
             <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:flex phone:flex-col phone:p-3">
               <p className="mb-4 text-warm-600 phone:mb-3">
-                Ein tala lýsir sýrunni sjálfri — hvaðan hún kemur, hvað hún segir og hvenær styttri
-                leiðina að svarinu má nota
+                Sýrufastinn Ka segir til um hve mikið veik sýra klofnar í vatni. Hér reiknar þú hann
+                úr mælingum og notar hann svo til að finna pH.
               </p>
               <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:mb-3 phone:text-xl">
                 Fjórir áfangar
@@ -228,25 +228,24 @@ function App() {
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Að sýrufastinn Ka lýsir sýrunni, ekki lausninni — sama tala hvað sem þú þynnir
+                      Hvað sýrufastinn Ka segir um veika sýru og hvernig hann er reiknaður úr mældu
+                      pH
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>Að lesa Ka út úr mældu pH, sem er áttin sem hann er ákvarðaður í</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
-                    <span>
-                      Að x = √(Ka · C) er nálgun með forsendu, og hvernig 5 % reglan prófar hana
-                    </span>
+                    <span>Að reikna pH veikrar sýru með nálguninni x = √(Ka · C)</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Að Ka · Kb = Kw, svo basafasti samoka basans er ekki ný fræði heldur sama
-                      talan á hvolfi
+                      Að athuga með 5 % reglunni hvort nálgunin dugir, og hvað er til ráða ef hún
+                      dugir ekki
                     </span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span>Að finna basafasta Kb fyrir samoka basa sýrunnar út frá Ka</span>
                   </li>
                 </ul>
               </div>
@@ -255,6 +254,9 @@ function App() {
                 <h3 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h3>
                 {/* A formula wraps as a whole, onto the line below its label, rather
                     than breaking between its terms on a phone. */}
+                <p className="mb-2 text-sm text-warm-600">
+                  C er styrkur sýrunnar í upphafi og x er styrkur H⁺ þegar jafnvægi er náð.
+                </p>
                 <div className="space-y-2 font-mono text-sm text-warm-600">
                   <p>
                     <strong>Sýrufasti:</strong>{' '}
