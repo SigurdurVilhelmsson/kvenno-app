@@ -381,6 +381,7 @@ Plan file: `mighty-mixing-puffin.md` — the April 2026 restructure, phases 1 th
 - ✅ pH Titration `TitrationCurve` responsive — ResizeObserver in `TitrationCurve.tsx`, shrinks to container width
 - ✅ Organic L2 branched molecules — 3 new entries (2-metýlprópan, 2-metýlbútan, 3-metýlpentan) with explicit positions via extended `organicConverter.ts`; drag-drop auto-disables when branched
 - ✅ Buffer L2/L3 `BufferCapacityVisualization` — wired into completion explanation screens in both levels
+  (merged with the two flasks into one panel, `BufferTest`, 2026-12-27)
 
 **Three.js code-split (Aug 2026):** VSEPR, Lewis, and IMF now load ~380–400 KB up front instead
 of ~2.9 MB. See the drei follow-up below for the deferred payload's final size.
