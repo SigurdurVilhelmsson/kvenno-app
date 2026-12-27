@@ -249,7 +249,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                 setStepIndex(Number(e.target.value));
                 setMoved(true);
               }}
-              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+              className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
             />
             <div className="mb-4 flex justify-between font-mono text-xs text-sky-700 phone:mb-2">
               {STEPS.map((s) => (

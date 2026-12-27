@@ -103,6 +103,13 @@ export function stepAt(elapsed: number): { step: 0 | 1 | 2; share: number } {
   return { step: 2, share: left / STEP_MS[2] };
 }
 
+/** The middle of the step a moment is in: the one still of it a student without motion sees. */
+export function stillOf(elapsed: number): number {
+  const { step } = stepAt(elapsed);
+  const before = STEP_MS.slice(0, step).reduce((sum, ms) => sum + ms, 0);
+  return before + STEP_MS[step] / 2;
+}
+
 type Point = { x: number; y: number };
 const between = (a: Point, b: Point, share: number): Point => ({
   x: a.x + (b.x - a.x) * share,
@@ -377,9 +384,11 @@ export function ElectrochemicalCell() {
   useEffect(() => {
     if (!playing) return;
     const start = performance.now();
+    // Without motion the run is three stills, one for each step in words beside the picture.
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let frame = requestAnimationFrame(function draw(time) {
       const ms = Math.max(0, time - start);
-      setElapsed(Math.min(ms, TOTAL_MS));
+      setElapsed(ms >= TOTAL_MS ? TOTAL_MS : still ? stillOf(ms) : ms);
       if (ms >= TOTAL_MS) setPlaying(false);
       else frame = requestAnimationFrame(draw);
     });
@@ -387,11 +396,6 @@ export function ElectrochemicalCell() {
   }, [playing]);
 
   const play = () => {
-    // The three steps are in words beside the picture; without motion it goes to its end.
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      setElapsed(TOTAL_MS);
-      return;
-    }
     setElapsed(0);
     setPlaying(true);
   };

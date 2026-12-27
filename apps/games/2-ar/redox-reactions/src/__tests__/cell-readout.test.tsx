@@ -157,7 +157,8 @@ describe('Spila', () => {
     expect(ui.getByRole('button', { name: 'Spila' })).toBeTruthy();
   });
 
-  it('goes straight to the end where the system asks for less motion', () => {
+  it('shows one still of each step where the system asks for less motion', () => {
+    const go = clockwork();
     vi.stubGlobal('matchMedia', (query: string) => ({
       matches: query.includes('reduce'),
       media: query,
@@ -165,7 +166,20 @@ describe('Spila', () => {
       removeEventListener: () => {},
     }));
     const container = show('Zn og Cu');
+    const places = () =>
+      Array.from(container.querySelectorAll('[data-electron]'), (el) => el.outerHTML).join();
     fireEvent.click(within(container).getByRole('button', { name: 'Spila' }));
+    go(200);
+    expect(parts(container)).toEqual({ electrons: 2, leaving: 1, arriving: 1, current: 0 });
+    const first = places();
+    go(1000);
+    expect(places()).toBe(first);
+    go(1000);
+    expect(parts(container).current).toBe(1);
+    expect(places()).not.toBe(first);
+    go(2600);
+    expect(parts(container).current).toBe(2);
+    go(1600);
     expect(parts(container)).toEqual({ electrons: 0, leaving: 1, arriving: 0, current: -1 });
   });
 

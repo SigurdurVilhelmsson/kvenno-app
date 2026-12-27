@@ -181,7 +181,7 @@ export function CatalystEffectDemo({
               value={catEa}
               onChange={(e) => setCatEa(Number(e.target.value))}
               aria-valuetext={`${catEa} kJ á mól`}
-              className="flex-1 h-1.5 bg-warm-300 rounded-lg appearance-none cursor-pointer accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-300),var(--color-warm-300))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
+              className="flex-1 h-1.5 bg-warm-300 rounded-lg appearance-none cursor-pointer accent-kvenno-orange-600 pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-300),var(--color-warm-300))] pointer-coarse:bg-[length:100%_6px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat"
             />
             <span className="text-xs font-mono font-bold text-warm-900 whitespace-nowrap">
               {catEa} kJ/mól

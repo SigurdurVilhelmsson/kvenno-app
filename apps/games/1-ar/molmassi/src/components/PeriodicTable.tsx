@@ -213,7 +213,7 @@ export function PeriodicTable({
               Lotukerfið
             </h2>
             <p className="text-xs md:text-sm opacity-90">
-              Smelltu á frumefni til að sjá nánari upplýsingar.
+              Ýttu á frumefni til að sjá nánari upplýsingar.
             </p>
           </div>
           <button

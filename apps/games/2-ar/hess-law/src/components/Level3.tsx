@@ -101,7 +101,7 @@ const challenges: Challenge[] = (
     {
       id: 2,
       title: 'Myndun ammóníaks',
-      description: 'Reiknaðu ΔH° fyrir myndun ammóníaks, eins og í Haber-ferlinu.',
+      description: 'Reiknaðu ΔH° fyrir myndun ammóníaks, eins og í Haber-Bosch-ferlinu.',
       type: 'calculate',
       equation: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
       reactants: [term('N2(g)', 1), term('H2(g)', 3)],
@@ -518,7 +518,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                     .map(([formula, { value: deltaHf, name }]) => (
                       <div
                         key={formula}
-                        className="bg-white p-2 rounded border phone:flex phone:items-baseline phone:gap-2 phone:px-2 phone:py-1 max-[339.98px]:flex-wrap max-[339.98px]:gap-y-0"
+                        className="bg-white p-2 rounded border border-warm-200 phone:flex phone:items-baseline phone:gap-2 phone:px-2 phone:py-1 max-[339.98px]:flex-wrap max-[339.98px]:gap-y-0"
                       >
                         <div className="font-mono font-bold phone:shrink-0">
                           {toSubscripts(formula)}
@@ -551,7 +551,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 <div className="font-semibold text-warm-800 mb-2 phone:mb-1">Myndefni:</div>
                 <div className="space-y-1 text-sm font-mono">
                   {challenge.products.map(termLine)}
-                  <div className="border-t pt-1 font-bold">
+                  <div className="border-t border-warm-300 pt-1 font-bold">
                     Samtals myndefni: {productsHidden ? '?' : printDecimal(productsSum, 1)} kJ
                   </div>
                 </div>
@@ -562,7 +562,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 <div className="font-semibold text-warm-800 mb-2 phone:mb-1">Hvarfefni:</div>
                 <div className="space-y-1 text-sm font-mono">
                   {challenge.reactants.map(termLine)}
-                  <div className="border-t pt-1 font-bold">
+                  <div className="border-t border-warm-300 pt-1 font-bold">
                     Samtals hvarfefni: {reactantsHidden ? '?' : printDecimal(reactantsSum, 1)} kJ
                   </div>
                 </div>

@@ -390,7 +390,7 @@ function NaermyndScenes({
         value={freeIodide}
         onChange={(e) => setFreeIodide(Number(e.target.value))}
         aria-valuetext={`${mmol(iodide)} af joðíði bætt við`}
-        className="w-full accent-kvenno-orange"
+        className="w-full accent-kvenno-orange-600"
       />
     </div>
   );

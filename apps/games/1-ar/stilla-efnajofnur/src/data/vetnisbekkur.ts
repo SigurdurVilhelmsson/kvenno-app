@@ -277,7 +277,7 @@ export const items: BenchItem[] = [
       },
       {
         id: 'rett',
-        text: `Í lausninni í glasi A, sem ${CATION} jónir.`,
+        text: `Í lausninni í glasi A, sem ${CATION}-jónir.`,
         correct: true,
       },
       {
@@ -287,7 +287,7 @@ export const items: BenchItem[] = [
         look: `Atóm hverfa ekki í efnahvarfi. Hvar stendur ${LAB_METAL} hægra megin við örina í jöfnunni?`,
       },
     ],
-    answer: `Magnesíumatómin láta frá sér rafeindir til H⁺ jóna í saltsýrunni og verða að ${CATION} jónum, sem eru uppleystar í lausninni: ${SALT}(aq). Atómin eru jafnmörg og áður, þótt málmurinn sjáist ekki lengur.`,
+    answer: `Magnesíumatómin láta frá sér rafeindir til H⁺-jóna í saltsýrunni og verða að ${CATION}-jónum, sem eru uppleystar í lausninni: ${SALT}(aq). Atómin eru jafnmörg og áður, þótt málmurinn sjáist ekki lengur.`,
     lines: ['malmur'],
   },
   {

@@ -304,7 +304,7 @@ function App() {
                     <span className="whitespace-nowrap">Q &lt; Ksp</span>
                   </p>
                   <p>
-                    <strong>Þynning:</strong> <span className="whitespace-nowrap">c₁V₁ = c₂V₂</span>
+                    <strong>Þynning:</strong> <span className="whitespace-nowrap">C₁V₁ = C₂V₂</span>
                     , alltaf áður en Q er reiknað
                   </p>
                 </div>

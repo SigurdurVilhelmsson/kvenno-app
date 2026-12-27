@@ -1,6 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuReset,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
@@ -82,9 +89,12 @@ const PHASES: {
 
 function App() {
   const [screen, setScreen] = useState<Screen>('menu');
-  const { progress, updateProgress } = useGameProgress<Progress>('utfellingarhvorf-progress', {
-    completed: [],
-  });
+  const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
+    'utfellingarhvorf-progress',
+    {
+      completed: [],
+    }
+  );
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
@@ -111,6 +121,8 @@ function App() {
     },
     [completed, progress, updateProgress]
   );
+
+  const anyProgress = completed.length > 0;
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
 
@@ -246,6 +258,12 @@ function App() {
             </div>
             <div className="mt-2 text-center text-xs text-warm-400">Kafli 4 — Efnafræði 2e</div>
             <MoreGamesLink href="/efnafraedi/1-ar/games/" />
+
+            {anyProgress && (
+              <div className="mt-6 flex justify-center">
+                <MenuReset onReset={resetProgress} />
+              </div>
+            )}
           </div>
         )}
 

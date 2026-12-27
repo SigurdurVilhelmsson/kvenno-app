@@ -174,14 +174,17 @@ describe('Nafnakerfid App', () => {
     expect(container.textContent).not.toMatch(/\d\/3/);
   });
 
-  it('offers the reset link only once something is done', () => {
+  it('offers to start over only once something is done', () => {
     const { unmount } = render(<App />);
     expect(screen.queryByText('Endurstilla')).toBeNull();
     unmount();
 
     setMockProgress({ level1Completed: true });
     render(<App />);
+    // Asked for twice, so one stray tap cannot clear a term's work.
     fireEvent.click(screen.getByText('Endurstilla'));
+    expect(mockResetProgress).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Já, endurstilla'));
     expect(mockResetProgress).toHaveBeenCalledTimes(1);
   });
 

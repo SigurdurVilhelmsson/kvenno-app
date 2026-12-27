@@ -79,6 +79,13 @@ h3 {
     touch-action: manipulation;
   }
 
+  /* A slider is the brand's colour in every game. Without this one that names no colour is the
+     browser's blue, which is the colour of an explanation here. A class or a style of its own
+     (a gas in the gas's colour) still wins. */
+  input[type='range'] {
+    accent-color: var(--color-kvenno-orange-600);
+  }
+
   /* A form control's default minimum width is its intrinsic ~20ch, so a
      `flex-1` answer field beside its "Athuga" button pushed the button off
      a 360 px screen. Let it shrink like any other flex or grid item.

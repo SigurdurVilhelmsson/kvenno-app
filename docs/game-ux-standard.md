@@ -55,7 +55,9 @@ Top to bottom, always in this order:
    (`MoreGamesLink`), to the year's list of games. A game that another year's list carries too
    (`2-ar/rafeindabygging`, opened from Year 1's list with `?ar=1`) leads back to the list the
    student came from, from both links.
-5. The reset link.
+5. The way to start over, `MenuReset`: `Endurstilla`, which asks `Eyða framvindu?` before it clears. In
+   Years 2 and 3 it ends the progress line (`MenuProgress`); in Year 1, where each card says its own
+   result, it stands alone.
 
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
 cannot end wrong. The chip is green only for `Lokið` and a full count, since green means right; a
@@ -613,6 +615,10 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 ## Checklist for a new or reworked screen
 
 - [ ] The five questions above are answered, and every control has been pressed.
+- [ ] The screen is recorded in `e2e/mobile-game-screens.ts`, so that CI presses its controls too:
+      `node scripts/controls-respond.mjs --game <year>/<game>` fails on one that changes nothing a
+      student can see. A button with nothing to do yet is `disabled`, or `aria-disabled` where it
+      had focus.
 - [ ] Colours, icons and signs are the ones under What means what. A box on an explanation page is
       an `InfoBox`.
 - [ ] Menu cards are `MenuCard`, in the order above.

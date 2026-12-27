@@ -85,7 +85,7 @@ export const REACTIONS: Reaction[] = [
   },
   {
     id: 'ammoniak',
-    name: 'Haber-ferlið',
+    name: 'Haber-Bosch-ferlið',
     reactants: [
       { formula: 'N₂', coefficient: 1, phase: 'g' },
       { formula: 'H₂', coefficient: 3, phase: 'g' },

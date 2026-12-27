@@ -111,7 +111,7 @@ function Kanna() {
           value={mass}
           onChange={(e) => setMass(Number(e.target.value))}
           aria-valuetext={`${mass} g`}
-          className="w-full"
+          className="w-full pointer-coarse:h-11"
         />
       </div>
       <div aria-hidden="true">
@@ -153,6 +153,8 @@ function Kanna() {
 export function VarmiScreen({ onComplete, onBack }: Props) {
   // Taught before it is asked; the Skýring link under the problems leads back here.
   const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  // Opened again from `Skýring`, the page leads back to a problem already begun.
+  const [begun, setBegun] = useState(false);
   // One problem at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(VARMI_PROBLEMS.length);
   const { index, answered, done, correctCount, total } = run;
@@ -331,7 +333,14 @@ export function VarmiScreen({ onComplete, onBack }: Props) {
             </InfoBox>
           </div>
           <div className="flex">
-            <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>
+            <ActionButton
+              onClick={() => {
+                setBegun(true);
+                setPhase('aefa');
+              }}
+            >
+              {begun ? 'Áfram' : 'Byrja'}
+            </ActionButton>
           </div>
         </div>
       </div>

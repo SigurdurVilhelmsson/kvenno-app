@@ -393,7 +393,7 @@ export function Level2({
               Umreikningsstuðull er <strong>brot sem jafngildir 1</strong>. Til dæmis:
             </p>
             <div className="my-3 flex justify-center">
-              <div className="inline-flex flex-col items-center rounded-lg border bg-white px-6 py-3 shadow-sm">
+              <div className="inline-flex flex-col items-center rounded-lg border border-blue-200 bg-white px-6 py-3 shadow-sm">
                 <span className="text-lg font-bold text-blue-600">1000 mL</span>
                 <div className="my-1 h-0.5 w-full bg-warm-800" />
                 <span className="text-lg font-bold text-green-600">1 L</span>
@@ -630,8 +630,8 @@ export function Level2({
                 >
                   <p className="text-sm font-semibold">
                     {useDragDrop
-                      ? 'Dragðu eða smelltu á umreikningsstuðla til að byggja keðju:'
-                      : 'Smelltu á umreikningsstuðla til að byggja keðju, og aftur til að taka þá út:'}
+                      ? 'Dragðu umreikningsstuðla eða ýttu á þá til að byggja keðju:'
+                      : 'Ýttu á umreikningsstuðla til að byggja keðju, og aftur til að taka þá út:'}
                   </p>
                   {/* The game's own control, in grey. Named for the layout it
                       switches to: tapping works in both, so "click" and "drag"

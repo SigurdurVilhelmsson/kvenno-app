@@ -22,7 +22,7 @@ import {
 const makeEquilibrium = (overrides: Partial<Equilibrium> = {}): Equilibrium => ({
   id: 1,
   equation: 'N2(g) + 3H2(g) ⇌ 2NH3(g)',
-  nameIs: 'Haber-ferlið',
+  nameIs: 'Haber-Bosch-ferlið',
   difficulty: 'beginner',
   reactants: [
     { formula: 'N2', coefficient: 1, phase: 'g' },

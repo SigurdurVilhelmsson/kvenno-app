@@ -1,6 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { ErrorBoundary, Header, MenuCard, MoreGamesLink, resultLabel } from '@shared/components';
+import {
+  ErrorBoundary,
+  Header,
+  MenuCard,
+  MenuReset,
+  MoreGamesLink,
+  resultLabel,
+} from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
@@ -116,9 +123,12 @@ const openingScreen = (): Screen =>
 
 function App() {
   const [screen, setScreen] = useState<Screen>(openingScreen);
-  const { progress, updateProgress } = useGameProgress<Progress>('einingakedjan-progress', {
-    completed: [],
-  });
+  const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
+    'einingakedjan-progress',
+    {
+      completed: [],
+    }
+  );
 
   // Defaulted through useMemo so the identity is stable across renders and the
   // markCompleted callback below is not rebuilt every time.
@@ -152,6 +162,9 @@ function App() {
       ? resultLabel(progress.stenstCorrect, STENST_ITEMS.length)
       : resultLabel();
   };
+
+  // The titration set is no card here, so it alone brings up no way to start over.
+  const anyProgress = CARDS.some((card) => completed.includes(card.id));
 
   const backToMenu = useCallback(() => setScreen('menu'), []);
   const backToTitration = useCallback(() => leaveFor(TITRATION_GAME_HREF), []);
@@ -231,6 +244,12 @@ function App() {
             </div>
             <div className="mt-2 text-center text-xs text-warm-400">Kaflar 3–4 — Efnafræði 2e</div>
             <MoreGamesLink href="/efnafraedi/1-ar/games/" />
+
+            {anyProgress && (
+              <div className="mt-6 flex justify-center">
+                <MenuReset onReset={resetProgress} />
+              </div>
+            )}
           </div>
         )}
 

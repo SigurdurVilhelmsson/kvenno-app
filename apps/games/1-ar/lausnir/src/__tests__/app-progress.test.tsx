@@ -294,6 +294,7 @@ describe('a level is recorded as its result opens, and stays on its result', () 
     fireEvent.click(screen.getByRole('button', { name: 'result opens' }));
     fireEvent.click(screen.getByRole('button', { name: 'back' }));
     fireEvent.click(screen.getByRole('button', { name: 'Endurstilla' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Já, endurstilla' }));
     expect(card(/Stig 1: Hugtök/).textContent).not.toContain('Lokið');
   });
 });

@@ -630,8 +630,13 @@ function ExploreControls({
           <button
             key={label}
             type="button"
+            aria-pressed={volume === v}
             onClick={() => onJump(v)}
-            className="text-sm px-3 py-1.5 rounded-lg border border-warm-300 bg-white text-warm-800 hover:bg-warm-100 pointer-coarse:min-h-11"
+            className={`text-sm px-3 py-1.5 rounded-lg border pointer-coarse:min-h-11 ${
+              volume === v
+                ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                : 'border-warm-300 bg-white text-warm-800 hover:bg-warm-100'
+            }`}
           >
             {label}
           </button>
