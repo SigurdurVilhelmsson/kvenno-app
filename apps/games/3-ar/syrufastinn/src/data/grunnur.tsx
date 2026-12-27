@@ -113,7 +113,7 @@ export const DILUTION_PREDICTION = {
   ] satisfies PredictionOption[],
   outcome: 'ad-sjo',
   shows: 'pH eftir hverja þynningu:',
-  columns: { times: 'Þynnt tífalt', concentration: 'Mólstyrkur sýru', pH: 'pH' },
+  columns: { times: 'Þynnt tífalt', concentration: 'Mólstyrkur sýru (M)', pH: 'pH' },
   explanation: `Fyrstu tvær þynningarnar hækka pH um einn hvor, en svo hægir á. Hreint vatn gefur sjálft frá sér H⁺: í því er [H⁺] = ${NEUTRAL_TEXT} M. Þegar sýran er orðin þynnri en það ræður vatnið, og pH stefnir á ${dec(pOf(NEUTRAL_H), 2)} án þess að fara yfir. Sýra verður því aldrei að basa við þynningu. Hvaðan H⁺ vatnsins kemur sérðu hér á eftir.`,
 };
 
@@ -179,7 +179,7 @@ export const TITRATION_PREDICTION = {
       base: `${BASE_ML_TEXT} mL`,
     },
   ] satisfies TitrationRow[],
-  explanation: `Í hvoru glasi eru ${dec(ACID_MOLES, 4)} mól af sýru, svo bæði þurfa ${BASE_ML_TEXT} mL af NaOH. Í ediksýrunni er aðeins lítill hluti klofinn hverju sinni, en um leið og NaOH eyðir H⁺ klofnar meira, þar til öll sýran er búin. Hve mikinn basa sýra þarf ræðst af mólstyrknum. Hve súr lausnin er ræðst líka af því hve sterk sýran er.`,
+  explanation: `Í hvoru glasi eru ${dec(ACID_MOLES, 4)} mól af sýru, svo bæði þurfa ${BASE_ML_TEXT} mL af NaOH. Í ediksýrunni er aðeins lítill hluti klofinn hverju sinni, en um leið og NaOH eyðir H⁺ klofnar meira, þar til öll sýran er búin. Hve mikinn basa sýra þarf ræðst af því hve mörg mól af henni eru í glasinu. Hve súr lausnin er ræðst líka af því hve sterk sýran er.`,
 };
 
 /** [H⁺] from pH, written with the power raised. */
@@ -241,9 +241,9 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
   3: [
     {
       kind: 'text',
-      text: '[H⁺] í vatnslausnum spannar mörg tíuveldi, svo notaður er lograkvarði:',
+      text: '[H⁺] í vatnslausnum er oftast á bilinu frá 1 M niður í 10⁻¹⁴ M. Þess vegna er notaður lograkvarði, þar sem log er tugalogrinn, log-takkinn á reiknivélinni:',
     },
-    { kind: 'equation', lines: ['pH = −log₁₀[H⁺]', 'pOH = −log₁₀[OH⁻]'] },
+    { kind: 'equation', lines: ['pH = −log[H⁺]', 'pOH = −log[OH⁻]'] },
     {
       kind: 'text',
       text: 'Hver heil eining á pH-kvarðanum er tíföld breyting á [H⁺], og lægra pH þýðir meira af H⁺.',
@@ -270,7 +270,7 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
       kind: 'text',
       text: `Sterkur basi klofnar líka að fullu: í ${C_TEXT} M NaOH er [OH⁻] = ${C_TEXT} M.`,
     },
-    { kind: 'text', text: 'Sterku sýrurnar eru fáar og þess virði að kunna:' },
+    { kind: 'text', text: 'Sterku sýrurnar eru fáar og þess virði að kunna. Þær helstu eru:' },
     {
       kind: 'list',
       items: [
@@ -284,11 +284,15 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
     },
     {
       kind: 'text',
-      text: 'Sterku basarnir eru hýdroxíð málmanna í flokki 1 og þyngri málmanna í flokki 2: LiOH, NaOH, KOH, Ca(OH)₂, Sr(OH)₂ og Ba(OH)₂.',
+      text: 'Brennisteinssýra á tvær róteindir. Aðeins sú fyrri fer að fullu, sú seinni að hluta.',
     },
     {
       kind: 'text',
-      text: 'Aðrar sýrur eru veikar: aðeins lítill hluti þeirra klofnar, og sýrufastinn Ka segir hve stór. Um hann fjalla áfangarnir fjórir.',
+      text: 'Sterku basarnir eru hýdroxíð málmanna í flokki 1 og þyngri málmanna í flokki 2: LiOH, NaOH, KOH, Ca(OH)₂, Sr(OH)₂ og Ba(OH)₂. Í þremur síðustu eru tvær OH⁻ á móti hverri málmjón.',
+    },
+    {
+      kind: 'text',
+      text: 'Aðrar sýrur eru veikar: aðeins hluti þeirra klofnar, oftast lítill. Sýrufastinn Ka segir til um hve stór hann er, og um hann fjalla áfangarnir fjórir á valmyndinni.',
     },
     {
       kind: 'text',
@@ -298,8 +302,8 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
 };
 
 const PH_LINES: ReactNode[] = [
-  'pH = −log₁₀[H⁺]',
-  'pOH = −log₁₀[OH⁻]',
+  'pH = −log[H⁺]',
+  'pOH = −log[OH⁻]',
   `pH + pOH = ${P_KW_TEXT}`,
   BACK_FROM_PH,
 ];
@@ -476,7 +480,7 @@ export const ITEMS: GrunnurItem[] = [
       },
     ],
     right: 'tekur',
-    why: 'HCO₃⁻ verður að H₂CO₃: hún hefur tekið við róteind frá ediksýrunni og er því basinn í hvarfinu. Kolsýran brotnar svo strax niður í H₂O og CO₂, sem blæs blöðruna upp.',
+    why: 'HCO₃⁻ verður að H₂CO₃: hún hefur tekið við róteind frá ediksýrunni og er því basinn í hvarfinu. Kolsýran brotnar svo strax niður í H₂O og CO₂, gasið sem blæs upp blöðruna í tilrauninni.',
   },
   {
     kind: 'choice',
@@ -674,7 +678,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         id: 'minus',
         label: '−4 og −3',
-        look: 'Mínusinn í pH = −log₁₀[H⁺] gerir pH jákvætt þegar [H⁺] er minni en 1.',
+        look: 'Mínusinn í pH = −log[H⁺] gerir pH jákvætt þegar [H⁺] er minni en 1.',
       },
     ],
     right: '3-4',
@@ -694,7 +698,7 @@ export const ITEMS: GrunnurItem[] = [
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerText: dec(SCALE_PH, 2),
     answerHint: PH_HINT,
-    method: 'pH er −log₁₀ af [H⁺]. Notaðu log-takkann á reiknivélinni.',
+    method: 'pH er −log af [H⁺]. Notaðu log-takkann á reiknivélinni.',
     slips: [
       ...phSlips(SCALE_H),
       {
@@ -708,7 +712,7 @@ export const ITEMS: GrunnurItem[] = [
         text: 'Hér hefur logrinn af tölunni framan við tíuveldið verið lagður við. Meira H⁺ gefur lægra pH, svo hann dregst frá.',
       },
     ],
-    why: `pH = −log₁₀(${sci(SCALE_H)}) = ${dec(SCALE_PH, 2)}, sem er á milli 3 og 4 eins og matið á undan sagði.`,
+    why: `pH = −log(${sci(SCALE_H)}) = ${dec(SCALE_PH, 2)}, sem er á milli 3 og 4 eins og matið á undan sagði.`,
   },
   {
     kind: 'typed',
@@ -722,17 +726,17 @@ export const ITEMS: GrunnurItem[] = [
     grading: { mode: 'relative', tolerance: 0.03 },
     answerText: `${sci(H_FROM_PH)} M`,
     answerHint: SCIENTIFIC_HINT,
-    method: 'Til baka úr pH er farið með tíuveldi: 10 í veldinu −pH.',
+    method: 'Til baka úr pH er farið með tíuveldi: [H⁺] = 10^{−pH}.',
     slips: [
       {
         value: Math.pow(10, GIVEN_PH),
         mode: 'relative',
-        text: 'Þetta er 10 í veldinu +pH. Mínusinn vantar í veldisvísinn.',
+        text: 'Þetta er 10^{+pH}. Mínusinn vantar í veldisvísinn.',
       },
       {
         value: Math.log10(GIVEN_PH),
         mode: 'relative',
-        text: 'Þetta er log₁₀ af pH-gildinu. Til baka úr pH er farið hina leiðina, með tíuveldi.',
+        text: 'Þetta er log af pH-gildinu. Til baka úr pH er farið hina leiðina, með tíuveldi.',
       },
       {
         value: otherIon(H_FROM_PH),
@@ -742,10 +746,10 @@ export const ITEMS: GrunnurItem[] = [
       {
         value: Math.exp(-GIVEN_PH),
         mode: 'relative',
-        text: 'Þetta er e í veldinu −pH. pH er byggt á tíuveldum, ekki á e.',
+        text: 'Þetta er e^{−pH}. pH er byggt á tíuveldum, ekki á e.',
       },
     ],
-    why: `[H⁺] er 10 í veldinu −${dec(GIVEN_PH, 2)}, sem er ${sci(H_FROM_PH)} M.`,
+    why: `[H⁺] = 10^{−${dec(GIVEN_PH, 2)}} = {${sci(H_FROM_PH)} M}.`,
   },
   {
     kind: 'typed',
@@ -770,7 +774,7 @@ export const ITEMS: GrunnurItem[] = [
         text: 'Þetta er pOH lausnarinnar. Þaðan er eitt skref eftir í [OH⁻].',
       },
     ],
-    why: `pOH = ${P_KW_TEXT} − ${dec(PAPER_PH, 0)} = ${dec(PAPER_POH, 0)}, svo [OH⁻] er 10 í veldinu −${dec(PAPER_POH, 0)}, eða ${sci(PAPER_OH, 1)} M. Lausnin er örlítið súr: [H⁺] er ${dec(PAPER_H / PAPER_OH, 0)} sinnum meiri en [OH⁻].`,
+    why: `pOH = ${P_KW_TEXT} − ${dec(PAPER_PH, 0)} = ${dec(PAPER_POH, 0)}, svo [OH⁻] = 10^{−${dec(PAPER_POH, 0)}} = {${sci(PAPER_OH, 1)} M}. Lausnin er örlítið súr: [H⁺] er ${dec(PAPER_H / PAPER_OH, 0)} sinnum meiri en [OH⁻].`,
   },
   {
     kind: 'choice',
@@ -819,7 +823,7 @@ export const ITEMS: GrunnurItem[] = [
         text: 'Þetta er pOH lausnarinnar. Spurt er um pH.',
       },
     ],
-    why: `Saltsýra er sterk sýra og klofnar að fullu, svo [H⁺] = ${dec(STRONG_ACID_C, 3)} M og pH = −log₁₀(${dec(STRONG_ACID_C, 3)}) = ${dec(STRONG_ACID_PH, 2)}.`,
+    why: `Saltsýra er sterk sýra og klofnar að fullu, svo [H⁺] = ${dec(STRONG_ACID_C, 3)} M og pH = −log(${dec(STRONG_ACID_C, 3)}) = ${dec(STRONG_ACID_PH, 2)}.`,
   },
   {
     kind: 'typed',
@@ -843,7 +847,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         value: -STRONG_BASE_POH,
         mode: 'absolute',
-        text: 'Svarið er neikvætt, svo mínusinn gleymdist í pOH = −log₁₀[OH⁻]. Þaðan er svo eitt skref eftir í pH.',
+        text: 'Svarið er neikvætt, svo mínusinn gleymdist í pOH = −log[OH⁻]. Þaðan er svo eitt skref eftir í pH.',
       },
       {
         value: P_KW + STRONG_BASE_POH,
@@ -856,7 +860,7 @@ export const ITEMS: GrunnurItem[] = [
         text: 'Þetta er mólstyrkurinn, sem er [OH⁻]. Spurt er um pH.',
       },
     ],
-    why: `KOH er sterkur basi, svo [OH⁻] = ${dec(STRONG_BASE_C, 4)} M. pOH = −log₁₀(${dec(STRONG_BASE_C, 4)}) = ${dec(STRONG_BASE_POH, 2)} og pH = ${P_KW_TEXT} − ${dec(STRONG_BASE_POH, 2)} = ${dec(STRONG_BASE_PH, 2)}.`,
+    why: `KOH er sterkur basi, svo [OH⁻] = ${dec(STRONG_BASE_C, 4)} M. pOH = −log(${dec(STRONG_BASE_C, 4)}) = ${dec(STRONG_BASE_POH, 2)} og pH = ${P_KW_TEXT} − ${dec(STRONG_BASE_POH, 2)} = ${dec(STRONG_BASE_PH, 2)}.`,
   },
   {
     kind: 'multi',
@@ -870,7 +874,7 @@ export const ITEMS: GrunnurItem[] = [
       'Þú merktir við lausn af veikri sýru. Berðu pH hverrar lausnar saman við það sem mólstyrkurinn gæfi ef sýran klofnaði að fullu.',
     mixed:
       'Þig vantar lausn og þú merktir við lausn af veikri sýru. Berðu pH hverrar lausnar saman við það sem mólstyrkurinn gæfi ef sýran klofnaði að fullu.',
-    why: `Saltsýra og saltpéturssýra eru sterkar: pH þeirra er −log₁₀ af mólstyrknum. Ediksýrulausnirnar hafa hærra pH en mólstyrkurinn gæfi, því aðeins lítill hluti sýrunnar klofnar. Taktu eftir að ${dec(BOTTLES[1].concentration, 1)} M ediksýra er súrari en ${dec(BOTTLES[0].concentration, 4)} M saltsýra þótt ediksýran sé veik.`,
+    why: `Saltsýra og saltpéturssýra eru sterkar: pH þeirra er −log af mólstyrknum. Ediksýrulausnirnar hafa hærra pH en mólstyrkurinn gæfi, því aðeins lítill hluti sýrunnar klofnar. Taktu eftir að ${dec(BOTTLES[1].concentration, 1)} M ediksýra er súrari en ${dec(BOTTLES[0].concentration, 4)} M saltsýra þótt ediksýran sé veik.`,
   },
   {
     kind: 'choice',
@@ -954,10 +958,10 @@ export const SCALE_WORDS = {
   acidic: 'súr',
   neutral: 'hlutlaus',
   basic: 'basísk',
-  concentration: '[H⁺] í M',
+  concentration: '[H⁺] (M)',
   pH: 'pH',
 };
 
 /** What the result screen says under the count. */
 export const CLOSING =
-  'Nú kanntu að lesa lausn af pH hennar. Hvers vegna veik sýra gefur aðeins hluta af róteindum sínum, og hve stóran, er efni áfanganna fjögurra.';
+  'Í áföngunum fjórum á valmyndinni kemstu að því hvers vegna aðeins hluti veikrar sýru klofnar og hve stór hann er.';

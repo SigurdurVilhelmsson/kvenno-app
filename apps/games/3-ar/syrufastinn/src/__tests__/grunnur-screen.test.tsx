@@ -259,7 +259,7 @@ describe('Sýrur, basar og pH: the order of the run', () => {
       passPages(ui, i + 1, true);
     }
     const reference = root.querySelector('[data-item-reference]')?.textContent ?? '';
-    expect(reference).toContain('pH = −log₁₀[H⁺]');
+    expect(reference).toContain('pH = −log[H⁺]');
     expect(reference).toContain('pH + pOH = 14,00');
     expect(ui.getByText(TASK_NAMES[3])).toBeTruthy();
   });

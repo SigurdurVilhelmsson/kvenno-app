@@ -73,6 +73,7 @@ import {
 import { matchSlip } from '../engine/slips';
 import { DilutionPicture, TitrationPicture } from './GrunnurPictures';
 import { PhKvardi, powerLabel } from './PhKvardi';
+import { Prose, proseText } from './Prose';
 import { ScientificKeys } from './ScientificKeys';
 
 const ORANGE =
@@ -229,7 +230,7 @@ function Prediction({ id, onDone }: { id: 'thynning' | 'titrun'; onDone: () => v
         question={p.question}
         options={p.options}
         outcome={p.outcome}
-        explanation={p.explanation}
+        explanation={<Prose text={p.explanation} />}
         onDone={onDone}
       >
         <div className="space-y-2" data-prediction-shown={p.id}>
@@ -287,7 +288,7 @@ function Prediction({ id, onDone }: { id: 'thynning' | 'titrun'; onDone: () => v
       question={p.question}
       options={p.options}
       outcome={p.outcome}
-      explanation={p.explanation}
+      explanation={<Prose text={p.explanation} />}
       onDone={onDone}
     >
       <div data-prediction-shown={p.id}>
@@ -345,7 +346,12 @@ function Equation({ text }: { text: string }) {
 }
 
 function Block({ block }: { block: TeachBlock }) {
-  if (block.kind === 'text') return <p>{block.text}</p>;
+  if (block.kind === 'text')
+    return (
+      <p>
+        <Prose text={block.text} />
+      </p>
+    );
   if (block.kind === 'scale') return <PhKvardi />;
   if (block.kind === 'list') {
     return (
@@ -379,7 +385,7 @@ function TeachPage({ task, opens, onNext }: TeachPageProps) {
   return (
     <div className="mx-auto max-w-3xl lg:max-w-5xl" data-teach={task}>
       <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-warm-500">
+        <p className="text-xs font-semibold text-warm-600">
           {task} af {PARTS}
         </p>
         <h2 className="mb-3 text-lg font-bold text-warm-800 phone:mb-2 phone:text-base">
@@ -506,14 +512,18 @@ function Item({ item, run, onNext }: ItemProps) {
 
   const prompt = (
     <div className="space-y-2 rounded-xl border-2 border-warm-200 bg-warm-50 p-4 phone:space-y-1.5 phone:p-3">
-      {item.lead && <p className="text-sm text-warm-700">{item.lead}</p>}
+      {item.lead && (
+        <p className="text-sm text-warm-700">
+          <Prose text={item.lead} />
+        </p>
+      )}
       {item.equation && (
         <p className="font-mono text-sm text-warm-900 sm:text-base" data-item-equation>
           <Equation text={item.equation} />
         </p>
       )}
       <p id={questionId} className="font-semibold text-warm-900" data-item-question>
-        {item.question}
+        <Prose text={item.question} />
       </p>
     </div>
   );
@@ -573,7 +583,7 @@ function Item({ item, run, onNext }: ItemProps) {
               <ScientificKeys inputRef={inputRef} value={entry} onChange={setEntry} />
             )}
             <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">
-              {item.answerHint}
+              <Prose text={item.answerHint} />
             </span>
           </div>
         </div>
@@ -592,7 +602,7 @@ function Item({ item, run, onNext }: ItemProps) {
 
   return (
     <div className="rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3" data-grunnur-item={item.id}>
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-warm-500 phone:mb-1.5">
+      <p className="mb-2 text-xs font-semibold text-warm-600 phone:mb-1.5">
         {TASK_NAMES[item.task]}
       </p>
       {reference.length > 0 && (
@@ -622,10 +632,15 @@ function Item({ item, run, onNext }: ItemProps) {
             <div className="space-y-2">
               <FeedbackPanel
                 key={`${run.index}-${run.attempts}`}
-                feedback={{ isCorrect: run.isRight, explanation }}
+                feedback={{ isCorrect: run.isRight, explanation: proseText(explanation) }}
+                explanationView={<Prose text={explanation} />}
                 config={{ showExplanation: true }}
               />
-              {final && <VerdictDetail>{item.why}</VerdictDetail>}
+              {final && (
+                <VerdictDetail>
+                  <Prose text={item.why} />
+                </VerdictDetail>
+              )}
             </div>
           ) : null
         }

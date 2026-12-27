@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { formatDecimal, formatScientific } from '@shared/utils';
 
+import { Prose } from '../components/Prose';
 import {
   DILUTION,
   SCENE_ACID,
@@ -23,6 +24,11 @@ export type GlassSpec = { strong: boolean; c: number };
 export interface Step {
   title: string;
   glasses: GlassSpec[];
+  /**
+   * Whether the scene is about pH. The dilution scenes are about the share that has dissociated,
+   * and the pH of flússýra at their strengths is what Æfa and Beita ask for.
+   */
+  showsPH?: boolean;
   equations: string[];
   body: ReactNode;
 }
@@ -45,14 +51,14 @@ export const PREDICTION = {
   question: 'Hve stór hluti sameindanna hefur klofnað eftir þynninguna?',
   options: [
     { id: 'minni', label: 'Minni hluti en áður' },
-    { id: 'sami', label: 'Sami hluti og áður, því Ka breytist ekki' },
+    { id: 'sami', label: 'Sami hluti og áður, því sýran er sú sama' },
     { id: 'staerri', label: 'Stærri hluti en áður' },
   ],
   outcome: 'staerri',
   /** The two glasses the outcome draws: before the dilution and after it. */
   glasses: [C1, C2] as number[],
   caption: `Sömu ${UNITS} sameindirnar í báðum glösum. Í því seinna er tífalt meira vatn, meira en myndin sýnir. Vatnssameindir eru ekki sýndar.`,
-  explanation: `Í ${M(C1)} lausninni hafa ${pct(C1)} % sameindanna klofnað en í ${M(C2)} lausninni ${pct(C2)} %: á myndinni ${ions(C1)} og ${ions(C2)} af ${UNITS}. Því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar. Ka breytist ekki við þynningu: hann lýsir sýrunni, en hlutinn sem klofnar fer eftir styrknum. Senurnar á eftir sýna hvers vegna.`,
+  explanation: `Í ${M(C1)} lausninni hafa ${pct(C1)} % sameindanna klofnað en í ${M(C2)} lausninni ${pct(C2)} %: á myndinni ${ions(C1)} og ${ions(C2)} af ${UNITS}. Því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar. Sýrufastinn Ka breytist ekki við þynningu: hann lýsir sýrunni, en hlutinn sem klofnar fer eftir styrknum. Skrefin á eftir sýna hvers vegna.`,
 };
 
 export const STEPS: Step[] = [
@@ -63,14 +69,14 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í hverju glasi eru {UNITS} sameindir af flússýru, HF, leystar í vatni: lítið vatn í fyrsta
-          glasinu ({M(C1)}), tífalt meira í öðru ({M(C2)}) og hundraðfalt meira í því þriðja (
-          {M(C3)}). Vatnssameindirnar eru ekki sýndar.
+          Í hvert glas voru settar {UNITS} sameindir af flússýru, HF, og vatn: lítið í það fyrsta (
+          {M(C1)}), tífalt meira í annað ({M(C2)}) og hundraðfalt meira í það þriðja ({M(C3)}).
+          Glösin eru samt teiknuð jafnstór.
         </p>
         <p>
-          Í óþynntu lausninni hefur aðeins {ions(C1)} sameind af {UNITS} klofnað, {pct(C1)} %. Við
-          tífalda þynningu eru það {ions(C2)}, {pct(C2)} %, og við hundraðfalda {ions(C3)},{' '}
-          {pct(C3)} %. Því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar.
+          <Prose
+            text={`Í óþynntu lausninni hefur aðeins ${ions(C1)} sameind af ${UNITS} klofnað (${pct(C1)} %). Við tífalda þynningu eru þær ${ions(C2)} (${pct(C2)} %) og við hundraðfalda ${ions(C3)} (${pct(C3)} %). Því þynnri sem lausnin er, því stærri hluti sýrunnar klofnar.`}
+          />
         </p>
         <p>
           Klofnunin hættir ekki: sameindir klofna og jónir sameinast aftur í sífellu, jafnhratt, svo
@@ -86,19 +92,20 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Þynning lækkar styrk allra efnanna jafnt. Teljarinn, [H⁺][F⁻], er margfeldi tveggja
-          styrkja og lækkar því tvöfalt meira en nefnarinn, [HF]. Hvarfstuðullinn verður minni en K
-          <sub>a</sub>, og kerfið jafnar það með því að kljúfa fleiri sameindir.
+          Tíföld þynning gerir styrk hvers efnis tífalt minni. Teljarinn, [H⁺][F⁻], er margfeldi
+          tveggja styrkja og verður því hundraðfalt minni, en nefnarinn, [HF], aðeins tífalt. Rétt
+          eftir þynninguna er brotið því tífalt minna en Ka, og fleiri sameindir klofna þar til það
+          er aftur jafnt Ka.
         </p>
         <p>
-          K<sub>a</sub> sjálfur breytist ekki. Reiknaður út frá hverju glasi:{' '}
+          Sýrufastinn Ka breytist ekki. Reiknaður út frá nákvæmum styrk í hverju glasi er hann{' '}
           {DILUTION.map((c, i) => (
             <span key={c}>
               {i > 0 && (i === DILUTION.length - 1 ? ' og ' : ', ')}
-              {formatScientific(kaFromGlass(SCENE_ACID, c), 2)}
+              <Prose text={formatScientific(kaFromGlass(SCENE_ACID, c), 2)} />
             </span>
           ))}
-          . Sýrufastinn lýsir sýrunni; klofnunarhlutfallið lýsir lausninni.
+          . Sýrufastinn lýsir sýrunni en klofnunarhlutfallið lýsir lausninni.
         </p>
       </>
     ),
@@ -109,6 +116,7 @@ export const STEPS: Step[] = [
       { strong: true, c: C2 },
       { strong: false, c: C2 },
     ],
+    showsPH: true,
     equations: ['HCl(aq) → H⁺(aq) + Cl⁻(aq)', 'HF(aq) ⇌ H⁺(aq) + F⁻(aq)'],
     body: (
       <>
@@ -120,8 +128,8 @@ export const STEPS: Step[] = [
         <p>
           Flússýra er veik: aðeins {ions(C2)} af {UNITS} hafa klofnað, og pH ={' '}
           {formatDecimal(weakPH(SCENE_ACID, C2), 2)}. Sami styrkur, sami fjöldi sameinda, en rúmlega
-          tífalt færri H⁺. K<sub>a</sub> segir hversu mikið veik sýra klofnar. Sýrufasti sterkrar
-          sýru er svo stór að hún klofnar öll.
+          tífalt færri H⁺. Ka segir hversu mikið veik sýra klofnar. Sýrufasti sterkrar sýru er svo
+          stór að hún klofnar öll.
         </p>
       </>
     ),

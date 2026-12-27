@@ -992,7 +992,7 @@ const SYRUFASTINN_SEEN: ScreenStep[] = [
   ...SYRUFASTINN_MEASURED,
   WAIT_GUARD,
   { clickRole: ['button', 'Áfram'] },
-  { clickRole: ['radio', 'Hann helst sá sami'] },
+  { clickRole: ['radio', 'Sama gildi í öllum lausnunum'] },
   { clickRole: ['button', 'Sjá hvað gerist'] },
 ];
 const SYRUFASTINN_X_PRINTED: ScreenStep[] = [
@@ -15173,7 +15173,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...SYRUFASTINN_MEASURED,
         WAIT_GUARD,
         { clickRole: ['button', 'Áfram'] },
-        { clickRole: ['radio', 'Hann breytist með styrknum'] },
+        { clickRole: ['radio', 'Ólík gildi, eftir styrk lausnarinnar'] },
         { clickRole: ['button', 'Sjá hvað gerist'] },
         { wait: 300 },
       ],
@@ -15214,7 +15214,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Æfa'] },
         { clickRole: ['button', 'Vísbending'] },
         { clickRole: ['button', 'Vísbending'] },
-        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Sýna útreikninginn (svarið telst þá ekki með)'] },
         { wait: 300 },
       ],
     },

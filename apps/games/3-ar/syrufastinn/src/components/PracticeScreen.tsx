@@ -36,6 +36,7 @@ import {
   PracticeActions,
   ResultScreen,
   SectionBar,
+  Unbroken,
   useRetryFocus,
   usePracticeRun,
   Verdict,
@@ -79,12 +80,15 @@ const fmt = formatDecimal;
 const kaText = (n: number) => formatScientific(n, 2);
 const xText = (n: number) => formatScientific(n, 3);
 
-const X_EMPTY = 'Sláðu x inn í reitinn, t.d. 1,3e-3 fyrir 1,3 × 10⁻³.';
+const X_EMPTY = 'Sláðu x inn í reitinn, t.d. 2,5e-4 fyrir 2,5 × 10⁻⁴.';
 const X_UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 1,3e-3 fyrir 1,3 × 10⁻³.';
-const PH_EMPTY = 'Sláðu pH inn í reitinn, t.d. 2,87.';
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 2,5e-4 fyrir 2,5 × 10⁻⁴.';
+const PH_EMPTY = 'Sláðu pH inn í reitinn, t.d. 3,45.';
 const PH_UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu pH með tveimur aukastöfum, t.d. 2,87.';
+  'Þetta les leikurinn ekki sem tölu. Skrifaðu pH með tveimur aukastöfum, t.d. 3,45.';
+
+/** The standard's sentence for a hint that leaves only arithmetic. */
+const HINT_COST = 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.';
 
 const FIELD =
   'w-36 rounded-lg border border-warm-300 p-3 font-mono text-warm-800 disabled:bg-warm-50 sm:w-44 max-sm:w-auto max-sm:min-w-0 max-sm:flex-[0_1_6.5rem] max-sm:px-2';
@@ -151,7 +155,11 @@ function PracticeRun({
   // An empty or unreadable check is not a try.
   const [invalid, setInvalid] = useState<InvalidReason | null>(null);
   const [hintsOpen, setHintsOpen] = useState(0);
-  // Items whose pH was right after their x had been printed: counted by the run, not by Æfa.
+  // Whether a hint has set this item's numbers into a formula, which leaves only arithmetic: a
+  // right answer after it is right and is not counted (`docs/game-ux-standard.md`).
+  const [substituted, setSubstituted] = useState(false);
+  // Items whose pH was right after their x had been printed or a hint had set the numbers in:
+  // counted by the run, not by Æfa.
   const [uncounted, setUncounted] = useState(0);
   // Counts every check, so a repeat check that fails the same way still brings
   // its message into view.
@@ -249,14 +257,14 @@ function PracticeRun({
 
   const HINTS: Record<'x' | 'ph', string[]> = {
     x: [
-      'Forsendan er að x sé hverfandi miðað við C, svo Ka ≈ x² / C.',
+      'Forsendan er að x sé hverfandi miðað við C. Þá er C − x nánast C og Ka ≈ x² / C.',
       'Umraðað: x = √(Ka · C).',
-      `Hér: x = √(${kaText(problem.acid.ka)} · ${fmt(problem.concentration, 3)}).`,
+      `Hér: x = {√(${kaText(problem.acid.ka)} · ${fmt(problem.concentration, 3)})}.`,
     ],
     ph: [
       'x er styrkur vetnisjóna, [H⁺].',
-      'pH = −log₁₀[H⁺].',
-      `Hér: pH = −log₁₀(${xText(s.hApprox)}).`,
+      'pH = −log[H⁺].',
+      `Hér: pH = {−log(${xText(s.hApprox)})}.`,
     ],
   };
 
@@ -304,7 +312,7 @@ function PracticeRun({
     setInvalid(null);
     const right = isAbsolutelyClose(value, problem.answer, PH_TOLERANCE);
     setPhWrong(right ? null : phSlip(value, s.hApprox));
-    if (right && xState === 'printed') setUncounted((n) => n + 1);
+    if (right && (xState === 'printed' || substituted)) setUncounted((n) => n + 1);
     run.check(right);
   };
 
@@ -327,35 +335,44 @@ function PracticeRun({
     setPhWrong(null);
     setInvalid(null);
     setHintsOpen(0);
+    setSubstituted(false);
   };
 
+  // The last hint of each step sets the numbers in, so its button says what that costs.
+  const lastHint = hintsOpen + 1 >= HINTS[step].length;
+  const openHint = () => {
+    setHintsOpen((n) => n + 1);
+    if (lastHint) setSubstituted(true);
+  };
   const hintButton =
     hintsOpen < HINTS[step].length ? (
-      <HintButton onClick={() => setHintsOpen((n) => n + 1)} />
+      <HintButton onClick={openHint} costs={lastHint && !substituted ? 'arithmetic' : undefined} />
     ) : undefined;
 
   const hints = hintsOpen > 0 && (
-    <ul ref={hintListRef} className="mb-4 space-y-1 phone:mb-3">
-      {HINTS[step].slice(0, hintsOpen).map((h) => (
-        <li
-          key={h}
-          tabIndex={-1}
-          className="fade-in rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 outline-none phone:p-2.5"
-        >
-          {h}
-        </li>
-      ))}
-    </ul>
+    <div className="mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 phone:mb-3 phone:p-2.5">
+      <p className="font-bold">{hintsOpen === 1 ? 'Vísbending' : 'Vísbendingar'}</p>
+      <ul ref={hintListRef} className="mt-1 space-y-1">
+        {HINTS[step].slice(0, hintsOpen).map((h) => (
+          <li key={h} tabIndex={-1} className="fade-in outline-none">
+            <Unbroken text={h} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 
   const xWorked = (
-    <p className="font-mono">
-      x = √(Ka · C) ={' '}
-      <span className="whitespace-nowrap">
-        √({kaText(problem.acid.ka)} · {fmt(problem.concentration, 3)})
-      </span>{' '}
-      = <span className="whitespace-nowrap">{xText(s.hApprox)} M</span>
-    </p>
+    <>
+      <h3 className="font-bold">Útreikningur</h3>
+      <p className="font-mono">
+        x = √(Ka · C) ={' '}
+        <span className="whitespace-nowrap">
+          √({kaText(problem.acid.ka)} · {fmt(problem.concentration, 3)})
+        </span>{' '}
+        = <span className="whitespace-nowrap">{xText(s.hApprox)} M</span>
+      </p>
+    </>
   );
 
   const problemCard = (
@@ -377,7 +394,7 @@ function PracticeRun({
   // Step 2, once x stands: the share that came apart, on the bar.
   const checkBlock = xStands && (
     <div ref={checkBlockRef} className="mb-4 phone:mb-3">
-      <p className="mb-2 font-semibold text-warm-700">Skref 2 af 3: athugaðu forsenduna</p>
+      <p className="mb-2 font-semibold text-warm-700">Skref 2 af 3: hélt forsendan?</p>
       <p className="mb-3 text-sm text-warm-700 phone:mb-2">
         Klofnunarhlutfallið er x / C ={' '}
         {/* The division written out with x in it: the student's own check, done
@@ -389,8 +406,7 @@ function PracticeRun({
         <span className="whitespace-nowrap">
           {formatPercent((s.hApprox / problem.concentration) * 100)} %
         </span>
-        . Það er undir 5 %, svo forsendan <span className="font-mono">x ≪ C</span> hélt og nálgunin
-        má standa.
+        . Það er undir 5 %, svo x er hverfandi miðað við C. Forsendan hélt og nálgunina má nota.
       </p>
       <KlofnunBar percent={problem.percentDissociated} valid={problem.approximationValid} />
     </div>
@@ -421,13 +437,15 @@ function PracticeRun({
           }}
           enterKeyHint="done"
           disabled={xState !== 'open'}
-          placeholder="t.d. 1,3e-3"
+          placeholder="t.d. 2,5e-4"
           className={FIELD}
         />
         {xState === 'open' && (
           <ScientificKeys inputRef={xInputRef} value={xEntry} onChange={setXEntry} />
         )}
-        <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">mól/L</span>
+        <span className="text-sm text-warm-600 max-sm:order-last max-sm:basis-full">
+          M, þar sem 2,5e-4 er 2,5 × 10⁻⁴
+        </span>
       </div>
       <div ref={liveRef}>
         {xState === 'open' && invalid && (
@@ -512,7 +530,7 @@ function PracticeRun({
           }}
           enterKeyHint="done"
           disabled={run.answered}
-          placeholder="t.d. 2,87"
+          placeholder="t.d. 3,45"
           className={FIELD}
         />
         {/* No keys beside this field, so its note keeps the field's line on a phone. */}
@@ -533,7 +551,9 @@ function PracticeRun({
             right={run.isRight}
             reason={
               run.isRight
-                ? ''
+                ? substituted
+                  ? HINT_COST
+                  : ''
                 : run.showAnswer
                   ? `${phWrong ? `${PH_SLIP_TEXT[phWrong]} ` : ''}Rétt svar: pH = ${fmt(problem.answer, 2)}.`
                   : phWrong
@@ -544,8 +564,9 @@ function PracticeRun({
           >
             {phFinal && (
               <VerdictDetail>
+                <h3 className="font-bold">Útreikningur</h3>
                 <p className="font-mono">
-                  pH = −log₁₀(<span className="whitespace-nowrap">{xText(s.hApprox)}</span>) ={' '}
+                  pH = −log(<span className="whitespace-nowrap">{xText(s.hApprox)}</span>) ={' '}
                   {fmt(problem.answer, 2)}
                 </p>
               </VerdictDetail>

@@ -1,6 +1,6 @@
 import { Beaker, CardPicture, Scattered } from '@shared/components';
 import { PARTICLE_COLOR, PARTICLE_LABEL } from '@shared/components/ParticleBeaker';
-import { formatDecimal } from '@shared/utils';
+import { formatDecimal, formatScientific } from '@shared/utils';
 
 import { DILUTION_ROWS, TIMES_LESS_H, TITRATION_PREDICTION } from '../data/grunnur';
 
@@ -25,6 +25,8 @@ const ROW_FOOT = ROW.y + ROW.height;
 const ROW_STEP = (WIDTH - 12 - ROW.width) / (DILUTION_ROWS.length - 1);
 /** The H⁺ in the first glass. A tenth is left after each dilution: four balls, then less than one. */
 const FIRST_COUNT = 40;
+/** What one ball stands for: with less than that a glass shows none, and the key says so. */
+const BALL_TEXT = formatScientific(DILUTION_ROWS[0].concentration / FIRST_COUNT, 2);
 
 export function DilutionPicture({ revealed }: { revealed: boolean }) {
   const [first] = DILUTION_ROWS;
@@ -45,12 +47,12 @@ export function DilutionPicture({ revealed }: { revealed: boolean }) {
           const asked = i > 0 && !revealed;
           return {
             at: 4 + ROW.width / 2 + i * ROW_STEP,
-            name: i === 0 ? 'pH' : `${i}.`,
-            value: asked ? '?' : pH(row.pH),
+            name: i === 0 ? 'Fyrst' : `${i}.`,
+            value: asked ? '?' : i === 0 ? `pH ${pH(row.pH)}` : pH(row.pH),
             asked,
           };
         })}
-        keys={[{ ...H, name: PARTICLE_LABEL.H3O }]}
+        keys={[{ ...H, name: `${PARTICLE_LABEL.H3O}, hver kúla ${BALL_TEXT} M (minna sést ekki)` }]}
       >
         {DILUTION_ROWS.map((row, i) => {
           const x = 4 + i * ROW_STEP;

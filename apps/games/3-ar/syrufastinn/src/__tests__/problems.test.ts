@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import { APPENDIX_D2_BASES } from '@shared/data/appendix-d';
 
+import { proseText } from '../components/Prose';
 import { ANSWERABLE_PAIRS, WEAK_ACIDS } from '../data/acids';
 import {
   APPLY_PROBLEMS,
@@ -14,6 +15,10 @@ import {
 } from '../data/problems';
 import { percentDissociation, referencePH } from '../engine/grade';
 import { KW, kaFromMeasuredPH, solveWeakAcid, solveWeakBase } from '../engine/ka';
+
+/** The pH a question states, as the student reads it. */
+const statedPH = (p: { question: string }) =>
+  Number(/pH = (\d+,\d+)/.exec(p.question)![1].replace(',', '.'));
 
 describe('the practice set', () => {
   it('is entirely inside the 5 % rule', () => {
@@ -124,16 +129,19 @@ describe('the apply set', () => {
   });
 
   it('asks Ka from the pH it actually states, not from the table', () => {
-    // The defect this test exists for. The problem quotes pH = 2,87 for a
-    // 0,100 M solution; that implies Ka = 1,84 × 10⁻⁵, while the acid's table
-    // value is 1,8 × 10⁻⁵ — 2,5 % apart. Storing the tidy table value and
-    // grading at 1 % would mark a correct calculation wrong.
+    // The defect this test exists for. A pH to two decimals implies a Ka a little off
+    // the acid's table value: 2,87 for 0,100 M ediksýra gave 1,84 × 10⁻⁵ against 1,8 × 10⁻⁵,
+    // 2,5 % apart. Storing the tidy table value and grading at 1 % would mark a correct
+    // calculation wrong.
     const p = APPLY_PROBLEMS.find((q) => q.id === 'apply-ka')!;
-    const implied = kaFromMeasuredPH(2.87, 0.1);
+    const implied = kaFromMeasuredPH(statedPH(p), p.concentration);
     expect(p.answer).toBeCloseTo(implied, 12);
     expect(gradeApply(p, implied)).toBe(true);
     // And the table value must still pass, since the student may quote either.
-    expect(gradeApply(p, 1.8e-5)).toBe(true);
+    expect(gradeApply(p, p.acid!.ka)).toBe(true);
+    // What the student has on paper, x to the three figures it is printed with, passes too.
+    const x = Number((10 ** -statedPH(p)).toPrecision(3));
+    expect(gradeApply(p, (x * x) / (p.concentration - x))).toBe(true);
   });
 
   it('grades a back-calculated Ka loosely enough for the pH it was given', () => {
@@ -142,8 +150,8 @@ describe('the apply set', () => {
     // clear that.
     const p = APPLY_PROBLEMS.find((q) => q.id === 'apply-ka')!;
     expect(p.grading.tolerance).toBeGreaterThan(2 * Math.LN10 * 0.005);
-    expect(gradeApply(p, kaFromMeasuredPH(2.875, 0.1))).toBe(true);
-    expect(gradeApply(p, kaFromMeasuredPH(2.865, 0.1))).toBe(true);
+    expect(gradeApply(p, kaFromMeasuredPH(statedPH(p) + 0.005, p.concentration))).toBe(true);
+    expect(gradeApply(p, kaFromMeasuredPH(statedPH(p) - 0.005, p.concentration))).toBe(true);
   });
 
   it('never lets a tolerance admit a trivially wrong answer', () => {
@@ -159,7 +167,7 @@ describe('the apply set', () => {
   });
 
   it('does not ask the klofnunarhlutfall of a solution an earlier explanation solved', () => {
-    // apply-ka's explanation prints [H⁺] = 1,3 × 10⁻³ M for 0,100 M ediksýra; when
+    // apply-ka's explanation once printed [H⁺] = 1,3 × 10⁻³ M for 0,100 M ediksýra; when
     // apply-klofnun asked about that same solution its answer was 1,3 % by reading.
     const klofnun = APPLY_PROBLEMS.findIndex((q) => q.id === 'apply-klofnun');
     const p = APPLY_PROBLEMS[klofnun];
@@ -171,12 +179,12 @@ describe('the apply set', () => {
 
   it('divides the x it prints when it states the klofnunarhlutfall', () => {
     // Decision 105 (a). The sentence printed 1,3 × 10⁻³ M for x and then the
-    // exact root's 1,33 %, where x/C gives 1,34 %. It is the student's own check,
+    // exact root's 1,33 %, where x / C gives 1,34 %. It is the student's own check,
     // so it divides the approximate x; the graded answer stays the exact α.
     const p = APPLY_PROBLEMS.find((q) => q.id === 'apply-klofnun')!;
     const x = solveWeakAcid(p.acid!.ka, p.concentration).hApprox;
     const shown = ((x / p.concentration) * 100).toFixed(2).replace('.', ',');
-    expect(p.explanation).toContain(`x/C = ${shown} %`);
+    expect(proseText(p.explanation)).toContain(`x / C = ${shown} %`);
     expect(shown).not.toBe(p.answer.toFixed(2).replace('.', ','));
     expect(p.answer).toBeCloseTo(percentDissociation(p.acid!.ka, p.concentration), 12);
     expect(gradeApply(p, Number(shown.replace(',', '.')))).toBe(true);
@@ -228,10 +236,26 @@ describe('the apply set', () => {
     }
   });
 
-  it('prints powers of ten as superscripts, not carets', () => {
+  it('writes a caret only as the mark for a raised exponent', () => {
+    // `Prose` raises `^{…}` and takes the caret away; any other caret would reach the student.
     for (const p of APPLY_PROBLEMS) {
-      expect([p.question, p.explanation].join(' '), p.id).not.toContain('10^');
+      const text = [p.question, p.explanation, p.method, ...p.slips.map((s) => s.text)].join(' ');
+      expect(text.replace(/\^\{[^}]*\}/g, ''), p.id).not.toContain('^');
+      expect(proseText(text), p.id).not.toMatch(/[{}]/);
     }
+  });
+
+  it('poses no solution twice, and not the one Skilja works through', () => {
+    // Beita asked Ka of 0,100 M ediksýra, which Kanna measures and Skilja solves, and its pH
+    // of the acid Æfa had just had at the same concentration.
+    const key = (id: string, c: number) => `${id} ${c}`;
+    const practice = PRACTICE_PROBLEMS.map((p) => key(p.acid.id, p.concentration));
+    const applied = APPLY_PROBLEMS.filter(
+      (p) => p.acid && (p.kind === 'pH' || p.kind === 'ka' || p.kind === 'klofnun')
+    ).map((p) => key(p.acid!.id, p.concentration));
+    const all = [...practice, ...applied];
+    expect(new Set(all).size, all.join(', ')).toBe(all.length);
+    expect(all).not.toContain(key('ediksyra', 0.1));
   });
 });
 

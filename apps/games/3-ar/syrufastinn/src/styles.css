@@ -24,7 +24,7 @@
    with the 5 % line drawn on it, so the rule is a place on the picture. */
 .klofnun-bar {
   position: relative;
-  height: 1.75rem;
+  height: 1.25rem;
   border-radius: 0.5rem;
   overflow: hidden;
   background: var(--color-warm-100, #f5f0eb);
@@ -32,6 +32,8 @@
 
 .klofnun-bar__fill {
   height: 100%;
+  /* Fenól at 1,0 M is 0,0011 % klofið: still a mark, so the bar never looks unloaded. */
+  min-width: 3px;
   transition: width 0.35s ease-out;
 }
 
