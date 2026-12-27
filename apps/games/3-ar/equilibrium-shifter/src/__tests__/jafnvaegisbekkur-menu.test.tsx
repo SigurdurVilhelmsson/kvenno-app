@@ -121,7 +121,7 @@ describe('Jafnvægistilraunin on the menu', () => {
     const start = screen.getByRole('button', { name: 'Byrja Keppnishamur' }) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
     expect(document.body.textContent).toContain('(5 eftir)');
-    expect(document.body.textContent).toContain('Verkefni kláruð: 0');
+    expect(document.body.textContent).toContain('Rétt svör: 0');
   });
 
   it('clears the lab’s result with the menu’s reset', () => {

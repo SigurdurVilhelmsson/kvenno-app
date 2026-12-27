@@ -74,20 +74,20 @@ describe('Keppnishamur', () => {
   it('nothing moves on by itself, and the clock stops while a verdict shows', () => {
     openChallenge();
     seconds(3);
-    expect(clock()).toContain('17s');
+    expect(clock()).toContain('17 s');
 
     answer(challengeStress(), true);
     advance(30000);
     expect(position()).toBe('1/10');
-    expect(clock()).toContain('17s');
+    expect(clock()).toContain('17 s');
     expect(verdict()).toMatch(/Rétt!/);
 
     // The next question gets a full clock.
     press('Næsta');
     expect(position()).toBe('2/10');
-    expect(clock()).toContain('20s');
+    expect(clock()).toContain('20 s');
     seconds(1);
-    expect(clock()).toContain('19s');
+    expect(clock()).toContain('19 s');
   });
 
   it('running out of time is a wrong answer that says so, and waits for Næsta', () => {
@@ -112,9 +112,9 @@ describe('Keppnishamur', () => {
 
     press(/Æfingahamur/);
     advance(300);
-    expect(screen.getByText('Veldu álag sem þú vilt beita:')).toBeTruthy();
+    expect(screen.getByText('Hvaða álag viltu setja á kerfið?')).toBeTruthy();
     advance(30000);
-    expect(screen.getByText('Veldu álag sem þú vilt beita:')).toBeTruthy();
+    expect(screen.getByText('Hvaða álag viltu setja á kerfið?')).toBeTruthy();
     expect(document.querySelector('.feedback-panel')).toBeNull();
     expect(screen.queryByRole('timer')).toBeNull();
   });
@@ -151,32 +151,33 @@ describe('Keppnishamur', () => {
   it('a wrong answer earns nothing and ends the streak', () => {
     openChallenge();
     answer(challengeStress(), true);
-    expect(screen.getByText('🔥 1 í röð')).toBeTruthy();
+    expect(screen.getByText('🔥 1 rétt í röð')).toBeTruthy();
     press('Næsta');
     const before = screen.getByText(/^Stig: \d+$/).textContent;
     answer(challengeStress(), false);
     expect(verdict()).not.toMatch(/stig/);
     expect(screen.getByText(/^Stig: \d+$/).textContent).toBe(before);
-    expect(screen.queryByText(/í röð/)).toBeNull();
+    expect(screen.queryByText(/rétt í röð/)).toBeNull();
   });
 
-  it('shows Q against K and the numbers after a wrong answer only', () => {
+  it('shows Q against K after a wrong answer only, and the steps of the shift after both', () => {
     openChallenge();
     answer(challengeStress(), true);
-    expect(screen.queryByText(/Q og K/)).toBeNull();
+    expect(screen.queryByText('Q borið saman við K')).toBeNull();
+    expect(screen.getByText('Hvað gerist eftir álagið?')).toBeTruthy();
     press('Næsta');
     answer(challengeStress(), false);
-    expect(document.querySelector('main')?.textContent).toMatch(/Q/);
-    expect(screen.getByText('Sameindasjónarhorn:')).toBeTruthy();
+    expect(screen.getByText('Q borið saman við K')).toBeTruthy();
+    expect(screen.getByText('Hvað gerist eftir álagið?')).toBeTruthy();
   });
 
   it('Næsta stands under the verdict, with the reading below it', () => {
-    // A round is played at its own pace: after a wrong answer the Q against K panel and the
-    // numbers are there to read, below the button and not between the verdict and it.
+    // A round is played at its own pace: after a wrong answer the Q against K panel and
+    // the steps are there to read, below the button and not between the verdict and it.
     openChallenge();
     answer(challengeStress(), false);
     const next = screen.getByRole('button', { name: 'Næsta' });
-    const reading = screen.getByText('Sameindasjónarhorn:');
+    const reading = screen.getByText('Q borið saman við K');
     expect(next.compareDocumentPosition(reading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

@@ -11,28 +11,24 @@
   --kvenno-orange-dark: #d95a1a;
 }
 
-/* Equilibrium Arrow Styles. Once the answer is out the arrows and the side that
-   grows say which way the equilibrium went. That is not a verdict, so neither is
-   green or red: those belong to the verdict panel (docs/game-ux-standard.md). */
+/* The arrows of the equation, and under them the way the equilibrium went once the answer is
+   out. That is not a verdict, so it is neither green nor red: those belong to the verdict
+   panel (docs/game-ux-standard.md). */
 .equilibrium-arrows {
   font-size: 3rem;
-  transition: all 0.5s ease;
+  line-height: 1;
   display: inline-block;
 }
 
-.equilibrium-arrows.shift-right {
+.shift-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
   color: #4338ca;
-  transform: scale(1.2);
-  animation: pulse-right 0.6s ease-in-out;
 }
 
-.equilibrium-arrows.shift-left {
-  color: #4338ca;
-  transform: scale(1.2) scaleX(-1);
-  animation: pulse-left 0.6s ease-in-out;
-}
-
-.equilibrium-arrows.no-shift {
+.shift-mark[data-shift='none'] {
   color: #57534e;
 }
 
@@ -48,24 +44,21 @@
   transition: all 0.5s ease;
 }
 
+/* Hvarfefni are blue and myndefni green in every game. */
 .reactants-side {
-  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  background: #eff6ff;
+  border: 2px solid #bfdbfe;
 }
 
 .products-side {
-  background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+  background: #f0fdf4;
+  border: 2px solid #bbf7d0;
 }
 
-.reactants-side.glowing {
-  background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
-  box-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
-  animation: glow-pulse 1s ease-in-out;
-}
-
-.products-side.glowing {
-  background: linear-gradient(135deg, #f9a8d4 0%, #f472b6 100%);
-  box-shadow: 0 0 20px rgba(244, 114, 182, 0.5);
-  animation: glow-pulse 1s ease-in-out;
+/* The side that grows. */
+.molecule-container.glowing {
+  border-color: #4338ca;
+  box-shadow: 0 0 0 3px rgb(67 56 202 / 0.25);
 }
 
 /* Thermodynamics Indicator */
@@ -79,18 +72,13 @@
 }
 
 .thermo-indicator.exothermic {
-  background: linear-gradient(135deg, #fca5a5 0%, #f87171 100%);
-  color: #7f1d1d;
+  background: #fee2e2;
+  color: #991b1b;
 }
 
 .thermo-indicator.endothermic {
-  background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 100%);
-  color: #1e3a8a;
-}
-
-.thermo-indicator.neutral {
-  background: #e7e5e4;
-  color: #44403c;
+  background: #dbeafe;
+  color: #1e40af;
 }
 
 /* Stress buttons: the game's own control, so neutral. */
@@ -125,37 +113,6 @@
 .stress-btn:focus-visible {
   outline: 3px solid var(--color-warm-800);
   outline-offset: 2px;
-}
-
-/* Animations */
-@keyframes pulse-right {
-  0%,
-  100% {
-    transform: scale(1.2);
-  }
-  50% {
-    transform: scale(1.3);
-  }
-}
-
-@keyframes pulse-left {
-  0%,
-  100% {
-    transform: scale(1.2) scaleX(-1);
-  }
-  50% {
-    transform: scale(1.3) scaleX(-1);
-  }
-}
-
-@keyframes glow-pulse {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.08);
-  }
 }
 
 /* Mobile responsive adjustments */

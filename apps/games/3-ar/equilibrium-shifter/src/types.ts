@@ -46,8 +46,7 @@ export interface Stress {
 export interface Equilibrium {
   id: number;
   equation: string;
-  name: string;
-  nameIs: string; // Icelandic name
+  nameIs: string;
   difficulty: DifficultyLevel;
 
   reactants: Molecule[];
@@ -56,96 +55,16 @@ export interface Equilibrium {
   thermodynamics: Thermodynamics;
   gasMoles: GasMoles;
 
-  description: string; // English description
-  descriptionIs: string; // Icelandic description
+  /** What the reaction is or where it is used, without saying which way anything shifts it. */
+  descriptionIs: string;
 
   possibleStresses: Stress[];
 }
 
 export interface ShiftResult {
   direction: ShiftDirection;
-  explanation: string; // English explanation
-  explanationIs: string; // Icelandic explanation
-  reasoning: string[]; // Step-by-step reasoning (English)
-  reasoningIs: string[]; // Step-by-step reasoning (Icelandic)
-  molecularView: string; // Description of molecular changes (English)
-  molecularViewIs: string; // Description of molecular changes (Icelandic)
-}
-
-export interface GameStats {
-  score: number;
-  questionsAnswered: number;
-  correctAnswers: number;
-  streak: number;
-  bestStreak: number;
-  hintsUsed: number;
-  totalTime: number; // in seconds
-  correctByDifficulty: {
-    beginner: number;
-    intermediate: number;
-    advanced: number;
-  };
-}
-
-export interface GameState {
-  mode: GameMode;
-  screen: 'menu' | 'mode-select' | 'game' | 'feedback' | 'results';
-  currentEquilibrium: Equilibrium | null;
-  equilibriumIndex: number;
-  appliedStress: Stress | null;
-  userPrediction: ShiftDirection | null;
-  correctShift: ShiftResult | null;
-  showHint: boolean;
-  showExplanation: boolean;
-  stats: GameStats;
-  timeRemaining: number | null; // For challenge mode (seconds)
-  questionNumber: number; // Current question in challenge mode (1-10)
-  totalQuestions: number; // Total questions in challenge mode (10)
-}
-
-export interface QuestionFeedback {
-  isCorrect: boolean;
-  userPrediction: ShiftDirection;
-  correctShift: ShiftResult;
-  pointsEarned: number;
-  streakBonus: number;
-  timeBonus: number;
-  totalPoints: number;
-}
-
-// Translation keys
-export interface I18nKeys {
-  // Game modes
-  learningMode: string;
-  challengeMode: string;
-
-  // Game elements
-  equilibrium: string;
-  stress: string;
-  predict: string;
-
-  // Shift directions
-  shiftLeft: string;
-  shiftRight: string;
-  noShift: string;
-
-  // Stresses
-  addReactant: string;
-  addProduct: string;
-  removeReactant: string;
-  removeProduct: string;
-  heat: string;
-  cool: string;
-  increasePressure: string;
-  decreasePressure: string;
-  addCatalyst: string;
-
-  // Feedback
-  correct: string;
-  incorrect: string;
-  explanation: string;
-
-  // Thermodynamics
-  exothermic: string;
-  endothermic: string;
+  /** The law applied to this stress, in a sentence or two. */
+  explanationIs: string;
+  /** The same shift told by the rates of the two reactions, in three steps in order. */
+  reasoningIs: string[];
 }
