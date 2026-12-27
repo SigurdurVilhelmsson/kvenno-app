@@ -21,6 +21,8 @@ const BOND = '#5c534a';
 const STICK = '#8b98a5';
 /** The region a lone pair fills, behind its two dots. */
 const LONE_PAIR = '#fcd34d';
+/** The same as it looks on the page, for a key: the region is drawn see-through. */
+export const LONE_PAIR_PAINT = '#fdde79';
 const MOMENT = '#d35a15';
 const SUM = '#0f766e';
 
@@ -144,6 +146,8 @@ interface MoleculeDrawingProps {
   asked?: boolean;
   /** Arrow length per unit of difference, where two drawings share a scale. */
   scale?: number;
+  /** Other places the bonds and lone pairs of a moving picture pass, so its room holds still. */
+  room?: readonly { bonds: readonly Vec3[]; pairs: readonly Vec3[] }[];
   className?: string;
 }
 
@@ -162,6 +166,7 @@ export function MoleculeDrawing({
   onPaper = false,
   asked = false,
   scale,
+  room = [],
   className = '',
 }: MoleculeDrawingProps) {
   const perUnit = arrows ? (scale ?? scaleOf(molecule)) : 0;
@@ -171,9 +176,10 @@ export function MoleculeDrawing({
   }
   const centre: Point = { x: 0, y: 0 };
   // A formula laid flat on paper has no bond out of the page, whatever the molecule's shape.
-  const bond = corners.every((site) => bondDepth(site) === 'plane')
-    ? BOND_LENGTH
-    : bondLength(molecule.shape);
+  const bond =
+    room.length === 0 && corners.every((site) => bondDepth(site) === 'plane')
+      ? BOND_LENGTH
+      : bondLength(molecule.shape);
   const atoms = corners.map((site, i) => ({
     symbol: molecule.outer[i],
     at: times(project(molecule.shape, site), bond),
@@ -239,12 +245,18 @@ export function MoleculeDrawing({
       })
     : [];
 
+  const passed = {
+    atoms: room.flatMap(({ bonds }) => bonds.map((s) => times(project(molecule.shape, s), bond))),
+    lobes: room.flatMap(({ pairs: sites }) =>
+      sites.map((s) => ({ at: times(unit(project(molecule.shape, s)), ATOM + 6) }))
+    ),
+  };
   const extent = [
-    ...[centre, ...atoms.map((a) => a.at)].flatMap((p) => [
+    ...[centre, ...atoms.map((a) => a.at), ...passed.atoms].flatMap((p) => [
       { x: p.x - ATOM, y: p.y - ATOM },
       { x: p.x + ATOM, y: p.y + ATOM },
     ]),
-    ...lobes.flatMap(({ at }) => [
+    ...[...lobes, ...passed.lobes].flatMap(({ at }) => [
       { x: at.x - 9, y: at.y - 9 },
       { x: at.x + 9, y: at.y + 9 },
     ]),

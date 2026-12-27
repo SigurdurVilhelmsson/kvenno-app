@@ -61,11 +61,8 @@ test('vsepr-geometry — the 3D view loads under the site CSP with no CDN @chrom
     .getByText(/Stig 1/i)
     .first()
     .click();
-  await page
-    .getByRole('button', { name: /Línuleg/i })
-    .first()
-    .click();
-  await page.getByRole('button', { name: /^3D$/ }).first().click();
+  // The page of shapes opens with the first of them drawn.
+  await page.getByRole('button', { name: 'Lögun í þrívídd' }).click();
 
   // The canvas appears at once and its loading text a moment later, so neither
   // shows the view is ready; aria-busy clears only once the scene has drawn,

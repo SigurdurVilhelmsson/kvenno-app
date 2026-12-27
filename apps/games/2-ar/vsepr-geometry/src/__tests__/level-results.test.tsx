@@ -21,6 +21,7 @@ import {
   startQuiz,
   verdict,
   type How,
+  type Ui,
 } from './play';
 
 /**
@@ -202,6 +203,12 @@ function startApp() {
 const card = (container: HTMLElement, level: number) =>
   container.querySelector(`[data-level-card="${level}"]`) as HTMLElement;
 
+/** Opens Stig 3 from the menu and goes past its teaching page. */
+function openLevel3(ui: Ui, container: HTMLElement) {
+  fireEvent.click(card(container, 3));
+  fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+}
+
 describe('the menu', () => {
   it('shows "N af M rétt" per level and no total', () => {
     localStorage.setItem(
@@ -234,7 +241,7 @@ describe('the menu', () => {
 
   it('gets the result of a level played, by way of its result screen', () => {
     const { ui, container } = startApp();
-    fireEvent.click(card(container, 3));
+    openLevel3(ui, container);
     const right = playChoices(ui, container, 3, 16, false);
     expect(container.querySelector('[data-result]')?.textContent).toBe(`${right} af 16 rétt`);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
@@ -256,7 +263,7 @@ describe('the menu', () => {
       })
     );
     const { ui, container } = startApp();
-    fireEvent.click(card(container, 3));
+    openLevel3(ui, container);
     playChoices(ui, container, 3, 16, false);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(container.textContent).not.toContain('Til hamingju');
@@ -275,7 +282,7 @@ describe('the menu', () => {
       JSON.stringify({ level3Completed: true, level3Correct: 15, level3Total: 16 })
     );
     const { ui, container } = startApp();
-    fireEvent.click(card(container, 3));
+    openLevel3(ui, container);
     playChoices(ui, container, 3, 16, false);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(card(container, 3).textContent).toContain('✓ 15 af 16 rétt');

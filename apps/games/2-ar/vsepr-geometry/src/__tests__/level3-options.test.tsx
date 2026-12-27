@@ -2,6 +2,7 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEVEL3_CHALLENGES } from '../data/stig3';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   check,
@@ -15,7 +16,6 @@ import {
   startLevel3,
   verdict,
 } from './play';
-import { LEVEL3_CHALLENGES } from '../components/Level3';
 
 /**
  * Stig 3 rendered its options in data order. The answer sat at b in six of
@@ -26,7 +26,7 @@ import { LEVEL3_CHALLENGES } from '../components/Level3';
  * Grading follows the option, not its place: these tests pick by what the data
  * says is right and read the verdict from the screen.
  *
- * Its polarity card also listed "H₂O (beygð) → skautuð" beneath the question
+ * Its polarity card also named water as polar beneath the question
  * "Er vatn (H₂O) skautuð eða óskautuð sameind?"; the example for the molecule
  * on screen is held back until the question is settled, and so is everything
  * else that draws or names the answer.
@@ -133,17 +133,17 @@ describe('what answers the question waits for the last verdict', () => {
 
   it('the polarity card does not answer the question on screen', () => {
     const { ui, container } = toWater();
-    expect(container.textContent).not.toContain('H₂O (beygð) → skautuð');
+    expect(container.textContent).not.toContain('H₂O er beygð og skautuð.');
     // The other examples stay.
-    expect(container.textContent).toContain('CO₂ (línuleg) → óskautuð');
+    expect(container.textContent).toContain('CO₂ er línuleg og óskautuð.');
     // A first wrong try has a second coming: still held back.
     pickWrong(container);
     check(ui);
-    expect(container.textContent).not.toContain('H₂O (beygð) → skautuð');
+    expect(container.textContent).not.toContain('H₂O er beygð og skautuð.');
     retry(ui);
     fireEvent.click(options(container)[rightAt(container)]);
     check(ui);
-    expect(container.textContent).toContain('H₂O (beygð) → skautuð');
+    expect(container.textContent).toContain('H₂O er beygð og skautuð.');
   });
 
   it('the concept explanation comes with the last verdict, not the first wrong one', () => {
@@ -158,13 +158,15 @@ describe('what answers the question waits for the last verdict', () => {
     check(ui);
     expect(verdict(container)).toContain('Rétt svar: Skautuð');
     expect(container.textContent).toContain('Hugtakaútskýring');
-    expect(container.textContent).toContain('Tvískautsvægin jafnast ekki út → skautuð sameind.');
+    expect(container.textContent).toContain(
+      'Summa þeirra er því ekki núll og sameindin er skautuð.'
+    );
   });
 
   it('the hybridization diagram too', () => {
     const { ui, container } = start();
-    // The diagram is headed with the answer: "Svigrúmablöndun: sp³".
-    const diagram = () => /Svigrúmablöndun: sp/.test(container.textContent ?? '');
+    // The diagram is headed with the answer.
+    const diagram = () => container.querySelector('[data-hybrid]') !== null;
     expect(diagram()).toBe(false);
     pickWrong(container);
     check(ui);

@@ -342,6 +342,20 @@ const vseprKannaPast = (steps: number): ScreenStep[] => [
   ...VSEPR_KANNA_OPEN,
   ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
 ];
+/** Stig 3 opens on a page that explains its words; the questions follow `Byrja`. */
+const VSEPR_STIG3_OPEN: ScreenStep[] = [
+  { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+/** Leaves a question of Stig 3 on its first option. */
+const VSEPR_STIG3_PASS: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Næsta'] },
+  { wait: 450 },
+];
 const SKAUTUN_OPEN: ScreenStep[] = [
   { css: '[data-level-card="skautun"]' },
   { clickRole: ['button', 'Byrja'] },
@@ -9174,10 +9188,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Stig 1 — valin lögun',
       steps: [
         { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
-        // The shape picker is a radio group on a phone and a grid of buttons elsewhere
-        // (desktop-compare replays this path at 1280 px), so the chip is found by its label.
-        { css: 'button:has-text("Áttflötungur"):has-text("SF₆")' },
+        { css: '[role="radio"]:has-text("Áttflötungur")' },
         { wait: 500 },
+      ],
+    },
+    {
+      // Water's regions have spread and its lone pairs have pressed the bonds together.
+      name: 'Stig 1 — svæðin hrinda hvert öðru frá sér',
+      steps: [
+        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { css: '[role="radio"]:has-text("H₂O")' },
+        { clickRole: ['button', 'Spila'] },
+        { wait: 5200 },
       ],
     },
     {
@@ -9393,7 +9415,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rétt tengihorn, hornið teiknað',
+      name: 'Stig 2 — rétt tengihorn, hornið á teikningunni',
       steps: [
         { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
@@ -9580,23 +9602,31 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — spurning',
+      name: 'Stig 3 — svigrúmablöndun, σ- og π-tengi og skautun útskýrð',
       steps: [{ clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 3 — spurning með vísbendingu',
+      name: 'Stig 3 — sex svigrúm blandast',
       steps: [
         { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
-        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', '6'] },
         { wait: 300 },
       ],
+    },
+    {
+      name: 'Stig 3 — spurning',
+      steps: [...VSEPR_STIG3_OPEN],
+    },
+    {
+      name: 'Stig 3 — spurning með vísbendingu',
+      steps: [...VSEPR_STIG3_OPEN, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
     },
     {
       // The first question is carbon's hybridization in CH₄. The options are shuffled and
       // three of them start alike, so each is found by its whole text.
       name: 'Stig 3 — rangt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        ...VSEPR_STIG3_OPEN,
         { css: '[role="radio"]:has(span:text-is("sp²"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
@@ -9605,7 +9635,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — annað rangt svar, svarið og svigrúmablöndunarrit',
       steps: [
-        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        ...VSEPR_STIG3_OPEN,
         { css: '[role="radio"]:has(span:text-is("sp²"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
@@ -9619,7 +9649,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Stig 3 — rétt svar og svigrúmablöndunarrit',
       steps: [
-        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        ...VSEPR_STIG3_OPEN,
         { css: '[role="radio"]:has(span:text-is("sp³"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
@@ -9627,7 +9657,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 3 — leikur',
-      steps: [{ clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] }],
+      steps: [...VSEPR_STIG3_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -9647,6 +9677,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
+    },
+    // The fifth question asks whether water is skautuð: its tengisvægi are drawn and added in
+    // the molecule's shape with the last verdict.
+    {
+      name: 'Stig 3 — vatn skautað, tengisvægin lögð saman',
+      steps: [
+        ...VSEPR_STIG3_OPEN,
+        ...Array.from({ length: 4 }, () => VSEPR_STIG3_PASS).flat(),
+        { css: '[role="radio"]:has(span:text-is("Skautuð"))' },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
     },
     // Kanna (2026-12-23): three predictions before Stig 1, on the angle in methane, the
     // angle in water and which of koldíoxíð and vatn turns in a field. Nothing is counted.

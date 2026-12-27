@@ -3,9 +3,11 @@ import { createElement } from 'react';
 import { fireEvent, render, within } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { Level1, LEVEL1_CHALLENGES } from '../components/Level1';
+import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
-import { Level3, LEVEL3_CHALLENGES } from '../components/Level3';
+import { Level3 } from '../components/Level3';
+import { STIG1_QUESTIONS } from '../data/stig1';
+import { LEVEL3_CHALLENGES } from '../data/stig3';
 
 /**
  * Plays the three levels by their buttons, for the tests. Every level is a practice run
@@ -38,12 +40,18 @@ export const verdict = (container: HTMLElement) =>
   container.querySelector('.feedback-panel')?.textContent ?? '';
 export const isRight = (container: HTMLElement) => verdict(container).includes('Rétt!');
 
+/** The angles printed in the drawing of the molecule. */
+export const printedAngles = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('[data-region-view] svg text'))
+    .map((t) => t.textContent ?? '')
+    .filter((t) => t.includes('°'));
+
 export const options = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
 
 // --- Stig 1 and Stig 3: choice questions ---
 
-const CHOICES = { 1: LEVEL1_CHALLENGES, 3: LEVEL3_CHALLENGES } as const;
+const CHOICES = { 1: STIG1_QUESTIONS, 3: LEVEL3_CHALLENGES } as const;
 
 /** The question on screen. */
 export const question = (container: HTMLElement) =>
@@ -90,10 +98,12 @@ export function startQuiz() {
   return level;
 }
 
+/** Stig 3 past its teaching page, on the first question. */
 export function startLevel3() {
   const onComplete = vi.fn();
   const rendered = render(createElement(Level3, { onComplete, onBack: vi.fn() }));
   const ui = within(rendered.container);
+  fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
   return { ui, container: rendered.container, unmount: rendered.unmount, onComplete };
 }
 
