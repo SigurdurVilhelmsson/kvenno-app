@@ -35,6 +35,11 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
     `sudo nginx -t && sudo systemctl reload nginx`.
   - The live file is `/etc/nginx/sites-available/kvenno.app` (Siggi, 2026-10-25), as every doc
     says.
+- [x] **Visitor report, set up once** (PR #360): Siggi ran the install on the server 2026-12-27, and
+      the first report was read there the same day.
+- [x] **Visitor report, counted again without the scraper** (PR #360): Siggi ran the recount on the
+      server 2026-12-27. 90 days went from 1,668 visitors to 659; those from Google (55) and Inna (41)
+      stayed as they were.
 - [ ] **Phone smoke test.** On a phone, play one question of a few games, e.g. Stilla efnajöfnur,
       Mólhugtakið and Lögmál Hess.
   - Expect question → answer → feedback → Næsta with little or no scrolling.

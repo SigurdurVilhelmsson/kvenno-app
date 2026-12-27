@@ -99,6 +99,7 @@ pnpm check-all            # type-check + lint + format:check — all three pass 
                           #   The long-standing format:check backlog is cleared; keep it that way
                           #   by running `pnpm format` before committing.
 ./scripts/deploy.sh       # Get the newest main, install, build and deploy to production
+./scripts/traffic.sh      # Fetch the visitor report from the server and open it (--install sets it up)
 ```
 
 ## Design System
@@ -1348,6 +1349,11 @@ do first (since 2026-12-26, when a deploy from a checkout nobody had pulled put 
 version up again). It refuses a checkout that is on another branch, has uncommitted changes or
 holds a commit that is not in main on GitHub; `--as-is` ships such a checkout on purpose.
 `scripts/__tests__/deploy.test.ts` runs the script with stand-ins for `pnpm`, `rsync` and `ssh`.
+
+**Visitor numbers** (2026-12-27): `./scripts/traffic.sh` fetches and opens the report GoAccess makes on
+the server from nginx's own log; `--install` sets it up there. The pages carry no tracking, the report
+is not on the web, and no visitor's address reaches GoAccess, since many visitors are students
+(`docs/DEPLOYMENT.md`, "Visitor numbers").
 
 `deploy.sh` runs on a dev machine and pushes over SSH. It does **not** install
 `server/nginx-site.conf`: copy that to the server and run `sudo nginx -t && sudo systemctl reload nginx`

@@ -245,6 +245,53 @@ data retention on the Anthropic account.
 **POST with no `Origin`**; a GET or HEAD with none is allowed, because a browser
 sends none on a same-origin GET.
 
+## Visitor numbers
+
+```bash
+./scripts/traffic.sh            # Fetch the visitor report and open it
+./scripts/traffic.sh --install  # Set it up on the server, or update it there (once)
+./scripts/traffic.sh --install --recount  # and make the totals again from the logs
+```
+
+There is no tracking on the pages: no script, no cookie, nothing sent to another company. The
+report is made from the log nginx keeps anyway, by [GoAccess](https://goaccess.io/) on the server.
+It shows visitors for each day, which pages, PDFs and recordings they opened, when, with what
+browser, and which site sent them (Facebook, Google and so on).
+
+`--install` needs the sudo password once. On the server it installs GoAccess, gives kvenno.app a log
+of its own (one `access_log` line in the site's nginx file, which is tested before nginx reloads and
+put back if nginx refuses it), reads the visits already in the old log, and starts
+`kvenno-traffic.timer`, which updates the report every 15 minutes. `scripts/deploy.sh` does none
+of this, so run `--install` again when something in `scripts/traffic/` changes, and add `--recount`
+when the change is in what is counted: visits already in the totals stay as they were counted. A
+recount reaches only as far back as the logs do, 90 days, and keeps the totals it replaces in
+`/var/lib/kvenno-traffic/before-recount/`.
+
+| On the server                                | What it is                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------- |
+| `/var/log/nginx/kvenno.app.access.log`       | The log. logrotate deletes it after 90 days, as set on the server |
+| `/usr/local/lib/kvenno-traffic/`             | The program, `scripts/traffic/kvenno-traffic.py`                  |
+| `/var/lib/kvenno-traffic/report.html`        | The report, readable only by the one who installed it             |
+| `/var/lib/kvenno-traffic/db/`                | The totals, kept for 500 days                                     |
+| `journalctl -u kvenno-traffic` (with `sudo`) | What each run said                                                |
+
+**No visitor's address is in the report or the totals.** Many visitors are students, and
+GoAccess 1.8.1 (Ubuntu 24.04's) writes full addresses into its database even with
+`--anonymize-ip`. So the program replaces each address before GoAccess sees it, by a stand-in made
+with a random number that is new every day and thrown away a few days later.
+`scripts/__tests__/traffic.test.ts` holds it to that. Do not put the report on the web.
+
+**What the numbers do not say:**
+
+- **A visitor is one address with one browser on one day.** A class on the school's network with the
+  same kind of computer counts as one visitor. Its page views (`Hits`) are all counted.
+- **Moving within the front pages or within Íslenskubraut loads nothing**, so only the first page
+  opened there is seen. Every game, PDF and recording is a request of its own.
+- **Bots that say they are bots are left out**, and so is every address the site does not have. One
+  that passes itself off as a browser is counted, except one that can be told: a scraper that is
+  always the same iPhone of 2019 (`iPhone OS 13_2_3`), about eight visitors a day and half of all
+  visitors in the first report (2026-12-27).
+
 ## Verification
 
 After deployment:
