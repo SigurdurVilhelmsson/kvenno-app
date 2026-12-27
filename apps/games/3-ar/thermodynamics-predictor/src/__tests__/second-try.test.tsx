@@ -233,10 +233,10 @@ describe('the second try', () => {
     answer(container, '54321', 'non-spontaneous');
     expect(isRight(container)).toBe(false);
     expect(said(container)).toMatch(
-      /^Hvorki ΔG° né sjálfgengið er rétt\. Rétt svar: ΔG° = −233,6 kJ\/mól, sjálfgengt\. ΔH er neikvætt/
+      /^Hvorki ΔG° né sjálfgengið er rétt\. Rétt svar: ΔG° = −233,6 kJ\/mól, sjálfgengt\. ΔH° er neikvætt/
     );
     expect(has(container, 'Reyna aftur')).toBe(false);
-    expect(within(container).getByText('📝 Lausn:')).toBeTruthy();
+    expect(within(container).getByText(/^📝 Útreikningur við \d+ K$/)).toBeTruthy();
     expect(finish(container)).toBe(`${TOTAL - 1} af ${TOTAL} rétt`);
   });
 
@@ -253,7 +253,7 @@ describe('an entry that is not a number', () => {
     type(container, 'mínus tvö hundruð');
     pick(container, 'spontaneous');
     check(container);
-    expect(entryAlert(container)).toBe('Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.');
+    expect(entryAlert(container)).toBe('Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 5,5 eða −5,5.');
     expect(panel(container)).toBeNull();
     expect(has(container, 'Athuga')).toBe(true);
     expect(field(container).disabled).toBe(false);

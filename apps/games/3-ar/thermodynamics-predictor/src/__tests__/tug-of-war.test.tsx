@@ -34,6 +34,19 @@ describe('TugOfWar', () => {
     expect(width('ts')).not.toBe(ts300);
   });
 
+  it('sets a short bar’s number beside it, in dark on the light row', () => {
+    // At 200 K the bar of −TΔS° is a sliver, and its white number stood on the pale row.
+    const { container } = render(<TugOfWar deltaH={-802.6} deltaS={-5} temperature={200} />);
+    const values = [...container.querySelectorAll('[data-bar-value]')];
+    expect(values.map((v) => v.getAttribute('data-bar-value'))).toEqual([
+      'inside',
+      'outside',
+      'inside',
+    ]);
+    expect(values[1].className).toContain('text-warm-900');
+    expect(values[0].className).toContain('text-white');
+  });
+
   it('describes the values with a decimal comma', () => {
     render(<TugOfWar deltaH={-91.8} deltaS={-199} temperature={500} />);
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe(

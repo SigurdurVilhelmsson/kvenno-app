@@ -45,7 +45,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 5,
       reaction: 'H₂O(l) → H₂O(g)',
-      name: 'Uppgufun vatns við 25°C',
+      name: 'Uppgufun vatns',
       deltaH: 44.0,
       deltaS: 118,
       defaultTemp: 298,
@@ -107,7 +107,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 11,
       reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'Haber aðferðin',
+      name: 'Haber-aðferðin',
       deltaH: -91.8,
       deltaS: -199,
       defaultTemp: 500,
@@ -127,7 +127,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 13,
       reaction: 'H₂O(l) → H₂O(g)',
-      name: 'Uppgufun vatns við 100°C',
+      name: 'Suða vatns',
       deltaH: 44.0,
       deltaS: 118,
       defaultTemp: 373,
@@ -147,7 +147,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 15,
       reaction: 'C(demant) → C(grafít)',
-      name: 'Demant → Grafít',
+      name: 'Demantur verður að grafíti',
       deltaH: -1.9,
       deltaS: 3.3,
       defaultTemp: 298,
@@ -231,7 +231,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 23,
       reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'ΔG° → K umbreyting',
+      name: 'Myndun ammoníaks',
       deltaH: -91.8,
       deltaS: -199,
       defaultTemp: 298,
@@ -243,7 +243,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 24,
       reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'Hitastigsháð K',
+      name: 'Myndun ammoníaks í verksmiðju',
       deltaH: -91.8,
       deltaS: -199,
       defaultTemp: 500,
@@ -255,7 +255,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 25,
       reaction: 'C(s) + ½O₂(g) → CO(g)',
-      name: 'Samtvinnuð hvarfefni',
+      name: 'Myndun kolmónoxíðs',
       // ΔHf°(CO), from packages/shared/data/thermo.ts. This was -137, which is
       // ΔGf°(CO): ΔG° was entered where ΔH° belongs. See co-enthalpy.test.ts.
       deltaH: -110.5,
@@ -274,6 +274,7 @@ export const PROBLEMS: ProblemsData = {
       defaultTemp: 310,
       scenario: 4,
       difficulty: 'Erfitt',
+      entropyNote: 'Umbrotið prótein hefur eina ákveðna lögun en óumbrotið getur haft ótal margar.',
       advancedTask: 'Hvers vegna verður prótein óumbrotið við háan hita?',
     },
     {
@@ -296,7 +297,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 28,
       reaction: 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)',
-      name: 'Rafefnafræðileg tenging',
+      name: 'Sink í lausn koparjóna',
       deltaH: -218.7,
       deltaS: -20,
       defaultTemp: 298,
@@ -318,7 +319,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 30,
       reaction: '2SO₂(g) + O₂(g) → 2SO₃(g)',
-      name: 'Hagræðing iðnaðarhvarfs',
+      name: 'Myndun brennisteinstríoxíðs',
       deltaH: -197.8,
       deltaS: -188,
       defaultTemp: 723,

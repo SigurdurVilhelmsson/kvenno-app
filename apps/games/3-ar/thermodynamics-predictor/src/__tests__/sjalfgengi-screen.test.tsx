@@ -216,7 +216,7 @@ describe('the ice in three rooms', () => {
     expect(read(container, '[data-part="total"]')).toBe('−0,8');
     press(container, '0 °C');
     expect(read(container, '[data-part="total"]')).toBe('0,0');
-    expect(read(container, '[data-left]')).toBe('Eftir að skoða: +10 °C.');
+    expect(read(container, '[data-left]')).toBe('Þú átt eftir að skoða +10 °C.');
     expect(container.querySelector('[data-question]')).toBeNull();
 
     press(container, '+10 °C');
@@ -237,7 +237,7 @@ describe('one number', () => {
     for (const id of ENERGY_IDS.slice(0, -1)) press(container, ENERGY_WORDS.names[id]);
     expect(container.querySelector('[data-question]')).toBeNull();
     press(container, ENERGY_WORDS.names.split);
-    expect(read(container, '[data-verdict]')).toContain('Ekki sjálfgengt.');
+    expect(read(container, '[data-verdict]')).toContain('Ekki sjálfgengt við 25 °C (T = 298 K)');
     expect(read(container, '[data-energy="total"]')).toContain('+474,28');
 
     press(container, 'Plús');

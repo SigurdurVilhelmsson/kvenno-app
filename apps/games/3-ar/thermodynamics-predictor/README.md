@@ -90,7 +90,7 @@ src/components/GameScreen.tsx        a level and Keppnishamur: the run, the trie
 src/components/ProblemParts.tsx      what a problem's screen is built from: the problem card with its
                                      temperature, the graph, the worked solution, the reference card
 src/components/GibbsKScreen.tsx      ΔG° og K: the teaching page, the run of seven, its result
-src/components/EntropyVisualization.tsx   before/after particle picture of ΔS, via ParticleSimulation
+src/components/EntropyVisualization.tsx   the gas before and after the problem's own reaction
 src/components/TugOfWar.tsx               ΔH° against −TΔS° as bars, ΔG° their sum
 src/data/problems.ts                 30 problems: reaction, ΔH, ΔS, default T, scenario, difficulty
 src/data/sjalfgengi.ts               every word of Gerist það af sjálfu sér?
@@ -104,12 +104,14 @@ src/utils/entropy-account.ts         the system's, the surroundings' and the tot
 src/utils/two-boxes.ts               the arrangements of particles in two boxes
 src/utils/entropy-sign.ts            the change an equation shows, the sign it gives ΔS, and the
                                      mistakes a wrong reading is
+src/utils/reaction-entropy.ts        the moles of gas a reaction starts and ends with, and why ΔS°
+                                     has its sign
 src/utils/slips.ts                   the mistakes a wrong ΔG° can be read as, and their sentences
 src/utils/gibbs-k.ts                 kFromDeltaG, deltaGFromK, kJPerDecade, the graders and slips
 src/utils/sign.ts                    toggleSign, behind the ± button (see Phones)
 src/utils/format.ts                  formatRounded: formatDecimal that never prints -0
 src/utils/deck.ts                    practiceDeck: the order of a level's run
-src/__tests__/                       472 tests in 24 files; play.tsx is the driver the screen tests
+src/__tests__/                       549 tests in 26 files; play.tsx is the driver the screen tests
                                      share (it plays by label and role, as a student does)
 ```
 
@@ -137,8 +139,8 @@ track pseudo-element, drawn in the middle; padding would not do, since a drag th
 input's padding does not move the thumb), with a 28 px thumb, in `src/styles.css` under
 `(pointer: coarse)`. The rest is
 layout, each piece restoring the desktop look at `sm`: cards lose padding; the ΔH and ΔS cards stack
-in Kanna and in the problem card; the progress stats become rows; the graph legend is one column;
-the entropy before/after panels stack at full size instead of shrinking side by side; and
+in Kanna and in the problem card; the progress stats become rows; the graph legend wraps in rows;
+the two boxes of gas stand one above the other; and
 Keppnishamur's clock, points and streak are three chips in a row above the problem.
 
 ## On the shared design (2026-12-23)
@@ -153,9 +155,7 @@ or a mode this section replaced, this section is the current one.
   the section's name and, in a level and in ΔG° og K's run, where the student is (`3/10`).
   `App.tsx` was 1 600 lines holding every mode; it is a switch now, and each section is a file.
 - **A level is the shared practice loop**, and the mode's old name, Æfingarhamur, is gone from the
-  screen: the bar says `Stig 1: Auðvelt`. One line still names the mode, the source note of two
-  ΔG° og K problems, and since 2026-12-23 it says `eins og í Æfingahamnum`, the name Siggi ruled for
-  the practice mode of every Year 3 game (it had kept the old spelling). The answer has two parts, ΔG° typed and one of three
+  screen: the bar says `Stig 1: Auðvelt`. The source note of two ΔG° og K problems named it until 2026-12-27; it says `eins og í Stigi 2` now. The answer has two parts, ΔG° typed and one of three
   radios (`Sjálfgengt`, `Jafnvægi`, `Ekki sjálfgengt`) on the shared `OptionList`, each centred by a
   class on its label (one handed to the option loses to the shared part's own left alignment, and
   on a phone the words sat 3 px left of centre until 2026-12-23). A wrong first `Athuga` says which part is
@@ -171,7 +171,7 @@ or a mode this section replaced, this section is the current one.
   Nothing that shows the answer stands before it: the bars, the graph's point, the worked steps
   and which side of the crossover the temperature is on all come with the answer.
 - **The temperature is part of the problem card**, with its slider. It is free before the first
-  `Athuga`, fixed until the answer is out (`Hitastigið er fast eftir fyrstu tilraun.`), and free
+  `Athuga`, fixed until the answer is out (`Læst frá fyrsta svari þar til lausnin birtist.`), and free
   again after, when the bars and the graph follow it. Keppnishamur shows the temperature as a
   plain row with no slider, where it used to show a disabled one.
 - **Keppnishamur keeps what a timed mode keeps**: the clock, points, the streak, one try, and the
@@ -195,11 +195,8 @@ vera sjálfgengt.`) until the slider has been past 500 K, and then shows `Byrja`
 - **The crossover temperature has no symbol of its own (Siggi, 2026-12-25).** It was a `T` with the
   English subscript _cross_; the word `umbreytingarhitastig` stands beside every formula now, so the
   formula is plain `T = ΔH° / ΔS°`, on the menu, in the formula card and in Skref 4, and the graph's
-  dashed line says `T = 461 K`. With the answer the last line of the card reads
-  `📍 500 K er yfir umbreytingarhitastiginu` (`undir`, or `við umbreytingarhitastigið (jafnvægi)`),
-  short enough to stay one line at 360 px. The graph's legend says `Skurðpunktur við y-ás: ΔH°` for
-  what it called `Y-skurður`, and wraps in rows on a laptop, so the longer name costs the answer
-  card no height. `crossover.test.tsx` and `icelandic-text.test.tsx` hold the words.
+  dashed line says `T = 461 K`. With the answer the last line of the card reads `500 K er yfir umbreytingarhitastiginu` (`undir`, or `við umbreytingarhitastigið (jafnvægi)`),
+  short enough to stay one line at 360 px. The graph's legend called ΔH° `Y-skurður`, and then `Skurðpunktur við y-ás: ΔH°`, until the clarity review: the axis stands at 200 K, so the line does not meet it there. `crossover.test.tsx` and `icelandic-text.test.tsx` hold the words.
 - **The three verdicts fit beside the ΔG° field on a laptop.** They did not until 2026-12-25:
   `Ekki sjálfgengt` stood 22 px outside its card at 1366 px (57 in CI's wider font), and in a window
   of 1024 to 1180 px the page scrolled sideways. In the row each verdict takes the width of its
@@ -305,9 +302,7 @@ the worked steps under the verdict are read by scrolling.
     3,8 kJ/mol off its own line; the ATP problem (id 27) had the same at 571 K. Now
     `crossoverTemperature` returns nothing unless the quotient is positive
     (`crossover.test.tsx`).
-  - **The ΔG° graph was empty for methane combustion and photosynthesis**, whose lines lie outside
-    the fixed ±500 kJ/mol axis (ΔG° ≈ −800 and +2870). The axis now widens to ±1000, ±2000, ±5000 …
-    only when the line needs it (`deltaGAxisHalfRange`, `graph-range.test.tsx`).
+  - **The ΔG° graph was empty for methane combustion and photosynthesis**, whose lines lie outside the fixed ±500 kJ/mol axis (ΔG° ≈ −800 and +2870). The axis widened for them, and since the clarity review it fits every line, from ±5 up (`deltaGAxisHalfRange`, `graph-range.test.tsx`).
   - **Every number printed a full stop** — the placeholder, stored ΔH°/ΔS°, the live panel, the
     solution, the feedback, `R` and `E°`. Rounding printed `273 K (-0°C)`; Skref 2 printed a negative
     TΔS bare (`-283 - -25.9`); and ΔS° = 3,3 J/(mol·K) was converted to `0.003` kJ/(mol·K), so the
@@ -456,6 +451,37 @@ opening are glass and their particles balls. Its two prediction cards have a pic
 on both boxes, and a crystal of ammonium nitrate in water with six of each ion, which opens on the
 same twelve spread through the water. Every place comes from a fixed rule, so a particle never jumps
 between two drawings. Formerki ΔS draws its moles of gas as the same balls.
+
+## The clarity review (2026-12-26)
+
+The five questions of `docs/game-ux-standard.md`, asked of every screen, with two fresh readers who saw
+only pictures. The new wording is in `docs/REVIEW-QUEUE.md` C84.
+
+- **The entropy picture is of the problem's own reaction.** Every problem with ΔS° > 0 showed one picture
+  and one text, of particles that start to move about, also where a solid dissolves or a gas splits,
+  and it said nothing Formerki ΔS had not contradicted. It now draws the reaction's moles of gas before
+  and after, four balls for each, and says why ΔS° has its sign, by the same reading as Formerki ΔS
+  (`utils/reaction-entropy.ts`, `reaction-entropy.test.ts`). Where there is no gas nothing is drawn.
+- **The graph fits its reaction.** The axis was ±500 kJ/mól or more for every problem, so ice melting was a
+  line along zero. It now runs from ±5 up, has its unit, and marks zero. The key said that the line meets
+  the y-axis at ΔH°, but the axis stands at 200 K; it says what the slope is and where the line would
+  meet 0 K.
+- **No grey example is an answer.** The example in ΔG° og K's first problem, 3,2 × 10⁻¹, was its answer, and
+  the levels' −33,5 was graded right in one of Stig 3's problems. `examples-are-no-answers.test.ts` holds
+  every example to every problem.
+- **Signs that were wrong or unexplained.** `ΔH<<0` stood among the four cases, nothing said how near zero counts
+  as jafnvægi, and ΔG° stood beside ΔG with no word on the ring. The menu's untidy room is gone, since
+  entropy is not untidiness and the opening teaches what it is.
+- **Names say what happens.** Four problems of Stig 3 were named for a method the game does not ask for
+  (`Hitastigsháð K`, `Rafefnafræðileg tenging`); they are named for the reaction, as the others.
+- **Kanna's explanation waits for what it explains.** `Hvað sést?` opens once the slider has been past 500 K.
+- **The last page of the opening says at what temperature it works,** beside each verdict, and why the sum is
+  multiplied by −T.
+- **Right answers of K come in the form the fields take:** `Kp = 0,32 (3,2 × 10⁻¹)`.
+
+Left as they were, being Siggi's rulings: the filled-in formula, the line and the umbreytingarhitastig before
+the answer (decision 109 (c)), the temperature locked between the tries, the six pages of the opening and
+the names of the sections.
 
 ## Open
 

@@ -32,6 +32,7 @@ import { calculateDeltaG, getSpontaneity, isDeltaGCorrect } from '../utils/therm
 import {
   CrossoverNote,
   CrossoverPlace,
+  crossoverInRange,
   GraphCard,
   ProblemCard,
   Reference,
@@ -40,7 +41,7 @@ import {
   ThinkAbout,
   VERDICT_WORD,
 } from './ProblemParts';
-import { TugOfWar } from './TugOfWar';
+import { TugOfWar, tugTerms } from './TugOfWar';
 
 /**
  * A level, or a Keppnishamur run on it.
@@ -108,24 +109,36 @@ const RADIO_OPTIONS_BESIDE = RADIOS.map(({ id, label }) => ({
 }));
 
 /** Asked again, with no try used, when what is in the ΔG° field is not a number. */
-const UNREADABLE = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.';
+const UNREADABLE = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 5,5 eða −5,5.';
+
+/** The empty field's example. No problem's ΔG° is near it (`examples-are-no-answers.test.ts`). */
+export const FIELD_EXAMPLE = '−5,5';
 
 /**
- * Why the answer is what it is, from the pattern of signs. It names the verdict for scenarios
- * 1 and 2, so it is read only once the answer is out.
+ * Why the answer is what it is, from the two terms at the temperature asked about. It names the
+ * verdict, so it is read only once the answer is out.
  */
-function scenarioReasoning(problem: Problem, temperature: number): string {
-  const tds = formatRounded((temperature * problem.deltaS) / 1000, 1);
-  switch (problem.scenario) {
-    case 1:
-      return 'ΔH er neikvætt (efnahvarfið losar varma) og ΔS er jákvætt (óreiða eykst). Báðir þættir styðja sjálfgengi — þess vegna er þetta hvarf alltaf sjálfgengt óháð hitastigi.';
-    case 2:
-      return 'ΔH er jákvætt (efnahvarfið þarf varma) og ΔS er neikvætt (óreiða minnkar). Báðir þættir andmæla sjálfgengi — þess vegna er þetta hvarf aldrei sjálfgengt óháð hitastigi.';
-    case 3:
-      return `ΔH er neikvætt (styður sjálfgengi) en ΔS er neikvætt (andmælir). Við ${temperature} K vegur TΔS = ${tds} kJ/mól. Ef |ΔH| > |TΔS|, þá vinnur varminn og hvarfið er sjálfgengt. Þess vegna eru svona hvörf sjálfgeng við lágt hitastig en ekki við hátt.`;
-    case 4:
-      return `ΔH er jákvætt (andmælir sjálfgengi) en ΔS er jákvætt (styður). Við ${temperature} K vegur TΔS = ${tds} kJ/mól. Ef TΔS > ΔH, þá vinnur óreiða og hvarfið er sjálfgengt. Þess vegna eru svona hvörf ekki sjálfgeng við lágt hitastig en verða sjálfgeng við nógu hátt.`;
+function termReasoning(problem: Problem, temperature: number): string {
+  if (problem.scenario === 1) {
+    return 'ΔH° er neikvætt (hvarfið losar varma) og ΔS° er jákvætt (óreiða eykst). Báðir liðirnir stuðla að sjálfgengi og því er hvarfið sjálfgengt við öll hitastig.';
   }
+  if (problem.scenario === 2) {
+    return 'ΔH° er jákvætt (hvarfið tekur til sín varma) og ΔS° er neikvætt (óreiða minnkar). Báðir liðirnir vinna gegn sjálfgengi og því er hvarfið ekki sjálfgengt við neitt hitastig.';
+  }
+  const { deltaH, minusTS, deltaG } = tugTerms(problem.deltaH, problem.deltaS, temperature);
+  const term = (name: string, value: number) =>
+    `${name} = ${value > 0 ? '+' : ''}${formatRounded(value, 1)} kJ/mól`;
+  const enthalpy = term('ΔH°', deltaH);
+  const entropy = term('−TΔS°', minusTS);
+  const heavier =
+    getSpontaneity(deltaG, deltaH) === 'equilibrium'
+      ? 'vega liðirnir jafnt'
+      : `vegur ${Math.abs(deltaH) > Math.abs(minusTS) ? 'ΔH°' : '−TΔS°'} þyngra`;
+  const [helps, hinders, range] =
+    problem.scenario === 3
+      ? [enthalpy, entropy, 'við lágt hitastig en ekki við nógu hátt']
+      : [entropy, enthalpy, 'við nógu hátt hitastig en ekki við lágt'];
+  return `${helps} stuðlar að sjálfgengi en ${hinders} vinnur gegn því. Við ${temperature} K ${heavier}. Liðurinn −TΔS° stækkar með hitastigi og því er hvarfið sjálfgengt ${range}.`;
 }
 
 export function GameScreen(props: Props) {
@@ -344,8 +357,8 @@ function Play({
   const reason = (): string => {
     if (isRight || !parts) return '';
     const answer = `Rétt svar: ΔG° = ${formatRounded(answerG, 1)} kJ/mól, ${VERDICT_WORD[answerVerdict]}.`;
-    const why = scenarioReasoning(problem, askedTemp);
-    if (timed.timedOut) return `Tíminn rann út! ${answer} ${why}`;
+    const why = termReasoning(problem, askedTemp);
+    if (timed.timedOut) return `Tíminn rann út. ${answer} ${why}`;
     const which = parts.deltaG
       ? 'ΔG° er rétt en sjálfgengið ekki.'
       : parts.verdict
@@ -371,19 +384,19 @@ function Play({
           timeLeft < 20 ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
         }`}
       >
-        ⏱️ {timeLeft}s
+        ⏱️ {timeLeft} s
       </span>
       <span
         aria-label={`${stats.score} stig`}
         className="whitespace-nowrap rounded-lg border border-yellow-200 bg-yellow-50 px-2 py-1 font-bold text-yellow-800"
       >
-        🏆 {stats.score}
+        🏆 {stats.score} stig
       </span>
       <span
         aria-label={`${stats.streak} rétt í röð`}
         className="whitespace-nowrap rounded-lg border border-blue-200 bg-blue-50 px-2 py-1 font-bold text-blue-800"
       >
-        🔥 {stats.streak}
+        🔥 {stats.streak} í röð
       </span>
     </div>
   );
@@ -425,7 +438,7 @@ function Play({
               checkRef.current?.click();
             }}
             className="w-full min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 focus:border-orange-500 focus:outline-none disabled:bg-warm-100"
-            placeholder="t.d. −33,5"
+            placeholder={`t.d. ${FIELD_EXAMPLE}`}
           />
           <span className="whitespace-nowrap text-sm text-warm-700">kJ/mól</span>
           {/* The decimal keypad has no minus key on an iPhone, and most ΔG° answers here
@@ -493,7 +506,7 @@ function Play({
                     temperature={temperature}
                     onChange={setTemperature}
                     disabled={gradedTemp !== null && !final}
-                    note="Hitastigið er fast eftir fyrstu tilraun."
+                    note="Læst frá fyrsta svari þar til lausnin birtist."
                   />
                 ) : (
                   <TemperatureControl temperature={temperature} />
@@ -538,10 +551,12 @@ function Play({
                       deltaS={problem.deltaS}
                       temperature={temperature}
                     />
-                    <VerdictDetail>
-                      <CrossoverPlace problem={problem} temperature={temperature} />
-                      {practice && <p>Dragðu sleðann til að sjá hvernig ΔG° breytist.</p>}
-                    </VerdictDetail>
+                    {(practice || crossoverInRange(problem) !== null) && (
+                      <VerdictDetail>
+                        <CrossoverPlace problem={problem} temperature={temperature} />
+                        {practice && <p>Dragðu sleðann til að sjá hvernig ΔG° breytist.</p>}
+                      </VerdictDetail>
+                    )}
                   </>
                 )}
               </div>

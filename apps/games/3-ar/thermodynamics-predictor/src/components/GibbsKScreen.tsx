@@ -63,6 +63,13 @@ interface Props {
   onBack: () => void;
 }
 
+/** K as the two fields take it, beside its plain form where that is how it is printed. */
+function asTyped(k: number): string {
+  const plain = formatK(k);
+  const power = formatScientific(k, 2);
+  return plain === power ? power : `${plain} (${power})`;
+}
+
 /** The ΔG° slider's range and start, kJ/mól. */
 const SLIDER = { min: -60, max: 60, start: -10 } as const;
 /** Kanna's temperature: the one the book's table of ΔG° and K assumes. */
@@ -98,7 +105,8 @@ const SLIP_TEXT: Record<GibbsSlip, string> = {
     'Formerkið snerist við: þú fékkst 1/K í stað K, eða −ΔG° í stað ΔG°. Í ΔG° = −RT ln K er mínus, og neikvætt ΔG° gefur K > 1.',
   kilojoule:
     'ΔG° var ekki breytt í J/mól. R er 8,314 J/(mól·K), svo ΔG° í kJ/mól þarf að margfalda með 1000 fyrst.',
-  log10: 'Þú notaðir log (tugalógaritma) í stað ln. Jafnan notar náttúrlega lógaritmann, ln og eˣ.',
+  log10:
+    'Þú notaðir log (tugalograna) í stað ln. Í jöfnunni er náttúrulegi logrinn: notaðu ln og eˣ.',
 };
 
 /**
@@ -106,19 +114,26 @@ const SLIP_TEXT: Record<GibbsSlip, string> = {
  * steps and holds no number.
  */
 const METHOD: Record<GibbsKProblem['kind'], string> = {
-  'K-fra-G': 'Breyttu ΔG° í J/mól, reiknaðu −ΔG°/RT og taktu svo e í það veldi.',
+  'K-fra-G': 'Breyttu ΔG° í J/mól, reiknaðu −ΔG°/RT og hefðu svo e í það veldi.',
   'K-fra-HS':
-    'Reiknaðu fyrst ΔG° = ΔH° − TΔS°. Breyttu því svo í J/mól, reiknaðu −ΔG°/RT og taktu e í það veldi.',
+    'Reiknaðu fyrst ΔG° = ΔH° − TΔS°. Breyttu því svo í J/mól, reiknaðu −ΔG°/RT og hefðu e í það veldi.',
   'G-fra-K': 'Reiknaðu ln K og margfaldaðu með −RT. Þá fæst ΔG° í J/mól: deildu með 1000.',
 };
 
 /** The digits are right and the power of ten is not. */
 const POWER_OFF =
-  'Tölustafirnir eru réttir en veldisvísirinn ekki. Athugaðu hvernig eˣ var breytt í tíu í veldi.';
+  'Tölustafirnir eru réttir en veldisvísirinn ekki. Farðu yfir hvernig þú last tíuveldið af reiknivélinni.';
+
+/**
+ * The empty fields' example of K, 4,5 × 10⁻³, which is no problem's answer. It was 3,2 × 10⁻¹,
+ * and that is the first problem's Kp (`examples-are-no-answers.test.ts`).
+ */
+export const K_EXAMPLE = { mantissa: '4,5', exponent: '−3' } as const;
+export const G_EXAMPLE = '5,5';
 
 /** Asked again, with no try used, when an entry cannot be read as a number. */
-const EMPTY_K = 'Fylltu í báða reitina, tölu og veldisvísi, t.d. 3,2 og −1.';
-const UNREADABLE_G = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 12,5 eða −12,5.';
+const EMPTY_K = `Fylltu í báða reitina, tölu og veldisvísi, t.d. ${K_EXAMPLE.mantissa} og ${K_EXAMPLE.exponent}.`;
+const UNREADABLE_G = 'Skrifaðu ΔG° sem tölu í kJ/mól, t.d. 5,5 eða −5,5.';
 
 /** What a problem asks for, in one sentence. */
 function question(p: GibbsKProblem): string {
@@ -168,7 +183,10 @@ function Solution({ p }: { p: GibbsKProblem }) {
         <li>
           ΔG° = ΔH° − TΔS° = {printDecimal(p.deltaH)} − {p.temp} × (
           {printDecimal(p.deltaS / 1000, 3)}) ={' '}
-          <span className="whitespace-nowrap">{formatRounded(deltaG, 1)} kJ/mól</span>
+          {/* Whole, not rounded: the next line starts from it. */}
+          <span className="whitespace-nowrap">
+            {printDecimal(Number(deltaG.toPrecision(8)))} kJ/mól
+          </span>
         </li>
       )}
       <li>
@@ -283,20 +301,24 @@ function Teach({
           {/* Skilja */}
           <section
             aria-labelledby="gibbsk-skilja"
-            className="space-y-3 rounded-xl bg-blue-50 p-4 phone:p-3"
+            className="space-y-3 rounded-xl border border-warm-200 bg-warm-50 p-4 phone:p-3"
           >
-            <h2 id="gibbsk-skilja" className="text-lg font-bold text-blue-800">
+            <h2 id="gibbsk-skilja" className="text-lg font-bold text-warm-900">
               Frá formerki til stærðar
             </h2>
-            <p className="text-sm text-blue-900">
+            <p className="text-sm text-warm-800">
               Formerki ΔG° segir hvort hvarf er sjálfgengt við staðalaðstæður. Jafnvægisfastinn K
-              segir hversu langt það gengur. Við jafnvægi er ΔG = 0 og Q = K, og þá tengir þessi
-              jafna þetta tvennt:
+              segir hversu langt það gengur. Við jafnvægi er ΔG = 0 og hvarfstuðullinn Q = K, og þá
+              tengir þessi jafna þetta tvennt:
             </p>
-            <p className="text-center font-mono text-lg text-blue-900">
-              ΔG° = −RT ln K <span className="mx-2 text-blue-500">⇔</span> K = e<sup>−ΔG°/RT</sup>
+            <p className="text-center font-mono text-lg text-warm-800">
+              ΔG° = −RT ln K <span className="mx-2 text-warm-500">⇔</span> K = e<sup>−ΔG°/RT</sup>
             </p>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-blue-900">
+            <ul className="list-disc space-y-1 pl-5 text-sm text-warm-800">
+              <li>
+                Hringurinn í ΔG° merkir staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M. ΔG án
+                hringsins á við blönduna eins og hún er hverju sinni.
+              </li>
               <li>
                 R = 8,314 J/(mól·K), svo ΔG° þarf að vera í <strong>J/mól</strong>: margfaldaðu
                 kJ/mól með 1000.
@@ -314,7 +336,7 @@ function Teach({
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Samband ΔG° og K</caption>
               <thead>
-                <tr className="text-blue-800">
+                <tr className="text-warm-900">
                   <th scope="col" className="py-1 pr-2">
                     ΔG°
                   </th>
@@ -326,20 +348,20 @@ function Teach({
                   </th>
                 </tr>
               </thead>
-              <tbody className="text-blue-900">
+              <tbody className="text-warm-800">
                 <tr>
-                  <td className="py-1 pr-2">&lt; 0</td>
-                  <td className="py-1 pr-2">&gt; 1</td>
+                  <td className="whitespace-nowrap py-1 pr-2">&lt; 0</td>
+                  <td className="whitespace-nowrap py-1 pr-2">&gt; 1</td>
                   <td className="py-1">Meira af myndefnum</td>
                 </tr>
                 <tr>
-                  <td className="py-1 pr-2">= 0</td>
-                  <td className="py-1 pr-2">= 1</td>
+                  <td className="whitespace-nowrap py-1 pr-2">= 0</td>
+                  <td className="whitespace-nowrap py-1 pr-2">= 1</td>
                   <td className="py-1">Svipað magn af hvarfefnum og myndefnum</td>
                 </tr>
                 <tr>
-                  <td className="py-1 pr-2">&gt; 0</td>
-                  <td className="py-1 pr-2">&lt; 1</td>
+                  <td className="whitespace-nowrap py-1 pr-2">&gt; 0</td>
+                  <td className="whitespace-nowrap py-1 pr-2">&lt; 1</td>
                   <td className="py-1">Meira af hvarfefnum</td>
                 </tr>
               </tbody>
@@ -351,9 +373,9 @@ function Teach({
           <div className="space-y-4">
             <section
               aria-labelledby="gibbsk-kanna"
-              className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 phone:p-3"
+              className="space-y-3 rounded-xl border border-warm-200 bg-white p-4 phone:p-3"
             >
-              <h2 id="gibbsk-kanna" className="text-lg font-bold text-indigo-800">
+              <h2 id="gibbsk-kanna" className="text-lg font-bold text-warm-800">
                 Kannaðu: ΔG° og K við {EXPLORE_T} K
               </h2>
               <label htmlFor="thermo-gibbsk-dg" className="block font-semibold">
@@ -376,14 +398,12 @@ function Teach({
               </div>
               <div
                 aria-live="polite"
-                className="rounded-lg border-2 border-indigo-300 bg-white p-3"
+                className="rounded-lg border-2 border-warm-300 bg-warm-50 p-3"
               >
-                <div className="text-xl font-bold text-indigo-900" data-gibbsk-k>
+                <div className="text-xl font-bold text-warm-900" data-gibbsk-k>
                   K = {formatK(exploreK)}
                 </div>
-                <div className="text-sm text-indigo-800">
-                  {COMPOSITION_TEXT[composition(slider)]}
-                </div>
+                <div className="text-sm text-warm-800">{COMPOSITION_TEXT[composition(slider)]}</div>
               </div>
               {/* K on a log axis: the marker moves one tenth of the bar per power of ten. The two
                   ends are the game's pair for a direction, amber towards the reactants and teal
@@ -405,7 +425,7 @@ function Teach({
               <p className="text-sm text-warm-700">
                 K breytist ekki línulega með ΔG°: við {EXPLORE_T} K tífaldast K fyrir hverja{' '}
                 <strong className="whitespace-nowrap">{printDecimal(decade, 1)} kJ/mól</strong> sem
-                ΔG° lækkar (RT ln 10). Hvarf með ΔG° = −60 kJ/mól hefur K um 10¹⁰.
+                ΔG° lækkar (RT ln 10). Hvarf með ΔG° = −60 kJ/mól hefur K yfir 10¹⁰.
               </p>
             </section>
             {wide && start}
@@ -516,7 +536,7 @@ function Run({
   // the method.
   const said = slip ? SLIP_TEXT[slip] : powerOff ? POWER_OFF : METHOD[problem.kind];
   const answerText = forK
-    ? `${problem.symbol} = ${formatK(answer)}`
+    ? `${problem.symbol} = ${asTyped(answer)}`
     : `ΔG° = ${formatRounded(answer, 1)} kJ/mól`;
   const reason = run.isRight ? '' : run.showAnswer ? `${said} Rétt svar: ${answerText}.` : said;
 
@@ -586,8 +606,8 @@ function Run({
                     exponent={exponent}
                     onMantissaChange={setMantissa}
                     onExponentChange={setExponent}
-                    mantissaPlaceholder="3,2"
-                    exponentPlaceholder="−1"
+                    mantissaPlaceholder={K_EXAMPLE.mantissa}
+                    exponentPlaceholder={K_EXAMPLE.exponent}
                     disabled={run.answered}
                     onSubmit={() => checkRef.current?.click()}
                   />
@@ -606,7 +626,7 @@ function Run({
                       }}
                       enterKeyHint="done"
                       disabled={run.answered}
-                      placeholder="12,5"
+                      placeholder={G_EXAMPLE}
                       aria-label="ΔG° í kJ/mól"
                       className="w-32 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg disabled:bg-warm-100"
                     />
