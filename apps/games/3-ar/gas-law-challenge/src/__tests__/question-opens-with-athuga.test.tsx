@@ -52,7 +52,6 @@ describe('a question opens with Athuga on screen on a small phone', () => {
     });
     scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     // Næsta drops a press within 400 ms of appearing: every read of the clock here is half
     // a second after the last.
     let t = 0;

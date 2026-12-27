@@ -83,8 +83,8 @@ export function getFormula(find: Variable): string {
   const formulas = {
     P: 'P = nRT/V',
     V: 'V = nRT/P',
-    T: 'T = PV/nR',
-    n: 'n = PV/RT',
+    T: 'T = PV/(nR)',
+    n: 'n = PV/(RT)',
   };
   return formulas[find];
 }

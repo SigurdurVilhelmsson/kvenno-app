@@ -1648,7 +1648,7 @@ const BLODRU_TO_UNCERTAINTY = [...BLODRU_TO_YIELD, ...lausnType(BLODRU_YIELD, '8
  */
 const MG_OPEN: ScreenStep[] = [{ css: '[data-menu-card="magnesiumbekkur"]' }, { wait: 400 }];
 const MG_COEFFICIENTS = ['Stuðull Mg', 'Stuðull HCl', 'Stuðull MgCl₂', 'Stuðull H₂'];
-const MG_MOST = 'Magnesíum mest';
+const MG_MOST = 'Mesti massi Mg';
 const MG_LONGEST = 'Lengsti bútur';
 const MG_MOLES = 'Magnesíum í bútnum';
 const MG_MOLAR = '[Mg²⁺]';
@@ -13195,7 +13195,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
@@ -13629,7 +13629,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         // Not the SE (375x548): one question of the six is ten lines long and cannot share
         // that screen with Athuga, and the deck is shuffled, so the check would fail one run
         // in six. Stig 3 below is the same screen and holds the SE: all four of its
@@ -13663,7 +13663,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
       },
@@ -13685,7 +13685,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         verdict: { css: '#gas-law-verdict .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         // The data the answer is worked from sits within a keyboard's height of the field.
-        together: [[{ text: 'Gefnar upplýsingar:' }, { css: '#gas-law-answer' }]],
+        together: [[{ text: 'Gefnar upplýsingar' }, { css: '#gas-law-answer' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
         // Keppnishamur gives one try, so the verdict prints the answer with its worked

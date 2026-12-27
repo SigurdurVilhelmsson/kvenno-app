@@ -267,7 +267,7 @@ describe('Blöðrutilraunin on screen', () => {
     press('Sjá hvað gerist');
     expect(page()).toContain(PREDICTION.seen);
     expect(page()).toContain(PREDICTION.explanation);
-    expect(page()).toContain('Loftið yfir edikinu var í flöskunni fyrir hvarfið');
+    expect(page()).toContain('Loft var í flöskunni fyrir hvarfið');
     press('Áfram');
 
     expect(screen.getByText(`6/${STEPS}`)).toBeTruthy();

@@ -11,10 +11,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import {
   ActionButton,
+  EquationText,
   FeedbackPanel,
+  InfoBox,
   PracticeActions,
   ResultScreen,
   SectionBar,
+  Unbroken,
+  VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
 import {
@@ -32,6 +36,7 @@ import {
 
 import { BLONDUR_PROBLEMS, KANNA, shownAnswer, type BlondurSlip } from '../data/blondur';
 import { kelvin, moleFractions, pressureOf, within } from '../engine/blondur';
+import { OverWater } from './OverWater';
 
 interface Props {
   rootRef?: (el: HTMLDivElement | null) => void;
@@ -42,7 +47,7 @@ interface Props {
 
 const TITLE = 'Gasblöndur og efnahvörf';
 
-/** The Kanna bar's full scale, atm: 1,2 mól in 10,0 L at 25 °C is 2,93 atm. */
+/** The mix's bar, its full scale, atm: 1,2 mól in 10,0 L at 25 °C is 2,93 atm. */
 const BAR_MAX_ATM = 3;
 
 /** The slip a wrong answer matches, if any. */
@@ -50,7 +55,8 @@ export function matchSlip(value: number, slips: readonly BlondurSlip[]): Blondur
   return slips.find((s) => within(value, s.value)) ?? null;
 }
 
-function Kanna() {
+/** Three gases the student mixes, and what each of them does to the pressure. */
+function Mix() {
   const [moles, setMoles] = useState<number[]>(() => KANNA.gases.map((g) => g.start));
   const T = kelvin(KANNA.celsius);
   const fractions = moleFractions(moles);
@@ -59,10 +65,11 @@ function Kanna() {
   return (
     <section
       aria-labelledby="blondur-kanna"
-      className="space-y-3 rounded-xl border border-indigo-200 bg-gradient-to-br from-blue-50 to-purple-50 p-4 phone:p-3"
+      className="space-y-3 rounded-lg border-2 border-warm-300 bg-white p-4 phone:p-3"
     >
-      <h2 id="blondur-kanna" className="text-lg font-bold text-indigo-800">
-        Kannaðu: þrjár lofttegundir í {formatDecimal(KANNA.volume, 1)} L við {KANNA.celsius} °C
+      <h2 id="blondur-kanna" className="text-base font-bold text-warm-800">
+        Blandaðu sjálf/ur: þrjár lofttegundir í {formatDecimal(KANNA.volume, 1)} L flösku við{' '}
+        {KANNA.celsius} °C
       </h2>
       {KANNA.gases.map((g, i) => (
         <div key={g.formula}>
@@ -88,6 +95,7 @@ function Kanna() {
       ))}
       {/* The partial pressures stacked: the bar's length is the total, by Dalton's law. */}
       <div aria-hidden="true">
+        <p className="mb-1 text-sm font-semibold text-warm-800">Heildarþrýstingurinn í flöskunni</p>
         <div className="flex h-6 overflow-hidden rounded-full bg-warm-100">
           {partial.map((p, i) => (
             <div
@@ -107,7 +115,7 @@ function Kanna() {
       <table className="w-full text-left text-sm" aria-live="polite">
         <caption className="sr-only">Mólbrot og hlutþrýstingur hverrar lofttegundar</caption>
         <thead>
-          <tr className="text-indigo-800">
+          <tr className="text-warm-700">
             <th scope="col" className="py-1 pr-2">
               Lofttegund
             </th>
@@ -134,7 +142,7 @@ function Kanna() {
               <td className="py-1">{formatDecimal(partial[i], 2)} atm</td>
             </tr>
           ))}
-          <tr className="border-t border-indigo-200 font-semibold">
+          <tr className="border-t border-warm-300 font-semibold">
             <th scope="row" className="py-1 pr-2">
               Samtals
             </th>
@@ -149,12 +157,22 @@ function Kanna() {
         Bættu argoni við og sjáðu: hlutþrýstingur niturs og súrefnis breytist ekki, en mólbrot
         þeirra minnkar, því heildin vex. Hver lofttegund þrýstir eins og hún væri ein í flöskunni.
       </p>
+      <p className="text-xs text-warm-600">
+        Tölurnar í töflunni eru námundaðar, svo summa þeirra getur vikið frá heildinni í síðasta
+        staf.
+      </p>
     </section>
   );
 }
 
 export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
   const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  // The teaching page is also a look-up from a problem: then its button leads back, not to a start.
+  const [begun, setBegun] = useState(false);
+  const begin = () => {
+    setBegun(true);
+    setPhase('aefa');
+  };
   const run = usePracticeRun(BLONDUR_PROBLEMS.length);
   const problem = BLONDUR_PROBLEMS[Math.min(run.index, BLONDUR_PROBLEMS.length - 1)];
   const wide = useIsWide();
@@ -275,75 +293,73 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
         <main ref={boxRef} className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-6 phone:py-2">
           <SectionBar title={TITLE} onBack={onBack} />
           <div className="space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:space-y-3 phone:p-3">
-            <section
-              aria-labelledby="blondur-dalton"
-              className="space-y-2 rounded-xl bg-blue-50 p-4 phone:p-3"
-            >
-              <h2 id="blondur-dalton" className="text-lg font-bold text-blue-800">
-                Lögmál Daltons
-              </h2>
-              <p className="text-sm text-blue-900">
-                Í gasblöndu þrýstir hver lofttegund eins og hún væri ein í ílátinu, ef þær hvarfast
-                ekki hver við aðra. Þrýstingur einnar lofttegundar í blöndu heitir{' '}
-                <strong>hlutþrýstingur</strong> hennar, og heildarþrýstingurinn er summa þeirra:
-              </p>
-              <p className="text-center font-mono text-blue-900">
-                P(heild) = P<sub>A</sub> + P<sub>B</sub> + P<sub>C</sub> + …
-              </p>
-              <p className="text-sm text-blue-900">
-                Hlutur hverrar lofttegundar ræðst af <strong>mólbroti</strong> hennar, mólum hennar
-                deilt með mólum allrar blöndunnar:
-              </p>
-              <p className="text-center font-mono text-blue-900">
-                X<sub>A</sub> = n<sub>A</sub> / n(heild) <span className="mx-2">og</span> P
-                <sub>A</sub> = X<sub>A</sub> · P(heild)
-              </p>
-            </section>
+            <InfoBox heading="Lögmál Daltons" level={2}>
+              <div className="space-y-2">
+                <p>
+                  Í gasblöndu þrýstir hver lofttegund eins og hún væri ein í ílátinu, ef þær
+                  hvarfast ekki hver við aðra. Þrýstingur einnar lofttegundar í blöndu heitir{' '}
+                  <strong>hlutþrýstingur</strong> hennar. Heildarþrýstingurinn í blöndu af A, B og C
+                  er summa hlutþrýstinganna:
+                </p>
+                <p className="text-center font-mono">P(heild) = P(A) + P(B) + P(C)</p>
+                <p>
+                  <strong>Mólbrot</strong> lofttegundar, X, er mólfjöldi hennar deilt með mólfjölda
+                  allrar blöndunnar. Það segir hve stór hluti heildarþrýstingsins er hennar:
+                </p>
+                <p className="text-center font-mono">
+                  <span className="whitespace-nowrap">X(A) = n(A) / n(heild)</span>
+                  <span className="mx-2 font-sans">og</span>
+                  <span className="whitespace-nowrap">P(A) = X(A) · P(heild)</span>
+                </p>
+              </div>
+            </InfoBox>
 
-            <section
-              aria-labelledby="blondur-vatn"
-              className="space-y-2 rounded-xl bg-cyan-50 p-4 phone:p-3"
-            >
-              <h2 id="blondur-vatn" className="text-lg font-bold text-cyan-800">
-                Gasi safnað yfir vatni
-              </h2>
-              <p className="text-sm text-cyan-900">
-                Gasi sem hvarfast ekki við vatn er oft safnað í flösku á hvolfi í vatnsbaði. Vatn
-                gufar upp, svo flaskan geymir líka vatnsgufu, og þegar vatnsborðið er jafnað er
-                heildarþrýstingurinn loftþrýstingurinn. Gasið eitt hefur því þrýstinginn
-              </p>
-              <p className="text-center font-mono text-cyan-900">P(gas) = P(heild) − P(H₂O)</p>
-              <p className="text-sm text-cyan-900">
-                P(H₂O) er gufunarþrýstingur vatns, sem fer aðeins eftir hitastiginu: 17,5 torr við
-                20 °C, 23,8 torr við 25 °C og 31,8 torr við 30 °C.
-              </p>
-            </section>
+            <Mix />
 
-            <section
-              aria-labelledby="blondur-hlutfoll"
-              className="space-y-2 rounded-xl bg-amber-50 p-4 phone:p-3"
-            >
-              <h2 id="blondur-hlutfoll" className="text-lg font-bold text-amber-800">
-                Lofttegundir í efnahvörfum
-              </h2>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-amber-900">
+            <InfoBox heading="Gasi safnað yfir vatni" level={2}>
+              <div className="grid items-center gap-3 sm:grid-cols-2">
+                <OverWater />
+                <div className="space-y-2">
+                  <p>
+                    Gasi sem hvarfast ekki við vatn er oft safnað í flösku á hvolfi í vatnsbaði.
+                    Vatn gufar upp, svo í flöskunni er líka vatnsgufa. Þegar vatnið stendur jafnhátt
+                    inni í flöskunni og utan hennar er heildarþrýstingurinn í henni jafn
+                    loftþrýstingnum.
+                  </p>
+                  <p>Hlutþrýstingur gassins er það sem eftir er þegar vatnsgufan er dregin frá:</p>
+                  <p className="text-center font-mono">P(gas) = P(heild) − P(H₂O)</p>
+                </div>
+              </div>
+              <p className="mt-2">
+                P(H₂O) er gufunarþrýstingur vatns. Hann fer aðeins eftir hitastiginu:{' '}
+                <Unbroken text="{17,5 torr} við {20 °C}, {23,8 torr} við {25 °C} og {31,8 torr} við {30 °C}." />{' '}
+                Torr er eining fyrir þrýsting: <Unbroken text="{1 atm = 760 torr}." />
+              </p>
+            </InfoBox>
+
+            <InfoBox heading="Lofttegundir í efnahvörfum" level={2}>
+              <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  Við sama hitastig og þrýsting er jafn fjöldi sameinda í jöfnu rúmmáli (Avogadro).
-                  Rúmmál lofttegunda í hvarfi fylgja því stuðlunum: í N₂ + 3 H₂ → 2 NH₃ hvarfast 1 L
-                  af nitri við 3 L af vetni og 2 L af ammoníaki myndast.
+                  Við sama hitastig og þrýsting er jafn fjöldi sameinda í jöfnu rúmmáli (lögmál
+                  Avogadros). Rúmmál lofttegunda í hvarfi fylgja því stuðlunum. Í hvarfinu{' '}
+                  <EquationText equation="N₂(g) + 3H₂(g) → 2NH₃(g)" /> hvarfast{' '}
+                  <Unbroken text="{1 L} af N₂ við {3 L} af H₂ og {2 L} af NH₃ myndast. (g) merkir lofttegund." />
                 </li>
                 <li>
-                  Annars fer leiðin um mólin: frá grömmum í mól, mólhlutfallið úr jöfnunni, og frá
-                  mólum í rúmmál með PV = nRT.
+                  Ef massi er gefinn, eða hitastig eða þrýstingur er ekki sá sami, fer leiðin um
+                  mólin: úr grömmum í mól, mólhlutfallið úr jöfnunni og svo úr mólum í rúmmál með PV
+                  = nRT.
                 </li>
-                <li>T í kelvinum og P í atm, svo einingarnar passi við R = 0,08206.</li>
               </ul>
-            </section>
+            </InfoBox>
 
-            <Kanna />
+            <InfoBox kind="remember" level={2}>
+              Í PV = nRT er T í kelvinum og P í atm, svo einingarnar passi við{' '}
+              <Unbroken text="{R = 0,08206 L·atm/(mól·K)}." />
+            </InfoBox>
 
             <div className="flex">
-              <ActionButton onClick={() => setPhase('aefa')}>Byrja</ActionButton>
+              <ActionButton onClick={begin}>{begun ? 'Áfram' : 'Byrja'}</ActionButton>
             </div>
           </div>
         </main>
@@ -373,15 +389,15 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
   );
 
   const solution = answerShown && (
-    <div className="space-y-2 rounded-lg border border-warm-200 bg-warm-50 p-3 text-warm-800">
-      <h3 className="text-sm font-bold">Lausn:</h3>
-      <ol className="list-decimal space-y-1 pl-5 text-sm">
+    <VerdictDetail>
+      <h3 className="mb-1 font-bold">Útreikningur</h3>
+      <ol className="list-decimal space-y-1 pl-5">
         {problem.steps.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ol>
-      <p className="text-xs text-warm-600">Heimild: {problem.source}.</p>
-    </div>
+      <p className="mt-2 text-xs">Heimild: {problem.source}.</p>
+    </VerdictDetail>
   );
 
   // --- Practice ---

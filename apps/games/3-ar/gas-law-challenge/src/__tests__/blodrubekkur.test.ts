@@ -152,7 +152,12 @@ describe('the run', () => {
   it('writes each item on a line of the Mæliblað', () => {
     const lines = RECORD.map((line) => line.key);
     expect(new Set(lines).size).toBe(lines.length);
-    for (const item of items) expect(lines).toContain(item.line);
+    for (const item of items) {
+      // What is asked about the readings' least certain step is not written down: marking the
+      // line it is about would give the answer away.
+      if (item.id === 'ovissa') expect(item.line).toBeUndefined();
+      else expect(lines).toContain(item.line);
+    }
   });
 
   it('has one right option in each choice, and a typed field for every other item', () => {
@@ -182,7 +187,7 @@ describe('the run', () => {
   });
 
   it('says that the air above the vinegar does not count', () => {
-    expect(items[AT.mol].prompt).toContain('Loftið yfir edikinu var í flöskunni fyrir hvarfið');
+    expect(items[AT.mol].prompt).toContain('Loft var í flöskunni fyrir hvarfið');
   });
 });
 

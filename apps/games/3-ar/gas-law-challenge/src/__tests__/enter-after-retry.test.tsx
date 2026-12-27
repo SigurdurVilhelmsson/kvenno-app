@@ -41,8 +41,6 @@ beforeEach(() => {
   vi.spyOn(performance, 'now').mockImplementation(() => (now += step));
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  // jsdom has no canvas; the particle simulation copes with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 });
 
 afterEach(() => {

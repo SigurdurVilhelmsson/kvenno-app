@@ -32,11 +32,15 @@ export function LabToolRow({ children }: { children: ReactNode }) {
   return <div className="flex items-end justify-center gap-4 phone:gap-2">{children}</div>;
 }
 
-/** A few numbers set beside the field they are needed for, with a line under them where one is given. */
+/**
+ * A few numbers set beside the field they are needed for, with a line under them where one is
+ * given. The caption is never set in capitals: it may hold a formula, and `PV = nRT` or `pH`
+ * would read as something else.
+ */
 export function LabFacts({ caption, rows, note }: FactSheet) {
   return (
     <div data-facts>
-      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-warm-600">{caption}</p>
+      <p className="mb-1 text-xs font-bold text-warm-600">{caption}</p>
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
         {rows.map(([name, value]) => (
           <div key={name} className="contents">
@@ -389,7 +393,8 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
   const recordRows: LabRecordRow[] = config.record.map(({ key, label, value }) => ({
     key,
     label,
-    current: item.line === key,
+    // Marked while the question is about it, not while the group still works at the bench.
+    current: !inLab && item.line === key,
     cells: { skrad: written[key] ? value : null },
   }));
   const record = (

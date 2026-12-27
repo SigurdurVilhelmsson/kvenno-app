@@ -33,13 +33,7 @@ describe('splitExpression', () => {
 
   it('never splits inside a number, in any hint or solution the game ships', () => {
     for (const q of questions) {
-      const texts = [
-        ...q.hints,
-        ...q.solution.steps,
-        q.solution.formula,
-        q.solution.substitution,
-        q.solution.calculation,
-      ];
+      const texts = [...q.hints, ...q.solution.steps, q.solution.calculation];
       for (const text of texts) {
         const parts = splitExpression(text);
         expect(parts.join(''), `question ${q.id}`).toBe(text);

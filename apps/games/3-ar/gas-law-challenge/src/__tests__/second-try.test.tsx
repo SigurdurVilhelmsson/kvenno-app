@@ -55,8 +55,6 @@ beforeEach(() => {
   vi.spyOn(Math, 'random').mockReturnValue(0);
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-  // jsdom has no canvas; the particle simulation copes with a missing context.
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   // Næsta and Reyna aftur drop a press within 400 ms of appearing (the double-tap guard).
   let t = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => (t += 500));
@@ -80,7 +78,7 @@ describe('Æfingahamur', () => {
     expect(verdict()).toContain('Rangt');
     expect(verdict()).toContain('Næstum rétt, en utan vikmarka.');
     expect(verdict()).not.toContain(answerText(level1[0]));
-    expect(screen.queryByText('Skref fyrir skref lausn:')).toBeNull();
+    expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
     settle();
@@ -94,7 +92,7 @@ describe('Æfingahamur', () => {
     expect(verdict()).toContain('Rétt!');
     expect(verdict()).not.toContain('telst ekki með');
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
-    expect(screen.getByText('Skref fyrir skref lausn:')).toBeTruthy();
+    expect(screen.getByText('Lausnin skref fyrir skref')).toBeTruthy();
 
     // Play out the round wrong: 1 right, and the second try did not add a question.
     for (let i = 1; i < level1.length; i++) {
@@ -129,7 +127,7 @@ describe('Æfingahamur', () => {
     answer('888888');
 
     expect(verdict()).toContain(`Rétt svar er ${answerText(first)}`);
-    expect(screen.getByText('Skref fyrir skref lausn:')).toBeTruthy();
+    expect(screen.getByText('Lausnin skref fyrir skref')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
