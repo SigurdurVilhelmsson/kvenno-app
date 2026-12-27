@@ -281,8 +281,7 @@ moves; the row keeps `Athuga` and has no `Reyna aftur`, since nothing was closed
 cannot end wrong, so it ends `Lokið`.
 
 A board the student builds on (the chain of ratios in Einingakeðjan) stays live in the same way.
-`Athuga` runs what is on the board. A chain that reaches the target gets `Rétt!` and `Næsta`, with
-a grey `Prófa aðra leið` beside it that empties the board for the same problem. One that does not
+`Athuga` runs what is on the board. A chain that reaches the target gets `Rétt!` and `Næsta`. One that does not
 gets `Rangt` with the reason, and under it a question on what to repair: its options are checked
 with `Athuga`, a wrong one is told why and asked again with `Reyna aftur`, and a right one has
 `Áfram`, which brings the board back with the repair made. A set of such problems ends `Lokið`.

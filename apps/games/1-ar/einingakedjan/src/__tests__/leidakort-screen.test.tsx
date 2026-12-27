@@ -78,8 +78,8 @@ describe('the map', () => {
     expect(document.activeElement?.textContent).toBe(JOURNEYS[0].heading);
     expect(route()).toEqual(['0-0']);
     expect(line()).toBe(plain(startLine(JOURNEYS[0])));
-    expect(station('0-0').textContent).toContain('Upphaf');
-    expect(station('1-1').textContent).toContain('Endir');
+    expect(station('0-0').textContent).toContain('Byrjun');
+    expect(station('1-1').textContent).toContain('Markið');
     expect(legs('used')).toEqual([]);
     expect(legs('open')).toHaveLength(8);
     expect(onward()).toBeNull();
@@ -88,12 +88,14 @@ describe('the map', () => {
   it('names each ratio as it is walked and writes the amounts on the way', () => {
     to('bensin');
     visit('0-1');
-    expect(line()).toBe('Eðlismassi breytir mL af C₈H₁₈ í g af C₈H₁₈.');
+    expect(line()).toBe('Eðlismassi, 0,692 g/mL, breytir mL af C₈H₁₈ í g af C₈H₁₈.');
     expect(station('0-1').textContent).toContain('692 g');
     // What has not been reached yet shows no amount.
     expect(page()).not.toMatch(/2130|6,06/);
     visit('0-2', '1-2');
-    expect(line()).toBe('Hlutfallið úr jöfnunni breytir mólum af C₈H₁₈ í mól af CO₂.');
+    expect(line()).toBe(
+      'Hlutfallið úr jöfnunni, 16 CO₂ á móti 2 C₈H₁₈, breytir mólum af C₈H₁₈ í mól af CO₂.'
+    );
     expect(onward()).toBeNull();
     visit('1-1');
     expect(station('1-1').textContent).toContain('2130 g');

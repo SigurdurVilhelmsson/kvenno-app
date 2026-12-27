@@ -21,7 +21,7 @@ export const ROWS = ['mL', 'g', 'mól', 'eindir'] as const;
 const MOLE_ROW = ROWS.indexOf('mól');
 
 export interface Station {
-  /** 0 for the substance on the left, 1 for the one on the right. */
+  /** 0 for the substance on the left, where every journey starts, 1 for the one on the right. */
   side: 0 | 1;
   row: number;
 }
@@ -31,6 +31,8 @@ interface Substance {
   /** What its particles are called, and the same in the dative, after `breytir`. */
   particle: string;
   particleDative: string;
+  /** Which side of the equation it is on; the map colours its column by it. */
+  role: 'hvarfefni' | 'myndefni';
 }
 
 const MOLECULES = { particle: 'sameindir', particleDative: 'sameindum' };
@@ -43,6 +45,8 @@ export interface Journey {
   substances: readonly [Substance, Substance];
   from: Station;
   to: Station;
+  /** What each ratio is worth, for the first map, which shows amounts: `side-row`, or `across`. */
+  legValues?: Readonly<Record<string, string>>;
   /** Whether the legs are drawn before they are travelled. */
   legsShown: boolean;
   found: readonly string[];
@@ -76,20 +80,26 @@ const withSubstance = (unit: string, { substances }: Journey, { side }: Station)
 
 /** Where a journey stands before its first step. */
 export const startLine = (journey: Journey) =>
-  `Leiðin byrjar á ${withSubstance(unitDative(journey, journey.from), journey, journey.from)}. Veldu næstu stöð.`;
+  `Leiðin byrjar á ${withSubstance(unitDative(journey, journey.from), journey, journey.from)}. Ýttu á næstu stöð.`;
 
 /** What the student's step came to: the ratio it uses, or why no single ratio makes it. */
 export function stepLine(journey: Journey, from: Station, to: Station): string {
   const leg = legBetween(from, to);
   const start = withSubstance(unitDative(journey, from), journey, from);
   const end = withSubstance(unitAt(journey, to), journey, to);
-  if (leg === 'jafna') return `Hlutfallið úr jöfnunni breytir ${start} í ${end}.`;
-  if (leg) return `${legName(leg)} breytir ${start} í ${end}.`;
+  if (leg) {
+    const value =
+      journey.legValues?.[
+        leg === 'jafna' ? 'across' : `${from.side}-${Math.min(from.row, to.row)}`
+      ];
+    const name = leg === 'jafna' ? 'Hlutfallið úr jöfnunni' : legName(leg);
+    return `${name}${value ? `, {${value}},` : ''} breytir ${start} í ${end}.`;
+  }
   const no = `Ekkert eitt hlutfall breytir ${start} í ${end}.`;
   if (from.side === to.side) return `${no} Það er stöð á milli.`;
   return from.row >= MOLE_ROW && to.row >= MOLE_ROW
     ? `${no} Stuðlarnir bera saman mól og mól eða eindir og eindir.`
-    : `${no} Stuðlarnir í jöfnunni telja mól og eindir, hvorki grömm né millilítra.`;
+    : `${no} Stuðlarnir í jöfnunni telja mól og eindir (atóm eða sameindir), hvorki grömm né millilítra.`;
 }
 
 /**
@@ -119,7 +129,7 @@ export function visit(
 
 const AVOGADRO = 6.022e23;
 const PETROL = { formula: 'C₈H₁₈', density: 0.692, ml: 1000 };
-/** 2 C₈H₁₈ + 25 O₂ → 16 CO₂ + 18 H₂O */
+/** 2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O */
 const CO2_PER_PETROL = 16 / 2;
 
 const petrolGrams = PETROL.ml * PETROL.density;
@@ -147,6 +157,13 @@ const PETROL_AMOUNTS: readonly { station: Station; amount: string }[] = [
   { station: { side: 1, row: 2 }, amount: three(co2Moles) },
   { station: { side: 1, row: 1 }, amount: three(co2Grams) },
 ];
+/** What each of its ratios is worth, by the row above it. CO₂ is a gas, so mL to g is left out. */
+const PETROL_RATIOS: Journey['legValues'] = {
+  '0-0': `${formatDecimal(PETROL.density, 3)} g/mL`,
+  '0-1': `${formatDecimal(molarMassOf(PETROL.formula), 2)} g/mól`,
+  '1-1': `${formatDecimal(molarMassOf('CO₂'), 2)} g/mól`,
+  across: '16 CO₂ á móti 2 C₈H₁₈',
+};
 export const amountAt = (journey: Journey, station: Station): string | null =>
   journey.id === 'bensin'
     ? (PETROL_AMOUNTS.find((entry) => sameStation(entry.station, station))?.amount ?? null)
@@ -154,20 +171,21 @@ export const amountAt = (journey: Journey, station: Station): string | null =>
 
 /* ------------------------------------------------------------------ the journeys */
 
-const ALUMINIUM_EQUATION = '4 Al + 3 O₂ → 2 Al₂O₃';
+const ALUMINIUM_EQUATION = '4Al + 3O₂ → 2Al₂O₃';
 
 export const JOURNEYS: readonly Journey[] = [
   {
     id: 'bensin',
-    equation: '2 C₈H₁₈ + 25 O₂ → 16 CO₂ + 18 H₂O',
+    equation: '2C₈H₁₈ + 25O₂ → 16CO₂ + 18H₂O',
     heading: 'Frá bensíni að koldíoxíði',
-    body: 'Hver reitur er stöð: eining af öðru hvoru efninu. Strik milli stöðva er hlutfall sem breytir annarri í hina. Veldu eina stöð í einu, frá {mL af C₈H₁₈} til {g af CO₂}.',
+    body: 'Hver reitur er stöð: eining af öðru hvoru efninu. Strik milli stöðva er hlutfall sem breytir annarri í hina. Ýttu á eina stöð í einu, frá {mL af C₈H₁₈} til {g af CO₂}.',
     substances: [
-      { formula: 'C₈H₁₈', ...MOLECULES },
-      { formula: 'CO₂', ...MOLECULES },
+      { formula: 'C₈H₁₈', role: 'hvarfefni', ...MOLECULES },
+      { formula: 'CO₂', role: 'myndefni', ...MOLECULES },
     ],
     from: { side: 0, row: 0 },
     to: { side: 1, row: 1 },
+    legValues: PETROL_RATIOS,
     legsShown: true,
     found: [
       'Stysta leiðin er fjögur hlutföll: eðlismassi, mólmassi, hlutfallið úr jöfnunni og aftur mólmassi.',
@@ -178,10 +196,15 @@ export const JOURNEYS: readonly Journey[] = [
     id: 'al',
     equation: ALUMINIUM_EQUATION,
     heading: 'Frá áli að áloxíði',
-    body: 'Nú vantar strikin. Strik birtist þegar þú velur stöð sem eitt hlutfall nær til. Finndu leiðina frá {g af Al} til {g af Al₂O₃}.',
+    body: 'Nú vantar strikin. Strik birtist þegar þú ýtir á stöð sem eitt hlutfall nær til. Áloxíð er úr jónum, svo {Al₂O₃} er formúlueining en ekki sameind. Finndu leiðina frá {g af Al} til {g af Al₂O₃}.',
     substances: [
-      { formula: 'Al', particle: 'atóm', particleDative: 'atómum' },
-      { formula: 'Al₂O₃', particle: 'formúlueiningar', particleDative: 'formúlueiningum' },
+      { formula: 'Al', role: 'hvarfefni', particle: 'atóm', particleDative: 'atómum' },
+      {
+        formula: 'Al₂O₃',
+        role: 'myndefni',
+        particle: 'formúlueiningar',
+        particleDative: 'formúlueiningum',
+      },
     ],
     from: { side: 0, row: 1 },
     to: { side: 1, row: 1 },
@@ -193,12 +216,12 @@ export const JOURNEYS: readonly Journey[] = [
   },
   {
     id: 'metan',
-    equation: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O',
+    equation: 'CH₄ + 2O₂ → CO₂ + 2H₂O',
     heading: 'Frá myndefni að hvarfefni',
     body: 'Metan brann og fjöldi {CO₂}-sameinda er þekktur. Finndu leiðina frá {sameindum af CO₂} til {g af CH₄}.',
     substances: [
-      { formula: 'CO₂', ...MOLECULES },
-      { formula: 'CH₄', ...MOLECULES },
+      { formula: 'CO₂', role: 'myndefni', ...MOLECULES },
+      { formula: 'CH₄', role: 'hvarfefni', ...MOLECULES },
     ],
     from: { side: 0, row: 3 },
     to: { side: 1, row: 1 },
@@ -210,12 +233,12 @@ export const JOURNEYS: readonly Journey[] = [
   },
   {
     id: 'vatn',
-    equation: '2 H₂ + O₂ → 2 H₂O',
+    equation: '2H₂ + O₂ → 2H₂O',
     heading: 'Frá massa að rúmmáli',
     body: 'Vetni brennur og verður að vatni, sem er mælt í mæliglasi. Finndu leiðina frá {g af H₂} til {mL af H₂O}.',
     substances: [
-      { formula: 'H₂', ...MOLECULES },
-      { formula: 'H₂O', ...MOLECULES },
+      { formula: 'H₂', role: 'hvarfefni', ...MOLECULES },
+      { formula: 'H₂O', role: 'myndefni', ...MOLECULES },
     ],
     from: { side: 0, row: 1 },
     to: { side: 1, row: 0 },

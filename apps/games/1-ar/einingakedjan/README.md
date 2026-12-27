@@ -50,8 +50,7 @@ reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
 - **A repair is picked, then checked with `Athuga`.** A wrong one is told why and asked again with
   `Reyna aftur`; its explanation does not name the right repair. A right one has `Áfram`, which
   brings the board back with the repair made.
-- **A chain that works** has `Næsta` (`Sjá niðurstöður` on the last problem) and a grey
-  `Prófa aðra leið`, which empties the board for the same problem.
+- **A chain that works** has `Næsta` (`Sjá niðurstöður` on the last problem).
 - **What left the menu:** the heading `Fjórir áfangar`, the paragraph on what the student will be
   doing and the `Þú lærir` list. The sentence under the header, `Af hverju einingakeðjur?`, the
   Námsleiðin line and the chapter line stay.
@@ -221,8 +220,8 @@ renders as before.
   button that follows. That button ignores a press within 400 ms of appearing (`useArmedAfter`), so a
   double tap cannot skip what the first tap brought up. The correction shows the step that broke the
   chain together with the fixes.
-- **The board is guarded too, once the student comes back to it** (after `Áfram` under a repair,
-  `Prófa aðra leið` or `Næsta`): the pinned bar sits where those buttons were, and without the
+- **The board is guarded too, once the student comes back to it** (after `Áfram` under a repair
+  or `Næsta`): the pinned bar sits where those buttons were, and without the
   guard the second tap of a double tap ran the chain just repaired, unread.
 - **The repair on the smallest phone (375×548):** the verdict that says why the chain failed stays
   on screen with the repairs, and under both `Athuga` ends 20 px below the screen. It fits 360×640
@@ -271,13 +270,29 @@ distractor a wrong turn can take (`mm-CaOH2`, `jafna-BaSO4-BaNO32`), which
 Since 2026-12-22 the three are not in Beita: the two titrations are the set `Keðjur í títrun`,
 opened by its address for year 3, and the gravimetric problem is last in `Keðjur með mólstyrk`.
 
-## Open
+## The clarity review (2026-12-26)
 
-Siggi's call; not built.
+Every screen read with the five questions of `docs/game-ux-standard.md`. The new Icelandic is listed
+in `docs/REVIEW-QUEUE.md` C84.
 
-- **A card cannot state its own precision.** `0,1 mol NaOH = 1 L NaOH(aq)` sits directly above its
-  source line `0,100 M NaOH`, and water's density prints `1 g = 1 mL`, because a JS number carries
-  no trailing zeros — the reason `startLabel` exists. An optional `label` on `EquivalenceSide`,
-  held equal to `value` by a test, would fix it. Cosmetic, since significant figures are not graded.
-- **At 320 px the last problem's `Sjá niðurstöður` breaks mid-word** beside `Prófa aðra leið`
-  (measured 2026-12-22). It is whole at 360 px, the narrowest width the games are held to.
+- **`Prófa aðra leið` is gone.** Each of the fifteen problems has one shortest route in its pool,
+  so the button promised a way that is not there. A test counts the routes.
+- **The answer is rounded to what the measurement can bear**, `8,29 g` from 5,00 g of magnesium
+  where it printed `8,289 g`. The steps above it keep a fourth figure (`formatAnswer`,
+  `answerFigures`), and a line under the answer says so. Each printed step is worked from the number
+  printed above it (`asPrinted`), so the solution can be followed on a calculator; a test does it for
+  every problem, and moved B2 from 4,60 g to 4,50 g.
+- **Kanna says to turn a card over only where that helps.** It said so of every card that cancelled
+  nothing, also the molar mass of another substance, which cancels nothing either way up. The rule
+  the three suggestions lead to stands under `Mundu` once all are tried. On a laptop the words
+  stand beside the chain, so all of it fits one screen.
+- **Flæðiritið colours a column by its role**, blue for a hvarfefni and green for a myndefni, with
+  the word under the formula. It was sky for wherever the route started, so methane's map had the
+  product in the colour the other maps gave the reactant. The first map says what each ratio is
+  worth as it is walked. Its two marks are `Byrjun` and `Markið`, the board's own words.
+- **The bar of the unknown mass is empty until the student has predicted.** A dashed box as long as
+  the track suggested the answer `Meira`.
+- **Wrong:** ethanol does not float on water, it mixes with it; Skilja said it floats.
+  5,00 g of magnesium ribbon is a roll, not a piece.
+- A prefix card says what its prefix means and that it holds for every substance, and the molarity
+  page explains `(aq)`. Coefficients stand right before their formulas.

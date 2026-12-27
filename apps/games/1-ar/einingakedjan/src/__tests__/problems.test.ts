@@ -8,6 +8,8 @@ import { allRatios, ratioById } from '../data/ratios';
 import { solveChain, type ChainSlot } from '../engine/chain';
 import {
   applyRatio,
+  asPrinted,
+  formatAnswer,
   orient,
   signatureMatches,
   type Orientation,
@@ -103,7 +105,7 @@ describe('mass is conserved across every equation used', () => {
   // [equation, reactants as [coefficient, species], products as [coefficient, species]]
   const balances: [string, [number, string][], [number, string][]][] = [
     [
-      '2 Mg + O₂ → 2 MgO',
+      '2Mg + O₂ → 2MgO',
       [
         [2, 'Mg'],
         [1, 'O₂'],
@@ -111,7 +113,7 @@ describe('mass is conserved across every equation used', () => {
       [[2, 'MgO']],
     ],
     [
-      '2 NaHCO₃ → Na₂CO₃ + H₂O + CO₂',
+      '2NaHCO₃ → Na₂CO₃ + H₂O + CO₂',
       [[2, 'NaHCO₃']],
       [
         [1, 'Na₂CO₃'],
@@ -120,7 +122,7 @@ describe('mass is conserved across every equation used', () => {
       ],
     ],
     [
-      'C₂H₅OH + 3 O₂ → 2 CO₂ + 3 H₂O',
+      'C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O',
       [
         [1, 'C₂H₅OH'],
         [3, 'O₂'],
@@ -131,7 +133,7 @@ describe('mass is conserved across every equation used', () => {
       ],
     ],
     [
-      '4 Fe + 3 O₂ → 2 Fe₂O₃',
+      '4Fe + 3O₂ → 2Fe₂O₃',
       [
         [4, 'Fe'],
         [3, 'O₂'],
@@ -139,7 +141,7 @@ describe('mass is conserved across every equation used', () => {
       [[2, 'Fe₂O₃']],
     ],
     [
-      'Pb(NO₃)₂ + 2 KI → PbI₂ + 2 KNO₃',
+      'Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃',
       [
         [1, 'Pb(NO₃)₂'],
         [2, 'KI'],
@@ -179,6 +181,46 @@ describe('every problem is solvable from its own pool', () => {
       // whole "no answer key" design rests on.
       expectRelativelyClose(result.final.value, problem.expectedValue);
     }
+  });
+});
+
+// A solved problem offered "Prófa aðra leið" until 2026-12-26, and there was never another way.
+// A pool with two routes would be welcome; it is then worth offering again.
+describe('every problem has one shortest route in its pool', () => {
+  it.each(problems.map((p) => [p.id, p] as const))('%s', (_id, problem) => {
+    expect(findSolutions(problem, problem.expectedSteps)).toHaveLength(1);
+  });
+});
+
+describe('a worked solution can be followed on a calculator', () => {
+  // As `SolveTrace` prints it: each line from the number on the line above.
+  it.each(problems.map((p) => [p.id, p] as const))('%s', (_id, problem) => {
+    const [chain] = findSolutions(problem, problem.expectedSteps);
+    const { steps, final } = solveChain(problem.start, chain, allRatios, problem.target);
+    const last = steps.reduce(
+      (value, { ratio }) => asPrinted((value * ratio.num.value) / ratio.den.value),
+      problem.start.value
+    );
+    const figures = problem.answerFigures ?? 3;
+    expect(formatAnswer(last, figures)).toBe(formatAnswer(final.value, figures));
+  });
+
+  it('prints as many figures as the starting measurement has, or as the data allow', () => {
+    for (const { id, startLabel, answerFigures = 3 } of problems) {
+      const measured = startLabel.replace(',', '').replace(/^0+/, '').length;
+      expect(measured, id).toBeGreaterThanOrEqual(answerFigures);
+    }
+  });
+});
+
+describe('a written equation', () => {
+  it('has each coefficient right before its formula', () => {
+    const equations = [
+      ...problems.flatMap(({ equation }) => (equation ? [equation] : [])),
+      ...allRatios.flatMap(({ source }) => (source?.includes('→') ? [source] : [])),
+    ];
+    expect(equations.length).toBeGreaterThan(10);
+    for (const equation of equations) expect(equation).not.toMatch(/\d [A-Z(]/);
   });
 });
 

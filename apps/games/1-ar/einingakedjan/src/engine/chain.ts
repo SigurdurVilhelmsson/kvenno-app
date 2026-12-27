@@ -220,7 +220,7 @@ export function correctionPrompt(
     }
 
     return {
-      problem: `Keðjan gengur upp — allar einingar styttust út — en hún endar í ${here}, ekki ${goal}.`,
+      problem: `Einingarnar styttust út í hverju skrefi, en keðjan endar í ${here}, ekki ${goal}.`,
       question: 'Hvað þarf að gera?',
       options: [
         {
@@ -234,7 +234,7 @@ export function correctionPrompt(
           label: 'Snúa síðasta hlutfallinu við',
           correct: false,
           explanation:
-            'Nei. Ef þú snýrð því við hættir það að styttast út — þá stendur eining eftir sem á ekki að vera þar. Vandinn er ekki að hlutfall snúi öfugt.',
+            'Nei. Ef þú snýrð því við hættir það að styttast út. Þá stendur eining eftir sem á ekki að vera þar. Vandinn er ekki að hlutfall snúi öfugt.',
         },
         {
           id: 'remove',
@@ -265,7 +265,7 @@ export function correctionPrompt(
 
     let flipExplanation = `Rétt. Til að ${currentUnit} styttist út þarf sú eining að standa í nefnaranum. Eftir að hlutfallinu er snúið við gerir hún það.`;
     let removeExplanation =
-      'Hlutfallið sjálft er rétt valið — það tengir einmitt þær tvær einingar sem þú þarft.';
+      'Hlutfallið sjálft er rétt valið. Það tengir einmitt þær tvær einingar sem þú þarft.';
     let addStepExplanation =
       'Þú þarft ekkert millistig hér. Hlutfallið sem þú valdir nær beint á milli.';
     if (alreadyThere) {
@@ -283,7 +283,7 @@ export function correctionPrompt(
       problem: `Ekkert styttist út. Þú varst með ${currentUnit}, en ${formatSignature({
         num: [{ unit: ratio.den.unit, species: ratio.den.species }],
         den: [],
-      })} stendur í nefnaranum og á sér enga samsvörun. Útkoman verður ${garbage}, sem er ekki eining sem þýðir neitt.`,
+      })} stendur í nefnaranum og á sér enga samsvörun. Útkoman verður ${garbage}, og sú eining er merkingarlaus.`,
       question: 'Hvað þarf að laga?',
       options: [
         {
@@ -309,7 +309,7 @@ export function correctionPrompt(
   }
 
   return {
-    problem: `Ekkert styttist út. Þú varst með ${currentUnit}, og þetta hlutfall fjallar hvorki um ${currentUnit} í teljara né nefnara — hvorug leiðin gengur. Útkoman verður ${garbage}.`,
+    problem: `Ekkert styttist út. Þú varst með ${currentUnit}, en á þessu hlutfalli er ${currentUnit} hvorki í teljara né nefnara. Útkoman verður ${garbage}.`,
     question: 'Hvað þarf að laga?',
     options: [
       {

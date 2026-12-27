@@ -38,7 +38,10 @@ export const TEACH = {
   checks: [
     { name: 'Einingin:', text: 'Er svarið í þeirri einingu sem spurt var um?' },
     { name: 'Efnið:', text: 'Er svarið um efnið sem spurt var um?' },
-    { name: 'Stærðin:', text: 'Er talan af réttri stærð? Berðu hana saman við eitt mól.' },
+    {
+      name: 'Stærðin:',
+      text: 'Er talan nærri lagi, eða allt of stór eða lítil? Berðu hana saman við massa eins móls eða fjölda einda í móli.',
+    },
   ],
   exampleHeading: 'Dæmi',
   exampleQuestion: 'Hve mörg mól eru í {2,0 g} af {NaCl}?',
@@ -96,7 +99,7 @@ export const STENST_ITEMS: readonly StenstItem[] = [
   {
     id: 'surefni',
     question: 'Hve mörg grömm af {O₂} þarf til að brenna {4,0 g} af {H₂}?',
-    equation: '2 H₂ + O₂ → 2 H₂O',
+    equation: '2H₂ + O₂ → 2H₂O',
     answer: `${formatDecimal(oxygenGrams, 0)} g af O₂`,
     verdict: 'stenst',
     why: `Í {4,0 g} af {H₂} eru um 2 mól og þau þurfa 1 mól af {O₂}, sem vegur ${g('O₂')}. Vetni er svo létt að súrefnið vegur miklu meira.`,
@@ -118,7 +121,7 @@ export const STENST_ITEMS: readonly StenstItem[] = [
   {
     id: 'saltsyra',
     question: 'Hve mörg mól af {HCl} þarf á móti {0,30 mól} af {Al}?',
-    equation: '2 Al + 6 HCl → 2 AlCl₃ + 3 H₂',
+    equation: '2Al + 6HCl → 2AlCl₃ + 3H₂',
     answer: `${formatDecimal(0.3 * (2 / 2), 2)} mól af AlCl₃`,
     verdict: 'efni',
     why: `Spurt var um {HCl} en svarið er um myndefnið {AlCl₃}. Af {HCl} þarf {${formatDecimal(0.3 * (6 / 2), 2)} mól}.`,

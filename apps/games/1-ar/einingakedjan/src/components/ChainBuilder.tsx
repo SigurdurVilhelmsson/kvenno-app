@@ -11,6 +11,7 @@ import {
 
 import {
   ActionButton,
+  EquationText,
   HintButton,
   PinnedActions,
   PracticeActions,
@@ -47,7 +48,7 @@ import {
   type ChainSlot,
   type FixAction,
 } from '../engine/chain';
-import { flip, formatSignature, orient, type Orientation } from '../engine/units';
+import { flip, formatAnswer, formatSignature, orient, type Orientation } from '../engine/units';
 
 /** How long each step of the worked solution stays on screen before the next appears. */
 const STEP_REVEAL_MS = 1200;
@@ -145,6 +146,7 @@ export function ChainBuilder({
   const [done, setDone] = useState(false);
 
   const problem = problems[index];
+  const figures = problem.answerFigures ?? 3;
 
   const pinLayout = usePinLayout();
   const wide = useIsWide();
@@ -376,7 +378,7 @@ export function ChainBuilder({
   const armedFix = useArmedAfter(400, fixChecked);
 
   // The board's own controls are guarded the same way once the student has
-  // left it and come back, by "Áfram" under a repair, "Prófa aðra leið" or
+  // left it and come back, by "Áfram" under a repair or
   // "Næsta". On a portrait phone the pinned bar is at the foot of the screen,
   // where those buttons were, so without this the second tap of a double tap
   // landed on "Athuga" and ran the chain just repaired before it was read. Not
@@ -490,7 +492,7 @@ export function ChainBuilder({
         <UnitText
           text={
             predicted.held
-              ? `Keðjan endar í ${ended}, eins og þú spáðir.`
+              ? `Keðjan endar í ${ended}, eins og þú spáðir${result.status === 'solved' ? '' : ', en það er ekki markið'}.`
               : `Þú spáðir ${predicted.label}, en keðjan endar í ${ended}.`
           }
         />
@@ -523,9 +525,10 @@ export function ChainBuilder({
   const hint = showHint && (
     <p
       ref={hintRef}
-      className="fade-in mt-3 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 phone:mt-2 phone:p-2.5"
+      data-chain-hint
+      className="fade-in mt-3 rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 phone:mt-2 phone:p-2"
     >
-      {problem.hint}
+      <strong>Vísbending:</strong> {problem.hint}
     </p>
   );
 
@@ -533,8 +536,8 @@ export function ChainBuilder({
     <>
       <h3 className="mb-1 font-semibold text-warm-800">Hlutföll í boði</h3>
       <p className="mb-3 text-sm text-warm-600 phone:mb-2">
-        Hvert spjald er staðreynd sem má nota í báðar áttir. Þegar þú setur það í keðjuna velur þú
-        hvorum megin við strikið hvor einingin lendir.
+        Ýttu á spjald til að setja það í keðjuna og snúðu því þar við ef þarf. Ekki þarf að nota öll
+        spjöldin.
       </p>
       {/* On a phone two cards to a row where they fit; a card whose text is
           wider than half the row takes the whole row rather than break a unit
@@ -600,7 +603,7 @@ export function ChainBuilder({
             </div>
             {problem.equation && (
               <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 font-mono text-sm text-amber-900 phone:mt-2 phone:py-1.5">
-                {problem.equation}
+                <EquationText equation={problem.equation} />
               </p>
             )}
           </div>
@@ -656,7 +659,7 @@ export function ChainBuilder({
                 })}
                 empty={
                   <p className="flex items-center text-sm text-warm-500 phone:min-w-0">
-                    Veldu hlutfall úr safninu hér að neðan til að byrja keðjuna.
+                    Ýttu á hlutfall til að byrja keðjuna.
                   </p>
                 }
               />
@@ -788,27 +791,22 @@ export function ChainBuilder({
                 >
                   <VerdictDetail>
                     <p className="text-base">
-                      Svar: <UnitsDisplay quantity={result.final} className="font-bold" />
+                      Svar:{' '}
+                      <UnitsDisplay
+                        quantity={result.final}
+                        valueLabel={formatAnswer(result.final.value, figures)}
+                        className="font-bold"
+                      />
                     </p>
+                    <p>Námundað að {figures === 4 ? 'fjórum' : 'þremur'} markverðum stöfum.</p>
                     <p className="mt-2">
                       <strong>Af hverju skiptir þetta máli?</strong> {problem.why}
                     </p>
                   </VerdictDetail>
                   {predictionLine}
                 </Verdict>
-                {/* "Prófa aðra leið" empties the board for the same problem.
-                    Nothing is counted here, so it costs nothing. */}
-                <div ref={nextRowRef} className="flex gap-3 phone:gap-2">
-                  <button
-                    key="again"
-                    type="button"
-                    onClick={armedMode(resetProblem)}
-                    className={`${GREY} shrink-0`}
-                  >
-                    Prófa aðra leið
-                  </button>
+                <div ref={nextRowRef}>
                   <PracticeActions
-                    className="min-w-0 flex-1"
                     run={{
                       answered: true,
                       canRetry: false,

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import {
   applyRatio,
+  formatAnswer,
   formatNumber,
   formatQuantity,
   formatSignature,
@@ -124,9 +125,26 @@ describe('signatureMatches', () => {
   });
 });
 
+describe('formatAnswer', () => {
+  it('prints the figures asked for, trailing zeros and all', () => {
+    expect(formatAnswer(8.28877, 3)).toBe('8,29');
+    expect(formatAnswer(0.025, 3)).toBe('0,0250');
+    expect(formatAnswer(11.0988, 3)).toBe('11,1');
+    expect(formatAnswer(0.318104, 4)).toBe('0,3181');
+    expect(formatAnswer(1.2386e23, 3)).toBe('1,24 × 10²³');
+  });
+
+  it('keeps the count when a rounding carries over', () => {
+    expect(formatAnswer(9.999, 3)).toBe('10,0');
+    expect(formatAnswer(0.09999, 3)).toBe('0,100');
+  });
+});
+
 describe('formatNumber', () => {
   it('uses an Icelandic decimal comma', () => {
     expect(formatNumber(8.28877)).toBe('8,289');
+    // A half goes up, though 5 × 24,31 is held a hair under 121,55.
+    expect(formatNumber(5 * 24.31)).toBe('121,6');
     expect(formatNumber(0.025)).toBe('0,025');
   });
 
