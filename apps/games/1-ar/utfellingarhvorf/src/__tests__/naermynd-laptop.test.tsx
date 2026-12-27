@@ -87,16 +87,20 @@ describe('Útfellingarhvörf Nærmynd on a laptop', () => {
     const marked = [...scene(container)!.querySelectorAll('table tr')]
       .filter((tr) => tr.querySelector('svg'))
       .map((tr) => tr.querySelector('th')!.textContent);
-    expect(marked).toEqual([
-      'Pb²⁺(aq)',
-      'I⁻(aq)',
-      'K⁺(aq), meðjón',
-      'NO₃⁻(aq), meðjón',
-      'PbI₂(s), botnfall',
-    ]);
+    expect(marked).toEqual(['Pb²⁺(aq)', 'I⁻(aq)', 'K⁺(aq)', 'NO₃⁻(aq)', 'PbI₂(s), botnfall']);
     // The table is the key: no second list names the particles.
     expect(scene(container)!.querySelector('ul')).toBeNull();
     expect(scene(container)!.textContent).toContain('stendur fyrir 0,50 mmól');
+  });
+
+  it('calls K⁺ and NO₃⁻ meðjónir from the scene that says what the word means', () => {
+    const { container, ui } = scenes();
+    const table = () => scene(container)!.querySelector('table')!.textContent!;
+    const explained = STEPS.findIndex((step) => step.title === 'Meðjónirnar');
+    STEPS.forEach((step, i) => {
+      fireEvent.click(ui.getByRole('button', { name: `${i + 1}. ${step.title}` }));
+      expect(table().match(/meðjón/g)?.length ?? 0, step.title).toBe(i < explained ? 0 : 2);
+    });
   });
 
   it('says the amounts a narrow window says, scene by scene', () => {

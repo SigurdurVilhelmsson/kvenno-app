@@ -195,7 +195,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
     question: 'Hvað gerist þegar þeim er hellt saman?',
     options: CLOUDY_OR_CLEAR,
     outcome: cloudyOrClear(ekkert),
-    explanation: `Nýju pörin eru ${ekkertNew.map((p) => p.salt.formula).join(' og ')}, og hvorugt myndaði fast efni í glösunum á undan. Jónirnar fjórar eru því áfram hver fyrir sig í lausninni.`,
+    explanation: `Ef jónirnar pöruðust á nýjan hátt yrðu til ${ekkertNew.map((p) => p.salt.formula).join(' og ')}. Bæði voru uppleyst í glösunum á undan, svo ekkert botnfall myndast. Jónirnar fjórar eru áfram hver fyrir sig í lausninni.`,
   },
   {
     id: 'bly',

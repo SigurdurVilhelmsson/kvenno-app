@@ -58,7 +58,7 @@ const PHASES: {
     number: '2',
     name: 'Skilja',
     description:
-      'Skrifaðu leysnireglurnar eftir glösunum og sjáðu þrjár jöfnur um sama efnahvarfið.',
+      'Finndu leysnireglurnar út frá glösunum og sjáðu þrjár jöfnur um sama efnahvarfið.',
     tone: 2,
     icon: '💡',
   },
@@ -66,7 +66,7 @@ const PHASES: {
     id: 'aefa',
     number: '3',
     name: 'Æfa',
-    description: 'Auðleyst eða ekki — og hvaða regla ræður því.',
+    description: 'Er efnið auðleyst eða torleyst, og hvaða regla ræður því?',
     tone: 3,
     icon: '✏️',
   },
@@ -176,7 +176,8 @@ function App() {
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-lg text-warm-600 phone:sr-only">
-              Tvær tærar lausnir, eitt skýjað glas — og jafnan sem segir hvað raunverulega gerðist
+              Hvenær myndast fast efni þegar tveimur tærum lausnum er hellt saman, og hvernig er því
+              lýst með jöfnu?
             </p>
 
             <div className="space-y-4 phone:space-y-3">
@@ -185,7 +186,7 @@ function App() {
               <MenuCard
                 tone="naermynd"
                 title="Nærmynd"
-                subtitle="Sjáðu blýnítrat og kalíumjoðíð jón fyrir jón: gult botnfall myndast og meðjónirnar standa í stað."
+                subtitle="Sjáðu blý(II)nítrat og kalíumjoðíð jón fyrir jón: sumar jónirnar mynda gult botnfall, hinar eru áfram í vatninu."
                 data-phase-card="naermynd"
                 onClick={() => setScreen('naermynd')}
               />
@@ -231,10 +232,10 @@ function App() {
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju útfellingarhvörf?</h2>
               <p className="text-sm text-amber-700">
-                Svona eru þungmálmar teknir úr skólpi, svona myndast kalkið í hraðsuðukatlinum, og
-                svona er klóríð mælt í drykkjarvatni. Þetta er líka fyrsta efnahvarfið sem þú
-                skrifar á þrjá mismunandi vegu — og sá þriðji, nettójónajafnan, er sá sem
-                efnafræðingar nota, því hann sleppir öllu sem skiptir ekki máli.
+                Útfellingarhvarf er efnahvarf þar sem fast efni, botnfall, myndast úr tveimur
+                lausnum. Svona eru þungmálmar teknir úr skólpi og svona er klóríð mælt í
+                drykkjarvatni. Hér lærir þú að sjá fyrir hvenær botnfall myndast og að skrifa
+                nettójónajöfnuna, sem sýnir aðeins þær jónir sem breytast.
               </p>
             </div>
 

@@ -5295,7 +5295,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'Nei, ekkert gerist'] }],
+        answer: [{ clickRole: ['radio', 'Nei, ekkert botnfall myndast'] }],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {

@@ -91,7 +91,7 @@ const inTableOrder = (a: Ion, b: Ion) => POSITION.get(a.formula)! - POSITION.get
  * What the salts of each anion are called, in the plural, as the book's table
  * writes them. A test holds every word to the table's own text.
  */
-const SALTS_OF: Record<string, string> = {
+export const SALTS_OF: Record<string, string> = {
   'NO₃⁻': 'nítröt',
   'Cl⁻': 'klóríð',
   'Br⁻': 'brómíð',
@@ -239,8 +239,12 @@ export function ruleSentence(
 ): string {
   const word = built.soluble === null ? '___' : built.soluble ? WORD.soluble : WORD.insoluble;
   const named = family.partners.map((p) => p.formula).filter((f) => built.exceptions.includes(f));
-  const tail = named.length > 0 ? `Nema með ${listed(named)}.` : 'Engar undantekningar.';
-  return `${family.subject} eru ${word}. ${tail}`;
+  const start = `${family.subject} eru ${word}.`;
+  if (named.length > 0) {
+    return `${start} ${named.length === 1 ? 'Undantekning' : 'Undantekningar'}: ${listed(named)}.`;
+  }
+  // With nothing chosen yet, the student has not said that there are no exceptions.
+  return built.soluble === null ? start : `${start} Engar undantekningar.`;
 }
 
 /**

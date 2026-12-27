@@ -49,6 +49,11 @@ export const NITRATE_START = LEAD_START * LEAD_SALT.anionCount;
 export const IODIDE_EQUIVALENCE = LEAD_START * IODIDE_PER_PRECIPITATE;
 /** The slider goes one portion past the point where the lead runs out. */
 export const IODIDE_MAX = IODIDE_EQUIVALENCE + 1;
+/**
+ * Where the slider stands when its scene opens. A whole mmól, as each of its steps is: at 2,5 mmól
+ * both the lead left and the lead fallen out are half a particle over, and both round up.
+ */
+export const IODIDE_FREE_START = 2;
 /** Particles drawn per mmól. Two gives five Pb²⁺ and ten NO₃⁻ at the start. */
 export const PER_MMOL = 2;
 

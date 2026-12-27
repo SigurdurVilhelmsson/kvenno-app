@@ -10,7 +10,8 @@ import {
 } from '@shared/components';
 import { shuffleArray, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
-import { SCENARIOS } from '../data/problems';
+import { Leysnireglur } from './Leysnireglur';
+import { SCENARIOS, type Scenario } from '../data/problems';
 import { renderEquation, type Reaction, type Term } from '../engine/precipitation';
 
 /**
@@ -49,9 +50,9 @@ import { renderEquation, type Reaction, type Term } from '../engine/precipitatio
  *     ends the scenario either way.
  *
  * Levels are not gated, so Beita can be opened first. It therefore opens on a
- * short teaching page (teach before test): the four steps of the method, which
- * the menu's "Lykilskref" box said until the menu took the platform's one
- * shape.
+ * short teaching page (teach before test): the three questions of a scenario, in
+ * the words the scenario asks them in, each with the way to its answer. The
+ * book's rules stand closed under every scenario (`Leysnireglur.tsx`).
  */
 
 interface Props {
@@ -73,12 +74,18 @@ const RUN = [...SCENARIOS].sort((a, b) => {
 const QUESTION: Record<Step, string> = {
   predict: 'Myndast botnfall?',
   identify: 'Hvort efnið fellur út?',
-  build: 'Byggðu nettójónajöfnuna.',
+  build: 'Hver er nettójónajafnan?',
 };
+
+/**
+ * The largest coefficient a stepper reaches. At a limit its button is `aria-disabled`, not
+ * `disabled`: a button that disables itself under a finger drops the focus.
+ */
+const MOST = 6;
 
 const PREDICT_OPTIONS = [
   { id: 'ja', label: 'Já, botnfall myndast' },
-  { id: 'nei', label: 'Nei, ekkert gerist' },
+  { id: 'nei', label: 'Nei, ekkert botnfall myndast' },
 ];
 
 const ORANGE =
@@ -98,7 +105,11 @@ function insolubleBecause(reaction: Reaction): string {
 
 /** Why nothing happens: both products dissolve. */
 const nothingBecause = (reaction: Reaction) =>
-  `Bæði möguleg efni — ${reaction.products.map((p) => p.formula).join(' og ')} — eru auðleyst, svo allar fjórar jónirnar eru meðjónir og engin nettójónajafna er til.`;
+  `Nýju efnin tvö, ${reaction.products.map((p) => p.formula).join(' og ')}, eru bæði auðleyst, svo jónirnar fjórar eru allar meðjónir og engin nettójónajafna er til.`;
+
+/** The sentence of a glass where nothing happens may say no more than the verdict: both dissolve. */
+const repeatsVerdict = ({ context, reaction }: Scenario) =>
+  !reaction.formsPrecipitate && reaction.products.every((p) => context.includes(p.formula));
 
 /**
  * What kind of slip a wrong equation is, without giving the equation: a
@@ -262,7 +273,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   };
 
   const bump = (species: string, delta: number) =>
-    setPicks({ ...picks, [species]: Math.max(0, Math.min(6, (picks[species] ?? 0) + delta)) });
+    setPicks({ ...picks, [species]: Math.max(0, Math.min(MOST, (picks[species] ?? 0) + delta)) });
 
   if (showIntro) {
     return (
@@ -271,22 +282,22 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
           <h2 className="mb-2 text-lg font-bold text-warm-800">Spáðu fyrir um hvarfið</h2>
           <p className="text-sm text-warm-700">
-            Í hverju dæmi er tveimur lausnum hellt saman. Þú spáir í þremur skrefum: myndast
-            botnfall, hvort efnið fellur út og hver nettójónajafnan er.
+            Í hverju dæmi er tveimur lausnum hellt saman og þú svarar allt að þremur spurningum.
           </p>
-          <h3 className="mb-2 mt-4 font-semibold text-warm-700">Lykilskref</h3>
-          <ol className="space-y-2 text-sm text-warm-700">
+          <ol className="mt-3 space-y-3 text-sm text-warm-700 phone:space-y-2">
             <li>
-              <strong>1.</strong> Skrifaðu allar jónirnar sem eru í glasinu
+              <strong className="block text-warm-800">1. {QUESTION.predict}</strong>
+              Skoðaðu jónirnar fjórar og paraðu þær á hinn veginn. Botnfall myndast ef annað nýja
+              efnið er torleyst samkvæmt leysnireglunum.
             </li>
             <li>
-              <strong>2.</strong> Paraðu þær á hinn veginn — gæti eitthvert parið verið torleyst?
+              <strong className="block text-warm-800">2. {QUESTION.identify}</strong>
+              Torleysta efnið er botnfallið.
             </li>
             <li>
-              <strong>3.</strong> Leysnireglurnar svara því
-            </li>
-            <li>
-              <strong>4.</strong> Styttu út það sem er eins beggja vegna
+              <strong className="block text-warm-800">3. {QUESTION.build}</strong>
+              Hún sýnir aðeins jónirnar sem mynda botnfallið. Hinar eru meðjónir: þær eru eins
+              beggja vegna örvarinnar og styttast út.
             </li>
           </ol>
         </div>
@@ -363,8 +374,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     step === 'build' ? (
       <div ref={controlRef} tabIndex={-1} className="outline-none">
         <p className="mb-4 text-sm text-warm-600 phone:mb-2">
-          Veldu jónirnar sem taka raunverulega þátt og settu réttan stuðul á hverja. Meðjónirnar
-          skilurðu eftir á núlli.
+          Settu réttan stuðul á jónirnar sem mynda botnfallið. Hafðu meðjónirnar á núlli.
         </p>
 
         {/* On a phone two ions to a row, so the four rows are two; on a
@@ -381,8 +391,9 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
                   type="button"
                   aria-label={`Fækka ${species}`}
                   disabled={buildAnswered}
+                  aria-disabled={!picks[species]}
                   onClick={armed(() => bump(species, -1))}
-                  className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
+                  className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
                 >
                   −
                 </button>
@@ -391,8 +402,9 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
                   type="button"
                   aria-label={`Fjölga ${species}`}
                   disabled={buildAnswered}
+                  aria-disabled={picks[species] === MOST}
                   onClick={armed(() => bump(species, 1))}
-                  className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
+                  className="game-btn h-8 w-8 rounded border border-warm-300 text-warm-700 hover:bg-warm-100 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 pointer-coarse:h-11 pointer-coarse:w-11"
                 >
                   +
                 </button>
@@ -454,7 +466,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           feedback={{ isCorrect: gate === null && isRight, explanation: explanation() }}
           config={{ showExplanation: true }}
         />
-        {ended && (
+        {ended && (reaction.formsPrecipitate || !repeatsVerdict(scenario)) && (
           <div
             className={`space-y-1 rounded-lg border border-warm-200 bg-warm-50 text-sm text-warm-700 phone:p-2 ${wide ? 'p-2' : 'p-3'}`}
           >
@@ -464,7 +476,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
             {reaction.formsPrecipitate && (
               <p>Meðjónir: {reaction.spectators.map((s) => s.formula).join(', ')}</p>
             )}
-            <p>{scenario.context}</p>
+            {!repeatsVerdict(scenario) && <p>{scenario.context}</p>}
           </div>
         )}
       </div>
@@ -511,6 +523,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           actions={actions}
         />
       </div>
+      <Leysnireglur className="mt-4 phone:mt-3" />
     </div>
   );
 }

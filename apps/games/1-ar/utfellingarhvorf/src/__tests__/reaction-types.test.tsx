@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clockPastNextGuard } from './next-guard-clock';
 import { ReactionTypesScreen } from '../components/ReactionTypesScreen';
 import {
+  COMBUSTION_TOO,
   REACTION_ITEMS,
   TYPE_LABEL,
   TYPE_ORDER,
@@ -112,6 +113,24 @@ describe('the practice', () => {
     const group = ui.getByRole('radiogroup', { name: 'Hvers konar hvarf?' });
     expect(document.activeElement).toBe(group);
     expect(group.querySelector('[aria-checked="true"]')).toBeNull();
+    unmount();
+  });
+
+  it('tells a student who calls a combustion redox that it is that too, and not which kind it is', () => {
+    const { container, ui, unmount } = mount();
+    expect(container.textContent).toContain(COMBUSTION_TOO);
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    for (const item of REACTION_ITEMS) {
+      if (item.type === 'bruni') {
+        pick(container, 'redox');
+        expect(panel(container)).toContain('Þetta er líka redox-hvarf');
+        expect(panel(container)).not.toContain('Sést það hér?');
+        expect(panel(container)).not.toContain(TYPE_LABEL.bruni);
+        break;
+      }
+      pick(container, item.type);
+      leave(container);
+    }
     unmount();
   });
 

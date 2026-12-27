@@ -70,7 +70,7 @@ describe('the scenario set teaches rather than just works', () => {
     // has to say `flokki`.
     const context = SCENARIOS.find((s) => s.id === 'srcl2-na2so4')!.context;
     expect(context).toMatch(/í sama flokki og baríum/);
-    expect(context).not.toMatch(/lotu/);
+    expect(context).not.toMatch(/lotu(?!kerf)/);
   });
 
   it('has sewage works add iron, not remove it', () => {
@@ -85,6 +85,15 @@ describe('the scenario set teaches rather than just works', () => {
   it('every scenario names where a student meets it', () => {
     for (const s of SCENARIOS) {
       expect(s.context.length, `${s.id} has no context`).toBeGreaterThan(40);
+    }
+  });
+
+  it('says it in words Kanna can use, and without pointing at the screen', () => {
+    // Kanna prints a glass's sentence before Skilja has named a rule, a meðjón or an equation.
+    for (const s of SCENARIOS) {
+      expect(s.context, s.id).not.toMatch(
+        /meðjón|jónajafna|jónajöfnu|leyst\b|regl[au]|undantekning|hér að|Gildran|leiknum|—/
+      );
     }
   });
 

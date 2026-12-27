@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { clockPastNextGuard } from './next-guard-clock';
 import { AefaScreen } from '../components/AefaScreen';
-import { SOLUBILITY_RULES, type SolubilityRule } from '../data/ions';
+import { SOLUBILITY_RULES, optionText, type SolubilityRule } from '../data/ions';
 import { DRILL_ITEMS } from '../data/problems';
 import { decidingRules, type Salt } from '../engine/precipitation';
 
@@ -126,7 +126,7 @@ describe('Æfa grades every rule that settles the compound as right', () => {
       fireEvent.click(
         ui.getByRole('radio', { name: item.verdict.soluble ? 'Auðleyst' : 'Torleyst' })
       );
-      fireEvent.click(ui.getByRole('radio', { name: rule.text }));
+      fireEvent.click(ui.getByRole('radio', { name: optionText(rule) }));
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
       expect(
         container.querySelector('.feedback-panel')!.textContent,

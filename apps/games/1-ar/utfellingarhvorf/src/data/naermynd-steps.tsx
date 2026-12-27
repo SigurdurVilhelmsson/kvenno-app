@@ -59,18 +59,16 @@ const dissociation = (salt: typeof LEAD_SALT): Equation => ({
 const FIRST = 1;
 const MIDDLE = 3;
 
-const AT_END = amountsAt(IODIDE_EQUIVALENCE);
-
 /**
  * The one prediction the Nærmynd opens on, before its first scene: what the liquid over the
  * precipitate holds once all the lead has fallen out. It is asked every time the section opens
  * and is never counted. The slip it is after: that a reaction which gives a solid leaves water.
  */
 export const PREDICTION = {
-  setup: `Kalíumjoðíðlausn, ${IODIDE_SALT.formula}(aq), er hellt út í ${d(
+  setup: `Kalíumjoðíðlausn (${IODIDE_SALT.formula}) er hellt út í ${d(
     LEAD_VOLUME_ML,
     1
-  )} mL af blýnítratlausn, ${LEAD_SALT.formula}(aq), þar til allt blýið hefur fallið út sem gult botnfall, ${PRECIPITATE_FORMULA}(s).`,
+  )} mL af blý(II)nítratlausn (${LEAD_SALT.formula}) þar til allt blýið hefur fallið út sem gult botnfall, ${PRECIPITATE_FORMULA}.`,
   question: 'Hvað er þá í vökvanum ofan á botnfallinu, auk vatnsins?',
   options: [
     { id: 'vatn', label: 'Ekkert annað: þetta er hreint vatn' },
@@ -86,9 +84,7 @@ export const PREDICTION = {
   outcome: 'medjonir',
   /** mmól of I⁻ the outcome draws: just enough for all the lead. */
   iodide: IODIDE_EQUIVALENCE,
-  explanation: `Í vökvanum eru ${mmol(AT_END.K)} af ${IODIDE_SALT.cation.formula} og ${mmol(
-    AT_END.NO3
-  )} af ${LEAD_SALT.anion.formula}. Þær jónir tóku engan þátt í hvarfinu, svo vökvinn er lausn af kalíumnítrati, ${DISSOLVED_PRODUCT.formula}(aq), en ekki hreint vatn. Blýjónirnar og joðíðjónirnar eru bundnar í botnfallinu.`,
+  explanation: `Í vökvanum eru kalíumjónir (${IODIDE_SALT.cation.formula}) og nítratjónir (${LEAD_SALT.anion.formula}). Þær jónir tóku engan þátt í hvarfinu, svo vökvinn er lausn af kalíumnítrati, ${DISSOLVED_PRODUCT.formula}, en ekki hreint vatn. Blýjónirnar og joðíðjónirnar eru bundnar í botnfallinu.`,
 };
 
 export const STEPS: Step[] = [
@@ -99,13 +95,18 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í bikarnum eru {d(LEAD_VOLUME_ML, 1)} mL af {d(LEAD_CONCENTRATION_M, 3)} M blýnítratlausn:{' '}
-          {mmol(LEAD_START)} af Pb²⁺ og {mmol(NITRATE_START)} af NO₃⁻, tvær nítratjónir á hverja
-          blýjón. Lausnin er tær, því jónirnar eru lausar hver frá annarri í vatninu.
+          Í bikarnum eru {d(LEAD_VOLUME_ML, 1)} mL af {d(LEAD_CONCENTRATION_M, 3)} M
+          blý(II)nítratlausn: {mmol(LEAD_START)} af Pb²⁺ og {mmol(NITRATE_START)} af NO₃⁻, tvær
+          nítratjónir á hverja blýjón. Lausnin er tær, því jónirnar eru lausar hver frá annarri í
+          vatninu.
         </p>
         <p>
-          Í hinni flöskunni er {d(IODIDE_CONCENTRATION_M, 3)} M kalíumjoðíðlausn, líka tær. Hún er
-          sundruð í K⁺ og I⁻ á sama hátt.
+          Lausnin sem bætt verður út í er {d(IODIDE_CONCENTRATION_M, 3)} M kalíumjoðíðlausn, líka
+          tær. Í henni er saltið sundrað í K⁺ og I⁻ á sama hátt.
+        </p>
+        <p className="text-sm text-warm-600">
+          M þýðir mól í hverjum lítra af lausn og mmól er þúsundasti hluti úr móli. Í jöfnunum þýðir
+          (aq) uppleyst í vatni og (s) fast efni.
         </p>
       </>
     ),
@@ -144,8 +145,8 @@ export const STEPS: Step[] = [
         </p>
         <p>
           K⁺ og NO₃⁻ eru <strong>meðjónir</strong>: þær eru í lausninni fyrir og eftir en taka ekki
-          þátt í hvarfinu, svo þær eru dregnar daufar hér. Þær eru strikaðar út úr
-          heildarjónajöfnunni, og eftir stendur nettójónajafnan: ein Pb²⁺ og{' '}
+          þátt í hvarfinu, svo þær eru dregnar daufar hér. Þær styttast út úr heildarjónajöfnunni,
+          þar sem þær eru yfirstrikaðar, og eftir stendur nettójónajafnan: ein Pb²⁺ og{' '}
           {IODIDE_PER_PRECIPITATE} I⁻ verða að einni einingu af {PRECIPITATE_FORMULA}.
         </p>
       </>
@@ -160,7 +161,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Eftir {d(amountsAt(IODIDE_EQUIVALENCE).addedMl, 1)} mL af kalíumjoðíðlausn,{' '}
-          {mmol(IODIDE_EQUIVALENCE)} af I⁻, er engin blýjón eftir. Allar {mmol(LEAD_START)} hafa
+          {mmol(IODIDE_EQUIVALENCE)} af I⁻, er engin blýjón eftir. Öll {mmol(LEAD_START)} hafa
           fallið út sem {d(precipitateMass(IODIDE_EQUIVALENCE))} g af {PRECIPITATE_FORMULA}.
         </p>
         <p>

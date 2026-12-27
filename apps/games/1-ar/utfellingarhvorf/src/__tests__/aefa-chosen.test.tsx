@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { AefaScreen } from '../components/AefaScreen';
-import { SOLUBILITY_RULES } from '../data/ions';
+import { SOLUBILITY_RULES, optionText } from '../data/ions';
 
 /**
  * Year-1 audit, Phase 0 item 6 (2026-11-15). Æfa is select-then-check, and
@@ -29,7 +29,7 @@ describe('Æfa marks the chosen answers for a screen reader', () => {
       'true',
     ]);
 
-    const rules = SOLUBILITY_RULES.map((r) => screen.getByRole('radio', { name: r.text }));
+    const rules = SOLUBILITY_RULES.map((r) => screen.getByRole('radio', { name: optionText(r) }));
     expect(rules.every((b) => b.getAttribute('aria-checked') === 'false')).toBe(true);
     fireEvent.click(rules[1]);
     expect(rules.map((b) => b.getAttribute('aria-checked'))).toEqual(
@@ -43,7 +43,7 @@ describe('Æfa marks the chosen answers for a screen reader', () => {
     expect(check().disabled).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: 'Auðleyst' }));
     expect(check().disabled).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: SOLUBILITY_RULES[0].text }));
+    fireEvent.click(screen.getByRole('radio', { name: optionText(SOLUBILITY_RULES[0]) }));
     expect(check().disabled).toBe(false);
   });
 });
