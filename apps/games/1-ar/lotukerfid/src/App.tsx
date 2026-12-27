@@ -72,14 +72,14 @@ const LEVELS: {
     mode: 'level2',
     icon: '📊',
     title: 'Stig 2: Flokkar og lotubundnir eiginleikar',
-    description: 'Flokka frumefni og skilja mynstur lotukerfisins',
+    description: 'Flokkaðu frumefni og sjáðu hvaða eiginleikar fylgja lotum og flokkum',
   },
   {
     level: 3,
     mode: 'level3',
     icon: '⚛️',
     title: 'Stig 3: Atómbygging',
-    description: 'Róteindir, nifteindir og rafeindir frumefna',
+    description: 'Finndu fjölda róteinda, nifteinda og rafeinda í atómum og jónum',
   },
 ];
 
@@ -270,9 +270,9 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju lotukerfið?</h2>
           <p className="text-sm text-amber-700">
-            Lotukerfið raðar frumefnum eftir eiginleikum — þannig getum við spáð fyrir um hegðun
-            óþekktra efna. Efnafræðingar notuðu lotukerfið til að spá fyrir um frumefni sem höfðu
-            ekki enn verið uppgötvuð.
+            Frumefnunum er raðað eftir sætistölu, og þá lenda þau sem haga sér líkt í sama dálki. Úr
+            sæti frumefnis má því lesa margt um eiginleika þess. Efnafræðingar gátu jafnvel lýst
+            frumefnum sem enginn hafði fundið, út frá eyðum í töflunni.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

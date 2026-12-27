@@ -168,10 +168,18 @@ describe('Stig 3 grader', () => {
 describe('Stig 3 templates', () => {
   const questions = Array.from({ length: 300 }, () => generateQuestions()).flat();
 
-  it('covers every element in the pool', () => {
-    const pool = ELEMENTS.filter((e) => e.period <= 4);
+  it('covers every element in the pool but the one the teaching page works through', () => {
+    const pool = ELEMENTS.filter((e) => e.period <= 4 && e.symbol !== 'C').map((e) => e.symbol);
     const seen = new Set(questions.map((q) => q.element.symbol));
-    expect(seen.size).toBe(pool.length);
+    expect([...seen].sort()).toEqual(pool.sort());
+  });
+
+  it('never asks what the teaching page has answered', () => {
+    for (const q of questions) {
+      expect(q.element.symbol, q.text).not.toBe('C');
+      if (q.ion) expect(['Na', 'O'], q.text).not.toContain(q.element.symbol);
+      if (q.sample) expect(q.element.symbol, q.text).not.toBe('B');
+    }
   });
 
   it('never puts a nominative name after `Sætistala`, nor `það` for an element', () => {

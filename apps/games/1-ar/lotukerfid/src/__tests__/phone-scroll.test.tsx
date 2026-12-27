@@ -238,15 +238,15 @@ describe('the table', () => {
     const { view } = table();
     const button = view.getByRole('button', { name: 'Tegundir frumefna' });
     expect(button.getAttribute('aria-expanded')).toBe('false');
-    expect(view.getByText('Al — Alkalímálmar').closest('[hidden]')).not.toBeNull();
+    expect(view.getByText('Alkalímálmar').closest('[hidden]')).not.toBeNull();
     fireEvent.click(button);
-    expect(view.getByText('Al — Alkalímálmar').closest('[hidden]')).toBeNull();
+    expect(view.getByText('Alkalímálmar').closest('[hidden]')).toBeNull();
 
     cleanup();
     layout = 'laptop';
     const desk = render(<PeriodicTable />);
     expect(desk.queryByRole('button', { name: 'Tegundir frumefna' })).toBeNull();
-    expect(desk.getByText('Al — Alkalímálmar').closest('[hidden]')).toBeNull();
+    expect(desk.getByText('Alkalímálmar').closest('[hidden]')).toBeNull();
   });
 });
 

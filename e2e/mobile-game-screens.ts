@@ -3706,16 +3706,27 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Stig 2 — leikur',
-      steps: [LOTU_STIG_2, LOTU_BYRJA, { wait: 300 }],
+      // Past the first question, to the one that puts three elements in order: the tallest kind.
+      steps: [
+        LOTU_STIG_2,
+        LOTU_BYRJA,
+        { wait: 300 },
+        ...LOTU_PICK_2,
+        { wait: 450 },
+        LOTU_ATHUGA,
+        { wait: 450 },
+        { clickRole: ['button', 'Næsta'] },
+        { wait: 450 },
+      ],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'H < Fe < Na'] }],
+        answer: [{ clickRole: ['radio', 'Be < Ga < Mn'] }],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            { clickRole: ['radio', 'H < Na < Fe'] },
+            { clickRole: ['radio', 'Be < Mn < Ga'] },
             { wait: 450 },
             LOTU_ATHUGA,
             { wait: 450 },

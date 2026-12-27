@@ -124,7 +124,11 @@ function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number)
     setHint(false);
   };
 
-  const explanation = run.isRight ? workedText(order) : run.showAnswer ? answerText(order) : said;
+  const explanation = run.isRight
+    ? workedText(order)
+    : run.showAnswer
+      ? answerText(order, atom)
+      : said;
 
   return (
     <>
@@ -178,8 +182,11 @@ function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number)
                   className="rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900 phone:p-2"
                   data-order-hint
                 >
-                  {HINT.map((line) => (
-                    <p key={line}>{line}</p>
+                  {HINT.map((line, place) => (
+                    <p key={line}>
+                      {place === 0 && <span className="font-semibold">Vísbending: </span>}
+                      {line}
+                    </p>
                   ))}
                 </div>
               )}

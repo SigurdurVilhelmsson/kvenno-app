@@ -105,9 +105,10 @@ atom binds.
   tests try every length and every number of gaps the student is offered.
 - **The noble gases are left out of the first three pages,** as they were unknown in 1869. With
   them the rows are eight long, so do not add them to page 1.
-- **The ten hliðarmálmar are said to wait,** since they would break the pattern on page 2.
+- **The ten hliðarmálmar are left out, and the page says so,** since they would break the pattern on page 2.
 - **Hydrogen and helium are not in the table.** Hydrogen is what the others are counted by.
-- **A tick over a column is the only mark on the table,** and the cells are coloured by the number
+- **A tick under a column is the only mark on the table,** and means that the lower numbers agree, not that the
+  choice is right. The key says so, and the cells are coloured by the number
   of hydrogen atoms, which each cell also prints.
 - **The lower number in a cell changes on the last page** from hydrogen atoms to electrons in the
   outer shell, and the upper one on page 4 from atomic mass to atomic number. The line under the
@@ -249,8 +250,9 @@ question many times over and reads the reason for every likely wrong answer.
 number the textbook gives in amu, phrases that do not agree, and others), each with what to write
 instead. The platform rows cover the rest: `sætistala`, `hvolf` (the old word swept here
 2026-08-27), `hliðarmálmur`, `málmleysingi`, `eðalgas` (neuter: `Eðalgös` in the legend and the
-intro), `nitur`, and `Tregur málmur` / `Tregir málmar` (decision 21, 2026-10-02, when the cell
-abbreviation became `Tm`). The legend calls the plain non-metals `Aðrir málmleysingjar`, since Stig
+intro), `nitur`, and `Tregur málmur` / `Tregir málmar` (decision 21, 2026-10-02). **The two letters in a
+cell's corner are never the symbol of an element** (`CATEGORY_ABBR`, 2026-12-26): `Al`, `Tm`, `La` and `Ac`
+were, and are `Ak`, `Tr`, `Ln` and `An`. The legend calls the plain non-metals `Aðrir málmleysingjar`, since Stig
 2 counts halogens and noble gases as málmleysingjar too (decision 35); `table-reading.test.tsx`
 checks the legend against `getClassification`.
 
@@ -332,12 +334,22 @@ labelled group of buttons (2026-10-02, PR #82, checked in `table-reading.test.ts
 
 Not recorded anywhere else; found while writing this file.
 
-- **Unused exports in `data/elements.ts`:** `getElementBySymbol`, `getElementsByPeriod`,
-  `getElementsByGroup` and `GROUP_NAMES` have no importer.
 - **The `lanthanide` and `actinide` categories have no element**, so `Lantaníð`, `Aktiníð` and
   their colours and cell abbreviations are never drawn; the legend leaves them out. Decisions item
   21 records the labels as unused.
-- **A stale comment:** `data/elements.ts` heads the list "First 36 elements (up to Kr)", but it
-  holds 42, six of them from periods 5 and 6 (Ag, I, Ba, Au, Hg, Pb), which only Stig 1 draws.
-- **Stig 3 has two names on screen:** the menu and the question screen say `Atómbygging`, the
-  teaching screen's heading `Bygging atómsins — Kennsla`.
+
+## The clarity review (2026-12-26)
+
+Every screen was read cold with the five questions of `docs/game-ux-standard.md`. What changed:
+
+- **The table numbers its lotur** (`data-period`), as it always numbered its flokkar. Stig 1 asks by both.
+- **The rule for a kind is the staircase of hálfmálmar,** with metals to the left of it and below it. "Left
+  and middle" is wrong for ál, gallíum and blý, which are in the pool.
+- **What a teaching page works through is not asked:** vetni in Stig 2's kinds, and in Stig 3 kolefni
+  (`WORKED_ELEMENT`), Na⁺ and O²⁻ (`WORKED_IONS`) and bór (`WORKED_SAMPLE`). `level3-answers.test.tsx` holds it.
+- **A hint carries the rule it refers to.** Stig 2's sent the student to a page that was closed by then.
+- **The example in Stig 3's hint for nifteindir is kolefni-13,** since no question's answer is 13. With
+  kolefni-12 it printed the answer for natríum-23 (`first-try.test.ts` found it).
+- **Atómsmiðjan's line is about the atom on screen,** worked out on every press, so it cannot speak of one the
+  student has left.
+- **On a phone** the drawing's note stands under the workshop's list, since the first prediction fills the screen.

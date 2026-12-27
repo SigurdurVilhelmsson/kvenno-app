@@ -96,9 +96,9 @@ describe('the pages', () => {
       ['As', 'Se', 'Br'],
     ]);
     expect(GAPS.map((n) => GAPS_PAGE.status(n))).toEqual([
-      'Án eyðu passar aðeins eitt þeirra.',
-      'Með einni eyðu passar ekkert þeirra.',
-      'Með tveimur eyðum passa öll þrjú.',
+      'Án eyðu hefur aðeins eitt þeirra sömu neðri tölu og dálkurinn.',
+      'Með einni eyðu hefur ekkert þeirra sömu neðri tölu og dálkurinn.',
+      'Með tveimur eyðum hafa öll þrjú sömu neðri tölu og dálkurinn.',
     ]);
     expect(symbols(withThreeMore(0))[2]).toBe('K Ca As Se Br _ _');
     expect(symbols(withThreeMore(GAPS_NEEDED))[2]).toBe('K Ca _ _ As Se Br');

@@ -279,8 +279,8 @@ describe('the eight orders', () => {
 
   it('print the three counts, and what they make, once the tries are spent', () => {
     const [carbon, sodium] = ORDERS;
-    expect(plain(answerText(carbon))).toBe(
-      'Atómið hefur 6 róteindir, 8 nifteindir og 6 rafeindir.'
+    expect(plain(answerText(carbon, { protons: 7, neutrons: 6, electrons: 6 }))).toBe(
+      'Þú smíðaðir ¹³N⁺. Rétt svar: 6 róteindir, 8 nifteindir og 6 rafeindir.'
     );
     expect(plain(workedText(carbon))).toBe(
       '¹⁴C: sætistala 6, massatala 6 + 8 = 14, hleðsla 6 − 6 = 0.'

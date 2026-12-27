@@ -82,7 +82,7 @@ export function getClassification(category: ElementCategory): ElementClassificat
   return 'málmur';
 }
 
-// First 36 elements (up to Kr) - commonly used in chemistry education
+// The first 36 elements (up to Kr), and six heavier ones the course meets: Ag, I, Ba, Au, Hg, Pb
 export const ELEMENTS: Element[] = [
   // Period 1
   {
@@ -531,21 +531,3 @@ export function nameInSentence(element: Element): string {
 export function getElementBySymbol(symbol: string): Element | undefined {
   return ELEMENTS.find((e) => e.symbol === symbol);
 }
-
-// Get elements for a specific period
-export function getElementsByPeriod(period: number): Element[] {
-  return ELEMENTS.filter((e) => e.period === period).sort((a, b) => a.group - b.group);
-}
-
-// Get elements for a specific group
-export function getElementsByGroup(group: number): Element[] {
-  return ELEMENTS.filter((e) => e.group === group).sort((a, b) => a.period - b.period);
-}
-
-// Group names in Icelandic for Level 2
-export const GROUP_NAMES: Record<number, string> = {
-  1: 'Alkalímálmar (og vetni)',
-  2: 'Jarðalkalímálmar',
-  17: 'Halógen',
-  18: 'Eðalgös',
-};

@@ -5,6 +5,7 @@ import {
   GAP_SAID,
   LEGEND,
   TABLE_LABEL,
+  TICK_LEGEND,
   TOP,
   hydrogensOf,
   type BottomNumber,
@@ -124,7 +125,7 @@ export function PatternTable({
         </tbody>
       </table>
       <p className="mt-0.5 text-xs leading-snug text-warm-600">
-        {LEGEND[top]} {LEGEND[bottom]}
+        {LEGEND[top]} {LEGEND[bottom]} {matching && TICK_LEGEND}
       </p>
     </div>
   );
