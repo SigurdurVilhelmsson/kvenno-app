@@ -14154,7 +14154,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { clickRole: ['button', 'Mikið af myndefnum'] },
-        { clickRole: ['button', 'Tífalt þynnra'] },
+        { clickRole: ['button', 'Þynnri hvarfefni'] },
         { clickRole: ['button', 'Bara hvarfefni'] },
         { wait: 300 },
       ],
@@ -14166,7 +14166,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
         { clickRole: ['button', 'Bara myndefni'] },
         { clickRole: ['button', 'Mikið af myndefnum'] },
-        { clickRole: ['button', 'Tífalt þynnra'] },
+        { clickRole: ['button', 'Þynnri hvarfefni'] },
         { clickRole: ['button', 'Bara hvarfefni'] },
         // "Áfram" ignores a press within 400 ms of the fourth mixture.
         { wait: 450 },
@@ -14352,7 +14352,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Beita'] },
         { wait: 300 },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { wait: 300 },
       ],
     },
@@ -14361,7 +14361,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Beita'] },
         { wait: 300 },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 400 },
       ],
@@ -14371,7 +14371,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Beita'] },
         { wait: 300 },
-        { clickRole: ['radio', 'Afturábak — hvarfefnin aukast'] },
+        { clickRole: ['radio', 'Afturábak (til vinstri)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 400 },
       ],
@@ -14381,7 +14381,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Beita'] },
         { wait: 300 },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { clickRole: ['button', 'Athuga'] },
         { fill: ['input[aria-label="Tala"]', '9,9'] },
         { fill: ['input[aria-label="Veldisvísir"]', '9'] },
@@ -14394,7 +14394,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Beita'] },
         { wait: 300 },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { clickRole: ['button', 'Athuga'] },
         { fill: ['input[aria-label="Tala"]', '9,9'] },
         { fill: ['input[aria-label="Veldisvísir"]', '9'] },
@@ -14411,7 +14411,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', 'Beita'] },
         { wait: 300 },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { clickRole: ['button', 'Athuga'] },
         { fill: ['input[aria-label="Tala"]', '9,9'] },
         { fill: ['input[aria-label="Veldisvísir"]', '9'] },
@@ -14420,7 +14420,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Reyna aftur'] },
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
-        { clickRole: ['radio', 'Nei — það verður að leysa'] },
+        { clickRole: ['radio', 'Nei, það verður að leysa'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 400 },
       ],
@@ -14443,7 +14443,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Skilja — næsta skref',
       steps: [{ clickRole: ['button', 'Skilja'] }, { wait: 300 }],
       loop: {
-        // The section's name, which every step keeps: the five steps are one
+        // The section's name, which every step keeps: the six steps are one
         // reading, so a double press must leave the second step standing.
         prompt: { css: 'main h1' },
         action: { role: 'button', name: 'Áfram' },
@@ -14530,7 +14530,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           ],
           next: { role: 'button', name: 'Næsta' },
         },
-        together: [[{ css: '[data-item-start]' }, { text: 'Jafnan eins og þú stilltir hana' }]],
+        together: [[{ css: '[data-item-start]' }, { text: 'Jafnan eins og hún er núna' }]],
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
@@ -14542,7 +14542,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         action: { role: 'button', name: 'Athuga' },
         // The wrong direction: its verdict takes focus, so the reason is read
         // before x. (A right one on a phone goes straight to the field for x.)
-        answer: [{ clickRole: ['radio', 'Afturábak — hvarfefnin aukast'] }],
+        answer: [{ clickRole: ['radio', 'Afturábak (til vinstri)'] }],
         verdict: { css: 'main .feedback-panel' },
         // The step that follows is x, with its own Athuga.
         next: { role: 'button', name: 'Athuga' },
@@ -14555,7 +14555,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
             { clickRole: ['button', 'Reyna aftur'] },
             { wait: 450 },
             { clickRole: ['button', 'Athuga'] },
-            { clickRole: ['radio', 'Nei — það verður að leysa'] },
+            { clickRole: ['radio', 'Nei, það verður að leysa'] },
             { clickRole: ['button', 'Athuga'] },
           ],
           next: { role: 'button', name: 'Næsta' },
@@ -14571,7 +14571,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Beita — x',
       steps: [
         { clickRole: ['button', 'Beita'] },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { clickRole: ['button', 'Athuga'] },
       ],
       loop: {
@@ -14582,7 +14582,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           { fill: ['input[aria-label="Veldisvísir"]', '9'] },
         ],
         // By its text: the verdict on the direction is a panel too, until x is checked.
-        verdict: { text: 'Hvorugt stemmir enn' },
+        verdict: { text: 'Hvorki talan né veldisvísirinn stemmir enn' },
         // A wrong x has "Reyna aftur" and no way on: the five per cent question
         // is about x, so it waits for it.
         next: { role: 'button', name: 'Reyna aftur' },
@@ -14590,7 +14590,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           steps: [
             { wait: 450 },
             { clickRole: ['button', 'Athuga'] },
-            { clickRole: ['radio', 'Nei — það verður að leysa'] },
+            { clickRole: ['radio', 'Nei, það verður að leysa'] },
             { clickRole: ['button', 'Athuga'] },
           ],
           next: { role: 'button', name: 'Næsta' },
@@ -14607,7 +14607,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Beita — 5 % reglan',
       steps: [
         { clickRole: ['button', 'Beita'] },
-        { clickRole: ['radio', 'Áfram — myndefnin aukast'] },
+        { clickRole: ['radio', 'Áfram (til hægri)'] },
         { clickRole: ['button', 'Athuga'] },
         { fill: ['input[aria-label="Tala"]', '9,9'] },
         { fill: ['input[aria-label="Veldisvísir"]', '9'] },
@@ -14622,7 +14622,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'Nei — það verður að leysa'] }],
+        answer: [{ clickRole: ['radio', 'Nei, það verður að leysa'] }],
         verdict: { text: 'Stærsta breytingin er' },
         next: { role: 'button', name: 'Næsta' },
         // On the SE (375x548) the step opens from the table down to its
@@ -14667,6 +14667,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Kanna — HI, spáin sýnd',
       steps: FASTI_KANNA_LAST,
       loop: { ...FASTI_KANNA_PREDICTION, viewports: ['android', 'iphone', 'se'] },
+    },
+    // Skilja's page on the ICE table (2026-12-27), last for the same reason.
+    {
+      name: 'Skilja — skref 6',
+      steps: [
+        { clickRole: ['button', 'Skilja'] },
+        { wait: 450 },
+        ...Array.from({ length: 5 }, (): ScreenStep[] => [
+          { clickRole: ['button', 'Áfram'] },
+          { wait: 450 },
+        ]).flat(),
+      ],
     },
   ],
   '3-ar/equilibrium-shifter': [

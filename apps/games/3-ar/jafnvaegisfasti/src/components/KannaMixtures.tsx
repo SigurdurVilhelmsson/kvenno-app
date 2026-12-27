@@ -9,9 +9,10 @@ import {
   reactionQuotient,
   solveExtent,
 } from '@shared/engine/equilibrium';
-import { focusTarget, formatDecimal, formatScientific, revealSpan, useIsWide } from '@shared/utils';
+import { focusTarget, formatDecimal, revealSpan, useIsWide } from '@shared/utils';
 
 import { reactionBy } from '../data/reactions';
+import { written } from '../engine/written';
 
 /**
  * Kanna's last page: push a mixture around and watch Q move. No right or wrong.
@@ -32,8 +33,9 @@ const K = reaction.constant!.value;
 const PRESETS: { label: string; amounts: Record<string, number> }[] = [
   { label: 'Bara hvarfefni', amounts: { CO: 0.02, 'H₂O': 0.02, 'CO₂': 0, 'H₂': 0 } },
   { label: 'Bara myndefni', amounts: { CO: 0, 'H₂O': 0, 'CO₂': 0.02, 'H₂': 0.02 } },
-  { label: 'Mikið af myndefnum', amounts: { CO: 0.011, 'H₂O': 0.0011, 'CO₂': 0.037, 'H₂': 0.046 } },
-  { label: 'Tífalt þynnra', amounts: { CO: 0.002, 'H₂O': 0.002, 'CO₂': 0, 'H₂': 0 } },
+  // Not the book's second experiment, which Æfa and Beita ask about.
+  { label: 'Mikið af myndefnum', amounts: { CO: 0.01, 'H₂O': 0.002, 'CO₂': 0.03, 'H₂': 0.04 } },
+  { label: 'Þynnri hvarfefni', amounts: { CO: 0.002, 'H₂O': 0.002, 'CO₂': 0, 'H₂': 0 } },
 ];
 
 const SPECIES = ['CO', 'H₂O', 'CO₂', 'H₂'] as const;
@@ -157,15 +159,14 @@ export function KannaMixtures({ onDone }: { onDone: () => void }) {
                 {SPECIES.map((s) => (
                   <div key={s} className="flex justify-between gap-1">
                     <dt>[{s}]</dt>
-                    <dd className="whitespace-nowrap">{formatDecimal(amounts[s], 4)} M</dd>
+                    <dd className="whitespace-nowrap">
+                      {amounts[s] === 0 ? '0' : formatDecimal(amounts[s], 4)} M
+                    </dd>
                   </div>
                 ))}
               </dl>
               <p className="mt-3 border-t border-warm-200 pt-3 font-mono text-xs text-warm-800 min-[360px]:text-sm phone:mt-2 phone:pt-2">
-                Q ={' '}
-                <span className="whitespace-nowrap">
-                  {Number.isFinite(q) ? formatScientific(q, 3) : '∞'}
-                </span>
+                Q = <span className="whitespace-nowrap">{written(q, 3)}</span>
               </p>
             </div>
 
@@ -195,22 +196,15 @@ export function KannaMixtures({ onDone }: { onDone: () => void }) {
                 </>
               ) : (
                 <p className="text-sm text-warm-900">
-                  Þessi blanda getur ekki hvarfast — það vantar bæði hvarfefni og myndefni.
+                  Þessi blanda getur ekki hvarfast, því það vantar bæði hvarfefni og myndefni.
                 </p>
               )}
             </div>
           </div>
 
-          <div
-            ref={directionRef}
-            className={`rounded-lg border-2 p-3 ${
-              direction === 'afram'
-                ? 'border-blue-300 bg-blue-50'
-                : direction === 'afturabak'
-                  ? 'border-amber-300 bg-amber-50'
-                  : 'border-warm-300 bg-warm-50'
-            }`}
-          >
+          {/* One neutral box for both directions: the words say which, and blue and amber boxes
+              mean something else on the explanation pages. */}
+          <div ref={directionRef} className="rounded-lg border-2 border-warm-300 bg-warm-50 p-3">
             <p className="text-sm text-warm-800">
               {direction === 'afram' && (
                 <>

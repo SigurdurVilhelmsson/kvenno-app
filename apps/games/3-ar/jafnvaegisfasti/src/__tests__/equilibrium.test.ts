@@ -42,8 +42,8 @@ describe('what appears in K', () => {
     // Transcribed from ch13/m68798, "Misleit jafnvægi".
     expect(kcExpression(kalksteinn)).toBe('Kc = 1 / [CO₂]');
     expect(kcExpression(reactionBy('kolefnistvisulfid-fast'))).toBe('Kc = [CS₂] / [S]²');
-    expect(kcExpression(reactionBy('brom'))).toBe('Kc = [Br₂] / 1');
-    expect(kcExpression(reactionBy('blyklorid'))).toBe('Kc = [Pb²⁺]·[Cl⁻]² / 1');
+    expect(kcExpression(reactionBy('brom'))).toBe('Kc = [Br₂]');
+    expect(kcExpression(reactionBy('blyklorid'))).toBe('Kc = [Pb²⁺]·[Cl⁻]²');
   });
 
   it('writes the book’s homogeneous expressions', () => {

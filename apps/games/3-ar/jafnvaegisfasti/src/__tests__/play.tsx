@@ -25,10 +25,10 @@ import {
  * press within 400 ms.
  */
 
-export const FORWARD = 'Áfram — myndefnin aukast';
-export const BACKWARD = 'Afturábak — hvarfefnin aukast';
-export const RULE_YES = 'Já — nálgunin hefði dugað';
-export const RULE_NO = 'Nei — það verður að leysa nákvæmlega';
+export const FORWARD = 'Áfram (til hægri)';
+export const BACKWARD = 'Afturábak (til vinstri)';
+export const RULE_YES = 'Já, nálgunin dugar';
+export const RULE_NO = 'Nei, það verður að leysa nákvæmlega';
 
 export const DIRECTION_LABEL: Record<Direction, string> = {
   afram: 'Áfram (til hægri)',
@@ -59,7 +59,7 @@ export function typeScientific(value: number, digits = 3) {
 // ---------------------------------------------------------------- Kanna
 
 /** The three mixtures the last page of Kanna does not open on. */
-export const OTHER_MIXTURES = ['Bara myndefni', 'Mikið af myndefnum', 'Tífalt þynnra'];
+export const OTHER_MIXTURES = ['Bara myndefni', 'Mikið af myndefnum', 'Þynnri hvarfefni'];
 
 /**
  * Kanna from its first prediction to its last page, the four mixtures. `wait` lets the 400 ms

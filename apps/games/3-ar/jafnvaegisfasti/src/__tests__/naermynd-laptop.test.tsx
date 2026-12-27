@@ -74,7 +74,7 @@ describe('Nærmynd on a laptop', () => {
     expect(inScene.getByRole('button', { name: 'Spila' })).toBeTruthy();
     expect(inScene.getByRole('slider')).toBeTruthy();
     expect(inScene.getAllByRole('table')).toHaveLength(2);
-    expect(block!.textContent).toContain('Ýttu á Spila eða dragðu tímann.');
+    expect(block!.textContent).toContain('Ýttu á Spila eða dragðu sleðann.');
     // Nothing of the view stands under the block, where it would be below the fold.
     expect(block!.nextElementSibling).toBeNull();
   });
@@ -84,9 +84,10 @@ describe('Nærmynd on a laptop', () => {
     const { scene } = openFlasks();
     for (const table of within(scene()!).getAllByRole('table')) {
       const column = table.parentElement!.parentElement!;
-      const caption = table.querySelector('caption')!.textContent!;
+      const [name, counted] = table.querySelector('caption')!.textContent!.split(': ');
+      expect(counted).toBe('fjöldi agna');
       // The flask's card is the column's first child and carries the same name.
-      expect(column.firstElementChild!.textContent).toContain(caption);
+      expect(column.firstElementChild!.textContent).toContain(name);
       expect(column.firstElementChild!.querySelector('svg')).not.toBeNull();
     }
   });

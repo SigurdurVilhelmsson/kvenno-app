@@ -17,7 +17,14 @@
 
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
-import { ActionButton, GasBox, PredictionStep, SectionBar, ball } from '@shared/components';
+import {
+  ActionButton,
+  GasBox,
+  PredictionStep,
+  SectionBar,
+  Unbroken,
+  ball,
+} from '@shared/components';
 import { equationOf } from '@shared/engine/equilibrium';
 import {
   formatDecimal,
@@ -155,7 +162,10 @@ function y(q: number): number {
 }
 const x = (t: number) => GX + (t / T_MAX) * (GW - GX - 8);
 
-const TRACE: Record<FlaskId, string> = { hvarfefni: '#c2410c', myndefni: '#6d28d9' };
+/** Blue for the flask of reactants and green for the flask of products, as in every game. */
+const TRACE: Record<FlaskId, string> = { hvarfefni: '#1d4ed8', myndefni: '#15803d' };
+/** K belongs to neither flask, so its line is dark grey, and dashed. */
+const K_LINE = '#44403c';
 
 function QGraph({ t }: { t: number }) {
   const lines = useMemo(
@@ -192,11 +202,11 @@ function QGraph({ t }: { t: number }) {
         x2={GW - 8}
         y1={y(K)}
         y2={y(K)}
-        stroke="#15803d"
+        stroke={K_LINE}
         strokeWidth={2}
         strokeDasharray="6 4"
       />
-      <text x={GW - 10} y={y(K) - 5} textAnchor="end" fontSize={11} fontWeight={600} fill="#15803d">
+      <text x={GW - 10} y={y(K) - 5} textAnchor="end" fontSize={11} fontWeight={600} fill={K_LINE}>
         K = {showQ(K)}
       </text>
       {lines.map((l) => (
@@ -224,7 +234,7 @@ function IceTable({ id, t }: { id: FlaskId; t: number }) {
   return (
     <table className="w-full text-sm tabular-nums">
       <caption className="mb-1 text-left text-sm font-semibold text-warm-700">
-        {FLASKS.find((f) => f.id === id)!.title}
+        {FLASKS.find((f) => f.id === id)!.title}: fjöldi agna
       </caption>
       <thead>
         <tr className="text-warm-600">
@@ -376,20 +386,21 @@ function NaermyndFlasks({
     t === 0 ? (
       <p>
         Í báðum flöskum eru jafnmörg atóm: í annarri sem CO og H₂O, í hinni sem CO₂ og H₂. Í þeirri
-        fyrri er Q = 0, því þar er ekkert myndefni; í þeirri seinni er Q óendanlegt, því þar er
-        ekkert hvarfefni. Ýttu á Spila eða dragðu tímann.
+        fyrri er Q = 0, því þar er ekkert myndefni. Í þeirri seinni er Q óendanlegt (∞), því þar er
+        ekkert hvarfefni og núll í nefnaranum. Hvorugt rúmast á grafinu, svo ferlarnir byrja við
+        brúnirnar. Ýttu á Spila eða dragðu sleðann.
       </p>
     ) : atEquilibrium ? (
       <p>
         Báðar flöskurnar enda í sömu blöndu, 11 CO, 11 H₂O, 9 CO₂ og 9 H₂, og Q = K = {showQ(K)} í
-        báðum. Hvörfin hætta ekki: sameindir hvarfast enn í báðar áttir, jafnhratt, svo fjöldinn
-        helst sá sami. Neðsta línan í töflunum er jafnvægislína ICE-töflu, lesin beint af myndinni.
+        báðum. Hvörfin hætta ekki: sameindir hvarfast enn í báðar áttir, en jafnhratt, svo fjöldinn
+        helst sá sami.
       </p>
     ) : (
       <p>
-        Í fyrri flöskunni er Q minna en K og hvarfið gengur til hægri; í þeirri seinni er Q stærra
-        en K og það gengur til vinstri. Í hvorri töflu er breytingin jafnstór fyrir öll efnin, með
-        öfugu formerki hvarfefna- og myndefnamegin: hvert CO sem hverfur skilar einu CO₂.
+        Í fyrri flöskunni er Q minna en K og hvarfið gengur til hægri. Í þeirri seinni er Q stærra
+        en K og hvarfið gengur til vinstri. Stuðlarnir í jöfnunni eru allir 1, svo breytingin er
+        jafnstór fyrir öll efnin: þegar eitt CO hvarfast myndast eitt CO₂, og öfugt.
       </p>
     );
 
@@ -403,7 +414,10 @@ function NaermyndFlasks({
   const equation = (
     <div className="mb-3 rounded-xl border border-warm-200 bg-warm-50 p-3 text-center">
       <p className="font-mono text-sm text-warm-900 sm:text-base">{equationOf(REACTION)}</p>
-      <p className="text-sm text-warm-700">Vatnsgashvarfið við 800 °C, K = {showQ(K)}</p>
+      <p className="text-sm text-warm-700">
+        <Unbroken text="Vatnsgashvarfið við {800 °C}. {Q = [CO₂]·[H₂] / ([CO]·[H₂O])}, reiknað úr blöndunni eins og hún er núna." />{' '}
+        <Unbroken text={`Í jafnvægi er það {K = ${showQ(K)}}.`} />
+      </p>
     </div>
   );
 
@@ -466,7 +480,7 @@ function NaermyndFlasks({
             setPlaying(false);
             setT(Number(e.target.value));
           }}
-          className={wide ? 'min-w-0 flex-1' : 'flex-1'}
+          className={`h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-lg bg-warm-200 accent-kvenno-orange pointer-coarse:h-11 pointer-coarse:rounded-none pointer-coarse:bg-transparent pointer-coarse:bg-[linear-gradient(var(--color-warm-200),var(--color-warm-200))] pointer-coarse:bg-[length:100%_8px] pointer-coarse:bg-center pointer-coarse:bg-no-repeat`}
         />
       </label>
     </div>
@@ -479,10 +493,10 @@ function NaermyndFlasks({
   );
   const scaleNote = (
     <p className="text-xs text-warm-500">
-      Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M; hver flaska byrjar með{' '}
-      {formatDecimal(C0, 3)} M af hvoru efni. Hvar blandan endar ræðst af K einu. Hversu hratt hún
-      kemst þangað stendur ekki í bókinni: hraðinn er valinn til sýnis og tímaásinn hefur engar
-      einingar.
+      Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M, og hver flaska byrjar með{' '}
+      {formatDecimal(C0, 3)} M af hvoru efni. Fjöldinn er námundaður að heilum ögnum, en Q er
+      reiknað úr styrkjunum sjálfum. Bókin gefur ekki upp hve hratt þetta gerist, svo hraðinn er
+      valinn til sýnis og tímaásinn hefur engar einingar.
     </p>
   );
 

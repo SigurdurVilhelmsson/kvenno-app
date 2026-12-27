@@ -75,7 +75,7 @@ describe('on screen', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByText('Kc yfir í Kp'));
     answer(flipped(p));
-    expect(screen.getByText(/fæst með Δn öfugt/)).toBeTruthy();
+    expect(screen.getByText(/fæst með öfugu formerki á Δn/)).toBeTruthy();
   });
 
   it('says what is wrong with an entry it cannot read, rather than asking for both fields', () => {
