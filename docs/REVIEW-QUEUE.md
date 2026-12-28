@@ -10165,6 +10165,74 @@ Mynstrið; in Útfellingarhvörf Kanna stands before Nærmynd.
       `Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.`; Útfellingarhvörf's
       `Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.`
 
+**Year 2**
+
+| Game                 | Was                                  | Is now                           |
+| -------------------- | ------------------------------------ | -------------------------------- |
+| Lögmál Hess          | Varmamælingar og tengjaorka          | Varmamælingar (before part 1)    |
+|                      |                                      | Tengjaorka (after part 3)        |
+|                      | Stig 1: Skilningur                   | 1. Formerki ΔH og reglurnar tvær |
+|                      | Stig 2: Þrautir                      | 2. Jöfnur lagðar saman           |
+|                      | Stig 3: Útreikningar                 | 3. ΔH úr myndunarvermi           |
+| Lífræn nafnagift     | Stig 1: Grunnreglur                  | 1. Forskeyti og viðskeyti        |
+|                      | Stig 2: Nefna sameindir              | 2. Alkanar, alkenar og alkýnar   |
+|                      | Stig 3: Hagnýtar sameindir           | 3. Fimm virknihópar              |
+| Hvarfhraði           | Stig 1: Hraðahugtök                  | 1. Áhrif á hvarfhraða            |
+|                      | Stig 2: Hraðalögmál                  | 2. Hraðalögmál                   |
+|                      | Stig 3: Hvarfgangur                  | 3. Hvarfgangur                   |
+| Rafeindabygging      | Stig 1: Skammtatölur                 | 1. Skammtatölur                  |
+|                      | Stig 2: Rafeindasmíð                 | 2. Rafeindaskipan                |
+|                      | Stig 3: Lotukerfi og rafeindir       | 3. Lotukerfi og rafeindir        |
+| Oxun og afoxun       | Stig 1: Oxunartölur                  | 1. Oxunartölur                   |
+|                      | Stig 2: Greina redox-hvörf           | 2. Greina redox-hvörf            |
+|                      | Stig 3: Stilla redox-jöfnur          | 3. Stilla redox-jöfnur           |
+| Lewis-formúlur       | Stig 1: Gildisrafeindir              | 1. Gildisrafeindir               |
+|                      | Stig 2: Teikna Lewis-formúlur        | 2. Teikna Lewis-formúlur         |
+|                      | Stig 3: Formleg hleðsla og vokmyndir | 3. Formleg hleðsla og vokmyndir  |
+| VSEPR-rúmfræði       | Stig 1: VSEPR-kenning                | 1. VSEPR-kenning                 |
+|                      | Stig 2: Spá fyrir um lögun           | 2. Spá fyrir um lögun            |
+|                      | Stig 3: Svigrúmablöndun og skautun   | 3. Svigrúmablöndun og skautun    |
+| Millisameindakraftar | Stig 1: Greina kraftana              | 1. Greina kraftana               |
+|                      | Stig 2: Raða eftir eiginleikum       | 2. Raða eftir eiginleikum        |
+|                      | Stig 3: Flókin greining              | 3. Skýra eiginleika efna         |
+
+The cards that moved: in Hvarfhraði Nærmynd and Heildað hraðalögmál og Arrhenius stand after part 2;
+in Oxun og afoxun Málmatilraunin stands before Kerspenna, which is Ítarefni; in Millisameindakraftar
+Hvar verkar vetnistengið? stands after part 1, and Nærmynd, Fasabreytingar og fasarit and Leysni
+after part 3. The menus say `N af 3 hlutum lokið`.
+
+- [ ] **Tengjaorka has six problems, four of them new.** The card it came from had three on bond
+      energy. One of them, H₂ + Cl₂, was already worked out on the teaching page, so the same reaction
+      with bromine stands in its place. The other new ones are ethene with hydrogen, methane with
+      iodine and ethene burnt, all from the book's exercises after chapter 7. The last carries this
+      line under its solution, since the estimate is far off there:
+      `Úr myndunarvermi fæst −1323 kJ. Tengin í CO₂ eru sterkari en meðalgildið fyrir C=O, svo matið víkur hér talsvert frá.`
+- [ ] **Its teaching page has a new box,** `Að telja tengin`:
+      `Hvert tengi er talið jafnoft og það kemur fyrir í jöfnunni, með stuðlunum: í 2NH₃ eru sex N–H-tengi. Tengi sem er bæði í hvarfefni og myndefni má sleppa.`
+- [ ] **What a wrong count is told there:** `Tvær HBr-sameindir myndast, svo tvö H–Br-tengi.`,
+      `Í etani er eintengi milli kolefnisatómanna. Það telst með tengjunum sem myndast þegar tvítengið er talið rofið.`,
+      `Tvö vetnisatóm bætast við, svo tvö C–H-tengi myndast.`,
+      `Þrjú af fjórum C–H-tengjum metans eru enn í CH₃I. Aðeins eitt rofnar.`,
+      `Í hverri CO₂-sameind eru tvö C=O-tengi, og sameindirnar eru tvær.` and
+      `Í hverri H₂O-sameind eru tvö O–H-tengi, og sameindirnar eru tvær.`
+- [ ] **A result from the old card** was out of ten and fits neither new card, so both say `Lokið`
+      until they are played.
+- [ ] **Lines on the menu,** reworded where they repeated the new name: Lögmál Hess's
+      `Reiknaðu varma úr hitabreytingu, með og án varmamælis.` and
+      `Mettu ΔH út frá tengjunum sem rofna og tengjunum sem myndast.`; Hvarfhraði's
+      `Styrkur, hitastig, hvatar og yfirborð` and `Sjáðu hvernig hver þáttur breytir hraðanum.`;
+      Millisameindakraftar's
+      `Skoðaðu sameind og veldu alla krafta sem verka á milli hennar og annarra eins.` and
+      `Berðu saman tvö efni og veldu rökin sem skýra muninn á þeim.`
+- [ ] **Sentences that named a section:** Lögmál Hess's
+      `Um hana er fyrsti hlutinn, Formerki ΔH og reglurnar tvær.`; Lewis-formúlur's
+      `Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.`,
+      `Næsti hluti, Formleg hleðsla og vokmyndir, fjallar um hvernig slíkum jónum er lýst.` and
+      `Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`; VSEPR-rúmfræði's
+      `Næsti hluti, VSEPR-kenning, fer yfir lögunina skref fyrir skref.`; Millisameindakraftar's
+      `Næst greinir þú hvaða kraftar verka í hverju efni.`; and on Rafeindabygging's card in the Year 1
+      list `Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir`.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

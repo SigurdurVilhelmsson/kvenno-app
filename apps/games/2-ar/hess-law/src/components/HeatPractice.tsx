@@ -47,6 +47,9 @@ interface Props {
   onBack: () => void;
 }
 
+/** What the menu hands a section: where its count goes, and the way back. */
+export type HeatSectionProps = Pick<Props, 'onComplete' | 'onBack'>;
+
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 

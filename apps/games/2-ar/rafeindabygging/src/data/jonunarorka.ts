@@ -1,7 +1,7 @@
 import { formatDecimal } from '@shared/utils';
 
 /**
- * Kanna: six predictions on ionisation energies, asked before Stig 1 names quantum numbers.
+ * Kanna: six predictions on ionisation energies, asked before part 1 names quantum numbers.
  * The game used to open on the rules for filling shells and subshells; this is the evidence
  * that there are shells and subshells to fill. The numbers and the words are the school's
  * book's (Efnafræði 2e, kafli 6, „Lotubundnar breytingar á eiginleikum frumefna“, m68735).

@@ -37,9 +37,6 @@ const gamesOf = (year: string) =>
   );
 const RENAMED = YEARS.flatMap((year) => gamesOf(year).map((name) => `${year}/${name}`));
 
-/** Games whose student text may still say `leikur`, until their own pull request. */
-const LEIKUR_OWED = ['2-ar/rafeindabygging'];
-
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
@@ -71,16 +68,21 @@ describe('the words that went', () => {
     );
   });
 
+  it('says `í 3. hluta` to a student, not `part 3`, which is the code’s word', () => {
+    // A rename by script put `Part 3 sýnir …` in four sentences of Year 2 on the way.
+    const files = RENAMED.flatMap((game) => sourceFiles(join(gamesRoot, game, 'src')));
+    const inIcelandic =
+      /^(?!.*new Error).*[áéíóúýþæöð].*\b[Pp]arts? [1-4]\b|\b[Pp]arts? [1-4]\b.*[áéíóúýþæöð]/iu;
+    expect(files.flatMap((file) => hits(file, inIcelandic))).toEqual([]);
+  });
+
   it('calls a game a `viðfangsefni`, never a `leikur`', () => {
     const files = [
       ...['1-ar', '2-ar', '3-ar'].flatMap((year) =>
-        gamesOf(year)
-          .map((name) => `${year}/${name}`)
-          .filter((game) => !LEIKUR_OWED.includes(game))
-          .flatMap((game) => [
-            ...sourceFiles(join(gamesRoot, game, 'src')),
-            join(gamesRoot, game, 'index.html'),
-          ])
+        gamesOf(year).flatMap((name) => [
+          ...sourceFiles(join(gamesRoot, year, name, 'src')),
+          join(gamesRoot, year, name, 'index.html'),
+        ])
       ),
       ...sourceFiles(join(repoRoot, 'packages', 'shared', 'components')),
       ...sourceFiles(join(repoRoot, 'apps', 'landing', 'src', 'pages')),

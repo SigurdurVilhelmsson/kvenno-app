@@ -8,18 +8,12 @@ import { InfoBox } from '@shared/components';
 
 import { TENGJAORKA_PROBLEMS } from '../data/tengjaorka';
 import { BOND_ENERGY } from '../engine/varmi';
-import { HeatPractice } from './HeatPractice';
+import { HeatPractice, type HeatSectionProps } from './HeatPractice';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const TENGJAORKA_TITLE = 'Tengjaorka';
 
-interface Props {
-  /** Called once, when the result opens. A right second try counts. */
-  onComplete: (correct: number, total: number) => void;
-  onBack: () => void;
-}
-
-export function Tengjaorka(props: Props) {
+export function Tengjaorka(props: HeatSectionProps) {
   return (
     <HeatPractice
       {...props}

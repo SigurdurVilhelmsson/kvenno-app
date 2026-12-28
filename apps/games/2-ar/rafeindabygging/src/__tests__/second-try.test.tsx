@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 
+import { answerOf, explanation } from '../components/GildiScreen';
+import { configPuzzles } from '../data/electron-configs';
+import { GILDI_ITEMS } from '../data/gildi';
+import { periodicPuzzles } from '../data/periodic-configs';
+import { puzzles } from '../data/quantum-numbers';
+import { sidesLabel, type Sides } from '../engine/gildi';
+import { brokenRuleLines, combinationText, configSlip, quantumSlip } from '../utils/slips';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   WRONG_CONFIG,
@@ -12,13 +19,6 @@ import {
   type Pick,
   type Playthrough,
 } from './playthrough';
-import { answerOf, explanation } from '../components/GildiScreen';
-import { configPuzzles } from '../data/electron-configs';
-import { GILDI_ITEMS } from '../data/gildi';
-import { periodicPuzzles } from '../data/periodic-configs';
-import { puzzles } from '../data/quantum-numbers';
-import { sidesLabel, type Sides } from '../engine/gildi';
-import { brokenRuleLines, combinationText, configSlip, quantumSlip } from '../utils/slips';
 
 /**
  * The practice loop every game shares (docs/game-ux-standard.md, 2026-12-22), held in this
@@ -44,9 +44,9 @@ const sections: {
   play: (picks: Pick | ((i: number) => Pick)) => Playthrough;
   total: number;
 }[] = [
-  { name: 'Stig 1', play: playLevel1, total: puzzles.length },
-  { name: 'Stig 2', play: playLevel2, total: configPuzzles.length },
-  { name: 'Stig 3', play: playLevel3, total: periodicPuzzles.length },
+  { name: '1. Skammtatölur', play: playLevel1, total: puzzles.length },
+  { name: '2. Rafeindaskipan', play: playLevel2, total: configPuzzles.length },
+  { name: '3. Lotukerfi og rafeindir', play: playLevel3, total: periodicPuzzles.length },
   { name: 'Gildisrafeindir og jónir', play: playGildi, total: GILDI_ITEMS.length },
 ];
 
@@ -93,7 +93,7 @@ describe.each(sections)('$name: the second try', ({ play, total }) => {
 const added = (verdict: string) => verdict.slice(verdict.indexOf('Rangt'));
 
 describe('what a wrong try prints', () => {
-  it('Stig 1: first the rules broken and how many are missing, then the combinations', () => {
+  it('part 1: first the rules broken and how many are missing, then the combinations', () => {
     const run = playLevel1('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const puzzle = puzzles[i];
@@ -120,7 +120,7 @@ describe('what a wrong try prints', () => {
     }
   });
 
-  it('Stig 2: first what is wrong with what was typed, then the configuration', () => {
+  it('part 2: first what is wrong with what was typed, then the configuration', () => {
     const run = playLevel2('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const puzzle = configPuzzles[i];
@@ -135,7 +135,7 @@ describe('what a wrong try prints', () => {
     }
   });
 
-  it('Stig 3: first the reason the chosen shorthand is wrong, then the answer', () => {
+  it('part 3: first the reason the chosen shorthand is wrong, then the answer', () => {
     const run = playLevel3('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const puzzle = periodicPuzzles[i];

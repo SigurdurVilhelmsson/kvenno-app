@@ -70,7 +70,7 @@ interface Props {
 
 /**
  * Kanna: the evidence for shells and subshells, met as six predictions on the book's ionisation
- * energies before Stig 1 names the quantum numbers. Where the large jumps come says how many
+ * energies before part 1 names the quantum numbers. Where the large jumps come says how many
  * valence electrons an atom has; where the small dips come says that a shell has subshells and
  * that the fourth p electron pairs. Nothing is counted (`docs/game-ux-standard.md`).
  */

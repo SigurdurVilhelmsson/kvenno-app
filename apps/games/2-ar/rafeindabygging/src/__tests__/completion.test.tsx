@@ -3,16 +3,16 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
-import { clockPastNextGuard } from './next-guard-clock';
-import { radios, setTicks } from './playthrough';
 import { periodicPuzzles } from '../data/periodic-configs';
 import { puzzles } from '../data/quantum-numbers';
 import type { Progress } from '../utils/progress';
+import { clockPastNextGuard } from './next-guard-clock';
+import { radios, setTicks } from './playthrough';
 
 /**
  * How a level ends. Until 2026-12-22 a "Til hamingju! Þú hefur lokið öllum
  * stigum!" screen followed whichever level completed the set, and before that
- * it followed Stig 3 whatever had been played, congratulating a student who
+ * it followed part 3 whatever had been played, congratulating a student who
  * started there beside two empty results. A game now has a menu, section
  * screens and a result screen and nothing else (docs/game-ux-standard.md):
  * every level ends on the shared result, which leads back to the menu.
@@ -58,7 +58,7 @@ const next = (ui: Ui) =>
   );
 
 function playLevel3(ui: Ui, container: HTMLElement) {
-  fireEvent.click(ui.getByRole('button', { name: /Stig 3: Lotukerfi og rafeindir/ }));
+  fireEvent.click(ui.getByRole('button', { name: /3\. Lotukerfi og rafeindir/ }));
   fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
   for (const puzzle of periodicPuzzles) {
     fireEvent.click(radios(container).find((b) => b.textContent === puzzle.fullShorthand)!);
@@ -68,7 +68,7 @@ function playLevel3(ui: Ui, container: HTMLElement) {
 }
 
 function playLevel1(ui: Ui, container: HTMLElement) {
-  fireEvent.click(ui.getByRole('button', { name: /Stig 1: Skammtatölur/ }));
+  fireEvent.click(ui.getByRole('button', { name: /1\. Skammtatölur/ }));
   for (const label of ['Áfram', 'Áfram', 'Byrja']) {
     fireEvent.click(ui.getByRole('button', { name: label }));
   }
@@ -82,23 +82,21 @@ function playLevel1(ui: Ui, container: HTMLElement) {
 const ALL_DONE = /Til hamingju|lokið öllum stigum/;
 const MENU = /Af hverju rafeindabygging\?/;
 
-describe('after Stig 3', () => {
-  it('ends on its result, then the menu, when Stig 1 and Stig 2 have not been played', () => {
+describe('after part 3', () => {
+  it('ends on its result, then the menu, when parts 1 and 2 have not been played', () => {
     const { ui, container } = renderApp();
     playLevel3(ui, container);
-    expect(
-      ui.getByRole('heading', { level: 1, name: 'Stig 3: Lotukerfi og rafeindir' })
-    ).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: '3. Lotukerfi og rafeindir' })).toBeTruthy();
     expect(container.textContent).toContain('8 af 8 rétt');
     expect(container.textContent).not.toMatch(MENU);
 
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(container.textContent).toMatch(MENU);
     expect(container.textContent).toMatch(/✓ 8 af 8 rétt/);
-    expect(container.textContent).toContain('1 af 3 stigum lokið');
+    expect(container.textContent).toContain('1 af 3 hlutum lokið');
   });
 
-  it('opens no screen for having finished all three, and names Stig 3 as the menu does', () => {
+  it('opens no screen for having finished all three, and names part 3 as the menu does', () => {
     const { ui, container } = renderApp({
       level1Completed: true,
       level1Correct: 6,
@@ -109,16 +107,16 @@ describe('after Stig 3', () => {
     });
     playLevel3(ui, container);
     expect(container.textContent).not.toMatch(ALL_DONE);
-    expect(container.textContent).toContain('Stig 3: Lotukerfi og rafeindir');
-    expect(container.textContent).not.toContain('Stig 3: Eðalgasstytting');
+    expect(container.textContent).toContain('3. Lotukerfi og rafeindir');
+    expect(container.textContent).not.toContain('3. Eðalgasstytting');
 
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(container.textContent).not.toMatch(ALL_DONE);
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
   });
 });
 
-describe('after Stig 1', () => {
+describe('after part 1', () => {
   it('ends on its result when it is the level that completes the set', () => {
     const { ui, container } = renderApp({
       level2Completed: true,
@@ -126,7 +124,7 @@ describe('after Stig 1', () => {
     });
     playLevel1(ui, container);
     expect(container.textContent).not.toMatch(ALL_DONE);
-    expect(ui.getByRole('heading', { level: 1, name: 'Stig 1: Skammtatölur' })).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: '1. Skammtatölur' })).toBeTruthy();
     expect(container.textContent).toContain('8 af 8 rétt');
   });
 

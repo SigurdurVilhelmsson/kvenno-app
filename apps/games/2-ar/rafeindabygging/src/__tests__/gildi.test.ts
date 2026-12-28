@@ -20,12 +20,12 @@ describe('configurations from Z', () => {
     expect(shorthand(atomConfig(1))).toBe('1s¹');
   });
 
-  it('keeps the Cr and Cu exceptions Stig 3 teaches', () => {
+  it('keeps the Cr and Cu exceptions part 3 teaches', () => {
     expect(shorthand(atomConfig(24))).toBe('[Ar] 4s¹ 3d⁵');
     expect(shorthand(atomConfig(29))).toBe('[Ar] 4s¹ 3d¹⁰');
   });
 
-  it("agrees with every key in Stig 3's own data", async () => {
+  it("agrees with every key in part 3's own data", async () => {
     const { periodicPuzzles } = await import('../data/periodic-configs');
     // Strontium (Z = 38) is past krypton, where this engine stops.
     for (const p of periodicPuzzles.filter((q) => q.atomicNumber <= 36)) {

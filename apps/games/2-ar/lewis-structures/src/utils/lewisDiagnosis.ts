@@ -139,7 +139,7 @@ export function diagnoseDrawing(
   // question, which part 3 teaches; here it is named, not solved.
   if (!isCorrect && messages.length === 0) {
     messages.push(
-      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Part 3 skýrir hvers vegna ein formúla er betri en önnur.`
+      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`
     );
   }
 

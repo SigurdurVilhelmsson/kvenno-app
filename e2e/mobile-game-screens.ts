@@ -305,11 +305,11 @@ const BLOKKIR_TO_EXCEPTIONS: ScreenStep[] = [
   ...[51, 74, 66, 34, 40].flatMap((z) => blokkirPast([tableSquare(z)])),
 ];
 /**
- * Stig 3 opened from the Year 1 list (2026-12-25): six elements that follow the rule are
+ * Part 3 opened from the Year 1 list (2026-12-25): six elements that follow the rule are
  * counted, and Cr and Cu come after the result as Ítarefni, taught on a page of their own.
  * The first option may be right or wrong; either way Næsta leads on.
  */
-const RAF_YEAR1_STIG3_PLAYED: ScreenStep[] = [
+const RAF_YEAR1_PART3_PLAYED: ScreenStep[] = [
   { query: '?ar=1' },
   { wait: 300 },
   { css: '[data-level-card="3"]' },
@@ -324,8 +324,8 @@ const RAF_YEAR1_STIG3_PLAYED: ScreenStep[] = [
     WAIT_GUARD,
   ]).flat(),
 ];
-const RAF_YEAR1_STIG3_EXTRAS: ScreenStep[] = [
-  ...RAF_YEAR1_STIG3_PLAYED,
+const RAF_YEAR1_PART3_EXTRAS: ScreenStep[] = [
+  ...RAF_YEAR1_PART3_PLAYED,
   { clickRole: ['button', 'Opna ítarefni'] },
   WAIT_GUARD,
 ];
@@ -7121,7 +7121,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Kanna lokið — part 1 tekur við',
+      name: 'Kanna lokið — hluti 1 tekur við',
       steps: [
         ...ekOpen('kanna'),
         ...ekChain(`~${EK_MG}`, EK_ATOMS),
@@ -7424,7 +7424,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: exploreFind({ css: '[data-station="1-0"]' }),
     },
     {
-      name: 'Flæðiritið lokið — part 2 tekur við',
+      name: 'Flæðiritið lokið — hluti 2 tekur við',
       steps: [
         ...LEID_WATER,
         ...leidStations('0-2', '1-2', '1-1', '1-0'),
@@ -12182,18 +12182,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — kennsla',
+      name: 'Hluti 1 — kennsla',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Skammtatölur'],
+          clickRole: ['button', '1. Skammtatölur'],
         },
       ],
     },
     {
-      name: 'Stig 1 — kennsla 3/3',
+      name: 'Hluti 1 — kennsla 3/3',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Skammtatölur'],
+          clickRole: ['button', '1. Skammtatölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -12204,10 +12204,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      name: 'Hluti 1 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Skammtatölur'],
+          clickRole: ['button', '1. Skammtatölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -12230,10 +12230,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — svarið eftir aðra tilraun',
+      name: 'Hluti 1 — svarið eftir aðra tilraun',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Skammtatölur'],
+          clickRole: ['button', '1. Skammtatölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -12270,10 +12270,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — spurning 2',
+      name: 'Hluti 1 — spurning 2',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Skammtatölur'],
+          clickRole: ['button', '1. Skammtatölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -12304,10 +12304,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — leikur',
+      name: 'Hluti 1 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Skammtatölur'],
+          clickRole: ['button', '1. Skammtatölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -12337,18 +12337,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — kennsla',
+      name: 'Hluti 2 — kennsla',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Rafeindasmíð'],
+          clickRole: ['button', '2. Rafeindaskipan'],
         },
       ],
     },
     {
-      name: 'Stig 2 — endurgjöf',
+      name: 'Hluti 2 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Rafeindasmíð'],
+          clickRole: ['button', '2. Rafeindaskipan'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12365,10 +12365,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — ólesanlegt svar',
+      name: 'Hluti 2 — ólesanlegt svar',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Rafeindasmíð'],
+          clickRole: ['button', '2. Rafeindaskipan'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12385,10 +12385,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — svarið og svigrúmsmynd eftir aðra tilraun',
+      name: 'Hluti 2 — svarið og svigrúmsmynd eftir aðra tilraun',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Rafeindasmíð'],
+          clickRole: ['button', '2. Rafeindaskipan'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12417,10 +12417,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — leikur',
+      name: 'Hluti 2 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Rafeindasmíð'],
+          clickRole: ['button', '2. Rafeindaskipan'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12443,18 +12443,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — kennsla',
+      name: 'Hluti 3 — kennsla',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Lotukerfi og rafeindir'],
+          clickRole: ['button', '3. Lotukerfi og rafeindir'],
         },
       ],
     },
     {
-      name: 'Stig 3 — endurgjöf',
+      name: 'Hluti 3 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Lotukerfi og rafeindir'],
+          clickRole: ['button', '3. Lotukerfi og rafeindir'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12471,10 +12471,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — leikur',
+      name: 'Hluti 3 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Lotukerfi og rafeindir'],
+          clickRole: ['button', '3. Lotukerfi og rafeindir'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12492,10 +12492,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — undantekning (Cr) endurgjöf',
+      name: 'Hluti 3 — undantekning (Cr) endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Lotukerfi og rafeindir'],
+          clickRole: ['button', '3. Lotukerfi og rafeindir'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -12560,7 +12560,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Kanna (2026-12-23): six predictions on the book's ionisation energies, before Stig 1
+    // Kanna (2026-12-23): six predictions on the book's ionisation energies, before part 1
     // names the quantum numbers. Each is answered with its first option; nothing is counted.
     {
       name: 'Kanna — kalíum, spá',
@@ -12623,7 +12623,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
-    // Svigrúmsmyndir (2026-12-23): Hund's rule done by hand, after Stig 2. A first wrong try
+    // Svigrúmsmyndir (2026-12-23): Hund's rule done by hand, after part 2. A first wrong try
     // is told which rule the diagram breaks and keeps the diagram; the second shows the
     // atom's diagram in the same boxes.
     {
@@ -12697,18 +12697,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
-    // Stig 3 as a first-year meets it: the result that offers the Ítarefni, its page, and Cr.
+    // Part 3 as a first-year meets it: the result that offers the Ítarefni, its page, and Cr.
     {
-      name: 'Stig 3 af lista 1. árs — niðurstaða með ítarefni í boði',
-      steps: [...RAF_YEAR1_STIG3_PLAYED, SETTLE],
+      name: 'Hluti 3 af lista 1. árs — niðurstaða með ítarefni í boði',
+      steps: [...RAF_YEAR1_PART3_PLAYED, SETTLE],
     },
     {
-      name: 'Stig 3 af lista 1. árs — ítarefni, kennsla',
-      steps: [...RAF_YEAR1_STIG3_EXTRAS, SETTLE],
+      name: 'Hluti 3 af lista 1. árs — ítarefni, kennsla',
+      steps: [...RAF_YEAR1_PART3_EXTRAS, SETTLE],
     },
     {
-      name: 'Stig 3 af lista 1. árs — ítarefni, króm',
-      steps: [...RAF_YEAR1_STIG3_EXTRAS, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
+      name: 'Hluti 3 af lista 1. árs — ítarefni, króm',
+      steps: [...RAF_YEAR1_PART3_EXTRAS, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -12719,9 +12719,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 af lista 1. árs — ítarefni, svar',
+      name: 'Hluti 3 af lista 1. árs — ítarefni, svar',
       steps: [
-        ...RAF_YEAR1_STIG3_EXTRAS,
+        ...RAF_YEAR1_PART3_EXTRAS,
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
         { css: '[role="radio"]' },

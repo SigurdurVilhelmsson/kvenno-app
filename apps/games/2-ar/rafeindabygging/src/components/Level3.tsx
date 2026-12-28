@@ -24,7 +24,7 @@ import { valenceOf } from '../utils/electrons';
 import { shorthandSlip } from '../utils/slips';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL3_TITLE = 'Stig 3: Lotukerfi og rafeindir';
+export const LEVEL3_TITLE = '3. Lotukerfi og rafeindir';
 
 /**
  * The order for a first-year: the six elements that follow the rule are counted, then Cr and Cu,

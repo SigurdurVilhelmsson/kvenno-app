@@ -115,4 +115,4 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru, og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Part 1 fer yfir lögunina skref fyrir skref.';
+  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru, og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Næsti hluti, VSEPR-kenning, fer yfir lögunina skref fyrir skref.';

@@ -2,6 +2,7 @@
 import { fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { puzzles } from '../data/quantum-numbers';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   advance,
@@ -11,10 +12,9 @@ import {
   startLevel1,
   tickBoxes,
 } from './playthrough';
-import { puzzles } from '../data/quantum-numbers';
 
 /**
- * Stig 1's options.
+ * Part 1's options.
  *
  * - The data lists every valid combination before every invalid one, and the
  *   level drew them in data order, so "tick the first two or three" passed all

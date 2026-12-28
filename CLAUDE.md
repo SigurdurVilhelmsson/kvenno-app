@@ -535,7 +535,7 @@ order at the time they were written.
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
 2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
 game then sends both `Fleiri viðfangsefni` links to the Year 1 list and names on its menu the sections
-that course uses (`year-1-visit.test.tsx`). Cr and Cu in Stig 3, which that course leaves out, are
+that course uses (`year-1-visit.test.tsx`). Cr and Cu in part 3, which that course leaves out, are
 then Ítarefni: they come after `N af 6 rétt`, marked and not counted (Siggi, 2026-12-25;
 `year-1-exceptions.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
 `games-link-to-hub.test.ts` and Year 1's `chain-string.test.ts` read `year:` off the card, and
@@ -573,15 +573,15 @@ shared parts in `packages/shared/components/Practice/` build them:
   on a section the course does not teach, and `ExtraMark` stands beside the heading of such an item
   inside a section. A marked card counts as any other. Marked items inside a counted section are
   its last, come after its result and are not counted (Siggi, 2026-12-23): `useRunWithExtras`
-  runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
-  `2-ar/hess-law` ends `N af 6 rétt` and Stig 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
+  runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so part 2 of
+  `2-ar/hess-law` ends `N af 6 rétt` and part 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
   Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
   2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
   Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
-  the two Born-Haber puzzles in `2-ar/hess-law` and, in Stig 3 of `2-ar/organic-nomenclature`,
+  the two Born-Haber puzzles in `2-ar/hess-law` and, in part 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
-  Stig 3 of `2-ar/redox-reactions` is taught and carries none.
+  Part 3 of `2-ar/redox-reactions` is taught and carries none.
   For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in Stig 3 of
   `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in Beita of
   `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in

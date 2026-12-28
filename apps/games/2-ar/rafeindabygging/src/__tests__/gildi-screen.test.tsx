@@ -3,9 +3,9 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
-import { gildiOption, playGildi, radios, startGildi, wrongGildi } from './playthrough';
 import { GildiScreen, answerOf, isAnswer } from '../components/GildiScreen';
 import { GILDI_ITEMS } from '../data/gildi';
+import { gildiOption, playGildi, radios, startGildi, wrongGildi } from './playthrough';
 
 /**
  * Gildisrafeindir og jónir on the shared practice loop (docs/game-ux-standard.md, 2026-12-22):
@@ -40,7 +40,7 @@ describe('Gildisrafeindir og jónir screen', () => {
     expect(document.activeElement?.tagName).toBe('H1');
     expect(document.activeElement?.textContent).toBe('Gildisrafeindir og jónir');
     fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
-    expect(screen.getByRole('button', { name: /Stig 1: Skammtatölur/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /1\. Skammtatölur/ })).toBeTruthy();
   });
 
   it('shows the picked element’s symbol, valence and ion', () => {
@@ -72,7 +72,7 @@ describe('Gildisrafeindir og jónir screen', () => {
     expect(card.textContent).toContain('Æfing');
     expect(card.textContent).toContain('9 af 10 rétt');
     // It is not a level: the progress line counts levels only.
-    expect(document.body.textContent).toContain('0 af 3 stigum lokið');
+    expect(document.body.textContent).toContain('0 af 3 hlutum lokið');
   });
 
   it('names the slip of every wrong option on the first try, without the answer', () => {

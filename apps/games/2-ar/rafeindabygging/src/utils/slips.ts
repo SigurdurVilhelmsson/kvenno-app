@@ -17,7 +17,7 @@ import {
   type WrittenSubshell,
 } from './electrons';
 
-// --- Stig 1: a combination of quantum numbers ---
+// --- part 1: a combination of quantum numbers ---
 
 export interface QuantumCombination {
   l: number;
@@ -29,7 +29,7 @@ export type QuantumRule = 'l' | 'ml' | 'ms';
 
 /**
  * Which of the three rules a combination (l, mₗ, mₛ) breaks for this n, or
- * `null` where it breaks none. The three rules are the whole of Stig 1: l from
+ * `null` where it breaks none. The three rules are the whole of part 1: l from
  * 0 to n − 1, mₗ from −l to +l, mₛ either +½ or −½.
  */
 export function brokenRule(n: number, { l, ml, ms }: QuantumCombination): QuantumRule | null {
@@ -114,7 +114,7 @@ export function missingLine(missed: number, onlyMissing: boolean): string {
     : `Það vantar líka ${what}.`;
 }
 
-// --- Stig 2: a typed electron configuration ---
+// --- part 2: a typed electron configuration ---
 
 const CAPACITY: Record<string, number> = { s: 2, p: 6, d: 10, f: 14 };
 const capacityOf = (s: WrittenSubshell) => CAPACITY[s.subshell[1]];
@@ -151,10 +151,10 @@ export function configSlip(typed: string, correct: string): string {
 export function unreadableConfig(typed: string): string {
   return typed.includes('[')
     ? 'Skrifaðu alla rafeindaskipanina frá 1s, án eðalgasstyttingar.'
-    : 'Leikurinn les þetta ekki sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda í því, og bil á milli, t.d. 1s2 2s2 2p1 (bór).';
+    : 'Þetta er ekki hægt að lesa sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda í því, og bil á milli, t.d. 1s2 2s2 2p1 (bór).';
 }
 
-// --- Stig 3: a noble-gas shorthand chosen from four ---
+// --- part 3: a noble-gas shorthand chosen from four ---
 
 const NOBLE_Z: Record<string, number> = { He: 2, Ne: 10, Ar: 18, Kr: 36, Xe: 54 };
 

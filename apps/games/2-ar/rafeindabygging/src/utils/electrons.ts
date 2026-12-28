@@ -76,7 +76,7 @@ function readFrom(text: string, start: number): WrittenSubshell[] | null {
 /**
  * When a wrong answer holds exactly the right subshells with the right electrons
  * and only their order differs, the first pair out of order: `['4s', '3d']` for
- * iron written `… 3d⁶ 4s²`. `null` otherwise. Stig 2 grades the order the book
+ * iron written `… 3d⁶ 4s²`. `null` otherwise. Part 2 grades the order the book
  * writes, the Aufbau order, and this lets it say so rather than only "Rangt",
  * since the electron counts it checks first all agree (decisions item 64).
  */

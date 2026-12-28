@@ -13,16 +13,10 @@ import { printDecimal } from '@shared/utils';
 
 import { KANNA_METALS, VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import { SPECIFIC_HEAT, finalTemperature, heat } from '../engine/varmi';
-import { HeatPractice } from './HeatPractice';
+import { HeatPractice, type HeatSectionProps } from './HeatPractice';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const VARMAMAELINGAR_TITLE = 'Varmamælingar';
-
-interface Props {
-  /** Called once, when the result opens. A right second try counts. */
-  onComplete: (correct: number, total: number) => void;
-  onBack: () => void;
-}
 
 const WATER_G = 200;
 const WATER_T = 20;
@@ -122,7 +116,7 @@ function HotMetal() {
   );
 }
 
-export function Varmamaelingar(props: Props) {
+export function Varmamaelingar(props: HeatSectionProps) {
   return (
     <HeatPractice
       {...props}

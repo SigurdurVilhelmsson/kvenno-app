@@ -24,7 +24,7 @@ import { QUANTUM_PAGES } from './QuantumPages';
 import { L, quantumText } from './QuantumText';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL1_TITLE = 'Stig 1: Skammtatölur';
+export const LEVEL1_TITLE = '1. Skammtatölur';
 
 interface Level1Props {
   /** Called once, when the result opens, with the run's count. */

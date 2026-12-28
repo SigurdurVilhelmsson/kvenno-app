@@ -125,9 +125,9 @@ export const TENGIN_STEPS: TenginStep[] = [
     // The book's observation, not something the table decides.
     outcome: 'jofn',
     explanation:
-      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Part 3 sýnir hvernig slík jón er teiknuð, með vokmyndum.',
+      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.',
   },
 ];
 
 export const TENGIN_SUMMARY =
-  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Part 3 fjallar um hvernig slíkum jónum er lýst.';
+  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Næsti hluti, Formleg hleðsla og vokmyndir, fjallar um hvernig slíkum jónum er lýst.';
