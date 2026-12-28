@@ -62,8 +62,10 @@ const NODE_FOR_CARD: Record<string, string> = {
 const ELECTIVE_FILES = [
   'apps/games/3-ar/lotubundnir-eiginleikar/src/App.tsx',
   'apps/games/3-ar/galvaniker/src/App.tsx',
+  'apps/games/3-ar/rafgreining/src/App.tsx',
 ];
-const ELECTIVE = 'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker';
+const ELECTIVE =
+  'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining';
 
 const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
 const titlesIn = (source: string) =>

@@ -375,3 +375,42 @@ export function Cell() {
     </g>
   );
 }
+
+/** A battery drives silver from a bar to a spoon, which is plated as far up as it is wet. */
+export function Plating() {
+  const glass = { x: 46, y: 62, width: 148, height: 76 };
+  const level = 82;
+  const spoon = { x: 158, bowl: 112 };
+  const wire = { fill: 'none', strokeWidth: 3.2, strokeLinejoin: 'round' as const };
+  return (
+    <g>
+      <path d="M82 46 V24 H92" stroke="#c2410c" {...wire} />
+      <path d={`M148 24 H${spoon.x} V46`} stroke="#33302d" {...wire} />
+      <rect x={92} y={10} width={34} height={28} rx={4} fill={matte('#d35a15')} />
+      <rect x={122} y={10} width={24} height={28} rx={3} fill={matte('#43525d')} />
+      <rect x={146} y={18} width={4} height={12} rx={1} fill={metal('#94a3ad')} />
+      <Text x={104} y={30} size={18} fill="#ffffff">
+        +
+      </Text>
+      <Text x={134} y={30} size={18} fill="#ffffff">
+        −
+      </Text>
+      <Beaker {...glass} level={level} color="#cfe3ea">
+        <rect x={72} y={42} width={20} height={82} rx={2} fill={metal('#c3ccd2')} />
+        <rect x={spoon.x - 4} y={42} width={8} height={level - 40} rx={3} fill={metal('#c08a3e')} />
+        <rect x={spoon.x - 4.5} y={level} width={9} height={18} fill={metal('#d3dbe0')} />
+        <ellipse cx={spoon.x} cy={spoon.bowl} rx={12} ry={18} fill={metal('#d3dbe0')} />
+        <ellipse
+          cx={spoon.x}
+          cy={spoon.bowl}
+          rx={8}
+          ry={13.5}
+          fill="none"
+          stroke="#5b6770"
+          strokeOpacity={0.45}
+        />
+        <Arrow from={[104, 104]} to={[136, 104]} />
+      </Beaker>
+    </g>
+  );
+}

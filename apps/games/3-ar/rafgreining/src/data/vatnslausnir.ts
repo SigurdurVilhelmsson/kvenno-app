@@ -4,8 +4,8 @@ import { E, volts } from '@shared/engine/potentials';
 
 /**
  * 2. Vatnslausnir: water can be oxidised and reduced too, so in a solution there is a choice at
- * each electrode. The table of E° says which it is, with chloride as the one exception the book
- * names (ch. 17, m68827): oxygen forms so slowly that chlorine comes instead.
+ * each electrode. The table of E° says which it is, with chloride as the one exception: oxygen
+ * forms so slowly that a strong solution gives chlorine. The book (m68827) names both gases.
  */
 export const VATNSLAUSNIR_TITLE = '2. Vatnslausnir';
 

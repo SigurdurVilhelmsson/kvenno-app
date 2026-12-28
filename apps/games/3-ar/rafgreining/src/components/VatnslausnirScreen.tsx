@@ -53,7 +53,7 @@ export function VatnslausnirScreen(props: SectionProps) {
           <PotentialTable rows={TAUGHT} caption="E° fyrir málma og vatn, það hæsta efst" />
           <InfoBox kind="watch">
             Klóríð er undantekning. E° er lægra fyrir vatn en Cl⁻, en súrefni myndast svo hægt að
-            klórgas kemur í staðinn.
+            klórgas kemur í staðinn ef nóg er af Cl⁻.
           </InfoBox>
           <InfoBox kind="remember">
             Súlfat og nítrat oxast ekki. Í lausnum með þeim myndast súrefni úr vatninu.
