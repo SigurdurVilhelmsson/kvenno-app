@@ -3380,6 +3380,106 @@ const LOTU_TO_LAST_LIGHT: ScreenStep[] = [
   WAIT_GUARD,
 ];
 
+/**
+ * Lífræn efnahvörf (`3-ar/lifraen-efnahvorf`): Kanna and four numbered sections. In Sveigðar
+ * örvar a press on a place that has a pair and then on an atom draws an arrow, and in Kjarnsækin
+ * skiptihvörf a bond and an atom are marked on the line drawings. A wrong first try offers Næsta
+ * beside Reyna aftur, so a path goes past an item on one half of its answer. Both sections draw
+ * more under the item once it is checked, so its own words name it (`signature`).
+ */
+const hvorfOpen = (section: string): ScreenStep[] => [
+  { css: `[data-level-card="${section}"]` },
+  { wait: 300 },
+];
+const hvorfAtom = (id: string): ScreenStep => ({ css: `[data-press-atom="${id}"]` });
+const hvorfBond = (id: string): ScreenStep => ({ css: `[data-press-bond="${id}"]` });
+/** Past `times` predictions on whatever stands first. */
+const hvorfPredicted = (section: string, times: number): ScreenStep[] => [
+  ...hvorfOpen(section),
+  ...Array.from({ length: times }, () => [...VARMABEKKUR_PREDICT, WAIT_GUARD]).flat(),
+];
+const hvorfPast = (...answers: ScreenStep[][]): ScreenStep[] =>
+  answers.flatMap((answer) => [
+    ...answer,
+    { clickRole: ['button', 'Athuga'] } as ScreenStep,
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] } as ScreenStep,
+    WAIT_GUARD,
+  ]);
+/** The same wrong answer twice, which prints the right one. */
+const hvorfTwice = (answer: ScreenStep[]): ScreenStep[] => [
+  ...answer,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+const hvorfLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  signature: { css: '[data-item] > p:nth-of-type(2)' },
+  viewports: ['android', 'iphone', 'se'],
+  ...more,
+});
+const HVORF_BYRJA: ScreenStep[] = [{ clickRole: ['button', 'Byrja'] }, WAIT_GUARD];
+const HVORF_FIRST: ScreenStep[] = [{ css: '[role="radio"]' }];
+/** Three of the four pairs in Kanna's search. */
+const HVORF_THREE_FOUND: ScreenStep[] = [
+  ...hvorfPredicted('kanna', 2),
+  hvorfAtom('O'),
+  { clickRole: ['button', 'NH₃ og H⁺'] },
+  hvorfAtom('N'),
+  { clickRole: ['button', 'Br⁻ og (CH₃)₃C⁺'] },
+  hvorfAtom('Br'),
+  { clickRole: ['button', 'Eten og H⁺'] },
+];
+/** One arrow to each of the first five tasks: the whole answer of the fourth and the fifth. */
+const HVORF_TO_BUTENE: ScreenStep[] = [
+  ...hvorfOpen('orvar'),
+  ...HVORF_BYRJA,
+  ...hvorfPast(
+    [hvorfAtom('O'), hvorfAtom('H')],
+    [hvorfAtom('N'), hvorfAtom('H')],
+    [hvorfAtom('N'), hvorfAtom('C')],
+    [hvorfBond('C-Br'), hvorfAtom('Br')],
+    [hvorfAtom('O'), hvorfAtom('C')]
+  ),
+];
+const hvorfReactant = (side: number) =>
+  `[aria-label="Efnin sem hvarfast"] > div:nth-child(${side + 1})`;
+/** Marks a bond of one reactant and an atom of the other. */
+const hvorfMarks = (bondSide: number, bond: number, atom: number): ScreenStep[] => [
+  { css: `${hvorfReactant(bondSide)} [data-press-bond="${bond}"]` },
+  { css: `${hvorfReactant(1 - bondSide)} [data-press-atom="${atom}"]` },
+];
+const HVORF_TO_ESTER: ScreenStep[] = [
+  ...hvorfPredicted('skipti', 1),
+  ...HVORF_BYRJA,
+  ...hvorfPast(hvorfMarks(0, 0, 0), hvorfMarks(0, 0, 0), hvorfMarks(0, 0, 0)),
+];
+const HVORF_ALL_RATES: ScreenStep[] = [
+  ...hvorfPredicted('leidir', 2),
+  { clickRole: ['button', '1'] },
+  { clickRole: ['button', '2'] },
+];
+const HVORF_PATHS_START: ScreenStep[] = [
+  ...HVORF_ALL_RATES,
+  { clickRole: ['button', '3'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  WAIT_GUARD,
+  ...HVORF_BYRJA,
+];
+const HVORF_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  viewports: ['android', 'iphone'],
+};
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -17893,6 +17993,150 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Ljós frá örvuðum rafeindum — lok',
       steps: [...LOTU_TO_LAST_LIGHT, ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+  ],
+  '3-ar/lifraen-efnahvorf': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — fyrri spá',
+      steps: [...hvorfOpen('kanna')],
+      loop: HVORF_PREDICTION,
+    },
+    {
+      name: 'Kanna — seinni spá',
+      steps: [...hvorfPredicted('kanna', 1)],
+      loop: HVORF_PREDICTION,
+    },
+    {
+      name: 'Kanna — leit, ekkert par hér',
+      steps: [...hvorfPredicted('kanna', 2), hvorfAtom('C')],
+    },
+    {
+      name: 'Kanna — leit, síðasta parið',
+      steps: HVORF_THREE_FOUND,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { css: '[data-press-bond="b-c"]' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...HVORF_THREE_FOUND,
+        hvorfBond('b-c'),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — kennsla',
+      steps: [...hvorfOpen('hver')],
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — OH⁻',
+      steps: [...hvorfOpen('hver'), ...HVORF_BYRJA],
+      loop: hvorfLoop([{ css: '[role="radio"]:nth-child(2)' }]),
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — katjón',
+      steps: [...hvorfOpen('hver'), ...HVORF_BYRJA, ...hvorfPast(HVORF_FIRST)],
+      loop: hvorfLoop(HVORF_FIRST, { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — vísbending og svar',
+      steps: [
+        ...hvorfOpen('hver'),
+        ...HVORF_BYRJA,
+        ...hvorfPast(HVORF_FIRST),
+        { clickRole: ['button', 'Vísbending'] },
+        ...hvorfTwice(HVORF_FIRST),
+      ],
+    },
+    {
+      name: '2. Sveigðar örvar — kennsla',
+      steps: [...hvorfOpen('orvar'), { clickRole: ['button', 'Ein'] }],
+    },
+    {
+      name: '2. Sveigðar örvar — HCl gefur róteind',
+      steps: [...hvorfOpen('orvar'), ...HVORF_BYRJA],
+      loop: hvorfLoop([hvorfAtom('O'), hvorfAtom('H')]),
+    },
+    {
+      name: '2. Sveigðar örvar — but-2-en og HBr',
+      steps: HVORF_TO_BUTENE,
+      loop: hvorfLoop([hvorfBond('b-c'), hvorfAtom('H')], { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Sveigðar örvar — svarið',
+      steps: [...HVORF_TO_BUTENE, ...hvorfTwice([hvorfBond('b-c'), hvorfAtom('H')])],
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — spá',
+      steps: [...hvorfOpen('skipti')],
+      loop: HVORF_PREDICTION,
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — kennsla',
+      steps: [...hvorfPredicted('skipti', 1)],
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — 1-brómbútan',
+      steps: [...hvorfPredicted('skipti', 1), ...HVORF_BYRJA],
+      loop: hvorfLoop(hvorfMarks(0, 0, 0)),
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — ester',
+      steps: HVORF_TO_ESTER,
+      loop: hvorfLoop(hvorfMarks(0, 0, 0), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — svarið',
+      steps: [...HVORF_TO_ESTER, ...hvorfTwice(hvorfMarks(0, 0, 0))],
+    },
+    {
+      name: '4. SN1 og SN2 — fyrri spá',
+      steps: [...hvorfOpen('leidir')],
+      loop: HVORF_PREDICTION,
+    },
+    {
+      name: '4. SN1 og SN2 — seinni spá',
+      steps: [...hvorfPredicted('leidir', 1)],
+      loop: HVORF_PREDICTION,
+    },
+    {
+      name: '4. SN1 og SN2 — hraðinn við hvern CH₃-hóp',
+      steps: HVORF_ALL_RATES,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: '3' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
+      name: '4. SN1 og SN2 — kennsla',
+      steps: HVORF_PATHS_START.slice(0, -2),
+    },
+    {
+      name: '4. SN1 og SN2 — 1°, 2° eða 3°',
+      steps: HVORF_PATHS_START,
+      loop: hvorfLoop(HVORF_FIRST, { signature: undefined }),
+    },
+    {
+      name: '4. SN1 og SN2 — hvor leiðin og hvers vegna',
+      steps: [...HVORF_PATHS_START, ...hvorfPast(HVORF_FIRST, HVORF_FIRST)],
+      loop: hvorfLoop([{ clickRole: ['radio', 'SN2, því katjónin er stöðug'] }], {
+        signature: undefined,
+      }),
     },
   ],
 };

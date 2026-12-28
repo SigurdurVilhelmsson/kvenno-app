@@ -709,6 +709,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts. |
 | `3-ar/lotubundnir-eiginleikar` | Aligned from the start (2026-12-28): menu, Kanna (a search for the number that follows the size of atoms), 1. Virk kjarnhleðsla, 2. Regla Slaters, 3. Línurit frá Li til Ar (points placed, lines told apart), 4. Stærð atóma og jóna, 5. Jónunarorka og rafeindasækni, 6. Málmar, málmleysingjar og oxíð, Óþekkt frumefni (an element found on the periodic table), Ljós frá örvuðum rafeindum (uncounted). |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
+| `3-ar/lifraen-efnahvorf`     | Aligned: menu, Hvar eru rafeindirnar? (two predictions, a search), Kjarnsækin og rafsækin efni, Sveigðar örvar (arrows the student draws), Kjarnsækin skiptihvörf, SN1 og SN2. The second step is not built. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

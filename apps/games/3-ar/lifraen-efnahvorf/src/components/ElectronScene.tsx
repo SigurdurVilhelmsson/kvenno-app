@@ -13,6 +13,7 @@ import {
 import {
   away,
   boundsOf,
+  CHARGE_REACH,
   chargeAngle,
   alongArrow,
   drawArrows,
@@ -54,6 +55,8 @@ export interface ElectronSceneProps {
 }
 
 const HYDROGENS = ['', 'H', 'H₂', 'H₃'];
+/** The ring round a pressed, marked or overfull atom. */
+const RING = 14;
 
 /** Half the width of an element's letters, in px at full size. */
 const half = (atom: SceneAtom) =>
@@ -152,15 +155,17 @@ export function ElectronScene({
           const full = isOverfull(scene, atom.id);
           const chosen = isPicked(picked, atom.id);
           const ringed = isPicked(marked, atom.id);
-          const badge = away(atom, chargeAngle(scene, atom), 21);
+          // The hydrogens written beside a letter step out of its ring.
+          const circled = full || chosen || ringed;
+          const badge = away(atom, chargeAngle(scene, atom), CHARGE_REACH);
           const left = atom.side === 'left';
           return (
             <g key={atom.id} data-scene-atom={atom.id} data-charge={charge}>
-              {(full || chosen || ringed) && (
+              {circled && (
                 <circle
                   cx={atom.x}
                   cy={atom.y}
-                  r={14}
+                  r={RING}
                   data-overfull={full || undefined}
                   className={
                     full
@@ -211,7 +216,7 @@ export function ElectronScene({
               </text>
               {atom.hydrogens > 0 && !atom.drawn && (
                 <text
-                  x={atom.x + (left ? -1 : 1) * (half(atom) + 1)}
+                  x={atom.x + (left ? -1 : 1) * (circled ? RING + 2 : half(atom) + 1)}
                   y={atom.y}
                   textAnchor={left ? 'end' : 'start'}
                   dominantBaseline="central"

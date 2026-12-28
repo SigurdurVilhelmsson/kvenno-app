@@ -87,7 +87,7 @@ export function TeachingPage({ heading, words, beside, onStart }: TeachingPagePr
   return (
     <>
       <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 lg:grid lg:grid-cols-2 lg:gap-x-6 phone:mb-3 phone:p-3">
-        <div className="space-y-3 text-warm-700 phone:text-sm">
+        <div className="space-y-3 text-warm-700 phone:text-sm" data-item-start>
           <h2 className="text-xl font-bold text-warm-800 phone:text-lg">{heading}</h2>
           {words}
         </div>

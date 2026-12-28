@@ -20,7 +20,7 @@ export const REASONS: readonly { id: Reason; text: string }[] = [
   { id: 'par', text: 'Kjarnsækið: hér er stakt rafeindapar' },
   { id: 'pi', text: 'Kjarnsækið: hér er par í π-tengi' },
   { id: 'plus', text: 'Rafsækið: hér er plúshleðsla' },
-  { id: 'delta', text: 'Rafsækið: nágranninn dregur til sín rafeindir, δ+' },
+  { id: 'delta', text: 'Rafsækið: hér er δ+' },
 ];
 
 export interface MarkedItem {
@@ -126,7 +126,7 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
   if ('bond' in mark) {
     if (picked === 'par') return 'Merkt er tengi, ekki atóm. Stök pör eru á atómum.';
     if (picked === 'plus') return 'Hvorugt kolefnið við merkta tengið ber hleðslu.';
-    return 'Kolefnin sitt hvorum megin við merkta tengið eru jafn rafneikvæð, svo hvorugt dregur rafeindirnar frá hinu.';
+    return 'Kolefnin tvö í merkta tenginu eru jafn rafneikvæð, svo hvorugt dregur rafeindirnar frá hinu.';
   }
   const { element, hydrogens } = atomOf(scene, mark.atom);
   const charge = chargeOf(scene, mark.atom);

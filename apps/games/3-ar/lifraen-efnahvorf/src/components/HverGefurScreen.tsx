@@ -77,6 +77,7 @@ function Page({ onStart }: { onStart: () => void }) {
           </p>
           <InfoBox kind="remember">
             Kjarnsækið efni á stakt rafeindapar eða π-tengi. Rafsækið efni er plúshlaðið eða δ+.
+            Atóm er δ+ þegar rafneikvæðari nágranni dregur til sín rafeindirnar í tenginu.
           </InfoBox>
           <InfoBox kind="watch">
             Stök pör eru oft ekki teiknuð og þá þarf að telja. Óhlaðið nitur með þrjú tengi á eitt
@@ -134,12 +135,12 @@ function OneMark({ run }: { run: PracticeRun }) {
             Gefur merkti staðurinn par eða tekur við því?
           </p>
           <p className="mt-1 text-sm text-warm-700">
-            {item.name}. {what}
+            {item.name}. <span className="phone:sr-only">{what}</span>
           </p>
           <div className="mt-3 flex min-h-40 items-center justify-center phone:min-h-0">
             <ElectronScene
               scene={item.scene}
-              scale={phone ? 0.85 : 1}
+              scale={phone ? 0.75 : 1}
               marked={item.mark}
               hidePairs={!out}
               partial={out ? item.partial : undefined}

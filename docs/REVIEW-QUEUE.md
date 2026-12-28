@@ -10445,6 +10445,51 @@ word. Detail: the game's README, under the section's own name.
 
 - [ ] On a phone: is each carbon of límónen easy to press?
 
+### C90. Lífræn efnahvörf, first step: electrons and substitution (2026-12-28)
+
+The third of the seven additions for EFNA3LÍ05 and its first new game, for weeks 4 and 5. Claude
+drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **The game marks before it names.** In part 3 the student marks the bond that breaks and the atom
+      that takes its place, and the game writes the product and its name.
+- [ ] **SN2 is about halogen alkanes only,** though the handout also speaks of alcohols.
+- [ ] **No elimination,** and 2° carbon is said to go either way.
+- [ ] **What drives the ester and amide reactions** is one line each: `H⁺ hvatar` and `þarf hita`. The
+      steps between are not shown.
+- [ ] **The rates of the two ways** are from OpenStax Organic Chemistry (11.3 and 11.5). Does the class
+      use other numbers?
+
+**Words to confirm**
+
+- [ ] `kjarnsækið` and `rafsækið efni`, `farhópur`, `skiptihvarf`, `sveigð ör` and `bein árás` (SN2's
+      one step, before it has its name)
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The menu:** `Lífræn efni hvarfast þegar rafeindapar færist frá einu atómi til annars. Fylgdu parinu.`,
+      `Tvö efni mætast. Finndu parið sem fer í nýja tengið.`,
+      `Hver gefur rafeindapar og hver tekur við því? Stök pör, π-tengi, plús og δ+.`,
+      `Teiknaðu hvert rafeindirnar fara og sjáðu hvað örvarnar gera við sameindirnar.`,
+      `Einn hópur fer og annar kemur: alkóhól, amín, esterar og amíð.` and
+      `Eitt skref eða tvö? Pláss og stöðugleiki katjónar ráða leiðinni.`
+- [ ] **What is found in the opening:** `Alltaf gefur annar rafeindapar og hinn tekur við því. Sá sem gefur er kjarnsækinn og á stakt par eða π-tengi. Sá sem tekur við er rafsækinn og er plúshlaðinn eða δ+.`
+- [ ] **Part 1:** `Efnið sem gefur parið er kjarnsækið: það sækir í plúshleðslu, eins og kjarnar bera. Efnið sem tekur við parinu er rafsækið: það sækir í rafeindir.`
+      and `Gefur merkti staðurinn par eða tekur við því?`
+- [ ] **Part 2:** `Sveigð ör sýnir hvert eitt rafeindapar fer. Hún byrjar þar sem parið er, á stöku pari eða í tengi, og endar við atómið sem fær það.`
+      and `Kolefni rúmar fjögur tengi og vetni eitt. Þegar þau fá nýtt tengi þarf gamalt að rofna um leið, nema atómið sé plúshlaðið.`
+- [ ] **Part 3:** `Kjarnsækið efni gefur par í nýtt tengi við δ+ kolefni. Hópurinn sem var þar fyrir fer með sitt par. Hann er kallaður farhópur.`,
+      `Hvaða tengi rofnar og hvaða atóm kemur í staðinn?` and
+      `Tengi á milli tveggja kolefna er óskautað og rofnar ekki hér. Kolefniskeðjan helst heil.`
+- [ ] **Part 4:** `Pláss ræður SN2 og stöðug katjón ræður SN1. Á 2° kolefni geta báðar leiðir komið til greina.`,
+      `Leiðirnar tvær ganga hvor í sína áttina.` and
+      `Talan segir hve margar agnir taka þátt í hæga skrefinu.`
+
+**Hand checks**
+
+- [ ] On a phone: is it clear in part 2 that you press the pair first and then the atom?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

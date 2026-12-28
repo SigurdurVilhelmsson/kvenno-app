@@ -4,7 +4,7 @@
  * worked out from that, so an arrow that moves a pair redraws the picture by itself.
  */
 
-import { atomOf, bondOf, type Arrow, type Scene, type SceneAtom } from './push';
+import { atomOf, bondOf, chargeOf, type Arrow, type Scene, type SceneAtom } from './push';
 
 export interface Point {
   x: number;
@@ -15,6 +15,8 @@ export interface Point {
 export const LETTER = 17;
 /** How far a lone pair stands from the middle of its atom. */
 export const PAIR_REACH = 15;
+/** How far an atom's charge stands from its middle. */
+export const CHARGE_REACH = 21;
 /** How far a drawn hydrogen's letter stands from the middle of its atom. */
 export const HYDROGEN_REACH = 28;
 
@@ -136,6 +138,10 @@ function drawArrow(scene: Scene, { from, to }: Arrow, before: readonly DrawnArro
     ...scene.atoms.flatMap((atom) =>
       (atom.drawn ?? []).map((angle) => away(atom, angle, HYDROGEN_REACH))
     ),
+    // An arrow from a bond is short enough for its bow to cover the charge it goes to.
+    ...('bond' in from && chargeOf(scene, to) !== 0
+      ? [away(target, chargeAngle(scene, target), CHARGE_REACH)]
+      : []),
     ...before.flatMap(alongArrow),
   ];
   const room = (bend: Point) => {
@@ -145,6 +151,18 @@ function drawArrow(scene: Scene, { from, to }: Arrow, before: readonly DrawnArro
   };
   const [up, down] = bends;
   const bend = room(down) > room(up) + 14 ? down : up;
+  if ('atom' in from) {
+    // Two pairs as near as each other: the one on the side the arrow bows to.
+    const source = atomOf(scene, from.atom);
+    const angles = pairAngles(scene, source);
+    const aim = towards(source, bend);
+    if (angles.length)
+      start = away(
+        source,
+        angles.reduce((a, b) => (between(b, aim) < between(a, aim) ? b : a)),
+        PAIR_REACH + 5
+      );
+  }
   // The head comes in between the target's lone pairs, not on top of one.
   const back = towards(target, bend);
   const pairs = pairAngles(scene, target);

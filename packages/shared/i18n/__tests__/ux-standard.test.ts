@@ -70,6 +70,7 @@ const ALIGNED = [
   '3-ar/leysnijafnvaegi',
   '3-ar/lotubundnir-eiginleikar',
   '3-ar/thermodynamics-predictor',
+  '3-ar/lifraen-efnahvorf',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */
