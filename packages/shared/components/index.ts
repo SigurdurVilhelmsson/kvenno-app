@@ -183,6 +183,13 @@ export {
   choiceReason,
   usePracticeRun,
   useRunWithExtras,
+  ItemPractice,
+  TaughtSection,
+  fieldAnswer,
+  numbersRight,
+  orderRight,
+  severalRight,
+  severalSlip,
 } from './Practice';
 export type {
   SectionBarProps,
@@ -215,6 +222,20 @@ export type {
   ReasonedOption,
   RunWithExtras,
   PracticeRun,
+  SectionProps,
+  ItemPracticeProps,
+  ItemPictures,
+  ItemControls,
+  ItemControlProps,
+  TaughtSectionProps,
+  ChoiceItem,
+  CustomItem,
+  ItemChoice,
+  NumberField,
+  NumberItem,
+  OrderItem,
+  PracticeItem,
+  SeveralItem,
 } from './Practice';
 
 // The whole periodic table, small enough for a phone, and the arrows that move a pick on it

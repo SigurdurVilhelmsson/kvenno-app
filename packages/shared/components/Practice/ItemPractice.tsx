@@ -1,45 +1,60 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { useArmedSince } from '../../utils/armed';
+import { parseStudentNumber } from '../../utils/numbers';
+import { useScreenTop } from '../../utils/reveal';
+import { gradeScientific } from '../../utils/scientific';
+import { shuffleArray } from '../../utils/shuffle';
+import { FeedbackPanel } from '../FeedbackPanel';
+import { ScientificInput } from '../ScientificInput';
+import { Unbroken } from './ExplorePage';
 import {
-  FeedbackPanel,
-  HintButton,
-  LabField,
-  OptionList,
-  PracticeActions,
-  PracticeFrame,
-  ResultScreen,
-  SectionBar,
-  Unbroken,
-  usePracticeRun,
-  type PracticeRun,
-} from '@shared/components';
-import { elementAt } from '@shared/data/periodic-table';
-import {
-  formatDecimal,
-  parseStudentNumber,
-  shuffleArray,
-  useArmedSince,
-  useScreenTop,
-} from '@shared/utils';
-
-import { LINE_VALUE, listed, PLOT_TOLERANCE, plotRight } from '../data/linurit';
-import { numbersRight, orderRight, type Item, type NumberItem, type PlotItem } from '../items';
+  fieldAnswer,
+  numbersRight,
+  orderRight,
+  severalRight,
+  severalSlip,
+  toleranceText,
+  type NumberItem,
+  type PracticeItem,
+} from './items';
+import { LabField } from './LabBench';
+import { OptionList } from './OptionList';
 import { OrderPick } from './OrderPick';
-import { ZeffGraph, type DrawnLine, type Points } from './ZeffGraph';
+import { HintButton, PracticeActions } from './PracticeActions';
+import { PracticeFrame } from './PracticeFrame';
+import { ResultScreen } from './ResultScreen';
+import { SectionBar } from './SectionBar';
+import { usePracticeRun, type PracticeRun } from './usePracticeRun';
 
+/** What the menu hands every counted section. */
 export interface SectionProps {
   /** Called once per run, as the result opens. */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-export type Pictures = Readonly<Record<string, (out: boolean) => ReactNode>>;
+export type ItemPictures = Readonly<Record<string, (out: boolean) => ReactNode>>;
 
-interface Props extends SectionProps {
+export interface ItemControlProps<Entry> {
+  entry: Entry;
+  onChange: (entry: Entry) => void;
+  /** The answer has been checked: nothing can be changed. */
+  answered: boolean;
+  /** The right answer may be shown. */
+  out: boolean;
+}
+/** The controls of a section's `custom` items, by the item's id. */
+export type ItemControls = Readonly<
+  Record<string, (props: ItemControlProps<unknown>) => ReactNode>
+>;
+
+export interface ItemPracticeProps extends SectionProps {
   title: string;
-  items: readonly Item[];
+  items: readonly PracticeItem[];
   /** Pictures under a prompt, by the item's id. Each is told when the answer is out. */
-  pictures?: Pictures;
+  pictures?: ItemPictures;
+  controls?: ItemControls;
   /** Shown between the last item and the result. */
   closing?: (onDone: () => void) => ReactNode;
 }
@@ -47,50 +62,70 @@ interface Props extends SectionProps {
 /** What the student has entered for the item on screen, whatever its kind. */
 interface Entry {
   choice: string | null;
+  chosen: ReadonlySet<string>;
   texts: readonly string[];
+  /** The power of ten beside each text, for the fields that ask for one. */
+  powers: readonly string[];
   order: readonly string[];
-  points: Points;
+  custom: unknown;
 }
 
-const emptyEntry = (item: Item): Entry => ({
+const emptyEntry = (item: PracticeItem): Entry => ({
   choice: null,
+  chosen: new Set(),
   texts: item.kind === 'number' ? item.fields.map(() => '') : [],
+  powers: item.kind === 'number' ? item.fields.map(() => '') : [],
   order: [],
-  points: {},
+  custom: item.kind === 'custom' ? item.empty : null,
 });
 
 const lines = (...parts: (string | undefined)[]) => parts.filter(Boolean).join('\n');
 
+/** `a`, `a og b`, `a, b og c`. */
+const listed = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} og ${names.at(-1)}`;
+
+/** A field's `unit` may be what its count is multiplied by, which is no part of the answer. */
+const unitOf = (unit: string | undefined) => (unit && !/^[·×]/.test(unit) ? ` ${unit}` : '');
+
 /** `Rétt svar: +5,20`, `Rétt svar: 5, 8 og 2`. */
-function answerText(item: Item): string {
+function answerText(item: PracticeItem): string {
   switch (item.kind) {
     case 'choice':
       return item.options.find((o) => o.correct)!.text;
+    case 'several':
+      return listed(item.options.filter((o) => o.correct).map((o) => o.text));
     case 'number':
-      return listed(item.fields.map((f) => `{${numberText(item, f.answer)}}`));
+      return listed(item.fields.map((f, i) => `{${fieldAnswer(item, i)}${unitOf(f.unit)}}`));
     case 'order':
       return item.order.join(' < ');
-    case 'plot':
-      return listed(
-        item.open.map(
-          (z) => `{${elementAt(z).symbol} við ${formatDecimal(LINE_VALUE[item.line](z))}}`
-        )
-      );
+    case 'custom':
+      return item.answer;
   }
 }
 
-const numberText = (item: NumberItem, value: number) => {
-  const field = item.fields[0];
-  const digits = item.tolerance > 0 ? formatDecimal(value, 2) : formatDecimal(value);
-  return `${field.prefix ?? ''}${digits}${field.unit === 'pm' ? ' pm' : ''}`;
-};
+/** What the fields hold, as numbers. NaN for one that cannot be read. */
+const readFields = (item: NumberItem, entry: Entry): number[] =>
+  item.fields.map((field, i) => {
+    if (!field.scientific) return parseStudentNumber(entry.texts[i]);
+    const typed = { mantissa: entry.texts[i], exponent: entry.powers[i] };
+    const { outcome, value } = gradeScientific(typed, field.answer);
+    return outcome === 'ogilt' ? NaN : value;
+  });
 
 /**
  * A counted section: its items one after another in the shared practice loop, whatever their
- * kind, and the result. The four kinds are a choice, one or more numbers, an order of size and
- * points on the graph.
+ * kind, and the result.
  */
-export function ItemPractice({ title, items, pictures = {}, closing, onComplete, onBack }: Props) {
+export function ItemPractice({
+  title,
+  items,
+  pictures = {},
+  controls = {},
+  closing,
+  onComplete,
+  onBack,
+}: ItemPracticeProps) {
   const run = usePracticeRun(items.length);
   const [closed, setClosed] = useState(false);
   const showClosing = run.done && closing !== undefined && !closed;
@@ -139,7 +174,7 @@ export function ItemPractice({ title, items, pictures = {}, closing, onComplete,
         position={{ current: run.index + 1, total: run.total }}
       />
       <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
-        <OneItem run={run} item={item} picture={pictures[item.id]} />
+        <OneItem run={run} item={item} picture={pictures[item.id]} control={controls[item.id]} />
       </div>
     </div>
   );
@@ -149,19 +184,22 @@ function OneItem({
   run,
   item,
   picture,
+  control,
 }: {
   run: PracticeRun;
-  item: Item;
-  picture?: (out: boolean) => ReactNode;
+  item: PracticeItem;
+  picture?: ItemPictures[string];
+  control?: ItemControls[string];
 }) {
   const { index, answered } = run;
   const [shownItem, setShownItem] = useState(item);
-  const [entry, setEntry] = useState<Entry>(() => emptyEntry(item));
+  const [saved, setEntry] = useState<Entry>(() => emptyEntry(item));
   const [invalid, setInvalid] = useState(false);
   const [hint, setHint] = useState(false);
   const [retries, setRetries] = useState(0);
   const controlRef = useRef<HTMLDivElement>(null);
   // A new item starts empty in the same render, so none is drawn with the last one's entries.
+  const entry = shownItem === item ? saved : emptyEntry(item);
   if (shownItem !== item) {
     setShownItem(item);
     setEntry(emptyEntry(item));
@@ -177,8 +215,11 @@ function OneItem({
   // The options of an item come in a fresh order each time it is opened, unless it keeps its own.
   const options = useMemo(
     () =>
-      item.kind === 'choice'
-        ? (item.inOrder ? item.options : shuffleArray([...item.options])).map((o) => ({
+      item.kind === 'choice' || item.kind === 'several'
+        ? (item.kind === 'choice' && item.inOrder
+            ? item.options
+            : shuffleArray([...item.options])
+          ).map((o) => ({
             id: o.id,
             label: o.text,
           }))
@@ -186,15 +227,21 @@ function OneItem({
     [item]
   );
 
-  const numbers = entry.texts.map(parseStudentNumber);
+  const numbers = item.kind === 'number' ? readFields(item, entry) : [];
   /** The answer may be shown: after a right one, or a second wrong one. */
   const out = answered && (run.isRight || run.showAnswer);
 
   const canCheck = {
     choice: entry.choice !== null,
-    number: entry.texts.length > 0 && entry.texts.every((text) => text.trim() !== ''),
+    several: entry.chosen.size > 0,
+    number:
+      item.kind === 'number' &&
+      item.fields.every(
+        (field, i) =>
+          entry.texts[i]?.trim() && (!field.scientific || Boolean(entry.powers[i]?.trim()))
+      ),
     order: item.kind === 'order' && entry.order.length === item.order.length,
-    plot: item.kind === 'plot' && item.open.every((z) => z in entry.points),
+    custom: item.kind === 'custom' && item.ready(entry.custom),
   }[item.kind];
 
   // Focus goes back to the first field after `Reyna aftur`, so a held Enter there would spend
@@ -212,8 +259,10 @@ function OneItem({
       run.check(numbersRight(item, numbers));
     } else if (item.kind === 'order') {
       run.check(orderRight(item, entry.order));
+    } else if (item.kind === 'several') {
+      run.check(severalRight(item, entry.chosen));
     } else {
-      run.check(plotRight(item, entry.points));
+      run.check(item.isRight(entry.custom));
     }
   });
 
@@ -225,8 +274,10 @@ function OneItem({
         return item.slip(numbers);
       case 'order':
         return item.slip(entry.order);
-      case 'plot':
-        return item.slip(entry.points);
+      case 'several':
+        return severalSlip(item, entry.chosen);
+      case 'custom':
+        return item.slip(entry.custom);
     }
   };
   const worked = () =>
@@ -245,7 +296,7 @@ function OneItem({
       retries={retries}
       retryFocus={() =>
         controlRef.current?.querySelector<HTMLElement>(
-          'input, [aria-checked="true"], [role="slider"]'
+          'input:not([type="checkbox"]), [aria-checked="true"], [role="slider"], [data-retry-focus]'
         ) ?? null
       }
       prompt={
@@ -280,11 +331,26 @@ function OneItem({
               disabled={answered}
             />
           )}
+          {item.kind === 'several' && (
+            <OptionList
+              multiple
+              label={item.prompt.replace(/[{}]/g, '')}
+              options={options}
+              selected={entry.chosen}
+              onSelect={(id) => {
+                const chosen = new Set(entry.chosen);
+                if (!chosen.delete(id)) chosen.add(id);
+                change({ chosen });
+              }}
+              disabled={answered}
+            />
+          )}
           {item.kind === 'number' && (
             <Fields
               item={item}
               texts={entry.texts}
-              onChange={(texts) => change({ texts })}
+              powers={entry.powers}
+              onChange={change}
               onEnter={check}
               disabled={answered}
               invalid={invalid}
@@ -298,15 +364,13 @@ function OneItem({
               disabled={answered}
             />
           )}
-          {item.kind === 'plot' && (
-            <Plot
-              item={item}
-              points={entry.points}
-              onChange={(points) => change({ points })}
-              answered={answered}
-              out={out}
-            />
-          )}
+          {item.kind === 'custom' &&
+            control?.({
+              entry: entry.custom,
+              onChange: (custom) => change({ custom }),
+              answered,
+              out,
+            })}
         </div>
       }
       verdict={
@@ -339,6 +403,7 @@ function OneItem({
 function Fields({
   item,
   texts,
+  powers,
   onChange,
   onEnter,
   disabled,
@@ -346,77 +411,53 @@ function Fields({
 }: {
   item: NumberItem;
   texts: readonly string[];
-  onChange: (texts: string[]) => void;
+  powers: readonly string[];
+  onChange: (part: { texts: string[] } | { powers: string[] }) => void;
   onEnter: () => void;
   disabled: boolean;
   invalid: boolean;
 }) {
+  const put = (all: readonly string[], i: number, text: string) =>
+    all.map((now, at) => (at === i ? text : now));
+  const tolerance = toleranceText(item);
+  const powerAsked = item.fields.some((field) => field.scientific);
   return (
     <div className="space-y-2">
-      {item.fields.map((field, i) => (
-        <LabField
-          key={`${item.id}-${field.label}`}
-          label={field.label}
-          unit={field.unit ?? ''}
-          prefix={field.prefix}
-          value={texts[i] ?? ''}
-          onChange={(text) => onChange(texts.map((now, at) => (at === i ? text : now)))}
-          onEnter={onEnter}
-          disabled={disabled}
-        />
-      ))}
-      {item.tolerance > 0 && (
-        <p className="text-xs text-warm-600">Vikmörk: ±{formatDecimal(item.tolerance)}</p>
+      {item.fields.map((field, i) =>
+        field.scientific ? (
+          <ScientificInput
+            key={`${item.id}-${field.label}`}
+            prefix={`${field.label} =`}
+            label={field.label}
+            mantissa={texts[i] ?? ''}
+            exponent={powers[i] ?? ''}
+            onMantissaChange={(text) => onChange({ texts: put(texts, i, text) })}
+            onExponentChange={(text) => onChange({ powers: put(powers, i, text) })}
+            mantissaPlaceholder=""
+            exponentPlaceholder=""
+            disabled={disabled}
+            onSubmit={onEnter}
+          />
+        ) : (
+          <LabField
+            key={`${item.id}-${field.label}`}
+            label={field.label}
+            unit={field.unit ?? ''}
+            prefix={field.prefix}
+            signed={field.signed}
+            value={texts[i] ?? ''}
+            onChange={(text) => onChange({ texts: put(texts, i, text) })}
+            onEnter={onEnter}
+            disabled={disabled}
+          />
+        )
       )}
+      {tolerance && <p className="text-xs text-warm-600">{tolerance}</p>}
       {invalid && (
         <p role="alert" className="text-sm font-semibold text-amber-800">
-          Skrifaðu tölu í {item.fields.length > 1 ? 'hvern reit' : 'reitinn'}, til dæmis 3 eða 2,5.
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Plot({
-  item,
-  points,
-  onChange,
-  answered,
-  out,
-}: {
-  item: PlotItem;
-  points: Points;
-  onChange: (points: Points) => void;
-  answered: boolean;
-  out: boolean;
-}) {
-  const upTo = Math.max(...item.open);
-  const over = Array.from({ length: upTo - 2 }, (_, i) => i + 3);
-  // Slater's line is drawn beside the simple one, which the student has already placed.
-  const beside: DrawnLine[] = item.line === 'slater' ? [{ id: 'simple', over }] : [];
-  const shown: DrawnLine[] = [...beside, { id: item.line, over: out ? over : item.drawn }];
-  const names = item.open.map((z) => elementAt(z).symbol);
-  return (
-    <div className="space-y-1">
-      <ZeffGraph
-        lines={shown}
-        names={item.line === 'slater' ? 'key' : undefined}
-        points={points}
-        open={item.open}
-        onPlace={answered ? undefined : (z, value) => onChange({ ...points, [z]: value })}
-        label={
-          answered
-            ? `Línurit yfir virka kjarnhleðslu. Punktarnir þínir: ${listed(
-                item.open.map(
-                  (z) => `${elementAt(z).symbol} við ${formatDecimal(points[z] ?? 0, 1)}`
-                )
-              )}.`
-            : `Línurit: merktu ${listed(names)}`
-        }
-      />
-      {!answered && (
-        <p className="text-xs text-warm-600">
-          Ýttu á línurnar þrjár eða dragðu punktana. Vikmörk: ±{formatDecimal(PLOT_TOLERANCE)}
+          {powerAsked
+            ? 'Í fyrri reitinn fer tala, til dæmis 2,5, og í þann seinni veldisvísirinn, sem er heil tala.'
+            : `Skrifaðu tölu í ${item.fields.length > 1 ? 'hvern reit' : 'reitinn'}, til dæmis 3 eða 2,5.`}
         </p>
       )}
     </div>

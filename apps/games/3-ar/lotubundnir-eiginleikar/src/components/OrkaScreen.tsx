@@ -1,12 +1,16 @@
-import { Ball, InfoBox } from '@shared/components';
+import {
+  Ball,
+  InfoBox,
+  TaughtSection,
+  type ItemPictures,
+  type SectionProps,
+} from '@shared/components';
 
 import { EA, IE1, IE_ORDER, EA_ORDER, ORKA_ITEMS, ORKA_TITLE, SC, signed } from '../data/orka';
 import { COVALENT } from '../data/radii';
 import { ION_RADIUS } from '../data/staerd';
 import { ATOM_COLOR } from './AtomRow';
 import { EnergyBars } from './EnergyBars';
-import type { Pictures, SectionProps } from './ItemPractice';
-import { TaughtSection } from './Teach';
 
 const ELECTRON = '#2563eb';
 const SCALE = 0.26;
@@ -65,7 +69,7 @@ function Exchange({
   );
 }
 
-const PICTURES: Pictures = {
+const PICTURES: ItemPictures = {
   'ie-rod': (out) =>
     out && (
       <EnergyBars

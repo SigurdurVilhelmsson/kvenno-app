@@ -9,12 +9,11 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
-import type { MenuCardTone } from '@shared/components';
+import type { MenuCardTone, SectionProps } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { HledslaScreen } from './components/HledslaScreen';
-import type { SectionProps } from './components/ItemPractice';
 import { KannaScreen } from './components/KannaScreen';
 import { LinuritScreen } from './components/LinuritScreen';
 import { LjosScreen } from './components/LjosScreen';

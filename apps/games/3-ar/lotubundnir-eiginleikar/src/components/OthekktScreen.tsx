@@ -11,12 +11,12 @@ import {
   TableSteps,
   Unbroken,
   usePracticeRun,
+  type SectionProps,
 } from '@shared/components';
 import { capitalName, elementAt } from '@shared/data/periodic-table';
 import { useArmedSince, useScreenTop } from '@shared/utils';
 
 import { firstMiss, fitting, OTHEKKT_ITEMS, OTHEKKT_TITLE } from '../data/othekkt';
-import type { SectionProps } from './ItemPractice';
 
 /** `rúbidíum (Rb), sesíum (Cs) eða fransíum (Fr)` */
 function anyOf(zs: readonly number[]): string {

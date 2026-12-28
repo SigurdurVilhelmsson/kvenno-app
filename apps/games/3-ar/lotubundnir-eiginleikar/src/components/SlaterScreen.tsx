@@ -1,4 +1,4 @@
-import { InfoBox } from '@shared/components';
+import { InfoBox, TaughtSection, type ItemPictures, type SectionProps } from '@shared/components';
 
 import { COVALENT } from '../data/radii';
 import { PLACES, SLATER_ITEMS, SLATER_TITLE, two } from '../data/slater';
@@ -12,14 +12,12 @@ import {
   slater,
 } from '../engine/kjarnhledsla';
 import { ATOM_COLOR, AtomRow } from './AtomRow';
-import type { Pictures, SectionProps } from './ItemPractice';
-import { TaughtSection } from './Teach';
 
 const F = atom('F');
 const COUNTS = screening(F);
 const S = screenedBy(COUNTS);
 
-const PICTURES: Pictures = {
+const PICTURES: ItemPictures = {
   takmork: () => (
     <AtomRow
       label="Kalíumatóm er breiðara en natríumatóm."

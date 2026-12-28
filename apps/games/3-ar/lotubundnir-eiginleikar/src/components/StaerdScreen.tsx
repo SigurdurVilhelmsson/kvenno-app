@@ -1,11 +1,15 @@
-import { Ball, InfoBox } from '@shared/components';
+import {
+  Ball,
+  InfoBox,
+  TaughtSection,
+  type ItemPictures,
+  type SectionProps,
+} from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
 import { COVALENT } from '../data/radii';
 import { BOOK_RADIUS, ION_RADIUS, STAERD_ITEMS, STAERD_TITLE } from '../data/staerd';
 import { ATOM_COLOR, AtomRow, type RowBall } from './AtomRow';
-import type { Pictures, SectionProps } from './ItemPractice';
-import { TaughtSection } from './Teach';
 
 /** Two atoms that touch, and the distance between their nuclei. */
 function BondPicture({
@@ -71,7 +75,7 @@ const ballOf = (name: string, radius: number, color: string, value = false): Row
 
 const { metal, nonmetal } = ATOM_COLOR;
 
-const PICTURES: Pictures = {
+const PICTURES: ItemPictures = {
   cl2: () => (
     <BondPicture
       names={['Cl', 'Cl']}

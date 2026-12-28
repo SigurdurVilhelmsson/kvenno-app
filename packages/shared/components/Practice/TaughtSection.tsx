@@ -1,47 +1,26 @@
 import { useState, type ReactNode } from 'react';
 
-import { ActionButton, SectionBar } from '@shared/components';
-import { useArmedAfter, useScreenTop } from '@shared/utils';
+import { useArmedAfter } from '../../utils/armed';
+import { useScreenTop } from '../../utils/reveal';
+import { ItemPractice, type ItemPracticeProps } from './ItemPractice';
+import { ActionButton } from './PracticeActions';
+import { SectionBar } from './SectionBar';
 
-import type { Item } from '../items';
-import { ItemPractice, type Pictures, type SectionProps } from './ItemPractice';
-
-interface TaughtSectionProps extends SectionProps {
-  title: string;
+export interface TaughtSectionProps extends ItemPracticeProps {
   /** What the page before the practice teaches: its words, and its picture or example. */
   heading: string;
   words: ReactNode;
   beside: ReactNode;
-  items: readonly Item[];
-  pictures?: Pictures;
 }
 
 /** A numbered section: one page that teaches, `Byrja`, and the counted practice. */
-export function TaughtSection({
-  title,
-  heading,
-  words,
-  beside,
-  items,
-  pictures,
-  onComplete,
-  onBack,
-}: TaughtSectionProps) {
+export function TaughtSection({ heading, words, beside, ...practice }: TaughtSectionProps) {
+  const { title, onBack } = practice;
   const [started, setStarted] = useState(false);
   const armed = useArmedAfter(400, started);
   useScreenTop(started ? 'practice' : 'page', { anyWidth: true });
 
-  if (started) {
-    return (
-      <ItemPractice
-        title={title}
-        items={items}
-        pictures={pictures}
-        onComplete={onComplete}
-        onBack={onBack}
-      />
-    );
-  }
+  if (started) return <ItemPractice {...practice} />;
   return (
     <div className="mx-auto max-w-5xl">
       <SectionBar title={title} onBack={onBack} />

@@ -221,12 +221,18 @@ describe('an aligned game is built from the shared parts', () => {
 
   it.each(ALIGNED)('%s: a screen that reports a count ends in ResultScreen', (game) => {
     const screens = sourceFiles(join(gamesRoot, game, 'src', 'components'));
+    // `SectionProps` is the shared type that carries `onComplete`, and `ItemPractice` and
+    // `TaughtSection` end in the result screen themselves.
     const counted = screens.filter((file) =>
-      /onComplete:\s*\(correct: number, total: number\)/.test(readFileSync(file, 'utf8'))
+      /onComplete:\s*\(correct: number, total: number\)|\bSectionProps\b[^;]*from '@shared\/components'/.test(
+        readFileSync(file, 'utf8')
+      )
     );
     expect(counted.length).toBeGreaterThan(0);
     for (const file of counted) {
-      expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(/<ResultScreen\b/);
+      expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(
+        /<(ResultScreen|ItemPractice|TaughtSection)\b/
+      );
     }
   });
 });

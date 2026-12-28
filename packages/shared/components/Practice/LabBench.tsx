@@ -2,6 +2,7 @@ import { useId, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } fro
 
 import { useArmedAfter } from '../../utils/armed';
 import { useIsWide } from '../../utils/reveal';
+import { toggleSign } from '../ScientificInput';
 
 export interface LabBenchProps {
   /** What the student would see on the bench. */
@@ -128,6 +129,11 @@ export interface LabFieldProps {
   /** Enter in the field commits, as `Athuga` does. */
   onEnter: () => void;
   disabled?: boolean;
+  /**
+   * The answer can be negative. A touch screen then gets a `±` button beside the field, since
+   * the decimal keypad of an iPhone has no minus key. A keyboard has one, so a laptop shows none.
+   */
+  signed?: boolean;
 }
 
 /**
@@ -144,6 +150,7 @@ export function LabField({
   onChange,
   onEnter,
   disabled = false,
+  signed = false,
 }: LabFieldProps) {
   const id = useId();
   return (
@@ -180,6 +187,17 @@ export function LabField({
       >
         {unit}
       </span>
+      {signed && (
+        <button
+          type="button"
+          onClick={() => onChange(toggleSign(value))}
+          disabled={disabled}
+          aria-label={`Skipta um formerki: ${label}`}
+          className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-warm-300 bg-white font-mono text-lg text-warm-700 disabled:opacity-60 pointer-coarse:inline-flex"
+        >
+          ±
+        </button>
+      )}
     </div>
   );
 }
