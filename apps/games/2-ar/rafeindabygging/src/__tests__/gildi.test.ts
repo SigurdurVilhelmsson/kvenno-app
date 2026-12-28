@@ -49,7 +49,7 @@ describe('configurations from Z', () => {
   });
 
   it('refuses what it cannot build', () => {
-    expect(() => atomConfig(37)).toThrow();
+    expect(() => atomConfig(119)).toThrow();
     expect(() => valenceElectrons(26)).toThrow();
     expect(() => lewisSides(9)).toThrow();
   });

@@ -161,7 +161,7 @@ The tables are drawn by `components/PeriodicTable.tsx`, one shared 18-column tab
 3's identify-by-particles take the answer as a pick on it, and Stig 2 shows it as a non-interactive
 locator. Below `md` it scrolls sideways inside its own box.
 
-**One column or two (`components/TableFrame.tsx`).** On a laptop (`useIsWide`) and on a phone on its
+**One column or two (the shared `TableFrame`).** On a laptop (`useIsWide`) and on a phone on its
 side (`usePhoneOnSide`) the table has the right column to itself and the question, the control, the
 verdict and the action row are on the left, so `Athuga`, the verdict and `Næsta` are on screen with
 the table at 1366 by 768. Elsewhere there is one column: the table between the question and the
@@ -274,7 +274,6 @@ src/App.tsx                      menu, chain string, best run per level (key lot
 src/components/Level1.tsx        Stig 1: generateQuestions, hint, first-try and feedback text
 src/components/Level2.tsx        Stig 2: the four generators, GROUP_QUESTIONS, masking
 src/components/Level3.tsx        Stig 3: particle questions, typed or picked answers, first-try text
-src/components/TableFrame.tsx    one practice item: one column or two, reveals and focus
 src/components/TeachingPage.tsx  a level's teaching page: SectionBar, card, Byrja
 src/components/Choices.tsx       the options as a radiogroup
 src/components/PeriodicTable.tsx the shared table, legend, sideways scroll on a phone
@@ -293,7 +292,6 @@ src/data/mynstrid.ts             the pattern worked out from the elements, and t
 src/data/frumefnabekkur.ts       the lab's samples and wording
 src/utils/atom.ts                an atom as three counts: element, mass number, charge, shells
 src/utils/misconceptions.ts      the misconception text for all three levels, level2FirstTry
-src/utils/tableLayout.ts         usePhoneOnSide: a phone on its side gets two columns
 src/__tests__/                   answer-marking, atomsmidja, atomsmidja-screen, data-integrity,
                                  decimal-comma, first-try, frumefnabekkur,
                                  frumefnabekkur-screen, icelandic-only, icelandic-text,

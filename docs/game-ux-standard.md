@@ -269,6 +269,11 @@ left with the verdict under it and the control and the action row on the right. 
 tall by a picture the verdict can end below the screen; the frame then moves the page by the least
 that shows it.
 
+An item answered on, or read from, a periodic table is laid out by `TableFrame`, beside
+`PracticeFrame`: the table has a column to itself on a laptop. `ElementTable` is the table of all
+118 elements (symbols alone, so that it fits a phone), and Lotukerfið has its own with numbers and
+masses.
+
 An answer given on a view (a cell of the periodic table in Lotukerfið) is a pick like an option: a
 tap picks the cell, with an orange ring, the pick can be changed, and nothing is checked before
 `Athuga`. No cell is coloured right or wrong; once the answer is out its cell has a blue ring. What
@@ -665,7 +670,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
 | `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðatilraunin (class lab). |
-| `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir.       |
+| `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmatilraunin (class lab). |
 | `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
 | `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |

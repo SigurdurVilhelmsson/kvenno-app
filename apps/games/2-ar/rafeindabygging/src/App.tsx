@@ -12,6 +12,7 @@ import {
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BlokkirScreen } from './components/BlokkirScreen';
 import { GILDI_TITLE, GildiScreen } from './components/GildiScreen';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
@@ -19,11 +20,13 @@ import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { Config, L } from './components/QuantumText';
 import { SvigrumScreen } from './components/SvigrumScreen';
+import { BLOKKIR_TITLE } from './data/blokkir';
 import { SVIGRUM_TITLE } from './data/svigrum';
 import type { Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'svigrum' | 'gildi';
+type ActiveLevel =
+  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'svigrum' | 'blokkir' | 'gildi';
 
 const DEFAULT_PROGRESS: Progress = {
   level1Completed: false,
@@ -83,7 +86,7 @@ function openedFromYear1(): boolean {
 /** Stig 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
 export const YEAR_1_LEVEL3 = 'Styttu rafeindaskipanina með eðalgasi.';
 
-/** Kanna and Svigrúmsmyndir bring no page of their own: the game gives them its background. */
+/** Kanna, Svigrúmsmyndir and Blokkir lotukerfisins bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
 
@@ -163,6 +166,27 @@ function App() {
       </main>
     );
   }
+  if (activeLevel === 'blokkir') {
+    return (
+      <main className={SECTION_PAGE}>
+        <BlokkirScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              blokkirCorrect: bestCorrect(
+                progress.blokkirCorrect,
+                progress.blokkirTotal,
+                correct,
+                total
+              ),
+              blokkirTotal: total,
+            })
+          }
+          exceptionsAsExtras={fromYear1}
+        />
+      </main>
+    );
+  }
   if (activeLevel === 'gildi') {
     return (
       <GildiScreen
@@ -202,10 +226,11 @@ function App() {
     levelsCompleted > 0 ||
     progress.gildiTotal !== undefined ||
     progress.svigrumTotal !== undefined ||
+    progress.blokkirTotal !== undefined ||
     progress.kannaCompleted === true;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Kanna, the levels with the orbital-diagram practice after Stig 2, the practice beside
+  // cards (Kanna, the levels with a practice after Stig 2 and after Stig 3, the practice beside
   // them), why it matters and the course line, then the way to start over. What an electron configuration is, which used to stand above the
   // cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
   return (
@@ -282,6 +307,23 @@ function App() {
               result={
                 progress.gildiTotal !== undefined
                   ? resultLabel(progress.gildiCorrect, progress.gildiTotal)
+                  : null
+              }
+            />
+
+            {/* Last, as the names and order Siggi approved on 2026-12-28 have it: the short form for
+                the elements past strontíum, with the d and f blocks (EFNA3RL05's first week). Counted
+                on its card alone. */}
+            <MenuCard
+              tone="aefing"
+              icon="4f"
+              data-level-card="blokkir"
+              onClick={() => setActiveLevel('blokkir')}
+              title={BLOKKIR_TITLE}
+              description="Lestu rafeindaskipan þyngri frumefna úr lotukerfinu, og finndu frumefni út frá skipaninni."
+              result={
+                progress.blokkirTotal !== undefined
+                  ? resultLabel(progress.blokkirCorrect, progress.blokkirTotal)
                   : null
               }
             />

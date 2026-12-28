@@ -29,6 +29,7 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { PHONE_ON_SIDE_QUERY } from '@shared/components';
 import { PHONE_QUERY, WIDE_QUERY } from '@shared/utils';
 
 import App from '../App';
@@ -37,7 +38,6 @@ import { Level2, generateQuestions as level2Questions, optionsTwoUp } from '../c
 import { Level3 } from '../components/Level3';
 import { PeriodicTable } from '../components/PeriodicTable';
 import { ELEMENTS } from '../data/elements';
-import { PHONE_ON_SIDE_QUERY } from '../utils/tableLayout';
 
 /** `side` is a phone on its side; `tablet` is anything between a phone and a laptop. */
 type Layout = 'phone' | 'side' | 'tablet' | 'laptop';
