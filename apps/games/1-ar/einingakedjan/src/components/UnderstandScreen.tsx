@@ -64,8 +64,8 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           Stuðlarnir í stilltri efnajöfnu eru líka hlutfall, á milli <strong>móla</strong> eða á
           milli einda (atóma, sameinda eða formúlueininga), en aldrei á milli gramma. Í jöfnunni{' '}
           <span className="whitespace-nowrap">2Mg + O₂ → 2MgO</span> standa 2 mól af Mg á móti 2
-          mólum af MgO. Það er eina hlutfallið í leiknum sem færir þig frá einu efni yfir í annað,
-          og þess vegna þarftu að komast í mól áður en þú notar það.
+          mólum af MgO. Það er eina hlutfallið hér sem færir þig frá einu efni yfir í annað, og þess
+          vegna þarftu að komast í mól áður en þú notar það.
         </p>
       </div>
 

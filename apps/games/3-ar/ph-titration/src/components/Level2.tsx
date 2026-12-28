@@ -27,11 +27,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { BenchReadings } from './BenchReadings';
-import { IndicatorSelector } from './IndicatorSelector';
-import { TitrationApparatus } from './TitrationApparatus';
-import { TitrationCurve } from './TitrationCurve';
-import { Symbols } from './Symbols';
 import { indicators } from '../data/indicators';
 import {
   acceptableIndicatorsFor,
@@ -47,6 +42,11 @@ import {
 import { getTitrationById } from '../data/titrations';
 import type { MonoproticTitration, IndicatorType } from '../types';
 import { calculatePH, generateTitrationCurve } from '../utils/ph-calculations';
+import { BenchReadings } from './BenchReadings';
+import { IndicatorSelector } from './IndicatorSelector';
+import { Symbols } from './Symbols';
+import { TitrationApparatus } from './TitrationApparatus';
+import { TitrationCurve } from './TitrationCurve';
 
 const TITLE = 'Stig 2: Framkvæmd';
 
@@ -55,7 +55,7 @@ const PAGE =
 
 const EMPTY = 'Sláðu styrkinn inn í reitinn áður en þú athugar.';
 const UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu styrkinn með tölustöfum, t.d. 0,0950.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu styrkinn með tölustöfum, t.d. 0,0950.';
 
 interface Level2Props {
   /** Called with the count as the result screen opens. The hint never changes it. */

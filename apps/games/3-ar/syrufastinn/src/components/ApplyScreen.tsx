@@ -52,9 +52,10 @@ import { Prose, proseText } from './Prose';
 import { ScientificKeys } from './ScientificKeys';
 
 const EMPTY = 'Sláðu svarið inn í reitinn áður en þú athugar.';
-const UNREADABLE = 'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 3,45.';
+const UNREADABLE =
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu svarið með tölustöfum, t.d. 3,45.';
 const UNREADABLE_SCIENTIFIC =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 2,5e-6 fyrir 2,5 × 10⁻⁶.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 2,5e-6 fyrir 2,5 × 10⁻⁶.';
 
 interface ApplyScreenProps {
   /** Called with the count as the result screen opens. */

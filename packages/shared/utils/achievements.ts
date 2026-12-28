@@ -145,8 +145,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'five-games',
-    name: 'Fimm leikir',
-    description: 'Ljúktu 5 leikjum',
+    name: 'Fimm viðfangsefni',
+    description: 'Ljúktu 5 viðfangsefnum',
     icon: '🎯',
     category: 'mastery',
     rarity: 'rare',
@@ -156,7 +156,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'all-games',
     name: 'Allar leikvangur',
-    description: 'Ljúktu öllum 18 leikjum',
+    description: 'Ljúktu öllum 18 viðfangsefnum',
     icon: '👑',
     category: 'mastery',
     rarity: 'legendary',

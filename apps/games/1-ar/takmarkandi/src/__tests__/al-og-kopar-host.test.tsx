@@ -83,7 +83,7 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
     expect(screen.getByRole('heading', { level: 1, name: AL_OG_KOPAR_TITLE })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Til baka/ })).toBeTruthy();
     expect(screen.queryByRole('banner')).toBeNull();
-    expect(screen.queryAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('link', { name: /Fleiri viðfangsefni/ })).toHaveLength(0);
     expect(screen.getAllByRole('radio')).toHaveLength(6);
   });
 

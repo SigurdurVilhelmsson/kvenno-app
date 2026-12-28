@@ -583,7 +583,7 @@ function App() {
 
   return (
     <div>
-      <h1>Leikurinn minn</h1>
+      <h1>Viðfangsefnið mitt</h1>
       {/* Your game content */}
     </div>
   );

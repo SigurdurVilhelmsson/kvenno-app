@@ -84,7 +84,7 @@ export const EXPRESSION_PROBLEMS: ExpressionProblem[] = [
     reaction: reactionBy('blyklorid'),
     difficulty: 'thung',
     point:
-      'Saltið er fast og dettur út, svo K er margfeldi jónastyrkjanna. Fyrir torleyst sölt heitir það leysnimargfeldi, og um það er leikurinn Leysnijafnvægi.',
+      'Saltið er fast og dettur út, svo K er margfeldi jónastyrkjanna. Fyrir torleyst sölt heitir það leysnimargfeldi, og um það er viðfangsefnið Leysnijafnvægi.',
   },
 ];
 
@@ -252,7 +252,7 @@ const ICE_ORDER: {
     difficulty: 'ledd',
     initial: { HCN: 0.15, 'H⁺': 0, 'CN⁻': 0 },
     context:
-      'K er örsmátt, svo x er hverfandi á móti 0,15 M. HCN er veik sýra, og K fyrir klofnun sýru heitir sýrufasti. Um hann er leikurinn Sýrufastinn.',
+      'K er örsmátt, svo x er hverfandi á móti 0,15 M. HCN er veik sýra, og K fyrir klofnun sýru heitir sýrufasti. Um hann er viðfangsefnið Sýrufastinn.',
   },
   {
     reactionId: 'nituroxid',

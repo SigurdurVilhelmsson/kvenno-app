@@ -2,9 +2,9 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { KANNA_PREDICTIONS } from '../data/kanna';
 import { clockPastNextGuard } from './next-guard-clock';
 import { throughSheet } from './reglublad-play';
-import { KANNA_PREDICTIONS } from '../data/kanna';
 
 clockPastNextGuard();
 
@@ -76,7 +76,7 @@ describe('the menu', () => {
     const ui = within(container);
     expect(container.querySelector('header')).not.toBeNull();
     // The header's link, an arrow alone on a phone, and the visible one under the cards.
-    expect(ui.getAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(2);
+    expect(ui.getAllByRole('link', { name: /Fleiri viðfangsefni/ })).toHaveLength(2);
 
     for (const card of ['naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'glosin', 'flokkar']) {
       fireEvent.click(container.querySelector<HTMLElement>(`[data-phase-card="${card}"]`)!);

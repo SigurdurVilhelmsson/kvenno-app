@@ -51,7 +51,7 @@ Top to bottom, always in this order:
    The word and the icon of the four kinds are `MenuCard`'s own: the table under
    [What means what](#what-means-what) says what each stands for.
 
-4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri leikir`
+4. `Af hverju …?`, the Námsleiðin line, the chapter line and under them the link `Fleiri viðfangsefni`
    (`MoreGamesLink`), to the year's list of games. A game that another year's list carries too
    (`2-ar/rafeindabygging`, opened from Year 1's list with `?ar=1`) leads back to the list the
    student came from, from both links.
@@ -118,7 +118,7 @@ Every section screen starts with `SectionBar`: `← Til baka` on the left, the s
 middle, the position `3/7` on the right and a thin progress line under them. The back control is
 always in that place and always says `Til baka`. A screen with no position to show (a teaching
 page, a timed run) leaves the position and the line out. A section screen carries no game `Header`:
-the bar is the one way back, and the menu holds `Fleiri leikir`. On a narrow phone a name with a
+the bar is the one way back, and the menu holds `Fleiri viðfangsefni`. On a narrow phone a name with a
 word of 17 letters or more (`Magnesíumtilraunin`, `Samþynningareiginleikar`) takes a line of its own
 under the other two, so that no word breaks in the middle; the bar is as tall as it was with the
 word broken.
@@ -474,7 +474,7 @@ One word for one job, in every game.
 | Leave the last item                   | `Sjá niðurstöður`                      |
 | Ask for a hint                        | `Vísbending`                           |
 | Leave a section                       | `← Til baka`                           |
-| Leave the game for the list of games  | `Fleiri leikir`                        |
+| Leave the game for the list of games  | `Fleiri viðfangsefni`                  |
 | Leave a result                        | `Til baka í valmynd`                   |
 | Run a section again                   | `Æfa aftur`                            |
 | Start practice after a teaching page  | `Byrja`                                |

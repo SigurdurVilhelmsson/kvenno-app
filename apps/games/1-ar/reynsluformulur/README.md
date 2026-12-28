@@ -63,7 +63,7 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 `packages/shared/i18n/__tests__/ux-standard.test.ts`. What that changed:
 
 - **Menu.** Four `MenuCard`s, one sentence, `Af hverju reynsluformúlur?`, the chain line, the
-  chapter line and `Fleiri leikir`. Three blocks left it: the overview paragraph, the "Þú lærir"
+  chapter line and `Fleiri viðfangsefni`. Three blocks left it: the overview paragraph, the "Þú lærir"
   list and the "Lykilskref" box. The box's `n` line is on the page Beita opens with. The site
   header shows on the menu only; a section screen has its `SectionBar` and nothing above it.
 - **Kanna and Skilja are teaching pages.** Kanna ends in `Áfram`. In Skilja `Áfram` opens the next

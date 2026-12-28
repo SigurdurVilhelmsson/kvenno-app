@@ -15,7 +15,7 @@ export function MoreGamesLink({ href, className = '' }: MoreGamesLinkProps) {
         href={href}
         className="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-kvenno-orange-700 underline underline-offset-4 hover:text-kvenno-orange-800 pointer-coarse:min-h-11"
       >
-        Fleiri leikir
+        Fleiri viðfangsefni
       </a>
     </div>
   );

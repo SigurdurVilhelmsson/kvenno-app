@@ -35,7 +35,7 @@ did not change; what did:
 
 - **The menu** is the site header, one sentence, the `MenuCard`s (five then, six with
   Lausnatilraunin, seven with Kanna leysni), `Af hverju lausnir?`, the
-  Námsleiðin and chapter lines, `Fleiri leikir` and the reset link. The "how it works" box, the
+  Námsleiðin and chapter lines, `Fleiri viðfangsefni` and the reset link. The "how it works" box, the
   progress tile, the formula list and the closing "Til hamingju" screen are gone. Each card shows
   its own result: `N af M rétt` for Stig 0, 2 and 3 (the best run; a count out of another total is
   not compared), `Lokið` for Stig 1.

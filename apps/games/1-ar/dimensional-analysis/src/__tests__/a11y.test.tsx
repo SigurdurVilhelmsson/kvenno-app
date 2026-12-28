@@ -117,7 +117,7 @@ vi.mock('@shared/components', async (importOriginal) => ({
     </header>
   ),
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
+  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri viðfangsefni</a>,
 }));
 
 vi.mock('@shared/components/AchievementNotificationPopup', () => ({

@@ -63,7 +63,7 @@ vi.mock('@shared/components', async (importOriginal) => ({
     </header>
   ),
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
+  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri viðfangsefni</a>,
 }));
 
 // Each level's module also names the level, for its menu card.

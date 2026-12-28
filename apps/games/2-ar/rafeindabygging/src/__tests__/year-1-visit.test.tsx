@@ -36,7 +36,7 @@ const open = (search: string) => {
 };
 const links = (container: HTMLElement) =>
   [...container.querySelectorAll('a')]
-    .filter((a) => a.textContent?.includes('Fleiri leikir') || a.getAttribute('aria-label'))
+    .filter((a) => a.textContent?.includes('Fleiri viðfangsefni') || a.getAttribute('aria-label'))
     .filter((a) => /\/games\/$/.test(a.getAttribute('href') ?? ''))
     .map((a) => a.getAttribute('href'));
 const note = (container: HTMLElement) => container.querySelector('[data-year-1-sections]');

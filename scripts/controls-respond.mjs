@@ -65,7 +65,7 @@ const MIN_PIXELS = 8000;
 
 /** Buttons that leave the screen. The phone specs hold where they lead. */
 const LEAVES =
-  /^(← )?Til baka|^Fleiri leikir|^Næsta$|^Sjá niðurstöður$|^Æfa aftur$|^Reyna aftur$|^Endurstilla$/;
+  /^(← )?Til baka|^Fleiri viðfangsefni|^Næsta$|^Sjá niðurstöður$|^Æfa aftur$|^Reyna aftur$|^Endurstilla$/;
 
 /** What commits an option: pressing the option itself then needs to change no more than its mark. */
 const COMMITS = [

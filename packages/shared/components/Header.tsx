@@ -35,7 +35,7 @@ interface HeaderProps {
   /** Back link URL (used in game variant) */
   backHref?: string;
   /**
-   * Back control label (game variant). Defaults to `Fleiri leikir` for a link out to
+   * Back control label (game variant). Defaults to `Fleiri viðfangsefni` for a link out to
    * `backHref`, the list of games, and to `Til baka` otherwise.
    */
   backLabel?: string;
@@ -67,7 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
   gameTitle,
 }) => {
   if (variant === 'game') {
-    const label = backLabel ?? (backHref && !onBack ? 'Fleiri leikir' : 'Til baka');
+    const label = backLabel ?? (backHref && !onBack ? 'Fleiri viðfangsefni' : 'Til baka');
     // Phone notes. On a short landscape screen the header scrolls away rather
     // than holding 56 of ~360 px. Below `sm` the back link is the bare arrow,
     // so it is widened to a 44 px target and pulled left by the added

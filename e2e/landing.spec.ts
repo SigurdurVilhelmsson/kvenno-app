@@ -58,7 +58,7 @@ test.describe('Front page', () => {
 
   test('leads to the whole of chemistry', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('link', { name: 'Allir leikir' }).click();
+    await page.getByRole('link', { name: 'Öll viðfangsefni' }).click();
     await page.waitForURL('**/efnafraedi');
     await expect(h1(page)).toHaveText('Efnafræði');
   });
@@ -114,7 +114,7 @@ test.describe('Year page', () => {
 
   test("a game's way back leads to its year", async ({ page }) => {
     await page.goto('/efnafraedi/2-ar/games/hess-law.html');
-    await page.getByRole('link', { name: 'Fleiri leikir' }).last().click();
+    await page.getByRole('link', { name: 'Fleiri viðfangsefni' }).last().click();
     await page.waitForURL('**/efnafraedi/2-ar/games/');
     await expect(h1(page)).toHaveText('Efnafræði, 2. ár');
   });

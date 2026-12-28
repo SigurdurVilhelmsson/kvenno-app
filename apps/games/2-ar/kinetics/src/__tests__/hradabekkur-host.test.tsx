@@ -66,7 +66,7 @@ describe('Hraðatilraunin on the menu of Hvarfhraði', () => {
     expect(screen.getByRole('heading', { level: 1, name: HRADABEKKUR_TITLE })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Til baka/ })).toBeTruthy();
     expect(screen.queryByRole('banner')).toBeNull();
-    expect(screen.queryAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('link', { name: /Fleiri viðfangsefni/ })).toHaveLength(0);
   });
 
   // The card is the last on a menu taller than a laptop screen. Opened from there

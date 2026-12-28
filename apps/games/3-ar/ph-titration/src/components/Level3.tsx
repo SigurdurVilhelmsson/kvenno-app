@@ -42,7 +42,8 @@ const PAGE =
   'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
 
 const EMPTY = 'Sláðu svarið inn í reitinn áður en þú athugar.';
-const UNREADABLE = 'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 4,57.';
+const UNREADABLE =
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu svarið með tölustöfum, t.d. 4,57.';
 
 // These labels were this game's only `t()` call. The i18n wiring was stripped
 // 2026-09-19 (Siggi's ruling) and the Icelandic here is the same string the

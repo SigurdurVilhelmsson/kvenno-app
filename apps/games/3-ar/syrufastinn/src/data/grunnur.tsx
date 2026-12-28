@@ -948,9 +948,9 @@ export const FIRST_OF_TASK: Record<TaskNumber, number> = {
 /** What a reader of the field is told when the entry is empty or no number. */
 export const ENTRY_EMPTY = 'Sláðu svarið inn í reitinn áður en þú athugar.';
 export const ENTRY_UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með tölustöfum, t.d. 2,87.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu svarið með tölustöfum, t.d. 2,87.';
 export const ENTRY_UNREADABLE_SCIENTIFIC =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 1,8e-5 fyrir 1,8 × 10⁻⁵.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu svarið með e fyrir tíuveldið, t.d. 1,8e-5 fyrir 1,8 × 10⁻⁵.';
 
 /** The pH scale's words. */
 export const SCALE_WORDS = {

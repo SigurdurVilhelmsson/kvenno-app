@@ -125,7 +125,7 @@ export interface StepPracticeProps {
 /** Under a right last step whose item still does not count. */
 export const NOT_COUNTED = 'Svar við fyrra skrefi var gefið upp, svo verkefnið telst ekki með.';
 
-const UNREADABLE = 'Þetta les leikurinn ekki sem tölu. Skrifaðu töluna með kommu, t.d. 1,25.';
+const UNREADABLE = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu töluna með kommu, t.d. 1,25.';
 
 const FIELD =
   'w-28 min-w-0 rounded-lg border border-warm-300 px-3 py-2.5 font-mono text-warm-800 disabled:bg-warm-50 phone:w-24 phone:px-2';

@@ -118,8 +118,8 @@ All apps use the shared Tailwind preset from `packages/shared/styles/tailwind-pr
 
 `packages/shared/` provides site-wide components:
 
-- **Header** - Accepts `title` (default: "Námsvefur Kvennó"), `authSlot`, and `onInfoClick` (renders the "Upplýsingar" button only when provided). Also accepts `variant` (`'default' | 'game'`), `activeTrack`, `backHref`, `backLabel`, `gameTitle`, and `onBack` — game variant only: the back control becomes a button that calls it instead of a link to `backHref`, so a level screen can carry the same header as its menu and return to it (`2-ar/lewis-structures` does, 2026-10-01). Name the level on the page, not in `gameTitle`, which `game-titles-agree.test.ts` holds to the hub card. **In a game `backHref` is the year's list of games (`/efnafraedi/<year>/games/`) and the link says `Fleiri leikir`** (2026-12-22), since visitors from a search engine land straight in a game; with `onBack` the default label is `Til baka`. The default variant renders Efnafræði/Íslenskubraut track tabs (`Header.tsx:14-22`); there is **no** "Kennarar" button — it was removed, and `Header.test.tsx:32-36` asserts its absence.
-- **MoreGamesLink** - the visible `Fleiri leikir` link every game menu carries under its Námsleiðin and chapter lines, because the header's link is only an arrow on a phone. `games-link-to-hub.test.ts` holds both links in every game.
+- **Header** - Accepts `title` (default: "Námsvefur Kvennó"), `authSlot`, and `onInfoClick` (renders the "Upplýsingar" button only when provided). Also accepts `variant` (`'default' | 'game'`), `activeTrack`, `backHref`, `backLabel`, `gameTitle`, and `onBack` — game variant only: the back control becomes a button that calls it instead of a link to `backHref`, so a level screen can carry the same header as its menu and return to it (`2-ar/lewis-structures` does, 2026-10-01). Name the level on the page, not in `gameTitle`, which `game-titles-agree.test.ts` holds to the hub card. **In a game `backHref` is the year's list of games (`/efnafraedi/<year>/games/`) and the link says `Fleiri viðfangsefni`** (2026-12-22), since visitors from a search engine land straight in a game; with `onBack` the default label is `Til baka`. The default variant renders Efnafræði/Íslenskubraut track tabs (`Header.tsx:14-22`); there is **no** "Kennarar" button — it was removed, and `Header.test.tsx:32-36` asserts its absence.
+- **MoreGamesLink** - the visible `Fleiri viðfangsefni` link every game menu carries under its Námsleiðin and chapter lines, because the header's link is only an arrow on a phone. `games-link-to-hub.test.ts` holds both links in every game.
 - **Breadcrumbs** - "Heim > [Track] > [Section] > [Page]" navigation
 - **Footer** - Copyright notice. Accepts optional `department` prop (e.g., "Efnafræðideild") and an optional `subtitle` prop for a second line below the copyright.
 
@@ -210,7 +210,7 @@ the front page, where it was four, and the tiles are drawn in the games' own sha
 page holds is in `docs/KVENNO-STRUCTURE.md` sections 5 and 6.
 
 - **`GamesHub.tsx` is the page of a year.** `/efnafraedi/<year>` and `/efnafraedi/<year>/games/` show
-  the same page. Keep the second address: every game's `Fleiri leikir` links to it.
+  the same page. Keep the second address: every game's `Fleiri viðfangsefni` links to it.
 - **Every game has a drawing of its own** in `apps/landing/src/pictures/`, on a 240 by 160 sheet, by
   `docs/drawing-style.md`. The ground's colour is the year's (`GROUNDS`), so a drawing never sets
   one. `games-hub.test.tsx` fails on a game with no drawing.
@@ -534,7 +534,7 @@ order at the time they were written.
 **One game stands on two years' lists (2026-12-24).** EFNA2AT02 ends on rafeindaskipan, so the
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
 2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
-game then sends both `Fleiri leikir` links to the Year 1 list and names on its menu the sections
+game then sends both `Fleiri viðfangsefni` links to the Year 1 list and names on its menu the sections
 that course uses (`year-1-visit.test.tsx`). Cr and Cu in Stig 3, which that course leaves out, are
 then Ítarefni: they come after `N af 6 rétt`, marked and not counted (Siggi, 2026-12-25;
 `year-1-exceptions.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
