@@ -7,7 +7,7 @@ import { KANNA_STEPS, KANNA_SUMMARY, KANNA_TITLE } from '../data/kanna';
 import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Kanna, played through its real buttons: three predictions before Stig 1. The student commits
+ * Kanna, played through its real buttons: three predictions before part 1. The student commits
  * before the molecule is shown as it is, nothing is counted, and it ends `Lokið`
  * (docs/game-ux-standard.md).
  *

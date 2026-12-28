@@ -1,10 +1,10 @@
 /**
  * One geometry for every Lewis structure the game draws.
  *
- * The game used to draw a molecule five ways: coloured balls on the Stig 2
+ * The game used to draw a molecule five ways: coloured balls on the part 2
  * board (H–O–H standing on end), the shared ball-and-stick renderer in CPK
  * colours after a correct drawing, a walkthrough with no lone pairs at all, a
- * single atom with its bonds stacked on one side in Stig 3, and resonance forms
+ * single atom with its bonds stacked on one side in part 3, and resonance forms
  * as monospace text. Ruled 2026-09-30 (docs/REVIEW-QUEUE.md C6): one way, the
  * textbook's — element symbols, bond lines, electron dots in pairs and circled
  * formal charges. Geometry is VSEPR's job, the next game in the chain, so the
@@ -62,7 +62,7 @@ export interface LewisGeometry {
   box: { minX: number; minY: number; maxX: number; maxY: number };
 }
 
-/** Sizes in drawing units. The Stig 2 board is 350 × 280 with the central atom at its middle. */
+/** Sizes in drawing units. The part 2 board is 350 × 280 with the central atom at its middle. */
 export const LEWIS_SIZES = {
   /** Centre of the central atom to the centre of an outer one. */
   orbit: 85,
@@ -227,7 +227,7 @@ export function lewisGeometry(
 }
 
 /**
- * Where an outer atom's number stands on the Stig 2 board: on its far side, on the diagonal
+ * Where an outer atom's number stands on the part 2 board: on its far side, on the diagonal
  * between its pairs, which `outerPairAngles` leaves free for up to three of them. Of the two
  * such diagonals it takes the one further to the right and down, clear of the place a charge
  * is written.

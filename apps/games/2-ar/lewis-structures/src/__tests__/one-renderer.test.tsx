@@ -2,17 +2,17 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { LEWIS_SIZES } from '../utils/lewisLayout';
 import { clockPastNextGuard } from './next-guard-clock';
 import { advance, answerLevel3, check, open } from './playthrough';
-import { LEWIS_SIZES } from '../utils/lewisLayout';
 
 /**
  * One way to draw a Lewis structure — ruled 2026-09-30 (docs/REVIEW-QUEUE.md C6).
  *
- * The game drew a molecule five ways: coloured balls on the Stig 2 board, the
+ * The game drew a molecule five ways: coloured balls on the part 2 board, the
  * shared ball-and-stick renderer in CPK colours (bent, with a legend describing
  * the board's colours) after a correct drawing, no lone pairs in the
- * walkthrough, a single atom with its bonds stacked on one side in Stig 3 —
+ * walkthrough, a single atom with its bonds stacked on one side in part 3 —
  * water's O read as a double bond — and resonance forms as monospace text.
  *
  * Every screen now draws from `utils/lewisLayout.ts` with the pen in
@@ -41,7 +41,7 @@ const dotsOf = (svg: Element) =>
   );
 const symbolsOf = (svg: Element) => [...svg.querySelectorAll('text')].map((t) => t.textContent);
 
-describe('Stig 2: the board and the structure shown after it agree', () => {
+describe('Part 2: the board and the structure shown after it agree', () => {
   it('draws H₂O the same way before and after Athuga', () => {
     const { container, ui } = open(2);
     for (const name of [/^Tengi 1 af 2/, /^Tengi 2 af 2/]) {
@@ -104,7 +104,7 @@ function renderLevel3() {
   return { container, ui, answer, next, skip, structures };
 }
 
-describe('Stig 3 draws whole molecules', () => {
+describe('Part 3 draws whole molecules', () => {
   it('draws water with both hydrogens and two single bonds, not one double bar', () => {
     const l = renderLevel3();
     l.skip(1);

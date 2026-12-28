@@ -148,14 +148,18 @@ describe('each screen opens at its top', () => {
     const { container } = render(<App />);
     expect(scrollTo()).not.toHaveBeenCalled();
 
-    press(container, /Stig 1: Auðvelt/);
+    press(container, /1\. Reikna ΔG°/);
     expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
     scrollTo().mockClear();
     press(container, '← Til baka');
     expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
-    for (const card of [/ΔG° breytist með hitastigi/, /ΔG° og K/, 'Byrja keppni: Stig 2']) {
+    for (const card of [
+      /ΔG° og hitastig/,
+      /ΔG° og K/,
+      'Byrja keppni: Hvörf úr iðnaði og náttúru',
+    ]) {
       scrollTo().mockClear();
       press(container, card);
       expect(scrollTo(), String(card)).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
@@ -169,10 +173,10 @@ describe('each screen opens at its top', () => {
     expect(within(container).getAllByRole('link', { name: /Fleiri viðfangsefni/ })).toHaveLength(2);
     expect(container.querySelector('header')).not.toBeNull();
     for (const card of [
-      /Stig 1: Auðvelt/,
-      /ΔG° breytist með hitastigi/,
+      /1\. Reikna ΔG°/,
+      /ΔG° og hitastig/,
       /ΔG° og K/,
-      'Byrja keppni: Stig 2',
+      'Byrja keppni: Hvörf úr iðnaði og náttúru',
     ]) {
       press(container, card);
       expect(container.querySelector('header'), String(card)).toBeNull();
@@ -196,7 +200,7 @@ describe('each screen opens at its top', () => {
     );
 
     press(container, '← Til baka');
-    await waitFor(() => expect(document.activeElement).toBe(button(container, /Stig 1: Auðvelt/)));
+    await waitFor(() => expect(document.activeElement).toBe(button(container, /1\. Reikna ΔG°/)));
   });
 
   it('after Reyna aftur focus is on the part to correct', async () => {

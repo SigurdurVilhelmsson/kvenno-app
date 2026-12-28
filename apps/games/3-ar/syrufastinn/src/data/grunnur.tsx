@@ -292,7 +292,7 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
     },
     {
       kind: 'text',
-      text: 'Aðrar sýrur eru veikar: aðeins hluti þeirra klofnar, oftast lítill. Sýrufastinn Ka segir til um hve stór hann er, og um hann fjalla áfangarnir fjórir á valmyndinni.',
+      text: 'Aðrar sýrur eru veikar: aðeins hluti þeirra klofnar, oftast lítill. Sýrufastinn Ka segir til um hve stór hann er, og um hann er fjallað í hlutum 1 til 3 á valmyndinni.',
     },
     {
       kind: 'text',
@@ -895,7 +895,7 @@ export const ITEMS: GrunnurItem[] = [
       { id: 'hluti', label: 'Að aðeins lítill hluti ediksýrunnar hafi klofnað.' },
     ],
     right: 'hluti',
-    why: `Í ediksýrulausninni er [H⁺] = ${WEAK_H_TEXT} M, um ${WEAK_PERCENT_TEXT} % af ${C_TEXT} M. Hinar sameindirnar eru enn óklofnar. Hve stór hluti klofnar ræðst af sýrufastanum Ka, og um hann fjalla áfangarnir fjórir.`,
+    why: `Í ediksýrulausninni er [H⁺] = ${WEAK_H_TEXT} M, um ${WEAK_PERCENT_TEXT} % af ${C_TEXT} M. Hinar sameindirnar eru enn óklofnar. Hve stór hluti klofnar ræðst af sýrufastanum Ka, og um hann er fjallað í hlutum 1 til 3.`,
   },
 ];
 

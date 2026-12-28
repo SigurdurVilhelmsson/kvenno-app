@@ -79,7 +79,7 @@ describe('Kanna says where the two books disagree', () => {
   });
 });
 
-describe('Beita checks a tapped answer with Athuga', () => {
+describe('Part 3 checks a tapped answer with Athuga', () => {
   it('a tap picks and does not grade', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     expect(button(container, 'Athuga').hasAttribute('disabled')).toBe(true);
@@ -110,7 +110,7 @@ describe('Beita checks a tapped answer with Athuga', () => {
   });
 });
 
-describe('Æfa’s answer fields', () => {
+describe('Part 2’s answer fields', () => {
   it('the example in the empty fields is not the answer to any problem', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     const mantissa = within(container).getByLabelText('Tala').getAttribute('placeholder')!;
@@ -164,7 +164,7 @@ describe('Æfa’s answer fields', () => {
   });
 });
 
-describe('Æfa’s feedback names only mistakes it can see', () => {
+describe('Part 2’s feedback names only mistakes it can see', () => {
   it('the right-digits-wrong-power message blames nothing that cannot produce it', () => {
     // The two mistakes the message used to name, worked for every problem.
     // Forgetting the stoichiometric factor: s = Ksp^(1/(x+y)) instead of
@@ -217,7 +217,7 @@ describe('Æfa’s feedback names only mistakes it can see', () => {
   });
 });
 
-describe('Æfa’s question reads as a sentence', () => {
+describe('Part 2’s question reads as a sentence', () => {
   it('writes the salt’s name in lower case mid-sentence', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     for (let i = 0; i < SOLUBILITY_PROBLEMS.length; i++) {
@@ -238,7 +238,7 @@ describe('Æfa’s question reads as a sentence', () => {
   });
 });
 
-describe('Æfa names the two slips it can diagnose', () => {
+describe('Part 2 names the two slips it can diagnose', () => {
   // Until 2026-10-23 a √Ksp or a ∛Ksp entered for a 1:2 salt graded `tolustafir` or `baedi`,
   // whose messages say only that the numbers do not match. The first verdict now names the
   // slip as its reason (mobile-pass decision 120 (b)).

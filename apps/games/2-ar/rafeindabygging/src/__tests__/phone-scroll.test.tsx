@@ -4,7 +4,7 @@
  *
  * On a phone every screen of this game is taller than the viewport, and the browser keeps the
  * old scroll offset when React swaps the content. Without help, a student who taps Næsta at the
- * foot of the screen lands below the next question, and opening Stig 2 from the menu lands
+ * foot of the screen lands below the next question, and opening part 2 from the menu lands
  * halfway down its teaching text. The game uses the shared helpers in `@shared/utils`
  * (`reveal.ts`, `armed.ts`) and the shared practice loop, and these tests hold it to them:
  *
@@ -25,7 +25,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE_QUERY } from '@shared/utils';
 
 import App from '../App';
-import { radios, setTicks, tickBoxes } from './playthrough';
 import { GildiScreen } from '../components/GildiScreen';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
@@ -33,6 +32,7 @@ import { Level3 } from '../components/Level3';
 import { configPuzzles } from '../data/electron-configs';
 import { periodicPuzzles } from '../data/periodic-configs';
 import { puzzles } from '../data/quantum-numbers';
+import { radios, setTicks, tickBoxes } from './playthrough';
 
 /** Animation frames wait in a queue until `frame()` runs the ones already asked for. */
 let frames = new Map<number, FrameRequestCallback>();
@@ -121,7 +121,7 @@ function expectVerdictFocused(text: 'Rétt!' | 'Rangt') {
   expect(focused()?.textContent).toContain(text);
 }
 
-describe('Stig 1', () => {
+describe('1. Skammtatölur', () => {
   function toLevel() {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     return { container, view: within(container) };
@@ -149,7 +149,7 @@ describe('Stig 1', () => {
       fireEvent.click(view.getByRole('button', { name: label }));
       expect(scrollTo).toHaveBeenCalledWith(TOP);
       expect(focused()?.tagName).toBe('H1');
-      expect(focused()?.textContent).toBe('Stig 1: Skammtatölur');
+      expect(focused()?.textContent).toBe('1. Skammtatölur');
       if (i < 2) expect(view.getByRole('heading', { level: 2, name: headings[i] })).toBeTruthy();
     }
     expect(position(container)).toBe('1 af 8');
@@ -225,7 +225,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Rafeindaskipan', () => {
   function toPractice() {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const view = within(container);
@@ -239,7 +239,7 @@ describe('Stig 2', () => {
     const { container } = toPractice();
     expect(scrollTo).toHaveBeenCalledWith(TOP);
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 2: Rafeindasmíð');
+    expect(focused()?.textContent).toBe('2. Rafeindaskipan');
     expect(position(container)).toBe(`1 af ${configPuzzles.length}`);
   });
 
@@ -309,7 +309,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Lotukerfi og rafeindir', () => {
   function toPractice() {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const view = within(container);
@@ -321,7 +321,7 @@ describe('Stig 3', () => {
 
   it('after Athuga focuses the verdict, and Næsta focuses the next element', () => {
     const { container, view } = toPractice();
-    expect(focused()?.textContent).toBe('Stig 3: Lotukerfi og rafeindir');
+    expect(focused()?.textContent).toBe('3. Lotukerfi og rafeindir');
     fireEvent.click(wrong(container, 0));
     press(view.getByRole('button', { name: 'Athuga' }));
     expectVerdictFocused('Rangt');
@@ -373,10 +373,10 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3: Lotukerfi og rafeindir/ }));
+    fireEvent.click(view.getByRole('button', { name: /3\. Lotukerfi og rafeindir/ }));
     expect(scrollTo).toHaveBeenCalledWith(TOP);
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 3: Lotukerfi og rafeindir');
+    expect(focused()?.textContent).toBe('3. Lotukerfi og rafeindir');
 
     scrollTo.mockClear();
     fireEvent.click(view.getByRole('button', { name: '← Til baka' }));

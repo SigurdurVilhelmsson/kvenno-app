@@ -9,7 +9,7 @@ import { solveBuffer } from './buffer';
  * pure water, with 1,0 M saltsýra or natríumhýdroxíð dripped into both.
  *
  * The buffer is problem 1 of `data/problems.ts`: an ediksýra buffer at pH 4,74,
- * 0,10 M in all, which is also the mixture Stig 1 opens on. `solveBuffer` gives
+ * 0,10 M in all, which is also the mixture part 1 opens on. `solveBuffer` gives
  * its acid and base amounts.
  *
  * The pH is exact, from the charge balance of the whole solution, not from

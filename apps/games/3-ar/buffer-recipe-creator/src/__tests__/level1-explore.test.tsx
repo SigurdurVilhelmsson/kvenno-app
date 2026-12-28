@@ -6,7 +6,7 @@ import Level1, { startMixture } from '../components/Level1';
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data';
 
 /**
- * Stig 1 is a page to try things on (`docs/game-ux-standard.md`): six targets,
+ * Part 1 is a page to try things on (`docs/game-ux-standard.md`): six targets,
  * each reached by adding and removing molecules while the pH reads live.
  *
  * It used to be checked with a button, and that check could only ever agree
@@ -208,7 +208,7 @@ describe('the level', () => {
     expect(document.querySelector('[data-result]')?.textContent).toBe('Lokið');
     expect(document.body.textContent).not.toMatch(/\d af \d rétt/);
     expect(document.body.textContent).toContain(
-      'Hlutfallið [Basi]/[Sýra] og pKa ráða pH stuðpúðans. Í stigi 2 reiknar þú hlutfallið.'
+      'Hlutfallið [Basi]/[Sýra] og pKa ráða pH stuðpúðans. Í 2. hluta reiknar þú hlutfallið.'
     );
   });
 

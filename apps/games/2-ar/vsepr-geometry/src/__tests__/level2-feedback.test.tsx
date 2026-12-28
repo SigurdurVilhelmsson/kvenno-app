@@ -21,7 +21,7 @@ import {
 } from './play';
 
 /**
- * What Stig 2 tells a student, step by step. Each of these was wrong:
+ * What part 2 tells a student, step by step. Each of these was wrong:
  *
  *  - a wrong count said "Rangt — Sjáðu rétt svar hér að ofan" and showed no
  *    correct count anywhere;

@@ -2,11 +2,11 @@
  * The chemistry behind Nærmynd, the particle view of one titration: 25,0 mL of
  * 0,100 M ediksýra titrated with 0,100 M NaOH. It is titration 5 in
  * `data/titrations.ts` and the textbook's own worked example (ch. 14, the
- * equivalence point at pH 8,72), so the screen, the book and Stig 2 describe
+ * equivalence point at pH 8,72), so the screen, the book and part 2 describe
  * one flask.
  *
  * The pH comes from `calculateWeakStrongPH`, the same function that draws every
- * curve in this game, so the particle view cannot disagree with Stig 2. The
+ * curve in this game, so the particle view cannot disagree with part 2. The
  * species follow from that pH: [CH₃COO⁻] = C·Kₐ / (Kₐ + [H⁺]).
  *
  * The particle counts are the amounts on a fixed scale, 8 particles per mmól,

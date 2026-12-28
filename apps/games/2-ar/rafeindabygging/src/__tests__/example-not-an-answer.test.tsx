@@ -12,13 +12,13 @@ import { periodicPuzzles } from '../data/periodic-configs';
 import { atomConfig, ionLabel, shorthand } from '../engine/gildi';
 
 /**
- * Stig 2's input label, its placeholder and its format note all gave `1s2 2s2 2p4` as the example,
+ * Part 2's input label, its placeholder and its format note all gave `1s2 2s2 2p4` as the example,
  * and the menu card said `1s² 2s² 2p⁴ fyrir súrefni`. Oxygen is one of the eight elements the level
  * asks for, so on that question the answer sat in and above the answer box (found 2026-11-02;
  * Oxun og afoxun fixed its own placeholder the same way). The example is boron now, which the
  * level never asks about. Since the clarity review (2026-12-26) the worked examples on the
- * teaching pages are of elements no question asks about either: fluorine for Stig 2, cobalt for
- * Stig 3 and for the ions of Gildisrafeindir og jónir, whose text used to hold four of its ten
+ * teaching pages are of elements no question asks about either: fluorine for part 2, cobalt for
+ * part 3 and for the ions of Gildisrafeindir og jónir, whose text used to hold four of its ten
  * answers.
  *
  * Queries are scoped to each render's container: vitest runs with `retry: 2` and no RTL
@@ -56,7 +56,7 @@ describe('the example a student sees while answering', () => {
     }
   });
 
-  it('is no shorthand Stig 3 asks for, on its teaching page', () => {
+  it('is no shorthand part 3 asks for, on its teaching page', () => {
     const rendered = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} exceptionsAsExtras />);
     cleanup = rendered.unmount;
     const page = rendered.container.textContent ?? '';

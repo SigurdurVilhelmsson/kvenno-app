@@ -3,6 +3,10 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { configPuzzles } from '../data/electron-configs';
+import { GILDI_ITEMS } from '../data/gildi';
+import { periodicPuzzles } from '../data/periodic-configs';
+import { puzzles } from '../data/quantum-numbers';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   playGildi,
@@ -13,10 +17,6 @@ import {
   type Pick,
   type Playthrough,
 } from './playthrough';
-import { configPuzzles } from '../data/electron-configs';
-import { GILDI_ITEMS } from '../data/gildi';
-import { periodicPuzzles } from '../data/periodic-configs';
-import { puzzles } from '../data/quantum-numbers';
 
 /**
  * No running score inside a level, and `N af M rétt` at its end (mobile-pass
@@ -60,9 +60,9 @@ const expectedRight = (n: number) =>
   Array.from({ length: n }, (_, i) => i).filter((i) => i % 3 !== 0).length;
 
 const sections: { name: string; play: (p: (i: number) => Pick) => Playthrough; total: number }[] = [
-  { name: 'Stig 1', play: playLevel1, total: puzzles.length },
-  { name: 'Stig 2', play: playLevel2, total: configPuzzles.length },
-  { name: 'Stig 3', play: playLevel3, total: periodicPuzzles.length },
+  { name: '1. Skammtatölur', play: playLevel1, total: puzzles.length },
+  { name: '2. Rafeindaskipan', play: playLevel2, total: configPuzzles.length },
+  { name: '3. Lotukerfi og rafeindir', play: playLevel3, total: periodicPuzzles.length },
   { name: 'Gildisrafeindir og jónir', play: playGildi, total: GILDI_ITEMS.length },
 ];
 
@@ -95,7 +95,7 @@ describe('the menu', () => {
     const { container } = render(<App />);
     expect(container.textContent).toContain('✓ 6 af 8 rétt');
     expect(container.textContent).toContain('✓ 7 af 10 rétt');
-    expect(container.textContent).toContain('2 af 3 stigum lokið');
+    expect(container.textContent).toContain('2 af 3 hlutum lokið');
     expectNoScore(container.textContent!);
   });
 
@@ -135,8 +135,8 @@ describe('the menu', () => {
     const ui = within(container);
     expect(container.textContent).toContain('✓ 9 af 10 rétt');
 
-    // A worse run of Stig 3: every answer wrong, no second try used.
-    fireEvent.click(ui.getByRole('button', { name: /Stig 3: Lotukerfi og rafeindir/ }));
+    // A worse run of part 3: every answer wrong, no second try used.
+    fireEvent.click(ui.getByRole('button', { name: /3\. Lotukerfi og rafeindir/ }));
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     for (const puzzle of periodicPuzzles) {
       fireEvent.click(radios(container).find((b) => b.textContent !== puzzle.fullShorthand)!);
@@ -149,6 +149,6 @@ describe('the menu', () => {
     expect(container.textContent).toContain('0 af 8 rétt');
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(container.textContent).toContain('✓ 7 af 8 rétt');
-    expect(container.textContent).toContain('1 af 3 stigum lokið');
+    expect(container.textContent).toContain('1 af 3 hlutum lokið');
   });
 });

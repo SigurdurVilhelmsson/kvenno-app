@@ -129,7 +129,7 @@ describe('Ediksýrutilraunin on the menu', () => {
     expect(saved().level2Completed).toBe(false);
     expect(saved().level3Completed).toBe(false);
     // The line counts levels, and it is there so the lab's result can be cleared.
-    expect(text()).toContain('Framvinda: 0 af 3 stigum lokið');
+    expect(text()).toContain('Framvinda: 0 af 3 hlutum lokið');
     expect(screen.getByRole('button', { name: 'Endurstilla' })).toBeTruthy();
   });
 
@@ -194,7 +194,7 @@ describe('Ediksýrutilraunin on the menu', () => {
       })
     );
     render(<App />);
-    expect(text()).toContain('Framvinda: 1 af 3 stigum lokið');
+    expect(text()).toContain('Framvinda: 1 af 3 hlutum lokið');
     expect(card()!.textContent).not.toContain('rétt');
 
     openLab();
@@ -202,7 +202,7 @@ describe('Ediksýrutilraunin on the menu', () => {
     toMenu();
     expect(levelCard(1)!.textContent).toContain('5 af 7 rétt');
     expect(card()!.textContent).toContain(`${COUNT} af ${COUNT} rétt`);
-    expect(text()).toContain('Framvinda: 1 af 3 stigum lokið');
+    expect(text()).toContain('Framvinda: 1 af 3 hlutum lokið');
     expect(saved().level1Correct).toBe(5);
     expect(saved().level1Total).toBe(7);
     // Back from the lab the student stands at its card, though a level is still to do.
@@ -222,6 +222,6 @@ describe('Ediksýrutilraunin on the menu', () => {
     );
     render(<App />);
     expect(card()!.textContent).toContain(`7 af ${COUNT} rétt`);
-    expect(text()).toContain('Framvinda: 0 af 3 stigum lokið');
+    expect(text()).toContain('Framvinda: 0 af 3 hlutum lokið');
   });
 });

@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { LewisGuidedMode } from '../components/LewisGuidedMode';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Level 2's walkthrough, played through its real buttons.
@@ -31,7 +31,7 @@ const WATER_ATOMS = [
   { symbol: 'H', valenceElectrons: 1, position: 'surrounding' as const },
 ];
 
-/** PCl₃, the molecule Stig 2 walks through: its three Cl share one counter. */
+/** PCl₃, the molecule part 2 walks through: its three Cl share one counter. */
 const PCL3 = {
   molecule: 'PCl₃',
   atoms: [

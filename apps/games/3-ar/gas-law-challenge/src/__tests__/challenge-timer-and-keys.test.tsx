@@ -24,7 +24,7 @@ import App from '../App';
  *   the field, and S opened the worked solution.
  *
  * Math.random is pinned to 0 so each level draws its first question: question 1 on
- * Stig 1 (find V, answer 3,82 L), question 14 on Stig 2.
+ * part 1 (find V, answer 3,82 L), question 14 on part 2.
  */
 
 /**
@@ -62,7 +62,7 @@ afterEach(() => {
 describe('challenge timer', () => {
   it('ends the question when time runs out on an empty field', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
 
     tick(90);
 
@@ -75,7 +75,7 @@ describe('challenge timer', () => {
 
   it('ends the question when time runs out on an answer it cannot read', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: 'abc' } });
 
     tick(90);
@@ -86,7 +86,7 @@ describe('challenge timer', () => {
 
   it('grades a typed answer exactly once when time runs out', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
 
     tick(90);
@@ -100,7 +100,7 @@ describe('challenge timer', () => {
 
   it('stops the clock once the question has ended', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
     tick(20);
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
@@ -116,7 +116,7 @@ describe('challenge timer', () => {
 
   it('gives the next question a full clock', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     tick(90);
     expect(screen.getByText('Tíminn rann út!')).toBeTruthy();
 
@@ -132,7 +132,7 @@ describe('challenge timer', () => {
 
   it('lets the student leave a timed-out question for the menu', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
     tick(90);
 
@@ -142,7 +142,7 @@ describe('challenge timer', () => {
     });
 
     expect(screen.queryByText('Lausnin skref fyrir skref')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' })).toBeTruthy();
     // Graded once: a second grading would have made the run's best 300.
     expect(screen.getByText(/Met: 150 stig/)).toBeTruthy();
   });
@@ -151,7 +151,7 @@ describe('challenge timer', () => {
 describe('Enter key', () => {
   it('reads the clock as it stands when the answer is submitted, not when it was typed', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     tick(10); // 80 s left
     const field = screen.getByLabelText(/Svar fyrir/);
     fireEvent.change(field, { target: { value: '3,82' } });
@@ -165,7 +165,7 @@ describe('Enter key', () => {
 
   it('leaves Enter on a focused button to the button', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 2: Sérstök tilvik/ }));
+    fireEvent.click(screen.getByRole('button', { name: /2\. Boyle, Charles og Gay-Lussac/ }));
 
     const skip = screen.getByRole('button', { name: /Sleppa/ });
     // fireEvent returns false when a handler called preventDefault, which is what
@@ -176,7 +176,7 @@ describe('Enter key', () => {
 
   it('does not check an empty answer while the law is still being chosen', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 2: Sérstök tilvik/ }));
+    fireEvent.click(screen.getByRole('button', { name: /2\. Boyle, Charles og Gay-Lussac/ }));
 
     fireEvent.keyDown(document.body, { key: 'Enter' });
 
@@ -186,7 +186,7 @@ describe('Enter key', () => {
 
   it('leaves H and S typed into the answer field to the field', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     const field = screen.getByLabelText(/Svar fyrir/);
 
     // Not prevented, so the letter reaches the field; and neither shortcut fires.
@@ -198,7 +198,7 @@ describe('Enter key', () => {
 
   it('still opens the solution with S from outside the field', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
 
     fireEvent.keyDown(document.body, { key: 's' });
 
@@ -207,7 +207,7 @@ describe('Enter key', () => {
 
   it('opens no solution with S in Keppnishamur, which has none', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
 
     fireEvent.keyDown(document.body, { key: 's' });
 
@@ -217,7 +217,7 @@ describe('Enter key', () => {
 
   it('does nothing on a second Enter once the verdict is on screen', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '999999' } });
 
     fireEvent.keyDown(document.body, { key: 'Enter' });
@@ -230,7 +230,7 @@ describe('Enter key', () => {
 
   it('still checks the answer on Enter from outside the field once the law is chosen', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '3,82' } });
 
     fireEvent.keyDown(document.body, { key: 'Enter' });
@@ -243,7 +243,7 @@ describe('Enter key', () => {
 describe('validation message', () => {
   it('does not follow the student into the next question', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: 'abc' } });
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     expect(screen.getByRole('alert').textContent).toBe('Sláðu inn tölu, til dæmis 2,5');
@@ -252,7 +252,7 @@ describe('validation message', () => {
     act(() => {
       vi.advanceTimersByTime(1000);
     });
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
 
     expect(screen.queryByRole('alert')).toBeNull();
   });

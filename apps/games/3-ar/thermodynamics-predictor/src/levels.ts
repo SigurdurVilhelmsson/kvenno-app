@@ -8,24 +8,30 @@ export const LEVEL: Record<
   Difficulty,
   { number: 1 | 2 | 3; icon: string; name: string; subtitle: string }
 > = {
-  beginner: { number: 1, icon: '🌱', name: 'Auðvelt', subtitle: 'Einföld efnahvörf' },
+  beginner: { number: 1, icon: '🌱', name: 'Reikna ΔG°', subtitle: 'Einföld efnahvörf' },
   intermediate: {
     number: 2,
     icon: '🏭',
-    name: 'Miðlungs',
-    subtitle: 'Efnahvörf úr iðnaði og náttúru',
+    name: 'Hvörf úr iðnaði og náttúru',
+    subtitle: 'Sami reikningur við ólíkan hita',
   },
   advanced: {
     number: 3,
     icon: '🧮',
-    name: 'Erfitt',
+    name: 'Hvað segir ΔG° okkur?',
     subtitle: 'Sami reikningur og spurning til umhugsunar',
   },
 };
 
-/** `Stig 1: Auðvelt`: the menu card's title and the level's bar. */
+/** `1. Reikna ΔG°`: the menu card's title and the level's bar. */
 export const levelTitle = (level: Difficulty): string =>
-  `Stig ${LEVEL[level].number}: ${LEVEL[level].name}`;
+  `${LEVEL[level].number}. ${LEVEL[level].name}`;
+
+/** The slider's screen, which opens right before the parts that calculate ΔG°. */
+export const TEMPERATURE_TITLE = 'ΔG° og hitastig';
+
+/** The fourth part, which has a screen of its own and no Keppnishamur. */
+export const GIBBS_K_TITLE = '4. ΔG° og K';
 
 /** Right answers out of the problems in one counted section. */
 export interface RoundResult {

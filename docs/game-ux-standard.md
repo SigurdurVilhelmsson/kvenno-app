@@ -51,7 +51,8 @@ Top to bottom, always in this order:
    (`2-ar/rafeindabygging`, opened from Year 1's list with `?ar=1`) leads back to the list the
    student came from, from both links.
 5. The way to start over, `MenuReset`: `Endurstilla`, which asks `Eyða framvindu?` before it clears. In
-   Years 2 and 3 it ends the progress line (`MenuProgress`); in Year 1, where each card says its own
+   Years 2 and 3 it ends the progress line (`MenuProgress`), which counts the numbered parts,
+   `2 af 3 hlutum lokið`; in Year 1, where each card says its own
    result, it stands alone.
 
 #### What a card is called, and where it stands
@@ -690,23 +691,23 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), three parts, Frumefnatilraunin (class lab). |
 | `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts.            |
-| `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
-| `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
-| `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðatilraunin (class lab). |
-| `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three levels, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
-| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three levels, Kerspenna, Málmatilraunin (class lab). |
-| `2-ar/lewis-structures`     | Aligned: menu, three levels (walkthrough, board), Kanna, Besta formúlan.   |
-| `2-ar/vsepr-geometry`       | Aligned: menu, three levels (Stig 2 one run), Kanna, a polarity practice.  |
-| `2-ar/intermolecular-forces` | Aligned: menu, Kanna, Nærmynd, Leysni, three levels, three practices.      |
-| `3-ar/gas-law-challenge`    | Aligned: menu, Kanna (the laws from the student's own readings), the three levels in both modes, Gasblöndur, Nærmynd, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
-| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna (a search for the constant), Skilja, Æfa (four tasks, one count), Beita, Nærmynd. |
+| `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Tengjaorka, the two benches. |
+| `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
+| `2-ar/kinetics`             | Aligned: menu, three parts, Nærmynd and Heildað hraðalögmál og Arrhenius after the second, Hraðatilraunin (class lab). |
+| `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three parts, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
+| `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three parts, Málmatilraunin (class lab), Kerspenna. |
+| `2-ar/lewis-structures`     | Aligned: menu, three parts (walkthrough, board), Kanna, Besta formúlan.   |
+| `2-ar/vsepr-geometry`       | Aligned: menu, Kanna, three parts (part 2 one run), a polarity practice.  |
+| `2-ar/intermolecular-forces` | Aligned: menu, Kanna, three parts, Hvar verkar vetnistengið?, Nærmynd, Fasabreytingar og fasarit, Leysni, Samþynningareiginleikar. |
+| `3-ar/gas-law-challenge`    | Aligned: menu, Kanna (the laws from the student's own readings), Nærmynd, four parts, the first three in Keppnishamur too, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
+| `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna (a search for the constant), Nærmynd, three parts (part 2 has four tasks and one count). |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |
-| `3-ar/syrufastinn`          | Aligned: menu, Kanna, Skilja, Æfa (x, then pH), Beita, Nærmynd, the practice Sýrur, basar og pH. |
-| `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, Stig 1 (a page to try on), Stig 2 and 3 in steps, two practices. |
-| `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, Stig 1, Stig 2 (a lab bench), Stig 3, Ediksýrutilraunin (class lab). |
-| `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Nærmynd, Kanna, Skilja, Æfa, Beita. |
+| `3-ar/syrufastinn`          | Aligned: menu, the practice Sýrur, basar og pH, Kanna, Nærmynd, three parts (part 2 asks x, then pH). |
+| `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, three parts (the first a page to try on, the others in steps), two practices. |
+| `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, three parts (the second a lab bench), Ediksýrutilraunin (class lab). |
+| `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts. |
 | `3-ar/lotubundnir-eiginleikar` | Aligned from the start (2026-12-28): menu, Kanna (a search for the number that follows the size of atoms), 1. Virk kjarnhleðsla, 2. Regla Slaters, 3. Línurit frá Li til Ar (points placed, lines told apart), 4. Stærð atóma og jóna, 5. Jónunarorka og rafeindasækni, 6. Málmar, málmleysingjar og oxíð, Óþekkt frumefni (an element found on the periodic table), Ljós frá örvuðum rafeindum (uncounted). |
-| `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Kanna, Formerki ΔS (the sign read from the moles of gas), the three levels, Keppnishamur, ΔG° og K. |
+| `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

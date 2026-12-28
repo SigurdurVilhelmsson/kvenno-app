@@ -202,7 +202,7 @@ function App() {
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards, the reference, why it matters and the course line, then the way to start
-  // over. What VSEPR is, which used to stand above the cards, opens Stig 1 instead.
+  // over. What VSEPR is, which used to stand above the cards, opens part 1 instead.
   // Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
@@ -237,7 +237,7 @@ function App() {
                 result={levelResult(level)}
               />
             ))}
-            {/* The practice of Stig 3's polarity: the arrows are added in the shape. */}
+            {/* The practice of part 3's polarity: the arrows are added in the shape. */}
             <MenuCard
               tone="aefing"
               icon="🧲"
@@ -297,7 +297,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

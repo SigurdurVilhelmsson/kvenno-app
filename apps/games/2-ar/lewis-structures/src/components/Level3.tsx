@@ -19,9 +19,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { ChargeFormula } from './ChargeFormula';
-import { FormalChargeExample } from './FormalChargeExample';
-import { LewisStructure } from './LewisStructure';
 import {
   challenges,
   HINT_COSTS,
@@ -31,6 +28,9 @@ import {
   type Level3Challenge,
 } from '../data/level3';
 import type { LewisDrawing } from '../utils/lewisLayout';
+import { ChargeFormula } from './ChargeFormula';
+import { FormalChargeExample } from './FormalChargeExample';
+import { LewisStructure } from './LewisStructure';
 
 export { challenges, HINT_SETTLED } from '../data/level3';
 
@@ -44,7 +44,7 @@ interface Level3Props {
   onBack: () => void;
 }
 
-export const LEVEL3_TITLE = 'Stig 3: Formleg hleðsla og vokmyndir';
+export const LEVEL3_TITLE = '3. Formleg hleðsla og vokmyndir';
 
 // The smallest phone (375 by 548, in the wider font some systems draw `system-ui` with): the
 // tallest molecule, NH₄⁺, with its question and Athuga is some 60 px more than the screen

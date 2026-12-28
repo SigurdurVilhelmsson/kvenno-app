@@ -3,7 +3,7 @@
  * Where the screen lands, and where focus goes, as the student moves through the game.
  *
  * Every screen here is taller than a phone. The browser keeps the scroll offset when React
- * swaps the content, so the Stig 1 quiz used to open about 870 px down with the molecule above
+ * swaps the content, so the part 1 quiz used to open about 870 px down with the molecule above
  * the screen, and focus fell to <body> each time the button that was pressed unmounted. The
  * game uses the shared helpers in `@shared/utils` (`reveal.ts`, `armed.ts`), and these tests
  * hold it to them:
@@ -108,9 +108,9 @@ const SECTIONS: [number | string, string][] = [
   ['kanna', 'Kanna'],
   ['naermynd', 'Nærmynd'],
   ['leysni', 'Leysni'],
-  [1, 'Stig 1: Greina kraftana'],
-  [2, 'Stig 2: Raða eftir eiginleikum'],
-  [3, 'Stig 3: Flókin greining'],
+  [1, '1. Greina kraftana'],
+  [2, '2. Raða eftir eiginleikum'],
+  [3, '3. Skýra eiginleika efna'],
   ['vetnistengi', 'Hvar verkar vetnistengið?'],
   ['fasar', 'Fasabreytingar og fasarit'],
   ['lausnir', 'Samþynningareiginleikar'],
@@ -156,12 +156,12 @@ describe('the menu', () => {
   });
 });
 
-describe('Stig 1', () => {
+describe('1. Greina kraftana', () => {
   it('opens the molecules at the top, with the section named and focused', () => {
     const { container } = startLevel1();
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: Greina kraftana');
+    expect(focused()?.textContent).toBe('1. Greina kraftana');
     expect(position(container)).toBe('1 af 10');
   });
 
@@ -237,7 +237,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Raða eftir eiginleikum', () => {
   it('after Athuga focuses the verdict, and Næsta focuses the next question', () => {
     const { container } = startLevel2();
     setOrder(container, 0, ['C', 'B', 'A']);
@@ -273,7 +273,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Skýra eiginleika efna', () => {
   it('after Athuga focuses the verdict, and Næsta focuses the next title', () => {
     const { container } = startLevel3();
     fireEvent.click(radios(container)[0]);

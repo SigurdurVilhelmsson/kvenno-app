@@ -22,13 +22,13 @@ import {
 } from './play';
 
 /**
- * Stig 3 and its Ítarefni. The course teaches five families with oxygen (alkóhól, aldehýð,
+ * Part 3 and its Ítarefni. The course teaches five families with oxygen (alkóhól, aldehýð,
  * ketón, karboxýlsýra, ester); ethers, amines, amides and cis and trans "are added in the
  * elective course on organic and biochemistry" (Siggi, 2026-12-23). His ruling on such items
  * the same day: "Each level counts its taught items only … The Ítarefni items follow, marked,
  * and a student may stop before them."
  *
- * So Stig 3 teaches and asks the five families and ends `N af 11 rétt`. Its result offers
+ * So part 3 teaches and asks the five families and ends `N af 11 rétt`. Its result offers
  * the Ítarefni: two pages and seven questions, each with the mark at its heading, never
  * counted, leading back to the same result.
  */

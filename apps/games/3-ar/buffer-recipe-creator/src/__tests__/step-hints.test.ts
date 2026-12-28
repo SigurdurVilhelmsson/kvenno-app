@@ -8,7 +8,7 @@ import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 
 /**
- * The hints of Stig 2 and Stig 3, and each puzzle's closing explanation.
+ * The hints of parts 2 and 3, and each puzzle's closing explanation.
  *
  * **Why this exists.** The hint tiers were typed by hand and were not touched
  * when grading moved to `engine/buffer.ts` or when Appendix D corrected the
@@ -40,7 +40,7 @@ const SUM = /\d\s*(?:[M·×÷+−/]\s*)+\(?\s*\d/;
 /** A hint with its `10^(−0,40)` taken out: an exponent can read like the ratio it gives. */
 const withoutExponents = (text: string) => text.replace(/10\^\([^)]*\)/g, '');
 
-describe('Stig 2 hints', () => {
+describe('Part 2 hints', () => {
   for (const puzzle of LEVEL2_PUZZLES) {
     const problem = problemOf(puzzle.problemId);
     const r = solveBuffer(problem);
@@ -102,7 +102,7 @@ describe('Stig 2 hints', () => {
   }
 });
 
-describe('Stig 3 hints', () => {
+describe('Part 3 hints', () => {
   for (const puzzle of LEVEL3_PUZZLES) {
     const problem = problemOf(puzzle.problemId);
     const r = solveStockRecipe(problem, puzzle);

@@ -39,7 +39,7 @@ const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 /**
  * Ten to a whole power, for a magnification: `10`, `100`, `1000`, then `10⁴`, `10⁵` …
- * The energy panel's inset is magnified by 10 to 10¹⁶ across Stig 1's sliders.
+ * The energy panel's inset is magnified by 10 to 10¹⁶ across part 1's sliders.
  */
 export function formatTenfold(power: number): string {
   if (power <= 3) return String(Math.pow(10, Math.max(0, power)));

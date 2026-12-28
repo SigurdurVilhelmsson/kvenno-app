@@ -56,7 +56,7 @@ describe('the ratio step', () => {
     const diff = problem.targetPH - problem.pKa;
     const ratio = Math.pow(10, diff);
     const step = fields(item, 'hlutfall');
-    const where = `Stig ${level}, puzzle ${puzzle.id}`;
+    const where = `part ${level}, puzzle ${puzzle.id}`;
 
     it(`${where}: accepts the ratio and names each known mistake`, () => {
       expect(step.grade([ratio]).right).toBe(true);
@@ -95,7 +95,7 @@ describe('the ratio step', () => {
   }
 });
 
-describe('Stig 2, the masses', () => {
+describe('Part 2, the masses', () => {
   LEVEL2_PUZZLES.forEach((puzzle, i) => {
     const problem = problemOf(puzzle.problemId);
     const r = solveBuffer(problem);
@@ -153,7 +153,7 @@ describe('Stig 2, the masses', () => {
   });
 });
 
-describe('Stig 3, the moles and the volumes', () => {
+describe('Part 3, the moles and the volumes', () => {
   LEVEL3_PUZZLES.forEach((puzzle, i) => {
     const problem = problemOf(puzzle.problemId);
     const r = solveStockRecipe(problem, puzzle);

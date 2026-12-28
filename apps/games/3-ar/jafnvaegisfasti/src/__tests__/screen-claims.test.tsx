@@ -13,7 +13,7 @@ import { reactionBy } from '../data/reactions';
 
 afterEach(cleanup);
 
-describe("Skilja's first step", () => {
+describe("Part 1's first step", () => {
   it('says what doubling [SO₃] really does', () => {
     // Kc = [SO₃]² / ([SO₂]²·[O₂]). A step whose whole point is what a coefficient does once said
     // the opposite of what its own equation gives (a species below the line was said to raise Q),

@@ -1,16 +1,16 @@
 import { useState } from 'react';
 
+import { CHAIN_STEMS } from '../utils/naming';
 import { ChoiceLevel, type ChoiceItem, type LevelProps, type TeachingPage } from './ChoiceLevel';
 import { MoleculeBuilder } from './MoleculeBuilder';
-import { CHAIN_STEMS } from '../utils/naming';
 
 /**
- * Stig 1: the two parts of a name. Three teaching pages (the prefixes, the endings, the
+ * Part 1: the two parts of a name. Three teaching pages (the prefixes, the endings, the
  * Sameindasmiður to try both on), then ten questions on the shared practice loop
  * (docs/game-ux-standard.md). The pages and the loop itself are `ChoiceLevel`'s.
  */
 
-export const LEVEL1_TITLE = 'Stig 1: Grunnreglur';
+export const LEVEL1_TITLE = '1. Forskeyti og viðskeyti';
 
 interface PrefixRule {
   carbons: number;
@@ -172,7 +172,7 @@ export function quizReason(option: string, correct: string): string {
   if (suffix) return `${suffix.bondType} milli kolefna fær viðskeytið ${suffix.suffix}.`;
   const name = nameParts(option);
   if (!name || !(name.ending in BOND_WORD)) {
-    throw new Error(`Stig 1: no reason for the option "${option}"`);
+    throw new Error(`part 1: no reason for the option "${option}"`);
   }
   const stem = `${name.stem}- stendur fyrir ${name.carbons} kolefni`;
   const ending = `-${name.ending} þýðir ${BOND_WORD[name.ending]}`;

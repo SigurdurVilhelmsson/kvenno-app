@@ -97,11 +97,11 @@ export const hintsShown = () =>
 /** How an item is played: right at once, right on the second try, or wrong twice. */
 export type Play = 'right' | 'second' | 'twice';
 
-// ---------------------------------------------------------------- Stig 1
+// ---------------------------------------------------------------- part 1
 
 type Callback = (correct: number, total: number) => void;
 
-/** Stig 1 past its teaching page. */
+/** Part 1 past its teaching page. */
 export function openLevel1(onComplete: Callback = () => {}, onBack: () => void = () => {}) {
   const view = render(<Level1 onComplete={onComplete} onBack={onBack} />);
   press('Byrja');
@@ -122,7 +122,7 @@ export function pick1(challenge: Level1Challenge, right: boolean) {
   return option;
 }
 
-/** One Stig 1 question, up to its last verdict. */
+/** One part 1 question, up to its last verdict. */
 export function answer1(challenge: Level1Challenge, how: Play = 'right') {
   if (how !== 'right') {
     pick1(challenge, false);
@@ -133,7 +133,7 @@ export function answer1(challenge: Level1Challenge, how: Play = 'right') {
   press('Athuga');
 }
 
-/** Stig 1 from its first question to its result, each question played as `how` says. */
+/** Part 1 from its first question to its result, each question played as `how` says. */
 export function playLevel1(how: (index: number, challenge: Level1Challenge) => Play) {
   LEVEL1_CHALLENGES.forEach((challenge, i) => {
     answer1(challenge, how(i, challenge));
@@ -141,13 +141,13 @@ export function playLevel1(how: (index: number, challenge: Level1Challenge) => P
   });
 }
 
-// ---------------------------------------------------------------- Stig 2
+// ---------------------------------------------------------------- part 2
 
 /** The sample is the stored titration, so a test knows its concentration. */
 export const stockMolarity = (base: MonoproticTitration) => base.analyte.molarity;
 
 /**
- * Stig 2 at its first sample. A bench button ignores a press in its first
+ * Part 2 at its first sample. A bench button ignores a press in its first
  * 400 ms on screen, so the level is let stand that long, as it is by anyone
  * reading the task.
  */
@@ -244,7 +244,7 @@ export function failPuzzle(puzzle: Level2Puzzle) {
 
 export { LEVEL2_PUZZLES };
 
-// ---------------------------------------------------------------- Stig 3
+// ---------------------------------------------------------------- part 3
 
 /** A number no problem has as an answer or as a known mistake. */
 export const WRONG = '999';
@@ -261,7 +261,7 @@ export const type3 = (text: string) => fireEvent.change(answerField(), { target:
 export const typed = (challenge: Level3Challenge) =>
   String(challenge.correctAnswer).replace('.', ',');
 
-/** One Stig 3 problem, up to its last verdict. */
+/** One part 3 problem, up to its last verdict. */
 export function answer3(challenge: Level3Challenge, how: Play = 'right') {
   if (how !== 'right') {
     type3(WRONG);
@@ -273,7 +273,7 @@ export function answer3(challenge: Level3Challenge, how: Play = 'right') {
 }
 
 /**
- * Stig 3 from its first counted problem to its result, each problem played as `how` says.
+ * Part 3 from its first counted problem to its result, each problem played as `how` says.
  * The two Ítarefni problems come after that result (`openExtras3`).
  */
 export function playLevel3(how: (index: number, challenge: Level3Challenge) => Play) {
@@ -283,11 +283,11 @@ export function playLevel3(how: (index: number, challenge: Level3Challenge) => P
   });
 }
 
-/** From Stig 3's result into its Ítarefni problems. */
+/** From part 3's result into its Ítarefni problems. */
 export const openExtras3 = () => press('Opna ítarefni');
 
 /**
- * Every Stig 3 problem in the order the level shows it: the counted ones, then, from the
+ * Every part 3 problem in the order the level shows it: the counted ones, then, from the
  * result, the Ítarefni ones. `visit` is handed each problem while it is on screen and must
  * leave its last verdict up; the walk then goes on, and ends on the result.
  */
@@ -303,7 +303,7 @@ export function walkLevel3(
   }
 }
 
-/** Plays Stig 3 right up to `target`, which is then on screen and unanswered. */
+/** Plays part 3 right up to `target`, which is then on screen and unanswered. */
 export function reachLevel3(target: Level3Challenge) {
   const lists = target.extra ? [LEVEL3_TAUGHT, LEVEL3_EXTRAS] : [LEVEL3_TAUGHT];
   for (const list of lists) {

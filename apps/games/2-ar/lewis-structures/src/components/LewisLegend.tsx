@@ -1,6 +1,6 @@
 import { LEWIS_COLORS } from '../utils/lewisLayout';
 
-/** What a line and two dots stand for: on the page Stig 1 opens on and under a finished drawing. */
+/** What a line and two dots stand for: on the page part 1 opens on and under a finished drawing. */
 export function LewisLegend({ className = 'text-xs' }: { className?: string }) {
   return (
     <div className={`flex flex-wrap gap-x-4 gap-y-1 phone:gap-x-3 ${className}`}>

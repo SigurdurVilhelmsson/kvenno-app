@@ -8,19 +8,21 @@ how equations combine to reach a target, and how a reaction's ΔH° follows from
 
 ## Structure
 
-On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu is seven
-`MenuCard`s: Kanna, which opens it, the three levels, Varmamælingar og tengjaorka and the two
-benches, Varmatilraunin and Tvær leiðir, each described further down. None is gated. Every section
+On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu is eight
+`MenuCard`s, in the order the topic builds (Siggi, 2026-12-28): Kanna, Varmamælingar, parts 1 to 3,
+Tengjaorka and the two benches, Varmatilraunin and Tvær leiðir, each described further down.
+Varmamælingar comes before ΔH, as in the book's chapter 5, and Tengjaorka after part 3, whose ΔH
+from formation enthalpies it is measured against. None is gated. Every section
 opens under a `SectionBar`, with no game header, and the counted ones end on the shared
 `ResultScreen`.
 
-| Stig | Menu name              | What it asks                                                                                 |
-| ---- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Skilningur`   | Teaching page, then 6 choices on ΔH signs, reversing and multiplying                         |
-| 2    | `Stig 2: Þrautir`      | 6 puzzles and 2 Ítarefni ones: choose, reverse (`Snúa við jöfnu`) and scale (×1–3) equations |
-| 3    | `Stig 3: Útreikningar` | Teaching page, then 6 ΔH°f calculations, one of them worked backwards                        |
+| Part | Menu name                          | What it asks                                                                                 |
+| ---- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| 1    | `1. Formerki ΔH og reglurnar tvær` | Teaching page, then 6 choices on ΔH signs, reversing and multiplying                         |
+| 2    | `2. Jöfnur lagðar saman`           | 6 puzzles and 2 Ítarefni ones: choose, reverse (`Snúa við jöfnu`) and scale (×1–3) equations |
+| 3    | `3. ΔH úr myndunarvermi`           | Teaching page, then 6 ΔH°f calculations, one of them worked backwards                        |
 
-- **Stig 1** (`components/Level1.tsx`, data in `data/challenges.ts`) draws one equation per item in
+- **Part 1** (`components/Level1.tsx`, data in `data/challenges.ts`) draws one equation per item in
   an energy diagram and asks a choice on the shared `OptionList`. Item 1 has two options, so it
   has no second try and a wrong pick prints `Rétt svar: …` at once; items 2 to 6 have four. A
   wrong first try gets the reason its own option carries (`choiceReason`), which never names the
@@ -36,7 +38,7 @@ opens under a `SectionBar`, with no game header, and the counted ones end on the
 sama ΔH`) sits under every item as a worked example: one formation reaction in one step and in
   two, every step as an equation with its ΔH, summed like an addition on paper, beside a diagram
   of the levels. There is no way back to an earlier item.
-- **Stig 2** (`components/Level2.tsx`, data in `data/puzzles.ts`) is a control that stays live,
+- **Part 2** (`components/Level2.tsx`, data in `data/puzzles.ts`) is a control that stays live,
   in the standard's sense: only a combination that builds the target is committed. It grades on
   the equation the chosen cards build (`reachesTarget` in `utils/equation-math.ts`), not on the
   summed ΔH. **A wrong check is a `Rangt` verdict, not a spent try**: it prints the equation the
@@ -72,10 +74,10 @@ sama ΔH`) sits under every item as a worked example: one formation reaction in 
   Their numbers come from kafli 7, not the formation table, so each carries `source` and
   `formation.test.ts` leaves them to `born-haber.test.tsx`.
   **Both are extras** (Siggi, 2026-12-23): EFNA2EH05 does not teach the cycle, so each carries
-  `extra` and the shared mark `Ítarefni` beside its heading (`ExtraMark`). The Stig 2 card carries
+  `extra` and the shared mark `Ítarefni` beside its heading (`ExtraMark`). The part 2 card carries
   none, since six of its eight puzzles are taught.
   **The two are not counted and come after the result** (Siggi, 2026-12-23: "Each level counts its
-  taught items only: Hess Stig 2 ends N af 6 rétt. The Ítarefni items follow, marked, and a
+  taught items only: Hess part 2 ends N af 6 rétt. The Ítarefni items follow, marked, and a
   student may stop before them."). The level runs in two parts on the shared `useRunWithExtras`:
   the six taught puzzles end on the `ResultScreen` with `N af 6 rétt`, which is recorded then.
   Under its two buttons a box with the mark offers the rest (`Opna ítarefni`). Opened, the two
@@ -83,7 +85,7 @@ sama ΔH`) sits under every item as a worked example: one formation reaction in 
   same result. `Æfa aftur` starts the six again. The menu keeps the best run among runs over the
   same number of puzzles (`bestCorrect`), so a count saved as `N af 8` shows as saved until the
   next run replaces it. `level2-extras.test.tsx` holds it.
-- **Stig 3** (`components/Level3.tsx`) asks for the reaction's ΔH° on five items and for ΔH°f(CO) on the
+- **Part 3** (`components/Level3.tsx`) asks for the reaction's ΔH° on five items and for ΔH°f(CO) on the
   fourth. The input is `type="text"` + `inputMode="decimal"` read through `parseStudentNumber`,
   graded at 2 % relative (`ANSWER_TOLERANCE`, `utils/hess-calculations.ts`). What was typed stays
   in the field for the second try. A first wrong number is told the slip it matches
@@ -97,7 +99,7 @@ sama ΔH`) sits under every item as a worked example: one formation reaction in 
 
 Each level reports `N af M rétt` on its result screen and on its menu card, or `Lokið` for a level
 saved in points before counts were kept; the menu keeps the best run. A right second try counts.
-Under the cards the menu says `N af 3 stigum lokið`. There is no closing screen: the last level
+Under the cards the menu says `N af 3 hlutum lokið`. There is no closing screen: the last level
 ends on its own result like the others (`no-closing-screen.test.tsx`). Progress is in localStorage
 under `hess-law-progress`. There is no timed mode.
 
@@ -108,18 +110,18 @@ under `hess-law-progress`. There is no timed mode.
 - The game reads `packages/shared/data/thermo.ts`, the Icelandic textbook's appendix m68865, through
   `formationEnthalpy` (`utils/hess-calculations.ts`), which throws for a species the book has no
   row for. Until then it kept a table of its own from another book: CaCO₃ was −1206,9 where the
-  student's book gives −1220,0, so Stig 3 marked a student who looked it up wrong by 13 kJ. Stig 3's
+  student's book gives −1220,0, so part 3 marked a student who looked it up wrong by 13 kJ. Part 3's
   CaCO₃ answer is now the book's +191,6, and glucose left the reference table (no row).
-- Stig 3 derives every `calculate` answer from the ΔH°f values it prints beside it (`challenges`
-  in `Level3.tsx`). Stig 2 prints each equation's ΔH to one decimal and each target is the sum of
-  what is printed; Stig 1 rounds its real reactions to whole kJ (methane −891).
+- Part 3 derives every `calculate` answer from the ΔH°f values it prints beside it (`challenges`
+  in `Level3.tsx`). Part 2 prints each equation's ΔH to one decimal and each target is the sum of
+  what is printed; part 1 rounds its real reactions to whole kJ (methane −891).
   `__tests__/formation.test.ts` holds all three levels to the shared table.
-- **The worked explanations are typed, not derived.** Each Stig 3 challenge's `explanation`, and
+- **The worked explanations are typed, not derived.** Each part 3 challenge's `explanation`, and
   challenge 4's `description`, in `Level3.tsx` carry the numbers as text. They agree with the
   derived answers today (checked 2026-11-02), but no test compares them, so a change to
   `thermo.ts` must be carried into those strings by hand.
 
-**A hint never changes a result.** Stig 3 used to award 20 for an unaided answer and 10 once the
+**A hint never changes a result.** part 3 used to award 20 for an unaided answer and 10 once the
 hint was open, and its button said `(-10 stig)` — a real penalty, not a phantom one. It became a
 flat 20 on 2026-08-26 (Siggi's call), and points went from every level with mobile-pass decision
 1 (b) on 2026-10-03. `__tests__/hint-cost.test.tsx` plays each level twice, once opening every
@@ -128,7 +130,7 @@ advertises no price.
 `__tests__/level-results.test.tsx` holds the counting rules above and the absence of any running
 score.
 
-**Stig 2 grades the equation, not the number.** On puzzle 5, 3 × (S + O₂ → SO₂) with
+**Part 2 grades the equation, not the number.** On puzzle 5, 3 × (S + O₂ → SO₂) with
 2 × (S + 3/2O₂ → SO₃) reversed also sums to −99,0 kJ, because 4 × 297 = 3 × 396, yet builds
 S + 2SO₃ → 3SO₂; the level used to accept it. `__tests__/puzzles.test.ts` holds every stored
 solution to its target, and `__tests__/level2-grading.test.tsx` drives that wrong combination
@@ -136,33 +138,33 @@ through the real level.
 
 **Answer leaks closed.**
 
-- Stig 1 challenges 5 and 6 printed the asked-for ΔH on the drawn equation; challenge 5 also showed
+- Part 1 challenges 5 and 6 printed the asked-for ΔH on the drawn equation; challenge 5 also showed
   −110 against its own −111. The value now reads `?` until the answer is out, and challenge 5's
   state-path example (which writes out the same step) is withheld until then (decision 77).
   `__tests__/level1-shown-deltah.test.tsx`.
-- Stig 2 drew the target as a `Markmið` line as soon as a card was chosen, so a student could steer
+- Part 2 drew the target as a `Markmið` line as soon as a card was chosen, so a student could steer
   onto it. It appears only once the puzzle is solved (decision 76; until 2026-12-23 after any
   check). `__tests__/level2-target-line.test.tsx`.
-- Stig 3's reverse challenge printed the asked-for ΔH°f in its own table, and both workspace
+- Part 3's reverse challenge printed the asked-for ΔH°f in its own table, and both workspace
   totals left ΔH° one subtraction away. The unknown and both totals read `?` until the answer
   is out, so through a first wrong try too; the n × ΔH°f terms stay (decision 75).
   `__tests__/level3-display.test.tsx`.
 
 **Wording.** `__tests__/icelandic-text.test.ts` bans the forms this game shipped until 2026-09-23 —
 English and loan words for exo- and endothermic and for enthalpy (the glossary's `útvermið`,
-`innvermið`, `vermi`, `myndunarvermi`), a list of grammar slips, and Stig 1's old claim that the
+`innvermið`, `vermi`, `myndunarvermi`), a list of grammar slips, and part 1's old claim that the
 order of reversing and multiplying matters (it does not: both only scale ΔH). It also requires the
 decimal comma in every Icelandic string. `__tests__/state-path-panel.test.tsx` does the same for the
-state-path panel. Stig 1's concept chips (decision 78) left with the move onto the one
+state-path panel. Part 1's concept chips (decision 78) left with the move onto the one
 interface; `icelandic-text.test.ts` still bans the two coined ones. Platform-wide rulings that
 landed here, enforced by `governed-terms.test.ts`: `myndefni` for a product (18 occurrences in this
 game's source now), `brennisteinssýra` with the double s (this game was the one that wrote it with a single s; it now
-appears in Stig 2 puzzle 5),
+appears in part 2 puzzle 5),
 `Snertiferlið` for the contact process with the English gloss dropped (decision 17), `Kolmónoxíð`
-for CO (decision 16), and `styttast út` for terms that cancel (decision 12). Stig 2's card no
+for CO (decision 16), and `styttast út` for terms that cancel (decision 12). Part 2's card no
 longer promises an `Útskýrðu rökstuðning` step it does not have (decision 79).
 
-**Laptops.** Stig 2 has a layout of its own from a laptop up (`useIsWide`, 2026-12-23): the
+**Laptops.** part 2 has a layout of its own from a laptop up (`useIsWide`, 2026-12-23): the
 cards with the action row under them on the left; on the right, in a column that follows the
 page, the target, the staircase with the running ΔH in its title row, and the verdict with the
 summed equation (in puzzles 1 and 2 the summed equation stands under the target from the first
@@ -175,26 +177,26 @@ scroll under the column. Until then the target sat above both columns and the st
 px tall, so choosing a card pushed `Athuga` a screen down and the target off the top. In the
 document the action row still follows the verdict, as focus does.
 
-**Phones.** Stig 2's staircase lays itself out at its box's width below the desktop size
-(`__tests__/diagram-layout.test.tsx`), and Stig 1's diagram of two routes is drawn 300 units wide,
+**Phones.** part 2's staircase lays itself out at its box's width below the desktop size
+(`__tests__/diagram-layout.test.tsx`), and part 1's diagram of two routes is drawn 300 units wide,
 so a phone shows its 12 px type at about that size; opening a hint focuses the hint rather than `<body>`
-(`__tests__/hint-focus.test.tsx`); the Stig 2 card is a group whose select control is a real
+(`__tests__/hint-focus.test.tsx`); the part 2 card is a group whose select control is a real
 toggle button, not a `role="button"` holding buttons (REVIEW-QUEUE D1, PR #79).
 
 ## One puzzle by its address (2026-12-24)
 
 Both levels are forward only, so until this a teacher who wanted puzzle 7 on the board reached
 it by a wrong check and `Sleppa` six times. Siggi ruled on 2026-12-24 that an address opens one
-puzzle of Stig 1 or Stig 2:
+puzzle of parts 1 or 2:
 
 ```
-/efnafraedi/2-ar/games/hess-law.html?stig=1&nr=3    Stig 1, the third item (1 to 6)
-/efnafraedi/2-ar/games/hess-law.html?stig=2&nr=7    Stig 2, the seventh puzzle (1 to 8)
+/efnafraedi/2-ar/games/hess-law.html?stig=1&nr=3    part 1, the third item (1 to 6)
+/efnafraedi/2-ar/games/hess-law.html?stig=2&nr=7    part 2, the seventh puzzle (1 to 8)
 ```
 
 - `puzzleFromAddress` (`src/utils/puzzle-address.ts`) reads it once, when the game opens. An
   address that names no puzzle the level has is no visit, and the menu opens as always.
-- Stig 2's numbers follow `PUZZLE_ORDER`: the six puzzles the level counts, then the two
+- Part 2's numbers follow `PUZZLE_ORDER`: the six puzzles the level counts, then the two
   Ítarefni ones, so the Born-Haber puzzles are 7 and 8.
 - The level then runs that puzzle alone (`only` on `Level1` and `Level2`): no teaching page,
   the same tries, hints and verdicts, and the puzzle's own place on the bar (`3/6`, or `1/2`
@@ -202,7 +204,7 @@ puzzle of Stig 1 or Stig 2:
 - **It is not the level's run.** Nothing is counted, `onComplete` is not called and the menu
   card keeps what it had. The button after the puzzle reads `Sjá niðurstöður`, as after any
   last item, and the result says `Lokið`. `Æfa aftur` opens the same puzzle again.
-- **What a puzzle shows goes by its place in the level, never by the run's count:** in Stig 2
+- **What a puzzle shows goes by its place in the level, never by the run's count:** in part 2
   the sum forms with the cards in puzzles 1 and 2 and waits for the check from puzzle 3, and
   puzzle 3 carries the sentence that says so, opened alone or met in the level. A second way
   to open a puzzle must keep to that.
@@ -216,23 +218,25 @@ puzzle of Stig 1 or Stig 2:
 ```
 src/App.tsx                          menu of MenuCards, progress (localStorage key hess-law-progress)
 src/main.tsx, src/styles.css
-src/components/Level1.tsx            Stig 1: teaching page, 6 choices, the turn-and-scale tool
-src/components/StatePathComparison.tsx  Stig 1 panel: one reaction in one step and in two
-src/components/Level2.tsx            Stig 2: equation cards, the live check, Hreinsa and Sleppa
-src/components/EnergyPathwayDiagram.tsx Stig 2 staircase drawing
-src/components/Level3.tsx            Stig 3: teaching page, 6 items defined inline, ΔH°f table
-src/components/VarmiScreen.tsx       Varmamælingar og tengjaorka: teaching page, ten problems
+src/components/Level1.tsx            part 1: teaching page, 6 choices, the turn-and-scale tool
+src/components/StatePathComparison.tsx  part 1 panel: one reaction in one step and in two
+src/components/Level2.tsx            part 2: equation cards, the live check, Hreinsa and Sleppa
+src/components/EnergyPathwayDiagram.tsx part 2 staircase drawing
+src/components/Level3.tsx            part 3: teaching page, 6 items defined inline, ΔH°f table
+src/components/HeatPractice.tsx      the screen Varmamælingar and Tengjaorka share: teaching page, problems, result
+src/components/Varmamaelingar.tsx, Tengjaorka.tsx        each section's name, teaching page and summary
 src/components/KannaScreen.tsx, KannaViews.tsx           Kanna
 src/components/Varmabekkur.tsx, VarmabekkurApparatus.tsx Varmatilraunin
 src/components/TvaerLeidir.tsx, TvaerLeidirViews.tsx     Tvær leiðir
-src/data/challenges.ts               Stig 1 items, each option with its own reason
+src/data/challenges.ts               part 1 items, each option with its own reason
 src/data/state-paths.ts              the panel's three examples, each ΔH worked out
-src/data/puzzles.ts                  Stig 2 puzzles, equations and stored solutions
-src/data/varmi.ts, src/engine/varmi.ts  Varmamælingar: problems built from the book's constants
+src/data/puzzles.ts                  part 2 puzzles, equations and stored solutions
+src/data/varmamaelingar.ts, tengjaorka.ts, heat-problem.ts  the two sections' problems and their type
+src/engine/varmi.ts                  the book's specific heats and bond energies, and what follows from them
 src/data/kanna.ts, varmabekkur.ts, tvaer-leidir.ts       the three newer screens' numbers
 src/utils/hess-calculations.ts       formationEnthalpy, reference table, 2 % check, sums
 src/utils/equation-math.ts           parseSide, netChange, reachesTarget, sumEquations, firstMismatch
-src/utils/slips.ts                   what a first wrong number is told in Stig 3 and Varmamælingar
+src/utils/slips.ts                   what a first wrong number is told in part 3 and the two practices
 src/utils/sum-text.ts, kj-label.ts, formula-display.ts   printing: the sum, kJ labels, CO2(g) → CO₂(g)
 src/utils/sign.ts                    toggleSign for the ± key
 src/utils/puzzle-address.ts          the puzzle an address asks for (?stig=2&nr=7)
@@ -245,24 +249,33 @@ There are no side files. Run the tests from the repo root
 (`pnpm exec vitest run apps/games/2-ar/hess-law`): the render tests need the root config's DOM
 environment.
 
-## Varmamælingar og tengjaorka (2026-11-15)
+## Varmamælingar and Tengjaorka (2026-11-15, two cards since 2026-12-28)
 
-A menu card after Stig 3, marked `Æfing`, opens a screen of its own, not a level. Its teaching
-page has four parts (q = m·c·ΔT, the calorimeter, bond energies, and an ungraded Kanna: a hot
-metal dropped into water) and ends in `Byrja`. Then ten problems on the practice loop the levels
-use: the typed number stays for a second try, a first wrong number is told its slip or, matching
-none, the relation its topic rests on (`varmiMethod`), and the second prints the answer and the
-worked steps. It ends `N af 10 rétt`, which the menu shows on the card (the best run); it
-completes no level.
+Two menu cards marked `Æfing`, on one screen (`components/HeatPractice.tsx`). They were one card,
+Varmamælingar og tengjaorka, until Siggi approved the split on 2026-12-28: heat in and out belongs
+before ΔH, and bond energies need formation enthalpies to be compared with. Each opens on a teaching
+page and ends in `Byrja`, then runs the practice loop the parts use: the typed number stays for a
+second try, a first wrong number is told its slip or, matching none, the relation its topic rests on
+(`heatMethod`), and the second prints the answer and the worked steps. Each ends `N af M rétt`,
+which its card keeps (the best run), and neither counts among the three parts.
 
-- Every problem is from the book and names its place: ch05/m68724 (q = m·c·ΔT), ch05/m68726
-  (coffee-cup and bomb calorimeters) and ch07/m68741 (bond energies). `engine/varmi.ts` holds
-  the book's specific heats and average bond energies; `data/varmi.ts` builds every answer,
-  worked step and slip from the stated quantities, and a test holds each answer to the one the
-  book prints.
+- **Varmamælingar** (`data/varmamaelingar.ts`): the page has q = m·c·ΔT, the calorimeter and an
+  ungraded page to try, a hot metal dropped into water. Seven problems, from ch05/m68724 and
+  ch05/m68726 (coffee-cup and bomb calorimeters).
+- **Tengjaorka** (`data/tengjaorka.ts`): the page says what a bond energy is and how bonds are
+  counted, with H₂ + Cl₂ → 2HCl worked out. Six problems from ch07/m68741: its two worked reactions
+  and four of the exercises after the chapter. The last, ethene burnt, is the one where the
+  estimate is far off (−1055 kJ against −1323 kJ from formation enthalpies), and its working says
+  why: the bonds in CO₂ are stronger than the average C=O.
+- `engine/varmi.ts` holds the book's specific heats and average bond energies; every answer, worked
+  step and slip is built from the stated quantities, and a test holds each answer to the one the
+  book prints or that its tables give.
 - Calorimetry answers carry a sign: q(hvarf) = −q(lausn). The commonest slip, the sign flipped,
-  is named in the first verdict, as are a forgotten bomb, the 50 g of one solution and a C=O read
-  for carbon monoxide's C≡O. A slip's text never holds the answer (`slips.test.ts`).
+  is named in the first verdict, as are a forgotten bomb, the 50 g of one solution, a C=O read
+  for carbon monoxide's C≡O and a bond counted once too few. A slip's text never holds the answer
+  (`slips.test.ts`).
+- **A result saved before the split** was out of the ten problems together and fits neither card,
+  so both say `Lokið` until they are played (`practiceResult` in `App.tsx`).
 - **Term:** bond energy is `tengjaorka`, as `ordabok.md` says (Siggi, 2026-11-15), although the
   book writes `tengisorka`. `governed-terms.test.ts` bans the book's form.
 
@@ -293,14 +306,14 @@ Drafted wording and the open rulings: `docs/REVIEW-QUEUE.md` C31.
 
 ## Varmatilraunin (2026-12-22)
 
-The last menu card, `Tilraun`, opens the class lab Tilraun 1 — Orka í efnahvörfum, 2. hluti, as a
+The card after Tengjaorka, `Tilraun`, opens the class lab Tilraun 1 — Orka í efnahvörfum, 2. hluti, as a
 bench on the shared standard (`docs/game-ux-standard.md`): dissolve about 4 g of NaOH, then about
 10,0 g of NH₄NO₃, in 100 mL of water in a weighed 250 mL beaker. Ten counted items, five for each
 salt, and three predictions that are never counted. It ends `N af M rétt` and completes no level.
 
 - **The worksheet is the source.** The `Mæliblað` has its table's columns, the second record,
   `Úrvinnsla`, its working-out, and the constants are its own: 4,18 J/(g·°C) for the solution, 0,84
-  for the glass, and the accepted values −44,27 and +25,69 kJ/mól. Varmamælingar beside it uses the
+  for the glass, and the accepted values −44,27 and +25,69 kJ/mól. Varmamælingar uses the
   book's 4,184, so the two screens differ in the fourth figure on purpose.
 - **Nothing is stored that can be worked out.** `data/varmabekkur.ts` holds what a student reads
   off a tool (two balance readings, the salt's mass, the start temperature) as the text the tool
@@ -324,7 +337,7 @@ salt, and three predictions that are never counted. It ends `N af M rétt` and c
 
 ## Tvær leiðir (2026-12-22)
 
-The card after Varmatilraunin, `Tilraun`: Hess's law at the bench, with the same 4,10 g of NaOH.
+The last card, `Tilraun`: Hess's law at the bench, with the same 4,10 g of NaOH.
 Leið A is two steps, hvarf 1 (NaOH dissolved in 100 mL of water, which is Varmatilraunin's first
 run and stands on the `Mæliblað` from the start) and hvarf 2 (that solution neutralised with 60 mL
 of 2,0 M saltsýra). Leið B is hvarf 3: the solid straight into the same water and acid. Eight
@@ -382,7 +395,7 @@ cards and of the two benches' predictions has a picture that stops where its que
 - **The benches** (`VarmabekkurApparatus.tsx`): the 250 mL beaker with a thermometer whose column
   follows the temperature, and the open beaker, which shows where heat leaves it afterwards.
 
-The energy diagrams of Stig 1 and 2 are graphs and keep their plain lines, on a light ground now.
+The energy diagrams of parts 1 and 2 are graphs and keep their plain lines, on a light ground now.
 
 ## The clarity review (2026-12-26)
 
@@ -390,19 +403,19 @@ Siggi asked that every word and picture explain itself and mean the same in ever
 (`docs/game-ux-standard.md`, "What means what"; `docs/REVIEW-QUEUE.md` C84). What it left here:
 
 - **ΔH of an equation as written is in kJ, everywhere.** `kJ/mól` is for one mole of a substance:
-  ΔH°f, a bond energy, and what the benches find. Stig 1 wrote kJ/mól over an equation it had just
+  ΔH°f, a bond energy, and what the benches find. Part 1 wrote kJ/mól over an equation it had just
   doubled. A reaction's own value is `ΔH°`, as the book writes it, not `ΔH°rxn`.
-- **ΔH is red and points down for útvermið, blue and up for innvermið**, in Stig 1's diagram and in
-  Stig 2's staircase (`EnergyPathwayDiagram`). The staircase was one blue line, down steps too,
+- **ΔH is red and points down for útvermið, blue and up for innvermið**, in part 1's diagram and in
+  part 2's staircase (`EnergyPathwayDiagram`). The staircase was one blue line, down steps too,
   beside a key that says blue is innvermið. Each arrow is one card, by the number on the card
   (`data-step`), its axis is named `Heildar-ΔH (kJ)` and carries round marks, and it has no `Σ = …`.
   Its numbers are printed as the cards print them (`kjLabel`).
-- **Stig 1's diagram names each level with the equation as it is set**, doubled when it is doubled.
+- **Part 1's diagram names each level with the equation as it is set**, doubled when it is doubled.
   Where the picture would answer the question it stops at the start level with a `?`.
-- **`Notation` lowers the f of ΔH°f** in the texts of Stig 3, which are plain strings.
+- **`Notation` lowers the f of ΔH°f** in the texts of part 3, which are plain strings.
 - **Ammonia's one-step arrow** is 46 kJ on a scale of 1 170, so the gap it crosses is drawn a second
   time, enlarged, in a frame (`data-lens`). The arrows themselves stay to scale.
-- **The mistakes of Stig 1** (`MISCONCEPTIONS`) name the mistake. They stated the rule, under a label
+- **The mistakes of part 1** (`MISCONCEPTIONS`) name the mistake. They stated the rule, under a label
   that says `Algeng villa`.
 - **Each bench says what `Lokahiti` is** where it asks for it: the reading furthest from the start.
   The readings turn back, and the last one was as likely a guess. It also says where q(heild) came
@@ -413,25 +426,25 @@ Siggi asked that every word and picture explain itself and mean the same in ever
 - **Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are
   removed from the nine games that had them), which closes the old question here and the Polish
   block's wait for a teacher. `LanguageSwitcher`, `useGameI18n` and `src/i18n.ts` are gone. The
-  switcher only ever changed Stig 3's play screen, so each Stig 3 challenge in `Level3.tsx` now
+  switcher only ever changed part 3's play screen, so each part 3 challenge in `Level3.tsx` now
   carries its own `title`, `description`, `hint` and `explanation`, the `is` block's text word for
   word, and the level's labels are written where they are shown. A student who once chose English
   or Polish still has `kvenno-language` saved; nothing reads it here, and
-  `icelandic-only.test.tsx` holds the menu and Stig 3 to Icelandic with each value in it. The
+  `icelandic-only.test.tsx` holds the menu and part 3 to Icelandic with each value in it. The
   game is in `STRIPPED` in `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
 
-**Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 3 challenge 4 gave ΔH° for
+**Fixed 2026-11-15** (year-2 audit, Phase 0). Part 3 challenge 4 gave ΔH° for
 S + O₂ → SO₂ and asked for ΔH°f(SO₂), which is the same number, so it printed its answer. It is now
 2CO + O₂ → 2CO₂ with ΔH° = −566,0 kJ, twice the book's combustion enthalpy of CO (−283,0,
 kafli 5, m68727). The student works ΔH°f(CO) = −110,5 back from it and ΔH°f(CO₂).
-`level3-display.test.tsx` holds it. The diagrams printed every ΔH to a whole kJ, so Stig 2
-puzzle 3's staircase read −1367 beside a card saying −1366,8, and Stig 1's state-path panel
+`level3-display.test.tsx` holds it. The diagrams printed every ΔH to a whole kJ, so part 2
+puzzle 3's staircase read −1367 beside a card saying −1366,8, and part 1's state-path panel
 showed −394 and −111. Their labels now keep one decimal where the value has one
 (`utils/kj-label.ts`, `kj-label.test.tsx`). Methane, which the plan first named for challenge 4,
 was not used: challenge 1 is methane's combustion and prints ΔH°f(CH₄). The new wording was
 drafted by Claude.
 
-**Fixed 2026-12-26** (Siggi, from the live page). The panel under Stig 1 named its routes
+**Fixed 2026-12-26** (Siggi, from the live page). The panel under part 1 named its routes
 `Bein leið`, `Gegnum CO`, `Gegnum H₂O(g)` and `Gegnum atóm` with no equation in sight, so the middle
 one read as making water by way of water. The numbers were right and the vapour was meant, but the
 steps' equations stood in the data and were never printed. Its switch, `Sýna saman`, moved two of
@@ -445,7 +458,7 @@ equations and as printed numbers, and `state-path-panel.test.tsx` what the panel
 was drafted by Claude.
 
 **Closed.** The hint penalty (2026-08-26), the formation-enthalpy source (decision 9), the running
-score (decision 1 (b)), and decisions 75–79, all above. The closing screen opened after Stig 3 whatever else was played (found and fixed 2026-11-02); the screen itself left on 2026-12-23, since the standard has no "all done" screen. Stig 2 puzzle 4's hint called NO a `millistig`; it says `milliefni` since 2026-11-02, and `icelandic-text.test.ts` bans the other word.
+score (decision 1 (b)), and decisions 75–79, all above. The closing screen opened after part 3 whatever else was played (found and fixed 2026-11-02); the screen itself left on 2026-12-23, since the standard has no "all done" screen. Part 2 puzzle 4's hint called NO a `millistig`; it says `milliefni` since 2026-11-02, and `icelandic-text.test.ts` bans the other word.
 
 ## Leftovers
 
@@ -454,6 +467,6 @@ Not recorded anywhere else; found while writing this file.
 - **The translation keys nothing read went with `i18n.ts`** (2026-12-24): `game.*`, `intro.*`,
   `levels.level1.*`, `levels.level2.*`, `progress.*`, `formulas.*` and `credits`. Only
   `levels.level3.name` and `level3.*` were on screen, and those are in `Level3.tsx` now.
-- **Stig 1 shows one hint tier of four.** Each challenge carries `TieredHints` (`topic`,
+- **Part 1 shows one hint tier of four.** Each challenge carries `TieredHints` (`topic`,
   `strategy`, `method`, `solution`), and the level renders `hints.method` only.
-- **`'compare'`** in Stig 3's `Challenge['type']` union is used by no challenge.
+- **`'compare'`** in part 3's `Challenge['type']` union is used by no challenge.

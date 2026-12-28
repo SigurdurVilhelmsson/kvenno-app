@@ -36,8 +36,8 @@ interface SaltSource {
   colour?: string;
   /**
    * What the salt is, and what to compare it with. Kanna lists the salts that have one. A salt
-   * without one is met in Æfa only: Kanna prints the Ksp of every salt it lists, which is what
-   * some of Æfa's problems ask for.
+   * without one is met in part 2 only: Kanna prints the Ksp of every salt it lists, which is what
+   * some of part 2's problems ask for.
    */
   context?: string;
   /** Set only where the compound is NOT in the agreeing set, with the reason. */

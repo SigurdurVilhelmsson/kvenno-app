@@ -1,6 +1,6 @@
 import type { ForceId } from '../utils/slips';
 
-/** One of the three forces, as Stig 1's opening page teaches it and the tables name it. */
+/** One of the three forces, as part 1's opening page teaches it and the tables name it. */
 export interface Force {
   id: ForceId;
   name: string;

@@ -23,12 +23,12 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { LewisLegend } from './LewisLegend';
-import { LewisStructure } from './LewisStructure';
 import { challenges, HINT_GAVE_ANSWER } from '../data/level1';
 import { parseWholeNumber } from '../utils/answers';
 import type { LewisDrawing } from '../utils/lewisLayout';
 import { countSlip } from '../utils/slips';
+import { LewisLegend } from './LewisLegend';
+import { LewisStructure } from './LewisStructure';
 
 export { challenges, HINT_GAVE_ANSWER } from '../data/level1';
 
@@ -42,7 +42,7 @@ interface Level1Props {
   onBack: () => void;
 }
 
-export const LEVEL1_TITLE = 'Stig 1: Gildisrafeindir';
+export const LEVEL1_TITLE = '1. Gildisrafeindir';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';

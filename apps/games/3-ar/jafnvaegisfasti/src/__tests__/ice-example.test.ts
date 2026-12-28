@@ -16,7 +16,7 @@ import {
 } from '../data/ice-example';
 import { halfUnit, sides, workOut } from './calculator';
 
-/** Skilja's last page works two ICE tables. Every printed line is worked out again here. */
+/** Part 1's last page works two ICE tables. Every printed line is worked out again here. */
 describe('the table solved in full', () => {
   const end = {
     left: workOut(TABLE_END.left.replace(' M', '')),
@@ -50,7 +50,7 @@ describe('the table solved in full', () => {
     expect(TABLE_END.percent / 100).toBeGreaterThan(APPROXIMATION_THRESHOLD);
   });
 
-  it('writes the table as Beita does: nothing added to a zero', () => {
+  it('writes the table as part 3 does: nothing added to a zero', () => {
     expect(TABLE_ROWS.map((r) => [r.initial, r.change, r.equilibrium])).toEqual([
       ['0,090', '−x', '0,090 − x'],
       ['0,090', '−x', '0,090 − x'],

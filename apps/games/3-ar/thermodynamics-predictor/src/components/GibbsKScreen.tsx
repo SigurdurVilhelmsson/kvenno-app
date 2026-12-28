@@ -26,6 +26,7 @@ import {
 } from '@shared/utils';
 
 import { GIBBS_K_PROBLEMS, problemDeltaG, type GibbsKProblem } from '../data/gibbs-k';
+import { GIBBS_K_TITLE } from '../levels';
 import { formatRounded } from '../utils/format';
 import {
   K_TOLERANCE,
@@ -217,7 +218,7 @@ export function GibbsKScreen({ onComplete, onBack }: Props) {
     return (
       <div className="mx-auto max-w-3xl">
         <ResultScreen
-          title="ΔG° og K"
+          title={GIBBS_K_TITLE}
           correct={result}
           total={total}
           onMenu={onBack}
@@ -294,7 +295,7 @@ function Teach({
 
   return (
     <div className="mx-auto max-w-5xl">
-      <SectionBar title="ΔG° og K" onBack={onBack} />
+      <SectionBar title={GIBBS_K_TITLE} onBack={onBack} />
 
       <div className="space-y-4 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
         <div className={wide ? 'grid grid-cols-2 items-start gap-6' : 'space-y-4 phone:space-y-3'}>
@@ -543,7 +544,7 @@ function Run({
   return (
     <div className="mx-auto max-w-5xl">
       <SectionBar
-        title="ΔG° og K"
+        title={GIBBS_K_TITLE}
         onBack={onBack}
         position={{ current: run.index + 1, total: run.total }}
       />

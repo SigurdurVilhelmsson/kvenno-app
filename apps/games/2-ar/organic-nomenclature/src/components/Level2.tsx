@@ -45,7 +45,7 @@ import type { LevelProps } from './ChoiceLevel';
 import { WholeNames } from './WholeNames';
 
 /**
- * Stig 2: naming a drawn molecule. A teaching page with the three rules, then fifteen
+ * Part 2: naming a drawn molecule. A teaching page with the three rules, then fifteen
  * molecules on the shared practice loop (docs/game-ux-standard.md), then the shared result.
  *
  * A name is built from parts, or typed; a branched molecule's name is typed, since the
@@ -55,7 +55,7 @@ import { WholeNames } from './WholeNames';
  * The hint never changes the count, and never gives a part of the name (`hintFor`).
  */
 
-export const LEVEL2_TITLE = 'Stig 2: Nefna sameindir';
+export const LEVEL2_TITLE = '2. Alkanar, alkenar og alkýnar';
 
 export interface Molecule {
   id: number;
@@ -376,7 +376,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
 
   // The parts a name is built from, and the places they go.
   const { nameItems, nameZones } = useMemo(() => {
-    // The chip shows the stem the textbook spells the names with and Stig 1 teaches
+    // The chip shows the stem the textbook spells the names with and part 1 teaches
     // (decision 89), so `et-` + `-an` builds `etan`. The ids keep their old spelling: they
     // are not shown, and the e2e paths select chips by them.
     const prefixes = [

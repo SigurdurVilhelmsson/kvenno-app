@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { HINT_COST_WORDS, hintCostLabel } from '@shared/components';
 
+import { HINT_GAVE_ANSWER } from '../components/Level1';
+import { HINT_SETTLED } from '../components/Level3';
+import { challenges as level1 } from '../data/level1';
+import { challenges as level3, HINT_COSTS } from '../data/level3';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL3_ANSWERS,
@@ -16,20 +20,16 @@ import {
   playLevel3,
   type Section,
 } from './playthrough';
-import { HINT_GAVE_ANSWER } from '../components/Level1';
-import { HINT_SETTLED } from '../components/Level3';
-import { challenges as level1 } from '../data/level1';
-import { challenges as level3, HINT_COSTS } from '../data/level3';
 
 /**
  * REVIEW-QUEUE C3 (2026-10-23): a hint that states the answer counts as a revealed answer.
- * Siggi extended it to Lewis Stig 1 on 2026-11-15. Every question's fourth tier is the worked
+ * Siggi extended it to Lewis part 1 on 2026-11-15. Every question's fourth tier is the worked
  * solution, and questions 2 (Cl, 17 − 10 = 7) and 7 (the octet) state it at the third.
  */
 afterEach(cleanup);
 clockPastNextGuard();
 
-describe('Lewis Stig 1, a hint that gives the answer', () => {
+describe('Lewis part 1, a hint that gives the answer', () => {
   it('counts no answer given after the worked solution', () => {
     const run = playLevel1('correct', { before: (section) => openTiers(section, 4) });
     expect([run.correct, run.total]).toEqual([0, 8]);
@@ -80,12 +80,12 @@ describe('Lewis Stig 1, a hint that gives the answer', () => {
 
 /**
  * One rule in every game (Siggi, 2026-12-23): after a hint that leaves only arithmetic the
- * item is not counted, as after one that states the answer. Stig 3 has one hint a question.
+ * item is not counted, as after one that states the answer. Part 3 has one hint a question.
  * Question 2's is the formal-charge formula with the numbers in, which leaves one sum; those
  * of questions 5, 6 and 8 are the right option in other words. The other four name a rule or
  * repeat what the screen shows, and cost nothing.
  */
-describe('Lewis Stig 3, a hint that leaves no chemistry to do', () => {
+describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
   /** The question's one hint button: `Vísbending`, or the words of a hint that costs. */
   const hintButton = ({ ui, container }: Section) =>
     container.querySelector<HTMLElement>('button[data-hint-costs]') ??

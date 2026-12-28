@@ -220,7 +220,7 @@ interface StatePathComparisonProps {
 }
 
 /**
- * The law as a worked example under every item of Stig 1: the same reaction in one step and in
+ * The law as a worked example under every item of part 1: the same reaction in one step and in
  * two, each written out as equations, beside a diagram of the levels they run between.
  *
  * **Until 2026-12-26 the routes were names without equations and had a switch, `Sýna saman`,

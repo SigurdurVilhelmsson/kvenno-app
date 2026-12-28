@@ -144,7 +144,7 @@ describe('one function writes a numbered name', () => {
 });
 
 describe('every name the game asks for is in the one form', () => {
-  it('Stig 2: the number of a double or triple bond stands before the ending', () => {
+  it('part 2: the number of a double or triple bond stands before the ending', () => {
     const ENDING = { alkane: 'an', alkene: 'en', alkyne: 'ýn' } as const;
     for (const molecule of molecules) {
       expect(broken(molecule.correctName), molecule.correctName).toEqual([]);
@@ -174,7 +174,7 @@ describe('every name the game asks for is in the one form', () => {
     }
   });
 
-  it('Stig 3: every question, option and reason', () => {
+  it('part 3: every question, option and reason', () => {
     for (const challenge of LEVEL3_CHALLENGES) {
       expect(broken(challenge.question), challenge.question).toEqual([]);
     }

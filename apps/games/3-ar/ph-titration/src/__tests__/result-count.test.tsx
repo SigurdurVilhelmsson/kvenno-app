@@ -76,15 +76,15 @@ function openFromMenu(title: RegExp) {
   settle();
 }
 
-describe('Stig 1 counts right answers', () => {
+describe('Part 1 counts right answers', () => {
   it('reports every question right as N of N, with no score on the way', () => {
     const onComplete = vi.fn();
     openLevel1(onComplete);
     const n = LEVEL1_CHALLENGES.length;
     LEVEL1_CHALLENGES.forEach((challenge, i) => {
-      expectNoRunningScore(`Stig 1, question ${i + 1}`);
+      expectNoRunningScore(`part 1, question ${i + 1}`);
       answer1(challenge);
-      expectNoRunningScore(`Stig 1, verdict ${i + 1}`);
+      expectNoRunningScore(`part 1, verdict ${i + 1}`);
       // Nothing is reported before the result opens.
       expect(onComplete).not.toHaveBeenCalled();
       onward();
@@ -92,7 +92,7 @@ describe('Stig 1 counts right answers', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(n, n);
     expect(text()).toContain(`${n} af ${n} rétt`);
-    expectNoRunningScore('Stig 1, result');
+    expectNoRunningScore('part 1, result');
   });
 
   it('leaves a question wrong twice out of the count, and counts a right second try', () => {
@@ -120,12 +120,12 @@ describe('Stig 1 counts right answers', () => {
   });
 });
 
-describe('Stig 2 counts titrations right within two tries', () => {
+describe('Part 2 counts titrations right within two tries', () => {
   it('shows no score at the bench, and reports the count as the result opens', () => {
     const onComplete = vi.fn();
     openLevel2(onComplete);
     LEVEL2_PUZZLES.forEach((puzzle, i) => {
-      const where = `Stig 2, puzzle ${puzzle.id}`;
+      const where = `part 2, puzzle ${puzzle.id}`;
       const t = titrationOf(puzzle);
       expectNoRunningScore(where);
       if (i < 2) {
@@ -165,15 +165,15 @@ describe('Stig 2 counts titrations right within two tries', () => {
   });
 });
 
-describe('Stig 3 counts right answers', () => {
+describe('Part 3 counts right answers', () => {
   it('reports the right answers out of the problems, hint or no hint', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);
     LEVEL3_TAUGHT.forEach((challenge, i) => {
       expect(openHints()).toBe(1);
-      expectNoRunningScore(`Stig 3, problem ${i + 1}`);
+      expectNoRunningScore(`part 3, problem ${i + 1}`);
       answer3(challenge, i % 2 === 0 ? 'right' : 'twice');
-      expectNoRunningScore(`Stig 3, verdict ${i + 1}`);
+      expectNoRunningScore(`part 3, verdict ${i + 1}`);
       onward();
     });
     const n = LEVEL3_TAUGHT.length;
@@ -196,8 +196,8 @@ describe('the menu', () => {
       })
     );
     render(<App />);
-    expect(card(/Stig 1: Skilningur/).textContent).toContain('✓ Lokið');
-    expect(text()).toContain('Framvinda: 1 af 3 stigum lokið');
+    expect(card(/1\. Títrunarferlar og litvísar/).textContent).toContain('✓ Lokið');
+    expect(text()).toContain('Framvinda: 1 af 3 hlutum lokið');
     expectNoRunningScore('menu');
   });
 
@@ -215,17 +215,17 @@ describe('the menu', () => {
       })
     );
     render(<App />);
-    expect(card(/Stig 1: Skilningur/).textContent).toContain('✓ 5 af 7 rétt');
-    expect(card(/Stig 2: Framkvæmd/).textContent).toContain('✓ 4 af 6 rétt');
-    expect(card(/Stig 3: Útreikningar/).textContent).not.toContain('✓');
-    expect(text()).toContain('Framvinda: 2 af 3 stigum lokið');
+    expect(card(/1\. Títrunarferlar og litvísar/).textContent).toContain('✓ 5 af 7 rétt');
+    expect(card(/2\. Títrun með litvísi/).textContent).toContain('✓ 4 af 6 rétt');
+    expect(card(/3\. Styrkur og pH í títrun/).textContent).not.toContain('✓');
+    expect(text()).toContain('Framvinda: 2 af 3 hlutum lokið');
     expectNoRunningScore('menu');
   });
 });
 
 describe('a level ends in its result, and the result leads to the menu', () => {
   function finishLevel3(how: (i: number) => 'right' | 'twice') {
-    openFromMenu(/Stig 3: Útreikningar/);
+    openFromMenu(/3\. Styrkur og pH í títrun/);
     playLevel3(how);
   }
 
@@ -247,7 +247,7 @@ describe('a level ends in its result, and the result leads to the menu', () => {
     finishLevel3((i) => (i === 1 ? 'twice' : 'right'));
 
     // The shared result, for this level alone.
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stig 3: Útreikningar');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('3. Styrkur og pH í títrun');
     expect(document.querySelector('[data-result]')!.textContent).toBe(`${n - 1} af ${n} rétt`);
     expect(text()).not.toContain('Til hamingju');
     expect(text()).not.toContain('Þú hefur lokið öllum stigum');
@@ -255,10 +255,10 @@ describe('a level ends in its result, and the result leads to the menu', () => {
     expectNoRunningScore('result');
 
     press('Til baka í valmynd');
-    expect(card(/Stig 1: Skilningur/).textContent).toContain('✓ 5 af 7 rétt');
-    expect(card(/Stig 2: Framkvæmd/).textContent).toContain('✓ 4 af 6 rétt');
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain(`✓ ${n - 1} af ${n} rétt`);
-    expect(text()).toContain('Framvinda: 3 af 3 stigum lokið');
+    expect(card(/1\. Títrunarferlar og litvísar/).textContent).toContain('✓ 5 af 7 rétt');
+    expect(card(/2\. Títrun með litvísi/).textContent).toContain('✓ 4 af 6 rétt');
+    expect(card(/3\. Styrkur og pH í títrun/).textContent).toContain(`✓ ${n - 1} af ${n} rétt`);
+    expect(text()).toContain('Framvinda: 3 af 3 hlutum lokið');
     expect(text()).not.toContain('Þú hefur lokið öllum stigum');
     expectNoRunningScore('menu after the result');
   });
@@ -293,7 +293,7 @@ describe('a level ends in its result, and the result leads to the menu', () => {
     // The run just played is what its result says.
     expect(document.querySelector('[data-result]')!.textContent).toBe(`2 af ${n} rétt`);
     press('Til baka í valmynd');
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain(`✓ ${n - 1} af ${n} rétt`);
+    expect(card(/3\. Styrkur og pH í títrun/).textContent).toContain(`✓ ${n - 1} af ${n} rétt`);
   });
 
   it('raises the count of a level played again and better, from "Æfa aftur" too', () => {
@@ -304,6 +304,6 @@ describe('a level ends in its result, and the result leads to the menu', () => {
     expect(position()).toBe(`1/${n}`);
     playLevel3(() => 'right');
     press('Til baka í valmynd');
-    expect(card(/Stig 3: Útreikningar/).textContent).toContain(`✓ ${n} af ${n} rétt`);
+    expect(card(/3\. Styrkur og pH í títrun/).textContent).toContain(`✓ ${n} af ${n} rétt`);
   });
 });

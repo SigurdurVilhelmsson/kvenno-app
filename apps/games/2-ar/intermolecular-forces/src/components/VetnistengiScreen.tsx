@@ -45,7 +45,7 @@ const GREY =
 
 /**
  * Hvar verkar vetnistengið?: two molecules are drawn and the student marks the two atoms a
- * hydrogen bond joins, or says that none forms. Stig 1 has the student name the forces of a
+ * hydrogen bond joins, or says that none forms. Part 1 has the student name the forces of a
  * substance; here the bond has to be put between a hydrogen on N, O or F and a lone pair, which
  * is where the idea usually goes wrong (a bond inside the molecule, or any hydrogen at all).
  *

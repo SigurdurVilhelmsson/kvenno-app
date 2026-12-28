@@ -25,7 +25,7 @@ import { formatScientific, kspExpression } from '../engine/ksp';
 import { Sci } from './Sci';
 
 /**
- * Beita — will it precipitate, and which one first?
+ * Part 3 — will it precipitate, and which one first?
  *
  * **The dilution is the student's to do.** Mixing 50 mL with 50 mL halves both
  * concentrations before Q can be computed, and mixing 25 mL with 75 mL does not
@@ -112,7 +112,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   if (showResult) {
     return (
       <ResultScreen
-        title="Beita"
+        title="3. Botnfall þegar lausnum er blandað"
         correct={correctCount}
         total={total}
         onMenu={onBack}
@@ -211,7 +211,7 @@ function BeitaRun({ run, items, onBack }: BeitaRunProps) {
   return (
     <div ref={rootRef} className="mx-auto max-w-5xl">
       <SectionBar
-        title="Beita"
+        title="3. Botnfall þegar lausnum er blandað"
         onBack={onBack}
         position={{ current: run.index + 1, total: run.total }}
       />

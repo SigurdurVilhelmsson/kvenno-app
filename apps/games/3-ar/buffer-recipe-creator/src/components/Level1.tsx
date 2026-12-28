@@ -17,7 +17,7 @@ import {
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data';
 import { BufferTest } from './BufferTest';
 
-const TITLE = 'Stig 1: Hugmyndin';
+const TITLE = '1. Hugmyndin';
 
 /** Maximum molecules per species in the mixer. */
 const MAX_MOLECULES = 30;
@@ -67,14 +67,14 @@ const REMOVE = `${GREY} bg-warm-200 text-warm-800 hover:bg-warm-300 ${AT_LIMIT}`
 const ADD = `${GREY} bg-warm-700 text-white hover:bg-warm-800 ${AT_LIMIT}`;
 
 /**
- * Stig 1: what the ratio of base to acid does to a buffer's pH.
+ * Part 1: what the ratio of base to acid does to a buffer's pH.
  *
  * A page to try things on (`docs/game-ux-standard.md`): six targets, each
  * reached by adding and removing molecules while the pH is shown live. Nothing
  * is checked and nothing is counted. The line where "Áfram" stands says how the
  * pH lies against the target, and the button opens once the mixture is on it.
  * Then the buffer the student has made can be tried too (`BufferTest`).
- * No calculation is asked for here; that is Stig 2.
+ * No calculation is asked for here; that is part 2.
  */
 export default function Level1({ onComplete, onBack }: Level1Props) {
   const [index, setIndex] = useState(0);
@@ -144,7 +144,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             setMix(startMixture(0));
           }}
         >
-          Hlutfallið [Basi]/[Sýra] og pKa ráða pH stuðpúðans. Í stigi 2 reiknar þú hlutfallið.
+          Hlutfallið [Basi]/[Sýra] og pKa ráða pH stuðpúðans. Í 2. hluta reiknar þú hlutfallið.
         </ResultScreen>
       </div>
     );

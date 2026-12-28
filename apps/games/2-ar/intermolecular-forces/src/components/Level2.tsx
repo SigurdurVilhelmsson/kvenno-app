@@ -420,7 +420,7 @@ export const problems: RankingProblem[] = [
 ];
 
 /** The section's name: on its menu card and in its bar. */
-export const LEVEL2_TITLE = 'Stig 2: Raða eftir eiginleikum';
+export const LEVEL2_TITLE = '2. Raða eftir eiginleikum';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';

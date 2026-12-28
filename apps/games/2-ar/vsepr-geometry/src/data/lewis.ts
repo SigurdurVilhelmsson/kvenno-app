@@ -1,5 +1,5 @@
 /**
- * The Lewis formulas the questions of Stig 1 and Stig 2 start from, as they are laid out on
+ * The Lewis formulas the questions of parts 1 and 2 start from, as they are laid out on
  * paper: what stands around the central atom and in which direction. A direction is a place on
  * the page, in degrees round from the right, and says nothing of the molecule's shape.
  */

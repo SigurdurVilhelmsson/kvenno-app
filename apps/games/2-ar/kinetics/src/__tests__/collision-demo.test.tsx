@@ -8,7 +8,7 @@ import { CollisionDemo } from '../components/CollisionDemo';
 import { simulationEnergy } from '../utils/collision-scale';
 
 /**
- * Árekstrarhermun, the collision demo under Stig 1's questions.
+ * Árekstrarhermun, the collision demo under part 1's questions.
  *
  * Until 2026-12-24 it could not show what its caption says. Its particles started over
  * about once a second, since the demo renders for its collision rate and each render

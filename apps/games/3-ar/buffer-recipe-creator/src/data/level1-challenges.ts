@@ -1,4 +1,4 @@
-// Stig 1: six targets reached by adding and removing molecules. No calculation
+// Part 1: six targets reached by adding and removing molecules. No calculation
 // and no check: the page says how the pH lies against the target.
 
 export interface Level1Challenge {

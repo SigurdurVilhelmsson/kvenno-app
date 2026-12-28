@@ -3,14 +3,14 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 
 import App from '../App';
+import { challenges } from '../data/level3-questions';
 import { clockPastNextGuard } from './next-guard-clock';
 import { advance, clickOption } from './playthrough';
-import { challenges } from '../data/level3-questions';
 
 /**
- * Levels are not gated (Siggi's ruling, 2026-08-29), so a student may play Stig 3 first. The
+ * Levels are not gated (Siggi's ruling, 2026-08-29), so a student may play part 3 first. The
  * game once sent them to a completion screen — "Til hamingju! Þú hefur lokið öllum stigum!" —
- * with Stig 1 and Stig 2 never played.
+ * with parts 1 and 2 never played.
  *
  * Since 2026-12-22 there is no such screen at all: a game has a menu, section screens and a
  * result, nothing else (docs/game-ux-standard.md). A level ends on its own result screen, the
@@ -18,7 +18,7 @@ import { challenges } from '../data/level3-questions';
  */
 function playLevel3(container: HTMLElement) {
   const ui = within(container);
-  fireEvent.click(ui.getByText(/^Stig 3:/));
+  fireEvent.click(ui.getByText(/^3\. Hvarfgangur/));
   fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
   for (const challenge of challenges) {
     clickOption(container, challenge.options.find((o) => o.correct)!.text);
@@ -40,7 +40,7 @@ describe('the end of a level', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
     playLevel3(container);
-    expect(ui.getByRole('heading', { level: 1, name: 'Stig 3: Hvarfgangur' })).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: '3. Hvarfgangur' })).toBeTruthy();
     expect(container.querySelector('[data-result]')?.textContent).toBe(
       `${challenges.length} af ${challenges.length} rétt`
     );
@@ -53,8 +53,8 @@ describe('the end of a level', () => {
     expect(container.textContent).not.toContain('Þú hefur lokið öllum stigum');
 
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
-    // Back on the menu, with Stig 3 marked done and the other two not.
-    expect(container.textContent).toContain('1 af 3 stigum lokið');
+    // Back on the menu, with part 3 marked done and the other two not.
+    expect(container.textContent).toContain('1 af 3 hlutum lokið');
     unmount();
   });
 
@@ -77,7 +77,7 @@ describe('the end of a level', () => {
     expect(container.querySelector('[data-result]')).not.toBeNull();
     expect(container.textContent).not.toContain('Til hamingju');
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
     unmount();
   });
 

@@ -90,7 +90,7 @@ function everyScreen(): string {
   const seen: string[] = [];
   const { container } = render(<App />);
   seen.push(container.textContent ?? '');
-  press(container, /ΔG° breytist með hitastigi/);
+  press(container, /ΔG° og hitastig/);
   seen.push(container.textContent ?? '');
   fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: '900' } });
   seen.push(container.textContent ?? '');
@@ -133,7 +133,7 @@ describe('the name of the practice mode', () => {
   const sources = GIBBS_K_PROBLEMS.map((p) => p.source).join('\n');
 
   it('is not used, since no card on the menu carries it', () => {
-    expect(sources).toContain('eins og í Stigi 2');
+    expect(sources).toContain('eins og í 2. hluta');
     expect(sources).not.toMatch(/æfingar?ham/i);
   });
 });

@@ -36,10 +36,10 @@ import { Detail, EntryAlert, OptionList, useColumns, useRetryFocus, Verdict } fr
 import { ScientificInput } from './ScientificInput';
 
 /**
- * Beita — the ICE table, filled in one column at a time.
+ * Part 3 — the ICE table, filled in one column at a time.
  *
  * **The table is built before the answer is asked for, and nothing is shown
- * before it is earned.** The shape is `1-ar/reynsluformulur`'s Æfa phase: the
+ * before it is earned.** The shape is `1-ar/reynsluformulur`'s part 2: the
  * step table the old game printed as a scaffold, inverted into a live one the
  * student fills. Printing a worked ICE table above an input is the answer leak
  * that phase was written to remove.
@@ -141,7 +141,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   if (result !== null) {
     return (
       <ResultScreen
-        title="Beita"
+        title="3. Reikna með ICE-töflu"
         correct={result}
         total={BEITA_PROBLEMS.length}
         onMenu={onBack}
@@ -453,7 +453,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   return (
     <div className="mx-auto max-w-3xl lg:max-w-5xl">
       <SectionBar
-        title="Beita"
+        title="3. Reikna með ICE-töflu"
         onBack={onBack}
         position={{ current: index + 1, total: BEITA_PROBLEMS.length }}
       />

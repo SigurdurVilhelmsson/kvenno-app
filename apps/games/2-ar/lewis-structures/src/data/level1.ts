@@ -1,7 +1,7 @@
 import type { TieredHints } from '@shared/types';
 
 /**
- * Stig 1's eight questions: valence electrons of an atom, the total in a molecule or an
+ * Part 1's eight questions: valence electrons of an atom, the total in a molecule or an
  * ion, and the octet rule. Seven are a typed count and one is a choice.
  *
  * `element`, `elements`, `charge` and `has` say what the question is about in numbers, so the

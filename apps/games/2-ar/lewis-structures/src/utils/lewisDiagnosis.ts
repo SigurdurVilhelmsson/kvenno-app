@@ -2,7 +2,7 @@
  * What is wrong with a student's Lewis drawing, said by the rules rather than
  * by the answer key.
  *
- * Stig 2 used to answer a wrong drawing with the key itself — "O–H₂: Ekkert →
+ * Part 2 used to answer a wrong drawing with the key itself — "O–H₂: Ekkert →
  * ætti að vera Einfalt", "O: 0 pör → ætti að vera 2" — which a student could
  * copy back and be marked right without having reasoned about anything. These
  * messages name the rule a drawing breaks instead: electrons spent that the
@@ -136,10 +136,10 @@ export function diagnoseDrawing(
 
   // Every electron placed and every atom at its count, yet not the structure:
   // the bonds are shared out unevenly (O≡C–O for CO₂). That is a formal-charge
-  // question, which Stig 3 teaches; here it is named, not solved.
+  // question, which part 3 teaches; here it is named, not solved.
   if (!isCorrect && messages.length === 0) {
     messages.push(
-      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Stig 3 skýrir hvers vegna ein formúla er betri en önnur.`
+      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`
     );
   }
 

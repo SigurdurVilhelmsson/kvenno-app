@@ -2,13 +2,13 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { radios } from './playthrough';
 import { Level3 } from '../components/Level3';
 import { periodicPuzzles } from '../data/periodic-configs';
+import { clockPastNextGuard } from './next-guard-clock';
+import { radios } from './playthrough';
 
 /**
- * Stig 3's teaching and feedback against the school's textbook (Efnafræði,
+ * Part 3's teaching and feedback against the school's textbook (Efnafræði,
  * kafli 6.4).
  *
  * - The intro said to start from the *nearest* noble gas. For copper (Z = 29),

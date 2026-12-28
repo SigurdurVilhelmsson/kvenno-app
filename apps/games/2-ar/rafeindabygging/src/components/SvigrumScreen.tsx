@@ -10,7 +10,6 @@ import {
 } from '@shared/components';
 import { useIsWide, useScreenTop } from '@shared/utils';
 
-import { OrbitalDiagram } from './SvigrumViews';
 import { SVIGRUM_INTRO, SVIGRUM_ITEMS, SVIGRUM_TITLE, configText, slipText } from '../data/svigrum';
 import {
   electronCount,
@@ -22,6 +21,7 @@ import {
   wrongRows,
   type Filling,
 } from '../engine/svigrum';
+import { OrbitalDiagram } from './SvigrumViews';
 
 interface Props {
   /** Called once per run, as the result opens. */
@@ -33,7 +33,7 @@ const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 /**
- * Svigrúmsmyndir: the student fills the orbital diagram of six atoms, box by box. Stig 2 has
+ * Svigrúmsmyndir: the student fills the orbital diagram of six atoms, box by box. Part 2 has
  * the student type a configuration and then shows its diagram; here the diagram is the answer,
  * so regla Hunds is something done and not something read.
  *

@@ -9,7 +9,7 @@ import { COLLISION_SCALE_NOTE } from '../utils/collision-scale';
  * Árekstrarhermun run for a minute at a time, through the real component and the real
  * simulation: only the canvas and the frame clock are stood in for, since jsdom has neither.
  *
- * Siggi's ruling, 2026-12-25: a few reactions a minute show at the setting Stig 1 starts on
+ * Siggi's ruling, 2026-12-25: a few reactions a minute show at the setting part 1 starts on
  * (350 K, 40 kJ/mól), more when it is hotter and fewer with a higher Ea. Until then a student
  * could watch for a minute and see none.
  *
@@ -18,7 +18,7 @@ import { COLLISION_SCALE_NOTE } from '../utils/collision-scale';
  */
 
 const FRAMES_PER_MINUTE = 60 * 60;
-/** The demo's width in Stig 1 on a laptop. */
+/** The demo's width in part 1 on a laptop. */
 const LAPTOP_WIDTH = 360;
 
 const noop = () => undefined;
@@ -99,7 +99,7 @@ function perMinute(temperature: number, activationEnergy: number): number {
 }
 
 describe('Árekstrarhermun shows the reactions it is about', () => {
-  it('shows a few a minute where Stig 1 starts, and not all of them', () => {
+  it('shows a few a minute where part 1 starts, and not all of them', () => {
     const start = perMinute(350, 40);
     expect(start).toBeGreaterThanOrEqual(3);
     expect(start).toBeLessThanOrEqual(8);

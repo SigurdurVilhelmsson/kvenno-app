@@ -21,15 +21,15 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { challenges } from '../data/level2';
+import { lewisToMolecule } from '../utils/lewisConverter';
+import type { LewisDrawing } from '../utils/lewisLayout';
+import { usePhoneLand } from '../utils/usePhoneLand';
 import { DrawingSteps } from './DrawingSteps';
 import { LewisDrawingCanvas } from './LewisDrawingCanvas';
 import { LewisGuidedMode } from './LewisGuidedMode';
 import { LewisLegend } from './LewisLegend';
 import { LewisStructure } from './LewisStructure';
-import { challenges } from '../data/level2';
-import { lewisToMolecule } from '../utils/lewisConverter';
-import type { LewisDrawing } from '../utils/lewisLayout';
-import { usePhoneLand } from '../utils/usePhoneLand';
 
 export { challenges } from '../data/level2';
 
@@ -42,7 +42,7 @@ interface Level2Props {
   onBack: () => void;
 }
 
-export const LEVEL2_TITLE = 'Stig 2: Teikna Lewis-formúlur';
+export const LEVEL2_TITLE = '2. Teikna Lewis-formúlur';
 
 /** Said under `Rétt!` when the drawing was finished with the solution open. */
 export const SOLUTION_WAS_OPEN = 'Lausnin var opnuð, svo sameindin telst ekki með.';

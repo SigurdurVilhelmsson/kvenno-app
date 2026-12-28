@@ -30,7 +30,7 @@ draw what those two say.
 ## Logic
 
 1. **One source of truth for the numbers.** Take every value from the function the game already
-   uses (here `calculateWeakStrongPH`, which draws every curve in Stig 2) and derive the rest from
+   uses (here `calculateWeakStrongPH`, which draws every curve in part 2) and derive the rest from
    it: the species from the pH, the readout from the species. A visualisation that computes its own
    pH will one day disagree with the level beside it, in front of a class. Pick the worked example
    from the textbook if one exists (here ch. 14, equivalence at pH 8,72) so the screen, the book

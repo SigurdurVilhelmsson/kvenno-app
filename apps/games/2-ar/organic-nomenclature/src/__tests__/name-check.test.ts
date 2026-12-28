@@ -12,7 +12,7 @@ import {
 } from '../utils/nameCheck';
 
 /**
- * Stig 2 judges a name by its parts, built or typed alike (`utils/nameCheck.ts`): the carbons
+ * Part 2 judges a name by its parts, built or typed alike (`utils/nameCheck.ts`): the carbons
  * of the chain, the kind of bond, the bond's number, a side group and its number. The first
  * verdict on a wrong name says which part to look at again and must stop short of the name.
  */

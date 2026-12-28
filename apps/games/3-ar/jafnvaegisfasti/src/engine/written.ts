@@ -2,7 +2,7 @@
  * How this game writes a number and a sum, in one place.
  *
  * **One constant, one spelling.** Until 2026-12-26 the same K stood as `0,64` in Nærmynd and
- * `6,4 × 10⁻¹` in Æfa, and as `0,5`, `0,50` and `5,0 × 10⁻¹` on three pages of Skilja, so a
+ * `6,4 × 10⁻¹` in part 2, and as `0,5`, `0,50` and `5,0 × 10⁻¹` on three pages of part 1, so a
  * student could not see that it was one number. A constant or a quotient is now a plain decimal
  * from 0,01 up to 1000 and a power of ten outside that range, on every screen.
  *
@@ -139,7 +139,7 @@ export function atEquilibrium(initial: number, coefficient: number, sign: '+' | 
 
 /**
  * The equation the last column of an ICE table gives: `{(2x)² /} {((0,10 − x) · (0,10 − x))}
- * {= 4,1 × 10⁻⁴}`. The student writes it in Beita and sees it when the problem is done.
+ * {= 4,1 × 10⁻⁴}`. The student writes it in part 3 and sees it when the problem is done.
  */
 export function equationInX(
   reaction: Reaction,

@@ -3,7 +3,7 @@ import { fireEvent, within } from '@testing-library/react';
 import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../data/problems';
 
 /**
- * How the tests play Æfa and Beita: by the labels and roles a student meets
+ * How the tests play parts 2 and 3: by the labels and roles a student meets
  * (`docs/game-ux-standard.md`), scoped to one render's container. The repo runs
  * vitest with retries and no automatic cleanup, so a document-wide query can
  * find what a failed attempt left behind.
@@ -11,24 +11,24 @@ import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS, SOLUBILITY_PROBLEMS } from '../da
 
 const DIFFICULTY = { ledd: 0, mid: 1, thung: 2 } as const;
 
-/** Æfa's problems in the order it serves them. */
+/** Part 2's problems in the order it serves them. */
 export const AEFA_RUN = [...SOLUBILITY_PROBLEMS].sort(
   (a, b) => DIFFICULTY[a.difficulty] - DIFFICULTY[b.difficulty]
 );
 
-/** The items Beita counts, in the order it serves them: the mixing problems. */
+/** The items part 3 counts, in the order it serves them: the mixing problems. */
 export const BEITA_TAUGHT = MIXING_PROBLEMS.map((problem) => ({
   kind: 'mixing' as const,
   problem,
 }));
 
-/** Beita's Ítarefni items, opened from its result and never counted: the two orders. */
+/** Part 3's Ítarefni items, opened from its result and never counted: the two orders. */
 export const BEITA_EXTRAS = FRACTIONAL_PROBLEMS.map((problem) => ({
   kind: 'fractional' as const,
   problem,
 }));
 
-/** Every Beita item: the counted ones, then the Ítarefni ones. */
+/** Every part 3 item: the counted ones, then the Ítarefni ones. */
 export const BEITA_RUN = [...BEITA_TAUGHT, ...BEITA_EXTRAS];
 
 /** A value as the two fields would hold it, to three significant figures. */
@@ -40,7 +40,7 @@ export function asEntry(value: number) {
   };
 }
 
-/** Types a value into Æfa's two fields. */
+/** Types a value into part 2's two fields. */
 export function type(
   container: HTMLElement,
   value: number | { mantissa: string; exponent: string }
@@ -104,7 +104,7 @@ export function rank(container: HTMLElement, formulas: string[]) {
   }
 }
 
-/** Answers Beita's current item right (or wrong) and checks it. */
+/** Answers part 3's current item right (or wrong) and checks it. */
 export function answerBeita(container: HTMLElement, index: number, right = true) {
   const item = BEITA_RUN[index];
   if (item.kind === 'mixing') {
@@ -116,11 +116,11 @@ export function answerBeita(container: HTMLElement, index: number, right = true)
   check(container);
 }
 
-/** `Opna ítarefni`, on Beita's result. */
+/** `Opna ítarefni`, on part 3's result. */
 export const openExtras = (container: HTMLElement) => press(container, 'Opna ítarefni');
 
 /**
- * Brings Beita to item `index` of `BEITA_RUN`, every item before it answered right. The
+ * Brings part 3 to item `index` of `BEITA_RUN`, every item before it answered right. The
  * Ítarefni items stand behind the result, so reaching one opens them from it.
  */
 export function reachBeita(container: HTMLElement, index: number) {
@@ -131,7 +131,7 @@ export function reachBeita(container: HTMLElement, index: number) {
   }
 }
 
-/** Plays Beita's counted items to its result; `right(i)` says which are answered right. */
+/** Plays part 3's counted items to its result; `right(i)` says which are answered right. */
 export function playBeitaTaught(
   container: HTMLElement,
   right: (i: number) => boolean = () => true

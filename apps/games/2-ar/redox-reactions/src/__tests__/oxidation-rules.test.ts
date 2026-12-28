@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { oxidationRules, problems } from '../data/oxidation-numbers';
 
 /**
- * Stig 1's rules stand open beside its questions, so an example that is a question's own formula
+ * Part 1's rules stand open beside its questions, so an example that is a question's own formula
  * would hand its answer over. H₂O, CO₂ and HCl were such examples until 2026-12-26.
  */
 describe('the six rules for oxidation numbers', () => {

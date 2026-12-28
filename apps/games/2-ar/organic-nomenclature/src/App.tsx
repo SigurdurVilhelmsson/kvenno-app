@@ -48,8 +48,8 @@ function App() {
   } = useGameProgress<Progress>('organic-nomenclature-progress', DEFAULT_PROGRESS);
 
   // Progress saved under an older arrangement of the sections is brought to this one once,
-  // read as moved from the first render and written back right after it: a Stig 2 result
-  // from Byggja sameindir goes to that card, and a Stig 3 result that counted its Ítarefni
+  // read as moved from the first render and written back right after it: a part 2 result
+  // from Byggja sameindir goes to that card, and a part 3 result that counted its Ítarefni
   // questions shows as done, with no count (utils/progress.ts).
   const moved = useMemo(() => movedProgress(saved), [saved]);
   const progress = useMemo(() => (moved ? { ...saved, ...moved } : saved), [saved, moved]);
@@ -176,7 +176,7 @@ function App() {
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards (the levels, then the practices beside them), why it matters and the
   // course line, then the way to start over. What a name is made of, which used to stand
-  // above the cards with a table of prefixes under them, opens Stig 1 instead.
+  // above the cards with a table of prefixes under them, opens part 1 instead.
   // Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
@@ -196,7 +196,6 @@ function App() {
               data-level-card="level1"
               onClick={() => open('level1')}
               title={LEVEL1_TITLE}
-              subtitle="Forskeyti og viðskeyti"
               description="Forskeytið segir fjölda kolefna og viðskeytið tegund tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum."
               result={levelResult(1)}
             />
@@ -206,14 +205,13 @@ function App() {
               data-level-card="level2"
               onClick={() => open('level2')}
               title={LEVEL2_TITLE}
-              subtitle="Alkanar, alkenar og alkýnar"
               description="Nefndu fimmtán teiknaðar sameindir: settu nafnið saman úr hlutum eða skrifaðu það."
               result={levelResult(2)}
             />
 
             {/* A practice stands beside the level it exercises (Siggi, 2026-12-24), so the
-                hydrocarbon practices follow Stig 2 and the ones on virknihópar follow Stig 3.
-                First the other direction of Stig 2, from a name to the chain. */}
+                hydrocarbon practices follow part 2 and the ones on virknihópar follow part 3.
+                First the other direction of part 2, from a name to the chain. */}
             <MenuCard
               tone="aefing"
               icon="🧩"
@@ -229,7 +227,7 @@ function App() {
               }
             />
 
-            {/* Stig 2 draws every chain straight, so the longest chain never has to be found.
+            {/* Part 2 draws every chain straight, so the longest chain never has to be found.
                 Here it does. */}
             <MenuCard
               tone="aefing"
@@ -297,7 +295,6 @@ function App() {
               data-level-card="level3"
               onClick={() => open('level3')}
               title={LEVEL3_TITLE}
-              subtitle="Virknihópar"
               description="Fimm virknihópar, nöfn þeirra og formúlur. Eter, amín og amíð fylgja sem ítarefni, ásamt cis og trans."
               result={levelResult(3)}
             />
@@ -344,7 +341,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

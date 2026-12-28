@@ -6,7 +6,7 @@ import { STATE_PATHS } from '../data/state-paths';
 import { netChange, parseSide } from '../utils/equation-math';
 
 /**
- * The panel under Stig 1 claims that two routes between the same states have the same ΔH. These
+ * The panel under part 1 claims that two routes between the same states have the same ΔH. These
  * hold the data to it: the steps add up to the whole as equations and as numbers, and the
  * numbers still add up the way they are printed.
  */

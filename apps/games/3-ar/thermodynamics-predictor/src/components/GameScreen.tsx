@@ -481,7 +481,7 @@ function Play({
   return (
     <div ref={rootRef} className="mx-auto max-w-6xl">
       <SectionBar
-        title={practice ? levelTitle(difficulty) : `Keppnishamur: Stig ${LEVEL[difficulty].number}`}
+        title={practice ? levelTitle(difficulty) : `Keppnishamur: ${LEVEL[difficulty].name}`}
         onBack={onBack}
         position={practice ? { current: run.index + 1, total: run.total } : undefined}
       />

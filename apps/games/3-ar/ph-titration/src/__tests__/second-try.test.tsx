@@ -80,7 +80,7 @@ const burette = () =>
   Number(document.querySelector('[data-burette-ml]')!.getAttribute('data-burette-ml'));
 const currentStep = () => document.querySelector('[aria-current="step"]')?.textContent ?? '';
 
-describe('Stig 1: a wrong first try', () => {
+describe('Part 1: a wrong first try', () => {
   it.each(LEVEL1_CHALLENGES.map((c, i) => [c.id, i] as const))(
     'question %i is told how to think about it, and not the answer',
     (_id, index) => {
@@ -153,7 +153,7 @@ const GIVES_AWAY: Record<number, RegExp> = {
   7: /undir pH 7|5,3|metýlrau/i,
 };
 
-describe('Stig 1: no hint gives the answer', () => {
+describe('Part 1: no hint gives the answer', () => {
   it('has said for every question what would', () => {
     expect(Object.keys(GIVES_AWAY).map(Number)).toEqual(LEVEL1_CHALLENGES.map((c) => c.id));
   });
@@ -174,7 +174,7 @@ function optionLetter(label: string): string {
   return (option.textContent ?? '').trim().charAt(0);
 }
 
-describe('Stig 1: the second try', () => {
+describe('Part 1: the second try', () => {
   it('clears the choice and keeps the order of the options', () => {
     openLevel1();
     const challenge = LEVEL1_CHALLENGES[2];
@@ -236,7 +236,7 @@ describe('Stig 1: the second try', () => {
   });
 });
 
-describe('Stig 1 ends in the shared result', () => {
+describe('Part 1 ends in the shared result', () => {
   it('says N af M rétt, starts again on "Æfa aftur" and leaves on "Til baka í valmynd"', () => {
     const onBack = vi.fn();
     openLevel1(() => {}, onBack);
@@ -261,7 +261,7 @@ describe('Stig 1 ends in the shared result', () => {
   });
 });
 
-describe('Stig 3: a wrong first try', () => {
+describe('Part 3: a wrong first try', () => {
   // All eleven: the two Ítarefni problems are reached from the result.
   it.each(LEVEL3_CHALLENGES.map((c) => [c.id, c] as const))(
     'problem %i is told how to set it up, and not the answer',
@@ -300,7 +300,7 @@ describe('Stig 3: a wrong first try', () => {
   });
 });
 
-describe('Stig 3: the second try', () => {
+describe('Part 3: the second try', () => {
   it('keeps what was typed in the field, open to be changed', () => {
     openLevel3();
     type3(WRONG);
@@ -350,7 +350,7 @@ describe('Stig 3: the second try', () => {
   });
 });
 
-describe('Stig 3: an entry that is not a number', () => {
+describe('Part 3: an entry that is not a number', () => {
   it('is asked again and is not a try', () => {
     openLevel3();
     type3('abc');
@@ -374,7 +374,7 @@ describe('Stig 3: an entry that is not a number', () => {
   });
 });
 
-describe('Stig 2: a wrong first try says which part was wrong', () => {
+describe('Part 2: a wrong first try says which part was wrong', () => {
   const puzzle = LEVEL2_PUZZLES[0];
   const t = titrationOf(puzzle);
   const volume = comma(t.equivalenceVolume, 2);
@@ -479,7 +479,7 @@ describe('Stig 2: a wrong first try says which part was wrong', () => {
   });
 });
 
-describe('Stig 2: the second try', () => {
+describe('Part 2: the second try', () => {
   it('is on the same sample: the concentration is drawn once a puzzle', () => {
     const drawn: number[] = [];
     render(
@@ -560,7 +560,7 @@ describe('Stig 2: the second try', () => {
   });
 });
 
-describe('Stig 2: an entry that is not a number', () => {
+describe('Part 2: an entry that is not a number', () => {
   it('is asked again and is not a try', () => {
     openLevel2();
     const puzzle = LEVEL2_PUZZLES[0];

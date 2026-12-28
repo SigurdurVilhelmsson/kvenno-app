@@ -26,7 +26,7 @@ export interface Step {
   glasses: GlassSpec[];
   /**
    * Whether the scene is about pH. The dilution scenes are about the share that has dissociated,
-   * and the pH of flússýra at their strengths is what Æfa and Beita ask for.
+   * and the pH of flússýra at their strengths is what parts 2 and 3 ask for.
    */
   showsPH?: boolean;
   equations: string[];

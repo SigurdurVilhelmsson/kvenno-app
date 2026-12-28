@@ -35,14 +35,14 @@ import { deltaNLine, kelvinLine, kpLine, written, writtenK } from '../engine/wri
 import { CHIP } from './practice';
 
 /**
- * Skilja — what K is, how it is written, and what it is used for.
+ * Part 1 — what K is, how it is written, and what it is used for.
  *
  * The order is the book's: write the expression, see solids drop out of it, write the constant
  * with pressures, meet Q as the same expression away from equilibrium, combine equations, and
- * last the ICE table, which Beita is all about. Until 2026-12-27 the table and the five per cent
- * rule were named on the menu and used in Beita, and explained nowhere.
+ * last the ICE table, which part 3 is all about. Until 2026-12-27 the table and the five per cent
+ * rule were named on the menu and used in part 3, and explained nowhere.
  *
- * **No example here is an item of Æfa or Beita** (`worked-examples.test.ts`). Four of them were:
+ * **No example here is an item of part 2 or part 3** (`worked-examples.test.ts`). Four of them were:
  * three expressions, a Kp and two of the coupled constants stood here worked out before the
  * practice asked for them.
  *
@@ -131,7 +131,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <SectionBar
-        title="Skilja"
+        title="1. Stæðan fyrir K"
         onBack={onBack}
         position={{ current: step + 1, total: STEPS.length }}
       />

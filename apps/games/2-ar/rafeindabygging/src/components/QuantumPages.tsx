@@ -87,7 +87,7 @@ function ShellTable({ n }: { n: number }) {
   );
 }
 
-/** Stig 1's three opening pages: what the numbers are, then the second and the third shell. */
+/** Part 1's three opening pages: what the numbers are, then the second and the third shell. */
 export const QUANTUM_PAGES: readonly ReactNode[] = [
   <div key="hvad" className={CARD}>
     <h2 className="text-xl font-bold text-warm-800">Hvað eru skammtatölur?</h2>

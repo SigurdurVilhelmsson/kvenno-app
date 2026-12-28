@@ -11,13 +11,13 @@ import { check, startLevel1, startLevel3 } from './playthrough';
 /**
  * Phone play of the redox game. jsdom has no layout, so these hold the mechanics behind the
  * phone fixes rather than the pixels: the keyboards the answer fields ask for, the verdict
- * scrolling into view in Stig 3, and the galvanic-cell labels that must not shrink with the
+ * scrolling into view in part 3, and the galvanic-cell labels that must not shrink with the
  * diagram. Queries are scoped to the rendered container (vitest `retry: 2`, no RTL cleanup).
  */
 clockPastNextGuard();
 
 describe('answer fields ask for the right phone keyboard', () => {
-  it('Stig 1 keeps a plain number field, so the keyboard still offers a minus sign', () => {
+  it('part 1 keeps a plain number field, so the keyboard still offers a minus sign', () => {
     // Two teaching pages, then the practice screen.
     const { ui, unmount } = startLevel1();
     const field = ui.getByRole('spinbutton', { name: 'Oxunartala' });
@@ -28,7 +28,7 @@ describe('answer fields ask for the right phone keyboard', () => {
     unmount();
   });
 
-  it('Stig 3 asks for digits on the counts and keeps autocorrect off the element symbols', () => {
+  it('part 3 asks for digits on the counts and keeps autocorrect off the element symbols', () => {
     const { ui, unmount } = startLevel3();
     for (const label of ['Hvað oxast?', 'Hvað afoxast?']) {
       const symbol = ui.getByLabelText(label);
@@ -50,7 +50,7 @@ describe('answer fields ask for the right phone keyboard', () => {
   });
 });
 
-describe('Stig 3 verdict', () => {
+describe('Part 3 verdict', () => {
   /**
    * The verdict and its "Næsta" button land below the answer fields. After Enter on a phone
    * keyboard (which stays open) they sit under it, so they are brought into view through the
@@ -106,7 +106,7 @@ describe('Stig 3 verdict', () => {
     delete (window as Partial<Window>).matchMedia;
   });
 
-  /** Opens Stig 3 and commits the identify step with Enter, as a phone keyboard does. */
+  /** Opens part 3 and commits the identify step with Enter, as a phone keyboard does. */
   function commitIdentify() {
     const { ui } = startLevel3();
     fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Xx' } });

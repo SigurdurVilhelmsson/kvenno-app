@@ -13,7 +13,7 @@ import { answerThrough, clockPastGuards } from './play';
  *
  * - **Functional group is `virknihópur`** — `ordabok.md` (`functional group;virknihópur`) and
  *   the textbook's own glossary headword (ch. 20, m68846). The game said `hóptengi`, which has
- *   no occurrence in the textbook, on every Stig 3 screen and as a Stig 1 answer option.
+ *   no occurrence in the textbook, on every part 3 screen and as a part 1 answer option.
  * - **Names keep their accents**: própan, própen, própýn, búten, bútýn, pentýn, etýn, nónan and
  *   the ending `-ýn` (textbook ch. 20: "viðskeytið -ýn"). The game spelled the same
  *   names both ways, sometimes inside one question's four options.
@@ -25,7 +25,7 @@ import { answerThrough, clockPastGuards } from './play';
  *   it. A named prefix takes the article, `forskeytið 'met-'`, as the quiz's own
  *   `viðskeytið '-an'` does two questions later.
  * - **A branch is a `metýlhópur`**, the book's word; the game called it a `grein`.
- * - **No subscript minus** (`C₋₄H₁₀`) and **no English**: Stig 3's learn cards carried
+ * - **No subscript minus** (`C₋₄H₁₀`) and **no English**: part 3's learn cards carried
  *   `(Functional Groups)` and `(Alcohol)`/`(Aldehyde)`/`(Ketone)`/`(Carboxylic Acid)`.
  *
  * Test files are not scanned, so this header can name the wrong forms it guards against.
@@ -94,7 +94,7 @@ describe('organic-nomenclature: Icelandic text', () => {
     expect(offences, offences.join('\n')).toEqual([]);
   });
 
-  it('shows no English on the Stig 3 teaching pages, the Ítarefni ones included', () => {
+  it('shows no English on the part 3 teaching pages, the Ítarefni ones included', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     const ENGLISH = /Functional|Alcohol|Aldehyde|Ketone|Carboxylic|Ether|Amine|Amide/;

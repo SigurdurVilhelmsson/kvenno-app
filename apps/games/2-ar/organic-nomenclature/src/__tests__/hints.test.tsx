@@ -2,6 +2,13 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { hintFor, Level2, molecules } from '../components/Level2';
+import {
+  BUILD_CHALLENGES,
+  hintFor as buildHintFor,
+  StructureFromNameChallenge,
+} from '../components/StructureFromNameChallenge';
+import { BOND_ENDINGS, CHAIN_STEMS } from '../utils/naming';
 import {
   advance,
   begin,
@@ -12,16 +19,9 @@ import {
   typeName,
   verdictText,
 } from './play';
-import { hintFor, Level2, molecules } from '../components/Level2';
-import {
-  BUILD_CHALLENGES,
-  hintFor as buildHintFor,
-  StructureFromNameChallenge,
-} from '../components/StructureFromNameChallenge';
-import { BOND_ENDINGS, CHAIN_STEMS } from '../utils/naming';
 
 /**
- * A hint may not give the answer (Siggi, 2026-12-23, "One rule in every game"). Stig 2's
+ * A hint may not give the answer (Siggi, 2026-12-23, "One rule in every game"). Part 2's
  * hints gave the name in two parts, `2 kolefni + eintengi = et + an`, and Byggja sameindir's
  * read the name out, `próp = 3 kolefni, an = eintengi`, which is the chain to build. Both now
  * say where to look and which rule applies, and follow from the molecule or the name, so
@@ -71,7 +71,7 @@ describe('the test sees a hint that gives the name away', () => {
   });
 });
 
-describe('Stig 2: a hint says where to look, not a part of the name', () => {
+describe('Part 2: a hint says where to look, not a part of the name', () => {
   it('holds for every molecule, and each kind of molecule has its own hint', () => {
     for (const molecule of molecules) {
       expectGivesNothingAway(hintFor(molecule), molecule.correctName);

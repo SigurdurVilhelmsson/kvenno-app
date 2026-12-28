@@ -1,5 +1,5 @@
 /**
- * A practice section whose every item is worked in steps: Stig 2 and Stig 3.
+ * A practice section whose every item is worked in steps: parts 2 and 3.
  *
  * One item, its steps opening one after another (`docs/game-ux-standard.md`):
  *
@@ -685,7 +685,7 @@ export function ProblemCard({
             key={part.label}
             className="rounded-lg border border-warm-200 bg-white p-3 phone:px-2 phone:py-1"
           >
-            {/* The colours of the balls in Stig 1 and of the bars under the item. */}
+            {/* The colours of the balls in part 1 and of the bars under the item. */}
             <div className="flex items-center gap-1.5 text-xs font-semibold text-warm-700">
               <span
                 aria-hidden="true"

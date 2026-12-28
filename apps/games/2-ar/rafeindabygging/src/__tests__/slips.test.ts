@@ -22,7 +22,7 @@ import {
  * its own, none of them contains the key, and the rules they are built on agree with the data.
  */
 
-describe('Stig 1: the rule a combination breaks', () => {
+describe('Part 1: the rule a combination breaks', () => {
   it('agrees with the validity the data stores, for every option of every question', () => {
     for (const puzzle of puzzles) {
       for (const option of puzzle.options) {
@@ -89,7 +89,7 @@ describe('Stig 1: the rule a combination breaks', () => {
   });
 });
 
-describe('Stig 2: what is wrong with a typed configuration', () => {
+describe('Part 2: what is wrong with a typed configuration', () => {
   const key = (element: string) => configPuzzles.find((p) => p.element === element)!.correctConfig;
 
   it.each([
@@ -134,7 +134,7 @@ describe('Stig 2: what is wrong with a typed configuration', () => {
   });
 });
 
-describe('Stig 3: what is wrong with a shorthand', () => {
+describe('Part 3: what is wrong with a shorthand', () => {
   const wrongOptions = periodicPuzzles.flatMap((puzzle) =>
     puzzle.options
       .filter((option) => option !== puzzle.fullShorthand)

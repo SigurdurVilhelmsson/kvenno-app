@@ -11,7 +11,7 @@ import { solveStockRecipe } from '../engine/buffer';
 /**
  * A second wrong try prints the step's answer, and the next step is worked
  * from it. So the level must accept what it has just printed: until 2026-09-22
- * Stig 2 marked wrong the solution its own hints revealed on three puzzles of
+ * part 2 marked wrong the solution its own hints revealed on three puzzles of
  * five. These tests read each printed answer back and grade it.
  */
 
@@ -52,7 +52,7 @@ for (const [level, items] of [
   });
 }
 
-describe('Stig 3', () => {
+describe('3. Stuðpúði úr birgðalausnum', () => {
   it('works the blood-buffer recipe by hand', () => {
     // 0,1 M × 0,1 L = 0,01 mól; ratio 10^0,20 = 1,585, so acid 0,01 / 2,585.
     const puzzle = LEVEL3_PUZZLES[0];

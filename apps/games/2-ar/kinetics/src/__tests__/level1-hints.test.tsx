@@ -29,7 +29,7 @@ const ANSWER_SAYS: Record<number, RegExp> = {
   6: /stefn|orka ≥|nógu mikil/i,
 };
 
-describe('Stig 1: the hint points the way and never states the answer', () => {
+describe('Part 1: the hint points the way and never states the answer', () => {
   it('has the answer\u2019s own words on record for every question', () => {
     for (const challenge of challenges) {
       const right = challenge.options!.find((option) => option.correct)!;
@@ -84,7 +84,7 @@ describe('Stig 1: the hint points the way and never states the answer', () => {
  * reach it; the test is the same one: nothing on screen may say the answer while the
  * question is open, the second try included.
  */
-describe('Stig 1: a demo caption that states the answer waits for the last verdict', () => {
+describe('Part 1: a demo caption that states the answer waits for the last verdict', () => {
   const captions = (container: HTMLElement) =>
     Array.from(container.querySelectorAll('[data-demo-caption]')).map((el) => el.textContent ?? '');
   /** The energy panel's sentence, the collision demo's, and the catalyst demo's line and list. */

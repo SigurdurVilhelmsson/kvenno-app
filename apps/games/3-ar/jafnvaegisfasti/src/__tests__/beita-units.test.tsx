@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { deltaNGas } from '@shared/engine/equilibrium';
 
+import { BEITA_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import { checkExtent, checkWay, openBeitaProblem as openProblem, wayOf } from './play';
-import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
- * Beita serves both unit systems through one screen.
+ * Part 3 serves both unit systems through one screen.
  *
  * **The point of these tests is that a student actually meets ICE in
  * pressures.** The pressure problems existed in the data and in
@@ -37,7 +37,7 @@ function headerText() {
   return screen.getByRole('table').querySelectorAll('th')[1].textContent;
 }
 
-describe('the Beita problem set', () => {
+describe('the part 3 problem set', () => {
   it('serves the concentration problems first and the pressure ones after', () => {
     const units = BEITA_PROBLEMS.map((p) => p.unit);
     expect(units.indexOf('atm')).toBeGreaterThan(units.lastIndexOf('M'));

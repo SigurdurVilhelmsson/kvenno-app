@@ -11,9 +11,9 @@ import { clockPastNextGuard } from './next-guard-clock';
 /**
  * Kanna and Besta formúlan in the game: two cards on the menu, a section each.
  *
- * Kanna stands just before Stig 3: its measurements are why Stig 3's two formulas for one ion
- * are needed. Besta formúlan comes after Stig 3, which teaches the formal charge it uses.
- * Neither is a level: they are not part of `N af 3 stigum lokið`, and a section screen carries
+ * Kanna stands just before part 3: its measurements are why part 3's two formulas for one ion
+ * are needed. Besta formúlan comes after part 3, which teaches the formal charge it uses.
+ * Neither is a level: they are not part of `N af 3 hlutum lokið`, and a section screen carries
  * its own bar and no game header (`docs/game-ux-standard.md`).
  */
 
@@ -58,7 +58,7 @@ function missEverything(container: HTMLElement) {
 }
 
 describe('the menu of Lewis-formúlur', () => {
-  it('sets Kanna just before Stig 3 and Besta formúlan after it', () => {
+  it('sets Kanna just before part 3 and Besta formúlan after it', () => {
     const { container } = render(<App />);
     expect(cards(container)).toEqual(['1', '2', 'kanna', '3', 'besta']);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
@@ -70,7 +70,7 @@ describe('the menu of Lewis-formúlur', () => {
     const { container } = render(<App />);
     expect(card(container, 'kanna').textContent).not.toContain('Lokið');
     expect(card(container, 'besta').textContent).not.toMatch(/af \d+ rétt/);
-    expect(screen.queryByText(/stigum lokið/)).toBeNull();
+    expect(screen.queryByText(/hlutum lokið/)).toBeNull();
   });
 
   it('shows Kanna as done and the best run of Besta formúlan, and counts neither as a level', () => {
@@ -81,7 +81,7 @@ describe('the menu of Lewis-formúlur', () => {
     const { container } = render(<App />);
     expect(card(container, 'kanna').textContent).toContain('Lokið');
     expect(card(container, 'besta').textContent).toContain(`3 af ${BESTA_ITEMS.length} rétt`);
-    expect(screen.getByText('0 af 3 stigum lokið')).toBeTruthy();
+    expect(screen.getByText('0 af 3 hlutum lokið')).toBeTruthy();
   });
 
   it('still sends the student back to the first level not done', () => {

@@ -91,7 +91,7 @@ const BANNED: [RegExp, string][] = [
   [/saltsýr/i, 'HCl here is the pure compound, vetnisklóríð; saltsýra is the solution'],
   [/flússýr/i, 'HF here is the pure compound, vetnisflúoríð; flússýra is the solution'],
   [/gufuþrýsting/i, 'vapour pressure is gufunarþrýstingur'],
-  // Found 2026-11-02 in three Stig 3 titles and four hints; decision 73 retitled challenge 6
+  // Found 2026-11-02 in three part 3 titles and four hints; decision 73 retitled challenge 6
   // `Ediksýra eða asetaldehýð` partly because vs. is English.
   [/\bvs\b/, 'the English vs (eða, og or á móti)'],
   // Siggi's ruling, 2026-12-23: a hydrocarbon is vetniskolefni, since the other word also
@@ -129,7 +129,7 @@ const DECIMAL_POINT = /\d\.\d/;
 
 /**
  * The text of a screen with a space between elements, so that the slot numbers `1.` `2.` `3.`
- * of Stig 2, each in a box of its own, do not read as the decimals 1.2 and 2.3. Text inside one
+ * of part 2, each in a box of its own, do not read as the decimals 1.2 and 2.3. Text inside one
  * element is left whole. The drawings' <style> blocks are left out.
  */
 function spaced(node: Node): string {
@@ -145,7 +145,7 @@ function spaced(node: Node): string {
 }
 
 describe('rendered text', () => {
-  it('Stig 1 prints molar masses with a decimal comma and no English names', () => {
+  it('part 1 prints molar masses with a decimal comma and no English names', () => {
     const { container, unmount } = startLevel1();
     expect(container.textContent).not.toMatch(/Forces|Dispersion|Dipole|Bonding|Hydrogen/);
 
@@ -165,7 +165,7 @@ describe('rendered text', () => {
     unmount();
   });
 
-  it('Stig 2 prints molar masses with a decimal comma', () => {
+  it('part 2 prints molar masses with a decimal comma', () => {
     const { container, unmount } = startLevel2();
     // Problem 1 includes HCl.
     expect(container.textContent).toContain('36,5 g/mól');
@@ -174,9 +174,9 @@ describe('rendered text', () => {
   });
 
   it.each([
-    ['Stig 1', playLevel1],
-    ['Stig 2', playLevel2],
-    ['Stig 3', playLevel3],
+    ['1. Greina kraftana', playLevel1],
+    ['2. Raða eftir eiginleikum', playLevel2],
+    ['3. Skýra eiginleika efna', playLevel3],
     ['Fasabreytingar og fasarit', playFasar],
     ['Samþynningareiginleikar', playLausnir],
   ] as const)(
@@ -194,7 +194,7 @@ describe('rendered text', () => {
     30_000
   );
 
-  it('Stig 1 opens on the three forces, each with its energy range in Icelandic', () => {
+  it('part 1 opens on the three forces, each with its energy range in Icelandic', () => {
     const { container, unmount } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     for (const force of FORCES) expect(container.textContent).toContain(force.name);
     expect(container.textContent).toContain('0,05');

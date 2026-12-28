@@ -97,7 +97,7 @@ describe('the teaching page', () => {
   it('opens from the menu with the section’s heading focused', async () => {
     const container = open();
     const bar = within(container).getByRole('heading', { level: 1 });
-    expect(bar.textContent).toBe('ΔG° og K');
+    expect(bar.textContent).toBe('4. ΔG° og K');
     await waitFor(() => expect(document.activeElement).toBe(bar));
     expect(position(container)).toBeNull();
   });
@@ -150,7 +150,7 @@ describe('the seven problems', () => {
       next(container);
     }
     expect(resultCount(container)).toBe(`${TOTAL} af ${TOTAL} rétt`);
-    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe('ΔG° og K');
+    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe('4. ΔG° og K');
 
     press(container, 'Til baka í valmynd');
     expect(within(container).getByText(`✓ ${TOTAL} af ${TOTAL} rétt`)).toBeTruthy();

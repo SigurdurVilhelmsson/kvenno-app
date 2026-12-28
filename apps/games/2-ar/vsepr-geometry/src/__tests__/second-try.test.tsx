@@ -59,7 +59,7 @@ const asWord = (answer: string) =>
   );
 
 for (const level of [1, 3] as const) {
-  describe(`Stig ${level}`, () => {
+  describe(`part ${level}`, () => {
     function start() {
       const started = level === 1 ? startQuiz() : startLevel3();
       unmount = started.unmount;
@@ -132,7 +132,7 @@ for (const level of [1, 3] as const) {
   });
 }
 
-describe('Stig 2', () => {
+describe('2. Spá fyrir um lögun', () => {
   function start() {
     const started = startLevel2();
     unmount = started.unmount;

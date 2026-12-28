@@ -9,7 +9,7 @@ import { periodicPuzzles } from '../data/periodic-configs';
 import { advance, radios } from './playthrough';
 
 /**
- * Cr and Cu in Stig 3, opened from the Year 1 list of games (`?ar=1`).
+ * Cr and Cu in part 3, opened from the Year 1 list of games (`?ar=1`).
  *
  * The first-year course leaves out the two elements whose configuration breaks the rule. Siggi's
  * ruling, 2026-12-25: opened from Year 1 they "come last, marked Ítarefni and not counted". So
@@ -85,7 +85,7 @@ function answer(game: Game, count: number, right = true) {
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}');
 
-describe('Stig 3 opened from the Year 1 list', () => {
+describe('Part 3 opened from the Year 1 list', () => {
   it('counts the six elements that follow the rule, and names no exception before the result', () => {
     const game = open('?ar=1');
     expect(game.card()).toContain(YEAR_1_LEVEL3);
@@ -164,7 +164,7 @@ describe('Stig 3 opened from the Year 1 list', () => {
   });
 });
 
-describe('Stig 3 opened from the Year 2 list', () => {
+describe('Part 3 opened from the Year 2 list', () => {
   it('teaches the exceptions first and counts all eight, with no mark and nothing after', () => {
     const game = open('');
     expect(game.card()).toContain('tvær undantekningar, króm og kopar');

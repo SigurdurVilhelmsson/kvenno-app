@@ -1,5 +1,5 @@
 /**
- * Stig 2's ten molecules, the shapes each count of regions allows, and the words the level
+ * Part 2's ten molecules, the shapes each count of regions allows, and the words the level
  * builds its sentences from.
  */
 

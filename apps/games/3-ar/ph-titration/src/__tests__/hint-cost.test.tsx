@@ -45,7 +45,7 @@ afterEach(() => {
 const text = () => document.body.textContent ?? '';
 
 describe('ph-titration hints cost nothing', () => {
-  it('Stig 1 counts every right answer even when every hint is open', () => {
+  it('part 1 counts every right answer even when every hint is open', () => {
     const play = (useHints: boolean) => {
       const onComplete = vi.fn();
       openLevel1(onComplete);
@@ -63,7 +63,7 @@ describe('ph-titration hints cost nothing', () => {
     expect(play(true)).toHaveBeenCalledWith(n, n);
   });
 
-  it('Stig 2 counts every right titration with the hint open', () => {
+  it('part 2 counts every right titration with the hint open', () => {
     const onComplete = vi.fn();
     openLevel2(onComplete);
     for (const puzzle of LEVEL2_PUZZLES) {
@@ -76,7 +76,7 @@ describe('ph-titration hints cost nothing', () => {
     expect(onComplete).toHaveBeenCalledWith(n, n);
   });
 
-  it('Stig 3 counts every right answer with the hint open', () => {
+  it('part 3 counts every right answer with the hint open', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);
     for (const challenge of LEVEL3_TAUGHT) {
@@ -104,7 +104,7 @@ describe('ph-titration hints cost nothing', () => {
   });
 });
 
-describe('Stig 1 opens its hints one at a time, and never the one that states the answer', () => {
+describe('Part 1 opens its hints one at a time, and never the one that states the answer', () => {
   it('offers the topic, the strategy and the method, then no more', () => {
     openLevel1();
     for (const challenge of LEVEL1_CHALLENGES) {

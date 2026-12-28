@@ -19,7 +19,7 @@ The school's own chapter 13 runs in four sections:
 | **Jafnvægisútreikningar**          | `ch13/m68801` | **this game**                |
 
 So the book puts **K before Le Chatelier**, which settles the chain position without a teaching
-ruling — the same way the ch. 4 / ch. 11 split settled Útfellingarhvörf against Lausnir's Stig 0.
+ruling — the same way the ch. 4 / ch. 11 split settled Útfellingarhvörf against Lausnir's Rafkleyfi.
 It also fixes something already shipping: `equilibrium-shifter`'s Q vs K panel argues in terms of a
 constant the platform had never defined.
 
@@ -51,7 +51,7 @@ consequence is enforced rather than documented.
 **The four pressure problems run through the same screen as the six concentration ones, and that is
 the teaching claim.** Nothing about the method changes when the units do — the engine never knew
 what an amount was a measure of — so putting ICE in atm behind its own screen would present it as a
-second technique to learn. Beita reads its unit and its constant's symbol off the problem and
+second technique to learn. Part 3 reads its unit and its constant's symbol off the problem and
 labels the columns `(M)` or `(atm)` accordingly.
 
 Three things _are_ genuinely different, and each of the four problems exists for one of them:
@@ -88,7 +88,7 @@ same care `3-ar/syrufastinn` needed over `√(Ka·C)` against the quadratic.
 The book's three operations (`ch13/m68798`): reverse an equation and K becomes 1/K; multiply it
 through by n and K becomes Kⁿ; add two equations and the K values multiply.
 
-**None of the three is a new rule, and the box `Hvers vegna?` on the Skilja step shows why.** K is a ratio of
+**None of the three is a new rule, and the box `Hvers vegna?` on the part 1 step shows why.** K is a ratio of
 product terms over reactant terms, so swapping the sides inverts the ratio, multiplying the
 coefficients raises every term to that power, and adding two equations multiplies the two ratios and
 cancels whatever stands on both sides. One fact, three consequences — which is worth more to a
@@ -143,7 +143,7 @@ The payoff is that stoichiometry stops mattering. N₂ + 3H₂ ⇌ 2NH₃ from 1
 by hand, though from that 1 : 3 mixture a square root of both sides brings it down to a quadratic,
 which is what the screen says; here it is the same call as a 1:1 case, and a test checks the mass
 balance across the table. Every textbook restricts its ICE problems to algebra a student can do; this one does not have
-to, so the Beita phase can pose the reaction the chapter is actually about.
+to, so part 3 can pose the reaction the chapter is actually about.
 
 Heterogeneous reactions are **refused**, not approximated: a solid does not appear in K, so an ICE
 row for one would change and never affect the answer — which is the misconception the topic exists
@@ -153,10 +153,10 @@ to remove.
 
 - **HCN.** The book's algebra-simplifying example is HCN at Kc = 4,9 × 10⁻¹⁰, which is the same
   number as its sýrufasti, and `3-ar/syrufastinn` ships that from Brown Table D.1. The HCN problem
-  in Beita says that K for the dissociation of an acid is called sýrufasti, so a test holds the two
+  in part 3 says that K for the dissociation of an acid is called sýrufasti, so a test holds the two
   files to it.
 - **PbCl₂.** The book's first heterogeneous example is `PbCl₂(s) ⇌ Pb²⁺ + 2Cl⁻` with
-  Kc = [Pb²⁺][Cl⁻]² — which _is_ a leysnimargfeldi. `3-ar/leysnijafnvaegi` ships that salt. Æfa's
+  Kc = [Pb²⁺][Cl⁻]² — which _is_ a leysnimargfeldi. `3-ar/leysnijafnvaegi` ships that salt. Part 2's
   item on it says so, and points on to that game, which comes later in the course.
 - **The five per cent rule.** Same threshold as `syrufastinn` and `leysnijafnvaegi`, which is also
   the book's. Three nodes in one chain with three thresholds would teach that the number is
@@ -233,37 +233,37 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 Siggi ruled in November. What changed, and what to keep:
 
 - **Every section opens with `SectionBar`** and has no game `Header`, which is on the menu only:
-  Kanna (position = the page), Skilja (the step), Æfa and Beita (the item) and Nærmynd (no
+  Kanna (position = the page), part 1 (the step), parts 2 and 3 (the item) and Nærmynd (no
   position: it is one view driven by a slider).
-- **Æfa is one counted section of 25 items over its four tasks**, with one result, `N af 25 rétt`
-  (26 until 2026-12-26, when the CS₂ item became Skilja's worked example).
+- **Part 2 is one counted section of 25 items over its four tasks**, with one result, `N af 25 rétt`
+  (26 until 2026-12-26, when the CS₂ item became part 1's worked example).
   The task chips are grey and open a task out of order. A task's last item reads `Næsta` and opens
   the next task not yet done; the last task left reads `Sjá niðurstöður`. On a small phone a task
   opens with its `Athuga` on screen, and the chips are a short scroll up where both do not fit.
-- **Every Æfa item has the practice loop's second try.** A wrong first try gets a reason that does
+- **Every part 2 item has the practice loop's second try.** A wrong first try gets a reason that does
   not give the answer, with `Reyna aftur` and `Næsta`; a right second try counts; a second wrong
   one prints `Rétt svar: …`. Multiple choice is a radio group checked with `Athuga`
   (`OptionList` in `components/practice.tsx`), with no green or red on the options.
-- **The direction question fits its options (Siggi, 2026-12-24).** Æfa's Spá fyrir um stefnu
+- **The direction question fits its options (Siggi, 2026-12-24).** Part 2's Spá fyrir um stefnu
   offers three (forward, backward, at equilibrium) and asks `Í hvaða átt gengur hvarfið?`; `hvor`
-  asks which of two, and it said `Hvora áttina` until then. Beita's first step offers two and
+  asks which of two, and it said `Hvora áttina` until then. Part 3's first step offers two and
   keeps `Hvora áttina gengur hvarfið?`. `answer-fields.test.tsx` holds both.
 - **Enter does not spend the second try (2026-12-23).** `Reyna aftur` gives the two fields focus
   with the entry still in them. Enter in the number moves to the power of ten and Enter there
   sends the answer, so three quick presses of the key checked the unchanged entry again. Enter is
   now dropped for 400 ms after `Reyna aftur`, as a press on `Athuga` is (`useArmedSince`), for Kp,
-  the constant of Tengd jafnvægi and Beita's x (`enter-after-retry.test.tsx`).
+  the constant of Tengd jafnvægi and part 3's x (`enter-after-retry.test.tsx`).
 - **Tengd jafnvægi has two steps.** The equation must stand before the constant opens, so a wrong
   equation has `Reyna aftur` and no `Næsta`, and a second wrong one sets the operations for the
   student, after which the item does not count. The constant then takes the ordinary row. **This
   replaced decision 95's `Sýna svarið og halda áfram`**, which did the same thing on the first
   wrong try.
-- **A Beita item has three steps, each checked with `Athuga`:** the direction, x, and the five per
+- **A part 3 item has three steps, each checked with `Athuga`:** the direction, x, and the five per
   cent rule. The direction and the rule have two options each, so neither has a second try: the
   other option would be the answer. x has one, on a row of `Reyna aftur` alone, since the rule
   needs x; a second wrong x prints it. Where the rule is skipped (no denominator, or a run
   backwards) x is the last step and takes the ordinary row. **An item counts only when every step
-  was right**, and Beita ends in `N af 11 rétt`. Decision 96's direction step was graded but both
+  was right**, and part 3 ends in `N af 11 rétt`. Decision 96's direction step was graded but both
   buttons moved on; now it is chosen, then checked.
 - **One verdict panel at a time.** When a later step has been checked, the earlier step's reason
   stays as a plain blue line (`Detail`), so a screen never shows a green panel and a red one.
@@ -274,20 +274,20 @@ Siggi ruled in November. What changed, and what to keep:
   right, the verdict at its top. A reveal there measures from the step's own column: a span taken
   from the problem cut the verdict off. On a phone on its side `Næsta` stands directly under the
   last verdict, and the worked numbers below it.
-- **Kanna ends in `Áfram`**, which opens Skilja. On its last page a status line stands where the
+- **Kanna ends in `Áfram`**, which opens part 1. On its last page a status line stands where the
   button will be until all four mixtures have been tried
-  (`Prófaðu allar fjórar blöndurnar (2/4)`). **Skilja ends in `Áfram` five times and then
-  `Byrja`**, which opens Æfa.
+  (`Prófaðu allar fjórar blöndurnar (2/4)`). **Part 1 ends in `Áfram` five times and then
+  `Byrja`**, which opens part 2.
 - **Nærmynd's play button is grey**: `Spila`, and `Stöðva` while it runs.
 - **The menu shows each counted section's result**, `N af M rétt`, and keeps the best count. A
-  section finished before this change shows `Lokið`, as do Kanna and Skilja. A result is recorded
+  section finished before this change shows `Lokið`, as do Kanna and part 1. A result is recorded
   when its screen opens; leaving before that records nothing. The storage key is unchanged.
 - **The tests play through `src/__tests__/play.tsx`**: one helper per step of each task, so a test
   says what the student does. `aefa-result`, `beita-result` and `menu-results` hold the counts.
 - **No recorded path reaches a result screen.** A browser test has 30 seconds, and 25 items do not
   fit in it; the shared `ResultScreen` is replayed in Gaslögmál's paths and counted in the unit
   tests here.
-- **Skilja's loop in `e2e/mobile-game-screens.ts` names `main h1` as its prompt**, and the steps
+- **Part 1's loop in `e2e/mobile-game-screens.ts` names `main h1` as its prompt**, and the steps
   carry no `data-item-start`. The double-tap check compares the item before and after two presses
   on `Áfram`, so what identifies the item must be the same on every step; what it then holds is
   that the second step is still standing.
@@ -317,7 +317,7 @@ once the student has found it:
 - **A product below the line now has brackets** wherever the game prints an expression:
   `Kc = [NH₃]² / ([N₂]·[H₂]³)`. It read `[NH₃]² / [N₂]·[H₂]³`, which says something else, and beside
   Kanna's own fractions the two forms would have disagreed. `kcExpression` and `kpExpression` in the
-  shared engine do it, so Skilja, Æfa and Beita changed with it.
+  shared engine do it, so parts 1 to 3 changed with it.
 - **Fit, in CI's font:** at 360×640 and 390×664 every page opens with its button on screen. At
   375×548 the first prediction's `Sjá hvað gerist` is 70 px under. At 740×340 it is 254 px under
   and the second prediction's 175 px, while the search and the four mixtures are on screen. On a
@@ -329,10 +329,10 @@ Every screen was read cold, every control pressed, and the pictures shown to two
 before the changes and one after. The questions and the shared rules are in
 `docs/game-ux-standard.md`; the new wording is in `docs/REVIEW-QUEUE.md` C84.
 
-- **ICE is taught before it is asked for.** Beita opened on an empty ICE table that no page had
-  explained. Skilja has a sixth page, `ICE-taflan`: what the three letters stand for, one table
+- **ICE is taught before it is asked for.** Part 3 opened on an empty ICE table that no page had
+  explained. Part 1 has a sixth page, `ICE-taflan`: what the three letters stand for, one table
   worked through to its numbers, and the five per cent rule with one example where x may be dropped
-  and one where it may not. Its two reactions are not Beita's, and `ice-example.test.ts` holds that.
+  and one where it may not. Its two reactions are not part 3's, and `ice-example.test.ts` holds that.
 - **A constant is written one way.** The same K stood as `0,64`, `6,4 × 10⁻¹` and `6,40 × 10⁻¹` on
   neighbouring screens. `engine/written.ts` writes all of them now, plain from 0,01 up to 1000 and
   with a power of ten outside that, to the figures the book gives. An answer the fields take as
@@ -342,10 +342,10 @@ before the changes and one after. The questions and the shared rules are in
 - **No text points back to a game the student has not reached.** Several said "as you saw in Hliðrun
   jafnvægis" or "from Leysnijafnvægi", which both come later. They point on now
   (`Um það er leikurinn Jafnvægisstjóri`), and a test holds it.
-- **The reasons in Æfa and Beita explain the item**, where many commented on it
+- **The reasons in parts 2 and 3 explain the item**, where many commented on it
   (`Kennslubókardæmið.`, `Sama regla, meiri bókhald.`). One was false: the Haber problem was said to
   be out of reach of pen and paper, and a square root of both sides leaves a quadratic.
-- **Kanna's third mixture is its own.** It was the book's second experiment, which Æfa and Beita ask
+- **Kanna's third mixture is its own.** It was the book's second experiment, which parts 2 and 3 ask
   about, so the page gave their answer. The fourth was called `Tífalt þynnra` and is
   `Þynnri hvarfefni`, since it is ten times thinner than only one of the other three.
 - **Nærmynd:** the graph's two lines take the colours of the flasks' headings, blue for the one that
@@ -363,7 +363,7 @@ packages/shared/engine/equilibrium.ts   the maths; no React, no Icelandic
 src/data/reactions.ts       24 reactions, every constant cited to a module
 src/data/problems.ts        7 expression · 6 direction · 7 Kc→Kp · 7 ICE (M) · 4 ICE (atm)
 src/data/coupled.ts         5 coupled: 3 single-rule, then the book's 2 combinations
-src/data/ice-example.ts     Skilja's two worked ICE examples, computed and written line by line
+src/data/ice-example.ts     part 1's two worked ICE examples, computed and written line by line
 src/engine/written.ts       how a constant, a quotient and an answer are written, in one place
 src/engine/naermynd.ts       Nærmynd's two flasks: path, counts and Q at each moment
 src/engine/kanna.ts         Kanna's flasks, and what each combination gives in them
@@ -378,8 +378,8 @@ src/__tests__/              the tests, and play.tsx, the helpers they play throu
 ## Phones
 
 **The `±` button is what makes the answers typeable on an iPhone.** Every scientific-notation
-answer — Kp, the coupled constant, every Beita extent — is a number field and a power-of-ten field,
-both on the decimal keypad, and on iOS that keypad has no minus key. Ten of the eleven Beita
+answer — Kp, the coupled constant, every part 3 extent — is a number field and a power-of-ten field,
+both on the decimal keypad, and on iOS that keypad has no minus key. Ten of the eleven part 3
 extents and five of the eight Kp answers have a negative power, so without the button a student on
 an iPhone could not type the power the field asks for — the only way round was to write the whole
 plain decimal into the number field with a power of 0, which nothing on screen suggests.
@@ -388,7 +388,7 @@ desktop row is unchanged. `phone-play.test.tsx` plays an answer through it.
 
 The rest is layout, each piece restoring the desktop look at `sm`: phase cards and boxes lose
 padding below `sm`; Kanna's mixtures keep start and equilibrium side by side so a preset's result
-lands in view; Skilja names only the current step in its progress chips (below `md`, so a phone
+lands in view; part 1 names only the current step in its progress chips (below `md`, so a phone
 held sideways gets one row of chips rather than three); the ICE table's cells do not wrap (so
 `0,5 − 2x` never splits) and drop to 13 px below 360 px; and, until the vertical-scroll pass
 below replaced it, the game's own `revealTop` / `revealBottom` scrolled the next problem's start and
@@ -401,33 +401,33 @@ game's own `src/utils/reveal.ts` is gone. What it changed, all phone-only unless
 the ones on screen since 2026-12-22, and the guarantees are the same:
 
 - **Every screen swap opens at its heading**, and back on the menu the next phase not yet done is
-  brought in and focused. The menu shows all four phases at 360 × 640.
+  brought in and focused.
 - **After every commit focus moves to the feedback, never to the next button, at every width**, and
   each next button — "Næsta", "Næsta dæmi", "Ljúka", "Áfram", "Sýna svarið og halda áfram" —
   ignores a press within 400 ms of appearing, so a double tap cannot skip what was just shown. The
-  targets are marked `data-focus-target` and paint no ring. Skilja's "Næsta" and "Ljúka" are two
-  keyed buttons now, and Beita's Já/Nei block and its feedback are two keyed elements.
-- **Æfa's four tabs are a number strip on a phone**, as Skilja's steps are; each tab keeps its label
+  targets are marked `data-focus-target` and paint no ring. Part 1's "Næsta" and "Ljúka" are two
+  keyed buttons now, and part 3's Já/Nei block and its feedback are two keyed elements.
+- **Part 2's four tabs are a number strip on a phone**, as part 1's steps are; each tab keeps its label
   as its name. Tengd jafnvægi pins the target and the equation being built together under the
   header (`TaskStrip`, design P7) on a portrait phone, with the built equation moved up under the
   target there; a desktop window keeps it under the givens. The strip leaves once the equation
   matches — the constant is typed, and nothing is pinned over a keyboard — and then each given's
   buttons fold into one line naming what was chosen, and the number field is focused.
-- **Beita opens each step with what it needs**: the table and Q-against-K with the field for x
+- **Part 3 opens each step with what it needs**: the table and Q-against-K with the field for x
   (focused), the value of x with the five per cent question, the verdict with "Næsta dæmi". On the
   SE (375 × 548) the problem above the table is one short scroll up. The table's headings are
   13 px on any phone and may wrap before their unit: held to one line they made the table wider
   than a 320–375 px screen, so it scrolled sideways inside its wrapper.
 - Enter in the number field moves to the power of ten, and Enter there checks (`enterKeyHint`).
-- On a phone held sideways, the reaction and the mixtures sit beside Kanna's result, each Æfa
-  problem beside its answer, and Beita's problem and table beside the step.
+- On a phone held sideways, the reaction and the mixtures sit beside Kanna's result, each part 2
+  problem beside its answer, and part 3's problem and table beside the step.
 
 `phone-scroll.test.tsx` holds the game to this. A desktop window keeps exactly the scrolling it had
 (`useCommitReveal`, `useItemStart` and `useRevealTopOnDesktop` in `@shared/utils`); what it gains is focus.
 
 ## Nærmynd: two routes to one equilibrium (2026-11-15)
 
-A menu card above the four phases, graded by nothing and never marked done, following the
+A menu card right after Kanna, before the three parts, graded by nothing and never marked done, following the
 particle-view template (`docs/particle-view-template.md`). The water-gas shift at 800 °C, K = 0,64,
 runs in two flasks: one from 0,020 M CO and H₂O, one from 0,020 M CO₂ and H₂, at 20 particles per
 0,020 M. A Spila button and a time slider move both; beside them Q is traced against time on a log
@@ -468,7 +468,7 @@ Breyting, Nú, which becomes Jafnvægi once the counts stop changing).
 
 From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`).
 
-- **The backward Beita problem skips the five per cent question.** Tilraun 2 runs backwards from
+- **The backward part 3 problem skips the five per cent question.** Tilraun 2 runs backwards from
   a mixture holding every species, which is not the case the shortcut is taught for, and the
   engine gives it no approximate x. The screen still asked the question and then measured the
   change against the reactants, which a backward run forms: "Stærsta breytingin er 1846,06 % af
@@ -505,13 +505,13 @@ notation.
   `beita-no-denominator.test.tsx` holds it, and holds any future such problem to the sentence.
 
 - **Tengd jafnvægi's first stage has a way out** (decision 95). A wrong `Athuga jöfnuna` now
-  offers `Sýna svarið og halda áfram`, as stage two and Beita do. It sets the givens to the route
+  offers `Sýna svarið og halda áfram`, as stage two and part 3 do. It sets the givens to the route
   the data found and opens the constant, so the student still computes K. `coupled-task.test.tsx`
   holds it.
-- **Beita's direction step is graded, and one problem runs backwards** (decision 96 (a) and (b)).
+- **Part 3's direction step is graded, and one problem runs backwards** (decision 96 (a) and (b)).
   The Q-against-K line opens with `Rétt.` or `Ekki rétt.`; both buttons still move on. The book's
   Tilraun 2 (`ch13/m68798`, the worked example on predicting the direction, which says it runs
-  backwards) is now a concentration problem, served fifth: the water-gas mixture Æfa's direction
+  backwards) is now a concentration problem, served fifth: the water-gas mixture part 2's direction
   task serves second, with K at 800 °C as the game already cites it. On it the change column reads
   `+x` for the reactants and `−x` for the products, and x is asked for as a size, since the
   engine's extent is signed. `beita-direction.test.tsx` holds both.
@@ -520,7 +520,7 @@ notation.
   The decision's wording said `gufuþrýstingurinn`; decision 18 ruled `gufunarþrýstingur`, which
   `governed-terms.test.ts` enforces, so that word follows the later ruling.
 - **K and Q are neuter throughout** (decision 99, Siggi's ruling): `K örsmátt`, `K svo lítið`,
-  `K stórt`, `Kp örsmátt` and `Stórt Kp` in `src/data/problems.ts`, `K er háð` in Skilja and
+  `K stórt`, `Kp örsmátt` and `Stórt Kp` in `src/data/problems.ts`, `K er háð` in part 1 and
   `coupled.ts`, `K verður lítið`, `K er marklaust`, and `Kc og Kp … tengd` on the menu. A pass
   earlier the same day had made them masculine, on the recommendation, before the ruling.
   `k-gender.test.ts` holds it.

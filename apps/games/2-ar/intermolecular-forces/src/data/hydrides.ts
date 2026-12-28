@@ -216,7 +216,7 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Suðumark segir til um krafta milli sameinda. Þar sem London-kraftar ráða hækkar það með stærð sameindanna. NH₃, H₂O og HF sjóða við miklu hærri hita en stefnan segir, því að sameindir þeirra mynda vetnistengi: H sem er bundið við N, O eða F dregst að N, O eða F í næstu sameind. Í Stigi 1 greinir þú hvaða kraftar verka í hverju efni.';
+  'Suðumark segir til um krafta milli sameinda. Þar sem London-kraftar ráða hækkar það með stærð sameindanna. NH₃, H₂O og HF sjóða við miklu hærri hita en stefnan segir, því að sameindir þeirra mynda vetnistengi: H sem er bundið við N, O eða F dregst að N, O eða F í næstu sameind. Næst greinir þú hvaða kraftar verka í hverju efni.';
 
 /** What each of Kanna's graphs shows, for a reader who cannot see it. No value is read off. */
 export const GRAPH_SAID = {

@@ -3,7 +3,7 @@ import { FORMATION_ENTHALPY } from '@shared/data/thermo';
 import { parseSide } from '../utils/equation-math';
 
 /**
- * The state-function panel under Stig 1's items: one reaction reached in one step and in two.
+ * The state-function panel under part 1's items: one reaction reached in one step and in two.
  *
  * Each route is written out as equations, because a route's name alone says nothing. The panel
  * used to offer `Gegnum CO`, `Gegnum H₂O(g)` and `Gegnum atóm` with no equation in sight, and

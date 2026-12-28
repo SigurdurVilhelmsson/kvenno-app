@@ -74,36 +74,6 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
-const LEVELS: {
-  level: LevelNumber;
-  mode: ActiveLevel;
-  icon: string;
-  title: string;
-  description: string;
-}[] = [
-  {
-    level: 1,
-    mode: 'level1',
-    icon: '🧲',
-    title: LEVEL1_TITLE,
-    description: 'Lærðu að greina hvaða kraftar eru til staðar í sameind',
-  },
-  {
-    level: 2,
-    mode: 'level2',
-    icon: '📊',
-    title: LEVEL2_TITLE,
-    description: 'Raðaðu efnum eftir suðumarki, seigju o.fl.',
-  },
-  {
-    level: 3,
-    mode: 'level3',
-    icon: '🧠',
-    title: LEVEL3_TITLE,
-    description: 'Berðu saman efni og útskýrðu áhrif á eiginleika',
-  },
-];
-
 /** The best of the stored count and the new one. A count out of another total is replaced. */
 function best(
   stored: number | undefined,
@@ -237,9 +207,10 @@ function App() {
     progress.lausnirTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Kanna, Nærmynd and the solubility predictions, the levels, the three practices beside
-  // them), the reference, why it matters and the course line, then the way to start over. What the
-  // forces are, which used to stand above the cards, opens Stig 1 instead.
+  // cards (Kanna, the parts with the hydrogen bond after the first, then what the forces explain:
+  // vapour, phases, solubility and, as Ítarefni, colligative properties), the reference, why it
+  // matters and the course line, then the way to start over. What the forces are, which used to
+  // stand above the cards, opens part 1 instead.
   // Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
@@ -263,44 +234,18 @@ function App() {
               result={progress.kannaDone ? resultLabel() : null}
             />
 
-            {/* Nærmynd: the vapour above a liquid, molecule by molecule. Not a level and never
-                marked done; nothing in it is graded. */}
             <MenuCard
-              tone="naermynd"
-              data-level-card="naermynd"
-              onClick={() => setActiveLevel('naermynd')}
-              title={NAERMYND_TITLE}
-              description="Sjáðu gufuna yfir vatni og alkóhólum, og hvað er í bólunum þegar vatn sýður."
+              tone={1}
+              icon="🧲"
+              data-level-card="1"
+              onClick={() => setActiveLevel('level1')}
+              title={LEVEL1_TITLE}
+              description="Skoðaðu sameind og veldu alla krafta sem verka á milli hennar og annarra eins."
+              result={levelResult(1)}
             />
 
-            {/* Six predictions about what dissolves in what. They cannot end wrong, so the card
-                shows only that they were finished. */}
-            <MenuCard
-              tone="kanna"
-              data-level-card="leysni"
-              onClick={() => setActiveLevel('leysni')}
-              title={LEYSNI_TITLE}
-              description="Spáðu hvort efni leysist í vatni eða hexani: líkt leysist í líku."
-              result={progress.leysniDone ? resultLabel() : null}
-            />
-
-            {LEVELS.map(({ level, mode, icon, title, description }) => (
-              <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                description={description}
-                result={levelResult(level)}
-              />
-            ))}
-
-            {/* Not levels: where a hydrogen bond acts between two drawn molecules (book
-                ch. 10.1), phase changes, heating curves and phase diagrams (ch. 10.3 and 10.4)
-                and colligative properties (ch. 11.4), each with its own questions. A best count
-                shows on the card and counts toward nothing else. */}
+            {/* Where a hydrogen bond acts between two drawn molecules (book ch. 10.1): part 1's
+                third force, by its atoms. A best count shows on the card. */}
             <MenuCard
               tone="aefing"
               icon="🔗"
@@ -314,6 +259,38 @@ function App() {
                   : null
               }
             />
+
+            <MenuCard
+              tone={2}
+              icon="📊"
+              data-level-card="2"
+              onClick={() => setActiveLevel('level2')}
+              title={LEVEL2_TITLE}
+              description="Raðaðu efnum eftir suðumarki, seigju o.fl."
+              result={levelResult(2)}
+            />
+
+            <MenuCard
+              tone={3}
+              icon="🧠"
+              data-level-card="3"
+              onClick={() => setActiveLevel('level3')}
+              title={LEVEL3_TITLE}
+              description="Berðu saman tvö efni og veldu rökin sem skýra muninn á þeim."
+              result={levelResult(3)}
+            />
+
+            {/* Nærmynd: the vapour above a liquid, molecule by molecule. Never marked done;
+                nothing in it is graded. */}
+            <MenuCard
+              tone="naermynd"
+              data-level-card="naermynd"
+              onClick={() => setActiveLevel('naermynd')}
+              title={NAERMYND_TITLE}
+              description="Sjáðu gufuna yfir vatni og alkóhólum, og hvað er í bólunum þegar vatn sýður."
+            />
+
+            {/* Phase changes, heating curves and phase diagrams (ch. 10.3 and 10.4). */}
             <MenuCard
               tone="aefing"
               icon="🌡️"
@@ -327,6 +304,19 @@ function App() {
                   : null
               }
             />
+
+            {/* Six predictions about what dissolves in what. They cannot end wrong, so the card
+                shows only that they were finished. */}
+            <MenuCard
+              tone="kanna"
+              data-level-card="leysni"
+              onClick={() => setActiveLevel('leysni')}
+              title={LEYSNI_TITLE}
+              description="Spáðu hvort efni leysist í vatni eða hexani: líkt leysist í líku."
+              result={progress.leysniDone ? resultLabel() : null}
+            />
+
+            {/* Colligative properties (ch. 11.4), beyond the course, so the last card. */}
             <MenuCard
               tone="aefing"
               icon="🧂"
@@ -388,7 +378,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

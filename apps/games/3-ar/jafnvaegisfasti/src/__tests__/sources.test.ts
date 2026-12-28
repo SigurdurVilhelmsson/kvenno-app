@@ -90,7 +90,7 @@ describe('agreement with the rest of the platform', () => {
   it('quotes HCN at the value Sýrufastinn ships', () => {
     // The book uses HCN as its algebra-simplifying example and gives
     // Kc = 4,9 × 10⁻¹⁰. That is the same number as HCN's sýrufasti, which
-    // 3-ar/syrufastinn takes from Brown Table D.1 — and the point the Skilja
+    // 3-ar/syrufastinn takes from Brown Table D.1 — and the point the part 1
     // phase makes is that they are the same quantity, not two that happen to
     // agree. If one node ever moves, this fails.
     const acids = readFileSync(

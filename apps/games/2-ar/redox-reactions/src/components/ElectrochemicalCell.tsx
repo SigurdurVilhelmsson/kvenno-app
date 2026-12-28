@@ -6,7 +6,7 @@
  * rest too, so nothing has to be read off the movement.
  *
  * Everything written is worked out from the book's table (`engine/kerspenna.ts`). Until
- * 2026-12-26 this was a panel under Stig 2's questions, with a run button that sent electrons
+ * 2026-12-26 this was a panel under part 2's questions, with a run button that sent electrons
  * round without an end, a checkbox that hid the labels, and E°ker's formula unexplained.
  */
 

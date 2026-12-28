@@ -25,8 +25,8 @@ import {
 
 /**
  * No running score inside a level, and `N af M rétt` at its end (mobile-pass decision 1 (b),
- * ruled platform-wide). Each level showed `Stig: N` beside its counter; Stig 1 paid 10, 5 or 2
- * for a right answer by the try it came on, Stig 2 paid 10 a question and Stig 3 15, 10, 10 and
+ * ruled platform-wide). Each level showed `Stig: N` beside its counter; part 1 paid 10, 5 or 2
+ * for a right answer by the try it came on, part 2 paid 10 a question and part 3 15, 10, 10 and
  * 20 for its four steps; the menu and the closing screen showed points and a `Heildarstig`.
  *
  * The counting rule: a right answer counts and a wrong one does not, and opening a hint never
@@ -45,7 +45,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-/** A running score: `Stig: 30`, `30 stig`. Not the level's name, `Stig 1: Oxunartölur`. */
+/** A running score: `Stig: 30`, `30 stig`. Not the level's name, `1. Oxunartölur`. */
 const RUNNING_SCORE = [/\bStig:\s*\d/, /\d+\s*stig\b/];
 
 const everyScreen = (run: Playthrough) => [...run.prompts, ...run.verdicts.flat(), run.result];
@@ -57,9 +57,9 @@ const rightOf = (n: number) =>
 
 describe('each section reports its right answers and shows no score on the way', () => {
   const sections = [
-    ['Stig 1', () => playLevel1(mixed), numbers.length],
-    ['Stig 2', () => playLevel2(mixed), LEVEL2_TOTAL],
-    ['Stig 3', () => playLevel3(mixed), LEVEL3_TOTAL],
+    ['1. Oxunartölur', () => playLevel1(mixed), numbers.length],
+    ['2. Greina redox-hvörf', () => playLevel2(mixed), LEVEL2_TOTAL],
+    ['3. Stilla redox-jöfnur', () => playLevel3(mixed), LEVEL3_TOTAL],
     ['Kerspenna', () => playKerspenna(mixed), KER_ITEMS.length],
   ] as const;
   for (const [name, play, total] of sections) {
@@ -76,10 +76,10 @@ describe('each section reports its right answers and shows no score on the way',
 });
 
 describe('a hint', () => {
-  // REVIEW-QUEUE C3, extended 2026-11-15: three of Stig 1's hints end by naming the answer, and
+  // REVIEW-QUEUE C3, extended 2026-11-15: three of part 1's hints end by naming the answer, and
   // a right answer given with one of them open is a revealed answer. The other hints change
   // nothing.
-  it('Stig 1: costs nothing, unless it states the answer', () => {
+  it('part 1: costs nothing, unless it states the answer', () => {
     const stated = numbers.filter((problem) => problem.hintStatesAnswer);
     expect(stated).toHaveLength(3);
     const run = playLevel1('correct', { before: openHint });
@@ -92,7 +92,7 @@ describe('a hint', () => {
     }
   });
 
-  it('Stig 1: a right second try under such a hint is not counted either', () => {
+  it('part 1: a right second try under such a hint is not counted either', () => {
     const run = playLevel1('second', { before: openHint });
     const stated = numbers.filter((problem) => problem.hintStatesAnswer).length;
     expect(run.correct).toBe(numbers.length - stated);
@@ -102,7 +102,7 @@ describe('a hint', () => {
   // it opens. The same data decides the button's words and the count.
   const COSTLY = 'Sýna svarið (svarið telst þá ekki með)';
 
-  it('Stig 1: the button of a hint that states the answer says the answer will not count', () => {
+  it('part 1: the button of a hint that states the answer says the answer will not count', () => {
     const labels: (string | undefined)[] = [];
     playLevel1('correct', { before: (section) => labels.push(hintButton(section)?.textContent) });
     expect(labels).toEqual(
@@ -110,16 +110,16 @@ describe('a hint', () => {
     );
   });
 
-  /** Stig 3's item `i`: its problem, its step and the lines that state its answer. */
+  /** Part 3's item `i`: its problem, its step and the lines that state its answer. */
   const level3Item = (i: number) => {
     const problem = balancing[Math.floor(i / STEPS.length)];
     const step = STEPS[i % STEPS.length];
     return { problem, step, answer: stepAnswer(problem, step) };
   };
 
-  // Siggi, 2026-12-25: every step of Stig 3 has a free hint about its method, and its answer
+  // Siggi, 2026-12-25: every step of part 3 has a free hint about its method, and its answer
   // stands behind it (2026-12-26: on all 24 steps, and that step's answer alone).
-  it("Stig 3: the free hint opens first on every step, that step's answer behind it", () => {
+  it("part 3: the free hint opens first on every step, that step's answer behind it", () => {
     const labels: (string | null | undefined)[][] = [];
     const hints: { method: boolean; answer: boolean }[] = [];
     playLevel3('correct', {
@@ -141,19 +141,19 @@ describe('a hint', () => {
     );
   });
 
-  it('Stig 3: the free hint changes nothing', () => {
+  it('part 3: the free hint changes nothing', () => {
     const run = playLevel3('correct', { before: openHint });
     expect(run).toMatchObject({ correct: LEVEL3_TOTAL, total: LEVEL3_TOTAL });
     for (const text of everyScreen(run)) expect(text).not.toContain(HINT_GAVE_ANSWER);
   });
 
-  it('Stig 2: never changes the count', () => {
+  it('part 2: never changes the count', () => {
     const run = playLevel2('correct', { before: openHint });
     expect(run).toMatchObject({ correct: LEVEL2_TOTAL, total: LEVEL2_TOTAL });
     for (const text of everyScreen(run)) expect(text).not.toContain(HINT_GAVE_ANSWER);
   });
 
-  it('Stig 3: a step answered with its answer open is not counted', () => {
+  it('part 3: a step answered with its answer open is not counted', () => {
     const run = playLevel3('correct', { before: openEveryHint });
     expect(run).toMatchObject({ correct: 0, total: LEVEL3_TOTAL });
     for (const [i, [only]] of run.verdicts.entries()) {
@@ -164,7 +164,7 @@ describe('a hint', () => {
   // Until 2026-12-26 the button opened one hint for the whole problem: opened on step 2, it had
   // given steps 3 and 4 away, and those counted.
   it.each(STEPS)(
-    "Stig 3: the answer opened on '%s' costs that step and gives no later one",
+    "part 3: the answer opened on '%s' costs that step and gives no later one",
     (at) => {
       const opened: string[] = [];
       const run = playLevel3('correct', {
@@ -192,7 +192,7 @@ describe('a hint', () => {
     }
   );
 
-  it('Stig 3: without the hint every right step counts', () => {
+  it('part 3: without the hint every right step counts', () => {
     expect(playLevel3('correct').correct).toBe(LEVEL3_TOTAL);
   });
 });
@@ -221,7 +221,7 @@ describe('the menu', () => {
     const { container } = render(<App />);
     expect(container.textContent).toContain('✓ 7 af 10 rétt');
     expect(container.textContent).toContain('✓ 30 af 32 rétt');
-    expect(container.textContent).toContain('2 af 3 stigum lokið');
+    expect(container.textContent).toContain('2 af 3 hlutum lokið');
     noScore(container.textContent!);
   });
 
@@ -246,6 +246,6 @@ describe('the menu', () => {
 
   it('shows no result, and no way to start over, before anything is played', () => {
     const { container } = render(<App />);
-    expect(container.textContent).not.toMatch(/✓|stigum lokið|Endurstilla/);
+    expect(container.textContent).not.toMatch(/✓|hlutum lokið|Endurstilla/);
   });
 });

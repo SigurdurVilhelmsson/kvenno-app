@@ -23,7 +23,7 @@ import type { MonoproticTitration } from '../types';
 import { CURVE, EQUIVALENCE } from '../utils/curve-colours';
 import { calculatePH, generateTitrationCurve } from '../utils/ph-calculations';
 
-const TITLE = 'Stig 1: Skilningur';
+const TITLE = '1. Títrunarferlar og litvísar';
 
 const TYPE_HEADING: Record<Level1Challenge['type'], string> = {
   'match-curve': 'Þekktu ferilinn',
@@ -69,7 +69,7 @@ const PAGE =
   'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
 
 /**
- * Stig 1: a teaching page, then seven questions on titration curves and
+ * Part 1: a teaching page, then seven questions on titration curves and
  * litvísar, as one practice loop (`docs/game-ux-standard.md`): an answer is
  * picked and checked with `Athuga`, a wrong first try is told how to think
  * about the question and may be tried again, a right second try counts, and a
@@ -515,7 +515,7 @@ function TitrationCurvePreview({ curveType, compact }: { curveType?: string; com
 /**
  * A small curve drawn as an answer option: axes, a dashed pH 7 line and the
  * curve, with no labels, so the student reads the shape (2026-11-14). The
- * titration is the game's own, so it is the curve Stig 2 draws.
+ * titration is the game's own, so it is the curve part 2 draws.
  */
 function MiniCurve({ curveType }: { curveType: string }) {
   const path = useMemo(() => {

@@ -2,7 +2,7 @@
  * Kerspenna's three teaching pages: the galvanic cell and its words, the potentials and what
  * they say about the direction of a reaction, and half-reactions in acid. Until 2026-12-26 the
  * page opened on the table of potentials with no picture of a cell, while the cell and a second
- * way to balance half-reactions stood under Stig 2's questions, which use neither.
+ * way to balance half-reactions stood under part 2's questions, which use neither.
  *
  * No worked example here is an item of the practice (`kerspenna.test.ts`).
  */

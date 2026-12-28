@@ -247,7 +247,7 @@ describe('numbering', () => {
   });
 });
 
-describe('agreement with the name builder of Stig 2 and 3', () => {
+describe('agreement with the name builder of parts 2 and 3', () => {
   it('gives a straight chain with methyl branches the name naming.ts gives it', () => {
     // A chain drawn straight with methyl branches above it, as the Sameindasmiður draws.
     const cases: Array<{ carbons: number; branches: number[] }> = [

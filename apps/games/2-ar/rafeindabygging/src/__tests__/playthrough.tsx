@@ -68,7 +68,7 @@ export function advance(ui: Ui) {
   fireEvent.click(next ?? ui.getByRole('button', { name: 'Sjá niðurstöður' }));
 }
 
-/** The tick boxes of a Stig 1 question, in the order the student sees them. */
+/** The tick boxes of a part 1 question, in the order the student sees them. */
 export function tickBoxes(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>('[role="checkbox"]'));
 }
@@ -78,7 +78,7 @@ export function radios(container: HTMLElement): HTMLElement[] {
   return Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]'));
 }
 
-/** Read a Stig 1 option back into numbers, whichever way it prints ½ or a minus sign. */
+/** Read a part 1 option back into numbers, whichever way it prints ½ or a minus sign. */
 export function readCombination(option: HTMLElement): { l: number; ml: number; ms: number } {
   const text = option.textContent!.replace(/−/g, '-');
   const m = /l = (-?\d+),\s*mₗ = (-?\d+),\s*mₛ = ([+-]?)(½|[\d.]+)/.exec(text);

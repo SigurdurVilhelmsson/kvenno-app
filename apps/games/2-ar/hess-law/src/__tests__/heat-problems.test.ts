@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { VARMI_PROBLEMS } from '../data/varmi';
+import { reactionEnthalpy } from '@shared/data/thermo';
+
+import { ETHENE_FROM_FORMATION, TENGJAORKA_PROBLEMS } from '../data/tengjaorka';
+import { VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import {
   BOND_ENERGY,
   SPECIFIC_HEAT,
@@ -9,9 +12,10 @@ import {
   within,
 } from '../engine/varmi';
 
-const byId = (id: string) => VARMI_PROBLEMS.find((p) => p.id === id)!;
+const ALL = [...VARMAMAELINGAR_PROBLEMS, ...TENGJAORKA_PROBLEMS];
+const byId = (id: string) => ALL.find((p) => p.id === id)!;
 
-describe('Varmamælingar og tengjaorka: the book’s numbers', () => {
+describe('Varmamælingar and Tengjaorka: the book’s numbers', () => {
   it('carries the book’s specific heats and bond energies', () => {
     // ch05/m68724 and ch07/m68741.
     expect(SPECIFIC_HEAT).toMatchObject({ vatn: 4.184, al: 0.897, jarn: 0.449, kopar: 0.385 });
@@ -35,17 +39,50 @@ describe('Varmamælingar og tengjaorka: the book’s numbers', () => {
       hlutleysing: -2.9,
       kcl: 1.33,
       glukosi: -48.8,
-      hcl: -185,
       metanol: -107,
       etanol: -35,
+      // The exercises after the chapter. It prints the first three; the fourth, which has no
+      // printed answer, is 611 + 436 − 345 − 2 × 415.
+      hbr: -114,
+      'metan-jod': 30,
+      'etylen-bruni': -1055,
+      etan: -128,
     };
-    for (const p of VARMI_PROBLEMS) expect(within(p.answer, book[p.id]), p.id).toBe(true);
-    expect(Object.keys(book).sort()).toEqual(VARMI_PROBLEMS.map((p) => p.id).sort());
+    for (const p of ALL) expect(within(p.answer, book[p.id]), p.id).toBe(true);
+    expect(Object.keys(book).sort()).toEqual(ALL.map((p) => p.id).sort());
   });
 
-  it('agrees with the formation enthalpy of HCl, as the book checks', () => {
+  it('agrees with the formation enthalpy of HCl, as the teaching page says', () => {
     // 2 × −92,307 = −184,6 kJ from appendix G, against −185 from bond energies.
-    expect(Math.abs(byId('hcl').answer - 2 * -92.307)).toBeLessThan(1);
+    const estimate = bondEnthalpy(
+      [
+        ['H–H', 1],
+        ['Cl–Cl', 1],
+      ],
+      [['H–Cl', 2]]
+    );
+    expect(estimate).toBe(-185);
+    const hcl = [{ formula: 'HCl', phase: 'g' as const, coefficient: 2 }];
+    expect(reactionEnthalpy([], hcl)).toBeCloseTo(-184.6, 1);
+  });
+
+  it('poses no reaction the teaching page has worked out', () => {
+    expect(ALL.some((p) => p.setting.includes('HCl(g)'))).toBe(false);
+  });
+
+  it('says how far the estimate is from the formation enthalpies where it is far', () => {
+    expect(Math.round(ETHENE_FROM_FORMATION)).toBe(-1323);
+    const steps = byId('etylen-bruni').steps;
+    expect(steps[steps.length - 1]).toContain('−1323 kJ');
+  });
+
+  it('has one reaction that takes up heat, printed with its plus sign', () => {
+    const taken = TENGJAORKA_PROBLEMS.filter((p) => p.answer > 0);
+    expect(taken.map((p) => p.answerText)).toEqual(['+30']);
+  });
+
+  it('prints a real minus sign, not a hyphen', () => {
+    for (const p of ALL) expect([p.answerText, ...p.steps].join(' '), p.id).not.toMatch(/-\d/);
   });
 
   it('balances the heat in the two-body problems', () => {
@@ -64,7 +101,7 @@ describe('Varmamælingar og tengjaorka: the book’s numbers', () => {
   });
 
   it('rejects 0, double, half, NaN and every slip on every problem', () => {
-    for (const p of VARMI_PROBLEMS) {
+    for (const p of ALL) {
       for (const wrong of [0, 2 * p.answer, p.answer / 2, NaN])
         expect(within(wrong, p.answer), `${p.id}: ${wrong}`).toBe(false);
       for (const s of p.slips) expect(within(s.value, p.answer), `${p.id}: ${s.text}`).toBe(false);
@@ -72,7 +109,7 @@ describe('Varmamælingar og tengjaorka: the book’s numbers', () => {
   });
 
   it('prints every number with a decimal comma', () => {
-    for (const p of VARMI_PROBLEMS) {
+    for (const p of ALL) {
       const text = [p.setting, ...p.given, p.question, p.answerText, ...p.steps].join(' ');
       expect(text, p.id).not.toMatch(/\d\.\d/);
     }

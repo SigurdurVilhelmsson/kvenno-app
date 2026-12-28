@@ -14,7 +14,7 @@ import {
 } from './playthrough';
 
 /**
- * Stig 3 played through its real buttons. Queries are scoped to the rendered container (vitest
+ * Part 3 played through its real buttons. Queries are scoped to the rendered container (vitest
  * `retry: 2`, no RTL auto-cleanup), and every render is unmounted: the answer fields are found by
  * `<label htmlFor>`, and a leftover copy of the level would answer to the same id.
  */
@@ -31,7 +31,7 @@ function identify(ui: Ui, container: HTMLElement, oxidized: string, reduced: str
   return verdictText(container);
 }
 
-describe('Stig 3 can be finished', () => {
+describe('Part 3 can be finished', () => {
   it('goes from each balanced equation on, through all six problems, to its result', () => {
     // The balanced-equation step once had no button: the only one sat inside the verdict, which
     // was cleared on the way to that step, so the level stopped at the first problem.
@@ -49,7 +49,7 @@ describe('Stig 3 can be finished', () => {
   });
 });
 
-describe('Stig 3 reads a species the way a phone keyboard types it', () => {
+describe('Part 3 reads a species the way a phone keyboard types it', () => {
   it('accepts every problem answered in plain ASCII, as a phone keyboard writes it', () => {
     // Cu²⁺ → Cu2+, O₂ → O2, Br⁻ → Br-, with the trailing space a word suggestion leaves.
     const ascii = (s: string) =>
@@ -100,7 +100,7 @@ describe('Stig 3 reads a species the way a phone keyboard types it', () => {
   });
 });
 
-describe('Stig 3 counts are whole numbers', () => {
+describe('Part 3 counts are whole numbers', () => {
   it('marks every whole number but 2 wrong where the answer is 2', () => {
     for (const value of ['0', '4', '1']) {
       const { container, ui, unmount } = startLevel3();
@@ -114,7 +114,7 @@ describe('Stig 3 counts are whole numbers', () => {
   });
 });
 
-describe('Stig 3 example placeholder', () => {
+describe('Part 3 example placeholder', () => {
   it('is not the answer to any problem', () => {
     // "t.d. Zn" sat in the "Hvað oxast?" field of the first problem, whose answer is Zn.
     const { ui, unmount } = startLevel3();

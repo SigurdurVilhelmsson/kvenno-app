@@ -2,6 +2,11 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Level1 } from '../components/Level1';
+import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
+import { Varmamaelingar } from '../components/Varmamaelingar';
+import { CHALLENGES } from '../data/challenges';
+import { VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import {
   advance,
   answerLevel1,
@@ -12,11 +17,6 @@ import {
   retry,
   verdictText,
 } from './level-play';
-import { Level1 } from '../components/Level1';
-import { LEVEL3_CHALLENGES, Level3 } from '../components/Level3';
-import { VarmiScreen } from '../components/VarmiScreen';
-import { CHALLENGES } from '../data/challenges';
-import { VARMI_PROBLEMS } from '../data/varmi';
 
 /**
  * The practice loop of `docs/game-ux-standard.md`, on this game's three counted sections: a
@@ -55,7 +55,7 @@ const on = (ui: Ui) => {
 };
 const athuga = (ui: Ui) => ui.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
 
-describe('Stig 1: a choice', () => {
+describe('Part 1: a choice', () => {
   function start(index: number) {
     const onComplete = vi.fn();
     const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
@@ -169,7 +169,7 @@ describe('Stig 1: a choice', () => {
   });
 });
 
-describe('Stig 3: a typed number', () => {
+describe('Part 3: a typed number', () => {
   const field = (ui: Ui) => ui.getByRole('textbox') as HTMLInputElement;
   function start(onComplete = vi.fn()) {
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
@@ -243,13 +243,13 @@ describe('Stig 3: a typed number', () => {
   });
 });
 
-describe('Varmamælingar og tengjaorka: a typed number', () => {
+describe('Varmamælingar: a typed number', () => {
   it('drops a check within 400 ms of `Reyna aftur`, by the button and by Enter', () => {
-    const { container } = render(<VarmiScreen onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container } = render(<Varmamaelingar onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     begin(ui);
     const field = ui.getByLabelText(/^Svar í/) as HTMLInputElement;
-    fireEvent.change(field, { target: { value: String(VARMI_PROBLEMS[0].answer * 3) } });
+    fireEvent.change(field, { target: { value: String(VARMAMAELINGAR_PROBLEMS[0].answer * 3) } });
     check(ui);
     wait();
     retry(ui);

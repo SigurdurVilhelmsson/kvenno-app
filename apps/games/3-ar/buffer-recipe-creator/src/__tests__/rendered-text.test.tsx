@@ -4,6 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
+import App from '../App';
+import Level1 from '../components/Level1';
+import Level2, { LEVEL2_ITEMS } from '../components/Level2';
+import Level3, { LEVEL3_ITEMS } from '../components/Level3';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { BUFFER_PROBLEMS } from '../data/problems';
+import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   RATIO,
@@ -18,26 +27,17 @@ import {
   type,
   typed,
 } from './play';
-import App from '../App';
-import Level1 from '../components/Level1';
-import Level2, { LEVEL2_ITEMS } from '../components/Level2';
-import Level3, { LEVEL3_ITEMS } from '../components/Level3';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
-import { BUFFER_PROBLEMS } from '../data/problems';
-import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 
 /**
  * What the components themselves print, as a student sees it.
  *
  * **Why this exists.** `decimal-comma.test.ts` reads the data files and bans
  * `toFixed` in components, which left everything a component writes directly:
- * until 2026-09-23 Stig 1 printed its pKa raw as `4.74` beside "Markmiðs-pH
+ * until 2026-09-23 part 1 printed its pKa raw as `4.74` beside "Markmiðs-pH
  * 4,74", the simulator's buttons read `+0.01 M` while their accessible names
  * said `0,01`, and the answer fields' placeholders were `t.d. 1.58`,
  * `t.d. 7.76` and `t.d. 12.24`. Those last were worse than a full stop: they
- * are the answers to the first puzzle of Stig 2 and of Stig 3, printed in the
+ * are the answers to the first puzzle of part 2 and of part 3, printed in the
  * box before the student has typed anything.
  */
 
@@ -72,7 +72,7 @@ function printed(container: HTMLElement): string[] {
 
 /**
  * Step through every screen of the game, collecting what it prints and its
- * placeholders: each puzzle of Stig 2 and Stig 3 with every hint open, once
+ * placeholders: each puzzle of parts 2 and 3 with every hint open, once
  * wrong on the first try of each step (the named mistake), once wrong twice
  * (the printed answer and the working) and once right.
  */

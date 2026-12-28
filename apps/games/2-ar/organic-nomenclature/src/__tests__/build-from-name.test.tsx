@@ -3,6 +3,11 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  BUILD_CHALLENGES,
+  StructureFromNameChallenge,
+  readingOf,
+} from '../components/StructureFromNameChallenge';
+import {
   advance,
   begin,
   bond,
@@ -14,18 +19,13 @@ import {
   retry,
   verdictText,
 } from './play';
-import {
-  BUILD_CHALLENGES,
-  StructureFromNameChallenge,
-  readingOf,
-} from '../components/StructureFromNameChallenge';
 
 /**
  * Byggja sameindir: the student reads a name and builds the chain.
  *
  * - **A chain built from the other end is the same molecule.** C–C–C=C, with the double bond
  *   between C3 and C4, is bút-1-en: the game's own rule is to number from the end that gives the
- *   double bond the lowest number, and Stig 1's chain names that very chain bút-1-en.
+ *   double bond the lowest number, and part 1's chain names that very chain bút-1-en.
  *   The grader compared bond positions as drawn and marked it wrong.
  * - **The position in the bar moves on with every name, right or wrong.** A progress bar used
  *   to count only correct answers and fell behind the counter above it.

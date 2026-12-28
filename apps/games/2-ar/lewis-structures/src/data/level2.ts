@@ -1,5 +1,5 @@
 /**
- * Stig 2's nine molecules, each drawn on the board: the structure the drawing is held to,
+ * Part 2's nine molecules, each drawn on the board: the structure the drawing is held to,
  * three hints opened one at a time, and what is said once it is right.
  */
 

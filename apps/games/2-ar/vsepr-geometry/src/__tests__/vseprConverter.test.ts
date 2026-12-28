@@ -254,8 +254,8 @@ describe('geometryToMolecule', () => {
 
 describe('the central atom of a formula that starts with hydrogen', () => {
   // Both converters took the formula's first symbol as the central atom, so
-  // H₂O became an H bonded to one O in Stig 1 and, with the central atom
-  // supplied, an O bonded to another O in Stig 2. Hydrogen forms one bond and
+  // H₂O became an H bonded to one O in part 1 and, with the central atom
+  // supplied, an O bonded to another O in part 2. Hydrogen forms one bond and
   // is never central.
   const symbolsBondedTo = (m: ReturnType<typeof vseprToMolecule>, id: string) =>
     m.bonds
@@ -263,7 +263,7 @@ describe('the central atom of a formula that starts with hydrogen', () => {
       .map((b) => m.atoms.find((a) => a.id === b.to)?.symbol)
       .sort();
 
-  it('Stig 2 draws water as O bonded to two H', () => {
+  it('part 2 draws water as O bonded to two H', () => {
     const molecule = vseprToMolecule({
       formula: 'H₂O',
       centralAtom: 'O',
@@ -276,7 +276,7 @@ describe('the central atom of a formula that starts with hydrogen', () => {
     expect(symbolsBondedTo(molecule, 'o-central')).toEqual(['H', 'H']);
   });
 
-  it('Stig 1 draws water as O bonded to two H', () => {
+  it('part 1 draws water as O bonded to two H', () => {
     const molecule = geometryToMolecule({
       id: 'bent-4',
       example: 'H₂O',
@@ -309,7 +309,7 @@ describe('the central atom of a formula that starts with hydrogen', () => {
 });
 
 /**
- * Every bond was drawn single until 2026-11-02, so CO₂ (Stig 1's linear card, Stig 2) and SO₂ (Stig
+ * Every bond was drawn single until 2026-11-02, so CO₂ (part 1's linear card, part 2) and SO₂ (part
  * 1's bent card) showed as O–C–O and O–S–O in 2D and 3D. No screen passes a bond type, so the
  * converter must know them itself.
  */

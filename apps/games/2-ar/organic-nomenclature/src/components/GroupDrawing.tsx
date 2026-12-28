@@ -1,5 +1,5 @@
 /**
- * A small molecule written out with its bonds, for Stig 3's cards. A formula on one line
+ * A small molecule written out with its bonds, for part 3's cards. A formula on one line
  * (`CH₃CHO`) hides the very thing the card is about: which atoms hang together, and that
  * the oxygen of `–CHO` is on a double bond. Here the same molecule is drawn atom group by
  * atom group, its functional group in the teal of the name ending beside it.

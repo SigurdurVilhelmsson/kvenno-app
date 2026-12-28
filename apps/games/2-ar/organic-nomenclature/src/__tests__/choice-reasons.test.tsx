@@ -2,6 +2,9 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { ChoiceItem } from '../components/ChoiceLevel';
+import { Level1, LEVEL1_ITEMS } from '../components/Level1';
+import { Level3, LEVEL3_ITEMS } from '../components/Level3';
 import {
   advance,
   check,
@@ -13,18 +16,15 @@ import {
   throughLevel3Teaching,
   verdictText,
 } from './play';
-import type { ChoiceItem } from '../components/ChoiceLevel';
-import { Level1, LEVEL1_ITEMS } from '../components/Level1';
-import { Level3, LEVEL3_ITEMS } from '../components/Level3';
 
 /**
- * Stig 1 and Stig 3 are choices on the shared practice loop (`docs/game-ux-standard.md`): a
+ * Parts 1 and 3 are choices on the shared practice loop (`docs/game-ux-standard.md`): a
  * first wrong try is told what is wrong with the option picked, and not which option is
  * right; a right second try counts; a second wrong try prints the answer.
  *
  * So every option carries a reason of its own, and a wrong option's reason must not name the
  * right one. Both levels used to answer any wrong pick with the right answer and its
- * explanation, and Stig 1 kept a `Minnisblað` under its questions that held six of its ten
+ * explanation, and part 1 kept a `Minnisblað` under its questions that held six of its ten
  * answers. Queries are scoped to the rendered container (vitest `retry: 2`).
  */
 
@@ -32,8 +32,8 @@ clockPastGuards();
 afterEach(cleanup);
 
 const LEVELS: [name: string, items: readonly ChoiceItem[]][] = [
-  ['Stig 1', LEVEL1_ITEMS],
-  ['Stig 3', LEVEL3_ITEMS],
+  ['1. Forskeyti og viðskeyti', LEVEL1_ITEMS],
+  ['3. Fimm virknihópar', LEVEL3_ITEMS],
 ];
 
 /** Whether `text` holds `name` as a whole word: `metanól` does not hold `etanól`. */
@@ -80,7 +80,7 @@ describe.each(LEVELS)('%s: every option has its own reason', (_name, items) => {
   });
 });
 
-describe('Stig 1 on the practice loop', () => {
+describe('Part 1 on the practice loop', () => {
   function start() {
     const onComplete = vi.fn();
     const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
@@ -141,7 +141,7 @@ describe('Stig 1 on the practice loop', () => {
   });
 });
 
-describe('Stig 3 on the practice loop', () => {
+describe('Part 3 on the practice loop', () => {
   it('says what is wrong with each wrong option of the first question', () => {
     const first = LEVEL3_ITEMS[0];
     for (const wrong of first.options.filter((o) => !o.correct)) {

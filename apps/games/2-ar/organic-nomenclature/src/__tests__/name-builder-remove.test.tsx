@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { begin, builtName, check, clockPastGuards, place, verdictText } from './play';
 import { Level2 } from '../components/Level2';
+import { begin, builtName, check, clockPastGuards, place, verdictText } from './play';
 
 /**
- * Stig 2's name builder mirrors the shared DragDropBuilder's zones in its own `zoneState`,
+ * Part 2's name builder mirrors the shared DragDropBuilder's zones in its own `zoneState`,
  * which is what the "Nafnið sem þú byggir" preview and the grader both read. It used to
  * update that mirror only on a drop, so a part taken back out — dragged or tapped back to
  * the pool — stayed in the built name: returning `-en` from próp- + -en still showed and
@@ -30,7 +30,7 @@ function openNameBuilder() {
   return { ui, zone, pool, container };
 }
 
-describe('Stig 2 name builder: a part taken back out leaves the built name', () => {
+describe('Part 2 name builder: a part taken back out leaves the built name', () => {
   it('drops a suffix returned to the pool from the preview', () => {
     const { zone, pool, container } = openNameBuilder();
     place(container, 'próp-', 'zone-prefix');

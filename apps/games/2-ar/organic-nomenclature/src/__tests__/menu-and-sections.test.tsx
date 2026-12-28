@@ -10,7 +10,7 @@ import App from '../App';
  * Where the screen lands, and where focus goes, between the menu and a section.
  *
  * - A section opens at its top with its name focused, on a phone and on a laptop: the menu
- *   is taller than a laptop screen, and Stig 3 opened from the bottom of it used to keep the
+ *   is taller than a laptop screen, and part 3 opened from the bottom of it used to keep the
  *   menu's scroll and begin with its heading above the screen.
  * - Back on the menu, a level leads to the next level not yet done, and a practice comes
  *   back to its own card, where its result stands. The menu itself is never scrolled on a

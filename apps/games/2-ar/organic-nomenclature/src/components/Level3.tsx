@@ -6,7 +6,7 @@ import { ChoiceLevel, type ChoiceExtras, type ChoiceItem, type LevelProps } from
 import { GroupDrawing, type DrawnPart } from './GroupDrawing';
 
 /**
- * Stig 3: the five functional groups the course teaches (alkóhól, aldehýð, ketón,
+ * Part 3: the five functional groups the course teaches (alkóhól, aldehýð, ketón,
  * karboxýlsýra, ester), on two teaching pages and eleven questions on the shared practice
  * loop (docs/game-ux-standard.md). The level ends there, `N af 11 rétt`.
  *
@@ -16,7 +16,7 @@ import { GroupDrawing, type DrawnPart } from './GroupDrawing';
  * itself are `ChoiceLevel`'s.
  */
 
-export const LEVEL3_TITLE = 'Stig 3: Hagnýtar sameindir';
+export const LEVEL3_TITLE = '3. Fimm virknihópar';
 
 interface FunctionalGroup {
   nameIcelandic: string;
@@ -251,7 +251,7 @@ const challenges: Challenge[] = [
   {
     id: 10,
     type: 'structure',
-    // The number says which carbon carries the OH, as Stig 2 numbers double bonds and
+    // The number says which carbon carries the OH, as part 2 numbers double bonds and
     // branches. Without it the name fits CH₃CH(OH)CH₃ too, própan-2-ól (the book's kafli 20).
     question: 'Hvaða formúlu hefur própan-1-ól?',
     correctAnswer: 'CH₃CH₂CH₂OH',
@@ -478,7 +478,7 @@ const toItem = (challenge: Challenge): ChoiceItem => ({
   options: challenge.options.map((text) => {
     const correct = text === challenge.correctAnswer;
     const explanation = correct ? challenge.explanation : WRONG_OPTION_REASONS[text];
-    if (!explanation) throw new Error(`Stig 3, question ${challenge.id}: no reason for "${text}"`);
+    if (!explanation) throw new Error(`part 3, question ${challenge.id}: no reason for "${text}"`);
     return { text, correct, explanation: sentence(explanation) };
   }),
 });
@@ -589,7 +589,7 @@ const IsomerPage = (
 const TAUGHT_GROUPS = functionalGroups.filter((group) => !group.extra);
 const EXTRA_GROUPS = functionalGroups.filter((group) => group.extra);
 
-/** Taught before the eleven questions: the four groups of Stig 3's first page, then the ester. */
+/** Taught before the eleven questions: the four groups of part 3's first page, then the ester. */
 const PAGES = [
   {
     content: groupsPage(

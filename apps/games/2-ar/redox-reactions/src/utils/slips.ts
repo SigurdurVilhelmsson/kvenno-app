@@ -19,7 +19,7 @@ export function signed(value: number): string {
   return rounded > 0 ? `+${size}` : rounded < 0 ? `−${size}` : '0';
 }
 
-// --- Stig 1: oxidation numbers ---
+// --- part 1: oxidation numbers ---
 
 /** The sum of the formula's oxidation numbers with `value` for the element asked about. */
 export function sumWith(problem: OxidationProblem, value: number): number {
@@ -51,7 +51,7 @@ export function sumWorked(problem: OxidationProblem): string {
   return `${sumText(problem, problem.correctAnswer)} = ${signed(problem.charge)}`;
 }
 
-// --- Stig 2: what is oxidised, what is reduced ---
+// --- part 2: what is oxidised, what is reduced ---
 
 /**
  * What is oxidised and what is reduced, a sentence each, from the oxidation numbers in the
@@ -88,7 +88,7 @@ export function reactionReason(reaction: RedoxReaction, type: QuestionType): str
     : `${oxidation} Efnið sem oxast gefur hinu efninu rafeindir og er því afoxarinn: ${reaction.reducingAgent}.`;
 }
 
-// --- Stig 3: half-reactions ---
+// --- part 3: half-reactions ---
 
 const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { challenges } from '../data/level3';
 
 /**
- * Stig 3's data (`data/level3.ts`).
+ * Part 3's data (`data/level3.ts`).
  *
  * A wrong option's `explanation` is what a first wrong try is told
  * (docs/game-ux-standard.md): it says what is wrong with that option, and the answer is

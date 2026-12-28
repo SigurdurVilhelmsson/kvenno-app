@@ -25,7 +25,7 @@ import { answerText } from '../utils/gas-calculations';
  * - a right second try after it counts.
  *
  * Math.random is pinned to 0, so a round plays its level in the level's own order, and
- * Stig 1 opens on question 1: a breath at 37 °C.
+ * part 1 opens on question 1: a breath at 37 °C.
  */
 
 function settle(ms = 500) {
@@ -80,7 +80,7 @@ describe('a question that states its temperature in °C', () => {
     const { container } = render(<App />);
     const first = getQuestionsForLevel(1)[0];
     expect(first.given.T).toMatchObject({ value: 310, celsius: 37 });
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
 
     const text = container.textContent ?? '';
@@ -93,7 +93,7 @@ describe('a question that states its temperature in °C', () => {
     render(<App />);
     const level1 = getQuestionsForLevel(1);
     const first = level1[0];
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
 
     answer(typedSlip(celsiusSlip(first)!));
@@ -124,7 +124,7 @@ describe('a question that states its temperature in °C', () => {
 
   it('says only that the arithmetic is off where the wrong answer is not the slip', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
     expect(verdict()).toContain('Athugaðu útreikninga þína.');
@@ -134,10 +134,10 @@ describe('a question that states its temperature in °C', () => {
   it('names the slip in a two-state question too', () => {
     render(<App />);
     const level2 = getQuestionsForLevel(2);
-    // Stig 2's third question: a balloon heated from 27 °C to 177 °C.
+    // Part 2's third question: a balloon heated from 27 °C to 177 °C.
     const charles = level2[2];
     expect(charles.id).toBe(16);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 2: Sérstök tilvik/ }));
+    fireEvent.click(screen.getByRole('button', { name: /2\. Boyle, Charles og Gay-Lussac/ }));
     settle();
     answer('999999');
     next();
@@ -157,7 +157,7 @@ describe('a question that states its temperature in °C', () => {
   it('gives the answer with the slip in Keppnishamur, which has one try', () => {
     render(<App />);
     const first = getQuestionsForLevel(1)[0];
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     settle();
     answer(typedSlip(celsiusSlip(first)!));
     expect(verdict()).toContain(CELSIUS_SLIP);
@@ -171,7 +171,7 @@ describe('a question that states its temperature in kelvin', () => {
     const { container } = render(<App />);
     const level1 = getQuestionsForLevel(1);
     expect(level1[1].given.T).toEqual({ value: 288, unit: 'K' });
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
     next();

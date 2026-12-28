@@ -28,17 +28,14 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
-/** The years whose games carry the approved names. The other years follow, a pull request each. */
-const YEARS = ['1-ar'];
+/** Every year: the approved names cover all the games. */
+const YEARS = ['1-ar', '2-ar', '3-ar'];
 
 const gamesOf = (year: string) =>
   readdirSync(join(gamesRoot, year)).filter((name) =>
     existsSync(join(gamesRoot, year, name, 'src', 'App.tsx'))
   );
 const RENAMED = YEARS.flatMap((year) => gamesOf(year).map((name) => `${year}/${name}`));
-
-/** Games whose student text may still say `leikur`, until their own pull request. */
-const LEIKUR_OWED = ['2-ar/rafeindabygging'];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -71,16 +68,21 @@ describe('the words that went', () => {
     );
   });
 
+  it('says `í 3. hluta` to a student, not `part 3`, which is the code’s word', () => {
+    // A rename by script put `Part 3 sýnir …` in four sentences of Year 2 on the way.
+    const files = RENAMED.flatMap((game) => sourceFiles(join(gamesRoot, game, 'src')));
+    const inIcelandic =
+      /^(?!.*new Error).*[áéíóúýþæöð].*\b[Pp]arts? [1-4]\b|\b[Pp]arts? [1-4]\b.*[áéíóúýþæöð]/iu;
+    expect(files.flatMap((file) => hits(file, inIcelandic))).toEqual([]);
+  });
+
   it('calls a game a `viðfangsefni`, never a `leikur`', () => {
     const files = [
       ...['1-ar', '2-ar', '3-ar'].flatMap((year) =>
-        gamesOf(year)
-          .map((name) => `${year}/${name}`)
-          .filter((game) => !LEIKUR_OWED.includes(game))
-          .flatMap((game) => [
-            ...sourceFiles(join(gamesRoot, game, 'src')),
-            join(gamesRoot, game, 'index.html'),
-          ])
+        gamesOf(year).flatMap((name) => [
+          ...sourceFiles(join(gamesRoot, year, name, 'src')),
+          join(gamesRoot, year, name, 'index.html'),
+        ])
       ),
       ...sourceFiles(join(repoRoot, 'packages', 'shared', 'components')),
       ...sourceFiles(join(repoRoot, 'apps', 'landing', 'src', 'pages')),
@@ -89,6 +91,12 @@ describe('the words that went', () => {
     const leikur =
       /(^|[^\p{L}])leik(ur|i|s|inn|inum|sins|urinn|ir|ja|jum|irnir|ina|junum|janna)(?!\p{L})/iu;
     expect(files.flatMap((file) => hits(file, leikur))).toEqual([]);
+  });
+
+  it('calls a part a `hluti`, never an `áfangi`, which is a course at school', () => {
+    const files = RENAMED.flatMap((game) => sourceFiles(join(gamesRoot, game, 'src')));
+    const afangi = /(^|[^\p{L}])áfang(i|a|ar|ans|inn|anum|um|arnir|ana|anna|unum)(?!\p{L})/iu;
+    expect(files.flatMap((file) => hits(file, afangi))).toEqual([]);
   });
 });
 
@@ -111,6 +119,15 @@ describe.each(RENAMED)('the menu of %s', (game) => {
   beforeAll(async () => {
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
     window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
+    // pH Títrun's curve measures its own box, which jsdom has no observer for.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    );
     App = await load(game);
   }, 30_000);
   afterEach(() => {
@@ -120,7 +137,8 @@ describe.each(RENAMED)('the menu of %s', (game) => {
 
   it('numbers its parts from 1 down the menu, each in its number’s colour', () => {
     const cards = cardsOf(render(createElement(App)).container);
-    expect(cards.length).toBeGreaterThan(2);
+    // Jafnvægisstjóri has two, a demonstration and its practice mode, and no numbered part.
+    expect(cards.length).toBeGreaterThan(1);
     const numbered = cards.filter(({ title }) => /^\d/.test(title));
     expect(numbered.map(({ title }) => title.match(/^\d+\. (?=\p{L})/u)?.[0])).toEqual(
       numbered.map((_, i) => `${i + 1}. `)
@@ -131,19 +149,22 @@ describe.each(RENAMED)('the menu of %s', (game) => {
     // Every other card is one of the four kinds: amber, or dashed.
     for (const { title, colour, dashed } of cards) {
       if (/^\d/.test(title)) expect(dashed, title).toBe(false);
+      // Jafnvægisstjóri's practice mode is its one part, so there is nothing to number.
+      else if (title === 'Æfingahamur') expect(numbered).toEqual([]);
       else expect(colour === 'amber' || dashed, title).toBe(true);
     }
     expect(new Set(cards.map(({ title }) => title)).size).toBe(cards.length);
   });
 
-  it('opens each card on a screen with the card’s own name', () => {
+  it('opens each card on a screen with the card’s own name', async () => {
     const count = cardsOf(render(createElement(App)).container).length;
     cleanup();
     for (let i = 0; i < count; i++) {
       const { container } = render(createElement(App));
       const { card, title } = cardsOf(container)[i];
       fireEvent.click(card);
-      expect(container.querySelector('h1')?.textContent, title).toBe(title);
+      // Some games fade the menu out before the screen comes in.
+      await vi.waitFor(() => expect(container.querySelector('h1')?.textContent, title).toBe(title));
       cleanup();
       localStorage.clear();
     }

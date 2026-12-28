@@ -18,7 +18,7 @@ import { Sci } from './Sci';
  * it, which is small and is not zero. Eleven salts to pick from show a range
  * of many orders of magnitude hiding inside one word. A solubility is printed
  * to one figure, `um 1 × 10⁻⁵ M`: enough to compare salts by, and not the answer
- * to a problem Æfa asks a page later (it was, until 2026-12-27).
+ * to a problem part 2 asks a page later (it was, until 2026-12-27).
  *
  * **Adding one of its own ions makes it far less soluble still.**
  * `samjónahrif`. The slider is the phase's whole argument: drag it and AgCl's
@@ -47,7 +47,7 @@ const LOG_HI = Math.ceil(Math.max(...LOG_SOLUBILITIES));
 /** The powers of ten printed under the bars: every third one, from one end to the other. */
 const TICKS = Array.from({ length: (LOG_HI - LOG_LO) / 3 + 1 }, (_, i) => LOG_LO + 3 * i);
 
-/** One figure: enough to compare salts by, and never an answer to a problem in Æfa. */
+/** One figure: enough to compare salts by, and never an answer to a problem in part 2. */
 const about = (value: number) => `um ${formatScientific(value, 1)}`;
 
 /** How many times less dissolves, in words: the size of the change, not its digits. */
@@ -132,7 +132,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <SectionBar title="Kanna" onBack={onBack} />
+      <SectionBar title="Hve mikið leysist?" onBack={onBack} />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
         <h2 className="mb-4 text-xl font-bold text-warm-800 sm:text-2xl phone:mb-2 phone:text-base">
           Hvað þýðir „torleyst“?
@@ -306,7 +306,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                   <>
                     {' '}
                     Þetta heita <strong>samjónahrif</strong>, og skýringin kemur í{' '}
-                    <span className="whitespace-nowrap">2. Skilja</span>.
+                    <span className="whitespace-nowrap">1. hluta</span>.
                   </>
                 )}
               </p>

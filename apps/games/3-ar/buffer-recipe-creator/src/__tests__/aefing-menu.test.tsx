@@ -90,7 +90,7 @@ const PRACTICES = [
 ] as const;
 
 describe('the menu cards of the two practices', () => {
-  it('stand before Stig 1 and after Stig 3, marked as practices', () => {
+  it('stand before part 1 and after part 3, marked as practices', () => {
     const { container, card } = menu();
     expect(
       [...container.querySelectorAll('[data-level-card]')].map((el) =>
@@ -154,7 +154,7 @@ describe('the menu cards of the two practices', () => {
     const { ui, card, finish } = menu();
     expect(ui.queryByText(/stigum lokið/)).toBeNull();
     await finish('sort', 8);
-    expect(ui.getByText(/0 af 3 stigum lokið/)).toBeTruthy();
+    expect(ui.getByText(/0 af 3 hlutum lokið/)).toBeTruthy();
     fireEvent.click(ui.getByRole('button', { name: 'Endurstilla' }));
     fireEvent.click(ui.getByRole('button', { name: 'Já, endurstilla' }));
     expect(card('sort').textContent).not.toContain('✓');
@@ -174,7 +174,7 @@ describe('the menu cards of the two practices', () => {
     const { ui, card } = menu();
     for (const { id } of PRACTICES) expect(card(id).textContent).not.toContain('✓');
     expect(card('level2').textContent).toContain('✓ 12 af 15 rétt');
-    expect(ui.getByText(/2 af 3 stigum lokið/)).toBeTruthy();
+    expect(ui.getByText(/2 af 3 hlutum lokið/)).toBeTruthy();
   });
 
   it('keep the counts of the stig when a practice is saved', async () => {
@@ -191,6 +191,6 @@ describe('the menu cards of the two practices', () => {
     await finish('order', 9);
     expect(card('order').textContent).toContain('✓ 9 af 9 rétt');
     expect(card('level2').textContent).toContain('✓ 12 af 15 rétt');
-    expect(ui.getByText(/2 af 3 stigum lokið/)).toBeTruthy();
+    expect(ui.getByText(/2 af 3 hlutum lokið/)).toBeTruthy();
   });
 });

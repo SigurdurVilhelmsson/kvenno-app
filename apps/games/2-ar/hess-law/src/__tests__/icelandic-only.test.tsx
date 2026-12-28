@@ -35,8 +35,8 @@ describe('Lögmál Hess, Icelandic only', () => {
     expect(ui.queryByRole('combobox')).toBeNull();
     expect(ui.queryByRole('button', { name: /Tungumál|Language|Język/i })).toBeNull();
 
-    // Stig 3 was the one level that read its text through the switcher.
-    fireEvent.click(ui.getByRole('button', { name: /Stig 3: Útreikningar/ }));
+    // Part 3 was the one level that read its text through the switcher.
+    fireEvent.click(ui.getByRole('button', { name: /3\. ΔH úr myndunarvermi/ }));
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     expect(container.textContent).toContain('Brennsla metans');
     expect(container.textContent).toContain(

@@ -5686,7 +5686,7 @@ efni`, `tær lausn`, `leysist upp`); the glossary's `auðleystur` and `torleystu
       under the glass says only that a white solid forms and that it is called `botnfall`.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The last explanation says the glass could not be called** from the ones before it:
-      `Það þarf að prófa, eða kunna reglurnar sem koma í næsta áfanga.` It is there to make the
+      `Það þarf að prófa, eða kunna reglurnar sem koma í 1. hluta.` It is there to make the
       table in Skilja wanted.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The third glass, AgNO₃ + KCl, is not one of the seventeen pairs** of the bench, Æfa or
@@ -10155,7 +10155,8 @@ Mynstrið; in Útfellingarhvörf Kanna stands before Nærmynd.
 - [ ] **Sentences in Year 1 that named a section**, reworded with it: Einingagreining's
       `Næsta skref: Stuðlar í keðju.`, `Á þessar reglur reynir aftur í 3. hluta.`,
       `Hvað gerist í þessum hluta?` and `Af hverju þessi hluti?`; Lausnir's
-      `Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.`; Reynsluformúlur's
+      `Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.`; Útfellingarhvörf's
+      `Í 1. hluta finnur þú hvað ræður því.` and `reglurnar sem koma í 1. hluta`; Reynsluformúlur's
       `Eftir það er reiknað eins og í 2. hluta: mól, hlutfall, lágstafur.`
 - [ ] **Lines on the menu that would have repeated the new name**, reworded: Einingagreining's
       `Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum` and
@@ -10164,6 +10165,136 @@ Mynstrið; in Útfellingarhvörf Kanna stands before Nærmynd.
       `Fjögur skref, sýnd með einu efni: ryði.`; Takmarkandi hvarfefni's
       `Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.`; Útfellingarhvörf's
       `Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.`
+
+**Year 2**
+
+| Game                 | Was                                  | Is now                           |
+| -------------------- | ------------------------------------ | -------------------------------- |
+| Lögmál Hess          | Varmamælingar og tengjaorka          | Varmamælingar (before part 1)    |
+|                      |                                      | Tengjaorka (after part 3)        |
+|                      | Stig 1: Skilningur                   | 1. Formerki ΔH og reglurnar tvær |
+|                      | Stig 2: Þrautir                      | 2. Jöfnur lagðar saman           |
+|                      | Stig 3: Útreikningar                 | 3. ΔH úr myndunarvermi           |
+| Lífræn nafnagift     | Stig 1: Grunnreglur                  | 1. Forskeyti og viðskeyti        |
+|                      | Stig 2: Nefna sameindir              | 2. Alkanar, alkenar og alkýnar   |
+|                      | Stig 3: Hagnýtar sameindir           | 3. Fimm virknihópar              |
+| Hvarfhraði           | Stig 1: Hraðahugtök                  | 1. Áhrif á hvarfhraða            |
+|                      | Stig 2: Hraðalögmál                  | 2. Hraðalögmál                   |
+|                      | Stig 3: Hvarfgangur                  | 3. Hvarfgangur                   |
+| Rafeindabygging      | Stig 1: Skammtatölur                 | 1. Skammtatölur                  |
+|                      | Stig 2: Rafeindasmíð                 | 2. Rafeindaskipan                |
+|                      | Stig 3: Lotukerfi og rafeindir       | 3. Lotukerfi og rafeindir        |
+| Oxun og afoxun       | Stig 1: Oxunartölur                  | 1. Oxunartölur                   |
+|                      | Stig 2: Greina redox-hvörf           | 2. Greina redox-hvörf            |
+|                      | Stig 3: Stilla redox-jöfnur          | 3. Stilla redox-jöfnur           |
+| Lewis-formúlur       | Stig 1: Gildisrafeindir              | 1. Gildisrafeindir               |
+|                      | Stig 2: Teikna Lewis-formúlur        | 2. Teikna Lewis-formúlur         |
+|                      | Stig 3: Formleg hleðsla og vokmyndir | 3. Formleg hleðsla og vokmyndir  |
+| VSEPR-rúmfræði       | Stig 1: VSEPR-kenning                | 1. VSEPR-kenning                 |
+|                      | Stig 2: Spá fyrir um lögun           | 2. Spá fyrir um lögun            |
+|                      | Stig 3: Svigrúmablöndun og skautun   | 3. Svigrúmablöndun og skautun    |
+| Millisameindakraftar | Stig 1: Greina kraftana              | 1. Greina kraftana               |
+|                      | Stig 2: Raða eftir eiginleikum       | 2. Raða eftir eiginleikum        |
+|                      | Stig 3: Flókin greining              | 3. Skýra eiginleika efna         |
+
+The cards that moved: in Hvarfhraði Nærmynd and Heildað hraðalögmál og Arrhenius stand after part 2;
+in Oxun og afoxun Málmatilraunin stands before Kerspenna, which is Ítarefni; in Millisameindakraftar
+Hvar verkar vetnistengið? stands after part 1, and Nærmynd, Fasabreytingar og fasarit and Leysni
+after part 3. The menus say `N af 3 hlutum lokið`.
+
+- [ ] **Tengjaorka has six problems, four of them new.** The card it came from had three on bond
+      energy. One of them, H₂ + Cl₂, was already worked out on the teaching page, so the same reaction
+      with bromine stands in its place. The other new ones are ethene with hydrogen, methane with
+      iodine and ethene burnt, all from the book's exercises after chapter 7. The last carries this
+      line under its solution, since the estimate is far off there:
+      `Úr myndunarvermi fæst −1323 kJ. Tengin í CO₂ eru sterkari en meðalgildið fyrir C=O, svo matið víkur hér talsvert frá.`
+- [ ] **Its teaching page has a new box,** `Að telja tengin`:
+      `Hvert tengi er talið jafnoft og það kemur fyrir í jöfnunni, með stuðlunum: í 2NH₃ eru sex N–H-tengi. Tengi sem er bæði í hvarfefni og myndefni má sleppa.`
+- [ ] **What a wrong count is told there:** `Tvær HBr-sameindir myndast, svo tvö H–Br-tengi.`,
+      `Í etani er eintengi milli kolefnisatómanna. Það telst með tengjunum sem myndast þegar tvítengið er talið rofið.`,
+      `Tvö vetnisatóm bætast við, svo tvö C–H-tengi myndast.`,
+      `Þrjú af fjórum C–H-tengjum metans eru enn í CH₃I. Aðeins eitt rofnar.`,
+      `Í hverri CO₂-sameind eru tvö C=O-tengi, og sameindirnar eru tvær.` and
+      `Í hverri H₂O-sameind eru tvö O–H-tengi, og sameindirnar eru tvær.`
+- [ ] **A result from the old card** was out of ten and fits neither new card, so both say `Lokið`
+      until they are played.
+- [ ] **Lines on the menu,** reworded where they repeated the new name: Lögmál Hess's
+      `Reiknaðu varma úr hitabreytingu, með og án varmamælis.` and
+      `Mettu ΔH út frá tengjunum sem rofna og tengjunum sem myndast.`; Hvarfhraði's
+      `Styrkur, hitastig, hvatar og yfirborð` and `Sjáðu hvernig hver þáttur breytir hraðanum.`;
+      Millisameindakraftar's
+      `Skoðaðu sameind og veldu alla krafta sem verka á milli hennar og annarra eins.` and
+      `Berðu saman tvö efni og veldu rökin sem skýra muninn á þeim.`
+- [ ] **Sentences that named a section:** Lögmál Hess's
+      `Um hana er fyrsti hlutinn, Formerki ΔH og reglurnar tvær.`; Lewis-formúlur's
+      `Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.`,
+      `Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.` and
+      `Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`; VSEPR-rúmfræði's
+      `Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.`; Millisameindakraftar's
+      `Næst greinir þú hvaða kraftar verka í hverju efni.`; and on Rafeindabygging's card in the Year 1
+      list `Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir`.
+
+**Year 3**
+
+| Game                | Was                     | Is now                                       |
+| ------------------- | ----------------------- | -------------------------------------------- |
+| Gaslögmál           | Stig 1: Kjörgaslögmálið | 1. Kjörgaslögmálið                           |
+|                     | Stig 2: Sérstök tilvik  | 2. Boyle, Charles og Gay-Lussac              |
+|                     | Stig 3: Fleiri lögmál   | 3. Fleiri lögmál                             |
+|                     | Gasblöndur og efnahvörf | 4. Gasblöndur og efnahvörf                   |
+| Jafnvægisfastinn    | 2. Skilja               | 1. Stæðan fyrir K                            |
+|                     | 3. Æfa                  | 2. Kc, Kp og hvarfstuðullinn Q               |
+|                     | 4. Beita                | 3. Reikna með ICE-töflu                      |
+| Sýrufastinn         | 2. Skilja               | 1. Sýrufastajafnan                           |
+|                     | 3. Æfa                  | 2. pH veikrar sýru                           |
+|                     | 4. Beita                | 3. Ka, Kb og klofnunarhlutfall               |
+| Stuðpúðasmíði       | Stig 1: Hugmyndin       | 1. Hugmyndin                                 |
+|                     | Stig 2: Útreikningar    | 2. Henderson-Hasselbalch-jafnan              |
+|                     | Stig 3: Hönnun          | 3. Stuðpúði úr birgðalausnum                 |
+| pH Títrun           | Stig 1: Skilningur      | 1. Títrunarferlar og litvísar                |
+|                     | Stig 2: Framkvæmd       | 2. Títrun með litvísi                        |
+|                     | Stig 3: Útreikningar    | 3. Styrkur og pH í títrun                    |
+| Leysnijafnvægi      | 1. Kanna                | Hve mikið leysist? (Kanna, before Nærmynd)   |
+|                     | 2. Skilja               | 1. Frá Ksp til mólarleysni                   |
+|                     | 3. Æfa                  | 2. Reikna mólarleysni og Ksp                 |
+|                     | 4. Beita                | 3. Botnfall þegar lausnum er blandað         |
+| Varmafræði spámaður | Kanna                   | ΔG° og hitastig (Kanna, right before part 1) |
+|                     | Stig 1: Auðvelt         | 1. Reikna ΔG°                                |
+|                     | Stig 2: Miðlungs        | 2. Hvörf úr iðnaði og náttúru                |
+|                     | Stig 3: Erfitt          | 3. Hvað segir ΔG° okkur?                     |
+|                     | ΔG° og K                | 4. ΔG° og K                                  |
+
+Jafnvægisstjóri's menu is as it was. The other cards that moved: in Jafnvægisfastinn and Sýrufastinn
+Nærmynd stands after Kanna, since each gives the answer Kanna asks for; in Sýrufastinn
+Sýrur, basar og pH stands first; in Varmafræði spámaður Formerki ΔS stands before ΔG° og hitastig.
+Keppnishamur's buttons and its bar carry the parts' names, such as `Keppnishamur: Kjörgaslögmálið`.
+The menus say `N af 3 hlutum lokið`, and `N af 4` in Gaslögmál and Varmafræði spámaður, whose fourth
+part is counted too. The heading `Fjórir áfangar` is gone.
+
+- [ ] **Lines on the menu,** reworded where they repeated the new name: Gaslögmál's
+      `Tvær stærðir breytast, hinar eru fastar` and
+      `Þú velur fyrst lögmálið sem á við og reiknar svo.`; Jafnvægisfastinn's
+      `Hvernig hún er skrifuð, munurinn á Kc og Kp og á Q og K, tengd jafnvægi og ICE-taflan.` and
+      `Finndu hvar blandan endar, fyrst í styrk og svo í hlutþrýstingi.`; Sýrufastinn's
+      `ICE-taflan sett upp, og hvaðan nálgunin kemur.` and
+      `Blönduð dæmi. Í sumum þeirra bregst nálgunin.`; Stuðpúðasmíði's
+      `Fyrst hlutfallið, svo massinn` and `Rúmmál í stað massa`; pH Títrun's
+      `Stutt skýring og sjö spurningar` and `Níu reikningsdæmi`
+- [ ] **The same in the two games with most of them:** Leysnijafnvægi's
+      `Sölt sem kallast torleyst leysast samt svolítið. Sjáðu hvernig það minnkar þegar önnur jónin er í lausninni fyrir.`,
+      `Eitt salt með hlutfallinu 2:1, reiknað skref fyrir skref.`,
+      `Tíu dæmi. Önnur talan er gefin og þú reiknar hina.` and
+      `Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út.`; Varmafræði spámaður's
+      `Stilltu hitann með sleða og fylgstu með grafinu`,
+      `Finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið.` and
+      `Sami reikningur við ólíkan hita`
+- [ ] **Sentences that named a section:** Stuðpúðasmíði's `Í 2. hluta reiknar þú hlutfallið.`,
+      `Í 1. hluta fannst þú rétta blöndu með því að prófa.` and
+      `Í 2. hluta vigtaðir þú hrein efni.`; pH Títrun's
+      `Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun.`;
+      Sýrufastinn's `og um hann er fjallað í hlutum 1 til 3 á valmyndinni.`;
+      Leysnijafnvægi's `skýringin kemur í 1. hluta`; Varmafræði spámaður's
+      `ΔH° og ΔS° eins og í 2. hluta` and `reiknað í hlutum 1 til 3`
 
 ### C87. Lotubundnir eiginleikar, the first new game for EFNA3RL05 (2026-12-28)
 

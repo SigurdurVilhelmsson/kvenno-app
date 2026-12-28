@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { ActionButton, InfoBox, SectionBar, Segments } from '@shared/components';
 
 import { hybridOf, HYBRIDS } from '../data/hybrids';
+import { EXAMPLE_NONPOLAR, EXAMPLE_POLAR } from '../data/part3';
 import { ARROW_RULE, BOND_MOMENT, RULE } from '../data/skautun';
-import { EXAMPLE_NONPOLAR, EXAMPLE_POLAR } from '../data/stig3';
 import { ArrowLegend, SummedMolecule } from './DipoleViews';
 import { HybridPicture, OverlapPictures } from './HybridPicture';
 
@@ -25,7 +25,7 @@ interface OrbitalsPageProps {
 }
 
 /**
- * The page Stig 3 opens on, in the order its questions come: how the orbitals of an atom
+ * The page part 3 opens on, in the order its questions come: how the orbitals of an atom
  * blend, what σ and π bonds are, and how tengisvægi add up to a polar molecule or cancel.
  */
 export function OrbitalsPage({ title, onBack, onStart }: OrbitalsPageProps) {

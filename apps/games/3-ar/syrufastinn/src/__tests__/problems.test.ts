@@ -22,7 +22,7 @@ const statedPH = (p: { question: string }) =>
 
 describe('the practice set', () => {
   it('is entirely inside the 5 % rule', () => {
-    // Æfa teaches the method. Meeting the exception while still learning the
+    // Part 2 teaches the method. Meeting the exception while still learning the
     // method teaches neither.
     expect(PRACTICE_PROBLEMS.length).toBeGreaterThan(0);
     for (const p of PRACTICE_PROBLEMS) {
@@ -228,7 +228,7 @@ describe('the apply set', () => {
   });
 
   it('uses the dative of the acid it names, for every rule-breaking pair', () => {
-    // The generated half of Beita: one template, every acid over 5 %. HNO₂ and HF
+    // The generated half of part 3: one template, every acid over 5 %. HNO₂ and HF
     // decline differently from each other, so this catches a regression the four
     // hand-written problems above would not.
     for (const p of APPLY_PROBLEMS.filter((x) => x.id.startsWith('apply-break-'))) {
@@ -245,9 +245,9 @@ describe('the apply set', () => {
     }
   });
 
-  it('poses no solution twice, and not the one Skilja works through', () => {
-    // Beita asked Ka of 0,100 M ediksýra, which Kanna measures and Skilja solves, and its pH
-    // of the acid Æfa had just had at the same concentration.
+  it('poses no solution twice, and not the one part 1 works through', () => {
+    // Part 3 asked Ka of 0,100 M ediksýra, which Kanna measures and part 1 solves, and its pH
+    // of the acid part 2 had just had at the same concentration.
     const key = (id: string, c: number) => `${id} ${c}`;
     const practice = PRACTICE_PROBLEMS.map((p) => key(p.acid.id, p.concentration));
     const applied = APPLY_PROBLEMS.filter(

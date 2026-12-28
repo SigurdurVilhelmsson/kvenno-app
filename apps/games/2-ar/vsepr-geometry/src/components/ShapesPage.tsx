@@ -52,7 +52,7 @@ interface ShapesPageProps {
 }
 
 /**
- * The page Stig 1 opens on: what the theory says, what is counted, and the eight shapes to try,
+ * The page part 1 opens on: what the theory says, what is counted, and the eight shapes to try,
  * one at a time, each with the picture of its regions pushing each other into place.
  */
 export function ShapesPage({ title, onBack, onStart }: ShapesPageProps) {

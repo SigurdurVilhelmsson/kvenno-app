@@ -15,7 +15,7 @@
  *   line. "Reyna aftur" returns focus to the control.
  * - The page moves only when what opened is off the screen: a laptop with everything in
  *   view stays put, and only focus moves.
- * - A shape picked on Stig 1's opening page fills the one picture below the picker, and the page
+ * - A shape picked on part 1's opening page fills the one picture below the picker, and the page
  *   shows it.
  *
  * jsdom has no layout, so every box is stubbed. Queries are scoped to the rendered container
@@ -34,14 +34,14 @@ import { Level3 } from '../components/Level3';
 type Width = 'phone' | 'tablet' | 'desktop';
 let width: Width = 'phone';
 let clock = 1000;
-/** Where every box's top is, unless it is Stig 2's revealed molecule. -300 is scrolled past. */
+/** Where every box's top is, unless it is part 2's revealed molecule. -300 is scrolled past. */
 let boxTop = -300;
 const scrollBy = vi.fn();
 const scrollTo = vi.fn();
 /** A test's own boxes, by element. The rest follow `topOf` and are 100 px high. */
 let boxOf: ((el: Element) => { top: number; bottom: number } | undefined) | undefined;
 
-/** Every box's top is `boxTop`, except Stig 2's revealed molecule, 200 px above it. */
+/** Every box's top is `boxTop`, except part 2's revealed molecule, 200 px above it. */
 function topOf(el: Element): number {
   return el.hasAttribute('data-revealed') ? boxTop - 200 : boxTop;
 }
@@ -115,9 +115,9 @@ describe('the menu', () => {
     expect(scrollTo).not.toHaveBeenCalled();
 
     for (const title of [
-      'Stig 1: VSEPR-kenning',
-      'Stig 2: Spá fyrir um lögun',
-      'Stig 3: Svigrúmablöndun og skautun',
+      '1. VSEPR-kenning',
+      '2. Spá fyrir um lögun',
+      '3. Svigrúmablöndun og skautun',
     ]) {
       scrollTo.mockClear();
       fireEvent.click(view.getByRole('button', { name: new RegExp(title) }));
@@ -144,7 +144,7 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3: Svigrúmablöndun og skautun/ }));
+    fireEvent.click(view.getByRole('button', { name: /3\. Svigrúmablöndun og skautun/ }));
     fireEvent.click(view.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');
   });
@@ -154,14 +154,14 @@ describe('the menu', () => {
       // The menu is longer than a laptop screen, and the level would open at its offset.
       width = at;
       const { container } = render(<App />);
-      fireEvent.click(within(container).getByRole('button', { name: /Stig 3: Svigrúmablöndun/ }));
+      fireEvent.click(within(container).getByRole('button', { name: /3\. Svigrúmablöndun/ }));
       expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-      expect(focused()?.textContent).toBe('Stig 3: Svigrúmablöndun og skautun');
+      expect(focused()?.textContent).toBe('3. Svigrúmablöndun og skautun');
     });
   }
 });
 
-describe('Stig 1, explore', () => {
+describe('Part 1, explore', () => {
   const start = () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     return { container, view: within(container) };
@@ -208,7 +208,7 @@ describe('Stig 1, explore', () => {
   });
 });
 
-describe('Stig 1, questions', () => {
+describe('Part 1, questions', () => {
   function toQuiz() {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     const view = within(container);
@@ -222,7 +222,7 @@ describe('Stig 1, questions', () => {
     toQuiz();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: VSEPR-kenning');
+    expect(focused()?.textContent).toBe('1. VSEPR-kenning');
   });
 
   it('after Athuga focuses the verdict, and drops a Næsta press within 400 ms', () => {
@@ -309,7 +309,7 @@ describe('Stig 1, questions', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Spá fyrir um lögun', () => {
   function start() {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const view = within(container);
@@ -455,7 +455,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Svigrúmablöndun og skautun', () => {
   /** The level past its teaching page, on the first question. */
   function start(onComplete = vi.fn()) {
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
@@ -469,7 +469,7 @@ describe('Stig 3', () => {
     scrollTo.mockClear();
     fireEvent.click(within(container).getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Stig 3: Svigrúmablöndun og skautun');
+    expect(focused()?.textContent).toBe('3. Svigrúmablöndun og skautun');
     expect(position(container)).toBe('1 af 16');
   });
 
@@ -509,6 +509,6 @@ describe('Stig 3', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 3: Svigrúmablöndun og skautun');
+    expect(focused()?.textContent).toBe('3. Svigrúmablöndun og skautun');
   });
 });

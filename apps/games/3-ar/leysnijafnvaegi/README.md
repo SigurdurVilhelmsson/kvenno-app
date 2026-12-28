@@ -1,13 +1,13 @@
 # Leysnijafnvægi
 
-**Status: complete and registered.** An opening search, four phases and a Nærmynd, 197 tests of its
+**Status: complete and registered.** An opening search, a page to try salts on, a Nærmynd and three parts, 197 tests of its
 own, in `build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun
 and before Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on
 2026-12-22). On the one interface for games since 2026-12-22: see _On the shared design_ below.
 
 The 25th game, and the **last of Phase 5's four confirmed curriculum gaps**. Ka/Kb closed with
 Sýrufastinn, empirical formula with Reynsluformúlur, electrolytes and precipitation with
-Útfellingarhvörf and Lausnir's Stig 0. This is the quantitative half of that last one.
+Útfellingarhvörf and Lausnir's Rafkleyfi. This is the quantitative half of that last one.
 
 ## The arc it closes
 
@@ -151,9 +151,9 @@ src/__tests__/                 197 tests — ksp.test.ts, answers.test.tsx, both
 
 ## On a phone
 
-Æfa's answers are typed as a number and a power of ten, and every one has a **negative** power.
+Part 2's answers are typed as a number and a power of ten, and every one has a **negative** power.
 Both fields raise the decimal keypad, and on an iPhone that keypad has no minus key — so until
-2026-09-23 a student on an iPhone could not enter a single Æfa answer. `ScientificInput` adds a
+2026-09-23 a student on an iPhone could not enter a single part 2 answer. `ScientificInput` adds a
 `±` key beside the power on touch screens only, the same control and label as
 `3-ar/jafnvaegisfasti`'s; `phone-play.test.tsx` plays an answer through it. The rest of the phone
 pass was layout: scientific numbers are held on one line (`Sci`), so `1,8 × 10⁻¹⁰` never breaks
@@ -164,15 +164,15 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `revealSpan`,
 `useRevealAfterCommit`, `useArmedAfter`); the game's own `src/utils/reveal.ts` is gone.
 
 - Every screen opens at its top with its name focused, at any width, and back on the menu the next
-  phase not yet done is on screen and focused. On a phone the menu shows all four phases first,
+  phase not yet done is on screen and focused. On a phone the menu shows its cards first,
   with the overview paragraph after them; in landscape they are 2 × 2.
 - Kanna: the salts are a grid of four on a phone (three below 360 px, six on its side). Picking
   one brings its card on screen with the list and moves focus to the card. Letting go of the
   slider — its `change`, never while the finger is still dragging — brings in the bars through
   `Áfram`, on a laptop too, since the first move is what brings that button. On its side, the salt
   card and the slider sit side by side.
-- Skilja: each `Áfram` focuses the new rung and, on a phone, brings it in down to the button.
-- Æfa and Beita are laid out by the shared `PracticeFrame`: after `Athuga`, focus goes to the
+- Part 1: each `Áfram` focuses the new rung and, on a phone, brings it in down to the button.
+- Parts 2 and 3 are laid out by the shared `PracticeFrame`: after `Athuga`, focus goes to the
   verdict (a group labelled `Niðurstaða`), and as much as fits of problem → answer → verdict →
   `Næsta` is brought in. `Næsta` and `Reyna aftur` ignore a press within 400 ms of appearing, and
   `Athuga` one within 400 ms of `Reyna aftur`, so a double tap can neither skip the verdict nor
@@ -183,21 +183,22 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `revealSpan`,
 ## On the shared design (2026-12-22)
 
 The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
-`packages/shared/i18n/__tests__/ux-standard.test.ts`. The section names are its own (Siggi's
-November ruling); the buttons, the bar and the result are the shared ones.
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The parts are named for what they teach
+since 2026-12-28 (`1. Frá Ksp til mólarleysni`, `2. Reikna mólarleysni og Ksp`, `3. Botnfall þegar
+lausnum er blandað`), and the card this file calls Kanna is `Hve mikið leysist?`; the buttons, the bar and the result are the shared ones.
 
 - **The site header is on the menu only.** Every section opens with `SectionBar`: `← Til baka`,
-  the section's name and, in Skilja, Æfa, Beita and Nærmynd, where the student is (`3/10`). The
+  the section's name and, in part 1, part 2, part 3 and Nærmynd, where the student is (`3/10`). The
   game's own `BackButton` is gone.
 - **Kanna** says `Dragðu sleðann til að halda áfram.` in a status line until the slider has moved, and then
-  shows `Áfram`, which opens Skilja. **Skilja**'s rungs end in `Áfram` and the last in `Byrja`,
-  which opens Æfa; the note on samjónahrif opens with the last rung.
-- **Æfa** is one run of ten on `usePracticeRun` and `PracticeActions`, ending in `ResultScreen`
+  shows `Áfram`, which opens part 1. **Part 1**'s rungs end in `Áfram` and the last in `Byrja`,
+  which opens part 2; the note on samjónahrif opens with the last rung.
+- **Part 2** is one run of ten on `usePracticeRun` and `PracticeActions`, ending in `ResultScreen`
   (`N af 10 rétt`). A wrong first answer gets its reason without the answer (the two slips of
   decision 120, or which half of the entry is off) and `Reyna aftur` with the entry kept; a right
   second try counts; a second wrong one prints `Rétt svar: …`. The note on the ratio comes only
   with the answer. An empty or unreadable entry is asked again and uses no try.
-- **Beita** counts its six mixing problems (`N af 6 rétt`). The two orders of precipitation
+- **Part 3** counts its six mixing problems (`N af 6 rétt`). The two orders of precipitation
   are Ítarefni (Siggi's rulings, 2026-12-23: hlutfelling with the Mohr titration goes beyond
   EFNA3JL05, and marked items come last and are not counted). The phase runs on the shared
   `useRunWithExtras`: six problems, the result, and on it `Opna ítarefni`, which poses the Mohr
@@ -215,12 +216,12 @@ November ruling); the buttons, the bar and the result are the shared ones.
   or a threshold. The reminder to dilute stands beside the options, outside the problem's box: the
   phone checks read the problem before and after a double tap, and a line that goes at `Athuga`
   looked to them like a new problem.
-- **The menu** shows each counted section's best count and `Lokið` for Kanna and Skilja. Progress
-  saved before the counts shows `Lokið` for Æfa and Beita too.
+- **The menu** shows each counted section's best count and `Lokið` for Kanna and part 1. Progress
+  saved before the counts shows `Lokið` for parts 2 and 3 too.
 - **Green and red are the verdict's.** Nærmynd's chips, buttons and panels are neutral and the mark
   for Q past Ksp is amber. The particles keep their colours (chloride green, Ag₂CrO₄ brick red).
 
-**Where the guards live now.** `second-try.test.tsx` holds that no first wrong verdict in Æfa or on
+**Where the guards live now.** `second-try.test.tsx` holds that no first wrong verdict in part 2 or on
 the order of three contains the answer (it failed 6 of 15 with the one-try rule and the withheld
 answer taken out), the second tries, and the counts. `screens.test.tsx` keeps the checks it had
 (empty bars, the two books, the empty-field example, the slips of decision 120) and plays them
@@ -232,23 +233,23 @@ They are replaced by any-width ones, since the shared frame reveals at every wid
 opens at its top. The two-column laptop layout is not rendered in these tests (`useIsWide` is
 false in jsdom); its fit was measured in a browser, below. The recorded phone paths are in
 `e2e/mobile-game-screens.ts`: 38 of them, six with a play loop, and the order of three, the
-tallest item, has a loop of its own. Beita's result with its offer and the first Ítarefni item
+tallest item, has a loop of its own. Part 3's result with its offer and the first Ítarefni item
 have paths of their own since 2026-12-24.
 
-**Measured, in the local font and CI's wider one:** at 360 × 640 and 390 × 664 every Æfa problem
-and Beita item shows its prompt through `Athuga` on arrival, and every verdict with its buttons.
+**Measured, in the local font and CI's wider one:** at 360 × 640 and 390 × 664 every part 2 problem
+and part 3 item shows its prompt through `Athuga` on arrival, and every verdict with its buttons.
 At 375 × 548 the Mohr pair's verdict leaves `Næsta` about 24 px under the screen. At 1366 × 768
-Æfa and Beita show the verdict and `Næsta` without scrolling; the working under the Mohr pair's
+parts 2 and 3 show the verdict and `Næsta` without scrolling; the working under the Mohr pair's
 verdict runs 80 to 100 px under the window, which the frame leaves to a scroll. Measured again
 on 2026-12-24 with the heading `Hlutfelling` over the two orders (24 px): the same at every size,
-the 24 px at 375 × 548 included. Beita's result with its offer is whole at 360 × 640, 390 × 664,
+the 24 px at 375 × 548 included. Part 3's result with its offer is whole at 360 × 640, 390 × 664,
 375 × 548 and 1366 × 657; sideways at 740 × 340 `Opna ítarefni` is 17 px under the fold.
 
 ## Hvenær myndast botnfall?: the search before the law (2026-12-25)
 
 The first card on the menu (`data-phase-card="botnfall"`, eyebrow `Æfing`). Every other page of the
 game starts from Ksp = [Ag⁺][Cl⁻]; this one lets the student find that it is a **product**, and then
-how large it is. It is Explore: nothing is graded or counted, it is none of the four phases, and it
+how large it is. It is Explore: nothing is graded or counted, it is none of the three parts, and it
 ends `Lokið` and goes on to Kanna. Five pages:
 
 1. **A prediction.** Two clear solutions, one with Ag⁺ and one with Cl⁻, and a salt the first-year
@@ -277,7 +278,7 @@ where one ion is scarce. Tests: `botnfall.test.ts`, `botnfall-screen.test.tsx`,
 
 ## Nærmynd: the ions behind Ksp (2026-11-15)
 
-A menu card above the four phases, graded by nothing and never marked done, following the
+A menu card after Kanna, before the three parts, graded by nothing and never marked done, following the
 particle-view template (`docs/particle-view-template.md`). Four scenes, all on silver salts:
 
 1. **Mettuð lausn:** AgCl on the bottom of a glass, a few ions in solution, drifting. The text gives
@@ -319,7 +320,7 @@ it.
 
 ## Fixed 2026-11-14: verdicts that flipped in the Icelandic book
 
-From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`). Beita shows Brown's Ksp
+From the Year-3 development plan (`/mnt/project-files/3-ar-throun/`). Part 3 shows Brown's Ksp
 beside each mixing problem, so a student working on screen was never graded wrongly; one who
 checked the constant in the school's own appendix (`m68868`) got the opposite verdict on three of
 the six. The two BaSO₄ problems precipitated by Brown (1,1 × 10⁻¹⁰) and not by the Icelandic book
@@ -331,7 +332,7 @@ it, at least 10 % from the line in both books. The Mohr context gave both factor
 
 ## Fixed 2026-10-23, mobile-pass decisions 120 and 121
 
-- **Æfa names the two slips this topic is known for** (decision 120 (b)). For a 1:2 or 2:1 salt,
+- **Part 2 names the two slips this topic is known for** (decision 120 (b)). For a 1:2 or 2:1 salt,
   a molar solubility within 2 % of √Ksp is told it took the square root, which holds only for
   1:1, and one within 2 % of ∛Ksp that the 4 in Ksp = 4s³ was forgotten. Since 2026-12-22 the
   line is the reason in the shared `FeedbackPanel` under `Rangt`, on the first wrong try and the
@@ -354,16 +355,16 @@ grains and a white layer, so the two kinds still differ in greyscale. The scales
 The five questions of `docs/game-ux-standard.md`, asked of every screen, with two fresh readers who saw
 only pictures. The new wording is in `docs/REVIEW-QUEUE.md` C84.
 
-- **All ten of Æfa's answers stood in Kanna,** which listed every salt with its Ksp and its solubility to three
-  figures. Skilja works Ag₂CrO₄ out too, and Nærmynd and the opening search give AgCl's.
+- **All ten of part 2's answers stood in Kanna,** which listed every salt with its Ksp and its solubility to three
+  figures. Part 1 works Ag₂CrO₄ out too, and Nærmynd and the opening search give AgCl's.
   Kanna now lists the eleven salts it has something to say about and prints solubility to one figure
-  (`um 1 × 10⁻⁵ M`), and Æfa poses salts and directions no page before it answers. CuCO₃ and NiCO₃ joined
+  (`um 1 × 10⁻⁵ M`), and part 2 poses salts and directions no page before it answers. CuCO₃ and NiCO₃ joined
   the pool for that, with both books' constants. `answers.test.tsx` holds it.
 - **A two-figure answer is right.** Some answers rounded to two figures lie outside 2 % of the exact number, so
   a student who rounded as asked could be marked wrong. `gradeAnswer` takes either, and so does the
   check for the two known slips.
 - **Every verdict has its working,** under `Útreikningur`, and each printed line follows on a calculator from
-  the line above. Æfa gave only the formula, and Beita printed
+  the line above. Part 2 gave only the formula, and part 3 printed
   Q without saying how it came about.
 - **Pictures agree with the numbers beside them.** The mixing scene draws seven of each ion whatever the
   strength, so what comes down is a share that can be counted; it drew ten of each where some came down
@@ -374,7 +375,7 @@ only pictures. The new wording is in `docs/REVIEW-QUEUE.md` C84.
   steps are; Hlutfelling says what the word means before it asks for an order; the menu's formulas say what
   their letters are.
 
-Left as they were: the names of the phases, Nærmynd's colours, Beita's question of which way round Q and
+Left as they were: Nærmynd's colours, part 3's question of which way round Q and
 Ksp stand, and the reminder to dilute.
 
 ## Open

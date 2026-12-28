@@ -100,7 +100,7 @@ describe('the salt notes say what the constants say', () => {
   });
 });
 
-describe('Skilja points at a node that exists', () => {
+describe('Part 1 points at a node that exists', () => {
   it('names the Le Chatelier node by its label in the Y3 chain', () => {
     const src = join(__dirname, '..');
     const app = readFileSync(join(src, 'App.tsx'), 'utf8');

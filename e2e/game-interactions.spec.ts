@@ -82,7 +82,7 @@ test.describe('Game interaction tests', () => {
         await page.setViewportSize(size);
         await page.goto('/efnafraedi/3-ar/games/thermodynamics-predictor.html');
         await page
-          .getByRole('button', { name: /Stig 1: Auðvelt/ })
+          .getByRole('button', { name: /1\. Reikna ΔG°/ })
           .first()
           .click();
 

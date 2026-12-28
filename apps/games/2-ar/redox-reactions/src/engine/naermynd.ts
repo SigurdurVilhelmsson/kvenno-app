@@ -3,7 +3,7 @@
  *
  * Built on the particle-view template (docs/particle-view-template.md). Every number
  * here comes from data the game already uses: the half-reactions and multipliers from
- * Stig 3's first problem (`problems[0]`, Zn + Cu²⁺), and E° from the book's table
+ * part 3's first problem (`problems[0]`, Zn + Cu²⁺), and E° from the book's table
  * (`@shared/data/electrode-potentials`). Nothing is random; the view draws what these
  * functions say.
  *

@@ -1,10 +1,10 @@
 /**
- * The answer to one step of a Stig 3 problem, in words, and nothing about the other steps.
+ * The answer to one step of a part 3 problem, in words, and nothing about the other steps.
  *
  * It is said in two places: under a second wrong try, and by `Sýna svarið` before a try is made.
  * Until 2026-12-26 the button opened one hint for the whole problem, so a student who opened it on
  * step 2 had read the answers of steps 3 and 4, and those still counted (Siggi, decision card:
- * "Oxun og afoxun Stig 3 shows one step's answer at a time").
+ * "Oxun og afoxun part 3 shows one step's answer at a time").
  */
 import type { HalfReaction, HalfReactionStep, RedoxProblem } from '../data/half-reactions';
 

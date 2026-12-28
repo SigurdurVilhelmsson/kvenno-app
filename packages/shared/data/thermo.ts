@@ -68,6 +68,7 @@ export const FORMATION_ENTHALPY: Record<string, number> = {
 
   'Al₂O₃(s)': -1676,
   'Br₂(g)': 30.91,
+  'C₂H₄(g)': 52.4,
   'C₂H₅OH(l)': -277.6,
   'C₂H₆(g)': -84.0,
   'CaCO₃(s)': -1220.0,

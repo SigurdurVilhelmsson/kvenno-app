@@ -2,12 +2,12 @@
 import { fireEvent, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { configPuzzles } from '../data/electron-configs';
 import { clockPastNextGuard } from './next-guard-clock';
 import { startLevel2 } from './playthrough';
-import { configPuzzles } from '../data/electron-configs';
 
 /**
- * What Stig 2 tells a student after they submit, beyond right or wrong.
+ * What part 2 tells a student after they submit, beyond right or wrong.
  *
  * - The electron-count hint read the grader's normalised copy of the answer,
  *   which has its spaces stripped, so `1s2 2s2` for hydrogen arrived as `1s22s2`

@@ -14,7 +14,7 @@ import { Level3 } from '../components/Level3';
 afterEach(cleanup);
 
 describe('hess-law hint focus', () => {
-  it('Stig 1: opening the hint focuses the hint, not <body>', async () => {
+  it('part 1: opening the hint focuses the hint, not <body>', async () => {
     render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     const button = screen.getByRole('button', { name: 'Vísbending' });
@@ -25,7 +25,7 @@ describe('hess-law hint focus', () => {
     expect(document.activeElement?.tagName).not.toBe('BUTTON');
   });
 
-  it('Stig 2: opening the hint focuses the hint, not <body>', async () => {
+  it('part 2: opening the hint focuses the hint, not <body>', async () => {
     render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const button = screen.getByRole('button', { name: 'Vísbending' });
     button.focus();
@@ -35,7 +35,7 @@ describe('hess-law hint focus', () => {
     expect(document.activeElement?.tagName).not.toBe('BUTTON');
   });
 
-  it('Stig 3: opening the hint focuses the hint, not <body>', async () => {
+  it('part 3: opening the hint focuses the hint, not <body>', async () => {
     render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     const button = screen.getByRole('button', { name: 'Vísbending' });

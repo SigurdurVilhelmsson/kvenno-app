@@ -11,7 +11,7 @@
  * - On a phone, a commit brings in as much as fits through the next button.
  * - Focus never falls to `<body>`: after a check it goes to the verdict,
  *   never to the next button; after "Reyna aftur", back to the control; after
- *   a problem change, to the new problem; after a Skilja step, to the new
+ *   a problem change, to the new problem; after a part 1 step, to the new
  *   step; on a new screen, to its heading; back on the menu, to the next
  *   section not yet done. Where the next thing is a number to type and the
  *   step before it was right, a phone focuses the field.
@@ -28,6 +28,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
+import App from '../App';
+import { AefaScreen } from '../components/AefaScreen';
+import { BeitaScreen } from '../components/BeitaScreen';
+import { KannaMixtures } from '../components/KannaMixtures';
+import { SkiljaScreen } from '../components/SkiljaScreen';
+import { BEITA_PROBLEMS, DIRECTION_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 import {
   BACKWARD,
   choose,
@@ -39,12 +45,6 @@ import {
   RULE_NO,
   typeScientific,
 } from './play';
-import App from '../App';
-import { AefaScreen } from '../components/AefaScreen';
-import { BeitaScreen } from '../components/BeitaScreen';
-import { KannaMixtures } from '../components/KannaMixtures';
-import { SkiljaScreen } from '../components/SkiljaScreen';
-import { BEITA_PROBLEMS, DIRECTION_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 
 let top = 100;
 let phone = true;
@@ -121,7 +121,7 @@ const panel = () => document.querySelector('.feedback-panel');
 const at = (n: number) => screen.getByLabelText(new RegExp(`^${n} af `));
 
 describe('the menu', () => {
-  it('opens a section at its heading, goes on from Kanna to Skilja, and comes back to the next section not yet done', () => {
+  it('opens a section at its heading, goes on from Kanna to part 1, and comes back to the next section not yet done', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Kanna/ }));
     expect(focused()?.tagName).toBe('H1');
@@ -133,7 +133,7 @@ describe('the menu', () => {
     later();
     fireEvent.click(button('Áfram'));
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Skilja');
+    expect(focused()?.textContent).toBe('1. Stæðan fyrir K');
 
     fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-phase-card')).toBe('skilja');
@@ -169,7 +169,7 @@ describe('Kanna, the last page', () => {
   });
 });
 
-describe('Skilja', () => {
+describe('1. Stæðan fyrir K', () => {
   it('moves focus to each new step, and a double press moves on only once', () => {
     render(<SkiljaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     later();
@@ -199,7 +199,7 @@ describe('Skilja', () => {
   });
 });
 
-describe('Æfa', () => {
+describe('2. Kc, Kp og hvarfstuðullinn Q', () => {
   const open = (task?: string) => {
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     if (task) fireEvent.click(button(task));
@@ -389,7 +389,7 @@ describe('Æfa', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Reikna með ICE-töflu', () => {
   const first = BEITA_PROBLEMS[0];
   /** The direction chosen and checked: the step where x is typed. */
   const toExtent = (way = FORWARD) => {
@@ -487,7 +487,7 @@ describe('Beita', () => {
     });
     expect(onComplete).toHaveBeenCalledWith(BEITA_PROBLEMS.length, BEITA_PROBLEMS.length);
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Beita');
+    expect(focused()?.textContent).toBe('3. Reikna með ICE-töflu');
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
   });
 });

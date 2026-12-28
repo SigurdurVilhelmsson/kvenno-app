@@ -6,7 +6,7 @@ import { StatePathComparison } from '../components/StatePathComparison';
 import { STATE_PATHS } from '../data/state-paths';
 
 /**
- * The panel under every item of Stig 1. Its routes were names alone (`Bein leið`, `Gegnum CO`,
+ * The panel under every item of part 1. Its routes were names alone (`Bein leið`, `Gegnum CO`,
  * `Gegnum H₂O(g)`, `Gegnum atóm`) beside a graph, with a switch that moved two of its lines by
  * three units. Siggi, 2026-12-26: "What does "gegnum CO" mean? There are no indicators or
  * stepwise equations shown."
@@ -45,7 +45,7 @@ describe('the panel of two routes', () => {
     expect(route('stepwise').textContent).toContain('Fyrst myndast vatnsgufa, H₂O(g).');
   });
 
-  it('writes ammonia’s three halves as Stig 1’s tool does, and not as 3/2', () => {
+  it('writes ammonia’s three halves as part 1’s tool does, and not as 3/2', () => {
     const { container, rows } = open('NH₃');
     expect(rows('stepwise')).toEqual([
       'Skref 1½N₂(g) + ³⁄₂H₂(g) → N(g) + 3H(g)ΔH₁ = +1126,6 kJ',

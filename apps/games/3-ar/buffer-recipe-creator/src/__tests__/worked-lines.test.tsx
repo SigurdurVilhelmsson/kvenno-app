@@ -2,9 +2,9 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
 import { clockPastNextGuard } from './next-guard-clock';
 import { onward, openLevel2, openLevel3, playLevel2, playLevel3 } from './play';
-import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
 
 /**
  * `Útreikningur`, line by line on a calculator.
@@ -72,24 +72,24 @@ function check(worked: string[], where: string) {
 }
 
 describe('the worked answers', () => {
-  it('hold on a calculator in every puzzle of Stig 2', () => {
+  it('hold on a calculator in every puzzle of part 2', () => {
     openLevel2();
     for (const puzzle of LEVEL2_PUZZLES) {
       playLevel2(puzzle);
       const worked = lines();
       expect(worked).toHaveLength(7);
-      check(worked, `Stig 2, puzzle ${puzzle.id}`);
+      check(worked, `part 2, puzzle ${puzzle.id}`);
       onward();
     }
   });
 
-  it('hold on a calculator in every puzzle of Stig 3', () => {
+  it('hold on a calculator in every puzzle of part 3', () => {
     openLevel3();
     for (const puzzle of LEVEL3_PUZZLES) {
       playLevel3(puzzle);
       const worked = lines();
       expect(worked).toHaveLength(7);
-      check(worked, `Stig 3, puzzle ${puzzle.id}`);
+      check(worked, `part 3, puzzle ${puzzle.id}`);
       onward();
     }
   });

@@ -4,9 +4,9 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Year-2 audit, 2026-11-15: Stig 3 asked for the formula of "PRÓPANÓL" with CH₃CH₂CH₂OH as the
+ * Year-2 audit, 2026-11-15: part 3 asked for the formula of "PRÓPANÓL" with CH₃CH₂CH₂OH as the
  * answer, though the name fits the alcohol with its OH on carbon 2 too. The book writes the
- * locant (kafli 20), and so does Stig 2 for double bonds and branches. Since 2026-12-23 the
+ * locant (kafli 20), and so does part 2 for double bonds and branches. Since 2026-12-23 the
  * number stands before the ending, `própan-1-ól` (Siggi's ruling: IUPAC's numbering, as the
  * class's booklet writes it).
  */

@@ -2,7 +2,7 @@
  * Where the screen lands, and where focus goes, after the student acts.
  *
  * Every scroll goes through `@shared/utils`, and since the game moved onto the
- * shared design (`docs/game-ux-standard.md`) Æfa and Beita are laid out by
+ * shared design (`docs/game-ux-standard.md`) parts 2 and 3 are laid out by
  * `PracticeFrame`. These tests hold the game to:
  *
  * - A section opens at the top of the page at every width, with its name
@@ -10,11 +10,11 @@
  *   fits, and a new problem whose top has scrolled away comes back, also at
  *   every width.
  * - On a phone only: a picked salt comes on screen with the list; letting go
- *   of the slider brings in the bars through "Áfram"; a new Skilja rung comes
+ *   of the slider brings in the bars through "Áfram"; a new part 1 rung comes
  *   in down to its button.
  * - Focus never falls to `<body>`: after a check it goes to the verdict group,
  *   never to the next button; after "Reyna aftur", to the control; after a
- *   problem change, to the new problem; after a Skilja step, to the new rung;
+ *   problem change, to the new problem; after a part 1 step, to the new rung;
  *   back on the menu, to the next phase not yet done.
  * - "Næsta" ignores a press within 400 ms of appearing, so a double tap on
  *   "Athuga" cannot skip the verdict, and "Athuga" ignores one within 400 ms
@@ -121,7 +121,7 @@ function expectVerdictFocused() {
   expect(group?.querySelector('button[class*="kvenno-orange"]')).toBeNull();
 }
 
-describe('Æfa', () => {
+describe('2. Reikna mólarleysni og Ksp', () => {
   it('moves focus to the verdict after Athuga, not to Næsta', () => {
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     const check = button('Athuga');
@@ -242,7 +242,7 @@ describe('Æfa', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Botnfall þegar lausnum er blandað', () => {
   const answerNo = () => {
     fireEvent.click(screen.getByRole('radio', { name: /^Nei, Q/ }));
     press('Athuga');
@@ -332,7 +332,7 @@ describe('Beita', () => {
   });
 });
 
-describe('Skilja', () => {
+describe('1. Frá Ksp til mólarleysni', () => {
   it('focuses each new rung, and brings it in with its button on a phone only', () => {
     for (const width of ['phone', 'desktop'] as const) {
       phone = width === 'phone';
@@ -435,21 +435,21 @@ describe('the menu', () => {
       localStorage.clear();
       scrollTo.mockClear();
       render(<App />);
-      press(/1\. Kanna/);
+      press(/Hve mikið leysist/);
       // At every width: a menu is taller than a laptop screen.
       expect(scrollTo, width).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
       expect(focused()?.tagName, width).toBe('H1');
-      expect(focused()?.textContent, width).toBe('Kanna');
+      expect(focused()?.textContent, width).toBe('Hve mikið leysist?');
 
       press(/Til baka/);
       expect(focused()?.getAttribute('data-phase-card'), width).toBe('kanna');
 
-      press(/1\. Kanna/);
+      press(/Hve mikið leysist/);
       fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });
       later();
-      // "Áfram" opens Skilja; back on the menu, Skilja is next.
+      // "Áfram" opens part 1; back on the menu, part 1 is next.
       press('Áfram');
-      expect(focused()?.textContent, width).toBe('Skilja');
+      expect(focused()?.textContent, width).toBe('1. Frá Ksp til mólarleysni');
       press(/Til baka/);
       expect(focused()?.getAttribute('data-phase-card'), width).toBe('skilja');
       cleanup();
@@ -462,10 +462,10 @@ describe('the menu', () => {
     for (const phase of [
       /Hvenær myndast botnfall/,
       /Nærmynd/,
-      /1\. Kanna/,
-      /Skilja/,
-      /Æfa/,
-      /Beita/,
+      /Hve mikið leysist/,
+      /1\. Frá Ksp til mólarleysni/,
+      /2\. Reikna mólarleysni og Ksp/,
+      /3\. Botnfall þegar lausnum er blandað/,
     ]) {
       press(phase);
       expect(document.querySelector('header'), String(phase)).toBeNull();
@@ -478,7 +478,7 @@ describe('the menu', () => {
 
   it('focuses the name of the phase on its result, and the first problem’s bar again on Æfa aftur', () => {
     render(<App />);
-    press(/Beita/);
+    press(/3\. Botnfall þegar lausnum er blandað/);
     const playPart = (items: number) => {
       for (let i = 0; i < items; i++) {
         later();
@@ -497,7 +497,7 @@ describe('the menu', () => {
     playPart(6);
     expect(document.querySelector('[data-result]')).toBeTruthy();
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Beita');
+    expect(focused()?.textContent).toBe('3. Botnfall þegar lausnum er blandað');
 
     // The Ítarefni problems open at the top with the bar focused, and come back to the
     // result the same way.
@@ -509,7 +509,7 @@ describe('the menu', () => {
     playPart(2);
     expect(document.querySelector('[data-result]')).toBeTruthy();
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Beita');
+    expect(focused()?.textContent).toBe('3. Botnfall þegar lausnum er blandað');
 
     later();
     press('Æfa aftur');

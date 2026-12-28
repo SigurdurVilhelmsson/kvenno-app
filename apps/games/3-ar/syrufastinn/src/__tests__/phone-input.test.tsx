@@ -3,19 +3,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { APPLY_FIELD, X_FIELD, onward, openApply, openPractice, panelText, press } from './play';
 import { insertAtCaret } from '../components/ScientificKeys';
 import { APPLY_PROBLEMS, PRACTICE_PROBLEMS, gradeApply } from '../data/problems';
 import { isRelativelyClose } from '../engine/grade';
 import { solveWeakAcid } from '../engine/ka';
+import { clockPastNextGuard } from './next-guard-clock';
+import { APPLY_FIELD, X_FIELD, onward, openApply, openPractice, panelText, press } from './play';
 
 /**
  * Playing on a phone, beyond layout.
  *
  * **The `e` and `−` keys matter most.** Every answer field raises the decimal
- * keypad, and that keypad has no `e` anywhere and, on an iPhone, no minus. Æfa's
- * first step and Beita's Ka and Kb are answered in scientific notation — the
+ * keypad, and that keypad has no `e` anywhere and, on an iPhone, no minus. Part 2's
+ * first step and part 3's Ka and Kb are answered in scientific notation — the
  * placeholder and the hints say `1,3e-3` and `1,8e-5` — so without the two keys
  * a student on a phone could only reach a Kb of 5,6 × 10⁻¹⁰ by typing nine
  * zeros. These tests play answers through the keys.
@@ -69,7 +69,7 @@ describe('insertAtCaret', () => {
 });
 
 describe('every scientific answer can be keyed on a phone and graded right', () => {
-  it('in Æfa, x for every problem', () => {
+  it('in part 2, x for every problem', () => {
     for (const p of PRACTICE_PROBLEMS) {
       const x = solveWeakAcid(p.acid.ka, p.concentration).hApprox;
       const { mantissa, power } = keyedParts(x);
@@ -78,7 +78,7 @@ describe('every scientific answer can be keyed on a phone and graded right', () 
     }
   });
 
-  it('in Beita, Ka and Kb', () => {
+  it('in part 3, Ka and Kb', () => {
     const scientific = APPLY_PROBLEMS.filter((p) => p.kind === 'ka' || p.kind === 'kb');
     expect(scientific.length).toBe(2);
     for (const p of scientific) {
@@ -88,7 +88,7 @@ describe('every scientific answer can be keyed on a phone and graded right', () 
   });
 });
 
-describe('Æfa on a phone', () => {
+describe('Part 2 on a phone', () => {
   it('offers the keys for x and grades an answer keyed through them', () => {
     const p = openPractice();
     const input = screen.getByLabelText(X_FIELD) as HTMLInputElement;
@@ -122,7 +122,7 @@ describe('Æfa on a phone', () => {
   });
 });
 
-describe('Beita on a phone', () => {
+describe('Part 3 on a phone', () => {
   it('offers the keys only for Ka and Kb, and grades both keyed through them', () => {
     openApply();
     const input = () => screen.getByLabelText(APPLY_FIELD) as HTMLInputElement;

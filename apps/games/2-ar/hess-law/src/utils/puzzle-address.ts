@@ -1,19 +1,19 @@
 import { CHALLENGES } from '../data/challenges';
 import { PUZZLES } from '../data/puzzles';
 
-/** One item of Stig 1 or one puzzle of Stig 2, named by an address. */
+/** One item of part 1 or one puzzle of part 2, named by an address. */
 export interface PuzzleVisit {
   level: 1 | 2;
-  /** Its number in the level, 1 for the first. In Stig 2 the Ítarefni puzzles are last. */
+  /** Its number in the level, 1 for the first. In part 2 the Ítarefni puzzles are last. */
   nr: number;
 }
 
 const COUNTS: Record<string, number> = { '1': CHALLENGES.length, '2': PUZZLES.length };
 
 /**
- * The puzzle an address asks for (Siggi, 2026-12-24: "An address opens one puzzle of Stig 1
- * or Stig 2, for a teacher who wants it on the board"). `?stig=1&nr=3` is the third item of
- * Stig 1 and `?stig=2&nr=7` the seventh puzzle of Stig 2, which until then was reached by a
+ * The puzzle an address asks for (Siggi, 2026-12-24: "An address opens one puzzle of part 1
+ * or part 2, for a teacher who wants it on the board"). `?stig=1&nr=3` is the third item of
+ * part 1 and `?stig=2&nr=7` the seventh puzzle of part 2, which until then was reached by a
  * wrong check and `Sleppa` six times.
  *
  * Anything else is no visit, and the game opens on its menu as always: a level with no

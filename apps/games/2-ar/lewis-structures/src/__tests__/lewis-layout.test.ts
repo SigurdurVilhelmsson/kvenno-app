@@ -14,7 +14,7 @@ import {
  * The one geometry every Lewis structure in the game is drawn from. Checked as
  * properties over every shape the game can produce — one to six outer atoms,
  * up to four pairs on the centre and three on each outer atom — rather than a
- * few hand-picked molecules, since the Stig 2 board draws whatever the student
+ * few hand-picked molecules, since the part 2 board draws whatever the student
  * puts on it.
  */
 

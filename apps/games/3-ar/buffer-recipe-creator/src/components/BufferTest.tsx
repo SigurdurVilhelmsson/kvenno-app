@@ -15,7 +15,7 @@ import { CURVE_COLOR } from './BufferCurve';
  * It took the place of two panels on 2026-12-27. One drew the capacity curve under the title
  * `β (stuðpúðageta) vs pH`, with no unit and nothing to say what its height was, and hid the
  * comparison with water behind a button; the other compared two flasks under every question of
- * Stig 2, before the buffer it spoke of had been worked out. Now one panel holds both, and the
+ * part 2, before the buffer it spoke of had been worked out. Now one panel holds both, and the
  * levels open it only once the buffer is made.
  *
  * The amounts are moles in one litre, so what the buttons add, what the bars show and what the

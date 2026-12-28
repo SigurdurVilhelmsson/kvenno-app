@@ -57,10 +57,7 @@ test('vsepr-geometry — the 3D view loads under the site CSP with no CDN @chrom
   });
 
   await page.goto('/efnafraedi/2-ar/games/vsepr-geometry.html');
-  await page
-    .getByText(/Stig 1/i)
-    .first()
-    .click();
+  await page.getByRole('button', { name: '1. VSEPR-kenning' }).click();
   // The page of shapes opens with the first of them drawn.
   await page.getByRole('button', { name: 'Lögun í þrívídd' }).click();
 

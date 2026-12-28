@@ -1,5 +1,5 @@
 /**
- * Stig 3's sixteen questions on svigrúmablöndun, σ- and π-tengi and skautun.
+ * Part 3's sixteen questions on svigrúmablöndun, σ- and π-tengi and skautun.
  *
  * A wrong option's reason is what a student reads after a first wrong try, so it says what the
  * option would mean and never names the right one. The right option's reason and
@@ -7,7 +7,7 @@
  */
 import type { SkautunItem } from './skautun';
 
-export interface Stig3Question {
+export interface Part3Question {
   id: number;
   type: 'hybridization' | 'polarity' | 'multi_center' | 'sigma_pi' | 'dipole';
   formula: string;
@@ -103,7 +103,7 @@ const regionsReason = (name: string, regions: number) =>
 
 const BOOK = '(Efnafræði 2e, kafli 8, „Margföld tengi“)';
 
-export const LEVEL3_CHALLENGES: readonly Stig3Question[] = [
+export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
   {
     id: 1,
     type: 'hybridization',
@@ -671,7 +671,7 @@ export const POLARITY_EXAMPLES: readonly { formula: string; text: string }[] = [
 ];
 
 /** Every kind of question carries one grey chip: green and red belong to the verdict panel. */
-export const TYPE_LABEL: Record<Stig3Question['type'], string> = {
+export const TYPE_LABEL: Record<Part3Question['type'], string> = {
   hybridization: 'Svigrúmablöndun',
   polarity: 'Skautun',
   multi_center: 'Mörg miðatóm',

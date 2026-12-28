@@ -77,7 +77,7 @@ describe('Level 2 puzzles agree with the titration they serve', () => {
 });
 
 /**
- * Stig 2 accepts an indicator whose whole colour change falls within 0,1 mL of
+ * Part 2 accepts an indicator whose whole colour change falls within 0,1 mL of
  * the equivalence volume on the titration's curve: the textbook's rule (ch. 14,
  * m68809), Siggi's ruling of 2026-11-14, replacing decision 113 (a), which accepted only
  * an indicator whose range contained the equivalence pH and so marked
@@ -166,7 +166,7 @@ describe('Level 2 accepts an indicator that changes colour at equivalence', () =
  * indicators accepted are the same anywhere in the range, and the burette
  * always reaches equivalence.
  */
-describe('Stig 2 samples of unknown concentration', () => {
+describe('Part 2 samples of unknown concentration', () => {
   it.each(LEVEL2_PUZZLES.map((p) => [p.id, p] as const))(
     'puzzle %i: accepts the same indicators across the whole range',
     (_id, puzzle) => {

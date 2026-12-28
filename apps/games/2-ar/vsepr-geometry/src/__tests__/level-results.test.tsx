@@ -28,12 +28,12 @@ import {
  * No running score (mobile-pass decision 1, ruled (b)), and one result for every level
  * (docs/game-ux-standard.md). A level counts its right answers, a right second try included,
  * and ends on the shared result screen, `N af M rétt`; the menu shows each level's best run.
- * Opening a hint never changes the count (decision 2 (b)), save Stig 2's second angle hint,
- * which states the answer (item 1 as applied, call 3). Stig 2 counts its three steps with an
+ * Opening a hint never changes the count (decision 2 (b)), save part 2's second angle hint,
+ * which states the answer (item 1 as applied, call 3). Part 2 counts its three steps with an
  * answer per molecule and not the written explanation, which nobody reads.
  *
  * There is no "all done" screen: a level ends on its result and the result returns to the
- * menu. The old one told a student who had played only Stig 3 that every level was done.
+ * menu. The old one told a student who had played only part 3 that every level was done.
  *
  * Queries are scoped to each rendered container (the repo runs vitest with `retry: 2` and no
  * RTL auto-cleanup).
@@ -80,7 +80,7 @@ function playChoices(
   return right;
 }
 
-describe('Stig 1', () => {
+describe('1. VSEPR-kenning', () => {
   for (const openHint of [false, true]) {
     it(`reports right answers of 8, ${openHint ? 'with' : 'without'} the hint open`, () => {
       const { ui, container, unmount: done, onComplete } = startQuiz();
@@ -94,7 +94,7 @@ describe('Stig 1', () => {
   }
 });
 
-describe('Stig 2', () => {
+describe('2. Spá fyrir um lögun', () => {
   it('reports 30 of 30 for ten molecules right, and shows no score on the way', () => {
     const { ui, container, unmount: done, onComplete } = startLevel2();
     unmount = done;
@@ -143,7 +143,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 2, the angle hint', () => {
+describe('Part 2, the angle hint', () => {
   // Item 1 as applied, call 3 (Siggi 2026-10-23): the second hint states the angle, so a right
   // angle after it is not counted, as an answer the game had already shown. The first only
   // points at the reasoning, and stays free (decision 2).
@@ -181,7 +181,7 @@ describe('Stig 2, the angle hint', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Svigrúmablöndun og skautun', () => {
   for (const openHint of [false, true]) {
     it(`reports right answers of 16, ${openHint ? 'with' : 'without'} the hint open`, () => {
       const { ui, container, unmount: done, onComplete } = startLevel3();
@@ -203,7 +203,7 @@ function startApp() {
 const card = (container: HTMLElement, level: number) =>
   container.querySelector(`[data-level-card="${level}"]`) as HTMLElement;
 
-/** Opens Stig 3 from the menu and goes past its teaching page. */
+/** Opens part 3 from the menu and goes past its teaching page. */
 function openLevel3(ui: Ui, container: HTMLElement) {
   fireEvent.click(card(container, 3));
   fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
@@ -248,7 +248,7 @@ describe('the menu', () => {
     expect(card(container, 3).textContent).toContain(`✓ ${right} af 16 rétt`);
     // Two levels were never played: nothing says the game is finished.
     expect(container.textContent).not.toContain('lokið öllum stigum');
-    expect(container.textContent).toContain('1 af 3 stigum lokið');
+    expect(container.textContent).toContain('1 af 3 hlutum lokið');
   });
 
   it('has no "all done" screen when the last level completes the set', () => {
@@ -271,7 +271,7 @@ describe('the menu', () => {
     expect(card(container, 1).textContent).toContain('✓ 7 af 8 rétt');
     expect(card(container, 2).textContent).toContain('✓ Lokið');
     expect(card(container, 3).textContent).toContain('✓ 8 af 16 rétt');
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
     expect(container.textContent).not.toMatch(/Heildar ?stig/);
     expect(container.textContent).not.toContain('300');
   });

@@ -6,7 +6,7 @@ import { printedMoles } from '../engine/worked';
 import type { BufferProblem } from '../types';
 import { BUFFER_PROBLEMS } from './problems';
 
-/** The three steps of a Stig 2 puzzle, in order. */
+/** The three steps of a part 2 puzzle, in order. */
 export type Level2Step = 'stefna' | 'hlutfall' | 'massi';
 
 /**
@@ -65,11 +65,11 @@ function findProblem(id: number): BufferProblem {
   return problem;
 }
 
-/** Where the key for 10ˣ is, and what goes into it. Stig 3 gives it too. */
+/** Where the key for 10ˣ is, and what goes into it. Part 3 gives it too. */
 export const CALCULATOR_HINT =
   'Á mörgum reiknivélum er 10ˣ slegið inn með SHIFT og log. Settu mismuninn pH − pKa þar inn, með formerki.';
 
-/** How moles are split by a ratio, without a number of the item's. Stig 3 gives it too. */
+/** How moles are split by a ratio, without a number of the item's. Part 3 gives it too. */
 export const SPLIT_HINT =
   'Hlutfallið segir hve margir hlutar af basa koma á móti 1 hluta af sýru. Mól sýru = heildarmól ÷ (1 + hlutfall), og mól basa eru afgangurinn.';
 

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { activeProducts, activeReactants } from '@shared/engine/equilibrium';
 
+import { BEITA_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   checkExtent,
@@ -13,12 +14,11 @@ import {
   RULE_YES,
   wayOf,
 } from './play';
-import { BEITA_PROBLEMS } from '../data/problems';
 
 /**
  * NH₄Cl(s) ⇌ NH₃ + HCl has nothing on the left of Kp, so there is no denominator to drop x from.
  *
- * **Why this exists** (mobile-pass decision 97 (a), ruled 2026-10-23). Beita's last step asked
+ * **Why this exists** (mobile-pass decision 97 (a), ruled 2026-10-23). Part 3's last step asked
  * whether x could be dropped from the denominator. Here both gases start at 0 atm, the screen
  * reported `0,00 % af upphafsþrýstingnum`, and it marked `Nei, það verður að leysa nákvæmlega`
  * wrong, though x² = Kp is exact. The step is now skipped, with the reason given instead.
@@ -31,7 +31,7 @@ afterEach(cleanup);
 const SENTENCE = 'Hér er enginn nefnari, svo engu þarf að sleppa: x er kvaðratrótin af Kp.';
 const SALT = BEITA_PROBLEMS.findIndex((p) => p.reaction.id === 'ammoniumklorid');
 
-describe('a Beita problem with no denominator', () => {
+describe('a part 3 problem with no denominator', () => {
   it('is NH₄Cl, the only one, and the sentence fits it', () => {
     const none = BEITA_PROBLEMS.filter((p) => activeReactants(p.reaction).length === 0);
     expect(none.map((p) => p.reaction.id)).toEqual(['ammoniumklorid']);

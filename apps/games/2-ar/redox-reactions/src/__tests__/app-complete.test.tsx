@@ -8,9 +8,9 @@ import { clockPastNextGuard } from './next-guard-clock';
 import { LEVEL3_TOTAL, advance, answerKerspenna, answerLevel3, check } from './playthrough';
 
 /**
- * Levels are not gated (Siggi's ruling, 2026-08-29), so a student may play Stig 3 first. The
+ * Levels are not gated (Siggi's ruling, 2026-08-29), so a student may play part 3 first. The
  * game once sent them to a completion screen ("Til hamingju! Þú hefur lokið öllum stigum!")
- * with Stig 1 and Stig 2 never played, and later showed that screen once all three were done.
+ * with parts 1 and 2 never played, and later showed that screen once all three were done.
  *
  * Since 2026-12-22 there is no such screen at all: a game has a menu, section screens and a
  * result, nothing else (docs/game-ux-standard.md). A level ends on its own result screen, the
@@ -30,7 +30,7 @@ afterEach(() => {
 
 type Ui = ReturnType<typeof within>;
 
-/** Every step of Stig 3 from wherever its first item is on screen, all right or all wrong. */
+/** Every step of part 3 from wherever its first item is on screen, all right or all wrong. */
 function playSteps(ui: Ui, right: boolean) {
   for (let index = 0; index < LEVEL3_TOTAL; index++) {
     answerLevel3(ui, index, right);
@@ -40,7 +40,7 @@ function playSteps(ui: Ui, right: boolean) {
 }
 
 function openLevel3(ui: Ui) {
-  fireEvent.click(ui.getByRole('button', { name: /Stig 3: Stilla redox-jöfnur/ }));
+  fireEvent.click(ui.getByRole('button', { name: /3\. Stilla redox-jöfnur/ }));
   fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
 }
 
@@ -50,7 +50,7 @@ describe('the end of a level', () => {
     const ui = within(container);
     openLevel3(ui);
     playSteps(ui, true);
-    expect(ui.getByRole('heading', { level: 1, name: 'Stig 3: Stilla redox-jöfnur' })).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: '3. Stilla redox-jöfnur' })).toBeTruthy();
     expect(container.querySelector('[data-result]')?.textContent).toBe(
       `${LEVEL3_TOTAL} af ${LEVEL3_TOTAL} rétt`
     );
@@ -63,9 +63,9 @@ describe('the end of a level', () => {
     expect(container.textContent).not.toContain('Þú hefur lokið öllum stigum');
 
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
-    // Back on the menu, with Stig 3 marked done and the other two not.
-    expect(container.textContent).toContain('1 af 3 stigum lokið');
-    expect(ui.getByRole('button', { name: /Stig 1: Oxunartölur/ })).toBeTruthy();
+    // Back on the menu, with part 3 marked done and the other two not.
+    expect(container.textContent).toContain('1 af 3 hlutum lokið');
+    expect(ui.getByRole('button', { name: /1\. Oxunartölur/ })).toBeTruthy();
   });
 
   it('is the same screen when it is the last of the three, with no congratulation screen', () => {
@@ -88,7 +88,7 @@ describe('the end of a level', () => {
     expect(container.querySelector('[data-result]')).not.toBeNull();
     expect(container.textContent).not.toMatch(/Til hamingju|Hvað lærðir þú/);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
   });
 
   it('keeps the best run when the level is run again from its result', () => {
@@ -129,7 +129,7 @@ describe('Kerspenna, the practice beside the levels', () => {
     const card = ui.getByRole('button', { name: /Kerspenna/ });
     expect(card.textContent).toContain('Æfing');
     expect(card.textContent).toContain(`✓ ${KER_ITEMS.length} af ${KER_ITEMS.length} rétt`);
-    expect(container.textContent).toContain('0 af 3 stigum lokið');
+    expect(container.textContent).toContain('0 af 3 hlutum lokið');
   });
 });
 

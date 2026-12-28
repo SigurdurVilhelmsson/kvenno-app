@@ -20,7 +20,7 @@ import {
 } from '../engine/naermynd';
 
 /**
- * Nærmynd's numbers: the buffer is Stig 2's first problem, its pH is exact and
+ * Nærmynd's numbers: the buffer is part 2's first problem, its pH is exact and
  * agrees with Henderson-Hasselbalch while both acid and base are there, and
  * the particles are whole amounts that follow the reaction.
  */
@@ -31,7 +31,7 @@ const volumes = Array.from(
 );
 
 describe('Nærmynd chemistry', () => {
-  it('takes its buffer from Stig 2’s first problem through solveBuffer', () => {
+  it('takes its buffer from part 2’s first problem through solveBuffer', () => {
     expect(SCENE_PROBLEM.acidName).toBe('CH₃COOH');
     const r = solveBuffer(SCENE_PROBLEM);
     expect(N_ACID).toBeCloseTo(r.acidConc * V_SAMPLE, 12);

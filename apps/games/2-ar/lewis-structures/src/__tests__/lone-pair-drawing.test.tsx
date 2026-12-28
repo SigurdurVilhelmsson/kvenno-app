@@ -190,7 +190,7 @@ describe('controls and feedback name the atom they are about', () => {
     fireEvent.click(f1Plus);
     fireEvent.click(f2Plus);
     fireEvent.click(f2Plus);
-    // The key is offered only after a second wrong check (see stig2-feedback.test.tsx).
+    // The key is offered only after a second wrong check (see part2-feedback.test.tsx).
     fireEvent.click(board.ui.getByRole('button', { name: 'Athuga' }));
     fireEvent.click(board.ui.getByRole('button', { name: 'Athuga' }));
     fireEvent.click(board.ui.getByRole('button', { name: 'Sýna lausn' }));

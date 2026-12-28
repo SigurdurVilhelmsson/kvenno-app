@@ -5,12 +5,12 @@ import { describe, it, expect } from 'vitest';
 import { MoleculeBuilder } from '../components/MoleculeBuilder';
 
 /**
- * Stig 1's Sameindasmiður names whatever chain the student builds, so every name and formula
+ * Part 1's Sameindasmiður names whatever chain the student builds, so every name and formula
  * it prints is something the game teaches. It used to print, for the same chains:
  *
  * - the formula `C₋₄H₁₀`, with a subscript minus before every carbon count;
- * - `ethan` and `octan`, from the English roots, beside Stig 1's own `etan` and `oktan`;
- * - `3-buten` for a double bond between C3 and C4, against the rule Stig 2 states ("Númeraðu
+ * - `ethan` and `octan`, from the English roots, beside part 1's own `etan` and `oktan`;
+ * - `3-buten` for a double bond between C3 and C4, against the rule part 2 states ("Númeraðu
  *   keðjuna svo tvítengi/þrítengi fái lægstu tölu") — it is bút-1-en;
  * - `4-metýlpentan` for a branch on C4 of five, which is 2-metýlpentan;
  * - `3-metýl1-buten`, with no hyphen between the branch prefix and the locant;

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { InfoBox, SectionBar } from '@shared/components';
 import { printDecimal, revealSpan, useArmedAfter, useIsWide } from '@shared/utils';
 
+import { TEMPERATURE_TITLE } from '../levels';
 import { formatRounded } from '../utils/format';
 import { getSpontaneity } from '../utils/thermo-calculations';
 import { TugOfWar } from './TugOfWar';
@@ -198,7 +199,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <SectionBar title="Kanna" onBack={onBack} />
+      <SectionBar title={TEMPERATURE_TITLE} onBack={onBack} />
 
       <div className="space-y-4 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
         <h2 className="text-xl font-bold text-warm-900 phone:text-lg">

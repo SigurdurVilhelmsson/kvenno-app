@@ -17,7 +17,7 @@ import {
 } from './level-play';
 
 /**
- * Stig 2 writes out what the chosen cards add up to: the summed equation, what was struck
+ * Part 2 writes out what the chosen cards add up to: the summed equation, what was struck
  * from both sides, and in a `Rangt` verdict the first thing in the sum that is not as the
  * target has it. The verdict is the shared panel.
  *
@@ -66,7 +66,7 @@ function open() {
   return { container, page, cards, sum, sums, group, flagged, check, verdict };
 }
 
-/** Stig 2 at taught puzzle `n`, counted from 0, the ones before it solved. */
+/** Part 2 at taught puzzle `n`, counted from 0, the ones before it solved. */
 function openAt(n: number) {
   const ui = open();
   for (const puzzle of TAUGHT.slice(0, n)) {

@@ -18,10 +18,10 @@ import {
 } from './play';
 
 /**
- * Two grading slips in Stig 2, found 2026-11-02:
+ * Two grading slips in part 2, found 2026-11-02:
  *
  *  - the count step read each field with `parseInt`, so `2.5` bonding pairs graded as 2 and was
- *    marked right (Lewis-formúlur's Stig 1 had the same bug and fix);
+ *    marked right (Lewis-formúlur's part 1 had the same bug and fix);
  *  - Athuga turned on at 10 characters of explanation but the step passed only above 20, so an
  *    answer of 10–20 characters, which is never counted anyway, was told `Rangt`.
  *
@@ -55,7 +55,7 @@ describe('wholeCount', () => {
   });
 });
 
-describe('Stig 2 grading', () => {
+describe('Part 2 grading', () => {
   it('does not grade a count that is not a whole number, and takes no try for it', () => {
     const { ui, container, unmount: u } = startLevel2();
     unmount = u;
