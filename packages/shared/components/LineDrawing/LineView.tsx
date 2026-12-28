@@ -249,11 +249,13 @@ export function LineView({
             next.reduce((sum, { atom }) => sum + layout.points[atom][axis], 0) / next.length;
           const out = { x: at.x - mean('x'), y: at.y - mean('y') };
           const stacked = carried !== '' && next.length > 1 && Math.abs(out.y) > Math.abs(out.x);
-          const reversed = carried !== '' && !stacked && out.x < -1;
+          const reversed = (carried !== '' || element === 'NO₂') && !stacked && out.x < -1;
           const written = stacked
             ? element
             : reversed
-              ? `${carried}${element}`
+              ? element === 'NO₂'
+                ? 'O₂N'
+                : `${carried}${element}`
               : `${element}${carried}`;
           const half = letter * (element === 'I' ? 0.14 : element.length === 2 ? 0.55 : 0.39);
           const style = {

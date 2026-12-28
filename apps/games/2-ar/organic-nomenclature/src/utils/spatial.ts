@@ -29,6 +29,8 @@ export const ATOMIC_NUMBER: Record<Element | 'H', number> = {
   C: 6,
   N: 7,
   O: 8,
+  // A nitro group ranks by its first atom, nitrogen.
+  'NO₂': 7,
   F: 9,
   Cl: 17,
   Br: 35,

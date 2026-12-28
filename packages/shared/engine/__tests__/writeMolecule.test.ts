@@ -19,6 +19,7 @@ const LINES = [
   'CC#CC',
   'c1ccccc1CC(=O)O',
   'CC(C)C1CCCCC1C',
+  'Cc1ccc(NO₂)cc1',
 ];
 
 describe('writing a molecule back as a line', () => {
@@ -49,5 +50,13 @@ describe('writing a molecule back as a line', () => {
     expect(nameMolecule(writeMolecule(parseSmiles('OCC(C)C'), 3).mol).name).toBe(
       '2-metýlprópan-1-ól'
     );
+  });
+
+  it('reads a nitro group as one atom that is named nítró', () => {
+    const named = (line: string) => nameMolecule(parseSmiles(line)).name;
+    expect(named('c1ccccc1NO₂')).toBe('nítróbensen');
+    expect(named('Cc1ccc(NO₂)cc1')).toBe('1-metýl-4-nítróbensen');
+    expect(named('Clc1cccc(NO₂)c1')).toBe('1-klór-3-nítróbensen');
+    expect(() => parseSmiles('CNO₂C')).toThrow('more than one bond');
   });
 });

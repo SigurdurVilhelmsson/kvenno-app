@@ -12,9 +12,10 @@
  * booklet names (`ísóprópýl`, `tert-bútýl`), rings and rings as side groups (`hringbútýl`),
  * chains and rings with double bonds, chains with triple bonds, and benzene with side groups
  * or as the side group `fenýl`. That is the booklet's hydrocarbon part. Then halogens
- * (`klór`) and ethers (`metoxý`), which are side groups with no ending of their own, and its
- * seven families that have one (`families.ts`): alcohols, aldehydes, ketones, carboxylic
- * acids, esters, amines and amides, with a lower family named in front as `hýdroxý`, `oxó`
+ * (`klór`), the nitro group (`nítró`) and ethers (`metoxý`), which are side groups with no
+ * ending of their own, and its seven families that have one (`families.ts`): alcohols,
+ * aldehydes, ketones, carboxylic acids, esters, amines and amides, with a lower family named
+ * in front as `hýdroxý`, `oxó`
  * or `amínó`.
  *
  * **It refuses instead of guessing.** A molecule outside that grammar throws, and so does
@@ -377,6 +378,10 @@ export function sideGroupsOf(mol: Molecule, parent: Parent): SideGroup[] {
       const { element } = mol.atoms[next.atom];
       if (isHalogen(element)) {
         groups.push({ at, name: HALOGEN_NAMES[element], atoms: [next.atom] });
+        continue;
+      }
+      if (element === 'NO₂') {
+        groups.push({ at, name: 'nítró', atoms: [next.atom] });
         continue;
       }
       if (ethers.some((ether) => ether.oxygen === next.atom)) {

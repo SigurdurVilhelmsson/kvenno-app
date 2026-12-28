@@ -19,6 +19,8 @@
  *   double bond to oxygen, and `CC(=O)OC` has an oxygen between two carbons.
  * - `N` is a nitrogen atom, with up to three bonds: `CCN` ends in an NH₂ group.
  * - `F`, `Cl`, `Br` and `I` are the halogens, each with one bond: `CCCl`.
+ * - `NO₂` is a nitro group, read as one atom with one bond, since nothing here ever happens inside
+ *   it: `c1ccccc1NO₂`. (Real SMILES writes its three atoms and their charges.)
  *
  * Hydrogens are never written: every carbon carries as many as its four bonds leave room
  * for, a nitrogen what its three leave, and an oxygen with one single bond carries one
@@ -39,13 +41,22 @@
 export type BondOrder = 1 | 2 | 3;
 
 export type Halogen = 'F' | 'Cl' | 'Br' | 'I';
-export type Element = 'C' | 'O' | 'N' | Halogen;
+export type Element = 'C' | 'O' | 'N' | 'NO₂' | Halogen;
 
 /** How many bonds an atom of each element holds. */
-const VALENCE: Record<Element, number> = { C: 4, N: 3, O: 2, F: 1, Cl: 1, Br: 1, I: 1 };
+const VALENCE: Record<Element, number> = {
+  C: 4,
+  N: 3,
+  O: 2,
+  'NO₂': 1,
+  F: 1,
+  Cl: 1,
+  Br: 1,
+  I: 1,
+};
 
 export const isHalogen = (element: Element): element is Halogen =>
-  element !== 'C' && element !== 'O' && element !== 'N';
+  element === 'F' || element === 'Cl' || element === 'Br' || element === 'I';
 
 export interface Atom {
   id: number;
@@ -152,8 +163,8 @@ function findRings(smiles: string, atoms: Atom[], bonds: Bond[]): number[][] {
   return rings;
 }
 
-/** The line cut into its signs: one character each, but for `Cl` and `Br`. */
-const signsOf = (smiles: string): string[] => smiles.match(/Cl|Br|[^]/g) ?? [];
+/** The line cut into its signs: one character each, but for `NO₂`, `Cl` and `Br`. */
+const signsOf = (smiles: string): string[] => smiles.match(/NO₂|Cl|Br|[^]/g) ?? [];
 
 /** Read one molecule from its line, or throw with the reason it cannot be read. */
 export function parseSmiles(smiles: string): Molecule {
@@ -258,6 +269,7 @@ export function parseSmiles(smiles: string): Molecule {
     C: 'a carbon has more than four bonds',
     N: 'a nitrogen has more than three bonds',
     O: 'an oxygen has more than two bonds',
+    'NO₂': 'a nitro group has more than one bond',
     F: 'a halogen has more than one bond',
     Cl: 'a halogen has more than one bond',
     Br: 'a halogen has more than one bond',
