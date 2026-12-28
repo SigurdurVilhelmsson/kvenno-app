@@ -67,7 +67,7 @@ export function EquivalenceChallenge({ onComplete, onAttempt }: EquivalenceChall
                   onClick={() => adjustValue(delta)}
                   aria-disabled={!fits(delta)}
                   aria-label={`${delta > 0 ? 'Bæta við' : 'Draga frá'} ${formatDecimal(Math.abs(delta))} lítra`}
-                  className={`min-h-[44px] min-w-[44px] px-2 sm:px-4 py-3 rounded-lg font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-400 ${fits(delta) ? 'bg-blue-100 text-blue-800 hover:bg-blue-200' : 'cursor-not-allowed bg-warm-100 text-warm-400'} ${sizeClass}`}
+                  className={`min-h-[44px] min-w-[44px] px-2 sm:px-4 py-3 phone:py-2 rounded-lg font-bold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-400 ${fits(delta) ? 'bg-blue-100 text-blue-800 hover:bg-blue-200' : 'cursor-not-allowed bg-warm-100 text-warm-400'} ${sizeClass}`}
                 >
                   {`${delta > 0 ? '+' : '−'}${formatDecimal(Math.abs(delta))}`}
                 </button>
