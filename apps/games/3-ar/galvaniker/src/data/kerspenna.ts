@@ -1,7 +1,8 @@
 import type { PracticeItem } from '@shared/components';
 import { FARADAY, constantOf, potentialFromConstant } from '@shared/engine/cell';
+import { E, givenE } from '@shared/engine/potentials';
 
-import { E, ecell2, givenE, nOf, type TwoHalves } from '../engine/ker';
+import { ecell2, nOf, type TwoHalves } from '../engine/ker';
 
 /**
  * 4. Kerspenna, ΔG° og K: three ways of saying how far a reaction goes, each worked out from the

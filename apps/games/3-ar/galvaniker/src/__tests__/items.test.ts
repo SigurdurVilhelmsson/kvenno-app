@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { numbersRight, orderRight, type NumberItem, type PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { isBalanced } from '@shared/engine/cell';
+import { coupleText, E } from '@shared/engine/potentials';
 import { checkItems, equationsOf } from '@shared/testing/items';
 
 import { BILUN_ITEMS } from '../data/bilun';
@@ -12,7 +13,7 @@ import { KERSPENNA_ITEMS } from '../data/kerspenna';
 import { NERNST_ITEMS } from '../data/nernst';
 import { AFOXARI_ORDER, OXARAR_ITEMS, OXARI_ORDER, ROWS, TAUGHT } from '../data/oxarar';
 import { PROTECT_ROWS, TAERING_ITEMS } from '../data/taering';
-import { coupleText, E, kerritun, SIGNS } from '../engine/ker';
+import { kerritun, SIGNS } from '../engine/ker';
 
 const ALL: readonly PracticeItem[] = [
   ...KERID_ITEMS,

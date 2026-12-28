@@ -1,7 +1,6 @@
 import type { OrderItem, PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
-
-import { E, volts } from '../engine/ker';
+import { E, volts } from '@shared/engine/potentials';
 
 /**
  * 3. Oxarar og afoxarar: the table of E° read both ways. The strongest oxari is the one that
@@ -9,10 +8,6 @@ import { E, volts } from '../engine/ker';
  * most readily, at the bottom on the right.
  */
 export const OXARAR_TITLE = '3. Oxarar og afoxarar';
-
-/** The rows a task needs, highest E° first. */
-export const byPotential = (couples: readonly Couple[]): Couple[] =>
-  [...couples].sort((a, b) => E(b) - E(a));
 
 /** On the page before the practice. */
 export const TAUGHT: readonly Couple[] = [

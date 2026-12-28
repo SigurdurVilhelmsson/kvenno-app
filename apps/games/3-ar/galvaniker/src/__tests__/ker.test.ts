@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import { ELECTRODE_POTENTIALS, type Couple } from '@shared/data/electrode-potentials';
 import { constantOf, ecell, isBalanced, nernst } from '@shared/engine/cell';
+import { coupleText, E, givenE } from '@shared/engine/potentials';
 
 import { METALS, styrkskerReads, voltageAfter } from '../data/stodvast';
 import {
   cellOf,
-  coupleText,
-  E,
   ecell2,
-  givenE,
   HALF,
   kerritun,
   kerritunRight,

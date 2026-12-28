@@ -1,7 +1,13 @@
-import { InfoBox, TaughtSection, type ItemPictures, type SectionProps } from '@shared/components';
+import {
+  InfoBox,
+  PotentialTable,
+  TaughtSection,
+  type ItemPictures,
+  type SectionProps,
+} from '@shared/components';
+import { byPotential } from '@shared/engine/potentials';
 
-import { byPotential, OXARAR_ITEMS, OXARAR_TITLE, ROWS, TAUGHT } from '../data/oxarar';
-import { PotentialTable } from './PotentialTable';
+import { OXARAR_ITEMS, OXARAR_TITLE, ROWS, TAUGHT } from '../data/oxarar';
 
 const PICTURES: ItemPictures = Object.fromEntries(
   Object.entries(ROWS).map(([id, rows]) => [

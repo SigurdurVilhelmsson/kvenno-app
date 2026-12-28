@@ -5,9 +5,10 @@ import {
   type ItemPictures,
   type SectionProps,
 } from '@shared/components';
+import { reads } from '@shared/engine/potentials';
 
 import { KERID_ITEMS, KERID_TITLE } from '../data/kerid';
-import { ecell2, reads } from '../engine/ker';
+import { ecell2 } from '../engine/ker';
 import { cellWords, TwoHalfCells } from './cells';
 
 const PICTURES: ItemPictures = {

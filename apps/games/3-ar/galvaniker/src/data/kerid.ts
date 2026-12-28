@@ -1,6 +1,5 @@
 import type { PracticeItem } from '@shared/components';
-
-import { givenE } from '../engine/ker';
+import { givenE } from '@shared/engine/potentials';
 
 /**
  * 1. Kerið: what stands where in a galvanic cell and what moves. Which electrode is the anóða is

@@ -1,5 +1,6 @@
 import {
   HalfBox,
+  PotentialTable,
   InfoBox,
   TaughtSection,
   type ItemPictures,
@@ -7,7 +8,6 @@ import {
 } from '@shared/components';
 
 import { PROTECT_ROWS, TAERING_ITEMS, TAERING_TITLE } from '../data/taering';
-import { PotentialTable } from './PotentialTable';
 import { RustPicture } from './RustPicture';
 
 const PICTURES: ItemPictures = {

@@ -1,7 +1,6 @@
 import type { PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
-
-import { E, givenE, volts } from '../engine/ker';
+import { E, givenE, volts } from '@shared/engine/potentials';
 
 /**
  * 6. Tæring: a galvanic cell nobody built. Iron is the anóða in one place and oxygen takes up

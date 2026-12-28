@@ -5,13 +5,9 @@ import {
   METAL_COLOR,
   type CellSide,
 } from '@shared/components';
-import {
-  ELECTRODE_POTENTIALS,
-  standardPotential,
-  type Couple,
-} from '@shared/data/electrode-potentials';
+import type { Couple } from '@shared/data/electrode-potentials';
 import { electronsTransferred, type Cell } from '@shared/engine/cell';
-import { printDecimal } from '@shared/utils';
+import { E } from '@shared/engine/potentials';
 
 /**
  * The half-cells this game builds cells from, their potentials as the student sees them, and
@@ -76,31 +72,6 @@ export const HALF = {
   },
 } as const satisfies Record<string, HalfCell>;
 export type HalfId = keyof typeof HALF;
-
-/** E° in volts with the two decimals the student works from. */
-export const E = (couple: Couple): number => Math.round(standardPotential(couple) * 100) / 100;
-
-/** `+0,34 V`, `−0,76 V`, `0,00 V`: a potential with its sign. */
-export const volts = (value: number): string =>
-  `${value > 0 ? '+' : ''}${printDecimal(value, 2)} V`;
-
-/** `1,10 V`: what a meter shows, and a gap between two potentials. */
-export const reads = (value: number, digits = 2): string => `${printDecimal(value, digits)} V`;
-
-/** The first substance on one side of a half-reaction, without its count or its state. */
-const leading = (side: string) =>
-  side
-    .split(' + ')[0]
-    .replace(/^\d+/, '')
-    .replace(/\((?:s|l|g|aq)\)$/, '');
-
-/** A couple as it is written beside its E°, oxari first: `Fe²⁺/Fe`, `H⁺/H₂`. */
-export const coupleText = (couple: Couple): string =>
-  ELECTRODE_POTENTIALS[couple].halfReaction.split(' → ').map(leading).join('/');
-
-/** `E° er −0,45 V fyrir Fe²⁺/Fe og −0,14 V fyrir Sn²⁺/Sn.` */
-export const givenE = (...couples: Couple[]): string =>
-  `E° er ${couples.map((c) => `{${volts(E(c))}} fyrir {${coupleText(c)}}`).join(' og ')}.`;
 
 export interface TwoHalves {
   anode: HalfId;

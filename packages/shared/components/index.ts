@@ -146,6 +146,7 @@ export {
   ION_COLOR,
   METAL_COLOR,
   cellLabelSize,
+  PotentialTable,
 } from './Cell';
 export type { CellSide, GalvanicCellProps, Half } from './Cell';
 export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress, MenuReset } from './GameMenu';

@@ -10,9 +10,10 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { volts } from '@shared/engine/potentials';
 
 import { KANNA_SUMMARY, KANNA_TITLE, MASS, RUNGS, SUM, ZERO, ZEROS_TO_TRY } from '../data/kanna';
-import { volts, type HalfId } from '../engine/ker';
+import { type HalfId } from '../engine/ker';
 import { cellWords, TwoHalfCells } from './cells';
 import { gapText, Ladder, seenFrom } from './Ladder';
 

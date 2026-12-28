@@ -2,6 +2,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { volts } from '@shared/engine/potentials';
 import { player, shown } from '@shared/testing/play';
 import { checkMenu, setUpPlay } from '@shared/testing/sections';
 
@@ -9,7 +10,7 @@ import App, { PROGRESS_KEY, type Progress } from '../App';
 import { BILUN_ITEMS } from '../data/bilun';
 import { KANNA_SUMMARY, MASS, SUM, ZERO } from '../data/kanna';
 import { DILUTE, EMPTY, HALFWAY, METALS, ruleSeen, STODVAST_SUMMARY } from '../data/stodvast';
-import { ecell2, volts } from '../engine/ker';
+import { ecell2 } from '../engine/ker';
 
 setUpPlay();
 checkMenu(App, 9);

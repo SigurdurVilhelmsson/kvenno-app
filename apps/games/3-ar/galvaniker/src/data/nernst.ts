@@ -1,7 +1,8 @@
 import type { PracticeItem } from '@shared/components';
 import { NERNST_SLOPE, nernst } from '@shared/engine/cell';
+import { E } from '@shared/engine/potentials';
 
-import { E, ecell2, type TwoHalves } from '../engine/ker';
+import { ecell2, type TwoHalves } from '../engine/ker';
 
 /**
  * 5. Nernst-jafnan: the voltage when the concentrations are not 1 M, and the same relation read

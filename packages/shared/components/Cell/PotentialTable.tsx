@@ -1,7 +1,6 @@
-import { EquationText } from '@shared/components';
-import { ELECTRODE_POTENTIALS, type Couple } from '@shared/data/electrode-potentials';
-
-import { E, volts } from '../engine/ker';
+import { ELECTRODE_POTENTIALS, type Couple } from '../../data/electrode-potentials';
+import { E, volts } from '../../engine/potentials';
+import { EquationText } from '../Practice/EquationText';
 
 interface PotentialTableProps {
   /** In the order they stand. The game always lists the highest E° first. */

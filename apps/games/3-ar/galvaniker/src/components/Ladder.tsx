@@ -1,4 +1,6 @@
-import { E, HALF, reads, volts, type HalfId } from '../engine/ker';
+import { E, reads, volts } from '@shared/engine/potentials';
+
+import { HALF, type HalfId } from '../engine/ker';
 
 const W = 400;
 const TOP = 26;

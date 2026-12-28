@@ -10,6 +10,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { reads } from '@shared/engine/potentials';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -24,7 +25,6 @@ import {
   styrkskerReads,
   type Metal,
 } from '../data/stodvast';
-import { reads } from '../engine/ker';
 import { cellWords, TwoHalfCells } from './cells';
 import { VoltageGraph } from './VoltageGraph';
 
