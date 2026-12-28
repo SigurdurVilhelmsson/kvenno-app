@@ -471,3 +471,38 @@ export function Halving() {
     </g>
   );
 }
+
+/** A heavy nucleus comes apart in two, one half larger than the other, and three neutrons fly out. */
+export function Fission() {
+  const proton = '#dc2626';
+  const neutron = '#a8a29e';
+  // Balls evenly over a disc, the middle ones drawn last so that they lie on top.
+  const heap = (cx: number, cy: number, count: number) =>
+    Array.from({ length: count }, (_, i) => {
+      const far = 7.8 * Math.sqrt(i + 0.35);
+      const turn = i * 2.399963;
+      return {
+        x: cx + far * Math.cos(turn),
+        y: cy + far * Math.sin(turn),
+        red: (i * 7) % 17 < 7,
+      };
+    }).reverse();
+  const free = [
+    { x: 122, y: 24, from: [118, 58], to: [120, 38] },
+    { x: 110, y: 138, from: [116, 104], to: [113, 124] },
+    { x: 152, y: 134, from: [134, 104], to: [145, 122] },
+  ] as const;
+  return (
+    <g>
+      {[...heap(62, 80, 30), ...heap(182, 80, 21)].map(({ x, y, red }, i) => (
+        <Ball key={i} x={x} y={y} r={8.8} color={red ? proton : neutron} />
+      ))}
+      {free.map(({ x, y, from, to }) => (
+        <g key={x}>
+          <Arrow from={[...from]} to={[...to]} />
+          <Ball x={x} y={y} r={9} color={neutron} />
+        </g>
+      ))}
+    </g>
+  );
+}

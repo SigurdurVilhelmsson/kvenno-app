@@ -10515,6 +10515,45 @@ every word.
 - [ ] On a phone: the slider and its two buttons in Kanna and Klukkan í berginu are easy to use.
 - [ ] With a screen reader: the slider reads out the time that has passed, with its unit.
 
+### C100. Kjarnorka, the sixth new game for EFNA3RL05 (2026-12-28)
+
+For week 13 of EFNA3RL05, and the last of the six. Kanna, five numbered parts and the searches
+Bindiorkuferillinn and Keðjuhvarfið. What each holds and where its numbers come from is in
+`apps/games/3-ar/kjarnorka/README.md`. Claude drafted every word.
+
+**Choices to confirm**
+
+- [ ] **`Bindiorka á hverja kjarnaeind`** follows the later ruling for nucleon (2026-10-29). The book's
+      ruling set (2026-10-11) still has `kjarneind` in that phrase.
+- [ ] **`Undirmarkmassi` and `yfirmarkmassi`** are the headwords of the book's glossary. Its text writes
+      `undirmarksmassi` and `yfirmarksmassi`.
+- [ ] **Energy in J, never MeV,** as in the class's book.
+- [ ] **The mass of the atom is given, and the electrons are taken off** to get the nucleus. A student
+      who leaves them on is told so, and the answer is not accepted.
+- [ ] **Keðjuhvarfið and the reactor's power are a simplified picture** with round numbers of their own.
+      Weapons are not mentioned.
+- [ ] **How exact:** 1 % for a mass defect or an energy worked out from one, and 2 % where three or more
+      steps come before the answer.
+
+**Wording to read**
+
+- [ ] **The parts' names:** `1. Massarýrð og bindiorka`, `Bindiorkuferillinn`,
+      `2. Bindiorka á hverja kjarnaeind`, `3. Klofnun og samruni`, `4. Orka úr kjarnahvarfi`,
+      `Keðjuhvarfið` and `5. Kjarnaofninn`.
+- [ ] **The parts of the reactor:** `eldsneyti`, `hemilefni`, `hemilstangir`, `kælivökvi`,
+      `innilokunarkerfi`, and what each is said to do.
+- [ ] **On the menu:** that about half of the heat from inside the Earth comes from radioactive decay.
+- [ ] **Everyday phrases for the balance and the curve:** `lausar` eindir, `fastast bundinn`,
+      `massinn sem hverfur`.
+- [ ] **What a wrong answer is told** (the `why` and `slip` lines in `src/data/`).
+
+**Hand checks**
+
+- [ ] On a phone: the slider in Bindiorkuferillinn and the two number buttons under the balance are easy
+      to use.
+- [ ] With a screen reader: the balance says which side is heavier after each press, and the reactor's
+      power is read out after each step.
+
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of

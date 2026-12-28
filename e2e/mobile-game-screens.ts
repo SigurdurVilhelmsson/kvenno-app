@@ -3298,10 +3298,10 @@ const orgL2Past = (count: number): ScreenStep[] => [
 
 /**
  * The parts of the games for EFNA3RL05 (`3-ar/lotubundnir-eiginleikar`, `3-ar/galvaniker`,
- * `3-ar/rafgreining`, `3-ar/kjarnahvorf`, `3-ar/helmingunartimi`), whose items all run in the shared
- * `ItemPractice`. A wrong first try offers Næsta beside Reyna aftur, so a path goes past an item with
- * whatever is quickest to enter: the first option, a 1 in every field, the things in the order they
- * stand, or the middle of each open line on the graph.
+ * `3-ar/rafgreining`, `3-ar/kjarnahvorf`, `3-ar/helmingunartimi`, `3-ar/kjarnorka`), whose items all
+ * run in the shared `ItemPractice`. A wrong first try offers Næsta beside Reyna aftur, so a path goes
+ * past an item with whatever is quickest to enter: the first option, a 1 in every field, the things in
+ * the order they stand, or the middle of each open line on the graph.
  */
 const openPart = (section: string): ScreenStep[] => [
   { css: `[data-level-card="${section}"]` },
@@ -3656,6 +3656,36 @@ const HELM_TO_CRYSTAL: ScreenStep[] = [
   { fill: ['#aldur', '14'] },
   { fill: ['#aldur', '20'] },
 ];
+/** Kjarnorka: one neutron short of the third nucleus on the balance. */
+const orkaPile = (protons: number, neutrons: number): string[] => [
+  ...Array.from({ length: protons }, () => 'Róteindir, einni fleiri'),
+  ...Array.from({ length: neutrons }, () => 'Nifteindir, einni fleiri'),
+];
+const ORKA_TO_PILE: ScreenStep[] = [
+  ...openPart('kanna'),
+  ...tapButtons(...orkaPile(2, 2), 'Li-7', ...orkaPile(3, 4), 'O-16', ...orkaPile(8, 7)),
+];
+/** The top of the curve and three of the four beside it, by their place on the slider. */
+const ORKA_TO_TOP: ScreenStep[] = [
+  ...openPart('ferillinn'),
+  ...['7', '8', '9', '10'].flatMap((place): ScreenStep[] => [
+    { fill: ['#kjarni', place] },
+    ...tapButtons('Mæla'),
+  ]),
+  { fill: ['#kjarni', '11'] },
+];
+/** Nearly steady above the mark: up with one rod in, then two. */
+const ORKA_TO_FATES: ScreenStep[] = [...openPart('kedja'), ...tapButtons('5')];
+const ORKA_TO_STEADY: ScreenStep[] = [
+  ...searched(ORKA_TO_FATES, '3'),
+  ...tapButtons(
+    '1',
+    ...Array.from({ length: 4 }, () => 'Bíða eitt skref'),
+    '2',
+    ...Array.from({ length: 2 }, () => 'Bíða eitt skref')
+  ),
+];
+const ITEM_BOX: ScreenStep[] = [{ css: '[role="checkbox"]' }];
 const galvPowerItem = itemLoop(galvPower('9,9', '1'), {
   typed: true,
   together: [[{ css: '[data-item]' }, { css: 'input[aria-label="Veldisvísir"]' }]],
@@ -19312,6 +19342,169 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           itemNumbers('1'),
           ITEM_CHOICE
         ),
+        ...ITEM_CHOICE,
+        ...tapButtons('Athuga'),
+        WAIT_GUARD,
+        ...tapButtons('Sjá niðurstöður'),
+        SETTLE,
+      ],
+    },
+  ],
+  '3-ar/kjarnorka': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — þrír kjarnar á vog',
+      steps: [...ORKA_TO_PILE],
+      loop: searchLoop('Nifteindir, einni fleiri'),
+    },
+    {
+      name: 'Kanna — massinn sem vantar',
+      steps: [...searched(ORKA_TO_PILE, 'Nifteindir, einni fleiri')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — bruni metans',
+      steps: [...searched(ORKA_TO_PILE, 'Nifteindir, einni fleiri'), ...VARMABEKKUR_PREDICT],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...searched(ORKA_TO_PILE, 'Nifteindir, einni fleiri'),
+        ...VARMABEKKUR_PREDICT,
+        ...VARMABEKKUR_PREDICT,
+        SETTLE,
+      ],
+    },
+    { name: '1. Massarýrð og bindiorka — kennsla', steps: [...openPart('bindiorka')] },
+    {
+      name: '1. Massarýrð og bindiorka — lausar eindir',
+      steps: [...startPart('bindiorka')],
+      loop: typedItem('9'),
+    },
+    {
+      name: '1. Massarýrð og bindiorka — hvað bindiorka er',
+      steps: [...startPart('bindiorka'), ...pastItems(itemNumbers('1'), itemNumbers('1'))],
+      loop: itemLoop(ITEM_CHOICE),
+    },
+    {
+      name: '1. Massarýrð og bindiorka — nitur-14',
+      steps: [
+        ...startPart('bindiorka'),
+        ...pastItems(itemNumbers('1'), itemNumbers('1'), ITEM_CHOICE),
+      ],
+      loop: typedItem('9'),
+    },
+    {
+      name: '1. Massarýrð og bindiorka — súrefni-16',
+      steps: [
+        ...startPart('bindiorka'),
+        ...pastItems(itemNumbers('1'), itemNumbers('1'), ITEM_CHOICE, itemNumbers('1')),
+      ],
+      loop: galvPowerItem,
+    },
+    {
+      name: 'Bindiorkuferillinn — toppurinn',
+      steps: [...ORKA_TO_TOP],
+      loop: searchLoop('Mæla'),
+    },
+    {
+      name: 'Bindiorkuferillinn — endarnir tveir',
+      steps: [...searched(ORKA_TO_TOP, 'Mæla')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Bindiorkuferillinn — lok',
+      steps: [...searched(ORKA_TO_TOP, 'Mæla'), ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+    { name: '2. Bindiorka á hverja kjarnaeind — kennsla', steps: [...openPart('kjarnaeind')] },
+    {
+      name: '2. Bindiorka á hverja kjarnaeind — fjórir kjarnar á ferlinum',
+      steps: [...startPart('kjarnaeind'), ...pastItems(galvPower('1', '1'))],
+      loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    {
+      name: '2. Bindiorka á hverja kjarnaeind — raðað',
+      steps: [
+        ...startPart('kjarnaeind'),
+        ...pastItems(galvPower('1', '1'), ITEM_CHOICE, ITEM_CHOICE),
+      ],
+      loop: itemLoop(ITEM_ORDER),
+    },
+    { name: '3. Klofnun og samruni — kennsla', steps: [...openPart('klofnun')] },
+    {
+      name: '3. Klofnun og samruni — hvaða jafna',
+      steps: [...startPart('klofnun')],
+      loop: itemLoop(ITEM_CHOICE),
+    },
+    {
+      name: '3. Klofnun og samruni — nifteindir sem losna',
+      steps: [...startPart('klofnun'), ...pastItems(ITEM_CHOICE)],
+      loop: typedItem('9'),
+    },
+    {
+      name: '3. Klofnun og samruni — hvenær losnar orka',
+      steps: [
+        ...startPart('klofnun'),
+        ...pastItems(ITEM_CHOICE, itemNumbers('1'), ITEM_CHOICE, ITEM_CHOICE),
+      ],
+      loop: itemLoop(ITEM_BOX),
+    },
+    { name: '4. Orka úr kjarnahvarfi — kennsla', steps: [...openPart('orkan')] },
+    {
+      name: '4. Orka úr kjarnahvarfi — massinn sem hverfur',
+      steps: [...startPart('orkan')],
+      loop: typedItem('9'),
+    },
+    {
+      name: '4. Orka úr kjarnahvarfi — eitt gramm',
+      steps: [...startPart('orkan'), ...pastItems(itemNumbers('1'), galvPower('1', '1'))],
+      loop: galvPowerItem,
+    },
+    {
+      name: '4. Orka úr kjarnahvarfi — hvort eldsneytið',
+      steps: [
+        ...startPart('orkan'),
+        ...pastItems(
+          itemNumbers('1'),
+          galvPower('1', '1'),
+          galvPower('1', '1'),
+          itemNumbers('1'),
+          itemNumbers('1')
+        ),
+      ],
+      loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    {
+      name: 'Keðjuhvarfið — magnið',
+      steps: [...ORKA_TO_FATES],
+      loop: searchLoop('3'),
+    },
+    {
+      name: 'Keðjuhvarfið — stangirnar',
+      steps: [...ORKA_TO_STEADY],
+      loop: searchLoop('Bíða eitt skref'),
+    },
+    {
+      name: 'Keðjuhvarfið — lok',
+      steps: [...searched(ORKA_TO_STEADY, 'Bíða eitt skref'), SETTLE],
+    },
+    { name: '5. Kjarnaofninn — kennsla', steps: [...openPart('ofn')] },
+    {
+      name: '5. Kjarnaofninn — hvar eru stangirnar',
+      steps: [...startPart('ofn'), ...pastItems(ITEM_CHOICE)],
+      loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    {
+      name: '5. Kjarnaofninn — sesíum-137',
+      steps: [...startPart('ofn'), ...pastItems(...Array.from({ length: 5 }, () => ITEM_CHOICE))],
+      loop: typedItem('9'),
+    },
+    {
+      name: '5. Kjarnaofninn — niðurstöður',
+      steps: [
+        ...startPart('ofn'),
+        ...pastItems(...Array.from({ length: 5 }, () => ITEM_CHOICE), itemNumbers('1')),
         ...ITEM_CHOICE,
         ...tapButtons('Athuga'),
         WAIT_GUARD,

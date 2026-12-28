@@ -280,6 +280,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Reiknaðu hve mikið er eftir og hve gamall viður eða berg er',
             slug: 'helmingunartimi',
           },
+          {
+            title: 'Kjarnorka',
+            description: 'Finndu hvaðan orkan í kjörnum kemur og hvernig ofni er stýrt',
+            slug: 'kjarnorka',
+          },
         ],
       },
       // The elective of both terms. It begins on the second-year Lífræn nafnagift and
