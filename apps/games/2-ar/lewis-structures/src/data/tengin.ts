@@ -130,4 +130,4 @@ export const TENGIN_STEPS: TenginStep[] = [
 ];
 
 export const TENGIN_SUMMARY =
-  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Næsti hluti, Formleg hleðsla og vokmyndir, fjallar um hvernig slíkum jónum er lýst.';
+  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.';

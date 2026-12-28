@@ -10227,9 +10227,9 @@ after part 3. The menus say `N af 3 hlutum lokið`.
 - [ ] **Sentences that named a section:** Lögmál Hess's
       `Um hana er fyrsti hlutinn, Formerki ΔH og reglurnar tvær.`; Lewis-formúlur's
       `Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.`,
-      `Næsti hluti, Formleg hleðsla og vokmyndir, fjallar um hvernig slíkum jónum er lýst.` and
+      `Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.` and
       `Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`; VSEPR-rúmfræði's
-      `Næsti hluti, VSEPR-kenning, fer yfir lögunina skref fyrir skref.`; Millisameindakraftar's
+      `Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.`; Millisameindakraftar's
       `Næst greinir þú hvaða kraftar verka í hverju efni.`; and on Rafeindabygging's card in the Year 1
       list `Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir`.
 
