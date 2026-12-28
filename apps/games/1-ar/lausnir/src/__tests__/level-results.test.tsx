@@ -14,7 +14,7 @@ import { clockPastNextGuard } from './next-guard-clock';
  * No points anywhere in Lausnir — mobile-pass decision 58 (b), item 1 (b)
  * applied to this game. No running score inside a level, and each level ends
  * on the shared result screen with how many the student got right:
- * `N af M rétt` (`docs/game-ux-standard.md`). Stig 1 cannot be got wrong (a
+ * `N af M rétt` (`docs/game-ux-standard.md`). Part 1 cannot be got wrong (a
  * miss leaves the beaker live, and `Næsta` comes only with the right
  * concentration), so it reports completion and says `Lokið`.
  *
@@ -22,7 +22,7 @@ import { clockPastNextGuard } from './next-guard-clock';
  * level here is the real component, played through its buttons.
  */
 
-// Stig 3's problems are random; record each one the real generator makes, so
+// Part 3's problems are random; record each one the real generator makes, so
 // the test can look up the answer to the question on screen.
 const generated: Problem[] = [];
 vi.mock('../utils/problem-generator', async (importOriginal) => {
@@ -72,7 +72,7 @@ const radio = (ui: ReturnType<typeof within>, name: string | RegExp) =>
 const next = (ui: ReturnType<typeof within>) =>
   fireEvent.click(button(ui, /^(Næsta|Sjá niðurstöður)$/));
 
-describe('Stig 0 ends with "N af M rétt"', () => {
+describe('Rafkleyfi ends with "N af M rétt"', () => {
   it('counts a right second try, shows no tally while playing, and reports the count', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level0Electrolytes onComplete={onComplete} onBack={vi.fn()} />);
@@ -145,8 +145,8 @@ describe('Stig 0 ends with "N af M rétt"', () => {
   });
 });
 
-/** Volume, or particles, that bring each Stig 1 beaker to its target. */
-const STIG1_MOVES: ((ui: ReturnType<typeof within>) => void)[] = [
+/** Volume, or particles, that bring each part 1 beaker to its target. */
+const PART1_MOVES: ((ui: ReturnType<typeof within>) => void)[] = [
   (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '250' } }),
   (ui) => fireEvent.click(button(ui, '+10')),
   (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '500' } }),
@@ -158,14 +158,14 @@ const STIG1_MOVES: ((ui: ReturnType<typeof within>) => void)[] = [
   (ui) => fireEvent.change(ui.getByRole('slider'), { target: { value: '100' } }),
 ];
 
-describe('Stig 1 reports completion, not a count', () => {
+describe('Part 1 reports completion, not a count', () => {
   it('has no score while playing, and ends on "Lokið"', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
     const ui = within(container);
     fireEvent.click(button(ui, 'Byrja'));
 
-    STIG1_MOVES.forEach((move) => {
+    PART1_MOVES.forEach((move) => {
       expectNoRunningScore(container);
       // The prediction is never counted, right or wrong.
       fireEvent.click(radio(ui, 'Breytist ekki'));
@@ -212,7 +212,7 @@ describe('Stig 1 reports completion, not a count', () => {
     };
     // The second beaker is the first whose particles can be changed.
     predict();
-    STIG1_MOVES[0](ui);
+    PART1_MOVES[0](ui);
     fireEvent.click(button(ui, 'Athuga'));
     next(ui);
     predict();
@@ -231,7 +231,7 @@ describe('Stig 1 reports completion, not a count', () => {
   });
 });
 
-describe('Stig 2 shows no running score and reports a count', () => {
+describe('Part 2 shows no running score and reports a count', () => {
   it('counts a right second try and reports as the result opens', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
@@ -267,7 +267,7 @@ describe('Stig 2 shows no running score and reports a count', () => {
   });
 });
 
-describe('Stig 3 counts right answers and never gates completion', () => {
+describe('Part 3 counts right answers and never gates completion', () => {
   function play(rightAt: (i: number) => boolean) {
     generated.length = 0;
     const onComplete = vi.fn();

@@ -7,24 +7,24 @@ school textbook's `ch04/m68714`, _Heimtur efnahvarfa_ — which is one module co
 > "Kvennaskólinn Chemistry Game Template", documented a `create-game.sh` that does not exist in this
 > repository, and said nothing whatever about this game. Nothing was lost by replacing it.
 
-## The shape, and why it changes at Stig 3
+## The shape, and why it changes at part 3
 
-**Stig 1 and 2 count molecules. Stig 3 weighs them.** That is the book's own progression: it
+**Parts 1 and 2 count molecules. Part 3 weighs them.** That is the book's own progression: it
 introduces the limiting reactant with a picture of grilled cheese sandwiches — 28 slices of bread
 and 11 of cheese make 11 sandwiches — and then does the entire calculation in grams, because no
 chemist counts molecules.
 
 So the concept is taught as a picture and applied as a calculation. Siggi's 2026-08-29 ruling says
-there is no Level 4 and that material of this kind becomes **Apply-phase** content; Stig 3 is this
+there is no Level 4 and that material of this kind becomes **Apply-phase** content; part 3 is this
 game's Apply phase, and that is where percent yield went (his call, 2026-09-22).
 
-| Stig | Question                               | Units     |
+| Part | Question                               | Units     |
 | ---- | -------------------------------------- | --------- |
 | 1    | Which reactant runs out first?         | particles |
 | 2    | How often it runs, how much product?   | particles |
 | 3    | Limiting → theoretical yield → % yield | **grams** |
 
-## Heimtur — what Stig 3 asks
+## Heimtur — what part 3 asks
 
 Three steps per problem, the book's own order:
 
@@ -134,7 +134,7 @@ taken.
 
 ## Þrjár blöðrur, the opening (2026-12-25)
 
-The menu's first card, before Stig 1. Stig 1 states the rule and then asks for it; nothing asked a
+The menu's first card, before part 1. Part 1 states the rule and then asks for it; nothing asked a
 student first what happens when there is more of one reactant. Five pages, nothing counted, so it
 ends `Lokið`:
 
@@ -151,7 +151,7 @@ ends `Lokið`:
    and 8,7 g of the hydrogen are left.
 
 **What is derived.** The molecules come from `calculateCorrectAnswer`, the grams from
-`solveMassYield`, the functions Stig 1 to 3 use. The balloon is the gas at 20 °C and 1 atm from
+`solveMassYield`, the functions parts 1 to 3 use. The balloon is the gas at 20 °C and 1 atm from
 R = 0,08206 (ch09/m68751). A strip is 0,010 mol of magnesium and the acid 1,2 M, so 50 mL use up
 three strips; both numbers are chosen for the page and neither is on screen, since molarity comes
 later in the course. `src/__tests__/blodrur.test.ts` holds all twelve settings to sums done by hand.
@@ -161,24 +161,24 @@ up. The line under each flask says the same in words.
 
 ## On the one interface (2026-12-23)
 
-Stig 1 to 3 and the menu follow `docs/game-ux-standard.md`, so the game is in `ALIGNED`
+Parts 1 to 3 and the menu follow `docs/game-ux-standard.md`, so the game is in `ALIGNED`
 (`packages/shared/i18n/__tests__/ux-standard.test.ts`) whole, the bench below included. What a
 student meets:
 
-- **The menu** is four `MenuCard`s: `Stig 1: Grunnhugtök`, `Stig 2: Leiðbeind æfing`,
-  `Stig 3: Meistarapróf` and Ál og kopar. Each level's card shows its best `N af M rétt`. The
+- **The menu** is four `MenuCard`s: `1. Hvort klárast fyrst?`, `2. Hve mikið myndast?`,
+  `3. Heimtur í grömmum` and Ál og kopar. Each level's card shows its best `N af M rétt`. The
   old `Framvinda` box and the list `Hvað lærir þú?` are gone: the cards say both. A level is
   recorded as its result opens, so leaving from the result loses nothing.
-- **Stig 1** opens on one teaching page that ends `Byrja`, then eight choices of two. A choice of
+- **Part 1** opens on one teaching page that ends `Byrja`, then eight choices of two. A choice of
   two has no second try (the standard: a second try would only be the other option), so a wrong
   pick is told at once which reactant runs out and why, with both divisions.
-- **Stig 2** is eight typed counts, by turns how often the reaction can run and how many particles
+- **Part 2** is eight typed counts, by turns how often the reaction can run and how many particles
   of product form. A wrong first answer is told the slip its number makes (the higher quotient
   taken, the count not divided by the coefficient, the times not multiplied by the product's
   coefficient), else the method, and gets `Reyna aftur` beside `Næsta`. The second wrong answer
   prints the answer and the worked sum (`Útreikningur`). An entry that is not a whole number above
   zero is asked for again under the field and uses no try.
-- **Stig 3** opens on one page (below) and is then one run of fifteen steps: five problems, each the limiting reactant (a choice, one
+- **Part 3** opens on one page (below) and is then one run of fifteen steps: five problems, each the limiting reactant (a choice, one
   try), the theoretical yield and the percent yield (typed, two tries each). The chip over the
   card says `Dæmi 2 af 5 · Skref 3 af 3`. What a step found stays on the card for the next step,
   which works from it, so a student who missed step 1 still works step 2 from the right reactant.
@@ -191,18 +191,18 @@ student meets:
   other number, and that every graded step rejects zero, double, half and a word. A slip that
   lands on the right answer is dropped (`vatn`: the mass worked without the mole ratio is the
   right mass, since the ratio is 1 : 1).
-- **`AnswerField`** (`components/AnswerField.tsx`) is Stig 3's field: the label on the field's
+- **`AnswerField`** (`components/AnswerField.tsx`) is part 3's field: the label on the field's
   row, the decimal comma read by `parseStudentNumber`, Enter as `Athuga`, and the line that asks
   again.
-- **Fit.** On a phone the method box of Stig 2 stands above the counts, so the counts are
+- **Fit.** On a phone the method box of part 2 stands above the counts, so the counts are
   directly over the field, and the reactant cards are close-set so five balls stand in a row at
   360 px. The data a number is typed from and its field are at most 334 px apart, inside the
   352 px a keyboard leaves. On a laptop the method box stands over the field and the worked
-  solution under the action row, beside the verdict, so nothing in Stig 1 or 2 scrolls at 1366 by
-  768 and Stig 3 scrolls only to read the worked calculation. Played with wrong answers on every
+  solution under the action row, beside the verdict, so nothing in parts 1 or 2 scrolls at 1366 by
+  768 and part 3 scrolls only to read the worked calculation. Played with wrong answers on every
   item at 360 by 640, 390 by 664, 375 by 548, 740 by 340, 1366 by 657 and 1440 by 789. Known
-  limits, all in `docs/REVIEW-QUEUE.md` C47: at 375 by 548 Stig 2's first item opens with `Athuga`
-  about 20 px under the screen and Stig 3's last verdict leaves `Næsta` up to 22 px under; on a
+  limits, all in `docs/REVIEW-QUEUE.md` C47: at 375 by 548 part 2's first item opens with `Athuga`
+  about 20 px under the screen and part 3's last verdict leaves `Næsta` up to 22 px under; on a
   phone on its side a shown answer is a short scroll.
 
 Tests: `level1.test.tsx`, `level2.test.tsx` and `level3.test.tsx` play each level through the real
@@ -316,8 +316,8 @@ and the section in `App.tsx`). Its phone paths and loops are the `Ál og kopar` 
 ```
 packages/shared/data/elements.ts    atomic masses, the platform's single source
 packages/shared/utils/formula.ts    parse a formula, weigh it
-src/utils/calculations.ts           the molecule-count maths for Stig 1-2
-src/utils/yield.ts                  the mass maths for Stig 3, which an answer is compared with
+src/utils/calculations.ts           the molecule-count maths for part 1-2
+src/utils/yield.ts                  the mass maths for part 3, which an answer is compared with
 src/utils/worked.ts                 the same calculation as it is printed, to four figures a line
 src/data/reactions.ts               20 reactions
 src/data/yieldProblems.ts           5 mass problems; only the givens are written down
@@ -352,7 +352,7 @@ and never names the solid before the student has.
 
 Every screen was read cold with the five questions of `docs/game-ux-standard.md`. What changed:
 
-- **Stig 3 opens on a page of its own** (`YieldIntro.tsx`). The level asked for `fræðilegar heimtur`
+- **Part 3 opens on a page of its own** (`YieldIntro.tsx`). The level asked for `fræðilegar heimtur`
   and `prósentuheimtur` without saying what either is. The page says why grams become moles, gives
   the three words one line each and works one example, copper in oxygen, which is none of the five
   problems and whose limiting reactant is the heavier one.
@@ -363,7 +363,7 @@ Every screen was read cold with the five questions of `docs/game-ux-standard.md`
   unrounded `solveMassYield`.
 - **Each step brings its own working.** It came only after the last of the three, so a student who
   missed the limiting reactant was told `Rétt svar: H₂.` and met the reason two steps later.
-- **Stig 2 shows the method for the question it asks.** One box gave the whole method on every item,
+- **Part 2 shows the method for the question it asks.** One box gave the whole method on every item,
   and the line under the question said `Reiknaðu: min(Mg ÷ 3, N₂ ÷ 1)`. The box now carries the one
   step asked for, and the line says what one run uses up: `Í hvert skipti eyðast 3 Mg og 1 N₂.`
 - **One verb:** a reactant `klárast`. It was `eyðist`, `rennur út` and `klárast` for one event, and
@@ -379,13 +379,13 @@ hana.` is `Stilltu efnajöfnu hvarfsins.`, since the equation is given.
 
 **Fixed 2026-09-23**, each guarded since 2026-12-23 by `level1.test.tsx`, `level2.test.tsx`,
 `level3.test.tsx` or `level-recorded.test.tsx`, which replaced the three test files of the old
-screens. Stig 1's answer alternated left, right, left, … on every run
+screens. Part 1's answer alternated left, right, left, … on every run
 (`CURRICULUM_REVIEW.md:198`), so it could be scored in full without reading; which side is
-limiting is now half each way in a shuffled order. Playing Stig 1 or 2 again from its result
+limiting is now half each way in a shuffled order. Playing parts 1 or 2 again from its result
 replayed the identical set whose answers had just been shown; it now draws a new one, the
-`lotukerfid`/`molmassi`/`lausnir` idiom. Stig 3's `Athuga` graded an empty step as wrong and
+`lotukerfid`/`molmassi`/`lausnir` idiom. Part 3's `Athuga` graded an empty step as wrong and
 printed the answer; it now waits for a choice or a number, and Enter submits a typed answer. A
-Stig 3 finished with nothing right is recorded as played all the same.
+part 3 finished with nothing right is recorded as played all the same.
 
 **Also fixed the same day, guarded by `yield.test.ts`:** the `vatn` review text printed 2 mol of
 hydrogen against 1,5 mol of oxygen and then said the mole count decides which runs out — where the
@@ -394,7 +394,7 @@ decides, with the two quotients. Only that clause changed.
 
 **Fixed 2026-10-23, Siggi's rulings on the 2026-09-23 decisions:**
 
-- **Decision 55 (a): Stig 1 now poses the item its own misconception text is about.** Three items a
+- **Decision 55 (a): part 1 now poses the item its own misconception text is about.** Three items a
   run put the limiting reactant on the side with more molecules — 6 H₂ against 4 O₂, 3 times
   against 4 — drawn from the 2:1 reactions, whose larger coefficient is always on the left, so the
   half-each-way split still holds (February's fix, `FEBRUARY-DECISIONS-RECOVERED.md:358`).
@@ -408,12 +408,12 @@ decides, with the two quotients. Only that clause changed.
   picked (`limitingPickSlip` in `utils/slips.ts`): the lighter mass is told a lighter reactant
   can be in excess, a heavier one with fewer moles to divide by the coefficient, and a heavier one
   with more moles keeps the old sentence. `slips.test.ts` and `level3.test.tsx` hold it.
-- **Decision 57 (a), B7: Stig 1 and 2 count `eindir`, not `sameindir`.** They counted Mg, Na, K,
+- **Decision 57 (a), B7: parts 1 and 2 count `eindir`, not `sameindir`.** They counted Mg, Na, K,
   Ca, Zn and Cu, atoms that react to ionic formula units, as molecules. The neutral `eindir`
   (`particle;eind`) now covers every particle the two levels count, H₂ and O₂ included, so the
   word never depends on the species: the reactant cards (`6 eindir`), each ball's accessible name
-  (`Mg eind`, in `Molecule.tsx`), and `fjölda einda` in Stig 1's method and the two levels'
-  questions and feedback. Stig 3 weighs in grams and never named the particles. The `Molecule`
+  (`Mg eind`, in `Molecule.tsx`), and `fjölda einda` in part 1's method and the two levels'
+  questions and feedback. Part 3 weighs in grams and never named the particles. The `Molecule`
   component keeps its name, which no student reads. `particle-word.test.tsx` plays both levels and
   fails on `sameind` in their text or aria-labels.
 

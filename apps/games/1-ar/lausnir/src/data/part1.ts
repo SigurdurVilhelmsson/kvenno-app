@@ -1,7 +1,7 @@
-/** Moles one drawn particle stands for, in Stig 1 and Stig 2. */
+/** Moles one drawn particle stands for, in parts 1 and 2. */
 export const MOL_PER_PARTICLE = 0.01;
 
-/** Stig 1's six beakers: what is in each at the start, and the molarity it is to be brought to. */
+/** Part 1's six beakers: what is in each at the start, and the molarity it is to be brought to. */
 export interface Challenge {
   id: number;
   type: 'dilution' | 'buildSolution' | 'concentrationMatch';

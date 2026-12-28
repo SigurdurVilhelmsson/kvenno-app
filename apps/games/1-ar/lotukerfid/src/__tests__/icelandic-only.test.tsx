@@ -22,8 +22,8 @@ describe('Lotukerfið is in Icelandic only', () => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
     expect(screen.getByText('Kynntu þér lotukerfið, frumefni og atómbyggingu')).toBeTruthy();
-    expect(screen.getByText('Stig 1: Þekkja frumefni')).toBeTruthy();
-    expect(screen.getByText('Stig 3: Atómbygging')).toBeTruthy();
+    expect(screen.getByText('2. Þekkja frumefni')).toBeTruthy();
+    expect(screen.getByText('1. Atómbygging')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();
   });

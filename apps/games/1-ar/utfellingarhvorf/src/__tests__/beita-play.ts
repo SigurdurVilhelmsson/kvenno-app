@@ -4,7 +4,7 @@ import { expect } from 'vitest';
 import { SCENARIOS, type Scenario } from '../data/problems';
 
 /**
- * Plays Beita through its real buttons, for the tests that need a run.
+ * Plays part 3 through its real buttons, for the tests that need a run.
  *
  * A scenario is three steps: does anything precipitate, which product is it,
  * and the nettójónajafna built from the tray. `how` says where the student

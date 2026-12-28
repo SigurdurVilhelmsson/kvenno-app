@@ -689,7 +689,7 @@ All navigation buttons and tool tiles should use:
 - `onInfoClick` — renders the "Upplýsingar" button **only when provided**; there is no "Admin" button
 - `variant` — `'default'` | `'game'` (the game variant is a slim header with a back link)
 - `activeTrack` — highlights the current track tab
-- `backHref`, `backLabel` (default "Fleiri leikir" for a link, "Til baka" with `onBack`), `gameTitle` — used by the game variant. In a game `backHref` is the year's list of games
+- `backHref`, `backLabel` (default "Fleiri viðfangsefni" for a link, "Til baka" with `onBack`), `gameTitle` — used by the game variant. In a game `backHref` is the year's list of games
 
 ### Layout (as shipped):
 
@@ -725,7 +725,7 @@ Rebuilt 2026-12-26. The heading asks the student what to practise (`Hvað ætlar
 page is two sections (`apps/landing/src/pages/Home.tsx`):
 
 1. **Efnafræði**: one panel for each of the three years, with two of that year's drawings, a line on
-   what the year is about and the number of games. `Allir leikir` leads to `/efnafraedi`.
+   what the year is about and the number of games. `Öll viðfangsefni` leads to `/efnafraedi`.
 2. **Íslenskubraut**: its seven cards, each with an approved picture of one of its own words. Each
    opens the card itself; `Öll spjöld` leads to `/islenskubraut/`. ARASAAC's credit stands below.
 
@@ -733,7 +733,7 @@ page is two sections (`apps/landing/src/pages/Home.tsx`):
 ┌──────────────────────────────────────────────┐
 │ Hvað ætlar þú að æfa?                        │
 │                                              │
-│ Efnafræði                       Allir leikir │
+│ Efnafræði                  Öll viðfangsefni  │
 │ ┌────────────┐ ┌────────────┐ ┌────────────┐ │
 │ │  drawing   │ │  drawing   │ │  drawing   │ │
 │ └────────────┘ └────────────┘ └────────────┘ │

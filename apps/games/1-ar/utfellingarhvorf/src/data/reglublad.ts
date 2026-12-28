@@ -1,6 +1,6 @@
 /**
  * Reglublaðið: the solubility rules, written by the student from the glasses
- * of the pouring bench before the book's table is shown (`Skilja`, its first
+ * of the pouring bench before the book's table is shown (`1. Leysnireglur og jónajöfnur`, its first
  * part; `docs/game-ux-standard.md`, "A control that stays live").
  *
  * The bench pours seventeen pairs of solutions. Every salt in a bottle was
@@ -24,9 +24,9 @@
  * so a change to the bench's glasses that moves one is seen.
  */
 
+import type { Salt } from '../engine/precipitation';
 import { ANIONS, CATIONS, SOLUBILITY_RULES, type Ion, type SolubilityRule } from './ions';
 import { SCENARIOS } from './problems';
-import type { Salt } from '../engine/precipitation';
 
 /** One salt the bench showed, and what it did in water. */
 export interface Seen {

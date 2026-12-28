@@ -7,7 +7,7 @@ import { REACTIONS } from './reactions';
 
 /**
  * Þrjár blöðrur, the opening of Takmarkandi hvarfefni: what stops a reaction, seen before it is
- * worked out. Stig 1 opens on the rule itself; nothing asked the student first what happens when
+ * worked out. Part 1 opens on the rule itself; nothing asked the student first what happens when
  * there is more of one reactant.
  *
  * - Three flasks with the same acid and more magnesium in each: the balloons stop growing.

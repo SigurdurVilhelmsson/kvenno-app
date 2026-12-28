@@ -1,11 +1,11 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { cell, check, field, next, question, retry, start, type, verdict } from './play';
 import { Level3, generateQuestions } from '../components/Level3';
 import { ELEMENTS } from '../data/elements';
 import { averageMass, ISOTOPE_SAMPLES } from '../data/isotopes';
+import { clockPastNextGuard } from './next-guard-clock';
+import { cell, check, field, next, question, retry, start, type, verdict } from './play';
 
 // The action row ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
@@ -13,7 +13,7 @@ clockPastNextGuard();
 afterEach(cleanup);
 
 /**
- * Stig 3 grades the number the student typed, and writes its questions in
+ * Part 1 grades the number the student typed, and writes its questions in
  * Icelandic that agrees with itself.
  *
  * Until 2026-09-23 the grader read its field with `parseInt`, which stops at
@@ -51,7 +51,7 @@ function answerTo(text: string): number | string | null {
   return el.atomicNumber;
 }
 
-describe('Stig 3 grader', () => {
+describe('Part 1 grader', () => {
   it('marks a non-whole count wrong instead of reading its integer part', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
     start();
@@ -165,7 +165,7 @@ describe('Stig 3 grader', () => {
   });
 });
 
-describe('Stig 3 templates', () => {
+describe('Part 1 templates', () => {
   const questions = Array.from({ length: 300 }, () => generateQuestions()).flat();
 
   it('covers every element in the pool but the one the teaching page works through', () => {

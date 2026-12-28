@@ -6,7 +6,7 @@ import { PREFIXES, segmentName } from '../data/naming';
 import { buildablePool } from '../utils/nameParts';
 
 /**
- * Acids and hydrates in Stig 3, year-1 plan item 13 (2026-11-15), from the book's
+ * Acids and hydrates in part 3, year-1 plan item 13 (2026-11-15), from the book's
  * `ch02/m68698`. The names are the book's own, lower-cased as it prints them, and the
  * water count in a hydrate's name follows from its formula.
  */

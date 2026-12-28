@@ -25,13 +25,13 @@ import { Beaker, Bottle, Mixed } from './KannaViews';
  * Nothing here names a rule. The pairs are chosen so that the pattern is
  * visible before it is stated — every nítrat pairing stays clear, silver keeps
  * precipitating, and the same anion behaves differently with different
- * partners. The Skilja phase then hands over the table that explains it.
+ * partners. The part 1 then hands over the table that explains it.
  *
  * `ORPHANED_GAMES_ASSESSMENT.md:330` noted that the old game had no Explore
  * phase at all and went straight to testing. This is that phase.
  *
  * A teaching page in the terms of `docs/game-ux-standard.md`: it ends in the
- * one orange button, `Áfram`, which goes on to Skilja. Pouring is something
+ * one orange button, `Áfram`, which goes on to part 1. Pouring is something
  * done with the hands, so its button is the sky-blue `LabAction`, never taken
  * for the way on. The `SectionBar` above it is `KannaScreen`'s.
  */

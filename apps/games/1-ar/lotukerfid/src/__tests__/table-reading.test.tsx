@@ -12,7 +12,7 @@ import { CATEGORY_LABELS, getClassification } from '../data/elements';
  * The text that teaches a student to read a table cell describes the cell the
  * game draws.
  *
- * Until 2026-09-23 Stig 3's intro said the atomic number is at the bottom of a
+ * Until 2026-09-23 part 1's intro said the atomic number is at the bottom of a
  * cell and the mass at the top. Every cell this game draws — and every
  * periodic table in the textbook — has them the other way round, and the
  * game's own misconception text (`utils/misconceptions.ts`) already said so.
@@ -41,7 +41,7 @@ describe('reading a cell', () => {
     expect(within(container).getByRole('group', { name: 'Lotukerfið' })).toBeTruthy();
   });
 
-  it('Stig 3 teaches the same layout', () => {
+  it('part 1 teaches the same layout', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
     const heading = screen.getByRole('heading', { name: /Hvar finn ég upplýsingarnar/ });
     const text = heading.nextElementSibling?.textContent ?? '';
@@ -51,15 +51,15 @@ describe('reading a cell', () => {
 });
 
 /**
- * The legend agrees with what Stig 2 grades.
+ * The legend agrees with what part 3 grades.
  *
- * Stig 2 counts halogens and noble gases as málmleysingjar (`getClassification`), while the
+ * Part 3 counts halogens and noble gases as málmleysingjar (`getClassification`), while the
  * legend set them beside a swatch called plain `Málmleysingjar`, as if they were not. Ruled
  * 2026-10-02 (decisions item 35): that swatch is `Aðrir málmleysingjar`. Item 21 named the
  * post-transition metals `tregir málmar` and the f-block `lantaníð` and `aktiníð`.
  */
 describe('the legend', () => {
-  it('calls the plain nonmetals the other ones, since Stig 2 counts halogens and noble gases too', () => {
+  it('calls the plain nonmetals the other ones, since part 3 counts halogens and noble gases too', () => {
     expect(getClassification('halogen')).toBe('málmleysingi');
     expect(getClassification('noble-gas')).toBe('málmleysingi');
     const { container } = render(<PeriodicTable interactive={false} />);
@@ -93,7 +93,7 @@ describe('the legend', () => {
  * A border is given a colour.
  *
  * Tailwind v4 draws a bare `border` in `currentColor`, so the four boxes of
- * Stig 3's particle breakdown came out with near-black outlines among the
+ * part 1's particle breakdown came out with near-black outlines among the
  * game's warm greys. Static class lists only; one built from a colour variable
  * is left to whoever wrote the variable.
  */

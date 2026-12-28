@@ -2,14 +2,14 @@
 import { render, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { addPart, check, formula, nameFor, next, result, setup, tray, verdictText } from './play';
 import { Level3 } from '../components/Level3';
 import { segmentName } from '../data/naming';
+import { addPart, check, formula, nameFor, next, result, setup, tray, verdictText } from './play';
 
 setup();
 
 /**
- * Play Stig 3 the way a student does, and require every question to be
+ * Play part 3 the way a student does, and require every question to be
  * answerable.
  *
  * This is the direct guard on the defect. The level asks the student to build a
@@ -24,7 +24,7 @@ setup();
  * distractors are both shuffled.
  */
 
-describe('every question Stig 3 asks can be answered', () => {
+describe('every question part 3 asks can be answered', () => {
   const playOneRun = () => {
     const onComplete = vi.fn();
     render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);

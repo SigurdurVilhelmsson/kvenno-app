@@ -336,7 +336,7 @@ describe('the sets the menu offers', () => {
     expect(new Set(placed).size).toBe(placed.length);
   });
 
-  it('keeps molarity out of Æfa and Beita, which come before the course reaches solutions', () => {
+  it('keeps molarity out of parts 2 and 3, which come before the course reaches solutions', () => {
     for (const set of ['aefa', 'beita'] as const) {
       for (const problem of problemsForSet(set)) {
         expect(usesMolarity(problem), `${problem.id} in ${set} has a molarity card`).toBe(false);
@@ -349,7 +349,7 @@ describe('the sets the menu offers', () => {
     const set = problemsForSet('lausnir');
     // B8 weighs a precipitate and has no molarity card. It needs solutions and
     // precipitation all the same, which the course reaches with molarity, so
-    // it closes this set rather than Beita.
+    // it closes this set rather than part 3.
     expect(set.filter((p) => !usesMolarity(p)).map((p) => p.id)).toEqual(['B8']);
     expect(set[set.length - 1].id).toBe('B8');
   });

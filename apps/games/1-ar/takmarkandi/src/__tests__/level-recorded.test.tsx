@@ -2,6 +2,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { YIELD_PROBLEMS } from '../data/yieldProblems';
 import {
   PROGRESS_KEY,
   TITLES,
@@ -16,8 +18,6 @@ import {
   setup,
   write,
 } from './play';
-import App from '../App';
-import { YIELD_PROBLEMS } from '../data/yieldProblems';
 
 setup();
 
@@ -40,15 +40,15 @@ const open = (level: Level) => fireEvent.click(card(level));
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? '{}');
 const save = (progress: object) => localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
 
-/** Plays Stig 1 to its result with `right` of the eight right. */
-function playStig1(right: number) {
+/** Plays part 1 to its result with `right` of the eight right. */
+function playPart1(right: number) {
   open(1);
   begin();
   for (let q = 0; q < 8; q++) answer1(q < right);
 }
 
-/** Plays Stig 2 to its result with `right` of the eight right at once, the rest left wrong. */
-function playStig2(right: number) {
+/** Plays part 2 to its result with `right` of the eight right at once, the rest left wrong. */
+function playPart2(right: number) {
   open(2);
   for (let q = 0; q < 8; q++) {
     write(q < right ? String(count2().answer) : '9999');
@@ -57,8 +57,8 @@ function playStig2(right: number) {
   }
 }
 
-/** Plays Stig 3 to its result with every step of `right` problems right. */
-function playStig3(right: number) {
+/** Plays part 3 to its result with every step of `right` problems right. */
+function playPart3(right: number) {
   open(3);
   begin();
   for (let p = 0; p < YIELD_PROBLEMS.length; p++) {
@@ -97,9 +97,9 @@ describe('the menu', () => {
 });
 
 describe('a level is recorded as its result opens', () => {
-  it('Stig 1', () => {
+  it('1. Hvort klárast fyrst?', () => {
     render(<App />);
-    playStig1(5);
+    playPart1(5);
     expect(result()).toBe('5 af 8 rétt');
     // Before any button of the result is pressed.
     expect(saved()).toMatchObject({ level1Completed: true, level1Correct: 5, level1Total: 8 });
@@ -108,27 +108,27 @@ describe('a level is recorded as its result opens', () => {
     expect(card(2).textContent).not.toMatch(/rétt|Lokið/);
   });
 
-  it('Stig 2', () => {
+  it('2. Hve mikið myndast?', () => {
     render(<App />);
-    playStig2(6);
+    playPart2(6);
     expect(result()).toBe('6 af 8 rétt');
     expect(saved()).toMatchObject({ level2Completed: true, level2Correct: 6, level2Total: 8 });
     press('Til baka í valmynd');
     expect(card(2).textContent).toContain('6 af 8 rétt');
   });
 
-  it('Stig 3, by steps', () => {
+  it('part 3, by steps', () => {
     render(<App />);
-    playStig3(3);
+    playPart3(3);
     expect(result()).toBe(`9 af ${STEPS} rétt`);
     expect(saved()).toMatchObject({ level3Completed: true, level3Correct: 9, level3Total: STEPS });
     press('Til baka í valmynd');
     expect(card(3).textContent).toContain(`9 af ${STEPS} rétt`);
   });
 
-  it('Stig 3 with nothing right is finished all the same', () => {
+  it('part 3 with nothing right is finished all the same', () => {
     render(<App />);
-    playStig3(0);
+    playPart3(0);
     expect(saved()).toMatchObject({ level3Completed: true, level3Correct: 0, level3Total: STEPS });
     press('Til baka í valmynd');
     expect(card(3).textContent).toContain(`0 af ${STEPS} rétt`);
@@ -139,7 +139,7 @@ describe('the best run is kept', () => {
   it('a worse run does not lower it, a better one raises it', () => {
     save({ level1Completed: true, level1Correct: 6, level1Total: 8, level2Completed: false });
     render(<App />);
-    playStig1(3);
+    playPart1(3);
     expect(result()).toBe('3 af 8 rétt');
     expect(saved().level1Correct).toBe(6);
     press('Æfa aftur');
@@ -151,7 +151,7 @@ describe('the best run is kept', () => {
 
   it('a run played again from its result is recorded too', () => {
     render(<App />);
-    playStig2(2);
+    playPart2(2);
     expect(saved().level2Correct).toBe(2);
     press('Æfa aftur');
     for (let q = 0; q < 8; q++) {
@@ -172,7 +172,7 @@ describe('progress saved before counts were kept', () => {
     expect(card(1).textContent).not.toContain('50');
   });
 
-  it('takes old Stig 3 points for the level having been played', () => {
+  it('takes old part 3 points for the level having been played', () => {
     save({ level1Completed: false, level2Completed: false, level3BestScore: 120 });
     render(<App />);
     expect(card(3).textContent).toContain('Lokið');

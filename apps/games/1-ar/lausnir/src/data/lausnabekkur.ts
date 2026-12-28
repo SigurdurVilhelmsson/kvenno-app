@@ -720,7 +720,8 @@ export function resultLine(id: SheetId): string {
 
 /** Where the worksheet's last part is: the teacher's precipitation of KI with Pb(NO₃)₂. */
 export const LAST_PART = {
-  before: 'Síðasti hluti verkseðilsins, útfellingarhvarfið með KI og Pb(NO₃)₂, er í leiknum ',
+  before:
+    'Síðasti hluti verkseðilsins, útfellingarhvarfið með KI og Pb(NO₃)₂, er í viðfangsefninu ',
   game: 'Útfellingarhvörf',
   href: '/efnafraedi/1-ar/games/utfellingarhvorf.html',
   after: '.',

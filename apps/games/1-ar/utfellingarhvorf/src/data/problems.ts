@@ -23,7 +23,7 @@ export interface Scenario {
   id: string;
   /**
    * What is worth knowing of this glass. Kanna prints it before any rule or equation has been
-   * taught, and Beita prints it last, so it says what is seen and uses neither `auðleyst`,
+   * taught, and part 3 prints it last, so it says what is seen and uses neither `auðleyst`,
    * `meðjón` nor the name of an equation, and it never points at another part of a screen.
    */
   context: string;

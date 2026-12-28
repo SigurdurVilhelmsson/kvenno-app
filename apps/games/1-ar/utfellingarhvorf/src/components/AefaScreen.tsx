@@ -24,7 +24,7 @@ import { SALTS_OF } from '../data/reglublad';
 import { decidingRules } from '../engine/precipitation';
 
 /**
- * Æfa — the solubility drill: is this compound auðleyst, and by which rule?
+ * Part 2 — the solubility drill: is this compound auðleyst, and by which rule?
  *
  * **Two answers are required, not one**, and that is the design. "Auðleyst"
  * alone is a coin flip a student can win half the time; naming the rule is what
@@ -51,7 +51,7 @@ import { decidingRules } from '../engine/precipitation';
  * 2026-12-24, by his rule for every game): a second try at it can only pick
  * the other option. So a compound whose first try had that answer wrong is not
  * counted. `Reyna aftur` still stands, as it does at a two-option step in
- * Beita: the student sets the answer right, and a right second try is told
+ * part 3: the student sets the answer right, and a right second try is told
  * that it is not counted. A first try that had the first answer right and the
  * rule wrong is unchanged: the rule has seven options, and its second try
  * counts.
@@ -67,7 +67,7 @@ interface Props {
   onBack: () => void;
 }
 
-const TITLE = 'Æfa';
+const TITLE = '2. Auðleyst eða torleyst?';
 const QUESTIONS = 10;
 
 const SOLUBLE_OPTIONS = [

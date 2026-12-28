@@ -101,7 +101,7 @@ export function useIsPhone(): boolean {
 /**
  * Tailwind's `lg` (and not a phone on its side), the width from which a game may lay a control and the view it
  * drives side by side so a laptop shows both without scrolling (PR #205, pH
- * Títrun Stig 2, and the laptop pass that followed). Never a phone, so a layout
+ * Títrun part 2, and the laptop pass that followed). Never a phone, so a layout
  * keyed on it leaves phones exactly as they were.
  */
 export const WIDE_QUERY = '(min-width: 1024px) and (min-height: 501px)';

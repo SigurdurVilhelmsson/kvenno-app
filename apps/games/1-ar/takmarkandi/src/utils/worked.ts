@@ -3,7 +3,7 @@ import { formatDecimal, molarMassOf } from '@shared/utils';
 import type { Reaction } from '../types';
 
 /**
- * Stig 3's calculation as it is printed: every line gives its printed result on a calculator,
+ * Part 3's calculation as it is printed: every line gives its printed result on a calculator,
  * worked from the numbers printed on the lines above (`worked-lines.test.ts`).
  *
  * The screen used to work with unrounded numbers and print them to two or three decimals, so

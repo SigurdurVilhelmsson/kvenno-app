@@ -1,11 +1,11 @@
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { describe, it, expect, afterEach } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { bySymbol, cell, check, next, options, question, retry, start, verdict } from './play';
 import { Level1 } from '../components/Level1';
 import { Level3 } from '../components/Level3';
 import { nameInSentence } from '../data/elements';
+import { clockPastNextGuard } from './next-guard-clock';
+import { bySymbol, cell, check, next, options, question, retry, start, verdict } from './play';
 
 // The action row ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
@@ -25,7 +25,7 @@ afterEach(cleanup);
 
 const RIGHT_OR_WRONG = /bg-(red|green)-|border-(red|green)-|ring-(red|green)-/;
 
-describe('Stig 1 name-by-symbol', () => {
+describe('Part 2 name-by-symbol', () => {
   it('outlines the option picked, colours none right or wrong, and clears a wrong pick on Reyna aftur', () => {
     let checked = 0;
     // A run carries three name-by-symbol questions; two runs is plenty.
@@ -79,7 +79,7 @@ describe('Stig 1 name-by-symbol', () => {
   });
 });
 
-describe('Stig 3 identify-by-particles', () => {
+describe('Part 1 identify-by-particles', () => {
   it('rings the cell picked in orange and the answer in blue once it is out, never in red', () => {
     let checked = 0;
     for (let run = 0; run < 2; run++) {

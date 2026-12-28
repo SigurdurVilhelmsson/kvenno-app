@@ -11,7 +11,6 @@ import {
 } from '@shared/components';
 import { focusTarget, useArmedAfter, useIsWide } from '@shared/utils';
 
-import { MERCURY_ION } from './Leysnireglur';
 import {
   FAMILIES,
   SHEET,
@@ -23,9 +22,10 @@ import {
   type Family,
   type Judgement,
 } from '../data/reglublad';
+import { MERCURY_ION } from './Leysnireglur';
 
 /**
- * Reglublaðið: the first part of Skilja. The student writes the solubility
+ * Reglublaðið: the opening of part 1. The student writes the solubility
  * rules from the salts the pouring bench showed, and the sheet is then set
  * beside the book's table (`../data/reglublad.ts` says where the salts and the
  * accepted rules come from).
@@ -36,13 +36,13 @@ import {
  * says how many salts of which list the rule gets wrong, naming none, and it
  * goes when the rule is changed. The row keeps `Athuga` and has no
  * `Reyna aftur`, and nothing is counted: only the right rule is ever committed,
- * so Skilja still ends `Lokið`.
+ * so part 1 still ends `Lokið`.
  */
 
 interface PageProps {
-  /** Skilja's bar at a page of it: `SkiljaScreen` holds the one bar of the three parts. */
+  /** Part 1's bar at a page of it: `SkiljaScreen` holds the one bar of its three sections. */
   bar: (page: number) => ReactNode;
-  /** This part's first page among Skilja's pages. */
+  /** This part's first page among part 1's pages. */
   first: number;
 }
 

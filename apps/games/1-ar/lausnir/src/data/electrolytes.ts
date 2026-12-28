@@ -1,5 +1,5 @@
 /**
- * Stig 0 — Rafkleyfi. What a solute turns into when it dissolves.
+ * Rafkleyfi. What a solute turns into when it dissolves.
  *
  * Brown ch. 11 in the school's own textbook, which is why this lives in Lausnir
  * and not in `1-ar/utfellingarhvorf`: the book puts precipitation in ch. 4 and

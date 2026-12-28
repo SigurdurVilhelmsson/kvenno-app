@@ -6,12 +6,12 @@ import { ExtraMark } from './ExtraMark';
 type MenuCardKind = 'kanna' | 'naermynd' | 'aefing' | 'tilraun';
 
 /**
- * What a card on a game's menu is. A section's colour follows its number, so a student
- * meets the same colour at the same place in every game: blue, green, purple and orange,
- * whatever each game calls them (Stig 1–3, Skilja/Æfa/Beita). Siggi's ruling,
- * 2026-11-17: one card look, each game keeps its own section names.
+ * What a card on a game's menu is. A part's colour follows its number, so a student meets
+ * the same colour at the same place in every game: blue, green, purple and orange. Only a
+ * part that builds on the one before it has a number, counted from 1 down the menu, and its
+ * title names what it teaches (Siggi's ruling, 2026-12-28; `section-names.test.tsx`).
  *
- * The four kinds beside the sections carry one colour each (`docs/game-ux-standard.md`,
+ * The four kinds beside the parts carry one colour each (`docs/game-ux-standard.md`,
  * "What means what"): `kanna`, where the student tries things and finds a rule, and
  * `naermynd`, what the particles do, are amber and never counted; `aefing`, practice beside
  * the sections, and `tilraun`, a virtual experiment tied to a class lab, are dashed.
@@ -79,7 +79,7 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
    */
   icon?: string;
   /**
-   * "Stig 1: Skilningur", "Kanna", "Tveir kvarðar". A card of a kind whose title does not
+   * "1. Styrkur lausnar", "Kanna", "Tveir kvarðar". A card of a kind whose title does not
    * name the kind gets the word above it (`Kanna`, `Æfing`, `Tilraun`).
    */
   title: ReactNode;
@@ -100,7 +100,7 @@ export interface MenuCardProps extends Omit<ComponentPropsWithRef<'button'>, 'ti
   extra?: boolean;
 }
 
-/** Whether the title already says the kind, as `Kanna`, `1. Kanna` and `Kanna leysni` do. */
+/** Whether the title already says the kind, as `Kanna` and `Kanna leysni` do. */
 function namesKind(title: ReactNode, word: string): boolean {
   return typeof title === 'string' && title.split(' ').includes(word);
 }

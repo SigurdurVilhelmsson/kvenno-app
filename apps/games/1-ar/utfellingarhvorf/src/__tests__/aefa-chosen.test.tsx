@@ -5,13 +5,13 @@ import { AefaScreen } from '../components/AefaScreen';
 import { SOLUBILITY_RULES, optionText } from '../data/ions';
 
 /**
- * Year-1 audit, Phase 0 item 6 (2026-11-15). Æfa is select-then-check, and
+ * Year-1 audit, Phase 0 item 6 (2026-11-15). Part 2 is select-then-check, and
  * colour was the only cue to what was chosen before Athuga. Each question is
  * a group of radio buttons since 2026-12-22, as every choice on the platform
  * is (`docs/game-ux-standard.md`), so the chosen one says so itself.
  */
 
-describe('Æfa marks the chosen answers for a screen reader', () => {
+describe('Part 2 marks the chosen answers for a screen reader', () => {
   it('checks the chosen answer and the chosen rule, and nothing else', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     expect(screen.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })).toBeTruthy();

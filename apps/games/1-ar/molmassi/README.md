@@ -24,15 +24,15 @@ switcher out.
 Levels are not gated; any can be opened from the menu. Above them sits **Kanna** (2026-12-22),
 which is not a level and is never counted: four predictions (`PredictionStep`) and then Mólvogin
 (`LabBench`), built on the shared standard, `docs/game-ux-standard.md`. It shows `Lokið` on its
-card, and the menu sends a student who has done neither Kanna nor Stig 1 to it.
+card, and the menu sends a student who has done neither Kanna nor part 1 to it.
 
-| Stig | Menu title       | What it asks                                                                                                                                | Per run |
-| ---- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1    | Mólmassi         | Three teaching screens, then: type the molar mass of a compound (4 easy, 4 medium, 2 hard)                                                  | 10      |
-| 2    | Mól-umbreytingar | An intro, then seven conversion types cycled: g→mól, mól→g, mól→sameindir, sameindir→mól, mól→atóm of one element, mól→L and L→mól of a gas | 10      |
-| 3    | Samþætt æfing    | Two-step problems from a fixed pool of 15: mass→particles, particles→mass, mass→moles of one element                                        | 8       |
+| Part | Menu title            | What it asks                                                                                                                                | Per run |
+| ---- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1    | Mólmassi              | Three teaching screens, then: type the molar mass of a compound (4 easy, 4 medium, 2 hard)                                                  | 10      |
+| 2    | Í mól og til baka     | An intro, then seven conversion types cycled: g→mól, mól→g, mól→sameindir, sameindir→mól, mól→atóm of one element, mól→L and L→mól of a gas | 10      |
+| 3    | Dæmi í þremur skrefum | Two-step problems from a fixed pool of 15: mass→particles, particles→mass, mass→moles of one element                                        | 8       |
 
-Stig 1 grades at an absolute tolerance by difficulty (0,5 / 1,0 / 2,0 g/mól); Stig 2 and 3 grade
+Part 1 grades at an absolute tolerance by difficulty (0,5 / 1,0 / 2,0 g/mól); parts 2 and 3 grade
 at 5 % relative, and each field says so beside its label (`Vikmörk: ±5 %`). A periodic table with
 atomic masses is available in all three levels (the grey `Lotukerfið` button under the field); it is
 the student's route to the answer, so do not mask it.
@@ -43,13 +43,13 @@ menu is four `MenuCard`s, each level opens with `SectionBar`, practises on `useP
 means here:
 
 - **Two tries.** A wrong first answer gets a reason and `Reyna aftur` beside `Næsta`; a right
-  second answer counts; a second wrong one prints the answer. The worked sum (Stig 1's breakdown,
-  Stig 2's line and Stig 3's steps, each headed `Útreikningur`) states the answer, so it comes only once the
+  second answer counts; a second wrong one prints the answer. The worked sum (part 1's breakdown,
+  part 2's line and part 3's steps, each headed `Útreikningur`) states the answer, so it comes only once the
   answer is out.
 - **The first-try reason is worked out from the number given and never prints the answer**
-  (`src/utils/slips.ts`). Stig 1 reads the formula the wrong ways a student does (crystal water
+  (`src/utils/slips.ts`). Part 1 reads the formula the wrong ways a student does (crystal water
   left out or counted once, the number after a bracket skipped, subscripts ignored, atomic numbers
-  for masses), then tries one atom too many or too few, then says a near miss is near. Stig 2 and
+  for masses), then tries one atom too many or too few, then says a near miss is near. Part 2 and
   3 carry `slips` on each problem: the numbers the usual mistakes make (a factor the wrong way up,
   the wrong factor, a step left out), each with its sentence, and a power of ten gone astray.
   `distinctSlips` drops a slip that lands on the answer or on another slip, and `slips.test.ts`
@@ -57,12 +57,12 @@ means here:
 - **An entry that is no number, or is zero or less, is asked for again** in a `role="alert"` line
   under the field and is not a try.
 - **A level is recorded as its result screen opens**, at any count, and the menu keeps the best
-  run. That replaced Stig 2's six-of-ten gate and both `Ljúka stigi` buttons (mobile-pass decision
+  run. That replaced part 2's six-of-ten gate and both `Ljúka stigi` buttons (mobile-pass decision
   42 (c) below is history). Held by `level-recorded.test.tsx`.
 - **No field takes focus as a question opens**, so no keyboard covers the question before it is
   read: focus is on the prompt, after `Athuga` on the verdict, after `Reyna aftur` in the field.
   Enter in the field waits 400 ms after `Reyna aftur`, as `Athuga` does (`phone-scroll.test.tsx`).
-- **Stig 2's card of conversion factors has three lines**, one for each relationship the teaching page
+- **Part 2's card of conversion factors has three lines**, one for each relationship the teaching page
   teaches, the gas factor among them: on a replay, which skips the teaching page, nothing on screen
   gave 22,4 L/mól. In one column the card stands above
   the question, so the question is against the field when a phone's keyboard is up; on a laptop
@@ -111,10 +111,10 @@ compound, and a gas. Guarded by `gas-volume.test.ts`.
 
 **The subscript question.** `moles_to_element_atoms` draws only compounds with a subscript above
 one; on a flat formula it would multiply by 1 and teach that the subscript is decoration. Guarded by
-`element-atoms.test.ts`, which also asserts a Stig 2 run asks all seven types.
+`element-atoms.test.ts`, which also asserts a part 2 run asks all seven types.
 
-**Both levels read their own notation.** Stig 2 and 3 print `× 10²³`, and until 2026-08-27 neither
-parser could read a superscript back — Stig 2 graded `3,5 × 10²³` as 3,5, and Stig 3's
+**Both levels read their own notation.** parts 2 and 3 print `× 10²³`, and until 2026-08-27 neither
+parser could read a superscript back — part 2 graded `3,5 × 10²³` as 3,5, and part 3's
 scientific-notation branch was unreachable. Both now use `src/utils/parseAnswer.ts`, which accepts a
 decimal comma, superscripts and a trailing unit, and returns `null` rather than a mantissa when part
 of the number is not understood. Guarded by `parse-answer.test.ts`. All three answer fields are
@@ -142,7 +142,7 @@ src/components/Level1.tsx          teach + molar-mass practice
 src/components/Level2.tsx          intro + seven conversion types, each with its slips
 src/components/Level3.tsx          fixed two-step problem pool, each with its slips
 src/components/AnswerField.tsx     the one answer field of all three levels, and the grey tool button
-src/components/CalculationBreakdown.tsx  per-element breakdown shown once Stig 1's answer is out
+src/components/CalculationBreakdown.tsx  per-element breakdown shown once part 1's answer is out
 src/components/WorkedText.tsx       a worked line, each number in staðalform kept on one line
 src/components/PeriodicTable.tsx   the lookup table
 src/data/compounds.ts              29 compounds; molar mass derived, state at STP, dative and
@@ -170,9 +170,9 @@ LEVEL1_README.md, VISUAL_COMPARISON.md   prototype notes; describe a Level 1 tha
 Every screen read as a student does who has met only what comes before it (the five questions in
 `docs/game-ux-standard.md`). What to keep when touching the game:
 
-- **A worked line follows from the numbers it prints.** Stig 3 printed
+- **A worked line follows from the numbers it prints.** part 3 printed
   `2,499 mól × 6,022 × 10²³ = 1,51 × 10²⁴`, which a calculator makes 1,50, and one line in ten of
-  Stig 2's was off in its last figure, since it printed the molar mass to two decimals. Stig 2 prints
+  part 2's was off in its last figure, since it printed the molar mass to two decimals. Part 2 prints
   all three decimals now, `middleMoles` in `Level3.tsx` gives the middle step as many as the last one
   needs, and a count is printed as the problem holds it (`1,2044 × 10²⁴`). `worked-lines.test.ts`
   works every line out again from its own text.
@@ -181,8 +181,8 @@ Every screen read as a student does who has met only what comes before it (the f
   which one is in force. The elements of the compound asked about carry a dark ring, and a line says
   so. Cl is 35,5 among the rounded masses, not 35.
 - **The molar mass of a hydrate** is said to be a salt with crystal water before it is asked for.
-- **`t.d. 18,02` is gone from Stig 1's field**: it was water's molar mass, an answer.
-- **Stig 2's three relationships are three factors**, in the same order and words on the teaching page
+- **`t.d. 18,02` is gone from part 1's field**: it was water's molar mass, an answer.
+- **Part 2's three relationships are three factors**, in the same order and words on the teaching page
   and on the card beside the question.
 
 ## The drawings (2026-12-26)
@@ -201,7 +201,7 @@ on its pan is drawn in its coordinates: the pan's top is y = 44.
 - **Percent composition** goes into Reynsluformúlur as an Æfa step (Siggi, 2026-11-15), not here.
 
 **Fixed 2026-12-22 — sucrose's cases.** `nameDative` and `nameGenitive` were `súkrósa/sykri` and
-`súkrósa/sykurs`, so Stig 2 and 3 asked about `… g af súkrósa/sykri`. Both are `súkrósa`, and
+`súkrósa/sykurs`, so parts 2 and 3 asked about `… g af súkrósa/sykri`. Both are `súkrósa`, and
 `name-cases.test.tsx` fails on a slash in any name form.
 
 **Fixed 2026-11-15 — the year-1 audit (Phase 0 item 4).** `Avogadro-talan` and `Avogadro-tölu`
@@ -211,15 +211,15 @@ legend's `Eðallofttegundir` entry left this list: it was ruled `eðalgas` on 20
 
 **Fixed 2026-10-23 — the mobile-pass decisions.**
 
-- **Stig 3 marked itself complete on reaching its summary, 0 of 8 included** (decision 42, option
-  (c)): `next()` called `onComplete` on the last question. The summary now ends as Stig 1's does,
+- **Part 3 marked itself complete on reaching its summary, 0 of 8 included** (decision 42, option
+  (c)): `next()` called `onComplete` on the last question. The summary now ends as part 1's does,
   `Reyna aftur` beside `Ljúka stigi` at any score and `Til baka í valmynd` below, behind the same
   400 ms guard, and only `Ljúka stigi` records the level, with its `N af 8 rétt`, and returns to the
   menu. A threshold would have made the tick a grade (`level3-completion.test.tsx`;
   `level3-summary.test.tsx` and `level-results.test.tsx` now press the button). **Replaced
   2026-12-22:** the level is recorded as the shared result screen opens, at any count, and both
   test files became `level-recorded.test.tsx`.
-- **Stig 3's mass-to-molecules answers were nearly all the same number** (decision 43, option
+- **Part 3's mass-to-molecules answers were nearly all the same number** (decision 43, option
   (b)). Five of its six problems (36 g H₂O, 88 g CO₂, 117 g NaCl, 34 g NH₃, 64 g O₂) were two moles
   each, so all five came to 1,20 × 10²⁴, and a student who noticed could answer without
   calculating. Water, CO₂ and NaCl now weigh 27 g, 110 g and 175,5 g — 1,5, 2,5 and 3 mól — and the
@@ -234,20 +234,20 @@ hlutfallaefnafræði` is a pure swap (`wording.test.ts`).
 **Fixed 2026-09-23 — non-layout defects found in the phone pass.** Each has a test that failed
 against the previous commit.
 
-- **Stig 3's summary was unreachable.** The last `Sjá niðurstöðu` called `onComplete`, whose App
+- **Part 3's summary was unreachable.** The last `Sjá niðurstöðu` called `onComplete`, whose App
   handler also switched to the menu. Level 3's `onComplete` now only records the level
   (`level3-summary.test.tsx`, since 2026-12-22 `level-recorded.test.tsx`).
 - **Names in sentences take their case from the data** — `nameDative` after `af`, `nameGenitive`
   after `Mólmassi` — and atoms are compound words from `atomWords.ts`. The templates had read
-  `af Köfnunarefni`, `af vatn`, `Mólmassi Vatn er`, `Súrefni-atóm` and `súrefni-atómi`. Stig 3's
+  `af Köfnunarefni`, `af vatn`, `Mólmassi Vatn er`, `Súrefni-atóm` and `súrefni-atómi`. Part 3's
   hydrogen problem said `mól af vetni`, which reads as moles of H₂; it now says `vetnisatómum` like
   the others (`name-cases.test.tsx`).
-- **A salt is counted in formula units.** Stig 2 asked for the `sameindir` in a mole of NaCl. Every
-  compound now declares `ionic`, held to its formula by `ionic-particles.test.ts`, and Stig 3's
+- **A salt is counted in formula units.** part 2 asked for the `sameindir` in a mole of NaCl. Every
+  compound now declares `ionic`, held to its formula by `ionic-particles.test.ts`, and part 3's
   `particleWord` is derived from it rather than written per problem.
-- **Stig 2's atoms-of-an-element summary did not cancel**: `(atóm af frumefninu / 1 mól) × (atóm /
+- **Part 2's atoms-of-an-element summary did not cancel**: `(atóm af frumefninu / 1 mól) × (atóm /
 1 mól)` leaves atoms squared. It is now `(mól af frumefninu / 1 mól)`, as the worked line was.
-- **Stig 2 printed each worked solution twice** — expanded under "Af hverju?" and in the
+- **Part 2 printed each worked solution twice** — expanded under "Af hverju?" and in the
   `Útreikningur` box. The panel now starts closed (CLAUDE.md's rule for text visible elsewhere),
   and the box keeps the steps' line break. An unreadable answer now says `Ógilt gildi` instead of
   doing nothing (`level2-feedback.test.tsx`).
@@ -255,26 +255,26 @@ against the previous commit.
   `Hliðarmálmar` and `Málmleysingjar` (`ordabok.md`), `atómmassaeiningum` for a non-word, and seven
   grammar slips (`wording.test.ts`); and the detail panel's `×` is named `Loka nánari upplýsingum`
   (`periodic-table.test.tsx`).
-- **The notation examples were answers.** Stig 3's field said `t.d. 1,2e24 eða 22,0`, and its help
+- **The notation examples were answers.** part 3's field said `t.d. 1,2e24 eða 22,0`, and its help
   line and error repeated `1,2e24` — the answer, within the 5 % tolerance, to five of its six
-  mass-to-molecules problems, while `22,0` g is CO₂'s particles-to-mass answer. Stig 2's help line
+  mass-to-molecules problems, while `22,0` g is CO₂'s particles-to-mass answer. Part 2's help line
   and error said `1,2e24` too, the key whenever a run drew 2 mól. Both levels now say `2,5e20` and
   `12,5`, below every count either level asks for (`notation-examples.test.tsx`).
-- **Stig 1's water example did not add up**: `2,016 + 16,00 = 18,015` is the total with O at
-  15,999, not the 16,00 on the same screen. It now reads `18,02`, as the Stig 2 intro and the field's
-  placeholder do. And Stig 1, like Stig 2, ignored an answer it could not read (`≈ 18`); it now says
+- **Part 1's water example did not add up**: `2,016 + 16,00 = 18,015` is the total with O at
+  15,999, not the 16,00 on the same screen. It now reads `18,02`, as the part 2 intro and the field's
+  placeholder do. And part 1, like part 2, ignored an answer it could not read (`≈ 18`); it now says
   `Ógilt gildi` (`level1-teach-and-input.test.tsx`).
 
-**Fixed 2026-09-23 — phones.** Stig 2's decimal keypad could not write the Avogadro-scale answers
+**Fixed 2026-09-23 — phones.** part 2's decimal keypad could not write the Avogadro-scale answers
 two of its seven question types ask for (see above). The periodic table keeps 56px cells below `md`
 and scrolls sideways inside its own box, with the whole modal scrolling and the header and element
-detail pinned; at 360px the 18-column grid had been 16px-wide cells with 8px masses. Stig 1's
+detail pinned; at 360px the 18-column grid had been 16px-wide cells with 8px masses. Part 1's
 formula headline starts smaller for long formulas (`formulaSizeClass`), since at `text-5xl` every
 hydrate split mid-formula.
 
 **Fixed 2026-09-22 — decimal comma.** Every number the game prints goes through `formatDecimal` or
-`formatScientific` from `@shared/utils`: Stig 2's worked solutions (molar mass to two decimals, so
-HCl no longer shows as `36.458000000000006 g`; `fmt` now writes `1,204 × 10²⁴`), Stig 3's steps
-and `fmtSci` (`× 10²²` in superscripts, which `parseScientificAnswer` reads back), the Stig 1
+`formatScientific` from `@shared/utils`: part 2's worked solutions (molar mass to two decimals, so
+HCl no longer shows as `36.458000000000006 g`; `fmt` now writes `1,204 × 10²⁴`), part 3's steps
+and `fmtSci` (`× 10²²` in superscripts, which `parseScientificAnswer` reads back), the part 1
 feedback, breakdown and periodic table, and the placeholders and hints. Guarded by
 `src/__tests__/decimal-comma.test.ts`.

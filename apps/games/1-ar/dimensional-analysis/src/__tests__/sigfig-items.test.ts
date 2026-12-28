@@ -11,7 +11,7 @@ import {
 } from '../utils/sigfigs';
 
 /**
- * Stig 0's content, checked against the engine that grades it.
+ * Markverðir stafir's content, checked against the engine that grades it.
  *
  * The failure this guards is the one the repo has shipped twice — `molmassi`'s
  * breakdowns that did not sum to their own totals (B4), and

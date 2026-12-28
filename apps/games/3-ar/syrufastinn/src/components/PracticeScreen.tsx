@@ -82,10 +82,10 @@ const xText = (n: number) => formatScientific(n, 3);
 
 const X_EMPTY = 'Sláðu x inn í reitinn, t.d. 2,5e-4 fyrir 2,5 × 10⁻⁴.';
 const X_UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 2,5e-4 fyrir 2,5 × 10⁻⁴.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu x með e fyrir tíuveldið, t.d. 2,5e-4 fyrir 2,5 × 10⁻⁴.';
 const PH_EMPTY = 'Sláðu pH inn í reitinn, t.d. 3,45.';
 const PH_UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu pH með tveimur aukastöfum, t.d. 3,45.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu pH með tveimur aukastöfum, t.d. 3,45.';
 
 /** The standard's sentence for a hint that leaves only arithmetic. */
 const HINT_COST = 'Vísbendingin sýndi útreikninginn, svo svarið telst ekki með.';

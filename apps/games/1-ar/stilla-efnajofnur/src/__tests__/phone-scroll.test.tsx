@@ -2,7 +2,7 @@
 /**
  * Where focus goes and when the page moves, as a student plays.
  *
- * - A screen swap (menu → level, the Stig 1 intro → the exercises, the last
+ * - A screen swap (menu → level, the part 1 intro → the exercises, the last
  *   equation → the summary, a new run) starts the new screen at the top of the
  *   page, at every width as it always has, and focuses its heading. Back on the
  *   menu, the next level not yet done is focused.
@@ -226,7 +226,7 @@ describe('the menu', () => {
   it('focuses the first level not yet done when the student comes back', () => {
     const { container } = render(<App />);
     const ui = within(container);
-    press(ui.getByText(/Stig 3/));
+    press(ui.getByText(/3\. Brunajöfnur og lengri jöfnur/));
     expect(focused()?.tagName).toBe('H1');
 
     press(ui.getByRole('button', { name: /Til baka/ }));
@@ -241,7 +241,7 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const ui = within(container);
-    press(ui.getByText(/Stig 3/));
+    press(ui.getByText(/3\. Brunajöfnur og lengri jöfnur/));
     press(ui.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');
   });

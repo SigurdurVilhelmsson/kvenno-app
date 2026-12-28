@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 
 export interface MenuProgressProps {
-  /** What is done, e.g. `2 af 3 stigum lokið`. Shown after "Framvinda:". */
+  /** What is done, e.g. `2 af 3 hlutum lokið`. Shown after "Framvinda:". */
   children: ReactNode;
   /** Wipes the game's saved progress. Asked for twice, so one stray tap cannot. */
   onReset: () => void;

@@ -3,9 +3,9 @@ import { type ReactNode, useState } from 'react';
 import { PredictionStep, SectionBar } from '@shared/components';
 import { useIsWide, useItemTop } from '@shared/utils';
 
+import { GLASSES, KANNA_PREDICTIONS, pairingsOf, type KannaPrediction } from '../data/kanna';
 import { KannaBench } from './KannaBench';
 import { PairTable, Poured, PouredBeside, Unpoured } from './KannaViews';
-import { GLASSES, KANNA_PREDICTIONS, pairingsOf, type KannaPrediction } from '../data/kanna';
 
 /** The predictions, and the free pouring after them. */
 const STEPS = KANNA_PREDICTIONS.length + 1;
@@ -46,11 +46,11 @@ interface Props {
  * prediction is the step that makes a demonstration teach: the student commits
  * to what the glass will do, sees it, and reads why. The predictions build one
  * idea, that the solid is a new pairing of the ions in the glass, and they stop
- * at a glass the idea cannot settle, which is what Skilja's table is for.
+ * at a glass the idea cannot settle, which is what part 1's table is for.
  *
  * A teaching page in the terms of `docs/game-ux-standard.md`: it opens with the
  * `SectionBar`, each prediction is the shared `PredictionStep`, and the bench
- * ends in the one orange button, `Áfram`, which goes on to Skilja.
+ * ends in the one orange button, `Áfram`, which goes on to part 1.
  */
 export function KannaScreen({ onComplete, onBack }: Props) {
   const [index, setIndex] = useState(0);

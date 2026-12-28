@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Where the correct conversion factor sits in Stig 1's two chain challenges.
+ * Where the correct conversion factor sits in part 1's two chain challenges.
  *
  * C5 (mg → g → kg) and C6 (klst → mín → s) each offer two factors per step, and
  * the data lists the correct one first in all four steps. The chain rendered

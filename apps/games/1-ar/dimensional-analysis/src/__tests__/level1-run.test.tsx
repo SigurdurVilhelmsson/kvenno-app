@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 1 (Hugtök), played end to end through the real challenge components.
+ * Part 1 (Hugtök), played end to end through the real challenge components.
  *
  * Three defects made this level impossible to finish, its count wrong, or a
  * challenge skippable, and all three lived in how the level hands work to its
@@ -33,11 +33,11 @@ import { useState, type ComponentType } from 'react';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { EquivalenceChallenge } from '../components/challenges/EquivalenceChallenge';
 import { FactorBuildingChallenge } from '../components/challenges/FactorBuildingChallenge';
 import { OrientationChallenge } from '../components/challenges/OrientationChallenge';
 import { Level1Conceptual } from '../components/Level1Conceptual';
+import { clockPastNextGuard } from './next-guard-clock';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -76,7 +76,7 @@ function setup() {
   // fails this test instead of hanging it inside `act`.
   const onCorrectAnswer = vi.fn(() => {
     if (onCorrectAnswer.mock.calls.length > 50) {
-      throw new Error('Stig 1 reported success more than 50 times: a render loop');
+      throw new Error('part 1 reported success more than 50 times: a render loop');
     }
   });
   render(
@@ -112,7 +112,7 @@ function solveC5DoubleTappingTheLastStep() {
   wait(900);
 }
 
-describe('Stig 1 challenge components', () => {
+describe('Part 1 challenge components', () => {
   it('reports C1 once, not in a render loop', () => {
     const { onCorrectAnswer } = setup();
     solveC1();
@@ -149,7 +149,7 @@ describe('Stig 1 challenge components', () => {
   });
 });
 
-describe('a full Stig 1 run', () => {
+describe('a full part 1 run', () => {
   it('can be finished, and counts each of the six challenges once', () => {
     const { onComplete, onCorrectAnswer } = setup();
     solveC1();
@@ -172,16 +172,16 @@ describe('a full Stig 1 run', () => {
     expect(onComplete).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Sjá niðurstöður' }));
 
-    // Completion, not a score: no Stig 1 challenge can be answered wrong (decisions item 23).
+    // Completion, not a score: no part 1 challenge can be answered wrong (decisions item 23).
     expect(page()).toContain('Þú kláraðir allar 6 áskoranirnar');
     expect(page()).toContain('Lokið');
     expect(page()).not.toMatch(/af 6 rétt/);
-    // Stig 2 builds chains; the old line promised a prediction step it no longer has (item 22).
+    // Part 2 builds chains; the old line promised a prediction step it no longer has (item 22).
     expect(page()).toContain('Þar byggir þú keðjur úr umreikningsstuðlum.');
     expect(page()).not.toMatch(/spá fyrir/i);
     expect(onCorrectAnswer).toHaveBeenCalledTimes(6);
     // Levels are not gated (2026-08-29): the summary points on, it opens nothing.
-    expect(page()).toContain('Næsta skref: Stig 2.');
+    expect(page()).toContain('Næsta skref: Stuðlar í keðju.');
     // The level is recorded as the result opens; its two buttons are the standard's.
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Til baka í valmynd' })).toBeTruthy();

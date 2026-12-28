@@ -30,7 +30,7 @@ import { dotReadAsDecimal, dotReadAsDecimalNote } from '../utils/grading';
 import { countSigFigs, readWritten } from '../utils/sigfigs';
 
 /**
- * Stig 0 — Markverðir stafir.
+ * Markverðir stafir.
  *
  * Siggi's ruling, 2026-09-19: significant figures live inside Einingagreining,
  * not in a game of their own. This is the teaching this game was missing while
@@ -65,7 +65,7 @@ export const STIG0_ITEMS: Item[] = [
   ...ARITHMETIC_ITEMS.map((item) => ({ part: 'reikna' as const, item })),
 ];
 
-const TITLE = 'Stig 0: Markverðir stafir';
+const TITLE = 'Markverðir stafir';
 
 /** What a first wrong try at an arithmetic item is told, by the rule it tests. */
 const ARITHMETIC_NUDGE: Record<ArithmeticItem['kind'], string> = {
@@ -227,7 +227,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
           <p className="mb-4 text-warm-700">
             Mæling segir tvennt: hvert gildið er og hversu nákvæmt það er. Fjöldi{' '}
             <strong>markverðra stafa</strong> sýnir nákvæmnina. Hér eru reglurnar. Á þær reynir
-            aftur í Stigi 3.
+            aftur í 3. hluta.
           </p>
           <div className="space-y-4 phone:space-y-3">
             {RULES.map((rule) => (
@@ -278,7 +278,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
           run.restart();
         }}
       >
-        Á þessar reglur reynir aftur í Stigi 3. Mundu tvennt: í margföldun og deilingu ræður fæsti
+        Á þessar reglur reynir aftur í 3. hluta. Mundu tvennt: í margföldun og deilingu ræður fæsti
         fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti fæsti fjöldi{' '}
         <strong>aukastafa</strong> — og umreikningsstuðlar eins og 1000 mg í grammi eru
         skilgreiningar, ekki mælingar, svo þeir takmarka ekkert.

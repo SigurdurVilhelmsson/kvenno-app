@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
  * No invisible characters in student-facing source.
  *
  * **Why this exists, and it is not hypothetical.** Claude introduced a U+00AD
- * soft hyphen into an Icelandic word while writing Stig 0's content on
+ * soft hyphen into an Icelandic word while writing Markverðir stafir's content on
  * 2026-09-19 — `ónákvæmasta` with a soft hyphen wedged mid-word. It renders
  * invisibly, it survives review, and it breaks search and screen readers.
  *

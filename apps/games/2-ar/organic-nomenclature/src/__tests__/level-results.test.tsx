@@ -150,7 +150,7 @@ describe('Stig 2', () => {
     name(ui, container, 'xyz');
     expect(verdictText(container)).toBe('');
     expect(within(container).getByRole('alert').textContent).toContain(
-      'Þetta er ekki nafn sem leikurinn getur lesið.'
+      'Þetta er ekki hægt að lesa sem nafn.'
     );
     // Both tries are still there: wrong, then right, counts.
     name(ui, container, 'própen');

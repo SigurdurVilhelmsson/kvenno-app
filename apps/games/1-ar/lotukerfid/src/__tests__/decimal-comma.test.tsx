@@ -1,13 +1,13 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { answerAnyhow, next, retry, start } from './play';
 import { Level1 } from '../components/Level1';
 import { generateQuestions as level2Questions } from '../components/Level2';
 import { Level3 } from '../components/Level3';
 import { PeriodicTable } from '../components/PeriodicTable';
 import { ELEMENTS } from '../data/elements';
+import { clockPastNextGuard } from './next-guard-clock';
+import { answerAnyhow, next, retry, start } from './play';
 
 // The action row ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
@@ -17,8 +17,8 @@ clockPastNextGuard();
  * decimal comma.
  *
  * **Why this exists.** Until 2026-09-23 every cell of the table printed its
- * mass as `12.0`, Stig 1's element card printed `15.999`, and Stig 2's order
- * explanation printed `(20.2)` — in the same game whose Stig 3 intro writes
+ * mass as `12.0`, part 2's element card printed `15.999`, and part 3's order
+ * explanation printed `(20.2)` — in the same game whose part 1 intro writes
  * `12,01`. The platform rule is `formatDecimal` from `@shared/utils`.
  */
 
@@ -60,7 +60,7 @@ describe('decimal comma', () => {
     expect(within(grid).getAllByText(/^\d+,\d$/)).toHaveLength(ELEMENTS.length);
   });
 
-  it('Stig 2 writes no decimal point in a question, option or explanation', () => {
+  it('part 3 writes no decimal point in a question, option or explanation', () => {
     for (let run = 0; run < 200; run++) {
       for (const q of level2Questions()) {
         for (const text of [q.text, q.explanation, ...q.options]) {
@@ -70,7 +70,7 @@ describe('decimal comma', () => {
     }
   });
 
-  it('Stig 1 prints the element card with a comma', () => {
+  it('part 2 prints the element card with a comma', () => {
     render(<Level1 onBack={() => {}} onComplete={() => {}} />);
     start();
 
@@ -84,7 +84,7 @@ describe('decimal comma', () => {
     }
   });
 
-  it('Stig 3 shows no decimal point anywhere on a question screen', () => {
+  it('part 1 shows no decimal point anywhere on a question screen', () => {
     render(<Level3 onBack={() => {}} onComplete={() => {}} />);
     start();
 

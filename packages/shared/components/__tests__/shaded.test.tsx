@@ -216,7 +216,7 @@ describe('particles in a picture that stands still', () => {
     expect(flagged[0].querySelector('[stroke-dasharray]')).not.toBeNull();
   });
 
-  // Lausnir's Stig 2 goes from one pair of glasses to the next in place: thirty particles in a
+  // Lausnir's part 2 goes from one pair of glasses to the next in place: thirty particles in a
   // full glass, then thirty in a half full one, which were drawn above the water.
   it('lays scattered particles out again when their room or colour changes, the count the same', () => {
     const glass = (top: number, color: string) => (

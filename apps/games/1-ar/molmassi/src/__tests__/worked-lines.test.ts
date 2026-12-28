@@ -1,17 +1,17 @@
 /**
  * Every worked line follows from the numbers printed in it.
  *
- * A student goes over a worked line with a calculator. Stig 3 printed
+ * A student goes over a worked line with a calculator. Part 3 printed
  * `2,499 mól × (6,022 × 10²³ sameindir / 1 mól) = 1,51 × 10²⁴ sameindir`, and the numbers in
  * front of the equals sign give 1,50 (clarity review, 2026-12-26). So each line's left side is
  * worked out again here from the text alone and must round to what the line prints.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { seedRandom } from './play';
 import { generateAllProblems } from '../components/Level2';
 import { DESCRIPTORS, buildProblem } from '../components/Level3';
 import { parseScientificAnswer } from '../utils/parseAnswer';
+import { seedRandom } from './play';
 
 const NUMBER = /\d[\d,]*(?: × 10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?/g;
 const read = (text: string): number => parseScientificAnswer(text)!;
@@ -48,11 +48,11 @@ function linesOff(worked: string): string[] {
 afterEach(() => vi.restoreAllMocks());
 
 describe('worked lines follow from the numbers they print', () => {
-  it('in every problem of Stig 3', () => {
+  it('in every problem of part 3', () => {
     expect(DESCRIPTORS.flatMap((d) => linesOff(buildProblem(d).steps.join('\n')))).toEqual([]);
   });
 
-  it('in two hundred rounds of Stig 2', () => {
+  it('in two hundred rounds of part 2', () => {
     seedRandom()();
     const rounds = Array.from({ length: 200 }, generateAllProblems).flat();
     expect(rounds.flatMap((problem) => linesOff(problem.solutionSteps))).toEqual([]);

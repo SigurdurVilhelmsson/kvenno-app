@@ -3,7 +3,7 @@
  * The unit blocks print numbers the way an Icelandic student reads them.
  *
  * `UnitBlock` and `ConversionFactorBlock` interpolated their numbers raw, so
- * the Stig 1 balance showed `0.5 L` while the game asks for, and reads, `0,5`. Level 2's start block (`2.5 kg`, `0.5 km`,
+ * the part 1 balance showed `0.5 L` while the game asks for, and reads, `0,5`. Level 2's start block (`2.5 kg`, `0.5 km`,
  * `1.5 g/mL`) went through the same component.
  */
 

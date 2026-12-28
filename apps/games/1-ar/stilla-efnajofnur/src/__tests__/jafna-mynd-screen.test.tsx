@@ -71,7 +71,7 @@ describe('before the items', () => {
     expect(screen.getByRole('img', { name: pictureLabel(TEACH.example) })).toBeTruthy();
   });
 
-  it('stands between Stig 1 and Stig 2', () => {
+  it('stands between parts 1 and 2', () => {
     render(<App />);
     const cards = [...document.querySelectorAll('[data-level-card]')].map((element) =>
       element.getAttribute('data-level-card')

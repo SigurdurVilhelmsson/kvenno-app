@@ -174,9 +174,9 @@ function shortestSolutions(problem: Problem): ChainSlot[][] {
   return found;
 }
 
-describe('every distractor after Æfa, played: the repair marked right is a shortest one', () => {
-  // Æfa's chains are two cards long, and the test under this one plays every
-  // broken chain of up to three cards on every problem, Æfa's included.
+describe('every distractor after part 2, played: the repair marked right is a shortest one', () => {
+  // part 2's chains are two cards long, and the test under this one plays every
+  // broken chain of up to three cards on every problem, part 2's included.
   const afterPractice = problems.filter((p) => !SETS.aefa.includes(p.id));
 
   it.each(afterPractice.map((p) => [p.id, p] as const))('%s', (_id, problem) => {

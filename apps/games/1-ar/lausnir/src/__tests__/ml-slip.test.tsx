@@ -11,7 +11,7 @@ import { FAR_OFF, ML_SLIP } from '../utils/validation';
 import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Stig 3 tells an answer 20 to 50 % off `Talsvert frá …`, on every problem
+ * Part 3 tells an answer 20 to 50 % off `Talsvert frá …`, on every problem
  * (Siggi, 2026-12-25). It used to ask `Athugaðu hvort þú breyttir mL í L`
  * there, but leaving that step out puts an answer off by a factor of 1000. The
  * question is asked of that answer now, on the two kinds of problem that have
@@ -89,7 +89,7 @@ const MISSED_STEP: Partial<Record<Problem['type'], number>> = {
   massFromMolarity: 1000,
 };
 
-describe('Stig 3: the mL and L slip', () => {
+describe('Part 3: the mL and L slip', () => {
   it('an answer 30 % off gets the general line on every kind of problem', () => {
     const met = new Set<string>();
     for (let run = 0; run < 12; run++) {

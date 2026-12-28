@@ -1,10 +1,10 @@
 import type { ReasonedOption } from '@shared/components';
 
+import { MOL_PER_PARTICLE } from './part1';
 import { SOLUBILITY_DATA, type SolubilityData } from './solubility';
-import { MOL_PER_PARTICLE } from './stig1';
 
 /**
- * Stig 2's twelve questions of the kind "what happens if…". The student reasons from particles and
+ * Part 2's twelve questions of the kind "what happens if…". The student reasons from particles and
  * volume, or reads a solubility curve, and calculates nothing.
  *
  * An option's `explanation` is what the verdict says when it is chosen. On a wrong option it says

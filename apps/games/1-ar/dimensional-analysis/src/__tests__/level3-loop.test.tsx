@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 3's practice loop: what a try is told, and what counts.
+ * Part 3's practice loop: what a try is told, and what counts.
  *
  * The level is on the shared loop (`docs/game-ux-standard.md`). A wrong first
  * try is told what the answer shows and keeps the answer back; a right second
@@ -18,9 +18,9 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { EXPLANATION_NOTE, INTRO_HELP, Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -261,7 +261,7 @@ describe('the run ends in a result screen', () => {
     press('Næsta'); // moving on from a wrong first try: not counted
     answer('4');
     press('Sjá niðurstöður');
-    expect(view.getByRole('heading', { name: 'Stig 3: Útreikningar' })).toBeTruthy();
+    expect(view.getByRole('heading', { name: '3. Lengri dæmi og villuleit' })).toBeTruthy();
     expect(container.textContent).toContain('2 af 3 rétt');
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(2, 3);

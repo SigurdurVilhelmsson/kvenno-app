@@ -29,7 +29,7 @@ import { buildLevel3Run } from '../utils/level3Run';
 import { countSigFigs, readWritten, roundToSigFigs } from '../utils/sigfigs';
 import { WRITTEN_NUMBER_HELP, WRITTEN_NUMBER_UNREADABLE } from './Level0SigFigs';
 
-const TITLE = 'Stig 3: Útreikningar';
+const TITLE = '3. Lengri dæmi og villuleit';
 
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
@@ -37,7 +37,7 @@ const ORANGE =
 /**
  * Significant figures as the answer is written, by the game's own rules.
  *
- * `utils/sigfigs.ts`, the engine Stig 0 teaches from. Level 3 used to count with
+ * `utils/sigfigs.ts`, the engine Markverðir stafir teaches from. Level 3 used to count with
  * a second counter that knew only the full stop, so the comma a student is
  * taught to type counted as a digit: `0,125` was four figures, and a correct
  * answer to a three-figure item was marked down for its precision. `null` when
@@ -148,7 +148,7 @@ const TYPE_HINTS: Record<Level3Challenge['type'], string> = {
 
 /**
  * Under the explanation box. The box is offered, not required (Siggi,
- * 2026-12-24); VSEPR-rúmfræði's Stig 2 says the same of its own.
+ * 2026-12-24); VSEPR-rúmfræði's part 2 says the same of its own.
  */
 export const EXPLANATION_NOTE =
   'Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu lausnina til samanburðar.';
@@ -200,7 +200,7 @@ function Solution({ title, children }: { title: string; children: React.ReactNod
 }
 
 /**
- * Stig 3 — Útreikningar: a run of twelve challenges drawn from the pool, of six
+ * Part 3 — Lengri dæmi og villuleit: a run of twelve challenges drawn from the pool, of six
  * kinds. One practice loop on the shared parts (`docs/game-ux-standard.md`): a
  * wrong first try says what the answer shows and keeps the answer back; a right
  * second try counts; a second wrong try prints the answer, and the worked
@@ -302,7 +302,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
           </h2>
 
           <div className="rounded-xl bg-blue-50 p-4 sm:p-5 phone:p-3">
-            <h3 className="mb-2 font-bold text-blue-900">Af hverju þetta stig?</h3>
+            <h3 className="mb-2 font-bold text-blue-900">Af hverju þessi hluti?</h3>
             <p className="text-warm-700">
               Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig keðja af
               umreikningsstuðlum virkar. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
@@ -835,7 +835,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                   </label>
                   <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                     {wantsScientific ? (
-                      // Stig 0's row: the digits, × 10 and a power of ten, each
+                      // Markverðir stafir's row: the digits, × 10 and a power of ten, each
                       // on the decimal keypad, with a sign button for a phone.
                       <WrittenNumberRow
                         onEnter={afterRetry.guard(handleCheck)}

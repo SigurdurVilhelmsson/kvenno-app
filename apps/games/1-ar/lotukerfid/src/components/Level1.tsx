@@ -27,7 +27,7 @@ import { PeriodicTable } from './PeriodicTable';
 import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
-const TITLE = 'Stig 1: Þekkja frumefni';
+const TITLE = '2. Þekkja frumefni';
 
 /** Generate a one-line hint tailored to the question type. Exported for tests. */
 export function hintFor(question: Question): string {
@@ -232,8 +232,8 @@ export function Level1({ onBack, onComplete }: Level1Props) {
 
         <InfoBox kind="watch" level={3}>
           <p>
-            Taflan í leiknum sýnir {ELEMENTS.length} af 118 frumefnum: öll í lotum 1 til 4 og sex að
-            auki. Þess vegna eru eyður í lotum 5 og 6, og lotu 7 vantar.
+            Taflan hér sýnir {ELEMENTS.length} af 118 frumefnum: öll í lotum 1 til 4 og sex að auki.
+            Þess vegna eru eyður í lotum 5 og 6, og lotu 7 vantar.
           </p>
         </InfoBox>
       </TeachingPage>

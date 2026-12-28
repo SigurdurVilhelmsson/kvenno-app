@@ -89,7 +89,7 @@ describe('the scenario set teaches rather than just works', () => {
   });
 
   it('says it in words Kanna can use, and without pointing at the screen', () => {
-    // Kanna prints a glass's sentence before Skilja has named a rule, a meðjón or an equation.
+    // Kanna prints a glass's sentence before part 1 has named a rule, a meðjón or an equation.
     for (const s of SCENARIOS) {
       expect(s.context, s.id).not.toMatch(
         /meðjón|jónajafna|jónajöfnu|leyst\b|regl[au]|undantekning|hér að|Gildran|leiknum|—/

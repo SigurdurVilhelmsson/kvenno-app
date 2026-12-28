@@ -20,7 +20,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const moreGames = () => screen.queryAllByRole('link', { name: /Fleiri leikir/ });
+const moreGames = () => screen.queryAllByRole('link', { name: /Fleiri viðfangsefni/ });
 
 function open(card: string) {
   const { container } = render(<App />);

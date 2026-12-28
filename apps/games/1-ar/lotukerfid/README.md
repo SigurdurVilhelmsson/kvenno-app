@@ -7,18 +7,18 @@ an atom.
 
 ## Structure
 
-The menu opens on Atómsmiðjan, the practice Smíðað eftir pöntun and Mynstrið (below). Then come
-three levels, none gated; any can be opened from the menu. Each opens with a teaching screen and
+The menu opens on Atómsmiðjan and the practice Smíðað eftir pöntun (below), then part 1, then
+Mynstrið (below), then parts 2 and 3. None is gated; any can be opened from the menu. Each part opens with a teaching screen and
 then plays a fixed number of generated questions. The last card, marked `Tilraun`, is the class
 lab Frumefnatilraunin (below).
 
-| Stig | Menu name                                    | What it asks                                                                                                                                                                                          |
-| ---- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Þekkja frumefni`                    | 10 questions from all 42 elements: 4 find-by-name and 3 find-by-position (tap the cell), 3 name-by-symbol (four options)                                                                              |
-| 2    | `Stig 2: Flokkar og lotubundnir eiginleikar` | 10 multiple-choice: 4 classify (`málmur` / `málmleysingi` / `hálfmálmur`), 2 order three elements by `meðalatómmassi`, 2 group properties (of 4), 2 periodic trends (of 12)                           |
-| 3    | `Stig 3: Atómbygging`                        | 12 questions: 2 each of protons, electrons, neutrons (typed) and identify-by-particles (tap the cell) from the 36 elements of periods 1–4, electrons in an ion, and average atomic mass from isotopes |
+| Part | Menu name                            | What it asks                                                                                                                                                                                          |
+| ---- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `Atómbygging`                        | 12 questions: 2 each of protons, electrons, neutrons (typed) and identify-by-particles (tap the cell) from the 36 elements of periods 1–4, electrons in an ion, and average atomic mass from isotopes |
+| 2    | `Þekkja frumefni`                    | 10 questions from all 42 elements: 4 find-by-name and 3 find-by-position (tap the cell), 3 name-by-symbol (four options)                                                                              |
+| 3    | `Flokkar og lotubundnir eiginleikar` | 10 multiple-choice: 4 classify (`málmur` / `málmleysingi` / `hálfmálmur`), 2 order three elements by `meðalatómmassi`, 2 group properties (of 4), 2 periodic trends (of 12)                           |
 
-The two trend questions in a Stig 2 run come from different trend types (`atómradíus`,
+The two trend questions in a part 3 run come from different trend types (`atómradíus`,
 `jónunarorka`, `rafneikvæðni`), and the two group questions are drawn without repeating.
 
 **Icelandic only since 2026-12-24** (Siggi's ruling for the nine games that had a language
@@ -33,19 +33,19 @@ on the menu only), a teaching page ending `Byrja`, the practice loop on `usePrac
 `PracticeActions`, and the shared `ResultScreen`.
 
 - **A pick, then `Athuga`.** A tap on a cell or an option picks it (ringed in orange) and can be
-  changed; nothing is checked until `Athuga`. Stig 3's counts and average mass are typed. Before
+  changed; nothing is checked until `Athuga`. Part 1's counts and average mass are typed. Before
   the rework a tap on a cell was the answer.
 - **Two tries.** A wrong first try gets `Reyna aftur` and `Næsta` and a reason that does not give
-  the answer (below); a right second try counts; a second wrong try prints the answer. A Stig 2
+  the answer (below); a right second try counts; a second wrong try prints the answer. A part 3
   trend question has two options and so one try.
 - **No cell or option is coloured right or wrong.** Green and red are the verdict panel's. Once the
-  answer is out its cell is ringed in blue, and what a question masks (Stig 2's colours or masses,
-  Stig 3's masses) stays masked until then, so a second try cannot be read off the table.
+  answer is out its cell is ringed in blue, and what a question masks (part 3's colours or masses,
+  part 1's masses) stays masked until then, so a second try cannot be read off the table.
 - **One counted run per level.** `SectionBar` shows the position (`3/10`), the level ends
   `N af M rétt` with `Til baka í valmynd` and `Æfa aftur` (a fresh draw), and the result is recorded
   as that screen opens. The menu card keeps the best run; a level finished before runs were counted
   shows `Lokið`. Progress is saved under `lotukerfidProgress`.
-- Stig 3's typed counts are `type="number"` read through `parseStudentNumber` and must equal the
+- Part 1's typed counts are `type="number"` read through `parseStudentNumber` and must equal the
   key exactly; the field is on the count allow-list in
   `packages/shared/utils/__tests__/decimal-input.test.ts`. Text that is not a number is asked for
   again in a `role="alert"` line and uses no try.
@@ -55,7 +55,7 @@ focus and the page go at each step.
 
 ## Atómsmiðjan and Smíðað eftir pöntun (2026-12-25)
 
-Stig 3 asks for the protons, neutrons and electrons of an atom, and nothing in the game let a
+Part 1 asks for the protons, neutrons and electrons of an atom, and nothing in the game let a
 student change them. These two sections stand first on the menu.
 
 **Atómsmiðjan** (`data-level-card="atom"`, never counted, ends `Lokið`). Three predictions add one
@@ -88,7 +88,7 @@ student's atom stays as it was after `Reyna aftur`.
 ## Mynstrið (2026-12-25)
 
 The levels ask a student to read the periodic table, and nothing said why it has the shape it has.
-Mynstrið (`data-level-card="mynstur"`, never counted, ends `Lokið`) stands before Stig 1, and in it
+Mynstrið (`data-level-card="mynstur"`, never counted, ends `Lokið`) stands before part 2, and in it
 the student builds the table from two numbers: the atomic mass, and how many hydrogen atoms one
 atom binds.
 
@@ -137,7 +137,7 @@ steps: fourteen counted items (`N af 14 rétt`) and one prediction.
   drawings (the glass, the list of nine, the rows of boxes, the small table). Code names keep
   `bekkur`; a student reads `tilraun`.
 - **The levels are not touched.** The screen uses `TableFrame` and `PeriodicTable` through the
-  props they had, so a glass is answered as Stig 1 is: a pick on the table, then `Athuga`.
+  props they had, so a glass is answered as part 2 is: a pick on the table, then `Athuga`.
 - **Where an element stands and what kind it is come from `data/elements.ts`,** never from a
   second list. The pair that shares a flokkur is found, and the file refuses to load unless
   exactly one pair of the nine does. What is seen and felt in each glass is invented and waits on
@@ -157,8 +157,8 @@ steps: fourteen counted items (`N af 14 rétt`) and one prediction.
 `frumefnabekkur.test.ts` holds the data and the rules, `frumefnabekkur-screen.test.tsx` plays the
 screen, and thirteen states stand last in the game's list in `e2e/mobile-game-screens.ts`.
 
-The tables are drawn by `components/PeriodicTable.tsx`, one shared 18-column table: Stig 1 and Stig
-3's identify-by-particles take the answer as a pick on it, and Stig 2 shows it as a non-interactive
+The tables are drawn by `components/PeriodicTable.tsx`, one shared 18-column table: part 2 and part
+1's identify-by-particles take the answer as a pick on it, and part 3 shows it as a non-interactive
 locator. Below `md` it scrolls sideways inside its own box.
 
 **One column or two (the shared `TableFrame`).** On a laptop (`useIsWide`) and on a phone on its
@@ -167,22 +167,22 @@ verdict and the action row are on the left, so `Athuga`, the verdict and `Næsta
 the table at 1366 by 768. Elsewhere there is one column: the table between the question and the
 options, or under the action row for a typed question. What had to give for the laptop:
 
-- The table is `sticky` on a laptop. The longest Stig 3 verdicts make the left column taller than
+- The table is `sticky` on a laptop. The longest part 1 verdicts make the left column taller than
   the window; the page then moves up to about 160 px to the action row and the table stays put.
-- Stig 1's element card (number, mass, category) is printed under the verdict in one column only.
+- Part 2's element card (number, mass, category) is printed under the verdict in one column only.
   Beside the table the answer is ringed in the table itself, with the same data in its cell.
 - A caption that says what is masked sits in the table's empty block (periods 1 to 3, groups 3 to 12) from `md` up (`note` on `PeriodicTable`), and the legend keeps its height while hidden, so
   the table does not grow when the answer comes out.
 - Options are set closer on a laptop (`dense` on `Choices`).
 
 On a phone the first question, a pick and a verdict each bring `Athuga` or `Næsta` on screen where
-it was under the fold; a Stig 2 question still opens with its options one scroll below the table.
+it was under the fold; a part 3 question still opens with its options one scroll below the table.
 
 ## What matters before touching it
 
 **Neutrons are counted from a named nuclide, never from the rounded mass.**
 
-- **Fixed by Phase 1 (2026-08-18):** Stig 3 taught `round(atomicMass) − Z` as the method, which
+- **Fixed by Phase 1 (2026-08-18):** part 1 taught `round(atomicMass) − Z` as the method, which
   is false wherever the rounded average names a nuclide that is not the most abundant one. Every
   element in `data/elements.ts` now carries a `massNumber` (NIST, cross-checked against CIAAW).
   Live keys changed for Ni, Cu, Zn, Ga, Ge, Se and Br. `data-integrity.test.ts` pins all eleven
@@ -193,7 +193,7 @@ it was under the fold; a Stig 2 question still opens with its options one scroll
   hint and the intro both say the mass number is the number in the isotope's name, not the
   `meðalatómmassi` printed on the table.
 
-**Stig 2's table does not answer its own question (B15, 2026-08-27).** Whichever datum the question
+**Part 3's table does not answer its own question (B15, 2026-08-27).** Whichever datum the question
 asks about is masked until the answer is out, so also under a first wrong try (2026-12-22): category
 colours for classify and group questions, masses for order-by-mass. The caption says which is
 hidden. `level2-no-answer-leak.test.tsx` guards it.
@@ -214,16 +214,16 @@ rather than reading the stored key, refuses a diagonal pair, and pins the two co
 (`atómradíus`; `virk kjarnhleðsla` as the cause, not the nuclear force). See `HARVEST.md`.
 
 **A wrong answer gets a reason (2026-08-27).** `utils/misconceptions.ts` fills the `FeedbackPanel`
-misconception slot: Stig 3 reads the number typed (mass number given for protons, protons given for
-neutrons, and so on), Stig 1 reads where the wrong tap landed (same `lota`, same `flokkur`, the
-neighbouring cell), and Stig 2 names the confusion each question type invites. Each returns
+misconception slot: part 1 reads the number typed (mass number given for protons, protons given for
+neutrons, and so on), part 2 reads where the wrong tap landed (same `lota`, same `flokkur`, the
+neighbouring cell), and part 3 names the confusion each question type invites. Each returns
 `undefined` when it cannot read the answer. `misconceptions.test.ts` guards it.
 
 **The reason under a first wrong try never gives the answer (2026-12-22)**, since a second try
-follows. Stig 1 names the cell picked and where it stands, or what the name picked is the symbol of
-(`firstTryText` in `Level1.tsx`); Stig 2 gives the rule for the kind of question
+follows. Part 2 names the cell picked and where it stands, or what the name picked is the symbol of
+(`firstTryText` in `Level1.tsx`); part 3 gives the rule for the kind of question
 (`level2FirstTry`), and its misconception text, which lists the metalloids, waits for the answer;
-Stig 3 says what the number given shows, or the rule (`firstTryText` in `Level3.tsx`), and four
+part 1 says what the number given shows, or the rule (`firstTryText` in `Level3.tsx`), and four
 texts in `misconceptions.ts` that printed `A − Z` now say it in words. The worked answer, the
 particle counts and the isotope table come with the answer. `first-try.test.ts` builds every
 question many times over and reads the reason for every likely wrong answer.
@@ -233,16 +233,16 @@ question many times over and reads the reason for every likely wrong answer.
 
 **Fixed 2026-09-23, each with a test:**
 
-- Stig 3 read its field with `parseInt`, so `6.5` graded as `6` and was marked right; the templates
+- Part 1 read its field with `parseInt`, so `6.5` graded as `6` and was marked right; the templates
   also put a nominative name where the sentence needed another case, and wrote `1 róteindir`
   (`level3-answers.test.tsx`, which checks number agreement for every element in the pool).
 - Names inside sentences were capitalised (`Hvar er Natríum (Na) …`). `nameInSentence` lowers them
   (`names-in-sentences.test.ts`).
-- Every number on screen goes through `formatDecimal`: table cells, Stig 1's element card and Stig
-  2's order explanation printed a decimal point (`decimal-comma.test.tsx`).
-- Stig 3's intro put the `sætistala` at the bottom of a cell and the mass at the top, the reverse of
+- Every number on screen goes through `formatDecimal`: table cells, part 2's element card and part
+  3's order explanation printed a decimal point (`decimal-comma.test.tsx`).
+- Part 1's intro put the `sætistala` at the bottom of a cell and the mass at the top, the reverse of
   the table it draws (`table-reading.test.tsx`).
-- Stig 1's name-by-symbol and Stig 3's identify-by-particles did not mark the student's wrong pick
+- Part 2's name-by-symbol and part 1's identify-by-particles did not mark the student's wrong pick
   (`answer-marking.test.tsx`; since 2026-12-22 it holds the orange pick and the blue answer cell).
 
 **Terminology.** `icelandic-text.test.ts` scans the game's own source for the words found here on
@@ -252,12 +252,12 @@ instead. The platform rows cover the rest: `sætistala`, `hvolf` (the old word s
 2026-08-27), `hliðarmálmur`, `málmleysingi`, `eðalgas` (neuter: `Eðalgös` in the legend and the
 intro), `nitur`, and `Tregur málmur` / `Tregir málmar` (decision 21, 2026-10-02). **The two letters in a
 cell's corner are never the symbol of an element** (`CATEGORY_ABBR`, 2026-12-26): `Al`, `Tm`, `La` and `Ac`
-were, and are `Ak`, `Tr`, `Ln` and `An`. The legend calls the plain non-metals `Aðrir málmleysingjar`, since Stig
-2 counts halogens and noble gases as málmleysingjar too (decision 35); `table-reading.test.tsx`
+were, and are `Ak`, `Tr`, `Ln` and `An`. The legend calls the plain non-metals `Aðrir málmleysingjar`, since part
+3 counts halogens and noble gases as málmleysingjar too (decision 35); `table-reading.test.tsx`
 checks the legend against `getClassification`.
 
 **Ions and average atomic mass came from the book, 2026-11-15** (year-1 plan item 12). Both are
-in `ch02/m68692` and neither was anywhere in the game. Stig 3 now asks for the electrons in an ion
+in `ch02/m68692` and neither was anywhere in the game. Part 1 now asks for the electrons in an ion
 (`data/ions.ts`: the ions the main groups form, named as `1-ar/nafnakerfid` names them, the count
 derived as Z − charge) and for an average atomic mass (`data/isotopes.ts`: the book's own samples,
 boron, solar-wind neon, magnesium, chlorine and copper, with its numbers as printed and the answer
@@ -265,15 +265,15 @@ derived). The average is typed with a decimal comma (`DECIMAL_INPUT_PROPS`), cou
 0,02 amu, which takes the book's `10,8` for boron and rejects the plain mean, the commonest mass
 number, a sum not divided by 100, and the table's 20,18 for the solar-wind neon. **The table's masses
 are hidden on that question until it is answered**, since the table prints the very number asked
-for, as Stig 2 hides them for order-by-mass. `isotopes-ions.test.ts` holds all of it.
+for, as part 3 hides them for order-by-mass. `isotopes-ions.test.ts` holds all of it.
 
 ## Layout
 
 ```
 src/App.tsx                      menu, chain string, best run per level (key lotukerfidProgress)
-src/components/Level1.tsx        Stig 1: generateQuestions, hint, first-try and feedback text
-src/components/Level2.tsx        Stig 2: the four generators, GROUP_QUESTIONS, masking
-src/components/Level3.tsx        Stig 3: particle questions, typed or picked answers, first-try text
+src/components/Level1.tsx        part 2 (the code and the saved progress keep the old numbers): generateQuestions, hint, first-try and feedback text
+src/components/Level2.tsx        part 3: the four generators, GROUP_QUESTIONS, masking
+src/components/Level3.tsx        part 1: particle questions, typed or picked answers, first-try text
 src/components/TeachingPage.tsx  a level's teaching page: SectionBar, card, Byrja
 src/components/Choices.tsx       the options as a radiogroup
 src/components/PeriodicTable.tsx the shared table, legend, sideways scroll on a phone
@@ -285,7 +285,7 @@ src/components/PatternTable.tsx  the table the student lays out, with ticks and 
 src/components/Frumefnabekkur.tsx, FrumefnabekkurViews.tsx  Frumefnatilraunin, the class's lab
 src/data/elements.ts             42 elements with massNumber, categories, labels, nameInSentence
 src/data/trends.ts               TREND_INFO and the 12 TREND_QUESTIONS
-src/data/ions.ts                 the 12 ions Stig 3 asks about
+src/data/ions.ts                 the 12 ions part 1 asks about
 src/data/isotopes.ts             the book's five isotope samples and averageMass
 src/data/atomsmidja.ts           wording, predictions, finds and orders of the two atom sections
 src/data/mynstrid.ts             the pattern worked out from the elements, and the wording
@@ -321,7 +321,7 @@ beside it in words, never on it. The periodic tables are tables and keep their f
 - **Two August review findings with no ruling**, both in `apps/games/1-ar/CURRICULUM_REVIEW.md`:
   the 42-element table has no Sn or Xe, while `1-ar/nafnakerfid`, the next node, asks for SnO₂ and
   XeF₄ (`:221`); and the table is an answer widget or a locator, never something to explore (`:208`,
-  now partly out of date, since Stig 3's identify-by-particles takes a tap).
+  now partly out of date, since part 1's identify-by-particles takes a tap).
 
 **Closed.** The legend's plurals were built by appending to the singular and read as non-words
 (fixed 2026-08-27, `docs/README.md`); the empty period-7 row was kept as a placeholder strip on a
@@ -340,13 +340,13 @@ Not recorded anywhere else; found while writing this file.
 
 Every screen was read cold with the five questions of `docs/game-ux-standard.md`. What changed:
 
-- **The table numbers its lotur** (`data-period`), as it always numbered its flokkar. Stig 1 asks by both.
+- **The table numbers its lotur** (`data-period`), as it always numbered its flokkar. Part 2 asks by both.
 - **The rule for a kind is the staircase of hálfmálmar,** with metals to the left of it and below it. "Left
   and middle" is wrong for ál, gallíum and blý, which are in the pool.
-- **What a teaching page works through is not asked:** vetni in Stig 2's kinds, and in Stig 3 kolefni
+- **What a teaching page works through is not asked:** vetni in part 3's kinds, and in part 1 kolefni
   (`WORKED_ELEMENT`), Na⁺ and O²⁻ (`WORKED_IONS`) and bór (`WORKED_SAMPLE`). `level3-answers.test.tsx` holds it.
-- **A hint carries the rule it refers to.** Stig 2's sent the student to a page that was closed by then.
-- **The example in Stig 3's hint for nifteindir is kolefni-13,** since no question's answer is 13. With
+- **A hint carries the rule it refers to.** part 3's sent the student to a page that was closed by then.
+- **The example in part 1's hint for nifteindir is kolefni-13,** since no question's answer is 13. With
   kolefni-12 it printed the answer for natríum-23 (`first-try.test.ts` found it).
 - **Atómsmiðjan's line is about the atom on screen,** worked out on every press, so it cannot speak of one the
   student has left.

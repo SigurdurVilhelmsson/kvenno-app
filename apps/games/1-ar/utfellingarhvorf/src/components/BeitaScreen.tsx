@@ -10,12 +10,12 @@ import {
 } from '@shared/components';
 import { shuffleArray, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
-import { Leysnireglur } from './Leysnireglur';
 import { SCENARIOS, type Scenario } from '../data/problems';
 import { renderEquation, type Reaction, type Term } from '../engine/precipitation';
+import { Leysnireglur } from './Leysnireglur';
 
 /**
- * Beita — the whole prediction, start to finish, on a scenario the student has
+ * Part 3 — the whole prediction, start to finish, on a scenario the student has
  * not been walked through.
  *
  * Three steps in order: does anything precipitate, what is it, and what is the
@@ -49,7 +49,7 @@ import { renderEquation, type Reaction, type Term } from '../engine/precipitatio
  *   - Where nothing precipitates the first step is the last, and its answer
  *     ends the scenario either way.
  *
- * Levels are not gated, so Beita can be opened first. It therefore opens on a
+ * Levels are not gated, so part 3 can be opened first. It therefore opens on a
  * short teaching page (teach before test): the three questions of a scenario, in
  * the words the scenario asks them in, each with the way to its answer. The
  * book's rules stand closed under every scenario (`Leysnireglur.tsx`).
@@ -63,7 +63,7 @@ interface Props {
 
 type Step = 'predict' | 'identify' | 'build';
 
-const TITLE = 'Beita';
+const TITLE = '3. Nettójónajafnan';
 
 /** A run is every scenario, in a fixed teaching order: easy, then the traps. */
 const RUN = [...SCENARIOS].sort((a, b) => {

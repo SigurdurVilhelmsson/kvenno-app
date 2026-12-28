@@ -17,7 +17,7 @@ import { toggleSign } from './ScientificInput';
  * button flips the sign of the power. It shows only on a touch screen, since a desktop keyboard
  * has a minus key.
  *
- * Neither field carries a numeric placeholder. Stig 0's old one, `t.d. 2,50`, was the answer to
+ * Neither field carries a numeric placeholder. Markverðir stafir's old one, `t.d. 2,50`, was the answer to
  * its own third item.
  */
 export function WrittenNumberRow({

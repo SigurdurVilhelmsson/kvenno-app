@@ -2,6 +2,9 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
+import { Level2, challenges } from '../components/Level2';
+import { Level3 } from '../components/Level3';
 import {
   buildRight,
   buildWrong,
@@ -21,9 +24,6 @@ import {
   typeName,
   verdictText,
 } from './play';
-import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
-import { Level2, challenges } from '../components/Level2';
-import { Level3 } from '../components/Level3';
 
 setup();
 
@@ -36,7 +36,7 @@ setup();
  * These play the real components through their buttons.
  */
 
-describe('Stig 1', () => {
+describe('1. Grunnreglur', () => {
   function play(rightAt: (i: number) => boolean) {
     const onComplete = vi.fn();
     render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
@@ -69,7 +69,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Frá formúlu til nafns', () => {
   /** `types[i]` wrong type picks before the right one; `nameAt(i)` is what is typed. */
   function play(typeMisses: (i: number) => number, nameRight: (i: number) => boolean) {
     const onComplete = vi.fn();
@@ -140,7 +140,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Byggja nöfn', () => {
   it('counts a name built right at the second try, and not one built after it was printed', () => {
     const onComplete = vi.fn();
     render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);

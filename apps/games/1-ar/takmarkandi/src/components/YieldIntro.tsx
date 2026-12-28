@@ -8,7 +8,7 @@ import { EXAMPLE } from '../data/yieldProblems';
 import { workYield } from '../utils/worked';
 import { YieldWork } from './YieldWork';
 
-/** The three words Stig 3 asks with, which nothing before it explains. */
+/** The three words part 3 asks with, which nothing before it explains. */
 const WORDS = [
   {
     word: 'Fræðilegar heimtur',
@@ -25,7 +25,7 @@ const work = workYield(EXAMPLE);
 const grams = (value: number) => `${formatDecimal(value, 2)} g`;
 const { reactant1, reactant2 } = EXAMPLE.reaction;
 
-/** The page before Stig 3's problems: why grams become moles, the three words, one example. */
+/** The page before part 3's problems: why grams become moles, the three words, one example. */
 export function YieldIntro({
   title,
   headingRef,

@@ -12,8 +12,8 @@ setup();
 
 /**
  * A worked example is never the answer to a question of the same level
- * (clarity review, 2026-12-26). Stig 1's pages named MgO, CuO and Na₂SO₄ and
- * then asked for them, and Stig 3's rules, open beside the question, printed
+ * (clarity review, 2026-12-26). Part 1's pages named MgO, CuO and Na₂SO₄ and
+ * then asked for them, and part 3's rules, open beside the question, printed
  * nine names out of its own pool, NaCl's among them.
  */
 
@@ -22,7 +22,7 @@ const formulasIn = (text: string) =>
   text.match(/(?:\(?[A-Z][a-z]?[₀-₉]*\)?[₀-₉]*)+(?:·\d*H₂O)?(?:\(aq\))?/g) ?? [];
 
 describe('worked examples', () => {
-  it('Stig 1: no page works a compound that a question asks about', () => {
+  it('part 1: no page works a compound that a question asks about', () => {
     const asked = new Set(
       quizQuestions
         .filter((q) => /^Hvað heitir|^Hver er formúla/.test(q.question))
@@ -35,14 +35,14 @@ describe('worked examples', () => {
     }
   });
 
-  it('Stig 1: an example names its compound as the rest of the game does', () => {
+  it('part 1: an example names its compound as the rest of the game does', () => {
     for (const { formula, name } of namingRules.flatMap((rule) => rule.examples)) {
       const known = COMPOUNDS.find((c) => c.formula === formula);
       if (known) expect(name, formula).toBe(known.name);
     }
   });
 
-  it('Stig 3: the rules panel names no compound of its pool', () => {
+  it('part 3: the rules panel names no compound of its pool', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     fireEvent.click(within(container).getByRole('button', { name: /Nafnareglur/ }));
     const rules = container.querySelector('ul')!.textContent ?? '';

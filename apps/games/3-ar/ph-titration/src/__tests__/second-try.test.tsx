@@ -355,7 +355,7 @@ describe('Stig 3: an entry that is not a number', () => {
     openLevel3();
     type3('abc');
     press('Athuga');
-    expect(entryAlert()).toContain('Þetta les leikurinn ekki sem tölu');
+    expect(entryAlert()).toContain('Þetta er ekki hægt að lesa sem tölu');
     expect(panels()).toBe(0);
     expect(answerField().disabled).toBe(false);
 
@@ -571,7 +571,7 @@ describe('Stig 2: an entry that is not a number', () => {
     expect((button('Athuga') as HTMLButtonElement).disabled).toBe(true);
 
     answer('abc');
-    expect(entryAlert()).toContain('Þetta les leikurinn ekki sem tölu');
+    expect(entryAlert()).toContain('Þetta er ekki hægt að lesa sem tölu');
     expect(panels()).toBe(0);
 
     answer('0,5');

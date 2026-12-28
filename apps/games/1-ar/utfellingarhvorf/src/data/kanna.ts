@@ -13,7 +13,7 @@
  *  4. NaCl + KNO₃: every pair has already been seen dissolved.
  *  5. Pb(NO₃)₂ + KI: KNO₃ can be ruled out, but whether Pb²⁺ and I⁻ hold
  *     together cannot be told from the glasses so far. That open question is
- *     what the table in Skilja answers.
+ *     what the table in part 1 answers.
  *
  * **Nothing here stores what happens.** Every outcome, every formula in an
  * option or an explanation and every line of the pair tables is derived from

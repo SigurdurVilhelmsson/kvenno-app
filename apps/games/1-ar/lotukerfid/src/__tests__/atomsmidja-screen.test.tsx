@@ -75,12 +75,12 @@ function toWorkshop() {
 }
 
 describe('Atómsmiðjan', () => {
-  it('is the first card on the menu, before the practice and Stig 1', () => {
+  it('is the first card on the menu, before the practice and part 1, with Mynstrið before part 2', () => {
     render(<App />);
     const cards = [...document.querySelectorAll('[data-level-card]')].map((e) =>
       e.getAttribute('data-level-card')
     );
-    expect(cards.slice(0, 4)).toEqual(['atom', 'pontun', 'mynstur', '1']);
+    expect(cards.slice(0, 5)).toEqual(['atom', 'pontun', '3', 'mynstur', '1']);
   });
 
   it('shows the atom before the prediction, and the change only after it', () => {

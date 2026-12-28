@@ -75,10 +75,10 @@ describe('what a wrong combustion answer is told', () => {
   });
 });
 
-describe('the combustion problems in Beita', () => {
+describe('the combustion problems in part 3', () => {
   const FIRST = BEITA_ITEMS.findIndex((item) => item.kind === 'combustion');
 
-  /** Beita past its teaching page and its molecular problems, on the first analysis. */
+  /** Part 3 past its teaching page and its molecular problems, on the first analysis. */
   function open(onComplete = vi.fn()) {
     const view = render(<BeitaScreen onComplete={onComplete} onBack={() => {}} />);
     press(view.container, 'Byrja');

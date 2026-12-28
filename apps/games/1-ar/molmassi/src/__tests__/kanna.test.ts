@@ -130,7 +130,7 @@ describe('the four predictions', () => {
 });
 
 describe('Mólvogin', () => {
-  it('weighs the substances at the molar masses Stig 1 asks for', () => {
+  it('weighs the substances at the molar masses part 1 asks for', () => {
     expect(SCALE_SUBSTANCES.map((s) => s.formula)).toEqual(['C', 'H₂O', 'NaCl', 'C₁₂H₂₂O₁₁']);
     for (const substance of SCALE_SUBSTANCES.slice(1)) {
       const compound = COMPOUNDS.find((c) => c.formula === substance.formula)!;

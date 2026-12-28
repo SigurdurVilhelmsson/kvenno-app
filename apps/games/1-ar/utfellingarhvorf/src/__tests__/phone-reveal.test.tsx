@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY, revealOnDesktop } from '@shared/utils';
 
-import { throughSheet } from './reglublad-play';
 import App from '../App';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
@@ -12,6 +11,7 @@ import { LADDER_STEPS, SkiljaLadder } from '../components/SkiljaLadder';
 import { skiljaBar } from '../components/SkiljaScreen';
 import { SOLUBILITY_RULES, optionText } from '../data/ions';
 import { DRILL_ITEMS, SCENARIOS } from '../data/problems';
+import { throughSheet } from './reglublad-play';
 
 /**
  * Where the page lands, and where focus goes, after the student acts.
@@ -25,7 +25,7 @@ import { DRILL_ITEMS, SCENARIOS } from '../data/problems';
  * The game used to carry its own reveal helper (`src/utils/reveal.ts`). It now
  * scrolls through the shared helpers in `@shared/utils`, and these tests hold:
  *
- * - in Kanna and Skilja on a desktop window, exactly what the old helper did
+ * - in Kanna and part 1 on a desktop window, exactly what the old helper did
  *   (`revealOnDesktop`): the same trigger and the same landing, and nothing
  *   moves when the change is already on screen;
  * - in the practice screens, at any width: after `Athuga` the action row with
@@ -178,10 +178,10 @@ describe('revealOnDesktop: what the old helper did, on a desktop window', () => 
 describe('the menu and the phases', () => {
   it('opens a phase at the top of the page, at any width, with its heading focused', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Beita/ }));
+    fireEvent.click(screen.getByRole('button', { name: /3\. Nettójónajafnan/ }));
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()).toBe(screen.getByRole('heading', { name: 'Beita' }));
+    expect(focused()).toBe(screen.getByRole('heading', { name: '3. Nettójónajafnan' }));
   });
 
   it('back on the menu, focuses the next phase not yet done', () => {
@@ -190,7 +190,7 @@ describe('the menu and the phases', () => {
     fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-phase-card')).toBe('kanna');
 
-    fireEvent.click(screen.getByRole('button', { name: /Skilja/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Leysnireglur og jónajöfnur/ }));
     // The rule sheet, the book's table beside it, then the three equations.
     throughSheet(document.body, later);
     for (let page = 0; page < LADDER_STEPS; page += 1) {
@@ -276,7 +276,7 @@ describe('Kanna', () => {
   });
 });
 
-describe("Skilja's three equations", () => {
+describe("Part 1's three equations", () => {
   const next = () => screen.getByRole('button', { name: 'Áfram' });
   const rung = (name: string) => screen.getByRole('group', { name });
   const ladder = (onComplete: () => void = () => {}) =>
@@ -345,7 +345,7 @@ const radio = (name: string) => screen.getByRole('radio', { name });
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const position = () => document.body.textContent ?? '';
 
-describe('Æfa', () => {
+describe('2. Auðleyst eða torleyst?', () => {
   // Every shuffle is the identity, so the run opens on the same compound: an
   // exception, insoluble, and not by the hydroxide rule.
   beforeEach(() => {
@@ -456,7 +456,7 @@ describe('Æfa', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Nettójónajafnan', () => {
   // The run opens on its first scenario, where a precipitate forms.
   const { reaction } = SCENARIOS[0];
   const precipitate = reaction.precipitates[0].formula;
@@ -495,7 +495,7 @@ describe('Beita', () => {
     press('Byrja');
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()).toBe(screen.getByRole('heading', { name: 'Beita' }));
+    expect(focused()).toBe(screen.getByRole('heading', { name: '3. Nettójónajafnan' }));
     expect(position()).toContain(`1/${SCENARIOS.length}`);
   });
 

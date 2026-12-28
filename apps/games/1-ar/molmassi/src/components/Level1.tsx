@@ -21,11 +21,11 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { COMPOUNDS, type Compound } from '../data/compounds';
+import { molarMassSlip } from '../utils/slips';
 import { AnswerField, ToolButton } from './AnswerField';
 import { CalculationBreakdown } from './CalculationBreakdown';
 import { PeriodicTable } from './PeriodicTable';
-import { COMPOUNDS, type Compound } from '../data/compounds';
-import { molarMassSlip } from '../utils/slips';
 
 export { diagnoseMistake } from '../utils/slips';
 
@@ -169,7 +169,7 @@ function TeachExample({
 }
 
 /**
- * Stig 1: three teaching pages, then ten molar masses
+ * Part 1: three teaching pages, then ten molar masses
  * (`docs/game-ux-standard.md`, the practice loop).
  *
  * A wrong first try is told the mistake its number makes (`molarMassSlip`):

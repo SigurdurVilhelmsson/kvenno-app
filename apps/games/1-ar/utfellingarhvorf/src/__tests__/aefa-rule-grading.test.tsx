@@ -1,16 +1,16 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { AefaScreen } from '../components/AefaScreen';
 import { SOLUBILITY_RULES, optionText, type SolubilityRule } from '../data/ions';
 import { DRILL_ITEMS } from '../data/problems';
 import { decidingRules, type Salt } from '../engine/precipitation';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
 /**
- * Æfa asks "Hvaða regla ræður því?" and graded exactly one rule right — the one
+ * Part 2 asks "Hvaða regla ræður því?" and graded exactly one rule right — the one
  * the engine checks first. For a group-1 salt that is the cation row, so a
  * student who read the anion of NaNO₃ and chose "Öll nítröt (NO₃⁻) eru
  * auðleyst." was told "Rétt svar, en það er önnur regla sem ræður því" — a
@@ -94,7 +94,7 @@ describe('decidingRules', () => {
   });
 });
 
-describe('Æfa grades every rule that settles the compound as right', () => {
+describe('Part 2 grades every rule that settles the compound as right', () => {
   beforeEach(() => {
     window.scrollBy = vi.fn() as unknown as typeof window.scrollBy;
     window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;

@@ -38,16 +38,16 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     component: 'TaskStrip',
     measured:
       "Every set's board, 'Keðjan þín' (named in design §4, the one accepted exception to the " +
-      '120 px budget), 360x640 touch, the base build: Beita B1 with its three cards placed ' +
+      '120 px budget), 360x640 touch, the base build: B1, in part 3, with its three cards placed ' +
       'wrapped the chain onto three rows, heading at page y 564 and chain to y 1015, with ' +
       'the pool at 1191-1831, so the chain and the card being picked were never on screen ' +
       'together and every tap jumped the page up to the chain. After compaction the chain is ' +
-      'one sideways-scrolling row. Measured again 2026-12-22 on the sets (Æfa A1 and Beita ' +
+      'one sideways-scrolling row. Measured again 2026-12-22 on the sets (part 2 A1 and part 3 ' +
       "B1, CI's font, no game header on a section screen): the chain 72 px with cards on it " +
       '(56 empty, 76 where the empty line wraps), the bar 64, so 136 px together at 360x640, ' +
       '375x548, 390x664 and 320x640: 21, 25, 20 and 21 % of the screen, inside the 28 % budget ' +
       'at each. No text input on the screen. It holds the chain only: no verdict, and in ' +
-      'Æfa the unit it ends on is not shown, since the prediction asks for it.',
+      'part 2 the unit it ends on is not shown, since the prediction asks for it.',
   },
   {
     file: 'apps/games/1-ar/einingakedjan/src/components/ChainBuilder.tsx',
@@ -114,8 +114,8 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     component: 'PinnedActions',
     measured:
       'All three levels, after compaction and anchoring, 375x548 touch (the SE), all 20 ' +
-      'equations: unpinned, Athuga ends at page y 582-688 on 13 of them (every Stig 3 ' +
-      'equation, six of seven in Stig 2 and Li + H2O in Stig 1), 34-140 px below the ' +
+      'equations: unpinned, Athuga ends at page y 582-688 on 13 of them (every part 3 ' +
+      'equation, six of seven in part 2 and Li + H2O in part 1), 34-140 px below the ' +
       'screen, while at 360x640 and 390x664 it fits on 19 of 20. Named for the SE in ' +
       'design §4, so it pins only on a portrait phone at most 600 px tall. No text ' +
       'input; the bar holds Athuga | Vísbending only and leaves with them on commit, so ' +
@@ -196,6 +196,11 @@ const MID_WORD_SCREENS: { game: string; screen: string; why: string }[] = [
     why:
       'The ΔH°f table folds each compound onto one line on a phone; at 320x640 ' +
       "'Koldíoxíð (fljótandi)' broke as Koldíoxí|ð until the row wrapped below 340 px.",
+  },
+  {
+    game: '1-ar/reynsluformulur',
+    screen: 'Hluti 3 — kynning',
+    why: "The bar's title broke as Sameindaformúl|a beside an empty cell, at 360 px too.",
   },
 ];
 

@@ -9,7 +9,7 @@ import { AnimatedMolecule } from '../AnimatedMolecule';
 /**
  * A double bond is two sticks and a triple bond three, and a reader has to be able to count
  * them: in Lífræn nafnagift that count is the answer. Until 2026-12-26 the sticks stood 4 px
- * apart whatever their width, so at the size Stig 2 uses they touched and a double bond was one
+ * apart whatever their width, so at the size Lewis-formúlur uses they touched and a double bond was one
  * bar with two streaks of light, which reads as three lines.
  */
 

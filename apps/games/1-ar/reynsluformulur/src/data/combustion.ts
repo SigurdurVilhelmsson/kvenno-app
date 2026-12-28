@@ -1,9 +1,9 @@
-import { ATOMIC_MASSES } from './elements';
 import { deriveEmpirical, formatFormula, type Derivation } from '../engine/empirical';
+import { ATOMIC_MASSES } from './elements';
 
 /**
  * Brunaefnagreining (combustion analysis), book ch04/m68716 — Siggi's Phase 4
- * ruling (2026-11-15) puts it here, in Beita. All the carbon in the burned
+ * ruling (2026-11-15) puts it here, in part 3. All the carbon in the burned
  * sample leaves as koldíoxíð and all the hydrogen as water, so their masses
  * give the masses of C and H, and the rest is the empirical table the game
  * already teaches. The book's three hydrocarbon problems; everything after the

@@ -35,7 +35,7 @@ interface Props {
 const deal = () => shuffleArray(nameToFormulaPool).slice(0, NAME_TO_FORMULA_ITEMS);
 
 /**
- * "Frá nafni til formúlu": Stig 3 the other way round (year-1 plan item 13).
+ * "Frá nafni til formúlu": part 3 the other way round (year-1 plan item 13).
  * The name gives the two ions, a Roman numeral gives a metal's charge, and the
  * student sets how many of each make the compound neutral. The charge sum is
  * shown as they go, the way Stilla efnajöfnur counts atoms; what is graded is

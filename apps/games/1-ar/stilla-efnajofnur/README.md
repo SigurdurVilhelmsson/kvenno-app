@@ -21,20 +21,20 @@ None is gated; any can be opened from the menu. The three levels are one compone
 `components/Level.tsx`, configured per level in `components/levelConfigs.tsx`. Each plays every
 equation of its tier once, in a shuffled order, from the 20 in `data/reactions.ts`.
 
-| Stig | Menu name                  | What it asks                                                                                                                        |
-| ---- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Einfaldar jöfnur` | A teaching screen (why we balance, a worked H₂ + O₂ example, the method), then 7 equations with two or three elements, stored hints |
-| 2    | `Stig 2: Miðlungs jöfnur`  | 7 equations with three or four elements, stored hints                                                                               |
-| 3    | `Stig 3: Erfiðar jöfnur`   | 6 equations: two combustions of hydrocarbons, glucose, ammonia, two single displacements; the hint is computed from the live counts |
+| Part | Menu name                      | What it asks                                                                                                                        |
+| ---- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `Atómin talin`                 | A teaching screen (why we balance, a worked H₂ + O₂ example, the method), then 7 equations with two or three elements, stored hints |
+| 2    | `Fleiri frumefni í jöfnu`      | 7 equations with three or four elements, stored hints                                                                               |
+| 3    | `Brunajöfnur og lengri jöfnur` | 6 equations: two combustions of hydrocarbons, glucose, ammonia, two single displacements; the hint is computed from the live counts |
 
 The student sets each coefficient with `+` and `−` steppers (1 to 9, `EquationEditor.tsx`), so
 there is no typed input. `Athuga` grades: right means the atoms balance **and** the coefficients are
 the lowest whole numbers (`isBalanced && isReduced`). **Since 2026-12-22 a wrong first try gets a
 second** (`usePracticeRun`): the verdict names the element that is off and never the coefficients,
 and offers `Reyna aftur` and `Næsta`. A right second try counts; a second wrong one prints the
-balanced equation and does not. Stig 1 also draws the equation as whole units of each substance
-(`MoleculeTray.tsx`), so a student sees that a coefficient adds whole molecules. In Stig 1 the hint
-also highlights the unbalanced rows of the atom counter. Stig 2's reaction 13, CaCO₃ → CaO + CO₂, is
+balanced equation and does not. Part 1 also draws the equation as whole units of each substance
+(`MoleculeTray.tsx`), so a student sees that a coefficient adds whole molecules. In part 1 the hint
+also highlights the unbalanced rows of the atom counter. Part 2's reaction 13, CaCO₃ → CaO + CO₂, is
 balanced as printed, and its hint says so.
 
 **An equation stands on one line (2026-12-26).** Siggi saw the last product of a four-substance
@@ -70,8 +70,8 @@ whole units, with the tray and the atom table. `kanna.test.tsx` holds the number
 
 ## Jafna og mynd
 
-A practice card between Stig 1 and Stig 2 (`JafnaMyndScreen.tsx`, `data/jafna-mynd.ts`,
-2026-12-25). Stig 1 draws the molecules of each equation as the student sets it, and Stig 2 no
+A practice card between parts 1 and 2 (`JafnaMyndScreen.tsx`, `data/jafna-mynd.ts`,
+2026-12-25). Part 1 draws the molecules of each equation as the student sets it, and part 2 no
 longer does. This card asks whether the student can read one from the other: a page with what the
 coefficient counts and what the subscript counts, then eight items, `N af 8 rétt`. Two ask which
 picture shows a substance (3H₂, 2H₂O), three which picture fits an equation, and three which
@@ -89,7 +89,7 @@ equation fits a picture.
   atoms and neither the formula nor whether it is right.
 - The hint is the two rules again and costs nothing.
 
-`MoleculeUnit`, the frame Stig 1 draws, is used as it is. Its corners became half a row high with
+`MoleculeUnit`, the frame part 1 draws, is used as it is. Its corners became half a row high with
 this card, so that a frame whose atoms take two rows keeps every atom inside it; a frame of one row
 looks as before. `jafna-mynd.test.ts` and `jafna-mynd-screen.test.tsx` hold the data and the screen.
 Wording drafted by Claude (`docs/REVIEW-QUEUE.md` C77).
@@ -200,18 +200,18 @@ URL and the progress key moved from the old `jafna-jofnur` names.
 the old check said `Rétt!`. `checkBalance` in `utils/balanceChecker.ts` now returns `isReduced`
 beside `isBalanced`, the level requires both, and a balanced but unreduced set gets its own
 feedback (`Atómin standast á, en stuðlarnir eru ekki í lægstu heilu tölum …`) rather than a bare
-`Rangt`. The game also has to say the rule before grading it: Stig 1's banner reads `Notaðu lægstu
+`Rangt`. The game also has to say the rule before grading it: part 1's banner reads `Notaðu lægstu
 heilu tölurnar sem ganga upp.` (over the equation since 2026-12-26; the other screens say
-`Stilltu efnajöfnuna með lægstu heilu tölunum.` there), and since 2026-10-23 (decisions item 49 (b)) the Stig 2 and Stig 3
+`Stilltu efnajöfnuna með lægstu heilu tölunum.` there), and since 2026-10-23 (decisions item 49 (b)) the parts 2 and 3
 menu descriptions carry the same sentence, since a student can start at either.
 `balance-checker.test.ts` was this game's first test file; it also checks that all 20 stored
 answer keys balance, are reduced and reject their own double. `wording.test.ts` holds the menu
 sentence.
 
-**Stig 3's hint agrees with the grader.** It is computed from the live counts, and it used to look
+**Part 3's hint agrees with the grader.** It is computed from the live counts, and it used to look
 only at the atom balance, so on a doubled set it said the equation looked balanced and sent the
 student to `Athuga`, which marked it wrong — spending their one attempt. It now says what is still
-wrong. `hint-agrees-with-grader.test.tsx` plays every Stig 3 equation through the real steppers.
+wrong. `hint-agrees-with-grader.test.tsx` plays every part 3 equation through the real steppers.
 
 **A wrong answer gets a reason (2026-08-27).** `diagnoseMisconception` fills the `FeedbackPanel`
 misconception slot from the coefficients the student set: nothing changed (what a coefficient
@@ -221,7 +221,7 @@ diatomic parity trap. It says nothing where it cannot read the answer, and nothi
 balanced but unreduced set. The subscript word is `lágstafur` (decisions item 13, 2026-10-23).
 `misconception.test.ts` guards it.
 
-**The method teaches the book's order (decisions item 48 (c), 2026-10-02).** Stig 1's `Aðferð til
+**The method teaches the book's order (decisions item 48 (c), 2026-10-02).** part 1's `Aðferð til
 að stilla` used to list a fixed order that put súrefni before vetni, while reaction 8's hint said
 `stilltu súrefni síðast`, as the textbook does. It now teaches the principle: elements in one
 substance per side first, those in several (usually súrefni and vetni) last, a free element such as
@@ -230,9 +230,9 @@ O₂ allra síðast. `method-order.test.tsx` checks the list against every hint.
 **Wording.** `wording.test.ts` scans the game's own source for what the platform guard could not
 see here: conjugated and bare forms of the old verb, a non-word participle, a pronoun that did not
 agree with neuter element names, `viðbrögð` for a reaction, a coined word for a displacement, and bare `skiptihvarf` without its qualifier (`einfalt` /
-`tvöfalt`, Siggi's ruling 2026-08-29). It also holds the menu to the data: Stig 3's description
+`tvöfalt`, Siggi's ruling 2026-08-29). It also holds the menu to the data: part 3's description
 says `einföld skiptihvörf`, which reactions 17 and 18 are, and no language may claim a double
-displacement; and the learning path's element counts (`2–3`, `3+`) must match Stig 1 and Stig 2.
+displacement; and the learning path's element counts (`2–3`, `3+`) must match parts 1 and 2.
 
 **Phones.** On a short portrait phone (the SE, at most 600 px tall) the `Athuga | Vísbending` row
 is wrapped in `PinnedActions`; its measurement is the `stilla-efnajofnur` entry in `PIN_USES`,
@@ -245,7 +245,7 @@ press within 400 ms (`phone-scroll.test.tsx`).
 src/App.tsx                       menu, chain string, progress (stillaEfnajofnurProgress,
                                   legacy key jafnaJofnurProgress)
 src/components/Level.tsx          the one level: equation, atom counter, Athuga, hint, feedback
-src/components/levelConfigs.tsx   per-level title, hint source, Stig 1's intro and banner
+src/components/levelConfigs.tsx   per-level title, hint source, part 1's intro and banner
 src/components/EquationEditor.tsx coefficient steppers, 1 to 9
 src/components/AtomCounter.tsx    the live count table
 src/data/reactions.ts             20 reactions: 7 easy, 7 medium, 6 hard, answer coefficients
@@ -264,12 +264,12 @@ Every screen was read against the five questions in `docs/game-ux-standard.md` (
 same day), every control pressed, and the pictures alone given to a reader who had not seen the
 code. No control was dead. What changed:
 
-- **Every balancing screen says what to do over the equation.** Stig 2 and Stig 3 opened on an
+- **Every balancing screen says what to do over the equation.** parts 2 and 3 opened on an
   equation of ones with no instruction. `utils/balanceWords.ts` holds the sentences all the
   screens share, among them `TASK` and `NOT_REDUCED`.
 - **An answer is printed as the balanced equation** (`RightEquation.tsx`), where it was a list of
   numbers to be matched with the formulas. An equation that is balanced with ones alone says so.
-- **Stig 1's teaching page defines `stuðull`** and marks its three steps as steps. Its boxes had
+- **Part 1's teaching page defines `stuðull`** and marks its three steps as steps. Its boxes had
   four colours that meant nothing; it now has one `InfoBox`, `Mundu`.
 - **Coefficients are written against the formula** (`2H₂O`) in every section, as the book does.
 - **Frá lýsingu til jöfnu** says to pick all the substances, each in the right state, and a wrong

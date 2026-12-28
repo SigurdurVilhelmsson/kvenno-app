@@ -28,13 +28,13 @@ const LEVELS: readonly Level[] = [1, 2, 3];
 
 /** A section's one name: on its menu card and on its own bar. */
 const LEVEL_TITLES: Record<Level, string> = {
-  1: 'Stig 1: Grunnhugtök',
-  2: 'Stig 2: Leiðbeind æfing',
-  3: 'Stig 3: Meistarapróf',
+  1: '1. Hvort klárast fyrst?',
+  2: '2. Hve mikið myndast?',
+  3: '3. Heimtur í grömmum',
 };
 
 const LEVEL_DESCRIPTIONS: Record<Level, string> = {
-  1: 'Hvort hvarfefnið klárast fyrst? Teldu eindirnar á myndunum.',
+  1: 'Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.',
   2: 'Reiknaðu hve oft hvarfið getur gerst og hve mikið myndast. Aðferðin er sýnd.',
   3: 'Reiknaðu í grömmum: hvort efnið klárast fyrst, hve mikið getur myndast og hve stór hluti af því fékkst.',
 };
@@ -43,7 +43,7 @@ const LEVEL_ICONS: Record<Level, string> = { 1: '💡', 2: '🧮', 3: '⚖️' }
 
 /**
  * What the game remembers: which levels are done, and the best count of right
- * answers in each. There is no score — every level paid points, and Stig 3 paid
+ * answers in each. There is no score — every level paid points, and part 3 paid
  * a step put right after its answer was shown the same as one right at once
  * (mobile-pass decisions 1 (b) and 54 (a)).
  *
@@ -65,7 +65,7 @@ interface Progress {
   level3Correct?: number;
   level3Total?: number;
   /**
-   * The old format's Stig 3 points, read only to tell that the level was
+   * The old format's part 3 points, read only to tell that the level was
    * played before `level3Completed` existed. Never shown.
    */
   level3BestScore?: number;
@@ -87,7 +87,7 @@ function App() {
     DEFAULT_PROGRESS
   );
 
-  // Finishing Stig 3 counts even with nothing right; old points alone stand in
+  // Finishing part 3 counts even with nothing right; old points alone stand in
   // for progress saved before the flag.
   const level3Done = Boolean(progress.level3Completed) || (progress.level3BestScore ?? 0) > 0;
   const done: Record<Level, boolean> = {
@@ -97,7 +97,7 @@ function App() {
   };
 
   // Each screen swap starts the new screen at its top. Back on the menu, the
-  // first level not yet done is revealed and focused instead, or Stig 1 once
+  // first level not yet done is revealed and focused instead, or part 1 once
   // all are done: the button that caused the swap has unmounted, and focus
   // would otherwise fall to <body>. The opening comes before them, but not for
   // a student who has a level behind them.
@@ -191,7 +191,7 @@ function App() {
         </p>
 
         <div className="space-y-4 phone:space-y-3">
-          {/* What stops a reaction, seen before Stig 1 states the rule. Nothing is counted. */}
+          {/* What stops a reaction, seen before part 1 states the rule. Nothing is counted. */}
           <MenuCard
             tone="kanna"
             data-level-card="blodrur"

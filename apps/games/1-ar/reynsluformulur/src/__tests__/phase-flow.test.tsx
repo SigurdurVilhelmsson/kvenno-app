@@ -12,7 +12,7 @@ import { answerBeita, playBeita, playCrucible, playTable, playTables, press } fr
  * menu of four cards, section screens that each open with `← Til baka`, the
  * section's name and the position, and results that read `N af M rétt`.
  *
- * Kanna ends on `Áfram` and Skilja on `Byrja`, and each opens the phase that
+ * Kanna ends on `Áfram` and part 1 on `Byrja`, and each opens the phase that
  * follows it. They once dropped the student back on the menu instead; the
  * buttons then named a place they did not go.
  */
@@ -34,7 +34,7 @@ const card = (container: HTMLElement, phase: string) =>
 const open = (container: HTMLElement, phase: string) => fireEvent.click(card(container, phase));
 
 describe('the teaching phases lead on to the next phase', () => {
-  it('Kanna → Skilja → Æfa, each marked Lokið on the menu', () => {
+  it('Kanna → part 1 → part 2, each marked Lokið on the menu', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
 
@@ -44,7 +44,7 @@ describe('the teaching phases lead on to the next phase', () => {
     expect(ui.getByLabelText('5 af 5')).toBeTruthy();
     press(container, 'Áfram');
 
-    expect(ui.getByRole('heading', { level: 1, name: 'Skilja' })).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: '1. Frá massa að formúlu' })).toBeTruthy();
     expect(ui.getByLabelText('1 af 4')).toBeTruthy();
     for (let i = 0; i < 3; i++) press(container, 'Áfram');
     expect(ui.getByLabelText('4 af 4')).toBeTruthy();
@@ -53,8 +53,8 @@ describe('the teaching phases lead on to the next phase', () => {
     expect(container.textContent).toContain('Massi: Hugsaðu þér 100 g sýni.');
     press(container, 'Byrja');
 
-    // Æfa opens on percent composition (decision 3, 2026-11-15); the link skips to the table.
-    expect(ui.getByRole('heading', { level: 1, name: 'Æfa' })).toBeTruthy();
+    // Part 2 opens on percent composition (decision 3, 2026-11-15); the link skips to the table.
+    expect(ui.getByRole('heading', { level: 1, name: '2. Reikna reynsluformúlu' })).toBeTruthy();
     expect(container.textContent).toContain('Prósentusamsetning');
     press(container, 'Beint í reynsluformúluna');
     expect(container.textContent).toContain('Reynsluformúla · dálkur 1 af 3');
@@ -62,14 +62,14 @@ describe('the teaching phases lead on to the next phase', () => {
     press(container, '← Til baka');
     expect(card(container, 'kanna').textContent).toContain('Lokið');
     expect(card(container, 'skilja').textContent).toContain('Lokið');
-    // Æfa was opened and left: no result yet.
+    // part 2 was opened and left: no result yet.
     expect(card(container, 'aefa').textContent).not.toMatch(/Lokið|rétt/);
     unmount();
   });
 });
 
 describe('the counted phases end in N af M rétt, on the screen and on the card', () => {
-  it('Æfa', () => {
+  it('2. Reikna reynsluformúlu', () => {
     const { container, unmount } = render(<App />);
     const total = AEFA_ITEMS.length;
 
@@ -89,7 +89,7 @@ describe('the counted phases end in N af M rétt, on the screen and on the card'
     unmount();
   });
 
-  it('Beita, and the card keeps the best run', () => {
+  it('part 3, and the card keeps the best run', () => {
     const { container, unmount } = render(<App />);
     const total = BEITA_ITEMS.length;
 

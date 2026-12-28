@@ -68,7 +68,9 @@ describe('a rule of the sheet', () => {
     const { container, page } = openSheet();
     const first = SHEET[0];
 
-    expect(page.getByRole('heading', { level: 1 }).textContent).toBe('Skilja');
+    expect(page.getByRole('heading', { level: 1 }).textContent).toBe(
+      '1. Leysnireglur og jónajöfnur'
+    );
     expect(position(container)).toBe(`1 af ${TOTAL}`);
     expect(page.getByRole('heading', { level: 2 }).textContent).toBe('Reglublaðið');
     expect(currentFamily(container)).toBe(first);
@@ -402,7 +404,7 @@ describe('the sheet beside the table of the book', () => {
   });
 });
 
-describe('Skilja as a whole', () => {
+describe('Part 1 as a whole', () => {
   it('runs one count of pages over the sheet, the table and the three equations', () => {
     // Five rules, the table beside them, three equations.
     expect(SKILJA_PAGES).toBe(TOTAL);
@@ -429,7 +431,7 @@ describe('Skilja as a whole', () => {
     expect(onComplete).not.toHaveBeenCalled();
     fireEvent.click(page.getByRole('button', { name: 'Byrja' }));
     expect(onComplete).toHaveBeenCalledTimes(1);
-    // Nothing in Skilja is counted.
+    // Nothing in part 1 is counted.
     expect(container.textContent).not.toMatch(/\d+ af \d+ rétt/);
   });
 

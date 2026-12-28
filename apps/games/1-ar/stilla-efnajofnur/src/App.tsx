@@ -38,7 +38,7 @@ interface Progress {
   level3Total?: number;
   /** Kanna has been played through. It cannot end wrong, so its card says "Lokið". */
   kannaCompleted?: boolean;
-  /** "Jafna og mynd", a practice between Stig 1 and Stig 2. */
+  /** "Jafna og mynd", a practice between parts 1 and 2. */
   myndCorrect?: number;
   myndTotal?: number;
   /** "Frá lýsingu til jöfnu", a practice beside the levels, not a fourth one. */
@@ -86,7 +86,7 @@ function App() {
   // Each screen swap starts the new screen at the top of the page, as it always
   // has at every width (`anyWidth`), and focuses its heading: the button that
   // caused the swap has unmounted, and focus would otherwise fall to <body>.
-  // Back on the menu, a phone reveals the first level not yet done (Stig 1 once
+  // Back on the menu, a phone reveals the first level not yet done (part 1 once
   // all are done), and focus goes to it at every width.
   const nextLevel = ([1, 2, 3] as const).find((level) => !progress[LEVEL_KEYS[level]]) ?? 1;
   useScreenTop(mode, {
@@ -229,7 +229,7 @@ function App() {
                 description={config.menuDescription}
                 result={levelResult(level)}
               />
-              {/* Beside Stig 1, whose equations stand over the same drawing of molecules. */}
+              {/* Beside part 1, whose equations stand over the same drawing of molecules. */}
               {level === 1 && (
                 <MenuCard
                   tone="aefing"

@@ -17,7 +17,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 clockPastNextGuard();
 
 /**
- * Stig 3 grades at a 2 % relative tolerance, so the answer it grades against
+ * Part 3 grades at a 2 % relative tolerance, so the answer it grades against
  * has to be the value the question's own numbers give.
  *
  * **Why this exists.** Every generator stored a rounded answer: three decimals
@@ -109,7 +109,7 @@ function lastNumber(text: string): number {
   return num(all[all.length - 1]);
 }
 
-describe('Stig 3 grades against the value its own question gives', () => {
+describe('Part 3 grades against the value its own question gives', () => {
   const batch = DIFFICULTIES.flatMap((d) => Array.from({ length: RUNS }, () => generateProblem(d)));
 
   it('covers every problem type', () => {
@@ -213,7 +213,7 @@ function formatAnswerish(value: number): string {
   return String(Number.parseFloat(value.toPrecision(3))).replace('.', ',');
 }
 
-describe('Stig 3 screen', () => {
+describe('Part 3 screen', () => {
   /** The text of the question on screen. */
   function question(): string {
     const el = document.querySelector('[data-item-start] p.text-lg');

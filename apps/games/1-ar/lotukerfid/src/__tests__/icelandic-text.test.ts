@@ -32,17 +32,17 @@ const BANNED: { pattern: RegExp; use: string; why: string }[] = [
   {
     pattern: /prótón/iu,
     use: 'róteind',
-    why: 'ordabok `proton;róteind`; corpus 236 to 0. Stig 3 said both.',
+    why: 'ordabok `proton;róteind`; corpus 236 to 0. Part 1 said both.',
   },
   {
     pattern: /frumeindamass/iu,
     use: 'meðalatómmassi',
-    why: 'ordabok `relative atomic mass;meðalatómmassi`, and the textbook names a table cell "sætistölu þess, tákn, meðalatómmassa". The coinage has 0 corpus hits, and Stig 1 said atómmassi beside it.',
+    why: 'ordabok `relative atomic mass;meðalatómmassi`, and the textbook names a table cell "sætistölu þess, tákn, meðalatómmassa". The coinage has 0 corpus hits, and part 2 said atómmassi beside it.',
   },
   {
     pattern: /málmleysingur/iu,
     use: 'málmleysingi',
-    why: 'ordabok `nonmetal;málmleysingi`, the form Stig 2 grades against.',
+    why: 'ordabok `nonmetal;málmleysingi`, the form part 3 grades against.',
   },
   {
     pattern: /hálf-málm/iu,
@@ -57,7 +57,7 @@ const BANNED: { pattern: RegExp; use: string; why: string }[] = [
   {
     pattern: /sameindagerð/iu,
     use: 'atómbygging',
-    why: 'this game counts particles in atoms, not molecules. HARVEST.md already corrected the Stig 3 title for the same reason; the subtitle kept it.',
+    why: 'this game counts particles in atoms, not molecules. HARVEST.md already corrected the part 1 title for the same reason; the subtitle kept it.',
   },
   {
     pattern: /eitt gildisrafeind/iu,
@@ -89,12 +89,12 @@ const BANNED: { pattern: RegExp; use: string; why: string }[] = [
   {
     pattern: /skiptimálm/iu,
     use: 'hliðarmálmur',
-    why: 'ordabok `transition metal;hliðarmálmur`; corpus 169 to 0. The legend, the category label and two Stig 2 options used the other word. 1-ar/molmassi’s table made the same correction.',
+    why: 'ordabok `transition metal;hliðarmálmur`; corpus 169 to 0. The legend, the category label and two part 3 options used the other word. 1-ar/molmassi’s table made the same correction.',
   },
   {
     pattern: /(?<!\p{L})ómálm/iu,
     use: 'málmleysingi',
-    why: 'ordabok `nonmetal;málmleysingi`; corpus 261 to 0. The legend said one word while Stig 2 graded the other, so an answer and the table under it named one kind of element two ways.',
+    why: 'ordabok `nonmetal;málmleysingi`; corpus 261 to 0. The legend said one word while part 3 graded the other, so an answer and the table under it named one kind of element two ways.',
   },
   {
     pattern: /g\/mol/u,

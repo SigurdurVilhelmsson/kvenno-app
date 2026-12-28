@@ -20,7 +20,7 @@ interface AnswerFieldProps {
 }
 
 /**
- * Stig 3's answer field: the unit in its label, a text field that keeps the
+ * Part 3's answer field: the unit in its label, a text field that keeps the
  * Icelandic decimal comma (a number field would eat it before the game saw
  * it), and the line that asks again for an entry that cannot be read.
  */

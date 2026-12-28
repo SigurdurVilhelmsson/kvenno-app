@@ -2,17 +2,17 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { fillColumn, playTable, press } from './play';
 import { AEFA_ITEMS, PERCENT_TABLES } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
 import { PERCENT_ITEMS } from '../data/percent';
+import { clockPastNextGuard } from './next-guard-clock';
+import { fillColumn, playTable, press } from './play';
 
 /**
- * Æfa's first part, percent composition (decision 3, 2026-11-15). The three compounds are
+ * Part 2's first part, percent composition (decision 3, 2026-11-15). The three compounds are
  * the book's (`ch03/m68702`), and the numbers it prints must come out of the derived data:
  * ammonia 82,24 % N, iron(III) oxide 69,9 % Fe, aspirin C₉H₈O₄. They are the first three
- * items of Æfa's one run.
+ * items of part 2's one run.
  *
  * Queries are scoped to the rendered container (vitest `retry: 2`, no RTL auto-cleanup).
  */
@@ -40,7 +40,7 @@ describe('percent composition data', () => {
   });
 });
 
-describe('percent composition in Æfa', () => {
+describe('percent composition in part 2', () => {
   it('comes first, one table per compound of the book', () => {
     expect(PERCENT_TABLES.map((t) => t.id)).toEqual(PERCENT_ITEMS.map((p) => p.id));
     expect(AEFA_ITEMS.slice(0, PERCENT_TABLES.length)).toEqual(PERCENT_TABLES);

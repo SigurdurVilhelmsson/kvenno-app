@@ -13,7 +13,7 @@ import { MOLECULAR_PROBLEMS, type MolecularProblem } from '../data/problems';
 import { deriveEmpirical, formatFormula } from '../engine/empirical';
 
 /**
- * What Beita asks, and what it says back: the four molecular formulas from a
+ * What part 3 asks, and what it says back: the four molecular formulas from a
  * measured molar mass, then the book's three combustion analyses
  * (`ch04/m68716`, Siggi's Phase 4 ruling of 2026-11-15). `BeitaScreen` runs
  * them as one practice. Nothing here draws anything.
@@ -32,7 +32,7 @@ export const BEITA_ITEMS: BeitaItem[] = [
   })),
 ];
 
-/** The worked example on the page Beita opens with. No problem asks for it. */
+/** The worked example on the page part 3 opens with. No problem asks for it. */
 export const EXAMPLE = (() => {
   const empirical = [
     { element: 'C' as const, subscript: 1 },

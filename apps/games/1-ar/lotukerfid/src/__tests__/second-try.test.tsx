@@ -1,6 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
+import { ELEMENTS } from '../data/elements';
+import { averageMass, ISOTOPE_SAMPLES } from '../data/isotopes';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   answerAnyhow,
@@ -15,12 +21,6 @@ import {
   type,
   verdict,
 } from './play';
-import App from '../App';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
-import { ELEMENTS } from '../data/elements';
-import { averageMass, ISOTOPE_SAMPLES } from '../data/isotopes';
 
 // The action row ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();
@@ -40,7 +40,7 @@ afterEach(cleanup);
 const retryButton = () => screen.queryByRole('button', { name: 'Reyna aftur' });
 const result = () => document.querySelector('[data-result]')?.textContent;
 
-/** The right pick for a Stig 1 question, read from its own text. */
+/** The right pick for a part 2 question, read from its own text. */
 function level1Answer(): { z: number } | { name: string } {
   const text = question();
   const found = text.match(/\(([A-Z][a-z]?)\) í lotukerfinu/);
@@ -63,7 +63,7 @@ function pickLevel1(right: boolean) {
   }
 }
 
-/** The answer to a typed Stig 3 question, read from its own text. */
+/** The answer to a typed part 1 question, read from its own text. */
 function level3Answer(): number | string {
   const text = question();
   if (/meðalatómmassi/.test(text)) {
@@ -86,7 +86,7 @@ function answerLevel3(right: boolean) {
   else type(right ? level3Answer() : 999);
 }
 
-describe('Stig 1', () => {
+describe('2. Þekkja frumefni', () => {
   it('counts a right second try, and says so only in the verdict', () => {
     const onComplete = vi.fn();
     render(<Level1 onBack={() => {}} onComplete={onComplete} />);
@@ -163,7 +163,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('3. Flokkar og lotubundnir eiginleikar', () => {
   it('gives a two-option question one try and every other a second, and counts what the verdicts say', () => {
     const onComplete = vi.fn();
     let right = 0;
@@ -201,7 +201,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('1. Atómbygging', () => {
   it('counts a right second try on every kind of question', () => {
     const onComplete = vi.fn();
     render(<Level3 onBack={() => {}} onComplete={onComplete} />);
@@ -285,7 +285,7 @@ describe('the menu', () => {
     );
     render(<App />);
     fireEvent.click(card(1));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stig 1: Þekkja frumefni');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('2. Þekkja frumefni');
     start();
     let right = 0;
     for (let i = 0; i < 10; i++) {

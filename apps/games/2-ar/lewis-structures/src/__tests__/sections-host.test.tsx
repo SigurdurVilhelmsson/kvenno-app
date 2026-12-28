@@ -2,11 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import App from '../App';
 import { KANNA_TITLE } from '../components/TenginScreen';
 import { BESTA_ITEMS, BESTA_TITLE, answerOf } from '../data/besta';
 import { TENGIN_STEPS } from '../data/tengin';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Kanna and Besta formúlan in the game: two cards on the menu, a section each.
@@ -102,7 +102,7 @@ describe.each([
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(title);
     expect(container.querySelector('main')).not.toBeNull();
-    expect(screen.queryByRole('link', { name: /Fleiri leikir/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Fleiri viðfangsefni/ })).toBeNull();
     expect(container.querySelector('[data-level-card]')).toBeNull();
 
     press(/Til baka/);

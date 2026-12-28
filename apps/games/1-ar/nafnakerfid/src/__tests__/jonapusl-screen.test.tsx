@@ -187,7 +187,7 @@ describe('Jónapúsl', () => {
     expect(document.activeElement!.contains(ways)).toBe(true);
   });
 
-  it('ends on the menu as finished, with nothing counted and Stig 1 next', async () => {
+  it('ends on the menu as finished, with nothing counted and part 1 next', async () => {
     toPredictions(3);
     expect(card().textContent).toContain('Lokið');
     expect(card().textContent).not.toMatch(/\d af \d/);

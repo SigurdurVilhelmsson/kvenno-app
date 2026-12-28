@@ -54,7 +54,7 @@ describe('a compound’s usual formula', () => {
   });
 });
 
-describe('Skilja', () => {
+describe('1. Frá massa að formúlu', () => {
   it('says what a reynsluformúla is, and heads grams with Massi', () => {
     const { container } = render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
     expect(container.textContent).toContain('Reynsluformúla sýnir hlutfall atómanna');
@@ -106,7 +106,7 @@ describe('the worked combustion analyses', () => {
       expect(formatDecimal(calculate(left), decimals), line).toBe(printed);
       values[name] = parseStudentNumber(printed);
     }
-    // The table of Æfa, from the masses as printed, ends on the formula the line names.
+    // The table of part 2, from the masses as printed, ends on the formula the line names.
     const { formula } = deriveEmpirical(
       { C: values['Massi C'], H: values['Massi H'] },
       { grams: true }

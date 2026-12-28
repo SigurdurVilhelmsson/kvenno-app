@@ -19,7 +19,7 @@ vi.mock('../leave', async (original) => ({
 /**
  * The menu and what each of its cards opens (`docs/game-ux-standard.md`).
  *
- * The game's problems come in sets that follow the spring course: Æfa and Beita
+ * The game's problems come in sets that follow the spring course: parts 2 and 3
  * for the weeks on stoichiometry, a set with solutions for after molarity, and
  * a titration set that no first-year card opens. These tests hold the menu to
  * the sets, Kanna to its three things to try, and the set with solutions to
@@ -49,7 +49,7 @@ const card = (id: string) => document.querySelector<HTMLElement>(`[data-phase-ca
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
 
 describe('the menu', () => {
-  it('offers the phases in order, the map before Æfa and the answers after Beita, and no titration', () => {
+  it('offers the phases in order, the map before part 2 and the answers after part 3, and no titration', () => {
     render(<App />);
     const cards = Array.from(document.querySelectorAll('[data-phase-card]'));
     expect(cards.map((c) => c.getAttribute('data-phase-card'))).toEqual([
@@ -240,12 +240,12 @@ describe('Kanna', () => {
   });
 });
 
-describe('Skilja', () => {
-  it('teaches the two ratios Æfa and Beita use, and goes on to the map', () => {
+describe('1. Hlutfall sem brot', () => {
+  it('teaches the two ratios parts 2 and 3 use, and goes on to the map', () => {
     render(<App />);
     fireEvent.click(card('skilja'));
 
-    expect(heading()).toBe('Skilja');
+    expect(heading()).toBe('1. Hlutfall sem brot');
     expect(screen.getByRole('group', { name: 'Mólmassi' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Eðlismassi' })).toBeTruthy();
     // Molarity is taught where it is first needed, on the page of its own set.
@@ -277,7 +277,7 @@ describe('the set with solutions', () => {
     expect(document.querySelector('[data-item-start]')?.textContent).toContain(
       '250 mL af 0,100 M NaOH-lausn'
     );
-    // Its chains are run at once: the prediction belongs to Æfa.
+    // Its chains are run at once: the prediction belongs to part 2.
     tapCard('1000 mL');
     press('Athuga');
     expect(screen.queryByText(/Hvaða eining stendur eftir/)).toBeNull();

@@ -20,9 +20,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AnswerField, ToolButton } from './AnswerField';
-import { PeriodicTable } from './PeriodicTable';
-import { WorkedText } from './WorkedText';
 import { atomWord } from '../data/atomWords';
 import { AVOGADRO, COMPOUNDS, type Compound } from '../data/compounds';
 import { ELEMENTS } from '../data/elements';
@@ -39,6 +36,9 @@ import {
   distinctSlips,
   type Slip,
 } from '../utils/slips';
+import { AnswerField, ToolButton } from './AnswerField';
+import { PeriodicTable } from './PeriodicTable';
+import { WorkedText } from './WorkedText';
 
 const TOTAL_QUESTIONS = 8;
 
@@ -383,7 +383,7 @@ interface Level3Props {
 const deal = (): Problem[] => shuffleArray(DESCRIPTORS.map(buildProblem)).slice(0, TOTAL_QUESTIONS);
 
 /**
- * Stig 3: eight problems of two or three steps, with no teaching page
+ * Part 3: eight problems of two or three steps, with no teaching page
  * (`docs/game-ux-standard.md`, the practice loop).
  *
  * A wrong first try is told the slip its number makes (stopping at the moles,

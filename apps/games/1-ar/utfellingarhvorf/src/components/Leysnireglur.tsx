@@ -6,8 +6,8 @@ export const MERCURY_ION =
 
 /**
  * The book's solubility table, closed until it is wanted. It stands under every screen that asks
- * the student to use the rules (Skilja's equations, Beita, Hvað er í glösunum?), under one name and
- * in one form. Æfa has none: there the rules are the answers.
+ * the student to use the rules (part 1's equations, part 3, Hvað er í glösunum?), under one name and
+ * in one form. Part 2 has none: there the rules are the answers.
  */
 export function Leysnireglur({ className = '' }: { className?: string }) {
   return (

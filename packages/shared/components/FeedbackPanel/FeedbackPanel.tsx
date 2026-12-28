@@ -203,7 +203,7 @@ export function FeedbackPanel({
               </button>
 
               {/* `whitespace-pre-line` keeps the line breaks a call site writes
-                  into a worked solution (molmassi Stig 2, ph-titration Stig 1)
+                  into a worked solution (molmassi part 2, ph-titration part 1)
                   and still collapses runs of spaces exactly as before. */}
               {isExpanded && (
                 <div

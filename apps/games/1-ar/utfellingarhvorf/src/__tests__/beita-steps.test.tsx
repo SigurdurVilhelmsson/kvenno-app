@@ -1,16 +1,16 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { currentScenario, panelText, playScenario, start } from './beita-play';
-import { clockPastNextGuard } from './next-guard-clock';
 import { BeitaScreen, equationSlip } from '../components/BeitaScreen';
 import { PRECIPITATING, SCENARIOS } from '../data/problems';
 import { renderEquation } from '../engine/precipitation';
+import { currentScenario, panelText, playScenario, start } from './beita-play';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
 /**
- * Beita on the one practice loop (`docs/game-ux-standard.md`, 2026-12-22).
+ * Part 3 on the one practice loop (`docs/game-ux-standard.md`, 2026-12-22).
  *
  * A scenario is three steps. The first two must be right before the next
  * opens, so a wrong answer there gets `Reyna aftur` and no `Næsta`; the
@@ -41,7 +41,7 @@ const mount = () => {
 describe('the page before the first scenario', () => {
   it('gives the three questions of an example, each with its way to the answer, and asks nothing yet', () => {
     const { container, ui, unmount } = mount();
-    expect(ui.getByRole('heading', { level: 1, name: 'Beita' })).toBeTruthy();
+    expect(ui.getByRole('heading', { level: 1, name: '3. Nettójónajafnan' })).toBeTruthy();
     expect([...container.querySelectorAll('ol > li > strong')].map((q) => q.textContent)).toEqual([
       '1. Myndast botnfall?',
       '2. Hvort efnið fellur út?',

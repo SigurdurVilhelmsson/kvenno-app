@@ -4,7 +4,7 @@ import { AVOGADRO, COMPOUNDS, molarMassOf, type Compound, type CompoundElement }
 import { getElementBySymbol } from './elements';
 
 /**
- * Kanna: counting by weighing, met before Stig 1 names molar mass. Four
+ * Kanna: counting by weighing, met before part 1 names molar mass. Four
  * predictions carry one idea from a hardware shop to atoms, and a balance that
  * counts lets the student weigh out a mole.
  *
@@ -16,7 +16,7 @@ import { getElementBySymbol } from './elements';
  * Nothing is counted against the student (`docs/game-ux-standard.md`), and no
  * number below is typed in where it can be worked out: the masses of the
  * samples come from the game's own table of elements, so a step cannot
- * disagree with Stig 1.
+ * disagree with part 1.
  */
 
 const round = (value: number, decimals: number): number => Number(value.toFixed(decimals));
@@ -249,7 +249,7 @@ const ATOM = { one: 'eitt atóm', many: 'atóm' };
 const MOLECULE = { one: 'ein sameind', many: 'sameindir' };
 const FORMULA_UNIT = { one: 'ein formúlueining', many: 'formúlueiningar' };
 
-/** A compound of the game's own list, so its molar mass is the one Stig 1 asks for. */
+/** A compound of the game's own list, so its molar mass is the one part 1 asks for. */
 function compound(formula: string): Compound {
   const found = COMPOUNDS.find((c) => c.formula === formula);
   if (!found) throw new Error(`Kanna: no compound ${formula}`);

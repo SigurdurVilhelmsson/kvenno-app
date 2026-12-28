@@ -6,7 +6,7 @@ import { EXAMPLE, YIELD_PROBLEMS } from '../data/yieldProblems';
 import { fourText, toFour, workYield, type WorkedYield } from '../utils/worked';
 
 /**
- * **A printed line must give its printed result on the student's calculator.** Stig 3 used to work
+ * **A printed line must give its printed result on the student's calculator.** part 3 used to work
  * with unrounded numbers and print them rounded: `9,00 g ÷ 2,02 g/mól` was said to be 4,464 mól,
  * where a calculator gives 4,455. Every number below is read back from the text on screen.
  */

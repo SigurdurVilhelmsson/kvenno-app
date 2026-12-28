@@ -233,7 +233,7 @@ describe('an aligned game is built from the shared parts', () => {
 /**
  * What means what (docs/game-ux-standard.md, 2026-12-26). `MenuCard` carries the word and the
  * icon of Kanna, Nærmynd and Tilraun, so the three mean one thing on every menu. Until then 🔬
- * was Nærmynd in some games and Stig 3 in others, 🔎 stood for both Kanna and Nærmynd, and 🧪
+ * was Nærmynd in some games and the third section in others, 🔎 stood for both Kanna and Nærmynd, and 🧪
  * marked a lab, a section on acids and a practice.
  */
 const RESERVED_ICON = /🔎|🔍|🔬|🧪|⚗/u;
@@ -317,7 +317,7 @@ const optionLoses = (word: string) => OPTION_OWN_CLASS.test(word) || losingPaddi
 /**
  * Screens that still hand such classes over while a pull request open beside this one moves
  * them: a line allows those words in that file and no others, and goes once the screen is moved.
- * Empty since Takmarkandi hvarfefni's Stig 1 and Stig 3 took the props; keep it so.
+ * Empty since Takmarkandi hvarfefni's parts 1 and 3 took the props; keep it so.
  */
 const OPTION_CLASS_PENDING: Record<string, string[]> = {};
 

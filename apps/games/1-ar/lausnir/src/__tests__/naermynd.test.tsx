@@ -18,7 +18,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 
 afterEach(cleanup);
 
-describe('Stig 0 Nærmynd engine', () => {
+describe('Rafkleyfi Nærmynd engine', () => {
   it("takes acetic acid's Ka from the book's Appendix D", () => {
     expect(KA_ACETIC).toBe(APPENDIX_D1_ACIDS.acetic.ka[0]);
     const x = aceticIonised();
@@ -80,7 +80,7 @@ function scenes(onBack: () => void = () => {}) {
  * It is the shared predict-then-see step, asked on every opening and never counted or kept
  * (docs/game-ux-standard.md, docs/particle-view-template.md).
  */
-describe('Stig 0 Nærmynd prediction', () => {
+describe('Rafkleyfi Nærmynd prediction', () => {
   const text = (container: HTMLElement) => container.textContent ?? '';
   const pictures = (container: HTMLElement) =>
     [...container.querySelectorAll('[role="img"]')].map((el) => el.getAttribute('aria-label'));
@@ -168,7 +168,7 @@ describe('Stig 0 Nærmynd prediction', () => {
   });
 });
 
-describe('Stig 0 Nærmynd screen', () => {
+describe('Rafkleyfi Nærmynd screen', () => {
   it('opens with the section bar, and its last scene leads back to the menu', () => {
     const onBack = vi.fn();
     scenes(onBack);
@@ -184,7 +184,7 @@ describe('Stig 0 Nærmynd screen', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('is no longer opened from Stig 0: the menu has its card', () => {
+  it('is no longer opened from Rafkleyfi: the menu has its card', () => {
     render(<Level0Electrolytes onComplete={() => {}} onBack={() => {}} />);
     expect(screen.queryByRole('button', { name: /Nærmynd/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Byrja' })).toBeTruthy();

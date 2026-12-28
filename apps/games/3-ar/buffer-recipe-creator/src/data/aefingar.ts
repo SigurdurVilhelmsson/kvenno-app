@@ -748,10 +748,10 @@ export const RECIPE_WHY =
 
 export const RECIPE_EMPTY = 'Sláðu inn mól af báðum efnum, t.d. 0,12.';
 export const RECIPE_UNREADABLE =
-  'Þetta les leikurinn ekki sem tvær tölur. Skrifaðu mólin með kommu, t.d. 0,12.';
+  'Þetta er ekki hægt að lesa sem tvær tölur. Skrifaðu mólin með kommu, t.d. 0,12.';
 export const ENTRY_EMPTY = 'Sláðu töluna inn í reitinn, t.d. 4,25.';
 export const ENTRY_UNREADABLE =
-  'Þetta les leikurinn ekki sem tölu. Skrifaðu töluna með kommu, t.d. 4,25.';
+  'Þetta er ekki hægt að lesa sem tölu. Skrifaðu töluna með kommu, t.d. 4,25.';
 
 // ───────────────────────────────────── the items ─────────────────────────────────────
 
@@ -892,7 +892,7 @@ export const ORDER_TEACHING: Record<number, TeachPage> = {
       },
       {
         kind: 'text',
-        text: 'Uppskriftin þín er svo prófuð: leikurinn reiknar pH hennar, bætir sýrunni eða basanum í og reiknar pH aftur.',
+        text: 'Uppskriftin þín er svo prófuð: pH hennar er reiknað, sýrunni eða basanum er bætt í og pH reiknað aftur.',
       },
     ],
   },
@@ -900,7 +900,7 @@ export const ORDER_TEACHING: Record<number, TeachPage> = {
 
 /** The menu card's line under the title. */
 export const ORDER_SUBTITLE =
-  'Reiknaðu pH eftir að sýru eða basa er bætt í stuðpúða og settu svo saman tvo stuðpúða eftir pöntun. Leikurinn prófar uppskriftirnar þínar.';
+  'Reiknaðu pH eftir að sýru eða basa er bætt í stuðpúða og settu svo saman tvo stuðpúða eftir pöntun. Uppskriftirnar þínar eru svo prófaðar.';
 
 export const ORDER_CLOSING =
   'Hlutfall formanna stillir pH stuðpúða og magn þeirra ræður stuðpúðagetunni. Hvort tveggja þarf til að fylla pöntun.';

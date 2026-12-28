@@ -183,7 +183,7 @@ describe('the predictions', () => {
 });
 
 describe('the section', () => {
-  it('stands between Skilja and Æfa, counts nothing, and ends Lokið with Æfa open', () => {
+  it('stands between parts 1 and 2, counts nothing, and ends Lokið with part 2 open', () => {
     render(<App />);
     const cards = [...document.querySelectorAll('[data-phase-card]')].map((one) =>
       one.getAttribute('data-phase-card')
@@ -195,7 +195,9 @@ describe('the section', () => {
     to('vatn');
     visit(...ROUTES.vatn);
     press('Áfram');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Æfa');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      '2. Keðjur í tveimur skrefum'
+    );
     press('← Til baka');
     expect(card('leidakort').textContent).toContain('✓ Lokið');
     expect(card('leidakort').textContent).not.toMatch(/rétt/);

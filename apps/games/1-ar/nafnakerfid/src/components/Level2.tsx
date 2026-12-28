@@ -38,7 +38,7 @@ import { Choices } from './Choices';
 export { challenges, foldLetters, greekPrefixes, nameKey, supportLadder } from '../data/challenges';
 
 /** The level's name, on its menu card and on its own bar. */
-export const LEVEL2_TITLE = 'Stig 2: Æfing með leiðsögn';
+export const LEVEL2_TITLE = '2. Frá formúlu til nafns';
 
 interface Level2Props {
   /** Called as the result screen opens. */
@@ -73,7 +73,7 @@ const TYPE_COLORS: Record<string, { border: string; text: string; light: string 
   orange: { border: 'border-orange-400', text: 'text-orange-800', light: 'bg-orange-50' },
 };
 
-/** The kinds as the card under the step names them, the same words as in Stig 1. */
+/** The kinds as the card under the step names them, the same words as in part 1. */
 const RULE_LABELS: Record<CompoundType, string> = {
   'ionic-simple': 'Einfalt jónaefni',
   'ionic-variable': 'Breytileg hleðsla',
@@ -88,7 +88,7 @@ const TYPE_OPTIONS = (Object.keys(typeNames) as CompoundType[]).map((type) => ({
 }));
 
 /**
- * Stig 2: twelve compounds, each worked in three steps
+ * Part 2: twelve compounds, each worked in three steps
  * (`docs/game-ux-standard.md`, an item with steps).
  *
  *   1. Its type, picked from four and checked with `Athuga`. It must be right

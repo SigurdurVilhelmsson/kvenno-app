@@ -19,20 +19,20 @@ it reads `Lokið`; the one counted section is `Getur svarið staðist?`, below. 
 sets (`SETS` in `data/problems.ts`), because the course
 reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
 
-| Set                   | Opens from                   | Problems           | When the course reaches it       |
-| --------------------- | ---------------------------- | ------------------ | -------------------------------- |
-| `Æfa`                 | menu card 3                  | A1, A3, A4, A5     | stoichiometry (3.6), two steps   |
-| `Beita`               | menu card 4                  | B1, B2, B4, B5     | stoichiometry, with an equation  |
-| `Keðjur með mólstyrk` | the `Æfing` card             | A2, L1, B3, L2, B8 | after solutions, a chapter later |
-| `Keðjur í títrun`     | `?sett=titrun`, no menu card | B6, B7             | year 3 (Siggi, 2026-12-22)       |
+| Set                               | Opens from                   | Problems           | When the course reaches it       |
+| --------------------------------- | ---------------------------- | ------------------ | -------------------------------- |
+| `2. Keðjur í tveimur skrefum`     | menu card 3                  | A1, A3, A4, A5     | stoichiometry (3.6), two steps   |
+| `3. Lengri keðjur með efnajöfnum` | menu card 4                  | B1, B2, B4, B5     | stoichiometry, with an equation  |
+| `Keðjur með mólstyrk`             | the `Æfing` card             | A2, L1, B3, L2, B8 | after solutions, a chapter later |
+| `Keðjur í títrun`                 | `?sett=titrun`, no menu card | B6, B7             | year 3 (Siggi, 2026-12-22)       |
 
 - **`Keðjur með mólstyrk` opens on a teaching page**, molarity as a ratio with two directions,
-  ending `Byrja`. That lesson was one of Skilja's three while the game was one block; Skilja now
-  teaches molar mass and density, which is all Æfa and Beita use. L1 and L2 are new problems, and
+  ending `Byrja`. That lesson was one of part 1's three while the game was one block; part 1 now
+  teaches molar mass and density, which is all parts 2 and 3 use. L1 and L2 are new problems, and
   B8 (gravimetric, no molarity) is last in the set because the course teaches it with solutions.
 - **`Keðjur í títrun` has no card on this menu.** Titration is third-year material, so the two
   titration problems open only at `/efnafraedi/1-ar/games/einingakedjan.html?sett=titrun`, the
-  address pH Títrun links to under its Stig 3 card. **The set's way back leads to pH Títrun**
+  address pH Títrun links to under its part 3 card. **The set's way back leads to pH Títrun**
   (Siggi, 2026-12-24): `← Til baka`, Escape at the board and the result's `Til baka í valmynd`
   all open `/efnafraedi/3-ar/games/ph-titration.html`, since a student reaches the set from that
   menu alone and this game's menu does not show it. The address is `TITRATION_GAME_HREF` in
@@ -44,7 +44,7 @@ reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
   2026-12-22 the button was live from the start, so the phase could be passed unread.
 - **The board's row is `Athuga`, with `Vísbending` beside it until the hint is open.** An open
   hint stays open while the chain is changed. `Hreinsa keðjuna`, grey, is in the chain's own group.
-- **Æfa predicts, then sees**: `Athuga` asks which unit the chain will end in, the student picks
+- **Part 2 predicts, then sees**: `Athuga` asks which unit the chain will end in, the student picks
   one and presses `Sjá hvað gerist`, and the outcome says `Spáin stóðst` or `Spáin stóðst ekki`.
   Until 2026-12-22 a tap on an option committed it; now a pick can be changed before it counts.
 - **A repair is picked, then checked with `Athuga`.** A wrong one is told why and asked again with
@@ -60,7 +60,7 @@ reaches them at three different times (`docs/REVIEW-QUEUE.md` C41):
 Two sections beside the chains (`docs/REVIEW-QUEUE.md` C80). A chain asks the student to plan and to
 calculate at once; these take one of the two at a time.
 
-**Flæðiritið** (`LeidakortScreen`, `data/leidakort.ts`) stands between Skilja and Æfa. Nothing is
+**Flæðiritið** (`LeidakortScreen`, `data/leidakort.ts`) stands between parts 1 and 2. Nothing is
 counted and it ends `Lokið`. Six pages:
 
 1. A prediction: 1,00 L of petrol weighs 0,69 kg. What does the carbon dioxide from it weigh?
@@ -77,14 +77,14 @@ counted and it ends `Lokið`. Six pages:
   accepted, and the page then names the shortest. A tap on a station that no single ratio reaches
   moves nothing and says why.
 - **The legs between the substances run from mól to mól and from particles to particles, never from
-  gram to gram.** Skilja's last box used to say `aðeins á milli móla`; it now says moles or
+  gram to gram.** part 1's last box used to say `aðeins á milli móla`; it now says moles or
   molecules, since the map shows both.
 - **The amounts are worked out** from the molar masses and from isooctane's density, 0,692 g/mL,
   which is the book's stand-in for petrol (`ch05/m68727`). The page says so.
 - **The name is the book's word** for a chart of the steps in a calculation (`ch04/m68713`), Siggi's
   ruling of 2026-12-25. The files keep the name it was built under, `leidakort`.
 
-**Getur svarið staðist?** (`StenstScreen`, `data/stenst.ts`) stands after Beita and is counted,
+**Getur svarið staðist?** (`StenstScreen`, `data/stenst.ts`) stands after part 3 and is counted,
 `N af 8 rétt`. The student gets a question and an answer someone else worked out, and says what
 holds: `Einingin er röng`, `Efnið er rangt`, `Stærðin er röng` or `Svarið getur staðist`. A page
 before the items teaches the three checks in that order on one example.
@@ -145,7 +145,7 @@ Three things fall out of this for free:
   (`CURRICULUM_REVIEW.md:54`).
 - **Hints are free and never counted.** Guarded by a test that fails if a cost string appears.
 - **No scoring, timers or streaks.**
-- **A prediction comes before the chain runs in Æfa.** Which unit survives? It is what
+- **A prediction comes before the chain runs in part 2.** Which unit survives? It is what
   stops the phase being beatable by shuffling cards until the game turns green. The correct answer
   is what the student's _own chain_ produces, not the target — predicting your own broken chain is
   worth crediting. The chain is shown, read-only, beside the question; until 2026-09-23 it was
@@ -176,11 +176,14 @@ Three things fall out of this for free:
   the chain had reached the target. Every explanation is chosen by the same comparison, so
   `Þá færirðu þig lengra frá markinu` and `Hlutfallið sjálft er rétt valið` appear only where they
   are true. Choosing the removal on a clean chain takes its last card off
-  (`ChainBuilder`'s `applyFix`). `shortest-repair.test.ts` plays every Beita distractor, and every
+  (`ChainBuilder`'s `applyFix`). `shortest-repair.test.ts` plays every part 3 distractor, and every
   broken chain of up to three cards on every problem, against an independent count of the cards
   left to place; `correction-and-prediction.test.tsx` plays the B1 case on the board.
 
 ## Layout
+
+The code and the saved progress call the three parts `skilja`, `aefa` and `beita`: until 2026-12-28 the
+cards said Skilja, Æfa and Beita.
 
 ```
 src/
@@ -256,10 +259,10 @@ Avogadro's number is `tala Avogadros`, as the textbook writes it, on the ratio c
 the legend's kind label) and in two hints, where the game said `Avogadro-tala` (year-1 audit,
 Phase 0 item 4). A `governed-terms.test.ts` row holds it.
 
-## Titration and gravimetric analysis in Beita (2026-11-15)
+## Titration and gravimetric analysis in part 3 (2026-11-15)
 
 Siggi's Phase 4 ruling on the year-1 plan: quantitative analysis (book ch04/m68716) goes into this
-game as chains, not a game of its own. Beita gains three of the book's problems: its titration
+game as chains, not a game of its own. Part 3 gains three of the book's problems: its titration
 worked example (35,23 mL of 0,250 M NaOH to mól HCl), its end-of-section titration (the volume of
 0,0105 M HBr for 125 mL of 0,0100 M Ca(OH)₂, four steps) and its gravimetric worked example
 (0,6168 g BaSO₄ to grams of MgSO₄). The last division, by the sample's volume or mass, is not a
@@ -267,7 +270,7 @@ ratio card, so each `why` gives it with the book's result (0,176 M; 69,9 %). Eac
 distractor a wrong turn can take (`mm-CaOH2`, `jafna-BaSO4-BaNO32`), which
 `shortest-repair.test.ts` requires. Combustion analysis went to Reynsluformúlur.
 
-Since 2026-12-22 the three are not in Beita: the two titrations are the set `Keðjur í títrun`,
+Since 2026-12-22 the three are not in part 3: the two titrations are the set `Keðjur í títrun`,
 opened by its address for year 3, and the gravimetric problem is last in `Keðjur með mólstyrk`.
 
 ## The clarity review (2026-12-26)
@@ -292,7 +295,7 @@ in `docs/REVIEW-QUEUE.md` C84.
   worth as it is walked. Its two marks are `Byrjun` and `Markið`, the board's own words.
 - **The bar of the unknown mass is empty until the student has predicted.** A dashed box as long as
   the track suggested the answer `Meira`.
-- **Wrong:** ethanol does not float on water, it mixes with it; Skilja said it floats.
+- **Wrong:** ethanol does not float on water, it mixes with it; part 1 said it floats.
   5,00 g of magnesium ribbon is a roll, not a piece.
 - A prefix card says what its prefix means and that it holds for every substance, and the molarity
   page explains `(aq)`. Coefficients stand right before their formulas.

@@ -23,19 +23,19 @@ import {
 } from '@shared/utils';
 
 import { SCENARIOS } from '../data/scenarios';
+import { SolutionPicture, TemperaturePicture } from './Part2Pictures';
 import {
   KANNA_LEYSNI_TITLE,
   SolubilityExplorer,
   useSolubilityExplorer,
 } from './SolubilityExplorer';
-import { SolutionPicture, TemperaturePicture } from './Stig2Pictures';
 
 interface Level2Props {
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
 }
 
-const TITLE = 'Stig 2: Rökstuðningur';
+const TITLE = '2. Hvað breytir styrk og leysni?';
 
 /** Marks each number with its unit for `Unbroken`, so that `20 °C` never breaks between lines. */
 const keepUnits = (text: string) =>
@@ -45,7 +45,7 @@ const GREY =
   'rounded-lg bg-warm-200 px-4 py-2 text-sm font-semibold text-warm-800 transition-colors hover:bg-warm-300 pointer-coarse:min-h-11';
 
 /**
- * Stig 2 — twelve "what happens if…" questions in one practice run
+ * Part 2 — twelve "what happens if…" questions in one practice run
  * (`docs/game-ux-standard.md`), ending in `N af M rétt`. No calculating: the
  * student reasons from particles and volume, or from a solubility curve.
  *

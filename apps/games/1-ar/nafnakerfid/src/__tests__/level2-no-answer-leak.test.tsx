@@ -2,6 +2,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Level2, TYPE_CHECKS, challenges, supportLadder } from '../components/Level2';
+import { TYPE_PATTERNS, typeNames } from '../data/challenges';
 import {
   challenge2,
   check,
@@ -14,13 +16,11 @@ import {
   typeName,
   verdictText,
 } from './play';
-import { Level2, TYPE_CHECKS, challenges, supportLadder } from '../components/Level2';
-import { TYPE_PATTERNS, typeNames } from '../data/challenges';
 
 setup();
 
 /**
- * B14: Stig 2 printed the finished name twice before asking for it — once at
+ * B14: part 2 printed the finished name twice before asking for it — once at
  * the end of step 2's worked breakdown, and again in a box labelled "Mundu:"
  * directly above the input. All twelve items. It was a typing exercise.
  *
@@ -32,7 +32,7 @@ setup();
 /** Text of everything on screen. */
 const screenText = () => document.body.textContent ?? '';
 
-describe('Nafnakerfið Stig 2 does not print the name it asks for', () => {
+describe('Nafnakerfið part 2 does not print the name it asks for', () => {
   it('never shows the answer before it is out', () => {
     render(<Level2 onComplete={() => {}} onBack={() => {}} />);
 

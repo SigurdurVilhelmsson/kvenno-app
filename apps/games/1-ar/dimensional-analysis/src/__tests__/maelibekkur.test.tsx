@@ -503,13 +503,13 @@ describe('on the menu', () => {
     const cards = [...document.querySelectorAll('[data-level-card]')];
     expect(cards.map((card) => card.getAttribute('data-level-card'))).toEqual([
       'kvardar',
-      '0',
       '1',
       'staerd',
       '2',
+      'accuracy',
+      '0',
       '3',
       'temperature',
-      'accuracy',
       'maelibekkur',
     ]);
     const card = cards[cards.length - 1] as HTMLElement;
@@ -532,13 +532,13 @@ describe('on the menu', () => {
     // phone paths click the first match.
     const labels = [
       'Tveir kvarðar',
-      'Markverðir stafir',
-      'Hugtök',
+      '1. Umreikningsstuðlar',
       'Stærri eða minni tala?',
-      'Beiting',
-      'Útreikningar',
-      'Hitastig',
+      '2. Stuðlar í keðju',
       'Hittni og nákvæmni',
+      'Markverðir stafir',
+      '3. Lengri dæmi og villuleit',
+      'Hitastig',
       'Mælitilraunin',
     ];
     const cards = [...document.querySelectorAll<HTMLElement>('[data-level-card]')];

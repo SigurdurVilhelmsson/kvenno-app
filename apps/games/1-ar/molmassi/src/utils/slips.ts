@@ -124,7 +124,7 @@ export function diagnoseMistake(userValue: number, compound: Compound): string |
   return `Þú virðist hafa gleymt einu ${best.atom}i.`;
 }
 
-/** The method Stig 1 teaches, for a wrong answer no known mistake makes. */
+/** The method part 1 teaches, for a wrong answer no known mistake makes. */
 export const MOLAR_MASS_METHOD =
   'Teldu atómin af hverju frumefni, flettu upp atómmassa þeirra, margfaldaðu og leggðu saman.';
 

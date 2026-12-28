@@ -2,7 +2,7 @@
 /**
  * Where focus goes and when the page moves, as a student plays.
  *
- * - A screen swap (menu → level and back, a teaching page → practice, Stig 1's
+ * - A screen swap (menu → level and back, a teaching page → practice, part 1's
  *   prediction → beaker) starts the new screen at the top of the page, at every
  *   width, and focuses its heading. Back on the menu, the first level not yet
  *   done is focused.
@@ -120,17 +120,17 @@ describe('the menu', () => {
     expect(scrollTo).not.toHaveBeenCalled();
 
     // The menu scroll position used to carry over into the level: on a phone
-    // Stig 2 opened in the middle of its answer options.
-    press(button(within(container), /Stig 2: Rökstuðningur/));
+    // part 2 opened in the middle of its answer options.
+    press(button(within(container), /2\. Hvað breytir styrk og leysni\?/));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(within(container).getByText('Vatni bætt við')).toBeTruthy();
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 2: Rökstuðningur');
+    expect(focused()?.textContent).toBe('2. Hvað breytir styrk og leysni?');
   });
 
-  it('opens Stig 3 at its heading, as every section opens', () => {
+  it('opens part 3 at its heading, as every section opens', () => {
     const { container } = render(<App />);
-    press(button(within(container), /Stig 3: Útreikningar/));
+    press(button(within(container), /3\. Reikna styrk og þynningu/));
     expect(focused()?.tagName).toBe('H1');
   });
 
@@ -141,50 +141,50 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const ui = within(container);
-    press(button(ui, /Stig 3: Útreikningar/));
+    press(button(ui, /3\. Reikna styrk og þynningu/));
     scrollTo.mockClear();
     press(button(ui, /Til baka/));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.getAttribute('data-level-card')).toBe('1');
   });
 
-  it('sends a student who has done Stig 1 to Kanna leysni, the page in front of Stig 2', () => {
+  it('sends a student who has done part 1 to Kanna leysni, the page in front of part 2', () => {
     localStorage.setItem(
       'lausnirProgress',
       JSON.stringify({ level0Completed: true, level1Completed: true })
     );
     const { container } = render(<App />);
     const ui = within(container);
-    press(button(ui, /Stig 3: Útreikningar/));
+    press(button(ui, /3\. Reikna styrk og þynningu/));
     press(button(ui, /Til baka/));
     expect(focused()?.getAttribute('data-level-card')).toBe('kannaleysni');
   });
 
-  it('sends on to Stig 2 once Kanna leysni is done', () => {
+  it('sends on to part 2 once Kanna leysni is done', () => {
     localStorage.setItem(
       'lausnirProgress',
       JSON.stringify({ level0Completed: true, level1Completed: true, kannaLeysniCompleted: true })
     );
     const { container } = render(<App />);
     const ui = within(container);
-    press(button(ui, /Stig 3: Útreikningar/));
+    press(button(ui, /3\. Reikna styrk og þynningu/));
     press(button(ui, /Til baka/));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');
   });
 
-  it('does not send a student who finished Stig 2 before the page had a card back to it', () => {
+  it('does not send a student who finished part 2 before the page had a card back to it', () => {
     localStorage.setItem(
       'lausnirProgress',
       JSON.stringify({ level0Completed: true, level1Completed: true, level2Completed: true })
     );
     const { container } = render(<App />);
     const ui = within(container);
-    press(button(ui, /Stig 0: Rafkleyfi/));
+    press(button(ui, /Rafkleyfi/));
     press(button(ui, /Til baka/));
     expect(focused()?.getAttribute('data-level-card')).toBe('3');
   });
 
-  it('opens Kanna leysni at its heading, and Stig 2 at its own after Byrja', () => {
+  it('opens Kanna leysni at its heading, and part 2 at its own after Byrja', () => {
     phone = false;
     const { container } = render(<App />);
     const ui = within(container);
@@ -209,7 +209,7 @@ describe('the menu', () => {
     press(button(ui, 'Byrja'));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 2: Rökstuðningur');
+    expect(focused()?.textContent).toBe('2. Hvað breytir styrk og leysni?');
   });
 
   it('shows the site header on the menu only', () => {
@@ -222,7 +222,7 @@ describe('the menu', () => {
   });
 });
 
-describe('Stig 0', () => {
+describe('Rafkleyfi', () => {
   it('focuses the verdict after Athuga and the next solute after Næsta', () => {
     const { container } = render(<Level0Electrolytes onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
@@ -271,7 +271,7 @@ describe('Stig 0', () => {
   });
 });
 
-describe('Stig 1', () => {
+describe('1. Styrkur lausnar', () => {
   /** Through the teaching page and the first prediction, to the first beaker. */
   function toBeaker(ui: ReturnType<typeof within>, pick = 'Minnkar') {
     later();
@@ -392,7 +392,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Hvað breytir styrk og leysni?', () => {
   it('focuses the verdict after Athuga and the next scenario after Næsta', () => {
     const { container } = render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
@@ -463,7 +463,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Reikna styrk og þynningu', () => {
   it('focuses the verdict after Athuga and the next problem after Næsta', () => {
     const { container } = render(<Level3 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);

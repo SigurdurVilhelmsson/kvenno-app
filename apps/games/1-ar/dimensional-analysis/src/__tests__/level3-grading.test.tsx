@@ -7,12 +7,12 @@
  * 1. **The significant-figure panel counted the decimal comma as a digit.** It
  *    used a second counter that knew only the full stop, so `0,125` — the
  *    form the course teaches — was four figures, and a correct three-figure
- *    answer got the red panel. Stig 0 teaches the rule from `utils/sigfigs.ts`;
+ *    answer got the red panel. Markverðir stafir teaches the rule from `utils/sigfigs.ts`;
  *    Level 3 now counts with it.
  * 2. **The scientific-notation item graded `1,08 × 10⁹` as 1,08.** One field
  *    read with `parseStudentNumber`, which stops at the `×`, so the notation
- *    Stig 0 teaches was marked wrong; only an `e` form passed, and a phone's
- *    decimal keypad cannot type one. It now takes Stig 0's two-field row.
+ *    Markverðir stafir teaches was marked wrong; only an `e` form passed, and a phone's
+ *    decimal keypad cannot type one. It now takes Markverðir stafir's two-field row.
  * 3. **The submit button asked for what the item does not grade.** A reverse
  *    item demanded a typed number it never read, and neither a reverse nor an
  *    efficiency item needed its choice made before it could be sent.
@@ -28,9 +28,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 

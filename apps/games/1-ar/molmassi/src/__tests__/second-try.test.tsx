@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatDecimal } from '@shared/utils';
 
+import { HINT, Level1 } from '../components/Level1';
+import { CONVERSION_METHOD, Level2, answerLabel as answerLabel2 } from '../components/Level2';
+import { Level3, MULTI_STEP_METHOD, answerLabel as answerLabel3 } from '../components/Level3';
+import { MOLAR_MASS_METHOD } from '../utils/slips';
 import {
   FAR_OFF,
   TITLES,
@@ -25,10 +29,6 @@ import {
   write,
   written,
 } from './play';
-import { HINT, Level1 } from '../components/Level1';
-import { CONVERSION_METHOD, Level2, answerLabel as answerLabel2 } from '../components/Level2';
-import { Level3, MULTI_STEP_METHOD, answerLabel as answerLabel3 } from '../components/Level3';
-import { MOLAR_MASS_METHOD } from '../utils/slips';
 
 setup();
 
@@ -39,7 +39,7 @@ setup();
  * answer, so it waits until the answer is out.
  */
 
-describe('Stig 1', () => {
+describe('1. Mólmassi', () => {
   function start() {
     const onComplete = vi.fn();
     render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={onComplete} />);
@@ -139,7 +139,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Í mól og til baka', () => {
   let reset: () => void;
   beforeEach(() => {
     reset = seedRandom();
@@ -209,7 +209,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Dæmi í þremur skrefum', () => {
   function start() {
     const onComplete = vi.fn();
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={onComplete} />);

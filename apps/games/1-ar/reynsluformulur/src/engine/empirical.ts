@@ -15,7 +15,7 @@
  * therefore reports **why** it multiplied, and the game shows it.
  *
  * `deriveEmpirical` returns every intermediate column, not just the answer, so
- * the Æfa phase can grade a student column by column and say which step went
+ * the part 2 can grade a student column by column and say which step went
  * wrong rather than only that the formula is not the one expected.
  */
 

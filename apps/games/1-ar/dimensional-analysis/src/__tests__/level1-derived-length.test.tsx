@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 1 counts its challenges instead of assuming six.
+ * Part 1 counts its challenges instead of assuming six.
  *
  * The level hardcoded six in four places — "6 áskoranir" on the intro, mastery
  * at `questionsAnswered >= 6` and `questionsCorrect >= 5`, and `maxScore` 600 —
@@ -14,8 +14,8 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level1Conceptual } from '../components/Level1Conceptual';
+import { clockPastNextGuard } from './next-guard-clock';
 
 vi.mock('../components/challenges/challengeData', async (importOriginal) => {
   const original = await importOriginal<typeof import('../components/challenges/challengeData')>();
@@ -32,7 +32,7 @@ afterEach(() => {
 // After the fake timers are installed, which replace `performance`.
 clockPastNextGuard();
 
-describe('a Stig 1 of three challenges', () => {
+describe('a part 1 of three challenges', () => {
   it('says three everywhere, and a full run of three finishes the level', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level1Conceptual onComplete={onComplete} onBack={vi.fn()} />);

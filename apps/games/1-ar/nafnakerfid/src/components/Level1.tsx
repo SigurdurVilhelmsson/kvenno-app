@@ -24,7 +24,7 @@ import { Choices, type Choice } from './Choices';
 export { quizQuestions } from '../data/rules';
 
 /** The level's name, on its menu card and on its own bar. */
-export const LEVEL1_TITLE = 'Stig 1: Grunnreglur';
+export const LEVEL1_TITLE = '1. Grunnreglur';
 
 interface Level1Props {
   /** Called as the result screen opens. */
@@ -98,7 +98,7 @@ const METAL_OPTIONS: Choice[] = [
 ];
 
 /**
- * Stig 1: the four naming rules, a page each, then one run of eighteen
+ * Part 1: the four naming rules, a page each, then one run of eighteen
  * questions (`docs/game-ux-standard.md`): eight elements to sort into metals
  * and non-metals, which is what decides the rule, and ten questions on the
  * rules. An option is picked and `Athuga` checks it. A wrong first try at a
