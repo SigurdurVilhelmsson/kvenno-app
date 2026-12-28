@@ -23,14 +23,16 @@ Polish still has `kvenno-language` saved; nothing reads it here, and `icelandic-
 holds the menu and part 1 to Icelandic with each value in it. The game is in `STRIPPED` in
 `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
 
-| Card                         | What it asks                                                                                          |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `Nærmynd`                    | Five steps of zinc in copper(II) sulfate. Nothing graded.                                             |
-| `1. Oxunartölur`             | Two teaching pages, then the oxidation number of one element in 10 formulas, NaCl to Cr₂O₇²⁻          |
-| `2. Greina redox-hvörf`      | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
-| `3. Stilla redox-jöfnur`     | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
-| `Málmatilraunin` (`Tilraun`) | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
-| `Kerspenna` (`Ítarefni`)     | Three teaching pages, then ten items on cell potentials, ΔG° and half-reactions in acid               |
+| Card                                   | What it asks                                                                                          |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Nærmynd`                              | Five steps of zinc in copper(II) sulfate. Nothing graded.                                             |
+| `1. Oxunartölur`                       | Two teaching pages, then the oxidation number of one element in 10 formulas, NaCl to Cr₂O₇²⁻          |
+| `2. Greina redox-hvörf`                | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
+| `3. Stilla redox-jöfnur`               | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
+| `Málmatilraunin` (`Tilraun`)           | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
+| `Jöfnur í súrri lausn` (`Ítarefni`)    | A half to balance by trying, a worked example, then 3 equations × 5 steps = 15                        |
+| `Jöfnur í basískri lausn` (`Ítarefni`) | What OH⁻ does to H⁺, a worked example, then 3 equations × 5 steps = 15                                |
+| `Kerspenna` (`Ítarefni`)               | Three teaching pages, then ten items on cell potentials, ΔG° and half-reactions in acid               |
 
 Every practice runs on `usePracticeRun` and `PracticeActions`, ends on `ResultScreen`, and records
 its best count as the result opens. What a verdict says under `Rangt` is worked out from the answer
@@ -73,7 +75,9 @@ reduction one week, and the class's handout leaves cells and cell potentials for
 Kerspenna card carries the shared mark `Ítarefni` (`extra` on `MenuCard`). It stays and counts as
 before. Part 3 carries no mark: the handout's exercise 5 asks for the half-reactions of a redox
 reaction and the balanced whole, which is what part 3 asks. Balancing with H₂O and H⁺ in acid
-stays inside Kerspenna. `extras-marked.test.tsx` holds the mark to that one card.
+stayed inside Kerspenna until 2026-12-28; the two practices on whole equations carry the mark too,
+since they were made for EFNA3RL05. `extras-marked.test.tsx` holds the mark to those three cards,
+and to none of them where the elective's list opened the game.
 
 **Nothing on screen answers a question before it is asked.**
 
@@ -151,6 +155,9 @@ src/App.tsx                              menu of cards, level routing, progress,
 src/components/Level1.tsx                part 1: two teaching pages and the practice
 src/components/Level2.tsx                part 2: teaching page and the practice
 src/components/Level3.tsx                part 3: teaching page and the four-step balancer
+src/components/HeildarjafnaScreen.tsx    whole equations: the page to try things on, the example
+src/components/HeildarjafnaPractice.tsx  whole equations: the five steps
+src/components/TermSteppers.tsx, CountTable.tsx  the steppers of an equation; atoms and charge counted
 src/components/KerspennaScreen.tsx       Kerspenna: its pages, and the practice
 src/components/KerspennaPages.tsx        the three teaching pages, Kanna on the second
 src/components/NaermyndScreen.tsx        Nærmynd: the five-step particle view
@@ -164,6 +171,9 @@ src/data/redox-reactions.ts              part 2's 8 reactions and its four quest
 src/data/half-reactions.ts               part 3's 6 problems, multipliers and the free hints
 src/data/kerspenna.ts, naermynd-steps.tsx  Kerspenna's ten items; Nærmynd's five scenes
 src/engine/kerspenna.ts, naermynd.ts     every number those two show
+src/data/heildarjofnur.ts                six equations and two worked examples, as skeletons
+src/engine/heildarjafna.ts               balances a skeleton in acid and in base, and checks it
+src/utils/heildarjafna-texti.ts          what the steps say: hints, slips, worked answers
 src/utils/slips.ts                       what a verdict says under Rangt, from the answer given
 src/utils/volts.ts                       a potential as it is printed, with its sign
 src/utils/answers.ts                     normalizeSpecies, matchesSpecies, parseWholeNumber
@@ -174,6 +184,7 @@ src/__tests__/                           playthrough.tsx and next-guard-clock.ts
                                          focus-and-guard, phone-play, level1-grading,
                                          level1-question-noun, level2-verdict, level3-play,
                                          kerspenna, kerspenna-screen, naermynd, cell-readout,
+                                         heildarjafna, heildarjafna-screen, extras-marked,
                                          answers, half-reactions-data, redox-balancing,
                                          oxidation-rules,
                                          icelandic-text
@@ -246,6 +257,34 @@ amounts sit left and the step's text and buttons right.
   its key and the five amounts stay on screen under it. Measured in Chromium from 1024 by 600 to
   1920 by 969, in the default font and in CI's: every scene whole, the page still and `Áfram` at
   one place on all five steps.
+
+## Whole equations in acid and in base (2026-12-28)
+
+Two practices for EFNA3RL05, weeks 4 and 5 (Siggi's choice "All, in course order"; book ch. 17,
+`m68821`). The student writes the whole equation, not one half picked from four.
+
+- **Each opens on a page to try things on.** In acid, BrO₃⁻ → Br⁻ is balanced with steppers for H₂O,
+  H⁺ and e⁻ on both sides while a table counts every element and the charge; the box that says why
+  the order is O, then H, then charge opens once it balances. In base, OH⁻ is added to both sides of
+  ClO⁻ → Cl⁻ until no H⁺ is left. Neither is counted. Then the book's own worked example.
+- **An equation is five items.** In acid: the oxari, the two halves, the two factors, the sum. In base
+  the halves are balanced as in acid and the last step takes the equation over to base. Every step
+  starts from the right answer to the one before it, so one slip costs one step.
+- **Nothing is stored but the skeleton** (`data/heildarjofnur.ts`: what each half turns into, and a
+  sentence about the reaction). `engine/heildarjafna.ts` balances it and checks atoms and charge on
+  both sides at every stage; a skeleton it cannot balance throws on import. A test holds it to the
+  book's two worked equations.
+- **Any balanced half is right only in lowest numbers and with nothing on both sides.** An equation
+  that balances with a common factor, or with water on both sides, is asked for again and uses no
+  try. A first wrong verdict names one count that does not match (`equationSlip`) and shows the count
+  table for the student's own equation.
+- **No equation is one of Brown's exercises or of the class's tests,** which train the same kind of
+  task.
+- The steppers' buttons are `Fjölga: H₂O hægra megin` and `Fækka: …`; the phone paths press them by
+  those names.
+
+**Opened from the Year 3 list (`?ar=3`)** both `Fleiri leikir` links lead back there, the menu names
+the sections EFNA3RL05 uses (`YEAR_3_SECTIONS` in `App.tsx`), and no card is marked `Ítarefni`.
 
 ## Kerspenna (2026-11-15)
 

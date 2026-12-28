@@ -10350,6 +10350,33 @@ every word.
 - [ ] On a phone: setting the points on the graph with a finger, and the slider in the light section.
 - [ ] With a screen reader: each point on the graph is a slider that reads the element and its value.
 
+### C95. Whole redox equations in Oxun og afoxun, and the elective's two borrowed games (2026-12-28)
+
+For weeks 4 and 5 of EFNA3RL05. Two practices, `Jöfnur í súrri lausn` and `Jöfnur í basískri lausn`,
+each with a page to try things on, the book's worked example and three equations in five steps. The
+Year 3 page lists Rafeindabygging and Oxun og afoxun under the elective. What they hold is in
+`apps/games/2-ar/redox-reactions/README.md`. Claude drafted every word.
+
+**Choices to confirm**
+
+- [ ] **Both practices are marked `Ítarefni` for EFNA2EH05,** as Kerspenna is, since the second-year
+      handout stops at half-reactions. Opened from the Year 3 page nothing is marked.
+- [ ] **In base the equation is balanced as in acid first** and OH⁻ added at the end, as both books do it.
+- [ ] **An equation that balances but is not in lowest numbers** is asked for again and uses no try.
+- [ ] **The six equations:** Cu + NO₃⁻, Cl⁻ + MnO₂ and SO₂ + MnO₄⁻ in acid; SO₃²⁻ + MnO₄⁻, Zn + Ag₂O and
+      Zn + NO₃⁻ in base. Would you rather have others?
+
+**Wording to read**
+
+- [ ] The five hints, such as `Farðu alltaf í sömu röð. Stilltu fyrst frumefnið sem breytir um oxunartölu,
+      svo O með H₂O, svo H með H⁺ og loks hleðsluna með e⁻.`
+- [ ] The Year 3 lines on the two menus: `Námsefni EFNA3RL05: upprifjun, og svo Blokkir lotukerfisins.`
+      and `Námsefni EFNA3RL05: oxunartölur, hálfhvörf, jöfnur í súrri og basískri lausn og kerspenna.`
+
+**To check after a deploy**
+
+- [ ] Play one equation through on a phone: are the − and + buttons easy to hit?
+
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of
