@@ -12,7 +12,8 @@ const CARD = 'mb-6 rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:mb-3 phone:p-
 const HEADING = 'mb-2 text-2xl font-bold text-warm-800 phone:text-xl';
 const TEXT = 'text-warm-700 phone:text-sm';
 
-const BONDS: readonly { name: string; made: string }[] = [
+/** What each kind of bond is made of. */
+export const BONDS: readonly { name: string; made: string }[] = [
   { name: 'Eintengi', made: '1 σ-tengi' },
   { name: 'Tvítengi', made: '1 σ-tengi og 1 π-tengi' },
   { name: 'Þrítengi', made: '1 σ-tengi og 2 π-tengi' },

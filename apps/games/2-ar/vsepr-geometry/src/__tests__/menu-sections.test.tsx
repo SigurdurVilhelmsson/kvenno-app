@@ -65,12 +65,12 @@ function playSkautun({ ui, container }: Game, right: number) {
 }
 
 describe('the menu', () => {
-  it('lists Kanna first, the three levels, then the practice', () => {
+  it('lists Kanna first, the three levels, then the two practices', () => {
     const { container } = startApp();
     const order = Array.from(container.querySelectorAll('[data-level-card]')).map((c) =>
       c.getAttribute('data-level-card')
     );
-    expect(order).toEqual(['kanna', '1', '2', '3', 'skautun']);
+    expect(order).toEqual(['kanna', '1', '2', '3', 'skautun', 'bonds']);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
     expect(card(container, 'skautun').textContent).toContain(SKAUTUN_TITLE);
     expect(card(container, 'skautun').textContent).toContain('Æfing');

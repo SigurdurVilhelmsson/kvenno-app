@@ -10355,6 +10355,42 @@ Detail: the game's README, "Framhald í EFNA3LÍ05".
 - [ ] With a screen reader: a carbon there reads its number and what hangs on it, and the line under
       the drawing says what a press did.
 
+### C89. VSEPR-rúmfræði: σ- og π-tengi í stærri sameindum (2026-12-28)
+
+The second of the seven additions for EFNA3LÍ05, for its third week. Six molecules as line drawings:
+the student marks each carbon sp³, sp² or sp and then counts the σ and π bonds. Claude drafted every
+word. Detail: the game's README, under the section's own name.
+
+**Choices to confirm**
+
+- [ ] **It is the last card on the menu and carries no `Ítarefni`,** though second-years see it too.
+      Part 3 teaches both questions, so nothing in it is new to them but the size of the molecules.
+- [ ] **The six molecules:** própanon (asetón), bút-1-en-3-ýn, própa-1,2-díen, sorbínsýra, límónen and
+      parasetamól. Is there one the class uses that should be here?
+- [ ] **The hydrogens are drawn in after a wrong number of σ bonds,** so the second try is to count
+      what is then on the drawing.
+- [ ] **A first wrong marking says how many carbons are wrong, not which.**
+
+**Wording to read** (`data/bonds.ts`, `components/BondsScreen.tsx`)
+
+- [ ] **The menu:** `Frá asetóni til parasetamóls` and
+      `Merktu svigrúmablöndun hvers kolefnis á línuteikningu og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki.`
+- [ ] **The opening:** `Þetta er própen. Hver endi og hvert horn á línu er kolefni. Vetnisatómin eru ekki teiknuð.`,
+      `Hve mörg σ-tengi eru í própensameindinni?`,
+      `Teldu atómin sem kolefnið tengist, vetnin líka. Hvert þeirra er eitt svæði rafeindaþéttleika, sama hvort tengið er eintengi, tvítengi eða þrítengi.` and
+      `Kolefni hefur alltaf fjögur tengi. Sýni teikningin færri línur frá því eru hin við vetni. Þau eru líka σ-tengi.`
+- [ ] **What each molecule is known for:** `Leysir naglalakk.`, `Var lengi hráefni í gervigúmmí.`,
+      `Er í gasi sem er notað við logsuðu.`, `Rotvarnarefni í osti og brauði.`,
+      `Gefur appelsínuberki lyktina.` and `Verkjalyf sem lækkar líka hita.`
+- [ ] **The slips:** `Margfalt tengi er aðeins eitt svæði, sama hvað línurnar eru margar.`,
+      `Mundu eftir vetnunum sem teikningin sýnir ekki. Hvert vetni er líka eitt svæði.`,
+      `Þú taldir allar línurnar á teikningunni. Hún sýnir ekki vetnin, og aðeins ein lína í margföldu tengi er σ-tengi.` and
+      `Vetni sem standa við bókstaf, eins og í OH, eru líka bundin með σ-tengi.`
+
+**Hand checks**
+
+- [ ] On a phone: is each carbon of límónen easy to press?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
