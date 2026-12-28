@@ -388,14 +388,14 @@ const vseprKannaPast = (steps: number): ScreenStep[] => [
   ...VSEPR_KANNA_OPEN,
   ...Array.from({ length: steps }, () => VARMABEKKUR_PREDICT).flat(),
 ];
-/** Stig 3 opens on a page that explains its words; the questions follow `Byrja`. */
-const VSEPR_STIG3_OPEN: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+/** Part 3 opens on a page that explains its words; the questions follow `Byrja`. */
+const VSEPR_PART3_OPEN: ScreenStep[] = [
+  { clickRole: ['button', '3. Svigrúmablöndun og skautun'] },
   { clickRole: ['button', 'Byrja'] },
   { wait: 300 },
 ];
-/** Leaves a question of Stig 3 on its first option. */
-const VSEPR_STIG3_PASS: ScreenStep[] = [
+/** Leaves a question of part 3 on its first option. */
+const VSEPR_PART3_PASS: ScreenStep[] = [
   { css: '[role="radio"]' },
   { clickRole: ['button', 'Athuga'] },
   { wait: 500 },
@@ -2880,26 +2880,39 @@ const pontunLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCh
   ...more,
 });
 /**
- * Lögmál Hess, the game's own sections (2026-12-23). Stig 1's options come in a new order
+ * Lögmál Hess, the game's own sections (2026-12-23). Part 1's options come in a new order
  * each run, so its first item, which has two options, takes whichever is first; later items
  * name the option they press.
  */
-const HESS_VARMI_FIELD = 'input[inputmode="decimal"]';
-const HESS_VARMI_OPEN: ScreenStep[] = [
-  { clickRole: ['button', 'Varmamælingar og tengjaorka'] },
+const HESS_HEAT_FIELD = 'input[inputmode="decimal"]';
+/** Varmamælingar or Tengjaorka past its teaching page. */
+const hessHeatOpen = (title: string): ScreenStep[] => [
+  { clickRole: ['button', title] },
   SETTLE,
   { clickRole: ['button', 'Byrja'] },
   SETTLE,
 ];
+const HESS_VARMI_OPEN = hessHeatOpen('Varmamælingar');
+const HESS_TENGI_OPEN = hessHeatOpen('Tengjaorka');
+/** `count` of either section's problems left after one wrong answer. */
+const hessHeatPast = (count: number): ScreenStep[] =>
+  Array.from({ length: count }, (): ScreenStep[] => [
+    { fill: [HESS_HEAT_FIELD, '99999'] },
+    { clickRole: ['button', 'Athuga'] },
+    // Næsta ignores a press within 400 ms of appearing.
+    { wait: 500 },
+    { clickRole: ['button', 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat();
 const HESS_LEVEL1_OPEN: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 1: Skilningur'] },
+  { clickRole: ['button', '1. Formerki ΔH og reglurnar tvær'] },
   { clickRole: ['button', 'Byrja'] },
 ];
 const HESS_LEVEL3_OPEN: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 3: Útreikningar'] },
+  { clickRole: ['button', '3. ΔH úr myndunarvermi'] },
   { clickRole: ['button', 'Byrja'] },
 ];
-/** One Stig 1 item answered with its first option, and on to the next. */
+/** One part 1 item answered with its first option, and on to the next. */
 const HESS_LEVEL1_ITEM: ScreenStep[] = [
   { css: '[role="radio"]' },
   { clickRole: ['button', 'Athuga'] },
@@ -2908,9 +2921,9 @@ const HESS_LEVEL1_ITEM: ScreenStep[] = [
   { clickRole: ['button', 'Næsta'] },
   WAIT_GUARD,
 ];
-/** Stig 1's second item, the first with four options and the turn-and-multiply tool. */
+/** Part 1's second item, the first with four options and the turn-and-multiply tool. */
 const HESS_LEVEL1_SECOND: ScreenStep[] = [...HESS_LEVEL1_OPEN, ...HESS_LEVEL1_ITEM];
-/** All six Stig 1 items answered, through to the result. */
+/** All six part 1 items answered, through to the result. */
 const HESS_LEVEL1_PLAYED: ScreenStep[] = [
   ...Array.from({ length: 5 }, () => HESS_LEVEL1_ITEM).flat(),
   { css: '[role="radio"]' },
@@ -2918,7 +2931,7 @@ const HESS_LEVEL1_PLAYED: ScreenStep[] = [
   { wait: 500 },
   { clickRole: ['button', 'Sjá niðurstöður'] },
 ];
-/** `count` Stig 2 puzzles passed: one card alone is wrong, and Sleppa follows a wrong check. */
+/** `count` part 2 puzzles passed: one card alone is wrong, and Sleppa follows a wrong check. */
 const hessSkipPuzzles = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (): ScreenStep[] => [
     { css: 'button[data-equation-select]' },
@@ -2929,21 +2942,21 @@ const hessSkipPuzzles = (count: number): ScreenStep[] =>
     SETTLE,
   ]).flat();
 /**
- * Stig 2's six counted puzzles passed, which leaves its result on screen: `0 af 6 rétt`, and
+ * Part 2's six counted puzzles passed, which leaves its result on screen: `0 af 6 rétt`, and
  * under the two buttons the way into the two Ítarefni puzzles.
  */
-const HESS_STIG2_RESULT: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 2: Þrautir'] },
+const HESS_PART2_RESULT: ScreenStep[] = [
+  { clickRole: ['button', '2. Jöfnur lagðar saman'] },
   ...hessSkipPuzzles(6),
 ];
 /** From that result into the first Born-Haber puzzle. A result's buttons wait 400 ms. */
-const HESS_STIG2_EXTRAS: ScreenStep[] = [
-  ...HESS_STIG2_RESULT,
+const HESS_PART2_EXTRAS: ScreenStep[] = [
+  ...HESS_PART2_RESULT,
   WAIT_GUARD,
   { clickRole: ['button', 'Opna ítarefni'] },
   SETTLE,
 ];
-/** Stig 2's first puzzle solved: the first card as it is, the second turned round. */
+/** Part 2's first puzzle solved: the first card as it is, the second turned round. */
 const HESS_PUZZLE1_SOLVED: ScreenStep[] = [
   { css: 'button[data-equation-select]' },
   { css: '[data-equation-card]:nth-child(2) button[aria-label="Snúa við jöfnu"]' },
@@ -3009,9 +3022,9 @@ const KERSPENNA_QUESTIONS: ScreenStep[] = [
   { clickRole: ['button', 'Byrja'] },
 ];
 
-/** Oxun og afoxun's Stig 3 at its first problem's second step, where the electrons are counted. */
+/** Oxun og afoxun's part 3 at its first problem's second step, where the electrons are counted. */
 const REDOX_TO_STEP_2: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+  { clickRole: ['button', '3. Stilla redox-jöfnur'] },
   { clickRole: ['button', 'Byrja'] },
   { fill: ['#oxidized-input', 'Zn'] },
   { fill: ['#reduced-input', 'Cu'] },
@@ -3024,16 +3037,16 @@ const REDOX_TO_STEP_2: ScreenStep[] = [
 
 /**
  * Lífræn nafnagift, the game's own sections (2026-12-23). Each opens on teaching pages; a
- * page's button ignores a press within 400 ms of the page opening. The options of Stig 1 and
- * Stig 3 come in a new order each run, so a path that must be wrong names the option it
- * presses. Stig 2 keeps the way a name is given from one molecule to the next, so a path
+ * page's button ignores a press within 400 ms of the page opening. The options of part 1 and
+ * part 3 come in a new order each run, so a path that must be wrong names the option it
+ * presses. Part 2 keeps the way a name is given from one molecule to the next, so a path
  * passes molecules by typing.
  */
 const ORG_NAME_FIELD = 'input[placeholder="Sláðu inn nafnið..."]';
 const orgCard = (id: string): ScreenStep => ({ css: `[data-level-card="${id}"]` });
 const ORG_PAGE: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Áfram'] }];
 const ORG_BEGIN: ScreenStep[] = [WAIT_GUARD, { clickRole: ['button', 'Byrja'] }, SETTLE];
-/** Stig 1's third page: a chain to try both controls on, and only then `Byrja`. */
+/** Part 1's third page: a chain to try both controls on, and only then `Byrja`. */
 const ORG_L1_CHAIN: ScreenStep[] = [orgCard('level1'), ...ORG_PAGE, ...ORG_PAGE];
 const ORG_L1_OPEN: ScreenStep[] = [
   ...ORG_L1_CHAIN,
@@ -3042,7 +3055,7 @@ const ORG_L1_OPEN: ScreenStep[] = [
   ...ORG_BEGIN,
 ];
 const ORG_L2_OPEN: ScreenStep[] = [orgCard('level2'), ...ORG_BEGIN];
-// Stig 3 has two taught pages (four groups, then the ester) before its eleven questions.
+// Part 3 has two taught pages (four groups, then the ester) before its eleven questions.
 const ORG_L3_OPEN: ScreenStep[] = [orgCard('level3'), ...ORG_PAGE, ...ORG_BEGIN];
 const ORG_BUILD_OPEN: ScreenStep[] = [orgCard('build'), ...ORG_BEGIN];
 /** One question answered with its first option, and on to the next. */
@@ -3054,7 +3067,7 @@ const ORG_CHOICE_ITEM: ScreenStep[] = [
   { clickRole: ['button', 'Næsta'] },
   WAIT_GUARD,
 ];
-/** All ten Stig 1 questions answered, through to the result. */
+/** All ten part 1 questions answered, through to the result. */
 const ORG_L1_PLAYED: ScreenStep[] = [
   ...Array.from({ length: 9 }, () => ORG_CHOICE_ITEM).flat(),
   { css: '[role="radio"]' },
@@ -3062,7 +3075,7 @@ const ORG_L1_PLAYED: ScreenStep[] = [
   { wait: 500 },
   { clickRole: ['button', 'Sjá niðurstöður'] },
 ];
-/** All eleven counted Stig 3 questions answered, through to the result. */
+/** All eleven counted part 3 questions answered, through to the result. */
 const ORG_L3_PLAYED: ScreenStep[] = [
   ...Array.from({ length: 10 }, () => ORG_CHOICE_ITEM).flat(),
   { css: '[role="radio"]' },
@@ -3070,7 +3083,7 @@ const ORG_L3_PLAYED: ScreenStep[] = [
   { wait: 500 },
   { clickRole: ['button', 'Sjá niðurstöður'] },
 ];
-/** From Stig 3's result into its Ítarefni: the first of its two pages. */
+/** From part 3's result into its Ítarefni: the first of its two pages. */
 const ORG_L3_EXTRAS: ScreenStep[] = [
   ...ORG_L3_OPEN,
   ...ORG_L3_PLAYED,
@@ -3085,7 +3098,7 @@ const ORG_L2_WRONG_PARTS: ScreenStep[] = [
   { css: '[data-drop-pool] [data-item-id="suffix-en"]' },
   { css: '[data-zone-id="zone-suffix"]' },
 ];
-/** `count` Stig 2 molecules passed by typing a name: `metan` is none of the fifteen. */
+/** `count` part 2 molecules passed by typing a name: `metan` is none of the fifteen. */
 const orgL2Past = (count: number): ScreenStep[] => [
   { clickRole: ['button', 'Skrifa nafnið í staðinn'] },
   ...Array.from({ length: count }, (): ScreenStep[] => [
@@ -7491,19 +7504,19 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The game's own sections on the one interface (2026-12-23): each opens under its bar and
     // ends on the shared result. A typed answer stays in its field for the second try, a
     // choice is cleared, and an item with two options has no second try.
-    // Varmamælingar og tengjaorka (2026-11-15): its teaching page, the first problem, the
-    // answer left in joules (a slip the first verdict names), and the answer after the second.
+    // Varmamælingar (2026-11-15): its teaching page, the first problem, the answer left in
+    // joules (a slip the first verdict names), and the answer after the second.
     {
       name: 'Varmamælingar — skilja',
-      steps: [{ clickRole: ['button', 'Varmamælingar og tengjaorka'] }, SETTLE],
+      steps: [{ clickRole: ['button', 'Varmamælingar'] }, SETTLE],
     },
     {
       name: 'Varmamælingar — æfa',
-      steps: [...HESS_VARMI_OPEN],
+      steps: HESS_VARMI_OPEN,
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ fill: [HESS_VARMI_FIELD, '50715'] }],
+        answer: [{ fill: [HESS_HEAT_FIELD, '50715'] }],
         verdict: { css: '.feedback-panel' },
         // A wrong first try: the second try is the way on that stays in the item.
         next: { role: 'button', name: 'Reyna aftur' },
@@ -7513,7 +7526,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           next: { role: 'button', name: 'Næsta' },
         },
         // The given quantities are what the answer is worked out from.
-        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_VARMI_FIELD }]],
+        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_HEAT_FIELD }]],
         viewports: ['android', 'iphone', 'se'],
         typed: true,
       },
@@ -7522,7 +7535,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Varmamælingar — endurgjöf',
       steps: [
         ...HESS_VARMI_OPEN,
-        { fill: [HESS_VARMI_FIELD, '50715'] },
+        { fill: [HESS_HEAT_FIELD, '50715'] },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
       ],
@@ -7531,7 +7544,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Varmamælingar — svarið eftir aðra tilraun',
       steps: [
         ...HESS_VARMI_OPEN,
-        { fill: [HESS_VARMI_FIELD, '50715'] },
+        { fill: [HESS_HEAT_FIELD, '50715'] },
         { clickRole: ['button', 'Athuga'] },
         // The row after a check ignores a press within 400 ms of appearing.
         { wait: 500 },
@@ -7541,12 +7554,64 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Tengjaorka, a card of its own since 2026-12-28: the first problem answered with the sign
+    // turned round, and the last, whose five bond energies are the longest list of the section.
     {
-      name: 'Stig 1 — kynning',
-      steps: [{ clickRole: ['button', 'Stig 1: Skilningur'] }],
+      name: 'Tengjaorka — skilja',
+      steps: [{ clickRole: ['button', 'Tengjaorka'] }, SETTLE],
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      name: 'Tengjaorka — æfa',
+      steps: HESS_TENGI_OPEN,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: [HESS_HEAT_FIELD, '114'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_HEAT_FIELD }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Tengjaorka — bruni etýlens, síðasta dæmið',
+      steps: [...HESS_TENGI_OPEN, ...hessHeatPast(5), SETTLE],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: [HESS_HEAT_FIELD, '1055'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_HEAT_FIELD }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Tengjaorka — svarið eftir aðra tilraun',
+      steps: [
+        ...HESS_TENGI_OPEN,
+        ...hessHeatPast(5),
+        { fill: [HESS_HEAT_FIELD, '1055'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Hluti 1 — kynning',
+      steps: [{ clickRole: ['button', '1. Formerki ΔH og reglurnar tvær'] }],
+    },
+    {
+      name: 'Hluti 1 — endurgjöf',
       steps: [
         ...HESS_LEVEL1_OPEN,
         { css: '[role="radio"]' },
@@ -7559,7 +7624,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // there the tool opens with the last verdict (Siggi, 2026-12-24): here after a right
     // answer, with the verdict and Næsta under it.
     {
-      name: 'Stig 1 — snúa við og margfalda',
+      name: 'Hluti 1 — snúa við og margfalda',
       steps: [
         ...HESS_LEVEL1_SECOND,
         { clickRole: ['radio', '+286 kJ'] },
@@ -7572,7 +7637,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // The longest verdict of the level: the answer, its reason and the common mistake.
     {
-      name: 'Stig 1 — svarið eftir aðra tilraun',
+      name: 'Hluti 1 — svarið eftir aðra tilraun',
       steps: [
         ...HESS_LEVEL1_SECOND,
         { clickRole: ['radio', '−286 kJ'] },
@@ -7586,11 +7651,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — ástandsfall',
+      name: 'Hluti 1 — ástandsfall',
       steps: [...HESS_LEVEL1_OPEN, { clickRole: ['button', 'NH₃'] }],
     },
     {
-      name: 'Stig 1 — niðurstaða',
+      name: 'Hluti 1 — niðurstaða',
       steps: [...HESS_LEVEL1_OPEN, ...HESS_LEVEL1_PLAYED, SETTLE],
     },
     {
@@ -7604,23 +7669,23 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
-    // Stig 2 is forward only: a later puzzle is reached by a wrong check and the grey Sleppa.
+    // Part 2 is forward only: a later puzzle is reached by a wrong check and the grey Sleppa.
     // Its result counts the six taught puzzles and offers the two Ítarefni ones (2026-12-23).
     {
-      name: 'Stig 2 — niðurstaða með ítarefni',
-      steps: [...HESS_STIG2_RESULT, SETTLE],
+      name: 'Hluti 2 — niðurstaða með ítarefni',
+      steps: [...HESS_PART2_RESULT, SETTLE],
     },
     // Born-Haber (2026-11-15): the first Ítarefni puzzle has five cards, each naming its step.
     {
-      name: 'Stig 2 — Born-Haber',
-      steps: [...HESS_STIG2_EXTRAS, { css: 'button[data-equation-select]' }, SETTLE],
+      name: 'Hluti 2 — Born-Haber',
+      steps: [...HESS_PART2_EXTRAS, { css: 'button[data-equation-select]' }, SETTLE],
     },
     // The longest summed equation the level prints (2026-12-22): all five Born-Haber
     // cards as they come, so a species stands on the wrong side and three cancel.
     {
-      name: 'Stig 2 — Born-Haber, samanlögð jafna',
+      name: 'Hluti 2 — Born-Haber, samanlögð jafna',
       steps: [
-        ...HESS_STIG2_EXTRAS,
+        ...HESS_PART2_EXTRAS,
         { cssAll: 'button[data-equation-select]' },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
@@ -7628,13 +7693,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Both Ítarefni puzzles passed: the same result as before them, and the offer again.
     {
-      name: 'Stig 2 — niðurstaða eftir ítarefni',
-      steps: [...HESS_STIG2_EXTRAS, ...hessSkipPuzzles(2), SETTLE],
+      name: 'Hluti 2 — niðurstaða eftir ítarefni',
+      steps: [...HESS_PART2_EXTRAS, ...hessSkipPuzzles(2), SETTLE],
     },
     {
-      name: 'Stig 2 — orkuferill',
+      name: 'Hluti 2 — orkuferill',
       steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '2. Jöfnur lagðar saman'] },
         { css: 'button[data-equation-select]' },
         { clickRole: ['button', 'Snúa við jöfnu'] },
         { clickRole: ['button', 'Vísbending'] },
@@ -7643,18 +7708,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // Puzzles 1 and 2 show the sum as it forms (Siggi, 2026-12-24): both cards chosen and
     // the second turned, which is the target, before any check.
     {
-      name: 'Stig 2 — samanlögð jafna fylgir spjöldunum',
+      name: 'Hluti 2 — samanlögð jafna fylgir spjöldunum',
       steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '2. Jöfnur lagðar saman'] },
         ...HESS_PUZZLE1_SOLVED.slice(0, 3),
         SETTLE,
       ],
     },
     // The third puzzle says that the sum now waits for the check, and shows none before it.
     {
-      name: 'Stig 2 — þriðja þraut',
+      name: 'Hluti 2 — þriðja þraut',
       steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '2. Jöfnur lagðar saman'] },
         ...hessSkipPuzzles(2),
         { css: 'button[data-equation-select]' },
         SETTLE,
@@ -7662,9 +7727,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // A wrong check: the verdict names the first difference, and Sleppa joins the row.
     {
-      name: 'Stig 2 — endurgjöf',
+      name: 'Hluti 2 — endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '2. Jöfnur lagðar saman'] },
         { css: 'button[data-equation-select]' },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
@@ -7672,15 +7737,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Solved: the cards close, the target line is drawn and the row is Næsta alone.
     {
-      name: 'Stig 2 — leyst',
-      steps: [{ clickRole: ['button', 'Stig 2: Þrautir'] }, ...HESS_PUZZLE1_SOLVED, SETTLE],
+      name: 'Hluti 2 — leyst',
+      steps: [{ clickRole: ['button', '2. Jöfnur lagðar saman'] }, ...HESS_PUZZLE1_SOLVED, SETTLE],
     },
     {
-      name: 'Stig 3 — kynning',
-      steps: [{ clickRole: ['button', 'Stig 3: Útreikningar'] }],
+      name: 'Hluti 3 — kynning',
+      steps: [{ clickRole: ['button', '3. ΔH úr myndunarvermi'] }],
     },
     {
-      name: 'Stig 3 — tafla og vísbending',
+      name: 'Hluti 3 — tafla og vísbending',
       steps: [
         ...HESS_LEVEL3_OPEN,
         { clickRole: ['button', 'Sýna töflu yfir myndunarvermi'] },
@@ -7688,7 +7753,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — endurgjöf',
+      name: 'Hluti 3 — endurgjöf',
       steps: [
         ...HESS_LEVEL3_OPEN,
         { fill: ['#hess-l3-answer', '5'] },
@@ -7698,7 +7763,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // The wrong sign twice: the answer, the slip, what was typed and the working.
     {
-      name: 'Stig 3 — svarið eftir aðra tilraun',
+      name: 'Hluti 3 — svarið eftir aðra tilraun',
       steps: [
         ...HESS_LEVEL3_OPEN,
         { fill: ['#hess-l3-answer', '890,6'] },
@@ -7711,7 +7776,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — leikur',
+      name: 'Hluti 1 — leikur',
       steps: [...HESS_LEVEL1_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -7726,7 +7791,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 1 — önnur tilraun',
+      name: 'Hluti 1 — önnur tilraun',
       steps: [...HESS_LEVEL1_SECOND],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -7749,9 +7814,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — leikur',
+      name: 'Hluti 2 — leikur',
       steps: [
-        { clickRole: ['button', 'Stig 2: Þrautir'] },
+        { clickRole: ['button', '2. Jöfnur lagðar saman'] },
         { css: 'button[data-equation-select]' },
       ],
       loop: {
@@ -7781,7 +7846,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — leikur',
+      name: 'Hluti 3 — leikur',
       steps: [...HESS_LEVEL3_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -8057,7 +8122,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // 2026-12-24): no menu and no teaching page before it. Item 4 needs both rules, so its
     // tool is live before the check.
     {
-      name: 'Stig 1 — fjórða dæmið opnað með slóð',
+      name: 'Hluti 1 — fjórða dæmið opnað með slóð',
       steps: [
         { query: '?stig=1&nr=4' },
         { wait: 300 },
@@ -8069,12 +8134,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The seventh puzzle, the first Born-Haber one, opened by its address: until 2026-12-24
     // it was reached by a wrong check and Sleppa six times.
     {
-      name: 'Stig 2 — sjöunda þrautin opnuð með slóð',
+      name: 'Hluti 2 — sjöunda þrautin opnuð með slóð',
       steps: [{ query: '?stig=2&nr=7' }, { wait: 300 }],
     },
     // A puzzle opened alone is not the level's run: it ends Lokið and nothing is counted.
     {
-      name: 'Stig 2 — þraut opnuð með slóð, lokið',
+      name: 'Hluti 2 — þraut opnuð með slóð, lokið',
       steps: [
         { query: '?stig=2&nr=1' },
         { wait: 300 },
@@ -8185,10 +8250,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Every level opens on a teaching page that ends in Byrja (2026-12-22).
     {
-      name: 'Stig 1 — kynning',
+      name: 'Hluti 1 — kynning',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Hraðahugtök'],
+          clickRole: ['button', '1. Áhrif á hvarfhraða'],
         },
         {
           wait: 300,
@@ -8196,10 +8261,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — spurning',
+      name: 'Hluti 1 — spurning',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Hraðahugtök'],
+          clickRole: ['button', '1. Áhrif á hvarfhraða'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8213,10 +8278,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      name: 'Hluti 1 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Hraðahugtök'],
+          clickRole: ['button', '1. Áhrif á hvarfhraða'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8233,10 +8298,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — kynning',
+      name: 'Hluti 2 — kynning',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Hraðalögmál'],
+          clickRole: ['button', '2. Hraðalögmál'],
         },
         {
           wait: 300,
@@ -8244,10 +8309,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — spurning',
+      name: 'Hluti 2 — spurning',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Hraðalögmál'],
+          clickRole: ['button', '2. Hraðalögmál'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8261,10 +8326,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — endurgjöf',
+      name: 'Hluti 2 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Hraðalögmál'],
+          clickRole: ['button', '2. Hraðalögmál'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8286,10 +8351,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The orders stay as chosen for the second try, so checking again is a second wrong try:
     // the marks then carry the right values and the rate law is printed.
     {
-      name: 'Stig 2 — svarið eftir aðra tilraun',
+      name: 'Hluti 2 — svarið eftir aðra tilraun',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Hraðalögmál'],
+          clickRole: ['button', '2. Hraðalögmál'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8322,10 +8387,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — kynning',
+      name: 'Hluti 3 — kynning',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Hvarfgangur'],
+          clickRole: ['button', '3. Hvarfgangur'],
         },
         {
           wait: 300,
@@ -8333,10 +8398,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — spurning',
+      name: 'Hluti 3 — spurning',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Hvarfgangur'],
+          clickRole: ['button', '3. Hvarfgangur'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8350,10 +8415,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — endurgjöf',
+      name: 'Hluti 3 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Hvarfgangur'],
+          clickRole: ['button', '3. Hvarfgangur'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8369,11 +8434,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
-    // The shared result screen, reached by playing Stig 1's six items through.
+    // The shared result screen, reached by playing part 1's six items through.
     {
-      name: 'Stig 1 — niðurstaða',
+      name: 'Hluti 1 — niðurstaða',
       steps: [
-        { clickRole: ['button', 'Stig 1: Hraðahugtök'] },
+        { clickRole: ['button', '1. Áhrif á hvarfhraða'] },
         { clickRole: ['button', 'Byrja'] },
         ...Array.from({ length: 5 }, (): ScreenStep[] => [
           { css: '[role="radio"]' },
@@ -8391,10 +8456,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — leikur',
+      name: 'Hluti 1 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Hraðahugtök'],
+          clickRole: ['button', '1. Áhrif á hvarfhraða'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8410,10 +8475,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — leikur',
+      name: 'Hluti 2 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Hraðalögmál'],
+          clickRole: ['button', '2. Hraðalögmál'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8435,10 +8500,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — leikur',
+      name: 'Hluti 3 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Hvarfgangur'],
+          clickRole: ['button', '3. Hvarfgangur'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -8604,9 +8669,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Question 4, whose catalyst demo waits for the answer. Last, for Firefox's sample.
     {
-      name: 'Stig 1 — spurning 4, hvatamyndin bíður',
+      name: 'Hluti 1 — spurning 4, hvatamyndin bíður',
       steps: [
-        { clickRole: ['button', 'Stig 1: Hraðahugtök'] },
+        { clickRole: ['button', '1. Áhrif á hvarfhraða'] },
         { clickRole: ['button', 'Byrja'] },
         ...Array.from({ length: 3 }, (): ScreenStep[] => [
           { css: '[role="radio"]' },
@@ -8624,38 +8689,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 200 }],
     },
     {
-      name: 'Stig 1 — kennslusíða',
-      steps: [{ clickRole: ['button', 'Stig 1: Gildisrafeindir'] }],
+      name: 'Hluti 1 — kennslusíða',
+      steps: [{ clickRole: ['button', '1. Gildisrafeindir'] }],
     },
     {
-      name: 'Stig 1 — spurning',
-      steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
-        { clickRole: ['button', 'Byrja'] },
-      ],
+      name: 'Hluti 1 — spurning',
+      steps: [{ clickRole: ['button', '1. Gildisrafeindir'] }, { clickRole: ['button', 'Byrja'] }],
     },
     {
-      name: 'Stig 1 — vísbendingar opnaðar',
+      name: 'Hluti 1 — vísbendingar opnaðar',
       steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', '1. Gildisrafeindir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending 1/4'] },
         { clickRole: ['button', 'Vísbending 2/4'] },
       ],
     },
     {
-      name: 'Stig 1 — rangt svar, endurgjöf',
+      name: 'Hluti 1 — rangt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', '1. Gildisrafeindir'] },
         { clickRole: ['button', 'Byrja'] },
         { fill: ['input[type=number]', '99'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
-      name: 'Stig 1 — annað rangt svar, svarið prentað',
+      name: 'Hluti 1 — annað rangt svar, svarið prentað',
       steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', '1. Gildisrafeindir'] },
         { clickRole: ['button', 'Byrja'] },
         { fill: ['input[type=number]', '99'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8668,18 +8730,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — rétt svar, endurgjöf',
+      name: 'Hluti 1 — rétt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', '1. Gildisrafeindir'] },
         { clickRole: ['button', 'Byrja'] },
         { fill: ['input[type=number]', '4'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
-      name: 'Stig 1 — sameind með gildisrafeindum (H₂O)',
+      name: 'Hluti 1 — sameind með gildisrafeindum (H₂O)',
       steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', '1. Gildisrafeindir'] },
         { clickRole: ['button', 'Byrja'] },
         { fill: ['input[type=number]', '4'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8694,21 +8756,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — dæmi á undan (PCl₃)',
-      steps: [{ clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] }],
+      name: 'Hluti 2 — dæmi á undan (PCl₃)',
+      steps: [{ clickRole: ['button', '2. Teikna Lewis-formúlur'] }],
     },
     {
-      name: 'Stig 2 — leiðsögn, rangt svar',
+      name: 'Hluti 2 — leiðsögn, rangt svar',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { fill: ['input[type=number]', '5'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
-      name: 'Stig 2 — leiðsögn, dreifing rafeinda',
+      name: 'Hluti 2 — leiðsögn, dreifing rafeinda',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { fill: ['input[type=number]', '26'] },
         { clickRole: ['button', 'Athuga'] },
         // Every button that appears where another stood ignores a press for 400 ms.
@@ -8723,9 +8785,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — leiðsögn, lokaskref',
+      name: 'Hluti 2 — leiðsögn, lokaskref',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { fill: ['input[type=number]', '26'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
@@ -8750,25 +8812,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — teikniborð',
+      name: 'Hluti 2 — teikniborð',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
       ],
     },
     {
-      name: 'Stig 2 — rangt teiknað, endurgjöf',
+      name: 'Hluti 2 — rangt teiknað, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]' },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
-      name: 'Stig 2 — of margar rafeindir',
+      name: 'Hluti 2 — of margar rafeindir',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { css: 'svg g[role=button]:nth-of-type(1)' },
@@ -8779,9 +8841,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — vísbendingar opnaðar',
+      name: 'Hluti 2 — vísbendingar opnaðar',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { clickRole: ['button', 'Vísbending'] },
         { clickRole: ['button', 'Vísbending'] },
@@ -8789,9 +8851,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — lausnin opnuð',
+      name: 'Hluti 2 — lausnin opnuð',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         // Two wrong drawings bring up the way to the solution. A change to the drawing
         // takes the verdict away, so each check is of a new drawing.
@@ -8803,9 +8865,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rétt teiknað, Lewis-formúla',
+      name: 'Hluti 2 — rétt teiknað, Lewis-formúla',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { css: 'svg g[role=button]:nth-of-type(2)' },
@@ -8815,9 +8877,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rétt teiknað, þrívíddarlögun',
+      name: 'Hluti 2 — rétt teiknað, þrívíddarlögun',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { css: 'svg g[role=button]:nth-of-type(2)' },
@@ -8829,13 +8891,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — dæmi á undan (CO₂ og SO₂)',
-      steps: [{ clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] }],
+      name: 'Hluti 3 — dæmi á undan (CO₂ og SO₂)',
+      steps: [{ clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] }],
     },
     {
-      name: 'Stig 3 — spurning, vísbending og rangt svar',
+      name: 'Hluti 3 — spurning, vísbending og rangt svar',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending'] },
         { clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] },
@@ -8843,9 +8905,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — annað rangt svar, svarið prentað',
+      name: 'Hluti 3 — annað rangt svar, svarið prentað',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8858,9 +8920,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — formleg hleðsla atóms, niðurstaða',
+      name: 'Hluti 3 — formleg hleðsla atóms, niðurstaða',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8872,9 +8934,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — samanburður Lewis-formúla (CO)',
+      name: 'Hluti 3 — samanburður Lewis-formúla (CO)',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8893,9 +8955,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — samanburður, niðurstaða',
+      name: 'Hluti 3 — samanburður, niðurstaða',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8918,9 +8980,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — vokmyndir (NO₂⁻)',
+      name: 'Hluti 3 — vokmyndir (NO₂⁻)',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
@@ -8944,11 +9006,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — niðurstöður',
+      name: 'Hluti 3 — niðurstöður',
       // Eight questions, the first option of each: whatever the shuffle put first, the
       // way on is Næsta, with or without a second try beside it.
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         ...Array.from({ length: 7 }).flatMap((): ScreenStep[] => [
           { css: '[role="radio"]' },
@@ -8964,11 +9026,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — leikur',
-      steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
-        { clickRole: ['button', 'Byrja'] },
-      ],
+      name: 'Hluti 1 — leikur',
+      steps: [{ clickRole: ['button', '1. Gildisrafeindir'] }, { clickRole: ['button', 'Byrja'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -8987,9 +9046,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — teikning',
+      name: 'Hluti 2 — teikning',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
       ],
       loop: {
@@ -9013,8 +9072,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — leiðsögn, leikur',
-      steps: [{ clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] }],
+      name: 'Hluti 2 — leiðsögn, leikur',
+      steps: [{ clickRole: ['button', '2. Teikna Lewis-formúlur'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -9038,9 +9097,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — leikur',
+      name: 'Hluti 3 — leikur',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
       ],
       loop: {
@@ -9063,7 +9122,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     // Kanna (2026-12-23): three predictions on the book's bond lengths and bond energies and
-    // on the bonds of the carbonate ion, before Stig 3 names resonance. Nothing is counted.
+    // on the bonds of the carbonate ion, before part 3 names resonance. Nothing is counted.
     {
       name: 'Kanna — tengilengd, spá',
       steps: [...LEWIS_KANNA_OPEN, { wait: 300 }],
@@ -9193,9 +9252,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // After two wrong drawings: `Sýna lausn`, and under it that the molecule will then
       // not count.
-      name: 'Stig 2 — lausnin í boði',
+      name: 'Hluti 2 — lausnin í boði',
       steps: [
-        { clickRole: ['button', 'Stig 2: Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { clickRole: ['button', 'Athuga'] },
@@ -9206,9 +9265,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // The fourth hint is the worked solution: its button says, under the tier's name, that
       // the answer will then not count (Siggi, 2026-12-24).
-      name: 'Stig 1 — síðasta vísbendingin segir hvað hún kostar',
+      name: 'Hluti 1 — síðasta vísbendingin segir hvað hún kostar',
       steps: [
-        { clickRole: ['button', 'Stig 1: Gildisrafeindir'] },
+        { clickRole: ['button', '1. Gildisrafeindir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending 1/4'] },
         { clickRole: ['button', 'Vísbending 2/4'] },
@@ -9218,9 +9277,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // Question 2's hint writes the formula out with the numbers in. Its button says
       // `Sýna útreikninginn` and that the answer will then not count.
-      name: 'Stig 3 — vísbending sem kostar svarið (spurning 2)',
+      name: 'Hluti 3 — vísbending sem kostar svarið (spurning 2)',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9230,9 +9289,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — útreikningurinn sýndur (spurning 2)',
+      name: 'Hluti 3 — útreikningurinn sýndur (spurning 2)',
       steps: [
-        { clickRole: ['button', 'Stig 3: Formleg hleðsla og vokmyndir'] },
+        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9249,39 +9308,39 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     {
-      name: 'Stig 1 — könnun',
-      steps: [{ clickRole: ['button', 'Stig 1: VSEPR-kenning'] }, { wait: 300 }],
+      name: 'Hluti 1 — könnun',
+      steps: [{ clickRole: ['button', '1. VSEPR-kenning'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 1 — valin lögun',
+      name: 'Hluti 1 — valin lögun',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { css: '[role="radio"]:has-text("Áttflötungur")' },
         { wait: 500 },
       ],
     },
     {
       // Water's regions have spread and its lone pairs have pressed the bonds together.
-      name: 'Stig 1 — svæðin hrinda hvert öðru frá sér',
+      name: 'Hluti 1 — svæðin hrinda hvert öðru frá sér',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { css: '[role="radio"]:has-text("H₂O")' },
         { clickRole: ['button', 'Spila'] },
         { wait: 5200 },
       ],
     },
     {
-      name: 'Stig 1 — spurning',
+      name: 'Hluti 1 — spurning',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Stig 1 — spurning með vísbendingu',
+      name: 'Hluti 1 — spurning með vísbendingu',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending'] },
         { wait: 300 },
@@ -9289,9 +9348,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // The first question is CO₂'s shape; the options are shuffled, so each is named.
-      name: 'Stig 1 — rangt svar, endurgjöf',
+      name: 'Hluti 1 — rangt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Beygð'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9299,9 +9358,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — annað rangt svar, svarið prentað',
+      name: 'Hluti 1 — annað rangt svar, svarið prentað',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Beygð'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9316,9 +9375,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — rétt svar, endurgjöf',
+      name: 'Hluti 1 — rétt svar, endurgjöf',
       steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
+        { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['radio', 'Línuleg'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9326,11 +9385,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — leikur',
-      steps: [
-        { clickRole: ['button', 'Stig 1: VSEPR-kenning'] },
-        { clickRole: ['button', 'Byrja'] },
-      ],
+      name: 'Hluti 1 — leikur',
+      steps: [{ clickRole: ['button', '1. VSEPR-kenning'] }, { clickRole: ['button', 'Byrja'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -9352,21 +9408,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — telja svæði rafeindaþéttleika',
-      steps: [{ clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] }, { wait: 300 }],
+      name: 'Hluti 2 — telja svæði rafeindaþéttleika',
+      steps: [{ clickRole: ['button', '2. Spá fyrir um lögun'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 2 — vísbending',
+      name: 'Hluti 2 — vísbending',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { clickRole: ['button', 'Vísbending'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Stig 2 — talning sem ekki verður lesin',
+      name: 'Hluti 2 — talning sem ekki verður lesin',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2.5'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9374,9 +9430,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — röng talning',
+      name: 'Hluti 2 — röng talning',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '5'] },
         { fill: ['#count-lone', '0'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9384,9 +9440,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — röng talning tvisvar, svarið prentað',
+      name: 'Hluti 2 — röng talning tvisvar, svarið prentað',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '5'] },
         { fill: ['#count-lone', '0'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9399,9 +9455,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — velja lögun',
+      name: 'Hluti 2 — velja lögun',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9412,9 +9468,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — röng lögun',
+      name: 'Hluti 2 — röng lögun',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9428,9 +9484,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — lögun opinberuð',
+      name: 'Hluti 2 — lögun opinberuð',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9445,9 +9501,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // The first hint open, and beside Athuga the button of the second, which states the
       // angle: `Sýna svarið`, and that the answer will then not count.
-      name: 'Stig 2 — tengihorn, fyrri vísbendingin',
+      name: 'Hluti 2 — tengihorn, fyrri vísbendingin',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9463,9 +9519,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rangt tengihorn',
+      name: 'Hluti 2 — rangt tengihorn',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9483,9 +9539,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rétt tengihorn, hornið á teikningunni',
+      name: 'Hluti 2 — rétt tengihorn, hornið á teikningunni',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9503,9 +9559,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — útskýring og dæmi um hana',
+      name: 'Hluti 2 — útskýring og dæmi um hana',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9529,9 +9585,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The box may be left empty (Siggi, 2026-12-24): the line under the question says so, and
     // `Áfram` opens the example with no empty box beside it.
     {
-      name: 'Stig 2 — útskýringin má vera auð',
+      name: 'Hluti 2 — útskýringin má vera auð',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9551,9 +9607,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — útskýringu sleppt, dæmið sýnt',
+      name: 'Hluti 2 — útskýringu sleppt, dæmið sýnt',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9574,8 +9630,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — leikur, talning',
-      steps: [{ clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] }],
+      name: 'Hluti 2 — leikur, talning',
+      steps: [{ clickRole: ['button', '2. Spá fyrir um lögun'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -9600,9 +9656,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — leikur, lögun',
+      name: 'Hluti 2 — leikur, lögun',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9631,9 +9687,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — leikur, tengihorn',
+      name: 'Hluti 2 — leikur, tengihorn',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -9670,40 +9726,40 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — svigrúmablöndun, σ- og π-tengi og skautun útskýrð',
-      steps: [{ clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] }, { wait: 300 }],
+      name: 'Hluti 3 — svigrúmablöndun, σ- og π-tengi og skautun útskýrð',
+      steps: [{ clickRole: ['button', '3. Svigrúmablöndun og skautun'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 3 — sex svigrúm blandast',
+      name: 'Hluti 3 — sex svigrúm blandast',
       steps: [
-        { clickRole: ['button', 'Stig 3: Svigrúmablöndun og skautun'] },
+        { clickRole: ['button', '3. Svigrúmablöndun og skautun'] },
         { clickRole: ['button', '6'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Stig 3 — spurning',
-      steps: [...VSEPR_STIG3_OPEN],
+      name: 'Hluti 3 — spurning',
+      steps: [...VSEPR_PART3_OPEN],
     },
     {
-      name: 'Stig 3 — spurning með vísbendingu',
-      steps: [...VSEPR_STIG3_OPEN, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
+      name: 'Hluti 3 — spurning með vísbendingu',
+      steps: [...VSEPR_PART3_OPEN, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
     },
     {
       // The first question is carbon's hybridization in CH₄. The options are shuffled and
       // three of them start alike, so each is found by its whole text.
-      name: 'Stig 3 — rangt svar, endurgjöf',
+      name: 'Hluti 3 — rangt svar, endurgjöf',
       steps: [
-        ...VSEPR_STIG3_OPEN,
+        ...VSEPR_PART3_OPEN,
         { css: '[role="radio"]:has(span:text-is("sp²"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Stig 3 — annað rangt svar, svarið og svigrúmablöndunarrit',
+      name: 'Hluti 3 — annað rangt svar, svarið og svigrúmablöndunarrit',
       steps: [
-        ...VSEPR_STIG3_OPEN,
+        ...VSEPR_PART3_OPEN,
         { css: '[role="radio"]:has(span:text-is("sp²"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
@@ -9715,17 +9771,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — rétt svar og svigrúmablöndunarrit',
+      name: 'Hluti 3 — rétt svar og svigrúmablöndunarrit',
       steps: [
-        ...VSEPR_STIG3_OPEN,
+        ...VSEPR_PART3_OPEN,
         { css: '[role="radio"]:has(span:text-is("sp³"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Stig 3 — leikur',
-      steps: [...VSEPR_STIG3_OPEN],
+      name: 'Hluti 3 — leikur',
+      steps: [...VSEPR_PART3_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -9749,16 +9805,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The fifth question asks whether water is skautuð: its tengisvægi are drawn and added in
     // the molecule's shape with the last verdict.
     {
-      name: 'Stig 3 — vatn skautað, tengisvægin lögð saman',
+      name: 'Hluti 3 — vatn skautað, tengisvægin lögð saman',
       steps: [
-        ...VSEPR_STIG3_OPEN,
-        ...Array.from({ length: 4 }, () => VSEPR_STIG3_PASS).flat(),
+        ...VSEPR_PART3_OPEN,
+        ...Array.from({ length: 4 }, () => VSEPR_PART3_PASS).flat(),
         { css: '[role="radio"]:has(span:text-is("Skautuð"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
-    // Kanna (2026-12-23): three predictions before Stig 1, on the angle in methane, the
+    // Kanna (2026-12-23): three predictions before part 1, on the angle in methane, the
     // angle in water and which of koldíoxíð and vatn turns in a field. Nothing is counted.
     {
       name: 'Kanna — metan, spá',
@@ -9934,9 +9990,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // Added later, so they stand last: Firefox replays every fourth state of a game, counted
     // from the top, and a state put in among the others would hand it a different set.
     {
-      name: 'Stig 2 — tengihorn, báðar vísbendingar',
+      name: 'Hluti 2 — tengihorn, báðar vísbendingar',
       steps: [
-        { clickRole: ['button', 'Stig 2: Spá fyrir um lögun'] },
+        { clickRole: ['button', '2. Spá fyrir um lögun'] },
         { fill: ['#count-bonding', '2'] },
         { fill: ['#count-lone', '2'] },
         { clickRole: ['button', 'Athuga'] },
@@ -10105,17 +10161,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Stig 1: which forces act in a molecule. Tick boxes, a second try, then the answer.
+    // Part 1: which forces act in a molecule. Tick boxes, a second try, then the answer.
     {
-      name: 'Stig 1 — kynning',
+      name: 'Hluti 1 — kynning',
       steps: [{ css: '[data-level-card="1"]' }, { wait: 300 }],
     },
     {
-      name: 'Stig 1 — spurning',
+      name: 'Hluti 1 — spurning',
       steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 1 — spurning með vísbendingu',
+      name: 'Hluti 1 — spurning með vísbendingu',
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
@@ -10125,7 +10181,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // H₂O comes first, and London alone is wrong for it.
-      name: 'Stig 1 — rangt svar, endurgjöf',
+      name: 'Hluti 1 — rangt svar, endurgjöf',
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
@@ -10137,7 +10193,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       // The longest verdict: the answer, the explanation and the misconception note, with
       // the polarity badges and the dipole drawn.
-      name: 'Stig 1 — annað rangt svar, svarið prentað',
+      name: 'Hluti 1 — annað rangt svar, svarið prentað',
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
@@ -10153,7 +10209,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — rétt svar, endurgjöf',
+      name: 'Hluti 1 — rétt svar, endurgjöf',
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
@@ -10165,7 +10221,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — leikur',
+      name: 'Hluti 1 — leikur',
       steps: [{ css: '[data-level-card="1"]' }, { clickRole: ['button', 'Byrja'] }],
       loop: {
         prompt: { text: 'Hvaða millisameindakraftar eru til staðar' },
@@ -10187,7 +10243,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // London alone on all ten: right for the three nonpolar molecules.
-      name: 'Stig 1 — niðurstaða',
+      name: 'Hluti 1 — niðurstaða',
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
@@ -10203,10 +10259,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Stig 2: rank three compounds by a property. The pool is shuffled, so each compound is
+    // Part 2: rank three compounds by a property. The pool is shuffled, so each compound is
     // tapped by name. The first problem is CH₄ < HCl < H₂O by boiling point.
     {
-      name: 'Stig 2 — röðun',
+      name: 'Hluti 2 — röðun',
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Vatn'] },
@@ -10215,7 +10271,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — vísbending',
+      name: 'Hluti 2 — vísbending',
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Vísbending'] },
@@ -10223,7 +10279,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — röng röðun, endurgjöf',
+      name: 'Hluti 2 — röng röðun, endurgjöf',
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Vatn'] },
@@ -10235,7 +10291,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // The answer, the explanation and the measured boiling points as bars.
-      name: 'Stig 2 — röng röðun tvisvar, svarið og suðumörkin',
+      name: 'Hluti 2 — röng röðun tvisvar, svarið og suðumörkin',
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Vatn'] },
@@ -10251,7 +10307,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — rétt röðun',
+      name: 'Hluti 2 — rétt röðun',
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Metan'] },
@@ -10262,7 +10318,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — leikur',
+      name: 'Hluti 2 — leikur',
       steps: [{ css: '[data-level-card="2"]' }],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10285,14 +10341,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'landscape'],
       },
     },
-    // Stig 3: one answer of four, shuffled, so each option is named. The first question is
+    // Part 3: one answer of four, shuffled, so each option is named. The first question is
     // ethanol against dimethyl ether.
     {
-      name: 'Stig 3 — spurning',
+      name: 'Hluti 3 — spurning',
       steps: [{ css: '[data-level-card="3"]' }, { wait: 300 }],
     },
     {
-      name: 'Stig 3 — spurning með vísbendingu',
+      name: 'Hluti 3 — spurning með vísbendingu',
       steps: [
         { css: '[data-level-card="3"]' },
         { clickRole: ['button', 'Vísbending'] },
@@ -10300,7 +10356,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — rangt svar, endurgjöf',
+      name: 'Hluti 3 — rangt svar, endurgjöf',
       steps: [
         { css: '[data-level-card="3"]' },
         { clickRole: ['radio', 'Etanól er þyngra'] },
@@ -10309,7 +10365,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — annað rangt svar, svarið og dýpri skilningur',
+      name: 'Hluti 3 — annað rangt svar, svarið og dýpri skilningur',
       steps: [
         { css: '[data-level-card="3"]' },
         { clickRole: ['radio', 'Etanól er þyngra'] },
@@ -10324,7 +10380,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — rétt svar og dýpri skilningur',
+      name: 'Hluti 3 — rétt svar og dýpri skilningur',
       steps: [
         { css: '[data-level-card="3"]' },
         { clickRole: ['radio', 'Etanól hefur OH-hóp sem myndar vetnistengi'] },
@@ -10333,7 +10389,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — leikur',
+      name: 'Hluti 3 — leikur',
       steps: [{ css: '[data-level-card="3"]' }],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10600,21 +10656,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // pages under the section's bar and ends on the shared result. A choice is cleared for
     // the second try; a name, built or typed, and a chain stay as they were left.
     {
-      name: 'Stig 1 — forskeyti',
+      name: 'Hluti 1 — forskeyti',
       steps: [orgCard('level1'), SETTLE],
     },
     {
-      name: 'Stig 1 — viðskeyti',
+      name: 'Hluti 1 — viðskeyti',
       steps: [orgCard('level1'), ...ORG_PAGE, SETTLE],
     },
     // The chain to try things on: the line where the button will stand, then the button.
     {
-      name: 'Stig 1 — keðja til að prófa',
+      name: 'Hluti 1 — keðja til að prófa',
       steps: [...ORG_L1_CHAIN, SETTLE],
     },
     // The widest the chain gets: eight carbons, a double bond and a side group.
     {
-      name: 'Stig 1 — keðja, átta kolefni',
+      name: 'Hluti 1 — keðja, átta kolefni',
       steps: [
         ...ORG_L1_CHAIN,
         ...Array.from({ length: 4 }, (): ScreenStep => ({
@@ -10626,7 +10682,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — spurning',
+      name: 'Hluti 1 — spurning',
       steps: [...ORG_L1_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10639,7 +10695,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 1 — endurgjöf',
+      name: 'Hluti 1 — endurgjöf',
       steps: [
         ...ORG_L1_OPEN,
         { clickRole: ['radio', '2 kolefni'] },
@@ -10648,7 +10704,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — svarið eftir aðra tilraun',
+      name: 'Hluti 1 — svarið eftir aðra tilraun',
       steps: [
         ...ORG_L1_OPEN,
         { clickRole: ['radio', '2 kolefni'] },
@@ -10662,7 +10718,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — niðurstaða',
+      name: 'Hluti 1 — niðurstaða',
       steps: [...ORG_L1_OPEN, ...ORG_L1_PLAYED, SETTLE],
     },
     {
@@ -10677,11 +10733,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — nafnareglur',
+      name: 'Hluti 2 — nafnareglur',
       steps: [orgCard('level2'), SETTLE],
     },
     {
-      name: 'Stig 2 — nafnasmiður',
+      name: 'Hluti 2 — nafnasmiður',
       steps: [...ORG_L2_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10704,20 +10760,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // 615 px), so a molecule opens there on the parts down to Athuga with the top of its card,
     // the question's heading, above the screen (37 to 67 px in the font the checks draw with).
     {
-      name: 'Stig 2 — nafnasmiður með hlutum í reitum',
+      name: 'Hluti 2 — nafnasmiður með hlutum í reitum',
       steps: [...ORG_L2_OPEN, ...ORG_L2_WRONG_PARTS, SETTLE],
     },
     {
-      name: 'Stig 2 — vísbending',
+      name: 'Hluti 2 — vísbending',
       steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Vísbending'] }, SETTLE],
     },
     {
-      name: 'Stig 2 — endurgjöf, nafnið sett saman',
+      name: 'Hluti 2 — endurgjöf, nafnið sett saman',
       steps: [...ORG_L2_OPEN, ...ORG_L2_WRONG_PARTS, { clickRole: ['button', 'Athuga'] }, SETTLE],
     },
     // The name as built stays under both verdicts; the second one prints the name.
     {
-      name: 'Stig 2 — svarið eftir aðra tilraun',
+      name: 'Hluti 2 — svarið eftir aðra tilraun',
       steps: [
         ...ORG_L2_OPEN,
         ...ORG_L2_WRONG_PARTS,
@@ -10732,7 +10788,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The sixth molecule (bút-1-en) is the first whose name has a number: three places and
     // twelve parts, the fullest the name builder gets.
     {
-      name: 'Stig 2 — nafnasmiður með staðsetningartölu',
+      name: 'Hluti 2 — nafnasmiður með staðsetningartölu',
       steps: [
         ...ORG_L2_OPEN,
         ...orgL2Past(5),
@@ -10748,7 +10804,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — nafnið skrifað',
+      name: 'Hluti 2 — nafnið skrifað',
       steps: [...ORG_L2_OPEN, { clickRole: ['button', 'Skrifa nafnið í staðinn'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10769,7 +10825,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Text that is no name of this kind is asked for again and uses no try.
     {
-      name: 'Stig 2 — nafnið skrifað, ólæsilegt nafn',
+      name: 'Hluti 2 — nafnið skrifað, ólæsilegt nafn',
       steps: [
         ...ORG_L2_OPEN,
         { clickRole: ['button', 'Skrifa nafnið í staðinn'] },
@@ -10779,7 +10835,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — nafnið skrifað, endurgjöf',
+      name: 'Hluti 2 — nafnið skrifað, endurgjöf',
       steps: [
         ...ORG_L2_OPEN,
         { clickRole: ['button', 'Skrifa nafnið í staðinn'] },
@@ -10791,11 +10847,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The thirteenth molecule (2-metýlprópan) is the first with a side group: its name is
     // typed, and the answer after two wrong tries is the level's longest verdict.
     {
-      name: 'Stig 2 — greinótt sameind',
+      name: 'Hluti 2 — greinótt sameind',
       steps: [...ORG_L2_OPEN, ...orgL2Past(12), SETTLE],
     },
     {
-      name: 'Stig 2 — greinótt sameind, svarið eftir aðra tilraun',
+      name: 'Hluti 2 — greinótt sameind, svarið eftir aðra tilraun',
       steps: [
         ...ORG_L2_OPEN,
         ...orgL2Past(12),
@@ -10809,15 +10865,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — virknihópar',
+      name: 'Hluti 3 — virknihópar',
       steps: [orgCard('level3'), SETTLE],
     },
     {
-      name: 'Stig 3 — ester',
+      name: 'Hluti 3 — ester',
       steps: [orgCard('level3'), ...ORG_PAGE, SETTLE],
     },
     {
-      name: 'Stig 3 — spurning',
+      name: 'Hluti 3 — spurning',
       steps: [...ORG_L3_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10830,7 +10886,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — endurgjöf',
+      name: 'Hluti 3 — endurgjöf',
       steps: [
         ...ORG_L3_OPEN,
         { clickRole: ['radio', 'Ketón (C–CO–C)'] },
@@ -10839,7 +10895,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — svarið eftir aðra tilraun',
+      name: 'Hluti 3 — svarið eftir aðra tilraun',
       steps: [
         ...ORG_L3_OPEN,
         { clickRole: ['radio', 'Ketón (C–CO–C)'] },
@@ -10851,22 +10907,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
-    // Stig 3 counts its eleven taught questions. Eter, amín, amíð and cis and trans are
+    // Part 3 counts its eleven taught questions. Eter, amín, amíð and cis and trans are
     // Ítarefni (Siggi, 2026-12-23): two pages and seven questions opened from the result.
     {
-      name: 'Stig 3 — niðurstaða og ítarefni í boði',
+      name: 'Hluti 3 — niðurstaða og ítarefni í boði',
       steps: [...ORG_L3_OPEN, ...ORG_L3_PLAYED, SETTLE],
     },
     {
-      name: 'Stig 3 — ítarefni: eter, amín og amíð',
+      name: 'Hluti 3 — ítarefni: eter, amín og amíð',
       steps: [...ORG_L3_EXTRAS, SETTLE],
     },
     {
-      name: 'Stig 3 — ítarefni: cis og trans',
+      name: 'Hluti 3 — ítarefni: cis og trans',
       steps: [...ORG_L3_EXTRAS, ...ORG_PAGE, SETTLE],
     },
     {
-      name: 'Stig 3 — ítarefni: spurning',
+      name: 'Hluti 3 — ítarefni: spurning',
       steps: [...ORG_L3_EXTRAS, ...ORG_PAGE, ...ORG_BEGIN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -11689,18 +11745,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — kennsla',
+      name: 'Hluti 1 — kennsla',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Oxunartölur'],
+          clickRole: ['button', '1. Oxunartölur'],
         },
       ],
     },
     {
-      name: 'Stig 1 — reglurnar',
+      name: 'Hluti 1 — reglurnar',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Oxunartölur'],
+          clickRole: ['button', '1. Oxunartölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -11708,10 +11764,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — spurning',
+      name: 'Hluti 1 — spurning',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Oxunartölur'],
+          clickRole: ['button', '1. Oxunartölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -11736,10 +11792,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 1 — vísbending',
+      name: 'Hluti 1 — vísbending',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Oxunartölur'],
+          clickRole: ['button', '1. Oxunartölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -11753,10 +11809,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — endurgjöf (rangt svar)',
+      name: 'Hluti 1 — endurgjöf (rangt svar)',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Oxunartölur'],
+          clickRole: ['button', '1. Oxunartölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -11776,10 +11832,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 1 — svarið eftir aðra tilraun',
+      name: 'Hluti 1 — svarið eftir aðra tilraun',
       steps: [
         {
-          clickRole: ['button', 'Stig 1: Oxunartölur'],
+          clickRole: ['button', '1. Oxunartölur'],
         },
         {
           clickRole: ['button', 'Áfram'],
@@ -11810,11 +11866,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
-    // The shared result screen, reached by answering Stig 1's ten questions wrong once each.
+    // The shared result screen, reached by answering part 1's ten questions wrong once each.
     {
-      name: 'Stig 1 — niðurstaða',
+      name: 'Hluti 1 — niðurstaða',
       steps: [
-        { clickRole: ['button', 'Stig 1: Oxunartölur'] },
+        { clickRole: ['button', '1. Oxunartölur'] },
         { clickRole: ['button', 'Áfram'] },
         { clickRole: ['button', 'Byrja'] },
         ...Array.from({ length: 10 }, (_, i): ScreenStep[] => [
@@ -11827,18 +11883,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 2 — kennsla',
+      name: 'Hluti 2 — kennsla',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
+          clickRole: ['button', '2. Greina redox-hvörf'],
         },
       ],
     },
     {
-      name: 'Stig 2 — leikur',
+      name: 'Hluti 2 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
+          clickRole: ['button', '2. Greina redox-hvörf'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -11855,10 +11911,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 2 — endurgjöf',
+      name: 'Hluti 2 — endurgjöf',
       steps: [
         {
-          clickRole: ['button', 'Stig 2: Greina redox-hvörf'],
+          clickRole: ['button', '2. Greina redox-hvörf'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -11874,7 +11930,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
-    // Kerspenna's cell and its half-reactions in acid stood under Stig 2's questions until
+    // Kerspenna's cell and its half-reactions in acid stood under part 2's questions until
     // 2026-12-26.
     {
       name: 'Kerspenna — hálfhvörf í súrri lausn',
@@ -11896,18 +11952,18 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — kennsla',
+      name: 'Hluti 3 — kennsla',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'],
+          clickRole: ['button', '3. Stilla redox-jöfnur'],
         },
       ],
     },
     {
-      name: 'Stig 3 — leikur',
+      name: 'Hluti 3 — leikur',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'],
+          clickRole: ['button', '3. Stilla redox-jöfnur'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -11930,10 +11986,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Stig 3 — endurgjöf (rangt svar)',
+      name: 'Hluti 3 — endurgjöf (rangt svar)',
       steps: [
         {
-          clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'],
+          clickRole: ['button', '3. Stilla redox-jöfnur'],
         },
         {
           clickRole: ['button', 'Byrja'],
@@ -11953,9 +12009,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Stig 3 — skref 2 (rafeindir)',
+      name: 'Hluti 3 — skref 2 (rafeindir)',
       steps: [
-        { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+        { clickRole: ['button', '3. Stilla redox-jöfnur'] },
         { clickRole: ['button', 'Byrja'] },
         { fill: ['#oxidized-input', 'Zn'] },
         { fill: ['#reduced-input', 'Cu'] },
@@ -11984,9 +12040,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The first problem answered right through its four steps: the balanced equation comes
     // under the last verdict.
     {
-      name: 'Stig 3 — stillt jafna',
+      name: 'Hluti 3 — stillt jafna',
       steps: [
-        { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+        { clickRole: ['button', '3. Stilla redox-jöfnur'] },
         { clickRole: ['button', 'Byrja'] },
         { fill: ['#oxidized-input', 'Zn'] },
         { fill: ['#reduced-input', 'Cu'] },
@@ -12012,11 +12068,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // Added last, so that Firefox's every fourth state stays the one it was.
     {
-      name: 'Stig 3 — skref 2, vísbending um aðferðina',
+      name: 'Hluti 3 — skref 2, vísbending um aðferðina',
       steps: [...REDOX_TO_STEP_2, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
     },
     {
-      name: 'Stig 3 — skref 2, báðar vísbendingar',
+      name: 'Hluti 3 — skref 2, báðar vísbendingar',
       steps: [
         ...REDOX_TO_STEP_2,
         { clickRole: ['button', 'Vísbending'] },
@@ -12029,9 +12085,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // Step 1 offers its answer too since 2026-12-26: the longest of the four, over two fields.
-      name: 'Stig 3 — skref 1, svarið sýnt',
+      name: 'Hluti 3 — skref 1, svarið sýnt',
       steps: [
-        { clickRole: ['button', 'Stig 3: Stilla redox-jöfnur'] },
+        { clickRole: ['button', '3. Stilla redox-jöfnur'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending'] },
         { wait: 450 },

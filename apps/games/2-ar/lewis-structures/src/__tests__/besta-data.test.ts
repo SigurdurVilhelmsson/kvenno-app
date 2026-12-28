@@ -219,13 +219,13 @@ describe('Besta formúlan: what the verdicts say', () => {
 });
 
 describe('Besta formúlan and the rest of the game', () => {
-  // The worked page before the practice weighs koldíoxíð, and Stig 3's own worked example does
+  // The worked page before the practice weighs koldíoxíð, and part 3's own worked example does
   // too, so the practice does not ask about it.
   it('does not ask about the molecule its worked example weighs', () => {
     expect(BESTA_ITEMS.map((i) => i.species)).not.toContain('CO₂');
   });
 
-  it('leaves Stig 3 its eight questions', () => {
+  it('leaves part 3 its eight questions', () => {
     expect(challenges).toHaveLength(8);
   });
 });

@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { axisTicks, EnergyPathwayDiagram } from '../components/EnergyPathwayDiagram';
 
 /**
- * Stig 2's energy drawing used a fixed viewBox of 400 units that the browser scaled down to
+ * Part 2's energy drawing used a fixed viewBox of 400 units that the browser scaled down to
  * fit. On a 360 px phone its box is about 260 px wide, so every label shrank to 5–6 px. It now
  * lays itself out at the box's own width when that is narrower, with larger type, and keeps the
- * fixed desktop drawing otherwise. Stig 1's diagram of two routes is drawn 300 units wide with
+ * fixed desktop drawing otherwise. Part 1's diagram of two routes is drawn 300 units wide with
  * 12 px type, so it needs no second layout (`state-path-panel.test.tsx`).
  *
  * jsdom has no layout, so the box width is stubbed on `clientWidth`, which is what the shared

@@ -9,7 +9,7 @@ interface CatalystEffectDemoProps {
   /**
    * Temperature in Kelvin. Followed, not copied: the demo has no temperature slider of its own
    * (mobile-pass decision 80 (b), 2026-12-24). It used to copy this on mount and then run its
-   * own, so Stig 1 had two temperature sliders that disagreed after the first drag.
+   * own, so part 1 had two temperature sliders that disagreed after the first drag.
    */
   temperature?: number;
   /** Activation energy without a catalyst (kJ/mol). Followed, as the temperature is. */
@@ -29,7 +29,7 @@ const R = 8.314e-3;
 const WITHOUT = '#57534e';
 const WITH = '#0f766e';
 
-/** The highest Ea the energy axis leaves room for: the top of Stig 1's Ea slider. */
+/** The highest Ea the energy axis leaves room for: the top of part 1's Ea slider. */
 const BASE_EA_MAX = 80;
 
 /**

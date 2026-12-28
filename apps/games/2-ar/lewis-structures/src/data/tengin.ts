@@ -1,5 +1,5 @@
 /**
- * Kanna: what measurements say about bonds, as three predictions before Stig 3 explains vok.
+ * Kanna: what measurements say about bonds, as three predictions before part 3 explains vok.
  *
  * Every number is the book's (Efnafræði 2e, kafli 7, „Styrkur jóna- og samgildra tengja“, m68741,
  * the table of average bond lengths and bond energies), and so is the observation the third
@@ -125,9 +125,9 @@ export const TENGIN_STEPS: TenginStep[] = [
     // The book's observation, not something the table decides.
     outcome: 'jofn',
     explanation:
-      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Stig 3 sýnir hvernig slík jón er teiknuð, með vokmyndum.',
+      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Part 3 sýnir hvernig slík jón er teiknuð, með vokmyndum.',
   },
 ];
 
 export const TENGIN_SUMMARY =
-  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Stig 3 fjallar um hvernig slíkum jónum er lýst.';
+  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Part 3 fjallar um hvernig slíkum jónum er lýst.';

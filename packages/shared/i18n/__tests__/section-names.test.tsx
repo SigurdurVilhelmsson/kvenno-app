@@ -29,7 +29,7 @@ const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
 /** The years whose games carry the approved names. The other years follow, a pull request each. */
-const YEARS = ['1-ar'];
+const YEARS = ['1-ar', '2-ar'];
 
 const gamesOf = (year: string) =>
   readdirSync(join(gamesRoot, year)).filter((name) =>

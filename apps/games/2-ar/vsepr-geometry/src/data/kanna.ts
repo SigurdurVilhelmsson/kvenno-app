@@ -1,5 +1,5 @@
 /**
- * Kanna: three predictions before Stig 1. A formula on paper is flat and the molecule is not;
+ * Kanna: three predictions before part 1. A formula on paper is flat and the molecule is not;
  * lone pairs take room; and the shape decides whether a molecule of polar bonds is polar.
  *
  * Each outcome is the book's (Efnafræði 2e, kafli 7, „Sameindabygging og skautun“, m68742):
@@ -115,4 +115,4 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru, og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Stig 1 fer yfir lögunina skref fyrir skref.';
+  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru, og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Part 1 fer yfir lögunina skref fyrir skref.';

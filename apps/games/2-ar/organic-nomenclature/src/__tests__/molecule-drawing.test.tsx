@@ -8,7 +8,7 @@ import { molecules } from '../components/Level2';
 import { organicToMolecule } from '../utils/organicConverter';
 
 /**
- * Stig 2 draws every molecule it asks about. The September mobile pass recorded atoms
+ * Part 2 draws every molecule it asks about. The September mobile pass recorded atoms
  * overlapping from four carbons up (docs/REVIEW-QUEUE.md D1), and the branched-molecule
  * positions added since were never checked against it. This draws each molecule exactly as
  * the level does and measures the atom circles: no two may overlap.
@@ -35,7 +35,7 @@ function atoms(container: HTMLElement): Circle[] {
   });
 }
 
-describe('Stig 2 molecule drawings', () => {
+describe('Part 2 molecule drawings', () => {
   it.each(molecules.map((m) => [m.correctName, m] as const))(
     '%s: no two atoms overlap',
     (_name, molecule) => {

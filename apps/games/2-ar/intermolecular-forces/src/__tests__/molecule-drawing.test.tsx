@@ -7,7 +7,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 import { advance, button, setTicks } from './playthrough';
 
 /**
- * Stig 1 draws each molecule with its partial charges and, for a polar one, a dipole arrow.
+ * Part 1 draws each molecule with its partial charges and, for a polar one, a dipole arrow.
  * Two defects made that drawing teach the wrong chemistry:
  *
  * - The arrow pointed at the δ+ end on every polar molecule. The shared arrow puts its head
@@ -78,7 +78,7 @@ function centroid(atoms: DrawnAtom[]) {
 // Næsta ignores a press within 400 ms of appearing; these tests press it at once.
 clockPastNextGuard();
 
-describe('Stig 1 molecule drawings', () => {
+describe('Part 1 molecule drawings', () => {
   it('draws every molecule with the right atom in the middle and the dipole toward δ−', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     fireEvent.click(button(container, 'Byrja'));

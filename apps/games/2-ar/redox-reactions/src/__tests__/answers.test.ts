@@ -11,7 +11,7 @@ describe('matchesSpecies', () => {
     expect(normalizeSpecies('O₂')).toBe('o2');
   });
 
-  it('accepts every Stig 3 species in all three forms a student might write', () => {
+  it('accepts every part 3 species in all three forms a student might write', () => {
     for (const p of problems) {
       for (const species of [p.oxidationHalf.species, p.reductionHalf.species]) {
         const ascii = normalizeSpecies(species);
@@ -54,7 +54,7 @@ describe('parseWholeNumber', () => {
     }
   });
 
-  it('leaves every Stig 3 count unmatched by 0, double, half and NaN', () => {
+  it('leaves every part 3 count unmatched by 0, double, half and NaN', () => {
     for (const p of problems) {
       for (const answer of [
         p.oxidationHalf.electrons,

@@ -75,7 +75,7 @@ describe('a second press right after `Áfram`', () => {
 });
 
 describe('a second press right after `Athuga`', () => {
-  it('does not skip a verdict in Stig 1', () => {
+  it('does not skip a verdict in part 1', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
     throughLevel1Teaching(ui, () => wait(500));

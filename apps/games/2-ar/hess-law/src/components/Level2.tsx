@@ -37,7 +37,7 @@ import { cancelledText, mismatchText } from '../utils/sum-text';
 import { EnergyPathwayDiagram } from './EnergyPathwayDiagram';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL2_TITLE = 'Stig 2: Þrautir';
+export const LEVEL2_TITLE = '2. Jöfnur lagðar saman';
 
 /**
  * The first puzzles show the summed equation as it forms, so the student sees what turning
@@ -272,7 +272,7 @@ const freshCards = (puzzle: Puzzle): Equation[] =>
   puzzle.availableEquations.map((eq) => ({ ...eq }));
 
 /**
- * Stig 2: combine the cards into the target equation. The cards are a control that stays
+ * Part 2: combine the cards into the target equation. The cards are a control that stays
  * live (`docs/game-ux-standard.md`): only a right combination is committed. A miss is a
  * `Rangt` verdict that names the first thing in the sum that differs from the target and
  * goes when a card changes; the row keeps `Athuga` and has no `Reyna aftur`, since nothing

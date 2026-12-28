@@ -2,6 +2,8 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { challenges as level1 } from '../data/level1';
+import { challenges as level3 } from '../data/level3';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   LEVEL1_ANSWERS,
@@ -15,11 +17,9 @@ import {
   radios,
   verdictText,
 } from './playthrough';
-import { challenges as level1 } from '../data/level1';
-import { challenges as level3 } from '../data/level3';
 
 /**
- * The practice loop every game has (docs/game-ux-standard.md), in Stig 1 and Stig 3:
+ * The practice loop every game has (docs/game-ux-standard.md), in parts 1 and 3:
  *
  *  - a wrong first try is told what is wrong, not the answer, and offered `Reyna aftur`
  *    beside `Næsta`;
@@ -27,7 +27,7 @@ import { challenges as level3 } from '../data/level3';
  *  - a second wrong try prints `Rétt svar: …`, and only `Næsta` is left;
  *  - a question with two options has no second try: a wrong pick is told the answer.
  *
- * Stig 2's board is the game's own instrument and keeps its own rule (stig2-feedback).
+ * Part 2's board is the game's own instrument and keeps its own rule (part2-feedback).
  */
 
 afterEach(cleanup);
@@ -37,7 +37,7 @@ clockPastNextGuard();
 const states = (text: string, number: number | string) =>
   new RegExp(`(?<![\\d,.])${number}(?![\\d])`).test(text);
 
-describe('Stig 1', () => {
+describe('1. Gildisrafeindir', () => {
   it('a first wrong try is told what is wrong, and never the answer', () => {
     const run = playLevel1('wrong');
     run.verdicts.forEach(([verdict], index) => {
@@ -98,7 +98,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Formleg hleðsla og vokmyndir', () => {
   it('a first wrong try is told why that option is wrong, and never the answer', () => {
     const run = playLevel3('wrong');
     run.verdicts.forEach(([verdict], index) => {

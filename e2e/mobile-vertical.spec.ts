@@ -89,7 +89,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/hess-law/src/components/Level2.tsx',
     component: 'TaskStrip',
     measured:
-      'Stig 2, re-measured 2026-12-24 with the summed equation following the cards in puzzles ' +
+      'Part 2, re-measured 2026-12-24 with the summed equation following the cards in puzzles ' +
       '1 and 2, 360x640 touch, one equation chosen, all eight puzzles, in both the default ' +
       'font and the wider one CI draws system-ui with: unpinned, the Markmiðsjafna box ends ' +
       'at page y 274-406 and Athuga starts 896-1 062 px below that (1 008 px in puzzles 1 and ' +
@@ -103,7 +103,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/hess-law/src/components/Level2.tsx',
     component: 'PinnedActions',
     measured:
-      'Stig 2, same measurement (2026-12-24): Athuga 896-1 454 px below the target, more than ' +
+      'Part 2, same measurement (2026-12-24): Athuga 896-1 454 px below the target, more than ' +
       'a screen. No text input. The bar is 88 px: Heildar-ΔH as status over Hreinsa, Athuga ' +
       'and, after a wrong check, Sleppa. It stays while the verdict of a wrong check shows ' +
       '(222-242 px, read above it), since the cards are still live; once the puzzle is solved ' +
@@ -125,7 +125,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/lewis-structures/src/components/LewisDrawingCanvas.tsx',
     component: 'PinnedActions',
     measured:
-      'Stig 2 drawing board, re-measured 2026-12-22 after the move onto the one interface, in ' +
+      'Part 2 drawing board, re-measured 2026-12-22 after the move onto the one interface, in ' +
       'the wider font CI draws system-ui with. The compact board crops to the room the ' +
       'molecule can take (130-269 px tall at 360x640). Touch, all nine molecules: the title ' +
       'to the last lone-pair row is 328-847 px at 360x640, 341-829 at 390x664 and 335-808 at ' +
@@ -192,7 +192,7 @@ test(
 const MID_WORD_SCREENS: { game: string; screen: string; why: string }[] = [
   {
     game: '2-ar/hess-law',
-    screen: 'Stig 3 — tafla og vísbending',
+    screen: 'Hluti 3 — tafla og vísbending',
     why:
       'The ΔH°f table folds each compound onto one line on a phone; at 320x640 ' +
       "'Koldíoxíð (fljótandi)' broke as Koldíoxí|ð until the row wrapped below 340 px.",

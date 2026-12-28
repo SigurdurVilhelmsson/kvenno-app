@@ -30,7 +30,7 @@ import {
 
 /**
  * No running score (mobile-pass decision 1, ruled (b)). Every level and Byggja showed a
- * `Stig: N` pill beside the question counter, Stig 2 paid 10, 5 or 2 by attempt, and the menu
+ * `Stig: N` pill beside the question counter, part 2 paid 10, 5 or 2 by attempt, and the menu
  * and the end screen added the levels up into `Heildarstig`. Now each section counts its right
  * answers and reports `N af M rétt` to its card on the menu; a hint never changes the count
  * (decision 2 (b)).
@@ -76,7 +76,7 @@ function pickThrough(ui: Ui, container: HTMLElement, count: number): number {
   return right;
 }
 
-describe('Stig 1', () => {
+describe('1. Forskeyti og viðskeyti', () => {
   it('shows no score on the way and reports right answers of 10', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
@@ -89,7 +89,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Alkanar, alkenar og alkýnar', () => {
   function startNaming() {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
@@ -249,7 +249,7 @@ describe('Byggja sameindir', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Fimm virknihópar', () => {
   it('shows no score on the way and reports right answers of its eleven taught questions', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
@@ -295,7 +295,7 @@ describe('the menu', () => {
     expect(container.textContent).not.toContain('80');
   });
 
-  it('moves a Stig 2 result out of ten, saved when Byggja was behind Stig 2, to its card', async () => {
+  it('moves a part 2 result out of ten, saved when Byggja was behind part 2, to its card', async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ level2Completed: true, level2Correct: 6, level2Total: 10 })
@@ -315,7 +315,7 @@ describe('the menu', () => {
     );
   });
 
-  it('shows a Stig 3 result out of eighteen, saved while its Ítarefni counted, as done', async () => {
+  it('shows a part 3 result out of eighteen, saved while its Ítarefni counted, as done', async () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ level3Completed: true, level3Correct: 16, level3Total: 18, layout: 2 })

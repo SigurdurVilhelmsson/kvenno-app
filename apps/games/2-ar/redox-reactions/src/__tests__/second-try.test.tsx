@@ -49,7 +49,7 @@ import {
  * - a right second try counts;
  * - a second wrong try prints the answer and offers no third;
  * - a question with two options has no second try, since the other option is the answer: a
- *   wrong pick prints the answer at once (all of Stig 2, and Kerspenna's Já/Nei items);
+ *   wrong pick prints the answer at once (all of part 2, and Kerspenna's Já/Nei items);
  * - the section reports its count once, when its result screen opens.
  */
 
@@ -65,9 +65,9 @@ const sections: {
   /** Whether item `i` has a second try. */
   retried: (i: number) => boolean;
 }[] = [
-  { name: 'Stig 1', play: playLevel1, total: numbers.length, retried: () => true },
-  { name: 'Stig 2', play: playLevel2, total: LEVEL2_TOTAL, retried: () => false },
-  { name: 'Stig 3', play: playLevel3, total: LEVEL3_TOTAL, retried: () => true },
+  { name: '1. Oxunartölur', play: playLevel1, total: numbers.length, retried: () => true },
+  { name: '2. Greina redox-hvörf', play: playLevel2, total: LEVEL2_TOTAL, retried: () => false },
+  { name: '3. Stilla redox-jöfnur', play: playLevel3, total: LEVEL3_TOTAL, retried: () => true },
   {
     name: 'Kerspenna',
     play: playKerspenna,
@@ -137,7 +137,7 @@ describe.each(sections)('$name: the second try', ({ play, total, retried }) => {
 });
 
 describe('what a wrong try prints', () => {
-  it('Stig 1: first the sum the answer makes, then the oxidation number and its sum', () => {
+  it('part 1: first the sum the answer makes, then the oxidation number and its sum', () => {
     const run = playLevel1('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const problem = numbers[i];
@@ -148,7 +148,7 @@ describe('what a wrong try prints', () => {
     }
   });
 
-  it('Stig 2: the answer at once, with the reason for that question only', () => {
+  it('part 2: the answer at once, with the reason for that question only', () => {
     const run = playLevel2('wrong');
     for (const [i, [only]] of run.verdicts.entries()) {
       const reaction = reactions[Math.floor(i / questionTypes.length)];
@@ -158,7 +158,7 @@ describe('what a wrong try prints', () => {
     }
   });
 
-  it('Stig 3: first what does not add up, then the answer', () => {
+  it('part 3: first what does not add up, then the answer', () => {
     const run = playLevel3('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const problem = balancing[Math.floor(i / STEPS.length)];
@@ -185,7 +185,7 @@ describe('what a wrong try prints', () => {
     }
   });
 
-  it('Stig 3: the balanced equation comes with the last verdict of the last step', () => {
+  it('part 3: the balanced equation comes with the last verdict of the last step', () => {
     const run = playLevel3('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const balance = STEPS[i % STEPS.length] === 'balance';
@@ -229,7 +229,7 @@ describe('what a wrong try prints', () => {
 });
 
 describe('what the second try starts from', () => {
-  it('Stig 1 keeps the number typed, to be corrected', () => {
+  it('part 1 keeps the number typed, to be corrected', () => {
     const { ui, unmount } = startLevel1();
     typeNumber(ui, wrongNumber(0));
     check(ui);
@@ -240,7 +240,7 @@ describe('what the second try starts from', () => {
     unmount();
   });
 
-  it('Stig 3 keeps both species typed', () => {
+  it('part 3 keeps both species typed', () => {
     const { ui, unmount } = startLevel3();
     fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Cu' } });
     fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Zn' } });
@@ -295,7 +295,7 @@ describe('text the game cannot read', () => {
     section.unmount();
   });
 
-  it('Stig 3 asks for a whole number of electrons again and uses no try', () => {
+  it('part 3 asks for a whole number of electrons again and uses no try', () => {
     const section = startLevel3();
     const { container, ui } = section;
     fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });

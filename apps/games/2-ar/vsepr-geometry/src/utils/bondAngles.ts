@@ -20,7 +20,7 @@ export function parseAngles(text: string): number[] {
 /**
  * Every ideal bond angle a shape has, in degrees: the angles a student may write for it.
  *
- * The stored answer names the angles Stig 2 asks for; a shape can have more. A trigonal
+ * The stored answer names the angles part 2 asks for; a shape can have more. A trigonal
  * bipyramid also has 180° between its axial atoms, an octahedron and a square plane have 180°
  * across the centre, and a T-shape and a see-saw keep the bipyramid's 180° axis. Writing one
  * of those is not wrong. Writing an angle the shape does not have is (decisions item 70):

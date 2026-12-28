@@ -8,7 +8,7 @@ import {
 import { ANGLE_TOLERANCE, parseAngles, SHAPE_ANGLES } from './bondAngles';
 
 /**
- * What Stig 2 says under a first wrong try: which part of the answer to look at, and the
+ * What part 2 says under a first wrong try: which part of the answer to look at, and the
  * slip where the answer given shows one. Every sentence is true of the molecule and none of
  * them states the answer, which is kept for the second try (docs/game-ux-standard.md).
  */

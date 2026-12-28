@@ -25,8 +25,8 @@ import {
 
 /**
  * The naming practices in the game's menu: one practice card each, beside the level it
- * exercises (Siggi, 2026-12-24). The hydrocarbon practices follow Stig 2 and Lengsta
- * keðjan, and the two on the families follow Stig 3.
+ * exercises (Siggi, 2026-12-24). The hydrocarbon practices follow part 2 and Lengsta
+ * keðjan, and the two on the families follow part 3.
  * A card opens a section screen with no game header, keeps its own best run where the
  * levels keep theirs, and is where `Til baka` returns to.
  */
@@ -216,7 +216,7 @@ describe('the result of a run', () => {
     expect(screen.queryByRole('button', { name: 'Endurstilla' })).toBeNull();
     finish(openPractice('rings'));
     press('Til baka í valmynd');
-    expect(screen.getByText('0 af 3 stigum lokið')).toBeTruthy();
+    expect(screen.getByText('0 af 3 hlutum lokið')).toBeTruthy();
     press('Endurstilla');
     press(/^Já/);
     expect(card('rings').textContent).not.toMatch(/af \d+ rétt/);

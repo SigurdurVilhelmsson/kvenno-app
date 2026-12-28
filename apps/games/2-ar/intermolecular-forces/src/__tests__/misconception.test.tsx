@@ -8,7 +8,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 import { advance, button, setTicks, startLevel1 } from './playthrough';
 
 /**
- * Stig 1's feedback carries a misconception note, the one line a student who reads nothing
+ * Part 1's feedback carries a misconception note, the one line a student who reads nothing
  * else still sees, so it has to name the mistake the student actually made. Two common
  * mistakes fell through to a note about molar mass that answers neither:
  *
@@ -47,7 +47,7 @@ function wrongTwice(container: HTMLElement, ticks: ForceId[]) {
 // Næsta ignores a press within 400 ms of appearing; these tests press it at once.
 clockPastNextGuard();
 
-describe('Stig 1 misconception note', () => {
+describe('Part 1 misconception note', () => {
   it('names the H-bond rule when a student gives chloroform hydrogen bonds', () => {
     const container = practiceAt('CHCl₃');
     const { first, last } = wrongTwice(container, ['london', 'dipole', 'hydrogen']);

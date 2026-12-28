@@ -3,7 +3,7 @@
  * Where the screen lands, and where focus goes, as the student moves through the game.
  *
  * Every screen here is taller than a phone. The browser keeps the scroll offset when React
- * swaps the content, so a level used to open part-way down (Stig 3's practice about 170 px
+ * swaps the content, so a level used to open part-way down (part 3's practice about 170 px
  * past its title), and focus fell to <body> each time the pressed button unmounted: Athuga,
  * Næsta, Byrja, the hint. The game uses the shared helpers in `@shared/utils` (`reveal.ts`,
  * `armed.ts`) and the shared practice loop, and these tests hold it to them:
@@ -30,7 +30,7 @@ import { Level3 } from '../components/Level3';
 import { challenges as level3 } from '../data/level3-questions';
 
 /**
- * jsdom has no ResizeObserver, and Stig 1's collision demo sizes itself with one. A no-op is
+ * jsdom has no ResizeObserver, and part 1's collision demo sizes itself with one. A no-op is
  * enough: nothing here reads the drawings.
  */
 if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -43,7 +43,7 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 
 /**
  * Animation frames wait in a queue until `frame()` runs the ones already asked for. Running
- * them at once would spin Stig 1's particle simulation, which asks for the next frame from
+ * them at once would spin part 1's particle simulation, which asks for the next frame from
  * inside each one, forever.
  */
 let frames = new Map<number, FrameRequestCallback>();
@@ -135,11 +135,11 @@ const position = (container: HTMLElement) =>
     .querySelector('[aria-label$=" rétt"], span[aria-label*=" af "]')
     ?.getAttribute('aria-label');
 
-describe('Stig 1', () => {
+describe('1. Áhrif á hvarfhraða', () => {
   function toLevel() {
     const { container } = render(<App />);
     const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Stig 1: Hraðahugtök/ }));
+    fireEvent.click(view.getByRole('button', { name: /1\. Áhrif á hvarfhraða/ }));
     return { container, view };
   }
   function toPractice() {
@@ -152,7 +152,7 @@ describe('Stig 1', () => {
     const { view } = toLevel();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: Hraðahugtök');
+    expect(focused()?.textContent).toBe('1. Áhrif á hvarfhraða');
 
     // The teaching page ends in Byrja; the practice opens at the top the same way.
     scrollTo.mockClear();
@@ -225,13 +225,13 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Hraðalögmál', () => {
   it('opens the practice at the top, and after Athuga focuses the verdict', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const view = within(container);
     fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Stig 2: Hraðalögmál');
+    expect(focused()?.textContent).toBe('2. Hraðalögmál');
     expect(view.getByRole('heading', { level: 2, name: 'Einföld hvörf' })).toBeTruthy();
 
     // Every row of order buttons: order 0.
@@ -292,7 +292,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Hvarfgangur', () => {
   function toPractice() {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const view = within(container);
@@ -302,7 +302,7 @@ describe('Stig 3', () => {
 
   it('after Athuga focuses the verdict, and Næsta focuses the next title', () => {
     const { container, view } = toPractice();
-    expect(focused()?.textContent).toBe('Stig 3: Hvarfgangur');
+    expect(focused()?.textContent).toBe('3. Hvarfgangur');
     fireEvent.click(option(container, 'NO₂'));
     press(view.getByRole('button', { name: 'Athuga' }));
 
@@ -365,7 +365,7 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const view = within(container);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3: Hvarfgangur/ }));
+    fireEvent.click(view.getByRole('button', { name: /3\. Hvarfgangur/ }));
     expect(focused()?.tagName).toBe('H1');
     fireEvent.click(view.getByRole('button', { name: '← Til baka' }));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');

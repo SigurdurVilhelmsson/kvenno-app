@@ -80,8 +80,8 @@ describe('Kanna data', () => {
     expect(surroundings + system).toBe(total);
   });
 
-  it('hands over to Stig 1 by naming ΔH', () => {
+  it('hands over to part 1 by naming ΔH', () => {
     expect(KANNA_SUMMARY).toContain('ΔH');
-    expect(KANNA_SUMMARY).toContain('Stig 1');
+    expect(KANNA_SUMMARY).toContain('Formerki ΔH og reglurnar tvær');
   });
 });

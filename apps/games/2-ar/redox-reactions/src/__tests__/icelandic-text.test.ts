@@ -41,7 +41,7 @@ const FORBIDDEN: { wrong: RegExp; right: string }[] = [
   { wrong: /tengisl\b/i, right: 'tengi / jónatengi' },
   { wrong: /ávöxtun/i, right: 'rafeindir sem önnur öðlast' },
   // `öðlast` is deponent and transitive, never passive: "rafeindir sem öðlast" says the
-  // electrons acquire something. The species that gains them is its subject, as in the Stig 3
+  // electrons acquire something. The species that gains them is its subject, as in the part 3
   // intro's "fjölda sem önnur öðlast".
   { wrong: /rafeindir sem öðlast/i, right: 'rafeindir sem önnur öðlast' },
   { wrong: /\bMunaðu\b/, right: 'Mundu' },
@@ -54,7 +54,7 @@ const FORBIDDEN: { wrong: RegExp; right: string }[] = [
   // redox. Decision 87, 2026-10-01: Lewis took `Samgild tengi`, where it meant covalent bonding.
   { wrong: /Rafeindasameign/i, right: 'Rafeindaflutningur' },
   { wrong: /\(Electron Transfer\)|\b(Daniell|Mg-Cu|Fe-Cu|Zn-Ag) Cell\b/, right: 'Icelandic' },
-  // Decision 86: English `LCM` in a hint and `samþakning`, which is not a word, in the Stig 3
+  // Decision 86: English `LCM` in a hint and `samþakning`, which is not a word, in the part 3
   // intro. The intro teaches the term; the hint does the arithmetic without it.
   // Upper-case only: `lcm` is the name of the balancing helper in `utils/redox-balancing.ts`.
   { wrong: /\bLCM\b|samþakn/, right: 'minnsta sameiginlega margfeldi' },
@@ -98,7 +98,7 @@ describe('the redox game’s Icelandic', () => {
     expect(offences).toEqual([]);
   });
 
-  it('gives "þarfnast" its genitive in the Stig 3 worked example', () => {
+  it('gives "þarfnast" its genitive in the part 3 worked example', () => {
     // `þarfnast` governs the genitive: "afoxun þarfnast 2 rafeinda", not "2 rafeindir".
     const level3 = readFileSync(join(SRC, 'components/Level3.tsx'), 'utf8')
       .replace(/\{' '\}/g, ' ')
@@ -117,20 +117,19 @@ describe('the redox game’s Icelandic', () => {
     expect(readFileSync(join(SRC, 'App.tsx'), 'utf8')).toContain(`gameTitle="${tab?.[1]}"`);
   });
 
-  it('gives Stig 2 and Stig 3 one name each, on the menu card, the bar and the result', () => {
-    // Decision 84 (2026-10-23): Stig 3 was `Stilla hvörf` on the menu and its own heading,
+  it('gives parts 2 and 3 one name each, on the menu card, the bar and the result', () => {
+    // Decision 84 (2026-10-23): part 3 was `Stilla hvörf` on the menu and its own heading,
     // `Stilla efnajöfnur` on the closing screen and `Stilla redox-jöfnur` in an unused title;
-    // Stig 2 was `Greina hvörf` and `Greina redox`. What is balanced is an equation. The menu
+    // part 2 was `Greina hvörf` and `Greina redox`. What is balanced is an equation. The menu
     // card, the section bar and the result screen all read the level's `LEVELn_TITLE`.
-    const names = { 2: 'Stig 2: Greina redox-hvörf', 3: 'Stig 3: Stilla redox-jöfnur' };
+    const names = { 2: '2. Greina redox-hvörf', 3: '3. Stilla redox-jöfnur' };
     const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
     for (const level of [2, 3] as const) {
       const component = readFileSync(join(SRC, `components/Level${level}.tsx`), 'utf8');
       expect(component).toContain(`export const LEVEL${level}_TITLE = '${names[level]}';`);
       expect(component).toContain(`const title = LEVEL${level}_TITLE;`);
-      expect(app).toContain(`title: LEVEL${level}_TITLE,`);
+      expect(app).toContain(`title={LEVEL${level}_TITLE}`);
     }
-    expect(app).toContain('title={title}');
     for (const file of files) {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/Stilla (redox-)?hvörf|Greina hvörf/);
     }

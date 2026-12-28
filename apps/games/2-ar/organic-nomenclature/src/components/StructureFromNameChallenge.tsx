@@ -36,7 +36,7 @@ import type { LevelProps } from './ChoiceLevel';
 import { WholeNames } from './WholeNames';
 
 /**
- * Byggja sameindir: the other direction of Stig 2. A name is given and the chain is built:
+ * Byggja sameindir: the other direction of part 2. A name is given and the chain is built:
  * the number of carbons, and a double or triple bond at the place the name says.
  *
  * A teaching page reads one name part by part, then ten names on the shared practice loop

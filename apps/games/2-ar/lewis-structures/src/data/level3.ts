@@ -3,7 +3,7 @@ import type { HintCost } from '@shared/components';
 import type { LewisDrawing } from '../utils/lewisLayout';
 
 /**
- * Stig 3's eight questions on formal charge and resonance, each a choice. The options are
+ * Part 3's eight questions on formal charge and resonance, each a choice. The options are
  * shuffled when asked; the right one is found by its own `correct` flag.
  */
 
@@ -50,7 +50,7 @@ export interface Level3Challenge {
   /**
    * Set where the hint leaves no chemistry to do: `sum` where it writes the formula out with
    * the numbers in, `answer` where it is the right option in other words. A right answer given
-   * with such a hint open is said to be so and is not counted, as in Stig 1 (Siggi,
+   * with such a hint open is said to be so and is not counted, as in part 1 (Siggi,
    * 2026-12-23: docs/REVIEW-QUEUE.md C3 and C35). A hint that names the rule to use, or
    * repeats what the screen already shows, leaves this unset and costs nothing.
    */

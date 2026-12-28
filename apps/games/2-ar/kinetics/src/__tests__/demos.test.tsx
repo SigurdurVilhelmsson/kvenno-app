@@ -7,7 +7,7 @@ import { Level1 } from '../components/Level1';
 import { INSET_SPAN, MaxwellBoltzmann } from '../components/MaxwellBoltzmann';
 
 /**
- * jsdom has no ResizeObserver, and Stig 1's collision demo sizes itself with one. A no-op is
+ * jsdom has no ResizeObserver, and part 1's collision demo sizes itself with one. A no-op is
  * enough: the drawings then keep their default size, which is all these tests read.
  */
 if (typeof globalThis.ResizeObserver === 'undefined') {
@@ -61,7 +61,7 @@ describe('CatalystEffectDemo', () => {
   });
 
   it('has one slider, the catalysed Ea, and it has an accessible name', () => {
-    // Mobile-pass decision 80 (b): the demo copied Stig 1's temperature and Ea on mount and
+    // Mobile-pass decision 80 (b): the demo copied part 1's temperature and Ea on mount and
     // then ran sliders of its own, so the screen had two temperature sliders that disagreed.
     const { container, unmount } = render(<CatalystEffectDemo />);
     const ui = within(container);
@@ -121,7 +121,7 @@ describe('CatalystEffectDemo', () => {
   });
 });
 
-describe('Stig 1, one pair of sliders', () => {
+describe('Part 1, one pair of sliders', () => {
   it('moves the energy panel and the catalyst demo together', () => {
     const { container, unmount } = render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     const ui = within(container);
@@ -216,7 +216,7 @@ describe('MaxwellBoltzmann, the magnified tail', () => {
     };
     expect(power(500, 40)).toBeLessThan(power(300, 40));
     expect(power(350, 20)).toBeLessThan(power(350, 80));
-    // The two ends of Stig 1's sliders: ten times, and 10¹⁵ or more.
+    // The two ends of part 1's sliders: ten times, and 10¹⁵ or more.
     expect(power(500, 20)).toBe(1);
     expect(power(250, 80)).toBeGreaterThanOrEqual(15);
   });

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { check, startLevel1, typeNumber, verdictText } from './playthrough';
 
 /**
- * Stig 1 grades an oxidation number, which is a whole number. It read the field with `parseInt`,
+ * Part 1 grades an oxidation number, which is a whole number. It read the field with `parseInt`,
  * which takes `-1.5` as -1, so a non-integer answer was marked correct. A number that is not
  * whole is a wrong answer, and its verdict works the sum out with it like any other. Queries are
  * scoped to the rendered container and every render is unmounted (vitest `retry: 2`).
@@ -22,7 +22,7 @@ function answerFirstQuestion(value: string) {
   return verdict;
 }
 
-describe('Stig 1 oxidation numbers are whole numbers', () => {
+describe('Part 1 oxidation numbers are whole numbers', () => {
   it('accepts -1 for Cl in NaCl, also written -1.0', () => {
     for (const value of ['-1', '-1.0']) {
       const verdict = answerFirstQuestion(value);

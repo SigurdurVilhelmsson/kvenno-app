@@ -32,7 +32,7 @@ type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'hradabekkur' | 'level1' | 
  *
  * The practice beside the levels (Heildað hraðalögmál og Arrhenius) keeps its
  * best count too since 2026-12-22. It is not a level, so it is not part of
- * "N af 3 stigum lokið". Nor is Hraðatilraunin, the bench for the class lab
+ * "N af 3 hlutum lokið". Nor is Hraðatilraunin, the bench for the class lab
  * Tilraun 2: it completes nothing, and the menu shows only its best run.
  */
 interface Progress {
@@ -56,41 +56,6 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
-
-const LEVELS: {
-  level: LevelNumber;
-  mode: ActiveLevel;
-  icon: string;
-  title: string;
-  subtitle: string;
-  description: string;
-}[] = [
-  {
-    level: 1,
-    mode: 'level1',
-    icon: '🌡️',
-    title: LEVEL1_TITLE,
-    subtitle: 'Hvað hefur áhrif á hvarfhraða?',
-    description:
-      'Styrkur, hitastig, hvatar, yfirborð — sjáðu hvernig þessir þættir breyta hraðanum.',
-  },
-  {
-    level: 2,
-    mode: 'level2',
-    icon: '📊',
-    title: LEVEL2_TITLE,
-    subtitle: 'Byggja og túlka hraðalögmál',
-    description: 'Notaðu gögn til að finna stig efnahvarfsins og hraðafastann.',
-  },
-  {
-    level: 3,
-    mode: 'level3',
-    icon: '⚙️',
-    title: LEVEL3_TITLE,
-    subtitle: 'Grunnskref og hraðatakmarkandi skref',
-    description: 'Greindu hvarfganga, sameindatölu og milliefni.',
-  },
-];
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
@@ -192,9 +157,9 @@ function App() {
     progress.hradabekkurTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Nærmynd, the levels, the practice beside them, the class lab), why it matters and the
-  // course line, then the way to start over. What a rate is, which used to stand above the
-  // cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
+  // cards (the parts, with Nærmynd and the practice on half-life after the rate laws they rest
+  // on, then the class lab), why it matters and the course line, then the way to start over. What
+  // a rate is, which used to stand above the cards, opens part 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Hvarfhraði" />
@@ -205,8 +170,29 @@ function App() {
           </p>
 
           <div className="space-y-4 phone:space-y-3">
-            {/* Nærmynd: half-life, particle by particle. Not a level and never marked done;
-                nothing in it is graded. */}
+            <MenuCard
+              tone={1}
+              icon="🌡️"
+              data-level-card="1"
+              onClick={() => setActiveLevel('level1')}
+              title={LEVEL1_TITLE}
+              subtitle="Styrkur, hitastig, hvatar og yfirborð"
+              description="Sjáðu hvernig hver þáttur breytir hraðanum."
+              result={levelResult(1)}
+            />
+
+            <MenuCard
+              tone={2}
+              icon="📊"
+              data-level-card="2"
+              onClick={() => setActiveLevel('level2')}
+              title={LEVEL2_TITLE}
+              description="Notaðu gögn til að finna stig efnahvarfsins og hraðafastann."
+              result={levelResult(2)}
+            />
+
+            {/* Nærmynd: half-life, particle by particle, before the practice that works it out.
+                Never marked done; nothing in it is graded. */}
             <MenuCard
               tone="naermynd"
               data-level-card="naermynd"
@@ -214,20 +200,6 @@ function App() {
               title="Nærmynd"
               description="Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs hvarf klárast."
             />
-
-            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
-              <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                subtitle={subtitle}
-                description={description}
-                result={levelResult(level)}
-              />
-            ))}
 
             {/* Not a level: integrated rate laws and the Arrhenius equation, with its own ten
                 questions. Its best count shows on the card and counts toward nothing else. */}
@@ -243,6 +215,17 @@ function App() {
                   ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
                   : null
               }
+            />
+
+            <MenuCard
+              tone={3}
+              icon="⚙️"
+              data-level-card="3"
+              onClick={() => setActiveLevel('level3')}
+              title={LEVEL3_TITLE}
+              subtitle="Grunnskref og hraðatakmarkandi skref"
+              description="Greindu hvarfganga, sameindatölu og milliefni."
+              result={levelResult(3)}
             />
 
             {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
@@ -302,7 +285,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

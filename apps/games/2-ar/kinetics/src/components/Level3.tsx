@@ -19,7 +19,7 @@ import { challenges } from '../data/level3-questions';
 import { keepFormulasWhole } from '../utils/keep-formulas-whole';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL3_TITLE = 'Stig 3: Hvarfgangur';
+export const LEVEL3_TITLE = '3. Hvarfgangur';
 
 interface Level3Props {
   /** Called once, when the result opens, with the run's count. A hint never changes it. */

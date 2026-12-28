@@ -3,15 +3,16 @@
 Fifth of the eight Year 2 games, between Rafeindabygging and Lewis-formúlur, in the order the
 course teaches them (`App.tsx`, the `Námsleiðin` line; PR 216). The game teaches oxidation numbers, how to tell what is oxidised and reduced in a reaction
 and which species is the oxidising or reducing agent, and how to balance a redox equation by the
-half-reaction method. Its Stig 3 is one of the platform's gold-standard levels (`CLAUDE.md`): the
+half-reaction method. Its part 3 is one of the platform's gold-standard levels (`CLAUDE.md`): the
 half-reactions are scaffolded one step at a time.
 
 ## Structure
 
 The game follows `docs/game-ux-standard.md` since 2026-12-22: a menu of cards, section screens that
-open with a `SectionBar`, and the shared result screen. Three levels, none gated (Siggi's ruling,
-2026-08-29), a Nærmynd card above them, the practice Kerspenna below and the class lab
-Málmatilraunin last. The menu names the levels from each level file's `LEVELn_TITLE`.
+open with a `SectionBar`, and the shared result screen. Six cards, none gated (Siggi's ruling,
+2026-08-29): Nærmynd, three numbered parts, the class lab Málmatilraunin, and Kerspenna last, since
+it is an Ítarefni (the order is Siggi's, 2026-12-28). The menu names the parts from each file's
+`LEVELn_TITLE`.
 
 **Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are
 removed from the nine games that had them). `LanguageSwitcher`, `useGameI18n` and `src/i18n.ts`
@@ -19,36 +20,36 @@ are gone; the text the game read through `t()` stands in `App.tsx`, `Level1.tsx`
 as the `is` block had it, not as the shorter fallbacks beside the calls (`Frumefni hafa
 oxunartölu 0`, where the fallback said `Frumefni = 0`). A student who once chose English or
 Polish still has `kvenno-language` saved; nothing reads it here, and `icelandic-only.test.tsx`
-holds the menu and Stig 1 to Icelandic with each value in it. The game is in `STRIPPED` in
+holds the menu and part 1 to Icelandic with each value in it. The game is in `STRIPPED` in
 `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts`.
 
-| Card                          | What it asks                                                                                          |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `Nærmynd`                     | Five steps of zinc in copper(II) sulfate. Nothing graded.                                             |
-| `Stig 1: Oxunartölur`         | Two teaching pages, then the oxidation number of one element in 10 formulas, NaCl to Cr₂O₇²⁻          |
-| `Stig 2: Greina redox-hvörf`  | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
-| `Stig 3: Stilla redox-jöfnur` | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
-| `Kerspenna` (`Æfing`)         | Three teaching pages, then ten items on cell potentials, ΔG° and half-reactions in acid               |
-| `Málmatilraunin` (`Tilraun`)  | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
+| Card                         | What it asks                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Nærmynd`                    | Five steps of zinc in copper(II) sulfate. Nothing graded.                                             |
+| `1. Oxunartölur`             | Two teaching pages, then the oxidation number of one element in 10 formulas, NaCl to Cr₂O₇²⁻          |
+| `2. Greina redox-hvörf`      | A teaching page, then 8 reactions × 4 two-option questions (oxast, afoxast, oxarinn, afoxarinn) = 32  |
+| `3. Stilla redox-jöfnur`     | A teaching page, then 6 problems × 4 steps = 24: both species, each half's electrons, the multipliers |
+| `Málmatilraunin` (`Tilraun`) | The class lab Tilraun 3 at a bench: a salt solution made up, then metals in salts and in saltsýra     |
+| `Kerspenna` (`Ítarefni`)     | Three teaching pages, then ten items on cell potentials, ΔG° and half-reactions in acid               |
 
 Every practice runs on `usePracticeRun` and `PracticeActions`, ends on `ResultScreen`, and records
 its best count as the result opens. What a verdict says under `Rangt` is worked out from the answer
 given, in `utils/slips.ts`; `slips.test.ts` holds every such sentence to be true and not the
 answer.
 
-- **Stig 1** reads a `type="number"` field through `parseWholeNumber` (`utils/answers.ts`), which
+- **Part 1** reads a `type="number"` field through `parseWholeNumber` (`utils/answers.ts`), which
   accepts a whole number, signed or not, and rejects `-1.5` (a `parseInt` used to round it to -1).
   A wrong first try gets `Reyna aftur` and `Næsta`, and the verdict shows the sum the answer makes
   beside the sum it has to make (`sumSlip`): `Með Cl = +99 er summan (+1) + (+99) = +100, en hún á
 að vera 0.` The number stays in the field. A right second try counts; a second wrong one prints
   `Rétt svar: −1` and the sum. Each problem's `terms` and `charge` are data
   (`data/oxidation-numbers.ts`), and a test derives every stored answer from them.
-- **Stig 2** shuffles the two options per question and grades by the option's text. An option is
+- **Part 2** shuffles the two options per question and grades by the option's text. An option is
   picked and then checked with `Athuga`. With two options there is no second try: a wrong pick
   prints `Rétt svar: …` and the reason at once. The reason for one question never says the next
   question's answer (`reactionReason`). Under the questions stand the four words
   the level asks about (`Lykilhugtök`) and nothing else since 2026-12-26.
-- **Stig 3** is one counted run of 24 steps, each with one second try. Its identify step is two
+- **Part 3** is one counted run of 24 steps, each with one second try. Its identify step is two
   `type="text"` fields read by `matchesSpecies`, which accepts the species as printed (`Cu²⁺`), as
   a phone types it (`Cu2+`) or as the bare symbol, and rejects another charge or the product. The
   electron counts and multipliers are `type="number"` with `inputMode="numeric"`, read by
@@ -58,35 +59,35 @@ að vera 0.` The number stays in the field. A right second try counts; a second 
   electrons each half then moves (`multiplierSlip`). The balanced equation comes under the last
   verdict of step 4, right or wrong, where it used to be a fifth screen.
 - **Problem order is fixed in all three levels, deliberately** (exam-style stability; `CLAUDE.md`,
-  "Remaining deferred"). Only Stig 2's option order is shuffled, and Kerspenna's four-option items.
+  "Remaining deferred"). Only part 2's option order is shuffled, and Kerspenna's four-option items.
 - No running score anywhere (mobile-pass decision 1 (b)); a hint never changes a count (decision
   2 (b)), except a hint that states the answer (below). The menu shows `N af M rétt` per level and
   for Kerspenna, the best run, or `Lokið` for a level finished under the old points format.
   Progress is kept under the localStorage key `redox-reactions-progress`. There is no closing
-  screen: the menu, with `3 af 3 stigum lokið` and its reset, is where a finished game ends.
+  screen: the menu, with `3 af 3 hlutum lokið` and its reset, is where a finished game ends.
 
 ## What matters before touching it
 
-**Kerspenna is an extra, Stig 3 is not** (Siggi, 2026-12-23). EFNA2EH05 gives oxidation and
+**Kerspenna is an extra, part 3 is not** (Siggi, 2026-12-23). EFNA2EH05 gives oxidation and
 reduction one week, and the class's handout leaves cells and cell potentials for later, so the
 Kerspenna card carries the shared mark `Ítarefni` (`extra` on `MenuCard`). It stays and counts as
-before. Stig 3 carries no mark: the handout's exercise 5 asks for the half-reactions of a redox
-reaction and the balanced whole, which is what Stig 3 asks. Balancing with H₂O and H⁺ in acid
+before. Part 3 carries no mark: the handout's exercise 5 asks for the half-reactions of a redox
+reaction and the balanced whole, which is what part 3 asks. Balancing with H₂O and H⁺ in acid
 stays inside Kerspenna. `extras-marked.test.tsx` holds the mark to that one card.
 
 **Nothing on screen answers a question before it is asked.**
 
-- **Stig 2's diagram labelled the answer** (`↑ OXAST` on the species before the first question). The
+- **Part 2's diagram labelled the answer** (`↑ OXAST` on the species before the first question). The
   two halves are coloured and named only with the second answer, and no electron crosses before that,
   since its direction is the verdict too. `level2-verdict.test.tsx` and `right-count.test.tsx`.
-- **Stig 2's option order:** the oxidised species came first in six of eight reactions, so the left
+- **Part 2's option order:** the oxidised species came first in six of eight reactions, so the left
   button answered `Hvað oxast?` three times in four. `level2-verdict.test.tsx`.
-- **Stig 3's placeholder** is `t.d. Na`, which is not the answer to any problem.
+- **Part 3's placeholder** is `t.d. Na`, which is not the answer to any problem.
   `level3-play.test.tsx`.
 
-**Stig 3 can be answered from a phone keyboard.** The identify step once wanted the species in the
+**Part 3 can be answered from a phone keyboard.** The identify step once wanted the species in the
 form the grader expected; `matchesSpecies` now reads superscripts, subscripts, a caret, a
-typographic minus and stray spaces. `answers.test.ts` checks every Stig 3 species in all forms, and
+typographic minus and stray spaces. `answers.test.ts` checks every part 3 species in all forms, and
 `level3-play.test.tsx` plays all six problems through the real buttons, including in plain ASCII,
 and marks `2,5` electrons wrong where the answer is 2.
 
@@ -114,14 +115,14 @@ and marks `2,5` electrons wrong where the answer is 2.
   oxygen, hydrogen and charge here.
 - **`redox-hvarf` is acceptable beside `oxunar-afoxunarhvarf`, always hyphenated** (decision 83,
   2026-10-01); a `governed-terms.test.ts` row bans the solid and open forms.
-- **One name per level everywhere** (decision 84, 2026-10-23): `Stig 2: Greina redox-hvörf` and
-  `Stig 3: Stilla redox-jöfnur` on the menu card, the level's bar and its result.
+- **One name per level everywhere** (decision 84, 2026-10-23): `2. Greina redox-hvörf` and
+  `3. Stilla redox-jöfnur` on the menu card, the level's bar and its result.
   `icelandic-text.test.ts`.
-- **Stig 1 asks `í þessu efnasambandi?`, and `í þessari jón?` for Cr₂O₇²⁻** (decision 85), not
+- **Part 1 asks `í þessu efnasambandi?`, and `í þessari jón?` for Cr₂O₇²⁻** (decision 85), not
   `sameind` of all ten. The ion is read off the charge suffix in its id.
   `level1-question-noun.test.tsx`.
-- **Decisions 86 and 87:** Stig 3's teaching page says `minnsta sameiginlega margfeldi` where an
-  English acronym and a non-word stood, and Stig 1's related-concept chip is `Rafeindaflutningur`,
+- **Decisions 86 and 87:** part 3's teaching page says `minnsta sameiginlega margfeldi` where an
+  English acronym and a non-word stood, and part 1's related-concept chip is `Rafeindaflutningur`,
   replacing a non-word. `icelandic-text.test.ts` holds both among the 27 forms it bans, most from the
   2026-09-23 pass (`hálfhvarf`, `rafeindaflutningur`, `Bæði hálfhvörfin`, `Ímynduð hleðsla`, …),
   and checks the header title matches the tab and the hub card, since `gameTitle` comes from
@@ -129,16 +130,16 @@ and marks `2,5` electrons wrong where the answer is 2.
 - **Flattened Icelandic in `t()` fallbacks (fixed 2026-09-22).** Five fallbacks had lost their
   accents, and the game shipped one button label both with and without them.
   `packages/shared/i18n/__tests__/no-flattened-icelandic.test.ts` now covers game source.
-- **The dichromate ion stays** (Stig 1's last item, the oxidation number of Cr in Cr₂O₇²⁻). Siggi
+- **The dichromate ion stays** (part 1's last item, the oxidation number of Cr in Cr₂O₇²⁻). Siggi
   removed K₂Cr₂O₇ from `1-ar/lausnir` on 2026-08-26 because a student was told to weigh it out;
   here it is a paper exercise, and was kept deliberately.
 
 **Counts and focus.** `playthrough.tsx` plays any section through its real buttons with a pick per
 item: right, wrong, right on the second try, or wrong twice. `second-try.test.tsx` holds what each
 of those shows and counts in all four practices. `right-count.test.tsx` plays each level with some
-answers wrong and every hint open and checks the count, Stig 3's four steps per problem included.
+answers wrong and every hint open and checks the count, part 3's four steps per problem included.
 `app-complete.test.tsx` holds the menu after each section: the best count on its card, the three
-levels counted in `N af 3 stigum lokið`, the reset asked twice, and no closing screen.
+levels counted in `N af 3 hlutum lokið`, the reset asked twice, and no closing screen.
 `focus-and-guard.test.tsx` holds focus moving to the verdict after an answer, back to the field on
 `Reyna aftur`, on to the new question on `Næsta`, and every button that appears with the verdict
 ignoring a press within 400 ms (`useArmedAfter`).
@@ -147,26 +148,26 @@ ignoring a press within 400 ms (`useArmedAfter`).
 
 ```
 src/App.tsx                              menu of cards, level routing, progress, reset
-src/components/Level1.tsx                Stig 1: two teaching pages and the practice
-src/components/Level2.tsx                Stig 2: teaching page and the practice
-src/components/Level3.tsx                Stig 3: teaching page and the four-step balancer
+src/components/Level1.tsx                part 1: two teaching pages and the practice
+src/components/Level2.tsx                part 2: teaching page and the practice
+src/components/Level3.tsx                part 3: teaching page and the four-step balancer
 src/components/KerspennaScreen.tsx       Kerspenna: its pages, and the practice
 src/components/KerspennaPages.tsx        the three teaching pages, Kanna on the second
 src/components/NaermyndScreen.tsx        Nærmynd: the five-step particle view
 src/components/OpeningPicture.tsx        the two glasses on Nærmynd's opening card
-src/components/OxidationStateDisplay.tsx Stig 2's oxidation numbers and the electrons crossing
+src/components/OxidationStateDisplay.tsx part 2's oxidation numbers and the electrons crossing
 src/components/ElectrochemicalCell.tsx   the galvanic cell on Kerspenna's first page
 src/components/HalfBox.tsx               the box of one half: oxun orange, afoxun blue
 src/data/colors.ts                       the two halves', metals', ions' and solutions' colours
-src/data/oxidation-numbers.ts            Stig 1's rules and 10 problems, each with its terms and charge
-src/data/redox-reactions.ts              Stig 2's 8 reactions and its four question types
-src/data/half-reactions.ts               Stig 3's 6 problems, multipliers and the free hints
+src/data/oxidation-numbers.ts            part 1's rules and 10 problems, each with its terms and charge
+src/data/redox-reactions.ts              part 2's 8 reactions and its four question types
+src/data/half-reactions.ts               part 3's 6 problems, multipliers and the free hints
 src/data/kerspenna.ts, naermynd-steps.tsx  Kerspenna's ten items; Nærmynd's five scenes
 src/engine/kerspenna.ts, naermynd.ts     every number those two show
 src/utils/slips.ts                       what a verdict says under Rangt, from the answer given
 src/utils/volts.ts                       a potential as it is printed, with its sign
 src/utils/answers.ts                     normalizeSpecies, matchesSpecies, parseWholeNumber
-src/utils/step-answer.ts                 the answer to one step of Stig 3, in words
+src/utils/step-answer.ts                 the answer to one step of part 3, in words
 src/utils/redox-balancing.ts             gcd, lcm, calculateMultipliers; imported only by its test
 src/__tests__/                           playthrough.tsx and next-guard-clock.ts are helpers;
                                          second-try, slips, right-count, app-complete,
@@ -197,7 +198,7 @@ game adds:
 
 ## Nærmynd (2026-11-15)
 
-The amber card above the levels opens a particle view of Stig 3's first problem, zinc in
+The amber card above the levels opens a particle view of part 3's first problem, zinc in
 copper(II) sulfate, built on the template in `docs/particle-view-template.md`. Nothing in it is
 graded or stored. Its frame is the standard's since 2026-12-22: the bar `Nærmynd` with the step as
 its position, the heading `Sink í koparsúlfatlausn` under it, grey step chips, a grey `Fyrra skref`
@@ -223,7 +224,7 @@ amounts sit left and the step's text and buttons right.
   in, and the same glass, grey under a question mark, that opens on the outcome.
 - The book's word for the cell potential is `staðalkerspenna`, E°ker (ch17/m68823), and the
   view uses it.
-- Stig 2 said `oxunarefni`/`afoxunarefni` until 2026-11-15. The book's defining module
+- Part 2 said `oxunarefni`/`afoxunarefni` until 2026-11-15. The book's defining module
   (ch04/m68710) marks `oxari` and `afoxari` as its terms, and its prose uses them about 90 to 26,
   so by Siggi's ruling that day (book over game) the level now says `Hvað er oxarinn?`. Both are
   masculine, where `-efni` was neuter. `ordabok.md` carries both and `governed-terms.test.ts`
@@ -248,7 +249,7 @@ amounts sit left and the step's text and buttons right.
 
 ## Kerspenna (2026-11-15)
 
-The `Æfing` card under the levels opens cell potentials and half-reactions in acid (year-2 audit,
+The last card, an `Æfing` marked `Ítarefni`, opens cell potentials and half-reactions in acid (year-2 audit,
 Phase 3; book ch. 17, m68821, m68823, m68824). It is not a level: it does not count toward the
 three, and its card keeps its best count since 2026-12-22. It opens on three pages
 (`KerspennaPages.tsx`): what a galvanic cell is, with the cell to play; E°ker = E°katóða − E°anóða
@@ -275,7 +276,7 @@ to the page the question rests on, the second or the third.
 
 ## Málmatilraunin (2026-12-23)
 
-The `Tilraun` card, last on the menu, is the class lab _Tilraun 3: Oxunar-afoxunarhvörf og
+The `Tilraun` card, after part 3, is the class lab _Tilraun 3: Oxunar-afoxunarhvörf og
 spennuröð málma_ (EFNA2EH05, March) as a bench (`components/Malmabekkur.tsx`, on the shared
 `LabBench`). It is for practising before the lab, with the worksheet's salts, tools and lines. It
 is not a level: it is never marked done, and its card keeps the best run
@@ -332,20 +333,20 @@ prediction has been shown.
   with the book's word in its edit plan. The galvanic cell is the book's `galvaníker` since the same
   day.
 
-**Fixed 2026-11-15** (Siggi extended `docs/REVIEW-QUEUE.md` C3 to Stig 1 and Stig 3, year-2
+**Fixed 2026-11-15** (Siggi extended `docs/REVIEW-QUEUE.md` C3 to parts 1 and 3, year-2
 audit). A right answer given with a hint open that states it is not counted, and the feedback
-says `Vísbendingin gaf svarið, svo svarið telst ekki með.` In Stig 1 that is the three hints that
-end `S þarf að vera +6`, `Mn … +7` and `N … +5` (`hintStatesAnswer`). In Stig 3 it is the step's
+says `Vísbendingin gaf svarið, svo svarið telst ekki með.` In part 1 that is the three hints that
+end `S þarf að vera +6`, `Mn … +7` and `N … +5` (`hintStatesAnswer`). In part 3 it is the step's
 answer behind the free hint (below). Other hints change nothing. `right-count.test.tsx` plays each
 level with and without the hints. With the second try (2026-12-22) the rule is the same on either
 try, and the hint closes at each new step.
 
 **The button says so before it opens (2026-12-24)** (Siggi, decision card "Make all eleven").
 Where the hint states the answer its button reads `Sýna svarið` with `(svarið telst þá ekki
-með)` under it (the shared `HintButton` with `costs`). That is three of Stig 1's ten problems, by
-the same `hintStatesAnswer` that decides the count, and every step of Stig 3.
+með)` under it (the shared `HintButton` with `costs`). That is three of part 1's ten problems, by
+the same `hintStatesAnswer` that decides the count, and every step of part 3.
 
-**Every step of Stig 3 has a free hint first (2026-12-25)** (Siggi, decision card "Make all ten";
+**Every step of part 3 has a free hint first (2026-12-25)** (Siggi, decision card "Make all ten";
 PR #319). `METHOD_HINTS` in `data/half-reactions.ts` has one sentence for each of the four kinds of
 step: what to compare, never a number from the problem. `Vísbending` opens it and costs nothing,
 and the button then becomes `Sýna svarið`. That stands where the free one stood, so it ignores a
@@ -370,15 +371,15 @@ table in `packages/shared/data/electrode-potentials.ts` (appendix m68870), to tw
 Every screen was read as a student meets it (`docs/game-ux-standard.md`, "Five questions for every
 screen"). What changed here:
 
-- **Oxun is orange and afoxun blue in every box** (`HALF_STYLE`, `HalfBox`). Stig 2 had oxun blue in one
+- **Oxun is orange and afoxun blue in every box** (`HALF_STYLE`, `HalfBox`). Part 2 had oxun blue in one
   box and red in the panel under it, and red and green are a verdict's.
 - **The six rules are in words** (`data/oxidation-numbers.ts`), each with an example, and the menu and
-  Stig 1 show the same short form. Shorthand such as `ox# ↑` is gone.
-- **Stig 2's two panels moved to Kerspenna.** The cell and the balancer of half-reactions in acid stood
+  part 1 show the same short form. Shorthand such as `ox# ↑` is gone.
+- **Part 2's two panels moved to Kerspenna.** The cell and the balancer of half-reactions in acid stood
   under questions that use neither, and Kerspenna, which asks about both, had no picture of a cell.
   The balancer told the student to write a half-reaction and had nowhere to write; it is now a worked
   example. Siggi chose this on 2026-12-26 ("Yes, in all three").
-- **Stig 3's fields stand over their buttons on a laptop** (`Level3.tsx`): the fields were in one column
+- **Part 3's fields stand over their buttons on a laptop** (`Level3.tsx`): the fields were in one column
   and `Athuga` alone at the top of the other.
 - **Kerspenna's first item is nickel and copper.** Zinc and copper is the cell on the first page.
 
@@ -387,7 +388,7 @@ screen"). What changed here:
 Not recorded anywhere else; found while writing this file.
 
 - **`utils/redox-balancing.ts` is dead.** Nothing outside `__tests__/redox-balancing.test.ts`
-  imports it; Stig 3 compares against the multipliers stored in `data/half-reactions.ts`.
+  imports it; part 3 compares against the multipliers stored in `data/half-reactions.ts`.
 - **The translation keys no component read went with `i18n.ts`** (2026-12-24): `game.*`,
   `intro.mnemonic`, `concepts.halfReaction`, `concepts.electronTransfer` and every level's
   `description` and `details`. Nothing on screen came from them.

@@ -45,7 +45,7 @@ function readNumber(text: string): number {
 }
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL1_TITLE = 'Stig 1: Oxunartölur';
+export const LEVEL1_TITLE = '1. Oxunartölur';
 
 export function Level1({ onComplete, onBack }: Level1Props) {
   const title = LEVEL1_TITLE;

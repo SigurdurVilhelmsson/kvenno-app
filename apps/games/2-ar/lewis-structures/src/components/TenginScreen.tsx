@@ -21,7 +21,7 @@ interface Props {
 }
 
 /**
- * Kanna: what measurements say about bonds, met as three predictions before Stig 3 explains
+ * Kanna: what measurements say about bonds, met as three predictions before part 3 explains
  * vok. A bond of more electron pairs is shorter and stronger; the carbonate ion's three bonds
  * are alike, which no one Lewis formula shows. Nothing is counted
  * (`docs/game-ux-standard.md`).

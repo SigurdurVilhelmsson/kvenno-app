@@ -1,6 +1,6 @@
 import type { RegionShapeId } from '../utils/regions';
 
-export interface Stig1Option {
+export interface Part1Option {
   id: string;
   text: string;
   correct: boolean;
@@ -11,7 +11,7 @@ export interface Stig1Option {
   explanation: string;
 }
 
-export interface Stig1Question {
+export interface Part1Question {
   id: number;
   question: string;
   /**
@@ -19,7 +19,7 @@ export interface Stig1Question {
    * is settled. A question comparing two molecules shows both shapes from the start.
    */
   picture: { formula: string; shapeId: RegionShapeId } | 'angles';
-  options: readonly Stig1Option[];
+  options: readonly Part1Option[];
   hint: string;
   /**
    * The slip the question looks for and what is right instead, told with the answer after the
@@ -33,7 +33,7 @@ const COUNT =
 const NAMES =
   'að leita að fjölda svæðanna í nafninu. Formin heita eftir flötum sínum. Svæðin vísa út í hornin: fjögur á ferflötungi, fimm á þríhyrndum tvípýramída og sex á áttflötungi.';
 
-export const STIG1_QUESTIONS: readonly Stig1Question[] = [
+export const PART1_QUESTIONS: readonly Part1Question[] = [
   {
     id: 1,
     question: 'Hvaða lögun hefur CO₂ (koldíoxíð)?',

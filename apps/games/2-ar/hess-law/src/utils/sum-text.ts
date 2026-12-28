@@ -1,7 +1,7 @@
 import { formatCoefficient, formatTerms, type SumMismatch, type Term } from './equation-math';
 
 /**
- * What Stig 2 says under a wrong verdict: the first thing in the summed equation that is
+ * What part 2 says under a wrong verdict: the first thing in the summed equation that is
  * not as the target has it. It points at the sum, which is printed under it, and never
  * says which card to turn or scale.
  */

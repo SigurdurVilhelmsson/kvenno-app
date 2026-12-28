@@ -13,7 +13,7 @@ import { printedAngles } from './play';
  * the student is asked for.
  */
 
-/** The bent molecule of Stig 2 is water, which has two lone pairs. */
+/** The bent molecule of part 2 is water, which has two lone pairs. */
 const pictureOf = (id: string) => (id === 'bent' ? 'bent-4' : id) as RegionShapeId;
 
 let frame: ((now: number) => void) | null = null;

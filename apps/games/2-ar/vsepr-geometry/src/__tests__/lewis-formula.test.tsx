@@ -5,11 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LewisFormula } from '../components/LewisFormula';
 import { lewisLabel, lewisOf } from '../data/lewis';
 import { VALENCE_ELECTRONS } from '../data/molecules';
-import { STIG1_QUESTIONS } from '../data/stig1';
+import { PART1_QUESTIONS } from '../data/part1';
 import { POOL } from './play';
 
 /**
- * The Lewis formula a student counts from. Stig 2 drew it in typewriter text, where three of the
+ * The Lewis formula a student counts from. Part 2 drew it in typewriter text, where three of the
  * ten joined a lone pair to the atom with a stroke, so counting strokes gave the wrong number of
  * bonds, and none showed the outer atoms' own pairs. Here every electron is drawn, so the drawing
  * can be checked against the valence electrons of its atoms.
@@ -35,7 +35,7 @@ function drawn(formula: string) {
 const FORMULAS = [
   ...new Set([
     ...POOL.map((m) => m.formula),
-    ...STIG1_QUESTIONS.flatMap(({ picture }) => (picture === 'angles' ? [] : [picture.formula])),
+    ...PART1_QUESTIONS.flatMap(({ picture }) => (picture === 'angles' ? [] : [picture.formula])),
   ]),
 ];
 

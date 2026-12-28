@@ -39,10 +39,14 @@ function open() {
 }
 
 describe('Málmatilraunin on the menu of Oxun og afoxun', () => {
-  it('is the last card, marked as an experiment and named for the class lab', () => {
+  it('stands after the parts, before the Ítarefni, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];
-    expect(cards[cards.length - 1]).toBe(card(container));
+    expect(cards.map((el) => el.getAttribute('data-level-card')).slice(-3)).toEqual([
+      '3',
+      'malmabekkur',
+      'kerspenna',
+    ]);
     expect(card(container).textContent).toContain('Tilraun');
     expect(card(container).textContent).toContain(MALMABEKKUR_TITLE);
     expect(card(container).textContent).toContain(
@@ -53,14 +57,14 @@ describe('Málmatilraunin on the menu of Oxun og afoxun', () => {
   it('shows no result before a run and the best run after one', () => {
     const first = render(<App />);
     expect(card(first.container).textContent).not.toMatch(/af \d+ rétt/);
-    expect(first.container.textContent).not.toContain('stigum lokið');
+    expect(first.container.textContent).not.toContain('hlutum lokið');
     cleanup();
 
     localStorage.setItem(KEY, JSON.stringify({ malmabekkurCorrect: 9, malmabekkurTotal: TOTAL }));
     const second = render(<App />);
     expect(card(second.container).textContent).toContain(`9 af ${TOTAL} rétt`);
     // The bench is no level: the count of levels does not move, and the way to start over is there.
-    expect(second.container.textContent).toContain('0 af 3 stigum lokið');
+    expect(second.container.textContent).toContain('0 af 3 hlutum lokið');
   });
 
   it('opens under its own bar, with no game header and no link out', () => {

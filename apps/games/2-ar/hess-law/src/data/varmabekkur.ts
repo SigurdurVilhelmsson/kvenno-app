@@ -16,7 +16,7 @@
  */
 import { printDecimal, molarMassOf, parseStudentNumber } from '@shared/utils';
 
-import { fig3 } from './varmi';
+import { fig3 } from './heat-problem';
 
 /**
  * The worksheet's specific heats, J/(g·°C). The game's own problems use the

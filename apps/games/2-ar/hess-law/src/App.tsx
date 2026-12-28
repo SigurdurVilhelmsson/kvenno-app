@@ -16,14 +16,23 @@ import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
+import { TENGJAORKA_TITLE, Tengjaorka } from './components/Tengjaorka';
 import { TVAER_LEIDIR_TITLE, TvaerLeidir } from './components/TvaerLeidir';
 import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
-import { VARMI_TITLE, VarmiScreen } from './components/VarmiScreen';
+import { VARMAMAELINGAR_TITLE, Varmamaelingar } from './components/Varmamaelingar';
 import { puzzleFromAddress } from './utils/puzzle-address';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
-  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'varmi' | 'varmabekkur' | 'tvaerleidir';
+  | 'menu'
+  | 'kanna'
+  | 'varmamaelingar'
+  | 'level1'
+  | 'level2'
+  | 'level3'
+  | 'tengjaorka'
+  | 'varmabekkur'
+  | 'tvaerleidir';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -44,11 +53,20 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
-  /** Kanna, the predictions in front of Stig 1. It cannot end wrong and completes nothing. */
+  /** Kanna, the predictions in front of part 1. It cannot end wrong and completes nothing. */
   kannaCompleted?: boolean;
   /**
-   * Varmamælingar og tengjaorka, the practice beside the levels. Its best count shows on
-   * its card since 2026-12-23. It is not a level, so it is not part of "N af 3 stigum lokið".
+   * Varmamælingar and Tengjaorka, the two practices beside the parts. Each card shows its best
+   * count, and neither is part of "N af 3 hlutum lokið".
+   */
+  varmamaelingarCorrect?: number;
+  varmamaelingarTotal?: number;
+  tengjaorkaCorrect?: number;
+  tengjaorkaTotal?: number;
+  /**
+   * The best count of the one practice those two were until 2026-12-28, over ten problems.
+   * It says nothing of either half, so it is only read: both cards then say `Lokið` until the
+   * new practice is played.
    */
   varmiCorrect?: number;
   varmiTotal?: number;
@@ -65,43 +83,6 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
-
-const LEVELS: {
-  level: LevelNumber;
-  mode: ActiveLevel;
-  icon: string;
-  title: string;
-  subtitle: string;
-  description: string;
-}[] = [
-  {
-    level: 1,
-    mode: 'level1',
-    icon: '↕️',
-    title: LEVEL1_TITLE,
-    subtitle: 'Formerki ΔH og reglurnar tvær',
-    description:
-      'Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð, og hvers vegna leiðin skiptir ekki máli.',
-  },
-  {
-    level: 2,
-    mode: 'level2',
-    icon: '🧩',
-    title: LEVEL2_TITLE,
-    subtitle: 'Jöfnur lagðar saman',
-    description:
-      'Veldu jöfnur, snúðu þeim við eða margfaldaðu þær og leggðu saman, þangað til markmiðsjafnan er komin. Tvær þrautir í viðbót fylgja sem ítarefni.',
-  },
-  {
-    level: 3,
-    mode: 'level3',
-    icon: '📐',
-    title: LEVEL3_TITLE,
-    subtitle: 'ΔH reiknað úr myndunarvermi',
-    description:
-      'Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf, eða öfugt.',
-  },
-];
 
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
@@ -143,7 +124,7 @@ function App() {
 
   /**
    * A level's result is recorded when its result screen opens; the best run is kept, among
-   * runs over the same number of puzzles (Stig 2 counted eight until its two Ítarefni puzzles
+   * runs over the same number of puzzles (part 2 counted eight until its two Ítarefni puzzles
    * left the count, so a run saved then is replaced by the next one, not mixed with it). Levels
    * are not gated (ruling 2026-08-29), so they can be finished in any order, and a finished
    * level leads back to the menu from its own result screen. There is no screen for having
@@ -170,15 +151,35 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  /** A practice beside the parts: its best count, or `Lokið` from the practice it was cut from. */
+  const practiceResult = (practice: 'varmamaelingar' | 'tengjaorka'): string | null => {
+    const total = progress[`${practice}Total`];
+    if (total !== undefined) return resultLabel(progress[`${practice}Correct`] ?? 0, total);
+    return progress.varmiTotal !== undefined ? resultLabel() : null;
+  };
+
   // Every section screen opens with its own SectionBar and carries no game header.
-  if (activeLevel === 'varmi') {
+  if (activeLevel === 'varmamaelingar') {
     return (
-      <VarmiScreen
+      <Varmamaelingar
         onBack={toMenu}
         onComplete={(correct, total) =>
           updateProgress({
-            varmiCorrect: Math.max(progress.varmiCorrect ?? 0, correct),
-            varmiTotal: total,
+            varmamaelingarCorrect: Math.max(progress.varmamaelingarCorrect ?? 0, correct),
+            varmamaelingarTotal: total,
+          })
+        }
+      />
+    );
+  }
+  if (activeLevel === 'tengjaorka') {
+    return (
+      <Tengjaorka
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            tengjaorkaCorrect: Math.max(progress.tengjaorkaCorrect ?? 0, correct),
+            tengjaorkaTotal: total,
           })
         }
       />
@@ -255,13 +256,15 @@ function App() {
     levelsCompleted > 0 ||
     !!progress.kannaCompleted ||
     progress.varmiTotal !== undefined ||
+    progress.varmamaelingarTotal !== undefined ||
+    progress.tengjaorkaTotal !== undefined ||
     progress.varmabekkurTotal !== undefined ||
     progress.tvaerLeidirTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
-  // the cards (Kanna, the levels, the practice beside them, the two benches), why it matters
+  // the cards (Kanna, the parts with a practice before and after them, the two benches), why it matters
   // and the course line, then the way to start over. What the law says, which used to stand
-  // above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
+  // above the cards, opens part 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lögmál Hess" />
@@ -272,7 +275,7 @@ function App() {
           </p>
 
           <div className="space-y-4 phone:space-y-3">
-            {/* Kanna: system, surroundings and the sign of heat, before Stig 1 starts at ΔH. */}
+            {/* Kanna: system, surroundings and the sign of heat. */}
             <MenuCard
               tone="kanna"
               data-level-card="kanna"
@@ -283,34 +286,56 @@ function App() {
               result={progress.kannaCompleted ? resultLabel() : null}
             />
 
-            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
-              <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={mode}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                subtitle={subtitle}
-                description={description}
-                result={levelResult(level)}
-              />
-            ))}
-
-            {/* Not a level: calorimetry and bond energies, with its own ten problems. Its best
-                count shows on the card and counts toward nothing else. */}
+            {/* How q is measured, before part 1 starts at ΔH: the course's own order. */}
             <MenuCard
               tone="aefing"
               icon="🌡️"
-              data-level-card="varmi"
-              onClick={() => setActiveLevel('varmi')}
-              title={VARMI_TITLE}
-              description="Reiknaðu varma úr hitabreytingu, með og án varmamælis, og mettu ΔH út frá tengjum sem rofna og myndast."
-              result={
-                progress.varmiTotal !== undefined
-                  ? resultLabel(progress.varmiCorrect ?? 0, progress.varmiTotal)
-                  : null
-              }
+              data-level-card="varmamaelingar"
+              onClick={() => setActiveLevel('varmamaelingar')}
+              title={VARMAMAELINGAR_TITLE}
+              description="Reiknaðu varma úr hitabreytingu, með og án varmamælis."
+              result={practiceResult('varmamaelingar')}
+            />
+
+            <MenuCard
+              tone={1}
+              icon="↕️"
+              data-level-card="level1"
+              onClick={() => setActiveLevel('level1')}
+              title={LEVEL1_TITLE}
+              description="Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð, og hvers vegna leiðin skiptir ekki máli."
+              result={levelResult(1)}
+            />
+
+            <MenuCard
+              tone={2}
+              icon="🧩"
+              data-level-card="level2"
+              onClick={() => setActiveLevel('level2')}
+              title={LEVEL2_TITLE}
+              description="Veldu jöfnur, snúðu þeim við eða margfaldaðu þær og leggðu saman, þangað til markmiðsjafnan er komin. Tvær þrautir í viðbót fylgja sem ítarefni."
+              result={levelResult(2)}
+            />
+
+            <MenuCard
+              tone={3}
+              icon="📐"
+              data-level-card="level3"
+              onClick={() => setActiveLevel('level3')}
+              title={LEVEL3_TITLE}
+              description="Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf, eða öfugt."
+              result={levelResult(3)}
+            />
+
+            {/* ΔH a second way, once part 3 has given the value it is measured against. */}
+            <MenuCard
+              tone="aefing"
+              icon="🔗"
+              data-level-card="tengjaorka"
+              onClick={() => setActiveLevel('tengjaorka')}
+              title={TENGJAORKA_TITLE}
+              description="Mettu ΔH út frá tengjunum sem rofna og tengjunum sem myndast."
+              result={practiceResult('tengjaorka')}
             />
 
             {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
@@ -383,7 +408,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

@@ -1,6 +1,6 @@
 import type { RegionShapeId } from '../utils/regions';
 
-/** A shape the teaching page of Stig 1 shows, with a molecule that has it. */
+/** A shape the teaching page of part 1 shows, with a molecule that has it. */
 export interface Shape {
   id: RegionShapeId;
   name: string;

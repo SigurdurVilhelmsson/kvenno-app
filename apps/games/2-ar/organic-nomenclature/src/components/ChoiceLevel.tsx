@@ -1,5 +1,5 @@
 /**
- * A level of teaching pages and choice questions (Stig 1 and Stig 3), as
+ * A level of teaching pages and choice questions (parts 1 and 3), as
  * docs/game-ux-standard.md lays a level out: pages that end `Áfram` and then `Byrja`, one
  * question at a time on the shared practice loop, and the shared result.
  *
@@ -7,7 +7,7 @@
  * wrong with the option chosen and gets one second try; a second wrong try also prints the
  * answer. A right second try counts. Nothing is coloured right or wrong but the verdict.
  *
- * A level may end in items beyond the course (`extras`, Stig 3). They are no part of its
+ * A level may end in items beyond the course (`extras`, part 3). They are no part of its
  * count: the result comes after the taught questions and offers them, they are taught on
  * pages of their own first, each carries the mark at its heading, and they lead back to the
  * same result (Siggi, 2026-12-23).

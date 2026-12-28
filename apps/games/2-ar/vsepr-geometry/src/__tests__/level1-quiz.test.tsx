@@ -2,12 +2,12 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { STIG1_QUESTIONS } from '../data/stig1';
+import { PART1_QUESTIONS } from '../data/part1';
 import { clockPastNextGuard } from './next-guard-clock';
 import { check, options, playChoice, question, retry, startQuiz, verdict } from './play';
 
 /**
- * Stig 1's questions, as a student meets them.
+ * Part 1's questions, as a student meets them.
  *
  * Three questions ask which shape a molecule has, and the picture beside them was
  * labelled with the shape ("Línuleg sameind (CO₂)…"), which is the answer, for anyone
@@ -49,7 +49,7 @@ function start() {
   return level;
 }
 
-describe('Stig 1 questions do not give the answer away', () => {
+describe('Part 1 questions do not give the answer away', () => {
   it("the picture's accessible name does not name the shape", () => {
     const { ui, container } = start();
     for (let q = 0; q < 8; q++) {
@@ -78,7 +78,7 @@ describe('Stig 1 questions do not give the answer away', () => {
 
   it('no wrong option’s reason names the right option', () => {
     // A first wrong try is told this reason and then tries again.
-    for (const challenge of STIG1_QUESTIONS) {
+    for (const challenge of PART1_QUESTIONS) {
       const right = challenge.options.find((o) => o.correct)!;
       for (const option of challenge.options.filter((o) => !o.correct)) {
         expect(option.explanation, challenge.question).not.toContain(right.text);

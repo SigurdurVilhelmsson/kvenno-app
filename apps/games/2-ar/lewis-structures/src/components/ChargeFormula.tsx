@@ -1,5 +1,5 @@
 /**
- * How formal charge is counted, in words: on the page Stig 3 opens on and in the reference card
+ * How formal charge is counted, in words: on the page part 3 opens on and in the reference card
  * under its questions. It stood as FC = V − (L + ½B), four letters from English that no other
  * screen uses (the clarity review, 2026-12-26). The line breaks after the equals sign only.
  */

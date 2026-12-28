@@ -12,7 +12,7 @@ interface MaxwellBoltzmannProps {
   /** Make the graph fill its container width */
   responsive?: boolean;
   /**
-   * The sentence under the picture that says what it shows. Stig 1 holds it back while a
+   * The sentence under the picture that says what it shows. Part 1 holds it back while a
    * question it answers is open (Siggi, 2026-12-24), so it is the caller's to switch off.
    */
   captions?: boolean;
@@ -69,7 +69,7 @@ export const INSET_SPAN = 12;
  * The inset's magnification, as a power of ten.
  *
  * At real scale the curve at Ea stands between a twenty-fifth and 10⁻¹⁶ of the peak's height,
- * so the shading above Ea cannot be seen at any setting of Stig 1's sliders (mobile-pass
+ * so the shading above Ea cannot be seen at any setting of part 1's sliders (mobile-pass
  * decision 80). The inset draws the tail at the main plot's own height scale times 10ᵏ, the
  * largest power of ten that keeps the curve at Ea inside the box. A whole power of ten so the
  * label is a number a student can read, and so that within one power the shading still grows

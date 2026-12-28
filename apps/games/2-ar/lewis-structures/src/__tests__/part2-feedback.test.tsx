@@ -2,13 +2,13 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { advance, check, draw, open, playLevel2, solutionButton, verdictText } from './playthrough';
 import { SOLUTION_COSTS, SOLUTION_WAS_OPEN, challenges } from '../components/Level2';
 import { LewisDrawingCanvas } from '../components/LewisDrawingCanvas';
+import { clockPastNextGuard } from './next-guard-clock';
+import { advance, check, draw, open, playLevel2, solutionButton, verdictText } from './playthrough';
 
 /**
- * Stig 2 after the 2026-09-30 design review, on the shared parts since 2026-12-22.
+ * Part 2 after the 2026-09-30 design review, on the shared parts since 2026-12-22.
  *
  *  - A wrong drawing is answered by the rule it breaks, not by the key. The key
  *    ("… → ætti að vera …") is offered only after a second wrong check, behind
@@ -90,7 +90,7 @@ describe('the drawing board’s feedback', () => {
   });
 });
 
-describe('Stig 2 counts molecules, not points', () => {
+describe('Part 2 counts molecules, not points', () => {
   it('reports every molecule drawn unaided', () => {
     const run = playLevel2();
     expect([run.correct, run.total, run.reports]).toEqual([9, 9, 1]);

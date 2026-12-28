@@ -51,7 +51,7 @@ const EMPTY = {
 };
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL3_TITLE = 'Stig 3: Stilla redox-jöfnur';
+export const LEVEL3_TITLE = '3. Stilla redox-jöfnur';
 
 export function Level3({ onComplete, onBack }: Level3Props) {
   const title = LEVEL3_TITLE;

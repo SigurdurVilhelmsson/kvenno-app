@@ -7,7 +7,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 import { check, pickLevel2, radios, startLevel2, verdictText, type Section } from './playthrough';
 
 /**
- * Stig 2 asks "Hvað oxast?" under a diagram of the reaction. That diagram labelled the answer —
+ * Part 2 asks "Hvað oxast?" under a diagram of the reaction. That diagram labelled the answer —
  * "↑ OXAST" on one species, "↓ AFOXAST" on the other, and "Na oxast: 0 → +1" beneath — before
  * the student had answered. Once that was fixed the labels came in with the first answer, so
  * they printed "Cl afoxast" above the second question, "Hvað afoxast?" — an answer shown before
@@ -51,7 +51,7 @@ function pastSecondAnswer(section: Section) {
   answer(section, 1);
 }
 
-describe('Stig 2 does not print the answer above its question', () => {
+describe('Part 2 does not print the answer above its question', () => {
   it('shows the oxidation numbers but not which species is oxidised or reduced, until the second answer', () => {
     const section = startLevel2();
     const { ui } = section;
@@ -119,7 +119,7 @@ describe('Stig 2 does not print the answer above its question', () => {
   });
 });
 
-describe('Stig 2 answer order', () => {
+describe('Part 2 answer order', () => {
   it('does not always put the species that is oxidised on the left', () => {
     // Six of the eight reactions list the oxidised species first, so "Hvað oxast?" was
     // answered by the left option three times in four.

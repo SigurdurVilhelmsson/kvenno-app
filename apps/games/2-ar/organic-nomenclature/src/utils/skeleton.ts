@@ -7,7 +7,7 @@
  *      numbers, and put their names with those numbers in front of the chain's name.
  *
  * `naming.ts` beside this file names a chain that is already laid out straight, which is
- * how Stig 1 and Stig 2 draw every molecule. Here the chain has to be found: a skeleton is
+ * how parts 1 and 2 draw every molecule. Here the chain has to be found: a skeleton is
  * drawn on a grid with its longest chain turning a corner, and nothing in the data says
  * which carbons are the chain. Every name, every length and every number on screen is
  * worked out from the bonds, so a drawing cannot disagree with its answer, and the name is

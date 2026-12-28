@@ -6,7 +6,7 @@ import App from '../App';
 
 /**
  * A game has a menu, section screens and a result, nothing else (`docs/game-ux-standard.md`).
- * Finishing Stig 3 used to open a closing screen that said "Þú hefur lokið öllum stigum!" and
+ * Finishing part 3 used to open a closing screen that said "Þú hefur lokið öllum stigum!" and
  * listed `Lokið` beside levels never played (found 2026-11-02); it then opened only when the
  * level just finished completed the set. Since the move to the shared design (2026-12-23) it
  * is gone: a section ends on its own result, which leads back to the menu, and the menu's
@@ -28,15 +28,15 @@ const FakeLevel = ({ onComplete, onBack }: LevelProps) => (
   </>
 );
 vi.mock('../components/Level1', () => ({
-  LEVEL1_TITLE: 'Stig 1: Grunnreglur',
+  LEVEL1_TITLE: '1. Forskeyti og viðskeyti',
   Level1: (props: LevelProps) => <FakeLevel {...props} />,
 }));
 vi.mock('../components/Level2', () => ({
-  LEVEL2_TITLE: 'Stig 2: Nefna sameindir',
+  LEVEL2_TITLE: '2. Alkanar, alkenar og alkýnar',
   Level2: (props: LevelProps) => <FakeLevel {...props} />,
 }));
 vi.mock('../components/Level3', () => ({
-  LEVEL3_TITLE: 'Stig 3: Hagnýtar sameindir',
+  LEVEL3_TITLE: '3. Fimm virknihópar',
   Level3: (props: LevelProps) => <FakeLevel {...props} />,
 }));
 vi.mock('../components/StructureFromNameChallenge', () => ({
@@ -74,7 +74,7 @@ afterEach(cleanup);
 describe('finishing a level', () => {
   it('stays on the level, whose result is its last screen', async () => {
     const { container } = render(<App />);
-    await finish(container, 'Stig 3: Hagnýtar sameindir');
+    await finish(container, '3. Fimm virknihópar');
     // Still the level: the result is the level's own, with its own way back.
     expect(container.textContent).toContain('Opna niðurstöðu');
     expect(container.textContent).not.toMatch(DONE_ALL);
@@ -86,18 +86,18 @@ describe('finishing a level', () => {
       JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: false })
     );
     const { container } = render(<App />);
-    await finish(container, 'Stig 3: Hagnýtar sameindir');
+    await finish(container, '3. Fimm virknihópar');
     expect(container.textContent).not.toMatch(DONE_ALL);
 
     clickButton(container, 'Til baka í valmynd');
     await waitFor(() => expect(card(container, 'level3')).toContain('4 af 6 rétt'));
     expect(container.textContent).not.toMatch(DONE_ALL);
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
   });
 
   it('records the count as the result opens, before the way back is pressed', async () => {
     const { container } = render(<App />);
-    await finish(container, 'Stig 1:');
+    await finish(container, '1. Forskeyti og viðskeyti');
     await waitFor(() =>
       expect(saved()).toMatchObject({ level1Completed: true, level1Correct: 4, level1Total: 6 })
     );
@@ -106,12 +106,12 @@ describe('finishing a level', () => {
   it('keeps the best run on the card', async () => {
     const { container } = render(<App />);
     fake.correct = 5;
-    await finish(container, 'Stig 2:');
+    await finish(container, '2. Alkanar, alkenar og alkýnar');
     clickButton(container, 'Til baka í valmynd');
     await waitFor(() => expect(card(container, 'level2')).toContain('5 af 6 rétt'));
 
     fake.correct = 2;
-    await finish(container, 'Stig 2:');
+    await finish(container, '2. Alkanar, alkenar og alkýnar');
     clickButton(container, 'Til baka í valmynd');
     await waitFor(() => expect(card(container, 'level2')).toContain('5 af 6 rétt'));
   });
@@ -125,6 +125,6 @@ describe('Byggja sameindir, a practice beside the levels', () => {
     await waitFor(() => expect(card(container, 'build')).toContain('4 af 6 rétt'));
     expect(card(container, 'level2')).not.toContain('rétt');
     expect(saved()).toMatchObject({ buildCorrect: 4, buildTotal: 6, level2Completed: false });
-    expect(container.textContent).toContain('0 af 3 stigum lokið');
+    expect(container.textContent).toContain('0 af 3 hlutum lokið');
   });
 });

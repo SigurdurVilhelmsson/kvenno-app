@@ -9,7 +9,7 @@ import {
 } from '../utils/lewisDiagnosis';
 
 /**
- * Stig 2's feedback on a wrong drawing names the rule the drawing breaks, not
+ * Part 2's feedback on a wrong drawing names the rule the drawing breaks, not
  * the answer. It used to print the key ("O–H₂: Ekkert → ætti að vera Einfalt"),
  * which a student could copy back for full marks. Every case below checks the
  * message says what is wrong and never how to write the answer.

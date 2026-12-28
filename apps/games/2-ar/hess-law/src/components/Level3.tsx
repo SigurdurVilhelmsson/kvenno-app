@@ -36,7 +36,7 @@ import { formationMethod, formationSlip } from '../utils/slips';
 import { Notation } from './Notation';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL3_TITLE = 'Stig 3: Útreikningar';
+export const LEVEL3_TITLE = '3. ΔH úr myndunarvermi';
 
 interface Level3Props {
   /**

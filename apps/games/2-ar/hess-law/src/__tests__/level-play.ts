@@ -8,8 +8,8 @@ import { PUZZLES, type Puzzle } from '../data/puzzles';
 
 /**
  * Plays the levels by their buttons, for the tests that need a whole run. The answers come
- * from where the level itself gets them: Stig 1's correct option and Stig 2's stored
- * solution in the data files, Stig 3's from its own last verdict. A change to the ΔH°f
+ * from where the level itself gets them: part 1's correct option and part 2's stored
+ * solution in the data files, part 3's from its own last verdict. A change to the ΔH°f
  * values does not break the runs.
  *
  * Every query is scoped to a container the test rendered: the repo runs vitest with
@@ -51,7 +51,7 @@ export function advance(ui: Ui) {
 export const verdictText = (container: HTMLElement) =>
   (container.querySelector('.feedback-panel')?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
-/** The text of challenge `index`'s correct option, and of its wrong ones, in Stig 1. */
+/** The text of challenge `index`'s correct option, and of its wrong ones, in part 1. */
 export function level1Options(index: number) {
   const { options } = CHALLENGES[index];
   return {
@@ -61,14 +61,14 @@ export function level1Options(index: number) {
   };
 }
 
-/** Pick `option` on the Stig 1 challenge on screen and check it. */
+/** Pick `option` on the part 1 challenge on screen and check it. */
 export function answerLevel1(ui: Ui, option: string, withHint = false) {
   if (withHint && ui.queryByRole('button', { name: 'Vísbending' })) openHint(ui);
   fireEvent.click(ui.getByRole('radio', { name: option }));
   check(ui);
 }
 
-/** Answer every Stig 1 challenge from `from` up to (not including) `to` right. */
+/** Answer every part 1 challenge from `from` up to (not including) `to` right. */
 export function passLevel1(ui: Ui, to: number, from = 0) {
   for (let i = from; i < to; i++) {
     answerLevel1(ui, level1Options(i).right);
@@ -107,16 +107,16 @@ export function skipPuzzle(ui: Ui, container: HTMLElement) {
   fireEvent.click(ui.getByRole('button', { name: 'Sleppa' }));
 }
 
-/** The puzzles Stig 2 counts, in order. Its result follows the last of them. */
+/** The puzzles part 2 counts, in order. Its result follows the last of them. */
 export const TAUGHT = PUZZLES.filter((p) => !p.extra);
-/** The Ítarefni puzzles, which Stig 2's result offers and never counts. */
+/** The Ítarefni puzzles, which part 2's result offers and never counts. */
 export const EXTRAS = PUZZLES.filter((p) => p.extra);
 
-/** On Stig 2's result: opens the Ítarefni puzzles at the first. */
+/** On part 2's result: opens the Ítarefni puzzles at the first. */
 export const openExtras = (ui: Ui) =>
   fireEvent.click(ui.getByRole('button', { name: EXTRAS_OPEN }));
 
-/** Solves every taught puzzle of Stig 2, which leaves its result on screen. */
+/** Solves every taught puzzle of part 2, which leaves its result on screen. */
 export function solveTaught(ui: Ui, container: HTMLElement) {
   for (const puzzle of TAUGHT) {
     solvePuzzle(ui, container, puzzle);
@@ -125,7 +125,7 @@ export function solveTaught(ui: Ui, container: HTMLElement) {
 }
 
 /**
- * Every puzzle of Stig 2 in the order a student meets it: the taught ones, the result, then
+ * Every puzzle of part 2 in the order a student meets it: the taught ones, the result, then
  * the Ítarefni ones opened from it. `each` gets a puzzle when its cards are on screen and
  * must leave it solved or skipped; this presses on.
  */
@@ -141,7 +141,7 @@ export function playAll(ui: Ui, each: (puzzle: Puzzle) => void) {
   }
 }
 
-/** Type `value` into the Stig 3 field and check it. */
+/** Type `value` into the part 3 field and check it. */
 export function answerLevel3(ui: Ui, value: string, withHint = false) {
   if (withHint && ui.queryByRole('button', { name: 'Vísbending' })) openHint(ui);
   fireEvent.change(ui.getByRole('textbox'), { target: { value } });
@@ -149,7 +149,7 @@ export function answerLevel3(ui: Ui, value: string, withHint = false) {
 }
 
 /**
- * Answer the Stig 3 challenge on screen wrong twice with `value`; return the answer its
+ * Answer the part 3 challenge on screen wrong twice with `value`; return the answer its
  * last verdict prints, as a student would type it.
  */
 export function readLevel3Answer(ui: Ui, container: HTMLElement, value = '0'): string {

@@ -266,7 +266,7 @@ function KannaSlider({
 
 /**
  * The half-life at the three orders, with the curves beside the sliders. The graph stood under
- * Stig 2's puzzles until 2026-12-26 (Siggi: "Move it"), where nothing had said what a half-life is.
+ * part 2's puzzles until 2026-12-26 (Siggi: "Move it"), where nothing had said what a half-life is.
  */
 function Kanna() {
   const [order, setOrder] = useState<Order>(1);

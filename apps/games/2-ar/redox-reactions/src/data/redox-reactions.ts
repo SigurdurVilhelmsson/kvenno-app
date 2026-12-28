@@ -1,5 +1,5 @@
 /**
- * Stig 2: eight reactions, each asked about four ways (what is oxidised, what is reduced, which
+ * Part 2: eight reactions, each asked about four ways (what is oxidised, what is reduced, which
  * is the oxidising agent, which the reducing agent). The reason under a verdict is worked out
  * from `species` (`utils/slips.ts`), so it cannot disagree with the numbers in the picture.
  */

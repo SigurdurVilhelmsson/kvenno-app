@@ -37,7 +37,7 @@ describe('signed', () => {
   });
 });
 
-describe('Stig 1: the sum of the oxidation numbers', () => {
+describe('Part 1: the sum of the oxidation numbers', () => {
   it('gives every stored answer back from the terms and the charge', () => {
     for (const problem of numbers) {
       expect(
@@ -91,7 +91,7 @@ describe('Stig 1: the sum of the oxidation numbers', () => {
   });
 });
 
-describe('Stig 2: the reason for each question', () => {
+describe('Part 2: the reason for each question', () => {
   it('splits every explanation into what is oxidised and what is reduced', () => {
     for (const reaction of reactions) {
       const { oxidation, reduction } = explanationParts(reaction);
@@ -135,7 +135,7 @@ describe('Stig 2: the reason for each question', () => {
   });
 });
 
-describe('Stig 3: charge and electrons', () => {
+describe('Part 3: charge and electrons', () => {
   it('reads the charge a species is written with', () => {
     expect(chargeOf('Al³⁺')).toBe(3);
     expect(chargeOf('Cu²⁺')).toBe(2);

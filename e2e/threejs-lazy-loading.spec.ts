@@ -63,10 +63,7 @@ test('vsepr-geometry — loads Three.js once a 3D view is opened', async ({ page
   // Reaching a 3D view takes two steps: enter level 1, which opens with its
   // first shape drawn, then turn that drawing into the 3D view, which is what
   // mounts MoleculeViewer3DLazy.
-  await page
-    .getByText(/Stig 1/i)
-    .first()
-    .click();
+  await page.getByRole('button', { name: '1. VSEPR-kenning' }).click();
 
   const toggle3D = page.getByRole('button', { name: 'Lögun í þrívídd' });
   await expect(toggle3D).toBeVisible({ timeout: 15000 });

@@ -90,7 +90,7 @@ export function optionTextOf(button: HTMLElement): string {
 
 /**
  * Matched exactly rather than by substring, because several options are substrings of their
- * siblings: Stig 3 offers both `NO₂` and `NO₂F`.
+ * siblings: part 3 offers both `NO₂` and `NO₂F`.
  */
 export function clickOption(container: HTMLElement, text: string) {
   const button = optionButtons(container).find((b) => optionTextOf(b) === text);

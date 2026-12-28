@@ -439,7 +439,7 @@ export const challenges: Challenge[] = [
 ];
 
 /** The section's name: on its menu card and in its bar. */
-export const LEVEL3_TITLE = 'Stig 3: Flókin greining';
+export const LEVEL3_TITLE = '3. Skýra eiginleika efna';
 
 /** The kind of question, said in a grey chip: green and red belong to the verdict. */
 const TYPE_LABEL: Record<Challenge['type'], string> = {

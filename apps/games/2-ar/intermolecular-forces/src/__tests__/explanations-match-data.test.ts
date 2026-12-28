@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { problems } from '../components/Level2';
 
 /**
- * A Stig 2 explanation that ranks a compound by molar mass has to agree with the molar
+ * A part 2 explanation that ranks a compound by molar mass has to agree with the molar
  * masses the same problem shows. Problem 2 said methanol reached the highest boiling point
  * "þrátt fyrir lægsta mólmassa", beside ethane at 30 g/mol against methanol's 32, so a
  * student checking the table found the explanation contradicting it.
@@ -15,7 +15,7 @@ import { problems } from '../components/Level2';
 
 const CLAIM = /(lægst|hæst)\S* mólmass|sameindin sé (léttust|þyngst)/;
 
-describe('Stig 2 explanations', () => {
+describe('Part 2 explanations', () => {
   const claims = problems.flatMap((problem) =>
     problem.explanation
       .split(/(?<=[.!])\s+/)

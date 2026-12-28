@@ -22,25 +22,25 @@ applied in every section, and an exception to "the book's form wins":
 
 - **One function writes the numbered form**: `numbered(stem, locant, ending)` in
   `src/utils/naming.ts`. The Sameindasmiður's names come from it (`nameChain`), and so does the
-  name Stig 2's builder shows as it is put together. The names in the data files are written
+  name part 2's builder shows as it is put together. The names in the data files are written
   out, and `name-form.test.ts` holds every printed name and every teaching text to the three
   rules.
 - **A typed name is right in either form.** `readName` takes the number before the ending or in
   front, and a side group with or without a hyphen, so `bút-1-en`, `1-búten` and
   `2-metýl-própan` are all read (`name-check.test.ts`). A student who learnt the textbook's form
   is not marked wrong for it.
-- **Stig 2's parts stand in the order the name is written**: `Forskeyti`, `Staðsetning`,
+- **Part 2's parts stand in the order the name is written**: `Forskeyti`, `Staðsetning`,
   `Viðskeyti`, and the number's chip is `-1-`, with the hyphen it carries on each side.
 - **A name on a teaching page is kept on one line.** A name written with hyphens breaks at one
-  where a line ends, and at 360 px Stig 2's second worked example closed on `pent-2-` with `en`
-  below it. The names that close Stig 2's three worked examples, and those in the running text
-  of Stig 3's cis and trans page and of Byggja sameindir's page, sit in a `whitespace-nowrap`
+  where a line ends, and at 360 px part 2's second worked example closed on `pent-2-` with `en`
+  below it. The names that close part 2's three worked examples, and those in the running text
+  of part 3's cis and trans page and of Byggja sameindir's page, sit in a `whitespace-nowrap`
   span.
 - **So is a name inside a verdict's explanation** (Siggi, 2026-12-25). The explanation stays a
   plain string (`feedback.explanation`), and `WholeNames` draws it as the panel's
   `explanationView`, with every word that has a number at a hyphen on one line
   (`whole-names.test.tsx`). A new verdict does the same.
-- **Not ruled, so as before**: the family word `Ketón` on Stig 3's card and in its options (the
+- **Not ruled, so as before**: the family word `Ketón` on part 3's card and in its options (the
   booklet writes both `keton` and `ketón`), the common names (`asetón`, `metýlasetat`), the
   stems (`nónan`, where the booklet has `nonan`), and the ester as one word (the booklet
   writes `Etýl-4-etýl-hexanat`, with a hyphen IUPAC does not have). `docs/REVIEW-QUEUE.md` C53.
@@ -50,22 +50,22 @@ applied in every section, and an exception to "the book's form wins":
 On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu holds one
 sentence, eleven cards, `Af hverju lífræn nafnagift?`, the `Námsleiðin` and chapter lines and the
 way to start over. Three levels, none gated, and eight practices, each beside the level it
-exercises (Siggi, 2026-12-24): Byggja sameindir and the five on hydrocarbons after Stig 2, the two
-on the families with oxygen after Stig 3. The eleven stand under two headings (Siggi, 2026-12-25):
+exercises (Siggi, 2026-12-24): Byggja sameindir and the five on hydrocarbons after part 2, the two
+on the families with oxygen after part 3. The eleven stand under two headings (Siggi, 2026-12-25):
 `Vetniskolefni` over the first eight and `Virknihópar` over the last three. The table is in the
 menu's order.
 
 | Card                                | Teaching pages                                                                                       | What it asks                                                                                                                         |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `Stig 1: Grunnreglur`               | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                                          |
-| `Stig 2: Nefna sameindir`           | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing                         |
+| `1. Forskeyti og viðskeyti`         | What a name is made of and the ten prefixes; the three endings; a chain to change (`Sameindasmiður`) | 10 questions, a choice each                                                                                                          |
+| `2. Alkanar, alkenar og alkýnar`    | The three naming rules, each with a worked example that is not asked later                           | 15 drawn molecules to name (3 alkanes, 5 alkenes, 4 alkynes, then 3 branched alkanes), by parts or by typing                         |
 | `Byggja sameindir` (Æfing)          | A name read part by part (`hex-2-en`, not one of the ten)                                            | 10 names to build as a chain: the number of carbons and the bond at each place                                                       |
 | `Lengsta keðjan` (Æfing)            | Two predictions                                                                                      | Five branched skeletons: mark the chain, number it, name it (its own section below)                                                  |
 | `Ólíkir hliðarhópar` (Æfing)        | One prediction                                                                                       | Six line drawings with two kinds of side group: mark the chain, number it, build the name (its own section below)                    |
 | `Hringir` (Æfing)                   | One prediction                                                                                       | Six line drawings with a ring: mark the ring or the chain, number it, build the name (the same section)                              |
 | `Tvítengi og þrítengi` (Æfing)      | One prediction                                                                                       | Six line drawings with a tvítengi or a þrítengi: mark the chain it is in, number it, build the name (its own section below)          |
 | `Bensen` (Æfing)                    | One prediction                                                                                       | Six line drawings with a benzene ring, as the parent or as `fenýl` (the same section)                                                |
-| `Stig 3: Hagnýtar sameindir`        | Four functional groups, then the ester                                                               | 11 counted questions, a choice each, on the five taught families; then, opened from the result, 7 `Ítarefni` questions (below)       |
+| `3. Fimm virknihópar`               | Four functional groups, then the ester                                                               | 11 counted questions, a choice each, on the five taught families; then, opened from the result, 7 `Ítarefni` questions (below)       |
 | `Alkóhól, aldehýð og ketón` (Æfing) | One prediction                                                                                       | Six line drawings with an OH group or C=O: mark the chain or ring the group is on, number it, build the name (its own section below) |
 | `Karboxýlsýrur og esterar` (Æfing)  | One prediction                                                                                       | Six line drawings of acids and esters, the last two with a second group named `hýdroxý` or `oxó` (the same section)                  |
 
@@ -75,20 +75,20 @@ menu's order.
   opens. There is no screen for having finished all three levels (`no-closing-screen.test.tsx`).
 - **Teaching pages end in one orange button**: `Áfram` when another page follows, `Byrja` when the
   questions do. It ignores a press within 400 ms of its page opening, so a double tap turns one
-  page. Stig 1's chain page shows `Prófaðu að breyta fjölda kolefna og tengi (n/2)` where the
+  page. Part 1's chain page shows `Prófaðu að breyta fjölda kolefna og tengi (n/2)` where the
   button will stand until both of its controls have been used (`teaching-pages.test.tsx`).
 - **The loop is the shared one** (`usePracticeRun`, `PracticeActions`): `Athuga`; a wrong first
   try gets `Reyna aftur` and `Næsta`; a right second try counts; a second wrong try prints
   `Rétt svar: …`. Focus goes to the verdict after `Athuga`, to the control after `Reyna aftur` and
   to the item after `Næsta` (`focus.test.tsx`); a second press of a double press does nothing
   (`double-press.test.tsx`).
-- **Stig 1 and Stig 3 are one screen**, `ChoiceLevel.tsx`: an `OptionList`, the options in a new
+- **Parts 1 and 3 are one screen**, `ChoiceLevel.tsx`: an `OptionList`, the options in a new
   order each run, and under the verdict the reason for the option picked (`choiceReason`). Every
   option of every question has a reason of its own, a full sentence that does not name the
-  answer: Stig 1's are worked out from the tables (`quizReason`), Stig 3's wrong ones are written
+  answer: part 1's are worked out from the tables (`quizReason`), part 3's wrong ones are written
   per option text (`WRONG_OPTION_REASONS`, and the data throws on a wrong option without one).
   `choice-reasons.test.tsx` holds both. A wrong choice is cleared for the second try.
-- **Stig 2 judges a name by its parts** (`src/utils/nameCheck.ts`): the chain's carbons, the kind
+- **Part 2 judges a name by its parts** (`src/utils/nameCheck.ts`): the chain's carbons, the kind
   of bond, the bond's number, a side group and its number. A built name and a typed one are read
   into the same parts, so `bút-1-en`, `1-buten` and `1-BÚTEN` are all bút-1-en. The first verdict
   on a wrong name says which part to look at again and never the count, the ending or the number
@@ -96,10 +96,10 @@ menu's order.
   stays for the second try, as built or as typed. **Typed text that is no name of this kind is
   asked for again and uses no try** (`EntryAlert`). `name-check.test.ts`.
 - **`Vísbending` says where to look, never a part of the name** (2026-12-24, by Siggi's rule of
-  2026-12-23 on hints). Until then each of Stig 2's molecules carried its own hint, and most
+  2026-12-23 on hints). Until then each of part 2's molecules carried its own hint, and most
   were the name in two parts (`2 kolefni + eintengi = et + an`); Byggja sameindir's read the name
   out (`próp = 3 kolefni, an = eintengi`), which is the chain to build. Both sections now take
-  the hint from `hintFor` in their own file: Stig 2 has three sentences (a plain chain, a chain
+  the hint from `hintFor` in their own file: part 2 has three sentences (a plain chain, a chain
   that takes a number, a branched one) and Byggja sameindir two (a name with a number, a name
   without), each naming the rule and what to count. No item carries a `hint` of its own, so a
   new one cannot bring a hint that names it. The count is untouched: a hint that leaves the
@@ -112,21 +112,21 @@ menu's order.
   second says the structure in words and reads the name part by part. The chain stays for the
   second try and stands under the verdict, where it cannot be changed. Its card shows the name
   only: the formula it used to print gave the number of carbons away.
-- **Grey controls change no count.** The mode toggle of Stig 2 (`Skrifa nafnið í staðinn`),
+- **Grey controls change no count.** The mode toggle of part 2 (`Skrifa nafnið í staðinn`),
   the chain's `−`, `+` and `Endurstilla`, and `Vísbending` (yellow, as help is) can be used any number
   of times. Green and red appear only in a verdict: the chain's bonds are grey, sky and purple, and
-  Stig 2's parts differ in colour only to be told apart.
+  part 2's parts differ in colour only to be told apart.
 - **The menu shows `N af M rétt` per card**, the best run kept as a right/total pair compared by
   ratio (`better` in `src/App.tsx`). A level saved in points before mobile-pass decision 1 (b)
   shows `Lokið`. Progress lives under the localStorage key `organic-nomenclature-progress`;
   `Endurstilla` asks for confirmation.
 - **Byggja sameindir had no card of its own until 2026-12-23**: it was the second of two modes
-  behind Stig 2 and its result was saved as Stig 2's. `src/utils/progress.ts` moves such a result
-  once (`LAYOUT = 2`): a saved Stig 2 result out of 10 was a Byggja run, so it goes to the new
-  card and Stig 2 stays done, shown as `Lokið`; a result out of 15 stays where it is.
+  behind part 2 and its result was saved as part 2's. `src/utils/progress.ts` moves such a result
+  once (`LAYOUT = 2`): a saved part 2 result out of 10 was a Byggja run, so it goes to the new
+  card and part 2 stays done, shown as `Lokið`; a result out of 15 stays where it is.
   `progress.test.ts`.
 - **A laptop** (`useIsWide`) puts the question, molecule or name on the left and the control, the
-  verdict and the action row on the right, so all of it is on screen at 1366 by 768. In Stig 2's
+  verdict and the action row on the right, so all of it is on screen at 1366 by 768. In part 2's
   drag mode that takes the phone's form of the parts and of the name as built: with a chip inside
   a card for each part the pool stood in three rows, and the lower edge of `Athuga` was 2 to 90 px
   under a 1366 by 657 window as every molecule opened. The parts now stand in two rows and the
@@ -135,7 +135,7 @@ menu's order.
 ## Lengsta keðjan (2026-12-22)
 
 The fourth menu card, an `Æfing` on the shared standard (`docs/game-ux-standard.md`): the one skill
-the levels never asked for. Every branched molecule in Stig 2 is drawn with its longest chain in a
+the levels never asked for. Every branched molecule in part 2 is drawn with its longest chain in a
 straight row, so a student could name all of them without ever having to find the chain.
 
 - **Two predictions first, never counted** (`PredictionStep`). A skeleton whose longest chain
@@ -177,7 +177,7 @@ The fifth and sixth menu cards, both `Æfing`, and the first of the topics the c
 booklet teaches and the game lacked (Siggi's ruling, 2026-12-23: "All of it, hydrocarbons first";
 `docs/REVIEW-QUEUE.md` C56, which also lists what the booklet's own examples get wrong). Alkenes,
 alkynes, dienes and benzene are the next two cards, and the five families with numbers and
-precedence the two after Stig 3 (both below).
+precedence the two after part 3 (both below).
 
 - **The molecule is drawn as the booklet draws it**: a `beinagrindarmynd`, the book's word (ch. 20)
   for a line drawing. Each corner and each end of a line is a carbon and no hydrogen is drawn; the
@@ -281,7 +281,7 @@ two above (`BONDS_PRACTICE`, `BENZENE_PRACTICE` in `src/data/naming-practice.ts`
   the name is met as a heading and still has to be chosen. `name-slots.test.ts` and
   `name-practice-screen.test.tsx` fail on either name in a description or a prompt.
 - **Two writers of a name, one form.** `numbered()` in `utils/naming.ts` writes the names of
-  Stig 1 to 3 from a stem, one number and an ending, and was not widened for a diene. The drawn
+  parts 1 to 3 from a stem, one number and an ending, and was not widened for a diene. The drawn
   practices' names are written by the engine's `joinParts` (`utils/iupac.ts`) from the parts the
   structure gives. `name-form.test.ts` holds both to the three rules of the ruling of 2026-12-23,
   so a name of either writer that breaks the form fails there.
@@ -299,7 +299,7 @@ The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C56).
 
 ## Alkóhól, aldehýð og ketón and Karboxýlsýrur og esterar (2026-12-24)
 
-The tenth and eleventh menu cards, both `Æfing`, after Stig 3, which teaches the families: the
+The tenth and eleventh menu cards, both `Æfing`, after part 3, which teaches the families: the
 booklet's five families with oxygen, on the same screen, engine and three steps as the four above
 (`ALCOHOLS_PRACTICE`, `ACIDS_PRACTICE` in `src/data/naming-practice.ts`). With them everything the
 ruling of 2026-12-23 asked for is built. What they add:
@@ -372,7 +372,7 @@ The wording was drafted by Claude (`docs/REVIEW-QUEUE.md` C56).
 
 ## What matters before touching it
 
-**Stig 3's options are shuffled (fixed 2026-08-26).** The correct answer sat first in the data on 6
+**Part 3's options are shuffled (fixed 2026-08-26).** The correct answer sat first in the data on 6
 of the 10 challenges, and the options rendered in data order. They now shuffle in a `useMemo` in
 `ChoiceLevel.tsx` keyed on the question and the run, so the list holds still while the student
 reads. An option carries its `correct` flag and its reason with it, so reordering is safe here,
@@ -380,12 +380,12 @@ unlike `2-ar/kinetics`, whose option ids double as the visible letters. `option-
 plays every question and fails against no shuffle and against a re-shuffle on every render; see
 `docs/README.md` for the pair of fixes.
 
-**Branched molecules (April 2026 deferred-work pass).** Stig 2's last three molecules are
+**Branched molecules (April 2026 deferred-work pass).** part 2's last three molecules are
 2-metýlprópan, 2-metýlbútan and 3-metýlpentan, which exercise the longest-chain rule.
 `src/utils/organicConverter.ts` gives every atom an explicit position, the branches above the main
 chain. **The drag builder has no branch parts, so a branched molecule opens in typing mode** and
 the mode toggle is disabled (with a visible note on touch screens, where a disabled button's
-tooltip never shows). `molecule-drawing.test.tsx` measures every Stig 2 drawing for overlapping
+tooltip never shows). `molecule-drawing.test.tsx` measures every part 2 drawing for overlapping
 atoms, branched ones included (the overlap recorded in `docs/REVIEW-QUEUE.md` D1 no longer
 reproduces). The reason under a branched molecule's verdict adds each `metýlhópur` and its position
 and says the prefix counts the longest chain, not every carbon (decision 92);
@@ -402,7 +402,7 @@ touch, or placed by tapping, and on a phone it runs `compact`. Two defects were 
   updated only on a drop. Tap-to-place makes this the common case on a phone.
   `name-builder-remove.test.tsx`.
 
-Stig 2's drag mode no longer pins its action row (2026-12-23). It was a `PinnedActions` while the
+Part 2's drag mode no longer pins its action row (2026-12-23). It was a `PinnedActions` while the
 molecule and `Athuga` were 625 to 747 px apart on a 360×640 phone. With the mode switch moved under
 the action row they are 561 to 615 px apart there and 509 to 599 px at 390×664, measured for all
 twelve unbranched molecules in the wide font the checks draw with, so they are on screen together
@@ -412,8 +412,8 @@ question's heading, above the screen. The drawing, the parts, the slots and `Ath
 screen together, which the pinned row did not give: it lay over the slots. The phone checks hold
 the loop at 360×640 and 390×664, and no longer at 375×548.
 
-**The textbook's stems everywhere (decision 89 (a), 2026-10-23).** Stig 1 taught the English roots
-and then spelled every name with the Icelandic stems, so its own sums did not add up; Stig 2's
+**The textbook's stems everywhere (decision 89 (a), 2026-10-23).** part 1 taught the English roots
+and then spelled every name with the Icelandic stems, so its own sums did not add up; part 2's
 chips, hints and explanations and the menu's prefix table did the same. `book-stems.test.tsx` holds
 the rendered text and the game's `icelandic-text.test.tsx` bans the English roots in source. The
 chip ids keep their old spelling (`prefix-eth`): they are not shown, and the e2e paths select
@@ -437,22 +437,22 @@ zones were filled, and Byggja sent a double bond built for a triple to the posit
 compare the parts now (`wrongParts` in `src/utils/nameCheck.ts`, `buildSlips` in
 `StructureFromNameChallenge.tsx`); `misconception-diagnosis.test.tsx`.
 
-**A name is explained once, where Stig 1 opens** (decision 90 (a), 2026-10-01): two cards,
+**A name is explained once, where part 1 opens** (decision 90 (a), 2026-10-01): two cards,
 `Forskeyti` (fjöldi kolefna) and `Viðskeyti` (tegund tengja). A third card had called the bond type
 the stem and the ending a functional group. The cards stood on the menu, with a table of prefixes
-under the level cards, until 2026-12-23: a menu holds no teaching, so they are Stig 1's first page
+under the level cards, until 2026-12-23: a menu holds no teaching, so they are part 1's first page
 now. `menu-explainer.test.tsx`.
 
-**No score.** Every level and Byggja showed a `Stig: N` pill, Stig 2 paid 10, 5 or 2 by attempt,
+**No score.** Every level and Byggja showed a `Stig: N` pill, part 2 paid 10, 5 or 2 by attempt,
 and the menu summed a total. Decision 1 (b), PR #85: `level-results.test.tsx` plays each section
-(Stig 2 by parts and by typing, with and without the hint) and checks the counts, a right second
+(part 2 by parts and by typing, with and without the hint) and checks the counts, a right second
 try counted, no score on the way, the best run kept as a pair, and old points shown as `Lokið`.
 
 **Text: the book's words.** `icelandic-text.test.tsx` holds `virknihópur` for functional group
 (decision 125, replacing a word the textbook does not use), names with their accents (`própan`,
 `bútýn`, the ending `-ýn`), neuter `forskeyti`/`viðskeyti`, masculine `alkan`, `metýlhópur` for a
 branch (Siggi, 2026-10-01), `Hvaða formúlu hefur X?`, no subscript minus and no English on the
-Stig 3 cards.
+part 3 cards.
 
 **The language switcher was stripped on 2026-09-19**: the game had no `t()` call, and its `i18n.ts`
 was deleted. `packages/shared/i18n/__tests__/switcher-earns-its-place.test.ts` lists this game and
@@ -467,12 +467,12 @@ the `Header`'s `gameTitle` on the menu agree, held by `game-titles-agree.test.ts
 ```
 src/App.tsx                                menu, which section is open, saved results
 src/main.tsx, src/styles.css
-src/components/ChoiceLevel.tsx             the screen of Stig 1 and Stig 3: teaching pages, choices
-src/components/Level1.tsx                  Stig 1: its pages, its ten questions and their reasons
-src/components/MoleculeBuilder.tsx         Stig 1's Sameindasmiður (up to 8 carbons, methyl branches)
-src/components/Level2.tsx                  Stig 2: the rules page and the 15 molecules
+src/components/ChoiceLevel.tsx             the screen of parts 1 and 3: teaching pages, choices
+src/components/Level1.tsx                  part 1: its pages, its ten questions and their reasons
+src/components/MoleculeBuilder.tsx         part 1's Sameindasmiður (up to 8 carbons, methyl branches)
+src/components/Level2.tsx                  part 2: the rules page and the 15 molecules
 src/components/StructureFromNameChallenge.tsx  Byggja sameindir (the 10 names)
-src/components/Level3.tsx                  Stig 3: pages, 11 counted and 7 Ítarefni questions
+src/components/Level3.tsx                  part 3: pages, 11 counted and 7 Ítarefni questions
 src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, five items of three steps
 src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
 src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
@@ -489,7 +489,7 @@ src/utils/iupac.ts                         the name of a molecule worked out fro
 src/utils/layout.ts                        where each carbon of a line drawing stands
 src/utils/nameSlots.ts                     the parts of a name, the chips for each, the feedback
 src/utils/naming.ts                        CHAIN_STEMS, chain naming and numbering, bond rules
-src/utils/organicConverter.ts              Stig 2 molecule → AnimatedMolecule, explicit positions
+src/utils/organicConverter.ts              part 2 molecule → AnimatedMolecule, explicit positions
 src/__tests__/                             teaching-pages, choice-reasons, name-check, focus,
                                            double-press, menu-and-sections, no-closing-screen,
                                            progress, level-results, option-order,
@@ -508,7 +508,7 @@ There are no side files. Run the tests from the repo root
 (`pnpm exec vitest run apps/games/2-ar/organic-nomenclature`): the render tests need the root
 config's DOM environment.
 
-**Ethers, esters, amines, amides and cis/trans (2026-11-15, year-2 plan Phase 4).** Stig 3 has
+**Ethers, esters, amines, amides and cis/trans (2026-11-15, year-2 plan Phase 4).** part 3 has
 four more cards (`Eter`, `Ester`, `Amín`, `Amíð`), a card on cis and trans with cis- and
 trans-bút-2-en drawn side by side, and eight more challenges (ids 11–18). The names were the
 book's: `metoxýetan` and `etýlmetýleter`, `etoxýetan` and `díetýleter` (m68847), `metýlasetat`
@@ -517,16 +517,16 @@ ruling of 2026-12-23 instead (_How names are written_, above): the ester is `met
 the book has the ending `-óat`, and the alkenes are `cis-bút-2-en` and `pent-2-en`, where the book
 puts the number in front (m68846). An ether has no ending, so its card says
 `Forskeyti` for `alkoxý-`. **Isomer is `hverfa`**, as `ordabok.md` says; the book writes
-`ísómera` in its prose and `hverfa` in its exercises, so rule 1 settles it. `karbonýl` became the book's `karbónýl` (34 to 0) on the Stig 3 cards. Two explanations
+`ísómera` in its prose and `hverfa` in its exercises, so rule 1 settles it. `karbonýl` became the book's `karbónýl` (34 to 0) on the part 3 cards. Two explanations
 say two compounds share a formula (`etoxýetan` and `bútan-1-ól`, `dímetýlamín` and `etýlamín`);
 `more-groups.test.tsx` counts the atoms. Organic reactions (addition, substitution,
 esterification) are deferred, as Siggi chose. The wording was drafted by Claude.
 
-**Stig 3 counts eleven questions; eter, amín, amíð and cis and trans are `Ítarefni`
+**Part 3 counts eleven questions; eter, amín, amíð and cis and trans are `Ítarefni`
 (2026-12-24).** Siggi, 2026-12-23: "The ethers, amines, amides and cis/trans are added in the
 elective course on organic and biochemistry", and marked items come "last in the level, not
 counted". So the level is in two parts, on the shared `useRunWithExtras` and `ResultScreen
-onExtras`, as Stig 2 of `2-ar/hess-law` is:
+onExtras`, as part 2 of `2-ar/hess-law` is:
 
 - **Taught:** two pages (`Virknihópar` with alkóhól, aldehýð, ketón and karboxýlsýra, then
   `Ester`), then the eleven questions on those five families (ids 1 to 10 and 14), ending
@@ -540,7 +540,7 @@ onExtras`, as Stig 2 of `2-ar/hess-law` is:
   eleven again with no page to read.
 - **In the data** a group or a challenge says `extra: true`; `LEVEL3_ITEMS` and
   `LEVEL3_EXTRA_ITEMS` are the two parts, and `ChoiceLevel` takes the second as `extras` (pages,
-  items and its own reference table). Stig 1 passes none and is unchanged.
+  items and its own reference table). Part 1 passes none and is unchanged.
 - **A count saved over eighteen questions is dropped** (`movedProgress`, `LAYOUT = 3`): the card
   shows `Lokið` until the level is run again. This game keeps its best run by share (`better` in
   `App.tsx`), so `16 af 18` would otherwise outlast every later run below `10 af 11`.
@@ -554,7 +554,7 @@ Every screen read as a student does who has met only what comes before it (the f
 `docs/game-ux-standard.md`). What to keep when touching the game:
 
 - **How many lines a bond has is the answer here.** `AnimatedMolecule` drew the two sticks of a
-  double bond touching at the size Stig 2 uses, and the light along each made one bar with streaks.
+  double bond touching at the size part 2 uses, and the light along each made one bar with streaks.
   The empty space between sticks follows their width now (`BOND_STYLES` in the shared
   `molecule.constants.ts`, held by `multiple-bonds.test.tsx`), and a stick's light is faint enough
   that a single bond is one line.
@@ -564,11 +564,11 @@ Every screen read as a student does who has met only what comes before it (the f
   (`Tengið milli C1 og C2: eintengi.`).
 - **The hydrogens are missing from the pictures,** and every screen that sets a picture beside a formula
   says so on the formula's own line, where it costs a phone no height.
-- **Stig 3 shows structure before it asks about it.** `GroupDrawing.tsx` writes the example out with its
+- **Part 3 shows structure before it asks about it.** `GroupDrawing.tsx` writes the example out with its
   bonds, the group in the teal of the ending. A formula on one line hides that –CHO has a C=O.
 - **A dash is a bond, a hyphen is part of a name:** `–OH` and `-ól`. The items' options and
   `WRONG_OPTION_REASONS` are keyed by those strings.
-- **No option from a section the student has not met.** Stig 1's quiz offered `própanal` and `etanal`.
+- **No option from a section the student has not met.** part 1's quiz offered `própanal` and `etanal`.
 
 ## The drawings (2026-12-26)
 
@@ -585,17 +585,17 @@ which keep the letters' contrast. The line drawings are the book's notation and 
   planned in February and never built (`docs/FEBRUARY-DECISIONS-RECOVERED.md`, "Cross-game
   integration").
 
-**Fixed 2026-11-15** (year-2 audit, Phase 0). Stig 3 asked for the formula of `PRÓPANÓL`, a
+**Fixed 2026-11-15** (year-2 audit, Phase 0). Part 3 asked for the formula of `PRÓPANÓL`, a
 name that fits the alcohol with its OH on carbon 2 too. It asks for the one on carbon 1, with
 CH₃CH(OH)CH₃ as a distractor, and the other options carry the number as well: `PRÓPAN-1-ÓL` and
 `própan-1-ól` since 2026-12-23, where the book puts the number in front (kafli 20). The hub card
-names Stig 3's functional groups (`virka hópa`). `propanol-locant.test.ts` holds both. The new
+names part 3's functional groups (`virka hópa`). `propanol-locant.test.ts` holds both. The new
 wording was drafted by Claude.
 
 **Closed.** The April review cycle's deferred items for this game are done: branched molecules in
-Stig 2 (above), touch for the drag builder (the shared component's, CLAUDE.md), and the move to
+part 2 (above), touch for the drag builder (the shared component's, CLAUDE.md), and the move to
 `useGameProgress` (`apps/games/2-ar/REVIEW_TRACKER.md`). The closing screen, which once opened
-after Stig 3 whatever else was played, is gone since 2026-12-23: a finished section leads back to
+after part 3 whatever else was played, is gone since 2026-12-23: a finished section leads back to
 the menu from its own result (`no-closing-screen.test.tsx`).
 
 ## Leftovers
@@ -606,7 +606,7 @@ Not recorded anywhere else; found while writing this file.
   declares (`.carbon-atom`, `.carbon-chain`, `.double-bond`, `.alcohol`, `.ketone`,
   `.chemical-name`, `.animate-pulse-subtle` and the rest) has no user under `src/` (grep,
   2026-11-02).
-- **Stig 1's quiz had a `Minnisblað`** open under every question: the first six prefixes and the
+- **Part 1's quiz had a `Minnisblað`** open under every question: the first six prefixes and the
   three endings with their bonds, which is the answer to six of its ten questions outright. It is
   gone since 2026-12-23: the two tables are the level's first two pages
   (`docs/REVIEW-QUEUE.md` C35).

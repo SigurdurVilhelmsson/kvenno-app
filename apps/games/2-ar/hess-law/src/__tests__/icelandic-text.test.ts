@@ -21,7 +21,7 @@ import { PUZZLES } from '../data/puzzles';
  *
  * The scan reads component and data source with comments stripped (a comment may
  * name a form to explain why it is avoided). Until 2026-12-24 it also read the Icelandic
- * block of a translation file; the game is Icelandic only since, and Stig 3's text stands
+ * block of a translation file; the game is Icelandic only since, and part 3's text stands
  * in the level itself.
  */
 
@@ -57,13 +57,13 @@ const BANNED: { pattern: RegExp; why: string }[] = [
   { pattern: /röð aðgerða|í réttri röð|Mundu röðina/, why: 'the order does not matter' },
   {
     pattern: /Útskýrðu rökstuðning/,
-    why: 'Stig 2 has no step that asks for reasoning (decisions item 79)',
+    why: 'part 2 has no step that asks for reasoning (decisions item 79)',
   },
   {
     pattern: /Hverfanleiki|Ferlisstuðul/,
     why: 'coined chips, in no glossary or the book; path-independence is ástandsfall (item 78)',
   },
-  // Found 2026-11-02 in Stig 2 puzzle 4's hint; Hvarfhraði bans it too.
+  // Found 2026-11-02 in part 2 puzzle 4's hint; Hvarfhraði bans it too.
   { pattern: /millistig/i, why: 'milliefni (ordabok: intermediate;milliefni)' },
 ];
 

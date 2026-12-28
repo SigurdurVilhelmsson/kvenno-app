@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { playLevel1, playLevel2, playLevel3, type Pick, type Playthrough } from './playthrough';
 import { challenges as level1 } from '../data/level1-questions';
 import { challenges as level2, rateConstantOf } from '../data/level2-questions';
 import { challenges as level3 } from '../data/level3-questions';
 import { formatSignificant } from '../utils/format';
+import { clockPastNextGuard } from './next-guard-clock';
+import { playLevel1, playLevel2, playLevel3, type Pick, type Playthrough } from './playthrough';
 
 /**
  * The practice loop every game shares (docs/game-ux-standard.md, 2026-12-22), held in this
@@ -34,9 +34,9 @@ const levels: {
   play: (picks: Pick | ((i: number) => Pick)) => Playthrough;
   total: number;
 }[] = [
-  { name: 'Stig 1', play: (p) => playLevel1(p), total: level1.length },
-  { name: 'Stig 2', play: (p) => playLevel2(p), total: level2.length },
-  { name: 'Stig 3', play: (p) => playLevel3(p), total: level3.length },
+  { name: '1. Áhrif á hvarfhraða', play: (p) => playLevel1(p), total: level1.length },
+  { name: '2. Hraðalögmál', play: (p) => playLevel2(p), total: level2.length },
+  { name: '3. Hvarfgangur', play: (p) => playLevel3(p), total: level3.length },
 ];
 
 describe.each(levels)('$name: the second try', ({ play, total }) => {
@@ -70,7 +70,7 @@ describe.each(levels)('$name: the second try', ({ play, total }) => {
 });
 
 describe('what a wrong try prints', () => {
-  it('Stig 1 and 3: first the reason the chosen option is wrong, then the answer', () => {
+  it('parts 1 and 3: first the reason the chosen option is wrong, then the answer', () => {
     for (const [run, challenges] of [
       [playLevel1('twice'), level1],
       [playLevel3('twice'), level3],
@@ -90,7 +90,7 @@ describe('what a wrong try prints', () => {
     }
   });
 
-  it('Stig 2: first which part to look at again, then the rate law', () => {
+  it('part 2: first which part to look at again, then the rate law', () => {
     const run = playLevel2('twice');
     for (const [i, [first, second]] of run.verdicts.entries()) {
       const challenge = level2[i];

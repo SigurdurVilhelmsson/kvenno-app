@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { challenges } from '../data/level3-questions';
 
 /**
- * Molecularity in Stig 3 (year-2 plan, Phase 4; Siggi, 2026-11-15). The book teaches it in
+ * Molecularity in part 3 (year-2 plan, Phase 4; Siggi, 2026-11-15). The book teaches it in
  * kafli 12, Hvarfgangar (m68794): the rate law of an elementary reaction follows from its
  * equation, each reactant raised to its coefficient. The correct option is held to that here,
  * worked out from the step itself, not typed beside it.

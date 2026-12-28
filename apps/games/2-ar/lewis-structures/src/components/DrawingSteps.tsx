@@ -1,5 +1,5 @@
 /**
- * The steps to a Lewis formula, as the book takes them (ch. 7): under the Stig 2 board, and
+ * The steps to a Lewis formula, as the book takes them (ch. 7): under the part 2 board, and
  * what the worked example before it goes through one at a time.
  */
 export function DrawingSteps() {

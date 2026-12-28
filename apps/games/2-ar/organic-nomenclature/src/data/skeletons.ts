@@ -11,7 +11,7 @@ import {
 /**
  * The drawings of "Lengsta keðjan". Each is a branched alkane drawn so that its longest
  * chain turns a corner: the row drawn straight across is the trap, since a student who
- * has only seen Stig 2's molecules takes that row for the chain.
+ * has only seen part 2's molecules takes that row for the chain.
  *
  * **Only the drawing is written here.** No name, no chain and no number is stored:
  * `utils/skeleton.ts` finds them from the bonds, and `skeletons.test.ts` holds each

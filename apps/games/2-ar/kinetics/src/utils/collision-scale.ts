@@ -1,9 +1,9 @@
 /**
- * The scale Árekstrarhermun reacts on, the collision demo under Stig 1.
+ * The scale Árekstrarhermun reacts on, the collision demo under part 1.
  *
  * The simulation knows no kJ/mól. Its particles have a speed that follows the temperature and
  * an energy in units of its own, about 5 for a pair at 350 K, and until 2026-12-25 a pair had
- * to reach the number on the Ea slider itself: 40, at the setting Stig 1 starts on. A student
+ * to reach the number on the Ea slider itself: 40, at the setting part 1 starts on. A student
  * could watch for a minute and see nothing react. Siggi's ruling that day: a few reactions a
  * minute at the starting setting, more when it is hotter and fewer with a higher Ea.
  *

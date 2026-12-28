@@ -1,5 +1,5 @@
 /**
- * Calorimetry and bond energies, the arithmetic behind "Varmamælingar og tengjaorka".
+ * Calorimetry and bond energies, the arithmetic behind Varmamælingar and Tengjaorka.
  *
  * Specific heats come from the book's table in ch05/m68724 (at 25 °C and 1 bar) and the
  * average bond energies from its table in ch07/m68741. Every problem, worked step and slip on
@@ -25,15 +25,20 @@ export const BOND_ENERGY = {
   'N–H': 390,
   'O–H': 464,
   'H–Cl': 432,
+  'H–Br': 370,
+  'H–I': 295,
   'C–C': 345,
   'C=C': 611,
   'C≡C': 837,
+  'C–I': 240,
   'C–O': 350,
   'C=O': 741,
   'C≡O': 1080,
   'N≡N': 946,
   'O=O': 498,
   'Cl–Cl': 243,
+  'Br–Br': 190,
+  'I–I': 150,
 } as const;
 export type Bond = keyof typeof BOND_ENERGY;
 

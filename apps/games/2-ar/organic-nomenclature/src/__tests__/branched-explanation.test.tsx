@@ -2,11 +2,11 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { advance, begin, check, clockPastGuards, press, typeName, verdictText } from './play';
 import { Level2, molecules } from '../components/Level2';
+import { advance, begin, check, clockPastGuards, press, typeName, verdictText } from './play';
 
 /**
- * Stig 2's explanation built a name from the chain length and the bond type only, so for the
+ * Part 2's explanation built a name from the chain length and the bond type only, so for the
  * three branched molecules it explained a different, unbranched one: 2-metýlprópan read
  * `prop (3 kolefni) + an` (decisions item 92). It now adds each branch and its position, and
  * says the prefix counts the longest chain rather than every carbon. The group is a
@@ -23,7 +23,7 @@ const BRANCHED: [name: string, branch: string, chain: number, total: number][] =
   ['3-metýlpentan', '+ metýlhópur á kolefni 3', 5, 6],
 ];
 
-describe('Stig 2 explains a branched name with its branch', () => {
+describe('Part 2 explains a branched name with its branch', () => {
   it('names the branch, its carbon, and which chain the prefix counts', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);

@@ -21,7 +21,7 @@ import { CollisionDemo } from './CollisionDemo';
 import { MaxwellBoltzmann } from './MaxwellBoltzmann';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL1_TITLE = 'Stig 1: Hraðahugtök';
+export const LEVEL1_TITLE = '1. Áhrif á hvarfhraða';
 
 // Misconceptions for kinetics concepts. Each one states the rule, so it is
 // shown only once the answer is printed (a second wrong try).

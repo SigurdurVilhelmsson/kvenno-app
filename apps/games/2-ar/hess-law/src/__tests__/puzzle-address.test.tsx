@@ -3,6 +3,11 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
+import { LEVEL1_TITLE } from '../components/Level1';
+import { LEVEL2_TITLE, LIVE_SUM_PUZZLES, PUZZLE_ORDER, SUM_NOW_WAITS } from '../components/Level2';
+import { CHALLENGES } from '../data/challenges';
+import { PUZZLES } from '../data/puzzles';
+import { puzzleFromAddress } from '../utils/puzzle-address';
 import {
   advance,
   answerLevel1,
@@ -14,18 +19,13 @@ import {
   solvePuzzle,
   TAUGHT,
 } from './level-play';
-import { LEVEL1_TITLE } from '../components/Level1';
-import { LEVEL2_TITLE, LIVE_SUM_PUZZLES, PUZZLE_ORDER, SUM_NOW_WAITS } from '../components/Level2';
-import { CHALLENGES } from '../data/challenges';
-import { PUZZLES } from '../data/puzzles';
-import { puzzleFromAddress } from '../utils/puzzle-address';
 
 /**
- * An address opens one puzzle of Stig 1 or Stig 2 (Siggi, 2026-12-24, decision card "Make all
+ * An address opens one puzzle of parts 1 or 2 (Siggi, 2026-12-24, decision card "Make all
  * eleven": "for a teacher who wants it on the board. Today puzzle 7 is reached by a wrong
  * check and `Sleppa` six times").
  *
- * `?stig=1&nr=3` is the third item of Stig 1, `?stig=2&nr=7` the seventh puzzle of Stig 2,
+ * `?stig=1&nr=3` is the third item of part 1, `?stig=2&nr=7` the seventh puzzle of part 2,
  * the Ítarefni puzzles numbered last. The puzzle opens alone: no teaching page before it, its
  * place in the level on the bar, the same tries and verdicts as in the level. It is not the
  * level's run, so it ends `Lokið` and the menu card keeps what it had. The way back is the
@@ -62,7 +62,7 @@ function open(search: string) {
 }
 
 describe('the address that names a puzzle', () => {
-  it('is read for every item of Stig 1 and every puzzle of Stig 2', () => {
+  it('is read for every item of part 1 and every puzzle of part 2', () => {
     CHALLENGES.forEach((_, i) =>
       expect(puzzleFromAddress(`?stig=1&nr=${i + 1}`)).toEqual({ level: 1, nr: i + 1 })
     );
@@ -91,13 +91,13 @@ describe('the address that names a puzzle', () => {
     }
   });
 
-  it('numbers the puzzles of Stig 2 in the level’s own order, the Ítarefni ones last', () => {
+  it('numbers the puzzles of part 2 in the level’s own order, the Ítarefni ones last', () => {
     expect(PUZZLE_ORDER).toEqual([...TAUGHT, ...EXTRAS]);
     expect(PUZZLE_ORDER).toHaveLength(PUZZLES.length);
   });
 });
 
-describe('Lögmál Hess opened at one item of Stig 1', () => {
+describe('Lögmál Hess opened at one item of part 1', () => {
   it('opens every item alone: no menu, no teaching page, its own place on the bar', () => {
     CHALLENGES.forEach((challenge, i) => {
       const { ui, menuCard, bar, heading, place } = open(`?stig=1&nr=${i + 1}`);
@@ -151,7 +151,7 @@ describe('Lögmál Hess opened at one item of Stig 1', () => {
   });
 });
 
-describe('Lögmál Hess opened at one puzzle of Stig 2', () => {
+describe('Lögmál Hess opened at one puzzle of part 2', () => {
   it('opens every puzzle alone, placed as the level places it, and it can be solved', () => {
     PUZZLE_ORDER.forEach((puzzle, i) => {
       const { ui, container, menuCard, bar, heading, place, result } = open(`?stig=2&nr=${i + 1}`);

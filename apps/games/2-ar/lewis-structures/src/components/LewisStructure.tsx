@@ -10,7 +10,7 @@ import {
 
 /**
  * The game's one way of drawing a Lewis structure — see `utils/lewisLayout.ts`
- * for why there is only one. The pieces are exported so the Stig 2 board can
+ * for why there is only one. The pieces are exported so the part 2 board can
  * draw with the same pen and add its own tap targets on top.
  */
 
