@@ -47,7 +47,7 @@ describe('games-hub card descriptions', () => {
     // carries (a card with `year:`, 2026-12-24). None elsewhere in the file.
     const borrowed = [...hub.matchAll(/slug: '[^']+',\n\s*year: '\d-ar'/g)].length;
     expect(borrowed).toBe(1);
-    expect(descriptions.length).toBe(26 + borrowed);
+    expect(descriptions.length).toBe(27 + borrowed);
   });
 
   it.each(WRONG.map((w) => [w.pattern.source, w] as const))(

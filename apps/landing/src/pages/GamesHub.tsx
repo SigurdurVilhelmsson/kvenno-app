@@ -28,7 +28,7 @@ export interface GameCard {
 
 /** One course of a year that is taught as two: its games under its own heading. */
 export interface CourseSection {
-  /** The course's name in the school's course plan */
+  /** The course's name in the school's course plan, or what it covers where the plan gives none */
   name: string;
   /** The course code, which students know the course by */
   code: string;
@@ -186,49 +186,70 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
   '3-ar': {
     breadcrumbLabel: '3. ár',
     yearLabel: '3. árs',
-    games: [
+    courses: [
       {
-        title: 'Gaslögmál',
-        description: 'Þrýstingur, rúmmál og hitastig gass, og hvernig þau tengjast',
-        slug: 'gas-law-challenge',
-        lab: true,
+        name: 'Gas, jafnvægi, sýrur og basar',
+        code: 'EFNA3JL05',
+        term: 'haustönn',
+        games: [
+          {
+            title: 'Gaslögmál',
+            description: 'Þrýstingur, rúmmál og hitastig gass, og hvernig þau tengjast',
+            slug: 'gas-law-challenge',
+            lab: true,
+          },
+          {
+            title: 'Jafnvægisfastinn',
+            description: 'Reiknaðu styrk efna við jafnvægi með Kc, Kp og ICE-töflum',
+            slug: 'jafnvaegisfasti',
+          },
+          {
+            title: 'Jafnvægisstjóri',
+            description: 'Raskaðu jafnvægi og spáðu fyrir um hvert það hliðrast',
+            slug: 'equilibrium-shifter',
+            lab: true,
+          },
+          {
+            title: 'Sýrufastinn',
+            description: 'Hve stór hluti af veikri sýru klofnar í vatni?',
+            slug: 'syrufastinn',
+          },
+          {
+            title: 'Stuðpúðasmíði',
+            description: 'Blandaðu lausn sem heldur pH nærri óbreyttu',
+            slug: 'buffer-recipe-creator',
+          },
+          {
+            title: 'pH Títrun',
+            description: 'Finndu styrk sýru og lestu títrunarferilinn',
+            slug: 'ph-titration',
+            lab: true,
+          },
+          {
+            title: 'Leysnijafnvægi',
+            description: 'Hvenær er lausn mettuð, og hvað fellur út fyrst?',
+            slug: 'leysnijafnvaegi',
+          },
+          {
+            title: 'Varmafræði spámaður',
+            description: 'Spáðu fyrir um hvaða efnahvörf eru sjálfgeng',
+            slug: 'thermodynamics-predictor',
+          },
+        ],
       },
+      // The elective of the spring term. Its games stand on a line of their own: it begins on
+      // the second-year Rafeindabygging and goes on to Oxun og afoxun.
       {
-        title: 'Jafnvægisfastinn',
-        description: 'Reiknaðu styrk efna við jafnvægi með Kc, Kp og ICE-töflum',
-        slug: 'jafnvaegisfasti',
-      },
-      {
-        title: 'Jafnvægisstjóri',
-        description: 'Raskaðu jafnvægi og spáðu fyrir um hvert það hliðrast',
-        slug: 'equilibrium-shifter',
-        lab: true,
-      },
-      {
-        title: 'Sýrufastinn',
-        description: 'Hve stór hluti af veikri sýru klofnar í vatni?',
-        slug: 'syrufastinn',
-      },
-      {
-        title: 'Stuðpúðasmíði',
-        description: 'Blandaðu lausn sem heldur pH nærri óbreyttu',
-        slug: 'buffer-recipe-creator',
-      },
-      {
-        title: 'pH Títrun',
-        description: 'Finndu styrk sýru og lestu títrunarferilinn',
-        slug: 'ph-titration',
-        lab: true,
-      },
-      {
-        title: 'Leysnijafnvægi',
-        description: 'Hvenær er lausn mettuð, og hvað fellur út fyrst?',
-        slug: 'leysnijafnvaegi',
-      },
-      {
-        title: 'Varmafræði spámaður',
-        description: 'Spáðu fyrir um hvaða efnahvörf eru sjálfgeng',
-        slug: 'thermodynamics-predictor',
+        name: 'Lotubundnir eiginleikar, rafefnafræði og kjarnaefnafræði',
+        code: 'EFNA3RL05',
+        term: 'valáfangi á vorönn',
+        games: [
+          {
+            title: 'Lotubundnir eiginleikar',
+            description: 'Hvað ræður stærð atóma og hve fast þau halda í rafeindirnar?',
+            slug: 'lotubundnir-eiginleikar',
+          },
+        ],
       },
     ],
   },

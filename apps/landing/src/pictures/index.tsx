@@ -42,6 +42,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   'ph-titration': { Drawing: year3.Titration },
   leysnijafnvaegi: { Drawing: year3.Dissolving },
   'thermodynamics-predictor': { Drawing: year3.Melting },
+  'lotubundnir-eiginleikar': { Drawing: year3.AtomSizes, flat: true },
 };
 
 export const pictured = Object.keys(PICTURES);

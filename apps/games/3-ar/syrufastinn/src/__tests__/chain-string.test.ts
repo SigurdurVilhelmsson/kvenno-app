@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 /**
- * Every Y3 game prints the same `Námsleiðin` chain, and adding a node means
+ * Every Y3 game prints its course's `Námsleiðin` chain, and adding a node means
  * editing all of them.
  *
  * `CLAUDE.md`'s "Adding a new game" step 4 says so, and nothing enforced it —
@@ -19,6 +19,7 @@ import { describe, it, expect } from 'vitest';
 
 const repoRoot = join(__dirname, '../../../../../..');
 
+/** The games of EFNA3JL05, the autumn course. */
 const CHAIN_FILES = [
   'apps/games/3-ar/gas-law-challenge/src/components/MenuScreen.tsx',
   'apps/games/3-ar/jafnvaegisfasti/src/App.tsx',
@@ -54,6 +55,26 @@ const NODE_FOR_CARD: Record<string, string> = {
   'Varmafræði spámaður': 'Varmafræði',
 };
 
+/**
+ * EFNA3RL05, the spring's elective, follows a line of its own. It begins on a second-year game
+ * its first week revises and returns to another, so the line has nodes the hub's list of the
+ * course does not: they are cards of the Year 2 list.
+ */
+const ELECTIVE_FILES = ['apps/games/3-ar/lotubundnir-eiginleikar/src/App.tsx'];
+const ELECTIVE = 'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun';
+
+const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
+const titlesIn = (source: string) =>
+  [...source.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
+
+/** The titles of one course's cards on the hub, in their order. */
+function courseTitles(code: string): string[] {
+  const from = hub.indexOf(`code: '${code}'`);
+  expect(from, `the hub has no course ${code}`).toBeGreaterThan(-1);
+  const next = hub.indexOf("code: '", from + 10);
+  return titlesIn(hub.slice(from, next > -1 ? next : hub.indexOf('\n};', from)));
+}
+
 function chainOf(relative: string): string {
   const src = readFileSync(join(repoRoot, relative), 'utf8');
   const start = src.indexOf('<strong>Námsleiðin:</strong>');
@@ -86,8 +107,12 @@ describe('the Y3 Námsleiðin chain', () => {
     expect(chainOf(file)).toBe(EXPECTED);
   });
 
+  it.each(ELECTIVE_FILES)('%s prints the whole chain of the elective', (file) => {
+    expect(chainOf(file)).toBe(ELECTIVE);
+  });
+
   it('marks exactly one node as the current game in each file', () => {
-    for (const file of CHAIN_FILES) {
+    for (const file of [...CHAIN_FILES, ...ELECTIVE_FILES]) {
       const src = readFileSync(join(repoRoot, file), 'utf8');
       const start = src.indexOf('<strong>Námsleiðin:</strong>');
       const segment = src.slice(start, src.indexOf('</div>', start));
@@ -96,22 +121,29 @@ describe('the Y3 Námsleiðin chain', () => {
   });
 
   it('lists the games in the order the hub does', () => {
-    const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
-    const from = hub.indexOf("'3-ar': {");
-    const year = hub.slice(from, hub.indexOf('\n};', from));
-    const titles = [...year.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
+    const titles = courseTitles('EFNA3JL05');
     expect(titles.length).toBe(CHAIN_FILES.length);
     expect(titles.map((title) => NODE_FOR_CARD[title] ?? title).join(' → ')).toBe(EXPECTED);
+  });
+
+  it('lists the elective’s games in the order of its line, and the rest are second-year games', () => {
+    const titles = courseTitles('EFNA3RL05');
+    expect(titles.length).toBe(ELECTIVE_FILES.length);
+    const nodes = ELECTIVE.split(' → ');
+    expect(nodes.filter((node) => titles.includes(node))).toEqual(titles);
+    const second = titlesIn(hub.slice(hub.indexOf("'2-ar': {"), hub.indexOf("'3-ar': {")));
+    for (const node of nodes) expect([...titles, ...second]).toContain(node);
   });
 
   it('covers every game the build script emits for 3-ar', () => {
     // So a future game cannot be added to the build and quietly skip the chain.
     const build = readFileSync(join(repoRoot, 'scripts/build-games.mjs'), 'utf8');
     const emitted = [...build.matchAll(/\['3-ar', '([a-z-]+)'/g)].map((m) => m[1]);
-    expect(emitted.length).toBe(CHAIN_FILES.length);
+    const files = [...CHAIN_FILES, ...ELECTIVE_FILES];
+    expect(emitted.length).toBe(files.length);
     for (const game of emitted) {
       expect(
-        CHAIN_FILES.some((f) => f.includes(`/3-ar/${game}/`)),
+        files.some((f) => f.includes(`/3-ar/${game}/`)),
         `${game} is built but has no chain-string entry here`
       ).toBe(true);
     }
