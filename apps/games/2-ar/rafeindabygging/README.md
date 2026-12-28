@@ -8,9 +8,11 @@ the noble-gas shorthand, including the Cr and Cu exceptions.
 
 ## Structure
 
-The menu is six cards: Kanna, three levels, none gated (Siggi's ruling, 2026-08-29), the practice
-Svigrúmsmyndir after Stig 2, and the practice Gildisrafeindir og jónir. Kanna and Svigrúmsmyndir
-came on 2026-12-23; see [Kanna and Svigrúmsmyndir](#kanna-and-svigrúmsmyndir-2026-12-23) below.
+The menu is seven cards: Kanna, three levels, none gated (Siggi's ruling, 2026-08-29), the practice
+Svigrúmsmyndir after Stig 2, and the practices Gildisrafeindir og jónir and Blokkir lotukerfisins
+last. Kanna and Svigrúmsmyndir came on 2026-12-23; see
+[Kanna and Svigrúmsmyndir](#kanna-and-svigrúmsmyndir-2026-12-23) below. Blokkir lotukerfisins came
+on 2026-12-28; see [Blokkir lotukerfisins](#blokkir-lotukerfisins-2026-12-28).
 Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
 [One interface](#one-interface-2026-12-22) below. Each level opens with teaching pages before its
 eight graded items.
@@ -167,13 +169,18 @@ src/components/Level3.tsx       Stig 3: intro, multiple choice, valence feedback
 src/components/SvigrumScreen.tsx  Svigrúmsmyndir: the rules, then six diagrams to fill
 src/components/SvigrumViews.tsx   the fifteen boxes, as buttons
 src/components/GildiScreen.tsx  Gildisrafeindir og jónir: teaching page with Kanna, ten questions
+src/components/BlokkirScreen.tsx  Blokkir lotukerfisins: the walk, the rule page, ten items
+src/components/BlokkirViews.tsx   the walk's card and a configuration in the blocks' colours
 src/data/quantum-numbers.ts     Stig 1's 8 puzzles
 src/data/electron-configs.ts    Stig 2's 8 elements and normalizeConfig
 src/data/periodic-configs.ts    Stig 3's 8 elements, shorthand and options
 src/data/gildi.ts               the practice's ten items and their options
 src/data/jonunarorka.ts         the book's ionisation energies and Kanna's six steps
 src/data/svigrum.ts             Svigrúmsmyndir's six atoms, its rules page and first-try sentences
-src/engine/gildi.ts             configurations, valence electrons, Lewis symbols and ions from Z
+src/data/blokkir.ts             the walk's and the rule page's words, and which elements are asked
+src/engine/gildi.ts             valence electrons, Lewis symbols and ions; configurations come from
+                                @shared/engine/electrons
+src/engine/blokkir.ts           short forms, squares counted, reading and judging what is written
 src/engine/svigrum.ts           the boxes, a tap, the expected filling from Z, which rule is broken
 src/utils/electrons.ts          countElectrons, firstOutOfOrder, hundFilling, rafeindir,
                                 formatQuantum, valenceOf, readSubshells
@@ -184,8 +191,8 @@ src/__tests__/                  data-integrity, electrons, gildi, slips, second-
                                 completion, level1-options, level2-feedback, level3-feedback,
                                 gildi-screen, phone-scroll, example-not-an-answer,
                                 icelandic-text, chain-string, jonunarorka, kanna-screen,
-                                svigrum, svigrum-screen, opening-host, clarity; playthrough.tsx and
-                                next-guard-clock.ts are helpers
+                                svigrum, svigrum-screen, opening-host, clarity, blokkir,
+                                blokkir-screen; playthrough.tsx and next-guard-clock.ts are helpers
 ```
 
 There are no side files. Run the tests from the repo root:
@@ -277,7 +284,7 @@ notation, predicting ions and very simple Lewis symbols, with no quantum numbers
 opens the same game and names the sections first-years use". The card is in
 `apps/landing/src/pages/GamesHub.tsx` (`year: '2-ar'`) and opens the game with `?ar=1`.
 
-The game is the same one, with the same six cards and the same saved results. The address
+The game is the same one, with the same seven cards and the same saved results. The address
 changes three things:
 
 - **The way back.** The header's link and `Fleiri viðfangsefni` under the course line lead to the Year
@@ -301,6 +308,48 @@ name both lists. Not changed for a first-year: the `Námsleiðin` line and the c
 are Year 2's, and Kanna, Stig 1 and Svigrúmsmyndir carry no mark (accepted by Siggi 2026-12-25,
 `docs/REVIEW-QUEUE.md` C32). Gildisrafeindir og jónir still asks for Cu²⁺, `[Ar] 3d⁹`, which comes
 out the same whether or not a student knows that Cu is an exception.
+
+## Blokkir lotukerfisins (2026-12-28)
+
+Built for the third-year elective EFNA3RL05, whose first week reviews chapter 6 with elements the
+levels never reach: they stop at strontíum. It is the last card on the menu, after Gildisrafeindir
+og jónir (the names and order Siggi approved on 2026-12-28). It has three parts:
+
+1. **The walk.** The whole periodic table, with nothing on it but symbols. Each square is one
+   electron more than the one before, and the card under the table says where that electron went.
+   A square visited takes its block's colour. The walk is done once the first and the last square
+   of all four blocks are found, since those two give a block's width; only then does the screen
+   say that a block is as wide as its subshell holds electrons.
+2. **The rule**, on osmíum, which the practice never asks for, with silfur as the exception.
+3. **Ten items, both ways:** write the short form of an element (three), find the
+   square of a configuration (three), find one element for a pattern of valence electrons (two),
+   and last the two exceptions Mo and Au. `N af 10 rétt`; opened from Year 1 it is `N af 8 rétt`,
+   and the two exceptions follow the result as Ítarefni, as Cr and Cu do in Stig 3.
+
+What matters before touching it:
+
+- **Nothing about an element is typed in but its exceptions.** The names and places are in
+  `packages/shared/data/periodic-table.ts` (all 118, with the official names Siggi ruled on for the
+  book on 2026-11-20), and the configurations in `packages/shared/engine/electrons.ts`, which was
+  this game's own `engine/gildi.ts` until this section went past krypton. `blokkir.ts` holds which
+  elements are asked about and nothing of their answers.
+- **The f rows run from La to Yb and Ac to No, as in Brown**, which the elective reads. Then every
+  square is one electron and the blocks are 2, 6, 10 and 14 wide. The Icelandic book keeps La and
+  Ac in group 3; the rule page says so and how to count there.
+- **Elements the sources disagree on are never asked** (`UNSETTLED` in the engine), and neither is
+  one that the course's own exercises work with.
+- **The order of the subshells is free.** `6s² 4f⁴` and `4f⁴ 6s²` are both right, since books differ.
+  Stig 2 grades the order; there the filling order is what is asked.
+- **A square on a phone is about 18 by 24 px**, since the shape of the whole table is the subject
+  and must be on one screen. Under the table stand four arrows of 44 px (`TableSteps`) that move
+  the pick from where the finger put it.
+- **The table is `ElementTable`** in `packages/shared/components/ElementTable/`, for the elective's
+  other games too, and the practice is laid out by `TableFrame`, which moved from Lotukerfið to
+  `Practice/`.
+
+`blokkir.test.ts` holds the items, the counting and every sentence on a wrong answer, and
+`blokkir-screen.test.tsx` plays the screen. Six states stand last in the game's list in
+`e2e/mobile-game-screens.ts`. Wording and open choices: `docs/REVIEW-QUEUE.md` C85.
 
 ## The drawings (2026-12-26)
 

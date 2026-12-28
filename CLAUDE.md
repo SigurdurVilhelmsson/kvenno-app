@@ -649,7 +649,9 @@ are those of `2-ar/kinetics`, `2-ar/redox-reactions`, `1-ar/utfellingarhvorf`, `
 the six year-3 games that have one); Kanna in `1-ar/molmassi`, four predictions on
 counting by weighing, then Mólvogin, a balance that counts moles (a weighing there is a lab
 action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
-energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule;
+energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule, and Blokkir
+lotukerfisins, where the student walks all 118 elements until the s, p, d and f blocks are found
+and then reads configurations off the table both ways (for the elective EFNA3RL05);
 Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named

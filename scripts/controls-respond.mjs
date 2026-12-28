@@ -285,17 +285,26 @@ async function pressAndRead(page, index) {
   return false;
 }
 
-/** Presses an option in place: whether it is marked as picked, on a screen that can commit it. */
+/**
+ * Presses an option in place: whether it is marked as picked, and either changes a word elsewhere
+ * or stands on a screen that can commit it. The words must be at rest first, so that a late answer
+ * to the option before is never read as this one's.
+ */
 async function picks(page, index) {
   const control = page.locator(CONTROLS).nth(index);
   const mark = () =>
     control.evaluate(
       (el) => el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed') ?? el.value
     );
+  const own = await control.elementHandle();
+  const words = await otherText(own);
   const before = await mark();
+  await page.waitForTimeout(60);
+  const atRest = (await otherText(own)) === words;
   await press(control);
   await page.waitForTimeout(60);
   if ((await mark()) === before) return false;
+  if (atRest && (await otherText(own)) !== words) return true;
   for (const name of COMMITS) {
     if (await page.getByRole('button', { name, exact: true }).first().isVisible()) return true;
   }

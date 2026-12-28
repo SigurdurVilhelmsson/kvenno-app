@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
-import { focusTarget, revealSpan, useIsWide, useRevealAfterCommit } from '@shared/utils';
-
-import { usePhoneOnSide } from '../utils/tableLayout';
+import { focusTarget, revealSpan, useIsWide, useRevealAfterCommit } from '../../utils/reveal';
+import { usePhoneOnSide } from './tableLayout';
 
 export interface TableFrameProps {
   /** Changes with the item. The new one is brought on screen and its prompt focused. */
@@ -36,17 +35,22 @@ export interface TableFrameProps {
   tableLast?: boolean;
   /** The table is shown only where it has a column of its own. */
   tableBesideOnly?: boolean;
+  /**
+   * The table fits whatever width it is given (`ElementTable`), so every phone on its side has
+   * two columns. Left out for a table that scrolls sideways, which has them below `md` alone.
+   */
+  tableShrinks?: boolean;
   /** The `FeedbackPanel` and what goes with it, once there is a verdict. */
   verdict: ReactNode;
   actions: ReactNode;
 }
 
 /**
- * One practice item of this game, in the order `docs/game-ux-standard.md`
- * gives: prompt, control, verdict, action row. The shared `PracticeFrame` is
+ * One practice item with a periodic table, in the order `docs/game-ux-standard.md`
+ * gives: prompt, control, verdict, action row. `PracticeFrame` is
  * for an item whose control is fields or a list of choices; here every item is
  * read from, or answered on, the periodic table, which needs most of a screen's
- * width, so the frame is the game's own.
+ * width. Written for Lotukerfið, and moved here when Rafeindabygging needed it.
  *
  * **One column** (a phone held upright, a tablet): the question, the table, the
  * options, the verdict, the action row.
@@ -74,11 +78,12 @@ export function TableFrame({
   table,
   tableLast = false,
   tableBesideOnly = false,
+  tableShrinks = false,
   verdict,
   actions,
 }: TableFrameProps) {
   const laptop = useIsWide();
-  const onSide = usePhoneOnSide();
+  const onSide = usePhoneOnSide(tableShrinks ? 'shrinks' : 'scrolls');
   const beside = laptop || onSide;
 
   const promptRef = useRef<HTMLDivElement>(null);

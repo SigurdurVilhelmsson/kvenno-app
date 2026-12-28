@@ -148,6 +148,9 @@ export {
   SectionBar,
   PracticeActions,
   PracticeFrame,
+  TableFrame,
+  PHONE_ON_SIDE_QUERY,
+  usePhoneOnSide,
   ActionButton,
   HintButton,
   HINT_COST_WORDS,
@@ -186,6 +189,7 @@ export type {
   PracticeActionsProps,
   HintCost,
   PracticeFrameProps,
+  TableFrameProps,
   ResultScreenProps,
   PredictionStepProps,
   PredictionOption,
@@ -212,6 +216,10 @@ export type {
   RunWithExtras,
   PracticeRun,
 } from './Practice';
+
+// The whole periodic table, small enough for a phone, and the arrows that move a pick on it
+export { BlockKey, BLOCK_PAINT, ElementTable, TableSteps } from './ElementTable';
+export type { BlockKeyProps, ElementTableProps, TableStepsProps } from './ElementTable';
 
 // The shaded drawings: paints, glassware, balls and small molecules (docs/drawing-style.md)
 export {

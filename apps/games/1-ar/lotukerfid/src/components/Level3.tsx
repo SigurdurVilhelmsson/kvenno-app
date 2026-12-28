@@ -7,7 +7,9 @@ import {
   PracticeActions,
   ResultScreen,
   SectionBar,
+  TableFrame,
   Unbroken,
+  usePhoneOnSide,
   usePracticeRun,
 } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
@@ -36,9 +38,7 @@ import {
   ionMisconception,
   particleMisconception,
 } from '../utils/misconceptions';
-import { usePhoneOnSide } from '../utils/tableLayout';
 import { PeriodicTable } from './PeriodicTable';
-import { TableFrame } from './TableFrame';
 import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */

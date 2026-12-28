@@ -66,7 +66,7 @@ describe('Rafeindabygging opened from the Year 1 list', () => {
     }
   });
 
-  it('shows the same six cards, in the same order', () => {
+  it('shows the same seven cards, in the same order', () => {
     const cards = (container: HTMLElement) =>
       [...container.querySelectorAll('[data-level-card]')].map((card) =>
         card.getAttribute('data-level-card')
@@ -74,7 +74,7 @@ describe('Rafeindabygging opened from the Year 1 list', () => {
     const first = cards(open('?ar=1'));
     cleanup();
     expect(first).toEqual(cards(open('')));
-    expect(first).toEqual(['kanna', '1', '2', 'svigrum', '3', 'gildi']);
+    expect(first).toEqual(['kanna', '1', '2', 'svigrum', '3', 'gildi', 'blokkir']);
   });
 
   it('keeps the way back after a section is opened and left', () => {

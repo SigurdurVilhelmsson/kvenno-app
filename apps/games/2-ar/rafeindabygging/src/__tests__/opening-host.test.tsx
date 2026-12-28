@@ -35,9 +35,9 @@ const card = (container: HTMLElement, id: string) =>
   container.querySelector(`[data-level-card="${id}"]`) as HTMLElement;
 
 describe('the menu of Rafeindabygging', () => {
-  it('opens on Kanna and sets Svigrúmsmyndir after Stig 2', () => {
+  it('opens on Kanna and sets a practice after Stig 2 and two after Stig 3', () => {
     const { container } = render(<App />);
-    expect(cards(container)).toEqual(['kanna', '1', '2', 'svigrum', '3', 'gildi']);
+    expect(cards(container)).toEqual(['kanna', '1', '2', 'svigrum', '3', 'gildi', 'blokkir']);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
     expect(card(container, 'svigrum').textContent).toContain('Æfing');
     expect(card(container, 'svigrum').textContent).toContain(SVIGRUM_TITLE);

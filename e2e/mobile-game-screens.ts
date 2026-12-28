@@ -260,6 +260,51 @@ const RAF_KANNA_PREDICTION_SE: LoopCheck = {
   viewports: RAF_KANNA_PHONES,
 };
 /**
+ * Blokkir lotukerfisins in the same game: a walk over the periodic table until the first and
+ * last square of each block are found, the page with the rule, and ten items, some typed and
+ * some answered with a square of the table. A square is named by its atomic number.
+ */
+const tableSquare = (z: number): ScreenStep => ({ css: `[data-element-table] [data-z="${z}"]` });
+const BLOKKIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="blokkir"]' }, { wait: 300 }];
+/** Every edge but the last: ytterbíum (70) ends the walk. */
+const BLOKKIR_ALMOST_FOUND: ScreenStep[] = [
+  ...BLOKKIR_OPEN,
+  ...[4, 5, 10, 21, 30, 57].map(tableSquare),
+];
+const BLOKKIR_RULE: ScreenStep[] = [
+  ...BLOKKIR_ALMOST_FOUND,
+  tableSquare(70),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  WAIT_GUARD,
+];
+const BLOKKIR_PRACTICE: ScreenStep[] = [
+  ...BLOKKIR_RULE,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const blokkirWrite = (gas: string, text: string): ScreenStep[] => [
+  { clickRole: ['radio', `[${gas}]`] },
+  { fill: ['#blokkir-input', text] },
+];
+const blokkirPast = (answer: ScreenStep[]): ScreenStep[] => [
+  ...answer,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+  WAIT_GUARD,
+];
+const BLOKKIR_TO_FIND: ScreenStep[] = [
+  ...BLOKKIR_PRACTICE,
+  ...blokkirPast(blokkirWrite('Kr', '5s2 4d2')),
+  ...blokkirPast(blokkirWrite('Xe', '6s2 4f4')),
+  ...blokkirPast(blokkirWrite('Xe', '6s2 4f14 5d10 6p1')),
+];
+const BLOKKIR_TO_EXCEPTIONS: ScreenStep[] = [
+  ...BLOKKIR_TO_FIND,
+  ...[51, 74, 66, 34, 40].flatMap((z) => blokkirPast([tableSquare(z)])),
+];
+/**
  * Stig 3 opened from the Year 1 list (2026-12-25): six elements that follow the rule are
  * counted, and Cr and Cu come after the result as Ítarefni, taught on a page of their own.
  * The first option may be right or wrong; either way Næsta leads on.
@@ -12626,6 +12671,85 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { css: '[role="radio"]' },
         { clickRole: ['button', 'Athuga'] },
         SETTLE,
+      ],
+    },
+    {
+      name: 'Blokkir lotukerfisins — gangan',
+      steps: BLOKKIR_ALMOST_FOUND,
+      loop: {
+        prompt: { css: '[data-walk-card]' },
+        action: { css: '[data-element-table] [data-z="70"]' },
+        answer: [],
+        verdict: { text: 'Svæðin heita blokkir.' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        midItem: true,
+        // The card names the square last picked, so what tells the page from the next one is
+        // the key, which the rule page has none of.
+        signature: { css: '[data-block-key="s"]' },
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Blokkir lotukerfisins — reglan',
+      steps: BLOKKIR_RULE,
+    },
+    {
+      name: 'Blokkir lotukerfisins — skrifa skipan',
+      steps: BLOKKIR_PRACTICE,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // 5d for 4d: the right count in the wrong shell.
+        answer: blokkirWrite('Kr', '5s2 5d2'),
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        typed: true,
+        together: [[{ css: '[data-item-start]' }, { css: '#blokkir-input' }]],
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Blokkir lotukerfisins — finna reit',
+      steps: BLOKKIR_TO_FIND,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        // Tellúr beside antímon.
+        answer: [tableSquare(52)],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Blokkir lotukerfisins — svarið og leiðin í töflunni',
+      steps: [
+        ...BLOKKIR_TO_FIND,
+        tableSquare(52),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: 'Blokkir lotukerfisins — undantekning',
+      steps: [
+        ...BLOKKIR_TO_EXCEPTIONS,
+        ...blokkirWrite('Kr', '5s1 4d5'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
       ],
     },
   ],
