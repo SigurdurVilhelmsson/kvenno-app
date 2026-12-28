@@ -197,6 +197,11 @@ const MID_WORD_SCREENS: { game: string; screen: string; why: string }[] = [
       'The ΔH°f table folds each compound onto one line on a phone; at 320x640 ' +
       "'Koldíoxíð (fljótandi)' broke as Koldíoxí|ð until the row wrapped below 340 px.",
   },
+  {
+    game: '1-ar/reynsluformulur',
+    screen: 'Hluti 3 — kynning',
+    why: "The bar's title broke as Sameindaformúl|a beside an empty cell, at 360 px too.",
+  },
 ];
 
 /** Every place where a text node wraps between two letters, as `before|after in <tag.class>`. */

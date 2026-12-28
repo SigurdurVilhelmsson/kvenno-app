@@ -41,7 +41,7 @@ describe("the menu's link to the titration chains", () => {
   it('says what the link is for, in a sentence the link finishes', () => {
     render(<App />);
     expect(line().textContent).toBe(
-      'Æfðu útreikninginn skref fyrir skref í leiknum Einingakeðjan: Keðjur í títrun'
+      'Æfðu útreikninginn skref fyrir skref í viðfangsefninu Einingakeðjan: Keðjur í títrun'
     );
   });
 

@@ -80,10 +80,10 @@ describe('the game leans on nothing taught after it', () => {
       .join('\n')
       .replace(/\s+/g, ' ');
     const named = text.match(
-      /.{0,24}\b(?:Jafnvægisstjóri|Sýrufastinn|Stuðpúðasmíði|pH Títrun|Leysnijafnvægi|Varmafræði)\b/g
+      /.{0,30}\b(?:Jafnvægisstjóri|Sýrufastinn|Stuðpúðasmíði|pH Títrun|Leysnijafnvægi|Varmafræði)\b/g
     );
     expect(named?.length).toBeGreaterThan(0);
     for (const mention of named ?? [])
-      expect(mention).toMatch(/um (?:það|hann|þær|hana) er leikurinn /i);
+      expect(mention).toMatch(/um (?:það|hann|þær|hana) er viðfangsefnið /i);
   });
 });

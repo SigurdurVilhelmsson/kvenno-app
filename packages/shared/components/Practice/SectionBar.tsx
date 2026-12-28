@@ -48,13 +48,15 @@ export function SectionBar({ title, onBack, position, className = '' }: SectionB
           ← Til baka
         </button>
         <h1
-          className={`min-w-0 text-center text-pretty text-base leading-tight sm:text-lg sm:leading-7 font-bold text-warm-800 ${stacked ? 'max-sm:order-last max-sm:basis-full' : ''}`}
+          className={`min-w-0 phone:min-w-min phone:shrink-[999] text-center text-pretty text-base leading-tight sm:text-lg sm:leading-7 font-bold text-warm-800 ${stacked ? 'max-sm:order-last max-sm:basis-full' : ''}`}
         >
           {title}
         </h1>
-        {/* An empty cell keeps the title centred where there is no position. */}
+        {/* An empty cell keeps the title centred where there is no position. On a phone the title
+            wraps first and then this cell gives way, never narrower than its own numbers, so a
+            long word of the title stays whole. */}
         <span
-          className="shrink-0 whitespace-nowrap text-sm font-semibold text-warm-600 min-w-[4.5rem] text-right phone:min-w-[3rem]"
+          className="shrink-0 whitespace-nowrap text-sm font-semibold text-warm-600 min-w-[4.5rem] text-right phone:w-12 phone:min-w-min phone:shrink"
           {...(position
             ? { 'aria-label': `${position.current} af ${position.total}` }
             : { 'aria-hidden': true })}
