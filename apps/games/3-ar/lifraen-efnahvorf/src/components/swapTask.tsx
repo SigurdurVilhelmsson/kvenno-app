@@ -1,5 +1,6 @@
 import { Segments } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import type { Task } from '@shared/components/Sections';
 
 import {
   bondRight,
@@ -13,7 +14,6 @@ import {
 } from '../data/skipti';
 import type { Product, Swap } from '../engine/substitute';
 import { ReactionView, type MarkMode } from './ReactionView';
-import type { Task } from './Task';
 
 interface Marked {
   mode: MarkMode;

@@ -9,6 +9,14 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import {
+  anyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  TeachingPage,
+  Words,
+} from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { hydrogensOn, parseSmiles } from '@shared/engine/molecule';
 import { useItemTop } from '@shared/utils';
@@ -25,9 +33,6 @@ import {
 import { alkeneEnds, cationOf } from '../engine/addition';
 import { addTask } from './addTask';
 import { Cation } from './Cation';
-import { CountedSection, TeachingPage, type SectionProps } from './Section';
-import { anyTask, OneTask } from './Task';
-import { Words } from './Words';
 
 const TASKS = ADD_ITEMS.map((item) => anyTask(addTask(item)));
 

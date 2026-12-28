@@ -2,7 +2,9 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import App, { PROGRESS_KEY, type Progress } from '../App';
+import type { SectionsProgress } from '@shared/components/Sections';
+
+import App, { PROGRESS_KEY } from '../App';
 import { MARKED_ITEMS } from '../data/hverGefur';
 import {
   KANNA_SUMMARY,
@@ -26,7 +28,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
+const saved = () =>
+  JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as SectionsProgress | null;
 const open = () => {
   const { container } = render(<App />);
   const game = player(container);

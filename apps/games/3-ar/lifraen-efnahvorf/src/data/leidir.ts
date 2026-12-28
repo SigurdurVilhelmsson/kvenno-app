@@ -1,7 +1,7 @@
 import type { PredictionOption } from '@shared/components';
 
 import type { Scene, SceneAtom } from '../engine/push';
-import type { ChoiceItem } from './choice';
+import type { MoleculeChoice } from './moleculeChoice';
 
 export const LEIDIR_TITLE = '4. SN1 og SN2';
 
@@ -116,7 +116,7 @@ export const SEARCH_PAGE = {
     'Leiðirnar tvær ganga hvor í sína áttina. Þegar hópunum fjölgar þrengist um kolefnið og beina leiðin lokast, en katjónin verður stöðugri og hin leiðin opnast. Leiðin í einu skrefi heitir SN2 og leiðin um katjón heitir SN1.',
 };
 
-export const PATH_ITEMS: readonly ChoiceItem[] = [
+export const PATH_ITEMS: readonly MoleculeChoice[] = [
   {
     id: 'stig',
     prompt: 'Hvers konar kolefni ber brómið í 2-brómbútan?',

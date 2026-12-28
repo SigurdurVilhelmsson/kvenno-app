@@ -14,7 +14,7 @@ const named = (word: string) =>
   );
 
 /**
- * The game's running text. A line never ends inside a name or a formula with a hyphen or a
+ * Running text. A line never ends inside a name or a formula with a hyphen or a
  * bond in it (`própan-1-ól`, `C–Br-tenginu`, `CH₃-hópi`), nor inside braces, which keep an
  * expression whole: `{hraði = k[R–Br]}`.
  */

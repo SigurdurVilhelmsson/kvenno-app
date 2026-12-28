@@ -9,6 +9,14 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import {
+  anyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  TeachingPage,
+  Words,
+} from '@shared/components/Sections';
 import { CardPicture, Shadow, Tube } from '@shared/components/Shaded';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
@@ -24,9 +32,6 @@ import {
 } from '../data/redox';
 import { countBonds, treated } from '../engine/redox';
 import { redoxTask } from './redoxTask';
-import { CountedSection, TeachingPage, type SectionProps } from './Section';
-import { anyTask, OneTask } from './Task';
-import { Words } from './Words';
 
 const TASKS = REDOX_ITEMS.map((item) => anyTask(redoxTask(item)));
 

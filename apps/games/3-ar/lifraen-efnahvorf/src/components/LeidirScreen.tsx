@@ -8,6 +8,14 @@ import {
   Segments,
   useExploreOnward,
 } from '@shared/components';
+import {
+  anyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  TeachingPage,
+  Words,
+} from '@shared/components/Sections';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -20,13 +28,10 @@ import {
   type Path,
   type PathPrediction,
 } from '../data/leidir';
-import { choiceTask } from './choiceTask';
 import { ElectronScene } from './ElectronScene';
-import { CountedSection, TeachingPage, type SectionProps } from './Section';
-import { anyTask, OneTask } from './Task';
-import { Words } from './Words';
+import { moleculeChoice } from './moleculeChoice';
 
-const TASKS = PATH_ITEMS.map((item) => anyTask(choiceTask(item)));
+const TASKS = PATH_ITEMS.map((item) => anyTask(moleculeChoice(item)));
 
 /** SN1 og SN2: which of the two ways a substitution goes, and what decides it. */
 export function LeidirScreen(props: SectionProps) {

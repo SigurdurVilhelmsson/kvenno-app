@@ -1,5 +1,6 @@
 import { Segments } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import { type Task, Words } from '@shared/components/Sections';
 import { parseSmiles } from '@shared/engine/molecule';
 
 import {
@@ -16,8 +17,6 @@ import {
   type RingItem,
 } from '../data/bensen';
 import { groupsOn, landsOn, ringOfSix } from '../engine/ring';
-import type { Task } from './Task';
-import { Words } from './Words';
 
 const NOTHING: RingAnswer = { group: null, places: [] };
 

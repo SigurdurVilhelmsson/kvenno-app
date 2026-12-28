@@ -9,6 +9,7 @@ import {
   Segments,
   useExploreOnward,
 } from '@shared/components';
+import { Words } from '@shared/components/Sections';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
 import {
@@ -26,7 +27,6 @@ import { moved } from '../data/scenes';
 import { push, type Source } from '../engine/push';
 import { sceneInWords } from '../engine/sceneWords';
 import { ElectronScene } from './ElectronScene';
-import { Words } from './Words';
 
 const PAGES = 3;
 const meeting = (id: string) => MEETINGS.find((each) => each.id === id)!;

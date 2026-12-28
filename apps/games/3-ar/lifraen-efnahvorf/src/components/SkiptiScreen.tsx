@@ -1,15 +1,20 @@
 import { useState } from 'react';
 
 import { InfoBox, PredictionStep, Unbroken } from '@shared/components';
+import {
+  anyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  TeachingPage,
+  Words,
+} from '@shared/components/Sections';
 import { useItemTop } from '@shared/utils';
 
 import { PATTERNS, productOf, SKIPTI_TITLE, SWAP_ITEMS, WHOSE_WATER } from '../data/skipti';
 import type { Reactant } from '../engine/substitute';
 import { ReactionView } from './ReactionView';
-import { CountedSection, TeachingPage, type SectionProps } from './Section';
 import { ProductView, swapTask } from './swapTask';
-import { anyTask, OneTask } from './Task';
-import { Words } from './Words';
 
 const TASKS = SWAP_ITEMS.map((item) => anyTask(swapTask(item)));
 

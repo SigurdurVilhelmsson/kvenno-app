@@ -10,6 +10,14 @@ import {
   Segments,
   type PracticeRun,
 } from '@shared/components';
+import {
+  CountedSection,
+  type SectionProps,
+  TeachingPage,
+  usePerItem,
+  verdictLines,
+  Words,
+} from '@shared/components/Sections';
 import { useIsPhone } from '@shared/utils';
 
 import { ARROW_TASKS, arrowsRight, arrowSlip, ORVAR_TITLE } from '../data/orvar';
@@ -17,14 +25,6 @@ import { HYDROXIDE_BROMOMETHANE, moved } from '../data/scenes';
 import { push, type Arrow, type Source } from '../engine/push';
 import { sceneInWords } from '../engine/sceneWords';
 import { ElectronScene } from './ElectronScene';
-import {
-  CountedSection,
-  TeachingPage,
-  usePerItem,
-  verdictLines,
-  type SectionProps,
-} from './Section';
-import { Words } from './Words';
 
 /** Sveigðar örvar: the student draws the arrows of a step, and sees what they do. */
 export function OrvarScreen(props: SectionProps) {

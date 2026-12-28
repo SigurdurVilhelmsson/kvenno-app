@@ -47,7 +47,7 @@ agent goes. `radicals.ts` says what a radical makes of what it meets, and writes
 repeating unit from the monomer. A nitro group is one atom to the line drawings, `NO₂`, since its
 own bonds never take part.
 
-**A task is one object** (`components/Task.tsx`): the question, the control, what is right, what a
+**A task is one object** (`Task` in `packages/shared/components/Sections/`): the question, the control, what is right, what a
 wrong entry gets told. `swapTask`, `ringTask`, `addTask`, `redoxTask` and `choiceTask` each make one
 from an item of the data. That is what lets the mixed practice use every part's own control.
 
@@ -84,10 +84,10 @@ The shares of ortó, meta and para in `data/bensen.ts` are from the same book, t
 
 ## Layout
 
-`Section.tsx` holds the shape the counted sections share: a teaching page, a practice loop, a result.
+The shape the counted sections share (a teaching page, a practice loop, a result) and the menu's
+parts are in `packages/shared/components/Sections/`, since the elective's other games use them too.
 `ElectronScene.tsx` draws a scene and takes presses on its atoms and bonds; `ReactionView.tsx` draws
-two molecules as line drawings with marks, and what the marks make. `Words.tsx` keeps a chemical
-name, a formula or a bond on one line, and writes the N of SN1 as a subscript.
+two molecules as line drawings with marks, and what the marks make.
 
 ## Tests
 

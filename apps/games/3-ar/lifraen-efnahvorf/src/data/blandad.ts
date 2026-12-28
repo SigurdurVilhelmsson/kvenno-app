@@ -1,6 +1,6 @@
 import type { AddItem } from './alagning';
 import type { RingItem } from './bensen';
-import type { ChoiceItem } from './choice';
+import type { MoleculeChoice } from './moleculeChoice';
 import type { RedoxItem } from './redox';
 import type { SwapItem } from './skipti';
 
@@ -38,7 +38,7 @@ export type ProductStep =
   | { by: 'ring'; item: RingItem }
   | { by: 'add'; item: AddItem }
   | { by: 'redox'; item: RedoxItem }
-  | { by: 'choice'; item: ChoiceItem };
+  | { by: 'choice'; item: MoleculeChoice };
 
 export interface MixedReaction {
   id: string;

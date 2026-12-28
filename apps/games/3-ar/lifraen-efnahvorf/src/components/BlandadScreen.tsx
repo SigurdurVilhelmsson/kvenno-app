@@ -2,6 +2,15 @@ import { Fragment } from 'react';
 
 import { OptionList } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import {
+  anyTask,
+  type AnyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  type Task,
+  Words,
+} from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
 
@@ -16,13 +25,10 @@ import {
   type ProductStep,
 } from '../data/blandad';
 import { addTask } from './addTask';
-import { choiceTask } from './choiceTask';
+import { moleculeChoice } from './moleculeChoice';
 import { redoxTask } from './redoxTask';
 import { ringTask } from './ringTask';
-import { CountedSection, type SectionProps } from './Section';
 import { swapTask } from './swapTask';
-import { anyTask, OneTask, type AnyTask, type Task } from './Task';
-import { Words } from './Words';
 
 function productTask(step: ProductStep): AnyTask {
   switch (step.by) {
@@ -35,7 +41,7 @@ function productTask(step: ProductStep): AnyTask {
     case 'redox':
       return anyTask(redoxTask(step.item, { askKind: false }));
     case 'choice':
-      return anyTask(choiceTask(step.item));
+      return anyTask(moleculeChoice(step.item));
   }
 }
 

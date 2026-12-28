@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { SectionProps } from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
 
@@ -14,7 +15,6 @@ import { HverGefurScreen } from '../components/HverGefurScreen';
 import { LeidirScreen } from '../components/LeidirScreen';
 import { OrvarScreen } from '../components/OrvarScreen';
 import { RedoxScreen } from '../components/RedoxScreen';
-import type { SectionProps } from '../components/Section';
 import { SkiptiScreen } from '../components/SkiptiScreen';
 import { StakeindirScreen } from '../components/StakeindirScreen';
 import { ADD_ITEMS, ADD_PREDICTION, ADD_SEARCH, ALKENES } from '../data/alagning';

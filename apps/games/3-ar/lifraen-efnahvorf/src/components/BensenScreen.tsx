@@ -10,6 +10,14 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import {
+  anyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  TeachingPage,
+  Words,
+} from '@shared/components/Sections';
 import { parseSmiles } from '@shared/engine/molecule';
 import { useItemTop, useRevealAfterCommit } from '@shared/utils';
 
@@ -24,9 +32,6 @@ import {
 } from '../data/bensen';
 import { groupsOn, placeFrom, ringOfSix, type Place } from '../engine/ring';
 import { ringTask } from './ringTask';
-import { CountedSection, TeachingPage, type SectionProps } from './Section';
-import { anyTask, OneTask } from './Task';
-import { Words } from './Words';
 
 const TASKS = RING_ITEMS.map((item) => anyTask(ringTask(item)));
 

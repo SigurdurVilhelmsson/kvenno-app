@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+import { useArmedAfter, useScreenTop } from '../../utils';
 import {
   ActionButton,
   ResultScreen,
   SectionBar,
   usePracticeRun,
   type PracticeRun,
-} from '@shared/components';
-import { useArmedAfter, useScreenTop } from '@shared/utils';
+} from '../Practice';
 
 export interface SectionProps {
   /** Called once per run, as the result opens. */

@@ -9,6 +9,14 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { ELEMENT_VISUALS } from '@shared/components/AnimatedMolecule/molecule.constants';
+import {
+  anyTask,
+  CountedSection,
+  OneTask,
+  type SectionProps,
+  TeachingPage,
+  Words,
+} from '@shared/components/Sections';
 import { ball } from '@shared/components/Shaded';
 import { focusTarget, useItemTop } from '@shared/utils';
 
@@ -29,12 +37,9 @@ import {
   type Partner,
   type Radical,
 } from '../engine/radicals';
-import { choiceTask } from './choiceTask';
-import { CountedSection, TeachingPage, type SectionProps } from './Section';
-import { anyTask, OneTask } from './Task';
-import { Words } from './Words';
+import { moleculeChoice } from './moleculeChoice';
 
-const TASKS = RADICAL_ITEMS.map((item) => anyTask(choiceTask(item)));
+const TASKS = RADICAL_ITEMS.map((item) => anyTask(moleculeChoice(item)));
 
 /** Stakeindir og fjölliður: a chain of single electrons, and a molecule that grows by one. */
 export function StakeindirScreen(props: SectionProps) {

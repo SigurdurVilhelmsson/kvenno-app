@@ -5,9 +5,9 @@ import { parseSmiles } from '@shared/engine/molecule';
 import { ADD_ITEMS, cationDegree, degreeWord, type AddItem } from '../data/alagning';
 import { NEW_GROUPS, RING_ITEMS, type RingItem } from '../data/bensen';
 import { KIND_NAMES, MIXED, type Kind } from '../data/blandad';
-import type { ChoiceItem } from '../data/choice';
 import { MARKED_ITEMS, REASONS } from '../data/hverGefur';
 import { PATH_ITEMS } from '../data/leidir';
+import type { MoleculeChoice } from '../data/moleculeChoice';
 import { ARROW_TASKS } from '../data/orvar';
 import { KINDS, kindOf, REDOX_ITEMS, redoxOptions, type RedoxItem } from '../data/redox';
 import { rightSwap, SWAP_ITEMS, type SwapItem } from '../data/skipti';
@@ -92,7 +92,7 @@ const FILL = {
     const kind = KINDS.find(({ value }) => value === kindOf(item))!.text;
     if (game.has(kind)) game.press(kind);
   },
-  choice(game: Player, { options }: ChoiceItem, right: boolean) {
+  choice(game: Player, { options }: MoleculeChoice, right: boolean) {
     game.choose(options.find(({ correct }) => Boolean(correct) === right)!.text);
   },
 };

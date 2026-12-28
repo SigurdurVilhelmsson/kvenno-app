@@ -1,5 +1,6 @@
 import { Segments } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import { type Task, Words } from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
 
@@ -18,8 +19,6 @@ import {
 } from '../data/alagning';
 import { cationOf, hydrogenGoesTo } from '../engine/addition';
 import { Cation } from './Cation';
-import type { Task } from './Task';
-import { Words } from './Words';
 
 const NOTHING: AddAnswer = { hydrogen: null, degree: null };
 

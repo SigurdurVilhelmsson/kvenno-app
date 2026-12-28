@@ -1,12 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
-import { OptionList } from '@shared/components';
-import { LineView } from '@shared/components/LineDrawing';
-import { nameMolecule } from '@shared/engine/iupac';
-import { parseSmiles } from '@shared/engine/molecule';
-import { shuffleArray } from '@shared/utils';
-
-import type { ChoiceItem } from '../data/choice';
+import { shuffleArray } from '../../utils';
+import { OptionList } from '../Practice';
+import type { ChoiceItem } from './choice';
 import type { ControlProps, Task } from './Task';
 import { Words } from './Words';
 
@@ -15,21 +11,13 @@ interface Picked {
 }
 const NOTHING: Picked = { picked: null };
 
-/** A question answered by choosing. Each option carries its own reason. */
-export function choiceTask(item: ChoiceItem): Task<Picked> {
+/** A question answered by choosing. Each option carries its own reason. `given` stands under it. */
+export function choiceTask(item: ChoiceItem, given?: ReactNode): Task<Picked> {
   const right = item.options.find(({ correct }) => correct)!;
   return {
     id: item.id,
     question: item.prompt,
-    given: item.smiles && (
-      <div className="mt-2">
-        <LineView
-          mol={parseSmiles(item.smiles)}
-          label={nameMolecule(parseSmiles(item.smiles)).name}
-          dots={false}
-        />
-      </div>
-    ),
+    given,
     hint: item.hint,
     empty: NOTHING,
     control: (props) => <Choices key={item.id} item={item} {...props} />,

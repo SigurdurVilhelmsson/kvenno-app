@@ -9,6 +9,14 @@ import {
   PracticeFrame,
   type PracticeRun,
 } from '@shared/components';
+import {
+  CountedSection,
+  type SectionProps,
+  TeachingPage,
+  usePerItem,
+  verdictLines,
+  Words,
+} from '@shared/components/Sections';
 import { useIsPhone } from '@shared/utils';
 
 import {
@@ -23,14 +31,6 @@ import { BROMOETHANE, HYDROXIDE, PROPENE, TERT_BUTYL_CATION } from '../data/scen
 import type { Scene } from '../engine/push';
 import { sceneInWords } from '../engine/sceneWords';
 import { ElectronScene } from './ElectronScene';
-import {
-  CountedSection,
-  TeachingPage,
-  usePerItem,
-  verdictLines,
-  type SectionProps,
-} from './Section';
-import { Words } from './Words';
 
 /** Kjarnsækin og rafsækin efni: what a marked atom or bond does with electrons, and why. */
 export function HverGefurScreen(props: SectionProps) {

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 
 import { OptionList, Segments } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import { type ControlProps, type Task, Words } from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
 import { shuffleArray } from '@shared/utils';
@@ -18,8 +19,6 @@ import {
   type RedoxAnswer,
   type RedoxItem,
 } from '../data/redox';
-import type { ControlProps, Task } from './Task';
-import { Words } from './Words';
 
 const NOTHING: RedoxAnswer = { kind: null, product: null };
 

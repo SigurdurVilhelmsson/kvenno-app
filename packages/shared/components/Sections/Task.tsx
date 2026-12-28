@@ -1,13 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 
-import {
-  FeedbackPanel,
-  HintButton,
-  PracticeActions,
-  PracticeFrame,
-  type PracticeRun,
-} from '@shared/components';
-
+import { FeedbackPanel } from '../FeedbackPanel';
+import { HintButton, PracticeActions, PracticeFrame, type PracticeRun } from '../Practice';
 import { usePerItem, verdictLines } from './Section';
 import { Words } from './Words';
 

@@ -1,7 +1,7 @@
 import type { PredictionOption } from '@shared/components';
 
 import type { Monomer } from '../engine/radicals';
-import type { ChoiceItem } from './choice';
+import type { MoleculeChoice } from './moleculeChoice';
 
 export const STAKEINDIR_TITLE = '8. Stakeindir og fjölliður';
 
@@ -67,7 +67,7 @@ export const POLYMER_PAGE = {
     'Í hvert sinn opnast eitt {π-tengi}. Önnur rafeindin fer í nýja tengið og hin verður eftir á endanum, svo keðjan getur lengst áfram. Sama einingin endurtekur sig og efnið heitir {fjölliða}.',
 };
 
-export const RADICAL_ITEMS: readonly ChoiceItem[] = [
+export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
   {
     id: 'hvad-er',
     prompt: 'Hver þessara agna er stakeind?',
