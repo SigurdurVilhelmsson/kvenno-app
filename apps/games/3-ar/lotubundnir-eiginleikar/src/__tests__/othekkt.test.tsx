@@ -150,6 +150,6 @@ describe('the practice', () => {
     game.pick(elementOf(symbol).z);
     game.press('Athuga');
     expect(game.verdict()).toContain('Rétt!');
-    expect(game.verdict()).toContain('passar líka');
+    expect(game.verdict()).toContain('passa líka');
   });
 });

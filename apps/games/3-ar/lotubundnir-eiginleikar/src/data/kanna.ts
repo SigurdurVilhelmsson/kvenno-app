@@ -62,7 +62,8 @@ export const QUANTITIES: readonly {
     id: 'roteindir',
     text: 'Róteindir',
     of: (z) => protons(atomOf(z)),
-    finding: 'Passar ekki. Talan hækkar líka frá argoni til kalíums, þar sem atómið stækkar.',
+    finding:
+      'Passar ekki. Róteindirnar eru jafnmargar og rafeindirnar, svo talan hækkar líka frá argoni til kalíums.',
   },
   {
     id: 'kjarnarafeindir',

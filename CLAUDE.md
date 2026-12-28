@@ -16,10 +16,10 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 26 chemistry games (single-file HTML, except the 3 Three.js ones)
+│   └── games/            # 27 chemistry games (single-file HTML, except the 3 Three.js ones)
 │       ├── 1-ar/         # 10 games for year 1
 │       ├── 2-ar/         # 8 games for year 2
-│       └── 3-ar/         # 7 games for year 3
+│       └── 3-ar/         # 9 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
 ├── server/               # Express backend (Claude AI proxy + PDF generation)
@@ -509,7 +509,7 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 **Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan
 **Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging
-**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi
+**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar
 
 ### Curriculum chains
 
@@ -517,6 +517,7 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 Y1: Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan
 Y2: Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
 Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
+EFNA3RL05: Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun
 ```
 
 **All three years run in the order the courses teach in, not the book's (2026-12-22).** Siggi ruled
@@ -530,6 +531,16 @@ The Y1 hub shows its games under the two course names. Each year's `chain-string
 holds the line to the hub's card order; the Y3 one maps the three nodes whose label is not the
 card's title. Notes below that place a game "between" two others in a chain describe the book's
 order at the time they were written.
+
+**The third-year elective EFNA3RL05 has a line of its own (2026-12-28).** Siggi chose "All, in course
+order" for its new games: Lotubundnir eiginleikar, then a section on whole redox equations in
+`2-ar/redox-reactions`, Galvaníker, Rafgreining, Kjarnahvörf, Helmingunartími and Kjarnorka, one PR
+each. The Year 3 page therefore shows its games under two headings, as Year 1 does, and
+`3-ar/syrufastinn`'s `chain-string.test.ts` holds each heading's games to their own line. The
+elective's line starts and goes on in second-year games, which keep their own line. Brown's
+exercises and the class's tests for that course are kinds of task to train, never text or numbers
+to copy. Its labs (flame tests, a galvanic cell, a demonstration of the students' own) get no
+virtual copy, since the trying is their point.
 
 **One game stands on two years' lists (2026-12-24).** EFNA2AT02 ends on rafeindaskipan, so the
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
@@ -618,7 +629,7 @@ shared parts in `packages/shared/components/Practice/` build them:
 
 On a laptop the view sits beside its controls (`useIsWide`), so the verdict and `Næsta` are on
 screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` holds the games in its
-`ALIGNED` list to the standard, and all 26 games are in it since 2026-12-23, when
+`ALIGNED` list to the standard, and every game is in it since 2026-12-23, when
 `1-ar/takmarkandi`'s three levels joined its bench. A new game joins the list as it is built; one
 screen of a game not yet in it would join `ALIGNED_FILES`, which is empty. A new screen in a game
 in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmatilraunin and Tvær
@@ -691,7 +702,12 @@ neither the count of molecules nor the grams tells what runs out; and in `1-ar/r
 Kanna's first four pages, where magnesium is burnt in a crucible until its mass stands still and
 two weighings give the formula; and in `1-ar/einingakedjan` Flæðiritið, a map of units and
 substances where the student finds the route before any number, and the practice Getur svarið
-staðist?, where an answer is judged by its unit, its substance and its size. The standard's table
+staðist?, where an answer is judged by its unit, its substance and its size; and in
+`3-ar/lotubundnir-eiginleikar` Kanna, where the student looks for the one number that follows the
+size of atoms and only then hears that it is virk kjarnhleðsla, the graph the student sets the
+points on and then reads with its lines unnamed, Óþekkt frumefni, where any element that fits every
+statement is right, and Ljós frá örvuðum rafeindum, where natríum's yellow light is found by
+changing an energy difference. The standard's table
 _Which games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the
 same bar and buttons, and the standard says what each keeps.
 
@@ -807,7 +823,7 @@ games were migrated; the design's Outcome section has the before→after per gam
   falling to `<body>` fails). A difference that is not a focus move is a defect, not a note — do
   not mask it away. **It runs on every PR since 2026-10-03** as the `desktop-compare` CI job:
   the base's games are built in the same job, the comparison covers the games the PR touches
-  (all 26 when it touches shared code, `e2e/`, `scripts/` or the build), and the result is the
+  (all of them when it touches shared code, `e2e/`, `scripts/` or the build), and the result is the
   job summary plus a `desktop-compare` artifact of PNGs. **It is a report, not a gate** — a
   content change moves desktop geometry on purpose — so read the summary on any PR that should
   not touch the desktop. **Mark anything that moves on every frame `data-live`** (a simulation, a

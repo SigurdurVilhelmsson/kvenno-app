@@ -70,7 +70,8 @@ export function OthekktScreen({ onComplete, onBack }: SectionProps) {
   const reason = () => {
     if (!out) return slip();
     if (!run.isRight) return `Rétt svar: ${anyOf(answers)}\n${item.note}`;
-    return others.length > 0 ? `${item.note} ${capitalNameOf(others)} passar líka.` : item.note;
+    if (others.length === 0) return item.note;
+    return `${item.note} ${capitalNameOf(others)} ${others.length === 1 ? 'passar' : 'passa'} líka.`;
   };
 
   return (

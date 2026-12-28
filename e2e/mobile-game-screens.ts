@@ -3097,6 +3097,90 @@ const orgL2Past = (count: number): ScreenStep[] => [
   ]).flat(),
 ];
 
+/**
+ * Lotubundnir eiginleikar (`3-ar/lotubundnir-eiginleikar`): Kanna, six numbered sections and
+ * Óþekkt frumefni, all in one practice loop, and Ljós frá örvuðum rafeindum. A wrong first try
+ * offers Næsta beside Reyna aftur, so a path goes past an item with whatever is quickest to
+ * enter: the first option, a 1 in every field, the four things in the order they stand, or the
+ * middle of each open line on the graph.
+ */
+const lotuOpen = (section: string): ScreenStep[] => [
+  { css: `[data-level-card="${section}"]` },
+  { wait: 300 },
+];
+const lotuStart = (section: string): ScreenStep[] => [
+  ...lotuOpen(section),
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const LOTU_CHOICE: ScreenStep[] = [{ css: '[role="radio"]' }];
+const lotuField = (n: number) => `[data-lab-field]:nth-child(${n}) input`;
+const lotuNumbers = (...values: string[]): ScreenStep[] =>
+  values.map((value, i): ScreenStep => ({ fill: [lotuField(i + 1), value] }));
+const LOTU_ORDER: ScreenStep[] = [{ cssAll: 'button[aria-pressed]' }];
+const lotuPlot = (...zs: number[]): ScreenStep[] =>
+  zs.map((z): ScreenStep => ({ css: `[data-point="${z}"]` }));
+const lotuPast = (...answers: ScreenStep[][]): ScreenStep[] =>
+  answers.flatMap((answer) => [
+    ...answer,
+    { clickRole: ['button', 'Athuga'] } as ScreenStep,
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] } as ScreenStep,
+    WAIT_GUARD,
+  ]);
+/** The same wrong answer twice, which prints the right one. */
+const lotuTwice = (answer: ScreenStep[]): ScreenStep[] => [
+  ...answer,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+const lotuLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se'],
+  ...more,
+});
+const lotuTyped = (...values: string[]): LoopCheck =>
+  lotuLoop(lotuNumbers(...values), {
+    typed: true,
+    together: [[{ css: '[data-item]' }, { css: lotuField(values.length) }]],
+  });
+const LOTU_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  viewports: ['android', 'iphone', 'se'],
+};
+const lotuPredicted = (section: string, times: number): ScreenStep[] => [
+  ...lotuOpen(section),
+  ...Array.from({ length: times }, () => VARMABEKKUR_PREDICT).flat(),
+];
+/** Past the two graphs the student draws, to the four lines without names. */
+const LOTU_TO_LETTERS: ScreenStep[] = [
+  ...lotuOpen('linurit'),
+  ...lotuPast(
+    lotuPlot(6, 8, 10),
+    LOTU_CHOICE,
+    lotuPlot(6, 8, 10),
+    LOTU_CHOICE,
+    lotuPlot(11, 14, 18)
+  ),
+];
+/** One step short of natríum's energy difference. */
+const LOTU_NEARLY: ScreenStep[] = [...lotuPredicted('ljos', 2), { fill: ['#orkumunur', '336'] }];
+const LOTU_TO_LAST_LIGHT: ScreenStep[] = [
+  ...LOTU_NEARLY,
+  { clickRole: ['button', 'Auka orkumuninn'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  WAIT_GUARD,
+];
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -17058,6 +17142,261 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Sjá hvað gerist'] },
         SETTLE,
       ],
+    },
+  ],
+  '3-ar/lotubundnir-eiginleikar': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — fyrri spá',
+      steps: [...lotuOpen('kanna')],
+      loop: LOTU_PREDICTION,
+    },
+    {
+      name: 'Kanna — hvað gerist við kalíum',
+      steps: [
+        ...lotuPredicted('kanna', 1),
+        { css: '[role="radio"]' },
+        { clickRole: ['button', 'Sjá hvað gerist'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Kanna — leit að tölu sem fylgir stærðinni',
+      steps: [...lotuPredicted('kanna', 2)],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Róteindir − kjarnarafeindir' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...lotuPredicted('kanna', 2),
+        { clickRole: ['button', 'Róteindir − kjarnarafeindir'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: '1. Virk kjarnhleðsla — kennsla',
+      steps: [...lotuOpen('hledsla')],
+    },
+    {
+      name: '1. Virk kjarnhleðsla — ein tala',
+      steps: [...lotuStart('hledsla')],
+      loop: lotuTyped('8'),
+    },
+    {
+      name: '1. Virk kjarnhleðsla — hvort er minna',
+      steps: [...lotuStart('hledsla'), ...lotuPast(lotuNumbers('1'))],
+      loop: lotuLoop([{ clickRole: ['radio', 'Be, því það hefur færri rafeindir'] }]),
+    },
+    {
+      name: '1. Virk kjarnhleðsla — tvær tölur og svarið',
+      steps: [
+        ...lotuStart('hledsla'),
+        ...lotuPast(
+          lotuNumbers('1'),
+          LOTU_CHOICE,
+          lotuNumbers('1'),
+          LOTU_CHOICE,
+          lotuNumbers('1'),
+          LOTU_CHOICE,
+          lotuNumbers('1'),
+          LOTU_CHOICE
+        ),
+        ...lotuTwice(lotuNumbers('3', '1')),
+      ],
+    },
+    {
+      name: '2. Regla Slaters — kennsla',
+      steps: [...lotuOpen('slater')],
+    },
+    {
+      name: '2. Regla Slaters — rafeindum raðað',
+      steps: [...lotuStart('slater')],
+      loop: lotuTyped('6', '2', '0'),
+    },
+    {
+      name: '2. Regla Slaters — reiknað',
+      steps: [...lotuStart('slater'), ...lotuPast(lotuNumbers('1', '1', '1'))],
+      loop: lotuTyped('6,25'),
+    },
+    {
+      name: '2. Regla Slaters — takmörk',
+      steps: [
+        ...lotuStart('slater'),
+        ...lotuPast(...[0, 1, 2, 3].flatMap(() => [lotuNumbers('1', '1', '1'), lotuNumbers('1')])),
+        ...LOTU_CHOICE,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: '3. Línurit — punktar settir',
+      steps: [...lotuOpen('linurit')],
+      loop: lotuLoop(lotuPlot(6, 8, 10)),
+    },
+    {
+      name: '3. Línurit — hvar lendir Na',
+      steps: [...lotuOpen('linurit'), ...lotuPast(lotuPlot(6, 8, 10))],
+      loop: lotuLoop([{ clickRole: ['radio', 'Einu ofar en Ne'] }]),
+    },
+    {
+      name: '3. Línurit — seinni lotan og svarið',
+      steps: [
+        ...lotuOpen('linurit'),
+        ...lotuPast(lotuPlot(6, 8, 10), LOTU_CHOICE, lotuPlot(6, 8, 10), LOTU_CHOICE),
+        ...lotuTwice(lotuPlot(11, 14, 18)),
+      ],
+    },
+    {
+      name: '3. Línurit — ómerktar línur',
+      steps: [...LOTU_TO_LETTERS],
+      // Four lines have to be told apart, so the graph keeps its height on a small phone.
+      loop: lotuLoop([{ clickRole: ['radio', 'Lína A'] }], { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Línurit — útskýrt með eigin orðum',
+      steps: [
+        ...LOTU_TO_LETTERS,
+        ...lotuPast(LOTU_CHOICE, LOTU_CHOICE, LOTU_CHOICE),
+        ...LOTU_CHOICE,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sjá niðurstöður'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Sýna dæmi um svar'] },
+        { clickRole: ['button', 'Sýna dæmi um svar'] },
+      ],
+    },
+    {
+      name: '4. Stærð — kennsla',
+      steps: [...lotuOpen('staerd')],
+    },
+    {
+      name: '4. Stærð — lengd tengis',
+      steps: [...lotuStart('staerd')],
+      loop: lotuTyped('398'),
+    },
+    {
+      name: '4. Stærð — atómum raðað',
+      steps: [...lotuStart('staerd'), ...lotuPast(lotuNumbers('1'), lotuNumbers('1'))],
+      loop: lotuLoop(LOTU_ORDER),
+    },
+    {
+      name: '4. Stærð — hvor kúlan er málmur',
+      steps: [...lotuStart('staerd'), ...lotuPast(lotuNumbers('1'), lotuNumbers('1'), LOTU_ORDER)],
+      loop: lotuLoop([{ clickRole: ['radio', 'B, því það stækkar'] }]),
+    },
+    {
+      name: '5. Jónunarorka og rafeindasækni — kennsla',
+      steps: [...lotuOpen('orka')],
+    },
+    {
+      name: '5. Jónunarorka og rafeindasækni — jafna',
+      steps: [...lotuStart('orka')],
+      loop: lotuLoop([{ clickRole: ['radio', 'K(g) + e⁻ → K⁻(g)'] }]),
+    },
+    {
+      name: '5. Jónunarorka og rafeindasækni — stökkið',
+      steps: [...lotuStart('orka'), ...lotuPast(LOTU_CHOICE, LOTU_ORDER)],
+      loop: lotuTyped('4'),
+    },
+    {
+      name: '5. Jónunarorka og rafeindasækni — sink og gallín',
+      steps: [...lotuStart('orka'), ...lotuPast(LOTU_CHOICE, LOTU_ORDER, lotuNumbers('1'))],
+      loop: lotuLoop([{ clickRole: ['radio', 'Kjarni Ga hefur færri róteindir'] }]),
+    },
+    {
+      name: '6. Málmar og oxíð — kennsla',
+      steps: [...lotuOpen('oxid')],
+    },
+    {
+      name: '6. Málmar og oxíð — frumefnum raðað',
+      steps: [...lotuStart('oxid')],
+      loop: lotuLoop(LOTU_ORDER),
+    },
+    {
+      name: '6. Málmar og oxíð — hvaða oxíð gerir súrt',
+      steps: [...lotuStart('oxid'), ...lotuPast(LOTU_ORDER, LOTU_CHOICE, LOTU_CHOICE)],
+      loop: lotuLoop([{ clickRole: ['radio', 'CaO'] }]),
+    },
+    {
+      name: '6. Málmar og oxíð — tvö glös og svarið',
+      steps: [
+        ...lotuStart('oxid'),
+        ...lotuPast(
+          LOTU_ORDER,
+          LOTU_CHOICE,
+          LOTU_CHOICE,
+          LOTU_CHOICE,
+          LOTU_CHOICE,
+          LOTU_CHOICE,
+          LOTU_ORDER,
+          LOTU_CHOICE
+        ),
+        ...LOTU_CHOICE,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Óþekkt frumefni — fyrsta',
+      steps: [...lotuOpen('othekkt')],
+      loop: lotuLoop([tableSquare(35)]),
+    },
+    {
+      name: 'Óþekkt frumefni — svarið',
+      steps: [...lotuOpen('othekkt'), ...lotuTwice([tableSquare(35)])],
+    },
+    {
+      name: 'Óþekkt frumefni — fleiri en eitt passar',
+      steps: [
+        ...lotuOpen('othekkt'),
+        ...lotuPast(...Array.from({ length: 6 }, () => [tableSquare(35)])),
+        tableSquare(55),
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Ljós frá örvuðum rafeindum — rafeind fellur',
+      steps: [...lotuOpen('ljos')],
+      loop: LOTU_PREDICTION,
+    },
+    {
+      name: 'Ljós frá örvuðum rafeindum — stærri orkumunur',
+      steps: [...lotuPredicted('ljos', 1)],
+      loop: LOTU_PREDICTION,
+    },
+    {
+      name: 'Ljós frá örvuðum rafeindum — leit að natríum',
+      steps: [...LOTU_NEARLY],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Auka orkumuninn' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        viewports: ['android', 'iphone', 'se'],
+      },
+    },
+    {
+      name: 'Ljós frá örvuðum rafeindum — ónefndur málmur',
+      steps: [...LOTU_TO_LAST_LIGHT],
+      loop: LOTU_PREDICTION,
+    },
+    {
+      name: 'Ljós frá örvuðum rafeindum — lok',
+      steps: [...LOTU_TO_LAST_LIGHT, ...VARMABEKKUR_PREDICT, SETTLE],
     },
   ],
 };

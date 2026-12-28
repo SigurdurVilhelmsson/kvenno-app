@@ -90,7 +90,11 @@ these are the three games whose "initial" is a sum over three files rather than 
 | utfellingarhvorf         | 1-ar | 284 KB  | —        |
 | reynsluformulur          | 1-ar | 273 KB  | —        |
 
-Every game now opens in 273–401 KB. Three changes got here:
+**Not in the table: `3-ar/lotubundnir-eiginleikar`,** built on 2026-12-28, when it opened in 442 KB
+and `2-ar/rafeindabygging` in 450 KB. Both carry the table of the 118 elements. The games around
+them have grown since September too, so compare the two with a new measurement and not with this one.
+
+Every game opened in 273–401 KB on 2026-09-20. Three changes got there:
 
 - **Vite 8 / Rolldown** took non-3D games from ~1.3 MB to ~300–400 KB.
 - **The Aug 2026 Three.js code-split** took VSEPR, Lewis, and IMF from ~2.9 MB to ~380–400 KB by
