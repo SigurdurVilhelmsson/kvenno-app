@@ -34,7 +34,7 @@ const LEVEL_TITLES: Record<Level, string> = {
 };
 
 const LEVEL_DESCRIPTIONS: Record<Level, string> = {
-  1: 'Hvort hvarfefnið klárast fyrst? Teldu eindirnar á myndunum.',
+  1: 'Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.',
   2: 'Reiknaðu hve oft hvarfið getur gerst og hve mikið myndast. Aðferðin er sýnd.',
   3: 'Reiknaðu í grömmum: hvort efnið klárast fyrst, hve mikið getur myndast og hve stór hluti af því fékkst.',
 };

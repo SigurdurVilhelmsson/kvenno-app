@@ -81,7 +81,7 @@ const CARDS: {
     tone: 2,
     icon: '✏️',
     title: '2. Keðjur í tveimur skrefum',
-    description: `${countWord(SETS.aefa.length)} dæmi í tveimur skrefum, með vísbendingum og spá um útkomuna.`,
+    description: `${countWord(SETS.aefa.length)} dæmi með vísbendingum og spá um útkomuna.`,
   },
   {
     id: 'beita',

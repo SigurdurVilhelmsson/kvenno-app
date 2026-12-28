@@ -46,7 +46,7 @@ const PHASES: {
   {
     id: 'skilja',
     name: '1. Frá massa að formúlu',
-    description: 'Frá massa að formúlu í fjórum skrefum. Efnið er ryð.',
+    description: 'Fjögur skref, sýnd með einu efni: ryði.',
     tone: 1,
     icon: '💡',
   },

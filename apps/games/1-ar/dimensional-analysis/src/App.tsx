@@ -215,7 +215,7 @@ function App() {
                   data-level-card={0}
                   onClick={() => setScreen('level0')}
                   title="Markverðir stafir"
-                  description="Hversu nákvæm er mælingin — og hvernig skrifarðu það niður"
+                  description="Hversu nákvæm er mælingin, og hvernig skrifarðu það niður?"
                   result={levelResult(0)}
                 />
                 <MenuCard
@@ -224,7 +224,7 @@ function App() {
                   data-level-card={3}
                   onClick={() => setScreen('level3')}
                   title="3. Lengri dæmi og villuleit"
-                  description="Lengri dæmi, villuleit og stysta leiðin"
+                  description="Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum"
                   result={levelResult(3)}
                 />
 

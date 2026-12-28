@@ -60,7 +60,7 @@ const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
   },
   3: {
     title: '3. Dæmi í þremur skrefum',
-    description: 'Dæmi í þremur skrefum: finndu mólmassann, farðu í mól og þaðan í svarið.',
+    description: 'Finndu mólmassann, farðu í mól og þaðan í svarið.',
   },
 };
 

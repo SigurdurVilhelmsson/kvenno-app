@@ -9565,7 +9565,7 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
       `umframmagn` is explained: `Hitt efnið er í umframmagni: hluti af því verður eftir.`
 - [ ] **Ál og kopar** explains the crystal water, `vatnssameindir eru bundnar í kristöllunum`, and its last answer
       says `Massi AlCl₃ í lokin er fræðilegar heimtur þess: það mesta sem getur myndast.`
-- [ ] **The menu's three lines** say what a level asks for: `Hvort hvarfefnið klárast fyrst? Teldu eindirnar á myndunum.`,
+- [ ] **The menu's three lines** say what a level asks for: `Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.` (since 2026-12-28, C86),
       `Reiknaðu hve oft hvarfið getur gerst og hve mikið myndast. Aðferðin er sýnd.` and
       `Reiknaðu í grömmum: hvort efnið klárast fyrst, hve mikið getur myndast og hve stór hluti af því fékkst.`
 
@@ -10108,6 +10108,13 @@ Mynstrið; in Útfellingarhvörf Kanna stands before Nærmynd.
       `Hvað gerist í þessum hluta?` and `Af hverju þessi hluti?`; Lausnir's
       `Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.`; Reynsluformúlur's
       `Eftir það er reiknað eins og í 2. hluta: mól, hlutfall, lágstafur.`
+- [ ] **Lines on the menu that would have repeated the new name**, reworded: Einingagreining's
+      `Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum` and
+      `Hversu nákvæm er mælingin, og hvernig skrifarðu það niður?`; Mólhugtakið's
+      `Finndu mólmassann, farðu í mól og þaðan í svarið.`; Reynsluformúlur's
+      `Fjögur skref, sýnd með einu efni: ryði.`; Takmarkandi hvarfefni's
+      `Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.`; Útfellingarhvörf's
+      `Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.`
 
 ## D. Work that needs no ruling
 

@@ -69,7 +69,7 @@ const PHASES: {
   {
     id: 'aefa',
     name: '2. Auðleyst eða torleyst?',
-    description: 'Er efnið auðleyst eða torleyst, og hvaða regla ræður því?',
+    description: 'Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.',
     tone: 2,
     icon: '✏️',
   },
