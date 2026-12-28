@@ -112,7 +112,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
   {
     id: 'k-ni-sn',
     kind: 'number',
-    prompt: 'Hver er jafnvægisfasti hvarfsins við 25 °C?',
+    prompt: 'Hver er jafnvægisfasti hvarfsins við {25 °C}?',
     given: 'Ni + Sn²⁺ → Ni²⁺ + Sn\nE°ker er {0,12 V}.',
     hint: 'Finndu fyrst n, og svo log K.',
     tolerance: 0,
@@ -129,7 +129,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
   {
     id: 'k-ag-fe',
     kind: 'number',
-    prompt: 'Hver er jafnvægisfasti hvarfsins við 25 °C?',
+    prompt: 'Hver er jafnvægisfasti hvarfsins við {25 °C}?',
     given: `Ag⁺ + Fe²⁺ → Ag + Fe³⁺\n${givenE('Ag+/Ag', 'Fe3+/Fe2+')}`,
     hint: 'Hér er E° beggja para nær það sama. Hvað segir það um K?',
     tolerance: 0,
@@ -171,7 +171,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
   {
     id: 'e-af-k',
     kind: 'number',
-    prompt: 'Hver er staðalkerspennan ef K er {1,0 × 10¹⁰} við 25 °C?',
+    prompt: 'Hver er staðalkerspennan ef K er {1,0 × 10¹⁰} við {25 °C}?',
     given: 'Tvær rafeindir flytjast í hvarfinu.',
     hint: 'Hver er log K?',
     tolerance: 0.01,

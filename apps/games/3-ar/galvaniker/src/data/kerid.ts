@@ -18,24 +18,24 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
     options: [
       {
         id: 'fe-laust',
-        text: 'Járn, því það lætur frekar af hendi rafeindir',
+        text: 'Járn, því það oxast frekar',
         correct: true,
         why: 'E° er lægra fyrir járn, svo járn oxast og tinjónirnar taka við rafeindunum.',
       },
       {
         id: 'fe-tekur',
-        text: 'Járn, því jónir þess taka frekar við rafeindum',
-        why: 'Þar sem jónir taka við rafeindum verður afoxun. Hvort er hún við anóðu eða katóðu?',
+        text: 'Járn, því jónir þess afoxast frekar',
+        why: 'Hvort verður afoxun við anóðu eða katóðu? Og hvor jónin hefur lægra E°?',
       },
       {
         id: 'sn-laust',
-        text: 'Tin, því það lætur frekar af hendi rafeindir',
+        text: 'Tin, því það oxast frekar',
         why: 'Hátt E° þýðir að jónirnar taka fúslega við rafeindum. Hvort E° er hærra?',
       },
       {
         id: 'sn-tekur',
-        text: 'Tin, því jónir þess taka frekar við rafeindum',
-        why: 'Jónir tins taka frekar við rafeindum, en það er afoxun. Hvað heitir raftroðið þar sem hún verður?',
+        text: 'Tin, því jónir þess afoxast frekar',
+        why: 'Jónir tins afoxast frekar. Hvað heitir raftroðið þar sem afoxun verður?',
       },
     ],
   },
@@ -74,7 +74,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
     kind: 'choice',
     prompt: 'Í saltbrúnni er KNO₃. Hvert fara jónirnar úr henni?',
     given: 'Í kerinu er sink anóða og kopar katóða.',
-    hint: 'Við anóðuna bætast katjónir í lausnina. Hvaða jónir jafna hleðsluna þar?',
+    hint: 'Við anóðuna bætast katjónir í lausnina. Hvaða jónir halda henni óhlaðinni?',
     options: [
       {
         id: 'rett',
@@ -90,7 +90,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'bada-kopar',
         text: 'Báðar jónirnar að kopar',
-        why: 'Í lausn sinks fjölgar Zn²⁺ jafnt og þétt. Hvað jafnar þá hleðslu?',
+        why: 'Í lausn sinks fjölgar Zn²⁺ jafnt og þétt. Hvað heldur henni óhlaðinni?',
       },
       {
         id: 'hvergi',
@@ -183,7 +183,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'obreytt',
         text: 'Hvorugur breytist, því saltbrúin jafnar styrkinn',
-        why: 'Saltbrúin jafnar hleðsluna með sínum eigin jónum. Hvaða jónir taka þátt í hálfhvörfunum?',
+        why: 'Saltbrúin heldur lausnunum óhlöðnum með sínum eigin jónum. Hvaða jónir taka þátt í hálfhvörfunum?',
       },
     ],
   },
@@ -208,11 +208,10 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
     id: 'platina',
     kind: 'choice',
     prompt: 'Hvers vegna er platína í hálfkerinu með Fe³⁺ og Fe²⁺?',
-    given: 'Hálfhvarfið er {Fe³⁺ + e⁻ → Fe²⁺}.',
     options: [
       {
         id: 'leidir',
-        text: 'Báðar jónirnar eru í lausn, svo eitthvað fast þarf að leiða rafeindirnar',
+        text: 'Jónirnar eru í lausn, svo eitthvað fast þarf að leiða rafeindirnar',
         correct: true,
         why: 'Platína leiðir rafeindir til jónanna en hvarfast ekki sjálf. Hún er óvirkt raftroð.',
       },
@@ -228,7 +227,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'ver',
-        text: 'Platína kemur í veg fyrir að járnið ryðgi',
+        text: 'Platína ver járnið gegn ryði',
         why: 'Ekkert fast járn er í hálfkerinu, aðeins tvær jónir járns.',
       },
     ],

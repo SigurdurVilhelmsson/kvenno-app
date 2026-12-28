@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-import { ExploreOnward, ExplorePage, Segments, useExploreOnward } from '@shared/components';
+import {
+  ExploreOnward,
+  ExplorePage,
+  Segments,
+  Unbroken,
+  useExploreOnward,
+} from '@shared/components';
 
 import { KANNA_SUMMARY, KANNA_TITLE, MASS, RUNGS, SUM, ZERO, ZEROS_TO_TRY } from '../data/kanna';
 import { volts, type HalfId } from '../engine/ker';
@@ -105,7 +111,7 @@ function ZeroSearch({ onDone }: { onDone: () => void }) {
       </div>
       {found && (
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onDone}>
-          {ZERO.found}
+          <Unbroken text={ZERO.found} />
         </ExploreOnward>
       )}
     </ExplorePage>

@@ -7,6 +7,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { formatDecimal } from '@shared/utils';
 
 import {
   DILUTE,
@@ -113,8 +114,20 @@ function Dilute({ onDone }: { onDone: () => void }) {
         />
         <table className="w-full table-fixed text-center text-sm text-warm-800" data-readings>
           <caption className="pb-1 text-left font-semibold text-warm-700">
-            Það sem mælirinn hefur sýnt
+            Það sem mælirinn hefur sýnt (V)
           </caption>
+          <thead>
+            <tr className="text-xs text-warm-600">
+              <th scope="col" className="w-14 text-left font-normal">
+                Styrkur
+              </th>
+              {DILUTIONS.map((d) => (
+                <th key={d.id} scope="col" className="font-normal">
+                  {d.text} M
+                </th>
+              ))}
+            </tr>
+          </thead>
           <tbody>
             {METALS.map(({ id, text }) => (
               <tr key={id} className="border-t border-warm-200">
@@ -123,7 +136,9 @@ function Dilute({ onDone }: { onDone: () => void }) {
                 </th>
                 {DILUTIONS.map((d) => (
                   <td key={d.id} className="py-1">
-                    {seen.has(`${id}-${d.id}`) ? reads(styrkskerReads(id, d.molar), 3) : '–'}
+                    {seen.has(`${id}-${d.id}`)
+                      ? formatDecimal(styrkskerReads(id, d.molar), 3)
+                      : '–'}
                   </td>
                 ))}
               </tr>

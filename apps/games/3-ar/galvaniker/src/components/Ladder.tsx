@@ -23,6 +23,28 @@ interface LadderProps {
 const NAME: Partial<Record<HalfId, string>> = { H2: 'vetni' };
 const nameOf = (id: HalfId) => NAME[id] ?? HALF[id].name;
 
+/**
+ * Which column each gap is drawn in: gaps that only meet at a rung share one, so that they stand
+ * on top of each other, and one that runs beside another takes the next.
+ */
+function lanesOf(gaps: readonly Gap[]): number[] {
+  const span = ({ from, to }: Gap) =>
+    [E(HALF[from].couple), E(HALF[to].couple)].sort((a, b) => a - b);
+  const lanes: number[] = [];
+  gaps.forEach((gap, i) => {
+    const [low, high] = span(gap);
+    let lane = 0;
+    const taken = () =>
+      gaps.slice(0, i).some((other, j) => {
+        const [a, b] = span(other);
+        return lanes[j] === lane && a < high && low < b;
+      });
+    while (taken()) lane += 1;
+    lanes.push(lane);
+  });
+  return lanes;
+}
+
 /** The value of a rung when `zero` has the zero. */
 export const seenFrom = (id: HalfId, zero: HalfId): number =>
   Math.round((E(HALF[id].couple) - E(HALF[zero].couple)) * 100) / 100;
@@ -37,6 +59,8 @@ export function Ladder({ rungs, gaps, zero, height = 230, label }: LadderProps) 
   const high = Math.max(...values);
   const y = (id: HalfId) =>
     height - BOTTOM - ((E(HALF[id].couple) - low) / (high - low)) * (height - TOP - BOTTOM);
+
+  const lanes = lanesOf(gaps);
 
   return (
     <svg
@@ -101,7 +125,7 @@ export function Ladder({ rungs, gaps, zero, height = 230, label }: LadderProps) 
           );
         })}
         {gaps.map(({ from, to, text }, i) => {
-          const at = (zero ? 300 : 222) + i * 58;
+          const at = (zero ? 300 : 222) + lanes[i] * 72;
           const a = y(from) - 4;
           const b = y(to) + 4;
           const color = text === null ? '#c2410c' : '#57534e';

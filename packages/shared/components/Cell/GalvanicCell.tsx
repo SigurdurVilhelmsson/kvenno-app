@@ -24,9 +24,6 @@ const BRIDGE = 'M126 160 V88 Q126 74 140 74 H260 Q274 74 274 88 V160';
 const BRIDGE_LIGHT = 'M123.5 156 V88 Q123.5 71.5 140 71.5 H258';
 
 const WIDTH = 400;
-const HEIGHT = 270;
-/** Room above the wire for the voltmeter's name. */
-const TOP = -20;
 const INK = '#44403c';
 
 /** One half-cell: what its electrode is made of and what it stands in. */
@@ -98,16 +95,20 @@ export function GalvanicCell({
   const fs = (base: number) => cellLabelSize(base, scale, touch);
   const voltSize = fs(12);
   // A reading with a sign is longer, and gets a wider meter.
-  const meter = Math.max(voltSize > 12 ? voltSize * 1.75 : 21, reading.length * voltSize * 0.29);
+  const meter = Math.max(voltSize > 12 ? voltSize * 1.75 : 21, reading.length * voltSize * 0.31);
   // The symbol stands on shaded metal and may be wider than it, so it carries an edge of its own.
   const halo = { stroke: '#3f3a36', strokeWidth: 3, paintOrder: 'stroke' as const };
   const sides = [left, right];
-  const height = HEIGHT + (left.note || right.note ? fs(12) * 1.4 : 0);
+  // The names above the meter and under the beakers need more room where they are drawn larger.
+  const meterNameY = 40 - meter - 6;
+  const top = Math.min(-20, meterNameY - fs(11) * 0.85 - 3);
+  const captionY = Math.max(245, 235 + fs(12) * 0.8);
+  const height = captionY + 5 - top + (left.note || right.note ? fs(12) * 1.4 : 0);
 
   return (
     <div ref={frameRef} className="flex justify-center">
       <svg
-        viewBox={`0 ${TOP} ${WIDTH} ${height}`}
+        viewBox={`0 ${top} ${WIDTH} ${height}`}
         className="h-auto w-full rounded-xl border border-warm-200 bg-warm-50"
         style={{ maxWidth: WIDTH, aspectRatio: `${WIDTH} / ${height}` }}
         data-live={live ? true : undefined}
@@ -117,7 +118,7 @@ export function GalvanicCell({
         {/* The wire between the electrodes */}
         <path
           d={
-            loose ? 'M 90 70 L 90 40 L 272 40 Q 284 40 281 58' : 'M 90 70 L 90 40 L 310 40 L 310 70'
+            loose ? 'M 90 70 L 90 40 L 256 40 Q 271 40 271 20' : 'M 90 70 L 90 40 L 310 40 L 310 70'
           }
           fill="none"
           stroke={INK}
@@ -194,7 +195,7 @@ export function GalvanicCell({
         >
           {reading}
         </text>
-        <text x="200" y={40 - meter - 6} textAnchor="middle" fontSize={fs(11)} fill={INK}>
+        <text x="200" y={meterNameY} textAnchor="middle" fontSize={fs(11)} fill={INK}>
           {meterName}
         </text>
         {bridge !== null && (
@@ -216,12 +217,12 @@ export function GalvanicCell({
                 </text>
               )}
               {caption && (
-                <text x={middle} y={245} fontSize={fs(12)} fill={captionColor}>
+                <text x={middle} y={captionY} fontSize={fs(12)} fill={captionColor}>
                   {caption}
                 </text>
               )}
               {note && (
-                <text x={middle} y={245 + fs(12) * 1.35} fontSize={fs(12)} fill={INK}>
+                <text x={middle} y={captionY + fs(12) * 1.35} fontSize={fs(12)} fill={INK}>
                   {note}
                 </text>
               )}

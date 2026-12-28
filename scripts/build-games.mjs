@@ -56,6 +56,7 @@ const games = [
   ['3-ar', 'buffer-recipe-creator', 'buffer-recipe-creator'],
   ['3-ar', 'leysnijafnvaegi', 'leysnijafnvaegi'],
   ['3-ar', 'lotubundnir-eiginleikar', 'lotubundnir-eiginleikar'],
+  ['3-ar', 'galvaniker', 'galvaniker'],
 ];
 
 const args = process.argv.slice(2);

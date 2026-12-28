@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Which games a pull request touches, for the CI jobs that open every recorded screen of a game.
-# Writes to $GITHUB_OUTPUT: `args`, one `--game <year>/<game>` for each, empty for all 27, which
+# Writes to $GITHUB_OUTPUT: `args`, one `--game <year>/<game>` for each, empty for all 28, which
 # is what a change to shared code, the recorded paths or the build asks for; or `skip=true` when
 # no game is touched.
 #

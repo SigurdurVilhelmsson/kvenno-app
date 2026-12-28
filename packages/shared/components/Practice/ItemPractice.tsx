@@ -221,7 +221,7 @@ function OneItem({
             : shuffleArray([...item.options])
           ).map((o) => ({
             id: o.id,
-            label: o.text,
+            label: <Unbroken text={o.text} />,
           }))
         : [],
     [item]

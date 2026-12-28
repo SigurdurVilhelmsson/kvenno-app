@@ -12,22 +12,21 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
     id: 'engin-bru',
     kind: 'choice',
     prompt: 'Mælirinn sýnir {0 V}. Hvað er að?',
-    given: 'Lausnirnar eru báðar {1 M}.',
     options: [
       {
         id: 'jonir',
-        text: 'Saltbrú vantar, svo engar jónir jafna hleðsluna',
+        text: 'Saltbrú vantar, svo lausnirnar verða hlaðnar',
         correct: true,
         why: 'Um leið og fáeinar rafeindir flytjast verður önnur lausnin plúshlaðin og hin mínushlaðin, og það stöðvar strauminn.',
       },
       {
         id: 'rafeindir',
-        text: 'Saltbrú vantar, svo rafeindirnar komast ekki milli lausnanna',
+        text: 'Saltbrú vantar, svo rafeindirnar komast ekki yfir',
         why: 'Saltbrúna vantar vissulega, en eftir hverju fara rafeindirnar á milli raftroðanna?',
       },
       {
         id: 'platina',
-        text: 'Annað raftroðið þarf að vera úr platínu',
+        text: 'Annað raftroðið þarf að vera platína',
         why: 'Platína er notuð þegar enginn fastur málmur er í hálfhvarfinu. Er það svo hér?',
       },
       {
@@ -62,7 +61,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'bru',
         text: 'Saltbrúin þarf að vera úr koparsalti',
-        why: 'Jónirnar í saltbrúnni eiga aðeins að jafna hleðslu. Berðu hálfkerin tvö saman.',
+        why: 'Jónirnar í saltbrúnni eiga aðeins að halda lausnunum óhlöðnum. Berðu hálfkerin tvö saman.',
       },
     ],
   },
@@ -132,7 +131,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
         id: 'jonir',
         text: 'Engar jónir eru í sykurlausn',
         correct: true,
-        why: 'Sykur er órafkleyft efni og leysist upp sem heilar sameindir. Ekkert jafnar þá hleðslu lausnanna.',
+        why: 'Sykur er órafkleyft efni og leysist upp sem heilar sameindir. Þá eru engar jónir í saltbrúnni til að halda lausnunum óhlöðnum.',
       },
       {
         id: 'afoxari',
@@ -147,7 +146,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'thykk',
         text: 'Sykurlausn er of þykk fyrir koparjónirnar',
-        why: 'Cu²⁺ á ekki að fara um saltbrúna að sinkinu. Hvaða jónir jafna hleðsluna þar venjulega?',
+        why: 'Cu²⁺ á ekki að fara um saltbrúna að sinkinu. Hvaða jónir halda lausninni þar óhlaðinni?',
       },
     ],
   },

@@ -320,3 +320,58 @@ export function AtomSizes() {
     </g>
   );
 }
+
+/** Two metals in the arms of a U-shaped tube, a plug between their solutions, and a voltmeter. */
+export function Cell() {
+  const bend = 'A32 32 0 0 0';
+  const tube = `M34 40 V84 ${bend} 98 84 V40`;
+  const strips = [
+    { x: 34, color: '#9aa7b0', lead: 'M34 26 C34 0 150 -2 150 42', wire: '#33302d' },
+    { x: 98, color: '#d07a3c', lead: 'M98 26 C98 8 206 4 206 42', wire: '#c2410c' },
+  ];
+  return (
+    <g>
+      <Shadow x={66} y={BENCH + 5} width={84} />
+      <rect x={30} y={BENCH - 14} width={72} height={18} rx={4} fill={matte('#5c6b75')} />
+      <path d={tube} fill="none" stroke={GLASS_LINE} strokeWidth={31} />
+      <path d={tube} fill="none" stroke="#f1f6f8" strokeWidth={27} />
+      <path d={`M34 60 V84 ${bend} 66 116`} fill="none" stroke="#cfe3ea" strokeWidth={27} />
+      <path d="M66 116 A32 32 0 0 0 98 84 V60" fill="none" stroke="#5aa6e2" strokeWidth={27} />
+      {strips.map(({ x, color }) => (
+        <g key={x}>
+          <ellipse cx={x} cy={60} rx={13.5} ry={3} fill="#ffffff" opacity={0.55} />
+          <rect x={x - 5} y={24} width={10} height={62} rx={1.5} fill={metal(color)} />
+          <ellipse cx={x} cy={40} rx={15.5} ry={3.6} fill="none" stroke={GLASS_LINE} />
+        </g>
+      ))}
+      <rect x={59} y={102} width={14} height={28} rx={3} fill={matte('#fbf7ee')} stroke="#c9bfa8" />
+      <path
+        d={`M24 46 V84 A42 42 0 0 0 40 117`}
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth={3}
+        strokeLinecap="round"
+        opacity={0.7}
+      />
+      {strips.map(({ x, lead, wire }) => (
+        <path key={x} d={lead} fill="none" stroke={wire} strokeWidth={3} />
+      ))}
+      <Shadow x={178} y={BENCH + 5} width={92} />
+      <rect x={138} y={40} width={80} height={98} rx={10} fill={matte('#f0b429')} />
+      <rect x={146} y={52} width={64} height={34} rx={3} fill="#e4f3c6" stroke="#2b3033" />
+      <text
+        x={178}
+        y={74.5}
+        textAnchor="middle"
+        fontSize={16}
+        fontWeight={700}
+        fontFamily="ui-monospace, monospace"
+        fill="#1c1917"
+      >
+        1,10 V
+      </text>
+      <circle cx={178} cy={112} r={17} fill={matte('#4b5156')} />
+      <path d="M178 112 L188 101" stroke="#ffffff" strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+}

@@ -4,6 +4,7 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  Unbroken,
   type PredictionOption,
 } from '@shared/components';
 import { useItemTop, useScreenTop } from '@shared/utils';
@@ -30,7 +31,7 @@ export function Pages({ title, summary, pages, onBack, onComplete }: PagesProps)
   if (done) {
     return (
       <ResultScreen title={title} onMenu={onBack}>
-        {summary}
+        <Unbroken text={summary} />
       </ResultScreen>
     );
   }
@@ -74,14 +75,16 @@ export function Prediction({
     <PredictionStep
       setup={(revealed) => (
         <>
-          <p className="text-sm text-warm-700">{card.setup}</p>
+          <p className="text-sm text-warm-700">
+            <Unbroken text={card.setup} />
+          </p>
           <div className="mt-2">{picture(revealed)}</div>
         </>
       )}
       question={card.question}
       options={card.options}
       outcome={card.outcome}
-      explanation={card.explanation}
+      explanation={<Unbroken text={card.explanation} />}
       onDone={onDone}
     >
       {null}

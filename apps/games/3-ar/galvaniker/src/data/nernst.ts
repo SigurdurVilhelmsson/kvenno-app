@@ -126,8 +126,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     id: 'styrksker',
     kind: 'choice',
     prompt: 'Hvort hálfkerið er anóða?',
-    given:
-      'Bæði raftroðin eru úr nikkel. [Ni²⁺] er {1,0 M} í öðru hálfkerinu og {0,0010 M} í hinu.',
+    given: 'Bæði raftroðin eru úr nikkel.',
     hint: 'Kerið gengur þar til styrkurinn er jafn báðum megin.',
     options: [
       {
@@ -148,7 +147,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'hvorugt',
-        text: 'Hvorugt, því raftroðin eru úr sama málmi',
+        text: 'Hvorugt, því málmurinn er sá sami',
         why: 'E°ker er núll, en styrkurinn er ekki sá sami. Hvað er Q þá?',
       },
     ],

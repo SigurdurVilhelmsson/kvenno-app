@@ -18,7 +18,7 @@ export const voltageAfter = (gone: number): number => nernst(ZN_CU, 2, (1 + gone
 
 export const HALFWAY: PredictionCard = {
   setup:
-    'Í keri úr sinki og kopar eru báðar lausnir 1 M í upphafi og mælirinn sýnir 1,10 V. Kerið gengur þar til helmingur Cu²⁺ er farinn úr lausninni.',
+    'Í keri úr sinki og kopar eru báðar lausnir {1 M} í upphafi og mælirinn sýnir {1,10 V}. Kerið gengur þar til helmingur Cu²⁺ er farinn úr lausninni.',
   question: 'Hvað sýnir mælirinn þá?',
   options: [
     { id: 'helmingur', label: 'Um 0,55 V, helming af því sem var' },
@@ -58,11 +58,11 @@ export const DILUTE = {
   heading: 'Hvað gerir styrkurinn einn?',
   body: 'Hér eru bæði raftroðin úr sama málmi, svo aðeins styrkurinn er ólíkur. Þynntu lausnina vinstra megin og finndu reglu. Er hún eins fyrir báða málma?',
   found:
-    'Hver tíföld þynning bætir alltaf jafnmiklu við: 0,0592 V deilt með fjölda rafeinda, n. Þetta er innihald Nernst-jöfnunnar: {E = E°ker − (0,0592 V / n) · log Q}.',
+    'Hver tíföld þynning bætir alltaf jafnmiklu við: {0,0592 V} deilt með fjölda rafeinda, n. Þetta er innihald Nernst-jöfnunnar: {E = E°ker − (0,0592 V / n) · log Q}.',
 };
 
 export const EMPTY: PredictionCard = {
-  setup: 'Ker úr sinki og kopar hefur gengið lengi. Mælirinn sýnir nú 0 V, en enn er til sink.',
+  setup: 'Ker úr sinki og kopar hefur gengið lengi. Mælirinn sýnir nú {0 V}, en enn er til sink.',
   question: 'Hvernig er lausnin við koparinn þá?',
   options: [
     { id: 'jafnt', label: 'Styrkur Cu²⁺ er jafn styrk Zn²⁺ í hinni lausninni' },
@@ -71,8 +71,8 @@ export const EMPTY: PredictionCard = {
   ],
   outcome: 'orlitid',
   explanation:
-    'Hvarfið er komið í jafnvægi, svo Q er orðinn jafn K. Fyrir þetta hvarf er K um 10³⁷, svo styrkur Cu²⁺ er ómælanlega lítill en ekki núll. Kerið er tómt þegar Q = K.',
+    'Hvarfið er komið í jafnvægi, svo Q er orðinn jafn K. Fyrir þetta hvarf er K um 10³⁷, svo styrkur Cu²⁺ er ómælanlega lítill en ekki núll. Kerið er tómt þegar {Q = K}.',
 };
 
 export const STODVAST_SUMMARY =
-  'Spennan segir hve langt hvarfið á eftir að jafnvægi. Hún breytist lítið á meðan Q er langt frá K og er núll þegar Q = K.';
+  'Spennan segir hve langt hvarfið á eftir að jafnvægi. Hún breytist lítið á meðan Q er langt frá K og er núll þegar {Q = K}.';
