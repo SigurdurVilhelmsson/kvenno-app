@@ -3298,9 +3298,10 @@ const orgL2Past = (count: number): ScreenStep[] => [
 
 /**
  * The parts of the games for EFNA3RL05 (`3-ar/lotubundnir-eiginleikar`, `3-ar/galvaniker`,
- * `3-ar/rafgreining`), whose items all run in the shared `ItemPractice`. A wrong first try offers Næsta beside Reyna aftur,
- * so a path goes past an item with whatever is quickest to enter: the first option, a 1 in every
- * field, the four things in the order they stand, or the middle of each open line on the graph.
+ * `3-ar/rafgreining`, `3-ar/kjarnahvorf`), whose items all run in the shared `ItemPractice`. A wrong
+ * first try offers Næsta beside Reyna aftur, so a path goes past an item with whatever is quickest
+ * to enter: the first option, a 1 in every field, the things in the order they stand, or the middle
+ * of each open line on the graph.
  */
 const openPart = (section: string): ScreenStep[] => [
   { css: `[data-level-card="${section}"]` },
@@ -3418,6 +3419,18 @@ const galvPower = (mantissa: string, power: string): ScreenStep[] => [
 /** Rafgreining: one step short of the turn, and one short of two runs with the same mass. */
 const RAFGR_TO_TURN: ScreenStep[] = [...openPart('kanna'), ...tapButtons('0,5', '1,0')];
 const RAFGR_TO_MASS: ScreenStep[] = [...openPart('massi'), ...tapButtons('4 A', '40 mín')];
+/** Kjarnahvörf: ten neutrons short of a stable lead nucleus, and one beta decay short of lead. */
+const KJARNA_TO_BELT: ScreenStep[] = [
+  ...openPart('kanna'),
+  ...tapButtons('Kalsíum', 'Tin', '+10', '+10', 'Blý', '+10', '+10', '+10'),
+];
+const KJARNA_TO_LEAD: ScreenStep[] = [
+  ...openPart('uranrodin'),
+  ...tapButtons(
+    ...Array.from({ length: 8 }, () => 'Alfasundrun'),
+    ...Array.from({ length: 5 }, () => 'Betasundrun')
+  ),
+];
 const galvPowerItem = itemLoop(galvPower('9,9', '1'), {
   typed: true,
   together: [[{ css: '[data-item]' }, { css: 'input[aria-label="Veldisvísir"]' }]],
@@ -18387,6 +18400,172 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           ...Array.from({ length: 5 }, () => ITEM_CHOICE),
           itemNumbers('4'),
           itemNumbers('3')
+        ),
+        ...ITEM_CHOICE,
+        ...tapButtons('Athuga'),
+        WAIT_GUARD,
+        ...tapButtons('Sjá niðurstöður'),
+        SETTLE,
+      ],
+    },
+  ],
+  '3-ar/kjarnahvorf': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — fjögur frumefni',
+      steps: [...KJARNA_TO_BELT],
+      loop: searchLoop('+10'),
+    },
+    {
+      name: 'Kanna — kolefni-14',
+      steps: [...searched(KJARNA_TO_BELT, '+10')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — alfaeind úr úrani',
+      steps: [...searched(KJARNA_TO_BELT, '+10'), ...VARMABEKKUR_PREDICT],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...searched(KJARNA_TO_BELT, '+10'),
+        ...VARMABEKKUR_PREDICT,
+        ...VARMABEKKUR_PREDICT,
+        SETTLE,
+      ],
+    },
+    { name: '1. Kjarnajöfnur — kennsla', steps: [...openPart('jofnur')] },
+    {
+      name: '1. Kjarnajöfnur — nifteindir í joði',
+      steps: [...startPart('jofnur')],
+      loop: typedItem('131'),
+    },
+    {
+      name: '1. Kjarnajöfnur — alfasundrun radons',
+      steps: [...startPart('jofnur'), ...pastItems(itemNumbers('1'))],
+      loop: itemLoop(ITEM_CHOICE),
+    },
+    {
+      name: '1. Kjarnajöfnur — kjarninn á undan',
+      steps: [
+        ...startPart('jofnur'),
+        ...pastItems(itemNumbers('1'), ITEM_CHOICE, ITEM_CHOICE, ITEM_CHOICE),
+      ],
+      loop: typedItem('206', '80'),
+    },
+    {
+      name: '1. Kjarnajöfnur — jafnan sem stemmir ekki',
+      steps: [
+        ...startPart('jofnur'),
+        ...pastItems(
+          itemNumbers('1'),
+          ITEM_CHOICE,
+          ITEM_CHOICE,
+          ITEM_CHOICE,
+          itemNumbers('1', '1'),
+          ITEM_CHOICE,
+          ITEM_CHOICE,
+          [{ css: '[role="checkbox"]' }]
+        ),
+        ...ITEM_CHOICE,
+        ...tapButtons('Athuga'),
+        SETTLE,
+      ],
+    },
+    { name: '2. Stöðugir kjarnar — kennsla', steps: [...openPart('stodugleiki')] },
+    {
+      name: '2. Stöðugir kjarnar — nifteindir lesnar af korti',
+      steps: [...startPart('stodugleiki'), ...pastItems(ITEM_CHOICE)],
+      loop: typedItem('60'),
+    },
+    {
+      name: '2. Stöðugir kjarnar — töfratölur',
+      steps: [
+        ...startPart('stodugleiki'),
+        ...pastItems(ITEM_CHOICE, itemNumbers('1'), itemNumbers('1')),
+      ],
+      loop: itemLoop([{ css: '[role="checkbox"]' }]),
+    },
+    { name: '3. Tegundir sundrunar — kennsla', steps: [...openPart('tegundir')] },
+    {
+      name: '3. Tegundir sundrunar — natríum-24 á kortinu',
+      steps: [...startPart('tegundir')],
+      loop: itemLoop([{ clickRole: ['radio', 'Með jáeindaútgeislun'] }], ITEM_TALL),
+    },
+    {
+      name: '3. Tegundir sundrunar — fjórar örvar',
+      steps: [...startPart('tegundir'), ...pastItems(ITEM_CHOICE, ITEM_CHOICE, ITEM_CHOICE)],
+      loop: itemLoop([{ clickRole: ['radio', 'Ör A'] }], ITEM_TALL),
+    },
+    {
+      name: '3. Tegundir sundrunar — geislar milli platna',
+      steps: [
+        ...startPart('tegundir'),
+        ...pastItems(...Array.from({ length: 4 }, () => ITEM_CHOICE), itemNumbers('1', '1'), [
+          { css: '[role="checkbox"]' },
+        ]),
+      ],
+      loop: itemLoop([{ clickRole: ['radio', 'Geisli B'] }], ITEM_TALL),
+    },
+    {
+      name: '3. Tegundir sundrunar — geislunum raðað',
+      steps: [
+        ...startPart('tegundir'),
+        ...pastItems(
+          ...Array.from({ length: 4 }, () => ITEM_CHOICE),
+          itemNumbers('1', '1'),
+          [{ css: '[role="checkbox"]' }],
+          ITEM_CHOICE
+        ),
+      ],
+      loop: itemLoop(ITEM_ORDER),
+    },
+    {
+      name: 'Úranröðin — leiðin til blýs',
+      steps: [...KJARNA_TO_LEAD],
+      loop: searchLoop('Betasundrun'),
+    },
+    {
+      name: 'Úranröðin — blý-208',
+      steps: [...searched(KJARNA_TO_LEAD, 'Betasundrun')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Úranröðin — lok',
+      steps: [...searched(KJARNA_TO_LEAD, 'Betasundrun'), ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+    { name: '4. Geislasundrunarraðir — kennsla', steps: [...openPart('radir')] },
+    {
+      name: '4. Geislasundrunarraðir — þóríumröðin',
+      steps: [...startPart('radir')],
+      loop: typedItem('6', '8'),
+    },
+    {
+      name: '4. Geislasundrunarraðir — hvers vegna betasundranir',
+      steps: [
+        ...startPart('radir'),
+        ...pastItems(itemNumbers('1', '1'), ITEM_CHOICE, itemNumbers('1', '1'), ITEM_CHOICE),
+      ],
+      loop: itemLoop(ITEM_CHOICE),
+    },
+    { name: '5. Frumefnabreytingar — kennsla', steps: [...openPart('breytingar')] },
+    {
+      name: '5. Frumefnabreytingar — styttri mynd',
+      steps: [...startPart('breytingar'), ...pastItems(ITEM_CHOICE, itemNumbers('1', '1'))],
+      loop: itemLoop(ITEM_CHOICE),
+    },
+    {
+      name: '5. Frumefnabreytingar — niðurstöður',
+      steps: [
+        ...startPart('breytingar'),
+        ...pastItems(
+          ITEM_CHOICE,
+          itemNumbers('1', '1'),
+          ITEM_CHOICE,
+          itemNumbers('1', '1'),
+          ITEM_CHOICE,
+          [{ css: '[role="checkbox"]' }]
         ),
         ...ITEM_CHOICE,
         ...tapButtons('Athuga'),

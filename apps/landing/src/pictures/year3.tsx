@@ -414,3 +414,33 @@ export function Plating() {
     </g>
   );
 }
+
+/** A heavy nucleus sends out two protons and two neutrons in one particle. */
+export function AlphaDecay() {
+  const proton = '#dc2626';
+  const neutron = '#a8a29e';
+  // Balls evenly over a disc, the middle ones drawn last so that they lie on top.
+  const heap = Array.from({ length: 46 }, (_, i) => {
+    const far = 8.8 * Math.sqrt(i + 0.35);
+    const turn = i * 2.399963;
+    return { x: 84 + far * Math.cos(turn), y: 84 + far * Math.sin(turn), red: (i * 7) % 17 < 7 };
+  }).reverse();
+  const out = [
+    { x: 196, y: 44, red: false },
+    { x: 206, y: 60, red: true },
+    { x: 188, y: 60, red: true },
+    { x: 197, y: 54, red: false },
+  ];
+  return (
+    <g>
+      <Shadow x={84} y={152} width={112} />
+      {heap.map(({ x, y, red }, i) => (
+        <Ball key={i} x={x} y={y} r={9} color={red ? proton : neutron} />
+      ))}
+      <Arrow from={[150, 72]} to={[176, 62]} />
+      {out.map(({ x, y, red }) => (
+        <Ball key={`${x} ${y}`} x={x} y={y} r={10} color={red ? proton : neutron} />
+      ))}
+    </g>
+  );
+}

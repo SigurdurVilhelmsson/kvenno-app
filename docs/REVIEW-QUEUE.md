@@ -10449,6 +10449,40 @@ every word.
 - [ ] On a phone: the spoon in Hvað ræður massanum? gets thicker, and the row of figures under it is
       easy to read.
 
+### C98. Kjarnahvörf, the fourth new game for EFNA3RL05 (2026-12-28)
+
+For week 11 of EFNA3RL05. Kanna, five numbered parts and the search Úranröðin. What each holds and
+where its numbers come from is in `apps/games/3-ar/kjarnahvorf/README.md`. Claude drafted every word;
+the nuclear terms are the ones ruled for the book, and `ordabok.md` now has them.
+
+**Choices to confirm**
+
+- [ ] **The chart has protons across and neutrons up,** as Brown's does. The Icelandic book has them the
+      other way round.
+- [ ] **The order:** stability first, then the kinds of decay, so that a decay is seen as a way back to
+      the belt. The Icelandic book starts there too, but Brown with the equations.
+- [ ] **Counting a series:** the game counts þóríum-232 to blý-208 and radon-222 to blý-206. Is that
+      enough beside Brown's own?
+- [ ] **How exact:** a neutron count read off the chart may be 7 off, and n/p 0,01.
+- [ ] **Áhrif geislunar á líkamann (21.9)** is not in the game, as the course plan leaves it out. One item
+      asks why radon is dangerous.
+
+**Wording to read**
+
+- [ ] **The parts' names:** `1. Kjarnajöfnur`, `2. Stöðugir kjarnar`, `3. Tegundir sundrunar`,
+      `Úranröðin`, `4. Geislasundrunarraðir` and `5. Frumefnabreytingar`.
+- [ ] **Why neutrons are needed:** `Róteindirnar hrinda hver annarri frá sér og nifteindirnar bæta við
+aðdráttinn.` The name sterki kjarnakrafturinn stands in one explanation.
+- [ ] **The belt:** `Óstöðugur kjarni færist nær beltinu með því að breyta sér.`
+- [ ] **Words for what happens:** `sundrast með betasundrun`, `sendir frá sér alfaeind`, `skotið á`.
+- [ ] **What a wrong answer is told** (the `why` and `slip` lines in `src/data/`).
+
+**Hand checks**
+
+- [ ] On a phone: the two small numbers before a symbol are easy to read, in the equations and on the
+      buttons.
+- [ ] With a screen reader: an equation is read out in an order that makes sense.
+
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of

@@ -2,17 +2,21 @@ import { type ReactNode, type RefObject, useRef } from 'react';
 
 import { useArmedAfter } from '../../utils/armed';
 import { useIsWide, useRevealAfterCommit } from '../../utils/reveal';
+import { NuclideText } from './NuclideText';
 
-/** A sentence with each part in braces kept on one line: `5,0 mL`, `[Ag⁺]·[Cl⁻]`. */
+/**
+ * A sentence with each part in braces kept on one line: `5,0 mL`, `[Ag⁺]·[Cl⁻]`. A nuclide in it,
+ * `²³⁸₉₂U`, is printed with one number over the other.
+ */
 export function Unbroken({ text }: { text: string }) {
   return (
     <>
       {text.split(/\{([^}]*)\}/).map((part, index) =>
         index % 2 === 0 ? (
-          part
+          <NuclideText key={index} text={part} />
         ) : (
           <span key={index} className="whitespace-nowrap">
-            {part}
+            <NuclideText text={part} />
           </span>
         )
       )}

@@ -27,6 +27,8 @@ alkali metal;alkalímálmur
 alkaline earth metal;jarðalkalímálmur
 allowed energy levels;leyfð orkuþrep
 alloy;melmi
+alpha decay;alfasundrun
+alpha particle;alfaeind
 amide;amíð
 amine;amín
 amorphous solid;myndlaust fastefni
@@ -62,6 +64,8 @@ basicity;basastig
 beaker;bikarglas
 bent;beygður
 benzoic acid;bensósýra
+beta decay;betasundrun
+beta particle;betaeind
 bidentate;tvítenntur
 bimolecular reaction;tvísameindahvarf
 binding energy;bindiorka
@@ -151,6 +155,7 @@ crystal;kristall
 crystalline solid;kristalkennt fastefni
 cuvette;kúvetta
 cyanide ion;sýaníðjón
+daughter nuclide;dótturkjarnategund
 decomposition;niðurbrot
 decomposition reaction;niðurbrotsefnahvarf
 degree of unsaturation;ómettunarstuðull
@@ -199,6 +204,7 @@ electromagnetic wave;rafsegulbylgja
 electromotive force;íspenna
 electron;rafeind
 electron affinity;rafeindasækni
+electron capture;rafeindarhremming
 electron configuration;rafeindaskipan
 electron density;rafeindaþéttleiki
 electron domain;svæði rafeindaþéttleika
@@ -272,6 +278,8 @@ fume hood;stinkskápur
 functional group;virknihópur
 funnel;trekt
 galvanic cell;galvaníker
+gamma emission;gammaútgeislun
+gamma ray;gammageisli
 gas;gas
 gas constant;gasfastinn
 Gibbs free energy;Gibbs frjáls orka
@@ -369,6 +377,7 @@ London force;London-kraftur
 lone pair;rafeindapar
 luminous energy;ljósorka
 macromonomer;stóreinliða
+magic number;töfratala
 magnetic field;segulsvið
 magnetic quantum number;segulskammtatala
 magnetic stirrer;segulhræra
@@ -430,10 +439,14 @@ nonmetal;málmleysingi
 nonpolar;óskautaður
 nuclear energy;kjarnorka
 nuclear fusion;kjarnasamruni
+nuclear reaction;kjarnahvarf
 nuclear spin;kjarnspuni
+nuclear transmutation;kjarnafrumefnabreyting
 nucleobase;niturbasi
+nucleon;kjarnaeind
 nucleophile;kjarnsækir
 nucleus;kjarni
+nuclide;kjarnategund
 octahedral;áttflötungur
 octahedral;áttflötungslaga
 octet;áttund
@@ -453,8 +466,10 @@ oxidation number;oxunartala
 oxidizing agent;oxari
 oxoacid;oxósýra
 paramagnetic;meðseglandi
+parent nuclide;móðurkjarnategund
 partial pressure;hlutþrýstingur
 particle;eind
+particle accelerator;eindahraðall
 Pasteur pipette;Pasteur pípetta
 Pauli exclusion principle;einsetulögmál Paulis
 pear flask;peruflaska
@@ -489,6 +504,7 @@ polymer;fjölliða
 polymerization;fjölliðun
 polyprotic acid;fjölvirk sýra
 positron;jáeind
+positron emission;jáeindaútgeislun
 post-transition metal;tregur málmur
 potential energy;stöðuorka
 potential function;mættisfall
@@ -515,6 +531,8 @@ radiation;geislun
 radiation energy;geislunarorka
 radical;stakeind
 radio wave;útvarpsbylgja
+radioactive decay;geislasundrun
+radioactive decay series;geislasundrunarröð
 radioactivity;geislavirkni
 rate constant;hraðafasti
 rate law;hraðalögmál

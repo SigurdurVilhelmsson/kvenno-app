@@ -58,6 +58,7 @@ const games = [
   ['3-ar', 'lotubundnir-eiginleikar', 'lotubundnir-eiginleikar'],
   ['3-ar', 'galvaniker', 'galvaniker'],
   ['3-ar', 'rafgreining', 'rafgreining'],
+  ['3-ar', 'kjarnahvorf', 'kjarnahvorf'],
 ];
 
 const args = process.argv.slice(2);
