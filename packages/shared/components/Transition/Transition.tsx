@@ -6,7 +6,7 @@ import { createContext, useContext, useState, useEffect, useRef, type ReactNode 
 // whatever is entering in its place, so anything a descendant chooses to keep
 // visible during the exit lands the entering content lower, and it jumps up when
 // the exit ends. HintSystem reads this to drop its revealed tiers at once in that
-// case, as it always did, instead of fading them (ph-titration Stig 1).
+// case, as it always did, instead of fading them (ph-titration part 1).
 const PresenceExitingContext = createContext(false);
 
 /** Whether the nearest enclosing Presence or FadePresence is fading this content out. */

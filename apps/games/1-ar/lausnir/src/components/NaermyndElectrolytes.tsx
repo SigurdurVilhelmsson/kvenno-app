@@ -1,5 +1,5 @@
 /**
- * Stig 0's Nærmynd — sodium chloride, glucose and acetic acid in water, particle by
+ * Rafkleyfi's Nærmynd — sodium chloride, glucose and acetic acid in water, particle by
  * particle, each with the conductivity bulb. Nothing is graded or stored.
  *
  * Built on the particle-view template (docs/particle-view-template.md), in the fixed-place

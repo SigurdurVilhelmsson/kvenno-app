@@ -1,10 +1,10 @@
-import { REACTIONS } from './reactions';
 import type { Reaction } from '../types';
 import { printedMolarMass, workYield, type WorkedYield, type YieldGivens } from '../utils/worked';
 import { MAX_SENSIBLE_PERCENT, solveMassYield, type MassYield } from '../utils/yield';
+import { REACTIONS } from './reactions';
 
 /**
- * Stig 3's problems: two masses in, a collected mass, a percentage out.
+ * Part 3's problems: two masses in, a collected mass, a percentage out.
  *
  * **Only the given quantities are written down here** — the two reactant
  * masses and what came out of the flask. Everything a student is asked for is

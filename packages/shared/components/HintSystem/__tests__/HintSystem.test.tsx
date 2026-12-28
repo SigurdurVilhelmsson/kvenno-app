@@ -170,7 +170,7 @@ describe('HintSystem startRevealed', () => {
   });
 });
 
-// ph-titration Stig 1 and equilibrium-shifter do not just disable the hints on
+// ph-titration part 1 and equilibrium-shifter do not just disable the hints on
 // answering: they also swap them out with a Presence, whose exit keeps them in
 // the page for 250 ms above the feedback fading in below. Keeping the tiers for
 // that fade showed nothing the student could keep reading, and at 360 px with

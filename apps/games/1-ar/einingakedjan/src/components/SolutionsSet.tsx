@@ -4,10 +4,10 @@ import { ActionButton, SectionBar } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
-import { ChainBuilder } from './ChainBuilder';
-import { Lesson } from './Lesson';
 import { problemsForSet } from '../data/problems';
 import { ratioById } from '../data/ratios';
+import { ChainBuilder } from './ChainBuilder';
+import { Lesson } from './Lesson';
 
 /** The set's name, on its menu card and in its bar. */
 export const SOLUTIONS_TITLE = 'Keðjur með mólstyrk';
@@ -65,7 +65,7 @@ function MolarityPage({ onStart, onBack }: { onStart: () => void; onBack: () => 
  * solutions, a chapter later than the stoichiometry the phases cover. A set
  * that can be opened before its topic has been taught opens with a teaching
  * page (teach before test): molarity as a ratio with two directions, which was
- * one of Skilja's three lessons while the game was one block.
+ * one of part 1's three lessons while the game was one block.
  */
 export function SolutionsSet({ onComplete, onBack }: SolutionsSetProps) {
   const [started, setStarted] = useState(false);

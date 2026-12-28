@@ -70,7 +70,7 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
       })
     );
     const { container } = render(<App />);
-    // A finished bench marks no level done: Stig 2 and 3 carry no result.
+    // A finished bench marks no level done: parts 2 and 3 carry no result.
     for (const level of [2, 3]) {
       const levelCard = container.querySelector(`[data-level-card="${level}"]`)!;
       expect(levelCard.textContent).not.toMatch(/rétt|Lokið/);
@@ -83,7 +83,7 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
     expect(screen.getByRole('heading', { level: 1, name: AL_OG_KOPAR_TITLE })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Til baka/ })).toBeTruthy();
     expect(screen.queryByRole('banner')).toBeNull();
-    expect(screen.queryAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('link', { name: /Fleiri viðfangsefni/ })).toHaveLength(0);
     expect(screen.getAllByRole('radio')).toHaveLength(6);
   });
 

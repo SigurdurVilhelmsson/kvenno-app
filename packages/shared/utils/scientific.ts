@@ -37,7 +37,7 @@ export function formatScientific(value: number, figures = 2): string {
   }
   // toFixed rather than String(Number(...)): a trailing zero is a significant
   // figure, so 1,0 × 10⁻⁸ and 1 × 10⁻⁸ are different claims about precision.
-  // This is the same rule `1-ar/dimensional-analysis`'s Stig 0 teaches.
+  // This is the same rule Markverðir stafir in `1-ar/dimensional-analysis` teaches.
   const text = mantissa.toFixed(figures - 1).replace('.', ',');
   return `${text} × 10${exponentGlyphs(exponent)}`;
 }

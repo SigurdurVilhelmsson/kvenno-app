@@ -12,9 +12,6 @@ import {
   useIsWide,
 } from '@shared/utils';
 
-import { ChainRow } from './ChainRow';
-import { PoolCard } from './RatioCard';
-import { UnitsDisplay } from './UnitsDisplay';
 import { ratioById } from '../data/ratios';
 import {
   applyRatio,
@@ -24,6 +21,9 @@ import {
   type Orientation,
   type StepResult,
 } from '../engine/units';
+import { ChainRow } from './ChainRow';
+import { PoolCard } from './RatioCard';
+import { UnitsDisplay } from './UnitsDisplay';
 
 const START = quantity(5.0, 'g', 'Mg');
 /** As written in the prose above the board: the trailing zeros are the precision. */
@@ -67,7 +67,7 @@ function stepLine({ before, ratio, after, cancelCount }: StepResult): string {
 }
 
 interface ExploreScreenProps {
-  /** `Áfram` was pressed: Skilja follows. */
+  /** `Áfram` was pressed: Part 1 follows. */
   onComplete: () => void;
   onBack: () => void;
 }

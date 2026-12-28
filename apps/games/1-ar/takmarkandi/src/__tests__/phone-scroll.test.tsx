@@ -5,7 +5,7 @@
  * - The menu, a level, its questions and its result each open at the top of
  *   the page, at every width, as this game's screens always did. Focus goes to
  *   the new screen's heading; back on the menu, to the first level not yet done.
- * - A new question, and a new step of a Stig 3 problem, focuses its prompt. No
+ * - A new question, and a new step of a part 3 problem, focuses its prompt. No
  *   answer field takes focus as it opens, so no keyboard comes up over the
  *   question before it is read.
  * - `Athuga` focuses the verdict, never `Næsta`, and `Næsta` ignores a press
@@ -20,6 +20,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
+import App from '../App';
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
 import {
   FAR_OFF,
   FAR_OFF_MASS,
@@ -33,10 +37,6 @@ import {
   verdict,
   write,
 } from './play';
-import App from '../App';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
 
 let phone = true;
 let clock = 1000;
@@ -127,30 +127,30 @@ function expectPromptFocused() {
   expect(focused()?.hasAttribute('data-item-start')).toBe(true);
 }
 
-function startStig1() {
+function startPart1() {
   render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={vi.fn()} />);
   press(named('Byrja'));
 }
 
 /** Picks the first reactant and checks. */
-function answerStig1() {
+function answerPart1() {
   fireEvent.click(options()[0]);
   press(named('Athuga'));
 }
 
-describe('Stig 1', () => {
+describe('1. Hvort klárast fyrst?', () => {
   it('opens the questions at the top with the level’s heading focused', () => {
-    startStig1();
+    startPart1();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe(TITLES[1]);
   });
 
   it('focuses the verdict after Athuga, and brings what follows it into view', () => {
-    startStig1();
+    startPart1();
     scrollBy.mockClear();
     const athuga = named('Athuga');
-    answerStig1();
+    answerPart1();
     expectVerdictFocused();
     expect(scrollBy).toHaveBeenCalled();
     // Næsta is its own button: the one that checked has gone.
@@ -158,8 +158,8 @@ describe('Stig 1', () => {
   });
 
   it('drops a press on Næsta within 400 ms, then opens the next question at its prompt', () => {
-    startStig1();
-    answerStig1();
+    startPart1();
+    answerPart1();
     press(named('Næsta'));
     expect(position()).toBe('1/8');
 
@@ -172,8 +172,8 @@ describe('Stig 1', () => {
 
   it('wider than a phone, focus moves the same way', () => {
     phone = false;
-    startStig1();
-    answerStig1();
+    startPart1();
+    answerPart1();
     expectVerdictFocused();
     later();
     press(named('Næsta'));
@@ -181,10 +181,10 @@ describe('Stig 1', () => {
   });
 
   it('opens the result at the top with its heading focused', () => {
-    startStig1();
+    startPart1();
     for (let q = 0; q < 8; q++) {
       later();
-      answerStig1();
+      answerPart1();
       later();
       scrollTo.mockClear();
       press(named(/^(Næsta|Sjá niðurstöður)$/));
@@ -196,7 +196,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Hve mikið myndast?', () => {
   function start() {
     render(<Level2 title={TITLES[2]} onBack={vi.fn()} onComplete={vi.fn()} />);
   }
@@ -240,7 +240,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Heimtur í grömmum', () => {
   function start() {
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={vi.fn()} />);
     press(named('Byrja'));
@@ -340,7 +340,7 @@ describe('the menu', () => {
     expect(focused()).toBe(card('blodrur'));
   });
 
-  it('once the opening is done, focuses Stig 1', () => {
+  it('once the opening is done, focuses part 1', () => {
     localStorage.setItem(PROGRESS_KEY, JSON.stringify({ blodrurCompleted: true }));
     render(<App />);
     press(card(3));
@@ -348,7 +348,7 @@ describe('the menu', () => {
     expect(focused()).toBe(card(1));
   });
 
-  it('once Stig 1 is done, focuses Stig 2', () => {
+  it('once part 1 is done, focuses part 2', () => {
     localStorage.setItem(
       PROGRESS_KEY,
       JSON.stringify({ level1Completed: true, level1Score: 50, totalGamesPlayed: 1 })
@@ -359,7 +359,7 @@ describe('the menu', () => {
     expect(focused()).toBe(card(2));
   });
 
-  it('once all three are done, focuses Stig 1', () => {
+  it('once all three are done, focuses part 1', () => {
     localStorage.setItem(
       PROGRESS_KEY,
       JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: true })

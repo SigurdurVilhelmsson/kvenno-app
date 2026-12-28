@@ -7,7 +7,7 @@ import { particlesIn, type ConcentrationScenario, type SolutionState } from '../
 import { formatSolubility, interpolateSolubility, type SolubilityData } from '../data/solubility';
 
 /**
- * The picture on each of Stig 2's questions: a glass before the change and the same glass after
+ * The picture on each of part 2's questions: a glass before the change and the same glass after
  * it, each with its numbers under it. The glass after is the answer drawn, so it holds a question
  * mark until the answer is right or has been given.
  */

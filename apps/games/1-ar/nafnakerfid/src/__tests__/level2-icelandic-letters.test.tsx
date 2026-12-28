@@ -2,8 +2,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { check, next, result, setup, toNameStep, typeName, verdictText } from './play';
 import { challenges } from '../components/Level2';
+import { check, next, result, setup, toNameStep, typeName, verdictText } from './play';
 
 /**
  * Decision 36 (c). The grader folds the Icelandic letters away before comparing
@@ -40,7 +40,7 @@ function answer(typed: string) {
   return { right, spelled, counted: result() === '1 af 1 rétt' };
 }
 
-describe('Stig 2 on a name typed without Icelandic letters', () => {
+describe('Part 2 on a name typed without Icelandic letters', () => {
   it('starts on KBr', () => {
     expect(challenges[0].correctName).toBe('Kalíumbrómíð');
   });

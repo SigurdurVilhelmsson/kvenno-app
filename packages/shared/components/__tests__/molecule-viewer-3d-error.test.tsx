@@ -26,7 +26,7 @@ describe('MoleculeViewer3DLazy when the browser cannot draw 3D', () => {
     render(
       // The game's own boundary, as every 3D game wraps its App.
       <ErrorBoundary>
-        <p>Restin af leiknum</p>
+        <p>Restin af síðunni</p>
         <MoleculeViewer3DLazy molecule={molecule} />
       </ErrorBoundary>
     );
@@ -34,7 +34,7 @@ describe('MoleculeViewer3DLazy when the browser cannot draw 3D', () => {
     // findBy/getBy throw when the text is missing, so each line below is an assertion.
     await screen.findByText('Þrívíddarsýn er ekki tiltæk');
     screen.getByText('Þessi vafri getur ekki birt þrívíddarsýn á þessari tölvu.');
-    screen.getByText('Restin af leiknum');
+    screen.getByText('Restin af síðunni');
     expect(screen.queryByText(/Villa kom upp/)).toBeNull();
   });
 });

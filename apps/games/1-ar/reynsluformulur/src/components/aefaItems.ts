@@ -5,7 +5,7 @@ import { PROBLEMS, type EmpiricalProblem } from '../data/problems';
 import { deriveEmpirical, type Derivation } from '../engine/empirical';
 
 /**
- * What Æfa asks, as data: every item is a table the student fills one column
+ * What part 2 asks, as data: every item is a table the student fills one column
  * at a time. The three percent-composition compounds come first, the book's
  * order (`ch03/m68702`, decision 3 of 2026-11-15), then the empirical
  * formulas. `AefaScreen` runs them as one practice.
@@ -196,5 +196,5 @@ function empiricalTable(problem: EmpiricalProblem): TableItem {
 export const PERCENT_TABLES: TableItem[] = PERCENT_ITEMS.map(percentTable);
 export const EMPIRICAL_TABLES: TableItem[] = PROBLEMS.map(empiricalTable);
 
-/** Æfa's run: percent composition first, then the empirical formulas. */
+/** Part 2's run: percent composition first, then the empirical formulas. */
 export const AEFA_ITEMS: TableItem[] = [...PERCENT_TABLES, ...EMPIRICAL_TABLES];

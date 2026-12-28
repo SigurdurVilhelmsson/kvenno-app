@@ -2,6 +2,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import { Level2, NOT_POSITIVE, UNREADABLE } from '../components/Level2';
 import {
   TITLES,
   check,
@@ -13,10 +14,9 @@ import {
   verdictText,
   write,
 } from './play';
-import { Level2, NOT_POSITIVE, UNREADABLE } from '../components/Level2';
 
 /**
- * What Stig 2 shows after Athuga.
+ * What part 2 shows after Athuga.
  *
  * - The worked solution was once printed twice after every answer: in
  *   FeedbackPanel's "Af hverju?" and again in the "Útreikningur" box beneath
@@ -42,7 +42,7 @@ function count(text: string, needle: string): number {
   return text.split(needle).length - 1;
 }
 
-describe('Stig 2 feedback', () => {
+describe('Part 2 feedback', () => {
   it('prints the worked solution once, and only when the answer is out', () => {
     const { container } = start();
     write('0,000001');

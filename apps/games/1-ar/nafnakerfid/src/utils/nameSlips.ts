@@ -1,8 +1,8 @@
-import { editDistance } from './editDistance';
 import { TYPE_PATTERNS, foldLetters, type NamingChallenge } from '../data/challenges';
+import { editDistance } from './editDistance';
 
 /**
- * What a wrong first try at a typed name is told (Stig 2): the first thing
+ * What a wrong first try at a typed name is told (part 2): the first thing
  * that is wrong with it, never the name. The second wrong try prints the name,
  * so these are for the try in between, and `name-slips.test.ts` holds that
  * none of them contains the answer.

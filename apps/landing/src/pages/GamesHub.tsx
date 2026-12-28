@@ -386,7 +386,7 @@ export function GamesHub({ year }: GamesHubProps) {
             Efnafræði, {config.breadcrumbLabel}
           </h1>
           <p className="mt-1 max-w-2xl text-warm-600">
-            Leikirnir standa í sömu röð og efnið er kennt. Merkið Tilraun er á leikjum þar sem þú
+            Viðfangsefnin standa í sömu röð og þau eru kennd. Merkið Tilraun er á þeim þar sem þú
             getur æft verklega tilraun fyrir tímann.
           </p>
         </div>

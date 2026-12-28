@@ -1,5 +1,5 @@
 /**
- * Electrons in an ion — Stig 3 (year-1 plan item 12, 2026-11-15). The book
+ * Electrons in an ion — part 1 (year-1 plan item 12, 2026-11-15). The book
  * (`ch02/m68692`) defines `jón`, `katjón` and `anjón` and works Na⁺ and O²⁻:
  * a neutral sodium atom has 11 electrons and the cation 10; oxygen gains two, 8 → 10.
  *
@@ -29,7 +29,7 @@ export const IONS: Ion[] = [
   { symbol: 'Br', charge: -1, name: 'brómíðjónin' },
 ];
 
-/** The two ions worked out on Stig 3's teaching page, so no question asks for them. */
+/** The two ions worked out on part 1's teaching page, so no question asks for them. */
 export const WORKED_IONS: readonly string[] = ['Na', 'O'];
 
 const SUPERSCRIPT: Record<string, string> = { '1': '¹', '2': '²', '3': '³', '+': '⁺', '-': '⁻' };

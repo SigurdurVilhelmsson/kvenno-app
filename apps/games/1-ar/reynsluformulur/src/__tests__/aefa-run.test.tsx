@@ -2,13 +2,13 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { fillColumn, playTable, playTables, press } from './play';
 import { AEFA_ITEMS, PERCENT_TABLES } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
+import { clockPastNextGuard } from './next-guard-clock';
+import { fillColumn, playTable, playTables, press } from './play';
 
 /**
- * Æfa as one practice run on the platform's one interface
+ * Part 2 as one practice run on the platform's one interface
  * (`docs/game-ux-standard.md`): every compound is an item, every column a step
  * committed with `Athuga`, and the run ends in `N af M rétt`.
  *
@@ -36,7 +36,7 @@ const names = (container: HTMLElement) =>
     .getAllByRole('button')
     .map((b) => b.textContent?.trim());
 
-describe('Æfa: a column that must be right', () => {
+describe('Part 2: a column that must be right', () => {
   it('has Reyna aftur and no Næsta when it is wrong', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fillColumn(container, FIRST, 0, '0');
@@ -62,7 +62,7 @@ describe('Æfa: a column that must be right', () => {
   });
 });
 
-describe('Æfa: the last column', () => {
+describe('Part 2: the last column', () => {
   it('gives a second try, then prints the answer and leaves Næsta alone', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fillColumn(container, FIRST, 0);
@@ -91,7 +91,7 @@ describe('Æfa: the last column', () => {
   });
 });
 
-describe('Æfa: the run', () => {
+describe('Part 2: the run', () => {
   it('counts a compound unless a column had its values printed', () => {
     const onComplete = vi.fn();
     const { container } = render(<AefaScreen onComplete={onComplete} onBack={() => {}} />);
@@ -123,7 +123,7 @@ describe('Æfa: the run', () => {
 
     expect(onComplete).toHaveBeenCalledOnce();
     expect(onComplete).toHaveBeenCalledWith(TOTAL - 2, TOTAL);
-    expect(ui.getByRole('heading', { name: 'Æfa' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: '2. Reikna reynsluformúlu' })).toBeTruthy();
     expect(ui.getByText(`${TOTAL - 2} af ${TOTAL} rétt`)).toBeTruthy();
 
     // Æfa aftur starts the run again from the first compound.

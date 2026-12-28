@@ -166,7 +166,9 @@ function App() {
     );
   }
 
-  const done = SECTIONS.filter(({ id }) => results[id]).length;
+  // The line counts the numbered parts, as in every game; a practice shows its own result.
+  const parts = SECTIONS.filter(({ tone }) => typeof tone === 'number');
+  const done = parts.filter(({ id }) => results[id]).length;
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
       <Header
@@ -246,9 +248,9 @@ function App() {
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/3-ar/games/" />
 
-          {(done > 0 || kanna || ljos) && (
+          {(Object.keys(results).length > 0 || kanna || ljos) && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {done} af {SECTIONS.length} hlutum lokið
+              {done} af {parts.length} hlutum lokið
             </MenuProgress>
           )}
         </div>

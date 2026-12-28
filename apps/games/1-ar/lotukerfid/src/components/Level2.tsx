@@ -28,7 +28,7 @@ import { PeriodicTable } from './PeriodicTable';
 import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
-const TITLE = 'Stig 2: Flokkar og lotubundnir eiginleikar';
+const TITLE = '3. Flokkar og lotubundnir eiginleikar';
 
 interface Level2Props {
   onBack: () => void;

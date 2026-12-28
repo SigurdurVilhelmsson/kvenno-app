@@ -118,8 +118,8 @@ All apps use the shared Tailwind preset from `packages/shared/styles/tailwind-pr
 
 `packages/shared/` provides site-wide components:
 
-- **Header** - Accepts `title` (default: "Námsvefur Kvennó"), `authSlot`, and `onInfoClick` (renders the "Upplýsingar" button only when provided). Also accepts `variant` (`'default' | 'game'`), `activeTrack`, `backHref`, `backLabel`, `gameTitle`, and `onBack` — game variant only: the back control becomes a button that calls it instead of a link to `backHref`, so a level screen can carry the same header as its menu and return to it (`2-ar/lewis-structures` does, 2026-10-01). Name the level on the page, not in `gameTitle`, which `game-titles-agree.test.ts` holds to the hub card. **In a game `backHref` is the year's list of games (`/efnafraedi/<year>/games/`) and the link says `Fleiri leikir`** (2026-12-22), since visitors from a search engine land straight in a game; with `onBack` the default label is `Til baka`. The default variant renders Efnafræði/Íslenskubraut track tabs (`Header.tsx:14-22`); there is **no** "Kennarar" button — it was removed, and `Header.test.tsx:32-36` asserts its absence.
-- **MoreGamesLink** - the visible `Fleiri leikir` link every game menu carries under its Námsleiðin and chapter lines, because the header's link is only an arrow on a phone. `games-link-to-hub.test.ts` holds both links in every game.
+- **Header** - Accepts `title` (default: "Námsvefur Kvennó"), `authSlot`, and `onInfoClick` (renders the "Upplýsingar" button only when provided). Also accepts `variant` (`'default' | 'game'`), `activeTrack`, `backHref`, `backLabel`, `gameTitle`, and `onBack` — game variant only: the back control becomes a button that calls it instead of a link to `backHref`, so a level screen can carry the same header as its menu and return to it (`2-ar/lewis-structures` does, 2026-10-01). Name the level on the page, not in `gameTitle`, which `game-titles-agree.test.ts` holds to the hub card. **In a game `backHref` is the year's list of games (`/efnafraedi/<year>/games/`) and the link says `Fleiri viðfangsefni`** (2026-12-22), since visitors from a search engine land straight in a game; with `onBack` the default label is `Til baka`. The default variant renders Efnafræði/Íslenskubraut track tabs (`Header.tsx:14-22`); there is **no** "Kennarar" button — it was removed, and `Header.test.tsx:32-36` asserts its absence.
+- **MoreGamesLink** - the visible `Fleiri viðfangsefni` link every game menu carries under its Námsleiðin and chapter lines, because the header's link is only an arrow on a phone. `games-link-to-hub.test.ts` holds both links in every game.
 - **Breadcrumbs** - "Heim > [Track] > [Section] > [Page]" navigation
 - **Footer** - Copyright notice. Accepts optional `department` prop (e.g., "Efnafræðideild") and an optional `subtitle` prop for a second line below the copyright.
 
@@ -210,7 +210,7 @@ the front page, where it was four, and the tiles are drawn in the games' own sha
 page holds is in `docs/KVENNO-STRUCTURE.md` sections 5 and 6.
 
 - **`GamesHub.tsx` is the page of a year.** `/efnafraedi/<year>` and `/efnafraedi/<year>/games/` show
-  the same page. Keep the second address: every game's `Fleiri leikir` links to it.
+  the same page. Keep the second address: every game's `Fleiri viðfangsefni` links to it.
 - **Every game has a drawing of its own** in `apps/landing/src/pictures/`, on a 240 by 160 sheet, by
   `docs/drawing-style.md`. The ground's colour is the year's (`GROUNDS`), so a drawing never sets
   one. `games-hub.test.tsx` fails on a game with no drawing.
@@ -545,7 +545,7 @@ virtual copy, since the trying is their point.
 **One game stands on two years' lists (2026-12-24).** EFNA2AT02 ends on rafeindaskipan, so the
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
 2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
-game then sends both `Fleiri leikir` links to the Year 1 list and names on its menu the sections
+game then sends both `Fleiri viðfangsefni` links to the Year 1 list and names on its menu the sections
 that course uses (`year-1-visit.test.tsx`). Cr and Cu in Stig 3, which that course leaves out, are
 then Ítarefni: they come after `N af 6 rétt`, marked and not counted (Siggi, 2026-12-25;
 `year-1-exceptions.test.tsx`). The card is no node of the Year 1 `Námsleiðin` line.
@@ -566,6 +566,15 @@ shared parts in `packages/shared/components/Practice/` build them:
   `MenuCard` itself writes the kind's word and the icon of three of them (🔎 Kanna, 🔬 Nærmynd,
   🧪 Tilraun), so a game passes no `eyebrow`, and an `icon` only for a section or a practice
   (2026-12-26).
+- **No `Stig`, and no `leikur`** (Siggi, 2026-12-28). A part is named for what it teaches; only the
+  parts that build on each other are numbered, `1.` to `4.` from the top of the menu, and Kanna,
+  Nærmynd, a practice, an experiment and Keppnishamur carry no number. Kanna and then Nærmynd stand
+  right before the part they prepare for, each part is followed by its practices, then the class
+  labs, `Ítarefni`, and Keppnishamur last. A game is a `viðfangsefni`. The rules are in the
+  standard, under Menu; `section-names.test.tsx` opens each menu and holds them. **The code and the
+  saved progress keep the old names** (`level1`, `skilja`, `Level0SigFigs`), so nobody loses a
+  result, and notes below that say `Stig N`, `Skilja`, `Æfa` or `Beita` are from before:
+  `docs/REVIEW-QUEUE.md` C86 has each old name beside the new one.
 - **What means what** (clarity review, Siggi, 2026-12-26): the standard has one table for the cards,
   the colours of particles and quantities, and how things are written (`2H₂O`, no space), and five
   questions to ask of every screen before it ships. `InfoBox` is the box on an explanation page:
@@ -578,7 +587,7 @@ shared parts in `packages/shared/components/Practice/` build them:
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
   `2-ar/hess-law` ends `N af 6 rétt` and Stig 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
   Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
-  2026-12-24), the problem in ppm or ppb in Stig 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
+  2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
   Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
   the two Born-Haber puzzles in `2-ar/hess-law` and, in Stig 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
@@ -712,7 +721,7 @@ _Which games follow it_ says what each game holds. A timed Keppnishamur and a N�
 same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
-three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
+three times: parts 2 and 3 for stoichiometry, `Keðjur með mólstyrk` beside them for after
 solutions, and the two titration chains only at `?sett=titrun`, the address a third-year game
 links to (titration is third-year material; Siggi, 2026-12-22). That set's `Til baka` leads back
 to pH Títrun, the one game that links to it (2026-12-24). No set is counted, so each ends

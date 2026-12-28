@@ -20,7 +20,7 @@ type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
- * answers in each. There is no score — Stig 2 paid 10 points an answer and
+ * answers in each. There is no score — part 2 paid 10 points an answer and
  * showed them as it went (mobile-pass decision 1 (b)), and a hint never
  * changes a count. A level finished before counts were kept has no
  * `levelNCorrect` and shows as done with no count.
@@ -35,7 +35,7 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
-  /** Kanna, the opening before Stig 1. Nothing in it is counted, so it is only done or not. */
+  /** Kanna, the opening before part 1. Nothing in it is counted, so it is only done or not. */
   kannaCompleted?: boolean;
 }
 
@@ -51,16 +51,16 @@ const LEVEL_ICONS: Record<Level, string> = { 1: '⚖️', 2: '🔄', 3: '🧩' }
 /** Each level's menu card. The title is also the name on the level's own bar. */
 const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
   1: {
-    title: 'Stig 1: Mólmassi',
+    title: '1. Mólmassi',
     description: 'Reiknaðu mólmassa tíu efna úr formúlum þeirra og atómmössum lotukerfisins.',
   },
   2: {
-    title: 'Stig 2: Mól-umbreytingar',
+    title: '2. Í mól og til baka',
     description: 'Breyttu grömmum, fjölda sameinda og rúmmáli gass í mól og til baka.',
   },
   3: {
-    title: 'Stig 3: Samþætt æfing',
-    description: 'Dæmi í þremur skrefum: finndu mólmassann, farðu í mól og þaðan í svarið.',
+    title: '3. Dæmi í þremur skrefum',
+    description: 'Finndu mólmassann, farðu í mól og þaðan í svarið.',
   },
 };
 
@@ -74,14 +74,14 @@ function App() {
   // Each screen swap starts the new screen at its top, with its heading
   // focused (the button that caused the swap has unmounted, and focus would
   // otherwise fall to <body>). Back on the menu, the first level not yet done
-  // is revealed and focused instead, or Stig 1 once all are done. Kanna comes
-  // before Stig 1 for a student who has done neither; one who finished Stig 1
+  // is revealed and focused instead, or part 1 once all are done. Kanna comes
+  // before part 1 for a student who has done neither; one who finished part 1
   // before Kanna existed is not sent back to it.
   const nextLevel = LEVELS.find((level) => !progress[`level${level}Completed`]) ?? 1;
   const nextCard = !progress.kannaCompleted && !progress.level1Completed ? 'kanna' : nextLevel;
   useScreenTop(mode, {
     // A section starts at its top on a laptop too: the menu is taller than a
-    // laptop screen, and Stig 2 opened from the bottom of it began with its
+    // laptop screen, and part 2 opened from the bottom of it began with its
     // heading above the screen.
     anyWidth: mode !== 'menu',
     target: () =>
@@ -151,7 +151,7 @@ function App() {
         </p>
 
         <div className="space-y-4 phone:space-y-3">
-          {/* Kanna: counting by weighing and the mole, before Stig 1 asks for a molar mass. */}
+          {/* Kanna: counting by weighing and the mole, before part 1 asks for a molar mass. */}
           <MenuCard
             tone="kanna"
             data-level-card="kanna"

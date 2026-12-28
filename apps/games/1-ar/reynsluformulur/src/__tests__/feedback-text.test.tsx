@@ -14,13 +14,13 @@ import { fillColumn, playBeita, press } from './play';
  * What the game says about a student's answer, and about the compound on
  * screen, has to be true of it. Each block here was a sentence that was not:
  *
- *  - Beita built "your n gave …" from a fractional n by rounding each subscript
+ *  - Part 3 built "your n gave …" from a fractional n by rounding each subscript
  *    on its own, but the mass from n rounded once. At n = 1,5 on hydrogen
  *    peroxide it printed the right formula at exactly the measured mass and
  *    called it wrong.
  *  - Kanna named the first element in the formula as the one with "the most
  *    atoms" when two tied — H₂O₂, the compound it opens on, and NaCl.
- *  - Æfa named a column by pasting `súlan` onto its label, which put two of
+ *  - Part 2 named a column by pasting `súlan` onto its label, which put two of
  *    the three compounds in the wrong case. The line that opens the next column
  *    now names it as it is headed: `Dálkurinn Mól er réttur.`
  *
@@ -53,9 +53,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Beita: the line about the student’s own n', () => {
+describe('Part 3: the line about the student’s own n', () => {
   /**
-   * Render Beita on problem `index` and submit `entry`, `tries` times over;
+   * Render part 3 on problem `index` and submit `entry`, `tries` times over;
    * the verdict's text.
    */
   function answer(index: number, entry: string, tries = 1): string {
@@ -178,7 +178,7 @@ describe('Kanna: which element has the most atoms', () => {
   });
 });
 
-describe('Æfa: the line that opens the next column names the one just passed', () => {
+describe('Part 2: the line that opens the next column names the one just passed', () => {
   it('for each column that has one after it', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     // A percent table, then an empirical one.

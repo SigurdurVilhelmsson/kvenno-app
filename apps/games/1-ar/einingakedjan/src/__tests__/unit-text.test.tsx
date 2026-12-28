@@ -118,7 +118,7 @@ describe('the screen holds units whole where it builds sentences around them', (
   const renderSet = (set: 'aefa' | 'beita') =>
     render(
       <ChainBuilder
-        title={set === 'aefa' ? 'Æfa' : 'Beita'}
+        title={set === 'aefa' ? '2. Keðjur í tveimur skrefum' : '3. Lengri keðjur með efnajöfnum'}
         problems={problemsForSet(set)}
         predictBeforeSolving={set === 'aefa'}
         onComplete={() => {}}

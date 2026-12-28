@@ -9,7 +9,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * The two questions ChainBuilder asks around a run of the chain: which unit
- * survives (Æfa, before the run), and how to repair a chain that broke (every
+ * survives (part 2, before the run), and how to repair a chain that broke (every
  * set, after it). These tests hold what each question shows, that each is
  * picked first and committed second, and what its outcome claims.
  *
@@ -32,7 +32,7 @@ const pick = (view: View, name: string) => fireEvent.click(view.getByRole('radio
 function renderSet(set: 'aefa' | 'beita'): View {
   return render(
     <ChainBuilder
-      title={set === 'aefa' ? 'Æfa' : 'Beita'}
+      title={set === 'aefa' ? '2. Keðjur í tveimur skrefum' : '3. Lengri keðjur með efnajöfnum'}
       problems={problemsForSet(set)}
       predictBeforeSolving={set === 'aefa'}
       onComplete={() => {}}
@@ -62,13 +62,13 @@ function toOutcome(view: View) {
   pastGuard();
 }
 
-/** Run the chain on the board to the end of the worked solution (Beita, no prediction). */
+/** Run the chain on the board to the end of the worked solution (part 3, no prediction). */
 function solveOnBeita(view: View) {
   press(view, 'Athuga');
   toOutcome(view);
 }
 
-/** Pick an outcome for the chain, commit it, and run to the end (Æfa). */
+/** Pick an outcome for the chain, commit it, and run to the end (part 2). */
 function predictOnAefa(view: View, unit: string) {
   press(view, 'Athuga');
   pastGuard();

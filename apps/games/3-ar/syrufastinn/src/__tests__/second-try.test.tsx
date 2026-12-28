@@ -4,6 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatScientific } from '@shared/utils';
 
+import App from '../App';
+import { proseText } from '../components/Prose';
+import { APPLY_PROBLEMS, PRACTICE_PROBLEMS } from '../data/problems';
+import { PH_METHOD, X_METHOD } from '../engine/slips';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   APPLY_FIELD,
@@ -29,10 +33,6 @@ import {
   xOf,
   type Play,
 } from './play';
-import App from '../App';
-import { proseText } from '../components/Prose';
-import { APPLY_PROBLEMS, PRACTICE_PROBLEMS } from '../data/problems';
-import { PH_METHOD, X_METHOD } from '../engine/slips';
 
 /**
  * The practice loop, as `docs/game-ux-standard.md` gives it, in the two
@@ -124,7 +124,7 @@ describe('Æfa, the x step', () => {
     press('Athuga');
     expect(entryAlert()).toMatch(/Sláðu x inn/);
     checkX('abc');
-    expect(entryAlert()).toMatch(/les leikurinn ekki sem tölu/);
+    expect(entryAlert()).toMatch(/er ekki hægt að lesa sem tölu/);
     checkX('0');
     expect(entryAlert()).toMatch(/stærra en núll/);
     expect(panels()).toBe(0);
@@ -178,7 +178,7 @@ describe('Æfa, the pH step', () => {
     press('Athuga');
     expect(entryAlert()).toMatch(/Sláðu pH inn/);
     checkPH('x');
-    expect(entryAlert()).toMatch(/les leikurinn ekki sem tölu/);
+    expect(entryAlert()).toMatch(/er ekki hægt að lesa sem tölu/);
     expect(panels()).toBe(1); // x's verdict, still
     checkPH(WRONG);
     expect(button('Reyna aftur')).toBeTruthy();
@@ -327,7 +327,7 @@ describe('Beita', () => {
     press('Athuga');
     expect(entryAlert()).toMatch(/Sláðu svarið inn/);
     checkApply('tvö');
-    expect(entryAlert()).toMatch(/les leikurinn ekki sem tölu/);
+    expect(entryAlert()).toMatch(/er ekki hægt að lesa sem tölu/);
     expect(panels()).toBe(0);
     checkApply(WRONG);
     expect(button('Reyna aftur')).toBeTruthy();

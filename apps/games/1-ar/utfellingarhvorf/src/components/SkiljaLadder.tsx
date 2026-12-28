@@ -10,13 +10,13 @@ import {
   useIsWide,
 } from '@shared/utils';
 
-import { Leysnireglur } from './Leysnireglur';
 import { SCENARIOS } from '../data/problems';
 import { renderEquation } from '../engine/precipitation';
+import { Leysnireglur } from './Leysnireglur';
 
 /**
  * The three-equation ladder, revealed one rung at a time: the second half of
- * Skilja, after the rule sheet (`SkiljaScreen.tsx`).
+ * part 1, after the rule sheet (`SkiljaScreen.tsx`).
  *
  * **This is the lesson the platform never had.** Net ionic equations were
  * absent from all three years, and the old `jonir-i-lausn` printed its eight of
@@ -37,17 +37,17 @@ import { renderEquation } from '../engine/precipitation';
  * there is no reason to hide the reference at all.
  *
  * A teaching page in the terms of `docs/game-ux-standard.md`: it opens with
- * Skilja's bar, whose position counts the rungs on from the rule sheet's
- * pages, `Áfram` opens the next rung and `Byrja` opens Æfa.
+ * part 1's bar, whose position counts the rungs on from the rule sheet's
+ * pages, `Áfram` opens the next rung and `Byrja` opens part 2.
  */
 
 const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 interface Props {
-  /** Skilja's bar at a page of it: `SkiljaScreen` holds the one bar of the three parts. */
+  /** Part 1's bar at a page of it: `SkiljaScreen` holds the one bar of its three sections. */
   bar: (page: number) => ReactNode;
-  /** The place of the first rung among Skilja's pages. */
+  /** The place of the first rung among part 1's pages. */
   first: number;
   onComplete: () => void;
 }

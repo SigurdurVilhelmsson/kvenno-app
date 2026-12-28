@@ -4,7 +4,7 @@ import { generateQuestions, type Question } from '../components/Level2';
 import { ELEMENTS } from '../data/elements';
 
 /**
- * Stig 2's options do not give their answer away, and a run does not repeat
+ * Part 3's options do not give their answer away, and a run does not repeat
  * itself.
  *
  * Three defects, all found 2026-09-23:
@@ -29,7 +29,7 @@ function runs(): Question[][] {
 
 const bySymbol = new Map(ELEMENTS.map((e) => [e.symbol, e]));
 
-describe('Stig 2 options', () => {
+describe('Part 3 options', () => {
   const all = runs();
 
   it('does not mark the right group-property option with a group number only it carries', () => {

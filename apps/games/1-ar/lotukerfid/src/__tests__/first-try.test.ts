@@ -26,7 +26,7 @@ const RUNS = 60;
 /** The numbers a text prints, as printed: `63`, `10,81`. */
 const numbersIn = (text: string) => text.match(/\d+(?:,\d+)?/g) ?? [];
 
-describe('Stig 1', () => {
+describe('2. Þekkja frumefni', () => {
   it('names the cell picked, and never the element or the place asked for', () => {
     const seen = new Set<string>();
     for (let run = 0; run < RUNS; run++) {
@@ -64,7 +64,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('3. Flokkar og lotubundnir eiginleikar', () => {
   it('gives the rule for the kind of question, and nothing of the question itself', () => {
     for (let run = 0; run < RUNS; run++) {
       for (const q of level2Questions()) {
@@ -84,7 +84,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('1. Atómbygging', () => {
   it('never prints the answer under a first wrong try', () => {
     const seen = new Set<string>();
     for (let run = 0; run < RUNS; run++) {

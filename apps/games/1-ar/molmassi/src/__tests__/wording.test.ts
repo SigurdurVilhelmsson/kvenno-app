@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
  * game's source outside `__tests__`, comments included — so a comment that
  * explains one of these must describe it without writing it out.
  *
- * - **The unit is `g/mól`.** Stig 1 and 3 wrote `g/mol`, the Stig 2 intro
+ * - **The unit is `g/mól`.** parts 1 and 3 wrote `g/mol`, the part 2 intro
  *   `g/mól`, on adjacent screens. `ordabok.md` names the unit `mól` and is silent
  *   on the symbol; the textbook writes `g/mól` 79 times and the other form
  *   never, as it writes `mól/L` and `L/mól`.

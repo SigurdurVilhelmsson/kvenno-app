@@ -84,4 +84,4 @@ wrong element of the 118. `ljos.test.tsx` allows natríum's light at one setting
 
 ## Open
 
-`docs/REVIEW-QUEUE.md` C86: the wording, which Claude drafted, and the choices above.
+`docs/REVIEW-QUEUE.md` C87: the wording, which Claude drafted, and the choices above.

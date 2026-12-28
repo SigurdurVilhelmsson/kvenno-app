@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 1 prints every non-integer a student reads with the Icelandic decimal
+ * Part 1 prints every non-integer a student reads with the Icelandic decimal
  * comma, as the platform does everywhere else (`formatDecimal` in
  * `@shared/utils`). It printed `0.5`, `+0.1`, `-0.5`, `0.25 L`, `2.0` and
  * `0.005 kg` — and read `Bæta við 0.5 lítra` to a screen reader.
@@ -8,7 +8,7 @@
  * Each challenge is driven to the screens that print a fraction of a unit and
  * the whole of what it renders is scanned, visible text and accessible names
  * both. C1's balance scale is left out: it is drawn by `EquivalenceDisplay` in
- * `UnitBlock.tsx`, which Stig 2 shares, so it is held there and not here.
+ * `UnitBlock.tsx`, which part 2 shares, so it is held there and not here.
  */
 
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
@@ -44,7 +44,7 @@ function expectCommas(root: HTMLElement, where: string) {
 
 const noop = () => {};
 
-describe('Stig 1 prints the decimal comma', () => {
+describe('Part 1 prints the decimal comma', () => {
   it('C1: the value, the six step buttons and their accessible names', () => {
     const { container } = render(<EquivalenceChallenge onComplete={noop} onAttempt={noop} />);
     const ui = within(container);

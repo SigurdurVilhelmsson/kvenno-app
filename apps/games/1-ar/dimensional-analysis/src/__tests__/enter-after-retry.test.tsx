@@ -8,19 +8,19 @@ import { Temperature } from '../components/Temperature';
 import { level3Challenges } from '../data/challenges';
 import { COUNT_ITEMS } from '../data/sigfig-items';
 
-// Stig 3 draws its run from the pool; here it is the one item named below.
-const stig3Run = vi.hoisted(() => ({ ids: [] as string[] }));
+// Part 3 draws its run from the pool; here it is the one item named below.
+const part3Run = vi.hoisted(() => ({ ids: [] as string[] }));
 vi.mock('../utils/level3Run', () => ({
   LEVEL_3_RUN_LENGTH: 12,
-  buildLevel3Run: (pool: { id: string }[]) => pool.filter((c) => stig3Run.ids.includes(c.id)),
+  buildLevel3Run: (pool: { id: string }[]) => pool.filter((c) => part3Run.ids.includes(c.id)),
 }));
 
 /**
  * `Reyna aftur` hands focus back to the field with the wrong answer still in
  * it. The second Enter of a double press then lands in the field, and must not
  * check the same answer again and spend the second try, as a second tap on
- * the button does not. Stig 2's field is held in `phone-scroll.test.tsx`.
- * Stig 3's answer checks on Enter since its explanation became optional
+ * the button does not. Part 2's field is held in `phone-scroll.test.tsx`.
+ * Part 3's answer checks on Enter since its explanation became optional
  * (2026-12-24), so it is held here too.
  *
  * Every read of the clock is half a second after the last, so no guard drops a
@@ -49,7 +49,7 @@ afterEach(() => {
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const verdict = () => document.querySelector('.feedback-panel');
 
-describe('Stig 0, a number written to a count of figures', () => {
+describe('Markverðir stafir, a number written to a count of figures', () => {
   it('Enter in the field within 400 ms of Reyna aftur checks nothing', () => {
     render(<Level0SigFigs onComplete={vi.fn()} onBack={vi.fn()} />);
     press('Byrja');
@@ -99,10 +99,10 @@ describe('Hitastig', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Lengri dæmi og villuleit', () => {
   it('Enter in the answer within 400 ms of Reyna aftur checks nothing', () => {
     // L3-2: María's litres, a typed number with two wrong tries to spend.
-    stig3Run.ids = ['L3-2'];
+    part3Run.ids = ['L3-2'];
     expect(level3Challenges.some((c) => c.id === 'L3-2')).toBe(true);
     render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     press('Byrja');

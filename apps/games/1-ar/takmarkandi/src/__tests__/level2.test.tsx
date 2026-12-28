@@ -34,7 +34,7 @@ import {
 setup();
 
 /**
- * Stig 2 on the practice loop of `docs/game-ux-standard.md`: eight typed
+ * Part 2 on the practice loop of `docs/game-ux-standard.md`: eight typed
  * counts, by turns how often the reaction runs and how much product forms.
  *
  * A wrong first answer gets a reason and `Reyna aftur` beside `Næsta`, a right

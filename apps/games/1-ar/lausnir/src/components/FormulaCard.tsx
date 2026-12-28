@@ -19,7 +19,7 @@ function Formula({ name, lines, note }: { name: string; lines: string[]; note?: 
 }
 
 /**
- * Stig 3's reference: the formulas a concentration problem is built from. A
+ * Part 3's reference: the formulas a concentration problem is built from. A
  * plain block; the level puts it beside the question on a laptop and under it
  * everywhere else.
  */

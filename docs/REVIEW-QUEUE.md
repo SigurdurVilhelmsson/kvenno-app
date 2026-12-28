@@ -9565,7 +9565,7 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
       `umframmagn` is explained: `Hitt efnið er í umframmagni: hluti af því verður eftir.`
 - [ ] **Ál og kopar** explains the crystal water, `vatnssameindir eru bundnar í kristöllunum`, and its last answer
       says `Massi AlCl₃ í lokin er fræðilegar heimtur þess: það mesta sem getur myndast.`
-- [ ] **The menu's three lines** say what a level asks for: `Hvort hvarfefnið klárast fyrst? Teldu eindirnar á myndunum.`,
+- [ ] **The menu's three lines** say what a level asks for: `Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.` (since 2026-12-28, C86),
       `Reiknaðu hve oft hvarfið getur gerst og hve mikið myndast. Aðferðin er sýnd.` and
       `Reiknaðu í grömmum: hvort efnið klárast fyrst, hve mikið getur myndast og hve stór hluti af því fékkst.`
 
@@ -10092,7 +10092,80 @@ exceptions. Claude drafted every word.
 - [ ] With a screen reader: each square reads its name, symbol and atomic number, and the card under
       the table reads the configuration after each step of the walk.
 
-### C86. Lotubundnir eiginleikar, the first new game for EFNA3RL05 (2026-12-28)
+### C86. Names and order of the sections, and `viðfangsefni` (2026-12-28)
+
+Siggi, 2026-12-28: "The "Stig" element is left over from earlier versions that were more "gamified""
+and "do a quick review of the order of panels in each topic and make sure they are in a logical
+order, representing natural progression within each topic." He approved every name and place below
+on a decision card the same day ("Use both"), and `Viðfangsefni` for `leikir` on another. The rules
+are in `docs/game-ux-standard.md`, under Menu.
+
+The names in the tables are approved. **What was drafted by Claude and wants a read** is listed
+under each year.
+
+**Older blocks here still say `Stig 1`, `Skilja`, `Æfa` and `Beita`.** The tables say what each is
+called now.
+
+- [ ] **`Viðfangsefni`**, in every place that said `leikur`: `Fleiri viðfangsefni` in every game, on
+      the front page `8 viðfangsefni` under a year and `Öll viðfangsefni`, and the sentences around
+      them. An entry the game cannot read is now asked for again with
+      `Þetta er ekki hægt að lesa sem tölu` in place of `Þetta les leikurinn ekki sem tölu`.
+
+**Year 1**
+
+| Game                  | Was                                        | Is now                                   |
+| --------------------- | ------------------------------------------ | ---------------------------------------- |
+| Einingagreining       | Stig 0: Markverðir stafir                  | Markverðir stafir (Æfing, before part 3) |
+|                       | Stig 1: Hugtök                             | 1. Umreikningsstuðlar                    |
+|                       | Stig 2: Beiting                            | 2. Stuðlar í keðju                       |
+|                       | Stig 3: Útreikningar                       | 3. Lengri dæmi og villuleit              |
+| Lotukerfið            | Stig 3: Atómbygging                        | 1. Atómbygging (before Mynstrið)         |
+|                       | Stig 1: Þekkja frumefni                    | 2. Þekkja frumefni                       |
+|                       | Stig 2: Flokkar og lotubundnir eiginleikar | 3. Flokkar og lotubundnir eiginleikar    |
+| Nafnakerfið           | Stig 1: Grunnreglur                        | 1. Grunnreglur                           |
+|                       | Stig 2: Æfing með leiðsögn                 | 2. Frá formúlu til nafns                 |
+|                       | Stig 3: Byggja nöfn                        | 3. Byggja nöfn                           |
+| Stilla efnajöfnur     | Stig 1: Einfaldar jöfnur                   | 1. Atómin talin                          |
+|                       | Stig 2: Miðlungs jöfnur                    | 2. Fleiri frumefni í jöfnu               |
+|                       | Stig 3: Erfiðar jöfnur                     | 3. Brunajöfnur og lengri jöfnur          |
+| Mólhugtakið           | Stig 1: Mólmassi                           | 1. Mólmassi                              |
+|                       | Stig 2: Mól-umbreytingar                   | 2. Í mól og til baka                     |
+|                       | Stig 3: Samþætt æfing                      | 3. Dæmi í þremur skrefum                 |
+| Reynsluformúlur       | 2. Skilja                                  | 1. Frá massa að formúlu                  |
+|                       | 3. Æfa                                     | 2. Reikna reynsluformúlu                 |
+|                       | 4. Beita                                   | 3. Sameindaformúla og bruni              |
+| Takmarkandi hvarfefni | Stig 1: Grunnhugtök                        | 1. Hvort klárast fyrst?                  |
+|                       | Stig 2: Leiðbeind æfing                    | 2. Hve mikið myndast?                    |
+|                       | Stig 3: Meistarapróf                       | 3. Heimtur í grömmum                     |
+| Útfellingarhvörf      | 2. Skilja                                  | 1. Leysnireglur og jónajöfnur            |
+|                       | 3. Æfa                                     | 2. Auðleyst eða torleyst?                |
+|                       | 4. Beita                                   | 3. Nettójónajafnan                       |
+| Lausnir               | Stig 0: Rafkleyfi                          | Rafkleyfi (Æfing)                        |
+|                       | Stig 1: Hugtök                             | 1. Styrkur lausnar                       |
+|                       | Stig 2: Rökstuðningur                      | 2. Hvað breytir styrk og leysni?         |
+|                       | Stig 3: Útreikningar                       | 3. Reikna styrk og þynningu              |
+| Einingakeðjan         | 2. Skilja                                  | 1. Hlutfall sem brot                     |
+|                       | 3. Æfa                                     | 2. Keðjur í tveimur skrefum              |
+|                       | 4. Beita                                   | 3. Lengri keðjur með efnajöfnum          |
+
+`1. Kanna` is `Kanna` everywhere. The cards that moved: in Einingagreining `Hittni og nákvæmni` and
+`Markverðir stafir` stand together before part 3; in Lotukerfið `1. Atómbygging` stands before
+Mynstrið; in Útfellingarhvörf Kanna stands before Nærmynd.
+
+- [ ] **Sentences in Year 1 that named a section**, reworded with it: Einingagreining's
+      `Næsta skref: Stuðlar í keðju.`, `Á þessar reglur reynir aftur í 3. hluta.`,
+      `Hvað gerist í þessum hluta?` and `Af hverju þessi hluti?`; Lausnir's
+      `Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.`; Reynsluformúlur's
+      `Eftir það er reiknað eins og í 2. hluta: mól, hlutfall, lágstafur.`
+- [ ] **Lines on the menu that would have repeated the new name**, reworded: Einingagreining's
+      `Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum` and
+      `Hversu nákvæm er mælingin, og hvernig skrifarðu það niður?`; Mólhugtakið's
+      `Finndu mólmassann, farðu í mól og þaðan í svarið.`; Reynsluformúlur's
+      `Fjögur skref, sýnd með einu efni: ryði.`; Takmarkandi hvarfefni's
+      `Teldu eindirnar á myndunum og finndu takmarkandi hvarfefnið.`; Útfellingarhvörf's
+      `Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.`
+
+### C87. Lotubundnir eiginleikar, the first new game for EFNA3RL05 (2026-12-28)
 
 A game of its own for weeks 2 and 3 of EFNA3RL05 (Siggi, 2026-12-28: "All, in course order"). Kanna,
 six numbered parts, the practice Óþekkt frumefni and Ljós frá örvuðum rafeindum. What each holds and

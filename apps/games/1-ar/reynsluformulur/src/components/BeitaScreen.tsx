@@ -38,27 +38,27 @@ import { FormulaFields } from './FormulaFields';
 import { MolarMasses } from './MolarMasses';
 
 /**
- * Beita — seven problems in one practice run (`docs/game-ux-standard.md`),
+ * Part 3 — seven problems in one practice run (`docs/game-ux-standard.md`),
  * ending in `N af M rétt`.
  *
  * The first four give an empirical formula and a measured molar mass. The
  * phase exists because the empirical formula is not the answer to "what is
  * this substance". CH₂O is formaldehyde, acetic acid, glucose and half a dozen
  * sugars; the molar mass is what chooses between them. Glucose is in the set
- * for exactly that reason — the student has already derived CH₂O in Æfa from
+ * for exactly that reason — the student has already derived CH₂O in part 2 from
  * formaldehyde's percentages, and meets the same formula again here attached to
  * a different compound. The student enters `n` rather than the formula, so the
  * grader is comparing a number and can say what their own `n` would build.
  *
  * The last three are brunaefnagreining (combustion analysis, book
  * `ch04/m68716`, Siggi's Phase 4 ruling of 2026-11-15). The masses of CO₂ and
- * H₂O give the masses of C and H; from there it is the table Æfa drilled. The
+ * H₂O give the masses of C and H; from there it is the table part 2 drilled. The
  * student writes the formula as counts of C and H.
  *
  * A wrong first try says what went wrong and does not give the answer; the
  * working is shown with a right answer and after a second wrong one.
  *
- * Levels are not gated, so Beita can be opened first. It therefore opens on a
+ * Levels are not gated, so part 3 can be opened first. It therefore opens on a
  * short teaching page (teach before test): how `n` is found, which the menu's
  * "Lykilskref" box said until the menu took the platform's one shape, and
  * what a combustion analysis measures, which each of those problems used to
@@ -71,7 +71,7 @@ interface Props {
   onBack: () => void;
 }
 
-const TITLE = 'Beita';
+const TITLE = '3. Sameindaformúla og bruni';
 
 const fmt = (n: number, dp: number) => formatDecimal(n, dp);
 
@@ -178,7 +178,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
             </li>
           </ul>
           <p className="mb-6 mt-2 text-warm-700 phone:mb-4">
-            Eftir það er reiknað eins og í Æfa: mól, hlutfall, lágstafur.
+            Eftir það er reiknað eins og í 2. hluta: mól, hlutfall, lágstafur.
           </p>
 
           <button

@@ -28,7 +28,7 @@ export interface Compound {
    * `í 25 g af vatni`, never `af Vatn`. Lower case, except a Roman numeral,
    * which is why this is written out rather than made with `toLowerCase()`.
    *
-   * Every question template in Stig 2 and 3 puts the name after `af`, and they
+   * Every question template in parts 2 and 3 puts the name after `af`, and they
    * interpolated `name` itself, so they read `af Nitur` and `af
    * Þvottasódi`. A case in Icelandic is not a string operation, so the forms
    * belong in the data — the same fix `3-ar/syrufastinn` made for its acids.
@@ -40,8 +40,8 @@ export interface Compound {
   /**
    * An ionic compound is counted in formula units, not molecules: a crystal of
    * NaCl holds no NaCl molecule. The textbook's mole section says `sameindir eða
-   * formúlueiningar`, and Stig 3 already made the distinction for NaCl and NaOH
-   * while Stig 2 asked for the `sameindir` in a mole of table salt.
+   * formúlueiningar`, and part 3 already made the distinction for NaCl and NaOH
+   * while part 2 asked for the `sameindir` in a mole of table salt.
    */
   ionic: boolean;
   elements: CompoundElement[];
@@ -91,7 +91,7 @@ export const STANDARD_MOLAR_VOLUME = 22.4;
 
 /**
  * Avogadro's number, to the four figures the game prints: the particles in a
- * mole. One constant for Kanna and for Stig 2 and 3, which each held a copy.
+ * mole. One constant for Kanna and for parts 2 and 3, which each held a copy.
  */
 export const AVOGADRO = 6.022e23;
 

@@ -110,7 +110,7 @@ describe('the cards', () => {
     press(new RegExp(PRACTICES[id].title));
     expect(screen.getByRole('heading', { level: 1, name: PRACTICES[id].title })).toBeTruthy();
     expect(screen.getByLabelText('1 af 7')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /Fleiri leikir/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Fleiri viðfangsefni/ })).toBeNull();
     expect(document.querySelector('[data-level-card]')).toBeNull();
   });
 

@@ -27,7 +27,7 @@ const PER_ML = 0.47;
 const PARTICLE = 4.2;
 
 /**
- * The picture on each prediction in Stig 1: the challenge's beaker as it starts, with its
+ * The picture on each prediction in part 1: the challenge's beaker as it starts, with its
  * particles, and an open one for each change the question names. The particles and the volumes are
  * the challenge's own, so what the student sees is what the molarity is worked out from. The
  * teaching page in front of them shows one beaker, to say what a drawn particle stands for.

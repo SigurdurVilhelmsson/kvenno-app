@@ -27,7 +27,7 @@ import {
   PREDICTION_OPTIONS,
   predictionFor,
   type Challenge,
-} from '../data/stig1';
+} from '../data/part1';
 import { Beaker } from './Beaker';
 import { StyrkurPicture } from './StyrkurPicture';
 
@@ -106,7 +106,7 @@ interface Level1Props {
   onBack: () => void;
 }
 
-const TITLE = 'Stig 1: Hugtök';
+const TITLE = '1. Styrkur lausnar';
 
 const molarity = (molecules: number, volumeML: number) =>
   (molecules * MOL_PER_PARTICLE) / (volumeML / 1000);
@@ -121,7 +121,7 @@ const STEP =
   'rounded-lg bg-warm-200 font-bold text-warm-800 transition-colors hover:bg-warm-300 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40';
 
 /**
- * Stig 1 — six beakers to bring to a target concentration, with no
+ * Part 1 — six beakers to bring to a target concentration, with no
  * calculating (`docs/game-ux-standard.md`).
  *
  * It opens on a short teaching page: what an "eind" stands for. Each challenge

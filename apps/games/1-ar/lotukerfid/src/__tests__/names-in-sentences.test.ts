@@ -47,7 +47,7 @@ describe('names inside sentences are lower-case', () => {
     expect(midSentence('Frumefnið er Hliðarmálmur.')).toHaveLength(1);
   });
 
-  it('Stig 1: questions, hints and feedback', () => {
+  it('part 2: questions, hints and feedback', () => {
     for (let run = 0; run < RUNS; run++) {
       for (const q of level1Questions()) {
         const texts = [q.text, level1Hint(q), level1Feedback(q, true), level1Feedback(q, false)];
@@ -56,7 +56,7 @@ describe('names inside sentences are lower-case', () => {
     }
   });
 
-  it('Stig 2: questions and explanations', () => {
+  it('part 3: questions and explanations', () => {
     for (let run = 0; run < RUNS; run++) {
       for (const q of level2Questions()) {
         for (const text of [q.text, q.explanation]) expect(midSentence(text)).toEqual([]);
@@ -64,7 +64,7 @@ describe('names inside sentences are lower-case', () => {
     }
   });
 
-  it('Stig 3: questions and explanations', () => {
+  it('part 1: questions and explanations', () => {
     for (let run = 0; run < RUNS; run++) {
       for (const q of level3Questions()) {
         for (const text of [q.text, q.explanation]) expect(midSentence(text)).toEqual([]);

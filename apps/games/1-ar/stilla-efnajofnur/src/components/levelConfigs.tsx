@@ -81,7 +81,7 @@ function Level1Intro() {
         <h3 className="text-lg font-bold text-warm-800 mb-3">Aðferð til að stilla</h3>
         {/* The book's principle rather than a fixed order of element kinds (decisions item 48):
             the old list put súrefni third and vetni last, against the book and this game's
-            own Stig 2 hint, which both leave súrefni for the end. */}
+            own part 2 hint, which both leave súrefni for the end. */}
         <ol className="space-y-2 text-sm text-warm-700 list-decimal list-inside">
           <li>
             Byrjaðu á frumefnum sem koma fyrir í <strong>aðeins einu efni</strong> hvorum megin við
@@ -108,7 +108,7 @@ function Level1Intro() {
 
 export const LEVEL1_CONFIG: LevelConfig = {
   difficulty: 'easy',
-  title: 'Stig 1: Einfaldar jöfnur',
+  title: '1. Atómin talin',
   menuDescription: 'Stilla einfaldar efnajöfnur með litlum stuðlum',
   bgFrom: 'from-green-50',
   intro: <Level1Intro />,
@@ -120,7 +120,7 @@ export const LEVEL1_CONFIG: LevelConfig = {
 
 export const LEVEL2_CONFIG: LevelConfig = {
   difficulty: 'medium',
-  title: 'Stig 2: Miðlungs jöfnur',
+  title: '2. Fleiri frumefni í jöfnu',
   menuDescription:
     'Jöfnur með fleiri frumefnum og stærri stuðlum. Notaðu lægstu heilu tölurnar sem ganga upp.',
   bgFrom: 'from-blue-50',
@@ -130,7 +130,7 @@ export const LEVEL2_CONFIG: LevelConfig = {
 
 export const LEVEL3_CONFIG: LevelConfig = {
   difficulty: 'hard',
-  title: 'Stig 3: Erfiðar jöfnur',
+  title: '3. Brunajöfnur og lengri jöfnur',
   menuDescription:
     'Brunajöfnur og aðrar jöfnur sem þarf að stilla í fleiri skrefum. Notaðu lægstu heilu tölurnar sem ganga upp.',
   bgFrom: 'from-purple-50',

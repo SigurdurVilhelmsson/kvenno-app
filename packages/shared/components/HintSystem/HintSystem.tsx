@@ -147,7 +147,7 @@ export function HintSystem({
   // to keep, so the component renders nothing, as it always has.
   //
   // The one exception is a HintSystem whose own Presence is fading it out
-  // (ph-titration Stig 1 and equilibrium-shifter swap it for the feedback that
+  // (ph-titration part 1 and equilibrium-shifter swap it for the feedback that
   // way). The tiers are leaving regardless, and keeping them through the fade
   // only lands the feedback below them and then jumps it up by their height
   // when the fade ends. There they go at once, exactly as before.

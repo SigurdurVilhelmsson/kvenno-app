@@ -287,7 +287,7 @@ opens the same game and names the sections first-years use". The card is in
 The game is the same one, with the same seven cards and the same saved results. The address
 changes three things:
 
-- **The way back.** The header's link and `Fleiri leikir` under the course line lead to the Year
+- **The way back.** The header's link and `Fleiri viðfangsefni` under the course line lead to the Year
   1 list, where the student came from (`gamesList`). Opened any other way they lead to Year 2's.
 - **One line on the menu**, under its opening sentence: `YEAR_1_SECTIONS` names Stig 2, Stig 3
   and Gildisrafeindir og jónir as that course's material.

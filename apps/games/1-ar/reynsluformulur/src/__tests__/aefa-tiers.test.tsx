@@ -2,15 +2,15 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { fillColumn, press } from './play';
 import { AEFA_ITEMS, subscriptHint } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
 import { PROBLEMS } from '../data/problems';
 import { deriveEmpirical } from '../engine/empirical';
+import { clockPastNextGuard } from './next-guard-clock';
+import { fillColumn, press } from './play';
 
 /**
- * Æfa answers a wrong column in two tiers (decisions item 46, option b).
+ * Part 2 answers a wrong column in two tiers (decisions item 46, option b).
  *
  * It printed `rétt: x` beside every wrong cell on the first try and left the inputs open,
  * so entering zeros and copying what it printed passed every column of every compound. The
@@ -31,7 +31,7 @@ afterEach(cleanup);
 
 const FIRST = AEFA_ITEMS[0];
 
-describe('Æfa: a wrong column', () => {
+describe('Part 2: a wrong column', () => {
   it('marks the wrong cells first and shows the right values only on a second try', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
 
@@ -86,7 +86,7 @@ describe('Æfa: a wrong column', () => {
   });
 });
 
-describe('Æfa: the Lágstafur hint', () => {
+describe('Part 2: the Lágstafur hint', () => {
   const derivedOf = (name: string) => {
     const p = PROBLEMS.find((x) => x.name === name)!;
     return deriveEmpirical(Object.fromEntries(p.percentages.map((q) => [q.element, q.percent])), {

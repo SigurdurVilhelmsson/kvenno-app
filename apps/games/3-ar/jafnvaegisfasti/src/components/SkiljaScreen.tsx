@@ -287,7 +287,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
               </div>
               <p>
                 Ef efni er bætt út í blöndu í jafnvægi breytist Q en ekki K. Hvarfið gengur þá þar
-                til Q er aftur orðið jafnt K. Um það er leikurinn Jafnvægisstjóri.
+                til Q er aftur orðið jafnt K. Um það er viðfangsefnið Jafnvægisstjóri.
               </p>
             </>
           )}

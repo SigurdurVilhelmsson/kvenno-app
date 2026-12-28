@@ -18,13 +18,13 @@ export function Home() {
         Hvað ætlar þú að æfa?
       </h1>
       <p className="mt-1 text-warm-600 md:text-lg">
-        Leikir og tilraunir í efnafræði, orð og myndir í íslensku.
+        Viðfangsefni í efnafræði, orð og myndir í íslensku.
       </p>
 
       <section aria-labelledby="efnafraedi" className="mt-6 md:mt-7">
         <SectionTitle id="efnafraedi" title="Efnafræði">
           <Link to="/efnafraedi" className={ALL}>
-            Allir leikir
+            Öll viðfangsefni
           </Link>
         </SectionTitle>
         <div className="grid gap-x-4 gap-y-4 sm:grid-cols-3 md:gap-x-6">
@@ -46,7 +46,9 @@ export function Home() {
                 </h3>
                 <span className="block text-[0.9375rem] md:text-base leading-snug text-warm-600">
                   {about}
-                  <span className="block whitespace-nowrap">{gamesOf(year).length} leikir</span>
+                  <span className="block whitespace-nowrap">
+                    {gamesOf(year).length} viðfangsefni
+                  </span>
                 </span>
               </span>
             </Link>

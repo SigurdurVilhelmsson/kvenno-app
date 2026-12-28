@@ -15,7 +15,7 @@ import { nameSlip } from '../utils/nameSlips';
  * tries. (Frá nafni til formúlu's are held in `name-to-formula.test.tsx`.)
  */
 
-describe('Stig 1: the reason under a wrong choice', () => {
+describe('Part 1: the reason under a wrong choice', () => {
   it.each(quizQuestions)('question $id has one for each wrong option, and only those', (q) => {
     const wrong = q.options.filter((_, i) => i !== q.correctIndex);
     expect(Object.keys(q.reasons).sort()).toEqual([...wrong].sort());
@@ -69,7 +69,7 @@ function wrongNames(challenge: NamingChallenge): string[] {
   ].filter((wrong) => foldLetters(wrong) !== foldLetters(name));
 }
 
-describe('Stig 2: what a wrong first name is told', () => {
+describe('Part 2: what a wrong first name is told', () => {
   it.each(challenges)('$formula: never the name, nor the Roman numeral', (challenge) => {
     for (const wrong of wrongNames(challenge)) {
       const slip = nameSlip(challenge, wrong);
@@ -127,7 +127,7 @@ function wrongBuilds(target: Part[]): Part[][] {
   return builds.filter((b) => b.length > 0 && key(b) !== key(target));
 }
 
-describe('Stig 3: what a wrong first build is told', () => {
+describe('Part 3: what a wrong first build is told', () => {
   const pool = buildablePool();
 
   it('covers the whole pool', () => {

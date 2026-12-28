@@ -10,8 +10,8 @@ import { REACTIONS } from '../data/reactions';
  * Wording defects the platform-wide guards could not see in this game.
  *
  * `governed-terms.test.ts` bans the verb `jafna` only in the forms it lists,
- * so the conjugated question on Stig 1's intro and the bare infinitive at the
- * head of the menu's Stig 1 description both shipped past it — in the very game
+ * so the conjugated question on part 1's intro and the bare infinitive at the
+ * head of the menu's part 1 description both shipped past it — in the very game
  * whose title the `stilla` ruling renamed. The rest are one-off misspellings and
  * a coined word, each caught here by the shape it actually had.
  *
@@ -101,8 +101,8 @@ describe('stilla-efnajofnur wording', () => {
   );
 });
 
-describe("the menu's Stig 3 description matches Stig 3", () => {
-  // It said double displacement. No Stig 3 equation is one; two are single
+describe("the menu's part 3 description matches part 3", () => {
+  // It said double displacement. No part 3 equation is one; two are single
   // displacements, an element taking another's place in a compound.
   const hard = REACTIONS.filter((r) => r.difficulty === 'hard');
   const isElement = (m: { elements: Record<string, number> }) =>
@@ -129,7 +129,7 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
   });
 
   // A double displacement swaps partners between two compounds, AB + CD → AD + CB,
-  // so all four species are compounds. No Stig 3 equation has that shape, and
+  // so all four species are compounds. No part 3 equation has that shape, and
   // the card may not say it does.
   const doubleDisplacements = hard.filter(
     (r) =>
@@ -144,20 +144,20 @@ describe("the menu's Stig 3 description matches Stig 3", () => {
   });
 });
 
-describe('Stig 2 and 3 state the lowest-whole-number rule before grading it', () => {
-  // Both levels mark a balanced but unreduced answer wrong (B12), and only Stig 1's
-  // banner said so. Levels are not gated, so a student could start at Stig 2 and
-  // meet the rule first as a mark against them. The menu cards now carry Stig 1's
+describe('Parts 2 and 3 state the lowest-whole-number rule before grading it', () => {
+  // Both levels mark a balanced but unreduced answer wrong (B12), and only part 1's
+  // banner said so. Levels are not gated, so a student could start at part 2 and
+  // meet the rule first as a mark against them. The menu cards now carry part 1's
   // sentence (decisions item 49, option b), which costs the level screens nothing.
   const RULE = 'Notaðu lægstu heilu tölurnar sem ganga upp.';
 
-  it('is the sentence Stig 1 already shows', () => {
+  it('is the sentence part 1 already shows', () => {
     expect(LEVEL1_CONFIG.instructions).toContain(RULE);
   });
 
   it.each([
-    ['Stig 2', LEVEL2_CONFIG],
-    ['Stig 3', LEVEL3_CONFIG],
+    ['2. Fleiri frumefni í jöfnu', LEVEL2_CONFIG],
+    ['3. Brunajöfnur og lengri jöfnur', LEVEL3_CONFIG],
   ] as const)("%s's menu card", (_name, config) => {
     expect(config.menuDescription).toContain(RULE);
   });

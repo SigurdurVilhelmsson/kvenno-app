@@ -36,7 +36,7 @@ import {
 import { FormulaCard } from './FormulaCard';
 import { StepBySolution } from './StepBySolution';
 
-const TITLE = 'Stig 3: Útreikningar';
+const TITLE = '3. Reikna styrk og þynningu';
 
 /**
  * What a right answer is told when a hint did its work for it (Siggi,
@@ -98,7 +98,7 @@ function generateAllProblems(): ProblemSet {
 }
 
 /**
- * Stig 3 — ten calculations in one practice run
+ * Part 3 — ten calculations in one practice run
  * (`docs/game-ux-standard.md`), ending in `N af M rétt`.
  *
  * A wrong first try says which slip the number came from, where it matches

@@ -78,7 +78,7 @@ describe('the game source does not carry Icelandic it shipped wrong', () => {
   });
 });
 
-describe('the Stig 1 beaker has an Icelandic accessible name', () => {
+describe('the part 1 beaker has an Icelandic accessible name', () => {
   afterEach(cleanup);
 
   it('names it bikarglas and rounds the molarity', () => {

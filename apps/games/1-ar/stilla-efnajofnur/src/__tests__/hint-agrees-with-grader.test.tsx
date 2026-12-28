@@ -1,20 +1,20 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level } from '../components/Level';
 import { LEVEL3_CONFIG } from '../components/levelConfigs';
 import { REACTIONS, type Reaction } from '../data/reactions';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Stig 3's hint is computed live from the atom counts, and it used to look only
+ * Part 3's hint is computed live from the atom counts, and it used to look only
  * at whether the atoms balance. The grader also requires the lowest whole
  * numbers (B12), so on a doubled set — `4Al + 2Fe₂O₃ → 2Al₂O₃ + 4Fe` — the hint
  * said the equation looked balanced and told the student to press Athuga, and
  * Athuga then marked it wrong. Each equation is answered once, so the hint
  * spent the student's only attempt for them.
  *
- * This plays every Stig 3 equation through the real buttons: the lowest set
+ * This plays every part 3 equation through the real buttons: the lowest set
  * first, where the hint must say go ahead, then the doubled set wherever the
  * steppers can reach it, where the hint must say what is still wrong — and the
  * grader must agree with whichever the hint said.
@@ -58,7 +58,7 @@ function stepTo(targets: number[]) {
 
 const hintText = () => screen.getByText('Vísbending:').parentElement!.textContent ?? '';
 
-describe('Stig 3 hint', () => {
+describe('Part 3 hint', () => {
   it('never sends a doubled set to Athuga, and the grader agrees with it', () => {
     render(<Level config={LEVEL3_CONFIG} onBack={() => {}} onComplete={() => {}} />);
     const total = REACTIONS.filter((r) => r.difficulty === 'hard').length;

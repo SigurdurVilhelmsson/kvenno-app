@@ -91,7 +91,7 @@ describe.each([
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain(title);
     expect(container.querySelector('main')).not.toBeNull();
-    expect(screen.queryByRole('link', { name: /Fleiri leikir/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Fleiri viðfangsefni/ })).toBeNull();
     expect(container.querySelector('[data-level-card]')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));

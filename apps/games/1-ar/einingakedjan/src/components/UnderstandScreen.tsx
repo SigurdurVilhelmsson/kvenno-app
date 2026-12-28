@@ -11,8 +11,8 @@ interface UnderstandScreenProps {
 }
 
 /**
- * Skilja: a teaching page (`docs/game-ux-standard.md`). It opens with the
- * `SectionBar` and ends in `Byrja`, which goes on to Æfa.
+ * Part 1: a teaching page (`docs/game-ux-standard.md`). It opens with the
+ * `SectionBar` and ends in `Byrja`, which goes on to part 2.
  *
  * It teaches the ratios the two sets after it use: molar mass, density and the
  * coefficients of an equation. Molarity is taught on the page that opens the
@@ -23,7 +23,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
 
   return (
     <div className="mx-auto max-w-3xl">
-      <SectionBar title="Skilja" onBack={onBack} />
+      <SectionBar title="1. Hlutfall sem brot" onBack={onBack} />
 
       <div className="mb-5 rounded-xl bg-white p-5 shadow-sm phone:mb-3 phone:p-3">
         <h2 className="text-xl font-bold text-warm-800 phone:text-base">
@@ -64,8 +64,8 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           Stuðlarnir í stilltri efnajöfnu eru líka hlutfall, á milli <strong>móla</strong> eða á
           milli einda (atóma, sameinda eða formúlueininga), en aldrei á milli gramma. Í jöfnunni{' '}
           <span className="whitespace-nowrap">2Mg + O₂ → 2MgO</span> standa 2 mól af Mg á móti 2
-          mólum af MgO. Það er eina hlutfallið í leiknum sem færir þig frá einu efni yfir í annað,
-          og þess vegna þarftu að komast í mól áður en þú notar það.
+          mólum af MgO. Það er eina hlutfallið hér sem færir þig frá einu efni yfir í annað, og þess
+          vegna þarftu að komast í mól áður en þú notar það.
         </p>
       </div>
 

@@ -29,7 +29,7 @@ type Screen =
  * answers in each. There is no score — points were dropped from every level
  * (mobile-pass decisions 1 (b) and 58 (b)), and a hint never changes a count.
  *
- * Stig 1 keeps no count: every challenge ends at the right concentration, so
+ * Part 1 keeps no count: every challenge ends at the right concentration, so
  * it reports completion. Progress saved before counts were kept carries
  * `levelNScore` in points and no `levelNCorrect`; those levels show as done
  * with no count, rather than reading old points as a number of right answers.
@@ -37,7 +37,7 @@ type Screen =
  * Lausnatilraunin is not a level: it keeps the best count of its run and is
  * never marked done, so the menu's way on does not wait for it.
  *
- * Kanna leysni, the page in front of Stig 2, counts nothing: it is done or not.
+ * Kanna leysni, the page in front of part 2, counts nothing: it is done or not.
  */
 interface Progress {
   level0Completed: boolean;
@@ -60,21 +60,21 @@ type CountedLevel = 0 | 2 | 3;
 
 const LEVELS: Level[] = [0, 1, 2, 3];
 const LEVEL_ICONS = { 1: '💧', 2: '🤔', 3: '📐' } as const;
-/** The menu cards of Stig 1 to 3: the name, the line under it and the longer line. */
+/** The menu cards of parts 1 to 3: the name, the line under it and the longer line. */
 const LEVEL_TEXT = {
   1: {
-    name: 'Stig 1: Hugtök',
+    name: '1. Styrkur lausnar',
     description: 'Stilltu styrkinn í bikarglasi, án útreikninga',
     details: 'Bættu við efni eða vatni og sjáðu hvað verður um styrkinn.',
   },
   2: {
-    name: 'Stig 2: Rökstuðningur',
+    name: '2. Hvað breytir styrk og leysni?',
     description: 'Hvað verður um styrkinn og leysnina?',
     details:
       'Vatni er bætt við, lausnum blandað saman eða hitanum breytt. Þú velur svar og færð skýringu.',
   },
   3: {
-    name: 'Stig 3: Útreikningar',
+    name: '3. Reikna styrk og þynningu',
     description: 'Reiknaðu styrk, massa og rúmmál',
     details:
       'Mólstyrkur, þynning, massaprósenta og mólhlutfall, með formúlukorti til hliðar. Eitt dæmi í ppm eða ppb fylgir sem ítarefni.',
@@ -100,9 +100,9 @@ function App() {
   // would start that level a screen or more below its top. Every screen starts
   // at the top, at every width (`anyWidth`), and its heading takes focus: the
   // button that caused the swap has unmounted. Back on the menu, a phone
-  // reveals the first level not yet done (Stig 0 once all are done), and focus
-  // goes to it at every width. Kanna leysni comes before Stig 2 for a student
-  // who has done neither; one who finished Stig 2 before the page had a card
+  // reveals the first level not yet done (Rafkleyfi once all are done), and focus
+  // goes to it at every width. Kanna leysni comes before part 2 for a student
+  // who has done neither; one who finished part 2 before the page had a card
   // is not sent back to it.
   const nextLevel = LEVELS.find((level) => !progress[`level${level}Completed`]) ?? 0;
   const nextCard = nextLevel === 2 && !progress.kannaLeysniCompleted ? 'kannaleysni' : nextLevel;
@@ -126,7 +126,7 @@ function App() {
     } as Partial<Progress>);
   };
 
-  /** "6 af 8 rétt", or "Lokið" for Stig 1 and for a level finished before counts were kept. */
+  /** "6 af 8 rétt", or "Lokið" for part 1 and for a level finished before counts were kept. */
   const levelResult = (level: Level): string | null => {
     if (!progress[`level${level}Completed`]) return null;
     if (level === 1) return resultLabel();
@@ -158,8 +158,8 @@ function App() {
         className={`container mx-auto px-4 py-4 phone:py-3 ${screen === 'menu' ? 'sm:py-8' : ''}`}
       >
         {/* The menu, in the order every game's menu has (docs/game-ux-standard.md):
-            one sentence, Nærmynd, the four levels with Kanna leysni in front of
-            Stig 2, the lab's bench, why it matters, where it sits, the reset
+            one sentence, Nærmynd, Rafkleyfi, the three parts with Kanna leysni in
+            front of part 2, the lab's bench, why it matters, where it sits, the reset
             link. */}
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
@@ -168,7 +168,7 @@ function App() {
             </p>
 
             <div className="space-y-4 phone:space-y-3">
-              {/* Nærmynd: the particles behind Stig 0's three bulbs. Nothing in
+              {/* Nærmynd: the particles behind Rafkleyfi's three bulbs. Nothing in
                   it is graded or stored. */}
               <MenuCard
                 tone="naermynd"
@@ -178,15 +178,14 @@ function App() {
                 subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, ögn fyrir ögn, og hvers vegna peran logar skært, dauft eða alls ekki."
               />
 
-              {/* Stig 0, Rafkleyfi (book ch. 11). Stig 0 and not Stig 4, because
-                  Siggi ruled on 2026-08-29 that there is no Level 4. Hardcoded
-                  Icelandic, as dimensional-analysis's Stig 0 is. */}
+              {/* Rafkleyfi (book ch. 11): what a solute becomes in water, before its amount is
+                  asked for. A practice, not a numbered part (Siggi, 2026-12-28). */}
               <MenuCard
-                tone={1}
+                tone="aefing"
                 icon="💡"
                 data-level-card={0}
                 onClick={() => setScreen('level0')}
-                title="Stig 0: Rafkleyfi"
+                title="Rafkleyfi"
                 subtitle="Hvað verður um efnið þegar það leysist upp, og leiðir lausnin rafstraum?"
                 description="Sterkur rafkleyfi, veikur rafkleyfi, órafkleyft efni"
                 result={levelResult(0)}
@@ -194,7 +193,7 @@ function App() {
 
               {([1, 2, 3] as const).map((level) => (
                 <Fragment key={level}>
-                  {/* Kanna leysni: the solubility curves Stig 2's temperature
+                  {/* Kanna leysni: the solubility curves part 2's temperature
                       questions are read off, as a page to try things on. A card
                       of its own since 2026-12-24 (Siggi); nothing in it is
                       graded, so it shows `Lokið`. */}
@@ -209,7 +208,7 @@ function App() {
                     />
                   )}
                   <MenuCard
-                    tone={(level + 1) as 2 | 3 | 4}
+                    tone={level}
                     icon={LEVEL_ICONS[level]}
                     data-level-card={level}
                     onClick={() => setScreen(`level${level}`)}
@@ -280,7 +279,7 @@ function App() {
           />
         )}
 
-        {/* `Byrja` marks the page done and opens Stig 2, the practice it stands
+        {/* `Byrja` marks the page done and opens part 2, the practice it stands
             in front of. */}
         {screen === 'kannaleysni' && (
           <KannaLeysni

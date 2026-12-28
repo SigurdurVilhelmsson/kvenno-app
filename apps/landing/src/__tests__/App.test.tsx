@@ -72,7 +72,7 @@ describe('Home page', () => {
       const label = yearGamesConfigs[year].breadcrumbLabel;
       const panel = within(chemistry).getByRole('link', { name: new RegExp(`^${label}`) });
       expect(panel.getAttribute('href')).toBe(`/efnafraedi/${year}`);
-      expect(panel.textContent).toContain(`${gamesOf(year).length} leikir`);
+      expect(panel.textContent).toContain(`${gamesOf(year).length} viðfangsefni`);
     }
   });
 
@@ -88,7 +88,7 @@ describe('Home page', () => {
   it('leads to the whole of each track too', () => {
     renderWithRouter(<Home />);
 
-    expect(hrefOf('Allir leikir')).toBe('/efnafraedi');
+    expect(hrefOf('Öll viðfangsefni')).toBe('/efnafraedi');
     expect(hrefOf('Öll spjöld')).toBe('/islenskubraut/');
   });
 

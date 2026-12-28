@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 1's promise that there is no arithmetic, said grammatically.
+ * Part 1's promise that there is no arithmetic, said grammatically.
  *
  * `útreikningur` and `lærdómur` are both masculine, so "no calculations" is
  * `engir útreikningar` (nominative plural) and "visual learning" is `sjónrænn
@@ -31,7 +31,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe('Stig 1 says "no calculations" grammatically', () => {
+describe('Part 1 says "no calculations" grammatically', () => {
   it('on its intro card', () => {
     // The level's footer said it a second time; the screen under the section
     // bar carries no footer since the level moved to the one interface.

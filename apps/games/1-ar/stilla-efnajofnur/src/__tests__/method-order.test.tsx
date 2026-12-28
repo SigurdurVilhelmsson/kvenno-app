@@ -6,7 +6,7 @@ import { LEVEL1_CONFIG } from '../components/levelConfigs';
 import { REACTIONS } from '../data/reactions';
 
 /**
- * The Stig 1 intro's method and the Stig 2 hints must not teach opposite orders.
+ * The part 1 intro's method and the part 2 hints must not teach opposite orders.
  *
  * The intro listed a fixed order, metals, then other non-metals, then súrefni, then vetni,
  * while reaction 8's hint said `stilltu súrefni síðast`, as the book does (ch04/m68709:
@@ -26,7 +26,7 @@ function methodSteps(): string[] {
   return [...(list?.querySelectorAll('li') ?? [])].map((li) => li.textContent ?? '');
 }
 
-describe('the Stig 1 balancing method', () => {
+describe('the part 1 balancing method', () => {
   it('starts with elements found in one substance per side', () => {
     const steps = methodSteps();
     expect(steps.length).toBeGreaterThanOrEqual(3);

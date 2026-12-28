@@ -329,8 +329,8 @@ function Teach({
                 Ksp og Ka eru líka jafnvægisfastar.
               </li>
               <li>
-                Hér eru ΔH° og ΔS° talin óháð hitastigi, eins og alls staðar í leiknum. Það er
-                nálgun, en góð.
+                Hér eru ΔH° og ΔS° talin óháð hitastigi, eins og alls staðar í þessu viðfangsefni.
+                Það er nálgun, en góð.
               </li>
             </ul>
             <table className="w-full text-left text-sm">

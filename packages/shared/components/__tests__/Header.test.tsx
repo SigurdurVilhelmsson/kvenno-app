@@ -67,25 +67,25 @@ describe('Header', () => {
   it('renders game variant with back link', () => {
     render(<Header variant="game" backHref="/efnafraedi/1-ar" gameTitle="Molmassi" />);
 
-    const backLink = screen.getByRole('link', { name: 'Fleiri leikir' });
+    const backLink = screen.getByRole('link', { name: 'Fleiri viðfangsefni' });
     expect(backLink).toBeDefined();
     expect(backLink.getAttribute('href')).toBe('/efnafraedi/1-ar');
     expect(screen.getByText('Molmassi')).toBeDefined();
   });
 
-  it('names a back button inside the game Til baka, not Fleiri leikir', () => {
+  it('names a back button inside the game Til baka, not Fleiri viðfangsefni', () => {
     render(<Header variant="game" onBack={() => {}} gameTitle="Mólhugtakið" />);
 
-    // Fleiri leikir names the way out to the list of games; onBack stays in the game.
+    // Fleiri viðfangsefni names the way out to the list of games; onBack stays in the game.
     expect(screen.getByRole('button', { name: 'Til baka' })).toBeDefined();
-    expect(screen.queryByText('Fleiri leikir')).toBeNull();
+    expect(screen.queryByText('Fleiri viðfangsefni')).toBeNull();
   });
 
   it('gives the icon-only back link a 44 px target on phones', () => {
     render(<Header variant="game" backHref="/efnafraedi/1-ar" gameTitle="Mólhugtakið" />);
 
     // Below `sm` the label is hidden and the link is the bare 18 px arrow.
-    const cls = screen.getByRole('link', { name: 'Fleiri leikir' }).className;
+    const cls = screen.getByRole('link', { name: 'Fleiri viðfangsefni' }).className;
     expect(cls).toContain('min-w-[44px]');
     expect(cls).toContain('min-h-[44px]');
     // Pulled left by the added width so the arrow stays where it was, and

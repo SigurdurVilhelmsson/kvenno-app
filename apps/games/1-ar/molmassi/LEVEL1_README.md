@@ -3,6 +3,7 @@
 ## What Changed?
 
 ### OLD (Calculation-Heavy):
+
 ```
 Student Task: Calculate molar mass of H₂O
 - See formula: "H₂O"
@@ -14,6 +15,7 @@ Student Task: Calculate molar mass of H₂O
 ```
 
 ### NEW (Conceptual):
+
 ```
 Student Task: Understand molecules through visual interaction
 - See visual atoms (circles of different sizes/colors)
@@ -29,26 +31,31 @@ Student Task: Understand molecules through visual interaction
 ## Pedagogical Improvements
 
 ### 1. **Conceptual Before Computational**
+
 Students understand WHAT molar mass means before HOW to calculate it:
+
 - "Molecules are made of atoms" (visual building blocks)
 - "Different atoms have different masses" (size = mass correlation)
 - "Formula subscripts show atom count" (H₂O = 2 H + 1 O)
 - "More/bigger atoms = more mass" (intuitive relationship)
 
 ### 2. **Immediate Visual Feedback**
+
 - Atoms shown as colored circles (H = white, O = red, C = black, etc.)
 - Circle size correlates with atomic mass (heavier = bigger)
 - Mass bar shows relative "weight" of molecule
 - Students SEE the relationship, not just calculate it
 
 ### 3. **Can't Cheat**
-| Old Game | New Game |
-|----------|----------|
-| "Sýna útreikning" shows full solution | No solution button |
-| Type any number and check | Must interact with atoms |
-| Calculator does the thinking | Understanding demonstrated through action |
+
+| Old Game                              | New Game                                  |
+| ------------------------------------- | ----------------------------------------- |
+| "Sýna útreikning" shows full solution | No solution button                        |
+| Type any number and check             | Must interact with atoms                  |
+| Calculator does the thinking          | Understanding demonstrated through action |
 
 ### 4. **Progressive Challenge Types**
+
 1. **Telja frumeindir** (Count atoms): "How many H atoms in H₂O?"
 2. **Bera saman massa** (Compare mass): "Which is heavier: CO₂ or H₂O?"
 3. **Byggja sameind** (Build molecule): Add atoms to match formula
@@ -59,20 +66,22 @@ Students understand WHAT molar mass means before HOW to calculate it:
 ## Visual Design
 
 ### Atom Representation
-| Element | Color | Size | Icelandic |
-|---------|-------|------|-----------|
-| H (Hydrogen) | White | Small (20px) | Vetni |
-| C (Carbon) | Black | Medium (34px) | Kolefni |
-| N (Nitrogen) | Blue | Medium (32px) | Köfnunarefni |
-| O (Oxygen) | Red | Medium (30px) | Súrefni |
-| S (Sulfur) | Yellow | Large (40px) | Brennisteinn |
-| Cl (Chlorine) | Green | Large (38px) | Klór |
-| Na (Sodium) | Purple | Large (44px) | Natríum |
-| Ca (Calcium) | Orange | Large (48px) | Kalsíum |
+
+| Element       | Color  | Size          | Icelandic    |
+| ------------- | ------ | ------------- | ------------ |
+| H (Hydrogen)  | White  | Small (20px)  | Vetni        |
+| C (Carbon)    | Black  | Medium (34px) | Kolefni      |
+| N (Nitrogen)  | Blue   | Medium (32px) | Köfnunarefni |
+| O (Oxygen)    | Red    | Medium (30px) | Súrefni      |
+| S (Sulfur)    | Yellow | Large (40px)  | Brennisteinn |
+| Cl (Chlorine) | Green  | Large (38px)  | Klór         |
+| Na (Sodium)   | Purple | Large (44px)  | Natríum      |
+| Ca (Calcium)  | Orange | Large (48px)  | Kalsíum      |
 
 Size correlates with mass: **Heavier atoms are shown as larger circles.**
 
 ### Molecule Visualization
+
 ```
 H₂O (Water):
 ┌─────────────────────────┐
@@ -90,6 +99,7 @@ Mass Bar:
 ## How to Test
 
 ### Option 1: Replace current App.tsx
+
 ```bash
 cd games/1-ar/molmassi
 cp src/App.tsx src/App.BACKUP.tsx
@@ -98,6 +108,7 @@ npm run dev
 ```
 
 ### Option 2: Direct component import
+
 ```typescript
 // In main.tsx or App.tsx
 import { Level1 } from './components/Level1';
@@ -108,12 +119,14 @@ import { Level1 } from './components/Level1';
 ## What Students Learn (No Calculations!)
 
 ### Core Concepts:
+
 1. **Molecules are built from atoms** - Visual building blocks
 2. **Different atoms have different masses** - Size correlation
 3. **Formula shows atom count** - Subscript interpretation
 4. **Total mass = sum of parts** - Additive concept
 
 ### What They DON'T Learn (Yet):
+
 - Exact atomic masses (Level 2/3)
 - Molar mass calculations (Level 3)
 - Significant figures (Level 3)
@@ -126,6 +139,7 @@ Those are for **Level 2 and 3** after conceptual foundation is solid.
 ## Challenge Breakdown
 
 ### Challenge 1: Telja frumeindir (Count Atoms)
+
 ```
 "Hversu margar Vetni (H) frumeindir eru í H₂O?"
 
@@ -133,9 +147,11 @@ Those are for **Level 2 and 3** after conceptual foundation is solid.
 
 Options: [1] [2] [3] [4] [5] [6]
 ```
+
 **Skill:** Reading chemical formulas, understanding subscripts
 
 ### Challenge 2: Bera saman massa (Compare Mass)
+
 ```
 "Hvort efnið er þyngra?"
 
@@ -145,9 +161,11 @@ Options: [1] [2] [3] [4] [5] [6]
 │  Vatn    │  │ Koltvísýr│
 └──────────┘  └──────────┘
 ```
+
 **Skill:** Relative mass intuition, comparing atom counts and sizes
 
 ### Challenge 3: Byggja sameind (Build Molecule)
+
 ```
 Target: NH₃ (Ammóníak)
 
@@ -159,9 +177,11 @@ Available atoms:
 
 [Athuga sameind]
 ```
+
 **Skill:** Formula interpretation, hands-on construction
 
 ### Challenge 4: Áætla massabil (Estimate Range)
+
 ```
 "Í hvaða massabil fellur NaCl?"
 
@@ -172,6 +192,7 @@ Options:
 [25-50 g/mol]
 [50-100 g/mol]
 ```
+
 **Skill:** Rough estimation, atom mass awareness
 
 ---
@@ -188,6 +209,7 @@ Options:
 ### Why No Exact Numbers?
 
 Students often:
+
 - Memorize formulas without understanding
 - Use calculators without conceptual grounding
 - Can solve problems but can't explain concepts
@@ -200,26 +222,30 @@ Level 1 forces **conceptual engagement** before procedural skill.
 
 All terms verified against `Orðasafn í efnafræði.md`:
 
-| English | Icelandic | Usage |
-|---------|-----------|-------|
-| atom | frumeind | "Hversu margar frumeindir?" |
-| molecule | sameind | "Byggðu sameindina" |
-| molar mass | mólmassi | Game title |
-| element | frumefni | In educational notes |
-| mass | massi | "Bera saman massa" |
+| English    | Icelandic | Usage                       |
+| ---------- | --------- | --------------------------- |
+| atom       | frumeind  | "Hversu margar frumeindir?" |
+| molecule   | sameind   | "Byggðu sameindina"         |
+| molar mass | mólmassi  | Game title                  |
+| element    | frumefni  | In educational notes        |
+| mass       | massi     | "Bera saman massa"          |
 
 ---
 
 ## Next Steps (Level 2 & 3)
 
 ### Level 2: Application/Reasoning
+
 **"Massa Meistarar"** - Estimate and reason about molar mass
+
 - Given visual molecule, estimate molar mass
 - Compare multiple molecules (order by mass)
 - Introduce approximate atomic masses (H≈1, C≈12, O≈16)
 
 ### Level 3: Calculation
+
 **"Mólmassi Leikur"** - Current game with calculations
+
 - Use periodic table lookup
 - Calculate exact molar mass
 - Students NOW understand WHY the formula works
@@ -253,12 +279,14 @@ molmassi/
 ## Success Metrics
 
 ### How to Measure If This Works:
+
 1. Can students explain what a formula means without calculating?
 2. Can students predict which molecule is heavier without numbers?
 3. Do students engage more with visual vs. calculation version?
 4. Do students perform better in Level 3 after completing Level 1?
 
 ### Expected Outcomes:
+
 - Faster conceptual grasp of molar mass concept
 - Better retention of atom-molecule relationship
 - Smoother transition to calculation-based problems

@@ -13,7 +13,7 @@ import {
 
 /**
  * The four counting rules, each tested at the case that breaks a naive
- * implementation, plus the two arithmetic rules Stig 0 teaches.
+ * implementation, plus the two arithmetic rules Markverðir stafir teaches.
  *
  * The cases that matter most are the ones where the written form carries
  * information a `number` does not: `1200` against `1.200e3`, and `0.00450`

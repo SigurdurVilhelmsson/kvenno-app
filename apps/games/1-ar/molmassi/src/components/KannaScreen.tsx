@@ -4,16 +4,6 @@ import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
 import { formatDecimal, useItemTop, useScreenTop } from '@shared/utils';
 
 import {
-  CountTable,
-  ELEMENT_PILE,
-  OnBalance,
-  Pair,
-  PanHeap,
-  PanNuts,
-  PanScrews,
-} from './KannaViews';
-import { Molvog } from './Molvog';
-import {
   EQUAL_COUNT,
   EQUAL_MASS,
   KANNA_PREDICTIONS,
@@ -27,6 +17,16 @@ import {
   type ElementSample,
   type KannaPrediction,
 } from '../data/kanna';
+import {
+  CountTable,
+  ELEMENT_PILE,
+  OnBalance,
+  Pair,
+  PanHeap,
+  PanNuts,
+  PanScrews,
+} from './KannaViews';
+import { Molvog } from './Molvog';
 
 export const KANNA_TITLE = 'Kanna';
 
@@ -116,7 +116,7 @@ interface Props {
 }
 
 /**
- * Kanna: counting by weighing, met before Stig 1 names molar mass. Four
+ * Kanna: counting by weighing, met before part 1 names molar mass. Four
  * predictions take the idea from screws in a shop to atoms, and the balance
  * that counts lets the student weigh out a mole of two substances and see
  * that it weighs as many grams as one particle weighs in amu. Nothing is

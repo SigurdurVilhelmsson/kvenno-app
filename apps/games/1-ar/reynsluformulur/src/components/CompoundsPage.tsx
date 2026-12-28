@@ -25,11 +25,11 @@ import { formatFormula, percentComposition } from '../engine/empirical';
  *
  * Formaldehyde sits in the pool deliberately: its context line says glucose
  * shares its empirical formula — identical percentages, different compounds.
- * That is the fact the Beita phase later resolves with a molar mass, where
+ * That is the fact the part 3 later resolves with a molar mass, where
  * glucose itself appears.
  *
  * A teaching page of the platform's one interface (`docs/game-ux-standard.md`);
- * its `Áfram` ends Kanna and goes on to Skilja. On a laptop the compounds are on the left and what the chosen one shows on
+ * its `Áfram` ends Kanna and goes on to part 1. On a laptop the compounds are on the left and what the chosen one shows on
  * the right, with `Áfram` under it, so all of it is on screen at 1366 by 768.
  */
 

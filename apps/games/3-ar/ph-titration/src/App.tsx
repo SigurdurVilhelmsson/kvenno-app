@@ -290,7 +290,7 @@ function App() {
                     game Einingakeðjan, which no menu there offers and this line opens by its
                     address. The link's text is that set's own title. */}
                 <p className="-mt-2 px-1 text-sm text-warm-600 phone:-mt-1" data-chain-practice>
-                  Æfðu útreikninginn skref fyrir skref í leiknum Einingakeðjan:{' '}
+                  Æfðu útreikninginn skref fyrir skref í viðfangsefninu Einingakeðjan:{' '}
                   <a
                     href={TITRATION_CHAINS_HREF}
                     className="inline-block font-medium text-kvenno-orange-700 underline underline-offset-4 hover:text-kvenno-orange-800 pointer-coarse:-my-3 pointer-coarse:py-3"

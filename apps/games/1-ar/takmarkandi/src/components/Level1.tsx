@@ -100,7 +100,7 @@ const BYRJA =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 /**
- * Stig 1: one teaching page, then eight pictures of two reactants and the
+ * Part 1: one teaching page, then eight pictures of two reactants and the
  * question which of them runs out first (`docs/game-ux-standard.md`, the
  * practice loop).
  *

@@ -6,7 +6,7 @@
  * comma, so the fields ask for the decimal keypad (`inputMode="decimal"`) on a
  * `type="text"` field that keeps the comma. That includes the Level 3 item that
  * asks for scientific notation: it takes the digits and the power of ten in two
- * fields, Stig 0's row, so the decimal keypad serves both — a single field on
+ * fields, Markverðir stafir's row, so the decimal keypad serves both — a single field on
  * the full keyboard could hold `1,08 × 10⁹` but was graded as 1,08.
  */
 

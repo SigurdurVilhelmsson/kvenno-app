@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { generateAllProblems, type Problem as Conversion } from '../components/Level2';
 import { DESCRIPTORS, buildProblem, type Problem as MultiStep } from '../components/Level3';
 import { COMPOUNDS, type Compound } from '../data/compounds';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * How a test plays this game: the fixed buttons of `docs/game-ux-standard.md`
@@ -14,9 +14,9 @@ import { COMPOUNDS, type Compound } from '../data/compounds';
 
 /** The titles the menu gives the levels, which each level shows in its bar and on its result. */
 export const TITLES = {
-  1: 'Stig 1: Mólmassi',
-  2: 'Stig 2: Mól-umbreytingar',
-  3: 'Stig 3: Samþætt æfing',
+  1: '1. Mólmassi',
+  2: '2. Í mól og til baka',
+  3: '3. Dæmi í þremur skrefum',
 } as const;
 
 /**
@@ -87,7 +87,7 @@ export function hasRunningScore(): boolean {
   );
 }
 
-// ── Stig 1 ──────────────────────────────────────────────────────────────────
+// ── part 1 ──────────────────────────────────────────────────────────────────
 
 /** Through the three teaching pages to the first compound. */
 export function startLevel1(): void {
@@ -96,7 +96,7 @@ export function startLevel1(): void {
   begin();
 }
 
-/** The compound whose molar mass Stig 1 is asking for. */
+/** The compound whose molar mass part 1 is asking for. */
 export function compound1(): Compound {
   const formula = document.querySelector('#molmassi-compound > div')?.textContent?.trim();
   const compound = COMPOUNDS.find((c) => c.formula === formula);
@@ -107,7 +107,7 @@ export function compound1(): Compound {
 /** A molar mass far from every reading of every formula: wrong, and no known mistake. */
 export const FAR_OFF = '5000';
 
-// ── Stig 2 ──────────────────────────────────────────────────────────────────
+// ── part 2 ──────────────────────────────────────────────────────────────────
 
 /**
  * A seeded `Math.random`, so a test can make the same ten problems the level
@@ -135,15 +135,15 @@ export function problems2(reset: () => void): Conversion[] {
 
 export const question2 = () => document.getElementById('molmassi-l2-question')?.textContent ?? '';
 
-// ── Stig 3 ──────────────────────────────────────────────────────────────────
+// ── part 3 ──────────────────────────────────────────────────────────────────
 
 const MULTI_STEP = DESCRIPTORS.map(buildProblem);
 
 export const question3 = () => document.getElementById('molmassi-l3-question')?.textContent ?? '';
 
-/** The problem Stig 3 is asking. */
+/** The problem part 3 is asking. */
 export function problem3(): MultiStep {
   const problem = MULTI_STEP.find((p) => p.question === question3());
-  if (!problem) throw new Error(`No Stig 3 problem on screen (${question3()})`);
+  if (!problem) throw new Error(`No part 3 problem on screen (${question3()})`);
   return problem;
 }

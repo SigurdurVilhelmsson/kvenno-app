@@ -264,10 +264,10 @@ describe('Verdict', () => {
 describe('SectionBar', () => {
   it('puts Til baka, the name and the position in one bar', () => {
     const onBack = vi.fn();
-    render(<SectionBar title="Stig 1" onBack={onBack} position={{ current: 3, total: 7 }} />);
+    render(<SectionBar title="1. Mólmassi" onBack={onBack} position={{ current: 3, total: 7 }} />);
     fireEvent.click(screen.getByRole('button', { name: /Til baka/ }));
     expect(onBack).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('heading', { level: 1, name: 'Stig 1' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '1. Mólmassi' })).toBeTruthy();
     expect(screen.getByLabelText('3 af 7').textContent).toBe('3/7');
   });
 
@@ -288,7 +288,7 @@ describe('SectionBar', () => {
     expect(stackedOf('Samþynningareiginleikar')).toBe(true);
     expect(stackedOf('Magnesíumtilraunin')).toBe(true);
     expect(stackedOf('Blöðrutilraunin')).toBe(false);
-    expect(stackedOf('Stig 2: Teikna Lewis-formúlur')).toBe(false);
+    expect(stackedOf('2. Teikna Lewis-formúlur')).toBe(false);
     expect(stackedOf('Hvar verkar vetnistengið?')).toBe(false);
   });
 });
@@ -297,7 +297,9 @@ describe('ResultScreen', () => {
   it('says N af M rétt and offers the menu and another run', () => {
     const onMenu = vi.fn();
     const onAgain = vi.fn();
-    render(<ResultScreen title="Stig 1" correct={5} total={7} onMenu={onMenu} onAgain={onAgain} />);
+    render(
+      <ResultScreen title="1. Mólmassi" correct={5} total={7} onMenu={onMenu} onAgain={onAgain} />
+    );
     expect(screen.getByText('5 af 7 rétt')).toBeTruthy();
     // A double tap on "Sjá niðurstöður" lands here; it must not leave the screen.
     fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
@@ -317,7 +319,13 @@ describe('ResultScreen', () => {
 
   it('offers nothing beyond the result unless items follow it', () => {
     const { container } = render(
-      <ResultScreen title="Stig 1" correct={5} total={7} onMenu={() => {}} onAgain={() => {}} />
+      <ResultScreen
+        title="1. Mólmassi"
+        correct={5}
+        total={7}
+        onMenu={() => {}}
+        onAgain={() => {}}
+      />
     );
     expect(container.querySelector('[data-result-extras]')).toBeNull();
     expect(screen.queryByRole('button', { name: EXTRAS_OPEN })).toBeNull();
@@ -327,7 +335,7 @@ describe('ResultScreen', () => {
     const onExtras = vi.fn();
     const { container } = render(
       <ResultScreen
-        title="Stig 2"
+        title="2. Í mól og til baka"
         correct={5}
         total={6}
         onMenu={() => {}}

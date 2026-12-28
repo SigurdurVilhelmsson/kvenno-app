@@ -117,7 +117,7 @@ vi.mock('@shared/components', async (importOriginal) => ({
     </header>
   ),
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri leikir</a>,
+  MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri viðfangsefni</a>,
 }));
 
 vi.mock('@shared/components/AchievementNotificationPopup', () => ({
@@ -166,13 +166,11 @@ describe('Dimensional Analysis game menu - accessibility', () => {
     // Each level button contains a heading with the level name
     const buttons = screen.getAllByRole('button');
 
-    // Level buttons: Level 1 (Hugtök), Level 2 (Beiting), Level 3 (Útreikningar), Stats
-    // Plus the Achievements button and possibly others
     const levelButtons = buttons.filter(
       (btn) =>
-        btn.textContent?.includes('Hugtök') ||
-        btn.textContent?.includes('Beiting') ||
-        btn.textContent?.includes('Útreikningar')
+        btn.textContent?.includes('1. Umreikningsstuðlar') ||
+        btn.textContent?.includes('2. Stuðlar í keðju') ||
+        btn.textContent?.includes('3. Lengri dæmi og villuleit')
     );
 
     expect(levelButtons.length).toBe(3);

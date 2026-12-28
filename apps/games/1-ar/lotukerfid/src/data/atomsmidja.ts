@@ -14,7 +14,7 @@ import { nameInSentence } from './elements';
  * Atómsmiðjan and Smíðað eftir pöntun: every word a student reads in the two, and the atoms they
  * are asked about.
  *
- * Stig 3 asks for the counts of an atom in fields to fill in. Nothing before it let the student
+ * Part 1 asks for the counts of an atom in fields to fill in. Nothing before it let the student
  * change one count and see what follows, which is where the three numbers get their meaning: a
  * proton changes the element, a neutron only the mass number, an electron only the charge.
  * Atómsmiðjan is that, and the practice then hides the readouts and gives the numbers as an

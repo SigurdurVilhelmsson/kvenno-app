@@ -166,7 +166,7 @@ describe('each screen opens at its top', () => {
   it('shows the game’s header on the menu only', () => {
     const { container } = render(<App />);
     // The header's link and the visible one under the menu's chapter line.
-    expect(within(container).getAllByRole('link', { name: /Fleiri leikir/ })).toHaveLength(2);
+    expect(within(container).getAllByRole('link', { name: /Fleiri viðfangsefni/ })).toHaveLength(2);
     expect(container.querySelector('header')).not.toBeNull();
     for (const card of [
       /Stig 1: Auðvelt/,

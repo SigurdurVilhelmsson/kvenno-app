@@ -22,8 +22,8 @@ describe('Mólhugtakið is in Icelandic only', () => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
     expect(screen.getByText('Lærðu um mólmassa, mól og tölu Avogadros')).toBeTruthy();
-    expect(screen.getByText('Stig 1: Mólmassi')).toBeTruthy();
-    expect(screen.getByText(/^Dæmi í þremur skrefum/)).toBeTruthy();
+    expect(screen.getByText('1. Mólmassi')).toBeTruthy();
+    expect(screen.getByText(/^Finndu mólmassann, farðu í mól/)).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();
   });

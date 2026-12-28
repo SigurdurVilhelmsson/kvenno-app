@@ -791,7 +791,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                 <EntryAlert
                   reason="olaesilegt"
                   empty=""
-                  unreadable="Þetta er ekki nafn sem leikurinn getur lesið. Nafn er forskeyti og viðskeyti, með tölu á undan viðskeytinu ef hennar þarf, til dæmis hex-2-en."
+                  unreadable="Þetta er ekki hægt að lesa sem nafn. Nafn er forskeyti og viðskeyti, með tölu á undan viðskeytinu ef hennar þarf, til dæmis hex-2-en."
                 />
               )}
 

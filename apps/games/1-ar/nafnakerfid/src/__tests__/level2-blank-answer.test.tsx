@@ -2,8 +2,8 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { nameField, setup, toNameStep, typeName, verdict, verdictText } from './play';
 import { Level2 } from '../components/Level2';
+import { nameField, setup, toNameStep, typeName, verdict, verdictText } from './play';
 
 setup();
 
@@ -21,7 +21,7 @@ function reachAnswerStep() {
 
 const enter = () => fireEvent.keyDown(nameField(), { key: 'Enter', code: 'Enter', charCode: 13 });
 
-describe('Stig 2 with a blank answer', () => {
+describe('Part 2 with a blank answer', () => {
   it('Enter on whitespace does not check', () => {
     reachAnswerStep();
     typeName('   ');

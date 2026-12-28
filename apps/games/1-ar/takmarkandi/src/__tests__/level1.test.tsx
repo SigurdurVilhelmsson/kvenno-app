@@ -2,6 +2,8 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Level1 } from '../components/Level1';
+import { FEWER_IS_NOT_LIMITING } from '../utils/slips';
 import {
   TITLES,
   answer1,
@@ -20,13 +22,11 @@ import {
   verdict,
   verdictText,
 } from './play';
-import { Level1 } from '../components/Level1';
-import { FEWER_IS_NOT_LIMITING } from '../utils/slips';
 
 setup();
 
 /**
- * Stig 1 on the practice loop of `docs/game-ux-standard.md`: a teaching page
+ * Part 1 on the practice loop of `docs/game-ux-standard.md`: a teaching page
  * that ends `Byrja`, eight questions with two options each, `N af 8 rétt`.
  *
  * Two options have no second try, so a wrong pick prints the answer and the

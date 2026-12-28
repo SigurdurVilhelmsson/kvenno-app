@@ -569,11 +569,11 @@ describe('useScreenTop', () => {
     });
     const children: ReactNode[] = [
       createElement('header', { key: 'h' }, createElement('h1', null, 'Leikur')),
-      createElement('h2', { key: 't' }, screen === 'menu' ? 'Veldu stig' : 'Stig 1'),
+      createElement('h2', { key: 't' }, screen === 'menu' ? 'Valmynd' : '1. Mólmassi'),
       createElement('button', { key: 'b', onClick: () => setScreen('level') }, 'Áfram'),
     ];
     if (screen === 'level' && withTarget) {
-      children.push(createElement('div', { key: 'c', id: 'next-card' }, 'Stig 2'));
+      children.push(createElement('div', { key: 'c', id: 'next-card' }, '2. Í mól og til baka'));
     }
     return createElement('div', null, children);
   }
@@ -588,7 +588,7 @@ describe('useScreenTop', () => {
     const { getByText } = render(createElement(Screens));
     act(() => getByText('Áfram').click());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(document.activeElement).toBe(getByText('Stig 1'));
+    expect(document.activeElement).toBe(getByText('1. Mólmassi'));
   });
 
   it('on desktop, moves focus but never the page', () => {
@@ -597,7 +597,7 @@ describe('useScreenTop', () => {
     act(() => getByText('Áfram').click());
     expect(scrollTo).not.toHaveBeenCalled();
     expect(scrollBy).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(getByText('Stig 1'));
+    expect(document.activeElement).toBe(getByText('1. Mólmassi'));
   });
 
   it('with anyWidth, starts the new screen at the top on desktop too', () => {
@@ -608,7 +608,7 @@ describe('useScreenTop', () => {
       return createElement(
         'div',
         null,
-        createElement('h2', null, screen === 'menu' ? 'Veldu stig' : 'Stig 1'),
+        createElement('h2', null, screen === 'menu' ? 'Valmynd' : '1. Mólmassi'),
         createElement('button', { onClick: () => setScreen('level') }, 'Áfram')
       );
     }
@@ -616,7 +616,7 @@ describe('useScreenTop', () => {
     expect(scrollTo).not.toHaveBeenCalled();
     act(() => getByText('Áfram').click());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(document.activeElement).toBe(getByText('Stig 1'));
+    expect(document.activeElement).toBe(getByText('1. Mólmassi'));
   });
 
   it('with anyWidth on desktop, goes to the top and focuses a target without revealing it', () => {
@@ -631,20 +631,22 @@ describe('useScreenTop', () => {
         'div',
         null,
         createElement('button', { onClick: () => setScreen('menu') }, 'Til baka'),
-        screen === 'menu' ? createElement('div', { key: 'c', id: 'next-card' }, 'Stig 2') : null
+        screen === 'menu'
+          ? createElement('div', { key: 'c', id: 'next-card' }, '2. Í mól og til baka')
+          : null
       );
     }
     const { getByText } = render(createElement(WideTarget));
     act(() => getByText('Til baka').click());
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(scrollBy).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(getByText('Stig 2'));
+    expect(document.activeElement).toBe(getByText('2. Í mól og til baka'));
   });
 
   it('with a target, reveals and focuses it instead', () => {
     const { getByText } = render(createElement(Screens, { withTarget: true }));
     act(() => getByText('Áfram').click());
-    expect(document.activeElement).toBe(getByText('Stig 2'));
+    expect(document.activeElement).toBe(getByText('2. Í mól og til baka'));
   });
 
   it('focuses the given heading ref', () => {
@@ -673,7 +675,7 @@ describe('useItemTop', () => {
     return createElement(
       'div',
       { ref, 'data-testid': 'item' },
-      createElement('h1', null, 'Stig 1'),
+      createElement('h1', null, '1. Mólmassi'),
       createElement('p', { 'data-item-start': '' }, `Dæmi ${i + 1}`),
       createElement('button', { onClick: () => setI(i + 1) }, 'Næsta')
     );

@@ -32,7 +32,7 @@ const R = 2.6;
 /** The concentration at which the colour is at its deepest, in M. */
 const DEEPEST = 5;
 
-/** The one solution of Stig 1: its particles, and the liquid they colour. */
+/** The one solution of part 1: its particles, and the liquid they colour. */
 const SOLUTE = '#3b82f6';
 export const PARTICLE_COLOR = darker(SOLUTE, 0.3);
 /** A stronger solution has a deeper colour, light enough at 5 M that the particles still show. */

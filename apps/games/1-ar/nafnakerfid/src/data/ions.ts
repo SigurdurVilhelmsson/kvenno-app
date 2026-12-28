@@ -8,7 +8,7 @@ import { COMPOUNDS, type Compound } from './compounds';
  * Nothing here stores a compound's formula. `formulaOf` derives it from the
  * two charges, and `nameToFormulaPool` keeps only the compounds of
  * `compounds.ts` whose name and formula both come out of an ion pair, so the
- * pool cannot disagree with Stig 3 about any of them.
+ * pool cannot disagree with part 3 about any of them.
  */
 export interface Ion {
   id: string;

@@ -4,7 +4,7 @@ import { formatDecimal } from '@shared/utils';
 
 import { fourText, type WorkedReactant, type WorkedYield } from '../utils/worked';
 
-/** The calculation of a Stig 3 problem in its three parts, one for each step. */
+/** The calculation of a part 3 problem in its three parts, one for each step. */
 export type YieldPart = 'limiting' | 'theoretical' | 'percent';
 
 /** A line of working: it breaks before its equals sign and nowhere else. */

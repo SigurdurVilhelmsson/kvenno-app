@@ -94,11 +94,12 @@ function App() {
   // revealed and focused instead. A section starts at its top on a laptop
   // too: the last cards are below the fold there, and a section opened from them
   // kept the menu's scroll, with its title under the header.
-  // A level is done once it is in `completed` (Stig 1, and old saves) or has a count.
+  // A level is done once it is in `completed` (part 1, and old saves) or has a count.
   const levelDone = (level: number) =>
     completedLevels.includes(level) ||
     (level !== 1 && progress[`level${level as 0 | 2 | 3}Total`] !== undefined);
-  const LEVELS = [0, 1, 2, 3];
+  // In the order of the menu: Markverðir stafir, which is `level0` in saved progress, before part 3.
+  const LEVELS = [1, 2, 0, 3];
   const anyProgress =
     LEVELS.some(levelDone) ||
     progress.kvardarCompleted ||
@@ -145,7 +146,7 @@ function App() {
           )}
 
           {/* The menu, in the order every game's menu has (docs/game-ux-standard.md):
-              the levels, the practices beside them, then the experiment. */}
+              the opening, the parts with the practices that belong to them, then the experiment. */}
           {screen === 'menu' && (
             <div className="max-w-2xl mx-auto">
               <div className="space-y-4 phone:space-y-3">
@@ -158,28 +159,16 @@ function App() {
                   description={KVARDAR_CARD}
                   result={progress.kvardarCompleted ? resultLabel() : null}
                 />
-                {/* Stig 0 — significant figures. Siggi's ruling 2026-09-19: this
-                    lives inside Einingagreining, not in its own game. It comes
-                    first because Stig 3 already marks students on it. */}
                 <MenuCard
                   tone={1}
-                  icon="🔢"
-                  data-level-card={0}
-                  onClick={() => setScreen('level0')}
-                  title="Stig 0: Markverðir stafir"
-                  description="Hversu nákvæm er mælingin — og hvernig skrifarðu það niður"
-                  result={levelResult(0)}
-                />
-                <MenuCard
-                  tone={2}
                   icon="💡"
                   data-level-card={1}
                   onClick={() => setScreen('level1')}
-                  title="Stig 1: Hugtök"
+                  title="1. Umreikningsstuðlar"
                   description="Sjónrænn lærdómur – engir útreikningar"
                   result={completedLevels.includes(1) ? resultLabel() : null}
                 />
-                {/* Beside Stig 1, whose factor it uses, and before the levels that calculate. */}
+                {/* Beside part 1, whose factor it uses, and before the levels that calculate. */}
                 <MenuCard
                   tone="aefing"
                   icon="⚖️"
@@ -194,25 +183,52 @@ function App() {
                   }
                 />
                 <MenuCard
-                  tone={3}
+                  tone={2}
                   icon="🔗"
                   data-level-card={2}
                   onClick={() => setScreen('level2')}
-                  title="Stig 2: Beiting"
+                  title="2. Stuðlar í keðju"
                   description="Raðaðu umreikningsstuðlum í keðju"
                   result={levelResult(2)}
                 />
+                {/* What a measurement is worth and how it is written, before part 3 calculates with
+                    measured numbers. */}
                 <MenuCard
-                  tone={4}
+                  tone="aefing"
+                  icon="🎯"
+                  data-level-card="accuracy"
+                  onClick={() => setScreen('accuracy')}
+                  title="Hittni og nákvæmni"
+                  description="Rétt gildi eða endurteknar mælingar?"
+                  result={
+                    progress.accuracyTotal !== undefined
+                      ? resultLabel(progress.accuracyCorrect ?? 0, progress.accuracyTotal)
+                      : null
+                  }
+                />
+                {/* Markverðir stafir — significant figures. Siggi's ruling 2026-09-19: this
+                    lives inside Einingagreining, not in its own game. It comes
+                    before part 3, which marks students on it. */}
+                <MenuCard
+                  tone="aefing"
+                  icon="🔢"
+                  data-level-card={0}
+                  onClick={() => setScreen('level0')}
+                  title="Markverðir stafir"
+                  description="Hversu nákvæm er mælingin, og hvernig skrifarðu það niður?"
+                  result={levelResult(0)}
+                />
+                <MenuCard
+                  tone={3}
                   icon="🧮"
                   data-level-card={3}
                   onClick={() => setScreen('level3')}
-                  title="Stig 3: Útreikningar"
-                  description="Lengri dæmi, villuleit og stysta leiðin"
+                  title="3. Lengri dæmi og villuleit"
+                  description="Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum"
                   result={levelResult(3)}
                 />
 
-                {/* Practice beside the levels, not a level (year-1 plan item 14):
+                {/* A practice, not a part (year-1 plan item 14):
                     temperature is the one conversion that is not a factor. */}
                 <MenuCard
                   tone="aefing"
@@ -224,19 +240,6 @@ function App() {
                   result={
                     progress.temperatureTotal !== undefined
                       ? resultLabel(progress.temperatureCorrect ?? 0, progress.temperatureTotal)
-                      : null
-                  }
-                />
-                <MenuCard
-                  tone="aefing"
-                  icon="🎯"
-                  data-level-card="accuracy"
-                  onClick={() => setScreen('accuracy')}
-                  title="Hittni og nákvæmni"
-                  description="Rétt gildi eða endurteknar mælingar?"
-                  result={
-                    progress.accuracyTotal !== undefined
-                      ? resultLabel(progress.accuracyCorrect ?? 0, progress.accuracyTotal)
                       : null
                   }
                 />

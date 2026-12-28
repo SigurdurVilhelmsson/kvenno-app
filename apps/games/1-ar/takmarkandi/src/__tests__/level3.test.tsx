@@ -2,6 +2,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { Level3, NOT_POSITIVE, UNREADABLE_ANSWER } from '../components/Level3';
+import { EXAMPLE, YIELD_PROBLEMS } from '../data/yieldProblems';
+import {
+  PERCENT_AS_FRACTION,
+  PERCENT_INVERTED,
+  PERCENT_METHOD,
+  THEORETICAL_METHOD,
+  theoreticalSlips,
+} from '../utils/slips';
 import {
   FAR_OFF_MASS,
   TITLES,
@@ -30,20 +39,11 @@ import {
   verdictText,
   write,
 } from './play';
-import { Level3, NOT_POSITIVE, UNREADABLE_ANSWER } from '../components/Level3';
-import { EXAMPLE, YIELD_PROBLEMS } from '../data/yieldProblems';
-import {
-  PERCENT_AS_FRACTION,
-  PERCENT_INVERTED,
-  PERCENT_METHOD,
-  THEORETICAL_METHOD,
-  theoreticalSlips,
-} from '../utils/slips';
 
 setup();
 
 /**
- * Stig 3 on the practice loop of `docs/game-ux-standard.md`: five problems of
+ * Part 3 on the practice loop of `docs/game-ux-standard.md`: five problems of
  * three steps each, one run of fifteen, `N af 15 rétt`, after one page on the
  * three words it asks with.
  *

@@ -189,7 +189,7 @@ function App() {
             />
           ))}
 
-          {/* Not a fourth level (2026-08-29): Stig 3 the other way round, kept
+          {/* Not a fourth level (2026-08-29): part 3 the other way round, kept
               apart so the levels stay three. */}
           <MenuCard
             tone="aefing"

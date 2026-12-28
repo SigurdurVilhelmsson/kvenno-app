@@ -1,5 +1,5 @@
 /**
- * Meðalatómmassi from isotope abundance — Stig 3, from the book's own examples
+ * Meðalatómmassi from isotope abundance — part 1, from the book's own examples
  * (`ch02/m68692`, "Atómmassi"). Year-1 plan item 12, 2026-11-15.
  *
  * Every sample is one the book uses, with its numbers as printed: boron in the running
@@ -84,7 +84,7 @@ export const ISOTOPE_SAMPLES: IsotopeSample[] = [
   },
 ];
 
-/** The sample worked out on Stig 3's teaching page, so no question asks for it. */
+/** The sample worked out on part 1's teaching page, so no question asks for it. */
 export const WORKED_SAMPLE = ISOTOPE_SAMPLES.find((sample) => sample.symbol === 'B')!;
 
 /** Weighted mean: Σ mass × abundance / 100. */

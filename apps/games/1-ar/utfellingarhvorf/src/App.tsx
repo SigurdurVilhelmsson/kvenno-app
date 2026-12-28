@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -35,7 +35,7 @@ interface Progress {
   aefaTotal?: number;
   beitaCorrect?: number;
   beitaTotal?: number;
-  /** "Hvers konar hvarf?", the practice beside the phases. */
+  /** "Hvers konar hvarf?", the practice after the parts. */
   flokkarCorrect?: number;
   flokkarTotal?: number;
   /** "Hvað er í glösunum?", the unlabelled glasses. */
@@ -47,7 +47,6 @@ interface Progress {
 
 const PHASES: {
   id: Screen;
-  number: string;
   name: string;
   description: string;
   tone: MenuCardTone;
@@ -55,34 +54,30 @@ const PHASES: {
 }[] = [
   {
     id: 'kanna',
-    number: '1',
     name: 'Kanna',
     description: 'Helltu saman tærum lausnum og sjáðu hvenær eitthvað gerist.',
     tone: 'kanna',
   },
   {
     id: 'skilja',
-    number: '2',
-    name: 'Skilja',
+    name: '1. Leysnireglur og jónajöfnur',
     description:
       'Finndu leysnireglurnar út frá glösunum og sjáðu þrjár jöfnur um sama efnahvarfið.',
-    tone: 2,
+    tone: 1,
     icon: '💡',
   },
   {
     id: 'aefa',
-    number: '3',
-    name: 'Æfa',
-    description: 'Er efnið auðleyst eða torleyst, og hvaða regla ræður því?',
-    tone: 3,
+    name: '2. Auðleyst eða torleyst?',
+    description: 'Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.',
+    tone: 2,
     icon: '✏️',
   },
   {
     id: 'beita',
-    number: '4',
-    name: 'Beita',
+    name: '3. Nettójónajafnan',
     description: 'Spáðu fyrir um botnfallið og byggðu nettójónajöfnuna sjálf/ur.',
-    tone: 4,
+    tone: 3,
     icon: '🎯',
   },
 ];
@@ -98,7 +93,7 @@ function App() {
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna ends on Áfram and Skilja on Byrja, and each goes on to the phase
+  // Kanna ends on Áfram and part 1 on Byrja, and each goes on to the phase
   // that follows it.
   const markCompleted = useCallback(
     (phase: Screen, next: Screen = 'menu') => {
@@ -127,7 +122,7 @@ function App() {
   const backToMenu = useCallback(() => setScreen('menu'), []);
 
   /**
-   * "N af M rétt" for the counted sections, "Lokið" for Kanna and Skilja, which
+   * "N af M rétt" for the counted sections, "Lokið" for Kanna and part 1, which
    * cannot end wrong, and for a section finished before counts were kept.
    */
   const sectionResult = (section: Screen): string | null => {
@@ -183,8 +178,8 @@ function App() {
         className={`container mx-auto px-4 py-4 phone:py-3 ${screen === 'menu' ? 'sm:py-8' : ''}`}
       >
         {/* The menu, in the order every game's menu has (docs/game-ux-standard.md):
-            one sentence, Nærmynd, the four phases, the practice beside them, why
-            it matters, where it sits. */}
+            one sentence, Kanna, Nærmynd, the three parts, the practices, why it
+            matters, where it sits. */}
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-lg text-warm-600 phone:sr-only">
@@ -193,30 +188,32 @@ function App() {
             </p>
 
             <div className="space-y-4 phone:space-y-3">
-              {/* Nærmynd: the particles behind the reaction. Not a phase and
-                  never marked done; nothing in it is graded. */}
-              <MenuCard
-                tone="naermynd"
-                title="Nærmynd"
-                subtitle="Sjáðu blý(II)nítrat og kalíumjoðíð jón fyrir jón: sumar jónirnar mynda gult botnfall, hinar eru áfram í vatninu."
-                data-phase-card="naermynd"
-                onClick={() => setScreen('naermynd')}
-              />
-
               {PHASES.map((phase) => (
-                <MenuCard
-                  key={phase.id}
-                  tone={phase.tone}
-                  icon={phase.icon}
-                  title={`${phase.number}. ${phase.name}`}
-                  subtitle={phase.description}
-                  result={sectionResult(phase.id)}
-                  data-phase-card={phase.id}
-                  onClick={() => setScreen(phase.id)}
-                />
+                <Fragment key={phase.id}>
+                  <MenuCard
+                    tone={phase.tone}
+                    icon={phase.icon}
+                    title={phase.name}
+                    subtitle={phase.description}
+                    result={sectionResult(phase.id)}
+                    data-phase-card={phase.id}
+                    onClick={() => setScreen(phase.id)}
+                  />
+                  {/* Nærmynd: the particles behind what the bench has just shown (Siggi,
+                      2026-12-28). Never marked done; nothing in it is graded. */}
+                  {phase.id === 'kanna' && (
+                    <MenuCard
+                      tone="naermynd"
+                      title="Nærmynd"
+                      subtitle="Sjáðu blý(II)nítrat og kalíumjoðíð jón fyrir jón: sumar jónirnar mynda gult botnfall, hinar eru áfram í vatninu."
+                      data-phase-card="naermynd"
+                      onClick={() => setScreen('naermynd')}
+                    />
+                  )}
+                </Fragment>
               ))}
 
-              {/* The rules put to use once the four phases are done: glasses
+              {/* The rules put to use once the three parts are done: glasses
                   with no label, told apart by what precipitates. */}
               <MenuCard
                 tone="aefing"
@@ -228,7 +225,7 @@ function App() {
                 onClick={() => setScreen('glosin')}
               />
 
-              {/* Practice beside the phases (Siggi's Phase 4 ruling, 2026-11-15):
+              {/* A practice, not a part (Siggi's Phase 4 ruling, 2026-11-15):
                   the four kinds of reaction in book ch04/m68710, recognition only. */}
               <MenuCard
                 tone="aefing"

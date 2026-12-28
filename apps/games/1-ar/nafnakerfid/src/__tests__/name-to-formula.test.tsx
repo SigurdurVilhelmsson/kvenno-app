@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { NAME_TO_FORMULA_ITEMS, NameToFormula } from '../components/NameToFormula';
 import { COMPOUNDS } from '../data/compounds';
 import {
@@ -16,6 +15,7 @@ import {
   type Ion,
 } from '../data/ions';
 import { explainVerdict, ionChoices, judgeFormula, nudgeVerdict } from '../utils/nameToFormula';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 afterEach(cleanup);
@@ -23,7 +23,7 @@ afterEach(cleanup);
 /**
  * "Frá nafni til formúlu", year-1 plan item 13's third part. The formulas are
  * derived from the two charges and held to the ones `compounds.ts` stores, so
- * the practice cannot disagree with Stig 3 about any compound both show.
+ * the practice cannot disagree with part 3 about any compound both show.
  */
 
 const byName = (name: string) => nameToFormulaPool.find((i) => i.compound.name === name)!;

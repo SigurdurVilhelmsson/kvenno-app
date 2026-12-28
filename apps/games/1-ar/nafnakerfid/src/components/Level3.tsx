@@ -68,7 +68,7 @@ function renderDiff(userName: string, correctName: string): ReactNode {
 }
 
 /** The level's name, on its menu card and on its own bar. */
-export const LEVEL3_TITLE = 'Stig 3: Byggja nöfn';
+export const LEVEL3_TITLE = '3. Byggja nöfn';
 
 interface Level3Props {
   /** Called as the result screen opens. */
@@ -79,7 +79,7 @@ interface Level3Props {
 /**
  * One colour per kind of part, so the four naming ingredients stay visually
  * distinct — a Greek prefix is not the same kind of decision as a Roman numeral.
- * The key over the tray names them, and the colours are the ones Stig 1 and 2
+ * The key over the tray names them, and the colours are the ones parts 1 and 2
  * give the rule each belongs to: orange for a prefix, purple for a charge, teal
  * for a polyatomic ion.
  */
@@ -136,7 +136,7 @@ function nameOf(parts: NamePart[]): string {
 }
 
 /**
- * Stig 3: ten formulas, each named by building the name from parts
+ * Part 3: ten formulas, each named by building the name from parts
  * (`docs/game-ux-standard.md`, the practice loop).
  *
  * A wrong first `Athuga` is told the first thing wrong with the name built
@@ -210,7 +210,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
   const displayName = nameOf(selected);
   // The game prints `tetraoxíð`, but the textbook lets a student keep the
-  // prefix vowel or drop it, and Stig 2 accepts both (decision 37).
+  // prefix vowel or drop it, and part 2 accepts both (decision 37).
   const isRight =
     foldPrefixVowel(displayName.toLowerCase()) === foldPrefixVowel(compound.name.toLowerCase());
 
@@ -446,7 +446,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 með endingunni -íð. Dæmi: FeO er járn(II)oxíð.
               </li>
               <li>
-                {/* Stig 1 and 2 teach súlfat, nítrat, karbónat and hýdroxíð; the
+                {/* Parts 1 and 2 teach súlfat, nítrat, karbónat and hýdroxíð; the
                     pool also holds these four, which the line under the formula
                     used to name before the answer (decision 38 (a)). */}
                 <strong>Fjölatóma jón</strong> heldur föstu nafni sínu. Dæmi: Li₂CO₃ er

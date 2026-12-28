@@ -3,7 +3,7 @@ import { fireEvent, within } from '@testing-library/react';
 import { SHEET, WORD, type BuiltRule, type Family } from '../data/reglublad';
 
 /**
- * Plays the rule sheet (the first part of Skilja) through its real buttons,
+ * Plays the rule sheet (the opening of part 1) through its real buttons,
  * for the tests that write a rule or need to get past the sheet.
  */
 

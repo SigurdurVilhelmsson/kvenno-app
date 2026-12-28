@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import App from '../App';
+import { CHAIN_LENGTH_OPTIONS, NAME_FROM_RIGHT_END } from '../components/ChainScreen';
+import { CHAIN_ITEMS } from '../data/skeletons';
 import {
   comingRun,
   finish,
@@ -13,8 +15,6 @@ import {
   press,
   setUpChainPlay,
 } from './chain-play';
-import { CHAIN_LENGTH_OPTIONS, NAME_FROM_RIGHT_END } from '../components/ChainScreen';
-import { CHAIN_ITEMS } from '../data/skeletons';
 
 /**
  * "Lengsta keðjan" in the game's menu: a practice card beside the three levels. It opens
@@ -52,7 +52,7 @@ describe('the card', () => {
     openSection();
     expect(screen.getByRole('heading', { level: 1, name: 'Lengsta keðjan' })).toBeTruthy();
     expect(screen.getByText('1/7')).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /Fleiri leikir/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Fleiri viðfangsefni/ })).toBeNull();
   });
 
   it('is where Til baka returns to, not the next level to play', async () => {

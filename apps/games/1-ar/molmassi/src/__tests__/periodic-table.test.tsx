@@ -76,7 +76,7 @@ describe('the controls above the table', () => {
     expect(cell(container, 'Cl').textContent).toContain('35,4');
     fireEvent.click(rounded);
     expect(rounded.getAttribute('aria-pressed')).toBe('true');
-    // 35,5 and not 35, as the hint in Stig 1 says: 35 puts HCl half a gram off.
+    // 35,5 and not 35, as the hint in part 1 says: 35 puts HCl half a gram off.
     expect(cell(container, 'Cl').textContent).toContain('≈35,5');
   });
 
