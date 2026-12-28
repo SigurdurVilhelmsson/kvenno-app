@@ -56,9 +56,8 @@ const NODE_FOR_CARD: Record<string, string> = {
 };
 
 /**
- * EFNA3RL05, the spring's elective, follows a line of its own. It begins on a second-year game
- * its first week revises and returns to another, so the line has nodes the hub's list of the
- * course does not: they are cards of the Year 2 list.
+ * EFNA3RL05, the spring's elective, follows a line of its own. Two of its nodes are second-year
+ * games, which print the line of their own year.
  */
 const ELECTIVE_FILES = ['apps/games/3-ar/lotubundnir-eiginleikar/src/App.tsx'];
 const ELECTIVE = 'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun';
@@ -126,13 +125,8 @@ describe('the Y3 Námsleiðin chain', () => {
     expect(titles.map((title) => NODE_FOR_CARD[title] ?? title).join(' → ')).toBe(EXPECTED);
   });
 
-  it('lists the elective’s games in the order of its line, and the rest are second-year games', () => {
-    const titles = courseTitles('EFNA3RL05');
-    expect(titles.length).toBe(ELECTIVE_FILES.length);
-    const nodes = ELECTIVE.split(' → ');
-    expect(nodes.filter((node) => titles.includes(node))).toEqual(titles);
-    const second = titlesIn(hub.slice(hub.indexOf("'2-ar': {"), hub.indexOf("'3-ar': {")));
-    for (const node of nodes) expect([...titles, ...second]).toContain(node);
+  it('lists the elective’s games in the order of its line', () => {
+    expect(courseTitles('EFNA3RL05').join(' → ')).toBe(ELECTIVE);
   });
 
   it('covers every game the build script emits for 3-ar', () => {

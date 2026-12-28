@@ -9,8 +9,9 @@ import { describe, expect, it } from 'vitest';
  * a phone the header's link is a bare arrow (Siggi, 2026-12-22). Until then the header went to the
  * year page, one step short of the list, and nothing else on the page was a link.
  *
- * One game stands on two years' lists: the Year 1 hub carries a card for the second-year
- * Rafeindabygging (`year:` on the card in `GamesHub.tsx`; Siggi, 2026-12-23). Such a game leads
+ * Two games stand on more lists than their own (`year:` on the card in `GamesHub.tsx`): the Year 1
+ * hub carries a card for the second-year Rafeindabygging (Siggi, 2026-12-23), and the Year 3 hub
+ * one for it and one for Oxun og afoxun, under the elective EFNA3RL05. Such a game leads
  * back to the list the student came from, so its two links take one value, and its source names
  * the lists of exactly the years whose hub carries it. The game's own test holds which list a
  * visit gets.
@@ -54,9 +55,10 @@ describe('every game links to its year’s list of games', () => {
     expect(games.length).toBeGreaterThanOrEqual(26);
   });
 
-  it('finds the one game that stands on two lists', () => {
+  it('finds the games that stand on more than one list', () => {
     expect(games.filter((g) => g.others.length > 0)).toEqual([
-      { year: '2-ar', game: '2-ar/rafeindabygging', others: ['1-ar'] },
+      { year: '2-ar', game: '2-ar/rafeindabygging', others: ['1-ar', '3-ar'] },
+      { year: '2-ar', game: '2-ar/redox-reactions', others: ['3-ar'] },
     ]);
   });
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EXTRA_LABEL } from '@shared/components';
 
-import App from '../App';
+import App, { YEAR_3_SECTIONS } from '../App';
 
 /**
  * EFNA2EH05 gives oxidation and reduction one week, and its handout leaves cells and cell
@@ -12,11 +12,16 @@ import App from '../App';
  * mark for extras (Siggi, 2026-12-23). Part 3 does not: the handout's exercise 5 asks for
  * half-reactions, and Siggi ruled the mark off it the same day. A marked section stays and
  * counts as before; the mark only says the course does not ask for it.
+ *
+ * Whole equations in acid and in base (2026-12-28) go beyond that course too. They and the cells
+ * are what EFNA3RL05, the third year's elective, uses this game for, so opened from the Year 3
+ * list nothing is marked.
  */
 beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  window.history.replaceState({}, '', '/');
 });
 
 const card = (container: HTMLElement, id: string) => {
@@ -26,11 +31,9 @@ const card = (container: HTMLElement, id: string) => {
 };
 
 describe('the menu’s mark for extras', () => {
-  it('stands on Kerspenna', () => {
+  it.each(['syra', 'basi', 'kerspenna'])('stands on %s', (id) => {
     const { container } = render(<App />);
-    expect(card(container, 'kerspenna').querySelector('[data-extra-mark]')?.textContent).toBe(
-      EXTRA_LABEL
-    );
+    expect(card(container, id).querySelector('[data-extra-mark]')?.textContent).toBe(EXTRA_LABEL);
   });
 
   it('stands on no card the course teaches', () => {
@@ -38,6 +41,30 @@ describe('the menu’s mark for extras', () => {
     for (const id of ['naermynd', '1', '2', '3', 'malmabekkur']) {
       expect(card(container, id).querySelector('[data-extra-mark]')).toBeNull();
     }
-    expect(container.querySelectorAll('[data-extra-mark]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-extra-mark]')).toHaveLength(3);
+  });
+});
+
+describe('the game opened from the Year 3 list', () => {
+  const open = (search: string) => {
+    window.history.replaceState({}, '', `/efnafraedi/2-ar/games/redox-reactions.html${search}`);
+    return render(<App />).container;
+  };
+  const lists = (container: HTMLElement) =>
+    [...container.querySelectorAll('a')]
+      .map((a) => a.getAttribute('href') ?? '')
+      .filter((href) => /\/games\/$/.test(href));
+
+  it('leads back to that list, says what the elective uses and marks nothing', () => {
+    const container = open('?ar=3');
+    expect(lists(container)).toEqual(['/efnafraedi/3-ar/games/', '/efnafraedi/3-ar/games/']);
+    expect(container.querySelector('[data-course-sections]')?.textContent).toBe(YEAR_3_SECTIONS);
+    expect(container.querySelectorAll('[data-extra-mark]')).toHaveLength(0);
+  });
+
+  it.each(['', '?ar=1', '?ar='])('is the only way it changes (%s)', (search) => {
+    const container = open(search);
+    expect(lists(container)).toEqual(['/efnafraedi/2-ar/games/', '/efnafraedi/2-ar/games/']);
+    expect(container.querySelector('[data-course-sections]')).toBeNull();
   });
 });
