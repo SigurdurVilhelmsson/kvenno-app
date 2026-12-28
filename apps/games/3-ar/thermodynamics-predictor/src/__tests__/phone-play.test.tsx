@@ -156,7 +156,7 @@ describe('each screen opens at its top', () => {
     expect(scrollTo()).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
 
     for (const card of [
-      /ΔG° breytist með hitastigi/,
+      /ΔG° og hitastig/,
       /ΔG° og K/,
       'Byrja keppni: Hvörf úr iðnaði og náttúru',
     ]) {
@@ -174,7 +174,7 @@ describe('each screen opens at its top', () => {
     expect(container.querySelector('header')).not.toBeNull();
     for (const card of [
       /1\. Reikna ΔG°/,
-      /ΔG° breytist með hitastigi/,
+      /ΔG° og hitastig/,
       /ΔG° og K/,
       'Byrja keppni: Hvörf úr iðnaði og náttúru',
     ]) {

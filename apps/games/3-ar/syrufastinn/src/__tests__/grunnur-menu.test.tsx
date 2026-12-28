@@ -73,7 +73,7 @@ function menu() {
 }
 
 describe('the menu card of Sýrur, basar og pH', () => {
-  it('stands after Nærmynd and before the four phases, marked as a practice', () => {
+  it('stands first, before Kanna, Nærmynd and the three parts, marked as a practice', () => {
     const { container, card } = menu();
     expect(card().textContent).toContain('Æfing');
     expect(card().textContent).toContain(GRUNNUR_TITLE);
@@ -83,19 +83,18 @@ describe('the menu card of Sýrur, basar og pH', () => {
       (button) => /Nærmynd/.test(button.textContent ?? '') || button.hasAttribute('data-phase-card')
     );
     expect(cards.map((button) => button.getAttribute('data-phase-card') ?? 'naermynd')).toEqual([
-      'naermynd',
       'grunnur',
       'kanna',
+      'naermynd',
       'skilja',
       'aefa',
       'beita',
     ]);
   });
 
-  it('is none of the four phases: the heading and the numbered cards are as they were', () => {
+  it('carries no number, and the parts after it start at 1', () => {
     const { ui, card } = menu();
-    expect(ui.getByRole('heading', { name: 'Fjórir áfangar' })).toBeTruthy();
-    expect(ui.getByRole('button', { name: /1\. Kanna/ })).toBeTruthy();
+    expect(ui.getByRole('button', { name: /1\. Sýrufastajafnan/ })).toBeTruthy();
     expect(ui.getByRole('button', { name: /3\. Ka, Kb og klofnunarhlutfall/ })).toBeTruthy();
     expect(card().textContent).not.toMatch(/\d\. /);
   });
@@ -140,15 +139,17 @@ describe('the menu card of Sýrur, basar og pH', () => {
     expect(document.activeElement).toBe(kanna());
   });
 
-  it('is not counted among the phases done', () => {
+  it('is not counted among the parts done', () => {
     const { ui, finish } = menu();
     finish(17);
-    expect(ui.getByText(/0 af 4 áföngum lokið/)).toBeTruthy();
+    expect(ui.getByText(/0 af 3 hlutum lokið/)).toBeTruthy();
 
-    fireEvent.click(ui.getByRole('button', { name: /1\. Kanna/ }));
+    // Nor is Kanna: the line counts the numbered parts.
+    fireEvent.click(ui.getByRole('button', { name: /Kanna/ }));
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
-    fireEvent.click(ui.getByRole('button', { name: 'Til baka' }));
-    expect(ui.getByText(/1 af 4 áföngum lokið/)).toBeTruthy();
+    fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
+    fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
+    expect(ui.getByText(/1 af 3 hlutum lokið/)).toBeTruthy();
   });
 
   it('is cleared with the rest of the saved progress', () => {
@@ -157,7 +158,7 @@ describe('the menu card of Sýrur, basar og pH', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Endurstilla' }));
     fireEvent.click(ui.getByRole('button', { name: 'Já, endurstilla' }));
     expect(card().textContent).not.toContain('✓');
-    expect(ui.queryByText(/áföngum lokið/)).toBeNull();
+    expect(ui.queryByText(/hlutum lokið/)).toBeNull();
   });
 
   it('reads progress saved before the card existed', () => {
@@ -170,7 +171,7 @@ describe('the menu card of Sýrur, basar og pH', () => {
     );
     const { ui, card } = menu();
     expect(card().textContent).not.toContain('✓');
-    expect(ui.getByText(/3 af 4 áföngum lokið/)).toBeTruthy();
+    expect(ui.getByText(/2 af 3 hlutum lokið/)).toBeTruthy();
     expect(ui.getByText('✓ 5 af 7 rétt')).toBeTruthy();
   });
 });

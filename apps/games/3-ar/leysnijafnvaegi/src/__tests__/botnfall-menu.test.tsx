@@ -66,18 +66,18 @@ describe('the opening search on the menu', () => {
     expect(text().indexOf(TITLE)).toBeLessThan(text().indexOf('Nærmynd'));
   });
 
-  it('goes on to Kanna at its end, and the menu then says Lokið', () => {
+  it('goes on to Hve mikið leysist? at its end, and the menu then says Lokið', () => {
     const { ui, press, card, text, saved } = open();
     expect(card()?.textContent).not.toContain('Lokið');
     press(new RegExp(TITLE.replace('?', '\\?')));
     expect(ui.getByRole('heading', { name: 'Leitar-skjár' })).toBeTruthy();
     press('Áfram');
-    expect(ui.getByRole('heading', { level: 1 }).textContent).toBe('Kanna');
+    expect(ui.getByRole('heading', { level: 1 }).textContent).toBe('Hve mikið leysist?');
     expect(saved().botnfall).toBe(true);
     press(/Til baka/);
     expect(card()?.textContent).toContain('Lokið');
-    // None of the four phases: their count has not moved.
-    expect(text()).toContain('0 af 4 áföngum lokið');
+    // None of the three parts: their count has not moved.
+    expect(text()).toContain('0 af 3 hlutum lokið');
     expect(text()).not.toMatch(/\d af \d+ rétt/);
   });
 

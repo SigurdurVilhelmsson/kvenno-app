@@ -41,7 +41,7 @@ describe('Gasblöndur screen', () => {
     fireEvent.click(screen.getByRole('button', { name: /Gasblöndur og efnahvörf/ }));
     const focused = document.activeElement;
     expect(focused?.tagName).toBe('H1');
-    expect(focused?.textContent).toBe('Gasblöndur og efnahvörf');
+    expect(focused?.textContent).toBe('4. Gasblöndur og efnahvörf');
     expect(screen.getByRole('button', { name: 'Byrja' })).toBeTruthy();
   });
 

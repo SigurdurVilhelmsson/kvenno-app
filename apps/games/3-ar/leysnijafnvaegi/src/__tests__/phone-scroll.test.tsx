@@ -435,16 +435,16 @@ describe('the menu', () => {
       localStorage.clear();
       scrollTo.mockClear();
       render(<App />);
-      press(/1\. Kanna/);
+      press(/Hve mikið leysist/);
       // At every width: a menu is taller than a laptop screen.
       expect(scrollTo, width).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
       expect(focused()?.tagName, width).toBe('H1');
-      expect(focused()?.textContent, width).toBe('Kanna');
+      expect(focused()?.textContent, width).toBe('Hve mikið leysist?');
 
       press(/Til baka/);
       expect(focused()?.getAttribute('data-phase-card'), width).toBe('kanna');
 
-      press(/1\. Kanna/);
+      press(/Hve mikið leysist/);
       fireEvent.change(screen.getByRole('slider'), { target: { value: '3' } });
       later();
       // "Áfram" opens part 1; back on the menu, part 1 is next.
@@ -462,7 +462,7 @@ describe('the menu', () => {
     for (const phase of [
       /Hvenær myndast botnfall/,
       /Nærmynd/,
-      /1\. Kanna/,
+      /Hve mikið leysist/,
       /1\. Frá Ksp til mólarleysni/,
       /2\. Reikna mólarleysni og Ksp/,
       /3\. Botnfall þegar lausnum er blandað/,

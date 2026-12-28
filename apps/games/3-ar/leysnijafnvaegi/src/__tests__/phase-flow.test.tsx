@@ -60,11 +60,11 @@ beforeEach(() => {
 });
 
 describe('each phase’s finish goes where it says', () => {
-  it('Kanna → part 1 → part 2, each marked done on the menu', () => {
+  it('Hve mikið leysist? → part 1 → part 2, each marked done on the menu', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
 
-    fireEvent.click(ui.getByRole('button', { name: /1\. Kanna/ }));
+    fireEvent.click(ui.getByRole('button', { name: /Hve mikið leysist/ }));
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     expect(ui.getByRole('heading', { name: 'part 1-skjár' })).toBeTruthy();
 
@@ -91,7 +91,7 @@ describe('each phase’s finish goes where it says', () => {
     fireEvent.click(ui.getByRole('button', { name: 'part 3-skjár 3' }));
     fireEvent.click(ui.getByRole('button', { name: 'Til baka' }));
     expect(ui.getByText('✓ 3 af 10 rétt')).toBeTruthy();
-    expect(ui.getByText('2 af 4 áföngum lokið')).toBeTruthy();
+    expect(ui.getByText('2 af 3 hlutum lokið')).toBeTruthy();
     unmount();
   });
 

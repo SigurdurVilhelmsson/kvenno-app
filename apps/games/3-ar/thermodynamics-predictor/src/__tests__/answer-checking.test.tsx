@@ -189,7 +189,7 @@ describe('the worked solution states the grader’s verdict', () => {
 describe('Kanna', () => {
   function open() {
     const { container } = render(<App />);
-    press(container, /ΔG° breytist með hitastigi/);
+    press(container, /ΔG° og hitastig/);
     const move = (kelvin: number) =>
       fireEvent.change(within(container).getByLabelText(/Hitastig:/), {
         target: { value: String(kelvin) },
