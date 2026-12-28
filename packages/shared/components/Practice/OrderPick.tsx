@@ -1,4 +1,4 @@
-import type { OrderItem } from './items';
+import { orderText, type OrderItem } from './items';
 
 /**
  * An order of size, built by pressing things from the smallest up. Each press gives the thing
@@ -52,7 +52,7 @@ export function OrderPick({
         className="mt-2 min-h-6 text-center text-sm font-semibold text-warm-800"
         aria-live="polite"
       >
-        {order.join(' < ')}
+        {orderText(item, order)}
       </p>
     </div>
   );

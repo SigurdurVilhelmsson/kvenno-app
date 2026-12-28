@@ -12,6 +12,7 @@ import {
   fieldAnswer,
   numbersRight,
   orderRight,
+  orderText,
   severalRight,
   severalSlip,
   toleranceText,
@@ -98,7 +99,7 @@ function answerText(item: PracticeItem): string {
     case 'number':
       return listed(item.fields.map((f, i) => `{${fieldAnswer(item, i)}${unitOf(f.unit)}}`));
     case 'order':
-      return item.order.join(' < ');
+      return orderText(item, item.order);
     case 'custom':
       return item.answer;
   }
