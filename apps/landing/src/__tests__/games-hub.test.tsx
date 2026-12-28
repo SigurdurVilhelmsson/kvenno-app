@@ -84,7 +84,7 @@ describe('the other lists', () => {
     ]);
     expect(cards(sections[0])).toHaveLength(8);
     // Two of the elective's are second-year games, told that the student came from this list.
-    expect(cards(sections[1]).slice(0, 6)).toEqual([
+    expect(cards(sections[1]).slice(0, 7)).toEqual([
       { title: '1. Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=3' },
       {
         title: '2. Lotubundnir eiginleikar',
@@ -94,6 +94,7 @@ describe('the other lists', () => {
       { title: '4. Galvaníker', href: '/efnafraedi/3-ar/games/galvaniker.html' },
       { title: '5. Rafgreining', href: '/efnafraedi/3-ar/games/rafgreining.html' },
       { title: '6. Kjarnahvörf', href: '/efnafraedi/3-ar/games/kjarnahvorf.html' },
+      { title: '7. Helmingunartími', href: '/efnafraedi/3-ar/games/helmingunartimi.html' },
     ]);
     expect(cards(sections[2])).toEqual([
       {

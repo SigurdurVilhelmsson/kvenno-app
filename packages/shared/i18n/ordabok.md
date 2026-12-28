@@ -62,6 +62,7 @@ base dissociation constant;basafasti
 basic;basískur
 basicity;basastig
 beaker;bikarglas
+becquerel;bekerel
 bent;beygður
 benzoic acid;bensósýra
 beta decay;betasundrun
@@ -153,9 +154,11 @@ crucible tongs;deiglutöng
 crucible;deigla
 crystal;kristall
 crystalline solid;kristalkennt fastefni
+curie;curie
 cuvette;kúvetta
 cyanide ion;sýaníðjón
 daughter nuclide;dótturkjarnategund
+decay constant;sundrunarstuðull
 decomposition;niðurbrot
 decomposition reaction;niðurbrotsefnahvarf
 degree of unsaturation;ómettunarstuðull
@@ -282,6 +285,7 @@ gamma emission;gammaútgeislun
 gamma ray;gammageisli
 gas;gas
 gas constant;gasfastinn
+Geiger counter;Geiger-nemi
 Gibbs free energy;Gibbs frjáls orka
 glass rod;glerstafur
 graduated cylinder;mæliglas
@@ -533,7 +537,10 @@ radical;stakeind
 radio wave;útvarpsbylgja
 radioactive decay;geislasundrun
 radioactive decay series;geislasundrunarröð
+radioactive tracer;geislavirkt sporefni
 radioactivity;geislavirkni
+radiocarbon dating;kolefnisaldursgreining
+radiometric dating;geislaaldursgreining
 rate constant;hraðafasti
 rate law;hraðalögmál
 rate-determining step;hraðatakmarkandi skref
@@ -576,6 +583,7 @@ scanning tunnel microscope;smugsjá
 Schlenk flask;Schlenk flaska
 Schlenk line;Schlenk lína
 scientific notation;staðalform
+scintillation counter;sindurteljari
 second order reaction;annars stigs efnahvarf
 see-saw;vegasalt
 seed crystal;sáðkristall

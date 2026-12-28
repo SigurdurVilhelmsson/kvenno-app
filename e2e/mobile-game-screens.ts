@@ -3298,10 +3298,10 @@ const orgL2Past = (count: number): ScreenStep[] => [
 
 /**
  * The parts of the games for EFNA3RL05 (`3-ar/lotubundnir-eiginleikar`, `3-ar/galvaniker`,
- * `3-ar/rafgreining`, `3-ar/kjarnahvorf`), whose items all run in the shared `ItemPractice`. A wrong
- * first try offers Næsta beside Reyna aftur, so a path goes past an item with whatever is quickest
- * to enter: the first option, a 1 in every field, the things in the order they stand, or the middle
- * of each open line on the graph.
+ * `3-ar/rafgreining`, `3-ar/kjarnahvorf`, `3-ar/helmingunartimi`), whose items all run in the shared
+ * `ItemPractice`. A wrong first try offers Næsta beside Reyna aftur, so a path goes past an item with
+ * whatever is quickest to enter: the first option, a 1 in every field, the things in the order they
+ * stand, or the middle of each open line on the graph.
  */
 const openPart = (section: string): ScreenStep[] => [
   { css: `[data-level-card="${section}"]` },
@@ -3632,6 +3632,29 @@ const KJARNA_TO_LEAD: ScreenStep[] = [
     ...Array.from({ length: 8 }, () => 'Alfasundrun'),
     ...Array.from({ length: 5 }, () => 'Betasundrun')
   ),
+];
+/** Helmingunartími: by place, since `B` as a name also matches `Til baka`. */
+const HELM_PICK_B: ScreenStep = { css: 'button[aria-pressed]:nth-child(2)' };
+/** One step short of the second sample's end, of the third halving and of crystal C. */
+const HELM_TO_ORDER: ScreenStep[] = [
+  ...openPart('kanna'),
+  HELM_PICK_B,
+  ...tapButtons(...Array.from({ length: 4 }, () => 'Bíða í 28 s'), 'Nýtt sýni'),
+  ...tapButtons(...Array.from({ length: 3 }, () => 'Bíða í 28 s')),
+];
+const HELM_TO_HALF: ScreenStep[] = [
+  ...searched(HELM_TO_ORDER, 'Bíða í 28 s'),
+  { fill: ['#timi', '14'] },
+  ...tapButtons('282'),
+  { fill: ['#timi', '14'] },
+  ...tapButtons('140'),
+  { fill: ['#timi', '13'] },
+];
+const HELM_TO_CRYSTAL: ScreenStep[] = [
+  ...openPart('klukkan'),
+  { fill: ['#aldur', '7'] },
+  { fill: ['#aldur', '14'] },
+  { fill: ['#aldur', '20'] },
 ];
 const galvPowerItem = itemLoop(galvPower('9,9', '1'), {
   typed: true,
@@ -19106,6 +19129,188 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           itemNumbers('1', '1'),
           ITEM_CHOICE,
           [{ css: '[role="checkbox"]' }]
+        ),
+        ...ITEM_CHOICE,
+        ...tapButtons('Athuga'),
+        WAIT_GUARD,
+        ...tapButtons('Sjá niðurstöður'),
+        SETTLE,
+      ],
+    },
+  ],
+  '3-ar/helmingunartimi': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — fyrsta sýnið',
+      steps: [...openPart('kanna'), HELM_PICK_B, ...tapButtons('Bíða í 28 s'), SETTLE],
+    },
+    {
+      name: 'Kanna — tvö sýni',
+      steps: [...HELM_TO_ORDER],
+      loop: searchLoop('Bíða í 28 s'),
+    },
+    {
+      name: 'Kanna — ferillinn',
+      steps: [...HELM_TO_HALF],
+      loop: searchLoop('Bíða lengur'),
+    },
+    {
+      name: 'Kanna — gamlir kjarnar',
+      steps: [...searched(HELM_TO_HALF, 'Bíða lengur')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [...searched(HELM_TO_HALF, 'Bíða lengur'), ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+    { name: '1. Helmingað í huganum — kennsla', steps: [...openPart('heilir')] },
+    {
+      name: '1. Helmingað í huganum — joð-131',
+      steps: [...startPart('heilir')],
+      loop: typedItem('5'),
+    },
+    {
+      name: '1. Helmingað í huganum — hve stór hluti hefur sundrast',
+      steps: [...startPart('heilir'), ...pastItems(itemNumbers('1'))],
+      loop: itemLoop(ITEM_CHOICE),
+    },
+    {
+      name: '1. Helmingað í huganum — lesið af grafi',
+      steps: [
+        ...startPart('heilir'),
+        ...pastItems(itemNumbers('1'), ITEM_CHOICE, itemNumbers('1'), itemNumbers('1')),
+      ],
+      loop: typedItem('5'),
+    },
+    { name: '2. Reiknað með sundrunarstuðli — kennsla', steps: [...openPart('studull')] },
+    {
+      name: '2. Reiknað með sundrunarstuðli — raðað eftir k',
+      steps: [...startPart('studull'), ...pastItems(itemNumbers('1'))],
+      loop: itemLoop(ITEM_ORDER),
+    },
+    {
+      name: '2. Reiknað með sundrunarstuðli — bismút-212',
+      steps: [
+        ...startPart('studull'),
+        ...pastItems(
+          itemNumbers('1'),
+          ITEM_ORDER,
+          ...Array.from({ length: 4 }, () => itemNumbers('1'))
+        ),
+      ],
+      loop: typedItem('5'),
+    },
+    {
+      name: '2. Reiknað með sundrunarstuðli — hvar er villan',
+      steps: [
+        ...startPart('studull'),
+        ...pastItems(
+          itemNumbers('1'),
+          ITEM_ORDER,
+          ...Array.from({ length: 5 }, () => itemNumbers('1'))
+        ),
+        ...ITEM_CHOICE,
+        ...tapButtons('Athuga'),
+        SETTLE,
+      ],
+    },
+    { name: '3. Virkni og mælingar — kennsla', steps: [...openPart('virkni')] },
+    {
+      name: '3. Virkni og mælingar — geislunin í kring',
+      steps: [
+        ...startPart('virkni'),
+        ...pastItems(itemNumbers('1'), ITEM_CHOICE, itemNumbers('1')),
+      ],
+      loop: typedItem('5'),
+    },
+    {
+      name: '3. Virkni og mælingar — virkni úr fjölda atóma',
+      steps: [
+        ...startPart('virkni'),
+        ...pastItems(itemNumbers('1'), ITEM_CHOICE, itemNumbers('1'), itemNumbers('1')),
+      ],
+      loop: galvPowerItem,
+    },
+    {
+      name: '3. Virkni og mælingar — mynd af líffæri',
+      steps: [
+        ...startPart('virkni'),
+        ...pastItems(
+          itemNumbers('1'),
+          ITEM_CHOICE,
+          itemNumbers('1'),
+          itemNumbers('1'),
+          galvPower('9,9', '1')
+        ),
+      ],
+      loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    { name: '4. Aldur með kolefni-14 — kennsla', steps: [...openPart('kolefni')] },
+    {
+      name: '4. Aldur með kolefni-14 — viðarkol',
+      steps: [...startPart('kolefni'), ...pastItems(ITEM_CHOICE, itemNumbers('1'))],
+      loop: typedItem('5'),
+    },
+    {
+      name: '4. Aldur með kolefni-14 — hvað er hægt að aldursgreina',
+      steps: [
+        ...startPart('kolefni'),
+        ...pastItems(
+          ITEM_CHOICE,
+          ...Array.from({ length: 4 }, () => itemNumbers('1')),
+          ITEM_CHOICE,
+          ITEM_CHOICE
+        ),
+        { css: '[role="checkbox"]' },
+        ...tapButtons('Athuga'),
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Klukkan í berginu — þrír kristallar',
+      steps: [...HELM_TO_CRYSTAL],
+      loop: searchLoop('Láta tímann líða'),
+    },
+    {
+      name: 'Klukkan í berginu — blý frá upphafi',
+      steps: [...searched(HELM_TO_CRYSTAL, 'Láta tímann líða')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Klukkan í berginu — lok',
+      steps: [...searched(HELM_TO_CRYSTAL, 'Láta tímann líða'), ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+    { name: '5. Aldur bergs — kennsla', steps: [...openPart('berg')] },
+    {
+      name: '5. Aldur bergs — aldur úr mössum',
+      steps: [...startPart('berg'), ...pastItems(itemNumbers('1'), itemNumbers('1'))],
+      loop: typedItem('9'),
+    },
+    {
+      name: '5. Aldur bergs — kalíum og argon',
+      steps: [
+        ...startPart('berg'),
+        ...pastItems(
+          itemNumbers('1'),
+          itemNumbers('1'),
+          itemNumbers('1'),
+          ITEM_CHOICE,
+          itemNumbers('1')
+        ),
+      ],
+      loop: itemLoop(ITEM_CHOICE, ITEM_TALL),
+    },
+    {
+      name: '5. Aldur bergs — niðurstöður',
+      steps: [
+        ...startPart('berg'),
+        ...pastItems(
+          itemNumbers('1'),
+          itemNumbers('1'),
+          itemNumbers('1'),
+          ITEM_CHOICE,
+          itemNumbers('1'),
+          ITEM_CHOICE
         ),
         ...ITEM_CHOICE,
         ...tapButtons('Athuga'),

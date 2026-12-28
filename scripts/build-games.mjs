@@ -59,6 +59,7 @@ const games = [
   ['3-ar', 'galvaniker', 'galvaniker'],
   ['3-ar', 'rafgreining', 'rafgreining'],
   ['3-ar', 'kjarnahvorf', 'kjarnahvorf'],
+  ['3-ar', 'helmingunartimi', 'helmingunartimi'],
   ['3-ar', 'lifraen-efnahvorf', 'lifraen-efnahvorf'],
 ];
 

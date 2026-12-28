@@ -444,3 +444,30 @@ export function AlphaDecay() {
     </g>
   );
 }
+
+/** Sixteen nuclei, then half of them, and half again: the same time from one heap to the next. */
+export function Halving() {
+  const whole = '#d9822b';
+  const floor = 142;
+  return (
+    <g>
+      {[16, 8, 4, 2].map((count, column) => {
+        const x = 36 + column * 56;
+        return (
+          <g key={count}>
+            <Shadow x={x} y={floor} width={44} />
+            {Array.from({ length: count }, (_, i) => (
+              <Ball
+                key={i}
+                x={x + (i % 2 === 0 ? -7.7 : 7.7)}
+                y={floor - 8 - Math.floor(i / 2) * 15.2}
+                r={7.5}
+                color={whole}
+              />
+            ))}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
