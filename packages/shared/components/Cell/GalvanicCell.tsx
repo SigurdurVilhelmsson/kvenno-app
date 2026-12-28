@@ -36,6 +36,8 @@ export interface CellSide {
   /** The colour the electrode is painted from. */
   metal: string;
   solution: string;
+  /** How wide the strip of metal is, for a cell that has run: 20 when new. */
+  strip?: number;
   /** A gas is led over the electrode through a glass tube: its formula, written beside it. */
   gas?: string;
   /** Under the beaker: `Anóða (−)`. */
@@ -139,7 +141,14 @@ export function GalvanicCell({
             {sides[i].gas ? (
               <GasElectrode x={strip + 10} metalColor={sides[i].metal} />
             ) : (
-              <rect x={strip} y={62} width={20} height={140} rx={2} fill={metal(sides[i].metal)} />
+              <rect
+                x={strip + 10 - (sides[i].strip ?? 20) / 2}
+                y={62}
+                width={sides[i].strip ?? 20}
+                height={140}
+                rx={2}
+                fill={metal(sides[i].metal)}
+              />
             )}
             {bridge !== null && (
               <rect x={plug - 6} y={158} width={12} height={9} rx={2.5} fill={matte('#f5f1ea')} />
