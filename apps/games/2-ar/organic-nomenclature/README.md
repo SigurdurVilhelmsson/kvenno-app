@@ -430,7 +430,7 @@ items, a prediction before every second one:
 for the third, `structure.test.ts` and `structure-screen.test.tsx` for the fourth. Twenty-seven phone
 screens are recorded (`NAFN_HALOGENS`, `NAFN_AMINES`, `formsTo`, `structureTo`).
 
-The wording and the choices are in `docs/REVIEW-QUEUE.md` C87.
+The wording and the choices are in `docs/REVIEW-QUEUE.md` C88.
 
 ## What matters before touching it
 

@@ -10296,7 +10296,7 @@ part is counted too. The heading `Fjórir áfangar` is gone.
       Leysnijafnvægi's `skýringin kemur í 1. hluta`; Varmafræði spámaður's
       `ΔH° og ΔS° eins og í 2. hluta` and `reiknað í hlutum 1 til 3`
 
-### C87. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
+### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of
 the EFNA3LÍ05 suggestions should I build?": "All seven, in course order"). They cover what its
