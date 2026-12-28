@@ -209,7 +209,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
         .map((p) => ({ id: p.id, label: `Botnfall myndast: ${p.salt.formula}.` })),
     ],
     outcome: bly.reaction.formsPrecipitate ? blySolid.formula : CLEAR,
-    explanation: `${blyRest.salt.formula} gat það ekki verið: ${blyRest.ions} voru saman í tærri lausn áðan. En hvort ${blySolid.cation.formula} og ${blySolid.anion.formula} mynda fast efni sást ekki af fyrri glösunum. Það þarf að prófa, eða kunna reglurnar sem koma í næsta áfanga.`,
+    explanation: `${blyRest.salt.formula} gat það ekki verið: ${blyRest.ions} voru saman í tærri lausn áðan. En hvort ${blySolid.cation.formula} og ${blySolid.anion.formula} mynda fast efni sást ekki af fyrri glösunum. Það þarf að prófa, eða kunna reglurnar sem koma í 1. hluta.`,
   },
 ];
 

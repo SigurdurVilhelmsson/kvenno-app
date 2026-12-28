@@ -5686,7 +5686,7 @@ efni`, `tær lausn`, `leysist upp`); the glossary's `auðleystur` and `torleystu
       under the glass says only that a white solid forms and that it is called `botnfall`.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The last explanation says the glass could not be called** from the ones before it:
-      `Það þarf að prófa, eða kunna reglurnar sem koma í næsta áfanga.` It is there to make the
+      `Það þarf að prófa, eða kunna reglurnar sem koma í 1. hluta.` It is there to make the
       table in Skilja wanted.
       **Accepted in bulk 2026-12-24 (Siggi, decision card).**
 - [x] **The third glass, AgNO₃ + KCl, is not one of the seventeen pairs** of the bench, Æfa or
@@ -10155,7 +10155,8 @@ Mynstrið; in Útfellingarhvörf Kanna stands before Nærmynd.
 - [ ] **Sentences in Year 1 that named a section**, reworded with it: Einingagreining's
       `Næsta skref: Stuðlar í keðju.`, `Á þessar reglur reynir aftur í 3. hluta.`,
       `Hvað gerist í þessum hluta?` and `Af hverju þessi hluti?`; Lausnir's
-      `Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.`; Reynsluformúlur's
+      `Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.`; Útfellingarhvörf's
+      `Í 1. hluta finnur þú hvað ræður því.` and `reglurnar sem koma í 1. hluta`; Reynsluformúlur's
       `Eftir það er reiknað eins og í 2. hluta: mól, hlutfall, lágstafur.`
 - [ ] **Lines on the menu that would have repeated the new name**, reworded: Einingagreining's
       `Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum` and

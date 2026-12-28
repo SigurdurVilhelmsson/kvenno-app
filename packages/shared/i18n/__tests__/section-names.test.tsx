@@ -92,6 +92,12 @@ describe('the words that went', () => {
       /(^|[^\p{L}])leik(ur|i|s|inn|inum|sins|urinn|ir|ja|jum|irnir|ina|junum|janna)(?!\p{L})/iu;
     expect(files.flatMap((file) => hits(file, leikur))).toEqual([]);
   });
+
+  it('calls a part a `hluti`, never an `áfangi`, which is a course at school', () => {
+    const files = RENAMED.flatMap((game) => sourceFiles(join(gamesRoot, game, 'src')));
+    const afangi = /(^|[^\p{L}])áfang(i|a|ar|ans|inn|anum|um|arnir|ana|anna|unum)(?!\p{L})/iu;
+    expect(files.flatMap((file) => hits(file, afangi))).toEqual([]);
+  });
 });
 
 /** The colour a card's border has, which is what `MenuCard` draws a tone with. */
