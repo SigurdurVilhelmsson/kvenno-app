@@ -10292,6 +10292,7 @@ part is counted too. The heading `Fjórir áfangar` is gone.
       `Í 1. hluta fannst þú rétta blöndu með því að prófa.` and
       `Í 2. hluta vigtaðir þú hrein efni.`; pH Títrun's
       `Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun.`;
+      Sýrufastinn's `og um hann er fjallað í hlutum 1 til 3 á valmyndinni.`;
       Leysnijafnvægi's `skýringin kemur í 1. hluta`; Varmafræði spámaður's
       `ΔH° og ΔS° eins og í 2. hluta` and `reiknað í hlutum 1 til 3`
 
