@@ -73,6 +73,9 @@ const OPENINGS = {
     }
     game.choose(RING_SEARCH.options.find(({ reply }) => reply === null)!.text);
     expect(game.container.textContent).toContain(onScreen(RING_SEARCH.found));
+    // A second tap of the finger can land on another rule, since the page has moved under it.
+    game.choose(RING_SEARCH.options.find(({ reply }) => reply !== null)!.text);
+    expect(game.container.textContent).toContain(onScreen(RING_SEARCH.found));
     game.press('Áfram');
   },
   alagning(game: Game) {

@@ -22,4 +22,5 @@ export {
   type SectionCard,
   type SectionsProgress,
 } from './menu';
+export { RuleQuestion, type Rule } from './RuleQuestion';
 export { Words } from './Words';

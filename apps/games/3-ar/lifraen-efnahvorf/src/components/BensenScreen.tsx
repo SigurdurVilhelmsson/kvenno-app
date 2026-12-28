@@ -4,7 +4,6 @@ import {
   ExploreOnward,
   ExplorePage,
   InfoBox,
-  OptionList,
   PredictionStep,
   Segments,
   useExploreOnward,
@@ -14,6 +13,7 @@ import {
   anyTask,
   CountedSection,
   OneTask,
+  RuleQuestion,
   type SectionProps,
   TeachingPage,
   Words,
@@ -122,10 +122,8 @@ function placeTags(smiles: string): Map<number, string> {
 function Search({ onDone }: { onDone: () => void }) {
   const [shown, setShown] = useState<string | null>(null);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const [picked, setPicked] = useState<string | null>(null);
   const all = seen.size === NITRATIONS.length;
-  const option = RING_SEARCH.options.find(({ id }) => id === picked);
-  const found = option !== undefined && option.reply === null;
+  const [found, setFound] = useState(false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const pictureRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLDivElement>(null);
@@ -217,19 +215,13 @@ function Search({ onDone }: { onDone: () => void }) {
       }
     >
       {all && (
-        <div ref={questionRef} className="mt-3" data-question>
-          <p className="font-bold text-warm-800">{RING_SEARCH.question}</p>
-          <OptionList
-            className="mt-2 space-y-2"
-            label={RING_SEARCH.question}
-            options={RING_SEARCH.options.map(({ id, text }) => ({ id, label: text }))}
-            selected={picked}
-            onSelect={setPicked}
-          />
-          <p className="mt-2 min-h-10 text-sm text-warm-700" aria-live="polite">
-            {option?.reply}
-          </p>
-        </div>
+        <RuleQuestion
+          boxRef={questionRef}
+          question={RING_SEARCH.question}
+          rules={RING_SEARCH.options}
+          found={found}
+          onFound={() => setFound(true)}
+        />
       )}
       {found && (
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onDone}>

@@ -171,7 +171,29 @@ describe('an aligned game uses the one word for each job', () => {
   });
 });
 
+/**
+ * A game may take its menu and the shape of its counted sections from
+ * `packages/shared/components/Sections/`. What a game's own files are held to is then held there.
+ */
+const sharedSections = join(repoRoot, 'packages', 'shared', 'components', 'Sections');
+const read = (file: string) => withoutComments(readFileSync(file, 'utf8'));
+
 describe('an aligned game is built from the shared parts', () => {
+  it('has a shared menu and counted section that keep to the standard', () => {
+    const menu = read(join(sharedSections, 'menu.tsx'));
+    expect(menu).toMatch(/<MenuCard\b/);
+    expect(menu).toMatch(/<MenuProgress\b/);
+    expect(menu).not.toMatch(/<button\b/);
+    const section = read(join(sharedSections, 'Section.tsx'));
+    expect(section).toMatch(/<SectionBar\b/);
+    expect(section).toMatch(/<ResultScreen\b/);
+    const files = sourceFiles(sharedSections);
+    expect(files.length).toBeGreaterThan(3);
+    expect(files.flatMap((file) => hits(file, HAND_WRITTEN_ACTION))).toEqual([]);
+    for (const { pattern } of REPLACED)
+      expect(files.flatMap((file) => hits(file, pattern))).toEqual([]);
+  });
+
   it('writes none of the action row by hand', () => {
     const found = alignedFiles.flatMap((file) => hits(file, HAND_WRITTEN_ACTION));
     expect(found, 'use PracticeActions or ActionButton from @shared/components').toEqual([]);
@@ -191,7 +213,7 @@ describe('an aligned game is built from the shared parts', () => {
     const menu = withoutComments(
       readFileSync(existsSync(own) ? own : join(gamesRoot, game, 'src', 'App.tsx'), 'utf8')
     );
-    expect(menu).toMatch(/<MenuCard\b/);
+    expect(menu).toMatch(/<(MenuCard|SectionCards)\b/);
     // A card is the element that carries `data-level-card`; none is a bare button.
     expect(menu).not.toMatch(/<button[^>]*data-level-card/s);
   });
@@ -202,7 +224,7 @@ describe('an aligned game is built from the shared parts', () => {
     const text = menuFiles(game)
       .map((file) => withoutComments(readFileSync(file, 'utf8')))
       .join('\n');
-    expect(text).toMatch(/<Menu(Progress|Reset)\b/);
+    expect(text).toMatch(/<(Menu(Progress|Reset)|SectionsDone)\b/);
     const screens = sourceFiles(join(gamesRoot, game, 'src'));
     expect(screens.flatMap((file) => hits(file, /\b(window\.)?confirm\(/))).toEqual([]);
   });
@@ -223,11 +245,15 @@ describe('an aligned game is built from the shared parts', () => {
   it.each(ALIGNED)('%s: a screen that reports a count ends in ResultScreen', (game) => {
     const screens = sourceFiles(join(gamesRoot, game, 'src', 'components'));
     const counted = screens.filter((file) =>
-      /onComplete:\s*\(correct: number, total: number\)/.test(readFileSync(file, 'utf8'))
+      /onComplete:\s*\(correct: number, total: number\)|\(props: SectionProps\)/.test(
+        readFileSync(file, 'utf8')
+      )
     );
     expect(counted.length).toBeGreaterThan(0);
     for (const file of counted) {
-      expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(/<ResultScreen\b/);
+      expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(
+        /<(ResultScreen|CountedSection)\b/
+      );
     }
   });
 });
@@ -241,10 +267,13 @@ describe('an aligned game is built from the shared parts', () => {
 const RESERVED_ICON = /🔎|🔍|🔬|🧪|⚗/u;
 
 /** The files a game's menu is written in: its cards, and the lists the cards are made from. */
-const menuFiles = (game: string): string[] =>
-  ['App.tsx', 'components/MenuScreen.tsx', 'data/levels.ts', 'levels.ts']
+function menuFiles(game: string): string[] {
+  const own = ['App.tsx', 'components/MenuScreen.tsx', 'data/levels.ts', 'levels.ts']
     .map((file) => join(gamesRoot, game, 'src', file))
     .filter((file) => existsSync(file));
+  const shared = own.some((file) => /<SectionCards\b/.test(readFileSync(file, 'utf8')));
+  return shared ? [...own, join(sharedSections, 'menu.tsx')] : own;
+}
 
 /** The opening tag of every `MenuCard` in a file, props and all. */
 function menuCardTags(text: string): string[] {
