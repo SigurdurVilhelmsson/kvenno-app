@@ -10445,9 +10445,9 @@ word. Detail: the game's README, under the section's own name.
 
 - [ ] On a phone: is each carbon of límónen easy to press?
 
-### C90. Lífræn efnahvörf, first step: electrons and substitution (2026-12-28)
+### C90. Lífræn efnahvörf, the reactions of organic chemistry (2026-12-28)
 
-The third of the seven additions for EFNA3LÍ05 and its first new game, for weeks 4 and 5. Claude
+The third of the seven additions for EFNA3LÍ05 and its first new game, for weeks 4, 5 and 7. Claude
 drafted every word. Detail: the game's README.
 
 **Choices to confirm**
@@ -10461,8 +10461,23 @@ drafted every word. Detail: the game's README.
 - [ ] **The rates of the two ways** are from OpenStax Organic Chemistry (11.3 and 11.5). Does the class
       use other numbers?
 
+- [ ] **Rings with two groups that disagree are left out** until you say what the class should learn.
+      The handout says they do not react; OpenStax and other books say the group that gives the ring
+      electrons decides.
+- [ ] **The shares of ortó, meta and para** are measured ones for nitration, from OpenStax Organic
+      Chemistry (16.4). The rule the student finds is the tvítengi við súrefni on the group's first
+      atom.
+- [ ] **Three glasses of dichromate** stand in the prediction in part 7. Does the class use another
+      oxidiser?
+- [ ] **A single electron is a dot,** and no half arrows are drawn.
+- [ ] **The mixed practice** asks for the kind of reaction and then the product, eight reactions in a
+      fixed order.
+
 **Words to confirm**
 
+- [ ] `álagningarhvarf`, `stakeind` and `stakeindahvarf`, `upphafsskref`, `framhaldsskref` and
+      `lokaskref`, `einliða` and `endurtekna einingin`, `mildur` and `sterkur oxari` and `afoxari`,
+      `ortó`, `meta` and `para`, `regla Markovnikovs`
 - [ ] `kjarnsækið` and `rafsækið efni`, `farhópur`, `skiptihvarf`, `sveigð ör` and `bein árás` (SN2's
       one step, before it has its name)
 
@@ -10485,6 +10500,22 @@ drafted every word. Detail: the game's README.
 - [ ] **Part 4:** `Pláss ræður SN2 og stöðug katjón ræður SN1. Á 2° kolefni geta báðar leiðir komið til greina.`,
       `Leiðirnar tvær ganga hvor í sína áttina.` and
       `Talan segir hve margar agnir taka þátt í hæga skrefinu.`
+- [ ] **The menu's headings and last cards:** `Rafeindir á ferð` and `Hvörfin`,
+      `Nýr hópur á hringinn. Hópurinn sem er fyrir ræður hvar hann lendir.`,
+      `Tvítengi opnast og sameind bætist við. Finndu regluna um hvert vetnið fer.`,
+      `Alkóhól, aldehýð, ketón og sýrur. Hve langt gengur hvert hvarf?`,
+      `Ein stök rafeind kemur af stað keðju. Þannig verða pólýetýlen, PVC og Teflon til.` and
+      `Átta hvörf úr öllum hlutunum. Greindu tegundina og finndu svo myndefnið.`
+- [ ] **Part 5:** `Hringurinn gefur rafsæknu efni par af π-rafeindum sínum. Vetni fer svo af sama kolefni og hringurinn verður aftur heill.`
+      and `Hópurinn sem er fyrir ræður staðnum. Ef fyrsta atómið í honum hefur tvítengi við súrefni fer sá næsti í meta. Annars fer hann í ortó og para.`
+- [ ] **Part 6:** `Vetnið fer á það kolefni í tvítenginu sem hefur fleiri vetni fyrir. Þá lendir plúsinn á hinu, sem hefur fleiri kolefni í kringum sig, og katjónin verður stöðugri. Þetta er regla Markovnikovs.`
+- [ ] **Part 7:** `Tengjum kolefnisins við súrefni fjölgar um eitt í hverju skrefi og tengjum við vetni fækkar um eitt. Það er oxun. Á leiðinni til baka gerist hið gagnstæða og það er afoxun.`
+      and `Oxarinn tekur vetni af kolefninu með OH-hópnum. Í 3° alkóhóli er ekkert vetni á því kolefni, svo ekkert gerist.`
+- [ ] **Part 8:** `Stakeind sem mætir venjulegri sameind skilur alltaf eftir nýja stakeind.`,
+      `Í hvert sinn opnast eitt π-tengi. Önnur rafeindin fer í nýja tengið og hin verður eftir á endanum, svo keðjan getur lengst áfram.`
+      and `Stakeind er stöðugri eftir því sem fleiri kolefni eru við hliðina á þeirri stöku.`
+- [ ] **Hvað myndast?:** the reply to each wrong kind (`KIND_HINT` in `data/blandad.ts`), such as
+      `Í kjarnsæknu skiptihvarfi fer farhópur af kolefni og annað efni gefur því stakt par í staðinn. Er farhópur í þessum efnum?`
 
 **Hand checks**
 
