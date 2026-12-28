@@ -54,6 +54,9 @@ export type {
 } from './ItemPractice';
 export { TaughtSection } from './TaughtSection';
 export type { TaughtSectionProps } from './TaughtSection';
+export { UncountedPages, PredictionPage } from './UncountedPages';
+export type { PredictionCard, UncountedPagesProps, UncountedProps } from './UncountedPages';
+export { FormulaLine } from './FormulaLine';
 export { fieldAnswer, numbersRight, orderRight, severalRight, severalSlip } from './items';
 export type {
   ChoiceItem,

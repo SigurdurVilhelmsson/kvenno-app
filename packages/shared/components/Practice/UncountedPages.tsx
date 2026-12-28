@@ -1,20 +1,18 @@
 import { useState, type ReactNode } from 'react';
 
-import {
-  PredictionStep,
-  ResultScreen,
-  SectionBar,
-  Unbroken,
-  type PredictionOption,
-} from '@shared/components';
-import { useItemTop, useScreenTop } from '@shared/utils';
+import { useItemTop, useScreenTop } from '../../utils/reveal';
+import { Unbroken } from './ExplorePage';
+import { PredictionStep, type PredictionOption } from './PredictionStep';
+import { ResultScreen } from './ResultScreen';
+import { SectionBar } from './SectionBar';
 
+/** What the menu hands a part that is not counted. */
 export interface UncountedProps {
   onBack: () => void;
   onComplete: () => void;
 }
 
-interface PagesProps extends UncountedProps {
+export interface UncountedPagesProps extends UncountedProps {
   title: string;
   summary: string;
   /** One page after another. Each is handed what its own `Áfram` does. */
@@ -22,7 +20,7 @@ interface PagesProps extends UncountedProps {
 }
 
 /** A part to try things in: its pages in order, and one sentence on what they showed. */
-export function Pages({ title, summary, pages, onBack, onComplete }: PagesProps) {
+export function UncountedPages({ title, summary, pages, onBack, onComplete }: UncountedPagesProps) {
   const [page, setPage] = useState(0);
   const done = page >= pages.length;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
@@ -53,6 +51,7 @@ export function Pages({ title, summary, pages, onBack, onComplete }: PagesProps)
   );
 }
 
+/** A `PredictionStep` as data. Braces keep a part of a sentence on one line. */
 export interface PredictionCard {
   setup: string;
   question: string;
@@ -62,7 +61,7 @@ export interface PredictionCard {
 }
 
 /** Predict, then see, with one picture that opens on the outcome. */
-export function Prediction({
+export function PredictionPage({
   card,
   picture,
   onDone,

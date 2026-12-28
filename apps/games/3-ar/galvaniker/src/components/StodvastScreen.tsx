@@ -3,9 +3,12 @@ import { useState } from 'react';
 import {
   ExploreOnward,
   ExplorePage,
+  PredictionPage,
   Segments,
   Unbroken,
+  UncountedPages,
   useExploreOnward,
+  type UncountedProps,
 } from '@shared/components';
 import { formatDecimal } from '@shared/utils';
 
@@ -23,19 +26,18 @@ import {
 } from '../data/stodvast';
 import { reads } from '../engine/ker';
 import { cellWords, TwoHalfCells } from './cells';
-import { Pages, Prediction, type UncountedProps } from './Pages';
 import { VoltageGraph } from './VoltageGraph';
 
 /** Hvenær stöðvast kerið?: what concentration does to the voltage, and why a cell runs down. */
 export function StodvastScreen(props: UncountedProps) {
   return (
-    <Pages
+    <UncountedPages
       {...props}
       title={STODVAST_TITLE}
       summary={STODVAST_SUMMARY}
       pages={[
         (next) => (
-          <Prediction
+          <PredictionPage
             card={HALFWAY}
             onDone={next}
             picture={(revealed) => (
@@ -47,7 +49,7 @@ export function StodvastScreen(props: UncountedProps) {
         ),
         (next) => <Dilute onDone={next} />,
         (next) => (
-          <Prediction
+          <PredictionPage
             card={EMPTY}
             onDone={next}
             picture={(revealed) => (

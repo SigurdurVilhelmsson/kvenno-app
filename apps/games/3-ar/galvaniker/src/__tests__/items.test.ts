@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { numbersRight, orderRight, type NumberItem, type PracticeItem } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { isBalanced } from '@shared/engine/cell';
-import { formatDecimal } from '@shared/utils';
+import { checkItems, equationsOf } from '@shared/testing/items';
 
 import { BILUN_ITEMS } from '../data/bilun';
 import { KERID_ITEMS } from '../data/kerid';
@@ -23,7 +23,6 @@ const ALL: readonly PracticeItem[] = [
   ...TAERING_ITEMS,
   ...BILUN_ITEMS,
 ];
-const NUMBERS = ALL.filter((item): item is NumberItem => item.kind === 'number');
 const item = (id: string) => ALL.find((i) => i.id === id)!;
 const answer = (id: string) => (item(id) as NumberItem).fields[0].answer;
 
@@ -35,75 +34,16 @@ const orders = <T>(things: readonly T[]): T[][] =>
         orders([...things.slice(0, i), ...things.slice(i + 1)]).map((rest) => [thing, ...rest])
       );
 
-describe('every item', () => {
-  it('has an id of its own within its section, and keeps its braces in pairs', () => {
-    expect(new Set(ALL.map(({ id }) => id)).size).toBe(ALL.length);
-    const texts = (value: unknown): string[] =>
-      typeof value === 'string'
-        ? [value]
-        : value && typeof value === 'object'
-          ? Object.values(value).flatMap(texts)
-          : [];
-    for (const one of ALL) {
-      for (const text of texts(one)) {
-        expect(text.replace(/\{[^{}]+\}/g, ''), `${one.id}: ${text}`).not.toMatch(/[{}]/);
-      }
-    }
-  });
+checkItems(ALL);
 
-  it('has one right option among four, and says something about each', () => {
-    for (const one of ALL) {
-      if (one.kind !== 'choice') continue;
-      expect(one.options.length, one.id).toBe(4);
-      expect(one.options.filter((o) => o.correct).length, one.id).toBe(1);
-      for (const option of one.options) expect(option.why.length, one.id).toBeGreaterThan(20);
-    }
-  });
-
-  it('never names the right option under a wrong one', () => {
-    for (const one of ALL) {
-      if (one.kind !== 'choice') continue;
-      const right = one.options.find((o) => o.correct)!;
-      for (const option of one.options) {
-        if (option !== right) expect(option.why, one.id).not.toContain(right.text);
-      }
-    }
-  });
-
-  it('never has the longest option as the right one every time', () => {
-    const choices = ALL.filter((one) => one.kind === 'choice');
-    const longest = choices.filter((one) => {
-      const [first] = [...one.options].sort((a, b) => b.text.length - a.text.length);
-      return first.correct;
-    });
-    expect(longest.length).toBeLessThan(choices.length / 2);
-  });
-
-  it('writes only balanced equations, except where the student is to see that one is not', () => {
-    const unbalanced: string[] = [];
-    for (const one of ALL) {
-      const lines = `${one.given ?? ''}\n${one.kind === 'choice' ? one.options.map((o) => o.text).join('\n') : ''}`;
-      for (const line of lines.split('\n')) {
-        const [equation] =
-          /[^\s{][^:.{}]* → [^.{}]+/.exec(line.replace(/^.*\{(?=[^}]* → )/, '')) ?? [];
-        if (equation && !isBalanced(equation)) unbalanced.push(equation);
-      }
-    }
-    expect(unbalanced).toEqual(['Al + Pb²⁺ → Al³⁺ + Pb', '3Al + 2Pb²⁺ → 3Al³⁺ + 2Pb']);
-  });
+it('writes only balanced equations, except where the student is to see that one is not', () => {
+  expect(ALL.flatMap(equationsOf).filter((equation) => !isBalanced(equation))).toEqual([
+    'Al + Pb²⁺ → Al³⁺ + Pb',
+    '3Al + 2Pb²⁺ → 3Al³⁺ + 2Pb',
+  ]);
 });
 
 describe('a typed answer', () => {
-  it('is never zero, double or half the answer, its opposite, or nothing at all', () => {
-    for (const one of NUMBERS) {
-      const [{ answer: right }] = one.fields;
-      expect(numbersRight(one, [right]), one.id).toBe(true);
-      for (const bad of [0, 2 * right, right / 2, -right, NaN]) {
-        expect(numbersRight(one, [bad]), `${one.id}: ${bad}`).toBe(false);
-      }
-    }
-  });
-
   it('is the one the two decimals beside the task give', () => {
     expect(answer('ni-ag')).toBeCloseTo(1.06, 9);
     expect(answer('al-ag')).toBeCloseTo(2.46, 9);
@@ -140,23 +80,6 @@ describe('a typed answer', () => {
     for (const [id, values] of Object.entries(typed)) {
       for (const value of values) {
         expect(numbersRight(item(id) as NumberItem, [value]), `${id}: ${value}`).toBe(true);
-      }
-    }
-  });
-
-  it('is never printed by the verdict on a wrong one', () => {
-    for (const one of NUMBERS) {
-      const [{ answer: right }] = one.fields;
-      const near = [0.5, 2, 3, 10, -1, 0.1, 1.5].map((times) => right * times);
-      for (const wrong of [...near, right + 1, right - 1, 0, Math.log10(Math.abs(right)), 5, 12]) {
-        if (numbersRight(one, [wrong])) continue;
-        const text = one.slip([wrong]);
-        expect(text.length, one.id).toBeGreaterThan(15);
-        for (const digits of [undefined, 1, 2, 3]) {
-          const printed = formatDecimal(Math.abs(right), digits);
-          if (`${one.prompt} ${one.given}`.includes(printed) || printed.length < 2) continue;
-          expect(text, `${one.id}, ${wrong}`).not.toContain(printed);
-        }
       }
     }
   });

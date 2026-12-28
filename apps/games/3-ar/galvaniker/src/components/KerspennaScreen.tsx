@@ -1,15 +1,6 @@
-import { InfoBox, TaughtSection, type SectionProps } from '@shared/components';
+import { FormulaLine, InfoBox, TaughtSection, type SectionProps } from '@shared/components';
 
 import { KERSPENNA_ITEMS, KERSPENNA_TITLE } from '../data/kerspenna';
-
-/** A formula on a line of its own, and what it is for. */
-export function Formula({ children }: { children: string }) {
-  return (
-    <p className="rounded-lg bg-warm-50 p-2 text-center font-semibold text-warm-800">
-      <span className="whitespace-nowrap">{children}</span>
-    </p>
-  );
-}
 
 /** 4. Kerspenna, ΔG° og K: the voltage of a cell, its energy, and how far the reaction goes. */
 export function KerspennaScreen(props: SectionProps) {
@@ -25,14 +16,14 @@ export function KerspennaScreen(props: SectionProps) {
             <strong>Staðalkerspennan</strong> er munurinn á raftroðunum þegar allar lausnir eru 1 M
             og gas er við 1 atm:
           </p>
-          <Formula>E°ker = E°katóða − E°anóða</Formula>
+          <FormulaLine>E°ker = E°katóða − E°anóða</FormulaLine>
           <p>
             Orkan sem kerið getur skilað fer eftir spennunni og fjölda rafeinda, n. F er hleðsla
             eins móls af rafeindum, <span className="whitespace-nowrap">96 485 C/mól</span>.
           </p>
-          <Formula>ΔG° = −nFE°ker</Formula>
+          <FormulaLine>ΔG° = −nFE°ker</FormulaLine>
           <p>Jafnvægisfastinn við 25 °C fylgir líka spennunni:</p>
-          <Formula>log K = nE°ker / 0,0592 V</Formula>
+          <FormulaLine>log K = nE°ker / 0,0592 V</FormulaLine>
         </>
       }
       beside={

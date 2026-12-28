@@ -1,8 +1,13 @@
-import { InfoBox, TaughtSection, type ItemPictures, type SectionProps } from '@shared/components';
+import {
+  FormulaLine,
+  InfoBox,
+  TaughtSection,
+  type ItemPictures,
+  type SectionProps,
+} from '@shared/components';
 
 import { NERNST_ITEMS, NERNST_TITLE } from '../data/nernst';
 import { cellWords, TwoHalfCells } from './cells';
-import { Formula } from './KerspennaScreen';
 
 const PICTURES: ItemPictures = {
   styrksker: (out) => (
@@ -33,7 +38,7 @@ export function NernstScreen(props: SectionProps) {
             E°ker á við þegar allar lausnir eru 1 M. Annars bætist við liður sem fer eftir{' '}
             <strong>hvarfstuðlinum Q</strong>. Við 25 °C er spennan:
           </p>
-          <Formula>E = E°ker − (0,0592 V / n) · log Q</Formula>
+          <FormulaLine>E = E°ker − (0,0592 V / n) · log Q</FormulaLine>
           <p>Í Q er styrkur myndefna yfir styrk hvarfefna, hver í veldi síns stuðuls:</p>
           <ul className="list-disc space-y-1 pl-5">
             <li>Q minni en 1: spennan er hærri en E°ker.</li>

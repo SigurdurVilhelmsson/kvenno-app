@@ -1,47 +1,25 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import { player, shown } from '@shared/testing/play';
+import { checkMenu, setUpPlay } from '@shared/testing/sections';
 
 import App, { PROGRESS_KEY, type Progress } from '../App';
-import type { PredictionCard } from '../components/Pages';
 import { BILUN_ITEMS } from '../data/bilun';
 import { KANNA_SUMMARY, MASS, SUM, ZERO } from '../data/kanna';
 import { DILUTE, EMPTY, HALFWAY, METALS, ruleSeen, STODVAST_SUMMARY } from '../data/stodvast';
 import { ecell2, volts } from '../engine/ker';
-import { clockPastNextGuard } from './next-guard-clock';
-import { player } from './play';
 
-clockPastNextGuard();
-beforeEach(() => {
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-});
-afterEach(() => {
-  cleanup();
-  localStorage.clear();
-  vi.restoreAllMocks();
-});
-
-/** A text as it stands on screen, without the braces that keep a part of it on one line. */
-const shown = (text: string) => text.replace(/[{}]/g, '');
+setUpPlay();
+checkMenu(App, 9);
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
 const open = () => {
   const { container } = render(<App />);
   const card = (id: string) =>
     fireEvent.click(container.querySelector(`[data-level-card="${id}"]`)!);
-  const game = player(container);
-  /** Predicts something that does not happen, and goes on. */
-  const predict = (page: PredictionCard) => {
-    const wrong = page.options.find((o) => o.id !== page.outcome)!;
-    fireEvent.click(game.ui.getByRole('radio', { name: wrong.label as string }));
-    expect(container.textContent).not.toContain(shown(page.explanation));
-    game.press('Sjá hvað gerist');
-    expect(container.textContent).toContain('Spáin stóðst ekki');
-    expect(container.textContent).toContain(shown(page.explanation));
-    game.press('Áfram');
-  };
-  return { container, card, predict, ...game };
+  return { container, card, ...player(container) };
 };
 
 describe('Kanna', () => {
@@ -138,24 +116,9 @@ describe('the menu', () => {
     expect(game.container.textContent).toContain('1 af 7 hlutum lokið');
   });
 
-  it('opens each part under the name on its card, the search before Nernst', () => {
-    const game = open();
-    const cards = [...game.container.querySelectorAll('[data-level-card]')].map((c) => ({
-      id: c.getAttribute('data-level-card')!,
-      text: c.textContent!,
-    }));
-    const ids = cards.map(({ id }) => id);
-    expect(ids).toHaveLength(9);
+  it('has the search right before the part it prepares for', () => {
+    const cards = [...open().container.querySelectorAll('[data-level-card]')];
+    const ids = cards.map((card) => card.getAttribute('data-level-card'));
     expect(ids.indexOf('stodvast')).toBe(ids.indexOf('nernst') - 1);
-    for (const { id, text } of cards) {
-      game.card(id);
-      const name = within(game.container).getByRole('heading', { level: 1 }).textContent!;
-      expect(text, id).toContain(name);
-      game.press(/Til baka/);
-    }
-  });
-
-  it('says Stig nowhere', () => {
-    expect(open().container.textContent).not.toMatch(/\bstig(i|s|um|a)?\b/i);
   });
 });

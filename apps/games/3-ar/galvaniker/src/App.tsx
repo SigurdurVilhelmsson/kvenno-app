@@ -9,7 +9,7 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
-import type { MenuCardTone, SectionProps } from '@shared/components';
+import type { MenuCardTone, SectionProps, UncountedProps } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -20,7 +20,6 @@ import { KerritunScreen } from './components/KerritunScreen';
 import { KerspennaScreen } from './components/KerspennaScreen';
 import { NernstScreen } from './components/NernstScreen';
 import { OxararScreen } from './components/OxararScreen';
-import type { UncountedProps } from './components/Pages';
 import { StodvastScreen } from './components/StodvastScreen';
 import { TaeringScreen } from './components/TaeringScreen';
 import { BILUN_TITLE } from './data/bilun';

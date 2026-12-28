@@ -3,27 +3,29 @@ import { useState } from 'react';
 import {
   ExploreOnward,
   ExplorePage,
+  PredictionPage,
   Segments,
   Unbroken,
+  UncountedPages,
   useExploreOnward,
+  type UncountedProps,
 } from '@shared/components';
 
 import { KANNA_SUMMARY, KANNA_TITLE, MASS, RUNGS, SUM, ZERO, ZEROS_TO_TRY } from '../data/kanna';
 import { volts, type HalfId } from '../engine/ker';
 import { cellWords, TwoHalfCells } from './cells';
 import { gapText, Ladder, seenFrom } from './Ladder';
-import { Pages, Prediction, type UncountedProps } from './Pages';
 
 /** Kanna: two voltages add up to a third, a zero is chosen, and one electrode wears away. */
 export function KannaScreen(props: UncountedProps) {
   return (
-    <Pages
+    <UncountedPages
       {...props}
       title={KANNA_TITLE}
       summary={KANNA_SUMMARY}
       pages={[
         (next) => (
-          <Prediction
+          <PredictionPage
             card={SUM}
             onDone={next}
             picture={(revealed) => (
@@ -44,7 +46,7 @@ export function KannaScreen(props: UncountedProps) {
         ),
         (next) => <ZeroSearch onDone={next} />,
         (next) => (
-          <Prediction
+          <PredictionPage
             card={MASS}
             onDone={next}
             picture={(revealed) => (

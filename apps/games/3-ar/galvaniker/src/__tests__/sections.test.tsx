@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-import type { ReactNode } from 'react';
+import { fireEvent } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import type { PracticeItem, SectionProps } from '@shared/components';
+import { checkSections, openSection, setUpPlay, type SectionCase } from '@shared/testing/sections';
 
 import { BilunScreen } from '../components/BilunScreen';
 import { KeridScreen } from '../components/KeridScreen';
@@ -20,28 +18,13 @@ import { KERSPENNA_ITEMS } from '../data/kerspenna';
 import { NERNST_ITEMS } from '../data/nernst';
 import { OXARAR_ITEMS } from '../data/oxarar';
 import { TAERING_ITEMS } from '../data/taering';
-import { clockPastNextGuard } from './next-guard-clock';
-import { player } from './play';
+import { answerLine, setLine } from './play';
 
 /** Every counted section played through its real buttons. */
 
-clockPastNextGuard();
-beforeEach(() => {
-  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
-  vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
-});
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
+setUpPlay();
 
-const SECTIONS: {
-  name: string;
-  Section: (props: SectionProps) => ReactNode;
-  items: readonly PracticeItem[];
-  /** Whether a teaching page stands before the first item. */
-  taught: boolean;
-}[] = [
+const SECTIONS: readonly SectionCase[] = [
   { name: 'Kerið', Section: KeridScreen, items: KERID_ITEMS, taught: true },
   { name: 'Kerritun', Section: KerritunScreen, items: KERRITUN_ITEMS, taught: true },
   { name: 'Oxarar', Section: OxararScreen, items: OXARAR_ITEMS, taught: true },
@@ -51,80 +34,9 @@ const SECTIONS: {
   { name: 'Bilun', Section: BilunScreen, items: BILUN_ITEMS, taught: false },
 ];
 
-function open({ Section, taught }: (typeof SECTIONS)[number]) {
-  const onComplete = vi.fn();
-  const { container } = render(<Section onComplete={onComplete} onBack={() => {}} />);
-  const game = player(container);
-  if (taught) game.press('Byrja');
-  return { container, onComplete, ...game };
-}
+const open = (section: SectionCase) => openSection(section, answerLine);
 
-describe.each(SECTIONS)('$name', (section) => {
-  const { items } = section;
-
-  it('counts every right answer', () => {
-    const game = open(section);
-    for (const item of items) {
-      expect(game.container.querySelector('[data-item]')!.getAttribute('data-item')).toBe(item.id);
-      game.enter(item);
-      game.press('Athuga');
-      expect(game.verdict(), item.id).toContain('Rétt!');
-      game.next();
-    }
-    expect(game.container.textContent).toContain(`${items.length} af ${items.length} rétt`);
-    expect(game.onComplete).toHaveBeenCalledTimes(1);
-    expect(game.onComplete).toHaveBeenCalledWith(items.length, items.length);
-  });
-
-  it('counts a right second try, and holds the answer back until then', () => {
-    const game = open(section);
-    for (const item of items) {
-      game.enter(item, false);
-      game.press('Athuga');
-      expect(game.verdict(), item.id).toContain('Rangt');
-      expect(game.verdict(), item.id).not.toContain('Rétt svar');
-      game.press('Reyna aftur');
-      game.enter(item);
-      game.press('Athuga');
-      expect(game.verdict(), item.id).toContain('Rétt!');
-      game.next();
-    }
-    expect(game.onComplete).toHaveBeenCalledWith(items.length, items.length);
-  });
-
-  it('prints the answer after a second wrong try, and counts nothing', () => {
-    const game = open(section);
-    for (const item of items) {
-      game.enter(item, false);
-      game.press('Athuga');
-      game.press('Reyna aftur');
-      if (item.kind !== 'choice') game.enter(item, false);
-      game.press('Athuga');
-      expect(game.verdict(), item.id).toContain('Rétt svar: ');
-      expect(game.has('Reyna aftur')).toBe(false);
-      game.next();
-    }
-    expect(game.onComplete).toHaveBeenCalledWith(0, items.length);
-  });
-
-  it('keeps every decimal on a comma', () => {
-    const game = open(section);
-    // Read piece by piece: joined, a sentence's full stop would meet the graph's first number.
-    const pieces = () => {
-      const walk = document.createTreeWalker(game.container, NodeFilter.SHOW_TEXT);
-      const all: string[] = [];
-      while (walk.nextNode()) all.push(walk.currentNode.textContent ?? '');
-      return all.filter((text) => /\d\.\d/.test(text));
-    };
-    for (const item of items) {
-      game.enter(item, false);
-      game.press('Athuga');
-      expect(pieces(), item.id).toEqual([]);
-      game.next();
-      expect(pieces(), item.id).toEqual([]);
-    }
-  });
-});
+checkSections(SECTIONS, answerLine);
 
 describe('a typed answer', () => {
   const at = (id: string) => {
@@ -176,18 +88,18 @@ describe('a line of kerritun', () => {
 
   it('uses each substance once and a sign as often as it is pressed', () => {
     const game = atFirst();
-    game.setLine(['Zn', '|', 'Zn', '|']);
+    setLine(game.container, ['Zn', '|', 'Zn', '|']);
     expect(line(game)).toBe('Zn | |');
     game.press('Taka síðasta');
     expect(line(game)).toBe('Zn |');
-    game.setLine([]);
+    setLine(game.container, []);
     expect(line(game)).toContain('Ýttu á');
   });
 
   it('can be checked once four substances stand in it, and is held while it is judged', () => {
     const game = atFirst();
     const check = () => game.ui.getByRole('button', { name: 'Athuga' }) as HTMLButtonElement;
-    game.setLine(['Cu', '|', 'Cu²⁺', '||', 'Zn²⁺']);
+    setLine(game.container, ['Cu', '|', 'Cu²⁺', '||', 'Zn²⁺']);
     expect(check().disabled).toBe(true);
     game.press('eitt strik');
     game.press('Zn');
@@ -200,7 +112,7 @@ describe('a line of kerritun', () => {
 
   it('is read out with the names of its signs', () => {
     const game = atFirst();
-    game.setLine(['Zn', '|', 'Zn²⁺', '||']);
+    setLine(game.container, ['Zn', '|', 'Zn²⁺', '||']);
     expect(game.ui.getByRole('status', { name: 'Zn eitt strik Zn²⁺ tvö strik' })).toBeTruthy();
   });
 });

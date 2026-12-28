@@ -1,4 +1,5 @@
-import type { PredictionCard } from '../components/Pages';
+import type { PredictionCard } from '@shared/components';
+
 import type { HalfId } from '../engine/ker';
 
 /**

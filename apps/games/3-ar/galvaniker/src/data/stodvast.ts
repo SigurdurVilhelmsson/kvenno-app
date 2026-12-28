@@ -1,6 +1,6 @@
+import type { PredictionCard } from '@shared/components';
 import { nernst } from '@shared/engine/cell';
 
-import type { PredictionCard } from '../components/Pages';
 import { ecell2 } from '../engine/ker';
 
 /**
