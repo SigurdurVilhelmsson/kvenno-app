@@ -39,7 +39,7 @@
  * (`díól`, `tríól`).
  */
 
-import { isHalogen, neighbours, type Molecule } from '@shared/engine/molecule';
+import { isHalogen, neighbours, type Molecule } from './molecule';
 
 export type Family = 'acid' | 'ester' | 'amide' | 'aldehyde' | 'ketone' | 'alcohol' | 'amine';
 

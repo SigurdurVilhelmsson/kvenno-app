@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { nameMolecule } from '@shared/engine/iupac';
 import { neighbours, parseSmiles } from '@shared/engine/molecule';
 import { closestPair, layoutMolecule } from '@shared/engine/moleculeLayout';
+import { sameMolecule } from '@shared/engine/sameMolecule';
 
 import { STRUCTURES } from '../data/structure-practice';
-import { nameMolecule } from '../utils/iupac';
 import {
   after,
   build,
@@ -12,7 +13,6 @@ import {
   PIECE_IDS,
   PIECES,
   room,
-  sameMolecule,
   sameStructure,
   type Structure,
 } from '../utils/structure';

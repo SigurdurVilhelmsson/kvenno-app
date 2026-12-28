@@ -70,16 +70,9 @@
  * `tert-bútýl` keeps the hyphen it has in the booklet.
  */
 
-import {
-  bondBetween,
-  isHalogen,
-  neighbours,
-  type Halogen,
-  type Molecule,
-} from '@shared/engine/molecule';
-
 import { readFamilies, type Family } from './families';
-import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
+import { bondBetween, isHalogen, neighbours, type Halogen, type Molecule } from './molecule';
+import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from './organicStems';
 
 /** The main chain or ring of a name. */
 export interface Parent {

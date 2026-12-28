@@ -16,7 +16,7 @@
  * The stems and multipliers are `naming.ts`'s, so the game spells a name one way.
  */
 
-import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
+import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from '@shared/engine/organicStems';
 
 export interface Carbon {
   /** `row-col` on the drawing's grid: where the carbon is drawn, nothing about its role. */

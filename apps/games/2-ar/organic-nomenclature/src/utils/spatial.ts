@@ -1,3 +1,4 @@
+import { nameMolecule } from '@shared/engine/iupac';
 import {
   hydrogensOn,
   neighbours,
@@ -6,8 +7,6 @@ import {
   type Halogen,
   type Molecule,
 } from '@shared/engine/molecule';
-
-import { nameMolecule } from './iupac';
 
 /**
  * Rúmhverfur: molecules with the same bonds and a different shape, because something in them

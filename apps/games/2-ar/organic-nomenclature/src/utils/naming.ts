@@ -24,6 +24,8 @@
  * rule: a double bond between C3 and C4 of four carbons is bút-1-en, not "bút-3-en".
  */
 
+import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from '@shared/engine/organicStems';
+
 export type BondType = 'single' | 'double' | 'triple';
 
 export interface ChainBond {
@@ -40,37 +42,11 @@ export interface Chain {
   branches: number[];
 }
 
-/** Chain-length stems as the textbook's names spell them. */
-export const CHAIN_STEMS: Record<number, string> = {
-  1: 'met',
-  2: 'et',
-  3: 'próp',
-  4: 'bút',
-  5: 'pent',
-  6: 'hex',
-  7: 'hept',
-  8: 'okt',
-  9: 'nón',
-  10: 'dek',
-};
-
 /** Endings for the bond type, as in the textbook (`-an`, `-en`, `-ýn`). */
 export const BOND_ENDINGS: Record<BondType, string> = {
   single: 'an',
   double: 'en',
   triple: 'ýn',
-};
-
-/** Multiplier prefixes for more than one branch of a kind (`2,3-dímetýl…`). */
-export const BRANCH_MULTIPLIERS: Record<number, string> = {
-  1: '',
-  2: 'dí',
-  3: 'trí',
-  4: 'tetra',
-  5: 'penta',
-  6: 'hexa',
-  7: 'hepta',
-  8: 'okta',
 };
 
 /**
@@ -242,6 +218,3 @@ export function isSameUnbranchedChain(
   const mirrored = target.bonds.map((b) => ({ ...b, position: target.carbons - b.position }));
   return sameBondsAsDrawn(built.bonds, target.bonds) || sameBondsAsDrawn(built.bonds, mirrored);
 }
-
-/** A name that opens a sentence takes a capital, as elsewhere in the game. */
-export const capitalised = (name: string): string => `${name[0].toUpperCase()}${name.slice(1)}`;

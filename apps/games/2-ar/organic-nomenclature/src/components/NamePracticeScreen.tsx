@@ -9,7 +9,16 @@ import {
   SectionBar,
 } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import { readFamilies } from '@shared/engine/families';
+import {
+  nameMolecule,
+  nitrogenGroupsOf,
+  numberingsOf,
+  partsWith,
+  type Parent,
+} from '@shared/engine/iupac';
 import type { Molecule } from '@shared/engine/molecule';
+import { capitalised } from '@shared/engine/organicStems';
 import {
   focusTarget,
   revealSpan,
@@ -22,14 +31,6 @@ import {
 } from '@shared/utils';
 
 import type { Practice } from '../data/naming-practice';
-import { readFamilies } from '../utils/families';
-import {
-  nameMolecule,
-  nitrogenGroupsOf,
-  numberingsOf,
-  partsWith,
-  type Parent,
-} from '../utils/iupac';
 import {
   bondCount,
   bondWords,
@@ -60,7 +61,6 @@ import {
   type Slot,
   type SlotKind,
 } from '../utils/nameSlots';
-import { capitalised } from '../utils/naming';
 import { OPENINGS, type Opening } from './NamingOpenings';
 import { WholeNames } from './WholeNames';
 
@@ -80,7 +80,7 @@ import { WholeNames } from './WholeNames';
  *
  * The first two steps have `Reyna aftur` and no `Næsta`. The name has the two tries every
  * practice has. Every name, chip, hint and explanation is worked out from the structure
- * (`utils/iupac.ts`, `utils/nameSlots.ts`): this file holds no name of a molecule.
+ * (`@shared/engine/iupac.ts`, `utils/nameSlots.ts`): this file holds no name of a molecule.
  *
  * An item counts when the chain or ring was right within two tries, the numbering on the
  * first try (within two on a ring, where there are more than two ways to number), and the

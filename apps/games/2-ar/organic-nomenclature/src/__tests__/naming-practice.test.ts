@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { readFamilies } from '@shared/engine/families';
+import { bookletNumberingAgrees, nameMolecule, unsaturation } from '@shared/engine/iupac';
 import { neighbours, type Molecule } from '@shared/engine/molecule';
 import { BOND, closestPair, layoutMolecule } from '@shared/engine/moleculeLayout';
 
@@ -15,8 +17,6 @@ import {
   RINGS_PRACTICE,
   type Practice,
 } from '../data/naming-practice';
-import { readFamilies } from '../utils/families';
-import { bookletNumberingAgrees, nameMolecule, unsaturation } from '../utils/iupac';
 import { trayFor } from '../utils/nameSlots';
 
 /**

@@ -17,7 +17,7 @@ import {
 /**
  * Frá nafni til byggingar: a name is given and the molecule is put together, as the naming
  * booklet of EFNA3LÍ05 asks after every chapter. A file of structures and of sentences: the
- * names are the naming engine's (`utils/iupac.ts`), and so is what a wrong structure is called.
+ * names are the naming engine's (`@shared/engine/iupac.ts`), and so is what a wrong structure is called.
  */
 
 export const STRUCTURE_TITLE = 'Frá nafni til byggingar';

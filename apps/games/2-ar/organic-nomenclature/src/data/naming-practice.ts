@@ -6,7 +6,7 @@ import { parseSmiles, type Molecule } from '@shared/engine/molecule';
  *
  * A molecule is written here as its structure and nothing else. Its name, the chain or
  * ring the name is built on, the numbering and every hint are worked out from that by
- * `utils/iupac.ts` and `utils/nameSlots.ts`, so a name can never disagree with its drawing.
+ * `@shared/engine/iupac.ts` and `utils/nameSlots.ts`, so a name can never disagree with its drawing.
  * `naming-practice.test.ts` holds each one to a name written out by hand, to a drawing a
  * phone can show and a finger can press, and to the booklet's own numbering rule.
  *
