@@ -18,8 +18,7 @@ export function OrderPick({
   return (
     <div>
       <p id={`${item.id}-hvernig`} className="mb-2 text-sm text-warm-700">
-        Ýttu fyrst á það sem er <strong>{item.first}</strong> og síðast á það sem er{' '}
-        <strong>{item.last}</strong>.
+        Ýttu fyrst á <strong>{item.first}</strong> og síðast á <strong>{item.last}</strong>.
       </p>
       <div role="group" aria-labelledby={`${item.id}-hvernig`} className="grid grid-cols-4 gap-2">
         {item.things.map((thing) => {

@@ -7,10 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HledslaScreen } from '../components/HledslaScreen';
 import type { SectionProps } from '../components/ItemPractice';
 import { LinuritScreen } from '../components/LinuritScreen';
+import { OrkaScreen } from '../components/OrkaScreen';
+import { OxidScreen } from '../components/OxidScreen';
 import { SlaterScreen } from '../components/SlaterScreen';
 import { StaerdScreen } from '../components/StaerdScreen';
 import { HLEDSLA_ITEMS } from '../data/hledsla';
 import { EXPLAIN, LINURIT_ITEMS } from '../data/linurit';
+import { ORKA_ITEMS } from '../data/orka';
+import { OXID_ITEMS } from '../data/oxid';
 import { SLATER_ITEMS } from '../data/slater';
 import { STAERD_ITEMS } from '../data/staerd';
 import type { Item } from '../items';
@@ -40,6 +44,8 @@ const SECTIONS: {
   { name: 'Regla Slaters', Section: SlaterScreen, items: SLATER_ITEMS, taught: true },
   { name: 'Línurit', Section: LinuritScreen, items: LINURIT_ITEMS, taught: false },
   { name: 'Stærð', Section: StaerdScreen, items: STAERD_ITEMS, taught: true },
+  { name: 'Jónunarorka', Section: OrkaScreen, items: ORKA_ITEMS, taught: true },
+  { name: 'Oxíð', Section: OxidScreen, items: OXID_ITEMS, taught: true },
 ];
 
 function open({ Section, taught }: (typeof SECTIONS)[number]) {

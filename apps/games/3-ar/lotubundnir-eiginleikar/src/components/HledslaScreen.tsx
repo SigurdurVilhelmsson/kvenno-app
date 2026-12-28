@@ -15,8 +15,8 @@ const PICTURES: Pictures = {
     <AtomRow
       label={
         out
-          ? 'Berýllíumatóm er breiðara en súrefnisatóm.'
-          : 'Berýllíumatóm, og súrefnisatóm sem spurt er um.'
+          ? 'Beryllíumatóm er breiðara en súrefnisatóm.'
+          : 'Beryllíumatóm, og súrefnisatóm sem spurt er um.'
       }
       balls={[
         { name: 'Be', pm: COVALENT.Be, color: ATOM_COLOR.metal },

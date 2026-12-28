@@ -1,7 +1,8 @@
 import { formatDecimal } from '@shared/utils';
 
 import { atom, ion, simpleCount, speciesText } from '../engine/kjarnhledsla';
-import type { Item, OrderItem } from '../items';
+import type { Item } from '../items';
+import { orderItem } from './order';
 import { COVALENT } from './radii';
 
 /**
@@ -36,37 +37,7 @@ export const ICL_MEASURED = 232;
 
 const pm = (value: number) => `{${formatDecimal(value)} pm}`;
 
-/** The first two neighbours that stand the wrong way round. */
-export function firstSwap(picked: readonly string[], order: readonly string[]): [string, string] {
-  for (let i = 0; i + 1 < picked.length; i++) {
-    if (order.indexOf(picked[i]) > order.indexOf(picked[i + 1])) return [picked[i], picked[i + 1]];
-  }
-  return [picked[0], picked[1]];
-}
-
-const reversed = (picked: readonly string[], order: readonly string[]) =>
-  picked.every((thing, i) => thing === order[order.length - 1 - i]);
-
-function orderItem(
-  item: Omit<OrderItem, 'kind' | 'first' | 'last' | 'slip'> & {
-    /** What to compare the two by. */
-    compare: string;
-  }
-): OrderItem {
-  const { compare, ...rest } = item;
-  return {
-    ...rest,
-    kind: 'order',
-    first: 'minnst',
-    last: 'stærst',
-    slip: (picked) => {
-      if (reversed(picked, item.order))
-        return `Röðin er öfug: það minnsta á að vera fyrst. ${compare}`;
-      const [a, b] = firstSwap(picked, item.order);
-      return `Berðu saman ${a} og ${b}. ${compare}`;
-    },
-  };
-}
+const SIZE_ENDS = { first: 'það minnsta', last: 'það stærsta' } as const;
 
 const ATOMS = ['K', 'Cl', 'Na', 'P'] as const;
 const ATOM_ORDER = [...ATOMS].sort((a, b) => COVALENT[a] - COVALENT[b]);
@@ -115,6 +86,7 @@ export const STAERD_ITEMS: readonly Item[] = [
     worked: `{${BOOK_RADIUS.I} + ${BOOK_RADIUS.Cl} = ${BOOK_RADIUS.I + BOOK_RADIUS.Cl} pm}. Mæld lengd er ${pm(ICL_MEASURED)}.`,
   },
   orderItem({
+    ...SIZE_ENDS,
     id: 'atom-rod',
     prompt: 'Raðaðu atómunum eftir stærð.',
     hint: 'Teldu hvolfin fyrst. Séu þau jafnmörg ræður virka kjarnhleðslan.',
@@ -192,6 +164,7 @@ export const STAERD_ITEMS: readonly Item[] = [
     worked: `F⁻: {9 − 2 = 7}. Na⁺: {11 − 2 = 9}. Na⁺ togar fastar í jafnmargar rafeindir og er minni, ${pm(ION_RADIUS['Na⁺'])} á móti ${pm(ION_RADIUS['F⁻'])}.`,
   },
   orderItem({
+    ...SIZE_ENDS,
     id: 'samrafeinda',
     prompt: 'Raðaðu jónunum eftir stærð.',
     given: 'Þær eru samrafeinda: hver þeirra hefur 18 rafeindir.',
@@ -202,6 +175,7 @@ export const STAERD_ITEMS: readonly Item[] = [
     worked: `Því fleiri róteindir, því minni jón. Radíusarnir eru {Ca²⁺ ${ION_RADIUS['Ca²⁺']}}, {K⁺ ${ION_RADIUS['K⁺']}}, {Cl⁻ ${ION_RADIUS['Cl⁻']}} og {S²⁻ ${ION_RADIUS['S²⁻']} pm}.`,
   }),
   orderItem({
+    ...SIZE_ENDS,
     id: 'eigid-atom',
     prompt: 'Raðaðu atómunum og jónum þeirra eftir stærð.',
     hint: 'Berðu hverja jón fyrst saman við sitt eigið atóm, og svo atómin tvö hvort við annað.',

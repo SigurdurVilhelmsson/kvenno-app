@@ -17,25 +17,34 @@ import { HledslaScreen } from './components/HledslaScreen';
 import type { SectionProps } from './components/ItemPractice';
 import { KannaScreen } from './components/KannaScreen';
 import { LinuritScreen } from './components/LinuritScreen';
+import { LjosScreen } from './components/LjosScreen';
+import { OrkaScreen } from './components/OrkaScreen';
+import { OthekktScreen } from './components/OthekktScreen';
+import { OxidScreen } from './components/OxidScreen';
 import { SlaterScreen } from './components/SlaterScreen';
 import { StaerdScreen } from './components/StaerdScreen';
 import { HLEDSLA_TITLE } from './data/hledsla';
 import { KANNA_TITLE } from './data/kanna';
 import { LINURIT_TITLE } from './data/linurit';
+import { LJOS_TITLE } from './data/ljos';
+import { ORKA_TITLE } from './data/orka';
+import { OTHEKKT_TITLE } from './data/othekkt';
+import { OXID_TITLE } from './data/oxid';
 import { SLATER_TITLE } from './data/slater';
 import { STAERD_TITLE } from './data/staerd';
 
-type Counted = 'hledsla' | 'slater' | 'linurit' | 'staerd';
-type Screen = 'menu' | 'kanna' | Counted;
+type Counted = 'hledsla' | 'slater' | 'linurit' | 'staerd' | 'orka' | 'oxid' | 'othekkt';
+type Screen = 'menu' | 'kanna' | 'ljos' | Counted;
 
-/** What the game remembers: the opening, and the best run of each counted section. */
+/** What the game remembers: the two uncounted screens, and the best run of each counted section. */
 export interface Progress {
   kanna: boolean;
+  ljos: boolean;
   results: Partial<Record<Counted, { correct: number; total: number }>>;
 }
 
 export const PROGRESS_KEY = 'lotubundnir-eiginleikar-progress';
-const DEFAULT_PROGRESS: Progress = { kanna: false, results: {} };
+const DEFAULT_PROGRESS: Progress = { kanna: false, ljos: false, results: {} };
 
 /** The counted sections in the order they build on each other. */
 const SECTIONS: readonly {
@@ -78,6 +87,32 @@ const SECTIONS: readonly {
     description: 'Lengd tengja, og hvers vegna katjónir minnka en anjónir stækka.',
     Section: StaerdScreen,
   },
+  {
+    id: 'orka',
+    tone: 1,
+    icon: '⚡',
+    title: ORKA_TITLE,
+    description:
+      'Hvað kostar að taka rafeind af atómi, og hvenær losnar orka þegar rafeind bætist við?',
+    Section: OrkaScreen,
+  },
+  {
+    id: 'oxid',
+    tone: 2,
+    icon: '🪨',
+    title: OXID_TITLE,
+    description: 'Hvers vegna eru oxíð málma basísk en oxíð málmleysingja súr?',
+    Section: OxidScreen,
+  },
+  {
+    id: 'othekkt',
+    tone: 'aefing',
+    icon: '🕵️',
+    title: OTHEKKT_TITLE,
+    description:
+      'Finndu frumefnin í lotukerfinu eftir því sem sagt er um rafeindir þeirra, jónir og oxíð.',
+    Section: OthekktScreen,
+  },
 ];
 
 function App() {
@@ -86,10 +121,12 @@ function App() {
     PROGRESS_KEY,
     DEFAULT_PROGRESS
   );
-  const { kanna, results } = progress;
+  const { kanna, ljos, results } = progress;
 
   // Back on the menu a phone reveals the first card not yet done, and focus goes to it.
-  const nextCard = kanna ? SECTIONS.find(({ id }) => !results[id])?.id : 'kanna';
+  const nextCard = kanna
+    ? (SECTIONS.find(({ id }) => !results[id])?.id ?? (ljos ? null : 'ljos'))
+    : 'kanna';
   useScreenTop(screen, {
     anyWidth: true,
     target: () =>
@@ -120,6 +157,8 @@ function App() {
               });
             }}
           />
+        ) : screen === 'ljos' ? (
+          <LjosScreen onBack={toMenu} onComplete={() => updateProgress({ ljos: true })} />
         ) : (
           <KannaScreen onBack={toMenu} onComplete={() => updateProgress({ kanna: true })} />
         )}
@@ -163,6 +202,14 @@ function App() {
                 result={results[id] ? resultLabel(results[id].correct, results[id].total) : null}
               />
             ))}
+            <MenuCard
+              tone="kanna"
+              data-level-card="ljos"
+              onClick={() => setScreen('ljos')}
+              title={LJOS_TITLE}
+              description="Hvað verður um orkuna þegar rafeind fellur niður á lægra orkustig?"
+              result={ljos ? resultLabel() : null}
+            />
           </div>
 
           <div className="mt-6 rounded-xl bg-warm-50 p-4 phone:mt-4">
@@ -199,7 +246,7 @@ function App() {
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/3-ar/games/" />
 
-          {(done > 0 || kanna) && (
+          {(done > 0 || kanna || ljos) && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
               {done} af {SECTIONS.length} hlutum lokið
             </MenuProgress>

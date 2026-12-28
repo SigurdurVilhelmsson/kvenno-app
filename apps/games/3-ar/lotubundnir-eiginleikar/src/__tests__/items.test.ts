@@ -4,6 +4,8 @@ import { formatDecimal } from '@shared/utils';
 
 import { HLEDSLA_ITEMS } from '../data/hledsla';
 import { LINE_VALUE, LINURIT_ITEMS, plotRight } from '../data/linurit';
+import { ORKA_ITEMS } from '../data/orka';
+import { OXID_ITEMS } from '../data/oxid';
 import { SLATER_ITEMS } from '../data/slater';
 import { STAERD_ITEMS } from '../data/staerd';
 import { numbersRight, orderRight, type Item, type NumberItem, type OrderItem } from '../items';
@@ -13,6 +15,8 @@ const SECTIONS: Record<string, readonly Item[]> = {
   slater: SLATER_ITEMS,
   linurit: LINURIT_ITEMS,
   staerd: STAERD_ITEMS,
+  orka: ORKA_ITEMS,
+  oxid: OXID_ITEMS,
 };
 const ALL = Object.values(SECTIONS).flat();
 

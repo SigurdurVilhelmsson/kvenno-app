@@ -102,7 +102,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   {
     id: 'be-o',
     kind: 'choice',
-    prompt: 'Hvort er minna, berýllíumatóm eða súrefnisatóm?',
+    prompt: 'Hvort er minna, beryllíumatóm eða súrefnisatóm?',
     given: 'Virk kjarnhleðsla er {+2} í Be og {+6} í O.',
     options: [
       {

@@ -51,7 +51,7 @@ export interface NumberItem extends ItemBase {
 
 export interface OrderItem extends ItemBase {
   kind: 'order';
-  /** What the first and the last place are: `minnst`, `stærst`. */
+  /** What stands first and last, after `Ýttu fyrst á` and `síðast á`: `það minnsta`. */
   first: string;
   last: string;
   /** In the order they are listed on screen. */
