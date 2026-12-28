@@ -7,7 +7,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 import { advance, button, formulaOf, poolButtons, setOrder, startLevel2 } from './playthrough';
 
 /**
- * Stig 2 asks the student to rank compounds, picking them from a pool. The pool listed them in
+ * Part 2 asks the student to rank compounds, picking them from a pool. The pool listed them in
  * data order, and on problems 4, 5, 8, 9 and 10 the data order IS the answer, so tapping the
  * pool top to bottom was correct on half the level without reading anything. The table beside
  * the slots listed them in the same order and leaked the same way.
@@ -25,7 +25,7 @@ const RUNS = 12;
 // Næsta ignores a press within 400 ms of appearing; these tests press it at once.
 clockPastNextGuard();
 
-describe('Stig 2 pool order', () => {
+describe('Part 2 pool order', () => {
   it('offers each problem in varying order and grades the ranking, not the position', () => {
     const ordersSeen = problems.map(() => new Set<string>());
 

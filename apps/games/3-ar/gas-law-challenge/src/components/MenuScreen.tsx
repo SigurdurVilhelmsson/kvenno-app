@@ -9,7 +9,7 @@ import {
   Unbroken,
 } from '@shared/components';
 
-import { LEVELS, type Level } from '../data';
+import { LEVELS, levelTitle, type Level } from '../data';
 import { BLODRUBEKKUR_TITLE } from '../data/blodrubekkur';
 import { MAGNESIUMBEKKUR_TITLE } from '../data/magnesiumbekkur';
 import { GAS_LAW_INFO, GameMode, GasLawProgress } from '../types';
@@ -41,7 +41,7 @@ function roundLabel(progress: GasLawProgress, level: Level): string | null {
 
 /**
  * Gaslögmál's menu, in the standard's order: Kanna, where the laws are found, Nærmynd, the
- * three levels as cards that start a practice round, Gasblöndur, the two class labs in the
+ * three levels as cards that start a practice round, Gasblöndur (part 4), the two class labs in the
  * order the class does them (Magnesíumtilraunin, Tilraun 1, and Blöðrutilraunin, Tilraun 3;
  * 2026-12-24), then Keppnishamur, the progress line and the teaching box, which stood before
  * the cards until 2026-12-25 and so gave Kanna's laws away. A level used to be chosen first and
@@ -58,11 +58,11 @@ export function MenuScreen({
   onBlodrubekkur,
   rootRef,
 }: MenuScreenProps) {
-  const levelsDone = ([1, 2, 3] as const).filter((level) => progress.practice?.[level]).length;
+  const partsDone =
+    LEVELS.filter(({ level }) => progress.practice?.[level]).length + (progress.blondur ? 1 : 0);
   const hasProgress =
-    levelsDone > 0 ||
+    partsDone > 0 ||
     progress.kanna === true ||
-    progress.blondur !== undefined ||
     progress.magnesiumbekkur !== undefined ||
     progress.blodrubekkur !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0 ||
@@ -79,7 +79,7 @@ export function MenuScreen({
             </p>
 
             <div className="space-y-4 phone:space-y-3">
-              {/* Kanna and Nærmynd: the Explore phase, before any level. Nothing is graded. */}
+              {/* Kanna and Nærmynd: the Explore phase, before any part. Nothing is graded. */}
               <MenuCard
                 tone="kanna"
                 title="Kanna"
@@ -97,11 +97,14 @@ export function MenuScreen({
                 data-menu-card="naermynd"
                 onClick={onNaermynd}
               />
-              {LEVELS.map(({ level, ...card }) => (
+              {LEVELS.map(({ level, icon, subtitle, description }) => (
                 <MenuCard
                   key={level}
                   tone={level}
-                  {...card}
+                  icon={icon}
+                  title={levelTitle(level)}
+                  subtitle={subtitle}
+                  description={description}
                   result={roundLabel(progress, level)}
                   data-level-card={level}
                   onClick={() => onStart('practice', level)}
@@ -110,7 +113,7 @@ export function MenuScreen({
               <MenuCard
                 tone={4}
                 icon="🫧"
-                title="Gasblöndur og efnahvörf"
+                title="4. Gasblöndur og efnahvörf"
                 subtitle="Lögmál Daltons og rúmmál lofttegunda í efnahvörfum"
                 description="Mólbrot, gas safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
                 result={
@@ -160,19 +163,19 @@ export function MenuScreen({
               <p className="text-sm text-warm-600 mt-1">
                 90 sekúndur á spurningu og aukastig fyrir hraða. Vísbendingar kosta ekkert.
               </p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {([1, 2, 3] as const).map((level) => {
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {LEVELS.map(({ level, name }) => {
                   const best = progress.challengeBest?.[level];
                   return (
                     <button
                       key={level}
                       type="button"
                       data-challenge-start={level}
-                      aria-label={`Byrja keppni: Stig ${level}`}
+                      aria-label={`Byrja keppni: ${name}`}
                       onClick={() => onStart('challenge', level)}
                       className="rounded-lg bg-kvenno-orange px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600"
                     >
-                      Stig {level}
+                      {name}
                       {best !== undefined && (
                         <span className="block text-xs font-normal">Met: {best} stig</span>
                       )}
@@ -187,10 +190,10 @@ export function MenuScreen({
               )}
             </section>
 
-            {/* Progress: which levels are done, and the way to start over. */}
+            {/* Progress: which parts are done, and the way to start over. */}
             {hasProgress && (
               <MenuProgress onReset={resetProgress} className="mt-6">
-                {levelsDone} af 3 stigum lokið
+                {partsDone} af 4 hlutum lokið
               </MenuProgress>
             )}
 

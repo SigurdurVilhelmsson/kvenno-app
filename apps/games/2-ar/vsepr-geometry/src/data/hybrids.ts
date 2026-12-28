@@ -1,5 +1,5 @@
 /**
- * Svigrúmablöndun, as Stig 3 teaches it (Efnafræði 2e, kafli 8, m68745): the orbitals of one
+ * Svigrúmablöndun, as part 3 teaches it (Efnafræði 2e, kafli 8, m68745): the orbitals of one
  * atom blend into as many blendingssvigrúm, one for each region of electron density, and the
  * name says which ones were blended.
  */
@@ -38,7 +38,7 @@ export function hybridOf(regions: number): Hybrid {
   return found;
 }
 
-/** The arrangement's name, the same word Stig 2 uses for rafeindalögun. */
+/** The arrangement's name, the same word part 2 uses for rafeindalögun. */
 export const arrangementOf = (hybrid: Hybrid) => ELECTRON_GEOMETRY_NAME[hybrid.regions];
 
 /** `1 s-svigrúm og 2 p-svigrúm`: what is blended, in words. */

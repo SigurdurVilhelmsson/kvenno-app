@@ -53,7 +53,7 @@ export function solveBuffer(problem: BufferProblem): HendersonHasselbalchResult 
   };
 }
 
-/** A Stig 3 recipe: how much of each stock solution to draw, and how much water. */
+/** A part 3 recipe: how much of each stock solution to draw, and how much water. */
 export interface StockRecipeSpec {
   /** Final volume of the buffer, mL. */
   targetVolume: number;
@@ -79,17 +79,17 @@ export interface StockRecipe {
 }
 
 /**
- * Derive a Stig 3 recipe: the Stig 2 split into acid and base moles, then
+ * Derive a part 3 recipe: the part 2 split into acid and base moles, then
  * V = n / C for each stock solution.
  *
- * **Why this exists.** Until 2026-09-23 Stig 3 derived its ratio and moles at
+ * **Why this exists.** Until 2026-09-23 part 3 derived its ratio and moles at
  * runtime but graded the volumes against `correctAcidVolume` and
  * `correctBaseVolume` typed into `data/level3-puzzles.ts`, and printed them in
  * the worked solution beside the derived moles. The ammonium puzzle's volumes
  * had been worked from pKa 9,25 and never redone for Appendix D's 9,26, so its
  * explanation read `0,0146 mol / 2 M = 7,1 mL` — a division that gives 7,3 —
  * and a student who entered 7,6 mL, 4 % from the true 7,3, was marked wrong.
- * It is the same cure `solveBuffer` gave Stig 2.
+ * It is the same cure `solveBuffer` gave part 2.
  */
 export function solveStockRecipe(problem: BufferProblem, spec: StockRecipeSpec): StockRecipe {
   const volumeL = spec.targetVolume / 1000;

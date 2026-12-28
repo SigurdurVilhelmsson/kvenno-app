@@ -6,11 +6,11 @@ import { fileURLToPath } from 'node:url';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { stubBrowser } from './play';
 import App from '../App';
+import { stubBrowser } from './play';
 
 /**
- * Under the Stig 3 card the menu links to the titration set of the first-year
+ * Under the part 3 card the menu links to the titration set of the first-year
  * game Einingakeðjan, where the same arithmetic is built as a chain of ratios.
  * That set has no card on any menu: this link is the way in. So the link is
  * held to that game's source, the address to the one it opens the set at and
@@ -28,7 +28,7 @@ const line = () => document.querySelector('[data-chain-practice]') as HTMLElemen
 const link = () => line().querySelector('a') as HTMLAnchorElement;
 
 describe("the menu's link to the titration chains", () => {
-  it('stands right under the Stig 3 card', () => {
+  it('stands right under the part 3 card', () => {
     render(<App />);
     const card = document.querySelector('[data-level-card="level3"]')!;
     expect(line()).not.toBeNull();

@@ -4,7 +4,7 @@ import { challenges } from '../data/level1';
 import { countSlip, totals } from '../utils/slips';
 
 /**
- * What Stig 1 says under `Rangt` on a first wrong try (`utils/slips.ts`).
+ * What part 1 says under `Rangt` on a first wrong try (`utils/slips.ts`).
  *
  * A first wrong try is told what is wrong with the answer given and keeps the right one
  * back for the second try (docs/game-ux-standard.md). The sentence is worked out from the

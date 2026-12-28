@@ -6,7 +6,7 @@ import { APPLY_PROBLEMS, PRACTICE_PROBLEMS, type ApplyProblem } from '../data/pr
 import { solveWeakAcid } from '../engine/ka';
 
 /**
- * Playing Æfa and Beita through their own controls, for the tests that need a
+ * Playing parts 2 and 3 through their own controls, for the tests that need a
  * screen some way in. Nothing here is a test; a file that uses it calls
  * `clockPastNextGuard()` first, since the buttons a check brings in ignore a
  * press within 400 ms.
@@ -45,7 +45,7 @@ export function onward() {
   fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
 }
 
-// ------------------------------------------------------------------ Æfa
+// ------------------------------------------------------------------ part 2
 
 export type PracticeProblem = (typeof PRACTICE_PROBLEMS)[number];
 
@@ -67,7 +67,7 @@ export function checkPH(value: string) {
 /** How a step is played: right at once, right on the second try, or wrong twice. */
 export type Play = 'right' | 'second' | 'twice';
 
-/** One Æfa problem, up to its last verdict. */
+/** One part 2 problem, up to its last verdict. */
 export function playPractice(p: PracticeProblem, x: Play = 'right', ph: Play = 'right') {
   if (x !== 'right') {
     checkX(WRONG);
@@ -81,7 +81,7 @@ export function playPractice(p: PracticeProblem, x: Play = 'right', ph: Play = '
   checkPH(ph === 'twice' ? WRONG : phOf(p));
 }
 
-/** Æfa, with every problem before `index` played right. */
+/** Part 2, with every problem before `index` played right. */
 export function openPractice(
   index = 0,
   onResult: (correct: number, total: number) => void = () => {},
@@ -95,9 +95,9 @@ export function openPractice(
   return PRACTICE_PROBLEMS[index];
 }
 
-// ---------------------------------------------------------------- Beita
+// ---------------------------------------------------------------- part 3
 
-/** A Beita answer typed to more figures than any tolerance asks for. */
+/** A part 3 answer typed to more figures than any tolerance asks for. */
 export const applyAnswer = (p: ApplyProblem) =>
   p.kind === 'ka' || p.kind === 'kb' ? typed(p.answer, 4) : p.answer.toFixed(4).replace('.', ',');
 
@@ -106,7 +106,7 @@ export function checkApply(value: string) {
   press('Athuga');
 }
 
-/** One Beita problem, up to its last verdict. */
+/** One part 3 problem, up to its last verdict. */
 export function playApply(p: ApplyProblem, how: Play = 'right') {
   if (how !== 'right') {
     checkApply(WRONG);
@@ -115,7 +115,7 @@ export function playApply(p: ApplyProblem, how: Play = 'right') {
   checkApply(how === 'twice' ? WRONG : applyAnswer(p));
 }
 
-/** Beita, with every problem before `index` played right. */
+/** Part 3, with every problem before `index` played right. */
 export function openApply(
   index = 0,
   onResult: (correct: number, total: number) => void = () => {},

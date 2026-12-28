@@ -17,15 +17,15 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { EnergyLadder } from './EnergyLadder';
-import { SubshellBoxes } from './SvigrumViews';
 import { configPuzzles, normalizeConfig } from '../data/electron-configs';
 import type { Occupancy } from '../engine/svigrum';
 import { hundFilling, rafeindir, readSubshells } from '../utils/electrons';
 import { configSlip, unreadableConfig } from '../utils/slips';
+import { EnergyLadder } from './EnergyLadder';
+import { SubshellBoxes } from './SvigrumViews';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL2_TITLE = 'Stig 2: Rafeindasmíð';
+export const LEVEL2_TITLE = '2. Rafeindaskipan';
 
 interface Level2Props {
   /** Called once, when the result opens, with the run's count. */

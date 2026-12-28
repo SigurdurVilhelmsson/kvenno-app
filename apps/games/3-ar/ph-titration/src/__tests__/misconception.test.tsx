@@ -2,6 +2,7 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 import {
   answer1,
   onward,
@@ -12,10 +13,9 @@ import {
   stubBrowser,
   type Play,
 } from './play';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
 
 /**
- * Stig 1's feedback carries a misconception note (`Algeng villa:`), the one line
+ * Part 1's feedback carries a misconception note (`Algeng villa:`), the one line
  * a student who reads nothing else still sees, so it has to name a mistake the
  * question can actually diagnose — or be left out.
  *
@@ -54,7 +54,7 @@ function shownNote(): string | null {
   return label?.parentElement?.textContent ?? null;
 }
 
-/** Plays Stig 1 through and collects the note under each question's last verdict. */
+/** Plays part 1 through and collects the note under each question's last verdict. */
 function playLevel1(how: Play): Map<number, string | null> {
   openLevel1();
   const notes = new Map<number, string | null>();
@@ -66,7 +66,7 @@ function playLevel1(how: Play): Map<number, string | null> {
   return notes;
 }
 
-describe('Stig 1 misconception note', () => {
+describe('Part 1 misconception note', () => {
   it('belongs to every wrong option, except on questions 3 and 4, and to no right one', () => {
     for (const challenge of LEVEL1_CHALLENGES) {
       for (const option of challenge.options!) {

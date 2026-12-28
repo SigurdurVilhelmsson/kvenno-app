@@ -55,7 +55,7 @@ describe('a level in Æfingahamur', () => {
 
   function wrongFirstTry() {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     fireEvent.change(field(), { target: { value: '99999' } });
     press('Athuga');

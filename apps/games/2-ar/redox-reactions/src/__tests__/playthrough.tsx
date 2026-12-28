@@ -178,7 +178,7 @@ export const openEveryHint = (section: Section) => {
   while (hintButton(section)) openHint(section);
 };
 
-// --- Stig 1: ten oxidation numbers, typed ---
+// --- part 1: ten oxidation numbers, typed ---
 
 export const startLevel1 = (): Section =>
   start(
@@ -206,21 +206,21 @@ export function playLevel1(picks: Picks, options?: Options): Playthrough {
   );
 }
 
-// --- Stig 2: four two-option questions about each of eight reactions ---
+// --- part 2: four two-option questions about each of eight reactions ---
 
 export const LEVEL2_TOTAL = reactions.length * questionTypes.length;
 
 export const startLevel2 = (): Section =>
   start((onComplete, onBack) => <Level2 onComplete={onComplete} onBack={onBack} />, ['Byrja']);
 
-/** The right answer to Stig 2's item `index`. */
+/** The right answer to part 2's item `index`. */
 export const level2Answer = (index: number) =>
   answerTo(
     reactions[Math.floor(index / questionTypes.length)],
     questionTypes[index % questionTypes.length].type
   );
 
-/** Picks the right option of Stig 2's item `index`, or the other one. */
+/** Picks the right option of part 2's item `index`, or the other one. */
 export function pickLevel2(container: HTMLElement, index: number, right: boolean) {
   const answer = level2Answer(index);
   fireEvent.click(radios(container).find((option) => (option.textContent === answer) === right)!);
@@ -237,7 +237,7 @@ export function playLevel2(picks: Picks, options?: Options): Playthrough {
   );
 }
 
-// --- Stig 3: four steps for each of six equations ---
+// --- part 3: four steps for each of six equations ---
 
 export const LEVEL3_TOTAL = balancing.length * STEPS.length;
 
@@ -251,7 +251,7 @@ const setField = (field: HTMLElement, value: string | number) =>
   fireEvent.change(field, { target: { value: String(value) } });
 
 /**
- * Answers Stig 3's item `index`, right or wrong. A wrong identify swaps the two species; a
+ * Answers part 3's item `index`, right or wrong. A wrong identify swaps the two species; a
  * wrong count is one too many. `identify` writes a species the way the student would.
  */
 export function answerLevel3(ui: Ui, index: number, right: boolean, identify = elementSymbol) {

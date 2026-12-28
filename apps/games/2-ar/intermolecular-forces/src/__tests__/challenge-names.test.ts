@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { challenges } from '../components/Level3';
 
 /**
- * Stig 3, challenges 6 and 7 (decision 73, Siggi's ruling 2026-10-23).
+ * Part 3, challenges 6 and 7 (decision 73, Siggi's ruling 2026-10-23).
  *
  * Challenge 6 was titled `Edik vs. edikaldehýð`: `edik` is vinegar, not the acid, `vs.` is English,
  * and `edikaldehýð` is in neither the textbook (which says `asetaldehýð`) nor the glossary.
@@ -11,7 +11,7 @@ import { challenges } from '../components/Level3';
  */
 const text = (id: number) => JSON.stringify(challenges.find((c) => c.id === id));
 
-describe('Stig 3 challenge names', () => {
+describe('Part 3 challenge names', () => {
   it('challenge 6 is "Ediksýra eða asetaldehýð"', () => {
     expect(challenges.find((c) => c.id === 6)!.title).toBe('Ediksýra eða asetaldehýð');
     expect(text(6)).not.toMatch(/edikaldehýð|Edik vs/i);

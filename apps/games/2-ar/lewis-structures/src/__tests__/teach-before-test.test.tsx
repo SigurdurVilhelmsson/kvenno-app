@@ -2,26 +2,26 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { check, field, mount, radios, typeCount } from './playthrough';
 import { chargeLines } from '../components/FormalChargeExample';
 import { challenges as level1 } from '../data/level1';
 import { challenges as level2 } from '../data/level2';
 import { challenges as level3 } from '../data/level3';
+import { clockPastNextGuard } from './next-guard-clock';
+import { check, field, mount, radios, typeCount } from './playthrough';
 
 /**
- * Teach before test (docs/REVIEW-QUEUE.md C6, 2026-10-01). Stig 2 and Stig 3
+ * Teach before test (docs/REVIEW-QUEUE.md C6, 2026-10-01). Parts 2 and 3
  * opened on a question; the only worked example, Leiðsögn, was opt-in, offered
  * on molecule 1 alone, and walked through H₂O — the molecule the student then
  * drew. Each level now opens on a worked step about a molecule it never asks for,
- * and since 2026-12-22 Stig 1 opens on the teaching that used to stand on the menu.
+ * and since 2026-12-22 part 1 opens on the teaching that used to stand on the menu.
  * Each ends in `Byrja` (docs/game-ux-standard.md).
  */
 
 afterEach(cleanup);
 clockPastNextGuard();
 
-describe('Stig 1 opens on a teaching page', () => {
+describe('Part 1 opens on a teaching page', () => {
   it('that says what a Lewis structure is and how valence electrons are counted', () => {
     const { ui, container } = mount(1);
     // This stood on the menu, above the level cards, until 2026-12-22.
@@ -37,7 +37,7 @@ describe('Stig 1 opens on a teaching page', () => {
   });
 });
 
-describe('Stig 2 opens on a worked walkthrough', () => {
+describe('Part 2 opens on a worked walkthrough', () => {
   const molecules = level2.map((challenge) => challenge.molecule);
 
   it('of PCl₃, which it never asks the student to draw', () => {
@@ -79,7 +79,7 @@ describe('Stig 2 opens on a worked walkthrough', () => {
   });
 });
 
-describe('Stig 3 opens on a worked example', () => {
+describe('Part 3 opens on a worked example', () => {
   it('about CO₂ and SO₂, which it never asks about', () => {
     const { ui, container } = mount(3);
     expect(ui.getByRole('heading', { name: 'Dæmi á undan: koldíoxíð' })).toBeTruthy();

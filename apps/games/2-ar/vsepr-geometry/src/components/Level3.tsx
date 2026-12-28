@@ -22,8 +22,8 @@ import {
 } from '@shared/utils';
 
 import { arrangementOf, hybridOf, HYBRIDS } from '../data/hybrids';
+import { LEVEL3_CHALLENGES, POLARITY_EXAMPLES, TYPE_LABEL } from '../data/part3';
 import { RULE } from '../data/skautun';
-import { LEVEL3_CHALLENGES, POLARITY_EXAMPLES, TYPE_LABEL } from '../data/stig3';
 import { SummedMolecule } from './DipoleViews';
 import { HybridPicture } from './HybridPicture';
 import { OrbitalsPage } from './OrbitalsPage';
@@ -37,7 +37,7 @@ interface Level3Props {
   onBack: () => void;
 }
 
-export const LEVEL3_TITLE = 'Stig 3: Svigrúmablöndun og skautun';
+export const LEVEL3_TITLE = '3. Svigrúmablöndun og skautun';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';

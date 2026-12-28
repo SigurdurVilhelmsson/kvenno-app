@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 import {
   answerField,
   button,
@@ -15,7 +16,6 @@ import {
   type3,
   verdict,
 } from './play';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
 // The mobile pass changed how Level 2 is driven by touch: the hold-to-pour
 // button moved from mouse + touch handlers (with no touchcancel, so a hold the
@@ -34,7 +34,7 @@ afterEach(() => {
 const volume = () =>
   Number(document.querySelector('[data-burette-ml]')!.getAttribute('data-burette-ml'));
 
-/** Stig 2 with a litvísir in the flask, so the pour controls are out. */
+/** Part 2 with a litvísir in the flask, so the pour controls are out. */
 function openAtBurette() {
   openLevel2();
   chooseIndicator('phenolphthalein');

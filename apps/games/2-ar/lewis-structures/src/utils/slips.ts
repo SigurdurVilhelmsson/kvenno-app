@@ -1,5 +1,5 @@
 /**
- * What a verdict says under `Rangt` on a first wrong try in Stig 1, worked out from the
+ * What a verdict says under `Rangt` on a first wrong try in part 1, worked out from the
  * count given.
  *
  * A first wrong try says what is wrong with the answer and keeps the right one back

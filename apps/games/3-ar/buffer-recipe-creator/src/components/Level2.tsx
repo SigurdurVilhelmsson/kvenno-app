@@ -3,9 +3,6 @@ import { useState } from 'react';
 import { Powers, SectionBar, Unbroken } from '@shared/components';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
-import { BufferTest } from './BufferTest';
-import { IntroBox, LevelIntro } from './LevelIntro';
-import { ProblemCard, StepPractice, type StepItem, type StepPracticeProps } from './StepPractice';
 import { LEVEL2_PUZZLES, type Level2Puzzle } from '../data/level2-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer } from '../engine/buffer';
@@ -19,6 +16,9 @@ import {
   ratioSlip,
 } from '../engine/slips';
 import { printedMass, printedMoles } from '../engine/worked';
+import { BufferTest } from './BufferTest';
+import { IntroBox, LevelIntro } from './LevelIntro';
+import { ProblemCard, StepPractice, type StepItem, type StepPracticeProps } from './StepPractice';
 
 interface Level2Props {
   /** The stepped screen's own report: the count, as its result screen opens. */
@@ -26,14 +26,14 @@ interface Level2Props {
   onBack: () => void;
 }
 
-const TITLE = 'Stig 2: Útreikningar';
+const TITLE = '2. Henderson-Hasselbalch-jafnan';
 
 const fmt = formatDecimal;
 /** A signed difference the way the formulas print it: 0,20 or −0,20. */
 const signed = (n: number) => (n < 0 ? `−${fmt(-n, 2)}` : fmt(n, 2));
 
 /**
- * Stig 2: from a target pH to the grams to weigh out.
+ * Part 2: from a target pH to the grams to weigh out.
  *
  * Three steps per puzzle, each checked before the next opens
  * (`StepPractice`): which way the pH lies from pKa, the ratio
@@ -53,8 +53,8 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
         onStart={() => setIntro(false)}
       >
         <p className="text-warm-700">
-          Í stigi 1 fannst þú rétta blöndu með því að prófa. Hér reiknar þú hlutfallið og finnur svo
-          hve mörg <strong>grömm</strong> þarf að vigta af hvoru efni.
+          Í 1. hluta fannst þú rétta blöndu með því að prófa. Hér reiknar þú hlutfallið og finnur
+          svo hve mörg <strong>grömm</strong> þarf að vigta af hvoru efni.
         </p>
         <IntroBox heading="Hlutfallið: Henderson-Hasselbalch-jafnan">
           <p className="text-center font-mono text-warm-900">pH = pKa + log([Basi]/[Sýra])</p>
@@ -115,7 +115,7 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
 
 function buildItem(puzzle: Level2Puzzle): StepItem {
   const problem = BUFFER_PROBLEMS.find((p) => p.id === puzzle.problemId);
-  if (!problem) throw new Error(`Stig 2 puzzle ${puzzle.id} points at a missing problem`);
+  if (!problem) throw new Error(`Part 2 puzzle ${puzzle.id} points at a missing problem`);
   // Every correct answer on this screen is derived, never stored: see engine/buffer.ts.
   const solution = solveBuffer(problem);
 

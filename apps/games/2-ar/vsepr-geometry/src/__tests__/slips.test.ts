@@ -5,7 +5,7 @@ import { gradeBondAngle, parseAngles, SHAPE_ANGLES } from '../utils/bondAngles';
 import { angleSlip, countSlip, shapeSlip } from '../utils/slips';
 
 /**
- * What Stig 2 says under a first wrong try (docs/game-ux-standard.md: the first verdict says
+ * What part 2 says under a first wrong try (docs/game-ux-standard.md: the first verdict says
  * what is wrong and keeps the answer back). Every sentence must be true of the molecule and
  * of the answer given, and none may print the answer: these tests work each sentence's claim
  * out again from the data, for every molecule and a spread of wrong answers.

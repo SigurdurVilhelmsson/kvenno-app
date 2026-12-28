@@ -1,5 +1,5 @@
 /**
- * Stig 1: the six rules for oxidation numbers and the ten formulas a student works through.
+ * Part 1: the six rules for oxidation numbers and the ten formulas a student works through.
  *
  * Each formula lists its terms in the order it is written, so the sum a student is asked to
  * make can be printed back for any answer (`utils/slips.ts`), and `slips.test.ts`

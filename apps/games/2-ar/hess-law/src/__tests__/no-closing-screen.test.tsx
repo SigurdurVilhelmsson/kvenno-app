@@ -6,7 +6,7 @@ import App from '../App';
 
 /**
  * A game has a menu, section screens and a result, nothing else (`docs/game-ux-standard.md`).
- * Finishing Stig 3 used to open a closing screen that said "Þú hefur lokið öllum stigum!" and
+ * Finishing part 3 used to open a closing screen that said "Þú hefur lokið öllum stigum!" and
  * listed `Lokið` beside levels never played (found 2026-11-02); it then opened only when the
  * level just finished completed the set. Since the move to the shared design (2026-12-23) it
  * is gone: a level ends on its own result, which leads back to the menu, and the menu's cards
@@ -27,15 +27,15 @@ const FakeLevel = ({ onComplete, onBack }: LevelProps) => (
   </>
 );
 vi.mock('../components/Level1', () => ({
-  LEVEL1_TITLE: 'Stig 1: Skilningur',
+  LEVEL1_TITLE: '1. Formerki ΔH og reglurnar tvær',
   Level1: (props: LevelProps) => <FakeLevel {...props} />,
 }));
 vi.mock('../components/Level2', () => ({
-  LEVEL2_TITLE: 'Stig 2: Þrautir',
+  LEVEL2_TITLE: '2. Jöfnur lagðar saman',
   Level2: (props: LevelProps) => <FakeLevel {...props} />,
 }));
 vi.mock('../components/Level3', () => ({
-  LEVEL3_TITLE: 'Stig 3: Útreikningar',
+  LEVEL3_TITLE: '3. ΔH úr myndunarvermi',
   Level3: (props: LevelProps) => <FakeLevel {...props} />,
 }));
 
@@ -68,7 +68,7 @@ afterEach(cleanup);
 describe('finishing a level', () => {
   it('stays on the level, whose result is its last screen', async () => {
     const { container } = render(<App />);
-    await finishLevel(container, 'Stig 3: Útreikningar');
+    await finishLevel(container, '3. ΔH úr myndunarvermi');
     // Still the level: the result is the level's own, with its own way back.
     expect(container.textContent).toContain('Opna niðurstöðu');
     expect(container.textContent).not.toMatch(DONE_ALL);
@@ -80,18 +80,18 @@ describe('finishing a level', () => {
       JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: false })
     );
     const { container } = render(<App />);
-    await finishLevel(container, 'Stig 3: Útreikningar');
+    await finishLevel(container, '3. ΔH úr myndunarvermi');
     expect(container.textContent).not.toMatch(DONE_ALL);
 
     clickButton(container, 'Til baka í valmynd');
     await waitFor(() => expect(card(container, 3)).toContain('4 af 6 rétt'));
     expect(container.textContent).not.toMatch(DONE_ALL);
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
   });
 
   it('records the count as the result opens, before the way back is pressed', async () => {
     const { container } = render(<App />);
-    await finishLevel(container, 'Stig 1:');
+    await finishLevel(container, '1. Formerki ΔH og reglurnar tvær');
     await waitFor(() =>
       expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({
         level1Completed: true,
@@ -104,12 +104,12 @@ describe('finishing a level', () => {
   it('keeps the best run on the card', async () => {
     const { container } = render(<App />);
     fake.correct = 5;
-    await finishLevel(container, 'Stig 2:');
+    await finishLevel(container, '2. Jöfnur lagðar saman');
     clickButton(container, 'Til baka í valmynd');
     await waitFor(() => expect(card(container, 2)).toContain('5 af 6 rétt'));
 
     fake.correct = 2;
-    await finishLevel(container, 'Stig 2:');
+    await finishLevel(container, '2. Jöfnur lagðar saman');
     clickButton(container, 'Til baka í valmynd');
     await waitFor(() => expect(card(container, 2)).toContain('5 af 6 rétt'));
   });

@@ -281,7 +281,7 @@ describe('every Ka traces to Brown Appendix D', () => {
   it('HF is in the pool, and is the case that breaks the 5 % rule', () => {
     // Added 2026-09-19 once its name was ruled. Unlike the rest it dissociates
     // far enough that the approximation fails over most of the range, which is
-    // the Beita phase's whole point — so its presence is deliberate, not an
+    // part 3's whole point — so its presence is deliberate, not an
     // oversight to be "corrected" by removing it.
     const hf = WEAK_ACIDS.find((a) => a.id === 'flussyra');
     expect(hf).toBeDefined();

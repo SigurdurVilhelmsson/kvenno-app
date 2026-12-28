@@ -14,7 +14,7 @@ import { check, next, pick } from './play';
  * Every number a student reads is printed with the Icelandic decimal comma.
  *
  * Kanna printed its slider steps, its bar label and its suppression factor
- * with a full stop (`0.0001`, `Í 0.01 M Cl⁻`, `1.0-falt`), and Beita printed
+ * with a full stop (`0.0001`, `Í 0.01 M Cl⁻`, `1.0-falt`), and part 3 printed
  * how Q compares with Ksp the same way — each through `toFixed` or plain
  * interpolation, beside scientific numbers that already used the comma. These render the real
  * screens and read what is on them.
@@ -60,7 +60,7 @@ describe('Kanna', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Botnfall þegar lausnum er blandað', () => {
   it('prints how many times larger Q is than Ksp with a comma', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     // Walk to the problem where Q / Ksp is below ten and

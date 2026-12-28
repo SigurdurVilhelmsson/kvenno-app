@@ -13,7 +13,7 @@
  *     it is the answer to the question that follows;
  *  2. the shared prediction step: what will that column show? Never counted;
  *  3. the table again with Ka in it, how large a share came apart in each solution,
- *     free to measure more and to change the acid, and `Áfram` to Skilja.
+ *     free to measure more and to change the acid, and `Áfram` to part 1.
  *
  * Every number in a row follows from the ones before it on a calculator: [H⁺] from the pH as
  * printed, and Ka from C and that [H⁺]. That is why the meter reads three decimals
@@ -34,16 +34,16 @@ import {
   useItemTop,
 } from '@shared/utils';
 
-import { formatPercent } from './KlofnunBar';
 import { EXPLORABLE_ACIDS, exploreSeries } from '../data/problems';
 import { type Measurement, measureSolution, niceScale } from '../engine/measure';
+import { formatPercent } from './KlofnunBar';
 
 const fmt = formatDecimal;
 
 /** How many solutions show the pattern. */
 const NEEDED = 3;
 
-/** Skilja works ediksýra through and looks back at what was measured here, so it opens on it. */
+/** Part 1 works ediksýra through and looks back at what was measured here, so it opens on it. */
 const FIRST_ACID = EXPLORABLE_ACIDS.find((a) => a.id === 'ediksyra') ?? EXPLORABLE_ACIDS[0];
 
 /** The number of solutions as a sentence opens on it: `Þrjár lausnir`. */

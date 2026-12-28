@@ -1,64 +1,24 @@
 /**
- * The ten problems of "Varmamælingar og tengjaorka", every one from the book and named there:
- * q = m·c·ΔT from ch05/m68724, calorimetry from ch05/m68726 and bond energies from ch07/m68741.
+ * The seven problems of Varmamælingar, every one from the book and named there: q = m·c·ΔT from
+ * ch05/m68724 and calorimetry from ch05/m68726.
  *
- * Nothing here is typed as an answer: each is built from its stated quantities by
- * `engine/varmi.ts`, and so is each worked step and each slip (a wrong answer the feedback can
- * name). Where the book rounds harder than the 1 % the screen grades to (2,9 kJ for the
+ * Where the book rounds harder than the 1 % the screen grades to (2,9 kJ for the
  * neutralisation), the game shows three figures.
  */
 
 import { printDecimal } from '@shared/utils';
 
-import {
-  BOND_ENERGY,
-  SPECIFIC_HEAT,
-  bondEnthalpy,
-  finalTemperature,
-  heat,
-  type Bond,
-} from '../engine/varmi';
-
-export type VarmiTopic = 'mcdt' | 'varmamaelir' | 'tengi';
-
-export interface VarmiSlip {
-  value: number;
-  text: string;
-}
-
-export interface VarmiProblem {
-  id: string;
-  topic: VarmiTopic;
-  name: string;
-  setting: string;
-  given: string[];
-  question: string;
-  unit: string;
-  answer: number;
-  /** The answer as printed. */
-  answerText: string;
-  steps: string[];
-  slips: VarmiSlip[];
-  source: string;
-}
+import { SPECIFIC_HEAT, finalTemperature, heat } from '../engine/varmi';
+import { fig3, type HeatProblem } from './heat-problem';
 
 const d = printDecimal;
-/** A value to three significant figures, with a sign where it carries meaning. */
-export function fig3(value: number, signed = false): string {
-  const rounded = Number(value.toPrecision(3));
-  const decimals = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(rounded))));
-  const text = printDecimal(rounded, decimals);
-  return signed && rounded > 0 ? `+${text}` : text;
-}
-
 const C_WATER = SPECIFIC_HEAT.vatn;
 const SIGN_SLIP_REL =
   'Formerkið snýst við. Varmi sem lausnin tekur til sín kom frá hvarfinu: q(hvarf) = −q(lausn).';
 const SRC_5_1 = 'kafli 5, „Grundvallaratriði orku“';
 const SRC_5_2 = 'kafli 5, „Varmamælingar“';
-const SRC_7_5 = 'kafli 7, „Styrkur jóna- og samgildra tengja“';
 
-function pan(): VarmiProblem {
+function pan(): HeatProblem {
   const m = 502;
   const c = SPECIFIC_HEAT.jarn;
   const dT = 250 - 25;
@@ -83,7 +43,7 @@ function pan(): VarmiProblem {
   };
 }
 
-function unknownMetal(): VarmiProblem {
+function unknownMetal(): HeatProblem {
   const m = 217;
   const qJ = 1430;
   const dT = 39.1 - 24.5;
@@ -108,7 +68,7 @@ function unknownMetal(): VarmiProblem {
   };
 }
 
-function rebar(): VarmiProblem {
+function rebar(): HeatProblem {
   const mFe = 360.0;
   const mW = 425;
   const tW = 24.0;
@@ -145,7 +105,7 @@ function rebar(): VarmiProblem {
   };
 }
 
-function copper(): VarmiProblem {
+function copper(): HeatProblem {
   const bodies = [
     { massG: 248, c: SPECIFIC_HEAT.kopar, t: 314 },
     { massG: 390, c: C_WATER, t: 22.6 },
@@ -181,7 +141,7 @@ function copper(): VarmiProblem {
   };
 }
 
-function neutralisation(): VarmiProblem {
+function neutralisation(): HeatProblem {
   const m = 100.0;
   const dT = 28.9 - 22.0;
   const qSol = heat(m, C_WATER, dT);
@@ -210,7 +170,7 @@ function neutralisation(): VarmiProblem {
   };
 }
 
-function kcl(): VarmiProblem {
+function kcl(): HeatProblem {
   const m = 3.0 + 300;
   const dT = -1.05;
   const qSol = heat(m, C_WATER, dT);
@@ -235,7 +195,7 @@ function kcl(): VarmiProblem {
   };
 }
 
-function glucose(): VarmiProblem {
+function glucose(): HeatProblem {
   const mW = 775;
   const cBomb = 893;
   const dT = 35.6 - 23.8;
@@ -273,137 +233,7 @@ function glucose(): VarmiProblem {
   };
 }
 
-const bonds = (list: readonly (readonly [Bond, number])[]) =>
-  list.map(([b, n]) => `${n === 1 ? '' : `${n} × `}${BOND_ENERGY[b]}`).join(' + ');
-const bondNames = (list: readonly (readonly [Bond, number])[]) =>
-  list.map(([b, n]) => `${n === 1 ? 'eitt' : n} ${b}`).join(', ');
-
-function bondProblem(
-  id: string,
-  name: string,
-  equation: string,
-  broken: readonly (readonly [Bond, number])[],
-  formed: readonly (readonly [Bond, number])[],
-  slips: VarmiSlip[],
-  source: string
-): VarmiProblem {
-  const dH = bondEnthalpy(broken, formed);
-  const used = [...new Set([...broken, ...formed].map(([b]) => b))];
-  return {
-    id,
-    topic: 'tengi',
-    name,
-    setting: equation,
-    given: used.map((b) => `D(${b}) = ${BOND_ENERGY[b]} kJ/mól`),
-    question: 'Hvert er ΔH, í kJ, metið út frá tengjaorku?',
-    unit: 'kJ',
-    answer: dH,
-    answerText: dH > 0 ? `+${dH}` : `${dH}`,
-    steps: [
-      `Rofin tengi: ${bondNames(broken)}. Mynduð tengi: ${bondNames(formed)}.`,
-      `ΔH = Σ D(rofin) − Σ D(mynduð) = (${bonds(broken)}) − (${bonds(formed)})`,
-      `ΔH = ${dH > 0 ? '+' : ''}${dH} kJ`,
-    ],
-    slips: [
-      {
-        value: -dH,
-        text: 'Formerkið snýst við. Að rjúfa tengi kostar orku (+), að mynda tengi losar orku (−).',
-      },
-      ...slips,
-    ],
-    source,
-  };
-}
-
-function hcl(): VarmiProblem {
-  return bondProblem(
-    'hcl',
-    'Vetnisklóríð myndast',
-    'H₂(g) + Cl₂(g) → 2HCl(g)',
-    [
-      ['H–H', 1],
-      ['Cl–Cl', 1],
-    ],
-    [['H–Cl', 2]],
-    [
-      {
-        value: bondEnthalpy(
-          [
-            ['H–H', 1],
-            ['Cl–Cl', 1],
-          ],
-          [['H–Cl', 1]]
-        ),
-        text: 'Tvær HCl-sameindir myndast, svo tvö H–Cl-tengi.',
-      },
-    ],
-    `${SRC_7_5}, dæmið um myndun HCl`
-  );
-}
-
-function methanol(): VarmiProblem {
-  const formed = [
-    ['C–H', 3],
-    ['C–O', 1],
-    ['O–H', 1],
-  ] as const;
-  return bondProblem(
-    'metanol',
-    'Metanól úr kolmónoxíði og vetni',
-    'CO(g) + 2H₂(g) → CH₃OH(g)',
-    [
-      ['C≡O', 1],
-      ['H–H', 2],
-    ],
-    formed,
-    [
-      {
-        value: bondEnthalpy(
-          [
-            ['C=O', 1],
-            ['H–H', 2],
-          ],
-          formed
-        ),
-        text: 'Í kolmónoxíði er þrítengi milli C og O, ekki tvítengi: notaðu D(C≡O).',
-      },
-    ],
-    `${SRC_7_5}, dæmið um að reikna áætlaðar vermibreytingar út frá tengjaorku`
-  );
-}
-
-function ethanol(): VarmiProblem {
-  const formed = [
-    ['C–C', 1],
-    ['C–H', 1],
-    ['C–O', 1],
-  ] as const;
-  return bondProblem(
-    'etanol',
-    'Etanól úr etýleni og vatni',
-    'C₂H₄(g) + H₂O(g) → CH₃CH₂OH(g)',
-    [
-      ['C=C', 1],
-      ['O–H', 1],
-    ],
-    formed,
-    [
-      {
-        value: bondEnthalpy(
-          [
-            ['C–C', 1],
-            ['O–H', 1],
-          ],
-          formed
-        ),
-        text: 'Í etýleni er tvítengi milli kolefnisatómanna: það er D(C=C) sem rofnar.',
-      },
-    ],
-    `${SRC_7_5}, „Kannaðu þekkingu þína“ eftir dæmið um metanól`
-  );
-}
-
-export const VARMI_PROBLEMS: VarmiProblem[] = [
+export const VARMAMAELINGAR_PROBLEMS: HeatProblem[] = [
   pan(),
   unknownMetal(),
   rebar(),
@@ -411,9 +241,6 @@ export const VARMI_PROBLEMS: VarmiProblem[] = [
   neutralisation(),
   kcl(),
   glucose(),
-  hcl(),
-  methanol(),
-  ethanol(),
 ];
 
 /** The ungraded Kanna: a hot metal dropped into water. */

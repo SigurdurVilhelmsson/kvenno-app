@@ -65,7 +65,7 @@ const BOOKLET_OUT_OF_ORDER: [string, string][] = [
   ['OC(=O)CC(=O)C(C)CC', '4-metýl-3-oxóhexansýra'],
 ];
 
-/** The names the game's own Stig 3 prints, and the smallest of each family. */
+/** The names the game's own part 3 prints, and the smallest of each family. */
 const SMALL: [string, string][] = [
   ['CO', 'metanól'],
   ['CCO', 'etanól'],

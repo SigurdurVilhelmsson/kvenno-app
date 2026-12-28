@@ -3,11 +3,11 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
-import { clockPastNextGuard } from './next-guard-clock';
-import { advance, clickOption, playLevel1, playLevel2, playLevel3, type Pick } from './playthrough';
 import { challenges as level1 } from '../data/level1-questions';
 import { challenges as level2 } from '../data/level2-questions';
 import { challenges as level3 } from '../data/level3-questions';
+import { clockPastNextGuard } from './next-guard-clock';
+import { advance, clickOption, playLevel1, playLevel2, playLevel3, type Pick } from './playthrough';
 
 /**
  * No running score inside a level, and `N af M rétt` at its end (mobile-pass decision 1 (b),
@@ -16,8 +16,8 @@ import { challenges as level3 } from '../data/level3-questions';
  * `Heildarstig` total.
  *
  * Each level is played through the real buttons with some answers wrong and every screen read
- * on the way. A hint never changes the count (decision 2 (b); `hint-cost.test.tsx` plays Stig 1
- * both ways, and Stig 2 and 3 open every hint here). Since 2026-12-22 a wrong first try gets a
+ * on the way. A hint never changes the count (decision 2 (b); `hint-cost.test.tsx` plays part 1
+ * both ways, and parts 2 and 3 open every hint here). Since 2026-12-22 a wrong first try gets a
  * second one, and a right second try counts (docs/game-ux-standard.md); `second-try.test.tsx`
  * holds that. The picks here do not use the second try.
  */
@@ -39,9 +39,9 @@ const expectedRight = (n: number) =>
 
 describe('each level reports its right answers and shows no score on the way', () => {
   const levels = [
-    ['Stig 1', () => playLevel1(mixed, { useHints: true }), level1.length],
-    ['Stig 2', () => playLevel2(mixed), level2.length],
-    ['Stig 3', () => playLevel3(mixed), level3.length],
+    ['1. Áhrif á hvarfhraða', () => playLevel1(mixed, { useHints: true }), level1.length],
+    ['2. Hraðalögmál', () => playLevel2(mixed), level2.length],
+    ['3. Hvarfgangur', () => playLevel3(mixed), level3.length],
   ] as const;
   for (const [name, play, total] of levels) {
     it(name, () => {
@@ -78,7 +78,7 @@ describe("the menu and a level's result screen", () => {
     const { container, unmount } = render(<App />);
     expect(container.textContent).toContain('✓ 4 af 6 rétt');
     expect(container.textContent).toContain('✓ 5 af 6 rétt');
-    expect(container.textContent).toContain('2 af 3 stigum lokið');
+    expect(container.textContent).toContain('2 af 3 hlutum lokið');
     noScore(container.textContent!);
     unmount();
   });
@@ -117,7 +117,7 @@ describe("the menu and a level's result screen", () => {
     );
     const { container, unmount } = render(<App />);
     const ui = within(container);
-    fireEvent.click(ui.getByText(/^Stig 3:/));
+    fireEvent.click(ui.getByText(/^3\. Hvarfgangur/));
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     for (const challenge of level3) {
       clickOption(container, challenge.options.find((o) => o.correct)!.text);
@@ -135,7 +135,7 @@ describe("the menu and a level's result screen", () => {
     expect(container.textContent).toContain('✓ 4 af 6 rétt');
     expect(container.textContent).toContain('✓ Lokið');
     expect(container.textContent).toContain(`✓ ${level3.length} af ${level3.length} rétt`);
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
     noScore(container.textContent!);
     unmount();
   });

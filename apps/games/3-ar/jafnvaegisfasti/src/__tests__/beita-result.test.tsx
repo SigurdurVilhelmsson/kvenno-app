@@ -1,5 +1,5 @@
 /**
- * Beita is a counted section (`docs/game-ux-standard.md`): three steps to a
+ * Part 3 is a counted section (`docs/game-ux-standard.md`): three steps to a
  * problem, each checked with Athuga, one result at the end, `N af M rétt`.
  *
  * Until December 2026 the direction was graded as it was tapped, a wrong x
@@ -15,6 +15,7 @@
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { BEITA_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   BACKWARD,
@@ -31,7 +32,6 @@ import {
   RULE_YES,
   wayOf,
 } from './play';
-import { BEITA_PROBLEMS } from '../data/problems';
 
 clockPastNextGuard();
 
@@ -51,7 +51,7 @@ function playTheRest() {
   }
 }
 
-describe('Beita as one counted section', () => {
+describe('Part 3 as one counted section', () => {
   it('opens on a problem with all three steps', () => {
     // What the tests below take for granted about the first problem.
     openBeitaProblem(0);
@@ -73,7 +73,7 @@ describe('Beita as one counted section', () => {
     });
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(TOTAL, TOTAL);
-    expect(screen.getByRole('heading', { level: 1, name: 'Beita' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: '3. Reikna með ICE-töflu' })).toBeTruthy();
     expect(document.body.textContent).toContain(`${TOTAL} af ${TOTAL} rétt`);
     expect(screen.getByRole('button', { name: 'Til baka í valmynd' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Æfa aftur' })).toBeTruthy();

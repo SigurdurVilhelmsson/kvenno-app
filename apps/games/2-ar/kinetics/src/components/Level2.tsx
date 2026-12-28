@@ -25,7 +25,7 @@ import { formatSignificant } from '../utils/format';
 import { keepFormulasWhole } from '../utils/keep-formulas-whole';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL2_TITLE = 'Stig 2: Hraðalögmál';
+export const LEVEL2_TITLE = '2. Hraðalögmál';
 
 interface Level2Props {
   /** Called once, when the result opens, with the run's count. A hint never changes it. */

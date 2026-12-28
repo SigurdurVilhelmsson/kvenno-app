@@ -17,7 +17,7 @@ import {
 } from './level-play';
 
 /**
- * Stig 1's tool on the drawn equation, `Snúa við` and `Margfalda með`, prints the ΔH of the
+ * Part 1's tool on the drawn equation, `Snúa við` and `Margfalda með`, prints the ΔH of the
  * equation as the student has turned and multiplied it. On items 2 and 3 one press printed
  * the answer's number before the try. Siggi ruled on 2026-12-24 that the tool opens after the
  * verdict there. It waits for the last verdict, since a first wrong one leaves a second try.

@@ -2,6 +2,7 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Level2, molecules } from '../components/Level2';
 import {
   advance,
   begin,
@@ -13,10 +14,9 @@ import {
   position,
   verdictText,
 } from './play';
-import { Level2, molecules } from '../components/Level2';
 
 /**
- * Every molecule Stig 2 offers in the drag builder must be buildable from the parts it offers.
+ * Every molecule part 2 offers in the drag builder must be buildable from the parts it offers.
  *
  * The builder concatenated the chip labels, which then read in English roots, so the
  * two-carbon chip + `-an` built `ethan`, and the grader, comparing against `etan`, marked it
@@ -128,7 +128,7 @@ const BUILDS: { name: string; parts: [label: string, zone: string][] }[] = [
   },
 ];
 
-describe('Stig 2 drag builder: every unbranched molecule can be built correctly', () => {
+describe('Part 2 drag builder: every unbranched molecule can be built correctly', () => {
   it('accepts the right parts for all twelve, and shows the name they spell', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);

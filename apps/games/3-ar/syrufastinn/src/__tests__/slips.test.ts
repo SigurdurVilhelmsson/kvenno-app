@@ -37,7 +37,7 @@ function numbersIn(text: string): number[] {
   });
 }
 
-describe('Æfa: a wrong x', () => {
+describe('Part 2: a wrong x', () => {
   const cases = PRACTICE_PROBLEMS.map((p) => ({
     p,
     x: solveWeakAcid(p.acid.ka, p.concentration).hApprox,
@@ -85,7 +85,7 @@ describe('Æfa: a wrong x', () => {
   });
 });
 
-describe('Æfa: a wrong pH', () => {
+describe('Part 2: a wrong pH', () => {
   const cases = PRACTICE_PROBLEMS.map((p) => ({
     p,
     h: solveWeakAcid(p.acid.ka, p.concentration).hApprox,
@@ -127,7 +127,7 @@ describe('Æfa: a wrong pH', () => {
   });
 });
 
-describe('Beita: the mistakes each problem names', () => {
+describe('Part 3: the mistakes each problem names', () => {
   it('names at least one on every problem', () => {
     for (const p of APPLY_PROBLEMS) expect(p.slips.length, p.id).toBeGreaterThan(0);
   });

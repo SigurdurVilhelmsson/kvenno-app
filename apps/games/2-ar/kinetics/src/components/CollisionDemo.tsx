@@ -18,7 +18,7 @@ interface CollisionDemoProps {
   /** Make the simulation fill its container width */
   responsive?: boolean;
   /**
-   * The sentence under the picture that says what it shows. Stig 1 holds it back while a
+   * The sentence under the picture that says what it shows. Part 1 holds it back while a
    * question it answers is open (Siggi, 2026-12-24), so it is the caller's to switch off.
    */
   captions?: boolean;
@@ -31,7 +31,7 @@ interface CollisionDemoProps {
  * - Particles moving at speeds based on temperature
  * - Collisions with energy tracking
  * - Successful reactions when energy >= activation energy, on a scale that shows a few a
- *   minute where Stig 1 starts (`utils/collision-scale.ts`)
+ *   minute where part 1 starts (`utils/collision-scale.ts`)
  * - Color-coded particles (reactants vs products)
  */
 export function CollisionDemo({

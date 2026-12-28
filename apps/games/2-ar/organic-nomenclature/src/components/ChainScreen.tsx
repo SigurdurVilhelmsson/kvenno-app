@@ -53,7 +53,7 @@ import { WholeNames } from './WholeNames';
 /**
  * "Lengsta keðjan": find the longest chain of a branched alkane, number it and name it.
  *
- * Stig 2 hands the student molecules drawn as one straight row, so the chain never has to
+ * Part 2 hands the student molecules drawn as one straight row, so the chain never has to
  * be found. Here every drawing's longest chain turns a corner, and nothing is named until
  * the student has traced the chain and chosen the end it is numbered from, the two steps
  * the textbook's rules open with (efnafræði 2e, kafli 20). The screen follows

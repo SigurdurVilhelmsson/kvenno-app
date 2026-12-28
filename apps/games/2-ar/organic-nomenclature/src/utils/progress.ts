@@ -31,8 +31,8 @@ export interface Progress {
  * The arrangement of sections the saved counts belong to:
  *
  *   2  Byggja sameindir became a card of its own. Until then it was one of two practices
- *      behind Stig 2, and its result was saved as Stig 2's.
- *   3  Stig 3 counts its eleven taught questions. Until then its seven Ítarefni questions
+ *      behind part 2, and its result was saved as part 2's.
+ *   3  part 3 counts its eleven taught questions. Until then its seven Ítarefni questions
  *      were counted with them, as one run of eighteen (Siggi, 2026-12-23: Ítarefni items
  *      come last in a level and are not counted).
  */
@@ -45,20 +45,20 @@ export const DEFAULT_PROGRESS: Progress = {
   layout: LAYOUT,
 };
 
-/** The number of names Byggja sameindir had while its result was saved as Stig 2's. */
+/** The number of names Byggja sameindir had while its result was saved as part 2's. */
 const OLD_BUILD_TOTAL = 10;
-/** The number of questions Stig 3 counted while its Ítarefni questions were among them. */
+/** The number of questions part 3 counted while its Ítarefni questions were among them. */
 const OLD_LEVEL3_TOTAL = 18;
 
 /**
  * What to write over progress saved under an older arrangement, or null when there is
  * nothing to do.
  *
- * A Stig 2 result out of ten came from Byggja sameindir (naming has fifteen molecules), so
- * it moves to that card; Stig 2 stays done, with no count, and shows `Lokið`.
+ * A part 2 result out of ten came from Byggja sameindir (naming has fifteen molecules), so
+ * it moves to that card; part 2 stays done, with no count, and shows `Lokið`.
  *
- * A Stig 3 result out of eighteen counted questions the level no longer counts, and how
- * many of the eleven were right was never saved. Stig 3 stays done, with no count, and
+ * A part 3 result out of eighteen counted questions the level no longer counts, and how
+ * many of the eleven were right was never saved. Part 3 stays done, with no count, and
  * shows `Lokið` until it is run again: never `16 af 18 rétt` on a level of eleven.
  */
 export function movedProgress(saved: Progress): Partial<Progress> | null {

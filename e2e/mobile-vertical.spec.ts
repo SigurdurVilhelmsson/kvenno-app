@@ -66,7 +66,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/1-ar/utfellingarhvorf/src/components/AefaScreen.tsx',
     component: 'PinnedActions',
     measured:
-      'Æfa on the one interface (2026-12-22: no header on the section screen, the two ' +
+      'Part 2 on the one interface (2026-12-22: no header on the section screen, the two ' +
       'verdict buttons inside the compound card, rules py-1.5), 360x640 touch, the ten ' +
       'compounds of two runs: the compound to Athuga, unpinned, is 578-598 px against 558 px ' +
       "of screen under the compound card's top (y 82), and 578 against 466 on the SE. A " +
@@ -77,7 +77,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/3-ar/jafnvaegisfasti/src/components/AefaScreen.tsx',
     component: 'TaskStrip',
     measured:
-      'Æfa, Tengd jafnvægi (named in design §4), 360x640 touch, the two-given problem ' +
+      'Part 2, Tengd jafnvægi (named in design §4), 360x640 touch, the two-given problem ' +
       '(ammoniak-jod): on the base build the Markjafnan box sat at page y 340-508 and the ' +
       'equation being built at 900-1004, under the givens, so the two were never on screen ' +
       'together. After compaction the built equation sits under the target on a phone and ' +
@@ -89,7 +89,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/hess-law/src/components/Level2.tsx',
     component: 'TaskStrip',
     measured:
-      'Stig 2, re-measured 2026-12-24 with the summed equation following the cards in puzzles ' +
+      'Part 2, re-measured 2026-12-24 with the summed equation following the cards in puzzles ' +
       '1 and 2, 360x640 touch, one equation chosen, all eight puzzles, in both the default ' +
       'font and the wider one CI draws system-ui with: unpinned, the Markmiðsjafna box ends ' +
       'at page y 274-406 and Athuga starts 896-1 062 px below that (1 008 px in puzzles 1 and ' +
@@ -103,7 +103,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/hess-law/src/components/Level2.tsx',
     component: 'PinnedActions',
     measured:
-      'Stig 2, same measurement (2026-12-24): Athuga 896-1 454 px below the target, more than ' +
+      'Part 2, same measurement (2026-12-24): Athuga 896-1 454 px below the target, more than ' +
       'a screen. No text input. The bar is 88 px: Heildar-ΔH as status over Hreinsa, Athuga ' +
       'and, after a wrong check, Sleppa. It stays while the verdict of a wrong check shows ' +
       '(222-242 px, read above it), since the cards are still live; once the puzzle is solved ' +
@@ -125,7 +125,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/2-ar/lewis-structures/src/components/LewisDrawingCanvas.tsx',
     component: 'PinnedActions',
     measured:
-      'Stig 2 drawing board, re-measured 2026-12-22 after the move onto the one interface, in ' +
+      'Part 2 drawing board, re-measured 2026-12-22 after the move onto the one interface, in ' +
       'the wider font CI draws system-ui with. The compact board crops to the room the ' +
       'molecule can take (130-269 px tall at 360x640). Touch, all nine molecules: the title ' +
       'to the last lone-pair row is 328-847 px at 360x640, 341-829 at 390x664 and 335-808 at ' +
@@ -192,7 +192,7 @@ test(
 const MID_WORD_SCREENS: { game: string; screen: string; why: string }[] = [
   {
     game: '2-ar/hess-law',
-    screen: 'Stig 3 — tafla og vísbending',
+    screen: 'Hluti 3 — tafla og vísbending',
     why:
       'The ΔH°f table folds each compound onto one line on a phone; at 320x640 ' +
       "'Koldíoxíð (fljótandi)' broke as Koldíoxí|ð until the row wrapped below 340 px.",

@@ -7,7 +7,7 @@ import { halfLife } from '../engine/rate-laws';
 
 /**
  * The half-life at each order, on the teaching page of Heildað hraðalögmál. The graph stood under
- * Stig 2 until 2026-12-26, and one of its lines once said that t½ at zero order grows as the
+ * part 2 until 2026-12-26, and one of its lines once said that t½ at zero order grows as the
  * concentration falls, which is second order's behaviour.
  */
 const openPage = () => render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);

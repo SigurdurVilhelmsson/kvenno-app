@@ -272,7 +272,7 @@ const ICE_ORDER: {
   // other problem starts with no products, so Q = 0 and the direction step's
   // answer was always forward. This is the book's own Tilraun 2 (ch13/m68798,
   // the worked example on predicting the direction, which says it runs
-  // backwards), the same mixture Æfa's direction task serves second.
+  // backwards), the same mixture part 2's direction task serves second.
   {
     reactionId: 'vatnsgas',
     difficulty: 'mid',
@@ -405,7 +405,7 @@ export const PRESSURE_PROBLEMS: PressureProblem[] = PRESSURE_ORDER.map((p, i) =>
 });
 
 /**
- * What the Beita phase actually serves: the concentration problems, then the
+ * What part 3 actually serves: the concentration problems, then the
  * pressure ones.
  *
  * **One list, one screen, one method.** The algebra does not change when the

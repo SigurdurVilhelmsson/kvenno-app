@@ -3,7 +3,7 @@
 @source "../../../../../packages/shared";
 @import '../../../../../packages/shared/styles/game-base.css';
 
-/* The electrons in Stig 2's picture, from the element that is oxidised to the one reduced. */
+/* The electrons in part 2's picture, from the element that is oxidised to the one reduced. */
 @keyframes electron-right {
   0% {
     transform: translate(-50%, -50%);

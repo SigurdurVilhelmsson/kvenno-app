@@ -39,7 +39,7 @@ interface LewisGuidedModeProps {
   /** The walkthrough's last button, `Byrja`: the student's own work follows. */
   onComplete?: () => void;
   /**
-   * When the walkthrough is a screen of its own (the worked example Stig 2 opens
+   * When the walkthrough is a screen of its own (the worked example part 2 opens
    * on), its title is that screen's heading and carries this text, with `intro`
    * below it. Otherwise it is "Leiðsögn: …" under the screen's own heading.
    */

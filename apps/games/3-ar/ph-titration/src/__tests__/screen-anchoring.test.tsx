@@ -76,7 +76,7 @@ describe('Level 1', () => {
     expect(focused().textContent).toBe('Um hvað snýst títrun?');
     press('Byrja');
     expect(focused().tagName).toBe('H1');
-    expect(focused().textContent).toBe('Stig 1: Skilningur');
+    expect(focused().textContent).toBe('1. Títrunarferlar og litvísar');
   });
 
   it('moves focus to the verdict, and Næsta is a different element from Athuga', () => {
@@ -134,7 +134,7 @@ describe('Level 1', () => {
       onward();
     }
     expect(focused().tagName).toBe('H1');
-    expect(focused().textContent).toBe('Stig 1: Skilningur');
+    expect(focused().textContent).toBe('1. Títrunarferlar og litvísar');
     expect(document.querySelector('[data-result]')).toBeTruthy();
     press('Æfa aftur');
     expect(focused().tagName).toBe('H1');
@@ -238,7 +238,7 @@ describe('Returning to the menu', () => {
 
   it('focuses the next level not yet done, from "Til baka" in a level', () => {
     render(<App />);
-    openCard(/Stig 2: Framkvæmd/);
+    openCard(/2\. Títrun með litvísi/);
     press('← Til baka');
     expect(focused().getAttribute('data-level-card')).toBe('level1');
   });
@@ -249,7 +249,7 @@ describe('Returning to the menu', () => {
       JSON.stringify({ level1Completed: true, level2Completed: false, level3Completed: false })
     );
     render(<App />);
-    openCard(/Stig 3: Útreikningar/);
+    openCard(/3\. Styrkur og pH í títrun/);
     playLevel3(() => 'right');
     press('Til baka í valmynd');
     expect(focused().getAttribute('data-level-card')).toBe('level2');

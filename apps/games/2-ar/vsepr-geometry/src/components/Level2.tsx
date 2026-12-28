@@ -54,7 +54,7 @@ interface Level2Props {
   onBack: () => void;
 }
 
-export const LEVEL2_TITLE = 'Stig 2: Spá fyrir um lögun';
+export const LEVEL2_TITLE = '2. Spá fyrir um lögun';
 
 /**
  * Under the question of the written explanation. Nobody reads what is written, so the box may

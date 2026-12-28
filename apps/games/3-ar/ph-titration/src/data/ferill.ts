@@ -328,4 +328,4 @@ export function answerOf(item: FerillItem): string {
 }
 
 export const CLOSING =
-  'Stig 3 spyr um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun. Í Nærmynd sjást agnirnar hvarfast.';
+  'Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun. Í Nærmynd sjást agnirnar hvarfast.';

@@ -6,14 +6,14 @@ import { vi } from 'vitest';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
-import { STIG1_QUESTIONS } from '../data/stig1';
-import { LEVEL3_CHALLENGES } from '../data/stig3';
+import { PART1_QUESTIONS } from '../data/part1';
+import { LEVEL3_CHALLENGES } from '../data/part3';
 
 /**
  * Plays the three levels by their buttons, for the tests. Every level is a practice run
  * (docs/game-ux-standard.md): `Athuga`, then `Næsta`, or `Reyna aftur` after a first wrong try.
  *
- * Kept beside the tests: Stig 2's pool is written out here, so a test says what a student
+ * Kept beside the tests: part 2's pool is written out here, so a test says what a student
  * would type without trusting the data it is checking.
  */
 
@@ -49,9 +49,9 @@ export const printedAngles = (container: HTMLElement) =>
 export const options = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
 
-// --- Stig 1 and Stig 3: choice questions ---
+// --- parts 1 and 3: choice questions ---
 
-const CHOICES = { 1: STIG1_QUESTIONS, 3: LEVEL3_CHALLENGES } as const;
+const CHOICES = { 1: PART1_QUESTIONS, 3: LEVEL3_CHALLENGES } as const;
 
 /** The question on screen. */
 export const question = (container: HTMLElement) =>
@@ -91,14 +91,14 @@ export function startLevel1() {
   return { ui, container: rendered.container, unmount: rendered.unmount, onComplete };
 }
 
-/** Stig 1 past its teaching page, on the first question. */
+/** Part 1 past its teaching page, on the first question. */
 export function startQuiz() {
   const level = startLevel1();
   fireEvent.click(level.ui.getByRole('button', { name: 'Byrja' }));
   return level;
 }
 
-/** Stig 3 past its teaching page, on the first question. */
+/** Part 3 past its teaching page, on the first question. */
 export function startLevel3() {
   const onComplete = vi.fn();
   const rendered = render(createElement(Level3, { onComplete, onBack: vi.fn() }));
@@ -107,7 +107,7 @@ export function startLevel3() {
   return { ui, container: rendered.container, unmount: rendered.unmount, onComplete };
 }
 
-// --- Stig 2: three steps a molecule, then a written explanation ---
+// --- part 2: three steps a molecule, then a written explanation ---
 
 export interface PoolEntry {
   formula: string;

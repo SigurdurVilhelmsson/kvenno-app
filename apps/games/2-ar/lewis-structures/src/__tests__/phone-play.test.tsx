@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PHONE_QUERY } from '@shared/utils';
 
 import App from '../App';
-import { LEVEL3_ANSWERS, field, open, radios } from './playthrough';
 import { COMPACT_BOARD_QUERY, LewisDrawingCanvas } from '../components/LewisDrawingCanvas';
+import { LEVEL3_ANSWERS, field, open, radios } from './playthrough';
 
 /**
  * The game on a phone, and where the page and focus go as the student plays.
@@ -229,7 +229,7 @@ function drawWater(ui: ReturnType<typeof within>) {
   press(ui.getByRole('button', { name: 'Athuga' }));
 }
 
-describe('Stig 2: a right drawing, then the next molecule', () => {
+describe('Part 2: a right drawing, then the next molecule', () => {
   it('focuses the verdict, drops a Næsta press within 400 ms, then focuses the next title', () => {
     phone();
     const { ui } = open(2);
@@ -276,7 +276,7 @@ describe('Stig 2: a right drawing, then the next molecule', () => {
   });
 });
 
-describe('Stig 1 feedback', () => {
+describe('Part 1 feedback', () => {
   function answerFirst() {
     const { ui, container } = open(1);
     scrollBy.mockClear();
@@ -338,7 +338,7 @@ describe('Stig 1 feedback', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Formleg hleðsla og vokmyndir', () => {
   const option = (container: HTMLElement, text: string) =>
     radios(container).find((radio) => radio.textContent === text)!;
 
@@ -402,17 +402,19 @@ describe('opening a level and coming back', () => {
   it('starts the level at the top of the page, with its name focused', () => {
     const { container } = render(<App />);
     expect(scrollTo).not.toHaveBeenCalled();
-    fireEvent.click(within(container).getByRole('button', { name: /Stig 3/ }));
+    fireEvent.click(
+      within(container).getByRole('button', { name: /3\. Formleg hleðsla og vokmyndir/ })
+    );
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     // Every section screen opens with the bar that names it (docs/game-ux-standard.md).
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 3: Formleg hleðsla og vokmyndir');
+    expect(focused()?.textContent).toBe('3. Formleg hleðsla og vokmyndir');
   });
 
   it('back on the menu, focuses the first level not yet done', () => {
     const { container } = render(<App />);
     const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /Stig 2/ }));
+    fireEvent.click(ui.getByRole('button', { name: /2\. Teikna Lewis-formúlur/ }));
     fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('1');
   });

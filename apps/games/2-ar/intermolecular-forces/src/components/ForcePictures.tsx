@@ -1,5 +1,5 @@
 /**
- * The pictures on Stig 1's opening page: two molecules for each force, with the ends that pull
+ * The pictures on part 1's opening page: two molecules for each force, with the ends that pull
  * on each other face to face, and the three forces' strengths as ranges on one scale.
  *
  * They stand in the force cards where a widget of its own stood under them (`Styrkur

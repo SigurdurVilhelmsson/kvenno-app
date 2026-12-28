@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 /**
  * The aukaskammtatala's letter, in a serif italic as the book prints it. In the page's own
- * letters it cannot be told from a capital i or the number one, and `l = 1` is what Stig 1 is
+ * letters it cannot be told from a capital i or the number one, and `l = 1` is what part 1 is
  * about (clarity review, 2026-12-26).
  */
 export function L() {

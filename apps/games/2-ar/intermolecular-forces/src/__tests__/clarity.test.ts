@@ -15,11 +15,11 @@ const texts: [string, string][] = [
   ...FORCES.map((f): [string, string] => [f.id, [f.text, f.caption, f.examples].join(' ')]),
   ...molecules.map((m): [string, string] => [m.formula, [m.name, m.explanation].join(' ')]),
   ...problems.map((p): [string, string] => [
-    `Stig 2, ${p.id}`,
+    `part 2, ${p.id}`,
     [p.question, p.explanation, p.hint].join(' '),
   ]),
   ...challenges.map((c): [string, string] => [
-    `Stig 3, ${c.id}`,
+    `part 3, ${c.id}`,
     [
       c.title,
       c.scenario,
@@ -44,7 +44,7 @@ describe('the words of the three levels', () => {
 });
 
 describe('the three forces', () => {
-  it('are shown with substances Stig 1 does not ask about', () => {
+  it('are shown with substances part 1 does not ask about', () => {
     for (const { id, examples } of FORCES) {
       const named = examples.split(/[\s,.:()]+/);
       for (const { formula, name } of molecules) {

@@ -35,7 +35,7 @@ const PAGE =
 const TOTAL = reactions.length * questionTypes.length;
 
 /** The section's name, on its menu card, its bar and its result. */
-export const LEVEL2_TITLE = 'Stig 2: Greina redox-hvörf';
+export const LEVEL2_TITLE = '2. Greina redox-hvörf';
 
 export function Level2({ onComplete, onBack }: Level2Props) {
   const title = LEVEL2_TITLE;

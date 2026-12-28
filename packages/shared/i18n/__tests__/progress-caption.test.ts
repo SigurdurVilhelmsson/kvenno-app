@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * The menu's progress tile reads `Stigum lokið`, never the nominative.
+ * The menu's progress line reads `2 af 3 hlutum lokið`, never the nominative.
  *
- * `lokið` governs the dative, so the caption under "2/3" is `Stigum lokið`, as
- * a sentence would be. Fourteen games showed the nominative, and the shared
+ * `lokið` governs the dative. The caption was `Stigum lokið` under "2/3" until the sections
+ * lost the word `Stig` (Siggi, 2026-12-28). Fourteen games showed the nominative, and the shared
  * achievements list named its first badge the same way. Siggi's ruling,
  * 2026-10-02 (decisions item 11, option a).
  *
@@ -28,9 +28,9 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-// A nominative `stig` straight before `lokið`, as a whole word: `Stig lokið` and
-// `Fyrsta stig lokið` match; `Stigum lokið` and `stigi lokið` do not.
-const NOMINATIVE = /(^|[^a-záéíóúýþæö])stig lokið/i;
+// A nominative straight before `lokið`, as a whole word: `Stig lokið`, `Fyrsta stig lokið` and
+// `3 hlutar lokið` match; `hlutum lokið`, `Stigum lokið` and `stigi lokið` do not.
+const NOMINATIVE = /(^|[^a-záéíóúýþæö])(stig|hluti|hlutar|áfangi|áfangar) lokið/i;
 
 describe('the progress caption', () => {
   const files = ROOTS.flatMap(sourceFiles);
@@ -55,6 +55,8 @@ describe('the progress caption', () => {
     expect(NOMINATIVE.test('Stig lokið')).toBe(true);
     expect(NOMINATIVE.test('Fyrsta stig lokið')).toBe(true);
     expect(NOMINATIVE.test('Stigum lokið')).toBe(false);
+    expect(NOMINATIVE.test('2 af 3 hlutar lokið')).toBe(true);
+    expect(NOMINATIVE.test('2 af 3 hlutum lokið')).toBe(false);
     expect(NOMINATIVE.test('Fyrsta stigi lokið')).toBe(false);
   });
 });

@@ -40,8 +40,8 @@ describe("Kanna's table", () => {
     }
   });
 
-  it('leaves out the solutions Æfa and Beita ask about', () => {
-    // The meter read 2,901 for 0,010 M maurasýra, which is the answer to one of Beita's problems.
+  it('leaves out the solutions parts 2 and 3 ask about', () => {
+    // The meter read 2,901 for 0,010 M maurasýra, which is the answer to one of part 3's problems.
     const offered = ROWS.map(({ acid, row }) => `${acid.id} ${row.c}`);
     const asked = [
       ...PRACTICE_PROBLEMS.map((p) => `${p.acid.id} ${p.concentration}`),

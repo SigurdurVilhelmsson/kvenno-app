@@ -1,6 +1,8 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { PROBLEMS } from '../data';
 import {
   answerRight,
   answerWrong,
@@ -14,8 +16,6 @@ import {
   resultCount,
   stubBrowser,
 } from './play';
-import App from '../App';
-import { PROBLEMS } from '../data';
 
 /**
  * Points and streaks belong to Keppnishamur only (mobile-pass decision 1 (b), ruled
@@ -37,7 +37,7 @@ const TOTAL = PROBLEMS.beginner.length;
 /** Anything that reads as a running score or streak. (🔥 alone is not: it marks útvermið.) */
 const SCORE_TEXT = /\d+ stig\b|\bStig\b|Runa|🏆|röð|Hæsta|Met:/;
 
-/** What a level's screen says under its bar, whose title is the level's own name, `Stig 1`. */
+/** What a level's screen says under its bar, whose title is the level's own name, `part 1`. */
 function levelText(container: HTMLElement) {
   const bar = within(container).getByRole('heading', { level: 1 }).textContent ?? '';
   return (container.textContent ?? '').replace(bar, '');
@@ -63,7 +63,7 @@ const streak = (container: HTMLElement) =>
 describe('a level', () => {
   it('scores nothing, plays each problem once and ends with N af M rétt', () => {
     const { container } = render(<App />);
-    press(container, /Stig 1: Auðvelt/);
+    press(container, /1\. Reikna ΔG°/);
 
     const seen = new Set<number>();
     for (let i = 0; i < TOTAL; i++) {
@@ -78,15 +78,13 @@ describe('a level', () => {
       next(container);
     }
     expect(seen.size).toBe(TOTAL);
-    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe(
-      'Stig 1: Auðvelt'
-    );
+    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe('1. Reikna ΔG°');
     expect(resultCount(container)).toBe(`${TOTAL - 3} af ${TOTAL} rétt`);
 
     // The menu shows the round, not points.
     press(container, 'Til baka í valmynd');
     expect(within(container).getByText(`✓ ${TOTAL - 3} af ${TOTAL} rétt`)).toBeTruthy();
-    expect(within(container).getByText('1 af 3 stigum lokið')).toBeTruthy();
+    expect(within(container).getByText('1 af 4 hlutum lokið')).toBeTruthy();
     expect(within(container).queryByText(/Met:/)).toBeNull();
     expect(JSON.parse(localStorage.getItem(KEY)!).practice).toEqual({
       beginner: { correct: TOTAL - 3, total: TOTAL },
@@ -95,7 +93,7 @@ describe('a level', () => {
 
   it('starts the round again from its end, from a fresh count', () => {
     const { container } = render(<App />);
-    press(container, /Stig 1: Auðvelt/);
+    press(container, /1\. Reikna ΔG°/);
     for (let i = 0; i < TOTAL; i++) {
       answerWrong(container);
       next(container);
@@ -108,7 +106,7 @@ describe('a level', () => {
 
   it('keeps the best count on the menu, not the last', () => {
     const { container } = render(<App />);
-    press(container, /Stig 1: Auðvelt/);
+    press(container, /1\. Reikna ΔG°/);
     for (let i = 0; i < TOTAL; i++) {
       answerRight(container);
       next(container);
@@ -134,11 +132,11 @@ describe('Keppnishamur', () => {
     expect(container.textContent).not.toMatch(/700|Hæsta stig|Besta röð/);
 
     // A right answer in a level must not reach the Keppnishamur score.
-    press(container, /Stig 1: Auðvelt/);
+    press(container, /1\. Reikna ΔG°/);
     answerRight(container);
     press(container, '← Til baka');
 
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     expect(points(container)).toBe('🏆 0 stig');
     answerRight(container);
     expect(panel(container)).toContain('Rétt!');
@@ -155,14 +153,14 @@ describe('Keppnishamur', () => {
     expect(within(container).getByText(/Besta röð: 2/)).toBeTruthy();
 
     // A new run starts from 0 again.
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     expect(points(container)).toBe('🏆 0 stig');
     expect(streak(container)).toBe('🔥 0 í röð');
   });
 
   it('has one try, no second, and no end', () => {
     const { container } = render(<App />);
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     answerWrong(container);
     expect(panel(container)).toMatch(/Rangt.*Rétt svar: ΔG° = /);
     expect(has(container, 'Reyna aftur')).toBe(false);

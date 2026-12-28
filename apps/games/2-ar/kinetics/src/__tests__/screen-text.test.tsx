@@ -2,6 +2,15 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, beforeEach } from 'vitest';
 
+import App from '../App';
+import { CatalystEffectDemo } from '../components/CatalystEffectDemo';
+import { CollisionDemo } from '../components/CollisionDemo';
+import { HeildunScreen } from '../components/HeildunScreen';
+import { MaxwellBoltzmann } from '../components/MaxwellBoltzmann';
+import { challenges as level1 } from '../data/level1-questions';
+import { challenges as level2 } from '../data/level2-questions';
+import { challenges as level3 } from '../data/level3-questions';
+import { clockPastNextGuard } from './next-guard-clock';
 import {
   advance,
   allStrings,
@@ -11,15 +20,6 @@ import {
   playLevel3,
   readable,
 } from './playthrough';
-import App from '../App';
-import { clockPastNextGuard } from './next-guard-clock';
-import { CatalystEffectDemo } from '../components/CatalystEffectDemo';
-import { CollisionDemo } from '../components/CollisionDemo';
-import { HeildunScreen } from '../components/HeildunScreen';
-import { MaxwellBoltzmann } from '../components/MaxwellBoltzmann';
-import { challenges as level1 } from '../data/level1-questions';
-import { challenges as level2 } from '../data/level2-questions';
-import { challenges as level3 } from '../data/level3-questions';
 
 /**
  * Everything a student reads in this game, gathered by playing it: all three levels to the end
@@ -58,7 +58,7 @@ const RULES: { name: string; pattern: RegExp }[] = [
   { name: '"kennning" with three n', pattern: /kennning/i },
   { name: '"Heterogens" for misleit', pattern: /heterogen/i },
   { name: '"flúoratom" without its accent', pattern: /atom\b/ },
-  // Grammar: the Stig 1 menu card listed the four factors with the first one in the accusative
+  // Grammar: the part 1 menu card listed the four factors with the first one in the accusative
   // ("Styrk, hitastig, hvatar, yfirborð") beside three nominatives.
   { name: '"Styrk," heading a nominative list', pattern: /\bStyrk, hitastig/ },
   // One word per concept, and the one ordabok.md governs.
@@ -86,7 +86,7 @@ clockPastNextGuard();
 describe('what a student reads in Hvarfhraði', () => {
   beforeEach(() => localStorage.removeItem('kinetics-progress'));
 
-  it('Stig 1, every screen', () => {
+  it('part 1, every screen', () => {
     const text = [
       playLevel1('correct', { useHints: true }),
       playLevel1('wrong'),
@@ -98,7 +98,7 @@ describe('what a student reads in Hvarfhraði', () => {
     expect(violations(text)).toEqual([]);
   });
 
-  it('Stig 2, every screen', () => {
+  it('part 2, every screen', () => {
     const text = [
       playLevel2('correct'),
       playLevel2('wrong'),
@@ -110,7 +110,7 @@ describe('what a student reads in Hvarfhraði', () => {
     expect(violations(text)).toEqual([]);
   });
 
-  it('Stig 3, every screen', () => {
+  it('part 3, every screen', () => {
     const text = [
       playLevel3('correct'),
       playLevel3('wrong'),
@@ -142,7 +142,7 @@ describe('what a student reads in Hvarfhraði', () => {
     const { container, unmount } = render(<App />);
     const seen = [readable(container)];
     const ui = within(container);
-    fireEvent.click(ui.getByText(/^Stig 3:/));
+    fireEvent.click(ui.getByText(/^3\. Hvarfgangur/));
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     for (const challenge of level3) {
       clickOption(container, challenge.options[0].text);

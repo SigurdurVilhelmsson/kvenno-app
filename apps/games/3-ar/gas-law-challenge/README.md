@@ -10,17 +10,18 @@ variables are held constant: Boyle, Charles, Gay-Lussac, the combined gas law an
 
 ## Structure
 
-A menu that opens on Kanna, then the level picker and two modes, with the law and its history in a
-box ("Hvað segir PV = nRT?") below the cards. Æfingahamur plays
+The menu has Kanna, Nærmynd, the three parts below, `4. Gasblöndur og efnahvörf`, the two labs and
+Keppnishamur, with the law and its history in a box ("Hvað segir PV = nRT?") under the cards.
+Everything a student is told about progress counts the four parts (`2 af 4 hlutum lokið`). Æfingahamur plays
 the chosen level as a round, every question once in a random order (`getPracticeDeck` in
 `src/data/questions.ts`); Keppnishamur draws each question at random, with replacement
 (`getRandomQuestionForLevel`). Levels are not gated.
 
-| Stig | Laws                       | Questions | Law-selection step |
-| ---- | -------------------------- | --------- | ------------------ |
-| 1    | `ideal` only               | 13        | skipped            |
-| 2    | Boyle, Charles, Gay-Lussac | 6         | yes, in practice   |
-| 3    | combined gas law, Avogadro | 4         | yes, in practice   |
+| Part | Name                           | Laws                       | Questions | Law-selection step |
+| ---- | ------------------------------ | -------------------------- | --------- | ------------------ |
+| 1    | `Kjörgaslögmálið`              | `ideal` only               | 13        | skipped            |
+| 2    | `Boyle, Charles og Gay-Lussac` | Boyle, Charles, Gay-Lussac | 6         | yes, in practice   |
+| 3    | `Fleiri lögmál`                | combined gas law, Avogadro | 4         | yes, in practice   |
 
 Before this, every question was drawn at random from all six laws, which the Y3 review cycle rated
 a P3 failure. The iteration-5 restructure split them by law into the three curriculum-ordered levels
@@ -48,8 +49,8 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 `packages/shared/i18n/__tests__/ux-standard.test.ts`. What that changed, and what to keep:
 
 - **Every section opens with `SectionBar`** and has no game `Header`: the three levels (bar named
-  for the level, position `3/13`), Keppnishamur (`Keppnishamur: Stig 1`, no position), Gasblöndur og
-  efnahvörf, Nærmynd (position = the scene), Magnesíumtilraunin (the step of twelve) and
+  for the level, position `3/13`), Keppnishamur (`Keppnishamur: Kjörgaslögmálið`, no position), Gasblöndur
+  og efnahvörf, Nærmynd (position = the scene), Magnesíumtilraunin (the step of twelve) and
   Blöðrutilraunin (the step of nine).
 - **The practice loop is `usePracticeRun` + `PracticeActions` + `FeedbackPanel`**, in the levels
   and in Gasblöndur. No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand; the law step's
@@ -86,9 +87,9 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
   menu's fade, since the menu is still in the page above it until then. **The browser tests run in
   DejaVu Sans on CI, which is wider than the font of a cloud session:** a screen that fits here by
   12 px did not fit there. Every question of the three levels was measured at 375 by 548 in that
-  font (`FONTCONFIG_FILE` pointing at a file that maps `system-ui` to DejaVu Sans). One Stig 2
-  question is ten lines long and cannot fit, and the deck is shuffled, so the Stig 2 loop in
-  `e2e/mobile-game-screens.ts` leaves that size to Stig 3, which is the same screen.
+  font (`FONTCONFIG_FILE` pointing at a file that maps `system-ui` to DejaVu Sans). One part 2
+  question is ten lines long and cannot fit, and the deck is shuffled, so the part 2 loop in
+  `e2e/mobile-game-screens.ts` leaves that size to part 3, which is the same screen.
 
 ## Kanna: the gas laws from the student's own readings (2026-12-25)
 
@@ -306,7 +307,7 @@ and phone paths.
   `Gaslögmál`, enforced by `game-titles-agree.test.ts`. The old English title appeared at four
   student-facing sites until 2026-09-19 and is banned by name; do not reintroduce it, including in
   new UI copy.
-- **Everything a student reads is Icelandic, with a decimal comma.** Until 2026-09-22 all 13 Stig 1
+- **Everything a student reads is Icelandic, with a decimal comma.** Until 2026-09-22 all 13 part 1
   questions — the default level — carried English hints and worked solutions, and every question
   printed an English copy of its scenario under the Icelandic one. Both are gone (the `scenario_en`
   and `nameEn` fields with them), and `src/__tests__/icelandic-text.test.ts` fails on English
@@ -414,8 +415,8 @@ Siggi ruled both on 2026-12-24, from the audit plan's findings: "°C → K is ne
 six answers stored to three figures from two-figure data. He also ruled that **the levels stay in
 atm**: torr and kPa are in Gasblöndur og efnahvörf.
 
-- **Eight of the 23 questions state their temperature in °C**: 1, 6, 9 and 10 (Stig 1), 16 and 18
-  (Stig 2), 20 and 21 (Stig 3). The data keeps the kelvin the law needs and adds the stated value,
+- **Eight of the 23 questions state their temperature in °C**: 1, 6, 9 and 10 (part 1), 16 and 18
+  (part 2), 20 and 21 (part 3). The data keeps the kelvin the law needs and adds the stated value,
   `T: { value: 310, unit: 'K', celsius: 37 }`, by the game's own K = °C + 273. The scenario, the
   data box (`t = 37 °C`, `statedGiven` in `src/utils/given.ts`) print the °C and **nothing prints
   the kelvin before the answer**; lower-case `t` is °C and `T` kelvin, as in Gasblöndur. One of the two free hints says to convert, without
@@ -463,8 +464,8 @@ use the shared `Balloon`, `Burner`, `Flame`, `Tongs` and `Tube`. The graphs keep
 Every screen was read cold, with Siggi's five questions (`docs/game-ux-standard.md`). What changed:
 
 - **The questions show both states.** The moving particle view beside each question
-  (`GasLawSimulator.tsx`) drew only the state before the change, so on Stig 2 and 3 it stood still
-  while the question asked about what came after, and on Stig 1 it printed the data box a second
+  (`GasLawSimulator.tsx`) drew only the state before the change, so on parts 2 and 3 it stood still
+  while the question asked about what came after, and on part 1 it printed the data box a second
   time. It is replaced by `GivenStates.tsx` inside `Gefnar upplýsingar`: `Fyrir` and `Eftir` with
   `P₁`, `V₁`, `P₂` and the quantity asked about as `?`, and the gas drawn in Nærmynd's cylinder in
   each state. Volumes and the number of circles are in proportion between the two states, and the
@@ -488,7 +489,7 @@ Every screen was read cold, with Siggi's five questions (`docs/game-ux-standard.
 - **Fit.** The two-state box is 13 px text on a phone, so `P₂ = 0,50 atm` stays inside its card at
   360 px. The two states stand above each other between 768 and 1024 px, where the
   column is narrow. Every question of the three levels fits 375 by 548 in CI's font but the car tyre of
-  Stig 2, which is ten lines long.
+  part 2, which is ten lines long.
 
 ## Open
 
@@ -561,7 +562,7 @@ to one saved score. Points now stay in Keppnishamur and practice ends with `N af
 **Closed 2026-09-23.** Stored answers are now re-derived from their questions
 (`answers-derive.test.ts`), which found questions 2 and 11 worked with R = 0,0821: 0,211 → 0,212
 and 0,946 → 0,945. The simulator no longer prints the answer before it is given, or invents
-P = 0, n = 0 and T = 300 K for what a Stig 2/3 question leaves unstated. The printed answer is the
+P = 0, n = 0 and T = 300 K for what a part 2/3 question leaves unstated. The printed answer is the
 worked solution's own number (question 9 showed `0,08`, which the grader rejected). The challenge
 clock ends the question once when it runs out, answer or not; Enter no longer overrides a focused
 button, H and S typed into the answer field are no longer taken as shortcuts, and the time bonus

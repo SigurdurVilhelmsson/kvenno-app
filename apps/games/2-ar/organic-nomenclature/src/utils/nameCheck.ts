@@ -1,5 +1,5 @@
 /**
- * What Stig 2 says about a name a student built from parts, or typed, for a drawn molecule.
+ * What part 2 says about a name a student built from parts, or typed, for a drawn molecule.
  *
  * A name is taken apart into what each part stands for (the carbons of the chain, the kind
  * of bond, the bond's number, a side group and its number) and each is compared with the

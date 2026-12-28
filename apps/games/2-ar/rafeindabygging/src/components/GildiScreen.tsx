@@ -20,7 +20,6 @@ import {
 } from '@shared/components';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
-import { Config } from './QuantumText';
 import { GILDI_ITEMS, KANNA_ELEMENTS, NAME_OF, type GildiItem } from '../data/gildi';
 import {
   atomConfig,
@@ -37,6 +36,7 @@ import {
   type Sides,
 } from '../engine/gildi';
 import { rafeindir } from '../utils/electrons';
+import { Config } from './QuantumText';
 
 /** The section's name, on its menu card, its bar and its result. */
 export const GILDI_TITLE = 'Gildisrafeindir og jónir';
@@ -383,7 +383,8 @@ export function GildiScreen({ onComplete, onBack }: Props) {
               </div>
               <p>
                 Punktarnir sýna aðeins hve margar gildisrafeindirnar eru, ekki í hvaða svigrúmum þær
-                eru. Í leiknum Lewis-formúlur sérðu hvernig þær mynda tengi og stök rafeindapör.
+                eru. Í viðfangsefninu Lewis-formúlur sérðu hvernig þær mynda tengi og stök
+                rafeindapör.
               </p>
             </section>
 

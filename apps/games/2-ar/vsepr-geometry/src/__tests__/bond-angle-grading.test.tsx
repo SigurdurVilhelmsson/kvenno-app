@@ -17,7 +17,7 @@ import {
 } from './play';
 
 /**
- * Stig 2's angle step read numbers with `/[\d.]+/` after stripping spaces, so
+ * Part 2's angle step read numbers with `/[\d.]+/` after stripping spaces, so
  * the Icelandic decimal comma split one angle in two (`107,6` → 107 and 6) and
  * a space glued two angles into one (`90 120` → 90120). `109,5` passed only
  * because 109 happens to sit inside the ±2° tolerance. Every angle on screen

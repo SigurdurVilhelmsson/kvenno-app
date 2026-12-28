@@ -44,7 +44,7 @@ export interface Level3Challenge {
   equivalencePointIndex?: number;
 
   /**
-   * A point on a titration Stig 2 draws, at the sample's concentration given here: the answer
+   * A point on a titration part 2 draws, at the sample's concentration given here: the answer
    * is that titration's `calculatePH` at this volume, rounded, and `level3-grading.test.ts`
    * holds it there, so a problem cannot disagree with the curve.
    */
@@ -261,7 +261,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
 
   // === ONE TITRATION, FOUR POINTS ON ITS CURVE (2026-11-14) ===
   // Maurasýra since 2026-12-27. It was ediksýra, whose pH at these places Nærmynd, Teiknaðu
-  // ferilinn and Stig 1 print, so a student could read the answers there.
+  // ferilinn and part 1 print, so a student could read the answers there.
   {
     id: 8,
     type: 'titration-curve',
@@ -387,7 +387,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
   },
 ];
 
-/** The problems Stig 3 counts, in the order it poses them: `N af 9 rétt`. */
+/** The problems part 3 counts, in the order it poses them: `N af 9 rétt`. */
 export const LEVEL3_TAUGHT: Level3Challenge[] = LEVEL3_CHALLENGES.filter((c) => !c.extra);
 
 /** The Ítarefni problems, opened from the level's result and never counted. */

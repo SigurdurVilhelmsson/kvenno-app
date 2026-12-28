@@ -1,15 +1,15 @@
 /**
- * Æfa — the method, in steps, with the check built into the sequence.
+ * Part 2 — the method, in steps, with the check built into the sequence.
  *
  * Three steps per problem, in the order the method is actually run: compute x,
  * **check the assumption**, then report pH. The check is a step of its own
- * rather than a footnote, because in Beita it is the step that decides whether
+ * rather than a footnote, because in part 3 it is the step that decides whether
  * the answer is right.
  *
  * Every problem here is inside the 5 % rule (`PRACTICE_PROBLEMS` guarantees it,
  * and a test pins it), so the check always passes. That is deliberate: the
  * phase teaches the method, and meeting the exception while still learning the
- * method teaches neither. Beita breaks it.
+ * method teaches neither. Part 3 breaks it.
  *
  * **One item, its steps opening under each other** (`docs/game-ux-standard.md`):
  *
@@ -110,7 +110,7 @@ export function PracticeScreen({ onComplete, onBack }: PracticeScreenProps) {
   if (result !== null) {
     return (
       <ResultScreen
-        title="Æfa"
+        title="2. pH veikrar sýru"
         correct={result}
         total={total}
         onMenu={onBack}
@@ -159,7 +159,7 @@ function PracticeRun({
   // right answer after it is right and is not counted (`docs/game-ux-standard.md`).
   const [substituted, setSubstituted] = useState(false);
   // Items whose pH was right after their x had been printed or a hint had set the numbers in:
-  // counted by the run, not by Æfa.
+  // counted by the run, not by part 2.
   const [uncounted, setUncounted] = useState(0);
   // Counts every check, so a repeat check that fails the same way still brings
   // its message into view.
@@ -590,7 +590,7 @@ function PracticeRun({
   return (
     <div className={`mx-auto ${beside ? 'max-w-5xl' : 'max-w-3xl'}`}>
       <SectionBar
-        title="Æfa"
+        title="2. pH veikrar sýru"
         onBack={onBack}
         position={{ current: run.index + 1, total: run.total }}
       />

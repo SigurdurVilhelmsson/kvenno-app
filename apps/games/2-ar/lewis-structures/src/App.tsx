@@ -190,7 +190,7 @@ function App() {
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards, the reference, why it matters and the course line, then the way to start
-  // over. What a Lewis structure is, which used to stand above the cards, opens Stig 1
+  // over. What a Lewis structure is, which used to stand above the cards, opens part 1
   // instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
@@ -204,7 +204,7 @@ function App() {
           <div className="space-y-4 phone:space-y-3">
             {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
               <Fragment key={level}>
-                {/* Kanna stands before Stig 3: what it finds (three bonds a single formula
+                {/* Kanna stands before part 3: what it finds (three bonds a single formula
                     draws unlike are measured alike) is the question vokmyndir answer there. */}
                 {level === 3 && (
                   <MenuCard
@@ -229,7 +229,7 @@ function App() {
                 />
               </Fragment>
             ))}
-            {/* The practice of Stig 3's formal charge: nothing else tells its formulas apart. */}
+            {/* The practice of part 3's formal charge: nothing else tells its formulas apart. */}
             <MenuCard
               tone="aefing"
               icon="🧮"
@@ -289,7 +289,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

@@ -51,7 +51,7 @@ const WRONG: { form: RegExp; why: string }[] = [
     why: 'a 1:1 mixture has equal amounts; the pair is in equilibrium at every ratio',
   },
   { form: /meira sýra en basi/, why: 'ungrammatical: meira af sýru en basa' },
-  // The four below were in the problem contexts that Stig 2 and Stig 3 print above each task,
+  // The four below were in the problem contexts that parts 2 and 3 print above each task,
   // so a student read the acetate and phosphate buffers spelt two ways on one screen.
   {
     form: /fosfát/i,

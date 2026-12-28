@@ -35,7 +35,7 @@ type ActiveLevel =
  *
  * The practice beside the levels (Kerspenna) keeps its best count too since
  * 2026-12-22, and so does the bench for the class lab (Málmatilraunin). Neither
- * is a level, so neither is part of "N af 3 stigum lokið".
+ * is a level, so neither is part of "N af 3 hlutum lokið".
  */
 interface Progress {
   level1Completed: boolean;
@@ -58,36 +58,6 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
-
-const LEVELS: {
-  level: LevelNumber;
-  mode: ActiveLevel;
-  icon: string;
-  title: string;
-  description: string;
-}[] = [
-  {
-    level: 1,
-    mode: 'level1',
-    icon: '🔢',
-    title: LEVEL1_TITLE,
-    description: 'Lærðu sex reglur um oxunartölur og finndu oxunartölu frumefnis í efni.',
-  },
-  {
-    level: 2,
-    mode: 'level2',
-    icon: '🔄',
-    title: LEVEL2_TITLE,
-    description: 'Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvort efnið er oxari.',
-  },
-  {
-    level: 3,
-    mode: 'level3',
-    icon: '⚖️',
-    title: LEVEL3_TITLE,
-    description: 'Skiptu hvarfi í tvö hálfhvörf og stilltu jöfnuna með því að telja rafeindir.',
-  },
-];
 
 /** The best of the stored count and the new one. A count out of another total is replaced. */
 function best(
@@ -209,9 +179,9 @@ function App() {
     progress.malmabekkurTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Nærmynd, the levels, the practice and the class lab beside them), the reference, why
+  // cards (Nærmynd, the parts, the class lab and the Ítarefni on cells), the reference, why
   // it matters and the course line, then the way to start over. What a redox reaction is, which
-  // used to stand above the cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
+  // used to stand above the cards, opens part 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Oxun og afoxun" />
@@ -233,36 +203,34 @@ function App() {
               description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar en súlfatjónirnar breytast ekki."
             />
 
-            {LEVELS.map(({ level, mode, icon, title, description }) => (
-              <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                description={description}
-                result={levelResult(level)}
-              />
-            ))}
-
-            {/* Not a level: cell potentials and half-reactions in acid, with its own ten
-                questions. Its best count shows on the card and counts toward nothing else.
-                It goes beyond EFNA2EH05, whose handout leaves cells for later (Siggi,
-                2026-12-23), so the card carries the shared mark for it. Stig 3 is taught. */}
             <MenuCard
-              tone="aefing"
-              icon="🔋"
-              data-level-card="kerspenna"
-              onClick={() => setActiveLevel('kerspenna')}
-              title={KERSPENNA_TITLE}
-              extra
-              description="Skoðaðu galvaníker, reiknaðu spennu þess og segðu til um hvort hvarf er sjálfgengt."
-              result={
-                progress.kerspennaTotal !== undefined
-                  ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
-                  : null
-              }
+              tone={1}
+              icon="🔢"
+              data-level-card="1"
+              onClick={() => setActiveLevel('level1')}
+              title={LEVEL1_TITLE}
+              description="Lærðu sex reglur um oxunartölur og finndu oxunartölu frumefnis í efni."
+              result={levelResult(1)}
+            />
+
+            <MenuCard
+              tone={2}
+              icon="🔄"
+              data-level-card="2"
+              onClick={() => setActiveLevel('level2')}
+              title={LEVEL2_TITLE}
+              description="Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvort efnið er oxari."
+              result={levelResult(2)}
+            />
+
+            <MenuCard
+              tone={3}
+              icon="⚖️"
+              data-level-card="3"
+              onClick={() => setActiveLevel('level3')}
+              title={LEVEL3_TITLE}
+              description="Skiptu hvarfi í tvö hálfhvörf og stilltu jöfnuna með því að telja rafeindir."
+              result={levelResult(3)}
             />
 
             {/* The bench for the class lab Tilraun 3 (March). Not a level: it is never marked
@@ -277,6 +245,25 @@ function App() {
               result={
                 progress.malmabekkurTotal !== undefined
                   ? resultLabel(progress.malmabekkurCorrect, progress.malmabekkurTotal)
+                  : null
+              }
+            />
+
+            {/* Not a level: cell potentials and half-reactions in acid, with its own ten
+                questions. Its best count shows on the card and counts toward nothing else.
+                It goes beyond EFNA2EH05, whose handout leaves cells for later (Siggi,
+                2026-12-23), so the card carries the shared mark for it. Part 3 is taught. */}
+            <MenuCard
+              tone="aefing"
+              icon="🔋"
+              data-level-card="kerspenna"
+              onClick={() => setActiveLevel('kerspenna')}
+              title={KERSPENNA_TITLE}
+              extra
+              description="Skoðaðu galvaníker, reiknaðu spennu þess og segðu til um hvort hvarf er sjálfgengt."
+              result={
+                progress.kerspennaTotal !== undefined
+                  ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
                   : null
               }
             />
@@ -313,7 +300,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

@@ -4,7 +4,7 @@ import { C_WATER } from './varmabekkur';
 
 /**
  * Kanna: five predictions on system, surroundings and the sign of heat, asked before
- * Stig 1 starts at ΔH. The course's first three weeks are the book's chapter 5 from its
+ * part 1 starts at ΔH. The course's first three weeks are the book's chapter 5 from its
  * beginning (kerfi og umhverfi, varmi og vinna, innri orka), and the game used to start
  * after that. The words are the book's (m68724, m68726, m68727).
  *
@@ -141,4 +141,4 @@ export const CUPS = [SAME_HEAT.small, SAME_HEAT.large].map((grams) => ({
 }));
 
 export const KANNA_SUMMARY =
-  'Kerfið er efnin sem breytast og umhverfið er allt annað. Varmi sem kerfið gefur frá sér er neikvæður (útvermið ferli) og varmi sem það tekur til sín er jákvæður (innvermið ferli). Verði hvarfið við stöðugan þrýsting, til dæmis í opnu glasi, heitir þessi varmi vermibreyting, ΔH. Á henni hefst Stig 1.';
+  'Kerfið er efnin sem breytast og umhverfið er allt annað. Varmi sem kerfið gefur frá sér er neikvæður (útvermið ferli) og varmi sem það tekur til sín er jákvæður (innvermið ferli). Verði hvarfið við stöðugan þrýsting, til dæmis í opnu glasi, heitir þessi varmi vermibreyting, ΔH. Um hana er fyrsti hlutinn, Formerki ΔH og reglurnar tvær.';

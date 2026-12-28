@@ -77,13 +77,14 @@ const LEVELS: {
  */
 const OWN_LIST = '/efnafraedi/2-ar/games/';
 const YEAR_1_LIST = '/efnafraedi/1-ar/games/';
-export const YEAR_1_SECTIONS = 'Námsefni EFNA2AT02: Stig 2, Stig 3 og Gildisrafeindir og jónir.';
+export const YEAR_1_SECTIONS =
+  'Námsefni EFNA2AT02: Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir.';
 
 function openedFromYear1(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '1';
 }
 
-/** Stig 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
+/** Part 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
 export const YEAR_1_LEVEL3 = 'Styttu rafeindaskipanina með eðalgasi.';
 
 /** Kanna, Svigrúmsmyndir and Blokkir lotukerfisins bring no page of their own: the game gives them its background. */
@@ -102,7 +103,7 @@ function App() {
   // Each screen swap starts the new screen at the top of the page and focuses its heading (the
   // button that caused the swap has unmounted, and focus would otherwise fall to <body>). Back
   // on the menu, a phone reveals the first level not yet done, and focus goes to it at every
-  // width. Kanna comes first for a student who has not begun; one who finished Stig 1 before
+  // width. Kanna comes first for a student who has not begun; one who finished part 1 before
   // Kanna existed is not sent back to it.
   const nextLevel = ([1, 2, 3] as const).find((n) => !progress[`level${n}Completed`]);
   const nextCard = !progress.kannaCompleted && !progress.level1Completed ? 'kanna' : nextLevel;
@@ -118,7 +119,7 @@ function App() {
 
   /**
    * A level's result is recorded when its result screen opens; the best run is kept, among runs
-   * over the same items (Stig 3 counts six for a first-year and eight otherwise). Levels are
+   * over the same items (part 3 counts six for a first-year and eight otherwise). Levels are
    * not gated (ruling 2026-08-29), so they can be finished in any order, and a finished level
    * leads back to the menu from its own result screen. There is no screen for having finished
    * all three: a game has a menu, section screens and a result, nothing else
@@ -230,9 +231,9 @@ function App() {
     progress.kannaCompleted === true;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (Kanna, the levels with a practice after Stig 2 and after Stig 3, the practice beside
-  // them), why it matters and the course line, then the way to start over. What an electron configuration is, which used to stand above the
-  // cards, opens Stig 1 instead. Year 2: Teal/Cyan theme.
+  // cards (Kanna, the three parts, each practice after the part it uses), why it matters and the
+  // course line, then the way to start over. What an electron configuration is, which used to
+  // stand above the cards, opens part 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
       <Header variant="game" backHref={gamesList} gameTitle="Rafeindabygging" />
@@ -251,7 +252,7 @@ function App() {
           )}
 
           <div className="space-y-4 phone:space-y-3">
-            {/* Kanna: what ionisation energies show of shells and subshells, before Stig 1 names
+            {/* Kanna: what ionisation energies show of shells and subshells, before part 1 names
                 the quantum numbers. Nothing in it is counted. */}
             <MenuCard
               tone="kanna"
@@ -275,7 +276,7 @@ function App() {
                   description={fromYear1 && level === 3 ? YEAR_1_LEVEL3 : description}
                   result={levelResult(level)}
                 />
-                {/* Not a level: Hund's rule done by hand, once Stig 2 has taught the order of
+                {/* Not a level: Hund's rule done by hand, once part 2 has taught the order of
                     filling. Its best count shows on the card and counts toward nothing else. */}
                 {level === 2 && (
                   <MenuCard
@@ -329,7 +330,7 @@ function App() {
             />
           </div>
 
-          {/* The four quantum numbers on one card, for a student who comes back for Stig 1 */}
+          {/* The four quantum numbers on one card, for a student who comes back for part 1 */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
             <h2 className="font-semibold text-warm-700 mb-2">Skammtatölurnar fjórar</h2>
             <div className="text-sm space-y-2 text-warm-600">
@@ -371,7 +372,7 @@ function App() {
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {levelsCompleted} af 3 stigum lokið
+              {levelsCompleted} af 3 hlutum lokið
             </MenuProgress>
           )}
         </div>

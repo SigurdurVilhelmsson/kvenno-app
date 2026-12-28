@@ -37,21 +37,21 @@ const SECTIONS: {
   keptBack: (index: number) => string[];
 }[] = [
   {
-    name: 'Stig 1',
+    name: '1. Greina kraftana',
     play: playLevel1,
     total: molecules.length,
     oneTry: 0,
     keptBack: (i) => [molecules[i].explanation, 'Skautuð sameind', 'Óskautuð sameind'],
   },
   {
-    name: 'Stig 2',
+    name: '2. Raða eftir eiginleikum',
     play: playLevel2,
     total: problems.length,
     oneTry: ONE_TRY_2,
     keptBack: (i) => [problems[i].explanation, 'Mæld suðumörk'],
   },
   {
-    name: 'Stig 3',
+    name: '3. Skýra eiginleika efna',
     play: playLevel3,
     total: challenges.length,
     oneTry: 0,
@@ -129,7 +129,7 @@ describe.each(SECTIONS)('$name', ({ play, total, oneTry, keptBack }) => {
   });
 });
 
-/** Stig 2 is the only section with a one-try item. */
+/** Part 2 is the only section with a one-try item. */
 function isOneTry(index: number): boolean {
   return problems[index].compounds.length <= 2;
 }

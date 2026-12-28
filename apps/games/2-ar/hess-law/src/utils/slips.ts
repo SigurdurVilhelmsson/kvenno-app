@@ -1,10 +1,11 @@
 /**
- * The slip behind a wrong number in Stig 3, where it can be told from the number itself.
+ * The slip behind a wrong number in part 3, where it can be told from the number itself.
  *
  * A first wrong try is told what went wrong and gets a second try, so nothing here prints
  * the answer: each text names the step that was missed (`docs/game-ux-standard.md`). A
  * number that matches no slip gets `formationMethod`, the way back into the calculation.
  */
+import type { HeatTopic } from '../data/heat-problem';
 import { toSubscripts } from './formula-display';
 import { checkAnswer } from './hess-calculations';
 
@@ -76,10 +77,10 @@ export function formationMethod(item: FormationItem): string {
 }
 
 /**
- * Varmamælingar og tengjaorka: a first wrong number that matches none of the problem's own
+ * Varmamælingar and Tengjaorka: a first wrong number that matches none of the problem's own
  * slips gets the relation its topic rests on, as the teaching page states it.
  */
-export function varmiMethod(topic: 'mcdt' | 'varmamaelir' | 'tengi'): string {
+export function heatMethod(topic: HeatTopic): string {
   if (topic === 'mcdt') {
     return 'Notaðu q = m · c · ΔT með ΔT = T(lok) − T(upphaf), og gættu að einingunum.';
   }

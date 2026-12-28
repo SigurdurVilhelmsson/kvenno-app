@@ -29,7 +29,7 @@ import type { Equation } from '../data/challenges';
 import { multiplyEquationCoefficients } from '../utils/equation-math';
 import { StatePathComparison } from './StatePathComparison';
 
-export const LEVEL1_TITLE = 'Stig 1: Skilningur';
+export const LEVEL1_TITLE = '1. Formerki ΔH og reglurnar tvær';
 
 // The mistake behind each item's wrong options, printed with the answer after a last wrong try.
 // It names the mistake: the rule itself is the reason that stands above it.

@@ -257,6 +257,6 @@ describe('opened from the Year 1 list', () => {
     game.press(/Til baka/);
     expect(card().textContent).toContain('8 af 8 rétt');
     // A practice, not a level.
-    expect(container.textContent).toContain('0 af 3 stigum lokið');
+    expect(container.textContent).toContain('0 af 3 hlutum lokið');
   });
 });

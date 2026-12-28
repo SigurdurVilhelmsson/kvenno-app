@@ -8,7 +8,7 @@ import { button, playLeysni, radioWith } from './playthrough';
 
 /**
  * Leysni: „líkt leysist í líku“ as six predictions (docs/game-ux-standard.md, predict then
- * see). It used to be a tool under Stig 2 with a free pick of twelve substance and solvent
+ * see). It used to be a tool under part 2 with a free pick of twelve substance and solvent
  * pairs, its own `Athuga`, green and red verdicts and a count of its own that the menu never
  * showed.
  *

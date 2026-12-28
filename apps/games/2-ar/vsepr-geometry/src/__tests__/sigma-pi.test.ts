@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { LEVEL3_CHALLENGES } from '../data/stig3';
+import { LEVEL3_CHALLENGES } from '../data/part3';
 
 /**
- * σ- og π-tengi, Stig 3's questions on what multiple bonds are made of (book ch. 8.3, m68746).
+ * σ- og π-tengi, part 3's questions on what multiple bonds are made of (book ch. 8.3, m68746).
  * The counts are the book's: ethene has five σ bonds and one π bond, ethyne three σ and two π.
  * Each count is also worked out here from the Lewis structure the card shows, so the key cannot
  * drift from the molecule on screen.

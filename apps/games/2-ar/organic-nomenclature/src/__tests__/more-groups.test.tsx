@@ -1,5 +1,5 @@
 /**
- * Ethers, esters, amines, amides and cis/trans in Stig 3 (year-2 plan, Phase 4; Siggi,
+ * Ethers, esters, amines, amides and cis/trans in part 3 (year-2 plan, Phase 4; Siggi,
  * 2026-11-15). The book teaches each in kafli 20 (m68846–m68849) and the platform named none of
  * them. These tests hold the items to what the book says and to their own claims: where an
  * explanation says two compounds are isomers, their molecular formulas are counted here.

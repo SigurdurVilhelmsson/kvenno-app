@@ -47,7 +47,7 @@ interface Props {
 }
 
 /**
- * Kanna: the opening of the book's chapter 5, met as five predictions before Stig 1
+ * Kanna: the opening of the book's chapter 5, met as five predictions before part 1
  * starts at ΔH. What a system is, which way heat goes and what its sign says, that heat
  * is not temperature, that what one side gives the other takes, and that work changes a
  * system's energy too. Nothing is counted (`docs/game-ux-standard.md`).

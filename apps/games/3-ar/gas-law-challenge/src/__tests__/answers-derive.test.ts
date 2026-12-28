@@ -20,11 +20,11 @@ import { celsiusLabel, givenLabel } from '../utils/given';
  *
  * **Figures (Siggi, 2026-12-24).** Every printed answer is rounded to the figures its data
  * has. Six answers carried three figures on two-figure data (3,82 L from 1,0 atm and
- * 0,15 mól), which is the habit Einingagreining's Stig 0 teaches against. Each is now
+ * 0,15 mól), which is the habit Einingagreining's Markverðir stafir teaches against. Each is now
  * either rounded (3,8 L) or its data states a third figure (1,00 atm), and the tests below
  * count the figures of every given, so a new question cannot bring the habit back.
  *
- * The second state of a Stig 2 or 3 question is in its data (`second`), and the test
+ * The second state of a part 2 or 3 question is in its data (`second`), and the test
  * checks the scenario really states it, so the two cannot drift apart.
  */
 

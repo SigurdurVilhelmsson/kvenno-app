@@ -5,7 +5,7 @@ import { problems } from '../components/Level2';
 import { forceSlipLines, listForces, orderSlip, type ForceId } from '../utils/slips';
 
 /**
- * What a first wrong verdict says in Stig 1 and Stig 2. It has to be true of the answer given
+ * What a first wrong verdict says in parts 1 and 2. It has to be true of the answer given
  * and it must not hand over the answer: no missing force is named or counted, and no place in
  * an order is pointed at (docs/game-ux-standard.md).
  */

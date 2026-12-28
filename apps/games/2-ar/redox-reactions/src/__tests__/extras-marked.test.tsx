@@ -9,7 +9,7 @@ import App from '../App';
 /**
  * EFNA2EH05 gives oxidation and reduction one week, and its handout leaves cells and cell
  * potentials for later. Kerspenna goes beyond the course, so its card carries the shared
- * mark for extras (Siggi, 2026-12-23). Stig 3 does not: the handout's exercise 5 asks for
+ * mark for extras (Siggi, 2026-12-23). Part 3 does not: the handout's exercise 5 asks for
  * half-reactions, and Siggi ruled the mark off it the same day. A marked section stays and
  * counts as before; the mark only says the course does not ask for it.
  */

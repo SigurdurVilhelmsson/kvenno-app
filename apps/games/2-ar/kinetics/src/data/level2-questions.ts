@@ -48,7 +48,7 @@ export function rateConstantOf(challenge: RateLawChallenge): number {
   return row.initialRate / denominator;
 }
 
-/** How far a student's k may sit from the true one, relative: 2 %, as Hess Stig 3 grades. */
+/** How far a student's k may sit from the true one, relative: 2 %, as Hess part 3 grades. */
 export const RATE_CONSTANT_TOLERANCE = 0.02;
 
 /** Whether a written k matches the challenge's, read with the decimal comma. */

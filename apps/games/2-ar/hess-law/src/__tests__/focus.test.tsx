@@ -2,6 +2,11 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
+import { CHALLENGES } from '../data/challenges';
+import { PUZZLES } from '../data/puzzles';
 import {
   answerLevel1,
   answerLevel3,
@@ -12,11 +17,6 @@ import {
   retry,
   solvePuzzle,
 } from './level-play';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
-import { CHALLENGES } from '../data/challenges';
-import { PUZZLES } from '../data/puzzles';
 
 /**
  * Where focus goes (design P3): after `Athuga` to the verdict group, never to `Næsta` and
@@ -54,7 +54,7 @@ function expectVerdictFocused(text: 'Rétt!' | 'Rangt') {
   expect(focused()?.textContent).toContain(text);
 }
 
-describe('Stig 1', () => {
+describe('1. Formerki ΔH og reglurnar tvær', () => {
   it('focuses the verdict, the options after `Reyna aftur`, and the next item’s title', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
@@ -79,7 +79,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Jöfnur lagðar saman', () => {
   it('focuses the verdict after a wrong check and after the solve', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
@@ -118,7 +118,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. ΔH úr myndunarvermi', () => {
   it('focuses the verdict, then the field after `Reyna aftur`', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);

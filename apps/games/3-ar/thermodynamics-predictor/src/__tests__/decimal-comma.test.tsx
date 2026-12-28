@@ -132,7 +132,7 @@ describe('decimal comma on screen', () => {
 
   it('in Kanna', () => {
     const { container } = render(<App />);
-    press(container, /ΔG° breytist með hitastigi/);
+    press(container, /ΔG° og hitastig/);
     for (const T of ['200', '499', '500', '501', '1200']) {
       fireEvent.change(within(container).getByLabelText(/Hitastig:/), { target: { value: T } });
       readScreen(container, `Kanna at ${T} K`);

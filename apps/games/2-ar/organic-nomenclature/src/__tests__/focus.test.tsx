@@ -2,6 +2,15 @@
 import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { Level1, LEVEL1_ITEMS, LEVEL1_TITLE } from '../components/Level1';
+import { hintFor, Level2, LEVEL2_TITLE, molecules } from '../components/Level2';
+import { Level3, LEVEL3_ITEMS } from '../components/Level3';
+import {
+  BUILD_CHALLENGES,
+  BUILD_TITLE,
+  hintFor as buildHintFor,
+  StructureFromNameChallenge,
+} from '../components/StructureFromNameChallenge';
 import {
   advance,
   begin,
@@ -15,15 +24,6 @@ import {
   throughLevel3Teaching,
   typeName,
 } from './play';
-import { Level1, LEVEL1_ITEMS, LEVEL1_TITLE } from '../components/Level1';
-import { hintFor, Level2, LEVEL2_TITLE, molecules } from '../components/Level2';
-import { Level3, LEVEL3_ITEMS } from '../components/Level3';
-import {
-  BUILD_CHALLENGES,
-  BUILD_TITLE,
-  hintFor as buildHintFor,
-  StructureFromNameChallenge,
-} from '../components/StructureFromNameChallenge';
 
 /**
  * Where focus goes (design P3): after `Athuga` to the verdict group, never to `Næsta` and
@@ -68,7 +68,7 @@ function expectItemFocused(text: string) {
   expect(focused()?.textContent).toContain(text);
 }
 
-describe('Stig 1', () => {
+describe('1. Forskeyti og viðskeyti', () => {
   it('focuses the section’s name on each page, then the verdict, the options and the next question', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
@@ -111,7 +111,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Fimm virknihópar', () => {
   it('focuses the verdict, then the next question', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
@@ -129,7 +129,7 @@ describe('Stig 3', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Alkanar, alkenar og alkýnar', () => {
   function start() {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);

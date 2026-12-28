@@ -6,10 +6,10 @@ import { HybridPicture } from '../components/HybridPicture';
 import { OrbitalsPage } from '../components/OrbitalsPage';
 import { blendedText, HYBRIDS, hybridOf } from '../data/hybrids';
 import { SHAPE_TABLE } from '../data/molecules';
-import { EXAMPLE_NONPOLAR, EXAMPLE_POLAR, LEVEL3_CHALLENGES } from '../data/stig3';
+import { EXAMPLE_NONPOLAR, EXAMPLE_POLAR, LEVEL3_CHALLENGES } from '../data/part3';
 
 /**
- * Stig 3's pictures of svigrúmablöndun, and the page the level opens on. The level asked about
+ * Part 3's pictures of svigrúmablöndun, and the page the level opens on. The level asked about
  * sp, σ and π without having said what they are: now the page comes first, and it may not answer
  * a question that follows it.
  */
@@ -58,9 +58,11 @@ describe('svigrúmablöndun', () => {
   });
 });
 
-describe('the page Stig 3 opens on', () => {
+describe('the page part 3 opens on', () => {
   const page = () =>
-    render(<OrbitalsPage title="Stig 3" onBack={vi.fn()} onStart={vi.fn()} />).container;
+    render(
+      <OrbitalsPage title="3. Svigrúmablöndun og skautun" onBack={vi.fn()} onStart={vi.fn()} />
+    ).container;
 
   it('explains every word the questions use', () => {
     const text = page().textContent ?? '';

@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { open } from './playthrough';
 
-// Stig 2's hints open one at a time under the board. Opening the last one
+// Part 2's hints open one at a time under the board. Opening the last one
 // unmounted the button just pressed, so focus fell to <body> (design P3.5).
 // Each hint now takes focus as it opens, as the shared HintSystem's tiers do.
 
 afterEach(cleanup);
 
-describe('lewis-structures Stig 2 hint focus', () => {
+describe('lewis-structures part 2 hint focus', () => {
   it('focuses each hint as it opens, and never <body>', () => {
     const { ui } = open(2);
     let opened = 0;

@@ -1,7 +1,7 @@
 import type { HalfReaction } from '../data/half-reactions';
 
 /**
- * Reading what a student typed into a Stig 3 answer field.
+ * Reading what a student typed into a part 3 answer field.
  *
  * The identify step asks "Hvað oxast?" about a species shown as `Cu²⁺`, `O₂` or `Br⁻`. A phone
  * keyboard has no superscripts or subscripts, so the same answer arrives as `Cu2+`, `O2` or
@@ -81,6 +81,6 @@ export function parseWholeNumber(text: string): number {
 
 /**
  * Said beside a right answer that a hint, or `Sýna svarið`, had already given: it is not counted
- * (REVIEW-QUEUE C3, extended to Stig 1 and Stig 3 on 2026-11-15).
+ * (REVIEW-QUEUE C3, extended to parts 1 and 3 on 2026-11-15).
  */
 export const HINT_GAVE_ANSWER = 'Vísbendingin gaf svarið, svo svarið telst ekki með.';

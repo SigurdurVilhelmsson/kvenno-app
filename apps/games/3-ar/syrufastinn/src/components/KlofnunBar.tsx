@@ -3,7 +3,7 @@
  *
  * **Not to scale as a fraction of the beaker.** The scale runs 0–25 %, which holds the largest
  * share in the game (flússýra at 0,010 M, 22,9 %) and leaves the limit a fifth of the way along.
- * It ran 0–10 % until 2026-12-27, where the rule-breakers of Beita all filled the bar to its end
+ * It ran 0–10 % until 2026-12-27, where the rule-breakers of part 3 all filled the bar to its end
  * and a line of small print had to explain the scale: its ends and the limit are labelled now.
  *
  * Under the limit the bar is indigo and over it amber: green and red are the
@@ -33,7 +33,7 @@ const OVER = '#d97706';
  *
  * Two decimals, except below 0,01 % where two decimals print `0,00` — which
  * says nothing dissociated, beside an [H⁺] that says otherwise. Fenól at 1,0 M
- * is 0,0011 %, and it is Æfa's first problem. Every screen that prints a
+ * is 0,0011 %, and it is part 2's first problem. Every screen that prints a
  * percentage goes through this, so the sentence and the bar under it agree.
  */
 export function formatPercent(percent: number): string {

@@ -6,6 +6,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { formatScientific, molarMassOf } from '@shared/utils';
 
+import { ExploreScreen } from '../components/ExploreScreen';
+import { formatPercent } from '../components/KlofnunBar';
+import { UnderstandScreen } from '../components/UnderstandScreen';
+import { MONOPROTIC_ACIDS } from '../data/acids';
+import { APPLY_PROBLEMS, PRACTICE_PROBLEMS, gradeApply } from '../data/problems';
+import { percentDissociation } from '../engine/grade';
+import { solveWeakAcid } from '../engine/ka';
+import { PH_METHOD, X_METHOD } from '../engine/slips';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   checkPH,
@@ -20,14 +28,6 @@ import {
   typed,
   xOf,
 } from './play';
-import { ExploreScreen } from '../components/ExploreScreen';
-import { formatPercent } from '../components/KlofnunBar';
-import { UnderstandScreen } from '../components/UnderstandScreen';
-import { MONOPROTIC_ACIDS } from '../data/acids';
-import { APPLY_PROBLEMS, PRACTICE_PROBLEMS, gradeApply } from '../data/problems';
-import { percentDissociation } from '../engine/grade';
-import { solveWeakAcid } from '../engine/ka';
-import { PH_METHOD, X_METHOD } from '../engine/slips';
 
 /**
  * What the game says, checked against what the game computes.
@@ -69,7 +69,7 @@ function sources(): { file: string; text: string }[] {
   return out;
 }
 
-/** Play Æfa's first problem to its pH step. */
+/** Play part 2's first problem to its pH step. */
 function toPHStep() {
   const p = openPractice();
   checkX(typed(xOf(p)));
@@ -80,7 +80,7 @@ function toPHStep() {
 /** The first match of `re` in `text`, so a failure names the offending words, not the whole file. */
 const found = (text: string, re: RegExp) => text.match(re)?.[0];
 
-describe('Æfa feedback', () => {
+describe('Part 2 feedback', () => {
   it('names the forgotten minus when the pH answer is negative, not when it is above 7', () => {
     // Leaving out the minus gives log₁₀[H⁺], which is negative. The text used to
     // say the mistake showed as "a positive number above 7", the opposite.
@@ -130,7 +130,7 @@ describe('Æfa feedback', () => {
   });
 
   it('prints the klofnunarhlutfall the bar prints, including below 0,01 %', () => {
-    // Fenól at 1,0 M is Æfa's first problem at 0,0011 %. Two decimals made the
+    // Fenól at 1,0 M is part 2's first problem at 0,0011 %. Two decimals made the
     // sentence say 0,00 % — nothing dissociated — above a bar saying 0,0011 %.
     const p = openPractice();
     expect(p.percentDissociated).toBeLessThan(0.01);
@@ -171,7 +171,7 @@ describe('Æfa feedback', () => {
     expect(differed).toBeGreaterThan(0);
   });
 
-  it('never prints a percentage as zero anywhere in Æfa', () => {
+  it('never prints a percentage as zero anywhere in part 2', () => {
     for (const p of PRACTICE_PROBLEMS) {
       expect(formatPercent(p.percentDissociated), p.id).not.toMatch(/^0,0+$/);
     }
@@ -179,12 +179,12 @@ describe('Æfa feedback', () => {
 });
 
 describe('constants as the source gives them', () => {
-  // Decision 108. Æfa printed Ka = 1,80e-5 and Skilja x = 1,333e-3 M, and Kanna's
-  // table 4,90 × 10⁻¹⁰, where Beita prints Ka as Appendix D does, 1,8 × 10⁻⁵.
+  // Decision 108. Part 2 printed Ka = 1,80e-5 and part 1 x = 1,333e-3 M, and Kanna's
+  // table 4,90 × 10⁻¹⁰, where part 3 prints Ka as Appendix D does, 1,8 × 10⁻⁵.
   // Only what models the answer to type keeps the e-form.
   const eForm = /\d,\d+e-?\d/;
 
-  it('Æfa states Ka to two figures, not in e-notation', () => {
+  it('part 2 states Ka to two figures, not in e-notation', () => {
     const p = openPractice();
     const statement = screen.getByText(/lausn af/).closest('p')?.textContent ?? '';
     expect(statement).toContain(`Ka = ${formatScientific(p.acid.ka, 2)}`);
@@ -197,7 +197,7 @@ describe('constants as the source gives them', () => {
     expect(found(hint, eForm)).toBeUndefined();
   });
 
-  it('Skilja prints the exact x without e-notation', () => {
+  it('part 1 prints the exact x without e-notation', () => {
     render(<UnderstandScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: /^3\./ }));
     const text = document.body.textContent ?? '';
@@ -283,7 +283,7 @@ describe('Kanna, predict before observe', () => {
   });
 });
 
-describe('Skilja, bases and salts', () => {
+describe('Part 1, bases and salts', () => {
   it('works 0,10 M ammóníak to its pH, and sorts the three salts', () => {
     render(<UnderstandScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: '6. Basar og sölt' }));
@@ -292,13 +292,13 @@ describe('Skilja, bases and salts', () => {
     expect(text).toMatch(/basísk, pH 8,87/);
     expect(text).toMatch(/súr, pH 5,13/);
     expect(text).toMatch(/hlutlaus, pH 7/);
-    // The last page: Æfa follows, so the one orange button says Byrja.
+    // The last page: Part 2 follows, so the one orange button says Byrja.
     expect(screen.getByRole('button', { name: 'Byrja' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
   });
 });
 
-describe('Skilja', () => {
+describe('1. Sýrufastajafnan', () => {
   const ediksyra = MONOPROTIC_ACIDS.find((a) => a.id === 'ediksyra')!;
   const s = solveWeakAcid(ediksyra.ka, 0.1);
 
@@ -342,7 +342,7 @@ describe('Skilja', () => {
   });
 });
 
-describe('Beita text', () => {
+describe('Part 3 text', () => {
   it('writes no decimal separator between superscript digits', () => {
     // `10⁻²·⁸⁷` used a raised dot for the decimal comma, and the same game uses
     // `·` for multiplication — it reads as 10⁻² · 87.
@@ -357,7 +357,7 @@ describe('Beita text', () => {
   });
 });
 
-describe('Beita feedback', () => {
+describe('Part 3 feedback', () => {
   it("reads each klofnun mistake off the number it produces at this problem's C", () => {
     // Written when the problem was fenól at 1,0 M, where x/C is x itself, so
     // "1,3 × 10⁻³ means you forgot the 100" was true. At 0,100 M it is not:
@@ -403,7 +403,7 @@ describe('Icelandic', () => {
 
   it('calls a dilute solution thin, not weak', () => {
     // ordabok.md: dilute solution;þunn lausn. `Veik` is acid strength, and
-    // Skilja's last step exists to keep strength and dilution apart.
+    // part 1's last step exists to keep strength and dilution apart.
     for (const { file, text } of sources()) {
       expect(found(text, /\bveik\p{L}* lausn/iu), file).toBeUndefined();
     }

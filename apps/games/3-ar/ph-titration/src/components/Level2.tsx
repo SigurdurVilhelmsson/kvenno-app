@@ -48,7 +48,7 @@ import { Symbols } from './Symbols';
 import { TitrationApparatus } from './TitrationApparatus';
 import { TitrationCurve } from './TitrationCurve';
 
-const TITLE = 'Stig 2: Framkvæmd';
+const TITLE = '2. Títrun með litvísi';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
@@ -91,7 +91,7 @@ const POUR =
   'flex-1 min-h-11 whitespace-nowrap rounded-xl border-2 border-sky-300 bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-900 transition-colors hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700';
 
 /**
- * Stig 2 runs as a titration in the lab does (2026-11-14, Siggi's go-ahead):
+ * Part 2 runs as a titration in the lab does (2026-11-14, Siggi's go-ahead):
  * choose the litvísir, titrate until it changes colour and read the burette
  * (the endpoint), then work out the sample's concentration, which the task
  * does not give.

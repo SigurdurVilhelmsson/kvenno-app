@@ -7,7 +7,7 @@ import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 
 /**
- * Playing Stig 2 and Stig 3 through their own controls, for the tests that
+ * Playing parts 2 and 3 through their own controls, for the tests that
  * need a screen some way in. Nothing here is a test; a file that uses it calls
  * `clockPastNextGuard()` first, since the buttons a check brings in ignore a
  * press within 400 ms.
@@ -83,14 +83,14 @@ function playFields(answers: Record<string, string>, how: Play) {
   press('Athuga');
 }
 
-// ---------------------------------------------------------------- Stig 2
+// ---------------------------------------------------------------- part 2
 
 const problemOf = (puzzle: { problemId: number }) =>
   BUFFER_PROBLEMS.find((p) => p.id === puzzle.problemId)!;
 
 export type Direction = 'Hærra' | 'Jafnt' | 'Lægra';
 
-/** What Stig 2 grades a puzzle against. */
+/** What part 2 grades a puzzle against. */
 export function truth2(puzzle: Level2Puzzle) {
   const problem = problemOf(puzzle);
   const diff = problem.targetPH - problem.pKa;
@@ -125,7 +125,7 @@ export function playMasses(puzzle: Level2Puzzle, how: Play = 'right') {
   playFields({ 'Massi sýru': typed(t.acidMass), 'Massi basa': typed(t.baseMass) }, how);
 }
 
-/** One Stig 2 puzzle, up to its last verdict. */
+/** One part 2 puzzle, up to its last verdict. */
 export function playLevel2(
   puzzle: Level2Puzzle,
   how: { direction?: Play; ratio?: Play; masses?: Play } = {}
@@ -135,7 +135,7 @@ export function playLevel2(
   playMasses(puzzle, how.masses);
 }
 
-/** Stig 2 past its teaching page, with every puzzle before `index` played right. */
+/** Part 2 past its teaching page, with every puzzle before `index` played right. */
 export function openLevel2(
   index = 0,
   onResult: (correct: number, total: number) => void = () => {},
@@ -150,9 +150,9 @@ export function openLevel2(
   return LEVEL2_PUZZLES[index];
 }
 
-// ---------------------------------------------------------------- Stig 3
+// ---------------------------------------------------------------- part 3
 
-/** What Stig 3 grades a puzzle against. */
+/** What part 3 grades a puzzle against. */
 export function truth3(puzzle: Level3Puzzle) {
   const problem = problemOf(puzzle);
   return { problem, ...solveStockRecipe(problem, puzzle) };
@@ -168,7 +168,7 @@ export function playVolumes(puzzle: Level3Puzzle, how: Play = 'right') {
   playFields({ 'Rúmmál sýru': typed(t.acidVolume), 'Rúmmál basa': typed(t.baseVolume) }, how);
 }
 
-/** One Stig 3 puzzle, up to its last verdict. */
+/** One part 3 puzzle, up to its last verdict. */
 export function playLevel3(
   puzzle: Level3Puzzle,
   how: { ratio?: Play; moles?: Play; volumes?: Play } = {}
@@ -178,7 +178,7 @@ export function playLevel3(
   playVolumes(puzzle, how.volumes);
 }
 
-/** Stig 3 past its teaching page, with every puzzle before `index` played right. */
+/** Part 3 past its teaching page, with every puzzle before `index` played right. */
 export function openLevel3(
   index = 0,
   onResult: (correct: number, total: number) => void = () => {},

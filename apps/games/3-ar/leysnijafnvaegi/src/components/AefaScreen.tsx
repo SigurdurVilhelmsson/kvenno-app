@@ -30,7 +30,7 @@ import { Sci } from './Sci';
 import { ScientificInput } from './ScientificInput';
 
 /**
- * Æfa — compute the molar solubility from Ksp, and the reverse.
+ * Part 2 — compute the molar solubility from Ksp, and the reverse.
  *
  * The loop is the shared one (`docs/game-ux-standard.md`): `Athuga`, a verdict
  * that says what is wrong without giving the answer, `Reyna aftur` with what
@@ -118,7 +118,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   if (result !== null) {
     return (
       <ResultScreen
-        title="Æfa"
+        title="2. Reikna mólarleysni og Ksp"
         correct={result}
         total={total}
         onMenu={onBack}
@@ -237,7 +237,7 @@ function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: num
   return (
     <div ref={rootRef} className="mx-auto max-w-5xl">
       <SectionBar
-        title="Æfa"
+        title="2. Reikna mólarleysni og Ksp"
         onBack={onBack}
         position={{ current: run.index + 1, total: run.total }}
       />

@@ -17,8 +17,8 @@ import {
 } from './level-play';
 
 /**
- * Stig 2 counts its taught puzzles only (Siggi, 2026-12-23: "Each level counts its taught
- * items only: Hess Stig 2 ends N af 6 rétt. The Ítarefni items follow, marked, and a student
+ * Part 2 counts its taught puzzles only (Siggi, 2026-12-23: "Each level counts its taught
+ * items only: Hess part 2 ends N af 6 rétt. The Ítarefni items follow, marked, and a student
  * may stop before them."). The six puzzles end in the result; the result offers the two
  * Born-Haber puzzles; they are played marked and uncounted and lead back to the same result.
  */
@@ -43,7 +43,7 @@ function open() {
   };
 }
 
-describe('Stig 2 and its Ítarefni puzzles', () => {
+describe('Part 2 and its Ítarefni puzzles', () => {
   it('is six counted puzzles and two that follow', () => {
     expect(TAUGHT).toHaveLength(6);
     expect(EXTRAS).toHaveLength(2);

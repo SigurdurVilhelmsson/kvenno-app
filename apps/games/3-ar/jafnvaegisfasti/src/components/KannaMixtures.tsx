@@ -33,7 +33,7 @@ const K = reaction.constant!.value;
 const PRESETS: { label: string; amounts: Record<string, number> }[] = [
   { label: 'Bara hvarfefni', amounts: { CO: 0.02, 'H₂O': 0.02, 'CO₂': 0, 'H₂': 0 } },
   { label: 'Bara myndefni', amounts: { CO: 0, 'H₂O': 0, 'CO₂': 0.02, 'H₂': 0.02 } },
-  // Not the book's second experiment, which Æfa and Beita ask about.
+  // Not the book's second experiment, which parts 2 and 3 ask about.
   { label: 'Mikið af myndefnum', amounts: { CO: 0.01, 'H₂O': 0.002, 'CO₂': 0.03, 'H₂': 0.04 } },
   { label: 'Þynnri hvarfefni', amounts: { CO: 0.002, 'H₂O': 0.002, 'CO₂': 0, 'H₂': 0 } },
 ];

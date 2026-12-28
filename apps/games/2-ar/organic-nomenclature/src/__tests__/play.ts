@@ -55,10 +55,10 @@ export const position = (container: HTMLElement) =>
     .map((el) => el.textContent?.trim() ?? '')
     .find((text) => /^\d+\/\d+$/.test(text)) ?? '';
 
-// --- Stig 1 and Stig 3: teaching pages, then choices ---------------------------------------
+// --- parts 1 and 3: teaching pages, then choices ---------------------------------------
 
 /**
- * Stig 1's three teaching pages. The third is the chain to try things on, and its button
+ * Part 1's three teaching pages. The third is the chain to try things on, and its button
  * comes only once both of its controls have been used. A page's button ignores a press within
  * 400 ms of the page opening, so a test that holds the clock passes `tick` to move it on.
  */
@@ -73,7 +73,7 @@ export function throughLevel1Teaching(ui: Ui, tick: () => void = () => {}) {
   begin(ui);
 }
 
-/** Stig 3's two teaching pages: the four groups, then the ester. */
+/** Part 3's two teaching pages: the four groups, then the ester. */
 export function throughLevel3Teaching(ui: Ui, tick: () => void = () => {}) {
   tick();
   onward(ui);
@@ -82,7 +82,7 @@ export function throughLevel3Teaching(ui: Ui, tick: () => void = () => {}) {
 }
 
 /**
- * From Stig 3's result into its Ítarefni: the button on the result, then the two pages
+ * From part 3's result into its Ítarefni: the button on the result, then the two pages
  * (eter, amín og amíð; cis og trans) that come before the seven uncounted questions.
  */
 export function openLevel3Extras(ui: Ui, tick: () => void = () => {}) {
@@ -121,7 +121,7 @@ export function answerThrough(ui: Ui, container: HTMLElement, count: number) {
 export const questionText = (container: HTMLElement) =>
   (container.querySelector('[data-item-start]')?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
-// --- Stig 2: a name built from parts, or typed ---------------------------------------------
+// --- part 2: a name built from parts, or typed ---------------------------------------------
 
 export const nameField = (container: HTMLElement) =>
   container.querySelector<HTMLInputElement>('input[type=text]');

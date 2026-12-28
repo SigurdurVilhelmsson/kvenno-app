@@ -17,7 +17,7 @@ import { begin, clockPastGuards, onward, press, questionText } from './play';
  * follows and `Byrja` when the questions do. A page whose point is to try things shows a line
  * where the button will stand until everything on it has been tried.
  *
- * Stig 2 and Byggja sameindir used to open straight on their first item, and Stig 1 walked
+ * Part 2 and Byggja sameindir used to open straight on their first item, and part 1 walked
  * fourteen cards one prefix at a time. Queries are scoped to the rendered container.
  */
 
@@ -27,7 +27,7 @@ afterEach(cleanup);
 const buttons = (container: HTMLElement) =>
   [...container.querySelectorAll('button')].map((b) => b.textContent!.trim());
 
-describe('Stig 1', () => {
+describe('1. Forskeyti og viðskeyti', () => {
   it('has three pages, the third a chain to try both controls on', () => {
     const { container } = render(<Level1 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
@@ -69,7 +69,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Alkanar, alkenar og alkýnar', () => {
   it('opens on the three rules, each with a worked example that is not asked later', () => {
     const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);
@@ -99,7 +99,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Fimm virknihópar', () => {
   it('has two pages before its questions: four groups, then the ester', () => {
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const ui = within(container);

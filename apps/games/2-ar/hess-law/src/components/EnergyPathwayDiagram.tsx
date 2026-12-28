@@ -23,7 +23,7 @@ interface EnergyPathwayDiagramProps {
   /** The chosen equations with their ΔH as set, in the order of the cards. */
   steps: PathwayStep[];
   /**
-   * Target ΔH to reach, drawn as the `Markmið` line, or null to leave it out. Stig 2 passes
+   * Target ΔH to reach, drawn as the `Markmið` line, or null to leave it out. Part 2 passes
    * null until the answer is checked: the card asks the student to find this value, and a
    * line on the drawing turned that into steering the staircase onto it (decisions item 76).
    * The scale leaves it out too, so the empty space on the drawing does not place it.

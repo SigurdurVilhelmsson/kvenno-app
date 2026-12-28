@@ -40,8 +40,8 @@ describe('Oxun og afoxun, Icelandic only', () => {
     expect(container.textContent).toContain('Notaðu oxunartölur til að sjá hvað oxast');
     expect(container.textContent).toContain('Hreint frumefni: 0');
 
-    // Stig 1's teaching page, the longest text that came from the translations.
-    fireEvent.click(ui.getByRole('button', { name: /Stig 1: Oxunartölur/ }));
+    // Part 1's teaching page, the longest text that came from the translations.
+    fireEvent.click(ui.getByRole('button', { name: /1\. Oxunartölur/ }));
     expect(container.textContent).toContain('Hvað eru redox-hvörf?');
     expect(container.textContent).toContain(
       'efnahvarf þar sem rafeindir flytjast frá einu efni til annars'

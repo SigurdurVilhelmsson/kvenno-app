@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   RATIO,
@@ -21,7 +22,6 @@ import {
   typed,
   wrongDirection,
 } from './play';
-import App from '../App';
 
 /**
  * Where focus goes, and where the page is.
@@ -156,7 +156,7 @@ describe('a new problem and a new screen', () => {
     top = -500;
     render(<App />);
     expect(window.scrollBy).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3:/ }));
+    fireEvent.click(screen.getByRole('button', { name: /3\. Stuðpúði úr birgðalausnum/ }));
     expect(window.scrollBy).toHaveBeenCalledWith({ top: -500, behavior: 'auto' });
     await settle();
     expect(focused()?.textContent).toBe('Frá massa til rúmmáls');
@@ -167,13 +167,13 @@ describe('a new problem and a new screen', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     await settle();
     expect(focused()).toBe(screen.getByRole('heading', { level: 1 }));
-    expect(focused()?.textContent).toBe('Stig 3: Hönnun');
+    expect(focused()?.textContent).toBe('3. Stuðpúði úr birgðalausnum');
   });
 
   it('the result opens with its heading focused, and the menu with the next level card', async () => {
     render(<App />);
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1:/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Hugmyndin/ }));
     await settle();
     for (let task = 0; task < 6; task += 1) {
       const forward = () => screen.getByRole('button', { name: 'Áfram' }) as HTMLButtonElement;
@@ -188,6 +188,8 @@ describe('a new problem and a new screen', () => {
     expect(focused()?.tagName).toMatch(/^H\d$/);
     press('Til baka í valmynd');
     await settle(300);
-    expect(focused()).toBe(screen.getByRole('button', { name: /Stig 2:/ }));
+    expect(focused()).toBe(
+      screen.getByRole('button', { name: /2\. Henderson-Hasselbalch-jafnan/ })
+    );
   });
 });

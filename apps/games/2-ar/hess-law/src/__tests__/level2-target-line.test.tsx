@@ -2,12 +2,12 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { check, clockPastNextGuard, solvePuzzle } from './level-play';
 import { Level2 } from '../components/Level2';
 import { PUZZLES } from '../data/puzzles';
+import { check, clockPastNextGuard, solvePuzzle } from './level-play';
 
 /**
- * Stig 2's card says `ΔH = ? kJ (finndu þetta!)`, and the energy drawing beside it used to
+ * Part 2's card says `ΔH = ? kJ (finndu þetta!)`, and the energy drawing beside it used to
  * draw the target as a `Markmið` line as soon as one equation was chosen, so a student could
  * steer the staircase onto the line instead of working out the value (decisions item 76).
  * The line then waited for a check, right or wrong. Under a wrong check it still handed over

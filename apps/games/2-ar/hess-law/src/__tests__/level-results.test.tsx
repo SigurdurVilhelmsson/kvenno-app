@@ -23,14 +23,14 @@ import {
 } from './level-play';
 
 /**
- * No running score (mobile-pass decision 1, ruled (b)). Stig 1 and 2 showed a
- * `Stig` tile beside a `Lokið` tally of right answers, Stig 3 showed `N stig`,
+ * No running score (mobile-pass decision 1, ruled (b)). Parts 1 and 2 showed a
+ * `Stig` tile beside a `Lokið` tally of right answers, part 3 showed `N stig`,
  * and the menu and the end screen added the levels up into `Heildarstig`. Now
  * each level counts its right answers, ends on the shared result screen as
  * `N af M rétt`, and the menu shows that count on the level's card.
  *
  * The counting rule (`docs/game-ux-standard.md`): a right answer counts, on the
- * first try or the second, and never once the answer has been printed. Stig 2's
+ * first try or the second, and never once the answer has been printed. Part 2's
  * cards may be checked any number of times; a puzzle passed with `Sleppa` is not
  * counted.
  *
@@ -53,13 +53,13 @@ const resultOf = (container: HTMLElement) => container.querySelector('[data-resu
 
 function expectNoScore(container: HTMLElement) {
   for (const pattern of RUNNING_SCORE) expect(container.textContent).not.toMatch(pattern);
-  // Stig 1 and 2's header tile was a bare number over the word "Stig".
+  // Parts 1 and 2's header tile was a bare number over the word "Stig".
   const tiles = Array.from(container.querySelectorAll('.text-xs')).map((e) => e.textContent);
   expect(tiles).not.toContain('Stig');
   expect(tiles).not.toContain('Lokið');
 }
 
-describe('Stig 1', () => {
+describe('1. Formerki ΔH og reglurnar tvær', () => {
   function start() {
     const onComplete = vi.fn();
     const { container } = render(<Level1 onComplete={onComplete} onBack={vi.fn()} />);
@@ -110,7 +110,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Jöfnur lagðar saman', () => {
   it('counts a puzzle solved after a wrong check, and shows no score', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
@@ -161,7 +161,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. ΔH úr myndunarvermi', () => {
   it('shows no score on the way and counts only the right answers', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
@@ -228,7 +228,7 @@ describe('the menu', () => {
     );
     const { container } = render(<App />);
     const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /Stig 3: Útreikningar/ }));
+    fireEvent.click(ui.getByRole('button', { name: /3\. ΔH úr myndunarvermi/ }));
     begin(ui);
     for (let i = 0; i < 6; i++) {
       answerLevel3(ui, '0');

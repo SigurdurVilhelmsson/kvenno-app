@@ -36,7 +36,7 @@ import {
 import { answerText, matchSlip } from '../data/level3-slips';
 import { Symbols } from './Symbols';
 
-const TITLE = 'Stig 3: Útreikningar';
+const TITLE = '3. Styrkur og pH í títrun';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
@@ -74,7 +74,7 @@ interface Level3Props {
 }
 
 /**
- * Stig 3: nine calculations as one practice loop (`docs/game-ux-standard.md`). A
+ * Part 3: nine calculations as one practice loop (`docs/game-ux-standard.md`). A
  * number is typed and checked with `Athuga`. A wrong first try is told which
  * mistake its number is, where it is one the problem knows
  * (`data/level3-slips.ts`), and otherwise how to set the problem up; neither

@@ -19,8 +19,8 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
+import { PART1_QUESTIONS, type Part1Question } from '../data/part1';
 import { shapeOf } from '../data/shapes';
-import { STIG1_QUESTIONS, type Stig1Question } from '../data/stig1';
 import { LewisFormula } from './LewisFormula';
 import { ShapesPage } from './ShapesPage';
 import { RegionView } from './ShapeView';
@@ -34,7 +34,7 @@ interface Level1Props {
   onBack: () => void;
 }
 
-export const LEVEL1_TITLE = 'Stig 1: VSEPR-kenning';
+export const LEVEL1_TITLE = '1. VSEPR-kenning';
 
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
@@ -47,7 +47,7 @@ function QuestionPicture({
   picture,
   settled,
 }: {
-  picture: Stig1Question['picture'];
+  picture: Part1Question['picture'];
   settled: boolean;
 }) {
   if (picture === 'angles') {
@@ -88,7 +88,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   // Teach before test: the level opens on the shapes to explore, and the questions follow.
   const [page, setPage] = useState<'explore' | 'practice'>('explore');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(STIG1_QUESTIONS.length);
+  const run = usePracticeRun(PART1_QUESTIONS.length);
   const { index, answered, done, correctCount, total } = run;
   const [selected, setSelected] = useState<string | null>(null);
   const [showHint, setShowHint] = useState(false);
@@ -99,12 +99,12 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   const phone = useIsPhone();
   const wide = useIsWide();
 
-  const challenge = STIG1_QUESTIONS[index];
+  const challenge = PART1_QUESTIONS[index];
 
   // The options are shuffled once per question and hold still while the student answers.
   // Each option's own `correct` flag travels with it.
   const options = useMemo(
-    () => shuffleArray([...STIG1_QUESTIONS[index].options]),
+    () => shuffleArray([...PART1_QUESTIONS[index].options]),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
     [index, round]
   );

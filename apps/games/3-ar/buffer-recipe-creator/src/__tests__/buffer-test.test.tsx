@@ -8,7 +8,7 @@ import { BufferTest, type BufferTestProps } from '../components/BufferTest';
  * `Prófaðu stuðpúðann`: strong acid or base into 1 L of the buffer and 1 L of water.
  *
  * **Why this exists.** The panel it replaced got the chemistry it exists to show wrong in
- * three ways until 2026-09-23, and a student saw all three on the first screen of Stig 1:
+ * three ways until 2026-09-23, and a student saw all three on the first screen of part 1:
  * - Pure water given 0,01 M strong acid read pH 5,00, not 2,00: the amounts were in M, and
  *   the water's pH divided them by 1000 as if they were mmol.
  * - The buffer's change was measured from 7, not from where the buffer started, so an acetate

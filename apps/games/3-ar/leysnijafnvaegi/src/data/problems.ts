@@ -30,11 +30,11 @@ export interface SolubilityProblem {
 }
 
 /**
- * No page before Æfa prints what one of these asks for. Skilja works Ag₂CrO₄ out, Nærmynd and
+ * No page before part 2 prints what one of these asks for. Part 1 works Ag₂CrO₄ out, Nærmynd and
  * the opening search give AgCl's solubility, and Kanna gives a solubility to one figure only,
  * which is not enough for an answer; until 2026-12-27 five of the ten answers stood on those
  * pages. The salts asked about from the other end, from s to Ksp, are not in Kanna's list.
- * The first is CuCO₃ and not CaCO₃, whose 6,7 × 10⁻⁵ M is by chance also Skilja's answer.
+ * The first is CuCO₃ and not CaCO₃, whose 6,7 × 10⁻⁵ M is by chance also part 1's answer.
  * NiCO₃ is a 1:1 salt after a row of cube roots, so the ratio has to be read each time.
  */
 const SOLUBILITY_ORDER: {

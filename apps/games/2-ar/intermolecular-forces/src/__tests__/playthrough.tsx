@@ -109,7 +109,7 @@ export const tickBoxes = (container: HTMLElement) =>
 /** The options of a one-answer question, in the order the student sees them. */
 export const radios = (container: HTMLElement) =>
   Array.from(container.querySelectorAll<HTMLElement>('[role="radio"]')).filter(
-    // Stig 1's 2D and 3D switch is a radio group too.
+    // Part 1's 2D and 3D switch is a radio group too.
     (el) => !el.closest('[aria-label="Birtingarmáti"]')
   );
 
@@ -167,7 +167,7 @@ function playItems(
   return finish(section, prompts, verdicts);
 }
 
-// --- Stig 1: which forces act ---
+// --- part 1: which forces act ---
 
 const FORCE_LABEL: Record<ForceId, string> = {
   london: 'London-dreifikraftar',
@@ -197,7 +197,7 @@ export function startLevel1(): Section {
   return { container, ui: within(container), onComplete, unmount };
 }
 
-/** Plays Stig 1 from its first molecule, wherever it is rendered. */
+/** Plays part 1 from its first molecule, wherever it is rendered. */
 export function runLevel1(section: Section, picks: Picks, options?: PlayOptions): Playthrough {
   return playItems(
     section,
@@ -212,7 +212,7 @@ export function runLevel1(section: Section, picks: Picks, options?: PlayOptions)
 export const playLevel1 = (picks: Picks, options?: PlayOptions) =>
   runLevel1(startLevel1(), picks, options);
 
-// --- Stig 2: rank the compounds ---
+// --- part 2: rank the compounds ---
 
 /** The compounds still to be placed, as buttons. */
 export function poolButtons(container: HTMLElement): HTMLElement[] {
@@ -260,7 +260,7 @@ export function runLevel2(section: Section, picks: Picks, options?: PlayOptions)
 export const playLevel2 = (picks: Picks, options?: PlayOptions) =>
   runLevel2(startLevel2(), picks, options);
 
-// --- Stig 3: one reason out of four ---
+// --- part 3: one reason out of four ---
 
 export function startLevel3(): Section {
   const onComplete = vi.fn();

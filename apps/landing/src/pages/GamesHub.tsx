@@ -80,8 +80,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           // It is not a node of the Year 1 Námsleiðin line.
           {
             title: 'Rafeindabygging',
-            description:
-              'Rafeindaskipan frumefna og jóna: Stig 2, Stig 3 og Gildisrafeindir og jónir',
+            description: 'Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir',
             slug: 'rafeindabygging',
             year: '2-ar',
           },

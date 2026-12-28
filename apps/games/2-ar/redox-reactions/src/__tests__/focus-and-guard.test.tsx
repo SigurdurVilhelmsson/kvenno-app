@@ -54,7 +54,7 @@ function expectVerdictFocused(text: 'Rétt!' | 'Rangt') {
   expect(focused()?.textContent).toContain(text);
 }
 
-describe('Stig 1', () => {
+describe('1. Oxunartölur', () => {
   it('checks the answer on Enter in the field', () => {
     const { container, ui } = startLevel1();
     const field = ui.getByRole('spinbutton', { name: 'Oxunartala' });
@@ -133,7 +133,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Greina redox-hvörf', () => {
   it('focuses the verdict, drops an early Næsta, then focuses the next question', () => {
     const { container, ui } = startLevel2();
     pickLevel2(container, 0, true);
@@ -171,12 +171,12 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Stilla redox-jöfnur', () => {
   it('focuses the verdict, drops an early Næsta, then focuses the next step', () => {
     const { ui } = startLevel3();
     // The bar carries the level's one name (decision 84), the same as the menu card's.
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 3: Stilla redox-jöfnur');
+    expect(focused()?.textContent).toBe('3. Stilla redox-jöfnur');
 
     fireEvent.change(ui.getByLabelText('Hvað oxast?'), { target: { value: 'Zn' } });
     fireEvent.change(ui.getByLabelText('Hvað afoxast?'), { target: { value: 'Cu' } });
@@ -354,7 +354,7 @@ describe('screen swaps', () => {
     const ui = within(container);
     for (const [card, name] of [
       [/Nærmynd/, 'Nærmynd'],
-      [/Stig 3: Stilla redox-jöfnur/, 'Stig 3: Stilla redox-jöfnur'],
+      [/3\. Stilla redox-jöfnur/, '3. Stilla redox-jöfnur'],
       [/Kerspenna/, 'Kerspenna'],
     ] as const) {
       fireEvent.click(ui.getByRole('button', { name: card }));
@@ -362,7 +362,7 @@ describe('screen swaps', () => {
       expect(focused()?.textContent).toBe(name);
 
       fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
-      const next = ui.getByRole('button', { name: /Stig 2: Greina redox-hvörf/ });
+      const next = ui.getByRole('button', { name: /2\. Greina redox-hvörf/ });
       expect(next.getAttribute('data-level-card')).toBe('2');
       expect(focused()).toBe(next);
     }

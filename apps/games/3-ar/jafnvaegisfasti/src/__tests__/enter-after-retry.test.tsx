@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { COUPLED_PROBLEMS } from '../data/coupled';
+import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 import {
   checkWay,
   openAefa,
@@ -12,8 +14,6 @@ import {
   typeScientific,
   wayOf,
 } from './play';
-import { COUPLED_PROBLEMS } from '../data/coupled';
-import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 
 /**
  * `Reyna aftur` hands focus back to the answer with the wrong entry still in
@@ -65,14 +65,14 @@ function doubleEnterSpendsNothing() {
 }
 
 describe('Enter in the answer within 400 ms of Reyna aftur checks nothing', () => {
-  it('Æfa, Kc yfir í Kp', () => {
+  it('part 2, Kc yfir í Kp', () => {
     openAefa('Kc yfir í Kp');
     typeScientific(KP_PROBLEMS[0].kp * 1000);
     press('Athuga');
     doubleEnterSpendsNothing();
   });
 
-  it('Æfa, Tengd jafnvægi: the constant', () => {
+  it('part 2, Tengd jafnvægi: the constant', () => {
     openAefa('Tengd jafnvægi');
     const problem = COUPLED_PROBLEMS[0];
     setRoute(problem);
@@ -82,7 +82,7 @@ describe('Enter in the answer within 400 ms of Reyna aftur checks nothing', () =
     doubleEnterSpendsNothing();
   });
 
-  it('Beita: x', () => {
+  it('part 3: x', () => {
     openBeitaProblem(0);
     const problem = BEITA_PROBLEMS[0];
     checkWay(wayOf(problem));

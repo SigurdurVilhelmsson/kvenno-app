@@ -74,9 +74,9 @@ const PICKS: Pick[] = ['correct', 'wrong', 'second', 'twice'];
 const mixed = (index: number) => PICKS[index % PICKS.length];
 
 describe.each([
-  ['Stig 1', playLevel1],
-  ['Stig 2', playLevel2],
-  ['Stig 3', playLevel3],
+  ['1. Greina kraftana', playLevel1],
+  ['2. Raða eftir eiginleikum', playLevel2],
+  ['3. Skýra eiginleika efna', playLevel3],
   ['Fasabreytingar og fasarit', playFasar],
   ['Samþynningareiginleikar', playLausnir],
   ['Hvar verkar vetnistengið?', playVetnistengi],
@@ -104,7 +104,7 @@ const card = (container: HTMLElement, id: number | string) =>
 const result = (container: HTMLElement) =>
   container.querySelector('[data-result]')?.textContent ?? null;
 
-/** Stig 3 through the menu, every answer picked the same way; back on the menu at the end. */
+/** Part 3 through the menu, every answer picked the same way; back on the menu at the end. */
 function playLevel3InApp(container: HTMLElement, pick: Pick) {
   fireEvent.click(card(container, 3));
   runLevel3(sectionIn(container), () => pick);
@@ -131,7 +131,7 @@ describe('the menu', () => {
     expect(card(container, 1).textContent).toContain('✓ 7 af 10 rétt');
     expect(card(container, 2).textContent).toContain('✓ 9 af 10 rétt');
     expect(card(container, 3).textContent).not.toContain('✓');
-    expect(container.textContent).toContain('2 af 3 stigum lokið');
+    expect(container.textContent).toContain('2 af 3 hlutum lokið');
     expectNoScore(container.textContent ?? '');
   });
 
@@ -160,7 +160,7 @@ describe('the menu', () => {
     expect(playLevel3InApp(container, 'correct')).toBe(`${n} af ${n} rétt`);
     expect(card(container, 3).textContent).toContain(`✓ ${n} af ${n} rétt`);
     // Two levels were never played: nothing says the game is finished.
-    expect(container.textContent).toContain('1 af 3 stigum lokið');
+    expect(container.textContent).toContain('1 af 3 hlutum lokið');
     expect(container.textContent).not.toContain('lokið öllum stigum');
     expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({
       level3Completed: true,
@@ -202,7 +202,7 @@ describe('the menu', () => {
     expect(card(container, 1).textContent).toContain(`✓ ${n} af ${n} rétt`);
     expect(card(container, 2).textContent).toContain('✓ 8 af 10 rétt');
     expect(card(container, 3).textContent).toContain('✓ Lokið');
-    expect(container.textContent).toContain('3 af 3 stigum lokið');
+    expect(container.textContent).toContain('3 af 3 hlutum lokið');
   }, 20_000);
 });
 
@@ -232,7 +232,7 @@ describe('the cards beside the levels', () => {
       expect(play('wrong')).toBe(`0 af ${n} rétt`);
       expect(card(container, id).textContent).toContain(`✓ ${n} af ${n} rétt`);
       // A practice is not one of the three levels.
-      expect(container.textContent).not.toMatch(/[123] af 3 stigum lokið/);
+      expect(container.textContent).not.toMatch(/[123] af 3 hlutum lokið/);
     },
     20_000
   );
@@ -270,7 +270,7 @@ describe('the cards beside the levels', () => {
     expect(card(container, 'kanna').textContent).toContain('✓ Lokið');
     expect(JSON.parse(localStorage.getItem(KEY)!)).toMatchObject({ kannaDone: true });
     // A step to explore is not one of the three levels.
-    expect(container.textContent).not.toMatch(/[123] af 3 stigum lokið/);
+    expect(container.textContent).not.toMatch(/[123] af 3 hlutum lokið/);
   });
 
   it('Kanna is not done while a prediction is left', () => {
@@ -302,15 +302,15 @@ describe('the cards beside the levels', () => {
       vetnistengiCorrect: n,
       vetnistengiTotal: n,
     });
-    expect(container.textContent).not.toMatch(/[123] af 3 stigum lokið/);
+    expect(container.textContent).not.toMatch(/[123] af 3 hlutum lokið/);
   }, 20_000);
 
-  it('lists the cards in the order of the standard: explore, levels, practice', () => {
+  it('lists the cards as the topic builds: forces, order, reasons, then vapour, phases and solutions', () => {
     const container = startApp();
     expect(
       [...container.querySelectorAll('[data-level-card]')].map((el) =>
         el.getAttribute('data-level-card')
       )
-    ).toEqual(['kanna', 'naermynd', 'leysni', '1', '2', '3', 'vetnistengi', 'fasar', 'lausnir']);
+    ).toEqual(['kanna', '1', 'vetnistengi', '2', '3', 'naermynd', 'fasar', 'leysni', 'lausnir']);
   });
 });

@@ -1,7 +1,7 @@
 import { APPENDIX_D1_ACIDS } from '@shared/data/appendix-d';
 
-import { PROBLEMS } from './problems';
 import { calculateDeltaG } from '../utils/thermo-calculations';
+import { PROBLEMS } from './problems';
 
 /**
  * The problems of "ΔG° og K", as data. Every number a student is given comes from a source
@@ -89,7 +89,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     note: 'Reiknaðu fyrst ΔG° = ΔH° − TΔS°, svo K.',
     deltaH: haber.deltaH,
     deltaS: haber.deltaS,
-    source: 'ΔH° og ΔS° eins og í Stigi 2',
+    source: 'ΔH° og ΔS° eins og í 2. hluta',
   },
   {
     id: 'haber-700',
@@ -101,7 +101,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     note: 'Sama hvarf við hærra hitastig. ΔH° og ΔS° eru talin óháð hitastigi.',
     deltaH: haber.deltaH,
     deltaS: haber.deltaS,
-    source: 'ΔH° og ΔS° eins og í Stigi 2',
+    source: 'ΔH° og ΔS° eins og í 2. hluta',
   },
   {
     id: 'atp',

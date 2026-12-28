@@ -2,7 +2,7 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LEVEL3_CHALLENGES } from '../data/stig3';
+import { LEVEL3_CHALLENGES } from '../data/part3';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   check,
@@ -18,9 +18,9 @@ import {
 } from './play';
 
 /**
- * Stig 3 rendered its options in data order. The answer sat at b in six of
+ * Part 3 rendered its options in data order. The answer sat at b in six of
  * the twelve questions and at d in none, so position alone beat chance. The
- * level now shuffles per question, as Stig 1 already did, and the options carry
+ * level now shuffles per question, as part 1 already did, and the options carry
  * no letters at all: they are the shared option list.
  *
  * Grading follows the option, not its place: these tests pick by what the data
@@ -58,7 +58,7 @@ function start() {
 const rightAt = (container: HTMLElement) =>
   options(container).findIndex((o) => o.textContent === rightAnswer(container, 3));
 
-describe('Stig 3 shuffles its options', () => {
+describe('Part 3 shuffles its options', () => {
   it('does not keep the answer in one place', () => {
     // Question 1 has its answer at c in the data. The chance that 30 mounts
     // all put it in the same place by luck is 4 × 4^-30.

@@ -25,7 +25,7 @@ const both = (a: number, b: number, ta: number, tb: number) => near(a, ta) && ne
 
 export type RatioSlip = 'ofugt' | 'mismunur' | 'e' | 'deilt';
 
-/** The ratio step, in Stig 2 and Stig 3: [Basi]/[Sýra] = 10^(pH − pKa). */
+/** The ratio step, in parts 2 and 3: [Basi]/[Sýra] = 10^(pH − pKa). */
 export function ratioSlip(value: number, pH: number, pKa: number): RatioSlip | null {
   const diff = pH - pKa;
   if (near(value, Math.pow(10, -diff))) return 'ofugt';
@@ -72,7 +72,7 @@ export interface RecipeTruth {
   baseMoles: number;
 }
 
-// ------------------------------------------------------------ Stig 2: masses
+// ------------------------------------------------------------ part 2: masses
 
 export type MassSlip = 'mol' | 'reitir' | 'ofugt' | 'jafnt' | 'heild';
 
@@ -110,7 +110,7 @@ export function massOffText(off: PairOff): string {
   return parts.join(' ');
 }
 
-// -------------------------------------------------------------- Stig 3: moles
+// -------------------------------------------------------------- part 3: moles
 
 export type MolesSlip = 'ml' | 'ofugt' | 'jafnt' | 'heild';
 
@@ -143,7 +143,7 @@ export function molesOffText(off: PairOff): string {
   return parts.join(' ');
 }
 
-// ------------------------------------------------------------ Stig 3: volumes
+// ------------------------------------------------------------ part 3: volumes
 
 export type VolumeSlip = 'litrar' | 'reitir' | 'margfaldad';
 

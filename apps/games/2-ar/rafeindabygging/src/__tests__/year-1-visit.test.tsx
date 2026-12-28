@@ -49,8 +49,8 @@ describe('Rafeindabygging opened from the Year 1 list', () => {
   it('names the sections the first-year course uses, as their cards name them', () => {
     const container = open('?ar=1');
     expect(note(container)?.textContent).toBe(YEAR_1_SECTIONS);
-    // A level is named by its number, the practice by its whole name.
-    const level = (title: string) => title.split(':')[0];
+    // A part is named without its number, which the hub's card does not explain.
+    const level = (title: string) => title.replace(/^\d\. /, '');
     for (const name of [level(LEVEL2_TITLE), level(LEVEL3_TITLE), GILDI_TITLE]) {
       expect(YEAR_1_SECTIONS).toContain(name);
     }

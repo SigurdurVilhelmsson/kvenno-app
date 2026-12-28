@@ -73,7 +73,7 @@ describe('Teiknaðu ferilinn on the menu', () => {
     expect(card()!.textContent).toContain(FERILL_TITLE);
     expect(card()!.textContent).toContain(FERILL_CARD);
     expect(card()!.textContent).not.toContain('rétt');
-    for (const later of ['Nærmynd', 'Stig 1: Skilningur']) {
+    for (const later of ['Nærmynd', '1. Títrunarferlar og litvísar']) {
       const heading = screen.getByText(later);
       expect(
         card()!.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -108,7 +108,7 @@ describe('Teiknaðu ferilinn on the menu', () => {
     expect(card()!.textContent).toContain('7 af 8 rétt');
     expect(saved()).toMatchObject({ ferillCorrect: 7, ferillTotal: 8, level1Completed: false });
     // The line counts levels, and it is there so the practice's result can be cleared.
-    expect(text()).toContain('0 af 3 stigum lokið');
+    expect(text()).toContain('0 af 3 hlutum lokið');
 
     press('Endurstilla');
     press('Já, endurstilla');
@@ -140,7 +140,7 @@ describe('Teiknaðu ferilinn on the menu', () => {
       tilraunTotal: 12,
       ferillCorrect: 8,
     });
-    expect(text()).toContain('1 af 3 stigum lokið');
+    expect(text()).toContain('1 af 3 hlutum lokið');
   });
 
   it('stands in for a run of eight items', () => {

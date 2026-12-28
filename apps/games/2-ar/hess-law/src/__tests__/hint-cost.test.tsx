@@ -57,7 +57,7 @@ function playLevel2(openHints: boolean) {
   return onComplete;
 }
 
-/** Stig 3's six answers, read off its own last verdict after answering 0 twice. */
+/** Part 3's six answers, read off its own last verdict after answering 0 twice. */
 function level3Answers() {
   const { container, unmount } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
   const ui = within(container);
@@ -85,19 +85,19 @@ function playLevel3(answers: string[], openHints: boolean) {
 }
 
 describe('hess-law: a hint never changes the result', () => {
-  it('Stig 1 reports 6 of 6 with or without the hint open', () => {
+  it('part 1 reports 6 of 6 with or without the hint open', () => {
     expect(playLevel1(false)).toHaveBeenCalledWith(6, 6);
     cleanup();
     expect(playLevel1(true)).toHaveBeenCalledWith(6, 6);
   });
 
-  it('Stig 2 reports every counted puzzle solved with or without the hint open', () => {
+  it('part 2 reports every counted puzzle solved with or without the hint open', () => {
     expect(playLevel2(false)).toHaveBeenCalledWith(TAUGHT.length, TAUGHT.length);
     cleanup();
     expect(playLevel2(true)).toHaveBeenCalledWith(TAUGHT.length, TAUGHT.length);
   });
 
-  it('Stig 3 reports 6 of 6 with or without the hint open', () => {
+  it('part 3 reports 6 of 6 with or without the hint open', () => {
     const answers = level3Answers();
     expect(playLevel3(answers, false)).toHaveBeenCalledWith(6, 6);
     cleanup();
@@ -107,8 +107,8 @@ describe('hess-law: a hint never changes the result', () => {
 
 describe('hess-law hint label', () => {
   it('is the shared `Vísbending` on every level, with no price beside it', () => {
-    // One level in the document at a time: Stig 2 pins its bars, which a page with a
-    // text field (Stig 3) refuses.
+    // One level in the document at a time: part 2 pins its bars, which a page with a
+    // text field (part 3) refuses.
     const levels = [
       () => render(<Level1 onComplete={() => {}} onBack={() => {}} />),
       () => render(<Level2 onComplete={() => {}} onBack={() => {}} />),
@@ -124,7 +124,7 @@ describe('hess-law hint label', () => {
     }
   });
 
-  it("Stig 3's text quotes no price for a hint", () => {
+  it("part 3's text quotes no price for a hint", () => {
     // The game shipped "(-10 stig)", and "(-10 points)" and "(-10 punktów)" in the two
     // languages that went with the switcher on 2026-12-24. A digit beside a points or grade
     // word is the shape to catch, in the level's own source now that its text lives there.

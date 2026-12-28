@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Level2, molecules } from '../components/Level2';
+import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
 import {
   advance,
   begin,
@@ -14,14 +16,12 @@ import {
   questionText,
   verdictText,
 } from './play';
-import { Level2, molecules } from '../components/Level2';
-import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
 
 /**
  * The first verdict on a wrong answer says which part of the name to look at again, so it has
  * to name the part that is wrong, and only that part.
  *
- * - **Stig 2's drag builder** chose its note by which zones were filled, never by what was in
+ * - **Part 2's drag builder** chose its note by which zones were filled, never by what was in
  *   them. With a prefix and an ending placed it always said "prefix" for a short chain and
  *   "position number" for a long one — so et- + -en for etan was told about prefixes, and
  *   próp- + -1- + -en for bút-1-en was told about the position number.
@@ -65,7 +65,7 @@ function openNaming() {
   return { build, text, skipTo };
 }
 
-describe('Stig 2 drag builder: the first verdict names the wrong part', () => {
+describe('Part 2 drag builder: the first verdict names the wrong part', () => {
   it('a wrong ending on a short chain is about the ending, not the prefix', () => {
     const b = openNaming();
     b.build(['et-', 'zone-prefix'], ['-en', 'zone-suffix']);

@@ -3,7 +3,7 @@ import { formatDecimal } from '@shared/utils';
 import type { Level3Challenge } from './level3-challenges';
 
 /**
- * The numbers Stig 3's known mistakes produce, and what each mistake is.
+ * The numbers part 3's known mistakes produce, and what each mistake is.
  *
  * A wrong first try that lands on one of them is told which mistake it is; any
  * other wrong number gets the problem's hint. Neither gives the answer, which
@@ -30,7 +30,7 @@ const minusLog = (x: number) => -Math.log10(x);
 const given = (challenge: Level3Challenge, key: keyof Level3Challenge['givenData']): number => {
   const value = challenge.givenData[key];
   if (typeof value !== 'number') {
-    throw new Error(`Stig 3, dæmi ${challenge.id}: gildið ${String(key)} vantar`);
+    throw new Error(`3. hluti, dæmi ${challenge.id}: gildið ${String(key)} vantar`);
   }
   return value;
 };

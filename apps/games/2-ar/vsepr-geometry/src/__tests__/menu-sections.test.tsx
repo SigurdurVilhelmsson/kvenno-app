@@ -80,7 +80,7 @@ describe('the menu', () => {
     const { container } = startApp();
     expect(card(container, 'kanna').textContent).not.toContain('Lokið');
     expect(card(container, 'skautun').textContent).not.toMatch(/af \d rétt/);
-    expect(container.textContent).not.toContain('stigum lokið');
+    expect(container.textContent).not.toContain('hlutum lokið');
   });
 });
 
@@ -96,7 +96,7 @@ describe('Kanna from the menu', () => {
     expect(card(game.container, 'kanna').textContent).toContain('✓ Lokið');
     expect(stored().kannaCompleted).toBe(true);
     // It is not one of the three levels.
-    expect(game.container.textContent).toContain('0 af 3 stigum lokið');
+    expect(game.container.textContent).toContain('0 af 3 hlutum lokið');
     expect(card(game.container, '1').textContent).not.toContain('✓');
   });
 
@@ -122,7 +122,7 @@ describe('the practice from the menu', () => {
     fireEvent.click(game.ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(card(game.container, 'skautun').textContent).toContain('✓ 6 af 8 rétt');
     expect(stored()).toMatchObject({ skautunCorrect: 6, skautunTotal: 8 });
-    expect(game.container.textContent).toContain('0 af 3 stigum lokið');
+    expect(game.container.textContent).toContain('0 af 3 hlutum lokið');
   });
 
   it('keeps the best run', () => {
@@ -156,14 +156,14 @@ describe('starting over', () => {
     const { container, ui } = startApp();
     expect(card(container, 'kanna').textContent).toContain('✓ Lokið');
     expect(card(container, 'skautun').textContent).toContain('✓ 5 af 8 rétt');
-    expect(container.textContent).toContain('0 af 3 stigum lokið');
+    expect(container.textContent).toContain('0 af 3 hlutum lokið');
     // Asked for twice, as on every menu.
     fireEvent.click(ui.getByRole('button', { name: 'Endurstilla' }));
     expect(card(container, 'kanna').textContent).toContain('✓ Lokið');
     fireEvent.click(ui.getByRole('button', { name: 'Já, endurstilla' }));
     expect(card(container, 'kanna').textContent).not.toContain('Lokið');
     expect(card(container, 'skautun').textContent).not.toMatch(/af \d rétt/);
-    expect(container.textContent).not.toContain('stigum lokið');
+    expect(container.textContent).not.toContain('hlutum lokið');
     expect(stored().kannaCompleted).toBeFalsy();
     expect(stored().skautunTotal).toBeUndefined();
   });

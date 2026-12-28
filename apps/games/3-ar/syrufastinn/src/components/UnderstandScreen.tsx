@@ -1,5 +1,5 @@
 /**
- * Skilja — the ICE table, and where √(Ka·C) comes from.
+ * Part 1 — the ICE table, and where √(Ka·C) comes from.
  *
  * A walk-through, not a test. Kanna established that Ka is a constant recovered
  * from a measurement; this derives the expression that made it come out
@@ -14,7 +14,7 @@
  * replace.
  *
  * One page per step under the section's bar (`docs/game-ux-standard.md`): each
- * ends in one orange "Áfram", and the last in "Byrja", since Æfa follows. The
+ * ends in one orange "Áfram", and the last in "Byrja", since part 2 follows. The
  * chips are grey and open any step, which is also the way back to an earlier
  * one.
  */
@@ -34,11 +34,11 @@ import {
   useItemTop,
 } from '@shared/utils';
 
-import { KlofnunBar } from './KlofnunBar';
-import { Prose } from './Prose';
 import { MONOPROTIC_ACIDS } from '../data/acids';
 import { percentDissociation } from '../engine/grade';
 import { kaFromKb, kbFromKa, pKa, solveWeakAcid, solveWeakBase } from '../engine/ka';
+import { KlofnunBar } from './KlofnunBar';
+import { Prose } from './Prose';
 
 const fmt = formatDecimal;
 
@@ -105,7 +105,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
   return (
     <div className="mx-auto max-w-3xl">
       <SectionBar
-        title="Skilja"
+        title="1. Sýrufastajafnan"
         onBack={onBack}
         position={{ current: step + 1, total: STEPS.length }}
       />

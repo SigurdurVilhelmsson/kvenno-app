@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import Level1 from '../components/Level1';
+import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   onward,
@@ -16,8 +18,6 @@ import {
   truth2,
   truth3,
 } from './play';
-import Level1 from '../components/Level1';
-import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
 
 /**
  * Hints are free, and nothing here is paid in points (mobile-pass decisions
@@ -25,9 +25,9 @@ import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
  *
  * All three levels once paid 100 points times the shared HintSystem's tier
  * multiplier (1.0 / 0.8 / 0.6 / 0.4), so a student who opened every tier earned
- * 40. Stig 2 and Stig 3 are played here twice, once opening every hint of every
+ * 40. Parts 2 and 3 are played here twice, once opening every hint of every
  * step before answering, and the two runs must end on the same count, with no
- * point on screen in either. Stig 1 has nothing to check and so no hint at all.
+ * point on screen in either. Part 1 has nothing to check and so no hint at all.
  */
 
 clockPastNextGuard();
@@ -45,19 +45,19 @@ afterEach(() => {
 
 function expectNoPoints(where: string) {
   const text = document.body.textContent ?? '';
-  // The level headings ("Stig 2: …") are not matched: neither form has a number
+  // The level headings ("part 2: …") are not matched: neither form has a number
   // before the word or a number straight after its colon.
   expect(text, where).not.toMatch(/Stig:\s*\d/);
   expect(text, where).not.toMatch(/\d+\s*stig\b/);
 }
 
-/** Stig 2 played right throughout; returns what it reported and how many hints opened. */
+/** Part 2 played right throughout; returns what it reported and how many hints opened. */
 function runLevel2(withHints: boolean) {
   const onResult = vi.fn();
   let opened = 0;
   const help = () => {
     if (withHints) opened += openHints();
-    expectNoPoints('Stig 2');
+    expectNoPoints('2. Henderson-Hasselbalch-jafnan');
   };
   openLevel2(0, onResult);
   for (const puzzle of LEVEL2_PUZZLES) {
@@ -67,7 +67,7 @@ function runLevel2(withHints: boolean) {
     playRatio(truth2(puzzle).ratio);
     help();
     playMasses(puzzle);
-    expectNoPoints('Stig 2');
+    expectNoPoints('2. Henderson-Hasselbalch-jafnan');
     onward();
   }
   const shown = document.querySelector('[data-result]')?.textContent;
@@ -80,7 +80,7 @@ function runLevel3(withHints: boolean) {
   let opened = 0;
   const help = () => {
     if (withHints) opened += openHints();
-    expectNoPoints('Stig 3');
+    expectNoPoints('3. Stuðpúði úr birgðalausnum');
   };
   openLevel3(0, onResult);
   for (const puzzle of LEVEL3_PUZZLES) {
@@ -90,7 +90,7 @@ function runLevel3(withHints: boolean) {
     playMoles(puzzle);
     help();
     playVolumes(puzzle);
-    expectNoPoints('Stig 3');
+    expectNoPoints('3. Stuðpúði úr birgðalausnum');
     onward();
   }
   const shown = document.querySelector('[data-result]')?.textContent;
@@ -99,7 +99,7 @@ function runLevel3(withHints: boolean) {
 }
 
 describe('a hint never changes the result', () => {
-  it('Stig 2 ends the same with or without every hint open', () => {
+  it('part 2 ends the same with or without every hint open', () => {
     const plain = runLevel2(false);
     const helped = runLevel2(true);
     // Three steps a puzzle, each with at least two hints.
@@ -110,7 +110,7 @@ describe('a hint never changes the result', () => {
     expect(helped.shown).toBe('5 af 5 rétt');
   });
 
-  it('Stig 3 ends the same with or without every hint open', () => {
+  it('part 3 ends the same with or without every hint open', () => {
     const plain = runLevel3(false);
     const helped = runLevel3(true);
     expect(helped.opened).toBeGreaterThanOrEqual(LEVEL3_PUZZLES.length * 6);
@@ -119,10 +119,10 @@ describe('a hint never changes the result', () => {
     expect(helped.shown).toBe('5 af 5 rétt');
   });
 
-  it('Stig 1 offers no hint and shows no point', () => {
+  it('part 1 offers no hint and shows no point', () => {
     render(<Level1 onComplete={() => {}} onBack={() => {}} />);
     expect(screen.queryByRole('button', { name: /Vísbending/ })).toBeNull();
-    expectNoPoints('Stig 1');
+    expectNoPoints('1. Hugmyndin');
   });
 });
 

@@ -94,7 +94,7 @@ export function KannaBench({ onComplete }: Props) {
     <div className={wide ? 'mt-4' : 'mt-8 border-t border-warm-200 pt-6 phone:mt-4 phone:pt-3'}>
       <p className={`text-sm text-warm-600 ${wide ? 'mb-2' : 'mb-3'}`}>
         {seenBoth
-          ? 'Þú hefur séð bæði glas þar sem botnfall myndast og glas þar sem ekkert gerist. Í næsta áfanga finnur þú hvað ræður því.'
+          ? 'Þú hefur séð bæði glas þar sem botnfall myndast og glas þar sem ekkert gerist. Í 1. hluta finnur þú hvað ræður því.'
           : 'Prófaðu að minnsta kosti eina blöndu sem gefur botnfall og eina sem gerir það ekki.'}
       </p>
       <button

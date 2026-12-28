@@ -1,5 +1,5 @@
-import { atomConfig, type Subshell } from './gildi';
 import { hundFilling } from '../utils/electrons';
+import { atomConfig, type Subshell } from './gildi';
 
 /**
  * The svigrúmsmynd the student fills: one box for each orbital, an arrow for each electron.
@@ -74,7 +74,7 @@ export const unpaired = (filling: Filling): number =>
 
 /**
  * The two atoms of the first transition series whose ground state is not the one the filling
- * order gives (Stig 3 teaches them). A diagram for either is refused here: the sentence a wrong
+ * order gives (part 3 teaches them). A diagram for either is refused here: the sentence a wrong
  * try gets states the filling order as a rule, and for these two the rule is what is wrong.
  */
 const OFF_ORDER = new Set([24, 29]);

@@ -6,7 +6,7 @@ import { rafeindir } from '../utils/electrons';
  * Svigrúmsmyndir: six atoms whose diagram the student fills, in the order the three rules come
  * into play. Kolefni and nitur are regla Hunds alone; súrefni and brennisteinn are the first
  * pair, which Kanna met as a dip in ionisation energy; kalíum is 4s before 3d; járn is all of
- * it. Chromium and copper are left to Stig 3, which teaches them as exceptions.
+ * it. Chromium and copper are left to part 3, which teaches them as exceptions.
  *
  * Each `note` is one sentence on what the atom shows. What it says of pairs and lone electrons
  * is held to the engine's diagram by `svigrum.test.ts`.

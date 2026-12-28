@@ -1,20 +1,20 @@
 import { ActionButton } from '@shared/components';
 
-import { ChargeFormula } from './ChargeFormula';
-import { LewisStructure } from './LewisStructure';
 import { chargeLines, signed, withCharges } from '../utils/formalCharge';
 import type { LewisDrawing } from '../utils/lewisLayout';
+import { ChargeFormula } from './ChargeFormula';
+import { LewisStructure } from './LewisStructure';
 
 // The counting moved to `utils/formalCharge`, which the practice Besta formúlan shares.
 export { chargeLines, type ChargeLine } from '../utils/formalCharge';
 
 /**
- * The worked step Stig 3 opens on, before its first question (docs/REVIEW-QUEUE.md
+ * The worked step part 3 opens on, before its first question (docs/REVIEW-QUEUE.md
  * C6, teach before test). Neither molecule is one the level asks about.
  *
  * - Formal charge on CO₂, the textbook's own example (ch. 7, m68740): O=C=O
  *   against O≡C–O. Both give every atom an octet, so formal charge decides.
- *   Stig 3's CO question then meets the other case, where it does not.
+ *   Part 3's CO question then meets the other case, where it does not.
  * - Vok on SO₂. Its forms are drawn without formal charges: whether S takes an
  *   expanded octet in SO₂ is argued over, and this step is about the forms, not
  *   about that.

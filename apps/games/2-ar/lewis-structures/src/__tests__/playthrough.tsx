@@ -81,7 +81,7 @@ export function mount(level: 1 | 2 | 3): Section {
 
 /**
  * Leaves the page a level opens on (teach before test, docs/REVIEW-QUEUE.md C6): `Byrja` under
- * Stig 1's teaching page and Stig 3's worked example, `Sleppa dæminu` past Stig 2's
+ * part 1's teaching page and part 3's worked example, `Sleppa dæminu` past part 2's
  * walkthrough, which ends in `Byrja` only at its last step.
  */
 export function start({ ui }: Section): void {
@@ -175,11 +175,11 @@ function playItems(
 }
 
 // ---------------------------------------------------------------------------
-// Stig 1
+// part 1
 // ---------------------------------------------------------------------------
 
 /**
- * Stig 1's answers, written out so the tests do not grade themselves: seven typed counts and
+ * Part 1's answers, written out so the tests do not grade themselves: seven typed counts and
  * the one choice, the octet question.
  */
 export const LEVEL1_ANSWERS: (number | string)[] = [4, 7, 8, 8, 16, 8, '8 rafeindir', 1];
@@ -200,7 +200,7 @@ export function openTiers({ ui }: Section, tiers: number) {
   }
 }
 
-/** Enters Stig 1's answer to question `index`: the right one, or one that is wrong. */
+/** Enters part 1's answer to question `index`: the right one, or one that is wrong. */
 export function answerLevel1(container: HTMLElement, index: number, right: boolean) {
   const answer = LEVEL1_ANSWERS[index];
   if (typeof answer === 'number') {
@@ -224,7 +224,7 @@ export function playLevel1(picks: Picks = 'correct', options: Options = {}): Pla
 }
 
 // ---------------------------------------------------------------------------
-// Stig 2
+// part 2
 // ---------------------------------------------------------------------------
 
 /** Each molecule's drawing: clicks per bond (1 single, 2 double), then pairs. */
@@ -263,7 +263,7 @@ export function draw(ui: Ui, index: number) {
   }
 }
 
-/** `Sýna lausn`, whatever stands under its name (Stig 2 says there what it costs). */
+/** `Sýna lausn`, whatever stands under its name (part 2 says there what it costs). */
 export const solutionButton = (ui: Ui) => ui.queryByRole('button', { name: /^Sýna lausn/ });
 
 /** Two wrong checks of a one-bond drawing, then `Sýna lausn`, then the board cleared. */
@@ -276,7 +276,7 @@ export function openSolution(ui: Ui) {
 }
 
 /**
- * Stig 2, every molecule drawn right. `solutionOn` names the molecules whose solution is
+ * Part 2, every molecule drawn right. `solutionOn` names the molecules whose solution is
  * opened first; `before` runs on each board before anything is drawn.
  */
 export function playLevel2(
@@ -302,10 +302,10 @@ export function playLevel2(
 }
 
 // ---------------------------------------------------------------------------
-// Stig 3
+// part 3
 // ---------------------------------------------------------------------------
 
-/** Stig 3's correct options, in question order, written out as the student reads them. */
+/** Part 3's correct options, in question order, written out as the student reads them. */
 export const LEVEL3_ANSWERS = [
   'Gildisrafeindir − (óbundnar + ½ × bundnar)',
   '0',
@@ -320,7 +320,7 @@ export const LEVEL3_ANSWERS = [
 /** The questions with two options: a wrong pick is told the answer at once. */
 export const LEVEL3_ONE_TRY = [3];
 
-/** Picks Stig 3's answer to question `index`: the right option, or the first wrong one. */
+/** Picks part 3's answer to question `index`: the right option, or the first wrong one. */
 export function answerLevel3(container: HTMLElement, index: number, right: boolean) {
   const option = radios(container).find(
     (radio) => (radio.textContent === LEVEL3_ANSWERS[index]) === right

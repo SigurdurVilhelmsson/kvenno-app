@@ -39,7 +39,7 @@ import {
  * sections that are counted.
  *
  * A wrong first try is told what to look at and never the answer; a right
- * second try counts; a second wrong one prints the answer. In Æfa x must stand
+ * second try counts; a second wrong one prints the answer. In part 2 x must stand
  * before the check on it opens, so a wrong x has no way on, and a problem
  * counts only when both of its numbers were right before either was printed.
  */
@@ -67,7 +67,7 @@ const entryAlert = () =>
     .join(' ');
 const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
 
-describe('Æfa, the x step', () => {
+describe('Part 2, the x step', () => {
   it('tells a wrong first try the method, not x, and offers only Reyna aftur', () => {
     const p = openPractice();
     checkX(WRONG);
@@ -137,7 +137,7 @@ describe('Æfa, the x step', () => {
   });
 });
 
-describe('Æfa, the pH step', () => {
+describe('Part 2, the pH step', () => {
   it('gives a wrong first try the method, Reyna aftur and Næsta', () => {
     const p = openPractice();
     checkX(typed(xOf(p)));
@@ -185,7 +185,7 @@ describe('Æfa, the pH step', () => {
   });
 });
 
-describe('Æfa, the count', () => {
+describe('Part 2, the count', () => {
   it('counts a problem when both numbers were right before either was printed', () => {
     const onResult = vi.fn();
     openPractice(0, onResult);
@@ -208,7 +208,7 @@ describe('Æfa, the count', () => {
     const counted = plays.filter(([, , counts]) => counts).length;
     expect(onResult).toHaveBeenCalledTimes(1);
     expect(onResult).toHaveBeenCalledWith(counted, PRACTICE_PROBLEMS.length);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Æfa');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('2. pH veikrar sýru');
     expect(document.body.textContent).toContain(`${counted} af ${PRACTICE_PROBLEMS.length} rétt`);
   });
 
@@ -268,7 +268,7 @@ describe('Æfa, the count', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Ka, Kb og klofnunarhlutfall', () => {
   it('tells a wrong first try the method, never the answer, and keeps what was typed', () => {
     APPLY_PROBLEMS.forEach((p, i) => {
       openApply(i);
@@ -344,7 +344,9 @@ describe('Beita', () => {
     });
     const counted = APPLY_PROBLEMS.filter((_, i) => plays[i % 3] !== 'twice').length;
     expect(onResult).toHaveBeenCalledWith(counted, APPLY_PROBLEMS.length);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Beita');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      '3. Ka, Kb og klofnunarhlutfall'
+    );
     expect(document.body.textContent).toContain(`${counted} af ${APPLY_PROBLEMS.length} rétt`);
     press('Æfa aftur');
     expect(position()).toBe(`1/${APPLY_PROBLEMS.length}`);

@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { formatDecimal } from '@shared/utils';
 
 import { LEVEL3_CHALLENGES } from '../components/Level3';
-import { VARMI_PROBLEMS } from '../data/varmi';
+import { TENGJAORKA_PROBLEMS } from '../data/tengjaorka';
+import { VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import { checkAnswer } from '../utils/hess-calculations';
-import { formationMethod, formationSlip, varmiMethod } from '../utils/slips';
+import { formationMethod, formationSlip, heatMethod } from '../utils/slips';
 
 /**
  * What a first wrong verdict may say (`docs/game-ux-standard.md`): what is wrong, never the
@@ -20,7 +21,7 @@ const plain = (terms: { deltaHf: number }[]) => terms.reduce((sum, t) => sum + t
 const calculate = LEVEL3_CHALLENGES.filter((c) => c.type === 'calculate');
 const reverse = LEVEL3_CHALLENGES.filter((c) => c.type === 'reverse');
 
-describe('Stig 3: the slip behind a wrong number', () => {
+describe('Part 3: the slip behind a wrong number', () => {
   it('has five sums to work out and one to work backwards', () => {
     expect(calculate).toHaveLength(5);
     expect(reverse).toHaveLength(1);
@@ -103,19 +104,21 @@ describe('Stig 3: the slip behind a wrong number', () => {
   });
 });
 
-describe('Varmamælingar og tengjaorka: what a first wrong verdict says', () => {
+const HEAT_PROBLEMS = [...VARMAMAELINGAR_PROBLEMS, ...TENGJAORKA_PROBLEMS];
+
+describe('Varmamælingar and Tengjaorka: what a first wrong verdict says', () => {
   it('has a way back into the calculation for each of its three topics', () => {
-    const topics = new Set(VARMI_PROBLEMS.map((p) => p.topic));
+    const topics = new Set(HEAT_PROBLEMS.map((p) => p.topic));
     expect([...topics].sort()).toEqual(['mcdt', 'tengi', 'varmamaelir']);
-    expect(varmiMethod('mcdt')).toContain('q = m · c · ΔT');
-    expect(varmiMethod('varmamaelir')).toContain('q(hvarf) = −q(lausn)');
-    expect(varmiMethod('tengi')).toContain('Σ D(rofin tengi) − Σ D(mynduð tengi)');
+    expect(heatMethod('mcdt')).toContain('q = m · c · ΔT');
+    expect(heatMethod('varmamaelir')).toContain('q(hvarf) = −q(lausn)');
+    expect(heatMethod('tengi')).toContain('Σ D(rofin tengi) − Σ D(mynduð tengi)');
   });
 
   it('never prints the answer, in a slip or in the way back', () => {
-    for (const p of VARMI_PROBLEMS) {
+    for (const p of HEAT_PROBLEMS) {
       const key = p.answerText.replace(/^[+−-]/, '');
-      for (const text of [varmiMethod(p.topic), ...p.slips.map((s) => s.text)]) {
+      for (const text of [heatMethod(p.topic), ...p.slips.map((s) => s.text)]) {
         expect(text, p.id).not.toContain(key);
         expect(text).not.toMatch(/Rétt svar/);
       }
@@ -123,7 +126,7 @@ describe('Varmamælingar og tengjaorka: what a first wrong verdict says', () => 
   });
 
   it('names no slip whose number is the answer', () => {
-    for (const p of VARMI_PROBLEMS) {
+    for (const p of HEAT_PROBLEMS) {
       for (const slip of p.slips) {
         expect(Math.abs(slip.value - p.answer) / Math.abs(p.answer), p.id).toBeGreaterThan(0.01);
       }

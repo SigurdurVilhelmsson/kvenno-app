@@ -6,7 +6,7 @@ import { isAnswerCorrect, LEVEL3_CHALLENGES } from '../data/level3-challenges';
 import { answerText, matchSlip, sameAnswer, slipsFor } from '../data/level3-slips';
 
 /**
- * Stig 3's known mistakes (`data/level3-slips.ts`): the number each one makes
+ * Part 3's known mistakes (`data/level3-slips.ts`): the number each one makes
  * and the sentence a first wrong verdict then shows.
  *
  * The sentence names the mistake and must not hand over the answer, which is
@@ -17,7 +17,7 @@ import { answerText, matchSlip, sameAnswer, slipsFor } from '../data/level3-slip
 
 const each = LEVEL3_CHALLENGES.map((c) => [c.id, c] as const);
 
-describe('the known mistakes of Stig 3', () => {
+describe('the known mistakes of part 3', () => {
   it('cover most of the problems', () => {
     const covered = LEVEL3_CHALLENGES.filter((c) => slipsFor(c).length > 0);
     expect(covered.length).toBeGreaterThanOrEqual(LEVEL3_CHALLENGES.length - 2);
@@ -72,7 +72,7 @@ describe('the known mistakes of Stig 3', () => {
   });
 });
 
-describe('what a first wrong verdict on Stig 3 can say', () => {
+describe('what a first wrong verdict on part 3 can say', () => {
   it.each(each)('problem %i: neither a slip nor the hint contains the answer', (_id, challenge) => {
     const printed = formatDecimal(challenge.correctAnswer, challenge.answerDecimals);
     const sentences = [challenge.hintIs, ...slipsFor(challenge).map((slip) => slip.text)];

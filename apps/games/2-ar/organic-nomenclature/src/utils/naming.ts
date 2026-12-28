@@ -8,7 +8,7 @@
  * **The stems are the ones the school's textbook writes the names with** (efnafræði 2e,
  * ch. 20, m68846: etan, própan, bútan, pentan, hexan, heptan, oktan, nónan, dekan), and the
  * alkyne ending is `-ýn` there. The builder used to build names from the English roots
- * `meth`/`eth`/`oct`, so it printed `ethan` and `octen` while Stig 1 taught `etan` and
+ * `meth`/`eth`/`oct`, so it printed `ethan` and `octen` while part 1 taught `etan` and
  * `oktan` beside it.
  *
  * **A number stands directly before the part of the name it places, and a hyphen stands
@@ -229,9 +229,9 @@ export function sameBondsAsDrawn(a: ChainBond[], b: ChainBond[]): boolean {
  * Whether a built unbranched chain is the target molecule.
  *
  * The chain is drawn C1 → Cn, but a name counts from whichever end gives the multiple bond
- * the lowest number — the rule Stig 2 states and the textbook uses ("Við byrjum að telja frá
+ * the lowest number — the rule part 2 states and the textbook uses ("Við byrjum að telja frá
  * þeim enda keðjunnar sem er næstur tvítenginu"). So C–C–C=C, with the double bond between
- * C3 and C4, is bút-1-en and must be graded as bút-1-en: `nameChain` above, which the Stig 1
+ * C3 and C4, is bút-1-en and must be graded as bút-1-en: `nameChain` above, which the part 1
  * builder shows, names it exactly that. On n carbons, bond position p mirrors to n − p.
  */
 export function isSameUnbranchedChain(

@@ -245,7 +245,7 @@ export {
 export const toTwoFigures = (value: number): number => Number(value.toExponential(1));
 
 /**
- * Æfa's grader: within 2 % of the answer, or the answer rounded to two figures.
+ * Part 2's grader: within 2 % of the answer, or the answer rounded to two figures.
  *
  * A Ksp is given to two figures, so two figures are what the answer deserves, and rounding to
  * them can move it by more than 2 %: Ag₂CO₃'s 1,27 × 10⁻⁴ M rounds to 1,3. Until 2026-12-27
@@ -275,7 +275,7 @@ export function gradeAnswer(entry: ScientificEntry, expected: number) {
  * is called safe when the dropped term is at most 5 % of the term it is
  * dropped next to.
  *
- * The Æfa phase draws only from the safe cases; Beita is where a rule-breaker
+ * Part 2 draws only from the safe cases; part 3 is where a rule-breaker
  * would belong if one is ever wanted. A test asserts that split rather than
  * trusting whoever adds the next problem to notice.
  */
@@ -291,7 +291,7 @@ export function commonIonApproximationIsSafe(
   return { safe: fraction <= 0.05, fraction };
 }
 
-/** The two slips Æfa can name from a wrong molar solubility (mobile-pass decision 120 (b)). */
+/** The two slips part 2 can name from a wrong molar solubility (mobile-pass decision 120 (b)). */
 export type SolubilitySlip = 'kvadratrot' | 'gleymdi-fjarkanum';
 
 /**

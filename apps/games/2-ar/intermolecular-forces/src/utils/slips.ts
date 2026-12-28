@@ -1,5 +1,5 @@
 /**
- * What a first wrong verdict says in Stig 1 and Stig 2 (docs/game-ux-standard.md): what is
+ * What a first wrong verdict says in parts 1 and 2 (docs/game-ux-standard.md): what is
  * wrong with the answer given, never the answer. The answer is printed only after a second
  * wrong try.
  */

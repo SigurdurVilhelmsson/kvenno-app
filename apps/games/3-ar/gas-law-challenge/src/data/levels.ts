@@ -8,35 +8,41 @@ import type { Level } from './questions';
 export const LEVELS: {
   level: Level;
   icon: string;
-  title: string;
+  /** The part's name, which Keppnishamur shows without the number. */
+  name: string;
   subtitle: string;
   description: string;
 }[] = [
   {
     level: 1,
     icon: '🎈',
-    title: 'Stig 1: Kjörgaslögmálið',
+    name: 'Kjörgaslögmálið',
     subtitle: 'PV = nRT',
     description: 'Þrjár stærðir af fjórum eru gefnar. Þú finnur þá fjórðu.',
   },
   {
     level: 2,
     icon: '🔧',
-    title: 'Stig 2: Sérstök tilvik',
-    subtitle: 'Lögmál Boyles, Charles og Gay-Lussac',
-    description: 'Tvær stærðir eru fastar. Þú velur fyrst lögmálið sem á við og reiknar svo.',
+    name: 'Boyle, Charles og Gay-Lussac',
+    subtitle: 'Tvær stærðir breytast, hinar eru fastar',
+    description: 'Þú velur fyrst lögmálið sem á við og reiknar svo.',
   },
   {
     level: 3,
     icon: '⚖️',
-    title: 'Stig 3: Fleiri lögmál',
+    name: 'Fleiri lögmál',
     subtitle: 'Sameinaða gaslögmálið og lögmál Avogadros',
     description:
       'Fleiri stærðir breytast í einu eða gasi er bætt við. Þú velur fyrst lögmálið og reiknar svo.',
   },
 ];
 
-/** A level's name, as its menu card says it. */
+/** A level's name alone, as Keppnishamur says it. */
+export function levelName(level: Level): string {
+  return LEVELS.find((entry) => entry.level === level)!.name;
+}
+
+/** A level's name with its number, `1. Kjörgaslögmálið`: its menu card, bar and result. */
 export function levelTitle(level: Level): string {
-  return LEVELS.find((entry) => entry.level === level)!.title;
+  return `${level}. ${levelName(level)}`;
 }

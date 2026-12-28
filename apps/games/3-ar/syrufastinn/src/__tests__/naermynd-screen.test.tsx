@@ -184,7 +184,7 @@ describe('Nærmynd: hversu mikið klofnar?', () => {
         const pH = g.strong ? strongPH(g.c) : weakPH(SCENE_ACID, g.c);
         const label = images[k].getAttribute('aria-label');
         if (step.showsPH) expect(label).toContain(`pH ${comma(pH)}`);
-        // Beita asks for the pH of 0,010 M flússýra, so the dilution scenes print none.
+        // Part 3 asks for the pH of 0,010 M flússýra, so the dilution scenes print none.
         else expect(document.body.textContent).not.toContain(comma(pH));
         if (!g.strong) {
           expect(images[k].getAttribute('aria-label')).toContain(

@@ -4,7 +4,7 @@ import { HINT_GAVE_ANSWER, challenges } from '../data/level1';
 import { totals } from '../utils/slips';
 
 /**
- * Stig 1's data (`data/level1.ts`).
+ * Part 1's data (`data/level1.ts`).
  *
  * Each question says what it is about in numbers, beside the answer it stores, so the
  * answer can be held to the chemistry and the first wrong verdict can be worked out from
