@@ -134,7 +134,8 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
   },
 ];
 const isCounted = (part: CountedPart | UncountedPart): part is CountedPart => 'Section' in part;
-const COUNTED = PARTS.filter(isCounted);
+/** The numbered parts are what the course asks for. The practice shows its own result. */
+const NUMBERED = PARTS.filter(isCounted).filter(({ tone }) => tone !== 'aefing');
 
 function App() {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -186,7 +187,7 @@ function App() {
     );
   }
 
-  const done = COUNTED.filter(isDone).length;
+  const done = NUMBERED.filter(isDone).length;
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
       <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Galvaníker" />
@@ -255,7 +256,7 @@ function App() {
 
           {started && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {done} af {COUNTED.length} hlutum lokið
+              {done} af {NUMBERED.length} hlutum lokið
             </MenuProgress>
           )}
         </div>

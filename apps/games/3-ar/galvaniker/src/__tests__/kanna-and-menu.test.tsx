@@ -114,7 +114,8 @@ describe('the menu', () => {
     play(1);
     expect(card()).toContain(`${total - 1} af ${total} rétt`);
     expect(saved()?.results.bilun).toEqual({ correct: total - 1, total });
-    expect(game.container.textContent).toContain('1 af 7 hlutum lokið');
+    // A practice has its own result and is not one of the numbered parts.
+    expect(game.container.textContent).toContain('0 af 6 hlutum lokið');
   });
 
   it('has the search right before the part it prepares for', () => {
