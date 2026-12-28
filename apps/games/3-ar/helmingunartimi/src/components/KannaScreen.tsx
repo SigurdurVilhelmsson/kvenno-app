@@ -75,13 +75,13 @@ const TIMES = Array.from({ length: STEPS + 1 }, (_, i) => i * STEP);
 const left = (sample: Sample, step: number) =>
   sample.filter((decayedIn) => decayedIn === null || decayedIn > step).length;
 
-/** What became of the student's own nucleus, and at the end which of the three went first. */
+/** What became of the picked nucleus, after its letter, and at the end which of the three went first. */
 function fate(sample: Sample, step: number, picked: Followed): string {
   const mine = sample[FOLLOWED.find(({ id }) => id === picked)!.at];
   const own =
     mine === null
-      ? `${picked} er enn heill.`
-      : `${picked} sundraðist á milli {${(mine - 1) * STEP} og ${mine * STEP} s}.`;
+      ? 'er enn heill.'
+      : `sundraðist á milli {${(mine - 1) * STEP} og ${mine * STEP} s}.`;
   if (step < STEPS) return own;
   const gone = FOLLOWED.map(({ id, at }) => ({ id, when: sample[at] ?? Infinity }));
   const first = Math.min(...gone.map(({ when }) => when));
@@ -219,13 +219,20 @@ function Tilviljun({ onDone }: { onDone: () => void }) {
             Nýtt sýni
           </button>
         </div>
-        <p className="text-sm text-warm-800" role="status" data-live>
-          <strong className="whitespace-nowrap">
+        <p className="text-sm text-warm-800" role="status">
+          <strong className="whitespace-nowrap" data-live>
             {step * STEP} s: {count} eftir.
           </strong>{' '}
-          <Unbroken
-            text={picked ? fate(sample, step, picked) : 'Veldu fyrst einn af kjörnunum þremur.'}
-          />
+          {picked ? (
+            <>
+              {picked}{' '}
+              <span data-live>
+                <Unbroken text={fate(sample, step, picked)} />
+              </span>
+            </>
+          ) : (
+            'Veldu fyrst einn af kjörnunum þremur.'
+          )}
         </p>
         {!wide && table}
       </div>
