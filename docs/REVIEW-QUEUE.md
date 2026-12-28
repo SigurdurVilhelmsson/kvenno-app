@@ -10377,7 +10377,7 @@ Year 3 page lists Rafeindabygging and Oxun og afoxun under the elective. What th
 
 - [ ] Play one equation through on a phone: are the − and + buttons easy to hit?
 
-### C88. Galvaníker, the second new game for EFNA3RL05 (2026-12-28)
+### C96. Galvaníker, the second new game for EFNA3RL05 (2026-12-28)
 
 For weeks 5 to 8 and 10 of EFNA3RL05. Kanna, six numbered parts, Hvenær stöðvast kerið? and the
 practice Hvað er að kerinu?. What each holds and where its numbers come from is in

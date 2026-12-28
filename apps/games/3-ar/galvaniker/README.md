@@ -68,4 +68,4 @@ half of it, and gives nothing away in a first verdict. `sections.test.tsx` and
 
 ## Open
 
-`docs/REVIEW-QUEUE.md` C88: the wording, which Claude drafted, and the choices above.
+`docs/REVIEW-QUEUE.md` C96: the wording, which Claude drafted, and the choices above.
