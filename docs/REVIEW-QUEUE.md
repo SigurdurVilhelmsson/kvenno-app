@@ -10632,7 +10632,7 @@ word. Detail: the game's README, under the section's own name.
 **Wording to read** (`data/bonds.ts`, `components/BondsScreen.tsx`)
 
 - [ ] **The menu:** `Frá asetóni til parasetamóls` and
-      `Merktu svigrúmablöndun hvers kolefnis á línuteikningu og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki.`
+      `Merktu svigrúmablöndun hvers kolefnis á beinagrindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki.`
 - [ ] **The opening:** `Þetta er própen. Hver endi og hvert horn á línu er kolefni. Vetnisatómin eru ekki teiknuð.`,
       `Hve mörg σ-tengi eru í própensameindinni?`,
       `Teldu atómin sem kolefnið tengist, vetnin líka. Hvert þeirra er eitt svæði rafeindaþéttleika, sama hvort tengið er eintengi, tvítengi eða þrítengi.` and
@@ -10733,6 +10733,49 @@ drafted every word. Detail: the game's README.
 **Hand checks**
 
 - [ ] On a phone: is it clear in part 2 that you press the pair first and then the atom?
+
+### C91. Hendni, molecules and their mirror images (2026-12-28)
+
+The fourth of the seven additions for EFNA3LÍ05, a new game for week 7. Claude drafted every word.
+Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **No R and S,** since neither the plan nor the handout has them.
+- [ ] **The drawing with crosses is introduced here,** at the end of part 2, so that the sugars a week
+      later can use it.
+- [ ] **Two sugars that differ at one cross** are said to be neither the same molecule nor
+      handhverfur. The word for such a pair (diastereomers) is not given. Does the class use one?
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book speaks of
+      handhverfur in chapter 19 only, on complexes.
+- [ ] **Ibuprofen and penicillin** are the examples of what handhverfur do in the body. Does the class
+      use others?
+
+**Words to confirm**
+
+- [ ] `Fischer-teikning`: neither the handout, the book nor the glossary has a word for it.
+- [ ] `falla saman` for two molecules that lie on each other. The book writes `leggja ofan á` once.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Er spegilmynd sameindar sama sameindin eða önnur?`
+- [ ] **The menu:** `Hægri og vinstri hönd eru eins en samt ólíkar. Sumar sameindir eru þannig líka.`,
+      `Snúðu spegilmynd sameindar og reyndu að láta þær falla saman.`,
+      `Hvenær eru tveir hópar eins? Berðu þá saman út á enda, í keðju og í hring.`,
+      `Merktu hverja hendnimiðju, í beinagrindarmyndum og í teikningum af sykrum.` and
+      `Sama sameindin í annarri stöðu eða spegilmynd hennar? Og hverju munar það?`
+- [ ] **What is found in the opening:** `Ef tvær kúlur eru eins er alltaf hægt að snúa spegilmyndinni á réttan stað. Ef allar fjórar eru ólíkar er það aldrei hægt. Slík sameind er hendin, og kolefnið með fjóra ólíka hópa heitir hendnimiðja. Sameindin og spegilmyndin eru handhverfur.`
+- [ ] **Part 1:** `Kolefni með eintengi ber alltaf fjóra hópa. Teldu vetnin sem vantar og fylgdu svo hverjum hópi út á enda.`
+      and `Öðrum megin í hringnum kemur C=O strax en hinum megin ekki fyrr en síðast.`
+- [ ] **Part 2:** `Strikaðu fyrst út kolefni sem eru í tvítengi og þau sem bera tvö eða þrjú vetni. Skoðaðu svo hin, eitt í einu.`
+      and `Þetta er Fischer-teikning. Kolefni er í hverjum krossi. Láréttu tengin vísa að þér og þau lóðréttu frá þér.`
+- [ ] **Part 3:** `Lyf þarf að passa við viðtaka í líkamanum. Viðtakinn er sjálfur hendinn, eins og hanski, og aðeins önnur handhverfan passar í hann. Líkaminn breytir hinni hægt og rólega í þá virku.`,
+      `Sama sameindin, handhverfur eða hvorugt?` and
+      `Önnur handhverfan snýr skautuðu ljósi til hægri og hin jafnmikið til vinstri.`
+
+**Hand checks**
+
+- [ ] On a phone: is it clear in the opening that the balls can be pressed?
 
 ## D. Work that needs no ruling
 

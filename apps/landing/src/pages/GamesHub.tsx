@@ -311,6 +311,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Fylgdu rafeindapörunum og finndu hvaða efni myndast',
             slug: 'lifraen-efnahvorf',
           },
+          {
+            title: 'Hendni',
+            description: 'Er spegilmynd sameindar sama sameindin eða önnur?',
+            slug: 'hendni',
+          },
         ],
       },
     ],

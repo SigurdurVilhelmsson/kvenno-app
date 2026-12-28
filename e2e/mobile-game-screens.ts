@@ -3582,6 +3582,54 @@ const HVORF_TO_THIRD: ScreenStep[] = [
 /** Its first words are its own: which reaction it is, and from the second step on its kind. */
 const HVORF_FIRST_WORDS = { signature: { css: '[data-item] > p:first-of-type' } };
 
+/**
+ * Hendni (`3-ar/hendni`): Kanna, where a molecule's mirror image is turned until it lies on the
+ * molecule or never does, and three counted sections. Each section asks its items in the same
+ * words, so the position in the bar names the item (`signature`).
+ */
+const hendniLoop = (
+  total: number,
+  answer: ScreenStep[],
+  more: Partial<LoopCheck> = {}
+): LoopCheck =>
+  sectionLoop(answer, { signature: { css: `[aria-label$=" af ${total}"]` }, ...more });
+const TRY_ALL: ScreenStep = { clickRole: ['button', 'Prófa allar 12 stöðurnar'] };
+const hendniBall = (place: number): ScreenStep => ({ css: `[data-press-ball="${place}"]` });
+/** CH₂Br₂ and CHBr₂F tried, which brings the question on the rule. */
+const HENDNI_ASKED: ScreenStep[] = [
+  ...sectionPredicted('kanna', 2),
+  hendniBall(1),
+  TRY_ALL,
+  hendniBall(3),
+  TRY_ALL,
+  { wait: 500 },
+];
+const hendniCount = (count: string): ScreenStep[] => [{ clickRole: ['radio', count] }];
+const hendniMark = (carbon: number): ScreenStep[] => [
+  { css: `[data-marking] [data-atom="${carbon}"]` },
+];
+/** The items before the first ring, each left on a wrong first try. */
+const HENDNI_TO_RING: ScreenStep[] = [
+  ...sectionOpen('hopar'),
+  ...SECTION_START,
+  ...sectionPast(...['3', '4', '3', '4', '3', '4'].map(hendniCount)),
+];
+const HENDNI_TO_MENTHOL: ScreenStep[] = [
+  ...sectionOpen('midjur'),
+  ...SECTION_START,
+  ...sectionPast(...[0, 1, 0, 0, 2, 2].map(hendniMark)),
+];
+const HENDNI_TO_GLUCOSE: ScreenStep[] = [
+  ...HENDNI_TO_MENTHOL,
+  ...sectionPast(hendniMark(1), hendniMark(1), hendniMark(0)),
+];
+const hendniIs = (name: string): ScreenStep[] => [{ clickRole: ['radio', name] }];
+const HENDNI_PAIRS: ScreenStep[] = [...sectionPredicted('handhverfur', 1), ...SECTION_START];
+const HENDNI_TO_GALACTOSE: ScreenStep[] = [
+  ...HENDNI_PAIRS,
+  ...sectionPast(...Array.from({ length: 7 }, () => hendniIs('Hvorugt'))),
+];
+
 /** Galvaníker: the two searches, and a line of kerritun set down piece by piece. */
 const tapButtons = (...names: string[]): ScreenStep[] =>
   names.map((name): ScreenStep => ({ clickRole: ['button', name] }));
@@ -18667,6 +18715,118 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hvað myndast? — álagning',
       steps: [...HVORF_TO_THIRD, ...sectionPast(hvorfKind('Oxun'))],
       loop: sectionLoop(hvorfAdd(1, '3°'), HVORF_FIRST_WORDS),
+    },
+  ],
+  '3-ar/hendni': [
+    { name: 'valmynd', steps: [] },
+    { name: 'Kanna — fyrri spá', steps: [...sectionOpen('kanna')], loop: SECTION_PREDICTION },
+    {
+      name: 'Kanna — seinni spá',
+      steps: [...sectionPredicted('kanna', 1)],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: 'Kanna — leit, spegilmyndinni snúið',
+      steps: [...sectionPredicted('kanna', 2), ...pressNames('Snúa', 'Velta')],
+    },
+    {
+      name: 'Kanna — leit, reglan',
+      steps: HENDNI_ASKED,
+      // The question comes up under the molecule the student is trying, and is what the phone shows.
+      loop: {
+        ...foundLoop({ role: 'radio', name: 'Þegar kúlurnar fjórar eru allar ólíkar' }),
+        prompt: { css: '[data-question]' },
+        midItem: true,
+      },
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...HENDNI_ASKED,
+        { clickRole: ['radio', 'Þegar kúlurnar fjórar eru allar ólíkar'] },
+        ...SECTION_ONWARD,
+      ],
+    },
+    { name: '1. Fjórir ólíkir hópar — kennsla', steps: [...sectionOpen('hopar')] },
+    {
+      name: '1. Fjórir ólíkir hópar — 2-brómbútan',
+      steps: [...sectionOpen('hopar'), ...SECTION_START],
+      loop: hendniLoop(8, hendniCount('3')),
+    },
+    {
+      name: '1. Fjórir ólíkir hópar — hringur',
+      steps: HENDNI_TO_RING,
+      loop: hendniLoop(8, hendniCount('4'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Fjórir ólíkir hópar — hringur með C=O, svarið',
+      steps: [
+        ...HENDNI_TO_RING,
+        ...sectionPast(hendniCount('4')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(hendniCount('3')),
+      ],
+    },
+    { name: '2. Hendnimiðjur — kennsla', steps: [...sectionOpen('midjur')] },
+    {
+      name: '2. Hendnimiðjur — 3-klórhexan',
+      steps: [...sectionOpen('midjur'), ...SECTION_START],
+      loop: hendniLoop(10, hendniMark(1)),
+    },
+    {
+      name: '2. Hendnimiðjur — engin',
+      steps: [
+        ...sectionOpen('midjur'),
+        ...SECTION_START,
+        ...sectionPast(hendniMark(0)),
+        { clickRole: ['button', 'Engin hendnimiðja'] },
+      ],
+    },
+    {
+      name: '2. Hendnimiðjur — mentól',
+      steps: HENDNI_TO_MENTHOL,
+      loop: hendniLoop(10, hendniMark(1), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Hendnimiðjur — glúkósi',
+      steps: HENDNI_TO_GLUCOSE,
+      loop: hendniLoop(10, hendniMark(0), {
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: '2. Hendnimiðjur — glúkósi, svarið',
+      steps: [
+        ...HENDNI_TO_GLUCOSE,
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(hendniMark(0)),
+      ],
+    },
+    {
+      name: '3. Handhverfur — spá',
+      steps: [...sectionOpen('handhverfur')],
+      loop: SECTION_PREDICTION,
+    },
+    { name: '3. Handhverfur — kennsla', steps: [...sectionPredicted('handhverfur', 1)] },
+    {
+      name: '3. Handhverfur — kúlulíkön',
+      steps: [...HENDNI_PAIRS, ...pressNames('Snúa', 'Velta')],
+      loop: hendniLoop(10, hendniIs('Handhverfur')),
+    },
+    {
+      name: '3. Handhverfur — glúkósi og galaktósi',
+      steps: HENDNI_TO_GALACTOSE,
+      loop: hendniLoop(10, hendniIs('Handhverfur'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Handhverfur — skautað ljós, svarið',
+      steps: [
+        ...HENDNI_TO_GALACTOSE,
+        ...sectionPast(hendniIs('Handhverfur')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice([{ clickRole: ['radio', 'Mæla suðumark lausnanna'] }]),
+      ],
     },
   ],
   '3-ar/galvaniker': [

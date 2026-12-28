@@ -309,7 +309,7 @@ function App() {
               onClick={() => setActiveLevel('bonds')}
               title={BONDS_TITLE}
               subtitle="Frá asetóni til parasetamóls"
-              description="Merktu svigrúmablöndun hvers kolefnis á línuteikningu og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
+              description="Merktu svigrúmablöndun hvers kolefnis á beinagrindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
               result={
                 progress.bondsTotal !== undefined
                   ? resultLabel(progress.bondsCorrect, progress.bondsTotal)

@@ -58,6 +58,8 @@ export interface LineViewProps {
    * they come.
    */
   hydrogens?: 'room' | 'drawn';
+  /** Carbons that are the answer: filled teal, with a star. */
+  starred?: ReadonlySet<number>;
   /** Colour each line by its bond: σ dark, π blue. Two lines are one of each. */
   kinds?: boolean;
   /** A smaller drawing, for a picture nobody presses. */
@@ -102,6 +104,7 @@ export function LineView({
   tags,
   tagsSettled = false,
   hydrogens,
+  starred,
   kinds = false,
   compact = false,
   dots = true,
@@ -297,19 +300,22 @@ export function LineView({
         const isChosen = chosen?.includes(id) ?? false;
         const tag = tags?.get(id);
         // A carbon that can be picked is drawn hollow and dashed, to say "press me".
-        const look = tags
-          ? tagsSettled
-            ? 'border-teal-700 bg-white text-teal-800'
-            : tag !== undefined
+        const isStarred = starred?.has(id) ?? false;
+        const look = isStarred
+          ? 'border-teal-700 bg-teal-700 text-white'
+          : tags
+            ? tagsSettled
+              ? 'border-teal-700 bg-white text-teal-800'
+              : tag !== undefined
+                ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                : 'border-dashed border-teal-700 bg-white text-teal-800'
+            : isChosen || isMarked
               ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-              : 'border-dashed border-teal-700 bg-white text-teal-800'
-          : isChosen || isMarked
-            ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-            : pressable && choose
-              ? 'border-dashed border-teal-700 bg-white text-teal-800'
-              : inParent
-                ? 'border-teal-700 bg-teal-700 text-white'
-                : 'border-warm-400 bg-white text-warm-700';
+              : pressable && choose
+                ? 'border-dashed border-teal-700 bg-white text-teal-800'
+                : inParent
+                  ? 'border-teal-700 bg-teal-700 text-white'
+                  : 'border-warm-400 bg-white text-warm-700';
         const point = layout.points[id];
         const face = (
           <span
@@ -319,7 +325,7 @@ export function LineView({
             } ${look}`}
             style={{ width: dot, height: dot }}
           >
-            {tag ?? number ?? ''}
+            {isStarred ? '*' : (tag ?? number ?? '')}
           </span>
         );
 

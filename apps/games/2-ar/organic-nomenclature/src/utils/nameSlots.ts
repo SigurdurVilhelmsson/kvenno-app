@@ -1519,7 +1519,7 @@ function sideDrawn(mol: Molecule, group: SideGroup, where: string): string {
   if (group.name === AMINO) return `NH₂-hópur er tengdur við ${where}.`;
   if (group.name === OXO) return `Tvítengt súrefni er tengt við ${where}.`;
   if (HALOGENS.includes(group.name)) {
-    return `Halógeninn ${mol.atoms[group.atoms[0]].element} er tengdur við ${where}.`;
+    return `Halógenið ${mol.atoms[group.atoms[0]].element} er tengt við ${where}.`;
   }
   if (ETHER_GROUPS.includes(group.name)) {
     return `Súrefni er tengt við ${where}, og hinum megin við það er hópur með ${withCarbons(

@@ -74,8 +74,11 @@ const ELECTIVE =
  * EFNA3LÍ05, organic and biochemistry, runs in both terms. Its first weeks use sections made for
  * it in two second-year games, so its line begins on them, and so does the hub's list.
  */
-const ORGANIC_FILES = ['apps/games/3-ar/lifraen-efnahvorf/src/App.tsx'];
-const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf';
+const ORGANIC_FILES = [
+  'apps/games/3-ar/lifraen-efnahvorf/src/App.tsx',
+  'apps/games/3-ar/hendni/src/App.tsx',
+];
+const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni';
 
 /** The electives of the third year, each with the games built for it and its own line. */
 const ELECTIVES = [

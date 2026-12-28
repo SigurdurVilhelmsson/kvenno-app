@@ -1,3 +1,5 @@
+import { paper } from '@kvenno/shared/components';
+
 import { Model, type Atom } from './bench';
 
 /** The pictures on the tiles of EFNA3LÍ05, the third year's elective in organic and biochemistry. */
@@ -66,6 +68,39 @@ export function Substitution() {
       />
       <PairArrow from={[52, 66]} by={[84, 26]} to={[112, 76]} />
       <PairArrow from={[166, 84]} by={[176, 34]} to={[202, 64]} />
+    </g>
+  );
+}
+
+/** A carbon with four different groups, and the same in a mirror. */
+export function MirrorImages() {
+  const side = (sign: 1 | -1) => {
+    const at = (x: number, y: number) => ({ x: 120 + sign * x, y });
+    const atoms: Atom[] = [
+      { ...at(58, 86), r: 17, color: CARBON },
+      { ...at(58, 34), r: 16, color: '#2563eb' },
+      { ...at(100, 104), r: 15, color: '#f0883e' },
+      { ...at(42, 132), r: 19, color: '#7c3aed' },
+      { ...at(22, 78), r: 12, color: '#22a35a' },
+    ];
+    return (
+      <Model
+        atoms={[atoms[4], atoms[0], atoms[1], atoms[2], atoms[3]]}
+        bonds={[
+          [1, 0],
+          [1, 2],
+          [1, 3],
+          [1, 4],
+        ]}
+        stick={8}
+      />
+    );
+  };
+  return (
+    <g>
+      {side(-1)}
+      <path d="M116 14 L124 6 V146 L116 154 Z" fill={paper('#bfe3f0')} stroke="#5b8fa5" />
+      {side(1)}
     </g>
   );
 }
