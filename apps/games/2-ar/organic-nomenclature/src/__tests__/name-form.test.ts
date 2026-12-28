@@ -210,14 +210,17 @@ describe('the names built from a drawing', () => {
   it('are in the one form, every molecule of every practice', () => {
     const drawn = Object.values(PRACTICES).flatMap((practice) => [
       practice.predict,
+      ...(practice.further ?? []),
       ...practice.molecules,
     ]);
-    expect(drawn.length).toBeGreaterThanOrEqual(28);
+    expect(drawn.length).toBeGreaterThanOrEqual(62);
     for (const mol of drawn) {
       const { name } = nameMolecule(mol);
       expect(broken(name), name).toEqual([]);
-      // A hyphen only between a number and a letter, and never two in a row.
-      expect(name, name).not.toMatch(/[a-záéíóúýþæö]-[a-záéíóúýþæö]|--|^-|-$/i);
+      // A hyphen only between a number and a letter, and never two in a row. Two signs count as
+      // numbers: `tert-`, which says how a side group branches, and `N-`, its place on nitrogen.
+      const plain = name.replace(/tert-(?=b)/, '').replace(/^N(?=[-,])/, '1');
+      expect(plain, name).not.toMatch(/[a-záéíóúýþæö]-[a-záéíóúýþæö]|--|^-|-$/i);
     }
   });
 });

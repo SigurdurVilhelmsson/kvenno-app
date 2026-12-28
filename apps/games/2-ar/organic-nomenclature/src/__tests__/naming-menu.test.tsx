@@ -6,11 +6,14 @@ import App from '../App';
 import {
   ACIDS_RIGHT_NAME,
   ALCOHOLS_RIGHT_NAME,
+  AMINES_RIGHT_NAME,
   BENZENE_RIGHT_NAME,
   BONDS_RIGHT_NAME,
   GROUPS_RIGHT_NAME,
+  HALOGENS_RIGHT_NAME,
+  OPENINGS,
   RINGS_RIGHT_NAME,
-} from '../components/NamePracticeScreen';
+} from '../components/NamingOpenings';
 import { PRACTICES, type PracticeId } from '../data/naming-practice';
 import {
   finish,
@@ -41,8 +44,21 @@ const RIGHT: Record<PracticeId, string> = {
   benzene: BENZENE_RIGHT_NAME,
   alcohols: ALCOHOLS_RIGHT_NAME,
   acids: ACIDS_RIGHT_NAME,
+  halogens: HALOGENS_RIGHT_NAME,
+  amines: AMINES_RIGHT_NAME,
 };
-const IDS: PracticeId[] = ['groups', 'rings', 'bonds', 'benzene', 'alcohols', 'acids'];
+const IDS: PracticeId[] = [
+  'groups',
+  'rings',
+  'bonds',
+  'benzene',
+  'alcohols',
+  'acids',
+  'halogens',
+  'amines',
+];
+/** The steps of each: its six molecules and its predictions. */
+const steps = (id: PracticeId) => 6 + OPENINGS[id].length;
 
 const card = (id: PracticeId) => document.querySelector<HTMLElement>(`[data-level-card="${id}"]`)!;
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
@@ -73,12 +89,15 @@ describe('the cards', () => {
       'level3',
       'alcohols',
       'acids',
+      'halogens',
+      'amines',
     ]);
   });
 
   // Siggi, 2026-12-25: "The eleven cards stand under two headings: vetniskolefni for the first
   // eight, virknihópar for the last three."
-  it('stand under two headings, eight on hydrocarbons and three on functional groups', () => {
+  // The third heading is the third-year elective's (Siggi, card, 2026-12-28).
+  it('stand under a heading each: hydrocarbons, functional groups and the elective', () => {
     render(<App />);
     const parts = [...document.querySelectorAll('section')].filter((section) =>
       section.querySelector('[data-level-card]')
@@ -92,6 +111,7 @@ describe('the cards', () => {
     expect(read).toEqual([
       ['Vetniskolefni', 8],
       ['Virknihópar', 3],
+      ['Framhald í EFNA3LÍ05', 2],
     ]);
   });
 
@@ -109,7 +129,7 @@ describe('the cards', () => {
     render(<App />);
     press(new RegExp(PRACTICES[id].title));
     expect(screen.getByRole('heading', { level: 1, name: PRACTICES[id].title })).toBeTruthy();
-    expect(screen.getByLabelText('1 af 7')).toBeTruthy();
+    expect(screen.getByLabelText(`1 af ${steps(id)}`)).toBeTruthy();
     expect(screen.queryByRole('link', { name: /Fleiri viðfangsefni/ })).toBeNull();
     expect(document.querySelector('[data-level-card]')).toBeNull();
   });

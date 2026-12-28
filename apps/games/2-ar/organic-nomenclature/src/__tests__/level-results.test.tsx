@@ -332,7 +332,7 @@ describe('the menu', () => {
     );
   });
 
-  it('has a card for each of the eleven sections, the eight practices marked Æfing', () => {
+  it('has a card for each section, every practice marked Æfing', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((c) =>
       c.getAttribute('data-level-card')
@@ -349,9 +349,12 @@ describe('the menu', () => {
       'level3',
       'alcohols',
       'acids',
+      'halogens',
+      'amines',
     ]);
     expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
-    const practices = ['chain', 'groups', 'rings', 'bonds', 'benzene', 'alcohols', 'acids'];
+    const practices = cards.filter((id) => !id!.startsWith('level') && id !== 'build') as string[];
+    expect(practices).toHaveLength(9);
     for (const practice of practices) {
       expect(card(container, practice)).toContain('Æfing');
     }

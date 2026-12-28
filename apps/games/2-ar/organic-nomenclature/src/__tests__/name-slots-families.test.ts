@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ACIDS_PRACTICE, ALCOHOLS_PRACTICE } from '../data/naming-practice';
+import { readFamilies } from '../utils/families';
 import { FAMILY_SUFFIX, nameMolecule, numberingsOf } from '../utils/iupac';
 import { parseSmiles } from '../utils/molecule';
 import {
@@ -26,7 +27,6 @@ import {
   traceParent,
   trayFor,
 } from '../utils/nameSlots';
-import { readOxygen } from '../utils/oxygen';
 
 const read = (smiles: string) => {
   const mol = parseSmiles(smiles);
@@ -34,7 +34,7 @@ const read = (smiles: string) => {
   const parent = named.parents[0];
   const order = numberingsOf(mol, parent)[0];
   const tray = trayFor(mol, parent, named.parts);
-  const main = readOxygen(mol).principal;
+  const main = readFamilies(mol).principal;
   return { mol, named, parent, order, tray, main, rights: tray.slots.map((slot) => slot.right) };
 };
 
@@ -262,8 +262,10 @@ describe('step 3: the slots of a name with a group', () => {
   });
 
   it('offers every family`s ending, so the tray does not give the family away', () => {
-    const all = Object.values(FAMILY_SUFFIX);
-    expect([...all].sort()).toEqual(['al', 'at', 'on', 'sýra', 'ól'].sort());
+    // The five families of these two practices; the endings of a nitrogen's two are offered
+    // only where one of them is right.
+    const all = ['al', 'at', 'on', 'sýra', 'ól'];
+    expect(all.every((ending) => Object.values(FAMILY_SUFFIX).includes(ending))).toBe(true);
     for (const smiles of [...EVERY, ...OPENINGS]) {
       const { tray } = read(smiles);
       const chips = tray.chips[slotOf(tray, 'suffix')];

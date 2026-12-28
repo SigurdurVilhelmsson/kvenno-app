@@ -187,8 +187,9 @@ function App() {
             Lærðu IUPAC-nafnakerfið fyrir lífrænar sameindir
           </p>
 
-          {/* Eleven cards are too many to read as one list, so they stand under two headings
-              (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group. */}
+          {/* The cards are too many to read as one list, so they stand under headings
+              (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group, and
+              last what a third-year elective adds. */}
           <MenuPart id="vetniskolefni" title="Vetniskolefni">
             <MenuCard
               tone={1}
@@ -320,6 +321,31 @@ function App() {
               subtitle="Endingarnar -sýra og -at"
               description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
               result={namingResult('acids')}
+            />
+          </MenuPart>
+
+          {/* What the third-year elective adds in its first two weeks. It stands last and under
+              the course's name, so that a second-year student sees where their own part ends. */}
+          <MenuPart id="framhald" title="Framhald í EFNA3LÍ05">
+            <MenuCard
+              tone="aefing"
+              icon="🌿"
+              data-level-card="halogens"
+              onClick={() => open('halogens')}
+              title={PRACTICES.halogens.title}
+              subtitle="Klór, bróm, ísóprópýl og tert-bútýl"
+              description="Halógenatóm er hliðarhópur eins og metýl. Nefndu sameindir með halógenum og hliðarhópum sem eru sjálfir greinóttir."
+              result={namingResult('halogens')}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="🐟"
+              data-level-card="amines"
+              onClick={() => open('amines')}
+              title={PRACTICES.amines.title}
+              subtitle="Súrefni í keðju og nituratóm"
+              description="Nefndu etera með -oxý- og veldu endinguna -amín eða -amíð. Hópur á nituratóminu fær N í stað tölu."
+              result={namingResult('amines')}
             />
           </MenuPart>
 
