@@ -20,7 +20,7 @@ import {
   TERT_BUTYL_BROMIDE,
 } from './scenes';
 
-export const ORVAR_TITLE = 'Sveigðar örvar';
+export const ORVAR_TITLE = '2. Sveigðar örvar';
 
 export interface ArrowTask {
   id: string;

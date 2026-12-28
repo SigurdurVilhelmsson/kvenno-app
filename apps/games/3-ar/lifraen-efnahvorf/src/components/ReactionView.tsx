@@ -41,6 +41,7 @@ export function ReactionView({ reactants, marks, mode, onBond, onAtom, compact, 
     <div
       ref={rootRef}
       tabIndex={-1}
+      data-retry-focus
       role="group"
       aria-label="Efnin sem hvarfast"
       className="flex flex-wrap items-center justify-center gap-x-1 gap-y-2 outline-none"
@@ -145,7 +146,10 @@ function Drawn({
     width: size,
     height: size,
   });
-  const word = (id: number) => ELEMENT_WORDS[mol.atoms[id].element].bare;
+  const word = (id: number) => {
+    const { element } = mol.atoms[id];
+    return element === 'NO₂' ? 'NO₂-hópur' : ELEMENT_WORDS[element].bare;
+  };
   return (
     <div className="relative" style={{ width: layout.width, height: layout.height }}>
       <LineView mol={mol} label={name} dots={false} compact={compact} />

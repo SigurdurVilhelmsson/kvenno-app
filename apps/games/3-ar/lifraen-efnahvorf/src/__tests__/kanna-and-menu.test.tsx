@@ -87,7 +87,7 @@ describe('the menu', () => {
     play(1);
     expect(card()).toContain(`${total - 1} af ${total} rétt`);
     expect(saved()?.results.hver).toEqual({ correct: total - 1, total });
-    expect(game.container.textContent).toContain('1 af 4 hlutum lokið');
+    expect(game.container.textContent).toContain('1 af 8 hlutum lokið');
   });
 
   it('opens each section under the name on its card', () => {
@@ -96,7 +96,18 @@ describe('the menu', () => {
       id: card.getAttribute('data-level-card')!,
       text: card.textContent!,
     }));
-    expect(cards.map(({ id }) => id)).toEqual(['kanna', 'hver', 'orvar', 'skipti', 'leidir']);
+    expect(cards.map(({ id }) => id)).toEqual([
+      'kanna',
+      'hver',
+      'orvar',
+      'skipti',
+      'leidir',
+      'bensen',
+      'alagning',
+      'redox',
+      'stakeindir',
+      'blandad',
+    ]);
     for (const { id, text } of cards) {
       game.card(id);
       const name = within(game.container).getByRole('heading', { level: 1 }).textContent!;

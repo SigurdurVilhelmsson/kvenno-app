@@ -2,7 +2,7 @@ import { isHalogen, neighbours, type Molecule } from '@shared/engine/molecule';
 
 import { moleculeOf, swap, type Product, type Reactant, type Swap } from '../engine/substitute';
 
-export const SKIPTI_TITLE = 'Kjarnsækin skiptihvörf';
+export const SKIPTI_TITLE = '3. Kjarnsækin skiptihvörf';
 
 export interface SwapItem {
   id: string;

@@ -22,7 +22,8 @@
 
 import type { Element } from '@shared/engine/molecule';
 
-export type SceneElement = Element | 'H';
+/** A nitro group is drawn whole in a line drawing and never taken apart here. */
+export type SceneElement = Exclude<Element, 'NO₂'> | 'H';
 
 export interface SceneAtom {
   id: string;

@@ -1,8 +1,9 @@
 import type { PredictionOption } from '@shared/components';
 
 import type { Scene, SceneAtom } from '../engine/push';
+import type { ChoiceItem } from './choice';
 
-export const LEIDIR_TITLE = 'SN1 og SN2';
+export const LEIDIR_TITLE = '4. SN1 og SN2';
 
 /**
  * CH₃Br with one to three of its hydrogens as CH₃ groups. The groups come from the left, then
@@ -114,17 +115,6 @@ export const SEARCH_PAGE = {
   found:
     'Leiðirnar tvær ganga hvor í sína áttina. Þegar hópunum fjölgar þrengist um kolefnið og beina leiðin lokast, en katjónin verður stöðugri og hin leiðin opnast. Leiðin í einu skrefi heitir SN2 og leiðin um katjón heitir SN1.',
 };
-
-export interface ChoiceItem {
-  id: string;
-  prompt: string;
-  /** A molecule drawn under the prompt. */
-  smiles?: string;
-  options: readonly { id: string; text: string; why: string; correct?: boolean }[];
-  /** Kept in the order written: sizes, and answers that stand on a scale. */
-  inOrder?: boolean;
-  hint: string;
-}
 
 export const PATH_ITEMS: readonly ChoiceItem[] = [
   {

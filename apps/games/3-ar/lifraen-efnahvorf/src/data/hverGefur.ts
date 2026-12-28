@@ -11,7 +11,7 @@ import {
   TERT_BUTYL_CATION,
 } from './scenes';
 
-export const HVER_GEFUR_TITLE = 'Kjarnsækin og rafsækin efni';
+export const HVER_GEFUR_TITLE = '1. Kjarnsækin og rafsækin efni';
 
 /** Why a marked atom or bond gives a pair of electrons, or takes one. */
 export type Reason = 'par' | 'pi' | 'plus' | 'delta';

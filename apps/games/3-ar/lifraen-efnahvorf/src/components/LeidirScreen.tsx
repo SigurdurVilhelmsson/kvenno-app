@@ -1,23 +1,14 @@
-import { useMemo, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import {
   ExploreOnward,
   ExplorePage,
-  FeedbackPanel,
-  HintButton,
   InfoBox,
-  OptionList,
-  PracticeActions,
-  PracticeFrame,
   PredictionStep,
   Segments,
   useExploreOnward,
-  type PracticeRun,
 } from '@shared/components';
-import { LineView } from '@shared/components/LineDrawing';
-import { nameMolecule } from '@shared/engine/iupac';
-import { parseSmiles } from '@shared/engine/molecule';
-import { shuffleArray, useItemTop } from '@shared/utils';
+import { useItemTop } from '@shared/utils';
 
 import {
   bromide,
@@ -29,15 +20,13 @@ import {
   type Path,
   type PathPrediction,
 } from '../data/leidir';
+import { choiceTask } from './choiceTask';
 import { ElectronScene } from './ElectronScene';
-import {
-  CountedSection,
-  TeachingPage,
-  usePerItem,
-  verdictLines,
-  type SectionProps,
-} from './Section';
+import { CountedSection, TeachingPage, type SectionProps } from './Section';
+import { anyTask, OneTask } from './Task';
 import { Words } from './Words';
+
+const TASKS = PATH_ITEMS.map((item) => anyTask(choiceTask(item)));
 
 /** SN1 og SN2: which of the two ways a substitution goes, and what decides it. */
 export function LeidirScreen(props: SectionProps) {
@@ -48,7 +37,7 @@ export function LeidirScreen(props: SectionProps) {
       total={PATH_ITEMS.length}
       opening={(onDone) => <Opening onDone={onDone} />}
     >
-      {(run) => <OneChoice run={run} />}
+      {(run) => <OneTask run={run} task={TASKS[run.index]} />}
     </CountedSection>
   );
 }
@@ -261,105 +250,6 @@ function Rules({ onStart }: { onStart: () => void }) {
             </tbody>
           </table>
         </InfoBox>
-      }
-    />
-  );
-}
-
-const EMPTY: { picked: string | null; hint: boolean } = { picked: null, hint: false };
-
-function OneChoice({ run }: { run: PracticeRun }) {
-  const item = PATH_ITEMS[run.index];
-  const [{ picked, hint }, change] = usePerItem(run.index, EMPTY);
-  const [retries, setRetries] = useState(0);
-  const controlRef = useRef<HTMLDivElement>(null);
-  const { answered } = run;
-  /** The answer may be shown: after a right one, or a second wrong one. */
-  const out = answered && (run.isRight || run.showAnswer);
-  // The options come in a fresh order each time, unless they stand on a scale.
-  const options = useMemo(
-    () =>
-      (item.inOrder ? item.options : shuffleArray([...item.options])).map(({ id, text }) => ({
-        id,
-        label: <Words text={text} />,
-      })),
-    [item]
-  );
-  const right = item.options.find(({ correct }) => correct)!;
-  const chosen = item.options.find(({ id }) => id === picked);
-  const mol = useMemo(() => (item.smiles ? parseSmiles(item.smiles) : null), [item]);
-
-  return (
-    <PracticeFrame
-      itemKey={String(run.index)}
-      answered={answered}
-      retries={retries}
-      retryFocus={() =>
-        controlRef.current?.querySelector<HTMLElement>('[aria-checked="true"]') ?? null
-      }
-      prompt={
-        <div data-item={item.id}>
-          <p className="text-lg font-bold leading-snug text-warm-800 phone:text-base phone:leading-snug">
-            <Words text={item.prompt} />
-          </p>
-          {mol && (
-            <div className="mt-2">
-              <LineView mol={mol} label={nameMolecule(mol).name} dots={false} />
-            </div>
-          )}
-          {hint && !out && (
-            <p
-              className="mt-3 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 phone:mt-2 phone:p-2"
-              data-hint
-            >
-              <Words text={item.hint} />
-            </p>
-          )}
-        </div>
-      }
-      control={
-        <div ref={controlRef}>
-          <OptionList
-            label={item.prompt}
-            options={options}
-            selected={picked}
-            onSelect={(id) => change({ picked: id })}
-            disabled={answered}
-          />
-        </div>
-      }
-      verdict={
-        answered ? (
-          <FeedbackPanel
-            key={run.attempts}
-            feedback={{
-              isCorrect: run.isRight,
-              explanation: (
-                <Words
-                  text={
-                    out
-                      ? verdictLines(!run.isRight && `Rétt svar: ${right.text}`, right.why)
-                      : chosen!.why
-                  }
-                />
-              ),
-            }}
-            config={{ showExplanation: true }}
-          />
-        ) : null
-      }
-      actions={
-        <PracticeActions
-          run={run}
-          onCheck={() => run.check(picked === right.id)}
-          onRetry={() => {
-            run.retry();
-            setRetries((n) => n + 1);
-          }}
-          onNext={run.next}
-          canCheck={picked !== null}
-          secondary={hint ? undefined : <HintButton onClick={() => change({ hint: true })} />}
-        />
       }
     />
   );

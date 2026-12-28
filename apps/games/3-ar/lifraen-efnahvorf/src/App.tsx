@@ -13,19 +13,38 @@ import type { MenuCardTone } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { AlagningScreen } from './components/AlagningScreen';
+import { BensenScreen } from './components/BensenScreen';
+import { BlandadScreen } from './components/BlandadScreen';
 import { HverGefurScreen } from './components/HverGefurScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { LeidirScreen } from './components/LeidirScreen';
 import { OrvarScreen } from './components/OrvarScreen';
+import { RedoxScreen } from './components/RedoxScreen';
 import type { SectionProps } from './components/Section';
 import { SkiptiScreen } from './components/SkiptiScreen';
+import { StakeindirScreen } from './components/StakeindirScreen';
+import { ALAGNING_TITLE } from './data/alagning';
+import { BENSEN_TITLE } from './data/bensen';
+import { BLANDAD_TITLE } from './data/blandad';
 import { HVER_GEFUR_TITLE } from './data/hverGefur';
 import { KANNA_TITLE } from './data/kanna';
 import { LEIDIR_TITLE } from './data/leidir';
 import { ORVAR_TITLE } from './data/orvar';
+import { REDOX_TITLE } from './data/redox';
 import { SKIPTI_TITLE } from './data/skipti';
+import { STAKEINDIR_TITLE } from './data/stakeindir';
 
-type Counted = 'hver' | 'orvar' | 'skipti' | 'leidir';
+type Counted =
+  | 'hver'
+  | 'orvar'
+  | 'skipti'
+  | 'leidir'
+  | 'bensen'
+  | 'alagning'
+  | 'redox'
+  | 'stakeindir'
+  | 'blandad';
 type Screen = 'menu' | 'kanna' | Counted;
 
 /** What the game remembers: whether Kanna is done, and the best run of each counted section. */
@@ -40,6 +59,8 @@ const DEFAULT_PROGRESS: Progress = { kanna: false, results: {} };
 /** The counted sections in the order they build on each other. */
 const SECTIONS: readonly {
   id: Counted;
+  /** The heading it stands under on the menu. */
+  group: 'rafeindir' | 'hvorfin';
   tone: MenuCardTone;
   icon: string;
   title: string;
@@ -48,6 +69,7 @@ const SECTIONS: readonly {
 }[] = [
   {
     id: 'hver',
+    group: 'rafeindir',
     tone: 1,
     icon: '🧲',
     title: HVER_GEFUR_TITLE,
@@ -56,6 +78,7 @@ const SECTIONS: readonly {
   },
   {
     id: 'orvar',
+    group: 'rafeindir',
     tone: 2,
     icon: '↪️',
     title: ORVAR_TITLE,
@@ -64,6 +87,7 @@ const SECTIONS: readonly {
   },
   {
     id: 'skipti',
+    group: 'hvorfin',
     tone: 3,
     icon: '🔄',
     title: SKIPTI_TITLE,
@@ -72,13 +96,75 @@ const SECTIONS: readonly {
   },
   {
     id: 'leidir',
+    group: 'hvorfin',
     tone: 4,
     icon: '🛤️',
     title: LEIDIR_TITLE,
     description: 'Eitt skref eða tvö? Pláss og stöðugleiki katjónar ráða leiðinni.',
     Section: LeidirScreen,
   },
+  {
+    id: 'bensen',
+    group: 'hvorfin',
+    tone: 1,
+    icon: '🍩',
+    title: BENSEN_TITLE,
+    description: 'Nýr hópur á hringinn. Hópurinn sem er fyrir ræður hvar hann lendir.',
+    Section: BensenScreen,
+  },
+  {
+    id: 'alagning',
+    group: 'hvorfin',
+    tone: 2,
+    icon: '➕',
+    title: ALAGNING_TITLE,
+    description: 'Tvítengi opnast og sameind bætist við. Finndu regluna um hvert vetnið fer.',
+    Section: AlagningScreen,
+  },
+  {
+    id: 'redox',
+    group: 'hvorfin',
+    tone: 3,
+    icon: '🔥',
+    title: REDOX_TITLE,
+    description: 'Alkóhól, aldehýð, ketón og sýrur. Hve langt gengur hvert hvarf?',
+    Section: RedoxScreen,
+  },
+  {
+    id: 'stakeindir',
+    group: 'hvorfin',
+    tone: 4,
+    icon: '⛓️',
+    title: STAKEINDIR_TITLE,
+    description:
+      'Ein stök rafeind kemur af stað keðju. Þannig verða pólýetýlen, PVC og Teflon til.',
+    Section: StakeindirScreen,
+  },
+  {
+    id: 'blandad',
+    group: 'hvorfin',
+    tone: 'aefing',
+    icon: '🧩',
+    title: BLANDAD_TITLE,
+    description: 'Átta hvörf úr öllum hlutunum. Greindu tegundina og finndu svo myndefnið.',
+    Section: BlandadScreen,
+  },
 ];
+
+/** Cards of the menu that belong together, under their heading. */
+function MenuPart({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="mt-8 space-y-4 first-of-type:mt-0 phone:mt-4 phone:space-y-3"
+    >
+      <h2 id={id} className="text-xl font-bold text-warm-800 phone:text-lg">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 function App() {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -128,7 +214,22 @@ function App() {
     );
   }
 
-  const done = SECTIONS.filter(({ id }) => results[id]).length;
+  // The parts are the numbered ones: the mixed practice shows its own result on its card.
+  const parts = SECTIONS.filter(({ tone }) => tone !== 'aefing');
+  const done = parts.filter(({ id }) => results[id]).length;
+  const cards = (part: 'rafeindir' | 'hvorfin') =>
+    SECTIONS.filter(({ group }) => group === part).map(({ id, tone, icon, title, description }) => (
+      <MenuCard
+        key={id}
+        tone={tone}
+        icon={icon}
+        data-level-card={id}
+        onClick={() => setScreen(id)}
+        title={title}
+        description={description}
+        result={results[id] ? resultLabel(results[id].correct, results[id].total) : null}
+      />
+    ));
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
       <Header variant="game" backHref="/efnafraedi/3-ar/games/" gameTitle="Lífræn efnahvörf" />
@@ -138,7 +239,7 @@ function App() {
             Lífræn efni hvarfast þegar rafeindapar færist frá einu atómi til annars. Fylgdu parinu.
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
+          <MenuPart id="rafeindir" title="Rafeindir á ferð">
             <MenuCard
               tone="kanna"
               data-level-card="kanna"
@@ -147,19 +248,11 @@ function App() {
               description="Tvö efni mætast. Finndu parið sem fer í nýja tengið."
               result={kanna ? resultLabel() : null}
             />
-            {SECTIONS.map(({ id, tone, icon, title, description }) => (
-              <MenuCard
-                key={id}
-                tone={tone}
-                icon={icon}
-                data-level-card={id}
-                onClick={() => setScreen(id)}
-                title={title}
-                description={description}
-                result={results[id] ? resultLabel(results[id].correct, results[id].total) : null}
-              />
-            ))}
-          </div>
+            {cards('rafeindir')}
+          </MenuPart>
+          <MenuPart id="hvorfin" title="Hvörfin">
+            {cards('hvorfin')}
+          </MenuPart>
 
           <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju lífræn efnahvörf?</h2>
@@ -177,7 +270,7 @@ function App() {
 
           {started && (
             <MenuProgress onReset={resetProgress} className="mt-6 phone:mt-4">
-              {done} af {SECTIONS.length} hlutum lokið
+              {done} af {parts.length} hlutum lokið
             </MenuProgress>
           )}
         </div>

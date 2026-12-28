@@ -1,42 +1,17 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-import {
-  FeedbackPanel,
-  HintButton,
-  InfoBox,
-  PracticeActions,
-  PracticeFrame,
-  PredictionStep,
-  Segments,
-  Unbroken,
-  type PracticeRun,
-} from '@shared/components';
-import { LineView } from '@shared/components/LineDrawing';
+import { InfoBox, PredictionStep, Unbroken } from '@shared/components';
 import { useItemTop } from '@shared/utils';
 
-import {
-  bondRight,
-  PATTERNS,
-  productOf,
-  rightSwap,
-  SKIPTI_TITLE,
-  SWAP_HINT,
-  SWAP_ITEMS,
-  swapRight,
-  swapSlip,
-  whyOf,
-  WHOSE_WATER,
-} from '../data/skipti';
-import type { Product, Reactant, Swap } from '../engine/substitute';
-import { ReactionView, type MarkMode } from './ReactionView';
-import {
-  CountedSection,
-  TeachingPage,
-  usePerItem,
-  verdictLines,
-  type SectionProps,
-} from './Section';
+import { PATTERNS, productOf, SKIPTI_TITLE, SWAP_ITEMS, WHOSE_WATER } from '../data/skipti';
+import type { Reactant } from '../engine/substitute';
+import { ReactionView } from './ReactionView';
+import { CountedSection, TeachingPage, type SectionProps } from './Section';
+import { ProductView, swapTask } from './swapTask';
+import { anyTask, OneTask } from './Task';
 import { Words } from './Words';
+
+const TASKS = SWAP_ITEMS.map((item) => anyTask(swapTask(item)));
 
 /** Kjarnsækin skiptihvörf: which bond breaks, which atom comes instead, and what that makes. */
 export function SkiptiScreen(props: SectionProps) {
@@ -47,7 +22,7 @@ export function SkiptiScreen(props: SectionProps) {
       total={SWAP_ITEMS.length}
       opening={(onDone) => <Opening onDone={onDone} />}
     >
-      {(run) => <OneSwap run={run} />}
+      {(run) => <OneTask run={run} task={TASKS[run.index]} />}
     </CountedSection>
   );
 }
@@ -128,141 +103,5 @@ function Opening({ onDone }: { onDone: () => void }) {
         </PredictionStep>
       )}
     </div>
-  );
-}
-
-function ProductView({ product, compact }: { product: Product; compact?: boolean }) {
-  return (
-    <div data-product>
-      <p className="text-center text-xs font-semibold text-warm-600">Myndefnin</p>
-      <div className="flex flex-wrap items-center justify-center gap-x-2">
-        <figure>
-          <LineView mol={product.mol} label={product.name} dots={false} compact={compact} />
-          <figcaption className="text-center text-sm font-semibold text-warm-800">
-            {product.name}
-          </figcaption>
-        </figure>
-        <span className="text-lg font-bold text-warm-700">
-          + <span className="ml-1">{product.rest}</span>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-const EMPTY: { mode: MarkMode; marks: Partial<Swap>; hint: boolean } = {
-  mode: 'bond',
-  marks: {},
-  hint: false,
-};
-
-function OneSwap({ run }: { run: PracticeRun }) {
-  const item = SWAP_ITEMS[run.index];
-  const [{ mode, marks, hint }, change] = usePerItem(run.index, EMPTY);
-  const [retries, setRetries] = useState(0);
-  const viewRef = useRef<HTMLDivElement>(null);
-  const { answered } = run;
-  /** The answer may be shown: after a right one, or a second wrong one. */
-  const out = answered && (run.isRight || run.showAnswer);
-  const product = productOf(item);
-  const both = marks.breaks !== undefined && marks.attacks !== undefined;
-
-  return (
-    <PracticeFrame
-      itemKey={String(run.index)}
-      answered={answered}
-      retries={retries}
-      retryFocus={() => viewRef.current}
-      prompt={
-        <div data-item={item.id}>
-          <p className="text-lg font-bold leading-snug text-warm-800 phone:text-base phone:leading-snug">
-            Hvaða tengi rofnar og hvaða atóm kemur í staðinn?
-          </p>
-          <p className="mt-1 text-sm text-warm-700">
-            Merktu eitt tengi og eitt atóm. Myndefnið er {item.makes}.
-          </p>
-          {hint && !out && (
-            <p
-              className="mt-3 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900 phone:mt-2 phone:p-2"
-              data-hint
-            >
-              <Words text={SWAP_HINT} />
-            </p>
-          )}
-        </div>
-      }
-      control={
-        <div>
-          {!answered && (
-            <Segments
-              label="Merktu"
-              stacked
-              columns={2}
-              options={[
-                { value: 'bond', text: `Tengi${marks.breaks ? ' ✓' : ''}` },
-                { value: 'atom', text: `Atóm${marks.attacks ? ' ✓' : ''}` },
-              ]}
-              value={mode}
-              onChoose={(next) => change({ mode: next })}
-            />
-          )}
-          <div className="mt-2 flex min-h-32 items-center justify-center">
-            <ReactionView
-              rootRef={viewRef}
-              reactants={item.reactants}
-              marks={out ? rightSwap(item) : marks}
-              mode={answered ? undefined : mode}
-              onBond={(side, bond) =>
-                change({
-                  marks: { ...marks, breaks: { side, bond } },
-                  mode: marks.attacks ? mode : 'atom',
-                })
-              }
-              onAtom={(side, atom) => change({ marks: { ...marks, attacks: { side, atom } } })}
-            />
-          </div>
-          {out && (
-            <div className="mt-2 border-t border-warm-200 pt-2">
-              <ProductView product={product} />
-            </div>
-          )}
-        </div>
-      }
-      verdict={
-        answered ? (
-          <FeedbackPanel
-            key={run.attempts}
-            feedback={{
-              isCorrect: run.isRight,
-              explanation: (
-                <Words
-                  text={
-                    out
-                      ? verdictLines(!run.isRight && 'Rétt svar: merkt á myndinni.', whyOf(item))
-                      : swapSlip(item, marks as Swap)
-                  }
-                />
-              ),
-            }}
-            config={{ showExplanation: true }}
-          />
-        ) : null
-      }
-      actions={
-        <PracticeActions
-          run={run}
-          onCheck={() => run.check(swapRight(item, marks as Swap))}
-          onRetry={() => {
-            // Back to the mark that has to change.
-            change({ mode: bondRight(item, marks as Swap) ? 'atom' : 'bond' });
-            run.retry();
-            setRetries((n) => n + 1);
-          }}
-          onNext={run.next}
-          canCheck={both}
-          secondary={hint ? undefined : <HintButton onClick={() => change({ hint: true })} />}
-        />
-      }
-    />
   );
 }
