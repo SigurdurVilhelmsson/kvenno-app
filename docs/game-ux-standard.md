@@ -672,7 +672,8 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
       before the last product (Siggi, 2026-12-26). `EquationText` does that for a written one.
 - [ ] A heading under the menu cards (`Af hverju …?`) is an `h2`, since the cards have no heading.
       So is a heading over a group of them, where a menu has more cards than read as one list
-      (Lífræn nafnagift's eleven stand under `Vetniskolefni` and `Virknihópar`).
+      (Lífræn nafnagift's fifteen stand under `Vetniskolefni`, `Virknihópar` and
+      `Framhald í EFNA3LÍ05`).
 - [ ] The phone loop fits (`e2e/mobile-game-screens.ts`), and the game is in `ALIGNED` in
       `ux-standard.test.ts`.
 
@@ -692,7 +693,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Tengjaorka, the two benches. |
-| `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
+| `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |
 | `2-ar/kinetics`             | Aligned: menu, three parts, Nærmynd and Heildað hraðalögmál og Arrhenius after the second, Hraðatilraunin (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three parts, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three parts, Málmatilraunin (class lab), Kerspenna. |

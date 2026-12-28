@@ -386,7 +386,7 @@ function App() {
               onClick={() => open('structure')}
               title={STRUCTURE_TITLE}
               subtitle="Lestu nafnið og byggðu sameindina"
-              description="Veldu keðju eða hring, réttan fjölda kolefna og hengdu hópana á þau kolefni sem tölurnar í nafninu segja."
+              description="Veldu keðju eða hring og fjölda kolefna. Hengdu svo hópana á kolefnin sem tölurnar í nafninu vísa á."
               result={namingResult('structure')}
             />
           </MenuPart>
