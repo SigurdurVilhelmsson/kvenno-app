@@ -10,7 +10,9 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  TableFrame,
   choiceReason,
+  usePhoneOnSide,
   usePracticeRun,
 } from '@shared/components';
 import { useIsWide, useItemTop, useScreenTop } from '@shared/utils';
@@ -48,10 +50,8 @@ import {
   type Placement,
   type RowItem,
 } from '../data/frumefnabekkur';
-import { usePhoneOnSide } from '../utils/tableLayout';
 import { BoxRows, GlassView, NineList, SmallTable, TwoTables } from './FrumefnabekkurViews';
 import { PeriodicTable } from './PeriodicTable';
-import { TableFrame } from './TableFrame';
 
 const PAGE = 'min-h-screen bg-gradient-to-b from-sky-50 to-white';
 

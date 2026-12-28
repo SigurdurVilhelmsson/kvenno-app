@@ -7,15 +7,13 @@ import {
   PracticeActions,
   ResultScreen,
   SectionBar,
+  TableFrame,
+  usePhoneOnSide,
   usePracticeRun,
 } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import { formatDecimal, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
-import { Choices } from './Choices';
-import { PeriodicTable } from './PeriodicTable';
-import { TableFrame } from './TableFrame';
-import { TeachingPage } from './TeachingPage';
 import {
   ELEMENTS,
   CATEGORY_COLORS,
@@ -24,7 +22,9 @@ import {
   type Element,
 } from '../data/elements';
 import { tableClickMisconception } from '../utils/misconceptions';
-import { usePhoneOnSide } from '../utils/tableLayout';
+import { Choices } from './Choices';
+import { PeriodicTable } from './PeriodicTable';
+import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
 const TITLE = 'Stig 1: Þekkja frumefni';

@@ -41,3 +41,6 @@ export { useRunWithExtras } from './useRunWithExtras';
 export type { RunWithExtras } from './useRunWithExtras';
 export { PracticeFrame } from './PracticeFrame';
 export type { PracticeFrameProps } from './PracticeFrame';
+export { TableFrame } from './TableFrame';
+export type { TableFrameProps } from './TableFrame';
+export { PHONE_ON_SIDE_QUERY, usePhoneOnSide } from './tableLayout';

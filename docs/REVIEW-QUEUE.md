@@ -10043,6 +10043,55 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
 - **Not changed:** the names of the sections, the filled-in formula, and that the line and the umbreytingarhitastig
   stand there before the answer (your decision 109 (c)).
 
+### C85. Blokkir lotukerfisins in Rafeindabygging (2026-12-28)
+
+The first of the games and sections for EFNA3RL05 (Siggi, 2026-12-28: "All, in course order"), for
+the review in week 1. The student walks the periodic table square by square until the s, p, d and f
+blocks are found, reads how a configuration is counted off it, and then writes three
+configurations, finds three elements from theirs and two from a pattern, and ends on two
+exceptions. Claude drafted every word.
+
+**Choices to confirm**
+
+- [ ] **The name Blokkir lotukerfisins.** `Blokk` is the glossary's word for `block`.
+- [ ] **The f rows run from La to Yb and from Ac to No,** as in Brown. The Icelandic book keeps La and
+      Ac in group 3. The rule page tells students about the other layout.
+- [ ] **The elements have the official names** you ruled on for the book on 20 November, `liþíum`
+      among them. The older games still say `litíum`, at 21 places.
+- [ ] **Should first-years be pointed to it?** The section is on the menu when the game is opened from the
+      Year 1 list, but the line that names the EFNA2AT02 material leaves it out. Your first-year
+      text does go on to Pr and Eu. The two exceptions are Ítarefni there, as Cr and Cu are.
+- [ ] **Two exceptions are asked for, Mo and Au,** last of the ten, after a page that shows silfur.
+
+**Wording to read**
+
+- [ ] **The walk:** `Hvert fer næsta rafeind?`,
+      `Hver reitur er einni rafeind meira en sá á undan. Finndu svæðin fjögur þar sem s, p, d og f fyllast, og fyrsta og síðasta reit hvers þeirra.`,
+      `Síðasta rafeindin fór í 4f.`, `ófundið`, `hve breitt?` and, at the end,
+      `Svæðin heita blokkir. Hver blokk er jafnbreið og undirhvolfið rúmar af rafeindum: 2, 6, 10 og 14. Helíum er í s-blokk þótt það standi hjá eðalgösunum.`
+- [ ] **The rule:** `Byrjaðu á eðalgasinu á undan frumefninu og teldu reitina þaðan. Hver reitur er ein rafeind, og blokkin segir í hvaða undirhvolf hún fer.` and
+      `Í s- og p-blokk er talan fyrir framan undirhvolfið sú sama og númer lotunnar. Í d-blokk er hún einum lægri og í f-blokk tveimur lægri.`
+- [ ] **The other layout:** `Í sumum lotukerfum standa La og Ac í flokki 3 og f-raðirnar byrja á Ce og Th. Teldu La og Ac þá með f-röðunum.`
+- [ ] **The exceptions:** `Nokkur frumefni fylgja ekki reglunni. Silfur er beint undir kopar í lotukerfinu og er eins og hann: ein rafeind er í d í stað s, svo að d er fullt.` and
+      `Undantekningarnar eru fleiri, og engin einföld regla segir fyrir um þær allar.`
+- [ ] **After a wrong answer** (`engine/blokkir.ts`):
+      `[Xe] er á eftir frumefninu í lotukerfinu. Styttingin byrjar á eðalgasinu á undan því.`,
+      `[Kr] stendur þegar fyrir 4s. Skrifaðu aðeins rafeindirnar sem bætast við.`,
+      `5d er ekki að fyllast í 5. lotu. Talan fyrir framan d er einum lægri en númer lotunnar.`,
+      `Eru allir reitirnir taldir, líka í röðunum tveimur neðst?`,
+      `Þetta gefur reglan, en frumefnið er ein af undantekningunum.` and
+      `Lotan og blokkin eru réttar, en ekki sætið í blokkinni.`
+- [ ] **The patterns:** `Finndu eitt frumefni sem hefur gildisrafeindir með þessu mynstri.` over `ns² np⁴` and
+      `ns² (n − 1)d²`, and
+      `Þóríum er undantekning: reglan gæfi 5f², en rafeindirnar tvær eru í 6d.`
+
+**Hand checks**
+
+- [ ] On a phone the whole table is on screen, so a square is about 18 by 24 px. Four arrows under it
+      move the pick. Is that comfortable to use?
+- [ ] With a screen reader: each square reads its name, symbol and atomic number, and the card under
+      the table reads the configuration after each step of the walk.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)
