@@ -18,7 +18,7 @@ the menu. Every screen is built from the shared parts of `docs/game-ux-standard.
 is no closing screen. The last card, marked `Tilraun`, is the class's lab on this material
 (_Ediksýrutilraunin_ below).
 
-| Stig | Menu name                       | What it asks                                                                                                                                                                          |
+| Part | Menu name                       | What it asks                                                                                                                                                                          |
 | ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | `1. Títrunarferlar og litvísar` | A teaching card (`Um hvað snýst títrun?`), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features                                         |
 | 2    | `2. Títrun með litvísi`         | 6 titrations at the bench: choose a litvísir, titrate a sample of unknown concentration to its colour change, then work the concentration out                                         |
@@ -95,8 +95,8 @@ The game was moved onto `docs/game-ux-standard.md` on 2026-12-22; it is in `ALIG
 unchanged. What Claude drafted or decided on the way is listed for Siggi in
 `docs/REVIEW-QUEUE.md` under C33.
 
-- **Menu:** four `MenuCard`s (Nærmynd, then the three levels, each with its count or `Lokið`) and
-  `MenuProgress`. Coming back from a level or its result puts focus on the next level not done.
+- **Menu:** Teiknaðu ferilinn, Nærmynd, the three parts, each with its count or `Lokið`, and the lab, and
+  `MenuProgress` (`2 af 3 hlutum lokið`). Coming back from a level or its result puts focus on the next level not done.
 - **Under the part 3 card the menu links to `Keðjur í títrun`** (2026-12-23), the titration set of
   the first-year game Einingakeðjan, where the same arithmetic is built as a chain of ratios. The
   set has no card on any menu, so this link is the way in (`?sett=titrun`).

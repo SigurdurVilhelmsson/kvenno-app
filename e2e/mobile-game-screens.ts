@@ -1025,7 +1025,7 @@ const EK_TITRATION: ScreenStep[] = [{ query: '?sett=titrun' }];
 
 /**
  * Sýrufastinn (`3-ar/syrufastinn`): the steps that carry a path through Kanna's
- * three measurements, on through its guess, and past Æfa's first step, where a
+ * three measurements, on through its guess, and past part 2's first step, where a
  * second wrong x prints it and opens the check on it and the pH field.
  */
 const SYRUFASTINN_MEASURED: ScreenStep[] = [
@@ -1042,7 +1042,7 @@ const SYRUFASTINN_SEEN: ScreenStep[] = [
   { clickRole: ['button', 'Sjá hvað gerist'] },
 ];
 const SYRUFASTINN_X_PRINTED: ScreenStep[] = [
-  { clickRole: ['button', 'Æfa'] },
+  { clickRole: ['button', '2. pH veikrar sýru'] },
   { fill: ['#answer-x', '99'] },
   { clickRole: ['button', 'Athuga'] },
   WAIT_GUARD,
@@ -1050,7 +1050,7 @@ const SYRUFASTINN_X_PRINTED: ScreenStep[] = [
   WAIT_GUARD,
   { clickRole: ['button', 'Athuga'] },
 ];
-/** Beita: `count` problems each answered wrong once and left with Næsta. */
+/** Part 3: `count` problems each answered wrong once and left with Næsta. */
 const syrufastinnApplyWrong = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (): ScreenStep[] => [
     { fill: ['#apply-answer', '99'] },
@@ -1060,43 +1060,43 @@ const syrufastinnApplyWrong = (count: number): ScreenStep[] =>
     { clickRole: ['button', 'Næsta'] },
   ]).flat();
 
-// Stuðpúðasmíði. `change` base molecules added to (or, below zero, taken from) Stig 1's flask.
+// Stuðpúðasmíði. `change` base molecules added to (or, below zero, taken from) part 1's flask.
 const bufferBase = (change: number): ScreenStep[] =>
   Array.from({ length: Math.abs(change) }, (): ScreenStep => ({
     clickRole: ['button', change > 0 ? 'Bæta við basasameind' : 'Fjarlægja basasameind'],
   }));
-// Stig 2 and Stig 3 past their teaching page, and then with the first puzzle's
+// Parts 2 and 3 past their teaching page, and then with the first puzzle's
 // earlier steps answered right: fosfat at pH 7,40 against pKa 7,20.
-const BUFFER_STIG2: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 2: Útreikningar'] },
+const BUFFER_PART2: ScreenStep[] = [
+  { clickRole: ['button', '2. Henderson-Hasselbalch-jafnan'] },
   { wait: 400 },
   { clickRole: ['button', 'Byrja'] },
   { wait: 300 },
 ];
-const BUFFER_STIG2_RATIO: ScreenStep[] = [
-  ...BUFFER_STIG2,
+const BUFFER_PART2_RATIO: ScreenStep[] = [
+  ...BUFFER_PART2,
   { clickRole: ['radio', 'Hærra'] },
   { clickRole: ['button', 'Athuga'] },
 ];
-const BUFFER_STIG2_MASS: ScreenStep[] = [
-  ...BUFFER_STIG2_RATIO,
+const BUFFER_PART2_MASS: ScreenStep[] = [
+  ...BUFFER_PART2_RATIO,
   { fill: ['#buffer-l2-ratio', '1,585'] },
   WAIT_GUARD,
   { clickRole: ['button', 'Athuga'] },
 ];
-const BUFFER_STIG3: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 3: Hönnun'] },
+const BUFFER_PART3: ScreenStep[] = [
+  { clickRole: ['button', '3. Stuðpúði úr birgðalausnum'] },
   { wait: 400 },
   { clickRole: ['button', 'Byrja'] },
   { wait: 300 },
 ];
-const BUFFER_STIG3_MOLES: ScreenStep[] = [
-  ...BUFFER_STIG3,
+const BUFFER_PART3_MOLES: ScreenStep[] = [
+  ...BUFFER_PART3,
   { fill: ['#buffer-l3-ratio', '1,585'] },
   { clickRole: ['button', 'Athuga'] },
 ];
-const BUFFER_STIG3_VOLUMES: ScreenStep[] = [
-  ...BUFFER_STIG3_MOLES,
+const BUFFER_PART3_VOLUMES: ScreenStep[] = [
+  ...BUFFER_PART3_MOLES,
   { fill: ['#buffer-l3-acid-moles', '0,00387'] },
   { fill: ['#buffer-l3-base-moles', '0,00613'] },
   WAIT_GUARD,
@@ -1347,10 +1347,10 @@ const lotuRun = (pick: ScreenStep[], count: number): ScreenStep[] =>
     { wait: 450 },
     { clickRole: ['button', i === count - 1 ? 'Sjá niðurstöður' : 'Næsta'] },
   ]).flat();
-// pH Títrun. Stig 1 past its teaching page. Its first question shows three curves in a
+// pH Títrun. Part 1 past its teaching page. Its first question shows three curves in a
 // shuffled order, so a path picks one by the description a screen reader hears.
-const PH_STIG1: ScreenStep[] = [
-  { clickRole: ['button', 'Stig 1: Skilningur'] },
+const PH_PART1: ScreenStep[] = [
+  { clickRole: ['button', '1. Títrunarferlar og litvísar'] },
   { wait: 400 },
   { clickRole: ['button', 'Byrja'] },
   { wait: 400 },
@@ -1358,8 +1358,8 @@ const PH_STIG1: ScreenStep[] = [
 const PH_CURVE_RIGHT: ScreenStep = { clickRole: ['radio', 'pH byrjar lágt (um 1)'] };
 const PH_CURVE_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar í um 3, hækkar hægt'] };
 const PH_CURVE_OTHER_WRONG: ScreenStep = { clickRole: ['radio', 'pH byrjar hátt (um 11)'] };
-// `count` of Stig 1's questions left behind: the first option, whatever it is, then on.
-const phStig1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
+// `count` of part 1's questions left behind: the first option, whatever it is, then on.
+const phPart1Past = (count: number, last = 'Næsta'): ScreenStep[] =>
   Array.from({ length: count }, (_, i): ScreenStep[] => [
     { css: '[role="radio"]' },
     { wait: 300 },
@@ -2134,11 +2134,11 @@ const grunnurTyped = (wrong: string): LoopCheck => ({
   together: [[{ css: '[data-item-start]' }, { css: GRUNNUR_FIELD }]],
   viewports: LAUSN_PHONES,
 });
-// Stig 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
+// Part 2's bench. The sample's concentration is drawn afresh each time, so 25 mL is only
 // now and then its endpoint: a path cannot titrate to it, and what the first verdict says
 // about the endpoint differs from run to run. Metýlappelsínugult is wrong for the first
 // sample and Brómþýmólblátt right, whatever the draw.
-const PH_STIG2: ScreenStep[] = [{ clickRole: ['button', 'Stig 2: Framkvæmd'] }, WAIT_GUARD];
+const PH_PART2: ScreenStep[] = [{ clickRole: ['button', '2. Títrun með litvísi'] }, WAIT_GUARD];
 const phIndicator = (name: string): ScreenStep[] => [
   { clickRole: ['button', name] },
   { clickRole: ['button', 'Setja litvísinn í flöskuna'] },
@@ -2154,9 +2154,12 @@ const PH_ENDPOINT: ScreenStep[] = [
   WAIT_GUARD,
 ];
 const PH_CONCENTRATION = '[data-lab-field] input';
-const PH_STIG3: ScreenStep[] = [{ clickRole: ['button', 'Stig 3: Útreikningar'] }, { wait: 400 }];
-/** Stig 3 counts nine problems. 999 is wrong on each, and `Næsta` goes on without a retry. */
-const phStig3Past = (count: number): ScreenStep[] =>
+const PH_PART3: ScreenStep[] = [
+  { clickRole: ['button', '3. Styrkur og pH í títrun'] },
+  { wait: 400 },
+];
+/** Part 3 counts nine problems. 999 is wrong on each, and `Næsta` goes on without a retry. */
+const phPart3Past = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (_, i): ScreenStep[] => [
     { fill: ['#ph-titration-l3-answer', '999'] },
     { clickRole: ['button', 'Athuga'] },
@@ -2164,11 +2167,11 @@ const phStig3Past = (count: number): ScreenStep[] =>
     { clickRole: ['button', i === 8 ? 'Sjá niðurstöður' : 'Næsta'] },
     WAIT_GUARD,
   ]).flat();
-/** Stig 3's result, which offers the two problems on polyprotic acids (Ítarefni). */
-const PH_STIG3_RESULT: ScreenStep[] = [...PH_STIG3, ...phStig3Past(9)];
+/** Part 3's result, which offers the two problems on polyprotic acids (Ítarefni). */
+const PH_PART3_RESULT: ScreenStep[] = [...PH_PART3, ...phPart3Past(9)];
 /** From that result into the first of them. A result's buttons wait 400 ms. */
-const PH_STIG3_EXTRAS: ScreenStep[] = [
-  ...PH_STIG3_RESULT,
+const PH_PART3_EXTRAS: ScreenStep[] = [
+  ...PH_PART3_RESULT,
   { clickRole: ['button', 'Opna ítarefni'] },
   SETTLE,
 ];
@@ -2235,9 +2238,9 @@ const NK_TRAY = '[aria-labelledby="nk-l3-tray"] button';
 const NK_KATJON = '[aria-labelledby="nf-cation"] [role="radio"]';
 const NK_ANJON = '[aria-labelledby="nf-anion"] [role="radio"]';
 
-// Leysnijafnvægi. Æfa and Beita serve their items in a fixed order. 9 × 10⁻¹ is wrong on
-// every one of Æfa's ten; "Nei" is right on some of Beita's six yes-or-no items and wrong
-// on others, and one try either way, so it is a way past them. Those six are what Beita
+// Leysnijafnvægi. Parts 2 and 3 serve their items in a fixed order. 9 × 10⁻¹ is wrong on
+// every one of part 2's ten; "Nei" is right on some of part 3's six yes-or-no items and wrong
+// on others, and one try either way, so it is a way past them. Those six are what part 3
 // counts: the sixth ends in the result, which offers the two orders of precipitation as
 // Ítarefni (`Opna ítarefni`), so a path past six items stands in the first of the two.
 const LEYSNI_WRONG: ScreenStep[] = [
@@ -2245,14 +2248,14 @@ const LEYSNI_WRONG: ScreenStep[] = [
   { fill: ['input[aria-label="Veldisvísir"]', '-1'] },
   { clickRole: ['button', 'Athuga'] },
 ];
-const leysniAefaPast = (count: number, last = 'Næsta'): ScreenStep[] =>
+const leysniPart2Past = (count: number, last = 'Næsta'): ScreenStep[] =>
   Array.from({ length: count }, (_, i): ScreenStep[] => [
     ...LEYSNI_WRONG,
     WAIT_GUARD,
     { clickRole: ['button', i === count - 1 ? last : 'Næsta'] },
   ]).flat();
-/** `count` of Beita's six counted items passed. The sixth ends in the result. */
-const leysniBeitaPast = (count: number): ScreenStep[] =>
+/** `count` of part 3's six counted items passed. The sixth ends in the result. */
+const leysniPart3Past = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (_, i): ScreenStep[] => [
     { clickRole: ['radio', 'Nei, Q'] },
     WAIT_GUARD,
@@ -2260,19 +2263,19 @@ const leysniBeitaPast = (count: number): ScreenStep[] =>
     WAIT_GUARD,
     { clickRole: ['button', i === 5 ? 'Sjá niðurstöður' : 'Næsta'] },
   ]).flat();
-/** Beita's result after its six counted items. */
-const LEYSNI_BEITA_RESULT: ScreenStep[] = leysniBeitaPast(6);
+/** Part 3's result after its six counted items. */
+const LEYSNI_PART3_RESULT: ScreenStep[] = leysniPart3Past(6);
 /** From that result into the first Ítarefni item, the order of two. */
-const LEYSNI_BEITA_EXTRAS: ScreenStep[] = [
-  ...LEYSNI_BEITA_RESULT,
+const LEYSNI_PART3_EXTRAS: ScreenStep[] = [
+  ...LEYSNI_PART3_RESULT,
   // The result's buttons ignore a press within 400 ms of opening.
   WAIT_GUARD,
   { clickRole: ['button', 'Opna ítarefni'] },
   SETTLE,
 ];
 /** The order of two passed: both tapped in the order they stand, and on to the order of three. */
-const LEYSNI_BEITA_TWO_PAST: ScreenStep[] = [
-  ...LEYSNI_BEITA_EXTRAS,
+const LEYSNI_PART3_TWO_PAST: ScreenStep[] = [
+  ...LEYSNI_PART3_EXTRAS,
   { clickRole: ['button', 'Ag₂CrO₄'] },
   { clickRole: ['button', 'AgCl'] },
   WAIT_GUARD,
@@ -2282,7 +2285,7 @@ const LEYSNI_BEITA_TWO_PAST: ScreenStep[] = [
 ];
 // The last Ítarefni item: three carbonates, tapped in the order that is wrong.
 const LEYSNI_THREE_WRONG: ScreenStep[] = [
-  ...LEYSNI_BEITA_TWO_PAST,
+  ...LEYSNI_PART3_TWO_PAST,
   { clickRole: ['button', 'CaCO₃'] },
   { clickRole: ['button', 'SrCO₃'] },
   { clickRole: ['button', 'FeCO₃'] },
@@ -13385,7 +13388,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Gasblöndur — skýring og blanda',
       steps: [
-        { clickRole: ['button', 'Gasblöndur og efnahvörf'] },
+        { clickRole: ['button', '4. Gasblöndur og efnahvörf'] },
         { fill: ['#gas-blondur-2', '0.25'] },
         { wait: 400 },
       ],
@@ -13393,7 +13396,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Gasblöndur — dæmi',
       steps: [
-        { clickRole: ['button', 'Gasblöndur og efnahvörf'] },
+        { clickRole: ['button', '4. Gasblöndur og efnahvörf'] },
         { wait: 400 },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
@@ -13412,7 +13415,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Gasblöndur — lausn',
       steps: [
-        { clickRole: ['button', 'Gasblöndur og efnahvörf'] },
+        { clickRole: ['button', '4. Gasblöndur og efnahvörf'] },
         { wait: 400 },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
@@ -13916,7 +13919,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Keppnishamur — spurning',
       steps: [
-        { clickRole: ['button', 'Byrja keppni: part 1'] },
+        { clickRole: ['button', 'Byrja keppni: Kjörgaslögmálið'] },
         {
           wait: 400,
         },
@@ -13943,7 +13946,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Keppnishamur — endurgjöf',
       steps: [
-        { clickRole: ['button', 'Byrja keppni: part 1'] },
+        { clickRole: ['button', 'Byrja keppni: Kjörgaslögmálið'] },
         {
           wait: 400,
         },
@@ -15781,23 +15784,23 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [{ wait: 300 }],
     },
     {
-      name: 'Kanna',
-      steps: [{ clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] }, { wait: 300 }],
+      name: 'ΔG° og hitastig',
+      steps: [{ clickRole: ['button', 'ΔG° og hitastig'] }, { wait: 300 }],
     },
     {
       // Past the umbreytingarhitastig the reaction is no longer spontaneous, and the
       // line that says what is left to try gives way to Byrja.
-      name: 'Kanna — hátt hitastig, Byrja komið',
+      name: 'ΔG° og hitastig — hátt hitastig, Byrja komið',
       steps: [
-        { clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] },
+        { clickRole: ['button', 'ΔG° og hitastig'] },
         { fill: ['#thermo-discover-temp', '900'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Kanna — Byrja opnar hluta 1',
+      name: 'ΔG° og hitastig — Byrja opnar hluta 1',
       steps: [
-        { clickRole: ['button', 'Sjáðu hvernig ΔG° breytist með hitastigi'] },
+        { clickRole: ['button', 'ΔG° og hitastig'] },
         { fill: ['#thermo-discover-temp', '900'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Byrja'] },
@@ -15807,7 +15810,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'ΔG° og K — skýring og sleði',
       steps: [
-        { clickRole: ['button', 'ΔG° og K'] },
+        { clickRole: ['button', '4. ΔG° og K'] },
         { fill: ['#thermo-gibbsk-dg', '-40'] },
         { wait: 300 },
       ],
@@ -16764,21 +16767,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       // Nothing is moved yet: the foot says what is left to try, and has no button.
-      name: 'Kanna — opnað',
-      steps: [{ clickRole: ['button', 'Kanna'] }, { wait: 300 }],
+      name: 'Hve mikið leysist? — opnað',
+      steps: [{ clickRole: ['button', 'Hve mikið leysist?'] }, { wait: 300 }],
     },
     {
-      name: 'Kanna — sleðinn færður',
+      name: 'Hve mikið leysist? — sleðinn færður',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', 'Hve mikið leysist?'] },
         { fill: ['input[type=range]', '3'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Kanna — AgI í mestu samjón',
+      name: 'Hve mikið leysist? — AgI í mestu samjón',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', 'Hve mikið leysist?'] },
         { clickRole: ['button', 'AgI'] },
         { fill: ['input[type=range]', '4'] },
         { wait: 300 },
@@ -16787,7 +16790,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Valmynd — Kanna lokið',
       steps: [
-        { clickRole: ['button', 'Kanna'] },
+        { clickRole: ['button', 'Hve mikið leysist?'] },
         { fill: ['input[type=range]', '3'] },
         WAIT_GUARD,
         // "Áfram" opens part 1; the menu is one step back, by the bar.
@@ -16863,7 +16866,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 2 — 1:2 salt, kvaðratrótin',
       steps: [
         { clickRole: ['button', '2. Reikna mólarleysni og Ksp'] },
-        ...leysniAefaPast(3),
+        ...leysniPart2Past(3),
         { fill: ['input[aria-label="Tala"]', '6,24'] },
         { fill: ['input[aria-label="Veldisvísir"]', '-6'] },
         { clickRole: ['button', 'Athuga'] },
@@ -16874,7 +16877,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 2 — 1:2 salt, svarið sýnt',
       steps: [
         { clickRole: ['button', '2. Reikna mólarleysni og Ksp'] },
-        ...leysniAefaPast(3),
+        ...leysniPart2Past(3),
         { fill: ['input[aria-label="Tala"]', '6,24'] },
         { fill: ['input[aria-label="Veldisvísir"]', '-6'] },
         { clickRole: ['button', 'Athuga'] },
@@ -16889,7 +16892,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 2 — niðurstaða',
       steps: [
         { clickRole: ['button', '2. Reikna mólarleysni og Ksp'] },
-        ...leysniAefaPast(10, 'Sjá niðurstöður'),
+        ...leysniPart2Past(10, 'Sjá niðurstöður'),
         { wait: 300 },
       ],
     },
@@ -16897,7 +16900,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd — niðurstaða á spjaldi',
       steps: [
         { clickRole: ['button', '2. Reikna mólarleysni og Ksp'] },
-        ...leysniAefaPast(10, 'Sjá niðurstöður'),
+        ...leysniPart2Past(10, 'Sjá niðurstöður'),
         { clickRole: ['button', 'Til baka í valmynd'] },
         { wait: 300 },
       ],
@@ -16940,7 +16943,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — ójöfn rúmmál, endurgjöf',
       steps: [
         { clickRole: ['button', '3. Botnfall þegar lausnum er blandað'] },
-        ...leysniBeitaPast(3),
+        ...leysniPart3Past(3),
         { clickRole: ['radio', 'Nei, Q'] },
         WAIT_GUARD,
         { clickRole: ['button', 'Athuga'] },
@@ -16952,7 +16955,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — niðurstaða með ítarefni í boði',
       steps: [
         { clickRole: ['button', '3. Botnfall þegar lausnum er blandað'] },
-        ...LEYSNI_BEITA_RESULT,
+        ...LEYSNI_PART3_RESULT,
         SETTLE,
       ],
     },
@@ -16960,7 +16963,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — ítarefni, röð tveggja',
       steps: [
         { clickRole: ['button', '3. Botnfall þegar lausnum er blandað'] },
-        ...LEYSNI_BEITA_EXTRAS,
+        ...LEYSNI_PART3_EXTRAS,
       ],
     },
     {
@@ -16968,7 +16971,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — röð tveggja, endurgjöf',
       steps: [
         { clickRole: ['button', '3. Botnfall þegar lausnum er blandað'] },
-        ...LEYSNI_BEITA_EXTRAS,
+        ...LEYSNI_PART3_EXTRAS,
         { clickRole: ['button', 'Ag₂CrO₄'] },
         { clickRole: ['button', 'AgCl'] },
         WAIT_GUARD,
@@ -17009,8 +17012,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Kanna — salt valið',
-      steps: [{ clickRole: ['button', 'Kanna'] }],
+      name: 'Hve mikið leysist? — salt valið',
+      steps: [{ clickRole: ['button', 'Hve mikið leysist?'] }],
       loop: {
         prompt: { css: 'main h2' },
         // Picking a salt brings its card on screen with the list, and focus to
@@ -17076,7 +17079,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — röð þriggja',
       steps: [
         { clickRole: ['button', '3. Botnfall þegar lausnum er blandað'] },
-        ...LEYSNI_BEITA_TWO_PAST,
+        ...LEYSNI_PART3_TWO_PAST,
       ],
       loop: {
         prompt: { css: '[data-item-start]' },

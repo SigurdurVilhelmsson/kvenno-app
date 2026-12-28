@@ -5,7 +5,8 @@ Year 3, chain position 4 of 8: **Gaslögmál → Jafnvægisfastinn → Hliðrun 
 Phase 5 of `docs/plans/2026-08-16-games-roadmap.md`, the Ka/Kb gap. Started 2026-08-29,
 finished 2026-09-03 once the four blocking rulings came in.
 
-**Status: complete and registered.** Four phases, in `build-games.mjs`, on the GamesHub card,
+**Status: complete and registered.** Kanna, Nærmynd and three parts (`1. Sýrufastajafnan`,
+`2. pH veikrar sýru`, `3. Ka, Kb og klofnunarhlutfall`), after the practice Sýrur, basar og pH, in `build-games.mjs`, on the GamesHub card,
 and in the `Námsleiðin` chain of all seven sibling Y3 games.
 
 ## What it fills, measured
@@ -237,7 +238,7 @@ is not answerable or not inside the rule. α depends only on Ka/C, so saltpétur
 
 ## Nærmynd: how much dissociates (2026-11-15)
 
-A card above the four phases opens a particle view, built on the shared one
+A card between Kanna and part 1 opens a particle view, built on the shared one
 (`@shared/components/ParticleBeaker`, `docs/particle-view-template.md`). It is not a phase, is never
 marked done and grades nothing.
 
@@ -277,15 +278,15 @@ Tests: `naermynd.test.ts`, `naermynd-screen.test.tsx` and `naermynd-laptop.test.
 laptop's one block); `e2e/naermynd-laptop.spec.ts` measures it. Wording is drafted by Claude
 (`docs/REVIEW-QUEUE.md` C23).
 
-## Sýrur, basar og pH: the practice before the phases (2026-12-24)
+## Sýrur, basar og pH: the practice before the parts (2026-12-24)
 
-The four phases start at Ka. What the course teaches before that, the first half of the chapter
+Kanna and the three parts start at Ka. What the course teaches before that, the first half of the chapter
 (EFNA3JL05, 21 September to 16 October), had no game: who gives a proton and who takes one,
 samoka pör, water's own ions and Kw, the pH scale, and what sets a strong acid apart from a weak
-one. The card `Sýrur, basar og pH` is that practice. It stands on the menu between Nærmynd and
-the four phases, with the eyebrow `Æfing`, since the phases build on it. It is none of the four:
-`Fjórir áfangar` and `N af 4 áföngum lokið` count as before, and its best run stands on its own
-card as `N af 17 rétt`.
+one. The card `Sýrur, basar og pH` is that practice. It stands first on the
+menu (Siggi, 2026-12-28; until then after Nærmynd), with the eyebrow `Æfing`, since the rest builds
+on it. It is none of the three parts that `N af 3 hlutum lokið` counts, and its best run stands on
+its own card as `N af 17 rétt`.
 
 One run, in the chapter's order:
 
@@ -337,7 +338,7 @@ Tests: `grunnur.test.ts` (the engine, every derived number, that the right optio
 one place, that no first verdict holds its answer, that every typed item rejects nothing, double,
 half, a minus sign and what is no number), `grunnur-screen.test.tsx` (the whole run played right
 and wrong, the two tries, the entry asked again, the predictions asked once) and
-`grunnur-menu.test.tsx` (the card, its count, the four phases' count unchanged, where the menu
+`grunnur-menu.test.tsx` (the card, its count, the parts' count unchanged, where the menu
 returns). Phone paths: 21 states at the end of the game's list in `e2e/mobile-game-screens.ts`,
 seven of them loops. Every word is drafted by Claude (`docs/REVIEW-QUEUE.md` C65).
 
@@ -459,7 +460,7 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `useItemTop`, `re
 `useCommitReveal`, `useArmedAfter`, `useArmedSince`); the game's own `src/utils/reveal.ts` is gone.
 
 - Every screen opens at its heading, and back on the menu the next phase not yet done is on screen
-  and focused. On a phone the menu shows all four phases first, with the overview paragraph after
+  and focused. On a phone the menu shows its cards first, with the overview paragraph after
   them.
 - Kanna: after each measurement the concentration buttons stay on screen with the table and the
   bar, and focus moves to the table (the button just pressed turns disabled). The third brings

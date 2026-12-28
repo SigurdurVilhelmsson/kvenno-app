@@ -19,7 +19,7 @@ The school's own chapter 13 runs in four sections:
 | **Jafnvægisútreikningar**          | `ch13/m68801` | **this game**                |
 
 So the book puts **K before Le Chatelier**, which settles the chain position without a teaching
-ruling — the same way the ch. 4 / ch. 11 split settled Útfellingarhvörf against Lausnir's Stig 0.
+ruling — the same way the ch. 4 / ch. 11 split settled Útfellingarhvörf against Lausnir's Rafkleyfi.
 It also fixes something already shipping: `equilibrium-shifter`'s Q vs K panel argues in terms of a
 constant the platform had never defined.
 
@@ -401,7 +401,7 @@ game's own `src/utils/reveal.ts` is gone. What it changed, all phone-only unless
 the ones on screen since 2026-12-22, and the guarantees are the same:
 
 - **Every screen swap opens at its heading**, and back on the menu the next phase not yet done is
-  brought in and focused. The menu shows all four phases at 360 × 640.
+  brought in and focused.
 - **After every commit focus moves to the feedback, never to the next button, at every width**, and
   each next button — "Næsta", "Næsta dæmi", "Ljúka", "Áfram", "Sýna svarið og halda áfram" —
   ignores a press within 400 ms of appearing, so a double tap cannot skip what was just shown. The
@@ -427,7 +427,7 @@ the ones on screen since 2026-12-22, and the guarantees are the same:
 
 ## Nærmynd: two routes to one equilibrium (2026-11-15)
 
-A menu card above the four phases, graded by nothing and never marked done, following the
+A menu card right after Kanna, before the three parts, graded by nothing and never marked done, following the
 particle-view template (`docs/particle-view-template.md`). The water-gas shift at 800 °C, K = 0,64,
 runs in two flasks: one from 0,020 M CO and H₂O, one from 0,020 M CO₂ and H₂, at 20 particles per
 0,020 M. A Spila button and a time slider move both; beside them Q is traced against time on a log

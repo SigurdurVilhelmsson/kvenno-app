@@ -1,13 +1,13 @@
 # Leysnijafnvægi
 
-**Status: complete and registered.** An opening search, four phases and a Nærmynd, 197 tests of its
+**Status: complete and registered.** An opening search, a page to try salts on, a Nærmynd and three parts, 197 tests of its
 own, in `build-games.mjs`, on the hub, and seventh in the Y3 `Námsleiðin` chain, after pH Títrun
 and before Varmafræði (it was last, after Stuðpúðar, until the line took the course's order on
 2026-12-22). On the one interface for games since 2026-12-22: see _On the shared design_ below.
 
 The 25th game, and the **last of Phase 5's four confirmed curriculum gaps**. Ka/Kb closed with
 Sýrufastinn, empirical formula with Reynsluformúlur, electrolytes and precipitation with
-Útfellingarhvörf and Lausnir's Stig 0. This is the quantitative half of that last one.
+Útfellingarhvörf and Lausnir's Rafkleyfi. This is the quantitative half of that last one.
 
 ## The arc it closes
 
@@ -164,7 +164,7 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `revealSpan`,
 `useRevealAfterCommit`, `useArmedAfter`); the game's own `src/utils/reveal.ts` is gone.
 
 - Every screen opens at its top with its name focused, at any width, and back on the menu the next
-  phase not yet done is on screen and focused. On a phone the menu shows all four phases first,
+  phase not yet done is on screen and focused. On a phone the menu shows its cards first,
   with the overview paragraph after them; in landscape they are 2 × 2.
 - Kanna: the salts are a grid of four on a phone (three below 360 px, six on its side). Picking
   one brings its card on screen with the list and moves focus to the card. Letting go of the
@@ -183,8 +183,9 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `revealSpan`,
 ## On the shared design (2026-12-22)
 
 The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
-`packages/shared/i18n/__tests__/ux-standard.test.ts`. The section names are its own (Siggi's
-November ruling); the buttons, the bar and the result are the shared ones.
+`packages/shared/i18n/__tests__/ux-standard.test.ts`. The parts are named for what they teach
+since 2026-12-28 (`1. Frá Ksp til mólarleysni`, `2. Reikna mólarleysni og Ksp`, `3. Botnfall þegar
+lausnum er blandað`), and the card this file calls Kanna is `Hve mikið leysist?`; the buttons, the bar and the result are the shared ones.
 
 - **The site header is on the menu only.** Every section opens with `SectionBar`: `← Til baka`,
   the section's name and, in part 1, part 2, part 3 and Nærmynd, where the student is (`3/10`). The
@@ -248,7 +249,7 @@ the 24 px at 375 × 548 included. Part 3's result with its offer is whole at 360
 
 The first card on the menu (`data-phase-card="botnfall"`, eyebrow `Æfing`). Every other page of the
 game starts from Ksp = [Ag⁺][Cl⁻]; this one lets the student find that it is a **product**, and then
-how large it is. It is Explore: nothing is graded or counted, it is none of the four phases, and it
+how large it is. It is Explore: nothing is graded or counted, it is none of the three parts, and it
 ends `Lokið` and goes on to Kanna. Five pages:
 
 1. **A prediction.** Two clear solutions, one with Ag⁺ and one with Cl⁻, and a salt the first-year
@@ -277,7 +278,7 @@ where one ion is scarce. Tests: `botnfall.test.ts`, `botnfall-screen.test.tsx`,
 
 ## Nærmynd: the ions behind Ksp (2026-11-15)
 
-A menu card above the four phases, graded by nothing and never marked done, following the
+A menu card after Kanna, before the three parts, graded by nothing and never marked done, following the
 particle-view template (`docs/particle-view-template.md`). Four scenes, all on silver salts:
 
 1. **Mettuð lausn:** AgCl on the bottom of a glass, a few ions in solution, drifting. The text gives
@@ -374,7 +375,7 @@ only pictures. The new wording is in `docs/REVIEW-QUEUE.md` C84.
   steps are; Hlutfelling says what the word means before it asks for an order; the menu's formulas say what
   their letters are.
 
-Left as they were: the names of the phases, Nærmynd's colours, part 3's question of which way round Q and
+Left as they were: Nærmynd's colours, part 3's question of which way round Q and
 Ksp stand, and the reminder to dilute.
 
 ## Open

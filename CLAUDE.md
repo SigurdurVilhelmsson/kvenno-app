@@ -582,8 +582,8 @@ shared parts in `packages/shared/components/Practice/` build them:
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
   Part 3 of `2-ar/redox-reactions` is taught and carries none.
-  For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in Stig 3 of
-  `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in Beita of
+  For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in part 3 of
+  `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in part 3 of
   `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in
   `3-ar/equilibrium-shifter` the numbers panel where it puts a number on how far K moves with
   temperature. After a heading's words the chip takes `afterWords`, which reads a comma before it.

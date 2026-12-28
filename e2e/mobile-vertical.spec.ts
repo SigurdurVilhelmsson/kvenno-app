@@ -66,7 +66,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/1-ar/utfellingarhvorf/src/components/AefaScreen.tsx',
     component: 'PinnedActions',
     measured:
-      'Æfa on the one interface (2026-12-22: no header on the section screen, the two ' +
+      'Part 2 on the one interface (2026-12-22: no header on the section screen, the two ' +
       'verdict buttons inside the compound card, rules py-1.5), 360x640 touch, the ten ' +
       'compounds of two runs: the compound to Athuga, unpinned, is 578-598 px against 558 px ' +
       "of screen under the compound card's top (y 82), and 578 against 466 on the SE. A " +
@@ -77,7 +77,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/3-ar/jafnvaegisfasti/src/components/AefaScreen.tsx',
     component: 'TaskStrip',
     measured:
-      'Æfa, Tengd jafnvægi (named in design §4), 360x640 touch, the two-given problem ' +
+      'Part 2, Tengd jafnvægi (named in design §4), 360x640 touch, the two-given problem ' +
       '(ammoniak-jod): on the base build the Markjafnan box sat at page y 340-508 and the ' +
       'equation being built at 900-1004, under the givens, so the two were never on screen ' +
       'together. After compaction the built equation sits under the target on a phone and ' +

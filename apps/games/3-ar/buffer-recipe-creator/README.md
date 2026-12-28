@@ -11,11 +11,11 @@ volumes to measure from stock solutions. The menu cites the Icelandic book, `Kaf
 
 ## The shape
 
-| Stig | Menu label   | What the student does                                        | Items |
-| ---- | ------------ | ------------------------------------------------------------ | ----- |
-| 1    | Hugmyndin    | Add and remove acid/base molecules until the pH is on target | 6     |
-| 2    | Útreikningar | Direction (more acid or more base?), then ratio, then masses | 5     |
-| 3    | Hönnun       | Ratio, then moles, then the volume of each stock solution    | 5     |
+| Part | Menu label                        | What the student does                                        | Items |
+| ---- | --------------------------------- | ------------------------------------------------------------ | ----- |
+| 1    | `1. Hugmyndin`                    | Add and remove acid/base molecules until the pH is on target | 6     |
+| 2    | `2. Henderson-Hasselbalch-jafnan` | Direction (more acid or more base?), then ratio, then masses | 5     |
+| 3    | `3. Stuðpúði úr birgðalausnum`    | Ratio, then moles, then the volume of each stock solution    | 5     |
 
 Part 1 is a page to try things on: nothing is typed, checked or counted. The way on opens when
 [base]/[acid] is inside the task's `targetRatioMin`–`targetRatioMax` band, and the six bands all

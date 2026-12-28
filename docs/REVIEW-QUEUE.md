@@ -10234,6 +10234,67 @@ after part 3. The menus say `N af 3 hlutum lokið`.
       `Næst greinir þú hvaða kraftar verka í hverju efni.`; and on Rafeindabygging's card in the Year 1
       list `Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir`.
 
+**Year 3**
+
+| Game                | Was                     | Is now                                       |
+| ------------------- | ----------------------- | -------------------------------------------- |
+| Gaslögmál           | Stig 1: Kjörgaslögmálið | 1. Kjörgaslögmálið                           |
+|                     | Stig 2: Sérstök tilvik  | 2. Boyle, Charles og Gay-Lussac              |
+|                     | Stig 3: Fleiri lögmál   | 3. Fleiri lögmál                             |
+|                     | Gasblöndur og efnahvörf | 4. Gasblöndur og efnahvörf                   |
+| Jafnvægisfastinn    | 2. Skilja               | 1. Stæðan fyrir K                            |
+|                     | 3. Æfa                  | 2. Kc, Kp og hvarfstuðullinn Q               |
+|                     | 4. Beita                | 3. Reikna með ICE-töflu                      |
+| Sýrufastinn         | 2. Skilja               | 1. Sýrufastajafnan                           |
+|                     | 3. Æfa                  | 2. pH veikrar sýru                           |
+|                     | 4. Beita                | 3. Ka, Kb og klofnunarhlutfall               |
+| Stuðpúðasmíði       | Stig 1: Hugmyndin       | 1. Hugmyndin                                 |
+|                     | Stig 2: Útreikningar    | 2. Henderson-Hasselbalch-jafnan              |
+|                     | Stig 3: Hönnun          | 3. Stuðpúði úr birgðalausnum                 |
+| pH Títrun           | Stig 1: Skilningur      | 1. Títrunarferlar og litvísar                |
+|                     | Stig 2: Framkvæmd       | 2. Títrun með litvísi                        |
+|                     | Stig 3: Útreikningar    | 3. Styrkur og pH í títrun                    |
+| Leysnijafnvægi      | 1. Kanna                | Hve mikið leysist? (Kanna, before Nærmynd)   |
+|                     | 2. Skilja               | 1. Frá Ksp til mólarleysni                   |
+|                     | 3. Æfa                  | 2. Reikna mólarleysni og Ksp                 |
+|                     | 4. Beita                | 3. Botnfall þegar lausnum er blandað         |
+| Varmafræði spámaður | Kanna                   | ΔG° og hitastig (Kanna, right before part 1) |
+|                     | Stig 1: Auðvelt         | 1. Reikna ΔG°                                |
+|                     | Stig 2: Miðlungs        | 2. Hvörf úr iðnaði og náttúru                |
+|                     | Stig 3: Erfitt          | 3. Hvað segir ΔG° okkur?                     |
+|                     | ΔG° og K                | 4. ΔG° og K                                  |
+
+Jafnvægisstjóri's menu is as it was. The other cards that moved: in Jafnvægisfastinn and Sýrufastinn
+Nærmynd stands after Kanna, since each gives the answer Kanna asks for; in Sýrufastinn
+Sýrur, basar og pH stands first; in Varmafræði spámaður Formerki ΔS stands before ΔG° og hitastig.
+Keppnishamur's buttons and its bar carry the parts' names, such as `Keppnishamur: Kjörgaslögmálið`.
+The menus say `N af 3 hlutum lokið`, and `N af 4` in Gaslögmál and Varmafræði spámaður, whose fourth
+part is counted too. The heading `Fjórir áfangar` is gone.
+
+- [ ] **Lines on the menu,** reworded where they repeated the new name: Gaslögmál's
+      `Tvær stærðir breytast, hinar eru fastar` and
+      `Þú velur fyrst lögmálið sem á við og reiknar svo.`; Jafnvægisfastinn's
+      `Hvernig hún er skrifuð, munurinn á Kc og Kp og á Q og K, tengd jafnvægi og ICE-taflan.` and
+      `Finndu hvar blandan endar, fyrst í styrk og svo í hlutþrýstingi.`; Sýrufastinn's
+      `ICE-taflan sett upp, og hvaðan nálgunin kemur.` and
+      `Blönduð dæmi. Í sumum þeirra bregst nálgunin.`; Stuðpúðasmíði's
+      `Fyrst hlutfallið, svo massinn` and `Rúmmál í stað massa`; pH Títrun's
+      `Stutt skýring og sjö spurningar` and `Níu reikningsdæmi`
+- [ ] **The same in the two games with most of them:** Leysnijafnvægi's
+      `Sölt sem kallast torleyst leysast samt svolítið. Sjáðu hvernig það minnkar þegar önnur jónin er í lausninni fyrir.`,
+      `Eitt salt með hlutfallinu 2:1, reiknað skref fyrir skref.`,
+      `Tíu dæmi. Önnur talan er gefin og þú reiknar hina.` and
+      `Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út.`; Varmafræði spámaður's
+      `Stilltu hitann með sleða og fylgstu með grafinu`,
+      `Finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið.` and
+      `Sami reikningur við ólíkan hita`
+- [ ] **Sentences that named a section:** Stuðpúðasmíði's `Í 2. hluta reiknar þú hlutfallið.`,
+      `Í 1. hluta fannst þú rétta blöndu með því að prófa.` and
+      `Í 2. hluta vigtaðir þú hrein efni.`; pH Títrun's
+      `Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun.`;
+      Leysnijafnvægi's `skýringin kemur í 1. hluta`; Varmafræði spámaður's
+      `ΔH° og ΔS° eins og í 2. hluta` and `reiknað í hlutum 1 til 3`
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

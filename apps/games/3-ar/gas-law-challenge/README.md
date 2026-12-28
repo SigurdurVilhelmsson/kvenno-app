@@ -10,17 +10,18 @@ variables are held constant: Boyle, Charles, Gay-Lussac, the combined gas law an
 
 ## Structure
 
-A menu that opens on Kanna, then the level picker and two modes, with the law and its history in a
-box ("Hvað segir PV = nRT?") below the cards. Æfingahamur plays
+The menu has Kanna, Nærmynd, the three parts below, `4. Gasblöndur og efnahvörf`, the two labs and
+Keppnishamur, with the law and its history in a box ("Hvað segir PV = nRT?") under the cards.
+Everything a student is told about progress counts the four parts (`2 af 4 hlutum lokið`). Æfingahamur plays
 the chosen level as a round, every question once in a random order (`getPracticeDeck` in
 `src/data/questions.ts`); Keppnishamur draws each question at random, with replacement
 (`getRandomQuestionForLevel`). Levels are not gated.
 
-| Stig | Laws                       | Questions | Law-selection step |
-| ---- | -------------------------- | --------- | ------------------ |
-| 1    | `ideal` only               | 13        | skipped            |
-| 2    | Boyle, Charles, Gay-Lussac | 6         | yes, in practice   |
-| 3    | combined gas law, Avogadro | 4         | yes, in practice   |
+| Part | Name                           | Laws                       | Questions | Law-selection step |
+| ---- | ------------------------------ | -------------------------- | --------- | ------------------ |
+| 1    | `Kjörgaslögmálið`              | `ideal` only               | 13        | skipped            |
+| 2    | `Boyle, Charles og Gay-Lussac` | Boyle, Charles, Gay-Lussac | 6         | yes, in practice   |
+| 3    | `Fleiri lögmál`                | combined gas law, Avogadro | 4         | yes, in practice   |
 
 Before this, every question was drawn at random from all six laws, which the Y3 review cycle rated
 a P3 failure. The iteration-5 restructure split them by law into the three curriculum-ordered levels
@@ -48,8 +49,8 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
 `packages/shared/i18n/__tests__/ux-standard.test.ts`. What that changed, and what to keep:
 
 - **Every section opens with `SectionBar`** and has no game `Header`: the three levels (bar named
-  for the level, position `3/13`), Keppnishamur (`Keppnishamur: part 1`, no position), Gasblöndur og
-  efnahvörf, Nærmynd (position = the scene), Magnesíumtilraunin (the step of twelve) and
+  for the level, position `3/13`), Keppnishamur (`Keppnishamur: Kjörgaslögmálið`, no position), Gasblöndur
+  og efnahvörf, Nærmynd (position = the scene), Magnesíumtilraunin (the step of twelve) and
   Blöðrutilraunin (the step of nine).
 - **The practice loop is `usePracticeRun` + `PracticeActions` + `FeedbackPanel`**, in the levels
   and in Gasblöndur. No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand; the law step's
