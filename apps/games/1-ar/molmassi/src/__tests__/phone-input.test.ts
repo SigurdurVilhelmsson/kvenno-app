@@ -2,7 +2,7 @@
  * Playing on a phone: which keyboard an answer field opens, whether the answer
  * can be typed on it, and whether the formula headline fits.
  *
- * Stig 2 used to open a decimal keypad for every question. Two of its seven
+ * Part 2 used to open a decimal keypad for every question. Two of its seven
  * conversion types (moles to molecules, moles to atoms of one element) have
  * Avogadro-scale answers, and a decimal keypad has no `e`, `×` or `^` — the
  * only route to a correct answer on a phone was typing all 24 digits. They then
@@ -37,7 +37,7 @@ function asTwoFields(value: number): [string, string] {
   return [digits.replace('.', ','), String(Number(exponent))];
 }
 
-describe('Stig 2 answer fields', () => {
+describe('Part 2 answer fields', () => {
   it('gives every count of particles two fields, and every other answer one', () => {
     for (const compound of COMPOUNDS) {
       for (const type of ALL_TYPES) {
@@ -89,7 +89,7 @@ describe('a count written in two fields', () => {
   });
 });
 
-describe('Stig 1 formula headline', () => {
+describe('Part 1 formula headline', () => {
   it('starts every hydrate at the smallest size, since text-5xl splits it mid-formula', () => {
     const hydrates = COMPOUNDS.filter((c) => c.formula.includes('·'));
     expect(hydrates.length).toBeGreaterThan(0);

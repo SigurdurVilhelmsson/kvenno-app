@@ -3,8 +3,8 @@
  * `klóratóm`, `natríumatóm`.
  *
  * Two templates built the word from the element's name instead, and a name is
- * not a stem: Stig 2 asked `Hversu mörg Súrefni-atóm (O)`, capitalised
- * mid-sentence, and Stig 1's diagnosis said `einu súrefni-atómi`. The `-efni`
+ * not a stem: part 2 asked `Hversu mörg Súrefni-atóm (O)`, capitalised
+ * mid-sentence, and part 1's diagnosis said `einu súrefni-atómi`. The `-efni`
  * names and `brennisteinn` link with a genitive `-s`, the metals and `klór` do
  * not, and nothing in the name says which — so it is written down here.
  *

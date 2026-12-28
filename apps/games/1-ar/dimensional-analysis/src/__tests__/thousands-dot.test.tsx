@@ -5,18 +5,18 @@
  * `parseStudentNumber` reads the book's unambiguous thousands forms (`1.000.000`, `2.219,2`)
  * as thousands and keeps a lone `d.ddd` a decimal, since the book also writes `1,008`. So a
  * student who writes an answer above 1000 the book's way, `1.300`, typed 1,3. Level 2 and
- * Stig 0, whose answers pass 1000, now say so (option d) rather than grade a plain wrong
+ * Markverðir stafir, whose answers pass 1000, now say so (option d) rather than grade a plain wrong
  * number. The wording is a draft awaiting Siggi's.
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level0SigFigs } from '../components/Level0SigFigs';
 import { Level2 } from '../components/Level2';
 import { level2Problems } from '../data/problems';
 import { COUNT_ITEMS, ROUND_ITEMS } from '../data/sigfig-items';
 import { applyFactorPath, dotReadAsDecimal, isAnswerCorrect } from '../utils/grading';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 afterEach(cleanup);
@@ -61,7 +61,7 @@ describe('Level 2', () => {
   });
 });
 
-describe('Stig 0', () => {
+describe('Markverðir stafir', () => {
   it('says a full stop was read as a decimal point on a rounding item above 1000', () => {
     const view = within(render(<Level0SigFigs onComplete={vi.fn()} onBack={vi.fn()} />).container);
     fireEvent.click(view.getByRole('button', { name: 'Byrja' }));

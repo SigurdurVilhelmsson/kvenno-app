@@ -42,9 +42,9 @@ interface Level3Props {
 }
 
 /**
- * Stig 3 — takmarkandi hvarfefni og heimtur, í grömmum.
+ * Part 3 — takmarkandi hvarfefni og heimtur, í grömmum.
  *
- * **Stig 1 and 2 draw molecules; this level weighs them.** That is the book's
+ * **Parts 1 and 2 draw molecules; this level weighs them.** That is the book's
  * own progression: `ch04/m68714` introduces the limiting reactant with a
  * picture of sandwiches and then does the whole thing in grams, because a
  * chemist never counts molecules. So the concept is taught visually and

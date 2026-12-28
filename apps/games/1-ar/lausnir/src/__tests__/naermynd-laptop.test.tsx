@@ -8,7 +8,7 @@ import { PREDICTION, STEPS } from '../data/naermynd-steps';
 import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Stig 0's Nærmynd on a laptop (Siggi, 2026-12-24: a scene needed scrolling to be seen whole,
+ * Rafkleyfi's Nærmynd on a laptop (Siggi, 2026-12-24: a scene needed scrolling to be seen whole,
  * and the page jumped on `Áfram`). A scene is one grid that fits the window: the beaker, its
  * key and its amounts on the left, the title, equation, text and step row on the right; the
  * last scene's three beakers keep the full width over its text and step row. Each step puts the
@@ -59,7 +59,7 @@ const amounts = (container: HTMLElement) =>
 const key = (container: HTMLElement) =>
   [...container.querySelectorAll('ul li')].map((li) => li.textContent);
 
-describe('Stig 0 Nærmynd on a laptop', () => {
+describe('Rafkleyfi Nærmynd on a laptop', () => {
   beforeEach(laptop);
 
   it('holds the title, beakers, key, amounts, text and step row of every scene in one grid', () => {

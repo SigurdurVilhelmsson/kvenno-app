@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import App from '../App';
 import { KannaScreen } from '../components/KannaScreen';
 import { KANNA_PREDICTIONS } from '../data/kanna';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Kanna played through its real buttons: five predictions whose glass is
@@ -200,7 +200,9 @@ describe('Kanna in the game', () => {
     fireEvent.click(page.getByRole('button', { name: 'NaCl + KNO₃' }));
     fireEvent.click(page.getByRole('button', { name: 'Helltu saman' }));
     fireEvent.click(page.getByRole('button', { name: 'Áfram' }));
-    expect(page.getByRole('heading', { level: 1 }).textContent).toBe('Skilja');
+    expect(page.getByRole('heading', { level: 1 }).textContent).toBe(
+      '1. Leysnireglur og jónajöfnur'
+    );
     fireEvent.click(page.getByRole('button', { name: /Til baka/ }));
     const card = container.querySelector<HTMLElement>('[data-phase-card="kanna"]')!;
     expect(card.textContent).toContain('✓ Lokið');

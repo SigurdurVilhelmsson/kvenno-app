@@ -25,15 +25,15 @@ An opening, three levels and one practice, none gated (`App.test.tsx` asserts ev
 from the start). Since 2026-12-22 the game is on the one interface for games (`docs/game-ux-standard.md`):
 the section below, _The one interface_, says what that changed.
 
-| Card                       | What it asks                                                                                                                                  | Counted        |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Jónapúsl                   | Ions fitted together until their charges cancel, then what a name has to say                                                                  | `Lokið`        |
-| Stig 1: Grunnreglur        | Four rule pages with worked examples, then one run: eight elements to call metal or non-metal, and ten multiple-choice questions on the rules | `N af 18 rétt` |
-| Stig 2: Æfing með leiðsögn | Twelve formulas in a fixed order, three steps each: pick the type, read how the name is built (support withdrawn per type), type the name     | `N af 12 rétt` |
-| Stig 3: Byggja nöfn        | Ten compounds drawn from `data/compounds.ts`; build each name by pressing parts in order                                                      | `N af 10 rétt` |
-| Frá nafni til formúlu      | Eight names; pick the two ions and set how many of each (`Æfing`, not a fourth level)                                                         | `N af 8 rétt`  |
+| Card                     | What it asks                                                                                                                                  | Counted        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Jónapúsl                 | Ions fitted together until their charges cancel, then what a name has to say                                                                  | `Lokið`        |
+| 1. Grunnreglur           | Four rule pages with worked examples, then one run: eight elements to call metal or non-metal, and ten multiple-choice questions on the rules | `N af 18 rétt` |
+| 2. Frá formúlu til nafns | Twelve formulas in a fixed order, three steps each: pick the type, read how the name is built (support withdrawn per type), type the name     | `N af 12 rétt` |
+| 3. Byggja nöfn           | Ten compounds drawn from `data/compounds.ts`; build each name by pressing parts in order                                                      | `N af 10 rétt` |
+| Frá nafni til formúlu    | Eight names; pick the two ions and set how many of each (`Æfing`, not a fourth level)                                                         | `N af 8 rétt`  |
 
-Stig 1's options are constant in the data (`data/rules.ts`, the right one first) and shuffled per
+Part 1's options are constant in the data (`data/rules.ts`, the right one first) and shuffled per
 question in `Level1.tsx`, so it is **not** one of the unshuffled-array defects: `docs/README.md`
 lists it among the four look-alikes.
 
@@ -66,7 +66,7 @@ What to know before changing it:
   that fewer ions give the same ratio. It does not count as made.
 - **A counter at its limit is `aria-disabled`, not `disabled`:** a button that turns off under the
   finger drops focus to the page. The phone check for this page found it.
-- It is the first card on the menu, and the one focused there until it or Stig 1 is done.
+- It is the first card on the menu, and the one focused there until it or part 1 is done.
 
 `jonapusl.test.ts` holds the data and `jonapusl-screen.test.tsx` plays the section through.
 
@@ -83,7 +83,7 @@ equality against `compound.name`, with only a Greek prefix's last vowel before `
 (`utils/nameMatch.ts`), so a name the parts cannot spell is an unanswerable question. The pool is 65 of the 72 compounds; `name-builder.test.ts` pins both numbers.
 
 **Acids and hydrates came from the book, 2026-11-15** (year-1 plan item 13). `ch02/m68698` names
-both and the game had neither. Stig 3's pool gains the book's nine acids (binary: vetnisklóríðsýra,
+both and the game had neither. Part 3's pool gains the book's nine acids (binary: vetnisklóríðsýra,
 vetnisbrómíðsýra, vetnissúlfíðsýra; oxo: kolsýra, saltpéturssýra and -sýrlingur, brennisteinssýra
 and -sýrlingur, fosfórsýra) and four hydrates (kopar(II)súlfat pentahýdrat and three more), so the
 pool is 65. `naming.ts` declares the new parts: `vetnis-` and `saltpéturs-` stems, `sýra` and
@@ -94,7 +94,7 @@ names to the book's table and each hydrate's prefix to its formula. HF is left o
 `vetnisflúoríðsýra` sits beside the platform's ruled `flússýra`. Name → formula is the third part of
 item 13, below.
 
-**Frá nafni til formúlu, 2026-11-15** (item 13's third part): Stig 3 the other way round, on a
+**Frá nafni til formúlu, 2026-11-15** (item 13's third part): part 3 the other way round, on a
 card of its own under the three levels, badged `Æfing`. It is not a fourth level (Siggi,
 2026-08-29), and its count is kept apart from the levels'. The student reads a name, picks its
 cation and anion from four each (the same metal at its other charge is always one of the four),
@@ -151,17 +151,17 @@ is told to weigh it out; here naming it is a paper exercise, so it is kept delib
 
 ```
 src/App.tsx                     menu (MenuCard), best results, Námsleiðin chain string
-src/data/compounds.ts           72 compounds: Stig 3's pool and Frá nafni til formúlu's
+src/data/compounds.ts           72 compounds: part 3's pool and Frá nafni til formúlu's
 src/data/naming.ts              the naming morphemes and segmentName
 src/data/ions.ts                the ions and the formulas they make (Frá nafni til formúlu)
-src/data/rules.ts               Stig 1: the four rules, the eight elements, the ten questions,
+src/data/rules.ts               part 1: the four rules, the eight elements, the ten questions,
                                 and the reason under each wrong option
-src/data/challenges.ts          Stig 2: the twelve compounds, the type names, supportLadder,
+src/data/challenges.ts          part 2: the twelve compounds, the type names, supportLadder,
                                 the Greek prefixes, nameKey and foldLetters
-src/utils/nameParts.ts          Stig 3's tray, distractors, pool selection
-src/utils/nameMatch.ts          the prefix-vowel fold Stig 2 and 3 grade with
-src/utils/nameSlips.ts          Stig 2: what a wrong first name is told
-src/utils/builderSlips.ts       Stig 3: what a wrong first build is told
+src/utils/nameParts.ts          part 3's tray, distractors, pool selection
+src/utils/nameMatch.ts          the prefix-vowel fold parts 2 and 3 grade with
+src/utils/nameSlips.ts          part 2: what a wrong first name is told
+src/utils/builderSlips.ts       part 3: what a wrong first build is told
 src/utils/nameToFormula.ts      Frá nafni til formúlu: judgeFormula, nudgeVerdict, explainVerdict
 src/utils/editDistance.ts       the table behind "Þú varst nálægt" and the one-letter slip
 src/utils/dropEarlyClicks.ts    drops a tap on a fresh verdict (the second half of a double tap)
@@ -186,15 +186,15 @@ loop each section runs is the shared one (`usePracticeRun`, `PracticeFrame`, `Pr
 `docs/REVIEW-QUEUE.md` C34.
 
 - **Menu.** Four `MenuCard`s; each shows its best run as `N af M rétt` once played, recorded as the
-  result screen opens. The "Framvinda" box is gone: the cards say it. A best run saved from the old ten-question Stig 1 (`N af 10 rétt`) stays on its card until the level is played again, and is not compared with a run of 18.
-- **Stig 1** is one run of 18. The eight elements used to be an uncounted warm-up before the
+  result screen opens. The "Framvinda" box is gone: the cards say it. A best run saved from the old ten-question part 1 (`N af 10 rétt`) stays on its card until the level is played again, and is not compared with a run of 18.
+- **Part 1** is one run of 18. The eight elements used to be an uncounted warm-up before the
   questions; they are now its first eight items. A tap picks and `Athuga` checks. An element has
   two options, so its verdict gives the answer and there is no second try. A rule question has
   four: a wrong first choice gets the reason that option is wrong (`reasons` in `data/rules.ts`,
   never the answer), `Reyna aftur` and `Næsta`; a right second choice counts; a second wrong one
   prints the answer, one sentence on why (`solution`) and the common mistake: the rule's own, or the
   question's where it is about something else (`misconception`).
-- **Stig 2** is three steps a compound on one frame. The type is asked until it is right
+- **Part 2** is three steps a compound on one frame. The type is asked until it is right
   (`Reyna aftur`, no `Næsta`, the type never printed), and a compound whose type took more than two
   tries does not count, which the verdict under its name says. The 1,5 s pause after the type and
   the `Ég skil` button are gone: the worked step opens at once and ends `Áfram`. The name has two
@@ -203,7 +203,7 @@ loop each section runs is the shared one (`usePracticeRun`, `PracticeFrame`, `Pr
   prints the name. The field no longer takes focus when its step opens, so a phone's keyboard does
   not cover the formula; `Reyna aftur` returns focus to it. An opened hint stays through the
   verdict.
-- **Stig 3** has two tries. A wrong first build is told the first rule it breaks (`builderSlip`:
+- **Part 3** has two tries. A wrong first build is told the first rule it breaks (`builderSlip`:
   order, hydrate word, acid rule, Roman numeral, Greek prefixes, polyatomic ion, elements), never
   the name, and the parts stay for `Reyna aftur`. The name, its rule, the compound's `why` and "Þú
   varst nálægt" come with the final verdict. `Hreinsa` returns the parts to the tray as dealt; it
@@ -228,21 +228,21 @@ appearing, and a tap on a fresh verdict is dropped (`dropEarlyClicks`), so a dou
 skips the verdict nor folds "Af hverju?" shut. `phone-scroll.test.tsx` holds what this game adds
 around the frame, and `e2e/mobile-game-screens.ts` carries a loop for each section.
 
-- **One frame serves Stig 2's three steps, and it reads a change in `retries` as `Reyna aftur`.**
+- **One frame serves part 2's three steps, and it reads a change in `retries` as `Reyna aftur`.**
   Pass the count on every step: left off the worked step it went 1, 0, 1 after a wrong type, and
   the name step opened with focus in the field and the keyboard up.
 - Every loop fits 360 by 640 and 375 by 548 with no scroll, and 1366 by 768 with the options
-  beside the prompt. The deliberate scroll is Stig 2's worked step for a molecular compound on a
+  beside the prompt. The deliberate scroll is part 2's worked step for a molecular compound on a
   phone, where the Greek-prefix table follows the breakdown; it ends `Áfram`.
 - On a phone the options, the tray or the ion controls give their place to the verdict once
   `Athuga` is pressed (`phone:hidden`), and `Reyna aftur` brings them back.
 - **A phone on its side** gets the frame's two columns. The verdict and its buttons are on screen
   in every section, but before it `Athuga` is a short scroll (30 to 100 px) under the options of
-  Stig 2's type step, the tray of Stig 3 and the counts of Frá nafni til formúlu. Stig 2's four
+  part 2's type step, the tray of part 3 and the counts of Frá nafni til formúlu. Part 2's four
   types go in one column there (`phoneTwoUp` is for a phone held upright): two to a row in half the
-  width broke every label over three lines. Stig 3's recorded loop is held to "stays usable" there
+  width broke every label over three lines. Part 3's recorded loop is held to "stays usable" there
   for that reason.
-- **The recorded result paths are long** (Stig 1 plays eighteen items, Stig 2 twelve compounds of
+- **The recorded result paths are long** (part 1 plays eighteen items, part 2 twelve compounds of
   three steps), so `e2e/mobile-games.spec.ts` gives a path the time its steps take on top of the
   usual 30 s.
 - Each section opens at the top of the page at every width (`useScreenTop` with `anyWidth`), and
@@ -258,7 +258,7 @@ Siggi ruled both on 2026-12-23, each the book's word, and `icelandic-text.test.t
   only the noun moved. The reason for that wrong option said the group's number in one word built on
   the old noun; it now reads `flokksnúmer er ekki í nöfnum efna`, the book's word (four times in its
   passages on ion charges; neuter, `flokksnúmerið`, `flokksnúmerinu`). The other word stays where it
-  is an ordinary one, a group of atoms that makes a polyatomic ion (Stig 2's type step, two of Stig
+  is an ordinary one, a group of atoms that makes a polyatomic ion (part 2's type step, two of part
   3's slip sentences), so the test bans it only before a group's number or joined to `númer`.
 - **A hydrocarbon is `vetniskolefni`.** Methane's line read as the simplest carbohydrate; it is now
   `Einfaldasta vetniskolefnið`. The book keeps the shorter word for carbohydrates, and the game
@@ -353,21 +353,21 @@ hvaða tungumáli sem er` (decision 41; `App.test.tsx`).
 Every screen was read as a student meets it (Siggi's ask; `docs/game-ux-standard.md`, _Five questions
 for every screen_). What it changed, and what to keep:
 
-- **A worked example is never the answer to a question of its own level.** The rule pages of Stig 1
-  worked MgO, CuO and Na₂SO₄, which three of its questions ask for, and Stig 3's rules panel, open
+- **A worked example is never the answer to a question of its own level.** The rule pages of part 1
+  worked MgO, CuO and Na₂SO₄, which three of its questions ask for, and part 3's rules panel, open
   beside the question, printed names from its own pool.
   `worked-examples.test.tsx` holds both. The panel's compounds stand outside `COMPOUNDS`, so adding one
   of them to the pool fails the test.
 - **A rule says how, not only that.** The page on variable charge now finds the charge from the negative
-  ions, and Stig 2's parts and Stig 3's `why` lines show the same sum. Before, `(III)` was stated.
-- **Stig 2 shows the rule and then the parts.** The type used to be named three times on one screen
+  ions, and part 2's parts and part 3's `why` lines show the same sum. Before, `(III)` was stated.
+- **Part 2 shows the rule and then the parts.** The type used to be named three times on one screen
   under two names. `steps` is `{ nameParts, builtFrom }`; `builtFrom` is for the verdict only.
   No hint names the type or the answer.
-- **Stig 1's three hint tiers per question were never shown** and are gone. `solution` is what is
+- **Part 1's three hint tiers per question were never shown** and are gone. `solution` is what is
   shown once the answer is out.
 - **One colour, one kind of part in all three levels:** forskeyti orange, fjölatóma jón teal, hleðsla
-  purple. The key above Stig 3's tray lists only the kinds dealt.
-- **Stig 1's memo does not say `-íð`,** since two questions ask for it; Stig 2's and 3's do.
+  purple. The key above part 3's tray lists only the kinds dealt.
+- **Part 1's memo does not say `-íð`,** since two questions ask for it; part 2's and 3's do.
 - `borðsalt` is `matarsalt`, the book's word.
 
 ## The drawings (2026-12-26)
@@ -380,6 +380,6 @@ on their names.
 
 ## Open
 
-- **Two endings on one compound are not offered as a slip in Stig 2**: a name with the right metal
+- **Two endings on one compound are not offered as a slip in part 2**: a name with the right metal
   and `-at` for `-íð` is told to look at the non-metal's ending, which is right, but a name that is
   wrong in two places is told only the first.

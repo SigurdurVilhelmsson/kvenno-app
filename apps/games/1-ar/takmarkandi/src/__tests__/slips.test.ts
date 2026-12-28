@@ -96,7 +96,7 @@ describe('no reason states an answer', () => {
   });
 });
 
-describe('Stig 1: the pick', () => {
+describe('Part 1: the pick', () => {
   it('speaks to the student who picked the reactant there is less of, and to no other', () => {
     let spoken = 0;
     for (const { reaction, r1, r2 } of DEALS) {
@@ -118,7 +118,7 @@ describe('Stig 1: the pick', () => {
   });
 });
 
-describe('Stig 2: a count', () => {
+describe('Part 2: a count', () => {
   it('names the higher quotient, the undivided count and the factor left out', () => {
     const seen = new Set<string>();
     for (const { reaction, r1, r2 } of DEALS) {
@@ -172,7 +172,7 @@ describe('Stig 2: a count', () => {
   });
 });
 
-describe('Stig 3: the limiting reactant', () => {
+describe('Part 3: the limiting reactant', () => {
   it('answers a wrong pick by which reactant was picked', () => {
     const seen = new Set<string>();
     for (const problem of YIELD_PROBLEMS) {
@@ -200,7 +200,7 @@ describe('Stig 3: the limiting reactant', () => {
   });
 });
 
-describe('Stig 3: the theoretical yield', () => {
+describe('Part 3: the theoretical yield', () => {
   it('names the mistake each known wrong mass makes', () => {
     const seen = new Set<string>();
     for (const problem of YIELD_PROBLEMS) {
@@ -234,7 +234,7 @@ describe('Stig 3: the theoretical yield', () => {
   });
 });
 
-describe('Stig 3: the percent yield', () => {
+describe('Part 3: the percent yield', () => {
   it('names the ratio turned over, the fraction and a yield over 100 %', () => {
     for (const problem of YIELD_PROBLEMS) {
       const { actualGrams, theoreticalGrams, percent } = problem.result;

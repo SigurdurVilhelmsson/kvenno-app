@@ -1,5 +1,5 @@
 /**
- * Prósentusamsetning — the first part of Æfa, before the empirical formula.
+ * Prósentusamsetning — the opening of part 2, before the empirical formula.
  *
  * Siggi's ruling, 2026-11-15 (year-1 plan, decision 3): percent composition goes here, as a
  * drilled step before the empirical formula, because that is the book's order. `ch03/m68702`

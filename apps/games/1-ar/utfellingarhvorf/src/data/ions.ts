@@ -175,7 +175,7 @@ export const SOLUBILITY_RULES: SolubilityRule[] = [
 ];
 
 /**
- * A rule as one of Æfa's options. One that has exceptions says so, since the salts that are exceptions are in
+ * A rule as one of part 2's options. One that has exceptions says so, since the salts that are exceptions are in
  * the drill: without it `Torleyst` beside `Súlföt (SO₄²⁻) eru auðleyst.` looks like two answers that
  * cannot both be right. Which ions they are is what the student has to know.
  */

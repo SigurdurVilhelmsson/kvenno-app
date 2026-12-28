@@ -35,7 +35,7 @@ interface Props {
  * Mólvogin: the last step of Kanna. The shop's balance counted screws because
  * one screw's mass was known; this one counts particles the same way, and the
  * student weighs out a mole of two substances with it. The record then shows
- * the pattern Stig 1 builds on: a mole weighs as many grams as one particle
+ * the pattern part 1 builds on: a mole weighs as many grams as one particle
  * weighs in amu. Nothing is counted against the student and nothing is red.
  */
 export function Molvog({ onDone }: Props) {

@@ -2,9 +2,9 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { nameField, setup, toNameStep, tray } from './play';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
+import { nameField, setup, toNameStep, tray } from './play';
 
 setup();
 
@@ -14,7 +14,7 @@ setup();
  * held by phone-scroll.test.tsx.
  */
 
-describe('Stig 2 answer field on a phone keyboard', () => {
+describe('Part 2 answer field on a phone keyboard', () => {
   it('turns off autocorrect, autocapitalise, autocomplete and spellcheck', () => {
     render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     toNameStep();
@@ -34,7 +34,7 @@ describe('Stig 2 answer field on a phone keyboard', () => {
   });
 });
 
-describe('Stig 3 built name', () => {
+describe('Part 3 built name', () => {
   it('reads as one capitalised word, with line-break chances only between parts', () => {
     render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     const parts = within(tray()).getAllByRole('button').slice(0, 3);

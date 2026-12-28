@@ -449,7 +449,7 @@ describe('InteractiveGraph labels', () => {
     return { x: v, y: v < 25 ? 4.74 + Math.log10((v + 0.3) / (25.3 - v)) : 11 + (v - 25) * 0.06 };
   });
 
-  // Phone-width ph-titration Stig 2, the student's mark inside the buffer region: "Þitt val"
+  // Phone-width ph-titration part 2, the student's mark inside the buffer region: "Þitt val"
   // used to print straight over "Stuðpúðasvæði".
   const phoneTitration = {
     width: 300,
@@ -596,7 +596,7 @@ describe('InteractiveGraph labels', () => {
   });
 
   it('keeps a marker label off the reference line its marker sits on', () => {
-    // ph-titration Stig 1: the equivalence point sits on the dashed pH 7 line.
+    // ph-titration part 1: the equivalence point sits on the dashed pH 7 line.
     const draws = drawGraph({
       width: 500,
       height: 300,

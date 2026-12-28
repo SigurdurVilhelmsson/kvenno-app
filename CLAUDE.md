@@ -555,6 +555,15 @@ shared parts in `packages/shared/components/Practice/` build them:
   `MenuCard` itself writes the kind's word and the icon of three of them (🔎 Kanna, 🔬 Nærmynd,
   🧪 Tilraun), so a game passes no `eyebrow`, and an `icon` only for a section or a practice
   (2026-12-26).
+- **No `Stig`, and no `leikur`** (Siggi, 2026-12-28). A part is named for what it teaches; only the
+  parts that build on each other are numbered, `1.` to `4.` from the top of the menu, and Kanna,
+  Nærmynd, a practice, an experiment and Keppnishamur carry no number. Kanna and then Nærmynd stand
+  right before the part they prepare for, each part is followed by its practices, then the class
+  labs, `Ítarefni`, and Keppnishamur last. A game is a `viðfangsefni`. The rules are in the
+  standard, under Menu; `section-names.test.tsx` opens each menu and holds them. **The code and the
+  saved progress keep the old names** (`level1`, `skilja`, `Level0SigFigs`), so nobody loses a
+  result, and notes below that say `Stig N`, `Skilja`, `Æfa` or `Beita` are from before:
+  `docs/REVIEW-QUEUE.md` C86 has each old name beside the new one.
 - **What means what** (clarity review, Siggi, 2026-12-26): the standard has one table for the cards,
   the colours of particles and quantities, and how things are written (`2H₂O`, no space), and five
   questions to ask of every screen before it ships. `InfoBox` is the box on an explanation page:
@@ -567,7 +576,7 @@ shared parts in `packages/shared/components/Practice/` build them:
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so Stig 2 of
   `2-ar/hess-law` ends `N af 6 rétt` and Stig 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
   Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
-  2026-12-24), the problem in ppm or ppb in Stig 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
+  2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
   Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
   the two Born-Haber puzzles in `2-ar/hess-law` and, in Stig 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
@@ -694,7 +703,7 @@ _Which games follow it_ says what each game holds. A timed Keppnishamur and a N�
 same bar and buttons, and the standard says what each keeps.
 
 **`1-ar/einingakedjan` poses its problems in sets (2026-12-22)**, since the course reaches them at
-three times: `Æfa` and `Beita` for stoichiometry, `Keðjur með mólstyrk` beside them for after
+three times: parts 2 and 3 for stoichiometry, `Keðjur með mólstyrk` beside them for after
 solutions, and the two titration chains only at `?sett=titrun`, the address a third-year game
 links to (titration is third-year material; Siggi, 2026-12-22). That set's `Til baka` leads back
 to pH Títrun, the one game that links to it (2026-12-24). No set is counted, so each ends

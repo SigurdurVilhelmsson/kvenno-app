@@ -23,7 +23,7 @@ import { AEFA_ITEMS, PERCENT_TABLES } from './aefaItems';
 import { MolarMasses } from './MolarMasses';
 
 /**
- * Æfa — the student fills a table, one column at a time, compound by compound:
+ * Part 2 — the student fills a table, one column at a time, compound by compound:
  * the three of prósentusamsetning first (the book's order, `ch03/m68702`), then
  * the reynsluformúlur. One practice run on the platform's one interface
  * (`docs/game-ux-standard.md`), ending in `N af M rétt`.
@@ -57,7 +57,7 @@ interface Props {
   onBack: () => void;
 }
 
-const TITLE = 'Æfa';
+const TITLE = '2. Reikna reynsluformúlu';
 
 function close(got: number, want: number, tolerance: number): boolean {
   if (!Number.isFinite(got)) return false;

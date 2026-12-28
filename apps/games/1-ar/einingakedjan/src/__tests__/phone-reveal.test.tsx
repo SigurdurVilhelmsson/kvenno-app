@@ -126,7 +126,7 @@ function stickyHeader(position = 'sticky') {
 function renderSet(set: 'aefa' | 'beita', predict = set === 'aefa') {
   return render(
     <ChainBuilder
-      title={set === 'aefa' ? 'Æfa' : 'Beita'}
+      title={set === 'aefa' ? '2. Keðjur í tveimur skrefum' : '3. Lengri keðjur með efnajöfnum'}
       problems={problemsForSet(set)}
       predictBeforeSolving={predict}
       onComplete={() => {}}
@@ -326,16 +326,16 @@ describe('a new problem and a new screen', () => {
     expect(focused()?.textContent).toBe('Kanna');
   });
 
-  it('opens Æfa with focus on its name, the first problem under it', () => {
+  it('opens part 2 with focus on its name, the first problem under it', () => {
     render(<App />);
     openCard('aefa');
 
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Æfa');
+    expect(focused()?.textContent).toBe('2. Keðjur í tveimur skrefum');
     expect(document.querySelector('[data-item-start]')?.textContent).toContain('magnesíumborða');
   });
 
-  it('goes from Kanna to Skilja on Áfram, and from Skilja to Flæðiritið', () => {
+  it('goes from Kanna to part 1 on Áfram, and from part 1 to Flæðiritið', () => {
     render(<App />);
     openCard('kanna');
     tryAllThree();
@@ -344,7 +344,7 @@ describe('a new problem and a new screen', () => {
     press('Áfram');
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Skilja');
+    expect(focused()?.textContent).toBe('1. Hlutfall sem brot');
 
     press('Áfram');
     expect(focused()?.textContent).toBe('Flæðiritið');
@@ -370,7 +370,7 @@ describe('a new problem and a new screen', () => {
     const onComplete = vi.fn();
     render(
       <ChainBuilder
-        title="Æfa"
+        title="2. Keðjur í tveimur skrefum"
         problems={problemsForSet('aefa').slice(0, 1)}
         predictBeforeSolving={false}
         onComplete={onComplete}
@@ -386,7 +386,7 @@ describe('a new problem and a new screen', () => {
     expect(document.querySelector('[data-result]')?.textContent).toBe('Lokið');
     expect(screen.queryByRole('button', { name: '← Til baka' })).toBeNull();
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Æfa');
+    expect(focused()?.textContent).toBe('2. Keðjur í tveimur skrefum');
 
     // A double tap on "Sjá niðurstöður" must not leave the result.
     press('Æfa aftur');
@@ -552,7 +552,7 @@ describe('focus after each tap, at every width', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('makes each Skilja lesson a group, so turning its ratio keeps focus inside it', () => {
+  it('makes each part 1 lesson a group, so turning its ratio keeps focus inside it', () => {
     render(<UnderstandScreen onComplete={() => {}} onBack={() => {}} />);
     const group = screen.getByRole('group', { name: 'Mólmassi' });
     expect(group.querySelector('button')?.textContent).toContain('Snúa hlutfallinu við');

@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
+import { Level1 } from '../components/Level1';
 import {
   TITLES,
   begin,
@@ -17,10 +18,9 @@ import {
   verdict,
   write,
 } from './play';
-import { Level1 } from '../components/Level1';
 
 /**
- * Two Stig 1 defects of the kind Stig 2 had.
+ * Two part 1 defects of the kind part 2 had.
  *
  * - The water example added `2,016 + 16,00` and printed the total as
  *   `18,015` — the molar mass with oxygen at 15,999, not the 16,00 on the same
@@ -53,7 +53,7 @@ function expectSumsAddUp(text: string) {
   }
 }
 
-describe('Stig 1 teaching pages', () => {
+describe('Part 1 teaching pages', () => {
   it('open under the level’s bar and go on with Áfram, Áfram, Byrja', () => {
     start();
     expect(screen.getByRole('heading', { level: 1, name: TITLES[1] })).toBeTruthy();
@@ -77,7 +77,7 @@ describe('Stig 1 teaching pages', () => {
   });
 });
 
-describe('Stig 1 answer field', () => {
+describe('Part 1 answer field', () => {
   it('asks again for an answer that cannot be read, instead of doing nothing', () => {
     start();
     startLevel1();

@@ -148,7 +148,7 @@ describe('the predictions', () => {
 });
 
 describe('the section', () => {
-  it('is the menu’s first card, counts nothing and ends Lokið with Stig 0 next', () => {
+  it('is the menu’s first card, counts nothing and ends Lokið with Markverðir stafir next', () => {
     render(<App />);
     const first = document.querySelector('[data-level-card]')!;
     expect(first).toBe(card());

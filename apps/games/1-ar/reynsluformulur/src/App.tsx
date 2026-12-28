@@ -32,7 +32,6 @@ interface Progress {
 
 const PHASES: {
   id: Screen;
-  number: string;
   name: string;
   description: string;
   tone: MenuCardTone;
@@ -40,33 +39,29 @@ const PHASES: {
 }[] = [
   {
     id: 'kanna',
-    number: '1',
     name: 'Kanna',
     description: 'Magnesíum er brennt og vigtað. Hvað segir massinn um fjölda atóma?',
     tone: 'kanna',
   },
   {
     id: 'skilja',
-    number: '2',
-    name: 'Skilja',
+    name: '1. Frá massa að formúlu',
     description: 'Frá massa að formúlu í fjórum skrefum. Efnið er ryð.',
-    tone: 2,
+    tone: 1,
     icon: '💡',
   },
   {
     id: 'aefa',
-    number: '3',
-    name: 'Æfa',
+    name: '2. Reikna reynsluformúlu',
     description: 'Reiknaðu formúluna út frá massanum, einn dálk í einu.',
-    tone: 3,
+    tone: 2,
     icon: '✏️',
   },
   {
     id: 'beita',
-    number: '4',
-    name: 'Beita',
+    name: '3. Sameindaformúla og bruni',
     description: 'Finndu sameindaformúlu út frá mólmassa, og formúlu efnis sem er brennt.',
-    tone: 4,
+    tone: 3,
     icon: '🎯',
   },
 ];
@@ -82,7 +77,7 @@ function App() {
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna ends on Áfram and Skilja on Byrja, and each goes on to the phase
+  // Kanna ends on Áfram and part 1 on Byrja, and each goes on to the phase
   // that follows it; they used to drop the student on the menu.
   const markCompleted = useCallback(
     (phase: Screen, next: Screen = 'menu') => {
@@ -110,7 +105,7 @@ function App() {
   const backToMenu = useCallback(() => setScreen('menu'), []);
 
   /**
-   * "N af M rétt" for Æfa and Beita, "Lokið" for Kanna and Skilja, which cannot
+   * "N af M rétt" for parts 2 and 3, "Lokið" for Kanna and part 1, which cannot
    * end wrong, and for a phase finished before counts were kept.
    */
   const phaseResult = (phase: Screen): string | null => {
@@ -156,7 +151,7 @@ function App() {
         className={`container mx-auto px-4 py-4 phone:py-3 ${screen === 'menu' ? 'sm:py-8' : ''}`}
       >
         {/* The menu, in the order every game's menu has (docs/game-ux-standard.md):
-            one sentence, the four phases, why it matters, where it sits. */}
+            one sentence, Kanna, the three parts, why it matters, where it sits. */}
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-lg text-warm-600 phone:sr-only">
@@ -170,7 +165,7 @@ function App() {
                   key={phase.id}
                   tone={phase.tone}
                   icon={phase.icon}
-                  title={`${phase.number}. ${phase.name}`}
+                  title={phase.name}
                   subtitle={phase.description}
                   result={phaseResult(phase.id)}
                   data-phase-card={phase.id}

@@ -25,14 +25,14 @@ import {
 import { BULB_LABEL, ConductivityCell } from './ElectrolyteViews';
 
 /**
- * Stig 0 — Rafkleyfi.
+ * Rafkleyfi.
  *
  * A teaching page, then one practice loop (`docs/game-ux-standard.md`): choose
  * the class, `Athuga`, and a wrong first try is asked whether the class it
  * chose fits, never told the answer. A right second try counts; a second wrong
- * try prints the answer. Same shape as `1-ar/dimensional-analysis`'s Stig 0,
+ * try prints the answer. Same shape as `1-ar/dimensional-analysis`'s Rafkleyfi,
  * the platform's precedent for prerequisite content inside an existing
- * three-level game — and it is Stig 0 rather than Stig 4 because Siggi ruled
+ * three-level game — and it is a practice rather than a fourth part because Siggi ruled
  * on 2026-08-29 that there is no Level 4.
  *
  * **The bulb never lights before the class is known.** An unlit bulb is the
@@ -46,7 +46,7 @@ interface Props {
   onBack: () => void;
 }
 
-const TITLE = 'Stig 0: Rafkleyfi';
+const TITLE = 'Rafkleyfi';
 const QUESTION = 'Hvers konar efni er þetta í vatni?';
 const ORDER: ElectrolyteClass[] = ['sterkur', 'veikur', 'orafkleyft'];
 
@@ -164,7 +164,7 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
         }}
       >
         Nú veistu hvað verður um efnið þegar það leysist. Næst er spurt hversu mikið af því er í
-        lausninni. Það er styrkur, og um hann snýst Stig 1.
+        lausninni. Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.
       </ResultScreen>
     );
   }

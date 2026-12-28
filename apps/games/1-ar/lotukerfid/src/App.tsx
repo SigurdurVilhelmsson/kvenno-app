@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -60,7 +60,13 @@ const LEVEL_KEYS: Record<LevelNumber, 'level1Completed' | 'level2Completed' | 'l
   3: 'level3Completed',
 };
 
+/**
+ * The three parts in the order of the menu. `level` is the name of the part's screen and of its
+ * saved progress, which are older than the order (Siggi, 2026-12-28): an atom's particles come
+ * first, then the table, then its trends.
+ */
 const LEVELS: {
+  part: 1 | 2 | 3;
   level: LevelNumber;
   mode: AppMode;
   icon: string;
@@ -68,25 +74,28 @@ const LEVELS: {
   description: string;
 }[] = [
   {
-    level: 1,
-    mode: 'level1',
-    icon: '📍',
-    title: 'Stig 1: Þekkja frumefni',
-    description: 'Finndu frumefni í lotukerfinu og þekktu tákn þeirra',
-  },
-  {
-    level: 2,
-    mode: 'level2',
-    icon: '📊',
-    title: 'Stig 2: Flokkar og lotubundnir eiginleikar',
-    description: 'Flokkaðu frumefni og sjáðu hvaða eiginleikar fylgja lotum og flokkum',
-  },
-  {
+    part: 1,
     level: 3,
     mode: 'level3',
     icon: '⚛️',
-    title: 'Stig 3: Atómbygging',
+    title: '1. Atómbygging',
     description: 'Finndu fjölda róteinda, nifteinda og rafeinda í atómum og jónum',
+  },
+  {
+    part: 2,
+    level: 1,
+    mode: 'level1',
+    icon: '📍',
+    title: '2. Þekkja frumefni',
+    description: 'Finndu frumefni í lotukerfinu og þekktu tákn þeirra',
+  },
+  {
+    part: 3,
+    level: 2,
+    mode: 'level2',
+    icon: '📊',
+    title: '3. Flokkar og lotubundnir eiginleikar',
+    description: 'Flokkaðu frumefni og sjáðu hvaða eiginleikar fylgja lotum og flokkum',
   },
 ];
 
@@ -102,10 +111,12 @@ function App() {
   // from its last card would start with its bar above the window), and focuses
   // its heading: the button that caused the swap has unmounted, and focus would
   // otherwise fall to <body>. Back on the menu, a phone reveals the first level
-  // not yet done (Stig 1 once all are done), and focus goes to it at every width. A student who
+  // not yet done (part 1 once all are done), and focus goes to it at every width. A student who
   // has finished neither Atómsmiðjan nor a level starts at Atómsmiðjan, the first card.
-  const nextLevel = ([1, 2, 3] as const).find((level) => !progress[LEVEL_KEYS[level]]) ?? 1;
-  const nextCard = !progress.atomCompleted && !progress.level1Completed ? 'atom' : nextLevel;
+  const levelDone = (level: LevelNumber) => progress[LEVEL_KEYS[level]];
+  const nextLevel = (LEVELS.find(({ level }) => !levelDone(level)) ?? LEVELS[0]).level;
+  const nextCard =
+    !progress.atomCompleted && !LEVELS.some(({ level }) => levelDone(level)) ? 'atom' : nextLevel;
   useScreenTop(mode, {
     anyWidth: true,
     target: () =>
@@ -236,26 +247,29 @@ function App() {
                 : null
             }
           />
-          {/* How the table came to have its shape, before the levels that read it. */}
-          <MenuCard
-            tone="kanna"
-            data-level-card="mynstur"
-            onClick={() => setMode('mynstur')}
-            title={MYNSTRID_TITLE}
-            description={MYNSTRID_CARD.description}
-            result={progress.mynsturCompleted ? resultLabel() : null}
-          />
-          {LEVELS.map(({ level, mode: levelMode, icon, title, description }) => (
-            <MenuCard
-              key={level}
-              tone={level}
-              icon={icon}
-              data-level-card={level}
-              onClick={() => setMode(levelMode)}
-              title={title}
-              description={description}
-              result={levelResult(level)}
-            />
+          {LEVELS.map(({ part, level, mode: levelMode, icon, title, description }) => (
+            <Fragment key={level}>
+              <MenuCard
+                tone={part}
+                icon={icon}
+                data-level-card={level}
+                onClick={() => setMode(levelMode)}
+                title={title}
+                description={description}
+                result={levelResult(level)}
+              />
+              {/* How the table came to have its shape, before the parts that read it. */}
+              {part === 1 && (
+                <MenuCard
+                  tone="kanna"
+                  data-level-card="mynstur"
+                  onClick={() => setMode('mynstur')}
+                  title={MYNSTRID_TITLE}
+                  description={MYNSTRID_CARD.description}
+                  result={progress.mynsturCompleted ? resultLabel() : null}
+                />
+              )}
+            </Fragment>
           ))}
           {/* The class lab of the autumn course: after the levels, which teach what it uses. */}
           <MenuCard

@@ -9,7 +9,7 @@ import type { Problem } from '../types';
 import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * What a hint costs in Stig 3 (Siggi, 2026-12-23: "After a hint that leaves
+ * What a hint costs in part 3 (Siggi, 2026-12-23: "After a hint that leaves
  * only arithmetic the item is not counted", for every game; a hint that states
  * the answer has counted as a revealed answer since 2026-10-23, REVIEW-QUEUE
  * C3).
@@ -112,7 +112,7 @@ function start() {
   };
 }
 
-describe('Stig 3: what a hint costs', () => {
+describe('Part 3: what a hint costs', () => {
   it('the three hints are the formula, the numbers in it, and the answer', () => {
     const { container, hints, problem } = start();
     hints(3);

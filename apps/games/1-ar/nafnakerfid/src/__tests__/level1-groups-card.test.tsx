@@ -2,16 +2,16 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { setup, startLevel1 } from './play';
 import { Level1 } from '../components/Level1';
+import { setup, startLevel1 } from './play';
 
 setup();
 
 /**
  * Decision 40 (b). The `Mundu:` card under the metal-or-non-metal questions
  * said metals are groups 1, 2 and 3–12 and non-metals 15–18. Group 1 holds
- * hydrogen, groups 13–14 were missing (Al, Sn and Pb, all asked about in Stig
- * 2–3) and 15–16 hold metals too. The card now says where on the table each
+ * hydrogen, groups 13–14 were missing (Al, Sn and Pb, all asked about in parts
+ * 2 and 3) and 15–16 hold metals too. The card now says where on the table each
  * sits, with the groups as a guide and its exceptions named. The labels are
  * unchanged. Since the clarity review (2026-12-26) it also names the metals to
  * the right of group 12 that the game asks about, and puts hydrogen where it

@@ -11,8 +11,8 @@ interface UnderstandScreenProps {
 }
 
 /**
- * Skilja: a teaching page (`docs/game-ux-standard.md`). It opens with the
- * `SectionBar` and ends in `Byrja`, which goes on to Æfa.
+ * Part 1: a teaching page (`docs/game-ux-standard.md`). It opens with the
+ * `SectionBar` and ends in `Byrja`, which goes on to part 2.
  *
  * It teaches the ratios the two sets after it use: molar mass, density and the
  * coefficients of an equation. Molarity is taught on the page that opens the
@@ -23,7 +23,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
 
   return (
     <div className="mx-auto max-w-3xl">
-      <SectionBar title="Skilja" onBack={onBack} />
+      <SectionBar title="1. Hlutfall sem brot" onBack={onBack} />
 
       <div className="mb-5 rounded-xl bg-white p-5 shadow-sm phone:mb-3 phone:p-3">
         <h2 className="text-xl font-bold text-warm-800 phone:text-base">

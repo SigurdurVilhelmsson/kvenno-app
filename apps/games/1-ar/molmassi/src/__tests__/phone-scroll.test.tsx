@@ -6,7 +6,7 @@
  *   heading, a practice the level's heading in its bar. No answer field takes
  *   focus as a screen or a question opens, so no keyboard comes up over the
  *   question before it is read. Back on the menu, the next level not yet done
- *   is focused, or Kanna while neither it nor Stig 1 is done.
+ *   is focused, or Kanna while neither it nor part 1 is done.
  * - A new question focuses its start, the question itself, in all three levels.
  * - `Athuga` focuses the verdict, never `Næsta`, and `Næsta` ignores a press
  *   within 400 ms of appearing, so a double tap cannot skip the verdict.
@@ -23,6 +23,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
+import App from '../App';
+import { HINT, Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
 import {
   TITLES,
   button,
@@ -34,10 +38,6 @@ import {
   write,
   writeBoth,
 } from './play';
-import App from '../App';
-import { HINT, Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
 
 let phone = true;
 let clock = 1000;
@@ -126,7 +126,7 @@ function expectPromptFocused() {
 
 const named = (name: string | RegExp) => screen.getByRole('button', { name });
 
-function startStig1() {
+function startPart1() {
   render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={vi.fn()} />);
   press(named('Áfram'));
   press(named('Áfram'));
@@ -155,7 +155,7 @@ describe('screen swaps', () => {
 
   it('opens a level at its heading, and returns to Kanna while nothing is done', () => {
     const { container } = render(<App />);
-    press(named(/Stig 3/));
+    press(named(/3\. Dæmi í þremur skrefum/));
     expect(focused()?.tagName).toBe('H1');
     expect(focused()?.textContent).toBe(TITLES[3]);
     press(named(/Til baka$/));
@@ -168,25 +168,30 @@ describe('screen swaps', () => {
       JSON.stringify({ ...NOTHING_DONE, kannaCompleted: true })
     );
     render(<App />);
-    press(named(/Stig 3/));
+    press(named(/3\. Dæmi í þremur skrefum/));
     press(named(/Til baka$/));
-    expect(focused()).toBe(named(/Stig 1: Mólmassi/));
+    expect(focused()).toBe(named(/1\. Mólmassi/));
   });
 
-  it('does not send a student who finished Stig 1 before Kanna existed back to it', () => {
+  it('does not send a student who finished part 1 before Kanna existed back to it', () => {
     localStorage.setItem(
       'molhugtakidProgress',
       JSON.stringify({ ...NOTHING_DONE, level1Completed: true })
     );
     render(<App />);
-    press(named(/Stig 3/));
+    press(named(/3\. Dæmi í þremur skrefum/));
     press(named(/Til baka$/));
-    expect(focused()).toBe(named(/Stig 2/));
+    expect(focused()).toBe(named(/2\. Í mól og til baka/));
   });
 
   it('starts every section at the top of the page on a laptop too, and leaves the menu where it is', () => {
     phone = false;
-    for (const card of [/Kanna/, /Stig 1/, /Stig 2/, /Stig 3/]) {
+    for (const card of [
+      /Kanna/,
+      /1\. Mólmassi/,
+      /2\. Í mól og til baka/,
+      /3\. Dæmi í þremur skrefum/,
+    ]) {
       const { unmount } = render(<App />);
       scrollTo.mockClear();
       press(screen.getAllByRole('button', { name: card })[0]);
@@ -200,24 +205,24 @@ describe('screen swaps', () => {
     }
   });
 
-  it('opens a replay of Stig 2 straight on a question, with the heading focused and not the field', () => {
+  it('opens a replay of part 2 straight on a question, with the heading focused and not the field', () => {
     localStorage.setItem(
       'molhugtakidProgress',
       JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: false })
     );
     render(<App />);
-    press(named(/Stig 2/));
+    press(named(/2\. Í mól og til baka/));
     expect(question2()).not.toBe('');
     expect(focused()?.textContent).toBe(TITLES[2]);
     expect(focused()).not.toBe(field());
     press(named(/Til baka$/));
-    expect(focused()).toBe(named(/Stig 3: Samþætt/));
+    expect(focused()).toBe(named(/3\. Dæmi í þremur skrefum/));
   });
 });
 
-describe('Stig 1', () => {
+describe('1. Mólmassi', () => {
   it('focuses the verdict after Athuga, drops an early Næsta, and focuses the next compound', () => {
-    startStig1();
+    startPart1();
     const first = compound1().formula;
     write('5000');
     scrollBy.mockClear();
@@ -238,7 +243,7 @@ describe('Stig 1', () => {
   });
 
   it('ignores Athuga within 400 ms of Næsta', () => {
-    startStig1();
+    startPart1();
     write('5000');
     press(named('Athuga'));
     clock += 500;
@@ -253,7 +258,7 @@ describe('Stig 1', () => {
   });
 
   it('Reyna aftur returns focus to the field with the answer in it, and Enter waits 400 ms', () => {
-    startStig1();
+    startPart1();
     write('5000');
     press(named('Athuga'));
     clock += 500;
@@ -277,14 +282,14 @@ describe('Stig 1', () => {
   });
 
   it('focuses the hint it opens, since the button that opened it is gone', () => {
-    startStig1();
+    startPart1();
     press(named('Vísbending'));
     expect(focused()?.textContent).toBe(HINT);
     expect(button('Vísbending')).toBeNull();
   });
 
   it('returns focus to the Lotukerfið button when the table closes', () => {
-    startStig1();
+    startPart1();
     press(named('Lotukerfið'));
     expect(screen.getByRole('dialog')).toBeTruthy();
     press(named('Loka lotukerfinu'));
@@ -294,7 +299,7 @@ describe('Stig 1', () => {
 
   it('moves focus the same way on a laptop', () => {
     phone = false;
-    startStig1();
+    startPart1();
     write('5000');
     press(named('Athuga'));
     expectVerdictFocused();
@@ -304,7 +309,7 @@ describe('Stig 1', () => {
   });
 
   it('opens the result at the top with its heading focused', () => {
-    startStig1();
+    startPart1();
     for (let i = 0; i < 10; i++) {
       write('5000');
       clock += 500;
@@ -320,7 +325,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Í mól og til baka', () => {
   it('focuses the verdict after Athuga, drops an early Næsta, and focuses the next question', () => {
     render(<Level2 title={TITLES[2]} onBack={vi.fn()} onComplete={vi.fn()} initialProgress />);
     const first = question2();
@@ -359,7 +364,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Dæmi í þremur skrefum', () => {
   it('shows Næsta as its own element in Athuga’s place, and drops a press on it within 400 ms', () => {
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={vi.fn()} />);
     const first = question3();

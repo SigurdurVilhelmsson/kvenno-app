@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { playScenario, start } from './beita-play';
-import { clockPastNextGuard } from './next-guard-clock';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { PRECIPITATING, SCENARIOS } from '../data/problems';
+import { playScenario, start } from './beita-play';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -64,7 +64,7 @@ describe('the data the identify step draws from', () => {
   });
 });
 
-describe('Beita: which product precipitates is not given away by position', () => {
+describe('Part 3: which product precipitates is not given away by position', () => {
   it('does not always put the precipitate on the same button', () => {
     // Twelve precipitating scenarios, played twice: without a shuffle every
     // position is 0; with one, all 24 landing on the same side is 2^-23.

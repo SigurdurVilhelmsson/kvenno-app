@@ -235,7 +235,7 @@ async function capture(browser, baseUrl, state, png) {
         // Let a smooth scroll finish before the next step, as a person would.
         // Without this, a click lands mid-scroll and the two builds diverge on
         // timing alone — a base that scrolls smoothly under reduced motion
-        // against a head that jumps (dimensional-analysis, Stig 2).
+        // against a head that jumps (dimensional-analysis, part 2).
         await settleScroll(page);
       } catch (e) {
         throw new Error(`step ${i + 1} ${JSON.stringify(step)}: ${e.message.split('\n')[0]}`);
@@ -255,7 +255,7 @@ async function capture(browser, baseUrl, state, png) {
     await page.setViewportSize(DESKTOP);
     await page.waitForTimeout(200);
     // SVG <animate> runs on its own clock, which `animations: 'disabled'` does not stop:
-    // buffer Stig 2's flasks pulse their opacity, and differed between two captures of one
+    // buffer part 2's flasks pulse their opacity, and differed between two captures of one
     // build. Pausing the SVG clock did not hold them, so the animate elements are removed in
     // both builds, which leaves each attribute at its static value — the drawing, not the
     // moment.
@@ -303,7 +303,7 @@ async function capture(browser, baseUrl, state, png) {
 /**
  * The largest per-channel difference, out of 255, that still counts as the same pixel.
  * Two captures of one build can differ at an input's anti-aliased border: 24 pixels,
- * none by more than 11, at Stig 3 of 2-ar/redox-reactions under load (2026-10-03). A
+ * none by more than 11, at part 3 of 2-ar/redox-reactions under load (2026-10-03). A
  * real change — a moved edge, other text, another colour token — differs by far more.
  */
 const FAINT = 16;

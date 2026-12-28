@@ -17,13 +17,13 @@ export interface Slip {
   text: string;
 }
 
-// ── Stig 1: which reactant runs out first ────────────────────────────────────
+// ── part 1: which reactant runs out first ────────────────────────────────────
 
 /** Said only to a student who picked the reactant there is less of. */
 export const FEWER_IS_NOT_LIMITING =
   'Það klárast ekki alltaf fyrst sem minna er af. Stuðlarnir skipta líka máli.';
 
-/** The mistake behind a wrong pick in Stig 1, where the pick shows one. */
+/** The mistake behind a wrong pick in part 1, where the pick shows one. */
 export function pickSlip(
   reaction: Reaction,
   r1Count: number,
@@ -36,7 +36,7 @@ export function pickSlip(
   return pickedCount < otherCount ? FEWER_IS_NOT_LIMITING : undefined;
 }
 
-// ── Stig 2: counting times and particles ─────────────────────────────────────
+// ── part 2: counting times and particles ─────────────────────────────────────
 
 export type CountQuestion = 'times' | 'products';
 
@@ -52,7 +52,7 @@ export const NOT_MULTIPLIED = 'Þetta er fjöldi skipta. Margfaldaðu hann með 
 export const REACTANT_COEFFICIENT =
   'Margfaldaðu fjölda skipta með stuðli myndefnisins, ekki hvarfefnisins.';
 
-/** The answer to a Stig 2 question. */
+/** The answer to a part 2 question. */
 export function countAnswer(
   type: CountQuestion,
   reaction: Reaction,
@@ -63,7 +63,7 @@ export function countAnswer(
     : answer.productsFormed[reaction.products[0].formula];
 }
 
-/** The numbers the known mistakes make on a Stig 2 question, the likeliest first. */
+/** The numbers the known mistakes make on a part 2 question, the likeliest first. */
 export function countSlips(
   type: CountQuestion,
   reaction: Reaction,
@@ -91,7 +91,7 @@ export function countSlips(
   ];
 }
 
-/** What a wrong first answer to a Stig 2 question is told. */
+/** What a wrong first answer to a part 2 question is told. */
 export function countSlip(
   type: CountQuestion,
   reaction: Reaction,
@@ -107,7 +107,7 @@ export function countSlip(
   return slip?.text ?? (type === 'times' ? TIMES_METHOD : PRODUCTS_METHOD);
 }
 
-// ── Stig 3: grams and per cent ───────────────────────────────────────────────
+// ── part 3: grams and per cent ───────────────────────────────────────────────
 
 /** Within two per cent of the mass, which is wider than any rounding a student does. */
 export const MASS_TOLERANCE = 0.02;

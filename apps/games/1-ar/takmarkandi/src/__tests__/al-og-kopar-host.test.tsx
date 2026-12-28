@@ -70,7 +70,7 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
       })
     );
     const { container } = render(<App />);
-    // A finished bench marks no level done: Stig 2 and 3 carry no result.
+    // A finished bench marks no level done: parts 2 and 3 carry no result.
     for (const level of [2, 3]) {
       const levelCard = container.querySelector(`[data-level-card="${level}"]`)!;
       expect(levelCard.textContent).not.toMatch(/rétt|Lokið/);

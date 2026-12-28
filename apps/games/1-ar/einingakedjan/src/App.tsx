@@ -44,8 +44,8 @@ const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 
 /**
  * The menu's cards, in the order every game's menu has
- * (`docs/game-ux-standard.md`): the four phases with the route map between
- * Skilja and Æfa, then the practices that stand beside them. A set says how
+ * (`docs/game-ux-standard.md`): Kanna, the three parts with the route map between
+ * parts 1 and 2, then the practices. A set says how
  * many problems it holds from the data, so the sentence cannot fall out of
  * step with the set.
  */
@@ -59,14 +59,14 @@ const CARDS: {
   {
     id: 'kanna',
     tone: 'kanna',
-    title: '1. Kanna',
+    title: 'Kanna',
     description: 'Prófaðu þig áfram með hlutföll. Ekkert rétt eða rangt.',
   },
   {
     id: 'skilja',
-    tone: 2,
+    tone: 1,
     icon: '💡',
-    title: '2. Skilja',
+    title: '1. Hlutfall sem brot',
     description:
       'Hvert hlutfall má skrifa sem brot á tvo vegu: mólmassa, eðlismassa og stuðla í efnajöfnu.',
   },
@@ -78,16 +78,16 @@ const CARDS: {
   },
   {
     id: 'aefa',
-    tone: 3,
+    tone: 2,
     icon: '✏️',
-    title: '3. Æfa',
+    title: '2. Keðjur í tveimur skrefum',
     description: `${countWord(SETS.aefa.length)} dæmi í tveimur skrefum, með vísbendingum og spá um útkomuna.`,
   },
   {
     id: 'beita',
-    tone: 4,
+    tone: 3,
     icon: '🎯',
-    title: '4. Beita',
+    title: '3. Lengri keðjur með efnajöfnum',
     description: `${countWord(SETS.beita.length)} dæmi í þremur til fjórum skrefum, með efnajöfnum og fleiri hlutföllum.`,
   },
   {
@@ -134,7 +134,7 @@ function App() {
   // markCompleted callback below is not rebuilt every time.
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna, Skilja and the route map end on Áfram, and each goes on to the section
+  // Kanna, part 1 and the route map end on Áfram, and each goes on to the section
   // that follows it. A set of chains is recorded as its result opens and stays where
   // it is: its result screen holds the way back.
   const markCompleted = useCallback(
@@ -273,7 +273,7 @@ function App() {
 
         {screen === 'aefa' && (
           <ChainBuilder
-            title="Æfa"
+            title="2. Keðjur í tveimur skrefum"
             problems={problemsForSet('aefa')}
             predictBeforeSolving
             onComplete={() => markCompleted('aefa')}
@@ -283,7 +283,7 @@ function App() {
 
         {screen === 'beita' && (
           <ChainBuilder
-            title="Beita"
+            title="3. Lengri keðjur með efnajöfnum"
             problems={problemsForSet('beita')}
             predictBeforeSolving={false}
             onComplete={() => markCompleted('beita')}

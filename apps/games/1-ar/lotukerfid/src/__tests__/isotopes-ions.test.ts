@@ -7,7 +7,7 @@ import { AVERAGE_MASS_TOLERANCE, averageMass, ISOTOPE_SAMPLES } from '../data/is
 import { averageMassMisconception, ionMisconception } from '../utils/misconceptions';
 
 /**
- * Stig 3's two newer question types, year-1 plan item 12 (2026-11-15), from the book's
+ * Part 1's two newer question types, year-1 plan item 12 (2026-11-15), from the book's
  * `ch02/m68692`: electrons in an ion, and the average atomic mass from isotope
  * abundances. Every sample is the book's, and every answer derived.
  */
@@ -114,7 +114,7 @@ describe('ions', () => {
   });
 });
 
-describe('a Stig 3 run', () => {
+describe('a part 1 run', () => {
   it('asks two of each of the six types', () => {
     for (let run = 0; run < 50; run++) {
       const counts: Record<string, number> = {};

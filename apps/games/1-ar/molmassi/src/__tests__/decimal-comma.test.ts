@@ -15,7 +15,7 @@ import { parseScientificAnswer } from '../utils/parseAnswer';
  *
  * **Why this exists.** The answer fields have read a comma since the Aug 2026
  * B9/B10 pass, but until 2026-09-22 the worked solutions printed `36.46`,
- * `1.204e+24` and `× 10^22` — and Stig 2 printed the summed molar mass raw, so
+ * `1.204e+24` and `× 10^22` — and part 2 printed the summed molar mass raw, so
  * HCl appeared as `36.458000000000006 g`. A student was taught one format and
  * asked for another.
  *
@@ -50,18 +50,18 @@ describe('decimal comma', () => {
   const sources = [
     { what: 'compounds', value: COMPOUNDS },
     { what: 'elements', value: ELEMENTS },
-    // Stig 2 draws its numbers at random, so every compound and every
+    // Part 2 draws its numbers at random, so every compound and every
     // question type is generated several times over.
     ...COMPOUNDS.flatMap((c) =>
       LEVEL2_TYPES.flatMap((type) =>
         Array.from({ length: 5 }, (_, i) => ({
-          what: `Stig 2 ${c.formula} ${type} #${i}`,
+          what: `part 2 ${c.formula} ${type} #${i}`,
           value: { ...generateProblem(c, type), compound: undefined },
         }))
       )
     ),
     ...DESCRIPTORS.map((d) => ({
-      what: `Stig 3 ${d.formula} ${d.type}`,
+      what: `part 3 ${d.formula} ${d.type}`,
       value: buildProblem(d),
     })),
   ];
@@ -81,7 +81,7 @@ describe('decimal comma', () => {
     }
   });
 
-  it('every Stig 3 answer it prints can be typed back and graded right', () => {
+  it('every part 3 answer it prints can be typed back and graded right', () => {
     // The printing half and the reading half of the same game must agree:
     // `Rétt svar: 1,20 × 10²⁴ sameindir` has to parse to within the level's 5 %.
     for (const d of DESCRIPTORS) {
@@ -94,7 +94,7 @@ describe('decimal comma', () => {
     }
   });
 
-  it('a Stig 3 problem with a decimal mass still prints it with a comma', () => {
+  it('a part 3 problem with a decimal mass still prints it with a comma', () => {
     // Every mass in the pool happens to be whole except NaCl's 175,5, which is a
     // mass-to-particles problem. The moles-of-atoms worked solution printed the
     // raw `mass` rather than `massLabel`, so the next decimal mass added to that

@@ -6,15 +6,15 @@
 
 ### Review Ratings
 
-| Game            | P1 Teach | P2 Why  | P3 One Concept | P4 Visuals | P5 Hints | P6 Technical | P7 Accessible |
-| --------------- | -------- | ------- | -------------- | ---------- | -------- | ------------ | ------------- |
-| Einingagreining | PARTIAL  | FAIL    | PASS           | PARTIAL    | PARTIAL  | PARTIAL      | PARTIAL       |
-| Lotukerfid      | FAIL     | FAIL    | PASS           | PARTIAL    | FAIL     | PARTIAL      | FAIL          |
-| Nafnakerfid     | PARTIAL  | PARTIAL | PASS           | FAIL       | PASS     | PARTIAL      | PARTIAL       |
-| Molmassi        | FAIL     | FAIL    | PASS           | PARTIAL    | PARTIAL  | PARTIAL      | FAIL          |
-| Stilla efnajöfnur    | PARTIAL  | FAIL    | PASS           | PARTIAL    | PARTIAL  | FAIL         | PARTIAL       |
-| Takmarkandi     | FAIL     | FAIL    | PASS           | PARTIAL    | PARTIAL  | PARTIAL      | PARTIAL       |
-| Lausnir         | PARTIAL  | PARTIAL | PARTIAL        | PARTIAL    | PASS     | PARTIAL      | PARTIAL       |
+| Game              | P1 Teach | P2 Why  | P3 One Concept | P4 Visuals | P5 Hints | P6 Technical | P7 Accessible |
+| ----------------- | -------- | ------- | -------------- | ---------- | -------- | ------------ | ------------- |
+| Einingagreining   | PARTIAL  | FAIL    | PASS           | PARTIAL    | PARTIAL  | PARTIAL      | PARTIAL       |
+| Lotukerfid        | FAIL     | FAIL    | PASS           | PARTIAL    | FAIL     | PARTIAL      | FAIL          |
+| Nafnakerfid       | PARTIAL  | PARTIAL | PASS           | FAIL       | PASS     | PARTIAL      | PARTIAL       |
+| Molmassi          | FAIL     | FAIL    | PASS           | PARTIAL    | PARTIAL  | PARTIAL      | FAIL          |
+| Stilla efnajöfnur | PARTIAL  | FAIL    | PASS           | PARTIAL    | PARTIAL  | FAIL         | PARTIAL       |
+| Takmarkandi       | FAIL     | FAIL    | PASS           | PARTIAL    | PARTIAL  | PARTIAL      | PARTIAL       |
+| Lausnir           | PARTIAL  | PARTIAL | PARTIAL        | PARTIAL    | PASS     | PARTIAL      | PARTIAL       |
 
 ### Key Findings (Pedagogical Focus)
 
@@ -44,35 +44,35 @@
 
 ### Triage
 
-| #   | Game            | Finding                                                    | Disposition | Effort |
-| --- | --------------- | ---------------------------------------------------------- | ----------- | ------ |
-| 1   | Einingagreining | L2-L3 are quizzes, not teaching                            | REBUILD     | L      |
-| 2   | Einingagreining | Confetti/morph animations don't serve learning             | REMOVE      | S      |
-| 3   | Einingagreining | Keyword-matching explanation grading                       | FIX         | M      |
-| 4   | Einingagreining | Hint system gives away full solutions at tier 3+           | FIX         | S      |
-| 5   | Lotukerfid      | L1 has no teaching intro                                   | REBUILD     | M      |
-| 6   | Lotukerfid      | No hint system at all                                      | REBUILD     | M      |
-| 7   | Lotukerfid      | Color-only element categories                              | FIX         | M      |
-| 8   | Nafnakerfid     | 900 lines molecular visualization irrelevant to naming     | REMOVE      | S      |
-| 9   | Nafnakerfid     | Prerequisites (Greek prefixes, polyatomic ions) not taught | REBUILD     | L      |
-| 10  | Nafnakerfid     | L2 challenges hardcoded inline                             | FIX         | M      |
-| 11  | Molmassi        | L2 has no teaching phase for new concepts                  | REBUILD     | M      |
-| 12  | Molmassi        | L3 problems hard-coded inline                              | FIX         | M      |
-| 13  | Molmassi        | Unused CSS animations                                      | REMOVE      | S      |
-| 14  | Molmassi        | Hydrate parsing fragile                                    | DEFER       | M      |
-| 15  | Stilla efnajöfnur    | 3 level components are 95% identical                       | REBUILD     | M      |
-| 16  | Stilla efnajöfnur    | ~100 lines unused CSS                                      | REMOVE      | S      |
-| 17  | Stilla efnajöfnur    | No strategy instruction for balancing method               | REBUILD     | M      |
-| 18  | Stilla efnajöfnur    | Binary feedback, no diagnostics                            | FIX         | M      |
-| 19  | Takmarkandi     | Never explains WHY limiting reagent matters                | REBUILD     | M      |
-| 20  | Takmarkandi     | molar-masses.ts defined but never used                     | REMOVE      | S      |
-| 21  | Takmarkandi     | Menu promises features that don't exist                    | FIX         | S      |
-| 22  | Takmarkandi     | Reaction animation 250+ lines for low value                | REMOVE      | S      |
-| 23  | Lausnir         | L1 "sameindir" units disconnect from L3 real units         | REBUILD     | L      |
-| 24  | Lausnir         | Temperature-solubility content is scope creep in L2        | DEFER       | L      |
-| 25  | Lausnir         | L1 has too many simultaneous UI elements                   | FIX         | M      |
-| 26  | ALL             | No game explains WHY (P2 fail)                             | REBUILD     | L      |
-| 27  | ALL             | Unused CSS animations across multiple games                | REMOVE      | S      |
+| #   | Game              | Finding                                                    | Disposition | Effort |
+| --- | ----------------- | ---------------------------------------------------------- | ----------- | ------ |
+| 1   | Einingagreining   | L2-L3 are quizzes, not teaching                            | REBUILD     | L      |
+| 2   | Einingagreining   | Confetti/morph animations don't serve learning             | REMOVE      | S      |
+| 3   | Einingagreining   | Keyword-matching explanation grading                       | FIX         | M      |
+| 4   | Einingagreining   | Hint system gives away full solutions at tier 3+           | FIX         | S      |
+| 5   | Lotukerfid        | L1 has no teaching intro                                   | REBUILD     | M      |
+| 6   | Lotukerfid        | No hint system at all                                      | REBUILD     | M      |
+| 7   | Lotukerfid        | Color-only element categories                              | FIX         | M      |
+| 8   | Nafnakerfid       | 900 lines molecular visualization irrelevant to naming     | REMOVE      | S      |
+| 9   | Nafnakerfid       | Prerequisites (Greek prefixes, polyatomic ions) not taught | REBUILD     | L      |
+| 10  | Nafnakerfid       | L2 challenges hardcoded inline                             | FIX         | M      |
+| 11  | Molmassi          | L2 has no teaching phase for new concepts                  | REBUILD     | M      |
+| 12  | Molmassi          | L3 problems hard-coded inline                              | FIX         | M      |
+| 13  | Molmassi          | Unused CSS animations                                      | REMOVE      | S      |
+| 14  | Molmassi          | Hydrate parsing fragile                                    | DEFER       | M      |
+| 15  | Stilla efnajöfnur | 3 level components are 95% identical                       | REBUILD     | M      |
+| 16  | Stilla efnajöfnur | ~100 lines unused CSS                                      | REMOVE      | S      |
+| 17  | Stilla efnajöfnur | No strategy instruction for balancing method               | REBUILD     | M      |
+| 18  | Stilla efnajöfnur | Binary feedback, no diagnostics                            | FIX         | M      |
+| 19  | Takmarkandi       | Never explains WHY limiting reagent matters                | REBUILD     | M      |
+| 20  | Takmarkandi       | molar-masses.ts defined but never used                     | REMOVE      | S      |
+| 21  | Takmarkandi       | Menu promises features that don't exist                    | FIX         | S      |
+| 22  | Takmarkandi       | Reaction animation 250+ lines for low value                | REMOVE      | S      |
+| 23  | Lausnir           | L1 "sameindir" units disconnect from L3 real units         | REBUILD     | L      |
+| 24  | Lausnir           | Temperature-solubility content is scope creep in L2        | DEFER       | L      |
+| 25  | Lausnir           | L1 has too many simultaneous UI elements                   | FIX         | M      |
+| 26  | ALL               | No game explains WHY (P2 fail)                             | REBUILD     | L      |
+| 27  | ALL               | Unused CSS animations across multiple games                | REMOVE      | S      |
 
 **Disposition summary:** 7 REMOVE, 8 FIX, 10 REBUILD, 2 DEFER
 
@@ -96,35 +96,35 @@
 
 ### Changes Applied
 
-| #   | Game            | Finding                              | Disposition | Done                                                                                                   |
-| --- | --------------- | ------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------ |
-| 1   | Einingagreining | L2-L3 are quizzes, not teaching      | REBUILD     | Yes — added teaching intros to L2 (WHY factors work, unit cancellation) and L3 (problem type overview) |
-| 2   | Einingagreining | Confetti/morph animations            | REMOVE      | Yes — ~130 lines dead CSS removed                                                                      |
-| 3   | Einingagreining | Keyword-matching explanation grading | FIX         | Yes — replaced with honest "credit for effort" scoring                                                 |
-| 4   | Einingagreining | Hint system gives away solutions     | FIX         | No — verified hints are already strategic, not solution-revealing                                      |
-| 5   | Lotukerfid      | L1 has no teaching intro             | REBUILD     | Yes — added intro explaining periods, groups, how to read the table                                    |
-| 6   | Lotukerfid      | No hint system                       | REBUILD     | Deferred — needs more design work                                                                      |
-| 7   | Lotukerfid      | Color-only element categories        | FIX         | Deferred to Iteration 3 (accessibility focus)                                                          |
-| 8   | Nafnakerfid     | 900 lines molecular visualization    | REMOVE      | Yes — deleted MolecularStructure.tsx (897 lines) and dead Card.tsx (53 lines)                          |
-| 9   | Nafnakerfid     | Prerequisites not taught             | REBUILD     | Deferred — needs new content design for Greek prefix drills                                            |
-| 10  | Nafnakerfid     | L2 challenges hardcoded + duplicates | FIX         | Yes — consolidated ELEMENT_ROOTS and PREFIXES into data/naming.ts                                      |
-| 11  | Molmassi        | L2 has no teaching phase             | REBUILD     | Yes — added intro explaining moles, Avogadro, three key relationships, worked H₂O example              |
-| 12  | Molmassi        | L3 problems hard-coded inline        | FIX         | Deferred to Iteration 2                                                                                |
-| 13  | Molmassi        | Unused CSS animations                | REMOVE      | Yes — removed 9 unused keyframes and 8 unused classes                                                  |
-| 14  | Molmassi        | Hydrate parsing fragile              | DEFER       | Deferred to Iteration 2                                                                                |
-| 15  | Stilla efnajöfnur    | 3 identical level components         | REBUILD     | Deferred to Iteration 2 (code dedup)                                                                   |
-| 16  | Stilla efnajöfnur    | ~100 lines unused CSS                | REMOVE      | Yes — removed ~120 lines dead CSS                                                                      |
-| 17  | Stilla efnajöfnur    | No strategy instruction              | REBUILD     | Yes — added L1 teaching intro with conservation of mass, worked example, balancing strategy            |
-| 18  | Stilla efnajöfnur    | Binary feedback                      | FIX         | Yes — added per-element diagnostic feedback using buildUnbalancedDiagnostic()                          |
-| 19  | Takmarkandi     | Never explains WHY                   | REBUILD     | Yes — added L1 teaching intro with principle, cooking analogy, math method                             |
-| 20  | Takmarkandi     | molar-masses.ts unused               | REMOVE      | Yes — deleted file and removed re-export                                                               |
-| 21  | Takmarkandi     | False menu promises                  | FIX         | Yes — updated L3 description to match actual content                                                   |
-| 22  | Takmarkandi     | Reaction animation 250+ lines        | REMOVE      | Yes — deleted ReactionAnimation.tsx and all references                                                 |
-| 23  | Lausnir         | L1→L3 unit disconnect                | REBUILD     | Yes — added bridging note explaining sameindir→mól→real units                                          |
-| 24  | Lausnir         | Temperature-solubility scope creep   | DEFER       | Deferred                                                                                               |
-| 25  | Lausnir         | L1 UI overload                       | FIX         | Yes — removed redundant "key concept reminder" box                                                     |
-| 26  | ALL             | No game explains WHY                 | REBUILD     | Partially — teaching intros added to 6 games addressing WHY                                            |
-| 27  | ALL             | Unused CSS across games              | REMOVE      | Yes — cleaned across all 7 games                                                                       |
+| #   | Game              | Finding                              | Disposition | Done                                                                                                   |
+| --- | ----------------- | ------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------ |
+| 1   | Einingagreining   | L2-L3 are quizzes, not teaching      | REBUILD     | Yes — added teaching intros to L2 (WHY factors work, unit cancellation) and L3 (problem type overview) |
+| 2   | Einingagreining   | Confetti/morph animations            | REMOVE      | Yes — ~130 lines dead CSS removed                                                                      |
+| 3   | Einingagreining   | Keyword-matching explanation grading | FIX         | Yes — replaced with honest "credit for effort" scoring                                                 |
+| 4   | Einingagreining   | Hint system gives away solutions     | FIX         | No — verified hints are already strategic, not solution-revealing                                      |
+| 5   | Lotukerfid        | L1 has no teaching intro             | REBUILD     | Yes — added intro explaining periods, groups, how to read the table                                    |
+| 6   | Lotukerfid        | No hint system                       | REBUILD     | Deferred — needs more design work                                                                      |
+| 7   | Lotukerfid        | Color-only element categories        | FIX         | Deferred to Iteration 3 (accessibility focus)                                                          |
+| 8   | Nafnakerfid       | 900 lines molecular visualization    | REMOVE      | Yes — deleted MolecularStructure.tsx (897 lines) and dead Card.tsx (53 lines)                          |
+| 9   | Nafnakerfid       | Prerequisites not taught             | REBUILD     | Deferred — needs new content design for Greek prefix drills                                            |
+| 10  | Nafnakerfid       | L2 challenges hardcoded + duplicates | FIX         | Yes — consolidated ELEMENT_ROOTS and PREFIXES into data/naming.ts                                      |
+| 11  | Molmassi          | L2 has no teaching phase             | REBUILD     | Yes — added intro explaining moles, Avogadro, three key relationships, worked H₂O example              |
+| 12  | Molmassi          | L3 problems hard-coded inline        | FIX         | Deferred to Iteration 2                                                                                |
+| 13  | Molmassi          | Unused CSS animations                | REMOVE      | Yes — removed 9 unused keyframes and 8 unused classes                                                  |
+| 14  | Molmassi          | Hydrate parsing fragile              | DEFER       | Deferred to Iteration 2                                                                                |
+| 15  | Stilla efnajöfnur | 3 identical level components         | REBUILD     | Deferred to Iteration 2 (code dedup)                                                                   |
+| 16  | Stilla efnajöfnur | ~100 lines unused CSS                | REMOVE      | Yes — removed ~120 lines dead CSS                                                                      |
+| 17  | Stilla efnajöfnur | No strategy instruction              | REBUILD     | Yes — added L1 teaching intro with conservation of mass, worked example, balancing strategy            |
+| 18  | Stilla efnajöfnur | Binary feedback                      | FIX         | Yes — added per-element diagnostic feedback using buildUnbalancedDiagnostic()                          |
+| 19  | Takmarkandi       | Never explains WHY                   | REBUILD     | Yes — added L1 teaching intro with principle, cooking analogy, math method                             |
+| 20  | Takmarkandi       | molar-masses.ts unused               | REMOVE      | Yes — deleted file and removed re-export                                                               |
+| 21  | Takmarkandi       | False menu promises                  | FIX         | Yes — updated L3 description to match actual content                                                   |
+| 22  | Takmarkandi       | Reaction animation 250+ lines        | REMOVE      | Yes — deleted ReactionAnimation.tsx and all references                                                 |
+| 23  | Lausnir           | L1→L3 unit disconnect                | REBUILD     | Yes — added bridging note explaining sameindir→mól→real units                                          |
+| 24  | Lausnir           | Temperature-solubility scope creep   | DEFER       | Deferred                                                                                               |
+| 25  | Lausnir           | L1 UI overload                       | FIX         | Yes — removed redundant "key concept reminder" box                                                     |
+| 26  | ALL               | No game explains WHY                 | REBUILD     | Partially — teaching intros added to 6 games addressing WHY                                            |
+| 27  | ALL               | Unused CSS across games              | REMOVE      | Yes — cleaned across all 7 games                                                                       |
 
 ### Verification (2026-04-15)
 
@@ -139,15 +139,15 @@
 
 ### Review Ratings
 
-| Game            | P1 Teach | P2 Why  | P3 One Concept | P4 Visuals | P5 Hints | P6 Technical | P7 Accessible |
-| --------------- | -------- | ------- | -------------- | ---------- | -------- | ------------ | ------------- |
-| Einingagreining | PASS     | PASS    | PASS           | PASS       | PASS     | FAIL         | PASS          |
-| Lotukerfid      | PASS     | PASS    | PASS           | PASS       | PASS     | PARTIAL      | PARTIAL       |
-| Nafnakerfid     | PASS     | PARTIAL | PASS           | PARTIAL    | PASS     | FAIL         | PASS          |
-| Molmassi        | PASS     | PASS    | PARTIAL        | PASS       | PASS     | FAIL         | PASS          |
-| Stilla efnajöfnur    | PASS     | PASS    | PASS           | PASS       | PARTIAL  | FAIL         | PASS          |
-| Takmarkandi     | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PARTIAL      | PASS          |
-| Lausnir         | PASS     | PASS    | PASS           | PASS       | PASS     | PARTIAL      | PASS          |
+| Game              | P1 Teach | P2 Why  | P3 One Concept | P4 Visuals | P5 Hints | P6 Technical | P7 Accessible |
+| ----------------- | -------- | ------- | -------------- | ---------- | -------- | ------------ | ------------- |
+| Einingagreining   | PASS     | PASS    | PASS           | PASS       | PASS     | FAIL         | PASS          |
+| Lotukerfid        | PASS     | PASS    | PASS           | PASS       | PASS     | PARTIAL      | PARTIAL       |
+| Nafnakerfid       | PASS     | PARTIAL | PASS           | PARTIAL    | PASS     | FAIL         | PASS          |
+| Molmassi          | PASS     | PASS    | PARTIAL        | PASS       | PASS     | FAIL         | PASS          |
+| Stilla efnajöfnur | PASS     | PASS    | PASS           | PASS       | PARTIAL  | FAIL         | PASS          |
+| Takmarkandi       | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PARTIAL      | PASS          |
+| Lausnir           | PASS     | PASS    | PASS           | PASS       | PASS     | PARTIAL      | PASS          |
 
 **Change from Iteration 1:** P1-P5 all significantly improved by iter 1 work (teaching intros, explanations). P6 remained the focus gap — addressed by this iteration.
 
@@ -172,53 +172,53 @@
 
 ### Triage
 
-| #   | Game            | Finding                                                                | Disposition | Effort |
-| --- | --------------- | ---------------------------------------------------------------------- | ----------- | ------ |
-| 1   | Einingagreining | Dead pendingFactor state + prediction modal (Level2.tsx)               | REMOVE      | S      |
-| 2   | Einingagreining | data/lessons.ts + utils/mastery.ts unused                              | REMOVE      | S      |
-| 3   | Einingagreining | CancellationChallenge local shuffle                                    | FIX         | S      |
-| 4   | Einingagreining | Manual localStorage                                                    | FIX         | S      |
-| 5   | Einingagreining | Non-null assertions in drop handlers                                   | FIX         | S      |
-| 6   | Lotukerfid      | 3× shuffle reimplementation                                            | FIX         | S      |
-| 7   | Lotukerfid      | Manual localStorage + `as keyof Progress` cast                         | FIX         | S      |
-| 8   | Nafnakerfid     | NameBuilder.tsx + empty data/index.ts + legacy types.ts                | REMOVE      | S      |
-| 9   | Nafnakerfid     | Shuffle in Level3 + compounds.ts                                       | FIX         | S      |
-| 10  | Nafnakerfid     | Unsafe `as RuleId` / `as DetailedFeedback` / `as [CompoundType,...][]` | FIX         | S      |
-| 11  | Molmassi        | 6 unreferenced modules (~500 LOC) + orphan tests                       | REMOVE      | M      |
-| 12  | Molmassi        | Missing animate-slide-in CSS + 5 unused CSS classes                    | FIX         | S      |
-| 13  | Molmassi        | 3× shuffle + manual localStorage                                       | FIX         | S      |
-| 14  | Stilla efnajöfnur    | Level1/2/3 consolidation into single `<Level config={...}/>`           | REBUILD     | L      |
-| 15  | Stilla efnajöfnur    | Manual localStorage + `as keyof Progress`                              | FIX         | S      |
-| 16  | Takmarkandi     | Unused utils (sounds, validation, calculatePoints) + storage.ts        | REMOVE      | S      |
-| 17  | Takmarkandi     | Manual localStorage + unused callback props + 3-arg onComplete         | FIX         | S      |
-| 18  | Lausnir         | BeakerVisualization.tsx + ParticleBeaker.tsx unused                    | REMOVE      | S      |
-| 19  | Lausnir         | Shuffle in Level3 + manual localStorage + unused callback props        | FIX         | S      |
+| #   | Game              | Finding                                                                | Disposition | Effort |
+| --- | ----------------- | ---------------------------------------------------------------------- | ----------- | ------ |
+| 1   | Einingagreining   | Dead pendingFactor state + prediction modal (Level2.tsx)               | REMOVE      | S      |
+| 2   | Einingagreining   | data/lessons.ts + utils/mastery.ts unused                              | REMOVE      | S      |
+| 3   | Einingagreining   | CancellationChallenge local shuffle                                    | FIX         | S      |
+| 4   | Einingagreining   | Manual localStorage                                                    | FIX         | S      |
+| 5   | Einingagreining   | Non-null assertions in drop handlers                                   | FIX         | S      |
+| 6   | Lotukerfid        | 3× shuffle reimplementation                                            | FIX         | S      |
+| 7   | Lotukerfid        | Manual localStorage + `as keyof Progress` cast                         | FIX         | S      |
+| 8   | Nafnakerfid       | NameBuilder.tsx + empty data/index.ts + legacy types.ts                | REMOVE      | S      |
+| 9   | Nafnakerfid       | Shuffle in Level3 + compounds.ts                                       | FIX         | S      |
+| 10  | Nafnakerfid       | Unsafe `as RuleId` / `as DetailedFeedback` / `as [CompoundType,...][]` | FIX         | S      |
+| 11  | Molmassi          | 6 unreferenced modules (~500 LOC) + orphan tests                       | REMOVE      | M      |
+| 12  | Molmassi          | Missing animate-slide-in CSS + 5 unused CSS classes                    | FIX         | S      |
+| 13  | Molmassi          | 3× shuffle + manual localStorage                                       | FIX         | S      |
+| 14  | Stilla efnajöfnur | Level1/2/3 consolidation into single `<Level config={...}/>`           | REBUILD     | L      |
+| 15  | Stilla efnajöfnur | Manual localStorage + `as keyof Progress`                              | FIX         | S      |
+| 16  | Takmarkandi       | Unused utils (sounds, validation, calculatePoints) + storage.ts        | REMOVE      | S      |
+| 17  | Takmarkandi       | Manual localStorage + unused callback props + 3-arg onComplete         | FIX         | S      |
+| 18  | Lausnir           | BeakerVisualization.tsx + ParticleBeaker.tsx unused                    | REMOVE      | S      |
+| 19  | Lausnir           | Shuffle in Level3 + manual localStorage + unused callback props        | FIX         | S      |
 
 **Disposition summary:** 5 REMOVE, 13 FIX, 1 REBUILD, 0 DEFER
 
 ### Changes Applied
 
-| #   | Game            | Finding                                                    | Disposition | Done                                                                                                                                                 |
-| --- | --------------- | ---------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Einingagreining | Dead prediction phase (Level2.tsx ~155 lines)              | REMOVE      | Yes                                                                                                                                                  |
-| 2   | Einingagreining | lessons.ts + mastery.ts unused                             | REMOVE      | Yes — files + orphan tests removed                                                                                                                   |
-| 3   | Einingagreining | Local shuffle in CancellationChallenge                     | FIX         | Yes — now uses `shuffleArray` from @shared/utils                                                                                                     |
-| 4   | Einingagreining | Manual localStorage                                        | FIX         | Yes — migrated to `useGameProgress` (storage key changed to `dimensional-analysis-progress`)                                                         |
-| 5   | Einingagreining | Non-null assertions in Level2/Level3                       | FIX         | Yes — replaced with optional chaining + null guards                                                                                                  |
-| 6   | Lotukerfid      | 3× shuffle in Level1/2/3                                   | FIX         | Yes — single import of `shuffleArray` per file                                                                                                       |
-| 7   | Lotukerfid      | Manual localStorage + `as` cast                            | FIX         | Yes — `useGameProgress` + typed `LEVEL_KEYS` lookup                                                                                                  |
-| 8   | Nafnakerfid     | NameBuilder.tsx (394 lines), types.ts, empty data/index.ts | REMOVE      | Yes                                                                                                                                                  |
-| 9   | Nafnakerfid     | Shuffle duplication in Level3 + compounds.ts               | FIX         | Yes — both use `shuffleArray`                                                                                                                        |
-| 10  | Nafnakerfid     | Unsafe `as` casts                                          | FIX         | Yes — tightened `QuizQuestion.ruleId` to `RuleId`; replaced cast with typed declaration; refactored Object.entries cast                              |
-| 11  | Molmassi        | 6 unreferenced modules + 2 test files                      | REMOVE      | Yes — deleted challengeGenerator, feedbackGenerator, validation, moleculeConverter, GameComplete, AtomVisuals + their tests; trimmed calculations.ts |
-| 12  | Molmassi        | Missing animate-slide-in + 5 unused CSS                    | FIX         | Yes — replaced with animate-fade-in-up; removed unused keyframes/classes                                                                             |
-| 13  | Molmassi        | 3× shuffle + manual localStorage                           | FIX         | Yes — all 3 levels use `shuffleArray`; App migrated to `useGameProgress`                                                                             |
-| 14  | Stilla efnajöfnur    | Level1/2/3 consolidation                                   | REBUILD     | Yes — new `Level.tsx` (295 lines) + `levelConfigs.tsx` (110 lines) replaces 849 lines across 3 files (52% reduction)                                 |
-| 15  | Stilla efnajöfnur    | Manual localStorage + unsafe casts                         | FIX         | Yes — `useGameProgress` + typed `LEVEL_KEYS`                                                                                                         |
-| 16  | Takmarkandi     | sounds.ts, validation.ts, calculatePoints, storage.ts      | REMOVE      | Yes                                                                                                                                                  |
-| 17  | Takmarkandi     | Manual localStorage + unused callbacks + 3-arg onComplete  | FIX         | Yes — migrated to `useGameProgress`; simplified onComplete to `(score) => void`; removed onCorrectAnswer/onIncorrectAnswer props                     |
-| 18  | Lausnir         | BeakerVisualization.tsx + ParticleBeaker.tsx               | REMOVE      | Yes                                                                                                                                                  |
-| 19  | Lausnir         | Shuffle + manual localStorage + unused callbacks           | FIX         | Yes — `shuffleArray` in Level3; `useGameProgress` in App; unused callback props removed; simplified onComplete signatures                            |
+| #   | Game              | Finding                                                    | Disposition | Done                                                                                                                                                 |
+| --- | ----------------- | ---------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Einingagreining   | Dead prediction phase (Level2.tsx ~155 lines)              | REMOVE      | Yes                                                                                                                                                  |
+| 2   | Einingagreining   | lessons.ts + mastery.ts unused                             | REMOVE      | Yes — files + orphan tests removed                                                                                                                   |
+| 3   | Einingagreining   | Local shuffle in CancellationChallenge                     | FIX         | Yes — now uses `shuffleArray` from @shared/utils                                                                                                     |
+| 4   | Einingagreining   | Manual localStorage                                        | FIX         | Yes — migrated to `useGameProgress` (storage key changed to `dimensional-analysis-progress`)                                                         |
+| 5   | Einingagreining   | Non-null assertions in Level2/Level3                       | FIX         | Yes — replaced with optional chaining + null guards                                                                                                  |
+| 6   | Lotukerfid        | 3× shuffle in Level1/2/3                                   | FIX         | Yes — single import of `shuffleArray` per file                                                                                                       |
+| 7   | Lotukerfid        | Manual localStorage + `as` cast                            | FIX         | Yes — `useGameProgress` + typed `LEVEL_KEYS` lookup                                                                                                  |
+| 8   | Nafnakerfid       | NameBuilder.tsx (394 lines), types.ts, empty data/index.ts | REMOVE      | Yes                                                                                                                                                  |
+| 9   | Nafnakerfid       | Shuffle duplication in Level3 + compounds.ts               | FIX         | Yes — both use `shuffleArray`                                                                                                                        |
+| 10  | Nafnakerfid       | Unsafe `as` casts                                          | FIX         | Yes — tightened `QuizQuestion.ruleId` to `RuleId`; replaced cast with typed declaration; refactored Object.entries cast                              |
+| 11  | Molmassi          | 6 unreferenced modules + 2 test files                      | REMOVE      | Yes — deleted challengeGenerator, feedbackGenerator, validation, moleculeConverter, GameComplete, AtomVisuals + their tests; trimmed calculations.ts |
+| 12  | Molmassi          | Missing animate-slide-in + 5 unused CSS                    | FIX         | Yes — replaced with animate-fade-in-up; removed unused keyframes/classes                                                                             |
+| 13  | Molmassi          | 3× shuffle + manual localStorage                           | FIX         | Yes — all 3 levels use `shuffleArray`; App migrated to `useGameProgress`                                                                             |
+| 14  | Stilla efnajöfnur | Level1/2/3 consolidation                                   | REBUILD     | Yes — new `Level.tsx` (295 lines) + `levelConfigs.tsx` (110 lines) replaces 849 lines across 3 files (52% reduction)                                 |
+| 15  | Stilla efnajöfnur | Manual localStorage + unsafe casts                         | FIX         | Yes — `useGameProgress` + typed `LEVEL_KEYS`                                                                                                         |
+| 16  | Takmarkandi       | sounds.ts, validation.ts, calculatePoints, storage.ts      | REMOVE      | Yes                                                                                                                                                  |
+| 17  | Takmarkandi       | Manual localStorage + unused callbacks + 3-arg onComplete  | FIX         | Yes — migrated to `useGameProgress`; simplified onComplete to `(score) => void`; removed onCorrectAnswer/onIncorrectAnswer props                     |
+| 18  | Lausnir           | BeakerVisualization.tsx + ParticleBeaker.tsx               | REMOVE      | Yes                                                                                                                                                  |
+| 19  | Lausnir           | Shuffle + manual localStorage + unused callbacks           | FIX         | Yes — `shuffleArray` in Level3; `useGameProgress` in App; unused callback props removed; simplified onComplete signatures                            |
 
 ### Deferred Items
 
@@ -245,15 +245,15 @@
 
 ### Review Ratings
 
-| Game            | P1 Teach | P2 Why  | P3 One Concept | P4 Visuals | P5 Hints | P6 Technical | P7 Accessible  |
-| --------------- | -------- | ------- | -------------- | ---------- | -------- | ------------ | -------------- |
-| Einingagreining | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PASS         | FAIL → PARTIAL |
-| Lotukerfid      | PASS     | PASS    | PASS           | PARTIAL    | FAIL     | PASS         | FAIL → PASS    |
-| Nafnakerfid     | PASS     | PARTIAL | PASS           | PARTIAL    | PASS     | PASS         | PARTIAL        |
-| Molmassi        | PASS     | PASS    | PARTIAL        | PASS       | PASS     | PASS         | PARTIAL → PASS |
-| Stilla efnajöfnur    | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PASS         | PARTIAL → PASS |
-| Takmarkandi     | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PASS         | PARTIAL → PASS |
-| Lausnir         | PASS     | PASS    | PASS           | PASS       | PASS     | PASS         | PARTIAL → PASS |
+| Game              | P1 Teach | P2 Why  | P3 One Concept | P4 Visuals | P5 Hints | P6 Technical | P7 Accessible  |
+| ----------------- | -------- | ------- | -------------- | ---------- | -------- | ------------ | -------------- |
+| Einingagreining   | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PASS         | FAIL → PARTIAL |
+| Lotukerfid        | PASS     | PASS    | PASS           | PARTIAL    | FAIL     | PASS         | FAIL → PASS    |
+| Nafnakerfid       | PASS     | PARTIAL | PASS           | PARTIAL    | PASS     | PASS         | PARTIAL        |
+| Molmassi          | PASS     | PASS    | PARTIAL        | PASS       | PASS     | PASS         | PARTIAL → PASS |
+| Stilla efnajöfnur | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PASS         | PARTIAL → PASS |
+| Takmarkandi       | PASS     | PASS    | PASS           | PASS       | PARTIAL  | PASS         | PARTIAL → PASS |
+| Lausnir           | PASS     | PASS    | PASS           | PASS       | PASS     | PASS         | PARTIAL → PASS |
 
 ### Key Findings (UX & Accessibility Focus)
 
@@ -278,39 +278,39 @@
 
 ### Triage
 
-| #   | Game            | Finding                                                                          | Disposition | Effort |
-| --- | --------------- | -------------------------------------------------------------------------------- | ----------- | ------ |
-| 1   | Einingagreining | EquivalenceChallenge buttons: no focus ring, <44px, no aria-label                | FIX         | S      |
-| 2   | Lotukerfid      | PeriodicTable: no keyboard nav, no category label, cells <44px, no aria-label    | REBUILD     | M      |
-| 3   | Lotukerfid      | Legend lacks category abbreviation so user can map cell→category                 | FIX         | S      |
-| 4   | Molmassi        | PeriodicTable modal: no Escape, no focus trap, no `role="dialog"`                | FIX         | S      |
-| 5   | Molmassi        | Close button initial focus                                                       | FIX         | S      |
-| 6   | Stilla efnajöfnur    | CoefficientControl buttons 36px; no arrow-key support; no per-formula aria-label | FIX         | S      |
-| 7   | Stilla efnajöfnur    | AtomCounter: color-only status; no aria-label describing balanced/unbalanced     | FIX         | S      |
-| 8   | Takmarkandi     | Level 3 no step retry on wrong answer                                            | FIX         | S      |
-| 9   | Lausnir         | Volume slider missing aria-label/aria-valuetext                                  | FIX         | S      |
-| 10  | Lausnir         | Beaker concentration color-only (no numeric overlay)                             | FIX         | S      |
-| 11  | Nafnakerfid     | Level 3 name-part button touch targets                                           | DEFER       | S      |
-| 12  | Nafnakerfid     | Character-level typo feedback                                                    | DEFER       | M      |
-| 13  | Molmassi        | Per-element diagnostic feedback                                                  | DEFER       | M      |
-| 14  | ALL             | Escape-to-close on teaching intros                                               | DEFER       | S      |
+| #   | Game              | Finding                                                                          | Disposition | Effort |
+| --- | ----------------- | -------------------------------------------------------------------------------- | ----------- | ------ |
+| 1   | Einingagreining   | EquivalenceChallenge buttons: no focus ring, <44px, no aria-label                | FIX         | S      |
+| 2   | Lotukerfid        | PeriodicTable: no keyboard nav, no category label, cells <44px, no aria-label    | REBUILD     | M      |
+| 3   | Lotukerfid        | Legend lacks category abbreviation so user can map cell→category                 | FIX         | S      |
+| 4   | Molmassi          | PeriodicTable modal: no Escape, no focus trap, no `role="dialog"`                | FIX         | S      |
+| 5   | Molmassi          | Close button initial focus                                                       | FIX         | S      |
+| 6   | Stilla efnajöfnur | CoefficientControl buttons 36px; no arrow-key support; no per-formula aria-label | FIX         | S      |
+| 7   | Stilla efnajöfnur | AtomCounter: color-only status; no aria-label describing balanced/unbalanced     | FIX         | S      |
+| 8   | Takmarkandi       | Level 3 no step retry on wrong answer                                            | FIX         | S      |
+| 9   | Lausnir           | Volume slider missing aria-label/aria-valuetext                                  | FIX         | S      |
+| 10  | Lausnir           | Beaker concentration color-only (no numeric overlay)                             | FIX         | S      |
+| 11  | Nafnakerfid       | Level 3 name-part button touch targets                                           | DEFER       | S      |
+| 12  | Nafnakerfid       | Character-level typo feedback                                                    | DEFER       | M      |
+| 13  | Molmassi          | Per-element diagnostic feedback                                                  | DEFER       | M      |
+| 14  | ALL               | Escape-to-close on teaching intros                                               | DEFER       | S      |
 
 **Disposition summary:** 9 FIX, 1 REBUILD, 4 DEFER
 
 ### Changes Applied
 
-| #   | Game            | Finding                                   | Disposition | Done                                                                                                                                                          |
-| --- | --------------- | ----------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Einingagreining | EquivalenceChallenge buttons a11y + 44px  | FIX         | Yes — refactored map; added `min-h-[44px] min-w-[44px]` + `focus-visible:ring-2` + `aria-label`                                                               |
-| 2   | Lotukerfid      | PeriodicTable keyboard nav + a11y rebuild | REBUILD     | Yes — added roving `tabIndex`, arrow-key navigation (skipping gaps), `aria-label` per cell, category abbreviation badge, `focus-visible:ring-3`, 44px minimum |
-| 3   | Lotukerfid      | Category legend shows abbreviation        | FIX         | Yes — legend labels now include `Al — Alkalímálmar`, etc.                                                                                                     |
-| 4   | Molmassi        | PeriodicTable modal dialog semantics      | FIX         | Yes — `role="dialog"` + `aria-modal` + `aria-labelledby` + backdrop click + Escape handler                                                                    |
-| 5   | Molmassi        | Close button auto-focus                   | FIX         | Yes — `closeButtonRef` auto-focuses on open; widened button to 44px                                                                                           |
-| 6   | Stilla efnajöfnur    | CoefficientControl 44px + arrow keys      | FIX         | Yes — buttons `w-11 h-11`, display has `role="spinbutton"` with ArrowUp/Down/+/- handlers + `aria-valuenow/min/max`; per-formula `aria-label`                 |
-| 7   | Stilla efnajöfnur    | AtomCounter a11y                          | FIX         | Yes — row `aria-label` describes balanced/unbalanced with counts; visible "jafnað/ójafnað" text alongside ✓/✗ glyph                                           |
-| 8   | Takmarkandi     | Level 3 step retry                        | FIX         | Yes — new `retryStep` handler + "Reyna aftur" button shown alongside "Næsta skref" on wrong answers                                                           |
-| 9   | Lausnir         | Slider aria-label/aria-valuetext          | FIX         | Yes — Level 1 volume slider has descriptive Icelandic labels                                                                                                  |
-| 10  | Lausnir         | Beaker numeric concentration overlay      | FIX         | Yes — SVG `<text>` shows `{conc} M` with white stroke halo when fill is sufficient                                                                            |
+| #   | Game              | Finding                                   | Disposition | Done                                                                                                                                                          |
+| --- | ----------------- | ----------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Einingagreining   | EquivalenceChallenge buttons a11y + 44px  | FIX         | Yes — refactored map; added `min-h-[44px] min-w-[44px]` + `focus-visible:ring-2` + `aria-label`                                                               |
+| 2   | Lotukerfid        | PeriodicTable keyboard nav + a11y rebuild | REBUILD     | Yes — added roving `tabIndex`, arrow-key navigation (skipping gaps), `aria-label` per cell, category abbreviation badge, `focus-visible:ring-3`, 44px minimum |
+| 3   | Lotukerfid        | Category legend shows abbreviation        | FIX         | Yes — legend labels now include `Al — Alkalímálmar`, etc.                                                                                                     |
+| 4   | Molmassi          | PeriodicTable modal dialog semantics      | FIX         | Yes — `role="dialog"` + `aria-modal` + `aria-labelledby` + backdrop click + Escape handler                                                                    |
+| 5   | Molmassi          | Close button auto-focus                   | FIX         | Yes — `closeButtonRef` auto-focuses on open; widened button to 44px                                                                                           |
+| 6   | Stilla efnajöfnur | CoefficientControl 44px + arrow keys      | FIX         | Yes — buttons `w-11 h-11`, display has `role="spinbutton"` with ArrowUp/Down/+/- handlers + `aria-valuenow/min/max`; per-formula `aria-label`                 |
+| 7   | Stilla efnajöfnur | AtomCounter a11y                          | FIX         | Yes — row `aria-label` describes balanced/unbalanced with counts; visible "jafnað/ójafnað" text alongside ✓/✗ glyph                                           |
+| 8   | Takmarkandi       | Level 3 step retry                        | FIX         | Yes — new `retryStep` handler + "Reyna aftur" button shown alongside "Næsta skref" on wrong answers                                                           |
+| 9   | Lausnir           | Slider aria-label/aria-valuetext          | FIX         | Yes — Level 1 volume slider has descriptive Icelandic labels                                                                                                  |
+| 10  | Lausnir           | Beaker numeric concentration overlay      | FIX         | Yes — SVG `<text>` shows `{conc} M` with white stroke halo when fill is sufficient                                                                            |
 
 ### Deferred Items
 

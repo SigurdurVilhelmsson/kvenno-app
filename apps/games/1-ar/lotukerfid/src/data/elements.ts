@@ -57,7 +57,7 @@ export const CATEGORY_COLORS: Record<
 
 // Category labels in Icelandic. Transition metals and nonmetals take the
 // glossary's words, `hliðarmálmur` and `málmleysingi` — the textbook uses no
-// other — so a category label and the classification Stig 2 grades against
+// other — so a category label and the classification part 3 grades against
 // are one word, not two.
 export const CATEGORY_LABELS: Record<ElementCategory, string> = {
   'alkali-metal': 'Alkalímálmur',

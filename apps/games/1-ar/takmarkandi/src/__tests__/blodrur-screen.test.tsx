@@ -171,7 +171,7 @@ describe('the predictions', () => {
 });
 
 describe('the section', () => {
-  it('is the menu’s first card, counts nothing and ends Lokið with Stig 1 next', () => {
+  it('is the menu’s first card, counts nothing and ends Lokið with part 1 next', () => {
     render(<App />);
     expect(document.querySelector('[data-level-card]')).toBe(card());
     expect(within(card()).getByText('Kanna')).toBeTruthy();

@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { COMPOUNDS, type Compound } from '../data/compounds';
 import { POLYATOMIC_IONS } from '../data/naming';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Decision 38 (a). Level 3 printed `compound.info` under the formula before the
@@ -79,7 +79,7 @@ function play(formula: string) {
   return { view, before, first, after: container.textContent ?? '' };
 }
 
-describe('Stig 3 on screen', () => {
+describe('Part 3 on screen', () => {
   it('shows the charge behind Járn(III)nítrat only once the answer is out', () => {
     const { before, first, after } = play('Fe(NO₃)₃');
     expect(before).not.toContain('Fe³⁺');
@@ -100,7 +100,7 @@ describe('Stig 3 on screen', () => {
     expect(play('Fe₃O₄').before).toContain('blanda Fe²⁺ og Fe³⁺');
   });
 
-  it('teaches, in the rules panel, the four ions Stig 1–2 do not', () => {
+  it('teaches, in the rules panel, the four ions parts 1 and 2 do not', () => {
     pool.current = [byFormula('NH₄Cl')];
     const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     fireEvent.click(within(container).getByRole('button', { name: /Nafnareglur/ }));

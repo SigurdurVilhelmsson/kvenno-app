@@ -8,7 +8,7 @@ import type { Reaction } from '../types';
  * **This is the second half of the book's own module.** `ch04/m68714` runs
  * limiting reactant and percent yield as one continuous calculation in grams:
  * find which reactant runs out, use it to get the theoretical yield, compare
- * that with what was actually collected. Stig 1 and 2 teach the first step as
+ * that with what was actually collected. Parts 1 and 2 teach the first step as
  * a picture of molecules; this is the same step as a chemist does it.
  *
  * **Nothing is stored.** A problem gives two masses and an actual yield; the
@@ -71,7 +71,7 @@ export function solveMassYield(
   const molesR1 = gramsR1 / molarMassOf(reaction.reactant1.formula);
   const molesR2 = gramsR2 / molarMassOf(reaction.reactant2.formula);
 
-  // "How many times can the equation run?" — the same quotient Stig 2 draws
+  // "How many times can the equation run?" — the same quotient part 2 draws
   // with molecules, with moles in place of a count.
   const extentR1 = molesR1 / reaction.reactant1.coeff;
   const extentR2 = molesR2 / reaction.reactant2.coeff;

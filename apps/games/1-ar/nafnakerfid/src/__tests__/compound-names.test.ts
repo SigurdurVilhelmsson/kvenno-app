@@ -168,8 +168,8 @@ describe('Level 3 excludes compounds by declaration, not by their name', () => {
  * The duplication is deliberate (the examples carry per-level teaching text),
  * so this checks agreement rather than removing it. A formula that only the
  * level knows about is fine; a formula both know about must be spelled the
- * same way in both. The levels' examples live in `data/rules.ts` (Stig 1) and
- * `data/challenges.ts` (Stig 2) since 2026-12-22.
+ * same way in both. The levels' examples live in `data/rules.ts` (part 1) and
+ * `data/challenges.ts` (part 2) since 2026-12-22.
  */
 describe('the hardcoded worked examples agree with compounds.ts', () => {
   const canonical = new Map(COMPOUNDS.map((c) => [c.formula, c.name]));

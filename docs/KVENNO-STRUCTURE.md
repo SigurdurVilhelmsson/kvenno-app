@@ -733,7 +733,7 @@ page is two sections (`apps/landing/src/pages/Home.tsx`):
 ┌──────────────────────────────────────────────┐
 │ Hvað ætlar þú að æfa?                        │
 │                                              │
-│ Efnafræði                       Öll viðfangsefni │
+│ Efnafræði                  Öll viðfangsefni  │
 │ ┌────────────┐ ┌────────────┐ ┌────────────┐ │
 │ │  drawing   │ │  drawing   │ │  drawing   │ │
 │ └────────────┘ └────────────┘ └────────────┘ │

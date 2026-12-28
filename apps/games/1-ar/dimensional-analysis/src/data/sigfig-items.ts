@@ -1,5 +1,5 @@
 /**
- * Stig 0 — Markverðir stafir. The teaching items and the graded ones.
+ * Markverðir stafir. The teaching items and the graded ones.
  *
  * Ordered teach-before-test, the April 2026 structure: the rules are shown
  * worked before anything is asked, then counting, then writing to a precision,

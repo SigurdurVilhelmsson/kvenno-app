@@ -7,8 +7,8 @@ import { ELEMENTS } from '../data/elements';
 
 /**
  * A mole of an ionic compound is a mole of formula units, not of molecules —
- * the textbook's mole section says `sameindir eða formúlueiningar`. Stig 3
- * already said `formúlueiningar` for NaCl and NaOH, while Stig 2 asked how many
+ * the textbook's mole section says `sameindir eða formúlueiningar`. Part 3
+ * already said `formúlueiningar` for NaCl and NaOH, while part 2 asked how many
  * `sameindir` there are in a mole of table salt and told the student that each
  * `sameind` of CaCO₃ holds three oxygen atoms.
  *
@@ -40,7 +40,7 @@ describe('which compounds are ionic', () => {
   });
 });
 
-describe('Stig 2 counts formula units of a salt', () => {
+describe('Part 2 counts formula units of a salt', () => {
   it.each(COMPOUNDS.filter((c) => c.ionic).map((c) => [c.formula, c] as const))(
     '%s',
     (formula, compound) => {
@@ -62,7 +62,7 @@ describe('Stig 2 counts formula units of a salt', () => {
   });
 });
 
-describe('Stig 3 agrees', () => {
+describe('Part 3 agrees', () => {
   it('names formula units for every salt it asks about', () => {
     for (const d of DESCRIPTORS) {
       if (d.type === 'mass-to-moles-of-atom') continue;

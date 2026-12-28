@@ -110,7 +110,7 @@ describe('reading a formula as it is written', () => {
   });
 });
 
-describe('Stig 1: what a wrong molar mass is told', () => {
+describe('Part 1: what a wrong molar mass is told', () => {
   it('names the crystal water left out, or counted once', () => {
     for (const compound of COMPOUNDS.filter((c) => c.formula.includes('·'))) {
       const none = readFormula(compound.formula, { ...FULL_READING, water: 'none' });
@@ -211,7 +211,7 @@ describe('Stig 1: what a wrong molar mass is told', () => {
   );
 });
 
-describe('Stig 2: what a wrong conversion is told', () => {
+describe('Part 2: what a wrong conversion is told', () => {
   const problemsOf = (type: ConvType) => COMPOUNDS.map((c) => generateProblem(c, type));
 
   it.each(ALL_TYPES)(
@@ -286,7 +286,7 @@ describe('Stig 2: what a wrong conversion is told', () => {
   });
 });
 
-describe('Stig 3: what a wrong multi-step answer is told', () => {
+describe('Part 3: what a wrong multi-step answer is told', () => {
   const problems = DESCRIPTORS.map(buildProblem);
 
   it('gives every problem slips, each told to the number it makes', () => {

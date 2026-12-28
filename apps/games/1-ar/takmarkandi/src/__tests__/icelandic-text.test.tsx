@@ -8,7 +8,7 @@ import App from '../App';
 
 /**
  * Icelandic this game shipped wrong after the September sweep, found in the
- * 2026-09 mobile pass, plus the menu text that had stopped describing Stig 3.
+ * 2026-09 mobile pass, plus the menu text that had stopped describing part 3.
  *
  * Each pattern is written so that it does not itself spell the wrong form —
  * character classes instead — because the platform's text guards scan test
@@ -43,7 +43,7 @@ const WRONG: { pattern: RegExp; why: string }[] = [
   },
   { pattern: /Heildar[ ]stig/, why: 'a compound: "Heildarstig"' },
   { pattern: /Takmarkandi [H]varfefni/, why: 'Icelandic takes no mid-title capital (hub card)' },
-  { pattern: /kepptu við tímann/, why: 'no timers (CLAUDE.md), and Stig 3 has none' },
+  { pattern: /kepptu við tímann/, why: 'no timers (CLAUDE.md), and part 3 has none' },
 ];
 
 describe('the game source does not carry Icelandic it shipped wrong', () => {
@@ -83,7 +83,7 @@ describe('the menu', () => {
     expect(container.querySelector('header h1')?.textContent).toBe(hubTitle());
   });
 
-  it('describes what Stig 3 asks for', () => {
+  it('describes what part 3 asks for', () => {
     const { container } = render(<App />);
     const card = container.querySelector('[data-level-card="3"]')!;
     expect(card.textContent).toMatch(/í grömmum/);
@@ -91,7 +91,7 @@ describe('the menu', () => {
     expect(card.textContent).toMatch(/hve stór hluti af því fékkst/);
     // The words for these come on the level's own first page, which says what they mean.
     expect(card.textContent).not.toMatch(/heimtur/);
-    // Stig 3 never asks for the reactant in excess; its worked calculation only shows it.
+    // Part 3 never asks for the reactant in excess; its worked calculation only shows it.
     expect(card.textContent).not.toMatch(/afgang/);
   });
 });

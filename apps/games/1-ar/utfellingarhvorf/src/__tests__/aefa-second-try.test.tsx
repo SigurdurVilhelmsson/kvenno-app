@@ -1,19 +1,19 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { AefaScreen, SECOND_TRY_NOT_COUNTED } from '../components/AefaScreen';
 import { SOLUBILITY_RULES, optionText } from '../data/ions';
 import { DRILL_ITEMS } from '../data/problems';
 import { decidingRules } from '../engine/precipitation';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
 /**
- * Æfa on the one practice loop (`docs/game-ux-standard.md`, 2026-12-22).
+ * Part 2 on the one practice loop (`docs/game-ux-standard.md`, 2026-12-22).
  *
  * Until then a compound was answered once: `Athuga` printed the answer, right
- * or wrong, and the run ended on "Ljúka Æfa" with no count. Now a wrong first
+ * or wrong, and the run ended on "Ljúka part 2" with no count. Now a wrong first
  * try is told which of the two answers to look at again and is not given the
  * answer, `Reyna aftur` clears only what was wrong, a right second try counts,
  * a second wrong try prints the answer, and the run ends in `N af M rétt`.
@@ -286,7 +286,7 @@ describe('the run', () => {
       expect(container.textContent).not.toMatch(/\d+ af \d+ rétt/);
       right(container);
     }
-    expect(ui.getByRole('heading', { name: 'Æfa' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: '2. Auðleyst eða torleyst?' })).toBeTruthy();
     expect(ui.getByRole('button', { name: 'Til baka í valmynd' })).toBeTruthy();
 
     fireEvent.click(ui.getByRole('button', { name: 'Æfa aftur' }));

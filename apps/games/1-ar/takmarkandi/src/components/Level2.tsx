@@ -39,7 +39,7 @@ interface Question {
 }
 
 const TOTAL = 8;
-/** The reactions Stig 2 deals from: one product, so one count to ask for. */
+/** The reactions part 2 deals from: one product, so one count to ask for. */
 export const LEVEL2_REACTIONS = REACTIONS.filter(
   (r) => (r.difficulty === 'easy' || r.difficulty === 'medium') && r.products.length === 1
 );
@@ -67,7 +67,7 @@ export const NOT_A_COUNT = 'Svarið er heil tala, stærri en núll.';
 const FIELD_ID = 'takmarkandi-l2-answer';
 
 /**
- * Stig 2: eight counts, by turns how many times the reaction can run and how
+ * Part 2: eight counts, by turns how many times the reaction can run and how
  * many particles of the product form (`docs/game-ux-standard.md`, the practice
  * loop).
  *

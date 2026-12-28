@@ -12,7 +12,7 @@ import { clockPastNextGuard } from './next-guard-clock';
  * The problem in ppm or ppb is Ítarefni (Siggi, 2026-12-24, part D of the
  * leftover round): the course need not reach it, so it carries the mark and
  * comes last, and "each level counts its taught items only … The Ítarefni items
- * follow, marked, and a student may stop before them." (2026-12-23). So Stig 3
+ * follow, marked, and a student may stop before them." (2026-12-23). So part 3
  * ends `N af 10 rétt`, and its result offers the eleventh problem, uncounted.
  *
  * The level is the real component, played through its buttons.
@@ -100,7 +100,7 @@ function open() {
   };
 }
 
-describe('Stig 3 counts ten problems', () => {
+describe('Part 3 counts ten problems', () => {
   it('numbers them out of ten, none in ppm or ppb and none marked', () => {
     // The set is drawn at random, so several are played.
     for (let round = 0; round < 6; round++) {

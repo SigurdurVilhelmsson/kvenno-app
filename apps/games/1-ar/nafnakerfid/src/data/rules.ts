@@ -1,5 +1,5 @@
 /**
- * Stig 1's teaching and questions: the four naming rules with their worked
+ * Part 1's teaching and questions: the four naming rules with their worked
  * examples, eight elements to sort into metals and non-metals, and ten
  * questions on the rules.
  */

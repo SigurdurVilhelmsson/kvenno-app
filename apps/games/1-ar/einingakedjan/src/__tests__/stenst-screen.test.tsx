@@ -60,7 +60,7 @@ describe('before the items', () => {
     expect(page()).toContain(plain(TEACH.exampleText));
   });
 
-  it('stands after Beita and before the set with solutions', () => {
+  it('stands after part 3 and before the set with solutions', () => {
     render(<App />);
     const cards = [...document.querySelectorAll('[data-phase-card]')].map((one) =>
       one.getAttribute('data-phase-card')

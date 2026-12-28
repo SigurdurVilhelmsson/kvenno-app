@@ -42,7 +42,7 @@ import { TableFrame } from './TableFrame';
 import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
-const TITLE = 'Stig 3: Atómbygging';
+const TITLE = '1. Atómbygging';
 
 interface Level3Props {
   onBack: () => void;
@@ -530,7 +530,7 @@ export function Level3({ onBack, onComplete }: Level3Props) {
     />
   ) : (
     // The table prints the very average an average-mass question asks for, so
-    // its masses wait for the answer, as Stig 2 hides them.
+    // its masses wait for the answer, as part 3 hides them.
     <PeriodicTable
       answerElement={known ? question.element.symbol : null}
       interactive={false}

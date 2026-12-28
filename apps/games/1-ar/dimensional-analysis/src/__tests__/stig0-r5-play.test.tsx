@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 0's rounding step, played through the real screen to its last item.
+ * Markverðir stafir's rounding step, played through the real screen to its last item.
  *
  * r5 asks for 60,221 to two significant figures, whose printed answer is
  * `6,0 × 10¹`. The shipped grader read that printed answer back with
@@ -17,9 +17,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level0SigFigs } from '../components/Level0SigFigs';
 import { COUNT_ITEMS, ROUND_ITEMS } from '../data/sigfig-items';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -63,7 +63,7 @@ function playToR5() {
   return view;
 }
 
-describe('Stig 0, r5 — sixty to two significant figures', () => {
+describe('Markverðir stafir, r5 — sixty to two significant figures', () => {
   it('does not accept the digits without their power of ten', () => {
     const view = playToR5();
     answer(view, '6,0');
@@ -144,7 +144,7 @@ describe('Stig 0, r5 — sixty to two significant figures', () => {
   });
 });
 
-describe('Stig 0 rounding step — entering a power of ten', () => {
+describe('Markverðir stafir rounding step — entering a power of ten', () => {
   it('reaches a negative power with the sign button, which an iPhone keypad needs', () => {
     const view = playToRounding();
     answer(view, ROUND_ITEMS[0].answer); // r1
@@ -172,7 +172,7 @@ describe('Stig 0 rounding step — entering a power of ten', () => {
   });
 });
 
-describe('Stig 0 rounding step — the empty field gives nothing away', () => {
+describe('Markverðir stafir rounding step — the empty field gives nothing away', () => {
   it('shows no item answer as a placeholder, on any item', () => {
     // r3 asks for 2,5 to three figures; the shipped placeholder `t.d. 2,50` was
     // its answer, shown on the empty field before the student typed anything.

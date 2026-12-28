@@ -255,7 +255,7 @@ function follows(a: Node, b: Node) {
   expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 }
 
-describe('Stig 1', () => {
+describe('2. Þekkja frumefni', () => {
   function toPlay() {
     const view = render(<Level1 onBack={vi.fn()} onComplete={vi.fn()} />);
     fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
@@ -286,7 +286,7 @@ describe('Stig 1', () => {
     toPlay();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: Þekkja frumefni');
+    expect(focused()?.textContent).toBe('2. Þekkja frumefni');
   });
 
   it.each(['phone', 'tablet', 'laptop'] as const)(
@@ -439,7 +439,7 @@ describe('Stig 1', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][1]).toBe(10);
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 1: Þekkja frumefni');
+    expect(focused()?.textContent).toBe('2. Þekkja frumefni');
     expect(view.container.querySelector('[data-result]')?.textContent).toMatch(/^\d+ af 10 rétt$/);
   });
 
@@ -538,7 +538,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('3. Flokkar og lotubundnir eiginleikar', () => {
   function toPlay() {
     const view = render(<Level2 onBack={vi.fn()} onComplete={vi.fn()} />);
     fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
@@ -597,7 +597,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('1. Atómbygging', () => {
   function toPlay() {
     const view = render(<Level3 onBack={vi.fn()} onComplete={vi.fn()} />);
     fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
@@ -631,7 +631,7 @@ describe('Stig 3', () => {
     }
     expect(typed).toBe(10);
     expect(table).toBe(2);
-    expect(focused()?.textContent).toBe('Stig 3: Atómbygging');
+    expect(focused()?.textContent).toBe('1. Atómbygging');
   });
 
   it('in one column keeps the field and Athuga above the table on a typed question', () => {
@@ -692,14 +692,23 @@ describe('the menu', () => {
   it('opens a level at its top, and on return focuses the first level not yet done', () => {
     localStorage.setItem(
       'lotukerfidProgress',
-      JSON.stringify({ level1Completed: true, level2Completed: false, level3Completed: false })
+      JSON.stringify({ level1Completed: true, level2Completed: false, level3Completed: true })
     );
     const view = render(<App />);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3: Atómbygging/ }));
+    fireEvent.click(view.getByRole('button', { name: /1\. Atómbygging/ }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Stig 3: Atómbygging');
+    expect(focused()?.textContent).toBe('1. Atómbygging');
     fireEvent.click(view.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');
+  });
+
+  it('goes to the parts in the order they are taught, not in the order of the code', () => {
+    // The screen of part 1, Atómbygging, is `level3` in the code and in saved progress.
+    localStorage.setItem('lotukerfidProgress', JSON.stringify({ atomCompleted: true }));
+    const view = render(<App />);
+    fireEvent.click(view.getByRole('button', { name: /2\. Þekkja frumefni/ }));
+    fireEvent.click(view.getByRole('button', { name: /Til baka/ }));
+    expect(focused()?.getAttribute('data-level-card')).toBe('3');
   });
 
   it('opens a level at its top on a laptop too', () => {
@@ -707,18 +716,18 @@ describe('the menu', () => {
     // card would otherwise start with its bar above the window.
     layout = 'laptop';
     const view = render(<App />);
-    fireEvent.click(view.getByRole('button', { name: /Stig 3: Atómbygging/ }));
+    fireEvent.click(view.getByRole('button', { name: /1\. Atómbygging/ }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
   });
 
-  it('focuses the first level once all are done', () => {
+  it('focuses part 1 once all are done', () => {
     localStorage.setItem(
       'lotukerfidProgress',
       JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: true })
     );
     const view = render(<App />);
-    fireEvent.click(view.getByRole('button', { name: /Stig 2: Flokkar/ }));
+    fireEvent.click(view.getByRole('button', { name: /3\. Flokkar/ }));
     fireEvent.click(view.getByRole('button', { name: /Til baka/ }));
-    expect(focused()?.getAttribute('data-level-card')).toBe('1');
+    expect(focused()?.getAttribute('data-level-card')).toBe('3');
   });
 });

@@ -2,14 +2,14 @@
  * Significant figures — `markverðir stafir`.
  *
  * **Why this file exists.** Siggi's ruling, 2026-09-19: significant figures get
- * a Stig 0 inside Einingagreining rather than a game of their own. The gap it
+ * a section inside Einingagreining rather than a game of their own. The gap it
  * closes is specific and was recorded in the roadmap: **this game already
  * checks significant figures without ever teaching them.** `Level3.tsx:167-169`
  * counts them on every `synthesis` problem and shows a red or green panel for
  * it, and `challenges.ts` asks for "3 markverðum stöfum" in the problem text —
  * so a student meets the rule first as a mark against them.
  *
- * (That check is feedback-only: an item of Stig 3 is right or wrong by its value,
+ * (That check is feedback-only: an item of part 3 is right or wrong by its value,
  * and the figure count is a note under the verdict. **Levels 1 and 2 do not
  * mention significant figures at all** — the roadmap flagged this as unmeasured,
  * and a grep of the whole game settles it: every occurrence is in `Level3.tsx`
@@ -143,7 +143,7 @@ function toScientific(exponential: string): string {
  *    `60` claims *one* figure, because a whole number's trailing zero is
  *    ambiguous and assumed not to count. The same holds for 1200 to three. The
  *    book settles the ambiguity with standard form, so the answer is
- *    `6,0 × 10¹` or `1,20 × 10³`, and Stig 0 says so. (`60,` does not help:
+ *    `6,0 × 10¹` or `1,20 × 10³`, and Markverðir stafir says so. (`60,` does not help:
  *    since decision 32 (b) a trailing comma changes nothing.)
  *
  * So the result is verified before it is returned, and falls back to scientific
@@ -214,8 +214,8 @@ const WRITTEN_POWER = /^([+-]?\d+)?$/;
  *
  * **Strict, and that is the point.** `parseStudentNumber` is `parseFloat`
  * underneath and stops at the first character it cannot read, so `6,0 × 10¹`
- * in one field reads as 6 — a tenth of the number. Stig 0 read its own printed
- * answer that way and so marked `6,0` correct for sixty; Stig 3 read a
+ * in one field reads as 6 — a tenth of the number. Markverðir stafir read its own printed
+ * answer that way and so marked `6,0` correct for sixty; part 3 read a
  * student's `1,08 × 10⁹` as 1,08 and marked it wrong. Anything the fields
  * cannot hold as written comes back `null`, so the caller can ask again instead
  * of grading a fragment.

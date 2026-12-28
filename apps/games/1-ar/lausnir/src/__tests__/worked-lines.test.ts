@@ -1,7 +1,7 @@
 /**
  * Every worked line follows from the numbers printed in it, and from the line before.
  *
- * A student goes over a worked line with a calculator. Stig 3 once read `M = 0,014 mól ÷ 0,053 L`
+ * A student goes over a worked line with a calculator. Part 3 once read `M = 0,014 mól ÷ 0,053 L`
  * and then `0,255 M`, where 0,014 ÷ 0,053 is 0,264, which grades wrong. So the left side of each
  * line is worked out again here from the text alone and must round to what the line prints
  * (clarity review, 2026-12-26).

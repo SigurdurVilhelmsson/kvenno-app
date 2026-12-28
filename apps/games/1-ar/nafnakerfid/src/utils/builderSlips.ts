@@ -2,7 +2,7 @@ import { type Compound } from '../data/compounds';
 import { segmentName, type Morpheme, type MorphemeKind } from '../data/naming';
 
 /**
- * What a wrong name built in Stig 3 is told at the first `Athuga`: the first
+ * What a wrong name built in part 3 is told at the first `Athuga`: the first
  * thing wrong with it, read from the parts chosen against the parts the name
  * is written from. It never prints the name, the Roman numeral, the ion or the
  * prefix that is right, so a second try is still the student's own

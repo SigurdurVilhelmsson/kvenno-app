@@ -2,6 +2,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import App from '../App';
+import { Level1 } from '../components/Level1';
+import { Level2 } from '../components/Level2';
+import { Level3 } from '../components/Level3';
 import {
   TITLES,
   button,
@@ -20,28 +24,24 @@ import {
   write,
   written,
 } from './play';
-import App from '../App';
-import { Level1 } from '../components/Level1';
-import { Level2 } from '../components/Level2';
-import { Level3 } from '../components/Level3';
 
 /**
  * No running score while a student practises — mobile-pass decision 1 (b),
- * applied to this game. Stig 2 paid 10 points an answer and showed them in its
- * header twice over, then ended on `Þú fékkst {n} af 100 stigum`; Stig 3 kept
+ * applied to this game. Part 2 paid 10 points an answer and showed them in its
+ * header twice over, then ended on `Þú fékkst {n} af 100 stigum`; part 3 kept
  * `{n} rétt` in its header and ended on a fraction and a percentage. Each
  * level ends on the shared result screen with how many the student got right,
  * `N af M rétt`, and the menu shows that per level.
  *
  * The count is reported as the result screen opens, at any count
- * (`docs/game-ux-standard.md`). Stig 2 used to need six of ten before its
- * `Ljúka stigi` appeared, and Stig 3 reported from a `Ljúka stigi` of its own
+ * (`docs/game-ux-standard.md`). Part 2 used to need six of ten before its
+ * `Ljúka stigi` appeared, and part 3 reported from a `Ljúka stigi` of its own
  * (mobile-pass decision 42 (c)); neither button exists now.
  */
 
 setup();
 
-describe('Stig 1 counts right answers', () => {
+describe('Part 1 counts right answers', () => {
   it('shows no tally while playing and ends with "N af 10 rétt"', () => {
     const onComplete = vi.fn();
     render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={onComplete} />);
@@ -61,7 +61,7 @@ describe('Stig 1 counts right answers', () => {
   });
 });
 
-describe('Stig 2 counts right answers', () => {
+describe('Part 2 counts right answers', () => {
   let reset: () => void;
   beforeEach(() => {
     reset = seedRandom();
@@ -101,7 +101,7 @@ describe('Stig 2 counts right answers', () => {
   });
 });
 
-describe('Stig 3 counts right answers', () => {
+describe('Part 3 counts right answers', () => {
   it('shows no tally while playing and ends with "N af 8 rétt"', () => {
     const onComplete = vi.fn();
     render(<Level3 title={TITLES[3]} onBack={vi.fn()} onComplete={onComplete} />);
@@ -147,7 +147,9 @@ describe('the menu shows each level’s count', () => {
       JSON.stringify({ level2Completed: true, level2Correct: 7, level2Total: 10 })
     );
     render(<App />);
-    expect(screen.getByRole('button', { name: /Stig 2/ }).textContent).toContain('✓ 7 af 10 rétt');
+    expect(screen.getByRole('button', { name: /2\. Í mól og til baka/ }).textContent).toContain(
+      '✓ 7 af 10 rétt'
+    );
   });
 
   it('shows "Lokið" with no count for a level finished before counts were kept', () => {
@@ -156,11 +158,13 @@ describe('the menu shows each level’s count', () => {
       JSON.stringify({ level1Completed: true, level2Completed: true, level3Completed: false })
     );
     render(<App />);
-    const card = screen.getByRole('button', { name: /Stig 2/ });
+    const card = screen.getByRole('button', { name: /2\. Í mól og til baka/ });
     expect(card.textContent).toContain('✓ Lokið');
     expect(card.textContent).not.toMatch(/\d+ af \d+/);
     // And none at all on a level not played.
-    expect(screen.getByRole('button', { name: /Stig 3/ }).textContent).not.toContain('✓');
+    expect(
+      screen.getByRole('button', { name: /3\. Dæmi í þremur skrefum/ }).textContent
+    ).not.toContain('✓');
   });
 
   it('names the three levels on cards of the kind every game has', () => {

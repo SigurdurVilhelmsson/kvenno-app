@@ -15,7 +15,7 @@ import { fillColumn, playCrucible } from './play';
  * Where the page lands, and where focus goes, after the student acts.
  *
  * Several taps in this game change something away from the finger: `Áfram`
- * in Skilja adds a column to a table above the button — and from the third
+ * in part 1 adds a column to a table above the button — and from the third
  * column on, off the right-hand edge of a 360 px screen — `Athuga` opens a
  * verdict under the fields, and `Næsta` swaps in a new compound at the top of
  * a card the student has scrolled past.
@@ -35,7 +35,7 @@ import { fillColumn, playCrucible } from './play';
  *   appearing, so a double tap cannot skip the feedback, and one on
  *   `Reyna aftur` cannot check the same wrong numbers again.
  *
- * Æfa and Beita share one frame (`PracticeFrame`): prompt, control, verdict,
+ * parts 2 and 3 share one frame (`PracticeFrame`): prompt, control, verdict,
  * action row. What holds for one holds for the other; each is tested on what
  * is its own.
  */
@@ -189,7 +189,9 @@ describe('the menu and the phases', () => {
     fireEvent.click(document.querySelector('[data-phase-card="beita"]')!);
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()).toBe(screen.getByRole('heading', { level: 1, name: 'Beita' }));
+    expect(focused()).toBe(
+      screen.getByRole('heading', { level: 1, name: '3. Sameindaformúla og bruni' })
+    );
   });
 
   it('back on the menu, focuses the next phase not yet done', () => {
@@ -257,7 +259,7 @@ describe('Kanna: the compounds', () => {
   });
 });
 
-describe('Skilja', () => {
+describe('1. Frá massa að formúlu', () => {
   const next = () => button('Áfram');
 
   function sideways() {
@@ -368,7 +370,7 @@ describe('Skilja', () => {
   });
 });
 
-describe('Æfa', () => {
+describe('2. Reikna reynsluformúlu', () => {
   // The first compound: a table of two columns, the first of which must be
   // right before the second opens.
   const item = AEFA_ITEMS[0];
@@ -553,7 +555,7 @@ describe('Æfa', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Sameindaformúla og bruni', () => {
   /** Past the teaching page, onto the first problem. */
   function open() {
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
@@ -577,7 +579,9 @@ describe('Beita', () => {
     fireEvent.click(button('Byrja'));
     expect(screen.getByLabelText('n =')).toBeTruthy();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()).toBe(screen.getByRole('heading', { level: 1, name: 'Beita' }));
+    expect(focused()).toBe(
+      screen.getByRole('heading', { level: 1, name: '3. Sameindaformúla og bruni' })
+    );
   });
 
   it('on a desktop window, `Athuga` brings the verdict into view, and `Næsta` the next problem', () => {

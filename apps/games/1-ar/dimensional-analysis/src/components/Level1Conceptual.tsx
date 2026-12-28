@@ -24,7 +24,7 @@ interface Level1Props {
   onIncorrectAnswer?: () => void;
 }
 
-const TITLE = 'Stig 1: Hugtök';
+const TITLE = '1. Umreikningsstuðlar';
 
 /** The four tiers of a challenge's hint, in the order they open. */
 const TIERS = ['topic', 'strategy', 'method', 'solution'] as const;
@@ -36,7 +36,7 @@ const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 /**
- * Stig 1 — Hugtök: visual learning with no calculations. The student works
+ * Part 1 — Umreikningsstuðlar: visual learning with no calculations. The student works
  * each challenge's own controls until it is solved; nothing is committed with
  * `Athuga` and nothing can be answered wrong, so the level ends `Lokið`, with
  * no count (decisions item 23, ruled 2026-10-02).
@@ -173,7 +173,7 @@ export function Level1Conceptual({
   }
 
   if (done) {
-    // No Stig 1 challenge can be answered wrong — each waits until it is solved — so the
+    // No part 1 challenge can be answered wrong — each waits until it is solved — so the
     // result reports completion, not a score that could only ever read full marks
     // (decisions item 23, ruled 2026-10-02).
     return (
@@ -205,7 +205,7 @@ export function Level1Conceptual({
           </li>
         </ul>
         <p className="mt-3">
-          <strong>Næsta skref: Stig 2.</strong> Þar byggir þú keðjur úr umreikningsstuðlum.
+          <strong>Næsta skref: Stuðlar í keðju.</strong> Þar byggir þú keðjur úr umreikningsstuðlum.
         </p>
       </ResultScreen>
     );

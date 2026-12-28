@@ -3,9 +3,9 @@ import { afterEach, beforeEach } from 'vitest';
 
 import { formatDecimal } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { YIELD_PROBLEMS, type YieldProblem } from '../data/yieldProblems';
 import { fourText } from '../utils/worked';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * How a test plays this game: the fixed buttons of `docs/game-ux-standard.md`,
@@ -18,9 +18,9 @@ import { fourText } from '../utils/worked';
 
 /** The titles the menu gives the levels, which each level shows in its bar and on its result. */
 export const TITLES = {
-  1: 'Stig 1: Grunnhugtök',
-  2: 'Stig 2: Leiðbeind æfing',
-  3: 'Stig 3: Meistarapróf',
+  1: '1. Hvort klárast fyrst?',
+  2: '2. Hve mikið myndast?',
+  3: '3. Heimtur í grömmum',
 } as const;
 
 export const PROGRESS_KEY = 'takmarkandi-levels-progress';
@@ -95,7 +95,7 @@ export function hasRunningScore(): boolean {
   return /\bStig:\s*\d/.test(text) || /\d+\s*stig(um)?\b/.test(text) || /\d+\s*rétt\b/.test(text);
 }
 
-// ── Stig 1 ──────────────────────────────────────────────────────────────────
+// ── part 1 ──────────────────────────────────────────────────────────────────
 
 export interface Side {
   formula: string;
@@ -103,7 +103,7 @@ export interface Side {
   coeff: number;
 }
 
-/** The two reactants of the Stig 1 question on screen, left then right. */
+/** The two reactants of the part 1 question on screen, left then right. */
 export function sides1(): [Side, Side] {
   const [left, right] = options().map((option) => {
     const text = option.textContent ?? '';
@@ -122,7 +122,7 @@ export function limitingSide1(): 0 | 1 {
   return left.count / left.coeff < right.count / right.coeff ? 0 : 1;
 }
 
-/** Answers the Stig 1 question on screen, right or wrong, and moves on. */
+/** Answers the part 1 question on screen, right or wrong, and moves on. */
 export function answer1(right: boolean): void {
   const side = limitingSide1();
   fireEvent.click(options()[right ? side : 1 - side]);
@@ -130,7 +130,7 @@ export function answer1(right: boolean): void {
   next();
 }
 
-// ── Stig 2 ──────────────────────────────────────────────────────────────────
+// ── part 2 ──────────────────────────────────────────────────────────────────
 
 export interface Count {
   type: 'times' | 'products';
@@ -148,7 +148,7 @@ export interface Count {
   asked: string;
 }
 
-/** The Stig 2 question on screen, read as a student reads it. */
+/** The part 2 question on screen, read as a student reads it. */
 export function count2(): Count {
   const cards = screen.getAllByText(/^\d+ eindir \(stuðull: \d+\)$/);
   const reactants = cards.map((card) => {
@@ -180,13 +180,13 @@ export function count2(): Count {
 /** A count no question here comes to, and no known mistake makes. */
 export const FAR_OFF = '9999';
 
-// ── Stig 3 ──────────────────────────────────────────────────────────────────
+// ── part 3 ──────────────────────────────────────────────────────────────────
 
 /** Which shipped problem is on screen, read off its equation. */
 export function problem3(): YieldProblem {
   const equation = document.getElementById('takmarkandi-l3-equation')?.textContent;
   const problem = YIELD_PROBLEMS.find((p) => p.reaction.equation === equation);
-  if (!problem) throw new Error(`No Stig 3 problem on screen (${equation})`);
+  if (!problem) throw new Error(`No part 3 problem on screen (${equation})`);
   return problem;
 }
 
@@ -215,7 +215,7 @@ export const comma = (n: number, places = 2) => formatDecimal(n, places);
 export const FAR_OFF_MASS = '0,001';
 
 /**
- * Plays the three steps of the Stig 3 problem on screen. Each of `right` says
+ * Plays the three steps of the part 3 problem on screen. Each of `right` says
  * whether that step is answered right at once; a typed step answered wrong is
  * left after its first try.
  */

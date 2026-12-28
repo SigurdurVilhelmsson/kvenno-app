@@ -12,12 +12,12 @@ import {
   useIsWide,
 } from '@shared/utils';
 
-import { PROBLEMS } from '../data/problems';
 import { ATOMIC_MASSES } from '../data/elements';
+import { PROBLEMS } from '../data/problems';
 import { deriveEmpirical, type Row } from '../engine/empirical';
 
 /**
- * Skilja — the method, worked one column at a time on a real compound.
+ * Part 1 — the method, worked one column at a time on a real compound.
  *
  * The four columns are revealed in order rather than all at once, because the
  * step that matters is the last one and a student who sees the finished table
@@ -30,7 +30,7 @@ import { deriveEmpirical, type Row } from '../engine/empirical';
  *
  * A teaching page of the platform's one interface (`docs/game-ux-standard.md`):
  * it opens with the `SectionBar`, `Áfram` opens the next column and `Byrja`
- * after the last one opens Æfa. There is no step back: the line said about
+ * after the last one opens part 2. There is no step back: the line said about
  * each opened column stays under the table, so nothing has to be gone back
  * for. On a laptop the table is on the left and those lines, with the button
  * under them, on the right.
@@ -157,7 +157,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   return (
     <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
       <SectionBar
-        title="Skilja"
+        title="1. Frá massa að formúlu"
         onBack={onBack}
         position={{ current: shown, total: COLUMNS.length }}
       />

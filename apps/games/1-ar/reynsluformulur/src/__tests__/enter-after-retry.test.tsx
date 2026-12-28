@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { answerBeita, playBeita, press } from './play';
 import { BEITA_ITEMS } from '../components/beitaItems';
 import { BeitaScreen } from '../components/BeitaScreen';
+import { answerBeita, playBeita, press } from './play';
 
 /**
  * `Reyna aftur` hands focus back to the first field with the wrong answer
@@ -35,7 +35,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Beita, a formula from combustion analysis', () => {
+describe('Part 3, a formula from combustion analysis', () => {
   const FIRST = BEITA_ITEMS.findIndex((item) => item.kind === 'combustion');
 
   it.each(['Fjöldi C', 'Fjöldi H'])(

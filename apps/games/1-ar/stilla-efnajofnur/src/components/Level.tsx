@@ -46,7 +46,7 @@ type HintSource = 'reaction-hint' | 'dynamic-unbalanced';
 
 export interface LevelConfig {
   difficulty: Difficulty;
-  /** The section's name, as its menu card says it: "Stig 1: Einfaldar jöfnur". */
+  /** The section's name, as its menu card says it: "1. Atómin talin". */
   title: string;
   /** The line under that name on the menu card. */
   menuDescription: string;
@@ -57,7 +57,7 @@ export interface LevelConfig {
   /** The task, over the equation of every item. */
   instructions: string;
   /**
-   * Draws the equation as whole units under the steppers. Stig 1 only: the
+   * Draws the equation as whole units under the steppers. Part 1 only: the
    * picture is taken away once the count in the atom table carries the idea.
    */
   showTray?: boolean;

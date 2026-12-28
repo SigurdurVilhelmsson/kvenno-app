@@ -27,7 +27,7 @@ import { TableFrame } from './TableFrame';
 import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
-const TITLE = 'Stig 1: Þekkja frumefni';
+const TITLE = '2. Þekkja frumefni';
 
 /** Generate a one-line hint tailored to the question type. Exported for tests. */
 export function hintFor(question: Question): string {

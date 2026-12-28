@@ -2,8 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { revealSpan } from '@shared/utils';
 
-import { RatioFraction } from './RatioCard';
 import { flip, orient, type Equivalence, type Orientation } from '../engine/units';
+import { RatioFraction } from './RatioCard';
 
 export interface LessonProps {
   heading: string;
@@ -22,7 +22,7 @@ export interface LessonProps {
  * Molarity and density are used as multipliers elsewhere in Year 1 but taught as
  * concepts nowhere (CURRICULUM_REVIEW.md:53). A lesson is where a student is
  * told what one of them is before being asked to orient it: molar mass and
- * density in Skilja, molarity on the page that opens the set with solutions.
+ * density in part 1, molarity on the page that opens the set with solutions.
  */
 export function Lesson({ heading, statement, equivalence, forwardUse, flippedUse }: LessonProps) {
   const [orientation, setOrientation] = useState<Orientation>('forward');

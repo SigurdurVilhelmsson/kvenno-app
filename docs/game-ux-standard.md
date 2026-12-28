@@ -37,15 +37,10 @@ Top to bottom, always in this order:
 
 1. `Header variant="game"` with the game's one name.
 2. One sentence on what the game is for.
-3. The cards, all `MenuCard`, in this order and these colours:
+3. The cards, all `MenuCard`, named and placed as the next section says:
    - the explore step, `tone="kanna"`, and Nærmynd, `tone="naermynd"`, both amber;
-   - the sections, in teaching order: `tone={1}` to `{4}` (blue, green, purple, orange). A game
-     keeps its own section names (`Stig 1`, `Kanna`, `Æfa`);
-   - practice beside the sections: `tone="aefing"`. A practice stands
-     directly after the section it exercises, not last on the menu (Siggi, 2026-12-24: Lengsta
-     keðjan stands beside Stig 2 of Lífræn nafnagift, where branched alkanes are taught). A
-     practice the sections themselves build on stands before the first of them: Sýrur, basar og
-     pH in Sýrufastinn, between Nærmynd and Kanna, and it is not numbered among them;
+   - the parts, `tone={1}` to `{4}` (blue, green, purple, orange), by the number they carry;
+   - practice beside the parts: `tone="aefing"`;
    - a virtual experiment tied to a class lab: `tone="tilraun"`.
 
    The word and the icon of the four kinds are `MenuCard`'s own: the table under
@@ -58,6 +53,34 @@ Top to bottom, always in this order:
 5. The way to start over, `MenuReset`: `Endurstilla`, which asks `Eyða framvindu?` before it clears. In
    Years 2 and 3 it ends the progress line (`MenuProgress`); in Year 1, where each card says its own
    result, it stands alone.
+
+#### What a card is called, and where it stands
+
+Siggi's ruling, 2026-12-28. The sections were called `Stig 1` to `Stig 3`, from when the games gave
+points, two games had a `Stig 0`, and six said `Skilja`, `Æfa`, `Beita`. None of those names told a
+student what was behind the card. Now:
+
+- **A part is named for what it teaches** (`Hve mikið myndast?`, `Frá formúlu til nafns`), never for
+  its place, its difficulty or what the student does there. No card says `Stig`, `Skilja`, `Æfa`,
+  `Beita`, `Hugtök` or `Erfitt`.
+- **Only the parts that build on each other carry a number**, `1.` to `4.`, counted from 1 down the
+  menu, and the colour follows the number. Kanna, Nærmynd, a practice, an experiment and Keppnishamur
+  carry none. A topic that nothing after it builds on is a practice, as Markverðir stafir and
+  Rafkleyfi are, so no menu starts at 0.
+- **The order is the order a student learns in.** Kanna first, then Nærmynd, each right before the
+  part it prepares for: the student predicts before the game shows. Then the numbered parts, each
+  followed by its own practices, then the class labs, then what is marked `Ítarefni`, and
+  Keppnishamur last. A practice the parts themselves build on stands before the first of them
+  (Sýrur, basar og pH in Sýrufastinn).
+- **Two Kanna cards in one game need names of their own** (`Atómsmiðjan` and `Mynstrið`), and no two
+  cards on a menu have the same name.
+- **A game is a `viðfangsefni`, never a `leikur`**, on every page: `Fleiri viðfangsefni`.
+
+The bar of the screen a card opens says the card's name, number included. A sentence that points at
+a part says `í 2. hluta`. The code keeps the names it had (`level1`, `skilja`, `Level0SigFigs`), and
+so does saved progress, so that nobody loses a result when a card is renamed or moved.
+`packages/shared/i18n/__tests__/section-names.test.tsx` opens every menu and holds the names, the
+numbers, the colours and the bars to this.
 
 A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið` where the section
 cannot end wrong. The chip is green only for `Lokið` and a full count, since green means right; a
@@ -81,23 +104,23 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 
 | Game    | Marked `Ítarefni` (ruled 2026-12-24, EFNA2MH03)          |
 | ------- | -------------------------------------------------------- |
-| Lausnir | the problem in ppm or ppb, after Stig 3's `N af 10 rétt` |
+| Lausnir | the problem in ppm or ppb, after part 3's `N af 10 rétt` |
 
 | Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                   |
 | -------------------- | ----------------------------------------------------------------- |
-| Oxun og afoxun       | the card Kerspenna (Stig 3, half-reactions, is taught)            |
+| Oxun og afoxun       | the card Kerspenna (part 3, half-reactions, is taught)            |
 | Millisameindakraftar | the card Samþynningareiginleikar                                  |
-| Lögmál Hess          | the two Born-Haber puzzles, after Stig 2's `N af 6 rétt`          |
-| Lífræn nafnagift     | eter, amín, amíð and cis and trans, after Stig 3's `N af 11 rétt` |
+| Lögmál Hess          | the two Born-Haber puzzles, after part 2's `N af 6 rétt`          |
+| Lífræn nafnagift     | eter, amín, amíð and cis and trans, after part 3's `N af 11 rétt` |
 
-| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                              |
-| ----------------- | ---------------------------------------------------------------------------- |
-| pH Títrun         | the two problems on fjölvirkar sýrur, after Stig 3's `N af 9 rétt`           |
-| Leysnijafnvægi    | the two orders of precipitation, after Beita's `N af 6 rétt`; Nærmynd's Mohr |
-| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel        |
+| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                               |
+| ----------------- | ----------------------------------------------------------------------------- |
+| pH Títrun         | the two problems on fjölvirkar sýrur, after part 3's `N af 9 rétt`            |
+| Leysnijafnvægi    | the two orders of precipitation, after part 3's `N af 6 rétt`; Nærmynd's Mohr |
+| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel         |
 
 One game stands on two years' lists, and there the course decides: `Rafeindabygging` opened from
-Year 1's list (`?ar=1`) marks Cr and Cu in Stig 3, which EFNA2AT02 leaves out, and asks them after
+Year 1's list (`?ar=1`) marks Cr and Cu in part 3, which EFNA2AT02 leaves out, and asks them after
 `N af 6 rétt` (Siggi, 2026-12-25). Opened from Year 2's list they are two of the eight counted.
 
 Each of these nine games has a test that holds the mark to those places and off every other.
@@ -249,11 +272,11 @@ option: a wrong pick prints `Rétt svar: …` and the reason at once, and the ro
 answer (name the species, count the electrons, find the multipliers), every step is an item of the
 one run, so the bar counts steps and the result is `N af M rétt` over all of them; what the steps
 build (the balanced equation) comes under the last step's final verdict. A level whose steps are
-checked one by one counts its steps, however long that makes the run (Siggi, 2026-12-24: Stig 3 of
-Oxun og afoxun ends `N af 24 rétt`, Stig 2 of VSEPR-rúmfræði `N af 30 rétt`, Stig 3 of Takmarkandi
+checked one by one counts its steps, however long that makes the run (Siggi, 2026-12-24: part 3 of
+Oxun og afoxun ends `N af 24 rétt`, part 2 of VSEPR-rúmfræði `N af 30 rétt`, part 3 of Takmarkandi
 hvarfefni `N af 15 rétt`).
 
-**A box for the student's own words** (Stig 3 of Einingagreining, Stig 2 of VSEPR-rúmfræði). Where
+**A box for the student's own words** (part 3 of Einingagreining, part 2 of VSEPR-rúmfræði). Where
 a level asks for an explanation nothing can mark, the box is never required and never counted, and
 the line under it says so (`Þú mátt sleppa þessu. Enginn metur textann, …`). The action row is open
 with the box empty. After the verdict the screen shows something to hold the words against, whether
@@ -293,16 +316,16 @@ gives each one second try. A step that must be right before the next opens has `
 `Næsta`, built from `ActionButton`; its answer is not printed, since the next step shows it. A typed
 step is the exception, since a number cannot be found by trying: its second wrong try prints the
 values beside the fields, and the item is then not counted (Reynsluformúlur's table, column by
-column; x in Sýrufastinn's Æfa, which the pH is then worked from; the first two of the three
-steps in Stuðpúðasmíði's Stig 2 and 3). A right step opens the next at once, with a line saying so
+column; x in part 2 of Sýrufastinn, which the pH is then worked from; the first two of the three
+steps in parts 2 and 3 of Stuðpúðasmíði). A right step opens the next at once, with a line saying so
 (`Massasúlan er rétt.`).
 
 A step with two options has one try, since the other option is the answer and a second try would
 hand it over. It is checked once with `Athuga`, the verdict gives the reason, and answered wrong
 the item is not counted. What follows depends on the next step. Where it is worked from the choice,
 the student sets the choice right with `Reyna aftur` before it opens; otherwise it opens under the
-verdict (the direction and the five per cent question in Jafnvægisfastinn's Beita). Where such a
-step is the whole item, the answer comes with the verdict (Útfellingarhvörf's Beita).
+verdict (the direction and the five per cent question in part 3 of Jafnvægisfastinn). Where such a
+step is the whole item, the answer comes with the verdict (part 3 of Útfellingarhvörf).
 
 A typed number's first wrong verdict names the mistake where the number is one a known mistake
 makes (the square root left out, the minus forgotten, pOH given for pH), and the method otherwise.
@@ -327,15 +350,15 @@ time: once a later step has been checked, the earlier step's reason stays as a p
 a phone a verdict that explains a table stands over the table, so the table is right above the
 field the next answer is typed in, and both are on screen with a keyboard up.
 
-A section with several tasks (Jafnvægisfastinn's Æfa has four) is one run. The bar counts over all
+A section with several tasks (part 2 of Jafnvægisfastinn has four) is one run. The bar counts over all
 of its items, the task chips are grey and can be opened in any order, and there is one result
 screen. A task's last item reads `Sjá niðurstöður` only when the other tasks are done; otherwise
 it reads `Næsta` and opens the next task.
 
 **A timed mode** (Keppnishamur). A game's timed, scored mode keeps what makes it a competition:
 the clock, the points and the streak, one try at each item, and the answer printed with the verdict.
-The rest is the practice loop. The bar is named for the mode and the section (`Keppnishamur: Stig
-1`) and shows no position, since a run has no last item. The buttons are `PracticeActions` with a
+The rest is the practice loop. The bar is named for the mode and the part, without its number
+(`Keppnishamur: Kjörgaslögmálið`), and shows no position, since a run has no last item. The buttons are `PracticeActions` with a
 run that has no second try and no last item, so the row is `Athuga`, then `Næsta` alone. There is
 no result screen: the points are on screen all the way and the menu keeps the best run. Points,
 clocks and streaks appear nowhere else.
@@ -456,10 +479,10 @@ sentence saying that what follows is beyond the course and not in the result, an
 `Opna ítarefni`. Coming back from those items records nothing new.
 
 A menu keeps a section's best run among runs over the same number of items (`bestCorrect`). A run
-saved over another number of items, as Stig 2's were before its Ítarefni puzzles left the count,
+saved over another number of items, as those of Lögmál Hess's part 2 were before its Ítarefni puzzles left the count,
 shows as it was saved and is replaced by the next run. A game that keeps its best run by share
-clears such a count instead, since a later run might never replace it: Lífræn nafnagift's Stig 3
-card shows `Lokið` for a run saved over eighteen questions, until the next run.
+clears such a count instead, since a later run might never replace it: the card of Lífræn nafnagift's part
+3 shows `Lokið` for a run saved over eighteen questions, until the next run.
 
 ## The words
 
@@ -621,7 +644,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
       had focus.
 - [ ] Colours, icons and signs are the ones under What means what. A box on an explanation page is
       an `InfoBox`.
-- [ ] Menu cards are `MenuCard`, in the order above.
+- [ ] Menu cards are `MenuCard`, each named for its topic, numbered and placed as above.
 - [ ] A section or item the course does not teach carries `Ítarefni` (`extra`, `ExtraMark`), once
       Siggi has ruled that it is one. Marked items inside a counted section come last, behind its
       result, and are not counted (`useRunWithExtras`).
@@ -652,16 +675,16 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 <!-- prettier-ignore -->
 | Game                        | State on 2026-12-22                                                        |
 | --------------------------- | -------------------------------------------------------------------------- |
-| `1-ar/stilla-efnajofnur`    | Aligned: menu, levels, Kanna, Jafna og mynd, both later practices, Vetnistilraunin (class lab). |
-| `1-ar/reynsluformulur`      | Aligned: menu, Kanna (a crucible, then the compounds), Skilja, Æfa, Beita. |
-| `1-ar/takmarkandi`          | Aligned: menu, Kanna (Þrjár blöðrur), three levels (Stig 3 as one run of 15 steps), Ál og kopar. |
-| `1-ar/utfellingarhvorf`     | Aligned: menu, Nærmynd, Kanna to Beita, Hvað er í glösunum?, Hvers konar hvarf? |
-| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Stig 0 to 3, Lausnatilraunin (class lab).          |
-| `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), Stig 0 to 3, Stærri eða minni tala?, Hitastig, Hittni og nákvæmni, Mælitilraunin. |
-| `1-ar/einingakedjan`        | Aligned: menu, Kanna, Skilja, Flæðiritið (the route from unit to unit before the numbers), three sets and one opened by its address, Getur svarið staðist?. |
-| `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), Stig 1 to 3, Frumefnatilraunin (class lab). |
-| `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), Stig 1 to 3, Frá nafni til formúlu. |
-| `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), Stig 1 to 3.            |
+| `1-ar/stilla-efnajofnur`    | Aligned: menu, Kanna, three parts, Jafna og mynd, both later practices, Vetnistilraunin (class lab). |
+| `1-ar/reynsluformulur`      | Aligned: menu, Kanna (a crucible, then the compounds), three parts. |
+| `1-ar/takmarkandi`          | Aligned: menu, Þrjár blöðrur, three parts (the third as one run of 15 steps), Ál og kopar. |
+| `1-ar/utfellingarhvorf`     | Aligned: menu, Kanna, Nærmynd, three parts, Hvað er í glösunum?, Hvers konar hvarf? |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Rafkleyfi, three parts, Kanna leysni, Lausnatilraunin (class lab). |
+| `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), three parts, Stærri eða minni tala?, Hittni og nákvæmni, Markverðir stafir, Hitastig, Mælitilraunin. |
+| `1-ar/einingakedjan`        | Aligned: menu, Kanna, three parts, Flæðiritið (the route from unit to unit before the numbers), Keðjur með mólstyrk and one more set opened by its address, Getur svarið staðist?. |
+| `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), three parts, Frumefnatilraunin (class lab). |
+| `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
+| `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, three levels, Varmamælingar, the two benches.        |
 | `2-ar/organic-nomenclature` | Aligned: menu, three levels, Byggja sameindir, Lengsta keðjan, six drawn naming practices. |
 | `2-ar/kinetics`             | Aligned: menu, Nærmynd, three levels, Heildun, Hraðatilraunin (class lab). |
@@ -691,7 +714,7 @@ game changes once and not twice.
 `Sjá hvað gerist`, `Spáin stóðst`, `Spáin stóðst ekki`, `Hér sést hvað gerist þegar þú hefur spáð.`,
 `Mæliblað`, `Æfa aftur` and the eyebrow `Tilraun` were drafted on 2026-12-22 and wait for a
 teacher's read (`docs/REVIEW-QUEUE.md` C29). `Fyrra skref` without its arrow and the bar title
-`Keppnishamur: Stig N` came with Gaslögmál the same day (C33), and each Year-3 game's new wording
+`Keppnishamur: …` came with Gaslögmál the same day (C33), and each Year-3 game's new wording
 is listed in its own block there. `Ítarefni` for material beyond the course is Siggi's word
 (2026-12-23, C51); `Opna ítarefni` and the sentence above it on a result were drafted the same day
 (C51).

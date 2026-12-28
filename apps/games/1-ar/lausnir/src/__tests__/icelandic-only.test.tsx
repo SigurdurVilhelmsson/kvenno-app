@@ -22,7 +22,7 @@ describe('Lausnir is in Icelandic only', () => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
     expect(screen.getByText('Lærðu um mólstyrk, þynningu og lausnir')).toBeTruthy();
-    expect(screen.getByText('Stig 1: Hugtök')).toBeTruthy();
+    expect(screen.getByText('1. Styrkur lausnar')).toBeTruthy();
     expect(screen.getByText('Reiknaðu styrk, massa og rúmmál')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();

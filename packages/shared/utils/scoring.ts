@@ -54,7 +54,7 @@ export const calculateAverage = (scores: number[]): number => {
  * one until 2026-09-23, with a validator built on it, and neither had a caller:
  * it read only the full stop, so an Icelandic `0,125` counted the comma as a
  * digit and came out as four figures. The counter that is right lives in
- * `apps/games/1-ar/dimensional-analysis/src/utils/sigfigs.ts`, where Stig 0
+ * `apps/games/1-ar/dimensional-analysis/src/utils/sigfigs.ts`, whose Markverðir stafir
  * teaches the rules from it and works on the written string, never a number.
  * Move that one here if a second game needs it; do not write a third.
  */

@@ -11,7 +11,7 @@
  * it, and a student who finds a different valid route through the pool solves the
  * problem just the same.
  *
- * The sets follow the spring course, EFNA2MH03 (2026-12-22). Æfa and Beita need
+ * The sets follow the spring course, EFNA2MH03 (2026-12-22). parts 2 and 3 need
  * the mole, molar mass and density only, so they can be played in the weeks on
  * stoichiometry, before the course reaches molarity. Lausnir holds every problem
  * with a molarity in it and comes after that section; the weighed precipitate
@@ -61,7 +61,7 @@ export interface Problem {
 }
 
 export const problems: Problem[] = [
-  /* ------------------------------------------------------------------- Æfa */
+  /* ------------------------------------------------------------------- part 2 */
   {
     id: 'A1',
     icon: '🎗️',
@@ -135,7 +135,7 @@ export const problems: Problem[] = [
     expectedSteps: 2,
   },
 
-  /* ----------------------------------------------------------------- Beita */
+  /* ----------------------------------------------------------------- part 3 */
   {
     id: 'B1',
     icon: '✨',

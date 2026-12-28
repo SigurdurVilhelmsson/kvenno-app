@@ -49,7 +49,7 @@ import {
 } from './BlodrurViews';
 
 /**
- * Þrjár blöðrur: a reaction stops when one reactant runs out, met before Stig 1 states the rule.
+ * Þrjár blöðrur: a reaction stops when one reactant runs out, met before part 1 states the rule.
  * Three predictions and two pages to try things on; nothing is counted, so it ends `Lokið`.
  */
 

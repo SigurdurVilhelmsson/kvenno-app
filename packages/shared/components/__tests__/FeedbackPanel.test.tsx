@@ -92,7 +92,7 @@ describe('FeedbackPanel', () => {
   });
 
   it('keeps the line breaks a call site writes into the explanation', () => {
-    // molmassi Stig 2 passes `${formula}\n${steps}` and ph-titration Stig 1 a
+    // molmassi part 2 passes `${formula}\n${steps}` and ph-titration part 1 a
     // blank line under its verdict. Without pre-line the browser folds both into
     // one run-on paragraph. jsdom computes no Tailwind, so the class is the check.
     const worked = 'n = m / M\n5,00 g × (1 mól / 18,02 g) = 0,277 mól';

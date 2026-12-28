@@ -22,7 +22,7 @@ describe('Einingagreining is in Icelandic only', () => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
     expect(screen.getByText('Kvennaskólinn - Efnafræði 1. ár')).toBeTruthy();
-    expect(screen.getByText('Stig 1: Hugtök')).toBeTruthy();
+    expect(screen.getByText('1. Umreikningsstuðlar')).toBeTruthy();
     expect(screen.getByText('Lengri dæmi, villuleit og stysta leiðin')).toBeTruthy();
     expect(screen.getByText('Fara beint í efni')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();

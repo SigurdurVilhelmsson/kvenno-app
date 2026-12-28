@@ -80,19 +80,16 @@ async function press(page: Page, name: string) {
 }
 
 for (const [level, difficulty] of [
-  ['Stig 1', 'easy'],
-  ['Stig 2', 'medium'],
-  ['Stig 3', 'hard'],
+  ['1. Atómin talin', 'easy'],
+  ['2. Fleiri frumefni í jöfnu', 'medium'],
+  ['3. Brunajöfnur og lengri jöfnur', 'hard'],
 ] as const) {
   test(`every equation in ${level} stands on one line`, async ({ page }) => {
     const posed = REACTIONS.filter((r) => r.difficulty === difficulty);
     await page.goto(GAME);
-    await page
-      .getByRole('button', { name: new RegExp(`${level}:`) })
-      .first()
-      .click();
-    // Only Stig 1 opens on a page that explains the task.
-    if (level === 'Stig 1') await press(page, 'Byrja');
+    await page.getByRole('button', { name: level }).first().click();
+    // Only part 1 opens on a page that explains the task.
+    if (difficulty === 'easy') await press(page, 'Byrja');
 
     const met = new Set<string>();
     for (let i = 1; i <= posed.length; i++) {

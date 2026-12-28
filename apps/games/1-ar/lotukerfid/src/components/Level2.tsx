@@ -12,10 +12,6 @@ import {
 import { useEscapeKey } from '@shared/hooks';
 import { formatDecimal, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
-import { Choices } from './Choices';
-import { PeriodicTable } from './PeriodicTable';
-import { TableFrame } from './TableFrame';
-import { TeachingPage } from './TeachingPage';
 import {
   ELEMENTS,
   CATEGORY_LABELS,
@@ -26,9 +22,13 @@ import {
 } from '../data/elements';
 import { TREND_INFO, TREND_QUESTIONS, type TrendQuestion } from '../data/trends';
 import { level2FirstTry, level2Misconception } from '../utils/misconceptions';
+import { Choices } from './Choices';
+import { PeriodicTable } from './PeriodicTable';
+import { TableFrame } from './TableFrame';
+import { TeachingPage } from './TeachingPage';
 
 /** The level's name: on its menu card, its bar and its result. */
-const TITLE = 'Stig 2: Flokkar og lotubundnir eiginleikar';
+const TITLE = '3. Flokkar og lotubundnir eiginleikar';
 
 interface Level2Props {
   onBack: () => void;

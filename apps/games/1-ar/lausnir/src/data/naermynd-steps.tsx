@@ -15,8 +15,8 @@ import {
 import { CLASSES } from './electrolytes';
 
 /**
- * The scenes of Stig 0's Nærmynd, as data (docs/particle-view-template.md). Every number in
- * the text is computed in `utils/naermynd.ts`; the equations are Stig 0's own.
+ * The scenes of Rafkleyfi's Nærmynd, as data (docs/particle-view-template.md). Every number in
+ * the text is computed in `utils/naermynd.ts`; the equations are Rafkleyfi's own.
  */
 
 export interface Step {

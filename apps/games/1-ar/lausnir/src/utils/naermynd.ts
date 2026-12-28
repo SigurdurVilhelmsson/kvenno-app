@@ -1,8 +1,8 @@
 /**
- * Nærmynd for Stig 0: three solutes in water, the chemistry behind the scenes.
+ * Nærmynd for Rafkleyfi: three solutes in water, the chemistry behind the scenes.
  *
  * Built on the particle-view template (docs/particle-view-template.md). The solutes, their
- * dissociation equations and their electrolyte classes are Stig 0's own
+ * dissociation equations and their electrolyte classes are Rafkleyfi's own
  * (`data/electrolytes.ts`, `classify()`), and acetic acid's Ka is the book's
  * (`@shared/data/appendix-d`). Nothing is random; the view draws what these functions say.
  *

@@ -159,7 +159,7 @@ describe('the result screen', () => {
 });
 
 describe('the molecule tray', () => {
-  it('is drawn in Stig 1 only, and follows the coefficients', () => {
+  it('is drawn in part 1 only, and follows the coefficients', () => {
     render(<Level config={LEVEL1_CONFIG} onBack={() => {}} onComplete={() => {}} />);
     press('Byrja');
     const easy = REACTIONS.filter((r) => r.difficulty === 'easy');
@@ -176,7 +176,7 @@ describe('the molecule tray', () => {
     ).toContain(`Vinstra megin: 2 ${reaction.reactants[0].formula}`);
   });
 
-  it('is not drawn in Stig 2', () => {
+  it('is not drawn in part 2', () => {
     render(<Level config={LEVEL2_CONFIG} onBack={() => {}} onComplete={() => {}} />);
     expect(document.querySelector('[data-molecule-tray]')).toBeNull();
   });

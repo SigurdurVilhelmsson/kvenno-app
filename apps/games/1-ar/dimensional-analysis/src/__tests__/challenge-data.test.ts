@@ -72,7 +72,7 @@ describe('significant figures a student can actually write', () => {
 });
 
 describe('a declared precision the givens can carry — decisions item 34', () => {
-  // Under the rule Stig 0 teaches, a product carries no more significant
+  // Under the rule Markverðir stafir teaches, a product carries no more significant
   // figures than its least precise given. L3-12 gave `0,5 mól` and asked for
   // three; L3-COOK-2 gave `4 oz` and asked for four — both give one. L3-12, a
   // lab quantity, now gives `0,500 mól` (option (b)); a recipe's ounces are

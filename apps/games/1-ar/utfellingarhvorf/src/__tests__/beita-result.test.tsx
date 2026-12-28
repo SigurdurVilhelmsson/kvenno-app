@@ -2,18 +2,18 @@ import { fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
-import { playScenario, start, type How } from './beita-play';
-import { clockPastNextGuard } from './next-guard-clock';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { SCENARIOS } from '../data/problems';
+import { playScenario, start, type How } from './beita-play';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
 /**
- * No running tally in Beita — mobile-pass decision 1 (b). The counter read
+ * No running tally in part 3 — mobile-pass decision 1 (b). The counter read
  * `Dæmi 3 af 12 · 2 leyst` as the student went; the bar now reads `3/17`, the
  * run ends in the shared result screen with `N af M rétt`, and the menu's
- * Beita card shows the best count.
+ * part 3 card shows the best count.
  *
  * Queries are scoped to the rendered container (vitest runs with `retry: 2`
  * and no RTL auto-cleanup).
@@ -43,7 +43,7 @@ function play(root: HTMLElement, slips: How[]): number {
   return counted;
 }
 
-describe('Beita reports a count at the end, not as it goes', () => {
+describe('Part 3 reports a count at the end, not as it goes', () => {
   it('ends with "N af M rétt" and reports it', () => {
     const onComplete = vi.fn();
     const { container, unmount } = render(
@@ -81,19 +81,19 @@ describe('Beita reports a count at the end, not as it goes', () => {
     unmount();
   }, 30_000);
 
-  it('shows the count on the menu’s Beita card, and keeps the best run', () => {
+  it('shows the count on the menu’s part 3 card, and keeps the best run', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
     const card = () => container.querySelector('[data-phase-card="beita"]')!;
 
-    fireEvent.click(ui.getByRole('button', { name: /Beita/ }));
+    fireEvent.click(ui.getByRole('button', { name: /3\. Nettójónajafnan/ }));
     start(container);
     play(container, ['wrong-predict', 'equation-twice']);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(card().textContent).toContain(`${SCENARIOS.length - 2} af ${SCENARIOS.length} rétt`);
 
     // A worse run afterwards does not take the better count off the card.
-    fireEvent.click(ui.getByRole('button', { name: /Beita/ }));
+    fireEvent.click(ui.getByRole('button', { name: /3\. Nettójónajafnan/ }));
     start(container);
     play(container, ['wrong-predict', 'wrong-predict', 'wrong-predict']);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));

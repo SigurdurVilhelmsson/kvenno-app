@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { challenges, typeNames, type CompoundType } from '../data/challenges';
 import { COMPOUNDS } from '../data/compounds';
 import { segmentName } from '../data/naming';
 import { quizQuestions, warmupQuestions } from '../data/rules';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * How a test plays this game: the fixed buttons of `docs/game-ux-standard.md`
@@ -48,7 +48,7 @@ export function hasRunningScore(): boolean {
   return /\bStig:\s*\d/.test(text) || /\d+\s*stig\b/.test(text) || /Rétt:\s*\d/.test(text);
 }
 
-// ── Stig 1 ──────────────────────────────────────────────────────────────────
+// ── part 1 ──────────────────────────────────────────────────────────────────
 
 /** Through the four rule pages to the first question. */
 export function startLevel1(): void {
@@ -56,10 +56,10 @@ export function startLevel1(): void {
   press('Byrja');
 }
 
-/** The question on screen in Stig 1. */
+/** The question on screen in part 1. */
 export const question1 = () => document.getElementById('nk-l1-question')?.textContent ?? '';
 
-/** What Stig 1 is asking: an element to sort, or one of the ten rule questions. */
+/** What part 1 is asking: an element to sort, or one of the ten rule questions. */
 export function item1() {
   const text = question1();
   if (text === 'Málmur eða málmleysingi?') {
@@ -83,13 +83,13 @@ export function pick1(right: boolean): string {
   return text;
 }
 
-// ── Stig 2 ──────────────────────────────────────────────────────────────────
+// ── part 2 ──────────────────────────────────────────────────────────────────
 
-/** The formula on screen in Stig 2 and Stig 3. */
+/** The formula on screen in parts 2 and 3. */
 export const formula = () =>
   document.querySelector('[data-item-start] .font-mono')?.textContent?.trim() ?? '';
 
-/** The compound Stig 2 is on. */
+/** The compound part 2 is on. */
 export const challenge2 = () => challenges.find((c) => c.formula === formula())!;
 
 export const pickType = (type: CompoundType) =>
@@ -112,7 +112,7 @@ export function typeName(value: string): void {
   fireEvent.change(nameField(), { target: { value } });
 }
 
-// ── Stig 3 ──────────────────────────────────────────────────────────────────
+// ── part 3 ──────────────────────────────────────────────────────────────────
 
 export const tray = () => screen.getByRole('group', { name: 'Tiltækir partar:' });
 export const built = () => screen.getByRole('group', { name: 'Þitt nafn:' });

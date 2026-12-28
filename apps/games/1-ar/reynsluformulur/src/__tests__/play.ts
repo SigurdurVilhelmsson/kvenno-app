@@ -6,7 +6,7 @@ import { solveCombustion } from '../data/combustion';
 import { ATOMS, BURNING, CRUCIBLE_PAGE, LONGER } from '../data/deigla';
 
 /**
- * How the tests play Æfa and Beita: through the fields and buttons a student
+ * How the tests play parts 2 and 3: through the fields and buttons a student
  * uses, with the answers worked out from the same data the screens read.
  */
 
@@ -47,7 +47,7 @@ export function fillColumn(
 }
 
 /**
- * One compound of Æfa, start to finish. `wrongTries` wrong checks are made on
+ * One compound of part 2, start to finish. `wrongTries` wrong checks are made on
  * the first column before it is answered right: one leaves the compound
  * counting, two print the values, and it no longer counts.
  */
@@ -65,7 +65,7 @@ export function playTable(container: HTMLElement, item: TableItem, wrongTries = 
   });
 }
 
-/** Æfa from compound `from` up to, not including, compound `to`, all right. */
+/** Part 2 from compound `from` up to, not including, compound `to`, all right. */
 export function playTables(container: HTMLElement, from: number, to: number) {
   for (let i = from; i < to; i++) {
     playTable(container, AEFA_ITEMS[i]);
@@ -73,7 +73,7 @@ export function playTables(container: HTMLElement, from: number, to: number) {
   }
 }
 
-/** Types an answer to the Beita problem on screen: the right one, or the one given. */
+/** Types an answer to the part 3 problem on screen: the right one, or the one given. */
 export function answerBeita(
   container: HTMLElement,
   item: BeitaItem,
@@ -97,7 +97,7 @@ export function answerBeita(
   press(container, 'Athuga');
 }
 
-/** Beita from problem `from` up to, not including, problem `to`, all right. */
+/** Part 3 from problem `from` up to, not including, problem `to`, all right. */
 export function playBeita(container: HTMLElement, from: number, to: number) {
   for (let i = from; i < to; i++) {
     answerBeita(container, BEITA_ITEMS[i]);

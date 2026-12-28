@@ -14,7 +14,7 @@ export interface SolubilityData {
   formula: string;
   type: 'solid' | 'gas';
   solubility: [number, number, number, number, number, number];
-  /** Its curve, and its particles in Stig 2's beakers. */
+  /** Its curve, and its particles in part 2's beakers. */
   color: string;
 }
 

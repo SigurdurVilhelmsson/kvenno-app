@@ -2,6 +2,12 @@
 import { render } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import { Level1 } from '../components/Level1';
+import { generateProblem, type ConvType } from '../components/Level2';
+import { buildProblem, DESCRIPTORS } from '../components/Level3';
+import { atomWord } from '../data/atomWords';
+import { COMPOUNDS } from '../data/compounds';
+import { ELEMENTS } from '../data/elements';
 import {
   TITLES,
   check,
@@ -13,20 +19,14 @@ import {
   write,
   written,
 } from './play';
-import { Level1 } from '../components/Level1';
-import { generateProblem, type ConvType } from '../components/Level2';
-import { buildProblem, DESCRIPTORS } from '../components/Level3';
-import { atomWord } from '../data/atomWords';
-import { COMPOUNDS } from '../data/compounds';
-import { ELEMENTS } from '../data/elements';
 
 /**
  * Names inside sentences, in the case the sentence needs.
  *
  * Every question template put the compound's label name straight after `af`,
- * which governs the dative, so Stig 2 asked `Hversu mörg mól eru í 445 g af
- * Nitur (N₂)?` — capital and nominative — and `af Þvottasódi`. Stig 3
- * lower-cased it and was still nominative: `sameindir af vatn`. Stig 1 praised
+ * which governs the dative, so part 2 asked `Hversu mörg mól eru í 445 g af
+ * Nitur (N₂)?` — capital and nominative — and `af Þvottasódi`. Part 3
+ * lower-cased it and was still nominative: `sameindir af vatn`. Part 1 praised
  * a right answer with `Mólmassi Vatn er`, where `Mólmassi` wants the genitive.
  * And the atoms were built from the element's name, `Súrefni-atóm`, where the
  * word is the compound `súrefnisatóm`.
@@ -64,7 +64,7 @@ describe('the case forms in the data', () => {
   it.each(COMPOUNDS.map((c) => [c.formula, c] as const))(
     '%s — each form is one name, never two with a slash between',
     (_formula, compound) => {
-      // Sucrose read `af súkrósa/sykri` inside every Stig 2 and 3 question until
+      // Sucrose read `af súkrósa/sykri` inside every parts 2 and 3 question until
       // 2026-12-22: the label lost its slash on 2026-11-15 and the cases did not.
       for (const form of [compound.name, compound.nameDative, compound.nameGenitive]) {
         expect(form, form).not.toContain('/');
@@ -88,7 +88,7 @@ describe('the case forms in the data', () => {
   });
 });
 
-describe('Stig 2 questions', () => {
+describe('Part 2 questions', () => {
   it.each(COMPOUNDS.map((c) => [c.formula, c] as const))(
     '%s — the compound after `af` is in the dative, in lower case',
     (formula, compound) => {
@@ -111,7 +111,7 @@ describe('Stig 2 questions', () => {
   });
 });
 
-describe('Stig 3 questions', () => {
+describe('Part 3 questions', () => {
   it.each(DESCRIPTORS.map((d, i) => [i, d] as const))('problem %i', (_i, d) => {
     const compound = byFormula(d.formula);
     const q = buildProblem(d).question;
@@ -137,7 +137,7 @@ describe('the atom words', () => {
   });
 });
 
-describe('Stig 1 feedback', () => {
+describe('Part 1 feedback', () => {
   it('names one atom too many with the compound word, and a right answer in the genitive', () => {
     render(<Level1 title={TITLES[1]} onBack={vi.fn()} onComplete={vi.fn()} />);
     startLevel1();

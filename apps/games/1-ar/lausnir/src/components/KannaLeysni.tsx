@@ -11,22 +11,22 @@ import {
 
 /**
  * Kanna leysni: the solubility curves, as a page to try things on
- * (`docs/game-ux-standard.md`), in front of Stig 2, whose temperature
+ * (`docs/game-ux-standard.md`), in front of part 2, whose temperature
  * questions are read off them. It had no card of its own until Siggi ruled
  * that it gets one (2026-12-24); until then the only way to it was the grey
- * button inside Stig 2, which is still there.
+ * button inside part 2, which is still there.
  *
  * Nothing is graded or counted. A line says what is left to try, the slider
  * and the gases. Once both are done, what to take from the curves stands
  * there, with the one orange button. `Byrja` marks the page done and opens
- * Stig 2, the practice that follows it.
+ * part 2, the practice that follows it.
  *
  * On a laptop the chart and its slider are on the left and the rest, the way
  * on included, on the right, so nothing is under the screen at 1366 by 768.
  */
 
 interface KannaLeysniProps {
-  /** `Byrja`: the page is done and Stig 2 follows. */
+  /** `Byrja`: the page is done and part 2 follows. */
   onComplete: () => void;
   onBack: () => void;
 }

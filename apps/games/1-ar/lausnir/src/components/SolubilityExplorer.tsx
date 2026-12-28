@@ -11,7 +11,7 @@ import { SolubilityCurves } from './SolubilityCurves';
  * substances, solids or gases. Nothing here is graded.
  *
  * It is shown in two places: on the page `Kanna leysni`, which has a card of
- * its own on the menu (Siggi, 2026-12-24), and in the dialog Stig 2's grey
+ * its own on the menu (Siggi, 2026-12-24), and in the dialog part 2's grey
  * button opens over a question, where the level's hints send the student to
  * read a curve. What to take from the curves is the page's (`KannaLeysni.tsx`)
  * and not the dialog's, where it would answer the question behind it.
@@ -20,7 +20,7 @@ import { SolubilityCurves } from './SolubilityCurves';
  * gas dissolves a hundred times less than table salt does.
  */
 
-/** The page's name: on its menu card, its bar, Stig 2's button and the dialog's heading. */
+/** The page's name: on its menu card, its bar, part 2's button and the dialog's heading. */
 export const KANNA_LEYSNI_TITLE = 'Kanna leysni';
 
 type Kind = SolubilityData['type'];
@@ -35,7 +35,7 @@ export interface SolubilityExplorerState {
 }
 
 /**
- * The explorer's state, held by whoever shows it, so that Stig 2's dialog
+ * The explorer's state, held by whoever shows it, so that part 2's dialog
  * opens where the student left it.
  */
 export function useSolubilityExplorer(): SolubilityExplorerState {

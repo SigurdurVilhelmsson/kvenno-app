@@ -23,7 +23,7 @@ function unitAfter(start: string, path: string[]): string {
   return unit;
 }
 
-describe('Stig 2 problems', () => {
+describe('Part 2 problems', () => {
   it.each(level2Problems.map((p) => [p.id, p] as const))(
     '%s: the factors carry the start unit to the target unit',
     (_id, p) => {
@@ -49,7 +49,7 @@ describe('Stig 2 problems', () => {
   });
 });
 
-describe('Stig 0 rounding items', () => {
+describe('Markverðir stafir rounding items', () => {
   it('give a calculation, not an instrument, as the reason to round away shown digits', () => {
     // An instrument that shows four figures measures to four (m68690).
     for (const item of ROUND_ITEMS) {

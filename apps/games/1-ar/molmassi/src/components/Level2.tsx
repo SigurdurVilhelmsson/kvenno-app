@@ -21,9 +21,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { AnswerField, ToolButton } from './AnswerField';
-import { PeriodicTable } from './PeriodicTable';
-import { WorkedText } from './WorkedText';
 import { atomWord } from '../data/atomWords';
 import {
   AVOGADRO,
@@ -45,6 +42,9 @@ import {
   distinctSlips,
   type Slip,
 } from '../utils/slips';
+import { AnswerField, ToolButton } from './AnswerField';
+import { PeriodicTable } from './PeriodicTable';
+import { WorkedText } from './WorkedText';
 
 const TOTAL = 10;
 
@@ -120,7 +120,7 @@ export function answerLabel(problem: Problem): string {
 
 /**
  * A molar mass as printed in a worked solution: the three decimals of the game's atomic masses,
- * as in Stig 1 and 3. That is all of it, so the line gives the printed result on a calculator;
+ * as in parts 1 and 3. That is all of it, so the line gives the printed result on a calculator;
  * with two decimals one line in ten was off in its last figure (`worked-lines.test.ts`). The sum
  * itself carries float noise (HCl is 36.458000000000006), which must not reach the screen.
  */
@@ -139,7 +139,7 @@ export function isGas(c: Compound): boolean {
 
 /**
  * What one mole of this compound is a mole of: molecules, or — for an ionic
- * compound, which has none — formula units. Stig 3 already said
+ * compound, which has none — formula units. Part 3 already said
  * `formúlueiningar` for NaCl; this level asked for the `sameindir` in it.
  */
 export function particlesOf(c: Compound): string {
@@ -413,7 +413,7 @@ const FACTORS = [
 export const NOT_POSITIVE = 'Svarið þarf að vera stærra en núll.';
 
 /**
- * Stig 2: a teaching page, then ten conversions between grams, moles,
+ * Part 2: a teaching page, then ten conversions between grams, moles,
  * particles and litres of gas (`docs/game-ux-standard.md`, the practice loop).
  *
  * A wrong first try is told the slip its number makes (a factor the wrong way

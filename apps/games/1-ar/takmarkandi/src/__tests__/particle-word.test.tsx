@@ -4,21 +4,21 @@ import { join } from 'node:path';
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { FAR_OFF, TITLES, begin, check, next, options, setup, write } from './play';
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
+import { FAR_OFF, TITLES, begin, check, next, options, setup, write } from './play';
 
 setup();
 
 /**
- * Stig 1 and 2 count the particles of a reaction, and they are not all
+ * Parts 1 and 2 count the particles of a reaction, and they are not all
  * molecules: Mg, Na, K, Ca, Zn and Cu are atoms, and they react to ionic
  * formula units. The game called every one of them a `sameind` — the
  * misconception CURRICULUM_REVIEW.md B7 names, which Mólmassi corrects later.
  *
  * Siggi's ruling, 2026-10-23 (mobile-pass decision 57 (a)): the neutral
- * `eindir` throughout Stig 1 and 2, for H₂ and O₂ as well, so one word covers
- * every particle the student counts. Stig 3 weighs in grams and is untouched.
+ * `eindir` throughout parts 1 and 2, for H₂ and O₂ as well, so one word covers
+ * every particle the student counts. Part 3 weighs in grams and is untouched.
  *
  * These play the real levels through their buttons and read what a student
  * reads and what a screen reader says: the text and every aria-label.
@@ -36,7 +36,7 @@ function expectNoMolecules(root: HTMLElement, where: string) {
   expect(readable(root), where).not.toMatch(/sameind/i);
 }
 
-describe('Stig 1', () => {
+describe('1. Hvort klárast fyrst?', () => {
   it('calls what it counts eindir, on the teaching page, every question and its verdict', () => {
     const { container } = render(
       <Level1 title={TITLES[1]} onComplete={() => {}} onBack={() => {}} />
@@ -69,7 +69,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Hve mikið myndast?', () => {
   it('calls what it counts eindir, on every question and both its verdicts', () => {
     const { container } = render(
       <Level2 title={TITLES[2]} onComplete={() => {}} onBack={() => {}} />
@@ -96,7 +96,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('the source of Stig 1 and 2', () => {
+describe('the source of parts 1 and 2', () => {
   // A string only some draws reach would slip past the plays above.
   it.each([
     'components/Level1.tsx',

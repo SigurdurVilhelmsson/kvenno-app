@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Stig 1's automatic hint opens after three wrong tries, not after three taps —
+ * Part 1's automatic hint opens after three wrong tries, not after three taps —
  * decisions item 24 (a).
  *
  * Every challenge reported every tap as an attempt, right or wrong, and the
@@ -15,8 +15,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level1Conceptual } from '../components/Level1Conceptual';
+import { clockPastNextGuard } from './next-guard-clock';
 
 afterEach(cleanup);
 clockPastNextGuard();

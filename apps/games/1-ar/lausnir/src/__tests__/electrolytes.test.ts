@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { CLASSES, KIND_NAMES, SOLUTES, classOf, classify } from '../data/electrolytes';
 
 /**
- * Stig 0's content, checked for the two defects its ancestor shipped.
+ * Rafkleyfi's content, checked for the two defects its ancestor shipped.
  *
  * The old `jonir-i-lausn` leaked the answer in all fifteen of its Level-1
  * descriptions and stored the class independently of the reason. Both are

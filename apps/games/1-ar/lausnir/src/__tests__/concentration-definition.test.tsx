@@ -9,7 +9,7 @@ import { Level2 } from '../components/Level2';
 /**
  * Year-1 audit, Phase 0 item 2 (2026-11-15).
  *
- * Stig 1 used to define concentration as particles over volume. The book's
+ * Part 1 used to define concentration as particles over volume. The book's
  * definition is moles of solute per litre of solution (ch. 3, m68703); the
  * drawn particle is a scale, each one standing for 0,01 mól. And the particles
  * are eindir, not molecules: the level's solutions include NaCl, which has none.
@@ -18,7 +18,7 @@ import { Level2 } from '../components/Level2';
 const level1 = readFileSync(join(__dirname, '..', 'components', 'Level1.tsx'), 'utf8');
 const level2 = readFileSync(join(__dirname, '..', 'components', 'Level2.tsx'), 'utf8');
 
-describe('Stig 1 defines concentration as the book does', () => {
+describe('Part 1 defines concentration as the book does', () => {
   it('writes mólstyrkur = mól ÷ lítrar and never particles over volume', () => {
     expect(level1).toMatch(/Mólstyrkur = mól ÷ lítrar/);
     expect(level1).not.toMatch(/Styrkur = \(?s?a?meind/i);
@@ -28,13 +28,13 @@ describe('Stig 1 defines concentration as the book does', () => {
     expect(level1).toMatch(/ein eind er 0,01 mól/);
   });
 
-  it('calls the drawn particles eindir, in Stig 1 and Stig 2', () => {
+  it('calls the drawn particles eindir, in parts 1 and 2', () => {
     expect(level1).not.toMatch(/s[a]meind/i);
     expect(level2).not.toMatch(/s[a]meind/i);
   });
 });
 
-describe('Stig 2 marks the chosen answer for a screen reader', () => {
+describe('Part 2 marks the chosen answer for a screen reader', () => {
   it('is a radio group, with only the option chosen checked', () => {
     render(<Level2 onComplete={() => {}} onBack={() => {}} />);
     const options = screen.getAllByRole('radio');

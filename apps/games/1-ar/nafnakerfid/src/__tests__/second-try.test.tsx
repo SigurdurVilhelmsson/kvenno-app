@@ -2,6 +2,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
+import { MISCONCEPTIONS, warmupQuestions, type QuizQuestion } from '../data/rules';
 import {
   check,
   item1,
@@ -15,18 +17,16 @@ import {
   startLevel1,
   verdictText,
 } from './play';
-import { LEVEL1_ITEMS, Level1 } from '../components/Level1';
-import { MISCONCEPTIONS, warmupQuestions, type QuizQuestion } from '../data/rules';
 
 setup();
 
 /**
- * Second tries in Stig 1 (`docs/game-ux-standard.md`): a wrong first choice
+ * Second tries in part 1 (`docs/game-ux-standard.md`): a wrong first choice
  * gets a reason and `Reyna aftur`, a right second choice counts, a second
  * wrong one prints the answer. An element has two options, so the other one
  * *is* the answer and there is no second try at it.
  *
- * (Stig 2's and Stig 3's are in `level-results.test.tsx`, Frá nafni til
+ * (part 2's and part 3's are in `level-results.test.tsx`, Frá nafni til
  * formúlu's in `name-to-formula.test.tsx`.)
  */
 

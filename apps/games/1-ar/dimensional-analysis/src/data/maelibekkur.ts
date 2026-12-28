@@ -5,7 +5,7 @@
  * class fills in say the same thing (`docs/game-ux-standard.md`, lab bench).
  *
  * Nothing here is a typed answer. A measurement is a written number, and every
- * answer is derived from the measurements by the rules Stig 0 teaches: a
+ * answer is derived from the measurements by the rules Markverðir stafir teaches: a
  * difference keeps the fewest decimal places, a quotient the fewest significant
  * figures. That is how the copper and lead answers come to two figures.
  */

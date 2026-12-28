@@ -9,7 +9,7 @@ import { throughSheet } from './reglublad-play';
 clockPastNextGuard();
 
 /**
- * Kanna's way on opens Skilja and Skilja's opens Æfa. Both once dropped the
+ * Kanna's way on opens part 1 and part 1's opens part 2. Both once dropped the
  * student back on the menu instead, under a button that named the next phase
  * (`1-ar/lausnir` had the same defect). Each records the phase as done and
  * opens the next one. Since 2026-12-22 the buttons carry the shared words:
@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 describe('the way on goes to the next phase', () => {
-  it('Kanna → Skilja → Æfa, each marked done on the menu', () => {
+  it('Kanna → part 1 → part 2, each marked done on the menu', () => {
     const { container, unmount } = render(<App />);
     const ui = within(container);
     const bar = () => ui.getByRole('heading', { level: 1 }).textContent;
@@ -48,8 +48,8 @@ describe('the way on goes to the next phase', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Helltu saman' }));
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
 
-    expect(bar()).toBe('Skilja');
-    // Skilja opens on the rule sheet, then sets it beside the book's table.
+    expect(bar()).toBe('1. Leysnireglur og jónajöfnur');
+    // part 1 opens on the rule sheet, then sets it beside the book's table.
     expect(ui.getByRole('heading', { name: 'Reglublaðið' })).toBeTruthy();
     throughSheet(container);
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
@@ -61,7 +61,7 @@ describe('the way on goes to the next phase', () => {
     expect(ui.queryByRole('button', { name: 'Áfram' })).toBeNull();
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
 
-    expect(bar()).toBe('Æfa');
+    expect(bar()).toBe('2. Auðleyst eða torleyst?');
     expect(ui.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })).toBeTruthy();
 
     fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
@@ -92,18 +92,18 @@ describe('the menu', () => {
     const { container, unmount } = render(<App />);
     const text = container.textContent ?? '';
     // The three blocks that stood between the title and the cards are gone:
-    // the overview, "Þú lærir" and "Lykilskref" (the last is on Beita's page).
+    // the overview, "Þú lærir" and "Lykilskref" (the last is on part 3's page).
     expect(text).not.toContain('Fjórir áfangar');
     expect(text).not.toContain('Þú lærir');
     expect(text).not.toContain('Lykilskref');
     expect(text).toContain('Af hverju útfellingarhvörf?');
     expect(text).toContain('Kafli 4 — Efnafræði 2e');
-    // Nærmynd, the four phases and the two practices beside them.
+    // Kanna, then Nærmynd of what it showed, the three parts and the two practices.
     expect(
       [...container.querySelectorAll('[data-phase-card]')].map((card) =>
         card.getAttribute('data-phase-card')
       )
-    ).toEqual(['naermynd', 'kanna', 'skilja', 'aefa', 'beita', 'glosin', 'flokkar']);
+    ).toEqual(['kanna', 'naermynd', 'skilja', 'aefa', 'beita', 'glosin', 'flokkar']);
     unmount();
   });
 });

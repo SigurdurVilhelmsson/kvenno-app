@@ -4,7 +4,7 @@
  *
  * Every screen of this game is taller than a phone, and the button that moves
  * on sits at the foot of it. The browser keeps the scroll offset when React
- * swaps the content, so Stig 2's first problem opened about 800 px down, with
+ * swaps the content, so part 2's first problem opened about 800 px down, with
  * its context and starting value above the screen. The levels are on the
  * shared parts now (`SectionBar`, `PracticeFrame`, `PracticeActions`), and
  * these tests hold the game to what they give:
@@ -17,7 +17,7 @@
  *   view.
  * - `Næsta` opens the next item with focus on its prompt; `Reyna aftur`
  *   returns focus to what is to be changed.
- * - On a phone, a wrong pair in Stig 1's fraction challenge brings its
+ * - On a phone, a wrong pair in part 1's fraction challenge brings its
  *   explanation into view: it opens after the block tray, below the fold.
  *
  * jsdom has no layout, so every box is stubbed at one place (`top`).
@@ -122,7 +122,7 @@ function expectVerdictFocused() {
   expect(focused()?.getAttribute('aria-label')).toBe('Niðurstaða');
 }
 
-/** Stig 2's first problem, built in click mode with its right chain, and `typed` as its value. */
+/** Part 2's first problem, built in click mode with its right chain, and `typed` as its value. */
 function answerLevel2(typed: string) {
   press(button(/Skipta í hnappalista/));
   for (const factor of level2Problems[0].correctPath) {
@@ -140,28 +140,39 @@ describe('the menu', () => {
     expect(container.querySelector('header')).not.toBeNull();
     expect(scrollTo).not.toHaveBeenCalled();
 
-    press(button(/Stig 2: Beiting/));
+    press(button(/2\. Stuðlar í keðju/));
     expect(container.querySelector('header')).toBeNull();
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 2: Beiting');
+    expect(focused()?.textContent).toBe('2. Stuðlar í keðju');
   });
 
   it('focuses the first level not yet done when the student comes back', () => {
-    // Stig 0 has a count, Stig 1 is done from an old save: Stig 2 is next.
+    // Markverðir stafir has a count, part 1 is done from an old save: part 2 is next.
     localStorage.setItem(
       'dimensional-analysis-progress',
       JSON.stringify({ completed: [1], level0Correct: 12, level0Total: 16 })
     );
     render(<App />);
-    press(button(/Stig 3: Útreikningar/));
+    press(button(/3\. Lengri dæmi og villuleit/));
     press(button(/Til baka/));
     expect(focused()?.getAttribute('data-level-card')).toBe('2');
   });
 
+  it('goes to Markverðir stafir after part 2, before part 3 marks figures', () => {
+    localStorage.setItem(
+      'dimensional-analysis-progress',
+      JSON.stringify({ completed: [1], level2Correct: 12, level2Total: 17 })
+    );
+    render(<App />);
+    press(button(/Tveir kvarðar/));
+    press(button(/Til baka/));
+    expect(focused()?.getAttribute('data-level-card')).toBe('0');
+  });
+
   it('sends someone new to the opening, and past it once it is done', () => {
     const { unmount } = render(<App />);
-    press(button(/Stig 3: Útreikningar/));
+    press(button(/3\. Lengri dæmi og villuleit/));
     press(button(/Til baka/));
     expect(focused()?.getAttribute('data-level-card')).toBe('kvardar');
     unmount();
@@ -171,13 +182,13 @@ describe('the menu', () => {
       JSON.stringify({ completed: [], kvardarCompleted: true })
     );
     render(<App />);
-    press(button(/Stig 3: Útreikningar/));
+    press(button(/3\. Lengri dæmi og villuleit/));
     press(button(/Til baka/));
-    expect(focused()?.getAttribute('data-level-card')).toBe('0');
+    expect(focused()?.getAttribute('data-level-card')).toBe('1');
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Stuðlar í keðju', () => {
   it('opens the first problem at the top of the page, with focus on the heading', () => {
     render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
     frame();
@@ -248,7 +259,7 @@ describe('Stig 2', () => {
 });
 
 describe('the other levels', () => {
-  it('Stig 1 opens the first challenge at the top, with focus on the heading', () => {
+  it('part 1 opens the first challenge at the top, with focus on the heading', () => {
     render(<Level1Conceptual onComplete={vi.fn()} onBack={vi.fn()} />);
     frame();
     scrollTo.mockClear();
@@ -258,7 +269,7 @@ describe('the other levels', () => {
     expect(screen.getByText('Jafngildi eininga')).toBeTruthy();
   });
 
-  it('Stig 1 moves focus to the verdict when a challenge is solved', () => {
+  it('part 1 moves focus to the verdict when a challenge is solved', () => {
     render(<Level1Conceptual onComplete={vi.fn()} onBack={vi.fn()} />);
     press(button('Byrja'));
     press(button('Bæta við 1 lítra'));
@@ -266,7 +277,7 @@ describe('the other levels', () => {
     expect(focused()?.textContent).toContain('Rétt!');
   });
 
-  it("Stig 1 C2 brings a wrong pair's explanation into view on a phone only", () => {
+  it("part 1 C2 brings a wrong pair's explanation into view on a phone only", () => {
     const wrongPair = () => {
       render(<Level1Conceptual onComplete={vi.fn()} onBack={vi.fn()} />);
       press(button('Byrja'));
@@ -293,17 +304,17 @@ describe('the other levels', () => {
     expect(scrollBy).not.toHaveBeenCalled();
   });
 
-  it('Stig 3 opens the first challenge at the top, with focus on the heading', () => {
+  it('part 3 opens the first challenge at the top, with focus on the heading', () => {
     render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     frame();
     scrollTo.mockClear();
     press(button('Byrja'));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Stig 3: Útreikningar');
+    expect(focused()?.textContent).toBe('3. Lengri dæmi og villuleit');
   });
 
-  it('Stig 0 moves focus to the verdict, and a quick second tap does not skip it', () => {
+  it('Markverðir stafir moves focus to the verdict, and a quick second tap does not skip it', () => {
     const { container } = render(<Level0SigFigs onComplete={vi.fn()} onBack={vi.fn()} />);
     press(button('Byrja'));
     expect(focused()?.tagName).toBe('H1');

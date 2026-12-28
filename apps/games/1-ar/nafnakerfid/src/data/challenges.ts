@@ -1,7 +1,7 @@
 import { foldPrefixVowel } from '../utils/nameMatch';
 
 /**
- * Stig 2's twelve compounds, the four types they fall into, and how a typed
+ * Part 2's twelve compounds, the four types they fall into, and how a typed
  * name is read. Each compound is worked in three steps: its type, how the name
  * is built, and the name itself.
  */

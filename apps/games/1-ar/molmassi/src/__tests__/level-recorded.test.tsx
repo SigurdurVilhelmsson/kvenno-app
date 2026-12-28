@@ -2,17 +2,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { begin, problem3, result, scientific, write } from './play';
 import App from '../App';
+import { begin, problem3, result, scientific, write } from './play';
 
 /**
  * A level is recorded as its result screen opens, and the best run is kept
  * (`docs/game-ux-standard.md`).
  *
- * The history this replaces: Stig 3 once recorded itself and switched to the
+ * The history this replaces: part 3 once recorded itself and switched to the
  * menu in one step, so its summary showed for no frames at all; then it
  * recorded only from a `Ljúka stigi` on the summary (mobile-pass decision
- * 42 (c)), and Stig 2 only at six of ten or better. The result screen has two
+ * 42 (c)), and part 2 only at six of ten or better. The result screen has two
  * buttons now, `Til baka í valmynd` and `Æfa aftur`, and neither records
  * anything: the screen opening does.
  *
@@ -46,9 +46,9 @@ const press = (name: string | RegExp) => {
 /** A number no problem in this game comes to. */
 const WRONG = '0,000001';
 
-/** Plays Stig 3 from the menu to its result, answering `right` of the eight right. */
+/** Plays part 3 from the menu to its result, answering `right` of the eight right. */
 function playLevel3(right: number) {
-  press(/Stig 3/);
+  press(/3\. Dæmi í þremur skrefum/);
   for (let question = 0; question < 8; question++) {
     write(question < right ? scientific(problem3().answer) : WRONG);
     press('Athuga');
@@ -56,7 +56,7 @@ function playLevel3(right: number) {
   }
 }
 
-describe('Stig 3 is recorded as its result opens', () => {
+describe('Part 3 is recorded as its result opens', () => {
   it('shows the result after the last question and has recorded it, even at 0 of 8', () => {
     render(<App />);
     playLevel3(0);
@@ -68,7 +68,9 @@ describe('Stig 3 is recorded as its result opens', () => {
     render(<App />);
     playLevel3(3);
     press('Til baka í valmynd');
-    expect(screen.getByRole('button', { name: /Stig 3/ }).textContent).toContain('✓ 3 af 8 rétt');
+    expect(screen.getByRole('button', { name: /3\. Dæmi í þremur skrefum/ }).textContent).toContain(
+      '✓ 3 af 8 rétt'
+    );
   });
 
   it('drops a press on the result’s buttons within 400 ms of its opening', () => {
@@ -81,7 +83,7 @@ describe('Stig 3 is recorded as its result opens', () => {
     expect(result()).toBe('0 af 8 rétt');
     press('Til baka í valmynd');
     expect(result()).toBeNull();
-    expect(screen.getByRole('button', { name: /Stig 3/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /3\. Dæmi í þremur skrefum/ })).toBeTruthy();
   });
 
   it('keeps the best run when a later one is worse', () => {
@@ -114,20 +116,20 @@ describe('Stig 3 is recorded as its result opens', () => {
 
   it('records nothing for a level left by "Til baka" before its end', () => {
     render(<App />);
-    press(/Stig 3/);
+    press(/3\. Dæmi í þremur skrefum/);
     write(WRONG);
     press('Athuga');
     press('Næsta');
     press(/Til baka$/);
-    expect(screen.getByRole('button', { name: /Stig 3/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /3\. Dæmi í þremur skrefum/ })).toBeTruthy();
     expect(saved().level3Completed).toBeFalsy();
   });
 });
 
-describe('Stig 2 is recorded at any count', () => {
+describe('Part 2 is recorded at any count', () => {
   it('records 0 of 10, which the six-of-ten gate used to leave unrecorded', () => {
     render(<App />);
-    press(/Stig 2/);
+    press(/2\. Í mól og til baka/);
     // First time in: the teaching page comes before the ten.
     later();
     begin();
@@ -139,7 +141,7 @@ describe('Stig 2 is recorded at any count', () => {
     expect(result()).toBe('0 af 10 rétt');
     expect(saved()).toMatchObject({ level2Completed: true, level2Correct: 0, level2Total: 10 });
     press('Til baka í valmynd');
-    expect(screen.getByRole('button', { name: /Stig 2/ }).textContent).toMatch(
+    expect(screen.getByRole('button', { name: /2\. Í mól og til baka/ }).textContent).toMatch(
       /(?<!✓ )0 af 10 rétt/
     );
   });

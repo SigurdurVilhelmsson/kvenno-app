@@ -24,7 +24,7 @@ describe('Stilla efnajöfnur is in Icelandic only', () => {
     expect(
       screen.getByText('Lærðu að stilla efnajöfnur - undirstaða hlutfallaefnafræði')
     ).toBeTruthy();
-    expect(screen.getByText('Stig 1: Einfaldar jöfnur')).toBeTruthy();
+    expect(screen.getByText('1. Atómin talin')).toBeTruthy();
     expect(screen.getByText('Stilla einfaldar efnajöfnur með litlum stuðlum')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();

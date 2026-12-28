@@ -14,10 +14,10 @@
  *   skip the verdict either.
  * - A tap on the verdict in its first 400 ms (the second half of a double tap on `Athuga`,
  *   once the page has moved to show the verdict) is dropped, so 'Af hverju?' stays open.
- * - Stig 2: a wrong type keeps the step, and `Reyna aftur` returns focus to the types; the
+ * - Part 2: a wrong type keeps the step, and `Reyna aftur` returns focus to the types; the
  *   name field does not take focus by itself; an opened hint takes focus and stays; Enter
  *   in the field is dropped within 400 ms of `Reyna aftur`.
- * - Stig 3: a part pressed moves, and focus goes to the part that took its place; the spent
+ * - Part 3: a part pressed moves, and focus goes to the part that took its place; the spent
  *   tray is hidden on a phone, and `Reyna aftur` brings it back with the name as it was built.
  *
  * jsdom has no layout, so every box is stubbed: each element's top is `top`.
@@ -122,7 +122,7 @@ describe('screen swaps', () => {
     const view = within(render(<App />).container);
     press(view.getByRole('button', { name: /Grunnreglur/ }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Stig 1: Grunnreglur');
+    expect(focused()?.textContent).toBe('1. Grunnreglur');
   });
 
   it('back on the menu with nothing done, the opening is focused', () => {
@@ -134,7 +134,7 @@ describe('screen swaps', () => {
 
   it.each([
     ['the opening', { puslCompleted: true, level1Completed: false }, 'level1'],
-    ['Stig 1 without the opening', { level1Completed: true }, 'level2'],
+    ['part 1 without the opening', { level1Completed: true }, 'level2'],
   ])('back on the menu after %s, the first level not yet done is focused', (_, done, card) => {
     localStorage.setItem('nafnakerfidProgress', JSON.stringify(done));
     const view = within(render(<App />).container);
@@ -168,11 +168,11 @@ describe('screen swaps', () => {
     scrollTo.mockClear();
     press(view.getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
-    expect(focused()?.textContent).toBe('Stig 1: Grunnreglur');
+    expect(focused()?.textContent).toBe('1. Grunnreglur');
   });
 });
 
-describe('Stig 1', () => {
+describe('1. Grunnreglur', () => {
   it.each([
     ['a phone', true],
     ['a desktop', false],
@@ -306,7 +306,7 @@ describe('Stig 1', () => {
   });
 });
 
-describe('Stig 2', () => {
+describe('2. Frá formúlu til nafns', () => {
   const render2 = () => within(render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />).container);
 
   /** KBr: the right type, then the worked step, to the name field. */
@@ -414,7 +414,7 @@ describe('Stig 2', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Byggja nöfn', () => {
   const render3 = () => within(render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />).container);
   const tray = (view: ReturnType<typeof render3>) =>
     view.getByRole('group', { name: 'Tiltækir partar:' });

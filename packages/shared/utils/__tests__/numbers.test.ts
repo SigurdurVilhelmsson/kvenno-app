@@ -95,7 +95,7 @@ describe('parseStudentNumber', () => {
     expect(parseStudentNumber('0,05 M-1s-1')).toBe(0.05);
     expect(parseStudentNumber('25 °C')).toBe(25);
     expect(parseStudentNumber('95 %')).toBe(95);
-    // A bare trailing comma or point changes nothing (Einingagreining Stig 0, rule 4).
+    // A bare trailing comma or point changes nothing (Markverðir stafir, rule 4).
     expect(parseStudentNumber('1200,')).toBe(1200);
     expect(parseStudentNumber('60.')).toBe(60);
   });

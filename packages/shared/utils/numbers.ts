@@ -70,7 +70,7 @@ export function normaliseMinus(text: string): string | null {
  * **Text after the number is read as a unit, unless it carries the number on**
  * (2026-10-23, the trailing-text half of item 5, settled on Claude's
  * recommendation). `4,64 g`, `0,05 M-1s-1` and `25 °C` read as their number,
- * and a bare trailing comma (`1200,`, which Stig 0 of Einingagreining teaches)
+ * and a bare trailing comma (`1200,`, which Einingagreining teaches)
  * changes nothing. But `8,3 × 10²`, `8,3x10^2`, `1,5·10³`, the hyphen range
  * `0,8-1,0` and `1,5,2` used to read as their first number, so a right
  * answer written in standard form was graded as its mantissa; each is `NaN` now,

@@ -11,7 +11,7 @@ import { clockPastNextGuard } from './next-guard-clock';
 clockPastNextGuard();
 
 /**
- * What Stig 2 tells the student after an answer, and what it reports when the
+ * What part 2 tells the student after an answer, and what it reports when the
  * level ends, must agree with the scenarios themselves.
  *
  * Two defects this guards, both found in the 2026-09 mobile pass:
@@ -42,7 +42,7 @@ function next() {
   fireEvent.click(screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ }));
 }
 
-describe('Stig 2 reports how many the student got right', () => {
+describe('Part 2 reports how many the student got right', () => {
   it('a perfect run reports every scenario once, not one extra', () => {
     const onComplete = vi.fn();
     render(<Level2 onComplete={onComplete} onBack={() => {}} />);

@@ -33,7 +33,7 @@ import {
 import { UnitBlock, ConversionFactorBlock } from './UnitBlock';
 import { UnitCancellationVisualizer, chainUnits } from './UnitCancellationVisualizer';
 
-const TITLE = 'Stig 2: Beiting';
+const TITLE = '2. Stuðlar í keðju';
 
 // The one drop zone. Its contents are the chain — see `selectedFactors` below.
 const CHAIN_ZONE = 'conversion-chain';
@@ -166,7 +166,7 @@ function generateDistractors(problem: (typeof level2Problems)[0]): string[] {
 }
 
 /**
- * Stig 2 — Beiting: build a chain of conversion factors and give the value it
+ * Part 2 — Stuðlar í keðju: build a chain of conversion factors and give the value it
  * ends on. One practice loop on the shared parts (`docs/game-ux-standard.md`):
  * a wrong first try says what the chain or the number shows and keeps the
  * answer back; a right second try counts; a second wrong try prints the chain
@@ -446,7 +446,7 @@ export function Level2({
 
           {/* What they'll practice */}
           <div className="rounded-xl bg-warm-50 p-4 sm:p-5 phone:p-3">
-            <h3 className="mb-2 font-bold text-warm-800">Hvað gerist á þessu stigi?</h3>
+            <h3 className="mb-2 font-bold text-warm-800">Hvað gerist í þessum hluta?</h3>
             <p className="text-warm-700">
               Þú velur umreikningsstuðla og byggir keðjur til að breyta einingum. Byrjað er á
               einföldum (eitt skref) og síðan flóknari (tvö skref).

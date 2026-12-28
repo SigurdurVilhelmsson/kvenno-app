@@ -32,8 +32,8 @@
  * have caught `l2-1` and `l2-10`.
  */
 
-import { ATOMIC_MASSES, type ElementSymbol } from './elements';
 import { deriveEmpirical, deriveMolecular, percentComposition } from '../engine/empirical';
+import { ATOMIC_MASSES, type ElementSymbol } from './elements';
 
 export interface Compound {
   id: string;
@@ -44,12 +44,12 @@ export interface Compound {
   difficulty: 'ledd' | 'mid' | 'thung';
   /**
    * The formula as it is usually written, where that is not the atoms in a row: the same atoms,
-   * which a test counts. Kanna prints it; Æfa names it once the empirical formula is found.
+   * which a test counts. Kanna prints it; part 2 names it once the empirical formula is found.
    */
   written?: string;
   /** Where a student meets it. Kanna says it, before anything about the method is known. */
   context: string;
-  /** What to notice in the formula found, said in Æfa in place of `context`. */
+  /** What to notice in the formula found, said in part 2 in place of `context`. */
   found?: string;
 }
 

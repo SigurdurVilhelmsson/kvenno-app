@@ -2,8 +2,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { check, next, result, setup, toNameStep, typeName, verdictText } from './play';
 import { challenges } from '../components/Level2';
+import { check, next, result, setup, toNameStep, typeName, verdictText } from './play';
 
 /**
  * Step 2 builds N₂O₄ as `dí + nitur + tetra + oxíð`, and the textbook's naming
@@ -37,7 +37,7 @@ function answer(typed: string) {
   return { right: text.includes('Rétt!'), counted: result() === '1 af 1 rétt', text };
 }
 
-describe('Stig 2 on N₂O₄', () => {
+describe('Part 2 on N₂O₄', () => {
   it('is in the level', () => {
     expect(challenges).toHaveLength(1);
     expect(challenges[0].correctName).toBe('Díniturtetraoxíð');
