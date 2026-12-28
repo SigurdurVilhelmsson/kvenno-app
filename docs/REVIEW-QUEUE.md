@@ -10231,7 +10231,9 @@ after part 3. The menus say `N af 3 hlutum lokið`.
       `Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.` and
       `Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`; VSEPR-rúmfræði's
       `Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.`; Millisameindakraftar's
-      `Næst greinir þú hvaða kraftar verka í hverju efni.`; and on Rafeindabygging's card in the Year 1
+      `Næst greinir þú hvaða kraftar verka í hverju efni.`; Rafeindabygging's
+      `Rafeindaskipan frumefnis lýsir þessari röðun, og um hana er fjallað í hlutunum sem á eftir koma.`;
+      and on Rafeindabygging's card in the Year 1
       list `Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir`.
 
 **Year 3**
@@ -10294,7 +10296,7 @@ part is counted too. The heading `Fjórir áfangar` is gone.
       `Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun.`;
       Sýrufastinn's `og um hann er fjallað í hlutum 1 til 3 á valmyndinni.`;
       Leysnijafnvægi's `skýringin kemur í 1. hluta`; Varmafræði spámaður's
-      `ΔH° og ΔS° eins og í 2. hluta` and `reiknað í hlutum 1 til 3`
+      `ΔH° og ΔS° eins og í 2. hluta`, `reiknað í hlutum 1 til 3` and `Þetta reiknar þú í hlutum 1 til 3.`
 
 ## D. Work that needs no ruling
 

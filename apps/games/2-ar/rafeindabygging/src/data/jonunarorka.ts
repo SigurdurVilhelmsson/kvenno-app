@@ -214,4 +214,4 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun, og um hana fjalla stigin sem á eftir koma.';
+  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun, og um hana er fjallað í hlutunum sem á eftir koma.';
