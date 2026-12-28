@@ -11,6 +11,9 @@
  * the part is.
  */
 
+import { bondBetween, neighbours, type Molecule } from '@shared/engine/molecule';
+import { DRAWN_RING, listed } from '@shared/engine/moleculeWords';
+
 import { readFamilies, type Family } from './families';
 import {
   alphabetKey,
@@ -33,19 +36,11 @@ import {
   type Parent,
   type SideGroup,
 } from './iupac';
-import { bondBetween, neighbours, type Molecule } from './molecule';
 import { BOND_ENDINGS, BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
 
 /* ------------------------------------------------------------------------------------ */
 /* Words                                                                                  */
 /* ------------------------------------------------------------------------------------ */
-
-/** `2 og 3`, `2, 2 og 4`, `etýl og metýl`. */
-export function listed(items: readonly (string | number)[]): string {
-  const words = items.map(String);
-  if (words.length <= 1) return words.join('');
-  return `${words.slice(0, -1).join(', ')} og ${words[words.length - 1]}`;
-}
 
 const WITH_CARBONS: Record<number, string> = {
   1: 'einu kolefni',
@@ -1514,51 +1509,6 @@ export function explainName(mol: Molecule, parent: Parent, parts: readonly NameP
 /* ------------------------------------------------------------------------------------ */
 /* For a screen reader                                                                    */
 /* ------------------------------------------------------------------------------------ */
-
-/** How a benzene ring looks in the drawing, in the words that follow `hringur`. */
-const DRAWN_RING = 'sem hringur er teiknaður inni í';
-
-/** One carbon of the drawing in words: which it is and what it is bonded to. */
-export function describeCarbon(mol: Molecule, id: number, number?: number): string {
-  // Only carbons are counted: an oxygen is said with the carbon it is drawn on.
-  const carbons = mol.atoms.filter((atom) => atom.element === 'C').map((atom) => atom.id);
-  const nth = (atom: number) => carbons.indexOf(atom) + 1;
-  const every = neighbours(mol, id);
-  const next = every.filter((other) => mol.atoms[other.atom].element === 'C');
-  const bonded = next.map((other) => nth(other.atom)).sort((a, b) => a - b);
-  const multiple = next
-    .filter((other) => !other.bond.aromatic && other.bond.order > 1)
-    .map(
-      (other) =>
-        ` ${other.bond.order === 2 ? 'Tvítengi' : 'Þrítengi'} við kolefni ${nth(other.atom)}.`
-    )
-    .join('');
-  // Everything else as it is drawn: which family it makes is what the student is asked for.
-  const others = every
-    .filter((other) => mol.atoms[other.atom].element !== 'C')
-    .map((other) => {
-      const { element } = mol.atoms[other.atom];
-      if (other.bond.order === 2) return ' Tvítengt súrefni.';
-      const far = neighbours(mol, other.atom).filter((beyond) => beyond.atom !== id);
-      if (far.length > 0) {
-        const where = far.map((beyond) => nth(beyond.atom)).sort((a, b) => a - b);
-        return ` ${element === 'O' ? 'Súrefni' : 'Nitur'} sem tengist ${
-          where.length === 1 ? 'kolefni' : 'kolefnum'
-        } ${listed(where)}.`;
-      }
-      if (element === 'O') return ' OH-hópur.';
-      return element === 'N' ? ' NH₂-hópur.' : ` Halógeninn ${element}.`;
-    })
-    .join('');
-  const tied =
-    bonded.length === 0
-      ? 'Tengist engu öðru kolefni.'
-      : `Tengist ${bonded.length === 1 ? 'kolefni' : 'kolefnum'} ${listed(bonded)}.`;
-  // The ring is described as it is drawn: its name is what the student is asked for.
-  const benzene = mol.atoms[id].aromatic ? ` Í hring ${DRAWN_RING}.` : '';
-  const numbered = number === undefined ? '' : ` Númer ${number}.`;
-  return `Kolefni ${nth(id)} af ${carbons.length}. ${tied}${multiple}${others}${benzene}${numbered}`;
-}
 
 const COUNT_WORDS = ['', 'eitt', 'tvö', 'þrjú'];
 

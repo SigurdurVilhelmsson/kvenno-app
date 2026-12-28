@@ -1,5 +1,6 @@
+import { neighbours, parseSmiles, type Molecule } from '@shared/engine/molecule';
+
 import { nameMolecule } from './iupac';
-import { neighbours, parseSmiles, type Molecule } from './molecule';
 
 /**
  * A molecule as a student puts it together from its name: a chain or a ring with numbered

@@ -2,9 +2,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { LineView } from '../components/LineView';
-import { BOND, layoutMolecule, MARGIN } from '../utils/layout';
-import { parseSmiles } from '../utils/molecule';
+import { parseSmiles } from '../../engine/molecule';
+import { BOND, HYDROGEN_MARGIN, layoutMolecule, MARGIN } from '../../engine/moleculeLayout';
+import { LineView } from '../LineDrawing';
 
 /**
  * The line drawing: a picture, a drawing whose every carbon is a button, or one where only
@@ -170,5 +170,58 @@ describe('with a choice of carbons', () => {
     expect(buttons()[0].getAttribute('aria-label')).toBe(
       'Kolefni 1 af 5. Tengist kolefni 2. Númer 1.'
     );
+  });
+});
+
+describe('words on the carbons', () => {
+  const carbonLabel = (id: number) => `Kolefni ${id + 1}.`;
+
+  it('stand on them, in orange while they are the student`s and in teal once settled', () => {
+    const tags = new Map([[1, 'sp³']]);
+    const { rerender } = render(
+      <LineView mol={BRANCHED} label="x" tags={tags} onTap={vi.fn()} carbonLabel={carbonLabel} />
+    );
+    expect(buttons()[1].textContent).toBe('sp³');
+    expect(buttons()[1].innerHTML).toContain('border-kvenno-orange');
+    expect(buttons()[0].innerHTML).toContain('border-dashed');
+    rerender(<LineView mol={BRANCHED} label="x" tags={tags} tagsSettled />);
+    expect(buttons()).toHaveLength(0);
+    expect(atoms()[1].innerHTML).toContain('border-teal-700');
+  });
+});
+
+describe('with its hydrogens', () => {
+  const ACID = parseSmiles('CC(=O)O');
+  const all = (name: string) => document.querySelectorAll(`[${name}]`).length;
+
+  it('keeps the same size with room for them and with them drawn', () => {
+    const size = () => {
+      const { width, height } = screen.getByRole('img').style;
+      return [width, height];
+    };
+    const { rerender } = render(<LineView mol={ACID} label="x" hydrogens="room" />);
+    const layout = layoutMolecule(ACID, BOND, HYDROGEN_MARGIN);
+    expect(size()).toEqual([`${layout.width}px`, `${layout.height}px`]);
+    expect(all('data-hydrogen')).toBe(0);
+    expect(document.querySelector('[data-letter="OH"]')).not.toBeNull();
+    rerender(<LineView mol={ACID} label="x" hydrogens="drawn" />);
+    expect(size()).toEqual([`${layout.width}px`, `${layout.height}px`]);
+    // Three on the end and one on the oxygen, whose letters are then the O alone.
+    expect(all('data-hydrogen')).toBe(4);
+    expect(document.querySelector('[data-letter="OH"]')).toBeNull();
+    expect(document.querySelectorAll('[data-letter="O"]')).toHaveLength(2);
+  });
+
+  it('colours every line by its bond: one σ in each, and the rest π', () => {
+    const kinds = () => [
+      document.querySelectorAll('[data-bond="sigma"]').length,
+      document.querySelectorAll('[data-bond="pi"]').length,
+    ];
+    const { rerender } = render(<LineView mol={ACID} label="x" hydrogens="drawn" kinds />);
+    expect(kinds()).toEqual([7, 1]);
+    rerender(<LineView mol={parseSmiles('CC#CC')} label="x" kinds />);
+    expect(kinds()).toEqual([3, 2]);
+    rerender(<LineView mol={parseSmiles('CC#CC')} label="x" />);
+    expect(kinds()).toEqual([0, 0]);
   });
 });

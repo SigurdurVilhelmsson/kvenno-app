@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { BOND, MARGIN, closestPair, layoutMolecule } from '../utils/layout';
-import { parseSmiles } from '../utils/molecule';
+import { hydrogensOn, parseSmiles } from '../molecule';
+import {
+  BOND,
+  HYDROGEN_MARGIN,
+  HYDROGEN_REACH,
+  MARGIN,
+  closestPair,
+  hydrogenPoints,
+  layoutMolecule,
+} from '../moleculeLayout';
 
 const draw = (smiles: string) => {
   const mol = parseSmiles(smiles);
@@ -129,5 +137,55 @@ describe('the drawing of a molecule', () => {
     // Two carbons alone are bonded, so nothing is measured.
     const two = draw('CC');
     expect(closestPair(two.mol, two.layout)).toBe(Infinity);
+  });
+});
+
+describe('the hydrogens drawn in', () => {
+  const withHydrogens = (smiles: string) => {
+    const mol = parseSmiles(smiles);
+    const layout = layoutMolecule(mol, BOND, HYDROGEN_MARGIN);
+    return { mol, layout, points: hydrogenPoints(mol, layout) };
+  };
+  const MOLECULES = ['C=CC', 'C=C=C', 'CC(C)CC', 'CC(=O)O', 'CC(N)CO', 'C1CCCCC1C'];
+
+  it('gives each atom the hydrogens it has', () => {
+    for (const smiles of MOLECULES) {
+      const { mol, points } = withHydrogens(smiles);
+      for (const { id } of mol.atoms)
+        expect(points.filter((each) => each.atom === id)).toHaveLength(hydrogensOn(mol, id));
+    }
+  });
+
+  it('stands each one its reach from its atom, clear of every other atom and letter', () => {
+    for (const smiles of MOLECULES) {
+      const { layout, points } = withHydrogens(smiles);
+      points.forEach(({ atom, point }, at) => {
+        expect(distance(point, layout.points[atom])).toBeCloseTo(HYDROGEN_REACH, 6);
+        layout.points.forEach((other, id) => {
+          if (id !== atom) expect(distance(point, other), smiles).toBeGreaterThan(24);
+        });
+        points.slice(at + 1).forEach((other) =>
+          // A letter is about 9 px across.
+          expect(distance(point, other.point), smiles).toBeGreaterThan(14)
+        );
+      });
+    }
+  });
+
+  it('stays inside the drawing', () => {
+    for (const smiles of MOLECULES) {
+      const { layout, points } = withHydrogens(smiles);
+      for (const { point } of points) {
+        expect(Math.min(point.x, point.y)).toBeGreaterThanOrEqual(8);
+        expect(point.x).toBeLessThanOrEqual(layout.width - 8);
+        expect(point.y).toBeLessThanOrEqual(layout.height - 8);
+      }
+    }
+  });
+
+  it('draws a carbon with two double bonds straight', () => {
+    const { layout } = withHydrogens('C=C=C');
+    const [a, , c] = layout.points;
+    expect(distance(a, c)).toBeCloseTo(2 * BOND, 6);
   });
 });

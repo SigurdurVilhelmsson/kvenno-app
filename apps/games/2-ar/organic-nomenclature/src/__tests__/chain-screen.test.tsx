@@ -3,6 +3,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+  CHAIN_LENGTH_OPTIONS,
+  ChainScreen,
+  NAME_FROM_OTHER_END,
+  NAME_FROM_RIGHT_END,
+} from '../components/ChainScreen';
+import { CHAIN_ITEMS } from '../data/skeletons';
+import type { Skeleton } from '../utils/skeleton';
+import {
   STRAIGHT_ROW,
   button,
   chip,
@@ -19,14 +27,6 @@ import {
   verdict,
   wait,
 } from './chain-play';
-import {
-  CHAIN_LENGTH_OPTIONS,
-  ChainScreen,
-  NAME_FROM_OTHER_END,
-  NAME_FROM_RIGHT_END,
-} from '../components/ChainScreen';
-import { CHAIN_ITEMS } from '../data/skeletons';
-import type { Skeleton } from '../utils/skeleton';
 
 /**
  * "Lengsta keðjan" played through its real buttons (`chain-play.ts`): the two predictions,

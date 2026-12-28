@@ -1,5 +1,9 @@
 import { type ReactNode } from 'react';
 
+import { LineView } from '@shared/components/LineDrawing';
+import { parseSmiles, type Molecule } from '@shared/engine/molecule';
+import { listed } from '@shared/engine/moleculeWords';
+
 import {
   ACIDS_PRACTICE,
   ALCOHOLS_PRACTICE,
@@ -23,17 +27,14 @@ import {
   TERT_BUTYL,
   type NamePart,
 } from '../utils/iupac';
-import { parseSmiles, type Molecule } from '../utils/molecule';
 import {
   describeMarked,
   describeNumbered,
-  listed,
   numbersOf,
   PHENYL,
   withCarbons,
 } from '../utils/nameSlots';
 import { BOND_ENDINGS, capitalised, CHAIN_STEMS } from '../utils/naming';
-import { LineView } from './LineView';
 
 /**
  * The predictions the naming practices open on, and those that stand before a molecule

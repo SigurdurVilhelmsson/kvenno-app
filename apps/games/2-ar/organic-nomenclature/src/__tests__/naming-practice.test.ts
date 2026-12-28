@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { neighbours, type Molecule } from '@shared/engine/molecule';
+import { BOND, closestPair, layoutMolecule } from '@shared/engine/moleculeLayout';
+
 import {
   ACIDS_PRACTICE,
   ALCOHOLS_PRACTICE,
@@ -14,8 +17,6 @@ import {
 } from '../data/naming-practice';
 import { readFamilies } from '../utils/families';
 import { bookletNumberingAgrees, nameMolecule, unsaturation } from '../utils/iupac';
-import { BOND, closestPair, layoutMolecule } from '../utils/layout';
-import { neighbours, type Molecule } from '../utils/molecule';
 import { trayFor } from '../utils/nameSlots';
 
 /**
