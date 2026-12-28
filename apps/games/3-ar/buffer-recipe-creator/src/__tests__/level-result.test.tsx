@@ -2,20 +2,20 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { onward, playLevel2, playLevel3, press } from './play';
 import App from '../App';
 import { startMixture } from '../components/Level1';
 import { LEVEL1_CHALLENGES, LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
+import { clockPastNextGuard } from './next-guard-clock';
+import { onward, playLevel2, playLevel3, press } from './play';
 
 /**
  * What the menu says about a level that has been played.
  *
  * Points went on 2026-10-03 (mobile-pass decision 1 (b)), and every level then
  * reported "Lokið", since none could end with a wrong answer: "Næsta" waited
- * for a right one. Stig 2 and Stig 3 now have the standard's practice loop, so
+ * for a right one. Parts 2 and 3 now have the standard's practice loop, so
  * a puzzle can end wrong and each level ends "N af M rétt"; the menu keeps the
- * best run. Stig 1 has nothing to check and still reports "Lokið", as does a
+ * best run. Part 1 has nothing to check and still reports "Lokið", as does a
  * level saved before counts existed.
  */
 
@@ -34,8 +34,7 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-const card = (level: 1 | 2 | 3) =>
-  screen.getByRole('button', { name: new RegExp(`Stig ${level}:`) });
+const card = (level: 1 | 2 | 3) => screen.getByRole('button', { name: new RegExp(`${level}\\. `) });
 const saved = () => JSON.parse(localStorage.getItem(KEY)!);
 
 function expectNoPoints(where: string) {
@@ -55,8 +54,8 @@ async function toMenu() {
   await act(() => new Promise((resolve) => setTimeout(resolve, 250)));
 }
 
-/** Plays Stig 2 from its card to its result, the first `wrong` puzzles printed. */
-function playStig2(wrong: number) {
+/** Plays part 2 from its card to its result, the first `wrong` puzzles printed. */
+function playPart2(wrong: number) {
   fireEvent.click(card(2));
   press('Byrja');
   LEVEL2_PUZZLES.forEach((puzzle, i) => {
@@ -84,11 +83,11 @@ describe('the menu', () => {
     expect(card(2).textContent).toContain('Lokið');
     expect(card(2).textContent).not.toMatch(/af \d rétt/);
     expect(card(3).textContent).not.toContain('Lokið');
-    expect(document.body.textContent).toContain('Framvinda: 2 af 3 stigum lokið');
+    expect(document.body.textContent).toContain('Framvinda: 2 af 3 hlutum lokið');
     expectNoPoints('menu');
   });
 
-  it('marks Stig 1 "Lokið" once its six tasks are done, with no count', () => {
+  it('marks part 1 "Lokið" once its six tasks are done, with no count', () => {
     render(<App />);
     expect(document.body.textContent).not.toContain('Framvinda:');
     fireEvent.click(card(1));
@@ -109,34 +108,34 @@ describe('the menu', () => {
     press('Til baka í valmynd');
     expect(card(1).textContent).toContain('Lokið');
     expect(card(1).textContent).not.toMatch(/af \d rétt/);
-    expect(document.body.textContent).toContain('Framvinda: 1 af 3 stigum lokið');
-    expectNoPoints('menu after Stig 1');
+    expect(document.body.textContent).toContain('Framvinda: 1 af 3 hlutum lokið');
+    expectNoPoints('menu after part 1');
   });
 
-  it('shows Stig 2 as its count, saved as the result opens', () => {
+  it('shows part 2 as its count, saved as the result opens', () => {
     render(<App />);
-    playStig2(2);
+    playPart2(2);
     expect(document.querySelector('[data-result]')?.textContent).toBe('3 af 5 rétt');
     expect(saved().results.level2).toEqual({ correct: 3, total: 5 });
     expect(saved().level2Completed).toBe(true);
     press('Til baka í valmynd');
     expect(card(2).textContent).toContain('3 af 5 rétt');
     expect(card(1).textContent).not.toContain('Lokið');
-    expectNoPoints('menu after Stig 2');
+    expectNoPoints('menu after part 2');
   });
 
   it('keeps the best run of a level', async () => {
     render(<App />);
-    playStig2(1);
+    playPart2(1);
     await toMenu();
     expect(card(2).textContent).toContain('4 af 5 rétt');
     // A worse run leaves it standing.
-    playStig2(3);
+    playPart2(3);
     expect(document.querySelector('[data-result]')?.textContent).toBe('2 af 5 rétt');
     await toMenu();
     expect(card(2).textContent).toContain('4 af 5 rétt');
     // A better one replaces it, played again from the result screen.
-    playStig2(4);
+    playPart2(4);
     press('Æfa aftur');
     LEVEL2_PUZZLES.forEach((puzzle) => {
       playLevel2(puzzle);
@@ -162,7 +161,7 @@ describe('the menu', () => {
     });
     press('Til baka í valmynd');
     expect(card(3).textContent).toContain('4 af 5 rétt');
-    expect(document.body.textContent).toContain('Framvinda: 1 af 3 stigum lokið');
+    expect(document.body.textContent).toContain('Framvinda: 1 af 3 hlutum lokið');
   });
 
   it('leaves a level unmarked when the student goes back before its end', () => {

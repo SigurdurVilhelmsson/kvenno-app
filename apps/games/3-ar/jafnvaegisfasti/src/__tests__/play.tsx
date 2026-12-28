@@ -19,7 +19,7 @@ import {
 } from '../data/problems';
 
 /**
- * Playing Æfa and Beita through their own controls, for the tests that need a
+ * Playing parts 2 and 3 through their own controls, for the tests that need a
  * screen some way in. Nothing here is a test; a file that uses it calls
  * `clockPastNextGuard()` first, since the buttons a check brings in ignore a
  * press within 400 ms.
@@ -80,7 +80,7 @@ export function playKannaToMixtures(wait: () => void = () => {}) {
   goOn();
 }
 
-// ---------------------------------------------------------------- Beita
+// ---------------------------------------------------------------- part 3
 
 export const wayOf = (problem: BeitaProblem) =>
   problem.result.direction === 'afturabak' ? BACKWARD : FORWARD;
@@ -103,14 +103,14 @@ export function checkRule(problem: BeitaProblem, right = true) {
   press('Athuga');
 }
 
-/** One Beita problem with every step right, up to its last verdict. */
+/** One part 3 problem with every step right, up to its last verdict. */
 export function playBeitaProblem(problem: BeitaProblem) {
   checkWay(wayOf(problem));
   checkExtent(problem);
   if (screen.queryByRole('radio', { name: RULE_YES })) checkRule(problem);
 }
 
-/** Beita, with every problem before `index` played right. */
+/** Part 3, with every problem before `index` played right. */
 export function openBeitaProblem(
   index: number,
   onComplete: (correct: number, total: number) => void = () => {}
@@ -122,7 +122,7 @@ export function openBeitaProblem(
   }
 }
 
-// ------------------------------------------------------------------ Æfa
+// ------------------------------------------------------------------ part 2
 
 export function openAefa(
   task?: string,
@@ -201,7 +201,7 @@ export function playCoupled(from = 0) {
   }
 }
 
-/** The whole of Æfa with every item right, through to the result. */
+/** The whole of part 2 with every item right, through to the result. */
 export function playAefaRight() {
   playExpression();
   playDirection();

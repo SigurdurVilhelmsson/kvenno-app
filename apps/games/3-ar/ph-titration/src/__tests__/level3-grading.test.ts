@@ -6,7 +6,7 @@ import { sampleOf } from '../data/level2-puzzles';
 import { isAnswerCorrect, LEVEL3_CHALLENGES } from '../data/level3-challenges';
 import { calculatePH } from '../utils/ph-calculations';
 
-describe('Stig 3 grading', () => {
+describe('Part 3 grading', () => {
   it.each(LEVEL3_CHALLENGES.map((c) => [c.id, c] as const))(
     'problem %i accepts its answer and rejects 0, double, half and NaN',
     (_, c) => {
@@ -51,7 +51,7 @@ describe('Stig 3 grading', () => {
  * `calculatePH` at that volume, so the problems, the curve and the worked solutions cannot
  * disagree.
  */
-describe('Stig 3 points on one titration curve', () => {
+describe('Part 3 points on one titration curve', () => {
   const curve = LEVEL3_CHALLENGES.filter((c) => c.type === 'titration-curve');
 
   it('poses four, before, in the buffer region, at and past equivalence', () => {

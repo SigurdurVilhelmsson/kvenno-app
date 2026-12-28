@@ -4,14 +4,14 @@ import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 
 /**
- * Stig 2 asks for the mass of each component to weigh out, so neither may be a
+ * Part 2 asks for the mass of each component to weigh out, so neither may be a
  * gas. Until 2026-11-14 one puzzle asked for grams of NH₃, the same premise
  * Lausnir dropped in August for its gases. Level 3 still uses the ammonium
  * buffer, from stock solutions, where ammonia is measured by volume.
  */
 const GASES = ['NH₃'];
 
-describe('Stig 2 only weighs out what can be weighed', () => {
+describe('Part 2 only weighs out what can be weighed', () => {
   it('asks for no mass of a gas', () => {
     for (const puzzle of LEVEL2_PUZZLES) {
       const p = BUFFER_PROBLEMS.find((b) => b.id === puzzle.problemId)!;

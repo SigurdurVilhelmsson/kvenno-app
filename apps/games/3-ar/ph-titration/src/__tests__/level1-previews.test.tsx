@@ -2,6 +2,11 @@
 import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { indicators } from '../data/indicators';
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { acceptableIndicatorsFor } from '../data/level2-puzzles';
+import { titrations } from '../data/titrations';
+import type { MonoproticTitration } from '../types';
 import {
   answer1,
   onward,
@@ -13,14 +18,9 @@ import {
   stubBrowser,
   type Play,
 } from './play';
-import { indicators } from '../data/indicators';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { acceptableIndicatorsFor } from '../data/level2-puzzles';
-import { titrations } from '../data/titrations';
-import type { MonoproticTitration } from '../types';
 
 /**
- * Stig 1 draws a question's curve only where the curve does not answer it.
+ * Part 1 draws a question's curve only where the curve does not answer it.
  * Question 1 asks which description is the strong-acid curve and drew that
  * curve, equivalence point marked at pH 7, beside the options; question 6 has
  * no curve of its own and drew a made-up one with its marker off the line.
@@ -53,7 +53,7 @@ function curves(how: Play): Map<number, [boolean, boolean]> {
   return seen;
 }
 
-describe('Stig 1 curve previews', () => {
+describe('Part 1 curve previews', () => {
   it.each(['right', 'twice'] as const)(
     'shows a "which curve" question its curve only once the answer is out (%s)',
     (how) => {
@@ -107,7 +107,7 @@ describe('Stig 1 curve previews', () => {
   });
 });
 
-describe('Stig 1 question 1 shows three unlabelled curves', () => {
+describe('Part 1 question 1 shows three unlabelled curves', () => {
   const [first] = LEVEL1_CHALLENGES;
 
   it('draws each option as a curve and names it only to a screen reader until the answer is out', () => {
@@ -142,8 +142,8 @@ describe('Stig 1 question 1 shows three unlabelled curves', () => {
   );
 });
 
-describe('Stig 1 question 7, a weak base titrated with a strong acid', () => {
-  it("names the litvísir Stig 2 accepts for NH₃ + HCl, and the curve's falling shape", () => {
+describe('Part 1 question 7, a weak base titrated with a strong acid', () => {
+  it("names the litvísir part 2 accepts for NH₃ + HCl, and the curve's falling shape", () => {
     const q = LEVEL1_CHALLENGES.find((c) => c.id === 7)!;
     const right = q.options!.find((o) => o.isCorrect)!;
     expect(right.labelIs).toMatch(/lækkar/);

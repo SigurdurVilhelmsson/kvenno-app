@@ -25,7 +25,7 @@ import {
 } from './play';
 
 /**
- * Stig 3 counts its taught problems only. Siggi's rulings, 2026-12-23: the two problems on
+ * Part 3 counts its taught problems only. Siggi's rulings, 2026-12-23: the two problems on
  * fjölvirkar sýrur are Ítarefni, and "Each level counts its taught items only … The Ítarefni
  * items follow, marked, and a student may stop before them." So nine problems end in the
  * result, `N af 9 rétt`; the result offers the two; they are played marked and uncounted and
@@ -49,7 +49,7 @@ const STORAGE_KEY = 'ph-titration-progress';
 const result = () => document.querySelector('[data-result]')?.textContent ?? null;
 const heading = () => document.querySelector('h2')?.textContent ?? '';
 const headingMark = () => document.querySelector('h2 [data-extra-mark]');
-const card = () => screen.getByRole('button', { name: /Stig 3: Útreikningar/ });
+const card = () => screen.getByRole('button', { name: /3\. Styrkur og pH í títrun/ });
 
 describe('the data', () => {
   it('is nine counted problems and the two on fjölvirkar sýrur', () => {
@@ -78,7 +78,7 @@ describe('the data', () => {
   });
 });
 
-describe('Stig 3 and its Ítarefni problems', () => {
+describe('Part 3 and its Ítarefni problems', () => {
   it('numbers the counted problems out of nine and ends after the ninth', () => {
     const onComplete = vi.fn();
     openLevel3(onComplete);

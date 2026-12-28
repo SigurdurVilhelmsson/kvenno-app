@@ -1,6 +1,6 @@
 /**
  * The colours of a titration curve and of the places on it, the same on every screen of this
- * game: Stig 1's and Stig 2's graphs, Nærmynd's curve and the lab's.
+ * game: part 1's and part 2's graphs, Nærmynd's curve and the lab's.
  *
  * None of them is the verdict's green or red as a mark of right and wrong: the green stands for
  * the buffer region, where the weak acid and its conjugate base are in the flask together.

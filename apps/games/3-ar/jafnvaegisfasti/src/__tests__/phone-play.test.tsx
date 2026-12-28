@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { gradeScientific } from '@shared/utils';
 
-import { checkWay, FORWARD, RULE_YES } from './play';
 import { AefaScreen } from '../components/AefaScreen';
 import { BeitaScreen } from '../components/BeitaScreen';
 import { toggleSign } from '../components/ScientificInput';
 import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
+import { checkWay, FORWARD, RULE_YES } from './play';
 
 /**
  * What it takes to play this game on a phone, beyond layout.
@@ -15,7 +15,7 @@ import { BEITA_PROBLEMS, KP_PROBLEMS } from '../data/problems';
  * **The sign button matters most.** Every scientific-notation answer here is
  * typed into two fields that
  * raise the decimal keypad, and on an iPhone that keypad has no minus key. Ten
- * of the eleven Beita extents and five of the eight Kp answers have a negative
+ * of the eleven part 3 extents and five of the eight Kp answers have a negative
  * power of ten, so without the `±` button a student on an iPhone could type the
  * right digits and not the power the field asks for. These tests play an
  * answer through it.
@@ -59,7 +59,7 @@ describe('toggleSign', () => {
 });
 
 describe('a negative power can be entered without a minus key', () => {
-  it('in Beita: digits, then the sign button, is marked right', () => {
+  it('in part 3: digits, then the sign button, is marked right', () => {
     const problem = BEITA_PROBLEMS[0];
     const power = powerOf(problem.result.extent);
     expect(power, 'the first extent has a negative power, or this proves nothing').toBeLessThan(0);

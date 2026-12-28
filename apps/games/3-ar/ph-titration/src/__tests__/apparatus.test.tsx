@@ -6,7 +6,7 @@ import { phCharacter } from '../components/BenchReadings';
 import { TitrationApparatus } from '../components/TitrationApparatus';
 
 /**
- * Stig 2's bench. Until 2026-11-14 the burette's scale read 60 at the top and
+ * Part 2's bench. Until 2026-11-14 the burette's scale read 60 at the top and
  * its liquid rose as titrant was delivered, and the flask stood beside it.
  */
 afterEach(cleanup);

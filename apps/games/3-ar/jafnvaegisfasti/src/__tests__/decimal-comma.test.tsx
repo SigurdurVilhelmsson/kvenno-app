@@ -29,7 +29,7 @@ import {
  * Every number a student reads in this game is written with the decimal comma.
  *
  * **Why this exists.** The gas constant was the one number on screen with a
- * full stop: the Kc→Kp prompt interpolated the literal `{0.0821}` and Skilja's
+ * full stop: the Kc→Kp prompt interpolated the literal `{0.0821}` and part 1's
  * Kp step interpolated `{R_GAS}`, so both printed `R = 0.0821` two lines from
  * `273,15`, in the one task where a student copies R into a calculation.
  * `formatDecimal` from `@shared/utils` is the route.
@@ -53,10 +53,10 @@ function expectCommaOnly(where: string) {
 }
 
 describe('the decimal comma on screen', () => {
-  it('Skilja writes R with a comma, and so does every other step', () => {
+  it('part 1 writes R with a comma, and so does every other step', () => {
     render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />);
     for (let step = 0; step < 6; step += 1) {
-      expectCommaOnly(`Skilja step ${step + 1}`);
+      expectCommaOnly(`part 1 step ${step + 1}`);
       if (step === 2) {
         expect(document.body.textContent).toContain('R er 0,0821');
         expect(document.body.textContent).toContain('Δn = 3 − 5 = −2');
@@ -69,7 +69,7 @@ describe('the decimal comma on screen', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByText('Kc yfir í Kp'));
     expect(document.body.textContent).toContain('R = 0,0821');
-    expectCommaOnly('Æfa, Kc yfir í Kp');
+    expectCommaOnly('part 2, Kc yfir í Kp');
   });
 
   it('writes a negative Δn with a real minus in every worked Kc→Kp item', () => {
@@ -86,11 +86,11 @@ describe('the decimal comma on screen', () => {
     }
   });
 
-  it('the other Æfa tasks, Kanna and Beita print no full-stop decimal', () => {
+  it('the other part 2 tasks, Kanna and part 3 print no full-stop decimal', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     for (const tab of ['Skrifa stæðuna', 'Spá fyrir um stefnu', 'Tengd jafnvægi']) {
       fireEvent.click(screen.getByText(tab));
-      expectCommaOnly(`Æfa, ${tab}`);
+      expectCommaOnly(`part 2, ${tab}`);
     }
     cleanup();
 
@@ -102,17 +102,17 @@ describe('the decimal comma on screen', () => {
     }
     cleanup();
 
-    // Every Beita problem, at every step, with the verdicts and the worked lines.
+    // Every part 3 problem, at every step, with the verdicts and the worked lines.
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     for (const problem of BEITA_PROBLEMS) {
-      expectCommaOnly(`Beita ${problem.id}, direction step`);
+      expectCommaOnly(`part 3 ${problem.id}, direction step`);
       checkWay(wayOf(problem));
-      expectCommaOnly(`Beita ${problem.id}, extent step`);
+      expectCommaOnly(`part 3 ${problem.id}, extent step`);
       checkExtent(problem);
-      expectCommaOnly(`Beita ${problem.id}, with x`);
+      expectCommaOnly(`part 3 ${problem.id}, with x`);
       if (screen.queryByRole('radio', { name: RULE_YES })) {
         checkRule(problem);
-        expectCommaOnly(`Beita ${problem.id}, the rule's verdict`);
+        expectCommaOnly(`part 3 ${problem.id}, the rule's verdict`);
       }
       onward();
     }
@@ -121,10 +121,10 @@ describe('the decimal comma on screen', () => {
     );
   });
 
-  it('Æfa prints no full-stop decimal in any verdict or worked line', () => {
+  it('part 2 prints no full-stop decimal in any verdict or worked line', () => {
     openAefa();
     playAefaRight();
-    expectCommaOnly('Æfa, the result');
+    expectCommaOnly('part 2, the result');
   });
 });
 

@@ -1,8 +1,8 @@
 /**
- * The two examples on Skilja's last page: one ICE table solved in full, and one where x may be
+ * The two examples on part 1's last page: one ICE table solved in full, and one where x may be
  * dropped.
  *
- * Neither is posed in Beita. The first is the water-gas reaction from equal amounts of its two
+ * Neither is posed in part 3. The first is the water-gas reaction from equal amounts of its two
  * reactants, chosen because its equation is a square on both sides, so a student follows it with
  * nothing but a square root and one linear equation. The second takes the constant for NO, which
  * is small, from equal amounts, for the same reason. Every number on the page comes from here

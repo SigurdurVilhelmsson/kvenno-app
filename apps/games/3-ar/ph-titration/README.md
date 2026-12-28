@@ -18,13 +18,13 @@ the menu. Every screen is built from the shared parts of `docs/game-ux-standard.
 is no closing screen. The last card, marked `Tilraun`, is the class's lab on this material
 (_Ediksýrutilraunin_ below).
 
-| Stig | Menu name              | What it asks                                                                                                                                                                          |
-| ---- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | `Stig 1: Skilningur`   | A teaching card (`Um hvað snýst títrun?`), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features                                         |
-| 2    | `Stig 2: Framkvæmd`    | 6 titrations at the bench: choose a litvísir, titrate a sample of unknown concentration to its colour change, then work the concentration out                                         |
-| 3    | `Stig 3: Útreikningar` | 9 calculations that count: 2 concentration, 1 volume, 1 Henderson-Hasselbalch ratio, 1 hálfjafngildispunktur, 4 points on one titration curve; then 2 on fjölvirkar sýrur as Ítarefni |
+| Stig | Menu name                       | What it asks                                                                                                                                                                          |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `1. Títrunarferlar og litvísar` | A teaching card (`Um hvað snýst títrun?`), then 7 multiple-choice questions: 3 match a curve, 2 read an indicator colour, 2 on curve features                                         |
+| 2    | `2. Títrun með litvísi`         | 6 titrations at the bench: choose a litvísir, titrate a sample of unknown concentration to its colour change, then work the concentration out                                         |
+| 3    | `3. Styrkur og pH í títrun`     | 9 calculations that count: 2 concentration, 1 volume, 1 Henderson-Hasselbalch ratio, 1 hálfjafngildispunktur, 4 points on one titration curve; then 2 on fjölvirkar sýrur as Ítarefni |
 
-- **Stig 1** (`data/level1-challenges.ts`) shuffles each question's options and re-letters them a,
+- **Part 1** (`data/level1-challenges.ts`) shuffles each question's options and re-letters them a,
   b, c… by position. A tap picks an option (a radio) and `Athuga` checks it, with a second try.
   The options are the shared `OptionList` (2026-12-23), so they look as in every aligned game:
   semibold, 14 px on a phone and 16 px from 640 px wide. A phone's lists are a little shorter for
@@ -38,8 +38,8 @@ is no closing screen. The last card, marked `Tilraun`, is the class's lab on thi
   titrations (`MiniCurve`), so the student reads the shape; each option's description is for a
   screen reader until the result, then shown. It offered three text descriptions before. Question
   7 is a weak base with a strong acid, NH₃ + HCl: the curve falls, equivalence is below 7, and the
-  litvísir is metýlrautt, the one Stig 2 accepts there (`level1-previews.test.tsx` holds that).
-- **Stig 2** (`data/level2-puzzles.ts`) runs as a titration in the lab does (2026-11-14, Siggi's
+  litvísir is metýlrautt, the one part 2 accepts there (`level1-previews.test.tsx` holds that).
+- **Part 2** (`data/level2-puzzles.ts`) runs as a titration in the lab does (2026-11-14, Siggi's
   go-ahead, closing the bench-order item in `docs/REVIEW-QUEUE.md`). Each puzzle draws its sample's
   concentration at random within ±20 % of the stored one, to three figures, keeping equivalence
   between 10 and 50 mL (`randomMolarity`, `concentrationRange`, `sampleOf`); the task says
@@ -56,14 +56,14 @@ is no closing screen. The last card, marked `Tilraun`, is the class's lab on thi
   endpoint was ever seen. `level2-puzzles.test.ts` holds that the accepted litvísar are the same
   anywhere in the concentration range. Tests pass `drawMolarity` to fix the sample
   (`__tests__/play.tsx` plays a puzzle through the buttons).
-- **Stig 2's bench** is one SVG, `TitrationApparatus.tsx` (2026-11-14): a stand, the búretta
+- **Part 2's bench** is one SVG, `TitrationApparatus.tsx` (2026-11-14): a stand, the búretta
   clamped to it reading 0 mL at the top and draining as titrant runs, and the keiluflaska under its
   tip on a white tile. `BenchReadings.tsx` beside it lists the búretta reading, the volume in the
   flask, pH and `Eðli`, which follows the pH as printed. Until then a búretta and a flask stood side
   by side, the búretta's scale upside down and filling as it delivered, the flask with no outline.
   The flask takes the chosen litvísir's colour, which passes through its range rather than
   jumping (`getIndicatorColor`), and is colourless before one goes in.
-- **Stig 3** (`data/level3-challenges.ts`) grades at a 2 % **relative** tolerance, and the five pH
+- **Part 3** (`data/level3-challenges.ts`) grades at a 2 % **relative** tolerance, and the five pH
   answers (7 to 11) at an absolute ±0,02 (`isAnswerCorrect`, 2026-11-14; ±2 % of a pH was ±0,1).
   The numbers in this entry are the problems' ids. Ids 4 and 5 are the Ítarefni pair and come
   after the result (2026-12-24), so on screen id 7 is the fifth of nine and ids 8 to 11 the last
@@ -77,7 +77,7 @@ is no closing screen. The last card, marked `Tilraun`, is the class's lab on thi
   open when the answer was printed. A reference panel (`Uppflettitöflur`: a pKₐ table and the key equations) sits under the
   card, closed on a phone (`PhoneDisclosure`). Problems 8 to 11 (2026-11-14) walk one
   titration, since 2026-12-27 20,0 mL of 0,100 M maurasýra with 0,100 M KOH: the initial pH, pH after
-  15,0 mL, at equivalence and after 25,0 mL. It was ediksýra with NaOH, the flask Stig 2 and Nærmynd
+  15,0 mL, at equivalence and after 25,0 mL. It was ediksýra with NaOH, the flask part 2 and Nærmynd
   draw, so other pages printed the answers. Each carries `fromCurve`, and
   `level3-grading.test.ts` holds its answer to the game's own `calculatePH` there. The buffer-only
   Henderson-Hasselbalch problem (0,15 M ediksýra, 0,20 M asetat) went then, Siggi leaving it to
@@ -97,7 +97,7 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
 
 - **Menu:** four `MenuCard`s (Nærmynd, then the three levels, each with its count or `Lokið`) and
   `MenuProgress`. Coming back from a level or its result puts focus on the next level not done.
-- **Under the Stig 3 card the menu links to `Keðjur í títrun`** (2026-12-23), the titration set of
+- **Under the part 3 card the menu links to `Keðjur í títrun`** (2026-12-23), the titration set of
   the first-year game Einingakeðjan, where the same arithmetic is built as a chain of ratios. The
   set has no card on any menu, so this link is the way in (`?sett=titrun`).
   `chain-practice-link.test.tsx` reads that game's source and fails if the address it opens the
@@ -105,17 +105,17 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
 - **Every section screen opens with `SectionBar`**: `Til baka`, the section's name, and in a level
   the position (`3/7`). Nærmynd ends each scene in one orange `Áfram`, with `Fyrra skref` and
   `Spila` in grey beside it.
-- **Stig 1 and Stig 3 are the shared practice loop** (`usePracticeRun`, `PracticeFrame`,
+- **Parts 1 and 3 are the shared practice loop** (`usePracticeRun`, `PracticeFrame`,
   `PracticeActions`). A wrong first try gets a reason and `Reyna aftur` beside `Næsta`; a right
-  second try counts; a second wrong try prints `Rétt svar: …`. In Stig 1 the reason is the
+  second try counts; a second wrong try prints `Rétt svar: …`. In part 1 the reason is the
   question's second hint, or its third when two are already open, which is why neither may give
-  the answer. In Stig 3 it is the sentence for
+  the answer. In part 3 it is the sentence for
   the known mistake the number is (`data/level3-slips.ts`: volumes the wrong way round, pOH for
   pH, the first equivalence point for the second, and so on), or the problem's hint.
   `level3-slips.test.ts` holds that no slip is graded right, that no two slips of a problem with
   different advice share a number, and that no sentence a first verdict can show contains the
   answer.
-- **Stig 2 is a lab bench** (`LabBench`, `LabAction`, `LabField`): `Setja litvísinn í flöskuna`,
+- **Part 2 is a lab bench** (`LabBench`, `LabAction`, `LabField`): `Setja litvísinn í flöskuna`,
   the pour buttons and `Skrá endapunkt` are bench actions in sky blue, and the concentration is
   checked with the loop's `Athuga`. The check grades three parts (the litvísir, the endpoint, the
   concentration). A wrong first check names what was wrong in words that give no number, and
@@ -125,10 +125,10 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
   and the concentration, and the bench then shows `Títrunin þín`: both endpoints, both
   concentrations, the litvísir and where on this curve it changes colour. The hint closes when the
   bench moves to its next step.
-- **An entry that is not a number uses no try** (`EntryAlert`), in Stig 2 and Stig 3.
+- **An entry that is not a number uses no try** (`EntryAlert`), in parts 2 and 3.
 - **Each level ends in `ResultScreen`** (`N af 7 rétt`, `N af 6 rétt`, `N af 9 rétt`); the count is
   recorded as the result opens and the menu keeps the best one. There is no closing screen.
-- **Stig 3's two problems on fjölvirkar sýrur are Ítarefni** (Siggi's rulings, 2026-12-23: the
+- **Part 3's two problems on fjölvirkar sýrur are Ítarefni** (Siggi's rulings, 2026-12-23: the
   polyprotic pair goes beyond EFNA3JL05, and marked items come last in a level and are not
   counted). `extra: true` marks them in `data/level3-challenges.ts`; `LEVEL3_TAUGHT` is the nine
   that count and `LEVEL3_EXTRAS` the two. The level runs on the shared `useRunWithExtras`: nine
@@ -145,15 +145,15 @@ unchanged. What Claude drafted or decided on the way is listed for Siggi in
   three phone sizes, and the verdict with its buttons after a wrong try at all five.
 - **A bench action ignores a press in its first 400 ms**, so a test or an e2e path waits after the
   bench opens (`openLevel2` in `__tests__/play.tsx`, `WAIT_GUARD` in the mobile paths).
-- **Phones.** On a phone the curve in a Stig 1 question or verdict is 190 px high and the text
+- **Phones.** On a phone the curve in a part 1 question or verdict is 190 px high and the text
   options not picked fold away under a verdict. Each level reveals its `Athuga` on arrival and its
   buttons after a verdict; a margin that arrives a frame late under reduced motion is why the
-  reveal measures again after 80 ms. On a 375 by 548 phone questions 5 and 7 of Stig 1 still open
+  reveal measures again after 80 ms. On a 375 by 548 phone questions 5 and 7 of part 1 still open
   with `Athuga` just under the screen.
 
 **Where the old guards live now.** `completion-screen.test.tsx` went with the screen;
 `result-count.test.tsx` holds that no closing screen opens, that a level's count is recorded as its
-result opens and that the other levels' counts are untouched. The old Stig 2 rule that a second go
+result opens and that the other levels' counts are untouched. The old part 2 rule that a second go
 after the result does not count is now "no second go at a titration once its answer is out", in
 `second-try.test.tsx`, with the three retry routes. Every other guard kept its file.
 
@@ -173,7 +173,7 @@ Kannaðu sjálf/ur. Each scene drips in its NaOH from the last one's volume, so 
 pH readout and the curve move together. Nothing is graded or stored.
 
 - **Every number comes from the game's own curve.** `utils/naermynd.ts` takes the pH from
-  `calculateWeakStrongPH` and the species from that pH, so this screen cannot disagree with Stig 2.
+  `calculateWeakStrongPH` and the species from that pH, so this screen cannot disagree with part 2.
   The scene texts compute what they print (`data/naermynd-steps.tsx`).
 - **The particles are amounts on a fixed scale**, 8 per mmól: 20 for the acid, and one Na⁺ and one
   OH⁻ per 1,25 mL of NaOH. Two species are far under one particle at the two volumes whose scenes
@@ -240,7 +240,7 @@ not count it; its best run is saved as `ferillCorrect` and `ferillTotal`.
 **What to know before changing it:**
 
 - Every number is worked out in `utils/ferill.ts`. The curves are the exact charge balance; the
-  printed values are the methods' own, as in Stig 3. The two part by 0,0005 at
+  printed values are the methods' own, as in part 3. The two part by 0,0005 at
   12,5 mL (4,7452 and 4,7447), where two decimals round apart, so the graph prints one.
 - One particle is 0,125 mmól, so the acid is 20. The start's glass has no H⁺: 1,3 % is less than
   one particle, and the reason says so.
@@ -282,7 +282,7 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   step from the steps before it as the Mæliblað prints them, so a worked answer can be followed
   on a calculator from the record alone.
 - **Every pH is the game's own `calculateWeakStrongPH`**, with Kₐ from the shared Appendix D
-  table, so the lab's curve is the one Stig 2 and Nærmynd draw. The litvísir titration ends at
+  table, so the lab's curve is the one part 2 and Nærmynd draw. The litvísir titration ends at
   the first reading of the búretta, in its steps of 0,05 mL, at which the glass has reached the
   pH where fenólftalín turns in the game's own `data/indicators.ts`. The pH meter's table has
   the worksheet's steps: 1,0 mL at a time, 0,5 mL at a time once within 5 mL of the first
@@ -297,7 +297,7 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   for the pKₐ reading and 21,25 mL for the last question, and none for the question that asks
   where the half-way point is. For the two read-off items a strip of the group's own readings
   stands beside the curve on a laptop and under it on a phone (`ReadingStrip`). The drawings are
-  the lab's own (`EdiksyrubekkurViews.tsx`), smaller than Stig 2's apparatus so a step fits a
+  the lab's own (`EdiksyrubekkurViews.tsx`), smaller than part 2's apparatus so a step fits a
   phone.
 - **Words.** The governed word with the worksheet's once: `að strikinu` (`að marki`),
   `fenólftalín` (`fenólþalein`), `stuðpúði` (`buffersvæði`) and `samoka basi`
@@ -360,17 +360,17 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
 - Mobile-pass decision 115 (a) deleted seven titrations nothing rendered — among them benzoic and
   phosphoric acids at constants that were not Appendix D's, sulfurous acid, which has no Appendix D
   row, and the polyprotic pH branches, which fell to −∞ or NaN. Six remain, ids 1, 2, 5, 6, 7 and 9,
-  one per Stig 2 puzzle. `titration-data.test.ts` holds that the bank equals the puzzles' titrations,
+  one per part 2 puzzle. `titration-data.test.ts` holds that the bank equals the puzzles' titrations,
   that none is polyprotic, that every Ka and Kb is an Appendix D row
   (`packages/shared/data/appendix-d.ts`), that each curve is a finite number everywhere on the
-  búretta, and that each `bestIndicator` is one Stig 2 accepts.
-- **Stig 3's pKₐ table (`Algeng pKₐ gildi` in `Level3.tsx`) is the student's route to the answer.** Six of its nine
+  búretta, and that each `bestIndicator` is one part 2 accepts.
+- **Part 3's pKₐ table (`Algeng pKₐ gildi` in `Level3.tsx`) is the student's route to the answer.** Six of its nine
   values once came from another book; all nine now round Appendix D's constants (HF 3,17; HCOOH
   3,74; CH₃COOH 4,74; H₂CO₃ 6,37 and 10,25; H₃PO₄ 2,12, 7,21 and 12,38; NH₄⁺ 9,26). **No test reads
   this table** — check a change against `appendix-d.ts` by hand.
-- Stig 3's polyprotic problems (H₂SO₃ and H₃PO₄) are stoichiometry only and need no constant.
+- Part 3's polyprotic problems (H₂SO₃ and H₃PO₄) are stoichiometry only and need no constant.
 
-**Stig 2 grades by the rule Stig 1 teaches.**
+**Part 2 grades by the rule part 1 teaches.**
 
 - **Each puzzle states the flask it serves (2026-09-23).** Four of the six task sentences named a
   different titration from the one drawn and graded (puzzle 2 asked for ediksýra and served a
@@ -400,15 +400,15 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
 
 **No hint costs anything.**
 
-- **Fixed 2026-08-26:** Stig 1 scaled its award by the shared `HintSystem`'s tier multiplier
-  (1,0 / 0,8 / 0,6 / 0,4), so all four tiers cut 100 points to 40. Stig 2 and 3 awarded a flat 100
+- **Fixed 2026-08-26:** part 1 scaled its award by the shared `HintSystem`'s tier multiplier
+  (1,0 / 0,8 / 0,6 / 0,4), so all four tiers cut 100 points to 40. Parts 2 and 3 awarded a flat 100
   and 20 while their banners said "(50 stig)" and "(10 stig)" after a hint — phantom penalties.
   Since decision 1 (b) (2026-10-03) there are no points at all, and since 2026-12-22 the game no
   longer uses `HintSystem`: each level opens its hints with the shared `HintButton`.
   `hint-cost.test.tsx` plays each of the three levels with and without every hint open and expects
   the same full count both ways;
   `result-count.test.tsx` covers the counts of all three levels, the menu and the result screen.
-- **Stig 1's misconception note belongs to the option picked (decision 112, 2026-10-23, and the
+- **Part 1's misconception note belongs to the option picked (decision 112, 2026-10-23, and the
   clarity review).** Every wrong answer used to say pH does not always go to 7; then each question had
   one note, which fitted one of its wrong options. Now each wrong option of questions 1, 2, 5, 6 and 7
   carries its own (`mistake` in `data/level1-challenges.ts`) and 3 and 4 none. It is worded as the
@@ -435,14 +435,14 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   (decision 116 and Siggi's `litvísir` ruling, both 2026-10-23), among others. It scans comments
   too, so explain a banned form without writing it.
 - **The language switcher was stripped on 2026-09-19.** The game's one `t()` call was a template
-  literal falling back to the same Icelandic for five Stig 3 badge labels (`challengeTypeLabels`,
+  literal falling back to the same Icelandic for five part 3 badge labels (`challengeTypeLabels`,
   `Level3.tsx`), and the `i18n.ts` went with it. `switcher-earns-its-place.test.ts` lists this game
   and fails if the switcher returns.
 
 **Focus and phones.** After a check, focus goes to the feedback group, never to `Næsta`, and `Næsta`
 drops a press within 400 ms (`useArmedAfter`), as `Athuga` does after `Reyna aftur`; opening a hint
 focuses it, in all three levels. After `Reyna aftur` focus goes to what was reopened: the options,
-the field, or in Stig 2 the heading of the list of litvísar, the pour buttons or the field.
+the field, or in part 2 the heading of the list of litvísar, the pour buttons or the field.
 `screen-anchoring.test.tsx` and `hint-focus.test.tsx`. The mobile paths in
 `e2e/mobile-game-screens.ts` click visible labels in this game, so renaming a button means updating
 them in the same change.
@@ -466,24 +466,24 @@ src/components/NaOHDissolve.tsx   Nærmynd's NaOH(s) → Na⁺ + OH⁻ loop
 src/data/naermynd-steps.tsx        Nærmynd's seven scenes
 src/utils/naermynd.ts              Nærmynd's chemistry and particle counts
 src/types.ts                      Titration, Indicator and the difficulty/indicator unions
-src/components/Level1.tsx         Stig 1: teaching page, 7 questions, TitrationCurvePreview (in
+src/components/Level1.tsx         part 1: teaching page, 7 questions, TitrationCurvePreview (in
                                     question 5's prompt; with the answer on a "which curve"
                                     question; never on 3, 4, 6)
-src/components/Level2.tsx         Stig 2, a LabBench: choose, titrate, calculate
-src/components/Level3.tsx         Stig 3: 9 counted problems, 2 as Ítarefni, the Uppflettitöflur panel
-src/components/TitrationApparatus.tsx  Stig 2 bench: stand, búretta, keiluflaska (one SVG)
-src/components/BenchReadings.tsx  Stig 2 readings beside it; phCharacter
-src/components/IndicatorSelector.tsx  Stig 2 list of 5 litvísar, no descriptions
-src/components/TitrationCurve.tsx Stig 2 curve on InteractiveGraph, ResizeObserver
+src/components/Level2.tsx         part 2, a LabBench: choose, titrate, calculate
+src/components/Level3.tsx         part 3: 9 counted problems, 2 as Ítarefni, the Uppflettitöflur panel
+src/components/TitrationApparatus.tsx  part 2 bench: stand, búretta, keiluflaska (one SVG)
+src/components/BenchReadings.tsx  part 2 readings beside it; phCharacter
+src/components/IndicatorSelector.tsx  part 2 list of 5 litvísar, no descriptions
+src/components/TitrationCurve.tsx part 2 curve on InteractiveGraph, ResizeObserver
 src/components/Symbols.tsx        text with powers raised, Kb and Kw with the letter lowered, and a
                                     number kept on one line with its unit
 src/utils/curve-colours.ts        the one set of colours every curve is drawn with
-src/data/titrations.ts            the 6 titrations Stig 1 and 2 draw
+src/data/titrations.ts            the 6 titrations parts 1 and 2 draw
 src/data/indicators.ts            5 litvísar, isIndicatorAppropriate, getIndicatorColor
-src/data/level1-challenges.ts     Stig 1 questions
-src/data/level2-puzzles.ts        Stig 2 puzzles, printedEquivalencePH, acceptableIndicatorsFor
-src/data/level3-challenges.ts     Stig 3 problems
-src/data/level3-slips.ts          Stig 3: the numbers its known mistakes give, and what each is
+src/data/level1-challenges.ts     part 1 questions
+src/data/level2-puzzles.ts        part 2 puzzles, printedEquivalencePH, acceptableIndicatorsFor
+src/data/level3-challenges.ts     part 3 problems
+src/data/level3-slips.ts          part 3: the numbers its known mistakes give, and what each is
 src/data/index.ts                 barrel; imported by nothing
 src/utils/ph-calculations.ts      the three titration types' pH, curve generator, pH colour
 src/__tests__/                    data: ph-calculations, titration-data, level2-puzzles,
@@ -505,18 +505,18 @@ Siggi asked of every game whether its text and pictures explain themselves, whet
 misunderstanding, and whether the same thing means the same everywhere. `docs/game-ux-standard.md` has
 the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What changed here:
 
-- **Stig 3's curve problems have a titration of their own.** Their four pH values stood printed in
-  Nærmynd, in `Teiknaðu ferilinn` and in Stig 1 (`level3-grading.test.ts` holds the new ones to the
+- **Part 3's curve problems have a titration of their own.** Their four pH values stood printed in
+  Nærmynd, in `Teiknaðu ferilinn` and in part 1 (`level3-grading.test.ts` holds the new ones to the
   game's own curve). Their titles name the place on the curve; they said `Títrunarferill 1/4` with no
   curve on the screen.
-- **A wrong option gets its own note** in Stig 1, and the points on a curve are explained before a
+- **A wrong option gets its own note** in part 1, and the points on a curve are explained before a
   question uses their names, `hálfjafngildispunktur` with them.
 - **One set of colours for the curves** (`utils/curve-colours.ts`): the curve, the equivalence point, the
   half-way point and the endpoint. Each screen had its own.
 - **A litvísir's two colours are labelled by pH** (`undir 4,4`, `yfir 6,2`). They said `Súr` and `Basísk`,
   which is wrong of metýlrautt: it is yellow at pH 6,5.
 - **`Halda inni til að hella` pours 0,1 mL at a single press.** It did nothing until held, and under the
-  answer Stig 2 now says when the student also poured past the colour change.
+  answer part 2 now says when the student also poured past the colour change.
 - **Powers and constants are printed as they are written by hand** (`Symbols.tsx`, on the shared
   `Powers`), and every worked line follows on a calculator from the line above it.
 - **The shared lab run prints a verdict's powers raised too** (`LabRun.tsx`), for every lab on it.
@@ -529,17 +529,17 @@ pressed, and each changes something a student can see.
 
 ## Open
 
-Nothing open in Stig 2 since 2026-11-14.
+Nothing open in part 2 since 2026-11-14.
 
-**Also fixed 2026-11-14:** Stig 1 no longer tells a student after one right answer that they
+**Also fixed 2026-11-14:** part 1 no longer tells a student after one right answer that they
 understand titration curves; the formula card stopped claiming polyprotic acids, which no level
 titrates; the litvísir cards
 carry `aria-pressed` and name their colours to a screen reader; and `calculatePH` throws on a
 titration with no Ka or pKa instead of inventing 1 × 10⁻⁵ or 9,0.
 
 **Closed.** Running scores went with decision 1 (b), PR #85. The hint penalties went on
-2026-08-26. The Y3 review cycle's items for this game — no teaching before Stig 1's questions, and an
-undisclosed Stig 2 tolerance — are fixed by the intro card and the `Leyfilegt svigrúm` line. The
+2026-08-26. The Y3 review cycle's items for this game — no teaching before part 1's questions, and an
+undisclosed part 2 tolerance — are fixed by the intro card and the `Leyfilegt svigrúm` line. The
 switcher question was settled for this game by stripping it (2026-09-19). The closing screen, which
 from 2026-11-02 opened only when the level just finished completed the set, went on 2026-12-22 with
 the shared result screen; `result-count.test.tsx` holds that none opens.
@@ -554,5 +554,5 @@ Not recorded anywhere else; found while writing this file.
   `difficulty` are read by no component (the curve derives its own values), and `initialPH` only by
   the test above. `equivalencePH` is held to the curve by `titration-data.test.ts` since 2026-11-14
   (HF said 8,08 and formic acid 8,35 against 7,97 and 8,28).
-- **Stig 3 problems 4 and 5 carry an `equivalencePointIndex`** that nothing reads (their
+- **Part 3 problems 4 and 5 carry an `equivalencePointIndex`** that nothing reads (their
   `titrationId`s, naming the deleted polyprotic titrations, went on 2026-11-14).

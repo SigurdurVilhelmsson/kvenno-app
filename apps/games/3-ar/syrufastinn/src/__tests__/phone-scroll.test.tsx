@@ -7,7 +7,7 @@
  * design added:
  *
  * - On a desktop window a verdict or a first table row that opened within
- *   48 px of the bottom edge is brought in, a Skilja step whose top has
+ *   48 px of the bottom edge is brought in, a part 1 step whose top has
  *   scrolled away comes back, the row that brings "Áfram" into Kanna shows it,
  *   and every new screen starts at its top. Nothing else moves the page there.
  * - On a phone, a commit brings in as much as fits through the next button.
@@ -24,6 +24,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PHONE_QUERY } from '@shared/utils';
 
+import App from '../App';
+import { ApplyScreen } from '../components/ApplyScreen';
+import { ExploreScreen } from '../components/ExploreScreen';
+import { PracticeScreen } from '../components/PracticeScreen';
+import { UnderstandScreen } from '../components/UnderstandScreen';
+import { PRACTICE_PROBLEMS } from '../data/problems';
 import {
   APPLY_FIELD,
   PH_FIELD,
@@ -38,12 +44,6 @@ import {
   typed,
   xOf,
 } from './play';
-import App from '../App';
-import { ApplyScreen } from '../components/ApplyScreen';
-import { ExploreScreen } from '../components/ExploreScreen';
-import { PracticeScreen } from '../components/PracticeScreen';
-import { UnderstandScreen } from '../components/UnderstandScreen';
-import { PRACTICE_PROBLEMS } from '../data/problems';
 
 /** Where every element's top is, as far as the components can tell. */
 let top = 100;
@@ -129,7 +129,7 @@ function checkPH(value = WRONG) {
   pressLater('Athuga');
 }
 
-describe('Æfa', () => {
+describe('2. pH veikrar sýru', () => {
   it('moves focus to the verdict after Athuga, not to Reyna aftur', () => {
     openPractice();
     checkX();
@@ -258,7 +258,7 @@ describe('Æfa', () => {
     }
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
     expect(focused()?.tagName).toBe('H1');
-    expect(focused()?.textContent).toBe('Æfa');
+    expect(focused()?.textContent).toBe('2. pH veikrar sýru');
 
     scrollTo.mockClear();
     pressLater('Æfa aftur');
@@ -267,7 +267,7 @@ describe('Æfa', () => {
   });
 });
 
-describe('Beita', () => {
+describe('3. Ka, Kb og klofnunarhlutfall', () => {
   function answerApply(value = WRONG) {
     type(APPLY_FIELD, value);
     pressLater('Athuga');
@@ -321,7 +321,7 @@ describe('Beita', () => {
   });
 });
 
-describe('Skilja', () => {
+describe('1. Sýrufastajafnan', () => {
   it('brings a step whose top scrolled away back, at any width, and focuses it', () => {
     for (const width of ['phone', 'desktop'] as const) {
       phone = width === 'phone';
@@ -477,9 +477,9 @@ describe('the menu', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Sama gildi í öllum lausnunum' }));
     pressLater('Sjá hvað gerist');
     pressLater('Áfram');
-    // Kanna's last Áfram opens Skilja; back on the menu, Skilja is next.
+    // Kanna's last Áfram opens part 1; back on the menu, part 1 is next.
     pressLater('Áfram');
-    expect(focused()?.textContent).toBe('Skilja');
+    expect(focused()?.textContent).toBe('1. Sýrufastajafnan');
     press('← Til baka');
     expect(focused()?.getAttribute('data-phase-card')).toBe('skilja');
   });
@@ -489,7 +489,7 @@ describe('the menu', () => {
       phone = width === 'phone';
       render(<App />);
       scrollTo.mockClear();
-      fireEvent.click(screen.getByRole('button', { name: /Beita/ }));
+      fireEvent.click(screen.getByRole('button', { name: /3\. Ka, Kb og klofnunarhlutfall/ }));
       expect(scrollTo, width).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
       scrollTo.mockClear();
       press('← Til baka');

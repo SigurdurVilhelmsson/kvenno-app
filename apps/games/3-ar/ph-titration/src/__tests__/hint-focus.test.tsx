@@ -2,6 +2,9 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
+import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 import {
   button,
   chooseIndicator,
@@ -16,13 +19,10 @@ import {
   settle,
   stubBrowser,
 } from './play';
-import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_CHALLENGES } from '../data/level3-challenges';
 
-// Stig 2 and 3 open the hint in place of the button that opened it, so focus
+// Parts 2 and 3 open the hint in place of the button that opened it, so focus
 // went with the button to <body> (design P3.5: focus never falls to <body>).
-// Both move focus to the hint. Stig 1 opens its hints one at a time from the
+// Both move focus to the hint. Part 1 opens its hints one at a time from the
 // same button, which goes with the last of them, so it does the same: focus is
 // on the hint just opened. jsdom has no matchMedia, so this is the desktop
 // path: focus moves, the page does not.
@@ -47,7 +47,7 @@ function openHint() {
 }
 
 describe('ph-titration hint focus', () => {
-  it('Stig 1: each hint takes focus as it opens, the last one too', () => {
+  it('part 1: each hint takes focus as it opens, the last one too', () => {
     openLevel1();
     const { topic, strategy, method } = LEVEL1_CHALLENGES[0].hints;
     for (const hint of [topic, strategy, method]) {
@@ -58,14 +58,14 @@ describe('ph-titration hint focus', () => {
     expect(button('Vísbending')).toBeNull();
   });
 
-  it('Stig 2: opening the hint focuses the hint, not <body>', () => {
+  it('part 2: opening the hint focuses the hint, not <body>', () => {
     openLevel2();
     openHint();
     expect(hintWords(focused().textContent)).toBe(LEVEL2_PUZZLES[0].hintIs);
     expect(button('Vísbending')).toBeNull();
   });
 
-  it('Stig 3: opening the hint focuses the hint, not <body>', () => {
+  it('part 3: opening the hint focuses the hint, not <body>', () => {
     openLevel3();
     openHint();
     expect(hintWords(focused().textContent)).toBe(LEVEL3_CHALLENGES[0].hintIs);
@@ -73,7 +73,7 @@ describe('ph-titration hint focus', () => {
   });
 });
 
-describe('Stig 2: the hint belongs to the step it was opened on', () => {
+describe('Part 2: the hint belongs to the step it was opened on', () => {
   const puzzle = LEVEL2_PUZZLES[0];
 
   it('is offered at every step of the bench', () => {

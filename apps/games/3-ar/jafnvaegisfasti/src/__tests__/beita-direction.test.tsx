@@ -1,6 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { BEITA_PROBLEMS, DIRECTION_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   BACKWARD,
@@ -12,10 +13,9 @@ import {
   panelText,
   RULE_YES,
 } from './play';
-import { BEITA_PROBLEMS, DIRECTION_PROBLEMS } from '../data/problems';
 
 /**
- * Beita's first step is graded, and its answer is not always forward.
+ * Part 3's first step is graded, and its answer is not always forward.
  *
  * **Why this exists** (mobile-pass decision 96, ruled 2026-10-23: (a), and (b)
  * because ch. 13 has the example). Both direction buttons moved on with no
@@ -23,7 +23,7 @@ import { BEITA_PROBLEMS, DIRECTION_PROBLEMS } from '../data/problems';
  * answer was `Áfram` every time: a student could learn to press the first
  * button. Now the direction is chosen and checked with Athuga, its verdict
  * says `Rétt!` or `Rangt` with Q against K under it, and the book's Tilraun 2
- * — the water-gas mixture its worked example says runs backwards — is a Beita
+ * — the water-gas mixture its worked example says runs backwards — is a part 3
  * problem, with x asked for as a size and the signs in the change column
  * turned round.
  */
@@ -74,8 +74,8 @@ describe('the direction step', () => {
 describe('the problem that runs backwards', () => {
   const index = BEITA_PROBLEMS.findIndex((p) => p.result.direction === 'afturabak');
 
-  it('exists, and is the book’s Tilraun 2 that Æfa serves', () => {
-    expect(index, 'every Beita problem runs forwards').toBeGreaterThanOrEqual(0);
+  it('exists, and is the book’s Tilraun 2 that part 2 serves', () => {
+    expect(index, 'every part 3 problem runs forwards').toBeGreaterThanOrEqual(0);
     const problem = BEITA_PROBLEMS[index];
     expect(problem.reaction.id).toBe('vatnsgas');
     expect(

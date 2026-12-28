@@ -42,7 +42,7 @@ describe('Nærmynd chemistry', () => {
     expect(KA).toBe(APPENDIX_D1_ACIDS.acetic.ka[0]);
   });
 
-  it('reads the pH off the same curve as Stig 2', () => {
+  it('reads the pH off the same curve as part 2', () => {
     const t = titrations.find((x) => x.id === 5)!;
     for (let v = 0; v <= V_MAX; v += 0.25) expect(pHAt(v)).toBe(calculatePH(t, v));
   });

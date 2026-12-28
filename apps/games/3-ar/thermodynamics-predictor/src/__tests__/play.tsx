@@ -59,8 +59,8 @@ export function clockPastGuards(): { now: () => MockInstance<() => number> } {
 /** The name of the menu card or button that opens a level, or Keppnishamur on it. */
 export const startName = (difficulty: Difficulty, mode: 'learning' | 'challenge') =>
   mode === 'challenge'
-    ? `Byrja keppni: Stig ${LEVEL[difficulty].number}`
-    : new RegExp(`Stig ${LEVEL[difficulty].number}: ${LEVEL[difficulty].name}`);
+    ? `Byrja keppni: ${LEVEL[difficulty].name}`
+    : new RegExp(`^${LEVEL[difficulty].number}\\. `);
 
 /**
  * Render the game and open a level, or Keppnishamur, on problem `id`. A level shuffles its

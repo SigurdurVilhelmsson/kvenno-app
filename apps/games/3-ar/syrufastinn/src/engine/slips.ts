@@ -20,7 +20,7 @@ const SLIP_RELATIVE = 0.05;
 export type XSlip = 'rotin' | 'styrkurinn' | 'veldisvisir';
 
 /**
- * A wrong x = [H⁺] in Æfa: Ka · C with the root forgotten, C itself, or the
+ * A wrong x = [H⁺] in part 2: Ka · C with the root forgotten, C itself, or the
  * right digits with the wrong power of ten.
  */
 export function xSlip(value: number, ka: number, c: number, x: number): XSlip | null {
@@ -47,7 +47,7 @@ export const X_METHOD =
 export type PHSlip = 'minus' | 'styrkur' | 'ln';
 
 /**
- * A wrong pH in Æfa, from [H⁺] = `h`: the minus left out, [H⁺] typed in place
+ * A wrong pH in part 2, from [H⁺] = `h`: the minus left out, [H⁺] typed in place
  * of its logarithm, or the natural logarithm in place of log₁₀.
  */
 export function phSlip(value: number, h: number): PHSlip | null {

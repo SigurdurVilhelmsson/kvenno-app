@@ -4,6 +4,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { parseStudentNumber } from '@shared/utils';
 
+import { indicators } from '../data/indicators';
+import { LEVEL2_PUZZLES, printedEquivalencePH } from '../data/level2-puzzles';
+import { getTitrationById } from '../data/titrations';
 import {
   chooseIndicator,
   indicatorCard,
@@ -15,14 +18,11 @@ import {
   verdict,
   wrongIndicator,
 } from './play';
-import { indicators } from '../data/indicators';
-import { LEVEL2_PUZZLES, printedEquivalencePH } from '../data/level2-puzzles';
-import { getTitrationById } from '../data/titrations';
 
 /**
  * Each indicator card used to say which titration it suits ("Hentar best við
  * títrun veikrar sýru með sterkum basa"), in the very list a student chooses
- * from — half of Stig 2's question answered on the card. Mobile-pass decision
+ * from — half of part 2's question answered on the card. Mobile-pass decision
  * 114 (c), 2026-10-23: the description is shown after the result, beside the
  * verdict on the chosen indicator, and not while choosing.
  *
@@ -49,7 +49,7 @@ afterEach(() => {
 const shown = (text: string) => (document.body.textContent ?? '').includes(text);
 const puzzle = LEVEL2_PUZZLES[0];
 
-describe('Stig 2 indicator cards', () => {
+describe('Part 2 indicator cards', () => {
   it('say which is chosen, and name their colours, to a screen reader', () => {
     openLevel2();
     const card = indicatorCard('phenolphthalein');
@@ -80,7 +80,7 @@ describe('Stig 2 indicator cards', () => {
   });
 });
 
-describe('Stig 2 indicator descriptions', () => {
+describe('Part 2 indicator descriptions', () => {
   it('are hidden while choosing and titrating, and shown for the chosen one with a right answer', () => {
     openLevel2();
     const id = puzzle.acceptableIndicators[0];

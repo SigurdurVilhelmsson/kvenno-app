@@ -9,7 +9,7 @@
  *
  * The items stop at four places on the curve of ediksýra and ask two things at each: what
  * is in the flask, and how the pH is worked out from that. They are the shared practice
- * loop. Stig 3 asks for the pH itself at four such places, in another titration.
+ * loop. Part 3 asks for the pH itself at four such places, in another titration.
  *
  * The sketches are predictions (`docs/game-ux-standard.md`): never counted, and asked in
  * the first round of a visit only. Every word comes from `data/ferill.ts` and every number

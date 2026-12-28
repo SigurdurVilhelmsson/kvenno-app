@@ -31,7 +31,7 @@ import {
 } from './play';
 
 /**
- * The clarity review, 2026-12-26: no page prints an answer Æfa asks for later, an answer
+ * The clarity review, 2026-12-26: no page prints an answer part 2 asks for later, an answer
  * written as the page asks for it is right, and every line of working follows from the one
  * above it on a calculator.
  */
@@ -65,7 +65,7 @@ function wordsOf(value: unknown): string {
   return '';
 }
 
-describe('an answer in Æfa', () => {
+describe('an answer in part 2', () => {
   it('is right as its two-figure rounding, which is what the page asks for', () => {
     for (const p of AEFA_RUN) {
       const [typed] = printedIn(formatScientific(p.answer));
@@ -86,7 +86,7 @@ describe('an answer in Æfa', () => {
     }
   });
 
-  it('stands on no page before Æfa', () => {
+  it('stands on no page before part 2', () => {
     const pages: [string, string][] = [];
     // Kanna: every salt, in pure water and at every step of the slider.
     const kanna = render(<KannaScreen onComplete={() => {}} onBack={() => {}} />).container;
@@ -98,13 +98,13 @@ describe('an answer in Æfa', () => {
         pages.push([`Kanna, ${salt.formula}, ${step}`, kanna.textContent ?? '']);
       }
     }
-    // Skilja opens step by step.
+    // Part 1 opens step by step.
     const skilja = render(<SkiljaScreen onComplete={() => {}} onBack={() => {}} />).container;
     for (let n = 0; n < 12; n++) {
       const on = within(skilja).queryByRole('button', { name: /^(Áfram|Næsta skref)$/ });
       if (!on) break;
       fireEvent.click(on);
-      pages.push([`Skilja, ${n}`, skilja.textContent ?? '']);
+      pages.push([`part 1, ${n}`, skilja.textContent ?? '']);
     }
     pages.push(['Botnfall', wordsOf(BOTNFALL)]);
     const botnfall = render(<BotnfallScreen onComplete={() => {}} onBack={() => {}} />).container;
@@ -174,7 +174,7 @@ const linesIn = (group: HTMLElement) =>
   [...group.querySelectorAll('p.font-mono')].map((p) => figures(p.textContent ?? ''));
 
 describe('the working under a verdict follows on a calculator', () => {
-  it('in Æfa', () => {
+  it('in part 2', () => {
     const { container } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     for (const p of AEFA_RUN) {
       answer(container, p.answer);
@@ -184,7 +184,7 @@ describe('the working under a verdict follows on a calculator', () => {
     }
   });
 
-  it('in Beita, the dilution and Q with it', () => {
+  it('in part 3, the dilution and Q with it', () => {
     const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     BEITA_TAUGHT.forEach(({ problem }, i) => {
       answerBeita(container, i);

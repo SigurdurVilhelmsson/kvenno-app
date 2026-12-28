@@ -97,7 +97,7 @@ describe('the bar counts the problems of this round', () => {
   it('Keppnishamur has no end, so its bar counts nothing', () => {
     const { container } = openProblem(3, 'challenge');
     expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe(
-      'Keppnishamur: Stig 1'
+      'Keppnishamur: Reikna ΔG°'
     );
     expect(position(container)).toBeNull();
   });
@@ -116,7 +116,7 @@ describe('the Keppnishamur clock', () => {
   it('running out is a wrong answer that says so, with the answer', () => {
     vi.useFakeTimers();
     const { container } = render(<App />);
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     tick(91);
     expect(isRight(container)).toBe(false);
     expect(panel(container)).toMatch(/Tíminn rann út\. Rétt svar: ΔG° = /);
@@ -125,13 +125,13 @@ describe('the Keppnishamur clock', () => {
   it('a timed-out run does not time out a level', () => {
     vi.useFakeTimers();
     const { container } = render(<App />);
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     tick(91);
     expect(panel(container)).toContain('Tíminn rann út.');
 
     press(container, '← Til baka');
     tick(1);
-    press(container, /Stig 1: Auðvelt/);
+    press(container, /1\. Reikna ΔG°/);
     tick(3);
     expect(panel(container)).toBeNull();
     expect(within(container).queryByRole('timer')).toBeNull();
@@ -141,13 +141,13 @@ describe('the Keppnishamur clock', () => {
   it('a new run starts with the full 90 seconds', () => {
     vi.useFakeTimers();
     const { container } = render(<App />);
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     tick(30);
     expect(clock(container)).toBe('⏱️ 60 s');
 
     press(container, '← Til baka');
     tick(1);
-    press(container, 'Byrja keppni: Stig 1');
+    press(container, 'Byrja keppni: Reikna ΔG°');
     expect(clock(container)).toBe('⏱️ 90 s');
   });
 });
@@ -212,7 +212,7 @@ describe('Kanna', () => {
     expect(outcome()).toBe('Ekki sjálfgengt: ΔG° > 0');
   });
 
-  it('says what is left to try, then offers Byrja, which opens Stig 1', () => {
+  it('says what is left to try, then offers Byrja, which opens part 1', () => {
     const { container, move } = open();
     expect(within(container).getByRole('status').textContent).toBe(
       'Dragðu sleðann þar til hvarfið hættir að vera sjálfgengt.'
@@ -224,8 +224,6 @@ describe('Kanna', () => {
     move(700);
     expect(within(container).queryByRole('status')).toBeNull();
     press(container, 'Byrja');
-    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe(
-      'Stig 1: Auðvelt'
-    );
+    expect(within(container).getByRole('heading', { level: 1 }).textContent).toBe('1. Reikna ΔG°');
   });
 });

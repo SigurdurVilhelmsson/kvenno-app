@@ -1,5 +1,5 @@
 /**
- * Æfa is one counted section (`docs/game-ux-standard.md`): its four tasks share
+ * Part 2 is one counted section (`docs/game-ux-standard.md`): its four tasks share
  * one bar, every item has the practice loop's second try, and the section ends
  * in one result, `N af M rétt`.
  *
@@ -13,6 +13,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { activeProducts, activeReactants } from '@shared/engine/equilibrium';
 
+import { AEFA_TOTAL } from '../components/AefaScreen';
+import { COUPLED_PROBLEMS } from '../data/coupled';
+import { DIRECTION_PROBLEMS, EXPRESSION_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   onward,
@@ -28,9 +31,6 @@ import {
   press,
   typeScientific,
 } from './play';
-import { AEFA_TOTAL } from '../components/AefaScreen';
-import { COUPLED_PROBLEMS } from '../data/coupled';
-import { DIRECTION_PROBLEMS, EXPRESSION_PROBLEMS, KP_PROBLEMS } from '../data/problems';
 
 clockPastNextGuard();
 
@@ -49,7 +49,7 @@ function pickTooFew() {
   fireEvent.click(chip);
 }
 
-describe('Æfa as one counted section', () => {
+describe('Part 2 as one counted section', () => {
   it('counts every item of the four tasks', () => {
     expect(AEFA_TOTAL).toBe(
       EXPRESSION_PROBLEMS.length +
@@ -66,7 +66,9 @@ describe('Æfa as one counted section', () => {
     playAefaRight();
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith(AEFA_TOTAL, AEFA_TOTAL);
-    expect(screen.getByRole('heading', { level: 1, name: 'Æfa' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 1, name: '2. Kc, Kp og hvarfstuðullinn Q' })
+    ).toBeTruthy();
     expect(document.body.textContent).toContain(`${AEFA_TOTAL} af ${AEFA_TOTAL} rétt`);
     expect(screen.getByRole('button', { name: 'Til baka í valmynd' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Æfa aftur' })).toBeTruthy();

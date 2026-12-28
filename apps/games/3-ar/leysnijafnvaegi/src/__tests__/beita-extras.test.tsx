@@ -20,7 +20,7 @@ import {
 } from './play';
 
 /**
- * Beita counts its mixing problems only. Siggi's rulings, 2026-12-23: the order of
+ * Part 3 counts its mixing problems only. Siggi's rulings, 2026-12-23: the order of
  * precipitation with the Mohr titration is Ítarefni, and "Each level counts its taught items
  * only … The Ítarefni items follow, marked, and a student may stop before them." So six
  * problems end in the result, `N af 6 rétt`; the result offers the two orders; they are played
@@ -80,7 +80,7 @@ describe('the items', () => {
   });
 });
 
-describe('Beita and its Ítarefni problems', () => {
+describe('Part 3 and its Ítarefni problems', () => {
   it('numbers the counted problems out of six and ends after the sixth', () => {
     const { container, onComplete } = open();
     BEITA_TAUGHT.forEach((_, i) => {
@@ -179,7 +179,8 @@ describe('Beita and its Ítarefni problems', () => {
 });
 
 describe('the menu', () => {
-  const card = (container: HTMLElement) => within(container).getByRole('button', { name: /Beita/ });
+  const card = (container: HTMLElement) =>
+    within(container).getByRole('button', { name: /3\. Botnfall þegar lausnum er blandað/ });
 
   it('says on the card that two problems follow as Ítarefni, and marks what the list promises', () => {
     const { container } = render(<App />);

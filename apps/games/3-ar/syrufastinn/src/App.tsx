@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
 
 import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
@@ -29,7 +29,6 @@ const NUMBER_WORDS = ['Núll', 'Eitt', 'Tvö', 'Þrjú', 'Fjögur', 'Fimm', 'Sex
 
 const PHASES: {
   id: Screen;
-  number: string;
   name: string;
   description: string;
   tone: MenuCardTone;
@@ -37,34 +36,30 @@ const PHASES: {
 }[] = [
   {
     id: 'kanna',
-    number: '1',
     name: 'Kanna',
     description: 'Mældu pH í sömu sýru við ólíkan styrk. Ekkert rétt eða rangt.',
     tone: 'kanna',
   },
   {
     id: 'skilja',
-    number: '2',
-    name: 'Skilja',
-    description: 'ICE-taflan, sýrufastajafnan og hvaðan nálgunin kemur.',
-    tone: 2,
+    name: '1. Sýrufastajafnan',
+    description: 'ICE-taflan sett upp, og hvaðan nálgunin kemur.',
+    tone: 1,
     icon: '💡',
   },
   {
     id: 'aefa',
-    number: '3',
-    name: 'Æfa',
+    name: '2. pH veikrar sýru',
     // The count is the data's: the card said five for two months after the set grew to seven.
     description: `${NUMBER_WORDS[PRACTICE_PROBLEMS.length] ?? PRACTICE_PROBLEMS.length} dæmi í þremur skrefum, með vísbendingum og 5 % athuguninni.`,
-    tone: 3,
+    tone: 2,
     icon: '✏️',
   },
   {
     id: 'beita',
-    number: '4',
-    name: 'Beita',
-    description: 'Ka, Kb og klofnunarhlutfall, og dæmi þar sem nálgunin bregst.',
-    tone: 4,
+    name: '3. Ka, Kb og klofnunarhlutfall',
+    description: 'Blönduð dæmi. Í sumum þeirra bregst nálgunin.',
+    tone: 3,
     icon: '🎯',
   },
 ];
@@ -80,7 +75,7 @@ function App() {
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna ends on "Áfram" and Skilja on "Byrja", and each goes on to the phase
+  // Kanna ends on "Áfram" and part 1 on "Byrja", and each goes on to the phase
   // that follows it.
   const markCompleted = useCallback(
     (phase: Screen, next: Screen) => {
@@ -90,7 +85,7 @@ function App() {
     [completed, updateProgress]
   );
 
-  // Æfa and Beita end in their own result screen, which stays up: the count is
+  // Parts 2 and 3 end in their own result screen, which stays up: the count is
   // recorded as it opens, and the best one is kept for the menu.
   const recordResult = useCallback(
     (phase: Counted, correct: number, total: number) => {
@@ -131,8 +126,10 @@ function App() {
   // opens the next. Back on the menu, the next phase not yet done is focused,
   // and on a phone revealed.
   const nextPhase = PHASES.find((phase) => !completed.includes(phase.id))?.id;
-  /** The practice before the phases is saved with them and is none of the four. */
-  const phasesDone = PHASES.filter((phase) => completed.includes(phase.id)).length;
+  /** Kanna and the practice before it are saved with the parts and are none of the three. */
+  const partsDone = PHASES.filter(
+    (phase) => phase.id !== 'kanna' && completed.includes(phase.id)
+  ).length;
   useScreenTop(screen, {
     anyWidth: true,
     target: () => {
@@ -158,8 +155,8 @@ function App() {
         {screen === 'menu' && (
           <div className="mx-auto max-w-3xl">
             {/* On a phone the card is a flex column, so the overview paragraph can
-                follow the four phases: every phase shows on the first screen.
-                The paragraph says what the phases will do rather than teaching
+                follow the cards: they show on the first screen.
+                The paragraph says what the parts will do rather than teaching
                 anything, and holds nothing focusable (design §3 Menu). Only
                 blocks without a control move: the paragraph and the reading
                 under the phases take order 1, so the phase buttons keep their
@@ -169,61 +166,58 @@ function App() {
                 Sýrufastinn Ka segir til um hve mikið veik sýra klofnar í vatni. Hér reiknar þú hann
                 úr mælingum og notar hann svo til að finna pH.
               </p>
-              <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:mb-3 phone:text-xl">
-                Fjórir áfangar
-              </h2>
               <p className="mb-6 text-warm-600 phone:order-1 phone:mb-0 phone:mt-4">
                 Í pH Títrun og Stuðpúðum færðu pKa gefinn upp í dæmum. Hér kemur talan sjálf: hvaðan
                 hún fæst, af hverju hún breytist ekki með styrknum, og hvers vegna nálgunin sem
                 allir nota heldur næstum alltaf en ekki alveg.
               </p>
 
-              {/* Nærmynd: the particles behind percent dissociation. Not one of the four
-                  phases and never marked done; nothing in it is graded. */}
-              <MenuCard
-                tone="naermynd"
-                title="Nærmynd"
-                subtitle="Sjáðu sameindirnar: veik sýra þynnt, og veik sýra borin saman við sterka."
-                className="mb-4 phone:mb-3"
-                onClick={() => openSection('naermynd')}
-              />
-
-              {/* Sýrur, basar og pH: the first half of the chapter, which the phases take
-                  as known. A practice with a count of its own, and not one of the four. */}
-              <MenuCard
-                tone="aefing"
-                icon="🍋"
-                title={GRUNNUR_TITLE}
-                subtitle={GRUNNUR_SUBTITLE}
-                result={resultOf('grunnur')}
-                data-phase-card="grunnur"
-                className="mb-4 phone:mb-3"
-                onClick={() => openSection('grunnur')}
-              />
-
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                {/* Sýrur, basar og pH: the first half of the chapter, which the rest takes as
+                    known, so it opens the menu (Siggi, 2026-12-28). A practice with a count of its
+                    own, and none of the three parts. */}
+                <MenuCard
+                  tone="aefing"
+                  icon="🍋"
+                  title={GRUNNUR_TITLE}
+                  subtitle={GRUNNUR_SUBTITLE}
+                  result={resultOf('grunnur')}
+                  data-phase-card="grunnur"
+                  onClick={() => openSection('grunnur')}
+                />
                 {PHASES.map((phase) => (
-                  <MenuCard
-                    key={phase.id}
-                    tone={phase.tone}
-                    icon={phase.icon}
-                    title={`${phase.number}. ${phase.name}`}
-                    subtitle={phase.description}
-                    result={resultOf(phase.id)}
-                    data-phase-card={phase.id}
-                    onClick={() => openSection(phase.id)}
-                  />
+                  <Fragment key={phase.id}>
+                    <MenuCard
+                      tone={phase.tone}
+                      icon={phase.icon}
+                      title={phase.name}
+                      subtitle={phase.description}
+                      result={resultOf(phase.id)}
+                      data-phase-card={phase.id}
+                      onClick={() => openSection(phase.id)}
+                    />
+                    {/* Nærmynd gives the answer Kanna asks for, so it stands after Kanna (Siggi,
+                        2026-12-28). Never marked done; nothing in it is graded. */}
+                    {phase.id === 'kanna' && (
+                      <MenuCard
+                        tone="naermynd"
+                        title="Nærmynd"
+                        subtitle="Sjáðu sameindirnar: veik sýra þynnt, og veik sýra borin saman við sterka."
+                        onClick={() => openSection('naermynd')}
+                      />
+                    )}
+                  </Fragment>
                 ))}
               </div>
 
               {completed.length > 0 && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
-                  {phasesDone} af 4 áföngum lokið
+                  {partsDone} af 3 hlutum lokið
                 </MenuProgress>
               )}
 
               <div className="mt-6 rounded-lg border border-warm-200 bg-warm-50 p-4 phone:order-1">
-                <h3 className="mb-2 font-semibold text-warm-800">Þú lærir</h3>
+                <h2 className="mb-2 font-semibold text-warm-800">Þú lærir</h2>
                 <ul className="space-y-1.5 text-sm text-warm-700">
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
@@ -251,7 +245,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg bg-warm-50 p-4 phone:order-1">
-                <h3 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h3>
+                <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
                 {/* A formula wraps as a whole, onto the line below its label, rather
                     than breaking between its terms on a phone. */}
                 <p className="mb-2 text-sm text-warm-600">
@@ -280,7 +274,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:order-1">
-                <h3 className="mb-2 font-semibold text-amber-800">Af hverju sýrufastinn?</h3>
+                <h2 className="mb-2 font-semibold text-amber-800">Af hverju sýrufastinn?</h2>
                 <p className="text-sm text-amber-700">
                   Blóðið þitt heldur pH 7,4 af því að kolsýra og bíkarbónat sitja í jafnvægi sem
                   sýrufastinn ákveður. Sama tala ræður því hversu mikið af lyfi kemst gegnum

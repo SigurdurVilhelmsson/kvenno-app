@@ -69,7 +69,7 @@ describe('Æfingahamur', () => {
   it('offers Reyna aftur after a wrong first try, and a right second try counts', () => {
     render(<App />);
     const level1 = getQuestionsForLevel(1);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
 
     const typed = nearMiss(level1[0]);
@@ -108,7 +108,7 @@ describe('Æfingahamur', () => {
 
   it('offers the second try on an answer that is far off too', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
     expect(verdict()).toContain('Athugaðu útreikninga þína.');
@@ -119,7 +119,7 @@ describe('Æfingahamur', () => {
   it('prints the answer after a second wrong try, and leaves Næsta alone', () => {
     render(<App />);
     const first = getQuestionsForLevel(1)[0];
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
@@ -135,7 +135,7 @@ describe('Æfingahamur', () => {
   it('does not count a right second try once the last hint has given the answer', () => {
     render(<App />);
     const level1 = getQuestionsForLevel(1);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
     fireEvent.click(screen.getByRole('button', { name: 'Reyna aftur' }));
@@ -163,7 +163,7 @@ describe('Keppnishamur', () => {
   it('says the near miss is outside the tolerance, and offers no retry', () => {
     const { container } = render(<App />);
     const first = getQuestionsForLevel(1)[0];
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     settle();
     answer(nearMiss(first));
 

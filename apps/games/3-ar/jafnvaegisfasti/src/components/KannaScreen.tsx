@@ -27,7 +27,7 @@ import { FlaskTable, IodideFlasks, IodideValues, OpeningFlasks } from './KannaVi
 /**
  * Kanna — find the constant before it has a name.
  *
- * Skilja starts from the law: products over reactants, each to the power of its coefficient.
+ * Part 1 starts from the law: products over reactants, each to the power of its coefficient.
  * Here the student finds it. Two flasks filled from opposite ends finish alike (predicted
  * first), five flasks filled differently do not, and the student tries one way of putting the
  * concentrations together after another until one gives the same number in all five. That number

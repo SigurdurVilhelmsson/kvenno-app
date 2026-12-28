@@ -1,5 +1,5 @@
 /**
- * The problems the Æfa and Beita phases pose.
+ * The problems parts 2 and 3 pose.
  *
  * Generated from `ANSWERABLE_PAIRS` rather than typed out, so a problem can
  * never contradict the engine that grades it — the defect `1-ar/molmassi` shipped
@@ -7,11 +7,11 @@
  *
  * Two properties are deliberate and are asserted by `problems.test.ts`:
  *
- *  - **Æfa is entirely inside the 5 % rule.** The practice phase teaches the
+ *  - **Part 2 is entirely inside the 5 % rule.** The practice phase teaches the
  *    method; meeting the exception while still learning the method teaches
  *    neither.
- *  - **Beita is not.** The apply phase includes pairs where the rule fails, so
- *    the check the student was taught in Æfa is the thing that saves them. A
+ *  - **Part 3 is not.** The apply phase includes pairs where the rule fails, so
+ *    the check the student was taught in part 2 is the thing that saves them. A
  *    rule that never fires is a rule nobody believes.
  */
 
@@ -66,9 +66,9 @@ function toProblem(acid: WeakAcid, concentration: number): PHProblem {
 const ALL = ANSWERABLE_PAIRS.map(({ acid, concentration }) => toProblem(acid, concentration));
 
 /**
- * Æfa: one problem per acid, all inside the 5 % rule, ordered from the most
+ * Part 2: one problem per acid, all inside the 5 % rule, ordered from the most
  * comfortable margin to the tightest — so the last one is nearly at the line
- * and the check starts to feel like it is doing something before Beita makes it.
+ * and the check starts to feel like it is doing something before part 3 makes it.
  *
  * Decision 106 (a) and (b), 2026-10-23. The set used to be "five evenly spaced"
  * through the sorted pool, which gave three ediksýra problems and ended at
@@ -79,8 +79,8 @@ const ALL = ANSWERABLE_PAIRS.map(({ acid, concentration }) => toProblem(acid, co
  * 0,25 M and ediksýra at 0,010 M share maurasýra's 1,8 × 10⁻³, so they tie it;
  * the decision names maurasýra.) `problems.test.ts` holds all of it.
  *
- * No solution is posed twice, here or in Beita, and none is one the game has worked through:
- * Skilja's example is ediksýra at 0,100 M, so Æfa's ediksýra is at 0,250 M (2026-12-27).
+ * No solution is posed twice, here or in part 3, and none is one the game has worked through:
+ * Part 1's example is ediksýra at 0,100 M, so part 2's ediksýra is at 0,250 M (2026-12-27).
  */
 const PRACTICE_PAIRS: ReadonlyArray<[acidId: string, concentration: number]> = [
   ['fenol', 1.0],
@@ -94,20 +94,20 @@ const PRACTICE_PAIRS: ReadonlyArray<[acidId: string, concentration: number]> = [
 
 export const PRACTICE_PROBLEMS: PHProblem[] = PRACTICE_PAIRS.map(([acidId, concentration]) => {
   const p = ALL.find((q) => q.acid.id === acidId && q.concentration === concentration);
-  if (!p) throw new Error(`Æfa: ${acidId} at ${concentration} M is not an answerable pair`);
-  if (!p.approximationValid) throw new Error(`Æfa: ${p.id} is outside the 5 % rule`);
+  if (!p) throw new Error(`Part 2: ${acidId} at ${concentration} M is not an answerable pair`);
+  if (!p.approximationValid) throw new Error(`Part 2: ${p.id} is outside the 5 % rule`);
   return p;
 }).sort((a, b) => a.percentDissociated - b.percentDissociated);
 
-/** The pairs where the rule fails. Beita's whole point. */
+/** The pairs where the rule fails. Part 3's whole point. */
 export const RULE_BREAKING_PROBLEMS: PHProblem[] = ALL.filter((p) => !p.approximationValid).sort(
   (a, b) => a.percentDissociated - b.percentDissociated
 );
 
 /**
- * The rule-breakers Beita actually poses: one pair per acid, the most dilute.
+ * The rule-breakers part 3 actually poses: one pair per acid, the most dilute.
  *
- * Siggi's ruling, 2026-09-22 — one pair per acid. Before it, Beita appended all
+ * Siggi's ruling, 2026-09-22 — one pair per acid. Before it, part 3 appended all
  * twelve, the same template twelve times. **Most dilute, not nearest the line,
  * and that half is not taste:** close to 5 % the gap between √(Ka·C) and the
  * exact root is only −½·log₁₀(1−α) ≈ 0,011, inside `PH_TOLERANCE`, so a student
@@ -206,7 +206,7 @@ const sci = (n: number) => {
 };
 
 /**
- * Beita: one of each kind, plus one rule-breaking pair per acid.
+ * Part 3: one of each kind, plus one rule-breaking pair per acid.
  *
  * The rule-breakers come last and are the reason the phase exists: a student who
  * substitutes √(Ka·C) without checking gets them wrong, and the feedback says
@@ -247,7 +247,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     approximationValid: true,
   });
 
-  // Not ediksýra at 0,100 M with pH 2,87, which it was until 2026-12-27: Skilja works that very
+  // Not ediksýra at 0,100 M with pH 2,87, which it was until 2026-12-27: Part 1 works that very
   // solution through and names its Ka on every page.
   const KA_C = 0.25;
   const KA_PH = 2.18;
@@ -280,7 +280,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
     approximationValid: true,
   });
 
-  // Fenól, not ediksýra: Skilja's last page works out Kb of asetatjón. To two figures the answer
+  // Fenól, not ediksýra: Part 1's last page works out Kb of asetatjón. To two figures the answer
   // is within the 1 % it is graded to, which it is not for every acid (flússýra: 1,47 against 1,5).
   out.push({
     id: 'apply-kb',
@@ -380,7 +380,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
   });
 
   // A weak base: the same method with OH⁻ in place of H⁺, then pH = 14 − pOH.
-  // Skilja works 0,10 M ammóníak; this is the same base at another C.
+  // Part 1 works 0,10 M ammóníak; this is the same base at another C.
   const ammoniakKb = APPENDIX_D2_BASES.ammonia.kb;
   const BASE_C = 0.25;
   const base = solveWeakBase(ammoniakKb, BASE_C);
@@ -492,8 +492,8 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
 })();
 
 /**
- * The solutions Æfa and Beita ask about. Kanna's meter does not offer them: maurasýra at
- * 0,010 M read 2,90 there, and that is the answer to one of Beita's problems.
+ * The solutions parts 2 and 3 ask about. Kanna's meter does not offer them: maurasýra at
+ * 0,010 M read 2,90 there, and that is the answer to one of part 3's problems.
  */
 const POSED = new Set([
   ...PRACTICE_PROBLEMS.map((p) => p.id),

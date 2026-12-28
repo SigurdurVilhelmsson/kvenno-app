@@ -8,7 +8,7 @@ import App from '../App';
 /**
  * On a small phone a question opens with Athuga on screen.
  *
- * Stig 1 opens straight on the answer: the bar, the question, its data, the field and
+ * Part 1 opens straight on the answer: the bar, the question, its data, the field and
  * Athuga. On a 375 by 548 phone that is a few pixels more than the screen, so Athuga
  * opened cut off at the bottom edge. The screen now brings Athuga up with as much above
  * it as fits: the whole screen where that fits (nothing moves), else from the question's
@@ -65,9 +65,9 @@ describe('a question opens with Athuga on screen on a small phone', () => {
     vi.restoreAllMocks();
   });
 
-  const openStig1 = () => {
+  const openPart1 = () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
   };
   /** The menu fades out for 200 ms and is in the page above the question until then. */
   const menuGone = () =>
@@ -78,14 +78,14 @@ describe('a question opens with Athuga on screen on a small phone', () => {
 
   it('leaves a screen that shows everything where it is', () => {
     athugaBottom = 500;
-    openStig1();
+    openPart1();
     menuGone();
     expect(moves().filter(down)).toEqual([]);
   });
 
   it('brings Athuga up to the bottom edge when the question still fits above it', () => {
     athugaBottom = 580;
-    openStig1();
+    openPart1();
     // Not while the menu is still in the page: every box is off by its height until then.
     expect(moves().filter(down)).toEqual([]);
     menuGone();
@@ -96,14 +96,14 @@ describe('a question opens with Athuga on screen on a small phone', () => {
 
   it('leaves a question too long for the screen where it opened, at its first line', () => {
     athugaBottom = 760;
-    openStig1();
+    openPart1();
     menuGone();
     expect(moves().filter(down)).toEqual([]);
   });
 
   it('does the same for the next question, with no wait', () => {
     athugaBottom = 500;
-    openStig1();
+    openPart1();
     menuGone();
     fireEvent.change(screen.getByLabelText(/Svar fyrir/), { target: { value: '999999' } });
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));

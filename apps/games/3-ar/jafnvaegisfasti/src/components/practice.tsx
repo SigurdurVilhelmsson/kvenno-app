@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
 
 /**
- * The list of answers Æfa and Beita share. The verdict group, the neutral line
+ * The list of answers parts 2 and 3 share. The verdict group, the neutral line
  * under it, the unreadable-entry message, focus after "Reyna aftur", the step
  * chips and the two-column test are the shared ones (`@shared/components`,
  * `@shared/utils`), under the names this game has always used for them.

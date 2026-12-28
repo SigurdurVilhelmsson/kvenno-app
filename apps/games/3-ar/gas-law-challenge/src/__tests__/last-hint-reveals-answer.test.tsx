@@ -163,7 +163,7 @@ describe('Æfingahamur', () => {
     const level3 = getQuestionsForLevel(3);
     expect(level3).toHaveLength(4);
 
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
+    fireEvent.click(screen.getByRole('button', { name: /3\. Fleiri lögmál/ }));
     settle();
 
     // 1: right with every hint open, the last among them. Does not count.
@@ -215,7 +215,7 @@ describe('the hint button says what the next hint costs, before it is opened', (
       render(<App />);
       const first = getQuestionsForLevel(level)[0];
       expect(first.hints).toHaveLength(4);
-      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Stig ${level}: `) }));
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${level}\\. `) }));
       settle();
       skipLaw();
 
@@ -246,7 +246,7 @@ describe('the hint button says what the next hint costs, before it is opened', (
     // The button and the verdict read one function, so they cannot say different things.
     render(<App />);
     const first = getQuestionsForLevel(1)[0];
-    fireEvent.click(screen.getByRole('button', { name: /^Stig 1: / }));
+    fireEvent.click(screen.getByRole('button', { name: /^1\. / }));
     settle();
     const WORDS = { arithmetic: HINT_SHOWS_ARITHMETIC, answer: HINT_SHOWS_ANSWER } as const;
     for (let shown = 0; shown < first.hints.length; shown++) {
@@ -259,7 +259,7 @@ describe('the hint button says what the next hint costs, before it is opened', (
 
   it('says it again on the second try, where the hints carry over', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /^Stig 1: / }));
+    fireEvent.click(screen.getByRole('button', { name: /^1\. / }));
     settle();
     openHints(2);
     answer('999999');
@@ -276,7 +276,7 @@ describe('the hint button says what the next hint costs, before it is opened', (
 describe('Sýna lausn says that the answer will not count, before it is opened', () => {
   it.each([1, 2, 3] as const)('Stig %i', (level) => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Stig ${level}: `) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${level}\\. `) }));
     settle();
     skipLaw();
 
@@ -301,7 +301,7 @@ describe('Keppnishamur', () => {
   it('offers the two hints that reveal nothing, and a right answer still scores in full', () => {
     const { container } = render(<App />);
     const first = getQuestionsForLevel(1)[0];
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     settle();
 
     openHints(first.hints.length - 2);
@@ -322,7 +322,7 @@ describe('Keppnishamur', () => {
   it('does not open the last two hints from the keyboard either', () => {
     const { container } = render(<App />);
     const first = getQuestionsForLevel(1)[0];
-    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Stig 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Byrja keppni: Kjörgaslögmálið' }));
     settle();
 
     for (let i = 0; i < first.hints.length + 1; i++) fireEvent.keyDown(window, { key: 'h' });

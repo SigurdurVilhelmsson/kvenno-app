@@ -9,9 +9,9 @@ import { gradeScientific } from '../engine/ksp';
 /**
  * What it takes to play this game on a phone, beyond layout.
  *
- * **The sign button matters most.** Æfa's answers are typed as a number and a
+ * **The sign button matters most.** Part 2's answers are typed as a number and a
  * power of ten, in two fields that raise the decimal keypad — and on an iPhone
- * that keypad has no minus key, while every answer in Æfa has a negative power.
+ * that keypad has no minus key, while every answer in part 2 has a negative power.
  * Without the `±` button a student on an iPhone could not enter a single
  * answer in the phase. These tests play one through it.
  *
@@ -62,13 +62,13 @@ describe('toggleSign', () => {
   });
 });
 
-describe('an Æfa answer can be entered without a minus key', () => {
+describe('an part 2 answer can be entered without a minus key', () => {
   it('is needed on every problem: every answer has a negative power of ten', () => {
     for (const p of SOLUBILITY_PROBLEMS) expect(powerOf(p.answer), p.id).toBeLessThan(0);
   });
 
   it('digits, then the sign button, is marked right', () => {
-    // Æfa runs the problems easiest first, in data order within a difficulty.
+    // Part 2 runs the problems easiest first, in data order within a difficulty.
     const first = SOLUBILITY_PROBLEMS.find((p) => p.difficulty === 'ledd')!;
     const power = powerOf(first.answer);
     const mantissa = (first.answer / 10 ** power).toFixed(2).replace('.', ',');

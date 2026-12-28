@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
 
 import {
   ErrorBoundary,
@@ -32,14 +32,13 @@ interface Progress {
   results?: Partial<Record<Counted, { correct: number; total: number }>>;
   /**
    * The opening search has been played to its end. Kept apart from `completed`, which counts
-   * the four phases.
+   * `Hve mikið leysist?` and the three parts.
    */
   botnfall?: boolean;
 }
 
 const PHASES: {
   id: Screen;
-  number: string;
   name: string;
   description: string;
   tone: MenuCardTone;
@@ -47,36 +46,31 @@ const PHASES: {
 }[] = [
   {
     id: 'kanna',
-    number: '1',
-    name: 'Kanna',
+    name: 'Hve mikið leysist?',
     description:
-      'Sjáðu hve mikið leysist af „torleystum“ söltum, og hvernig það minnkar þegar önnur jónin er í lausninni fyrir.',
+      'Sölt sem kallast torleyst leysast samt svolítið. Sjáðu hvernig það minnkar þegar önnur jónin er í lausninni fyrir.',
     tone: 'kanna',
   },
   {
     id: 'skilja',
-    number: '2',
-    name: 'Skilja',
-    description:
-      'Skref fyrir skref frá leysnimargfeldinu Ksp að mólarleysni, fyrir salt með hlutfallinu 2:1.',
-    tone: 2,
+    name: '1. Frá Ksp til mólarleysni',
+    description: 'Eitt salt með hlutfallinu 2:1, reiknað skref fyrir skref.',
+    tone: 1,
     icon: '💡',
   },
   {
     id: 'aefa',
-    number: '3',
-    name: 'Æfa',
-    description: 'Reiknaðu mólarleysni út frá Ksp, og Ksp út frá mólarleysni.',
-    tone: 3,
+    name: '2. Reikna mólarleysni og Ksp',
+    description: 'Tíu dæmi. Önnur talan er gefin og þú reiknar hina.',
+    tone: 2,
     icon: '✏️',
   },
   {
     id: 'beita',
-    number: '4',
-    name: 'Beita',
+    name: '3. Botnfall þegar lausnum er blandað',
     description:
-      'Reiknaðu hvort botnfall myndast þegar tveimur lausnum er blandað. Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.',
-    tone: 4,
+      'Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út. Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.',
+    tone: 3,
     icon: '🎯',
   },
 ];
@@ -92,7 +86,7 @@ function App() {
 
   const completed = useMemo(() => progress.completed ?? [], [progress.completed]);
 
-  // Kanna ends on "Áfram" and Skilja on "Byrja", and each goes on to the phase
+  // Kanna ends on "Áfram" and part 1 on "Byrja", and each goes on to the phase
   // that follows it.
   const markCompleted = useCallback(
     (phase: Screen, next: Screen) => {
@@ -102,7 +96,7 @@ function App() {
     [completed, updateProgress]
   );
 
-  // Æfa and Beita end in their own result screen, which stays up: the count is
+  // Parts 2 and 3 end in their own result screen, which stays up: the count is
   // recorded as it opens, and the best one is kept for the menu.
   const recordResult = useCallback(
     (phase: Counted, correct: number, total: number) => {
@@ -146,6 +140,10 @@ function App() {
   // opens the next. Back on the menu, the next phase not yet done is focused,
   // and on a phone revealed.
   const nextPhase = PHASES.find((phase) => !completed.includes(phase.id))?.id;
+  /** `Hve mikið leysist?` is saved with the parts and is none of the three. */
+  const partsDone = PHASES.filter(
+    (phase) => phase.id !== 'kanna' && completed.includes(phase.id)
+  ).length;
   useScreenTop(screen, {
     anyWidth: true,
     target: () => {
@@ -171,7 +169,7 @@ function App() {
         {screen === 'menu' && (
           <div className="mx-auto max-w-3xl">
             {/* On a phone the card is a flex column, so the overview paragraph can
-                follow the four phases: every phase shows on the first screen.
+                follow the cards: they show on the first screen.
                 The paragraph says what the phases will do — the rule against the
                 number — rather than teaching it, and holds nothing focusable
                 (design §3 Menu). Only blocks without a control move: the
@@ -188,56 +186,50 @@ function App() {
                 eftir því hve sterkum lausnum er blandað saman.
               </p>
 
-              {/* The opening search: which number decides, and how large it is. First, because
-                  Nærmynd and every phase print Ksp. None of the four phases, and nothing in
-                  it is counted, so it ends `Lokið`. */}
-              <MenuCard
-                tone="kanna"
-                title={BOTNFALL_TITLE}
-                subtitle="Blandaðu í sextán glös og finndu töluna sem ræður hvort botnfall myndast."
-                result={progress.botnfall ? 'Lokið' : null}
-                className="mb-4 phone:mb-3"
-                data-phase-card="botnfall"
-                onClick={openSearch}
-              />
-
-              {/* Nærmynd: the ions behind Ksp. Not one of the four phases and never
-                  marked done; nothing in it is graded. */}
-              <MenuCard
-                tone="naermynd"
-                title="Nærmynd"
-                subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
-                className="mb-4 phone:mb-3"
-                onClick={() => setScreen('naermynd')}
-              />
-
-              {/* The heading stands over the four it counts, not over the two cards above. */}
-              <h2 className="mb-3 mt-6 text-2xl font-bold text-warm-800 phone:mb-2 phone:mt-1 phone:text-xl">
-                Fjórir áfangar
-              </h2>
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
+                {/* The opening search: which number decides, and how large it is. First, because
+                    every other card prints Ksp. Nothing in it is counted, so it ends `Lokið`. */}
+                <MenuCard
+                  tone="kanna"
+                  title={BOTNFALL_TITLE}
+                  subtitle="Blandaðu í sextán glös og finndu töluna sem ræður hvort botnfall myndast."
+                  result={progress.botnfall ? 'Lokið' : null}
+                  data-phase-card="botnfall"
+                  onClick={openSearch}
+                />
                 {PHASES.map((phase) => (
-                  <MenuCard
-                    key={phase.id}
-                    tone={phase.tone}
-                    icon={phase.icon}
-                    title={`${phase.number}. ${phase.name}`}
-                    subtitle={phase.description}
-                    result={resultOf(phase.id)}
-                    data-phase-card={phase.id}
-                    onClick={() => setScreen(phase.id)}
-                  />
+                  <Fragment key={phase.id}>
+                    <MenuCard
+                      tone={phase.tone}
+                      icon={phase.icon}
+                      title={phase.name}
+                      subtitle={phase.description}
+                      result={resultOf(phase.id)}
+                      data-phase-card={phase.id}
+                      onClick={() => setScreen(phase.id)}
+                    />
+                    {/* Nærmynd: the ions behind Ksp, after the two cards the student tries things on
+                        (Siggi, 2026-12-28). Never marked done; nothing in it is graded. */}
+                    {phase.id === 'kanna' && (
+                      <MenuCard
+                        tone="naermynd"
+                        title="Nærmynd"
+                        subtitle="Sjáðu jónirnar sjálfar: í mettaðri lausn, þegar tveimur lausnum er blandað og í Mohr-títrun, þar sem klóríð er mælt."
+                        onClick={() => setScreen('naermynd')}
+                      />
+                    )}
+                  </Fragment>
                 ))}
               </div>
 
               {(completed.length > 0 || progress.botnfall) && (
                 <MenuProgress onReset={resetProgress} className="mt-6">
-                  {completed.length} af 4 áföngum lokið
+                  {partsDone} af 3 hlutum lokið
                 </MenuProgress>
               )}
 
               <div className="mt-6 rounded-lg border border-warm-200 bg-warm-50 p-4 phone:order-1">
-                <h3 className="mb-2 font-semibold text-warm-800">Þú lærir</h3>
+                <h2 className="mb-2 font-semibold text-warm-800">Þú lærir</h2>
                 <ul className="space-y-1.5 text-sm text-warm-700">
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
@@ -275,7 +267,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg bg-warm-50 p-4 phone:order-1">
-                <h3 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h3>
+                <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
                 <p className="mb-2 text-sm text-warm-600">
                   s er mólarleysnin. Q er margfeldi jónastyrkjanna eins og Ksp, en reiknað úr
                   blöndunni áður en nokkuð fellur út. c er styrkur og V rúmmál.
@@ -311,7 +303,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:order-1">
-                <h3 className="mb-2 font-semibold text-amber-800">Af hverju leysnijafnvægi?</h3>
+                <h2 className="mb-2 font-semibold text-amber-800">Af hverju leysnijafnvægi?</h2>
                 <p className="text-sm text-amber-700">
                   Sjúklingur drekkur baríumsúlfat viljandi fyrir röntgenmyndatöku þótt baríumjónir
                   séu eitraðar. Það er óhætt af því að Ksp er svo lágt að nær ekkert leysist upp.

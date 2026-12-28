@@ -1,5 +1,5 @@
 /**
- * Beita — independent problems, including the ones where the rule fails.
+ * Part 3 — independent problems, including the ones where the rule fails.
  *
  * No scaffolding: one question, one field. The mix is one of each kind (pH from
  * Ka, Ka from a measured pH, Kb of the conjugate base, klofnunarhlutfall) and
@@ -74,7 +74,7 @@ export function ApplyScreen({ onComplete, onBack }: ApplyScreenProps) {
   if (result !== null) {
     return (
       <ResultScreen
-        title="Beita"
+        title="3. Ka, Kb og klofnunarhlutfall"
         correct={result}
         total={total}
         onMenu={onBack}
@@ -301,7 +301,7 @@ function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   return (
     <div className={`mx-auto ${beside ? 'max-w-5xl' : 'max-w-3xl'}`}>
       <SectionBar
-        title="Beita"
+        title="3. Ka, Kb og klofnunarhlutfall"
         onBack={onBack}
         position={{ current: run.index + 1, total: run.total }}
       />

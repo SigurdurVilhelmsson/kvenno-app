@@ -6,11 +6,11 @@ import { GAS_LAW_INFO } from '../types';
 /**
  * Every string a student reads in this game is Icelandic, with a decimal comma.
  *
- * **Why this exists.** Until 2026-09-22 all thirteen Stig 1 questions — the
+ * **Why this exists.** Until 2026-09-22 all thirteen part 1 questions — the
  * level devoted to PV = nRT, and the one the menu selects by default — carried
  * English hints and English worked solutions ("Solve for V. Rearrange PV = nRT",
  * "Start with PV = nRT"), and every question in all three levels printed an
- * English copy of its scenario directly under the Icelandic one. Stig 2 and 3
+ * English copy of its scenario directly under the Icelandic one. Parts 2 and 3
  * had been written in Icelandic, so a first look at the game found nothing wrong.
  *
  * The English check is a word list, not a language detector: the formulas are

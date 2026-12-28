@@ -323,7 +323,7 @@ describe('grading a scientific answer', () => {
   });
 });
 
-describe('the two slips Æfa diagnoses (mobile-pass decision 120 (b))', () => {
+describe('the two slips part 2 diagnoses (mobile-pass decision 120 (b))', () => {
   const twoToOne = SALTS.filter((s) => s.x + s.y === 3);
   const oneToOne = SALTS.filter((s) => s.x === 1 && s.y === 1);
 

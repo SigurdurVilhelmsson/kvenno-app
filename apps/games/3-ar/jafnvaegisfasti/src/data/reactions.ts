@@ -168,7 +168,7 @@ export const REACTIONS: Reaction[] = [
   },
   {
     id: 'kolefnistvisulfid',
-    // Worked out in Skilja, as the book works it out, so Æfa does not ask for it.
+    // Worked out in part 1, as the book works it out, so part 2 does not ask for it.
     excludeFromKpExercise: true,
     name: 'Vetnun kolefnistvísúlfíðs',
     reactants: [
@@ -350,7 +350,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'I₃⁻', coefficient: 1, phase: 'aq' }],
     // The book derives this one from measured concentrations rather than
-    // quoting it, which is why the Æfa phase asks the student to do the same.
+    // quoting it, which is why part 2 asks the student to do the same.
     source: { module: M68801, where: 'sýnidæmi — útreikningur á jafnvægisfasta' },
   },
   {

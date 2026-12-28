@@ -13,7 +13,7 @@ import {
 import { Sci } from './Sci';
 
 /**
- * Skilja — from the dissolution equation to a molar solubility, one rung at a
+ * Part 1 — from the dissolution equation to a molar solubility, one rung at a
  * time.
  *
  * **Worked on Ag₂CrO₄ deliberately.** A 1:1 salt lets a student write
@@ -96,7 +96,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <SectionBar
-        title="Skilja"
+        title="1. Frá Ksp til mólarleysni"
         onBack={onBack}
         position={{ current: step + 1, total: steps.length }}
       />
@@ -178,7 +178,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
         )}
 
         {/* One orange way on, as on every teaching page (docs/game-ux-standard.md):
-            "Áfram" to the next rung, and "Byrja" from the last, since Æfa
+            "Áfram" to the next rung, and "Byrja" from the last, since part 2
             follows. Separate keyed buttons, so the one that replaces "Áfram" is
             a new element, not the same one relabelled. */}
         {step < steps.length - 1 ? (

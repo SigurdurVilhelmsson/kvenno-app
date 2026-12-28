@@ -2,7 +2,7 @@
  * The numbers behind Teiknaðu ferilinn: a titration curve the student sketches before
  * seeing it, and what the flask holds at four places on it.
  *
- * The flask is Nærmynd's and the first curve of Stig 2: 25,0 mL of 0,100 M ediksýra
+ * The flask is Nærmynd's and the first curve of part 2: 25,0 mL of 0,100 M ediksýra
  * titrated with 0,100 M NaOH (titration 5). The second curve is titration 1, the same
  * amount of saltsýra. Both come from `calculatePH`, the function that draws every curve
  * in the game, so a sketch is compared with the curve the levels show.
@@ -153,7 +153,7 @@ export function particlesAt(volumeAdded: number): Particles {
   return drawn;
 }
 
-/** The four places the questions are about: Stig 3 asks for the pH at the same four. */
+/** The four places the questions are about: part 3 asks for the pH at the same four. */
 export const PLACES = {
   start: 0,
   half: V_HALF,

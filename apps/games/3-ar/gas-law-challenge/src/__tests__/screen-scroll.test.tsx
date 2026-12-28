@@ -61,7 +61,7 @@ describe('each screen opens at its top', () => {
     render(<App />);
 
     scrollY = 900;
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     expect(scrollBy).toHaveBeenLastCalledWith({ top: -900, behavior: 'auto' });
 
     scrollY = 0;
@@ -75,7 +75,7 @@ describe('each screen opens at its top', () => {
 
   it('does not scroll a page that is already at the top', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     act(() => {});
     expect(scrollBy).not.toHaveBeenCalled();
   });
@@ -84,7 +84,7 @@ describe('each screen opens at its top', () => {
     render(<App />);
     expect(document.activeElement).toBe(document.body);
 
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     const question = document.querySelector('[data-item-start]');
     expect(question).not.toBeNull();
     expect(document.activeElement).toBe(question);
@@ -106,7 +106,7 @@ describe('each screen opens at its top', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '← Til baka' }));
     expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ })
+      screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ })
     );
   });
 
@@ -131,7 +131,7 @@ describe('each screen opens at its top', () => {
     fakeFade();
     render(<App />);
     const total = getQuestionsForLevel(3).length;
-    fireEvent.click(screen.getByRole('button', { name: /Stig 3: Fleiri lögmál/ }));
+    fireEvent.click(screen.getByRole('button', { name: /3\. Fleiri lögmál/ }));
     settle();
     for (let i = 0; i < total; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Sleppa' }));
@@ -146,12 +146,12 @@ describe('each screen opens at its top', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
     expect(screen.getByLabelText(`1 af ${total}`)).toBeTruthy();
     expect(document.activeElement?.tagName).toBe('H1');
-    expect(document.activeElement?.textContent).toBe('Stig 3: Fleiri lögmál');
+    expect(document.activeElement?.textContent).toBe('3. Fleiri lögmál');
   });
 
   it('in the law step, moves focus to the law verdict, back to the laws, then to the answer card', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 2: Sérstök tilvik/ }));
+    fireEvent.click(screen.getByRole('button', { name: /2\. Boyle, Charles og Gay-Lussac/ }));
     const question = document.querySelector('[data-item-start]');
     expect(question?.tagName).toBe('H3');
     expect(document.activeElement).toBe(question);
@@ -162,7 +162,7 @@ describe('each screen opens at its top', () => {
       true
     );
 
-    // Stig 2 has no ideal-gas question, so this choice is always wrong.
+    // Part 2 has no ideal-gas question, so this choice is always wrong.
     fireEvent.click(screen.getByRole('button', { name: /^Kjörgaslögmálið/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));
     const verdict = screen.getByRole('group', { name: 'Niðurstaða' });
@@ -195,7 +195,7 @@ describe('each screen opens at its top', () => {
 
   it('in the law step, a right pick opens the answer card at once', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 2: Sérstök tilvik/ }));
+    fireEvent.click(screen.getByRole('button', { name: /2\. Boyle, Charles og Gay-Lussac/ }));
     const right = GAS_LAW_INFO[getQuestionsForLevel(2)[0].gasLaw];
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${right.nameIs}`) }));
@@ -210,7 +210,7 @@ describe('each screen opens at its top', () => {
 
   it('drops a press on Næsta or Reyna aftur within 400 ms of the verdict appearing', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Stig 1: Kjörgaslögmálið/ }));
+    fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     checkWrong();
 
     // The clock stands still: the press arrives at the instant the row appeared.

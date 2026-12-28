@@ -2,8 +2,8 @@
  * What the menu says about each section, and which screens carry the game's
  * header (`docs/game-ux-standard.md`).
  *
- * Æfa and Beita are counted, so their cards say `N af M rétt` and keep the
- * best count. Kanna and Skilja cannot end wrong, so theirs say `Lokið`.
+ * Parts 2 and 3 are counted, so their cards say `N af M rétt` and keep the
+ * best count. Kanna and part 1 cannot end wrong, so theirs say `Lokið`.
  * Progress saved before the counts were kept names the sections finished and
  * no count; those cards say `Lokið` too, since no count is known.
  */
@@ -11,6 +11,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import App from '../App';
+import { AEFA_TOTAL } from '../components/AefaScreen';
+import { BEITA_PROBLEMS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   BACKWARD,
@@ -26,9 +29,6 @@ import {
   press,
   wayOf,
 } from './play';
-import App from '../App';
-import { AEFA_TOTAL } from '../components/AefaScreen';
-import { BEITA_PROBLEMS } from '../data/problems';
 
 clockPastNextGuard();
 
@@ -43,7 +43,7 @@ const card = (phase: string) =>
 const open = (phase: string) => fireEvent.click(card(phase));
 const saved = () => JSON.parse(localStorage.getItem(KEY) ?? '{}');
 
-/** Beita played through, the first problem's direction wrong when `slip` is set. */
+/** Part 3 played through, the first problem's direction wrong when `slip` is set. */
 function playBeita(slip = false) {
   const first = BEITA_PROBLEMS[0];
   if (slip) {
@@ -66,7 +66,7 @@ describe('the menu', () => {
     }
   });
 
-  it('shows Beita’s count once its result has opened', () => {
+  it('shows part 3’s count once its result has opened', () => {
     render(<App />);
     open('beita');
     playBeita(true);
@@ -77,7 +77,7 @@ describe('the menu', () => {
     expect(card('aefa').textContent).not.toMatch(/Lokið|rétt/);
   });
 
-  it('shows Æfa’s count over all four tasks', () => {
+  it('shows part 2’s count over all four tasks', () => {
     render(<App />);
     open('aefa');
     playAefaRight();
@@ -127,17 +127,19 @@ describe('the menu', () => {
     expect(card('beita').textContent).not.toMatch(/Lokið|rétt/);
   });
 
-  it('marks Kanna and Skilja done as the student goes on from each', () => {
+  it('marks Kanna and part 1 done as the student goes on from each', () => {
     render(<App />);
     open('kanna');
     playKannaToMixtures();
     for (const name of OTHER_MIXTURES) press(name);
     press('Áfram');
-    // Straight on to Skilja, as the button says.
-    expect(screen.getByRole('heading', { level: 1, name: 'Skilja' })).toBeTruthy();
+    // Straight on to part 1, as the button says.
+    expect(screen.getByRole('heading', { level: 1, name: '1. Stæðan fyrir K' })).toBeTruthy();
     for (let step = 0; step < 5; step += 1) press('Áfram');
     press('Byrja');
-    expect(screen.getByRole('heading', { level: 1, name: 'Æfa' })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 1, name: '2. Kc, Kp og hvarfstuðullinn Q' })
+    ).toBeTruthy();
     press('← Til baka');
     expect(card('kanna').textContent).toContain('Lokið');
     expect(card('skilja').textContent).toContain('Lokið');
@@ -151,9 +153,9 @@ describe('the game’s header', () => {
     expect(document.querySelector('header')).not.toBeNull();
     for (const [phase, title] of [
       ['kanna', 'Kanna'],
-      ['skilja', 'Skilja'],
-      ['aefa', 'Æfa'],
-      ['beita', 'Beita'],
+      ['skilja', '1. Stæðan fyrir K'],
+      ['aefa', '2. Kc, Kp og hvarfstuðullinn Q'],
+      ['beita', '3. Reikna með ICE-töflu'],
     ]) {
       open(phase);
       expect(document.querySelector('header'), `${title} carries the game header`).toBeNull();

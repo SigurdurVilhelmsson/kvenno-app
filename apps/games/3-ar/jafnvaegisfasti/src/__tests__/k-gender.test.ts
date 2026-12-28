@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * K and Q are neuter, as the symbols are read (mobile-pass decision 99, Siggi's ruling
- * 2026-10-23: `K er stórt`, `Q er minna`). The game said both: Skilja and `coupled.ts` agreed K
+ * 2026-10-23: `K er stórt`, `Q er minna`). The game said both: Part 1 and `coupled.ts` agreed K
  * as a masculine (after `fasti`), the problem contexts as a neuter, and a pass the same day had
  * made them all masculine before the ruling settled it the other way.
  */

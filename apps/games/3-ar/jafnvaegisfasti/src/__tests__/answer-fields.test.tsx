@@ -16,7 +16,7 @@ import { checkWay, DIRECTION_LABEL, FORWARD, panelText } from './play';
  *
  * **Why this exists.** All three scientific-notation rows shipped a
  * placeholder that the grader marked right on a problem in the same task:
- * Beita's `1,35 × 10⁻¹` is the PCl₅ extent, its first problem; Kc→Kp's
+ * Part 3's `1,35 × 10⁻¹` is the PCl₅ extent, its first problem; Kc→Kp's
  * `6,5 × 10⁰` is within 2 % of its first answer, 6,54 — and the "fill in both
  * fields" message repeated it as `t.d. 6,5 og 0`; and the coupled task's
  * `2,5 × 10⁵` is the book's worked example exactly, with the same digits as the
@@ -98,11 +98,11 @@ describe('no answer field shows an answer as its example', () => {
     );
   });
 
-  it('Beita', () => {
+  it('3. Reikna með ICE-töflu', () => {
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     checkWay(FORWARD);
     expectNotAnAnswer(
-      'Beita placeholder',
+      'part 3 placeholder',
       placeholders(),
       // The screen asks for x as a size: a problem that runs backwards has a
       // negative extent (decision 96 (b)).
@@ -145,7 +145,7 @@ describe('an empty check is not an answer', () => {
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
 
-  it('Beita keeps the field for x open, and spends no try', () => {
+  it('part 3 keeps the field for x open, and spends no try', () => {
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     checkWay(FORWARD);
     fireEvent.click(screen.getByText('Athuga'));
@@ -168,7 +168,7 @@ describe('every answer row says what it is an answer for', () => {
     expect(within(row).getByLabelText('Veldisvísir')).toBeTruthy();
   });
 
-  it('Beita names its row by the unknown', () => {
+  it('part 3 names its row by the unknown', () => {
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
     checkWay(FORWARD);
     const row = screen.getByRole('group', { name: 'x =' });
@@ -203,10 +203,10 @@ describe('every choice says whether it is chosen', () => {
     expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['false', 'true', 'false']);
   });
 
-  // `Hvora` asks which of two. Æfa offers three directions (forward, backward, and no
-  // change at Q = K), so it asks `Í hvaða átt`; Beita offers two and keeps `Hvora áttina`
+  // `Hvora` asks which of two. Part 2 offers three directions (forward, backward, and no
+  // change at Q = K), so it asks `Í hvaða átt`; part 3 offers two and keeps `Hvora áttina`
   // (Siggi, 2026-12-24).
-  it('the direction question fits the number of options: three in Æfa, two in Beita', () => {
+  it('the direction question fits the number of options: three in part 2, two in part 3', () => {
     const { unmount } = render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByText('Spá fyrir um stefnu'));
     const three = screen.getByRole('radiogroup', { name: 'Í hvaða átt gengur hvarfið?' });

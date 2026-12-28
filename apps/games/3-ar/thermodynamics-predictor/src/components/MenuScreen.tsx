@@ -3,12 +3,19 @@ import type { MenuCardTone } from '@shared/components';
 
 import { ITEMS as SIGN_ITEMS, TITLE as SIGN_TITLE } from '../data/formerki';
 import { TITLE } from '../data/sjalfgengi';
-import { DIFFICULTIES, LEVEL, levelTitle, type ThermoProgress } from '../levels';
+import {
+  DIFFICULTIES,
+  GIBBS_K_TITLE,
+  LEVEL,
+  levelTitle,
+  TEMPERATURE_TITLE,
+  type ThermoProgress,
+} from '../levels';
 import type { Difficulty } from '../types';
 
 /**
  * The menu: what the game is for, then the cards in teaching order ("Gerist það af sjálfu sér?",
- * Kanna, Formerki ΔS, the three levels, ΔG° og K), Keppnishamur with a button per level, and the
+ * Formerki ΔS, ΔG° og hitastig, the four parts), Keppnishamur with a button per level, and the
  * reading under them, which opens with what ΔG = ΔH − TΔS says: the first card is where it is
  * found. A level's card starts its round and shows the best count; Keppnishamur shows its best
  * run, the one place points live (mobile-pass decision 1 (b)).
@@ -36,12 +43,12 @@ const count = (result?: { correct: number; total: number }): string | null =>
   result ? `${result.correct} af ${result.total} rétt` : null;
 
 export function MenuScreen({ progress, onOpen, onReset }: Props) {
-  const levelsDone = DIFFICULTIES.filter((level) => progress.practice?.[level]).length;
+  const partsDone =
+    DIFFICULTIES.filter((level) => progress.practice?.[level]).length + (progress.gibbsK ? 1 : 0);
   const hasProgress =
-    levelsDone > 0 ||
+    partsDone > 0 ||
     progress.sjalfgengi === true ||
     progress.entropySign !== undefined ||
-    progress.gibbsK !== undefined ||
     Object.keys(progress.challengeBest ?? {}).length > 0;
 
   return (
@@ -65,16 +72,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             data-mode-start="sjalfgengi"
             onClick={() => onOpen({ name: 'sjalfgengi' })}
           />
-          {/* Kanna: the temperature on a slider, before any level. Nothing in it is graded. */}
-          <MenuCard
-            tone="kanna"
-            title="Kanna"
-            subtitle="Sjáðu hvernig ΔG° breytist með hitastigi"
-            description="Dragðu hitastigið og finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið."
-            data-mode-start="discover"
-            onClick={() => onOpen({ name: 'discover' })}
-          />
-          {/* The sign of ΔS from the equation, before the levels give ΔS° as a number. */}
+          {/* The sign of ΔS from the equation, before any card gives ΔS° as a number. */}
           <MenuCard
             tone="aefing"
             icon="💨"
@@ -85,6 +83,16 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             data-mode-start="formerki"
             onClick={() => onOpen({ name: 'formerki' })}
           />
+          {/* The temperature on a slider, right before the parts that calculate ΔG° (Siggi,
+              2026-12-28). Nothing in it is graded. */}
+          <MenuCard
+            tone="kanna"
+            title={TEMPERATURE_TITLE}
+            subtitle="Stilltu hitann með sleða og fylgstu með grafinu"
+            description="Finndu hvar hvarfið hættir að vera sjálfgengt. Ekkert er metið."
+            data-mode-start="discover"
+            onClick={() => onOpen({ name: 'discover' })}
+          />
           {DIFFICULTIES.map((level) => (
             <MenuCard
               key={level}
@@ -92,7 +100,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
               icon={LEVEL[level].icon}
               title={levelTitle(level)}
               subtitle={LEVEL[level].subtitle}
-              description="Hvert dæmi stigsins einu sinni. Ótakmarkaður tími og lausn skref fyrir skref."
+              description="Hvert dæmi hlutans einu sinni. Ótakmarkaður tími og lausn skref fyrir skref."
               result={count(progress.practice?.[level])}
               data-mode-start={`learning-${level}`}
               onClick={() => onOpen({ name: 'learning', level })}
@@ -101,7 +109,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           <MenuCard
             tone={4}
             icon="⚖️"
-            title="ΔG° og K"
+            title={GIBBS_K_TITLE}
             subtitle="Hversu langt gengur hvarfið?"
             description="ΔG° = −RT ln K: skýring, sleði og sjö dæmi."
             result={count(progress.gibbsK)}
@@ -119,7 +127,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             ⚡ Keppnishamur
           </h2>
           <p className="mt-1 text-sm text-warm-600">90 sekúndur á dæmi, með stigagjöf.</p>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-3">
             {DIFFICULTIES.map((level) => {
               const best = progress.challengeBest?.[level];
               return (
@@ -127,11 +135,11 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
                   key={level}
                   type="button"
                   data-mode-start={`challenge-${level}`}
-                  aria-label={`Byrja keppni: Stig ${LEVEL[level].number}`}
+                  aria-label={`Byrja keppni: ${LEVEL[level].name}`}
                   onClick={() => onOpen({ name: 'challenge', level })}
                   className="rounded-lg bg-kvenno-orange px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600"
                 >
-                  Stig {LEVEL[level].number}
+                  {LEVEL[level].name}
                   {best !== undefined && (
                     <span className="block text-xs font-normal">Met: {best} stig</span>
                   )}
@@ -146,10 +154,10 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           )}
         </section>
 
-        {/* Progress: which levels are done, and the way to start over. */}
+        {/* Progress: which parts are done, and the way to start over. */}
         {hasProgress && (
           <MenuProgress onReset={onReset} className="mt-6">
-            {levelsDone} af 3 stigum lokið
+            {partsDone} af 4 hlutum lokið
           </MenuProgress>
         )}
 
@@ -196,7 +204,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             </ul>
             <p className="mt-2 text-sm text-blue-800">
               ΔG° með hring á við staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M. Það er
-              reiknað í stigunum.
+              reiknað í hlutum 1 til 3.
             </p>
           </div>
 

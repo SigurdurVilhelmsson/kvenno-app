@@ -259,8 +259,8 @@ function App() {
                 <MenuCard
                   tone={1}
                   icon="📈"
-                  title="Stig 1: Skilningur"
-                  subtitle="Títrunarferlar og litvísar"
+                  title="1. Títrunarferlar og litvísar"
+                  subtitle="Stutt skýring og sjö spurningar"
                   description="Skoðaðu hvernig ferillinn fer eftir því hvort sýran og basinn eru sterk eða veik, og hvaða litvísir hentar hverri títrun."
                   result={progress.level1Completed ? resultLabel(1) : null}
                   data-level-card="level1"
@@ -269,7 +269,7 @@ function App() {
                 <MenuCard
                   tone={2}
                   icon="💧"
-                  title="Stig 2: Framkvæmd"
+                  title="2. Títrun með litvísi"
                   subtitle="Gagnvirk títrun í rannsóknarstofu"
                   description="Veldu litvísi, títraðu þar til hann skiptir um lit og reiknaðu styrk sýnisins út frá því."
                   result={progress.level2Completed ? resultLabel(2) : null}
@@ -279,14 +279,14 @@ function App() {
                 <MenuCard
                   tone={3}
                   icon="📐"
-                  title="Stig 3: Útreikningar"
-                  subtitle="Styrkreikningar og títrunarferill"
+                  title="3. Styrkur og pH í títrun"
+                  subtitle="Níu reikningsdæmi"
                   description="Reiknaðu styrk, pH og rúmmál og notaðu Henderson-Hasselbalch-jöfnuna. Tvö verkefni um fjölvirkar sýrur fylgja sem ítarefni."
                   result={progress.level3Completed ? resultLabel(3) : null}
                   data-level-card="level3"
                   onClick={() => setActiveLevel('level3')}
                 />
-                {/* Stig 3's arithmetic as chains of ratios: the titration set of the first-year
+                {/* Part 3's arithmetic as chains of ratios: the titration set of the first-year
                     game Einingakeðjan, which no menu there offers and this line opens by its
                     address. The link's text is that set's own title. */}
                 <p className="-mt-2 px-1 text-sm text-warm-600 phone:-mt-1" data-chain-practice>
@@ -315,7 +315,7 @@ function App() {
                 sectionResult('ferill') !== null ||
                 sectionResult('tilraun') !== null) && (
                 <MenuProgress onReset={resetProgress}>
-                  {levelsCompleted} af 3 stigum lokið
+                  {levelsCompleted} af 3 hlutum lokið
                 </MenuProgress>
               )}
 

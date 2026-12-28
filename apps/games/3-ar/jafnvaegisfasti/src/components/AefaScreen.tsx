@@ -62,7 +62,7 @@ import { CHIP, Detail, EntryAlert, OptionList, useRetryFocus, Verdict } from './
 import { ScientificInput } from './ScientificInput';
 
 /**
- * Æfa — four skills, in the order the book teaches them, as one counted
+ * Part 2 — four skills, in the order the book teaches them, as one counted
  * section (`docs/game-ux-standard.md`).
  *
  * 1. Write the expression. Graded by having the student pick which species are
@@ -227,7 +227,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   if (finished) {
     return (
       <ResultScreen
-        title="Æfa"
+        title="2. Kc, Kp og hvarfstuðullinn Q"
         correct={TASKS.reduce((sum, t) => sum + (results[t.id] ?? 0), 0)}
         total={AEFA_TOTAL}
         onMenu={onBack}
@@ -245,12 +245,12 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   return (
     <div className="mx-auto max-w-3xl">
       <SectionBar
-        title="Æfa"
+        title="2. Kc, Kp og hvarfstuðullinn Q"
         onBack={onBack}
         position={{ current: offsetOf(task) + item + 1, total: AEFA_TOTAL }}
       />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
-        {/* The four tasks. On a phone the chips are a number strip, as Skilja's
+        {/* The four tasks. On a phone the chips are a number strip, as part 1's
             steps are: the open task keeps its label and the others show their
             number, their label kept for a screen reader (the number is hidden
             from it, so each chip's name is its label). Four labels wrap to

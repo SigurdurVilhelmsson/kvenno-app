@@ -3,9 +3,6 @@ import { useState } from 'react';
 import { Powers, SectionBar, Unbroken } from '@shared/components';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
-import { BufferTest } from './BufferTest';
-import { IntroBox, LevelIntro } from './LevelIntro';
-import { ProblemCard, StepPractice, type StepItem, type StepPracticeProps } from './StepPractice';
 import { LEVEL3_PUZZLES, type Level3Puzzle } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveStockRecipe } from '../engine/buffer';
@@ -22,6 +19,9 @@ import {
   volumeSlip,
 } from '../engine/slips';
 import { printedMoles, printedVolume } from '../engine/worked';
+import { BufferTest } from './BufferTest';
+import { IntroBox, LevelIntro } from './LevelIntro';
+import { ProblemCard, StepPractice, type StepItem, type StepPracticeProps } from './StepPractice';
 
 interface Level3Props {
   /** The stepped screen's own report: the count, as its result screen opens. */
@@ -29,7 +29,7 @@ interface Level3Props {
   onBack: () => void;
 }
 
-const TITLE = 'Stig 3: Hönnun';
+const TITLE = '3. Stuðpúði úr birgðalausnum';
 
 const fmt = formatDecimal;
 /** A signed difference the way the formulas print it: 0,20 or −0,20. */
@@ -40,7 +40,7 @@ const RATIO_TOLERANCE = 0.1;
 const MOLES_TOLERANCE = 0.1;
 
 /**
- * Stig 3: the same buffer from stock solutions, so volumes in place of masses.
+ * Part 3: the same buffer from stock solutions, so volumes in place of masses.
  *
  * Three steps per puzzle on the stepped screen (`StepPractice`): the ratio,
  * the moles of acid and base, and the millilitres to draw of each stock.
@@ -59,7 +59,7 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
         onStart={() => setIntro(false)}
       >
         <p className="text-warm-700">
-          Í stigi 2 vigtaðir þú hrein efni. Hér tekur þú efnin úr <strong>birgðalausnum</strong>,
+          Í 2. hluta vigtaðir þú hrein efni. Hér tekur þú efnin úr <strong>birgðalausnum</strong>,
           lausnum sem eru til tilbúnar og með þekktan styrk. Þess vegna reiknar þú rúmmál í stað
           massa.
         </p>
@@ -122,7 +122,7 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
 
 function buildItem(puzzle: Level3Puzzle): StepItem {
   const problem = BUFFER_PROBLEMS.find((p) => p.id === puzzle.problemId);
-  if (!problem) throw new Error(`Stig 3 puzzle ${puzzle.id} points at a missing problem`);
+  if (!problem) throw new Error(`Part 3 puzzle ${puzzle.id} points at a missing problem`);
   // Every correct answer on this screen is derived, never stored: see engine/buffer.ts.
   const recipe = solveStockRecipe(problem, puzzle);
 

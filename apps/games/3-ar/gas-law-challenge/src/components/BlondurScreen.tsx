@@ -45,7 +45,7 @@ interface Props {
   onComplete: (correct: number, total: number) => void;
 }
 
-const TITLE = 'Gasblöndur og efnahvörf';
+const TITLE = '4. Gasblöndur og efnahvörf';
 
 /** The mix's bar, its full scale, atm: 1,2 mól in 10,0 L at 25 °C is 2,93 atm. */
 const BAR_MAX_ATM = 3;

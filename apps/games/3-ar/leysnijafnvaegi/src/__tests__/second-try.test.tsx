@@ -28,7 +28,7 @@ import {
 } from './play';
 
 /**
- * The shared practice loop in Æfa and Beita (`docs/game-ux-standard.md`): a
+ * The shared practice loop in parts 2 and 3 (`docs/game-ux-standard.md`): a
  * first wrong verdict says what is wrong and never gives the answer, `Reyna
  * aftur` keeps what was entered, a right second try counts, a second wrong try
  * prints the answer, and an item with two possible answers has one try.
@@ -46,7 +46,7 @@ function printed(value: number) {
   return [formatScientific(value, 3), formatScientific(value, 2), asEntry(value).mantissa];
 }
 
-describe('Æfa: a first wrong verdict does not give the answer', () => {
+describe('Part 2: a first wrong verdict does not give the answer', () => {
   // The wrong numbers a student lands on: each of the two roots, a power of
   // ten off, and digits that are simply wrong.
   const WRONG: [string, (p: (typeof AEFA_RUN)[number]) => number][] = [
@@ -94,7 +94,7 @@ describe('Æfa: a first wrong verdict does not give the answer', () => {
   });
 });
 
-describe('Æfa: the second try', () => {
+describe('Part 2: the second try', () => {
   it('keeps what was typed, and a right second try counts', () => {
     const onComplete = vi.fn();
     const { container } = render(<AefaScreen onComplete={onComplete} onBack={() => {}} />);
@@ -151,7 +151,7 @@ describe('Æfa: the second try', () => {
   });
 });
 
-describe('Beita: an item with two possible answers has one try', () => {
+describe('Part 3: an item with two possible answers has one try', () => {
   it('yes or no: each answer is centred on its own label, not through the option', () => {
     // The shared option sets its own text to the left, and in the stylesheet that rule comes
     // after the centring one, so a centring class on the option itself does nothing. A browser
@@ -208,7 +208,7 @@ describe('Beita: an item with two possible answers has one try', () => {
   });
 });
 
-describe('Beita: an order of three salts has a second try', () => {
+describe('Part 3: an order of three salts has a second try', () => {
   const index = BEITA_RUN.findIndex(
     (item) => item.kind === 'fractional' && item.problem.candidates.length === 3
   );

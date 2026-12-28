@@ -31,8 +31,8 @@ type Counted = 'level2' | 'level3';
  * that are counted. There is no score: points were dropped from every level
  * (mobile-pass decision 1 (b)), and a hint costs nothing (decision 2 (b)).
  *
- * Stig 1 is a page to try things on, so it cannot end wrong and shows "Lokið".
- * Stig 2 and 3 end "N af M rétt" since 2026-12-22, when a second wrong try began
+ * Part 1 is a page to try things on, so it cannot end wrong and shows "Lokið".
+ * Parts 2 and 3 end "N af M rétt" since 2026-12-22, when a second wrong try began
  * to print the answer and move on (`docs/game-ux-standard.md`); until then
  * "Næsta" waited for a right answer and every run would have read "N af N".
  * Progress saved before the counts has only the booleans and shows "Lokið";
@@ -63,9 +63,9 @@ const DEFAULT_PROGRESS: Progress = {
  *
  * Nærmynd: a buffer and water side by side, scene by scene.
  * Er þetta stuðpúði?: eight glasses, each a buffer or not (a practice, counted).
- * Stig 1: the ratio and the pH, by adding and removing molecules (nothing graded).
- * Stig 2: Henderson-Hasselbalch to grams, three steps a puzzle.
- * Stig 3: the same from stock solutions, to millilitres.
+ * Part 1: the ratio and the pH, by adding and removing molecules (nothing graded).
+ * Part 2: Henderson-Hasselbalch to grams, three steps a puzzle.
+ * Part 3: the same from stock solutions, to millilitres.
  * Stuðpúði eftir pöntun: what a buffer takes, then two buffers made to order and
  * tested (a practice, counted).
  */
@@ -77,7 +77,7 @@ function App() {
   );
 
   // A level card is tapped from wherever the menu was scrolled to. Without this the level
-  // opens at that same offset, which on a phone lands deep inside it (Stig 1 opened on its
+  // opens at that same offset, which on a phone lands deep inside it (part 1 opened on its
   // footer), so start every screen switch at the top, at every width, as the game always
   // has. The first render is skipped. Each level focuses its own heading as it mounts (the
   // screens fade, so a level mounts a render after this runs).
@@ -231,7 +231,7 @@ function App() {
                   onClick={() => open('naermynd')}
                 />
                 {/* Er þetta stuðpúði?: what a buffer is made of, before the levels work
-                    with one. A practice with a count of its own, and none of the three stig. */}
+                    with one. A practice with a count of its own, and none of the three parts. */}
                 <MenuCard
                   tone="aefing"
                   icon="❓"
@@ -244,7 +244,7 @@ function App() {
                 <MenuCard
                   tone={1}
                   icon="⚖️"
-                  title="Stig 1: Hugmyndin"
+                  title="1. Hugmyndin"
                   subtitle="Hlutfall sýru og basa ræður pH"
                   description="Bættu sýru og basa í lausn þar til pH er rétt, án þess að reikna. Prófaðu svo hvað stuðpúðinn þinn þolir."
                   result={resultOf('level1')}
@@ -254,8 +254,8 @@ function App() {
                 <MenuCard
                   tone={2}
                   icon="📐"
-                  title="Stig 2: Útreikningar"
-                  subtitle="Henderson-Hasselbalch-jafnan og massi efna"
+                  title="2. Henderson-Hasselbalch-jafnan"
+                  subtitle="Fyrst hlutfallið, svo massinn"
                   description="Reiknaðu úr pH og pKa hve mörg grömm þarf af sýrunni og af basanum."
                   result={resultOf('level2')}
                   data-level-card="level2"
@@ -264,8 +264,8 @@ function App() {
                 <MenuCard
                   tone={3}
                   icon="🏭"
-                  title="Stig 3: Hönnun"
-                  subtitle="Stuðpúði úr birgðalausnum"
+                  title="3. Stuðpúði úr birgðalausnum"
+                  subtitle="Rúmmál í stað massa"
                   description="Birgðalausn er tilbúin lausn með þekktan styrk. Reiknaðu hve marga millilítra þarf af hvorri."
                   result={resultOf('level3')}
                   data-level-card="level3"
@@ -287,7 +287,7 @@ function App() {
               {/* Progress: which levels are done, and the way to start over. */}
               {anythingSaved && (
                 <MenuProgress onReset={resetProgress}>
-                  {levelsCompleted} af 3 stigum lokið
+                  {levelsCompleted} af 3 hlutum lokið
                 </MenuProgress>
               )}
 

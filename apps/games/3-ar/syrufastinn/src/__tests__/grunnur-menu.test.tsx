@@ -45,7 +45,7 @@ const { counts, practice, teaching } = vi.hoisted(() => {
 
 vi.mock('../components/GrunnurScreen', () => ({ GrunnurScreen: practice }));
 vi.mock('../components/ExploreScreen', () => ({ ExploreScreen: teaching('Kanna-skjár') }));
-vi.mock('../components/UnderstandScreen', () => ({ UnderstandScreen: teaching('Skilja-skjár') }));
+vi.mock('../components/UnderstandScreen', () => ({ UnderstandScreen: teaching('part 1-skjár') }));
 
 const KEY = 'syrufastinn-progress';
 
@@ -96,7 +96,7 @@ describe('the menu card of Sýrur, basar og pH', () => {
     const { ui, card } = menu();
     expect(ui.getByRole('heading', { name: 'Fjórir áfangar' })).toBeTruthy();
     expect(ui.getByRole('button', { name: /1\. Kanna/ })).toBeTruthy();
-    expect(ui.getByRole('button', { name: /4\. Beita/ })).toBeTruthy();
+    expect(ui.getByRole('button', { name: /3\. Ka, Kb og klofnunarhlutfall/ })).toBeTruthy();
     expect(card().textContent).not.toMatch(/\d\. /);
   });
 

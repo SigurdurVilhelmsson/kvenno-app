@@ -124,7 +124,7 @@ and the pool spans all three genders — a rule that got `-sýra` right would st
 `af vetnissýaníð`.
 
 This was a live defect until HNO₂ and HCN arrived: the templates interpolated
-`name.toLowerCase()`, so the Æfa screen and every Beita rule-breaker read `lausn af flússýra`.
+`name.toLowerCase()`, so the part 2 screen and every part 3 rule-breaker read `lausn af flússýra`.
 It was invisible while every acid was a feminine `-sýra` and obvious the moment a neuter and a
 masculine joined them. Two tests in `problems.test.ts` now hold the templates to the declined
 forms; both were verified to fail against the old interpolation.
@@ -162,13 +162,13 @@ banned form, because nothing had ever spelled them wrong — nothing had spelled
   that it is refused. 10 of 49 pairs are rejected, and a test asserts the guard rejects
   something so it cannot quietly become vacuous.
 
-The Æfa set is entirely inside the 5 % rule; the Beita set is not, and its rule-breakers are
+The part 2 set is entirely inside the 5 % rule; the part 3 set is not, and its rule-breakers are
 real pairs from the pool (HF, maurasýra and saltpéturssýrlingur at the lower concentrations),
 not contrived. A rule that never fires is a rule nobody believes.
 
-### Beita: one rule-breaking pair per acid
+### Part 3: one rule-breaking pair per acid
 
-**Siggi's ruling, 2026-09-22, built the same day.** Adding HNO₂ had taken Beita from 12 problems
+**Siggi's ruling, 2026-09-22, built the same day.** Adding HNO₂ had taken part 3 from 12 problems
 to 16, twelve of them one generated template differing only in acid and concentration. It now
 poses **seven**: the four hand-written problems (pH, Ka, Kb, klofnunarhlutfall) and one
 rule-breaker per acid — `APPLY_RULE_BREAKERS` in `src/data/problems.ts`. **Eight since
@@ -178,9 +178,9 @@ a pH.
 ### pKa is defined here
 
 **2026-11-15, the Year-3 development plan's Phase 4.** pH Títrun and Stuðpúðasmíði hand the
-student pKa as given data, and until now no game said what it is. Skilja's Sýrufastinn step now
+student pKa as given data, and until now no game said what it is. Part 1's Sýrufastinn step now
 states `pKa = −log Ka` with ediksýra's value computed from its Ka (4,74) and says it is the same
-number on a logarithmic scale; Beita's pKa problem checks it, with a misconception for the dropped minus sign.
+number on a logarithmic scale; part 3's pKa problem checks it, with a misconception for the dropped minus sign.
 Held by `problems.test.ts` (`pKa`).
 
 **Which pair per acid was not in the ruling, and the grader decided it: the most dilute.** Near
@@ -190,15 +190,15 @@ misconception text told them they had used the approximation. Five of the twelve
 were like that. The three kept are HF at 0,010 M (22,9 %, gap 0,056), saltpéturssýrlingur at
 0,010 M (19,1 %, gap 0,046) and maurasýra at 0,010 M (12,6 %, gap 0,029), so the three still fail
 by visibly different margins. `problems.test.ts` asserts one pair per rule-breaking acid, that it
-is the most dilute, and that the approximate answer is rejected on every rule-breaker Beita poses.
+is the most dilute, and that the approximate answer is rejected on every rule-breaker part 3 poses.
 
 ### Weak bases and salt hydrolysis, 2026-11-15 (Year-3 plan, Phase 4)
 
-Kb had one item, a constant to compute, and no solution of a base was ever solved. Skilja now has a
+Kb had one item, a constant to compute, and no solution of a base was ever solved. Part 1 now has a
 sixth step, **Basar og sölt**: NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ worked at 0,10 M to pH 11,13, the value
 `ph-titration` stores for the same solution, then natríumasetat (basísk, 8,87), ammóníumklóríð
 (súr, 5,13) and natríumklóríð (hlutlaus), each ion named as a meðjón or a samoka sýra or basi, with
-Ka · Kb = Kw as the bridge. Beita gains two problems, so it poses ten:
+Ka · Kb = Kw as the bridge. Part 3 gains two problems, so it poses ten:
 
 - `apply-base`: pH of 0,25 M ammóníak (11,33), with a misconception for answering pOH.
 - `apply-salt`: pH of 0,20 M ammóníumklóríð (4,98), with misconceptions for using Kb as Ka (2,72),
@@ -209,12 +209,12 @@ Kb of ammóníak is Appendix D.2's, read from `packages/shared/data/appendix-d.t
 now carries `solutionK` (the constant whose x/C the bar shows) and an optional `acid`, since the two
 new problems are about a base. The Icelandic of the step and both problems was drafted by Claude.
 
-### Kanna and Beita, 2026-11-15 (Year-3 development plan, Sýrufastinn P1)
+### Kanna and part 3, 2026-11-15 (Year-3 development plan, Sýrufastinn P1)
 
 - **Kanna predicts before it observes.** The question "Hvað heldurðu að Ka-dálkurinn sýni?" used to
   come after the table already showed the Ka column, which answered it. The column now shows `?`
   until the student has guessed. Held by `wording.test.tsx` (`hides the Ka column …`).
-- **Beita's klofnunarhlutfall is no longer read off an earlier explanation.** It asked about 0,100 M
+- **Part 3's klofnunarhlutfall is no longer read off an earlier explanation.** It asked about 0,100 M
   ediksýra, the solution whose [H⁺] = 1,3 × 10⁻³ M apply-ka's explanation had just printed, so the
   answer was 1,3 % by reading. It now asks about propansýra at 0,050 M (1,60 %), which against
   apply-ph's 0,25 M (0,72 %) also shows dilution raising it. Ediksýra is in two of the five hand
@@ -222,9 +222,9 @@ new problems are about a base. The Icelandic of the step and both problems was d
 solution an earlier explanation solved`).
 - The five local `toFixed` formatters are now `formatDecimal`.
 
-### Æfa: one problem per acid, ending at the line
+### Part 2: one problem per acid, ending at the line
 
-**Decision 106 (a) and (b), 2026-10-23.** Æfa used to take "five evenly spaced" problems through
+**Decision 106 (a) and (b), 2026-10-23.** Part 2 used to take "five evenly spaced" problems through
 the sorted pool, which gave three ediksýra problems and ended at 2,65 %, nowhere near the line its
 comment promised. It now poses **seven**, one per acid, from fenól at 1,0 M (0,0011 %) to the
 tightest valid pair in the pool, maurasýra at 0,100 M (4,15 %). **Since 2026-12-27** ediksýra is at
@@ -314,7 +314,7 @@ One run, in the chapter's order:
   pOH for pH, Kw multiplied where it should be divided) and the method otherwise.
 - **An empty field or one that is no number is asked for again** in a line under the field and
   spends no try.
-- **The scientific answers** ([OH⁻], [H⁺]) are typed with `e`, as in Æfa and Beita, with the
+- **The scientific answers** ([OH⁻], [H⁺]) are typed with `e`, as in parts 2 and 3, with the
   game's `ScientificKeys` beside the field on a touch screen.
 - **Tilraun 3 is the setting of two items:** the hvarf of ediksýra with bíkarbónat opens the run,
   and a pH paper that reads 6 after the reaction gives [OH⁻]. The reading is invented. The
@@ -324,7 +324,7 @@ One run, in the chapter's order:
   `strongAcidH`, which counts water's own H⁺ so the thinned acid stops short of 7, and the rest);
   `data/grunnur.tsx` states what is given and derives every answer, worked solution and option
   from it. The weak acid's pH is the game's own `referencePH` (`engine/grade.ts`), so 0,10 M
-  ediksýra reads pH 2,87 here as in Æfa.
+  ediksýra reads pH 2,87 here as in part 2.
 - **Back on the menu** the page returns to this card while the practice has no count yet, and to
   the next phase once it has. `App.tsx` opens every section through `openSection` for that.
 - **Fit.** In CI's font every item shows its prompt with `Athuga` on arrival, and the verdict with
@@ -347,7 +347,7 @@ seven of them loops. Every word is drafted by Claude (`docs/REVIEW-QUEUE.md` C65
 src/engine/ka.ts              equilibrium maths; no React, no Icelandic
 src/engine/grade.ts           the grading ruling, and the tolerances it implies
 src/data/acids.ts             acids, with protons / nameEstablished / answerability guards
-src/data/problems.ts          the Æfa and Beita sets, generated from the engine
+src/data/problems.ts          the sets of parts 2 and 3, generated from the engine
 src/engine/slips.ts           the mistakes a wrong x or pH is read as, and what each is told
 src/engine/naermynd.ts         Nærmynd's particle counts, pH and Ka read back
 src/data/naermynd-steps.tsx    Nærmynd's three scenes
@@ -358,7 +358,7 @@ src/components/               ExploreScreen, UnderstandScreen, PracticeScreen, A
                               ScientificKeys, NaermyndScreen, GrunnurScreen,
                               GrunnurPictures, PhKvardi, Prose
 src/__tests__/                ka, grade, problems, slips, second-try, chain-string, phone-input,
-                              phone-scroll, phase-flow, wording; `play.tsx` plays Æfa and Beita for them;
+                              phone-scroll, phase-flow, wording; `play.tsx` plays parts 2 and 3 for them;
                               grunnur, grunnur-screen, grunnur-menu
 ```
 
@@ -374,7 +374,7 @@ acids side by side with `? mL NaOH` under each. Nærmynd's glasses and its card 
 The game follows `docs/game-ux-standard.md`, and `ux-standard.test.ts` holds it there. The section
 names are its own (Siggi's November ruling). What that changed:
 
-- **Menu.** The site header is on the menu only. Æfa and Beita show their best count as
+- **Menu.** The site header is on the menu only. Parts 2 and 3 show their best count as
   `N af M rétt`, and `Lokið` for a section finished before counts were saved.
 - **Every section** opens with the shared `SectionBar`: `← Til baka`, the section's name, and the
   position (`2/7`) where there is one. The game's own back button is gone.
@@ -382,17 +382,17 @@ names are its own (Siggi's November ruling). What that changed:
   guess what the Ka column will show in the shared prediction step (`Sjá hvað gerist`, never
   counted), then the table with Ka in it and what it means. The guess is asked once: another acid
   measured afterwards shows its Ka column at once.
-- **Skilja** is six steps behind grey chips, each ending in one orange `Áfram`, the last in
+- **Part 1** is six steps behind grey chips, each ending in one orange `Áfram`, the last in
   `Byrja`.
-- **Æfa** is a run of seven on `usePracticeRun`, ending in the shared result screen. x comes first
+- **Part 2** is a run of seven on `usePracticeRun`, ending in the shared result screen. x comes first
   and has to stand before anything else opens: a wrong x has `Reyna aftur` and no `Næsta`, and a
   second wrong x prints it with its working. Then the check on x (step 2, read) and the pH field
   (step 3) open together. A problem counts when both numbers were right before either was printed.
-- **Beita** is a run of ten with a second try and `Rétt svar: …` after a second wrong answer.
+- **Part 3** is a run of ten with a second try and `Rétt svar: …` after a second wrong answer.
 - **A first wrong verdict never gives the answer.** It names the mistake where the number typed is
-  one a known mistake makes (`engine/slips.ts` for Æfa, each problem's `slips` for Beita), and the
+  one a known mistake makes (`engine/slips.ts` for part 2, each problem's `slips` for part 3), and the
   method otherwise. `slips.test.ts` holds that every slip is itself graded wrong, matches only its
-  own mistake, and that no first-verdict text contains the answer. Beita's old "if your answer
+  own mistake, and that no first-verdict text contains the answer. Part 3's old "if your answer
   was…" paragraphs became these.
 - **An entry that is not a number** (empty, unreadable, or not above zero for x) is asked for again
   in a line under the field and uses no try.
@@ -400,7 +400,7 @@ names are its own (Siggi's November ruling). What that changed:
   `Áfram`, and `Til baka í valmynd` on the last scene.
 - **Colour.** Green and red are the verdict's alone. The dissociation bar is indigo under the five
   per cent line and amber over it, and the teaching boxes are neutral.
-- **On a laptop** every section starts at its top, Æfa and Beita put the problem beside the step
+- **On a laptop** every section starts at its top, parts 2 and 3 put the problem beside the step
   being worked, and each state of both fits 1366 by 657 without scrolling (three open hints move
   the page 19 px). On a phone a right x leaves the problem on screen with the check and the pH
   field, at 360 by 640 and 375 by 548 in both the local font and CI's.
@@ -417,21 +417,21 @@ the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What ch
   that [H⁺], each rounded as it is printed (`kanna-table.test.ts`). HA, C, x and Ka are explained
   above the table, and the share dissociated in each solution stands on one scale under it.
 - **The dissociation bar runs from 0 to 25 %,** with its ends and the 5 % line labelled. It ran to 10 %,
-  so Beita's three rule-breakers (12,6, 19,1 and 22,9 %) all filled it to the end, and a line of small
+  so part 3's three rule-breakers (12,6, 19,1 and 22,9 %) all filled it to the end, and a line of small
   print had to say what the scale was.
-- **No worked example is a graded answer.** Skilja works ediksýra at 0,100 M through, and Beita asked
-  for the Ka of that solution and for Kb of asetatjón, which stood on Skilja's last page. They are now
-  maurasýra at 0,250 M, measured as pH 2,18, and Kb of the ion of fenól. Æfa's
+- **No worked example is a graded answer.** Part 1 works ediksýra at 0,100 M through, and part 3 asked
+  for the Ka of that solution and for Kb of asetatjón, which stood on part 1's last page. They are now
+  maurasýra at 0,250 M, measured as pH 2,18, and Kb of the ion of fenól. Part 2's
   ediksýra is at 0,250 M. `problems.test.ts` (`poses no solution twice …`).
-- **No page prints an answer that Æfa or Beita asks for.** Kanna's meter leaves out the solutions Æfa and Beita ask
-  about (`exploreSeries`; `kanna-table.test.ts`), and it opens on ediksýra, which Skilja works through.
+- **No page prints an answer that part 2 or part 3 asks for.** Kanna's meter leaves out the solutions parts 2 and 3 ask
+  about (`exploreSeries`; `kanna-table.test.ts`), and it opens on ediksýra, which part 1 works through.
   Nærmynd's two dilution scenes print the share dissociated and no pH: the pH of flússýra at 1,0 and
-  0,010 M is what Æfa and Beita ask for (`showsPH` in `naermynd-steps.tsx`). `Kannaðu sjálf/ur` still shows the pH of whatever the student
+  0,010 M is what parts 2 and 3 ask for (`showsPH` in `naermynd-steps.tsx`). `Kannaðu sjálf/ur` still shows the pH of whatever the student
   sets there.
-- **Skilja says what its letters mean.** The ICE table's name, HA, A⁻, C, x, `≪` and `≈` are explained
+- **Part 1 says what its letters mean.** The ICE table's name, HA, A⁻, C, x, `≪` and `≈` are explained
   where they first stand; pKa has a box of its own; the step on the exact solution compares ediksýra at
   0,100 M with 0,0010 M, where the approximation is 0,03 out.
-- **Æfa's last hint sets the numbers in,** so it is marked and the problem is not counted
+- **Part 2's last hint sets the numbers in,** so it is marked and the problem is not counted
   (`HintButton costs="arithmetic"`, the ruling of 2026-12-23). The placeholders and the lines for an
   unreadable entry no longer show a number that is an answer.
 - **`−log`, not `−log₁₀`,** with one sentence on the third teaching page of Sýrur, basar og pH saying
@@ -444,14 +444,14 @@ the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What ch
 
 ## Playing on a phone
 
-**The answer fields keep the decimal keypad, and two keys make up what it lacks.** Æfa's first
-step and Beita's Ka and Kb are answered in scientific notation — the placeholder and the hints
+**The answer fields keep the decimal keypad, and two keys make up what it lacks.** Part 2's first
+step and part 3's Ka and Kb are answered in scientific notation — the placeholder and the hints
 show `2,5e-4` and `2,5e-6`, which is what `parseStudentNumber` reads — but a phone's decimal
-keypad has no `e`, and an iPhone's has no minus either. Without them the only route to Beita's Kb
+keypad has no `e`, and an iPhone's has no minus either. Without them the only route to part 3's Kb
 (7,7 × 10⁻⁵, and 5,6 × 10⁻¹⁰ then) was typing the zeros. `ScientificKeys` puts an `e` key and a `−` key beside those
 fields on touch screens only (`pointer-coarse:`), inserting at the caret without taking focus from
-the field, so the keypad stays up. Desktop is unchanged. `phone-input.test.tsx` plays Æfa's x and
-Beita's Ka and Kb through the keys, and asserts that every scientific answer in the game can be
+the field, so the keypad stays up. Desktop is unchanged. `phone-input.test.tsx` plays part 2's x and
+part 3's Ka and Kb through the keys, and asserts that every scientific answer in the game can be
 keyed with keypad characters plus those two.
 
 **Each play loop fits a phone screen (vertical-scroll pass, 2026-09).** Scrolling and focus go
@@ -465,37 +465,37 @@ through the shared helpers in `@shared/utils` (`useScreenTop`, `useItemTop`, `re
   bar, and focus moves to the table (the button just pressed turns disabled). The third brings
   `Áfram` in with the table. The guess opens at its question, and the stage after it at what the
   Ka column means.
-- Skilja: a new step opens at its top with focus on it. On a phone the six step buttons are one
+- Part 1: a new step opens at its top with focus on it. On a phone the six step buttons are one
   row from 360 px up, the current one named and the others numbered, each keeping its full name
   for a screen reader.
-- Æfa and Beita: the field and the `e`/`−` keys share a row on a portrait phone, with `Athuga`
+- Parts 2 and 3: the field and the `e`/`−` keys share a row on a portrait phone, with `Athuga`
   under them. After a check, as much as fits from the problem through `Reyna aftur`/`Næsta` is
   brought in, and focus moves to the verdict, never to the button. `Næsta` ignores a press within
   400 ms of appearing, and `Athuga` one within 400 ms of `Reyna aftur`, so a double tap cannot
   skip the verdict or spend the second try.
 - A desktop window keeps what the old helper did there, at any width: feedback or a first table
-  row that opened within 48 px of the bottom edge is brought in, and a Skilja step whose top went
+  row that opened within 48 px of the bottom edge is brought in, and a part 1 step whose top went
   under the header comes back. `phone-scroll.test.tsx` holds both.
 
 ## Fixed 2026-10-23
 
 From `docs/plans/2026-09-23-mobile-pass-decisions.md`:
 
-- **105 (a) — the check sentence divides the x it prints.** Æfa's 5 % check printed
+- **105 (a) — the check sentence divides the x it prints.** Part 2's 5 % check printed
   `x = 1,14e-3 M úr 0,100 M lausn. Klofnunarhlutfallið er 1,13 %`, the exact root's α beside the
-  approximate x, and Beita's klofnun explanation did the same (1,3 × 10⁻³ M, then 1,33 %). Both
+  approximate x, and part 3's klofnun explanation did the same (1,3 × 10⁻³ M, then 1,33 %). Both
   sentences now print x_approx / C (1,14 %, 1,34 %), the student's own check done the book's way;
   the bar, the 5 % verdict and the graded answer keep the exact α. Held by `wording.test.tsx`
   (`divides the x it prints in the check sentence …`) and `problems.test.ts` (`divides the x it
 prints when it states the klofnunarhlutfall`).
-- **106 (a) and (b)** — Æfa, above. Held by `problems.test.ts`.
+- **106 (a) and (b)** — part 2, above. Held by `problems.test.ts`.
 - **107 (a) — the menu no longer says pKa was met earlier.** pH Títrun and Stuðpúðar come after
   this game, so the overview then read `Í pH Títrun og Stuðpúðum færðu pKa gefinn upp í dæmum. Hér
 kemur talan sjálf: …` (gone since the menus of 2026-12-26). Held by `wording.test.tsx` (`does not say pKa was met earlier …`).
-- **108 — constants at the source's figures.** Æfa printed `Ka = 1,80e-5`, Skilja
+- **108 — constants at the source's figures.** Part 2 printed `Ka = 1,80e-5`, part 1
   `x = 1,333e-3 M` and Kanna's table `4,90 × 10⁻¹⁰`. Ka is now `formatScientific` to Appendix D's
-  two figures everywhere, as Beita prints it; computed x to three, the figures Æfa's x step grades
-  to. The e-form stays only where it models what to type: the placeholder, the x Æfa's feedback
+  two figures everywhere, as part 3 prints it; computed x to three, the figures part 2's x step grades
+  to. The e-form stays only where it models what to type: the placeholder, the x part 2's feedback
   says to enter, and the x the 5 % check echoes back. Held by `wording.test.tsx` (`constants as
 the source gives them`).
 
@@ -511,14 +511,14 @@ double, half and `NaN`; every number in student-facing text uses the Icelandic d
 the build script emits has an entry — which nothing enforced before.
 
 `wording.test.tsx` holds the on-screen sentences to the numbers beside them. Each case was wrong
-on screen until 2026-09-23: Æfa's pH misconception described the opposite mistake (a forgotten
-minus gives a _negative_ number, and the slot now names it only when the answer is negative); Æfa's
+on screen until 2026-09-23: Part 2's pH misconception described the opposite mistake (a forgotten
+minus gives a _negative_ number, and the slot now names it only when the answer is negative); part 2's
 x misconception told every wrong answer, a merely rounded one included, that it had forgotten the
-square root (it now names that only for Ka · C, and "C itself" only for C); Æfa's check printed fenól's 0,0011 % as `0,00 %` above a bar saying 0,0011 %; Skilja called 2,87 and 2,88
-"sama svar"; Beita wrote `10⁻²·⁸⁷` with the multiplication dot as its decimal separator; four
+square root (it now names that only for Ka · C, and "C itself" only for C); part 2's check printed fenól's 0,0011 % as `0,00 %` above a bar saying 0,0011 %; part 1 called 2,87 and 2,88
+"sama svar"; part 3 wrote `10⁻²·⁸⁷` with the multiplication dot as its decimal separator; four
 strings put `nálgunin` in the nominative before `má nota`; Kanna called the most dilute solution
 the weakest; the menu said vinegar is "örfá prósent" dissociated, where the engine gives under
-one percent; Beita's klofnun misconception said 1,3 × 10⁻³ meant a forgotten ×100, which was true
+one percent; part 3's klofnun misconception said 1,3 × 10⁻³ meant a forgotten ×100, which was true
 only while that problem was fenól at 1,0 M (at 0,100 M, x · 100 is 0,13, not 1,33); and apply-ka's
 explanation, shown to right and wrong answers alike, told every student what "your calculation"
 gave.

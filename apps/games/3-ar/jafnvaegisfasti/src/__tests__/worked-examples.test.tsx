@@ -13,7 +13,7 @@ import { BEITA_PROBLEMS, EXPRESSION_PROBLEMS, KP_PROBLEMS } from '../data/proble
 import { written } from '../engine/written';
 
 /**
- * Skilja teaches on examples that Æfa and Beita do not ask about. Until 2026-12-27 three of its
+ * Part 1 teaches on examples that parts 2 and 3 do not ask about. Until 2026-12-27 three of its
  * expressions, its Kp and two of its transformed constants were graded answers two screens later.
  */
 const pages: string[] = [];
@@ -35,27 +35,27 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("Skilja's worked examples are not the questions after it", () => {
+describe("Part 1's worked examples are not the questions after it", () => {
   it('reaches all six pages', () => {
     expect(pages).toHaveLength(6);
     expect(pages[5]).toContain('ICE-tafla: hvar endar blandan?');
   });
 
-  it('writes out no expression Æfa asks for', () => {
+  it('writes out no expression part 2 asks for', () => {
     const all = pages.join('\n').replace(/\s/g, '');
     for (const p of EXPRESSION_PROBLEMS) {
       expect(all, p.id).not.toContain(kcExpression(p.reaction).replace(/\s/g, ''));
     }
   });
 
-  it('works out no Kp and no transformed K Æfa asks for', () => {
+  it('works out no Kp and no transformed K part 2 asks for', () => {
     for (const p of KP_PROBLEMS) expect(pages[2], p.id).not.toContain(written(p.kp, 3));
     for (const p of COUPLED_PROBLEMS) {
       expect(pages[4], p.id).not.toContain(`= ${written(p.result.constant!.value, 2)} `);
     }
   });
 
-  it('solves no table Beita asks for', () => {
+  it('solves no table part 3 asks for', () => {
     const start = { CO: 0.09, 'H₂O': 0.09, 'CO₂': 0, 'H₂': 0 };
     for (const p of BEITA_PROBLEMS) {
       if (p.reaction.constant!.value !== TABLE_K) continue;

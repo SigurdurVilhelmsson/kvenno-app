@@ -7,7 +7,7 @@ import type { BufferProblem } from '../types';
 import { CALCULATOR_HINT, SPLIT_HINT } from './level2-puzzles';
 import { BUFFER_PROBLEMS } from './problems';
 
-/** The three steps of a Stig 3 puzzle, in order. */
+/** The three steps of a part 3 puzzle, in order. */
 export type Level3Step = 'hlutfall' | 'mol' | 'rummal';
 
 /**
@@ -24,7 +24,7 @@ export type Level3Step = 'hlutfall' | 'mol' | 'rummal';
  * `solveStockRecipe` the level grades with, so the two cannot disagree again.
  *
  * **The hints belong to a step and never give its answer** (2026-12-22), as in
- * Stig 2: the worked solution is printed by the level once the answer is out.
+ * part 2: the worked solution is printed by the level once the answer is out.
  */
 export interface Level3Puzzle {
   id: number;
@@ -93,7 +93,7 @@ function build(source: Level3PuzzleSource): Level3Puzzle {
   const side = diff > 0 ? 'hærra' : diff < 0 ? 'lægra' : null;
   const stepHints: Record<Level3Step, string[]> = {
     hlutfall: [
-      'Fyrsta skrefið er eins og í stigi 2: hlutfallið ræðst aðeins af pH og pKa, ekki af rúmmáli eða styrk.',
+      'Fyrsta skrefið er eins og í 2. hluta: hlutfallið ræðst aðeins af pH og pKa, ekki af rúmmáli eða styrk.',
       side
         ? `Markmiðs-pH er ${side} en pKa, svo hlutfallið á að vera ${diff > 0 ? 'stærra' : 'minna'} en 1.`
         : 'Markmiðs-pH er jafnt pKa, svo veldisvísirinn er 0.',

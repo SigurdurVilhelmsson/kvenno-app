@@ -23,7 +23,7 @@
  * `sýaníðjón` — and they are in `ordabok.md` now.
  *
  * **HF and HNO₂ break the 5 % rule across much of the range** — HF's α runs 2,6 %
- * at 1,0 M to 22,9 % at 0,01 M — which is a feature: the Beita phase exists to
+ * at 1,0 M to 22,9 % at 0,01 M — which is a feature: part 3 exists to
  * include pairs where the approximation fails.
  *
  * **Every name here is either already shipping elsewhere on the platform or

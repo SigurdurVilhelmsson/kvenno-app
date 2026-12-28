@@ -33,7 +33,13 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { getPracticeDeck, getRandomQuestionForLevel, levelTitle, type Level } from '../data';
+import {
+  getPracticeDeck,
+  getRandomQuestionForLevel,
+  levelName,
+  levelTitle,
+  type Level,
+} from '../data';
 import { GasLawQuestion, GameMode, GameStats, GasLaw, GAS_LAW_INFO } from '../types';
 import { deriveAnswer, isCelsiusSlip } from '../utils/derive';
 import {
@@ -330,7 +336,7 @@ export function GameScreen({
     });
   }, [lawWrong, lawTries]);
 
-  // A question that opens straight on its answer (Stig 1, and Keppnishamur there): on a
+  // A question that opens straight on its answer (part 1, and Keppnishamur there): on a
   // phone Athuga is brought on screen with as much above it as fits. On most phones that
   // is the whole screen from the bar down and nothing moves. On a small one (375 by 548)
   // the bar is scrolled away, so the question, its data, the field and Athuga share the
@@ -561,7 +567,7 @@ export function GameScreen({
     return () => window.removeEventListener('keydown', handleKey);
   }, []);
 
-  const title = practice ? levelTitle(level) : `Keppnishamur: Stig ${level}`;
+  const title = practice ? levelTitle(level) : `Keppnishamur: ${levelName(level)}`;
   const difficultyChip = (extra: string) => (
     <div
       className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg border shrink-0 ${
@@ -763,7 +769,7 @@ export function GameScreen({
               {difficultyChip('phone:hidden')}
             </div>
 
-            {/* The law step, practice on Stig 2 and 3: which law fits, before any number. A
+            {/* The law step, practice on parts 2 and 3: which law fits, before any number. A
                 wrong pick is tried again; a second wrong pick is told the law. It is not
                 counted: the round counts the answers. */}
             {lawStep && (

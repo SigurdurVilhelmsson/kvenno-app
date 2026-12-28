@@ -2,6 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import Level2 from '../components/Level2';
+import Level3 from '../components/Level3';
+import { NOT_COUNTED } from '../components/StepPractice';
+import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
+import { RATIO_METHOD, RATIO_SLIP_TEXT } from '../engine/slips';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   RATIO,
@@ -30,14 +35,9 @@ import {
   typed,
   wrongDirection,
 } from './play';
-import Level2 from '../components/Level2';
-import Level3 from '../components/Level3';
-import { NOT_COUNTED } from '../components/StepPractice';
-import { LEVEL2_PUZZLES, LEVEL3_PUZZLES } from '../data';
-import { RATIO_METHOD, RATIO_SLIP_TEXT } from '../engine/slips';
 
 /**
- * The practice loop of Stig 2 and Stig 3, as `docs/game-ux-standard.md` gives it.
+ * The practice loop of parts 2 and 3, as `docs/game-ux-standard.md` gives it.
  *
  * Each puzzle is three steps, and a step is worked from the one before. So a
  * step other than the last must stand before the next opens: a wrong answer
@@ -62,7 +62,7 @@ afterEach(() => {
 
 const comma = (n: number, dp: number) => n.toFixed(dp).replace('.', ',');
 
-describe('Stig 2 and Stig 3 open on a teaching page', () => {
+describe('Parts 2 and 3 open on a teaching page', () => {
   it('shows the steps before asking for them, and starts on "Byrja"', () => {
     for (const [Level, heading] of [
       [Level2, 'Frá pH til massa'],
@@ -88,7 +88,7 @@ describe('Stig 2 and Stig 3 open on a teaching page', () => {
   });
 });
 
-describe('Stig 2, the direction', () => {
+describe('Part 2, the direction', () => {
   it('tells a wrong first try what to compare, and offers only Reyna aftur', () => {
     const puzzle = openLevel2();
     const { direction, problem } = truth2(puzzle);
@@ -162,7 +162,7 @@ describe('Stig 2, the direction', () => {
   });
 });
 
-describe('Stig 2, the ratio', () => {
+describe('Part 2, the ratio', () => {
   it('names the mistake a wrong first try makes, without the ratio', () => {
     const puzzle = openLevel2();
     const { ratio } = truth2(puzzle);
@@ -221,7 +221,7 @@ describe('Stig 2, the ratio', () => {
   });
 });
 
-describe('Stig 2, the masses', () => {
+describe('Part 2, the masses', () => {
   it('offers a second try and a way on after a wrong first try, without the masses', () => {
     const puzzle = openLevel2();
     const t = truth2(puzzle);
@@ -273,7 +273,7 @@ describe('Stig 2, the masses', () => {
   });
 });
 
-describe('Stig 2, the count', () => {
+describe('Part 2, the count', () => {
   const run = (how: Parameters<typeof playLevel2>[1][]) => {
     const onResult = vi.fn();
     openLevel2(0, onResult);
@@ -340,7 +340,7 @@ describe('Stig 2, the count', () => {
   });
 });
 
-describe('Stig 3', () => {
+describe('3. Stuðpúði úr birgðalausnum', () => {
   it('gates the ratio and the moles, and gives the volumes the loop row', () => {
     const puzzle = openLevel3();
     const t = truth3(puzzle);
@@ -383,7 +383,7 @@ describe('Stig 3', () => {
     expect(stepHeading()).toMatch(/^Skref 3 af 3/);
   });
 
-  it('counts as Stig 2 does', () => {
+  it('counts as part 2 does', () => {
     const onResult = vi.fn();
     openLevel3(0, onResult);
     const how: Parameters<typeof playLevel3>[1][] = [
@@ -404,9 +404,9 @@ describe('Stig 3', () => {
 });
 
 describe('the finished buffer, to try', () => {
-  // Stig 2 compared two flasks under every question until 2026-12-27, before the student had
+  // Part 2 compared two flasks under every question until 2026-12-27, before the student had
   // worked out the buffer they spoke of.
-  it('opens in Stig 2 once the last step is settled, right or wrong', () => {
+  it('opens in part 2 once the last step is settled, right or wrong', () => {
     for (const how of [{}, { masses: 'twice' }] as const) {
       const puzzle = openLevel2();
       expect(document.querySelector('[data-buffer-test]')).toBeNull();
@@ -418,7 +418,7 @@ describe('the finished buffer, to try', () => {
     }
   });
 
-  it('opens in Stig 3 at the same point, under the recipe', () => {
+  it('opens in part 3 at the same point, under the recipe', () => {
     for (const how of [{}, { volumes: 'twice' }] as const) {
       const puzzle = openLevel3();
       expect(document.querySelector('[data-buffer-test]')).toBeNull();
