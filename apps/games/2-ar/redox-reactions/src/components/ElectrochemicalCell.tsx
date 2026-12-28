@@ -10,19 +10,9 @@
  * round without an end, a checkbox that hid the labels, and E°ker's formula unexplained.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import {
-  Ball,
-  Beaker,
-  GLASS_LINE,
-  InfoBox,
-  Segments,
-  ballCss,
-  matte,
-  metal as metalPaint,
-} from '@shared/components';
-import { useContainerWidth } from '@shared/components/ResponsiveContainer';
+import { Ball, GalvanicCell, InfoBox, Segments, ballCss } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
 import { formatDecimal } from '@shared/utils';
 
@@ -62,7 +52,7 @@ const HALF_CELLS = {
   Fe: { couple: 'Fe2+/Fe', symbol: 'Fe', ion: 'Fe²⁺', name: 'járn', solution: '#cfe0c0' },
   Cu: { couple: 'Cu2+/Cu', symbol: 'Cu', ion: 'Cu²⁺', name: 'kopar', solution: COPPER_BLUE },
   Ag: { couple: 'Ag+/Ag', symbol: 'Ag', ion: 'Ag⁺', name: 'silfur', solution: CLEAR },
-} as const satisfies Record<Metal, HalfCell>;
+} as const satisfies Partial<Record<Metal, HalfCell>>;
 
 /** The metals to choose between, the anóða first. */
 export const CELL_PAIRS = [
@@ -133,30 +123,6 @@ const ARRIVING = [
   { from: { x: 274, y: 204 }, to: { x: 303, y: 194 } },
 ];
 
-/** Smallest on-screen size, in CSS px, a diagram label may shrink to on a narrow screen. */
-const MIN_LABEL_PX = 12;
-
-/**
- * Font size, in viewBox units, for a label whose desktop size is `base` when the diagram is
- * drawn at `scale` (rendered width / viewBox width). At full size with a mouse nothing
- * changes; once the SVG shrinks to fit a phone, or on any touch screen, labels grow in
- * viewBox units so they still render at MIN_LABEL_PX instead of shrinking with the drawing.
- */
-export function cellLabelSize(base: number, scale: number, touch = false): number {
-  if (!(scale > 0)) return base;
-  if (scale >= 1 && !touch) return base;
-  return Math.max(base, MIN_LABEL_PX / Math.min(scale, 1));
-}
-
-/** The bridge's middle line, and the light along its upper side. */
-const BRIDGE = 'M126 160 V88 Q126 74 140 74 H260 Q274 74 274 88 V160';
-const BRIDGE_LIGHT = 'M123.5 156 V88 Q123.5 71.5 140 71.5 H258';
-
-const WIDTH = 400;
-const HEIGHT = 270;
-/** Room above the wire for the voltmeter's name. */
-const TOP = -20;
-
 interface PictureProps {
   anode: HalfCell;
   cathode: HalfCell;
@@ -166,18 +132,6 @@ interface PictureProps {
 }
 
 function CellPicture({ anode, cathode, cell, elapsed }: PictureProps) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const drawnWidth = useContainerWidth(frameRef);
-  // The SVG shrinks to its container on a phone; its labels must not shrink with it.
-  const scale = drawnWidth !== null && drawnWidth < WIDTH ? drawnWidth / WIDTH : 1;
-  const touch =
-    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
-  const fs = (base: number) => cellLabelSize(base, scale, touch);
-  const voltSize = fs(12);
-  const meter = voltSize > 12 ? voltSize * 1.75 : 21;
-  // The symbol stands on shaded metal and may be wider than it, so it carries an edge of its own.
-  const halo = { stroke: '#3f3a36', strokeWidth: 3, paintOrder: 'stroke' as const };
-
   const now = elapsed === null ? null : stepAt(elapsed);
   // How far each step has come: 0 before it, 1 once it is over.
   const progress = (step: number) =>
@@ -186,157 +140,69 @@ function CellPicture({ anode, cathode, cell, elapsed }: PictureProps) {
   const electrons = Array.from({ length: electronsTransferred(cell) }, (_, i) => i);
 
   return (
-    <div ref={frameRef} className="flex justify-center">
-      <svg
-        viewBox={`0 ${TOP} ${WIDTH} ${HEIGHT}`}
-        className="h-auto w-full rounded-xl border border-warm-200 bg-warm-50"
-        style={{ maxWidth: WIDTH, aspectRatio: `${WIDTH} / ${HEIGHT}` }}
-        // Moves on every frame while it plays, so scripts/desktop-compare.mjs masks it.
-        data-live
-        role="img"
-        aria-label={`Galvaníker: ${anode.name} er anóða og ${cathode.name} er katóða. Vír með spennumæli tengir rafskautin og saltbrú tengir lausnirnar.`}
-      >
-        {/* The wire between the electrodes */}
-        <path
-          d="M 90 70 L 90 40 L 310 40 L 310 70"
-          fill="none"
-          stroke="#44403c"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-
-        {/* The two half-cells: each metal in a solution of its own ion */}
-        {(
-          [
-            { half: anode, x: 30, strip: 80, plug: 126 },
-            { half: cathode, x: 250, strip: 300, plug: 274 },
-          ] as const
-        ).map(({ half, x, strip, plug }) => (
-          <Beaker
-            key={x}
-            x={x}
-            y={86}
-            width={120}
-            height={144}
-            level={118}
-            color={half.solution}
-            line={2}
-          >
-            <rect
-              x={strip}
-              y={62}
-              width={20}
-              height={140}
-              rx={2}
-              fill={metalPaint(METAL_COLOR[half.symbol])}
-            />
-            <rect x={plug - 6} y={158} width={12} height={9} rx={2.5} fill={matte('#f5f1ea')} />
-          </Beaker>
-        ))}
-
-        {/* Salt bridge: one bent tube of salt solution, over both rims and into both solutions */}
-        <path d={BRIDGE} fill="none" stroke={GLASS_LINE} strokeWidth="13" />
-        <path d={BRIDGE} fill="none" stroke="#dfe9ee" strokeWidth="10" />
-        <path
-          d={BRIDGE_LIGHT}
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-
-        {/* The ions, and the one that leaves the anóða */}
-        {ANODE_IONS.map((at) => (
-          <Ion key={at.x} at={at} color={ION_COLOR[anode.ion]} />
-        ))}
-        {progress(0) > 0 && (
-          <g data-ion="leaving" opacity={Math.min(1, progress(0) * 3)}>
-            <Ion at={between(LEAVING.from, LEAVING.to, progress(0))} color={ION_COLOR[anode.ion]} />
+    <GalvanicCell
+      left={{
+        symbol: anode.symbol,
+        metal: METAL_COLOR[anode.symbol],
+        solution: anode.solution,
+        caption: 'Anóða (−)',
+        captionColor: HALF_STYLE.oxun.line,
+      }}
+      right={{
+        symbol: cathode.symbol,
+        metal: METAL_COLOR[cathode.symbol],
+        solution: cathode.solution,
+        caption: 'Katóða (+)',
+        captionColor: HALF_STYLE.afoxun.line,
+      }}
+      reading={`${formatDecimal(ecell(cell), 2)} V`}
+      live
+      label={`Galvaníker: ${anode.name} er anóða og ${cathode.name} er katóða. Vír með spennumæli tengir rafskautin og saltbrú tengir lausnirnar.`}
+    >
+      {/* The ions, and the one that leaves the anóða */}
+      {ANODE_IONS.map((at) => (
+        <Ion key={at.x} at={at} color={ION_COLOR[anode.ion]} />
+      ))}
+      {progress(0) > 0 && (
+        <g data-ion="leaving" opacity={Math.min(1, progress(0) * 3)}>
+          <Ion at={between(LEAVING.from, LEAVING.to, progress(0))} color={ION_COLOR[anode.ion]} />
+        </g>
+      )}
+      {CATHODE_IONS.map((at) => (
+        <Ion key={at.y} at={at} color={ION_COLOR[cathode.ion]} />
+      ))}
+      {progress(2) < 1 &&
+        arriving.map(({ from, to }) => (
+          <g key={from.x} data-ion="arriving" opacity={Math.min(1, (1 - progress(2)) * 3)}>
+            <Ion at={between(from, to, progress(2))} color={ION_COLOR[cathode.ion]} />
           </g>
-        )}
-        {CATHODE_IONS.map((at) => (
-          <Ion key={at.y} at={at} color={ION_COLOR[cathode.ion]} />
         ))}
-        {progress(2) < 1 &&
-          arriving.map(({ from, to }) => (
-            <g key={from.x} data-ion="arriving" opacity={Math.min(1, (1 - progress(2)) * 3)}>
-              <Ion at={between(from, to, progress(2))} color={ION_COLOR[cathode.ion]} />
+
+      {/* The electrons it leaves in the metal, on their way to the katóða */}
+      {progress(0) > 0 &&
+        progress(2) < 1 &&
+        electrons.map((i) => {
+          const along = Math.max(
+            0,
+            progress(1) * (ELECTRON_WAY + (electrons.length - 1) * ELECTRON_GAP) - i * ELECTRON_GAP
+          );
+          const { x, y } = electronAt(Math.min(ELECTRON_WAY, along));
+          // At rest in a metal they stand one above the other.
+          const apart = along === 0 || along >= ELECTRON_WAY ? i * 13 : 0;
+          return (
+            <g key={i} data-electron opacity={Math.min(1, progress(0) * 3, (1 - progress(2)) * 3)}>
+              <Ball x={x} y={y + apart} r={5.5} color={ELECTRON_COLOR} />
+              {/* The sign tells it from a Cu²⁺, which is blue too. */}
+              <path
+                d={`M ${x - 2.8} ${y + apart} h 5.6`}
+                stroke="#ffffff"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
             </g>
-          ))}
-
-        {/* The electrons it leaves in the metal, on their way to the katóða */}
-        {progress(0) > 0 &&
-          progress(2) < 1 &&
-          electrons.map((i) => {
-            const along = Math.max(
-              0,
-              progress(1) * (ELECTRON_WAY + (electrons.length - 1) * ELECTRON_GAP) -
-                i * ELECTRON_GAP
-            );
-            const { x, y } = electronAt(Math.min(ELECTRON_WAY, along));
-            // At rest in a metal they stand one above the other.
-            const apart = along === 0 || along >= ELECTRON_WAY ? i * 13 : 0;
-            return (
-              <g
-                key={i}
-                data-electron
-                opacity={Math.min(1, progress(0) * 3, (1 - progress(2)) * 3)}
-              >
-                <Ball x={x} y={y + apart} r={5.5} color={ELECTRON_COLOR} />
-                {/* The sign tells it from a Cu²⁺, which is blue too. */}
-                <path
-                  d={`M ${x - 2.8} ${y + apart} h 5.6`}
-                  stroke="#ffffff"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </g>
-            );
-          })}
-
-        {/* The voltmeter, on the wire */}
-        <circle
-          cx="200"
-          cy="40"
-          r={meter}
-          fill={matte('#fafaf9')}
-          stroke="#78716c"
-          strokeWidth="2.5"
-        />
-        <text
-          x="200"
-          y={40 + voltSize * 0.35}
-          textAnchor="middle"
-          fontSize={voltSize}
-          fontWeight="bold"
-          fill="#424242"
-        >
-          {formatDecimal(ecell(cell), 2)} V
-        </text>
-        <text x="200" y={40 - meter - 6} textAnchor="middle" fontSize={fs(11)} fill="#44403c">
-          Spennumælir
-        </text>
-        <text x="200" y={86 + fs(11)} textAnchor="middle" fontSize={fs(11)} fill="#44403c">
-          Saltbrú
-        </text>
-
-        {(
-          [
-            { half: anode, x: 90, label: 'Anóða (−)', color: HALF_STYLE.oxun.line },
-            { half: cathode, x: 310, label: 'Katóða (+)', color: HALF_STYLE.afoxun.line },
-          ] as const
-        ).map(({ half, x, label, color }) => (
-          <g key={x} textAnchor="middle" fontWeight="bold">
-            <text x={x} y={106} fontSize={fs(14)} fill="white" {...halo}>
-              {half.symbol}
-            </text>
-            <text x={x} y={245} fontSize={fs(12)} fill={color}>
-              {label}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </div>
+          );
+        })}
+    </GalvanicCell>
   );
 }
 

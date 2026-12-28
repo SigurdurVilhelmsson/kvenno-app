@@ -136,6 +136,18 @@ export type { TaskStripProps, PinnedActionsProps } from './PinnedTask';
 export { Presence, FadePresence } from './Transition';
 
 // Game menus: the card and progress line every Year-3 menu shares (2026-11-17)
+export {
+  CLEAR_SOLUTION,
+  COPPER_SOLUTION,
+  ELECTRON_COLOR,
+  GalvanicCell,
+  HALF_STYLE,
+  HalfBox,
+  ION_COLOR,
+  METAL_COLOR,
+  cellLabelSize,
+} from './Cell';
+export type { CellSide, GalvanicCellProps, Half } from './Cell';
 export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress, MenuReset } from './GameMenu';
 export type { ExtraMarkProps, MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
 
