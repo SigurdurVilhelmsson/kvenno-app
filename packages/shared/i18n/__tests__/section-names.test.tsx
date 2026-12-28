@@ -28,7 +28,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 const repoRoot = join(__dirname, '..', '..', '..', '..');
 const gamesRoot = join(repoRoot, 'apps', 'games');
 
-/** The years whose games carry the approved names. The other years follow, a pull request each. */
+/** Every year: the approved names cover all the games. */
 const YEARS = ['1-ar', '2-ar', '3-ar'];
 
 const gamesOf = (year: string) =>
