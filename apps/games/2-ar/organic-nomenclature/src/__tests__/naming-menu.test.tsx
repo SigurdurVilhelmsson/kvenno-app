@@ -91,6 +91,7 @@ describe('the cards', () => {
       'acids',
       'halogens',
       'amines',
+      'forms',
     ]);
   });
 
@@ -111,7 +112,7 @@ describe('the cards', () => {
     expect(read).toEqual([
       ['Vetniskolefni', 8],
       ['Virknihópar', 3],
-      ['Framhald í EFNA3LÍ05', 2],
+      ['Framhald í EFNA3LÍ05', 3],
     ]);
   });
 

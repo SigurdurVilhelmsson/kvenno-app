@@ -12,16 +12,18 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { CHAIN_TITLE, ChainScreen } from './components/ChainScreen';
+import { FormsScreen } from './components/FormsScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
 import { NamePracticeScreen } from './components/NamePracticeScreen';
 import { BUILD_TITLE, StructureFromNameChallenge } from './components/StructureFromNameChallenge';
+import { FORMS_TITLE } from './data/forms-practice';
 import { PRACTICES, type PracticeId } from './data/naming-practice';
 import { DEFAULT_PROGRESS, movedProgress, type Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | PracticeId;
+type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | 'forms' | PracticeId;
 type ActiveLevel = 'menu' | Section;
 
 /** One part of the menu: a heading and the cards under it. */
@@ -111,12 +113,12 @@ function App() {
     if (better(correct, total, progress.chainCorrect, progress.chainTotal))
       updateProgress({ chainCorrect: correct, chainTotal: total });
   };
-  const recordNaming = (id: PracticeId, correct: number, total: number) => {
+  const recordNaming = (id: PracticeId | 'forms', correct: number, total: number) => {
     const best = progress.naming?.[id];
     if (better(correct, total, best?.correct, best?.total))
       updateProgress({ naming: { ...progress.naming, [id]: { correct, total } } });
   };
-  const namingResult = (id: PracticeId): string | null => {
+  const namingResult = (id: PracticeId | 'forms'): string | null => {
     const best = progress.naming?.[id];
     return best ? resultLabel(best.correct, best.total) : null;
   };
@@ -144,6 +146,14 @@ function App() {
     return (
       <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
         <ChainScreen onComplete={recordChain} onBack={toMenu} />
+      </main>
+    );
+  }
+
+  if (activeLevel === 'forms') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <FormsScreen onComplete={(c, n) => recordNaming('forms', c, n)} onBack={toMenu} />
       </main>
     );
   }
@@ -346,6 +356,16 @@ function App() {
               subtitle="Súrefni í keðju og nituratóm"
               description="Nefndu etera með -oxý- og veldu endinguna -amín eða -amíð. Hópur á nituratóminu fær N í stað tölu."
               result={namingResult('amines')}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="↔️"
+              data-level-card="forms"
+              onClick={() => open('forms')}
+              title={FORMS_TITLE}
+              subtitle="Rúmhverfur við tvítengi og á hring"
+              description="Hvaða efni eiga sér tvær hverfur? Þekktu cis og trans á teikningu og finndu hvor hópurinn hefur forgang þegar þau orð duga ekki."
+              result={namingResult('forms')}
             />
           </MenuPart>
 

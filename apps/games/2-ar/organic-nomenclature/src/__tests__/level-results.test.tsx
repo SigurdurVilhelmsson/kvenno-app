@@ -351,6 +351,7 @@ describe('the menu', () => {
       'acids',
       'halogens',
       'amines',
+      'forms',
     ]);
     expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
     const practices = cards.filter((id) => !id!.startsWith('level') && id !== 'build') as string[];
