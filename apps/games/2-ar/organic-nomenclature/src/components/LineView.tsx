@@ -13,6 +13,7 @@ import { describeCarbon } from '../utils/nameSlots';
  *
  *  - `onTap` with no `choose`: every carbon is a button that marks or unmarks it;
  *  - `onTap` with `choose`: only those carbons are buttons (where the numbering starts);
+ *    with `carbonLabel` as well, a press does something there and marks nothing;
  *  - no `onTap`: a picture, with its `label` saying what it shows.
  *
  * Orange is the student's own mark, as on every chip. Teal is the chain or ring the name
@@ -34,6 +35,8 @@ interface Props {
   /** Those of `choose` that are picked. */
   chosen?: readonly number[];
   onTap?: (id: number) => void;
+  /** What a carbon's button is called, where a press changes the molecule itself. */
+  carbonLabel?: (id: number) => string;
   /** A smaller drawing, for a picture nobody presses. */
   compact?: boolean;
   /** The drawing's own element, where focus goes when the student tries again. */
@@ -61,6 +64,7 @@ export function LineView({
   choose,
   chosen,
   onTap,
+  carbonLabel,
   compact = false,
   rootRef,
 }: Props) {
@@ -242,8 +246,8 @@ export function LineView({
             key={id}
             type="button"
             data-atom={id}
-            aria-pressed={choose ? isChosen : isMarked}
-            aria-label={describeCarbon(mol, id, number)}
+            aria-pressed={carbonLabel ? undefined : choose ? isChosen : isMarked}
+            aria-label={carbonLabel ? carbonLabel(id) : describeCarbon(mol, id, number)}
             onClick={() => onTap?.(id)}
             className="absolute flex items-center justify-center rounded-full"
             style={{

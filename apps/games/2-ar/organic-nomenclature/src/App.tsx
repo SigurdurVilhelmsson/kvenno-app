@@ -18,12 +18,16 @@ import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
 import { NamePracticeScreen } from './components/NamePracticeScreen';
 import { BUILD_TITLE, StructureFromNameChallenge } from './components/StructureFromNameChallenge';
+import { StructureScreen } from './components/StructureScreen';
 import { FORMS_TITLE } from './data/forms-practice';
 import { PRACTICES, type PracticeId } from './data/naming-practice';
+import { STRUCTURE_TITLE } from './data/structure-practice';
 import { DEFAULT_PROGRESS, movedProgress, type Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | 'forms' | PracticeId;
+/** The sections whose best run is kept under `naming`. */
+type NamingId = PracticeId | 'forms' | 'structure';
+type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | NamingId;
 type ActiveLevel = 'menu' | Section;
 
 /** One part of the menu: a heading and the cards under it. */
@@ -113,12 +117,12 @@ function App() {
     if (better(correct, total, progress.chainCorrect, progress.chainTotal))
       updateProgress({ chainCorrect: correct, chainTotal: total });
   };
-  const recordNaming = (id: PracticeId | 'forms', correct: number, total: number) => {
+  const recordNaming = (id: NamingId, correct: number, total: number) => {
     const best = progress.naming?.[id];
     if (better(correct, total, best?.correct, best?.total))
       updateProgress({ naming: { ...progress.naming, [id]: { correct, total } } });
   };
-  const namingResult = (id: PracticeId | 'forms'): string | null => {
+  const namingResult = (id: NamingId): string | null => {
     const best = progress.naming?.[id];
     return best ? resultLabel(best.correct, best.total) : null;
   };
@@ -154,6 +158,14 @@ function App() {
     return (
       <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
         <FormsScreen onComplete={(c, n) => recordNaming('forms', c, n)} onBack={toMenu} />
+      </main>
+    );
+  }
+
+  if (activeLevel === 'structure') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <StructureScreen onComplete={(c, n) => recordNaming('structure', c, n)} onBack={toMenu} />
       </main>
     );
   }
@@ -366,6 +378,16 @@ function App() {
               subtitle="Rúmhverfur við tvítengi og á hring"
               description="Hvaða efni eiga sér tvær hverfur? Þekktu cis og trans á teikningu og finndu hvor hópurinn hefur forgang þegar þau orð duga ekki."
               result={namingResult('forms')}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="🏗️"
+              data-level-card="structure"
+              onClick={() => open('structure')}
+              title={STRUCTURE_TITLE}
+              subtitle="Lestu nafnið og byggðu sameindina"
+              description="Veldu keðju eða hring, réttan fjölda kolefna og hengdu hópana á þau kolefni sem tölurnar í nafninu segja."
+              result={namingResult('structure')}
             />
           </MenuPart>
 
