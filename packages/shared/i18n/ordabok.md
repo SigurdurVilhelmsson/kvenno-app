@@ -52,6 +52,7 @@ Avogadro's number;tala Avogadros
 average rate;meðalhraði
 balance (a chemical equation);stilla
 balanced equation;stillt efnajafna
+band of stability;stöðugleikabelti
 band theory;borðalíkan
 base;basi
 base anhydride;basaanhýdríð
@@ -589,9 +590,10 @@ spontaneity;sjálfgengi
 spontaneous;sjálfgengur
 square planar;ferningslaga flatt
 stability;stöðugleiki
+stability belt;stöðugleikabelti
 stabilization;stöðgun
 stabilize;stöðga
-standard cell potential;staðalíspenna
+standard cell potential;staðalkerspenna
 standard molar entropy;staðalmólaróreiða
 standard reduction potential;staðalafoxunarspenna
 standard temperature and pressure;staðalaðstæður
