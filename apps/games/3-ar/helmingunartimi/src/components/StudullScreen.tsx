@@ -1,13 +1,13 @@
 import {
   FormulaLine,
   InfoBox,
+  StepsList,
   TaughtSection,
   Unbroken,
   type SectionProps,
 } from '@shared/components';
 
 import { STEPS, STUDULL_ITEMS, STUDULL_TITLE } from '../data/reiknad';
-import { StepsList } from './StepsList';
 
 /** 2. Reiknað með sundrunarstuðli: the time that is not a whole number of half-lives. */
 export function StudullScreen(props: SectionProps) {

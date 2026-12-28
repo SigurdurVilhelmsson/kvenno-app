@@ -58,6 +58,8 @@ export type { TaughtSectionProps } from './TaughtSection';
 export { UncountedPages, PredictionPage } from './UncountedPages';
 export type { PredictionCard, UncountedPagesProps, UncountedProps } from './UncountedPages';
 export { FormulaLine } from './FormulaLine';
+export { StepSlider } from './StepSlider';
+export { StepsList } from './StepsList';
 export { fieldAnswer, numbersRight, orderRight, severalRight, severalSlip } from './items';
 export type {
   ChoiceItem,
