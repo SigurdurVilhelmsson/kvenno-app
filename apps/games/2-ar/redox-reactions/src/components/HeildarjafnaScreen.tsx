@@ -194,7 +194,7 @@ function TryBase({ onNext }: { onNext: () => void }) {
               </li>
             ))}
           </ol>
-          <div className="mx-auto mt-3 max-w-56">
+          <div className="mx-auto mt-3 max-w-64">
             <Stepper
               name="OH⁻ báðum megin"
               text="OH⁻ báðum megin"
