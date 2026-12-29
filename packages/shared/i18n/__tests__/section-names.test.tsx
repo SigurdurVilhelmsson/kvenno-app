@@ -68,6 +68,16 @@ describe('the words that went', () => {
     );
   });
 
+  it('calls the parts of a game `hlutar`, never `stigin`', () => {
+    // Two sentences kept the plural when the numbered names went. `stig` alone is left to the
+    // points of Keppnishamur and to `annars stigs jafna`; Hvarfhraði's `stigin` are reaction orders.
+    const files = RENAMED.filter((game) => game !== '2-ar/kinetics').flatMap((game) =>
+      sourceFiles(join(gamesRoot, game, 'src'))
+    );
+    const stigin = /(^|[^\p{L}])stig(in(?! þín)|unum|anna|inu)(?!\p{L})/iu;
+    expect(files.flatMap((file) => hits(file, stigin))).toEqual([]);
+  });
+
   it('says `í 3. hluta` to a student, not `part 3`, which is the code’s word', () => {
     // A rename by script put `Part 3 sýnir …` in four sentences of Year 2 on the way.
     const files = RENAMED.flatMap((game) => sourceFiles(join(gamesRoot, game, 'src')));

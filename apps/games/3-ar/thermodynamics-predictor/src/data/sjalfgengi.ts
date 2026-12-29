@@ -250,7 +250,7 @@ export const ENERGY_WORDS = {
   reply: 'Berðu saman ísinn við {−10 °C} og {+10 °C}.',
   found: [
     '{ΔG = ΔH − TΔS}, Gibbs frjáls orka, er sami reikningur og áðan í einni tölu. Neikvætt ΔG er það sama og að óreiða vaxi samtals: ferlið er sjálfgengt.',
-    'ΔH er hlutur umhverfisins í reikningnum og {−TΔS} er hlutur kerfisins. Þetta reiknar þú í stigunum.',
+    'ΔH er hlutur umhverfisins í reikningnum og {−TΔS} er hlutur kerfisins. Þetta reiknar þú í hlutum 1 til 3.',
   ],
 };
 
