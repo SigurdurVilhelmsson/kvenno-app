@@ -208,7 +208,7 @@ describe('a first wrong try', () => {
     for (const item of several) {
       for (const picked of wrongPicks(item).filter((id) => id !== NONPOLAR)) {
         expect(firstMiss(item, picked)).toBe(
-          `Neikvæði endinn er ${atEnd(item, picked)} ef summa tengisvæganna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`
+          `Neikvæði endinn er ${atEnd(item, picked)} ef summa tengisvægjanna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`
         );
       }
     }
@@ -250,10 +250,10 @@ describe('the reasoning under the last verdict', () => {
 
   it('counts the arrows in the neuter, as tengisvægi is', () => {
     expect(explanation(byId('h2s'))).toContain('Tengisvægin tvö jafnast ekki út');
-    expect(explanation(byId('bf3'))).toContain('Tengisvægin þrjú eru jafn stór');
-    expect(explanation(byId('ch4'))).toContain('Tengisvægin fjögur eru jafn stór');
-    expect(explanation(byId('pf5'))).toContain('Tengisvægin fimm eru jafn stór');
-    expect(explanation(byId('sf6'))).toContain('Tengisvægin sex eru jafn stór');
+    expect(explanation(byId('bf3'))).toContain('Tengisvægin þrjú eru jafnstór');
+    expect(explanation(byId('ch4'))).toContain('Tengisvægin fjögur eru jafnstór');
+    expect(explanation(byId('pf5'))).toContain('Tengisvægin fimm eru jafnstór');
+    expect(explanation(byId('sf6'))).toContain('Tengisvægin sex eru jafnstór');
     for (const molecule of EVERY) expect(explanation(molecule)).not.toContain('undefined');
   });
 
@@ -293,7 +293,7 @@ describe('the rule', () => {
     expect(RULE).toContain('að minnsta kosti eitt skautað tengi');
     expect(RULE).toContain('tengisvægin jafnast ekki út');
     expect(ARROW_RULE).toContain('að rafneikvæðara atóminu');
-    expect(QUESTION).toBe('Er sameindin skautuð, og hvar er þá neikvæði endinn?');
+    expect(QUESTION).toBe('Er sameindin skautuð og hvar er þá neikvæði endinn?');
   });
 });
 

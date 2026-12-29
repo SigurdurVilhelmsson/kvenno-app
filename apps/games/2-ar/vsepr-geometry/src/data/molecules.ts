@@ -70,7 +70,7 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'tetrahedral',
     bondAngle: '109,5°',
     isPolar: false,
-    whyAngle: 'Þetta er stærsta hornið sem fjögur svæði komast öll í hvert frá öðru.',
+    whyAngle: 'Lengra komast fjögur svæði ekki hvert frá öðru.',
     explanation:
       'Kolefni hefur 4 gildisrafeindir og þær fara allar í tengin við H. Svæðin eru fjögur og raðast í ferflötung. Ekkert þeirra er stakt par, svo að sameindarlögunin er líka ferflötungur.',
   },
@@ -94,7 +94,7 @@ export const molecules: Molecule[] = [
   {
     id: 5,
     formula: 'BF₃',
-    name: 'Bórþríflúoríð',
+    name: 'Bórtríflúoríð',
     centralAtom: 'B',
     bondingPairs: 3,
     lonePairs: 0,
@@ -122,7 +122,7 @@ export const molecules: Molecule[] = [
     bondAngle: '90° og 120°',
     isPolar: false,
     whyAngle:
-      '120° eru á milli svæðanna þriggja sem eru í einu plani, og 90° frá þeim að svæðunum fyrir ofan og neðan.',
+      '120° eru á milli svæðanna þriggja sem eru í einu plani og 90° frá þeim að svæðunum fyrir ofan og neðan.',
     explanation:
       'Fosfór hefur 5 gildisrafeindir og þær fara allar í tengin við Cl. Atóm í 3. lotu geta haft fleiri en fjögur rafeindapör umhverfis sig. Svæðin fimm raðast í þríhyrndan tvípýramída: þrjú í einu plani og tvö fyrir ofan og neðan það.',
   },
@@ -142,7 +142,7 @@ export const molecules: Molecule[] = [
     whyAngle:
       'Hornin eru þau sömu og í þríhyrndum tvípýramída. Staka parið þrýstir tengjunum aðeins saman, svo að mæld horn eru ögn minni.',
     explanation:
-      'Brennisteinn hefur 6 gildisrafeindir. Fjórar fara í tengin við F og tvær mynda eitt stakt par. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Staka parið er eitt af þeim þremur sem eru í einu plani, og atómin mynda vegasalt.',
+      'Brennisteinn hefur 6 gildisrafeindir. Fjórar fara í tengin við F og tvær mynda eitt stakt par. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Staka parið er eitt af þeim þremur sem eru í einu plani og atómin mynda vegasalt.',
   },
   {
     id: 8,
@@ -182,7 +182,7 @@ export const molecules: Molecule[] = [
   {
     id: 10,
     formula: 'ClF₃',
-    name: 'Klórþríflúoríð',
+    name: 'Klórtríflúoríð',
     centralAtom: 'Cl',
     bondingPairs: 3,
     lonePairs: 2,

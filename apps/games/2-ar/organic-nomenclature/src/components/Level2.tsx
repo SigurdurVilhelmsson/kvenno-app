@@ -86,7 +86,7 @@ export function hintFor(molecule: Molecule): string {
   if (molecule.type !== 'alkane' && molecule.carbons >= 4) {
     const [bond, bondDative] =
       molecule.type === 'alkene' ? ['tvítengið', 'tvítenginu'] : ['þrítengið', 'þrítenginu'];
-    return `Teldu kolefnin og finndu ${bond}. Keðja með fjögur kolefni eða fleiri þarf staðsetningartölu: númeraðu frá þeim enda sem gefur ${bondDative} lægri tölu.`;
+    return `Teldu kolefnin og finndu ${bond}. Keðja með fjórum kolefnum eða fleiri þarf staðsetningartölu: númeraðu frá þeim enda sem gefur ${bondDative} lægri tölu.`;
   }
   return 'Teldu kolefnin í keðjunni: fjöldinn ræður forskeytinu. Skoðaðu svo tengin á milli þeirra: þau ráða viðskeytinu.';
 }
@@ -254,14 +254,14 @@ const EXAMPLES: Array<{
     rule: NAME_RULE,
     molecule: { ...EXAMPLE, type: 'alkane', carbons: 3 },
     label: 'Þrjú kolefni í keðju, öll tengi eintengi',
-    text: 'Þrjú kolefni gefa próp-, og öll tengin eru eintengi: -an.',
+    text: 'Þrjú kolefni gefa próp- og öll tengin eru eintengi: -an.',
     name: 'própan',
   },
   {
     rule: NUMBER_RULE,
     molecule: { ...EXAMPLE, type: 'alkene', carbons: 5, doublePosition: 2 },
     label: 'Fimm kolefni í keðju, tvítengi milli annars og þriðja kolefnis',
-    text: 'Fimm kolefni gefa pent-, og tvítengið gefur -en. Í svo langri keðju getur tvítengið verið á fleiri en einum stað, og talan segir á hvaða kolefni það byrjar. Teldu frá þeim enda sem gefur lægri tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Bandstrik er báðum megin við töluna.',
+    text: 'Fimm kolefni gefa pent- og tvítengið gefur -en. Í svo langri keðju getur tvítengið verið á fleiri en einum stað og talan segir á hvaða kolefni það byrjar. Teldu frá þeim enda sem gefur lægri tölu: frá vinstri byrjar tvítengið á kolefni 2, frá hægri á kolefni 3. Bandstrik er báðum megin við töluna.',
     name: 'pent-2-en',
   },
   {
@@ -726,7 +726,7 @@ export function Level2({ onComplete, onBack }: LevelProps) {
                         initialState={zoneState}
                         onDrop={handleDrop}
                         onRemove={handleRemove}
-                        poolLabel="Ýttu á hluta og svo á reit, eða dragðu hann"
+                        poolLabel="Ýttu á hluta og svo á reit eða dragðu hann"
                         orientation="horizontal"
                         compact
                         className="phone:gap-3"

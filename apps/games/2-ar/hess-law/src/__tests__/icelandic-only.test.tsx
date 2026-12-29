@@ -38,9 +38,9 @@ describe('Lögmál Hess, Icelandic only', () => {
     // Part 3 was the one level that read its text through the switcher.
     fireEvent.click(ui.getByRole('button', { name: /3\. ΔH úr myndunarvermi/ }));
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
-    expect(container.textContent).toContain('Brennsla metans');
+    expect(container.textContent).toContain('Bruni metans');
     expect(container.textContent).toContain(
-      'Reiknaðu ΔH° fyrir brennslu metans úr myndunarvermi efnanna.'
+      'Reiknaðu ΔH° fyrir bruna metans úr myndunarvermi efnanna.'
     );
     expect(ui.getByPlaceholderText('Sláðu inn svar...')).toBeTruthy();
     expect(ui.getByRole('button', { name: 'Sýna töflu yfir myndunarvermi' })).toBeTruthy();

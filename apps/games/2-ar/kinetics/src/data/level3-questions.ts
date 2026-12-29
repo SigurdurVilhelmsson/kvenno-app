@@ -97,9 +97,9 @@ export const challenges: MechanismChallenge[] = [
         explanation: 'Í hvarfgangi er alltaf eitt skref hraðatakmarkandi.',
       },
     ],
-    hint: 'Hugsaðu um umferð: hægasti bíllinn ákvarðar hraða allra',
+    hint: 'Hugsaðu um umferð: hægasti bíllinn ákvarðar hraða allra.',
     conceptExplanation:
-      'Hraðatakmarkandi skref er hægasta grunnskrefið. Heildarhraðinn getur aldrei verið hraðari en hægasta skrefið.',
+      'Hraðatakmarkandi skref er hægasta grunnskrefið. Heildarhvarfið getur aldrei gengið hraðar en hægasta skrefið.',
   },
   {
     id: 3,
@@ -118,7 +118,7 @@ export const challenges: MechanismChallenge[] = [
         text: 'hraði = k[NO]²[Br₂]',
         correct: true,
         explanation:
-          'Skref 2 er hægt, svo hraði = k₂[NOBr₂][NO]. NOBr₂ er milliefni. Jafnvægið í skrefi 1 gefur [NOBr₂] = K[NO][Br₂]. Sett inn: hraði = k₂K[NO]²[Br₂], og fastarnir tveir eru skrifaðir sem einn, k = k₂K.',
+          'Skref 2 er hægt, svo hraði = k₂[NOBr₂][NO]. NOBr₂ er milliefni. Jafnvægið í skrefi 1 gefur [NOBr₂] = K[NO][Br₂]. Sett inn: hraði = k₂K[NO]²[Br₂] og fastarnir tveir eru skrifaðir sem einn, k = k₂K.',
       },
       {
         id: 'b',
@@ -166,7 +166,7 @@ export const challenges: MechanismChallenge[] = [
         id: 'b',
         text: 'IO⁻',
         correct: false,
-        explanation: 'IO⁻ myndast fyrst og eyðist svo, svo það er milliefni.',
+        explanation: 'IO⁻ myndast fyrst og eyðist síðan, svo það er milliefni.',
       },
       { id: 'c', text: 'H₂O₂', correct: false, explanation: 'H₂O₂ er hvarfefni sem eyðist.' },
       { id: 'd', text: 'O₂', correct: false, explanation: 'O₂ er myndefni hvarfsins.' },
@@ -307,7 +307,7 @@ export const challenges: MechanismChallenge[] = [
     title: 'Grunnhvarf eða heildarhvarf?',
     description: 'Mælt hraðalögmál heildarhvarfsins er hraði = k[C₄H₈].',
     overallReaction: 'C₄H₈ → 2C₂H₄',
-    mechanism: [{ equation: 'C₄H₈ → 2C₂H₄', type: 'slow', label: 'Fyrirhugað grunnhvarf' }],
+    mechanism: [{ equation: 'C₄H₈ → 2C₂H₄', type: 'slow', label: 'Hugsanlegt grunnhvarf' }],
     question: 'Gæti niðurbrot sýklóbútans gerst í einu grunnhvarfi?',
     type: 'molecularity',
     options: [
@@ -330,7 +330,7 @@ export const challenges: MechanismChallenge[] = [
         text: 'Nei: heildarhvarf getur aldrei verið grunnhvarf',
         correct: false,
         explanation:
-          'Sum heildarhvörf gerast í einu skrefi, og þá er heildarhvarfið líka grunnhvarf.',
+          'Sum heildarhvörf gerast í einu skrefi og þá er heildarhvarfið líka grunnhvarf.',
       },
       {
         id: 'd',
@@ -342,6 +342,6 @@ export const challenges: MechanismChallenge[] = [
     ],
     hint: 'Hvaða stig hefur hraðalögmál einsameindahvarfs?',
     conceptExplanation:
-      'Þegar hraðalögmál sem spáð er út frá fyrirhuguðu grunnhvarfi passar við mælt hraðalögmál, er grunnhvarfið sennilegur hvarfgangur. Bókin tekur niðurbrot sýklóbútans sem dæmi (kafli 12, Hvarfgangar).',
+      'Þegar hraðalögmál sem spáð er út frá hugsanlegu grunnhvarfi passar við mælt hraðalögmál, er grunnhvarfið sennilegur hvarfgangur. Bókin tekur niðurbrot sýklóbútans sem dæmi (kafli 12, Hvarfgangar).',
   },
 ];

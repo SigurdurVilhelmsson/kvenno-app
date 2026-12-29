@@ -166,7 +166,7 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
     id: 'frostmark-sjor',
     kind: 'frostmark',
     setting:
-      "Jónastyrkur sjávar er um sá sami og í lausn af 4,2 g af NaCl í 125 g af vatni. Notaðu spáð gildi van 't Hoff-stuðulsins fyrir NaCl og gerðu ráð fyrir kjörlausn.",
+      "Jónastyrkur sjávar er um það bil sá sami og í lausn af 4,2 g af NaCl í 125 g af vatni. Notaðu spáð gildi van 't Hoff-stuðulsins fyrir NaCl og gerðu ráð fyrir kjörlausn.",
     question: 'Hvert er frostmark lausnarinnar?',
     unit: '°C',
     solvent: 'vatn',
@@ -180,7 +180,7 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
     id: 'frostmark-cacl2',
     kind: 'frostmark',
     setting:
-      '0,724 g af CaCl₂ eru leyst í 175 g af vatni. Gerðu ráð fyrir fullkominni sundrun og kjörlausn.',
+      '0,724 g af CaCl₂ eru leyst í 175 g af vatni. Gerðu ráð fyrir fullkominni klofnun og kjörlausn.',
     question: 'Hvert er frostmark lausnarinnar?',
     unit: '°C',
     solvent: 'vatn',
@@ -204,11 +204,11 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       },
       {
         text: 'NaCl',
-        slip: 'Frostmarkið lækkar því meira sem i er stærra, og i fyrir NaCl, 1,9, er ekki það stærsta hér.',
+        slip: 'Frostmarkið lækkar því meira sem i er stærra og i fyrir NaCl, 1,9, er ekki það stærsta hér.',
       },
       {
         text: 'MgCl₂',
-        slip: 'Frostmarkið lækkar því meira sem i er stærra, og i fyrir MgCl₂, 2,7, er ekki það stærsta hér.',
+        slip: 'Frostmarkið lækkar því meira sem i er stærra og i fyrir MgCl₂, 2,7, er ekki það stærsta hér.',
       },
     ],
     why: [

@@ -332,7 +332,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 className="block text-sm font-medium text-warm-700 mb-1"
                 htmlFor="ox-electrons-input"
               >
-                Hversu margar rafeindir tapar {oxidationHalf.speciesDisplay}?
+                Hversu mörgum rafeindum tapar {oxidationHalf.speciesDisplay}?
               </label>
               <input
                 id="ox-electrons-input"

@@ -89,7 +89,8 @@ export const CHALLENGES: Challenge[] = [
     id: 2,
     title: 'Jöfnu snúið við',
     tool: 'afterVerdict',
-    description: 'Þegar þú snýrð við efnahvörfum (hvarfefni ↔ myndefni), þá snýst formerkið á ΔH.',
+    description:
+      'Þegar efnajöfnu er snúið við (hvarfefni ↔ myndefni) snýst formerkið á ΔH líka við.',
     concept: 'Ef A → B hefur ΔH = −100 kJ, þá hefur B → A ΔH = +100 kJ.',
     equation: {
       id: 'eq2',
@@ -100,17 +101,17 @@ export const CHALLENGES: Challenge[] = [
       multiplier: 1,
     },
     question:
-      'Myndun vatns: H₂(g) + ½O₂(g) → H₂O(l) hefur ΔH = −286 kJ. Hvað er ΔH fyrir sundrun vatns?',
+      'Myndun vatns: H₂(g) + ½O₂(g) → H₂O(l) hefur ΔH = −286 kJ. Hvert er ΔH fyrir niðurbrot vatns?',
     options: [
       {
         text: '+286 kJ',
         correct: true,
-        explanation: 'Þegar þú snýrð við hvörfum, snýrðu einnig formerkinu. −286 → +286',
+        explanation: 'Þegar hvarfi er snúið við snýst formerkið líka við: −286 verður +286.',
       },
       {
         text: '−286 kJ',
         correct: false,
-        explanation: 'Þetta er ΔH fyrir myndun vatns. Sundrun er öfugt hvarf.',
+        explanation: 'Þetta er ΔH fyrir myndun vatns. Niðurbrot er öfugt hvarf.',
       },
       {
         text: '−572 kJ',
@@ -120,14 +121,14 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '+572 kJ',
         correct: false,
-        explanation: 'Þú ert bæði að margfalda og snúa við, en við erum bara að snúa.',
+        explanation: 'Hér er bæði margfaldað með 2 og snúið við, en hvarfinu er aðeins snúið við.',
       },
     ],
     hints: {
-      topic: 'Þetta snýst um að snúa við efnahvörfum og áhrif á ΔH.',
-      strategy: 'Þegar hvörf ganga öfugt, þá gengur orkan einnig öfugt.',
-      method: 'Snúðu formerkinu á ΔH. Ef ΔH = −X, þá er öfugt hvarf ΔH = +X.',
-      solution: 'Myndun vatns: ΔH = −286 kJ. Sundrun er öfug, svo ΔH = +286 kJ.',
+      topic: 'Þetta snýst um hvað verður um ΔH þegar efnahvarfi er snúið við.',
+      strategy: 'Þegar hvarf gengur í öfuga átt fer orkan líka í öfuga átt.',
+      method: 'Snúðu formerkinu á ΔH við. Ef ΔH = −X er ΔH = +X fyrir öfuga hvarfið.',
+      solution: 'Myndun vatns: ΔH = −286 kJ. Niðurbrotið er öfugt hvarf, svo að ΔH = +286 kJ.',
     },
   },
   {
@@ -145,7 +146,7 @@ export const CHALLENGES: Challenge[] = [
       multiplier: 1,
     },
     question:
-      'Brennsla kolefnis: C(s) + O₂(g) → CO₂(g) hefur ΔH = −394 kJ. Hvað er ΔH ef við brennum 3 mól af kolefni?',
+      'Bruni kolefnis: C(s) + O₂(g) → CO₂(g) hefur ΔH = −394 kJ. Hvert er ΔH ef við brennum 3 mól af kolefni?',
     options: [
       {
         text: '−1182 kJ',
@@ -169,8 +170,8 @@ export const CHALLENGES: Challenge[] = [
       },
     ],
     hints: {
-      topic: 'Þetta snýst um að margfalda efnahvörf og áhrif á ΔH.',
-      strategy: 'Meira efnismagn = meiri orka. Margfaldaðu ΔH með sama stuðli.',
+      topic: 'Þetta snýst um hvað verður um ΔH þegar efnajafna er margfölduð.',
+      strategy: 'Meira efnismagn gefur meiri orku. Margfaldaðu ΔH með sama stuðli.',
       method: 'Ef jafna hefur ΔH = X, þá hefur n× jafnan ΔH = n×X. Formerkið helst.',
       solution: '3 mól af C: ΔH = 3 × (−394) = −1182 kJ. Formerkið er enn neikvætt.',
     },
@@ -191,7 +192,7 @@ export const CHALLENGES: Challenge[] = [
       multiplier: 1,
     },
     question:
-      'Myndun ammóníaks: N₂ + 3H₂ → 2NH₃ hefur ΔH = −92 kJ. Hvað er ΔH ef 4 mól af NH₃ sundrast?',
+      'Myndun ammóníaks: N₂ + 3H₂ → 2NH₃ hefur ΔH = −92 kJ. Hvert er ΔH ef 4 mól af NH₃ brotna niður?',
     options: [
       {
         text: '+184 kJ',
@@ -201,7 +202,8 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '−184 kJ',
         correct: false,
-        explanation: 'Þú margfaldaðir rétt, en gleymdir að snúa formerkinu (sundrun vs myndun).',
+        explanation:
+          'Þú margfaldaðir rétt, en gleymdir að snúa formerkinu við (niðurbrot, ekki myndun).',
       },
       {
         text: '+92 kJ',
@@ -211,13 +213,14 @@ export const CHALLENGES: Challenge[] = [
       {
         text: '−92 kJ',
         correct: false,
-        explanation: 'Þetta er ΔH fyrir myndun 2 móla af NH₃, ekki sundrun 4 móla.',
+        explanation: 'Þetta er ΔH fyrir myndun 2 móla af NH₃, ekki niðurbrot 4 móla.',
       },
     ],
     hints: {
-      topic: 'Þetta snýst um að sameina snúa við og margfalda.',
-      strategy: 'Hugsaðu um báðar aðgerðirnar: sundrun (snúa) og magn (margfalda).',
-      method: 'Sundrun er öfug við myndun, svo snúðu formerki. 4 mól NH₃ = 2× jafnan.',
+      topic: 'Hér þarf bæði að snúa jöfnunni við og margfalda hana.',
+      strategy: 'Hugsaðu um báðar aðgerðirnar: niðurbrot (snúa við) og magn (margfalda).',
+      method:
+        'Niðurbrot er öfugt við myndun, svo snúðu formerkinu við. 4 mól af NH₃ eru tvöföld jafnan.',
       solution: 'Snúa við: +92 kJ. Margfalda með 2: +184 kJ.',
     },
   },
@@ -239,7 +242,7 @@ export const CHALLENGES: Challenge[] = [
     // The panel's CO₂ example labels its first step C + ½O₂ → CO with this ΔH.
     answeredByPathExample: 'carbon-dioxide',
     question:
-      'Gefið: (1) C + O₂ → CO₂, ΔH = −394 kJ og (2) CO + ½O₂ → CO₂, ΔH = −283 kJ. Hvað er ΔH fyrir C + ½O₂ → CO?',
+      'Gefið: (1) C + O₂ → CO₂, ΔH = −394 kJ og (2) CO + ½O₂ → CO₂, ΔH = −283 kJ. Hvert er ΔH fyrir C + ½O₂ → CO?',
     options: [
       {
         text: '−111 kJ',
@@ -265,9 +268,9 @@ export const CHALLENGES: Challenge[] = [
     ],
     hints: {
       topic: 'Þetta snýst um að nota lögmál Hess til að finna ΔH.',
-      strategy: 'Þú þarft að stilla jöfnur þannig að CO sé myndefni og annað styttist út.',
+      strategy: 'Raðaðu jöfnunum þannig að CO verði myndefni og annað styttist út.',
       method: 'Nota jöfnu (1) eins og hún er. Snúa við jöfnu (2) svo CO verði myndefni.',
-      solution: 'Jafna (1): −394 kJ. Öfug jafna (2): +283 kJ. Heildar: −394 + 283 = −111 kJ.',
+      solution: 'Jafna (1): −394 kJ. Jafna (2) öfug: +283 kJ. Samtals: −394 + 283 = −111 kJ.',
     },
   },
   {

@@ -177,7 +177,7 @@ export const GUIDELINES: { number: 1 | 2 | 3 | 4; text: string }[] = [
   },
   {
     number: 4,
-    text: 'Þegar hleðslurnar eru jafn stórar er sú formúla æskilegri þar sem neikvæða formlega hleðslan er á rafneikvæðara atóminu, því sem dregur rafeindir fastar að sér. O er rafneikvæðara en N, og N er rafneikvæðara en C og S.',
+    text: 'Þegar hleðslurnar eru jafnstórar er sú formúla æskilegri þar sem neikvæða formlega hleðslan er á rafneikvæðara atóminu, því sem dregur rafeindir fastar að sér. O er rafneikvæðara en N og N er rafneikvæðara en C og S.',
   },
 ];
 
@@ -185,14 +185,14 @@ export const GUIDELINES: { number: 1 | 2 | 3 | 4; text: string }[] = [
 const LOSES: Record<Guideline, string> = {
   1: 'ekki eru allar formlegar hleðslur núll (leiðbeining 1)',
   2: 'formlegu hleðslurnar eru stærri (leiðbeining 2)',
-  4: 'hleðslurnar eru jafn stórar, en neikvæða hleðslan er ekki á rafneikvæðasta atóminu (leiðbeining 4)',
+  4: 'hleðslurnar eru jafnstórar, en neikvæða hleðslan er ekki á rafneikvæðasta atóminu (leiðbeining 4)',
 };
 
 /** What a first wrong try is told: the chosen formula's own charges, and how it falls short. */
 const FALLS_SHORT: Record<Guideline, string> = {
   1: 'Önnur formúla hefur minni formlegar hleðslur.',
   2: 'Önnur formúla hefur minni formlegar hleðslur.',
-  4: 'Önnur formúla hefur jafn stórar hleðslur, en neikvæðu hleðsluna á öðru atómi.',
+  4: 'Önnur formúla hefur jafnstórar hleðslur, en neikvæðu hleðsluna á öðru atómi.',
 };
 
 /** The reason under a first wrong verdict. It names no other candidate. */

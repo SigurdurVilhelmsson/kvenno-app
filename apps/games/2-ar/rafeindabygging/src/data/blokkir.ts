@@ -5,7 +5,7 @@ export const BLOKKIR_TITLE = 'Blokkir lotukerfisins';
 
 export const WALK = {
   heading: 'Hvert fer næsta rafeind?',
-  body: 'Hver reitur er einni rafeind meira en sá á undan. Finndu svæðin fjögur þar sem s, p, d og f fyllast, og fyrsta og síðasta reit hvers þeirra.',
+  body: 'Í hverjum reit bætist ein rafeind við. Finndu svæðin fjögur þar sem s, p, d og f fyllast og svo fyrsta og síðasta reit hvers þeirra.',
   /** Under the table. */
   fRows: 'Raðirnar neðst eiga heima á milli flokka 2 og 3.',
   /** On the key while a block is found and its width is not. */
@@ -20,7 +20,7 @@ export const EXAMPLE_Z = 76;
 
 export const RULE = {
   heading: 'Rafeindaskipan lesin úr lotukerfinu',
-  lead: 'Byrjaðu á eðalgasinu á undan frumefninu og teldu reitina þaðan. Hver reitur er ein rafeind, og blokkin segir í hvaða undirhvolf hún fer.',
+  lead: 'Byrjaðu á eðalgasinu á undan frumefninu og teldu reitina þaðan. Hver reitur er ein rafeind og blokkin segir í hvaða undirhvolf hún fer.',
   numbers:
     'Í s- og p-blokk er talan fyrir framan undirhvolfið sú sama og númer lotunnar. Í d-blokk er hún einum lægri og í f-blokk tveimur lægri.',
   lanthanum:
@@ -32,7 +32,7 @@ export const EXCEPTION_Z = 47;
 export const EXCEPTION = {
   heading: 'Frumefni sem fylgja ekki reglunni',
   text: 'Nokkur frumefni fylgja ekki reglunni. Silfur er beint undir kopar í lotukerfinu og er eins og hann: ein rafeind er í d í stað s, svo að d er fullt.',
-  others: 'Undantekningarnar eru fleiri, og engin einföld regla segir fyrir um þær allar.',
+  others: 'Undantekningarnar eru fleiri og engin einföld regla segir fyrir um þær allar.',
 };
 
 export type BlokkirItem =
@@ -60,7 +60,7 @@ export const BLOKKIR_ITEMS: readonly BlokkirItem[] = [
     kind: 'pattern',
     pattern: { s: 2, p: 4 },
     text: 'ns² np⁴',
-    note: 'Frumefni í sama flokki hafa sama mynstur gildisrafeinda, og þess vegna hvarfast þau svipað.',
+    note: 'Frumefni í sama flokki hafa sama mynstur gildisrafeinda og þess vegna hvarfast þau svipað.',
   },
   {
     kind: 'pattern',

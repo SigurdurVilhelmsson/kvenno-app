@@ -169,7 +169,7 @@ export function BondEnergies({ revealed }: { revealed: boolean }) {
       label={
         revealed
           ? `Tengjaorka: ${bonds.map((b) => `${b.sign} ${b.energy} kJ/mól`).join(', ')}. Tvöföld tengjaorka eintengisins er ${TWICE_SINGLE} kJ/mól.`
-          : `Tvö kolefnisatóm togað hvort frá öðru. Tengjaorka ${single.sign} er ${single.energy} kJ/mól. Tengjaorka ${double.sign} er það sem spurt er um.`
+          : `Tvö kolefnisatóm toguð hvort frá öðru. Tengjaorka ${single.sign} er ${single.energy} kJ/mól. Tengjaorka ${double.sign} er það sem spurt er um.`
       }
       notes={[
         { x: 83, y: 10, text: 'Tengið rofið' },

@@ -327,7 +327,7 @@ export function Level1(props: LevelProps) {
             <li>
               Í keðju með fjórum kolefnum eða fleiri getur tvítengi eða þrítengi verið á fleiri en
               einum stað. Þá kemur <strong>staðsetningartala</strong> á undan viðskeytinu og segir á
-              hvaða kolefni það byrjar.
+              hvaða kolefni tengið byrjar.
             </li>
           </ul>
         </div>

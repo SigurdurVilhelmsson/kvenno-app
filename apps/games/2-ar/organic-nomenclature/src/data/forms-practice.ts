@@ -144,7 +144,7 @@ export function describe(shape: Shape): string {
 }
 
 export const WHICH_QUESTION = 'Hver þessara efna eiga sér bæði cis- og trans-hverfu?';
-export const WHICH_NOTE = 'Merktu við öll sem við á.';
+export const WHICH_NOTE = 'Merktu við öll sem eiga við.';
 export const drawingQuestion = (item: DrawingItem) =>
   `Hvaða teikning sýnir ${nameOf(item.shapes[0])}?`;
 export const LETTER_QUESTION = 'Er þetta Z eða E?';

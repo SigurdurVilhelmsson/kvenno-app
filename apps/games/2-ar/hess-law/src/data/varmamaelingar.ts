@@ -35,11 +35,11 @@ function pan(): HeatProblem {
     answerText: fig3(q / 1000),
     steps: [
       `ΔT = 250 °C − 25 °C = ${dT} °C`,
-      `q = m·c·ΔT = ${m} × ${d(c, 3)} × ${dT} = ${d(Math.round(q))} J`,
+      `q = c × m × ΔT = ${d(c, 3)} × ${m} × ${dT} = ${d(Math.round(q))} J`,
       `${d(Math.round(q))} J = ${fig3(q / 1000)} kJ`,
     ],
     slips: [{ value: q, text: 'Svarið þitt er í júlum. Deildu með 1000 til að fá kJ.' }],
-    source: `${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að mæla hita`,
+    source: `${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að mæla varma`,
   };
 }
 
@@ -60,8 +60,8 @@ function unknownMetal(): HeatProblem {
     answerText: fig3(c),
     steps: [
       `ΔT = 39,1 °C − 24,5 °C = ${d(dT, 1)} °C, og q = 1,43 kJ = ${qJ} J`,
-      `c = q / (m·ΔT) = ${qJ} / (${m} × ${d(dT, 1)}) = ${fig3(c)} J/(g·°C)`,
-      `Næst í töflunni er járn, ${d(SPECIFIC_HEAT.jarn, 3)} J/(g·°C).`,
+      `c = q / (m × ΔT) =  ${qJ} / (${m} × ${d(dT, 1)}) = ${fig3(c)} J/(g·°C)`,
+      `Í töflu kennslubókarinnar yfir eðlisvarma er járn næst þessu gildi, ${d(SPECIFIC_HEAT.jarn, 3)} J/(g·°C).`,
     ],
     slips: [{ value: 1.43 / (m * dT), text: 'q var í kJ. Breyttu því í J áður en þú deilir.' }],
     source: `${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að ákvarða aðrar stærðir`,
@@ -78,7 +78,7 @@ function rebar(): HeatProblem {
   return {
     id: 'steypustyrktarjarn',
     topic: 'varmamaelir',
-    name: 'Heit járnstöng í vatni',
+    name: 'Heit stálstöng í vatni',
     setting:
       'Stálstöng (eðlisvarmi eins og járns) er sett í vatn. Allur varminn fer á milli hennar og vatnsins.',
     given: [
@@ -127,7 +127,7 @@ function copper(): HeatProblem {
     answer: tf,
     answerText: fig3(tf),
     steps: [
-      'Varminn sem koparinn gefur frá sér er jafn varmanum sem vatnið tekur til sín, og bæði enda við sama hitastig T.',
+      'Varminn sem koparinn gefur frá sér er jafn varmanum sem vatnið tekur til sín og bæði enda við sama hitastig T.',
       `${d(capCu, 1)} × (314 − T) = ${d(capW, 1)} × (T − 22,6)`,
       `T = (${d(capCu, 1)} × 314 + ${d(capW, 1)} × 22,6) / (${d(capCu, 1)} + ${d(capW, 1)}) = ${fig3(tf)} °C`,
     ],
@@ -151,7 +151,7 @@ function neutralisation(): HeatProblem {
     topic: 'varmamaelir',
     name: 'Sýra og basi í kaffibollavarmamæli',
     setting:
-      '50,0 mL af 1,00 M HCl og 50,0 mL af 1,00 M NaOH, bæði við 22,0 °C, eru blönduð í kaffibollavarmamæli.',
+      '50,0 mL af 1,00 M HCl og 50,0 mL af 1,00 M NaOH, hvort tveggja við 22,0 °C, er blandað saman í kaffibollavarmamæli.',
     given: ['hámarkshitastig 28,9 °C', 'lausnin eins og vatn: 1,0 g/mL og c = 4,184 J/(g·°C)'],
     question: 'Hvert er q(hvarf), í kJ, með formerki?',
     unit: 'kJ',
@@ -191,7 +191,7 @@ function kcl(): HeatProblem {
       `q(hvarf) = −q(lausn) = ${fig3(q, true)} kJ. Jákvætt: upplausnin er innvermin og tekur varma úr vatninu.`,
     ],
     slips: [{ value: -q, text: SIGN_SLIP_REL }],
-    source: `${SRC_5_2}, „Kannaðu þekkingu þína“ eftir dæmið Hitastreymi í skyndikælipoka`,
+    source: `${SRC_5_2}, „Prófaðu þekkingu þína“ eftir dæmið Varmaflæði í skyndikælipoka`,
   };
 }
 

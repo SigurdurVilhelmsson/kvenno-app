@@ -73,7 +73,7 @@ export function formationSlip(item: FormationItem, value: number): string | null
 export function formationMethod(item: FormationItem): string {
   return item.type === 'reverse'
     ? 'Settu þekktu gildin inn í ΔH° = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og leystu jöfnuna fyrir óþekkta gildið.'
-    : 'Reiknaðu summu myndefnanna og summu hvarfefnanna hvora fyrir sig, hvert ΔH°f sinnum stuðul sinn, og dragðu þá seinni frá þeirri fyrri.';
+    : 'Reiknaðu summu myndefnanna og summu hvarfefnanna hvora fyrir sig, hvert ΔH°f sinnum stuðul sinn og dragðu þá seinni frá þeirri fyrri.';
 }
 
 /**
@@ -82,10 +82,10 @@ export function formationMethod(item: FormationItem): string {
  */
 export function heatMethod(topic: HeatTopic): string {
   if (topic === 'mcdt') {
-    return 'Notaðu q = m · c · ΔT með ΔT = T(lok) − T(upphaf), og gættu að einingunum.';
+    return 'Notaðu q = c × m × ΔT með ΔT = T(lok) − T(upphaf) og gættu að einingunum.';
   }
   if (topic === 'varmamaelir') {
-    return 'Varminn sem eitt gefur frá sér tekur annað til sín: q(hvarf) = −q(lausn), og q = m · c · ΔT fyrir það sem hitnar eða kólnar.';
+    return 'Varminn sem eitt gefur frá sér tekur annað til sín: q(hvarf) = −q(lausn) og q = c × m × ΔT fyrir það sem hitnar eða kólnar.';
   }
   return 'Teldu tengin sem rofna og tengin sem myndast: ΔH ≈ Σ D(rofin tengi) − Σ D(mynduð tengi).';
 }

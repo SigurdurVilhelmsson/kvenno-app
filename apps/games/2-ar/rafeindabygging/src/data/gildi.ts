@@ -176,7 +176,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       },
       {
         value: '[Ne] 3s²',
-        slip: 'Rafeindirnar fara í næsta lausa svigrúm, og 2p-undirhvolfið var ekki fullt.',
+        slip: 'Rafeindirnar fara í næsta lausa svigrúm og 2p-undirhvolfið var ekki fullt.',
       },
     ],
   },
@@ -191,7 +191,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       { value: '[Ne]' },
       {
         value: '[Ne] 3s²',
-        slip: 'Þetta er Al⁺: aðeins 3p-rafeindin er farin. Al³⁺ missir líka bæði 3s.',
+        slip: 'Þetta er Al⁺: aðeins 3p-rafeindin er farin. Al³⁺ missir líka báðar 3s-rafeindirnar.',
       },
       { value: '[Ne] 3s¹', slip: 'Þetta er Al²⁺. Al³⁺ missir þrjár rafeindir, allar úr n = 3.' },
       {
@@ -253,7 +253,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       },
       {
         value: '[Ar] 4s¹ 3d⁸',
-        slip: 'Hliðarmálmur missir 4s-rafeindina fyrst, og svo eina úr 3d.',
+        slip: 'Hliðarmálmur missir 4s-rafeindina fyrst og svo eina úr 3d.',
       },
     ],
   },

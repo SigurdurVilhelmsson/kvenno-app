@@ -19,7 +19,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { LewisStructure } from './LewisStructure';
 import {
   BESTA_EXAMPLE,
   BESTA_ITEMS,
@@ -34,6 +33,7 @@ import {
   type Candidate,
 } from '../data/besta';
 import { withCharges } from '../utils/formalCharge';
+import { LewisStructure } from './LewisStructure';
 
 interface Props {
   /** Called once, when the result opens. A right second try counts. */
@@ -111,7 +111,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
     <div className="space-y-5 rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
       <div>
         <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:text-lg">
-          Dæmi á undan: þrjár formúlur fyrir koldíoxíð
+          Sýnidæmi: þrjár formúlur fyrir koldíoxíð
         </h2>
         <p className="mt-1 text-sm text-warm-600">
           Koldíoxíð kemur ekki fyrir í spurningunum á eftir.
@@ -130,7 +130,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">2. Koldíoxíð, CO₂</h3>
         <p className="text-sm text-warm-700">
-          Hér eru þrjár formúlur með þessum þremur atómum, og í þeim öllum hefur hvert atóm áttund:
+          Hér eru þrjár formúlur með þessum þremur atómum og í þeim öllum hefur hvert atóm áttund:
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           {BESTA_EXAMPLE.candidates.map((c) => (
@@ -369,7 +369,7 @@ export function BestaScreen({ onComplete, onBack }: Props) {
             </span>
           </div>
           <p ref={promptRef} className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-            Hér eru þrjár Lewis-formúlur, og í þeim öllum hefur hvert atóm áttund. Reiknaðu formlegu
+            Hér eru þrjár Lewis-formúlur og í þeim öllum hefur hvert atóm áttund. Reiknaðu formlegu
             hleðslurnar. <strong className="text-warm-800">{question}</strong>
           </p>
 

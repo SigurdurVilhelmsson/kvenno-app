@@ -62,7 +62,7 @@ describe('Part 1 misconception note', () => {
     const container = practiceAt('H₂O');
     const { first, last } = wrongTwice(container, ['dipole', 'hydrogen']);
 
-    expect(first).toContain('Það sem þú valdir er rétt, en það vantar í svarið.');
+    expect(first).toContain('Það sem þú valdir er rétt, en eitthvað vantar í svarið.');
     expect(first).not.toContain(LONDON_ALWAYS);
     expect(last).toContain(LONDON_ALWAYS);
   });

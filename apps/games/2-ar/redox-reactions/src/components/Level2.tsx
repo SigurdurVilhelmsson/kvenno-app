@@ -172,7 +172,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             <h2 className="text-xl font-bold text-warm-800">Hvað eru hálfhvörf?</h2>
             <p className="text-warm-700">
               Redox-hvarf er alltaf tvö hálfhvörf sem gerast samtímis. Eitt efni tapar rafeindum og
-              oxast. Annað efni öðlast sömu rafeindir og afoxast. Rafeind er táknuð e⁻.
+              oxast. Annað efni öðlast sömu rafeindir og afoxast. Rafeind er táknuð með e⁻.
             </p>
 
             <h3 className="font-bold text-warm-800">Dæmi: Zn + Cu²⁺ → Zn²⁺ + Cu</h3>
@@ -200,7 +200,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               </p>
             </InfoBox>
             <InfoBox kind="remember">
-              Efnið sem oxast er afoxarinn, og efnið sem afoxast er oxarinn.
+              Efnið sem oxast er afoxarinn og efnið sem afoxast er oxarinn.
             </InfoBox>
           </div>
           <div className="flex">

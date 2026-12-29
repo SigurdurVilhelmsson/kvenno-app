@@ -181,7 +181,7 @@ const A_OR_B = [
 ];
 
 const DRAWING_RULE =
-  'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, og vetnisatómin eru ekki teiknuð.';
+  'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni og vetnisatómin eru ekki teiknuð.';
 
 /** The same for a drawing with oxygen in it, where a letter stands and an OH shows its H. */
 const DRAWING_RULE_OXYGEN =
@@ -275,7 +275,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       setup: (
         <>
           <p className="mb-3 text-sm text-warm-700">
-            {DRAWING_RULE} Hér mynda {R_RING} kolefni hring, og við hringinn er tengd keðja með{' '}
+            {DRAWING_RULE} Hér mynda {R_RING} kolefni hring og við hringinn er tengd keðja með{' '}
             {R_SIDE} kolefnum.
           </p>
           <LineView
@@ -427,7 +427,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       explanation: (
         <>
           OH-hópurinn er virknihópur (í heftinu: virki hópurinn). Virknihópurinn sem nafnið endar á
-          er hér kallaður aðalhópur, og hann ræður númeringunni: keðjan er númeruð frá þeim enda sem
+          er hér kallaður aðalhópur og hann ræður númeringunni: keðjan er númeruð frá þeim enda sem
           gefur honum lægri tölu, líka þegar hliðarhópurinn fær þá hærri tölu. Nafn alkóhóls endar á
           -{A_ENDING} og talan framan við -{A_ENDING} segir á hvaða kolefni OH-hópurinn er.
           Sameindin heitir því <Name>{ALCOHOLS_RIGHT_NAME}</Name>. Tvítengt súrefni, C=O, er annar
@@ -461,7 +461,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
           </p>
           <LineView
             mol={ACIDS_PRACTICE.predict}
-            label={`Beinagrindarmynd: keðja með ${withCarbons(E_NEAR)}. Við endakolefni hennar er tvítengt súrefni, og annað súrefni tengir það kolefni við hóp með ${withCarbons(E_FAR)}.`}
+            label={`Beinagrindarmynd: keðja með ${withCarbons(E_NEAR)}. Við endakolefni hennar er tvítengt súrefni og annað súrefni tengir það kolefni við hóp með ${withCarbons(E_FAR)}.`}
           />
         </>
       ),
@@ -475,7 +475,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       explanation: (
         <>
           Karboxýlsýra endar á COOH: kolefni með tvítengt súrefni og OH-hóp. Kolefnið í COOH telst
-          með í keðjunni og er númer 1, og nafnið endar á -{FAMILY_SUFFIX.acid}: {E_ACID}. Hópurinn
+          með í keðjunni og er númer 1 og nafnið endar á -{FAMILY_SUFFIX.acid}: {E_ACID}. Hópurinn
           sem nafnið endar á er hér kallaður aðalhópur. Í ester er kolefni komið í stað vetnisins í
           OH-hópnum. Nafn esters er í tveimur hlutum. Seinni hlutinn er keðjan sem C=O er í: nafn
           sýrunnar, {E_ACID}, verður {E_ACID_PART}. Fremst stendur hópurinn hinum megin við
@@ -525,7 +525,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       explanation: (
         <>
           Halógen er hliðarhópur eins og metýl og hefur engan forgang í númeringunni. Keðjan er
-          númeruð frá þeim enda sem fyrsti hliðarhópurinn er nær, og hér er það metýl á kolefni 2.
+          númeruð frá þeim enda sem fyrsti hliðarhópurinn er nær og hér er það metýl á kolefni 2.
           Halógenið heitir sínu nafni, án endingar, og fer í stafrófsröðina með hinum: klór á undan
           metýl. Sameindin heitir því <Name>{HALOGENS_RIGHT_NAME}</Name>.
         </>

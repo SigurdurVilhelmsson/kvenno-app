@@ -241,7 +241,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
             <h2 className="text-xl font-bold text-warm-800">Eðalgasstytting</h2>
             <p className="text-warm-700">
               Rafeindaskipan þungra frumefna er löng, svo hún er oft stytt. Tákn eðalgassins á undan
-              frumefninu í lotukerfinu er sett í hornklofa, og það stendur fyrir allar rafeindir
+              frumefninu í lotukerfinu er sett í hornklofa og það stendur fyrir allar rafeindir
               eðalgassins. Á eftir koma aðeins rafeindirnar sem bætast við.
             </p>
 

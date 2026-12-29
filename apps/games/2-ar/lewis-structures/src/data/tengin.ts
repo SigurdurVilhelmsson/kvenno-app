@@ -89,7 +89,7 @@ export const TENGIN_STEPS: TenginStep[] = [
   {
     id: 'lengd',
     setup:
-      'Tvö kolefnisatóm geta deilt einu, tveimur eða þremur rafeindapörum: eintengi, tvítengi eða þrítengi. Tengilengd er fjarlægðin milli kjarna atómanna tveggja. Hún er mæld í angström: 1 Å er 10⁻¹⁰ m.',
+      'Tvö kolefnisatóm geta deilt einu, tveimur eða þremur rafeindapörum: eintengi, tvítengi eða þrítengi. Tengilengd er fjarlægðin milli kjarna atómanna tveggja. Hún er mæld í angströmum: 1 Å er 10⁻¹⁰ m.',
     question: 'Hvert tengjanna er styst?',
     options: [
       { id: PAIR_ID[1], label: 'Eintengið, C–C' },
@@ -130,4 +130,4 @@ export const TENGIN_STEPS: TenginStep[] = [
 ];
 
 export const TENGIN_SUMMARY =
-  'Tengi með fleiri rafeindapörum eru styttri og sterkari, og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.';
+  'Tengi með fleiri rafeindapörum eru styttri og sterkari og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.';

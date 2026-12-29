@@ -99,7 +99,7 @@ const STATIONS: Record<RunId, Station> = {
       { label: 'Vigta saltsýruna', gives: 'added' },
       { label: 'Mæla hitastig lausnarinnar', gives: 'start' },
     ],
-    task: 'Hvarf 2, NaOH-lausn og saltsýra: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar saltsýran er komin út í.',
+    task: 'Hvarf 2, NaOH-lausn og saltsýra: vigtaðu og mældu og reiknaðu svo massa lausnarinnar þegar saltsýran er komin út í.',
     note: `Hvarf 1, upplausn NaOH, var mælt í Varmatilrauninni. Lausnin úr því hefur kólnað niður í stofuhita og út í hana fara ${acid}. Vogin er núllstillt með tómu mæliglasinu.`,
     liquidCaption: 'Bikarglas með NaOH-lausn',
     addedCaption: 'Saltsýra',
@@ -116,8 +116,8 @@ const STATIONS: Record<RunId, Station> = {
       { label: 'Vigta NaOH', gives: 'added' },
       { label: 'Mæla hitastig sýrunnar', gives: 'start' },
     ],
-    task: 'Hvarf 3, fast NaOH og saltsýra: vigtaðu og mældu, og reiknaðu svo massa lausnarinnar þegar NaOH er komið út í.',
-    note: `Nú fer fast NaOH beint út í sýruna. Í bikarglasið fara fyrst 100 mL af vatni og ${acid}, og svo jafnmikið NaOH og í hvarfi 1.`,
+    task: 'Hvarf 3, fast NaOH og saltsýra: vigtaðu og mældu og reiknaðu svo massa lausnarinnar þegar NaOH er komið út í.',
+    note: `Nú fer fast NaOH beint út í sýruna. Í bikarglasið fara fyrst 100 mL af vatni og ${acid} og svo jafnmikið NaOH og í hvarfi 1.`,
     liquidCaption: 'Bikarglas með þynntri sýru',
     addedCaption: 'NaOH',
     addedOnPan: 'powder',
@@ -660,7 +660,7 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
             apparatusLabel="Gögn og formúlur"
             task={prompt(
               `Hvarf ${reaction.number}: reiknaðu q(heild) og ΔH hvarfsins á hvert mól. Mundu formerkið.`,
-              'q(heild) er varminn sem lausnin og bikarglasið taka til sín, og hann kom frá hvarfinu. ΔH er reiknað á hvert mól af því hvarfefni sem klárast.'
+              'q(heild) er varminn sem lausnin og bikarglasið taka til sín og hann kom frá hvarfinu. ΔH er reiknað á hvert mól af því hvarfefni sem klárast.'
             )}
             apparatus={
               <Given

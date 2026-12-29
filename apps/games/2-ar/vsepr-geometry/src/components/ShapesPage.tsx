@@ -88,9 +88,9 @@ export function ShapesPage({ title, onBack, onStart }: ShapesPageProps) {
         <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:text-xl">Hvað er VSEPR?</h2>
         <div className="space-y-3 text-warm-700 phone:text-sm">
           <p>
-            VSEPR er kenningin um fráhrindingu gildisrafeindapara. Skammstöfunin kemur úr ensku:
-            Valence Shell Electron Pair Repulsion. Rafeindapörin umhverfis miðatómið hrinda hvert
-            öðru frá sér og verða eins langt hvert frá öðru og hægt er. Það ræður lögun
+            VSEPR er kenningin um fráhrindingu rafeindapara í gildishvolfi. Skammstöfunin kemur úr
+            ensku: Valence Shell Electron Pair Repulsion. Rafeindapörin umhverfis miðatómið hrinda
+            hvert öðru frá sér og verða eins langt hvert frá öðru og hægt er. Það ræður lögun
             sameindarinnar.
           </p>
           <p>

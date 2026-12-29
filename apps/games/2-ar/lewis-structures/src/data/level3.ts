@@ -246,7 +246,7 @@ export const challenges: Level3Challenge[] = [
         explanation: 'Kolefni hefur aðeins 6 rafeindir og nær ekki áttund.',
       },
     ],
-    question: 'Hver er æskilegasta formúlan fyrir CO?',
+    question: 'Hvor formúlan er æskilegri fyrir CO?',
     correctAnswer: 'triple',
     options: [
       {
@@ -259,10 +259,10 @@ export const challenges: Level3Challenge[] = [
         text: 'C=O með tvítengi',
         correct: false,
         explanation:
-          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í staka parinu, og nær ekki áttund.',
+          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í staka parinu og nær ekki áttund.',
       },
     ],
-    hint: 'Áttundin gengur fyrir: formlegu hleðslurnar skera úr þegar hvert atóm hefur áttund.',
+    hint: 'Áttundin gengur fyrir: formlegu hleðslurnar skera aðeins úr þegar hvert atóm hefur áttund.',
     explanation:
       'Með þrítengi hafa bæði atómin áttund. Það vegur þyngra en hitt, að formlegu hleðslurnar eru þá −1 á C og +1 á O. Með tvítengi hefur C aðeins 6 rafeindir í kringum sig.',
   },
@@ -324,7 +324,7 @@ export const challenges: Level3Challenge[] = [
     hint: 'Tvítengið getur verið við hvort O-atómið sem er.',
     hintSettles: 'answer',
     explanation:
-      'NO₂⁻ hefur tvær vokmyndir, með tvítengið við sitt hvort súrefnisatómið. Raunverulega jónin er vokblendingur beggja.',
+      'NO₂⁻ hefur tvær vokmyndir og er tvítengið við sitt súrefnisatómið í hvorri. Raunverulega jónin er vokblendingur beggja.',
   },
   {
     id: 6,
@@ -400,22 +400,22 @@ export const challenges: Level3Challenge[] = [
     hint: 'Tvítengið getur verið við hvaða O-atóm sem er.',
     hintSettles: 'answer',
     explanation:
-      'CO₃²⁻ hefur þrjár vokmyndir, með tvítengið við sitt hvert súrefnisatómið. Í raunverulegu jóninni eru öll þrjú C–O tengin jafnlöng, styttri en eintengi og lengri en tvítengi.',
+      'CO₃²⁻ hefur þrjár vokmyndir og er tvítengið við sitt súrefnisatómið í hverri. Í raunverulegu jóninni eru öll þrjú C–O tengin jafnlöng, styttri en eintengi og lengri en tvítengi.',
   },
   {
     id: 7,
     title: 'Vokmyndir og raunverulega sameindin',
     type: 'resonance',
     molecule: 'O₃',
-    description: 'Ósón hefur tvær vokmyndir.',
-    question: 'Hvaða fullyrðing er rétt um ósón (O₃)?',
+    description: 'Óson hefur tvær vokmyndir.',
+    question: 'Hvaða fullyrðing er rétt um óson (O₃)?',
     correctAnswer: 'hybrid',
     options: [
       {
         id: 'flips',
-        text: 'Sameindin skiptir sífellt á milli vokmyndanna',
+        text: 'Sameindin sveiflast sífellt á milli vokmyndanna',
         correct: false,
-        explanation: 'Sameindin breytist ekki: tengin tvö í ósóni eru alltaf jafnlöng.',
+        explanation: 'Sameindin breytist ekki: tengin tvö í ósoni eru alltaf jafnlöng.',
       },
       {
         id: 'hybrid',
@@ -429,9 +429,9 @@ export const challenges: Level3Challenge[] = [
         explanation: 'Vokmyndirnar eru jafngildar, svo hvorug lýsir sameindinni ein.',
       },
     ],
-    hint: 'Engin ein Lewis-formúla nær að lýsa ósóni.',
+    hint: 'Engin ein Lewis-formúla nær að lýsa ósoni.',
     explanation:
-      'Ósón er alltaf eins, og bæði tengin eru jafnlöng. Sameindin er vokblendingur, meðaltal vokmyndanna tveggja.',
+      'Ósón er alltaf eins og bæði tengin eru jafnlöng. Sameindin er vokblendingur, meðaltal vokmyndanna tveggja.',
   },
   {
     id: 8,

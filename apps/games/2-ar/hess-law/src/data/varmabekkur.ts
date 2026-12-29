@@ -237,7 +237,7 @@ export const PREDICTIONS: Prediction[] = [
     options: DIRECTION_OPTIONS,
     outcome: 'haekkar',
     explanation:
-      'Hitastigið hækkar. Þegar NaOH leysist upp losnar varmi, og hann fer í að hita lausnina og bikarglasið.',
+      'Hitastigið hækkar. Þegar NaOH leysist upp losnar varmi og hann fer í að hita lausnina og bikarglasið.',
   },
   {
     id: 'opid-bikarglas',
@@ -262,7 +262,7 @@ export const PREDICTIONS: Prediction[] = [
     options: DIRECTION_OPTIONS,
     outcome: 'laekkar',
     explanation:
-      'Hitastigið lækkar. Þegar NH₄NO₃ leysist upp tekur upplausnin til sín varma, og hann kemur úr lausninni og bikarglasinu.',
+      'Hitastigið lækkar. Þegar NH₄NO₃ leysist upp tekur upplausnin til sín varma og hann kemur úr lausninni og bikarglasinu.',
   },
 ];
 
@@ -348,8 +348,8 @@ export function judgeTemperature(salt: Salt, entry: TemperatureEntry): Verdict {
     if (same(-change, target, 1)) {
       return wrong(
         warms(salt)
-          ? 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti, og lausnin hitnaði, svo að ΔT er jákvætt.'
-          : 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti, og lausnin kólnaði, svo að ΔT er neikvætt.'
+          ? 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti. Lausnin hitnaði, svo að ΔT er jákvætt.'
+          : 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti. Lausnin kólnaði, svo að ΔT er neikvætt.'
       );
     }
     return wrong('Lokahitinn er réttur. ΔT = lokahiti − upphafshiti.');

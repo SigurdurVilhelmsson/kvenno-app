@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react';
 import { InfoBox } from '@shared/components';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
 
-import { formatFactor } from '../utils/format';
+import { formatFactor, timesWord } from '../utils/format';
 
 interface CatalystEffectDemoProps {
   /**
@@ -455,7 +455,7 @@ export function CatalystEffectDemo({
       <p className="mt-4 rounded-lg bg-warm-100 p-3 text-center text-sm text-warm-700">
         Með hvatanum er hvarfið um{' '}
         <strong className="whitespace-nowrap text-lg text-warm-900">
-          {formatFactor(speedup)} sinnum
+          {formatFactor(speedup)} {timesWord(speedup)}
         </strong>{' '}
         hraðara við {temp} K.
         <span className="block text-xs text-warm-600" data-demo-caption>

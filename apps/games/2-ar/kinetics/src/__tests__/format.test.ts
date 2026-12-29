@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { formatFactor, formatPercent, formatSignificant } from '../utils/format';
+import { formatFactor, formatPercent, formatSignificant, timesWord } from '../utils/format';
 
 /**
  * The readouts under the catalyst demo and the Maxwell–Boltzmann curve print numbers that run
@@ -25,6 +25,18 @@ describe('the kinetics number formats', () => {
     expect(formatFactor(8.7e11)).toBe('8,7 × 10¹¹');
     expect(formatSignificant(5)).toBe('5,0');
     expect(formatSignificant(0.02)).toBe('0,020');
+  });
+
+  it('says sinni after a whole factor that ends in 1, and sinnum after every other', () => {
+    // Siggi, 2026-12-29: the catalyst screen read "um 31 sinnum hraðara".
+    expect(timesWord(31)).toBe('sinni');
+    expect(timesWord(21.2)).toBe('sinni');
+    expect(timesWord(11)).toBe('sinnum');
+    expect(timesWord(32)).toBe('sinnum');
+    expect(timesWord(2.1)).toBe('sinnum');
+    expect(timesWord(1)).toBe('sinnum');
+    expect(timesWord(973)).toBe('sinnum');
+    expect(timesWord(8.7e11)).toBe('sinnum');
   });
 
   it('matches the catalyst demo’s own arithmetic at 470 K and Ea′ = 45 kJ/mol', () => {

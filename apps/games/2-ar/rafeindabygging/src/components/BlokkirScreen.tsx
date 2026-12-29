@@ -295,10 +295,10 @@ function Exception() {
 
 const HINTS: Record<BlokkirItem['kind'], string> = {
   write:
-    'Teldu reitina frá eðalgasinu að frumefninu, blokk fyrir blokk. Talan uppi segir hve margir reitir eru í blokkinni.',
-  find: 'Frumefnið er í lotunni á eftir eðalgasinu. Undirhvolfið sem fyllist síðast segir í hvaða blokk það er, og talan uppi hve langt inn í blokkina.',
+    'Teldu reitina frá eðalgasinu að frumefninu, blokk fyrir blokk. Hávísirinn segir hve marga reiti þú taldir í blokkinni.',
+  find: 'Frumefnið er í lotunni á eftir eðalgasinu. Undirhvolfið sem fyllist síðast segir í hvaða blokk það er og hávísirinn hve langt inn í blokkina.',
   pattern:
-    'Síðasta undirhvolfið í mynstrinu segir í hvaða blokk frumefnið er, og talan uppi hve langt inn í blokkina. n getur verið hvaða lota sem er.',
+    'Síðasta undirhvolfið í mynstrinu segir í hvaða blokk frumefnið er og hávísirinn hve langt inn í blokkina. n getur verið hvaða lota sem er.',
 };
 
 /** The parts of a verdict's reason, each on a line of its own. */
@@ -497,7 +497,7 @@ function Practice({
                 'Ýttu á reit í lotukerfinu.'
               ) : (
                 <>
-                  Þú valdir{' '}
+                  Valið frumefni:{' '}
                   <strong>
                     {elementAt(picked).name} ({elementAt(picked).symbol})
                   </strong>

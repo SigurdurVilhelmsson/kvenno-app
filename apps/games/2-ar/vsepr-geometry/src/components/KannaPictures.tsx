@@ -130,7 +130,7 @@ export function WaterPicture({ revealed }: { revealed: boolean }) {
         <MoleculeDrawing
           molecule={METHANE}
           angle={{ between: [0, 1], label: degrees(TETRAHEDRAL_ANGLE) }}
-          label={`Metan: kolefni með fjögur tengi, og ${degrees(TETRAHEDRAL_ANGLE)} á milli þeirra.`}
+          label={`Metan: kolefni með fjögur tengi og ${degrees(TETRAHEDRAL_ANGLE)} á milli þeirra.`}
           className={DRAWN}
         />
       </Half>
@@ -140,7 +140,7 @@ export function WaterPicture({ revealed }: { revealed: boolean }) {
             molecule={H2O}
             sites={WATER_SITES}
             angle={{ between: [0, 1], label: degrees(WATER_ANGLE) }}
-            label={`Vatn: súrefni með tvö stök rafeindapör og tvö vetnisatóm. H–O–H hornið er ${degrees(WATER_ANGLE)}.`}
+            label={`Vatn: súrefni með tvö stök rafeindapör og tvö vetnisatóm. H–O–H-hornið er ${degrees(WATER_ANGLE)}.`}
             className={DRAWN}
           />
         ) : (

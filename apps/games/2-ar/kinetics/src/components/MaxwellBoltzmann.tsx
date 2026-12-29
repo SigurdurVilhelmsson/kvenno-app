@@ -267,7 +267,7 @@ export function MaxwellBoltzmann({
           style={responsive ? { aspectRatio: `${width}/${height}` } : undefined}
           role="img"
           aria-label={
-            `Maxwell-Boltzmann dreifing við ${temperature} K. ${percentAboveEa} % sameinda hafa orku yfir virkjunarorku.` +
+            `Maxwell-Boltzmann-dreifing við ${temperature} K. ${percentAboveEa} % sameinda hafa orku yfir virkjunarorku.` +
             (magnified
               ? ` Innfelld mynd sýnir halann yfir virkjunarorkunni með hæðina stækkaða ${tenfold}-falt.`
               : '')

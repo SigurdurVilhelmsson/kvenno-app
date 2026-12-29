@@ -294,10 +294,10 @@ export function parentHint(
         ? ` Hringurinn hefur ${size} kolefni og nafnið er byggt á honum.`
         : ` Lengsta keðjan${inIt} hefur ${size} kolefni.`;
   if (trace.kind === 'across-ether') {
-    return `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á stærri hlutanum, og hinn er hliðarhópur ásamt súrefninu.${told}`;
+    return `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á stærri hlutanum og hinn er hliðarhópur ásamt súrefninu.${told}`;
   }
   if (trace.kind === 'fewer-groups') {
-    return 'Þessi keðja er jafn löng og sú sem nafnið er byggt á, en á henni eru færri hliðarhópar. Af jafn löngum keðjum ræður sú sem hefur fleiri hliðarhópa.';
+    return 'Þessi keðja er jafnlöng og sú sem nafnið er byggt á, en á henni eru færri hliðarhópar. Af jafnlöngum keðjum ræður sú sem hefur fleiri hliðarhópa.';
   }
   if (main) {
     switch (trace.kind) {
@@ -310,13 +310,13 @@ export function parentHint(
         return `Keðjan sem þú merktir nær ekki yfir kolefnið sem aðalhópurinn er á. Nafnið er byggt á lengstu keðjunni sem aðalhópurinn er á.${own}${told}`;
       }
       case 'across-oxygen':
-        return `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í, og hinn hlutinn er nefndur sér, fremst í nafninu.${told}`;
+        return `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í og hinn hlutinn er nefndur sér, fremst í nafninu.${told}`;
       case 'across-nitrogen':
         return `Nituratómið á milli kolefnanna slítur keðjuna. ${
           main === 'amide'
             ? 'Nafnið er byggt á hlutanum sem C=O er í'
             : 'Nafnið er byggt á lengstu keðjunni öðrum megin við það'
-        }, og hópur hinum megin er nefndur sér.${told}`;
+        } og hópur hinum megin er nefndur sér.${told}`;
       case 'short':
         return trace.length === 1
           ? `Þú merktir eitt kolefni. Merktu öll kolefnin í lengstu keðjunni sem aðalhópurinn er á.${told}`
@@ -1172,7 +1172,7 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
     case 'bond-numbers':
       return 'Talan framan við endinguna segir hvar tvítengið eða þrítengið er: hún er lægri tala kolefnanna tveggja sem það tengir. Lestu hana af tölunum á myndinni.';
     case 'ring-or-chain':
-      return 'Nafn sem er byggt á hring byrjar á hring- framan við fjölda kolefnanna, nafn sem er byggt á keðju gerir það ekki. Skoðaðu hvort þú merktir.';
+      return 'Nafn sem er byggt á hring byrjar á hring- framan við fjölda kolefnanna, nafn sem er byggt á keðju gerir það ekki. Skoðaðu hvort þú merktir, hring eða keðju.';
     case 'stem': {
       // Without numbers in the name the drawing shows the chain or ring marked, not numbered.
       const shown = slots.some((slot) => slot.kind === 'locants' && slot.right !== NO_NUMBER)
@@ -1258,7 +1258,7 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
           ...rules,
         ].join(' ');
       }
-      return `Nafn hliðarhóps ræðst af fjölda kolefna í honum (${sizes}), og hringur sem hliðarhópur byrjar á hring-.${
+      return `Nafn hliðarhóps ræðst af fjölda kolefna í honum (${sizes}) og hringur sem hliðarhópur byrjar á hring-.${
         rightGroups.includes(PHENYL) ? ' Bensenhringur sem hliðarhópur á sitt eigið nafn.' : ''
       }`;
     }
@@ -1269,7 +1269,7 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
         ? 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Á hring með einn hliðarhóp eru allir staðir eins.'
         : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í svona stuttri keðju getur hliðarhópurinn aðeins verið á einum stað.';
     case 'on-nitrogen':
-      return 'Hópur sem er tengdur við nituratómið fær N í stað tölu, og hópur á keðjunni fær tölu kolefnisins sem hann er á.';
+      return 'Hópur sem er tengdur við nituratómið fær N í stað tölu og hópur á keðjunni fær tölu kolefnisins sem hann er á.';
     case 'number-missing':
       return ring && unsaturated
         ? 'Í hring með tvítengi eru staðirnir ekki allir eins, svo að hliðarhópurinn fær tölu. Lestu hana af tölunum á myndinni.'
@@ -1317,7 +1317,7 @@ function explainBonds(parent: Parent, bonds: readonly BondAt[], numbered: boolea
     `Tvítengin eru á milli ${listed(bonds.map(betweenCarbons))}: þau fá lægri tölurnar, ${listed(
       bonds.map((bond) => bond.low)
     )}.`,
-    'Tvö tvítengi fá endinguna -díen, og a bætist við nafn keðjunnar.',
+    'Tvö tvítengi fá endinguna -díen og a bætist við nafn keðjunnar.',
   ];
 }
 
@@ -1522,7 +1522,7 @@ function sideDrawn(mol: Molecule, group: SideGroup, where: string): string {
     return `Halógenið ${mol.atoms[group.atoms[0]].element} er tengt við ${where}.`;
   }
   if (ETHER_GROUPS.includes(group.name)) {
-    return `Súrefni er tengt við ${where}, og hinum megin við það er hópur með ${withCarbons(
+    return `Súrefni er tengt við ${where} og hinum megin við það er hópur með ${withCarbons(
       group.atoms.length - 1
     )}.`;
   }
@@ -1560,13 +1560,13 @@ function mainDrawn(mol: Molecule, where: (carbon: number) => string): string[] {
         case 'amine':
           return beyond.length === 0
             ? `NH₂-hópur er tengdur við ${at}.`
-            : `Nituratóm er tengt við ${at}, og ${onIt}.`;
+            : `Nituratóm er tengt við ${at} og ${onIt}.`;
         case 'amide':
           return beyond.length === 0
             ? `Tvítengt súrefni og NH₂-hópur eru tengd við ${at}.`
-            : `Tvítengt súrefni og nituratóm eru tengd við ${at}, og ${onIt}.`;
+            : `Tvítengt súrefni og nituratóm eru tengd við ${at} og ${onIt}.`;
         case 'ester':
-          return `Tvítengt súrefni er tengt við ${at}, og annað súrefni tengir það kolefni við hóp með ${withCarbons(
+          return `Tvítengt súrefni er tengt við ${at} og annað súrefni tengir það kolefni við hóp með ${withCarbons(
             alkyl?.atoms.length ?? 0
           )}.`;
         default:

@@ -87,8 +87,8 @@ export function numberSlip(item: KerItem, value: number): string | null {
   const unit = unitOf(item);
   if (closeTo(value, -key, unit)) {
     return item.kind === 'ecell'
-      ? 'Formerkið snýst við: E°ker = E°katóða − E°anóða, og katóðan er hálfkerið með hærra E°.'
-      : 'Formerkið snýst við: ΔG° = −nFE°ker, og jákvæð kerspenna gefur neikvætt ΔG°.';
+      ? 'Formerkið er öfugt: E°ker = E°katóða − E°anóða og katóðan er hálfkerið með hærra E°.'
+      : 'Formerkið er öfugt: ΔG° = −nFE°ker og jákvæð kerspenna gefur neikvætt ΔG°.';
   }
   if (item.kind === 'ecell') {
     const sum = standardPotential(cell.cathode) + standardPotential(cell.anode);
@@ -109,7 +109,7 @@ export function numberSlip(item: KerItem, value: number): string | null {
 export function formulaOf(item: KerItem): string {
   return item.kind === 'dg'
     ? 'ΔG° = −n · F · E°ker. Gáðu að n, formerkinu og að svarið sé í kJ.'
-    : 'E°ker = E°katóða − E°anóða, og katóðan er hálfkerið með hærra E°.';
+    : 'E°ker = E°katóða − E°anóða og katóðan er hálfkerið með hærra E°.';
 }
 
 /** The working shown after an answer. */

@@ -111,7 +111,7 @@ function TryAcid({ onNext }: { onNext: () => void }) {
   return (
     <ExplorePage
       heading={`Stilltu hálfhvarfið ${TRY_ACID.from} → ${TRY_ACID.to}`}
-      body="Í súrri lausn er nóg af {H₂O} og {H⁺}, og rafeindirnar koma úr hinu hálfhvarfinu. Bættu þeim við, hvorum megin sem er, þar til allt í töflunni stemmir."
+      body="Í súrri lausn er nóg af {H₂O} og {H⁺} og rafeindirnar koma úr hinu hálfhvarfinu. Bættu þeim við, hvorum megin sem er, þar til allt í töflunni stemmir."
       view={
         <div ref={viewRef}>
           <p
@@ -137,8 +137,8 @@ function TryAcid({ onNext }: { onNext: () => void }) {
     >
       {!found && left && (
         <p role="status" className="mt-3 text-sm text-warm-700">
-          Allt stemmir, en það má stytta. Það sem stendur báðum megin við örina styttist út, og
-          deila má öllum tölunum með sömu tölu.
+          Allt stemmir, en það má stytta. Það sem stendur báðum megin við örina styttist út og deila
+          má öllum tölunum með sömu tölu.
         </p>
       )}
       {found && (
@@ -213,7 +213,7 @@ function TryBase({ onNext }: { onNext: () => void }) {
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onNext}>
           <p>
             Nóg er að bæta við jafnmörgum <strong>OH⁻</strong> og <strong>H⁺</strong> eru í
-            jöfnunni. Þau verða saman að vatni, og vatn sem stendur báðum megin styttist út.
+            jöfnunni. Þau verða saman að vatni og vatn sem stendur báðum megin styttist út.
           </p>
           <p className="mt-2">Ef fleiri OH⁻ bætast við styttast þau bara út aftur.</p>
         </ExploreOnward>
@@ -298,7 +298,7 @@ function BaseExample() {
           <Written equation={solved.basic} />
         </InfoBox>
         <InfoBox kind="remember">
-          Í basískri lausn er ekkert H⁺ í jöfnunni, og í súrri lausn er þar ekkert OH⁻.
+          Í basískri lausn er ekkert H⁺ í jöfnunni og í súrri lausn er þar ekkert OH⁻.
         </InfoBox>
       </div>
     </div>

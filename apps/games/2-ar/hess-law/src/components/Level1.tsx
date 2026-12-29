@@ -34,10 +34,10 @@ export const LEVEL1_TITLE = '1. Formerki ΔH og reglurnar tvær';
 // The mistake behind each item's wrong options, printed with the answer after a last wrong try.
 // It names the mistake: the rule itself is the reason that stands above it.
 const MISCONCEPTIONS: Record<number, string> = {
-  1: 'Að lesa mínusinn eins og eitthvað kólni. Mínusinn segir að efnin sjálf missa orku, og hún fer út í umhverfið.',
+  1: 'Að lesa mínusinn eins og eitthvað kólni. Mínusinn þýðir að efnin sjálf missa orku og að hún fer út í umhverfið.',
   2: 'Að halda formerkinu þegar jöfnunni er snúið við. Talan er sú sama en orkan fer í hina áttina.',
   3: 'Að breyta formerkinu um leið og margfaldað er. Margföldun breytir stærðinni en ekki áttinni.',
-  4: 'Að gera aðeins annað af tvennu. Sundrun snýr formerkinu við, og 4 mól af NH₃ eru tvöföld jafnan.',
+  4: 'Að gera aðeins annað af tvennu. Niðurbrot snýr formerkinu við og 4 mól af NH₃ eru tvöföld jafnan.',
   5: 'Að leggja ΔH-gildin saman án þess að snúa fyrst við jöfnunni sem gengur í öfuga átt.',
   6: 'Að sleppa skrefi eða missa formerki þegar skrefin eru lögð saman.',
 };
@@ -409,15 +409,15 @@ export function Level1({ onComplete, onBack, only }: Level1Props) {
             <InfoBox level={3} heading="Ástandsfall">
               Kolefni getur brunnið beint í CO₂. Það getur líka brunnið fyrst í CO og svo í CO₂. ΔH
               er það sama á báðum leiðum, af því að þær byrja og enda á sömu efnum. Þess vegna er
-              vermi kallað <strong>ástandsfall</strong>, og þess vegna má leggja jöfnur saman til að
+              vermi kallað <strong>ástandsfall</strong> og þess vegna má leggja jöfnur saman til að
               finna ΔH sem erfitt er að mæla beint. Það er <strong>lögmál Hess</strong>.
             </InfoBox>
 
             <InfoBox kind="remember">
               <ul className="space-y-1">
                 <li>
-                  <strong>Jöfnu snúið við:</strong> formerkið á ΔH snýst líka, til dæmis úr −286 kJ
-                  í +286 kJ.
+                  <strong>Jöfnu snúið við:</strong> formerkið á ΔH snýst líka við, til dæmis úr −286
+                  kJ í +286 kJ.
                 </li>
                 <li>
                   <strong>Jafna margfölduð með 2:</strong> ΔH margfaldast líka með 2, til dæmis úr

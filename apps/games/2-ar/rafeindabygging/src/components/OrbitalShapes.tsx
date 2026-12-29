@@ -43,7 +43,7 @@ export function OrbitalShapes() {
         viewBox="0 0 320 84"
         className="mx-auto block h-auto w-full max-w-md"
         role="img"
-        aria-label="s-svigrúm er kúla með kjarnann í miðju. p-svigrúmin eru þrjú. Hvert þeirra er í laginu eins og lóð með kjarnann í miðju, og þau snúa hvert í sína átt."
+        aria-label="s-svigrúm er kúla með kjarnann í miðju. p-svigrúmin eru þrjú. Hvert þeirra er í laginu eins og handlóð með kjarnann í miðju og þau snúa hvert í sína átt."
       >
         <circle cx={48} cy={MIDDLE} r={28} fill={ball(S)} opacity={0.85} />
         <circle cx={48} cy={MIDDLE} r={3} fill={NUCLEUS} />
@@ -73,7 +73,7 @@ export function OrbitalShapes() {
           <span className="block font-normal text-warm-600">eitt í undirhvolfi</span>
         </span>
         <span>
-          p-svigrúm: eins og lóð
+          p-svigrúm: eins og handlóð
           <span className="block font-normal text-warm-600">þrjú í undirhvolfi</span>
         </span>
         <span className="col-span-2 mt-1 font-normal text-warm-600">

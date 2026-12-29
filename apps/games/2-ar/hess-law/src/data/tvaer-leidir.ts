@@ -288,7 +288,7 @@ export const PREDICTIONS: Prediction[] = [
     ],
     outcome: 'haekkar',
     explanation:
-      'Hitastigið hækkar, þótt hvorug lausnin hafi verið heit. Þegar H⁺ og OH⁻ mynda vatn losnar varmi, og hann hitar lausnina.',
+      'Hitastigið hækkar, þótt hvorug lausnin hafi verið heit. Þegar H⁺ og OH⁻ mynda vatn losnar varmi og hann hitar lausnina.',
   },
   {
     id: 'hitabreyting',
@@ -369,7 +369,7 @@ export function judgeTemperature(run: Run, entry: TemperatureEntry): Verdict {
   if (!same(change, target, 1)) {
     return wrong(
       same(-change, target, 1)
-        ? 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti, og lausnin hitnaði, svo að ΔT er jákvætt.'
+        ? 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti og lausnin hitnaði, svo að ΔT er jákvætt.'
         : 'Lokahitinn er réttur. ΔT = lokahiti − upphafshiti.'
     );
   }
