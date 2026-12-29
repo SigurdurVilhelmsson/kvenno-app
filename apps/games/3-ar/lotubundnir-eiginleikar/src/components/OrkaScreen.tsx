@@ -123,7 +123,7 @@ export function OrkaScreen(props: SectionProps) {
             color={ATOM_COLOR.metal}
             leaves
             energy={`+${IE1.Na} kJ/mól`}
-            label={`Natríumatóm verður að natríumjón og laus rafeind. Til þess þarf ${IE1.Na} kJ/mól.`}
+            label={`Natríumatóm verður að natríumjón og lausri rafeind. Til þess þarf ${IE1.Na} kJ/mól.`}
           />
           <p>
             <strong>Rafeindasækni</strong> er orkubreytingin þegar atóm á gasformi tekur við

@@ -64,7 +64,7 @@ export const STYRING = {
   heading: 'Tvöfaldaðu aflið og haltu því jöfnu',
   body: 'Aflið er {100 MW}. Komdu því yfir {200 MW} og haltu því svo jöfnu í þrjú skref. Hver stöng sem er inni gleypir nifteindir.',
   found:
-    'Aflið er jafnt þegar hver klofnun veldur einni nýrri, hvort sem aflið er mikið eða lítið. Til að auka það eru stangirnar dregnar út um stund og svo ýtt aftur á sama stað.',
+    'Aflið er jafnt þegar hver klofnun veldur einni nýrri, hvort sem aflið er mikið eða lítið. Til að auka það eru stangirnar dregnar út um stund og þeim svo ýtt aftur á sama stað.',
 };
 
 export const KEDJA_SUMMARY =

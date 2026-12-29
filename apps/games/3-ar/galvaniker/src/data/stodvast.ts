@@ -5,7 +5,7 @@ import { ecell2 } from '../engine/ker';
 
 /**
  * Hvenær stöðvast kerið?: the voltage while a cell runs down, and what concentration does to it
- * on its own. The search is a styrksker, where E°ker is zero and only the concentration is left,
+ * on its own. The search is a styrksker, where E°cell is zero and only the concentration is left,
  * so the size of the second term of the Nernst equation is all the meter shows. Nothing here is
  * counted, and the equation is named once its rule is found.
  */
@@ -27,7 +27,7 @@ export const HALFWAY: PredictionCard = {
   ],
   outcome: 'svipad',
   explanation:
-    'Spennan helst nær óbreytt þar til næstum allt Cu²⁺ er farið. Þá fellur hún hratt. Styrkurinn skiptir máli, en lítið þar til mikið hefur breyst.',
+    'Spennan helst nær óbreytt þar til næstum allt Cu²⁺ er farið. Þá fellur hún hratt. Styrkurinn skiptir máli, en litlu þar til hann hefur breyst mikið.',
 };
 
 export type Metal = 'Cu' | 'Ag';
@@ -58,7 +58,7 @@ export const DILUTE = {
   heading: 'Hvað gerir styrkurinn einn?',
   body: 'Hér eru bæði raftroðin úr sama málmi, svo aðeins styrkurinn er ólíkur. Þynntu lausnina vinstra megin og finndu reglu. Er hún eins fyrir báða málma?',
   found:
-    'Hver tíföld þynning bætir alltaf jafnmiklu við: {0,0592 V} deilt með fjölda rafeinda, n. Þetta er innihald Nernst-jöfnunnar: {E = E°ker − (0,0592 V / n) · log Q}.',
+    'Hver tíföld þynning bætir alltaf jafnmiklu við: {0,0592 V} deilt með fjölda rafeinda, n. Þetta er innihald Nernst-jöfnunnar: {E = E°cell − (0,0592 V / n) · log Q}.',
 };
 
 export const EMPTY: PredictionCard = {

@@ -102,13 +102,13 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 4,
     icon: '☀️',
     title: ORKAN_TITLE,
-    description: 'Hve mikil orka fæst úr einu hvarfi, einu grammi og einum sólarhring?',
+    description: 'Hve mikil orka fæst úr einu hvarfi, úr einu grammi og á einum sólarhring?',
     Section: OrkanScreen,
   },
   {
     id: 'kedja',
     title: KEDJA_TITLE,
-    description: 'Hvenær heldur hvarfið áfram af sjálfu sér, og hvernig er því stýrt?',
+    description: 'Hvenær heldur hvarfið áfram af sjálfu sér og hvernig er því stýrt?',
     Pages: KedjaScreen,
   },
   {
@@ -116,7 +116,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 1,
     icon: '🏭',
     title: OFN_TITLE,
-    description: 'Hvað gerir hver hluti ofnsins, og hvað er eftir þegar slökkt er á honum?',
+    description: 'Hvað gerir hver hluti ofnsins og hvað er eftir þegar slökkt er á honum?',
     Section: OfnScreen,
   },
 ];
@@ -183,7 +183,7 @@ function App() {
       <main className="mx-auto max-w-3xl p-4 md:p-8 phone:p-3">
         <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
           <p className="mb-8 text-center text-warm-600 phone:mb-3">
-            Eitt gramm af úrani gefur jafnmikla orku og rúmt tonn af jarðgasi. Hvaðan kemur hún, og
+            Eitt gramm af úrani gefur jafnmikla orku og rúmt tonn af jarðgasi. Hvaðan kemur hún og
             hvernig er henni stýrt?
           </p>
 

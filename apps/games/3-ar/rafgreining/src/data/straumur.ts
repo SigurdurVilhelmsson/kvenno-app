@@ -114,7 +114,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
           : near(typed, NI_MINUTES / 60)
             ? 'Þetta er tíminn í klukkustundum. Spurt er um mínútur.'
             : 'Finndu mól af nikkeli, svo mól af rafeindum og hleðsluna. Tíminn er hleðsla deilt með straumi.',
-    worked: `{5,00 g} eru {0,0852 mól} af Ni og þurfa {0,170 mól} af rafeindum, {16 440 C}. Það tekur {16 440 / 3,0 = 5480 s}, um {${printDecimal(NI_MINUTES, 0)} mínútur}.`,
+    worked: `{5,00 g} eru {0,0852 mól} af Ni og þurfa {0,170 mól} af rafeindum, {16 440 C}. Það tekur {16 440 / 3,0 = 5480 s}, um {${printDecimal(NI_MINUTES, 0)} mín}.`,
   },
   {
     id: 'al',
@@ -179,7 +179,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
         : near(typed, SHARE / 2)
           ? 'Hér er gert ráð fyrir einni rafeind á atóm. Hve margar þarf hver Cu²⁺?'
           : near(typed, 1e4 / SHARE)
-            ? 'Hér er meira en allt. Hvort á massinn sem fékkst að vera í teljara eða nefnara?'
+            ? 'Þetta er meira en 100 %. Hvort á massinn sem fékkst að vera í teljara eða nefnara?'
             : 'Reiknaðu fyrst mesta massa sem hleðslan getur gefið og berðu massann sem fékkst saman við hann.',
     worked: `Hleðslan hefði mest gefið {${printDecimal(CU_FULL, 2)} g}, og {9,5 / ${printDecimal(CU_FULL, 2)} = ${printDecimal(SHARE / 100, 2)}}. Hinar rafeindirnar mynduðu vetni úr vatninu.`,
   },

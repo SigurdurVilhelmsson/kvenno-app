@@ -30,7 +30,7 @@ export function ringTask(item: RingItem): Task<RingAnswer> {
   const there = groupsOn(mol).map(({ atom }) => groupFormula(mol, atom));
   return {
     id: item.id,
-    question: `Hvað bætist á hringinn þegar ${reagent} er sett með ${catalyst}, og hvar?`,
+    question: `Hvað bætist á hringinn þegar ${reagent} er sett með ${catalyst} og hvar?`,
     given: (
       <p className="mt-1 text-sm text-warm-700">
         Á hringnum {there.length > 1 ? 'eru' : 'er'} {there.join(' og ')}. Merktu alla staði þar sem

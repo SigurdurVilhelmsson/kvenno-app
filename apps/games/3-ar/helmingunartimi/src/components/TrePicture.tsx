@@ -28,7 +28,7 @@ export function TrePicture() {
     <CardPicture
       width={380}
       height={204}
-      label="Lifandi tré tekur til sín koldíoxíð úr loftinu og í því eru átta atóm af kolefni-14. Í föllnum trjábol eru fjögur eftir 5730 árum síðar, og ekkert bætist við."
+      label="Lifandi tré tekur til sín koldíoxíð úr loftinu og í því eru átta atóm af kolefni-14. Í föllnum trjábol eru fjögur eftir 5730 árum síðar og ekkert bætist við."
       columns={[
         { at: 95, name: 'Lifandi tré', value: 'Alltaf jafnmikið' },
         { at: 278, name: '5730 árum síðar', value: 'Helmingurinn eftir' },

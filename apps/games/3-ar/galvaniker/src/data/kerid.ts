@@ -103,7 +103,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
     kind: 'choice',
     prompt: 'Kerið er látið ganga lengi. Hvort raftroðið þyngist?',
     given: givenE('Mg2+/Mg', 'Ni2+/Ni'),
-    hint: 'Við aðra þeirra verða jónir að föstum málmi.',
+    hint: 'Við annað þeirra verða jónir að föstum málmi.',
     options: [
       {
         id: 'ni-jonir',
@@ -167,7 +167,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
         id: 'rett',
         text: '[Zn²⁺] hækkar og [Ag⁺] lækkar',
         correct: true,
-        why: 'Sinkið fer út í lausnina sem Zn²⁺, og Ag⁺ fer úr lausninni og sest á raftroðið.',
+        why: 'Sinkið fer út í lausnina sem Zn²⁺ og Ag⁺ fer úr lausninni og sest á raftroðið.',
       },
       {
         id: 'ofugt',

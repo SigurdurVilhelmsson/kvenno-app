@@ -65,7 +65,7 @@ export function swapSlip(item: SwapItem, { breaks, attacks }: Swap): string {
   const mols = item.reactants.map(moleculeOf);
   const { a, b, order } = mols[breaks.side].bonds[breaks.bond];
   if (!bondRight(item, { breaks, attacks })) {
-    if (order === 2) return 'Tvítengið á milli C og O helst. Leitaðu að hópi á einföldu tengi.';
+    if (order === 2) return 'Tvítengið á milli C og O helst. Leitaðu að hópi á eintengi.';
     const elements = [a, b].map((id) => mols[breaks.side].atoms[id].element);
     if (elements.every((element) => element === 'C')) {
       return 'Tengi á milli tveggja kolefna er óskautað og rofnar ekki hér. Kolefniskeðjan helst heil.';
@@ -99,7 +99,7 @@ export function whyOf(item: SwapItem): string {
 }
 
 export const SWAP_HINT =
-  'Farhópurinn er halógen, eða OH-hópur sýru. Atómið sem kemur í staðinn á stakt par: súrefni eða nitur í hinu efninu.';
+  'Farhópurinn er halógen eða OH-hópur sýru. Atómið sem kemur í staðinn á stakt par: súrefni eða nitur í hinu efninu.';
 
 export const WHOSE_WATER: {
   setup: string;
@@ -109,7 +109,7 @@ export const WHOSE_WATER: {
   explanation: string;
 } = {
   setup:
-    'Etansýra og própan-1-ól hvarfast. Þau mynda ester og vatn, og sýra hvatar hvarfið. Bæði efnin hafa OH-hóp.',
+    'Etansýra og própan-1-ól hvarfast. Þau mynda ester og vatn og sýra hvatar hvarfið. Bæði efnin hafa OH-hóp.',
   question: 'Úr hvoru efninu kemur súrefnið í vatninu?',
   options: [
     { id: 'syra', label: 'Úr etansýrunni' },

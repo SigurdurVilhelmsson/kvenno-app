@@ -17,7 +17,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
         id: 'jonir',
         text: 'Saltbrú vantar, svo lausnirnar verða hlaðnar',
         correct: true,
-        why: 'Um leið og fáeinar rafeindir flytjast verður önnur lausnin plúshlaðin og hin mínushlaðin, og það stöðvar strauminn.',
+        why: 'Um leið og fáeinar rafeindir flytjast verður önnur lausnin plúshlaðin og hin mínushlaðin og það stöðvar strauminn.',
       },
       {
         id: 'rafeindir',
@@ -75,7 +75,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
         id: 'vir',
         text: 'Vírinn er laus, svo rafeindirnar komast ekki á milli',
         correct: true,
-        why: 'Hringrásin er rofin. Saltbrúin hleypir jónum í gegn en ekki rafeindum.',
+        why: 'Rafrásin er rofin. Saltbrúin hleypir jónum í gegn en ekki rafeindum.',
       },
       {
         id: 'vir-jonir',
@@ -108,7 +108,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'afturabak',
         text: 'Hvarfið gengur öfugt, svo kopar oxast og Zn²⁺ afoxast',
-        why: 'Það gerist ekki af sjálfu sér. Hvort ræður tenging mælisins því í hvora átt hvarfið gengur?',
+        why: 'Það gerist ekki af sjálfu sér. Ræður tenging mælisins því í hvora átt hvarfið gengur?',
       },
       {
         id: 'anoda',

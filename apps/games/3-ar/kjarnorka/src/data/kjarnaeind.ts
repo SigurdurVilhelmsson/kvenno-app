@@ -28,7 +28,7 @@ export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
     id: 'kisill',
     kind: 'number',
     prompt: 'Hver er bindiorka kísils-28 á hverja kjarnaeind, í J?',
-    given: `Í kjarnanum eru 14 róteindir og 14 nifteindir, og bindiorka hans er {${formatScientific(SI.total, 3)} J}.`,
+    given: `Í kjarnanum eru 14 róteindir og 14 nifteindir og bindiorka hans er {${formatScientific(SI.total, 3)} J}.`,
     tolerance: 0,
     fields: [{ label: 'E', unit: 'J', answer: SI_ANSWER, percent: 1, digits: 3, scientific: true }],
     slip: ([typed]) =>
@@ -91,7 +91,7 @@ export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
       {
         id: 'lett',
         text: 'Sirkoníum-90, því léttari kjarni er alltaf stöðugri',
-        why: 'Vetni-2 er miklu léttara, og það er laust bundið. Hvað þarf að bera saman?',
+        why: 'Vetni-2 er miklu léttara og það er laust bundið. Hvað þarf að bera saman?',
       },
     ],
   },
@@ -123,7 +123,7 @@ export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
     options: [
       {
         id: 'tofra',
-        text: 'Róteindirnar eru tvær og nifteindirnar tvær, og 2 er töfratala',
+        text: 'Róteindirnar eru tvær og nifteindirnar tvær og 2 er töfratala',
         correct: true,
         why: 'Kjarni með fyllt hvolf bæði róteinda og nifteinda er óvenju fast bundinn. Þess vegna fer líka heil alfaeind úr þungum kjarna.',
       },
@@ -159,6 +159,6 @@ export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
           : (unitSlip(typed, NE.defect, NE.a) ??
             unitSlip(typed, NE.defect) ??
             'Reiknaðu fyrst bindiorku kjarnans með {E = Δm · c²} og skiptu henni svo á kjarnaeindirnar.'),
-    worked: `{E = ${formatScientific(energyOf(NE.defect), 3)} J} fyrir kjarnann, og {${formatScientific(energyOf(NE.defect), 3)} / ${NE.a}} = {${formatScientific(NE_ANSWER, 3)} J} á hverja kjarnaeind.`,
+    worked: `{E = ${formatScientific(energyOf(NE.defect), 3)} J} fyrir kjarnann og {${formatScientific(energyOf(NE.defect), 3)} / ${NE.a}} = {${formatScientific(NE_ANSWER, 3)} J} á hverja kjarnaeind.`,
   },
 ];

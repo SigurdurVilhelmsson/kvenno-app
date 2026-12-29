@@ -146,7 +146,7 @@ export const MIXED: readonly MixedReaction[] = [
           { smiles: 'CCCC', why: 'Hér er súrefnið alveg farið. Afoxunin stoppar við OH-hópinn.' },
           {
             smiles: 'CCCCO',
-            why: 'Súrefnið hefur færst á enda keðjunnar. Það helst á því kolefni sem það var á.',
+            why: 'Hér hefur súrefnið færst á enda keðjunnar. Í hvarfinu helst það á því kolefni sem það var á.',
           },
           {
             smiles: 'CCCC(=O)O',

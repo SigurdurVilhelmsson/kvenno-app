@@ -64,7 +64,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
   {
     id: 'kanna',
     title: KANNA_TITLE,
-    description: 'Hver af 400 kjörnum sundrast næst, og hve margir eru eftir?',
+    description: 'Hver af 400 kjörnum sundrast næst og hve margir eru eftir?',
     Pages: KannaScreen,
   },
   {
@@ -88,7 +88,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 3,
     icon: '📟',
     title: VIRKNI_TITLE,
-    description: 'Hve margar sundranir á sekúndu, og hvað telur Geiger-neminn?',
+    description: 'Hve margar sundranir á sekúndu og hvað telur Geiger-neminn?',
     Section: VirkniScreen,
   },
   {
@@ -215,7 +215,7 @@ function App() {
             <p className="text-sm text-amber-700">
               Radon myndast í bergi þegar úran sundrast og getur safnast fyrir í húsum. Á Íslandi er
               lítið af því, því hér er lítið úran í berginu. Elsta berg á landinu er um 16 milljóna
-              ára, og sá aldur fékkst með því að mæla argon sem varð til úr kalíumi-40.
+              ára og sá aldur fékkst með því að mæla argon sem varð til úr kalíumi-40.
             </p>
           </div>
 

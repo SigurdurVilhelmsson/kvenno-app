@@ -76,7 +76,7 @@ export const BREYTINGAR_ITEMS: readonly PracticeItem[] = [
         id: 'rett',
         text: short('B-10', 'n,α', 'Li-7'),
         correct: true,
-        why: 'Fremst er kjarninn sem hitt er á. Í sviganum er fyrst það sem fer inn og svo það sem kemur út.',
+        why: 'Fremst er kjarninn sem skotið er á. Í sviganum er fyrst það sem fer inn og svo það sem kemur út.',
       },
       {
         id: 'ofugt',
@@ -200,7 +200,7 @@ export const BREYTINGAR_ITEMS: readonly PracticeItem[] = [
         id: 'ni60',
         text: `Nikkel, {${written('Ni-60')}}`,
         correct: true,
-        why: 'Fyrst verður kóbalt-60 til og það verður svo að nikkel-60. Kóbalt-60 er notað í geislameðferð við krabbameini.',
+        why: 'Fyrst verður kóbalt-60 til og það verður svo að nikkeli-60. Kóbalt-60 er notað í geislameðferð við krabbameini.',
       },
     ],
   },

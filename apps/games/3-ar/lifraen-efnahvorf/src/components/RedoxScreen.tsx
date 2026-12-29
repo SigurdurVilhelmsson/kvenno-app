@@ -118,7 +118,7 @@ function Ladder({ onDone }: { onDone: () => void }) {
             <thead>
               <tr className="text-xs text-warm-700">
                 <th scope="col" className="pb-1 font-semibold">
-                  Merkta kolefnið í
+                  Efni (merkta kolefnið)
                 </th>
                 <th scope="col" className="pb-1 text-center font-semibold">
                   Tengi við O
@@ -247,7 +247,7 @@ function Rules({ onStart }: { onStart: () => void }) {
       words={
         <>
           <p>
-            Oxari tekur vetni af kolefninu með súrefninu, eða bætir á það súrefni. K₂Cr₂O₇ og KMnO₄
+            Oxari tekur vetni af kolefninu með súrefninu eða bætir á það súrefni. K₂Cr₂O₇ og KMnO₄
             eru sterkir oxarar. Mildur oxari stoppar við aldehýð.
           </p>
           <InfoBox heading="Oxun">

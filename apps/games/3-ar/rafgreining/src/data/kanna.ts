@@ -6,7 +6,7 @@ import type { PredictionCard } from '@shared/components';
  */
 export const KANNA_TITLE = 'Kanna';
 
-/** What the cell gives on its own, in volts (its E°ker in the book's table, to two decimals). */
+/** What the cell gives on its own, in volts (its E°cell in the book's table, to two decimals). */
 export const OWN_VOLTAGE = 1.1;
 
 /** The settings of the supply, in volts. */
@@ -29,7 +29,7 @@ export const TURN = {
 
 /** What happens in the cell at a setting, in words. */
 export const HAPPENS = {
-  right: 'Sinkið oxast og leysist upp, og kopar sest á koparinn. Kerið gengur af sjálfu sér.',
+  right: 'Sinkið oxast og leysist upp og kopar sest á koparinn. Kerið gengur af sjálfu sér.',
   none: 'Engar rafeindir eru á ferð. Spennurnar vega hvor á móti annarri.',
   left: 'Sink sest á sinkið og koparinn oxast og leysist upp. Hvarfið gengur öfugt.',
 };
@@ -63,4 +63,4 @@ export const SALTWATER: PredictionCard = {
 };
 
 export const KANNA_SUMMARY =
-  'Spennugjafi getur knúið hvarf sem gerist ekki af sjálfu sér. Það efni hvarfast sem þarf til þess minnsta spennu, og í lausn getur það verið vatnið sjálft.';
+  'Spennugjafi getur knúið hvarf sem gerist ekki af sjálfu sér. Það efni hvarfast sem þarf til þess minnsta spennu og í lausn getur það verið vatnið sjálft.';

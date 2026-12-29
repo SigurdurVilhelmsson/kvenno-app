@@ -38,7 +38,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
           ? 'Þetta er hlutinn sem hefur sundrast.'
           : 'Hvert blýatóm var einu sinni úranatóm. Hve mikið úran var þá í upphafi?',
     worked:
-      'Í upphafi voru {3,0 + 1,0 = 4,0 µmól} af úrani, og {3,0 / 4,0 = 0,75} af því eru eftir.',
+      'Í upphafi voru {3,0 + 1,0 = 4,0 µmól} af úrani og {3,0 / 4,0 = 0,75} af því eru eftir.',
   },
   {
     id: 'molaldur',
@@ -108,7 +108,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
     id: 'thorium',
     kind: 'number',
     prompt:
-      'Berg er {2,8 milljarða} ára gamalt. Hve mörg blýatóm eru í því fyrir hver {100 atóm} af þóríumi-232?',
+      'Berg er {2,8 milljarða} ára gamalt. Hve mörg blýatóm eru í því á hver {100 atóm} af þóríumi-232?',
     given: 'Þóríum-232 verður að blýi-208. {t½ = 14,0 milljarðar ára}.',
     hint: 'Hve stór hluti af upphaflega þóríuminu er eftir?',
     tolerance: 0,
@@ -119,7 +119,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
         : near(typed, 100 * TH_LEFT)
           ? 'Þetta er hlutinn sem er eftir af þóríuminu. Hve mikið blý hefur myndast?'
           : 'Reiknaðu hve stór hluti er eftir og hve stór hefur sundrast. Deildu svo í það sem hefur myndast með því sem er eftir.',
-    worked: `Eftir eru {87,1} af hverjum 100 atómum og {12,9} eru orðin að blýi. {12,9 / 87,1 = 0,149}, svo blýatómin eru um {${Math.round(LEAD_PER_100)}} fyrir hver 100.`,
+    worked: `Eftir eru {87,1} af hverjum 100 atómum og {12,9} eru orðin að blýi. {12,9 / 87,1 = 0,149}, svo blýatómin eru um {${Math.round(LEAD_PER_100)}} á hver 100.`,
   },
   {
     id: 'argon',
@@ -136,7 +136,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
         id: 'storknun',
         text: 'Tímann síðan bergið storknaði aftur',
         correct: true,
-        why: 'Argonið slapp út þegar bergið bráðnaði, og klukkan byrjaði aftur á núlli þegar það storknaði.',
+        why: 'Argonið slapp út þegar bergið bráðnaði og klukkan byrjaði aftur á núlli þegar það storknaði.',
       },
       {
         id: 'kalium',
@@ -159,7 +159,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
       {
         id: 'c14',
         text: 'Kolefni-14, {5730 ár}',
-        why: 'Hve margir helmingunartímar eru þetta, og hve mikið væri eftir?',
+        why: 'Hve margir helmingunartímar eru þetta og hve mikið væri eftir?',
       },
       {
         id: 'ra226',
@@ -170,7 +170,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
         id: 'u238',
         text: 'Úran-238, {4,5 milljarðar ára}',
         correct: true,
-        why: 'Helmingunartíminn er af sömu stærð og aldurinn. Þá er bæði nóg eftir af úraninu og nóg komið af blýi til að mæla.',
+        why: 'Helmingunartíminn er af sömu stærðargráðu og aldurinn. Þá er bæði nóg eftir af úraninu og nóg komið af blýi til að mæla.',
       },
       {
         id: 'bi209',

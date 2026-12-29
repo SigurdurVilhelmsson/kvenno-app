@@ -23,8 +23,8 @@ export function OfnScreen(props: SectionProps) {
       words={
         <>
           <p>
-            Í kjarnaofni er keðjuhvarfinu haldið jöfnu. Varminn sýður vatn, og gufan snýr hverfli
-            sem knýr rafal.
+            Í kjarnaofni er keðjuhvarfinu haldið jöfnu. Varminn sýður vatn og gufan snýr hverfli sem
+            knýr rafal.
           </p>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Hlutar kjarnaofns og hlutverk þeirra</caption>
