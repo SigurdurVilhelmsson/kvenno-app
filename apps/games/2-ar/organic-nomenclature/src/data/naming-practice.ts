@@ -31,6 +31,17 @@ import { parseSmiles, type Molecule } from '../utils/molecule';
  *    an ester in its two parts, an ester with a side group, and last an acid with an OH
  *    group and one with a second C=O, each named as a side group.
  *
+ * Two more are for the third-year elective EFNA3LÍ05, which works through the same booklet
+ * and goes on to the pages the second year leaves out:
+ *
+ *  - halogens and branched side groups: a halogen alone, a halogen and a metýl whose numbers
+ *    tie so that the alphabet settles it, two halogens on a chain whose double bond is
+ *    numbered first, then `ísóprópýl` and `tert-bútýl` on a ring, and last a chain whose
+ *    side group has a carbon that is easily taken for its end;
+ *  - ethers, amines and amides: an ether on a chain, where the number is needed, and on a
+ *    ring, where it is not, an amine and its number, a carbon group on the nitrogen, which
+ *    takes `N`, an amide, which takes no number, and last both kinds of side group at once.
+ *
  * An oxygen is written in brackets where it stands off the chain, since the drawing
  * follows the order a structure is written in.
  *
@@ -42,7 +53,8 @@ import { parseSmiles, type Molecule } from '../utils/molecule';
  * The order is fixed, so a second run poses the same molecules.
  */
 
-export type PracticeId = 'groups' | 'rings' | 'bonds' | 'benzene' | 'alcohols' | 'acids';
+export type PracticeId =
+  'groups' | 'rings' | 'bonds' | 'benzene' | 'alcohols' | 'acids' | 'halogens' | 'amines';
 
 export interface Practice {
   id: PracticeId;
@@ -50,6 +62,8 @@ export interface Practice {
   title: string;
   /** The molecule its opening prediction is about. */
   predict: Molecule;
+  /** The molecules of the predictions that stand further in, where something new begins. */
+  further?: Molecule[];
   /** The molecules to name, in order. */
   molecules: Molecule[];
 }
@@ -133,6 +147,31 @@ export const ACIDS_PRACTICE: Practice = {
   ]),
 };
 
+export const HALOGENS_PRACTICE: Practice = {
+  id: 'halogens',
+  title: 'Halógenar og greinóttir hliðarhópar',
+  predict: parseSmiles('CC(C)CC(Cl)CC'),
+  // Three carbons held by the end one and by the middle one, and four held by the middle one.
+  further: parsed(['CCCC1CCC1', 'CC(C)C1CCC1', 'CC(C)(C)C1CCC1']),
+  molecules: parsed([
+    'CC(Cl)CC',
+    'CC(Br)CC(C)C',
+    'C=CCC(F)F',
+    'CC1CCC(C(C)C)CC1',
+    'CC(C)(C)C1CCC(Cl)CC1',
+    'CCCC(C(C)C)CCC',
+  ]),
+};
+
+export const AMINES_PRACTICE: Practice = {
+  id: 'amines',
+  title: 'Eterar, amín og amíð',
+  predict: parseSmiles('CCCOCC'),
+  // A carbon group on the nitrogen; then a C=O beside the nitrogen's carbon and one on it.
+  further: parsed(['CCNC', 'CC(=O)CN', 'CCC(=O)N']),
+  molecules: parsed(['CCCOC', 'CCOC1CCCC1', 'CC(N)CC', 'CCCNC', 'CCCC(=O)N', 'CC(C)CC(=O)NC']),
+};
+
 export const PRACTICES: Record<PracticeId, Practice> = {
   groups: GROUPS_PRACTICE,
   rings: RINGS_PRACTICE,
@@ -140,4 +179,6 @@ export const PRACTICES: Record<PracticeId, Practice> = {
   benzene: BENZENE_PRACTICE,
   alcohols: ALCOHOLS_PRACTICE,
   acids: ACIDS_PRACTICE,
+  halogens: HALOGENS_PRACTICE,
+  amines: AMINES_PRACTICE,
 };

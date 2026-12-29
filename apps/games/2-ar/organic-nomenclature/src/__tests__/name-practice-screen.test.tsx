@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { NamePracticeScreen } from '../components/NamePracticeScreen';
 import {
   ACIDS_RIGHT_NAME,
   ALCOHOLS_RIGHT_NAME,
@@ -11,12 +12,13 @@ import {
   BONDS_OTHER_END_NAME,
   BONDS_RIGHT_NAME,
   GROUPS_NUMBER_ORDER_NAME,
+  AMINES_RIGHT_NAME,
   GROUPS_RIGHT_NAME,
-  NamePracticeScreen,
+  HALOGENS_RIGHT_NAME,
   RINGS_CHAIN_NAME,
   RINGS_COUNT_NAME,
   RINGS_RIGHT_NAME,
-} from '../components/NamePracticeScreen';
+} from '../components/NamingOpenings';
 import { PRACTICES, type PracticeId } from '../data/naming-practice';
 import {
   atom,
@@ -58,6 +60,8 @@ const RIGHT: Record<PracticeId, string> = {
   benzene: BENZENE_RIGHT_NAME,
   alcohols: ALCOHOLS_RIGHT_NAME,
   acids: ACIDS_RIGHT_NAME,
+  halogens: HALOGENS_RIGHT_NAME,
+  amines: AMINES_RIGHT_NAME,
 };
 
 /** Renders a practice and answers its prediction. */
@@ -172,7 +176,7 @@ describe('a run', () => {
     finish(run);
     press('Æfa aftur');
     expect(screen.queryByRole('radio')).toBeNull();
-    expect(position('2 af 7')).toBeTruthy();
+    expect(position('1 af 6')).toBeTruthy();
     expect(screen.getByText('Skref 1 af 3.')).toBeTruthy();
     // Nothing is left of the first run's marks.
     expect(button('Athuga')!.disabled).toBe(true);

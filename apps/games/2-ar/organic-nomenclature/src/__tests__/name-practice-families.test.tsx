@@ -2,14 +2,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { NamePracticeScreen } from '../components/NamePracticeScreen';
 import {
   ACIDS_COUNT_NAME,
   ACIDS_RIGHT_NAME,
   ACIDS_SWAPPED_NAME,
   ALCOHOLS_OTHER_END_NAME,
   ALCOHOLS_RIGHT_NAME,
-  NamePracticeScreen,
-} from '../components/NamePracticeScreen';
+} from '../components/NamingOpenings';
 import { PRACTICES, type PracticeId } from '../data/naming-practice';
 import {
   finish,
@@ -65,7 +65,7 @@ const slotWords = () =>
   );
 const carbons = () => document.querySelectorAll('button[data-atom]').length;
 const letters = () =>
-  [...document.querySelectorAll('[data-oxygen]')].map((each) => each.textContent);
+  [...document.querySelectorAll('[data-letter]')].map((each) => each.textContent);
 const renderOnly = (id: PracticeId) =>
   render(<NamePracticeScreen practice={PRACTICES[id]} onComplete={() => {}} onBack={() => {}} />);
 

@@ -141,6 +141,20 @@ describe('with a choice of carbons', () => {
     expect(onTap).toHaveBeenCalledWith(0);
   });
 
+  it('takes the caller`s words where a press changes the molecule, and marks nothing', () => {
+    render(
+      <LineView
+        mol={BRANCHED}
+        label="x"
+        choose={[0, 1]}
+        carbonLabel={(id) => `Kolefni ${id + 1}.`}
+        onTap={vi.fn()}
+      />
+    );
+    const button = screen.getByRole('button', { name: 'Kolefni 2.' });
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
+  });
+
   it('says a carbon`s number in its name once it has one', () => {
     render(
       <LineView

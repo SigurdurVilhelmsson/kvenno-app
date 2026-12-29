@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { readFamilies } from '../utils/families';
 import {
   bookletNumberingAgrees,
   esterAlkylOf,
@@ -9,7 +10,6 @@ import {
   sideGroupsOf,
 } from '../utils/iupac';
 import { parseSmiles } from '../utils/molecule';
-import { readOxygen } from '../utils/oxygen';
 
 /**
  * The booklet's five families with oxygen (EFNA2EH05, "Lífræn efnafræði – Nafnakerfið"):
@@ -106,16 +106,91 @@ describe('names of the five families, read off the bonds', () => {
     expect(nameOf('CC(C)CCC')).toBe('2-metýlpentan');
     expect(nameOf('CC1CCCCC1')).toBe('metýlhringhexan');
     expect(nameOf('C=CC')).toBe('própen');
-    expect(readOxygen(parseSmiles('C=CC#CCC'))).toEqual({
+    expect(readFamilies(parseSmiles('C=CC#CCC'))).toEqual({
       groups: [],
+      ethers: [],
       principal: null,
       carriers: [],
     });
   });
 });
 
+/**
+ * The booklet's pages on halogens, ethers, amines and amides, which the third-year elective
+ * EFNA3LÍ05 teaches. Its names are written here in the ruled form; `1-própoxýprópan`,
+ * `etanamín` and the rest are its own examples.
+ */
+const ELECTIVE: [string, string][] = [
+  // Halógenar
+  ['CC(Cl)CC', '2-klórbútan'],
+  ['CC=C(F)C(F)CC', '3,4-díflúorhex-2-en'],
+  ['BrC1C(Br)CC(CC)C1', '1,2-díbróm-4-etýlhringpentan'],
+  ['CCI', 'joðetan'],
+  ['CC(Cl)(Cl)CCBr', '1-bróm-3,3-díklórbútan'],
+  // Greinóttir hliðarhópar
+  ['CC(C)(C)C1CCCCC1', 'tert-bútýlhringhexan'],
+  ['CC(C)C1CCCCC1', 'ísóprópýlhringhexan'],
+  ['CCCC(C(C)C)CCC', '4-ísóprópýlheptan'],
+  ['CC(C)(C)C1CCC(Cl)CC1', '1-tert-bútýl-4-klórhringhexan'],
+  // Eterar
+  ['CCCOCCC', '1-própoxýprópan'],
+  ['CCOC1CCCC1', 'etoxýhringpentan'],
+  ['CCOc1ccccc1', 'etoxýbensen'],
+  ['CCOCC', 'etoxýetan'],
+  ['COCCC', '1-metoxýprópan'],
+  // Amín
+  ['CCN', 'etanamín'],
+  ['CCCNC', 'N-metýlprópan-1-amín'],
+  ['CCC(N(C)CC)CC(C)CC', 'N-etýl-N,5-dímetýlheptan-3-amín'],
+  ['CC(N)CC', 'bútan-2-amín'],
+  ['NC1CCCCC1', 'hringhexanamín'],
+  ['CC(N)CC(=O)CC', '5-amínóhexan-3-on'],
+  ['NCC(O)C', '1-amínóprópan-2-ól'],
+  // Amíð
+  ['CCCCC(=O)N', 'pentanamíð'],
+  ['O=C(NCC)CC(CC)C=CC', 'N,3-díetýlhex-4-enamíð'],
+  ['CNC(=O)CCCC(N)C', '5-amínó-N-metýlhexanamíð'],
+  ['CC(=O)N(C)C', 'N,N-dímetýletanamíð'],
+];
+
+describe('halogens, branched side groups, ethers, amines and amides', () => {
+  it.each(ELECTIVE)('%s is %s', (smiles, name) => {
+    expect(nameOf(smiles)).toBe(name);
+  });
+
+  it('reads halogens and nitrogen however the molecule is written', () => {
+    expect(nameOf('C(C)(CC)Cl')).toBe('2-klórbútan');
+    expect(nameOf('CNCCC')).toBe('N-metýlprópan-1-amín');
+    expect(nameOf('NC(=O)CCCC')).toBe('pentanamíð');
+    expect(nameOf('C(CC)OC')).toBe('1-metoxýprópan');
+  });
+
+  it('lets tert- out of the alphabetical order, but not ísó-', () => {
+    // bútýl before klór, although tert- begins on t.
+    expect(nameOf('ClC1CCC(C(C)(C)C)CC1')).toBe('1-tert-bútýl-4-klórhringhexan');
+    // ísóprópýl before metýl: ísó- is part of the name.
+    expect(nameOf('CC1CCC(C(C)C)CC1')).toBe('1-ísóprópýl-4-metýlhringhexan');
+  });
+
+  it('takes the chain with the most side groups where two are equally long', () => {
+    // One chain of five carbons has one branched side group, the other has two plain ones.
+    expect(nameOf('CC(C)C(CC)CC')).toBe('3-etýl-2-metýlpentan');
+  });
+
+  it('tells an ether from an ester, an amine and an amide by the C=O alone', () => {
+    const reading = (smiles: string) => {
+      const { principal, ethers } = readFamilies(parseSmiles(smiles));
+      return [principal, ethers.length];
+    };
+    expect(reading('CCCOC')).toEqual([null, 1]);
+    expect(reading('CCC(=O)OC')).toEqual(['ester', 0]);
+    expect(reading('CCCNC')).toEqual(['amine', 0]);
+    expect(reading('CCC(=O)NC')).toEqual(['amide', 0]);
+  });
+});
+
 describe('which family the name ends on', () => {
-  const principalOf = (smiles: string) => readOxygen(parseSmiles(smiles)).principal;
+  const principalOf = (smiles: string) => readFamilies(parseSmiles(smiles)).principal;
 
   it('is the highest the molecule holds: acid, ester, aldehyde, ketone, alcohol', () => {
     expect(principalOf('CC(O)CC')).toBe('alcohol');
@@ -215,7 +290,6 @@ describe('numbering with a group the name ends on', () => {
 
 describe('what it refuses, since the booklet has no name for it', () => {
   const refused: [string, string, RegExp][] = [
-    ['an ether', 'CCOCC', /no ester/],
     ['two oxygens in a row', 'COOC', /bonded to each other/],
     ['two OH on one carbon', 'CC(O)O', /two OH groups/],
     ['carbon dioxide', 'O=C=O', /two double bonds to oxygen/],
@@ -227,13 +301,25 @@ describe('what it refuses, since the booklet has no name for it', () => {
     ['two aldehydes', 'O=CCCC=O', /more than one aldehyde/],
     ['two ketones', 'CC(=O)CC(C)=O', /more than one ketone/],
     ['an anhydride', 'CC(=O)OC(C)=O', /both carry =O/],
-    ['a carbonate', 'COC(=O)OC', /two more oxygens/],
+    ['a carbonate', 'COC(=O)OC', /double bond to oxygen and two more groups/],
     ['a ring with a double bond and a ketone', 'O=C1C=CCCC1', /ring with a multiple bond/],
-    ['an OH off the main chain', 'CC(CO)CCC(=O)O', /not on the main chain/],
+    ['an OH off the main chain', 'CCC(CO)CCC(=O)O', /not on the main chain/],
     ['an OH on an ester`s far side', 'OCCOC(C)=O', /not on the main chain/],
     ['alcohols on a ring and on its side chain', 'OCC1CCCC(O)C1', /carries every group/],
     ['four OH groups', 'OCC(O)C(O)CO', /more OH groups/],
     ['water', 'O', /bonded to nothing/],
+    ['an amine with two chains of one size', 'CCNCC', /two largest groups are of one size/],
+    ['a nitrogen on a benzene ring', 'Nc1ccccc1', /on a benzene ring/],
+    ['a nitrogen between two C=O', 'CC(=O)NC(C)=O', /between two carbons that carry =O/],
+    ['an acid and an amide', 'OC(=O)CC(=O)N', /an acid and an amide/],
+    [
+      'an ester and an amide, which the booklet does not rank',
+      'COC(=O)CC(=O)N',
+      /an ester and an amide/,
+    ],
+    ['two amines', 'NCCCN', /more than one amine/],
+    ['a carbon group on an amínó', 'CNCC(=O)O', /second carbon group on a nitrogen/],
+    ['a halogen on a C=O', 'CC(=O)Cl', /a halogen on a carbon with a double bond/],
   ];
 
   it.each(refused)('%s', (_, smiles, why) => {

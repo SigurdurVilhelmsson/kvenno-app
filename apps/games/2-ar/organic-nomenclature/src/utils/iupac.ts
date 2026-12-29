@@ -8,11 +8,14 @@
  * name in order (`nameMolecule`). So the drawing, the right answer and the explanation are
  * one reading of one molecule.
  *
- * **What it names:** alkanes with unbranched side groups, rings and rings as side groups
- * (`hringbútýl`), chains and rings with double bonds, chains with triple bonds, and benzene
- * with side groups or as the side group `fenýl`. That is the booklet's hydrocarbon part.
- * Then its five families with oxygen (`oxygen.ts`): alcohols, aldehydes, ketones,
- * carboxylic acids and esters, with a lower family named in front as `hýdroxý` or `oxó`.
+ * **What it names:** alkanes with unbranched side groups and the two branched ones the
+ * booklet names (`ísóprópýl`, `tert-bútýl`), rings and rings as side groups (`hringbútýl`),
+ * chains and rings with double bonds, chains with triple bonds, and benzene with side groups
+ * or as the side group `fenýl`. That is the booklet's hydrocarbon part. Then halogens
+ * (`klór`) and ethers (`metoxý`), which are side groups with no ending of their own, and its
+ * seven families that have one (`families.ts`): alcohols, aldehydes, ketones, carboxylic
+ * acids, esters, amines and amides, with a lower family named in front as `hýdroxý`, `oxó`
+ * or `amínó`.
  *
  * **It refuses instead of guessing.** A molecule outside that grammar throws, and so does
  * one that sits on a rule the booklet does not settle:
@@ -20,8 +23,9 @@
  * - a ring and a chain of the same size, or a ring that is larger while the chain holds
  *   the multiple bond (the booklet names a ring as a side group only on "a long chain");
  * - main chains of equal rank that would give different names;
- * - a branched side group, a side group with a multiple bond, rings that share an atom;
- * - an oxygen group that is not on the main chain or ring, or on a side group;
+ * - any other branched side group, a side group with a multiple bond or with a group of its
+ *   own, rings that share an atom;
+ * - a family's group that is not on the main chain or ring;
  * - a ring that holds both a multiple bond and the group the name ends on.
  *
  * `nameMolecule` runs when the data is loaded, so a molecule like that fails the tests and
@@ -33,22 +37,27 @@
  *    highest family the molecule holds ("þessi hópur ræður mestu"). Among chains that do,
  *    and in a hydrocarbon, it is the chain with the most double and triple bonds, then the
  *    longest (the booklet's `3-hringpentýl-2-própýldek-1-en` has a longer chain that
- *    misses the double bond). In a hydrocarbon a ring is the parent when it is larger than
- *    that chain.
+ *    misses the double bond), then the one with the most side groups. In a hydrocarbon a
+ *    ring is the parent when it is larger than that chain. A halogen or an ether changes
+ *    none of this.
  * 2. Numbers: the group the name ends on gets the lowest numbers; then the multiple bonds,
  *    double before triple at a tie; then the side groups, compared number by number from
  *    the lowest; then the side group that comes first in the alphabet gets the lower
  *    number. In a ring a double bond is always counted across, so it lies between carbons
  *    1 and 2. Benzene's bonds are never counted.
- * 3. Side groups are written in alphabetical order, `dí` and `trí` not counted, each with
- *    its numbers. One side group alone on a ring with no double bond takes no number,
- *    unless the ring carries the group the name ends on, which is then at carbon 1.
+ * 3. Side groups are written in alphabetical order, `dí`, `trí` and `tert-` not counted,
+ *    each with its numbers. One side group alone on a ring with no double bond takes no
+ *    number, unless the ring carries the group the name ends on, which is then at carbon 1.
+ *    Neither does one alone on a chain of one or two carbons (`klóretan`). A carbon group on
+ *    the nitrogen of an amine or an amide has `N` where the others have a number
+ *    (`N,3-dímetýlbútanamíð`).
  * 4. The ending for the family comes last, after `an`, `en` or `ýn`: `ól`, `al`, `on`,
- *    `sýra`, `at`. An acid's, an ester's and an aldehyde's carbon is always carbon 1 and
- *    takes no number. An alcohol's and a ketone's number is written, except where there is
- *    one place only and nothing else to number: `metanól`, `etanól`, `própanon`, and one
- *    such group on a ring (`hringpentanon`). An ester's other part, the group on the far
- *    side of its oxygen, stands first in the name with no number (`etýlbútanat`).
+ *    `sýra`, `at`, `amín`, `amíð`. An acid's, an ester's, an amide's and an aldehyde's
+ *    carbon is always carbon 1 and takes no number. The others' number is written, except
+ *    where there is one place only and nothing else to number: `metanól`, `etanól`,
+ *    `própanon`, and one such group on a ring (`hringpentanon`). An ester's other part, the
+ *    group on the far side of its oxygen, stands first in the name with no number
+ *    (`etýlbútanat`).
  *
  * **The booklet says "lowest sum" where step 2 compares number by number.** The two agree
  * on almost every molecule a class meets; `bookletNumberingAgrees` says whether they agree
@@ -57,12 +66,13 @@
  * **Name form** (Siggi, 2026-12-23): a number stands directly before the part it places,
  * and a hyphen only between a number and a letter: `3,5-dímetýlhex-1-en`,
  * `1-etýl-3-metýlhringpentan`, `4-hýdroxýhex-2-enal`. `joinParts` is the one place that
- * is written.
+ * is written. The `N` that places a group on a nitrogen is written as a number is, and
+ * `tert-bútýl` keeps the hyphen it has in the booklet.
  */
 
-import { bondBetween, neighbours, type Molecule } from './molecule';
+import { readFamilies, type Family } from './families';
+import { bondBetween, isHalogen, neighbours, type Halogen, type Molecule } from './molecule';
 import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
-import { readOxygen, type Family } from './oxygen';
 
 /** The main chain or ring of a name. */
 export interface Parent {
@@ -76,7 +86,7 @@ export interface Parent {
 export type PartKind =
   /** An ester's group on the far side of its oxygen, first in the name: `etýl`. */
   | 'alkyl'
-  /** One or more numbers: `2`, `3,5`. */
+  /** One or more numbers: `2`, `3,5`; and `N`, `N,3` for a group on a nitrogen. */
   | 'locants'
   /** A side group with its multiplier: `metýl`, `dímetýl`, `hringbútýl`, `fenýl`, `oxó`. */
   | 'group'
@@ -86,7 +96,7 @@ export type PartKind =
   | 'stem'
   /** What the bonds make the name end on: `an`, `en`, `díen`, `ýn`. */
   | 'ending'
-  /** What the highest oxygen family adds after it: `ól`, `díól`, `al`, `on`, `sýra`, `at`. */
+  /** What the highest family adds after it: `ól`, `díól`, `al`, `on`, `sýra`, `amín` … */
   | 'suffix'
   /** `bensen`, which takes no stem and no ending. */
   | 'whole';
@@ -97,9 +107,9 @@ export interface NamePart {
 }
 
 export interface SideGroup {
-  /** The parent atom it hangs on. */
+  /** The parent atom it hangs on, or the nitrogen for a group on one. */
   at: number;
-  /** Its name without multiplier: `metýl`, `hringbútýl`, `fenýl`, `hýdroxý`, `oxó`. */
+  /** Its name without multiplier: `metýl`, `hringbútýl`, `fenýl`, `klór`, `metoxý`, `oxó`. */
   name: string;
   /** Its own atoms. */
   atoms: number[];
@@ -110,13 +120,34 @@ export const HYDROXY = 'hýdroxý';
 /** A lower family's =O on the main chain, named in front as a side group. */
 export const OXO = 'oxó';
 
+/** An NH₂ on the main chain below the group the name ends on, named as a side group. */
+export const AMINO = 'amínó';
+
+/** The three-carbon group held by its middle carbon, own name `própan-2-ýl`. */
+export const ISOPROPYL = 'ísóprópýl';
+/** The four-carbon group held by the carbon the other three are on. */
+export const TERT_BUTYL = 'tert-bútýl';
+
+/** The halogens as side groups: their Icelandic names, with no ending added. */
+export const HALOGEN_NAMES: Record<Halogen, string> = {
+  F: 'flúor',
+  Cl: 'klór',
+  Br: 'bróm',
+  I: 'joð',
+};
+
+/** What stands in front of a group on a nitrogen, where another has a number. */
+export const ON_NITROGEN = 'N';
+
 /** What each family makes the name end on. */
 export const FAMILY_SUFFIX: Record<Family, string> = {
   acid: 'sýra',
   ester: 'at',
+  amide: 'amíð',
   aldehyde: 'al',
   ketone: 'on',
   alcohol: 'ól',
+  amine: 'amín',
 };
 
 export interface Named {
@@ -137,6 +168,13 @@ export function compareIcelandic(a: string, b: string): number {
   }
   return a.length - b.length;
 }
+
+/** What the alphabet reads of a side group's name: `tert-bútýl` stands under b. */
+export const alphabetKey = (group: string): string => group.replace(/^tert-/, '');
+
+/** The order side groups are cited in: the alphabet's, `tert-` not counted. */
+export const compareGroups = (a: string, b: string): number =>
+  compareIcelandic(alphabetKey(a), alphabetKey(b));
 
 function stemOf(mol: Molecule, carbons: number): string {
   const stem = CHAIN_STEMS[carbons];
@@ -200,12 +238,20 @@ export function parentCandidates(mol: Molecule): Parent[] {
     return double + triple;
   };
 
-  // Rule 1 among chains: most multiple bonds, then longest, then most double bonds.
+  // Rule 1 among chains: most multiple bonds, then longest, then most double bonds, then
+  // most side groups (counted by what hangs on the chain, whether or not it has a name).
   const chains = chainsOf(mol);
+  const hanging = (chain: Parent) =>
+    chain.atoms.reduce(
+      (sum, id) =>
+        sum + neighbours(mol, id).filter((next) => !chain.atoms.includes(next.atom)).length,
+      0
+    );
   const rank = (chain: Parent) => [
     multiple(chain),
     chain.atoms.length,
     unsaturation(mol, chain).double,
+    hanging(chain),
   ];
   const better = (a: number[], b: number[]) => {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
@@ -226,7 +272,7 @@ export function parentCandidates(mol: Molecule): Parent[] {
 
   // The group the name ends on decides first: the parent is the chain or ring that carries
   // every one of them. A chain and a ring share no atom, so only one kind can.
-  const { principal, carriers, groups } = readOxygen(mol);
+  const { principal, carriers, groups } = readFamilies(mol);
   if (principal !== null) {
     const carries = (parent: Parent) => carriers.every((id) => parent.atoms.includes(id));
     const ring = rings.filter(carries);
@@ -243,7 +289,7 @@ export function parentCandidates(mol: Molecule): Parent[] {
     if (chosen.length === 0) refuse('no chain or ring carries every group the name ends on');
     for (const parent of chosen)
       if (groups.some((group) => !parent.atoms.includes(group.carbon)))
-        refuse('an oxygen group that is not on the main chain or ring');
+        refuse('a group of a lower family that is not on the main chain or ring');
     return chosen;
   }
   if (rings.length === 0) return best;
@@ -283,17 +329,21 @@ function groupName(mol: Molecule, atoms: number[], root: number): string {
   };
   const inside = new Set(atoms);
   const within = (id: number) => neighbours(mol, id).filter((next) => inside.has(next.atom));
-  if (atoms.some((id) => mol.atoms[id].element === 'O'))
-    refuse('a side group with an oxygen has no name here');
+  if (atoms.some((id) => mol.atoms[id].element !== 'C'))
+    refuse('a side group with a group of its own has no name here');
   for (const id of atoms)
     if (within(id).some((next) => next.bond.order !== 1 && !next.bond.aromatic))
       refuse('a side group with a double or triple bond has no name here');
 
   if (atoms.every((id) => mol.ringOf[id] === null)) {
     // An unbranched chain held by its end: metýl, etýl, própýl …
-    if (atoms.some((id) => within(id).length > 2) || within(root).length > 1)
-      refuse('a branched side group has no name here');
-    return `${stemOf(mol, atoms.length)}ýl`;
+    if (atoms.every((id) => within(id).length <= 2) && within(root).length <= 1)
+      return `${stemOf(mol, atoms.length)}ýl`;
+    // The two branched ones the booklet names: single carbons round the one that holds them.
+    const single = within(root).length === atoms.length - 1;
+    if (single && atoms.length === 3) return ISOPROPYL;
+    if (single && atoms.length === 4) return TERT_BUTYL;
+    return refuse('a branched side group has no name here');
   }
   const ring = mol.ringOf[root] === null ? null : mol.rings[mol.ringOf[root] as number];
   if (!ring || ring.length !== atoms.length)
@@ -301,24 +351,47 @@ function groupName(mol: Molecule, atoms: number[], root: number): string {
   return isAromaticRing(mol, ring as number[]) ? 'fenýl' : `hring${stemOf(mol, atoms.length)}ýl`;
 }
 
+/** An ether's smaller part with its oxygen: `metýl` becomes `metoxý`. */
+function etherGroupName(mol: Molecule, atoms: number[], oxygen: number): string {
+  const rest = atoms.filter((id) => id !== oxygen);
+  const root = neighbours(mol, oxygen).find((next) => rest.includes(next.atom))!.atom;
+  const alkyl = groupName(mol, rest, root);
+  if (alkyl !== `${CHAIN_STEMS[rest.length]}ýl` || rest.length > 4)
+    throw new Error(`"${mol.smiles}": an ether whose smaller part is no short chain`);
+  return `${CHAIN_STEMS[rest.length]}oxý`;
+}
+
 /**
- * What hangs on a parent, in the order of the parent's atoms. The oxygens of the group the
- * name ends on are not side groups; a lower family's are, as `hýdroxý` or `oxó`.
+ * What hangs on a parent, in the order of the parent's atoms. The atoms of the group the
+ * name ends on are not side groups; a lower family's are, as `hýdroxý`, `oxó` or `amínó`.
+ * What hangs on an amine's or an amide's nitrogen comes from `nitrogenGroupsOf`.
  */
 export function sideGroupsOf(mol: Molecule, parent: Parent): SideGroup[] {
   const inParent = new Set(parent.atoms);
-  const { principal, groups: oxygenGroups } = readOxygen(mol);
+  const { principal, groups: families, ethers } = readFamilies(mol);
   const groups: SideGroup[] = [];
   for (const at of parent.atoms) {
-    const carried = oxygenGroups.find((group) => group.carbon === at);
+    const carried = families.find((group) => group.carbon === at);
     for (const next of neighbours(mol, at)) {
       if (inParent.has(next.atom)) continue;
-      if (mol.atoms[next.atom].element === 'O') {
-        // An oxygen here with no group of this carbon's is an ester's far side.
-        if (!carried || !carried.oxygens.includes(next.atom))
-          throw new Error(`"${mol.smiles}": the main chain crosses an ester's oxygen`);
+      const { element } = mol.atoms[next.atom];
+      if (isHalogen(element)) {
+        groups.push({ at, name: HALOGEN_NAMES[element], atoms: [next.atom] });
+        continue;
+      }
+      if (ethers.some((ether) => ether.oxygen === next.atom)) {
+        const atoms = branchFrom(mol, next.atom, inParent);
+        groups.push({ at, name: etherGroupName(mol, atoms, next.atom), atoms });
+        continue;
+      }
+      if (element !== 'C') {
+        // An oxygen or a nitrogen here with no group of this carbon's is the far side of an
+        // ester, an amide or a larger amine.
+        if (!carried || !carried.atoms.includes(next.atom))
+          throw new Error(`"${mol.smiles}": the main chain is on the far side of its group`);
         if (carried.family === principal) continue;
         if (carried.family === 'alcohol') groups.push({ at, name: HYDROXY, atoms: [next.atom] });
+        else if (carried.family === 'amine') groups.push({ at, name: AMINO, atoms: [next.atom] });
         else if (carried.family === 'ketone' || carried.family === 'aldehyde')
           groups.push({ at, name: OXO, atoms: [next.atom] });
         else throw new Error(`"${mol.smiles}": a ${carried.family} below the name's ending`);
@@ -334,15 +407,30 @@ export function sideGroupsOf(mol: Molecule, parent: Parent): SideGroup[] {
 }
 
 /**
+ * The carbon groups on the nitrogen of the amine or the amide the name ends on, each `at`
+ * the nitrogen. Empty for any other molecule, and where the nitrogen holds hydrogen only.
+ */
+export function nitrogenGroupsOf(mol: Molecule): SideGroup[] {
+  const { principal, groups } = readFamilies(mol);
+  if (principal !== 'amine' && principal !== 'amide') return [];
+  const main = groups.find((group) => group.family === principal)!;
+  const nitrogen = main.atoms.find((id) => mol.atoms[id].element === 'N') as number;
+  return main.onNitrogen!.map((root) => {
+    const atoms = branchFrom(mol, root, new Set([nitrogen]));
+    return { at: nitrogen, name: groupName(mol, atoms, root), atoms };
+  });
+}
+
+/**
  * An ester's group on the far side of its oxygen (`etýl` in `etýlbútanat`), or null where
  * the name does not end on an ester.
  */
 export function esterAlkylOf(mol: Molecule): SideGroup | null {
-  const { principal, groups } = readOxygen(mol);
+  const { principal, groups } = readFamilies(mol);
   if (principal !== 'ester') return null;
   const ester = groups.find((group) => group.family === 'ester')!;
   const root = ester.alkylRoot as number;
-  const atoms = branchFrom(mol, root, new Set(ester.oxygens));
+  const atoms = branchFrom(mol, root, new Set(ester.atoms));
   return { at: ester.carbon, name: groupName(mol, atoms, root), atoms };
 }
 
@@ -373,10 +461,13 @@ interface Locants {
   multiple: number[];
   double: number[];
   triple: number[];
-  /** Every side group's number, sorted. */
+  /** Every side group's number, sorted. A group on a nitrogen has none. */
   groups: number[];
-  /** The side groups in alphabetical order, each with its sorted numbers. */
-  cited: { name: string; at: number[] }[];
+  /**
+   * The side groups in alphabetical order, each with its sorted numbers and with how many
+   * of its kind are on the nitrogen.
+   */
+  cited: { name: string; at: number[]; onNitrogen: number }[];
 }
 
 function locantsOf(mol: Molecule, parent: Parent, order: number[]): Locants {
@@ -389,14 +480,19 @@ function locantsOf(mol: Molecule, parent: Parent, order: number[]): Locants {
     if (!bond || bond.aromatic || bond.order === 1) continue;
     (bond.order === 2 ? double : triple).push(Math.min(at(a), at(b)));
   }
-  const byName = new Map<string, number[]>();
+  const onNitrogen = nitrogenGroupsOf(mol).map((group) => group.name);
+  const byName = new Map<string, number[]>(onNitrogen.map((name) => [name, []]));
   for (const group of sideGroupsOf(mol, parent))
     byName.set(group.name, [...(byName.get(group.name) ?? []), at(group.at)]);
   const ascending = (a: number, b: number) => a - b;
   const cited = [...byName.entries()]
-    .map(([name, numbers]) => ({ name, at: numbers.sort(ascending) }))
-    .sort((a, b) => compareIcelandic(a.name, b.name));
-  const { carriers } = readOxygen(mol);
+    .map(([name, numbers]) => ({
+      name,
+      at: numbers.sort(ascending),
+      onNitrogen: onNitrogen.filter((other) => other === name).length,
+    }))
+    .sort((a, b) => compareGroups(a.name, b.name));
+  const { carriers } = readFamilies(mol);
   return {
     principal: carriers
       .filter((id) => position.has(id))
@@ -487,25 +583,27 @@ export function partsWith(mol: Molecule, parent: Parent, order: number[]): NameP
   };
   const locants = locantsOf(mol, parent, order);
   const { double, triple, cited } = locants;
-  const { principal } = readOxygen(mol);
+  const { principal } = readFamilies(mol);
   const size = parent.atoms.length;
   const parts: NamePart[] = [];
-  const numbers = (list: number[]) => parts.push({ kind: 'locants', text: list.join(',') });
+  const numbers = (list: (number | string)[]) =>
+    parts.push({ kind: 'locants', text: list.join(',') });
 
   // An ester's far side comes first, with no number.
   const alkyl = esterAlkylOf(mol);
   if (alkyl) parts.push({ kind: 'alkyl', text: alkyl.name });
 
   // Side groups. One alone on a ring with no double bond has only one place to be, unless
-  // the ring carries the group the name ends on: that one is carbon 1.
+  // the ring carries the group the name ends on: that one is carbon 1. On a chain of two
+  // carbons one alone has one place too, and on a single carbon every group has.
   const alone =
-    parent.kind === 'ring' &&
     principal === null &&
-    locants.groups.length === 1 &&
-    locants.multiple.length === 0;
+    (parent.kind === 'ring'
+      ? locants.groups.length === 1 && locants.multiple.length === 0
+      : size === 1 || (size === 2 && locants.groups.length === 1));
   for (const group of cited) {
-    if (!alone) numbers(group.at);
-    const times = BRANCH_MULTIPLIERS[group.at.length];
+    if (!alone) numbers([...Array(group.onNitrogen).fill(ON_NITROGEN), ...group.at]);
+    const times = BRANCH_MULTIPLIERS[group.onNitrogen + group.at.length];
     if (times === undefined) refuse('too many side groups of one kind');
     parts.push({ kind: 'group', text: `${times}${group.name}` });
   }
@@ -549,13 +647,14 @@ export function partsWith(mol: Molecule, parent: Parent, order: number[]): NameP
     const times = principal === 'alcohol' ? { 1: '', 2: 'dí', 3: 'trí' }[held.length] : '';
     if (times === undefined) refuse('more OH groups than the booklet names');
     // Carbon 1 by its nature: an acid, an ester, an aldehyde.
-    const atTheEnd = principal === 'acid' || principal === 'ester' || principal === 'aldehyde';
+    const atTheEnd = principal !== 'alcohol' && principal !== 'ketone' && principal !== 'amine';
     if (atTheEnd && (parent.kind !== 'chain' || held[0] !== 1))
       refuse(`the ${principal} group is not carbon 1 of a chain`);
-    // One place only, and nothing else in the name to number against.
+    // One place only, and nothing else on the chain to number against.
     const onlyPlace =
       held.length === 1 &&
-      (parent.kind === 'ring' || (cited.length === 0 && size <= (principal === 'ketone' ? 3 : 2)));
+      (parent.kind === 'ring' ||
+        (locants.groups.length === 0 && size <= (principal === 'ketone' ? 3 : 2)));
     if (!atTheEnd && !onlyPlace) numbers(held);
     parts.push({ kind: 'suffix', text: `${times}${FAMILY_SUFFIX[principal]}` });
   }
@@ -579,7 +678,7 @@ export function joinParts(parts: NamePart[]): string {
  * numberings do not all give one name.
  */
 export function nameMolecule(mol: Molecule): Named {
-  readOxygen(mol);
+  readFamilies(mol);
   // Two double bonds on one carbon (an allene) are beyond the booklet.
   for (const atom of mol.atoms) {
     const doubles = neighbours(mol, atom.id).filter(

@@ -636,7 +636,9 @@ the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, th
 limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
 where the student marks and numbers the longest chain, and the six practices from the class's
 naming booklet (Ólíkir hliðarhópar, Hringir, Tvítengi og þrítengi, Bensen, Alkóhól, aldehýð og
-ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part; in
+ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part, and four more under
+the menu heading `Framhald í EFNA3LÍ05`, for the third-year elective (2026-12-28: Halógenar og
+greinóttir hliðarhópar; Eterar, amín og amíð; Cis, trans, E og Z; Frá nafni til byggingar); in
 `2-ar/lewis-structures` Kanna, three
 predictions on measured bonds, and the practice Besta formúlan, where the student picks the
 preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond

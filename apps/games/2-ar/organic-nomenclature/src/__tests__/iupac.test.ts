@@ -237,7 +237,11 @@ describe('what it refuses', () => {
       'CCC1=CCC(c2ccccc2)C1',
       /multiple bonds/,
     ],
-    ['a branched side group', 'CCCC(C(C)C)CCC', /branched side group/],
+    [
+      'a branched side group that is not ísóprópýl or tert-bútýl',
+      'CCCCC(C(C)CC)CCCC',
+      /branched side group/,
+    ],
     [
       // Through both pentyl groups the chain is eleven carbons, so the nine the booklet
       // counts are not the longest chain, and what is left over is no side group it names.
@@ -257,7 +261,7 @@ describe('what it refuses', () => {
 
 describe('reading the written line', () => {
   it('refuses what is not a hydrocarbon in this notation', () => {
-    for (const line of ['', 'CN', 'C(C', 'C)C', 'C1CC', 'C=', '=C', 'C()C', 'C.C', 'CC(C)(C)(C)C'])
+    for (const line of ['', 'CS', 'C(C', 'C)C', 'C1CC', 'C=', '=C', 'C()C', 'C.C', 'CC(C)(C)(C)C'])
       expect(() => parseSmiles(line), line).toThrow();
   });
 
