@@ -151,7 +151,7 @@ export const deltaT = (salt: Salt): number => round(endTemp(salt) - num(salt.sta
 export const qSolution = (salt: Salt): number =>
   Math.round(C_WATER * solutionMass(salt) * deltaT(salt));
 
-/** q(gler) = c(gler) × m(bikar) × ΔT, in whole J. */
+/** q(gler) = c(gler) × m(bikarglas) × ΔT, in whole J. */
 export const qGlass = (salt: Salt): number => Math.round(C_GLASS * num(salt.beaker) * deltaT(salt));
 
 /** q(heild): the two printed parts added, so the sum on screen adds up. */
@@ -401,7 +401,7 @@ export function judgeHeat(salt: Salt, entry: HeatEntry): Verdict {
       return wrong('q(lausn) er rétt. Í q(gler) er eðlisvarmi glers notaður: 0,84 J/(g·°C).');
     }
     return wrong(
-      'q(lausn) er rétt. q(gler) = c(gler) × m(bikar) × ΔT, með c(gler) = 0,84 J/(g·°C).'
+      'q(lausn) er rétt. q(gler) = c(gler) × m(bikarglas) × ΔT, með c(gler) = 0,84 J/(g·°C).'
     );
   }
 

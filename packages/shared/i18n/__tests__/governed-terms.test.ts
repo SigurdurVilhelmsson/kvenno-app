@@ -711,6 +711,138 @@ const GOVERNED_TERMS: GovernedTerm[] = [
     guidance:
       'The textbook writes tala Avogadros (tölu Avogadros 10 times, tala Avogadros 5) and never the Avogadro-tala compound; ordabok.md had no entry until 2026-11-15 (year-1 audit). 1-ar/molmassi, 1-ar/einingakedjan and the games-hub card said Avogadro-tala. Feminine: tala Avogadros / tölu Avogadros / tölu Avogadros / tölu Avogadros. The law keeps the same genitive: lögmál Avogadros.',
   },
+  {
+    english: 'solute',
+    correct: 'leyst efni',
+    banned: [/(?<!\p{L})uppleyst(?:u|a)? efni/iu, /(?<!\p{L})uppleyst\p{L}* (?:agn|ögn|eind)/iu],
+    guidance:
+      'Siggi, 2026-12-29 (site text review): the solute is leyst efni, the textbook’s ruled word, and its particles are leystar agnir or eindir. The plain participle stays: efnið er uppleyst í vatni, (aq) þýðir uppleyst í vatni, óuppleyst. Neuter: leyst efni, leysta efnið, leysta efninu, leysta efnisins. 20 places swept in seven games.',
+  },
+  {
+    english: 'mole fraction',
+    correct: 'mólhlutfall',
+    banned: [/mólbrot/i],
+    guidance:
+      'Siggi, 2026-12-29: mólhlutfall, the textbook’s ruled word, correcting ordabok.md, which said mólbrot. Neuter: mólhlutfall, mólhlutfalli, mólhlutfalls, def. mólhlutfallið. The ratio of two coefficients in an equation is then hlutfall stuðlanna, so the word means one thing. 3-ar/gas-law-challenge and 2-ar/intermolecular-forces said mólbrot at ten places; 1-ar/lausnir already said mólhlutfall.',
+  },
+  {
+    english: 'osmosis',
+    correct: 'himnuflæði / flæðiþrýstingur',
+    banned: [/osmós/i],
+    guidance:
+      'Siggi, 2026-12-29: himnuflæði ("official chemistry glossary"), correcting ordabok.md’s osmósa; the pressure is flæðiþrýstingur, the textbook’s word beside it. Neuter himnuflæði; masculine flæðiþrýstingur, acc. flæðiþrýsting. 2-ar/intermolecular-forces said osmósa and osmósuþrýstingur in its section on solutions.',
+  },
+  {
+    english: 'Born-Haber cycle',
+    correct: 'Born-Haber-hringur',
+    banned: [/Born-Haber-hringferl/i],
+    guidance:
+      'Siggi, 2026-12-29: Born-Haber-hringur, the textbook’s ruled word. Masculine: hringurinn, hringinn, hringnum. 2-ar/hess-law said Born-Haber-hringferlið in its two puzzles.',
+  },
+  {
+    english: 'binary acid',
+    correct: 'tvígild sýra',
+    banned: [/tvíundarsýr/i],
+    guidance:
+      'Siggi, 2026-12-29: tvígild sýra, the textbook’s ruled word. Both words decline: tvígild sýra, tvígilda sýru, tvígildar sýrur. 1-ar/nafnakerfid said tvíundarsýra at seven places.',
+  },
+  {
+    english: 'colour-change interval',
+    correct: 'litskiptabil',
+    banned: [/litabreytingasvið/i],
+    guidance:
+      'Siggi, 2026-12-29: an indicator changes colour over its litskiptabil. Neuter: litskiptabil, litskiptabili, def. litskiptabilið, litskiptabilinu. 3-ar/ph-titration said litabreytingasvið.',
+  },
+  {
+    english: 'phenolphthalein',
+    correct: 'fenólþalín',
+    banned: [/fenólft/i],
+    guidance:
+      'Siggi, 2026-12-29: fenólþalín ("official medical glossary, only official reference"), against the textbook’s fenólftalín. Neuter. The class worksheet’s own spelling, with þ and -ein, is quoted once in 3-ar/ph-titration and is not this ban’s business.',
+  },
+  {
+    english: 'electrode',
+    correct: 'raftroð',
+    banned: [/rafskaut/i],
+    guidance:
+      'Siggi, 2026-12-29: raftroð everywhere, as ordabok.md has said (electrode;raftroð); a standard electrode potential is staðalraftroðsspenna. Neuter: raftroð, raftroðið, raftroðinu, plural raftroðin, raftroðum, raftroðanna. 2-ar/redox-reactions and 1-ar/lausnir said rafskaut at 13 places.',
+  },
+  {
+    english: 'logarithm',
+    correct: 'logri',
+    banned: [/l[oó]garitm/i, /náttúruleg\p{L}* logr/iu],
+    guidance:
+      'Siggi, 2026-12-29: logri. Masculine weak: logri, logra, def. logrinn, logrann. ln is náttúrlegur logri and log is tugalogri, as the textbook writes them (náttúrleg- 7 to 1). 2-ar/kinetics said lógaritmi.',
+  },
+  {
+    english: 'amount of substance',
+    correct: 'efnismagn',
+    banned: [/(?<!\p{L})efnamagn/iu],
+    guidance:
+      'Siggi, 2026-12-29: efnismagn, not efnamagn. Neuter. The ban starts at a word boundary, so hvarfefnamagn passes. Nærmynd’s panel heading said Efnamagn in three games.',
+  },
+  {
+    english: 'ammonia',
+    correct: 'ammóníak',
+    banned: [/ammoníak/i],
+    guidance:
+      'Siggi, 2026-12-29: ammóníak with both acutes, as every ammóníum- word has. 1-ar/stilla-efnajofnur and 3-ar/thermodynamics-predictor missed the first.',
+  },
+  {
+    english: 'stock solution',
+    correct: 'stofnlausn',
+    banned: [/birgðalausn/i],
+    guidance:
+      'Siggi, 2026-12-29: stofnlausn. Feminine. Nothing wrong ships; the row holds the ruling.',
+  },
+  {
+    english: 'dihydrogen phosphate',
+    correct: 'dívetnisfosfat / vetnisfosfat',
+    banned: [/d[ií]hýdrógen/i, /hýdrógenfosfat/i],
+    guidance:
+      'Siggi, 2026-12-29: "Dívetnisfosfat. Always use the móno, dí, trí etc, with Icelandic element names." H₂PO₄⁻ is dívetnisfosfat and HPO₄²⁻ vetnisfosfat. Neuter.',
+  },
+  {
+    english: 'gain electrons',
+    correct: 'taka við rafeindum',
+    banned: [/öðl\p{L}* rafeind/iu],
+    guidance:
+      'Siggi, 2026-12-29: an atom tekur við rafeindum and lætur frá sér rafeindir; it does not öðlast them. The verb governs the dative: tekur við einni rafeind, tveimur rafeindum.',
+  },
+  {
+    english: 'supercritical fluid',
+    correct: 'yfirmarksvökvi',
+    banned: [/ofurkr[ií]t/i],
+    guidance:
+      'Siggi, 2026-12-29: yfirmarksvökvi, beside ordabok.md’s yfirmarkmassi. Masculine weak. Nothing wrong ships.',
+  },
+  {
+    english: 'beaker',
+    correct: 'bikarglas',
+    banned: [
+      /(?<!\p{L})bik(?:arinn|arnum|arsins|urum|urunum|ararnir|arana)(?!\p{L})/iu,
+      /Massi bikars/,
+      /m\(bikar\)/,
+    ],
+    guidance:
+      'Siggi, 2026-12-29: bikarglas, as ordabok.md and the textbook (193 to 0) have it. Neuter: bikarglas, bikarglasi, bikarglasinu, plural bikarglös, bikarglösum. The ban names the inflected forms and the two bench labels, because bikar alone is an id in several games.',
+  },
+  {
+    english: 'laboratory balance',
+    correct: 'vog',
+    banned: [/(?<!\p{L})vigt(?:in|ina|inni|arinnar)(?!\p{L})/iu, /Tæki: vigt/],
+    guidance:
+      'Siggi, 2026-12-29: the instrument is vog (67 uses to 4). Feminine: vog, vogin, vogina, voginni. Things are still sold eftir vigt, and the verb vigta stays.',
+  },
+  {
+    english: 'dilute solution',
+    correct: 'þunn lausn',
+    banned: [
+      /(?<!\p{L})(?:sterkari|daufari|þéttari|jafnsterk\p{L}*) (?:\p{L}+-)?(?:\p{L}*lausn)/iu,
+    ],
+    guidance:
+      'Siggi, 2026-12-29 (the review’s question 19): a solution is þynnri or með hærri styrk, never daufari, sterkari or þéttari; two of equal concentration are með sama styrk. Sterkari is still said of acids, bases, forces and bonds.',
+  },
 ];
 
 /** Directories whose rendered strings a student can actually meet. */
@@ -890,6 +1022,76 @@ describe('the letter-lookaround bans', () => {
       'þessi jafna og efnajöfnurnar á undan',
     ]) {
       expect(hits('balanced equation', right), right).toBe(false);
+    }
+  });
+
+  it('solute: uppleyst before efni or a particle, never the plain participle', () => {
+    for (const wrong of [
+      'uppleyst efni',
+      'Uppleysta efnið',
+      'fjölda uppleystra agna',
+      'uppleystum eindum',
+    ]) {
+      expect(hits('solute', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'leyst efni',
+      'óuppleyst efni',
+      'uppleyst í vatni',
+      'allt helst uppleyst',
+      'fjölda leystra agna',
+    ]) {
+      expect(hits('solute', right), right).toBe(false);
+    }
+  });
+
+  it('amount of substance: efnamagn at a word start only', () => {
+    expect(hits('amount of substance', 'Efnamagn í bikarglasinu')).toBe(true);
+    for (const right of ['Efnismagn í bikarglasinu', 'hvarfefnamagn']) {
+      expect(hits('amount of substance', right), right).toBe(false);
+    }
+  });
+
+  it('beaker: the inflected bikar and the two bench labels, never bikarglas or an id', () => {
+    for (const wrong of ['í bikarnum', 'Í bikurunum eru', 'Massi bikars (g)', 'm(bikar)']) {
+      expect(hits('beaker', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'í bikarglasinu',
+      "key: 'bikar'",
+      'bikar: BEAKER',
+      'bikarbónat',
+      'Massi bikarglass (g)',
+    ]) {
+      expect(hits('beaker', right), right).toBe(false);
+    }
+  });
+
+  it('laboratory balance: the instrument, never the idiom or the verb', () => {
+    for (const wrong of ['á vigtinni', 'Tæki: vigt, mæliflöskur']) {
+      expect(hits('laboratory balance', wrong), wrong).toBe(true);
+    }
+    for (const right of ['seldar eftir vigt', 'Vigta', 'á voginni', 'vigtagreining']) {
+      expect(hits('laboratory balance', right), right).toBe(false);
+    }
+  });
+
+  it('dilute solution: sterkari and its kin before a solution, never of an acid or a colour', () => {
+    for (const wrong of [
+      'Sterkari saltlausn',
+      'býr til sterkari lausn',
+      'af jafnsterkri NaCl-lausn',
+      'daufari lausn',
+    ]) {
+      expect(hits('dilute solution', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'sterkari sýra',
+      'þynnri lausn',
+      'lausn með hærri styrk',
+      'Liturinn er sterkari',
+    ]) {
+      expect(hits('dilute solution', right), right).toBe(false);
     }
   });
 

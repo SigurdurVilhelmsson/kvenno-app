@@ -359,7 +359,7 @@ describe('the run', () => {
     expect(text.match(/buffersvæði/g)).toHaveLength(1);
     expect(text.match(/tilsvarandi basi/g)).toHaveLength(1);
     expect(text).toContain('að strikinu');
-    expect(text).toContain('fenólftalín');
+    expect(text).toContain('fenólþalín');
     expect(text).toContain('stuðpúði');
     expect(text).toContain('samoka basi');
     // A student reads `tilraun`, and H⁺ for the acid's ion.

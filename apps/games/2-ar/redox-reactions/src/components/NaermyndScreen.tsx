@@ -369,9 +369,9 @@ function NaermyndScenes({
 
   const amounts = (
     <div className="mb-3">
-      <PhoneDisclosure summary="Efnamagn í bikarnum">
+      <PhoneDisclosure summary="Efnismagn í bikarglasinu">
         <table className="w-full text-sm" aria-live="polite">
-          <caption className="sr-only">Efnamagn í bikarnum</caption>
+          <caption className="sr-only">Efnismagn í bikarglasinu</caption>
           <tbody>
             {rows.map(([name, v]) => (
               <tr key={name} className="border-b border-warm-100 last:border-0">

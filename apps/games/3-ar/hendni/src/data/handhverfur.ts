@@ -150,7 +150,7 @@ export const USE_ITEMS: readonly ChoiceItem[] = [
   {
     id: 'omerkt',
     prompt:
-      'Tvö glös eru ómerkt. Í þeim eru jafnsterkar lausnir af handhverfum mjólkursýru, sín í hvoru. Hvernig er hægt að sjá að þetta eru ekki sömu lausnirnar?',
+      'Tvö glös eru ómerkt. Í þeim eru lausnir af handhverfum mjólkursýru með sama styrk, sín í hvoru. Hvernig er hægt að sjá að þetta eru ekki sömu lausnirnar?',
     options: [
       {
         id: 'ljos',

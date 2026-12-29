@@ -107,7 +107,7 @@ const SLIP_TEXT: Record<GibbsSlip, string> = {
   kilojoule:
     'ΔG° var ekki breytt í J/mól. R er 8,314 J/(mól·K), svo ΔG° í kJ/mól þarf að margfalda með 1000 fyrst.',
   log10:
-    'Þú notaðir log (tugalogrann) í stað ln. Í jöfnunni er náttúrulegi logrinn: notaðu ln og eˣ.',
+    'Þú notaðir log (tugalogrann) í stað ln. Í jöfnunni er náttúrlegi logrinn: notaðu ln og eˣ.',
 };
 
 /**
@@ -317,7 +317,7 @@ function Teach({
             </p>
             <ul className="list-disc space-y-1 pl-5 text-sm text-warm-800">
               <li>
-                Hringurinn í ΔG° merkir staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M. ΔG án
+                Hringurinn í ΔG° merkir staðalaðstæður: gas við 1 bar og leyst efni í 1 M. ΔG án
                 hringsins á við blönduna eins og hún er hverju sinni.
               </li>
               <li>

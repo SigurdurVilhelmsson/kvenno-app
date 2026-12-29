@@ -68,7 +68,7 @@ const PREDICTION_MIX = mixAt(PREDICTION_C);
 export const PREDICTION = {
   /** What the slip rests on; a phone shows it alone, since the picture says the rest. */
   rule: 'Eftir leysnireglunum er silfurklóríð, AgCl, „torleyst“.',
-  setup: `${MIX_VOLUME_ML} mL af ${sci(PREDICTION_C)} M AgNO₃ er hellt saman við ${MIX_VOLUME_ML} mL af jafnsterkri NaCl-lausn.`,
+  setup: `${MIX_VOLUME_ML} mL af ${sci(PREDICTION_C)} M AgNO₃ er hellt saman við ${MIX_VOLUME_ML} mL af NaCl-lausn með sama styrk.`,
   question: 'Fellur silfurklóríð út?',
   options: [
     { id: 'allt', label: 'Já, nær allt silfrið fellur út' },

@@ -113,14 +113,14 @@ function Mix() {
         </div>
       </div>
       <table className="w-full text-left text-sm" aria-live="polite">
-        <caption className="sr-only">Mólbrot og hlutþrýstingur hverrar lofttegundar</caption>
+        <caption className="sr-only">Mólhlutfall og hlutþrýstingur hverrar lofttegundar</caption>
         <thead>
           <tr className="text-warm-700">
             <th scope="col" className="py-1 pr-2">
               Lofttegund
             </th>
             <th scope="col" className="py-1 pr-2">
-              Mólbrot X
+              Mólhlutfall X
             </th>
             <th scope="col" className="py-1">
               Hlutþrýstingur
@@ -154,7 +154,7 @@ function Mix() {
         </tbody>
       </table>
       <p className="text-sm text-warm-700">
-        Bættu argoni við og sjáðu: hlutþrýstingur niturs og súrefnis breytist ekki, en mólbrot
+        Bættu argoni við og sjáðu: hlutþrýstingur niturs og súrefnis breytist ekki, en mólhlutfall
         þeirra minnkar, því heildin vex. Hver lofttegund þrýstir eins og hún væri ein í flöskunni.
       </p>
       <p className="text-xs text-warm-600">
@@ -303,8 +303,9 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
                 </p>
                 <p className="text-center font-mono">P(heild) = P(A) + P(B) + P(C)</p>
                 <p>
-                  <strong>Mólbrot</strong> lofttegundar, X, er mólfjöldi hennar deilt með mólfjölda
-                  allrar blöndunnar. Það segir hve stór hluti heildarþrýstingsins er hennar:
+                  <strong>Mólhlutfall</strong> lofttegundar, X, er mólfjöldi hennar deilt með
+                  mólfjölda allrar blöndunnar. Það segir hve stór hluti heildarþrýstingsins er
+                  hennar:
                 </p>
                 <p className="text-center font-mono">
                   <span className="whitespace-nowrap">X(A) = n(A) / n(heild)</span>

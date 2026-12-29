@@ -334,8 +334,9 @@ test needs the root config's DOM environment.
 - **`þynning`, not `útþynning`**, here, on the hub card and in the page description, as
   `ordabok.md` and the book (18 to 0) write it; a `governed-terms.test.ts` row bans the út- form.
 - **Part 2's scenario about dissolving more glucose was titled `Bæta við leysiefni`**, a word the
-  book uses for solvent as often as for anything; it is now `Bæta við uppleystu efni`, the book's
-  word for solute.
+  book uses for solvent as often as for anything; it became `Bæta við uppleystu efni`, and since
+  2026-12-29 `Bæta við leystu efni`: Siggi ruled `leyst efni` for a solute that day, and the plain
+  participle `uppleyst` stays (`uppleyst í vatni`).
 - **Part 2's options carry `aria-pressed`**, so a screen reader hears which one is chosen before
   Athuga. Since 2026-12-22 they are a radiogroup with `aria-checked`, as in every aligned game.
 - **`data/facts.ts` is gone**: exported, rendered nowhere, and the last place the game said

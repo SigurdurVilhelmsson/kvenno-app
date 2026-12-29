@@ -83,7 +83,7 @@ describe('Útfellingarhvörf Nærmynd on a laptop', () => {
 
   it('shows the amounts open, with each particle marked in its own row', () => {
     const { container, ui } = scenes();
-    expect(ui.queryByRole('button', { name: 'Efnamagn í bikarglasinu' })).toBeNull();
+    expect(ui.queryByRole('button', { name: 'Efnismagn í bikarglasinu' })).toBeNull();
     const marked = [...scene(container)!.querySelectorAll('table tr')]
       .filter((tr) => tr.querySelector('svg'))
       .map((tr) => tr.querySelector('th')!.textContent);

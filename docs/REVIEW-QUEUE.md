@@ -11048,6 +11048,41 @@ subject. Each term has its line in `ordabok.md` and its row in `governed-terms.t
 - [ ] **`rúmfræði rafeindapara` never takes the article**, as in the textbook, so
       `Rafeindalögunin er ferflötungur` became `Rúmfræði rafeindapara er ferflötungur`.
 
+**Sweep 2, solutions, acids and electrochemistry words (all three years):**
+
+- `leyst efni` for a solute (20 places in seven games) and `leystar agnir` for its particles. The
+  plain participle stays: `uppleyst í vatni`, `óuppleyst`.
+- `mólhlutfall` (ten places in Gaslögmál and Millisameindakraftar), `himnuflæði` and
+  `flæðiþrýstingur` (Millisameindakraftar), `Born-Haber-hringur` (Lögmál Hess), `tvígild sýra`
+  (Nafnakerfið), `litskiptabil` and `fenólþalín` (pH Títrun), `raftroð` for every `rafskaut`
+  (Oxun og afoxun, Lausnir, Útfellingarhvörf), `logri` (Hvarfhraði), `efnismagn` on Nærmynd's
+  panel in three games, `ammóníak` with both acutes, `bikarglas` and `vog`.
+- Already the site's word, so only a glossary line and a guard: `stofnlausn`, `yfirmarksvökvi`,
+  `vigtagreining`, `dívetnisfosfat`, `vetnisfosfat`, `tekur við rafeindum`.
+- A solution is `þynnri` or `með hærri styrk` and two alike are `með sama styrk` (question 19):
+  nine sentences that said `sterkari`, `jafnsterkar` or `dauf`.
+
+**Claude's readings in it, for Siggi to overrule:**
+
+- [ ] **Osmosis on Millisameindakraftar's menu.** The card of the section on solutions ends
+      `og flæðiþrýstingur lausna`, and the page's heading is `Himnuflæði`, with `Flæðiþrýstingur`
+      for Π under it.
+- [ ] **The ratio of coefficients in Gaslögmál's Blöndur.** `mólhlutfallið úr jöfnunni` became
+      `hlutfall stuðlanna í jöfnunni`, so that `mólhlutfall` means a mole fraction and nothing
+      else.
+- [ ] **The worksheet's own spelling stays in its parenthesis** in Ediksýrutilraunin:
+      `fenólþalín (á verkseðlinum: fenólþalein)`. The word for the worksheet follows in sweep 3.
+- [ ] **The two heat benches of Lögmál Hess head the column `Massi bikarglass (g)`** and write
+      `m(bikarglas)` in the sums, where the class worksheet says `bikar`. The lab-report criteria
+      keep the worksheet's `massi bikars`.
+- [ ] **`náttúrlegi logrinn`**, not `náttúrulegi`, in Varmafræði and Sýrufastinn, as the textbook
+      writes it seven times to one.
+- [ ] **`Svo þunn sýra rýfur ekki peptíðtengi`** in Prótein, for `Svo dauf sýra`.
+- [ ] **The solute's particles are `leystar agnir` until sweep 3**, which takes `eind` for `ögn`.
+- [ ] **Left as they are:** the book writes `safneiginleikar` nine times to five where the section
+      is named `Samþynningareiginleikar`; not ruled, so not changed. `seldar eftir vigt` in
+      Mólhugtakið's Kanna is the idiom, not the instrument.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

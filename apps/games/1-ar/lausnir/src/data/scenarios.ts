@@ -142,7 +142,7 @@ export const SCENARIOS: Scenario[] = [
       },
     ],
     concept:
-      'Mólstyrkur er mól uppleysta efnisins deilt með rúmmáli lausnar í lítrum. Fleiri mól í sama rúmmáli gefa hærri styrk.',
+      'Mólstyrkur er mól leysta efnisins deilt með rúmmáli lausnar í lítrum. Fleiri mól í sama rúmmáli gefa hærri styrk.',
     visualBefore: { volumeML: 200, concentration: 1.5 },
     visualAfter: { volumeML: 200, concentration: 2.5 },
   },

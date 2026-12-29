@@ -156,7 +156,7 @@ export const challenges: Challenge[] = [
       },
       {
         id: 'd',
-        text: 'Í vatni eru uppleyst efni',
+        text: 'Í vatni eru leyst efni',
         correct: false,
         explanation: 'Hreint vatn er líka seigara en margir lífrænir leysar.',
       },
@@ -389,7 +389,7 @@ export const challenges: Challenge[] = [
       },
       {
         id: 'd',
-        text: 'Uppleyst efni líma sameindirnar saman',
+        text: 'Leyst efni líma sameindirnar saman',
         correct: false,
         explanation: 'Hreint vatn hefur mikla yfirborðsspennu. Sápa í vatni minnkar hana.',
       },

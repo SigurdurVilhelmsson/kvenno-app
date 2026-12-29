@@ -605,7 +605,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sýra',
     difficulty: 'medium',
     elements: ['H', 'Cl'],
-    observable: 'Tvíundarsýra: gas leyst í vatni',
+    observable: 'Tvígild sýra: gas leyst í vatni',
     why: 'Vetnis- + klóríð + sýra. Hún kallast líka saltsýra.',
   },
   {
@@ -615,7 +615,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sýra',
     difficulty: 'medium',
     elements: ['H', 'Br'],
-    observable: 'Tvíundarsýra: gas leyst í vatni',
+    observable: 'Tvígild sýra: gas leyst í vatni',
     why: 'Vetnis- + brómíð + sýra.',
   },
   {
@@ -625,7 +625,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'sýra',
     difficulty: 'hard',
     elements: ['H', 'S'],
-    observable: 'Tvíundarsýra: gas leyst í vatni',
+    observable: 'Tvígild sýra: gas leyst í vatni',
     why: 'Vetnis- + súlfíð + sýra.',
   },
   {

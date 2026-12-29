@@ -173,7 +173,7 @@ function ThreeWarmings() {
 }
 
 const RECORD_COLUMNS = [
-  { key: 'bikar', label: 'Massi bikars (g)' },
+  { key: 'bikar', label: 'Massi bikarglass (g)' },
   { key: 'lausn', label: 'Massi lausnar (g)' },
   { key: 'upphaf', label: 'Upphafshiti (°C)' },
   { key: 'loka', label: 'Lokahiti (°C)' },
@@ -666,14 +666,14 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
               <Given
                 lines={[
                   ['m(lausn)', `${grams(solutionMass(reaction))} g`],
-                  ['m(bikar)', `${BEAKER} g`],
+                  ['m(bikarglas)', `${BEAKER} g`],
                   ['ΔT', `${degrees(deltaT(reaction))} °C`],
                   ['n(NaOH)', `${molesNaohShown()} mól`],
                   ['n(HCl)', ACID_AMOUNT],
                 ]}
                 formulas={[
                   `q(lausn) = ${d(C_WATER, 2)} J/(g·°C) × m(lausn) × ΔT`,
-                  `q(gler) = ${d(C_GLASS, 2)} J/(g·°C) × m(bikar) × ΔT`,
+                  `q(gler) = ${d(C_GLASS, 2)} J/(g·°C) × m(bikarglas) × ΔT`,
                   'q(heild) = q(lausn) + q(gler)',
                 ]}
               />

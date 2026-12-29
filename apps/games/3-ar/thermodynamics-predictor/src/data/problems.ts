@@ -231,7 +231,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 23,
       reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'Myndun ammoníaks',
+      name: 'Myndun ammóníaks',
       deltaH: -91.8,
       deltaS: -199,
       defaultTemp: 298,
@@ -243,7 +243,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 24,
       reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'Myndun ammoníaks í verksmiðju',
+      name: 'Myndun ammóníaks í verksmiðju',
       deltaH: -91.8,
       deltaS: -199,
       defaultTemp: 500,

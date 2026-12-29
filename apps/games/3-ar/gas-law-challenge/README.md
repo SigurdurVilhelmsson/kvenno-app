@@ -522,7 +522,7 @@ Every screen was read cold, with Siggi's five questions (`docs/game-ux-standard.
   of 1440 by 789. `naermynd-laptop.test.tsx` holds the block and `e2e/naermynd-laptop.spec.ts`
   measures it.
 - **Gasblöndur og efnahvörf, the Phase 4 gap (Siggi's pick, 2026-11-15).** The game stopped at one
-  gas. A menu card now opens `components/BlondurScreen.tsx`: Lögmál Daltons, mólbrot, gas safnað
+  gas. A menu card now opens `components/BlondurScreen.tsx`: Lögmál Daltons, mólhlutfall (ruled 2026-12-29; `mólbrot` until then), gas safnað
   yfir vatni and volumes in reactions, then a mixture to explore (three sliders, a stacked bar of
   partial pressures, mole fractions), then eight graded problems ending `N af M rétt`. All eight
   are the book's own, from ch. 9 module m68752, and `data/blondur.ts` builds each answer, worked

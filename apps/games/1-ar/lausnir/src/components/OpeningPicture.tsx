@@ -52,7 +52,7 @@ export function OpeningPicture({ revealed }: { revealed: boolean }) {
     <CardPicture
       width={WIDTH}
       height={HEIGHT}
-      label={`Matarsalt, NaCl, í kornum. Sama salt uppleyst í vatni, með tveimur rafskautum, rafhlöðu og peru: ${solution}.`}
+      label={`Matarsalt, NaCl, í kornum. Sama salt uppleyst í vatni, með tveimur raftroðum, rafhlöðu og peru: ${solution}.`}
       columns={[
         { at: 92, name: 'Matarsalt, NaCl', value: `${formatDecimal(AMOUNT_MMOL, 2)} mmól` },
         {

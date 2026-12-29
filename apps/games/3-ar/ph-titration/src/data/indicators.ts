@@ -44,7 +44,7 @@ export const indicators: Indicator[] = [
   },
   {
     id: 'phenolphthalein',
-    name: 'Fenólftalín',
+    name: 'Fenólþalín',
     pHRange: [8.3, 10.0],
     colorAcidic: 'transparent',
     colorBasic: '#ec4899', // Pink

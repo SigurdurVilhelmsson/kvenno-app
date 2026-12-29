@@ -129,7 +129,7 @@ export const LABS: Record<LabId, Lab> = {
       `Hella ${VOLUME_ML} mL af KSCN-lausninni í bikarglas`,
       'Taka svolítið af lausninni frá í tilraunaglas',
     ],
-    task: `Kennarinn hefur þynnt sterkari lausn niður í ${KSCN_M} M. Helltu lausninni í bikarglas og taktu svolítið af henni frá í tilraunaglas.`,
+    task: `Kennarinn hefur þynnt lausn með hærri styrk niður í ${KSCN_M} M. Helltu lausninni í bikarglas og taktu svolítið af henni frá í tilraunaglas.`,
     status: [
       null,
       'Lausnin í bikarglasinu er tær og litlaus.',
@@ -171,7 +171,7 @@ export const items: LabItem[] = [
     line: 'kscn',
     prompt: `Í tilraunina þarf ${VOLUME_ML} mL af ${KSCN_M} M lausn af kalíumþíósýanati, ${SALT.thiocyanate}. Hve mörg grömm af ${SALT.thiocyanate} eru í lausninni?`,
     fields: [{ key: 'kscn', label: `Massi ${SALT.thiocyanate}`, unit: 'g' }],
-    answer: `n = ${VOLUME_L} L × ${KSCN_M} M = ${SHOWN.thiocyanateMoles.text} mól. ${SHOWN.thiocyanateMoles.text} mól × ${SHOWN.thiocyanateMolarMass.text} g/mól = ${SHOWN.thiocyanateGrams.text} g. Svo lítið er ekki hægt að vigta af nákvæmni, svo kennarinn býr til sterkari lausn og þynnir hana.`,
+    answer: `n = ${VOLUME_L} L × ${KSCN_M} M = ${SHOWN.thiocyanateMoles.text} mól. ${SHOWN.thiocyanateMoles.text} mól × ${SHOWN.thiocyanateMolarMass.text} g/mól = ${SHOWN.thiocyanateGrams.text} g. Svo lítið er ekki hægt að vigta af nákvæmni, svo kennarinn býr til lausn með hærri styrk og þynnir hana.`,
   },
   {
     id: 'jarn',

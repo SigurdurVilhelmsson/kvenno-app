@@ -296,7 +296,7 @@ export function TemperaturePicture({
       {/* Bubbles are named only once they are drawn: before the answer, they would be the answer. */}
       <PictureKey>
         {compound.type === 'solid'
-          ? 'Doppurnar eru uppleyst efni, kornin á botninum óuppleyst. Leysnin á við 100 g af vatni.'
+          ? 'Doppurnar eru efnið sem er uppleyst, kornin á botninum eru óuppleyst. Leysnin á við 100 g af vatni.'
           : `${
               showAfter && tempAfter > tempBefore
                 ? 'Doppurnar eru uppleyst gas, loftbólurnar gas á leið úr vatninu.'

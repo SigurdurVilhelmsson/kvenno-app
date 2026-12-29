@@ -207,7 +207,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
         </h2>
         <p className="text-warm-700 phone:text-sm">
           Hvarfið hér losar varma en óreiða þess minnkar, svo liðirnir tveir toga hvor í sína átt.
-          Hringurinn (°) merkir staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M.
+          Hringurinn (°) merkir staðalaðstæður: gas við 1 bar og leyst efni í 1 M.
         </p>
 
         {/* On a laptop the slider sits beside what it drives, and the way on under the ΔG°

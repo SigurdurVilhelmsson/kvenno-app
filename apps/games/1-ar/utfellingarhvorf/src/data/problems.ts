@@ -91,7 +91,7 @@ const SOURCES: {
     a: ['Ni²⁺', 'Cl⁻'],
     b: ['Na⁺', 'OH⁻'],
     difficulty: 'mid',
-    context: 'Nikkel(II)hýdroxíð er ljósgrænt og er notað í rafskaut endurhlaðanlegra rafhlaðna.',
+    context: 'Nikkel(II)hýdroxíð er ljósgrænt og er notað í raftroð endurhlaðanlegra rafhlaðna.',
   },
   {
     id: 'agno3-k2cro4',

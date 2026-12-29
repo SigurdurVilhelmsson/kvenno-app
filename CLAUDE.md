@@ -2332,6 +2332,23 @@ correcting the glossary's `lanþaníð`; and `staðalform` for scientific notati
 standard state in the book. All but the first are platform rows. **Þ does not case-fold in grep**:
 the vapour-pressure sweep missed an all-capitals `GUFUÞRÝSTINGI` that the JavaScript guard caught.
 
+**Sixteen more on 2026-12-29, Siggi's rulings from the site text review** (the second term sweep,
+`docs/REVIEW-QUEUE.md` C102): `leyst efni` for a solute, not `uppleyst efni`, and its particles are
+`leystar agnir` (the plain participle stays: `uppleyst í vatni`, `óuppleyst`); `mólhlutfall`, not
+`mólbrot`, correcting the glossary (the ratio of two coefficients is then `hlutfall stuðlanna`);
+`himnuflæði` and `flæðiþrýstingur`, not `osmósa` and `osmósuþrýstingur`; `Born-Haber-hringur`
+(masculine: `hringurinn`, `hringnum`); `tvígild sýra` for a binary acid, not `tvíundarsýra`;
+`litskiptabil` for an indicator's colour-change interval; `fenólþalín`, the medical glossary's
+spelling, against the textbook's with `ft` (the worksheet's own `fenólþalein` is quoted once in
+`3-ar/ph-titration`); `raftroð` everywhere, not `rafskaut` (neuter: `raftroðið`, `raftroðin`,
+`raftroðanna`); `logri`, with `náttúrlegur logri` for ln; `efnismagn`; `ammóníak` with both acutes;
+`stofnlausn`; `dívetnisfosfat` and `vetnisfosfat`; an atom `tekur við rafeindum`; `bikarglas`, not
+`bikar`; `vog`, not `vigt` (things are still sold `eftir vigt`, and the verb `vigta` stays); and a
+solution is `þynnri` or `með hærri styrk`, two alike are `með sama styrk`, never `daufari`,
+`sterkari`, `þéttari` or `jafnsterkar` (`sterkari` is still said of acids, bases, forces and bonds).
+All are platform rows; `beaker` and `laboratory balance` name inflected forms only, since `bikar` is
+an id in several games.
+
 **Organic names follow the class booklet since 2026-12-23** (Siggi: "Use the IUPAC numbering and
 hyphen rules, and the Icelandic endings, per the booklet"; the booklet is the naming handout for
 EFNA2EH05's IUPAC week). A number stands directly before the part it places (`bút-1-en`,

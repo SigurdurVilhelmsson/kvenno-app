@@ -49,7 +49,7 @@ export const CSF_CYCLE = {
   formation: -553.5,
 } as const;
 const SRC_BORN_HABER =
-  'Kafli 7, „Styrkur jóna- og samgildra tengja“, Born-Haber-hringferlið fyrir CsF';
+  'Kafli 7, „Styrkur jóna- og samgildra tengja“, Born-Haber-hringurinn fyrir CsF';
 
 const csfSteps = {
   sublimation: {
@@ -333,9 +333,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 7,
-    title: 'Grindarorka sesíumflúoríðs: Born-Haber-hringferlið',
+    title: 'Grindarorka sesíumflúoríðs: Born-Haber-hringurinn',
     description:
-      '🧂 Grindarorka er orkan sem þarf til að aðskilja eitt mól af föstu jónaefni í jónir á gasformi. Hana er ekki hægt að mæla beint, en Born-Haber-hringferlið reiknar hana með lögmáli Hess úr skrefum sem má mæla.',
+      '🧂 Grindarorka er orkan sem þarf til að aðskilja eitt mól af föstu jónaefni í jónir á gasformi. Hana er ekki hægt að mæla beint, en í Born-Haber-hringnum er hún reiknuð með lögmáli Hess úr skrefum sem má mæla.',
     targetEquation: {
       reactants: 'CsF(s)',
       products: 'Cs⁺(g) + F⁻(g)',
@@ -363,9 +363,9 @@ export const PUZZLES: Puzzle[] = [
   },
   {
     id: 8,
-    title: 'Rafeindasækni flúors: hringferlið hina leiðina',
+    title: 'Rafeindasækni flúors: hringurinn hina leiðina',
     description:
-      '🔁 Born-Haber-hringferlið má leysa fyrir hvaða skref sem er, ef hin eru þekkt. Notaðu grindarorku CsF úr síðustu þraut til að finna rafeindasækni flúors.',
+      '🔁 Born-Haber-hringinn má leysa fyrir hvaða skref sem er, ef hin eru þekkt. Notaðu grindarorku CsF úr síðustu þraut til að finna rafeindasækni flúors.',
     targetEquation: {
       reactants: 'F(g) + e⁻',
       products: 'F⁻(g)',

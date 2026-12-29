@@ -13,7 +13,7 @@ import { ALL_PROBLEMS } from './play';
  * The number an empty field shows as an example is no problem's answer.
  *
  * **Why this exists.** The K field's example was 3,2 × 10⁻¹, which is the first problem's Kp, and
- * the ΔG° field's was −33,5, which the grader took for `Myndun ammoníaks` at 298 K (−32,5). A
+ * the ΔG° field's was −33,5, which the grader took for `Myndun ammóníaks` at 298 K (−32,5). A
  * student who copied the grey text was marked right.
  */
 /** The same number with the other sign: the line that asks again names both. */

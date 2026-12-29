@@ -224,7 +224,7 @@ export const VATNSLAUSNIR_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'nacl',
-        text: 'Sterkari saltlausn, NaCl',
+        text: 'Saltlausn með hærri styrk, NaCl',
         why: 'Hvað verður um Cl⁻ við anóðuna?',
       },
       {

@@ -132,7 +132,7 @@ function svaefingargas(): BlondurProblem {
       },
       {
         value: (nO2 / nN2O) * P,
-        text: 'Mólbrot er mól efnisins deilt með heildarmólfjölda, ekki með mólum hinnar lofttegundarinnar.',
+        text: 'Mólhlutfall er mól efnisins deilt með heildarmólfjölda, ekki með mólum hinnar lofttegundarinnar.',
       },
     ],
     source: `${SOURCE}, síðara dæmið um þrýsting gasblöndu`,

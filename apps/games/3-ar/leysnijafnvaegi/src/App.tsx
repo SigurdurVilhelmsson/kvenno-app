@@ -183,7 +183,7 @@ function App() {
               </p>
               <p className="mb-6 text-warm-600 phone:order-1 phone:mb-0 phone:mt-4">
                 Leysnireglurnar segja aðeins já eða nei. Þegar þú reiknar sérðu að svarið fer líka
-                eftir því hve sterkum lausnum er blandað saman.
+                eftir styrk lausnanna sem er blandað saman.
               </p>
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">

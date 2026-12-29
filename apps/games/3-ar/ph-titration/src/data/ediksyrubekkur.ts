@@ -11,7 +11,7 @@
  * is predicted before it is seen, and the prediction is not counted.
  *
  * The screen uses the governed words and names the worksheet's once: strikið (að marki),
- * fenólftalín (fenólþalein), stuðpúði (buffersvæði) and samoka basi (tilsvarandi basi).
+ * fenólþalín (fenólþalein), stuðpúði (buffersvæði) and samoka basi (tilsvarandi basi).
  *
  * Two answers are read off the curve, so each is right anywhere between the two readings
  * that bracket it. The Mæliblað then records the middle of the steepest stretch, and the

@@ -44,7 +44,7 @@ export function StyrkurPicture({ beakers, revealed }: StyrkurPictureProps) {
     <CardPicture
       width={WIDTH}
       height={HEIGHT}
-      label={`Bikarglös með uppleystum eindum. ${inside.join(' ')}`}
+      label={`Bikarglös með leystum eindum. ${inside.join(' ')}`}
       columns={beakers.map((b, i) => ({
         at: middle(i),
         name: b.name,

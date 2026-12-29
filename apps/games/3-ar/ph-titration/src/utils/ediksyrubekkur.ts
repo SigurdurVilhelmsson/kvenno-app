@@ -3,7 +3,7 @@
  * screen (Tilraun 4, EFNA3JL05).
  *
  * The worksheet: NaOH weighed for 250 mL of 0,10 M and its exact concentration worked out;
- * 25,00 mL of an unknown ediksýra titrated to the first pink of fenólftalín; then a second
+ * 25,00 mL of an unknown ediksýra titrated to the first pink of fenólþalín; then a second
  * 25,00 mL titrated with a pH meter in the glass, 1,0 mL at a time and 0,5 mL at a time
  * once within 5 mL of the first titration's end, to 5 mL past it; the curve drawn and read.
  *

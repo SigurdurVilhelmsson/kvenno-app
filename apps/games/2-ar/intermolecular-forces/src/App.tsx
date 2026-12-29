@@ -324,7 +324,7 @@ function App() {
               onClick={() => setActiveLevel('lausnir')}
               title={LAUSNIR_TITLE}
               extra
-              description="Gufunarþrýstingur, suðumark, frostmark og osmósa lausna."
+              description="Gufunarþrýstingur, suðumark, frostmark og flæðiþrýstingur lausna."
               result={
                 progress.lausnirTotal !== undefined
                   ? resultLabel(progress.lausnirCorrect, progress.lausnirTotal)

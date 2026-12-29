@@ -123,7 +123,7 @@ export const KIND_ITEMS: KindItem[] = [
     type: 'kind',
     id: 'ammoniak',
     equation: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-    context: 'Ammoníak er búið til úr nitri og vetni.',
+    context: 'Ammóníak er búið til úr nitri og vetni.',
     kinds: ['samruni'],
     note: 'Súrefni kemur hvergi við sögu, svo að þetta er ekki bruni.',
   },

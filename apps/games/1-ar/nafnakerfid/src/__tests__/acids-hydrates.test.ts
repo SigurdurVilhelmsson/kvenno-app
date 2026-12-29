@@ -44,7 +44,7 @@ describe('acids', () => {
     const pool = buildablePool();
     for (const c of acids) {
       expect(pool, c.formula).toContain(c);
-      expect(ruleFor(c)).toMatch(c.name.startsWith('Vetnis') ? /Tvíundarsýra/ : /Oxósýra/);
+      expect(ruleFor(c)).toMatch(c.name.startsWith('Vetnis') ? /Tvígild sýra/ : /Oxósýra/);
     }
   });
 });

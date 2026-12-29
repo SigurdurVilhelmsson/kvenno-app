@@ -100,9 +100,9 @@ describe('every pH', () => {
 });
 
 describe('the titration with litvísir', () => {
-  it('uses fenólftalín, colourless below the pH it turns at', () => {
+  it('uses fenólþalín, colourless below the pH it turns at', () => {
     const indicator = indicators.find((each) => each.id === WORKSHEET.indicator);
-    expect(indicator?.name).toBe('Fenólftalín');
+    expect(indicator?.name).toBe('Fenólþalín');
     expect(turningPH()).toBe(8.3);
     expect(getIndicatorColor(WORKSHEET.indicator, turningPH() - 0.01)).toBe('transparent');
   });
