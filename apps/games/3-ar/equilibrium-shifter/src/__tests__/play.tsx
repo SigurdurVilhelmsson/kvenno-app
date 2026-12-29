@@ -93,7 +93,7 @@ export function seedProblems(problemsCompleted = 5): void {
 export function openChallenge(): void {
   seedProblems();
   render(<App />);
-  press(/Keppnishamur/);
+  press(/Keppnisham/);
   advance(300);
 }
 

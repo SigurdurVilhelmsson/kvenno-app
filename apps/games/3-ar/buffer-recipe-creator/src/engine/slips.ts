@@ -169,7 +169,7 @@ export const VOLUME_SLIP_TEXT: Record<VolumeSlip, string> = {
   reitir:
     'Rúmmálin hafa víxlast á milli reita: rúmmál sýrunnar fer í fyrri reitinn og rúmmál basans í þann seinni.',
   margfaldad:
-    'V = n ÷ C: deildu mólunum með styrk birgðalausnarinnar í stað þess að margfalda með honum.',
+    'V = n ÷ C: deildu mólunum með styrk stofnlausnarinnar í stað þess að margfalda með honum.',
 };
 
 export function volumeOffText(off: PairOff): string {

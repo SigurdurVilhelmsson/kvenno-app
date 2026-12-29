@@ -94,7 +94,7 @@ export const STEPS: Step[] = [
         <p>
           Tíföld þynning gerir styrk hvers efnis tífalt minni. Teljarinn, [H⁺][F⁻], er margfeldi
           tveggja styrkja og verður því hundraðfalt minni, en nefnarinn, [HF], aðeins tífalt. Rétt
-          eftir þynninguna er brotið því tífalt minna en Ka, og fleiri sameindir klofna þar til það
+          eftir þynninguna er brotið því tífalt minna en Ka og fleiri sameindir klofna þar til það
           er aftur jafnt Ka.
         </p>
         <p>
@@ -126,7 +126,7 @@ export const STEPS: Step[] = [
           {formatDecimal(strongPH(C2), 2)}.
         </p>
         <p>
-          Flússýra er veik: aðeins {ions(C2)} af {UNITS} hafa klofnað, og pH ={' '}
+          Flússýra er veik: aðeins {ions(C2)} af {UNITS} hafa klofnað og pH ={' '}
           {formatDecimal(weakPH(SCENE_ACID, C2), 2)}. Sami styrkur, sami fjöldi sameinda, en rúmlega
           tífalt færri H⁺. Ka segir hversu mikið veik sýra klofnar. Sýrufasti sterkrar sýru er svo
           stór að hún klofnar öll.

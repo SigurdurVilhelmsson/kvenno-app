@@ -58,7 +58,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
         id="game-content"
       >
         <p className="mb-4 text-warm-600 phone:mb-3">
-          Finndu hvort efnahvarf er sjálfgengt og hvað hitastigið gerir
+          Finndu hvort efnahvarf er sjálfgengt og hvaða áhrif hitastigið hefur.
         </p>
 
         <div className="space-y-4 phone:space-y-3">
@@ -173,13 +173,13 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="rounded-lg bg-white p-3">
-              <strong className="text-amber-800">ΔH (vermi)</strong>
+              <strong className="text-amber-800">ΔH (vermibreyting)</strong>
               <p className="mt-1 text-sm text-warm-700">
                 Varminn sem hvarfið losar eykur óreiðu umhverfisins → ΔH &lt; 0 er hagstætt.
               </p>
             </div>
             <div className="rounded-lg bg-white p-3">
-              <strong className="text-violet-800">ΔS (óreiða)</strong>
+              <strong className="text-violet-800">ΔS (óreiðubreyting)</strong>
               <p className="mt-1 text-sm text-warm-700">
                 Óreiða kerfisins vex þegar agnir þess dreifast → ΔS &gt; 0 er hagstætt.
               </p>

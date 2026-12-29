@@ -81,7 +81,7 @@ export function sketchSummary(sketch: Sketch, curve: CurveId): string {
 }
 
 export function placedLine(placed: number, total: number): string {
-  return `${placed} af ${total} punktum komnir`;
+  return `Punktar komnir: ${placed} af ${total}`;
 }
 
 /** The names a screen reader gives the points. */

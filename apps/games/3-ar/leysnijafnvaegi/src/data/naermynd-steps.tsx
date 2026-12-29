@@ -134,7 +134,7 @@ export const STEPS: Step[] = [
           samjón: jón sem er bæði í saltinu og í lausninni fyrir.
         </p>
         <p>
-          Með svo mikið Cl⁻ þarf aðeins örlítið Ag⁺ til að margfeldið [Ag⁺][Cl⁻] nái Ksp.
+          Þegar svona mikið er af Cl⁻ þarf aðeins örlítið Ag⁺ til að margfeldið [Ag⁺][Cl⁻] nái Ksp.
           Mólarleysnin er því aðeins <Sci value={S_COMMON} unit="M" />. Það er meira en {timesLess}{' '}
           sinnum minna en í hreinu vatni. Þetta eru samjónahrif.
         </p>
@@ -143,7 +143,7 @@ export const STEPS: Step[] = [
     ),
   },
   {
-    title: 'Tvær lausnir blandaðar',
+    title: 'Tveimur lausnum blandað saman',
     kind: 'mix',
     equations: ['Ag⁺(aq) + Cl⁻(aq) → AgCl(s)?', 'Q = [Ag⁺][Cl⁻] á móti Ksp'],
     body: (
@@ -168,7 +168,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Með Mohr-títrun er styrkur Cl⁻ mældur: Ag⁺ er bætt út í þar til allt Cl⁻ er fallið út. Hér
-          er líka CrO₄²⁻ í lausninni, og í upphafi er 0,010 M af hvorri jón.
+          er líka CrO₄²⁻ í lausninni og í upphafi er 0,010 M af hvorri jón.
         </p>
         <p>
           Hvítt AgCl fellur út þegar [Ag⁺] nær <Sci value={AG_FOR_AGCL} unit="M" /> en rautt Ag₂CrO₄

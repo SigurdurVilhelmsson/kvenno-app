@@ -793,7 +793,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
                       </p>
                     </div>
                     {problem.deltaN === 0 && (
-                      <p className="mt-1">Δn er núll, svo (R·T)⁰ = 1, og Kp er sama talan og Kc.</p>
+                      <p className="mt-1">Δn er núll, svo (R·T)⁰ = 1 og Kp er sama talan og Kc.</p>
                     )}
                   </Detail>
                 )}
@@ -826,11 +826,11 @@ interface Choice {
 type Shape = 'open' | 'wrong' | 'right' | 'shown';
 
 const SHAPE_WRONG =
-  'Þessi jafna er ekki markjafnan enn. Berðu saman hlið fyrir hlið: hvaða efni eiga að standa vinstra megin, og með hvaða stuðlum?';
+  'Þessi jafna er ekki markjafnan enn. Berðu saman hlið fyrir hlið: hvaða efni eiga að standa vinstra megin og með hvaða stuðlum?';
 
 /** With two equations to add, a species the target does not have must cancel. */
 const SHAPE_WRONG_CANCEL =
-  ' Efni sem er ekki í markjöfnunni þarf að standa sitt hvorum megin með sama stuðli, svo það styttist út.';
+  ' Efni sem er ekki í markjöfnunni þarf að standa beggja vegna með sama stuðli, svo það styttist út.';
 
 const CONSTANT_WRONG: Record<WrongOutcome, string> = {
   veldisvisir:

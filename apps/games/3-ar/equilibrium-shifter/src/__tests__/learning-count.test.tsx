@@ -146,9 +146,9 @@ describe('Æfingahamur', () => {
     advance(300);
 
     expect(screen.getByText(/Rétt svör: 5/)).toBeTruthy();
-    const challenge = screen.getByRole('button', { name: /Keppnishamur/ });
+    const challenge = screen.getByRole('button', { name: /Keppnisham/ });
     expect(challenge.hasAttribute('disabled')).toBe(false);
-    press(/Keppnishamur/);
+    press(/Keppnisham/);
     advance(300);
     expect(screen.getByText('Stig: 0')).toBeTruthy();
   });
@@ -162,9 +162,7 @@ describe('Æfingahamur', () => {
     expect(screen.queryByText(/af 10 rétt/)).toBeNull();
     expect(JSON.parse(localStorage.getItem(LEARNING_KEY) ?? '{}').total).toBeUndefined();
     expect(screen.getByText(/Rétt svör: 1/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
-      true
-    );
+    expect(screen.getByRole('button', { name: /Keppnisham/ }).hasAttribute('disabled')).toBe(true);
     expect(screen.getByText(/\(4 eftir\)/)).toBeTruthy();
   });
 
@@ -227,9 +225,7 @@ describe('Keppnishamur', () => {
   it('is locked until five problems are finished', () => {
     seedProblems(4);
     render(<App />);
-    expect(screen.getByRole('button', { name: /Keppnishamur/ }).hasAttribute('disabled')).toBe(
-      true
-    );
+    expect(screen.getByRole('button', { name: /Keppnisham/ }).hasAttribute('disabled')).toBe(true);
     expect(screen.getByText(/\(1 eftir\)/)).toBeTruthy();
   });
 

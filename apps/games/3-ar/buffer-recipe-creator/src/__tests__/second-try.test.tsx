@@ -340,7 +340,7 @@ describe('Part 2, the count', () => {
   });
 });
 
-describe('3. Stuðpúði úr birgðalausnum', () => {
+describe('3. Stuðpúði úr stofnlausnum', () => {
   it('gates the ratio and the moles, and gives the volumes the loop row', () => {
     const puzzle = openLevel3();
     const t = truth3(puzzle);

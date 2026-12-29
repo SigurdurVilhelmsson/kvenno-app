@@ -392,7 +392,7 @@ function NaermyndFlasks({
       </p>
     ) : atEquilibrium ? (
       <p>
-        Báðar flöskurnar enda í sömu blöndu, 11 CO, 11 H₂O, 9 CO₂ og 9 H₂, og Q = K = {showQ(K)} í
+        Báðar flöskurnar enda í sömu blöndu, 11 CO, 11 H₂O, 9 CO₂ og 9 H₂ og Q = K = {showQ(K)} í
         báðum. Hvörfin hætta ekki: sameindir hvarfast enn í báðar áttir, en jafnhratt, svo fjöldinn
         helst sá sami.
       </p>
@@ -400,7 +400,7 @@ function NaermyndFlasks({
       <p>
         Í fyrri flöskunni er Q minna en K og hvarfið gengur til hægri. Í þeirri seinni er Q stærra
         en K og hvarfið gengur til vinstri. Stuðlarnir í jöfnunni eru allir 1, svo breytingin er
-        jafnstór fyrir öll efnin: þegar eitt CO hvarfast myndast eitt CO₂, og öfugt.
+        jafnstór fyrir öll efnin: þegar eitt CO hvarfast myndast eitt CO₂ og öfugt.
       </p>
     );
 
@@ -493,7 +493,7 @@ function NaermyndFlasks({
   );
   const scaleNote = (
     <p className="text-xs text-warm-500">
-      Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M, og hver flaska byrjar með{' '}
+      Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M og hver flaska byrjar með{' '}
       {formatDecimal(C0, 3)} M af hvoru efni. Fjöldinn er námundaður að heilum ögnum, en Q er
       reiknað úr styrkjunum sjálfum. Bókin gefur ekki upp hve hratt þetta gerist, svo hraðinn er
       valinn til sýnis og tímaásinn hefur engar einingar.

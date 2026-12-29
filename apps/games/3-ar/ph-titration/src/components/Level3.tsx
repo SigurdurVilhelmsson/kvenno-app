@@ -275,7 +275,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                     </Given>
                   )}
                   {given.titrantAdded && (
-                    <Given label="Títrant bætt við:">
+                    <Given label="Títranti bætt við:">
                       {formatDecimal(given.titrantAdded, 1)} mL
                     </Given>
                   )}

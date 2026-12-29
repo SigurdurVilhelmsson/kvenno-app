@@ -444,13 +444,13 @@ function Level2Run({
     } else if (!parts.endpoint && endpoint !== null) {
       wrong.push(
         endpoint < titration.equivalenceVolume
-          ? `Endapunkturinn er meira en ${tolerance} mL frá jafngildispunktinum. Þú stöðvaðir of snemma: títraðu þar til liturinn hefur breyst og helst.`
+          ? `Endapunkturinn er meira en ${tolerance} mL frá jafngildispunktinum. Þú hættir of snemma: títraðu þar til liturinn hefur breyst og helst.`
           : `Endapunkturinn er meira en ${tolerance} mL frá jafngildispunktinum. Þú fórst fram yfir hann: farðu dropa fyrir dropa (+0,05 mL) þegar liturinn fer að breytast.`
       );
     }
     if (!parts.concentration) {
       wrong.push(
-        'Styrkurinn fylgir ekki af endapunktinum sem þú skráðir. Mólfjöldi títrantsins er styrkur hans sinnum rúmmálið úr búrettunni í lítrum, og hvarfið gengur 1:1.'
+        'Styrkurinn kemur ekki heim og saman við endapunktinn sem þú skráðir. Mólfjöldi títrantsins er styrkur hans sinnum rúmmálið úr búrettunni í lítrum og hvarfið gengur 1:1.'
       );
     }
   }
@@ -471,7 +471,7 @@ function Level2Run({
     if (poured > to + puzzle.volumeTolerance) {
       stoppedOff = ` Þú fórst ${formatDecimal(poured - to, 2)} mL fram yfir litaskiptin.`;
     } else if (poured < from - puzzle.volumeTolerance) {
-      stoppedOff = ` Þú stöðvaðir ${formatDecimal(from - poured, 2)} mL áður en litaskiptin byrjuðu.`;
+      stoppedOff = ` Þú hættir ${formatDecimal(from - poured, 2)} mL áður en litaskiptin byrjuðu.`;
     }
   }
 
@@ -552,7 +552,7 @@ function Level2Run({
             {formatDecimal(calculatePH(titration, titration.equivalenceVolume), 1)}.
             <br />
             <strong>Endapunktur</strong> er þar sem litvísirinn skiptir um lit. {chosen.name} gerir
-            það við pH {chosen.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')}, og þar er þessi
+            það við pH {chosen.pHRange.map((pH) => formatDecimal(pH, 1)).join('–')} og þar er þessi
             ferill á milli{' '}
             {colourChangeWindow(titration, chosen.id)
               .map((dv) => formatDecimal(titration.equivalenceVolume + dv, 2))
@@ -600,7 +600,7 @@ function Level2Run({
           <IndicatorSelector
             selectedIndicator={selectedIndicator}
             onSelect={setSelectedIndicator}
-            intro="Litvísirinn fer í flöskuna áður en þú títrar. Þú stöðvar þegar hann skiptir um lit."
+            intro="Litvísirinn fer í flöskuna áður en þú títrar. Þú hættir þegar hann skiptir um lit."
           />
           <div ref={putRef}>
             <LabAction onClick={putIndicator} disabled={!selectedIndicator}>
@@ -614,8 +614,8 @@ function Level2Run({
       {stage === 'titrating' && (
         <div ref={pourRef} className="space-y-2">
           <p className="rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800 phone:leading-snug">
-            Bættu við títranti, og dropa fyrir dropa (+0,05 mL) þegar pH fer að breytast hratt.
-            Þegar liturinn í flöskunni breytist og helst er komið að endapunktinum: skráðu hann.{' '}
+            Bættu við títranti, dropa fyrir dropa (+0,05 mL) þegar pH fer að breytast hratt. Þegar
+            liturinn í flöskunni breytist og helst er komið að endapunktinum: skráðu hann.{' '}
             <span className="whitespace-nowrap">Leyfilegt svigrúm: ±{tolerance} mL</span> frá
             jafngildispunktinum.
           </p>

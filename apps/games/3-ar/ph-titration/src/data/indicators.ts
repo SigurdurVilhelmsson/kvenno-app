@@ -30,7 +30,7 @@ export const indicators: Indicator[] = [
     colorAcidicName: 'rauð',
     colorBasicName: 'gul',
     description:
-      'Hentar við títrun veiks basa með sterkri sýru, og líka sterkrar sýru með sterkum basa',
+      'Hentar við títrun veiks basa með sterkri sýru og líka sterkrar sýru með sterkum basa',
   },
   {
     id: 'bromothymol-blue',
@@ -51,7 +51,7 @@ export const indicators: Indicator[] = [
     colorAcidicName: 'litlaus',
     colorBasicName: 'bleik',
     description:
-      'Hentar við títrun veikrar sýru með sterkum basa, og líka sterkrar sýru með sterkum basa',
+      'Hentar við títrun veikrar sýru með sterkum basa og líka sterkrar sýru með sterkum basa',
   },
   {
     id: 'thymol-blue',

@@ -118,7 +118,7 @@ describe('Jafnvægistilraunin on the menu', () => {
     playFrom(ORDER[0]);
     toMenu();
     expect(savedProblems()).toBe(0);
-    const start = screen.getByRole('button', { name: 'Byrja Keppnishamur' }) as HTMLButtonElement;
+    const start = screen.getByRole('button', { name: 'Byrja Keppnisham' }) as HTMLButtonElement;
     expect(start.disabled).toBe(true);
     expect(document.body.textContent).toContain('(5 eftir)');
     expect(document.body.textContent).toContain('Rétt svör: 0');

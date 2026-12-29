@@ -62,7 +62,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     reaction: 'N₂O₄(g) ⇌ 2NO₂(g)',
     temp: 298,
     symbol: 'Kp',
-    note: 'Allt er lofttegundir, svo K er Kp, reiknað út frá þrýstingi.',
+    note: 'Öll efnin eru lofttegundir, svo K er Kp, reiknað út frá þrýstingi.',
     // The book's own check-your-learning in m68819, whose answer is K = 0,32.
     deltaG: round1(2 * DELTA_F_G['NO₂(g)'] - DELTA_F_G['N₂O₄(g)']),
     source: 'reiknað úr gögnum í viðauka G í kennslubókinni',
@@ -82,7 +82,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
   {
     id: 'haber-298',
     kind: 'K-fra-HS',
-    name: 'Myndun ammoníaks við 298 K',
+    name: 'Myndun ammóníaks við 298 K',
     reaction: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
     temp: 298,
     symbol: 'Kp',

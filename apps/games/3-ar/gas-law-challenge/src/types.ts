@@ -58,7 +58,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
   },
   'gay-lussac': {
     id: 'gay-lussac',
-    nameIs: 'Lögmál Gay-Lussac',
+    nameIs: 'Lögmál Gay-Lussacs',
     formula: 'P₁/T₁ = P₂/T₂',
     description: 'Þrýstingur og hitastig eru í beinu hlutfalli',
     constants: 'V og n eru föst',
@@ -69,10 +69,10 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     id: 'combined',
     nameIs: 'Sameinaða gaslögmálið',
     formula: 'P₁V₁/T₁ = P₂V₂/T₂',
-    description: 'Sameinar lögmál Boyles, Charles og Gay-Lussac',
+    description: 'Sameinar lögmál Boyles, Charles og Gay-Lussacs',
     constants: 'n er fast',
     principleIs:
-      'Þegar fjöldi agna er fastur er PV/T = nR alltaf sama talan, hvernig sem P, V og T breytast. Þess vegna er PV/T jafnt fyrir og eftir breytinguna. Lögmál Boyles, Charles og Gay-Lussac eru sértilvik þar sem ein stærð í viðbót er föst.',
+      'Þegar fjöldi agna er fastur er PV/T = nR alltaf sama talan, hvernig sem P, V og T breytast. Þess vegna er PV/T jafnt fyrir og eftir breytinguna. Lögmál Boyles, Charles og Gay-Lussacs eru sértilvik þar sem ein stærð í viðbót er föst.',
   },
   avogadro: {
     id: 'avogadro',

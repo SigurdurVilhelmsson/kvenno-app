@@ -106,8 +106,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               Um hvað snýst títrun?
             </h2>
             <p className="text-warm-700">
-              Í keiluflösku er sýni af sýru eða basa, og styrkur þess er óþekktur. Úr búrettu er
-              bætt við lausn sem hvarfast við sýnið og hefur þekktan styrk. Hún heitir{' '}
+              Í keiluflösku er sýni af sýru eða basa og styrkur þess er óþekktur. Úr búrettu er bætt
+              við lausn sem hvarfast við sýnið og hefur þekktan styrk. Hún heitir{' '}
               <strong>títrantur</strong>. Á meðan er fylgst með pH í flöskunni. Grafið af pH á móti
               rúmmáli títrantsins heitir <strong>títrunarferill</strong>.
             </p>
@@ -129,7 +129,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   títra. Vel valinn litvísir setur hann mjög nálægt jafngildispunktinum.
                 </li>
                 <li>
-                  <strong>Hálfjafngildispunktur</strong> er þar sem komið er helmingur af því
+                  <strong>Hálfjafngildispunktur</strong> er þar sem kominn er helmingur af því
                   rúmmáli sem þarf til að ná jafngildispunkti. Þá hefur helmingur sýnisins hvarfast.
                 </li>
               </ul>

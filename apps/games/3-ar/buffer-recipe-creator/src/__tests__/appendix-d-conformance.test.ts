@@ -60,7 +60,7 @@ const NO_EXEMPTIONS_BY_DESIGN = true;
 
 /**
  * Problem #30 asks for a buffer's useful range from a stated pKa. Its acid is
- * `Veikt sýra` — a hypothetical, not a substance — so there is no Appendix D row
+ * `Veik sýra` — a hypothetical, not a substance — so there is no Appendix D row
  * to trace it to and nothing is being claimed about a real chemical.
  */
 const HYPOTHETICAL = new Set([5.2]);

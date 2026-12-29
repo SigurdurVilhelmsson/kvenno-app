@@ -207,7 +207,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     type: 'henderson-hasselbalch',
     titleIs: 'Henderson-Hasselbalch: Finndu hlutfall',
     descriptionIs:
-      'Þú þarft stuðpúða með pH = 9,50 úr ammóníaki (NH₃) og ammóníumklóríði (NH₄Cl). pKₐ(NH₄⁺) = 9,26. Hvert þarf hlutfall [NH₃]/[NH₄⁺] að vera?',
+      'Þú þarft stuðpúða með pH = 9,50 úr ammóníaki (NH₃) og ammóníumklóríði (NH₄Cl). pKₐ(NH₄⁺) = 9,26. Hvert þarf hlutfallið [NH₃]/[NH₄⁺] að vera?',
     givenData: {
       pH: 9.5,
       pKa: 9.26,
@@ -380,7 +380,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
       'Eftir jafngildispunkt ræðst pH af OH⁻ sem er umfram. Formíatjónin myndar aðeins um 10⁻⁶ M OH⁻, sem ekki munar um við hliðina á 10⁻² M.',
     solutionStepsIs: [
       'n(OH⁻) = 0,100 M × 25,0 mL = 2,50 mmól og n(HCOOH) = 0,100 M × 20,0 mL = 2,00 mmól',
-      'Umfram: 2,50 − 2,00 = 0,50 mmól OH⁻, og rúmmálið er 20,0 + 25,0 = 45,0 mL',
+      'Umfram: 2,50 − 2,00 = 0,50 mmól OH⁻ og rúmmálið er 20,0 + 25,0 = 45,0 mL',
       '[OH⁻] = 0,50 mmól ÷ 45,0 mL = 1,11 × 10⁻² M',
       'pOH = −log(1,11 × 10⁻²) = 1,95, svo pH = 14,00 − 1,95 = 12,05',
     ],

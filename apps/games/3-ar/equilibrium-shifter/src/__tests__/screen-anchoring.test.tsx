@@ -205,7 +205,7 @@ describe('the game keeps its place and its focus', () => {
   it('Keppnishamur: Næsta brings the clock and the next equation into view', async () => {
     seedProblems();
     render(<App />);
-    press(/Keppnishamur/);
+    press(/Keppnisham/);
     await settle();
     scrollBy.mockClear();
     pickFirstStress(true);
@@ -244,11 +244,11 @@ describe('the game keeps its place and its focus', () => {
 
     seedProblems();
     render(<App />);
-    press(/Keppnishamur/);
+    press(/Keppnisham/);
     await settle();
     press(/Til baka/);
     await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Keppnishamur/ }))
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: /Keppnisham/ }))
     );
   });
 });

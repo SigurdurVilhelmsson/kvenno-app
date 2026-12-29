@@ -67,7 +67,7 @@ export function BufferTest({ pKa, acid, base, acidForm, baseForm }: BufferTestPr
   const both = added.HCl > 0 && added.NaOH > 0;
   const said = untouched
     ? 'Engu hefur verið bætt í.'
-    : `Bætt hefur verið í ${[
+    : `Bætt í alls: ${[
         added.HCl > 0 && `${mol(added.HCl)} af HCl`,
         added.NaOH > 0 && `${mol(added.NaOH)} af NaOH`,
       ]
@@ -77,14 +77,14 @@ export function BufferTest({ pKa, acid, base, acidForm, baseForm }: BufferTestPr
           ? ''
           : Math.abs(net) < 1e-9
             ? ' Þau eyða hvort öðru alveg.'
-            : ` Þau eyða hvort öðru, og eftir standa ${mol(Math.abs(net))} af ${net > 0 ? 'HCl' : 'NaOH'}.`
+            : ` Þau eyða hvort öðru og eftir standa ${mol(Math.abs(net))} af ${net > 0 ? 'HCl' : 'NaOH'}.`
       }`;
 
   const spent =
     now.base === 0
-      ? 'Basinn er búinn. Stuðpúðinn tekur ekki við meira af H⁺, og sýra sem bætist við lækkar pH eins og í hreinu vatni.'
+      ? 'Basinn er búinn. Stuðpúðinn tekur ekki við meira af H⁺ og sýra sem bætist við lækkar pH eins og í hreinu vatni.'
       : now.acid === 0
-        ? 'Sýran er búin. Stuðpúðinn eyðir ekki meira af OH⁻, og basi sem bætist við hækkar pH eins og í hreinu vatni.'
+        ? 'Sýran er búin. Stuðpúðinn eyðir ekki meira af OH⁻ og basi sem bætist við hækkar pH eins og í hreinu vatni.'
         : null;
 
   return (
@@ -240,7 +240,7 @@ export function BufferTest({ pKa, acid, base, acidForm, baseForm }: BufferTestPr
               Hæð ferilsins segir hve mörg mmól af sterkri sýru eða sterkum basa þarf í 1 L til að
               breyta pH um {formatDecimal(CAPACITY_STEP, 1)}.{' '}
               {spent
-                ? 'Nú er annað formið búið, og þá er stuðpúðinn ekki lengur á ferlinum.'
+                ? 'Nú er annað formið búið og þá er stuðpúðinn ekki lengur á ferlinum.'
                 : `Nú þarf um ${formatDecimal(capacityAt(pKa, acid + base, now.pH), 1)} mmól.`}{' '}
               Mest þarf þegar pH = pKa. Með meira af sýrunni og basanum yrði ferillinn hærri.
             </p>

@@ -432,7 +432,7 @@ describe('the menu', () => {
     const app = sources().find((s) => s.file.endsWith('App.tsx'))!.text;
     expect(found(app, /hefur þegar séð pKa/)).toBeUndefined();
     expect(app).toContain(
-      'Í pH Títrun og Stuðpúðum færðu pKa gefinn upp í dæmum. Hér kemur talan sjálf:'
+      'Í pH Títrun og Stuðpúðum færðu pKa gefið upp í dæmum. Hér kemur talan sjálf:'
     );
   });
 });

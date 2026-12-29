@@ -60,7 +60,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Ag⁺',
     anion: 'Br⁻',
     colour: 'fölgult',
-    context: 'Ljósnæma efnið í ljósmyndafilmum. Það er torleystara en AgCl, og Ksp er líka lægra.',
+    context: 'Ljósnæma efnið í ljósmyndafilmum. Það er torleystara en AgCl og Ksp er líka lægra.',
   },
   {
     formula: 'AgI',
@@ -70,7 +70,7 @@ const SOURCES: SaltSource[] = [
     colour: 'gult',
     context: 'Notað til að sá í ský svo að rigni. Það er torleystast af AgCl, AgBr og AgI.',
     divergenceNote:
-      'Íslenska kennslubókin segir 1,5 × 10⁻¹⁶ þar sem Brown segir 8,3 × 10⁻¹⁷ — tæplega tvöfaldur munur. Haldið hér vegna þess að silfurhalíðin þrjú saman sýna leysniröðina, og munurinn er minni en stærðarþrep.',
+      'Íslenska kennslubókin segir 1,5 × 10⁻¹⁶ þar sem Brown segir 8,3 × 10⁻¹⁷ — tæplega tvöfaldur munur. Haldið hér vegna þess að silfurhalíðin þrjú saman sýna leysniröðina og munurinn er minni en stærðarþrep.',
   },
   {
     formula: 'CaF₂',
@@ -87,7 +87,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Pb²⁺',
     anion: 'Cl⁻',
     colour: 'hvítt',
-    context: 'Það leysist mun betur en flest önnur blýsölt, og Ksp er hátt eftir því.',
+    context: 'Það leysist mun betur en flest önnur blýsölt og Ksp er hátt eftir því.',
   },
   {
     formula: 'PbF₂',
@@ -170,7 +170,7 @@ const SOURCES: SaltSource[] = [
     context:
       'Sjúklingur drekkur það fyrir röntgenmyndatöku þótt baríumjónir séu eitraðar. Það er óhætt af því að svo lítið leysist upp.',
     divergenceNote:
-      '**Stærsta ósamræmið í safninu: 209-faldur munur.** Brown segir 1,1 × 10⁻¹⁰, íslenska bókin 2,3 × 10⁻⁸, sem munar 14-földu í mólarleysni. Haldið vegna þess að röntgendæmið er það sannfærandasta sem til er um hvað Ksp þýðir í raun — en ef nemandi flettir því upp í íslensku bókinni fær hann annað svar, og það er þess virði að segja honum það.',
+      '**Stærsta ósamræmið í safninu: 209-faldur munur.** Brown segir 1,1 × 10⁻¹⁰, íslenska bókin 2,3 × 10⁻⁸, sem munar 14-földu í mólarleysni. Haldið vegna þess að röntgendæmið er það sannfærandasta sem til er um hvað Ksp þýðir í raun — en ef nemandi flettir því upp í íslensku bókinni fær hann annað svar og það er þess virði að segja honum það.',
   },
   {
     formula: 'Mn(OH)₂',

@@ -703,7 +703,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 1,
       products: 2,
     },
-    descriptionIs: 'Kolefni brennur í CO þegar lítið er af súrefni.',
+    descriptionIs: 'Kolefni brennur og myndar CO þegar lítið er af súrefni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'O₂' },
       { type: 'increase-temp', target: null },

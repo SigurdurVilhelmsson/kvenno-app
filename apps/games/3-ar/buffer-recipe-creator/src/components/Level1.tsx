@@ -344,7 +344,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
       <ul className="list-disc space-y-1 pl-5">
         <li>Í stuðpúða er bæði veik sýra og samoka basi hennar.</li>
         <li>Þegar jafnmikið er af báðum er pH = pKa.</li>
-        <li>Meira af basanum gefur hærra pH, og meira af sýrunni gefur lægra pH.</li>
+        <li>Meira af basanum gefur hærra pH og meira af sýrunni gefur lægra pH.</li>
       </ul>
     </InfoBox>
   );

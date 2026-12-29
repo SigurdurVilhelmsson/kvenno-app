@@ -48,7 +48,7 @@ const CONCENTRATION: Rule[] = [
   {
     value: (c) =>
       (given(c, 'titrantMolarity') * given(c, 'analyteVolume')) / given(c, 'equivalenceVolume'),
-    text: 'Rúmmálin hafa víxlast. Mólfjöldi basans er styrkur hans sinnum rúmmál hans, og þeim mólfjölda er deilt með rúmmáli sýnisins.',
+    text: 'Rúmmálin hafa víxlast. Mólfjöldi basans er styrkur hans sinnum rúmmál hans og þeim mólfjölda er deilt með rúmmáli sýnisins.',
   },
   {
     value: (c) => (given(c, 'titrantMolarity') * given(c, 'equivalenceVolume')) / 1000,
@@ -63,7 +63,7 @@ const RULES: Record<number, Rule[]> = {
     {
       value: (c) =>
         (given(c, 'titrantMolarity') * given(c, 'analyteVolume')) / given(c, 'analyteMolarity'),
-      text: 'Styrkirnir hafa víxlast. Mólfjöldi sýrunnar er styrkur hennar sinnum rúmmál hennar, og honum er deilt með styrk basans.',
+      text: 'Styrkirnir hafa víxlast. Mólfjöldi sýrunnar er styrkur hennar sinnum rúmmál hennar og honum er deilt með styrk basans.',
     },
     {
       value: (c) => firstEquivalence(c) / 1000,
@@ -109,7 +109,7 @@ const RULES: Record<number, Rule[]> = {
     },
     {
       value: pKaOf,
-      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er enginn basi kominn í flöskuna.',
+      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum og hér er enginn basi kominn í flöskuna.',
     },
   ],
   9: [
@@ -128,7 +128,7 @@ const RULES: Record<number, Rule[]> = {
     },
     {
       value: pKaOf,
-      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er meira komið af basanum en eftir er af sýrunni.',
+      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum og hér er meira komið af basanum en eftir er af sýrunni.',
     },
   ],
   10: [

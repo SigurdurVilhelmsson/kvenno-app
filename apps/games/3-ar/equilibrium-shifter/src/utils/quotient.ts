@@ -95,7 +95,7 @@ function pressureLine(stress: Stress, top: Species[], bottom: Species[]): string
     return `${volume} Teljarinn og nefnarinn verða báðir ${times(above, squeezing)}, svo Q breytist ekki.`;
   }
   const grows = squeezing === above > below;
-  return `${volume} Teljarinn verður ${times(above, squeezing)} en nefnarinn ${times(below, squeezing)}, svo Q ${
+  return `${volume} Teljarinn verður ${times(above, squeezing)} og nefnarinn ${times(below, squeezing)}, svo Q ${
     grows ? 'stækkar' : 'minnkar'
   }.`;
 }

@@ -248,7 +248,7 @@ export const items: LabItem[] = [
     line: 'tharf',
     prompt: `Í tilraunina þarf ${FLASK_ML} mL af ${TARGET_M} M ${BASE}-lausn. Hve mörg grömm af ${BASE} þarf að vigta?`,
     fields: [{ key: 'naoh', label: `Massi ${BASE}`, unit: 'g' }],
-    answer: `n = ${TARGET_M} M × ${FLASK_L} L = ${SHOWN.neededMoles.text} mól. ${SHOWN.neededMoles.text} mól × ${SHOWN.molarMass.text} g/mól = ${SHOWN.neededGrams.text} g. Sjaldnast tekst að vigta nákvæmlega þann massa, og þess vegna er styrkurinn næst reiknaður út frá því sem vogin sýnir.`,
+    answer: `n = ${TARGET_M} M × ${FLASK_L} L = ${SHOWN.neededMoles.text} mól. ${SHOWN.neededMoles.text} mól × ${SHOWN.molarMass.text} g/mól = ${SHOWN.neededGrams.text} g. Sjaldnast tekst að vigta nákvæmlega þann massa og þess vegna er styrkurinn næst reiknaður út frá því sem vogin sýnir.`,
   },
   {
     id: 'styrkur',
@@ -271,7 +271,7 @@ export const items: LabItem[] = [
     line: 'syra1',
     prompt: 'Hver er mólstyrkur ediksýrunnar samkvæmt títruninni með litvísi?',
     fields: [{ key: 'syra1', label: `[${ACID}]`, unit: 'M' }],
-    answer: `Eitt mól af ${BASE} hlutleysir eitt mól af ediksýru. n(${BASE}) = ${SHOWN.baseMolar.text} M × ${USED_L} L = ${SHOWN.usedMoles.text} mól, og jafnmörg mól af ${ACID} voru í sýninu. C = ${SHOWN.usedMoles.text} mól ÷ ${SAMPLE_L} L = ${SHOWN.acidByIndicator.text} M.`,
+    answer: `Eitt mól af ${BASE} hlutleysir eitt mól af ediksýru. n(${BASE}) = ${SHOWN.baseMolar.text} M × ${USED_L} L = ${SHOWN.usedMoles.text} mól og jafnmörg mól af ${ACID} voru í sýninu. C = ${SHOWN.usedMoles.text} mól ÷ ${SAMPLE_L} L = ${SHOWN.acidByIndicator.text} M.`,
   },
   {
     id: 'upphaf',
@@ -350,7 +350,7 @@ export const items: LabItem[] = [
     line: 'pka',
     prompt: `Lestu pH af ferlinum í hálfjafngildispunktinum, við ${SHOWN.half.text} mL.`,
     fields: [{ key: 'pka', label: `pH við ${SHOWN.half.text} mL`, unit: '' }],
-    answer: `Mælirinn sýndi ${d(HALF.from.pH, DECIMALS.pH)} við ${stopText(HALF.from.ml)} mL og ${d(HALF.to.pH, DECIMALS.pH)} við ${stopText(HALF.to.ml)} mL, svo við ${SHOWN.half.text} mL er pH um ${SHOWN.pKa.text}. Þar er [${ACID}] = [CH₃COO⁻], og þá er pH = pKₐ. Sýrufasti ediksýru er því Kₐ = 10^(−${SHOWN.pKa.text}) = ${formatScientific(curveKa())}, og taflan yfir sýrufasta gefur sama gildi.`,
+    answer: `Mælirinn sýndi ${d(HALF.from.pH, DECIMALS.pH)} við ${stopText(HALF.from.ml)} mL og ${d(HALF.to.pH, DECIMALS.pH)} við ${stopText(HALF.to.ml)} mL, svo við ${SHOWN.half.text} mL er pH um ${SHOWN.pKa.text}. Þar er [${ACID}] = [CH₃COO⁻] og þá er pH = pKₐ. Sýrufasti ediksýru er því Kₐ = 10^(−${SHOWN.pKa.text}) = ${formatScientific(curveKa())} og taflan yfir sýrufasta gefur sama gildi.`,
   },
   {
     id: 'basisk',
@@ -535,7 +535,7 @@ export const PREDICTIONS: Prediction[] = [
     ],
     outcome: bandOf(reading(LAST_COARSE)),
     seen: `Eftir ${stopText(LAST_COARSE)} mL sýnir mælirinn ${pHText(LAST_COARSE)}. Ferillinn er nærri flatur.`,
-    explanation: `Á þessum kafla er lausnin stuðpúði (á verkseðlinum: buffersvæði). ${BASE} breytir ${ACID} í CH₃COO⁻, og meðan nóg er af báðum breytist pH lítið. Þetta er kafli B á ferlinum á verkseðlinum.`,
+    explanation: `Á þessum kafla er lausnin stuðpúði (á verkseðlinum: buffersvæði). ${BASE} breytir ${ACID} í CH₃COO⁻ og meðan nóg er af báðum breytist pH lítið. Þetta er kafli B á ferlinum á verkseðlinum.`,
   },
 ];
 
@@ -785,4 +785,4 @@ export const RESULT_NOTE = 'Spáin telst ekki með.';
 export const RESULT_LINE = `Ediksýrulausnin á hillunni var ${SHELF_M} M. Títrunin með litvísi gaf ${SHOWN.acidByIndicator.text} M og títrunin með pH-mæli ${SHOWN.acidByMeter.text} M, svo báðar aðferðirnar voru innan við hálft prósent frá réttu gildi.`;
 /** What the worksheet asks beyond the screen. */
 export const RESULT_REST =
-  'Á verkseðlinum er líka spurt hvers vegna ekki þarf litvísi þegar pH-mælir er notaður, og hvaða agnir eru í lausninni á milli punktanna og eftir jafngildispunktinn.';
+  'Á verkseðlinum er líka spurt hvers vegna ekki þarf litvísi þegar pH-mælir er notaður og hvaða agnir eru í lausninni á milli punktanna og eftir jafngildispunktinn.';

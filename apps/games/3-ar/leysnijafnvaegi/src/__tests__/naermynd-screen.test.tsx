@@ -186,7 +186,7 @@ describe('Leysnijafnvægi Nærmynd', () => {
 
   it('tips the Q meter when the solutions are dilute enough', () => {
     scenes();
-    fireEvent.click(screen.getByRole('button', { name: '3. Tvær lausnir blandaðar' }));
+    fireEvent.click(screen.getByRole('button', { name: '3. Tveimur lausnum blandað saman' }));
     expect(screen.getByText(/Q > Ksp, silfurklóríð fellur út/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /× 10⁻⁵ M/ }));
     expect(screen.getByText(/Q < Ksp, ekkert botnfall/)).toBeTruthy();
@@ -207,7 +207,7 @@ describe('Leysnijafnvægi Nærmynd', () => {
     expect(STEPS.map((s) => s.title)).toEqual([
       'Mettuð lausn',
       'Samjón bætt við',
-      'Tvær lausnir blandaðar',
+      'Tveimur lausnum blandað saman',
       'Mohr-títrun',
     ]);
     for (const s of STEPS) expect(s.equations.length).toBeGreaterThan(0);

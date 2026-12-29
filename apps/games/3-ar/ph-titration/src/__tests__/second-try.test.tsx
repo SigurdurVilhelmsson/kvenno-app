@@ -398,7 +398,9 @@ describe('Part 2: a wrong first try says which part was wrong', () => {
     answer('0,5');
 
     expect(verdict()).toBe(false);
-    expect(panelText()).toContain('Styrkurinn fylgir ekki af endapunktinum sem þú skráðir.');
+    expect(panelText()).toContain(
+      'Styrkurinn kemur ekki heim og saman við endapunktinn sem þú skráðir.'
+    );
     expect(panelText()).not.toContain('Endapunkturinn er meira en');
     expectNoAnswers();
     expect(panelText()).not.toContain(molarity);
@@ -424,10 +426,10 @@ describe('Part 2: a wrong first try says which part was wrong', () => {
     answer(concentrationFrom(t, 5));
 
     expect(verdict()).toBe(false);
-    expect(panelText()).toContain('Þú stöðvaðir of snemma');
+    expect(panelText()).toContain('Þú hættir of snemma');
     expect(panelText()).toContain(`meira en ${comma(puzzle.volumeTolerance, 1)} mL`);
     // The number followed from the endpoint, so the calculation is not faulted.
-    expect(panelText()).not.toContain('Styrkurinn fylgir ekki');
+    expect(panelText()).not.toContain('Styrkurinn kemur ekki heim og saman');
     expectNoAnswers();
 
     press('Reyna aftur');

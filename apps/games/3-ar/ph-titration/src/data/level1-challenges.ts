@@ -151,13 +151,13 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       },
     ],
     hints: {
-      topic: 'Litvísir hefur einn lit neðan við litabreytingasvið sitt og annan ofan við það.',
+      topic: 'Litvísir hefur einn lit neðan við litskiptabil sitt og annan ofan við það.',
       strategy: 'Fenólftalín byrjar að skipta um lit við pH 8,3. Berðu það saman við pH 7.',
       method:
-        'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni.',
+        'Spurningin telur litina upp frá lágu pH til hás. Undir litskiptabilinu hefur litvísirinn fyrri litinn, yfir því þann seinni.',
     },
     explanationIs:
-      'pH 7 er undir litabreytingasviðinu, svo fenólftalín er litlaust. Það kemur ekki að sök: ferillinn er nær lóðréttur við jafngildispunktinn, svo brot úr dropa í viðbót lyftir pH upp fyrir 8,3 og lausnin verður bleik. Fenólftalín hentar því við títrun sterkrar sýru með sterkum basa, eins og metýlrautt og brómþýmólblátt.',
+      'pH 7 er undir litskiptabilinu, svo fenólftalín er litlaust. Það kemur ekki að sök: ferillinn er nær lóðréttur við jafngildispunktinn, svo brot úr dropa í viðbót lyftir pH upp fyrir 8,3 og lausnin verður bleik. Fenólftalín hentar því við títrun sterkrar sýru með sterkum basa, eins og metýlrautt og brómþýmólblátt.',
   },
   {
     id: 4,
@@ -184,14 +184,14 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       },
     ],
     hints: {
-      topic: 'Er pH 2 undir litabreytingasviðinu, inni á því eða yfir því?',
+      topic: 'Er pH 2 undir litskiptabilinu, inni á því eða yfir því?',
       strategy:
         'pH 2 er undir litabreytingasviðinu, 3,1–4,4. Hvaða lit hefur litvísirinn í súrri lausn?',
       method:
-        'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni, og inni í því blandast þeir.',
+        'Spurningin telur litina upp frá lágu pH til hás. Undir litabreytingasviðinu hefur litvísirinn fyrri litinn, yfir því þann seinni og inni í því blandast þeir.',
     },
     explanationIs:
-      'pH 2 er undir litabreytingasviðinu, svo metýlappelsínugult er rautt. Í svo súrri lausn hefur litvísirinn tekið við róteind, og þannig er hann rauður.',
+      'pH 2 er undir litabreytingasviðinu, svo metýlappelsínugult er rautt. Í svo súrri lausn hefur litvísirinn tekið við róteind og þannig er hann rauður.',
   },
   {
     id: 5,
@@ -216,14 +216,14 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
         labelIs: 'Eftir jafngildispunkt',
         isCorrect: false,
         mistake:
-          'Að halda að hver flatur kafli sé stuðpúði. Eftir jafngildispunkt er veika sýran búin og aðeins bætist við OH⁻ sem var þar fyrir.',
+          'Að halda að hver flatur kafli sé stuðpúði. Eftir jafngildispunkt er veika sýran búin og OH⁻ sem bætt er við bætist aðeins við það sem fyrir er.',
       },
       {
         id: 'D',
         labelIs: 'Við upphaf títrunar',
         isCorrect: false,
         mistake:
-          'Að halda að veika sýran ein sé stuðpúði. Stuðpúði þarf líka samoka basann, og hann myndast fyrst þegar basa er bætt við.',
+          'Að halda að veika sýran ein sé stuðpúði. Stuðpúði þarf líka samoka basann og hann myndast fyrst þegar basa er bætt við.',
       },
     ],
     hints: {
@@ -266,7 +266,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
         labelIs: 'Litvísirinn þarf að skipta um lit við pH 7',
         isCorrect: false,
         mistake:
-          'Að halda að litvísir verði að skipta um lit við pH 7. Hann þarf að gera það þar sem ferillinn er brattastur, og sá staður er ekki alltaf við pH 7.',
+          'Að halda að litvísir verði að skipta um lit við pH 7. Hann þarf að gera það þar sem ferillinn er brattastur og sá staður er ekki alltaf við pH 7.',
       },
     ],
     hints: {
@@ -274,7 +274,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       strategy:
         'Jafngildispunktur er ekki alltaf við pH 7. Hvað á litvísirinn að sýna þér þegar hann skiptir um lit?',
       method:
-        'Við jafngildispunktinn er ferillinn nær lóðréttur: einn dropi breytir pH um nokkrar einingar. Hvað gerist ef litvísirinn skiptir um lit löngu fyrir þann kafla, eða löngu eftir hann?',
+        'Við jafngildispunktinn er ferillinn nær lóðréttur: einn dropi breytir pH um nokkrar einingar. Hvað gerist ef litvísirinn skiptir um lit löngu fyrir þann kafla eða löngu eftir hann?',
     },
     explanationIs:
       'Góður litvísir skiptir um lit á bratta kafla ferilsins, svo endapunkturinn fellur innan dropa frá jafngildispunktinum. Hjá sterkri sýru og sterkum basa nær sá kafli frá pH 4 upp í 10, svo nokkrir litvísar duga, t.d. fyrir HCl með NaOH: brómþýmólblátt, metýlrautt og fenólftalín. Hjá veikri sýru er hann styttri og ofar, t.d. fyrir CH₃COOH með NaOH: fenólftalín.',
@@ -311,17 +311,17 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
         labelIs: 'pH byrjar lágt og hækkar; jafngildispunktur er undir pH 7 (um 5,3); metýlrautt',
         isCorrect: false,
         mistake:
-          'Að horfa á lausnina í búrettunni. Ferillinn sýnir pH í flöskunni, og þar er basinn í byrjun.',
+          'Að horfa á lausnina í búrettunni. Ferillinn sýnir pH í flöskunni og þar er basinn í byrjun.',
       },
     ],
     curveType: 'strong-weak',
     hints: {
       topic: 'Ferillinn sýnir pH í flöskunni, ekki í búrettunni. Hér er basinn í flöskunni.',
-      strategy: 'Hvað er í flöskunni í upphafi, og hvað er eftir í henni við jafngildispunkt?',
+      strategy: 'Hvað er í flöskunni í upphafi og hvað er eftir í henni við jafngildispunkt?',
       method:
         'Sýru er bætt í basa, svo pH lækkar. Við jafngildispunkt er NH₄⁺ eftir, sem er veik sýra. Veldu svo litvísi sem skiptir um lit á bratta kaflanum.',
     },
     explanationIs:
-      'Í upphafi er aðeins veikur basi í flöskunni, svo pH er um 11, og það lækkar þegar sýrunni er bætt við. Við jafngildispunkt er allt NH₃ orðið að NH₄⁺, sem er veik sýra, svo pH er undir 7 (um 5,3). Metýlrautt (pH 4,4–6,2) skiptir um lit innan við 0,1 mL frá jafngildispunktinum; brómþýmólblátt og fenólftalín skipta um lit of snemma.',
+      'Í upphafi er aðeins veikur basi í flöskunni, svo pH er um 11 og það lækkar þegar sýrunni er bætt við. Við jafngildispunkt er allt NH₃ orðið að NH₄⁺, sem er veik sýra, svo pH er undir 7 (um 5,3). Metýlrautt (pH 4,4–6,2) skiptir um lit innan við 0,1 mL frá jafngildispunktinum; brómþýmólblátt og fenólftalín skipta um lit of snemma.',
   },
 ];

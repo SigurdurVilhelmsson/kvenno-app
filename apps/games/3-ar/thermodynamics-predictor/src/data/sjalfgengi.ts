@@ -56,7 +56,7 @@ export const SORT_WORDS = {
   body: 'Merktu við þau ferli sem þú heldur að gerist af sjálfu sér, án þess að nokkur hjálpi til.',
   group: 'Ferlin sex',
   action: 'Sjá hvað gerist',
-  outcomes: 'Það sem gerist, og spurning um það',
+  outcomes: 'Það sem gerist og spurning um það',
   question: 'Hvað eiga ferlin fjögur sem gerast sameiginlegt?',
   options: [
     { id: 'out', label: 'Þau losa öll varma' },

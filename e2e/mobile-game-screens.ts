@@ -1145,7 +1145,7 @@ const BUFFER_PART2_MASS: ScreenStep[] = [
   { clickRole: ['button', 'Athuga'] },
 ];
 const BUFFER_PART3: ScreenStep[] = [
-  { clickRole: ['button', '3. Stuðpúði úr birgðalausnum'] },
+  { clickRole: ['button', '3. Stuðpúði úr stofnlausnum'] },
   { wait: 400 },
   { clickRole: ['button', 'Byrja'] },
   { wait: 300 },
@@ -17576,7 +17576,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Hluti 3 — kynning',
-      steps: [{ clickRole: ['button', '3. Stuðpúði úr birgðalausnum'] }, { wait: 400 }],
+      steps: [{ clickRole: ['button', '3. Stuðpúði úr stofnlausnum'] }, { wait: 400 }],
     },
     {
       name: 'Hluti 3 — hlutfall, svarið gefið upp',
@@ -17989,7 +17989,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         ...naermyndScenes(NAERMYND_BY_NAME),
         { wait: 600 },
-        { clickRole: ['button', '3. Tvær lausnir blandaðar'] },
+        { clickRole: ['button', '3. Tveimur lausnum blandað saman'] },
         { wait: 600 },
       ],
     },

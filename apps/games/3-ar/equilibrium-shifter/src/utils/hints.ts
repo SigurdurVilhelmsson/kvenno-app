@@ -24,10 +24,10 @@ export function methodHint(eq: Equilibrium, stress: Stress): string {
   if (isPressure(stress)) {
     return `Leggðu saman stuðlana framan við efnin sem eru merkt (g), fyrst vinstra megin og svo hægra megin. Efni án tölu hefur stuðulinn 1. Hvor hliðin hefur ${
       stress.type === 'increase-pressure' ? 'færri' : 'fleiri'
-    } mól af gasi, eða eru þau jafnmörg?`;
+    } mól af gasi eða eru þau jafnmörg?`;
   }
   if (stress.type === 'add-catalyst') {
-    return 'Hvati lækkar virkjunarorku framhvarfsins og bakhvarfsins jafn mikið. Breytir hann K, eða aðeins því hve fljótt jafnvægi næst?';
+    return 'Hvati lækkar virkjunarorku framhvarfsins og bakhvarfsins jafn mikið. Breytir hann K eða aðeins því hve fljótt jafnvægi næst?';
   }
   const onTheLeft = stress.type === 'add-reactant' || stress.type === 'remove-reactant';
   const added = stress.type === 'add-reactant' || stress.type === 'add-product';
@@ -72,7 +72,7 @@ function rule(stress: Stress): string {
       return 'Hvati flýtir jafn mikið fyrir framhvarfinu og bakhvarfinu.';
     case 'add-reactant':
     case 'add-product':
-      return 'Kerfið hliðrast frá þeirri hlið sem bætt var við.';
+      return 'Kerfið hliðrast frá þeirri hlið sem efni var bætt við.';
     case 'remove-reactant':
     case 'remove-product':
       return 'Kerfið hliðrast í átt að þeirri hlið sem tekið var af.';

@@ -126,7 +126,7 @@ export const STEPS: Step[] = [
           til um.
         </p>
         <p>
-          Jafnvægið er virkt: sameindir klofna og jónir sameinast aftur í sífellu, en hlutföllin
+          Jafnvægið er kvikt: sameindir klofna og jónir sameinast aftur í sífellu, en hlutföllin
           haldast þau sömu.
         </p>
         <p>
@@ -136,8 +136,8 @@ export const STEPS: Step[] = [
     ),
     note: (
       <>
-        Í réttu hlutfalli væri aðeins {formatDecimal(trueMinorParticles(0), 2)} af H⁺-jón á móti 20
-        sameindum, sem sæist ekki. Við sýnum eina CH₃COO⁻ og eina H⁺ með strikahring.
+        Í réttum hlutföllum væri aðeins {formatDecimal(trueMinorParticles(0), 2)} af H⁺-jón á móti
+        20 sameindum, sem sæist ekki. Við sýnum eina CH₃COO⁻ og eina H⁺ með strikahring.
       </>
     ),
   },
@@ -156,7 +156,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           <strong>Na⁺ er meðjón.</strong> Hún hvarfast hvorki við ediksýru, asetatjónir né vatn og
-          hefur engin áhrif á pH. Hún er samt í lausninni, ein Na⁺ fyrir hverja OH⁻ sem bætt er við,
+          hefur engin áhrif á pH. Hún er samt í lausninni, ein Na⁺ fyrir hverja OH⁻ sem bætt er við
           og er því sýnd í daufum gráum lit héðan í frá.
         </p>
       </>
@@ -302,9 +302,10 @@ export const STEPS: Step[] = [
     ),
     note: (
       <>
-        Í réttu hlutfalli væri ein OH⁻ á móti um {Math.round(eqS.conc.A / eqS.conc.OH / 100) * 100}{' '}
-        asetatjónum, aðeins {formatDecimal(trueMinorParticles(V_EQ), 3)} af ögn hér. Við sýnum eina
-        CH₃COOH og eina OH⁻ með strikahring.
+        Í réttum hlutföllum væri ein OH⁻ á móti um{' '}
+        {Math.round(eqS.conc.A / eqS.conc.OH / 100) * 100} asetatjónum, aðeins{' '}
+        {formatDecimal(trueMinorParticles(V_EQ), 3)} af ögn hér. Við sýnum eina CH₃COOH og eina OH⁻
+        með strikahring.
       </>
     ),
   },

@@ -215,7 +215,7 @@ export const COEFFICIENT_FIELDS: Field[] = [...IN_ACID.left, ...IN_ACID.right].m
 const ELEMENT_NAME: Record<string, string> = { Mg: 'Magnesíum', H: 'Vetni', Cl: 'Klór' };
 
 const CHARGES_LOOK =
-  'Magnesíum er í flokki 2 og myndar jónina Mg²⁺. Hvaða hleðslu fær súrefni, og hver verður þá formúla oxíðsins?';
+  'Magnesíum er í flokki 2 og myndar jónina Mg²⁺. Hvaða hleðslu fær súrefni og hver verður þá formúla oxíðsins?';
 const COUNT_OXYGEN = 'Teldu súrefnisatómin hvorum megin við örina.';
 
 // --------------------------------------------------------------------- items
@@ -255,7 +255,7 @@ export const items: LabItem[] = [
       },
     ],
     answer:
-      'Hvarfið er útvermið: það gefur frá sér orku sem varma og skært ljós, svo ΔH < 0. Vermibreytingin er varminn sem hvarfið tekur til sín við stöðugan þrýsting, og hér er hún neikvæð því varminn fer frá efnunum. Loginn þurfti aðeins til að koma hvarfinu af stað.',
+      'Hvarfið er útvermið: það gefur frá sér orku sem varma og skært ljós, svo ΔH < 0. Vermibreytingin er varminn sem hvarfið tekur til sín við stöðugan þrýsting og hér er hún neikvæð því varminn fer frá efnunum. Logann þurfti aðeins til að koma hvarfinu af stað.',
   },
   {
     id: 'oxun',
@@ -292,7 +292,7 @@ export const items: LabItem[] = [
     id: 'lengd',
     line: 'lengst',
     lab: 'syra',
-    prompt: `Hver cm af borðanum vegur ${PER_CM} g. Hve mörg grömm af magnesíum getur sýran í glasinu mest leyst upp, og hve langur bútur er það?`,
+    prompt: `Hver cm af borðanum vegur ${PER_CM} g. Hve mörg grömm af magnesíum getur sýran í glasinu mest leyst upp og hve langur bútur er það?`,
     fields: [
       { key: 'm', label: 'Mesti massi Mg', unit: 'g' },
       { key: 'L', label: 'Lengsti bútur', unit: 'cm' },
@@ -303,7 +303,7 @@ export const items: LabItem[] = [
     id: 'styrkur',
     line: 'styrkur',
     lab: 'butur',
-    prompt: `Búturinn, ${STRIP_CM} cm, leystist allur upp. Hve mörg mól af magnesíum voru í honum, og hver er mólstyrkur Mg²⁺ í lausninni?`,
+    prompt: `Búturinn, ${STRIP_CM} cm, leystist allur upp. Hve mörg mól af magnesíum voru í honum og hver er mólstyrkur Mg²⁺ í lausninni?`,
     fields: [
       { key: 'n', label: 'Magnesíum í bútnum', unit: 'mól' },
       { key: 'c', label: '[Mg²⁺]', unit: 'M' },
@@ -380,7 +380,7 @@ export const items: LabItem[] = [
     line: 'thynning',
     prompt: `Megn saltsýra (á verkseðlinum: óþynnt saltsýra) er ${STOCK_M} M. Hve marga mL af henni þarf í ${DILUTED_ML} mL af ${ACID_M} M saltsýru?`,
     fields: [{ key: 'V', label: 'Megn saltsýra', unit: 'mL' }],
-    answer: `M₁V₁ = M₂V₂, svo V₁ = ${ACID_M} M × ${DILUTED_ML} mL / ${STOCK_M} M = ${SHOWN.stockMl.text} mL. Sýran er sett út í vatn, aldrei vatn út í megna sýru, og svo er fyllt með vatni upp að ${DILUTED_ML} mL.`,
+    answer: `M₁V₁ = M₂V₂, svo V₁ = ${ACID_M} M × ${DILUTED_ML} mL / ${STOCK_M} M = ${SHOWN.stockMl.text} mL. Sýran er sett út í vatn, aldrei vatn út í megna sýru og svo er fyllt með vatni upp að ${DILUTED_ML} mL.`,
   },
   {
     id: 'gerd',
@@ -633,7 +633,7 @@ export const TARGETS = {
     slips: [
       {
         value: (WORKSHEET.stockMolar * WORKSHEET.dilutedMl) / WORKSHEET.acidMolar,
-        text: `Þú deildir í öfuga átt. Megna sýran er sterkari, svo það þarf minna af henni en ${DILUTED_ML} mL.`,
+        text: `Þú deildir í öfuga átt. Megna sýran hefur meiri styrk, svo það þarf minna af henni en ${DILUTED_ML} mL.`,
       },
       {
         value: WORKSHEET.dilutedMl - stockMlRaw(),

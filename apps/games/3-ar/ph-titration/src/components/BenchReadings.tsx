@@ -28,7 +28,7 @@ export const BenchReadings: React.FC<BenchReadingsProps> = ({ volumeAdded, total
     ['Búretta', `${formatDecimal(volumeAdded, 2)} mL`],
     ['Í flöskunni', `${formatDecimal(totalVolume, 1)} mL`],
     ['pH', formatDecimal(pH, 2)],
-    ['Eðli', phCharacter(pH)],
+    ['Lausnin', phCharacter(pH)],
   ];
   return (
     <dl className="grid grid-cols-[auto_auto] justify-start gap-x-3 gap-y-1.5 rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5 text-sm md:gap-y-2 md:px-4 md:py-3 phone:gap-y-1 phone:px-2.5 phone:py-2">
