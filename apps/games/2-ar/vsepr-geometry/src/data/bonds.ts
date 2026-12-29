@@ -83,7 +83,7 @@ export function drawingWords(mol: Molecule, hydrogensDrawn: boolean): string {
       ? `${describeCarbon(mol, id)} Á því ${count === 1 ? 'er' : 'eru'} ${vetni}.`
       : describeCarbon(mol, id);
   });
-  return `Beinagrindarmynd. ${carbons.join(' ')}`;
+  return `Grindarmynd. ${carbons.join(' ')}`;
 }
 
 /**

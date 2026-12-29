@@ -1,5 +1,5 @@
 /**
- * Kerspenna: the half-cells Kanna offers and the ten Æfa items. No key is stored: E°ker, ΔG° and
+ * Kerspenna: the half-cells Kanna offers and the ten Æfa items. No key is stored: E°cell, ΔG° and
  * whether a reaction is sjálfgengt come from the book's table through `engine/kerspenna.ts`, and
  * a half-reaction's key is the table's own row. `kerspenna.test.ts` holds every item to that.
  */
@@ -84,7 +84,7 @@ interface Base {
   question: string;
 }
 
-/** E°ker of the cell two half-cells make. */
+/** E°cell of the cell two half-cells make. */
 export interface PotentialItem extends Base {
   kind: 'ecell';
   couples: readonly [Couple, Couple];
@@ -123,19 +123,19 @@ export const KER_ITEMS: readonly KerItem[] = [
     id: 'ecell-ni-cu',
     kind: 'ecell',
     couples: ['Ni2+/Ni', 'Cu2+/Cu'],
-    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Cu²⁺/Cu. Hver er E°ker?',
+    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Cu²⁺/Cu. Hver er E°cell?',
   },
   {
     id: 'ecell-mg-ag',
     kind: 'ecell',
     couples: ['Ag+/Ag', 'Mg2+/Mg'],
-    question: 'Galvaníker er gert úr hálfkerunum Ag⁺/Ag og Mg²⁺/Mg. Hver er E°ker?',
+    question: 'Galvaníker er gert úr hálfkerunum Ag⁺/Ag og Mg²⁺/Mg. Hver er E°cell?',
   },
   {
     id: 'ecell-al-ni',
     kind: 'ecell',
     couples: ['Ni2+/Ni', 'Al3+/Al'],
-    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Al³⁺/Al. Hver er E°ker?',
+    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Al³⁺/Al. Hver er E°cell?',
   },
   {
     id: 'stefna-cu-ag',

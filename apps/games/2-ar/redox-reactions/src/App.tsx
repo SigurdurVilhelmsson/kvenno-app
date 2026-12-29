@@ -252,8 +252,8 @@ function App() {
           <p
             className={`text-center text-warm-600 phone:text-sm ${fromYear3 ? 'mb-2' : 'mb-8 phone:mb-3'}`}
           >
-            Rafeindir flytjast á milli efna: hvað tapar þeim, hvað öðlast þær og hvernig er jafnan
-            stillt?
+            Rafeindir flytjast á milli efna: hvað tapar þeim, hvað tekur við þeim og hvernig er
+            jafnan stillt?
           </p>
           {fromYear3 && (
             <p

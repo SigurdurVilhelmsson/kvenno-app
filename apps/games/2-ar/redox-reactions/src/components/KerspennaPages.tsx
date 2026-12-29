@@ -110,7 +110,7 @@ function Kanna() {
               )}
             </div>
             <p>
-              E°ker = {volts(standardPotential(cell.cathode))} − (
+              E°cell = {volts(standardPotential(cell.cathode))} − (
               {volts(standardPotential(cell.anode))}) = <strong>{volts(ecell(cell), 2)} V</strong>
             </p>
             <p>
@@ -134,15 +134,15 @@ function PotentialPage() {
     <>
       <h2 className={HEADING}>Staðalkerspenna</h2>
       <p className="text-warm-700">
-        Hvert hálfker hefur <strong>staðalrafskautsspennu</strong>, E°. Merkið ° þýðir að hún á við
+        Hvert hálfker hefur <strong>staðalafoxunarspennu</strong>, E°. Merkið ° þýðir að hún á við
         staðalaðstæður: styrkur lausna er 1 M, þrýstingur 1 bar og hitinn 25 °C. Hún stendur í töflu
         í viðauka kennslubókarinnar, í voltum (V), og þar er hvert hálfhvarf skrifað sem afoxun. Í
-        galvaníkeri er hálfkerið með hærra E° katóðan og hitt er anóðan. Staðalkerspennan, E°ker, er
-        munurinn:
+        galvaníkeri er hálfkerið með hærra E° katóðan og hitt er anóðan. Staðalkerspennan, E°cell,
+        er munurinn:
       </p>
-      <p className={EQUATION}>E°ker = E°katóða − E°anóða</p>
+      <p className={EQUATION}>E°cell = E°katóða − E°anóða</p>
       <InfoBox heading={`Dæmi: ${EXAMPLE_COUPLES.map(coupleLabel).join(' og ')}`}>
-        E°ker = {volts(standardPotential(example.cathode))} − (
+        E°cell = {volts(standardPotential(example.cathode))} − (
         {volts(standardPotential(example.anode))}) = {volts(ecell(example), 2)} V
       </InfoBox>
       <InfoBox kind="watch">
@@ -153,15 +153,15 @@ function PotentialPage() {
 
       <h2 className={HEADING}>Er hvarfið sjálfgengt?</h2>
       <p className="text-warm-700">
-        Sjálfgengt hvarf gerist af sjálfu sér, eins og hvarfið í galvaníkeri. E°ker þess er jákvæð.
-        Sé sama hvarf skrifað í hina áttina skiptast anóðan og katóðan á, svo E°ker verður neikvæð:
+        Sjálfgengt hvarf gerist af sjálfu sér, eins og hvarfið í galvaníkeri. E°cell þess er jákvæð.
+        Sé sama hvarf skrifað í hina áttina skiptast anóðan og katóðan á, svo E°cell verður neikvæð:
         í þá átt er hvarfið ekki sjálfgengt.
       </p>
       <p className="text-warm-700">
-        Af E°ker má reikna breytingu á frjálsri orku, ΔG°. Hún segir hve mikilli vinnu hvarfið getur
-        skilað í mesta lagi, hér sem raforku, og er neikvæð þegar hvarfið er sjálfgengt:
+        Af E°cell má reikna breytingu á frjálsri orku, ΔG°. Hún segir hve mikilli vinnu hvarfið
+        getur skilað í mesta lagi, hér sem raforku, og er neikvæð þegar hvarfið er sjálfgengt:
       </p>
-      <p className={EQUATION}>ΔG° = −n · F · E°ker</p>
+      <p className={EQUATION}>ΔG° = −n · F · E°cell</p>
       <ul className="list-disc space-y-1 pl-5 text-sm text-warm-700">
         <li>n er fjöldi rafeinda sem flytjast í stilltu jöfnunni, í mólum.</li>
         <li>
@@ -172,7 +172,7 @@ function PotentialPage() {
 
       <Kanna />
       <p className="text-xs text-warm-600">
-        Heimild: Efnafræði 2e, kafli 17, og viðauki um staðalrafskautsspennu.
+        Heimild: Efnafræði 2e, kafli 17, og viðauki um staðalafoxunarspennu.
       </p>
     </>
   );
