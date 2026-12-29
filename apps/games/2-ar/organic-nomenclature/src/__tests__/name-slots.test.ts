@@ -5,10 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { parseSmiles } from '@shared/engine/molecule';
+import { describeCarbon, listed } from '@shared/engine/moleculeWords';
+
 import { PRACTICES } from '../data/naming-practice';
 import { nameMolecule, numberingsOf } from '../utils/iupac';
 import { sideGroupsOf } from '../utils/iupac';
-import { parseSmiles } from '../utils/molecule';
 import {
   NO_NUMBER,
   baseOf,
@@ -16,7 +18,6 @@ import {
   bondWords,
   bondsUnder,
   chipLabel,
-  describeCarbon,
   describeMarked,
   describeNumbered,
   emptyPicks,
@@ -25,7 +26,6 @@ import {
   hyphensBefore,
   isComplete,
   isRightOrder,
-  listed,
   locantsUnder,
   nameHint,
   numberingStatus,

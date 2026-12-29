@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 
+import type { Molecule } from '@shared/engine/molecule';
+
 import { PRACTICES, type PracticeId } from '../data/naming-practice';
 import { nameMolecule, numberingsOf, partsWith } from '../utils/iupac';
-import type { Molecule } from '../utils/molecule';
 import { chipLabel, hasNumbers, trayFor } from '../utils/nameSlots';
 
 /**

@@ -8,7 +8,8 @@
  * **The drawing follows the order the molecule was written in** (`molecule.ts`). The atoms
  * outside brackets run across the picture as a zig-zag; a bracketed branch stands off its
  * atom into the widest free angle, and carries on as a zig-zag of its own. A ring is a
- * regular polygon. A carbon with a triple bond is drawn straight, as it is.
+ * regular polygon. A carbon with a triple bond, or with two double bonds, is drawn straight, as
+ * it is.
  *
  * So the person who writes a molecule chooses its picture: the same molecule written from
  * another end, or with another arm inside the brackets, bends differently. That is what
@@ -20,7 +21,7 @@
  * two carbons' touch targets from overlapping.
  */
 
-import { neighbours, type Molecule } from './molecule';
+import { hydrogensOn, neighbours, type Molecule } from './molecule';
 
 export interface Point {
   x: number;
@@ -154,7 +155,8 @@ export function layoutMolecule(mol: Molecule, bond = BOND, margin = MARGIN): Lay
       const taken = neighbours(mol, id)
         .filter((next) => placed[next.atom] !== null)
         .map((next) => direction(at(id), at(next.atom)));
-      const straight = neighbours(mol, id).some((next) => next.bond.order === 3);
+      const orders = neighbours(mol, id).map((next) => next.bond.order);
+      const straight = orders.includes(3) || orders.filter((order) => order === 2).length === 2;
       const onward = (back: number) => (straight ? back + 180 : zigzag(id, back));
       const chosen = new Map<number, number>();
       const main = todo.find((child) => !mol.branch[child]);
@@ -205,6 +207,55 @@ export function layoutMolecule(mol: Molecule, bond = BOND, margin = MARGIN): Lay
     width: Math.max(...shifted.map((point) => point.x)) + margin,
     height: Math.max(...shifted.map((point) => point.y)) + margin,
   };
+}
+
+/** A hydrogen drawn in: the atom it is on, and where its letter stands. */
+export interface HydrogenPoint {
+  atom: number;
+  point: Point;
+}
+
+/** How far a hydrogen's letter stands from the middle of its atom, in px. */
+export const HYDROGEN_REACH = 30;
+
+/** Room round a drawing whose hydrogens are drawn in, or may be. */
+export const HYDROGEN_MARGIN = HYDROGEN_REACH + 9;
+
+/**
+ * Where the hydrogens a line drawing leaves out would stand: spread through the widest angle
+ * each atom's bonds leave free. The hydrogen of an OH group turns to the side with more room,
+ * since the two bonds of an oxygen do not lie on one line. A carbon bonded to four carbons
+ * brings its neighbours' hydrogens too close together to read, so no such molecule is shown
+ * this way.
+ */
+export function hydrogenPoints(
+  mol: Molecule,
+  layout: Layout,
+  reach = HYDROGEN_REACH
+): HydrogenPoint[] {
+  const drawn: HydrogenPoint[] = [];
+  const room = (point: Point, skip: number) =>
+    Math.min(
+      ...layout.points
+        .filter((_, id) => id !== skip)
+        .concat(drawn.map((each) => each.point))
+        .map((other) => Math.hypot(other.x - point.x, other.y - point.y))
+    );
+  for (const { id, element } of mol.atoms) {
+    const count = hydrogensOn(mol, id);
+    if (count === 0) continue;
+    const from = layout.points[id];
+    const taken = neighbours(mol, id).map((next) => direction(from, layout.points[next.atom]));
+    let angles: number[];
+    if (taken.length === 0) angles = Array.from({ length: count }, (_, k) => (360 * k) / count);
+    else if (element === 'O') {
+      angles = [taken[0] + 120, taken[0] - 120]
+        .sort((a, b) => room(step(from, b, reach), id) - room(step(from, a, reach), id))
+        .slice(0, 1);
+    } else angles = spread(taken, count);
+    for (const angle of angles) drawn.push({ atom: id, point: step(from, angle, reach) });
+  }
+  return drawn;
 }
 
 /** The shortest distance between two carbons that are not bonded to each other. */

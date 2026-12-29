@@ -6,10 +6,11 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { parseSmiles } from '@shared/engine/molecule';
+
 import { ACIDS_PRACTICE, ALCOHOLS_PRACTICE } from '../data/naming-practice';
 import { readFamilies } from '../utils/families';
 import { FAMILY_SUFFIX, nameMolecule, numberingsOf } from '../utils/iupac';
-import { parseSmiles } from '../utils/molecule';
 import {
   NO_NUMBER,
   bondCount,

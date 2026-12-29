@@ -8,6 +8,8 @@ import {
   ResultScreen,
   SectionBar,
 } from '@shared/components';
+import { LineView } from '@shared/components/LineDrawing';
+import type { Molecule } from '@shared/engine/molecule';
 import {
   focusTarget,
   revealSpan,
@@ -28,7 +30,6 @@ import {
   partsWith,
   type Parent,
 } from '../utils/iupac';
-import type { Molecule } from '../utils/molecule';
 import {
   bondCount,
   bondWords,
@@ -60,7 +61,6 @@ import {
   type SlotKind,
 } from '../utils/nameSlots';
 import { capitalised } from '../utils/naming';
-import { LineView } from './LineView';
 import { OPENINGS, type Opening } from './NamingOpenings';
 import { WholeNames } from './WholeNames';
 

@@ -426,6 +426,66 @@ const skautunPast = (molecules: number): ScreenStep[] => [
   ]).flat(),
 ];
 /**
+ * σ- og π-tengi í stærri sameindum (`2-ar/vsepr-geometry`): one prediction and a page of rules,
+ * then six molecules in a fixed order, each marked and then counted. Every carbon takes `sp³`,
+ * the pen it opens with, which is wrong for each molecule, and three σ bonds and none π is
+ * wrong for each too.
+ */
+const BONDS_CARD: ScreenStep[] = [{ css: '[data-level-card="bonds"]' }];
+const BONDS_RULES: ScreenStep[] = [...BONDS_CARD, ...VARMABEKKUR_PREDICT];
+const BONDS_OPEN: ScreenStep[] = [
+  ...BONDS_RULES,
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+];
+const BONDS_CARBONS = [3, 4, 3, 6, 10, 8];
+const bondsMark = (molecule: number): ScreenStep[] =>
+  Array.from({ length: BONDS_CARBONS[molecule] }, (_, i): ScreenStep => ({
+    css: `[data-line-drawing] [aria-label^="Kolefni ${i + 1} af"]`,
+  }));
+const BONDS_COUNT: ScreenStep[] = [{ fill: ['#bonds-sigma', '3'] }, { fill: ['#bonds-pi', '0'] }];
+const bondsLeave = (next = 'Næsta'): ScreenStep[] => [
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', next] },
+  { wait: 450 },
+];
+/** The counting step of a molecule, its marking and all the molecules before it left wrong. */
+const bondsToCount = (molecule: number): ScreenStep[] => [
+  ...bondsToMark(molecule),
+  ...bondsMark(molecule),
+  ...bondsLeave(),
+];
+const bondsToMark = (molecule: number): ScreenStep[] => [
+  ...BONDS_OPEN,
+  ...Array.from({ length: molecule }, (_, i) => [
+    ...bondsMark(i),
+    ...bondsLeave(),
+    ...BONDS_COUNT,
+    ...bondsLeave(),
+  ]).flat(),
+];
+const bondsLoop = (answer: ScreenStep[], rest: Partial<LoopCheck>): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  // The drawing stands in the prompt, and a verdict puts marks and hydrogens on it.
+  signature: { css: '[data-bonds-question]' },
+  ...rest,
+});
+const bondsMarkLoop = (molecule: number): LoopCheck =>
+  bondsLoop(bondsMark(molecule), {
+    together: [[{ css: '[data-line-drawing]' }, { role: 'button', name: 'Athuga' }]],
+  });
+const bondsCountLoop = (next = 'Næsta'): LoopCheck =>
+  bondsLoop(BONDS_COUNT, {
+    next: { role: 'button', name: next },
+    typed: true,
+    together: [[{ css: '[data-line-drawing]' }, { css: '#bonds-sigma' }]],
+  });
+/**
  * Millisameindakraftar (`2-ar/intermolecular-forces`): Kanna's five predictions on boiling
  * points, each answered with its first option and left with Áfram; the one prediction that
  * opens Nærmynd, passed the same way on the way to its scenes; and the practice Hvar verkar
@@ -10218,6 +10278,66 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Sýna svarið'] },
         { wait: 300 },
       ],
+    },
+    {
+      name: 'σ- og π-tengi — spá um própen',
+      steps: [...BONDS_CARD, { wait: 300 }],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'σ- og π-tengi — reglurnar tvær',
+      steps: [...BONDS_RULES, { wait: 300 }],
+    },
+    {
+      name: 'σ- og π-tengi — asetón merkt',
+      steps: [...BONDS_OPEN],
+      loop: bondsMarkLoop(0),
+    },
+    {
+      name: 'σ- og π-tengi — asetón, vísbending og röng merking',
+      steps: [
+        ...BONDS_OPEN,
+        { clickRole: ['button', 'Vísbending'] },
+        ...bondsMark(0),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'σ- og π-tengi — asetón talið',
+      steps: [...bondsToCount(0)],
+      loop: bondsCountLoop(),
+    },
+    {
+      name: 'σ- og π-tengi — asetón, vetnin teiknuð inn',
+      steps: [
+        ...bondsToCount(0),
+        ...BONDS_COUNT,
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        { wait: 450 },
+      ],
+      loop: bondsCountLoop(),
+    },
+    {
+      name: 'σ- og π-tengi — límónen merkt',
+      steps: [...bondsToMark(4)],
+      loop: bondsMarkLoop(4),
+    },
+    {
+      name: 'σ- og π-tengi — límónen talið',
+      steps: [...bondsToCount(4)],
+      loop: bondsCountLoop(),
+    },
+    {
+      name: 'σ- og π-tengi — parasetamól talið',
+      steps: [...bondsToCount(5)],
+      loop: bondsCountLoop('Sjá niðurstöður'),
+    },
+    {
+      name: 'σ- og π-tengi — niðurstaða',
+      steps: [...bondsToCount(5), ...BONDS_COUNT, ...bondsLeave('Sjá niðurstöður')],
     },
   ],
   '2-ar/intermolecular-forces': [

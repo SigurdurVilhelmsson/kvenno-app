@@ -1,4 +1,4 @@
-import { parseSmiles, type Molecule } from '../utils/molecule';
+import { parseSmiles, type Molecule } from '@shared/engine/molecule';
 
 /**
  * The molecules of the practices built on the class's naming booklet (Lífræn efnafræði —

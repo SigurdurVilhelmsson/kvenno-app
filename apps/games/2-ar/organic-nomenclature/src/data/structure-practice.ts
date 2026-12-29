@@ -1,4 +1,5 @@
-import { listed } from '../utils/nameSlots';
+import { listed } from '@shared/engine/moleculeWords';
+
 import {
   after,
   MAX_SIZE,

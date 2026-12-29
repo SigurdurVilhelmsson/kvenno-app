@@ -31,6 +31,7 @@ const COUNTS_ONLY: Record<string, string> = {
   '2-ar/lewis-structures/src/components/LewisGuidedMode.tsx': 'electrons, bonds',
   '2-ar/redox-reactions/src/components/Level1.tsx': 'oxidation numbers',
   '2-ar/redox-reactions/src/components/Level3.tsx': 'electrons transferred, multipliers',
+  '2-ar/vsepr-geometry/src/components/BondsScreen.tsx': 'σ and π bonds in a molecule',
   '2-ar/vsepr-geometry/src/components/Level2.tsx': 'bonding and lone pairs',
 };
 

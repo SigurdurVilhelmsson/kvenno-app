@@ -11,18 +11,20 @@ import {
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BondsScreen } from './components/BondsScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
 import { RegionPicture } from './components/ShapeView';
 import { SkautunScreen } from './components/SkautunScreen';
+import { BONDS_TITLE } from './data/bonds';
 import { KANNA_TITLE } from './data/kanna';
 import { shapeOf } from './data/shapes';
 import { SKAUTUN_TITLE } from './data/skautun';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'kanna' | 'skautun';
+type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'kanna' | 'skautun' | 'bonds';
 
 /** The page a section without a level's own frame stands on. */
 const SECTION_PAGE =
@@ -52,6 +54,9 @@ interface Progress {
   /** Skautuð eða óskautuð?: the best run. */
   skautunCorrect?: number;
   skautunTotal?: number;
+  /** σ- og π-tengi í stærri sameindum: the best run. */
+  bondsCorrect?: number;
+  bondsTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -191,6 +196,22 @@ function App() {
     );
   }
 
+  if (activeLevel === 'bonds') {
+    return (
+      <main className={SECTION_PAGE}>
+        <BondsScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              bondsCorrect: best(progress.bondsCorrect, progress.bondsTotal, correct, total),
+              bondsTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
+
   // Main menu
   const levelsCompleted = [
     progress.level1Completed,
@@ -198,7 +219,10 @@ function App() {
     progress.level3Completed,
   ].filter(Boolean).length;
   const anyProgress =
-    levelsCompleted > 0 || progress.kannaCompleted === true || progress.skautunTotal !== undefined;
+    levelsCompleted > 0 ||
+    progress.kannaCompleted === true ||
+    progress.skautunTotal !== undefined ||
+    progress.bondsTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards, the reference, why it matters and the course line, then the way to start
@@ -248,6 +272,21 @@ function App() {
               result={
                 progress.skautunTotal !== undefined
                   ? resultLabel(progress.skautunCorrect, progress.skautunTotal)
+                  : null
+              }
+            />
+            {/* Part 3's σ and π questions asked of whole molecules (EFNA3LÍ05's third week). */}
+            <MenuCard
+              tone="aefing"
+              icon="💊"
+              data-level-card="bonds"
+              onClick={() => setActiveLevel('bonds')}
+              title={BONDS_TITLE}
+              subtitle="Frá asetóni til parasetamóls"
+              description="Merktu svigrúmablöndun hvers kolefnis á línuteikningu og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
+              result={
+                progress.bondsTotal !== undefined
+                  ? resultLabel(progress.bondsCorrect, progress.bondsTotal)
                   : null
               }
             />

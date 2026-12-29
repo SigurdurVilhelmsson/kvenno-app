@@ -186,7 +186,8 @@ precedence the two after part 3 (both below).
 
 - **The molecule is drawn as the booklet draws it**: a `beinagrindarmynd`, the book's word (ch. 20)
   for a line drawing. Each corner and each end of a line is a carbon and no hydrogen is drawn; the
-  opening of each practice says so. `LineView.tsx` draws it, and a carbon that can be pressed is a
+  opening of each practice says so. `LineView` draws it (`packages/shared/components/LineDrawing`
+  since 2026-12-28, when VSEPR-rúmfræði needed the same drawings), and a carbon that can be pressed is a
   button 44 px across (`data-atom`), with a spoken label that says which carbons it is joined to.
 - **One prediction first, never counted** (`PredictionStep`). Ólíkir hliðarhópar: a numbered chain
   with a methyl group on carbon 2 and an ethyl group on carbon 4, `2-metýl-4-etýlhexan`,
@@ -211,9 +212,9 @@ precedence the two after part 3 (both below).
   took at most two tries and the numbering one, or two on a ring. The run ends in `N af 6 rétt`
   and the menu keeps the best run (`naming.groups`, `naming.rings` in the saved progress).
 - **No name is stored.** A molecule is one line of SMILES in `src/data/naming-practice.ts`.
-  `src/utils/molecule.ts` reads a small subset (`C`, brackets, ring digits, `=`, `#`, aromatic
+  `packages/shared/engine/molecule.ts` reads a small subset (`C`, brackets, ring digits, `=`, `#`, aromatic
   `c`) and refuses the rest; `src/utils/iupac.ts` names it (`nameMolecule`: the parent, every
-  numbering that is right, the name's parts); `src/utils/layout.ts` places the carbons;
+  numbering that is right, the name's parts); `moleculeLayout.ts` beside it places the carbons;
   `src/utils/nameSlots.ts` builds the name's parts, the chips offered for each and every sentence
   of feedback. `naming-practice.test.ts` holds each molecule to a name written out by hand.
 - **The engine's rules.** The parent is the chain with the most multiple bonds, then the longest;
@@ -539,7 +540,6 @@ src/components/ChainScreen.tsx             Lengsta keðjan: two predictions, fiv
 src/components/SkeletonView.tsx            a carbon skeleton as a picture or as pressable carbons
 src/data/skeletons.ts                      the two prediction drawings, the eight practice drawings
 src/components/NamePracticeScreen.tsx      the eight drawn practices: predictions, six items each
-src/components/LineView.tsx                a line drawing as a picture or as pressable carbons
 src/components/NamingOpenings.tsx          every prediction of the drawn practices
 src/components/FormsScreen.tsx             Cis, trans, E og Z: eight items; FormsOpenings.tsx, its predictions
 src/components/ShapeView.tsx               a tvítengi or a ring as it stands in space; the priority picker
@@ -551,15 +551,17 @@ src/utils/nameCheck.ts                     a name read into parts, which parts a
 src/utils/progress.ts                      the saved results and the one-time move of Byggja's
 src/utils/skeleton.ts                      longest chain, side groups, numbering and name of a drawing
 src/utils/nameTray.ts                      the chip rows and every sentence of Lengsta keðjan's feedback
-src/utils/molecule.ts                      a line of SMILES read into atoms and bonds
 src/utils/families.ts                      the groups with oxygen or nitur and which one the name ends on
 src/utils/spatial.ts                       which forms a molecule has, their names, which group has priority
 src/utils/structure.ts                     a structure built from a name, and whether two are the same
 src/utils/iupac.ts                         the name of a molecule worked out from its structure
-src/utils/layout.ts                        where each carbon of a line drawing stands
 src/utils/nameSlots.ts                     the parts of a name, the chips for each, the feedback
 src/utils/naming.ts                        CHAIN_STEMS, chain naming and numbering, bond rules
 src/utils/organicConverter.ts              part 2 molecule → AnimatedMolecule, explicit positions
+@shared/components/LineDrawing             a line drawing as a picture or as pressable carbons
+@shared/engine/molecule.ts                 a line of SMILES read into atoms and bonds
+@shared/engine/moleculeLayout.ts           where each carbon of a line drawing stands
+@shared/engine/moleculeWords.ts            a carbon of the drawing in words, for a screen reader
 src/__tests__/                             teaching-pages, choice-reasons, name-check, focus,
                                            double-press, menu-and-sections, no-closing-screen,
                                            progress, level-results, option-order,
@@ -569,7 +571,7 @@ src/__tests__/                             teaching-pages, choice-reasons, name-
                                            misconception-diagnosis, menu-explainer, book-stems,
                                            icelandic-text, more-groups, propanol-locant, skeletons,
                                            name-tray, chain-screen, chain-menu, name-form, iupac,
-                                           layout, naming-practice, name-slots, line-view,
+                                           naming-practice, name-slots,
                                            name-practice-screen, naming-menu, whole-names, spatial,
                                            forms-screen, structure, structure-screen;
                                            play.ts, chain-play.ts and name-play.ts are helpers

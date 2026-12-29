@@ -135,6 +135,10 @@ Game-specific shared components (gamification chrome stripped from all Y2/Y3 gam
 - **ParticleSimulation** - Physics-based particle visualization with sphere shading, motion trails, speed glow, collision flash
 - **AnimatedMolecule** - Ball-and-stick molecular structure renderer
 - **DragDropBuilder** - Flexible drag-and-drop interface
+- **LineView** (`@shared/components/LineDrawing`, not in the barrel) - an organic molecule as a line
+  drawing whose carbons can be pressed, from one line of SMILES: `parseSmiles` and `layoutMolecule` in
+  `packages/shared/engine/`. Shared since 2026-12-28 by Lífræn nafnagift and VSEPR-rúmfræði; it can
+  carry a word on each carbon, draw in the hydrogens and colour σ and π bonds
 
 Design primitives also exported from the barrel, undocumented above: `Card`, `Button`, `Container`,
 `Badge`, `PageBackground`, `SkipLink`, `BottomNav`, `ErrorBoundary`, `Presence`/`FadePresence`
@@ -653,8 +657,10 @@ greinóttir hliðarhópar; Eterar, amín og amíð; Cis, trans, E og Z; Frá naf
 `2-ar/lewis-structures` Kanna, three
 predictions on measured bonds, and the practice Besta formúlan, where the student picks the
 preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond
-angles and on which molecule turns in a field, and the practice Skautuð eða óskautuð?, where the
-student adds a molecule's tengisvægi in its shape; in `2-ar/intermolecular-forces` Kanna, five
+angles and on which molecule turns in a field, the practice Skautuð eða óskautuð?, where the
+student adds a molecule's tengisvægi in its shape, and σ- og π-tengi í stærri sameindum
+(2026-12-28, for EFNA3LÍ05), where each carbon of a line drawing is marked sp³, sp² or sp and the
+bonds of the whole molecule are counted; in `2-ar/intermolecular-forces` Kanna, five
 predictions on boiling points that lead to the hydrogen bond, the practice Hvar verkar
 vetnistengið?, where the student marks the two atoms a hydrogen bond acts between, and one
 prediction before Nærmynd's scenes, as every game's Nærmynd has since 2026-12-23 (the other ten

@@ -11,6 +11,7 @@ import {
   Unbroken,
   usePracticeRun,
 } from '@shared/components';
+import { LineView } from '@shared/components/LineDrawing';
 import { useIsWide, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -36,7 +37,6 @@ import {
   type Tool,
 } from '../data/structure-practice';
 import { build, type Structure } from '../utils/structure';
-import { LineView } from './LineView';
 import { WholeNames } from './WholeNames';
 
 /**

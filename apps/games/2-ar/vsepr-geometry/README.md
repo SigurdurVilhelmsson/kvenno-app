@@ -8,8 +8,9 @@ polarity. The menu cites `Kaflar 7–8 — Efnafræði 2e`.
 
 ## Structure
 
-Five cards on the menu, none gated: Kanna, the three levels, and the practice Skautuð eða
-óskautuð? (the first and the last since 2026-12-23, described under their own heading below).
+Six cards on the menu, none gated: Kanna, the three levels, and the practices Skautuð eða
+óskautuð? (Kanna and it since 2026-12-23) and σ- og π-tengi í stærri sameindum (2026-12-28), each
+described under a heading of its own below.
 Each level opens with a `SectionBar` and ends on the shared `ResultScreen` (`N af M rétt`); the
 menu card shows the level's best count, and progress saved before counts were kept shows
 `Lokið`. Progress lives under the localStorage key `vsepr-geometry-progress`.
@@ -88,8 +89,8 @@ Every number is worked out: the tetrahedral angle from the shape's corners, the 
 the flat cross, the third outcome by adding the arrows. Only water's 104,5° is the book's
 measured value, a constant in the file.
 
-**Skautuð eða óskautuð?** (`components/SkautunScreen.tsx`, `data/skautun.ts`) is the last card,
-after part 3: eight molecules through the practice loop (`usePracticeRun`, `PracticeActions`,
+**Skautuð eða óskautuð?** (`components/SkautunScreen.tsx`, `data/skautun.ts`) follows
+part 3: eight molecules through the practice loop (`usePracticeRun`, `PracticeActions`,
 `OptionList`), `N af 8 rétt`, the best run kept (`skautunCorrect`, `skautunTotal`). It opens on
 a page to read: the book's rule, how an arrow is drawn (C–H beside B–F, a short arrow beside a
 long one), and the worked pair CO₂ and H₂O, which no question asks. Then each molecule is drawn
@@ -148,6 +149,53 @@ the options, the first-try sentences, Kanna's data), `dipole-views.test.tsx` (th
 `kanna-screen.test.tsx` and `menu-sections.test.tsx` (the two cards and what they store). The
 phone paths are the constants `VSEPR_KANNA_*` and `SKAUTUN_*` in `e2e/mobile-game-screens.ts`:
 they pick an answer by its words, so a reworded option means updating them.
+
+## σ- og π-tengi í stærri sameindum (2026-12-28)
+
+The last card, a practice for the third week of the elective EFNA3LÍ05, whose students are given
+larger molecules as line drawings, mark each carbon's svigrúmablöndun and count the σ and π bonds
+(Siggi, 2026-12-28; `docs/REVIEW-QUEUE.md` C89). Part 3 asks the same two questions of etene and
+etýn alone. `components/BondsScreen.tsx`, `data/bonds.ts`, `utils/bonding.ts`.
+
+- **It opens on a prediction and a page of rules**, the first time in a visit: how many σ bonds has
+  própen, whose drawing shows two carbon–carbon bonds and no hydrogen? The outcome draws the six
+  hydrogens in and colours the bonds. The page then has the two rules: regions round a carbon to
+  sp³, sp² and sp, and eintengi, tvítengi and þrítengi to σ and π.
+- **Six molecules, two items each, one run of twelve** (`N af 12 rétt`, the best run kept as
+  `bondsCorrect` and `bondsTotal`): própanon, bút-1-en-3-ýn, própa-1,2-díen, sorbínsýra, límónen
+  and parasetamól, in that order. The third is the trap, a carbon with two double bonds, which
+  is sp. The names come before their use and never say what the bonds are.
+- **Marking.** The student picks `sp³`, `sp²` or `sp` and presses the carbons that have it. `Athuga`
+  opens once every carbon is marked, and the marks stay for the second try. A first wrong verdict
+  says how many are wrong and what slip they show (every line counted, or the hydrogens forgotten),
+  not which carbon.
+- **Counting.** The right marks stay on the drawing and two whole numbers are typed. What is not a
+  whole number is asked for again and uses no try. **A wrong number of σ bonds draws the hydrogens
+  in** for the second try, since forgetting them is the slip of the whole section; a wrong number
+  of π bonds alone does not. The last verdict colours every line, σ dark and π blue.
+- **Nothing about a molecule is stored but its structure**, one line of SMILES. The marks, both
+  counts, every slip and every reason are worked out from it. `bonding.test.ts` holds them to counts
+  made by hand and to the rule that a molecule of n atoms and r rings has n − 1 + r σ bonds.
+- **A benzene ring is written with its three double bonds** (`C1=CC=CC=C1`), so that there is
+  something to count. `countBonds` refuses one drawn with a circle.
+- **The line drawing is shared with Lífræn nafnagift** since this section:
+  `packages/shared/components/LineDrawing`, with `molecule.ts`, `moleculeLayout.ts` and
+  `moleculeWords.ts` in `packages/shared/engine`. New for this use are the words on the carbons
+  (`tags`), the hydrogens (`hydrogens="room"` keeps the space for them, so the drawing stands still
+  when they come) and the coloured bonds (`kinds`). A carbon bonded to four others is too crowded
+  for its neighbours' hydrogens, so do not pose one.
+
+**Fit, measured 2026-12-28 in CI's font.** At 360 by 640 and 390 by 664 every item has its
+question, drawing, control and `Athuga` on screen, and the verdict with `Næsta` after a check;
+límónen's drawing is the tallest, and its settled count has the name above the screen. At 375 by
+548 and on a phone on its side the taller items need a short scroll. On a 1366 by 768 laptop
+nothing scrolls.
+
+**Tests.** `bonding.test.ts` (the engine, the six molecules, every slip), `bonds-screen.test.tsx`
+(the practice through its buttons, and the menu), and for the drawing
+`packages/shared/components/__tests__/line-drawing.test.tsx` and
+`packages/shared/engine/__tests__/moleculeLayout.test.ts`. The phone paths are the constants
+`BONDS_*` in `e2e/mobile-game-screens.ts`.
 
 ## What matters before touching it
 
@@ -287,6 +335,7 @@ src/components/HybridPicture.tsx         orbitals blending, and the σ and π ov
 src/components/Level3.tsx                part 3: the 16 questions
 src/components/KannaScreen.tsx           Kanna: three predictions, never counted
 src/components/SkautunScreen.tsx         Skautuð eða óskautuð?: the opening page and the eight molecules
+src/components/BondsScreen.tsx           σ- og π-tengi í stærri sameindum: the prediction, the rules, the run
 src/components/DipoleViews.tsx           the molecule drawings, the arrows, MomentSum, the legend
 src/data/shapes.ts, part1.ts             part 1's eight shapes and eight questions
 src/data/lewis.ts                        the Lewis formulas drawn beside the questions
@@ -294,6 +343,8 @@ src/data/hybrids.ts, part3.ts            the five blends, and part 3's sixteen q
 src/data/molecules.ts                    part 2's ten molecules, GEOMETRIES_BY_DOMAINS, SHAPE_TABLE, wholeCount
 src/data/kanna.ts                        Kanna's three steps, the angles worked out
 src/data/skautun.ts                      the eight molecules, the options, firstMiss, the reasons
+src/data/bonds.ts                        the six molecules, the prediction, every slip and reason
+src/utils/bonding.ts                     svigrúmablöndun and σ and π counts from a structure
 src/utils/dipoles.ts                     SHAPE_SITES, bondMoments, polarity: the tengisvægi added up
 src/utils/regions.ts                     REGION_SHAPES: corners, angles and the run Spila plays
 src/utils/slips.ts                       part 2's first-wrong sentences: countSlip, shapeSlip, angleSlip
@@ -304,7 +355,8 @@ src/__tests__/                           level-results, second-try, slips, level
                                          bond-angles, level3-options, sigma-pi, regions, shape-view,
                                          hybrids, lewis-formula, phone-scroll, icelandic-text,
                                          vseprConverter, dipoles, skautun-data, dipole-views,
-                                         skautun-screen, kanna-screen, menu-sections
+                                         skautun-screen, kanna-screen, menu-sections, bonding,
+                                         bonds-screen
 src/__tests__/play.ts, next-guard-clock.ts   test helpers (play.ts: correct, wrong, second, twice)
 ```
 
