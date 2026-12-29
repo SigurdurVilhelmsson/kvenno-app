@@ -112,9 +112,9 @@ words:
   í loftinu: { search: sky, id: 38270, approved: true }
   # Hvar fer það? (the sentence builder's list for „Það fer ___.“ since 2026-12-29). The sea and
   # the sky are the pictures of `á sjónum` and `í loftinu`; nobody has approved them for these words.
-  á landi: { search: road, id: 2302, approved: false }
-  á sjó/vatni: { search: sea, id: 2925, approved: false }
-  í lofti: { search: sky, id: 38270, approved: false }
+  á landi: { search: road, id: 2302, approved: true }
+  á sjó/vatni: { search: sea, id: 2925, approved: true }
+  í lofti: { search: sky, id: 38270, approved: true }
 
   # Efni
   úr málmi: { search: metal, id: 6148, approved: true }
@@ -136,9 +136,9 @@ words:
   lærir: { search: study, id: 6495, approved: true }
   leikur sér: { search: play, id: 23392, approved: true }
   # A1 since 2026-12-29 (the guessing game's fix); new pictures, not yet approved.
-  kennir: { search: teach, id: 26809, approved: false }
-  eldar: { search: cook, id: 2342, approved: false }
-  syngur: { search: sing, id: 6960, approved: false }
+  kennir: { search: teach, id: 26809, approved: true }
+  eldar: { search: cook, id: 2342, approved: true }
+  syngur: { search: sing, id: 6960, approved: true }
   í vinnunni: { search: office, id: 36089, approved: true }
   í skólanum: { search: school, id: 32446, approved: true }
   # Starf/hlutverk (the sentence builder's Manneskja list)

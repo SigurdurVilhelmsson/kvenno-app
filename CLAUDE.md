@@ -1131,8 +1131,9 @@ entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, pri
 marked were replaced, `rófa` and `hali` changed with the tail words on Dýr, and he approved
 those seven that afternoon), and four say `none: true`, a person's finding that no
 pictogram shows the word, which `--fetch` leaves alone. A new or replaced picture starts
-unapproved: six do since 2026-12-29 (`á landi`, `á sjó/vatni`, `í lofti`, `kennir`, `eldar`,
-`syngur`; 159 of 165 approved, `docs/REVIEW-QUEUE.md` C104). **An entry may name `skin` and `hair`**, and
+unapproved. Six came with the site text review on 2026-12-29 (`á landi`, `á sjó/vatni`,
+`í lofti`, `kennir`, `eldar`, `syngur`) and Siggi approved them that evening, so all 165 are
+approved (`docs/REVIEW-QUEUE.md` C104). **An entry may name `skin` and `hair`**, and
 ARASAAC then draws that person; the file's name carries the choice
 (`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
 generated data is a number or such a name (`MyndSkra`). Manneskja's people are drawn in at least

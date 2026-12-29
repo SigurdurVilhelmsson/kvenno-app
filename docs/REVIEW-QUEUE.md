@@ -590,10 +590,11 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
       `Myndtáknin eru eign héraðsstjórnar Aragóníu. Sergio Palao gerði þau fyrir ARASAAC
 (https://arasaac.org), sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` The review
       sheet's few lines are still Claude's.
-- [ ] **Six new pictures wait for approval (2026-12-29, C104):** `á landi` (2302), `á sjó/vatni`
-      (2925), `í lofti` (38270), `kennir` (26809), `eldar` (2342) and `syngur` (6960), 159 of 165
-      approved. `listamaður`, `stjórnmálamaður` and `hjúkrunarfræðingur` left the A1 chips with
-      their pictures the same day.
+- [x] **Six new pictures approved (Siggi, 2026-12-29, PR 394; C104):** `á landi` (2302),
+      `á sjó/vatni` (2925), `í lofti` (38270), `kennir` (26809), `eldar` (2342) and `syngur`
+      (6960). He saw them on one sheet and chose "Approve all six", so all 165 pictures are
+      approved and the A1 cards print 240. `listamaður`, `stjórnmálamaður` and
+      `hjúkrunarfræðingur` left the A1 chips with their pictures the same day.
 
 ### C11. Links out from the card pages, "Fleiri úrræði" (2026-10-16)
 
@@ -11226,10 +11227,9 @@ Commons-leyfinu BY-NC-SA.`, on the pages, the front page and the printed sheets.
 - [ ] **`suðar` stays beside it.** The row in the document said `öskrar` and `suðar` both
       become one word, but the review rows behind it change only `öskrar`, and a quiet vehicle
       `suðar`.
-- [ ] **Six new pictures wait for his approval** (C10): `á landi` (2302), `á sjó/vatni` (2925),
-      `í lofti` (38270), `kennir` (26809), `eldar` (2342) and `syngur` (6960). The pages show
-      them while the drafts are live; the printed A1 card and word list leave them out until
-      they are approved.
+- [x] **The six new pictures are approved** (Siggi, 2026-12-29, "Approve all six"; C10):
+      `á landi` (2302), `á sjó/vatni` (2925), `í lofti` (38270), `kennir` (26809), `eldar` (2342)
+      and `syngur` (6960). The printed A1 card and word list carry them.
 - [ ] **Three pictures kept their approval under a longer word,** since each is the same picture
       of the same thing: `á sveitabæ` (3337), `reiðhjól` (6935) and `til að flytja vörur`
       (10351).
