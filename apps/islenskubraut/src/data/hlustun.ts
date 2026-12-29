@@ -1618,9 +1618,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'gelur',
-    file: '5ee06a1d72c4aaaf.mp3',
-    v: 'f8e555c213c4',
+    text: 'galar',
+    file: '8fcfe6a0d87a5dce.mp3',
+    v: 'e0e48af5684a',
     approved: false,
     places: [
       {
@@ -1634,7 +1634,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvaða hljóð gefur það frá sér?',
       },
     ],
-    heard: 'gelur',
+    heard: 'galar',
     score: 0,
   },
   {

@@ -614,7 +614,7 @@ export const glossur: Glossur[] = [
         lágt: 'cicho',
         ekkert: 'nic',
         geltir: 'szczeka',
-        gelur: 'pieje',
+        galar: 'pieje',
         mjálmar: 'miauczy',
         öskrar: 'ryczy',
         suðar: 'brzęczy',

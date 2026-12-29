@@ -243,7 +243,7 @@ export const categories: Category[] = [
           },
           {
             level: 'A2',
-            options: ['hátt', 'lágt', 'ekkert', 'geltir', 'gelur', 'mjálmar', 'öskrar', 'suðar'],
+            options: ['hátt', 'lágt', 'ekkert', 'geltir', 'galar', 'mjálmar', 'öskrar', 'suðar'],
           },
           {
             level: 'B1',
@@ -252,7 +252,7 @@ export const categories: Category[] = [
               'lágt',
               'ekkert',
               'geltir',
-              'gelur',
+              'galar',
               'mjálmar',
               'öskrar',
               'suðar',

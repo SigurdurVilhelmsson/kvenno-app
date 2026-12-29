@@ -3776,6 +3776,18 @@
         }
       ]
     },
+    "galar": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "gala",
+          "guid": "5ad243ba03106c3820907762217973f9",
+          "ofl": "so",
+          "kyn": "",
+          "tags": ["GM-FH-NT-2P-ET", "GM-FH-NT-3P-ET"]
+        }
+      ]
+    },
     "gamall": {
       "found": true,
       "lemmas": [
