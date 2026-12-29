@@ -85,7 +85,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         {
           id: 'thyngd',
           text: 'Það gerir olíuna jafn eðlisþunga og edikið',
-          why: 'Olía og vatn blandast ekki af annarri ástæðu en þyngdinni. Hvernig eru sameindirnar ólíkar?',
+          why: 'Olía og vatn blandast ekki, en ástæðan er önnur en þyngdin. Hvernig eru sameindirnar ólíkar?',
         },
       ],
     },
@@ -117,7 +117,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         {
           id: 'meira',
           text: grams((TEN * KOH) / NAOH),
-          why: 'Jafnmörg mól af OH⁻ þarf í estertengin, og hvert mól af KOH er þyngra. Sápa með K⁺ er mýkri og leysist betur í vatni.',
+          why: 'Jafnmörg mól af OH⁻ þarf í estertengin og hvert mól af KOH er þyngra. Sápa með K⁺ er mýkri og leysist betur í vatni.',
           correct: true,
         },
       ],

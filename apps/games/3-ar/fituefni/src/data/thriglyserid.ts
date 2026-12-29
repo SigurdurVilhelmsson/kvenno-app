@@ -112,7 +112,7 @@ export const hydrogenItem = (id: string, fat: Fat, why: string): AskFatItem => {
   const all = right + 3;
   const slips: Record<number, string> = {
     [chains]: 'Þetta er fjöldi keðja með tvítengi. Ein keðja getur haft fleiri en eitt.',
-    [all]: 'Tvítengin í C=O eru talin með. Vetnið bætist aðeins á C=C.',
+    [all]: 'Hér eru tvítengin í C=O talin með. Vetnið bætist aðeins á C=C.',
   };
   return {
     kind: 'choice',
@@ -151,7 +151,7 @@ export const FAT_ITEMS: readonly (PartsItem | MarkItem | PickItem | AskFatItem)[
     question: 'Merktu tengin sem urðu til þegar fitan myndaðist úr glýseróli og fitusýrum.',
     hint: 'Súrefnið sem er á milli kom með glýserólinu. OH-hópurinn á fitusýrunni fór í vatnið.',
     answer: 'tengin þrjú á milli súrefnis og kolefnisins í C=O',
-    why: 'Súrefnið úr glýseróli tengdist kolefninu í C=O á hverri fitusýru. Þetta eru estertengin, og það eru þau sem rofna þegar fita er melt eða gerð að sápu.',
+    why: 'Súrefnið úr glýseróli tengdist kolefninu í C=O á hverri fitusýru. Þetta eru estertengin og það eru þau sem rofna þegar fita er melt eða gerð að sápu.',
   },
   {
     kind: 'parts',
@@ -203,7 +203,7 @@ export const FAT_ITEMS: readonly (PartsItem | MarkItem | PickItem | AskFatItem)[
     ],
     answer: TRANS_PALMITOLEIC,
     hint: 'Skoðaðu hvorum megin við tvítengið keðjan heldur áfram.',
-    slip: 'Transfitusýra hefur tvítengi, og hlutar keðjunnar eru hvor sínum megin við það.',
+    slip: 'Transfitusýra hefur tvítengi og hlutar keðjunnar eru hvor sínum megin við það.',
     why: 'Keðjan kemur að tvítenginu öðrum megin og fer frá því hinum megin. Þess vegna er hún næstum bein, þótt hún sé ómettuð.',
   },
   {
@@ -219,7 +219,7 @@ export const FAT_ITEMS: readonly (PartsItem | MarkItem | PickItem | AskFatItem)[
         {
           id: 'undir',
           text: `Undir ${degrees(OLEIC.melts!)}`,
-          why: 'Cis-formið er beygt en trans-formið ekki. Hvort þeirra pakkast þéttar?',
+          why: 'Cis-hverfan er beygð en trans-hverfan ekki. Hvor þeirra pakkast þéttar?',
         },
         {
           id: 'milli',

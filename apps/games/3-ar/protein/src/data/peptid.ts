@@ -10,7 +10,7 @@ export const PEPTID_TITLE = '3. Peptíð';
 
 export const TWO = {
   setup:
-    'Þegar tvær amínósýrur tengjast fer OH úr sýruhópi annarrar og H úr amínhópi hinnar og mynda vatn. Eitt alanín og eitt serín eru tengd saman í tvípeptíð.',
+    'Þegar tvær amínósýrur tengjast fara OH úr sýruhópi annarrar og H úr amínhópi hinnar og mynda vatn. Eitt alanín og eitt serín eru tengd saman í tvípeptíð.',
   question: 'Hve mörg ólík tvípeptíð geta orðið til?',
   options: [
     { id: '1', label: 'Eitt' },
@@ -245,7 +245,7 @@ export const PEPTID_ITEMS: readonly (
     choice: {
       id: 'vatnsrof',
       prompt: `Við meltingu rofna peptíðtengi með vatni. Hve margar vatnssameindir þarf til að breyta einni sameind af {${written([GLY, VAL, LYS])}} í stakar amínósýrur?`,
-      hint: 'Hvert peptíðtengi sem rofnar þarf jafn mikið vatn og losnaði þegar það varð til.',
+      hint: 'Hvert peptíðtengi sem rofnar þarf jafnmikið vatn og losnaði þegar það varð til.',
       inOrder: true,
       options: [
         {

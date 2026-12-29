@@ -57,7 +57,7 @@ export const CHAIN_ITEMS: readonly ChainItem[] = [
     id: 'glyseraldehyd',
     name: 'glýseraldehýð',
     chain: sugars.GLYCERALDEHYDE,
-    why: 'Þetta er minnsta sykran með hendnimiðju, og D og L eru miðuð við hana.',
+    why: 'Þetta er minnsta sykran með hendnimiðju. D og L eru miðuð við hana.',
   },
   {
     id: 'ribosi',

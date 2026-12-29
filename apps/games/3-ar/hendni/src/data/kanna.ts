@@ -41,7 +41,7 @@ export const UNLIKE: PairPrediction = {
   options: ALIKE.options,
   outcome: 'nei',
   explanation:
-    'Spegilmyndin getur snúið á 12 vegu og enginn þeirra passar. Mest eru 2 kúlur af 4 á sama stað. Þetta eru tvær ólíkar sameindir, eins og hægri og vinstri hönd.',
+    'Spegilmyndin getur verið í 12 stöðum og engin þeirra passar. Mest eru 2 kúlur af 4 á sama stað. Þetta eru tvær ólíkar sameindir, eins og hægri og vinstri hönd.',
 };
 
 export const SEARCH = {
@@ -66,7 +66,7 @@ export const SEARCH = {
     },
   ],
   found:
-    'Ef tvær kúlur eru eins er alltaf hægt að snúa spegilmyndinni á réttan stað. Ef allar fjórar eru ólíkar er það aldrei hægt. Slík sameind er {hendin}, og kolefnið með fjóra ólíka hópa heitir {hendnimiðja}. Sameindin og spegilmyndin eru {handhverfur}.',
+    'Ef tvær kúlur eru eins er alltaf hægt að snúa spegilmyndinni á réttan stað. Ef allar fjórar eru ólíkar er það aldrei hægt. Slík sameind er {hendin} og kolefnið með fjóra ólíka hópa heitir {hendnimiðja}. Sameindin og spegilmyndin eru {handhverfur}.',
 } as const;
 
 export const SUMMARY =

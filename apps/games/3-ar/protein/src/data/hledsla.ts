@@ -61,7 +61,7 @@ export const TEACH = {
   pK: 'Hver hópur hefur sitt pKₐ. Ef pH er lægra en pKₐ heldur hópurinn H⁺. Ef pH er hærra hefur hann misst það.',
   pI: 'Það pH þar sem heildarhleðslan er 0 er kallað pI. Ef pH er lægra en pI er heildarhleðslan plús og ef það er hærra er hún mínus.',
   strip:
-    'Ef rafspenna er sett á lausn fara hlaðnar sameindir af stað. Þær með plúshleðslu fara að − pólnum og þær með mínushleðslu að + pólnum. Þetta er rafdráttur og er notaður til að skilja sundur amínósýrur og prótein.',
+    'Ef rafspenna er sett á lausn fara hlaðnar sameindir af stað. Þær sem bera plúshleðslu fara að − pólnum og þær sem bera mínushleðslu að + pólnum. Þetta er rafdráttur og hann er notaður til að skilja sundur amínósýrur og prótein.',
 };
 
 /** Which of three drawn forms an amino acid is in at some pH. */
@@ -205,7 +205,7 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
     choice: {
       id: 'rafdrattur',
       prompt: `Þrjár amínósýrur eru settar á miðjan pappír sem er vættur með lausn með {pH ${STRIP_PH}}. Rafspenna er sett á. Hver þeirra fer að + pólnum?`,
-      hint: 'Ólíkar hleðslur dragast hvor að annarri. Hver þeirra ber mínus við þetta pH?',
+      hint: 'Ólíkar hleðslur dragast hvor að annarri. Hver amínósýranna ber mínus við þetta pH?',
       inOrder: true,
       options: [
         {
@@ -239,7 +239,7 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
         {
           id: 'lagt',
           text: `pH ${APART.low}`,
-          why: 'Þetta pH er lægra en bæði pI-gildin. Hvernig eru þau þá hlaðin?',
+          why: 'Þetta pH er lægra en bæði pI-gildin. Hvernig eru þreónín og arginín þá hlaðin?',
         },
         {
           id: 'milli',
@@ -250,7 +250,7 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
         {
           id: 'hatt',
           text: `pH ${APART.high}`,
-          why: 'Þetta pH er hærra en bæði pI-gildin. Hvernig eru þau þá hlaðin?',
+          why: 'Þetta pH er hærra en bæði pI-gildin. Hvernig eru þreónín og arginín þá hlaðin?',
         },
       ],
     },

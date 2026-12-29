@@ -82,7 +82,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Jurtaolía er að mestu ómettuð og fljótandi. Hana má herða með vetni. Olían er hituð með
-            nikkel, sem er hvati, og H₂ bætist á tvítengin. Hvarfið heitir <strong>vetnun</strong>.
+            nikkeli, sem er hvati, og H₂ bætist á tvítengin. Hvarfið heitir <strong>vetnun</strong>.
           </p>
           <p>
             Ef vetnunin er stöðvuð á miðri leið eru sum tvítengi enn til staðar, en hluti þeirra

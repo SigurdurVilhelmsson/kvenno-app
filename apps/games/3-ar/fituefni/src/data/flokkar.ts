@@ -21,7 +21,7 @@ export type ClassId = 'vax' | 'fita' | 'fosfolipid' | 'steri';
 export const CLASSES: Record<ClassId, { name: string; words: string; look: string }> = {
   vax: {
     name: 'Vax',
-    words: 'Ein löng fitusýra og einn langur alkóhól með einu estertengi á milli sín.',
+    words: 'Ein löng fitusýra og eitt langt alkóhól með einu estertengi á milli sín.',
     look: 'Teldu estertengin og leitaðu að glýseróli.',
   },
   fita: {
@@ -44,7 +44,7 @@ export const CLASS_IDS: readonly ClassId[] = ['vax', 'fita', 'fosfolipid', 'ster
 
 export const CLASS_QUESTION = 'Í hvaða flokki er þetta efni?';
 export const CLASS_HINT =
-  'Leitaðu fyrst að hringjum. Ef þeir eru engir skaltu telja estertengin og leita að fosfóri, P.';
+  'Leitaðu fyrst að hringjum. Ef þeir eru engir skaltu telja estertengin og leita að fosfór, P.';
 
 export interface ClassItem {
   kind: 'class';
@@ -110,7 +110,7 @@ export const FLOKKAR_ITEMS: readonly (ClassItem | AskClassItem)[] = [
         {
           id: 'vax',
           text: 'Býflugnavax',
-          why: 'Í vaxi er fitusýra tengd löngum alkóhóli. Hvaða tengi er á milli þeirra?',
+          why: 'Í vaxi er fitusýra tengd löngu alkóhóli. Hvaða tengi er á milli þeirra?',
         },
         {
           id: 'smjor',

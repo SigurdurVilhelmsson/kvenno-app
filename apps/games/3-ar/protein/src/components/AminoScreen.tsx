@@ -76,7 +76,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
           </div>
           <InfoBox kind="remember">
             Hliðarkeðjan ræður því hvort amínósýran laðast að vatni og hvort hún ber hleðslu. Þess
-            vegna er þeim skipt í fjóra flokka.
+            vegna er amínósýrum skipt í fjóra flokka.
           </InfoBox>
         </>
       }

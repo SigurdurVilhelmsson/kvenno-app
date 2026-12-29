@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { ExploreOnward, ExplorePage, Segments, useExploreOnward } from '@shared/components';
 import { RuleQuestion, Words } from '@shared/components/Sections';
-import { useRevealAfterCommit } from '@shared/utils';
+import { counted, useRevealAfterCommit } from '@shared/utils';
 
 import { capital } from '../data/aminos';
 import { one, PH, SEARCH, SEARCHED, seenBoth, signed, type Tried } from '../data/hledsla';
@@ -133,7 +133,7 @@ function ChargePlot({ points, pH }: { points: readonly Tried[]; pH: number }) {
   return (
     <svg
       role="img"
-      aria-label={`Graf af heildarhleðslu eftir pH. ${points.length === 1 ? 'Einn punktur er kominn' : `${points.length} punktar eru komnir`} á það.`}
+      aria-label={`Graf af heildarhleðslu eftir pH. ${points.length === 1 ? 'Einn punktur er kominn' : counted(points.length, 'punktur er kominn', 'punktar eru komnir')} á það.`}
       viewBox={`0 0 ${WIDE} ${HIGH}`}
       className="mt-1 block w-full"
     >

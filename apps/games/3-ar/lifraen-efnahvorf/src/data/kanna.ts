@@ -250,7 +250,7 @@ export const SEARCH_PAGE: {
     {
       id: 'hledsla',
       text: 'Annað er mínushlaðið og hitt plúshlaðið',
-      reply: 'NH₃ og eten eru óhlaðin og hvarfast samt.',
+      reply: 'NH₃ og HBr eru bæði óhlaðin og hvarfast samt.',
     },
     {
       id: 'por',

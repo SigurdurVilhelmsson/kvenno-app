@@ -148,7 +148,7 @@ export function BilayerView({ asked = false }: { asked?: boolean }) {
       role="img"
       aria-label={
         asked
-          ? 'Ein sameind með haus og tvo hala í vatni. Hvernig margar raða sér er það sem spurt er um.'
+          ? 'Ein sameind með haus og tvo hala í vatni. Spurt er hvernig margar slíkar raða sér.'
           : 'Tvö lög af sameindum í vatni. Hausarnir snúa út í vatnið báðum megin og halarnir inn hver að öðrum.'
       }
       viewBox="0 0 224 104"
@@ -233,7 +233,7 @@ export function LipoproteinView() {
   return (
     <svg
       role="img"
-      aria-label="Kringlótt ögn. Yst er eitt lag af fosfólípíðum með hausana út og prótein á milli þeirra. Inni í er fita og kólesteról."
+      aria-label="Kringlótt ögn. Yst er eitt lag af fosfólípíðum með hausana út og prótein á milli þeirra. Innst er fita og kólesteról."
       viewBox="0 0 130 130"
       className="block w-32 shrink-0"
     >

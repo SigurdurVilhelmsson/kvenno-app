@@ -81,7 +81,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Prótein er <strong>umbrotið</strong> þegar keðjan hefur lagst saman í þá lögun sem það
-            vinnur í. Lögunin er sögð í fjórum stigum.
+            vinnur í. Löguninni er lýst á fjórum stigum.
           </p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
             {LEVEL_IDS.map((id) => (
@@ -103,7 +103,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Fernt heldur hliðarkeðjum saman. Þegar það rofnar <strong>afmyndast</strong> próteinið:
-            það raknar sundur og hættir að virka. Í líffræði er það líka kallað eðlissvipting.
+            það raknar sundur og hættir að virka. Í líffræði er afmyndun líka kölluð eðlissvipting.
           </p>
           <ul className="space-y-2 text-sm">
             {HOLD_IDS.map((id) => (

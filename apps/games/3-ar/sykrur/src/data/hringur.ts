@@ -53,7 +53,7 @@ export const BUILD_NOTE = 'Ýttu á kolefni í hringnum til að setja OH-hópinn
 export const BUILD_HINT =
   'Það sem er til hægri í keðjunni vísar niður í hringnum. Nýi OH-hópurinn er á kolefninu sem bar C=O. Hann vísar niður í α og upp í β.';
 export const buildSlip = (item: BuildItem, set: Set_): string =>
-  `${wrongWays(item, set) === 1 ? 'Einn OH-hópur snýr öfugt.' : 'Fleiri en einn OH-hópur snúa öfugt.'} Berðu hvern þeirra saman við keðjuna, og svo þann nýja við α og β.`;
+  `${wrongWays(item, set) === 1 ? 'Einn OH-hópur snýr öfugt.' : 'Fleiri en einn OH-hópur snýr öfugt.'} Berðu hvern þeirra saman við keðjuna og svo þann nýja við α og β.`;
 
 const listed = (numbers: number[]) =>
   numbers.length < 2 ? numbers.join() : `${numbers.slice(0, -1).join(', ')} og ${numbers.at(-1)}`;
@@ -62,8 +62,8 @@ export function waysInWords(ring: Ring): string {
   const up = ring.carbons.filter((carbon) => pointsUp(carbon, 'OH')).map(({ number }) => number);
   const down = settable(ring).filter((number) => !up.includes(number));
   const parts = [
-    up.length > 0 && `upp á kolefni ${listed(up)}`,
-    down.length > 0 && `niður á kolefni ${listed(down)}`,
+    up.length > 0 && `upp á ${up.length > 1 ? 'kolefnum' : 'kolefni'} ${listed(up)}`,
+    down.length > 0 && `niður á ${down.length > 1 ? 'kolefnum' : 'kolefni'} ${listed(down)}`,
   ].filter(Boolean);
   return `OH vísar ${parts.join(' og ')}.`;
 }
@@ -120,7 +120,7 @@ export const RING_ITEMS: readonly (BuildItem | SourceItem | NameItem)[] = [
     id: 'byggja-altrosi',
     sugar: sugars.ALTROSE,
     anomer: 'β',
-    why: 'Í β vísar nýi OH-hópurinn upp, sömu leið og CH₂OH.',
+    why: 'Í β vísar nýi OH-hópurinn upp, í sömu átt og CH₂OH.',
   },
   {
     id: 'kedja-gulosi',
@@ -133,7 +133,7 @@ export const RING_ITEMS: readonly (BuildItem | SourceItem | NameItem)[] = [
     id: 'byggja-ribosi',
     sugar: sugars.RIBOSE,
     anomer: 'α',
-    why: 'Í ríbósa er það kolefni 4 sem lokar hringnum, og í honum eru þá fimm atóm. Allir OH-hóparnir voru til hægri.',
+    why: 'Í ríbósa er það kolefni 4 sem lokar hringnum og í honum eru þá fimm atóm. Allir OH-hóparnir voru til hægri.',
   },
   {
     id: 'nafn-fruktosi',
@@ -163,7 +163,7 @@ export const RING_ITEMS: readonly (BuildItem | SourceItem | NameItem)[] = [
     sugar: sugars.TALOSE,
     anomer: 'β',
     others: [sugars.MANNOSE, sugars.IDOSE],
-    why: 'OH vísar upp á kolefnum 2, 3 og 4, og í keðjunni eru þau þá öll til vinstri.',
+    why: 'OH vísar upp á kolefnum 2, 3 og 4, og í keðjunni eru hóparnir þá allir til vinstri.',
   },
   {
     id: 'byggja-fruktosi',
