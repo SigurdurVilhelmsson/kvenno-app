@@ -127,7 +127,9 @@ export const LEGEND = {
   hydrogens: 'Neðri talan og litur: vetnisatóm (H) á hvert atóm.',
   outer: 'Neðri talan: rafeindir (e⁻) á ysta hvolfi. Litur: vetnisatóm á hvert atóm.',
 };
-export const TICK_LEGEND = '✓: dálkur með sömu neðri tölu.';
+// Short on purpose: with the upper number named `meðalatómmassi` a longer line broke into three
+// on a phone and pushed the buttons off a 548 px screen.
+export const TICK_LEGEND = '✓: sama neðri tala.';
 
 export type TopNumber = 'mass' | 'number';
 export type BottomNumber = 'hydrogens' | 'outer';
@@ -154,7 +156,8 @@ export const FITS_SAID = 'dálkurinn passar';
 export const TABLE_LABEL = 'Frumefnin í röðum';
 
 export const ROWS_PAGE = {
-  heading: 'Sextán frumefni eftir meðalatómmassa',
+  // One line on a phone. The legend under the table names the number.
+  heading: 'Sextán frumefni eftir massa',
   body: 'Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist, eins og {4 í CH₄}. Hve mörg frumefni þurfa að vera í hverri röð svo að neðri talan sé sú sama í hverjum dálki?',
   setting: 'Frumefni í hverri röð',
   status: (length: number) => {
