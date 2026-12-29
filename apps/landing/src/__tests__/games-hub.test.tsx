@@ -7,12 +7,13 @@ import { GamesHub, gamesOf } from '../pages/GamesHub';
 import { pictured } from '../pictures';
 
 /**
- * The lists of games, and the one card that opens another year's game.
+ * The lists of games, and the cards that open another year's game.
  *
  * EFNA2AT02, the first year's autumn course, ends on rafeindaskipan, and the game for it is the
  * second year's Rafeindabygging. Siggi ruled on 2026-12-23 that the Year 1 list "gets a card for
  * Rafeindabygging under EFNA2AT02 that opens the same game and names the sections first-years
- * use". The card tells the game where the student came from, so its way back leads here.
+ * use". The Year 3 list carries two such cards under the elective EFNA3RL05 (2026-12-28). A card
+ * like this tells the game where the student came from, so its way back leads here.
  */
 
 vi.mock('@kvenno/shared/components', async (importOriginal) => ({
@@ -81,16 +82,24 @@ describe('the other lists', () => {
       'afangi-EFNA3RL05',
     ]);
     expect(cards(sections[0])).toHaveLength(8);
-    expect(cards(sections[1])[0]).toEqual({
-      title: '1. Lotubundnir eiginleikar',
-      href: '/efnafraedi/3-ar/games/lotubundnir-eiginleikar.html',
-    });
+    // Two of the elective's are second-year games, told that the student came from this list.
+    expect(cards(sections[1]).slice(0, 3)).toEqual([
+      { title: '1. Rafeindabygging', href: '/efnafraedi/2-ar/games/rafeindabygging.html?ar=3' },
+      {
+        title: '2. Lotubundnir eiginleikar',
+        href: '/efnafraedi/3-ar/games/lotubundnir-eiginleikar.html',
+      },
+      { title: '3. Oxun og afoxun', href: '/efnafraedi/2-ar/games/redox-reactions.html?ar=3' },
+    ]);
   });
 
-  it.each(['2-ar', '3-ar'] as const)('send every card of %s to that year’s own game', (year) => {
+  it.each(['2-ar', '3-ar'] as const)('send every other card of %s to its own game', (year) => {
     const all = cards(hub(year));
     expect(all).toHaveLength(gamesOf(year).length);
-    for (const card of all) {
+    const own = gamesOf(year).filter((game) => !game.year);
+    const plain = all.filter((card) => !card.href?.includes('?'));
+    expect(plain).toHaveLength(own.length);
+    for (const card of plain) {
       expect(card.href).toMatch(new RegExp(`^/efnafraedi/${year}/games/[a-z-]+\\.html$`));
     }
   });
