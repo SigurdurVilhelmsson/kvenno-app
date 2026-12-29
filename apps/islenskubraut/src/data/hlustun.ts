@@ -1598,6 +1598,26 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'geltir',
+    file: 'cec02c47d962f552.mp3',
+    v: '56c663fb513f',
+    approved: false,
+    places: [
+      {
+        category: 'dyr',
+        level: 'A2',
+        where: 'Hvaða hljóð gefur það frá sér?',
+      },
+      {
+        category: 'dyr',
+        level: 'B1',
+        where: 'Hvaða hljóð gefur það frá sér?',
+      },
+    ],
+    heard: 'geltir',
+    score: 0,
+  },
+  {
     text: 'gelur',
     file: '5ee06a1d72c4aaaf.mp3',
     v: 'f8e555c213c4',

@@ -2736,4 +2736,9 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: 'bdda753d4902',
   },
+  geltir: {
+    file: 'cec02c47d962f552.mp3',
+    approved: false,
+    v: '56c663fb513f',
+  },
 };

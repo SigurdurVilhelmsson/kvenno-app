@@ -242,11 +242,21 @@ export const dyr: Category = {
         },
         {
           level: 'A2',
-          options: ['hátt', 'lágt', 'ekkert', 'gelur', 'mjálmar', 'öskrar', 'suðar'],
+          options: ['hátt', 'lágt', 'ekkert', 'geltir', 'gelur', 'mjálmar', 'öskrar', 'suðar'],
         },
         {
           level: 'B1',
-          options: ['hátt', 'lágt', 'ekkert', 'gelur', 'mjálmar', 'öskrar', 'suðar', 'hvæsir'],
+          options: [
+            'hátt',
+            'lágt',
+            'ekkert',
+            'geltir',
+            'gelur',
+            'mjálmar',
+            'öskrar',
+            'suðar',
+            'hvæsir',
+          ],
         },
       ],
     },

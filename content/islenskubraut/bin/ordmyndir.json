@@ -3871,6 +3871,35 @@
         }
       ]
     },
+    "geltir": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "gelda",
+          "guid": "21924e8f725e5ad15d0bc508b3df8829",
+          "ofl": "so",
+          "kyn": ""
+        },
+        {
+          "ord": "gelta",
+          "guid": "9af2085be20572fb7eabc57f41a605c1",
+          "ofl": "so",
+          "kyn": ""
+        },
+        {
+          "ord": "geltur",
+          "guid": "b427651211aea0facf5620189253e3bd",
+          "ofl": "lo",
+          "kyn": ""
+        },
+        {
+          "ord": "göltur",
+          "guid": "0542dfdefbcbd5ad60acf9c247700fc3",
+          "ofl": "no",
+          "kyn": "kk"
+        }
+      ]
+    },
     "gelur": {
       "found": true,
       "lemmas": [
