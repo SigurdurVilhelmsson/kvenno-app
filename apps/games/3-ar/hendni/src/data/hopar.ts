@@ -42,7 +42,7 @@ export const GROUP_ITEMS: readonly GroupItem[] = [
     id: 'butandiol',
     smiles: 'OCC(O)CC',
     carbon: 2,
-    note: 'OH er tengt beint við kolefnið og líka á endanum á öðrum hópnum.',
+    note: 'OH er tengt beint við kolefnið og líka á endanum á öðrum hópi.',
   },
   {
     id: 'metylbutanol',

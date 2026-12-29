@@ -46,7 +46,7 @@ export interface BondItem {
 }
 export const BOND_QUESTION = 'Hvað heitir tengið milli hringanna?';
 export const BOND_HINT =
-  'Byrjaðu á kolefni 1 í vinstri hringnum. Fer tengið upp eða niður þaðan? Teldu svo frá kolefni 1 í hægri hringnum, sem er lengst til hægri, og að tenginu.';
+  'Byrjaðu á kolefni 1 í vinstri hringnum. Fer tengið upp eða niður þaðan? Teldu svo í hægri hringnum frá kolefni 1, sem er lengst til hægri, og að tenginu.';
 export const bondText = ({ form, carbons }: Bond): string => `${form}-${carbons}`;
 export const bondRight = ({ sugar }: BondItem, entry: Bond): boolean =>
   bondText(entry) === bondName(sugar);
@@ -169,7 +169,7 @@ export const DOUBLE_ITEMS: readonly DoubleItem[] = [
         text: String(count),
         why:
           count === waterLost(RAFFINOSE_RINGS)
-            ? 'Tvö tengi þarf til að tengja þrjá hringi, og ein vatnssameind losnar við hvert.'
+            ? 'Tvö tengi þarf til að tengja þrjá hringi og ein vatnssameind losnar við hvert.'
             : 'Teldu tengin milli hringanna. Ein vatnssameind losnar við hvert þeirra.',
         ...(count === waterLost(RAFFINOSE_RINGS) ? { correct: true } : {}),
       })),
@@ -200,7 +200,7 @@ export const DOUBLE_ITEMS: readonly DoubleItem[] = [
         {
           id: 'eins',
           text: 'Það breytist ekki',
-          why: 'Sætleikinn fer eftir sameindunum í lausninni, og þær eru aðrar en áður.',
+          why: 'Sætleikinn fer eftir sameindunum í lausninni og þær eru aðrar en áður.',
         },
       ],
       hint: 'Reiknaðu hve sæt blanda er sem er til helminga glúkósi og frúktósi. Berðu hana saman við súkrósa.',

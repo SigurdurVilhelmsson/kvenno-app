@@ -91,7 +91,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         {
           id: 'hlidar',
           text: 'OH og NH₂ í hliðarkeðjunum',
-          why: 'Slík vetnistengi eru til, en þau halda þriðja stigs byggingu. Hvað er sameiginlegt öllum amínósýrum?',
+          why: 'Slík vetnistengi eru til, en þau halda þriðja stigs byggingu saman. Hvað er sameiginlegt öllum amínósýrum?',
         },
         {
           id: 'endar',

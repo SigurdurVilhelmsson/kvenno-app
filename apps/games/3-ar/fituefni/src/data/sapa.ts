@@ -232,7 +232,7 @@ export const SOAP_ITEMS: readonly (TypedItem | PictureItem | AskSoapItem)[] = [
         {
           id: 'hvati',
           text: 'NaOH er hvati og eyðist ekki',
-          why: 'Skoðaðu hvarfið. Na⁺ er í sápunni og OH⁻ fer í glýserólið.',
+          why: 'Skoðaðu hvarfið. Na⁺ er í sápunni og OH⁻ eyðist þegar það rýfur estertengin.',
         },
         {
           id: 'gufar',

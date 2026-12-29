@@ -9,7 +9,7 @@ export const UMBROT_TITLE = '4. Umbrot og afmyndun';
 export const EGG = {
   setup:
     'Í eggjahvítu eru prótein uppleyst í vatni. Hver sameind er löng keðja sem hefur lagst saman í kúlu. Eggið er soðið og hvítan verður hvít og stíf.',
-  question: 'Hvað gerist við próteinin?',
+  question: 'Hvað verður um próteinin?',
   options: [
     { id: 'klofna', label: 'Keðjurnar rofna í stakar amínósýrur' },
     { id: 'rakna', label: 'Keðjurnar rakna sundur og flækjast saman' },
@@ -26,17 +26,17 @@ export const LEVEL_IDS: readonly LevelId[] = ['fyrsta', 'annars', 'thridja', 'fj
 export const LEVELS: Record<LevelId, { name: string; words: string; look: string }> = {
   fyrsta: {
     name: 'Fyrsta stigs bygging',
-    words: 'Röð amínósýranna. Peptíðtengi halda henni.',
+    words: 'Röð amínósýranna. Peptíðtengi halda henni saman.',
     look: 'Fyrsta stigs bygging er aðeins röðin í keðjunni. Sýnir myndin röð?',
   },
   annars: {
     name: 'Annars stigs bygging',
-    words: 'α-gormur eða β-plata. Vetnistengi á milli C=O og N–H í stofninum halda henni.',
+    words: 'α-gormur eða β-plata. Vetnistengi á milli C=O og N–H í stofninum halda henni saman.',
     look: 'Annars stigs bygging er reglulegt mynstur, gormur eða plata. Er slíkt mynstur aðalatriðið hér?',
   },
   thridja: {
     name: 'Þriðja stigs bygging',
-    words: 'Lögun allrar keðjunnar. Kraftar og tengi á milli hliðarkeðja halda henni.',
+    words: 'Lögun allrar keðjunnar. Kraftar og tengi á milli hliðarkeðja halda henni saman.',
     look: 'Þriðja stigs bygging er lögun einnar heillar keðju. Hve margar keðjur eru á myndinni og hve mikið sést af þeim?',
   },
   fjorda: {
@@ -181,7 +181,7 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
             why: 'Peptíðtengin eru samgild og rofna ekki við suðu, svo að röð amínósýranna er sú sama. Afmyndað prótein er auðveldara að melta, því að ensím komast þá að tengjunum.',
             correct: true,
           },
-          annars: { why: 'Vetnistengi halda henni. Eru þau sterk eða veik?' },
+          annars: { why: 'Vetnistengi halda henni saman. Eru þau sterk eða veik?' },
           thridja: { why: 'Hún hverfur þegar keðjan raknar sundur.' },
           fjorda: { why: 'Hvað verður um hana þegar hver keðja fyrir sig raknar sundur?' },
         }[id],
@@ -206,12 +206,12 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
         {
           id: 'peptid',
           text: 'H⁺ rýfur peptíðtengin',
-          why: 'Til þess þarf sterka sýru og langa suðu. Hvaða hleðslur á hliðarkeðjum breytast í sýru?',
+          why: 'Til þess þarf sterka sýru og langa suðu. Hvaða hleðslur á hliðarkeðjum breytast í súrri lausn?',
         },
         {
           id: 'brennistein',
           text: 'H⁺ slítur brennisteinsbrýrnar',
-          why: 'Afoxari slítur S–S tengi en sýra ekki. Hvaða hleðslur á hliðarkeðjum breytast í sýru?',
+          why: 'Afoxari slítur S–S tengi en sýra ekki. Hvaða hleðslur á hliðarkeðjum breytast í súrri lausn?',
         },
       ],
     },
@@ -239,7 +239,7 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
         {
           id: 'vetni',
           text: 'Vetnistengi',
-          why: 'Vatn eitt nægir til að breyta þeim, og þess vegna endast krullur úr blautu hári stutt. Hvaða tengi oxast og afoxast?',
+          why: 'Vatn eitt nægir til að breyta þeim og þess vegna endast krullur úr blautu hári stutt. Hvaða tengi oxast og afoxast?',
         },
       ],
     },
@@ -251,12 +251,12 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
       id: 'sigdkorn',
       prompt:
         'Í sigðkornablóðleysi er valín í blóðrauða þar sem annars er glútamínsýra, yst á sameindinni. Sameindirnar festast saman í langa þræði. Hvers vegna?',
-      hint: 'Berðu hliðarkeðjurnar saman. Hvora þeirra laðast vatn að?',
+      hint: 'Berðu hliðarkeðjurnar saman. Að hvorri þeirra laðast vatn?',
       options: [
         {
           id: 'blettur',
           text: 'Á yfirborðinu er kominn óskautaður blettur',
-          why: 'Glútamínsýra ber mínus og snýr út í vatnið. Valín er óskautað og lendir við óskautaðan blett á næstu sameind. Þræðirnir afmynda rauðu blóðkornin, svo að þau verða eins og sigð í laginu.',
+          why: 'Glútamínsýra ber mínus og snýr út í vatnið. Valín er óskautað og lendir við óskautaðan blett á næstu sameind. Þræðirnir aflaga rauðu blóðkornin, svo að þau verða eins og sigð í laginu.',
           correct: true,
         },
         {

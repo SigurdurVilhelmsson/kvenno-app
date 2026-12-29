@@ -484,7 +484,7 @@ export function PairView({ pair: [left, right] }: { pair: readonly [Amino, Amino
   return (
     <div
       role="img"
-      aria-label={`Tvær hliðarkeðjur á móti hvor annarri. Til vinstri ${said(from)}. Til hægri ${said(to)}.`}
+      aria-label={`Tvær hliðarkeðjur hvor á móti annarri. Til vinstri ${said(from)}. Til hægri ${said(to)}.`}
       className="mx-auto flex max-w-sm items-center justify-between rounded-lg bg-warm-50 px-2 py-2"
       data-pair
     >

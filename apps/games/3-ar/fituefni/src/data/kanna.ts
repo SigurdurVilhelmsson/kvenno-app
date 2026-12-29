@@ -28,7 +28,7 @@ export const FIRST = {
     { id: 'samtimis', label: 'Báðar við sama hitastig' },
   ] satisfies PredictionOption[],
   outcome: OLEIC.id,
-  explanation: `Olíusýra bráðnar við ${degrees(OLEIC.melts!)} en sterínsýra við ${degrees(STEARIC.melts!)}. Beinar keðjur leggjast þétt saman og London-kraftarnir halda þeim fast. Cis-tvítengið beygir keðjuna og þá ná sameindirnar verr hver að annarri.`,
+  explanation: `Olíusýra bráðnar við ${degrees(OLEIC.melts!)} en sterínsýra við ${degrees(STEARIC.melts!)}. Beinar keðjur leggjast þétt saman og London-kraftarnir halda þeim fast. Cis-tvítengið beygir keðjuna og þá komast sameindirnar verr hver að annarri.`,
 };
 
 /** Every acid the search holds: its carbons and how many double bonds it has. */
@@ -82,7 +82,7 @@ export const SEARCH = {
       reply: 'Berðu saman tvo punkta með jafnmörgum kolefnum en mismörgum tvítengjum.',
     },
   ] satisfies Rule[],
-  found: `Löng keðja snertir nágranna sinn á fleiri stöðum og kraftarnir á milli þeirra verða sterkari. Cis-tvítengi beygir keðjuna og þá komast sameindirnar ekki þétt saman. Fyrsta tvítengið munar mestu: með {18 kolefnum} fellur bræðslumarkið úr {${degrees(STEARIC.melts!)}} í {${degrees(OLEIC.melts!)}}.`,
+  found: `Löng keðja snertir nágranna sinn á fleiri stöðum og kraftarnir á milli þeirra verða sterkari. Cis-tvítengi beygir keðjuna og þá komast sameindirnar ekki þétt saman. Mestu munar um fyrsta tvítengið: með {18 kolefnum} fellur bræðslumarkið úr {${degrees(STEARIC.melts!)}} í {${degrees(OLEIC.melts!)}}.`,
 };
 
 /**

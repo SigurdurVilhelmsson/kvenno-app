@@ -70,8 +70,8 @@ function App() {
           <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju hendni?</h2>
             <p className="text-sm text-amber-700">
-              Amínósýrur og sykrur í líkamanum eru nær allar til í aðeins annarri handhverfunni.
-              Þess vegna skiptir máli hvor handhverfan er í lyfi.
+              Amínósýrur og sykrur í líkamanum eru nær allar aðeins til sem önnur handhverfan. Þess
+              vegna skiptir máli hvor handhverfan er í lyfi.
             </p>
           </div>
 

@@ -119,7 +119,7 @@ export const FITUSYRUR_ITEMS: readonly (ReadItem | PickItem | AskItem)[] = [
     kind: 'read',
     id: 'palmitinsyra',
     acid: PALMITIC,
-    why: 'Þetta er palmitínsýra. Hún er í pálmaolíu, smjöri og annarri dýrafitu. Ómega-tala á aðeins við um ómettaðar fitusýrur.',
+    why: 'Þetta er palmitínsýra. Hún er í pálmaolíu og í dýrafitu, til dæmis smjöri. Ómega-tala á aðeins við um ómettaðar fitusýrur.',
   },
   {
     kind: 'read',
@@ -160,7 +160,7 @@ export const FITUSYRUR_ITEMS: readonly (ReadItem | PickItem | AskItem)[] = [
     kind: 'read',
     id: 'alfalinolensyra',
     acid: ALPHA_LINOLENIC,
-    why: 'Þetta er alfa-línólensýra, sem er í hörfræjum. Hún er líka lífsnauðsynleg úr fæðu. Löngu ómega-3 sýrurnar í lýsi eru skyldar henni.',
+    why: 'Þetta er alfa-línólensýra, sem er í hörfræjum. Líkaminn þarf líka að fá hana úr fæðunni. Löngu ómega-3 sýrurnar í lýsi eru skyldar henni.',
   },
   {
     kind: 'pick',
@@ -181,7 +181,7 @@ export const FITUSYRUR_ITEMS: readonly (ReadItem | PickItem | AskItem)[] = [
     kind: 'read',
     id: 'arakidonsyra',
     acid: ARACHIDONIC,
-    why: 'Þetta er arakídonsýra. Líkaminn býr hana til úr línólsýru, og báðar eru ómega-6 því að keðjan lengist aðeins í COOH-endann.',
+    why: 'Þetta er arakídonsýra. Líkaminn býr hana til úr línólsýru og báðar eru ómega-6 því að keðjan lengist aðeins í COOH-endann.',
   },
   {
     kind: 'choice',
@@ -200,7 +200,7 @@ export const FITUSYRUR_ITEMS: readonly (ReadItem | PickItem | AskItem)[] = [
         {
           id: 'B',
           text: 'B',
-          why: 'Aðeins um 14 % af B eru mettaðar sýrur og 80 % eru ómettaðar. B er maísolía. A er svínafeiti og C er smjör, og þær eru báðar mjúkar en fastar.',
+          why: 'Aðeins um 14 % af B eru mettaðar sýrur og 80 % eru ómettaðar. B er maísolía. A er svínafeiti og C er smjör. Þær eru báðar mjúkar en fastar.',
           correct: true,
         },
         {

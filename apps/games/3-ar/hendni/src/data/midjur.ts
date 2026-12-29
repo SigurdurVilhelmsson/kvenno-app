@@ -83,7 +83,7 @@ export const CENTRE_ITEMS: readonly CentreItem[] = [
     id: 'mentol',
     name: 'mentól',
     smiles: 'CC1CCC(C(C)C)C(O)C1',
-    why: 'Kolefnin þrjú í hringnum sem bera hóp eru öll hendnimiðjur. Kolefnið í ísóprópýl er það ekki, því að á því eru tveir CH₃-hópar.',
+    why: 'Kolefnin þrjú í hringnum sem bera hóp eru öll hendnimiðjur. Miðkolefnið í ísóprópýlhópnum er það ekki, því að á því eru tveir CH₃-hópar.',
   },
   {
     id: 'alanin',
@@ -109,7 +109,7 @@ export const FISCHER_NOTE =
   'Þetta er Fischer-teikning. Kolefni er í hverjum krossi. Láréttu tengin vísa að þér og þau lóðréttu frá þér.';
 
 export const CENTRE_HINT =
-  'Strikaðu fyrst út kolefni sem eru í tvítengi og þau sem bera tvö eða þrjú vetni. Skoðaðu svo hin, eitt í einu.';
+  'Útilokaðu fyrst kolefni sem eru í tvítengi og þau sem bera tvö eða þrjú vetni. Skoðaðu svo hin, eitt í einu.';
 
 export const moleculeOf = (item: CentreItem): Molecule =>
   'drawing' in item ? fischerMolecule(item.drawing).mol : parseSmiles(item.smiles);

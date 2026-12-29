@@ -84,7 +84,7 @@ export const PAIR_ITEMS: readonly PairItem[] = [
     id: 'spegill',
     one: SECOND,
     other: turn(tetra.mirrored(SECOND), VELTA),
-    why: 'Kúlurnar fjórar eru allar ólíkar og aldrei fleiri en tvær þeirra eru á sama stað. Önnur er spegilmynd hinnar.',
+    why: 'Kúlurnar fjórar eru allar ólíkar og aldrei eru fleiri en tvær þeirra á sama stað. Önnur sameindin er spegilmynd hinnar.',
   },
   {
     id: 'tvaereins',
