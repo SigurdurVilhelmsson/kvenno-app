@@ -236,27 +236,51 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           },
         ],
       },
-      // The elective of the spring term. Its games stand on a line of their own: it begins on
-      // the second-year Rafeindabygging and goes on to Oxun og afoxun.
+      // The elective of the spring term. Its games stand on a line of their own. Two of them are
+      // second-year games it begins on and returns to, opened with `?ar=3`.
       {
         name: 'Lotubundnir eiginleikar, rafefnafræði og kjarnaefnafræði',
         code: 'EFNA3RL05',
         term: 'valáfangi á vorönn',
         games: [
           {
+            title: 'Rafeindabygging',
+            description: 'Upprifjun á rafeindaskipan, og svo þyngri frumefni og blokkirnar fjórar',
+            slug: 'rafeindabygging',
+            year: '2-ar',
+          },
+          {
             title: 'Lotubundnir eiginleikar',
             description: 'Hvað ræður stærð atóma og hve fast þau halda í rafeindirnar?',
             slug: 'lotubundnir-eiginleikar',
           },
+          {
+            title: 'Oxun og afoxun',
+            description: 'Stilltu heil redox-hvörf í súrri og basískri lausn',
+            slug: 'redox-reactions',
+            year: '2-ar',
+          },
         ],
       },
-      // The elective of both terms. Its line begins on the second-year Lífræn nafnagift and
-      // VSEPR-rúmfræði, which have sections of their own for it.
+      // The elective of both terms. It begins on the second-year Lífræn nafnagift and
+      // VSEPR-rúmfræði, which have sections made for it.
       {
         name: 'Lífræn efnafræði og lífefnafræði',
         code: 'EFNA3LÍ05',
         term: 'valáfangi á haustönn og vorönn',
         games: [
+          {
+            title: 'Lífræn nafnagift',
+            description: 'Lestu nöfn lífrænna efna og nefndu etera, amín og rúmhverfur',
+            slug: 'organic-nomenclature',
+            year: '2-ar',
+          },
+          {
+            title: 'VSEPR-rúmfræði',
+            description: 'Finndu σ- og π-tengi og svigrúmablöndun í stærri sameindum',
+            slug: 'vsepr-geometry',
+            year: '2-ar',
+          },
           {
             title: 'Lífræn efnahvörf',
             description: 'Fylgdu rafeindapörunum og finndu hvaða efni myndast',

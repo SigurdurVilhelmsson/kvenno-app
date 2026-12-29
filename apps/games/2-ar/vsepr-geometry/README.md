@@ -155,7 +155,9 @@ they pick an answer by its words, so a reworded option means updating them.
 The last card, a practice for the third week of the elective EFNA3LÍ05, whose students are given
 larger molecules as line drawings, mark each carbon's svigrúmablöndun and count the σ and π bonds
 (Siggi, 2026-12-28; `docs/REVIEW-QUEUE.md` C89). Part 3 asks the same two questions of etene and
-etýn alone. `components/BondsScreen.tsx`, `data/bonds.ts`, `utils/bonding.ts`.
+etýn alone. `components/BondsScreen.tsx`, `data/bonds.ts`, `utils/bonding.ts`. The Year 3 list carries
+the game under that course and opens it with `?ar=3`: both links then lead back there and the menu
+names the two sections the course uses (`YEAR_3_SECTIONS`; `year-3-visit.test.tsx`).
 
 - **It opens on a prediction and a page of rules**, the first time in a visit: how many σ bonds has
   própen, whose drawing shows two carbon–carbon bonds and no hydrogen? The outcome draws the six

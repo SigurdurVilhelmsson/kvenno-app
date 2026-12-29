@@ -385,6 +385,11 @@ stand last on the menu under the course's name, so that a second-year student se
 part ends, and carry no `Ítarefni`: that mark is for a second-year section, and here the heading
 says whose the cards are.
 
+**The Year 3 list carries the game too since 2026-12-29**, first under EFNA3LÍ05, and opens it with
+`?ar=3`. Both links then lead back to that list and the menu names what the course uses
+(`YEAR_3_SECTIONS`; `year-3-visit.test.tsx`). Nothing else differs: part 3's Ítarefni keep their
+mark, since the four cards here teach the same things with a count.
+
 **Halógenar og greinóttir hliðarhópar** and **Eterar, amín og amíð** are the drawn practices' own
 screen, engine and three steps (`HALOGENS_PRACTICE`, `AMINES_PRACTICE`). What they add:
 

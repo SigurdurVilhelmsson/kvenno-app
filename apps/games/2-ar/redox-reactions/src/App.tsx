@@ -11,18 +11,20 @@ import {
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { HEILDAR_TITLE, HeildarjafnaScreen } from './components/HeildarjafnaScreen';
 import { KERSPENNA_TITLE, KerspennaScreen } from './components/KerspennaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { Malmabekkur } from './components/Malmabekkur';
 import { NAERMYND_TITLE, NaermyndScreen } from './components/NaermyndScreen';
+import type { Medium } from './data/heildarjofnur';
 import { MALMABEKKUR_TITLE } from './data/malmabekkur';
 import { oxidationRules } from './data/oxidation-numbers';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
-  'menu' | 'naermynd' | 'kerspenna' | 'malmabekkur' | 'level1' | 'level2' | 'level3';
+  'menu' | 'naermynd' | Medium | 'kerspenna' | 'malmabekkur' | 'level1' | 'level2' | 'level3';
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -33,9 +35,10 @@ type ActiveLevel =
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
  *
- * The practice beside the levels (Kerspenna) keeps its best count too since
- * 2026-12-22, and so does the bench for the class lab (Málmatilraunin). Neither
- * is a level, so neither is part of "N af 3 hlutum lokið".
+ * The practices beside the levels keep their best counts too: Kerspenna since
+ * 2026-12-22, the bench for the class lab (Málmatilraunin), and the two on whole
+ * equations in acid and in base (2026-12-28). None of them is a part with a number, so none is
+ * part of "N af 3 hlutum lokið".
  */
 interface Progress {
   level1Completed: boolean;
@@ -47,6 +50,10 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  syraCorrect?: number;
+  syraTotal?: number;
+  basiCorrect?: number;
+  basiTotal?: number;
   kerspennaCorrect?: number;
   kerspennaTotal?: number;
   malmabekkurCorrect?: number;
@@ -59,6 +66,21 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
+/** Whole equations, in the two media: beyond EFNA2EH05, and week 4 to 5 of EFNA3RL05. */
+const WHOLE: { medium: Medium; icon: string; description: string }[] = [
+  {
+    medium: 'syra',
+    icon: '🍋',
+    description:
+      'Stilltu heil redox-hvörf með H₂O, H⁺ og rafeindum: tvö hálfhvörf, og svo jafnan öll.',
+  },
+  {
+    medium: 'basi',
+    icon: '🧼',
+    description: 'Stilltu eins og í súrri lausn og færðu jöfnuna svo yfir í basa með OH⁻.',
+  },
+];
+
 /** The best of the stored count and the new one. A count out of another total is replaced. */
 function best(
   stored: number | undefined,
@@ -69,7 +91,24 @@ function best(
   return storedTotal === total ? Math.max(stored ?? 0, correct) : correct;
 }
 
+/**
+ * EFNA3RL05, the third year's elective, starts its electrochemistry on this game, so the Year 3
+ * list carries a card for it too and opens it with `?ar=3`, as the Year 1 list does for
+ * Rafeindabygging. The way back then leads to the list the student came from, the menu says what
+ * that course uses, and nothing is marked `Ítarefni`: whole equations and cells are its subject.
+ */
+const OWN_LIST = '/efnafraedi/2-ar/games/';
+const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
+export const YEAR_3_SECTIONS =
+  'Námsefni EFNA3RL05: oxunartölur, hálfhvörf, jöfnur í súrri og basískri lausn og kerspenna.';
+
+function openedFromYear3(): boolean {
+  return new URLSearchParams(window.location.search).get('ar') === '3';
+}
+
 function App() {
+  const [fromYear3] = useState(openedFromYear3);
+  const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'redox-reactions-progress',
@@ -113,6 +152,27 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'syra' || activeLevel === 'basi') {
+    const medium = activeLevel;
+    return (
+      <HeildarjafnaScreen
+        key={medium}
+        medium={medium}
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            [`${medium}Correct`]: best(
+              progress[`${medium}Correct`],
+              progress[`${medium}Total`],
+              correct,
+              total
+            ),
+            [`${medium}Total`]: total,
+          } as Partial<Progress>)
+        }
+      />
+    );
+  }
   if (activeLevel === 'kerspenna') {
     return (
       <KerspennaScreen
@@ -175,6 +235,8 @@ function App() {
   ].filter(Boolean).length;
   const anyProgress =
     levelsCompleted > 0 ||
+    progress.syraTotal !== undefined ||
+    progress.basiTotal !== undefined ||
     progress.kerspennaTotal !== undefined ||
     progress.malmabekkurTotal !== undefined;
 
@@ -184,13 +246,23 @@ function App() {
   // used to stand above the cards, opens part 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Oxun og afoxun" />
+      <Header variant="game" backHref={gamesList} gameTitle="Oxun og afoxun" />
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
+          <p
+            className={`text-center text-warm-600 phone:text-sm ${fromYear3 ? 'mb-2' : 'mb-8 phone:mb-3'}`}
+          >
             Rafeindir flytjast á milli efna: hvað tapar þeim, hvað öðlast þær og hvernig er jafnan
             stillt?
           </p>
+          {fromYear3 && (
+            <p
+              data-course-sections
+              className="text-center text-sm font-semibold text-teal-800 mb-8 phone:mb-3"
+            >
+              {YEAR_3_SECTIONS}
+            </p>
+          )}
 
           <div className="space-y-4 phone:space-y-3">
             {/* Nærmynd: the particles behind the reaction. Not a level and never marked done;
@@ -249,6 +321,24 @@ function App() {
               }
             />
 
+            {WHOLE.map(({ medium, icon, description }) => (
+              <MenuCard
+                key={medium}
+                tone="aefing"
+                icon={icon}
+                data-level-card={medium}
+                onClick={() => setActiveLevel(medium)}
+                title={HEILDAR_TITLE[medium]}
+                extra={!fromYear3}
+                description={description}
+                result={
+                  progress[`${medium}Total`] !== undefined
+                    ? resultLabel(progress[`${medium}Correct`], progress[`${medium}Total`])
+                    : null
+                }
+              />
+            ))}
+
             {/* Not a level: cell potentials and half-reactions in acid, with its own ten
                 questions. Its best count shows on the card and counts toward nothing else.
                 It goes beyond EFNA2EH05, whose handout leaves cells for later (Siggi,
@@ -259,7 +349,7 @@ function App() {
               data-level-card="kerspenna"
               onClick={() => setActiveLevel('kerspenna')}
               title={KERSPENNA_TITLE}
-              extra
+              extra={!fromYear3}
               description="Skoðaðu galvaníker, reiknaðu spennu þess og segðu til um hvort hvarf er sjálfgengt."
               result={
                 progress.kerspennaTotal !== undefined
@@ -295,7 +385,7 @@ function App() {
           <div className="mt-2 text-center text-xs text-warm-400">
             Kaflar 4 og 17 — Efnafræði 2e
           </div>
-          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+          <MoreGamesLink href={gamesList} />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (

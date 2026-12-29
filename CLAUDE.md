@@ -546,6 +546,10 @@ elective's line starts and goes on in second-year games, which keep their own li
 exercises and the class's tests for that course are kinds of task to train, never text or numbers
 to copy. Its labs (flame tests, a galvanic cell, a demonstration of the students' own) get no
 virtual copy, since the trying is their point.
+The heading also carries the two second-year games the elective uses, Rafeindabygging and Oxun og
+afoxun, as cards with `year: '2-ar'` that open the game with `?ar=3`; both `Fleiri viðfangsefni` links then
+lead to the Year 3 list and the menu names the sections the elective uses. Opened that way Oxun og
+afoxun marks nothing `Ítarefni`.
 
 **The elective EFNA3LÍ05 has a line of its own too (2026-12-29).** It runs in both terms, on organic
 chemistry and then on biochemistry (Timberlake, chapters 13, 15 and 16, "skipping the enzymes").
@@ -556,9 +560,10 @@ teaching page, a task answered by a choice or a number, the question a search le
 menu's cards. A new game of that kind is data, drawings and an `App.tsx`. What an organic molecule
 does is worked out from its structure (`packages/shared/engine/`), so no product or name is typed
 in. The class's tests, which Siggi sent, are never copied from, and its handout on reactions has
-errors that `docs/REVIEW-QUEUE.md` C90 points to.
+errors that `docs/REVIEW-QUEUE.md` C90 points to. Its heading also carries the two second-year games
+it begins on, Lífræn nafnagift and VSEPR-rúmfræði, opened with `?ar=3` as EFNA3RL05's two are.
 
-**One game stands on two years' lists (2026-12-24).** EFNA2AT02 ends on rafeindaskipan, so the
+**One game stands on two years' lists (2026-12-24), and since 2026-12-28 on the elective's too.** EFNA2AT02 ends on rafeindaskipan, so the
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,
 2026-12-23). The card has `year: '2-ar'` in `GamesHub.tsx` and opens the game with `?ar=1`; the
 game then sends both `Fleiri viðfangsefni` links to the Year 1 list and names on its menu the sections
@@ -604,7 +609,8 @@ shared parts in `packages/shared/components/Practice/` build them:
   `2-ar/hess-law` ends `N af 6 rétt` and part 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
   Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
   2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
-  Kerspenna in `2-ar/redox-reactions`, Samþynningareiginleikar in `2-ar/intermolecular-forces`,
+  Kerspenna and the two practices on whole equations in `2-ar/redox-reactions` (the practices are
+  Claude's reading, `docs/REVIEW-QUEUE.md` C95), Samþynningareiginleikar in `2-ar/intermolecular-forces`,
   the two Born-Haber puzzles in `2-ar/hess-law` and, in part 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
@@ -683,7 +689,9 @@ action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predict
 energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule, and Blokkir
 lotukerfisins, where the student walks all 118 elements until the s, p, d and f blocks are found
 and then reads configurations off the table both ways (for the elective EFNA3RL05);
-Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt; in
+Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt, and the
+practices Jöfnur í súrri lausn and Jöfnur í basískri lausn, where a whole redox equation is balanced
+in five steps with the substances' own steppers (for the elective EFNA3RL05); in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
 by pouring; Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a

@@ -74,14 +74,21 @@ const LEVELS: {
  * carries a card for this game too and opens it with `?ar=1` (Siggi, 2026-12-23). The way back
  * then leads to the list the student came from, and the menu names the sections that course
  * uses: it teaches no quantum numbers.
+ *
+ * EFNA3RL05, the third year's elective, begins on a review of this game and on the heavier
+ * elements, so the Year 3 list carries a card too, with `?ar=3` (2026-12-28).
  */
 const OWN_LIST = '/efnafraedi/2-ar/games/';
 const YEAR_1_LIST = '/efnafraedi/1-ar/games/';
+const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
 export const YEAR_1_SECTIONS =
   'Námsefni EFNA2AT02: Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir.';
+export const YEAR_3_SECTIONS = 'Námsefni EFNA3RL05: upprifjun, og svo Blokkir lotukerfisins.';
 
-function openedFromYear1(): boolean {
-  return new URLSearchParams(window.location.search).get('ar') === '1';
+/** The other year whose list the game was opened from. */
+function openedFrom(): '1' | '3' | null {
+  const year = new URLSearchParams(window.location.search).get('ar');
+  return year === '1' || year === '3' ? year : null;
 }
 
 /** Part 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
@@ -93,8 +100,9 @@ const SECTION_PAGE =
 
 function App() {
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
-  const [fromYear1] = useState(openedFromYear1);
-  const gamesList = fromYear1 ? YEAR_1_LIST : OWN_LIST;
+  const [from] = useState(openedFrom);
+  const fromYear1 = from === '1';
+  const gamesList = from === '1' ? YEAR_1_LIST : from === '3' ? YEAR_3_LIST : OWN_LIST;
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'rafeindabygging-progress',
     DEFAULT_PROGRESS
@@ -239,15 +247,15 @@ function App() {
       <Header variant="game" backHref={gamesList} gameTitle="Rafeindabygging" />
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <p className={`text-center text-warm-600 ${fromYear1 ? 'mb-2' : 'mb-8 phone:mb-3'}`}>
+          <p className={`text-center text-warm-600 ${from ? 'mb-2' : 'mb-8 phone:mb-3'}`}>
             Lærðu hvar rafeindir atóms eru: skammtatölur, svigrúm og rafeindaskipan.
           </p>
-          {fromYear1 && (
+          {from && (
             <p
-              data-year-1-sections
+              data-course-sections
               className="text-center text-sm font-semibold text-teal-800 mb-8 phone:mb-3"
             >
-              {YEAR_1_SECTIONS}
+              {fromYear1 ? YEAR_1_SECTIONS : YEAR_3_SECTIONS}
             </p>
           )}
 

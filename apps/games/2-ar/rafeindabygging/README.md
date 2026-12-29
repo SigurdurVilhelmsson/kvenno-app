@@ -309,6 +309,11 @@ are Year 2's, and Kanna, part 1 and Svigrúmsmyndir carry no mark (accepted by S
 `docs/REVIEW-QUEUE.md` C32). Gildisrafeindir og jónir still asks for Cu²⁺, `[Ar] 3d⁹`, which comes
 out the same whether or not a student knows that Cu is an exception.
 
+**The Year 3 list carries the game too since 2026-12-28**, first under the elective EFNA3RL05, and
+opens it with `?ar=3`. Two things change: both links lead back to the Year 3 list, and the menu
+says `YEAR_3_SECTIONS`, that the levels are a review and Blokkir lotukerfisins is what the course
+adds. Cr and Cu are counted, as in Year 2.
+
 ## Blokkir lotukerfisins (2026-12-28)
 
 Built for the third-year elective EFNA3RL05, whose first week reviews chapter 6 with elements the

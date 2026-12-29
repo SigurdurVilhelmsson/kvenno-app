@@ -43,10 +43,11 @@ const WRONG: { pattern: RegExp; why: string }[] = [
 
 describe('games-hub card descriptions', () => {
   it('finds every card', () => {
-    // 28 games, one description each, and one more for the second-year game the Year 1 list also
-    // carries (a card with `year:`, 2026-12-24). None elsewhere in the file.
+    // 28 games, one description each, and one more for each card a list carries for another
+    // year's game (`year:`): one in Year 1 (2026-12-24) and four in Year 3 (2026-12-28). None
+    // elsewhere in the file.
     const borrowed = [...hub.matchAll(/slug: '[^']+',\n\s*year: '\d-ar'/g)].length;
-    expect(borrowed).toBe(1);
+    expect(borrowed).toBe(5);
     expect(descriptions.length).toBe(28 + borrowed);
   });
 

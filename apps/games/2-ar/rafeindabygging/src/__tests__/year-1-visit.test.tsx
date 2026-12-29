@@ -2,11 +2,12 @@
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import App, { YEAR_1_SECTIONS } from '../App';
+import App, { YEAR_1_SECTIONS, YEAR_3_SECTIONS } from '../App';
 import { GILDI_TITLE } from '../components/GildiScreen';
 import { LEVEL1_TITLE } from '../components/Level1';
 import { LEVEL2_TITLE } from '../components/Level2';
 import { LEVEL3_TITLE } from '../components/Level3';
+import { BLOKKIR_TITLE } from '../data/blokkir';
 import { SVIGRUM_TITLE } from '../data/svigrum';
 
 /**
@@ -39,7 +40,7 @@ const links = (container: HTMLElement) =>
     .filter((a) => a.textContent?.includes('Fleiri viðfangsefni') || a.getAttribute('aria-label'))
     .filter((a) => /\/games\/$/.test(a.getAttribute('href') ?? ''))
     .map((a) => a.getAttribute('href'));
-const note = (container: HTMLElement) => container.querySelector('[data-year-1-sections]');
+const note = (container: HTMLElement) => container.querySelector('[data-course-sections]');
 
 describe('Rafeindabygging opened from the Year 1 list', () => {
   it('leads back to the Year 1 list from the header and from the visible link', () => {
@@ -87,6 +88,16 @@ describe('Rafeindabygging opened from the Year 1 list', () => {
     fireEvent.click(back as HTMLElement);
     expect(links(container)).toEqual(['/efnafraedi/1-ar/games/', '/efnafraedi/1-ar/games/']);
     expect(note(container)).not.toBeNull();
+  });
+});
+
+describe('Rafeindabygging opened from the Year 3 list', () => {
+  // EFNA3RL05 begins on a review of this game and on the heavier elements.
+  it('leads back to that list and names the section the elective adds', () => {
+    const container = open('?ar=3');
+    expect(links(container)).toEqual(['/efnafraedi/3-ar/games/', '/efnafraedi/3-ar/games/']);
+    expect(note(container)?.textContent).toBe(YEAR_3_SECTIONS);
+    expect(YEAR_3_SECTIONS).toContain(BLOKKIR_TITLE);
   });
 });
 

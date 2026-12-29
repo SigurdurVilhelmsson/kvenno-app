@@ -56,16 +56,15 @@ const NODE_FOR_CARD: Record<string, string> = {
 };
 
 /**
- * EFNA3RL05, the spring's elective, follows a line of its own. It begins on a second-year game
- * its first week revises and returns to another, so the line has nodes the hub's list of the
- * course does not: they are cards of the Year 2 list.
+ * EFNA3RL05, the spring's elective, follows a line of its own. Two of its nodes are second-year
+ * games, which print the line of their own year.
  */
 const ELECTIVE_FILES = ['apps/games/3-ar/lotubundnir-eiginleikar/src/App.tsx'];
 const ELECTIVE = 'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun';
 
 /**
  * EFNA3LÍ05, organic and biochemistry, runs in both terms. Its first weeks use sections made for
- * it in two second-year games, so its line begins on them.
+ * it in two second-year games, so its line begins on them, and so does the hub's list.
  */
 const ORGANIC_FILES = ['apps/games/3-ar/lifraen-efnahvorf/src/App.tsx'];
 const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf';
@@ -142,17 +141,9 @@ describe('the Y3 Námsleiðin chain', () => {
     expect(titles.map((title) => NODE_FOR_CARD[title] ?? title).join(' → ')).toBe(EXPECTED);
   });
 
-  it.each(ELECTIVES)(
-    'lists the games of $code in the order of its line, and the rest are second-year games',
-    ({ code, files, line }) => {
-      const titles = courseTitles(code);
-      expect(titles.length).toBe(files.length);
-      const nodes = line.split(' → ');
-      expect(nodes.filter((node) => titles.includes(node))).toEqual(titles);
-      const second = titlesIn(hub.slice(hub.indexOf("'2-ar': {"), hub.indexOf("'3-ar': {")));
-      for (const node of nodes) expect([...titles, ...second]).toContain(node);
-    }
-  );
+  it.each(ELECTIVES)('lists the games of $code in the order of its line', ({ code, line }) => {
+    expect(courseTitles(code).join(' → ')).toBe(line);
+  });
 
   it('covers every game the build script emits for 3-ar', () => {
     // So a future game cannot be added to the build and quietly skip the chain.

@@ -42,9 +42,11 @@ describe('Málmatilraunin on the menu of Oxun og afoxun', () => {
   it('stands after the parts, before the Ítarefni, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];
-    expect(cards.map((el) => el.getAttribute('data-level-card')).slice(-3)).toEqual([
+    expect(cards.map((el) => el.getAttribute('data-level-card')).slice(-5)).toEqual([
       '3',
       'malmabekkur',
+      'syra',
+      'basi',
       'kerspenna',
     ]);
     expect(card(container).textContent).toContain('Tilraun');

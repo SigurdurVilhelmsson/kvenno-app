@@ -3582,6 +3582,53 @@ const HVORF_TO_THIRD: ScreenStep[] = [
 /** Its first words are its own: which reaction it is, and from the second step on its kind. */
 const HVORF_FIRST_WORDS = { signature: { css: '[data-item] > p:first-of-type' } };
 
+/**
+ * Whole redox equations (`2-ar/redox-reactions`, 2026-12-28): each equation is five items, one
+ * step each. A half or a sum left as it opens is a wrong answer, so a path only has to choose the
+ * agent and the two factors on its way past.
+ */
+const redoxOpen = (section: 'syra' | 'basi'): ScreenStep[] => [
+  { css: `[data-level-card="${section}"]` },
+  { wait: 300 },
+];
+const redoxTimes = (times: number, name: string): ScreenStep[] =>
+  Array.from({ length: times }, (): ScreenStep => ({ clickRole: ['button', `Fjölga: ${name}`] }));
+/** The half of the first page balanced but for one electron. */
+const REDOX_NEARLY: ScreenStep[] = [
+  ...redoxTimes(3, 'H₂O hægra megin'),
+  ...redoxTimes(6, 'H⁺ vinstra megin'),
+  ...redoxTimes(5, 'e⁻ vinstra megin'),
+];
+const redoxExample = (section: 'syra' | 'basi'): ScreenStep[] => [
+  ...redoxOpen(section),
+  ...(section === 'syra'
+    ? [...REDOX_NEARLY, ...redoxTimes(1, 'e⁻ vinstra megin')]
+    : redoxTimes(2, 'OH⁻ báðum megin')),
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  WAIT_GUARD,
+];
+const REDOX_AGENT: ScreenStep[] = [{ css: '[role="radio"]' }];
+const REDOX_FACTORS: ScreenStep[] = [
+  ...redoxTimes(1, 'oxun margfölduð með'),
+  ...redoxTimes(1, 'afoxun margfölduð með'),
+];
+/** The section's practice, with that many items answered and left. */
+const redoxItem = (section: 'syra' | 'basi', past: number): ScreenStep[] => {
+  const five =
+    section === 'syra' ? [REDOX_AGENT, [], [], REDOX_FACTORS, []] : [[], [], REDOX_FACTORS, [], []];
+  return [
+    ...redoxExample(section),
+    { clickRole: ['button', 'Byrja'] },
+    WAIT_GUARD,
+    ...lotuPast(...Array.from({ length: past }, (_, i) => five[i % 5])),
+  ];
+};
+const REDOX_WRITTEN: Partial<LoopCheck> = {
+  // The equation being written, and the substances it is written with.
+  together: [[{ css: '[data-written]' }, { role: 'button', name: 'Athuga' }]],
+};
+
 export const GAME_SCREENS: Record<string, GameScreen[]> = {
   '1-ar/dimensional-analysis': [
     {
@@ -9779,6 +9826,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    // The Year 3 list opens this second-year game with `?ar=3` (2026-12-29): the menu then carries
+    // one more line, which names the sections EFNA3LÍ05 uses.
+    {
+      name: 'Valmynd — opnuð af lista 3. árs',
+      steps: [{ query: '?ar=3' }, { wait: 300 }],
+    },
     {
       name: 'Hluti 1 — könnun',
       steps: [{ clickRole: ['button', '1. VSEPR-kenning'] }, { wait: 300 }],
@@ -11183,6 +11236,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 300,
         },
       ],
+    },
+    // The Year 3 list opens this second-year game with `?ar=3` (2026-12-29): the menu then carries
+    // one more line, which names the sections EFNA3LÍ05 uses.
+    {
+      name: 'Valmynd — opnuð af lista 3. árs',
+      steps: [{ query: '?ar=3' }, { wait: 300 }],
     },
     // The game's own sections on the one interface (2026-12-23): each opens on its teaching
     // pages under the section's bar and ends on the shared result. A choice is cleared for
@@ -12788,6 +12847,84 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kerspenna — staðalkerspenna og ΔG°',
       steps: [{ clickRole: ['button', 'Kerspenna'] }, ...KERSPENNA_ONWARD, { wait: 300 }],
+    },
+    // Whole equations in acid and in base (2026-12-28), last for the same reason.
+    { name: 'Jöfnur í súrri lausn — hálfhvarf til að prófa', steps: [...redoxOpen('syra')] },
+    {
+      name: 'Jöfnur í súrri lausn — hálfhvarfið stemmir',
+      steps: [...redoxOpen('syra'), ...REDOX_NEARLY],
+      loop: {
+        prompt: { css: '[data-written]' },
+        // Pressing again is meant to change the equation; the page is still the same page.
+        signature: { css: 'h2[data-item-start]' },
+        action: { role: 'button', name: 'Fjölga: e⁻ vinstra megin' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+      },
+    },
+    { name: 'Jöfnur í súrri lausn — sýnidæmi', steps: [...redoxExample('syra')] },
+    {
+      name: 'Jöfnur í súrri lausn — hvað er oxari',
+      steps: [...redoxItem('syra', 0)],
+      loop: lotuLoop([{ clickRole: ['radio', 'Cu'] }], { prompt: { css: '[data-step]' } }),
+    },
+    {
+      name: 'Jöfnur í súrri lausn — hálfhvarf stillt',
+      steps: [...redoxItem('syra', 2)],
+      loop: lotuLoop(redoxTimes(1, 'H₂O hægra megin'), {
+        prompt: { css: '[data-step]' },
+        ...REDOX_WRITTEN,
+      }),
+    },
+    {
+      name: 'Jöfnur í súrri lausn — margfaldað',
+      steps: [...redoxItem('syra', 3)],
+      loop: lotuLoop(REDOX_FACTORS, { prompt: { css: '[data-step]' } }),
+    },
+    {
+      name: 'Jöfnur í súrri lausn — lagt saman',
+      steps: [...redoxItem('syra', 4)],
+      loop: lotuLoop(redoxTimes(1, 'H₂O hægra megin'), {
+        prompt: { css: '[data-step]' },
+        ...REDOX_WRITTEN,
+      }),
+    },
+    {
+      name: 'Jöfnur í súrri lausn — svarið',
+      steps: [...redoxItem('syra', 14), ...lotuTwice([])],
+    },
+    {
+      name: 'Jöfnur í basískri lausn — OH⁻ bætt við',
+      steps: [...redoxOpen('basi'), ...redoxTimes(1, 'OH⁻ báðum megin')],
+      loop: {
+        prompt: { css: '[data-written]' },
+        // Pressing again is meant to change the equation; the page is still the same page.
+        signature: { css: 'h2[data-item-start]' },
+        action: { role: 'button', name: 'Fjölga: OH⁻ báðum megin' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+      },
+    },
+    { name: 'Jöfnur í basískri lausn — sýnidæmi', steps: [...redoxExample('basi')] },
+    {
+      name: 'Jöfnur í basískri lausn — fært í basa',
+      steps: [...redoxItem('basi', 4)],
+      loop: lotuLoop(redoxTimes(1, 'H₂O vinstra megin'), {
+        prompt: { css: '[data-step]' },
+        ...REDOX_WRITTEN,
+      }),
+    },
+    {
+      name: 'Jöfnur í basískri lausn — lengsta hálfhvarfið',
+      steps: [...redoxItem('basi', 11), ...lotuTwice([])],
+    },
+    {
+      name: 'Jöfnur í basískri lausn — svarið',
+      steps: [...redoxItem('basi', 14), ...lotuTwice([])],
     },
   ],
   '2-ar/rafeindabygging': [
