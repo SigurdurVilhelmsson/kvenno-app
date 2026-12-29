@@ -133,7 +133,7 @@ function App() {
             <KannaCard
               of={sections}
               title={KANNA_TITLE}
-              description="Tvö efni mætast. Finndu parið sem fer í nýja tengið."
+              description="Hvaða efni hvarfast saman og hvers vegna? Prófaðu þau tvö og tvö."
             />
             <SectionCards of={sections} part="rafeindir" />
           </MenuPart>

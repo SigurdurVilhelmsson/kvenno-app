@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { SectionProps } from '@shared/components/Sections';
+import type { Rule, SectionProps } from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
 
@@ -56,6 +56,24 @@ const predict = (game: Game, option: string) => {
   game.press('Áfram');
 };
 
+/** The question a search leads to: each wrong rule is met with something that breaks it. */
+const findRule = (game: Game, page: { options: readonly Rule[]; found: string }) => {
+  const right = page.options.filter(({ reply }) => reply === null);
+  const wrong = page.options.filter(({ reply }) => reply !== null);
+  expect(right).toHaveLength(1);
+  for (const { text, reply } of wrong) {
+    game.choose(text);
+    expect(game.container.textContent).toContain(reply);
+    expect(game.container.textContent).not.toContain(onScreen(page.found));
+    expect(game.has('Áfram')).toBe(false);
+  }
+  game.choose(right[0].text);
+  expect(game.container.textContent).toContain(onScreen(page.found));
+  // A second tap of the finger can land on another rule, since the page has moved under it.
+  game.choose(wrong[0].text);
+  expect(game.container.textContent).toContain(onScreen(page.found));
+};
+
 /** The openings that are played through, a step at a time, with what each finds held back. */
 const nameOf = (smiles: string) => nameMolecule(parseSmiles(smiles)).name;
 const OPENINGS = {
@@ -65,17 +83,7 @@ const OPENINGS = {
       expect(game.container.querySelector('[data-question]')).toBeNull();
       game.press(group);
     }
-    // Each wrong rule is met with a group that breaks it.
-    for (const { text, reply } of RING_SEARCH.options.filter((option) => option.reply)) {
-      game.choose(text);
-      expect(game.container.textContent).toContain(reply);
-      expect(game.has('Áfram')).toBe(false);
-    }
-    game.choose(RING_SEARCH.options.find(({ reply }) => reply === null)!.text);
-    expect(game.container.textContent).toContain(onScreen(RING_SEARCH.found));
-    // A second tap of the finger can land on another rule, since the page has moved under it.
-    game.choose(RING_SEARCH.options.find(({ reply }) => reply !== null)!.text);
-    expect(game.container.textContent).toContain(onScreen(RING_SEARCH.found));
+    findRule(game, RING_SEARCH);
     game.press('Áfram');
   },
   alagning(game: Game) {
@@ -83,19 +91,19 @@ const OPENINGS = {
     for (const smiles of ALKENES) {
       game.press(nameOf(smiles));
       for (const carbon of alkeneEnds(parseSmiles(smiles))) {
-        expect(game.container.textContent).not.toContain(onScreen(ADD_SEARCH.found));
+        expect(game.container.querySelector('[data-question]')).toBeNull();
         game.pick(`[data-alkene] [data-atom="${carbon}"]`);
       }
     }
-    expect(game.container.textContent).toContain(onScreen(ADD_SEARCH.found));
+    findRule(game, ADD_SEARCH);
     game.press('Áfram');
   },
   redox(game: Game) {
     for (const { smiles } of LADDER.slice(1)) {
-      expect(game.container.textContent).not.toContain(onScreen(LADDER_PAGE.found));
+      expect(game.container.querySelector('[data-question]')).toBeNull();
       game.press(nameOf(smiles));
     }
-    expect(game.container.textContent).toContain(onScreen(LADDER_PAGE.found));
+    findRule(game, LADDER_PAGE);
     game.press('Áfram');
     predict(game, String(GLASS_PREDICTION.options[0].label));
   },

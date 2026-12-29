@@ -21,6 +21,7 @@ import {
   LETTER,
   PAIR_REACH,
   pairAngles,
+  partialAngle,
 } from '../engine/sceneLayout';
 import { atomInWords, bondInWords } from '../engine/sceneWords';
 
@@ -105,7 +106,7 @@ export function ElectronScene({
     >
       <svg
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 overflow-visible"
         width={box.width * scale}
         height={height * scale}
         viewBox={`${box.left} ${top} ${box.width} ${height}`}
@@ -158,6 +159,7 @@ export function ElectronScene({
           // The hydrogens written beside a letter step out of its ring.
           const circled = full || chosen || ringed;
           const badge = away(atom, chargeAngle(scene, atom), CHARGE_REACH);
+          const share = away(atom, partialAngle(scene, atom, drawn), CHARGE_REACH);
           const left = atom.side === 'left';
           return (
             <g key={atom.id} data-scene-atom={atom.id} data-charge={charge}>
@@ -257,8 +259,8 @@ export function ElectronScene({
               )}
               {partial[atom.id] && (
                 <text
-                  x={badge.x}
-                  y={badge.y - 2}
+                  x={share.x + (share.x > atom.x ? 3 : -3)}
+                  y={share.y - (share.y < atom.y ? 2 : 0)}
                   textAnchor="middle"
                   dominantBaseline="central"
                   className="fill-warm-700 font-bold"

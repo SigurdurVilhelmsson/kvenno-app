@@ -18,6 +18,29 @@ export const LADDER: readonly { smiles: string; carbon: number }[] = [
 export const LADDER_PAGE = {
   heading: 'Hvað breytist við oxun?',
   body: 'Efnin fjögur eru í röð. Hvert þeirra er meira oxað en það næsta á undan. Skoðaðu tengi merkta kolefnisins í hverju efni.',
+  question: 'Hvað gerist í hverju einasta skrefi?',
+  options: [
+    {
+      id: 'atom',
+      text: 'Súrefnisatómum í sameindinni fjölgar',
+      reply: 'Etanól og etanal hafa bæði eitt súrefnisatóm. Samt er etanal meira oxað.',
+    },
+    {
+      id: 'vetni',
+      text: 'Sameindin missir vetni',
+      reply: 'Etan og etanól hafa bæði sex vetnisatóm. Samt er etanól meira oxað.',
+    },
+    {
+      id: 'tengi',
+      text: 'Kolefnið fær fleiri tengi',
+      reply: 'Merkta kolefnið hefur fjögur tengi í öllum efnunum.',
+    },
+    {
+      id: 'surefni',
+      text: 'Tengjum kolefnisins við súrefni fjölgar',
+      reply: null,
+    },
+  ],
   found:
     'Tengjum kolefnisins við súrefni fjölgar um eitt í hverju skrefi og tengjum við vetni fækkar um eitt. Það er {oxun}. Á leiðinni til baka gerist hið gagnstæða og það er {afoxun}.',
 };

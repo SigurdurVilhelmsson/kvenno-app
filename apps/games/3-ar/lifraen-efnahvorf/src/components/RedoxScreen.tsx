@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   ExploreOnward,
@@ -13,6 +13,7 @@ import {
   anyTask,
   CountedSection,
   OneTask,
+  RuleQuestion,
   type SectionProps,
   TeachingPage,
   Words,
@@ -20,7 +21,7 @@ import {
 import { CardPicture, Shadow, Tube } from '@shared/components/Shaded';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
-import { useItemTop } from '@shared/utils';
+import { useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
   GLASS_PREDICTION,
@@ -74,7 +75,15 @@ function Ladder({ onDone }: { onDone: () => void }) {
   const [at, setAt] = useState(0);
   const [seen, setSeen] = useState<ReadonlySet<number>>(new Set([0]));
   const all = seen.size === RUNGS.length;
-  const { viewRef, boxRef, buttonRef } = useExploreOnward(all, false);
+  const [found, setFound] = useState(false);
+  const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
+  const pictureRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
+  useRevealAfterCommit(all, () => ({
+    bottom: questionRef.current,
+    tops: [viewRef.current, pictureRef.current, questionRef.current],
+    focus: null,
+  }));
   const rung = RUNGS[at];
   return (
     <ExplorePage
@@ -93,7 +102,11 @@ function Ladder({ onDone }: { onDone: () => void }) {
               setSeen((before) => new Set([...before, next]));
             }}
           />
-          <div className="mt-2 flex h-40 items-center justify-center" data-rung={rung.name}>
+          <div
+            ref={pictureRef}
+            className="mt-2 flex h-40 items-center justify-center"
+            data-rung={rung.name}
+          >
             <LineView
               mol={rung.mol}
               label={`${rung.name}, kolefni ${rung.carbon + 1} er merkt`}
@@ -137,6 +150,15 @@ function Ladder({ onDone }: { onDone: () => void }) {
       }
     >
       {all && (
+        <RuleQuestion
+          boxRef={questionRef}
+          question={LADDER_PAGE.question}
+          rules={LADDER_PAGE.options}
+          found={found}
+          onFound={() => setFound(true)}
+        />
+      )}
+      {found && (
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onDone}>
           <Words text={LADDER_PAGE.found} />
         </ExploreOnward>

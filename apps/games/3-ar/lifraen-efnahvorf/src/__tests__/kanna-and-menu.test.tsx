@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { SectionsProgress } from '@shared/components/Sections';
@@ -7,10 +7,11 @@ import type { SectionsProgress } from '@shared/components/Sections';
 import App, { PROGRESS_KEY } from '../App';
 import { MARKED_ITEMS } from '../data/hverGefur';
 import {
+  bothNames,
   KANNA_SUMMARY,
-  MEETINGS,
-  notHere,
+  meet,
   SEARCH_PAGE,
+  SUBSTANCES,
   WHERE_PROTON,
   WHICH_ATOM,
 } from '../data/kanna';
@@ -37,7 +38,8 @@ const open = () => {
 };
 
 describe('Kanna', () => {
-  it('predicts twice, then opens the way on only when all four pairs are found', () => {
+  /** To the search, past the two predictions, each answered wrong. */
+  const toSearch = () => {
     const game = open();
     game.card('kanna');
     for (const card of [WHICH_ATOM, WHERE_PROTON]) {
@@ -46,22 +48,62 @@ describe('Kanna', () => {
       expect(game.container.textContent).toContain(onScreen(card.explanation));
       game.press('Áfram');
     }
-    const finding = () => game.container.querySelector('[data-finding]')!.textContent;
-    for (const meeting of MEETINGS) {
-      expect(game.has('Áfram')).toBe(false);
-      expect(game.container.textContent).not.toContain(onScreen(SEARCH_PAGE.found));
-      game.press(meeting.text);
-      // The atom that takes the pair is not the place, and what is said does not give it away.
-      const taker = { atom: meeting.arrows[0].to };
-      game.place(taker);
-      expect(finding()).toBe(onScreen(notHere(meeting.scene, taker)));
-      game.place(meeting.arrows[0].from);
-      expect(finding()).toBe(onScreen(meeting.finding));
+    const tile = (id: string) =>
+      within(within(game.container).getByRole('group', { name: 'Efnin sex' })).getAllByRole(
+        'button'
+      )[SUBSTANCES.findIndex((each) => each.id === id)];
+    const press = (...ids: string[]) => ids.forEach((id) => fireEvent.click(tile(id)));
+    const text = (selector: string) => game.container.querySelector(selector)?.textContent ?? '';
+    return { ...game, tile, press, text, button: game.press };
+  };
+
+  it('asks what it takes only once every substance has reacted with some other', () => {
+    const { press, text, has, container, choose, button } = toSearch();
+    press('hydroxid', 'ammoniak');
+    expect(text('[data-finding]')).toBe(meet('hydroxid', 'ammoniak').finding);
+    expect(text('[data-met="ekkert"]')).toBe('OH⁻ og NH₃');
+    for (const [one, other] of [
+      ['ammoniak', 'vetnisbromid'],
+      ['hydroxid', 'katjon'],
+      ['eten', 'proton'],
+    ]) {
+      expect(container.querySelector('[data-question]')).toBeNull();
+      press(one, other);
+      const { finding, equation } = meet(one, other);
+      expect(text('[data-finding]')).toBe(`${finding}${equation}`);
+      expect(text('[data-met="hvarf"]')).toContain(bothNames(one, other));
     }
-    expect(game.container.textContent).toContain(onScreen(SEARCH_PAGE.found));
-    game.press('Áfram');
-    expect(game.container.textContent).toContain(onScreen(KANNA_SUMMARY));
+    for (const { text: rule, reply } of SEARCH_PAGE.rules) {
+      if (reply === null) continue;
+      choose(rule);
+      expect(text('[data-reply]')).toBe(reply);
+      expect(has('Áfram')).toBe(false);
+      expect(container.textContent).not.toMatch(/kjarnsæk|rafsæk/i);
+    }
+    choose(SEARCH_PAGE.rules.find(({ reply }) => reply === null)!.text);
+    expect(container.textContent).toContain(onScreen(SEARCH_PAGE.found));
+    button('Áfram');
+    expect(container.textContent).toContain(onScreen(KANNA_SUMMARY));
     expect(saved()?.kanna).toBe(true);
+  });
+
+  it('begins the next two with any button, and takes a lone pick back', () => {
+    const { press, tile, text, container } = toSearch();
+    const pressed = () =>
+      SUBSTANCES.filter(({ id }) => tile(id).getAttribute('aria-pressed') === 'true').map(
+        ({ id }) => id
+      );
+    press('eten');
+    expect(pressed()).toEqual(['eten']);
+    press('eten');
+    expect(pressed()).toEqual([]);
+    press('eten', 'proton');
+    press('eten');
+    expect(pressed()).toEqual(['eten']);
+    // The same two in the other order are written once.
+    press('eten', 'proton', 'eten');
+    expect(text('[data-met="hvarf"]')).toBe('Eten og H⁺');
+    expect(container.querySelector('[data-question]')).toBeNull();
   });
 
   it('does not say on the menu what the student is to find', () => {

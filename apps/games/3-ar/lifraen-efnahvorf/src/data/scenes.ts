@@ -140,14 +140,39 @@ export const PROTON_ETHENE: Scene = {
   bonds: [double('b', 'c')],
 };
 
-export const AMMONIA_PROTON: Scene = {
-  atoms: [ammonia(56, 50), atom('H', 'H', 158, 50)],
-  bonds: [],
+/**
+ * The six substances of Kanna's search. One that gives a pair stands to the left of one that takes
+ * it, so that any of the first three can be drawn beside any of the last three, and the arrow
+ * comes in on the side of an atom where no charge is written.
+ */
+export const HYDROXIDE_BESIDE: Scene = { atoms: [hydroxide(0, 0)], bonds: [] };
+
+export const AMMONIA_BESIDE: Scene = { atoms: [ammonia(0, 0)], bonds: [] };
+
+/** Upright, so that its π-tengi faces what stands beside it. */
+export const ETHENE_BESIDE: Scene = {
+  atoms: [
+    atom('e', 'C', 0, -37, { hydrogens: 2, drawn: [210, 330] }),
+    atom('f', 'C', 0, 37, { hydrogens: 2, drawn: [150, 30] }),
+  ],
+  bonds: [double('e', 'f')],
 };
 
-export const CATION_BROMIDE: Scene = {
-  atoms: [...TERT_BUTYL_CATION.atoms, atom('Br', 'Br', 214, 90, { pairs: 4 })],
-  bonds: TERT_BUTYL_CATION.bonds,
+export const PROTON: Scene = { atoms: [atom('H', 'H', 0, 0)], bonds: [] };
+
+export const HYDROGEN_BROMIDE_BESIDE: Scene = {
+  atoms: [atom('H', 'H', 0, 0), atom('Br', 'Br', 74, 0, { pairs: 3 })],
+  bonds: [single('H', 'Br')],
+};
+
+export const TERT_BUTYL_BESIDE: Scene = {
+  atoms: [
+    atom('C', 'C', 0, 0),
+    methyl('a', -30, -64, 'left'),
+    methyl('b', 64, 0, 'right'),
+    methyl('c', -30, 64, 'left'),
+  ],
+  bonds: [single('C', 'a'), single('C', 'b'), single('C', 'c')],
 };
 
 /** One molecule or ion at a time, for the section on what gives and what takes. */
@@ -218,4 +243,10 @@ export const moved = (scene: Scene, places: Readonly<Record<string, [number, num
   atoms: scene.atoms.map((each) =>
     places[each.id] ? { ...each, x: places[each.id][0], y: places[each.id][1] } : each
   ),
+});
+
+/** The whole scene moved. */
+export const shifted = (scene: Scene, x: number, y: number): Scene => ({
+  ...scene,
+  atoms: scene.atoms.map((each) => ({ ...each, x: each.x + x, y: each.y + y })),
 });
