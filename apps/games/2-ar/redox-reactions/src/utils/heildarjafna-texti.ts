@@ -3,6 +3,8 @@
  * try, and the working. Braces keep a formula or a number with its unit on one line. Everything
  * with a number in it is worked out from the student's equation or from the solution.
  */
+import { countForm } from '@shared/utils';
+
 import { METHOD_HINTS } from '../data/half-reactions';
 import type { Reaction } from '../data/heildarjofnur';
 import {
@@ -110,15 +112,18 @@ export function halfWorked(half: Equation): string {
   return `${main}${steps.join(', ').replace(/, ([^,]*)$/, ' og $1')}.`;
 }
 
+const rafeindir = (count: number) => countForm(count, 'rafeind', 'rafeindir');
+
 export function timesWorked({ solved }: Reaction): string {
   const { electrons, times: by } = solved;
   const shared = electrons.oxidation * by.oxidation;
-  return `Oxunin gefur {${by.oxidation} × ${electrons.oxidation} = ${shared}} rafeindir og afoxunin tekur við {${by.reduction} × ${electrons.reduction} = ${shared}}.`;
+  return `Oxunin gefur {${by.oxidation} × ${electrons.oxidation} = ${shared}} ${rafeindir(shared)} og afoxunin tekur við {${by.reduction} × ${electrons.reduction} = ${shared}}.`;
 }
 
 export function timesSlip({ solved }: Reaction, oxidation: number, reduction: number): string {
   const { electrons } = solved;
-  return `Oxunin gefur {${oxidation} × ${electrons.oxidation} = ${oxidation * electrons.oxidation}} rafeindir en afoxunin tekur við {${reduction} × ${electrons.reduction} = ${reduction * electrons.reduction}}.`;
+  const given = oxidation * electrons.oxidation;
+  return `Oxunin gefur {${oxidation} × ${electrons.oxidation} = ${given}} ${rafeindir(given)} en afoxunin tekur við {${reduction} × ${electrons.reduction} = ${reduction * electrons.reduction}}.`;
 }
 
 const megin = { left: 'vinstra megin', right: 'hægra megin' } as const;

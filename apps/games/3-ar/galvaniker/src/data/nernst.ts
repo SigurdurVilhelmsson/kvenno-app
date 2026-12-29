@@ -127,7 +127,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     id: 'styrksker',
     kind: 'choice',
     prompt: 'Hvort hálfkerið er anóða?',
-    given: 'Bæði raftroðin eru úr nikkel.',
+    given: 'Bæði raftroðin eru úr nikkeli.',
     hint: 'Kerið gengur þar til styrkurinn er jafn báðum megin.',
     options: [
       {

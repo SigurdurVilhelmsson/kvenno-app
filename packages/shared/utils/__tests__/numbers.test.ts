@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import {
+  counted,
   parseStudentNumber,
   formatDecimal,
   normaliseMinus,
@@ -193,5 +194,24 @@ describe('normaliseMinus', () => {
     expect(normaliseMinus('-5')).toBe('-5');
     expect(normaliseMinus('8,3')).toBe('8,3');
     expect(normaliseMinus('')).toBe('');
+  });
+});
+
+describe('counted', () => {
+  it('takes the singular after a number that ends in 1, but not after one that ends in 11', () => {
+    const electrons = (n: number) => counted(n, 'rafeind', 'rafeindir');
+    expect([1, 21, 91, 101].map(electrons)).toEqual([
+      '1 rafeind',
+      '21 rafeind',
+      '91 rafeind',
+      '101 rafeind',
+    ]);
+    expect([0, 2, 11, 12, 111].map(electrons)).toEqual([
+      '0 rafeindir',
+      '2 rafeindir',
+      '11 rafeindir',
+      '12 rafeindir',
+      '111 rafeindir',
+    ]);
   });
 });

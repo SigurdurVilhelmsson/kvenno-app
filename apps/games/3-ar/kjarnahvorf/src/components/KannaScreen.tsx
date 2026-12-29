@@ -11,7 +11,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { longName, nuclide, type Nuclide } from '@shared/engine/nuclei';
-import { formatDecimal, useIsWide } from '@shared/utils';
+import { counted, formatDecimal, useIsWide } from '@shared/utils';
 
 import {
   BELTI,
@@ -157,7 +157,7 @@ function Belti({ onDone }: { onDone: () => void }) {
             dots={found ? undefined : met}
             dotSize={found ? undefined : 3.5}
             marks={[{ at, filled: stable }]}
-            label={`Kort með fjölda róteinda og nifteinda. ${name} með ${z} róteindir og ${n} nifteindir er merkt og er ${stable ? 'stöðugur kjarni' : 'óstöðugur kjarni'}.${found ? ' Allir stöðugir kjarnar mynda belti sem fylgir línunni fyrst en sveigir svo upp frá henni.' : ''}`}
+            label={`Kort með fjölda róteinda og nifteinda. ${name} með ${counted(z, 'róteind', 'róteindir')} og ${counted(n, 'nifteind', 'nifteindir')} er merkt og er ${stable ? 'stöðugur kjarni' : 'óstöðugur kjarni'}.${found ? ' Allir stöðugir kjarnar mynda belti sem fylgir línunni fyrst en sveigir svo upp frá henni.' : ''}`}
           />
           {wide && <div className="mt-3">{table}</div>}
         </div>

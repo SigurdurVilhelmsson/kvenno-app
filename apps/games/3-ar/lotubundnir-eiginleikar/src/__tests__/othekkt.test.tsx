@@ -52,6 +52,20 @@ describe('what fits each item', () => {
     expect(Math.min(...Object.values(affinities))).toBeGreaterThan(-348); // Cl
   });
 
+  it('counts electrons in the singular where the number asks for it', () => {
+    const { why } = itemOf('anjon').statements[0];
+    expect(why(1)).toContain('Vetni hefur 1 rafeind og');
+    expect(why(21)).toContain('hefur 21 rafeind og');
+    expect(why(11)).toContain('hefur 11 rafeindir og');
+  });
+
+  it('does not compare beryllium or calcium with itself', () => {
+    const { why } = itemOf('stokk').statements[1];
+    expect(why(4)).toContain('ekki beryllíum sjálft');
+    expect(why(20)).toContain('ekki kalsíum sjálft');
+    expect(why(38)).toContain('Hvar er Sr í flokknum');
+  });
+
   it('tells every wrong pick why, and never names an element that fits', () => {
     for (const item of OTHEKKT_ITEMS) {
       const right = fitting(item);
