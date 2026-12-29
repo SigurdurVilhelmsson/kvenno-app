@@ -1,6 +1,12 @@
 import { useId, useState } from 'react';
 
-import { ActionButton } from '@shared/components';
+import {
+  ActionButton,
+  ItemPractice,
+  type ItemControls,
+  type ItemPictures,
+  type SectionProps,
+} from '@shared/components';
 import { useArmedAfter } from '@shared/utils';
 
 import {
@@ -11,7 +17,8 @@ import {
   LINURIT_TITLE,
   type LineId,
 } from '../data/linurit';
-import { ItemPractice, type Pictures, type SectionProps } from './ItemPractice';
+import { isPlot, type Points } from '../items';
+import { Plot } from './Plot';
 import { ZeffGraph } from './ZeffGraph';
 
 const upTo = (z: number) => Array.from({ length: z - 2 }, (_, i) => i + 3);
@@ -32,7 +39,7 @@ function LetteredGraph() {
   );
 }
 
-const PICTURES: Pictures = {
+const PICTURES: ItemPictures = {
   'hvar-na': (out) => (
     <ZeffGraph
       lines={[{ id: 'simple', over: upTo(out ? 11 : 10) }]}
@@ -56,6 +63,13 @@ const PICTURES: Pictures = {
   ...Object.fromEntries([...LETTERED].map((id) => [id, () => <LetteredGraph />])),
 };
 
+const CONTROLS: ItemControls = Object.fromEntries(
+  LINURIT_ITEMS.filter(isPlot).map((item) => [
+    item.id,
+    (props) => <Plot {...props} entry={props.entry as Points} item={item} />,
+  ])
+);
+
 /** 3. Línurit frá Li til Ar: placed by the student, read without names, and put into words. */
 export function LinuritScreen(props: SectionProps) {
   return (
@@ -64,6 +78,7 @@ export function LinuritScreen(props: SectionProps) {
       title={LINURIT_TITLE}
       items={LINURIT_ITEMS}
       pictures={PICTURES}
+      controls={CONTROLS}
       closing={(onDone) => <ExplainPage onDone={onDone} />}
     />
   );

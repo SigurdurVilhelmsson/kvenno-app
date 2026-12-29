@@ -136,6 +136,19 @@ export type { TaskStripProps, PinnedActionsProps } from './PinnedTask';
 export { Presence, FadePresence } from './Transition';
 
 // Game menus: the card and progress line every Year-3 menu shares (2026-11-17)
+export {
+  CLEAR_SOLUTION,
+  COPPER_SOLUTION,
+  ELECTRON_COLOR,
+  GalvanicCell,
+  HALF_STYLE,
+  HalfBox,
+  ION_COLOR,
+  METAL_COLOR,
+  cellLabelSize,
+  PotentialTable,
+} from './Cell';
+export type { CellSide, GalvanicCellProps, Half } from './Cell';
 export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress, MenuReset } from './GameMenu';
 export type { ExtraMarkProps, MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
 
@@ -183,6 +196,16 @@ export {
   choiceReason,
   usePracticeRun,
   useRunWithExtras,
+  ItemPractice,
+  TaughtSection,
+  UncountedPages,
+  PredictionPage,
+  FormulaLine,
+  fieldAnswer,
+  numbersRight,
+  orderRight,
+  severalRight,
+  severalSlip,
 } from './Practice';
 export type {
   SectionBarProps,
@@ -215,6 +238,23 @@ export type {
   ReasonedOption,
   RunWithExtras,
   PracticeRun,
+  SectionProps,
+  ItemPracticeProps,
+  ItemPictures,
+  ItemControls,
+  ItemControlProps,
+  TaughtSectionProps,
+  PredictionCard,
+  UncountedPagesProps,
+  UncountedProps,
+  ChoiceItem,
+  CustomItem,
+  ItemChoice,
+  NumberField,
+  NumberItem,
+  OrderItem,
+  PracticeItem,
+  SeveralItem,
 } from './Practice';
 
 // The whole periodic table, small enough for a phone, and the arrows that move a pick on it

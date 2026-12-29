@@ -43,6 +43,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   leysnijafnvaegi: { Drawing: year3.Dissolving },
   'thermodynamics-predictor': { Drawing: year3.Melting },
   'lotubundnir-eiginleikar': { Drawing: year3.AtomSizes, flat: true },
+  galvaniker: { Drawing: year3.Cell },
 };
 
 export const pictured = Object.keys(PICTURES);

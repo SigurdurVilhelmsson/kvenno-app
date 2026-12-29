@@ -1,16 +1,14 @@
-import { InfoBox } from '@shared/components';
+import { InfoBox, TaughtSection, type ItemPictures, type SectionProps } from '@shared/components';
 
 import { HLEDSLA_ITEMS, HLEDSLA_TITLE } from '../data/hledsla';
 import { COVALENT } from '../data/radii';
 import { atom, coreElectrons, protons, simpleCount } from '../engine/kjarnhledsla';
 import { AtomPicture } from './AtomPicture';
 import { ATOM_COLOR, AtomRow } from './AtomRow';
-import type { Pictures, SectionProps } from './ItemPractice';
-import { TaughtSection } from './Teach';
 
 const MG = atom('Mg');
 
-const PICTURES: Pictures = {
+const PICTURES: ItemPictures = {
   'be-o': (out) => (
     <AtomRow
       label={

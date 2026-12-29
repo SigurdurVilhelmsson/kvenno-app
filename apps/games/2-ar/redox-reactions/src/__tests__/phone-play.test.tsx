@@ -2,9 +2,10 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { cellLabelSize } from '@shared/components';
 import { PHONE_QUERY } from '@shared/utils';
 
-import { ElectrochemicalCell, cellLabelSize } from '../components/ElectrochemicalCell';
+import { ElectrochemicalCell } from '../components/ElectrochemicalCell';
 import { clockPastNextGuard } from './next-guard-clock';
 import { check, startLevel1, startLevel3 } from './playthrough';
 

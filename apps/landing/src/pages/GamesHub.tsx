@@ -260,6 +260,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             slug: 'redox-reactions',
             year: '2-ar',
           },
+          {
+            title: 'Galvaníker',
+            description: 'Tveir málmar, tvær lausnir og vír: hvaða spennu gefur kerið?',
+            slug: 'galvaniker',
+          },
         ],
       },
     ],

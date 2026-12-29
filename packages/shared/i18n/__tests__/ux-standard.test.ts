@@ -69,6 +69,7 @@ const ALIGNED = [
   '3-ar/ph-titration',
   '3-ar/leysnijafnvaegi',
   '3-ar/lotubundnir-eiginleikar',
+  '3-ar/galvaniker',
   '3-ar/thermodynamics-predictor',
 ];
 
@@ -207,13 +208,17 @@ describe('an aligned game is built from the shared parts', () => {
   });
 
   it.each(ALIGNED)('%s: every screen with a back control opens with SectionBar', (game) => {
+    // `SectionProps` and `UncountedProps` are the shared types that carry `onBack`, for a screen
+    // that hands it on to a shared one.
     const screens = sourceFiles(join(gamesRoot, game, 'src', 'components')).filter((file) =>
-      /\bonBack\b/.test(readFileSync(file, 'utf8'))
+      /\bonBack\b|\b(SectionProps|UncountedProps)\b/.test(readFileSync(file, 'utf8'))
     );
     expect(screens.length).toBeGreaterThan(0);
     for (const file of screens) {
       const text = withoutComments(readFileSync(file, 'utf8'));
-      expect(text, relative(repoRoot, file)).toMatch(/<SectionBar\b/);
+      expect(text, relative(repoRoot, file)).toMatch(
+        /<(SectionBar|ItemPractice|TaughtSection|UncountedPages)\b/
+      );
       // The bar is the one back control: no second "Til baka" written beside it.
       expect(text, relative(repoRoot, file)).not.toMatch(/>\s*(←\s*)?Til baka\s*</);
     }
@@ -221,12 +226,18 @@ describe('an aligned game is built from the shared parts', () => {
 
   it.each(ALIGNED)('%s: a screen that reports a count ends in ResultScreen', (game) => {
     const screens = sourceFiles(join(gamesRoot, game, 'src', 'components'));
+    // `SectionProps` is the shared type that carries `onComplete`, and `ItemPractice` and
+    // `TaughtSection` end in the result screen themselves.
     const counted = screens.filter((file) =>
-      /onComplete:\s*\(correct: number, total: number\)/.test(readFileSync(file, 'utf8'))
+      /onComplete:\s*\(correct: number, total: number\)|\bSectionProps\b[^;]*from '@shared\/components'/.test(
+        readFileSync(file, 'utf8')
+      )
     );
     expect(counted.length).toBeGreaterThan(0);
     for (const file of counted) {
-      expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(/<ResultScreen\b/);
+      expect(readFileSync(file, 'utf8'), relative(repoRoot, file)).toMatch(
+        /<(ResultScreen|ItemPractice|TaughtSection)\b/
+      );
     }
   });
 });

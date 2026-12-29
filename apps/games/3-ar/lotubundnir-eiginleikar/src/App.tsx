@@ -9,12 +9,11 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
-import type { MenuCardTone } from '@shared/components';
+import type { MenuCardTone, SectionProps } from '@shared/components';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { HledslaScreen } from './components/HledslaScreen';
-import type { SectionProps } from './components/ItemPractice';
 import { KannaScreen } from './components/KannaScreen';
 import { LinuritScreen } from './components/LinuritScreen';
 import { LjosScreen } from './components/LjosScreen';
@@ -243,7 +242,7 @@ function App() {
 
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Rafeindabygging → <u>Lotubundnir eiginleikar</u> → Oxun og
-            afoxun
+            afoxun → Galvaníker
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/3-ar/games/" />

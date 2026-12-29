@@ -1,4 +1,4 @@
-import type { OrderItem } from '../items';
+import type { OrderItem } from './items';
 
 /**
  * An order of size, built by pressing things from the smallest up. Each press gives the thing

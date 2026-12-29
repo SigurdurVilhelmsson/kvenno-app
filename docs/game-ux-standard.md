@@ -710,6 +710,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, three parts (the second a lab bench), Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts. |
 | `3-ar/lotubundnir-eiginleikar` | Aligned from the start (2026-12-28): menu, Kanna (a search for the number that follows the size of atoms), 1. Virk kjarnhleðsla, 2. Regla Slaters, 3. Línurit frá Li til Ar (points placed, lines told apart), 4. Stærð atóma og jóna, 5. Jónunarorka og rafeindasækni, 6. Málmar, málmleysingjar og oxíð, Óþekkt frumefni (an element found on the periodic table), Ljós frá örvuðum rafeindum (uncounted). |
+| `3-ar/galvaniker` | Aligned from the start (2026-12-28): menu, Kanna (two voltages add up to a third, and the zero may stand anywhere), 1. Kerið, 2. Kerritun (a cell written on one line from pieces), 3. Oxarar og afoxarar, 4. Kerspenna, ΔG° og K, Hvenær stöðvast kerið? (a styrksker diluted until its rule shows, uncounted), 5. Nernst-jafnan, 6. Tæring, Hvað er að kerinu? (seven cells with a fault). |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
