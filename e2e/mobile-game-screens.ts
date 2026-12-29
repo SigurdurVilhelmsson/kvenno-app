@@ -3789,6 +3789,102 @@ const FITU_GIVEN: Partial<LoopCheck> = {
   together: [[{ css: '[data-given]' }, { css: '[data-lab-field] input' }]],
 };
 
+/**
+ * Prótein (`3-ar/protein`): Kanna, where a model chain is folded until its yellow beads are out of
+ * the water, four numbered sections and the mixed practice Frá amínósýru til próteins. Drawings are
+ * named by what they are read out as.
+ */
+const proteinDrawn = (words: string): ScreenStep[] => [
+  { css: `[role="radio"]:has([aria-label*="${words}"])` },
+];
+const proteinBend = (...beads: number[]): ScreenStep[] =>
+  beads.map((bead) => ({ css: `[data-bead="${bead}"]` }));
+/** The model chain folded as its own `Sýna eina leið` folds it. */
+const PROT_FOLDED: ScreenStep[] = [
+  ...sectionOpen('kanna'),
+  ...proteinBend(1, 2, 4, 5),
+  { wait: 500 },
+];
+const PROT_MEMBRANE: ScreenStep[] = [
+  ...PROT_FOLDED,
+  { clickRole: ['radio', 'Saman, þar sem vatnið nær síst til þeirra'] },
+  ...SECTION_ONWARD,
+];
+const PROT_PATCH: ScreenStep[] = [...PROT_MEMBRANE, ...VARMABEKKUR_PREDICT, WAIT_GUARD];
+const proteinPH = (pH: number): ScreenStep => ({ fill: ['input[type="range"]', String(pH)] });
+
+const PROT_SIDE: ScreenStep[] = [{ css: '[data-part="acid"]' }];
+const PROT_AMINO: ScreenStep[] = [...sectionOpen('aminosyrur'), ...SECTION_START];
+const PROT_TO_GLYCINE: ScreenStep[] = [
+  ...PROT_AMINO,
+  ...sectionPast(PROT_SIDE, sykrurPick('Súr'), sykrurPick('Súr'), sykrurPick('Súr')),
+];
+const PROT_TO_CRYSTALS: ScreenStep[] = [
+  ...PROT_TO_GLYCINE,
+  ...sectionPast(proteinDrawn('CH₂OH'), sykrurPick('Basísk'), proteinDrawn('CH₃ neðst')),
+];
+/** Alanine and lysine both seen plus and minus. */
+const PROT_CHARGES: ScreenStep[] = [
+  ...sectionOpen('hledsla'),
+  proteinPH(1),
+  proteinPH(13),
+  { clickRole: ['button', 'Lýsín'] },
+  proteinPH(1),
+  { wait: 500 },
+];
+const PROT_TEACH_PI: ScreenStep[] = [
+  ...PROT_CHARGES,
+  { clickRole: ['radio', 'Hún lækkar, úr plús í mínus'] },
+  ...SECTION_ONWARD,
+];
+const PROT_FORMS: ScreenStep[] = [...PROT_TEACH_PI, ...SECTION_START];
+const PROT_FORM = proteinDrawn('NH₃⁺ og COO⁻');
+const PROT_TO_STRIP: ScreenStep[] = [
+  ...PROT_FORMS,
+  ...sectionPast(PROT_FORM, sykrurPick('0'), sykrurPick('0'), PROT_FORM, sykrurPick('Mínus')),
+];
+const PROT_PEPTIDES: ScreenStep[] = [...sectionPredicted('peptid', 1), ...SECTION_START];
+const PROT_BOND: ScreenStep[] = [{ css: 'button[data-bond="oxo0"]' }];
+/** Alanine, threonine, phenylalanine: wrong for the peptide that is read in part 3. */
+const PROT_READING = sykrurRow(['fyrsta', 1], ['onnur', 2], ['thridja', 1]);
+const PROT_TO_SER_ALA: ScreenStep[] = [...PROT_PEPTIDES, ...sectionPast(PROT_BOND, PROT_READING)];
+const PROT_TO_MASS: ScreenStep[] = [
+  ...PROT_TO_SER_ALA,
+  ...sectionPast(proteinDrawn('Endinn til vinstri er COO⁻')),
+];
+const PROT_FOLDS: ScreenStep[] = [...sectionPredicted('umbrot', 1), ...SECTION_START];
+const PROT_TO_INSIDE: ScreenStep[] = [
+  ...PROT_FOLDS,
+  ...sectionPast(sykrurPick('Vetnistengi'), sykrurPick('Fjórða'), sykrurPick('Vetnistengi')),
+];
+const PROT_TO_SICKLE: ScreenStep[] = [
+  ...PROT_TO_INSIDE,
+  ...sectionPast(
+    proteinDrawn('NH₃⁺ og COO⁻. Hliðarkeðja: (CH₂)₄NH₃⁺'),
+    sykrurPick('Vetnistengi'),
+    sykrurPick('Fyrsta'),
+    sykrurPick('Annars'),
+    sykrurPick('H⁺ rýfur peptíðtengin'),
+    sykrurPick('Vetnistengi')
+  ),
+];
+const PROT_TO_THR_LYS_ALA: ScreenStep[] = [
+  ...sectionOpen('aefing'),
+  ...sectionPast(sykrurPick('Súr'), proteinDrawn('NH₃⁺ og COOH')),
+];
+/** Serine, valine, serine: wrong for the peptide that is read in the practice. */
+const PROT_MIXED_READING = sykrurRow(['fyrsta', 3], ['onnur', 3], ['thridja', 3]);
+const PROT_TO_RICE: ScreenStep[] = [
+  ...PROT_TO_THR_LYS_ALA,
+  ...sectionPast(
+    PROT_MIXED_READING,
+    sykrurPick('Saltbrú'),
+    fituefniTyped('300'),
+    sykrurPick('Að + pólnum'),
+    sykrurPick('NH₃⁺ og COO⁻ á endunum')
+  ),
+];
+
 /** Galvaníker: the two searches, and a line of kerritun set down piece by piece. */
 const tapButtons = (...names: string[]): ScreenStep[] =>
   names.map((name): ScreenStep => ({ clickRole: ['button', name] }));
@@ -19304,6 +19400,167 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...sectionPast(sykrurPick('Það gerir olíuna jafn eðlisþunga og edikið'), sykrurPick('9')),
       ],
       loop: countedLoop(8, sykrurPick('10,0 g'), {
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: ['android', 'iphone'],
+      }),
+    },
+  ],
+  '3-ar/protein': [
+    { name: 'valmynd', steps: [] },
+    { name: 'Kanna — bein keðja', steps: [...sectionOpen('kanna')] },
+    {
+      // Ten turns at one bead, and the page offers to show a way.
+      name: 'Kanna — eftir tíu beygjur',
+      steps: [...sectionOpen('kanna'), ...proteinBend(...Array<number>(10).fill(6))],
+    },
+    {
+      name: 'Kanna — keðjan lögst saman',
+      steps: PROT_FOLDED,
+      loop: {
+        ...foundLoop({ role: 'radio', name: 'Saman, þar sem vatnið nær síst til þeirra' }),
+        prompt: { css: '[data-question]' },
+        midItem: true,
+      },
+    },
+    { name: 'Kanna — í himnu', steps: PROT_MEMBRANE, loop: SECTION_PREDICTION },
+    { name: 'Kanna — gulur blettur', steps: PROT_PATCH, loop: SECTION_PREDICTION },
+    { name: 'Kanna — lok', steps: [...PROT_PATCH, ...VARMABEKKUR_PREDICT, WAIT_GUARD] },
+    { name: '1. Amínósýrur — kennsla', steps: [...sectionOpen('aminosyrur')] },
+    {
+      name: '1. Amínósýrur — hliðarkeðjan',
+      steps: PROT_AMINO,
+      loop: countedLoop(8, PROT_SIDE),
+    },
+    {
+      name: '1. Amínósýrur — ísóleusín',
+      steps: [...PROT_AMINO, ...sectionPast(PROT_SIDE)],
+      loop: countedLoop(8, sykrurPick('Súr'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Amínósýrur — ekki hendin',
+      steps: PROT_TO_GLYCINE,
+      loop: countedLoop(8, proteinDrawn('CH₂OH'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Amínósýrur — L-form',
+      steps: [...PROT_TO_GLYCINE, ...sectionPast(proteinDrawn('CH₂OH'), sykrurPick('Basísk'))],
+      loop: countedLoop(8, proteinDrawn('CH₃ neðst'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Amínósýrur — glýsín og própansýra, svarið',
+      steps: [
+        ...PROT_TO_CRYSTALS,
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('Tengin á milli atóma í glýsíni eru sterkari')),
+      ],
+    },
+    { name: '2. Hleðsla og pH — leit', steps: [...sectionOpen('hledsla')] },
+    {
+      name: '2. Hleðsla og pH — reglan',
+      steps: PROT_CHARGES,
+      loop: {
+        ...foundLoop({ role: 'radio', name: 'Hún lækkar, úr plús í mínus' }),
+        prompt: { css: '[data-question]' },
+        midItem: true,
+      },
+    },
+    { name: '2. Hleðsla og pH — kennsla', steps: PROT_TEACH_PI },
+    {
+      name: '2. Hleðsla og pH — alanín við pH 1',
+      steps: PROT_FORMS,
+      loop: countedLoop(8, PROT_FORM),
+    },
+    {
+      name: '2. Hleðsla og pH — lýsín við pH 7',
+      steps: [...PROT_FORMS, ...sectionPast(PROT_FORM)],
+      loop: countedLoop(8, sykrurPick('0'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Hleðsla og pH — rafdráttur',
+      steps: PROT_TO_STRIP,
+      loop: countedLoop(8, sykrurPick('Alanín'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Hleðsla og pH — kasein, svarið',
+      steps: [
+        ...PROT_TO_STRIP,
+        ...sectionPast(sykrurPick('Alanín'), sykrurPick('pH 3')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('Peptíðtengin rofna')),
+      ],
+    },
+    { name: '3. Peptíð — spá', steps: [...sectionOpen('peptid')], loop: SECTION_PREDICTION },
+    { name: '3. Peptíð — kennsla', steps: [...sectionPredicted('peptid', 1)] },
+    { name: '3. Peptíð — peptíðtengin', steps: PROT_PEPTIDES, loop: countedLoop(8, PROT_BOND) },
+    {
+      name: '3. Peptíð — lesa þrípeptíð',
+      steps: [...PROT_PEPTIDES, ...sectionPast(PROT_BOND)],
+      loop: countedLoop(8, PROT_READING, { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Peptíð — Ser–Ala',
+      steps: PROT_TO_SER_ALA,
+      loop: countedLoop(8, proteinDrawn('Endinn til vinstri er COO⁻'), {
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: '3. Peptíð — mólmassi',
+      steps: PROT_TO_MASS,
+      loop: countedLoop(8, fituefniTyped('240'), FITU_GIVEN),
+    },
+    {
+      name: '3. Peptíð — hleðsla peptíðs, svarið',
+      steps: [
+        ...PROT_TO_MASS,
+        ...sectionPast(fituefniTyped('240'), sykrurPick('50'), sykrurPick('Þrjár')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('0')),
+      ],
+    },
+    {
+      name: '4. Umbrot og afmyndun — spá',
+      steps: [...sectionOpen('umbrot')],
+      loop: SECTION_PREDICTION,
+    },
+    { name: '4. Umbrot og afmyndun — kennsla', steps: [...sectionPredicted('umbrot', 1)] },
+    {
+      name: '4. Umbrot og afmyndun — saltbrú',
+      steps: PROT_FOLDS,
+      loop: countedLoop(10, sykrurPick('Vetnistengi')),
+    },
+    {
+      name: '4. Umbrot og afmyndun — β-plata',
+      steps: [...PROT_FOLDS, ...sectionPast(sykrurPick('Vetnistengi'))],
+      loop: countedLoop(10, sykrurPick('Fjórða'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '4. Umbrot og afmyndun — inni í próteini',
+      steps: PROT_TO_INSIDE,
+      loop: countedLoop(10, proteinDrawn('(CH₂)₄NH₃⁺'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '4. Umbrot og afmyndun — sigðkornablóðleysi',
+      steps: PROT_TO_SICKLE,
+      loop: countedLoop(10, sykrurPick('Valín myndar brennisteinsbrú við næstu sameind'), {
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: 'Frá amínósýru til próteins — fenýlalanín við pH 6',
+      steps: [...sectionOpen('aefing'), ...sectionPast(sykrurPick('Súr'))],
+      loop: countedLoop(8, proteinDrawn('NH₃⁺ og COOH'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: 'Frá amínósýru til próteins — Thr–Lys–Ala',
+      steps: PROT_TO_THR_LYS_ALA,
+      loop: countedLoop(8, PROT_MIXED_READING),
+    },
+    {
+      name: 'Frá amínósýru til próteins — hrísgrjón og baunir',
+      steps: PROT_TO_RICE,
+      loop: countedLoop(8, sykrurPick('Aðeins heildarmagn próteina skiptir máli'), {
         next: { role: 'button', name: 'Sjá niðurstöður' },
         viewports: ['android', 'iphone'],
       }),

@@ -326,6 +326,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Hvers vegna er smjör fast og olía fljótandi, og hvernig verður sápa til?',
             slug: 'fituefni',
           },
+          {
+            title: 'Prótein',
+            description: 'Hvernig leggst keðja úr amínósýrum saman og hvenær raknar hún sundur?',
+            slug: 'protein',
+          },
         ],
       },
     ],

@@ -8,7 +8,7 @@ Siggi's choice of 28 December ("All seven, in course order"). The course takes l
 
 It is on the one interface for games (`docs/game-ux-standard.md`) from the start. Its `Námsleiðin`
 is the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → Sykrur →
-**Fituefni**.
+**Fituefni** → Prótein.
 
 ## What is on the menu
 

@@ -79,8 +79,10 @@ const ORGANIC_FILES = [
   'apps/games/3-ar/hendni/src/App.tsx',
   'apps/games/3-ar/sykrur/src/App.tsx',
   'apps/games/3-ar/fituefni/src/App.tsx',
+  'apps/games/3-ar/protein/src/App.tsx',
 ];
-const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → Sykrur → Fituefni';
+const ORGANIC =
+  'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → Sykrur → Fituefni → Prótein';
 
 /** The electives of the third year, each with the games built for it and its own line. */
 const ELECTIVES = [

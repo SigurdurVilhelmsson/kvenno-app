@@ -9,7 +9,7 @@ from chapter 13 in Timberlake, right after hendni.
 
 It is on the one interface for games (`docs/game-ux-standard.md`) from the start. Its `Námsleiðin`
 is the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → **Sykrur** →
-Fituefni.
+Fituefni → Prótein.
 
 ## What is on the menu
 

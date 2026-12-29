@@ -10884,6 +10884,62 @@ The sixth of the seven additions for EFNA3LÍ05, a new game for weeks 10 and 11 
 
 - [ ] On a phone: is it easy to press the right bond in the fat of part 2?
 
+### C94. Prótein, amino acids to folded proteins (2026-12-29)
+
+The seventh of the seven additions for EFNA3LÍ05, a new game for weeks 11 to 13 (Timberlake, chapter
+16, without the enzymes). Claude drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **pKₐ values and masses are from OpenStax Organic Chemistry,** table 26.1, and pI is worked out
+      from them. Timberlake's table may differ by a tenth.
+- [ ] **The charge leaves out SH in cysteine and OH in tyrosine,** so no item asks for either's charge.
+      Histidine is never drawn, only its pI of 7,6 is used.
+- [ ] **Cysteine and tyrosine count as polar.** Books differ, so no item asks for their class.
+- [ ] **Keðja í vatni is a model of eight beads.** The goal is three yellow sides facing the water, and
+      `Sýna eina leið` is offered after ten turns.
+- [ ] **Amino acids in an electric field** get three items and no virtual experiment.
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book has no
+      chapter on proteins.
+
+**Words to confirm**
+
+- [ ] The amino acids that are named: `alanín`, `arginín`, `asparagín`, `aspartínsýra`, `systein`,
+      `fenýlalanín`, `glútamín`, `glútamínsýra`, `glýsín`, `histidín`, `ísóleusín`, `lýsín`,
+      `metíónín`, `prólín`, `serín`, `týrósín`, `valín` and `þreónín`.
+- [ ] `hliðarkeðja` for the side chain and `stofn` for the part all amino acids share. The classes:
+      `óskautuð`, `skautuð, óhlaðin`, `súr` and `basísk`.
+- [ ] `pI` stands without an Icelandic word: the pH where the whole charge is 0. A zwitterion is
+      described, and the English word is given once.
+- [ ] `tvípeptíð`, `þrípeptíð`, `amínendi`, `sýruendi`, `vatnsrof` and `rafdráttur`.
+- [ ] `fyrsta`, `annars`, `þriðja` and `fjórða stigs bygging`, `α-gormur`, `β-plata` and `undireining`.
+- [ ] `saltbrú`, `brennisteinsbrú` (also `tvísúlfíðtengi`) and `vatnsfælin hrif`.
+- [ ] `umbrot` as the noun beside your `umbrotið`, in the name of part 4. `afmyndun` and `afmyndað` are
+      used for a protein that has come apart, and `eðlissvipting` is mentioned as biology's word.
+- [ ] `kasein`, `lýsósým`, `blóðrauði` and `sigðkornablóðleysi`.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Hvernig leggst keðja úr amínósýrum saman og hvenær raknar hún sundur?`
+- [ ] **The menu:** `Hár, vöðvar, blóðrauði og eggjahvíta eru úr próteinum, löngum keðjum úr aðeins 20 gerðum amínósýra.`,
+      `Beygðu keðju í vatni og finndu í hvaða lögun hún leitar.`,
+      `Finndu hliðarkeðjuna og sjáðu hvort vatn laðast að henni.`,
+      `Breyttu pH, fylgstu með hleðslunni og skildu amínósýrur að með rafdrætti.`,
+      `Finndu peptíðtengin, lestu röðina og reiknaðu mólmassann.` and
+      `Hvað heldur próteini saman og hvað gerist þegar egg er soðið?`
+- [ ] **Keðja í vatni:** `Óskautaðar hliðarkeðjur safnast saman inni í próteininu og skautaðar og hlaðnar snúa út í vatnið. Þetta kallast vatnsfælin hrif og ræður mestu um það hvernig prótein leggst saman.`
+      and `Gulur blettur á yfirborðinu lendir á móti gulum bletti á næstu sameind, þar sem vatnið nær ekki til þeirra. Ein amínósýra af mörgum hundruðum getur þannig breytt því hvernig prótein hegðar sér.`
+- [ ] **Part 1:** `Plús á einni sameind dregur að sér mínus á þeirri næstu, eins og jónir í salti. Slík sameind, með báðar hleðslur en enga heildarhleðslu, kallast á ensku zwitterion.`
+- [ ] **Part 2:** `Við lágt pH er mikið af H⁺ í lausninni og hver hópur heldur sínu H⁺. Þegar pH hækkar missir hver hópurinn á fætur öðrum H⁺ og hleðslan lækkar um 1 í hvert sinn. Hleðslan verður 0 við ólíkt pH eftir hliðarkeðjunni.`
+      and `Í ferskri mjólk ber kasein mínushleðslu og sameindirnar hrinda hver annarri frá sér. Við pI er heildarhleðslan 0 og þá festast þær saman. Prótein leysast verst í vatni við sitt pI. Þetta er notað við gerð skyrs og osta.`
+- [ ] **Part 3:** `Báðar amínósýrurnar hafa amínhóp og sýruhóp. Annaðhvort tengist sýruhópur alaníns amínhópi seríns eða öfugt. Þetta eru tvö ólík efni, svo að röðin skiptir máli.`
+- [ ] **Part 4:** `Hitinn slítur veiku kraftana sem halda keðjunum samanlögðum. Óskautuðu hliðarkeðjurnar losna út og festast við hliðarkeðjur á næstu keðju. Úr verður net sem heldur vatninu í sér. Þetta kallast afmyndun próteins. Peptíðtengin rofna ekki.`
+      and `Glútamínsýra ber mínus og snýr út í vatnið. Valín er óskautað og lendir við óskautaðan blett á næstu sameind. Þræðirnir afmynda rauðu blóðkornin, svo að þau verða eins og sigð í laginu.`
+
+**Hand checks**
+
+- [ ] On a phone: is it easy to press the right bead in Keðja í vatni, and the right bond in part 3?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

@@ -1,4 +1,4 @@
-import { Ball, paper } from '@kvenno/shared/components';
+import { Ball, Stick, paper } from '@kvenno/shared/components';
 
 import { Model, type Atom } from './bench';
 
@@ -179,6 +179,54 @@ export function Membrane() {
           );
         })
       )}
+    </g>
+  );
+}
+
+/** A chain folded so that the yellow beads are inside and the blue ones face the water. */
+const FOLD: readonly [x: number, y: number, inside: boolean][] = [
+  [28, 128, false],
+  [54, 134, false],
+  [78, 120, false],
+  [70, 94, false],
+  [96, 82, true],
+  [82, 58, false],
+  [94, 32, false],
+  [120, 22, false],
+  [122, 50, true],
+  [148, 38, false],
+  [170, 54, false],
+  [148, 70, true],
+  [122, 78, true],
+  [104, 108, true],
+  [118, 134, false],
+  [144, 130, false],
+  [136, 104, true],
+  [162, 98, true],
+  [180, 80, false],
+  [188, 106, false],
+  [172, 128, false],
+  [196, 136, false],
+  [216, 120, false],
+];
+
+export function FoldedChain() {
+  return (
+    <g>
+      {FOLD.slice(1).map(([x, y], i) => (
+        <Stick
+          key={`${x}-${y}`}
+          x1={FOLD[i][0]}
+          y1={FOLD[i][1]}
+          x2={x}
+          y2={y}
+          color="#a8a29e"
+          width={7}
+        />
+      ))}
+      {FOLD.map(([x, y, inside]) => (
+        <Ball key={`${x}-${y}`} x={x} y={y} r={12} color={inside ? '#eab308' : '#0369a1'} />
+      ))}
     </g>
   );
 }
