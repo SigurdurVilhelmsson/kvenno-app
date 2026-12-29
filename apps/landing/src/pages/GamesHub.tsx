@@ -321,6 +321,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Frá opinni keðju að hring, sterkju og sellulósa',
             slug: 'sykrur',
           },
+          {
+            title: 'Fituefni',
+            description: 'Hvers vegna er smjör fast og olía fljótandi, og hvernig verður sápa til?',
+            slug: 'fituefni',
+          },
         ],
       },
     ],

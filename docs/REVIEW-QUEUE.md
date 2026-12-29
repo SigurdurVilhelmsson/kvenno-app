@@ -10828,6 +10828,62 @@ Claude drafted every word. Detail: the game's README.
 
 - [ ] On a phone: is it easy to press the right carbon in the small ring that is built in part 2?
 
+### C93. Fituefni, fatty acids, fats and soap (2026-12-29)
+
+The sixth of the seven additions for EFNA3LÍ05, a new game for weeks 10 and 11 (Timberlake, chapter
+15, and the soap lab). Claude drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **The soap lab's batch** is the one in the class's draft of the instructions: 300 g of oil, 60 %
+      olive and 40 % coconut. If the batch changes, `OLIVE_GRAMS` and `COCONUT_GRAMS` in
+      `data/sapa.ts` are the only two numbers to change.
+- [ ] **An oil is worked out as one fat,** olive oil as triolein and coconut oil as trilaurin. It gives
+      about 47 g of NaOH for the batch. Is that near what the soap calculator gives?
+- [ ] **Melting points and compositions are from OpenStax Organic Chemistry,** tables 27.1 and 27.2,
+      and not from Timberlake, whose table may differ by a degree or two.
+- [ ] **trans-olíusýra melts at 45 °C.** Sources give 43 to 45 °C, and OpenStax gives none.
+- [ ] **Steroids get three items and no list of hormones.** Kólesteról is explained in the lesson and in
+      the answer on HDL and LDL.
+- [ ] **HDL and LDL** are told apart by their protein: about 45 % against 25 %.
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book has no
+      chapter on lipids.
+
+**Words to confirm**
+
+- [ ] `fituefni` for lipids. The other word is `lípíð`, which the game does not use.
+- [ ] `sápa` and `gerð sápu` where a chemist would say saponification. No Icelandic word was found.
+- [ ] The acids: `palmitínsýra`, `sterínsýra`, `olíusýra`, `línólsýra`, `alfa-línólensýra`,
+      `gamma-línólensýra`, `arakídonsýra`, `arakídínsýra`, `lárínsýra`, `myristínsýra` and
+      `palmitólsýra`.
+- [ ] `mettuð`, `einómettuð` and `fjölómettuð`, and `ómega-tala`.
+- [ ] `þríglýseríð`, `þríóleín`, `þrílárín`, `þrípalmitín`, `fosfólípíð`, `steri` and `vax`.
+- [ ] `vetnun` for hydrogenation, `hert að hluta` and `fullhert` on a package, and `transfitusýra`.
+- [ ] `tvílag`, `lípóprótein` and `ýruefni`.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Hvers vegna er smjör fast og olía fljótandi, og hvernig verður sápa til?`
+- [ ] **The menu:** `Smjör, lýsi, frumuhimnur og sápa eiga eitt sameiginlegt: langar keðjur sem vatn laðast ekki að.`,
+      `Smjör er fast en olía fljótandi. Finndu hvað í keðjunum gerir muninn.`,
+      `Mettuð eða ómettuð? Ómega-3 eða ómega-6? Lestu það úr teikningunni.`,
+      `Búðu til fitu úr glýseróli og fitusýrum, hertu hana og finndu transfituna.`,
+      `Þekktu vax, fosfólípíð og stera í sundur og sjáðu hvernig himna verður til.` and
+      `Reiknaðu hve mikið NaOH fer í sápuna og sjáðu hvernig hún leysir fitu.`
+- [ ] **Hvað bráðnar fyrst?:** `Löng keðja snertir nágranna sinn á fleiri stöðum og kraftarnir á milli þeirra verða sterkari. Cis-tvítengi beygir keðjuna og þá komast sameindirnar ekki þétt saman. Fyrsta tvítengið munar mestu.`
+- [ ] **Part 1:** `Ómettuð fitusýra fær ómega-tölu. Talið er frá CH₃-endanum að fyrsta tvítenginu.`
+      and `Kolefnið í COOH telst með þegar kolefnin eru talin, en C=O telst ekki með tvítengjunum í keðjunni.`
+- [ ] **Part 2:** `Ef vetnunin er stöðvuð á miðri leið eru sum tvítengi enn til staðar, en hluti þeirra hefur snúist úr cis í trans. Þannig verður transfita til. Hún hækkar LDL-kólesteról í blóði meira en önnur fita.`
+- [ ] **Part 3:** `Kólesteról er steri og leysist ekki í blóðinu. Það ferðast inni í ögnum sem heita lípóprótein.`
+      and `Í köldum sjó eru himnur fiska með fleiri ómettaðar fitusýrur en himnur fiska í hlýjum sjó. Hvað vinnst með því?`
+- [ ] **Part 4:** `Sápa er búin til úr fitu og sterkum basa. OH⁻ ræðst á hvert estertengi og rýfur það. Glýserólið losnar og eftir verða þrjár fitusýrujónir. Salt þeirra með Na⁺ er sápan.`,
+      `NaOH er ætandi og má ekki vera eftir í sápu sem fer á húð.` and
+      `Halarnir leysast í fitunni og hausarnir í vatninu. Droparnir eru þá með hleðslu yst, renna ekki saman og skolast burt með vatninu.`
+
+**Hand checks**
+
+- [ ] On a phone: is it easy to press the right bond in the fat of part 2?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

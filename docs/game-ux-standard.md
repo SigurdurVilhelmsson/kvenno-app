@@ -176,7 +176,8 @@ look at the rest. What was found is said in the neutral blue panel, and a name o
 (a constant, a law) is given there and not before. Focus stays on the control that was pressed.
 `ExplorePage` lays such a page out and `ExploreOnward` is the panel with its `Áfram`. `Segments`
 is the control it is set with: grey buttons in a row, or one under another where the words are
-long, with the one in force in orange.
+long, with the one in force in orange. A value that cannot be set just now stays in its place,
+dimmed (`disabled` on the option), so that the row does not change under the student's finger.
 
 **A prediction** (`PredictionStep`). The student is asked what will happen before seeing it:
 
@@ -719,6 +720,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/lifraen-efnahvorf`     | Aligned: menu, Hvar eru rafeindirnar? (two predictions, a search), Kjarnsækin og rafsækin efni, Sveigðar örvar (arrows the student draws), Kjarnsækin skiptihvörf, SN1 og SN2, Hvörf á bensenhring, Álagningarhvörf, Oxun og afoxun, Stakeindir og fjölliður, and the practice Hvað myndast? (kind, then product). |
 | `3-ar/hendni`                | Aligned: menu, Kanna (two predictions, a search on molecules of the student's own), Fjórir ólíkir hópar, Hendnimiðjur (marked on the drawing), Handhverfur (two drawings compared). |
 | `3-ar/sykrur`                | Aligned: menu, Keðjan lokast (a chain closed by the student), Sykrur í keðju, Sykrur í hring (rings built from the chain), Tvísykrur, Fjölsykrur (a chain lengthened with either bond), and the practice Lestu sykruna. |
+| `3-ar/fituefni`              | Aligned: menu, Hvað bráðnar fyrst? (two predictions, a search on melting points), Fitusýrur (a drawing read in three rows), Þríglýseríð (bonds marked, a fat taken apart), Flokkar fituefna, Sápa (typed amounts for the soap lab), and the practice Lestu fituefnið. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

@@ -3707,6 +3707,88 @@ const SYKRUR_TO_CLASS: ScreenStep[] = [
   ...sectionPast([{ css: '[data-marking] [data-carbon="1"]' }], SYKRUR_BOND),
 ];
 
+/**
+ * Fituefni (`3-ar/fituefni`): Kanna, where melting points are looked up until one rule fits them,
+ * four numbered sections and the mixed practice Lestu fituefnið. An answer in parts is a row of
+ * options for each part, as in Sykrur, and one of three drawings is named by what it is read out as.
+ */
+const fituefniDrawn = (words: string): ScreenStep[] => [
+  { css: `[role="radio"]:has(svg[aria-label*="${words}"])` },
+];
+const fituefniTyped = (value: string): ScreenStep[] => [
+  { fill: ['[data-lab-field] input', value] },
+];
+/** Saturated, 20 carbons, no omega: wrong for every acid that is read. */
+const FITU_READING = sykrurRow(['kind', 1], ['carbons', 3], ['omega', 1]);
+/** Three times stearic acid: wrong for both fats that are read. */
+const FITU_PARTS = sykrurRow(['top', 2], ['middle', 2], ['bottom', 2]);
+const FITU_BOND: ScreenStep[] = [{ css: 'button[data-bond="0-oxo"]' }];
+/** Two lengths with no double bond, and one length with and without. */
+const FITU_COMPARED: ScreenStep[] = [
+  ...sectionPredicted('kanna', 1),
+  ...pressNames('12', '18'),
+  { css: '[role="group"][aria-label="Tvítengi"] button:nth-child(2)' },
+  { wait: 500 },
+];
+const FITU_FRIDGE: ScreenStep[] = [
+  ...FITU_COMPARED,
+  { clickRole: ['radio', 'Löng keðja hækkar það og tvítengi lækka það'] },
+  ...SECTION_ONWARD,
+];
+const FITU_ACIDS: ScreenStep[] = [...sectionOpen('fitusyrur'), ...SECTION_START];
+const FITU_TO_ORDER: ScreenStep[] = [
+  ...FITU_ACIDS,
+  ...sectionPast(FITU_READING, FITU_READING, FITU_READING),
+];
+const FITU_TO_OMEGA: ScreenStep[] = [
+  ...FITU_TO_ORDER,
+  ...sectionPast([{ css: '[role="radio"]' }], FITU_READING),
+];
+const FITU_FATS: ScreenStep[] = [...sectionPredicted('thriglyserid', 1), ...SECTION_START];
+const FITU_TO_HYDROGEN: ScreenStep[] = [...FITU_FATS, ...sectionPast(FITU_BOND, FITU_PARTS)];
+const FITU_TO_TRANS: ScreenStep[] = [
+  ...FITU_TO_HYDROGEN,
+  ...sectionPast(sykrurPick('6'), sykrurPick('Þrjár olíusýrur')),
+];
+const FITU_CLASSES: ScreenStep[] = [...sectionPredicted('flokkar', 1), ...SECTION_START];
+const FITU_TO_BASE: ScreenStep[] = [
+  ...FITU_CLASSES,
+  ...sectionPast(
+    sykrurPick('Vax'),
+    sykrurPick('Vax'),
+    sykrurPick('Steri'),
+    sykrurPick('Þríglýseríð')
+  ),
+];
+const FITU_SOAP: ScreenStep[] = [...sectionOpen('sapa'), ...SECTION_START];
+const FITU_TO_COCONUT: ScreenStep[] = [
+  ...FITU_SOAP,
+  ...sectionPast(fituefniTyped('0,3'), fituefniTyped('0,3'), fituefniTyped('30')),
+];
+const FITU_TO_DROP: ScreenStep[] = [
+  ...FITU_TO_COCONUT,
+  ...sectionPast(
+    fituefniTyped('30'),
+    sykrurPick('Hver sameind hefur fleiri estertengi'),
+    sykrurPick('NaOH er hvati og eyðist ekki')
+  ),
+];
+const FITU_TO_MAYONNAISE: ScreenStep[] = [
+  ...sectionOpen('aefing'),
+  ...sectionPast(
+    FITU_READING,
+    sykrurPick('Vax'),
+    fituefniTyped('30'),
+    sykrurPick('Með þremur olíusýrum'),
+    FITU_PARTS
+  ),
+];
+/** The amounts a number is worked out from, and its field. */
+const FITU_GIVEN: Partial<LoopCheck> = {
+  typed: true,
+  together: [[{ css: '[data-given]' }, { css: '[data-lab-field] input' }]],
+};
+
 /** Galvaníker: the two searches, and a line of kerritun set down piece by piece. */
 const tapButtons = (...names: string[]): ScreenStep[] =>
   names.map((name): ScreenStep => ({ clickRole: ['button', name] }));
@@ -19055,6 +19137,173 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...sectionPast(SYKRUR_CLASS, sykrurPick('Báðir'), sykrurAllUp(1, 2, 3, 4)),
       ],
       loop: countedLoop(8, sykrurPick('Aðeins β-1,4'), {
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: ['android', 'iphone'],
+      }),
+    },
+  ],
+  '3-ar/fituefni': [
+    { name: 'valmynd', steps: [] },
+    { name: 'Kanna — hvor bráðnar', steps: [...sectionOpen('kanna')], loop: SECTION_PREDICTION },
+    {
+      name: 'Kanna — leit, tvær keðjur',
+      steps: [...sectionPredicted('kanna', 1), ...pressNames('12', '18')],
+    },
+    {
+      name: 'Kanna — leit, reglan',
+      steps: FITU_COMPARED,
+      loop: {
+        ...foundLoop({ role: 'radio', name: 'Löng keðja hækkar það og tvítengi lækka það' }),
+        prompt: { css: '[data-question]' },
+        midItem: true,
+      },
+    },
+    { name: 'Kanna — smjör og ólífuolía', steps: FITU_FRIDGE, loop: SECTION_PREDICTION },
+    { name: 'Kanna — lok', steps: [...FITU_FRIDGE, ...VARMABEKKUR_PREDICT, WAIT_GUARD] },
+    { name: '1. Fitusýrur — kennsla', steps: [...sectionOpen('fitusyrur')] },
+    {
+      name: '1. Fitusýrur — olíusýra',
+      steps: FITU_ACIDS,
+      loop: countedLoop(8, FITU_READING),
+    },
+    {
+      name: '1. Fitusýrur — bræðslumörk í röð',
+      steps: FITU_TO_ORDER,
+      loop: countedLoop(8, sykrurPick('sterínsýra → olíusýra → línólsýra'), {
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: '1. Fitusýrur — ómega-6',
+      steps: FITU_TO_OMEGA,
+      loop: countedLoop(8, fituefniDrawn('með 16 kolefnum'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Fitusýrur — þrjár blöndur, svarið',
+      steps: [
+        ...FITU_TO_OMEGA,
+        ...sectionPast(fituefniDrawn('með 16 kolefnum'), FITU_READING),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('A')),
+      ],
+    },
+    {
+      name: '2. Þríglýseríð — spá',
+      steps: [...sectionOpen('thriglyserid')],
+      loop: SECTION_PREDICTION,
+    },
+    { name: '2. Þríglýseríð — kennsla', steps: [...sectionPredicted('thriglyserid', 1)] },
+    { name: '2. Þríglýseríð — estertengin', steps: FITU_FATS, loop: countedLoop(8, FITU_BOND) },
+    {
+      name: '2. Þríglýseríð — hvaða fitusýrur',
+      steps: [...FITU_FATS, ...sectionPast(FITU_BOND)],
+      loop: countedLoop(8, FITU_PARTS, { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Þríglýseríð — vetni',
+      steps: FITU_TO_HYDROGEN,
+      loop: countedLoop(8, sykrurPick('6'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Þríglýseríð — transfitusýra',
+      steps: FITU_TO_TRANS,
+      loop: countedLoop(8, fituefniDrawn('cis-tvítengi'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Þríglýseríð — bræðslumark trans, svarið',
+      steps: [
+        ...FITU_TO_TRANS,
+        ...sectionPast(fituefniDrawn('cis-tvítengi')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('Yfir 69 °C')),
+      ],
+    },
+    {
+      name: '3. Flokkar fituefna — spá',
+      steps: [...sectionOpen('flokkar')],
+      loop: SECTION_PREDICTION,
+    },
+    { name: '3. Flokkar fituefna — kennsla', steps: [...sectionPredicted('flokkar', 1)] },
+    {
+      name: '3. Flokkar fituefna — fita',
+      steps: FITU_CLASSES,
+      loop: countedLoop(8, sykrurPick('Vax')),
+    },
+    {
+      name: '3. Flokkar fituefna — hvað klofnar ekki',
+      steps: FITU_TO_BASE,
+      loop: countedLoop(8, sykrurPick('Smjör'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Flokkar fituefna — HDL og LDL, svarið',
+      steps: [
+        ...FITU_TO_BASE,
+        ...sectionPast(
+          sykrurPick('Smjör'),
+          sykrurPick('Na⁺'),
+          sykrurPick('Himnan leysist betur í vatni')
+        ),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('B')),
+      ],
+    },
+    { name: '4. Sápa — kennsla', steps: [...sectionOpen('sapa')] },
+    {
+      name: '4. Sápa — mól af fitu',
+      steps: FITU_SOAP,
+      loop: countedLoop(8, fituefniTyped('0,3'), FITU_GIVEN),
+    },
+    {
+      // A number rounded too far is asked for again, under the field, and spends no try.
+      name: '4. Sápa — of mikið námundað',
+      steps: [
+        ...FITU_SOAP,
+        ...fituefniTyped('0,2'),
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: '4. Sápa — kókosolía',
+      steps: FITU_TO_COCONUT,
+      loop: countedLoop(8, fituefniTyped('30'), {
+        ...FITU_GIVEN,
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: '4. Sápa — fitudropi',
+      steps: FITU_TO_DROP,
+      loop: countedLoop(8, fituefniDrawn('Hausar sápunnar'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '4. Sápa — hart vatn, svarið',
+      steps: [
+        ...FITU_TO_DROP,
+        ...sectionPast(fituefniDrawn('Hausar sápunnar')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('Ca²⁺ gerir vatnið súrt')),
+      ],
+    },
+    {
+      name: 'Lestu fituefnið — gamma-línólensýra',
+      steps: [...sectionOpen('aefing')],
+      loop: countedLoop(8, FITU_READING),
+    },
+    {
+      name: 'Lestu fituefnið — majónes',
+      steps: FITU_TO_MAYONNAISE,
+      loop: countedLoop(8, sykrurPick('Það gerir olíuna jafn eðlisþunga og edikið'), {
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: 'Lestu fituefnið — KOH í stað NaOH',
+      steps: [
+        ...FITU_TO_MAYONNAISE,
+        ...sectionPast(sykrurPick('Það gerir olíuna jafn eðlisþunga og edikið'), sykrurPick('9')),
+      ],
+      loop: countedLoop(8, sykrurPick('10,0 g'), {
         next: { role: 'button', name: 'Sjá niðurstöður' },
         viewports: ['android', 'iphone'],
       }),

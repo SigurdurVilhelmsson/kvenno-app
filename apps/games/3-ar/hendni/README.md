@@ -8,7 +8,8 @@ Siggi's choice of that day ("All seven, in course order"). The course takes hend
 the reactions and right before the sugars, which are written with the drawing part 2 ends on.
 
 It is on the one interface for games (`docs/game-ux-standard.md`) from the start. Its `Námsleiðin`
-is the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → **Hendni** → Sykrur.
+is the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → **Hendni** → Sykrur →
+Fituefni.
 
 ## What is on the menu
 

@@ -1,7 +1,13 @@
 import { useRef, useState, type ReactNode } from 'react';
 
 import { FeedbackPanel } from '../FeedbackPanel';
-import { HintButton, PracticeActions, PracticeFrame, type PracticeRun } from '../Practice';
+import {
+  EntryAlert,
+  HintButton,
+  PracticeActions,
+  PracticeFrame,
+  type PracticeRun,
+} from '../Practice';
 import { usePerItem, verdictLines } from './Section';
 import { Words } from './Words';
 
@@ -13,6 +19,8 @@ export interface ControlProps<E> {
   answered: boolean;
   /** The answer may be shown: after a right one, or a second wrong one. */
   out: boolean;
+  /** Does what `Athuga` does, for the Enter key in a field. */
+  enter: () => void;
 }
 
 /**
@@ -30,6 +38,8 @@ export interface Task<E extends object> {
   empty: E;
   control: (props: ControlProps<E>) => ReactNode;
   ready: (entry: E) => boolean;
+  /** Said under the control in place of a verdict, for an entry that cannot be read. No try. */
+  ask?: (entry: E) => string | null;
   right: (entry: E) => boolean;
   /** What is wrong with this entry. Never the answer. */
   slip: (entry: E) => string;
@@ -50,16 +60,26 @@ export type AnyTask = Task<object>;
  */
 export const anyTask = <E extends object>(task: Task<E>): AnyTask => task as unknown as AnyTask;
 
-const NO_HINT = { hint: false };
+const NOTHING_SAID: { hint: boolean; asking: string | null } = { hint: false, asking: null };
 
 /** A task in the practice loop. It stays mounted from one item to the next. */
 export function OneTask({ run, task, above }: { run: PracticeRun; task: AnyTask; above?: string }) {
   const [entry, change] = usePerItem(run.index, task.empty);
-  const [{ hint }, setHint] = usePerItem(run.index, NO_HINT);
+  const [{ hint, asking }, say] = usePerItem(run.index, NOTHING_SAID);
   const [retries, setRetries] = useState(0);
   const controlRef = useRef<HTMLDivElement>(null);
   const { answered } = run;
   const out = answered && (run.isRight || run.showAnswer);
+  const ready = task.ready(entry);
+  const check = () => {
+    const again = task.ask?.(entry) ?? null;
+    say({ asking: again });
+    if (again === null) run.check(task.right(entry));
+  };
+  const edit = (part: Partial<object>) => {
+    change(part);
+    if (asking !== null) say({ asking: null });
+  };
 
   return (
     <PracticeFrame
@@ -68,7 +88,7 @@ export function OneTask({ run, task, above }: { run: PracticeRun; task: AnyTask;
       retries={retries}
       retryFocus={() =>
         controlRef.current?.querySelector<HTMLElement>('[aria-checked="true"]') ??
-        controlRef.current?.querySelector<HTMLElement>('[data-retry-focus]') ??
+        controlRef.current?.querySelector<HTMLElement>('[data-retry-focus], input') ??
         null
       }
       prompt={
@@ -88,7 +108,24 @@ export function OneTask({ run, task, above }: { run: PracticeRun; task: AnyTask;
           )}
         </div>
       }
-      control={<div ref={controlRef}>{task.control({ entry, change, answered, out })}</div>}
+      control={
+        <div ref={controlRef}>
+          {task.control({
+            entry,
+            change: edit,
+            answered,
+            out,
+            enter: () => {
+              if (ready && !answered) check();
+            },
+          })}
+          {asking !== null && !answered && (
+            <div className="mt-3 [&>div]:mb-0" data-entry-alert>
+              <EntryAlert reason="olaesilegt" empty={asking} unreadable={asking} />
+            </div>
+          )}
+        </div>
+      }
       verdict={
         answered ? (
           <FeedbackPanel
@@ -112,7 +149,7 @@ export function OneTask({ run, task, above }: { run: PracticeRun; task: AnyTask;
       actions={
         <PracticeActions
           run={run}
-          onCheck={() => run.check(task.right(entry))}
+          onCheck={check}
           onRetry={() => {
             const back = task.onRetry?.(entry);
             if (back) change(back);
@@ -120,8 +157,8 @@ export function OneTask({ run, task, above }: { run: PracticeRun; task: AnyTask;
             setRetries((n) => n + 1);
           }}
           onNext={run.next}
-          canCheck={task.ready(entry)}
-          secondary={hint ? undefined : <HintButton onClick={() => setHint({ hint: true })} />}
+          canCheck={ready}
+          secondary={hint ? undefined : <HintButton onClick={() => say({ hint: true })} />}
         />
       }
     />

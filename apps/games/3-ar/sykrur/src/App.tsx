@@ -98,7 +98,7 @@ function App() {
 
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf →
-            Hendni → <u>Sykrur</u>
+            Hendni → <u>Sykrur</u> → Fituefni
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 20 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/3-ar/games/" />

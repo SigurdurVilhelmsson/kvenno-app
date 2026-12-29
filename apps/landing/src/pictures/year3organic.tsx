@@ -1,4 +1,4 @@
-import { paper } from '@kvenno/shared/components';
+import { Ball, paper } from '@kvenno/shared/components';
 
 import { Model, type Atom } from './bench';
 
@@ -153,5 +153,32 @@ export function SugarRings() {
       ]}
       stick={6}
     />
+  );
+}
+
+/** A membrane: heads out to the water on both sides, tails together in the middle. */
+export function Membrane() {
+  const across = Array.from({ length: 9 }, (_, i) => 8 + i * 28);
+  const tail = (x: number, from: number, way: 1 | -1) =>
+    `M${x} ${from} q-4 ${way * 9} 0 ${way * 18} q4 ${way * 9} 0 ${way * 18}`;
+  return (
+    <g>
+      {([1, -1] as const).flatMap((way) =>
+        across.map((x) => {
+          const y = 80 - way * 50;
+          return (
+            <g key={`${way}-${x}`}>
+              {[-5.5, 5.5].map((side) => (
+                <g key={side} fill="none" strokeLinecap="round">
+                  <path d={tail(x + side, y + way * 9, way)} stroke="#c78a06" strokeWidth={5.6} />
+                  <path d={tail(x + side, y + way * 9, way)} stroke="#fbbf24" strokeWidth={3.6} />
+                </g>
+              ))}
+              <Ball x={x} y={y} r={12} color="#0369a1" />
+            </g>
+          );
+        })
+      )}
+    </g>
   );
 }

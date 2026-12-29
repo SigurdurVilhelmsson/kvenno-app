@@ -78,8 +78,9 @@ const ORGANIC_FILES = [
   'apps/games/3-ar/lifraen-efnahvorf/src/App.tsx',
   'apps/games/3-ar/hendni/src/App.tsx',
   'apps/games/3-ar/sykrur/src/App.tsx',
+  'apps/games/3-ar/fituefni/src/App.tsx',
 ];
-const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → Sykrur';
+const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf → Hendni → Sykrur → Fituefni';
 
 /** The electives of the third year, each with the games built for it and its own line. */
 const ELECTIVES = [

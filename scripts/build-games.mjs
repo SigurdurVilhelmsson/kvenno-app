@@ -64,6 +64,7 @@ const games = [
   ['3-ar', 'lifraen-efnahvorf', 'lifraen-efnahvorf'],
   ['3-ar', 'hendni', 'hendni'],
   ['3-ar', 'sykrur', 'sykrur'],
+  ['3-ar', 'fituefni', 'fituefni'],
 ];
 
 const args = process.argv.slice(2);

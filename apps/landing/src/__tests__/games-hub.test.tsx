@@ -106,6 +106,7 @@ describe('the other lists', () => {
       { title: '3. Lífræn efnahvörf', href: '/efnafraedi/3-ar/games/lifraen-efnahvorf.html' },
       { title: '4. Hendni', href: '/efnafraedi/3-ar/games/hendni.html' },
       { title: '5. Sykrur', href: '/efnafraedi/3-ar/games/sykrur.html' },
+      { title: '6. Fituefni', href: '/efnafraedi/3-ar/games/fituefni.html' },
     ]);
   });
 
