@@ -16,10 +16,10 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 29 chemistry games (single-file HTML, except the 3 Three.js ones)
+│   └── games/            # 30 chemistry games (single-file HTML, except the 3 Three.js ones)
 │       ├── 1-ar/         # 10 games for year 1
 │       ├── 2-ar/         # 8 games for year 2
-│       └── 3-ar/         # 11 games for year 3
+│       └── 3-ar/         # 12 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
 ├── server/               # Express backend (Claude AI proxy + PDF generation)
@@ -513,7 +513,7 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 **Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan
 **Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging
-**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining
+**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining; and for the elective EFNA3LÍ05 lifraen-efnahvorf
 
 ### Curriculum chains
 
@@ -522,6 +522,7 @@ Y1: Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → 
 Y2: Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
 Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
 EFNA3RL05: Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining
+EFNA3LÍ05: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf
 ```
 
 **All three years run in the order the courses teach in, not the book's (2026-12-22).** Siggi ruled
@@ -549,6 +550,18 @@ The heading also carries the two second-year games the elective uses, Rafeindaby
 afoxun, as cards with `year: '2-ar'` that open the game with `?ar=3`; both `Fleiri viðfangsefni` links then
 lead to the Year 3 list and the menu names the sections the elective uses. Opened that way Oxun og
 afoxun marks nothing `Ítarefni`.
+
+**The elective EFNA3LÍ05 has a line of its own too (2026-12-29).** It runs in both terms, on organic
+chemistry and then on biochemistry (Timberlake, chapters 13, 15 and 16, "skipping the enzymes").
+Siggi chose "All seven, in course order" on 2026-12-28: four sections in `2-ar/organic-nomenclature`
+and one in `2-ar/vsepr-geometry`, then the new games Lífræn efnahvörf, Hendni, Sykrur, Fituefni and
+Prótein, one PR each. They share `packages/shared/components/Sections/`: a counted section with its
+teaching page, a task answered by a choice or a number, the question a search leads to, and the
+menu's cards. A new game of that kind is data, drawings and an `App.tsx`. What an organic molecule
+does is worked out from its structure (`packages/shared/engine/`), so no product or name is typed
+in. The class's tests, which Siggi sent, are never copied from, and its handout on reactions has
+errors that `docs/REVIEW-QUEUE.md` C90 points to. Its heading also carries the two second-year games
+it begins on, Lífræn nafnagift and VSEPR-rúmfræði, opened with `?ar=3` as EFNA3RL05's two are.
 
 **One game stands on two years' lists (2026-12-24), and since 2026-12-28 on the elective's too.** EFNA2AT02 ends on rafeindaskipan, so the
 Year 1 hub carries a card for the second-year `Rafeindabygging`, last under that course (Siggi,

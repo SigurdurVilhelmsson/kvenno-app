@@ -3379,6 +3379,208 @@ const LOTU_TO_LAST_LIGHT: ScreenStep[] = [
   WAIT_GUARD,
 ];
 
+/**
+ * Lífræn efnahvörf (`3-ar/lifraen-efnahvorf`): Kanna, eight numbered sections and the mixed
+ * practice Hvað myndast?, which asks for each reaction's kind and then its product. In Sveigðar
+ * örvar a press on a place that has a pair and then on an atom draws an arrow, and in Kjarnsækin
+ * skiptihvörf a bond and an atom are marked on the line drawings. A wrong first try offers Næsta
+ * beside Reyna aftur, so a path goes past an item on one half of its answer. Both sections draw
+ * more under the item once it is checked, so its own words name it (`signature`).
+ */
+const sectionOpen = (section: string): ScreenStep[] => [
+  { css: `[data-level-card="${section}"]` },
+  { wait: 300 },
+];
+const hvorfAtom = (id: string): ScreenStep => ({ css: `[data-press-atom="${id}"]` });
+const hvorfBond = (id: string): ScreenStep => ({ css: `[data-press-bond="${id}"]` });
+/** Past `times` predictions on whatever stands first. */
+const sectionPredicted = (section: string, times: number): ScreenStep[] => [
+  ...sectionOpen(section),
+  ...Array.from({ length: times }, () => [...VARMABEKKUR_PREDICT, WAIT_GUARD]).flat(),
+];
+const sectionPast = (...answers: ScreenStep[][]): ScreenStep[] =>
+  answers.flatMap((answer) => [
+    ...answer,
+    { clickRole: ['button', 'Athuga'] } as ScreenStep,
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] } as ScreenStep,
+    WAIT_GUARD,
+  ]);
+/** The same wrong answer twice, which prints the right one. */
+const sectionTwice = (answer: ScreenStep[]): ScreenStep[] => [
+  ...answer,
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Reyna aftur'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+];
+const sectionLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopCheck => ({
+  prompt: { css: '[data-item]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  signature: { css: '[data-item] > p:nth-of-type(2)' },
+  viewports: ['android', 'iphone', 'se'],
+  ...more,
+});
+const SECTION_START: ScreenStep[] = [{ clickRole: ['button', 'Byrja'] }, WAIT_GUARD];
+const HVORF_FIRST: ScreenStep[] = [{ css: '[role="radio"]' }];
+/** Three of the four pairs in Kanna's search. */
+const HVORF_THREE_FOUND: ScreenStep[] = [
+  ...sectionPredicted('kanna', 2),
+  hvorfAtom('O'),
+  { clickRole: ['button', 'NH₃ og H⁺'] },
+  hvorfAtom('N'),
+  { clickRole: ['button', 'Br⁻ og (CH₃)₃C⁺'] },
+  hvorfAtom('Br'),
+  { clickRole: ['button', 'Eten og H⁺'] },
+];
+/** One arrow to each of the first five tasks: the whole answer of the fourth and the fifth. */
+const HVORF_TO_BUTENE: ScreenStep[] = [
+  ...sectionOpen('orvar'),
+  ...SECTION_START,
+  ...sectionPast(
+    [hvorfAtom('O'), hvorfAtom('H')],
+    [hvorfAtom('N'), hvorfAtom('H')],
+    [hvorfAtom('N'), hvorfAtom('C')],
+    [hvorfBond('C-Br'), hvorfAtom('Br')],
+    [hvorfAtom('O'), hvorfAtom('C')]
+  ),
+];
+const hvorfReactant = (side: number) =>
+  `[aria-label="Efnin sem hvarfast"] > div:nth-child(${side + 1})`;
+/** Marks a bond of one reactant and an atom of the other. */
+const hvorfMarks = (bondSide: number, bond: number, atom: number): ScreenStep[] => [
+  { css: `${hvorfReactant(bondSide)} [data-press-bond="${bond}"]` },
+  { css: `${hvorfReactant(1 - bondSide)} [data-press-atom="${atom}"]` },
+];
+const HVORF_TO_ESTER: ScreenStep[] = [
+  ...sectionPredicted('skipti', 1),
+  ...SECTION_START,
+  ...sectionPast(hvorfMarks(0, 0, 0), hvorfMarks(0, 0, 0), hvorfMarks(0, 0, 0)),
+];
+const HVORF_ALL_RATES: ScreenStep[] = [
+  ...sectionPredicted('leidir', 2),
+  { clickRole: ['button', '1'] },
+  { clickRole: ['button', '2'] },
+];
+const HVORF_PATHS_START: ScreenStep[] = [
+  ...HVORF_ALL_RATES,
+  { clickRole: ['button', '3'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  WAIT_GUARD,
+  ...SECTION_START,
+];
+const SECTION_PREDICTION: LoopCheck = {
+  ...HESS_KANNA_PREDICTION,
+  viewports: ['android', 'iphone'],
+};
+const pressNames = (...names: string[]): ScreenStep[] =>
+  names.map((name) => ({ clickRole: ['button', name] }));
+const SECTION_ONWARD: ScreenStep[] = [
+  WAIT_GUARD,
+  { clickRole: ['button', 'Áfram'] },
+  WAIT_GUARD,
+  { wait: 300 },
+];
+/** A search whose last press opens the way on. */
+const foundLoop = (action: LoopCheck['action']): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action,
+  answer: [],
+  verdict: { css: '[data-found]' },
+  next: { role: 'button', name: 'Áfram' },
+  focusStays: true,
+  viewports: ['android', 'iphone'],
+});
+/** Hvörf á bensenhring: all eight groups tried, then the question they lead to. */
+const HVORF_ALL_GROUPS: ScreenStep[] = [
+  ...sectionPredicted('bensen', 1),
+  ...pressNames('CH₃', 'OH', 'Cl', 'Br', 'NO₂', 'COOH', 'CHO', 'COCH₃'),
+];
+const HVORF_RING_START: ScreenStep[] = [
+  ...HVORF_ALL_GROUPS,
+  { clickRole: ['radio', 'Fyrsta atómið hefur tvítengi við súrefni'] },
+  ...SECTION_ONWARD,
+  ...SECTION_START,
+];
+const hvorfRing = (group: string, carbon: number): ScreenStep[] => [
+  { clickRole: ['button', group] },
+  { css: `[data-ring] [data-atom="${carbon}"]` },
+];
+/** Álagningarhvörf: five of the six places tried, with the third alkene on screen. */
+const hvorfAlkene = (carbon: number): ScreenStep => ({
+  css: `[data-alkene] [data-atom="${carbon}"]`,
+});
+const HVORF_FIVE_LANDINGS: ScreenStep[] = [
+  ...sectionPredicted('alagning', 1),
+  hvorfAlkene(0),
+  hvorfAlkene(1),
+  ...pressNames('2-metýlprópen'),
+  hvorfAlkene(0),
+  hvorfAlkene(1),
+  ...pressNames('2-metýlbút-2-en'),
+  hvorfAlkene(1),
+];
+const HVORF_ADD_START: ScreenStep[] = [
+  ...HVORF_FIVE_LANDINGS,
+  hvorfAlkene(3),
+  ...SECTION_ONWARD,
+  ...SECTION_START,
+];
+const hvorfAdd = (carbon: number, degree: string): ScreenStep[] => [
+  hvorfAlkene(carbon),
+  { clickRole: ['button', degree] },
+];
+/** Oxun og afoxun: the ladder climbed, then the three glasses. */
+const HVORF_GLASSES: ScreenStep[] = [
+  ...sectionOpen('redox'),
+  ...pressNames('etanól', 'etanal', 'etansýra'),
+  ...SECTION_ONWARD,
+];
+const HVORF_REDOX_START: ScreenStep[] = [
+  ...HVORF_GLASSES,
+  ...VARMABEKKUR_PREDICT,
+  WAIT_GUARD,
+  { wait: 300 },
+  ...SECTION_START,
+];
+/** The options are shuffled, all but no reaction, which stands last. */
+const HVORF_NO_REACTION: ScreenStep[] = [
+  { css: '[role="radio"]:last-of-type' },
+  { clickRole: ['button', 'Hvorugt'] },
+];
+/** Stakeindir og fjölliður: three CH₃Cl made, and two of each monomer's links added. */
+const HVORF_THREE_MADE: ScreenStep[] = [
+  ...sectionPredicted('stakeindir', 1),
+  ...pressNames('CH₄', 'Cl₂', 'CH₄', 'Cl₂', 'CH₄', 'Cl₂'),
+];
+const HVORF_FIVE_LINKS: ScreenStep[] = [
+  ...HVORF_THREE_MADE,
+  ...pressNames('Stakeind'),
+  ...SECTION_ONWARD,
+  ...pressNames('Bæta við einliðu', 'Bæta við einliðu', 'klóreten'),
+  ...pressNames('Bæta við einliðu', 'Bæta við einliðu', 'tetraflúoreten', 'Bæta við einliðu'),
+];
+const HVORF_RADICAL_START: ScreenStep[] = [
+  ...HVORF_FIVE_LINKS,
+  ...pressNames('Bæta við einliðu'),
+  ...SECTION_ONWARD,
+  ...SECTION_START,
+];
+const hvorfKind = (name: string): ScreenStep[] => [{ clickRole: ['radio', name] }];
+/** Hvað myndast?: past the first two reactions, each its kind and then its product. */
+const HVORF_TO_THIRD: ScreenStep[] = [
+  ...sectionOpen('blandad'),
+  ...sectionPast(hvorfKind('Oxun'), hvorfMarks(0, 0, 0), hvorfKind('Oxun'), hvorfRing('Cl', 3)),
+];
+/** Its first words are its own: which reaction it is, and from the second step on its kind. */
+const HVORF_FIRST_WORDS = { signature: { css: '[data-item] > p:first-of-type' } };
+
 /** Galvaníker: the two searches, and a line of kerritun set down piece by piece. */
 const tapButtons = (...names: string[]): ScreenStep[] =>
   names.map((name): ScreenStep => ({ clickRole: ['button', name] }));
@@ -9667,6 +9869,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd',
       steps: [{ wait: 300 }],
     },
+    // The Year 3 list opens this second-year game with `?ar=3` (2026-12-29): the menu then carries
+    // one more line, which names the sections EFNA3LÍ05 uses.
+    {
+      name: 'Valmynd — opnuð af lista 3. árs',
+      steps: [{ query: '?ar=3' }, { wait: 300 }],
+    },
     {
       name: 'Hluti 1 — könnun',
       steps: [{ clickRole: ['button', '1. VSEPR-kenning'] }, { wait: 300 }],
@@ -11071,6 +11279,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           wait: 300,
         },
       ],
+    },
+    // The Year 3 list opens this second-year game with `?ar=3` (2026-12-29): the menu then carries
+    // one more line, which names the sections EFNA3LÍ05 uses.
+    {
+      name: 'Valmynd — opnuð af lista 3. árs',
+      steps: [{ query: '?ar=3' }, { wait: 300 }],
     },
     // The game's own sections on the one interface (2026-12-23): each opens on its teaching
     // pages under the section's bar and ends on the shared result. A choice is cleared for
@@ -18061,6 +18275,332 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Ljós frá örvuðum rafeindum — lok',
       steps: [...LOTU_TO_LAST_LIGHT, ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+  ],
+  '3-ar/lifraen-efnahvorf': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — fyrri spá',
+      steps: [...sectionOpen('kanna')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: 'Kanna — seinni spá',
+      steps: [...sectionPredicted('kanna', 1)],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: 'Kanna — leit, ekkert par hér',
+      steps: [...sectionPredicted('kanna', 2), hvorfAtom('C')],
+    },
+    {
+      name: 'Kanna — leit, síðasta parið',
+      steps: HVORF_THREE_FOUND,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { css: '[data-press-bond="b-c"]' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...HVORF_THREE_FOUND,
+        hvorfBond('b-c'),
+        WAIT_GUARD,
+        { clickRole: ['button', 'Áfram'] },
+        SETTLE,
+      ],
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — kennsla',
+      steps: [...sectionOpen('hver')],
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — OH⁻',
+      steps: [...sectionOpen('hver'), ...SECTION_START],
+      loop: sectionLoop([{ css: '[role="radio"]:nth-child(2)' }]),
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — katjón',
+      steps: [...sectionOpen('hver'), ...SECTION_START, ...sectionPast(HVORF_FIRST)],
+      loop: sectionLoop(HVORF_FIRST, { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Kjarnsækin og rafsækin efni — vísbending og svar',
+      steps: [
+        ...sectionOpen('hver'),
+        ...SECTION_START,
+        ...sectionPast(HVORF_FIRST),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(HVORF_FIRST),
+      ],
+    },
+    {
+      name: '2. Sveigðar örvar — kennsla',
+      steps: [...sectionOpen('orvar'), { clickRole: ['button', 'Ein'] }],
+    },
+    {
+      name: '2. Sveigðar örvar — HCl gefur róteind',
+      steps: [...sectionOpen('orvar'), ...SECTION_START],
+      loop: sectionLoop([hvorfAtom('O'), hvorfAtom('H')]),
+    },
+    {
+      name: '2. Sveigðar örvar — but-2-en og HBr',
+      steps: HVORF_TO_BUTENE,
+      loop: sectionLoop([hvorfBond('b-c'), hvorfAtom('H')], { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Sveigðar örvar — svarið',
+      steps: [...HVORF_TO_BUTENE, ...sectionTwice([hvorfBond('b-c'), hvorfAtom('H')])],
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — spá',
+      steps: [...sectionOpen('skipti')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — kennsla',
+      steps: [...sectionPredicted('skipti', 1)],
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — 1-brómbútan',
+      steps: [...sectionPredicted('skipti', 1), ...SECTION_START],
+      loop: sectionLoop(hvorfMarks(0, 0, 0)),
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — ester',
+      steps: HVORF_TO_ESTER,
+      loop: sectionLoop(hvorfMarks(0, 0, 0), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Kjarnsækin skiptihvörf — svarið',
+      steps: [...HVORF_TO_ESTER, ...sectionTwice(hvorfMarks(0, 0, 0))],
+    },
+    {
+      name: '4. SN1 og SN2 — fyrri spá',
+      steps: [...sectionOpen('leidir')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '4. SN1 og SN2 — seinni spá',
+      steps: [...sectionPredicted('leidir', 1)],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '4. SN1 og SN2 — hraðinn við hvern CH₃-hóp',
+      steps: HVORF_ALL_RATES,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: '3' },
+        answer: [],
+        verdict: { css: '[data-found]' },
+        next: { role: 'button', name: 'Áfram' },
+        focusStays: true,
+        viewports: ['android', 'iphone'],
+      },
+    },
+    {
+      name: '4. SN1 og SN2 — kennsla',
+      steps: HVORF_PATHS_START.slice(0, -2),
+    },
+    {
+      name: '4. SN1 og SN2 — 1°, 2° eða 3°',
+      steps: HVORF_PATHS_START,
+      loop: sectionLoop(HVORF_FIRST, { signature: undefined }),
+    },
+    {
+      name: '4. SN1 og SN2 — hvor leiðin og hvers vegna',
+      steps: [...HVORF_PATHS_START, ...sectionPast(HVORF_FIRST, HVORF_FIRST)],
+      loop: sectionLoop([{ clickRole: ['radio', 'SN2, því katjónin er stöðug'] }], {
+        signature: undefined,
+      }),
+    },
+    {
+      name: '5. Hvörf á bensenhring — spá',
+      steps: [...sectionOpen('bensen')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '5. Hvörf á bensenhring — hvert hver hópur sendir',
+      steps: [...sectionPredicted('bensen', 1), ...pressNames('CH₃')],
+    },
+    {
+      name: '5. Hvörf á bensenhring — regla sem stenst ekki',
+      steps: [...HVORF_ALL_GROUPS, { clickRole: ['radio', 'Það er súrefni í þeim'] }],
+      loop: {
+        ...foundLoop({ role: 'radio', name: 'Fyrsta atómið hefur tvítengi við súrefni' }),
+        prompt: { css: '[data-question] > p' },
+        midItem: true,
+      },
+    },
+    {
+      name: '5. Hvörf á bensenhring — kennsla',
+      steps: HVORF_RING_START.slice(0, -2),
+    },
+    {
+      name: '5. Hvörf á bensenhring — metýlbensen og Cl₂',
+      steps: HVORF_RING_START,
+      loop: sectionLoop(hvorfRing('Br', 3)),
+    },
+    {
+      name: '5. Hvörf á bensenhring — svarið',
+      steps: [...HVORF_RING_START, ...sectionTwice(hvorfRing('Cl', 3))],
+    },
+    {
+      name: '5. Hvörf á bensenhring — tveir hópar',
+      steps: [
+        ...HVORF_RING_START,
+        ...sectionPast(
+          hvorfRing('Br', 3),
+          hvorfRing('Br', 2),
+          hvorfRing('Cl', 3),
+          hvorfRing('Cl', 4),
+          hvorfRing('Cl', 4),
+          hvorfRing('Cl', 3)
+        ),
+      ],
+      loop: sectionLoop(hvorfRing('Cl', 3), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '6. Álagningarhvörf — spá',
+      steps: [...sectionOpen('alagning')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '6. Álagningarhvörf — hvert vetnið fer',
+      steps: HVORF_FIVE_LANDINGS,
+      loop: foundLoop({ css: '[data-alkene] [data-atom="3"]' }),
+    },
+    {
+      name: '6. Álagningarhvörf — kennsla',
+      steps: HVORF_ADD_START.slice(0, -2),
+    },
+    {
+      name: '6. Álagningarhvörf — bút-1-en og HCl',
+      steps: HVORF_ADD_START,
+      loop: sectionLoop(hvorfAdd(1, '2°'), HVORF_FIRST_WORDS),
+    },
+    {
+      name: '6. Álagningarhvörf — hringur, svarið',
+      steps: [
+        ...HVORF_ADD_START,
+        ...sectionPast(hvorfAdd(1, '2°'), hvorfAdd(1, '2°'), hvorfAdd(1, '2°')),
+        ...hvorfAdd(2, '1°'),
+        { clickRole: ['button', 'Vísbending'] },
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', '2°'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 500 },
+      ],
+    },
+    {
+      name: '7. Oxun og afoxun — tengi við O og H',
+      steps: [...sectionOpen('redox'), ...pressNames('etanól', 'etanal')],
+      loop: foundLoop({ role: 'button', name: 'etansýra' }),
+    },
+    {
+      name: '7. Oxun og afoxun — glösin þrjú, spá',
+      steps: HVORF_GLASSES,
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '7. Oxun og afoxun — kennsla',
+      steps: HVORF_REDOX_START.slice(0, -2),
+    },
+    {
+      name: '7. Oxun og afoxun — própan-1-ól',
+      steps: HVORF_REDOX_START,
+      loop: sectionLoop(HVORF_NO_REACTION, HVORF_FIRST_WORDS),
+    },
+    {
+      name: '7. Oxun og afoxun — hringur',
+      steps: [
+        ...HVORF_REDOX_START,
+        ...sectionPast(HVORF_NO_REACTION, HVORF_NO_REACTION, HVORF_NO_REACTION, HVORF_NO_REACTION),
+      ],
+      loop: sectionLoop(HVORF_NO_REACTION, {
+        ...HVORF_FIRST_WORDS,
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: '7. Oxun og afoxun — vísbending og svar',
+      steps: [
+        ...HVORF_REDOX_START,
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(HVORF_NO_REACTION),
+      ],
+    },
+    {
+      name: '8. Stakeindir og fjölliður — spá',
+      steps: [...sectionOpen('stakeindir')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '8. Stakeindir og fjölliður — keðjan stöðvast of fljótt',
+      steps: [...sectionPredicted('stakeindir', 1), ...pressNames('CH₄', 'Cl₂', 'Stakeind')],
+    },
+    {
+      name: '8. Stakeindir og fjölliður — keðjan stöðvuð',
+      steps: HVORF_THREE_MADE,
+      // The press ends the chain and takes its own button away, so the focus goes to what it found.
+      loop: { ...foundLoop({ role: 'button', name: 'Stakeind' }), focusStays: false },
+    },
+    {
+      name: '8. Stakeindir og fjölliður — fjölliða lengist',
+      steps: HVORF_FIVE_LINKS,
+      loop: foundLoop({ role: 'button', name: 'Bæta við einliðu' }),
+    },
+    {
+      name: '8. Stakeindir og fjölliður — kennsla',
+      steps: HVORF_RADICAL_START.slice(0, -2),
+    },
+    {
+      name: '8. Stakeindir og fjölliður — hver er stakeind',
+      steps: HVORF_RADICAL_START,
+      loop: sectionLoop([{ clickRole: ['radio', 'Cl₂'] }], { signature: undefined }),
+    },
+    {
+      name: '8. Stakeindir og fjölliður — skref sem stöðvar keðju',
+      steps: [
+        ...HVORF_RADICAL_START,
+        ...sectionPast(
+          [{ clickRole: ['radio', 'Cl₂'] }],
+          [{ clickRole: ['radio', 'Cl• + CH₄ → HCl + CH₃•'] }],
+          [{ clickRole: ['radio', 'Lokaskref'] }]
+        ),
+      ],
+      loop: sectionLoop([{ clickRole: ['radio', 'Br₂ → 2 Br•'] }], {
+        signature: undefined,
+        viewports: ['android', 'iphone'],
+      }),
+    },
+    {
+      name: 'Hvað myndast? — hvers konar hvarf',
+      steps: [...sectionOpen('blandad')],
+      loop: sectionLoop(hvorfKind('Oxun'), HVORF_FIRST_WORDS),
+    },
+    {
+      name: 'Hvað myndast? — myndefnið',
+      steps: [...sectionOpen('blandad'), ...sectionPast(hvorfKind('Oxun'))],
+      loop: sectionLoop(hvorfMarks(0, 0, 0), HVORF_FIRST_WORDS),
+    },
+    {
+      name: 'Hvað myndast? — hvarf með hvata, svarið',
+      steps: [...HVORF_TO_THIRD, ...sectionTwice(hvorfKind('Oxun'))],
+    },
+    {
+      name: 'Hvað myndast? — álagning',
+      steps: [...HVORF_TO_THIRD, ...sectionPast(hvorfKind('Oxun'))],
+      loop: sectionLoop(hvorfAdd(1, '3°'), HVORF_FIRST_WORDS),
     },
   ],
   '3-ar/galvaniker': [

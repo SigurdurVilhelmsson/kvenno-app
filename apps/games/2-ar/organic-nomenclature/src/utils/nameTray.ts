@@ -8,7 +8,8 @@
  * tray, the verdict and the explanation cannot disagree with the drawing.
  */
 
-import { CHAIN_STEMS } from './naming';
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
+
 import { locantText, type SkeletonName } from './skeleton';
 
 /** The branches the tray offers: one or more of one kind. Every practice drawing needs one. */

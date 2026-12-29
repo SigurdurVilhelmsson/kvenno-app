@@ -45,7 +45,24 @@ function MenuPart({ id, title, children }: { id: string; title: string; children
   );
 }
 
+/**
+ * EFNA3LÍ05, the third year's elective on organic and biochemistry, begins on this game, so the
+ * Year 3 list carries a card for it too and opens it with `?ar=3`, as it does for Rafeindabygging
+ * and Oxun og afoxun. The way back then leads to the list the student came from, and the menu
+ * says what that course uses.
+ */
+const OWN_LIST = '/efnafraedi/2-ar/games/';
+const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
+export const YEAR_3_SECTIONS =
+  'Námsefni EFNA3LÍ05: nafnareglurnar, og svo æfingarnar fjórar undir Framhald í EFNA3LÍ05.';
+
+function openedFromYear3(): boolean {
+  return new URLSearchParams(window.location.search).get('ar') === '3';
+}
+
 function App() {
+  const [fromYear3] = useState(openedFromYear3);
+  const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
   const {
     progress: saved,
@@ -202,12 +219,20 @@ function App() {
   // Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lífræn nafnagift" />
+      <Header variant="game" backHref={gamesList} gameTitle="Lífræn nafnagift" />
       <div className="min-h-screen p-4 md:p-8">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <p className="text-center text-warm-600 mb-8 phone:mb-3">
+          <p className={`text-center text-warm-600 ${fromYear3 ? 'mb-2' : 'mb-8 phone:mb-3'}`}>
             Lærðu IUPAC-nafnakerfið fyrir lífrænar sameindir
           </p>
+          {fromYear3 && (
+            <p
+              data-course-sections
+              className="text-center text-sm font-semibold text-teal-800 mb-8 phone:mb-3"
+            >
+              {YEAR_3_SECTIONS}
+            </p>
+          )}
 
           {/* The cards are too many to read as one list, so they stand under headings
               (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group, and
@@ -404,7 +429,7 @@ function App() {
             Rafeindabygging → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 20 — Efnafræði 2e</div>
-          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+          <MoreGamesLink href={gamesList} />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-import { CHAIN_STEMS } from '../utils/naming';
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
+
 import { ChoiceLevel, type ChoiceItem, type LevelProps, type TeachingPage } from './ChoiceLevel';
 import { MoleculeBuilder } from './MoleculeBuilder';
 

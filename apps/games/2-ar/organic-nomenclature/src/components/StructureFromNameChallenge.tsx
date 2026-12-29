@@ -11,6 +11,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
 import {
   focusTarget,
   revealSpan,
@@ -24,7 +25,6 @@ import {
 
 import {
   BOND_ENDINGS,
-  CHAIN_STEMS,
   isSameUnbranchedChain,
   nextBondType,
   sameBondsAsDrawn,

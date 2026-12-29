@@ -7,6 +7,8 @@ import {
   hydrogenPoints,
   layoutMolecule,
   MARGIN,
+  SMALL_BOND,
+  SMALL_MARGIN,
   type Point,
 } from '../../engine/moleculeLayout';
 import { describeCarbon } from '../../engine/moleculeWords';
@@ -60,6 +62,11 @@ export interface LineViewProps {
   kinds?: boolean;
   /** A smaller drawing, for a picture nobody presses. */
   compact?: boolean;
+  /**
+   * The dot on each carbon. `false` where no carbon is pressed or numbered: the drawing is then
+   * lines and letters alone, as in a book.
+   */
+  dots?: boolean;
   /** The drawing's own element, where focus goes when the student tries again. */
   rootRef?: Ref<HTMLDivElement>;
 }
@@ -97,10 +104,11 @@ export function LineView({
   hydrogens,
   kinds = false,
   compact = false,
+  dots = true,
   rootRef,
 }: LineViewProps) {
-  const bond = compact ? 33 : BOND;
-  const margin = hydrogens ? HYDROGEN_MARGIN : compact ? 20 : MARGIN;
+  const bond = compact ? SMALL_BOND : BOND;
+  const margin = hydrogens ? HYDROGEN_MARGIN : compact ? SMALL_MARGIN : MARGIN;
   const layout = useMemo(() => layoutMolecule(mol, bond, margin), [mol, bond, margin]);
   const drawnIn = useMemo(
     () => (hydrogens === 'drawn' ? hydrogenPoints(mol, layout) : []),
@@ -166,7 +174,9 @@ export function LineView({
                       ? 'stroke-teal-700'
                       : bothMarked
                         ? 'stroke-kvenno-orange'
-                        : 'stroke-warm-400'
+                        : dots
+                          ? 'stroke-warm-400'
+                          : 'stroke-warm-600'
                 }
                 strokeWidth={plain ? width : Math.min(width, 3)}
               />
@@ -181,7 +191,7 @@ export function LineView({
               cy={layout.centres[index].y}
               r={bond * 0.55}
               fill="none"
-              className="stroke-warm-400"
+              className={dots ? 'stroke-warm-400' : 'stroke-warm-600'}
               strokeWidth={2}
             />
           ) : null
@@ -194,7 +204,7 @@ export function LineView({
             x: from.x + ((point.x - from.x) * at) / length,
             y: from.y + ((point.y - from.y) * at) / length,
           });
-          const start = along(mol.atoms[atom].element === 'C' ? dot / 2 : 9);
+          const start = along(mol.atoms[atom].element === 'C' ? (dots ? dot / 2 : 0) : 9);
           const end = along(length - 7);
           return (
             <line
@@ -239,11 +249,13 @@ export function LineView({
             next.reduce((sum, { atom }) => sum + layout.points[atom][axis], 0) / next.length;
           const out = { x: at.x - mean('x'), y: at.y - mean('y') };
           const stacked = carried !== '' && next.length > 1 && Math.abs(out.y) > Math.abs(out.x);
-          const reversed = carried !== '' && !stacked && out.x < -1;
+          const reversed = (carried !== '' || element === 'NO₂') && !stacked && out.x < -1;
           const written = stacked
             ? element
             : reversed
-              ? `${carried}${element}`
+              ? element === 'NO₂'
+                ? 'O₂N'
+                : `${carried}${element}`
               : `${element}${carried}`;
           const half = letter * (element === 'I' ? 0.14 : element.length === 2 ? 0.55 : 0.39);
           const style = {
@@ -277,6 +289,7 @@ export function LineView({
             </Fragment>
           );
         }
+        if (!dots) return null;
         const isMarked = !parent && (marked?.has(id) ?? false);
         const inParent = onParent.has(id);
         const number = numbers?.get(id);

@@ -14,6 +14,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import type { DraggableItemData, DropZoneData, DropResult, ZoneState } from '@shared/components';
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
 import {
   focusTarget,
   revealSpan,
@@ -34,7 +35,7 @@ import {
   type MoleculeType,
   type NameAttempt,
 } from '../utils/nameCheck';
-import { CHAIN_STEMS, numbered } from '../utils/naming';
+import { numbered } from '../utils/naming';
 import {
   organicToMolecule,
   hasBranches,

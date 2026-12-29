@@ -11,10 +11,7 @@
  * the part is.
  */
 
-import { bondBetween, neighbours, type Molecule } from '@shared/engine/molecule';
-import { DRAWN_RING, listed } from '@shared/engine/moleculeWords';
-
-import { readFamilies, type Family } from './families';
+import { readFamilies, type Family } from '@shared/engine/families';
 import {
   alphabetKey,
   AMINO,
@@ -35,8 +32,12 @@ import {
   type NamePart,
   type Parent,
   type SideGroup,
-} from './iupac';
-import { BOND_ENDINGS, BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
+} from '@shared/engine/iupac';
+import { bondBetween, neighbours, type Molecule } from '@shared/engine/molecule';
+import { DRAWN_RING, listed } from '@shared/engine/moleculeWords';
+import { BRANCH_MULTIPLIERS, CHAIN_STEMS } from '@shared/engine/organicStems';
+
+import { BOND_ENDINGS } from './naming';
 
 /* ------------------------------------------------------------------------------------ */
 /* Words                                                                                  */

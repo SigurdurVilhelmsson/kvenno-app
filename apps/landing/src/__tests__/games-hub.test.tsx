@@ -75,11 +75,12 @@ describe('the other lists', () => {
     ]);
   });
 
-  it('lists the third year’s elective under its own heading, after the autumn course', () => {
+  it('lists each of the third year’s electives under its own heading, after the autumn course', () => {
     const sections = [...hub('3-ar').querySelectorAll('section')];
     expect(sections.map((s) => s.getAttribute('aria-labelledby'))).toEqual([
       'afangi-EFNA3JL05',
       'afangi-EFNA3RL05',
+      'afangi-EFNA3LÍ05',
     ]);
     expect(cards(sections[0])).toHaveLength(8);
     // Two of the elective's are second-year games, told that the student came from this list.
@@ -92,6 +93,14 @@ describe('the other lists', () => {
       { title: '3. Oxun og afoxun', href: '/efnafraedi/2-ar/games/redox-reactions.html?ar=3' },
       { title: '4. Galvaníker', href: '/efnafraedi/3-ar/games/galvaniker.html' },
       { title: '5. Rafgreining', href: '/efnafraedi/3-ar/games/rafgreining.html' },
+    ]);
+    expect(cards(sections[2])).toEqual([
+      {
+        title: '1. Lífræn nafnagift',
+        href: '/efnafraedi/2-ar/games/organic-nomenclature.html?ar=3',
+      },
+      { title: '2. VSEPR-rúmfræði', href: '/efnafraedi/2-ar/games/vsepr-geometry.html?ar=3' },
+      { title: '3. Lífræn efnahvörf', href: '/efnafraedi/3-ar/games/lifraen-efnahvorf.html' },
     ]);
   });
 

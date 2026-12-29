@@ -5,12 +5,12 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { nameMolecule, numberingsOf } from '@shared/engine/iupac';
+import { sideGroupsOf } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
 import { describeCarbon, listed } from '@shared/engine/moleculeWords';
 
 import { PRACTICES } from '../data/naming-practice';
-import { nameMolecule, numberingsOf } from '../utils/iupac';
-import { sideGroupsOf } from '../utils/iupac';
 import {
   NO_NUMBER,
   baseOf,

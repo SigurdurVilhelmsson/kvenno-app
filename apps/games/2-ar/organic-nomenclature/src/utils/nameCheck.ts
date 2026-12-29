@@ -8,7 +8,9 @@
  * built one are judged by one rule.
  */
 
-import { BOND_ENDINGS, CHAIN_STEMS, type BondType } from './naming';
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
+
+import { BOND_ENDINGS, type BondType } from './naming';
 import type { OrganicBranch } from './organicConverter';
 
 export type MoleculeType = 'alkane' | 'alkene' | 'alkyne';

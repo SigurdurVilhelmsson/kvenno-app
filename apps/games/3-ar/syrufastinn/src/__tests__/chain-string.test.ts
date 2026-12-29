@@ -67,6 +67,19 @@ const ELECTIVE_FILES = [
 const ELECTIVE =
   'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining';
 
+/**
+ * EFNA3LÍ05, organic and biochemistry, runs in both terms. Its first weeks use sections made for
+ * it in two second-year games, so its line begins on them, and so does the hub's list.
+ */
+const ORGANIC_FILES = ['apps/games/3-ar/lifraen-efnahvorf/src/App.tsx'];
+const ORGANIC = 'Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf';
+
+/** The electives of the third year, each with the games built for it and its own line. */
+const ELECTIVES = [
+  { code: 'EFNA3RL05', files: ELECTIVE_FILES, line: ELECTIVE },
+  { code: 'EFNA3LÍ05', files: ORGANIC_FILES, line: ORGANIC },
+];
+
 const hub = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
 const titlesIn = (source: string) =>
   [...source.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
@@ -111,12 +124,15 @@ describe('the Y3 Námsleiðin chain', () => {
     expect(chainOf(file)).toBe(EXPECTED);
   });
 
-  it.each(ELECTIVE_FILES)('%s prints the whole chain of the elective', (file) => {
-    expect(chainOf(file)).toBe(ELECTIVE);
-  });
+  it.each(ELECTIVES.flatMap(({ files, line }) => files.map((file) => ({ file, line }))))(
+    '$file prints the whole chain of its elective',
+    ({ file, line }) => {
+      expect(chainOf(file)).toBe(line);
+    }
+  );
 
   it('marks exactly one node as the current game in each file', () => {
-    for (const file of [...CHAIN_FILES, ...ELECTIVE_FILES]) {
+    for (const file of [...CHAIN_FILES, ...ELECTIVES.flatMap(({ files }) => files)]) {
       const src = readFileSync(join(repoRoot, file), 'utf8');
       const start = src.indexOf('<strong>Námsleiðin:</strong>');
       const segment = src.slice(start, src.indexOf('</div>', start));
@@ -130,15 +146,15 @@ describe('the Y3 Námsleiðin chain', () => {
     expect(titles.map((title) => NODE_FOR_CARD[title] ?? title).join(' → ')).toBe(EXPECTED);
   });
 
-  it('lists the elective’s games in the order of its line', () => {
-    expect(courseTitles('EFNA3RL05').join(' → ')).toBe(ELECTIVE);
+  it.each(ELECTIVES)('lists the games of $code in the order of its line', ({ code, line }) => {
+    expect(courseTitles(code).join(' → ')).toBe(line);
   });
 
   it('covers every game the build script emits for 3-ar', () => {
     // So a future game cannot be added to the build and quietly skip the chain.
     const build = readFileSync(join(repoRoot, 'scripts/build-games.mjs'), 'utf8');
     const emitted = [...build.matchAll(/\['3-ar', '([a-z-]+)'/g)].map((m) => m[1]);
-    const files = [...CHAIN_FILES, ...ELECTIVE_FILES];
+    const files = [...CHAIN_FILES, ...ELECTIVES.flatMap((elective) => elective.files)];
     expect(emitted.length).toBe(files.length);
     for (const game of emitted) {
       expect(

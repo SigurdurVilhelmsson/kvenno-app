@@ -2,13 +2,15 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
+
 import { hintFor, Level2, molecules } from '../components/Level2';
 import {
   BUILD_CHALLENGES,
   hintFor as buildHintFor,
   StructureFromNameChallenge,
 } from '../components/StructureFromNameChallenge';
-import { BOND_ENDINGS, CHAIN_STEMS } from '../utils/naming';
+import { BOND_ENDINGS } from '../utils/naming';
 import {
   advance,
   begin,

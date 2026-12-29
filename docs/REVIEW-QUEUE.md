@@ -10544,6 +10544,91 @@ word. Detail: the game's README, under the section's own name.
 
 - [ ] On a phone: is each carbon of límónen easy to press?
 
+### C90. Lífræn efnahvörf, the reactions of organic chemistry (2026-12-28)
+
+The third of the seven additions for EFNA3LÍ05 and its first new game, for weeks 4, 5 and 7. Claude
+drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **The game marks before it names.** In part 3 the student marks the bond that breaks and the atom
+      that takes its place, and the game writes the product and its name.
+- [ ] **Five places in the reactions handout need correcting.** They are listed in the document of
+      suggestions, `EFNA3LÍ05: what the elective is missing`. The game repeats none of them.
+- [ ] **SN2 is about halogen alkanes only,** though the handout also speaks of alcohols.
+- [ ] **No elimination,** and 2° carbon is said to go either way.
+- [ ] **What drives the ester and amide reactions** is one line each: `H⁺ hvatar` and `þarf hita`. The
+      steps between are not shown.
+- [ ] **The rates of the two ways** are from OpenStax Organic Chemistry (11.3 and 11.5). Does the class
+      use other numbers?
+
+- [ ] **Rings with two groups that disagree are left out** until you say what the class should learn.
+      The handout says they do not react; OpenStax and other books say the group that gives the ring
+      electrons decides.
+- [ ] **The shares of ortó, meta and para** are measured ones for nitration, from OpenStax Organic
+      Chemistry (16.4). The rule the student finds is the tvítengi við súrefni on the group's first
+      atom.
+- [ ] **Three glasses of dichromate** stand in the prediction in part 7. Does the class use another
+      oxidiser?
+- [ ] **A single electron is a dot,** and no half arrows are drawn.
+- [ ] **The mixed practice** asks for the kind of reaction and then the product, eight reactions in a
+      fixed order.
+
+**Words to confirm**
+
+- [ ] `álagningarhvarf`, `stakeind` and `stakeindahvarf`, `upphafsskref`, `framhaldsskref` and
+      `lokaskref`, `einliða` and `endurtekna einingin`, `mildur` and `sterkur oxari` and `afoxari`,
+      `ortó`, `meta` and `para`, `regla Markovnikovs`
+- [ ] `kjarnsækið` and `rafsækið efni`, `farhópur`, `skiptihvarf`, `sveigð ör` and `bein árás` (SN2's
+      one step, before it has its name)
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the course's heading, `Lífræn efnafræði og lífefnafræði`, since the plan says
+      `Lífræn- og lífefnafræði`; under it `EFNA3LÍ05, valáfangi á haustönn og vorönn`; and the card's
+      `Fylgdu rafeindapörunum og finndu hvaða efni myndast`
+- [ ] **The course's two second-year games on that page:** `Lestu nöfn lífrænna efna og nefndu etera, amín og rúmhverfur`
+      and `Finndu σ- og π-tengi og svigrúmablöndun í stærri sameindum`. Opened from there their menus say
+      `Námsefni EFNA3LÍ05: nafnareglurnar, og svo æfingarnar fjórar undir Framhald í EFNA3LÍ05.` and
+      `Námsefni EFNA3LÍ05: 3. Svigrúmablöndun og skautun, og svo σ- og π-tengi í stærri sameindum.`
+- [ ] **The menu:** `Lífræn efni hvarfast þegar rafeindapar færist frá einu atómi til annars. Fylgdu parinu.`,
+      `Tvö efni mætast. Finndu parið sem fer í nýja tengið.`,
+      `Hver gefur rafeindapar og hver tekur við því? Stök pör, π-tengi, plús og δ+.`,
+      `Teiknaðu hvert rafeindirnar fara og sjáðu hvað örvarnar gera við sameindirnar.`,
+      `Einn hópur fer og annar kemur: alkóhól, amín, esterar og amíð.` and
+      `Eitt skref eða tvö? Pláss og stöðugleiki katjónar ráða leiðinni.`
+- [ ] **What is found in the opening:** `Alltaf gefur annar rafeindapar og hinn tekur við því. Sá sem gefur er kjarnsækinn og á stakt par eða π-tengi. Sá sem tekur við er rafsækinn og er plúshlaðinn eða δ+.`
+- [ ] **Part 1:** `Efnið sem gefur parið er kjarnsækið: það sækir í plúshleðslu, eins og kjarnar bera. Efnið sem tekur við parinu er rafsækið: það sækir í rafeindir.`
+      and `Gefur merkti staðurinn par eða tekur við því?`
+- [ ] **Part 2:** `Sveigð ör sýnir hvert eitt rafeindapar fer. Hún byrjar þar sem parið er, á stöku pari eða í tengi, og endar við atómið sem fær það.`
+      and `Kolefni rúmar fjögur tengi og vetni eitt. Þegar þau fá nýtt tengi þarf gamalt að rofna um leið, nema atómið sé plúshlaðið.`
+- [ ] **Part 3:** `Kjarnsækið efni gefur par í nýtt tengi við δ+ kolefni. Hópurinn sem var þar fyrir fer með sitt par. Hann er kallaður farhópur.`,
+      `Hvaða tengi rofnar og hvaða atóm kemur í staðinn?` and
+      `Tengi á milli tveggja kolefna er óskautað og rofnar ekki hér. Kolefniskeðjan helst heil.`
+- [ ] **Part 4:** `Pláss ræður SN2 og stöðug katjón ræður SN1. Á 2° kolefni geta báðar leiðir komið til greina.`,
+      `Leiðirnar tvær ganga hvor í sína áttina.` and
+      `Talan segir hve margar agnir taka þátt í hæga skrefinu.`
+- [ ] **The menu's headings and last cards:** `Rafeindir á ferð` and `Hvörfin`,
+      `Nýr hópur á hringinn. Hópurinn sem er fyrir ræður hvar hann lendir.`,
+      `Tvítengi opnast og sameind bætist við. Finndu regluna um hvert vetnið fer.`,
+      `Alkóhól, aldehýð, ketón og sýrur. Hve langt gengur hvert hvarf?`,
+      `Ein stök rafeind kemur af stað keðju. Þannig verða pólýetýlen, PVC og Teflon til.` and
+      `Átta hvörf úr öllum hlutunum. Greindu tegundina og finndu svo myndefnið.`
+- [ ] **Part 5:** `Hringurinn gefur rafsæknu efni par af π-rafeindum sínum. Vetni fer svo af sama kolefni og hringurinn verður aftur heill.`
+      and `Hópurinn sem er fyrir ræður staðnum. Ef fyrsta atómið í honum hefur tvítengi við súrefni fer sá næsti í meta. Annars fer hann í ortó og para.`
+- [ ] **Part 6:** `Vetnið fer á það kolefni í tvítenginu sem hefur fleiri vetni fyrir. Þá lendir plúsinn á hinu, sem hefur fleiri kolefni í kringum sig, og katjónin verður stöðugri. Þetta er regla Markovnikovs.`
+- [ ] **Part 7:** `Tengjum kolefnisins við súrefni fjölgar um eitt í hverju skrefi og tengjum við vetni fækkar um eitt. Það er oxun. Á leiðinni til baka gerist hið gagnstæða og það er afoxun.`
+      and `Oxarinn tekur vetni af kolefninu með OH-hópnum. Í 3° alkóhóli er ekkert vetni á því kolefni, svo ekkert gerist.`
+- [ ] **Part 8:** `Stakeind sem mætir venjulegri sameind skilur alltaf eftir nýja stakeind.`,
+      `Í hvert sinn opnast eitt π-tengi. Önnur rafeindin fer í nýja tengið og hin verður eftir á endanum, svo keðjan getur lengst áfram.`
+      and `Stakeind er stöðugri eftir því sem fleiri kolefni eru við hliðina á þeirri stöku.`
+- [ ] **Hvað myndast?:** the reply to each wrong kind (`KIND_HINT` in `data/blandad.ts`), such as
+      `Í kjarnsæknu skiptihvarfi fer farhópur af kolefni og annað efni gefur því stakt par í staðinn. Er farhópur í þessum efnum?`
+
+**Hand checks**
+
+- [ ] On a phone: is it clear in part 2 that you press the pair first and then the atom?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

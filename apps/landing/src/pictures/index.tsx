@@ -4,6 +4,7 @@ import { Sheet, type Ground } from './bench';
 import * as year1 from './year1';
 import * as year2 from './year2';
 import * as year3 from './year3';
+import * as organic from './year3organic';
 
 export type { Ground } from './bench';
 
@@ -45,6 +46,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   'lotubundnir-eiginleikar': { Drawing: year3.AtomSizes, flat: true },
   galvaniker: { Drawing: year3.Cell },
   rafgreining: { Drawing: year3.Plating },
+  'lifraen-efnahvorf': { Drawing: organic.Substitution, flat: true },
 };
 
 export const pictured = Object.keys(PICTURES);
