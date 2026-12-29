@@ -9,14 +9,14 @@ interface LevelSelectorProps {
 }
 
 export const LEVELS: { value: Level; label: string; description: string }[] = [
-  { value: 'A1', label: 'A1', description: 'Byrjandi' },
-  { value: 'A2', label: 'A2', description: 'Grunnþekking' },
+  { value: 'A1', label: 'A1', description: 'Byrjendastig' },
+  { value: 'A2', label: 'A2', description: 'Grunnstig' },
   { value: 'B1', label: 'B1', description: 'Miðstig' },
 ];
 
 export function LevelSelector({ selected, onChange, color, labelledBy }: LevelSelectorProps) {
   return (
-    // On a phone the three share the row: narrower padding, so "Grunnþekking" fits in a wide
+    // On a phone the three share the row: narrower padding, so "Byrjendastig" fits in a wide
     // fallback font (DejaVu Sans) as well as in DM Sans, and min-w-0 so none can push the page
     // sideways.
     <div role="group" aria-labelledby={labelledBy} className="flex gap-3 phone:gap-2">

@@ -70,11 +70,11 @@ export const categories: Category[] = [
       },
       {
         name: 'Fæða',
-        options: ['plöntur (grasæta)', 'kjöt (kjötæta)', 'bæði (alæta)'],
+        options: ['plöntur (grasæta)', 'kjöt (kjötæta)', 'plöntur og kjöt (alæta)'],
         startsAt: {
           'plöntur (grasæta)': 'A2',
           'kjöt (kjötæta)': 'A2',
-          'bæði (alæta)': 'A2',
+          'plöntur og kjöt (alæta)': 'A2',
         },
       },
     ],
@@ -92,7 +92,7 @@ export const categories: Category[] = [
       {
         level: 'A2',
         frames: [
-          'Þetta er ___ sem býr ___.',
+          'Þetta er ___ sem lifir ___.',
           'Það hefur ___ og ___.',
           'Það étur ___.',
           'Það er ___ viðkomu.',
@@ -105,7 +105,7 @@ export const categories: Category[] = [
           'Ég held að þetta sé ___ vegna þess að ___.',
           'Þetta dýr er ___ og ___.',
           'Það er líkt ___ en ólíkt ___.',
-          'Það er ___ að snerta vegna þess að ___.',
+          'Það er ___ viðkomu vegna þess að ___.',
           'Það sést oftast ___ vegna þess að ___.',
         ],
       },
@@ -117,17 +117,17 @@ export const categories: Category[] = [
       },
       {
         level: 'A2',
-        text: 'Þetta er dýr sem býr í vatni. Það hefur hreistur og syndir. Það étur plöntur.',
+        text: 'Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.',
       },
       {
         level: 'B1',
-        text: 'Ég held að þetta sé höfrungur vegna þess að hann syndir og býr í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.',
+        text: 'Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.',
       },
     ],
     teacherNotes: [
       {
         level: 'A1',
-        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Rammarnir segja „það“ vegna þess að þar er talað um dýr. Þegar nemandinn nefnir dýrið fer fornafnið eftir kyni orðsins: hundur → hann, kisa → hún, lamb → það.',
       },
       {
         level: 'A2',
@@ -315,18 +315,18 @@ export const categories: Category[] = [
         answers: [
           {
             level: 'A1',
-            options: ['heima', 'úti', 'á bæ'],
+            options: ['heima', 'úti', 'á sveitabæ'],
           },
           {
             level: 'A2',
-            options: ['heima', 'úti', 'á bæ', 'í dýragarðinum', 'í náttúrunni', 'í sjónum'],
+            options: ['heima', 'úti', 'á sveitabæ', 'í dýragarðinum', 'í náttúrunni', 'í sjónum'],
           },
           {
             level: 'B1',
             options: [
               'heima',
               'úti',
-              'á bæ',
+              'á sveitabæ',
               'í dýragarðinum',
               'í náttúrunni',
               'í sjónum',
@@ -445,7 +445,7 @@ export const categories: Category[] = [
     id: 'matur',
     name: 'Matur og drykkur',
     icon: '🍽️',
-    description: 'Orðaforði um mat og drykk: tegundir, bragð og undirbúning',
+    description: 'Orðaforði um mat og drykk: tegundir, bragð og matreiðslu',
     color: '#BF3B1A',
     subCategories: [
       {
@@ -486,7 +486,7 @@ export const categories: Category[] = [
         },
       },
       {
-        name: 'Undirbúningur',
+        name: 'Matreiðsla',
         options: ['hrátt', 'soðið', 'steikt', 'bakað', 'heitt', 'kalt', 'frosið'],
         startsAt: {
           hrátt: 'A2',
@@ -537,7 +537,7 @@ export const categories: Category[] = [
           'Þetta er ___ sem bragðast ___.',
           'Það er oft borðað/drukkið ___.',
           'Mér finnst ___.',
-          'Það er ___ að snerta vegna þess að ___.',
+          'Það er ___ viðkomu vegna þess að ___.',
           'Það er gert úr ___ sem er ___.',
           '___ nota það oftast ___.',
         ],
@@ -560,7 +560,7 @@ export const categories: Category[] = [
     teacherNotes: [
       {
         level: 'A1',
-        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: ávöxtur → hann, mjólk → hún, kjöt → það, hrísgrjón → þau.',
       },
       {
         level: 'A2',
@@ -720,7 +720,7 @@ export const categories: Category[] = [
               'loðið',
               'hált',
               'stinnt',
-              'sveigjanlegt',
+              'seigt',
             ],
           },
         ],
@@ -756,7 +756,7 @@ export const categories: Category[] = [
         ],
       },
       {
-        question: 'Hvaða lögun hefur það?',
+        question: 'Hvernig er það í laginu?',
         icon: '🔷',
         label: 'Lögun',
         answers: [
@@ -1027,7 +1027,7 @@ export const categories: Category[] = [
         },
       },
       {
-        name: 'Hvar fer það',
+        name: 'Hvar fer það?',
         options: ['á landi', 'á sjó/vatni', 'í lofti', 'á snjó'],
         startsAt: {
           'á snjó': 'A2',
@@ -1048,10 +1048,10 @@ export const categories: Category[] = [
         },
       },
       {
-        name: 'Hvenær notað',
-        options: ['á veturna', 'á sumrin', 'allt árið', 'í sérstökum tilfellum'],
+        name: 'Hvenær',
+        options: ['á veturna', 'á sumrin', 'allt árið', 'í sérstökum tilvikum'],
         startsAt: {
-          'í sérstökum tilfellum': 'B1',
+          'í sérstökum tilvikum': 'B1',
         },
       },
       {
@@ -1107,7 +1107,7 @@ export const categories: Category[] = [
     teacherNotes: [
       {
         level: 'A1',
-        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, rúta → hún, skip → það.',
       },
       {
         level: 'A2',
@@ -1126,7 +1126,7 @@ export const categories: Category[] = [
         answers: [
           {
             level: 'A1',
-            options: ['bíll', 'rúta', 'strætó', 'hjól', 'flugvél', 'skip'],
+            options: ['bíll', 'rúta', 'strætó', 'reiðhjól', 'flugvél', 'skip'],
           },
           {
             level: 'A2',
@@ -1134,7 +1134,7 @@ export const categories: Category[] = [
               'bíll',
               'rúta',
               'strætó',
-              'hjól',
+              'reiðhjól',
               'mótorhjól',
               'lest',
               'flugvél',
@@ -1148,7 +1148,7 @@ export const categories: Category[] = [
               'bíll',
               'rúta',
               'strætó',
-              'hjól',
+              'reiðhjól',
               'mótorhjól',
               'lest',
               'flugvél',
@@ -1203,11 +1203,11 @@ export const categories: Category[] = [
           },
           {
             level: 'A2',
-            options: ['hátt', 'lágt', 'ekkert', 'suðar', 'öskrar'],
+            options: ['hátt', 'lágt', 'ekkert', 'suðar', 'drynur'],
           },
           {
             level: 'B1',
-            options: ['hátt', 'lágt', 'ekkert', 'suðar', 'öskrar', 'hvæsir'],
+            options: ['hátt', 'lágt', 'ekkert', 'suðar', 'drynur', 'hvæsir'],
           },
         ],
       },
@@ -1248,21 +1248,21 @@ export const categories: Category[] = [
         answers: [
           {
             level: 'A1',
-            options: ['til að ferðast', 'til að flytja', 'til að leika sér'],
+            options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér'],
           },
           {
             level: 'A2',
-            options: ['til að ferðast', 'til að flytja', 'til að leika sér', 'til að vinna'],
+            options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér', 'til að vinna'],
           },
           {
             level: 'B1',
             options: [
               'til að ferðast',
-              'til að flytja',
+              'til að flytja vörur',
               'til að leika sér',
               'til að vinna',
               'til að keppa',
-              'til að bjarga',
+              'til að bjarga fólki',
             ],
           },
         ],
@@ -1390,7 +1390,7 @@ export const categories: Category[] = [
         subject: {
           kind: 'words',
           words: 'Hvers konar farartæki er þetta?',
-          options: ['bíll', 'rúta', 'strætó', 'hjól', 'flugvél', 'skip'],
+          options: ['bíll', 'rúta', 'strætó', 'reiðhjól', 'flugvél', 'skip'],
         },
         frames: [
           {
@@ -1414,8 +1414,8 @@ export const categories: Category[] = [
               },
             ],
             blank: {
-              words: 'Hvar er hægt að nota/finna þetta?',
-              options: ['á götunni', 'á sjónum', 'í loftinu'],
+              words: 'Hvar fer það?',
+              options: ['á landi', 'á sjó/vatni', 'í lofti'],
               form: 'as-is',
             },
           },
@@ -1461,7 +1461,7 @@ export const categories: Category[] = [
             ],
             blank: {
               words: 'Til hvers er það notað?',
-              options: ['til að ferðast', 'til að flytja', 'til að leika sér'],
+              options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér'],
               form: 'as-is',
             },
           },
@@ -1691,11 +1691,20 @@ export const categories: Category[] = [
         answers: [
           {
             level: 'A1',
-            options: ['vinnur', 'lærir', 'leikur sér'],
+            options: ['vinnur', 'lærir', 'leikur sér', 'kennir', 'eldar', 'syngur'],
           },
           {
             level: 'A2',
-            options: ['vinnur', 'lærir', 'leikur sér', 'eldar', 'syngur', 'læknar', 'kennir'],
+            options: [
+              'vinnur',
+              'lærir',
+              'leikur sér',
+              'kennir',
+              'eldar',
+              'syngur',
+              'læknar fólk',
+              'keppir',
+            ],
           },
           {
             level: 'B1',
@@ -1703,12 +1712,13 @@ export const categories: Category[] = [
               'vinnur',
               'lærir',
               'leikur sér',
+              'kennir',
               'eldar',
               'syngur',
-              'læknar',
-              'kennir',
+              'læknar fólk',
+              'keppir',
               'stjórnar',
-              'skapar',
+              'skapar list',
             ],
           },
         ],
@@ -1816,15 +1826,12 @@ export const categories: Category[] = [
                 'leikari',
                 'íþróttamaður',
                 'söngvari',
-                'stjórnmálamaður',
                 'nemandi',
                 'kennari',
                 'læknir',
-                'hjúkrunarfræðingur',
                 'lögreglumaður',
                 'kokkur',
                 'bílstjóri',
-                'listamaður',
               ],
               form: 'as-is',
             },
@@ -1853,7 +1860,7 @@ export const categories: Category[] = [
             ],
             blank: {
               words: 'Hvað gerir hún/hann?',
-              options: ['vinnur', 'lærir', 'leikur sér'],
+              options: ['vinnur', 'lærir', 'leikur sér', 'kennir', 'eldar', 'syngur'],
               form: 'as-is',
             },
           },
@@ -1897,7 +1904,7 @@ export const categories: Category[] = [
         options: [
           'í bænum/borginni',
           'í úthverfi',
-          'á landi/sveitinni',
+          'úti á landi/í sveitinni',
           'við sjóinn',
           'í fjöllunum',
         ],
@@ -1911,7 +1918,7 @@ export const categories: Category[] = [
         options: ['lítill/lítil/lítið', 'meðalstór/meðalstórt', 'stór/stórt'],
       },
       {
-        name: 'Hvað gerir maður þar',
+        name: 'Hvað gerir maður þar?',
         options: ['borðar', 'verslar', 'syndir', 'lærir', 'vinnur', 'sefur', 'leikur sér'],
       },
     ],
@@ -1925,17 +1932,17 @@ export const categories: Category[] = [
         frames: [
           'Þetta er ___ sem er ___.',
           'Maður fer þangað ___.',
-          'Það er gert ___.',
+          'Það er byggt ___.',
           'Maður finnur það ___.',
         ],
       },
       {
         level: 'B1',
         frames: [
-          'Þetta er ___ sem er staðsett ___.',
+          'Þetta er ___ sem er ___.',
           'Fólk fer þangað ___ og ___.',
           'Mér finnst þetta ___ vegna þess að ___.',
-          'Það er gert ___ sem er ___.',
+          'Það er byggt ___ sem er ___.',
           '___ fara þangað oftast ___.',
         ],
       },
@@ -1951,13 +1958,13 @@ export const categories: Category[] = [
       },
       {
         level: 'B1',
-        text: 'Þetta er safn sem er staðsett í borginni. Fólk fer þangað til að læra og skoða list.',
+        text: 'Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.',
       },
     ],
     teacherNotes: [
       {
         level: 'A1',
-        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: skóli → hann, búð → hún, hús → það.',
       },
       {
         level: 'A2',
@@ -2077,7 +2084,7 @@ export const categories: Category[] = [
         ],
       },
       {
-        question: 'Úr hverju er það gert?',
+        question: 'Úr hverju er það byggt?',
         icon: '🧱',
         label: 'Efniviður',
         answers: [
@@ -2149,7 +2156,7 @@ export const categories: Category[] = [
         ],
       },
       {
-        question: 'Hver notar þetta?',
+        question: 'Hverjir fara þangað?',
         icon: '👤',
         context: {
           kind: 'hver',
@@ -2421,7 +2428,7 @@ export const categories: Category[] = [
         frames: [
           'Þetta er ___ sem er ___. Maður notar það ___.',
           'Það er ___ og hentar vel ___.',
-          'Það er ___ að snerta vegna þess að ___.',
+          'Það er ___ viðkomu vegna þess að ___.',
           'Það er gert ___ sem er ___.',
           '___ nota það oftast ___.',
         ],
@@ -2444,7 +2451,7 @@ export const categories: Category[] = [
     teacherNotes: [
       {
         level: 'A1',
-        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+        text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: jakki → hann, úlpa → hún, pils → það. Orð í fleirtölu: sokkar → þeir, buxur → þær.',
       },
       {
         level: 'A2',
@@ -2457,7 +2464,7 @@ export const categories: Category[] = [
     ],
     guidingQuestions: [
       {
-        question: 'Hvers konar klæðnaður er þetta?',
+        question: 'Hvaða flík er þetta?',
         icon: '📚',
         label: 'Flokkar',
         answers: [
@@ -2586,7 +2593,7 @@ export const categories: Category[] = [
               'loðið',
               'hált',
               'stinnt',
-              'sveigjanlegt',
+              'teygjanlegt',
             ],
           },
         ],
@@ -2757,7 +2764,7 @@ export const categories: Category[] = [
               'á sumrin',
               'um helgar',
               'á virkum dögum',
-              'í sérstökum tilvikum',
+              'við sérstök tilefni',
               'á hátíðum',
               'daglega',
               'sjaldan',
@@ -2773,7 +2780,7 @@ export const categories: Category[] = [
         confirmed: false,
         subject: {
           kind: 'words',
-          words: 'Hvers konar klæðnaður er þetta?',
+          words: 'Hvaða flík er þetta?',
           options: [
             'bolur',
             'peysa',
@@ -2882,9 +2889,9 @@ export const categories: Category[] = [
       },
       {
         name: 'Fólk',
-        options: ['kennari', 'nemandi', 'túlkur', 'skólastjóri', 'námsráðgjafi', 'bekkjarfélagi'],
+        options: ['kennari', 'nemandi', 'túlkur', 'skólameistari', 'námsráðgjafi', 'bekkjarfélagi'],
         startsAt: {
-          skólastjóri: 'A2',
+          skólameistari: 'A2',
           námsráðgjafi: 'A2',
           bekkjarfélagi: 'A2',
         },
@@ -2972,7 +2979,7 @@ export const categories: Category[] = [
       },
       {
         level: 'B1',
-        text: 'Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi: að segja frá, útskýra, rökstyðja og ræða. Námsorðin koma úr LÍNO-2 og eru notuð í öllum fögum.',
+        text: 'Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi: að segja frá, útskýra, rökstyðja og ræða. Námsorðin eru úr orðalistanum LÍNO-2 og eru notuð í öllum fögum.',
       },
     ],
     guidingQuestions: [
@@ -3154,8 +3161,8 @@ export const categories: Category[] = [
               'svörum',
               'spyrjum',
               'vinnum saman',
-              'ræðum',
-              'kynnum',
+              'ræðum saman',
+              'kynnum verkefni',
             ],
           },
         ],
@@ -3179,7 +3186,7 @@ export const categories: Category[] = [
               'nemandi',
               'vinur',
               'túlkur',
-              'skólastjóri',
+              'skólameistari',
               'námsráðgjafi',
               'bekkjarfélagi',
             ],
@@ -3191,7 +3198,7 @@ export const categories: Category[] = [
               'nemandi',
               'vinur',
               'túlkur',
-              'skólastjóri',
+              'skólameistari',
               'námsráðgjafi',
               'bekkjarfélagi',
               'umsjónarkennari',

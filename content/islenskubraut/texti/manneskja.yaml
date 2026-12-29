@@ -5,14 +5,14 @@ confirmed: false
 A1:
   genre: Lýsing
   stages:
-    - name: Hver er það?
+    - name: Hver er þetta?
       text: Þetta er kennari. Hún er ung og há.
     - name: Hvað gerir hún?
-      text: Hún vinnur í skólanum á daginn. Á kvöldin lærir hún heima.
+      text: Hún vinnur í skólanum á daginn. Á kvöldin er hún heima.
 A2:
   genre: Lýsing
   stages:
-    - name: Hver er það?
+    - name: Hver er þetta?
       text: Þetta er læknir. Hann er fullorðinn og með gleraugu.
     - name: Hvað gerir hann?
       text: Hann vinnur á sjúkrahúsi og læknar fólk.

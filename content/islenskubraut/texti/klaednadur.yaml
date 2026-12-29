@@ -4,7 +4,7 @@ confirmed: false
 A1:
   genre: Lýsing
   stages:
-    - name: Hvað er það?
+    - name: Hvað er þetta?
       text: Þetta er jakki. Hann er svartur og úr leðri.
     - name: Áferð
       text: Hann er mjúkur og hlýr.
@@ -13,7 +13,7 @@ A1:
 A2:
   genre: Lýsing
   stages:
-    - name: Hvað er það?
+    - name: Hvað er þetta?
       text: Þetta er úlpa sem er blá og stór.
     - name: Áferð
       text: Hún er létt og mjúk viðkomu.

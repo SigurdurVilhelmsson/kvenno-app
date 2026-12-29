@@ -586,9 +586,14 @@ search word Claude drafted; the workflow is `content/islenskubraut/myndir/README
 - [x] **Pictures on the word lists** (ruled and built 2026-12-24, C57): the A1 list prints each
       word's approved picture before the word, once at least half of the category's A1 words
       have one, and a long list then takes two pages. Picture cards to cut out came with it.
-- [ ] **The credit's Icelandic**, drafted by Claude from ARASAAC's English wording: `Myndtáknin
-eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC (https://arasaac.org),
-sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` Also the review sheet's few lines.
+- [x] **The credit's Icelandic.** Ruled 2026-12-29 (site text review, question 97; C104):
+      `Myndtáknin eru eign héraðsstjórnar Aragóníu. Sergio Palao gerði þau fyrir ARASAAC
+(https://arasaac.org), sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.` The review
+      sheet's few lines are still Claude's.
+- [ ] **Six new pictures wait for approval (2026-12-29, C104):** `á landi` (2302), `á sjó/vatni`
+      (2925), `í lofti` (38270), `kennir` (26809), `eldar` (2342) and `syngur` (6960), 159 of 165
+      approved. `listamaður`, `stjórnmálamaður` and `hjúkrunarfræðingur` left the A1 chips with
+      their pictures the same day.
 
 ### C11. Links out from the card pages, "Fleiri úrræði" (2026-10-16)
 
@@ -11167,6 +11172,82 @@ and 106 to 114.
       Íslenskubraut pages and the sign-in guard included.
 - [ ] **The pictograms' credit (question 97) goes in with the Íslenskubraut card rows**, since
       the printed sheets carry it and are rendered again there.
+
+### C104. The site text review's Íslenskubraut rows, applied (2026-12-29)
+
+Siggi answered rows I1 to I16 and the Íslenskubraut questions in the review document's tab "Left
+to decide" (C101, C103), and said yes to all seven rows of the tab "Card proposals" the same
+evening. This is that part: the cards, their sheets, the guessing games, the recordings, the
+glosses and the pictures. He overruled Claude's advice to leave the card rows to the teachers'
+read, so the teachers now read the new text.
+
+- **Dýr:** `plöntur og kjöt (alæta)` for `bæði (alæta)`; `á sveitabæ` for `á bæ`; the A2 frame
+  is `Þetta er ___ sem lifir ___.` (question 77: an animal `lifir` somewhere); the A2 example
+  ends `Það hefur hreistur og sporð.`, since its frame takes two nouns.
+- **Farartæki:** `reiðhjól` for `hjól` (questions 79 and 88); `til að flytja vörur` and
+  `til að bjarga fólki`; `í sérstökum tilvikum`; the vocabulary groups are `Hvar fer það?` and
+  `Hvenær`; the sentence builder's frame `Það fer ___.` takes its words from `Hvar fer það?`
+  (`á landi`, `á sjó/vatni`, `í lofti`), not from the question `Hvar er hægt að nota/finna þetta?`.
+- **Klæðnaður:** the question is `Hvaða flík er þetta?`; `teygjanlegt` for `sveigjanlegt`;
+  `við sérstök tilefni`.
+- **Matur:** `Matreiðsla` for `Undirbúningur`; `seigt` for `sveigjanlegt`; the question is
+  `Hvernig er það í laginu?`.
+- **Staðir:** `úti á landi/í sveitinni`; `Úr hverju er það byggt?` and `Hverjir fara þangað?`;
+  the B1 frame is `Þetta er ___ sem er ___.`, without `staðsett`.
+- **Manneskja:** `læknar fólk` and `skapar list`.
+- **Skólinn:** `skólameistari` for `skólastjóri` (question 85: "In Kvennaskólinn it is
+  skólameistari"); `ræðum saman` and `kynnum verkefni`.
+- **Three cards (Dýr, Klæðnaður, Matur):** the frame is `Það er ___ viðkomu vegna þess að ___.`
+- **Card proposals, all seven as written:** Manneskja's guessing game holds a job only where
+  the card has a word for what the person does: nemandi, kennari, kokkur and söngvari at A1,
+  læknir and íþróttamaður from A2, leikari at B1, and lögreglumaður is out. For that `kennir`,
+  `eldar` and `syngur` moved from A2 to A1 and `keppir` is new at A2. Skólinn has no guessing
+  game any more, so the build renders 18 game sheets. Five cards (Dýr, Matur, Farartæki, Staðir,
+  Klæðnaður) have an A1 teacher note of their own, each ending on that card's words
+  (`hundur → hann, kisa → hún, lamb → það`).
+- **Question 83, "remove from A1":** the sentence builder's subject list holds only the words
+  the card prints at that level, so Manneskja's A1 builder no longer offers `listamaður`,
+  `stjórnmálamaður` or `hjúkrunarfræðingur` (`loadBuilder` in `scripts/islenskubraut/load.mjs`,
+  which reads a vocabulary group's `startsAt`).
+- **Words on the pages:** `Sækja spjaldið (PDF)`, `Byrjendastig` and `Grunnstig`, `Veldu stig`,
+  and `Meira efni á netinu` over the links out (question 94; it said `Fleiri úrræði`).
+- **The pictograms' credit (question 97):** `Myndtáknin eru eign héraðsstjórnar Aragóníu. Sergio
+Palao gerði þau fyrir ARASAAC (https://arasaac.org), sem dreifir þeim með Creative
+Commons-leyfinu BY-NC-SA.`, on the pages, the front page and the printed sheets.
+- **The can-do sheet's instruction** speaks of the student, as its first sentence speaks to
+  the teacher: `Nemandinn les hverja setningu og merkir við það sem passar núna.`
+- **What came with it:** 22 new recordings in the same voice, glosses for every new or changed
+  word in Polish and for the A1 ones in the six other languages, and six new pictures.
+
+**Claude's readings in it, for Siggi to overrule:**
+
+- [ ] **`drynur` stands on Farartæki where he approved `drunar`.** BÍN does not know `drunar`
+      as a verb form; the verb is `drynja` (`vélin drynur`). Say if another word is meant.
+- [ ] **`suðar` stays beside it.** The row in the document said `öskrar` and `suðar` both
+      become one word, but the review rows behind it change only `öskrar`, and a quiet vehicle
+      `suðar`.
+- [ ] **Six new pictures wait for his approval** (C10): `á landi` (2302), `á sjó/vatni` (2925),
+      `í lofti` (38270), `kennir` (26809), `eldar` (2342) and `syngur` (6960). The pages show
+      them while the drafts are live; the printed A1 card and word list leave them out until
+      they are approved.
+- [ ] **Three pictures kept their approval under a longer word,** since each is the same picture
+      of the same thing: `á sveitabæ` (3337), `reiðhjól` (6935) and `til að flytja vörur`
+      (10351).
+- [ ] **Manneskja's picture on the front page and its words on the home grid changed.** The
+      artist's picture went with question 83, so the front page shows the teacher at a
+      blackboard (2456), and the home grid's card reads læknir, kokkur, söngvari.
+- [ ] **`kennir`, `eldar` and `syngur` at A1 is a level change**, which the Icelandic teacher
+      still has to read with the rest of A1.
+- [ ] **`lifir` also in Dýr's B1 example** (`hann syndir og lifir í sjónum`), to match the frame.
+- [ ] **Staðir's frames follow the new question:** `Það er byggt ___.` and
+      `Það er byggt ___ sem er ___.` Its B1 example reads `Þetta er safn sem er í borginni.`
+- [ ] **Matur's description on the home grid** says `matreiðslu`, with the group's new name.
+- [ ] **Staðir's group `Hvað gerir maður þar?` now has the same words as its context question.**
+      The printed-card test finds the context box at the last place the words stand.
+- [ ] **`orðalistanum` is accepted by Claude in `ekki-i-bin.yaml`,** in Skólinn's B1 note
+      (`úr orðalistanum LÍNO-2`): BÍN does not list the compound.
+- [ ] **The new recordings and glosses are machine-made drafts** like the rest: the recordings
+      join the listening page's list, and no speaker has read the glosses (C15, C18).
 
 ## D. Work that needs no ruling
 

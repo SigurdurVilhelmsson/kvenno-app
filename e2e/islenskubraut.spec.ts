@@ -27,7 +27,7 @@ test.describe('Islenskubraut — Category grid', () => {
     await page.getByRole('link', { name: /Matur og drykkur/ }).click();
     await page.waitForURL('**/islenskubraut/spjald/matur?stig=A2');
     await expect(
-      page.getByRole('group', { name: 'Veldu erfiðleikastig' }).getByRole('button', { name: /^A2/ })
+      page.getByRole('group', { name: 'Veldu stig' }).getByRole('button', { name: /^A2/ })
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -99,7 +99,7 @@ test.describe('Islenskubraut — Teaching card page navigation', () => {
     await page.waitForLoadState('networkidle');
 
     // Level selector heading
-    await expect(page.locator('text=Veldu erfiðleikastig').first()).toBeVisible();
+    await expect(page.locator('text=Veldu stig').first()).toBeVisible();
 
     // Category name should be displayed
     await expect(page.locator('text=Dýr').first()).toBeVisible();
@@ -164,7 +164,7 @@ test.describe('Islenskubraut — card download', () => {
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('link', { name: 'Hlaða niður PDF' }).click(),
+      page.getByRole('link', { name: 'Sækja spjaldið (PDF)' }).click(),
     ]);
     expect(download.suggestedFilename()).toBe('spjald-klaednadur-B1.pdf');
 

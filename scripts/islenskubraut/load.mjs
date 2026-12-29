@@ -175,7 +175,7 @@ export const BLANK_FORMS = ['as-is', 'agree', 'ÞF'];
  * subject. Drafted by Claude in Oct 2026 for a teacher to confirm; a teaching call, per frame.
  *
  * A word list is named by a question on the card (its answers at the same level) or by a
- * vocabulary group. Every frame must be one of the card's frames at that level, so editing a
+ * vocabulary group (its words that have started by that level). Every frame must be one of the card's frames at that level, so editing a
  * frame or a question's wording breaks the build here, loudly, rather than the builder quietly.
  */
 function loadBuilder(id, raw, { subCategories, sentenceFrames, guidingQuestions }) {
@@ -189,9 +189,14 @@ function loadBuilder(id, raw, { subCategories, sentenceFrames, guidingQuestions 
     const wordList = (name, at) => {
       checkString(name, at);
       const question = guidingQuestions.find((q) => q.question === name);
+      // A group gives the words that have started by this level, as its page shows them: until
+      // 2026-12-29 it gave every word, so the A1 builder offered words the card starts at A2.
+      const group = subCategories.find((sc) => sc.name === name);
       const options =
         question?.answers.find((a) => a.level === level)?.options ??
-        subCategories.find((sc) => sc.name === name)?.options;
+        group?.options.filter(
+          (o) => LEVELS.indexOf(group.startsAt?.[o] ?? LEVELS[0]) <= LEVELS.indexOf(level)
+        );
       assert(
         options,
         `${at}: "${name}" is neither a question with ${level} answers nor a vocabulary group`

@@ -72,11 +72,11 @@ subCategories:
     options:
       - plöntur (grasæta)
       - kjöt (kjötæta)
-      - bæði (alæta)
+      - plöntur og kjöt (alæta)
     startsAt:
       plöntur (grasæta): A2
       kjöt (kjötæta): A2
-      bæði (alæta): A2
+      plöntur og kjöt (alæta): A2
 sentenceFrames:
   - id: f1
     level: A1
@@ -89,7 +89,7 @@ sentenceFrames:
   - id: f2
     level: A2
     frames:
-      - Þetta er ___ sem býr ___.
+      - Þetta er ___ sem lifir ___.
       - Það hefur ___ og ___.
       - Það étur ___.
       - Það er ___ viðkomu.
@@ -100,14 +100,14 @@ sentenceFrames:
       - Ég held að þetta sé ___ vegna þess að ___.
       - Þetta dýr er ___ og ___.
       - Það er líkt ___ en ólíkt ___.
-      - Það er ___ að snerta vegna þess að ___.
+      - Það er ___ viðkomu vegna þess að ___.
       - Það sést oftast ___ vegna þess að ___.
 examples:
   A1: Þetta er dýr. Það er stórt. Það hefur feld.
-  A2: Þetta er dýr sem býr í vatni. Það hefur hreistur og syndir. Það étur plöntur.
-  B1: Ég held að þetta sé höfrungur vegna þess að hann syndir og býr í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.
+  A2: Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.
+  B1: Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.
 teacherNotes:
-  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það."
+  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Rammarnir segja „það“ vegna þess að þar er talað um dýr. Þegar nemandinn nefnir dýrið fer fornafnið eftir kyni orðsins: hundur → hann, kisa → hún, lamb → það."
   A2: Nemandi tengir saman tvær eða þrjár setningar. Hvetjið nemandann til að nota mismunandi orð úr undirflokkunum.
   B1: Nemandi notar setningaramma sem grunn en bætir við eigin hugmyndum. Hvetjið til samanburðar og rökstuðnings.
 guidingQuestions:
@@ -269,18 +269,18 @@ guidingQuestions:
       A1:
         - heima
         - úti
-        - á bæ
+        - á sveitabæ
       A2:
         - heima
         - úti
-        - á bæ
+        - á sveitabæ
         - í dýragarðinum
         - í náttúrunni
         - í sjónum
       B1:
         - heima
         - úti
-        - á bæ
+        - á sveitabæ
         - í dýragarðinum
         - í náttúrunni
         - í sjónum

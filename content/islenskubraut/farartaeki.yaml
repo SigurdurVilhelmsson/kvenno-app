@@ -21,7 +21,7 @@ subCategories:
       sleði: A2
       hlaupahjól: A2
   - id: s2
-    name: Hvar fer það
+    name: Hvar fer það?
     options:
       - á landi
       - á sjó/vatni
@@ -51,14 +51,14 @@ subCategories:
       hraðskreitt: A2
       hægfara: A2
   - id: s5
-    name: Hvenær notað
+    name: Hvenær
     options:
       - á veturna
       - á sumrin
       - allt árið
-      - í sérstökum tilfellum
+      - í sérstökum tilvikum
     startsAt:
-      í sérstökum tilfellum: B1
+      í sérstökum tilvikum: B1
   - id: s6
     name: Fjöldi farþega
     options:
@@ -94,7 +94,7 @@ examples:
   A2: Þetta er skip sem fer á sjó. Það hefur ekki hjól og er stórt.
   B1: Þetta farartæki er flugvél sem er notuð til að ferðast langar leiðir. Hún getur flutt marga og fer í lofti.
 teacherNotes:
-  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það."
+  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, rúta → hún, skip → það."
   A2: Nemandi tengir saman tvær eða þrjár setningar. Hvetjið nemandann til að nota mismunandi orð úr undirflokkunum.
   B1: Nemandi notar setningaramma sem grunn en bætir við eigin hugmyndum. Hvetjið til samanburðar og rökstuðnings.
 guidingQuestions:
@@ -107,14 +107,14 @@ guidingQuestions:
         - bíll
         - rúta
         - strætó
-        - hjól
+        - reiðhjól
         - flugvél
         - skip
       A2:
         - bíll
         - rúta
         - strætó
-        - hjól
+        - reiðhjól
         - mótorhjól
         - lest
         - flugvél
@@ -124,7 +124,7 @@ guidingQuestions:
         - bíll
         - rúta
         - strætó
-        - hjól
+        - reiðhjól
         - mótorhjól
         - lest
         - flugvél
@@ -178,13 +178,13 @@ guidingQuestions:
         - lágt
         - ekkert
         - suðar
-        - öskrar
+        - drynur
       B1:
         - hátt
         - lágt
         - ekkert
         - suðar
-        - öskrar
+        - drynur
         - hvæsir
   - id: q4
     question: Úr hverju er það gert?
@@ -215,20 +215,20 @@ guidingQuestions:
     answers:
       A1:
         - til að ferðast
-        - til að flytja
+        - til að flytja vörur
         - til að leika sér
       A2:
         - til að ferðast
-        - til að flytja
+        - til að flytja vörur
         - til að leika sér
         - til að vinna
       B1:
         - til að ferðast
-        - til að flytja
+        - til að flytja vörur
         - til að leika sér
         - til að vinna
         - til að keppa
-        - til að bjarga
+        - til að bjarga fólki
   - id: q6
     question: Hver notar þetta?
     icon: 👤
@@ -326,7 +326,7 @@ builder:
       - frame: Það fer ___.
         agree:
           Það: NF
-        words: Hvar er hægt að nota/finna þetta?
+        words: Hvar fer það?
       - frame: Það er ___.
         agree:
           Það: NF

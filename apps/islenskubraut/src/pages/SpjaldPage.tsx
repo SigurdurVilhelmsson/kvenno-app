@@ -152,7 +152,7 @@ export function SpjaldPage() {
           id="erfidleikastig"
           className="font-heading text-sm font-semibold text-warm-500 uppercase tracking-wider mb-3"
         >
-          Veldu erfiðleikastig
+          Veldu stig
         </h2>
         <LevelSelector
           selected={level}

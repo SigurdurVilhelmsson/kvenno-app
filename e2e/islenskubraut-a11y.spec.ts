@@ -109,7 +109,7 @@ for (const id of CATEGORIES) {
 // The links out, drafts included, which is the only way they show until approved (C11).
 test('the card page with its draft links has no WCAG AA violations', async ({ page }) => {
   await page.goto('/islenskubraut/spjald/dyr?drog');
-  await expect(page.getByRole('region', { name: 'Fleiri úrræði' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Meira efni á netinu' })).toBeVisible();
   await expectNoViolations(page, 'tenglar dyr');
 });
 

@@ -37,7 +37,7 @@ words:
   hali: { search: dinosaur tail, id: 34961, approved: true }
   flýgur: { search: fly, id: 6246, approved: true }
   hleypur: { search: run, id: 6465, approved: true }
-  á bæ: { search: farm, id: 3337, approved: true }
+  á sveitabæ: { search: farm, id: 3337, approved: true }
 
   # Hljóð (Dýr, Farartæki)
   hátt: { search: turn up the volume, id: 38216, approved: true }
@@ -100,16 +100,21 @@ words:
   bíll: { search: car, id: 2339, approved: true }
   rúta: { search: bus, id: 2262, approved: true }
   strætó: { search: urban bus, id: 2263, approved: true }
-  hjól: { search: bicycle, id: 6935, approved: true }
+  reiðhjól: { search: bicycle, id: 6935, approved: true }
   flugvél: { search: airplane, id: 6924, approved: true }
   skip: { search: ship, id: 21573, approved: true }
   með hjólum: { search: wheel, id: 6209, approved: true }
   án hjóla: { search: without wheels, none: true }
   til að ferðast: { search: travel, id: 28173, approved: true }
-  til að flytja: { search: transport, id: 10351, approved: true }
+  til að flytja vörur: { search: transport, id: 10351, approved: true }
   á götunni: { search: street, id: 2299, approved: true }
   á sjónum: { search: sea, id: 2925, approved: true }
   í loftinu: { search: sky, id: 38270, approved: true }
+  # Hvar fer það? (the sentence builder's list for „Það fer ___.“ since 2026-12-29). The sea and
+  # the sky are the pictures of `á sjónum` and `í loftinu`; nobody has approved them for these words.
+  á landi: { search: road, id: 2302, approved: false }
+  á sjó/vatni: { search: sea, id: 2925, approved: false }
+  í lofti: { search: sky, id: 38270, approved: false }
 
   # Efni
   úr málmi: { search: metal, id: 6148, approved: true }
@@ -130,21 +135,22 @@ words:
   vinnur: { search: work, id: 6624, approved: true }
   lærir: { search: study, id: 6495, approved: true }
   leikur sér: { search: play, id: 23392, approved: true }
+  # A1 since 2026-12-29 (the guessing game's fix); new pictures, not yet approved.
+  kennir: { search: teach, id: 26809, approved: false }
+  eldar: { search: cook, id: 2342, approved: false }
+  syngur: { search: sing, id: 6960, approved: false }
   í vinnunni: { search: office, id: 36089, approved: true }
   í skólanum: { search: school, id: 32446, approved: true }
   # Starf/hlutverk (the sentence builder's Manneskja list)
   leikari: { search: actor, id: 4554, approved: true }
   íþróttamaður: { search: athlete, id: 3179, skin: mulatto, hair: black, approved: true }
   söngvari: { search: singer, id: 4585, approved: true }
-  stjórnmálamaður: { search: politician, id: 11346, skin: aztec, hair: black, approved: true }
   nemandi: { search: student, id: 5899, skin: aztec, hair: darkBrown, approved: true }
   kennari: { search: teacher, id: 2456, skin: mulatto, hair: darkBrown, approved: true }
   læknir: { search: doctor, id: 8263, skin: black, hair: black, approved: true }
-  hjúkrunarfræðingur: { search: nurse, id: 9196, approved: true }
   lögreglumaður: { search: police officer, id: 11345, approved: true }
   kokkur: { search: cook, id: 3235, skin: mulatto, hair: black, approved: true }
   bílstjóri: { search: driver, id: 3019, skin: aztec, hair: black, approved: true }
-  listamaður: { search: artist, id: 2834, skin: black, hair: black, approved: true }
 
   # Staðir og byggingar
   hús: { search: house, id: 6964, approved: true }

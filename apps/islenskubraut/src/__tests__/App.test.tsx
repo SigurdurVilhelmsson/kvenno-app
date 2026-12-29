@@ -45,7 +45,7 @@ vi.mock('@kvenno/shared/components', async (importOriginal) => ({
 vi.mock('../components/DownloadButton', () => ({
   DownloadButton: ({ categoryId, level }: { categoryId: string; level: string }) => (
     <button data-testid="download-button">
-      Hlaða niður PDF ({categoryId}, {level})
+      Sækja spjaldið (PDF) ({categoryId}, {level})
     </button>
   ),
   GameButton: () => <button>Hvað er þetta? (PDF)</button>,
@@ -227,7 +227,7 @@ describe('SpjaldPage', () => {
     const matches = screen.getAllByText('Dýr');
     expect(matches.length).toBeGreaterThanOrEqual(1);
     // Level selector should be present
-    expect(screen.getByText('Veldu erfiðleikastig')).toBeDefined();
+    expect(screen.getByText('Veldu stig')).toBeDefined();
     // Tabs should be present ("Spurningaspjald" appears in both the tab and the card heading)
     expect(screen.getAllByText('Spurningaspjald').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Orðaforði')).toBeDefined();
@@ -251,7 +251,7 @@ describe('SpjaldPage', () => {
     // "Matur og drykkur" appears in both the page header and the card preview
     const matches = screen.getAllByText('Matur og drykkur');
     expect(matches.length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Veldu erfiðleikastig')).toBeDefined();
+    expect(screen.getByText('Veldu stig')).toBeDefined();
   });
 
   it('renders level selector buttons A1, A2, B1', () => {
@@ -266,8 +266,8 @@ describe('SpjaldPage', () => {
   it('renders level descriptions', () => {
     renderWithRouter(<App />, ['/spjald/dyr']);
 
-    expect(screen.getByText('Byrjandi')).toBeDefined();
-    expect(screen.getByText('Grunnþekking')).toBeDefined();
+    expect(screen.getByText('Byrjendastig')).toBeDefined();
+    expect(screen.getByText('Grunnstig')).toBeDefined();
     expect(screen.getByText('Miðstig')).toBeDefined();
   });
 
@@ -303,9 +303,9 @@ function renderPage(entry: string) {
   );
 }
 
-// A level button's name is its label and its description, e.g. "A1 Byrjandi".
+// A level button's name is its label and its description, e.g. "A1 Byrjendastig".
 const levelButton = (level: string) =>
-  within(screen.getByRole('group', { name: 'Veldu erfiðleikastig' })).getByRole('button', {
+  within(screen.getByRole('group', { name: 'Veldu stig' })).getByRole('button', {
     name: new RegExp(`^${level}`),
   });
 

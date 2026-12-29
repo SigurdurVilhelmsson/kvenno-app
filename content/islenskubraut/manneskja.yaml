@@ -175,24 +175,29 @@ guidingQuestions:
         - vinnur
         - lærir
         - leikur sér
+        - kennir
+        - eldar
+        - syngur
       A2:
         - vinnur
         - lærir
         - leikur sér
+        - kennir
         - eldar
         - syngur
-        - læknar
-        - kennir
+        - læknar fólk
+        - keppir
       B1:
         - vinnur
         - lærir
         - leikur sér
+        - kennir
         - eldar
         - syngur
-        - læknar
-        - kennir
+        - læknar fólk
+        - keppir
         - stjórnar
-        - skapar
+        - skapar list
   - id: q4
     question: Hvar er hún/hann?
     icon: 📍

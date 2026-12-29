@@ -2843,5 +2843,115 @@
     "heard": "galar",
     "score": 0.0,
     "v": "e0e48af5684a"
+  },
+  "plöntur og kjöt (alæta)": {
+    "heard": "plöntur og kjöt alæta",
+    "score": 0.0,
+    "v": "6436a089ded1"
+  },
+  "á sveitabæ": {
+    "heard": "sá sveitabæ",
+    "score": 0.0,
+    "v": "4cdcde6f3c0a"
+  },
+  "Þetta er ___ sem lifir ___.": {
+    "heard": "þetta er sem lifir",
+    "score": 0.0,
+    "v": "e38f91f0928b"
+  },
+  "Það er ___ viðkomu vegna þess að ___.": {
+    "heard": "það er viðkomu vegna þess að",
+    "score": 0.0,
+    "v": "a4f566e85129"
+  },
+  "Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.": {
+    "heard": "þetta er dýr sem lifir í vatni það hefur hreistur og sporð það etur plöntur",
+    "score": 0.013,
+    "v": "3e8ac3e2a10c"
+  },
+  "Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.": {
+    "heard": "ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum þetta dýr er grátt og snjallt það er líkt hval en ólíkt fiski",
+    "score": 0.0,
+    "v": "163f5486bdb7"
+  },
+  "seigt": {
+    "heard": "seigt",
+    "score": 0.0,
+    "v": "94b229e8c52a"
+  },
+  "reiðhjól": {
+    "heard": "reið hjól",
+    "score": 0.125,
+    "v": "f7fda6ed198e"
+  },
+  "drynur": {
+    "heard": "mig drynur",
+    "score": 0.0,
+    "v": "6ec1900b1c8f"
+  },
+  "til að flytja vörur": {
+    "heard": "til að flytja vörur",
+    "score": 0.0,
+    "v": "46be8f671011"
+  },
+  "til að bjarga fólki": {
+    "heard": "til að bjarga fólki",
+    "score": 0.0,
+    "v": "6d14c84b3510"
+  },
+  "læknar fólk": {
+    "heard": "læknar fólk",
+    "score": 0.0,
+    "v": "3428bfa86b26"
+  },
+  "keppir": {
+    "heard": "ðkeppir",
+    "score": 0.0,
+    "v": "dc1532bbf984"
+  },
+  "skapar list": {
+    "heard": "skapar list",
+    "score": 0.0,
+    "v": "21936fe5cdc2"
+  },
+  "úti á landi/í sveitinni": {
+    "heard": "úti á landi eða í sveitinni",
+    "score": 0.0,
+    "v": "d277dd8f9f77"
+  },
+  "Það er byggt ___.": {
+    "heard": "e það er byggt",
+    "score": 0.0,
+    "v": "326e518e4580"
+  },
+  "Það er byggt ___ sem er ___.": {
+    "heard": "það er byggt sem er",
+    "score": 0.0,
+    "v": "50ae1fa2d290"
+  },
+  "Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.": {
+    "heard": "þetta er safn sem er í borginni fólk fer þangað til að læra og skoða list",
+    "score": 0.0,
+    "v": "3c48c33a0668"
+  },
+  "teygjanlegt": {
+    "heard": "þegjanlegt",
+    "score": 0.182,
+    "v": "1a86f02f5d94"
+  },
+  "skólameistari": {
+    "heard": "skólameistari",
+    "score": 0.0,
+    "v": "7f6e4542a718"
+  },
+  "ræðum saman": {
+    "heard": "ræðum saman",
+    "score": 0.0,
+    "v": "421042133828"
+  },
+  "kynnum verkefni": {
+    "heard": "við kynnum verkefni",
+    "score": 0.0,
+    "v": "8790411846ad"
   }
 }

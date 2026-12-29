@@ -10,6 +10,9 @@ real. The reasoning is item 3 of
 [`docs/research/islenskubraut-additions/`](../../../docs/research/islenskubraut-additions/README.md).
 
 There is one file per category, named like the category's card (`dyr.yaml`, `matur.yaml`, …).
+A card may go without one: Skólinn has none since 2026-12-29 (Siggi's ruling in the site text
+review, `docs/REVIEW-QUEUE.md` C104), so its page links no game and the build renders none for
+it. A new game for it is a new `skolinn.yaml` here and its name in the tests' `WITH_GAME`.
 
 ## The file
 

@@ -1475,6 +1475,23 @@
         }
       ]
     },
+    "byggt": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "byggður",
+          "guid": "1716b0c205b9dbcc0b7139b7e43f1002",
+          "ofl": "lo",
+          "kyn": ""
+        },
+        {
+          "ord": "byggja",
+          "guid": "55b3c99324523689898c0b03e2c298d3",
+          "ofl": "so",
+          "kyn": ""
+        }
+      ]
+    },
     "byrjar": {
       "found": true,
       "lemmas": [
@@ -1759,6 +1776,9 @@
         }
       ]
     },
+    "drunar": {
+      "found": false
+    },
     "drykk": {
       "found": true,
       "lemmas": [
@@ -1780,6 +1800,18 @@
           "ofl": "no",
           "kyn": "kk",
           "tags": ["NFET"]
+        }
+      ]
+    },
+    "drynur": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "drynja",
+          "guid": "f77ba3c10cdbf01ea806f2b414e27159",
+          "ofl": "so",
+          "kyn": "",
+          "tags": ["GM-FH-NT-2P-ET", "GM-FH-NT-3P-ET", "OP-það-GM-FH-NT-3P-ET"]
         }
       ]
     },
@@ -6111,6 +6143,18 @@
         }
       ]
     },
+    "hverjir": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "hver",
+          "guid": "a66c0f1c0cf3182604ee6f217665692b",
+          "ofl": "fn",
+          "kyn": "",
+          "tags": ["KK-NFFT"]
+        }
+      ]
+    },
     "hverju": {
       "found": true,
       "lemmas": [
@@ -6943,6 +6987,23 @@
         }
       ]
     },
+    "keppir": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "keppa",
+          "guid": "77c066f842fa2898250608bb8a5843c6",
+          "ofl": "so",
+          "kyn": ""
+        },
+        {
+          "ord": "keppur",
+          "guid": "84c81115fd5223d02bf302f3dae6f14c",
+          "ofl": "no",
+          "kyn": "kk"
+        }
+      ]
+    },
     "kirkja": {
       "found": true,
       "lemmas": [
@@ -6952,6 +7013,23 @@
           "ofl": "no",
           "kyn": "kvk",
           "tags": ["NFET"]
+        }
+      ]
+    },
+    "kisa": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "kisa",
+          "guid": "4d7bedad5ff93090ab5e9c52440d70f5",
+          "ofl": "no",
+          "kyn": "kvk"
+        },
+        {
+          "ord": "kisi",
+          "guid": "52a9c688e5ef63b6e025af451b2202ff",
+          "ofl": "no",
+          "kyn": "kk"
         }
       ]
     },
@@ -7401,6 +7479,30 @@
           "ofl": "lo",
           "kyn": "",
           "tags": ["FSB-KVK-NFET", "FSB-HK-NFFT", "FSB-HK-ÞFFT"]
+        }
+      ]
+    },
+    "laginu": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "lag",
+          "guid": "76437d1bed0cfa74bf2adec34e0e7a47",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["ÞGFETgr"]
+        }
+      ]
+    },
+    "lamb": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "lamb",
+          "guid": "85ad567b459db1230ccf66be550d53ee",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["NFET", "ÞFET"]
         }
       ]
     },
@@ -8108,6 +8210,35 @@
             "FVB-HK-ÞFET",
             "FVB-HK-ÞGFET",
             "FVB-HK-EFET"
+          ]
+        }
+      ]
+    },
+    "litlu": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "lítill",
+          "guid": "5d032af5e6222d9b78041a86c2485c33",
+          "ofl": "lo",
+          "kyn": "",
+          "tags": [
+            "FSB-HK-ÞGFET",
+            "FVB-KK-NFFT",
+            "FVB-KK-ÞFFT",
+            "FVB-KK-ÞGFFT",
+            "FVB-KK-EFFT",
+            "FVB-KVK-ÞFET",
+            "FVB-KVK-ÞGFET",
+            "FVB-KVK-EFET",
+            "FVB-KVK-NFFT",
+            "FVB-KVK-ÞFFT",
+            "FVB-KVK-ÞGFFT",
+            "FVB-KVK-EFFT",
+            "FVB-HK-NFFT",
+            "FVB-HK-ÞFFT",
+            "FVB-HK-ÞGFFT",
+            "FVB-HK-EFFT"
           ]
         }
       ]
@@ -8995,6 +9126,30 @@
         }
       ]
     },
+    "matreiðsla": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "matreiðsla",
+          "guid": "d9ed1bc939defa8181521f11578d930a",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["NFET"]
+        }
+      ]
+    },
+    "matreiðslu": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "matreiðsla",
+          "guid": "d9ed1bc939defa8181521f11578d930a",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["ÞFET", "ÞGFET", "EFET"]
+        }
+      ]
+    },
     "matsalnum": {
       "found": true,
       "lemmas": [
@@ -9339,6 +9494,23 @@
           "ofl": "so",
           "kyn": "",
           "tags": ["GM-FH-NT-2P-ET", "GM-FH-NT-3P-ET"]
+        }
+      ]
+    },
+    "mjólk": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "mjólk",
+          "guid": "e66f02554f39ad4398191c332e4961b4",
+          "ofl": "no",
+          "kyn": "kvk"
+        },
+        {
+          "ord": "mjólkur",
+          "guid": "ed5695e415e863709677021a60f3ba87",
+          "ofl": "lo",
+          "kyn": ""
         }
       ]
     },
@@ -9753,6 +9925,18 @@
         }
       ]
     },
+    "nemandinn": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "nemandi",
+          "guid": "14d1d9bbea3916a902198e0634edb75d",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFETgr"]
+        }
+      ]
+    },
     "nemendur": {
       "found": true,
       "lemmas": [
@@ -10090,6 +10274,9 @@
           "tags": ["NFET"]
         }
       ]
+    },
+    "orðalistanum": {
+      "found": false
     },
     "orðsins": {
       "found": true,
@@ -11117,6 +11304,18 @@
         }
       ]
     },
+    "seigt": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "seigur",
+          "guid": "3ddbf5b7bcc9d0dcd00a9f21457c713e",
+          "ofl": "lo",
+          "kyn": "",
+          "tags": ["FSB-HK-NFET", "FSB-HK-ÞFET"]
+        }
+      ]
+    },
     "sem": {
       "found": true,
       "lemmas": [
@@ -11810,6 +12009,18 @@
           "guid": "a56b183176b9c77667623ec39ec6f805",
           "ofl": "no",
           "kyn": "kk"
+        }
+      ]
+    },
+    "skólameistari": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "skólameistari",
+          "guid": "f7005ffff3544f1c9d3561dc41a33b3f",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["NFET"]
         }
       ]
     },
@@ -13311,6 +13522,18 @@
         }
       ]
     },
+    "sveitabæ": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "sveitabær",
+          "guid": "5c0429612751b65b42a1607431c8627d",
+          "ofl": "no",
+          "kyn": "kk",
+          "tags": ["ÞFET", "ÞGFET"]
+        }
+      ]
+    },
     "sveitinni": {
       "found": true,
       "lemmas": [
@@ -13367,6 +13590,18 @@
           "ofl": "ao",
           "kyn": "",
           "tags": []
+        }
+      ]
+    },
+    "svæði": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "svæði",
+          "guid": "9c25a2ed7f7ee133ec60f9e5a4cb81c7",
+          "ofl": "no",
+          "kyn": "hk",
+          "tags": ["NFET", "ÞFET", "ÞGFET", "NFFT", "ÞFFT"]
         }
       ]
     },
@@ -13654,6 +13889,23 @@
         }
       ]
     },
+    "talað": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "tala",
+          "guid": "6bbb6b060fb25a348045bd07ea5c973b",
+          "ofl": "so",
+          "kyn": ""
+        },
+        {
+          "ord": "talaður",
+          "guid": "050681a347c7be5b7153ad8cd5e0f727",
+          "ofl": "lo",
+          "kyn": ""
+        }
+      ]
+    },
     "taska": {
       "found": true,
       "lemmas": [
@@ -13745,6 +13997,18 @@
           "guid": "1b6032c9207869565fec58aad9488f13",
           "ofl": "no",
           "kyn": "kk"
+        }
+      ]
+    },
+    "teygjanlegt": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "teygjanlegur",
+          "guid": "32b793fc2f0a25b793ecd7a70df457f1",
+          "ofl": "lo",
+          "kyn": "",
+          "tags": ["FSB-HK-NFET", "FSB-HK-ÞFET"]
         }
       ]
     },
@@ -15023,6 +15287,18 @@
           "guid": "d11f620ce5d054cf6b09f4c0bd16ef0b",
           "ofl": "no",
           "kyn": "kk"
+        }
+      ]
+    },
+    "vörur": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "vara",
+          "guid": "5195e7704dbb7bf13458a27420fcda35",
+          "ofl": "no",
+          "kyn": "kvk",
+          "tags": ["NFFT", "ÞFFT"]
         }
       ]
     },

@@ -273,7 +273,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvar fer það',
+        where: 'Hvar fer það?',
       },
     ],
     heard: 'á landi',
@@ -308,7 +308,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvar fer það',
+        where: 'Hvar fer það?',
       },
     ],
     heard: 'í lofti',
@@ -618,7 +618,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -877,9 +877,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'bæði (alæta)',
-    file: '6bdae9e7297c2751.mp3',
-    v: '9da973fc5090',
+    text: 'plöntur og kjöt (alæta)',
+    file: '0843b384a83240c9.mp3',
+    v: '6436a089ded1',
     approved: false,
     places: [
       {
@@ -888,8 +888,8 @@ export const hlustun: HlustunClip[] = [
         where: 'Fæða',
       },
     ],
-    say: 'bæði, alæta',
-    heard: 'bæði alæta',
+    say: 'plöntur og kjöt, alæta',
+    heard: 'plöntur og kjöt alæta',
     score: 0,
   },
   {
@@ -1673,16 +1673,6 @@ export const hlustun: HlustunClip[] = [
         level: 'B1',
         where: 'Hvaða hljóð gefur það frá sér?',
       },
-      {
-        category: 'farartaeki',
-        level: 'A2',
-        where: 'Hvaða hljóð gefur það frá sér?',
-      },
-      {
-        category: 'farartaeki',
-        level: 'B1',
-        where: 'Hvaða hljóð gefur það frá sér?',
-      },
     ],
     heard: 'öskrar',
     score: 0,
@@ -1791,17 +1781,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'klaednadur',
@@ -1876,17 +1866,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'klaednadur',
@@ -2053,9 +2043,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'á bæ',
-    file: '1680973566292de4.mp3',
-    v: 'cce765bb8f4c',
+    text: 'á sveitabæ',
+    file: '5315817d252e18e3.mp3',
+    v: '4cdcde6f3c0a',
     approved: false,
     places: [
       {
@@ -2074,7 +2064,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvar er hægt að finna það?',
       },
     ],
-    heard: 'á bæ',
+    heard: 'sá sveitabæ',
     score: 0,
   },
   {
@@ -2566,7 +2556,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvenær notað',
+        where: 'Hvenær',
       },
       {
         category: 'farartaeki',
@@ -2676,7 +2666,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvenær notað',
+        where: 'Hvenær',
       },
       {
         category: 'farartaeki',
@@ -2977,9 +2967,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'Þetta er ___ sem býr ___.',
-    file: 'd04464aff25f9302.mp3',
-    v: 'd768bfd15620',
+    text: 'Þetta er ___ sem lifir ___.',
+    file: '93b0ac6ee4266b7a.mp3',
+    v: 'e38f91f0928b',
     approved: false,
     places: [
       {
@@ -2988,8 +2978,8 @@ export const hlustun: HlustunClip[] = [
         where: 'rammi',
       },
     ],
-    say: 'Þetta er … sem býr ….',
-    heard: 'þetta er sem býr',
+    say: 'Þetta er … sem lifir ….',
+    heard: 'þetta er sem lifir',
     score: 0,
   },
   {
@@ -3140,9 +3130,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'Það er ___ að snerta vegna þess að ___.',
-    file: '835b7c3c454a5da0.mp3',
-    v: '264e3a2d9a13',
+    text: 'Það er ___ viðkomu vegna þess að ___.',
+    file: 'fced1eb66477f941.mp3',
+    v: 'a4f566e85129',
     approved: false,
     places: [
       {
@@ -3161,8 +3151,8 @@ export const hlustun: HlustunClip[] = [
         where: 'rammi',
       },
     ],
-    say: 'Það er … að snerta vegna þess að ….',
-    heard: 'það er að snerta vegna þess að',
+    say: 'Það er … viðkomu vegna þess að ….',
+    heard: 'það er viðkomu vegna þess að',
     score: 0,
   },
   {
@@ -3197,9 +3187,9 @@ export const hlustun: HlustunClip[] = [
     score: 0.025,
   },
   {
-    text: 'Þetta er dýr sem býr í vatni. Það hefur hreistur og syndir. Það étur plöntur.',
-    file: '4c05a67dcaf790a4.mp3',
-    v: '59d155a284b6',
+    text: 'Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.',
+    file: 'fee19355e75a3fda.mp3',
+    v: '3e8ac3e2a10c',
     approved: false,
     places: [
       {
@@ -3208,13 +3198,13 @@ export const hlustun: HlustunClip[] = [
         where: 'dæmi',
       },
     ],
-    heard: 'þetta er dýr sem býr í vatni það hefur hreistur og syndir það etur plöntur',
-    score: 0.014,
+    heard: 'þetta er dýr sem lifir í vatni það hefur hreistur og sporð það etur plöntur',
+    score: 0.013,
   },
   {
-    text: 'Ég held að þetta sé höfrungur vegna þess að hann syndir og býr í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.',
-    file: '379129c18acfcb35.mp3',
-    v: '62589bf922d1',
+    text: 'Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.',
+    file: 'f2863b57f12482eb.mp3',
+    v: '163f5486bdb7',
     approved: false,
     places: [
       {
@@ -3224,7 +3214,7 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard:
-      'ég held að þetta sé höfrungur vegna þess að hann syndir og býr í sjónum þetta dýr er grátt og snjallt það er líkt hval en ólíkt fiski',
+      'ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum þetta dýr er grátt og snjallt það er líkt hval en ólíkt fiski',
     score: 0,
   },
   {
@@ -3723,7 +3713,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
     ],
     heard: 'hrátt',
@@ -3738,7 +3728,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
     ],
     heard: 'soðið',
@@ -3753,7 +3743,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
     ],
     heard: 'steikt',
@@ -3768,7 +3758,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
     ],
     heard: 'n bakað',
@@ -3783,7 +3773,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
       {
         category: 'matur',
@@ -3808,7 +3798,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
       {
         category: 'matur',
@@ -3843,7 +3833,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: null,
-        where: 'Undirbúningur',
+        where: 'Matreiðsla',
       },
     ],
     heard: 'og frosið',
@@ -4329,17 +4319,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'kring lótt',
@@ -4384,17 +4374,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'og flatt',
@@ -4561,9 +4551,9 @@ export const hlustun: HlustunClip[] = [
     score: 0.167,
   },
   {
-    text: 'sveigjanlegt',
-    file: 'c73bcdda843c5254.mp3',
-    v: '46a89202e2e7',
+    text: 'seigt',
+    file: '7f85dccce6884491.mp3',
+    v: '94b229e8c52a',
     approved: false,
     places: [
       {
@@ -4571,13 +4561,8 @@ export const hlustun: HlustunClip[] = [
         level: 'B1',
         where: 'Hvernig er það viðkomu?',
       },
-      {
-        category: 'klaednadur',
-        level: 'B1',
-        where: 'Hvernig er það viðkomu?',
-      },
     ],
-    heard: 'sveigjanlegt',
+    heard: 'seigt',
     score: 0,
   },
   {
@@ -4879,17 +4864,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'farartaeki',
@@ -4909,17 +4894,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'í langt',
@@ -4934,12 +4919,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'kúlu laga',
@@ -4954,12 +4939,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'ot hvasst',
@@ -4974,12 +4959,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'bogið',
@@ -4994,12 +4979,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'A2',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'en beint',
@@ -5014,7 +4999,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'spora skjulaga',
@@ -5029,7 +5014,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'þríhyrningslaga',
@@ -5044,7 +5029,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'sívalningslaga',
@@ -5059,7 +5044,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'matur',
         level: 'B1',
-        where: 'Hvaða lögun hefur það?',
+        where: 'Hvernig er það í laginu?',
       },
     ],
     heard: 'sóreglulegt',
@@ -5224,17 +5209,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'klaednadur',
@@ -5596,6 +5581,11 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A2',
+        where: 'rammi',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
         where: 'rammi',
       },
       {
@@ -6078,7 +6068,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvar fer það',
+        where: 'Hvar fer það?',
       },
     ],
     say: 'á sjó eða vatni',
@@ -6094,7 +6084,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvar fer það',
+        where: 'Hvar fer það?',
       },
     ],
     heard: 'ná snjó',
@@ -6125,21 +6115,6 @@ export const hlustun: HlustunClip[] = [
         category: 'farartaeki',
         level: null,
         where: 'Eiginleikar',
-      },
-      {
-        category: 'farartaeki',
-        level: 'A1',
-        where: 'Hvers konar farartæki er þetta?',
-      },
-      {
-        category: 'farartaeki',
-        level: 'A2',
-        where: 'Hvers konar farartæki er þetta?',
-      },
-      {
-        category: 'farartaeki',
-        level: 'B1',
-        where: 'Hvers konar farartæki er þetta?',
       },
     ],
     heard: 'hjól',
@@ -6229,7 +6204,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvenær notað',
+        where: 'Hvenær',
       },
       {
         category: 'klaednadur',
@@ -6241,18 +6216,33 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'í sérstökum tilfellum',
-    file: '4cd01cdc7a257ef0.mp3',
-    v: '8cf79bd7ebb3',
+    text: 'í sérstökum tilvikum',
+    file: '2d2af8602386adc7.mp3',
+    v: 'abc243d6d36b',
     approved: false,
     places: [
       {
         category: 'farartaeki',
         level: null,
-        where: 'Hvenær notað',
+        where: 'Hvenær',
+      },
+      {
+        category: 'farartaeki',
+        level: 'B1',
+        where: 'Hvenær er þetta notað?',
+      },
+      {
+        category: 'manneskja',
+        level: 'B1',
+        where: 'Hvenær er hún/hann þar?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hvenær fer fólk þangað?',
       },
     ],
-    heard: 'í sérstökum tilfellum',
+    heard: 'í sérstökum tilvikum',
     score: 0,
   },
   {
@@ -6299,6 +6289,31 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'margir',
     score: 0,
+  },
+  {
+    text: 'reiðhjól',
+    file: '2b65b98310171cec.mp3',
+    v: 'f7fda6ed198e',
+    approved: false,
+    places: [
+      {
+        category: 'farartaeki',
+        level: 'A1',
+        where: 'Hvers konar farartæki er þetta?',
+      },
+      {
+        category: 'farartaeki',
+        level: 'A2',
+        where: 'Hvers konar farartæki er þetta?',
+      },
+      {
+        category: 'farartaeki',
+        level: 'B1',
+        where: 'Hvers konar farartæki er þetta?',
+      },
+    ],
+    heard: 'reið hjól',
+    score: 0.125,
   },
   {
     text: 'skip',
@@ -6446,6 +6461,26 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
+    text: 'drynur',
+    file: '46d4d290f6b4e3bd.mp3',
+    v: '6ec1900b1c8f',
+    approved: false,
+    places: [
+      {
+        category: 'farartaeki',
+        level: 'A2',
+        where: 'Hvaða hljóð gefur það frá sér?',
+      },
+      {
+        category: 'farartaeki',
+        level: 'B1',
+        where: 'Hvaða hljóð gefur það frá sér?',
+      },
+    ],
+    heard: 'mig drynur',
+    score: 0,
+  },
+  {
     text: 'úr málmi',
     file: 'ecf29049c4357986.mp3',
     v: 'c256b7e9349a',
@@ -6469,17 +6504,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
     ],
     heard: 'úr málmi',
@@ -6509,12 +6544,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'klaednadur',
@@ -6564,17 +6599,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
     ],
     heard: 'þúr tré',
@@ -6599,12 +6634,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
     ],
     heard: 'úr gleri',
@@ -6624,7 +6659,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'klaednadur',
@@ -6649,7 +6684,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'klaednadur',
@@ -6674,7 +6709,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'klaednadur',
@@ -6711,9 +6746,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'til að flytja',
-    file: '349223660b402764.mp3',
-    v: '2bf5b0bd8e22',
+    text: 'til að flytja vörur',
+    file: '8d13992b0fe951ed.mp3',
+    v: '46be8f671011',
     approved: false,
     places: [
       {
@@ -6732,7 +6767,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Til hvers er það notað?',
       },
     ],
-    heard: 'til að flytja',
+    heard: 'til að flytja vörur',
     score: 0,
   },
   {
@@ -6801,9 +6836,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'til að bjarga',
-    file: '8b6978cf226aee77.mp3',
-    v: '6f986363633d',
+    text: 'til að bjarga fólki',
+    file: '2b8dc91b3559c46c.mp3',
+    v: '6d14c84b3510',
     approved: false,
     places: [
       {
@@ -6812,7 +6847,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Til hvers er það notað?',
       },
     ],
-    heard: 'til að bjarga',
+    heard: 'til að bjarga fólki',
     score: 0,
   },
   {
@@ -6889,7 +6924,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'klaednadur',
@@ -6914,7 +6949,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'klaednadur',
@@ -7141,36 +7176,6 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'í sérstökum tilvikum',
-    file: '2d2af8602386adc7.mp3',
-    v: 'abc243d6d36b',
-    approved: false,
-    places: [
-      {
-        category: 'farartaeki',
-        level: 'B1',
-        where: 'Hvenær er þetta notað?',
-      },
-      {
-        category: 'manneskja',
-        level: 'B1',
-        where: 'Hvenær er hún/hann þar?',
-      },
-      {
-        category: 'stadir',
-        level: 'B1',
-        where: 'Hvenær fer fólk þangað?',
-      },
-      {
-        category: 'klaednadur',
-        level: 'B1',
-        where: 'Hvenær er þetta notað?',
-      },
-    ],
-    heard: 'í sérstökum tilvikum',
-    score: 0,
-  },
-  {
     text: 'Það fer ___.',
     file: '40322ed24d86de8b.mp3',
     v: '3d03afa56a26',
@@ -7230,11 +7235,6 @@ export const hlustun: HlustunClip[] = [
         where: 'rammi',
       },
       {
-        category: 'stadir',
-        level: 'A2',
-        where: 'rammi',
-      },
-      {
         category: 'klaednadur',
         level: 'A2',
         where: 'rammi',
@@ -7284,11 +7284,6 @@ export const hlustun: HlustunClip[] = [
     places: [
       {
         category: 'farartaeki',
-        level: 'B1',
-        where: 'rammi',
-      },
-      {
-        category: 'stadir',
         level: 'B1',
         where: 'rammi',
       },
@@ -8102,7 +8097,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -8147,7 +8142,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -8178,6 +8173,11 @@ export const hlustun: HlustunClip[] = [
         category: 'manneskja',
         level: null,
         where: 'Athafnir',
+      },
+      {
+        category: 'manneskja',
+        level: 'A1',
+        where: 'Hvað gerir hún/hann?',
       },
       {
         category: 'manneskja',
@@ -8233,6 +8233,11 @@ export const hlustun: HlustunClip[] = [
         category: 'manneskja',
         level: null,
         where: 'Athafnir',
+      },
+      {
+        category: 'manneskja',
+        level: 'A1',
+        where: 'Hvað gerir hún/hann?',
       },
       {
         category: 'manneskja',
@@ -8302,7 +8307,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -8324,41 +8329,16 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'læknar',
-    file: 'ab1b58c578116e55.mp3',
-    v: 'bf4c404e9b21',
-    approved: false,
-    places: [
-      {
-        category: 'manneskja',
-        level: 'A2',
-        where: 'Hvað gerir hún/hann?',
-      },
-      {
-        category: 'manneskja',
-        level: 'B1',
-        where: 'Hvað gerir hún/hann?',
-      },
-      {
-        category: 'stadir',
-        level: 'A2',
-        where: 'Hver notar þetta?',
-      },
-      {
-        category: 'stadir',
-        level: 'B1',
-        where: 'Hver notar þetta?',
-      },
-    ],
-    heard: 'læknar',
-    score: 0,
-  },
-  {
     text: 'kennir',
     file: 'f05d336a2c1eef71.mp3',
     v: 'f5f1b44141b7',
     approved: false,
     places: [
+      {
+        category: 'manneskja',
+        level: 'A1',
+        where: 'Hvað gerir hún/hann?',
+      },
       {
         category: 'manneskja',
         level: 'A2',
@@ -8371,6 +8351,46 @@ export const hlustun: HlustunClip[] = [
       },
     ],
     heard: 'ið kennir',
+    score: 0,
+  },
+  {
+    text: 'læknar fólk',
+    file: 'def27851fbb32c5f.mp3',
+    v: '3428bfa86b26',
+    approved: false,
+    places: [
+      {
+        category: 'manneskja',
+        level: 'A2',
+        where: 'Hvað gerir hún/hann?',
+      },
+      {
+        category: 'manneskja',
+        level: 'B1',
+        where: 'Hvað gerir hún/hann?',
+      },
+    ],
+    heard: 'læknar fólk',
+    score: 0,
+  },
+  {
+    text: 'keppir',
+    file: '661a03dd3273ef52.mp3',
+    v: 'dc1532bbf984',
+    approved: false,
+    places: [
+      {
+        category: 'manneskja',
+        level: 'A2',
+        where: 'Hvað gerir hún/hann?',
+      },
+      {
+        category: 'manneskja',
+        level: 'B1',
+        where: 'Hvað gerir hún/hann?',
+      },
+    ],
+    heard: 'ðkeppir',
     score: 0,
   },
   {
@@ -8389,9 +8409,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'skapar',
-    file: '8b35b94fd2eea355.mp3',
-    v: '1799be949d9b',
+    text: 'skapar list',
+    file: 'cccb2b0ab106da76.mp3',
+    v: '21936fe5cdc2',
     approved: false,
     places: [
       {
@@ -8400,7 +8420,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvað gerir hún/hann?',
       },
     ],
-    heard: 'hann skapar',
+    heard: 'skapar list',
     score: 0,
   },
   {
@@ -9044,9 +9064,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'á landi/sveitinni',
-    file: '9493f2e4c468416d.mp3',
-    v: 'fa5dc6608b9c',
+    text: 'úti á landi/í sveitinni',
+    file: '85d3726b118578b0.mp3',
+    v: 'd277dd8f9f77',
     approved: false,
     places: [
       {
@@ -9055,8 +9075,8 @@ export const hlustun: HlustunClip[] = [
         where: 'Staðsetning',
       },
     ],
-    say: 'á landi eða sveitinni',
-    heard: 'á landi eða sveitinni',
+    say: 'úti á landi eða í sveitinni',
+    heard: 'úti á landi eða í sveitinni',
     score: 0,
   },
   {
@@ -9171,7 +9191,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -9201,7 +9221,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -9231,7 +9251,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: null,
-        where: 'Hvað gerir maður þar',
+        where: 'Hvað gerir maður þar?',
       },
       {
         category: 'stadir',
@@ -9421,17 +9441,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Úr hverju er það gert?',
+        where: 'Úr hverju er það byggt?',
       },
     ],
     heard: 'úr steini',
@@ -9521,12 +9541,12 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'klaednadur',
@@ -9551,15 +9571,35 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'A2',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
     ],
     heard: 'kennarar',
+    score: 0,
+  },
+  {
+    text: 'læknar',
+    file: 'ab1b58c578116e55.mp3',
+    v: 'bf4c404e9b21',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'A2',
+        where: 'Hverjir fara þangað?',
+      },
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'Hverjir fara þangað?',
+      },
+    ],
+    heard: 'læknar',
     score: 0,
   },
   {
@@ -9571,7 +9611,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'stadir',
         level: 'B1',
-        where: 'Hver notar þetta?',
+        where: 'Hverjir fara þangað?',
       },
     ],
     heard: 'listamenn',
@@ -9675,19 +9715,19 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'Þetta er ___ sem er staðsett ___.',
-    file: '302a7b7c91d3e97f.mp3',
-    v: '5b82136f173c',
+    text: 'Það er byggt ___.',
+    file: 'd69938e8bc3cf0d0.mp3',
+    v: '326e518e4580',
     approved: false,
     places: [
       {
         category: 'stadir',
-        level: 'B1',
+        level: 'A2',
         where: 'rammi',
       },
     ],
-    say: 'Þetta er … sem er staðsett ….',
-    heard: 'þetta er sem er staðsett',
+    say: 'Það er byggt ….',
+    heard: 'e það er byggt',
     score: 0,
   },
   {
@@ -9720,6 +9760,22 @@ export const hlustun: HlustunClip[] = [
     ],
     say: 'Mér finnst þetta … vegna þess að ….',
     heard: 'og mér finnst þetta vegna þess að',
+    score: 0,
+  },
+  {
+    text: 'Það er byggt ___ sem er ___.',
+    file: '45f29a142a25ddc2.mp3',
+    v: '50ae1fa2d290',
+    approved: false,
+    places: [
+      {
+        category: 'stadir',
+        level: 'B1',
+        where: 'rammi',
+      },
+    ],
+    say: 'Það er byggt … sem er ….',
+    heard: 'það er byggt sem er',
     score: 0,
   },
   {
@@ -9769,9 +9825,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'Þetta er safn sem er staðsett í borginni. Fólk fer þangað til að læra og skoða list.',
-    file: '76c643828a034807.mp3',
-    v: '539325d2bf67',
+    text: 'Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.',
+    file: '787bdb4654bfebf0.mp3',
+    v: '3c48c33a0668',
     approved: false,
     places: [
       {
@@ -9780,7 +9836,7 @@ export const hlustun: HlustunClip[] = [
         where: 'dæmi',
       },
     ],
-    heard: 'þetta er safn sem er staðsett í borginni fólk fer þangað til að læra og skoða list',
+    heard: 'þetta er safn sem er í borginni fólk fer þangað til að læra og skoða list',
     score: 0,
   },
   {
@@ -9813,17 +9869,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'peysa',
@@ -9843,17 +9899,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'ég skyrta',
@@ -9873,17 +9929,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'buxur',
@@ -9903,17 +9959,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'pils',
@@ -9933,17 +9989,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'kjóll',
@@ -9963,17 +10019,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'jakki',
@@ -9993,17 +10049,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'úlpa',
@@ -10023,17 +10079,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'sokkar',
@@ -10053,17 +10109,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'an er skór',
@@ -10083,17 +10139,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'kúfa',
@@ -10113,17 +10169,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'ég slæða',
@@ -10143,7 +10199,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'hanskar',
@@ -10163,7 +10219,7 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'trefill',
@@ -10541,6 +10597,11 @@ export const hlustun: HlustunClip[] = [
         level: null,
         where: 'Hvenær',
       },
+      {
+        category: 'klaednadur',
+        level: 'B1',
+        where: 'Hvenær er þetta notað?',
+      },
     ],
     heard: 'við sérstök tilefni',
     score: 0,
@@ -10629,17 +10690,17 @@ export const hlustun: HlustunClip[] = [
       {
         category: 'klaednadur',
         level: 'A1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'A2',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
       {
         category: 'klaednadur',
         level: 'B1',
-        where: 'Hvers konar klæðnaður er þetta?',
+        where: 'Hvaða flík er þetta?',
       },
     ],
     heard: 'bolur',
@@ -10769,6 +10830,21 @@ export const hlustun: HlustunClip[] = [
     ],
     heard: 'hlýtt',
     score: 0,
+  },
+  {
+    text: 'teygjanlegt',
+    file: '162e2507a7acd5e9.mp3',
+    v: '1a86f02f5d94',
+    approved: false,
+    places: [
+      {
+        category: 'klaednadur',
+        level: 'B1',
+        where: 'Hvernig er það viðkomu?',
+      },
+    ],
+    heard: 'þegjanlegt',
+    score: 0.182,
   },
   {
     text: 'til að hlýja sér',
@@ -11395,9 +11471,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'skólastjóri',
-    file: '1829fbab12ce9bb6.mp3',
-    v: '1dec9350ffe5',
+    text: 'skólameistari',
+    file: 'a6be707c19eebeb3.mp3',
+    v: '7f6e4542a718',
     approved: false,
     places: [
       {
@@ -11416,7 +11492,7 @@ export const hlustun: HlustunClip[] = [
         where: 'Hver hjálpar?',
       },
     ],
-    heard: 'skólastjóri',
+    heard: 'skólameistari',
     score: 0,
   },
   {
@@ -12370,9 +12446,9 @@ export const hlustun: HlustunClip[] = [
     score: 0,
   },
   {
-    text: 'ræðum',
-    file: '03e11a619ba0b20e.mp3',
-    v: 'b15424f864a4',
+    text: 'ræðum saman',
+    file: '20c253b7737ef681.mp3',
+    v: '421042133828',
     approved: false,
     places: [
       {
@@ -12381,13 +12457,13 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvað gerum við í tímanum?',
       },
     ],
-    heard: 'ræðum',
+    heard: 'ræðum saman',
     score: 0,
   },
   {
-    text: 'kynnum',
-    file: '0782b1f5650824a9.mp3',
-    v: 'd6de3f414a32',
+    text: 'kynnum verkefni',
+    file: 'df9ada83d3749eb6.mp3',
+    v: '8790411846ad',
     approved: false,
     places: [
       {
@@ -12396,8 +12472,8 @@ export const hlustun: HlustunClip[] = [
         where: 'Hvað gerum við í tímanum?',
       },
     ],
-    heard: 'kinnum',
-    score: 0.167,
+    heard: 'við kynnum verkefni',
+    score: 0,
   },
   {
     text: 'vinur',

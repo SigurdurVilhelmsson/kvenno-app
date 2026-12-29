@@ -515,6 +515,29 @@ guidingQuestions:
     ).toThrow(/at most one blank/);
   });
 
+  it('takes from a vocabulary group only the words that have started by the builder’s level', () => {
+    // Until 2026-12-29 a group gave every word, so Manneskja's A1 builder offered three jobs the
+    // card starts at A2 (Siggi: "remove from A1").
+    const target = makeDir();
+    const later = card.replace(
+      '      - skór\n',
+      '      - skór\n      - stígvél\n    startsAt:\n      stígvél: A2\n'
+    );
+    expect(later).not.toBe(card);
+    write(
+      target,
+      'prufa.yaml',
+      `${later}builder:\n  A1:\n${subject}    frames:
+      - frame: Þetta er ___.
+        agree:
+          er: sögn
+        blank: subject
+`
+    );
+    const [builder] = loadCategory('prufa', target).builder;
+    expect(builder.subject.options).toEqual(['ávöxtur', 'skór']);
+  });
+
   it('throws on a word list that is neither a question nor a vocabulary group', () => {
     expect(() =>
       load(`${subject}    frames:\n      - frame: Það er ___.\n        words: Hvað er þetta?\n`)

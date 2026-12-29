@@ -123,7 +123,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ', 'úti'],
+              chips: ['á sveitabæ', 'úti'],
             },
             {
               question: 'Hvenær sést það?',
@@ -152,7 +152,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ', 'úti'],
+              chips: ['á sveitabæ', 'úti'],
             },
             {
               question: 'Hvenær sést það?',
@@ -181,7 +181,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ'],
+              chips: ['á sveitabæ'],
             },
             {
               question: 'Hvenær sést það?',
@@ -501,7 +501,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ', 'úti'],
+              chips: ['á sveitabæ', 'úti'],
             },
             {
               question: 'Hvenær sést það?',
@@ -534,7 +534,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ', 'úti'],
+              chips: ['á sveitabæ', 'úti'],
             },
             {
               question: 'Hvenær sést það?',
@@ -567,7 +567,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ'],
+              chips: ['á sveitabæ'],
             },
             {
               question: 'Hvenær sést það?',
@@ -903,7 +903,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ', 'úti'],
+              chips: ['á sveitabæ', 'úti'],
             },
             {
               question: 'Hvenær sést það?',
@@ -936,7 +936,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ', 'úti'],
+              chips: ['á sveitabæ', 'úti'],
             },
             {
               question: 'Hvenær sést það?',
@@ -969,7 +969,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hægt að finna það?',
-              chips: ['á bæ'],
+              chips: ['á sveitabæ'],
             },
             {
               question: 'Hvenær sést það?',
@@ -1235,7 +1235,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['góð'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['kringlótt'],
             },
             {
@@ -1276,7 +1276,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['góð'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ílangt'],
             },
             {
@@ -1346,7 +1346,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ílangt'],
             },
             {
@@ -1383,7 +1383,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['mjúkt'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['kringlótt'],
             },
             {
@@ -1496,7 +1496,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['góð', 'fersk'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['kringlótt', 'kúlulaga'],
             },
             {
@@ -1537,7 +1537,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['góð'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ílangt', 'bogið'],
             },
             {
@@ -1619,7 +1619,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ílangt', 'oddhvasst'],
             },
             {
@@ -1656,7 +1656,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['mjúkt', 'slétt'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['kringlótt'],
             },
             {
@@ -1779,7 +1779,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['sterk'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ferkantað'],
             },
             {
@@ -1826,7 +1826,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['góð', 'fersk'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['kringlótt', 'kúlulaga'],
             },
             {
@@ -1867,7 +1867,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['góð', 'sæt'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ílangt', 'bogið'],
             },
             {
@@ -1912,7 +1912,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['fersk'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['sporöskjulaga'],
             },
             {
@@ -1953,7 +1953,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ílangt', 'oddhvasst'],
             },
             {
@@ -1990,7 +1990,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['mjúkt', 'slétt'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['kringlótt'],
             },
             {
@@ -2113,7 +2113,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['sterk'],
             },
             {
-              question: 'Hvaða lögun hefur það?',
+              question: 'Hvernig er það í laginu?',
               chips: ['ferkantað'],
             },
             {
@@ -2208,7 +2208,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
-          name: 'hjól',
+          name: 'reiðhjól',
           answers: [
             {
               question: 'Hvernig lítur það út?',
@@ -2257,7 +2257,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að ferðast', 'til að flytja'],
+              chips: ['til að ferðast', 'til að flytja vörur'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2286,7 +2286,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að flytja'],
+              chips: ['til að flytja vörur'],
             },
             {
               question: 'Hvar er hægt að nota/finna þetta?',
@@ -2363,7 +2363,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
-          name: 'hjól',
+          name: 'reiðhjól',
           answers: [
             {
               question: 'Hvernig lítur það út?',
@@ -2412,7 +2412,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að ferðast', 'til að flytja'],
+              chips: ['til að ferðast', 'til að flytja vörur'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2441,7 +2441,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að flytja', 'til að vinna'],
+              chips: ['til að flytja vörur', 'til að vinna'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2462,7 +2462,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
-              chips: ['hátt', 'öskrar'],
+              chips: ['hátt', 'drynur'],
             },
             {
               question: 'Úr hverju er það gert?',
@@ -2503,7 +2503,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að ferðast', 'til að flytja'],
+              chips: ['til að ferðast', 'til að flytja vörur'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2613,7 +2613,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
-          name: 'hjól',
+          name: 'reiðhjól',
           answers: [
             {
               question: 'Hvernig lítur það út?',
@@ -2662,7 +2662,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að ferðast', 'til að flytja'],
+              chips: ['til að ferðast', 'til að flytja vörur'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2691,7 +2691,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að flytja', 'til að vinna'],
+              chips: ['til að flytja vörur', 'til að vinna'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2712,7 +2712,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
-              chips: ['hátt', 'öskrar'],
+              chips: ['hátt', 'drynur'],
             },
             {
               question: 'Úr hverju er það gert?',
@@ -2753,7 +2753,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að ferðast', 'til að flytja'],
+              chips: ['til að ferðast', 'til að flytja vörur'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2807,7 +2807,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
-              chips: ['hátt', 'suðar'],
+              chips: ['hátt', 'drynur'],
             },
             {
               question: 'Úr hverju er það gert?',
@@ -2815,7 +2815,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Til hvers er það notað?',
-              chips: ['til að bjarga', 'til að flytja'],
+              chips: ['til að bjarga fólki', 'til að flytja vörur'],
             },
             {
               question: 'Hver notar þetta?',
@@ -2868,36 +2868,15 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
+              chips: ['vinnur', 'kennir'],
             },
             {
               question: 'Hvar er hún/hann?',
-              chips: ['í skólanum', 'í vinnunni'],
+              chips: ['í skólanum'],
             },
             {
               question: 'Hvenær er hún/hann þar?',
               chips: ['á morgnana', 'á virkum dögum'],
-            },
-          ],
-        },
-        {
-          name: 'læknir',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
-            },
-            {
-              question: 'Hvar er hún/hann?',
-              chips: ['í vinnunni'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á daginn', 'á kvöldin', 'um helgar'],
             },
           ],
         },
@@ -2910,7 +2889,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
+              chips: ['vinnur', 'eldar'],
             },
             {
               question: 'Hvar er hún/hann?',
@@ -2923,7 +2902,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
-          name: 'íþróttamaður',
+          name: 'söngvari',
           answers: [
             {
               question: 'Hvers konar manneskja er þetta?',
@@ -2931,24 +2910,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á daginn', 'um helgar'],
-            },
-          ],
-        },
-        {
-          name: 'lögreglumaður',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
+              chips: ['syngur'],
             },
             {
               question: 'Hvar er hún/hann?',
@@ -2956,7 +2918,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvenær er hún/hann þar?',
-              chips: ['alltaf'],
+              chips: ['á kvöldin', 'um helgar'],
             },
           ],
         },
@@ -2996,32 +2958,11 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hún/hann?',
-              chips: ['í skólanum', 'í vinnunni'],
+              chips: ['í skólanum'],
             },
             {
               question: 'Hvenær er hún/hann þar?',
               chips: ['á morgnana', 'á virkum dögum'],
-            },
-          ],
-        },
-        {
-          name: 'læknir',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur', 'læknar'],
-            },
-            {
-              question: 'Hvar er hún/hann?',
-              chips: ['í vinnunni', 'á sjúkrahúsi'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á daginn', 'á kvöldin', 'um helgar'],
             },
           ],
         },
@@ -3047,23 +2988,6 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
-          name: 'íþróttamaður',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn', 'fræg/frægur'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á daginn', 'um helgar'],
-            },
-          ],
-        },
-        {
           name: 'söngvari',
           answers: [
             {
@@ -3075,30 +2999,17 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['syngur'],
             },
             {
+              question: 'Hvar er hún/hann?',
+              chips: ['í vinnunni'],
+            },
+            {
               question: 'Hvenær er hún/hann þar?',
               chips: ['á kvöldin', 'um helgar'],
             },
           ],
         },
         {
-          name: 'leikari',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn', 'fræg/frægur'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á kvöldin'],
-            },
-          ],
-        },
-        {
-          name: 'lögreglumaður',
+          name: 'læknir',
           answers: [
             {
               question: 'Hvers konar manneskja er þetta?',
@@ -3106,15 +3017,32 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
+              chips: ['vinnur', 'læknar fólk'],
             },
             {
               question: 'Hvar er hún/hann?',
-              chips: ['í vinnunni'],
+              chips: ['á sjúkrahúsi'],
             },
             {
               question: 'Hvenær er hún/hann þar?',
-              chips: ['alltaf'],
+              chips: ['á daginn', 'á kvöldin', 'um helgar'],
+            },
+          ],
+        },
+        {
+          name: 'íþróttamaður',
+          answers: [
+            {
+              question: 'Hvers konar manneskja er þetta?',
+              chips: ['fullorðin/fullorðinn', 'fræg/frægur'],
+            },
+            {
+              question: 'Hvað gerir hún/hann?',
+              chips: ['keppir'],
+            },
+            {
+              question: 'Hvenær er hún/hann þar?',
+              chips: ['á daginn', 'um helgar'],
             },
           ],
         },
@@ -3154,32 +3082,11 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvar er hún/hann?',
-              chips: ['í skólanum', 'í vinnunni'],
+              chips: ['í skólanum'],
             },
             {
               question: 'Hvenær er hún/hann þar?',
               chips: ['á morgnana', 'á virkum dögum'],
-            },
-          ],
-        },
-        {
-          name: 'læknir',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur', 'læknar'],
-            },
-            {
-              question: 'Hvar er hún/hann?',
-              chips: ['í vinnunni', 'á sjúkrahúsi'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á daginn', 'á kvöldin', 'um helgar'],
             },
           ],
         },
@@ -3205,6 +3112,48 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
+          name: 'söngvari',
+          answers: [
+            {
+              question: 'Hvers konar manneskja er þetta?',
+              chips: ['fullorðin/fullorðinn', 'fræg/frægur'],
+            },
+            {
+              question: 'Hvað gerir hún/hann?',
+              chips: ['syngur'],
+            },
+            {
+              question: 'Hvar er hún/hann?',
+              chips: ['í vinnunni', 'á sviði', 'í sjónvarpi'],
+            },
+            {
+              question: 'Hvenær er hún/hann þar?',
+              chips: ['á kvöldin', 'um helgar'],
+            },
+          ],
+        },
+        {
+          name: 'læknir',
+          answers: [
+            {
+              question: 'Hvers konar manneskja er þetta?',
+              chips: ['fullorðin/fullorðinn'],
+            },
+            {
+              question: 'Hvað gerir hún/hann?',
+              chips: ['vinnur', 'læknar fólk'],
+            },
+            {
+              question: 'Hvar er hún/hann?',
+              chips: ['á sjúkrahúsi'],
+            },
+            {
+              question: 'Hvenær er hún/hann þar?',
+              chips: ['á daginn', 'á kvöldin', 'um helgar'],
+            },
+          ],
+        },
+        {
           name: 'íþróttamaður',
           answers: [
             {
@@ -3213,7 +3162,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
+              chips: ['keppir'],
             },
             {
               question: 'Hvar er hún/hann?',
@@ -3226,27 +3175,6 @@ export const giskaleikur: Record<string, Giskaleikur> = {
           ],
         },
         {
-          name: 'söngvari',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn', 'fræg/frægur'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['syngur', 'skapar'],
-            },
-            {
-              question: 'Hvar er hún/hann?',
-              chips: ['á sviði', 'í sjónvarpi'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['á kvöldin', 'um helgar'],
-            },
-          ],
-        },
-        {
           name: 'leikari',
           answers: [
             {
@@ -3255,7 +3183,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur', 'skapar'],
+              chips: ['vinnur', 'skapar list'],
             },
             {
               question: 'Hvar er hún/hann?',
@@ -3264,27 +3192,6 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             {
               question: 'Hvenær er hún/hann þar?',
               chips: ['á kvöldin'],
-            },
-          ],
-        },
-        {
-          name: 'lögreglumaður',
-          answers: [
-            {
-              question: 'Hvers konar manneskja er þetta?',
-              chips: ['fullorðin/fullorðinn'],
-            },
-            {
-              question: 'Hvað gerir hún/hann?',
-              chips: ['vinnur'],
-            },
-            {
-              question: 'Hvar er hún/hann?',
-              chips: ['í vinnunni'],
-            },
-            {
-              question: 'Hvenær er hún/hann þar?',
-              chips: ['alltaf'],
             },
           ],
         },
@@ -3303,7 +3210,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lítið', 'lágt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr tré', 'úr steini'],
             },
             {
@@ -3311,7 +3218,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['býr', 'sefur'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3336,7 +3243,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini'],
             },
             {
@@ -3344,7 +3251,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lærir'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['börn'],
             },
             {
@@ -3373,7 +3280,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['verslar'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3402,7 +3309,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['syndir'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3425,7 +3332,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lítið', 'lágt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr tré', 'úr steini'],
             },
             {
@@ -3433,7 +3340,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['býr', 'sefur', 'hvílir sig'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3458,7 +3365,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini'],
             },
             {
@@ -3466,7 +3373,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lærir'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['börn', 'nemendur', 'kennarar'],
             },
             {
@@ -3495,7 +3402,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['verslar'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3524,7 +3431,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['syndir', 'hvílir sig'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3549,7 +3456,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['sterk'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini', 'úr gleri'],
             },
             {
@@ -3557,7 +3464,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['vinnur'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['læknar'],
             },
             {
@@ -3578,11 +3485,11 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['hátt', 'gamalt', 'fallegt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini', 'úr tré'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3603,7 +3510,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lítið', 'lágt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr tré', 'úr plasti'],
             },
             {
@@ -3611,7 +3518,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['leikur sér'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['börn'],
             },
             {
@@ -3636,7 +3543,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['borðar', 'vinnur'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3659,7 +3566,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lítið', 'lágt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr tré', 'úr steini'],
             },
             {
@@ -3667,7 +3574,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['býr', 'sefur', 'hvílir sig'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3692,7 +3599,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini'],
             },
             {
@@ -3700,7 +3607,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lærir'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['börn', 'nemendur', 'kennarar'],
             },
             {
@@ -3729,7 +3636,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['verslar'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3758,7 +3665,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['syndir', 'hvílir sig', 'stundar íþróttir'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3783,7 +3690,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['sterk'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini', 'úr gleri'],
             },
             {
@@ -3791,7 +3698,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['vinnur'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['læknar'],
             },
             {
@@ -3812,11 +3719,11 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['hátt', 'gamalt', 'fallegt', 'sögulegt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini', 'úr tré'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3837,7 +3744,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lítið', 'lágt'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr tré', 'úr plasti'],
             },
             {
@@ -3845,7 +3752,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['leikur sér', 'skemmtir sér'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['börn'],
             },
             {
@@ -3870,7 +3777,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['borðar', 'vinnur', 'skemmtir sér'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['allir'],
             },
             {
@@ -3895,7 +3802,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['engin'],
             },
             {
-              question: 'Úr hverju er það gert?',
+              question: 'Úr hverju er það byggt?',
               chips: ['úr steini', 'úr gleri'],
             },
             {
@@ -3903,7 +3810,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
               chips: ['lærir'],
             },
             {
-              question: 'Hver notar þetta?',
+              question: 'Hverjir fara þangað?',
               chips: ['nemendur'],
             },
             {
@@ -4565,446 +4472,6 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             {
               question: 'Hvenær er þetta notað?',
               chips: ['á veturna'],
-            },
-          ],
-        },
-      ],
-    },
-  },
-  skolinn: {
-    confirmed: false,
-    levels: {
-      A1: [
-        {
-          name: 'íslenska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'penni'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'skrifum', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni', 'á bókasafninu'],
-            },
-          ],
-        },
-        {
-          name: 'stærðfræði',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['blýantur', 'tölva'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['reiknum', 'skrifum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'enska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'tölva'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'hlustum', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'íþróttir',
-          answers: [
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['hlustum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari', 'vinur'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í íþróttasalnum'],
-            },
-          ],
-        },
-      ],
-      A2: [
-        {
-          name: 'íslenska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'penni', 'stílabók'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'skrifum', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni', 'á bókasafninu'],
-            },
-          ],
-        },
-        {
-          name: 'stærðfræði',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['blýantur', 'tölva', 'reiknivél', 'reglustika'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['reiknum', 'skrifum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'enska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'tölva'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'hlustum', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'íþróttir',
-          answers: [
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['hlustum', 'vinnum saman'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari', 'vinur'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í íþróttasalnum'],
-            },
-          ],
-        },
-        {
-          name: 'saga',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'skrifum', 'spyrjum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['á bókasafninu'],
-            },
-          ],
-        },
-        {
-          name: 'náttúrufræði',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['tölva'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'spyrjum', 'vinnum saman'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'listir',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['blýantur', 'penni'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['vinnum saman', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari', 'vinur'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'danska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'stílabók'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'hlustum', 'svörum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-      ],
-      B1: [
-        {
-          name: 'íslenska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'penni', 'stílabók'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'skrifum', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni', 'á bókasafninu'],
-            },
-          ],
-        },
-        {
-          name: 'stærðfræði',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['blýantur', 'tölva', 'reiknivél', 'reglustika'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['reiknum', 'skrifum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'enska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'tölva'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'hlustum', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'íþróttir',
-          answers: [
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['hlustum', 'vinnum saman'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari', 'vinur'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í íþróttasalnum'],
-            },
-          ],
-        },
-        {
-          name: 'saga',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'kennslubók'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'skrifum', 'spyrjum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['á bókasafninu'],
-            },
-          ],
-        },
-        {
-          name: 'náttúrufræði',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['tölva', 'verkefnablað'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'spyrjum', 'vinnum saman'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'listir',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['blýantur', 'penni'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['vinnum saman', 'tölum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari', 'vinur'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'danska',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['bók', 'stílabók'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['lesum', 'hlustum', 'svörum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
-            },
-          ],
-        },
-        {
-          name: 'félagsfræði',
-          answers: [
-            {
-              question: 'Hvað er í skólatöskunni?',
-              chips: ['kennslubók', 'tölva'],
-            },
-            {
-              question: 'Hvað gerum við í tímanum?',
-              chips: ['ræðum', 'lesum', 'kynnum'],
-            },
-            {
-              question: 'Hver hjálpar?',
-              chips: ['kennari'],
-            },
-            {
-              question: 'Hvar í skólanum?',
-              chips: ['í skólastofunni'],
             },
           ],
         },

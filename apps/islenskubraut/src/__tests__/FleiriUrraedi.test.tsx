@@ -45,13 +45,13 @@ vi.mock('@kvenno/shared/components', () => ({
   Container: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-const panel = () => screen.getByRole('region', { name: 'Fleiri úrræði' });
+const panel = () => screen.getByRole('region', { name: 'Meira efni á netinu' });
 const names = () =>
   within(panel())
     .getAllByRole('link')
     .map((a) => a.textContent);
 
-describe('Fleiri úrræði', () => {
+describe('Meira efni á netinu', () => {
   it('shows the approved links for the card and level, students first, then teachers', async () => {
     const { container } = render(<FleiriUrraedi categoryId="matur" level="A1" />);
     expect(names()).toEqual(['Myndaorðabók', 'Námsefni']);

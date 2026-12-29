@@ -174,11 +174,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: 'e23f3aed18d2',
   },
-  'bæði (alæta)': {
-    file: '6bdae9e7297c2751.mp3',
-    approved: false,
-    v: '9da973fc5090',
-  },
   húsdýr: {
     file: '3df681b76f4696c7.mp3',
     approved: false,
@@ -253,11 +248,6 @@ export const hljod: Record<string, Hljod> = {
     file: '81d9196c8dc47d4e.mp3',
     approved: false,
     v: '1855279f81b4',
-  },
-  sveigjanlegt: {
-    file: 'c73bcdda843c5254.mp3',
-    approved: false,
-    v: '46a89202e2e7',
   },
   hátt: {
     file: 'ce0bfc82b89f0169.mp3',
@@ -404,11 +394,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: 'fbcb5745f6b8',
   },
-  'á bæ': {
-    file: '1680973566292de4.mp3',
-    approved: false,
-    v: 'cce765bb8f4c',
-  },
   'í dýragarðinum': {
     file: '4663be1d0963272a.mp3',
     approved: false,
@@ -509,11 +494,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '936da6065eba',
   },
-  'Þetta er ___ sem býr ___.': {
-    file: 'd04464aff25f9302.mp3',
-    approved: false,
-    v: 'd768bfd15620',
-  },
   'Það hefur ___ og ___.': {
     file: '7fe9e6c1e8c235c2.mp3',
     approved: false,
@@ -544,11 +524,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '2bf010da21ff',
   },
-  'Það er ___ að snerta vegna þess að ___.': {
-    file: '835b7c3c454a5da0.mp3',
-    approved: false,
-    v: '264e3a2d9a13',
-  },
   '___ nota það oftast ___.': {
     file: '8307284765d81aa0.mp3',
     approved: false,
@@ -559,17 +534,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '08735e04e9ba',
   },
-  'Þetta er dýr sem býr í vatni. Það hefur hreistur og syndir. Það étur plöntur.': {
-    file: '4c05a67dcaf790a4.mp3',
-    approved: false,
-    v: '59d155a284b6',
-  },
-  'Ég held að þetta sé höfrungur vegna þess að hann syndir og býr í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.':
-    {
-      file: '379129c18acfcb35.mp3',
-      approved: false,
-      v: '62589bf922d1',
-    },
   ávöxtur: {
     file: '6479f686699a5fe0.mp3',
     approved: false,
@@ -1036,11 +1000,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: 'd543942e01c5',
   },
-  'í sérstökum tilfellum': {
-    file: '4cd01cdc7a257ef0.mp3',
-    approved: false,
-    v: '8cf79bd7ebb3',
-  },
   einn: {
     file: 'bc94ca9c38e06115.mp3',
     approved: false,
@@ -1136,20 +1095,10 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: 'df5929db00af',
   },
-  'til að flytja': {
-    file: '349223660b402764.mp3',
-    approved: false,
-    v: '2bf5b0bd8e22',
-  },
   'til að keppa': {
     file: '465d072e1267c77d.mp3',
     approved: false,
     v: '4aa65bb0b8e8',
-  },
-  'til að bjarga': {
-    file: '8b6978cf226aee77.mp3',
-    approved: false,
-    v: '6f986363633d',
   },
   bílstjórar: {
     file: 'd5391aea59662bda.mp3',
@@ -1462,11 +1411,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '1d8ceb88542c',
   },
-  skapar: {
-    file: '8b35b94fd2eea355.mp3',
-    approved: false,
-    v: '1799be949d9b',
-  },
   'í vinnunni': {
     file: 'b8f06afd0d69b98c.mp3',
     approved: false,
@@ -1598,11 +1542,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '676c3e559d6a',
   },
-  'á landi/sveitinni': {
-    file: '9493f2e4c468416d.mp3',
-    approved: false,
-    v: 'fa5dc6608b9c',
-  },
   'við sjóinn': {
     file: '3fc3a34dac23ba2e.mp3',
     approved: false,
@@ -1733,11 +1672,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '4d25c8fb525d',
   },
-  'Þetta er ___ sem er staðsett ___.': {
-    file: '302a7b7c91d3e97f.mp3',
-    approved: false,
-    v: '5b82136f173c',
-  },
   'Fólk fer þangað ___ og ___.': {
     file: '98b649d58a7d76ae.mp3',
     approved: false,
@@ -1757,11 +1691,6 @@ export const hljod: Record<string, Hljod> = {
     file: '2016dbd43f4438e2.mp3',
     approved: false,
     v: 'd086df9e1b9b',
-  },
-  'Þetta er safn sem er staðsett í borginni. Fólk fer þangað til að læra og skoða list.': {
-    file: '76c643828a034807.mp3',
-    approved: false,
-    v: '539325d2bf67',
   },
   'bolur/stuttermabolur': {
     file: '773cd437df167e2d.mp3',
@@ -2119,11 +2048,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: '8007650f0f89',
   },
-  skólastjóri: {
-    file: '1829fbab12ce9bb6.mp3',
-    approved: false,
-    v: '1dec9350ffe5',
-  },
   námsráðgjafi: {
     file: '4d35f93220bffd64.mp3',
     approved: false,
@@ -2348,16 +2272,6 @@ export const hljod: Record<string, Hljod> = {
     file: 'ee45f1822ce4cf29.mp3',
     approved: false,
     v: 'c008d693b231',
-  },
-  ræðum: {
-    file: '03e11a619ba0b20e.mp3',
-    approved: false,
-    v: 'b15424f864a4',
-  },
-  kynnum: {
-    file: '0782b1f5650824a9.mp3',
-    approved: false,
-    v: 'd6de3f414a32',
   },
   vinur: {
     file: '8ce639fdb829defb.mp3',
@@ -2740,5 +2654,116 @@ export const hljod: Record<string, Hljod> = {
     file: '8fcfe6a0d87a5dce.mp3',
     approved: false,
     v: 'e0e48af5684a',
+  },
+  'plöntur og kjöt (alæta)': {
+    file: '0843b384a83240c9.mp3',
+    approved: false,
+    v: '6436a089ded1',
+  },
+  'á sveitabæ': {
+    file: '5315817d252e18e3.mp3',
+    approved: false,
+    v: '4cdcde6f3c0a',
+  },
+  'Þetta er ___ sem lifir ___.': {
+    file: '93b0ac6ee4266b7a.mp3',
+    approved: false,
+    v: 'e38f91f0928b',
+  },
+  'Það er ___ viðkomu vegna þess að ___.': {
+    file: 'fced1eb66477f941.mp3',
+    approved: false,
+    v: 'a4f566e85129',
+  },
+  'Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.': {
+    file: 'fee19355e75a3fda.mp3',
+    approved: false,
+    v: '3e8ac3e2a10c',
+  },
+  'Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.':
+    {
+      file: 'f2863b57f12482eb.mp3',
+      approved: false,
+      v: '163f5486bdb7',
+    },
+  seigt: {
+    file: '7f85dccce6884491.mp3',
+    approved: false,
+    v: '94b229e8c52a',
+  },
+  reiðhjól: {
+    file: '2b65b98310171cec.mp3',
+    approved: false,
+    v: 'f7fda6ed198e',
+  },
+  drynur: {
+    file: '46d4d290f6b4e3bd.mp3',
+    approved: false,
+    v: '6ec1900b1c8f',
+  },
+  'til að flytja vörur': {
+    file: '8d13992b0fe951ed.mp3',
+    approved: false,
+    v: '46be8f671011',
+  },
+  'til að bjarga fólki': {
+    file: '2b8dc91b3559c46c.mp3',
+    approved: false,
+    v: '6d14c84b3510',
+  },
+  'læknar fólk': {
+    file: 'def27851fbb32c5f.mp3',
+    approved: false,
+    v: '3428bfa86b26',
+  },
+  keppir: {
+    file: '661a03dd3273ef52.mp3',
+    approved: false,
+    v: 'dc1532bbf984',
+  },
+  'skapar list': {
+    file: 'cccb2b0ab106da76.mp3',
+    approved: false,
+    v: '21936fe5cdc2',
+  },
+  'úti á landi/í sveitinni': {
+    file: '85d3726b118578b0.mp3',
+    approved: false,
+    v: 'd277dd8f9f77',
+  },
+  'Það er byggt ___.': {
+    file: 'd69938e8bc3cf0d0.mp3',
+    approved: false,
+    v: '326e518e4580',
+  },
+  'Það er byggt ___ sem er ___.': {
+    file: '45f29a142a25ddc2.mp3',
+    approved: false,
+    v: '50ae1fa2d290',
+  },
+  'Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.': {
+    file: '787bdb4654bfebf0.mp3',
+    approved: false,
+    v: '3c48c33a0668',
+  },
+  teygjanlegt: {
+    file: '162e2507a7acd5e9.mp3',
+    approved: false,
+    v: '1a86f02f5d94',
+  },
+  skólameistari: {
+    file: 'a6be707c19eebeb3.mp3',
+    approved: false,
+    v: '7f6e4542a718',
+  },
+  'ræðum saman': {
+    file: '20c253b7737ef681.mp3',
+    approved: false,
+    v: '421042133828',
+  },
+  'kynnum verkefni': {
+    file: 'df9ada83d3749eb6.mp3',
+    approved: false,
+    v: '8790411846ad',
   },
 };

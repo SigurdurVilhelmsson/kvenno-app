@@ -19,7 +19,7 @@ vi.mock('../data/myndir', () => ({
     manneskja: { barn: '7176-skin-mulatto-hair-darkBrown' },
   },
   myndirDrog: { klaednadur: { buxur: 101, rautt: 102, peysa: 103 } },
-  ARASAAC_CREDIT: 'Myndtáknin eru eign ríkisstjórnar Aragóníu … ARASAAC …',
+  ARASAAC_CREDIT: 'Myndtáknin eru eign héraðsstjórnar Aragóníu … ARASAAC …',
 }));
 vi.mock('@kvenno/shared/components', () => ({
   Container: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -60,7 +60,7 @@ describe('pictograms on the A1 chips', () => {
         </Routes>
       </MemoryRouter>
     );
-    const subject = screen.getByRole('group', { name: 'Hvers konar klæðnaður er þetta?' });
+    const subject = screen.getByRole('group', { name: 'Hvaða flík er þetta?' });
     expect(pictures(within(subject).getByRole('button', { name: 'buxur' }))).toEqual([
       '/myndir/101.png',
     ]);

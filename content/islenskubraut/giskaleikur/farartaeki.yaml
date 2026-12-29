@@ -24,7 +24,7 @@ items:
       hver: [allir, bílstjórar]
       hvar: [á götunni]
       hvenaer: [á morgnana, á virkum dögum]
-  - name: hjól
+  - name: reiðhjól
     from: A1
     answers:
       Útlit: [lítið, með hjólum]
@@ -40,7 +40,7 @@ items:
       Útlit: [stórt, langt]
       Hljóð: [hátt]
       Efniviður: [úr málmi]
-      notagildi: [til að ferðast, til að flytja]
+      notagildi: [til að ferðast, til að flytja vörur]
       hver: [allir, flugmenn]
       hvar: [í loftinu, á flugvellinum]
   - name: skip
@@ -49,14 +49,14 @@ items:
       Útlit: [stórt, án hjóla]
       Hljóð: [lágt]
       Efniviður: [úr málmi]
-      notagildi: [til að flytja, til að vinna]
+      notagildi: [til að flytja vörur, til að vinna]
       hver: [sjómenn]
       hvar: [á sjónum, í höfninni]
   - name: mótorhjól
     from: A2
     answers:
       Útlit: [lítið, með hjólum]
-      Hljóð: [hátt, öskrar]
+      Hljóð: [hátt, drynur]
       Efniviður: [úr málmi]
       notagildi: [til að ferðast, til að keppa]
       hver: [fullorðnir]
@@ -68,7 +68,7 @@ items:
       Útlit: [stórt, langt, með hjólum]
       Hljóð: [hátt]
       Efniviður: [úr málmi]
-      notagildi: [til að ferðast, til að flytja]
+      notagildi: [til að ferðast, til að flytja vörur]
       hver: [allir]
       hvar: [á lestarstöðinni]
       hvenaer: [á virkum dögum]
@@ -85,9 +85,9 @@ items:
     from: B1
     answers:
       Útlit: [án hjóla]
-      Hljóð: [hátt, suðar]
+      Hljóð: [hátt, drynur]
       Efniviður: [úr málmi]
-      notagildi: [til að bjarga, til að flytja]
+      notagildi: [til að bjarga fólki, til að flytja vörur]
       hver: [flugmenn]
       hvar: [í loftinu]
       hvenaer: [í sérstökum tilvikum]

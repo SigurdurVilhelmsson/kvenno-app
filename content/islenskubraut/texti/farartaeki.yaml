@@ -4,21 +4,21 @@ confirmed: false
 A1:
   genre: Lýsing
   stages:
-    - name: Hvað er það?
+    - name: Hvað er þetta?
       text: Þetta er rúta. Rútan er stór og með hjólum.
-    - name: Útlit
+    - name: Útlit og hljóð
       text: Hún er úr málmi og það heyrist hátt í henni.
     - name: Notkun
       text: Hún ekur á götunni. Allir nota hana til að ferðast á morgnana.
 A2:
   genre: Lýsing
   stages:
-    - name: Hvað er það?
+    - name: Hvað er þetta?
       text: Þetta er skip sem siglir á sjónum.
-    - name: Útlit
+    - name: Útlit og hljóð
       text: Það er langt og stórt og án hjóla. Það er úr málmi og vélin suðar lágt.
     - name: Notkun
-      text: Sjómenn nota það til að vinna á veturna og á sumrin.
+      text: Sjómenn vinna á því á veturna og á sumrin.
 B1:
   genre: Útskýring
   stages:
@@ -27,8 +27,8 @@ B1:
     - name: Útskýring
       text: >-
         Ofan á þyrlunni eru langir spaðar sem snúast mjög hratt. Þegar spaðarnir snúast ýta þeir
-        lofti niður og þá lyftist þyrlan upp. Hún er úr málmi og gleri.
+        lofti niður og þá lyftist þyrlan beint upp.
     - name: Afleiðing
       text: >-
-        Þess vegna getur þyrla lent á litlum stöðum þar sem flugvél kemst ekki. Flugmenn nota hana
+        Þess vegna getur þyrla lent á litlu svæði þar sem flugvél kemst ekki. Flugmenn nota hana
         til að bjarga fólki á hálendinu og á sjónum.
