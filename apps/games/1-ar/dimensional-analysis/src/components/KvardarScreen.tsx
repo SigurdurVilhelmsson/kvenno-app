@@ -66,7 +66,7 @@ function Readings({ measured, tried }: { measured: readonly StripId[]; tried: Su
             tommur
           </th>
           <th scope="col" className={`${head} w-28 phone-land:w-[5.75rem]`}>
-            {tried ? sum(tried).label : 'reikningur'}
+            {tried ? sum(tried).label : 'reikniaðgerð'}
           </th>
         </tr>
       </thead>
@@ -130,7 +130,7 @@ function RulerPage({ onDone }: { onDone: () => void }) {
           </div>
           <div className="mt-2">
             <Segments
-              label="Reikningur"
+              label="Reikniaðgerð"
               options={SUMS.map(({ id, label }) => ({
                 value: id,
                 text: <span className="phone:text-xs phone:tracking-tight">{label}</span>,

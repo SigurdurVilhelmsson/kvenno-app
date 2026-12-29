@@ -51,7 +51,7 @@ describe('the ruler page', () => {
   it('asks for more strips first, then for a sum, and then says whether the sum held', () => {
     expect(rulerLine(['A'], 'hlutfall')).toBe('Mældu tvo borða í viðbót.');
     expect(rulerLine(['A', 'B'], null)).toBe('Mældu einn borða í viðbót.');
-    expect(rulerLine(['A', 'B', 'C'], null)).toBe('Prófaðu nú reikning á tölunum.');
+    expect(rulerLine(['A', 'B', 'C'], null)).toBe('Prófaðu nú reikniaðgerð á tölunum.');
     expect(rulerLine(['A', 'B', 'C'], 'mismunur')).toBe('Ekki sama talan fyrir alla borðana.');
     expect(rulerLine(['A', 'B', 'C'], 'hlutfall')).toBe('Sama talan fyrir alla borðana.');
   });

@@ -45,7 +45,7 @@ describe('percent composition in part 2', () => {
     expect(PERCENT_TABLES.map((t) => t.id)).toEqual(PERCENT_ITEMS.map((p) => p.id));
     expect(AEFA_ITEMS.slice(0, PERCENT_TABLES.length)).toEqual(PERCENT_TABLES);
     for (const table of PERCENT_TABLES) {
-      expect(table.columns.map((c) => c.label)).toEqual(['Massi í 1 mól', 'Massaprósenta']);
+      expect(table.columns.map((c) => c.label)).toEqual(['Massi í 1 móli', 'Massaprósenta']);
     }
   });
 

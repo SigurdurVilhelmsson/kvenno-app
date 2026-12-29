@@ -167,12 +167,12 @@ export const SCENARIOS: Scenario[] = [
       {
         text: '3,0 M, hærri styrkurinn',
         correct: false,
-        explanation: 'Daufari lausnin þynnir þá sterkari.',
+        explanation: 'Þynnri lausnin þynnir þá sem hefur hærri styrk.',
       },
       {
         text: '1,0 M, lægri styrkurinn',
         correct: false,
-        explanation: 'Með sterkari lausninni koma fleiri eindir í hvern lítra.',
+        explanation: 'Með lausninni sem hefur hærri styrk koma fleiri eindir í hvern lítra.',
       },
     ],
     concept:

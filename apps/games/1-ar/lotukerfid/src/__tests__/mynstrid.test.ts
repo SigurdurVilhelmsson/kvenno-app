@@ -142,7 +142,9 @@ describe('the predictions', () => {
       [true, true],
       [true, false],
     ]);
-    expect(said('germanium')).toContain('atómmassinn er 72,6 og eitt atóm tengist 4 vetnisatómum');
+    expect(said('germanium')).toContain(
+      'meðalatómmassinn er 72,6 og eitt atóm tengist 4 vetnisatómum'
+    );
     expect(said('germanium')).toContain('gallíum, sem fannst árið 1875. Það tengist 3');
   });
 

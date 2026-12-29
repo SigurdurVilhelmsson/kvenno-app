@@ -25,7 +25,7 @@ import {
 } from '@shared/utils';
 
 import { ELEMENTS, nameInSentence, type Element } from '../data/elements';
-import { chargeText, ionFormula, IONS, WORKED_IONS, type Ion } from '../data/ions';
+import { chargeText, ionFormula, IONS, signedCharge, WORKED_IONS, type Ion } from '../data/ions';
 import {
   AVERAGE_MASS_TOLERANCE,
   averageMass,
@@ -190,7 +190,7 @@ export function generateQuestions(): Question[] {
       ion,
       text: `Hversu margar rafeindir hefur ${ion.name} (${ionFormula(ion)})?`,
       correctAnswer: electrons,
-      explanation: `${el.name} hefur sætistöluna ${el.atomicNumber}, svo hlutlausa atómið hefur ${particleCount(el.atomicNumber, 'rafeind', 'rafeindir')}. ${ionFormula(ion)} ${lostOrGained} og hefur því ${particleCount(electrons, 'rafeind', 'rafeindir')}: ${el.atomicNumber} − (${chargeText(ion.charge)}) = ${electrons}. Róteindirnar eru áfram ${el.atomicNumber}.`,
+      explanation: `${el.name} hefur sætistöluna ${el.atomicNumber}, svo hlutlausa atómið hefur ${particleCount(el.atomicNumber, 'rafeind', 'rafeindir')}. ${ionFormula(ion)} ${lostOrGained} og hefur því ${particleCount(electrons, 'rafeind', 'rafeindir')}: ${el.atomicNumber} − (${signedCharge(ion.charge)}) = ${electrons}. Róteindirnar eru áfram ${el.atomicNumber}.`,
     });
   }
 

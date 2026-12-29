@@ -646,7 +646,7 @@ export function judgeVolume(id: SheetId, typed: Typed): Verdict {
   }
   if (near(value, (stockM * dilutedMl) / dilutedM, EVEN_TOLERANCE)) {
     return wrong(
-      `Þetta er meira en öll lausn 2. Lausn 1 er sterkari, svo úr henni þarf aðeins hluta af ${dilutedMl} mL. Skoðaðu hvor mólstyrkurinn stendur með hvoru rúmmálinu í jöfnunni.`
+      `Þetta er meira en öll lausn 2. Lausn 1 hefur hærri styrk, svo úr henni þarf aðeins hluta af ${dilutedMl} mL. Skoðaðu hvor mólstyrkurinn stendur með hvoru rúmmálinu í jöfnunni.`
     );
   }
   if (near(value, (dilutedM * stockMl) / stockM, EVEN_TOLERANCE)) {

@@ -187,7 +187,7 @@ describe('Part 2: the line that opens the next column names the one just passed'
 
     fillColumn(container, percent, 0);
     press(container, 'Athuga');
-    expect(container.textContent).toContain('Dálkurinn Massi í 1 mól er réttur.');
+    expect(container.textContent).toContain('Dálkurinn Massi í 1 móli er réttur.');
 
     press(container, 'Beint í reynsluformúluna');
     for (const [index, heading] of ['Mól', 'Hlutfall'].entries()) {

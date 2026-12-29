@@ -63,7 +63,7 @@ describe('Mynstrið', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(MYNSTRID_TITLE);
     expect(rows()).toEqual(['Li Be B C N', 'O F Na Mg Al', 'Si P S Cl K', 'Ca']);
     expect(ticks()).toBe(0);
-    expect(read('C')).toBe('atómmassi 12, vetnisatóm 4');
+    expect(read('C')).toBe('meðalatómmassi 12, vetnisatóm 4');
     expect(onward()).toBeNull();
   });
 
@@ -113,7 +113,7 @@ describe('Mynstrið', () => {
     toPredictions(1);
     expect(page()).not.toContain('eðalgös');
     expect(cell('Ar')).toBeNull();
-    expect(read('K')).toBe('atómmassi 39, vetnisatóm 1');
+    expect(read('K')).toBe('meðalatómmassi 39, vetnisatóm 1');
     predict(1);
     expect(rows()[1]).toBe('Na Mg Al Si P S Cl Ar');
     expect(read('K')).toBe('sætistala 19, vetnisatóm 1');

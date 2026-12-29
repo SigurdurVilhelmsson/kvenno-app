@@ -225,7 +225,7 @@ export const problems: Problem[] = [
     equation: '4Fe + 3O₂ → 2Fe₂O₃',
     poolIds: ['mm-Fe', 'jafna-Fe-Fe2O3', 'mm-Fe2O3', 'jafna-Fe-O2', 'mm-O2'],
     hint: 'Fjögur mól af járni gefa tvö mól af ryði. Ryðið á að vega meira en naglinn, því súrefnið bætist við.',
-    why: 'Ryð vegur meira en járnið sem það kom úr. Þess vegna er hægt að meta tæringu í brú eða skipi með því einu að vigta.',
+    why: 'Ryð vegur meira en járnið sem það kom úr. Þess vegna má fylgjast með tæringu málmhlutar með því einu að vigta hann.',
     expectedValue: 3.57398,
     expectedSteps: 3,
   },

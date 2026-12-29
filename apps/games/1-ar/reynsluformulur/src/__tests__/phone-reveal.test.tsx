@@ -424,7 +424,7 @@ describe('2. Reikna reynsluformúlu', () => {
     expect(scrollBy).not.toHaveBeenCalled();
     expect(focused()).toBe(promptBox());
     expect(focused()?.textContent).toContain('dálkur 2 af 2');
-    expect(focused()?.textContent).toContain('Dálkurinn Massi í 1 mól er réttur.');
+    expect(focused()?.textContent).toContain('Dálkurinn Massi í 1 móli er réttur.');
     expect(field(first, 1)).toBeTruthy();
   });
 

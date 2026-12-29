@@ -94,7 +94,7 @@ function percentTable(item: PercentItem): TableItem {
     columns: [
       {
         key: 'mass',
-        label: 'Massi í 1 mól',
+        label: 'Massi í 1 móli',
         prompt:
           'Hve mörg grömm af hverju frumefni eru í einu móli af efninu? Margfaldaðu fjölda atómanna í formúlunni með mólmassa frumefnisins.',
         given: (el) => `${row(el).subscript} × ${fmt(row(el).atomicMass, 3)}`,

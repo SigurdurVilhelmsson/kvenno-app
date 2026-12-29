@@ -145,7 +145,7 @@ export const SAMPLES: readonly Sample[] = [
     glass: 7,
     element: element('I'),
     look: 'Dökkir kristallar sem glitrar á og dauf, fjólublá gufa.',
-    heft: 'Glasið er lokað: joð á ekki að snerta.',
+    heft: 'Glasið er lokað: þetta efni á ekki að snerta.',
     tell: 'Fjólubláa gufan segir til um joð.',
     hint: 'Fjólublá gufa er einkenni þessa frumefnis. Það er eitt af halógenunum.',
     shape: 'kristallar',

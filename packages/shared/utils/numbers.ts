@@ -170,7 +170,17 @@ export function counted(count: number, one: string, many: string): string {
   return `${count} ${countForm(count, one, many)}`;
 }
 
-/** The noun of `counted` alone, where the number stands apart from it. */
+/**
+ * The noun of `counted` alone, where the number stands apart from it.
+ *
+ * A number with decimals takes the singular only where 1 is its one digit, wherever it stands:
+ * `0,1 móli`, `0,01 móli`, and `0,25 mólum`, `2,1 mólum` (Siggi, 2026-12-29: "1 takes the
+ * singular, on its own, where ever it is in a number: 1, 0,1, 0,01 etc. Any other numbers are
+ * plural."). Print the number yourself: `counted` writes a full stop in a decimal.
+ */
 export function countForm<T>(count: number, one: T, many: T): T {
-  return count % 10 === 1 && count % 100 !== 11 ? one : many;
+  if (Number.isInteger(count)) return count % 10 === 1 && count % 100 !== 11 ? one : many;
+  // Twelve figures, so the last bit of a sum (0,1 + 0,2, or 1,0000000000000002) decides nothing.
+  const digits = Math.abs(count).toPrecision(12).replace(/e.*$/, '').replace(/[.0]/g, '');
+  return digits === '1' ? one : many;
 }

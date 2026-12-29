@@ -107,7 +107,7 @@ export const FIRST_PREDICTION: PuzzlePrediction = {
   ],
   outcome: String(lowestCounts(ca, anion('cl')).anion),
   explanation: [
-    'Tveir tappar þurfa tvö göt. Þá jafnast hleðslurnar út og efnið er rafhlutlaust.',
+    'Tveir tappar þurfa tvö göt. Þá jafnast hleðslurnar út og efnið er óhlaðið.',
     `Formúlan segir hlutfall jónanna: í {${formulaOf(ca, anion('cl'))}} eru tvær klóríðjónir á móti hverri kalsíumjón.`,
   ],
 };

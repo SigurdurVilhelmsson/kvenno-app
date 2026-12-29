@@ -297,7 +297,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 13,
     requireInteger: true,
     explanation:
-      '2,0 L = 2000 mL. 2000 mL ÷ 150 mL = 13,3. Aðeins heilir skammtar teljast, svo þeir verða 13.',
+      '2,0 L = 2000 mL. 2000 mL / 150 mL = 13,3. Aðeins heilir skammtar teljast, svo þeir verða 13.',
   },
   {
     id: 'L3-6',
@@ -393,7 +393,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionUnit: 'mL',
     expectedAnswer: 20,
     requireInteger: true,
-    explanation: 'Deildu heildarmagninu með skammtastærðinni: 500 mL ÷ 25 mL = 20 skammtar.',
+    explanation: 'Deildu heildarmagninu með skammtastærðinni: 500 mL / 25 mL = 20 skammtar.',
   },
   {
     id: 'L3-12',
@@ -427,7 +427,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 6,
     requireInteger: true,
     explanation:
-      'Breyttu fyrst g í mg (1,5 g = 1500 mg) og deildu síðan með 250 mg/töflu: 1500 mg ÷ 250 mg/töflu = 6 töflur.',
+      'Breyttu fyrst g í mg (1,5 g = 1500 mg) og deildu síðan með 250 mg/töflu: 1500 mg / (250 mg/töflu) = 6 töflur.',
   },
   {
     id: 'L3-14',
@@ -447,7 +447,7 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'error_analysis',
     prompt:
       'Nemandi reyndi að reikna massa úr rúmmáli. Hann hafði 50 mL og eðlismassa 2,7 g/mL en fékk 18,5 g. Hvað fór úrskeiðis?',
-    incorrectWork: '50 mL ÷ 2,7 g/mL = 18,5 g',
+    incorrectWork: '50 mL / (2,7 g/mL) = 18,5 g',
     correctAnswer: 135,
     correctUnit: 'g',
     errorExplanation:
@@ -467,7 +467,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hverri flösku',
     expectedAnswer: 10,
     requireInteger: true,
-    explanation: 'Breyttu fyrst 2,5 L í mL: 2500 mL. Síðan er 2500 mL ÷ 250 mL = 10 flöskur.',
+    explanation: 'Breyttu fyrst 2,5 L í mL: 2500 mL. Síðan er 2500 mL / 250 mL = 10 flöskur.',
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -560,7 +560,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hvert deig',
     expectedAnswer: 4,
     requireInteger: true,
-    explanation: '2 kg = 2000 g. 2000 g ÷ 500 g/deig = 4 deig.',
+    explanation: '2 kg = 2000 g. 2000 g / (500 g/deig) = 4 deig.',
   },
 
   // ─── APÓTEK ────────────────────────────────────────────────────────────────
@@ -626,7 +626,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hverju hylki',
     expectedAnswer: 3,
     requireInteger: true,
-    explanation: '0,6 g = 600 mg. 600 mg ÷ 200 mg/hylki = 3 hylki.',
+    explanation: '0,6 g = 600 mg. 600 mg / (200 mg/hylki) = 3 hylki.',
   },
   {
     id: 'L3-PHARM-5',
@@ -673,7 +673,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 7,
     requireInteger: true,
     explanation:
-      '325 ÷ 50 = 6,5 pakkar. Þú getur ekki keypt hálfan pakka, svo það þarf að kaupa 7. Hér er námundað upp.',
+      '325 / 50 = 6,5 pakkar. Þú getur ekki keypt hálfan pakka, svo það þarf að kaupa 7. Hér er námundað upp.',
   },
   {
     id: 'L3-ENG-3',
@@ -702,7 +702,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Massi múrsteins',
     expectedAnswer: 800,
     requireInteger: true,
-    explanation: '2 tonn = 2000 kg. 2000 kg ÷ 2,5 kg/stein = 800 steinar.',
+    explanation: '2 tonn = 2000 kg. 2000 kg / (2,5 kg/stein) = 800 steinar.',
   },
   {
     id: 'L3-ENG-5',
@@ -759,7 +759,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Lengd laugar',
     expectedAnswer: 40,
     requireInteger: true,
-    explanation: '1 km = 1000 m. 1000 m ÷ 25 m/ferð = 40 ferðir.',
+    explanation: '1 km = 1000 m. 1000 m / (25 m/ferð) = 40 ferðir.',
   },
   {
     id: 'L3-SPORT-4',
@@ -861,6 +861,6 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 47,
     requireInteger: true,
     explanation:
-      '3,5 km = 3500 m. 3500 m ÷ 73 m/flugvél = 47,9. Hér er námundað niður því hálf flugvél kemst ekki fyrir.',
+      '3,5 km = 3500 m. 3500 m / (73 m/flugvél) = 47,9. Hér er námundað niður því hálf flugvél kemst ekki fyrir.',
   },
 ];

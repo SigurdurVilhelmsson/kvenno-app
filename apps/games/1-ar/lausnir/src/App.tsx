@@ -175,7 +175,7 @@ function App() {
                 data-level-card="naermynd"
                 onClick={() => setScreen('naermynd')}
                 title="Nærmynd"
-                subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, ögn fyrir ögn, og hvers vegna peran logar skært, dauft eða alls ekki."
+                subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, eind fyrir eind, og hvers vegna peran logar skært, dauft eða alls ekki."
               />
 
               {/* Rafkleyfi (book ch. 11): what a solute becomes in water, before its amount is

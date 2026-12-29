@@ -50,7 +50,7 @@ export const TOOLS: Tool[] = [
   },
   {
     id: 'litid',
-    name: 'Mæliglas lítið',
+    name: 'Minna mæliglas',
     quantity: 'Rúmmál',
     unit: 'mL',
     division: 0.2,
@@ -59,7 +59,7 @@ export const TOOLS: Tool[] = [
   },
   {
     id: 'staerra',
-    name: 'Mæliglas stærra',
+    name: 'Stærra mæliglas',
     quantity: 'Rúmmál',
     unit: 'mL',
     division: 1,

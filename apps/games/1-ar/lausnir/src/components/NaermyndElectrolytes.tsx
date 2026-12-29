@@ -163,7 +163,7 @@ const LEGEND: Record<NaermyndSolute, Glyph[]> = {
 const mmol = (v: number) => `${formatDecimal(v, 2)} mmól`;
 
 /** What one particle on a picture stands for, with the unit in words. */
-const SCALE = `Hver ögn stendur fyrir ${mmol(
+const SCALE = `Hver eind stendur fyrir ${mmol(
   1 / PER_MMOL
 )} (1 mmól er þúsundasti hluti úr móli). Vatnssameindirnar eru ekki teiknaðar.`;
 

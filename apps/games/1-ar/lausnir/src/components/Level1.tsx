@@ -170,7 +170,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             revealed
           />
           <InfoBox heading="Eindirnar á myndunum" level={2} className="mt-3">
-            Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ agnir. Hér
+            Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ eindir. Hér
             er hún kölluð eind.
           </InfoBox>
           <InfoBox kind="remember" level={2} className="mt-3">

@@ -100,7 +100,7 @@ const RECORD_ROWS: { key: RecordRow; label: string }[] = [
   { key: 'start', label: 'Í byrjun (mól)' },
   { key: 'change', label: 'Breyting (mól)' },
   { key: 'end', label: 'Mól í lokin (mól)' },
-  { key: 'endMass', label: 'Massi í lok (g)' },
+  { key: 'endMass', label: 'Massi í lokin (g)' },
 ];
 
 /** The row of the Mæliblað an item fills in. */
@@ -546,7 +546,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
         );
       default:
         return fromRecord(
-          ['Í lokin (mól)', 'Mólmassi (g/mól)'],
+          ['Mól í lokin (mól)', 'Mólmassi (g/mól)'],
           ([...PRODUCTS, chain.excess] as Species[]).map((species) => ({
             label: weighedFormulaOf(species),
             cells: [chain.end[species].text, molarMass(species).text],

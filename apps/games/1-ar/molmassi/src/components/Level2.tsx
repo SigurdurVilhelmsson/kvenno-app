@@ -12,6 +12,7 @@ import {
 } from '@shared/components';
 import { useEscapeKey } from '@shared/hooks';
 import {
+  countForm,
   formatDecimal,
   formatScientific,
   revealSpan,
@@ -262,7 +263,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
             'Þú virðist hafa notað mólmassann. Spurt er um fjölda einda og hann fæst með tölu Avogadros.',
         },
       ]),
-      questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} mól af ${label}?`,
+      questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
       solutionSteps: `${formatDecimal(n)} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${fmt(ans)} ${particles}\nEiningin mól styttist út.`,
     };
   }
@@ -302,7 +303,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
           reason: `Þú virðist hafa deilt með fjölda atómanna í formúlunni. Atómin eru fleiri en ${unitWord.definite}, ekki færri.`,
         },
       ]),
-      questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${formatDecimal(n)} mól af ${label}?`,
+      questionText: `Hversu mörg ${atomWord(element.symbol)} (${element.symbol}) eru í ${formatDecimal(n)} ${countForm(n, 'móli', 'mólum')} af ${label}?`,
       // Each `mól` says what it is a mole of, so that the two that cancel can be told apart.
       solutionSteps: `Í hverri ${c.ionic ? 'formúlueiningu' : 'sameind'} af ${c.formula} eru ${element.count} ${element.symbol}-atóm.\n${formatDecimal(n)} mól ${c.formula} × (${element.count} mól ${element.symbol} / 1 mól ${c.formula}) × (6,022 × 10²³ atóm / 1 mól ${element.symbol}) = ${fmt(ans)} atóm\nEiningarnar mól ${c.formula} og mól ${element.symbol} styttast út.`,
     };
