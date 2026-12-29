@@ -12,8 +12,8 @@
 /** Refresh a token this close to expiry rather than send one the server may already refuse. */
 const REFRESH_MARGIN_MS = 5 * 60 * 1000;
 
-export const NOT_SIGNED_IN = 'Innskráning fannst ekki. Endurhlaðið síðuna og skráið ykkur inn.';
-export const SESSION_EXPIRED = 'Innskráningin er útrunnin. Skráið ykkur inn aftur.';
+export const NOT_SIGNED_IN = 'Innskráning fannst ekki. Opnaðu síðuna aftur og skráðu þig inn.';
+export const SESSION_EXPIRED = 'Innskráningin er útrunnin. Skráðu þig inn aftur.';
 
 /** `{ Authorization: 'Bearer …' }` for the current user. */
 export async function authHeaders(): Promise<Record<string, string>> {

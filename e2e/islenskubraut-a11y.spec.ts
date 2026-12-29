@@ -100,7 +100,7 @@ for (const id of CATEGORIES) {
     if ((await words.count()) > 0) await words.first().click();
     await expect(page.getByTestId('smidur-setning')).toBeVisible();
     // The drill too, after a wrong pick, so its feedback is checked as well.
-    const drill = page.getByRole('group', { name: 'Myndir orðsins' }).getByRole('button');
+    const drill = page.getByRole('group', { name: 'Beygingarmyndir orðsins' }).getByRole('button');
     if ((await drill.count()) > 0) await drill.first().click();
     await expectNoViolations(page, `smiður ${id}`);
   });

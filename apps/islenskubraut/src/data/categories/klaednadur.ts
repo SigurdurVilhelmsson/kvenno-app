@@ -11,7 +11,7 @@ export const klaednadur: Category = {
   id: 'klaednadur',
   name: 'Föt og klæðnaður',
   icon: '👕',
-  description: 'Orðaforði um föt — tegundir, litir, efni og hvenær þau eru notuð',
+  description: 'Orðaforði um föt: tegundir, litir, efni og hvenær þau eru notuð',
   color: '#A6500C',
   subCategories: [
     {

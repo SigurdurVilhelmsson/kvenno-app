@@ -105,7 +105,7 @@ export function App() {
 
       <Footer
         department="Íslenskubraut"
-        subtitle="Verkfæri fyrir kennara í íslenskunámi innflytjenda og flóttamanna"
+        subtitle="Verkfæri fyrir kennara sem kenna innflytjendum og flóttafólki íslensku"
       />
       <BottomNav activeTab="islenskubraut" />
     </div>

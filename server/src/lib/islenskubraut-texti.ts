@@ -121,7 +121,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'fiskur',
               },
               {
-                text: ' sem býr ',
+                text: ' sem lifir ',
               },
               {
                 gap: 'í sjónum',
@@ -167,7 +167,7 @@ export const texti: Record<string, Texti> = {
             name: 'Hver og hvenær?',
             parts: [
               {
-                text: 'Veiðimenn veiða þorsk ',
+                text: 'Sjómenn veiða þorsk ',
               },
               {
                 gap: 'á veturna',
@@ -537,13 +537,13 @@ export const texti: Record<string, Texti> = {
                 text: 'Skyr er íslenskt og þykkara en jógúrt. Það er ',
               },
               {
-                gap: 'milt',
+                gap: 'súrt',
               },
               {
                 text: ' á bragðið en jógúrt er oft ',
               },
               {
-                gap: 'súrari',
+                gap: 'mildari',
               },
               {
                 text: ' og ',
@@ -582,11 +582,11 @@ export const texti: Record<string, Texti> = {
           'bragðmikið',
           'hvít',
           'köld',
-          'milt',
+          'mildari',
           'mjólkurvörur',
           'mjúk',
           'sem millimál',
-          'súrari',
+          'súrt',
           'sætari',
         ],
       },
@@ -648,7 +648,7 @@ export const texti: Record<string, Texti> = {
             name: 'Notkun',
             parts: [
               {
-                text: 'Hún fer ',
+                text: 'Hún ekur ',
               },
               {
                 gap: 'á götunni',
@@ -695,7 +695,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'skip',
               },
               {
-                text: ' sem fer ',
+                text: ' sem siglir ',
               },
               {
                 gap: 'á sjónum',

@@ -104,7 +104,8 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
     three games PR #303 changed are that PR's, not the build before it.
   - **The backend is the new one.** `/api/analyze`, `/api/analyze-2ar` and
     `/api/islenskubraut/pdf` answer 404. `/api/lab-reports/assess` answers 503
-    `Innskráning er ekki stillt á þjóninum`: the two Azure settings are not in `server/.env`,
+    `Innskráning hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.` (until
+    2026-12-29 `Innskráning er ekki stillt á þjóninum`): the two Azure settings are not in `server/.env`,
     the intended state while the tool is paused (D4). Both lab-reports pages show the pause text.
   - **In a browser:** thirteen pages (the hubs, five games, both lab-reports pages, Íslenskubraut's
     grid, a card and the review page) open in Chromium with no console error and no failed
@@ -11469,10 +11470,11 @@ endurgert. Það verður tekið aftur í notkun á næstu önn.`, and `Í hléi`
         should print 401. (Until 2026-12-24 this check named `/api/analyze-2ar`, which is
         removed and now answers 404.)
   - [ ] **The two error messages a student may see** were drafted by Claude
-        (`apps/lab-reports/src/utils/authToken.ts`): `Innskráning fannst ekki. Endurhlaðið síðuna
-og skráið ykkur inn.` and `Innskráningin er útrunnin. Skráið ykkur inn aftur.`; the
-        server's are `Innskráning þarf — skráðu þig inn aftur` (401) and `Innskráning er ekki
-stillt á þjóninum` (503). Read them once.
+        (`apps/lab-reports/src/utils/authToken.ts`): `Innskráning fannst ekki. Opnaðu síðuna aftur
+og skráðu þig inn.` and `Innskráningin er útrunnin. Skráðu þig inn aftur.`; the
+        server's are `Þú þarft að skrá þig inn aftur.` (401) and `Innskráning hefur ekki verið
+sett upp á þjóninum. Láttu kennarann þinn vita.` (503). Reworded by the site text review on
+        2026-12-29 (C101). Read them once.
 - [ ] **Spend limit and usage alerts on the Anthropic key** (hand, Anthropic Console), and a look
       at usage since November 2025: the older LabReports backend, with no origin check or rate
       limit, probably served the site until the 2026-08-15 switch (commit `2538c79`).

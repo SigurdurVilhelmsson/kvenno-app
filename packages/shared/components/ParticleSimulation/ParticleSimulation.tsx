@@ -59,7 +59,7 @@ export const ParticleSimulation: React.FC<ParticleSimulationProps> = ({
   showLegend = true,
   showVelocityVectors = false,
   enhancedRendering,
-  ariaLabel = 'Particle simulation',
+  ariaLabel = 'Hermun á hreyfingu einda',
   className = '',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);

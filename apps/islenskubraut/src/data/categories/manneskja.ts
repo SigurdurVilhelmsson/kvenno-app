@@ -11,7 +11,7 @@ export const manneskja: Category = {
   id: 'manneskja',
   name: 'Manneskja',
   icon: '👤',
-  description: 'Orðaforði um fólk — útlit, starf og athafnir',
+  description: 'Orðaforði um fólk: útlit, starf og athafnir',
   color: '#7B2CBF',
   subCategories: [
     {

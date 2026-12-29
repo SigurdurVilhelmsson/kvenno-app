@@ -12,7 +12,7 @@ export const categories: Category[] = [
     id: 'dyr',
     name: 'Dýr',
     icon: '🐾',
-    description: 'Orðaforði um dýr — gæludýr, villt dýr og húsdýr',
+    description: 'Orðaforði um dýr: gæludýr, villt dýr og húsdýr',
     color: '#2D6A4F',
     subCategories: [
       {
@@ -435,7 +435,7 @@ export const categories: Category[] = [
     id: 'matur',
     name: 'Matur og drykkur',
     icon: '🍽️',
-    description: 'Orðaforði um mat og drykk — tegundir, bragð og undirbúning',
+    description: 'Orðaforði um mat og drykk: tegundir, bragð og undirbúning',
     color: '#BF3B1A',
     subCategories: [
       {
@@ -994,7 +994,7 @@ export const categories: Category[] = [
     id: 'farartaeki',
     name: 'Farartæki',
     icon: '🚗',
-    description: 'Orðaforði um farartæki — á landi, sjó og í lofti',
+    description: 'Orðaforði um farartæki: á landi, sjó og í lofti',
     color: '#264653',
     subCategories: [
       {
@@ -1466,7 +1466,7 @@ export const categories: Category[] = [
     id: 'manneskja',
     name: 'Manneskja',
     icon: '👤',
-    description: 'Orðaforði um fólk — útlit, starf og athafnir',
+    description: 'Orðaforði um fólk: útlit, starf og athafnir',
     color: '#7B2CBF',
     subCategories: [
       {
@@ -1855,7 +1855,7 @@ export const categories: Category[] = [
     id: 'stadir',
     name: 'Staðir og byggingar',
     icon: '🏠',
-    description: 'Orðaforði um staði — tegundir bygginga og hvað maður gerir þar',
+    description: 'Orðaforði um staði: tegundir bygginga og hvað maður gerir þar',
     color: '#C1121F',
     subCategories: [
       {
@@ -2312,7 +2312,7 @@ export const categories: Category[] = [
     id: 'klaednadur',
     name: 'Föt og klæðnaður',
     icon: '👕',
-    description: 'Orðaforði um föt — tegundir, litir, efni og hvenær þau eru notuð',
+    description: 'Orðaforði um föt: tegundir, litir, efni og hvenær þau eru notuð',
     color: '#A6500C',
     subCategories: [
       {
@@ -2837,7 +2837,7 @@ export const categories: Category[] = [
     id: 'skolinn',
     name: 'Skólinn',
     icon: '🏫',
-    description: 'Orðaforði um skólann — hluti, staði, fög og fyrirmæli',
+    description: 'Orðaforði um skólann: hluti, staði, fög og fyrirmæli',
     color: '#1D4ED8',
     draft: true,
     subCategories: [
@@ -2954,7 +2954,7 @@ export const categories: Category[] = [
     teacherNotes: [
       {
         level: 'A1',
-        text: 'Nemandi bendir á hluti og staði í skólanum og nefnir þá. Æfið fyrirmælin í raun, til dæmis með því að biðja nemandann að lesa eða skrifa.',
+        text: 'Nemandi bendir á hluti og staði í skólanum og nefnir þá. Æfið fyrirmælin í verki, til dæmis með því að biðja nemandann að lesa eða skrifa.',
       },
       {
         level: 'A2',
@@ -2962,7 +2962,7 @@ export const categories: Category[] = [
       },
       {
         level: 'B1',
-        text: 'Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi, að segja frá, útskýra, rökstyðja og ræða. Námsorðin koma úr LÍNO-2 og eru notuð í öllum fögum.',
+        text: 'Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi: að segja frá, útskýra, rökstyðja og ræða. Námsorðin koma úr LÍNO-2 og eru notuð í öllum fögum.',
       },
     ],
     guidingQuestions: [

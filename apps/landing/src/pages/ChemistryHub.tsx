@@ -33,7 +33,7 @@ export function ChemistryHub() {
     <div className="pt-4 md:pt-5">
       <Breadcrumbs items={breadcrumbItems} />
       <h1 className="font-heading text-3xl md:text-4xl font-bold text-warm-900">Efnafræði</h1>
-      <p className="mt-1 mb-6 text-warm-600">Veldu ár, eða farðu beint í viðfangsefni.</p>
+      <p className="mt-1 mb-6 text-warm-600">Veldu ár eða farðu beint í viðfangsefni.</p>
 
       <div className="grid gap-x-6 gap-y-8 md:grid-cols-3">
         {YEARS.map((year) => {

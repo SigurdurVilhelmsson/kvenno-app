@@ -690,7 +690,7 @@ describe('the listening page', () => {
     const text = reviewText(old, '2026-10-17');
     expect(text).not.toContain('Réttar: „les“');
     expect(text).toContain(
-      'Metnar áður en upptakan var gerð aftur, eða ekki lengur á spjöldunum: „les“'
+      'Metnar áður en upptakan var gerð aftur eða ekki lengur á spjöldunum: „les“'
     );
   });
 });

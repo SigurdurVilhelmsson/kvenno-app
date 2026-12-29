@@ -133,7 +133,7 @@ function App() {
       <div className="min-h-screen">
         {/* Accessibility Skip Link */}
         <a href="#main-content" className="skip-link">
-          Fara beint í efni
+          Fara beint í efnið
         </a>
 
         {/* Main Content */}

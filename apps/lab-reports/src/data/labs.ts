@@ -137,7 +137,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -146,7 +146,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -155,7 +155,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -164,7 +164,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -395,7 +395,7 @@ export const LABS: Lab[] = [
           {
             id: 'heild/samraemi',
             text: 'Greinilegt samræmi er milli kafla skýrslunnar.',
-            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.',
+            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.',
             judgedBy: 'tool',
           },
           {
@@ -492,7 +492,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -501,7 +501,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -510,7 +510,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -519,7 +519,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -528,7 +528,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -764,7 +764,7 @@ export const LABS: Lab[] = [
           {
             id: 'heild/samraemi',
             text: 'Greinilegt samræmi er milli kafla skýrslunnar.',
-            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.',
+            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.',
             judgedBy: 'tool',
           },
           {
@@ -861,7 +861,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -870,7 +870,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -879,7 +879,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -888,7 +888,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -897,7 +897,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
           },
           {
@@ -1168,7 +1168,7 @@ export const LABS: Lab[] = [
           {
             id: 'heild/samraemi',
             text: 'Greinilegt samræmi er milli kafla skýrslunnar.',
-            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.',
+            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.',
             judgedBy: 'tool',
           },
           {

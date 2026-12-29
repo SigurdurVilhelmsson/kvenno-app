@@ -569,7 +569,7 @@ export function MoleculeViewer3D({
       // Busy until the scene has drawn. The canvas appears at once, so it does not say the
       // view is ready; the loading text over it shows for exactly as long as this is true.
       aria-busy={!sceneReady}
-      aria-label="Þrívíð sameindasýn — nota örvatakka til að snúa, + / − til að súma, R til að núllstilla"
+      aria-label="Þrívíð sameindasýn: nota örvatakka til að snúa, + / − til að súma, R til að núllstilla"
       className={`molecule-viewer-3d relative focus-visible:outline-3 focus-visible:outline focus-visible:outline-blue-500 focus-visible:outline-offset-2 ${className}`}
       style={{
         width: typeof width === 'number' ? `${width}px` : width,

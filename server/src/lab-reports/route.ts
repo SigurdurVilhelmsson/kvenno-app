@@ -56,12 +56,12 @@ const MESSAGES = {
   noText:
     'Það fannst enginn texti í skjalinu. Skilaðu skýrslunni sem Word-skjali eða PDF með texta, ekki sem mynd eða skönnuðu skjali.',
   tooLong: `Skjalið er of langt (hámark ${MAX_PAGES} blaðsíður)`,
-  unreadable: 'Gat ekki unnið úr skjalinu. Vinsamlegast reyndu aftur.',
+  unreadable: 'Ekki tókst að vinna úr skjalinu. Reyndu aftur.',
   serverFault: 'Villa við vinnslu skjals',
-  notConfigured: 'Greining er ekki stillt á þjóninum',
+  notConfigured: 'Yfirferðin hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.',
   refused: 'Ekki tókst að fara yfir þessa skýrslu. Láttu kennarann þinn vita.',
-  failed: 'Villa við greiningu — reyndu aftur síðar',
-  tooSlow: 'Greining tók of langan tíma',
+  failed: 'Villa kom upp við yfirferðina. Reyndu aftur síðar.',
+  tooSlow: 'Yfirferðin tók of langan tíma. Reyndu aftur síðar.',
 } as const;
 
 export interface RouterOptions {

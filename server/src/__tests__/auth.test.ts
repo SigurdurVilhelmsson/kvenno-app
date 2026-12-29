@@ -87,7 +87,7 @@ describe('the Claude endpoint', () => {
   it.each(endpoints)('%s refuses a request with no token (401)', async (path) => {
     const res = await request(app).post(path).set('Origin', 'https://kvenno.app').send({});
     expect(res.status).toBe(401);
-    expect(res.body.error).toMatch(/Innskráning/);
+    expect(res.body.error).toMatch(/skrá þig inn/);
   });
 
   it.each(endpoints)('%s refuses a forged token (401)', async (path) => {

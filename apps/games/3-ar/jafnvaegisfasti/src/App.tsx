@@ -154,7 +154,7 @@ function App() {
       )}
 
       <a href="#main-content" className="skip-link">
-        Fara beint í efni
+        Fara beint í efnið
       </a>
 
       <main

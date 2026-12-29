@@ -27,7 +27,7 @@ export const egget: Record<string, Egget> = {
       A2: [
         'Ég get lýst dýri með tveimur eða þremur orðum.',
         'Ég get sagt hvað dýrið étur og hvar það býr.',
-        'Ég get sagt hvernig dýrið er við snertingu.',
+        'Ég get sagt hvernig dýrið er viðkomu.',
         'Ég get spurt félaga minn um dýr og skilið svarið.',
       ],
       B1: [
@@ -71,7 +71,7 @@ export const egget: Record<string, Egget> = {
         'Ég get spurt: „Hvar er hægt að nota þetta?“',
       ],
       A2: [
-        'Ég get sagt hversu stórt farartæki er og úr hverju það er.',
+        'Ég get sagt hversu stórt farartækið er og úr hverju það er.',
         'Ég get sagt hver notar farartækið.',
         'Ég get sagt hvenær farartækið er notað.',
         'Ég get spurt félaga minn um farartæki og skilið svarið.',
@@ -91,7 +91,7 @@ export const egget: Record<string, Egget> = {
         'Ég get sagt hvað manneskjan gerir.',
         'Ég get sagt hvort manneskjan er ung eða gömul.',
         'Ég get sagt hvar manneskjan er.',
-        'Ég get notað hún og hann rétt.',
+        'Ég get notað „hún“ og „hann“ rétt.',
       ],
       A2: [
         'Ég get lýst útliti manneskju.',
@@ -140,7 +140,7 @@ export const egget: Record<string, Egget> = {
         'Ég get spurt: „Hvernig lítur það út?“',
       ],
       A2: [
-        'Ég get lýst lit flíkur, efni hennar og hvernig hún er við snertingu.',
+        'Ég get sagt hvernig flíkin er á litinn, úr hverju hún er og hvernig hún er viðkomu.',
         'Ég get sagt hvenær maður klæðist flíkinni.',
         'Ég get sagt hver notar flíkina.',
         'Ég get spurt félaga minn um föt og skilið svarið.',
@@ -148,7 +148,7 @@ export const egget: Record<string, Egget> = {
       B1: [
         'Ég get ráðlagt öðrum hvernig best er að klæða sig í kulda og bleytu.',
         'Ég get borið saman tvær flíkur.',
-        'Ég get sagt hvaða föt mér finnst þægileg og hvers vegna.',
+        'Ég get sagt hvaða föt mér finnast þægileg og hvers vegna.',
         'Ég get skrifað stutta lýsingu á flík.',
       ],
     },

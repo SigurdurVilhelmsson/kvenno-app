@@ -11,7 +11,7 @@ export const dyr: Category = {
   id: 'dyr',
   name: 'Dýr',
   icon: '🐾',
-  description: 'Orðaforði um dýr — gæludýr, villt dýr og húsdýr',
+  description: 'Orðaforði um dýr: gæludýr, villt dýr og húsdýr',
   color: '#2D6A4F',
   subCategories: [
     {

@@ -170,12 +170,14 @@ export async function requireLogin(req: Request, res: Response, next: NextFuncti
   const config = configFromEnv();
   if (!config) {
     console.error('[auth] AZURE_TENANT_ID and AZURE_CLIENT_ID must be set in server/.env');
-    return res.status(503).json({ error: 'Innskráning er ekki stillt á þjóninum' });
+    return res.status(503).json({
+      error: 'Innskráning hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.',
+    });
   }
   const match = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '');
   const user = match ? await verifyIdToken(match[1], config) : null;
   if (!user) {
-    return res.status(401).json({ error: 'Innskráning þarf — skráðu þig inn aftur' });
+    return res.status(401).json({ error: 'Þú þarft að skrá þig inn aftur.' });
   }
   res.locals.user = user;
   next();

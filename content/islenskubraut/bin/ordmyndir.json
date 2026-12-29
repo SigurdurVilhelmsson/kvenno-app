@@ -2283,6 +2283,18 @@
         }
       ]
     },
+    "ekur": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "aka",
+          "guid": "e8b0f6437c191fb87e6d01ec7121a51a",
+          "ofl": "so",
+          "kyn": "",
+          "tags": ["GM-FH-NT-2P-ET", "GM-FH-NT-3P-ET"]
+        }
+      ]
+    },
     "elda": {
       "found": true,
       "lemmas": [
@@ -2832,6 +2844,18 @@
           "guid": "ea87de28cf43522ecb5aebab76a4e72f",
           "ofl": "no",
           "kyn": "kk"
+        }
+      ]
+    },
+    "finnast": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "finna",
+          "guid": "51d41bcd5efaf38bff123d3ac5b1ad51",
+          "ofl": "so",
+          "kyn": "",
+          "tags": ["MM-NH", "MM-FH-NT-3P-FT"]
         }
       ]
     },
@@ -9150,6 +9174,39 @@
         }
       ]
     },
+    "mildari": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "mildur",
+          "guid": "f458985e1b1e06a3d97d94bffa28bfa1",
+          "ofl": "lo",
+          "kyn": "",
+          "tags": [
+            "MST-KK-NFET",
+            "MST-KK-ÞFET",
+            "MST-KK-ÞGFET",
+            "MST-KK-EFET",
+            "MST-KK-NFFT",
+            "MST-KK-ÞFFT",
+            "MST-KK-ÞGFFT",
+            "MST-KK-EFFT",
+            "MST-KVK-NFET",
+            "MST-KVK-ÞFET",
+            "MST-KVK-ÞGFET",
+            "MST-KVK-EFET",
+            "MST-KVK-NFFT",
+            "MST-KVK-ÞFFT",
+            "MST-KVK-ÞGFFT",
+            "MST-KVK-EFFT",
+            "MST-HK-NFFT",
+            "MST-HK-ÞFFT",
+            "MST-HK-ÞGFFT",
+            "MST-HK-EFFT"
+          ]
+        }
+      ]
+    },
     "millimál": {
       "found": true,
       "lemmas": [
@@ -11201,6 +11258,18 @@
           "guid": "e231e9625973ec5f58dbbf377a92c564",
           "ofl": "afn",
           "kyn": ""
+        }
+      ]
+    },
+    "siglir": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "sigla",
+          "guid": "1b7c013c89a5b0fe286298859d9a01a8",
+          "ofl": "so",
+          "kyn": "",
+          "tags": ["GM-FH-NT-2P-ET", "GM-FH-NT-3P-ET", "GM-VH-NT-2P-ET"]
         }
       ]
     },
@@ -14528,6 +14597,35 @@
           "ofl": "no",
           "kyn": "hk",
           "tags": ["NFETgr", "ÞFETgr"]
+        }
+      ]
+    },
+    "verki": {
+      "found": true,
+      "lemmas": [
+        {
+          "ord": "verk",
+          "guid": "693e1228ead750c619579b1f2ce7413c",
+          "ofl": "no",
+          "kyn": "hk"
+        },
+        {
+          "ord": "verka",
+          "guid": "3bd69085cdae812bf585d1d1fb44a0e5",
+          "ofl": "so",
+          "kyn": ""
+        },
+        {
+          "ord": "verkja",
+          "guid": "0cf6f99d4410e153ce1fc4889449e6b3",
+          "ofl": "so",
+          "kyn": ""
+        },
+        {
+          "ord": "verkur",
+          "guid": "cdcd6fffff1dc58a9eeb711e4a294cce",
+          "ofl": "no",
+          "kyn": "kk"
         }
       ]
     },

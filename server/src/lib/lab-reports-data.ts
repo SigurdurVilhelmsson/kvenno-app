@@ -458,7 +458,7 @@ export const LABS: Lab[] = [
             text: 'orkubreyting í efnahvörfum og hvarfvarmi (ΔH)',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -470,7 +470,7 @@ export const LABS: Lab[] = [
             text: 'innvermin og útvermin efnahvörf og formerki ΔH',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -482,7 +482,7 @@ export const LABS: Lab[] = [
             text: 'mólarleysnivarmi',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -494,7 +494,7 @@ export const LABS: Lab[] = [
             text: 'varmi (q) og eðlisvarmi',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -807,7 +807,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             feedbackOnly: false,
             text: 'Greinilegt samræmi er milli kafla skýrslunnar.',
-            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.',
+            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.',
             source: 'standard',
           },
           {
@@ -1056,7 +1056,7 @@ export const LABS: Lab[] = [
             text: 'efnajafnvægi og hvað það þýðir að efnahvarf sé í jafnvægi',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1068,7 +1068,7 @@ export const LABS: Lab[] = [
             text: 'regla Le Chatelier',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1080,7 +1080,7 @@ export const LABS: Lab[] = [
             text: 'áhrif styrkbreytinga á jafnvægisstöðu',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1092,7 +1092,7 @@ export const LABS: Lab[] = [
             text: 'áhrif hitabreytinga á jafnvægisstöðu í innvermnu og útvermnu hvarfi',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1104,7 +1104,7 @@ export const LABS: Lab[] = [
             text: 'mólstyrkur lausna',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1422,7 +1422,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             feedbackOnly: false,
             text: 'Greinilegt samræmi er milli kafla skýrslunnar.',
-            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.',
+            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.',
             source: 'standard',
           },
           {
@@ -1676,7 +1676,7 @@ export const LABS: Lab[] = [
             text: 'sýrur og basar',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1688,7 +1688,7 @@ export const LABS: Lab[] = [
             text: 'tilsvarandi sýra og tilsvarandi basi',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1700,7 +1700,7 @@ export const LABS: Lab[] = [
             text: 'sýrustig (pH) og tengsl þess við [H⁺] og [OH⁻]',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1712,7 +1712,7 @@ export const LABS: Lab[] = [
             text: 'gaslíkingin',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -1724,7 +1724,7 @@ export const LABS: Lab[] = [
             text: 'takmarkandi hvarfefni og nýtni',
             rule: {
               id: 'fraedikafli/hugtok',
-              text: 'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.',
+              text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
             },
             source: 'lab',
           },
@@ -2089,7 +2089,7 @@ export const LABS: Lab[] = [
             judgedBy: 'tool',
             feedbackOnly: false,
             text: 'Greinilegt samræmi er milli kafla skýrslunnar.',
-            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.',
+            note: 'Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.',
             source: 'standard',
           },
           {

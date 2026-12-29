@@ -9,12 +9,12 @@ A1:
     - name: Útlit
       text: Hún er úr málmi og það heyrist hátt í henni.
     - name: Notkun
-      text: Hún fer á götunni. Allir nota hana til að ferðast á morgnana.
+      text: Hún ekur á götunni. Allir nota hana til að ferðast á morgnana.
 A2:
   genre: Lýsing
   stages:
     - name: Hvað er það?
-      text: Þetta er skip sem fer á sjónum.
+      text: Þetta er skip sem siglir á sjónum.
     - name: Útlit
       text: Það er langt og stórt og án hjóla. Það er úr málmi og vélin suðar lágt.
     - name: Notkun
