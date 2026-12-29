@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { SectionProps } from '@shared/components';
+
 import { HledslaScreen } from '../components/HledslaScreen';
-import type { SectionProps } from '../components/ItemPractice';
 import { LinuritScreen } from '../components/LinuritScreen';
 import { OrkaScreen } from '../components/OrkaScreen';
 import { OxidScreen } from '../components/OxidScreen';

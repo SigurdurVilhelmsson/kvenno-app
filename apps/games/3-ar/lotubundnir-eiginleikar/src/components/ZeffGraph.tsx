@@ -5,6 +5,7 @@ import { formatDecimal } from '@shared/utils';
 
 import { LETTER, LINE_NAME, LINE_VALUE, PLOT_STEP, type LineId } from '../data/linurit';
 import { GRAPH_Z } from '../engine/kjarnhledsla';
+import type { Points } from '../items';
 
 /**
  * Virk kjarnhleðsla from liþíum to argon. The elements stand on the horizontal axis.
@@ -32,8 +33,6 @@ export const LINE_COLOR: Record<LineId, string> = {
 const POINT = '#c2410c';
 /** Words on the graph keep clear of a line that runs behind them. */
 const HALO = { paintOrder: 'stroke', stroke: '#fff', strokeWidth: 4 } as const;
-
-export type Points = Readonly<Record<number, number>>;
 
 export interface DrawnLine {
   id: LineId;

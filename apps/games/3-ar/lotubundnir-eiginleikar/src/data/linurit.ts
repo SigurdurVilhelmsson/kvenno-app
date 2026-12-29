@@ -78,7 +78,19 @@ export function plotSlip(item: PlotItem, points: Readonly<Record<number, number>
 function plotItem(
   item: Pick<PlotItem, 'id' | 'line' | 'open' | 'drawn' | 'prompt' | 'given' | 'hint' | 'worked'>
 ): PlotItem {
-  const built: PlotItem = { ...item, kind: 'plot', slip: (points) => plotSlip(built, points) };
+  const built: PlotItem = {
+    ...item,
+    kind: 'custom',
+    empty: {},
+    ready: (points) => item.open.every((z) => z in points),
+    isRight: (points) => plotRight(built, points),
+    slip: (points) => plotSlip(built, points),
+    answer: listed(
+      item.open.map(
+        (z) => `{${elementAt(z).symbol} við ${formatDecimal(LINE_VALUE[item.line](z))}}`
+      )
+    ),
+  };
   return built;
 }
 

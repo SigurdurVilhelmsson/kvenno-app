@@ -10369,13 +10369,49 @@ Year 3 page lists Rafeindabygging and Oxun og afoxun under the elective. What th
 **Wording to read**
 
 - [ ] The five hints, such as `Farðu alltaf í sömu röð. Stilltu fyrst frumefnið sem breytir um oxunartölu,
-    svo O með H₂O, svo H með H⁺ og loks hleðsluna með e⁻.`
+svo O með H₂O, svo H með H⁺ og loks hleðsluna með e⁻.`
 - [ ] The Year 3 lines on the two menus: `Námsefni EFNA3RL05: upprifjun, og svo Blokkir lotukerfisins.`
       and `Námsefni EFNA3RL05: oxunartölur, hálfhvörf, jöfnur í súrri og basískri lausn og kerspenna.`
 
 **To check after a deploy**
 
 - [ ] Play one equation through on a phone: are the − and + buttons easy to hit?
+
+### C96. Galvaníker, the second new game for EFNA3RL05 (2026-12-28)
+
+For weeks 5 to 8 and 10 of EFNA3RL05. Kanna, six numbered parts, Hvenær stöðvast kerið? and the
+practice Hvað er að kerinu?. What each holds and where its numbers come from is in
+`apps/games/3-ar/galvaniker/README.md`. Claude drafted every word.
+
+**Choices to confirm**
+
+- [ ] **No virtual cell to build,** since the trying is the point of your lab. The game trains the
+      calculation before that lesson, and Hvað er að kerinu? the search for faults after it.
+- [ ] **E° is the Icelandic book's, to two decimals,** printed beside each task. Brown's table differs by a
+      few hundredths for some couples, so a student with Brown open sees other numbers.
+- [ ] **Kerritun leaves out (s) and (aq),** and the page says so. Do you want them written?
+- [ ] **How near is near enough:** 15 % on K, 1 % on ΔG°, 0,02 V on a voltage and 0,1 on a pH.
+- [ ] **The Nernst equation is shown with log and 0,0592 V only.** The form with ln is not in the game.
+- [ ] **Batteries are left out,** and Rafgreining gets a game of its own.
+- [ ] **The metals in Hvað er að kerinu?** are Zn, Cu and Al. Which metals does your class have in the lab?
+
+**Wording to read**
+
+- [ ] **The parts' names:** `1. Kerið`, `2. Kerritun`, `3. Oxarar og afoxarar`, `4. Kerspenna, ΔG° og K`,
+      `Hvenær stöðvast kerið?`, `5. Nernst-jafnan`, `6. Tæring` and `Hvað er að kerinu?`.
+- [ ] **Where the zero is:** `Tölurnar breytast en bilin aldrei, svo núllið má vera hvar sem er. Samið var um vetni.`
+- [ ] **The salt bridge:** `Rafeindir fara um vírinn en jónir um saltbrúna.` and
+      `Báðar lausnir haldast óhlaðnar.`
+- [ ] **An empty cell:** `Spennan segir hve langt hvarfið á eftir að jafnvægi.` and
+      `Kerið er tómt þegar Q = K.`
+- [ ] **Rust:** `Galvaníker sem enginn setti saman`, `Katóðuvörn`, `Galvanísering` and
+      `Járnið er tengt við málm með lægra E°. Hann verður anóða og eyðist í stað járnsins, og kallast því fórnaranóða.`
+- [ ] **What a wrong answer is told** (the `why` and `slip` lines in `src/data/`).
+
+**Hand checks**
+
+- [ ] On a phone: writing a line of kerritun from the pieces, and the power of ten beside a K.
+- [ ] With a screen reader: the line of kerritun reads its signs as `eitt strik`, `tvö strik` and `komma`.
 
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 

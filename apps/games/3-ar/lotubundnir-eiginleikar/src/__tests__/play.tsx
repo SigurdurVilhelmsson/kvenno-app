@@ -3,7 +3,7 @@ import { fireEvent, within } from '@testing-library/react';
 import { formatDecimal } from '@shared/utils';
 
 import { LINE_VALUE } from '../data/linurit';
-import type { Item } from '../items';
+import { isPlot, type Item } from '../items';
 
 /**
  * Plays a counted section through its real buttons. Queries are scoped to the render's
@@ -45,7 +45,8 @@ export function player(container: HTMLElement) {
         for (const thing of things) press(thing);
         break;
       }
-      case 'plot':
+      case 'custom':
+        if (!isPlot(item)) throw new Error(`no way to answer ${item.id}`);
         for (const slider of ui.getAllByRole('slider')) {
           const z = Number(slider.getAttribute('data-point'));
           const value = LINE_VALUE[item.line](z);

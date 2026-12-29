@@ -44,3 +44,27 @@ export type { PracticeFrameProps } from './PracticeFrame';
 export { TableFrame } from './TableFrame';
 export type { TableFrameProps } from './TableFrame';
 export { PHONE_ON_SIDE_QUERY, usePhoneOnSide } from './tableLayout';
+export { ItemPractice } from './ItemPractice';
+export type {
+  ItemControlProps,
+  ItemControls,
+  ItemPictures,
+  ItemPracticeProps,
+  SectionProps,
+} from './ItemPractice';
+export { TaughtSection } from './TaughtSection';
+export type { TaughtSectionProps } from './TaughtSection';
+export { UncountedPages, PredictionPage } from './UncountedPages';
+export type { PredictionCard, UncountedPagesProps, UncountedProps } from './UncountedPages';
+export { FormulaLine } from './FormulaLine';
+export { fieldAnswer, numbersRight, orderRight, severalRight, severalSlip } from './items';
+export type {
+  ChoiceItem,
+  CustomItem,
+  ItemChoice,
+  NumberField,
+  NumberItem,
+  OrderItem,
+  PracticeItem,
+  SeveralItem,
+} from './items';

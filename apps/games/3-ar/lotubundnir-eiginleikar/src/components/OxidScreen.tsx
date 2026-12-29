@@ -1,8 +1,6 @@
-import { Beaker, InfoBox } from '@shared/components';
+import { Beaker, InfoBox, TaughtSection, type SectionProps } from '@shared/components';
 
 import { OXID_ITEMS, OXID_TITLE } from '../data/oxid';
-import type { SectionProps } from './ItemPractice';
-import { TaughtSection } from './Teach';
 
 /** What each oxide makes of water, with an indicator in both glasses: blue in base, red in acid. */
 const GLASSES = [

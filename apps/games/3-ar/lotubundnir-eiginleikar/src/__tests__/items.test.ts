@@ -8,7 +8,14 @@ import { ORKA_ITEMS } from '../data/orka';
 import { OXID_ITEMS } from '../data/oxid';
 import { SLATER_ITEMS } from '../data/slater';
 import { STAERD_ITEMS } from '../data/staerd';
-import { numbersRight, orderRight, type Item, type NumberItem, type OrderItem } from '../items';
+import {
+  isPlot,
+  numbersRight,
+  orderRight,
+  type Item,
+  type NumberItem,
+  type OrderItem,
+} from '../items';
 
 const SECTIONS: Record<string, readonly Item[]> = {
   hledsla: HLEDSLA_ITEMS,
@@ -127,7 +134,7 @@ describe('a first wrong verdict', () => {
 
 describe('the points on the graph', () => {
   it('are right on the line and wrong a whole unit off it', () => {
-    const plots = LINURIT_ITEMS.filter((item) => item.kind === 'plot');
+    const plots = LINURIT_ITEMS.filter(isPlot);
     expect(plots.length).toBeGreaterThan(0);
     for (const item of plots) {
       const right = Object.fromEntries(item.open.map((z) => [z, LINE_VALUE[item.line](z)]));
