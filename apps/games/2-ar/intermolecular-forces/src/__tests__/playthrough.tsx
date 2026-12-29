@@ -170,7 +170,7 @@ function playItems(
 // --- part 1: which forces act ---
 
 const FORCE_LABEL: Record<ForceId, string> = {
-  london: 'London-dreifikraftar',
+  london: 'London-kraftar',
   dipole: 'Tvískauts-tvískauts kraftar',
   hydrogen: 'Vetnistengi',
 };

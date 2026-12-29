@@ -86,8 +86,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
         : null;
     case 'gufunarvermi':
       if (near(key * 1000)) return 'Þetta er ΔH í J/mól. Deildu með 1000 fyrir kJ/mól.';
-      if (near(key / Math.LN10))
-        return 'Þú notaðir log, en jafnan notar náttúrlega lógaritmann ln.';
+      if (near(key / Math.LN10)) return 'Þú notaðir log, en jafnan notar náttúrlega logrann ln.';
       return null;
   }
 }
@@ -490,7 +489,7 @@ export function FasarScreen(screen: PracticeScreenProps) {
         </p>
         <p>
           P₁ er gufunarþrýstingurinn við hitastigið T₁ og P₂ við T₂. Hitastigið er í kelvin og R ={' '}
-          {printDecimal(R)} J/(mól·K), svo að ΔH kemur út í J/mól. ln er náttúrlegur lógaritmi,
+          {printDecimal(R)} J/(mól·K), svo að ΔH kemur út í J/mól. ln er náttúrlegur logri,
           hnappurinn ln á reiknivélinni.
         </p>
       </section>

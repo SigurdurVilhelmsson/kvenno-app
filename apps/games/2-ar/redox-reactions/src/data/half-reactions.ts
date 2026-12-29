@@ -40,7 +40,7 @@ export const METHOD_HINTS: Readonly<Record<HalfReactionStep, string>> = {
   'write-red':
     'Berðu saman hleðsluna vinstra og hægra megin við örina. Rafeindirnar bætast við vinstra megin og hver þeirra er −1. Þá á hleðslan að vera sú sama báðum megin.',
   balance:
-    'Finndu minnsta sameiginlega margfeldi rafeindatalnanna tveggja. Svo margar rafeindir á hvort hálfhvarf að flytja.',
+    'Finndu minnsta samfeldi rafeindafjöldans í hálfhvörfunum tveimur. Svo margar rafeindir á hvort hálfhvarf að flytja.',
 };
 
 export const problems: RedoxProblem[] = [

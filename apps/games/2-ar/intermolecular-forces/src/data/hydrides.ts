@@ -139,23 +139,23 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'metan', label: 'Metan sker sig úr og sýður við hæstan hita' },
     ],
     outcome: 'haekkar',
-    explanation: `Því stærri sem sameindin er, því fleiri rafeindir hefur hún og því sterkari eru London-kraftarnir á milli sameindanna. Mólmassinn fer úr um ${GROUP_14_MASSES['CH₄']} g/mól í CH₄ í um ${GROUP_14_MASSES['SnH₄']} g/mól í SnH₄ og suðumarkið hækkar með honum. Þetta er stefnan sem búast má við þegar London-kraftar ráða.`,
+    explanation: `Því stærri sem sameindin er, því fleiri rafeindir hefur hún og því sterkari eru London-kraftarnir á milli sameindanna. Mólmassinn fer úr um ${GROUP_14_MASSES['CH₄']} g/mól í CH₄ í um ${GROUP_14_MASSES['SnH₄']} g/mól í SnH₄ og suðumarkið hækkar með honum. Þetta er leitnin sem búast má við þegar London-kraftar ráða.`,
   },
   {
     id: 'vatn',
     setup: [
       {
-        text: `Hýdríð flokks 16 eru H₂O, H₂S, H₂Se og H₂Te. Grafið sýnir suðumark þriggja þeirra þyngstu. Strikalínan framlengir stefnuna upp flokkinn: eftir henni ætti léttasta efnið að sjóða við um ${celsius(TREND[16])} °C, þar sem spurningarmerkið er.`,
+        text: `Hýdríð flokks 16 eru H₂O, H₂S, H₂Se og H₂Te. Grafið sýnir suðumark þriggja þeirra þyngstu. Strikalínan framlengir leitnina upp flokkinn: eftir henni ætti léttasta efnið að sjóða við um ${celsius(TREND[16])} °C, þar sem spurningarmerkið er.`,
       },
     ],
-    question: 'Sýður vatn (H₂O), léttasta efnið í flokknum, þar sem stefnan segir?',
+    question: 'Sýður vatn (H₂O), léttasta efnið í flokknum, þar sem leitnin segir?',
     options: [
       { id: 'stenst', label: `Já, vatn sýður við um ${celsius(TREND[16])} °C` },
       { id: 'haerra', label: 'Nei, vatn sýður við miklu hærri hita' },
       { id: 'laegra', label: 'Nei, vatn sýður við enn lægri hita' },
     ],
     outcome: 'haerra',
-    explanation: `Vatn sýður við ${celsius(boils(water))} °C, um ${tens(aboveTrend(16))} gráðum ofar en stefnan segir. Eftir stefnunni væri vatn gas við stofuhita. London-kraftar skýra ekki muninn, því að vatnssameindin er sú léttasta í flokknum. Eitthvað annað heldur vatnssameindunum saman.`,
+    explanation: `Vatn sýður við ${celsius(boils(water))} °C, um ${tens(aboveTrend(16))} gráðum ofar en leitnin segir. Eftir leitninni væri vatn gas við stofuhita. London-kraftar skýra ekki muninn, því að vatnssameindin er sú léttasta í flokknum. Eitthvað annað heldur vatnssameindunum saman.`,
   },
   {
     id: 'ammoniak-og-hf',
@@ -164,15 +164,15 @@ export const KANNA_STEPS: KannaStep[] = [
         text: `Léttustu hýdríðin í flokkum 15 og 17 eru ammóníak (NH₃) og vetnisflúoríð (HF). Eftir strikalínunum ætti NH₃ að sjóða við um ${celsius(TREND[15])} °C og HF við um ${celsius(TREND[17])} °C.`,
       },
     ],
-    question: 'Fylgja NH₃ og HF stefnu sinna flokka?',
+    question: 'Fylgja NH₃ og HF leitni sinna flokka?',
     options: [
-      { id: 'baedi-fylgja', label: 'Já, bæði fylgja stefnunni' },
+      { id: 'baedi-fylgja', label: 'Já, bæði fylgja leitninni' },
       { id: 'nh3', label: 'NH₃ fylgir henni en HF ekki' },
       { id: 'hf', label: 'HF fylgir henni en NH₃ ekki' },
       { id: 'hvorugt', label: 'Hvorugt fylgir henni' },
     ],
     outcome: 'hvorugt',
-    explanation: `NH₃ sýður við ${celsius(boils(ammonia))} °C og HF við ${celsius(boils(fluoride))} °C, um ${tens(aboveTrend(15))} og ${tens(aboveTrend(17))} gráðum ofar en stefnan segir. Metan (CH₄) fylgdi sinni stefnu. N, O og F eru þrjú rafneikvæðustu frumefnin. Vetnisatóm sem er bundið við eitt þeirra fær sterka jákvæða hlutahleðslu og dregst að N-, O- eða F-atómi í næstu sameind. Sá kraftur heitir vetnistengi.`,
+    explanation: `NH₃ sýður við ${celsius(boils(ammonia))} °C og HF við ${celsius(boils(fluoride))} °C, um ${tens(aboveTrend(15))} og ${tens(aboveTrend(17))} gráðum ofar en leitnin segir. Metan (CH₄) fylgdi sinni leitni. N, O og F eru þrjú rafneikvæðustu frumefnin. Vetnisatóm sem er bundið við eitt þeirra fær sterka jákvæða hlutahleðslu og dregst að N-, O- eða F-atómi í næstu sameind. Sá kraftur heitir vetnistengi.`,
   },
   {
     id: 'eter',
@@ -216,18 +216,18 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Suðumark segir til um krafta milli sameinda. Þar sem London-kraftar ráða hækkar það með stærð sameindanna. NH₃, H₂O og HF sjóða við miklu hærri hita en stefnan segir, því að sameindir þeirra mynda vetnistengi: H sem er bundið við N, O eða F dregst að N, O eða F í næstu sameind. Næst greinir þú hvaða kraftar verka í hverju efni.';
+  'Suðumark segir til um krafta milli sameinda. Þar sem London-kraftar ráða hækkar það með stærð sameindanna. NH₃, H₂O og HF sjóða við miklu hærri hita en leitnin segir, því að sameindir þeirra mynda vetnistengi: H sem er bundið við N, O eða F dregst að N, O eða F í næstu sameind. Næst greinir þú hvaða kraftar verka í hverju efni.';
 
 /** What each of Kanna's graphs shows, for a reader who cannot see it. No value is read off. */
 export const GRAPH_SAID = {
   flokkur14:
     'Graf af suðumarki hýdríða 14. flokks eftir lotu. Suðumarkið hækkar með hverju efni, frá CH₄ í 2. lotu til SnH₄ í 5. lotu.',
-  flokkur16Stefna: `Graf af suðumarki H₂S, H₂Se og H₂Te eftir lotu. Suðumarkið hækkar niður flokkinn. Strikalína framlengir stefnuna að spurningarmerki í 2. lotu, við um ${celsius(TREND[16])} °C.`,
+  flokkur16Stefna: `Graf af suðumarki H₂S, H₂Se og H₂Te eftir lotu. Suðumarkið hækkar niður flokkinn. Strikalína framlengir leitnina að spurningarmerki í 2. lotu, við um ${celsius(TREND[16])} °C.`,
   flokkur16: `Sama graf með vatni. H₂O er við ${celsius(boils(water))} °C, langt fyrir ofan spurningarmerkið.`,
   flokkar15og17Stefna:
-    'Graf af suðumarki hýdríða 15. og 17. flokks í 3. til 5. lotu. Strikalínur framlengja stefnu hvors flokks að NH₃ og HF í 2. lotu, merktum með spurningarmerki.',
+    'Graf af suðumarki hýdríða 15. og 17. flokks í 3. til 5. lotu. Strikalínur framlengja leitni hvors flokks að NH₃ og HF í 2. lotu, merktum með spurningarmerki.',
   flokkar15og17:
-    'Sama graf með NH₃ og HF. Bæði efnin eru langt fyrir ofan staðinn sem stefna flokksins gefur.',
+    'Sama graf með NH₃ og HF. Bæði efnin eru langt fyrir ofan staðinn sem leitni flokksins gefur.',
 };
 
 /** Captions of the two drawings of the fourth prediction and of the fifth. */

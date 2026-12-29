@@ -365,7 +365,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 className="block text-sm font-medium text-warm-700 mb-1"
                 htmlFor="red-electrons-input"
               >
-                Hversu margar rafeindir öðlast {reductionHalf.speciesDisplay}?
+                Við hversu mörgum rafeindum tekur {reductionHalf.speciesDisplay}?
               </label>
               <input
                 id="red-electrons-input"
@@ -449,8 +449,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-5 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Af hverju hálfhvörf?</h2>
             <p className="text-warm-700">
-              Rafeindir hverfa ekki í efnahvarfi. Efnið sem afoxast öðlast því jafnmargar rafeindir
-              og efnið sem oxast tapar. Þegar hvarfinu er skipt í tvö hálfhvörf má telja
+              Rafeindir hverfa ekki í efnahvarfi. Efnið sem afoxast tekur því við jafnmörgum
+              rafeindum og efnið sem oxast tapar. Þegar hvarfinu er skipt í tvö hálfhvörf má telja
               rafeindirnar í hvoru þeirra og stilla fjöldann.
             </p>
 
@@ -468,13 +468,13 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 heading="Skref 3: Afoxunarhálfhvarf"
                 equation="Cu²⁺ + 2e⁻ → Cu"
               >
-                Cu²⁺ öðlast 2 rafeindir.
+                Cu²⁺ tekur við 2 rafeindum.
               </HalfBox>
             </div>
             <InfoBox heading="Skref 4: Stilla rafeindirnar">
               <p>
-                Oxunin gefur 3 rafeindir en afoxunin þarfnast 2 rafeinda. Minnsta sameiginlega
-                margfeldi talnanna 3 og 2 er 6. Því er oxunin margfölduð með 2 og afoxunin með 3:
+                Oxunin gefur 3 rafeindir en afoxunin þarfnast 2 rafeinda. Minnsta samfeldi talnanna
+                3 og 2 er 6. Því er oxunin margfölduð með 2 og afoxunin með 3:
               </p>
               <p className="mt-1 font-mono text-warm-800">2Al → 2Al³⁺ + 6e⁻</p>
               <p className="font-mono text-warm-800">3Cu²⁺ + 6e⁻ → 3Cu</p>
