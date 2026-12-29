@@ -72,7 +72,7 @@ export function RafkeridScreen(props: SectionProps) {
         <>
           <p>
             Í <strong>rafkeri</strong> knýr spennugjafi hvarf sem er ekki sjálfgengt. Hann sogar
-            rafeindir úr öðru raftroðinu og dælir þeim í hitt. Hvarfið heitir{' '}
+            rafeindir úr öðru raftroðinu og dælir þeim í hitt. Þetta heitir{' '}
             <strong>rafgreining</strong>.
           </p>
           <HalfBox half="afoxun" heading="Katóða (−): afoxun" level={3} equation="Na⁺ + e⁻ → Na">

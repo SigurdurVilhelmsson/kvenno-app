@@ -157,7 +157,7 @@ export const LATER_PREDICTIONS: PuzzlePrediction[] = [
     ],
     outcome: 'atoms',
     explanation: [
-      'Hér eru engar hleðslur til að reikna fjöldann eftir. Nafnið telur því atómin með forskeyti: {CO} er kolmónoxíð og {CO₂} er koldíoxíð. Mónó- merkir einn og dí- merkir tveir.',
+      'Hér eru engar hleðslur til að reikna fjöldann eftir. Nafnið telur því atómin með forskeyti: {CO} er kolmónoxíð og {CO₂} er koldíoxíð. Mónó- merkir eitt og dí- merkir tvö.',
     ],
   },
 ];

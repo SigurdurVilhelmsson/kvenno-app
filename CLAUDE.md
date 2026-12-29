@@ -200,6 +200,12 @@ the theme does not define.
 stripped them from every game, leaving zero importers. Don't reintroduce celebration, animated
 background, or sound chrome into games without a pedagogical reason.
 
+**Removed (2026-12-29, Siggi's ruling in the site text review):** the achievements module, which no
+game had imported since the April 2026 restructure: `utils/achievements.ts`, `useAchievements`,
+`types/achievement.types.ts`, `AchievementsPanel`, `AchievementBadge` and
+`AchievementNotificationPopup`, with their tests. Its text held errors and the words `leikur` and
+`stig`. Saved progress may still hold an `achievements` list; nothing reads it.
+
 Shared styles (`packages/shared/styles/`):
 
 - **theme.css** - Tailwind v4 `@theme` tokens: colors, typography, shadows, spring easing curves, glassmorphism tokens, 17 animation keyframes (13 exposed as `--animate-*` utility tokens)

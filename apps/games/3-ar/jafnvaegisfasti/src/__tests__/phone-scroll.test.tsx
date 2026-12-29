@@ -239,7 +239,7 @@ describe('2. Kc, Kp og hvarfstuðullinn Q', () => {
 
   it('in Spá fyrir um stefnu, moves focus to the verdict', () => {
     open('Spá fyrir um stefnu');
-    choose('Þegar í jafnvægi');
+    choose('Blandan er þegar í jafnvægi');
     fireEvent.click(button('Athuga'));
     expect(verdictIn(focused())).toMatch(/Rétt!|Rangt/);
   });

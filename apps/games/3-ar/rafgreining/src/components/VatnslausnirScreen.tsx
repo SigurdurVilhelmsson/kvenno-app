@@ -31,7 +31,7 @@ export function VatnslausnirScreen(props: SectionProps) {
         <>
           <p>
             Vatn getur bæði tekið við rafeindum og látið þær af hendi. Í lausn eru því alltaf fleiri
-            en eitt hvarf möguleg við hvort raftroð. Það verður sem þarf minnsta spennu.
+            en eitt hvarf möguleg við hvort raftroð. Það hvarf verður sem þarf minnsta spennu.
           </p>
           <p>
             <strong>Við katóðuna</strong> afoxast það sem hefur <strong>hæst E°</strong>. Málmjónir

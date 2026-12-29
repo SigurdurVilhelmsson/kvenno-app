@@ -11122,6 +11122,52 @@ subject. Each term has its line in `ordabok.md` and its row in `governed-terms.t
 - [ ] **Other uses of `stefna` are left**: the direction of a reaction, `stefnir í`, and
       Einingagreining's `stefnu umreiknistuðla`.
 
+### C103. The site text review's "Left to decide", applied (2026-12-29)
+
+Siggi answered the review document's tab "Left to decide" on 2026-12-29 and chose "Apply all as
+read" (C101). This is the part outside the Íslenskubraut cards: 252 single fixes, 40 expressions
+that recur (about 167 places), decisions D1 to D9 and his answers to questions 57, 73, 96 to 104
+and 106 to 114.
+
+- **Recurring expressions, one wording each:** `Helstu formúlur` for `Lykilformúlur` (12 games),
+  a hyphen between a bond's atoms and the word (`C–Cl-tengin`, 26 places), `jafnstór`,
+  `jafnmargar` and the like joined (56 places), `Hvað verður um …?` for `Hvað gerist við …?`,
+  `Talan er of gróft námunduð til að hægt sé að meta hana.` on every bench, `Svarið þitt` and
+  `valið þitt` for `Þitt svar` and `þitt val`, and a full stop on every message of the lab-report
+  server.
+- **His own answers:** Sykrur's box is `D-mynd eða L-mynd` and Prótein's amino acids are
+  `L-mynd` and `D-mynd`; `glýkósíðtengi` alone; `tvíjón (á ensku zwitterion)`;
+  `karboxýlhópur, öðru nafni sýruhópur` once and `karboxýlhópur` after that; `ógreinótt` and
+  `greinótt` for a chain; `Að neikvæða raftroðinu` and `Að jákvæða raftroðinu`; in
+  Stuðpúðasmíði a count ending in a lone 1 takes the singular (`0,010 móli`); the chemistry
+  page says `Fleiri viðfangsefni fyrir valáfanga og efni fyrir F-bekki eru í vinnslu.`; the
+  front page's tab is `Námsvefur Kvennó - Efnafræði og íslenska`; the marking sheet's rows read
+  `Uppsetning með upplýsingum um framkvæmd, …` and `Greinilegt samræmi milli kafla …`;
+  `regla Le Chateliers`.
+- **The achievements module is deleted** (question 99): no game had used it since April 2026.
+- Leysnijafnvægi's part 1 names the game `Jafnvægisstjóri` by its card (D6), and
+  `stated-claims.test.ts` now holds that name to the Year 3 page.
+
+**Claude's readings in it, for Siggi to overrule:**
+
+- [ ] **Row 576 is not applied:** Mólhugtakið keeps `fjöldi einda`.
+- [ ] **`Hvað verður um …?`** went into every question of that shape, not only the rows listed,
+      but `Hvað gerist við anóðuna?` stays, since there `við` means at.
+- [ ] **`jafn` is joined to every adjective and adverb after it** (56 places); `jafn vel` in
+      the sense of even stays apart.
+- [ ] **`karboxýlhópur` also in Lífræn efnahvörf's two places**, so the two games agree.
+- [ ] **Prótein's teaching sentence gained the signs once:** `að neikvæða raftroðinu (−)` and
+      `að jákvæða raftroðinu (+)`, to tie the words to the picture.
+- [ ] **Sykrur's answer row is named `D eða L`**, and `Mikið greindar` became `Mjög greinóttar`.
+- [ ] **`Keðjan` is also the board's group label in Einingakeðjan**; Einingagreining keeps
+      `Keðjan þín`.
+- [ ] **`Þitt val` stays on pH Títrun's graph** and `Lykilhugtök` stays where it heads a list
+      of terms.
+- [ ] **`Brauðmolaslóð` and `Augnablik...` in every place** that carried the old label, the
+      Íslenskubraut pages and the sign-in guard included.
+- [ ] **The pictograms' credit (question 97) goes in with the Íslenskubraut card rows**, since
+      the printed sheets carry it and are rendered again there.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

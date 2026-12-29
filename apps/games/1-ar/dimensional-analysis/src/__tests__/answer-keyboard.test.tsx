@@ -52,7 +52,7 @@ describe('answer fields raise the right keyboard', () => {
     run.current = [sci!];
     render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
     start();
-    for (const label of ['Þitt svar', 'Veldisvísir']) {
+    for (const label of ['Svarið þitt', 'Veldisvísir']) {
       const field = screen.getByLabelText(label);
       expect(field.getAttribute('type')).toBe('text');
       expect(field.getAttribute('inputmode')).toBe('decimal');

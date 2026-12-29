@@ -165,7 +165,7 @@ function App() {
                   data-level-card={1}
                   onClick={() => setScreen('level1')}
                   title="1. Umreiknistuðlar"
-                  description="Sjónrænn lærdómur – engir útreikningar"
+                  description="Sjáðu hvernig einingar styttast út – engir útreikningar"
                   result={completedLevels.includes(1) ? resultLabel() : null}
                 />
                 {/* Beside part 1, whose factor it uses, and before the levels that calculate. */}

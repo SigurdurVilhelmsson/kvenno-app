@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { kcToKp } from '@shared/engine/equilibrium';
 import { gradeScientific } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { AefaScreen } from '../components/AefaScreen';
 import { KP_PROBLEMS, kpSlip } from '../data/problems';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Kc → Kp names the slip a wrong answer came from, when the value says which.
@@ -93,6 +93,6 @@ describe('on screen', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
     fireEvent.click(screen.getByText('Kc yfir í Kp'));
     answer(celsius(p));
-    expect(screen.getByText(/fæst með hitastigið í °C/)).toBeTruthy();
+    expect(screen.getByText(/fæst ef hitastigið er haft í °C/)).toBeTruthy();
   });
 });

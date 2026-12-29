@@ -42,13 +42,13 @@ export const RADIR_ITEMS: readonly PracticeItem[] = [
     'thorium',
     'Th-232',
     'Pb-208',
-    'Þóríumröðin endar á blýi-208. Hvaða sundranir eru í henni?'
+    'Þóríumröðin endar á blýi-208. Hve margar sundranir af hvorri gerð eru í henni?'
   ),
   {
     id: 'thrjar',
     kind: 'choice',
     prompt:
-      'Úran-238 sundrast þrisvar: fyrst alfasundrun og svo tvær betasundranir. Hvað er þá komið?',
+      'Úran-238 sundrast þrisvar: fyrst alfasundrun og svo tvær betasundranir. Hvaða kjarni er þá kominn?',
     options: [
       {
         id: 'th234',
@@ -77,7 +77,7 @@ export const RADIR_ITEMS: readonly PracticeItem[] = [
     'radonrod',
     'Rn-222',
     'Pb-206',
-    'Radon-222 úr bergi verður að lokum að blýi-206. Hvaða sundranir þarf til þess?'
+    'Radon-222 úr bergi verður að lokum að blýi-206. Hve margar sundranir af hvorri gerð þarf til þess?'
   ),
   {
     id: 'endir',

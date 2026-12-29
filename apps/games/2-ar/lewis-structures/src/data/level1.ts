@@ -156,7 +156,7 @@ export const challenges: Level1Challenge[] = [
       solution: '1 × 4 + 2 × 6 = 4 + 12 = 16 gildisrafeindir.',
     },
     explanation:
-      'CO₂: 1 × 4 + 2 × 6 = 16 gildisrafeindir. Það eru 8 rafeindapör, sem skiptast á tengi og ótengd pör.',
+      'CO₂: 1 × 4 + 2 × 6 = 16 gildisrafeindir. Það eru 8 rafeindapör, sem skiptast í tengi og ótengd pör.',
   },
   {
     id: 6,
@@ -173,7 +173,8 @@ export const challenges: Level1Challenge[] = [
     hints: {
       topic: 'Hleðsla jónar hefur áhrif á heildarfjölda gildisrafeinda.',
       strategy: 'Neikvæð jón hefur fengið rafeindir, jákvæð jón hefur misst rafeindir.',
-      method: 'O hefur 6 gildisrafeindir og H hefur 1. Jónin OH⁻ hefur einni rafeind meira en það.',
+      method:
+        'O hefur 6 gildisrafeindir og H hefur 1. Jónin OH⁻ hefur einni rafeind fleiri en atómin tvö samanlagt.',
       solution: '6 + 1 + 1 = 8 gildisrafeindir.',
     },
     explanation:

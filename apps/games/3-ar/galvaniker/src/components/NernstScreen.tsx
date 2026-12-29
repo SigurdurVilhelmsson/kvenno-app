@@ -67,7 +67,7 @@ export function NernstScreen(props: SectionProps) {
             </p>
           </InfoBox>
           <InfoBox heading="Styrksker" level={3}>
-            Þegar bæði raftroðin eru úr sama málmi er E°cell núll, en spenna verður samt ef
+            Þegar bæði raftroðin eru úr sama málmi er E°cell núll, en spenna myndast samt ef
             styrkurinn er ólíkur. Slíkt ker heitir <strong>styrksker</strong>.
           </InfoBox>
           <InfoBox heading="Frá spennu til styrks" level={3}>

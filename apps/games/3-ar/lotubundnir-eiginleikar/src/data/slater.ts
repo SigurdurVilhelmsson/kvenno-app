@@ -55,7 +55,7 @@ export function placesSlip(entries: readonly number[], species: Species): string
   }
   const others = right.same + right.next + right.deeper;
   if (same + next + deeper !== others) {
-    return 'Tölurnar þrjár eiga samanlagt að vera einni lægri en fjöldi rafeinda í atóminu.';
+    return 'Tölurnar þrjár eiga samanlagt að vera einum lægri en fjöldi rafeinda í atóminu.';
   }
   return 'Lestu rafeindaskipanina: talan á undan s og p segir á hvaða hvolfi rafeindirnar eru.';
 }

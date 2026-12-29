@@ -26,7 +26,7 @@ vi.mock('@kvenno/shared/components', async (importOriginal) => ({
     </footer>
   ),
   Breadcrumbs: ({ items }: { items: { label: string; href?: string }[] }) => (
-    <nav aria-label="Brauðmolar" data-testid="breadcrumbs">
+    <nav aria-label="Brauðmolaslóð" data-testid="breadcrumbs">
       <ol>
         {items.map((item, i) => (
           <li key={i}>

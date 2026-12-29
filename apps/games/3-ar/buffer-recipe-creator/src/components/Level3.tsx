@@ -60,8 +60,7 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
       >
         <p className="text-warm-700">
           Í 2. hluta vigtaðir þú hrein efni. Hér tekur þú efnin úr <strong>stofnlausnum</strong>,
-          lausnum sem eru til tilbúnar og með þekktan styrk. Þess vegna reiknar þú rúmmál í stað
-          massa.
+          tilbúnum lausnum með þekktan styrk. Þess vegna reiknar þú rúmmál í stað massa.
         </p>
         <IntroBox heading="Þynning: C₁V₁ = C₂V₂">
           <p className="text-sm text-warm-800">
@@ -99,7 +98,7 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
       onBack={onBack}
       reference={
         <>
-          <h3 className="mb-2 font-semibold text-warm-700">Lykilformúlur</h3>
+          <h3 className="mb-2 font-semibold text-warm-700">Helstu formúlur</h3>
           <div className="space-y-2 rounded-lg bg-warm-50 p-3 text-sm">
             <p>
               <strong>Henderson-Hasselbalch:</strong> pH = pK<sub>a</sub> + log([Basi]/[Sýra])

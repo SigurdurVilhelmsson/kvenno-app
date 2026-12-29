@@ -80,7 +80,7 @@ export const ORKA_ITEMS: readonly Item[] = [
       {
         id: 'onnur',
         text: 'K⁺(g) → K²⁺(g) + e⁻',
-        why: 'Hér er rafeind tekin af jón sem hefur þegar misst eina. Hvor rafeindin er þá farin, sú fyrsta eða sú næsta?',
+        why: 'Hér er rafeind tekin af jón sem hefur þegar misst eina. Hvor rafeindin er tekin hér, sú fyrsta eða sú næsta?',
       },
     ],
   },

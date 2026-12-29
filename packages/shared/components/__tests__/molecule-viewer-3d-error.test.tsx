@@ -33,7 +33,7 @@ describe('MoleculeViewer3DLazy when the browser cannot draw 3D', () => {
 
     // findBy/getBy throw when the text is missing, so each line below is an assertion.
     await screen.findByText('Þrívíddarsýn er ekki tiltæk');
-    screen.getByText('Þessi vafri getur ekki birt þrívíddarsýn á þessari tölvu.');
+    screen.getByText('Þessi vafri getur ekki birt þrívíddarsýn á þessu tæki.');
     screen.getByText('Restin af síðunni');
     expect(screen.queryByText(/Villa kom upp/)).toBeNull();
   });

@@ -139,7 +139,7 @@ describe('the verdict does not round the student’s answer into agreement', () 
     renderQuestion(q9);
     answerWrongTwice(0.0805);
 
-    expect(screen.getByText('Þitt svar:').nextElementSibling?.textContent).toBe('0,0805 mól');
+    expect(screen.getByText('Svarið þitt:').nextElementSibling?.textContent).toBe('0,0805 mól');
     expect(screen.getByText('Rétt svar:').nextElementSibling?.textContent).toBe('0,083 mól');
     expect(screen.getByText('Mismunur:').nextElementSibling?.textContent).toBe(
       '0,0025 mól frá réttu svari'
@@ -156,7 +156,7 @@ describe('the verdict does not round the student’s answer into agreement', () 
           vi.advanceTimersByTime(1000);
         });
       }
-      expect(screen.getByText('Þitt svar:').nextElementSibling?.textContent).toBe('—');
+      expect(screen.getByText('Svarið þitt:').nextElementSibling?.textContent).toBe('—');
       expect(screen.queryByText('Mismunur:')).toBeNull();
     } finally {
       vi.useRealTimers();

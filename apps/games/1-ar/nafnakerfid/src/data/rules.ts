@@ -36,7 +36,7 @@ export const namingRules: NamingRule[] = [
     rules: [
       'Nafn málmsins kemur fyrst og er óbreytt',
       'Nafn málmleysingjans kemur á eftir og fær endinguna -íð: klór verður klóríð, súrefni verður oxíð og brennisteinn verður súlfíð',
-      'Málmar í flokki 1 hafa alltaf hleðsluna +1, í flokki 2 er hún alltaf +2 og á áli alltaf +3',
+      'Málmar í flokki 1 hafa alltaf hleðsluna +1, málmar í flokki 2 alltaf +2 og ál alltaf +3',
       'Fjöldi jónanna kemur ekki fram í nafninu',
     ],
     // None of them is asked about in the questions that follow.
@@ -224,7 +224,7 @@ export const warmupQuestions: WarmupQuestion[] = [
     symbol: 'Fe',
     name: 'Járn',
     isMetal: true,
-    hint: 'Hliðarmálmarnir í miðju lotukerfisins eru allir málmar.',
+    hint: 'Frumefnin í miðju lotukerfisins, hliðarmálmarnir, eru öll málmar.',
   },
   {
     symbol: 'S',
@@ -266,7 +266,8 @@ export const quizQuestions: QuizQuestion[] = [
     options: ['Magnesíumoxíð', 'Magnesíumoxat', 'Dímagnesíumoxíð', 'Magnesíum(II)oxíð'],
     correctIndex: 0,
     reasons: {
-      Magnesíumoxat: 'Endingin -at er á fjölatóma jónum með súrefni. Hér er anjónin eitt atóm.',
+      Magnesíumoxat:
+        'Endingin -at er á fjölatóma jónum með súrefni. Hér er neikvæða jónin eitt atóm.',
       Dímagnesíumoxíð:
         'Grísk forskeyti eru notuð í sameindaefnum. Þetta er málmur og málmleysingi.',
       'Magnesíum(II)oxíð':
@@ -294,7 +295,7 @@ export const quizQuestions: QuizQuestion[] = [
       'Klór hefur hleðsluna −2':
         'Klóríðjónin hefur alltaf hleðsluna −1. Talan í sviganum á við járnið.',
     },
-    solution: 'Járn getur verið Fe²⁺ eða Fe³⁺. Talan (II) segir að hér er það Fe²⁺.',
+    solution: 'Járn getur verið Fe²⁺ eða Fe³⁺. Talan (II) segir að hér sé það Fe²⁺.',
     ruleId: 'ionic-variable',
   },
   {
@@ -338,7 +339,7 @@ export const quizQuestions: QuizQuestion[] = [
       'Þrjú atóm': 'Forskeytið fyrir þrjú er trí-.',
       'Fjögur atóm': 'Forskeytið fyrir fjögur er tetra-.',
     },
-    solution: 'Dí- þýðir tveir. Dæmi: í koldíoxíði eru tvö súrefnisatóm.',
+    solution: 'Dí- þýðir tvö. Dæmi: í koldíoxíði eru tvö súrefnisatóm.',
     ruleId: 'molecular',
   },
   {
@@ -351,7 +352,7 @@ export const quizQuestions: QuizQuestion[] = [
       Niturpentaoxíð: 'Nituratómin eru tvö og það þarf að koma fram í nafninu.',
       Dínituroxíð: 'Súrefnisatómin eru fimm og það þarf að koma fram í nafninu.',
       Niturdíoxíð:
-        'Þetta nafn segir eitt nituratóm og tvö súrefnisatóm. Teldu atómin í formúlunni.',
+        'Þetta nafn segir að nituratómið sé eitt og súrefnisatómin tvö. Teldu atómin í formúlunni.',
     },
     solution: 'N₂ er dínitur og O₅ er pentaoxíð. Saman verður það díniturpentaoxíð.',
     ruleId: 'molecular',

@@ -69,7 +69,7 @@ export const SORT_WORDS = {
     neither: '',
   } as Record<HeatRule, string>,
   found: [
-    'Ferli sem gerist af sjálfu sér heitir sjálfgengt. Orðið segir ekkert um hraðann: járnið ryðgar á löngum tíma.',
+    'Ferli sem gerist af sjálfu sér kallast sjálfgengt. Orðið segir ekkert um hraðann: járnið ryðgar á löngum tíma.',
     'Varminn einn sker ekki úr um hvað er sjálfgengt. Næst er gasið skoðað, því þar flyst enginn varmi.',
   ],
 };
@@ -95,7 +95,7 @@ export const BOX_WORDS = {
       : `${found} með tvær í hvorum kassa. Fleiri eru til.`,
   found: [
     'Uppsetningarnar eru {2 · 2 · 2 · 2 = 16} alls. Hver þeirra kallast örástand. Aðeins eitt hefur allar eindirnar vinstra megin, en sex hafa tvær í hvorum kassa.',
-    'Eindir á hreyfingu lenda jafn oft í hverju örástandi. Þess vegna er algengast að þær dreifist jafnt.',
+    'Eindir á hreyfingu lenda jafnoft í hverju örástandi. Þess vegna er algengast að þær dreifist jafnt.',
     'Óreiða, S, mælir þetta: hún er meiri eftir því sem örástöndin eru fleiri.',
   ],
 };
@@ -214,7 +214,7 @@ export type Sign = 'minus' | 'plus';
 
 export const ENERGY_WORDS = {
   heading: 'Ein tala um kerfið',
-  body: 'Varminn sem umhverfið fær kemur frá kerfinu. Séu óreiðubreytingarnar margfaldaðar með {−T} stendur eftir varmi kerfisins, ΔH, í stað umhverfisins. Þá er allt reiknað út frá kerfinu. Skoðaðu öll fimm ferlin.',
+  body: 'Varminn sem umhverfið fær kemur frá kerfinu. Séu óreiðubreytingarnar margfaldaðar með {−T} verður hlutur umhverfisins að varma kerfisins, ΔH. Þá er allt reiknað út frá kerfinu. Skoðaðu öll fimm ferlin.',
   control: 'Ferli',
   names: {
     'ice-cold': 'Ís, −10 °C',

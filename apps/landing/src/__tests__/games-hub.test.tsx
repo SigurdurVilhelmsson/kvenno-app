@@ -55,7 +55,7 @@ describe('the Year 1 list of games', () => {
       a.getAttribute('href')?.includes('rafeindabygging')
     )!;
     expect(card.textContent).toContain(
-      'Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir'
+      '„Rafeindaskipan“, „Lotukerfi og rafeindir“ og „Gildisrafeindir og jónir“'
     );
   });
 

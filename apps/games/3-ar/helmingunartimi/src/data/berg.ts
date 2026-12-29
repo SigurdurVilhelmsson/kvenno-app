@@ -38,7 +38,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
           ? 'Þetta er hlutinn sem hefur sundrast.'
           : 'Hvert blýatóm var einu sinni úranatóm. Hve mikið úran var þá í upphafi?',
     worked:
-      'Í upphafi voru {3,0 + 1,0 = 4,0 µmól} af úrani og {3,0 / 4,0 = 0,75} af því eru eftir.',
+      'Í upphafi voru {3,0 + 1,0 = 4,0 µmól} af úrani og {3,0 / 4,0 = 0,75} af því eru eftir, eða {75 %}.',
   },
   {
     id: 'molaldur',
@@ -129,7 +129,7 @@ export const BERG_ITEMS: readonly PracticeItem[] = [
     options: [
       {
         id: 'fyrst',
-        text: 'Tímann síðan bergið varð til í fyrstu',
+        text: 'Tímann síðan bergið varð fyrst til',
         why: 'Hvað verður um gas sem er lokað inni í bergi þegar bergið bráðnar?',
       },
       {

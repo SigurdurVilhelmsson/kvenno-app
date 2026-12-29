@@ -68,7 +68,7 @@ export const challenges: MechanismChallenge[] = [
       { equation: 'O₃ ⇌ O₂ + O', type: 'equilibrium', label: 'Skref 1 (hratt jafnvægi)' },
       { equation: 'O + O₃ → 2O₂', type: 'slow', label: 'Skref 2 (hægt)' },
     ],
-    question: 'Hvert skref er hraðatakmarkandi?',
+    question: 'Hvort skrefið er hraðatakmarkandi?',
     type: 'rate_determining',
     options: [
       {
@@ -86,7 +86,7 @@ export const challenges: MechanismChallenge[] = [
       },
       {
         id: 'c',
-        text: 'Bæði skref jafn mikilvæg',
+        text: 'Bæði skref jafnmikilvæg',
         correct: false,
         explanation: 'Eitt skref ræður alltaf heildarhraðanum.',
       },
@@ -298,7 +298,7 @@ export const challenges: MechanismChallenge[] = [
         explanation: 'Einsameindahvarf hefur aðeins eina hvarfefnaeind, en hér eru þær þrjár.',
       },
     ],
-    hint: 'Teldu hvarfefnaeindirnar vinstra megin, stuðlana með',
+    hint: 'Teldu hvarfefnaeindirnar vinstra megin og taktu stuðlana með.',
     conceptExplanation:
       'Grunnhvarf er einsameinda-, tvísameinda- eða þrísameindahvarf eftir því hve margar hvarfefnaeindir taka þátt. Þrísameindahvörf eru sjaldgæf, því sjaldan rekast þrjár eindir saman samtímis, en hvarf NO við O₂ virðist vera eitt þeirra (kafli 12, Hvarfgangar).',
   },

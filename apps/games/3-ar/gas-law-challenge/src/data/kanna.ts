@@ -46,7 +46,7 @@ const after = syringe('to');
 
 export const OPENING_WORDS = {
   setup:
-    'Loft er lokað inni í sprautu með þrýstimæli. Stimplinum er þrýst inn í hálft rúmmálið. Hitastigið breytist ekki.',
+    'Loft er lokað inni í sprautu með þrýstimæli. Stimplinum er þrýst inn þar til rúmmálið hefur helmingast. Hitastigið breytist ekki.',
   question: 'Hvað verður um þrýstinginn?',
   options: [
     { id: 'helmingast', label: 'Hann helmingast' },

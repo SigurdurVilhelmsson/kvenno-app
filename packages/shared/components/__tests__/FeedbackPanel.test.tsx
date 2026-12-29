@@ -168,7 +168,7 @@ describe('FeedbackPanel', () => {
       const blocks = [
         screen.getByRole('button', { name: /Af hverju/ }).parentElement,
         screen.getByText(MISCONCEPTION),
-        screen.getByText('Tengd efni:').parentElement,
+        screen.getByText('Tengd hugtök:').parentElement,
         screen.getByText(NEXT).parentElement,
       ];
       for (const block of blocks) {
@@ -210,7 +210,7 @@ describe('FeedbackPanel', () => {
 
       const row = screen.getByText('Mólmassi').parentElement!;
       // The desktop flex row is all still there; on a phone it becomes inline text that
-      // follows "Tengd efni:" on the same line.
+      // follows "Tengd hugtök:" on the same line.
       expect(classesOf(row)).toEqual(
         expect.arrayContaining(['flex', 'flex-wrap', 'gap-2', 'mt-1', 'phone:inline'])
       );

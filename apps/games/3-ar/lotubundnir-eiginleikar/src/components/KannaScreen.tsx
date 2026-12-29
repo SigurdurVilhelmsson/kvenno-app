@@ -161,7 +161,7 @@ function Search({ onDone }: { onDone: () => void }) {
         <div ref={viewRef}>
           <AtomRow
             scale={SCALE}
-            label={`${quantity.text}: ${balls.map((b) => `${b.name} ${b.value}`).join(', ')}. Atómin minnka frá Na til Ar, K er miklu stærra og Ca aðeins minna en K.`}
+            label={`${quantity.text}: ${balls.map((b) => `${b.name} ${b.value}`).join(', ')}. Atómin minnka frá Na til Ar, K er miklu stærra og Ca örlítið minna en K.`}
             balls={balls}
           />
         </div>

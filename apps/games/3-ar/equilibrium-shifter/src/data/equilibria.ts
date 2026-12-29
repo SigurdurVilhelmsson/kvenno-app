@@ -381,7 +381,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 13,
     equation: '4NH₃(g) + 5O₂(g) ⇌ 4NO(g) + 6H₂O(g)',
-    nameIs: 'Ostwald-aðferð',
+    nameIs: 'Ostwald-ferlið',
     difficulty: 'intermediate',
     reactants: [
       { formula: 'NH₃', coefficient: 4, phase: 'g' },

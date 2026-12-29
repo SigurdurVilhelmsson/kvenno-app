@@ -37,7 +37,7 @@ const PIN_USES: { file: string; component: 'TaskStrip' | 'PinnedActions'; measur
     file: 'apps/games/1-ar/einingakedjan/src/components/ChainBuilder.tsx',
     component: 'TaskStrip',
     measured:
-      "Every set's board, 'Keðjan þín' (named in design §4, the one accepted exception to the " +
+      "Every set's board, 'Keðjan' (named in design §4, the one accepted exception to the " +
       '120 px budget), 360x640 touch, the base build: B1, in part 3, with its three cards placed ' +
       'wrapped the chain onto three rows, heading at page y 564 and chain to y 1015, with ' +
       'the pool at 1191-1831, so the chain and the card being picked were never on screen ' +

@@ -42,7 +42,7 @@ export const RING_PREDICTION: {
 } = {
   setup:
     'Þegar bróm hvarfast við alkena sest bróm á bæði kolefnin í tvítenginu og {π-tengið} hverfur. Nú er bróm sett með benseni og hvatanum AlBr₃.',
-  question: 'Hvað gerist við hringinn?',
+  question: 'Hvað gerist á hringnum?',
   options: [
     { id: 'alagning', label: 'Bróm sest á tvö kolefni og eitt π-tengi hverfur' },
     { id: 'skipti', label: 'Bróm kemur í stað eins vetnis' },
@@ -221,7 +221,7 @@ export function ringWhy(item: RingItem): string {
   const pointing = second
     ? `${first.formula} sendir ${first.sends} og ${second.formula} ${second.sends}. Hér benda báðir hóparnir á sömu staði.`
     : reason;
-  return `${pointing} ${item.adds} kemur í stað vetnis og ${rest} verður afgangs.`;
+  return `${pointing} ${item.adds} kemur í stað vetnis og ${rest} myndast að auki.`;
 }
 
 export const RING_HINT =

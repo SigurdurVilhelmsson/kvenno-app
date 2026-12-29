@@ -59,7 +59,7 @@ import {
 } from './ConcentrationTimeGraph';
 
 /** The section's name, on its menu card, its bar and its result. */
-export const HEILDUN_TITLE = 'Heildað hraðalögmál og Arrhenius';
+export const HEILDUN_TITLE = 'Heildað hraðalögmál og Arrheniusarjafnan';
 
 interface Props {
   onBack: () => void;
@@ -209,7 +209,7 @@ export function working(item: HeildunItem): string[] {
       ];
     case 'tvofalt':
       return [
-        'Fyrsta stigs: t½ = ln 2/k. Upphafsstyrkurinn kemur hvergi fyrir, svo helmingunartíminn er sá sami hver sem hann er.',
+        'Fyrsta stigs: t½ = ln 2/k. Upphafsstyrkurinn kemur hvergi fyrir, svo helmingunartíminn er sá sami hver sem upphafsstyrkurinn er.',
         'Í núllta stigs hvarfi tvöfaldast t½ = [A]₀/(2k) með [A]₀ og í annars stigs hvarfi helmingast t½ = 1/(k[A]₀).',
       ];
   }
@@ -619,8 +619,8 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
             onMenu={onBack}
             onAgain={handleAgain}
           >
-            Heildaða hraðalögmálið segir hvað er eftir eftir tímann t og Arrheniusarjafnan hvernig
-            hitastig breytir k.
+            Heildaða hraðalögmálið segir hve mikið er eftir þegar tíminn t er liðinn og
+            Arrheniusarjafnan hvernig hitastig breytir k.
           </ResultScreen>
         </div>
       </div>

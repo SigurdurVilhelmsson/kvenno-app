@@ -240,7 +240,7 @@ function HeliumPicture({ revealed }: { revealed: boolean }) {
       <CardPicture
         width={360}
         height={84}
-        label={`Tvær lausar róteindir og tvær lausar nifteindir vega ${amu(loose)} amu. Þær verða að helíumkjarna sem vegur ${amu(whole)} amu${revealed ? ' og að orku.' : '. Hvað varð um massann sem vantar er það sem spurt er um.'}`}
+        label={`Tvær lausar róteindir og tvær lausar nifteindir vega ${amu(loose)} amu. Þær verða að helíumkjarna sem vegur ${amu(whole)} amu${revealed ? ' og að orku.' : '. Spurt er hvað varð um massann sem vantar.'}`}
         columns={[
           { at: 62, name: 'Lausar eindir', value: `${amu(loose)} amu` },
           { at: 206, name: 'Helíumkjarni', value: `${amu(whole)} amu` },
@@ -279,7 +279,7 @@ function MethanePicture({ revealed }: { revealed: boolean }) {
       <CardPicture
         width={360}
         height={84}
-        label={`Ein metansameind og tvær súrefnissameindir verða að koldíoxíði og tveimur vatnssameindum. Hvarfefnin vega ${before} g. ${revealed ? 'Myndefnin eru örlítið léttari.' : 'Hvað myndefnin vega er það sem spurt er um.'}`}
+        label={`Ein metansameind og tvær súrefnissameindir verða að koldíoxíði og tveimur vatnssameindum. Hvarfefnin vega ${before} g. ${revealed ? 'Myndefnin eru örlítið léttari.' : 'Massi myndefnanna er það sem spurt er um.'}`}
         columns={[
           { at: 86, name: 'Metan og súrefni', value: `${before} g` },
           {

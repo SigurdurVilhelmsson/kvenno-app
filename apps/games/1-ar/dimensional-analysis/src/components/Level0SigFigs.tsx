@@ -326,7 +326,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
   const slip = (item: RoundItem): string => {
     if (written === 'stafir') {
       return (
-        `Talan þín er rétt en hún er ekki skrifuð með ${item.figures} markverðum stöfum. ` +
+        `Talan er rétt en hún er ekki skrifuð með ${item.figures} markverðum stöfum. ` +
         'Núll aftast er ekki skraut heldur hluti af fullyrðingunni um nákvæmni.' +
         (/^[+-]?\d+[.,]$/.test(entry.mantissa.trim())
           ? ' Komma aftast, án tölustafa á eftir, breytir engu (regla 4).'

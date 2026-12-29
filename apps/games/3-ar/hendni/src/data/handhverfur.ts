@@ -10,7 +10,7 @@ export const HANDHVERFUR_TITLE = '3. Handhverfur';
 
 export const DRUG_PREDICTION = {
   setup:
-    'Íbúprófen er í mörgum verkjalyfjum. Í sameindinni er ein hendnimiðja, svo að hún er til sem tvær handhverfur. Í töflunum er yfirleitt jafnmikið af báðum.',
+    'Íbúprófen er í mörgum verkjalyfjum. Í sameindinni er ein hendnimiðja, svo að íbúprófen er til sem tvær handhverfur. Í töflunum er yfirleitt jafnmikið af báðum.',
   question: 'Hvað gera handhverfurnar í líkamanum?',
   options: [
     { id: 'badar', label: 'Báðar lina verki, jafn vel' },
@@ -150,7 +150,7 @@ export const USE_ITEMS: readonly ChoiceItem[] = [
   {
     id: 'omerkt',
     prompt:
-      'Tvö glös eru ómerkt. Í þeim eru lausnir af handhverfum mjólkursýru með sama styrk, sín í hvoru. Hvernig er hægt að sjá að þetta eru ekki sömu lausnirnar?',
+      'Tvö glös eru ómerkt. Í þeim eru lausnir af handhverfum mjólkursýru með sama styrk, sín í hvoru. Hvernig er hægt að sjá að þetta er ekki sama lausnin?',
     options: [
       {
         id: 'ljos',

@@ -41,7 +41,7 @@ const SECTIONS: readonly SectionCard[] = [
     tone: 3,
     icon: '🧤',
     title: HANDHVERFUR_TITLE,
-    description: 'Sama sameindin í annarri stöðu eða spegilmynd hennar? Og hverju munar það?',
+    description: 'Sama sameindin í annarri stöðu eða spegilmynd hennar? Og hverju breytir það?',
     Section: HandhverfurScreen,
   },
 ];

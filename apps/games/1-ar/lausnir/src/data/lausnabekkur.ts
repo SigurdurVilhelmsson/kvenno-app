@@ -464,7 +464,7 @@ export const PREDICTION: Prediction = {
     { id: 'eykst', label: 'Hann eykst' },
   ],
   outcome: 'eins',
-  explanation: `Vatnið bætir engu salti við og tekur ekkert burt, svo mólfjöldinn er sá sami fyrir og eftir. Rúmmálið stækkar og þess vegna lækkar mólstyrkurinn. Af því kemur jafnan á vinnuseðlinum: ${DILUTION}.`,
+  explanation: `Vatnið bætir engu salti við og tekur ekkert burt, svo mólfjöldinn er sá sami fyrir og eftir. Rúmmálið eykst og þess vegna lækkar mólstyrkurinn. Þaðan kemur jafnan á vinnuseðlinum: ${DILUTION}.`,
 };
 
 /** Over the flasks of the prediction: as it stood, and as it stands once shown. */
@@ -519,11 +519,11 @@ const ask = (hint: string): Verdict => ({ right: false, hint, ask: true });
 
 export const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.';
 const COARSE_MOLAR =
-  'Þetta er of gróft námundað til að meta það. Skráðu mólmassann með tveimur aukastöfum, eins og atómmassarnir eru gefnir.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Skráðu mólmassann með tveimur aukastöfum, eins og atómmassarnir eru gefnir.';
 const COARSE_GRAMS =
-  'Þetta er of gróft námundað til að meta það. Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.';
 const COARSE_ION =
-  'Þetta er of gróft námundað til að meta það. Skráðu mólstyrkinn með þremur aukastöfum.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Skráðu mólstyrkinn með þremur aukastöfum.';
 const COMMA = 'Tölustafirnir eru réttir en komman er ekki á réttum stað.';
 
 const near = (value: number, target: number, tolerance: number): boolean =>
@@ -568,7 +568,7 @@ function molarSlip(id: SheetId, value: number): string | null {
     return `Þetta er mólmassi ${formula} án kristalvatnsins. Saltið er vigtað sem ${weighed}, svo vatnssameindirnar teljast með.`;
   }
   if (water.times > 1 && near(value, dry + waterOnce(id), MOLAR_TOLERANCE)) {
-    return `Talan ${water.times} framan við ${water.formula} segir að vatnssameindirnar séu ${water.times}. Teldu mólmassa vatns jafn oft.`;
+    return `Talan ${water.times} framan við ${water.formula} segir að vatnssameindirnar séu ${water.times}. Teldu mólmassa vatns jafnoft.`;
   }
   const withWater = (saltPart: number): boolean =>
     near(value, saltPart + waterMass(id), MOLAR_TOLERANCE);
@@ -579,8 +579,8 @@ function molarSlip(id: SheetId, value: number): string | null {
   const repeated = atoms.filter((atom) => atom.count > 1);
   if (withWater(once)) {
     return repeated.length === 1
-      ? `Litla talan á eftir ${repeated[0].symbol} í ${weighed} segir hve mörg ${repeated[0].symbol}-atómin eru. Teldu atómmassa ${repeated[0].symbol} jafn oft.`
-      : `Litlu tölurnar í ${weighed} segja hve mörg atóm eru af hverju frumefni. Teldu hvern atómmassa jafn oft og atómið kemur fyrir.`;
+      ? `Litla talan á eftir ${repeated[0].symbol} í ${weighed} segir hve mörg ${repeated[0].symbol}-atómin eru. Teldu atómmassa ${repeated[0].symbol} jafnoft.`
+      : `Litlu tölurnar í ${weighed} segja hve mörg atóm eru af hverju frumefni. Teldu hvern atómmassa jafnoft og atómið kemur fyrir.`;
   }
   if (repeated.length === 1) {
     const misplaced = atoms.reduce(
@@ -603,7 +603,7 @@ export function judgeMolarMass(id: SheetId, typed: Typed): Verdict {
   if (coarse(entry, value, molarMass(id), target)) return ask(COARSE_MOLAR);
   return wrong(
     molarSlip(id, value) ??
-      `Mólmassi ${saltById(id).weighed} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`
+      `Mólmassi ${saltById(id).weighed} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafnoft og formúlan segir.`
   );
 }
 

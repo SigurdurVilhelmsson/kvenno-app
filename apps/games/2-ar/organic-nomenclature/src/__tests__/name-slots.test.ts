@@ -776,7 +776,7 @@ describe('double and triple bonds, and benzene', () => {
     );
     const group = read(PHENYL_GROUP);
     expect(describeNumbered(group.mol, group.parent, group.order)).toBe(
-      'Lengsta keðjan er merkt og númeruð, 7 kolefni. Hringur með sex kolefnum, sem hringur er teiknaður inni í, er tengdur við kolefni 4.'
+      'Lengsta keðjan er merkt og númeruð, 7 kolefni. Hringur með sex kolefnum, sem minni hringur er teiknaður inni í, er tengdur við kolefni 4.'
     );
     for (const item of [xylene, group]) {
       const said = [

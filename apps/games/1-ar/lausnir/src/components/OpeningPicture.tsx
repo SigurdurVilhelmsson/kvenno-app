@@ -47,7 +47,7 @@ export function OpeningPicture({ revealed }: { revealed: boolean }) {
   ];
   const solution = revealed
     ? `${s.ionPairs} Na⁺ og ${s.ionPairs} Cl⁻, engin heil eining; ${BULB_LABEL[s.bulb].toLowerCase()}`
-    : 'það sem er í lausninni er það sem spurt er um';
+    : 'innihald lausnarinnar er það sem spurt er um';
   return (
     <CardPicture
       width={WIDTH}

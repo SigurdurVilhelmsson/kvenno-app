@@ -63,7 +63,7 @@ export const KANNA_STEPS: KannaStep[] = [
     options: [
       { id: 'meiri', label: 'Meiri orku en fyrir hvarfið' },
       { id: 'minni', label: 'Minni orku en fyrir hvarfið' },
-      { id: 'jafna', label: 'Jafn mikla orku og fyrir hvarfið' },
+      { id: 'jafna', label: 'Jafnmikla orku og fyrir hvarfið' },
     ],
     outcome: 'minni',
     explanation:
@@ -86,12 +86,12 @@ export const KANNA_STEPS: KannaStep[] = [
   },
   {
     id: 'tvo-glos',
-    setup: `Í tveimur einangruðum glösum er vatn við ${celsius(SAME_HEAT.startC)}: ${SAME_HEAT.small} g í öðru og ${SAME_HEAT.large} g í hinu. Í hvoru glasi verður sama efnahvarfið með jafn miklu af efnum og það gefur frá sér ${kJ(SAME_HEAT.heatJ)} af varma.`,
+    setup: `Í tveimur einangruðum glösum er vatn við ${celsius(SAME_HEAT.startC)}: ${SAME_HEAT.small} g í öðru og ${SAME_HEAT.large} g í hinu. Í hvoru glasi verður sama efnahvarfið með jafnmiklu af efnum og það gefur frá sér ${kJ(SAME_HEAT.heatJ)} af varma.`,
     question: 'Í hvoru glasinu hækkar hitastigið meira?',
     options: [
       { id: 'minna', label: `Í glasinu með ${SAME_HEAT.small} g af vatni` },
       { id: 'meira', label: `Í glasinu með ${SAME_HEAT.large} g af vatni` },
-      { id: 'jafnt', label: 'Það hækkar jafn mikið í báðum' },
+      { id: 'jafnt', label: 'Það hækkar jafnmikið í báðum' },
     ],
     outcome: 'minna',
     explanation: `Sami varmi dreifist á helmingi minna vatn, svo að hitastigið hækkar tvöfalt meira: um ${celsius(riseIn(SAME_HEAT.small))} á móti ${celsius(riseIn(SAME_HEAT.large))}. Varmi og hitastig eru því ekki það sama. Varmi er orka sem flyst og hve mikið hitastigið breytist fer líka eftir massanum: q = c × m × ΔT.`,
@@ -114,7 +114,7 @@ export const KANNA_STEPS: KannaStep[] = [
     setup:
       'Þú beygir málmvír hratt fram og til baka mörgum sinnum. Ekkert heitt kemur nálægt vírnum.',
     named: 'Vírinn er kerfið.',
-    question: 'Hvað gerist með hitastig vírsins þar sem hann bognar?',
+    question: 'Hvað verður um hitastig vírsins þar sem hann bognar?',
     options: [
       { id: 'haekkar', label: 'Það hækkar' },
       { id: 'laekkar', label: 'Það lækkar' },

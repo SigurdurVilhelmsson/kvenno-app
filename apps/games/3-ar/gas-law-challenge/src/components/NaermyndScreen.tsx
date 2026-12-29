@@ -310,7 +310,7 @@ function AbsoluteZero({ state, compact = false }: { state: GasState; compact?: b
         <circle cx={gx(celsius(state.T))} cy={gy(state.V)} r="5" fill="#dc2626" />
       </svg>
       <p className="text-xs text-warm-500">
-        Rauði punkturinn er gasið núna. Heila línan nær yfir hitastigin á sleðanum og strikaða línan
+        Rauði punkturinn er gasið núna. Heila línan nær yfir hitastigin á sleðanum og brotna línan
         framlengir hana niður í alkul.
       </p>
     </figure>

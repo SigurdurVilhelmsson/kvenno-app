@@ -63,7 +63,7 @@ export const STAERD_ITEMS: readonly Item[] = [
     fields: [{ label: 'Radíus', unit: 'pm', answer: BOOK_RADIUS.Cl }],
     slip: ([typed]) =>
       typed === 2 * BOOK_RADIUS.Cl
-        ? 'Þetta er öll fjarlægðin milli kjarnanna. Hvað nær hún yfir mörg atóm?'
+        ? 'Þetta er öll fjarlægðin milli kjarnanna. Yfir hve mörg atóm nær hún?'
         : typed === 4 * BOOK_RADIUS.Cl
           ? 'Fjarlægðin milli kjarnanna er lengri en radíus eins atóms, ekki styttri.'
           : 'Fjarlægðin milli kjarnanna er radíus annars atómsins og radíus hins samanlagt.',

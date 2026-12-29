@@ -162,8 +162,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
           <p className="mb-3 text-warm-700">
-            Hér stillirðu glös þar til styrkurinn er réttur. Þú þarft ekki að reikna, því styrkurinn
-            er sýndur jafnóðum.
+            Hér breytirðu fjölda einda og rúmmáli í glasi þar til styrkurinn er réttur. Þú þarft
+            ekki að reikna, því styrkurinn er sýndur jafnóðum.
           </p>
           <StyrkurPicture
             beakers={[{ ...EXAMPLE, molarity: molarity(EXAMPLE.molecules, EXAMPLE.volumeML) }]}

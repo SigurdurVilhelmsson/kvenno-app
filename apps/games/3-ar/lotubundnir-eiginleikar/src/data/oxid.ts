@@ -156,7 +156,7 @@ export const OXID_ITEMS: readonly Item[] = [
       {
         id: 'hno2',
         text: 'HNO₂',
-        why: 'Hún myndast úr N₂O₃. Teldu súrefnisatómin í N₂O₅ og H₂O.',
+        why: 'HNO₂ myndast úr N₂O₃. Teldu súrefnisatómin í N₂O₅ og H₂O.',
       },
       {
         id: 'nh3',

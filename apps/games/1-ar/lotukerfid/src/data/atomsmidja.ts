@@ -186,7 +186,7 @@ export const PREDICTIONS: AtomPrediction[] = [
 
 export const WORKSHOP = {
   heading: 'Nú smíðar þú',
-  body: 'Bættu við eða taktu burt og finndu allt fernt á listanum.',
+  body: 'Bættu eindum við eða taktu þær burt og finndu allt fernt á listanum.',
   listHeading: 'Finndu',
   /** Said of the atom the workshop starts from, and again whenever the student is back at it. */
   start: 'Þetta er {kolefni-12}, skrifað {¹²C}. Talan framan við táknið er massatalan.',
@@ -220,7 +220,7 @@ export const FINDS: Find[] = [
     label: 'Önnur samsæta kolefnis',
     met: (atom) => atom.protons === CARBON_12.protons && atom.neutrons !== CARBON_12.neutrons,
     said: (atom) =>
-      `{${atomSymbol(atom)}} er samsæta {¹²C}: með {6 róteindir}, en {${countOf('neutrons', atom.neutrons)}}.`,
+      `{${atomSymbol(atom)}} er önnur samsæta kolefnis en {¹²C}: með {6 róteindir}, en {${countOf('neutrons', atom.neutrons)}}.`,
   },
   {
     id: 'cation',

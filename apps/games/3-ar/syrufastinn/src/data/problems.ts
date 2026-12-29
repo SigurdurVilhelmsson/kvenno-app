@@ -441,7 +441,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       {
         value: kbAsKa,
         mode: 'absolute',
-        text: 'Hér var Kb ammóníaks notaður sem Ka. Ka ammóníumjónarinnar er Kw / Kb.',
+        text: 'Hér var Kb ammóníaks notað sem Ka. Ka ammóníumjónarinnar er Kw / Kb.',
       },
       {
         value: 14 - saltPH,

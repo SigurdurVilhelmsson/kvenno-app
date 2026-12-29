@@ -629,7 +629,7 @@ export function ChainBuilder({
                 of the action row, which has room for two buttons on a phone. */}
             <div className="mb-3 flex items-center justify-between gap-3 phone:mb-2">
               <h3 ref={chainHeadingRef} id={domId('chain')} className="font-semibold text-warm-800">
-                Keðjan þín
+                Keðjan
               </h3>
               {slots.length > 0 && (
                 <button
@@ -705,7 +705,7 @@ export function ChainBuilder({
           {/* The chain the question is about. Read-only: once the options are on
               screen it is too late to change it. */}
           <ChainRow
-            groupLabel="Keðjan þín"
+            groupLabel="Keðjan"
             start={problem.start}
             startLabel={problem.startLabel}
             ratios={orientedRatios}

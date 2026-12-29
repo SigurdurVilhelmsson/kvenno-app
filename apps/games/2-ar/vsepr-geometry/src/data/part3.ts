@@ -321,7 +321,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     ],
     hint: 'Tengin eru þrjú og öll eins. Lögunin er þríhyrningslaga og flöt, með 120° á milli tengja.',
     conceptExplanation:
-      'B–F-tengin eru öll jafn skautuð og liggja í einu plani með 120° á milli. Tvískautsvægi tengjanna þriggja vísa hvert í sína átt og summa þeirra er núll.',
+      'B–F-tengin eru öll jafnskautuð og liggja í einu plani með 120° á milli. Tvískautsvægi tengjanna þriggja vísa hvert í sína átt og summa þeirra er núll.',
   },
   {
     id: 8,
@@ -368,7 +368,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     formula: 'C₂H₄',
     name: 'Eten (etýlen)',
     lewisStructure: 'H₂C=CH₂',
-    question: 'Hvaða svigrúmablöndun hafa kolefnin tvö í C₂H₄ (eten)?',
+    question: 'Hvaða svigrúmablöndun hafa kolefnin tvö í C₂H₄ (eteni)?',
     regions: 3,
     options: [
       { id: 'a', text: 'sp', correct: false, explanation: regionsReason('sp', 2) },
@@ -389,7 +389,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     ],
     hint: 'Teldu svæðin í kringum annað kolefnið. Tvítengið er eitt svæði.',
     conceptExplanation:
-      'Hvert miðatóm er talið fyrir sig. Hér eru kolefnin eins, svo svigrúmablöndunin er sú sama á báðum. Öll sex atómin liggja í einu plani.',
+      'Svæðin eru talin á hverju miðatómi fyrir sig. Hér eru kolefnin eins, svo svigrúmablöndunin er sú sama á báðum. Öll sex atómin liggja í einu plani.',
   },
   {
     id: 10,
@@ -397,7 +397,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     formula: 'C₂H₂',
     name: 'Etýn (asetýlen)',
     lewisStructure: 'H–C≡C–H',
-    question: 'Hvaða svigrúmablöndun hafa kolefnin tvö í C₂H₂ (etýn)?',
+    question: 'Hvaða svigrúmablöndun hafa kolefnin tvö í C₂H₂ (etýni)?',
     regions: 2,
     options: [
       {
@@ -496,7 +496,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         text: '3 σ-tengi og 1 π-tengi',
         correct: false,
         explanation:
-          'Eitt π-tengi er í tvítengi. Hvað eru mörg óblönduð p-svigrúm á sp-blönduðu kolefni?',
+          'Eitt π-tengi er í tvítengi. Hve mörg óblönduð p-svigrúm eru á sp-blönduðu kolefni?',
       },
     ],
     hint: 'Þrítengi er eitt σ-tengi og tvö π-tengi.',
@@ -560,7 +560,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         id: 'b',
         text: 'Tvítengið er styttra, svo vetnisatómin rekast saman ef snúið er',
         correct: false,
-        explanation: 'Lengdin ræður ekki. Hvernig liggur π-tengið miðað við tengiásinn?',
+        explanation: 'Lengdin ræður þessu ekki. Hvernig liggur π-tengið miðað við tengiásinn?',
       },
       {
         id: 'c',
@@ -622,25 +622,25 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     type: 'dipole',
     formula: 'NF₃ og NH₃',
     name: 'Tvær sameindir bornar saman',
-    question: 'NF₃ og NH₃ eru báðar þríhyrningslaga pýramídar. Hvor sameindin er meira skautuð?',
+    question: 'NF₃ og NH₃ eru báðar þríhyrningslaga pýramídar. Hvor sameindin er skautaðri?',
     options: [
       {
         id: 'a',
-        text: 'NF₃ er meira skautuð',
+        text: 'NF₃ er skautaðri',
         correct: false,
         explanation:
           'Flúor er vissulega rafneikvæðast, en ótengda parið á nitrinu skiptir líka máli. Í hvaða átt vísar það?',
       },
       {
         id: 'b',
-        text: 'NH₃ er meira skautuð',
+        text: 'NH₃ er skautaðri',
         correct: true,
         explanation:
           'Í NH₃ vísa tvískautsvægi tengjanna og ótengda parið í sömu átt. Í NF₃ vísa þau hvort í sína áttina.',
       },
       {
         id: 'c',
-        text: 'Þær eru jafn skautaðar',
+        text: 'Þær eru jafnskautaðar',
         correct: false,
         explanation:
           'Tvískautsvægi tengjanna vísa ekki í sömu átt í sameindunum tveimur. Að hvaða atómi vísa þau í hvorri?',

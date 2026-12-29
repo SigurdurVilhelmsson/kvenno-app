@@ -121,7 +121,7 @@ describe('compressed request bodies', () => {
       const res = await req.serialize(asIs).send(form);
 
       expect(res.status).toBe(400);
-      expect(res.body.error).toBe('Óþekkt tilraun');
+      expect(res.body.error).toBe('Óþekkt tilraun.');
     }
   });
 });

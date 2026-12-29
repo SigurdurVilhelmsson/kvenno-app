@@ -18,7 +18,7 @@ export const SEARCH: readonly number[] = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20
 export const SMALLER = {
   setup:
     'Frá natríum til klórs bætist ein rafeind við í hverju skrefi. Þær fara allar á ysta hvolfið, það þriðja.',
-  question: 'Hvernig er klóratóm miðað við natríumatóm?',
+  question: 'Hve stórt er klóratóm miðað við natríumatóm?',
   options: [
     { id: 'staerra', label: 'Stærra, því rafeindirnar eru sex fleiri' },
     { id: 'eins', label: 'Jafnstórt, því hvolfin eru jafnmörg' },
@@ -32,9 +32,9 @@ export const SMALLER = {
 export const LARGER = {
   setup:
     'Argon er síðast í þriðju lotu. Næst kemur kalíum, með einni róteind og einni rafeind fleira.',
-  question: 'Hvernig er kalíumatóm miðað við argonatóm?',
+  question: 'Hve stórt er kalíumatóm miðað við argonatóm?',
   options: [
-    { id: 'minna', label: 'Aðeins minna, eins og í skrefunum á undan' },
+    { id: 'minna', label: 'Örlítið minna, eins og í skrefunum á undan' },
     { id: 'staerra', label: 'Miklu stærra' },
     { id: 'eins', label: 'Jafnstórt' },
   ],

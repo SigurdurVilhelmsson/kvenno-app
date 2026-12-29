@@ -127,7 +127,7 @@ export type BenchItem = RunItem<ItemId, LabId, LineId>;
 export const LABS: Record<LabId, Lab> = {
   undirbua: {
     actions: ['Hella edikinu í flöskuna', 'Vigta matarsódann', 'Setja blöðruna á stútinn'],
-    task: 'Gerðu tilraunina tilbúna: edikið í flöskuna, matarsódinn vigtaður og settur í blöðruna.',
+    task: 'Undirbúðu tilraunina: helltu edikinu í flöskuna, vigtaðu matarsódann og settu hann í blöðruna.',
     status: [
       null,
       `${WORKSHEET.vinegarMl} mL af borðediki eru komnir í ${WORKSHEET.bottleMl} mL gosflösku.`,
@@ -395,7 +395,7 @@ export const TARGETS = {
       },
       {
         value: WORKSHEET.sodaMol * atomOnce,
-        text: `Litla talan á eftir O í ${SODA} segir hve mörg O-atómin eru. Teldu atómmassa O jafn oft.`,
+        text: `Litla talan á eftir O í ${SODA} segir hve mörg O-atómin eru. Teldu atómmassa O jafnoft.`,
       },
       {
         value: WORKSHEET.sodaMol / sodaMolarMass(),

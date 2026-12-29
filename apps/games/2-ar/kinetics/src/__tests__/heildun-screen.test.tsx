@@ -56,7 +56,7 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
   it('opens from the menu with its title focused', () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Heildað hraðalögmál og Arrhenius/ }));
-    expect(document.activeElement?.textContent).toBe('Heildað hraðalögmál og Arrhenius');
+    expect(document.activeElement?.textContent).toBe('Heildað hraðalögmál og Arrheniusarjafnan');
   });
 
   it('keeps the first-order half-life fixed as [A]₀ moves, and no other', () => {

@@ -278,8 +278,8 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
                 </p>
               </InfoBox>
               <p className="text-warm-700">
-                Atómmassarnir standa í lotukerfinu. Kolefni er til dæmis 12,01: eitt atóm vegur
-                12,01 amu (atómmassaeiningar) og eitt mól af kolefnisatómum vegur 12,01 g.
+                Atómmassarnir standa í lotukerfinu. Atómmassi kolefnis er til dæmis 12,01: eitt atóm
+                vegur 12,01 amu (atómmassaeiningar) og eitt mól af kolefnisatómum vegur 12,01 g.
               </p>
               <button type="button" onClick={() => setTeachStep(1)} className={TEACH_BUTTON}>
                 Áfram

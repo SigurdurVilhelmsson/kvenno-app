@@ -62,7 +62,7 @@ function concentrationLine(stress: Stress, top: Species[], bottom: Species[]): s
   const change = added ? 'stækkar' : 'minnkar';
   if (bottom.length === 0) {
     return top.length === 1
-      ? `Q er hér einfaldlega ${formula}, svo Q ${change} með því.`
+      ? `Q er hér aðeins ${formula}, svo Q ${change} með því.`
       : `Q er hér margfeldi og ${formula} er annar þátturinn. Hann ${change}, svo Q ${change} líka.`;
   }
   return bottom.some((s) => s.formula === stress.target)
@@ -86,7 +86,7 @@ function pressureLine(stress: Stress, top: Species[], bottom: Species[]): string
     : 'Styrkur hverrar gastegundar helmingast.';
   const above = VOLUME_FACTOR ** gasPower(top);
   if (bottom.length === 0) {
-    return `${volume} Q er hér einfaldlega ${top.map((s) => `[${s.formula}]`).join('·')}, svo Q ${
+    return `${volume} Q er hér aðeins ${top.map((s) => `[${s.formula}]`).join('·')}, svo Q ${
       squeezing ? 'stækkar' : 'minnkar'
     } líka.`;
   }

@@ -194,7 +194,7 @@ export const STEPS: Step[] = [
           CH₃COOH í eina CH₃COO⁻. Þær fáu H⁺-jónir sem voru í lausninni hverfa líka.
         </p>
         <p>
-          Nú eru bæði CH₃COOH og samoka basi hennar, CH₃COO⁻, í lausninni í mælanlegu magni: lausnin
+          Nú eru bæði CH₃COOH og samoka basi hennar, CH₃COO⁻, í lausninni í verulegu magni: lausnin
           er orðin stuðpúði. Eindirnar eru allar í sama rúmmáli, svo hlutfall styrkjanna er hlutfall
           eindanna:
         </p>

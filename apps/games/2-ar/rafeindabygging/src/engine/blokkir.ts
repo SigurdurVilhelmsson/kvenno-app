@@ -141,7 +141,7 @@ export function writtenSlip({ core, subshells }: Written, z: number): string {
     return `[${core}] er á eftir frumefninu í lotukerfinu. Styttingin byrjar á eðalgasinu á undan því.`;
   }
   if (core !== right.symbol) {
-    return `[${core}] er ekki eðalgasið næst á undan frumefninu. Það er síðast í lotunni fyrir ofan.`;
+    return `[${core}] er ekki eðalgasið næst á undan frumefninu. Rétta eðalgasið er síðast í lotunni fyrir ofan.`;
   }
   const twice = mine.find((s, i) => mine.findIndex((t) => t.subshell === s.subshell) < i);
   if (twice) {

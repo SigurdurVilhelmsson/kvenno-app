@@ -10,7 +10,7 @@ vinnusedill: Jafnvægi í efnahvörfum, sýnitilraun
 fraedikafli:
   hugtok:
     - efnajafnvægi og hvað það þýðir að efnahvarf sé í jafnvægi
-    - regla Le Chatelier
+    - regla Le Chateliers
     - áhrif styrkbreytinga á jafnvægisstöðu
     - áhrif hitabreytinga á jafnvægisstöðu í innvermnu og útvermnu hvarfi
     - mólstyrkur lausna
@@ -48,7 +48,7 @@ nidurstodur:
 
 lokaord:
   atridi:
-    - Það sem sást í glösunum er borið saman við það sem regla Le Chatelier segir fyrir um.
+    - Það sem sást í glösunum er borið saman við það sem regla Le Chateliers segir fyrir um.
 
 # Viðmið fyrir kennarann og tólið. Þau fara aldrei til nemanda.
 kennari:

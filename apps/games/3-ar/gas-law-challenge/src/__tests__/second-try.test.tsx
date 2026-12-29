@@ -111,7 +111,7 @@ describe('Æfingahamur', () => {
     fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
-    expect(verdict()).toContain('Athugaðu útreikninga þína.');
+    expect(verdict()).toContain('Farðu aftur yfir útreikningana.');
     expect(verdict()).not.toContain('Næstum rétt');
     expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
   });

@@ -248,7 +248,7 @@ describe('a rule of the sheet', () => {
 
     expect(panel(container)!.textContent).toContain('Rétt!');
     expect(panel(container)!.textContent).toContain(
-      `Reglan þín stenst öll ${HALIDES.seen.length} söltin`
+      `Reglan þín passar við öll ${HALIDES.seen.length} söltin`
     );
     expect(button(page, 'Athuga')).toBeNull();
     expect(button(page, 'Næsta')).not.toBeNull();

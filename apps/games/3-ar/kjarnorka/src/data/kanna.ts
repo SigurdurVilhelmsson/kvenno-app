@@ -37,7 +37,7 @@ export const VOGIN = {
   heading: 'Hvort vegur meira?',
   body: 'Settu lausar róteindir og nifteindir á vogina, jafnmargar og eru í kjarnanum á móti. Prófaðu alla þrjá kjarnana.',
   found:
-    'Lausu eindirnar eru alltaf þyngri en kjarninn sem er gerður úr þeim og munurinn er meiri eftir því sem kjarninn er stærri. Það sem vantar í kjarnann heitir massarýrð.',
+    'Lausu eindirnar eru alltaf þyngri en kjarninn sem er gerður úr þeim og munurinn er meiri eftir því sem kjarninn er stærri. Massinn sem vantar heitir massarýrð.',
 };
 
 const HELIUM_GRAMS = ATOM_MASS['He-4'];

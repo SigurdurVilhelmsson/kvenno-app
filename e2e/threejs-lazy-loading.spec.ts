@@ -78,7 +78,7 @@ test('vsepr-geometry — loads Three.js once a 3D view is opened', async ({ page
   // is accepted in Firefox alone, and only when the browser said it could not create a context;
   // Chromium must draw a canvas.
   const canvas = page.locator('canvas').first();
-  const noWebGL = page.getByText('Þessi vafri getur ekki birt þrívíddarsýn á þessari tölvu.');
+  const noWebGL = page.getByText('Þessi vafri getur ekki birt þrívíddarsýn á þessu tæki.');
   try {
     await expect(canvas.or(noWebGL).first()).toBeVisible({ timeout: 20000 });
     if (await noWebGL.isVisible()) {

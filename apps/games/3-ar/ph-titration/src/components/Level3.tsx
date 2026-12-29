@@ -442,7 +442,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
             </p>
           </InfoBox>
 
-          <InfoBox heading="Lykiljöfnur" level={3}>
+          <InfoBox heading="Helstu jöfnur" level={3}>
             <div className="space-y-2">
               <div>
                 <span className="font-semibold">Í jafngildispunktinum, ef hvarfið gengur 1:1:</span>

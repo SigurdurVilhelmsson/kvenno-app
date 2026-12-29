@@ -228,7 +228,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg bg-warm-50 p-4 phone:order-1">
-                <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
+                <h2 className="mb-2 font-semibold text-warm-700">📐 Helstu formúlur</h2>
                 <div className="space-y-2 font-mono text-sm text-warm-600">
                   <p>
                     <strong>Jafnvægisstæðan</strong> fyrir aA + bB ⇌ cC + dD:{' '}

@@ -292,7 +292,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
   const flask = (
     <div data-flask>
       <p className="mb-3 text-sm text-warm-700 phone:mb-2">
-        Hver kúla stendur fyrir {formatDecimal(PER_BALL)} mól í 1 L af lausn.
+        Hver kúla táknar {formatDecimal(PER_BALL)} mól í 1 L af lausn.
       </p>
       <div className="mb-4 phone:mb-3" aria-hidden="true">
         <div className="flex h-8 overflow-hidden rounded-lg border-2 border-warm-300 phone:h-6">
@@ -379,7 +379,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             <div className="space-y-4">
               {task}
               <div className={card}>
-                <h3 className="mb-3 text-center font-bold text-warm-800">Þinn stuðpúði</h3>
+                <h3 className="mb-3 text-center font-bold text-warm-800">Stuðpúðinn þinn</h3>
                 {flask}
               </div>
             </div>
@@ -393,7 +393,7 @@ export default function Level1({ onComplete, onBack }: Level1Props) {
             {task}
             <div className={card}>
               <h3 className="mb-3 text-center font-bold text-warm-800 phone:sr-only">
-                Þinn stuðpúði
+                Stuðpúðinn þinn
               </h3>
               {/* On a phone the pH, the buttons and "Áfram" come first, the molecules
                   after them, since the picture restates what the numbers show. */}

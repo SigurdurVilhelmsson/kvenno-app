@@ -360,7 +360,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
                   {dilutedFlask(
                     'full',
                     `${MOMENT.after}: ${dilutedLabel.full} ${
-                      revealed ? MOMENT.same : 'Hve mikið salt er í henni er það sem spurt er um.'
+                      revealed ? MOMENT.same : 'Saltmagnið í henni er það sem spurt er um.'
                     }`,
                     revealed ? (
                       <SaltInFlask stage="full" color={salt.liquid.stock} />

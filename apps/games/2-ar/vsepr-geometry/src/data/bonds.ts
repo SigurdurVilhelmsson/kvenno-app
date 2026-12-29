@@ -69,7 +69,7 @@ export const PREDICTION = {
 
 /** What the drawing leaves out, on the page of rules. */
 export const HYDROGEN_NOTE =
-  'Kolefni hefur alltaf fjögur tengi. Sýni teikningin færri línur frá því eru hin við vetni. Þau eru líka σ-tengi.';
+  'Kolefni hefur alltaf fjögur tengi. Sýni teikningin færri línur frá kolefni eru tengin sem vantar við vetni. Þau eru líka σ-tengi.';
 
 /**
  * A drawing in words, for a screen reader: its carbons and what is bonded to each, as drawn, and
@@ -103,7 +103,7 @@ export const LINE_KEY = { sigma: 'σ-tengi', pi: 'π-tengi' };
 export const MARK_QUESTION = 'Hvaða svigrúmablöndun hefur hvert kolefni?';
 export const MARK_HOW = 'Veldu gerð og ýttu svo á kolefnin sem hafa hana.';
 export const MARK_HINT =
-  'Teldu atómin sem kolefnið tengist, vetnin líka. Hvert þeirra er eitt svæði rafeindaþéttleika, hvort sem tengið er eintengi, tvítengi eða þrítengi. Fjögur svæði eru sp³, þrjú sp² og tvö sp.';
+  'Teldu atómin sem kolefnið tengist, vetnisatómin líka. Hvert þeirra er eitt svæði rafeindaþéttleika, hvort sem tengið er eintengi, tvítengi eða þrítengi. Fjögur svæði eru sp³, þrjú sp² og tvö sp.';
 
 export type Marks = ReadonlyMap<number, CarbonHybrid>;
 
@@ -135,7 +135,7 @@ export function markSlip(mol: Molecule, marks: Marks): string {
   const drawnOnly = (id: number) =>
     hydrogensOn(mol, id) > 0 && REGIONS[marks.get(id)!] === neighbours(mol, id).length;
   if (wrong.some(drawnOnly))
-    return `${count} Mundu eftir vetnunum sem teikningin sýnir ekki. Hvert vetni er líka eitt svæði.`;
+    return `${count} Mundu eftir vetnisatómunum sem teikningin sýnir ekki. Hvert þeirra er líka eitt svæði.`;
   const claimed = marks.get(wrong[0])!;
   return `${count} Merkingin ${claimed} segir að svæðin um kolefnið séu ${REGION_WORD[REGIONS[claimed]]}. Teldu þau aftur.`;
 }
@@ -153,7 +153,9 @@ export function markReason(mol: Molecule): string {
   if (has((id) => orders(id).includes(3)))
     lines.push('Kolefni með þrítengi er með tvö svæði og er sp.');
   if (has((id) => orders(id).filter((order) => order === 2).length === 2))
-    lines.push('Kolefnið í miðjunni hefur tvö tvítengi. Það eru tvö svæði, svo það er sp.');
+    lines.push(
+      'Kolefnið í miðjunni hefur tvö tvítengi. Tvítengin eru tvö svæði, svo að kolefnið er sp.'
+    );
   return lines.join(' ');
 }
 
@@ -168,13 +170,13 @@ export const COUNT_ASK = 'Skrifaðu heila tölu í báða reitina.';
 
 const SIGMA_RIGHT = 'Fjöldi σ-tengja er réttur. Skoðaðu π-tengin aftur.';
 const PI_RIGHT = 'Fjöldi π-tengja er réttur. Skoðaðu σ-tengin aftur.';
-const DRAWN_IN = 'Nú eru vetnin teiknuð inn.';
+const DRAWN_IN = 'Nú eru vetnisatómin teiknuð inn.';
 
 function sigmaSlip(bonds: BondCounts, sigma: number): string {
   if (sigma === bonds.lines && bonds.pi > 0)
-    return `Þú taldir allar línurnar á teikningunni. Hún sýnir ekki vetnin og aðeins ein lína í margföldu tengi er σ-tengi. ${DRAWN_IN}`;
+    return `Þú taldir allar línurnar á teikningunni. Hún sýnir ekki vetnisatómin og aðeins ein lína í margföldu tengi er σ-tengi. ${DRAWN_IN}`;
   if (sigma === bonds.drawn || sigma === bonds.drawn + bonds.onLetters)
-    return `Teikningin sýnir ekki vetnin á kolefnunum. Tengin við þau eru líka σ-tengi. ${DRAWN_IN}`;
+    return `Teikningin sýnir ekki vetnisatómin á kolefnunum. Tengin við þau eru líka σ-tengi. ${DRAWN_IN}`;
   if (sigma === bonds.sigma + bonds.pi)
     return `Þú taldir π-tengin með. Aðeins ein lína í margföldu tengi er σ-tengi. ${DRAWN_IN}`;
   if (bonds.onLetters > 0 && sigma === bonds.sigma - bonds.onLetters)
@@ -200,7 +202,7 @@ export function countsSlip(mol: Molecule, sigma: number, pi: number): string {
   if (sigma === bonds.sigma) return `${SIGMA_RIGHT} ${piSlip(bonds, pi)}`;
   if (pi === bonds.pi) return `${PI_RIGHT} ${sigmaSlip(bonds, sigma)}`;
   if (sigma === bonds.pi && pi === bonds.sigma)
-    return `Athugaðu hvort er hvað: σ-tengi er í hverju einasta tengi, en π-tengi aðeins í margföldum tengjum. ${DRAWN_IN}`;
+    return `Athugaðu hvort er hvort: σ-tengi er í hverju einasta tengi, en π-tengi aðeins í margföldum tengjum. ${DRAWN_IN}`;
   return `Hvorug talan er rétt. ${sigmaSlip(bonds, sigma)}`;
 }
 

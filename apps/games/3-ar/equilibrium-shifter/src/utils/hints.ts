@@ -27,7 +27,7 @@ export function methodHint(eq: Equilibrium, stress: Stress): string {
     } mól af gasi eða eru þau jafnmörg?`;
   }
   if (stress.type === 'add-catalyst') {
-    return 'Hvati lækkar virkjunarorku framhvarfsins og bakhvarfsins jafn mikið. Breytir hann K eða aðeins því hve fljótt jafnvægi næst?';
+    return 'Hvati lækkar virkjunarorku framhvarfsins og bakhvarfsins jafnmikið. Breytir hann K eða aðeins því hve fljótt jafnvægi næst?';
   }
   const onTheLeft = stress.type === 'add-reactant' || stress.type === 'remove-reactant';
   const added = stress.type === 'add-reactant' || stress.type === 'add-product';
@@ -52,7 +52,7 @@ function topic(stress: Stress): string {
     return 'Hér skiptir máli hve mörg mól af gasi eru hvorum megin í jöfnunni.';
   }
   if (stress.type === 'add-catalyst') {
-    return 'Hér skiptir máli hvað hvati gerir við hraða framhvarfsins og bakhvarfsins.';
+    return 'Hér skiptir máli hvaða áhrif hvati hefur á hraða framhvarfsins og bakhvarfsins.';
   }
   return 'Hér skiptir máli hvorum megin í jöfnunni efnið stendur.';
 }
@@ -69,13 +69,13 @@ function rule(stress: Stress): string {
     case 'decrease-pressure':
       return 'Lægri þrýstingur hliðrar jafnvæginu til þeirrar hliðar sem hefur fleiri mól af gasi.';
     case 'add-catalyst':
-      return 'Hvati flýtir jafn mikið fyrir framhvarfinu og bakhvarfinu.';
+      return 'Hvati flýtir jafnmikið fyrir framhvarfinu og bakhvarfinu.';
     case 'add-reactant':
     case 'add-product':
       return 'Kerfið hliðrast frá þeirri hlið sem efni var bætt við.';
     case 'remove-reactant':
     case 'remove-product':
-      return 'Kerfið hliðrast í átt að þeirri hlið sem tekið var af.';
+      return 'Kerfið hliðrast í átt að þeirri hlið sem efni var tekið af.';
   }
 }
 

@@ -27,7 +27,7 @@ function whileFaster(eq: Equilibrium, direction: 'left' | 'right'): string {
     : `Á meðan bakhvarfið er hraðara eykst magn ${ofReactants(eq)} og magn ${ofProducts(eq)} minnkar.`;
 }
 
-const EQUAL_AGAIN = 'Að lokum verða hvörfin aftur jafn hröð. Þá er komið nýtt jafnvægi';
+const EQUAL_AGAIN = 'Að lokum verða hvörfin aftur jafnhröð. Þá er komið nýtt jafnvægi';
 
 function concentrationShift(eq: Equilibrium, stress: Stress): ShiftResult {
   const target = stress.target ?? '';
@@ -43,7 +43,7 @@ function concentrationShift(eq: Equilibrium, stress: Stress): ShiftResult {
   // the concentration the old one had.
   const alone = [...eq.reactants, ...eq.products].filter(inK).length === 1;
   const settled = alone
-    ? `${EQUAL_AGAIN}. K er hér einfaldlega [${target}], svo styrkurinn verður sá sami og fyrir álagið.`
+    ? `${EQUAL_AGAIN}. K er hér aðeins [${target}], svo styrkurinn verður sá sami og fyrir álagið.`
     : `${EQUAL_AGAIN}, með ${added ? 'meira' : 'minna'} af ${target} en fyrir álagið.`;
 
   const undone = alone
@@ -126,8 +126,8 @@ function pressureShift(eq: Equilibrium, stress: Stress): ShiftResult {
       explanationIs: `Jafnmörg mól af gasi eru hvorum megin í jöfnunni, ${reactants} og ${products}. Þá er engin hlið með færri mól af gasi og engin hliðrun verður.`,
       reasoningIs: [
         volume,
-        `Bæði hvörfin nota ${reactants} mól af gasi, svo hraði beggja breytist jafn mikið.`,
-        'Hvörfin eru enn jafn hröð. Kerfið er áfram í jafnvægi, aðeins í öðru rúmmáli.',
+        `Bæði hvörfin nota ${reactants} mól af gasi, svo hraði beggja breytist jafnmikið.`,
+        'Hvörfin eru enn jafnhröð. Kerfið er áfram í jafnvægi, aðeins í öðru rúmmáli.',
       ],
     };
   }
@@ -157,10 +157,10 @@ function catalystShift(): ShiftResult {
   return {
     direction: 'none',
     explanationIs:
-      'Hvati flýtir jafn mikið fyrir framhvarfinu og bakhvarfinu. Engin hliðrun verður og K breytist ekki.',
+      'Hvati flýtir jafnmikið fyrir framhvarfinu og bakhvarfinu. Engin hliðrun verður og K breytist ekki.',
     reasoningIs: [
-      'Hvati lækkar virkjunarorku framhvarfsins og bakhvarfsins jafn mikið.',
-      'Hraði beggja margfaldast með sömu tölu, svo hvörfin eru enn jafn hröð.',
+      'Hvati lækkar virkjunarorku framhvarfsins og bakhvarfsins jafnmikið.',
+      'Hraði beggja margfaldast með sömu tölu, svo hvörfin eru enn jafnhröð.',
       'Kerfið er áfram í sama jafnvægi. Hvati styttir aðeins tímann sem tekur að ná jafnvægi.',
     ],
   };

@@ -123,7 +123,9 @@ describe('ChemistryHub page', () => {
   it('says that Valgreinar and F-bekkir are on their way, and links to no empty page', () => {
     renderWithRouter(<ChemistryHub />);
 
-    expect(screen.getByText('Efni fyrir valgreinar og F-bekki er í vinnslu.')).toBeDefined();
+    expect(
+      screen.getByText('Fleiri viðfangsefni fyrir valáfanga og efni fyrir F-bekki eru í vinnslu.')
+    ).toBeDefined();
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(links).not.toContain('/efnafraedi/val');
     expect(links).not.toContain('/efnafraedi/f-bekkir');

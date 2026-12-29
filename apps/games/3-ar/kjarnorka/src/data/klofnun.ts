@@ -18,7 +18,7 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'alfa',
         text: '²³⁸₉₂U → ²³⁴₉₀Th + ⁴₂He',
-        why: 'Hér fer lítil eind af þungum kjarna, sem er næstum jafnþungur á eftir.',
+        why: 'Hér fer lítil eind úr þungum kjarna, sem er næstum jafnþungur á eftir.',
       },
       {
         id: 'samruni',
@@ -83,7 +83,7 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
   {
     id: 'sol',
     kind: 'choice',
-    prompt: 'Í sólinni renna tveir helíum-3 kjarnar saman. Hvaða eind losnar?',
+    prompt: 'Í sólinni renna tveir kjarnar helíums-3 saman. Hvaða eind losnar?',
     given: '³₂He + ³₂He → ⁴₂He + 2 ?',
     options: [
       {
@@ -128,7 +128,7 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'fe',
-        text: 'Tveir járn-56 kjarnar renna saman',
+        text: 'Tveir kjarnar járns-56 renna saman',
         why: 'Járn-56 er nærri toppi ferilsins. Hvert liggur leiðin við samruna, upp eða niður?',
       },
       {

@@ -55,7 +55,7 @@ export const HINT_MULTIPLIERS: Record<number, number> = {
  * Icelandic labels for each tier
  */
 export const HINT_TIER_LABELS: Record<HintTierKey, string> = {
-  topic: 'Efni',
+  topic: 'Upprifjun',
   strategy: 'Aðferð',
   method: 'Formúla',
   solution: 'Lausn',

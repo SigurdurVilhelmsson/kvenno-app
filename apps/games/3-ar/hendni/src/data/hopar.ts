@@ -67,7 +67,7 @@ export const GROUP_ITEMS: readonly GroupItem[] = [
 export const GROUP_COUNTS = [2, 3, 4] as const;
 
 export const GROUP_HINT =
-  'Kolefni með eintengi ber alltaf fjóra hópa. Teldu vetnin sem vantar og fylgdu svo hverjum hópi út á enda.';
+  'Kolefni með fjögur eintengi ber alltaf fjóra hópa. Teldu vetnisatómin sem vantar og fylgdu svo hverjum hópi út á enda.';
 
 export const rightCount = ({ smiles, carbon }: GroupItem) => kindsAt(parseSmiles(smiles), carbon);
 

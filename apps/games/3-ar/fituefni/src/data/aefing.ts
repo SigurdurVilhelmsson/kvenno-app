@@ -74,7 +74,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         {
           id: 'badir',
           text: 'Halarnir fara í olíudropana og hausarnir í vatnið',
-          why: 'Lesitín vinnur eins og sápa. Það sest utan um olíudropana, svo að þeir renna ekki saman. Slíkt efni heitir ýruefni.',
+          why: 'Lesitín verkar eins og sápa. Það sest utan um olíudropana, svo að þeir renna ekki saman. Slíkt efni heitir ýruefni.',
           correct: true,
         },
         {
@@ -84,7 +84,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         },
         {
           id: 'thyngd',
-          text: 'Það gerir olíuna jafn eðlisþunga og edikið',
+          text: 'Það gerir olíuna jafneðlisþunga og edikið',
           why: 'Olía og vatn blandast ekki, en ástæðan er önnur en þyngdin. Hvernig eru sameindirnar ólíkar?',
         },
       ],

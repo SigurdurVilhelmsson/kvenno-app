@@ -119,7 +119,8 @@ export function KannaBench({ onComplete }: Props) {
 
       <p className={`text-warm-700 phone:mb-3 ${wide ? 'mb-4' : 'mb-6'}`}>
         Tvær tærar lausnir. Stundum myndast fast efni þegar þeim er hellt saman, stundum ekki.
-        Prófaðu nokkrar og leitaðu að mynstri: hvaða jónir eru í glasinu þegar botnfall myndast?
+        Prófaðu nokkrar blöndur og leitaðu að mynstri: hvaða jónir eru í glasinu þegar botnfall
+        myndast?
       </p>
 
       {/* On a laptop, and on a phone on its side, the pairs sit beside the

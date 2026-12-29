@@ -26,7 +26,7 @@ export const CLASSES: Record<ClassId, { name: string; words: string; look: strin
   },
   fita: {
     name: 'Þríglýseríð',
-    words: 'Glýseról með þremur fitusýrum. Fita og olía eru úr þeim.',
+    words: 'Glýseról með þremur fitusýrum. Fita og olía eru úr þríglýseríðum.',
     look: 'Teldu fitusýrurnar og gáðu að öðrum hópum á glýserólinu.',
   },
   fosfolipid: {
@@ -120,7 +120,7 @@ export const FLOKKAR_ITEMS: readonly (ClassItem | AskClassItem)[] = [
         {
           id: 'testosteron',
           text: 'Testósterón',
-          why: 'Testósterón er steri. Hringirnir eru úr kolefni með C–C tengjum og ekkert estertengi er til að rjúfa.',
+          why: 'Testósterón er steri. Hringirnir eru úr kolefni með C–C-tengjum og ekkert estertengi er til að rjúfa.',
           correct: true,
         },
       ],
@@ -190,13 +190,13 @@ export const FLOKKAR_ITEMS: readonly (ClassItem | AskClassItem)[] = [
       id: 'agnir',
       prompt:
         'Taflan sýnir úr hverju tvær agnir í blóði eru. Prótein er eðlisþyngra en fita. Hvor ögnin er HDL, sú eðlisþyngri?',
-      hint: 'HDL stendur fyrir high density lipoprotein.',
+      hint: 'HDL stendur fyrir high density lipoprotein, eðlisþungt lípóprótein.',
       inOrder: true,
       options: [
         {
           id: 'A',
           text: 'A',
-          why: 'Í HDL er mest af próteini og því er ögnin þéttust. Hún flytur kólesteról frá vefjum til lifrar. LDL er ögn B. Hún flytur kólesteról frá lifur út í vefi og getur skilið það eftir í æðaveggjum.',
+          why: 'Í HDL er mest af próteini og því er ögnin eðlisþyngst. Hún flytur kólesteról frá vefjum til lifrar. LDL er ögn B. Hún flytur kólesteról frá lifur út í vefi og getur skilið það eftir í æðaveggjum.',
           correct: true,
         },
         {

@@ -153,7 +153,9 @@ describe('the numbers', () => {
 
   it('says that a constant was turned round from the source’s', () => {
     draw(byId(1), { type: 'add-catalyst', target: null });
-    expect(text()).toContain('2NO₂ ⇌ N₂O₄, Kc = 1,6 × 10², og K er 1 deilt með því.');
+    expect(text()).toContain(
+      '2NO₂ ⇌ N₂O₄, Kc = 1,6 × 10², og K hér er 1 deilt með K-gildi hennar.'
+    );
   });
 
   it('settles every row on a number', () => {
@@ -173,7 +175,7 @@ describe('the numbers', () => {
     expect(text()).toContain('Hér eykur álagið styrk N₂ um 50 %.');
     cleanup();
     draw(byId(11), { type: 'increase-pressure', target: null });
-    expect(text()).toContain('styrkur hverrar gastegundar verður 2 sinnum meiri.');
+    expect(text()).toContain('styrkur hverrar gastegundar tvöfaldast.');
     expect(text()).not.toContain('50 %');
   });
 

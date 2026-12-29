@@ -214,7 +214,7 @@ function App() {
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju helmingunartími?</h2>
             <p className="text-sm text-amber-700">
               Radon myndast í bergi þegar úran sundrast og getur safnast fyrir í húsum. Á Íslandi er
-              lítið af því, því hér er lítið úran í berginu. Elsta berg á landinu er um 16 milljóna
+              lítið af því, enda er lítið úran í berginu hér. Elsta berg á landinu er um 16 milljóna
               ára og sá aldur fékkst með því að mæla argon sem varð til úr kalíumi-40.
             </p>
           </div>

@@ -268,6 +268,6 @@ describe('Level 2 states its tolerance before the student titrates', () => {
   it('shows the endpoint tolerance with the pour controls', () => {
     openLevel2();
     chooseIndicator(LEVEL2_PUZZLES[0].acceptableIndicators[0]);
-    expect(document.body.textContent).toContain('Leyfilegt svigrúm: ±0,2 mL');
+    expect(document.body.textContent).toContain('Skekkjumörk: ±0,2 mL');
   });
 });

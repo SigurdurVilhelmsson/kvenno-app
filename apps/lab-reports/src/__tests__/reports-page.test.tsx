@@ -429,7 +429,7 @@ describe("a teacher's review", () => {
       'Töluvert (10 stig). Allt að Fullnægjandi (15 stig) ef atriðin sem ekki tókst að meta standast.'
     );
     expect(row.textContent).toContain('Af 4: Komið: 2 · Að hluta: 1 · Ekki metið: 1');
-    expect(panel.textContent).toContain('Þú setur þrepið.');
+    expect(panel.textContent).toContain('Þú ákveður þrepið.');
     expect(screen.getByRole('region', { name: 'Viðmið kennara' }).textContent).toContain(
       '0,0194 g'
     );

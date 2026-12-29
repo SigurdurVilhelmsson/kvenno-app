@@ -205,7 +205,7 @@ function Tilviljun({ onDone }: { onDone: () => void }) {
     >
       <div className="mt-3 space-y-2 phone:mt-2">
         <Segments
-          label="Þín spá"
+          label="Spáin þín"
           columns={3}
           options={FOLLOWED.map(({ id }) => ({ value: id as Followed, text: id }))}
           value={picked}

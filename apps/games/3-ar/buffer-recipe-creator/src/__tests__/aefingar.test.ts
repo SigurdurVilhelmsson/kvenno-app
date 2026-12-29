@@ -243,7 +243,9 @@ describe('Stuðpúði eftir pöntun: pH after an addition', () => {
     const [acid, base] = ADDITIONS;
     expect(additionLead(acid)).toContain('1,0 L');
     expect(additionLead(acid)).toContain('0,050 mól af CH₃COOH');
-    expect(additionLead(acid)).toContain('0,010 mólum af HCl');
+    // A number whose one digit is 1 takes the singular, wherever the 1 stands (Siggi, 2026-12-29).
+    expect(additionLead(acid)).toContain('0,010 móli af HCl');
+    expect(additionLead(base)).toContain('0,020 mólum af NaOH');
     expect(additionLead(base)).toContain('0,50 L');
     expect(additionLead(base)).toContain('0,10 mól af NH₄⁺');
     expect(additionLead(base)).toContain('pKa = 9,26');
@@ -275,7 +277,7 @@ describe('Stuðpúði eftir pöntun: three buffers', () => {
   });
 
   it('holds what its reason says of A and of B', () => {
-    // "Í A eyðir sýran öllum basanum … Í B fer fimmtungur hans."
+    // "Í A eyðir saltsýran öllum basanum … Í B fer fimmtungur hans."
     expect(item.why).toContain('öllum basanum');
     expect(item.why).toContain('fimmtungur');
     expect(CAPACITY_SHARES[0]).toBeCloseTo(1, 12);

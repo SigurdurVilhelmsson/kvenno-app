@@ -394,7 +394,7 @@ describe('Ál og kopar on screen', () => {
     type('Mólmassi CuCl₂·2H₂O', '170');
     expect(screen.queryByRole('alert')).toBeNull();
     press('Athuga');
-    expect(screen.getByRole('alert').textContent).toMatch(/of gróft námundað/);
+    expect(screen.getByRole('alert').textContent).toMatch(/of gróft námunduð/);
     expect(screen.queryByRole('group', { name: 'Niðurstaða' })).toBeNull();
 
     // Both tries are still there: wrong, then right, counts.

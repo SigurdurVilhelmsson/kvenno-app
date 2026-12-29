@@ -85,7 +85,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
         ? 'ΔH(bræðslu) er á mól. Breyttu massanum fyrst í mól með mólmassanum.'
         : null;
     case 'gufunarvermi':
-      if (near(key * 1000)) return 'Þetta er ΔH í J/mól. Deildu með 1000 fyrir kJ/mól.';
+      if (near(key * 1000)) return 'Þetta er ΔH í J/mól. Deildu með 1000 til að fá kJ/mól.';
       if (near(key / Math.LN10)) return 'Þú notaðir log, en jafnan notar náttúrlega logrann ln.';
       return null;
   }
@@ -469,7 +469,7 @@ export function FasarScreen(screen: PracticeScreenProps) {
         <p className={FORMULA}>q = n · ΔH</p>
         <p>
           Hér er n fjöldi móla. Heildarvarminn er summa allra kaflanna. Þegar efnið kólnar gefur það
-          varmann frá sér og þá eru allir kaflarnir neikvæðir.
+          varmann frá sér og þá er varminn í öllum köflunum neikvæður.
         </p>
       </section>
 

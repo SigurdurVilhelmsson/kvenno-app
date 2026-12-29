@@ -41,7 +41,7 @@ const LONG = 12;
 /** The four shapes a chain of glucose has in this part. */
 export function ShapePicture({ shape }: { shape: Shape }) {
   if (shape === 'gormur')
-    return <OneChain bond="α" length={LONG} label="Ógreind keðja af hringjum, undin í gorm." />;
+    return <OneChain bond="α" length={LONG} label="Ógreinótt keðja af hringjum, undin í gorm." />;
   if (shape === 'beinar')
     return <Sheet label="Þrjár beinar keðjur hlið við hlið, með strikalínum á milli þeirra." />;
   return shape === 'greinar' ? (
@@ -221,8 +221,9 @@ function Teaching({ onStart }: { onStart: () => void }) {
       words={
         <>
           <p>
-            Sterkja er blanda af amýlósa og amýlópektíni. Greinarnar byrja á kolefni 6, með{' '}
-            <span className="whitespace-nowrap">α-1,6</span> tengjum og þau eru appelsínugul á
+            Sterkja er blanda af amýlósa og amýlópektíni. Í amýlópektíni og glýkógeni greinast
+            keðjurnar. Greinarnar byrja á kolefni 6, með{' '}
+            <span className="whitespace-nowrap">α-1,6-tengjum</span> og þau eru appelsínugul á
             myndunum. Keðjurnar eru miklu lengri en hér sést.
           </p>
           {KINDS.slice(0, 2).map(card)}

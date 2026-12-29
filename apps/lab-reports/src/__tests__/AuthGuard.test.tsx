@@ -91,7 +91,7 @@ describe('AuthGuard component', () => {
 
     // When authenticated but interaction in progress, shows loading
     expect(screen.getByText('Hleð...')).toBeDefined();
-    expect(screen.getByText('Vinsamlegast bíðið...')).toBeDefined();
+    expect(screen.getByText('Augnablik...')).toBeDefined();
     expect(screen.queryByText('Protected content')).toBeNull();
   });
 

@@ -10,7 +10,7 @@ import { answerText } from '../utils/gas-calculations';
  * Points and streaks belong to Keppnishamur only (mobile-pass decision 1 (b), ruled
  * platform-wide). Æfingahamur used to show a running score, a streak and "+150 stig" on
  * every right answer, and both modes added to one saved score, so the menu's "Stig" and
- * "Besta röð" mixed practice with Keppnishamur.
+ * "Flest rétt í röð" mixed practice with Keppnishamur.
  *
  * Now a practice round plays every question of its level once and ends in the shared
  * result screen, `N af M rétt` (docs/game-ux-standard.md). A right answer counts unless
@@ -210,7 +210,7 @@ describe('Keppnishamur', () => {
     // Exact (150) with more than 60 s left (+50).
     expect(screen.getByText('+200 stig')).toBeTruthy();
     expect(screen.getByText('Árangur:')).toBeTruthy();
-    expect(screen.getByText('Núverandi röð')).toBeTruthy();
+    expect(screen.getByText('Rétt í röð')).toBeTruthy();
     // One try a question, and no end: the row is Næsta alone.
     expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Næsta' })).toBeTruthy();
@@ -240,6 +240,6 @@ describe('progress saved before the change', () => {
     );
     const { container } = render(<App />);
 
-    expect(container.textContent).not.toMatch(/4350|Met:|Besta röð|af 3 stigum|rétt\b/);
+    expect(container.textContent).not.toMatch(/4350|Met:|Flest rétt í röð|af 3 stigum|rétt\b/);
   });
 });

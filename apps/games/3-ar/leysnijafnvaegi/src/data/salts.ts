@@ -79,7 +79,7 @@ const SOURCES: SaltSource[] = [
     anion: 'F⁻',
     colour: 'hvítt',
     context:
-      'Steintegundin flúorít. Tvær flúoríðjónir eru á móti hverri kalsíumjón, svo hlutfallið er 1:2.',
+      'Steindin flúorít. Tvær flúoríðjónir eru á móti hverri kalsíumjón, svo hlutfallið er 1:2.',
   },
   {
     formula: 'PbCl₂',
@@ -159,7 +159,7 @@ const SOURCES: SaltSource[] = [
     cation: 'Fe²⁺',
     anion: 'CO₃²⁻',
     colour: 'hvítt',
-    context: 'Steintegundin síderít, sem járn er unnið úr.',
+    context: 'Steindin síderít, sem járn er unnið úr.',
   },
   {
     formula: 'BaSO₄',

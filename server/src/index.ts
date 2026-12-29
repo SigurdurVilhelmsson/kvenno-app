@@ -94,7 +94,7 @@ app.use(
 app.use((req: Request, res: Response<ErrorResponse>, next: NextFunction) => {
   const encoding = req.headers['content-encoding'];
   if (encoding && encoding.trim().toLowerCase() !== 'identity') {
-    return res.status(415).json({ error: 'Þjappaðar beiðnir eru ekki studdar' });
+    return res.status(415).json({ error: 'Þjappaðar beiðnir eru ekki studdar.' });
   }
   next();
 });

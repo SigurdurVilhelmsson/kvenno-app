@@ -360,7 +360,7 @@ export function GameScreen({
         >
           {!learning && (
             <p>
-              Stig: {stats.score} · Besta röð: {stats.bestStreak}
+              Stig: {stats.score} · Flest rétt í röð: {stats.bestStreak}
             </p>
           )}
         </ResultScreen>

@@ -250,7 +250,7 @@ export const molecules: Molecule[] = [
     molarMass: 44,
     correctIMFs: ['london'],
     explanation:
-      'C=O tengin eru skautuð, en sameindin er línuleg svo að þau jafna hvort annað út. Sameindin er óskautuð og hefur aðeins London-krafta.',
+      'C=O-tengin eru skautuð, en sameindin er línuleg svo að þau jafna hvort annað út. Sameindin er óskautuð og hefur aðeins London-krafta.',
     visualization: {
       atoms: [
         { symbol: 'O', partialCharge: 'negative', position: 'left', size: 'medium', color: 'red' },
@@ -322,7 +322,7 @@ export const molecules: Molecule[] = [
     molarMass: 154,
     correctIMFs: ['london'],
     explanation:
-      'C-Cl tengin eru skautuð, en sameindin er samhverf svo að þau jafna hvert annað út. Sameindin er óskautuð og hefur aðeins London-krafta.',
+      'C–Cl-tengin eru skautuð, en sameindin er samhverf svo að þau jafna hvert annað út. Sameindin er óskautuð og hefur aðeins London-krafta.',
     visualization: {
       atoms: [
         {

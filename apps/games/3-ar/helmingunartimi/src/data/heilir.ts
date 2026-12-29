@@ -147,7 +147,7 @@ export const HEILIR_ITEMS: readonly PracticeItem[] = [
       {
         id: 'hiti',
         text: 'Hann styttist, því hiti flýtir hvörfum',
-        why: 'Hiti flýtir efnahvörfum, en þar breytast aðeins rafeindirnar. Kemst hitinn að kjarnanum?',
+        why: 'Hiti flýtir efnahvörfum, en þau ná aðeins til rafeindanna. Kemst hitinn að kjarnanum?',
       },
       {
         id: 'minna',

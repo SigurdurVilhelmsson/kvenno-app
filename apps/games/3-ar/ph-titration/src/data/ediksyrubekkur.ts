@@ -535,7 +535,7 @@ export const PREDICTIONS: Prediction[] = [
     ],
     outcome: bandOf(reading(LAST_COARSE)),
     seen: `Eftir ${stopText(LAST_COARSE)} mL sýnir mælirinn ${pHText(LAST_COARSE)}. Ferillinn er nærri flatur.`,
-    explanation: `Á þessum kafla er lausnin stuðpúði (á vinnuseðlinum: buffersvæði). ${BASE} breytir ${ACID} í CH₃COO⁻ og meðan nóg er af báðum breytist pH lítið. Þetta er kafli B á ferlinum á vinnuseðlinum.`,
+    explanation: `Þessi kafli er stuðpúðasvæðið (á vinnuseðlinum: buffersvæði): lausnin er stuðpúði. ${BASE} breytir ${ACID} í CH₃COO⁻ og meðan nóg er af báðum breytist pH lítið. Þetta er kafli B á ferlinum á vinnuseðlinum.`,
   },
 ];
 
@@ -554,7 +554,8 @@ export const TOLERANCE = {
 } as const;
 
 const ML_AS_LITRES = 'Rúmmálið var notað í mL. Mólstyrkur er mól í hverjum lítra.';
-const MIXED_UNITS = 'Annað rúmmálið var notað í mL og hitt í L. Notaðu sömu einingu á báðum.';
+const MIXED_UNITS =
+  'Annað rúmmálið var notað í mL og hitt í L. Hafðu bæði rúmmálin í sömu einingu.';
 const MOLES_NOT_GRAMS = `Þetta eru mólin af ${BASE}. Hér er spurt um grömm.`;
 const DIVIDED =
   'Þú deildir með mólmassanum. Skoðaðu einingarnar: hvaða aðgerð á mól og g/mól gefur g?';
@@ -657,7 +658,7 @@ export const TARGETS = {
     slips: [
       {
         value: (baseMolar() * buretteEndMl()) / WORKSHEET.sampleMl,
-        text: 'Þú notaðir aflesturinn í lokin. Notaða rúmmálið er á mæliblaðinu.',
+        text: 'Þú notaðir aflesturinn í lokin. Rúmmálið sem var notað er á mæliblaðinu.',
       },
       ...acidSlips(acidByIndicatorRaw(), usedMl()),
     ],

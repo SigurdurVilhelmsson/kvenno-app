@@ -222,7 +222,7 @@ function App() {
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju kjarnorka?</h2>
             <p className="text-sm text-amber-700">
               Á Íslandi er ekkert kjarnorkuver, en orkan sem við notum kemur samt úr kjörnum. Sólin
-              fær sína orku úr samruna og knýr regnið og fossana. Um helmingur varmans sem streymir
+              fær orku sína úr samruna og knýr regnið og fossana. Um helmingur varmans sem streymir
               upp úr jörðinni verður til þegar úran, þóríum og kalíum sundrast.
             </p>
           </div>

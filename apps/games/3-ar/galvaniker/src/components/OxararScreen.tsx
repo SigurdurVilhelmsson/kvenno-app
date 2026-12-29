@@ -52,7 +52,7 @@ export function OxararScreen(props: SectionProps) {
       }
       beside={
         <>
-          <PotentialTable rows={byPotential(TAUGHT)} sides caption="Hluti af töflu um E°" />
+          <PotentialTable rows={byPotential(TAUGHT)} sides caption="Hluti af töflu yfir E°" />
           <InfoBox heading="Dæmi: Zn og Cl₂" level={3}>
             Cl₂ er efst til vinstri og Zn neðarlega til hægri. Þau hvarfast því af sjálfu sér:{' '}
             <span className="whitespace-nowrap">1,36 − (−0,76) = 2,12 V</span>.

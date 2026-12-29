@@ -18,7 +18,7 @@ export const challenges: Challenge[] = [
     instruction: 'Hve margir lítrar eru sama rúmmál og 1000 mL? Bættu vatni í hægra glasið.',
     hints: {
       topic: 'Sama rúmmál má skrifa með mismunandi einingum.',
-      strategy: 'Vogin er í jafnvægi þegar jafn mikið vatn er í báðum glösum.',
+      strategy: 'Vogin er í jafnvægi þegar jafnmikið vatn er í báðum glösum.',
       method: 'Mundu: 1 L = 1000 mL.',
       solution: '1000 mL = 1 L. Stilltu á 1 lítra.',
     },
@@ -32,7 +32,7 @@ export const challenges: Challenge[] = [
     hints: {
       topic: 'Umreiknistuðull er brot sem er jafnt og 1.',
       strategy: 'Stuðull jafngildir 1 þegar teljari og nefnari tákna sama magn.',
-      method: 'Veldu tvö rúmmál sem eru jafn stór en hvort í sinni einingu.',
+      method: 'Veldu tvö rúmmál sem eru jafnstór en hvort í sinni einingu.',
       solution: '1000 mL / 1 L = 1 eða 1 L / 1000 mL = 1',
     },
     whyExplanation:

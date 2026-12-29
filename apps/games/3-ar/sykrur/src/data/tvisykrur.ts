@@ -155,7 +155,7 @@ export const DOUBLE_ITEMS: readonly DoubleItem[] = [
     kind: 'open',
     id: 'sukrosi',
     sugar: SUCROSE,
-    why: 'Tengið tekur bæði kolefni 1 í glúkósanum og kolefni 2 í frúktósanum. Þau báru C=O í keðjunum. Súkrósi er því ekki afoxandi sykra.',
+    why: 'Tengið er bæði á kolefni 1 í glúkósanum og kolefni 2 í frúktósanum. Þau báru C=O í keðjunum. Súkrósi er því ekki afoxandi sykra.',
   },
   {
     kind: 'choice',
@@ -203,7 +203,7 @@ export const DOUBLE_ITEMS: readonly DoubleItem[] = [
           why: 'Sætleikinn fer eftir sameindunum í lausninni og þær eru aðrar en áður.',
         },
       ],
-      hint: 'Reiknaðu hve sæt blanda er sem er til helminga glúkósi og frúktósi. Berðu hana saman við súkrósa.',
+      hint: 'Reiknaðu sætleika blöndu sem er til helminga glúkósi og frúktósi. Berðu hana saman við súkrósa.',
     },
   },
 ];

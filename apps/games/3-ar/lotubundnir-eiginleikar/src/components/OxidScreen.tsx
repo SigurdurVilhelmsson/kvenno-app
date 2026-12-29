@@ -75,8 +75,8 @@ export function OxidScreen(props: SectionProps) {
             <p className="mt-2 whitespace-nowrap text-center font-semibold">SO₃ + H₂O → H₂SO₄</p>
           </InfoBox>
           <InfoBox kind="remember">
-            Oxíð sem leysist ekki í vatni sýnir samt hvort það er basískt eða súrt: það hvarfast við
-            sýru eða basa.
+            Oxíð sem leysist ekki í vatni sýnir samt hvort það er basískt eða súrt: basískt oxíð
+            hvarfast við sýru og súrt oxíð við basa.
           </InfoBox>
         </>
       }

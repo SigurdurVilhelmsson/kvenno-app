@@ -52,7 +52,7 @@ export function TeacherPanel({ assessment }: { assessment: Assessment }) {
           </h3>
           <p className="mt-1 text-warm-700">
             Tólið telur atriðin sem hver liður matsblaðsins byggist á og stingur upp á þrepi. Þú
-            setur þrepið.
+            ákveður þrepið.
           </p>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-warm-900">

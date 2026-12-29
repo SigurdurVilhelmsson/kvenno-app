@@ -3896,7 +3896,7 @@ const PROT_TO_RICE: ScreenStep[] = [
     PROT_MIXED_READING,
     sykrurPick('Saltbrú'),
     fituefniTyped('300'),
-    sykrurPick('Að + pólnum'),
+    sykrurPick('Að jákvæða raftroðinu'),
     sykrurPick('NH₃⁺ og COO⁻ á endunum')
   ),
 ];
@@ -15652,7 +15652,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', '2. Kc, Kp og hvarfstuðullinn Q'] },
         { wait: 300 },
         { clickRole: ['button', 'Spá fyrir um stefnu'] },
-        { clickRole: ['radio', 'Þegar í jafnvægi'] },
+        { clickRole: ['radio', 'Blandan er þegar í jafnvægi'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 400 },
       ],
@@ -15905,7 +15905,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'Þegar í jafnvægi'] }],
+        answer: [{ clickRole: ['radio', 'Blandan er þegar í jafnvægi'] }],
         verdict: { css: 'main .feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
         viewports: ['android', 'iphone', 'se', 'landscape'],
@@ -19252,7 +19252,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: countedLoop(8, [{ css: '[data-marking] [data-carbon="6"]' }]),
     },
     {
-      name: 'Lestu sykruna — greind keðja',
+      name: 'Lestu sykruna — greinótt keðja',
       steps: [
         ...SYKRUR_TO_CLASS,
         ...sectionPast(SYKRUR_CLASS, sykrurPick('Báðir'), sykrurAllUp(1, 2, 3, 4)),
@@ -19414,7 +19414,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Lestu fituefnið — majónes',
       steps: FITU_TO_MAYONNAISE,
-      loop: countedLoop(8, sykrurPick('Það gerir olíuna jafn eðlisþunga og edikið'), {
+      loop: countedLoop(8, sykrurPick('Það gerir olíuna jafneðlisþunga og edikið'), {
         viewports: ['android', 'iphone'],
       }),
     },
@@ -19422,7 +19422,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Lestu fituefnið — KOH í stað NaOH',
       steps: [
         ...FITU_TO_MAYONNAISE,
-        ...sectionPast(sykrurPick('Það gerir olíuna jafn eðlisþunga og edikið'), sykrurPick('9')),
+        ...sectionPast(sykrurPick('Það gerir olíuna jafneðlisþunga og edikið'), sykrurPick('9')),
       ],
       loop: countedLoop(8, sykrurPick('10,0 g'), {
         next: { role: 'button', name: 'Sjá niðurstöður' },
@@ -19467,7 +19467,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: countedLoop(8, proteinDrawn('CH₂OH'), { viewports: ['android', 'iphone'] }),
     },
     {
-      name: '1. Amínósýrur — L-form',
+      name: '1. Amínósýrur — L-mynd',
       steps: [...PROT_TO_GLYCINE, ...sectionPast(proteinDrawn('CH₂OH'), sykrurPick('Basísk'))],
       loop: countedLoop(8, proteinDrawn('CH₃ neðst'), { viewports: ['android', 'iphone'] }),
     },

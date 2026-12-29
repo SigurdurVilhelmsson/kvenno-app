@@ -265,7 +265,7 @@ export const LINURIT_ITEMS: readonly Item[] = [
         id: 'c-bein',
         text: 'Lína C, því hún hækkar alltaf jafnmikið',
         correct: true,
-        why: `Regla Slaters gefur {${rise}} í hverju skrefi innan lotu, svo línan er bein. Lína A er ekki alveg bein, því í raun skerma rafeindirnar aðeins misjafnt.`,
+        why: `Regla Slaters gefur {${rise}} í hverju skrefi innan lotu, svo línan er bein. Lína A er ekki alveg bein, því í raun skerma rafeindirnar örlítið misjafnt.`,
       },
       {
         id: 'c-haerri',

@@ -24,12 +24,6 @@ export { SkipLink } from './SkipLink';
 export type { SkipLinkProps } from './SkipLink';
 
 export { ErrorBoundary, useErrorHandler } from './ErrorBoundary';
-export { AchievementBadge } from './AchievementBadge';
-export {
-  AchievementNotificationPopup,
-  AchievementNotificationsContainer,
-} from './AchievementNotificationPopup';
-export { AchievementsPanel, AchievementsButton } from './AchievementsPanel';
 
 // AnimatedMolecule component - sub-components available via '@shared/components/AnimatedMolecule'
 export { AnimatedMolecule, ELEMENT_VISUALS } from './AnimatedMolecule';

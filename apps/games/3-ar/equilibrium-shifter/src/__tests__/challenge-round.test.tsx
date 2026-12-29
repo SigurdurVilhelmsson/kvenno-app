@@ -1,6 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { calculateShift } from '../utils/le-chatelier';
 import {
   advance,
   answer,
@@ -13,7 +14,6 @@ import {
   press,
   savedProblems,
 } from './play';
-import { calculateShift } from '../utils/le-chatelier';
 
 /**
  * Keppnishamur on the shared design (2026-12-22): ten questions, the game's own stress on
@@ -138,7 +138,7 @@ describe('Keppnishamur', () => {
 
     expect(screen.getByRole('heading', { name: 'Keppnishamur' })).toBeTruthy();
     expect(screen.getByText('10 af 10 rétt')).toBeTruthy();
-    expect(screen.getByText(`Stig: ${total} · Besta röð: 10`)).toBeTruthy();
+    expect(screen.getByText(`Stig: ${total} · Flest rétt í röð: 10`)).toBeTruthy();
     // Every right answer is saved as a finished problem, the last one included.
     expect(savedProblems()).toBe(15);
 

@@ -58,7 +58,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
   const steps = [
     {
       title: '1. Skrifaðu upplausnarjöfnuna',
-      body: 'Fast efni er í jafnvægi við jónir sínar í lausninni. Stuðullinn 2 segir að hver eining af Ag₂CrO₄ gefi tvær silfurjónir.',
+      body: 'Fast efni er í jafnvægi við jónir sínar í lausninni. Stuðullinn 2 segir að hver formúlueining af Ag₂CrO₄ gefi tvær silfurjónir.',
       content: dissolutionEquation(SALT),
     },
     {
@@ -68,7 +68,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
     },
     {
       title: '3. Settu mólarleysnina inn',
-      body: 'Mólarleysnin s er hve mörg mól af saltinu leysast upp í einum lítra af lausn. Þá verða 2s mól af silfurjónum og s mól af krómatjónum í lítranum.',
+      body: 'Mólarleysnin s segir hve mörg mól af saltinu leysast upp í einum lítra af lausn. Þá verða 2s mól af silfurjónum og s mól af krómatjónum í lítranum.',
       content: (
         <>
           <span className="block">[Ag⁺] = 2s, [CrO₄²⁻] = s</span>
@@ -107,8 +107,8 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
 
         <p className="mb-6 text-warm-700 phone:mb-3">
           Dæmið er silfurkrómat, <span className="font-mono">Ag₂CrO₄</span>. Í því er hlutfall
-          jónanna 2:1, svo það þarf aðeins meiri reikning en silfurklóríð. Sama aðferð virkar fyrir
-          öll söltin.
+          jónanna 2:1, svo það þarf svolítið meiri reikning en silfurklóríð. Sama aðferð virkar
+          fyrir öll söltin.
         </p>
 
         <div className="space-y-4 phone:space-y-3">
@@ -172,7 +172,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             </p>
             <p className="mt-2">
               Þetta er lögmál Le Chateliers: jafnvægið hliðrast frá jóninni sem bætt er við. Þú
-              hefur séð sams konar dæmi í Hliðrun jafnvægis.
+              hefur séð sams konar dæmi í viðfangsefninu Jafnvægisstjóri.
             </p>
           </InfoBox>
         )}

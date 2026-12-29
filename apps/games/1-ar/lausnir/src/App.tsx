@@ -228,7 +228,7 @@ function App() {
                 onClick={() => setScreen('lausnabekkur')}
                 title={LAUSNABEKKUR_TITLE}
                 subtitle="Verkleg æfing: Blöndun lausna"
-                description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku og þynntu hana svo með pípettu í 250 mL."
+                description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku taktu svo hluta af henni með pípettu og þynntu upp í 250 mL."
                 result={
                   progress.lausnabekkurTotal !== undefined
                     ? resultLabel(progress.lausnabekkurCorrect, progress.lausnabekkurTotal)
@@ -241,8 +241,8 @@ function App() {
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju lausnir?</h2>
               <p className="text-sm text-amber-700">
                 Læknar og hjúkrunarfræðingar reikna styrk lyfjalausna fyrir sjúklinga.
-                Hafefnafræðingar mæla styrk mengunarefna í vatni. Rétt þekking á lausnum getur
-                beinlínis bjargað mannslífum.
+                Hafefnafræðingar mæla styrk mengunarefna í vatni. Rétt reiknaður styrkur getur
+                bjargað mannslífi.
               </p>
             </div>
             <div className="mt-3 text-center text-xs text-warm-500">

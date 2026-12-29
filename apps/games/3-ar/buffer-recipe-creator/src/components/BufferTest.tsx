@@ -240,7 +240,7 @@ export function BufferTest({ pKa, acid, base, acidForm, baseForm }: BufferTestPr
               Hæð ferilsins segir hve mörg mmól af sterkri sýru eða sterkum basa þarf í 1 L til að
               breyta pH um {formatDecimal(CAPACITY_STEP, 1)}.{' '}
               {spent
-                ? 'Nú er annað formið búið og þá er stuðpúðinn ekki lengur á ferlinum.'
+                ? 'Nú er annað efnið búið og þá er stuðpúðinn ekki lengur á ferlinum.'
                 : `Nú þarf um ${formatDecimal(capacityAt(pKa, acid + base, now.pH), 1)} mmól.`}{' '}
               Mest þarf þegar pH = pKa. Með meira af sýrunni og basanum yrði ferillinn hærri.
             </p>

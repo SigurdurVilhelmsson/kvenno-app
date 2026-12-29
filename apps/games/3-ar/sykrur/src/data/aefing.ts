@@ -15,7 +15,7 @@ export const CENTRES = {
   id: 'midjur',
   question: 'Merktu allar hendnimiðjur í þessum hring.',
   hint: 'Hendnimiðja ber fjóra ólíka hópa. Leiðirnar tvær um hringinn eru tveir þeirra. Eitt vetni er á hverju kolefni í hringnum, þótt það sé ekki teiknað.',
-  why: 'Þær eru einni fleiri en í keðjunni. Kolefni 1 er flatt í C=O en ber fjóra ólíka hópa í hringnum. Þess vegna eru α og β til.',
+  why: 'Þær eru einni fleiri en í keðjunni. Í C=O ber kolefni 1 aðeins þrjá hópa en í hringnum ber það fjóra ólíka. Þess vegna eru α og β til.',
 };
 /** What is wrong with these marks, and not how many there should be. */
 export function centresSlip(marked: readonly number[]): string {
@@ -109,10 +109,10 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         {
           id: 'baedi',
           text: 'α-1,4 og α-1,6',
-          why: 'α-1,4 tengi eru í keðjunum sjálfum og α-1,6 þar sem greinarnar byrja.',
+          why: 'α-1,4-tengi eru í keðjunum sjálfum og α-1,6 þar sem greinarnar byrja.',
           correct: true,
         },
-        { id: 'a14', text: 'Aðeins α-1,4', why: 'Með þeim einum verður til ein ógreind keðja.' },
+        { id: 'a14', text: 'Aðeins α-1,4', why: 'Með þeim einum verður til ein ógreinótt keðja.' },
         { id: 'b14', text: 'Aðeins β-1,4', why: 'Með þeim einum verður til ein bein keðja.' },
       ],
       hint: 'Hringur þar sem grein byrjar tengist þremur öðrum. Hvaða þrjú kolefni notar hann?',

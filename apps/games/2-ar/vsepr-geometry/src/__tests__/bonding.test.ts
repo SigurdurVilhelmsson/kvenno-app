@@ -133,7 +133,7 @@ describe('a first wrong marking', () => {
     const enyn = BONDS_ITEMS[1].mol;
     const marks = new Map(rightMarks(enyn));
     marks.set(1, 'sp'); // =CH–: two drawn neighbours, and a hydrogen that is not drawn.
-    expect(markSlip(enyn, marks)).toMatch(/Mundu eftir vetnunum/);
+    expect(markSlip(enyn, marks)).toMatch(/Mundu eftir vetnisatómunum/);
   });
 
   it('says how many are wrong, and neither which nor what they are', () => {
@@ -155,11 +155,11 @@ describe('a first wrong count', () => {
 
   it('names the slip each number shows', () => {
     // Asetón has 3 drawn neighbours, 4 lines, 9 σ and 1 π.
-    expect(countsSlip(aseton, 3, 1)).toMatch(/π-tengja er réttur.*ekki vetnin á kolefnunum/);
+    expect(countsSlip(aseton, 3, 1)).toMatch(/π-tengja er réttur.*ekki vetnisatómin á kolefnunum/);
     expect(countsSlip(aseton, 4, 1)).toMatch(/allar línurnar/);
     expect(countsSlip(aseton, 10, 1)).toMatch(/taldir π-tengin með/);
     expect(countsSlip(aseton, 9, 2)).toMatch(/σ-tengja er réttur.*allar línurnar π-tengi/);
-    expect(countsSlip(aseton, 1, 9)).toMatch(/hvort er hvað/);
+    expect(countsSlip(aseton, 1, 9)).toMatch(/hvort er hvort/);
     expect(countsSlip(aseton, 5, 5)).toMatch(/^Hvorug/);
     // A triple bond taken as a double one.
     expect(countsSlip(enyn, 7, 2)).toMatch(/Þrítengi er ekki/);

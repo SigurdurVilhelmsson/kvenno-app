@@ -226,7 +226,8 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                 Fyrir gashvörf má skrifa fastann með styrkjum (Kc) eða með hlutþrýstingi (Kp), það
                 er þrýstingi hverrar gastegundar í blöndunni. Báðir fastarnir lýsa sama jafnvæginu,
                 en tölurnar eru oftast ólíkar, því styrkurinn er í M en þrýstingurinn í atm.
-                Fastarnir eru sjálfir skrifaðir án einingar. Sambandið kemur úr kjörgaslögmálinu.
+                Fastarnir eru sjálfir skrifaðir án einingar. Sambandið á milli þeirra leiðir af
+                kjörgaslögmálinu.
               </p>
               <Example>
                 <Expression>

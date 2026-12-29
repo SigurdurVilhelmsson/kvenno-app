@@ -52,7 +52,7 @@ export const BY_HAND = 4;
 
 export const GRID_WORDS = {
   heading: 'Blandaðu í glösin',
-  body: 'Styrkur jónanna í blöndunni stendur við raðirnar og dálkana, áður en nokkuð fellur út. Giskaðu í huganum og ýttu svo á glasið.',
+  body: 'Við raðirnar og dálkana stendur styrkur jónanna í blöndunni áður en nokkuð fellur út. Giskaðu í huganum og ýttu svo á glasið.',
   left: (done: number) => `Blandaðu í fjögur glös (${done}/${BY_HAND})`,
   rest: 'Blanda hin glösin',
   done: (cloudy: number, clear: number) =>
@@ -70,7 +70,7 @@ export const SORT_WORDS = {
   goal: 'Finndu töluna sem skilur skýjuðu glösin frá þeim tæru.',
   mixed: (columns: number) =>
     `Skýjuð og tær glös lenda saman í ${columns} dálkum. Þessi tala ræður ekki.`,
-  found: `Skýjuð og tær glös lenda hvergi saman. Margfeldið ræður: glasið er skýjað þar sem það er {${power(GRID_BORDER.cloudy)}} eða hærra og tært þar sem það er {${power(GRID_BORDER.clear)}} eða lægra.`,
+  found: `Skýjuð og tær glös lenda hvergi saman. Margfeldið ræður: glasið er skýjað þar sem margfeldið er {${power(GRID_BORDER.cloudy)}} eða hærra og tært þar sem það er {${power(GRID_BORDER.clear)}} eða lægra.`,
 };
 
 /** Not in an order that gives the answer away: the product stands third. */

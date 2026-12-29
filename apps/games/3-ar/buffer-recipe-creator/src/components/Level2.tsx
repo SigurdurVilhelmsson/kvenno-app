@@ -59,7 +59,7 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
         <IntroBox heading="Hlutfallið: Henderson-Hasselbalch-jafnan">
           <p className="text-center font-mono text-warm-900">pH = pKa + log([Basi]/[Sýra])</p>
           <p className="mt-2 text-sm text-warm-800">
-            Þegar jafnan er leyst fyrir hlutfallið fæst{' '}
+            Þegar hlutfallið er einangrað í jöfnunni fæst{' '}
             <Powers text="[Basi]/[Sýra] = 10^(pH − pKa)." /> Hornklofarnir tákna styrk. Ef pH er
             hærra en pKa er hlutfallið stærra en 1 og þá þarf meira af basa en sýru.
           </p>

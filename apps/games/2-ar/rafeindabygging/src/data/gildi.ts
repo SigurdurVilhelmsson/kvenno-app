@@ -109,7 +109,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       { value: [2, 1, 1, 1] },
       {
         value: [2, 2, 1, 0],
-        slip: 'Fjöldinn er réttur, en punktarnir fara fyrst einn á hverja hlið og para sig svo.',
+        slip: 'Fjöldinn er réttur, en punktarnir fara fyrst einn á hverja hlið og parast svo.',
       },
       { value: [1, 1, 1, 0], slip: 'Þrír punktar eru aðeins 2p-rafeindirnar; 2s² telst líka með.' },
       {
@@ -146,7 +146,10 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
     question: 'Hver er rafeindaskipan Na⁺?',
     options: [
       { value: '[Ne]' },
-      { value: '[Ne] 3s¹', slip: 'Þetta er óhlaðna natríumatómið. Na⁺ hefur misst eina rafeind.' },
+      {
+        value: '[Ne] 3s¹',
+        slip: 'Þetta er hlutlausa natríumatómið. Na⁺ hefur misst eina rafeind.',
+      },
       {
         value: '[Ne] 3s²',
         slip: 'Hér var rafeind bætt við. Jákvæð hleðsla þýðir að jónin hefur misst rafeind.',
@@ -168,7 +171,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       { value: '[Ne]' },
       {
         value: '[He] 2s² 2p⁴',
-        slip: 'Þetta er óhlaðna súrefnisatómið. O²⁻ hefur fengið tvær rafeindir.',
+        slip: 'Þetta er hlutlausa súrefnisatómið. O²⁻ hefur fengið tvær rafeindir.',
       },
       {
         value: '[He] 2s² 2p²',
@@ -215,7 +218,7 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       },
       {
         value: '[Ar] 4s² 3d⁶',
-        slip: 'Þetta er óhlaðna járnatómið. Fe²⁺ hefur misst tvær rafeindir.',
+        slip: 'Þetta er hlutlausa járnatómið. Fe²⁺ hefur misst tvær rafeindir.',
       },
       { value: '[Ar] 4s¹ 3d⁵', slip: 'Báðar rafeindirnar fara úr 4s, ekki ein úr hvoru.' },
     ],

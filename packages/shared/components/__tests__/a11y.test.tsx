@@ -96,9 +96,9 @@ describe('Breadcrumbs accessibility', () => {
   it('has a nav landmark with proper aria-label', () => {
     render(<Breadcrumbs items={sampleItems} />);
 
-    const nav = screen.getByRole('navigation', { name: /Brauðmolar/i });
+    const nav = screen.getByRole('navigation', { name: /Brauðmolaslóð/i });
     expect(nav).toBeDefined();
-    expect(nav.getAttribute('aria-label')).toBe('Brauðmolar');
+    expect(nav.getAttribute('aria-label')).toBe('Brauðmolaslóð');
   });
 
   it('has aria-current="page" on the last (current) item', () => {

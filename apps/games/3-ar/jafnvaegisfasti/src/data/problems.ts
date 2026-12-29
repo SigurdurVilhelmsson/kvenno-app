@@ -127,7 +127,7 @@ const DIRECTION_ORDER: {
     difficulty: 'mid',
     amounts: { CO: 0.0094, 'H₂O': 0.0025, 'CO₂': 0.0015, 'H₂': 0.0076 },
     context:
-      'Áttin sést ekki á styrkjunum einum, það verður að reikna Q. Það er aðeins minna en K.',
+      'Áttin sést ekki á styrkjunum einum, það verður að reikna Q. Það er lítið eitt minna en K.',
   },
   {
     reactionId: 'no2-n2o4',

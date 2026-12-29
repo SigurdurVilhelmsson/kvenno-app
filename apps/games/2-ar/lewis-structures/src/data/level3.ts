@@ -400,7 +400,7 @@ export const challenges: Level3Challenge[] = [
     hint: 'Tvítengið getur verið við hvaða O-atóm sem er.',
     hintSettles: 'answer',
     explanation:
-      'CO₃²⁻ hefur þrjár vokmyndir og er tvítengið við sitt súrefnisatómið í hverri. Í raunverulegu jóninni eru öll þrjú C–O tengin jafnlöng, styttri en eintengi og lengri en tvítengi.',
+      'CO₃²⁻ hefur þrjár vokmyndir og er tvítengið við sitt súrefnisatómið í hverri. Í raunverulegu jóninni eru öll þrjú C–O-tengin jafnlöng, styttri en eintengi og lengri en tvítengi.',
   },
   {
     id: 7,
@@ -465,6 +465,6 @@ export const challenges: Level3Challenge[] = [
     hint: 'Því minni sem formlegu hleðslurnar eru, því betri er myndin.',
     hintSettles: 'answer',
     explanation:
-      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af þeim myndum er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
+      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af myndunum sem standast það er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
   },
 ];

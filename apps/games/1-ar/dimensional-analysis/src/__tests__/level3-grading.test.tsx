@@ -79,7 +79,7 @@ describe('the significant-figure panel reads the decimal comma', () => {
   // L3-4: 50,0 mL × 2,50 g/mL, in kg — 0,125, to three figures.
   it.each(['0,125', '0.125'])('counts %s as three figures, which is what it is', (typed) => {
     const { view, explain, submitButton } = play(byId('L3-4'));
-    fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: typed } });
+    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: typed } });
     explain();
     fireEvent.click(submitButton());
     expect(
@@ -89,7 +89,7 @@ describe('the significant-figure panel reads the decimal comma', () => {
 
   it('still names a precision that is actually wrong', () => {
     const { view, explain, submitButton } = play(byId('L3-4'));
-    fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '0,1250' } });
+    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: '0,1250' } });
     explain();
     fireEvent.click(submitButton());
     expect(
@@ -102,7 +102,7 @@ describe('the scientific-notation item takes digits and a power of ten', () => {
   // L3-6: the speed of light in km/klst, 1,08 × 10⁹.
   function answer(digits: string, power = '') {
     const game = play(byId('L3-6'));
-    fireEvent.change(game.view.getByLabelText('Þitt svar'), { target: { value: digits } });
+    fireEvent.change(game.view.getByLabelText('Svarið þitt'), { target: { value: digits } });
     fireEvent.change(game.view.getByLabelText('Veldisvísir'), { target: { value: power } });
     game.explain();
     fireEvent.click(game.submitButton());
@@ -139,7 +139,7 @@ describe('the scientific-notation item takes digits and a power of ten', () => {
     expect(onCorrectAnswer).not.toHaveBeenCalled();
     expect(onIncorrectAnswer).not.toHaveBeenCalled();
     // Editing clears the prompt, and the item is still there to answer.
-    fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: '1,08' } });
+    fireEvent.change(view.getByLabelText('Svarið þitt'), { target: { value: '1,08' } });
     expect(view.queryByText(/ekki hægt að lesa sem tölu/)).toBeNull();
     fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: '9' } });
     fireEvent.click(submitButton());
@@ -175,7 +175,7 @@ describe('the submit button asks for what the item grades', () => {
   it('an efficiency item needs its path chosen as well as its number', () => {
     const { view, explain, submitButton } = play(byId('L3-10'));
     explain();
-    fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '0,5' } });
+    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: '0,5' } });
     expect(submitButton().disabled).toBe(true);
     fireEvent.click(view.getByRole('radio', { name: /Leið 1/ }));
     expect(submitButton().disabled).toBe(false);
@@ -185,7 +185,7 @@ describe('the submit button asks for what the item grades', () => {
     const { view, explain, submitButton } = play(byId('L3-4'));
     explain();
     expect(submitButton().disabled).toBe(true);
-    fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '0,125' } });
+    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: '0,125' } });
     expect(submitButton().disabled).toBe(false);
     // The box may be left empty (Siggi, 2026-12-24).
     fireEvent.change(view.getByLabelText(/Útskýring/), { target: { value: '' } });
@@ -239,13 +239,13 @@ describe('the choices are shuffled, and graded in the order shown', () => {
 
     const chosen = shown.findIndex((b) => b.textContent?.includes(efficient.steps[0]));
     fireEvent.click(shown[chosen]);
-    fireEvent.change(view.getByLabelText('Þitt svar:'), { target: { value: '9' } });
+    fireEvent.change(view.getByLabelText('Svarið þitt:'), { target: { value: '9' } });
     explain();
     fireEvent.click(submitButton());
     // The feedback's list is the same order as the buttons, and marks the
     // student's pick on the efficient path.
     const rows = view.getByText(/Leiðirnar bornar saman/).parentElement!;
-    const picked = within(rows).getByText('þitt val').parentElement!;
+    const picked = within(rows).getByText('valið þitt').parentElement!;
     expect(picked.textContent).toContain(`Leið ${chosen + 1}`);
     expect(picked.textContent).toContain('Stysta leiðin');
     expect(verdict()).toContain('Rétt!');

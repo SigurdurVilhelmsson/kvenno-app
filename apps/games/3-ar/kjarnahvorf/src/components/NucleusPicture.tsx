@@ -10,7 +10,7 @@ export function AlfaPicture({ revealed }: { revealed: boolean }) {
       viewBox="0 0 400 150"
       className="mx-auto block h-auto w-full max-w-md"
       role="img"
-      aria-label={`Kjarni úrans-238 með 92 róteindir sendir frá sér alfaeind með tveimur róteindum og tveimur nifteindum. Eftir er ${revealed ? 'þóríum-234 með 90 róteindir' : 'kjarni, það sem spurt er um'}.`}
+      aria-label={`Kjarni úrans-238 með 92 róteindir sendir frá sér alfaeind með tvær róteindir og tvær nifteindir. Eftir er ${revealed ? 'þóríum-234 með 90 róteindir' : 'kjarni, það sem spurt er um'}.`}
     >
       <g aria-hidden="true">
         <Nucleus x={72} y={56} protons={22} neutrons={35} r={5.6} />

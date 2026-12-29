@@ -407,10 +407,11 @@ export function Level1({ onComplete, onBack, only }: Level1Props) {
             </p>
 
             <InfoBox level={3} heading="Ástandsfall">
-              Kolefni getur brunnið beint í CO₂. Það getur líka brunnið fyrst í CO og svo í CO₂. ΔH
-              er það sama á báðum leiðum, af því að þær byrja og enda á sömu efnum. Þess vegna er
-              vermi kallað <strong>ástandsfall</strong> og þess vegna má leggja jöfnur saman til að
-              finna ΔH sem erfitt er að mæla beint. Það er <strong>lögmál Hess</strong>.
+              Kolefni getur brunnið alveg og orðið strax að CO₂. Það getur líka fyrst orðið að CO og
+              svo að CO₂. ΔH er það sama á báðum leiðum, af því að þær byrja og enda á sömu efnum.
+              Þess vegna er vermi kallað <strong>ástandsfall</strong> og þess vegna má leggja jöfnur
+              saman til að finna ΔH sem erfitt er að mæla beint. Það er <strong>lögmál Hess</strong>
+              .
             </InfoBox>
 
             <InfoBox kind="remember">

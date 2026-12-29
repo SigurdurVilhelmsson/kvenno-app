@@ -20,9 +20,9 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -94,7 +94,7 @@ function screensOf(item: Level3Challenge): string[] {
     if (item.type === 'reverse') {
       fireEvent.click(view.getAllByRole('radio')[0]);
     } else if (item.type === 'derivation' && item.scientificNotation) {
-      fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: '1' } });
+      fireEvent.change(view.getByLabelText('Svarið þitt'), { target: { value: '1' } });
       fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: '1' } });
     } else {
       if (item.type === 'efficiency') {

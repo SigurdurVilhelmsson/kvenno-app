@@ -98,7 +98,7 @@ function rebar(): HeatProblem {
     slips: [
       {
         value: tf - gained / (mFe * SPECIFIC_HEAT.jarn),
-        text: 'Stöngin kólnaði, svo hún var heitari en lokahitastigið: bættu við, ekki draga frá.',
+        text: 'Stöngin kólnaði, svo hún var heitari en lokahitastigið: bættu við, dragðu ekki frá.',
       },
     ],
     source: `${SRC_5_2}, dæmið Varmaflutningur milli efna með mismunandi hitastig`,

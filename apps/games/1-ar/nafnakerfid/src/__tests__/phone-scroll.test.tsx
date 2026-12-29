@@ -472,7 +472,7 @@ describe('3. Byggja nöfn', () => {
     expect(focused()).toBe(parts()[1]);
 
     // Taken back, it returns to its own place; with the name empty, focus is on the name.
-    const build = view.getByRole('group', { name: 'Þitt nafn:' });
+    const build = view.getByRole('group', { name: 'Nafnið þitt:' });
     press(within(build).getByRole('button'));
     expect(parts().map((b) => b.textContent)).toEqual(dealt);
     expect(focused()).toBe(build);
@@ -495,7 +495,7 @@ describe('3. Byggja nöfn', () => {
     later();
     press(view.getByRole('button', { name: 'Reyna aftur' }));
     expect(tray(view).parentElement?.className ?? '').not.toContain('phone:hidden');
-    const build = view.getByRole('group', { name: 'Þitt nafn:' });
+    const build = view.getByRole('group', { name: 'Nafnið þitt:' });
     expect(focused()).toBe(build);
     expect(within(build).getByRole('button').textContent).toContain(text);
   });

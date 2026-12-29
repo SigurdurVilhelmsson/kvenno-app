@@ -100,8 +100,8 @@ describe('the salt notes say what the constants say', () => {
   });
 });
 
-describe('Part 1 points at a node that exists', () => {
-  it('names the Le Chatelier node by its label in the Y3 chain', () => {
+describe('Part 1 points at a game that exists', () => {
+  it('names the Le Chatelier game by its card on the Year 3 page', () => {
     const src = join(__dirname, '..');
     const app = readFileSync(join(src, 'App.tsx'), 'utf8');
     const chain = app
@@ -117,9 +117,13 @@ describe('Part 1 points at a node that exists', () => {
       /\s+/g,
       ' '
     );
-    const named = skilja.match(/sams konar dæmi í ([^.]+)\./);
+    // Since 2026-12-29 the sentence names the game as a student knows it, by its card on the
+    // Year 3 page (`Jafnvægisstjóri`), where it used to give the node's label in the line above.
+    const named = skilja.match(/sams konar dæmi í viðfangsefninu ([^.]+)\./);
     expect(named).not.toBeNull();
-    expect(chain).toContain(named![1].trim());
+    const hub = readFileSync(join(src, '../../../../landing/src/pages/GamesHub.tsx'), 'utf8');
+    expect(hub).toContain(`title: '${named![1].trim()}',`);
+    expect(hub).toMatch(/title: 'Jafnvægisstjóri',[\s\S]{0,200}slug: 'equilibrium-shifter'/);
   });
 });
 

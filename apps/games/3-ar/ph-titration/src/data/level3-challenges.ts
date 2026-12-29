@@ -205,7 +205,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
   {
     id: 6,
     type: 'henderson-hasselbalch',
-    titleIs: 'Henderson-Hasselbalch: Finndu hlutfall',
+    titleIs: 'Henderson-Hasselbalch: finndu hlutfallið',
     descriptionIs:
       'Þú þarft stuðpúða með pH = 9,50 úr ammóníaki (NH₃) og ammóníumklóríði (NH₄Cl). pKₐ(NH₄⁺) = 9,26. Hvert þarf hlutfallið [NH₃]/[NH₄⁺] að vera?',
     givenData: {

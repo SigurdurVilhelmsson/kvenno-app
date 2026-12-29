@@ -53,10 +53,10 @@ export function nudgeVerdict(
       return `Anjónin sem þú valdir passar ekki við nafnið. Seinni hluti þess, „${anion.name}“, segir hver hún er.`;
     case 'charge': {
       const total = cation.charge * cationCount + anion.charge * anionCount;
-      return `Hleðslurnar eru samtals ${signed(total)}, en jónaefni er óhlaðið. Breyttu fjöldanum svo þær núllist.`;
+      return `Hleðslurnar eru samtals ${signed(total)}, en jónaefni er óhlaðið. Breyttu fjöldanum svo þær jafnist út.`;
     }
     case 'lowest':
-      return 'Hleðslurnar núllast, en formúla jónaefnis notar lægstu heilu tölurnar sem gera það.';
+      return 'Hleðslurnar jafnast út, en formúla jónaefnis notar lægstu heilu tölurnar sem gera það.';
   }
 }
 
@@ -88,7 +88,7 @@ export function explainVerdict(
       return `Hleðslurnar voru samtals ${signed(total)}, en jónaefni er óhlaðið: ${sum}.`;
     }
     case 'lowest':
-      return `Hleðslurnar núllast, en formúla jónaefnis notar lægstu heilu tölurnar: ${answer}.`;
+      return `Hleðslurnar jafnast út, en formúla jónaefnis notar lægstu heilu tölurnar: ${answer}.`;
   }
 }
 

@@ -19,7 +19,7 @@ export const NO_CLASS: Class = { kind: null, size: null, series: null };
 export const ROWS = [
   { key: 'kind', name: 'Gerð', options: ['aldósi', 'ketósi'] },
   { key: 'size', name: 'Kolefni', options: Object.values(SIZE_NAMES) },
-  { key: 'series', name: 'Röð', options: ['D', 'L'] },
+  { key: 'series', name: 'D eða L', options: ['D', 'L'] },
 ] as const;
 
 export const classOf = (chain: Fischer): Class => ({

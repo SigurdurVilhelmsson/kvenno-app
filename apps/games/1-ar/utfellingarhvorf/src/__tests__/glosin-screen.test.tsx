@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WIDE_QUERY } from '@shared/utils';
 
 import App from '../App';
-import { clockPastNextGuard } from './next-guard-clock';
 import { GLOSIN_TITLE, GlosinScreen } from '../components/GlosinScreen';
 import {
   arrangement,
@@ -14,6 +13,7 @@ import {
   solidsByReagent,
   testsThatAlwaysSuffice,
 } from '../data/glosin';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * "Hvað er í glösunum?" played through its real cells, selects and buttons.
@@ -409,7 +409,7 @@ describe('once the answer is out', () => {
       held.map((u, glass) =>
         named[glass] === u
           ? [puzzle.unknowns[u].formula]
-          : [puzzle.unknowns[u].formula, `þitt svar: ${puzzle.unknowns[named[glass]].formula}`]
+          : [puzzle.unknowns[u].formula, `svarið þitt: ${puzzle.unknowns[named[glass]].formula}`]
       )
     );
     expect(selects(container)).toEqual([]);
@@ -574,7 +574,7 @@ describe('a right naming', () => {
 
     expect(panel(container)?.textContent).toContain('Rétt!');
     expect(panel(container)?.textContent).toContain('Öll glösin eru rétt merkt.');
-    expect(enough(container)).toBe(`Þú notaðir 2 prófanir. ${always(0)}`);
+    expect(enough(container)).toBe(`Þú gerðir 2 prófanir. ${always(0)}`);
     // The table is the answer here too: the cells that were not poured are shown.
     expect(cells(container)).toEqual(engineCells(0));
   });
@@ -584,7 +584,7 @@ describe('a right naming', () => {
     pour(page, 0, 0, 0);
     nameGlasses(container, arrangement(0, 0));
     press(page, 'Athuga');
-    expect(enough(container)).toBe(`Þú notaðir 1 prófun. ${always(0)}`);
+    expect(enough(container)).toBe(`Þú gerðir 1 prófun. ${always(0)}`);
 
     press(page, 'Næsta');
     nameGlasses(container, arrangement(1, 0));

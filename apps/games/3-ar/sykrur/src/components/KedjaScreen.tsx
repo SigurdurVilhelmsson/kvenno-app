@@ -49,7 +49,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
               ))}
             </ul>
           </InfoBox>
-          <InfoBox heading="Röðin: D eða L">
+          <InfoBox heading="D-mynd eða L-mynd">
             <p>
               Skoðaðu OH-hópinn á <strong>neðsta</strong> krossinum. Sé hann til hægri er þetta
               D-sykra en L-sykra ef hann er til vinstri. Nær allar sykrur í náttúrunni eru D.

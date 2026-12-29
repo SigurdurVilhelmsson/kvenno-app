@@ -24,7 +24,7 @@ const ENGLISH =
   /\b(the|system|shifts?|stress|reactants?|products?|molecules?|favou?red|pressure|increased?|decreased?|catalyst|equilibrium|reaction|moles|heat|energy|temperature|faster|same|side)\b/i;
 
 /** Anything that reads as a running score or streak (`hitastig` is temperature). */
-const SCORE_TEXT = /Stig:|\d stig|í röð|Besta röð|🔥|Heildarstig/;
+const SCORE_TEXT = /Stig:|\d stig|í röð|Flest rétt í röð|🔥|Heildarstig/;
 
 playSetup();
 

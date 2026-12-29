@@ -276,7 +276,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 <div>
                   <div className="mb-1 flex items-end justify-between gap-2">
                     <span id="nk-l3-build" className="text-xs text-warm-600">
-                      Þitt nafn:
+                      Nafnið þitt:
                     </span>
                     {/* The game's own control: it empties the name being built. */}
                     <button
@@ -313,7 +313,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                           {part.text}
                           {!answered && (
                             <span aria-hidden="true" className="ml-1.5 text-orange-200">
-                              x
+                              ×
                             </span>
                           )}
                         </button>
@@ -388,9 +388,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   {out && compound.why && <VerdictDetail>{compound.why}</VerdictDetail>}
                   {near && (
                     <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
-                      <p className="mb-1 font-semibold text-amber-800">Þú varst nálægt:</p>
+                      <p className="mb-1 font-semibold text-amber-800">Næstum því:</p>
                       <p className="font-mono text-base">
-                        Þitt nafn: <span>{renderDiff(displayName, compound.name)}</span>
+                        Nafnið þitt: <span>{renderDiff(displayName, compound.name)}</span>
                       </p>
                       <p className="font-mono text-base">
                         Rétt: <span className="text-green-700">{compound.name}</span>

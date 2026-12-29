@@ -153,7 +153,7 @@ export const KJARNAEIND_ITEMS: readonly PracticeItem[] = [
     fields: [{ label: 'E', unit: 'J', answer: NE_ANSWER, percent: 1, digits: 3, scientific: true }],
     slip: ([typed]) =>
       near(typed, energyOf(NE.defect))
-        ? 'Þetta er bindiorka alls kjarnans. Hve margar kjarnaeindir skipta henni?'
+        ? 'Þetta er bindiorka alls kjarnans. Hve margar kjarnaeindir skipta henni á milli sín?'
         : near(typed, energyOf(NE.defect) / NE.z)
           ? 'Hér er deilt með 10. Kjarnaeindirnar eru bæði róteindirnar og nifteindirnar.'
           : (unitSlip(typed, NE.defect, NE.a) ??

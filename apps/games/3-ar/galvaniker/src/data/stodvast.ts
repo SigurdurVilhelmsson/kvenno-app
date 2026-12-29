@@ -58,7 +58,7 @@ export const DILUTE = {
   heading: 'Hvað gerir styrkurinn einn?',
   body: 'Hér eru bæði raftroðin úr sama málmi, svo aðeins styrkurinn er ólíkur. Þynntu lausnina vinstra megin og finndu reglu. Er hún eins fyrir báða málma?',
   found:
-    'Hver tíföld þynning bætir alltaf jafnmiklu við: {0,0592 V} deilt með fjölda rafeinda, n. Þetta er innihald Nernst-jöfnunnar: {E = E°cell − (0,0592 V / n) · log Q}.',
+    'Hver tíföld þynning bætir alltaf jafnmiklu við: {0,0592 V} deilt með fjölda rafeinda, n. Þetta segir Nernst-jafnan: {E = E°cell − (0,0592 V / n) · log Q}.',
 };
 
 export const EMPTY: PredictionCard = {

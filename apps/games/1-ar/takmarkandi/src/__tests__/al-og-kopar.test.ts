@@ -741,7 +741,7 @@ describe('a term rounded to two figures before the subtraction', () => {
       const c = chain(id);
       const verdict = judge(c, item(c, 'left'), { [c.excess]: typed });
       expect(verdict.ask, `${typed} in hópur ${id}`).toBe(true);
-      expect(verdict.hint).toMatch(/of gróft námundað/);
+      expect(verdict.hint).toMatch(/of gróft námunduð/);
     }
   });
 

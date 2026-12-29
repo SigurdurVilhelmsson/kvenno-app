@@ -307,7 +307,7 @@ export function judgeTool(tool: Tool, division: string, uncertainty: string): Ve
     return wrong(
       tool.id === 'vog'
         ? 'Skoðaðu aftasta tölustafinn á skjá vogarinnar: hann sýnir minnsta bilið.'
-        : 'Teldu bilin á milli tveggja tölusettra strika. Minnsta bilið er fjarlægðin á milli þeirra deilt með fjölda bila.'
+        : 'Teldu bilin á milli tveggja tölusettra strika. Minnsta bilið er munurinn á tölunum við strikin deilt með fjölda bila.'
     );
   }
   if (!sameNumber(uncertainty, uncertaintyOf(tool))) {

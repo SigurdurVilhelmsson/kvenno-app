@@ -61,7 +61,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Keðjan leggst á hliðina og lokast. Það sem sneri til hægri snýr þá niður. Hringurinn er
-            teiknaður flatur og þykka brúnin er nær þér. Vetnin eru ekki sýnd.
+            teiknaður flatur og þykka brúnin er nær þér. Vetnisatómin eru ekki sýnd.
           </p>
           <InfoBox heading="Svona raðast hóparnir í D-sykru">
             <ul className="list-disc space-y-1 pl-5">
@@ -71,7 +71,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
               <li>
                 OH til <strong>vinstri</strong> í keðjunni vísar <strong>upp</strong>
               </li>
-              <li>CH₂OH á enda keðjunnar vísar upp</li>
+              <li>CH₂OH á enda keðjunnar vísar upp.</li>
               <li>
                 nýi OH-hópurinn vísar niður í <strong>α</strong> og upp í <strong>β</strong>
               </li>

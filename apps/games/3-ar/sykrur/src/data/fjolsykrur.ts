@@ -8,7 +8,7 @@ export const FJOLSYKRUR_TITLE = '4. Fjölsykrur';
 
 export const SHAPE_PREDICTION = {
   setup:
-    'Í maltósa er α-1,4 tengi milli tveggja glúkósa og í sellóbíósa er það β-1,4. Hugsaðu þér nú að hundruð glúkósa tengist í langa keðju, ýmist með α-1,4 eða β-1,4.',
+    'Í maltósa er α-1,4-tengi milli tveggja glúkósa og í sellóbíósa er það β-1,4. Hugsaðu þér nú tvær langar keðjur úr hundruðum glúkósa, aðra með α-1,4-tengjum og hina með β-1,4.',
   question: 'Hvernig verða keðjurnar í laginu?',
   options: [
     { id: 'beinar', label: 'Báðar beinar' },
@@ -74,14 +74,14 @@ export const KINDS: readonly Kind[] = [
     name: 'amýlósi',
     bonds: 'α-1,4',
     shape: 'gormur',
-    words: 'ógreind keðja',
+    words: 'ógreinótt keðja',
     where: 'um {20 %} af sterkju',
   },
   {
     name: 'amýlópektín',
     bonds: 'α-1,4 og α-1,6',
     shape: 'greinar',
-    words: 'grein á um 25 hringja fresti',
+    words: 'grein á um 25 hringa fresti',
     where: 'um {80 %} af sterkju',
   },
   {
@@ -119,7 +119,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         {
           id: 'amylosi',
           text: 'Amýlósi',
-          why: 'Keðjan er ógreind og undin í gorm. Það gerist með α-1,4 tengjum einum.',
+          why: 'Keðjan er ógreinótt og undin í gorm. Það gerist með α-1,4-tengjum einum.',
           correct: true,
         },
         {
@@ -129,7 +129,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         },
         { id: 'sellulosi', text: 'Sellulósi', why: 'Keðjurnar í sellulósa eru beinar.' },
       ],
-      hint: 'Skoðaðu tvennt: er keðjan bein eða undin, og er hún greind?',
+      hint: 'Skoðaðu tvennt: er keðjan bein eða undin, og er hún greinótt?',
     },
   },
   {
@@ -147,8 +147,8 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         },
         {
           id: 'sexan',
-          text: 'α-1,6 tengi',
-          why: 'α-1,6 tengi gera eina greinda sameind. Hér eru keðjurnar hver sín sameindin.',
+          text: 'α-1,6-tengi',
+          why: 'α-1,6-tengi tengja keðjur saman í eina greinótta sameind. Hér eru keðjurnar hver sín sameindin.',
         },
         {
           id: 'jona',
@@ -164,7 +164,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
     picture: 'greining',
     choice: {
       id: 'greining',
-      prompt: 'Keðja með α-1,4 tengjum greinist. Hvaða tengi er appelsínugult?',
+      prompt: 'Keðja með α-1,4-tengjum greinist. Hvaða tengi er appelsínugult?',
       options: [
         {
           id: 'a16',
@@ -190,7 +190,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
     id: 'vatn',
     choice: {
       id: 'vatn',
-      prompt: `Ógreind keðja verður til úr ${CHAIN_LENGTH} glúkósum. Hve margar vatnssameindir losna?`,
+      prompt: `Ógreinótt keðja verður til úr ${CHAIN_LENGTH} glúkósum. Hve margar vatnssameindir losna?`,
       options: [1, waterLost(CHAIN_LENGTH), CHAIN_LENGTH, 2 * CHAIN_LENGTH].map((count) => ({
         id: String(count),
         text: String(count),
@@ -220,7 +220,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         {
           id: 'ein',
           text: 'Sú sem er ein löng keðja',
-          why: 'Hve margir endar eru á einni ógreindri keðju?',
+          why: 'Hve margir endar eru á einni ógreinóttri keðju?',
         },
         {
           id: 'jafnt',
@@ -277,7 +277,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         },
         {
           id: 'greindar',
-          text: 'Mikið greindar',
+          text: 'Mjög greinóttar',
           why: 'Til að grein myndist þarf fleiri en eina gerð af tengjum.',
         },
       ],
@@ -289,19 +289,19 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
     choice: {
       id: 'blanda',
       prompt:
-        'Í fjölsykru eru aðeins glúkósar. Flest tengin eru α-1,4 en α-1,6 tengi er á um 25 hringja fresti. Hver er hún?',
+        'Í fjölsykru eru aðeins glúkósar. Flest tengin eru α-1,4 en α-1,6-tengi er á um 25 hringja fresti. Hvaða fjölsykra er þetta?',
       options: [
         {
           id: 'amylopektin',
           text: 'Amýlópektín',
-          why: 'Það er greint eins og glýkógen, en lengra er á milli greinanna.',
+          why: 'Það er greinótt eins og glýkógen, en lengra er á milli greinanna.',
           correct: true,
         },
         { id: 'glykogen', text: 'Glýkógen', why: 'Í glýkógeni eru greinarnar mun þéttari.' },
-        { id: 'amylosi', text: 'Amýlósi', why: 'Í amýlósa eru engin α-1,6 tengi.' },
+        { id: 'amylosi', text: 'Amýlósi', why: 'Í amýlósa eru engin α-1,6-tengi.' },
         { id: 'sellulosi', text: 'Sellulósi', why: 'Í sellulósa eru engin α-tengi.' },
       ],
-      hint: 'α-1,6 tengi eru þar sem keðjan greinist. Tvær fjölsykranna eru greindar og önnur mun meira en hin.',
+      hint: 'α-1,6-tengi eru þar sem keðjan greinist. Tvær fjölsykranna eru greinóttar og önnur mun meira en hin.',
     },
   },
 ];

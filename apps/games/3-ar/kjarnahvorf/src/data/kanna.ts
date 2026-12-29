@@ -24,7 +24,7 @@ export const stableWith = (z: number, neutrons: number): boolean =>
 
 export const BELTI = {
   heading: 'Hve margar nifteindir þarf kjarninn?',
-  body: 'Frumefnin fjögur byrja með jafnmargar nifteindir og róteindir. Breyttu nifteindunum þar til hvert þeirra á stöðugan kjarna.',
+  body: 'Frumefnin fjögur byrja með jafnmargar nifteindir og róteindir. Breyttu fjölda nifteinda þar til hvert þeirra á stöðugan kjarna.',
   found:
     'Léttir kjarnar eru stöðugir með jafnmargar nifteindir og róteindir en þungir þurfa mun fleiri. Róteindirnar hrinda hver annarri frá sér og nifteindirnar bæta við aðdráttinn. Stöðugu kjarnarnir mynda saman stöðugleikabeltið á kortinu.',
 };
@@ -54,8 +54,8 @@ export const URAN: PredictionCard = {
   ],
   outcome: 'thorium',
   explanation:
-    'Fjöldi róteinda segir hvert frumefnið er. Þær eru nú 90, svo kjarninn er þóríum-234. Í kjarnahvörfum verður eitt frumefni að öðru, en í efnahvörfum aldrei.',
+    'Fjöldi róteinda segir hvert frumefnið er. Þær eru nú 90, svo kjarninn er þóríum-234. Í kjarnahvörfum getur eitt frumefni orðið að öðru, en í efnahvörfum aldrei.',
 };
 
 export const KANNA_SUMMARY =
-  'Kjarni er stöðugur þegar hlutfall nifteinda og róteinda er rétt. Óstöðugur kjarni færist nær beltinu með því að breyta sér og þá verður hann oftast að öðru frumefni.';
+  'Kjarni er stöðugur þegar hlutfall nifteinda og róteinda er rétt. Óstöðugur kjarni færist nær beltinu með því að breytast og þá verður hann oftast að öðru frumefni.';

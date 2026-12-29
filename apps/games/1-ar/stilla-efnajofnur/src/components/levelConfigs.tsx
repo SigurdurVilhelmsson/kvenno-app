@@ -88,8 +88,8 @@ function Level1Intro() {
             örina.
           </li>
           <li>
-            Geymdu frumefni sem koma fyrir í <strong>fleiri en einu efni</strong> til síðast. Oftast
-            eru það <strong>súrefni</strong> og <strong>vetni</strong>.
+            Geymdu frumefni sem koma fyrir í <strong>fleiri en einu efni</strong> þar til síðast.
+            Oftast eru það <strong>súrefni</strong> og <strong>vetni</strong>.
           </li>
           <li>
             Frumefni sem stendur eitt og sér, eins og O<sub>2</sub> eða H<sub>2</sub>, er best að
@@ -99,7 +99,7 @@ function Level1Intro() {
         </ol>
         <p className="mt-3 text-sm text-warm-700">
           Í stuttri jöfnu, eins og jöfnu vatnsins, skiptir röðin litlu. Í lengri jöfnum sparar hún
-          þér margar ferðir.
+          þér mikla vinnu.
         </p>
       </div>
     </>

@@ -368,7 +368,7 @@ export function LewisDrawingCanvas({
     const color = hasErr ? LEWIS_COLORS.error : LEWIS_COLORS.bond;
 
     const isFocused = focusedBondIdx === i;
-    const bondAriaLabel = `Tengi ${i + 1} af ${n}: ${centralAtom}–${atomLabel(i)}, núna ${BOND_LABEL[bt]}. Ýttu á Enter eða bil til að skipta.`;
+    const bondAriaLabel = `Tengi ${i + 1} af ${n}: ${centralAtom}–${atomLabel(i)}, núna ${BOND_LABEL[bt]}. Ýttu á Enter eða bilslána til að breyta tenginu.`;
 
     return (
       <g

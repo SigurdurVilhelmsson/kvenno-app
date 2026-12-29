@@ -293,7 +293,7 @@ function App() {
 
               {/* Formula reference */}
               <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-warm-700 mb-2">Lykilformúlur</h3>
+                <h3 className="font-semibold text-warm-700 mb-2">Helstu formúlur</h3>
                 <div className="text-sm space-y-2 text-warm-700">
                   <p>
                     <strong>Henderson-Hasselbalch-jafnan:</strong> pH = pK<sub>a</sub> +

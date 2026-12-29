@@ -57,7 +57,7 @@ const THINGS_TO_TRY: { text: string; done: (chain: Slot[], flipped?: string) => 
 function stepLine({ before, ratio, after, cancelCount }: StepResult): string {
   if (cancelCount > 0) {
     return after.num.length === 1 && after.den.length === 0
-      ? 'Einingar styttust út í síðasta skrefi og útkoman er eining sem þýðir eitthvað.'
+      ? 'Einingar styttust út í síðasta skrefi og útkoman er eining sem hefur merkingu.'
       : 'Einingar styttust út í síðasta skrefi, en fleiri en ein standa eftir.';
   }
   const turned = applyRatio(before, orient(ratio.equivalence, flip(ratio.orientation)));

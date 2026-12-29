@@ -321,7 +321,7 @@ function App() {
 
               {/* Formula reference */}
               <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-                <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
+                <h3 className="font-semibold text-warm-700 mb-2">📐 Helstu formúlur</h3>
                 <dl className="space-y-3 text-sm text-warm-700">
                   {KEY_FORMULAS.map(({ name, formula, note }) => (
                     <div key={name}>

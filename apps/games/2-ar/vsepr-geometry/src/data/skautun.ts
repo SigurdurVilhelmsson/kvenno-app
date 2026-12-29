@@ -256,7 +256,7 @@ function bondSentences(molecule: PolarMolecule): string {
     .map((m) => {
       const bond = `${molecule.central}–${m.atom}`;
       return m.toward === null
-        ? `${bond}: atómin eru jafn rafneikvæð og tengið er óskautað.`
+        ? `${bond}: atómin eru jafnrafneikvæð og tengið er óskautað.`
         : `${bond}: munurinn á rafneikvæðni er ${difference(m.size)} og tvískautsvægi tengisins vísar að ${m.toward}.`;
     })
     .join(' ');
@@ -287,7 +287,7 @@ export function firstMiss(molecule: PolarMolecule, picked: string): string {
   if (picked === answerOf(molecule)) throw new Error('The right answer is not a miss');
   if (picked === NONPOLAR) {
     return molecule.outer.length === 1
-      ? 'Tengi er aðeins óskautað ef atómin tvö eru jafn rafneikvæð. Berðu gildin saman.'
+      ? 'Tengi er aðeins óskautað ef atómin tvö eru jafnrafneikvæð. Berðu gildin saman.'
       : 'Tvískautsvægi tengjanna jafnast aðeins út ef summa þeirra er núll. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og leggðu örvarnar saman í þessari lögun.';
   }
   return molecule.outer.length === 1

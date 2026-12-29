@@ -105,7 +105,7 @@ export interface Prediction {
 
 export const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 2,45.';
 export const COMMA = 'Tölustafirnir eru réttir en komman er ekki á réttum stað.';
-export const COARSE = 'Þetta er of gróft námundað til að meta það.';
+export const COARSE = 'Talan er of gróft námunduð til að hægt sé að meta hana.';
 
 /** A slip is recognised within half a percent of the value it gives. */
 export const SLIP_TOLERANCE = 0.005;

@@ -149,7 +149,7 @@ export const challenges: NamingChallenge[] = [
       ],
       builtFrom: 'dí + nitur + tetra + oxíð',
     },
-    hint: 'N er nitur og O er súrefni. Hér fá bæði frumefnin forskeyti, því af hvorugu er eitt atóm.',
+    hint: 'N er nitur og O er súrefni. Hér fá bæði frumefnin forskeyti, því af hvorugu er aðeins eitt atóm.',
   },
   {
     id: 9,
@@ -178,7 +178,7 @@ export const challenges: NamingChallenge[] = [
     steps: {
       nameParts: [
         'Málmurinn: kalsíum',
-        'Fjölatóma jónin: NO₃⁻ heitir nítrat, líka þegar þær eru tvær',
+        'Fjölatóma jónin: NO₃⁻ heitir nítrat, líka þegar jónirnar eru tvær',
       ],
       builtFrom: 'kalsíum + nítrat',
     },

@@ -111,7 +111,7 @@ describe('a question', () => {
       expect(optionOf(container, c.formula)).toBeTruthy();
       expect(container.textContent).not.toContain(chargeList(c));
     }
-    expect(container.textContent).not.toContain('Æskilegast');
+    expect(container.textContent).not.toContain('Æskilegust');
     // No badge is drawn in any option's picture.
     for (const o of options(container)) expect(o.querySelector('[data-formal-charge]')).toBeNull();
   });
@@ -162,7 +162,7 @@ describe('a first wrong try', () => {
         expect(optionOf(container, other.formula).textContent).not.toContain(chargeList(other));
         expect(optionOf(container, other.formula).querySelector('[data-formal-charge]')).toBeNull();
       }
-      expect(container.textContent).not.toContain('Æskilegast');
+      expect(container.textContent).not.toContain('Æskilegust');
       cleanup();
     }
   });
@@ -204,9 +204,9 @@ describe('the last verdict', () => {
     for (const c of item.candidates) {
       expect(optionOf(container, c.formula).textContent).toContain(chargeList(c));
     }
-    expect(optionOf(container, best(item).formula).textContent).toContain('Æskilegast');
+    expect(optionOf(container, best(item).formula).textContent).toContain('Æskilegust');
     for (const c of wrongOnes(item)) {
-      expect(optionOf(container, c.formula).textContent).not.toContain('Æskilegast');
+      expect(optionOf(container, c.formula).textContent).not.toContain('Æskilegust');
     }
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
@@ -224,7 +224,7 @@ describe('the last verdict', () => {
     expect(text).toContain('Rangt');
     expect(text).toContain(`Rétt svar: ${best(item).formula}`);
     expect(text).toContain(comparison(item));
-    expect(optionOf(container, best(item).formula).textContent).toContain('Æskilegast');
+    expect(optionOf(container, best(item).formula).textContent).toContain('Æskilegust');
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });

@@ -262,7 +262,7 @@ function App() {
             tone={1}
             icon="📚"
             title="Æfingahamur"
-            subtitle="Taktu þér tíma, notaðu vísbendingar og lærðu á þínum hraða"
+            subtitle="Engin tímamörk og vísbendingar í boði"
             description="Tíu spurningar. Þú velur álagið og segir hvert jafnvægið hliðrast. Á eftir sérðu hvað verður um Q, K og efnin í kerfinu."
             result={learningResult}
             onClick={() => startGame('learning')}
@@ -281,7 +281,7 @@ function App() {
           <p className="text-sm text-warm-600 mt-1">
             {challengeUnlocked
               ? 'Tíu spurningar, 20 sekúndur á hverja. Erfiðari spurningar, hröð svör og rétt svör í röð gefa fleiri stig.'
-              : `Opnast eftir ${CHALLENGE_UNLOCK_THRESHOLD} rétt svör í æfingaham (${remaining} eftir).`}
+              : `Opnast eftir ${CHALLENGE_UNLOCK_THRESHOLD} rétt svör í Æfingaham (${remaining} eftir).`}
           </p>
           <button
             ref={challengeStartRef}
@@ -314,7 +314,7 @@ function App() {
 
         {/* Formula reference: Q against K, the key the whole game turns on. */}
         <div className="mt-6 bg-warm-50 p-4 rounded-xl">
-          <h3 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h3>
+          <h3 className="font-semibold text-warm-700 mb-2">📐 Helstu formúlur</h3>
           <div className="text-sm text-warm-600 space-y-1">
             <p>
               <strong>K</strong> er jafnvægisfastinn. Fyrir{' '}

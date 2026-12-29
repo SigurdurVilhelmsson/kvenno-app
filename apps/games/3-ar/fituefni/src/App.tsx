@@ -83,7 +83,7 @@ function App() {
             <KannaCard
               of={sections}
               title={KANNA_TITLE}
-              description="Smjör er fast en olía fljótandi. Finndu hvað í keðjunum gerir muninn."
+              description="Smjör er fast en olía fljótandi. Finndu hvað í keðjunum veldur muninum."
             />
             <SectionCards of={sections} />
           </div>

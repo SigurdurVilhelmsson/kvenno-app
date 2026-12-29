@@ -43,7 +43,7 @@ describe('Breadcrumbs', () => {
 
     render(<Breadcrumbs items={items} />);
 
-    const nav = screen.getByRole('navigation', { name: /Brauðmolar/i });
+    const nav = screen.getByRole('navigation', { name: /Brauðmolaslóð/i });
     expect(nav).toBeDefined();
   });
 

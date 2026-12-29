@@ -92,8 +92,8 @@ export const STEPS: Step[] = [
     flasks: null,
     body: (
       <p>
-        Veldu vökva og berðu gufuna yfir honum saman við vatn. Allar flöskurnar eru við 20 °C og
-        hver sameind í gufunni stendur fyrir sama þrýsting.
+        Veldu vökva og berðu gufuna yfir honum saman við gufuna yfir vatni. Allar flöskurnar eru við
+        20 °C og hver sameind í gufunni stendur fyrir sama þrýsting.
       </p>
     ),
   },

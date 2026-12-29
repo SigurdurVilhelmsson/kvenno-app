@@ -142,7 +142,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           <p className="text-red-500 text-xs mt-2">
             {numerator?.value === denominator?.value
               ? 'Brotið er jafnt og 1 en breytir engri einingu.'
-              : 'Rúmmálin þurfa að vera jafn stór og hvort í sinni einingu.'}
+              : 'Rúmmálin þurfa að vera jafnstór og hvort í sinni einingu.'}
           </p>
         </div>
       )}
@@ -166,7 +166,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
       {!isCorrect && (
         <div className="p-4 bg-white rounded-xl border-2 border-warm-200 phone:p-3">
           <p className="text-sm text-warm-600 mb-3 text-center phone:mb-2">
-            Veldu tvö rúmmál sem eru <strong>jafn stór</strong>, hvort í sinni einingu:
+            Veldu tvö rúmmál sem eru <strong>jafnstór</strong>, hvort í sinni einingu:
           </p>
           <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
             {availableBlocks.map((block, idx) => (

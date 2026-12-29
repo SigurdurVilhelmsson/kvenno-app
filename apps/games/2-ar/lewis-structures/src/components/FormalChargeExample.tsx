@@ -157,7 +157,7 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         </div>
         <p className="text-sm text-warm-700">
           Sameindin sveiflast ekki á milli vokmyndanna. Raunveruleg rafeindabygging hennar er alltaf
-          meðaltal þeirra, <strong>vokblendingur</strong> og bæði S–O tengin eru jafnlöng.
+          meðaltal þeirra, <strong>vokblendingur</strong> og bæði S–O-tengin eru jafnlöng.
         </p>
       </section>
 

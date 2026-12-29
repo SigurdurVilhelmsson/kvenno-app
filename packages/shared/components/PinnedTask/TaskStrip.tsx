@@ -21,7 +21,7 @@ export interface TaskStripProps {
  * A target that stays in view while the student builds toward it (design P7).
  *
  * **Only for loops where the student compares a running result with a
- * target** (hess L2, einingakedjan's 'Keðjan þín', jafnvaegisfasti Tengd
+ * target** (hess L2, einingakedjan's 'Keðjan', jafnvaegisfasti Tengd
  * jafnvægi, buffer L1's pH + markmið, leysnijafnvaegi Kanna). Never wrap a
  * verdict: a pinned strip shows values only. Budget: 120 px, einingakedjan's
  * chain the one accepted exception.

@@ -268,7 +268,7 @@ export function generateMoleFractionProblem(): Problem {
         ],
       },
       {
-        title: 'Skref 2: Mól efnis deilt með mólum alls',
+        title: 'Skref 2: Mól efnis deilt með mólum allra efna',
         lines: [
           `Alls: ${molSolute} mól + ${molWater} mól = ${total} mól`,
           `Mólhlutfall = ${molSolute} mól ÷ ${total} mól = ${formatAnswer(answer)}`,

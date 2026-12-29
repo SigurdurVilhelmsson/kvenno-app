@@ -280,7 +280,7 @@ export const PREDICTIONS: Prediction[] = [
     before: itemIndex('hvarf2', 'temperature'),
     run: RUN2,
     question:
-      'NaOH-lausnin og saltsýran eru báðar við stofuhita. Þú hellir sýrunni út í lausnina og hrærir. Hvað gerist með hitastigið?',
+      'NaOH-lausnin og saltsýran eru báðar við stofuhita. Þú hellir sýrunni út í lausnina og hrærir. Hvað verður um hitastigið?',
     options: [
       { id: 'haekkar', label: 'Það hækkar' },
       { id: 'obreytt', label: 'Það breytist ekki' },

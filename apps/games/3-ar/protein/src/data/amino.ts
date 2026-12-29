@@ -9,7 +9,7 @@ export const AMINO_TITLE = '1. Amínósýrur';
 export const PART_WORDS: Record<Part, string> = {
   amine: 'Amínhópurinn',
   alpha: 'Kolefnið í miðju og H-ið á því',
-  acid: 'Sýruhópurinn',
+  acid: 'Karboxýlhópurinn',
   side: 'Hliðarkeðjan',
 };
 export const PARTS: readonly Part[] = ['amine', 'alpha', 'acid', 'side'];
@@ -95,7 +95,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
     slips: {
       amine: 'Amínhópurinn er eins í nær öllum amínósýrum í próteinum. Hvað er breytilegt?',
       alpha: 'Kolefni með einu H er í miðjunni í þeim öllum. Hvað er breytilegt?',
-      acid: 'Sýruhópurinn er eins í þeim öllum. Hvað er breytilegt?',
+      acid: 'Karboxýlhópurinn er eins í þeim öllum. Hvað er breytilegt?',
     },
     why: 'Þetta er fenýlalanín og hliðarkeðjan er CH₂ með bensenhring. Stofninn er sá sami í þeim öllum, svo að hliðarkeðjan ræður eiginleikum amínósýrunnar.',
   },
@@ -137,7 +137,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
     kind: 'fischer',
     id: 'l-form',
     question: 'Aðeins ein þessara amínósýra er í próteinum. Hver þeirra?',
-    hint: 'Í próteinum er L-form. Finndu hvorum megin NH₂ er þegar COOH er efst.',
+    hint: 'Í próteinum er aðeins L-myndin. Finndu hvorum megin NH₂ er þegar COOH er efst.',
     options: [
       {
         id: 'd-alanin',
@@ -155,7 +155,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
         slip: 'Serín er í próteinum, en skoðaðu hvorum megin NH₂ er á þessari teikningu.',
       },
     ],
-    why: 'NH₂ er til vinstri þegar COOH er efst, svo að þetta er L-serín. Hinar tvær eru D-form. Sykrurnar í líkamanum eru hins vegar D-sykrur.',
+    why: 'NH₂ er til vinstri þegar COOH er efst, svo að þetta er L-serín. Hinar tvær eru D-myndir. Sykrurnar í líkamanum eru hins vegar D-sykrur.',
   },
   {
     kind: 'choice',
@@ -170,7 +170,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
         {
           id: 'hledslur',
           text: 'Glýsín ber bæði jákvæða og neikvæða hleðslu',
-          why: 'Plús á einni sameind dregur að sér mínus á þeirri næstu, eins og jónir í salti. Slík sameind, með báðar hleðslur en enga heildarhleðslu, kallast á ensku zwitterion.',
+          why: 'Plús á einni sameind dregur að sér mínus á þeirri næstu, eins og jónir í salti. Slík sameind, með báðar hleðslur en enga heildarhleðslu, kallast tvíjón (á ensku zwitterion).',
           correct: true,
         },
         {

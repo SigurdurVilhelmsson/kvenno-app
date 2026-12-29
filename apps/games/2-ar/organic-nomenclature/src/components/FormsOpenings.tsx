@@ -97,7 +97,7 @@ export const FORMS_OPENINGS: readonly FormsOpening[] = [
     outcome: 'yes',
     shown: null,
     explanation:
-      'Kolefnin í hringnum halda hvert öðru föstu, svo að hópur sem vísar upp kemst ekki niður nema hringurinn rofni. Cis er sömu megin við hringinn og trans hvor sínum megin.',
+      'Kolefnin í hringnum halda hvert öðru föstu, svo að hópur sem vísar upp kemst ekki niður nema hringurinn rofni. Í cis-hverfu eru hóparnir sömu megin við hringinn og í trans-hverfu hvor sínum megin.',
   },
   {
     before: 4,

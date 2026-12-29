@@ -293,8 +293,8 @@ function BaseExample() {
       </div>
       <div className={`${column} mt-3 lg:mt-0`}>
         <InfoBox heading="Færðu jöfnuna yfir í basíska lausn" level={3}>
-          Eitt H⁺ er eftir hægra megin. Bættu því einu OH⁻ við báðum megin. Hægra megin verða H⁺ og
-          OH⁻ að H₂O:
+          Eitt H⁺ er eftir hægra megin. Bættu þess vegna einu OH⁻ við báðum megin. Hægra megin verða
+          H⁺ og OH⁻ að H₂O:
           <Written equation={solved.basic} />
         </InfoBox>
         <InfoBox kind="remember">

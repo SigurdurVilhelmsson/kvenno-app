@@ -20,8 +20,8 @@ export function OrkanScreen(props: SectionProps) {
       words={
         <>
           <p>
-            Leggðu saman massa alls sem fer inn í hvarfið og massa alls sem kemur út. Munurinn er Δm
-            og orkan finnst með sömu jöfnu og áður:
+            Leggðu saman massa alls sem fer inn í hvarfið og svo massa alls sem kemur út. Munurinn
+            er Δm og orkan finnst með sömu jöfnu og áður:
           </p>
           <FormulaLine>E = Δm · c²</FormulaLine>
           <p>Ef massinn minnkar losnar orka. Ef hann eykst tekur hvarfið til sín orku.</p>

@@ -68,7 +68,7 @@ function bondProblem({
     slips: [
       {
         value: -dH,
-        text: 'Formerkið snýst við. Að rjúfa tengi kostar orku (+), að mynda tengi losar orku (−).',
+        text: 'Formerkið er öfugt. Að rjúfa tengi kostar orku (+), að mynda tengi losar orku (−).',
       },
       ...slips,
     ],
@@ -183,7 +183,7 @@ function ethanol(): HeatProblem {
           ],
           formed
         ),
-        text: 'Í etýleni er tvítengi milli kolefnisatómanna: það er D(C=C) sem rofnar.',
+        text: 'Í etýleni er tvítengi milli kolefnisatómanna: þar rofnar C=C, svo notaðu D(C=C).',
       },
     ],
     source: `${SRC_7_5}, „Prófaðu þekkingu þína“ eftir dæmið um metanól`,

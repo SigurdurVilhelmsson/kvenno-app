@@ -139,7 +139,10 @@ export function reshape(structure: Structure, to: { kind?: ParentKind; size?: nu
   );
   return full === undefined
     ? { structure: made, said: `Nú eru ${inParent(made)}.` }
-    : { structure, said: `Kolefni ${full} hefur ekki pláss í hring. Taktu hóp af því fyrst.` };
+    : {
+        structure,
+        said: `Kolefni ${full} hefur ekki pláss fyrir tengið sem lokar hringnum. Taktu hóp af því fyrst.`,
+      };
 }
 
 /**

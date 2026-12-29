@@ -139,7 +139,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'metan', label: 'Metan sker sig úr og sýður við hæstan hita' },
     ],
     outcome: 'haekkar',
-    explanation: `Því stærri sem sameindin er, því fleiri rafeindir hefur hún og því sterkari eru London-kraftarnir á milli sameindanna. Mólmassinn fer úr um ${GROUP_14_MASSES['CH₄']} g/mól í CH₄ í um ${GROUP_14_MASSES['SnH₄']} g/mól í SnH₄ og suðumarkið hækkar með honum. Þetta er leitnin sem búast má við þegar London-kraftar ráða.`,
+    explanation: `Því stærri sem sameindin er, því fleiri rafeindir hefur hún og því sterkari eru London-kraftarnir á milli sameindanna. Mólmassinn fer úr um ${GROUP_14_MASSES['CH₄']} g/mól hjá CH₄ í um ${GROUP_14_MASSES['SnH₄']} g/mól hjá SnH₄ og suðumarkið hækkar með honum. Þetta er leitnin sem búast má við þegar London-kraftar ráða.`,
   },
   {
     id: 'vatn',

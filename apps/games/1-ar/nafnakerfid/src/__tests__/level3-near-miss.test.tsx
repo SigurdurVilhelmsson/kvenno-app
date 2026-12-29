@@ -2,8 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { COMPOUNDS } from '../data/compounds';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * "Þú varst nálægt" marks in red the letters of the student's name that differ
@@ -44,10 +44,10 @@ function build(parts: string[]) {
   const tray = view.getByRole('group', { name: 'Tiltækir partar:' });
   for (const text of parts) fireEvent.click(within(tray).getByRole('button', { name: text }));
   fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-  const early = view.queryByText('Þú varst nálægt:') !== null;
+  const early = view.queryByText('Næstum því:') !== null;
   fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
   fireEvent.click(view.getByRole('button', { name: 'Athuga' }));
-  const line = within(view.getByText('Þú varst nálægt:').parentElement!).getByText('Þitt nafn:', {
+  const line = within(view.getByText('Næstum því:').parentElement!).getByText('Nafnið þitt:', {
     exact: false,
   });
   const red = Array.from(line.querySelectorAll('span.text-red-700'))

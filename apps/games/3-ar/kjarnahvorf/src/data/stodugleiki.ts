@@ -141,7 +141,7 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
       {
         id: 'lettara',
         text: 'Tin er léttara en antímon',
-        why: 'Það munar aðeins einni róteind. Hvaða tala er það sem munar um?',
+        why: 'Það munar aðeins einni róteind. Hvaða tala skiptir þá máli?',
       },
     ],
   },

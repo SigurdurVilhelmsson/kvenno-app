@@ -226,7 +226,7 @@ export const MARK_ROWS: MarkRow[] = [
   },
   {
     id: 'uppsetning',
-    title: 'Uppsetning með upplýsingum framkvæmd, heiti og samstarfsfélaga',
+    title: 'Uppsetning með upplýsingum um framkvæmd, heiti og samstarfsfélaga',
     handIn: 'lokaskyrsla',
     teacherOnly: false,
     levels: [
@@ -348,7 +348,7 @@ export const MARK_ROWS: MarkRow[] = [
   },
   {
     id: 'samraemi',
-    title: 'Greinilega samræmi milli kafla í skýrslunni, hefur verið lesin yfir í heild',
+    title: 'Greinilegt samræmi milli kafla í skýrslunni, hefur verið lesin yfir í heild',
     handIn: 'lokaskyrsla',
     teacherOnly: false,
     levels: [
@@ -760,7 +760,7 @@ export const LABS: Lab[] = [
             chapter: 'lokaord',
             judgedBy: 'tool',
             feedbackOnly: false,
-            text: 'Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.',
+            text: 'Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.',
             source: 'standard',
           },
           {
@@ -1061,11 +1061,11 @@ export const LABS: Lab[] = [
             source: 'lab',
           },
           {
-            id: 'fraedikafli/hugtok/regla-le-chatelier',
+            id: 'fraedikafli/hugtok/regla-le-chateliers',
             chapter: 'fraedikafli',
             judgedBy: 'tool',
             feedbackOnly: false,
-            text: 'regla Le Chatelier',
+            text: 'regla Le Chateliers',
             rule: {
               id: 'fraedikafli/hugtok',
               text: 'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.',
@@ -1391,7 +1391,7 @@ export const LABS: Lab[] = [
             chapter: 'lokaord',
             judgedBy: 'tool',
             feedbackOnly: false,
-            text: 'Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.',
+            text: 'Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.',
             source: 'standard',
           },
           {
@@ -1399,7 +1399,7 @@ export const LABS: Lab[] = [
             chapter: 'lokaord',
             judgedBy: 'tool',
             feedbackOnly: false,
-            text: 'Það sem sást í glösunum er borið saman við það sem regla Le Chatelier segir fyrir um.',
+            text: 'Það sem sást í glösunum er borið saman við það sem regla Le Chateliers segir fyrir um.',
             source: 'lab',
           },
         ],
@@ -1474,7 +1474,7 @@ export const LABS: Lab[] = [
         items: [
           'fraedikafli/samfelldur-texti',
           'fraedikafli/hugtok/efnajafnvaegi-og-hvad-thad-thydir-ad-efnahvarf-se-i',
-          'fraedikafli/hugtok/regla-le-chatelier',
+          'fraedikafli/hugtok/regla-le-chateliers',
           'fraedikafli/hugtok/ahrif-styrkbreytinga-a-jafnvaegisstodu',
           'fraedikafli/hugtok/ahrif-hitabreytinga-a-jafnvaegisstodu-i-innvermnu-og',
           'fraedikafli/hugtok/molstyrkur-lausna',
@@ -1511,7 +1511,7 @@ export const LABS: Lab[] = [
         items: [
           'fraedikafli/samfelldur-texti',
           'fraedikafli/hugtok/efnajafnvaegi-og-hvad-thad-thydir-ad-efnahvarf-se-i',
-          'fraedikafli/hugtok/regla-le-chatelier',
+          'fraedikafli/hugtok/regla-le-chateliers',
           'fraedikafli/hugtok/ahrif-styrkbreytinga-a-jafnvaegisstodu',
           'fraedikafli/hugtok/ahrif-hitabreytinga-a-jafnvaegisstodu-i-innvermnu-og',
           'fraedikafli/hugtok/molstyrkur-lausna',
@@ -2050,7 +2050,7 @@ export const LABS: Lab[] = [
             chapter: 'lokaord',
             judgedBy: 'tool',
             feedbackOnly: false,
-            text: 'Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.',
+            text: 'Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.',
             source: 'standard',
           },
           {

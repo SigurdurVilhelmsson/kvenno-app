@@ -149,7 +149,7 @@ export const drawingQuestion = (item: DrawingItem) =>
   `Hvaða teikning sýnir ${nameOf(item.shapes[0])}?`;
 export const LETTER_QUESTION = 'Er þetta Z eða E?';
 export const LETTER_NOTE =
-  'Ýttu á hópinn sem hefur forgang á hvoru kolefni og veldu svo hvar þeir eru.';
+  'Ýttu á hópinn sem hefur forgang á hvoru kolefni og veldu svo hvort forgangshóparnir eru sömu megin eða hvor sínum megin.';
 
 export const LETTER_OPTIONS: readonly { id: Letter; label: string }[] = [
   { id: 'Z', label: 'Z: sömu megin' },
@@ -180,7 +180,7 @@ export function whyOneForm(shape: Shape): string {
       : `${name}: báðir hóparnir eru á sama kolefni.`;
   }
   const twice = [shape.bond.left, shape.bond.right].find((on) => priorityOn(on) === null)!;
-  return `${name}: ${COUNTED[twice[0]] ?? `tveir ${groupLabel(twice[0])}`} á sama kolefni.`;
+  return `${name}: ${COUNTED[twice[0]] ?? `tveir ${groupLabel(twice[0])}-hópar`} á sama kolefni.`;
 }
 
 /** The reason under the last verdict on which molecules have two forms. */
@@ -201,8 +201,8 @@ export function whichSlip(item: WhichItem, ticked: ReadonlySet<number>): string 
   const isBond = item.shapes[0].bond !== undefined;
   if (extra)
     return isBond
-      ? 'Á einhverju efnanna sem þú merktir við eru tveir eins hópar á sama kolefni tvítengisins. Þótt þeim sé víxlað verður til sama sameind.'
-      : 'Á einhverju efnanna sem þú merktir við er ekki hægt að færa hóp upp eða niður þannig að önnur sameind verði til.';
+      ? 'Í einhverju efnanna sem þú merktir við eru tveir eins hópar á sama kolefni tvítengisins. Þótt þeim sé víxlað verður til sama sameind.'
+      : 'Í einhverju efnanna sem þú merktir við er ekki hægt að færa hóp upp eða niður þannig að önnur sameind verði til.';
   return isBond
     ? 'Það sem þú merktir við er rétt, en fleiri efni eiga við. Skoðaðu hvort kolefni tvítengisins fyrir sig: eru hóparnir á því ólíkir?'
     : 'Það sem þú merktir við er rétt, en fleiri efni eiga við. Skoðaðu hvort hóparnir eru á tveimur kolefnum hringsins.';

@@ -339,7 +339,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
                     </span>
                     {named[glass] !== held[glass] && named[glass] !== null && (
                       <span className="text-[11px] text-warm-600">
-                        þitt svar:{' '}
+                        svarið þitt:{' '}
                         <span className="font-mono">{puzzle.unknowns[named[glass]].formula}</span>
                       </span>
                     )}
@@ -393,7 +393,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
   const used =
     tests === 0
       ? 'Þú merktir glösin án þess að prófa.'
-      : `Þú notaðir ${tests} ${tests === 1 ? 'prófun' : 'prófanir'}.`;
+      : `Þú gerðir ${tests} ${tests === 1 ? 'prófun' : 'prófanir'}.`;
 
   // What the table now shows, in words: the solid each labelled solution gives,
   // and after a right answer how few tests would have done.

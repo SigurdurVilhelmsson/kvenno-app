@@ -107,7 +107,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             </h2>
             <p className="text-warm-700">
               Í keiluflösku er sýni af sýru eða basa og styrkur þess er óþekktur. Úr búrettu er bætt
-              við lausn sem hvarfast við sýnið og hefur þekktan styrk. Hún heitir{' '}
+              út í það lausn með þekktan styrk sem hvarfast við sýnið. Hún heitir{' '}
               <strong>títrantur</strong>. Á meðan er fylgst með pH í flöskunni. Grafið af pH á móti
               rúmmáli títrantsins heitir <strong>títrunarferill</strong>.
             </p>
@@ -504,7 +504,7 @@ function TitrationCurvePreview({ curveType, compact }: { curveType?: string; com
     return {
       series: [curveSeries],
       marker: equivMarker,
-      titrant: titration?.titrant.formula ?? 'títrantur',
+      titrant: titration?.titrant.formula ?? 'Títranti',
       onSeven,
     };
   }, [curveType]);

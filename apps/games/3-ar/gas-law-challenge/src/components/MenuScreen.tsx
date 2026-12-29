@@ -93,7 +93,7 @@ export function MenuScreen({
                 tone="naermynd"
                 title="Nærmynd"
                 subtitle="Strokkur með stimpli"
-                description="Ýttu, hitaðu og bættu gasi við og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
+                description="Ýttu á stimpilinn, hitaðu gasið og bættu gasi við og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
                 data-menu-card="naermynd"
                 onClick={onNaermynd}
               />
@@ -185,7 +185,7 @@ export function MenuScreen({
               </div>
               {(progress.challengeBestStreak ?? 0) > 0 && (
                 <p className="mt-2 text-sm text-warm-600">
-                  🔥 Besta röð: {progress.challengeBestStreak}
+                  🔥 Flest rétt í röð: {progress.challengeBestStreak}
                 </p>
               )}
             </section>

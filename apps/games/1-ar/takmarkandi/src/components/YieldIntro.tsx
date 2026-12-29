@@ -12,7 +12,7 @@ import { YieldWork } from './YieldWork';
 const WORDS = [
   {
     word: 'Fræðilegar heimtur',
-    meaning: 'það mesta sem getur myndast, þegar takmarkandi hvarfefnið klárast alveg.',
+    meaning: 'það mesta sem getur myndast þegar takmarkandi hvarfefnið klárast alveg.',
   },
   { word: 'Raunheimtur', meaning: 'það sem fékkst í raun og veru og var vigtað.' },
   {

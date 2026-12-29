@@ -122,7 +122,7 @@ export const hydrogenItem = (id: string, fat: Fat, why: string): AskFatItem => {
       id,
       prompt:
         'Fitan er hert þar til ekkert tvítengi er eftir á milli kolefna. Hve margar H₂-sameindir fara í hverja fitusameind?',
-      hint: 'Ein H₂-sameind bætist á hvert C=C.',
+      hint: 'Ein H₂-sameind bætist við hvert C=C.',
       inOrder: true,
       options: [chains, right, all].map((count) => ({
         id: String(count),
@@ -224,7 +224,7 @@ export const FAT_ITEMS: readonly (PartsItem | MarkItem | PickItem | AskFatItem)[
         {
           id: 'milli',
           text: `Á milli ${OLEIC.melts} og ${degrees(STEARIC.melts!)}`,
-          why: `Það er um ${degrees(TRANS_OLEIC.melts!)}. Keðjan er næstum bein og pakkast vel, en tvítengið er stíft og hún fellur ekki alveg jafn þétt saman og mettuð keðja. Fita með transfitusýrum getur því verið föst við stofuhita.`,
+          why: `Það er um ${degrees(TRANS_OLEIC.melts!)}. Keðjan er næstum bein og pakkast vel, en tvítengið er stíft og hún fellur ekki alveg jafnþétt saman og mettuð keðja. Fita með transfitusýrum getur því verið föst við stofuhita.`,
           correct: true,
         },
         {

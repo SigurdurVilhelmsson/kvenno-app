@@ -217,7 +217,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         </div>
       )}
       {challenge.added && <SummedMolecule molecule={challenge.added} framed narrow />}
-      <InfoBox heading="Hugtakaútskýring">{challenge.conceptExplanation}</InfoBox>
+      <InfoBox heading="Skýring á hugtakinu">{challenge.conceptExplanation}</InfoBox>
     </div>
   );
 

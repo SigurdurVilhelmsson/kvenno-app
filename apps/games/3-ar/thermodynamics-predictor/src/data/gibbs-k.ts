@@ -133,7 +133,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
     reaction: 'H₂(g) + I₂(g) ⇌ 2HI(g)',
     temp: 673,
     symbol: 'K',
-    note: 'Jafnmörg mól lofttegunda eru hvoru megin, svo Kc og Kp eru jöfn.',
+    note: 'Jafnmörg mól lofttegunda eru hvorum megin, svo Kc og Kp eru jöfn.',
     // The Kc the book quotes at 400 °C in m68798, as `3-ar/jafnvaegisfasti` does.
     k: 50,
     source: 'Kc úr sýnidæmi í 13. kafla kennslubókarinnar',

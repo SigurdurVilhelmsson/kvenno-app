@@ -41,7 +41,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
       words={
         <>
           <p>
-            Fitusýra er karboxýlsýra með langri, ógreindri keðju. Kolefnin eru oftast 12 til 20 og
+            Fitusýra er karboxýlsýra með langri, ógreinóttri keðju. Kolefnin eru oftast 12 til 20 og
             fjöldi þeirra er slétt tala. Hvert horn á línunni er kolefni og CH₃-endinn líka.
           </p>
           <div>

@@ -240,9 +240,9 @@ export function FeedbackPanel({
             feedback.relatedConcepts &&
             feedback.relatedConcepts.length > 0 && (
               <div className={`mt-3 ${underIcon}`}>
-                <span className={`text-xs ${classes.text} opacity-75`}>Tengd efni:</span>{' '}
+                <span className={`text-xs ${classes.text} opacity-75`}>Tengd hugtök:</span>{' '}
                 {/* On a phone, labels nobody can tap are not drawn as pills: they
-                    run on as one wrapped line of words after "Tengd efni:",
+                    run on as one wrapped line of words after "Tengd hugtök:",
                     separated by middle dots, which saves a row of pills (40-90 px)
                     and hides no word. The dots are aria-hidden and display:none
                     from `sm` up, where the flex row with its gap is unchanged. The

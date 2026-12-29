@@ -233,7 +233,7 @@ export const PREDICTIONS: Prediction[] = [
     id: 'naoh-stefna',
     before: indexOf('naoh', 'temperature'),
     salt: saltById('naoh'),
-    question: 'Þú hellir NaOH í vatnið og hrærir. Hvað gerist með hitastig vatnsins?',
+    question: 'Þú hellir NaOH í vatnið og hrærir. Hvað verður um hitastig vatnsins?',
     options: DIRECTION_OPTIONS,
     outcome: 'haekkar',
     explanation:
@@ -258,7 +258,7 @@ export const PREDICTIONS: Prediction[] = [
     id: 'nh4no3-stefna',
     before: indexOf('nh4no3', 'temperature'),
     salt: saltById('nh4no3'),
-    question: 'Þú hellir NH₄NO₃ í vatnið og hrærir. Hvað gerist með hitastig vatnsins?',
+    question: 'Þú hellir NH₄NO₃ í vatnið og hrærir. Hvað verður um hitastig vatnsins?',
     options: DIRECTION_OPTIONS,
     outcome: 'laekkar',
     explanation:
@@ -430,7 +430,7 @@ export function judgeEnthalpy(salt: Salt, entry: EnthalpyEntry): Verdict {
       );
     }
     if (near(amount, num(salt.saltMass) * molarMass(salt))) {
-      return wrong('Mólfjöldi er massi deilt með mólmassa, ekki margfaldaður með honum.');
+      return wrong('Mólfjöldi er massi deilt með mólmassa, ekki margfaldað með honum.');
     }
     return wrong('Mólfjöldi er massi saltsins deilt með mólmassa þess.');
   }
@@ -449,7 +449,7 @@ export function judgeEnthalpy(salt: Salt, entry: EnthalpyEntry): Verdict {
     }
     if (near(Math.abs(value), Math.abs(qSolution(salt)) / 1000 / n)) {
       return wrong(
-        'Mólfjöldinn er réttur. Bikarglasið breytti líka um hita: notaðu q(heild), ekki q(lausn).'
+        'Mólfjöldinn er réttur. Hitastig bikarglassins breyttist líka: notaðu q(heild), ekki q(lausn).'
       );
     }
     if (near(Math.abs(value), Math.abs(qTotal(salt)) / 1000)) {

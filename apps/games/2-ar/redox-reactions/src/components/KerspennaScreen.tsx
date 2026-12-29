@@ -93,7 +93,7 @@ export function numberSlip(item: KerItem, value: number): string | null {
   if (item.kind === 'ecell') {
     const sum = standardPotential(cell.cathode) + standardPotential(cell.anode);
     if (closeTo(value, sum, 'V')) {
-      return 'Þú lagðir E° saman. Töflugildin eru bæði afoxanir, svo anóðan er dregin frá.';
+      return 'Þú lagðir E°-gildin saman. Bæði töflugildin eiga við afoxun, svo E° anóðunnar er dregið frá.';
     }
     return null;
   }
@@ -101,7 +101,7 @@ export function numberSlip(item: KerItem, value: number): string | null {
   if (n > 1 && closeTo(value, key / n, 'kJ')) {
     return `n vantar: ${n} mól rafeinda flytjast í hverju móli hvarfs.`;
   }
-  if (closeTo(value, key * 1000, 'kJ')) return 'Þetta er ΔG° í J. Deildu með 1000 fyrir kJ.';
+  if (closeTo(value, key * 1000, 'kJ')) return 'Þetta er ΔG° í J. Deildu með 1000 til að fá kJ.';
   return null;
 }
 

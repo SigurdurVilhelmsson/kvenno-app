@@ -140,7 +140,7 @@ export const SOLUTES: Solute[] = [
     // is about — so it is right here even though CLAUDE.md flags the same name
     // as an open question in `1-ar/molmassi`, where it labels a molar mass.
     observable: 'Sýran í magasafa. Tær vökvi með stingandi lykt.',
-    why: 'Sterk sýra gefur frá sér allar H⁺-jónirnar sínar. Ekkert HCl verður eftir heilt í lausninni.',
+    why: 'Hún gefur frá sér allar H⁺-jónirnar sínar. Ekkert HCl verður eftir heilt í lausninni.',
     dissociation: 'HCl(aq) → H⁺(aq) + Cl⁻(aq)',
   },
   {

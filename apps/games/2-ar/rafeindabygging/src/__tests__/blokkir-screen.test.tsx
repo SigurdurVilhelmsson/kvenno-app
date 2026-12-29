@@ -140,7 +140,7 @@ describe('the practice', () => {
       game.press('Reyna aftur');
       const second = i % 2 === 0;
       game.answer(item, second);
-      expect(game.verdict()).toContain(second ? 'Rétt!' : 'Rétt svar: ');
+      expect(game.verdict()).toContain(second ? 'Rétt!' : 'Rétt svar');
       expect(game.ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
       game.next();
     });

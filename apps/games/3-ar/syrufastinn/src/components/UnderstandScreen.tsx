@@ -270,7 +270,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 Þetta er annars stigs jafna þar sem x er óþekkta stærðin. Fyrir 0,100 M ediksýru
                 gefur hún{' '}
                 <span className="whitespace-nowrap">x = {formatScientific(s.hExact, 3)} M</span>,
-                sem er pH <strong>{fmt(s.pH, 4)}</strong>.
+                sem gefur pH <strong>{fmt(s.pH, 4)}</strong>.
               </p>
               <InfoBox heading="pKa er sama tala á lograkvarða" className="mt-4">
                 <p className="mb-2 text-center font-mono text-base text-warm-800">pKa = −log Ka</p>

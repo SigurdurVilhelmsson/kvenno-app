@@ -140,9 +140,9 @@ export function KannaScreen({ onComplete, onBack }: Props) {
 
         <p className="mb-6 text-warm-700 phone:mb-3">
           Torleyst salt leysist líka, bara mjög lítið. Veldu sölt og berðu þau saman.{' '}
-          <strong>Mólarleysnin s</strong> er hve mörg mól af saltinu eru í einum lítra af mettaðri
-          lausn. <strong>Leysnimargfeldið Ksp</strong> er reiknað úr styrk jónanna í henni við{' '}
-          <span className="whitespace-nowrap">25 °C</span>.
+          <strong>Mólarleysnin s</strong> segir hve mörg mól af saltinu eru í einum lítra af
+          mettaðri lausn. <strong>Leysnimargfeldið Ksp</strong> er reiknað úr styrk jónanna í henni
+          við <span className="whitespace-nowrap">25 °C</span>.
         </p>
 
         {/* On a phone a grid of four (three below 360 px, six on its side),
