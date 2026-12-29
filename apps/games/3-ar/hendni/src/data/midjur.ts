@@ -144,5 +144,6 @@ const NUMBER_WORDS = ['Engin hendnimiðja', 'Ein hendnimiðja', 'Tvær hendnimi�
 export function centresInWords(item: CentreItem): string {
   const count = centresOf(moleculeOf(item)).length;
   const words = NUMBER_WORDS[count] ?? `${count === 3 ? 'Þrjár' : 'Fjórar'} hendnimiðjur`;
-  return count === 0 ? `${words}.` : `${words}, merktar með stjörnu á myndinni.`;
+  const marked = count === 1 ? 'merkt' : 'merktar';
+  return count === 0 ? `${words}.` : `${words}, ${marked} með stjörnu á myndinni.`;
 }

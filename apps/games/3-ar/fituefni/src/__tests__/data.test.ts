@@ -4,7 +4,8 @@ import type { ChoiceItem } from '@shared/components/Sections';
 import { formatDecimal } from '@shared/utils';
 import { judgeTarget } from '@shared/utils/labRun';
 
-import { OLEIC, STEARIC, TRILAURIN, TRIOLEIN, TRIPALMITIN } from '../data/acids';
+import { acidInWords } from '../components/ChainView';
+import { LINOLEIC, OLEIC, STEARIC, TRILAURIN, TRIOLEIN, TRIPALMITIN } from '../data/acids';
 import {
   FITUSYRUR_ITEMS,
   MIXTURES,
@@ -120,7 +121,15 @@ describe('Þríglýseríð', () => {
       partsSlip(fat, { top, middle, bottom });
     expect(slip('palmitínsýra', 'olíusýra', 'olíusýra')).toMatch(/^Ein fitusýran passar ekki/);
     expect(slip('palmitínsýra', 'línólsýra', 'olíusýra')).toMatch(/^Tvær fitusýrur passa ekki/);
-    expect(slip('olíusýra', 'sterínsýra', 'sterínsýra')).toMatch(/^Engin fitusýran passar/);
+    expect(slip('olíusýra', 'sterínsýra', 'sterínsýra')).toMatch(/^Engin fitusýranna passar/);
+  });
+});
+
+describe('a drawn acid, for a screen reader', () => {
+  it('counts its double bonds in the right number', () => {
+    expect(acidInWords(STEARIC)).toBe('Keðja með 18 kolefnum og engu tvítengi.');
+    expect(acidInWords(OLEIC)).toContain('cis-tvítengi á kolefni 9, talið frá');
+    expect(acidInWords(LINOLEIC)).toContain('cis-tvítengi á kolefnum 9 og 12, talið frá');
   });
 });
 
