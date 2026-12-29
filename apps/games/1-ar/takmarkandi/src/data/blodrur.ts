@@ -220,7 +220,7 @@ export const FLASK_PREDICTION: BalloonPrediction = {
   ],
   outcome: 'bc',
   explanation: [
-    'Í A kláraðist magnesíumið. Í B og C kláraðist sýran, og þá hætti vetni að myndast þótt magnesíum væri eftir.',
+    'Í A kláraðist magnesíumið. Í B og C kláraðist sýran og þá hætti vetni að myndast þótt magnesíum væri eftir.',
     'Sýran var jafn mikil í B og C og því myndaðist jafn mikið vetni.',
   ],
 };

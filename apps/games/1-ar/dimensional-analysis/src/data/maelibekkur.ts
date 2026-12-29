@@ -289,7 +289,7 @@ export function judgeReading(eye: Eye, typed: string): Verdict {
   if (!Number.isFinite(value)) return ask(UNREADABLE);
   if (eye !== 'sama') {
     return wrong(
-      'Augað er ekki í sömu hæð og vatnsyfirborðið, svo að aflesturinn skekkist. Færðu augað fyrst.'
+      'Augað er ekki í sömu hæð og vatnsborðið, svo að aflesturinn skekkist. Færðu augað fyrst.'
     );
   }
   if (Math.abs(value - READING_LEVEL) <= uncertaintyOf(tool) + 1e-9) return RIGHT;

@@ -218,8 +218,8 @@ export function diagnoseMisconception(
     : products.some((m) => m.coefficient > 1);
   if (leftUntouched !== rightUntouched && untouchedSideNeedsOne) {
     return leftUntouched
-      ? 'Þú hefur aðeins breytt hægri hliðinni. Atómin verða að standast á milli hliða, og hér þarf stuðul vinstra megin líka.'
-      : 'Þú hefur aðeins breytt vinstri hliðinni. Atómin verða að standast á milli hliða, og hér þarf stuðul hægra megin líka.';
+      ? 'Þú hefur aðeins breytt hægri hliðinni. Atómin verða að standast á milli hliða og hér þarf stuðul vinstra megin líka.'
+      : 'Þú hefur aðeins breytt vinstri hliðinni. Atómin verða að standast á milli hliða og hér þarf stuðul hægra megin líka.';
   }
 
   // Every element that does not add up appears in more than one molecule on the
@@ -232,7 +232,7 @@ export function diagnoseMisconception(
   });
   if (unbalanced.length > 0 && spreadOut.length === unbalanced.length) {
     const names = spreadOut.map((e) => ELEMENT_NAMES_IS[e.element] ?? e.element).join(' og ');
-    return `${names} kemur fyrir í fleiri en einu efni sömu megin. Teldu atómin í þeim öllum, ekki bara í því sem þú ert að horfa á.`;
+    return `${names} ${spreadOut.length > 1 ? 'koma' : 'kemur'} fyrir í fleiri en einu efni sömu megin. Teldu atómin í þeim öllum, ekki bara í því sem þú ert að horfa á.`;
   }
 
   // An element that only enters one side as a lone diatomic molecule can only

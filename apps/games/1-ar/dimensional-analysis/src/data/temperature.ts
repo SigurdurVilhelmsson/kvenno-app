@@ -137,7 +137,7 @@ export function wrongRoutes(item: TemperatureItem): WrongRoute[] {
     routes.push(
       {
         value: viaC(value - 32),
-        message: 'Þú drógst 32 frá en gleymdir að deila með 1,8.',
+        message: 'Þú dróst 32 frá en gleymdir að deila með 1,8.',
       },
       {
         value: viaC((value - 32) * 1.8),

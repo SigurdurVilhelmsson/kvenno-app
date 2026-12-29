@@ -58,7 +58,7 @@ const SUPPORT = supportLadder(challenges);
  */
 export const TYPE_CHECKS: Record<CompoundType, string> = {
   'ionic-simple':
-    'Einfalt jónaefni er úr málmi sem hefur alltaf sömu hleðslu og einum málmleysingja. Á það við hér?',
+    'Einfalt jónaefni er úr einum málmleysingja og málmi sem hefur alltaf sömu hleðslu. Á það við hér?',
   'ionic-variable':
     'Þá þarf málmurinn að geta haft fleiri en eina hleðslu, eins og járn, kopar, tin og blý. Á það við hér?',
   'ionic-polyatomic':
@@ -418,7 +418,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               />
               {run.isRight && typeMissed && (
                 <VerdictDetail>
-                  Efnið telst ekki með: tegundin kom ekki í tveimur tilraunum.
+                  Tegundin fannst ekki í tveimur tilraunum, svo efnið telst ekki með.
                 </VerdictDetail>
               )}
             </div>

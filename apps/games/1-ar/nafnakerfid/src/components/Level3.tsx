@@ -108,22 +108,22 @@ const KIND_KEY: { kind: MorphemeKind; label: string; swatch: string }[] = [
  * (Kopar(II)súlfat, Járn(III)nítrat), and the rule shown after the answer has
  * to describe the name just built.
  */
-const POLYATOMIC_CAVEAT = 'Hér er líka fjölatóma jón, og hún heldur föstu nafni sínu.';
+const POLYATOMIC_CAVEAT = 'Hér er líka fjölatóma jón og hún heldur föstu nafni sínu.';
 
 /** Naming rule explanation for a compound, shown after it is answered. */
 export function ruleFor(c: Compound): string {
   const hasIon = (segmentName(c.name) ?? []).some((part) => part.kind === 'ion');
   const caveat = hasIon ? ` ${POLYATOMIC_CAVEAT}` : '';
   if (c.category === 'hýdrat')
-    return `Hýdrat: fyrst nafn efnisins án vatnsins, og svo sérstakt orð úr grísku forskeyti og „hýdrat“. Forskeytið segir hve margar vatnssameindir fylgja hverri formúlueiningu.${caveat}`;
+    return `Hýdrat: fyrst nafn efnisins án vatnsins og svo sérstakt orð úr grísku forskeyti og „hýdrat“. Forskeytið segir hve margar vatnssameindir fylgja hverri formúlueiningu.${caveat}`;
   if (c.category === 'sýra' && c.name.startsWith('Vetnis'))
     return 'Tvíundarsýra er vetni og eitt annað frumefni, leyst í vatni: vetnis- + nafn anjónarinnar + sýra.';
   if (c.category === 'sýra')
-    return 'Oxósýra er úr vetni og fjölatóma jón með súrefni. Vetnið er ekki nefnt, og ending jónarinnar breytist: -at verður -sýra og -ít verður -sýrlingur.';
+    return 'Oxósýra er úr vetni og fjölatóma jón með súrefni. Vetnið er ekki nefnt og ending jónarinnar breytist: -at verður -sýra og -ít verður -sýrlingur.';
   if (c.category === 'málmar-breytilega-hleðsla')
     return `Málmurinn getur haft fleiri en eina hleðslu, svo rómversk tala í sviga á eftir nafni hans segir hver hún er. ${hasIon ? POLYATOMIC_CAVEAT : 'Málmleysinginn fær endinguna -íð.'}`;
   if (c.type === 'molecular')
-    return 'Sameindaefni: grísk forskeyti segja hve mörg atóm eru af hvoru frumefni, og seinna frumefnið fær endinguna -íð. Mónó- er sleppt fyrir framan fyrra frumefnið.';
+    return 'Sameindaefni: grísk forskeyti segja hve mörg atóm eru af hvoru frumefni og seinna frumefnið fær endinguna -íð. Mónó- er sleppt fyrir framan fyrra frumefnið.';
   return hasIon
     ? 'Jónaefni með fjölatóma jón: fyrst jákvæða jónin og svo sú neikvæða. Fjölatóma jón heldur föstu nafni sínu.'
     : 'Einfalt jónaefni: málmurinn heldur nafni sínu og málmleysinginn fær endinguna -íð.';
@@ -462,7 +462,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
               <li>
                 <strong>Tvíundarsýra</strong> er vetni og eitt annað frumefni, leyst í vatni:
                 vetnis- + nafn neikvæðu jónarinnar (anjónarinnar) + sýra. Dæmi: HI(aq) er
-                vetnisjoðíðsýra, og (aq) merkir að efnið er leyst í vatni.
+                vetnisjoðíðsýra og (aq) merkir að efnið er leyst í vatni.
               </li>
               <li>
                 <strong>Oxósýra</strong> er úr vetni og fjölatóma jón með súrefni. Í stað -at kemur

@@ -162,10 +162,10 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           </InfoBox>
 
           <h2 className="mb-2 mt-6 text-lg font-bold text-warm-800 phone:mt-4 phone:text-base">
-            Brunaefnagreining
+            Brunagreining
           </h2>
           <p className="text-warm-700">
-            Sýnið er brennt í súrefni. Allt kolefnið fer í koldíoxíð, CO₂, og allt vetnið í vatn,
+            Sýnið er brennt í súrefni. Allt kolefnið fer í koldíoxíð, CO₂ og allt vetnið í vatn,
             H₂O. Hvort tveggja er vigtað, og þá má reikna hve mörg grömm af C og H voru í sýninu:
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-warm-700">
@@ -216,7 +216,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         <p className="text-sm text-warm-500">Sameindaformúla</p>
         <p className="mt-1 text-warm-800">
           Reynsluformúla efnisins er{' '}
-          <strong className="font-mono text-lg">{formatFormula(problem.empirical)}</strong>, og
+          <strong className="font-mono text-lg">{formatFormula(problem.empirical)}</strong> og
           mældur mólmassi þess er{' '}
           <strong className="whitespace-nowrap font-mono text-lg">
             {fmt(problem.molarMass, 2)} g/mól
@@ -262,7 +262,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     const verdict = run.answered ? judgeCombustion(problem, cn, hn) : null;
     prompt = (
       <>
-        <p className="text-sm text-warm-500">Brunaefnagreining</p>
+        <p className="text-sm text-warm-500">Brunagreining</p>
         <p className="mt-1 font-semibold text-warm-800">{problem.name}</p>
         <p className="text-sm text-warm-600">{problem.context}</p>
         <p id="beita-prompt" className="mt-2 text-warm-800">

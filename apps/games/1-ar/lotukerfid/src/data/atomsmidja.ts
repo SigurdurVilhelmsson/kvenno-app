@@ -144,7 +144,7 @@ export const PREDICTIONS: AtomPrediction[] = [
     ],
     outcome: 'other',
     explanation: [
-      'Kolefnið er orðið að nitri. Atóm með {7 róteindir} er alltaf nitur. Fjöldi róteinda er sætistalan, og hún segir hvert frumefnið er.',
+      'Kolefnið er orðið að nitri. Atóm með {7 róteindir} er alltaf nitur. Fjöldi róteinda er sætistalan og hún segir hvert frumefnið er.',
       'Rafeindirnar eru enn 6, svo hleðslan er orðin {1+}. Massatalan er {7 + 6 = 13}.',
     ],
   },
@@ -176,7 +176,7 @@ export const PREDICTIONS: AtomPrediction[] = [
     ],
     outcome: 'minus',
     explanation: [
-      'Hleðslan er orðin {1−}: {7 rafeindir} eru nú á móti {6 róteindum}, og rafeind er neikvætt hlaðin. Atóm með hleðslu kallast jón.',
+      'Hleðslan er orðin {1−}: {7 rafeindir} eru nú á móti {6 róteindum} og rafeind er neikvætt hlaðin. Atóm með hleðslu kallast jón.',
       'Frumefnið og massatalan standa í stað, því að ekkert breyttist í kjarnanum.',
     ],
   },

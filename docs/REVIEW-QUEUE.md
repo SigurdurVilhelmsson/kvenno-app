@@ -10947,6 +10947,45 @@ The seventh of the seven additions for EFNA3LÍ05, a new game for weeks 11 to 13
 
 - [ ] On a phone: is it easy to press the right bead in Keðja í vatni, and the right bond in part 3?
 
+### C101. Review of the site's Icelandic text (2026-12-29)
+
+Siggi asked for a fresh review of every sentence a visitor reads: clear wording, grammar and
+spelling, terms by the textbook's rulings, and traits of machine-written text such as a comma
+before `og`. Fable 5.2 read main at `a173df9` in 32 parts with a brief adapted from the textbook
+review's prompt (`namsbokasafn-efni/experiments/fable-editor-trial/prompt-v1.md`), and a script
+held every finding to its source line. It found 1 113 proposed changes (133 sure, 570 fairly sure,
+410 unsure) and 105 questions. The numbered rows, the questions and the term rulings are in the
+Claude Doc `Review of the site's Icelandic text`, which Siggi has.
+
+**Applied (Siggi, 2026-12-29: "Apply sure and fairly sure")**, one PR for each year and one for
+Íslenskubraut, the lab reports and the shared parts:
+
+- The sure and fairly sure rows, save thirteen that a ruling of the same day overrules (rows 81, 82,
+  84, 85, 151, 154, 243, 247, 748, 750, 783, 784 and 829: `gnægð`, `prósentusamsetning`, `ögn` and
+  `lengd tengis` stay).
+- The comma before `og` or `eða` where it joins two clauses. A comma that closes an inserted phrase
+  stays (`20 eindir, eða 0,20 mól, í 0,200 L`).
+- The long dash in running text, rewritten as a full stop, a colon or a plain clause. The menu line
+  `Kafli N — Efnafræði 2e` keeps its dash, which `menu-cites-book.test.ts` holds.
+
+**Waiting on Siggi**
+
+- [ ] **The 410 unsure rows.** None is applied. He strikes or marks them in the document.
+- [ ] **The 105 questions** of the readers, in the document's tab `The readers' questions`.
+- [ ] **The four games merged after the review started** (Hendni, Sykrur, Fituefni, Prótein) were
+      read the same way afterwards: 128 findings, to be added to the document and applied by the
+      same rule.
+
+**Terms ruled the same day**, to be swept in PRs of their own, each with its line in `ordabok.md`
+and its row in `governed-terms.test.ts`: `leyst efni`, `ótengt` and `tengt rafeindapar`,
+`Lewis-mynd`, `umreiknistuðull`, `boginn`, `mólhlutfall`, `himnuflæði`, `tvískautsvægi efnatengis`,
+`rúmfræði rafeindapara`, `sameindabygging`, `Born-Haber-hringur`, `tvígild sýra`, `grindarmynd`,
+`brunagreining`, `litskiptabil`, `yfirmarksvökvi`, `vigtagreining`, `raftroð`, `stofnlausn`, `logri`,
+`alkani`, `efnismagn`, `fenólþalín`, `dívetnisfosfat`, `númerun`, `ammóníak`, `bikarglas`,
+`vinnuseðill`, `vog`, `leitni` and `afstaða`, the official element names, `megn sýra`, and
+`Sýnidæmi:` over a worked example. Several replace earlier rulings in `CLAUDE.md`'s table, which is
+corrected with each sweep.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

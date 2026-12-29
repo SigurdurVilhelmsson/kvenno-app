@@ -315,7 +315,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
             <div className="phone:rounded-b-lg phone:border-2 phone:border-t-0 phone:border-warm-200 phone:bg-warm-50 phone:px-3 phone:pb-1.5">
               <p id="aefa-soluble" className="mb-2 text-sm font-semibold text-warm-700 phone:mb-1">
-                Leysist það upp í vatni?
+                Er efnið auðleyst eða torleyst í vatni?
               </p>
               <div
                 ref={solubleRef}

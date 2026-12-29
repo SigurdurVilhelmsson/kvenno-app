@@ -186,7 +186,7 @@ function App() {
                 data-level-card={0}
                 onClick={() => setScreen('level0')}
                 title="Rafkleyfi"
-                subtitle="Hvað verður um efnið þegar það leysist upp, og leiðir lausnin rafstraum?"
+                subtitle="Hvað verður um efnið þegar það leysist upp og leiðir lausnin rafstraum?"
                 description="Sterkur rafkleyfi, veikur rafkleyfi, órafkleyft efni"
                 result={levelResult(0)}
               />

@@ -46,7 +46,7 @@ describe('2. Þekkja frumefni', () => {
         for (const cell of ELEMENTS.filter((e) => e.symbol !== target.symbol)) {
           const text = level1FirstTry(q, cell.symbol);
           const slip = tableClickMisconception(target, cell) ?? '';
-          expect(text).toContain(`(${cell.symbol})`);
+          expect(text).toContain(`${cell.symbol} (`);
           if (q.type === 'find-by-name') {
             // The question is where the element stands: no place is printed, not
             // even the picked cell's, which would say how far off it was.
@@ -54,6 +54,7 @@ describe('2. Þekkja frumefni', () => {
           } else {
             // The question is which element stands there: only the picked cell is named.
             expect(text + slip).not.toContain(`(${target.symbol})`);
+            expect(text + slip).not.toContain(`valdir ${target.symbol} (`);
             expect(text + slip).not.toContain(target.name);
             expect(text).toContain(`lotu ${cell.period}, flokki ${cell.group}`);
           }
@@ -98,8 +99,9 @@ describe('1. Atómbygging', () => {
         if (q.requiresTableClick) {
           for (const cell of ELEMENTS.filter((e) => e.atomicNumber !== z)) {
             const text = level3FirstTry(q, cell.atomicNumber);
-            expect(text).toContain(`(${cell.symbol})`);
+            expect(text).toContain(`${cell.symbol} (`);
             expect(text).not.toContain(`(${el.symbol})`);
+            expect(text).not.toContain(`valdir ${el.symbol} (`);
             expect(text).not.toContain(el.name);
             // The one sætistala printed is the picked cell's.
             expect(numbersIn(text)).toEqual([String(cell.atomicNumber)]);

@@ -235,10 +235,10 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         {
           value: n * AVOGADRO,
           reason:
-            'Þú virðist hafa notað tölu Avogadros. Spurt er um massa, og hann fæst með mólmassanum.',
+            'Þú virðist hafa notað tölu Avogadros. Spurt er um massa og hann fæst með mólmassanum.',
         },
       ]),
-      questionText: `Hvað vega ${formatDecimal(n)} mól af ${label} í grömmum?`,
+      questionText: `Hve mörg grömm eru ${formatDecimal(n)} mól af ${label}?`,
       solutionSteps: `Mólmassi ${c.formula}: ${fmtMolarMass(M)} g/mól\n${formatDecimal(n)} mól × (${fmtMolarMass(M)} g / 1 mól) = ${fmt(ans)} g\nEiningin mól styttist út og g verður eftir.`,
     };
   }
@@ -259,7 +259,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         {
           value: n * M,
           reason:
-            'Þú virðist hafa notað mólmassann. Spurt er um fjölda einda, og hann fæst með tölu Avogadros.',
+            'Þú virðist hafa notað mólmassann. Spurt er um fjölda einda og hann fæst með tölu Avogadros.',
         },
       ]),
       questionText: `Hversu margar ${particles} eru í ${formatDecimal(n)} mól af ${label}?`,
@@ -290,7 +290,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
       slips: distinctSlips(ans, [
         {
           value: n * AVOGADRO,
-          reason: `Þú virðist hafa reiknað fjölda ${unitWord.genitive}. Spurt er um atóm eins frumefnis, og formúlan segir hve mörg þau eru í hverri ${unitWord.each}.`,
+          reason: `Þú virðist hafa reiknað fjölda ${unitWord.genitive}. Spurt er um atóm eins frumefnis og formúlan segir hve mörg þau eru í hverri ${unitWord.each}.`,
         },
         {
           value: n * element.count,
@@ -330,10 +330,10 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
           {
             value: n * M,
             reason:
-              'Þú virðist hafa notað mólmassann. Spurt er um rúmmál gass, og það fæst með mólrúmmáli þess.',
+              'Þú virðist hafa notað mólmassann. Spurt er um rúmmál gass og það fæst með mólrúmmáli þess.',
           },
         ]),
-        questionText: `Hvaða rúmmál taka ${formatDecimal(n)} mól af ${label} við ${STP_LABEL}?`,
+        questionText: `Hve margir lítrar eru ${formatDecimal(n)} mól af ${label} við ${STP_LABEL}?`,
         solutionSteps: `${formatDecimal(n)} mól × (${formatDecimal(STANDARD_MOLAR_VOLUME)} L / 1 mól) = ${fmt(ans)} L\nEiningin mól styttist út. Stuðullinn 22,4 L/mól gildir aðeins um gas.`,
       };
     }
@@ -353,7 +353,7 @@ export function generateProblem(c: Compound, type: ConvType): Problem {
         {
           value: volume / M,
           reason:
-            'Þú virðist hafa notað mólmassann. Hér er gefið rúmmál gass, og það tengist mólum með mólrúmmáli þess.',
+            'Þú virðist hafa notað mólmassann. Hér er gefið rúmmál gass og það tengist mólum með mólrúmmáli þess.',
         },
       ]),
       questionText: `Hversu mörg mól eru í ${formatDecimal(volume)} L af ${label} við ${STP_LABEL}?`,
@@ -506,7 +506,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
             <div className="space-y-2">
               <h2 className="text-xl font-bold text-warm-800">Hvað er mól?</h2>
               <p className="text-warm-700">
-                Eitt mól er 6,022 × 10²³ eindir, jafn margar og atómin í 12 g af kolefni-12. Talan
+                Eitt mól er 6,022 × 10²³ eindir, jafnmargar og atómin í 12 g af kolefni-12. Talan
                 heitir <strong>tala Avogadros</strong>.
               </p>
               <p className="text-warm-700">
@@ -517,7 +517,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
 
             {/* Three key relationships */}
             <div className="space-y-3">
-              <h3 className="text-lg font-bold text-warm-800">Þrjú lykilsambönd</h3>
+              <h3 className="text-lg font-bold text-warm-800">Þrjár jöfnur</h3>
               <InfoBox>
                 <ul className="space-y-2 text-center font-mono text-warm-800">
                   <li>massi (g) ÷ mólmassi (g/mól) = fjöldi móla</li>
@@ -527,8 +527,8 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
               </InfoBox>
               <InfoBox kind="watch">
                 <p>
-                  Síðasta sambandið gildir aðeins um gas, og aðeins við STP. Það eru staðalaðstæður:
-                  0 °C og 1 atm þrýstingur. Eitt mól af hvaða gasi sem er tekur þá sama rúmmál, því
+                  Síðasta jafnan gildir aðeins um gas og aðeins við STP. Það eru staðalaðstæður: 0
+                  °C og 1 atm þrýstingur. Eitt mól af hvaða gasi sem er tekur þá sama rúmmál, því
                   sameindirnar eru svo langt hver frá annarri að stærð þeirra skiptir ekki máli.
                   Eitt mól af salti eða vatni gerir það ekki.
                 </p>

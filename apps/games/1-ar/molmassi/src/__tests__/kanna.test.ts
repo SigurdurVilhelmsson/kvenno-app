@@ -77,7 +77,7 @@ describe('the four predictions', () => {
     expect(step('raer').explanation).toContain(`${nuts} rær`);
     expect(step('raer').explanation).toContain(`${SHOP.order} rær vega ${SHOP.order * oneNut} g`);
     // The heaps stand as one screw stands to one nut.
-    expect(step('raer').explanation).toContain('hlutfallið á milli þeirra er 2,5');
+    expect(step('raer').explanation).toContain('hlutfallið á milli massanna er 2,5');
     expect(oneScrew / oneNut).toBe(2.5);
   });
 
@@ -225,14 +225,14 @@ describe('Mólvogin', () => {
 
     const first = on(carbon, 12.01, 1, 0);
     expect(first).toContain(
-      '1,000 mól af kolefni vegur 12,01 g, og eitt atóm af kolefni vegur 12,011 amu.'
+      '1,000 mól af kolefni vegur 12,01 g og eitt atóm af kolefni vegur 12,011 amu.'
     );
     expect(first).toContain('Vigtaðu nú 1,000 mól af öðru efni.');
     expect(first).not.toContain('jafn mörg grömm');
 
     const second = on(water, 18.02, MOLES_TO_WEIGH, 0);
     expect(second).toContain(
-      '1,000 mól af vatni vegur 18,02 g, og ein sameind af vatni vegur 18,015 amu.'
+      '1,000 mól af vatni vegur 18,02 g og ein sameind af vatni vegur 18,015 amu.'
     );
     expect(second).toContain('eitt mól vegur jafn mörg grömm og ein eind vegur í amu');
 

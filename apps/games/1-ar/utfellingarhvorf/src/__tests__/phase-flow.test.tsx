@@ -62,7 +62,9 @@ describe('the way on goes to the next phase', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
 
     expect(bar()).toBe('2. Auðleyst eða torleyst?');
-    expect(ui.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })).toBeTruthy();
+    expect(
+      ui.getByRole('radiogroup', { name: 'Er efnið auðleyst eða torleyst í vatni?' })
+    ).toBeTruthy();
 
     fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
     expect(ui.getAllByText('✓ Lokið')).toHaveLength(2);

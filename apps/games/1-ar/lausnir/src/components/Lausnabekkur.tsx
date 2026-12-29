@@ -485,7 +485,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
             : stage === 'hals'
               ? `${sheet.stockMl} mL mæliflaska, fyllt upp í hálsinn með ${salt.colour} lausn, rétt undir strikinu.`
               : stage === 'half'
-                ? `${sheet.stockMl} mL mæliflaska, um það bil hálf af ${salt.colour} lausn.`
+                ? `${sheet.stockMl} mL mæliflaska, um það bil hálffull af ${salt.colour} lausn.`
                 : `Tóm ${sheet.stockMl} mL mæliflaska.`;
         return (
           <Tools>

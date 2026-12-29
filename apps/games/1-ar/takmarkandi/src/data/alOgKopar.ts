@@ -686,8 +686,8 @@ export function predictionFor(chain: Chain): Prediction {
     ],
     outcome: saltLeft ? 'blagraen-ekkert-al' : 'litlaus-al',
     explanation: saltLeft
-      ? `Álið klárast, svo í glasinu er aðeins koparinn sem myndaðist. Kopar(II)klóríð er í umframmagni. ${stillThere} Berðu þetta saman við glasið ykkar í næstu kennslustund.`
-      : 'Kopar(II)klóríðið klárast, og það gaf lausninni litinn. Lausnin verður því litlaus. Ál er í umframmagni, svo hluti þess er eftir í glasinu, þakinn kopar. Berðu þetta saman við glasið ykkar í næstu kennslustund.',
+      ? `Álið klárast, svo á botninum er aðeins koparinn sem myndaðist. Kopar(II)klóríð er í umframmagni. ${stillThere} Berðu þetta saman við glasið ykkar í næstu kennslustund.`
+      : 'Kopar(II)klóríðið klárast og það gaf lausninni litinn. Lausnin verður því litlaus. Ál er í umframmagni, svo hluti þess er eftir í glasinu, þakinn kopar. Berðu þetta saman við glasið ykkar í næstu kennslustund.',
   };
 }
 
@@ -799,7 +799,7 @@ function roundedEarly(value: number, chain: Chain): boolean {
 }
 
 export const ROUNDED_EARLY =
-  'Hér var námundað áður en dregið var frá, og þá skekkist svarið. Dragðu frá með tölunum eins og mæliblaðið sýnir þær, með þremur markverðum stöfum.';
+  'Hér var námundað áður en dregið var frá og þá skekkist svarið. Dragðu frá með tölunum eins og mæliblaðið sýnir þær, með þremur markverðum stöfum.';
 
 /** The typed answers of an item, by field key. */
 export type Typed = Record<string, string>;
@@ -1013,7 +1013,7 @@ export function judgeFormed(chain: Chain, item: BenchItem, typed: Typed): Verdic
     }
     if (near(value, (start[excess].value * COEFFICIENTS[product]) / COEFFICIENTS[excess])) {
       return say(
-        `Svona mikið af ${formula} myndaðist ef allt ${formulaOf(excess)} hvarfaðist, en það er í umframmagni. Reiknaðu út frá ${lim}.`
+        `Svona mikið af ${formula} myndaðist ef allt ${formulaOf(excess)} næði að hvarfast, en það er í umframmagni. Reiknaðu út frá ${lim}.`
       );
     }
     if (coarse(typed[product], value, changeRaw[product], change[product])) {

@@ -61,7 +61,7 @@ const fmt = (n: number, dp: number) => formatDecimal(n, dp);
  */
 export function subscriptHint(derived: Derivation): string {
   if (derived.multiplier === 1) {
-    return 'Hlutföllin hér eru þegar heilar tölur, eða mjög nálægt þeim. Lágstafirnir eru hlutföllin sjálf, námunduð að næstu heilu tölu.';
+    return 'Hlutföllin hér eru þegar heilar tölur eða mjög nálægt þeim. Lágstafirnir eru hlutföllin sjálf, námunduð að næstu heilu tölu.';
   }
   const off = derived.rows.find((r) => Math.abs(r.ratio - Math.round(r.ratio)) > 0.1);
   const example = off
@@ -172,7 +172,7 @@ function empiricalTable(problem: EmpiricalProblem): TableItem {
         key: 'subscript',
         label: 'Lágstafur',
         prompt:
-          'Eru allar tölurnar heilar, eða mjög nálægt því? Ef ekki, margfaldaðu þær allar með sömu tölu. Heilu tölurnar eru lágstafirnir í formúlunni.',
+          'Eru allar tölurnar heilar eða mjög nálægt því? Ef ekki, margfaldaðu þær allar með sömu tölu. Heilu tölurnar eru lágstafirnir í formúlunni.',
         given: (el) => fmt(row(el).ratio, 2),
         givenLabel: 'Hlutfall',
         expected: (el) => row(el).subscript,

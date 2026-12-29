@@ -29,9 +29,9 @@ function MolarityPage({ onStart, onBack }: { onStart: () => void; onBack: () => 
           Mólstyrkur er líka hlutfall
         </h2>
         <p className="mt-2 text-warm-700">
-          Í þessum dæmum er efnið í lausn. Þá mælir þú rúmmál lausnarinnar, og mólstyrkurinn segir
+          Í þessum dæmum er efnið í lausn. Þá mælir þú rúmmál lausnarinnar og mólstyrkurinn segir
           hve mörg mól af efninu eru í hverjum lítra. Hann er hlutfall eins og mólmassi og
-          eðlismassi, og honum má snúa við á sama hátt.
+          eðlismassi. Honum má snúa við á sama hátt.
         </p>
         <p className="mt-2 text-warm-700">
           Mólstyrkur er gefinn á <strong>lítra</strong>. Rúmmál sem er mælt í millilítrum þarf því

@@ -61,7 +61,7 @@ export const PREDICTION = {
   beaker: 'nacl' as NaermyndSolute,
   explanation: `Í lausninni eru ${mmol(
     ionsMmol(NACL.ionPairs)
-  )} af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli rafskautanna, og þess vegna logar peran. Óhlaðin atóm myndast ekki.`,
+  )} af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli rafskautanna og þess vegna logar peran. Óhlaðin atóm myndast ekki.`,
 };
 
 export const STEPS: Step[] = [
@@ -72,8 +72,8 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í bikarnum eru {solution}. M er mól í lítra, svo í honum eru {mmol(AMOUNT_MMOL)} af NaCl.
-          Í vatninu klofnar hver einasta eining í Na⁺ og Cl⁻. Því eru{' '}
+          Í bikarglasinu eru {solution}. M er mól í lítra, svo í því eru {mmol(AMOUNT_MMOL)} af
+          NaCl. Í vatninu klofnar hver einasta eining í Na⁺ og Cl⁻. Því eru{' '}
           {mmol(ionsMmol(NACL.ionPairs))} af jónum í lausninni og engin heil NaCl-eining.
         </p>
         <p>
@@ -133,13 +133,13 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Jafnmikið af hverju efni er leyst upp, {mmol(AMOUNT_MMOL)} í hverjum bikar. Það sem skilur
-          á milli er hve mikið af jónum verður til: {mmol(ionsMmol(NACL.ionPairs))} úr
+          Jafnmikið af hverju efni er leyst upp, {mmol(AMOUNT_MMOL)} í hverju bikarglasi. Það sem
+          skilur á milli er hve mikið af jónum verður til: {mmol(ionsMmol(NACL.ionPairs))} úr
           natríumklóríði, {mmol(ACETIC_IONS_MMOL)} úr ediksýru og {mmol(0)} úr glúkósa.
         </p>
         <p>
           Birta perunnar fylgir jónunum, ekki því hve vel efnið leysist. Í saltsýru af sama styrk
-          logar peran líka skært, því hún klofnar algjörlega.
+          logar peran líka skært, því sýran klofnar algjörlega.
         </p>
       </>
     ),

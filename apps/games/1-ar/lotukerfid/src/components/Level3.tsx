@@ -223,13 +223,13 @@ function hintFor(question: Question): string {
     return 'Fjöldi róteinda er sætistalan. Finndu frumefnið í lotukerfinu og lestu töluna efst í reitnum.';
   }
   if (question.type === 'electrons') {
-    return 'Hlutlaust atóm hefur jafnmargar rafeindir og róteindir, og fjöldi róteinda er sætistalan.';
+    return 'Hlutlaust atóm hefur jafnmargar rafeindir og róteindir og fjöldi róteinda er sætistalan.';
   }
   if (question.type === 'neutrons') {
     return 'Nifteindir = massatala − sætistala. Massatalan er talan í heiti samsætunnar, til dæmis 13 í kolefni-13, en ekki meðalatómmassinn neðst í reitnum.';
   }
   if (question.type === 'ion-electrons') {
-    return 'Byrjaðu á sætistölunni: svo margar rafeindir hefur hlutlausa atómið. Jákvæð jón hefur misst rafeindir en neikvæð jón fengið þær, og hleðslan segir hve margar.';
+    return 'Byrjaðu á sætistölunni: svo margar rafeindir hefur hlutlausa atómið. Jákvæð jón hefur misst rafeindir en neikvæð jón fengið þær og hleðslan segir hve margar.';
   }
   if (question.type === 'average-mass') {
     return 'Margfaldaðu massa hverrar samsætu með gnægð hennar sem hlutfalli (80,1 % = 0,801) og leggðu saman.';
@@ -247,7 +247,7 @@ export function firstTryText(question: Question, given: number): string {
   if (question.requiresTableClick) {
     const cell = ELEMENTS.find((e) => e.atomicNumber === given);
     const chose = cell
-      ? `Þú valdir ${nameInSentence(cell)} (${cell.symbol}), sem hefur sætistöluna ${cell.atomicNumber}. `
+      ? `Þú valdir ${cell.symbol} (${nameInSentence(cell)}), sem hefur sætistöluna ${cell.atomicNumber}. `
       : '';
     return chose + (slip ?? 'Sætistalan, fjöldi róteinda, ræður hvaða frumefni þetta er.');
   }
@@ -420,7 +420,7 @@ export function Level3({ onBack, onComplete }: Level3Props) {
           <p>
             Atóm sem missir rafeindir verður jákvætt hlaðið og kallast <strong>katjón</strong>. Atóm
             sem fær rafeindir verður neikvætt hlaðið og kallast <strong>anjón</strong>. Róteindirnar
-            breytast ekki, og því ekki frumefnið heldur.
+            breytast ekki og því ekki frumefnið heldur.
           </p>
           <ul className="mt-2 space-y-1">
             <li>

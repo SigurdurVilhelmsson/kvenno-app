@@ -21,7 +21,7 @@ export interface Slip {
 
 /** Said only to a student who picked the reactant there is less of. */
 export const FEWER_IS_NOT_LIMITING =
-  'Það klárast ekki alltaf fyrst sem minna er af. Stuðlarnir skipta líka máli.';
+  'Efnið sem minna er af klárast ekki alltaf fyrst. Stuðlarnir skipta líka máli.';
 
 /** The mistake behind a wrong pick in part 1, where the pick shows one. */
 export function pickSlip(
@@ -135,12 +135,12 @@ export function limitingPickSlip(problem: YieldProblem, picked: string | null): 
   const pickedMoles = pickedFirst ? result.molesR1 : result.molesR2;
   const otherMoles = pickedFirst ? result.molesR2 : result.molesR1;
   if (pickedGrams < otherGrams) {
-    return 'Þú valdir hvarfefnið sem minna er af í grömmum, en léttara hvarfefni getur vel klárast síðast. Berðu saman mólfjölda deilt með stuðli.';
+    return 'Þú valdir hvarfefnið sem minna er af í grömmum, en það klárast ekki alltaf fyrst. Berðu saman mólfjölda deilt með stuðli.';
   }
   if (pickedMoles < otherMoles) {
     return 'Mólfjöldinn einn og sér segir ekki hvað klárast fyrst. Deildu mólfjölda hvors hvarfefnis með stuðli þess í jöfnunni.';
   }
-  return 'Berðu saman mólfjölda deilt með stuðli, ekki grömmin. Þyngra hvarfefni getur vel klárast síðast.';
+  return 'Berðu saman mólfjölda deilt með stuðli, ekki grömmin. Hvarfefnið sem meira er af í grömmum klárast ekki alltaf fyrst.';
 }
 
 export const THEORETICAL_METHOD =

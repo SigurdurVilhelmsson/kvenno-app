@@ -23,7 +23,7 @@ describe('Nafnakerfið is in Icelandic only', () => {
     render(<App />);
     expect(screen.getByText('Lærðu að nefna efnasambönd')).toBeTruthy();
     expect(screen.getByText('1. Grunnreglur')).toBeTruthy();
-    expect(screen.getByText('Byggðu efnanöfn úr pörtum')).toBeTruthy();
+    expect(screen.getByText('Byggðu efnanöfn úr pörtum.')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();
   });

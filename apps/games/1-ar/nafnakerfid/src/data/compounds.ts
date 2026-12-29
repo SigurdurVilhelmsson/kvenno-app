@@ -304,7 +304,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Ca', 'O', 'H'],
-    why: 'OH⁻ er hýdroxíð, og tvær þarf á móti hverri Ca²⁺.',
+    why: 'OH⁻ er hýdroxíð og tvær þarf á móti hverri Ca²⁺.',
   },
   {
     formula: 'KNO₃',
@@ -387,7 +387,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'medium',
     elements: ['Mg', 'N', 'O'],
-    why: 'NO₃⁻ er nítrat, og tvær þarf á móti hverri Mg²⁺.',
+    why: 'NO₃⁻ er nítrat og tvær þarf á móti hverri Mg²⁺.',
   },
   {
     formula: 'P₄O₁₀',
@@ -491,7 +491,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'hard',
     elements: ['Al', 'S', 'O'],
-    why: 'SO₄²⁻ er súlfat, og þrjár þarf á móti tveimur Al³⁺.',
+    why: 'SO₄²⁻ er súlfat og þrjár þarf á móti tveimur Al³⁺.',
   },
   {
     formula: 'Ca₃(PO₄)₂',
@@ -500,7 +500,7 @@ export const COMPOUNDS: Compound[] = [
     category: 'jónaefni',
     difficulty: 'hard',
     elements: ['Ca', 'P', 'O'],
-    why: 'PO₄³⁻ er fosfat, og tvær þarf á móti þremur Ca²⁺.',
+    why: 'PO₄³⁻ er fosfat og tvær þarf á móti þremur Ca²⁺.',
   },
   {
     formula: 'N₂O₅',
@@ -696,7 +696,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'hard',
     elements: ['Cu', 'S', 'O', 'H'],
     observable: 'Bláir kristallar',
-    why: 'Cu²⁺ og súlfat, og fimm vatnssameindir: penta + hýdrat.',
+    why: 'Cu²⁺ og súlfat ásamt fimm vatnssameindum: penta + hýdrat.',
   },
   {
     formula: 'MgSO₄·7H₂O',
@@ -726,7 +726,7 @@ export const COMPOUNDS: Compound[] = [
     difficulty: 'hard',
     elements: ['Co', 'Cl', 'O', 'H'],
     observable: 'Rauðbleikir kristallar',
-    why: 'Co²⁺ og klóríð, og sex vatnssameindir: hexa + hýdrat.',
+    why: 'Co²⁺ og klóríð ásamt sex vatnssameindum: hexa + hýdrat.',
   },
 ];
 

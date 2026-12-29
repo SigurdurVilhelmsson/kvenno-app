@@ -10,7 +10,7 @@ export type RuleId = 'ionic-simple' | 'ionic-variable' | 'ionic-polyatomic' | 'm
 /** The mistake each rule is most often answered with, shown once the answer is out. */
 export const MISCONCEPTIONS: Record<RuleId, string> = {
   'ionic-simple':
-    'Jónaefnum og sameindaefnum er oft ruglað saman. Jónaefni er úr málmi og málmleysingja, og í nafni þess eru ekki grísk forskeyti.',
+    'Jónaefnum og sameindaefnum er oft ruglað saman. Jónaefni er úr málmi og málmleysingja og í nafni þess eru ekki grísk forskeyti.',
   'ionic-variable':
     'Rómverska talan sýnir hleðslu málmsins, ekki fjölda atóma. (II) þýðir að hleðslan er +2, ekki að atómin séu tvö.',
   'ionic-polyatomic':
@@ -69,7 +69,7 @@ export const namingRules: NamingRule[] = [
     title: 'Málmar með breytilega hleðslu',
     description: 'Járn, kopar, tin, blý og fleiri',
     rules: [
-      'Þessir málmar geta haft fleiri en eina hleðslu, og rómversk tala segir hver hún er',
+      'Þessir málmar geta haft fleiri en eina hleðslu og rómversk tala segir hver hún er',
       'Talan kemur í sviga beint á eftir nafni málmsins: Fe²⁺ er járn(II), Fe³⁺ er járn(III) og Cu⁺ er kopar(I)',
       'Hleðslan finnst með hjálp neikvæðu jónanna, því hleðslur allra jónanna leggjast saman í núll',
     ],
@@ -103,7 +103,7 @@ export const namingRules: NamingRule[] = [
     description: 'Jónir úr fleiri en einu atómi',
     rules: [
       'Í fjölatóma jón eru nokkur atóm sem hafa eina hleðslu saman',
-      'Jónin hefur fast nafn sem þarf að læra, og það breytist ekki í nafni efnisins',
+      'Jónin hefur fast nafn sem þarf að læra og það breytist ekki í nafni efnisins',
       'Algengastar eru súlfat (SO₄²⁻), nítrat (NO₃⁻), karbónat (CO₃²⁻) og hýdroxíð (OH⁻)',
     ],
     examples: [
@@ -290,8 +290,7 @@ export const quizQuestions: QuizQuestion[] = [
     reasons: {
       'Það eru tvö klóratóm':
         'Fjöldi atóma kemur ekki fram í nafni jónaefnis: CaCl₂ heitir kalsíumklóríð þótt klóratómin séu tvö.',
-      'Járn er í flokki 2':
-        'Járn er hliðarmálmur í flokki 8, og flokksnúmer er ekki í nöfnum efna.',
+      'Járn er í flokki 2': 'Járn er hliðarmálmur í flokki 8 og flokksnúmer er ekki í nöfnum efna.',
       'Klór hefur hleðsluna −2':
         'Klóríðjónin hefur alltaf hleðsluna −1. Talan í sviganum á við járnið.',
     },
@@ -349,8 +348,8 @@ export const quizQuestions: QuizQuestion[] = [
     options: ['Díniturpentaoxíð', 'Niturpentaoxíð', 'Dínituroxíð', 'Niturdíoxíð'],
     correctIndex: 0,
     reasons: {
-      Niturpentaoxíð: 'Nituratómin eru tvö, og það þarf að koma fram í nafninu.',
-      Dínituroxíð: 'Súrefnisatómin eru fimm, og það þarf að koma fram í nafninu.',
+      Niturpentaoxíð: 'Nituratómin eru tvö og það þarf að koma fram í nafninu.',
+      Dínituroxíð: 'Súrefnisatómin eru fimm og það þarf að koma fram í nafninu.',
       Niturdíoxíð:
         'Þetta nafn segir eitt nituratóm og tvö súrefnisatóm. Teldu atómin í formúlunni.',
     },
@@ -381,9 +380,9 @@ export const quizQuestions: QuizQuestion[] = [
   },
   {
     id: 9,
-    question: 'Hvernig þekkir þú hvort efnasamband er jónaefni eða sameindaefni?',
+    question: 'Hvernig sérðu hvort efnasamband er jónaefni eða sameindaefni?',
     options: [
-      'Jónaefni: málmur og málmleysingi. Sameindaefni: eingöngu málmleysingjar.',
+      'Jónaefni: málmur og málmleysingi. Sameindaefni: eingöngu málmleysingjar',
       'Jónaefni eru alltaf föst, sameindaefni alltaf gas',
       'Jónaefni hafa fleiri atóm',
       'Það er engin leið að sjá það',
@@ -412,7 +411,7 @@ export const quizQuestions: QuizQuestion[] = [
       'Kalsíum(II)hýdroxíð':
         'Rómversk tala er aðeins höfð með málmum sem geta haft fleiri en eina hleðslu. Kalsíum hefur alltaf sömu hleðslu.',
       Díkalsíumhýdroxíð:
-        'Grísk forskeyti eru ekki notuð í jónaefnum, og kalsíumjónin er aðeins ein.',
+        'Grísk forskeyti eru ekki notuð í jónaefnum og kalsíumjónin er aðeins ein.',
     },
     solution:
       'OH⁻ heitir hýdroxíð. Í nafni jónaefnis eru ekki grísk forskeyti, þótt jónirnar séu tvær: kalsíumhýdroxíð.',

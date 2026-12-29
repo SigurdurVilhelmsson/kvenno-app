@@ -324,7 +324,7 @@ export function buildProblem(d: Desc): Problem {
       {
         value: n,
         reason:
-          'Þú virðist hafa reiknað mól af efninu sjálfu. Spurt er um mól af atómum eins frumefnis, og formúlan gefur hlutfallið.',
+          'Þú virðist hafa reiknað mól af efninu sjálfu. Spurt er um mól af atómum eins frumefnis og formúlan gefur hlutfallið.',
       },
       {
         value: n / d.atomCount,

@@ -312,7 +312,7 @@ function NaermyndScenes({
   );
   const table = (
     <table className="w-full text-sm">
-      <caption className="sr-only">Efnamagn í bikurunum</caption>
+      <caption className="sr-only">Efnamagn í bikarglösunum</caption>
       <thead>
         <tr className="border-b border-warm-200 text-left text-warm-600">
           <th scope="col" className="py-1 pr-2 font-normal">

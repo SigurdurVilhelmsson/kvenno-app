@@ -272,7 +272,7 @@ function generateMolarityFromMassProblem(difficulty: Difficulty, chemical: Chemi
     difficulty: difficulty,
     hints: [
       'Fyrst mól = massi ÷ mólmassi, svo M = mól ÷ L.',
-      `mól = ${n(massInGrams)} g ÷ ${n(chemical.molarMass)} g/mól = ${carried} mól, og ${volumeInML} mL = ${L} L`,
+      `mól = ${n(massInGrams)} g ÷ ${n(chemical.molarMass)} g/mól = ${carried} mól og ${volumeInML} mL = ${L} L`,
       `M = ${carried} mól ÷ ${L} L = ${formatAnswer(molarity)} M`,
     ],
     steps: [
@@ -391,7 +391,7 @@ function generateMixingProblem(difficulty: Difficulty, chemical: Chemical): Prob
         ],
       },
       {
-        title: 'Skref 1: Mól í hvorri lausn, og alls',
+        title: 'Skref 1: Mól í hvorri lausn og alls',
         lines: [
           `Lausn 1: ${n(M1)} M × ${litres(V1)} L = ${n(moles1)} mól`,
           `Lausn 2: ${n(M2)} M × ${litres(V2)} L = ${n(moles2)} mól`,

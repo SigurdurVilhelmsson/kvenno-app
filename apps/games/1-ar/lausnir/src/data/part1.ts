@@ -23,7 +23,7 @@ export interface Challenge {
 }
 
 const EASY_VOLUME =
-  'Veldu fyrst rúmmál sem þægilegt er að reikna með, til dæmis 200 mL. Styrkur × rúmmál í lítrum gefur mólin, og ein eind er 0,01 mól.';
+  'Veldu fyrst rúmmál sem þægilegt er að reikna með, til dæmis 200 mL. Styrkur × rúmmál í lítrum gefur mólin og ein eind er 0,01 mól.';
 
 export const CHALLENGES: Challenge[] = [
   {
@@ -166,7 +166,7 @@ export function predictionFor(challenge: Challenge): Prediction {
   const more = { name: '10 fleiri eindir', molecules: molecules + 10, volumeML };
   if (challenge.type === 'dilution') {
     return {
-      question: 'Þú bætir við vatni, svo rúmmálið eykst. Hvað gerist við styrkinn?',
+      question: 'Þú bætir við vatni, svo rúmmálið eykst. Hvað verður um styrkinn?',
       outcome: 'decrease',
       explanation:
         'Vatnið bætir engum eindum við. Sömu eindir eru nú í tvöfalt meira rúmmáli, svo styrkurinn helmingast.',
@@ -175,17 +175,17 @@ export function predictionFor(challenge: Challenge): Prediction {
   }
   if (challenge.type === 'concentrationMatch') {
     return {
-      question: 'Þú bætir við eindum en rúmmálið er það sama. Hvað gerist við styrkinn?',
+      question: 'Þú bætir við eindum en rúmmálið er það sama. Hvað verður um styrkinn?',
       outcome: 'increase',
       explanation: 'Fleiri eindir eru nú í sama rúmmáli, svo styrkurinn er hærri.',
       rows: [before, more],
     };
   }
   return {
-    question: 'Þú bætir við eindum eða minnkar rúmmálið. Hvað gerist við styrkinn?',
+    question: 'Þú bætir við eindum eða minnkar rúmmálið. Hvað verður um styrkinn?',
     outcome: 'increase',
     explanation:
-      'Fleiri eindir í sama rúmmáli gefa hærri styrk, og jafnmargar eindir í minna rúmmáli líka.',
+      'Fleiri eindir í sama rúmmáli gefa hærri styrk og jafnmargar eindir í minna rúmmáli líka.',
     rows: [before, more, { name: 'Hálft rúmmál', molecules, volumeML: volumeML / 2 }],
   };
 }

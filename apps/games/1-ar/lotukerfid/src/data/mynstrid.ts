@@ -22,7 +22,7 @@ export const MYNSTRID_TITLE = 'Mynstrið';
 
 export const CARD = {
   description:
-    'Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki, og spáðu fyrir um frumefni sem vantar.',
+    'Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki og spáðu fyrir um frumefni sem vantar.',
 };
 
 export function element(symbol: string): Element {
@@ -236,7 +236,7 @@ export const PREDICTIONS: PatternPrediction[] = [
   },
   {
     id: 'argon',
-    setup: `Argon var óþekkt árið 1869. Það tengist engu vetnisatómi, og atómmassi þess er {${formatDecimal(argon.atomicMass, 1)}} en kalíums {${formatDecimal(potassium.atomicMass, 1)}}.`,
+    setup: `Argon var óþekkt árið 1869. Það tengist engu vetnisatómi og atómmassi þess er {${formatDecimal(argon.atomicMass, 1)}} en kalíums {${formatDecimal(potassium.atomicMass, 1)}}.`,
     question: 'Hvar í töflunni á argon heima?',
     options: [
       { id: 'after', label: 'Á eftir kalíum, því að argon er þyngra' },
@@ -260,7 +260,7 @@ export const PREDICTIONS: PatternPrediction[] = [
     ],
     outcome: 'one',
     explanation: [
-      `Kalíum er með {${potassium.atomicNumber} rafeindir} á fjórum hvolfum: {2, 8, 8 og 1}. Neðri talan er nú fjöldi rafeinda á ysta hvolfi, og hann er sá sami niður hvern dálk.`,
+      `Kalíum er með {${potassium.atomicNumber} rafeindir} á fjórum hvolfum: {2, 8, 8 og 1}. Neðri talan er nú fjöldi rafeinda á ysta hvolfi og hann er sá sami niður hvern dálk.`,
       'Þess vegna tengjast frumefni í sama dálki öðrum atómum á sama hátt. Dálkarnir heita flokkar og raðirnar lotur.',
     ],
   },

@@ -95,14 +95,14 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í bikarnum eru {d(LEAD_VOLUME_ML, 1)} mL af {d(LEAD_CONCENTRATION_M, 3)} M
+          Í bikarglasinu eru {d(LEAD_VOLUME_ML, 1)} mL af {d(LEAD_CONCENTRATION_M, 3)} M
           blý(II)nítratlausn: {mmol(LEAD_START)} af Pb²⁺ og {mmol(NITRATE_START)} af NO₃⁻, tvær
           nítratjónir á hverja blýjón. Lausnin er tær, því jónirnar eru lausar hver frá annarri í
           vatninu.
         </p>
         <p>
           Lausnin sem bætt verður út í er {d(IODIDE_CONCENTRATION_M, 3)} M kalíumjoðíðlausn, líka
-          tær. Í henni er saltið sundrað í K⁺ og I⁻ á sama hátt.
+          tær. Í henni hefur saltið klofnað í K⁺ og I⁻ á sama hátt.
         </p>
         <p className="text-sm text-warm-600">
           M þýðir mól í hverjum lítra af lausn og mmól er þúsundasti hluti úr móli. Í jöfnunum þýðir
@@ -145,7 +145,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           K⁺ og NO₃⁻ eru <strong>meðjónir</strong>: þær eru í lausninni fyrir og eftir en taka ekki
-          þátt í hvarfinu, svo þær eru dregnar daufar hér. Þær styttast út úr heildarjónajöfnunni,
+          þátt í hvarfinu, svo þær eru teiknaðar daufar hér. Þær styttast út úr heildarjónajöfnunni,
           þar sem þær eru yfirstrikaðar, og eftir stendur nettójónajafnan: ein Pb²⁺ og{' '}
           {IODIDE_PER_PRECIPITATE} I⁻ verða að einni einingu af {PRECIPITATE_FORMULA}.
         </p>
@@ -181,7 +181,7 @@ export const STEPS: Step[] = [
       <p>
         Dragðu sleðann og fylgstu með: hverjar tvær joðíðjónir sem bætast við taka eina blýjón með
         sér í botnfallið, en kalíumjónirnar verða eftir í lausninni. Þegar blýjónirnar eru búnar
-        fellur ekkert meira út, og joðíðjónirnar sem bætast við eftir það verða líka eftir í
+        fellur ekkert meira út og joðíðjónirnar sem bætast við eftir það verða líka eftir í
         lausninni.
       </p>
     ),

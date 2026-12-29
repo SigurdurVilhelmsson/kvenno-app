@@ -143,7 +143,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
           <SectionBar title={REACTION_KINDS_TITLE} onBack={onBack} />
           <div className="bg-white rounded-xl shadow-lg p-4 sm:p-6 mb-4 phone:p-3 phone:mb-3">
             <p className="text-sm text-warm-700">
-              Mörg efnahvörf falla í fáeina flokka, og sum í fleiri en einn. Sá sem þekkir flokkinn
+              Mörg efnahvörf falla í fáeina flokka og sum í fleiri en einn. Sá sem þekkir flokkinn
               getur oft sagt fyrir um hvað myndast.
             </p>
             <dl className="mt-3 space-y-3 phone:space-y-2">

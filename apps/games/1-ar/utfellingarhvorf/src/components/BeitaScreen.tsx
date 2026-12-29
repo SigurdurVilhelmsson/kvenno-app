@@ -123,7 +123,7 @@ export function equationSlip(reaction: Reaction, picks: Record<string, number>):
     return 'Þú valdir meðjón. Jón sem er eins fyrir og eftir hvarfið á ekki heima í nettójónajöfnunni.';
   }
   if (chosen.length < expected.size) {
-    return `Það vantar jón. Botnfallið ${precipitateOf(reaction)} er úr katjón og anjón, og báðar þurfa að vera í jöfnunni.`;
+    return `Það vantar jón. Botnfallið ${precipitateOf(reaction)} er úr katjón og anjón og báðar þurfa að vera í jöfnunni.`;
   }
   return `Jónirnar eru réttar en stuðlarnir ekki. Formúla botnfallsins, ${precipitateOf(reaction)}, segir hve margar jónir af hvorri gerð þarf.`;
 }

@@ -276,7 +276,7 @@ export function SightPicture({
   });
   const label = revealed
     ? `Mæliglas séð frá hlið og lína frá auga að neðsta hluta vatnsborðsins. Ofan frá hittir hún kvarðann við ${read('ofan')} ${tool.unit}, úr sömu hæð við ${read('sama')} ${tool.unit} og neðan frá við ${read('nedan')} ${tool.unit}.`
-    : 'Mæliglas séð frá hlið og auga fyrir ofan vatnsyfirborðið. Hvað lesið er af kvarðanum er það sem spurt er um.';
+    : 'Mæliglas séð frá hlið og auga fyrir ofan vatnsborðið. Spurt er hvað lesið er af kvarðanum.';
   return (
     <svg
       viewBox="20 -8 210 174"

@@ -4134,7 +4134,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Byrja'] },
-        { click: 'Skipta í hnappalista' },
+        { click: 'Skipta yfir í hnappalista' },
         { css: 'main button[aria-pressed]' },
         { fill: ['#da-l2-answer', '999'] },
         { clickRole: ['button', 'Athuga'] },
@@ -4147,7 +4147,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Byrja'] },
-        { click: 'Skipta í hnappalista' },
+        { click: 'Skipta yfir í hnappalista' },
         { css: 'main button[aria-pressed]' },
         { fill: ['#da-l2-answer', '999'] },
         { clickRole: ['button', 'Athuga'] },

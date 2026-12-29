@@ -78,7 +78,7 @@ export function generateMassPercentProblem(): Problem {
       {
         value: (solute / water) * 100,
         message:
-          'Þú deildir með massa vatnsins. Massaprósenta deilir með massa lausnarinnar, sem er efnið og vatnið saman.',
+          'Þú deildir með massa vatnsins. Í massaprósentu er deilt með massa lausnarinnar, sem er efnið og vatnið saman.',
       },
     ],
   };
@@ -124,7 +124,7 @@ export function generatePpmProblem(): Problem {
     unit,
     difficulty: 'hard',
     hints: [
-      `${unit} = massi efnis ÷ massi lausnar × ${power}, og báðir massar í sömu einingu`,
+      `${unit} = massi efnis ÷ massi lausnar × ${power} og báðir massar í sömu einingu`,
       `${n(traceMass)} ${unitMass} = ${grams} g`,
       `${unit} = ${grams} g ÷ ${n(sample)} g × ${power} = ${formatAnswer(answer)} ${unit}`,
     ],
@@ -153,14 +153,14 @@ export function generatePpmProblem(): Problem {
           {
             value: answer / 1000,
             message:
-              'Þetta er svarið í ppm. ppb margfaldar með 10⁹, svo talan er 1000 sinnum hærri en í ppm.',
+              'Þetta er svarið í ppm. Í ppb er margfaldað með 10⁹, svo talan er 1000 sinnum hærri en í ppm.',
           },
         ]
       : [
           {
             value: answer * 1000,
             message:
-              'Talan er 1000 sinnum of há. Massarnir verða að vera í sömu einingu (breyttu mg í g áður en þú deilir), og ppm margfaldar með 10⁶, ekki 10⁹.',
+              'Talan er 1000 sinnum of há. Massarnir verða að vera í sömu einingu (breyttu mg í g áður en þú deilir) og ppm margfaldar með 10⁶, ekki 10⁹.',
           },
         ],
   };
@@ -285,7 +285,7 @@ export function generateMoleFractionProblem(): Problem {
       {
         value: nSolute / nWater,
         message:
-          'Þú deildir með mólum vatnsins. Mólhlutfall deilir með heildarfjölda móla, efnisins og vatnsins saman.',
+          'Þú deildir með mólum vatnsins. Í mólhlutfalli er deilt með heildarfjölda móla, efnisins og vatnsins saman.',
       },
     ],
   };

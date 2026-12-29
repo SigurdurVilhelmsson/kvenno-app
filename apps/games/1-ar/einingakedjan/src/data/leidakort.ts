@@ -99,7 +99,7 @@ export function stepLine(journey: Journey, from: Station, to: Station): string {
   if (from.side === to.side) return `${no} Það er stöð á milli.`;
   return from.row >= MOLE_ROW && to.row >= MOLE_ROW
     ? `${no} Stuðlarnir bera saman mól og mól eða eindir og eindir.`
-    : `${no} Stuðlarnir í jöfnunni telja mól og eindir (atóm eða sameindir), hvorki grömm né millilítra.`;
+    : `${no} Stuðlarnir í jöfnunni telja mól og eindir (atóm, sameindir eða formúlueiningar), hvorki grömm né millilítra.`;
 }
 
 /**
@@ -270,7 +270,7 @@ export interface RoutePrediction {
 
 export const PETROL_PREDICTION: RoutePrediction = {
   id: 'bensin-spa',
-  setup: `Bíll brennir {1,00 L} af bensíni. Það bensín vegur {${kg(petrolGrams)}}.`,
+  setup: `Bíll brennir {1,00 L} af bensíni. Bensínið vegur {${kg(petrolGrams)}}.`,
   question: 'Hvað vegur koldíoxíðið sem myndast við brunann?',
   options: [
     { id: 'minna', label: `Minna en ${kg(petrolGrams)}` },

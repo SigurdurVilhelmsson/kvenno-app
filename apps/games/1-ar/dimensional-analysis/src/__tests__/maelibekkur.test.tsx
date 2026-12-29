@@ -120,7 +120,7 @@ describe('the two predictions', () => {
     // One eye above the water, and what it reads is open.
     const picture = document.querySelector('[data-sight]')!;
     expect(picture.getAttribute('data-sight')).toBe('open');
-    expect(picture.getAttribute('aria-label')).toMatch(/er það sem spurt er um\.$/);
+    expect(picture.getAttribute('aria-label')).toMatch(/Spurt er hvað lesið er af kvarðanum\.$/);
     expect(picture.querySelectorAll('[data-sees]')).toHaveLength(0);
     expect(picture.textContent).not.toMatch(/\d/);
   });

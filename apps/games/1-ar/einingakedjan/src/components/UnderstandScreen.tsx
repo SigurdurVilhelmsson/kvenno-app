@@ -30,9 +30,9 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           Hvert hlutfall er í raun tvö
         </h2>
         <p className="mt-2 text-warm-700">
-          Sérhverja staðreynd sem tengir tvær einingar má skrifa sem brot, og brotinu má snúa við án
-          þess að staðreyndin breytist. Bæði brotin eru jöfn einum, svo það breytir aldrei stærðinni
-          sem þú ert með að margfalda með þeim. Það eina sem breytist er{' '}
+          Sérhverja staðreynd sem tengir tvær einingar má skrifa sem brot og brotinu má snúa við án
+          þess að staðreyndin breytist. Bæði brotin eru jöfn einum, svo stærðin sem þú ert með
+          breytist ekki þótt þú margfaldir með þeim. Það eina sem breytist er{' '}
           <strong>hvaða eining styttist út</strong>.
         </p>
         <p className="mt-2 text-warm-700">
@@ -64,7 +64,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           Stuðlarnir í stilltri efnajöfnu eru líka hlutfall, á milli <strong>móla</strong> eða á
           milli einda (atóma, sameinda eða formúlueininga), en aldrei á milli gramma. Í jöfnunni{' '}
           <span className="whitespace-nowrap">2Mg + O₂ → 2MgO</span> standa 2 mól af Mg á móti 2
-          mólum af MgO. Það er eina hlutfallið hér sem færir þig frá einu efni yfir í annað, og þess
+          mólum af MgO. Það er eina hlutfallið hér sem færir þig frá einu efni yfir í annað og þess
           vegna þarftu að komast í mól áður en þú notar það.
         </p>
       </div>

@@ -72,13 +72,13 @@ describe('Part 3 hint', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Vísbending' }));
       stepTo(answer);
-      expect(hintText(), `reaction ${reaction.id}, lowest set`).toMatch(/ýttu á Athuga/);
+      expect(hintText(), `reaction ${reaction.id}, lowest set`).toMatch(/Ýttu á Athuga/);
 
       if (reachable) {
         doubledSeen++;
         stepTo(doubled);
         const hint = hintText();
-        expect(hint, `reaction ${reaction.id}, doubled`).not.toMatch(/ýttu á Athuga/);
+        expect(hint, `reaction ${reaction.id}, doubled`).not.toMatch(/Ýttu á Athuga/);
         expect(hint, `reaction ${reaction.id}, doubled`).toMatch(/lægstu heilu tölum/);
 
         fireEvent.click(screen.getByRole('button', { name: 'Athuga' }));

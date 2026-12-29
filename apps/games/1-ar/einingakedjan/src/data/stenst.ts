@@ -40,7 +40,7 @@ export const TEACH = {
     { name: 'Efnið:', text: 'Er svarið um efnið sem spurt var um?' },
     {
       name: 'Stærðin:',
-      text: 'Er talan nærri lagi, eða allt of stór eða lítil? Berðu hana saman við massa eins móls eða fjölda einda í móli.',
+      text: 'Er talan nærri lagi eða er hún allt of stór eða allt of lítil? Berðu hana saman við massa eins móls eða fjölda einda í móli.',
     },
   ],
   exampleHeading: 'Dæmi',
@@ -79,7 +79,7 @@ export const STENST_ITEMS: readonly StenstItem[] = [
     question: 'Hve mörg atóm eru í {0,0010 g} af {Fe}?',
     answer: `${two(ironAtoms)} atóm af Fe`,
     verdict: 'stenst',
-    why: `Talan er risastór en það er fjöldi atóma líka. Sýnið er lítið brot úr móli, og í heilu móli eru {${formatScientific(AVOGADRO, 4)}} atóm.`,
+    why: `Talan er risastór en það er fjöldi atóma líka. Sýnið er lítið brot úr móli og í heilu móli eru {${formatScientific(AVOGADRO, 4)}} atóm.`,
   },
   {
     id: 'massi-vatns',
@@ -116,7 +116,7 @@ export const STENST_ITEMS: readonly StenstItem[] = [
     question: 'Hve margar sameindir eru í {2,0 g} af {CO₂}?',
     answer: `${two(co2Moles / AVOGADRO)} sameindir af CO₂`,
     verdict: 'staerd',
-    why: `Þetta er miklu minna en ein sameind, og það gengur ekki. Deilt var með tölu Avogadros þar sem átti að margfalda. Rétt tala er {${two(co2Moles * AVOGADRO)}} sameindir.`,
+    why: `Þetta er miklu minna en ein sameind og það gengur ekki. Deilt var með tölu Avogadros þar sem átti að margfalda. Rétt tala er {${two(co2Moles * AVOGADRO)}} sameindir.`,
   },
   {
     id: 'saltsyra',

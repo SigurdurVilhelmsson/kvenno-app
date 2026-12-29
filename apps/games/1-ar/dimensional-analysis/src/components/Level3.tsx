@@ -102,7 +102,7 @@ function printedAnswer(problem: Level3Challenge): string {
       return problem.options
         .filter((o) => o.correct)
         .map((o) => withDecimalComma(o.text))
-        .join(', eða ');
+        .join(' eða ');
     case 'error_analysis':
       return `${printNumber(problem.correctAnswer)} ${problem.correctUnit}`;
     case 'efficiency':
@@ -135,12 +135,12 @@ const TYPE_LABELS: Partial<Record<Level3Challenge['type'], string>> = {
 };
 
 const TYPE_HINTS: Record<Level3Challenge['type'], string> = {
-  reverse: 'Byrjaðu með upphafsgildinu og spyrðu þig: Hvaða stuðlar myndu breyta því í lokagildið?',
+  reverse: 'Byrjaðu á upphafsgildinu og spyrðu þig: Hvaða stuðlar myndu breyta því í lokagildið?',
   error_analysis:
     'Athugaðu hvort stuðullinn sé snúinn rétt: einingin sem á að hverfa þarf að vera í nefnara.',
   efficiency: 'Leitaðu að beinum stuðlum í stað þess að fara í gegnum mörg millistig.',
   synthesis:
-    'Byrjaðu á að margfalda rúmmál með eðlismassa til að fá massa, síðan umbreyttu einingum.',
+    'Byrjaðu á að margfalda rúmmál með eðlismassa til að fá massa og breyttu síðan einingunum.',
   real_world: 'Umbreyttu öllum gildum í sömu einingar áður en þú reiknar fjölda skammta.',
   derivation:
     'Skrifaðu mjög stórar eða litlar tölur á staðalformi, eins og 3,00 × 10⁸: tölustafina í fyrri reitinn og veldisvísinn í þann seinni.',
@@ -154,7 +154,7 @@ export const EXPLANATION_NOTE =
   'Þú mátt sleppa þessu. Enginn metur textann, en á eftir sérðu lausnina til samanburðar.';
 /** The intro's last card: what a hint costs, and what the box is for. */
 export const INTRO_HELP =
-  'Þú getur alltaf beðið um vísbendingu án þess að það hafi áhrif á einkunn. Þú mátt líka skrifa stutta útskýringu við hvert dæmi til að æfa þig í að orða aðferðina. Enginn metur hana, og á eftir sérðu lausnina til samanburðar.';
+  'Þú getur alltaf beðið um vísbendingu án þess að það hafi áhrif á niðurstöðuna. Þú mátt líka skrifa stutta útskýringu við hvert dæmi til að æfa þig í að orða aðferðina. Enginn metur hana og á eftir sérðu lausnina til samanburðar.';
 
 // What a first wrong try is told. None of these gives the answer.
 /** A typed number that is the right digits at the wrong power of ten. */
@@ -169,7 +169,7 @@ const SHORTEST = 'Leiðin er sú stysta.';
 const RECOMPUTE = 'Reiknaðu lokagildið aftur.';
 const VALUE_RIGHT_PATH_LONG = 'Gildið er rétt, en önnur leið notar færri stuðla.';
 const COUNT_FACTORS = 'Teldu stuðlana í hverri leið.';
-const PATH_LONG_VALUE_WRONG = 'Önnur leið notar færri stuðla, og lokagildið er ekki rétt.';
+const PATH_LONG_VALUE_WRONG = 'Önnur leið notar færri stuðla og lokagildið er ekki rétt.';
 const COUNT_AND_RECOMPUTE = 'Teldu stuðlana og reiknaðu aftur.';
 
 /** Is `typed` the right digits a whole power of ten away from `expected`? */
@@ -306,7 +306,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
             <p className="text-warm-700">
               Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig keðja af
               umreikningsstuðlum virkar. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
-              vandamál — þar sem villur geta skipt máli.
+              verkefni þar sem villur geta skipt máli.
             </p>
           </div>
 
@@ -613,8 +613,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
             ))}
           </div>
           <p className="mt-3 text-xs text-warm-700">
-            <span className="font-bold">Mundu:</span> Einingin sem á að hverfa fer í nefnara,
-            einingin sem á að koma út fer í teljara. Margfaldaðu gildið með öllum stuðlum.
+            <span className="font-bold">Mundu:</span> Einingin sem á að hverfa fer í nefnara en
+            einingin sem á að verða eftir fer í teljara. Margfaldaðu gildið með öllum stuðlum.
           </p>
         </Solution>
       )}
@@ -831,7 +831,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                     htmlFor={wantsScientific ? undefined : answerId}
                     className="mb-2 block font-bold text-warm-800 phone:mb-1"
                   >
-                    {problem.type === 'error_analysis' ? 'Hvað er rétta svarið?' : 'Þitt svar:'}
+                    {problem.type === 'error_analysis' ? 'Hvert er rétta svarið?' : 'Þitt svar:'}
                   </label>
                   <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                     {wantsScientific ? (
@@ -898,7 +898,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                   value={explanation}
                   readOnly={answered}
                   onChange={(e) => setExplanation(e.target.value)}
-                  placeholder="T.d. 'Fyrst breytti ég X í Y með stuðlinum Z...'"
+                  placeholder="T.d. „Fyrst breytti ég X í Y með stuðlinum Z …“"
                   className="h-24 w-full resize-none rounded-xl border-2 border-warm-300 p-3 outline-hidden transition-all focus:border-kvenno-orange focus:ring-2 focus:ring-orange-200 phone:h-20"
                 />
                 {/* This said "… fyrir betri einkunn", and nothing reads the words.

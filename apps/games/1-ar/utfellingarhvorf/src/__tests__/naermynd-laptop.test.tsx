@@ -3,9 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WIDE_QUERY } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { NaermyndScreen } from '../components/NaermyndScreen';
 import { PREDICTION, STEPS } from '../data/naermynd-steps';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Nærmynd on a laptop (Siggi, 2026-12-24: a scene needed scrolling to be seen whole, and the
@@ -83,7 +83,7 @@ describe('Útfellingarhvörf Nærmynd on a laptop', () => {
 
   it('shows the amounts open, with each particle marked in its own row', () => {
     const { container, ui } = scenes();
-    expect(ui.queryByRole('button', { name: 'Efnamagn í bikarnum' })).toBeNull();
+    expect(ui.queryByRole('button', { name: 'Efnamagn í bikarglasinu' })).toBeNull();
     const marked = [...scene(container)!.querySelectorAll('table tr')]
       .filter((tr) => tr.querySelector('svg'))
       .map((tr) => tr.querySelector('th')!.textContent);

@@ -21,10 +21,10 @@ vi.mock('../data/problems', async (importOriginal) => {
   return { ...real, level2Problems: real.level2Problems.slice(0, 5) };
 });
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level2 } from '../components/Level2';
 import { level2Problems } from '../data/problems';
 import { applyFactorPath } from '../utils/grading';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -55,7 +55,7 @@ function play(rights: boolean[]) {
   const onBack = vi.fn();
   render(<Level2 onComplete={onComplete} onBack={onBack} />);
   fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
-  fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
   for (let i = 0; i < rights.length; i++) {
     answerCurrent(i, rights[i]);
     // Nothing is summed up before the result screen.

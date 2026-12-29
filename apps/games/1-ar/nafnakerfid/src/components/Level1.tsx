@@ -94,7 +94,7 @@ const RULE_COLORS: Record<string, { chip: string; border: string; text: string; 
 
 const METAL_OPTIONS: Choice[] = [
   { id: 'metal', label: 'Málmur', detail: '(gefur rafeindir)' },
-  { id: 'nonmetal', label: 'Málmleysingi', detail: '(tekur rafeindir)' },
+  { id: 'nonmetal', label: 'Málmleysingi', detail: '(tekur við rafeindum)' },
 ];
 
 /**

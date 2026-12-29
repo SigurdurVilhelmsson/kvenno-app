@@ -29,7 +29,7 @@ export const TYPE_SIGN: Record<ReactionType, string> = {
     'Sýra, t.d. HCl, gefur vetnisjón (H⁺) og basi, t.d. NaOH, tekur við henni. Oft myndast salt og vatn.',
   redox:
     'Rafeindir flytjast milli atóma. Það sést oft á því að frumefni, t.d. Zn eða Cl₂, stendur eitt og sér öðrum megin örvarinnar.',
-  bruni: 'Efni hvarfast við O₂ og gefur hita og loga. Efni úr C og H gefa CO₂ og H₂O.',
+  bruni: 'Efni hvarfast við O₂ og gefur frá sér varma og ljós. Efni úr C og H gefa CO₂ og H₂O.',
 };
 
 /** A combustion shows the sign of a redox reaction too, so the page says which of the two to pick. */
