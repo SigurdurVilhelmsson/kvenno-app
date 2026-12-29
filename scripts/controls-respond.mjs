@@ -290,18 +290,16 @@ async function pressAndRead(page, index) {
  * or stands on a screen that can commit it. The words must be at rest first, so that a late answer
  * to the option before is never read as this one's.
  */
-async function picks(page, index) {
-  const control = page.locator(CONTROLS).nth(index);
+async function picks(page, own) {
   const mark = () =>
-    control.evaluate(
+    own.evaluate(
       (el) => el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed') ?? el.value
     );
-  const own = await control.elementHandle();
   const words = await otherText(own);
   const before = await mark();
   await page.waitForTimeout(60);
   const atRest = (await otherText(own)) === words;
-  await press(control);
+  await press(own);
   await page.waitForTimeout(60);
   if ((await mark()) === before) return false;
   if (atRest && (await otherText(own)) !== words) return true;
@@ -390,12 +388,17 @@ for (const game of games) {
       }
       turns[at].resolve();
       count += fresh.length;
-      // Options first and all on one page, since picking one leaves the others where they are.
+      // Options first and all on one page, since picking one leaves the others where they are. They
+      // are taken hold of before the first press: a pick may wake or put out another button, and
+      // the number a control had in the list is then its neighbour's.
+      const options = new Map();
+      for (const { option, index } of fresh) {
+        if (option) options.set(index, await page.locator(CONTROLS).nth(index).elementHandle());
+      }
       const rest = [];
       for (const control of fresh) {
-        if (!control.option || !(await picks(page, control.index).catch(() => false))) {
-          rest.push(control);
-        }
+        const own = options.get(control.index);
+        if (!own || !(await picks(page, own).catch(() => false))) rest.push(control);
       }
       let touched = fresh.some((control) => control.option);
       for (const { index, name } of rest) {

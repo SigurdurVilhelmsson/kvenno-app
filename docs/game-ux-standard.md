@@ -64,10 +64,10 @@ student what was behind the card. Now:
 - **A part is named for what it teaches** (`Hve mikið myndast?`, `Frá formúlu til nafns`), never for
   its place, its difficulty or what the student does there. No card says `Stig`, `Skilja`, `Æfa`,
   `Beita`, `Hugtök` or `Erfitt`.
-- **Only the parts that build on each other carry a number**, `1.` to `4.`, counted from 1 down the
-  menu, and the colour follows the number. Kanna, Nærmynd, a practice, an experiment and Keppnishamur
-  carry none. A topic that nothing after it builds on is a practice, as Markverðir stafir and
-  Rafkleyfi are, so no menu starts at 0.
+- **Only the parts that build on each other carry a number**, counted from 1 down the menu, and the
+  colour follows the number: blue, green, purple, orange, and from the fifth part blue again. Kanna,
+  Nærmynd, a practice, an experiment and Keppnishamur carry none. A topic that nothing after it
+  builds on is a practice, as Markverðir stafir and Rafkleyfi are, so no menu starts at 0.
 - **The order is the order a student learns in.** Kanna first, then Nærmynd, each right before the
   part it prepares for: the student predicts before the game shows. Then the numbered parts, each
   followed by its own practices, then the class labs, then what is marked `Ítarefni`, and
@@ -707,6 +707,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/buffer-recipe-creator` | Aligned: menu, Nærmynd, three parts (the first a page to try on, the others in steps), two practices. |
 | `3-ar/ph-titration`          | Aligned: menu, Teiknaðu ferilinn, Nærmynd, three parts (the second a lab bench), Ediksýrutilraunin (class lab). |
 | `3-ar/leysnijafnvaegi`       | Aligned: menu, Hvenær myndast botnfall?, Hve mikið leysist?, Nærmynd, three parts. |
+| `3-ar/lotubundnir-eiginleikar` | Aligned from the start (2026-12-28): menu, Kanna (a search for the number that follows the size of atoms), 1. Virk kjarnhleðsla, 2. Regla Slaters, 3. Línurit frá Li til Ar (points placed, lines told apart), 4. Stærð atóma og jóna, 5. Jónunarorka og rafeindasækni, 6. Málmar, málmleysingjar og oxíð, Óþekkt frumefni (an element found on the periodic table), Ljós frá örvuðum rafeindum (uncounted). |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards

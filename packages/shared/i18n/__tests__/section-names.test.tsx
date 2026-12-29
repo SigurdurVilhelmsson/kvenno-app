@@ -110,7 +110,8 @@ describe('the words that went', () => {
   });
 });
 
-/** The colour a card's border has, which is what `MenuCard` draws a tone with. */
+/** The colour a card's border has, which is what `MenuCard` draws a tone with. A fifth part starts
+ * the four over. */
 const NUMBER_COLOURS = ['blue', 'green', 'purple', 'orange'];
 const cardsOf = (container: HTMLElement) =>
   [...container.querySelectorAll<HTMLElement>('button.game-card.border-4')].map((card) => ({
@@ -152,7 +153,9 @@ describe.each(RENAMED)('the menu of %s', (game) => {
     expect(numbered.map(({ title }) => title.match(/^\d+\. (?=\p{L})/u)?.[0])).toEqual(
       numbered.map((_, i) => `${i + 1}. `)
     );
-    expect(numbered.map(({ colour }) => colour)).toEqual(NUMBER_COLOURS.slice(0, numbered.length));
+    expect(numbered.map(({ colour }) => colour)).toEqual(
+      numbered.map((_, i) => NUMBER_COLOURS[i % NUMBER_COLOURS.length])
+    );
     // Every other card is one of the four kinds: amber, or dashed.
     for (const { title, colour, dashed } of cards) {
       if (/^\d/.test(title)) expect(dashed, title).toBe(false);

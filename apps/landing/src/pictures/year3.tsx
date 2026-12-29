@@ -295,3 +295,28 @@ export function Melting() {
     </g>
   );
 }
+
+/** Three rows of the periodic table as atoms to one scale: smaller to the right, larger down. */
+const ATOM_ROWS: { y: number; radii: readonly number[] }[] = [
+  { y: 28, radii: [133, 102, 75, 64] }, // Li, Be, C, F
+  { y: 71, radii: [155, 139, 116, 99] }, // Na, Mg, Si, Cl
+  { y: 124, radii: [196, 171, 121, 114] }, // K, Ca, Ge, Br
+];
+
+export function AtomSizes() {
+  return (
+    <g>
+      {ATOM_ROWS.flatMap(({ y, radii }) =>
+        radii.map((pm, column) => (
+          <Ball
+            key={`${y}-${column}`}
+            x={42 + column * 54}
+            y={y}
+            r={pm * 0.145}
+            color={column < 2 ? '#a78bfa' : '#2dd4bf'}
+          />
+        ))
+      )}
+    </g>
+  );
+}

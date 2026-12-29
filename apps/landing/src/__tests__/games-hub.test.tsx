@@ -74,9 +74,22 @@ describe('the other lists', () => {
     ]);
   });
 
+  it('lists the third year’s elective under its own heading, after the autumn course', () => {
+    const sections = [...hub('3-ar').querySelectorAll('section')];
+    expect(sections.map((s) => s.getAttribute('aria-labelledby'))).toEqual([
+      'afangi-EFNA3JL05',
+      'afangi-EFNA3RL05',
+    ]);
+    expect(cards(sections[0])).toHaveLength(8);
+    expect(cards(sections[1])[0]).toEqual({
+      title: '1. Lotubundnir eiginleikar',
+      href: '/efnafraedi/3-ar/games/lotubundnir-eiginleikar.html',
+    });
+  });
+
   it.each(['2-ar', '3-ar'] as const)('send every card of %s to that year’s own game', (year) => {
     const all = cards(hub(year));
-    expect(all).toHaveLength(8);
+    expect(all).toHaveLength(gamesOf(year).length);
     for (const card of all) {
       expect(card.href).toMatch(new RegExp(`^/efnafraedi/${year}/games/[a-z-]+\\.html$`));
     }

@@ -10298,6 +10298,58 @@ part is counted too. The heading `Fjórir áfangar` is gone.
       Leysnijafnvægi's `skýringin kemur í 1. hluta`; Varmafræði spámaður's
       `ΔH° og ΔS° eins og í 2. hluta`, `reiknað í hlutum 1 til 3` and `Þetta reiknar þú í hlutum 1 til 3.`
 
+### C87. Lotubundnir eiginleikar, the first new game for EFNA3RL05 (2026-12-28)
+
+A game of its own for weeks 2 and 3 of EFNA3RL05 (Siggi, 2026-12-28: "All, in course order"). Kanna,
+six numbered parts, the practice Óþekkt frumefni and Ljós frá örvuðum rafeindum. What each holds and
+where its numbers come from is in `apps/games/3-ar/lotubundnir-eiginleikar/README.md`. Claude drafted
+every word.
+
+**Choices to confirm**
+
+- [ ] **Two headings on the Year 3 page.** The course plans give codes and no names, so
+      `Gas, jafnvægi, sýrur og basar` (EFNA3JL05) and
+      `Lotubundnir eiginleikar, rafefnafræði og kjarnaefnafræði` (EFNA3RL05, `valáfangi á vorönn`) are
+      Claude's. What should they say?
+- [ ] **The elective's Námsleiðin** is Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun, and
+      grows with the course's next games. The two second-year games keep the line they had.
+- [ ] **How near is near enough:** 0,05 on a value from Slater's rule, 0,3 for a point on the graph.
+- [ ] **The third line on the graph** is a computed one (Clementi and Raimondi, 1963), called
+      `nákvæmari útreikningur, gerður í tölvu`. The students tell it from Slater's by its shape.
+- [ ] **Nobody marks the explanation in the student's own words.** The page says so, and a model answer
+      opens beside it.
+- [ ] **Natríum is the only metal whose flame colour is named,** so that the lab keeps the others.
+- [ ] **K has the same number as Na by Slater's rule,** as the class is taught it, though its outer
+      electron is one shell further out. The game asks why the number alone does not settle the size.
+
+**Found in the Icelandic book**
+
+- [ ] **The figure of electron affinities in kafli 6 (`m68735`) prints −20 for S,** where other sources
+      have about −200. The game leaves S out of that part. Is it a misprint to correct in the book?
+
+**Wording to read**
+
+- [ ] **Virk kjarnhleðsla:** `Hleðslan sem gildisrafeind finnur þá í raun heitir virk kjarnhleðsla` and
+      `Innri rafeindir skerma kjarnann`. The words `skerma` and `skermun` stand for screening
+      throughout, and `skermunin S` for Slater's sum.
+- [ ] **Slater's rule:** `Á sama hvolfi`, `Á næsta hvolfi fyrir innan`, `Enn innar`, and
+      `Rafeindin skermar ekki sjálfa sig.`
+- [ ] **The four methods' names on the graph:** `einfalda aðferðin`, `regla Slaters`,
+      `nákvæmari útreikningur`, `1s-rafeindir`.
+- [ ] **The model answers** (`EXPLAIN` in `src/data/linurit.ts`), such as
+      `Ysta rafeindin í Na er á nýju hvolfi. Allar tíu rafeindirnar á fyrsta og öðru hvolfi eru nú á milli hennar og kjarnans og skerma hana.`
+      Are they what you would accept on a test?
+- [ ] **Metals and oxides:** `Málmeiginleikar aukast því niður eftir flokki og minnka til hægri í lotu.` and
+      `Oxíð sem leysist ekki í vatni sýnir samt hvort það er basískt eða súrt: það hvarfast við sýru eða basa.`
+- [ ] **Light:** `Orkan sem rafeindin missir fer út sem ein ljóseind.` and
+      `Hvert frumefni hefur sín orkustig og því sína liti, og þess vegna má þekkja málm á litnum sem hann gefur loga.`
+- [ ] **What a wrong answer is told** (the `why` and `slip` lines in `src/data/`).
+
+**Hand checks**
+
+- [ ] On a phone: setting the points on the graph with a finger, and the slider in the light section.
+- [ ] With a screen reader: each point on the graph is a slider that reads the element and its value.
+
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of

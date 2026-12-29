@@ -55,6 +55,7 @@ const games = [
   ['3-ar', 'thermodynamics-predictor', 'thermodynamics-predictor'],
   ['3-ar', 'buffer-recipe-creator', 'buffer-recipe-creator'],
   ['3-ar', 'leysnijafnvaegi', 'leysnijafnvaegi'],
+  ['3-ar', 'lotubundnir-eiginleikar', 'lotubundnir-eiginleikar'],
 ];
 
 const args = process.argv.slice(2);
