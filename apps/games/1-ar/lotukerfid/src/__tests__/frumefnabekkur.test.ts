@@ -95,9 +95,8 @@ describe('the nine glasses', () => {
   it('are described without the element’s name, in the glass and in the hint', () => {
     for (const sample of SAMPLES) {
       const name = nameInSentence(sample.element);
-      // Glass 7 is closed and says why: its warning is the one line that names what is inside.
-      const shown = sample.element.symbol === 'I' ? [sample.look] : [sample.look, sample.heft];
-      for (const text of [...shown, sample.hint]) {
+      // Glass 7 is closed and says so without naming what is inside (Siggi, 2026-12-29).
+      for (const text of [sample.look, sample.heft, sample.hint]) {
         expect(hasWord(text, name), `${sample.glass}: ${text}`).toBe(false);
         expect(hasWord(text, sample.element.symbol), `${sample.glass}: ${text}`).toBe(false);
       }

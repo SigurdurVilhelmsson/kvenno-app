@@ -22,7 +22,8 @@ function startsWithGreek(folded: string): boolean {
 
 const ROMAN_NOT_HERE =
   'Rómversk tala á aðeins við um málma sem geta haft fleiri en eina hleðslu. Þessi málmur hefur alltaf sömu hleðslu.';
-const GREEK_NOT_HERE = 'Grísk forskeyti eru ekki notuð í jónaefnum, hvað sem jónirnar eru margar.';
+const GREEK_NOT_HERE =
+  'Grísk forskeyti eru ekki notuð í jónaefnum, hversu margar sem jónirnar eru.';
 const ONE_LETTER = 'Næstum því: einn stafur passar ekki. Farðu yfir stafsetninguna.';
 
 export function nameSlip(challenge: NamingChallenge, answer: string): string {
@@ -60,7 +61,7 @@ export function nameSlip(challenge: NamingChallenge, answer: string): string {
     if (!roman)
       return 'Það vantar hleðslu málmsins: rómverska tölu í sviga strax á eftir nafni hans.';
     if (roman !== challenge.oxidationState)
-      return 'Rómverska talan passar ekki við hleðslu málmsins. Leggðu saman hleðslur anjónanna: heildin á að vera núll.';
+      return 'Rómverska talan passar ekki við hleðslu málmsins. Leggðu saman hleðslur neikvæðu jónanna: hleðslur málmjónanna eiga að jafna þær út.';
   } else if (roman) {
     return ROMAN_NOT_HERE;
   }

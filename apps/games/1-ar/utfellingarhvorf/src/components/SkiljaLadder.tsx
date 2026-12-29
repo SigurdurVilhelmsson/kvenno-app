@@ -63,7 +63,7 @@ const STEPS = [
   {
     title: '2. Heildarjónajafna',
     blurb:
-      'Uppleyst jónaefni er ekki heilt í vatninu: það er sundrað í lausar jónir. Skrifum þær allar. Botnfallið er fast efni og sundrast ekki, svo það stendur óbreytt.',
+      'Uppleyst jónaefni er ekki heilt í vatninu: það hefur klofnað í lausar jónir. Skrifum þær allar. Botnfallið er fast efni og klofnar ekki, svo það stendur óbreytt.',
   },
   {
     title: '3. Nettójónajafna',

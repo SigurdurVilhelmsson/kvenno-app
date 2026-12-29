@@ -197,7 +197,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
         : nutsInScrewOrderMass < SHOP.order
           ? 'faerri'
           : 'jafnt',
-    explanation: `Ein ró vegur ${formatDecimal(oneNutG, 2)} g, svo ${wholeGrams(screwOrderG)} eru ${formatDecimal(nutsInScrewOrderMass, 0)} rær. Jafn þungar hrúgur eru ekki jafn margir hlutir. ${SHOP.order} rær vega ${wholeGrams(nutOrderG)}. Hrúgurnar tvær vega ${wholeGrams(screwOrderG)} og ${wholeGrams(nutOrderG)}, og hlutfallið á milli þeirra er ${formatDecimal(screwOrderG / nutOrderG, 1)}, það sama og á milli einnar skrúfu og einnar róar.`,
+    explanation: `Ein ró vegur ${formatDecimal(oneNutG, 2)} g, svo ${wholeGrams(screwOrderG)} eru ${formatDecimal(nutsInScrewOrderMass, 0)} rær. Jafnþungar hrúgur eru ekki jafnmargir hlutir. ${SHOP.order} rær vega ${wholeGrams(nutOrderG)} en ${SHOP.order} skrúfur ${wholeGrams(screwOrderG)} og hlutfallið á milli massanna er ${formatDecimal(screwOrderG / nutOrderG, 1)}, það sama og á milli einnar skrúfu og einnar róar.`,
   },
   {
     id: 'jafn-morg',
@@ -206,7 +206,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
     options: [
       { id: 'a', label: 'Í kolefninu' },
       { id: 'b', label: 'Í magnesíuminu' },
-      { id: 'jafnt', label: 'Þau eru jafn mörg' },
+      { id: 'jafnt', label: 'Þau eru jafnmörg' },
     ],
     outcome: moreAtoms(carbon, magnesium),
     explanation: `Magnesíumatóm er um tvöfalt þyngra en kolefnisatóm og magnesíumsýnið er um tvöfalt þyngra, svo atómin eru jafn mörg: ${shownCount(molesIn(carbon))} í hvoru sýni. Sá fjöldi heitir eitt mól og talan heitir tala Avogadros. Mól er eining fyrir fjölda, eins og par eða tylft, bara miklu stærri.`,
@@ -361,7 +361,7 @@ export function statusFor(weighing: Weighing): string {
       misses >= TRIES_BEFORE_NUDGE ? ` Skoðaðu hvað ${substance.particle.one} vegur í amu.` : '';
     return `${lead} ${way}${nudge}`;
   }
-  const lead = `${ONE_MOLE} mól af ${substance.nameDative} vegur ${labGrams(grams)} g, og ${particleClause(substance)}.`;
+  const lead = `${ONE_MOLE} mól af ${substance.nameDative} vegur ${labGrams(grams)} g og ${particleClause(substance)}.`;
   return recorded >= MOLES_TO_WEIGH
     ? `${lead} Berðu dálkana á mæliblaðinu saman: eitt mól vegur jafn mörg grömm og ein eind vegur í amu.`
     : `${lead} Það er komið á mæliblaðið. Vigtaðu nú ${ONE_MOLE} mól af öðru efni.`;

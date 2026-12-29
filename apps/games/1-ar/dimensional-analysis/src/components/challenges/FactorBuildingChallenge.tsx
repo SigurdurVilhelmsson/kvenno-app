@@ -203,7 +203,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
         <div className="p-4 bg-green-50 rounded-lg border border-green-200 text-center">
           <p className="text-green-800">
             <strong>{blockLabel(numerator)}</strong> og <strong>{blockLabel(denominator)}</strong>{' '}
-            er sama rúmmálið!
+            eru sama rúmmálið!
           </p>
           <p className="text-green-600 text-sm mt-1">Þess vegna er brotið = 1</p>
         </div>

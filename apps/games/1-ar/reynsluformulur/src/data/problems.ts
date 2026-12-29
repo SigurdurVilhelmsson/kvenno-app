@@ -105,7 +105,8 @@ export const COMPOUNDS: Compound[] = [
     ],
     difficulty: 'mid',
     context: 'Etanól er alkóhólið í handspritti.',
-    found: 'Sameindin sjálf er líka C₂H₆O, því að tölurnar 2, 6 og 1 verða ekki lægri.',
+    found:
+      'Sameindaformúla etanóls er líka C₂H₆O. Hér eru reynsluformúlan og sameindaformúlan eins.',
   },
   {
     id: 'jarnoxid',

@@ -150,9 +150,9 @@ export interface Count {
 
 /** The part 2 question on screen, read as a student reads it. */
 export function count2(): Count {
-  const cards = screen.getAllByText(/^\d+ eindir \(stuðull: \d+\)$/);
+  const cards = screen.getAllByText(/^Eindir: \d+ \(stuðull: \d+\)$/);
   const reactants = cards.map((card) => {
-    const [, count, coeff] = card.textContent!.match(/^(\d+) eindir \(stuðull: (\d+)\)$/)!;
+    const [, count, coeff] = card.textContent!.match(/^Eindir: (\d+) \(stuðull: (\d+)\)$/)!;
     return { count: Number(count), coeff: Number(coeff) };
   }) as Count['reactants'];
   const quotients = reactants.map((r) => r.count / r.coeff) as [number, number];

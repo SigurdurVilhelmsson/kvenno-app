@@ -126,7 +126,7 @@ export const challenges: NamingChallenge[] = [
     prefix2: 'dí',
     steps: {
       nameParts: [
-        'Kolefni: eitt atóm → kol, og mónó er sleppt',
+        'Kolefni: eitt atóm → kol (mónó er sleppt)',
         'Súrefni: tvö atóm → dí',
         'Súrefni með endingunni -íð → oxíð',
       ],
@@ -160,7 +160,7 @@ export const challenges: NamingChallenge[] = [
     prefix2: 'hexa',
     steps: {
       nameParts: [
-        'Brennisteinn: eitt atóm → brennisteins, og mónó er sleppt',
+        'Brennisteinn: eitt atóm → brennisteins (mónó er sleppt)',
         'Flúor: sex atóm → hexa',
         'Flúor með endingunni -íð → flúoríð',
       ],
@@ -182,7 +182,7 @@ export const challenges: NamingChallenge[] = [
       ],
       builtFrom: 'kalsíum + nítrat',
     },
-    hint: 'Talan utan við svigann segir hve margar jónirnar eru, og það kemur ekki fram í nafninu. Hvaða jón er í sviganum?',
+    hint: 'Talan utan við svigann segir hve margar jónirnar eru og það kemur ekki fram í nafninu. Hvaða jón er í sviganum?',
   },
   {
     id: 11,
@@ -200,7 +200,7 @@ export const challenges: NamingChallenge[] = [
       ],
       builtFrom: 'blý(IV) + oxíð',
     },
-    hint: 'Pb er blý, og hvor O²⁻ hefur hleðsluna −2. Hvaða hleðslu þarf blýið að hafa til að summan verði núll?',
+    hint: 'Pb er blý og hvor O²⁻ hefur hleðsluna −2. Hvaða hleðslu þarf blýið að hafa til að summan verði núll?',
   },
   {
     id: 12,
@@ -211,7 +211,7 @@ export const challenges: NamingChallenge[] = [
     prefix2: 'penta',
     steps: {
       nameParts: [
-        'Fosfór: eitt atóm → fosfór, og mónó er sleppt',
+        'Fosfór: eitt atóm → fosfór (mónó er sleppt)',
         'Klór: fimm atóm → penta',
         'Klór með endingunni -íð → klóríð',
       ],

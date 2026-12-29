@@ -350,7 +350,7 @@ export function Level2({ onBack, onComplete }: Level2Props) {
         <InfoBox heading="Málmar, málmleysingjar og hálfmálmar" level={3}>
           <p>
             <strong>Hálfmálmar</strong> mynda þrep niður til hægri: B, Si, Ge og As.{' '}
-            <strong>Málmar</strong> eru vinstra megin við þrepið og neðan við það, og flest frumefni
+            <strong>Málmar</strong> eru vinstra megin við þrepið og neðan við það og flest frumefni
             eru málmar. <strong>Málmleysingjar</strong> eru hægra megin við þrepið og ofan við það.
           </p>
         </InfoBox>
@@ -378,7 +378,7 @@ export function Level2({ onBack, onComplete }: Level2Props) {
 
         <InfoBox heading="Lotubundnir eiginleikar" level={3}>
           <p>
-            Þrír eiginleikar breytast eftir reglu í lotukerfinu. Allir eiga þeir sömu skýringu:
+            Þrír eiginleikar breytast eftir reglu í lotukerfinu. Allir eiga þeir sér sömu skýringu:
             hversu fast kjarninn heldur í ystu rafeindirnar. Aðdráttaraflið sem þær finna í raun
             fyrir frá kjarnanum kallast <strong>virk kjarnhleðsla</strong>.
           </p>
@@ -402,7 +402,7 @@ export function Level2({ onBack, onComplete }: Level2Props) {
         <InfoBox kind="watch" level={3}>
           <p>
             Massinn vex ekki alltaf með sætistölunni. Argon (sætistala 18) hefur hærri
-            meðalatómmassa en kalíum (sætistala 19), og kóbalt (27) hærri en nikkel (28), því
+            meðalatómmassa en kalíum (sætistala 19) og kóbalt (27) hærri en nikkel (28), því
             meðalatómmassi er meðaltal yfir samsætur. Þess vegna er lotukerfinu raðað eftir
             sætistölu en ekki massa.
           </p>

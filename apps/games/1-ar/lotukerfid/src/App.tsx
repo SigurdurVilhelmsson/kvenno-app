@@ -79,7 +79,7 @@ const LEVELS: {
     mode: 'level3',
     icon: '⚛️',
     title: '1. Atómbygging',
-    description: 'Finndu fjölda róteinda, nifteinda og rafeinda í atómum og jónum',
+    description: 'Finndu fjölda róteinda, nifteinda og rafeinda í atómum og jónum.',
   },
   {
     part: 2,
@@ -87,7 +87,7 @@ const LEVELS: {
     mode: 'level1',
     icon: '📍',
     title: '2. Þekkja frumefni',
-    description: 'Finndu frumefni í lotukerfinu og þekktu tákn þeirra',
+    description: 'Finndu frumefni í lotukerfinu og þekktu tákn þeirra.',
   },
   {
     part: 3,
@@ -95,7 +95,7 @@ const LEVELS: {
     mode: 'level2',
     icon: '📊',
     title: '3. Flokkar og lotubundnir eiginleikar',
-    description: 'Flokkaðu frumefni og sjáðu hvaða eiginleikar fylgja lotum og flokkum',
+    description: 'Flokkaðu frumefni og sjáðu hvaða eiginleikar fylgja lotum og flokkum.',
   },
 ];
 
@@ -291,7 +291,7 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju lotukerfið?</h2>
           <p className="text-sm text-amber-700">
-            Frumefnunum er raðað eftir sætistölu, og þá lenda þau sem haga sér líkt í sama dálki. Úr
+            Frumefnunum er raðað eftir sætistölu og þá lenda þau sem haga sér líkt í sama dálki. Úr
             sæti frumefnis má því lesa margt um eiginleika þess. Efnafræðingar gátu jafnvel lýst
             frumefnum sem enginn hafði fundið, út frá eyðum í töflunni.
           </p>

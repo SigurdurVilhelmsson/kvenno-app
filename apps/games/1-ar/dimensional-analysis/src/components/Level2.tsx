@@ -80,10 +80,10 @@ function usesRightFactors(chain: string[], correctPath: string[]): boolean {
 // What a wrong chain shows, named only where the chain shows it.
 const MISCONCEPTIONS: Record<string, string> = {
   wrong_direction:
-    'Stuðullinn er rangt snúinn: einingin sem þú vilt losna við þarf að vera á gagnstæðri hlið (ef þú hefur g, settu g í nefnara).',
+    'Stuðullinn snýr öfugt: einingin sem þú vilt losna við þarf að vera hinum megin við brotastrikið (ef g er í teljara, settu g í nefnara stuðulsins).',
   missing_step:
-    'Þú gætir þurft fleiri umreikningsstuðla til að komast frá upphafseiningu til markeiningar.',
-  extra_step: 'Þú gætir notað of marga stuðla. Reyndu að finna beina leið.',
+    'Þú þarft fleiri umreikningsstuðla til að komast frá upphafseiningu til markeiningar.',
+  extra_step: 'Þú notar of marga stuðla. Reyndu að finna beinni leið.',
 };
 /** A wrong chain that shows none of the three. */
 const CHECK_UNITS = 'Athugaðu hvort einingarnar styttist rétt út í hverju skrefi.';
@@ -388,7 +388,7 @@ export function Level2({
 
           {/* Core principle: WHY */}
           <div className="rounded-xl bg-blue-50 p-4 sm:p-5 phone:p-3">
-            <h3 className="mb-2 font-bold text-blue-900">Lykilhugmyndin</h3>
+            <h3 className="mb-2 font-bold text-blue-900">Grunnhugmyndin</h3>
             <p className="mb-3 text-warm-700">
               Umreikningsstuðull er <strong>brot sem jafngildir 1</strong>. Til dæmis:
             </p>
@@ -401,7 +401,7 @@ export function Level2({
               <span className="mx-4 self-center text-xl text-warm-600">= 1</span>
             </div>
             <p className="text-warm-700">
-              Brotið er jafnt og 1 vegna þess að 1000 mL og 1 L er{' '}
+              Brotið er jafnt og 1 vegna þess að 1000 mL og 1 L eru{' '}
               <strong>nákvæmlega sama magnið</strong>. Þegar þú margfaldar með 1 breytist magnið
               ekki, aðeins talan og einingin sem það er skrifað með.
             </p>
@@ -429,8 +429,8 @@ export function Level2({
               <span className="font-bold text-warm-900">0,5 g</span>
             </div>
             <p className="mt-3 text-sm text-warm-700">
-              mg kemur fyrir í teljara (frá byrjunargildinu) og í nefnara stuðulsins — þær styttast
-              út og g verður eftir.
+              mg er bæði í teljara (úr byrjunargildinu) og í nefnara stuðulsins. Því styttist mg út
+              og g verður eftir.
             </p>
           </div>
 
@@ -440,7 +440,7 @@ export function Level2({
             <p className="text-warm-700">
               Þetta er nákvæmlega sama regla og þegar þú styttir brot í stærðfræði. Í eðlisfræði
               notar þú sömu aðferð til að breyta t.d. km/klst í m/s. Í efnafræði umbreytir þú
-              millilítrum í lítra, grömm í kílógrömm, o.s.frv.
+              millilítrum í lítra, grömmum í kílógrömm, o.s.frv.
             </p>
           </div>
 
@@ -448,7 +448,7 @@ export function Level2({
           <div className="rounded-xl bg-warm-50 p-4 sm:p-5 phone:p-3">
             <h3 className="mb-2 font-bold text-warm-800">Hvað gerist í þessum hluta?</h3>
             <p className="text-warm-700">
-              Þú velur umreikningsstuðla og byggir keðjur til að breyta einingum. Byrjað er á
+              Þú velur umreikningsstuðla og raðar þeim í keðjur til að breyta einingum. Byrjað er á
               einföldum (eitt skref) og síðan flóknari (tvö skref).
             </p>
           </div>
@@ -579,7 +579,7 @@ export function Level2({
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl bg-warm-50 p-3 text-center phone:p-2">
-                <p className="text-sm text-warm-600">Byrja með:</p>
+                <p className="text-sm text-warm-600">Byrjunargildi:</p>
                 <UnitBlock
                   value={problem.startValue}
                   unit={problem.startUnit}
@@ -630,8 +630,8 @@ export function Level2({
                 >
                   <p className="text-sm font-semibold">
                     {useDragDrop
-                      ? 'Dragðu umreikningsstuðla eða ýttu á þá til að byggja keðju:'
-                      : 'Ýttu á umreikningsstuðla til að byggja keðju, og aftur til að taka þá út:'}
+                      ? 'Dragðu umreikningsstuðla eða ýttu á þá til að setja saman keðju:'
+                      : 'Ýttu á umreikningsstuðla til að setja saman keðju og aftur til að taka þá út:'}
                   </p>
                   {/* The game's own control, in grey. Named for the layout it
                       switches to: tapping works in both, so "click" and "drag"
@@ -642,7 +642,7 @@ export function Level2({
                     disabled={answered}
                     className="shrink-0 rounded-full bg-warm-100 px-3 py-1 text-xs text-warm-700 hover:bg-warm-200 disabled:opacity-50"
                   >
-                    {useDragDrop ? 'Skipta í hnappalista' : 'Skipta í keðjusmíð'}
+                    {useDragDrop ? 'Skipta yfir í hnappalista' : 'Skipta yfir í keðjusmíð'}
                   </button>
                 </div>
 
@@ -699,7 +699,7 @@ export function Level2({
                     wide ? 'shrink-0' : 'mb-2 block'
                   } font-semibold text-warm-800 phone:mb-1`}
                 >
-                  Hvað er lokagildið?
+                  Hvert er lokagildið?
                 </label>
                 <div className={`flex items-center gap-2 sm:gap-3 ${wide ? 'min-w-0 flex-1' : ''}`}>
                   <input

@@ -163,7 +163,7 @@ const LEGEND: Record<NaermyndSolute, Glyph[]> = {
 const mmol = (v: number) => `${formatDecimal(v, 2)} mmól`;
 
 /** What one particle on a picture stands for, with the unit in words. */
-const SCALE = `Hver ögn stendur fyrir ${mmol(
+const SCALE = `Hver eind stendur fyrir ${mmol(
   1 / PER_MMOL
 )} (1 mmól er þúsundasti hluti úr móli). Vatnssameindirnar eru ekki teiknaðar.`;
 
@@ -312,7 +312,7 @@ function NaermyndScenes({
   );
   const table = (
     <table className="w-full text-sm">
-      <caption className="sr-only">Efnamagn í bikurunum</caption>
+      <caption className="sr-only">Efnamagn í bikarglösunum</caption>
       <thead>
         <tr className="border-b border-warm-200 text-left text-warm-600">
           <th scope="col" className="py-1 pr-2 font-normal">

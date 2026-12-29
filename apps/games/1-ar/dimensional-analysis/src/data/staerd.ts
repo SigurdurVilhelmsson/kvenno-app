@@ -214,7 +214,7 @@ export const TEACH = {
   ],
   exampleHeading: 'Dæmi',
   example:
-    'Borð er {2 m} á lengd. Einingin cm er minni en m, svo talan á að stækka, og í {1 m} eru {100 cm}. Borðið getur verið {200 cm} en ekki {0,02 cm}.',
+    'Borð er {2 m} á lengd. Einingin cm er minni en m, svo talan á að stækka og í {1 m} eru {100 cm}. Borðið getur verið {200 cm} en ekki {0,02 cm}.',
 } as const;
 
 export const PICK = 'Veldu töluna sem getur staðist, án þess að reikna.';

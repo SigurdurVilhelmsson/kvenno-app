@@ -27,7 +27,7 @@ describe('particleMisconception', () => {
   });
 
   it('reads the mass number given for a proton count', () => {
-    expect(particleMisconception('protons', copper, 63)).toMatch(/massatölunni \(63\)/);
+    expect(particleMisconception('protons', copper, 63)).toMatch(/massatalan \(63\)/);
     expect(particleMisconception('electrons', copper, 63)).toMatch(/Rafeindir/);
   });
 

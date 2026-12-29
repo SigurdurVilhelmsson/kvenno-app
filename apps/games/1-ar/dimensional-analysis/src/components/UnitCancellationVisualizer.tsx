@@ -368,7 +368,7 @@ export function UnitCancellationVisualizer({
         >
           <p className="text-sm text-orange-700">
             <span className="font-bold">{matchingUnits.join(', ')}</span>{' '}
-            {matchingUnits.length > 1 ? 'eru' : 'er'} í bæði teljara og nefnara og{' '}
+            {matchingUnits.length > 1 ? 'eru' : 'er'} bæði í teljara og nefnara og{' '}
             {matchingUnits.length > 1 ? 'styttast' : 'styttist'} út!
           </p>
         </div>

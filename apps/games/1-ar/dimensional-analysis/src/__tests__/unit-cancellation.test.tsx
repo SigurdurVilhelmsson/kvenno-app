@@ -52,7 +52,7 @@ function runAnimation() {
 function renderWithChain(index: number, factors: string[]) {
   render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} problems={level2Problems.slice(index)} />);
   fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
-  fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
   const panel = () => screen.queryByText('Stuðlar notaðir:')?.parentElement;
   for (const factor of factors) {
     const button = screen
@@ -103,7 +103,7 @@ describe('Level 2 draws the correct chain cancelling to its target unit', () => 
     runAnimation();
     expect(finalUnitShown()).toBe(problem.targetUnit.replace(/\s/g, ''));
     // Nothing is left waiting to cancel.
-    expect(screen.queryByText(/í bæði teljara og nefnara/)).toBeNull();
+    expect(screen.queryByText(/bæði í teljara og nefnara/)).toBeNull();
 
     // And the picture agrees with the grade.
     fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), {
@@ -167,13 +167,13 @@ describe('the waiting-to-cancel message', () => {
         denominatorUnits={['klst', 'km', 's']}
       />
     );
-    expect(screen.getByText(/í bæði teljara og nefnara/).textContent).toBe(
-      'km, klst eru í bæði teljara og nefnara og styttast út!'
+    expect(screen.getByText(/bæði í teljara og nefnara/).textContent).toBe(
+      'km, klst eru bæði í teljara og nefnara og styttast út!'
     );
     cleanup();
     render(<UnitCancellationVisualizer numeratorUnits={['mg', 'g']} denominatorUnits={['mg']} />);
-    expect(screen.getByText(/í bæði teljara og nefnara/).textContent).toBe(
-      'mg er í bæði teljara og nefnara og styttist út!'
+    expect(screen.getByText(/bæði í teljara og nefnara/).textContent).toBe(
+      'mg er bæði í teljara og nefnara og styttist út!'
     );
   });
 });

@@ -14,7 +14,9 @@ import { SOLUBILITY_RULES, optionText } from '../data/ions';
 describe('Part 2 marks the chosen answers for a screen reader', () => {
   it('checks the chosen answer and the chosen rule, and nothing else', () => {
     render(<AefaScreen onComplete={() => {}} onBack={() => {}} />);
-    expect(screen.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })).toBeTruthy();
+    expect(
+      screen.getByRole('radiogroup', { name: 'Er efnið auðleyst eða torleyst í vatni?' })
+    ).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: 'Hvaða regla ræður því?' })).toBeTruthy();
 
     const soluble = screen.getByRole('radio', { name: 'Auðleyst' });

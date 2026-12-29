@@ -22,7 +22,7 @@ export const MYNSTRID_TITLE = 'Mynstrið';
 
 export const CARD = {
   description:
-    'Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki, og spáðu fyrir um frumefni sem vantar.',
+    'Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki og spáðu fyrir um frumefni sem vantar.',
 };
 
 export function element(symbol: string): Element {
@@ -121,7 +121,7 @@ export const WITH_NOBLE_GASES: Row[] = FILLED.map((row, index) => [...row, NOBLE
 
 /** What the two numbers of a card are. The words stand under the table. */
 export const LEGEND = {
-  mass: 'Efri talan: atómmassi.',
+  mass: 'Efri talan: meðalatómmassi.',
   number: 'Efri talan: sætistala.',
   // The colours of the cells go by the hydrogens on every page, whatever the lower number is.
   hydrogens: 'Neðri talan og litur: vetnisatóm (H) á hvert atóm.',
@@ -136,7 +136,7 @@ export type BottomNumber = 'hydrogens' | 'outer';
 export const TOP: Record<TopNumber, (e: Element) => { shown: string; said: string }> = {
   mass: (e) => ({
     shown: String(Math.round(e.atomicMass)),
-    said: `atómmassi ${Math.round(e.atomicMass)}`,
+    said: `meðalatómmassi ${Math.round(e.atomicMass)}`,
   }),
   number: (e) => ({ shown: String(e.atomicNumber), said: `sætistala ${e.atomicNumber}` }),
 };
@@ -154,7 +154,7 @@ export const FITS_SAID = 'dálkurinn passar';
 export const TABLE_LABEL = 'Frumefnin í röðum';
 
 export const ROWS_PAGE = {
-  heading: 'Sextán frumefni eftir atómmassa',
+  heading: 'Sextán frumefni eftir meðalatómmassa',
   body: 'Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist, eins og {4 í CH₄}. Hve mörg frumefni þurfa að vera í hverri röð svo að neðri talan sé sú sama í hverjum dálki?',
   setting: 'Frumefni í hverri röð',
   status: (length: number) => {
@@ -207,7 +207,7 @@ const argon = element('Ar');
 const potassium = element('K');
 
 const between = (low: Element, high: Element) =>
-  `atómmassi milli {${Math.round(low.atomicMass)} og ${Math.round(high.atomicMass)}}`;
+  `meðalatómmassi milli {${Math.round(low.atomicMass)} og ${Math.round(high.atomicMass)}}`;
 
 export const PREDICTIONS: PatternPrediction[] = [
   {
@@ -230,13 +230,13 @@ export const PREDICTIONS: PatternPrediction[] = [
     ],
     outcome: 'fits',
     explanation: [
-      `Dálkurinn segir til um vetnisatómin og röðin um massann. Germaníum fannst árið 1886: atómmassinn er {${formatDecimal(germanium.atomicMass, 1)}} og eitt atóm tengist {${hydrogensOf(germanium)} vetnisatómum}, eins og kísill.`,
+      `Dálkurinn segir til um vetnisatómin og röðin um massann. Germaníum fannst árið 1886: meðalatómmassinn er {${formatDecimal(germanium.atomicMass, 1)}} og eitt atóm tengist {${hydrogensOf(germanium)} vetnisatómum}, eins og kísill.`,
       `Í hina eyðuna kom gallíum, sem fannst árið 1875. Það tengist {${hydrogensOf(gallium)} vetnisatómum}, eins og ál.`,
     ],
   },
   {
     id: 'argon',
-    setup: `Argon var óþekkt árið 1869. Það tengist engu vetnisatómi, og atómmassi þess er {${formatDecimal(argon.atomicMass, 1)}} en kalíums {${formatDecimal(potassium.atomicMass, 1)}}.`,
+    setup: `Argon var óþekkt árið 1869. Það tengist engu vetnisatómi og meðalatómmassi þess er {${formatDecimal(argon.atomicMass, 1)}} en kalíums {${formatDecimal(potassium.atomicMass, 1)}}.`,
     question: 'Hvar í töflunni á argon heima?',
     options: [
       { id: 'after', label: 'Á eftir kalíum, því að argon er þyngra' },
@@ -246,7 +246,7 @@ export const PREDICTIONS: PatternPrediction[] = [
     outcome: 'own',
     explanation: [
       'Neon, argon og krypton tengjast engu vetnisatómi og fá dálk út af fyrir sig. Þau heita eðalgös.',
-      `Röðin fer því eftir sætistölu en ekki atómmassa: argon er {númer ${argon.atomicNumber}} og kalíum {númer ${potassium.atomicNumber}}. Efri talan er nú sætistalan.`,
+      `Röðin fer því eftir sætistölu en ekki meðalatómmassa: argon er {númer ${argon.atomicNumber}} og kalíum {númer ${potassium.atomicNumber}}. Efri talan er nú sætistalan.`,
     ],
   },
   {
@@ -260,7 +260,7 @@ export const PREDICTIONS: PatternPrediction[] = [
     ],
     outcome: 'one',
     explanation: [
-      `Kalíum er með {${potassium.atomicNumber} rafeindir} á fjórum hvolfum: {2, 8, 8 og 1}. Neðri talan er nú fjöldi rafeinda á ysta hvolfi, og hann er sá sami niður hvern dálk.`,
+      `Kalíum er með {${potassium.atomicNumber} rafeindir} á fjórum hvolfum: {2, 8, 8 og 1}. Neðri talan er nú fjöldi rafeinda á ysta hvolfi og hann er sá sami niður hvern dálk.`,
       'Þess vegna tengjast frumefni í sama dálki öðrum atómum á sama hátt. Dálkarnir heita flokkar og raðirnar lotur.',
     ],
   },

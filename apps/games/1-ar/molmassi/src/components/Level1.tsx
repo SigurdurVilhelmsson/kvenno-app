@@ -68,7 +68,7 @@ export function getTolerance(difficulty: Compound['difficulty']): number {
 const TOTAL = 10;
 
 /** Shown when an answer cannot be read as a number. The example is no compound's molar mass. */
-export const UNREADABLE_ANSWER = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu tölu, t.d. 12,5';
+export const UNREADABLE_ANSWER = 'Þetta er ekki hægt að lesa sem tölu. Skrifaðu tölu, t.d. 12,5.';
 /** A molar mass of nothing or less is no answer to check: it is asked for again. */
 export const NOT_POSITIVE = 'Mólmassi er alltaf stærri en núll.';
 

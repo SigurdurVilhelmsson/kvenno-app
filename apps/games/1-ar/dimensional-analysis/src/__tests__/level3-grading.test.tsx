@@ -255,7 +255,7 @@ describe('the choices are shuffled, and graded in the order shown', () => {
 describe('the fields are named by their labels', () => {
   it('the answer and the explanation are associated with what the screen calls them', () => {
     const { view } = play(byId('L3-2'));
-    expect(view.getByLabelText('Hvað er rétta svarið?').tagName).toBe('INPUT');
+    expect(view.getByLabelText('Hvert er rétta svarið?').tagName).toBe('INPUT');
     expect(view.getByLabelText(/Útskýring/).tagName).toBe('TEXTAREA');
   });
 });

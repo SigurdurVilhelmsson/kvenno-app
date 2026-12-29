@@ -107,7 +107,7 @@ export const FIRST_PREDICTION: PuzzlePrediction = {
   ],
   outcome: String(lowestCounts(ca, anion('cl')).anion),
   explanation: [
-    'Tveir tappar þurfa tvö göt. Þá jafnast hleðslurnar út og efnið er rafhlutlaust.',
+    'Tveir tappar þurfa tvö göt. Þá jafnast hleðslurnar út og efnið er óhlaðið.',
     `Formúlan segir hlutfall jónanna: í {${formulaOf(ca, anion('cl'))}} eru tvær klóríðjónir á móti hverri kalsíumjón.`,
   ],
 };
@@ -125,7 +125,7 @@ export const LATER_PREDICTIONS: PuzzlePrediction[] = [
     ],
     outcome: 'brackets',
     explanation: [
-      'Svigi er settur utan um jónina og talan á eftir honum segir að þær séu tvær.',
+      'Svigi er settur utan um jónina og talan á eftir honum segir að jónirnar séu tvær.',
       'Í {CaN₂O₆} eru jafnmörg atóm, en þar sést ekki lengur að þetta eru nítratjónir.',
     ],
   },
@@ -148,7 +148,7 @@ export const LATER_PREDICTIONS: PuzzlePrediction[] = [
   {
     id: 'sameind',
     setup:
-      'Kolefni og súrefni eru bæði málmleysingjar. Þau deila rafeindum og mynda sameindir en ekki jónir, og til eru bæði {CO} og {CO₂}.',
+      'Kolefni og súrefni eru bæði málmleysingjar. Þau deila rafeindum og mynda sameindir en ekki jónir og til eru bæði {CO} og {CO₂}.',
     question: 'Hvað þarf nafnið þá að segja?',
     options: [
       { id: 'elements', label: 'Aðeins hvaða frumefni þetta eru' },

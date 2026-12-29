@@ -50,7 +50,7 @@ export const TOOLS: Tool[] = [
   },
   {
     id: 'litid',
-    name: 'Mæliglas lítið',
+    name: 'Minna mæliglas',
     quantity: 'Rúmmál',
     unit: 'mL',
     division: 0.2,
@@ -59,7 +59,7 @@ export const TOOLS: Tool[] = [
   },
   {
     id: 'staerra',
-    name: 'Mæliglas stærra',
+    name: 'Stærra mæliglas',
     quantity: 'Rúmmál',
     unit: 'mL',
     division: 1,
@@ -289,7 +289,7 @@ export function judgeReading(eye: Eye, typed: string): Verdict {
   if (!Number.isFinite(value)) return ask(UNREADABLE);
   if (eye !== 'sama') {
     return wrong(
-      'Augað er ekki í sömu hæð og vatnsyfirborðið, svo að aflesturinn skekkist. Færðu augað fyrst.'
+      'Augað er ekki í sömu hæð og vatnsborðið, svo að aflesturinn skekkist. Færðu augað fyrst.'
     );
   }
   if (Math.abs(value - READING_LEVEL) <= uncertaintyOf(tool) + 1e-9) return RIGHT;

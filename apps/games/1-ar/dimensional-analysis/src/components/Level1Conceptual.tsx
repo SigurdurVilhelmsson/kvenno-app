@@ -205,7 +205,7 @@ export function Level1Conceptual({
           </li>
         </ul>
         <p className="mt-3">
-          <strong>Næsta skref: Stuðlar í keðju.</strong> Þar byggir þú keðjur úr umreikningsstuðlum.
+          <strong>Næsta skref: Stuðlar í keðju.</strong> Þar raðar þú umreikningsstuðlum í keðjur.
         </p>
       </ResultScreen>
     );

@@ -76,7 +76,7 @@ const SOURCES: {
     b: ['Na⁺', 'OH⁻'],
     difficulty: 'mid',
     context:
-      'Járn(III)hýdroxíð er rauðbrúnt og líkist hlaupi. Hreinsistöðvar bæta járn(III)salti í skólpið, og járnhýdroxíðið sem fellur út tekur fosfat með sér.',
+      'Járn(III)hýdroxíð er rauðbrúnt og líkist hlaupi. Hreinsistöðvar bæta járn(III)salti í skólpið og járnhýdroxíðið sem fellur út tekur fosfat með sér.',
   },
   {
     id: 'cuso4-na2s',
@@ -166,7 +166,7 @@ const SOURCES: {
     b: ['Na⁺', 'SO₄²⁻'],
     difficulty: 'thung',
     context:
-      'Strontíum er í sama flokki og baríum í lotukerfinu, og súlfat þess myndar líka botnfall.',
+      'Strontíum er í sama flokki og baríum í lotukerfinu og súlfat þess myndar líka botnfall.',
   },
 ];
 

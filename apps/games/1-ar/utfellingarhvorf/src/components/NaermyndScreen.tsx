@@ -290,8 +290,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
         onDone={() => setPredicted(true)}
       >
         <p className="text-center text-xs text-warm-600">
-          Hver jón á myndinni stendur fyrir ótalmargar jónir í bikarnum. Vatnssameindirnar eru ekki
-          teiknaðar.
+          Hver jón á myndinni stendur fyrir ótalmargar jónir í bikarglasinu. Vatnssameindirnar eru
+          ekki teiknaðar.
         </p>
       </PredictionStep>
     </div>
@@ -398,7 +398,7 @@ function NaermyndScenes({
   /** The amounts. On a laptop each particle's row carries its mark, so the table is the key too. */
   const table = (marks: boolean) => (
     <table className="w-full text-sm" aria-live="polite">
-      <caption className="sr-only">Efnamagn í bikarnum</caption>
+      <caption className="sr-only">Efnamagn í bikarglasinu</caption>
       <tbody>
         {rows.map(([name, v, kind]) => (
           <tr key={name} className="border-b border-warm-100 last:border-0">
@@ -535,7 +535,7 @@ function NaermyndScenes({
               <div className="space-y-3">
                 {slider}
                 {body}
-                <PhoneDisclosure summary="Efnamagn í bikarnum">{table(false)}</PhoneDisclosure>
+                <PhoneDisclosure summary="Efnamagn í bikarglasinu">{table(false)}</PhoneDisclosure>
               </div>
             </div>
 

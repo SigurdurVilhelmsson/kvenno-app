@@ -23,10 +23,10 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 
 import { formatDecimal } from '@shared/utils';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level2 } from '../components/Level2';
 import { level2Problems } from '../data/problems';
 import { applyFactorPath } from '../utils/grading';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /** How a `"1 g / 1000 mg"` factor reads as a button: numerator, then denominator. */
 const label = (factor: string) => factor.split(' / ').join('');
@@ -58,7 +58,7 @@ function renderProblem(index: number) {
     />
   );
   fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
-  fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
   return { onCorrect, onIncorrect, onComplete };
 }
 function choose(factors: string[]) {
@@ -140,7 +140,7 @@ describe('Level 2 — the reason names only what the chain shows', () => {
     renderProblem(L2_1);
     choose([invert(RIGHT)]);
     submit('500000');
-    expect(verdict()).toMatch(/Stuðullinn er rangt snúinn/);
+    expect(verdict()).toMatch(/Stuðullinn snýr öfugt/);
     expect(verdict()).not.toContain('Rétt svar');
   });
 
@@ -201,7 +201,7 @@ describe('Level 2 — B11: the right factors in any order are right', () => {
     choose([invert(second), first]);
     submit(formatDecimal(expected(index)));
     expect(run.onIncorrect).toHaveBeenCalledTimes(1);
-    expect(verdict()).toMatch(/Stuðullinn er rangt snúinn/);
+    expect(verdict()).toMatch(/Stuðullinn snýr öfugt/);
   });
 });
 

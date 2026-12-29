@@ -44,7 +44,7 @@ export function particleMisconception(
     case 'electrons': {
       const particle = type === 'protons' ? 'Róteindir' : 'Rafeindir';
       if (given === a) {
-        return `${particle} eru taldar með sætistölunni, ekki massatölunni (${a}). Massatalan telur róteindir og nifteindir saman.`;
+        return `${particle} eru jafnmargar og sætistalan segir, ekki massatalan (${a}). Massatalan telur róteindir og nifteindir saman.`;
       }
       if (given === n && n !== z) {
         return 'Þú gafst upp fjölda nifteinda. Sætistalan telur róteindirnar, en nifteindirnar eru massatalan mínus sætistalan.';
@@ -57,7 +57,7 @@ export function particleMisconception(
 
     case 'neutrons': {
       if (given === z) {
-        return 'Þú gafst upp fjölda róteinda. Sætistalan telur róteindirnar, en nifteindirnar eru það sem eftir stendur af massatölunni þegar þær eru dregnar frá.';
+        return 'Þú gafst upp fjölda róteinda. Sætistalan telur róteindirnar, en nifteindirnar eru það sem eftir stendur af massatölunni þegar róteindirnar eru dregnar frá.';
       }
       if (given === a) {
         return `Massatalan (${a}) telur róteindir og nifteindir saman. Til að fá nifteindirnar einar þarf að draga sætistöluna frá.`;

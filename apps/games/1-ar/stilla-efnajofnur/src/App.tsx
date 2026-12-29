@@ -204,7 +204,7 @@ function App() {
       <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Stilla efnajöfnur" />
       <main className="max-w-2xl mx-auto px-4 py-8 phone:py-3">
         <p className="text-warm-600 text-center mb-8 phone:sr-only">
-          Lærðu að stilla efnajöfnur - undirstaða hlutfallaefnafræði
+          Lærðu að stilla efnajöfnur. Það er undirstaða hlutfallaefnafræði.
         </p>
 
         <div className="space-y-4 phone:space-y-3">
@@ -214,7 +214,7 @@ function App() {
             onClick={() => setMode('kanna')}
             title="Kanna"
             subtitle="Hvað verður um atómin í efnahvarfi?"
-            description="Þrjár spár um flösku á vog og um formúlu vatns, og fyrsta jafnan stillt með heilum sameindum."
+            description="Þrjár spár um flösku á vog og um formúlu vatns. Síðan er fyrsta jafnan stillt með heilum sameindum."
             result={progress.kannaCompleted ? resultLabel() : null}
           />
 
@@ -237,7 +237,7 @@ function App() {
                   data-level-card="mynd"
                   onClick={() => setMode('mynd')}
                   title={JAFNA_MYND_TITLE}
-                  description="Hvaða mynd af sameindum á við jöfnuna, og hvaða jafna á við myndina?"
+                  description="Hvaða mynd af sameindum á við jöfnuna og hvaða jafna á við myndina?"
                   result={
                     progress.myndTotal !== undefined
                       ? resultLabel(progress.myndCorrect, progress.myndTotal)
@@ -297,8 +297,8 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju að stilla efnajöfnur?</h2>
           <p className="text-sm text-amber-700">
-            Massavarðveislulögmálið segir að atóm hverfa ekki og myndast ekki — þau raðast bara
-            saman á nýjan hátt. Stillt efnajafna tryggir að fjöldi atóma er sá sami beggja megin.
+            Massavarðveislulögmálið segir að atóm hverfi ekki og myndist ekki heldur raðist bara
+            saman á nýjan hátt. Stillt efnajafna tryggir að fjöldi atóma sé sá sami beggja megin.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

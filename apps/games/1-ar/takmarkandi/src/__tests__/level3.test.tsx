@@ -192,7 +192,7 @@ describe('the limiting reactant', () => {
           ? /minna er af í grömmum/
           : wrongMoles < rightMoles
             ? /Mólfjöldinn einn og sér/
-            : /Þyngra hvarfefni getur vel/;
+            : /Hvarfefnið sem meira er af í grömmum klárast ekki alltaf fyrst/;
       seen.add(String(expected));
       pick(excessOf(problem));
       check();

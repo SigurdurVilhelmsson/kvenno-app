@@ -28,8 +28,8 @@ function Level1Intro() {
       <div className={CARD}>
         <h2 className="text-xl font-bold text-warm-800 mb-3">Af hverju stillum við efnajöfnur?</h2>
         <p className="text-warm-700 text-sm leading-relaxed mb-3">
-          <strong>Massavarðveislulögmálið</strong> segir að atóm hverfa ekki og myndast ekki í
-          efnahvörfum, þau raðast bara saman á nýjan hátt. Ef 4 vetnisatóm eru vinstra megin við
+          <strong>Massavarðveislulögmálið</strong> segir að atóm hverfi ekki og myndist ekki í
+          efnahvörfum. Þau raðast bara saman á nýjan hátt. Ef 4 vetnisatóm eru vinstra megin við
           örina verða 4 vetnisatóm að vera hægra megin.
         </p>
         <p className="text-warm-700 text-sm leading-relaxed mb-3">

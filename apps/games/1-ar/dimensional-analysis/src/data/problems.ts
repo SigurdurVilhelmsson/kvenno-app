@@ -113,7 +113,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'kg',
     correctPath: ['1 g / 1000 mg', '1 kg / 1000 g'],
     scaffoldingLevel: 2,
-    hint: 'Þetta þarf 2 skref. Byrjaðu á að breyta mg í gramm og síðan gramm í kg.',
+    hint: 'Þetta þarf 2 skref. Byrjaðu á að breyta mg í grömm og síðan grömmum í kg.',
   },
   {
     id: 'L2-8',
@@ -154,13 +154,13 @@ export const level2Problems: Level2Problem[] = [
   {
     id: 'L2-16',
     difficulty: 'medium',
-    context: 'Borðplata í rannsóknarstofu er 1,8 m². Hver er flötur hennar í cm²?',
+    context: 'Borðplata í rannsóknarstofu er 1,8 m². Hvert er flatarmál hennar í cm²?',
     startValue: 1.8,
     startUnit: 'm²',
     targetUnit: 'cm²',
     correctPath: ['10000 cm² / 1 m²'],
     scaffoldingLevel: 2,
-    hint: '1 m = 100 cm, og fermetri er metri sinnum metri. Hve margir cm² eru þá í 1 m²?',
+    hint: '1 m = 100 cm og fermetri er metri sinnum metri. Hve margir cm² eru þá í 1 m²?',
     distractors: ['100 cm² / 1 m²', '1 m² / 10000 cm²'],
   },
   {
@@ -172,7 +172,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'cm³',
     correctPath: ['1000000 cm³ / 1 m³'],
     scaffoldingLevel: 2,
-    hint: '1 m = 100 cm, og rúmmetri er metri í þriðja veldi. Hve margir cm³ eru þá í 1 m³?',
+    hint: '1 m = 100 cm og rúmmetri er metri í þriðja veldi. Hve margir cm³ eru þá í 1 m³?',
     distractors: ['100 cm³ / 1 m³', '1000 cm³ / 1 m³'],
   },
   {

@@ -10947,6 +10947,67 @@ The seventh of the seven additions for EFNA3LÍ05, a new game for weeks 11 to 13
 
 - [ ] On a phone: is it easy to press the right bead in Keðja í vatni, and the right bond in part 3?
 
+### C101. Review of the site's Icelandic text (2026-12-29)
+
+Siggi asked for a fresh review of every sentence a visitor reads: clear wording, grammar and
+spelling, terms by the textbook's rulings, and traits of machine-written text such as a comma
+before `og`. Fable 5.2 read main at `a173df9` in 32 parts with a brief adapted from the textbook
+review's prompt (`namsbokasafn-efni/experiments/fable-editor-trial/prompt-v1.md`), and a script
+held every finding to its source line. It found 1 113 proposed changes (133 sure, 570 fairly sure,
+410 unsure) and 105 questions. The numbered rows, the questions and the term rulings are in the
+Claude Doc `Review of the site's Icelandic text`, which Siggi has.
+
+**Applied (Siggi, 2026-12-29: "Apply sure and fairly sure")**, one PR for each year and one for
+Íslenskubraut, the lab reports and the shared parts:
+
+- The sure and fairly sure rows, save thirteen that a ruling of the same day overrules (rows 81, 82,
+  84, 85, 151, 154, 243, 247, 748, 750, 783, 784 and 829: `gnægð`, `prósentusamsetning`, `ögn` and
+  `lengd tengis` stay).
+- The comma before `og` or `eða` where it joins two clauses. A comma that closes an inserted phrase
+  stays (`20 eindir, eða 0,20 mól, í 0,200 L`).
+- The long dash in running text, rewritten as a full stop, a colon or a plain clause. The menu line
+  `Kafli N — Efnafræði 2e` keeps its dash, which `menu-cites-book.test.ts` holds.
+
+**Waiting on Siggi**
+
+- [ ] **The 410 unsure rows.** None is applied. He strikes or marks them in the document.
+- [ ] **The 105 questions** of the readers, in the document's tab `The readers' questions`. He
+      had answered 69 by the evening of 2026-12-29 (Q1 to Q72, save Q49, Q64 and Q71). Each answer is
+      applied with the year it belongs to; those for year 1 (Q1 to Q20) are in PR 383. An empty row
+      keeps the text.
+- [ ] **Q54**: his answer would write `H⁺` in system 24 of Jafnvægisstjóri, which he kept with
+      `H₃O⁺` on 2026-11-14 as a pair with system 8. Asked again; unchanged until he says.
+- [ ] **The four games merged after the review started** (Hendni, Sykrur, Fituefni, Prótein) were
+      read the same way afterwards: 128 findings, to be added to the document and applied by the
+      same rule.
+
+**Terms ruled the same day**, to be swept in PRs of their own, each with its line in `ordabok.md`
+and its row in `governed-terms.test.ts`: `leyst efni`, `ótengt` and `tengt rafeindapar`,
+`Lewis-mynd`, `umreiknistuðull`, `boginn`, `mólhlutfall`, `himnuflæði`, `tvískautsvægi efnatengis`,
+`rúmfræði rafeindapara`, `sameindabygging`, `Born-Haber-hringur`, `tvígild sýra`, `grindarmynd`,
+`brunagreining`, `litskiptabil`, `yfirmarksvökvi`, `vigtagreining`, `raftroð`, `stofnlausn`, `logri`,
+`alkani`, `efnismagn`, `fenólþalín`, `dívetnisfosfat`, `númerun`, `ammóníak`, `bikarglas`,
+`vinnuseðill`, `vog`, `leitni` and `afstaða`, the official element names, `megn sýra`, and
+`Sýnidæmi:` over a worked example. Several replace earlier rulings in `CLAUDE.md`'s table, which is
+corrected with each sweep.
+
+**Rules from his answers that reach beyond one line** (2026-12-29):
+
+- **A number and its noun** (Q57): "1 takes the singular, on its own, where ever it is in a number:
+  1, 0,1, 0,01 etc. Any other numbers are plural." So `0,01 móli` and `0,25 mólum`. Whole numbers
+  keep the usual rule (`21 rafeind`). `countForm` in `packages/shared/utils/numbers.ts` holds it;
+  use it, or `counted`, wherever a number meets a noun.
+- **After `í`, `mól` is in the dative** (Q13): `í 2,5 mólum af vatni`, `Massi í 1 móli`.
+- **`eind`**, not `ögn`, for a particle and for a drawn dot (Q17, Q51, Q53, Q56, Q65).
+- **Concentration** is `þynnri` or `með hærri styrk`, never `daufari` or `sterkari` (Q19).
+- **Division is written `/`**, not `÷`, and a divisor with a compound unit is bracketed (Q1).
+- **The electron shell takes `á`**: `á ysta hvolfi` (Q4, Q8 to Q10).
+- **Element names** follow the official list at `visindavefur.is/svar.php?id=89909` (Q72), and an
+  oxo-anion takes `dí-`, `trí-` with the Icelandic element name: `dívetnisfosfat` (Q58).
+- **The cell potential** is written with the book's symbol, `E°cell` (Q69), and E° in a table of
+  reductions is `staðalafoxunarspenna` (Q40).
+- **pH Títrun** says `í jafngildispunktinum` (Q62).
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

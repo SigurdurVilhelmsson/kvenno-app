@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 // The April 2026 restructure made hint use free: Level3.tsx computes `efficiencyScore`
 // from the number of conversion steps the student chose, never from hints, and the
 // level's own intro promises "Þú getur alltaf beðið um vísbendingu án þess að það hafi
-// áhrif á einkunn."
+// áhrif á niðurstöðuna."
 //
 // Until Aug 2026 the level nonetheless advertised two different penalties that no code
 // applied — "⚠️ 10% dregið frá heildareinkunn" on the open hint panel and "(kostar 15%
@@ -53,6 +53,6 @@ describe('hint affordances in dimensional-analysis', () => {
   it('still tells the student hints are free', () => {
     const level3 = readFileSync(join(SRC, 'components', 'Level3.tsx'), 'utf-8');
     expect(level3).toContain('án þess að það hafi');
-    expect(level3).toContain('áhrif á einkunn');
+    expect(level3).toContain('áhrif á niðurstöðuna');
   });
 });

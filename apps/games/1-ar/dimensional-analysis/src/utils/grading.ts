@@ -97,5 +97,5 @@ export function dotReadAsDecimal(
  * when he supplies his own.
  */
 export function dotReadAsDecimalNote(typed: string): string {
-  return `Hér er punktur lesinn sem tugabrotskomma, svo ${typed.trim()} er þúsund sinnum minna en svarið. Ef þú meintir þúsundaskil, skrifaðu töluna án punkts, eða með bili: 1 300.`;
+  return `Hér er punktur lesinn sem tugabrotskomma, svo ${typed.trim()} er þúsund sinnum minna en svarið. Ef þú meintir þúsundaskil, skrifaðu töluna án punkts eða með bili: 1 300.`;
 }

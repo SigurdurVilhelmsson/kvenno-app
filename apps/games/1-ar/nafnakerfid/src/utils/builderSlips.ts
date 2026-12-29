@@ -90,7 +90,7 @@ export function builderSlip(compound: Compound, chosen: Pick<Morpheme, 'text' | 
   const roots = [of(target, 'root'), of(chosen, 'root')];
   const last = (list: string[]) => list[list.length - 1] ?? '';
   if (roots[1].length < roots[0].length && roots[1].some((root) => !roots[0].includes(root)))
-    return 'Partur í nafninu passar ekki við formúluna, og auk þess vantar part. Berðu táknin í formúlunni saman við partana.';
+    return 'Partur í nafninu passar ekki við formúluna og auk þess vantar part. Berðu táknin í formúlunni saman við partana.';
   if (roots[1].length < roots[0].length)
     return 'Það vantar part í nafnið. Hvert frumefni í formúlunni á sinn part í því.';
   if (roots[1].length > roots[0].length)

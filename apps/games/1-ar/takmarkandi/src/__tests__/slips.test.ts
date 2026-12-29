@@ -188,7 +188,7 @@ describe('Part 3: the limiting reactant', () => {
           ? /minna er af í grömmum/
           : wrongMoles < rightMoles
             ? /Mólfjöldinn einn og sér/
-            : /Þyngra hvarfefni getur vel/;
+            : /Hvarfefnið sem meira er af í grömmum klárast ekki alltaf fyrst/;
       const said = limitingPickSlip(problem, wrong);
       expect(said).toMatch(expected);
       // It names neither reactant: the line above it does that.

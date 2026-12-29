@@ -110,8 +110,8 @@ describe('the tools', () => {
       ])
     ).toEqual([
       ['Reglustika', 'Lengd', '0,1 cm', '0,05 cm'],
-      ['Mæliglas lítið', 'Rúmmál', '0,2 mL', '0,1 mL'],
-      ['Mæliglas stærra', 'Rúmmál', '1 mL', '0,5 mL'],
+      ['Minna mæliglas', 'Rúmmál', '0,2 mL', '0,1 mL'],
+      ['Stærra mæliglas', 'Rúmmál', '1 mL', '0,5 mL'],
       ['Vog', 'Massi', '0,01 g', '0,005 g'],
     ]);
   });

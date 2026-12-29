@@ -78,7 +78,7 @@ export const holds = (id: SumId, measured: readonly StripId[]) =>
 
 export const RULER_PAGE = {
   heading: 'Hvað er alltaf eins?',
-  body: 'Reglustikan er með tvo kvarða, cm ofan við og tommur neðan við. Mældu að minnsta kosti þrjá borða og finndu reikning sem gefur sömu tölu fyrir þá alla.',
+  body: 'Reglustikan er með tvo kvarða, cm ofan við og tommur neðan við. Mældu að minnsta kosti þrjá borða og finndu reikniaðgerð sem gefur sömu tölu fyrir þá alla.',
   found: [
     'Borðarnir eru mislangir en {cm / tommur} er alltaf {2,54}.',
     '{2,54 cm} og {1 tomma} eru því tvö nöfn á sömu lengd. Hlutfall þeirra heitir umreikningsstuðull og er notað til að skipta um einingu.',
@@ -93,7 +93,7 @@ export function rulerLine(measured: readonly StripId[], tried: SumId | null): st
       ? 'Mældu einn borða í viðbót.'
       : `Mældu ${left === 2 ? 'tvo' : 'þrjá'} borða í viðbót.`;
   }
-  if (tried === null) return 'Prófaðu nú reikning á tölunum.';
+  if (tried === null) return 'Prófaðu nú reikniaðgerð á tölunum.';
   return holds(tried, measured)
     ? 'Sama talan fyrir alla borðana.'
     : 'Ekki sama talan fyrir alla borðana.';
@@ -179,7 +179,7 @@ export const LATER_PREDICTIONS: readonly ScalePrediction[] = [
     outcome: 'sami',
     explanation: [
       `Gráðurnar eru jafnstórar á báðum kvörðum. Talan hækkar um ${WARM[1] - WARM[0]} á þeim báðum.`,
-      'Núllin standa hins vegar ekki á sama stað: {0 °C} eru {273 K}, eða nákvæmar {273,15 K}. Hér er það mismunurinn sem helst en ekki hlutfallið, svo enginn umreikningsstuðull er til. Æfingin Hitastig er um þennan umreikning.',
+      'Núllin standa hins vegar ekki á sama stað: {0 °C} eru {273 K}, eða nákvæmar {273,15 K}. Hér helst mismunurinn óbreyttur en ekki hlutfallið, svo enginn umreikningsstuðull er til. Æfingin Hitastig er um þennan umreikning.',
     ],
   },
 ];

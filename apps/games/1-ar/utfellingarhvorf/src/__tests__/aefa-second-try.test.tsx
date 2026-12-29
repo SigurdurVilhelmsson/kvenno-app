@@ -172,7 +172,7 @@ describe('"Reyna aftur"', () => {
 
     expect(checked(container)).toEqual([optionText(item.verdict.rule)]);
     expect(document.activeElement).toBe(
-      ui.getByRole('radiogroup', { name: 'Leysist það upp í vatni?' })
+      ui.getByRole('radiogroup', { name: 'Er efnið auðleyst eða torleyst í vatni?' })
     );
     unmount();
   });

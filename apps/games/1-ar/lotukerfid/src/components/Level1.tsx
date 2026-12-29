@@ -70,7 +70,7 @@ export function firstTryText(question: Question, picked: string): string {
   }
   const cell = ELEMENTS.find((e) => e.symbol === picked);
   if (!cell) return '';
-  const chose = `Þú valdir ${nameInSentence(cell)} (${cell.symbol})`;
+  const chose = `Þú valdir ${cell.symbol} (${nameInSentence(cell)})`;
   return question.type === 'find-by-name'
     ? `${chose}. Leitaðu að tákninu ${question.element.symbol} í lotukerfinu.`
     : `${chose}, sem er í lotu ${cell.period}, flokki ${cell.group}.`;
@@ -221,11 +221,11 @@ export function Level1({ onBack, onComplete }: Level1Props) {
           <p>
             Í hverjum reit er <strong>sætistalan</strong> efst (fjöldi róteinda),{' '}
             <strong>efnatáknið</strong> í miðjunni (t.d. Na) og <strong>meðalatómmassinn</strong>{' '}
-            neðst. <strong>Liturinn</strong> segir hvaða tegundar frumefnið er, og litirnir eru
+            neðst. <strong>Liturinn</strong> segir hvaða tegundar frumefnið er og litirnir eru
             skýrðir með töflunni.
           </p>
           <p className="mt-2">
-            Dæmi: Kopar (Cu) er hliðarmálmur. Hliðarmálmarnir eru í miðri töflunni, og kopar er í
+            Dæmi: Kopar (Cu) er hliðarmálmur. Hliðarmálmarnir eru í miðri töflunni og kopar er í
             lotu 4. Málmarnir hægra megin við þá, til dæmis ál og blý, kallast tregir málmar.
           </p>
         </InfoBox>
@@ -233,7 +233,7 @@ export function Level1({ onBack, onComplete }: Level1Props) {
         <InfoBox kind="watch" level={3}>
           <p>
             Taflan hér sýnir {ELEMENTS.length} af 118 frumefnum: öll í lotum 1 til 4 og sex að auki.
-            Þess vegna eru eyður í lotum 5 og 6, og lotu 7 vantar.
+            Þess vegna eru eyður í lotum 5 og 6 og lotu 7 vantar.
           </p>
         </InfoBox>
       </TeachingPage>

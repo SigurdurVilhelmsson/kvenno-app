@@ -78,9 +78,10 @@ const TOTAL_STEPS = TOTAL * STEPS.length;
 const decimals = (value: number, places = 2) => formatDecimal(value, places);
 
 /** Said under the field for an entry that is no number. It is not a try. */
-export const UNREADABLE_ANSWER = 'Ógilt gildi. Skrifaðu tölu, t.d. 12,5';
+export const UNREADABLE_ANSWER =
+  'Ég gat ekki lesið töluna. Skrifaðu hana með kommu, til dæmis 12,5.';
 /** Said under the field for zero or less, which no mass or yield here is. It is not a try. */
-export const NOT_POSITIVE = 'Svarið er stærra en núll. Skrifaðu tölu, t.d. 12,5';
+export const NOT_POSITIVE = 'Svarið er stærra en núll. Skrifaðu tölu, t.d. 12,5.';
 
 const LIMITING_QUESTION = 'Hvort hvarfefnið er takmarkandi?';
 

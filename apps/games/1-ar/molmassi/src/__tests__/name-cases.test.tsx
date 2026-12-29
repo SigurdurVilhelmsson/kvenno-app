@@ -106,7 +106,7 @@ describe('Part 2 questions', () => {
   it('asks for súrefnisatóm, not Súrefni-atóm', () => {
     const q = generateProblem(byFormula('H₂SO₄'), 'moles_to_element_atoms').questionText;
     expect(q).toMatch(
-      /^Hversu mörg súrefnisatóm \(O\) eru í [\d,]+ mól af brennisteinssýru \(H₂SO₄\)\?$/
+      /^Hversu mörg súrefnisatóm \(O\) eru í [\d,]+ mól(?:i|um) af brennisteinssýru \(H₂SO₄\)\?$/
     );
   });
 });

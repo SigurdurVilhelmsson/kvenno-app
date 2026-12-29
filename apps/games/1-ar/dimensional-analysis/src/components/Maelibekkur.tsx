@@ -296,14 +296,14 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
           setup={(revealed) => (
             <SightPicture tool={STAERRA} level={READING_LEVEL} revealed={revealed} />
           )}
-          question="Þú lest af mæliglasi með augað fyrir ofan vatnsyfirborðið. Hvernig verður aflesturinn?"
+          question="Þú lest af mæliglasi með augað fyrir ofan vatnsborðið. Hvernig verður aflesturinn?"
           options={[
             { id: 'har', label: 'Of hár' },
             { id: 'rettur', label: 'Réttur' },
             { id: 'lagur', label: 'Of lágur' },
           ]}
           outcome="har"
-          explanation="Kvarðinn er framan á glasinu en neðsti hluti vatnsborðsins er í miðju þess. Sjónlína ofan frá hittir kvarðann því ofar en vatnsborðið er, og aflesturinn verður of hár. Neðan frá verður hann of lágur. Þess vegna á augað að vera í sömu hæð og vatnsyfirborðið."
+          explanation="Kvarðinn er framan á glasinu en neðsti hluti vatnsborðsins er í miðju þess. Sjónlína ofan frá hittir kvarðann því ofar en vatnsborðið er og aflesturinn verður of hár. Neðan frá verður hann of lágur. Þess vegna á augað að vera í sömu hæð og vatnsborðið."
           onDone={() => setPredicted((p) => ({ ...p, meniscus: true }))}
         >
           {null}
@@ -497,7 +497,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
         return (
           <LabBench
             task={prompt(
-              `${tool.name}: hvert er minnsta bilið sem hægt er að lesa, og hver er óvissan?`,
+              `${tool.name}: hvert er minnsta bilið sem hægt er að lesa og hver er óvissan?`,
               'Óvissa mælitækis er ± helmingur af minnsta bilinu.'
             )}
             apparatus={

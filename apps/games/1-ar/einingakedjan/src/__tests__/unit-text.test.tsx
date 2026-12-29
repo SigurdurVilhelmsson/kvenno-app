@@ -184,7 +184,9 @@ describe('the screen holds units whole where it builds sentences around them', (
     toOutcome(view);
 
     const line = view.getByText(/Þú spáðir/);
-    expect(line.textContent).toBe('Þú spáðir g Mg, en keðjan endar í g Mg·g Mg / mól Mg.');
+    expect(line.textContent).toBe(
+      'Þú spáðir einingunni g Mg, en keðjan endar í einingunni g Mg·g Mg / mól Mg.'
+    );
     expect(heldIn(line)).toEqual(['g Mg', 'g Mg', 'g Mg', 'mól Mg']);
   });
 });

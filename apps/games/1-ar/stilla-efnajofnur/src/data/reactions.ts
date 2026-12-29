@@ -54,7 +54,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'MgO', elements: { Mg: 1, O: 1 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'O₂ hefur 2 súrefnisatóm, svo þú þarft 2 MgO til að stilla.',
+    hint: 'Í O₂ eru 2 súrefnisatóm, svo þú þarft 2MgO til að stilla.',
   },
   {
     id: 4,
@@ -64,7 +64,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'NH₃', elements: { N: 1, H: 3 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'N₂ gefur 2 nituratóm, svo þú þarft 2 NH₃.',
+    hint: 'N₂ gefur 2 nituratóm, svo þú þarft 2NH₃.',
   },
   {
     id: 5,
@@ -74,7 +74,7 @@ export const REACTIONS: Reaction[] = [
     ],
     products: [{ formula: 'Fe₂O₃', elements: { Fe: 2, O: 3 }, coefficient: 2 }],
     difficulty: 'easy',
-    hint: 'Byrjaðu á járni: Fe₂O₃ hefur 2 Fe, svo 2 Fe₂O₃ þarf 4 Fe.',
+    hint: 'Byrjaðu á járni: í Fe₂O₃ eru 2 Fe, svo 2Fe₂O₃ þarf 4 Fe.',
   },
   {
     id: 6,
@@ -161,7 +161,7 @@ export const REACTIONS: Reaction[] = [
       { formula: 'H₂O', elements: { H: 2, O: 1 }, coefficient: 2 },
     ],
     difficulty: 'medium',
-    hint: 'Na₂SO₄ þarf 2 Na: byrjaðu með 2 NaOH.',
+    hint: 'Na₂SO₄ þarf 2 Na: byrjaðu á 2NaOH.',
   },
   {
     id: 13,

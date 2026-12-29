@@ -175,7 +175,7 @@ function App() {
                 data-level-card="naermynd"
                 onClick={() => setScreen('naermynd')}
                 title="Nærmynd"
-                subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, ögn fyrir ögn, og hvers vegna peran logar skært, dauft eða alls ekki."
+                subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, eind fyrir eind, og hvers vegna peran logar skært, dauft eða alls ekki."
               />
 
               {/* Rafkleyfi (book ch. 11): what a solute becomes in water, before its amount is
@@ -186,7 +186,7 @@ function App() {
                 data-level-card={0}
                 onClick={() => setScreen('level0')}
                 title="Rafkleyfi"
-                subtitle="Hvað verður um efnið þegar það leysist upp, og leiðir lausnin rafstraum?"
+                subtitle="Hvað verður um efnið þegar það leysist upp og leiðir lausnin rafstraum?"
                 description="Sterkur rafkleyfi, veikur rafkleyfi, órafkleyft efni"
                 result={levelResult(0)}
               />

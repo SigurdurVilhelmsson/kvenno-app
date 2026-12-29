@@ -49,7 +49,7 @@ export const ISOTOPE_SAMPLES: IsotopeSample[] = [
       { massNumber: 21, mass: 20.994, percent: 0.47 },
       { massNumber: 22, mass: 21.9914, percent: 7.69 },
     ],
-    note: 'Loftsteinn sem fannst í Indiana tók þetta neon upp á ferð sinni um sólkerfið. Neon á jörðinni hefur meðalatómmassann 20,18 amu, og það er talan í lotukerfinu. Gnægð samsætanna fer eftir uppruna sýnisins.',
+    note: 'Loftsteinn sem fannst í Indiana tók þetta neon upp á ferð sinni um sólkerfið. Neon á jörðinni hefur meðalatómmassann 20,18 amu og það er talan í lotukerfinu. Gnægð samsætanna fer eftir uppruna sýnisins.',
   },
   {
     symbol: 'Mg',

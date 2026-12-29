@@ -46,3 +46,8 @@ export function ionFormula(ion: Ion): string {
 export function chargeText(charge: number): string {
   return `${Math.abs(charge)}${charge > 0 ? '+' : '−'}`;
 }
+
+/** `+1`, `−2`: the charge as a number in a sum, with its sign before it (Siggi, 2026-12-29). */
+export function signedCharge(charge: number): string {
+  return `${charge > 0 ? '+' : '−'}${Math.abs(charge)}`;
+}

@@ -249,7 +249,7 @@ export const level3Challenges: Level3Challenge[] = [
     id: 'L3-2',
     type: 'error_analysis',
     prompt:
-      'María reyndi að breyta 250 mL í L. Hún fékk 250000 L. Hvað fór úrskeiðis og hvað er rétta svarið?',
+      'María reyndi að breyta 250 mL í L. Hún fékk 250000 L. Hvað fór úrskeiðis og hvert er rétta svarið?',
     incorrectWork: '250 mL × (1000 mL / 1 L) = 250000 L',
     correctAnswer: 0.25,
     correctUnit: 'L',
@@ -275,7 +275,7 @@ export const level3Challenges: Level3Challenge[] = [
     id: 'L3-4',
     type: 'synthesis',
     prompt:
-      'Þú mælir 50,0 mL af lausn með eðlismassa 2,50 g/mL. Hversu mörg kg er þetta? Gefðu svar í 3 markverðum stöfum.',
+      'Þú mælir 50,0 mL af lausn með eðlismassa 2,50 g/mL. Hversu mörg kg eru þetta? Gefðu svarið með 3 markverðum stöfum.',
     startValue: 50.0,
     startUnit: 'mL',
     density: 2.5,
@@ -297,7 +297,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 13,
     requireInteger: true,
     explanation:
-      '2,0 L = 2000 mL. 2000 mL ÷ 150 mL = 13,3. Aðeins heilir skammtar teljast, svo þeir verða 13.',
+      '2,0 L = 2000 mL. 2000 mL / 150 mL = 13,3. Aðeins heilir skammtar teljast, svo þeir verða 13.',
   },
   {
     id: 'L3-6',
@@ -334,7 +334,7 @@ export const level3Challenges: Level3Challenge[] = [
   {
     id: 'L3-8',
     type: 'synthesis',
-    prompt: 'Eðlismassi kopar er 8,96 g/cm³. Breyttu þessu í kg/m³.',
+    prompt: 'Eðlismassi kopars er 8,96 g/cm³. Breyttu þessu í kg/m³.',
     startValue: 8.96,
     startUnit: 'g/cm³',
     startLabel: 'Eðlismassi',
@@ -350,7 +350,7 @@ export const level3Challenges: Level3Challenge[] = [
     incorrectWork: '3 klst × (60 mín / 1 klst) = 180 s',
     correctAnswer: 10800,
     correctUnit: 's',
-    errorExplanation: 'Jón gleymdi að breyta mínútum í sekúndur',
+    errorExplanation: 'Jón gleymdi að breyta mínútum í sekúndur.',
     correctMethod: ['60 mín / 1 klst', '60 s / 1 mín'],
   },
   {
@@ -393,7 +393,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionUnit: 'mL',
     expectedAnswer: 20,
     requireInteger: true,
-    explanation: 'Deila heildarmagni með skammtastærð. 500 mL ÷ 25 mL = 20 skammtar',
+    explanation: 'Deildu heildarmagninu með skammtastærðinni: 500 mL / 25 mL = 20 skammtar.',
   },
   {
     id: 'L3-12',
@@ -417,7 +417,7 @@ export const level3Challenges: Level3Challenge[] = [
     id: 'L3-13',
     type: 'real_world',
     prompt:
-      '💊 Lyf inniheldur 250 mg af virka efninu per töflu. Sjúklingur þarf 1,5 g á dag. Hversu margar töflur þarf hann?',
+      '💊 Í hverri töflu af lyfinu eru 250 mg af virka efninu. Sjúklingur þarf 1,5 g á dag. Hversu margar töflur þarf hann?',
     startValue: 1.5,
     startUnit: 'g',
     startLabel: 'Dagsskammtur',
@@ -426,7 +426,8 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hverri töflu',
     expectedAnswer: 6,
     requireInteger: true,
-    explanation: 'Fyrst breyta g í mg (1,5 g = 1500 mg), síðan deila með 250 mg/töflu = 6 töflur',
+    explanation:
+      'Breyttu fyrst g í mg (1,5 g = 1500 mg) og deildu síðan með 250 mg/töflu: 1500 mg / (250 mg/töflu) = 6 töflur.',
   },
   {
     id: 'L3-14',
@@ -446,18 +447,18 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'error_analysis',
     prompt:
       'Nemandi reyndi að reikna massa úr rúmmáli. Hann hafði 50 mL og eðlismassa 2,7 g/mL en fékk 18,5 g. Hvað fór úrskeiðis?',
-    incorrectWork: '50 mL ÷ 2,7 g/mL = 18,5 g',
+    incorrectWork: '50 mL / (2,7 g/mL) = 18,5 g',
     correctAnswer: 135,
     correctUnit: 'g',
     errorExplanation:
-      'Nemandinn deildi í stað þess að margfalda. Rétt: m = ρ × V = 2,7 g/mL × 50 mL = 135 g',
+      'Nemandinn deildi í stað þess að margfalda. Rétt: m = ρ × V = 2,7 g/mL × 50 mL = 135 g.',
     correctMethod: ['2,7 g / 1 mL'],
   },
   {
     id: 'L3-18',
     type: 'real_world',
     prompt:
-      '💧 Efnafræðitilraun þarf 2,5 L af vatni. Þú hefur 250 mL flöskur. Hversu margar flöskur þarftu?',
+      '💧 Í efnafræðitilraun þarf 2,5 L af vatni. Þú ert með 250 mL flöskur. Hversu margar flöskur þarftu?',
     startValue: 2.5,
     startUnit: 'L',
     startLabel: 'Vatn alls',
@@ -466,7 +467,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hverri flösku',
     expectedAnswer: 10,
     requireInteger: true,
-    explanation: 'Umbreyta 2,5 L í mL: 2500 mL. Síðan 2500 ÷ 250 = 10 flöskur',
+    explanation: 'Breyttu fyrst 2,5 L í mL: 2500 mL. Síðan er 2500 mL / 250 mL = 10 flöskur.',
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -504,7 +505,7 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'synthesis',
     context: 'eldhús',
     prompt:
-      '🥧 Uppskrift þarf 4 oz af smjöri en pakkningin er merkt í grömmum. Hversu mörg g þarftu? (1 oz = 28,35 g)',
+      '🥧 Í uppskrift þarf 4 oz af smjöri en pakkningin er merkt í grömmum. Hversu mörg g þarftu? (1 oz = 28,35 g)',
     startValue: 4,
     startUnit: 'oz',
     startLabel: 'Magn',
@@ -522,14 +523,14 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'derivation',
     context: 'eldhús',
     prompt:
-      '🍰 Þú þrefaldar uppskrift sem þarf 1,5 dl af sykri. Hversu marga mL af sykri þarftu alls? (1 dl = 100 mL)',
+      '🍰 Þú þrefaldar uppskrift með 1,5 dL af sykri. Hversu marga mL af sykri þarftu alls? (1 dL = 100 mL)',
     startValue: 1.5,
     startUnit: 'dl',
     targetUnit: 'mL',
     expectedAnswer: 450,
     scientificNotation: false,
     correctMethod: ['3 uppskriftir / 1 uppskrift', '100 mL / 1 dl'],
-    hint: 'Þrefaldaðu fyrst magnið, umbreyttu svo dl í mL — eða öfugt, svarið er það sama.',
+    hint: 'Þrefaldaðu fyrst magnið og umbreyttu svo dL í mL, eða öfugt. Svarið er það sama.',
   },
   {
     id: 'L3-COOK-4',
@@ -559,7 +560,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hvert deig',
     expectedAnswer: 4,
     requireInteger: true,
-    explanation: '2 kg = 2000 g. 2000 g ÷ 500 g/deig = 4 deig.',
+    explanation: '2 kg = 2000 g. 2000 g / (500 g/deig) = 4 deig.',
   },
 
   // ─── APÓTEK ────────────────────────────────────────────────────────────────
@@ -625,7 +626,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Í hverju hylki',
     expectedAnswer: 3,
     requireInteger: true,
-    explanation: '0,6 g = 600 mg. 600 mg ÷ 200 mg/hylki = 3 hylki.',
+    explanation: '0,6 g = 600 mg. 600 mg / (200 mg/hylki) = 3 hylki.',
   },
   {
     id: 'L3-PHARM-5',
@@ -638,7 +639,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 120,
     scientificNotation: false,
     correctMethod: ['60 mín / 1 klst'],
-    hint: 'Mínúturnar eiga að styttast út — settu þær í nefnara stuðulsins.',
+    hint: 'Mínúturnar eru í nefnara hraðans og eiga að styttast út. Settu þær því í teljara stuðulsins.',
   },
 
   // ─── VERKFRÆÐI ─────────────────────────────────────────────────────────────
@@ -662,7 +663,7 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'real_world',
     context: 'verkfræði',
     prompt:
-      '🔩 Skrúfupakki inniheldur 50 skrúfur. Verkefnið þarf 325 skrúfur. Hversu marga pakka þarftu að kaupa?',
+      '🔩 Skrúfupakki inniheldur 50 skrúfur. Í verkefnið þarf 325 skrúfur. Hversu marga pakka þarftu að kaupa?',
     startValue: 325,
     startUnit: 'skrúfur',
     startLabel: 'Skrúfur alls',
@@ -672,7 +673,7 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 7,
     requireInteger: true,
     explanation:
-      '325 ÷ 50 = 6,5 pakkar. Þú getur ekki keypt hálfan pakka, svo það þarf að kaupa 7 — hér er námundað upp.',
+      '325 / 50 = 6,5 pakkar. Þú getur ekki keypt hálfan pakka, svo það þarf að kaupa 7. Hér er námundað upp.',
   },
   {
     id: 'L3-ENG-3',
@@ -701,13 +702,13 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Massi múrsteins',
     expectedAnswer: 800,
     requireInteger: true,
-    explanation: '2 tonn = 2000 kg. 2000 kg ÷ 2,5 kg/stein = 800 steinar.',
+    explanation: '2 tonn = 2000 kg. 2000 kg / (2,5 kg/stein) = 800 steinar.',
   },
   {
     id: 'L3-ENG-5',
     type: 'derivation',
     context: 'verkfræði',
-    prompt: '⚡ Rafmagnsofn hefur aflið 1500 W. Hversu mörg kW er það?',
+    prompt: '⚡ Rafmagnsofn hefur aflið 1500 W. Hversu mörg kW eru það?',
     startValue: 1500,
     startUnit: 'W',
     targetUnit: 'kW',
@@ -758,7 +759,7 @@ export const level3Challenges: Level3Challenge[] = [
     portionLabel: 'Lengd laugar',
     expectedAnswer: 40,
     requireInteger: true,
-    explanation: '1 km = 1000 m. 1000 m ÷ 25 m/ferð = 40 ferðir.',
+    explanation: '1 km = 1000 m. 1000 m / (25 m/ferð) = 40 ferðir.',
   },
   {
     id: 'L3-SPORT-4',
@@ -860,6 +861,6 @@ export const level3Challenges: Level3Challenge[] = [
     expectedAnswer: 47,
     requireInteger: true,
     explanation:
-      '3,5 km = 3500 m. 3500 m ÷ 73 m/flugvél = 47,9 — hér er námundað niður, því hálf flugvél kemst ekki fyrir.',
+      '3,5 km = 3500 m. 3500 m / (73 m/flugvél) = 47,9. Hér er námundað niður því hálf flugvél kemst ekki fyrir.',
   },
 ];

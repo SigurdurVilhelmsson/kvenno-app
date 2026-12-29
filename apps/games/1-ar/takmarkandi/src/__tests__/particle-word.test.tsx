@@ -78,7 +78,7 @@ describe('2. Hve mikið myndast?', () => {
       expectNoMolecules(container, `question ${q + 1}`);
       expect(
         Array.from(container.querySelectorAll('*')).filter((e) =>
-          /^\d+ eindir \(stuðull: \d+\)$/.test(e.textContent ?? '')
+          /^Eindir: \d+ \(stuðull: \d+\)$/.test(e.textContent ?? '')
         ).length
       ).toBeGreaterThanOrEqual(2);
 

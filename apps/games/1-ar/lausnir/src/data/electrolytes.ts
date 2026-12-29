@@ -158,7 +158,7 @@ export const SOLUTES: Solute[] = [
     formula: 'KNO₃',
     kind: 'jonaefni',
     observable: 'Saltpétur, notaður í áburð.',
-    why: 'Kalíumsölt eru alltaf auðleyst, og auðleyst jónaefni klofnar algjörlega.',
+    why: 'Kalíumsölt eru alltaf auðleyst og auðleyst jónaefni klofnar algjörlega.',
     dissociation: 'KNO₃(s) → K⁺(aq) + NO₃⁻(aq)',
   },
   {
@@ -167,7 +167,7 @@ export const SOLUTES: Solute[] = [
     formula: 'H₂SO₄',
     kind: 'sterk-syra',
     observable: 'Sýran í bílarafgeymum. Þykk og olíukennd.',
-    why: 'Sterk sýra. Fyrri róteindin fer af öllum sameindunum, svo lausnin er full af jónum. Sú seinni fer aðeins af hluta þeirra.',
+    why: 'Fyrri róteindin fer af öllum sameindunum, svo lausnin er full af jónum. Sú seinni fer aðeins af hluta þeirra.',
     dissociation: 'H₂SO₄(aq) → H⁺(aq) + HSO₄⁻(aq)',
   },
   {
@@ -176,7 +176,7 @@ export const SOLUTES: Solute[] = [
     formula: 'CH₃COOH',
     kind: 'veik-syra',
     observable: 'Edik er um 5 % ediksýra í vatni.',
-    why: 'Veik sýra. Í ediki gefur innan við ein sameind af hverjum hundrað frá sér róteind. Hinar eru heilar.',
+    why: 'Í ediki gefur innan við ein sameind af hverjum hundrað frá sér róteind. Hinar eru heilar.',
     dissociation: 'CH₃COOH(aq) ⇌ CH₃COO⁻(aq) + H⁺(aq)',
   },
   {
@@ -194,7 +194,7 @@ export const SOLUTES: Solute[] = [
     formula: 'NH₃',
     kind: 'veikur-basi',
     observable: 'Lyktin af sumum hreinsiefnum.',
-    why: 'Veikur basi. Ammóníak tekur við róteind frá vatni, en aðeins lítill hluti sameindanna gerir það.',
+    why: 'Ammóníak tekur við róteind frá vatni, en aðeins lítill hluti sameindanna gerir það.',
     dissociation: 'NH₃(aq) + H₂O(l) ⇌ NH₄⁺(aq) + OH⁻(aq)',
   },
   {
@@ -203,7 +203,7 @@ export const SOLUTES: Solute[] = [
     formula: 'H₂CO₃',
     kind: 'veik-syra',
     observable: 'Myndast þegar koldíoxíð leysist í vatni, til dæmis í gosi.',
-    why: 'Veik sýra. Aðeins lítill hluti sameindanna gefur frá sér róteind, svo jónirnar eru fáar.',
+    why: 'Aðeins lítill hluti sameindanna gefur frá sér róteind, svo jónirnar eru fáar.',
     dissociation: 'H₂CO₃(aq) ⇌ H⁺(aq) + HCO₃⁻(aq)',
   },
   {
@@ -211,7 +211,7 @@ export const SOLUTES: Solute[] = [
     name: 'Saltpéturssýrlingur',
     formula: 'HNO₂',
     kind: 'veik-syra',
-    observable: 'Nítrítsölt af henni eru notuð til að verja unnar kjötvörur.',
+    observable: 'Sölt hans, nítrít, eru notuð til að rotverja unnar kjötvörur.',
     why: 'Veik sýra. Hún er ekki sama efni og saltpéturssýra, HNO₃, sem er sterk. Eitt súrefnisatóm skilur á milli.',
     dissociation: 'HNO₂(aq) ⇌ H⁺(aq) + NO₂⁻(aq)',
   },

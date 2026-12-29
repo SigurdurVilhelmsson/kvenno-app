@@ -48,7 +48,7 @@ describe('Level 2', () => {
     const answer = applyFactorPath(problem.startValue, problem.correctPath);
     render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} problems={level2Problems.slice(index)} />);
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
-    fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
     for (const factor of problem.correctPath) {
       const label = factor.split(' / ').join('');
       fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent === label)!);

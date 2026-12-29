@@ -141,7 +141,7 @@ export const KIND_ITEMS: KindItem[] = [
     equation: '2H₂(g) + O₂(g) → 2H₂O(g)',
     context: 'Vetni brennur með hvelli.',
     kinds: ['samruni', 'bruni'],
-    note: 'Þetta hvarf er hvort tveggja: tvö efni sameinast í eitt, og vetnið brennur í súrefni.',
+    note: 'Þetta hvarf er hvort tveggja: tvö efni sameinast í eitt og vetnið brennur í súrefni.',
   },
   {
     type: 'kind',

@@ -126,7 +126,7 @@ export function diagnoseMistake(userValue: number, compound: Compound): string |
 
 /** The method part 1 teaches, for a wrong answer no known mistake makes. */
 export const MOLAR_MASS_METHOD =
-  'Teldu atómin af hverju frumefni, flettu upp atómmassa þeirra, margfaldaðu og leggðu saman.';
+  'Teldu atóm hvers frumefnis, flettu upp atómmassa þeirra, margfaldaðu og leggðu saman.';
 
 /** The readings of a formula that are mistakes, most telling first, with what each is told. */
 const MISREADINGS: { reading: Reading; applies: (formula: string) => boolean; reason: string }[] = [
@@ -140,7 +140,7 @@ const MISREADINGS: { reading: Reading; applies: (formula: string) => boolean; re
     reading: { subscripts: true, groups: true, water: 'one' },
     applies: (formula) => formula.includes('·'),
     reason:
-      'Þú virðist hafa talið kristalvatnið einu sinni. Talan fyrir framan H₂O segir hve margar vatnssameindir fylgja.',
+      'Þú virðist aðeins hafa talið kristalvatnið einu sinni. Talan fyrir framan H₂O segir hve margar vatnssameindir fylgja.',
   },
   {
     reading: { subscripts: true, groups: false, water: 'all' },

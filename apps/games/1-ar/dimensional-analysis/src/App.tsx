@@ -141,7 +141,7 @@ function App() {
           {/* On the menu only: a section screen opens with its SectionBar. */}
           {screen === 'menu' && (
             <p className="text-lg text-warm-600 text-center mb-4 sm:mb-8 phone:sr-only">
-              Kvennaskólinn - Efnafræði 1. ár
+              Kvennaskólinn – Efnafræði 1. ár
             </p>
           )}
 
@@ -215,7 +215,7 @@ function App() {
                   data-level-card={0}
                   onClick={() => setScreen('level0')}
                   title="Markverðir stafir"
-                  description="Hversu nákvæm er mælingin, og hvernig skrifarðu það niður?"
+                  description="Hversu nákvæm er mælingin og hvernig skrifarðu það niður?"
                   result={levelResult(0)}
                 />
                 <MenuCard
@@ -264,8 +264,8 @@ function App() {
               <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
                 <h2 className="font-semibold text-amber-800 mb-2">Af hverju einingagreining?</h2>
                 <p className="text-sm text-amber-700">
-                  Árið 1999 tapaðist Mars Climate Orbiter geimfarið vegna einingavillu — eitt teymi
-                  notaði pund-kraft, annað Newton. Einingagreining kemur í veg fyrir slíkar villur í
+                  Árið 1999 tapaðist geimfarið Mars Climate Orbiter vegna einingavillu: annað teymið
+                  notaði pundkraft en hitt njúton. Einingagreining kemur í veg fyrir slíkar villur í
                   lyfjafræði, verkfræði og öllum vísindum.
                 </p>
               </div>
