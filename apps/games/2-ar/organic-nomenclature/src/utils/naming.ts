@@ -242,3 +242,6 @@ export function isSameUnbranchedChain(
   const mirrored = target.bonds.map((b) => ({ ...b, position: target.carbons - b.position }));
   return sameBondsAsDrawn(built.bonds, target.bonds) || sameBondsAsDrawn(built.bonds, mirrored);
 }
+
+/** A name that opens a sentence takes a capital, as elsewhere in the game. */
+export const capitalised = (name: string): string => `${name[0].toUpperCase()}${name.slice(1)}`;

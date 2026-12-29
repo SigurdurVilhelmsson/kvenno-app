@@ -12,16 +12,22 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { CHAIN_TITLE, ChainScreen } from './components/ChainScreen';
+import { FormsScreen } from './components/FormsScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
 import { NamePracticeScreen } from './components/NamePracticeScreen';
 import { BUILD_TITLE, StructureFromNameChallenge } from './components/StructureFromNameChallenge';
+import { StructureScreen } from './components/StructureScreen';
+import { FORMS_TITLE } from './data/forms-practice';
 import { PRACTICES, type PracticeId } from './data/naming-practice';
+import { STRUCTURE_TITLE } from './data/structure-practice';
 import { DEFAULT_PROGRESS, movedProgress, type Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | PracticeId;
+/** The sections whose best run is kept under `naming`. */
+type NamingId = PracticeId | 'forms' | 'structure';
+type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | NamingId;
 type ActiveLevel = 'menu' | Section;
 
 /** One part of the menu: a heading and the cards under it. */
@@ -111,12 +117,12 @@ function App() {
     if (better(correct, total, progress.chainCorrect, progress.chainTotal))
       updateProgress({ chainCorrect: correct, chainTotal: total });
   };
-  const recordNaming = (id: PracticeId, correct: number, total: number) => {
+  const recordNaming = (id: NamingId, correct: number, total: number) => {
     const best = progress.naming?.[id];
     if (better(correct, total, best?.correct, best?.total))
       updateProgress({ naming: { ...progress.naming, [id]: { correct, total } } });
   };
-  const namingResult = (id: PracticeId): string | null => {
+  const namingResult = (id: NamingId): string | null => {
     const best = progress.naming?.[id];
     return best ? resultLabel(best.correct, best.total) : null;
   };
@@ -144,6 +150,22 @@ function App() {
     return (
       <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
         <ChainScreen onComplete={recordChain} onBack={toMenu} />
+      </main>
+    );
+  }
+
+  if (activeLevel === 'forms') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <FormsScreen onComplete={(c, n) => recordNaming('forms', c, n)} onBack={toMenu} />
+      </main>
+    );
+  }
+
+  if (activeLevel === 'structure') {
+    return (
+      <main className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2">
+        <StructureScreen onComplete={(c, n) => recordNaming('structure', c, n)} onBack={toMenu} />
       </main>
     );
   }
@@ -187,8 +209,9 @@ function App() {
             Lærðu IUPAC-nafnakerfið fyrir lífrænar sameindir
           </p>
 
-          {/* Eleven cards are too many to read as one list, so they stand under two headings
-              (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group. */}
+          {/* The cards are too many to read as one list, so they stand under headings
+              (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group, and
+              last what a third-year elective adds. */}
           <MenuPart id="vetniskolefni" title="Vetniskolefni">
             <MenuCard
               tone={1}
@@ -320,6 +343,51 @@ function App() {
               subtitle="Endingarnar -sýra og -at"
               description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
               result={namingResult('acids')}
+            />
+          </MenuPart>
+
+          {/* What the third-year elective adds in its first two weeks. It stands last and under
+              the course's name, so that a second-year student sees where their own part ends. */}
+          <MenuPart id="framhald" title="Framhald í EFNA3LÍ05">
+            <MenuCard
+              tone="aefing"
+              icon="🌿"
+              data-level-card="halogens"
+              onClick={() => open('halogens')}
+              title={PRACTICES.halogens.title}
+              subtitle="Klór, bróm, ísóprópýl og tert-bútýl"
+              description="Halógenatóm er hliðarhópur eins og metýl. Nefndu sameindir með halógenum og hliðarhópum sem eru sjálfir greinóttir."
+              result={namingResult('halogens')}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="🐟"
+              data-level-card="amines"
+              onClick={() => open('amines')}
+              title={PRACTICES.amines.title}
+              subtitle="Súrefni í keðju og nituratóm"
+              description="Nefndu etera með -oxý- og veldu endinguna -amín eða -amíð. Hópur á nituratóminu fær N í stað tölu."
+              result={namingResult('amines')}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="↔️"
+              data-level-card="forms"
+              onClick={() => open('forms')}
+              title={FORMS_TITLE}
+              subtitle="Rúmhverfur við tvítengi og á hring"
+              description="Hvaða efni eiga sér tvær hverfur? Þekktu cis og trans á teikningu og finndu hvor hópurinn hefur forgang þegar þau orð duga ekki."
+              result={namingResult('forms')}
+            />
+            <MenuCard
+              tone="aefing"
+              icon="🏗️"
+              data-level-card="structure"
+              onClick={() => open('structure')}
+              title={STRUCTURE_TITLE}
+              subtitle="Lestu nafnið og byggðu sameindina"
+              description="Veldu keðju eða hring og fjölda kolefna. Hengdu svo hópana á kolefnin sem tölurnar í nafninu vísa á."
+              result={namingResult('structure')}
             />
           </MenuPart>
 

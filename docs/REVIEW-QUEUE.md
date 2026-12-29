@@ -10348,6 +10348,65 @@ every word.
 - [ ] On a phone: setting the points on the graph with a finger, and the slider in the light section.
 - [ ] With a screen reader: each point on the graph is a slider that reads the element and its value.
 
+### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
+
+The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of
+the EFNA3LÍ05 suggestions should I build?": "All seven, in course order"). They cover what its
+naming booklet has beyond the second-year one, for the first two weeks. Claude drafted every word.
+Detail: the game's README, "Framhald í EFNA3LÍ05".
+
+**Choices to confirm**
+
+- [ ] **They stand last on the menu, under `Framhald í EFNA3LÍ05`,** which makes fifteen cards. None
+      carries `Ítarefni`, since the heading says whose they are.
+- [ ] **Eter, amín, amíð and cis and trans are now in two places:** as `Ítarefni` after part 3, for
+      second-years, and as sections here. Should the Ítarefni go, now that the elective has its own?
+- [ ] **Cis and trans come first and Z and E after,** where the two words run out.
+- [ ] **The alphabet reads `ísóprópýl` under í and `tert-bútýl` under b,** as IUPAC does, so
+      `1-ísóprópýl-4-metýlhringhexan` and `1-tert-bútýl-4-klórhringhexan`.
+- [ ] **Branched groups have only the booklet's names,** `ísóprópýl` and `tert-bútýl`. IUPAC now
+      prefers `própan-2-ýl` and `tert-bútýl`.
+- [ ] **In Frá nafni til byggingar, counting from the other end is right,** and so is a methyl group
+      built as the last carbon of the chain. The verdict says when the counting differs.
+- [ ] **The eight names to build:** 3-etýl-2-metýlhexan, 1-ísóprópýl-3-metýlhringhexan,
+      4-metýlpent-2-en, 2-metoxýpentan, 3-metýlbútan-2-ól, 4-klórpentan-2-on, 3-metýlbútansýra and
+      2-metýlbútanamíð. Should any of the booklet's topics have more than one?
+
+**Wording to read**
+
+- [ ] **The menu:** `Klór, bróm, ísóprópýl og tert-bútýl`,
+      `Halógenatóm er hliðarhópur eins og metýl. Nefndu sameindir með halógenum og hliðarhópum sem eru sjálfir greinóttir.`,
+      `Súrefni í keðju og nituratóm`,
+      `Nefndu etera með -oxý- og veldu endinguna -amín eða -amíð. Hópur á nituratóminu fær N í stað tölu.`,
+      `Rúmhverfur við tvítengi og á hring`,
+      `Hvaða efni eiga sér tvær hverfur? Þekktu cis og trans á teikningu og finndu hvor hópurinn hefur forgang þegar þau orð duga ekki.`,
+      `Lestu nafnið og byggðu sameindina` and
+      `Veldu keðju eða hring og fjölda kolefna. Hengdu svo hópana á kolefnin sem tölurnar í nafninu vísa á.`
+- [ ] **The predictions of the first two** are in `components/NamingOpenings.tsx`. The longest are
+      `Súrefnið slítur keðjuna í tvo hluta. Nafnið er byggt á stærri hlutanum, … Smærri hlutinn og súrefnið eru saman einn hliðarhópur og nafn hans endar á -oxý`,
+      `Hann fær stafinn N, sem segir að hann sé tengdur við nituratómið.` and
+      `Amíð er myndað úr karboxýlsýru: nituratóm er komið í stað OH-hópsins í COOH.`
+- [ ] **Cis, trans, E og Z** (`components/FormsOpenings.tsx`, `data/forms-practice.ts`):
+      `Sameind snýst auðveldlega um eintengi, en til að snúa tvítengi þarf að rjúfa hluta þess: um 350 kJ/mól, á móti 12 kJ/mól í etani.`,
+      `Kolefnin í hringnum halda hvert öðru föstu, svo að hópur sem vísar upp kemst ekki niður nema hringurinn rofni.`,
+      `Orðin cis og trans duga ekki hér`,
+      `Séu forgangshóparnir sömu megin er hverfan Z, en E ef þeir eru hvor sínum megin.`,
+      `Séu fyrstu atómin eins er litið á atómin sem eru tengd þeim.`,
+      `Hver þessara efna eiga sér bæði cis- og trans-hverfu?` and
+      `Ýttu á hópinn sem hefur forgang á hvoru kolefni og veldu svo hvar þeir eru.`
+- [ ] **Frá nafni til byggingar** (`components/StructureScreen.tsx`, `data/structure-practice.ts`):
+      `Lestu nafnið aftan frá`,
+      `Aftast er það sem ræður mestu í nafninu og fremst eru hliðarhóparnir.`,
+      `Veldu hóp og ýttu á kolefnið sem hann á að fara á. Ýttu aftur til að taka hann af.`,
+      `Kolefni 2 hefur ekki pláss fyrir CH₃.` and
+      `Sameindin sem þú byggðir heitir 2-metýlbútan. Berðu það saman við nafnið efst.`
+
+**Hand checks**
+
+- [ ] On a phone: is a carbon easy to press in Frá nafni til byggingar when the chain has seven?
+- [ ] With a screen reader: a carbon there reads its number and what hangs on it, and the line under
+      the drawing says what a press did.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

@@ -11,15 +11,23 @@
  * the part is.
  */
 
+import { readFamilies, type Family } from './families';
 import {
-  compareIcelandic,
+  alphabetKey,
+  AMINO,
+  compareGroups,
   esterAlkylOf,
   FAMILY_SUFFIX,
+  HALOGEN_NAMES,
   HYDROXY,
+  ISOPROPYL,
   joinParts,
+  nitrogenGroupsOf,
   numberingsOf,
+  ON_NITROGEN,
   OXO,
   sideGroupsOf,
+  TERT_BUTYL,
   unsaturation,
   type NamePart,
   type Parent,
@@ -27,7 +35,6 @@ import {
 } from './iupac';
 import { bondBetween, neighbours, type Molecule } from './molecule';
 import { BOND_ENDINGS, BRANCH_MULTIPLIERS, CHAIN_STEMS } from './naming';
-import { readOxygen, type Family } from './oxygen';
 
 /* ------------------------------------------------------------------------------------ */
 /* Words                                                                                  */
@@ -178,6 +185,12 @@ export type ParentTrace =
   | { kind: 'group-out' }
   /** Carbons marked on the far side of the oxygen that joins an ester's two parts. */
   | { kind: 'across-oxygen' }
+  /** Carbons marked on both sides of an ether's oxygen. */
+  | { kind: 'across-ether' }
+  /** Carbons marked on both sides of the nitrogen of an amine or an amide. */
+  | { kind: 'across-nitrogen' }
+  /** An unbroken chain as long as the right one, with fewer side groups on it. */
+  | { kind: 'fewer-groups' }
   /** A chain as long as the right one that the name is still not built on. */
   | { kind: 'other' };
 
@@ -197,6 +210,14 @@ export function traceParent(
   if (marked.size === 0) return { kind: 'other' };
   const alkyl = esterAlkylOf(mol);
   if (alkyl && alkyl.atoms.some((id) => marked.has(id))) return { kind: 'across-oxygen' };
+  const { carriers, groups, ethers, principal } = readFamilies(mol);
+  if (ethers.some(({ ends }) => ends.every((id) => marked.has(id)))) {
+    return { kind: 'across-ether' };
+  }
+  // The carbons on the nitrogen of the group the name ends on, the chain's own among them.
+  const main = groups.find((group) => group.family === principal);
+  const onNitrogen = main?.onNitrogen ? [main.carbon, ...main.onNitrogen] : [];
+  if (onNitrogen.filter((id) => marked.has(id)).length > 1) return { kind: 'across-nitrogen' };
   const [start] = marked;
   const seen = new Set<number>([start]);
   const queue = [start];
@@ -220,8 +241,10 @@ export function traceParent(
   // Connected, no fork, not a ring: an unbroken chain, unless it closes on itself.
   const ends = [...marked].filter((id) => within(id).length <= 1).length;
   if (marked.size > 1 && ends === 0) return { kind: 'forked' };
-  // The group the name ends on decides before length does.
-  if (marked.size > 1 && readOxygen(mol).carriers.some((id) => !marked.has(id))) {
+  // The group the name ends on decides before length does. A shorter chain on an amine's
+  // nitrogen has the group on it as well, and is only too short.
+  const reaches = principal === 'amine' && onNitrogen.some((id) => marked.has(id));
+  if (marked.size > 1 && !reaches && carriers.some((id) => !marked.has(id))) {
     return { kind: 'group-out' };
   }
   if (marked.size < target.atoms.length) return { kind: 'short', length: marked.size };
@@ -230,6 +253,17 @@ export function traceParent(
   ).length;
   const wanted = unsaturation(mol, target);
   if (held < wanted.double + wanted.triple) return { kind: 'bond-out' };
+  const hanging = (atoms: Iterable<number>, inside: ReadonlySet<number>) =>
+    [...atoms].reduce(
+      (sum, id) => sum + neighbours(mol, id).filter((next) => !inside.has(next.atom)).length,
+      0
+    );
+  if (
+    marked.size === target.atoms.length &&
+    hanging(marked, marked) < hanging(target.atoms, new Set(target.atoms))
+  ) {
+    return { kind: 'fewer-groups' };
+  }
   return { kind: 'other' };
 }
 
@@ -263,18 +297,30 @@ export function parentHint(
       : target.kind === 'ring'
         ? ` Hringurinn hefur ${size} kolefni og nafnið er byggt á honum.`
         : ` Lengsta keðjan${inIt} hefur ${size} kolefni.`;
+  if (trace.kind === 'across-ether') {
+    return `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á stærri hlutanum, og hinn er hliðarhópur ásamt súrefninu.${told}`;
+  }
+  if (trace.kind === 'fewer-groups') {
+    return 'Þessi keðja er jafn löng og sú sem nafnið er byggt á, en á henni eru færri hliðarhópar. Af jafn löngum keðjum ræður sú sem hefur fleiri hliðarhópa.';
+  }
   if (main) {
     switch (trace.kind) {
       case 'group-out': {
-        // In an alcohol or a ketone the oxygen sits on a carbon; the other groups hold one.
+        // An OH, an NH₂ or a ketone's oxygen sits on a carbon; the other groups hold one.
         const own =
-          main === 'alcohol' || main === 'ketone'
+          main === 'alcohol' || main === 'ketone' || main === 'amine'
             ? ''
             : ' Kolefnið í hópnum sjálfum telst með í keðjunni.';
         return `Keðjan sem þú merktir nær ekki yfir kolefnið sem aðalhópurinn er á. Nafnið er byggt á lengstu keðjunni sem aðalhópurinn er á.${own}${told}`;
       }
       case 'across-oxygen':
         return `Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í, og hinn hlutinn er nefndur sér, fremst í nafninu.${told}`;
+      case 'across-nitrogen':
+        return `Nituratómið á milli kolefnanna slítur keðjuna. ${
+          main === 'amide'
+            ? 'Nafnið er byggt á hlutanum sem C=O er í'
+            : 'Nafnið er byggt á lengstu keðjunni öðrum megin við það'
+        }, og hópur hinum megin er nefndur sér.${told}`;
       case 'short':
         return trace.length === 1
           ? `Þú merktir eitt kolefni. Merktu öll kolefnin í lengstu keðjunni sem aðalhópurinn er á.${told}`
@@ -391,7 +437,7 @@ export function orderStatus(parent: Parent, locants: readonly number[]): string 
 
 /** The numbers of the carbons the group the name ends on is on, under a numbering. */
 const mainUnder = (mol: Molecule, order: readonly number[]): number[] =>
-  readOxygen(mol)
+  readFamilies(mol)
     .carriers.map((id) => order.indexOf(id) + 1)
     .filter((n) => n > 0)
     .sort((a, b) => a - b);
@@ -524,6 +570,10 @@ export interface Slot {
 /** The pick that says no number is written in front of a side group or an ending. */
 export const NO_NUMBER = '';
 
+/** Whether a name has a number in it, so that its chain or ring has to be numbered. */
+export const hasNumbers = (parts: readonly NamePart[]): boolean =>
+  parts.some((part) => part.kind === 'locants' && /\d/.test(part.text));
+
 /** What the chip for `NO_NUMBER` says. */
 export const NO_NUMBER_LABEL = 'engin tala';
 
@@ -648,13 +698,28 @@ export const PHENYL = 'fenýl';
 /** What a name built on a benzene ring ends on. */
 const BENZENE = 'bensen';
 
-/** Side groups in the order of their size, a ring after the chain of its size. */
+const HALOGENS = Object.values(HALOGEN_NAMES);
+/** An ether's smaller part with its oxygen, by the number of its carbons. */
+const ETHER_GROUPS = ['metoxý', 'etoxý', 'própoxý', 'bútoxý'];
+/** The branched side groups, each beside the unbranched one with as many carbons. */
+const BRANCHED: Record<string, string> = { [ISOPROPYL]: 'própýl', [TERT_BUTYL]: 'bútýl' };
+
+/**
+ * Side groups in the order they are shown: carbon groups by their size, a branched one and
+ * a ring after the chain of its size, then halogens, ethers and what remains.
+ */
 const groupRank = (group: string): number => {
   const base = baseOf(group);
-  const ring = base.startsWith('hring');
-  const size = ALKYLS.indexOf(ring ? base.slice('hring'.length) : base);
   const multiplier = Object.values(BRANCH_MULTIPLIERS).indexOf(group.slice(0, -base.length));
-  return (size < 0 ? 50 : size) * 100 + (ring ? 50 : 0) + multiplier;
+  const place = (): number => {
+    if (HALOGENS.includes(base)) return 2000 + HALOGENS.indexOf(base) * 100;
+    if (ETHER_GROUPS.includes(base)) return 3000 + ETHER_GROUPS.indexOf(base) * 100;
+    if (base in BRANCHED) return ALKYLS.indexOf(BRANCHED[base]) * 100 + 25;
+    const ring = base.startsWith('hring');
+    const size = ALKYLS.indexOf(ring ? base.slice('hring'.length) : base);
+    return (size < 0 ? 50 : size) * 100 + (ring ? 50 : 0);
+  };
+  return place() + multiplier;
 };
 
 /**
@@ -682,7 +747,7 @@ function numberingsToWeigh(
     });
     from(first, across);
   }
-  const carriers = readOxygen(mol).carriers.filter((id) => parent.atoms.includes(id));
+  const carriers = readFamilies(mol).carriers.filter((id) => parent.atoms.includes(id));
   for (const first of new Set([...carriers, ...groups.map((group) => group.at)])) {
     from(first, secondsOf(parent, first));
   }
@@ -690,6 +755,19 @@ function numberingsToWeigh(
 }
 
 const numeric = (a: string, b: string): number => a.localeCompare(b, 'is', { numeric: true });
+
+/** The numbers a numbering puts on a chain or ring, by atom. */
+export const numbersOf = (order: readonly number[]): Map<number, number> =>
+  new Map(order.map((id, k) => [id, k + 1]));
+
+/** The numbers in a number chip, and how many times it says `N`. */
+function readLocants(text: string): { numbers: number[]; onNitrogen: number } {
+  const signs = text === NO_NUMBER ? [] : text.split(',');
+  return {
+    numbers: signs.filter((sign) => sign !== ON_NITROGEN).map(Number),
+    onNitrogen: signs.filter((sign) => sign === ON_NITROGEN).length,
+  };
+}
 
 /** The number chips for the side group named `group` (with its multiplier). */
 function locantChips(
@@ -700,27 +778,40 @@ function locantChips(
   right: string
 ): string[] {
   const kind = baseOf(group);
+  const wanted = readLocants(right);
   const options = new Set<string>([right]);
-  const add = (numbers: number[]) => {
-    if (options.size < 4 && numbers.length > 0 && numbers.every((n) => n >= 1)) {
-      options.add(numbers.join(','));
+  const add = (numbers: number[], onNitrogen = wanted.onNitrogen) => {
+    const signs = [...Array<string>(onNitrogen).fill(ON_NITROGEN), ...numbers];
+    if (options.size < 4 && signs.length > 0 && numbers.every((n) => n >= 1)) {
+      options.add(signs.join(','));
     }
   };
-  if (right !== NO_NUMBER) {
-    const numbers = right.split(',').map(Number);
-    // A number written once for two side groups on one carbon: the slip in "2-dímetýl".
-    add([...new Set(numbers)]);
+  // A number written once for two side groups on one carbon: the slip in "2-dímetýl".
+  add([...new Set(wanted.numbers)]);
+  if (wanted.onNitrogen > 0) {
+    // The slip of giving a group on the nitrogen the number of the carbon the nitrogen is on.
+    const [carbon] = mainUnder(mol, numberingsOf(mol, parent)[0]);
+    const read = [...Array<number>(wanted.onNitrogen).fill(carbon), ...wanted.numbers];
+    add(
+      read.sort((a, b) => a - b),
+      0
+    );
+  } else if (nitrogenGroupsOf(mol).length > 0) {
+    add(wanted.numbers.slice(1), 1);
   }
   for (const order of numberingsToWeigh(mol, parent, groups)) {
     add(locantsOfKind(groups, kind, order));
   }
-  const seed = right === NO_NUMBER ? [1] : right.split(',').map(Number);
+  const seed = wanted.numbers.length === 0 ? [1] : wanted.numbers;
   for (let shift = 0; options.size < 3 && shift < 4; shift++) {
-    add(seed.map((n) => n + shift));
+    add(
+      seed.map((n) => n + shift),
+      wanted.numbers.length === 0 ? 0 : wanted.onNitrogen
+    );
   }
   const chips = [...options].filter((option) => option !== NO_NUMBER).sort(numeric);
-  // On a ring leaving the number out is always a choice; on a chain it never is.
-  return parent.kind === 'ring' ? [NO_NUMBER, ...chips] : chips;
+  // On a ring leaving the number out is always a choice; on a chain only where it is right.
+  return parent.kind === 'ring' || right === NO_NUMBER ? [NO_NUMBER, ...chips] : chips;
 }
 
 /** Whether an ending is a triple bond's (`ýn`) or a double bond's (`en`, `díen`). */
@@ -777,7 +868,7 @@ function suffixNumberChips(mol: Molecule, parent: Parent, right: string): string
   return [NO_NUMBER, ...chips];
 }
 
-/** What the five families add, in the order the booklet teaches them. */
+/** What the five families with oxygen add, in the order the booklet teaches them. */
 const FAMILY_ENDS = [
   FAMILY_SUFFIX.alcohol,
   FAMILY_SUFFIX.aldehyde,
@@ -792,8 +883,18 @@ const SUFFIX_ORDER = [
   ...FAMILY_ENDS.slice(1),
 ];
 
+/** The endings offered where the name ends on a nitrogen's: the pair, and three with oxygen. */
+const NITROGEN_ENDS = [
+  FAMILY_SUFFIX.alcohol,
+  FAMILY_SUFFIX.ketone,
+  FAMILY_SUFFIX.acid,
+  FAMILY_SUFFIX.amine,
+  FAMILY_SUFFIX.amide,
+];
+
 /** The chips for what the group the name ends on adds: the families, and the right count. */
 function suffixChips(right: string): string[] {
+  if (right === FAMILY_SUFFIX.amine || right === FAMILY_SUFFIX.amide) return NITROGEN_ENDS;
   const chosen = new Set(FAMILY_ENDS.includes(right) ? FAMILY_ENDS : [right, ...FAMILY_ENDS]);
   // Five chips at most: with two or three OH groups the ester's ending makes room.
   if (chosen.size > 5) chosen.delete(FAMILY_SUFFIX.ester);
@@ -819,6 +920,16 @@ function groupChips(slots: readonly Slot[]): string[] {
     if (base === PHENYL) options.add('hringhexýl');
     // An OH or a =O below the group the name ends on: both of their names are offered.
     if (base === HYDROXY || base === OXO) [HYDROXY, OXO].forEach((name) => options.add(name));
+    if (base === AMINO) options.add(HYDROXY);
+    // A branched group beside the chain with as many carbons.
+    if (base in BRANCHED) options.add(BRANCHED[base]);
+    // A halogen beside the next one in its group of the periodic table.
+    if (HALOGENS.includes(base)) options.add(base === 'klór' ? 'bróm' : 'klór');
+    // An ether's smaller part beside the same carbons without the oxygen.
+    if (ETHER_GROUPS.includes(base)) {
+      options.add(ALKYLS[ETHER_GROUPS.indexOf(base)]);
+      options.add(base === 'metoxý' ? 'etoxý' : 'metoxý');
+    }
   }
   // Five chips at most: a chip nothing asks for makes room.
   const asked = new Set(slots.filter((slot) => slot.kind === 'group').map((slot) => slot.right));
@@ -915,6 +1026,8 @@ export type Slip =
   | 'suffix-numbers'
   /** The wrong first part of an ester's name. */
   | 'alkyl'
+  /** `N` for a group that is on the chain, or a number for one that is on the nitrogen. */
+  | 'on-nitrogen'
   /** The right side groups in the wrong order. */
   | 'order'
   | 'group'
@@ -949,6 +1062,7 @@ const SLIP_ORDER: Slip[] = [
   'multiplier',
   'no-number',
   'number-missing',
+  'on-nitrogen',
   'number-each',
   'numbers',
 ];
@@ -996,6 +1110,8 @@ export function slipsOf(slots: readonly Slot[], picks: Picks): Slip[] {
       slips.add('no-number');
     } else if (pick === NO_NUMBER) {
       slips.add('number-missing');
+    } else if (readLocants(pick).onNitrogen !== readLocants(slot.right).onNitrogen) {
+      slips.add('on-nitrogen');
     } else if (pick.split(',').length < slot.right.split(',').length) {
       slips.add('number-each');
     } else {
@@ -1012,19 +1128,29 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
   const rightGroups = slots
     .filter((slot) => slot.kind === 'group')
     .map((slot) => baseOf(slot.right));
-  const lower = rightGroups.filter((base) => base === HYDROXY || base === OXO);
+  const lower = rightGroups.filter((base) => [HYDROXY, OXO, AMINO].includes(base));
+  const has = (names: readonly string[]) => rightGroups.some((base) => names.includes(base));
   const end = baseOf(slots.find((slot) => slot.kind === 'suffix')?.right ?? '');
   switch (slip) {
     case 'suffix':
+      if (end === FAMILY_SUFFIX.amine || end === FAMILY_SUFFIX.amide) {
+        return `Það sem stendur aftast í nafninu ræðst af aðalhópnum: -amín fyrir nituratóm á keðju eða hring, -amíð þegar C=O og nituratóm eru á sama kolefni, -ól fyrir OH-hóp, -on fyrir C=O inni í keðju eða hring og -sýra fyrir COOH.${
+          lower.length > 0
+            ? ' Þegar virknihóparnir eru ólíkir ræður sá sem er aftar í þessari röð: amín, alkóhól, ketón, aldehýð, ester og amíð, karboxýlsýra.'
+            : ''
+        }`;
+      }
       return `Það sem stendur aftast í nafninu ræðst af aðalhópnum: -ól fyrir OH-hóp, -al fyrir C=O á enda keðju, -on fyrir C=O inni í keðju eða hring, -sýra fyrir COOH og -at fyrir ester, þar sem kolefni er komið í stað vetnisins í COOH.${
         lower.length > 0
-          ? ' Þegar virknihóparnir eru ólíkir ræður sá sem er aftar í þessari röð: alkóhól, ketón, aldehýð, ester, karboxýlsýra.'
+          ? ` Þegar virknihóparnir eru ólíkir ræður sá sem er aftar í þessari röð: ${
+              has([AMINO]) ? 'amín, ' : ''
+            }alkóhól, ketón, aldehýð, ester, karboxýlsýra.`
           : ''
       }`;
     case 'suffix-count':
       return 'Þegar aðalhópurinn kemur fyrir oftar en einu sinni segir forskeyti framan við endinguna hans hve oft: dí- fyrir tvo, trí- fyrir þrjá.';
     case 'suffix-no-number':
-      return end === FAMILY_SUFFIX.alcohol || end === FAMILY_SUFFIX.ketone
+      return [FAMILY_SUFFIX.alcohol, FAMILY_SUFFIX.ketone, FAMILY_SUFFIX.amine].includes(end)
         ? ring
           ? 'Talan aftast í nafninu segir á hvaða kolefni aðalhópurinn er. Í hring er númerað frá kolefninu sem hann er á.'
           : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í svona stuttri keðju getur aðalhópurinn aðeins verið á einum stað.'
@@ -1077,21 +1203,65 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
       const counted = slots.some(
         (slot) => slot.kind === 'group' && baseOf(slot.right) !== slot.right
       );
+      const ignored = [
+        ...(counted ? ['dí-', 'trí-'] : []),
+        ...(has([TERT_BUTYL]) ? ['tert-'] : []),
+      ];
       return `Ólíkir hliðarhópar eru taldir upp í stafrófsröð.${
-        counted ? ' Forskeyti eins og dí- og trí- ráða ekki röðinni.' : ''
+        ignored.length === 0
+          ? ''
+          : ignored.length === 1
+            ? ` Forskeytið ${ignored[0]} ræður ekki röðinni.`
+            : ` Forskeyti eins og ${listed(ignored)} ráða ekki röðinni.`
       }`;
     }
     case 'group': {
       // A group that gives way to the one the name ends on has a name of its own.
-      const below =
-        'Virknihópur sem víkur fyrir aðalhópnum er nefndur sem hliðarhópur: OH-hópur heitir þá hýdroxý og =O oxó.';
-      if (lower.length > 0 && lower.length === rightGroups.length) return below;
+      const below = has([AMINO])
+        ? 'Virknihópur sem víkur fyrir aðalhópnum er nefndur sem hliðarhópur: NH₂-hópur heitir þá amínó og OH-hópur hýdroxý.'
+        : 'Virknihópur sem víkur fyrir aðalhópnum er nefndur sem hliðarhópur: OH-hópur heitir þá hýdroxý og =O oxó.';
+      // What each kind of side group in the name goes by, the kinds in the drawing only.
+      const rules: string[] = [];
+      if (has(HALOGENS)) {
+        rules.push('Halógen heitir sínu nafni, án endingar: flúor, klór, bróm eða joð.');
+      }
+      if (has(ETHER_GROUPS)) {
+        rules.push(
+          'Súrefnið og smærri hlutinn eru saman einn hliðarhópur og nafn hans endar á -oxý: metoxý með einu kolefni, etoxý með tveimur.'
+        );
+      }
+      if (has([ISOPROPYL])) {
+        rules.push(
+          'Hópur með þremur kolefnum heitir própýl þegar hann er tengdur með endakolefni en ísóprópýl þegar hann er tengdur með miðkolefninu.'
+        );
+      }
+      if (has([TERT_BUTYL])) {
+        rules.push(
+          'Hópur með fjórum kolefnum heitir bútýl þegar hann er óslitin keðja en tert-bútýl þegar þrjú þeirra eru öll tengd við það fjórða.'
+        );
+      }
+      const plain = rightGroups.filter(
+        (base) =>
+          !lower.includes(base) &&
+          !HALOGENS.includes(base) &&
+          !ETHER_GROUPS.includes(base) &&
+          !(base in BRANCHED)
+      );
+      if (plain.length === 0) {
+        return [...rules, ...(lower.length > 0 ? [below] : [])].join(' ');
+      }
       if (lower.length > 0) {
         return `Nafn hliðarhóps úr kolefnum ræðst af fjölda kolefna í honum (metýl eitt, etýl tvö, própýl þrjú). ${below}`;
       }
       const sizes = rightGroups.includes('bútýl')
         ? 'metýl eitt, etýl tvö, própýl þrjú, bútýl fjögur'
         : 'metýl eitt, etýl tvö, própýl þrjú';
+      if (rules.length > 0) {
+        return [
+          `Nafn óslitins hliðarhóps úr kolefnum ræðst af fjölda þeirra (${sizes}).`,
+          ...rules,
+        ].join(' ');
+      }
       return `Nafn hliðarhóps ræðst af fjölda kolefna í honum (${sizes}), og hringur sem hliðarhópur byrjar á hring-.${
         rightGroups.includes(PHENYL) ? ' Bensenhringur sem hliðarhópur á sitt eigið nafn.' : ''
       }`;
@@ -1099,7 +1269,11 @@ function lookAgain(slip: Slip, parent: Parent, slots: readonly Slot[]): string {
     case 'multiplier':
       return 'Dí- eða trí- framan við hliðarhóp segir hve margir hliðarhópar eru af þeirri gerð. Teldu þá aftur.';
     case 'no-number':
-      return 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Á hring með einn hliðarhóp eru allir staðir eins.';
+      return ring
+        ? 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Á hring með einn hliðarhóp eru allir staðir eins.'
+        : 'Tala er aðeins skrifuð þegar staðirnir eru ólíkir. Í svona stuttri keðju getur hliðarhópurinn aðeins verið á einum stað.';
+    case 'on-nitrogen':
+      return 'Hópur sem er tengdur við nituratómið fær N í stað tölu, og hópur á keðjunni fær tölu kolefnisins sem hann er á.';
     case 'number-missing':
       return ring && unsaturated
         ? 'Í hring með tvítengi eru staðirnir ekki allir eins, svo að hliðarhópurinn fær tölu. Lestu hana af tölunum á myndinni.'
@@ -1178,6 +1352,15 @@ function explainMain(parent: Parent, principal: Family, slots: readonly Slot[]):
         `Aðalhópurinn er C=O inni í ${where}, svo að nafnið endar á -${end}.`,
         numbers === NO_NUMBER ? unwritten : `Hann er á kolefni ${numbers}.`,
       ];
+    case 'amine':
+      return [
+        `Aðalhópurinn er nituratóm og kolefnið sem það er tengt við er ekki í C=O, svo að nafnið endar á -${end}.`,
+        numbers === NO_NUMBER ? unwritten : `Hann er á kolefni ${numbers}.`,
+      ];
+    case 'amide':
+      return [
+        `Aðalhópurinn er C=O með nituratómi á sama kolefni, svo að nafnið endar á -${end}. Kolefnið í honum er alltaf númer 1 og talan er ekki skrifuð.`,
+      ];
     case 'aldehyde':
       return [
         `Aðalhópurinn er C=O á enda keðjunnar, svo að nafnið endar á -${end}. Kolefnið í honum er alltaf númer 1 og talan er ekki skrifuð.`,
@@ -1220,7 +1403,7 @@ export function explainName(mol: Molecule, parent: Parent, parts: readonly NameP
   );
   const bonds = bondsUnder(mol, parent, numberingsOf(mol, parent)[0]);
   const words = bondWords(unsaturation(mol, parent));
-  const { principal } = readOxygen(mol);
+  const { principal } = readFamilies(mol);
   const sentences: string[] = [];
   if (parent.aromatic) {
     sentences.push(`Nafnið er byggt á bensenhringnum: ${core}.`);
@@ -1261,20 +1444,50 @@ export function explainName(mol: Molecule, parent: Parent, parts: readonly NameP
   });
   const bases = slots.filter((slot) => slot.kind === 'group').map((slot) => baseOf(slot.right));
   const counted = slots.some((slot) => slot.kind === 'group' && baseOf(slot.right) !== slot.right);
+  const onNitrogen = nitrogenGroupsOf(mol).length;
   if (cited.length === 1) {
     const single = bases[0] === slots.find((slot) => slot.kind === 'group')?.right;
     sentences.push(
       single ? `Hliðarhópurinn er ${cited[0]}.` : `Hliðarhóparnir eru eins: ${cited[0]}.`
     );
-    if (counted && !single) sentences.push('Hver þeirra fær sína tölu.');
+    if (counted && !single && onNitrogen === 0) sentences.push('Hver þeirra fær sína tölu.');
   } else if (cited.length > 1) {
-    const sorted = [...bases].sort(compareIcelandic);
+    const sorted = [...bases].sort(compareGroups);
+    const letters = sorted.map((base) => alphabetKey(base)[0]);
+    const order = new Set(letters).size === letters.length ? letters : sorted;
     sentences.push(
-      `Hliðarhóparnir eru ${listed(cited)}, taldir upp í stafrófsröð (${listed(
-        sorted.map((base) => base[0])
-      )}).`
+      `Hliðarhóparnir eru ${listed(cited)}, taldir upp í stafrófsröð (${listed(order)}).`
     );
     if (counted) sentences.push('Dí- og trí- ráða ekki röðinni.');
+    if (bases.includes(TERT_BUTYL)) sentences.push('Forskeytið tert- ræður ekki röðinni.');
+  }
+  if (onNitrogen > 1) {
+    sentences.push('Hópur á nituratóminu fær N í stað tölu, eitt fyrir hvern hóp.');
+  } else if (onNitrogen === 1) {
+    // `N,3-dímetýl`: one of several alike is on the nitrogen.
+    const shared = slots.some(
+      (slot) =>
+        slot.kind === 'locants' &&
+        readLocants(slot.right).onNitrogen > 0 &&
+        readLocants(slot.right).numbers.length > 0
+    );
+    sentences.push(
+      `N segir að ${shared ? 'einn þeirra' : 'hópurinn'} sé tengdur við nituratómið, ekki við keðjuna.`
+    );
+  }
+  const halogen = bases.find((base) => HALOGENS.includes(base));
+  if (halogen) sentences.push('Halógen er hliðarhópur og heitir sínu nafni, án endingar.');
+  const ether = bases.find((base) => ETHER_GROUPS.includes(base));
+  if (ether) {
+    sentences.push(`Súrefnið og smærri hlutinn eru saman einn hliðarhópur: ${ether}.`);
+  }
+  if (bases.includes(ISOPROPYL)) {
+    sentences.push('Hópur með þremur kolefnum sem er tengdur með miðkolefninu heitir ísóprópýl.');
+  }
+  if (bases.includes(TERT_BUTYL)) {
+    sentences.push(
+      'Hópur með fjórum kolefnum þar sem þrjú eru öll tengd við það fjórða heitir tert-bútýl.'
+    );
   }
   if (bases.includes(PHENYL)) sentences.push('Bensenhringur sem hliðarhópur heitir fenýl.');
   if (bases.includes(HYDROXY)) {
@@ -1283,11 +1496,16 @@ export function explainName(mol: Molecule, parent: Parent, parts: readonly NameP
   if (bases.includes(OXO)) {
     sentences.push('C=O sem víkur fyrir aðalhópnum er nefnt sem hliðarhópur: oxó.');
   }
+  if (bases.includes(AMINO)) {
+    sentences.push('NH₂-hópur sem víkur fyrir aðalhópnum er nefndur sem hliðarhópur: amínó.');
+  }
   const bare = (slot: Slot) =>
     slot.kind === 'locants' && !slot.bond && !slot.suffix && slot.right === NO_NUMBER;
   if (slots.some(bare)) {
     sentences.push(
-      'Einn hliðarhópur á hring þarf enga tölu, því að allir staðir á hringnum eru eins.'
+      parent.kind === 'ring'
+        ? 'Einn hliðarhópur á hring þarf enga tölu, því að allir staðir á hringnum eru eins.'
+        : 'Í svona stuttri keðju eru allir staðir eins, svo að talan er ekki skrifuð.'
     );
   }
   return sentences.join(' ');
@@ -1315,13 +1533,21 @@ export function describeCarbon(mol: Molecule, id: number, number?: number): stri
         ` ${other.bond.order === 2 ? 'Tvítengi' : 'Þrítengi'} við kolefni ${nth(other.atom)}.`
     )
     .join('');
-  // Oxygen as it is drawn: which family it makes is what the student is asked for.
-  const oxygen = every
-    .filter((other) => mol.atoms[other.atom].element === 'O')
+  // Everything else as it is drawn: which family it makes is what the student is asked for.
+  const others = every
+    .filter((other) => mol.atoms[other.atom].element !== 'C')
     .map((other) => {
+      const { element } = mol.atoms[other.atom];
       if (other.bond.order === 2) return ' Tvítengt súrefni.';
       const far = neighbours(mol, other.atom).filter((beyond) => beyond.atom !== id);
-      return far.length === 0 ? ' OH-hópur.' : ` Súrefni sem tengist kolefni ${nth(far[0].atom)}.`;
+      if (far.length > 0) {
+        const where = far.map((beyond) => nth(beyond.atom)).sort((a, b) => a - b);
+        return ` ${element === 'O' ? 'Súrefni' : 'Nitur'} sem tengist ${
+          where.length === 1 ? 'kolefni' : 'kolefnum'
+        } ${listed(where)}.`;
+      }
+      if (element === 'O') return ' OH-hópur.';
+      return element === 'N' ? ' NH₂-hópur.' : ` Halógeninn ${element}.`;
     })
     .join('');
   const tied =
@@ -1331,31 +1557,46 @@ export function describeCarbon(mol: Molecule, id: number, number?: number): stri
   // The ring is described as it is drawn: its name is what the student is asked for.
   const benzene = mol.atoms[id].aromatic ? ` Í hring ${DRAWN_RING}.` : '';
   const numbered = number === undefined ? '' : ` Númer ${number}.`;
-  return `Kolefni ${nth(id)} af ${carbons.length}. ${tied}${multiple}${oxygen}${benzene}${numbered}`;
+  return `Kolefni ${nth(id)} af ${carbons.length}. ${tied}${multiple}${others}${benzene}${numbered}`;
 }
 
 const COUNT_WORDS = ['', 'eitt', 'tvö', 'þrjú'];
 
-/** What kind of side group the drawing shows and how large it is, without its name. */
-const sideKind = (group: SideGroup): string => {
-  if (group.name === HYDROXY) return 'OH-hópur';
-  if (group.name === OXO) return 'Tvítengt súrefni';
+/** `Hliðarhópur með 2 kolefnum er tengdur við …`: a side group as drawn, never its name. */
+function sideDrawn(mol: Molecule, group: SideGroup, where: string): string {
+  if (group.name === HYDROXY) return `OH-hópur er tengdur við ${where}.`;
+  if (group.name === AMINO) return `NH₂-hópur er tengdur við ${where}.`;
+  if (group.name === OXO) return `Tvítengt súrefni er tengt við ${where}.`;
+  if (HALOGENS.includes(group.name)) {
+    return `Halógeninn ${mol.atoms[group.atoms[0]].element} er tengdur við ${where}.`;
+  }
+  if (ETHER_GROUPS.includes(group.name)) {
+    return `Súrefni er tengt við ${where}, og hinum megin við það er hópur með ${withCarbons(
+      group.atoms.length - 1
+    )}.`;
+  }
   const size = `með ${withCarbons(group.atoms.length)}`;
-  if (group.name === PHENYL) return `Hringur ${size}, ${DRAWN_RING},`;
-  return `${group.name.startsWith('hring') ? 'Hringur' : 'Hliðarhópur'} ${size}`;
-};
-
-/** `Hliðarhópur með 2 kolefnum er tengdur`: the side group with its verb, which follows it. */
-const sideTied = (group: SideGroup): string =>
-  `${sideKind(group)} ${group.name === OXO ? 'er tengt' : 'er tengdur'}`;
+  const kind =
+    group.name === PHENYL
+      ? `Hringur ${size}, ${DRAWN_RING},`
+      : group.name.startsWith('hring')
+        ? `Hringur ${size}`
+        : `${group.name in BRANCHED ? 'Greinóttur hliðarhópur' : 'Hliðarhópur'} ${size}`;
+  return `${kind} er tengdur við ${where}.`;
+}
 
 /**
- * The oxygen of the group the name ends on, as it is drawn and tied to `where(carbon)`:
+ * The atoms of the group the name ends on, as drawn and tied to `where(carbon)`:
  * what a sighted student sees, never the family it makes.
  */
 function mainDrawn(mol: Molecule, where: (carbon: number) => string): string[] {
-  const { groups, principal } = readOxygen(mol);
+  const { groups, principal } = readFamilies(mol);
   const alkyl = esterAlkylOf(mol);
+  const beyond = nitrogenGroupsOf(mol).map(
+    (group) =>
+      `${group.name.startsWith('hring') || group.name === PHENYL ? 'hringur' : 'hópur'} með ${withCarbons(group.atoms.length)}`
+  );
+  const onIt = `við nituratómið ${beyond.length === 1 ? 'er tengdur' : 'eru tengdir'} ${listed(beyond)}`;
   return groups
     .filter((group) => group.family === principal)
     .map((group) => {
@@ -1365,6 +1606,14 @@ function mainDrawn(mol: Molecule, where: (carbon: number) => string): string[] {
           return `OH-hópur er tengdur við ${at}.`;
         case 'acid':
           return `Tvítengt súrefni og OH-hópur eru tengd við ${at}.`;
+        case 'amine':
+          return beyond.length === 0
+            ? `NH₂-hópur er tengdur við ${at}.`
+            : `Nituratóm er tengt við ${at}, og ${onIt}.`;
+        case 'amide':
+          return beyond.length === 0
+            ? `Tvítengt súrefni og NH₂-hópur eru tengd við ${at}.`
+            : `Tvítengt súrefni og nituratóm eru tengd við ${at}, og ${onIt}.`;
         case 'ester':
           return `Tvítengt súrefni er tengt við ${at}, og annað súrefni tengir það kolefni við hóp með ${withCarbons(
             alkyl?.atoms.length ?? 0
@@ -1393,12 +1642,13 @@ function bondsMarked(mol: Molecule, parent: Parent): string {
  */
 export function describeMarked(mol: Molecule, parent: Parent): string {
   // With an oxygen group the marked chain is the one it is on, which need not be the longest.
-  const chain = readOxygen(mol).principal === null ? 'Lengsta keðjan er merkt' : 'Keðjan er merkt';
+  const chain =
+    readFamilies(mol).principal === null ? 'Lengsta keðjan er merkt' : 'Keðjan er merkt';
   const what = parent.kind === 'ring' ? 'Hringurinn er merktur' : chain;
   const drawn = parent.aromatic ? ' Inni í honum er teiknaður hringur.' : '';
   const on = parent.kind === 'ring' ? 'hringinn' : 'keðjuna';
   const each = [
-    ...sideGroupsOf(mol, parent).map((group) => `${sideTied(group)} við ${on}.`),
+    ...sideGroupsOf(mol, parent).map((group) => sideDrawn(mol, group, on)),
     ...mainDrawn(mol, () => on),
   ];
   // Unnumbered, two OH groups read alike: say them once, with their count.
@@ -1421,7 +1671,7 @@ export function describeMarked(mol: Molecule, parent: Parent): string {
  */
 export function describeNumbered(mol: Molecule, parent: Parent, order: readonly number[]): string {
   const groups = sideGroupsOf(mol, parent);
-  const chain = readOxygen(mol).principal === null ? 'Lengsta keðjan' : 'Keðjan';
+  const chain = readFamilies(mol).principal === null ? 'Lengsta keðjan' : 'Keðjan';
   const what = parent.kind === 'ring' ? 'Hringurinn' : chain;
   const drawn = parent.aromatic ? ' Inni í honum er teiknaður hringur.' : '';
   const state = parent.kind === 'ring' ? 'merktur og númeraður' : 'merkt og númeruð';
@@ -1433,7 +1683,7 @@ export function describeNumbered(mol: Molecule, parent: Parent, order: readonly 
   const sides = groups
     .map((group) => ({ group, at: order.indexOf(group.at) + 1 }))
     .sort((a, b) => a.at - b.at)
-    .map(({ group, at }) => `${sideTied(group)} við kolefni ${at}.`)
+    .map(({ group, at }) => sideDrawn(mol, group, `kolefni ${at}`))
     .concat(mainDrawn(mol, (carbon) => `kolefni ${order.indexOf(carbon) + 1}`));
   return `${what} er ${state}, ${parent.atoms.length} kolefni.${drawn}${bonds} ${sides.join(' ')}`.trim();
 }

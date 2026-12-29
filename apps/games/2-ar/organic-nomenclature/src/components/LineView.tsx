@@ -1,18 +1,19 @@
-import { useMemo, type Ref } from 'react';
+import { Fragment, useMemo, type Ref } from 'react';
 
 import { BOND, layoutMolecule, MARGIN, type Point } from '../utils/layout';
-import { neighbours, type Bond, type Molecule } from '../utils/molecule';
+import { hydrogensOn, neighbours, type Bond, type Molecule } from '../utils/molecule';
 import { describeCarbon } from '../utils/nameSlots';
 
 /**
  * A molecule as a line drawing, the way the class's naming booklet draws them: every end
  * and every corner of a line is a carbon, and no hydrogen is drawn. A small dot stands on
- * each carbon, since the carbons are what the student presses. An oxygen is written as its
- * letter, with its hydrogen where it has one (`OH`), and is never pressed: a name is built
- * on carbons. Three uses, one drawing:
+ * each carbon, since the carbons are what the student presses. Any other atom is written as
+ * its letters, with its hydrogens where it has some (`OH`, `NH₂`), and is never pressed: a
+ * name is built on carbons. Three uses, one drawing:
  *
  *  - `onTap` with no `choose`: every carbon is a button that marks or unmarks it;
  *  - `onTap` with `choose`: only those carbons are buttons (where the numbering starts);
+ *    with `carbonLabel` as well, a press does something there and marks nothing;
  *  - no `onTap`: a picture, with its `label` saying what it shows.
  *
  * Orange is the student's own mark, as on every chip. Teal is the chain or ring the name
@@ -34,6 +35,8 @@ interface Props {
   /** Those of `choose` that are picked. */
   chosen?: readonly number[];
   onTap?: (id: number) => void;
+  /** What a carbon's button is called, where a press changes the molecule itself. */
+  carbonLabel?: (id: number) => string;
   /** A smaller drawing, for a picture nobody presses. */
   compact?: boolean;
   /** The drawing's own element, where focus goes when the student tries again. */
@@ -61,6 +64,7 @@ export function LineView({
   choose,
   chosen,
   onTap,
+  carbonLabel,
   compact = false,
   rootRef,
 }: Props) {
@@ -77,10 +81,10 @@ export function LineView({
   const onParent = new Set(parent ?? []);
   const picture = onTap === undefined;
 
-  // A line stops short of an oxygen's letter, so the letter stays readable.
+  // A line stops short of a letter, so the letter stays readable.
   const lineEnd = (id: number, other: number): Point => {
     const to = layout.points[id];
-    if (mol.atoms[id].element !== 'O') return to;
+    if (mol.atoms[id].element === 'C') return to;
     const from = layout.points[other];
     const length = Math.hypot(to.x - from.x, to.y - from.y) || 1;
     const cut = (compact ? 9 : 11) / length;
@@ -145,30 +149,57 @@ export function LineView({
         )}
       </svg>
       {mol.atoms.map(({ id, element }) => {
-        if (element === 'O') {
-          // The letter O stands on the oxygen's own place. An OH group's H stands on the
-          // far side of it from the carbon, as it is written by hand: `OH`, or `HO` where
-          // the carbon is to the right.
+        if (element !== 'C') {
+          // The element's own letters stand on the atom's place, and its hydrogens after
+          // them: `OH`, `NH₂`. At the left end of a drawing they are written the other way
+          // round, `HO` and `H₂N`, as by hand, so that the bond meets the atom and not its
+          // hydrogens. On a nitrogen between two carbons the H stands on the side its bonds
+          // leave free, which may be above or below it.
           const next = neighbours(mol, id);
-          const hydroxyl = next.length === 1 && next[0].bond.order === 1;
           const at = layout.points[id];
-          const carbonToTheRight = hydroxyl && layout.points[next[0].atom].x > at.x + 1;
+          const count = hydrogensOn(mol, id);
+          const hydrogens = count === 0 ? '' : count === 1 ? 'H' : 'H₂';
+          // The way out from the bonds: away from the middle of the atom's neighbours.
+          const mean = (axis: 'x' | 'y') =>
+            next.reduce((sum, { atom }) => sum + layout.points[atom][axis], 0) / next.length;
+          const out = { x: at.x - mean('x'), y: at.y - mean('y') };
+          const stacked = hydrogens !== '' && next.length > 1 && Math.abs(out.y) > Math.abs(out.x);
+          const reversed = hydrogens !== '' && !stacked && out.x < -1;
+          const written = stacked
+            ? element
+            : reversed
+              ? `${hydrogens}${element}`
+              : `${element}${hydrogens}`;
+          const half = letter * (element === 'I' ? 0.14 : element.length === 2 ? 0.55 : 0.39);
+          const style = {
+            fontSize: letter,
+            top: at.y - letter / 2,
+            ...(reversed
+              ? { left: at.x + half, transform: 'translateX(-100%)' }
+              : { left: at.x - half }),
+          };
+          const look =
+            'pointer-events-none absolute whitespace-nowrap font-bold leading-none text-warm-900';
           return (
-            <span
-              key={id}
-              aria-hidden="true"
-              data-oxygen={hydroxyl ? 'OH' : 'O'}
-              className="pointer-events-none absolute font-bold leading-none text-warm-900"
-              style={{
-                fontSize: letter,
-                top: at.y - letter / 2,
-                ...(carbonToTheRight
-                  ? { left: at.x + letter * 0.39, transform: 'translateX(-100%)' }
-                  : { left: at.x - letter * 0.39 }),
-              }}
-            >
-              {hydroxyl ? (carbonToTheRight ? 'HO' : 'OH') : 'O'}
-            </span>
+            <Fragment key={id}>
+              <span
+                aria-hidden="true"
+                data-letter={`${element}${hydrogens}`}
+                className={look}
+                style={style}
+              >
+                {written}
+              </span>
+              {stacked && (
+                <span
+                  aria-hidden="true"
+                  className={look}
+                  style={{ ...style, top: at.y - letter / 2 + (out.y > 0 ? letter : -letter) }}
+                >
+                  {hydrogens}
+                </span>
+              )}
+            </Fragment>
           );
         }
         const isMarked = !parent && (marked?.has(id) ?? false);
@@ -215,8 +246,8 @@ export function LineView({
             key={id}
             type="button"
             data-atom={id}
-            aria-pressed={choose ? isChosen : isMarked}
-            aria-label={describeCarbon(mol, id, number)}
+            aria-pressed={carbonLabel ? undefined : choose ? isChosen : isMarked}
+            aria-label={carbonLabel ? carbonLabel(id) : describeCarbon(mol, id, number)}
             onClick={() => onTap?.(id)}
             className="absolute flex items-center justify-center rounded-full"
             style={{

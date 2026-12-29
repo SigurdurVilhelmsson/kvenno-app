@@ -1,6 +1,5 @@
 /**
- * A molecule as carbon and oxygen atoms and the bonds between them, read from one written
- * line.
+ * A molecule as its atoms and the bonds between them, read from one written line.
  *
  * The practices that follow the class's naming booklet store a molecule and nothing else:
  * no name, no chain, no numbers. Those are worked out from the bonds (`iupac.ts`), so a
@@ -18,14 +17,18 @@
  * - `c` is a carbon of a benzene ring, written `c1ccccc1`.
  * - `O` is an oxygen atom, with one or two bonds: `CCO` ends in an OH group, `CC=O` in a
  *   double bond to oxygen, and `CC(=O)OC` has an oxygen between two carbons.
+ * - `N` is a nitrogen atom, with up to three bonds: `CCN` ends in an NH₂ group.
+ * - `F`, `Cl`, `Br` and `I` are the halogens, each with one bond: `CCCl`.
  *
  * Hydrogens are never written: every carbon carries as many as its four bonds leave room
- * for, and an oxygen with one single bond carries one, as in the booklet's own drawings.
- * Anything else in the line is refused, and so is a line that is not one molecule, gives a
- * carbon a fifth bond or an oxygen a third, puts an oxygen in a ring, or holds rings that
+ * for, a nitrogen what its three leave, and an oxygen with one single bond carries one
+ * (`hydrogensOn`), as in the booklet's own drawings.
+ * Anything else in the line is refused, and so is a line that is not one molecule, gives an
+ * atom more bonds than it can hold, puts anything but carbon in a ring, or holds rings that
  * share an atom. A molecule the reader cannot make sense of never reaches a student.
  *
- * Which groups the oxygens make (an alcohol, an acid …) is read in `oxygen.ts`, not here.
+ * Which groups the oxygens and nitrogens make (an alcohol, an acid, an amine …) is read in
+ * `families.ts`, not here.
  *
  * The order of writing is kept too (`writtenAfter`, `branch`), because the drawing follows
  * it: the atoms outside brackets are drawn as the line across the picture, and the
@@ -35,7 +38,14 @@
 
 export type BondOrder = 1 | 2 | 3;
 
-export type Element = 'C' | 'O';
+export type Halogen = 'F' | 'Cl' | 'Br' | 'I';
+export type Element = 'C' | 'O' | 'N' | Halogen;
+
+/** How many bonds an atom of each element holds. */
+const VALENCE: Record<Element, number> = { C: 4, N: 3, O: 2, F: 1, Cl: 1, Br: 1, I: 1 };
+
+export const isHalogen = (element: Element): element is Halogen =>
+  element !== 'C' && element !== 'O' && element !== 'N';
 
 export interface Atom {
   id: number;
@@ -81,6 +91,15 @@ export function neighbours(mol: Pick<Molecule, 'bonds'>, id: number): Neighbour[
   }
   return found;
 }
+
+/** The bonds an atom spends, a double bond counting two; a benzene carbon one more. */
+const spent = (mol: Pick<Molecule, 'bonds' | 'atoms'>, id: number): number =>
+  neighbours(mol, id).reduce((sum, next) => sum + next.bond.order, 0) +
+  (mol.atoms[id].aromatic ? 1 : 0);
+
+/** How many hydrogens an atom carries: what its bonds leave room for. */
+export const hydrogensOn = (mol: Pick<Molecule, 'bonds' | 'atoms'>, id: number): number =>
+  VALENCE[mol.atoms[id].element] - spent(mol, id);
 
 /** The bond between two atoms, or undefined where they are not bonded. */
 export function bondBetween(mol: Pick<Molecule, 'bonds'>, a: number, b: number): Bond | undefined {
@@ -133,6 +152,9 @@ function findRings(smiles: string, atoms: Atom[], bonds: Bond[]): number[][] {
   return rings;
 }
 
+/** The line cut into its signs: one character each, but for `Cl` and `Br`. */
+const signsOf = (smiles: string): string[] => smiles.match(/Cl|Br|[^]/g) ?? [];
+
 /** Read one molecule from its line, or throw with the reason it cannot be read. */
 export function parseSmiles(smiles: string): Molecule {
   const refuse = (why: string): never => {
@@ -154,10 +176,11 @@ export function parseSmiles(smiles: string): Molecule {
     bonds.push({ a, b, order: order ?? 1, aromatic: false });
   };
 
-  for (const char of smiles) {
-    if (char === 'C' || char === 'c' || char === 'O') {
+  for (const char of signsOf(smiles)) {
+    if (char === 'c' || char in VALENCE) {
       const id = atoms.length;
-      atoms.push({ id, element: char === 'O' ? 'O' : 'C', aromatic: char === 'c' });
+      const element = char === 'c' ? 'C' : (char as Element);
+      atoms.push({ id, element, aromatic: char === 'c' });
       writtenAfter.push(previous);
       branch.push(opensBranch);
       if (previous !== null) join(previous, id, pending);
@@ -229,14 +252,21 @@ export function parseSmiles(smiles: string): Molecule {
     }
   }
 
-  // Four bonds to a carbon. A benzene carbon spends one of them in the ring's shared bonds.
-  // Two bonds to an oxygen, and never in a ring: the booklet names no ring with one.
-  for (const atom of atoms) {
-    const used = neighbours({ bonds }, atom.id).reduce((sum, next) => sum + next.bond.order, 0);
-    if (atom.element === 'O') {
-      if (used > 2) refuse('an oxygen has more than two bonds');
-      if (ringOf[atom.id] !== null) refuse('an oxygen in a ring');
-    } else if (used + (atom.aromatic ? 1 : 0) > 4) refuse('a carbon has more than four bonds');
+  // No atom holds more bonds than its element can. A benzene carbon spends one of its four
+  // in the ring's shared bonds. The booklet names no ring with anything but carbon in it.
+  const TOO_MANY: Record<Element, string> = {
+    C: 'a carbon has more than four bonds',
+    N: 'a nitrogen has more than three bonds',
+    O: 'an oxygen has more than two bonds',
+    F: 'a halogen has more than one bond',
+    Cl: 'a halogen has more than one bond',
+    Br: 'a halogen has more than one bond',
+    I: 'a halogen has more than one bond',
+  };
+  for (const { id, element } of atoms) {
+    if (hydrogensOn({ atoms, bonds }, id) < 0) refuse(TOO_MANY[element]);
+    if (element !== 'C' && ringOf[id] !== null)
+      refuse(element === 'O' ? 'an oxygen in a ring' : 'a nitrogen in a ring');
   }
 
   return { smiles, atoms, bonds, rings, ringOf, writtenAfter, branch };

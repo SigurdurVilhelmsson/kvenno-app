@@ -1235,7 +1235,40 @@ const NAFN_ACIDS: NafnItem[] = [
   { parent: [0, 1, 3, 4], taps: [4], chips: ['3', 'hýdroxý', 'bút', 'an', 'engin tala', 'sýra'] },
   { parent: [0, 1, 3, 4, 5], taps: [5], chips: ['4', 'oxó', 'pent', 'an', 'engin tala', 'sýra'] },
 ];
-type NafnPractice = 'groups' | 'rings' | 'bonds' | 'benzene' | 'alcohols' | 'acids';
+/**
+ * Halógenar og greinóttir hliðarhópar and Eterar, amín og amíð (EFNA3LÍ05): the same three
+ * steps, with a prediction before some of the molecules. `N` is a number like the others.
+ */
+const NAFN_HALOGENS: NafnItem[] = [
+  { parent: [0, 1, 3, 4], taps: [0], chips: ['2', 'klór', 'bút', 'an'] },
+  { parent: [0, 1, 3, 4, 5], taps: [0], chips: ['2', 'bróm', '4', 'metýl', 'pent', 'an'] },
+  { parent: [0, 1, 2, 3], taps: [0], chips: ['4,4', 'díflúor', 'bút', '1', 'en'] },
+  {
+    parent: [1, 2, 3, 4, 8, 9],
+    taps: [4, 8],
+    chips: ['1', 'ísóprópýl', '4', 'metýl', 'hringhex', 'an'],
+  },
+  {
+    parent: [4, 5, 6, 7, 9, 10],
+    taps: [4, 5],
+    chips: ['1', 'tert-bútýl', '4', 'klór', 'hringhex', 'an'],
+  },
+  { parent: [0, 1, 2, 3, 7, 8, 9], taps: [0], chips: ['4', 'ísóprópýl', 'hept', 'an'] },
+];
+const NAFN_AMINES: NafnItem[] = [
+  { parent: [0, 1, 2], taps: [2], chips: ['1', 'metoxý', 'próp', 'an'] },
+  { parent: [3, 4, 5, 6, 7], taps: [], chips: ['engin tala', 'etoxý', 'hringpent', 'an'] },
+  { parent: [0, 1, 3, 4], taps: [0], chips: ['bút', 'an', '2', 'amín'] },
+  { parent: [0, 1, 2], taps: [2], chips: ['N', 'metýl', 'próp', 'an', '1', 'amín'] },
+  { parent: [0, 1, 2, 3], taps: [], chips: ['bút', 'an', 'engin tala', 'amíð'] },
+  {
+    parent: [0, 1, 3, 4],
+    taps: [4],
+    chips: ['N,3', 'dímetýl', 'bút', 'an', 'engin tala', 'amíð'],
+  },
+];
+type NafnPractice =
+  'groups' | 'rings' | 'bonds' | 'benzene' | 'alcohols' | 'acids' | 'halogens' | 'amines';
 /** Into a practice and past its one prediction, to the first molecule. */
 const nafnOpen = (id: NafnPractice): ScreenStep[] => [
   { css: `[data-level-card="${id}"]` },
@@ -1286,6 +1319,96 @@ const nafnNameLoop = (wrong: string[], next = 'Næsta'): LoopCheck => ({
     [
       { css: '[data-line-drawing]' },
       { css: '[data-slot="0"]' },
+      { role: 'button', name: 'Athuga' },
+    ],
+  ],
+});
+
+/** Every molecule of a practice named right, with the predictions that stand before some of them. */
+const nafnAll = (items: NafnItem[], predictionBefore: number[]): ScreenStep[] =>
+  items.flatMap((item, index) => [
+    ...(predictionBefore.includes(index) ? KEDJA_PREDICT : []),
+    ...nafnPast(item),
+  ]);
+
+/**
+ * Cis, trans, E og Z in the same game: eight items in a fixed order, a prediction before
+ * every second one. An option is found by the name on it or by what its drawing shows. Any
+ * answer leads on, since a wrong first try has Næsta beside Reyna aftur.
+ */
+const FORMS_OPEN: ScreenStep[] = [{ css: '[data-level-card="forms"]' }];
+const FORMS_NEXT: ScreenStep[] = [
+  NAFN_CHECK,
+  WAIT_GUARD,
+  { css: '[data-practice-actions] button:last-of-type' },
+];
+const formsGroup = (side: 'vinstra' | 'hægra', nth: 1 | 2): ScreenStep => ({
+  css: `[data-priority-picker] [role="radiogroup"][aria-label*="${side}"] [role="radio"] >> nth=${nth - 1}`,
+});
+const formsLetter = (letter: 'Z' | 'E'): ScreenStep => ({
+  css: `[role="radio"]:has-text("${letter}: ")`,
+});
+/** The priority the wrong way round on the left, and E: a wrong first try on the first letter item. */
+const FORMS_PICKS: ScreenStep[] = [
+  formsGroup('vinstra', 2),
+  formsGroup('hægra', 1),
+  formsLetter('E'),
+];
+const formsPast = (index: number): ScreenStep[] => [
+  ...(index % 2 === 0 ? KEDJA_PREDICT : []),
+  ...(index < 4 ? [{ css: `[role="${index % 2 === 0 ? 'checkbox' : 'radio'}"]` }] : FORMS_PICKS),
+  ...FORMS_NEXT,
+];
+/** To an item, past the ones before it and the prediction that opens it, if one does. */
+const formsTo = (index: number): ScreenStep[] => [
+  ...FORMS_OPEN,
+  ...Array.from({ length: index }, (_, before) => formsPast(before)).flat(),
+  ...(index % 2 === 0 ? KEDJA_PREDICT : []),
+  SETTLE,
+];
+const formsLoop = (answer: ScreenStep[], next = 'Reyna aftur'): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: next },
+});
+
+/**
+ * Frá nafni til byggingar: a structure is built on a chain of four or a ring by picking what
+ * goes on and pressing a carbon. The names stand in a fixed order.
+ */
+const STRUCTURE_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="structure"]' },
+  { clickRole: ['button', 'Byrja'] },
+];
+const structureTool = (label: string): ScreenStep => ({
+  css: `[data-structure-item] button:text-is("${label}")`,
+});
+const structurePut = (tool: string, carbon: number): ScreenStep[] => [
+  structureTool(tool),
+  { css: `[data-structure-item] [aria-label^="Kolefni ${carbon}."]` },
+];
+/** One item left after a wrong first try: CH₃ on carbon 2 is the answer to none of the eight. */
+const STRUCTURE_WRONG = structurePut('CH₃', 2);
+const structureTo = (index: number): ScreenStep[] => [
+  ...STRUCTURE_OPEN,
+  ...Array.from({ length: index }, () => [...STRUCTURE_WRONG, ...FORMS_NEXT]).flat(),
+  SETTLE,
+];
+const structureLoop = (answer: ScreenStep[], next = 'Næsta'): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: next },
+  // The line above the controls that says what a press did goes at the commit.
+  signature: { css: '[data-target-name]' },
+  // The name, the structure and Athuga: what is built is held against the name all the way.
+  together: [
+    [
+      { css: '[data-target-name]' },
+      { css: '[data-structure-item] [data-line-drawing]' },
       { role: 'button', name: 'Athuga' },
     ],
   ],
@@ -11558,6 +11681,164 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Karboxýlsýrur og esterar — niðurstaða',
       steps: [...nafnOpen('acids'), ...NAFN_ACIDS.flatMap(nafnPast), SETTLE],
+    },
+    // The four sections for the third-year elective EFNA3LÍ05 (2026-12-28).
+    {
+      name: 'Halógenar og greinóttir hliðarhópar — spá um nafnið',
+      steps: [{ css: '[data-level-card="halogens"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Halógenar og greinóttir hliðarhópar — keðjan merkt',
+      steps: [...nafnOpen('halogens'), SETTLE],
+      loop: nafnRefused([0, 1, 3].map(nafnCarbon)),
+    },
+    {
+      name: 'Halógenar og greinóttir hliðarhópar — halógen í nafni',
+      steps: [
+        ...nafnOpen('halogens'),
+        ...nafnPast(NAFN_HALOGENS[0]),
+        ...nafnToName(NAFN_HALOGENS[1]),
+      ],
+      // Metýl first, where bróm comes before it in the alphabet.
+      loop: nafnNameLoop(['4', 'metýl', '2', 'bróm', 'pent', 'an']),
+    },
+    {
+      name: 'Halógenar og greinóttir hliðarhópar — spá um greinóttan hóp',
+      steps: [...nafnOpen('halogens'), ...NAFN_HALOGENS.slice(0, 3).flatMap(nafnPast), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Halógenar og greinóttir hliðarhópar — tert-bútýl á hring',
+      steps: [
+        ...nafnOpen('halogens'),
+        ...NAFN_HALOGENS.slice(0, 3).flatMap(nafnPast),
+        ...KEDJA_PREDICT,
+        ...nafnPast(NAFN_HALOGENS[3]),
+        ...nafnToName(NAFN_HALOGENS[4]),
+      ],
+      // The two groups in the wrong order: tert is left out of the alphabetical order.
+      loop: nafnNameLoop(['4', 'klór', '1', 'tert-bútýl', 'hringhex', 'an']),
+    },
+    {
+      name: 'Halógenar og greinóttir hliðarhópar — niðurstaða',
+      steps: [{ css: '[data-level-card="halogens"]' }, ...nafnAll(NAFN_HALOGENS, [0, 3]), SETTLE],
+    },
+    {
+      name: 'Eterar, amín og amíð — spá um nafnið',
+      steps: [{ css: '[data-level-card="amines"]' }, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Eterar, amín og amíð — nafn eters',
+      steps: [...nafnOpen('amines'), ...nafnToName(NAFN_AMINES[0])],
+      loop: nafnNameLoop(['1', 'metýl', 'próp', 'an']),
+    },
+    {
+      name: 'Eterar, amín og amíð — spá um amín',
+      steps: [...nafnOpen('amines'), ...NAFN_AMINES.slice(0, 2).flatMap(nafnPast), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Eterar, amín og amíð — hópur á nitrinu',
+      steps: [
+        { css: '[data-level-card="amines"]' },
+        ...nafnAll(NAFN_AMINES.slice(0, 3), [0, 2]),
+        ...nafnToName(NAFN_AMINES[3]),
+      ],
+      // The metýl group given a number of the chain, where it stands on nitur.
+      loop: nafnNameLoop(['1', 'metýl', 'próp', 'an', '1', 'amín']),
+    },
+    {
+      name: 'Eterar, amín og amíð — amíð með tvo hópa',
+      steps: [
+        { css: '[data-level-card="amines"]' },
+        ...nafnAll(NAFN_AMINES.slice(0, 5), [0, 2, 4]),
+        ...nafnToName(NAFN_AMINES[5]),
+      ],
+      // The card's last molecule leads to its result.
+      loop: nafnNameLoop(['N,2', 'dímetýl', 'bút', 'an', 'engin tala', 'amíð'], 'Sjá niðurstöður'),
+    },
+    {
+      name: 'Eterar, amín og amíð — niðurstaða',
+      steps: [{ css: '[data-level-card="amines"]' }, ...nafnAll(NAFN_AMINES, [0, 2, 4]), SETTLE],
+    },
+    {
+      name: 'Cis, trans, E og Z — spá um tvítengi',
+      steps: [...FORMS_OPEN, SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Cis, trans, E og Z — hver eiga sér tvær hverfur',
+      steps: formsTo(0),
+      loop: formsLoop([{ css: '[role="checkbox"]:has-text("2-metýlbút-2-en")' }]),
+    },
+    {
+      name: 'Cis, trans, E og Z — teikning eftir nafni',
+      steps: formsTo(1),
+      // Hex-3-en for pent-2-en: the shape is right and the chain is not.
+      loop: formsLoop([{ css: '[role="radio"]:has([aria-label*="Vinstra megin er CH₂CH₃"])' }]),
+    },
+    {
+      name: 'Cis, trans, E og Z — spá um hring',
+      steps: [...FORMS_OPEN, ...formsPast(0), ...formsPast(1), SETTLE],
+      loop: HESS_KANNA_PREDICTION,
+    },
+    {
+      name: 'Cis, trans, E og Z — hringir með tvær hverfur',
+      steps: formsTo(2),
+      loop: formsLoop([{ css: '[role="checkbox"]:has-text("metýlhringhexan")' }]),
+    },
+    {
+      name: 'Cis, trans, E og Z — hringur séður frá hlið',
+      steps: formsTo(3),
+      loop: formsLoop([{ css: '[role="radio"]:has([aria-label*="kolefni 2."])' }]),
+    },
+    {
+      name: 'Cis, trans, E og Z — forgangur og bókstafur',
+      steps: formsTo(4),
+      loop: formsLoop(FORMS_PICKS),
+    },
+    {
+      name: 'Cis, trans, E og Z — jafnir hópar við fyrsta atóm',
+      steps: formsTo(7),
+      loop: formsLoop(FORMS_PICKS),
+    },
+    {
+      name: 'Cis, trans, E og Z — niðurstaða',
+      steps: [
+        ...FORMS_OPEN,
+        ...Array.from({ length: 8 }, (_, index) => formsPast(index)).flat(),
+        SETTLE,
+      ],
+    },
+    {
+      name: 'Frá nafni til byggingar — lestu nafnið aftan frá',
+      steps: [{ css: '[data-level-card="structure"]' }, SETTLE],
+    },
+    {
+      name: 'Frá nafni til byggingar — keðja með hliðarhópum',
+      steps: structureTo(0),
+      loop: structureLoop(STRUCTURE_WRONG),
+    },
+    {
+      name: 'Frá nafni til byggingar — hringur',
+      steps: structureTo(1),
+      loop: structureLoop([{ clickRole: ['button', 'Hringur'] }, ...structurePut('CH₃', 1)]),
+    },
+    {
+      name: 'Frá nafni til byggingar — tvítengi',
+      steps: structureTo(2),
+      loop: structureLoop(structurePut('C=C', 1)),
+    },
+    {
+      name: 'Frá nafni til byggingar — síðasta nafnið',
+      steps: structureTo(7),
+      loop: structureLoop(STRUCTURE_WRONG, 'Sjá niðurstöður'),
+    },
+    {
+      name: 'Frá nafni til byggingar — niðurstaða',
+      steps: [...structureTo(7), ...STRUCTURE_WRONG, ...FORMS_NEXT, SETTLE],
     },
   ],
   '2-ar/redox-reactions': [

@@ -3,92 +3,119 @@ import { describe, expect, it } from 'vitest';
 import {
   ACIDS_PRACTICE,
   ALCOHOLS_PRACTICE,
+  AMINES_PRACTICE,
   BENZENE_PRACTICE,
   BONDS_PRACTICE,
   GROUPS_PRACTICE,
+  HALOGENS_PRACTICE,
   PRACTICES,
   RINGS_PRACTICE,
   type Practice,
 } from '../data/naming-practice';
+import { readFamilies } from '../utils/families';
 import { bookletNumberingAgrees, nameMolecule, unsaturation } from '../utils/iupac';
 import { BOND, closestPair, layoutMolecule } from '../utils/layout';
 import { neighbours, type Molecule } from '../utils/molecule';
 import { trayFor } from '../utils/nameSlots';
-import { readOxygen } from '../utils/oxygen';
 
 /**
  * The practice data holds structures and no names, so nothing here can be checked against
  * what the data says of itself. Each molecule is held to a name written out by hand, in the
  * form Siggi ruled on 2026-12-23: a hyphen only between a number and a letter.
  */
-const NAMES: Record<Practice['id'], { predict: string; molecules: string[] }> = {
-  groups: {
-    predict: '4-etýl-2-metýlhexan',
-    molecules: [
-      '4-etýl-3-metýlheptan',
-      '5-etýl-2-metýlheptan',
-      '3-etýl-5-metýlheptan',
-      '4-etýl-2,2-dímetýlhexan',
-      '4-etýl-2,4-dímetýlhexan',
-      '4,4-díetýl-2-metýlhexan',
-    ],
-  },
-  rings: {
-    predict: 'etýlhringhexan',
-    molecules: [
-      'metýlhringpentan',
-      '1,2-dímetýlhringpentan',
-      '1-etýl-3-metýlhringhexan',
-      '1-metýl-4-própýlhringhexan',
-      '1,1,3-trímetýlhringhexan',
-      '3-hringbútýlhexan',
-    ],
-  },
-  bonds: {
-    predict: '4-metýlpent-1-en',
-    molecules: [
-      '3-etýlpent-1-en',
-      '2-metýlhex-3-en',
-      '4,4-dímetýlpent-2-ýn',
-      '3-metýlhexa-1,4-díen',
-      'hex-1-en-3-ýn',
-      '3-metýlhringhexen',
-    ],
-  },
-  benzene: {
-    predict: 'metýlbensen',
-    molecules: [
-      'etýlbensen',
-      '1,4-dímetýlbensen',
-      '1-etýl-3-metýlbensen',
-      '1-bútýl-3-etýlbensen',
-      '4-fenýlheptan',
-      '4-fenýl-2-metýlheptan',
-    ],
-  },
-  alcohols: {
-    predict: '4-metýlpentan-2-ól',
-    molecules: [
-      'bútan-2-ól',
-      '3-metýlbútan-1-ól',
-      'bútan-1,2-díól',
-      '2-metýlbútanal',
-      '2-metýlhringpentanon',
-      '4-hýdroxýpentan-2-on',
-    ],
-  },
-  acids: {
-    predict: 'metýlprópanat',
-    molecules: [
-      'bútansýra',
-      '3-metýlbútansýra',
-      'etýletanat',
-      'etýl-2-metýlprópanat',
-      '3-hýdroxýbútansýra',
-      '4-oxópentansýra',
-    ],
-  },
-};
+const NAMES: Record<Practice['id'], { predict: string; further?: string[]; molecules: string[] }> =
+  {
+    groups: {
+      predict: '4-etýl-2-metýlhexan',
+      molecules: [
+        '4-etýl-3-metýlheptan',
+        '5-etýl-2-metýlheptan',
+        '3-etýl-5-metýlheptan',
+        '4-etýl-2,2-dímetýlhexan',
+        '4-etýl-2,4-dímetýlhexan',
+        '4,4-díetýl-2-metýlhexan',
+      ],
+    },
+    rings: {
+      predict: 'etýlhringhexan',
+      molecules: [
+        'metýlhringpentan',
+        '1,2-dímetýlhringpentan',
+        '1-etýl-3-metýlhringhexan',
+        '1-metýl-4-própýlhringhexan',
+        '1,1,3-trímetýlhringhexan',
+        '3-hringbútýlhexan',
+      ],
+    },
+    bonds: {
+      predict: '4-metýlpent-1-en',
+      molecules: [
+        '3-etýlpent-1-en',
+        '2-metýlhex-3-en',
+        '4,4-dímetýlpent-2-ýn',
+        '3-metýlhexa-1,4-díen',
+        'hex-1-en-3-ýn',
+        '3-metýlhringhexen',
+      ],
+    },
+    benzene: {
+      predict: 'metýlbensen',
+      molecules: [
+        'etýlbensen',
+        '1,4-dímetýlbensen',
+        '1-etýl-3-metýlbensen',
+        '1-bútýl-3-etýlbensen',
+        '4-fenýlheptan',
+        '4-fenýl-2-metýlheptan',
+      ],
+    },
+    alcohols: {
+      predict: '4-metýlpentan-2-ól',
+      molecules: [
+        'bútan-2-ól',
+        '3-metýlbútan-1-ól',
+        'bútan-1,2-díól',
+        '2-metýlbútanal',
+        '2-metýlhringpentanon',
+        '4-hýdroxýpentan-2-on',
+      ],
+    },
+    acids: {
+      predict: 'metýlprópanat',
+      molecules: [
+        'bútansýra',
+        '3-metýlbútansýra',
+        'etýletanat',
+        'etýl-2-metýlprópanat',
+        '3-hýdroxýbútansýra',
+        '4-oxópentansýra',
+      ],
+    },
+    halogens: {
+      predict: '4-klór-2-metýlhexan',
+      further: ['própýlhringbútan', 'ísóprópýlhringbútan', 'tert-bútýlhringbútan'],
+      molecules: [
+        '2-klórbútan',
+        '2-bróm-4-metýlpentan',
+        '4,4-díflúorbút-1-en',
+        '1-ísóprópýl-4-metýlhringhexan',
+        '1-tert-bútýl-4-klórhringhexan',
+        '4-ísóprópýlheptan',
+      ],
+    },
+    amines: {
+      predict: '1-etoxýprópan',
+      further: ['N-metýletanamín', '1-amínóprópan-2-on', 'própanamíð'],
+      molecules: [
+        '1-metoxýprópan',
+        'etoxýhringpentan',
+        'bútan-2-amín',
+        'N-metýlprópan-1-amín',
+        'bútanamíð',
+        'N,3-dímetýlbútanamíð',
+      ],
+    },
+  };
 
 /** The most carbons any unbroken chain of the molecule has, whatever bonds it holds. */
 function longestChain(mol: Molecule): number {
@@ -111,11 +138,14 @@ const PHONE_WIDTH = 328;
 
 const all = Object.values(PRACTICES);
 const everyMolecule = all.flatMap((practice) =>
-  [practice.predict, ...practice.molecules].map((mol) => ({ practice, mol }))
+  [practice.predict, ...(practice.further ?? []), ...practice.molecules].map((mol) => ({
+    practice,
+    mol,
+  }))
 );
 
 describe('the practices built on the naming booklet', () => {
-  it('are the four on the booklet`s hydrocarbons and the two on its families, in its order', () => {
+  it('are the booklet`s hydrocarbons, its families, and the two for the third-year elective', () => {
     expect(Object.keys(PRACTICES)).toEqual([
       'groups',
       'rings',
@@ -123,6 +153,8 @@ describe('the practices built on the naming booklet', () => {
       'benzene',
       'alcohols',
       'acids',
+      'halogens',
+      'amines',
     ]);
     expect(PRACTICES.groups).toBe(GROUPS_PRACTICE);
     expect(PRACTICES.rings).toBe(RINGS_PRACTICE);
@@ -130,12 +162,16 @@ describe('the practices built on the naming booklet', () => {
     expect(PRACTICES.benzene).toBe(BENZENE_PRACTICE);
     expect(PRACTICES.alcohols).toBe(ALCOHOLS_PRACTICE);
     expect(PRACTICES.acids).toBe(ACIDS_PRACTICE);
+    expect(PRACTICES.halogens).toBe(HALOGENS_PRACTICE);
+    expect(PRACTICES.amines).toBe(AMINES_PRACTICE);
     expect(GROUPS_PRACTICE.title).toBe('Ólíkir hliðarhópar');
     expect(RINGS_PRACTICE.title).toBe('Hringir');
     expect(BONDS_PRACTICE.title).toBe('Tvítengi og þrítengi');
     expect(BENZENE_PRACTICE.title).toBe('Bensen');
     expect(ALCOHOLS_PRACTICE.title).toBe('Alkóhól, aldehýð og ketón');
     expect(ACIDS_PRACTICE.title).toBe('Karboxýlsýrur og esterar');
+    expect(HALOGENS_PRACTICE.title).toBe('Halógenar og greinóttir hliðarhópar');
+    expect(AMINES_PRACTICE.title).toBe('Eterar, amín og amíð');
     for (const practice of all) expect(PRACTICES[practice.id].id).toBe(practice.id);
   });
 
@@ -144,6 +180,9 @@ describe('the practices built on the naming booklet', () => {
       const names = NAMES[practice.id];
       expect(nameMolecule(practice.predict).name).toBe(names.predict);
       expect(practice.molecules.map((mol) => nameMolecule(mol).name)).toEqual(names.molecules);
+      expect((practice.further ?? []).map((mol) => nameMolecule(mol).name)).toEqual(
+        names.further ?? []
+      );
     }
   });
 
@@ -231,14 +270,14 @@ describe('the practices built on the naming booklet', () => {
   it('keep oxygen out of the four practices on hydrocarbons', () => {
     for (const practice of [GROUPS_PRACTICE, RINGS_PRACTICE, BONDS_PRACTICE, BENZENE_PRACTICE]) {
       for (const mol of [practice.predict, ...practice.molecules]) {
-        expect(readOxygen(mol).principal).toBeNull();
+        expect(readFamilies(mol).principal).toBeNull();
       }
     }
   });
 
   it('pose the five families in the order the booklet teaches them', () => {
     const families = (practice: Practice) =>
-      [practice.predict, ...practice.molecules].map((mol) => readOxygen(mol).principal);
+      [practice.predict, ...practice.molecules].map((mol) => readFamilies(mol).principal);
     // An alcohol first, then two OH groups, then C=O at the end of a chain, in a ring and
     // inside a chain.
     expect(families(ALCOHOLS_PRACTICE)).toEqual([
@@ -276,15 +315,61 @@ describe('the practices built on the naming booklet', () => {
     expect(sideGroups(ACIDS_PRACTICE)).toEqual([[], [], [], [], ['hýdroxý'], ['oxó']]);
     for (const practice of [ALCOHOLS_PRACTICE, ACIDS_PRACTICE]) {
       for (const mol of [practice.predict, ...practice.molecules]) {
-        const reading = readOxygen(mol);
+        const reading = readFamilies(mol);
         // Every group in the molecule is one of the five the booklet teaches, and no name
         // turns on two groups of one family except the diol.
         expect(reading.groups.length).toBeLessThanOrEqual(2);
         expect(mol.bonds.every((bond) => !bond.aromatic && bond.order <= 2)).toBe(true);
       }
     }
-    const diols = ALCOHOLS_PRACTICE.molecules.filter((mol) => readOxygen(mol).carriers.length > 1);
+    const diols = ALCOHOLS_PRACTICE.molecules.filter(
+      (mol) => readFamilies(mol).carriers.length > 1
+    );
     expect(diols.map((mol) => nameMolecule(mol).name)).toEqual(['bútan-1,2-díól']);
+  });
+
+  it('pose halogens and branched side groups in one practice, and nothing with a family', () => {
+    const { predict, further = [], molecules } = HALOGENS_PRACTICE;
+    for (const mol of [predict, ...further, ...molecules]) {
+      const reading = readFamilies(mol);
+      expect(reading.groups).toEqual([]);
+      expect(reading.ethers).toEqual([]);
+    }
+    const bases = molecules.map((mol) =>
+      nameMolecule(mol)
+        .parts.filter((part) => part.kind === 'group')
+        .map((part) => part.text)
+    );
+    expect(bases).toEqual([
+      ['klór'],
+      ['bróm', 'metýl'],
+      ['díflúor'],
+      ['ísóprópýl', 'metýl'],
+      ['tert-bútýl', 'klór'],
+      ['ísóprópýl'],
+    ]);
+  });
+
+  it('pose ethers, then amines, then amides, each family opened by a prediction', () => {
+    const { predict, further = [], molecules } = AMINES_PRACTICE;
+    const family = (mol: Molecule) => {
+      const reading = readFamilies(mol);
+      return reading.principal ?? (reading.ethers.length > 0 ? 'ether' : null);
+    };
+    expect(family(predict)).toBe('ether');
+    expect(molecules.map(family)).toEqual(['ether', 'ether', 'amine', 'amine', 'amide', 'amide']);
+    // C=O and a nitrogen in both molecules of the last prediction, an amide in one of them.
+    expect(further.map(family)).toEqual(['amine', 'ketone', 'amide']);
+  });
+
+  it('cite a group on nitrogen where the booklet`s two rules for its place agree', () => {
+    // The booklet says such a group comes first of all side groups, yet it writes
+    // `5-amínó-N-metýlhexanamíð`, in alphabetical order. No name posed turns on which.
+    for (const mol of AMINES_PRACTICE.molecules) {
+      const parts = nameMolecule(mol).parts;
+      const at = parts.findIndex((part) => part.kind === 'locants' && part.text.includes('N'));
+      expect(at).toBeLessThanOrEqual(0);
+    }
   });
 
   it('name a number for the principal group only where the place is not given', () => {

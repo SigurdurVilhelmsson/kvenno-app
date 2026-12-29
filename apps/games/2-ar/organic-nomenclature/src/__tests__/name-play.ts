@@ -4,7 +4,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import { PRACTICES, type PracticeId } from '../data/naming-practice';
 import { nameMolecule, numberingsOf, partsWith } from '../utils/iupac';
 import type { Molecule } from '../utils/molecule';
-import { chipLabel, trayFor } from '../utils/nameSlots';
+import { chipLabel, hasNumbers, trayFor } from '../utils/nameSlots';
 
 /**
  * How one molecule of a naming practice is answered right, worked out from its structure
@@ -31,7 +31,7 @@ export function solve(mol: Molecule): Solution {
   const orders = numberingsOf(mol, parent);
   const order = orders[0];
   const ring = parent.kind === 'ring';
-  const numbered = named.parts.some((part) => part.kind === 'locants');
+  const numbered = hasNumbers(named.parts);
   const tray = trayFor(mol, parent, partsWith(mol, parent, order));
   const key = (taps: number[]) => taps.join(',');
   const right = new Set(orders.map((o) => key(ring ? [o[0], o[1]] : [o[0]])));
@@ -113,6 +113,15 @@ export function predict(label: string): void {
   press('Áfram');
 }
 
+/** Answers a prediction that stands before the next molecule, where there is one. */
+export function passPrediction(): void {
+  if (!button('Sjá hvað gerist')) return;
+  // Nothing here is counted, so the first option does as well as any.
+  fireEvent.click(screen.getAllByRole('radio')[0]);
+  press('Sjá hvað gerist');
+  press('Áfram');
+}
+
 /** Step 1: marks the carbons and checks. */
 export function markParent(solution: Solution, atoms: readonly number[] = solution.parent): void {
   for (const id of atoms) tapAtom(id);
@@ -159,6 +168,7 @@ export function playItem(solution: Solution): void {
 /** Plays every molecule from `from` on without a slip, through to the result. */
 export function finish(run: readonly Solution[], from = 0): void {
   run.slice(from).forEach((solution, i) => {
+    passPrediction();
     playItem(solution);
     press(from + i === run.length - 1 ? 'Sjá niðurstöður' : 'Næsta');
   });
