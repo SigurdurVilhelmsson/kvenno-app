@@ -10632,7 +10632,7 @@ word. Detail: the game's README, under the section's own name.
 **Wording to read** (`data/bonds.ts`, `components/BondsScreen.tsx`)
 
 - [ ] **The menu:** `Frá asetóni til parasetamóls` and
-      `Merktu svigrúmablöndun hvers kolefnis á línuteikningu og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki.`
+      `Merktu svigrúmablöndun hvers kolefnis á beinagrindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki.`
 - [ ] **The opening:** `Þetta er própen. Hver endi og hvert horn á línu er kolefni. Vetnisatómin eru ekki teiknuð.`,
       `Hve mörg σ-tengi eru í própensameindinni?`,
       `Teldu atómin sem kolefnið tengist, vetnin líka. Hvert þeirra er eitt svæði rafeindaþéttleika, sama hvort tengið er eintengi, tvítengi eða þrítengi.` and
@@ -10733,6 +10733,212 @@ drafted every word. Detail: the game's README.
 **Hand checks**
 
 - [ ] On a phone: is it clear in part 2 that you press the pair first and then the atom?
+
+### C91. Hendni, molecules and their mirror images (2026-12-28)
+
+The fourth of the seven additions for EFNA3LÍ05, a new game for week 7. Claude drafted every word.
+Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **No R and S,** since neither the plan nor the handout has them.
+- [ ] **The drawing with crosses is introduced here,** at the end of part 2, so that the sugars a week
+      later can use it.
+- [ ] **Two sugars that differ at one cross** are said to be neither the same molecule nor
+      handhverfur. The word for such a pair (diastereomers) is not given. The glossary of the organic
+      chemistry book has `víxlhverfa`. Does the class use one?
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book speaks of
+      handhverfur in chapter 19 only, on complexes.
+- [ ] **Ibuprofen and penicillin** are the examples of what handhverfur do in the body. Does the class
+      use others?
+
+**Words to confirm**
+
+- [ ] `Fischer-teikning`: neither the handout, the book nor the glossary has a word for it.
+- [ ] `falla saman` for two molecules that lie on each other. The book writes `leggja ofan á` once.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Er spegilmynd sameindar sama sameindin eða önnur?`
+- [ ] **The menu:** `Hægri og vinstri hönd eru eins en samt ólíkar. Sumar sameindir eru þannig líka.`,
+      `Snúðu spegilmynd sameindar og reyndu að láta þær falla saman.`,
+      `Hvenær eru tveir hópar eins? Berðu þá saman út á enda, í keðju og í hring.`,
+      `Merktu hverja hendnimiðju, í beinagrindarmyndum og í teikningum af sykrum.` and
+      `Sama sameindin í annarri stöðu eða spegilmynd hennar? Og hverju munar það?`
+- [ ] **What is found in the opening:** `Ef tvær kúlur eru eins er alltaf hægt að snúa spegilmyndinni á réttan stað. Ef allar fjórar eru ólíkar er það aldrei hægt. Slík sameind er hendin, og kolefnið með fjóra ólíka hópa heitir hendnimiðja. Sameindin og spegilmyndin eru handhverfur.`
+- [ ] **Part 1:** `Kolefni með eintengi ber alltaf fjóra hópa. Teldu vetnin sem vantar og fylgdu svo hverjum hópi út á enda.`
+      and `Öðrum megin í hringnum kemur C=O strax en hinum megin ekki fyrr en síðast.`
+- [ ] **Part 2:** `Strikaðu fyrst út kolefni sem eru í tvítengi og þau sem bera tvö eða þrjú vetni. Skoðaðu svo hin, eitt í einu.`
+      and `Þetta er Fischer-teikning. Kolefni er í hverjum krossi. Láréttu tengin vísa að þér og þau lóðréttu frá þér.`
+- [ ] **Part 3:** `Lyf þarf að passa við viðtaka í líkamanum. Viðtakinn er sjálfur hendinn, eins og hanski, og aðeins önnur handhverfan passar í hann. Líkaminn breytir hinni hægt og rólega í þá virku.`,
+      `Sama sameindin, handhverfur eða hvorugt?` and
+      `Önnur handhverfan snýr skautuðu ljósi til hægri og hin jafnmikið til vinstri.`
+
+**Hand checks**
+
+- [ ] On a phone: is it clear in the opening that the balls can be pressed?
+
+### C92. Sykrur, from the chain to starch and cellulose (2026-12-29)
+
+The fifth of the seven additions for EFNA3LÍ05, a new game for weeks 8 and 9 (Timberlake, chapter 13).
+Claude drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **Hydrogens are not drawn in the rings,** only the OH groups and CH₂OH. Timberlake draws them.
+- [ ] **Flat rings only.** The chair form is not drawn or named.
+- [ ] **L sugars** are read from the chain (arabínósi, sorbósi), and every ring in the game is D.
+- [ ] **Raffínósi, trehalósi, gentíóbíósi and kítín** come up in one question each. They are not in the
+      course's list, and the question says what the student needs to know about them.
+- [ ] **How sweet a mixture is** (`um 1,25`) is taken as the average of the two sugars in it.
+- [ ] **Numbers from OpenStax Organic Chemistry, chapter 25,** and not from Timberlake: 37 % α and
+      63 % β in water, 20 % and 80 % of starch, a branch about every 25 rings, and how sweet each
+      sugar is. Does Timberlake give others?
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book has no
+      chapter on sugars.
+
+**Words to confirm**
+
+- [ ] `glýkósíðtengi`, with `sykurtengi` named beside it once. The biology book writes both.
+- [ ] `sterkja`, `sellulósi` and `glýkógen`, as the book's edited text has them. Its glossary lists
+      `mjölvi`, `beðmi` and `dýramjölvi`.
+- [ ] `einsykra`, `tvísykra`, `þrísykra`, `fjölsykra`, `afoxandi sykra`, `aldósi`, `ketósi`, and
+      `þríósi`, `tetrósi`, `pentósi`, `hexósi` for the sizes.
+- [ ] `α-form` and `β-form` for the two rings. The word for such a pair (anomers) is not given.
+- [ ] `D-sykra` and `L-sykra`, and `röð` for which of the two it is.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Frá opinni keðju að hring, sterkju og sellulósa`
+- [ ] **The menu:** `Sykurmoli, kartafla og trjábolur eru öll úr sams konar hringjum. Tengin á milli þeirra gera muninn.`,
+      `Hvað gerir keðja af glúkósa í vatni? Prófaðu hvaða OH-hópur nær til C=O.`,
+      `Aldósi eða ketósi? Hve mörg kolefni? D eða L? Lestu það úr teikningunni.`,
+      `Byggðu hring úr keðju og rektu hring aftur til keðjunnar sinnar.`,
+      `Nefndu tengið milli tveggja hringa og finndu hvor þeirra getur opnast.` and
+      `Lengdu keðjuna og sjáðu hvernig eitt tengi skilur kartöflu frá tré.`
+- [ ] **Keðjan lokast:** `Kolefnið í C=O er rafsækið og súrefnið í OH-hópi er kjarnsækið. Keðjan sveigist, hóparnir ná saman og sameindin hvarfast við sjálfa sig. Innan við ein sameind af hverjum hundrað er opin keðja.`
+      and `Fimm atóma hringur er nálægt því, og sex atóma hringur bognar aðeins svo að hornin minnka úr 120°.`
+- [ ] **Part 2:** `Það sem er til hægri í keðjunni vísar niður í hringnum. Nýi OH-hópurinn er á kolefninu sem bar C=O. Hann vísar niður í α og upp í β.`
+- [ ] **Part 3:** `Byrjaðu á kolefni 1 í vinstri hringnum. Fer tengið upp eða niður þaðan? Teldu svo frá kolefni 1 í hægri hringnum, sem er lengst til hægri, og að tenginu.`
+      and `Finndu í hvorum hring kolefnið sem bar C=O. Það er við hliðina á súrefninu í hringnum. Hringurinn getur opnast ef þar er enn OH-hópur.`
+- [ ] **Part 4:** `Hvert α-tengi beygir keðjuna sömu leið, og hún fer einn hring á um 6 glúkósum. Við β-tengi snýr næsti hringur öfugt og beygjurnar jafnast út. Beinar keðjur liggja þétt saman og vetnistengi halda þeim hlið við hlið.`
+- [ ] **Lestu sykruna:** `Þær eru einni fleiri en í keðjunni. Kolefni 1 er flatt í C=O en ber fjóra ólíka hópa í hringnum. Þess vegna eru α og β til.`
+
+**Hand checks**
+
+- [ ] On a phone: is it easy to press the right carbon in the small ring that is built in part 2?
+
+### C93. Fituefni, fatty acids, fats and soap (2026-12-29)
+
+The sixth of the seven additions for EFNA3LÍ05, a new game for weeks 10 and 11 (Timberlake, chapter
+15, and the soap lab). Claude drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **The soap lab's batch** is the one in the class's draft of the instructions: 300 g of oil, 60 %
+      olive and 40 % coconut. If the batch changes, `OLIVE_GRAMS` and `COCONUT_GRAMS` in
+      `data/sapa.ts` are the only two numbers to change.
+- [ ] **An oil is worked out as one fat,** olive oil as triolein and coconut oil as trilaurin. It gives
+      about 47 g of NaOH for the batch. Is that near what the soap calculator gives?
+- [ ] **Melting points and compositions are from OpenStax Organic Chemistry,** tables 27.1 and 27.2,
+      and not from Timberlake, whose table may differ by a degree or two.
+- [ ] **trans-olíusýra melts at 45 °C.** Sources give 43 to 45 °C, and OpenStax gives none.
+- [ ] **Steroids get three items and no list of hormones.** Kólesteról is explained in the lesson and in
+      the answer on HDL and LDL.
+- [ ] **HDL and LDL** are told apart by their protein: about 45 % against 25 %.
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book has no
+      chapter on lipids.
+
+**Words to confirm**
+
+- [ ] `fituefni` for lipids. The other word is `lípíð`, which the game does not use.
+- [ ] `sápa` and `gerð sápu` where a chemist would say saponification. No Icelandic word was found.
+- [ ] The acids: `palmitínsýra`, `sterínsýra`, `olíusýra`, `línólsýra`, `alfa-línólensýra`,
+      `gamma-línólensýra`, `arakídonsýra`, `arakídínsýra`, `lárínsýra`, `myristínsýra` and
+      `palmitólsýra`.
+- [ ] `mettuð`, `einómettuð` and `fjölómettuð`, and `ómega-tala`.
+- [ ] `þríglýseríð`, `þríóleín`, `þrílárín`, `þrípalmitín`, `fosfólípíð`, `steri` and `vax`.
+- [ ] `vetnun` for hydrogenation, `hert að hluta` and `fullhert` on a package, and `transfitusýra`.
+- [ ] `tvílag`, `lípóprótein` and `ýruefni`.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Hvers vegna er smjör fast og olía fljótandi, og hvernig verður sápa til?`
+- [ ] **The menu:** `Smjör, lýsi, frumuhimnur og sápa eiga eitt sameiginlegt: langar keðjur sem vatn laðast ekki að.`,
+      `Smjör er fast en olía fljótandi. Finndu hvað í keðjunum gerir muninn.`,
+      `Mettuð eða ómettuð? Ómega-3 eða ómega-6? Lestu það úr teikningunni.`,
+      `Búðu til fitu úr glýseróli og fitusýrum, hertu hana og finndu transfituna.`,
+      `Þekktu vax, fosfólípíð og stera í sundur og sjáðu hvernig himna verður til.` and
+      `Reiknaðu hve mikið NaOH fer í sápuna og sjáðu hvernig hún leysir fitu.`
+- [ ] **Hvað bráðnar fyrst?:** `Löng keðja snertir nágranna sinn á fleiri stöðum og kraftarnir á milli þeirra verða sterkari. Cis-tvítengi beygir keðjuna og þá komast sameindirnar ekki þétt saman. Fyrsta tvítengið munar mestu.`
+- [ ] **Part 1:** `Ómettuð fitusýra fær ómega-tölu. Talið er frá CH₃-endanum að fyrsta tvítenginu.`
+      and `Kolefnið í COOH telst með þegar kolefnin eru talin, en C=O telst ekki með tvítengjunum í keðjunni.`
+- [ ] **Part 2:** `Ef vetnunin er stöðvuð á miðri leið eru sum tvítengi enn til staðar, en hluti þeirra hefur snúist úr cis í trans. Þannig verður transfita til. Hún hækkar LDL-kólesteról í blóði meira en önnur fita.`
+- [ ] **Part 3:** `Kólesteról er steri og leysist ekki í blóðinu. Það ferðast inni í ögnum sem heita lípóprótein.`
+      and `Í köldum sjó eru himnur fiska með fleiri ómettaðar fitusýrur en himnur fiska í hlýjum sjó. Hvað vinnst með því?`
+- [ ] **Part 4:** `Sápa er búin til úr fitu og sterkum basa. OH⁻ ræðst á hvert estertengi og rýfur það. Glýserólið losnar og eftir verða þrjár fitusýrujónir. Salt þeirra með Na⁺ er sápan.`,
+      `NaOH er ætandi og má ekki vera eftir í sápu sem fer á húð.` and
+      `Halarnir leysast í fitunni og hausarnir í vatninu. Droparnir eru þá með hleðslu yst, renna ekki saman og skolast burt með vatninu.`
+
+**Hand checks**
+
+- [ ] On a phone: is it easy to press the right bond in the fat of part 2?
+
+### C94. Prótein, amino acids to folded proteins (2026-12-29)
+
+The seventh of the seven additions for EFNA3LÍ05, a new game for weeks 11 to 13 (Timberlake, chapter
+16, without the enzymes). Claude drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **pKₐ values and masses are from OpenStax Organic Chemistry,** table 26.1, and pI is worked out
+      from them. Timberlake's table may differ by a tenth.
+- [ ] **The charge leaves out SH in cysteine and OH in tyrosine,** so no item asks for either's charge.
+      Histidine is never drawn, only its pI of 7,6 is used.
+- [ ] **Cysteine and tyrosine count as polar.** Books differ, so no item asks for their class.
+- [ ] **Keðja í vatni is a model of eight beads.** The goal is three yellow sides facing the water, and
+      `Sýna eina leið` is offered after ten turns.
+- [ ] **Amino acids in an electric field** get three items and no virtual experiment.
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book has no
+      chapter on proteins.
+
+**Words to confirm**
+
+- [ ] The amino acids that are named: `alanín`, `arginín`, `asparagín`, `aspartínsýra`, `systein`,
+      `fenýlalanín`, `glútamín`, `glútamínsýra`, `glýsín`, `histidín`, `ísóleusín`, `lýsín`,
+      `metíónín`, `prólín`, `serín`, `týrósín`, `valín` and `þreónín`.
+- [ ] `hliðarkeðja` for the side chain and `stofn` for the part all amino acids share. The classes:
+      `óskautuð`, `skautuð, óhlaðin`, `súr` and `basísk`.
+- [ ] `pI` stands without an Icelandic word: the pH where the whole charge is 0. A zwitterion is
+      described, and the English word is given once.
+- [ ] `tvípeptíð`, `þrípeptíð`, `amínendi`, `sýruendi`, `vatnsrof` and `rafdráttur`.
+- [ ] `fyrsta`, `annars`, `þriðja` and `fjórða stigs bygging`, `α-gormur`, `β-plata` and `undireining`.
+- [ ] `saltbrú`, `brennisteinsbrú` (also `tvísúlfíðtengi`) and `vatnsfælin hrif`.
+- [ ] `umbrot` as the noun beside your `umbrotið`, in the name of part 4. `afmyndun` and `afmyndað` are
+      used for a protein that has come apart, and `eðlissvipting` is mentioned as biology's word.
+- [ ] `kasein`, `lýsósým`, `blóðrauði` and `sigðkornablóðleysi`.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Hvernig leggst keðja úr amínósýrum saman og hvenær raknar hún sundur?`
+- [ ] **The menu:** `Hár, vöðvar, blóðrauði og eggjahvíta eru úr próteinum, löngum keðjum úr aðeins 20 gerðum amínósýra.`,
+      `Beygðu keðju í vatni og finndu í hvaða lögun hún leitar.`,
+      `Finndu hliðarkeðjuna og sjáðu hvort vatn laðast að henni.`,
+      `Breyttu pH, fylgstu með hleðslunni og skildu amínósýrur að með rafdrætti.`,
+      `Finndu peptíðtengin, lestu röðina og reiknaðu mólmassann.` and
+      `Hvað heldur próteini saman og hvað gerist þegar egg er soðið?`
+- [ ] **Keðja í vatni:** `Óskautaðar hliðarkeðjur safnast saman inni í próteininu og skautaðar og hlaðnar snúa út í vatnið. Þetta kallast vatnsfælin hrif og ræður mestu um það hvernig prótein leggst saman.`
+      and `Gulur blettur á yfirborðinu lendir á móti gulum bletti á næstu sameind, þar sem vatnið nær ekki til þeirra. Ein amínósýra af mörgum hundruðum getur þannig breytt því hvernig prótein hegðar sér.`
+- [ ] **Part 1:** `Plús á einni sameind dregur að sér mínus á þeirri næstu, eins og jónir í salti. Slík sameind, með báðar hleðslur en enga heildarhleðslu, kallast á ensku zwitterion.`
+- [ ] **Part 2:** `Við lágt pH er mikið af H⁺ í lausninni og hver hópur heldur sínu H⁺. Þegar pH hækkar missir hver hópurinn á fætur öðrum H⁺ og hleðslan lækkar um 1 í hvert sinn. Hleðslan verður 0 við ólíkt pH eftir hliðarkeðjunni.`
+      and `Í ferskri mjólk ber kasein mínushleðslu og sameindirnar hrinda hver annarri frá sér. Við pI er heildarhleðslan 0 og þá festast þær saman. Prótein leysast verst í vatni við sitt pI. Þetta er notað við gerð skyrs og osta.`
+- [ ] **Part 3:** `Báðar amínósýrurnar hafa amínhóp og sýruhóp. Annaðhvort tengist sýruhópur alaníns amínhópi seríns eða öfugt. Þetta eru tvö ólík efni, svo að röðin skiptir máli.`
+- [ ] **Part 4:** `Hitinn slítur veiku kraftana sem halda keðjunum samanlögðum. Óskautuðu hliðarkeðjurnar losna út og festast við hliðarkeðjur á næstu keðju. Úr verður net sem heldur vatninu í sér. Þetta kallast afmyndun próteins. Peptíðtengin rofna ekki.`
+      and `Glútamínsýra ber mínus og snýr út í vatnið. Valín er óskautað og lendir við óskautaðan blett á næstu sameind. Þræðirnir afmynda rauðu blóðkornin, svo að þau verða eins og sigð í laginu.`
+
+**Hand checks**
+
+- [ ] On a phone: is it easy to press the right bead in Keðja í vatni, and the right bond in part 3?
 
 ## D. Work that needs no ruling
 

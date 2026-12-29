@@ -311,6 +311,26 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Fylgdu rafeindapörunum og finndu hvaða efni myndast',
             slug: 'lifraen-efnahvorf',
           },
+          {
+            title: 'Hendni',
+            description: 'Er spegilmynd sameindar sama sameindin eða önnur?',
+            slug: 'hendni',
+          },
+          {
+            title: 'Sykrur',
+            description: 'Frá opinni keðju að hring, sterkju og sellulósa',
+            slug: 'sykrur',
+          },
+          {
+            title: 'Fituefni',
+            description: 'Hvers vegna er smjör fast og olía fljótandi, og hvernig verður sápa til?',
+            slug: 'fituefni',
+          },
+          {
+            title: 'Prótein',
+            description: 'Hvernig leggst keðja úr amínósýrum saman og hvenær raknar hún sundur?',
+            slug: 'protein',
+          },
         ],
       },
     ],

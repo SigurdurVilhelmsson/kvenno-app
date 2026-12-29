@@ -35,7 +35,7 @@ function otherAtom(
   }
   if (element === 'O') return ' OH-hópur.';
   if (element === 'NO₂') return ' NO₂-hópur.';
-  return element === 'N' ? ' NH₂-hópur.' : ` Halógeninn ${element}.`;
+  return element === 'N' ? ' NH₂-hópur.' : ` Halógenið ${element}.`;
 }
 
 /** One carbon of the drawing in words: which it is and what it is bonded to. */

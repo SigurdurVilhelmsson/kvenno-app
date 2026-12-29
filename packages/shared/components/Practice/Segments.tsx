@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 export interface SegmentsProps<T extends string | number> {
   /** What the buttons set. It names the group and stands beside or over them. */
   label: string;
-  options: { value: T; text: ReactNode }[];
+  /** `disabled` for a value that cannot be set now: the row stands still as others change. */
+  options: { value: T; text: ReactNode; disabled?: boolean }[];
   value: T | null;
   onChoose: (value: T) => void;
   /** The label over its buttons and not beside them, for a row of four or more. */
@@ -45,16 +46,17 @@ export function Segments<T extends string | number>({
         {label}
       </span>
       <span className={`grid gap-1.5 ${stacked ? 'mt-1' : ''} ${COLUMNS[columns]}`}>
-        {options.map(({ value: own, text }) => (
+        {options.map(({ value: own, text, disabled = false }) => (
           <button
             key={own}
             type="button"
             aria-pressed={own === value}
+            disabled={disabled}
             onClick={() => onChoose(own)}
-            className={`min-h-11 whitespace-nowrap rounded-lg border-2 px-0.5 text-sm font-semibold transition-colors phone-land:text-xs ${
+            className={`min-h-11 whitespace-nowrap rounded-lg border-2 px-0.5 text-sm font-semibold transition-colors disabled:opacity-40 phone-land:text-xs ${
               own === value
                 ? 'border-kvenno-orange bg-orange-50 text-warm-900'
-                : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
+                : 'border-warm-200 bg-white text-warm-700 enabled:hover:border-warm-400'
             }`}
           >
             {text}

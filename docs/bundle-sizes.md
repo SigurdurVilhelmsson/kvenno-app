@@ -96,7 +96,7 @@ opened in 442 KB, `3-ar/galvaniker` in 439 KB, `3-ar/rafgreining` in 413 KB, `3-
 450 KB. The first and the last four carry the table of the 118 elements. The games around them have grown since September too, so compare them with a new measurement
 and not with this one.
 
-**Nor are the games of EFNA3LÍ05,** built on 2026-12-28 and 29. They opened in: `lifraen-efnahvorf` 508 KB.
+**Nor are the games of EFNA3LÍ05,** built on 2026-12-28 and 29. They opened in: `lifraen-efnahvorf` 508 KB, `hendni` 415 KB, `sykrur` 414 KB, `fituefni` 422 KB, `protein` 446 KB.
 
 Every game opened in 273–401 KB on 2026-09-20. Three changes got there:
 

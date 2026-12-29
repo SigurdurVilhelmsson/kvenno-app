@@ -526,7 +526,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
         <>
           Halógen er hliðarhópur eins og metýl og hefur engan forgang í númeringunni. Keðjan er
           númeruð frá þeim enda sem fyrsti hliðarhópurinn er nær, og hér er það metýl á kolefni 2.
-          Halógeninn heitir sínu nafni, án endingar, og fer í stafrófsröðina með hinum: klór á undan
+          Halógenið heitir sínu nafni, án endingar, og fer í stafrófsröðina með hinum: klór á undan
           metýl. Sameindin heitir því <Name>{HALOGENS_RIGHT_NAME}</Name>.
         </>
       ),

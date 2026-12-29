@@ -12,6 +12,7 @@ export {
 } from './Section';
 export { anyTask, OneTask, type AnyTask, type ControlProps, type Task } from './Task';
 export { choiceTask } from './choiceTask';
+export { numberTask, type NumberItem } from './numberTask';
 export type { ChoiceItem } from './choice';
 export {
   KannaCard,

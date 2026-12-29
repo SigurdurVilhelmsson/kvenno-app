@@ -50,6 +50,10 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   helmingunartimi: { Drawing: year3.Halving },
   kjarnorka: { Drawing: year3.Fission, flat: true },
   'lifraen-efnahvorf': { Drawing: organic.Substitution, flat: true },
+  hendni: { Drawing: organic.MirrorImages, flat: true },
+  sykrur: { Drawing: organic.SugarRings, flat: true },
+  fituefni: { Drawing: organic.Membrane, flat: true },
+  protein: { Drawing: organic.FoldedChain, flat: true },
 };
 
 export const pictured = Object.keys(PICTURES);

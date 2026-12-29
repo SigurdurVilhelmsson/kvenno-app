@@ -606,6 +606,7 @@ simple cubic;einföld teningslaga
 simple cubic;einfaldur teningur
 single bond;eintengi
 single displacement;einfalt skiptihvarf
+skeletal structure;beinagrindarmynd
 solid;fast efni
 solubility;leysni
 solubility product;leysnimargfeldi
