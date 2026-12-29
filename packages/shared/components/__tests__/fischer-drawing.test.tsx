@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fischerMolecule, type Fischer } from '../../engine/fischer';
+import { CARBONYL, fischerMolecule, type Fischer } from '../../engine/fischer';
 import { parseSmiles } from '../../engine/molecule';
 import { FischerView, fischerInWords, LineView } from '../LineDrawing';
 
@@ -40,6 +40,41 @@ describe('a Fischer drawing', () => {
     expect(onTap.mock.calls.map(([id]) => id).sort()).toEqual(
       [ATOMS.top, ATOMS.bottom, ...ATOMS.crossings].sort()
     );
+  });
+
+  it('draws a ketone inside the chain, and reads it out as one', () => {
+    const ketose: Fischer = {
+      top: 'CH₂OH',
+      bottom: 'CH₂OH',
+      crossings: [CARBONYL, { left: 'H', right: 'OH' }],
+    };
+    const { container } = render(<FischerView drawing={ketose} label="sykra" />);
+    const [aldose] = [render(<FischerView drawing={DRAWING} label="sykra" />).container];
+    // The double bond is two lines, and the chain's own line and one crossing are the rest.
+    expect(container.querySelectorAll('line')).toHaveLength(4);
+    expect(aldose.querySelectorAll('line')).toHaveLength(3);
+    expect(fischerInWords(ketose)).toContain('Kross 1: C=O.');
+  });
+
+  it('numbers its carbons from the top where asked', () => {
+    const numbers = (numbered: boolean) => {
+      const { container } = render(
+        <FischerView drawing={DRAWING} label="sykra" numbered={numbered} />
+      );
+      return container.textContent!.replace(/[^0-9]/g, '');
+    };
+    expect(numbers(false)).toBe('');
+    expect(numbers(true)).toBe('1234');
+  });
+
+  it('is smaller where it stands beside something', () => {
+    const height = (compact: boolean) => {
+      const { container } = render(
+        <FischerView drawing={DRAWING} label="sykra" compact={compact} />
+      );
+      return parseFloat(container.querySelector<HTMLElement>('[data-fischer]')!.style.height);
+    };
+    expect(height(true)).toBeLessThan(height(false));
   });
 
   it('makes no button of an end that holds no carbon', () => {

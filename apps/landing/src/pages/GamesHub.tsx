@@ -316,6 +316,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Er spegilmynd sameindar sama sameindin eða önnur?',
             slug: 'hendni',
           },
+          {
+            title: 'Sykrur',
+            description: 'Frá opinni keðju að hring, sterkju og sellulósa',
+            slug: 'sykrur',
+          },
         ],
       },
     ],

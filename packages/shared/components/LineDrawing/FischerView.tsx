@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from 'react';
 
-import { fischerMolecule, type Fischer, type FischerGroup } from '../../engine/fischer';
+import { fischerMolecule, isCarbonyl, type Fischer, type FischerGroup } from '../../engine/fischer';
 
 /**
  * A Fischer drawing: the chain stands upright and there is a carbon at every crossing. With
@@ -16,11 +16,17 @@ export interface FischerViewProps {
   starred?: ReadonlySet<number>;
   /** Is given the atom's id in `fischerMolecule(drawing).mol`. */
   onTap?: (id: number) => void;
+  /** The carbons numbered from the top, in small figures beside each. */
+  numbered?: boolean;
+  /** Closer lines, for a drawing that stands beside another on a phone. Nothing on it is pressed. */
+  compact?: boolean;
   rootRef?: Ref<HTMLDivElement>;
 }
 
 /** A group on the left is written the other way round, so that its bond meets the right atom. */
 const ON_THE_LEFT: Record<FischerGroup, string> = {
+  '': '',
+  '=O': 'O=',
   H: 'H',
   OH: 'HO',
   'NH₂': 'H₂N',
@@ -30,24 +36,35 @@ const ON_THE_LEFT: Record<FischerGroup, string> = {
   COOH: 'HOOC',
 };
 
-const STEP = 44;
-const ARM = 26;
-const HALF = 76;
 const EDGE = 18;
+const ROOMY = { step: 44, arm: 26, half: 76 };
+const CLOSE = { step: 30, arm: 17, half: 53 };
 
 /** The drawing in words: its ends, and what stands on each side from the top down. */
 export function fischerInWords({ top, bottom, crossings }: Fischer): string {
   const rows = crossings
-    .map(({ left, right }, index) =>
-      crossings.length === 1
+    .map((crossing, index) => {
+      const { left, right } = crossing;
+      if (isCarbonyl(crossing)) return `Kross ${index + 1}: C=O.`;
+      return crossings.length === 1
         ? `Til vinstri ${left} og til hægri ${right}.`
-        : `Kross ${index + 1}: ${left} til vinstri og ${right} til hægri.`
-    )
+        : `Kross ${index + 1}: ${left} til vinstri og ${right} til hægri.`;
+    })
     .join(' ');
   return `Efst ${top}. ${rows} Neðst ${bottom}.`;
 }
 
-export function FischerView({ drawing, label, marked, starred, onTap, rootRef }: FischerViewProps) {
+export function FischerView({
+  drawing,
+  label,
+  marked,
+  starred,
+  onTap,
+  numbered = false,
+  compact = false,
+  rootRef,
+}: FischerViewProps) {
+  const { step: STEP, arm: ARM, half: HALF } = compact ? CLOSE : ROOMY;
   const { crossings, top, bottom } = fischerMolecule(drawing);
   const height = EDGE * 2 + STEP * (crossings.length + 1);
   const rowAt = (index: number) => EDGE + STEP * (index + 1);
@@ -136,17 +153,31 @@ export function FischerView({ drawing, label, marked, starred, onTap, rootRef }:
           className="stroke-warm-600"
           strokeWidth={2.5}
         />
-        {crossings.map((id, index) => (
-          <line
-            key={id}
-            x1={HALF - ARM}
-            y1={rowAt(index)}
-            x2={HALF + ARM}
-            y2={rowAt(index)}
-            className="stroke-warm-600"
-            strokeWidth={2.5}
-          />
-        ))}
+        {crossings.map((id, index) =>
+          isCarbonyl(drawing.crossings[index]) ? (
+            [-3.5, 3.5].map((off) => (
+              <line
+                key={off}
+                x1={HALF + 7}
+                y1={rowAt(index) + off}
+                x2={HALF + ARM}
+                y2={rowAt(index) + off}
+                className="stroke-warm-600"
+                strokeWidth={2}
+              />
+            ))
+          ) : (
+            <line
+              key={id}
+              x1={HALF - ARM}
+              y1={rowAt(index)}
+              x2={HALF + ARM}
+              y2={rowAt(index)}
+              className="stroke-warm-600"
+              strokeWidth={2.5}
+            />
+          )
+        )}
       </svg>
       {drawing.crossings.map(({ left, right }, index) => (
         <div key={index} aria-hidden="true">
@@ -160,18 +191,49 @@ export function FischerView({ drawing, label, marked, starred, onTap, rootRef }:
             {ON_THE_LEFT[left]}
           </span>
           <span className={letters} style={{ left: HALF + ARM + 4, top: rowAt(index) - 7 }}>
-            {right}
+            {right === '=O' ? 'O' : right}
           </span>
         </div>
       ))}
+      {numbered &&
+        [EDGE, ...crossings.map((_, index) => rowAt(index)), rowAt(crossings.length)].map(
+          (y, index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              className="absolute text-[0.6875rem] font-semibold leading-none text-warm-600"
+              style={
+                index === 0 || index === crossings.length + 1
+                  ? { left: HALF + (onTap ? 34 : 27), top: y - 5 }
+                  : isCarbonyl(drawing.crossings[index - 1])
+                    ? { left: HALF - 14, top: y - 5 }
+                    : { left: HALF + (onTap ? 11 : 4), top: y - (onTap ? 17 : 13) }
+              }
+            >
+              {index + 1}
+            </span>
+          )
+        )}
       {end(drawing.top, top, EDGE, `Kolefnið efst, í ${drawing.top}`)}
       {crossings.map((id, index) => {
         const look = mark(id);
         const { left, right } = drawing.crossings[index];
-        if (!onTap && !look) return null;
+        const flat = isCarbonyl(drawing.crossings[index]);
+        if (!onTap && !look && !flat) return null;
+        if (flat && !look)
+          return carbon(
+            id,
+            `Kolefni í krossi ${index + 1}, í C=O.`,
+            <span className="rounded-full bg-white px-0.5 text-sm font-bold leading-none text-warm-900">
+              C
+            </span>,
+            { top: rowAt(index) }
+          );
         return carbon(
           id,
-          `Kolefni í krossi ${index + 1}. ${left} til vinstri og ${right} til hægri.`,
+          flat
+            ? `Kolefni í krossi ${index + 1}, í C=O.`
+            : `Kolefni í krossi ${index + 1}. ${left} til vinstri og ${right} til hægri.`,
           <span
             className={`flex h-6 w-6 items-center justify-center rounded-full border-2 text-sm font-bold leading-none ${
               look ?? 'border-warm-400 bg-white text-warm-700'

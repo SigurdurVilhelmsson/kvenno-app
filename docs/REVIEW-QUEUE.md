@@ -10745,7 +10745,8 @@ Detail: the game's README.
 - [ ] **The drawing with crosses is introduced here,** at the end of part 2, so that the sugars a week
       later can use it.
 - [ ] **Two sugars that differ at one cross** are said to be neither the same molecule nor
-      handhverfur. The word for such a pair (diastereomers) is not given. Does the class use one?
+      handhverfur. The word for such a pair (diastereomers) is not given. The glossary of the organic
+      chemistry book has `víxlhverfa`. Does the class use one?
 - [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book speaks of
       handhverfur in chapter 19 only, on complexes.
 - [ ] **Ibuprofen and penicillin** are the examples of what handhverfur do in the body. Does the class
@@ -10776,6 +10777,56 @@ Detail: the game's README.
 **Hand checks**
 
 - [ ] On a phone: is it clear in the opening that the balls can be pressed?
+
+### C92. Sykrur, from the chain to starch and cellulose (2026-12-29)
+
+The fifth of the seven additions for EFNA3LÍ05, a new game for weeks 8 and 9 (Timberlake, chapter 13).
+Claude drafted every word. Detail: the game's README.
+
+**Choices to confirm**
+
+- [ ] **Hydrogens are not drawn in the rings,** only the OH groups and CH₂OH. Timberlake draws them.
+- [ ] **Flat rings only.** The chair form is not drawn or named.
+- [ ] **L sugars** are read from the chain (arabínósi, sorbósi), and every ring in the game is D.
+- [ ] **Raffínósi, trehalósi, gentíóbíósi and kítín** come up in one question each. They are not in the
+      course's list, and the question says what the student needs to know about them.
+- [ ] **How sweet a mixture is** (`um 1,25`) is taken as the average of the two sugars in it.
+- [ ] **Numbers from OpenStax Organic Chemistry, chapter 25,** and not from Timberlake: 37 % α and
+      63 % β in water, 20 % and 80 % of starch, a branch about every 25 rings, and how sweet each
+      sugar is. Does Timberlake give others?
+- [ ] **The menu cites chapter 20** of the Icelandic book, on organic chemistry. The book has no
+      chapter on sugars.
+
+**Words to confirm**
+
+- [ ] `glýkósíðtengi`, with `sykurtengi` named beside it once. The biology book writes both.
+- [ ] `sterkja`, `sellulósi` and `glýkógen`, as the book's edited text has them. Its glossary lists
+      `mjölvi`, `beðmi` and `dýramjölvi`.
+- [ ] `einsykra`, `tvísykra`, `þrísykra`, `fjölsykra`, `afoxandi sykra`, `aldósi`, `ketósi`, and
+      `þríósi`, `tetrósi`, `pentósi`, `hexósi` for the sizes.
+- [ ] `α-form` and `β-form` for the two rings. The word for such a pair (anomers) is not given.
+- [ ] `D-sykra` and `L-sykra`, and `röð` for which of the two it is.
+
+**Wording to read** (`data/`, `components/`)
+
+- [ ] **The Year 3 page:** the card's `Frá opinni keðju að hring, sterkju og sellulósa`
+- [ ] **The menu:** `Sykurmoli, kartafla og trjábolur eru öll úr sams konar hringjum. Tengin á milli þeirra gera muninn.`,
+      `Hvað gerir keðja af glúkósa í vatni? Prófaðu hvaða OH-hópur nær til C=O.`,
+      `Aldósi eða ketósi? Hve mörg kolefni? D eða L? Lestu það úr teikningunni.`,
+      `Byggðu hring úr keðju og rektu hring aftur til keðjunnar sinnar.`,
+      `Nefndu tengið milli tveggja hringa og finndu hvor þeirra getur opnast.` and
+      `Lengdu keðjuna og sjáðu hvernig eitt tengi skilur kartöflu frá tré.`
+- [ ] **Keðjan lokast:** `Kolefnið í C=O er rafsækið og súrefnið í OH-hópi er kjarnsækið. Keðjan sveigist, hóparnir ná saman og sameindin hvarfast við sjálfa sig. Innan við ein sameind af hverjum hundrað er opin keðja.`
+      and `Fimm atóma hringur er nálægt því, og sex atóma hringur bognar aðeins svo að hornin minnka úr 120°.`
+- [ ] **Part 2:** `Það sem er til hægri í keðjunni vísar niður í hringnum. Nýi OH-hópurinn er á kolefninu sem bar C=O. Hann vísar niður í α og upp í β.`
+- [ ] **Part 3:** `Byrjaðu á kolefni 1 í vinstri hringnum. Fer tengið upp eða niður þaðan? Teldu svo frá kolefni 1 í hægri hringnum, sem er lengst til hægri, og að tenginu.`
+      and `Finndu í hvorum hring kolefnið sem bar C=O. Það er við hliðina á súrefninu í hringnum. Hringurinn getur opnast ef þar er enn OH-hópur.`
+- [ ] **Part 4:** `Hvert α-tengi beygir keðjuna sömu leið, og hún fer einn hring á um 6 glúkósum. Við β-tengi snýr næsti hringur öfugt og beygjurnar jafnast út. Beinar keðjur liggja þétt saman og vetnistengi halda þeim hlið við hlið.`
+- [ ] **Lestu sykruna:** `Þær eru einni fleiri en í keðjunni. Kolefni 1 er flatt í C=O en ber fjóra ólíka hópa í hringnum. Þess vegna eru α og β til.`
+
+**Hand checks**
+
+- [ ] On a phone: is it easy to press the right carbon in the small ring that is built in part 2?
 
 ## D. Work that needs no ruling
 

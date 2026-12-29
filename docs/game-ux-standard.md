@@ -718,6 +718,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
 | `3-ar/lifraen-efnahvorf`     | Aligned: menu, Hvar eru rafeindirnar? (two predictions, a search), Kjarnsækin og rafsækin efni, Sveigðar örvar (arrows the student draws), Kjarnsækin skiptihvörf, SN1 og SN2, Hvörf á bensenhring, Álagningarhvörf, Oxun og afoxun, Stakeindir og fjölliður, and the practice Hvað myndast? (kind, then product). |
 | `3-ar/hendni`                | Aligned: menu, Kanna (two predictions, a search on molecules of the student's own), Fjórir ólíkir hópar, Hendnimiðjur (marked on the drawing), Handhverfur (two drawings compared). |
+| `3-ar/sykrur`                | Aligned: menu, Keðjan lokast (a chain closed by the student), Sykrur í keðju, Sykrur í hring (rings built from the chain), Tvísykrur, Fjölsykrur (a chain lengthened with either bond), and the practice Lestu sykruna. |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

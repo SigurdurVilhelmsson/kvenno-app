@@ -11,8 +11,13 @@ import { relationOfPlaces, type Relation } from './chirality';
 import { parseSmiles, type Molecule } from './molecule';
 import { sameMolecule } from './sameMolecule';
 
-/** The groups a drawing can hold, each as the line `molecule.ts` reads. A hydrogen is no line. */
+/**
+ * The groups a drawing can hold, each as the line `molecule.ts` reads. A hydrogen is no line.
+ * `=O` is a carbon of the chain that carries a double bond to oxygen, and nothing opposite it.
+ */
 const LINES = {
+  '': '',
+  '=O': '=O',
   H: '',
   OH: 'O',
   'NH₂': 'N',
@@ -70,17 +75,25 @@ export function fischerMolecule({ top, bottom, crossings }: Fischer): FischerAto
   return { mol: parseSmiles(line), crossings: at, top: topAt, bottom: bottomAt };
 }
 
+/** The carbon of a ketone in the chain (`ketósi`). Drawn with its oxygen on the right. */
+export const CARBONYL: Crossing = { left: '', right: '=O' };
+export const isCarbonyl = ({ right }: Crossing): boolean => right === '=O';
+
+/** The sides of a crossing exchanged. A flat carbon with `=O` is the same either way. */
+const exchanged = (crossing: Crossing): Crossing =>
+  isCarbonyl(crossing) ? crossing : { left: crossing.right, right: crossing.left };
+
 /** The drawing in a mirror that stands beside it. */
 export const mirrored = (drawing: Fischer): Fischer => ({
   ...drawing,
-  crossings: drawing.crossings.map(({ left, right }) => ({ left: right, right: left })),
+  crossings: drawing.crossings.map(exchanged),
 });
 
 /** The drawing turned half round on the page: the same molecule. */
 export const turnedOver = ({ top, bottom, crossings }: Fischer): Fischer => ({
   top: bottom,
   bottom: top,
-  crossings: crossings.map(({ left, right }) => ({ left: right, right: left })).reverse(),
+  crossings: crossings.map(exchanged).reverse(),
 });
 
 const sameDrawing = (one: Fischer, other: Fischer) =>

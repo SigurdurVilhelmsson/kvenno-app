@@ -3582,17 +3582,17 @@ const HVORF_TO_THIRD: ScreenStep[] = [
 /** Its first words are its own: which reaction it is, and from the second step on its kind. */
 const HVORF_FIRST_WORDS = { signature: { css: '[data-item] > p:first-of-type' } };
 
-/**
- * Hendni (`3-ar/hendni`): Kanna, where a molecule's mirror image is turned until it lies on the
- * molecule or never does, and three counted sections. Each section asks its items in the same
- * words, so the position in the bar names the item (`signature`).
- */
-const hendniLoop = (
+/** For a section that asks its items in the same words: the position in the bar names the item. */
+const countedLoop = (
   total: number,
   answer: ScreenStep[],
   more: Partial<LoopCheck> = {}
 ): LoopCheck =>
   sectionLoop(answer, { signature: { css: `[aria-label$=" af ${total}"]` }, ...more });
+/**
+ * Hendni (`3-ar/hendni`): Kanna, where a molecule's mirror image is turned until it lies on the
+ * molecule or never does, and three counted sections.
+ */
 const TRY_ALL: ScreenStep = { clickRole: ['button', 'Prófa allar 12 stöðurnar'] };
 const hendniBall = (place: number): ScreenStep => ({ css: `[data-press-ball="${place}"]` });
 /** CH₂Br₂ and CHBr₂F tried, which brings the question on the rule. */
@@ -3628,6 +3628,83 @@ const HENDNI_PAIRS: ScreenStep[] = [...sectionPredicted('handhverfur', 1), ...SE
 const HENDNI_TO_GALACTOSE: ScreenStep[] = [
   ...HENDNI_PAIRS,
   ...sectionPast(...Array.from({ length: 7 }, () => hendniIs('Hvorugt'))),
+];
+
+/**
+ * Sykrur (`3-ar/sykrur`): Kanna, where a chain of glucose closes on itself, four numbered sections
+ * and the mixed practice Lestu sykruna. An answer in parts is a row of options for each part
+ * (`data-row`), and a ring is built by pressing its carbons.
+ */
+const sykrurRow = (...picks: [string, number][]): ScreenStep[] =>
+  picks.map(([row, place]) => ({
+    css: `[data-row="${row}"] [role="radio"]:nth-child(${place})`,
+  }));
+/** Aldósi, hexósi, L: wrong for every chain in the section and in the practice. */
+const SYKRUR_CLASS = sykrurRow(['kind', 1], ['size', 4], ['series', 2]);
+/** The carbon of glucose or frúktósi with this number, as the drawing numbers its atoms. */
+const sykrurCarbon = (number: number): ScreenStep => ({
+  css: `[data-atom="${[1, 0, 4, 6, 8, 10][number - 1]}"]`,
+});
+/** Every OH of a ring turned up. */
+const sykrurAllUp = (...carbons: number[]): ScreenStep[] =>
+  carbons.map((carbon) => ({ css: `[data-building] [data-carbon="${carbon}"]` }));
+const sykrurPick = (text: string): ScreenStep[] => [{ clickRole: ['radio', text] }];
+const SYKRUR_THREE_RINGS: ScreenStep[] = [
+  ...sectionPredicted('kanna', 1),
+  sykrurCarbon(3),
+  sykrurCarbon(5),
+  sykrurCarbon(6),
+  { wait: 500 },
+];
+const SYKRUR_LAST_PAGE: ScreenStep[] = [
+  ...SYKRUR_THREE_RINGS,
+  { clickRole: ['radio', 'Fimm og sex atóma, því að þar eru hornin næst 109,5°'] },
+  ...SECTION_ONWARD,
+];
+const SYKRUR_CHAINS: ScreenStep[] = [...sectionOpen('kedja'), ...SECTION_START];
+const SYKRUR_RINGS: ScreenStep[] = [...sectionOpen('hringur'), ...SECTION_START];
+const SYKRUR_TO_BUILD: ScreenStep[] = [...SYKRUR_RINGS, ...sectionPast(sykrurPick('α-D-glúkósi'))];
+const SYKRUR_TO_SOURCE: ScreenStep[] = [
+  ...SYKRUR_TO_BUILD,
+  ...sectionPast(sykrurAllUp(1, 2, 3, 4), sykrurAllUp(1, 2, 3, 4)),
+];
+const SYKRUR_TO_FRUCTOSE: ScreenStep[] = [
+  ...SYKRUR_TO_SOURCE,
+  ...sectionPast(
+    sykrurPick('allósi'),
+    sykrurAllUp(1, 2, 3),
+    sykrurPick('α-D-ríbósi'),
+    sykrurPick('mannósi')
+  ),
+];
+const SYKRUR_PAIRS: ScreenStep[] = [...sectionOpen('tvisykrur'), ...SECTION_START];
+const SYKRUR_BOND = sykrurRow(['form', 1], ['carbons', 1]);
+const SYKRUR_TO_OPENING: ScreenStep[] = [
+  ...SYKRUR_PAIRS,
+  ...sectionPast(SYKRUR_BOND, SYKRUR_BOND, sykrurPick('Tveir glúkósar'), SYKRUR_BOND),
+];
+const SYKRUR_TO_TASTE: ScreenStep[] = [
+  ...SYKRUR_TO_OPENING,
+  ...sectionPast(sykrurPick('Báðir'), sykrurPick('Báðir'), sykrurPick('6')),
+];
+const SYKRUR_LONG_CHAINS: ScreenStep[] = [
+  ...sectionPredicted('fjolsykrur', 1),
+  ...pressNames('12', 'β-1,4'),
+  { wait: 500 },
+];
+const SYKRUR_KINDS: ScreenStep[] = [
+  ...SYKRUR_LONG_CHAINS,
+  { clickRole: ['radio', 'Annar hver hringur snýr öfugt og beygjurnar jafnast út'] },
+  ...SECTION_ONWARD,
+];
+const SYKRUR_POLYMERS: ScreenStep[] = [...SYKRUR_KINDS, ...SECTION_START];
+const SYKRUR_TO_CENTRES: ScreenStep[] = [
+  ...sectionOpen('aefing'),
+  ...sectionPast([sykrurCarbon(5)], sykrurPick('Karboxýlsýra')),
+];
+const SYKRUR_TO_CLASS: ScreenStep[] = [
+  ...SYKRUR_TO_CENTRES,
+  ...sectionPast([{ css: '[data-marking] [data-carbon="1"]' }], SYKRUR_BOND),
 ];
 
 /** Galvaníker: the two searches, and a line of kerritun set down piece by piece. */
@@ -18751,12 +18828,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '1. Fjórir ólíkir hópar — 2-brómbútan',
       steps: [...sectionOpen('hopar'), ...SECTION_START],
-      loop: hendniLoop(8, hendniCount('3')),
+      loop: countedLoop(8, hendniCount('3')),
     },
     {
       name: '1. Fjórir ólíkir hópar — hringur',
       steps: HENDNI_TO_RING,
-      loop: hendniLoop(8, hendniCount('4'), { viewports: ['android', 'iphone'] }),
+      loop: countedLoop(8, hendniCount('4'), { viewports: ['android', 'iphone'] }),
     },
     {
       name: '1. Fjórir ólíkir hópar — hringur með C=O, svarið',
@@ -18771,7 +18848,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '2. Hendnimiðjur — 3-klórhexan',
       steps: [...sectionOpen('midjur'), ...SECTION_START],
-      loop: hendniLoop(10, hendniMark(1)),
+      loop: countedLoop(10, hendniMark(1)),
     },
     {
       name: '2. Hendnimiðjur — engin',
@@ -18785,12 +18862,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '2. Hendnimiðjur — mentól',
       steps: HENDNI_TO_MENTHOL,
-      loop: hendniLoop(10, hendniMark(1), { viewports: ['android', 'iphone'] }),
+      loop: countedLoop(10, hendniMark(1), { viewports: ['android', 'iphone'] }),
     },
     {
       name: '2. Hendnimiðjur — glúkósi',
       steps: HENDNI_TO_GLUCOSE,
-      loop: hendniLoop(10, hendniMark(0), {
+      loop: countedLoop(10, hendniMark(0), {
         next: { role: 'button', name: 'Sjá niðurstöður' },
         viewports: ['android', 'iphone'],
       }),
@@ -18812,12 +18889,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '3. Handhverfur — kúlulíkön',
       steps: [...HENDNI_PAIRS, ...pressNames('Snúa', 'Velta')],
-      loop: hendniLoop(10, hendniIs('Handhverfur')),
+      loop: countedLoop(10, hendniIs('Handhverfur')),
     },
     {
       name: '3. Handhverfur — glúkósi og galaktósi',
       steps: HENDNI_TO_GALACTOSE,
-      loop: hendniLoop(10, hendniIs('Handhverfur'), { viewports: ['android', 'iphone'] }),
+      loop: countedLoop(10, hendniIs('Handhverfur'), { viewports: ['android', 'iphone'] }),
     },
     {
       name: '3. Handhverfur — skautað ljós, svarið',
@@ -18827,6 +18904,160 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Vísbending'] },
         ...sectionTwice([{ clickRole: ['radio', 'Mæla suðumark lausnanna'] }]),
       ],
+    },
+  ],
+  '3-ar/sykrur': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — glúkósi í vatni',
+      steps: [...sectionOpen('kanna')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: 'Kanna — leit, einn hringur',
+      steps: [...sectionPredicted('kanna', 1), sykrurCarbon(1), sykrurCarbon(3)],
+    },
+    {
+      name: 'Kanna — leit, reglan',
+      steps: SYKRUR_THREE_RINGS,
+      loop: {
+        ...foundLoop({
+          role: 'radio',
+          name: 'Fimm og sex atóma, því að þar eru hornin næst 109,5°',
+        }),
+        prompt: { css: '[data-question]' },
+        midItem: true,
+      },
+    },
+    { name: 'Kanna — nýi OH-hópurinn', steps: SYKRUR_LAST_PAGE, loop: SECTION_PREDICTION },
+    {
+      name: 'Kanna — lok',
+      steps: [...SYKRUR_LAST_PAGE, ...VARMABEKKUR_PREDICT, WAIT_GUARD],
+    },
+    { name: '1. Sykrur í keðju — kennsla', steps: [...sectionOpen('kedja')] },
+    {
+      name: '1. Sykrur í keðju — glýseraldehýð',
+      steps: SYKRUR_CHAINS,
+      loop: countedLoop(8, SYKRUR_CLASS),
+    },
+    {
+      name: '1. Sykrur í keðju — frúktósi',
+      steps: [...SYKRUR_CHAINS, ...sectionPast(SYKRUR_CLASS, SYKRUR_CLASS)],
+      loop: countedLoop(8, SYKRUR_CLASS, { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '1. Sykrur í keðju — frúktósi, svarið',
+      steps: [
+        ...SYKRUR_CHAINS,
+        ...sectionPast(SYKRUR_CLASS, SYKRUR_CLASS),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(SYKRUR_CLASS),
+      ],
+    },
+    { name: '2. Sykrur í hring — kennsla', steps: [...sectionOpen('hringur')] },
+    {
+      name: '2. Sykrur í hring — nafn á hring',
+      steps: SYKRUR_RINGS,
+      loop: countedLoop(8, sykrurPick('α-D-glúkósi')),
+    },
+    {
+      name: '2. Sykrur í hring — mannósi byggður',
+      steps: SYKRUR_TO_BUILD,
+      loop: countedLoop(8, sykrurAllUp(1, 2, 3, 4)),
+    },
+    {
+      name: '2. Sykrur í hring — keðjan sem lokaðist',
+      steps: SYKRUR_TO_SOURCE,
+      loop: countedLoop(8, sykrurPick('allósi'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '2. Sykrur í hring — frúktósi, svarið',
+      steps: [
+        ...SYKRUR_TO_FRUCTOSE,
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurAllUp(2, 3, 4)),
+      ],
+    },
+    { name: '3. Tvísykrur — kennsla', steps: [...sectionOpen('tvisykrur')] },
+    {
+      name: '3. Tvísykrur — laktósi',
+      steps: SYKRUR_PAIRS,
+      loop: countedLoop(8, SYKRUR_BOND),
+    },
+    {
+      name: '3. Tvísykrur — laktósi klofinn',
+      steps: [...SYKRUR_PAIRS, ...sectionPast(SYKRUR_BOND, SYKRUR_BOND)],
+      loop: countedLoop(8, sykrurPick('Tveir glúkósar'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Tvísykrur — hvor getur opnast',
+      steps: SYKRUR_TO_OPENING,
+      loop: countedLoop(8, sykrurPick('Báðir'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '3. Tvísykrur — sætleiki, svarið',
+      steps: [
+        ...SYKRUR_TO_TASTE,
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('Það breytist ekki')),
+      ],
+    },
+    {
+      name: '4. Fjölsykrur — spá',
+      steps: [...sectionOpen('fjolsykrur')],
+      loop: SECTION_PREDICTION,
+    },
+    {
+      name: '4. Fjölsykrur — gormur',
+      steps: [...sectionPredicted('fjolsykrur', 1), ...pressNames('12')],
+    },
+    {
+      name: '4. Fjölsykrur — reglan',
+      steps: SYKRUR_LONG_CHAINS,
+      loop: {
+        ...foundLoop({
+          role: 'radio',
+          name: 'Annar hver hringur snýr öfugt og beygjurnar jafnast út',
+        }),
+        prompt: { css: '[data-question]' },
+        midItem: true,
+      },
+    },
+    { name: '4. Fjölsykrur — kennsla', steps: SYKRUR_KINDS },
+    {
+      name: '4. Fjölsykrur — hvað heldur keðjunum saman',
+      steps: [...SYKRUR_POLYMERS, ...sectionPast(sykrurPick('Sellulósi'))],
+      loop: countedLoop(8, sykrurPick('Jónatengi'), { viewports: ['android', 'iphone'] }),
+    },
+    {
+      name: '4. Fjölsykrur — grein, svarið',
+      steps: [
+        ...SYKRUR_POLYMERS,
+        ...sectionPast(sykrurPick('Sellulósi'), sykrurPick('Jónatengi')),
+        { clickRole: ['button', 'Vísbending'] },
+        ...sectionTwice(sykrurPick('β-1,4')),
+      ],
+    },
+    {
+      name: 'Lestu sykruna — hvar er ráðist á keðjuna',
+      steps: [...sectionOpen('aefing')],
+      loop: countedLoop(8, [sykrurCarbon(5)]),
+    },
+    {
+      name: 'Lestu sykruna — hendnimiðjur í hring',
+      steps: SYKRUR_TO_CENTRES,
+      loop: countedLoop(8, [{ css: '[data-marking] [data-carbon="6"]' }]),
+    },
+    {
+      name: 'Lestu sykruna — greind keðja',
+      steps: [
+        ...SYKRUR_TO_CLASS,
+        ...sectionPast(SYKRUR_CLASS, sykrurPick('Báðir'), sykrurAllUp(1, 2, 3, 4)),
+      ],
+      loop: countedLoop(8, sykrurPick('Aðeins β-1,4'), {
+        next: { role: 'button', name: 'Sjá niðurstöður' },
+        viewports: ['android', 'iphone'],
+      }),
     },
   ],
   '3-ar/galvaniker': [

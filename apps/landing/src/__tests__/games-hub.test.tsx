@@ -105,6 +105,7 @@ describe('the other lists', () => {
       { title: '2. VSEPR-rúmfræði', href: '/efnafraedi/2-ar/games/vsepr-geometry.html?ar=3' },
       { title: '3. Lífræn efnahvörf', href: '/efnafraedi/3-ar/games/lifraen-efnahvorf.html' },
       { title: '4. Hendni', href: '/efnafraedi/3-ar/games/hendni.html' },
+      { title: '5. Sykrur', href: '/efnafraedi/3-ar/games/sykrur.html' },
     ]);
   });
 

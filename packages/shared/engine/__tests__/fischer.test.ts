@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { centresOf } from '../chirality';
-import { fischerMolecule, mirrored, relationOf, turnedOver, type Fischer } from '../fischer';
+import {
+  CARBONYL,
+  isCarbonyl,
+  fischerMolecule,
+  mirrored,
+  relationOf,
+  turnedOver,
+  type Fischer,
+} from '../fischer';
 import { parseSmiles } from '../molecule';
 import { sameMolecule } from '../sameMolecule';
 
@@ -32,6 +40,27 @@ describe('a Fischer drawing', () => {
     const { mol, top } = fischerMolecule({ top: 'OH', bottom: 'CH₃', crossings: [H_OH] });
     expect(top).toBeNull();
     expect(mol.atoms.filter(({ element }) => element === 'C')).toHaveLength(2);
+  });
+});
+
+describe('a chain with its C=O inside', () => {
+  const ketose = (...crossings: Fischer['crossings'][number][]): Fischer => ({
+    top: 'CH₂OH',
+    bottom: 'CH₂OH',
+    crossings: [CARBONYL, ...crossings],
+  });
+
+  it('is read as a ketone, whose carbon is no centre', () => {
+    const { mol, crossings } = fischerMolecule(ketose(OH_H, H_OH, H_OH));
+    expect(sameMolecule(mol, parseSmiles('OCC(=O)C(O)C(O)C(O)CO'))).toBe(true);
+    expect(centresOf(mol)).toEqual(crossings.slice(1));
+    expect(ketose(H_OH).crossings.map(isCarbonyl)).toEqual([true, false]);
+  });
+
+  it('keeps the double bond where it is in the mirror image', () => {
+    const drawing = ketose(OH_H, H_OH);
+    expect(mirrored(drawing)).toEqual(ketose(H_OH, OH_H));
+    expect(relationOf(drawing, mirrored(drawing))).toBe('mirror');
   });
 });
 

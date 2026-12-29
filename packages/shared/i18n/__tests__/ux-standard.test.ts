@@ -77,6 +77,7 @@ const ALIGNED = [
   '3-ar/thermodynamics-predictor',
   '3-ar/lifraen-efnahvorf',
   '3-ar/hendni',
+  '3-ar/sykrur',
 ];
 
 /** Screens that follow it inside a game that does not yet, by path under `apps/games`. */

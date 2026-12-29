@@ -104,3 +104,54 @@ export function MirrorImages() {
     </g>
   );
 }
+
+/** Two six-membered rings joined through an O, seen from the side as the book draws a sugar. */
+export function SugarRings() {
+  const ring = (x: number, y: number): Atom[] => [
+    { x: x + 35, y, r: 10, color: CARBON },
+    { x: x + 20, y: y - 26, r: 11, color: OXYGEN },
+    { x: x - 20, y: y - 26, r: 9, color: CARBON },
+    { x: x - 35, y, r: 10, color: CARBON },
+    { x: x - 14, y: y + 25, r: 11, color: CARBON },
+    { x: x + 14, y: y + 25, r: 11, color: CARBON },
+  ];
+  const left = ring(62, 88);
+  const right = ring(178, 88);
+  const outer: Atom[] = [
+    { x: 120, y: 112, r: 12, color: OXYGEN },
+    ...[62, 178].flatMap((x) => [
+      { x: x - 14, y: 84, r: 9, color: OXYGEN },
+      { x: x + 14, y: 143, r: 9, color: OXYGEN },
+      { x: x - 20, y: 32, r: 9, color: CARBON },
+      { x: x + 7, y: 19, r: 9, color: OXYGEN },
+    ]),
+    { x: 27, y: 118, r: 9, color: OXYGEN },
+    { x: 213, y: 118, r: 9, color: OXYGEN },
+  ];
+  const atoms = [...left, ...right, ...outer];
+  const cycle = (from: number): [number, number][] =>
+    Array.from({ length: 6 }, (_, i) => [from + i, from + ((i + 1) % 6)]);
+  return (
+    <Model
+      atoms={atoms}
+      bonds={[
+        ...cycle(0),
+        ...cycle(6),
+        [0, 12],
+        [12, 9],
+        ...[0, 6].flatMap((ring): [number, number][] => {
+          const its = ring === 0 ? 13 : 17;
+          return [
+            [ring + 4, its],
+            [ring + 5, its + 1],
+            [ring + 2, its + 2],
+            [its + 2, its + 3],
+          ];
+        }),
+        [3, 21],
+        [6, 22],
+      ]}
+      stick={6}
+    />
+  );
+}
