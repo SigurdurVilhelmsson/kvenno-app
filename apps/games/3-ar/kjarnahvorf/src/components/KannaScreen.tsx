@@ -146,7 +146,8 @@ function Belti({ onDone }: { onDone: () => void }) {
   );
 
   const at = { z, a: z + n };
-  const name = longName(at);
+  const text = longName(at);
+  const name = text[0].toUpperCase() + text.slice(1);
   return (
     <ExplorePage
       heading={BELTI.heading}
@@ -193,7 +194,7 @@ function Belti({ onDone }: { onDone: () => void }) {
         </div>
         <p className="text-sm text-warm-800" role="status">
           <strong>
-            {name[0].toUpperCase() + name.slice(1)} er {stable ? 'stöðugt' : 'óstöðugt'}.
+            {name} er {stable ? 'stöðugt' : 'óstöðugt'}.
           </strong>{' '}
           <Unbroken text={`{n/p = ${formatDecimal(n / z, 2)}}`} />
         </p>

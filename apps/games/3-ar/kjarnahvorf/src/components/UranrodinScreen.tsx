@@ -136,7 +136,7 @@ function Leid({ onDone }: { onDone: () => void }) {
           <RodKort
             path={path}
             steps={steps}
-            label={`Kort með úrani-238 efst til hægri og blýi-206 neðst til vinstri. Leiðin er komin að ${shortName(now)} eftir ${count('alfa')} alfasundranir og ${count('beta')} betasundranir.`}
+            label={`Kort með úrani-238 efst til hægri og blýi-206 neðst til vinstri. Leiðin er komin að ${shortName(now)} eftir ${counted(count('alfa'), 'alfasundrun', 'alfasundranir')} og ${counted(count('beta'), 'betasundrun', 'betasundranir')}.`}
           />
         </div>
       }

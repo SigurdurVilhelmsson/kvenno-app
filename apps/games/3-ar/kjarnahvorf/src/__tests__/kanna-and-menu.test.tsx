@@ -50,6 +50,7 @@ describe('Kanna', () => {
     const dots = () =>
       Number(game.container.querySelector('[data-stable]')!.getAttribute('data-stable'));
     expect(text()).toContain('Kolefni-12 er stöðugt');
+    expect(game.ui.getByRole('img', { name: /Kolefni-12 með 6 róteindir/ })).toBeTruthy();
     expect(dots()).toBe(1);
     game.press('Kalsíum');
     game.press('Tin');
@@ -115,6 +116,17 @@ describe('Úranröðin', () => {
     game.predict(ENDASTOD);
     expect(text()).toContain(shown(URANRODIN_SUMMARY));
     expect(saved()?.uranrodin).toBe(true);
+  });
+
+  it('tells a screen reader where the path is, with one decay in the singular', () => {
+    const game = open();
+    game.card('uranrodin');
+    const label = () => game.ui.getByRole('img', { name: /Leiðin er komin/ });
+    game.press(press.alfa);
+    expect(label().getAttribute('aria-label')).toContain('eftir 1 alfasundrun og 0 betasundranir.');
+    game.press(press.beta);
+    game.press(press.beta);
+    expect(label().getAttribute('aria-label')).toContain('eftir 1 alfasundrun og 2 betasundranir.');
   });
 
   it('lets a student who has gone too far step back', () => {
