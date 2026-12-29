@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
   ExploreOnward,
@@ -13,13 +13,14 @@ import {
   anyTask,
   CountedSection,
   OneTask,
+  RuleQuestion,
   type SectionProps,
   TeachingPage,
   Words,
 } from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { hydrogensOn, parseSmiles } from '@shared/engine/molecule';
-import { useItemTop } from '@shared/utils';
+import { useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
   ADD_ITEMS,
@@ -106,7 +107,15 @@ function Search({ onDone }: { onDone: () => void }) {
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
   const keyOf = (line: string, carbon: number) => `${line} ${carbon}`;
   const all = seen.size === LANDINGS.length;
-  const { viewRef, boxRef, buttonRef } = useExploreOnward(all, false);
+  const [found, setFound] = useState(false);
+  const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
+  const pictureRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
+  useRevealAfterCommit(all, () => ({
+    bottom: questionRef.current,
+    tops: [viewRef.current, pictureRef.current, questionRef.current],
+    focus: null,
+  }));
   const mol = parseSmiles(alkene);
   const cation = hydrogen === null ? null : cationOf(mol, hydrogen);
   const landing = LANDINGS.find((each) => each.alkene === alkene && each.hydrogen === hydrogen);
@@ -135,7 +144,11 @@ function Search({ onDone }: { onDone: () => void }) {
               setHydrogen(null);
             }}
           />
-          <div className="mt-2 grid h-32 grid-cols-2 items-center" data-alkene={alkene}>
+          <div
+            ref={pictureRef}
+            className="mt-2 grid h-32 grid-cols-2 items-center"
+            data-alkene={alkene}
+          >
             <LineView
               mol={mol}
               label={nameMolecule(mol).name}
@@ -211,6 +224,15 @@ function Search({ onDone }: { onDone: () => void }) {
       }
     >
       {all && (
+        <RuleQuestion
+          boxRef={questionRef}
+          question={ADD_SEARCH.question}
+          rules={ADD_SEARCH.options}
+          found={found}
+          onFound={() => setFound(true)}
+        />
+      )}
+      {found && (
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onDone}>
           <Words text={ADD_SEARCH.found} />
         </ExploreOnward>

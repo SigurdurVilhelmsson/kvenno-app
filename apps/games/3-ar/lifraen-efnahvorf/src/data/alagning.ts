@@ -68,6 +68,30 @@ export const LANDINGS: readonly Landing[] = ALKENES.flatMap((alkene) => {
 export const ADD_SEARCH = {
   heading: 'Hvert fer vetnið?',
   body: 'Ýttu á kolefnin tvö í tvítenginu til skiptis. H⁺ sest á það sem þú velur og hitt verður plúshlaðið. Prófaðu öll þrjú alkenin.',
+  question: 'Hvort kolefnið í tvítenginu fær vetnið?',
+  options: [
+    {
+      id: 'endi',
+      text: 'Það sem er á enda keðjunnar',
+      reply:
+        'Í 2-metýlbút-2-en er hvorugt kolefnið á enda. Samt fer vetnið nær allt á annað þeirra.',
+    },
+    {
+      id: 'kolefni',
+      text: 'Það sem er tengt við fleiri kolefni',
+      reply: 'CH í própen er tengt við tvö kolefni en CH₂ aðeins við eitt. Vetnið fer samt á CH₂.',
+    },
+    {
+      id: 'vetni',
+      text: 'Það sem hefur fleiri vetni fyrir',
+      reply: null,
+    },
+    {
+      id: 'katjon',
+      text: 'Það sem yrði að stöðugri katjón',
+      reply: 'Kolefnið sem fær vetnið verður ekki að katjón. Það er hitt kolefnið sem fær plúsinn.',
+    },
+  ],
   found:
     'Vetnið fer á það kolefni í tvítenginu sem hefur fleiri vetni fyrir. Þá lendir plúsinn á hinu, sem hefur fleiri kolefni í kringum sig, og katjónin verður stöðugri. Þetta er {regla Markovnikovs}.',
 };

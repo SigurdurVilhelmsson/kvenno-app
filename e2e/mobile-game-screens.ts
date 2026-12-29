@@ -3495,6 +3495,18 @@ const foundLoop = (action: LoopCheck['action']): LoopCheck => ({
   focusStays: true,
   viewports: ['android', 'iphone'],
 });
+/** A search whose last press opens the question it leads to. */
+const askedLoop = (action: LoopCheck['action'], first: string): LoopCheck => ({
+  ...foundLoop(action),
+  verdict: { css: '[data-question] > p' },
+  next: { role: 'radio', name: first },
+});
+/** The question a search leads to, with a wrong rule picked and the right one still to press. */
+const ruleLoop = (rule: string): LoopCheck => ({
+  ...foundLoop({ role: 'radio', name: rule }),
+  prompt: { css: '[data-question] > p' },
+  midItem: true,
+});
 /** Hvörf á bensenhring: all eight groups tried, then the question they lead to. */
 const HVORF_ALL_GROUPS: ScreenStep[] = [
   ...sectionPredicted('bensen', 1),
@@ -3524,9 +3536,11 @@ const HVORF_FIVE_LANDINGS: ScreenStep[] = [
   ...pressNames('2-metýlbút-2-en'),
   hvorfAlkene(1),
 ];
+const HVORF_ALL_LANDINGS: ScreenStep[] = [...HVORF_FIVE_LANDINGS, hvorfAlkene(3)];
+const HVORF_ADD_RULE = 'Það sem hefur fleiri vetni fyrir';
 const HVORF_ADD_START: ScreenStep[] = [
-  ...HVORF_FIVE_LANDINGS,
-  hvorfAlkene(3),
+  ...HVORF_ALL_LANDINGS,
+  { clickRole: ['radio', HVORF_ADD_RULE] },
   ...SECTION_ONWARD,
   ...SECTION_START,
 ];
@@ -3535,9 +3549,14 @@ const hvorfAdd = (carbon: number, degree: string): ScreenStep[] => [
   { clickRole: ['button', degree] },
 ];
 /** Oxun og afoxun: the ladder climbed, then the three glasses. */
-const HVORF_GLASSES: ScreenStep[] = [
+const HVORF_LADDER: ScreenStep[] = [
   ...sectionOpen('redox'),
   ...pressNames('etanól', 'etanal', 'etansýra'),
+];
+const HVORF_LADDER_RULE = 'Tengjum kolefnisins við súrefni fjölgar';
+const HVORF_GLASSES: ScreenStep[] = [
+  ...HVORF_LADDER,
+  { clickRole: ['radio', HVORF_LADDER_RULE] },
   ...SECTION_ONWARD,
 ];
 const HVORF_REDOX_START: ScreenStep[] = [
@@ -18329,11 +18348,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — leit, síðasta efnið hvarfast',
       steps: HVORF_FIVE_REACTED,
-      loop: {
-        ...foundLoop({ role: 'button', name: 'H⁺' }),
-        verdict: { css: '[data-question] > p' },
-        next: { role: 'radio', name: 'Annað er mínushlaðið og hitt plúshlaðið' },
-      },
+      loop: askedLoop({ role: 'button', name: 'H⁺' }, 'Annað er mínushlaðið og hitt plúshlaðið'),
     },
     {
       name: 'Kanna — hvað þarf til, svar sem stenst ekki',
@@ -18341,11 +18356,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...HVORF_ALL_REACTED,
         { clickRole: ['radio', 'Annað er mínushlaðið og hitt plúshlaðið'] },
       ],
-      loop: {
-        ...foundLoop({ role: 'radio', name: HVORF_RULE }),
-        prompt: { css: '[data-question] > p' },
-        midItem: true,
-      },
+      loop: ruleLoop(HVORF_RULE),
     },
     {
       name: 'Kanna — lok',
@@ -18473,11 +18484,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '5. Hvörf á bensenhring — regla sem stenst ekki',
       steps: [...HVORF_ALL_GROUPS, { clickRole: ['radio', 'Það er súrefni í þeim'] }],
-      loop: {
-        ...foundLoop({ role: 'radio', name: 'Fyrsta atómið hefur tvítengi við súrefni' }),
-        prompt: { css: '[data-question] > p' },
-        midItem: true,
-      },
+      loop: ruleLoop('Fyrsta atómið hefur tvítengi við súrefni'),
     },
     {
       name: '5. Hvörf á bensenhring — kennsla',
@@ -18515,7 +18522,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '6. Álagningarhvörf — hvert vetnið fer',
       steps: HVORF_FIVE_LANDINGS,
-      loop: foundLoop({ css: '[data-alkene] [data-atom="3"]' }),
+      loop: askedLoop({ css: '[data-alkene] [data-atom="3"]' }, 'Það sem er á enda keðjunnar'),
+    },
+    {
+      name: '6. Álagningarhvörf — regla sem stenst ekki',
+      steps: [...HVORF_ALL_LANDINGS, { clickRole: ['radio', 'Það sem yrði að stöðugri katjón'] }],
+      loop: ruleLoop(HVORF_ADD_RULE),
     },
     {
       name: '6. Álagningarhvörf — kennsla',
@@ -18545,7 +18557,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '7. Oxun og afoxun — tengi við O og H',
       steps: [...sectionOpen('redox'), ...pressNames('etanól', 'etanal')],
-      loop: foundLoop({ role: 'button', name: 'etansýra' }),
+      loop: askedLoop({ role: 'button', name: 'etansýra' }, 'Súrefnisatómum í sameindinni fjölgar'),
+    },
+    {
+      name: '7. Oxun og afoxun — regla sem stenst ekki',
+      steps: [...HVORF_LADDER, { clickRole: ['radio', 'Sameindin missir vetni'] }],
+      loop: ruleLoop(HVORF_LADDER_RULE),
     },
     {
       name: '7. Oxun og afoxun — glösin þrjú, spá',
