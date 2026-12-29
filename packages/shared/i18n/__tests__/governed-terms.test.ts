@@ -43,6 +43,11 @@ interface GovernedTerm {
    * inflects heavily and a bare-stem check would miss most real occurrences.
    */
   banned: RegExp[];
+  /**
+   * Folders (from the repo root) where the banned forms stand for something else and are left
+   * alone. Each is named, with its reason, in `guidance`.
+   */
+  allowedIn?: string[];
   /** Shown when the test fails, so the fixer knows which forms are wanted. */
   guidance: string;
 }
@@ -566,10 +571,10 @@ const GOVERNED_TERMS: GovernedTerm[] = [
   },
   {
     english: 'conversion factor',
-    correct: 'umreikningsstuðull',
-    banned: [/umbreytingarstuð/i],
+    correct: 'umreiknistuðull',
+    banned: [/umreikningsstuð/i, /umbreytingarstuð/i],
     guidance:
-      "Decision 12, ruled (a) 2026-10-03: the book says umreikningsstuð- 33 times to 1, and umreikningsstuðull eininga is ch01's glossary headword; ordabok.md was silent and now carries conversion factor;umreikningsstuðull. 1-ar/dimensional-analysis, lausnir and molmassi said umbreytingarstuðull at about 25 sites. Both masculine with the same declension, so this one is a prefix swap: -stuðull / -stuðul / -stuðli / -stuðuls, plural -stuðlar / -stuðla / -stuðlum / -stuðla. Unrelated and left alone: umbreyting in its general sense (mól-umbreytingar, umbreytingarkeðjur).",
+      "Siggi, 2026-12-29 (site text review): umreiknistuðull, the official physics glossary's word. It replaces decision 12 of 2026-10-03, which took the textbook's umreikningsstuðull (33 to 1 there); ordabok.md now carries conversion factor;umreiknistuðull. Masculine with the same declension, so nothing around it moves: -stuðull, -stuðul, -stuðli, -stuðuls, plural -stuðlar, -stuðla, -stuðlum. Swept in 1-ar/dimensional-analysis, 1-ar/molmassi and the games-hub card.",
   },
   {
     english: 'cancel out',
@@ -716,7 +721,7 @@ const GOVERNED_TERMS: GovernedTerm[] = [
     correct: 'leyst efni',
     banned: [/(?<!\p{L})uppleyst(?:u|a)? efni/iu, /(?<!\p{L})uppleyst\p{L}* (?:agn|ögn|eind)/iu],
     guidance:
-      'Siggi, 2026-12-29 (site text review): the solute is leyst efni, the textbook’s ruled word, and its particles are leystar agnir or eindir. The plain participle stays: efnið er uppleyst í vatni, (aq) þýðir uppleyst í vatni, óuppleyst. Neuter: leyst efni, leysta efnið, leysta efninu, leysta efnisins. 20 places swept in seven games.',
+      'Siggi, 2026-12-29 (site text review): the solute is leyst efni, the textbook’s ruled word, and its particles are leystar eindir. The plain participle stays: efnið er uppleyst í vatni, (aq) þýðir uppleyst í vatni, óuppleyst. Neuter: leyst efni, leysta efnið, leysta efninu, leysta efnisins. 20 places swept in seven games.',
   },
   {
     english: 'mole fraction',
@@ -843,6 +848,65 @@ const GOVERNED_TERMS: GovernedTerm[] = [
     guidance:
       'Siggi, 2026-12-29 (the review’s question 19): a solution is þynnri or með hærri styrk, never daufari, sterkari or þéttari; two of equal concentration are með sama styrk. Sterkari is still said of acids, bases, forces and bonds.',
   },
+  {
+    english: 'particle',
+    correct: 'eind',
+    banned: [
+      /(?<![\p{L}-])(?:gas|efnis)?(?:agnir|agnirnar|agna|agnanna|ögnum|ögnunum|ögnin|ögnina|ögninni)(?!\p{L})(?!:\s*\{)(?<!['"]agnir(?=['"]))/iu,
+    ],
+    allowedIn: ['apps/games/3-ar/fituefni/'],
+    guidance:
+      'Siggi, 2026-12-29 (the review’s questions 17, 51, 53, 56 and 65): a particle, and a dot drawn for one, is eind, as ordabok.md says (particle;eind); the textbook writes efniseind. Feminine like ögn, so nothing around it moves: eind, eindin, eindina, eindinni, eindar, plural eindir, eindirnar, einda, eindanna, eindum, eindunum; compounds efniseindir, gaseindir. The bare singular ögn is not banned, since it also means a little (mæld horn eru ögn minni). 3-ar/fituefni is left out: a lipoprotein is an ögn there, which he kept (D7). An id spelled agnir (a quoted word alone, an object key, a part of an element id) passes.',
+  },
+  {
+    english: 'skeletal structure',
+    correct: 'grindarmynd',
+    banned: [/beinagrindarmynd/i, /línuteikn/i],
+    guidance:
+      'Siggi, 2026-12-29: the drawing of an organic molecule as lines is grindarmynd. 2-ar/organic-nomenclature, 2-ar/vsepr-geometry and 3-ar/hendni said beinagrindarmynd and línuteikning. Feminine: grindarmynd, grindarmyndin, grindarmyndina, grindarmyndinni, plural grindarmyndir.',
+  },
+  {
+    english: 'combustion analysis',
+    correct: 'brunagreining',
+    banned: [/brunaefnagreining/i],
+    guidance:
+      'Siggi, 2026-12-29: brunagreining. Feminine: brunagreining, brunagreiningu, brunagreiningar. No screen said the old word; it stood in three comments of 1-ar/reynsluformulur.',
+  },
+  {
+    english: 'alkane / alkene / alkyne',
+    correct: 'alkani / alkeni / alkýni',
+    banned: [/(?<!\p{L})(?:halógen)?alk(?:an|en|ýn)(?:s|ið|inu|sins)?(?![\p{L}-])/iu],
+    guidance:
+      'Siggi, 2026-12-29 (the review’s questions 24 to 27): the family words are alkani, alkeni and alkýni, masculine and weak, as the edited textbook writes them: alkani, um alkana, frá alkana, til alkana; plural alkanar, alkana, alkönum, alkana. So Efnið er alkeni, Úr alkena verður alkani, Greinóttur alkani. The plural forms were right already and stay. A compound’s own name keeps the booklet’s form (própan, bút-2-en, pent-2-ýn).',
+  },
+  {
+    english: 'positively charged',
+    correct: 'jákvætt hlaðinn / neikvætt hlaðinn',
+    banned: [/(?:plús|mínus)hlað/i, /(?:plús|mínus)hleðsl/i],
+    guidance:
+      'Siggi, 2026-12-29: jákvætt hlaðinn and neikvætt hlaðinn, not plúshlaðinn and mínushlaðinn; the charge is jákvæð or neikvæð hleðsla. Both words decline with what they describe: jákvætt hlaðið kolefni, neikvætt hlaðin jón, að jákvætt hlaðna endanum, jákvæða hleðslan.',
+  },
+  {
+    english: 'numbering',
+    correct: 'númerun',
+    banned: [/númering/i],
+    guidance:
+      'Siggi, 2026-12-29 (the review’s questions 32 to 35): the numbering of a carbon chain is númerun. Feminine: númerun, númerunin, númerunina, númeruninni. 2-ar/organic-nomenclature said númering at 16 places.',
+  },
+  {
+    english: 'worksheet',
+    correct: 'vinnuseðill',
+    banned: [/verkseð/i],
+    guidance:
+      'Siggi, 2026-12-29: the paper a lab is done on is vinnuseðill in every game; ten said verkseðill. Masculine: vinnuseðill, vinnuseðil, vinnuseðli, vinnuseðils, def. vinnuseðillinn, vinnuseðilinn, vinnuseðlinum, vinnuseðilsins.',
+  },
+  {
+    english: 'lithium',
+    correct: 'liþíum / teknetíum / gallíum',
+    banned: [/(?<!\p{L})litíum/iu, /teknetín/i, /gallín/i],
+    guidance:
+      'Siggi, 2026-12-29 (the review’s question 72): elements carry the names of the official list (visindavefur.is/svar.php?id=89909), which packages/shared/data/periodic-table.ts holds. Three other spellings stood in the games’ text: litíum, teknetín and gallín. Neuter and endingless like natríum: liþíum, liþíums, and in the dative liþíum or liþíumi.',
+  },
 ];
 
 /** Directories whose rendered strings a student can actually meet. */
@@ -891,6 +955,11 @@ describe('governed Icelandic terminology', () => {
       const offences: string[] = [];
 
       for (const file of files) {
+        const relative = file
+          .slice(repoRoot.length + 1)
+          .split('\\')
+          .join('/');
+        if (term.allowedIn?.some((folder) => relative.startsWith(folder))) continue;
         const lines = readFileSync(file, 'utf8').split('\n');
         lines.forEach((line, i) => {
           for (const pattern of term.banned) {
@@ -916,7 +985,8 @@ describe('governed Icelandic terminology', () => {
 });
 
 describe('the one lookahead carve-out', () => {
-  // A negative lookahead is the only way this file exempts anything, and an
+  // A negative lookahead is one of the two ways this file exempts anything (the other is a row's
+  // `allowedIn`, probed in `the folders a row leaves out` below), and an
   // exemption that is wider than intended silently stops enforcing a ruling.
   // So each one is probed directly: the thing it exempts, and the things it
   // must still catch.
@@ -935,6 +1005,23 @@ describe('the one lookahead carve-out', () => {
     expect(hits('salpeturssýru')).toBe(true); // no t, no accent
     expect(hits('saltpeturssýru')).toBe(true); // no accent
     expect(hits('saltpeturssyra')).toBe(true); // accentless prose, not an id
+  });
+});
+
+describe('the folders a row leaves out', () => {
+  // A folder exemption silently stops enforcing a ruling there, so the whole list is held here: a
+  // new one is a decision, and it is written into the row's guidance.
+  it('is one row and one folder', () => {
+    const exempt = GOVERNED_TERMS.filter((t) => t.allowedIn).map((t) => [t.english, t.allowedIn]);
+    expect(exempt).toEqual([['particle', ['apps/games/3-ar/fituefni/']]]);
+  });
+
+  it('names its folder in the guidance', () => {
+    for (const term of GOVERNED_TERMS.filter((t) => t.allowedIn)) {
+      for (const folder of term.allowedIn!) {
+        expect(term.guidance, term.english).toContain(folder.split('/').slice(2, 4).join('/'));
+      }
+    }
   });
 });
 
@@ -1025,6 +1112,65 @@ describe('the letter-lookaround bans', () => {
     }
   });
 
+  it('particle: the plural and definite forms of ögn, not the word for a little, not an id', () => {
+    for (const wrong of [
+      'Hraðari agnir rekast oftar',
+      'Agnirnar eru jafnmargar',
+      'fjöldi agna',
+      'hraði agnanna',
+      '32 af 32 ögnum',
+      'ögnin sem var að breytast',
+      'Gasagnir hreyfast stöðugt',
+      'Hvaða efnisagnir eru í henni?',
+      "summary: 'Agnir í hvoru glasi'",
+    ]) {
+      expect(hits('particle', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'Hraðari eindir rekast oftar',
+      'mæld horn eru ögn minni',
+      'Rafeind hegðar sér eins og agnarsmár segull',
+      "id: 'agnir',",
+      '  agnir: {',
+      '<h2 id="lausnir-agnir" className={HEADING}>',
+      "id: 'val-agnir',",
+      'sögnum og gögnum',
+    ]) {
+      expect(hits('particle', right), right).toBe(false);
+    }
+  });
+
+  it('alkane: the family word in the singular, not a plural and not a compound’s name', () => {
+    for (const wrong of [
+      'Efnið er alkan.',
+      'Alken + HX',
+      'Alken og alkýn eru ómettuð',
+      'kolefnisgrind alkans',
+      'Halógenalkan',
+    ]) {
+      expect(hits('alkane / alkene / alkyne', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'Efnið er alkani.',
+      'Úr alkena verður alkani.',
+      'Alkanar, alkenar og alkýnar',
+      'fyrir alkana, alkena og alkýna',
+      'Halógenalkani',
+      'alkane, alkene and alkyne',
+    ]) {
+      expect(hits('alkane / alkene / alkyne', right), right).toBe(false);
+    }
+  });
+
+  it('lithium: the official spellings', () => {
+    for (const wrong of ['Litíum', 'litíumklóríð', 'teknetín-99m', 'Vetni úr gallíni']) {
+      expect(hits('lithium', wrong), wrong).toBe(true);
+    }
+    for (const right of ['Liþíum', 'liþíumklóríð', 'teknetíum-99m', 'gallíum', 'kalíum']) {
+      expect(hits('lithium', right), right).toBe(false);
+    }
+  });
+
   it('solute: uppleyst before efni or a particle, never the plain participle', () => {
     for (const wrong of [
       'uppleyst efni',
@@ -1039,7 +1185,7 @@ describe('the letter-lookaround bans', () => {
       'óuppleyst efni',
       'uppleyst í vatni',
       'allt helst uppleyst',
-      'fjölda leystra agna',
+      'fjölda leystra einda',
     ]) {
       expect(hits('solute', right), right).toBe(false);
     }

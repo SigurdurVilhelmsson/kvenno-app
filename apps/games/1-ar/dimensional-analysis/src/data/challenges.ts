@@ -218,8 +218,7 @@ export const level3Challenges: Level3Challenge[] = [
   {
     id: 'L3-1',
     type: 'reverse',
-    prompt:
-      'Nemandi byrjaði með 5000 mg og endaði með 0,005 kg. Hvaða umreikningsstuðla notaði hann?',
+    prompt: 'Nemandi byrjaði með 5000 mg og endaði með 0,005 kg. Hvaða umreiknistuðla notaði hann?',
     setup: { start: '5000 mg', end: '0,005 kg', startValue: 5000, endValue: 0.005 },
     options: [
       {
@@ -495,7 +494,7 @@ export const level3Challenges: Level3Challenge[] = [
     startLabel: 'Magn',
     density: 240,
     densityUnit: 'mL/bolli',
-    factorLabel: 'Umreikningsstuðull',
+    factorLabel: 'Umreiknistuðull',
     targetUnit: 'mL',
     expectedAnswer: 480,
     requiredSteps: ['Margfaldaðu fjölda bolla með 240 mL/bolli'],
@@ -511,7 +510,7 @@ export const level3Challenges: Level3Challenge[] = [
     startLabel: 'Magn',
     density: 28.35,
     densityUnit: 'g/oz',
-    factorLabel: 'Umreikningsstuðull',
+    factorLabel: 'Umreiknistuðull',
     targetUnit: 'g',
     expectedAnswer: 113.4,
     // No significant-figure count: `4 oz` in a recipe carries one, so a declared

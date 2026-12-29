@@ -187,7 +187,7 @@ describe('step 2: the group decides the numbering', () => {
       'Talið frá þessum enda eru aðalhóparnir á kolefnum 1 og 2.'
     );
     expect(numberingStatus(...at(RING_KETONE))).toBe(
-      'Með þessari númeringu er aðalhópurinn á kolefni 1 og hliðarhópurinn er tengdur við kolefni 2.'
+      'Með þessari númerun er aðalhópurinn á kolefni 1 og hliðarhópurinn er tengdur við kolefni 2.'
     );
   });
 
@@ -197,10 +197,10 @@ describe('step 2: the group decides the numbering', () => {
       return orderHint(mol, parent, [...order].reverse());
     };
     expect(wrong(ALCOHOL)).toBe(
-      'Með þessari númeringu er aðalhópurinn á kolefni 3. Keðjan er númeruð þannig að aðalhópurinn fái lægstu mögulegu tölu.'
+      'Með þessari númerun er aðalhópurinn á kolefni 3. Keðjan er númeruð þannig að aðalhópurinn fái lægstu mögulegu tölu.'
     );
     expect(wrong(DIOL)).toBe(
-      'Með þessari númeringu eru aðalhóparnir á kolefnum 3 og 4. Keðjan er númeruð þannig að aðalhóparnir fái lægstu mögulegu tölur.'
+      'Með þessari númerun eru aðalhóparnir á kolefnum 3 og 4. Keðjan er númeruð þannig að aðalhóparnir fái lægstu mögulegu tölur.'
     );
     // The group wins over the side group: 2-metýl would be the lower number for the branch.
     const { mol, parent, order } = read(ALCOHOLS_PRACTICE.predict.smiles);

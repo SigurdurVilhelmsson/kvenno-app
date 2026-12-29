@@ -159,7 +159,7 @@ export const SAMPLES: readonly Sample[] = [
     heft: 'Mjög léttur í sér og auðvelt að beygja hann.',
     tell: 'Léttur málmur í þunnum strimli er magnesíum.',
     hint: 'Þessi létti málmur brennur með skjannahvítum loga.',
-    note: 'Á verkseðlinum er það skrifað magníum.',
+    note: 'Á vinnuseðlinum er það skrifað magníum.',
     shape: 'strimill',
     colour: '#aeb4ba',
     shiny: true,
@@ -605,4 +605,4 @@ export const STEPS = ITEMS.length + 1;
 
 export const RESULT_NOTE = 'Spáin telst ekki með.';
 export const RESULT_LINE =
-  'Á verkseðlinum svarar þú líka sex spurningum í A-hluta og segir hvort blý, kolefni og brennisteinn eru á svipuðum slóðum í töflunum tveimur. Það gerir þú með eigin orðum.';
+  'Á vinnuseðlinum svarar þú líka sex spurningum í A-hluta og segir hvort blý, kolefni og brennisteinn eru á svipuðum slóðum í töflunum tveimur. Það gerir þú með eigin orðum.';

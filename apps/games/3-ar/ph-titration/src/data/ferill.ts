@@ -175,7 +175,7 @@ export const ITEMS: readonly FerillItem[] = [
       ),
     ],
     right: 'sameindir',
-    why: `Ediksýra er veik sýra. Aðeins ${formatDecimal(START_IONISED * 100, 1)} % hennar klofna, minna en ein ögn af þeim ${all} sem hér eru teiknaðar.`,
+    why: `Ediksýra er veik sýra. Aðeins ${formatDecimal(START_IONISED * 100, 1)} % hennar klofna, minna en ein eind af þeim ${all} sem hér eru teiknaðar.`,
   },
   {
     id: 'byrjun-ph',
@@ -320,7 +320,7 @@ export const ITEMS: readonly FerillItem[] = [
 ];
 
 /** Under the glasses: what they leave out, and what one particle stands for. */
-export const GLASS_NOTE = `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatn og Na⁺ eru ekki teiknuð og ekki heldur efni sem minna er af en hálf ögn.`;
+export const GLASS_NOTE = `Hver eind táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatn og Na⁺ eru ekki teiknuð og ekki heldur efni sem minna er af en hálf eind.`;
 
 /** The answer as a sentence prints it after a second wrong try. */
 export function answerOf(item: FerillItem): string {
@@ -328,4 +328,4 @@ export function answerOf(item: FerillItem): string {
 }
 
 export const CLOSING =
-  'Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun. Í Nærmynd sjást agnirnar hvarfast.';
+  'Í 3. hluta er spurt um pH-gildin sjálf á fjórum slíkum stöðum í annarri títrun. Í Nærmynd sjást eindirnar hvarfast.';

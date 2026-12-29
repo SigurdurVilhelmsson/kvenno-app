@@ -65,7 +65,7 @@ describe('Sameindasmiður: names use the stems the game teaches', () => {
     b.removeCarbon();
     fireEvent.click(b.bond(1));
     expect(b.name()).toBe('eten');
-    expect(b.ui.getByText('Alken')).toBeTruthy();
+    expect(b.ui.getByText('Alkeni')).toBeTruthy();
     fireEvent.click(b.bond(1));
     expect(b.name()).toBe('etýn');
   });

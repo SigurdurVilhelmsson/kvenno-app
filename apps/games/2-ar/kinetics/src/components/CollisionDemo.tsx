@@ -184,7 +184,7 @@ export function CollisionDemo({
           showLegend={false}
           onCollisionCount={handleCollisionCount}
           onParticleCountChange={handleParticleCounts}
-          ariaLabel="Árekstrarhermun: agnir A og B hvarfast í myndefni AB þegar árekstur hefur næga orku (E ≥ Ea)"
+          ariaLabel="Árekstrarhermun: eindir A og B hvarfast í myndefni AB þegar árekstur hefur næga orku (E ≥ Ea)"
         />
       </div>
 
@@ -213,7 +213,7 @@ export function CollisionDemo({
       {/* Info text */}
       {captions && (
         <div className="mt-2 text-xs text-warm-600 text-center" data-demo-caption>
-          Hvarf verður aðeins þegar agnir rekast saman með nægri orku (E ≥ Ea) og réttri stefnu.
+          Hvarf verður aðeins þegar eindir rekast saman með nægri orku (E ≥ Ea) og réttri afstöðu.
         </div>
       )}
       <div className="mt-2 text-xs text-warm-600 text-center">{COLLISION_SCALE_NOTE}</div>

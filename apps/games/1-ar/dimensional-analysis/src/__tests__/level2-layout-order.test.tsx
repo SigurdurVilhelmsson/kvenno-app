@@ -51,7 +51,7 @@ describe('Level 2 — the chain shows below the controls that build it', () => {
       .filter((b) => / \d|\d /.test(b.textContent ?? '') && !used.contains(b));
     expect(buttons.length).toBeGreaterThan(1);
     // And the line that says what to do with them comes first.
-    const instruction = screen.getByText(/^Ýttu á umreikningsstuðla/);
+    const instruction = screen.getByText(/^Ýttu á umreiknistuðla/);
     for (const b of buttons) expect(precedes(instruction, b)).toBe(true);
     for (const part of reactiveParts()) {
       for (const b of buttons) expect(precedes(b, part)).toBe(true);

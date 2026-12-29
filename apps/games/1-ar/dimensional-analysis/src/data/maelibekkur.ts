@@ -436,7 +436,7 @@ export function judgeConversion(conversion: Conversion, typed: string): Verdict 
       `Hér er punktur lesinn sem komma, svo að svarið var lesið sem ${formatDecimal(value)}. Skrifaðu töluna án punkts.`
     );
   }
-  return wrong('Notaðu umreikningsstuðla og gættu þess að einingarnar styttist út.');
+  return wrong('Notaðu umreiknistuðla og gættu þess að einingarnar styttist út.');
 }
 
 // ------------------------------------------------------------------ the run

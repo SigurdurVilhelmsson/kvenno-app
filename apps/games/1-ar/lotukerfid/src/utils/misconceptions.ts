@@ -50,7 +50,7 @@ export function particleMisconception(
         return 'Þú gafst upp fjölda nifteinda. Sætistalan telur róteindirnar, en nifteindirnar eru massatalan mínus sætistalan.';
       }
       if (given === Math.round(element.atomicMass) && given !== z) {
-        return 'Talan neðst í reitnum í lotukerfinu er meðalatómmassi, meðaltal yfir samsætur, en ekki fjöldi agna. Sætistalan er efst í reitnum.';
+        return 'Talan neðst í reitnum í lotukerfinu er meðalatómmassi, meðaltal yfir samsætur, en ekki fjöldi einda. Sætistalan er efst í reitnum.';
       }
       return undefined;
     }

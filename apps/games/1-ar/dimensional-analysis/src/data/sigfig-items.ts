@@ -223,7 +223,7 @@ export const ARITHMETIC_ITEMS: ArithmeticItem[] = [
     answer: sigFigsAfterMultiply(['2,50', null]),
     nudge: 'Aðeins mælingar takmarka svarið. Hvor talan hér er mæling og hvor er skilgreining?',
     explanation:
-      'Hér er aðeins ein mæling: 2,50 með 3 markverða stafi. Umreikningsstuðullinn 1000 mg í grammi er skilgreining en ekki mæling og takmarkar því ekkert. Þetta er reglan sem öll einingagreining hvílir á.',
+      'Hér er aðeins ein mæling: 2,50 með 3 markverða stafi. Umreiknistuðullinn 1000 mg í grammi er skilgreining en ekki mæling og takmarkar því ekkert. Þetta er reglan sem öll einingagreining hvílir á.',
   },
   {
     id: 'a4',

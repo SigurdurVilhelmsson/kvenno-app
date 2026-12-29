@@ -432,7 +432,7 @@ describe('the run', () => {
     for (const found of [acidByIndicator(), acidByMeter()]) {
       expect(Math.abs(found - READINGS.acidMolar) / READINGS.acidMolar).toBeLessThan(0.005);
     }
-    expect(RESULT_REST).toContain('verkseðlinum');
+    expect(RESULT_REST).toContain('vinnuseðlinum');
     // The shelf's value is the unknown: it is said nowhere before the result.
     const run = [
       ...items.flatMap((item) => [...textOf.item(item.id), ...textOf.facts(item.id)]),

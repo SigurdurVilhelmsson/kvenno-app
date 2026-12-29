@@ -163,7 +163,7 @@ export const items: BenchItem[] = [
   {
     id: 'grom',
     line: 'm',
-    prompt: `Á verkseðlinum á að vigta ${SODA_MOL} mól af matarsóda, ${SODA}. Hve mörg grömm eru það?`,
+    prompt: `Á vinnuseðlinum á að vigta ${SODA_MOL} mól af matarsóda, ${SODA}. Hve mörg grömm eru það?`,
     fields: [{ key: 'm', label: 'Massi matarsóda', unit: 'g' }],
     answer: `M(${SODA}) = ${molarSum()} = ${SHOWN.molarMass.text} g/mól. ${SODA_MOL} mól × ${SHOWN.molarMass.text} g/mól = ${SHOWN.grams.text} g.`,
   },
@@ -203,7 +203,7 @@ export const items: BenchItem[] = [
   {
     id: 'mest',
     line: 't',
-    prompt: `Hve mikið rúmmál tækju ${SHOWN.most.text} mól af CO₂ í stofunni? Á verkseðlinum heitir kjörgaslögmálið gaslíkingin.`,
+    prompt: `Hve mikið rúmmál tækju ${SHOWN.most.text} mól af CO₂ í stofunni? Á vinnuseðlinum heitir kjörgaslögmálið gaslíkingin.`,
     fields: [{ key: 'V', label: 'Rúmmál', unit: 'L' }],
     answer: `T = ${READINGS.celsius} + 273 = ${KELVIN} K. V = nRT/P = ${SHOWN.most.text} × ${d(R)} × ${KELVIN} / ${SHOWN.atm.text} = ${SHOWN.mostLitres.text} L.`,
   },
@@ -229,7 +229,7 @@ export const items: BenchItem[] = [
   {
     id: 'heimtur',
     line: 'pct',
-    prompt: 'Hverjar eru prósentuheimturnar í hvarfinu? Á verkseðlinum heita þær nýtni.',
+    prompt: 'Hverjar eru prósentuheimturnar í hvarfinu? Á vinnuseðlinum heita þær nýtni.',
     fields: [{ key: 'pct', label: 'Prósentuheimtur', unit: '%' }],
     answer: `${SHOWN.co2.text} mól / ${SHOWN.most.text} mól × 100 % = ${pct(SHOWN.percent.value, DECIMALS.percent)}. Hluti koldíoxíðsins varð eftir uppleystur í vökvanum, eins og í gosi, og blaðran er ekki nákvæm kúla.`,
   },
@@ -391,7 +391,7 @@ export const TARGETS = {
     slips: [
       {
         value: sodaMolarMass(),
-        text: 'Þetta er mólmassinn, massi eins móls. Á verkseðlinum er beðið um minna en eitt mól.',
+        text: 'Þetta er mólmassinn, massi eins móls. Á vinnuseðlinum er beðið um minna en eitt mól.',
       },
       {
         value: WORKSHEET.sodaMol * atomOnce,

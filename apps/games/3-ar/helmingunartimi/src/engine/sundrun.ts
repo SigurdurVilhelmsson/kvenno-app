@@ -18,7 +18,7 @@ export const ISOTOPES = {
   'Rn-220': { name: 'radon-220', tHalf: 55.6, unit: 'sek' },
   'Bi-212': { name: 'bismút-212', tHalf: 60.55, unit: 'mín' },
   'F-18': { name: 'flúor-18', tHalf: 110, unit: 'mín' },
-  'Tc-99m': { name: 'teknetín-99m', tHalf: 6.0, unit: 'klst' },
+  'Tc-99m': { name: 'teknetíum-99m', tHalf: 6.0, unit: 'klst' },
   'Pb-212': { name: 'blý-212', tHalf: 10.6, unit: 'klst' },
   'Na-24': { name: 'natríum-24', tHalf: 15.0, unit: 'klst' },
   'Rn-222': { name: 'radon-222', tHalf: 3.82, unit: 'dagar' },

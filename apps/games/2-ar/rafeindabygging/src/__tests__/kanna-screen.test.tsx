@@ -164,7 +164,7 @@ describe('Kanna in Rafeindabygging', () => {
       }
     }
     // The shells are what kalíum's and kalsíum's numbers are evidence for, a second shell is
-    // litíum's answer, and 2p is bór's.
+    // liþíum's answer, and 2p is bór's.
     expect(seen.onnur.looks).toEqual([Array(2).fill('haze'), Array(2).fill('shells')]);
     expect(seen.stokk.looks).toEqual([Array(4).fill('haze'), Array(4).fill('shells')]);
     expect(seen['nytt-hvolf'].looks).toEqual([

@@ -165,7 +165,7 @@ export const ROWS_PAGE = {
   },
   found: [
     'Mynstrið endurtekur sig á sjö frumefna fresti.',
-    'Litíum, natríum og kalíum lentu saman: allt glansandi málmar sem leiða vel hita og rafmagn.',
+    'Liþíum, natríum og kalíum lentu saman: allt glansandi málmar sem leiða vel hita og rafmagn.',
   ],
 };
 

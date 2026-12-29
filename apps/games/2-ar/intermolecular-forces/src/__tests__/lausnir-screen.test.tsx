@@ -60,7 +60,7 @@ describe('Samþynningareiginleikar', () => {
     unmount = rendered.unmount;
     const view = within(rendered.container);
     expect(rendered.container.querySelector('input[aria-label^="Svar í"]')).toBeNull();
-    const reading = () => view.getByText(/^Agnir í hverju kg/).textContent ?? '';
+    const reading = () => view.getByText(/^Eindir í hverju kg/).textContent ?? '';
     expect(reading()).toMatch(/frostmark [−-]1,86 °C/);
     fireEvent.click(view.getByRole('button', { name: 'NaCl' }));
     expect(reading()).toMatch(/frostmark [−-]3,72 °C/);

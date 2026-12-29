@@ -76,11 +76,11 @@ function Page({ onStart }: { onStart: () => void }) {
           </p>
           <InfoBox kind="remember">
             Örin sýnir hvert rafeindirnar fara, ekki hvert atómin fara. Hún byrjar því aldrei á
-            plúshleðslu.
+            jákvæðri hleðslu.
           </InfoBox>
           <InfoBox kind="watch">
             Kolefni rúmar fjögur tengi og vetni eitt. Þegar þau fá nýtt tengi þarf gamalt að rofna
-            um leið, nema atómið sé plúshlaðið.
+            um leið, nema atómið sé jákvætt hlaðið.
           </InfoBox>
         </>
       }

@@ -20,7 +20,7 @@ import { ATOMIC_MASSES, type ElementSymbol } from '../elements';
 const BOOK: Record<ElementSymbol, string> = {
   H: '1,008', // 1 vetni
   He: '4,003', // 2 helíum
-  Li: '6,94', // 3 litíum
+  Li: '6,94', // 3 liþíum
   Be: '9,012', // 4 beryllíum
   B: '10,81', // 5 bór
   C: '12,01', // 6 kolefni

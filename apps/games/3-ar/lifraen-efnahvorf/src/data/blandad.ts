@@ -77,7 +77,7 @@ export const MIXED: readonly MixedReaction[] = [
     written: 'HNO₃',
     helped: 'Hvati: H₂SO₄',
     kind: 'rafsaekid',
-    why: 'Úr HNO₃ og H₂SO₄ verður til rafsækin ögn, NO₂⁺. Hringurinn gefur henni par og vetni fer.',
+    why: 'Úr HNO₃ og H₂SO₄ verður til rafsækin eind, NO₂⁺. Hringurinn gefur henni par og vetni fer.',
     product: { by: 'ring', item: { id: 'b-klorbensen', smiles: 'Clc1ccccc1', adds: 'NO₂' } },
   },
   {
@@ -162,7 +162,7 @@ export const MIXED: readonly MixedReaction[] = [
     written: 'Cl₂',
     helped: 'Í sterku ljósi',
     kind: 'stakeind',
-    why: 'Ljósið klýfur Cl₂ í tvö Cl•. Etan er alkan, svo þar er hvorki farhópur né tvítengi.',
+    why: 'Ljósið klýfur Cl₂ í tvö Cl•. Etan er alkani, svo þar er hvorki farhópur né tvítengi.',
     product: {
       by: 'choice',
       item: {

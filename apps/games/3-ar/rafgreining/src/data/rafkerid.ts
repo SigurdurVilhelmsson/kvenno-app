@@ -51,7 +51,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'minus',
-        text: 'Anóðan er mínushlaðin',
+        text: 'Anóðan er neikvætt hlaðin',
         why: 'Það á við um galvaníker. Hvort dælir spennugjafi rafeindum í anóðuna eða sogar þær þaðan?',
       },
       {
@@ -76,12 +76,12 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
         id: 'rett',
         text: 'Mg²⁺ til vinstri og Cl⁻ til hægri',
         correct: true,
-        why: 'Katjónir dragast að katóðunni, sem er mínushlaðin hér, og anjónir að anóðunni.',
+        why: 'Katjónir dragast að katóðunni, sem er neikvætt hlaðin hér, og anjónir að anóðunni.',
       },
       {
         id: 'ofugt',
         text: 'Mg²⁺ til hægri og Cl⁻ til vinstri',
-        why: 'Raftroðið til vinstri er mínushlaðið. Hvor jónin dregst að því?',
+        why: 'Raftroðið til vinstri er neikvætt hlaðið. Hvor jónin dregst að því?',
       },
       {
         id: 'badar',
@@ -91,7 +91,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'virinn',
         text: 'Þær fara um vírinn að spennugjafanum',
-        why: 'Hvaða agnir bera strauminn í vírnum og hvaða agnir í bráðinni?',
+        why: 'Hvaða eindir bera strauminn í vírnum og hvaða eindir í bráðinni?',
       },
     ],
   },

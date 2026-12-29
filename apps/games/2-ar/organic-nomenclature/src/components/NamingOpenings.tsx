@@ -181,11 +181,11 @@ const A_OR_B = [
 ];
 
 const DRAWING_RULE =
-  'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni og vetnisatómin eru ekki teiknuð.';
+  'Þetta er grindarmynd: hvert horn og hver endi á striki er kolefni og vetnisatómin eru ekki teiknuð.';
 
 /** The same for a drawing with oxygen in it, where a letter stands and an OH shows its H. */
 const DRAWING_RULE_OXYGEN =
-  'Þetta er beinagrindarmynd: hvert horn og hver endi á striki er kolefni, O er súrefni og vetni er aðeins teiknað í OH-hópi.';
+  'Þetta er grindarmynd: hvert horn og hver endi á striki er kolefni, O er súrefni og vetni er aðeins teiknað í OH-hópi.';
 
 /** A name in running text stays on one line: at 360 px it would break at a hyphen. */
 function Name({ children }: { children: string }) {
@@ -211,7 +211,7 @@ function Pair({ drawings }: { drawings: { mol: Molecule; caption: string; label:
 /** What a ring with one side group shows, for a screen reader. */
 const pairLabel = (mol: Molecule, by: string) => {
   const ring = mol.rings[0].length;
-  return `Beinagrindarmynd: hringur með ${withCarbons(ring)}. Hópur með ${withCarbons(
+  return `Grindarmynd: hringur með ${withCarbons(ring)}. Hópur með ${withCarbons(
     mol.atoms.length - ring
   )} er tengdur við hann með ${by === 'endakolefni' ? 'endakolefni sínu' : 'miðkolefni sínu'}.`;
 };
@@ -280,7 +280,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
           </p>
           <LineView
             mol={RINGS_PRACTICE.predict}
-            label={`Beinagrindarmynd: hringur með ${withCarbons(R_RING)}. Við eitt kolefni hans er tengd keðja með ${withCarbons(R_SIDE)}.`}
+            label={`Grindarmynd: hringur með ${withCarbons(R_RING)}. Við eitt kolefni hans er tengd keðja með ${withCarbons(R_SIDE)}.`}
           />
         </>
       ),
@@ -335,7 +335,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       outcome: 'bond',
       explanation: (
         <>
-          Tvítengið ræður númeringunni: keðjan er númeruð frá þeim enda sem gefur tvítenginu lægri
+          Tvítengið ræður númeruninni: keðjan er númeruð frá þeim enda sem gefur tvítenginu lægri
           tölu, líka þegar hliðarhópurinn fær þá hærri tölu. Talan framan við endinguna er lægri
           tala kolefnanna tveggja sem tvítengið tengir. Sameindin heitir því{' '}
           <Name>{BONDS_RIGHT_NAME}</Name>.
@@ -367,7 +367,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
           </p>
           <LineView
             mol={BENZENE_PRACTICE.predict}
-            label={`Beinagrindarmynd: hringur með ${withCarbons(Z_RING)} og hring teiknuðum inni í honum. Við eitt kolefni hans er tengdur hliðarhópur með ${withCarbons(Z_SIDE)}.`}
+            label={`Grindarmynd: hringur með ${withCarbons(Z_RING)} og hring teiknuðum inni í honum. Við eitt kolefni hans er tengdur hliðarhópur með ${withCarbons(Z_SIDE)}.`}
           />
         </>
       ),
@@ -427,7 +427,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       explanation: (
         <>
           OH-hópurinn er virknihópur (í heftinu: virki hópurinn). Virknihópurinn sem nafnið endar á
-          er hér kallaður aðalhópur og hann ræður númeringunni: keðjan er númeruð frá þeim enda sem
+          er hér kallaður aðalhópur og hann ræður númeruninni: keðjan er númeruð frá þeim enda sem
           gefur honum lægri tölu, líka þegar hliðarhópurinn fær þá hærri tölu. Nafn alkóhóls endar á
           -{A_ENDING} og talan framan við -{A_ENDING} segir á hvaða kolefni OH-hópurinn er.
           Sameindin heitir því <Name>{ALCOHOLS_RIGHT_NAME}</Name>. Tvítengt súrefni, C=O, er annar
@@ -461,7 +461,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
           </p>
           <LineView
             mol={ACIDS_PRACTICE.predict}
-            label={`Beinagrindarmynd: keðja með ${withCarbons(E_NEAR)}. Við endakolefni hennar er tvítengt súrefni og annað súrefni tengir það kolefni við hóp með ${withCarbons(E_FAR)}.`}
+            label={`Grindarmynd: keðja með ${withCarbons(E_NEAR)}. Við endakolefni hennar er tvítengt súrefni og annað súrefni tengir það kolefni við hóp með ${withCarbons(E_FAR)}.`}
           />
         </>
       ),
@@ -524,7 +524,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
       outcome: 'first',
       explanation: (
         <>
-          Halógen er hliðarhópur eins og metýl og hefur engan forgang í númeringunni. Keðjan er
+          Halógen er hliðarhópur eins og metýl og hefur engan forgang í númeruninni. Keðjan er
           númeruð frá þeim enda sem fyrsti hliðarhópurinn er nær og hér er það metýl á kolefni 2.
           Halógenið heitir sínu nafni, án endingar, og fer í stafrófsröðina með hinum: klór á undan
           metýl. Sameindin heitir því <Name>{HALOGENS_RIGHT_NAME}</Name>.
@@ -596,7 +596,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
           </p>
           <LineView
             mol={AMINES_PRACTICE.predict}
-            label={`Beinagrindarmynd: súrefni á milli tveggja hópa, annar er með ${withCarbons(T_NEAR)} og hinn með ${withCarbons(T_FAR)}.`}
+            label={`Grindarmynd: súrefni á milli tveggja hópa, annar er með ${withCarbons(T_NEAR)} og hinn með ${withCarbons(T_FAR)}.`}
           />
         </>
       ),
@@ -641,7 +641,7 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
           </p>
           <LineView
             mol={ON_N}
-            label="Beinagrindarmynd: nituratóm á milli tveggja hópa, annar er með tveimur kolefnum og hinn með einu kolefni."
+            label="Grindarmynd: nituratóm á milli tveggja hópa, annar er með tveimur kolefnum og hinn með einu kolefni."
           />
         </>
       ),
@@ -688,13 +688,13 @@ export const OPENINGS: Record<PracticeId, Opening[]> = {
                 mol: NO_AMIDE,
                 caption: 'A',
                 label:
-                  'A. Beinagrindarmynd: keðja með þremur kolefnum. Tvítengt súrefni er á miðkolefninu og NH₂-hópur á endakolefni.',
+                  'A. Grindarmynd: keðja með þremur kolefnum. Tvítengt súrefni er á miðkolefninu og NH₂-hópur á endakolefni.',
               },
               {
                 mol: AMIDE,
                 caption: 'B',
                 label:
-                  'B. Beinagrindarmynd: keðja með þremur kolefnum. Tvítengt súrefni og NH₂-hópur eru bæði á sama endakolefni.',
+                  'B. Grindarmynd: keðja með þremur kolefnum. Tvítengt súrefni og NH₂-hópur eru bæði á sama endakolefni.',
               },
             ]}
           />

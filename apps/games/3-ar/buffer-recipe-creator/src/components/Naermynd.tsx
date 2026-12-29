@@ -66,7 +66,7 @@ function glassLabel(glass: Glass, reagent: Reagent, volume: number): string {
   );
   return (
     `${GLASS_NAME[glass]} eftir ${formatDecimal(volume, 2)} mL af ${REAGENT_NAME[reagent]}: ` +
-    (parts.length > 0 ? `${parts.join(', ')}.` : 'engar agnir sýndar.') +
+    (parts.length > 0 ? `${parts.join(', ')}.` : 'engar eindir sýndar.') +
     ` pH ${formatDecimal(pHAfter(glass, reagent, volume), 2)}.`
   );
 }
@@ -321,14 +321,14 @@ function NaermyndScenes({
   );
   const scaleNote = (
     <>
-      Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól og hvert glas geymir{' '}
-      {V_SAMPLE} mL. Gulur bjarmi merkir ögn sem var að breytast. Vatnssameindir eru ekki sýndar og
-      ekki heldur þær H⁺ og OH⁻ sem voru í glösunum fyrir: þær eru langt undir einni ögn.
+      Hver eind táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól og hvert glas geymir{' '}
+      {V_SAMPLE} mL. Gulur bjarmi merkir eind sem var að breytast. Vatnssameindir eru ekki sýndar og
+      ekki heldur þær H⁺ og OH⁻ sem voru í glösunum fyrir: þær eru langt undir einni eind.
     </>
   );
   const countsNote = (
     <>
-      Hver ögn er {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Fjöldinn er reiknaður úr
+      Hver eind er {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Fjöldinn er reiknaður úr
       hlutföllum efnahvarfsins.
     </>
   );
@@ -336,7 +336,7 @@ function NaermyndScenes({
   /** The particles of each glass by count; on a laptop each row carries its particle's glyph. */
   const countsTable = (withGlyphs: boolean) => (
     <table className="w-full text-sm">
-      <caption className="sr-only">Fjöldi agna af hverju efni í hvoru glasi</caption>
+      <caption className="sr-only">Fjöldi einda af hverju efni í hvoru glasi</caption>
       <thead>
         <tr className="text-left text-warm-600">
           <th className="font-semibold py-1">Efni</th>
@@ -420,7 +420,7 @@ function NaermyndScenes({
           Stuðpúði og vatn
         </h2>
         <p className="text-sm text-warm-600 mb-3">
-          Sama sýra eða basi fer í stuðpúða og í hreint vatn. Sjáðu hvað verður um agnirnar og
+          Sama sýra eða basi fer í stuðpúða og í hreint vatn. Sjáðu hvað verður um eindirnar og
           pH-gildið.
         </p>
 
@@ -516,7 +516,7 @@ function NaermyndScenes({
             <div className="lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-6">
               <div className="space-y-3 text-warm-800 leading-relaxed mb-4">{text}</div>
               <div>
-                <PhoneDisclosure summary="Agnir í hvoru glasi">
+                <PhoneDisclosure summary="Eindir í hvoru glasi">
                   {countsTable(false)}
                   <p className="text-xs text-warm-500 mt-2">{countsNote}</p>
                 </PhoneDisclosure>

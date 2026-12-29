@@ -97,7 +97,7 @@ export function molecularWorking(problem: MolecularProblem): string {
 }
 
 // ---------------------------------------------------------------------------
-// Brunaefnagreining: the student writes the formula as counts of C and H.
+// Brunagreining: the student writes the formula as counts of C and H.
 // ---------------------------------------------------------------------------
 
 /** What a student gets by forgetting that each H₂O carries two H atoms. */

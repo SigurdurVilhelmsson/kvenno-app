@@ -177,7 +177,7 @@ describe('a full part 1 run', () => {
     expect(page()).toContain('Lokið');
     expect(page()).not.toMatch(/af 6 rétt/);
     // Part 2 builds chains; the old line promised a prediction step it no longer has (item 22).
-    expect(page()).toContain('Þar raðar þú umreikningsstuðlum í keðjur.');
+    expect(page()).toContain('Þar raðar þú umreiknistuðlum í keðjur.');
     expect(page()).not.toMatch(/spá fyrir/i);
     expect(onCorrectAnswer).toHaveBeenCalledTimes(6);
     // Levels are not gated (2026-08-29): the summary points on, it opens nothing.

@@ -100,7 +100,7 @@ export const PREDICTION = {
   ],
   outcome: 'yfir',
   volume: V_EQ,
-  caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Ein CH₃COOH og ein OH⁻ eru ýktar með strikahring, svo þær sjáist. Na⁺ er meðjón og vatnssameindir eru ekki sýndar.`,
+  caption: `Hver eind táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Ein CH₃COOH og ein OH⁻ eru ýktar með strikahring, svo þær sjáist. Na⁺ er meðjón og vatnssameindir eru ekki sýndar.`,
   explanation: `Öll ediksýran hefur hvarfast, en eftir er asetatjónin, CH₃COO⁻. Hún er samoka basi veikrar sýru og þar með veikur basi: hún tekur róteind frá vatni og myndar OH⁻. Því er pH = ${ph(V_EQ)}, yfir 7. Væri sýran sterk, til dæmis HCl, væri pH 7,00 í jafngildispunktinum. Næst sérðu títrunina frá byrjun, skref fyrir skref.`,
 };
 
@@ -121,7 +121,7 @@ export const STEPS: Step[] = [
         <p>
           Í keiluflöskunni eru {formatDecimal(V_ACID, 1)} mL af {formatDecimal(C_ACID, 3)} M
           ediksýru. Ediksýra er veik sýra: aðeins um {formatDecimal(percentIonised(), 1)} %
-          sameindanna klofna í CH₃COO⁻ og H⁺, svo langflestar agnirnar eru óklofnar
+          sameindanna klofna í CH₃COO⁻ og H⁺, svo langflestar eindirnar eru óklofnar
           CH₃COOH-sameindir. Jafnvægið liggur langt til vinstri, eins og lítið K<sub>a</sub> segir
           til um.
         </p>
@@ -195,8 +195,8 @@ export const STEPS: Step[] = [
         </p>
         <p>
           Nú eru bæði CH₃COOH og samoka basi hennar, CH₃COO⁻, í lausninni í mælanlegu magni: lausnin
-          er orðin stuðpúði. Agnirnar eru allar í sama rúmmáli, svo hlutfall styrkjanna er hlutfall
-          agnanna:
+          er orðin stuðpúði. Eindirnar eru allar í sama rúmmáli, svo hlutfall styrkjanna er hlutfall
+          eindanna:
         </p>
         <p>{hh(FIRST_BUFFER_ML)}</p>
       </>
@@ -304,7 +304,7 @@ export const STEPS: Step[] = [
       <>
         Í réttum hlutföllum væri ein OH⁻ á móti um{' '}
         {Math.round(eqS.conc.A / eqS.conc.OH / 100) * 100} asetatjónum, aðeins{' '}
-        {formatDecimal(trueMinorParticles(V_EQ), 3)} af ögn hér. Við sýnum eina CH₃COOH og eina OH⁻
+        {formatDecimal(trueMinorParticles(V_EQ), 3)} af eind hér. Við sýnum eina CH₃COOH og eina OH⁻
         með strikahring.
       </>
     ),

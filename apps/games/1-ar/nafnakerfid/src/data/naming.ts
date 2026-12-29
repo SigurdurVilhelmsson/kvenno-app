@@ -60,7 +60,7 @@ export const ELEMENT_ROOTS: Record<string, { root: string; full: string; stem?: 
   Cu: { root: 'kopar', full: 'Kopar' },
   Zn: { root: 'sink', full: 'Sink' },
   Ag: { root: 'silfur', full: 'Silfur' },
-  Li: { root: 'litíum', full: 'Litíum' },
+  Li: { root: 'liþíum', full: 'Liþíum' },
   Ba: { root: 'baríum', full: 'Baríum' },
   Xe: { root: 'xenon', full: 'Xenon' },
   Mn: { root: 'mangan', full: 'Mangan' },

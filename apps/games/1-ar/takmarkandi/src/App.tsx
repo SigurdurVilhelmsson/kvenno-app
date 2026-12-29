@@ -221,7 +221,7 @@ function App() {
             onClick={() => setScreen('alOgKopar')}
             title={AL_OG_KOPAR_TITLE}
             subtitle="Verkleg æfing: Takmarkandi þáttur"
-            description="Æfðu þig fyrir verklegu æfinguna: vigtaðu ál og kopar(II)klóríð hópsins þíns, sjáðu hvað gerist í glasinu og fylltu út töflu verkseðilsins."
+            description="Æfðu þig fyrir verklegu æfinguna: vigtaðu ál og kopar(II)klóríð hópsins þíns, sjáðu hvað gerist í glasinu og fylltu út töflu vinnuseðilsins."
             result={
               progress.alOgKoparTotal !== undefined
                 ? resultLabel(progress.alOgKoparCorrect ?? 0, progress.alOgKoparTotal)

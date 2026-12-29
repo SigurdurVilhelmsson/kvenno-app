@@ -176,14 +176,14 @@ export const items: LabItem[] = [
   {
     id: 'jarn',
     line: 'jarn',
-    prompt: `Það þarf líka ${VOLUME_ML} mL af ${IRON_M} M lausn af járn(III)nítrati, ${SALT.iron}. Saltið í krukkunni er með kristalvatni (á verkseðlinum: kristallavatn): ${SALT.ironWeighed}. Hve mörg grömm af því þarf að vigta?`,
+    prompt: `Það þarf líka ${VOLUME_ML} mL af ${IRON_M} M lausn af járn(III)nítrati, ${SALT.iron}. Saltið í krukkunni er með kristalvatni (á vinnuseðlinum: kristallavatn): ${SALT.ironWeighed}. Hve mörg grömm af því þarf að vigta?`,
     fields: [{ key: 'jarn', label: 'Massi saltsins', unit: 'g' }],
     answer: `n = ${VOLUME_L} L × ${IRON_M} M = ${SHOWN.ironMoles.text} mól. Saltið er vigtað með kristalvatninu, svo vatnssameindirnar ${WATERS} teljast með í mólmassanum: ${SHOWN.ironMoles.text} mól × ${SHOWN.ironMolarMass.text} g/mól = ${SHOWN.ironGrams.text} g. Þriðja lausnin er ${VOLUME_ML} mL af ${SILVER_M} M silfurnítrati, ${SALT.silver}: ${SHOWN.silverMoles.text} mól × ${SHOWN.silverMolarMass.text} g/mól = ${SHOWN.silverGrams.text} g.`,
   },
   {
     id: 'jonir',
     lab: 'lausn',
-    prompt: `Hvaða agnir úr saltinu eru í litlausu ${SALT.thiocyanate}-lausninni?`,
+    prompt: `Hvaða eindir úr saltinu eru í litlausu ${SALT.thiocyanate}-lausninni?`,
     options: [
       { id: 'jonir', text: 'K⁺- og SCN⁻-jónir', correct: true },
       { id: 'atom', text: 'K⁺-, S²⁻-, C⁴⁺- og N³⁻-jónir', correct: false, look: POLYATOMIC },
@@ -195,23 +195,23 @@ export const items: LabItem[] = [
     id: 'raud',
     line: 'blanda',
     lab: 'blanda',
-    prompt: `Lausnin varð ${SHADE_WORD.vidmid} þegar járnlausnin kom út í. Hvaða ögn gefur henni litinn?`,
+    prompt: `Lausnin varð ${SHADE_WORD.vidmid} þegar járnlausnin kom út í. Hvaða eind gefur henni litinn?`,
     options: [
       {
         id: 'fe',
         text: 'Fe³⁺-jónin',
         correct: false,
-        look: `Járnlausnin sjálf er gulbrún og aðeins ${IRON_DROPS} dropar fóru í bikarglasið. Liturinn sem kom er annar og sterkari. Hvaða ögn getur orðið til þegar jónirnar úr lausnunum tveimur mætast?`,
+        look: `Járnlausnin sjálf er gulbrún og aðeins ${IRON_DROPS} dropar fóru í bikarglasið. Liturinn sem kom er annar og sterkari. Hvaða eind getur orðið til þegar jónirnar úr lausnunum tveimur mætast?`,
       },
       { id: 'fescn', text: 'Flókajónin FeSCN²⁺', correct: true },
       {
         id: 'medjonir',
         text: 'K⁺- og NO₃⁻-jónirnar',
         correct: false,
-        look: 'K⁺ var í litlausu KSCN-lausninni og nítratjónir eru litlausar. Hvaða ögn getur orðið til þegar jónirnar úr lausnunum tveimur mætast?',
+        look: 'K⁺ var í litlausu KSCN-lausninni og nítratjónir eru litlausar. Hvaða eind getur orðið til þegar jónirnar úr lausnunum tveimur mætast?',
       },
     ],
-    answer: `Fe³⁺ og SCN⁻ mynda flókajónina FeSCN²⁺, sem er rauð: ${EQUATION.equilibrium}. Hvarfið gengur ekki til enda heldur nær jafnvægi, svo í lausninni eru allar þrjár agnirnar. K⁺ og NO₃⁻ taka ekki þátt og eru meðjónir.`,
+    answer: `Fe³⁺ og SCN⁻ mynda flókajónina FeSCN²⁺, sem er rauð: ${EQUATION.equilibrium}. Hvarfið gengur ekki til enda heldur nær jafnvægi, svo í lausninni eru allar þrjár eindirnar. K⁺ og NO₃⁻ taka ekki þátt og eru meðjónir.`,
   },
   {
     id: 'q',
@@ -232,7 +232,7 @@ export const items: LabItem[] = [
       },
       { id: 'minni', text: 'Q < K', correct: true },
     ],
-    answer: `Q = ${EQUATION.quotient}. [Fe³⁺] er í nefnaranum, svo Q minnkar þegar [Fe³⁺] hækkar: Q < K. Þá er framhvarfið hraðara en bakhvarfið þar til Q = K á ný. Meira myndast af FeSCN²⁺ og liturinn dökknar. K sjálft breytist ekki, því hitastigið er óbreytt. Þetta er hliðrun jafnvægis til hægri (á verkseðlinum: breyting á jafnvægisstöðu).`,
+    answer: `Q = ${EQUATION.quotient}. [Fe³⁺] er í nefnaranum, svo Q minnkar þegar [Fe³⁺] hækkar: Q < K. Þá er framhvarfið hraðara en bakhvarfið þar til Q = K á ný. Meira myndast af FeSCN²⁺ og liturinn dökknar. K sjálft breytist ekki, því hitastigið er óbreytt. Þetta er hliðrun jafnvægis til hægri (á vinnuseðlinum: breyting á jafnvægisstöðu).`,
   },
   {
     id: 'fall',
@@ -265,7 +265,7 @@ export const items: LabItem[] = [
         id: 'haegri',
         text: 'Til hægri, því efni var bætt í lausnina',
         correct: false,
-        look: 'Ag⁺ er hvorki hvarfefni né myndefni í jafnvæginu. Hvaða ögn úr jafnvæginu hvarfaðist við það í glasinu sem tekið var frá?',
+        look: 'Ag⁺ er hvorki hvarfefni né myndefni í jafnvæginu. Hvaða eind úr jafnvæginu hvarfaðist við það í glasinu sem tekið var frá?',
       },
       {
         id: 'vinstri',

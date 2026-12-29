@@ -568,7 +568,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
                 <ul className="space-y-1">
                   <li>
                     A er <strong>tíðnistuðull</strong> hvarfsins, fasti sem segir hve oft eindirnar
-                    rekast saman í réttri stefnu. Hann er ekki efnið A.
+                    rekast saman með réttri afstöðu. Hann er ekki efnið A.
                   </li>
                   <li>Ea er virkjunarorkan.</li>
                   <li>R = {formatDecimal(R)} J/(mól·K) er gasfastinn.</li>

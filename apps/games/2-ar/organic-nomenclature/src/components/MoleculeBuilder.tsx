@@ -120,10 +120,14 @@ export function MoleculeBuilder({
     const hasBranches = branches.length > 0;
 
     if (hasTriple)
-      return { type: 'alkyne', label: hasBranches ? 'Greinótt alkýn' : 'Alkýn', color: 'purple' };
+      return {
+        type: 'alkyne',
+        label: hasBranches ? 'Greinóttur alkýni' : 'Alkýni',
+        color: 'purple',
+      };
     if (hasDouble)
-      return { type: 'alkene', label: hasBranches ? 'Greinótt alken' : 'Alken', color: 'sky' };
-    return { type: 'alkane', label: hasBranches ? 'Greinótt alkan' : 'Alkan', color: 'gray' };
+      return { type: 'alkene', label: hasBranches ? 'Greinóttur alkeni' : 'Alkeni', color: 'sky' };
+    return { type: 'alkane', label: hasBranches ? 'Greinóttur alkani' : 'Alkani', color: 'gray' };
   };
 
   const chainName = nameChain(chain);

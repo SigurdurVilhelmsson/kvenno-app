@@ -214,7 +214,7 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
     },
     {
       kind: 'text',
-      text: 'Á sýru og samoka basa hennar munar nákvæmlega einni róteind. Saman eru þau samoka sýru-basa par. Á verkseðli Tilraunar 3 heitir samoka basi „tilsvarandi basi“.',
+      text: 'Á sýru og samoka basa hennar munar nákvæmlega einni róteind. Saman eru þau samoka sýru-basa par. Á vinnuseðli Tilraunar 3 heitir samoka basi „tilsvarandi basi“.',
     },
   ],
   2: [

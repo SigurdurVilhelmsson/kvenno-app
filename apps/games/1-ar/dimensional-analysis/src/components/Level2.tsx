@@ -81,8 +81,7 @@ function usesRightFactors(chain: string[], correctPath: string[]): boolean {
 const MISCONCEPTIONS: Record<string, string> = {
   wrong_direction:
     'Stuðullinn snýr öfugt: einingin sem þú vilt losna við þarf að vera hinum megin við brotastrikið (ef g er í teljara, settu g í nefnara stuðulsins).',
-  missing_step:
-    'Þú þarft fleiri umreikningsstuðla til að komast frá upphafseiningu til markeiningar.',
+  missing_step: 'Þú þarft fleiri umreiknistuðla til að komast frá upphafseiningu til markeiningar.',
   extra_step: 'Þú notar of marga stuðla. Reyndu að finna beinni leið.',
 };
 /** A wrong chain that shows none of the three. */
@@ -390,7 +389,7 @@ export function Level2({
           <div className="rounded-xl bg-blue-50 p-4 sm:p-5 phone:p-3">
             <h3 className="mb-2 font-bold text-blue-900">Grunnhugmyndin</h3>
             <p className="mb-3 text-warm-700">
-              Umreikningsstuðull er <strong>brot sem jafngildir 1</strong>. Til dæmis:
+              Umreiknistuðull er <strong>brot sem jafngildir 1</strong>. Til dæmis:
             </p>
             <div className="my-3 flex justify-center">
               <div className="inline-flex flex-col items-center rounded-lg border border-blue-200 bg-white px-6 py-3 shadow-sm">
@@ -448,7 +447,7 @@ export function Level2({
           <div className="rounded-xl bg-warm-50 p-4 sm:p-5 phone:p-3">
             <h3 className="mb-2 font-bold text-warm-800">Hvað gerist í þessum hluta?</h3>
             <p className="text-warm-700">
-              Þú velur umreikningsstuðla og raðar þeim í keðjur til að breyta einingum. Byrjað er á
+              Þú velur umreiknistuðla og raðar þeim í keðjur til að breyta einingum. Byrjað er á
               einföldum (eitt skref) og síðan flóknari (tvö skref).
             </p>
           </div>
@@ -630,8 +629,8 @@ export function Level2({
                 >
                   <p className="text-sm font-semibold">
                     {useDragDrop
-                      ? 'Dragðu umreikningsstuðla eða ýttu á þá til að setja saman keðju:'
-                      : 'Ýttu á umreikningsstuðla til að setja saman keðju og aftur til að taka þá út:'}
+                      ? 'Dragðu umreiknistuðla eða ýttu á þá til að setja saman keðju:'
+                      : 'Ýttu á umreiknistuðla til að setja saman keðju og aftur til að taka þá út:'}
                   </p>
                   {/* The game's own control, in grey. Named for the layout it
                       switches to: tapping works in both, so "click" and "drag"

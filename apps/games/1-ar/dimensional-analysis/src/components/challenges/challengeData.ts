@@ -22,16 +22,15 @@ export const challenges: Challenge[] = [
       method: 'Mundu: 1 L = 1000 mL.',
       solution: '1000 mL = 1 L. Stilltu á 1 lítra.',
     },
-    whyExplanation:
-      'Umreikningsstuðull jafngildir 1 vegna þess að teljari og nefnari tákna sama magn',
+    whyExplanation: 'Umreiknistuðull jafngildir 1 vegna þess að teljari og nefnari tákna sama magn',
   },
   {
     id: 'C2',
     type: 'factor_building',
-    title: 'Byggja umreikningsstuðul',
+    title: 'Byggja umreiknistuðul',
     instruction: 'Veldu tvö rúmmál í brotið, svo það verði jafnt og 1.',
     hints: {
-      topic: 'Umreikningsstuðull er brot sem er jafnt og 1.',
+      topic: 'Umreiknistuðull er brot sem er jafnt og 1.',
       strategy: 'Stuðull jafngildir 1 þegar teljari og nefnari tákna sama magn.',
       method: 'Veldu tvö rúmmál sem eru jafn stór en hvort í sinni einingu.',
       solution: '1000 mL / 1 L = 1 eða 1 L / 1000 mL = 1',
@@ -59,7 +58,7 @@ export const challenges: Challenge[] = [
     title: 'Snúningur stuðuls',
     instruction: 'Prófaðu báða stuðlana. Hvor þeirra breytir km í m?',
     hints: {
-      topic: 'Þetta snýst um stefnu umreikningsstuðla.',
+      topic: 'Þetta snýst um stefnu umreiknistuðla.',
       strategy: 'Einingin sem á að hverfa þarf að vera í nefnara.',
       method: 'km er í byrjunargildi, svo km þarf að vera í nefnara stuðulsins.',
       solution: 'Veldu (1000 m / 1 km) þar sem km í nefnara styttist út með km í teljara.',
@@ -73,12 +72,12 @@ export const challenges: Challenge[] = [
     title: 'Tveir stuðlar í keðju',
     instruction: 'Notaðu tvo stuðla til að breyta mg í kg.',
     hints: {
-      topic: 'Hér þarf tvo umreikningsstuðla, hvorn á eftir öðrum.',
+      topic: 'Hér þarf tvo umreiknistuðla, hvorn á eftir öðrum.',
       strategy: 'Fyrst mg → g, síðan g → kg. Fylgstu með hvernig einingarnar hverfa.',
       method: 'Í hverju skrefi þarf einingin sem á að hverfa að vera í nefnara.',
       solution: 'Skref 1: (1 g / 1000 mg), Skref 2: (1 kg / 1000 g)',
     },
-    whyExplanation: 'Keðja er margir umreikningsstuðlar í röð, notuð þegar einn stuðull dugar ekki',
+    whyExplanation: 'Keðja er margir umreiknistuðlar í röð, notuð þegar einn stuðull dugar ekki',
   },
   {
     id: 'C6',
@@ -86,7 +85,7 @@ export const challenges: Challenge[] = [
     title: 'Tveir stuðlar í keðju: tími',
     instruction: 'Byggðu keðjuna til að breyta 1 klukkustund í sekúndur. Veldu rétta stuðla!',
     hints: {
-      topic: 'Hér þarf líka tvo umreikningsstuðla, nú með tímaeiningum.',
+      topic: 'Hér þarf líka tvo umreiknistuðla, nú með tímaeiningum.',
       strategy: 'Byrjaðu á klst → mín, síðan mín → s. Einingin sem á að hverfa fer í nefnara.',
       method: 'klst styttist út með klst í nefnara, mín styttist út með mín í nefnara.',
       solution: 'Skref 1: (60 mín / 1 klst), Skref 2: (60 s / 1 mín)',

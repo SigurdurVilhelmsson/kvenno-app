@@ -120,7 +120,7 @@ describe('the opening prediction', () => {
       <NamePracticeScreen practice={PRACTICES.rings} onComplete={() => {}} onBack={() => {}} />
     );
     expect(position('1 af 7')).toBeTruthy();
-    expect(screen.getByText(/Þetta er beinagrindarmynd: hvert horn og hver endi á striki/));
+    expect(screen.getByText(/Þetta er grindarmynd: hvert horn og hver endi á striki/));
     // The name is on the options and nowhere else, and no verdict stands yet.
     expect(screen.getAllByText(RINGS_RIGHT_NAME)).toHaveLength(1);
     expect(screen.queryByText(/Spáin stóðst/)).toBeNull();
@@ -543,7 +543,7 @@ describe('double and triple bonds', () => {
     fireEvent.click(screen.getByRole('radio', { name: BONDS_OTHER_END_NAME }));
     press('Sjá hvað gerist');
     expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
-    expect(screen.getByText(/Tvítengið ræður númeringunni/)).toBeTruthy();
+    expect(screen.getByText(/Tvítengið ræður númeruninni/)).toBeTruthy();
   });
 
   it('plays the six molecules through, the ring with a double bond last', () => {
@@ -922,7 +922,7 @@ describe('for a screen reader', () => {
     const total = PRACTICES.groups.molecules[0].atoms.length;
     expect(
       screen.getByRole('group', {
-        name: 'Beinagrindarmynd sameindarinnar. Hvert kolefni er hnappur.',
+        name: 'Grindarmynd sameindarinnar. Hvert kolefni er hnappur.',
       })
     ).toBeTruthy();
     expect(pressable()).toBe(total);

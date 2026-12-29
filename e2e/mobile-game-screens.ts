@@ -1638,7 +1638,7 @@ const malmaChoice = (option = 1, last = false): LoopCheck => ({
 });
 /**
  * Lausnatilraunin (`1-ar/lausnir`, 2026-12-23): the bench for the class lab Blöndun lausna,
- * here with verkseðill A (CuCl₂, weighed as the dihydrate in the jar: Siggi, 2026-12-23). The
+ * here with vinnuseðill A (CuCl₂, weighed as the dihydrate in the jar: Siggi, 2026-12-23). The
  * worksheet is picked on the opening page, a page to read. The three acts at each mæliflaska
  * are lab actions, held as paths; the eight graded items and the prediction are loops. An
  * entry the bench cannot mark is asked for again and uses no try, so the paths type entries
@@ -3437,7 +3437,7 @@ const HVORF_FIVE_REACTED: ScreenStep[] = [
   ...pressNames('OH⁻', 'NH₃', 'NH₃', 'HBr', 'OH⁻', '(CH₃)₃C⁺', 'Eten'),
 ];
 const HVORF_ALL_REACTED: ScreenStep[] = [...HVORF_FIVE_REACTED, ...pressNames('H⁺')];
-const HVORF_RULE = 'Annað getur gefið rafeindapar og hitt er plúshlaðið eða δ+';
+const HVORF_RULE = 'Annað getur gefið rafeindapar og hitt er jákvætt hlaðið eða δ+';
 /** One arrow to each of the first five tasks: the whole answer of the fourth and the fifth. */
 const HVORF_TO_BUTENE: ScreenStep[] = [
   ...sectionOpen('orvar'),
@@ -5177,8 +5177,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // The play loops (design §6.1). Parts 1 and 2 come in a fixed order.
     // Math.random is seeded in mobile-vertical.spec.ts, so part 3 opens on NaCl
-    // with litíum, natríum, mangan and klóríð in the tray, and Frá nafni til
-    // formúlu on litíumoxíð.
+    // with liþíum, natríum, mangan and klóríð in the tray, and Frá nafni til
+    // formúlu on liþíumoxíð.
     {
       // Natríum called a non-metal: with two options the verdict gives the
       // answer, and the only way on is Næsta.
@@ -5257,7 +5257,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      // Litíum alone is not the name. The parts stay for Reyna aftur; taken
+      // Liþíum alone is not the name. The parts stay for Reyna aftur; taken
       // back, natríum and klóríð then build it.
       name: 'Hluti 3 — leikur',
       steps: [NK_PART_3],
@@ -5859,7 +5859,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Hluti 3 — brunaefnagreining',
+      name: 'Hluti 3 — brunagreining',
       steps: [
         { clickRole: ['button', '3. Sameindaformúla og bruni'] },
         { wait: 450 },
@@ -7862,11 +7862,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Lausnatilraunin (2026-12-23): the bench for the class lab Blöndun lausna, verkseðill A.
+    // Lausnatilraunin (2026-12-23): the bench for the class lab Blöndun lausna, vinnuseðill A.
     // The worksheet is picked on the opening page, a page to read. The acts at the two
     // mæliflöskur are paths; the eight graded items and the prediction are loops.
     {
-      name: 'Lausnatilraunin — verkseðill valinn',
+      name: 'Lausnatilraunin — vinnuseðill valinn',
       steps: [{ css: '[data-level-card="lausnabekkur"]' }, SETTLE, { css: '[data-sheet="a"]' }],
     },
     {
@@ -13833,7 +13833,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: RAF_KANNA_PREDICTION,
     },
     {
-      name: 'Kanna — litíum, spá',
+      name: 'Kanna — liþíum, spá',
       steps: [...rafKannaPast(3), SETTLE],
       loop: RAF_KANNA_PREDICTION_SE,
     },
@@ -14452,7 +14452,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...lausnActs(EDIK_TO_METER, 1), SETTLE],
     },
     {
-      name: 'Ediksýrutilraunin — agnirnar í upphafi',
+      name: 'Ediksýrutilraunin — eindirnar í upphafi',
       steps: [...EDIK_TO_START, SETTLE],
       loop: lausnChoice(),
     },
@@ -15460,7 +15460,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: lausnChoice(false, 2),
     },
     {
-      name: 'Magnesíumtilraunin — agnirnar í lausninni',
+      name: 'Magnesíumtilraunin — eindirnar í lausninni',
       steps: [...MG_TO_PARTICLES, SETTLE],
       loop: lausnChoice(),
     },
@@ -17288,7 +17288,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: SJALFGENGI_SORTED,
       loop: sjalfgengiRule('Hvorugt á við um þau öll'),
     },
-    { name: 'Gerist það af sjálfu sér? — agnirnar fjórar', steps: SJALFGENGI_BOXES },
+    { name: 'Gerist það af sjálfu sér? — eindirnar fjórar', steps: SJALFGENGI_BOXES },
     {
       name: 'Gerist það af sjálfu sér? — síðasta jafna uppsetningin',
       steps: [...SJALFGENGI_BOXES, ...sjalfgengiMoves(SJALFGENGI_SPLITS)],
@@ -17299,7 +17299,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Gerist það af sjálfu sér? — hundrað agnir, spáin sýnd',
+      name: 'Gerist það af sjálfu sér? — hundrað eindir, spáin sýnd',
       steps: SJALFGENGI_CROWD,
       // Held sideways, `Áfram` is 85 px under the verdict.
       loop: { ...EXPLORE_PREDICTION, viewports: ['android', 'iphone', 'se'] },
@@ -18573,7 +18573,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: typedItem('4'),
     },
     {
-      name: '5. Jónunarorka og rafeindasækni — sink og gallín',
+      name: '5. Jónunarorka og rafeindasækni — sink og gallíum',
       steps: [...startPart('orka'), ...pastItems(ITEM_CHOICE, ITEM_ORDER, itemNumbers('1'))],
       loop: itemLoop([{ clickRole: ['radio', 'Kjarni Ga hefur færri róteindir'] }]),
     },
@@ -18681,13 +18681,16 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — leit, síðasta efnið hvarfast',
       steps: HVORF_FIVE_REACTED,
-      loop: askedLoop({ role: 'button', name: 'H⁺' }, 'Annað er mínushlaðið og hitt plúshlaðið'),
+      loop: askedLoop(
+        { role: 'button', name: 'H⁺' },
+        'Annað er neikvætt hlaðið og hitt jákvætt hlaðið'
+      ),
     },
     {
       name: 'Kanna — hvað þarf til, svar sem stenst ekki',
       steps: [
         ...HVORF_ALL_REACTED,
-        { clickRole: ['radio', 'Annað er mínushlaðið og hitt plúshlaðið'] },
+        { clickRole: ['radio', 'Annað er neikvætt hlaðið og hitt jákvætt hlaðið'] },
       ],
       loop: ruleLoop(HVORF_RULE),
     },

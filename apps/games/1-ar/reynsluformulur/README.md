@@ -120,7 +120,7 @@ díklórheptaoxíð as a problem given in **grams** (5,31 g Cl and 8,40 g O, whi
 ×2; Siggi confirmed the name), and nikótín in part 3. A grams problem skips the sum-to-100 check
 (`deriveEmpirical(…, { grams: true })`) and says "sýni sem inniheldur" instead of a percentage.
 
-## Brunaefnagreining in part 3 (2026-11-15)
+## Brunagreining in part 3 (2026-11-15)
 
 Siggi's Phase 4 ruling on the year-1 plan: combustion analysis (book ch04/m68716) goes here, as
 part 3's second part, after the molecular formulas. The masses of CO₂ and H₂O give the masses of C

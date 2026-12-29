@@ -41,7 +41,7 @@ export const RING_PREDICTION: {
   explanation: string;
 } = {
   setup:
-    'Þegar bróm hvarfast við alken sest bróm á bæði kolefnin í tvítenginu og {π-tengið} hverfur. Nú er bróm sett með benseni og hvatanum AlBr₃.',
+    'Þegar bróm hvarfast við alkena sest bróm á bæði kolefnin í tvítenginu og {π-tengið} hverfur. Nú er bróm sett með benseni og hvatanum AlBr₃.',
   question: 'Hvað gerist við hringinn?',
   options: [
     { id: 'alagning', label: 'Bróm sest á tvö kolefni og eitt π-tengi hverfur' },

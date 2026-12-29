@@ -103,7 +103,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
           ? `Þetta er hækkunin, ΔTb. Bættu henni við suðumark hreins leysis, ${printDecimal(solvent.boils)} °C.`
           : `Þetta er lækkunin, ΔTf. Dragðu hana frá frostmarki hreins leysis, ${printDecimal(solvent.freezes)} °C.`;
       if (item.i > 1 && near(pointWith(item, 1)))
-        return `Hver formúlueining gefur ${item.i} jónir, svo i = ${item.i}. Án hans færðu breytinguna fyrir eina ögn.`;
+        return `Hver formúlueining gefur ${item.i} jónir, svo i = ${item.i}. Án hans færðu breytinguna fyrir eina eind.`;
       return null;
     }
     case 'osmosa':
@@ -298,12 +298,12 @@ function Kanna() {
         />
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
-        Agnir í hverju kg af vatni: {i} × {printDecimal(m, 1)} = {printDecimal(i * m, 1)} mól.
+        Eindir í hverju kg af vatni: {i} × {printDecimal(m, 1)} = {printDecimal(i * m, 1)} mól.
         Suðumark <strong>{printDecimal(bp, 2)} °C</strong>, frostmark{' '}
         <strong>{printDecimal(fp, 2)} °C</strong>.
       </p>
       <p className="text-sm text-warm-700">
-        Berðu saman súkrósa og NaCl við sama mólalstyrk. NaCl gefur tvær agnir á hverja
+        Berðu saman súkrósa og NaCl við sama mólalstyrk. NaCl gefur tvær eindir á hverja
         formúlueiningu og breytir suðumarki og frostmarki tvöfalt meira. Frostmarkið færist meira en
         suðumarkið, því að Kf vatns er stærri en Kb.
       </p>
@@ -325,14 +325,14 @@ export function LausnirScreen(screen: PracticeScreenProps) {
       {...screen}
       title={LAUSNIR_TITLE}
       items={ITEMS}
-      summary="Gufunarþrýstingur, suðumark, frostmark og flæðiþrýstingur lausnar fara öll eftir fjölda leystra agna, ekki gerð þeirra."
+      summary="Gufunarþrýstingur, suðumark, frostmark og flæðiþrýstingur lausnar fara öll eftir fjölda leystra einda, ekki gerð þeirra."
     >
       <section aria-labelledby="lausnir-agnir" className="space-y-2 text-sm text-warm-700">
         <h2 id="lausnir-agnir" className={HEADING}>
-          Fjöldi agna ræður
+          Fjöldi einda ræður
         </h2>
         <p>
-          <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda leystra agna í
+          <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda leystra einda í
           tilteknu magni leysis, ekki af gerð þeirra. Þeir eru fjórir: lækkun gufunarþrýstings,
           hækkun suðumarks, lækkun frostmarks og flæðiþrýstingur.
         </p>
@@ -343,8 +343,8 @@ export function LausnirScreen(screen: PracticeScreenProps) {
         </p>
         <p>
           <strong>Rafkleyfi</strong> er efni sem klofnar í jónir þegar það leysist upp og gefur því
-          fleiri agnir en eina. <strong>van &apos;t Hoff-stuðullinn</strong>, i, segir hve margar
-          agnir hver eining efnisins gefur: 1 fyrir súkrósa, sem klofnar ekki, 2 fyrir NaCl (Na⁺ og
+          fleiri eindir en eina. <strong>van &apos;t Hoff-stuðullinn</strong>, i, segir hve margar
+          eindir hver eining efnisins gefur: 1 fyrir súkrósa, sem klofnar ekki, 2 fyrir NaCl (Na⁺ og
           Cl⁻) og 3 fyrir CaCl₂ (Ca²⁺ og tvær Cl⁻) ef efnið klofnar að fullu.
         </p>
         <InfoBox kind="watch">
@@ -394,7 +394,7 @@ export function LausnirScreen(screen: PracticeScreenProps) {
           Himnuflæði
         </h2>
         <p>
-          Hálfgegndræp himna hleypir leysinum í gegnum sig en ekki leystu ögnunum.{' '}
+          Hálfgegndræp himna hleypir leysinum í gegnum sig en ekki leystu eindunum.{' '}
           <strong>Himnuflæði</strong> kallast það þegar leysir streymir gegnum slíka himnu úr þynnri
           lausn yfir í lausn með hærri styrk. <strong>Flæðiþrýstingur</strong>, Π, er þrýstingurinn
           sem þarf til að stöðva flæðið:

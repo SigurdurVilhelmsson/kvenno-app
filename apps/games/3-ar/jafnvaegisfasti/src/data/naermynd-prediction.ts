@@ -29,6 +29,6 @@ export const PREDICTION = {
   /** The flask asked about, and the time its picture is drawn at. */
   flask: FLASK,
   time: T_MAX,
-  caption: `Ein ögn = ${formatDecimal(1 / PARTICLES_PER_M, 3)} M.`,
+  caption: `Ein eind = ${formatDecimal(1 / PARTICLES_PER_M, 3)} M.`,
   explanation: `Hvarfið gengur líka til vinstri: CO₂ og H₂ hvarfast og mynda CO og H₂O. Í jafnvægi eru öll fjögur efnin í flöskunni, á myndinni ${end.CO} CO, ${end['H₂O']} H₂O, ${end['CO₂']} CO₂ og ${end['H₂']} H₂. Það er sama blanda og fæst þegar byrjað er á jafnmiklu af hvarfefnunum. Á næsta skjá sérðu leiðina þangað.`,
 };

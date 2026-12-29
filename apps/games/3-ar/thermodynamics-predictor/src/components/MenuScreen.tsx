@@ -67,7 +67,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             tone="kanna"
             title={TITLE}
             subtitle="Finndu regluna á bak við ΔG"
-            description="Byrjaðu hér: sex ferli, fjórar agnir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið."
+            description="Byrjaðu hér: sex ferli, fjórar eindir í tveimur kössum og ís í þremur herbergjum. Ekkert er metið."
             result={progress.sjalfgengi ? 'Lokið' : null}
             data-mode-start="sjalfgengi"
             onClick={() => onOpen({ name: 'sjalfgengi' })}
@@ -181,7 +181,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
             <div className="rounded-lg bg-white p-3">
               <strong className="text-violet-800">ΔS (óreiðubreyting)</strong>
               <p className="mt-1 text-sm text-warm-700">
-                Óreiða kerfisins vex þegar agnir þess dreifast → ΔS &gt; 0 er hagstætt.
+                Óreiða kerfisins vex þegar eindir þess dreifast → ΔS &gt; 0 er hagstætt.
               </p>
             </div>
           </div>

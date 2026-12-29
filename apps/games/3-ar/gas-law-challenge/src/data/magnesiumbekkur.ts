@@ -149,7 +149,7 @@ export const LABS: Record<LabId, Lab> = {
       'Halda bútnum í logann',
       'Láta öskuna á úrgler',
     ],
-    task: `Brenndu um ${BURNT_CM} cm af magnesíumborða (á verkseðlinum: magníumborði) í gasloga. Haltu á bútnum með töng.`,
+    task: `Brenndu um ${BURNT_CM} cm af magnesíumborða (á vinnuseðlinum: magníumborði) í gasloga. Haltu á bútnum með töng.`,
     status: [
       null,
       'Búturinn er silfurgrár og gljáandi málmur. Hann er í tönginni.',
@@ -238,7 +238,7 @@ export const items: LabItem[] = [
     id: 'vermi',
     line: 'logi',
     prompt:
-      'ΔH er vermibreyting hvarfsins (á verkseðlinum: hvarfavarmi). Hvert er formerki hennar í brunanum?',
+      'ΔH er vermibreyting hvarfsins (á vinnuseðlinum: hvarfavarmi). Hvert er formerki hennar í brunanum?',
     options: [
       {
         id: 'plus',
@@ -353,7 +353,7 @@ export const items: LabItem[] = [
   {
     id: 'agnir',
     line: 'syra',
-    prompt: `Saltsýran er ${ACID_M} M. Hvaða efnisagnir eru í henni, fyrir utan vatnssameindirnar?`,
+    prompt: `Saltsýran er ${ACID_M} M. Hvaða efniseindir eru í henni, fyrir utan vatnssameindirnar?`,
     options: [
       {
         id: 'sameindir',
@@ -378,7 +378,7 @@ export const items: LabItem[] = [
   {
     id: 'thynning',
     line: 'thynning',
-    prompt: `Megn saltsýra (á verkseðlinum: óþynnt saltsýra) er ${STOCK_M} M. Hve marga mL af henni þarf í ${DILUTED_ML} mL af ${ACID_M} M saltsýru?`,
+    prompt: `Megn saltsýra (á vinnuseðlinum: óþynnt saltsýra) er ${STOCK_M} M. Hve marga mL af henni þarf í ${DILUTED_ML} mL af ${ACID_M} M saltsýru?`,
     fields: [{ key: 'V', label: 'Megn saltsýra', unit: 'mL' }],
     answer: `M₁V₁ = M₂V₂, svo V₁ = ${ACID_M} M × ${DILUTED_ML} mL / ${STOCK_M} M = ${SHOWN.stockMl.text} mL. Sýran er sett út í vatn, aldrei vatn út í megna sýru og svo er fyllt með vatni upp að ${DILUTED_ML} mL.`,
   },
@@ -456,7 +456,7 @@ export const FACTS: Partial<Record<ItemId, FactSheet>> = {
     ],
   },
   gerd: {
-    caption: 'Efnisagnirnar',
+    caption: 'Efniseindirnar',
     rows: [
       ['Fyrir hvarfið', 'Mg(s), H⁺(aq), Cl⁻(aq)'],
       ['Eftir hvarfið', 'Mg²⁺(aq), Cl⁻(aq), H₂(g)'],

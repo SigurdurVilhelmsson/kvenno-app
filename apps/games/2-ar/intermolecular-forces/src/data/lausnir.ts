@@ -94,11 +94,11 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
       { text: 'Hver formúlueining NaCl gefur tvær jónir, Na⁺ og Cl⁻' },
       {
         text: 'NaCl hefur meiri mólmassa',
-        slip: 'Mólmassinn skiptir engu: samþynningareiginleikar ráðast af fjölda agna, ekki massa þeirra.',
+        slip: 'Mólmassinn skiptir engu: samþynningareiginleikar ráðast af fjölda einda, ekki massa þeirra.',
       },
       {
         text: 'NaCl myndar sterkari vetnistengi við vatn',
-        slip: 'Gerð agnanna skiptir ekki máli, aðeins hve margar þær eru í hverju kg af leysi.',
+        slip: 'Gerð eindanna skiptir ekki máli, aðeins hve margar þær eru í hverju kg af leysi.',
       },
       {
         text: 'Glýserín gufar upp úr lausninni',

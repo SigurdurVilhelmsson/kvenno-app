@@ -201,7 +201,7 @@ export function workingText(item: SizeItem): string {
 
 export const TEACH = {
   heading: 'Áður en þú reiknar',
-  why: 'Umreikningsstuðull sem snýr öfugt gefur líka tölu. Ef þú veist fyrir fram hvort talan á að stækka eða minnka sérðu strax að hún getur ekki staðist.',
+  why: 'Umreiknistuðull sem snýr öfugt gefur líka tölu. Ef þú veist fyrir fram hvort talan á að stækka eða minnka sérðu strax að hún getur ekki staðist.',
   rules: [
     {
       question: 'Hvor einingin er stærri?',

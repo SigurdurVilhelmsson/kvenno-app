@@ -213,7 +213,7 @@ function Rules({ onStart }: { onStart: () => void }) {
         <>
           <p>
             S stendur fyrir skiptihvarf (e. substitution) og N fyrir kjarnsækið (e. nucleophilic).
-            Talan segir hve margar agnir taka þátt í hæga skrefinu.
+            Talan segir hve margar eindir taka þátt í hæga skrefinu.
           </p>
           <InfoBox heading="1°, 2° og 3°">
             Kolefni er 1° ef eitt annað kolefni er tengt við það, 2° ef þau eru tvö og 3° ef þau eru

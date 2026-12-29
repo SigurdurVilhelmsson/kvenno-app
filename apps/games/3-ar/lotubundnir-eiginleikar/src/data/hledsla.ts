@@ -189,7 +189,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
       {
         id: 'laegri',
         text: 'Lægri, því jónin hefur færri rafeindir',
-        why: 'Jónin hefur plúshleðslu og heldur rafeindunum fastar en atómið.',
+        why: 'Jónin hefur jákvæða hleðslu og heldur rafeindunum fastar en atómið.',
       },
     ],
   },

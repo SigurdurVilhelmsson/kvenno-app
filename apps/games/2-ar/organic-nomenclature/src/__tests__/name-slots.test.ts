@@ -197,7 +197,7 @@ describe('step 2: numbering', () => {
     expect(orderHint(mol, parent, order)).toBe(
       'Kolefni 1 í hring er alltaf kolefni sem hliðarhópur er tengdur við.'
     );
-    expect(orderStatus(parent, [1, 5])).toContain('Með þessari númeringu');
+    expect(orderStatus(parent, [1, 5])).toContain('Með þessari númerun');
   });
 });
 

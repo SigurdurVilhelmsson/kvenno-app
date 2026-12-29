@@ -26,7 +26,7 @@ const ANSWER_SAYS: Record<number, RegExp> = {
   3: /fleiri sameindir|nógu mikla orku/i,
   4: /lækk/i,
   5: /meira yfirborð|fleiri árekstr/i,
-  6: /stefn|orka ≥|nógu mikil/i,
+  6: /afst[aö]ð|orka ≥|nógu mikil/i,
 };
 
 describe('Part 1: the hint points the way and never states the answer', () => {

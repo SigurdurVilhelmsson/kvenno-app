@@ -173,16 +173,16 @@ export const DILUTION_KEY = 'M = mólstyrkur og V = rúmmál';
 
 /** The opening page: the group picks the worksheet it was given. */
 export const OPENING = {
-  pick: 'Veldu verkseðilinn sem hópurinn þinn fékk.',
+  pick: 'Veldu vinnuseðilinn sem hópurinn þinn fékk.',
   note: 'Fyrst býr hópurinn til lausn 1 úr föstu salti. Svo er hluti af henni þynntur í lausn 2.',
-  sheet: 'Af verkseðlinum',
+  sheet: 'Af vinnuseðlinum',
   tools:
     'Tæki: vog, mæliflöskur, pípettur, belgir, dropateljari, spatúla, bikarglas, hanskar og öryggisgleraugu.',
 };
 
-/** What a worksheet's button says: "Verkseðill A" over "CuCl₂, kopar(II)klóríð". */
+/** What a worksheet's button says: "Vinnuseðill A" over "CuCl₂, kopar(II)klóríð". */
 export const sheetLabel = (salt: Salt): { title: string; detail: string } => ({
-  title: `Verkseðill ${salt.letter}`,
+  title: `Vinnuseðill ${salt.letter}`,
   detail: `${salt.formula}, ${salt.name}`,
 });
 
@@ -365,7 +365,7 @@ export function itemsFor(id: SheetId): BenchItem[] {
     {
       id: 'taeki',
       part: 2,
-      prompt: `Hvaða tæki af verkseðlinum mælir ${taken.text} mL af lausn 1 nákvæmast?`,
+      prompt: `Hvaða tæki af vinnuseðlinum mælir ${taken.text} mL af lausn 1 nákvæmast?`,
       options: [
         {
           id: 'a',
@@ -377,7 +377,7 @@ export function itemsFor(id: SheetId): BenchItem[] {
           id: 'b',
           text: 'Dropateljari',
           correct: false,
-          look: 'Dropateljari hefur engan kvarða. Til hvers er hann notaður á verkseðlinum?',
+          look: 'Dropateljari hefur engan kvarða. Til hvers er hann notaður á vinnuseðlinum?',
         },
         { id: 'c', text: 'Pípetta með belg', correct: true },
         {
@@ -464,7 +464,7 @@ export const PREDICTION: Prediction = {
     { id: 'eykst', label: 'Hann eykst' },
   ],
   outcome: 'eins',
-  explanation: `Vatnið bætir engu salti við og tekur ekkert burt, svo mólfjöldinn er sá sami fyrir og eftir. Rúmmálið stækkar og þess vegna lækkar mólstyrkurinn. Af því kemur jafnan á verkseðlinum: ${DILUTION}.`,
+  explanation: `Vatnið bætir engu salti við og tekur ekkert burt, svo mólfjöldinn er sá sami fyrir og eftir. Rúmmálið stækkar og þess vegna lækkar mólstyrkurinn. Af því kemur jafnan á vinnuseðlinum: ${DILUTION}.`,
 };
 
 /** Over the flasks of the prediction: as it stood, and as it stands once shown. */
@@ -721,7 +721,7 @@ export function resultLine(id: SheetId): string {
 /** Where the worksheet's last part is: the teacher's precipitation of KI with Pb(NO₃)₂. */
 export const LAST_PART = {
   before:
-    'Síðasti hluti verkseðilsins, útfellingarhvarfið með KI og Pb(NO₃)₂, er í viðfangsefninu ',
+    'Síðasti hluti vinnuseðilsins, útfellingarhvarfið með KI og Pb(NO₃)₂, er í viðfangsefninu ',
   game: 'Útfellingarhvörf',
   href: '/efnafraedi/1-ar/games/utfellingarhvorf.html',
   after: '.',

@@ -54,7 +54,7 @@ describe('Hvarfhraði Nærmynd prediction', () => {
       PREDICTION.options.map((o) => o.label)
     );
     expect(pictures(container)).toEqual([
-      'Í byrjun: 32 af 32 ögnum, 1,000 M. Eftir 6,0 klst.: 16 af 32 ögnum, 0,500 M. Eftir 12,0 klst.: það sem spurt er um.',
+      'Í byrjun: 32 af 32 eindum, 1,000 M. Eftir 6,0 klst.: 16 af 32 eindum, 0,500 M. Eftir 12,0 klst.: það sem spurt er um.',
     ]);
     expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
     expect(text(container)).not.toContain('0,250 M');
@@ -92,7 +92,7 @@ describe('Hvarfhraði Nærmynd prediction', () => {
     const { container } = render(<NaermyndScreen onBack={() => {}} />);
     predict(container);
     expect(pictures(container)).toEqual([
-      'Í byrjun: 32 af 32 ögnum, 1,000 M. Eftir 6,0 klst.: 16 af 32 ögnum, 0,500 M. Eftir 12,0 klst.: 8 af 32 ögnum, 0,250 M.',
+      'Í byrjun: 32 af 32 eindum, 1,000 M. Eftir 6,0 klst.: 16 af 32 eindum, 0,500 M. Eftir 12,0 klst.: 8 af 32 eindum, 0,250 M.',
     ]);
     expect(container.querySelector('[data-unknown]')).toBeNull();
     expect(PREDICTION.times).toEqual([0, T_HALF, 2 * T_HALF]);
@@ -127,8 +127,8 @@ describe('Hvarfhraði Nærmynd screen', () => {
   it('starts both flasks full', () => {
     scenes();
     expect(labels()).toEqual([
-      'Fyrsta stig: H₂O₂: 32 af 32 ögnum eftir.',
-      'Núllta stig: efnið A: 32 af 32 ögnum eftir.',
+      'Fyrsta stig: H₂O₂: 32 af 32 eindum eftir.',
+      'Núllta stig: efnið A: 32 af 32 eindum eftir.',
     ]);
   });
 
@@ -136,13 +136,13 @@ describe('Hvarfhraði Nærmynd screen', () => {
     scenes();
     fireEvent.click(screen.getByRole('button', { name: '2. Einn helmingunartími' }));
     expect(labels()).toEqual([
-      'Fyrsta stig: H₂O₂: 16 af 32 ögnum eftir.',
-      'Núllta stig: efnið A: 16 af 32 ögnum eftir.',
+      'Fyrsta stig: H₂O₂: 16 af 32 eindum eftir.',
+      'Núllta stig: efnið A: 16 af 32 eindum eftir.',
     ]);
     fireEvent.click(screen.getByRole('button', { name: '3. Tveir helmingunartímar' }));
     expect(labels()).toEqual([
-      'Fyrsta stig: H₂O₂: 8 af 32 ögnum eftir.',
-      'Núllta stig: efnið A: 0 af 32 ögnum eftir.',
+      'Fyrsta stig: H₂O₂: 8 af 32 eindum eftir.',
+      'Núllta stig: efnið A: 0 af 32 eindum eftir.',
     ]);
     expect(screen.getByText('Ekkert eftir')).toBeTruthy();
   });
@@ -151,7 +151,7 @@ describe('Hvarfhraði Nærmynd screen', () => {
     scenes();
     fireEvent.click(screen.getByRole('button', { name: '5. Kannaðu sjálf/ur' }));
     fireEvent.change(screen.getByRole('slider'), { target: { value: '18' } });
-    expect(labels()[0]).toBe('Fyrsta stig: H₂O₂: 4 af 32 ögnum eftir.');
+    expect(labels()[0]).toBe('Fyrsta stig: H₂O₂: 4 af 32 eindum eftir.');
   });
 
   // The pattern every Nærmynd shares (docs/game-ux-standard.md): the bar says `Nærmynd` with

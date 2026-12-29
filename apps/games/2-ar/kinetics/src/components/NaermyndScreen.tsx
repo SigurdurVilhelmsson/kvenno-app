@@ -157,7 +157,7 @@ function NaermyndScenes({
             count={f.state.count}
             substance={f.substance}
             name={f.name}
-            label={`${f.name}: ${f.state.count} af ${PARTICLES} ögnum eftir.`}
+            label={`${f.name}: ${f.state.count} af ${PARTICLES} eindum eftir.`}
           />
           <figcaption aria-live="polite" className="mt-1 text-sm text-warm-800">
             <div>

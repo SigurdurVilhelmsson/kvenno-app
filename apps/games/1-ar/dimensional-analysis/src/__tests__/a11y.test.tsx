@@ -168,7 +168,7 @@ describe('Dimensional Analysis game menu - accessibility', () => {
 
     const levelButtons = buttons.filter(
       (btn) =>
-        btn.textContent?.includes('1. Umreikningsstuðlar') ||
+        btn.textContent?.includes('1. Umreiknistuðlar') ||
         btn.textContent?.includes('2. Stuðlar í keðju') ||
         btn.textContent?.includes('3. Lengri dæmi og villuleit')
     );

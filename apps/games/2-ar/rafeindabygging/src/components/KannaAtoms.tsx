@@ -412,13 +412,13 @@ function Neighbours({
   );
 }
 
-/** Vetni, helíum and then litíum, whose third electron begins a shell. */
+/** Vetni, helíum and then liþíum, whose third electron begins a shell. */
 export const LithiumPicture = ({ revealed }: PictureProps) => (
   <Neighbours
     of={[
       { symbol: 'H', name: 'Vetni' },
       { symbol: 'He', name: 'Helíum' },
-      { symbol: 'Li', name: 'Litíum' },
+      { symbol: 'Li', name: 'Liþíum' },
     ]}
     before={{ asked: 'haze', known: 'shells' }}
     after="shells"
@@ -426,11 +426,11 @@ export const LithiumPicture = ({ revealed }: PictureProps) => (
   />
 );
 
-/** Litíum, beryllíum and then bór, whose fifth electron begins 2p: the subshells are its answer. */
+/** Liþíum, beryllíum and then bór, whose fifth electron begins 2p: the subshells are its answer. */
 export const BoronPicture = ({ revealed }: PictureProps) => (
   <Neighbours
     of={[
-      { symbol: 'Li', name: 'Litíum' },
+      { symbol: 'Li', name: 'Liþíum' },
       { symbol: 'Be', name: 'Beryllíum' },
       { symbol: 'B', name: 'Bór' },
     ]}

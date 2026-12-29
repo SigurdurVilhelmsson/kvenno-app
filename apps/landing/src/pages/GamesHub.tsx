@@ -60,7 +60,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         games: [
           {
             title: 'Einingagreining',
-            description: 'Breyttu úr einni einingu í aðra með umreikningsstuðlum',
+            description: 'Breyttu úr einni einingu í aðra með umreiknistuðlum',
             slug: 'dimensional-analysis',
             lab: true,
           },

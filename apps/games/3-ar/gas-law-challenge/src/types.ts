@@ -36,7 +36,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Tengir þrýsting, rúmmál, mólfjölda og hitastig',
     constants: 'R = 0,08206 L·atm/(mól·K)',
     principleIs:
-      'Gasagnir hreyfast stöðugt og rekast á veggi ílátsins. Þrýstingurinn (P) ræðst af því hve oft og hve fast þær rekast á hvern fermetra veggjarins. PV = nRT tengir hann við plássið sem agnirnar hafa (V), fjölda agna (n) og hitastigið (T), sem er mælikvarði á meðalhreyfiorku agnanna. R er fastinn sem gerir einingarnar samstæðar.',
+      'Gaseindir hreyfast stöðugt og rekast á veggi ílátsins. Þrýstingurinn (P) ræðst af því hve oft og hve fast þær rekast á hvern fermetra veggjarins. PV = nRT tengir hann við plássið sem eindirnar hafa (V), fjölda einda (n) og hitastigið (T), sem er mælikvarði á meðalhreyfiorku eindanna. R er fastinn sem gerir einingarnar samstæðar.',
   },
   boyles: {
     id: 'boyles',
@@ -45,7 +45,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Þrýstingur og rúmmál eru í öfugu hlutfalli',
     constants: 'T og n eru föst',
     principleIs:
-      'Ef þú minnkar rúmmálið án þess að breyta hitastigi eða fjölda agna, þá þéttast agnirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu. Þá hækkar þrýstingurinn. P og V eru því í öfugu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
+      'Ef þú minnkar rúmmálið án þess að breyta hitastigi eða fjölda einda, þá þéttast eindirnar og hver fermetri veggjarins verður fyrir fleiri árekstrum á sekúndu. Þá hækkar þrýstingurinn. P og V eru því í öfugu hlutfalli: þegar annað tvöfaldast, helmingast hitt.',
   },
   charles: {
     id: 'charles',
@@ -54,7 +54,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Rúmmál og hitastig eru í beinu hlutfalli',
     constants: 'P og n eru föst',
     principleIs:
-      'Hærra hitastig þýðir meiri meðalhreyfiorku: agnirnar hreyfast hraðar og rekast oftar og fastar á veggina. Til að þrýstingurinn haldist óbreyttur þarf rúmmálið að aukast, svo árekstrarnir dreifist á stærri veggi. V og T eru því í beinu hlutfalli, í kelvinum.',
+      'Hærra hitastig þýðir meiri meðalhreyfiorku: eindirnar hreyfast hraðar og rekast oftar og fastar á veggina. Til að þrýstingurinn haldist óbreyttur þarf rúmmálið að aukast, svo árekstrarnir dreifist á stærri veggi. V og T eru því í beinu hlutfalli, í kelvinum.',
   },
   'gay-lussac': {
     id: 'gay-lussac',
@@ -63,7 +63,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Þrýstingur og hitastig eru í beinu hlutfalli',
     constants: 'V og n eru föst',
     principleIs:
-      'Í lokuðu íláti (V fast) hreyfast agnirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina og þrýstingurinn hækkar. P og T eru í beinu hlutfalli, í kelvinum. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
+      'Í lokuðu íláti (V fast) hreyfast eindirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina og þrýstingurinn hækkar. P og T eru í beinu hlutfalli, í kelvinum. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
   },
   combined: {
     id: 'combined',
@@ -72,7 +72,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Sameinar lögmál Boyles, Charles og Gay-Lussacs',
     constants: 'n er fast',
     principleIs:
-      'Þegar fjöldi agna er fastur er PV/T = nR alltaf sama talan, hvernig sem P, V og T breytast. Þess vegna er PV/T jafnt fyrir og eftir breytinguna. Lögmál Boyles, Charles og Gay-Lussacs eru sértilvik þar sem ein stærð í viðbót er föst.',
+      'Þegar fjöldi einda er fastur er PV/T = nR alltaf sama talan, hvernig sem P, V og T breytast. Þess vegna er PV/T jafnt fyrir og eftir breytinguna. Lögmál Boyles, Charles og Gay-Lussacs eru sértilvik þar sem ein stærð í viðbót er föst.',
   },
   avogadro: {
     id: 'avogadro',
@@ -81,7 +81,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Rúmmál og mólfjöldi eru í beinu hlutfalli',
     constants: 'P og T eru föst',
     principleIs:
-      'Við sama þrýsting og hitastig þurfa fleiri agnir meira pláss, svo hver fermetri veggjarins verði áfram fyrir jafnmörgum árekstrum. Þess vegna hefur 1 mól af hvaða gasi sem er sama rúmmál við sömu aðstæður, til dæmis 22,4 L við 0 °C og 1 atm.',
+      'Við sama þrýsting og hitastig þurfa fleiri eindir meira pláss, svo hver fermetri veggjarins verði áfram fyrir jafnmörgum árekstrum. Þess vegna hefur 1 mól af hvaða gasi sem er sama rúmmál við sömu aðstæður, til dæmis 22,4 L við 0 °C og 1 atm.',
   },
 };
 

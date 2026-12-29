@@ -53,8 +53,8 @@ const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8
 /**
  * The demo whose captions state a question's answer, by the question's id: the energy panel's
  * `Hærra hitastig → fleiri sameindir með nóga orku` answers question 3, the catalyst demo's
- * `Hvati lækkar virkjunarorku (Ea)…` question 4 and the collision demo's `Agnir þurfa næga
- * orku … og rétta stefnu` question 6. Those captions wait for the item's last verdict (Siggi,
+ * `Hvati lækkar virkjunarorku (Ea)…` question 4 and the collision demo's `Eindir þurfa næga
+ * orku … og rétta afstöðu` question 6. Those captions wait for the item's last verdict (Siggi,
  * 2026-12-24): a demo is neither a hint nor a verdict, and it is on screen throughout. The
  * pictures, their sliders and their numbers stay, except the catalyst demo's: its diagram draws
  * the lower Ea that question 4 asks about, so on that question the whole demo opens with the

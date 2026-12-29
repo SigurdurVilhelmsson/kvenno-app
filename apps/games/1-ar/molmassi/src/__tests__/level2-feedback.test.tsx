@@ -101,7 +101,7 @@ describe('Part 2 feedback', () => {
     const question = container.querySelector('#molmassi-l2-question');
     // In one column the card stands above the question, which is against the field.
     const card = question?.previousElementSibling;
-    expect(card?.querySelector('h2')?.textContent).toBe('Umreikningsstuðlar');
+    expect(card?.querySelector('h2')?.textContent).toBe('Umreiknistuðlar');
     // In words: `(1 mól / M g)` read as magnesium.
     expect(card?.textContent).toContain('mólmassi í g / 1 mól');
     expect(card?.textContent).toContain('6,022 × 10²³ eindir / 1 mól');

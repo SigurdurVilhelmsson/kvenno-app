@@ -11050,8 +11050,8 @@ subject. Each term has its line in `ordabok.md` and its row in `governed-terms.t
 
 **Sweep 2, solutions, acids and electrochemistry words (all three years):**
 
-- `leyst efni` for a solute (20 places in seven games) and `leystar agnir` for its particles. The
-  plain participle stays: `uppleyst í vatni`, `óuppleyst`.
+- `leyst efni` for a solute (20 places in seven games) and `leystar eindir` for its particles
+  (`agnir` until sweep 3). The plain participle stays: `uppleyst í vatni`, `óuppleyst`.
 - `mólhlutfall` (ten places in Gaslögmál and Millisameindakraftar), `himnuflæði` and
   `flæðiþrýstingur` (Millisameindakraftar), `Born-Haber-hringur` (Lögmál Hess), `tvígild sýra`
   (Nafnakerfið), `litskiptabil` and `fenólþalín` (pH Títrun), `raftroð` for every `rafskaut`
@@ -11071,17 +11071,52 @@ subject. Each term has its line in `ordabok.md` and its row in `governed-terms.t
       `hlutfall stuðlanna í jöfnunni`, so that `mólhlutfall` means a mole fraction and nothing
       else.
 - [ ] **The worksheet's own spelling stays in its parenthesis** in Ediksýrutilraunin:
-      `fenólþalín (á verkseðlinum: fenólþalein)`. The word for the worksheet follows in sweep 3.
+      `fenólþalín (á vinnuseðlinum: fenólþalein)`, with sweep 3's word for the worksheet.
 - [ ] **The two heat benches of Lögmál Hess head the column `Massi bikarglass (g)`** and write
       `m(bikarglas)` in the sums, where the class worksheet says `bikar`. The lab-report criteria
       keep the worksheet's `massi bikars`.
 - [ ] **`náttúrlegi logrinn`**, not `náttúrulegi`, in Varmafræði and Sýrufastinn, as the textbook
       writes it seven times to one.
 - [ ] **`Svo þunn sýra rýfur ekki peptíðtengi`** in Prótein, for `Svo dauf sýra`.
-- [ ] **The solute's particles are `leystar agnir` until sweep 3**, which takes `eind` for `ögn`.
 - [ ] **Left as they are:** the book writes `safneiginleikar` nine times to five where the section
       is named `Samþynningareiginleikar`; not ruled, so not changed. `seldar eftir vigt` in
       Mólhugtakið's Kanna is the idiom, not the instrument.
+
+**Sweep 3, the remaining words (all three years):**
+
+- `umreiknistuðull` for `umreikningsstuðull` (41 places, most in Einingagreining and
+  Einingakeðjan); the guard's row for decision 12 is turned round.
+- `eind` for `ögn` wherever it is a particle or a drawn dot (153 places in twelve games).
+- `vinnuseðill` for `verkseðill` (43 places, all the benches), `liþíum` (28), `teknetíum` (4),
+  `gallíum` (4), `grindarmynd` (15), `númerun` (16), `brunagreining` (4), `jákvætt` and
+  `neikvætt hlaðinn` with `jákvæð` and `neikvæð hleðsla` (64), the family words `alkani`,
+  `alkeni` and `alkýni` (24, in Lífræn nafnagift and Lífræn efnahvörf), and `afstaða` for the
+  orientation of a collision in Hvarfhraði (9).
+- Already in from the area PRs: `leitni` in Millisameindakraftar (question 50) and `megn sýra`
+  in Gaslögmál.
+- The term guard has a row for each but `leitni` and `afstaða`, whose old word `stefna` is right
+  for the direction of a reaction. A row can now leave a folder out (`allowedIn`); `particle`
+  is the only one that does, and a test holds the list.
+
+**Claude's readings in it, for Siggi to overrule:**
+
+- [ ] **A lipoprotein is still an `ögn` in Fituefni** (eleven places), by his answer D7, and
+      VSEPR-rúmfræði's three `ögn` meaning a little are left alone.
+- [ ] **`Gaseindir` and `efniseindir`** for `gasagnir` and `efnisagnir`. The book writes
+      `efniseind` 23 times and `gasagnir` three times, with no `gaseindir`.
+- [ ] **Ids spelled `agnir` stay** (`id: 'agnir'` in Magnesíumtilraunin, `lausnir-agnir` in
+      Millisameindakraftar), so no saved answer is lost. The guard passes a lone quoted
+      `'agnir'` for that reason.
+- [ ] **`jákvæð hleðsla` and `neikvæð hleðsla`** for `plúshleðsla` and `mínushleðsla` (23
+      places), read as part of the ruling on `jákvætt` and `neikvætt hlaðinn`.
+- [ ] **The dative is `gallíumi` and `teknetíumi`**, as `liþíumi`, `natríumi`.
+- [ ] **Nd stays `neódýmíum`**, the official list's name; question 72's row suggested `neódým`.
+- [ ] **`Halógenalkani`** on Lífræn efnahvörf's table of additions, with the family word.
+- [ ] **`vinnuseðill` also where the worksheet's own word is quoted**:
+      `(á vinnuseðlinum: spennuröð málma)`. The lab-report criteria in `content/lab-reports/`
+      already said `vinnuseðill`.
+- [ ] **Other uses of `stefna` are left**: the direction of a reaction, `stefnir í`, and
+      Einingagreining's `stefnu umreiknistuðla`.
 
 ## D. Work that needs no ruling
 

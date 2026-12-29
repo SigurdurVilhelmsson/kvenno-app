@@ -50,7 +50,7 @@ import { MolarMasses } from './MolarMasses';
  * a different compound. The student enters `n` rather than the formula, so the
  * grader is comparing a number and can say what their own `n` would build.
  *
- * The last three are brunaefnagreining (combustion analysis, book
+ * The last three are brunagreining (combustion analysis, book
  * `ch04/m68716`, Siggi's Phase 4 ruling of 2026-11-15). The masses of CO₂ and
  * H₂O give the masses of C and H; from there it is the table part 2 drilled. The
  * student writes the formula as counts of C and H.

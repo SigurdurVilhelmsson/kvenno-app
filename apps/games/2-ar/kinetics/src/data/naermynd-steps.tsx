@@ -94,7 +94,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           Í núllta stigs glasinu er allt búið eftir {h(ZERO_EMPTY_AT)}: hraðinn er óháður styrknum,
-          svo sami fjöldi agna hvarfast á hverri klukkustund þar til ekkert er eftir.
+          svo sami fjöldi einda hvarfast á hverri klukkustund þar til ekkert er eftir.
         </p>
       </>
     ),

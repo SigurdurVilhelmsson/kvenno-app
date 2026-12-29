@@ -24,7 +24,7 @@ interface Level1Props {
   onIncorrectAnswer?: () => void;
 }
 
-const TITLE = '1. Umreikningsstuðlar';
+const TITLE = '1. Umreiknistuðlar';
 
 /** The four tiers of a challenge's hint, in the order they open. */
 const TIERS = ['topic', 'strategy', 'method', 'solution'] as const;
@@ -36,7 +36,7 @@ const ORANGE =
   'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
 
 /**
- * Part 1 — Umreikningsstuðlar: visual learning with no calculations. The student works
+ * Part 1 — Umreiknistuðlar: visual learning with no calculations. The student works
  * each challenge's own controls until it is solved; nothing is committed with
  * `Athuga` and nothing can be answered wrong, so the level ends `Lokið`, with
  * no count (decisions item 23, ruled 2026-10-02).
@@ -147,7 +147,7 @@ export function Level1Conceptual({
               <div>
                 <p className="font-semibold text-warm-800">{challenges.length} áskoranir</p>
                 <p className="text-sm text-warm-700">
-                  Hver áskorun sýnir eitt atriði um einingar og umreikningsstuðla.
+                  Hver áskorun sýnir eitt atriði um einingar og umreiknistuðla.
                 </p>
               </div>
             </div>
@@ -195,7 +195,7 @@ export function Level1Conceptual({
             Mismunandi tölur með mismunandi einingum geta táknað <strong>sama magn</strong>.
           </li>
           <li>
-            Umreikningsstuðlar <strong>jafngilda 1</strong>: þeir breyta ekki magninu.
+            Umreiknistuðlar <strong>jafngilda 1</strong>: þeir breyta ekki magninu.
           </li>
           <li>
             Eins einingar <strong>styttast út</strong> (teljari og nefnari).
@@ -205,7 +205,7 @@ export function Level1Conceptual({
           </li>
         </ul>
         <p className="mt-3">
-          <strong>Næsta skref: Stuðlar í keðju.</strong> Þar raðar þú umreikningsstuðlum í keðjur.
+          <strong>Næsta skref: Stuðlar í keðju.</strong> Þar raðar þú umreiknistuðlum í keðjur.
         </p>
       </ResultScreen>
     );

@@ -244,7 +244,7 @@ export function sumText(item: SignItem): string {
 export const TEACH = {
   gasHeading: 'Gasið vegur þyngst',
   gas: [
-    'Gas dreifist um allt rýmið sem það hefur, svo agnir þess geta raðast á margfalt fleiri vegu en agnir vökva eða fasts efnis: örástöndin eru fleiri. Eitt mól af gasi hefur því mikla óreiðu og munurinn á einu gasi og öðru er lítill í samanburði.',
+    'Gas dreifist um allt rýmið sem það hefur, svo eindir þess geta raðast á margfalt fleiri vegu en eindir vökva eða fasts efnis: örástöndin eru fleiri. Eitt mól af gasi hefur því mikla óreiðu og munurinn á einu gasi og öðru er lítill í samanburði.',
   ],
   chart: 'Staðalóreiða S° við {25 °C}, í {J/(mól·K)}',
   ruleHeading: 'Þrjár spurningar, í þessari röð',

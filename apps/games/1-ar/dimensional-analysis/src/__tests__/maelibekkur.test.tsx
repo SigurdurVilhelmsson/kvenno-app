@@ -532,7 +532,7 @@ describe('on the menu', () => {
     // phone paths click the first match.
     const labels = [
       'Tveir kvarðar',
-      '1. Umreikningsstuðlar',
+      '1. Umreiknistuðlar',
       'Stærri eða minni tala?',
       '2. Stuðlar í keðju',
       'Hittni og nákvæmni',

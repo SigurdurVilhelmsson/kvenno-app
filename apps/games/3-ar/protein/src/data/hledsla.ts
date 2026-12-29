@@ -61,7 +61,7 @@ export const TEACH = {
   pK: 'Hver hópur hefur sitt pKₐ. Ef pH er lægra en pKₐ heldur hópurinn H⁺. Ef pH er hærra hefur hann misst það.',
   pI: 'Það pH þar sem heildarhleðslan er 0 er kallað pI. Ef pH er lægra en pI er heildarhleðslan plús og ef það er hærra er hún mínus.',
   strip:
-    'Ef rafspenna er sett á lausn fara hlaðnar sameindir af stað. Þær sem bera plúshleðslu fara að − pólnum og þær sem bera mínushleðslu að + pólnum. Þetta er rafdráttur og hann er notaður til að skilja sundur amínósýrur og prótein.',
+    'Ef rafspenna er sett á lausn fara hlaðnar sameindir af stað. Þær sem bera jákvæða hleðslu fara að − pólnum og þær sem bera neikvæða hleðslu að + pólnum. Þetta er rafdráttur og hann er notaður til að skilja sundur amínósýrur og prótein.',
 };
 
 /** Which of three drawn forms an amino acid is in at some pH. */
@@ -267,12 +267,12 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
         {
           id: 'engin',
           text: 'Sameindirnar hætta að hrinda hver annarri frá sér',
-          why: 'Í ferskri mjólk ber kasein mínushleðslu og sameindirnar hrinda hver annarri frá sér. Við pI er heildarhleðslan 0 og þá festast þær saman. Prótein leysast verst í vatni við sitt pI. Þetta er notað við gerð skyrs og osta.',
+          why: 'Í ferskri mjólk ber kasein neikvæða hleðslu og sameindirnar hrinda hver annarri frá sér. Við pI er heildarhleðslan 0 og þá festast þær saman. Prótein leysast verst í vatni við sitt pI. Þetta er notað við gerð skyrs og osta.',
           correct: true,
         },
         {
           id: 'plus',
-          text: 'Sameindirnar fá plúshleðslu og dragast hver að annarri',
+          text: 'Sameindirnar fá jákvæða hleðslu og dragast hver að annarri',
           why: 'Sameindir með sams konar hleðslu hrinda hver annarri frá sér. Hver er heildarhleðslan við pI?',
         },
         {

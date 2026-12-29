@@ -157,7 +157,7 @@ export const atomicMassRows = (salt: SaltId): { symbol: string; text: string }[]
 export const OPENING = {
   pick: 'Veldu saltið sem hópurinn þinn fékk.',
   note: `Hver hópur býr til ${VOLUME_ML} mL af ${CONCENTRATION_TEXT} M lausn af öðru saltinu. Í 2. hluta eru báðar lausnirnar notaðar.`,
-  sheet: 'Af verkseðlinum',
+  sheet: 'Af vinnuseðlinum',
 };
 
 // ---------------------------------------------------------------- the glasses

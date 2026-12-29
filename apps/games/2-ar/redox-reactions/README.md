@@ -343,7 +343,7 @@ prediction has been shown.
   (`@shared/data/electrode-potentials`) in `engine/malmabekkur.ts`: a metal gives electrons to an
   ion whose E° is higher. The table has no Hg or Pt row, and the engine throws for a pair it
   cannot settle. The molar masses come from `ATOMIC_MASSES`, and the grams from them.
-- **The row is the worksheet's**, printed as `Virkniröð málma (á verkseðlinum: spennuröð málma)`:
+- **The row is the worksheet's**, printed as `Virkniröð málma (á vinnuseðlinum: spennuröð málma)`:
   the glossary's word first, the worksheet's beside it once. The arrow `Afoxunarhæfni eykst`
   points towards Li.
 - **Grading.** A molar mass is right within 0,25 % and the grams within 0,5 %, each tested from

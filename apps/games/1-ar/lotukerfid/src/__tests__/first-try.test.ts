@@ -149,7 +149,7 @@ describe('1. Atómbygging', () => {
         if (q.requiresTableClick) continue;
         const text = level3FirstTry(q, 6.5);
         if (q.type === 'average-mass') expect(text).not.toContain('heilum tölum');
-        else expect(text).toBe('Agnir eru taldar í heilum tölum.');
+        else expect(text).toBe('Eindir eru taldar í heilum tölum.');
       }
     }
   });

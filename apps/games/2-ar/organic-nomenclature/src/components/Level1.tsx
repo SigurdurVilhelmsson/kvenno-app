@@ -45,19 +45,19 @@ const suffixes: SuffixRule[] = [
     bondType: 'Eintengi',
     suffix: '-an',
     bondSymbol: 'C–C',
-    description: 'Öll tengin í keðjunni eru eintengi. Efnið er alkan.',
+    description: 'Öll tengin í keðjunni eru eintengi. Efnið er alkani.',
   },
   {
     bondType: 'Tvítengi',
     suffix: '-en',
     bondSymbol: 'C=C',
-    description: 'Eitt tengið í keðjunni er tvítengi. Efnið er alken.',
+    description: 'Eitt tengið í keðjunni er tvítengi. Efnið er alkeni.',
   },
   {
     bondType: 'Þrítengi',
     suffix: '-ýn',
     bondSymbol: 'C≡C',
-    description: 'Eitt tengið í keðjunni er þrítengi. Efnið er alkýn.',
+    description: 'Eitt tengið í keðjunni er þrítengi. Efnið er alkýni.',
   },
 ];
 
@@ -281,8 +281,8 @@ const SuffixPage = (
       ))}
     </div>
     <p className="text-warm-700">
-      Alkan er <strong>mettað</strong> efni: kolefnin bera eins mörg vetnisatóm og þau geta. Alken
-      og alkýn eru <strong>ómettuð</strong>.
+      Alkani er <strong>mettað</strong> efni: kolefnin bera eins mörg vetnisatóm og þau geta. Alkeni
+      og alkýni eru <strong>ómettuð</strong>.
     </p>
     <p className="text-warm-700">
       Forskeyti og viðskeyti mynda saman nafnið. Tvö kolefni með tvítengi á milli:{' '}

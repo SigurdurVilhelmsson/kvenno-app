@@ -253,7 +253,7 @@ function App() {
                   tone="naermynd"
                   title="Nærmynd"
                   subtitle="Ediksýra títruð með NaOH, skref fyrir skref"
-                  description="Sjáðu agnirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman: jafnvægi veikrar sýru, hálfjafngildispunkt og jafngildispunkt."
+                  description="Sjáðu eindirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman: jafnvægi veikrar sýru, hálfjafngildispunkt og jafngildispunkt."
                   onClick={() => setActiveLevel('naermynd')}
                 />
                 <MenuCard
