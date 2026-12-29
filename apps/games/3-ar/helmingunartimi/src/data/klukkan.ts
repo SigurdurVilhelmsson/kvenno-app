@@ -19,9 +19,9 @@ export const uraniumAt = (time: number): number => Math.round(ATOMS * shareLeft(
 
 /** Lead atoms for each uranium atom, as measured in three crystals. */
 export const CRYSTALS = [
-  { id: 'A', ratio: 1, words: 'eitt blýatóm' },
-  { id: 'B', ratio: 3, words: 'þrjú blýatóm' },
-  { id: 'C', ratio: 7, words: 'sjö blýatóm' },
+  { id: 'A', ratio: 1 },
+  { id: 'B', ratio: 3 },
+  { id: 'C', ratio: 7 },
 ] as const;
 export type CrystalId = (typeof CRYSTALS)[number]['id'];
 
