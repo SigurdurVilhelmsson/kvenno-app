@@ -48,7 +48,7 @@ export const SEARCH = {
       reply: 'Strik er á hverjum hring í báðum keðjunum. Skoðaðu hvert þau vísa.',
     },
   ] satisfies Rule[],
-  found: `Hvert α-tengi beygir keðjuna sömu leið, og hún fer einn hring á um ${RINGS_IN_A_TURN} glúkósum. Við β-tengi snýr næsti hringur öfugt og beygjurnar jafnast út. Beinar keðjur liggja þétt saman og {vetnistengi} halda þeim hlið við hlið.`,
+  found: `Hvert α-tengi beygir keðjuna í sömu átt og hún fer einn snúning á um ${RINGS_IN_A_TURN} glúkósum. Við β-tengi snýr næsti hringur öfugt og beygjurnar jafnast út. Beinar keðjur liggja þétt saman og {vetnistengi} halda þeim hlið við hlið.`,
 };
 
 /** What a long α or β chain does, said under the picture. */
@@ -57,7 +57,7 @@ export function shapeInWords(bond: 'α' | 'β', length: number): string {
   if (bond === 'β') return 'Keðjan er bein. Strikin vísa upp og niður á víxl.';
   const turns = length / RINGS_IN_A_TURN;
   if (turns < 1) return 'Keðjan er byrjuð að sveigja.';
-  return turns === 1 ? 'Keðjan hefur farið einn hring.' : `Keðjan hefur farið ${turns} hringi.`;
+  return turns === 1 ? 'Keðjan hefur farið einn snúning.' : `Keðjan hefur farið ${turns} snúninga.`;
 }
 
 export type Shape = 'gormur' | 'greinar' | 'thettar' | 'beinar';
@@ -169,18 +169,18 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         {
           id: 'a16',
           text: 'α-1,6',
-          why: 'Í keðjunni eru kolefni 1 og 4 þegar í notkun. Á kolefni 6 er laus OH-hópur, og þar getur ný keðja byrjað.',
+          why: 'Í keðjunni eru kolefni 1 og 4 þegar í notkun. Á kolefni 6 er laus OH-hópur og þar getur ný keðja byrjað.',
           correct: true,
         },
         {
           id: 'a14',
           text: 'α-1,4',
-          why: 'Kolefni 4 í hringnum sem greinin er á tengist þegar næsta hring í keðjunni.',
+          why: 'Kolefni 4 í hringnum sem greinin er á er þegar tengt næsta hring í keðjunni.',
         },
         {
           id: 'b14',
           text: 'β-1,4',
-          why: 'Kolefni 4 í hringnum sem greinin er á tengist þegar næsta hring í keðjunni.',
+          why: 'Kolefni 4 í hringnum sem greinin er á er þegar tengt næsta hring í keðjunni.',
         },
       ],
       hint: 'Hringurinn sem greinin er á tengist líka báðum nágrönnum sínum í keðjunni. Hvaða kolefni eru þá upptekin?',
@@ -196,7 +196,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         text: String(count),
         why:
           count === waterLost(CHAIN_LENGTH)
-            ? 'Tengin eru einu færri en hringirnir, og ein vatnssameind losnar við hvert tengi.'
+            ? 'Tengin eru einu færri en hringirnir og ein vatnssameind losnar við hvert tengi.'
             : 'Teldu tengin í stuttri keðju, til dæmis úr þremur hringjum, og heimfærðu það á þá löngu.',
         ...(count === waterLost(CHAIN_LENGTH) ? { correct: true } : {}),
       })),
@@ -239,7 +239,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
       options: [
         {
           id: 'endi',
-          text: 'Aðeins einn hringur af mörg hundruð getur opnast',
+          text: 'Aðeins einn hringur af mörgum hundruðum getur opnast',
           why: 'Í öllum hinum er kolefni 1 bundið í tengi. Aldehýðið sem afoxar kemur aðeins fram þegar hringur opnast.',
           correct: true,
         },
@@ -273,7 +273,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         {
           id: 'gormur',
           text: 'Undnar í gorm',
-          why: 'Gormur verður til þegar öll tengin beygja keðjuna sömu leið.',
+          why: 'Gormur verður til þegar öll tengin beygja keðjuna í sömu átt.',
         },
         {
           id: 'greindar',
@@ -301,7 +301,7 @@ export const POLYMER_ITEMS: readonly PolymerItem[] = [
         { id: 'amylosi', text: 'Amýlósi', why: 'Í amýlósa eru engin α-1,6 tengi.' },
         { id: 'sellulosi', text: 'Sellulósi', why: 'Í sellulósa eru engin α-tengi.' },
       ],
-      hint: 'α-1,6 tengi eru þar sem keðjan greinist. Tvær fjölsykranna eru greindar, og önnur mun meira en hin.',
+      hint: 'α-1,6 tengi eru þar sem keðjan greinist. Tvær fjölsykranna eru greindar og önnur mun meira en hin.',
     },
   },
 ];

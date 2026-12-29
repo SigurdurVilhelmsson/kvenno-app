@@ -92,7 +92,7 @@ function Models({ item, out }: { item: TetraPairItem; out: boolean }) {
 }
 
 function Drawings({ item }: { item: Exclude<PairItem, TetraPairItem> }) {
-  const captions = item.captions ?? ['fyrri', 'seinni'];
+  const captions = item.captions ?? ['Fyrri', 'Seinni'];
   return (
     <div className="mx-auto mt-2 grid max-w-md grid-cols-2" data-drawings>
       {item.drawings.map((drawing, index) => (

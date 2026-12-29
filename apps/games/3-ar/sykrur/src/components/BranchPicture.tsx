@@ -18,7 +18,7 @@ export function BranchPicture() {
   return (
     <svg
       role="img"
-      aria-label="Fjórir hringir í keðju. Á þeim þriðja frá hægri byrjar grein, og tengið þar er appelsínugult."
+      aria-label="Fjórir hringir í keðju. Á þeim þriðja frá hægri byrjar grein og tengið þar er appelsínugult."
       viewBox="0 0 284 140"
       style={{ width: '100%', maxWidth: 320 }}
       className="mx-auto block"

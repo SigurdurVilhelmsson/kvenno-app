@@ -94,8 +94,8 @@ function Teaching({ onStart }: { onStart: () => void }) {
             </Figure>
           </div>
           <p className="mt-2">
-            Nýi OH-hópurinn er á gulum grunni. OH á kolefni 5 lokaði hringnum og súrefnið úr honum
-            er í hringnum.
+            Nýi OH-hópurinn er á gulum grunni. OH-hópurinn á kolefni 5 lokaði hringnum og súrefnið
+            úr þeim hópi er í hringnum.
           </p>
         </InfoBox>
       }

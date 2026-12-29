@@ -81,6 +81,12 @@ export const CLASSES: Record<ClassId, ClassWords> = {
     name: 'Skautuð, óhlaðin',
     words: 'Með OH, SH eða CONH₂. Flestar þeirra mynda vetnistengi við vatn.',
   },
-  sur: { name: 'Súr (−)', words: 'COOH-hópurinn hefur misst H⁺ við pH 7 og er COO⁻.' },
-  basisk: { name: 'Basísk (+)', words: 'Amínhópurinn hefur tekið við H⁺ við pH 7.' },
+  sur: {
+    name: 'Súr (−)',
+    words: 'COOH-hópurinn í hliðarkeðjunni hefur misst H⁺ við pH 7 og er COO⁻.',
+  },
+  basisk: {
+    name: 'Basísk (+)',
+    words: 'Amínhópurinn í hliðarkeðjunni hefur tekið við H⁺ við pH 7.',
+  },
 };

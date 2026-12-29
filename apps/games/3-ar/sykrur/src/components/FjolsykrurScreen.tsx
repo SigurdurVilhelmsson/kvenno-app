@@ -47,7 +47,7 @@ export function ShapePicture({ shape }: { shape: Shape }) {
   return shape === 'greinar' ? (
     <Branched every={11} label="Keðja með tveimur greinum og löngu bili á milli þeirra." />
   ) : (
-    <Branched every={5} label="Keðja með mörgum greinum, og á þeim eru aftur greinar." />
+    <Branched every={5} label="Keðja með mörgum greinum og á þeim eru aftur greinar." />
   );
 }
 
@@ -222,7 +222,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Sterkja er blanda af amýlósa og amýlópektíni. Greinarnar byrja á kolefni 6, með{' '}
-            <span className="whitespace-nowrap">α-1,6</span> tengi, og þau eru appelsínugul á
+            <span className="whitespace-nowrap">α-1,6</span> tengjum og þau eru appelsínugul á
             myndunum. Keðjurnar eru miklu lengri en hér sést.
           </p>
           {KINDS.slice(0, 2).map(card)}

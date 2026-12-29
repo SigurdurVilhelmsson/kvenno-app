@@ -74,12 +74,12 @@ export const ADD_SEARCH = {
       id: 'endi',
       text: 'Það sem er á enda keðjunnar',
       reply:
-        'Í 2-metýlbút-2-en er hvorugt kolefnið á enda. Samt fer vetnið nær allt á annað þeirra.',
+        'Í 2-metýlbút-2-eni er hvorugt kolefnið á enda. Samt fer vetnið nær allt á annað þeirra.',
     },
     {
       id: 'kolefni',
       text: 'Það sem er tengt við fleiri kolefni',
-      reply: 'CH í própen er tengt við tvö kolefni en CH₂ aðeins við eitt. Vetnið fer samt á CH₂.',
+      reply: 'CH í própeni er tengt við tvö kolefni en CH₂ aðeins við eitt. Vetnið fer samt á CH₂.',
     },
     {
       id: 'vetni',

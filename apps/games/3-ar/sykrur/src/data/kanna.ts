@@ -45,11 +45,11 @@ export const SEARCH = {
       id: 'sjo',
       text: 'Sjö atóma, því að þar er rýmst',
       reply:
-        'Hornin eru lengra frá 109,5° en í minni hring, og lengra er á milli hópanna sem þurfa að hittast.',
+        'Hornin eru lengra frá 109,5° en í minni hring og lengra er á milli hópanna sem þurfa að hittast.',
     },
   ] satisfies Rule[],
   found:
-    'Kolefni með fjögur tengi hefur helst um {109,5°} horn. Fimm atóma hringur er nálægt því, og sex atóma hringur bognar aðeins svo að hornin minnka úr 120°. Í glúkósa er það oftast OH-hópurinn á {kolefni 5} sem lokar hringnum. Þá eru í honum fimm kolefni og eitt súrefni.',
+    'Kolefni með fjögur tengi hefur helst um {109,5°} horn. Fimm atóma hringur er nálægt því og sex atóma hringur bognar svolítið svo að hornin minnka úr 120°. Í glúkósa er það oftast OH-hópurinn á {kolefni 5} sem lokar hringnum. Þá eru í honum fimm kolefni og eitt súrefni.',
 };
 
 export const NEW_GROUP = {

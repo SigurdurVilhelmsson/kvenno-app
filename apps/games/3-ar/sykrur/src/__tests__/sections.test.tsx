@@ -50,7 +50,7 @@ function throughTheSearch(game: Game) {
   const finding = () => game.container.querySelector('[data-finding]')!.textContent;
   expect(finding()).toContain('Tveir hringir segja lítið');
   game.press('12');
-  expect(finding()).toBe('Keðjan hefur farið 2 hringi.');
+  expect(finding()).toBe('Keðjan hefur farið 2 snúninga.');
   // One kind alone shows nothing to compare with.
   expect(asked()).toBe(false);
   game.press('2');
