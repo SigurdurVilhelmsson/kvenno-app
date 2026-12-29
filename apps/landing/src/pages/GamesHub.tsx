@@ -265,6 +265,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Tveir málmar, tvær lausnir og vír: hvaða spennu gefur kerið?',
             slug: 'galvaniker',
           },
+          {
+            title: 'Rafgreining',
+            description: 'Láttu strauminn silfra skeið og reiknaðu hve mikið sest á hana',
+            slug: 'rafgreining',
+          },
         ],
       },
       // The elective of both terms. It begins on the second-year Lífræn nafnagift and

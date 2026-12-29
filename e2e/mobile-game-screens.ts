@@ -3297,8 +3297,8 @@ const orgL2Past = (count: number): ScreenStep[] => [
 ];
 
 /**
- * The parts of the games for EFNA3RL05 (`3-ar/lotubundnir-eiginleikar`, `3-ar/galvaniker`), whose
- * items all run in the shared `ItemPractice`. A wrong first try offers Næsta beside Reyna aftur,
+ * The parts of the games for EFNA3RL05 (`3-ar/lotubundnir-eiginleikar`, `3-ar/galvaniker`,
+ * `3-ar/rafgreining`), whose items all run in the shared `ItemPractice`. A wrong first try offers Næsta beside Reyna aftur,
  * so a path goes past an item with whatever is quickest to enter: the first option, a 1 in every
  * field, the four things in the order they stand, or the middle of each open line on the graph.
  */
@@ -3582,27 +3582,27 @@ const HVORF_TO_THIRD: ScreenStep[] = [
 const HVORF_FIRST_WORDS = { signature: { css: '[data-item] > p:first-of-type' } };
 
 /** Galvaníker: the two searches, and a line of kerritun set down piece by piece. */
-const galvTap = (...names: string[]): ScreenStep[] =>
+const tapButtons = (...names: string[]): ScreenStep[] =>
   names.map((name): ScreenStep => ({ clickRole: ['button', name] }));
 const GALV_TO_ZERO: ScreenStep[] = [
   ...partPredicted('kanna', 1),
-  ...galvTap('Sink', 'Kopar', 'Silfur'),
+  ...tapButtons('Sink', 'Kopar', 'Silfur'),
 ];
 const GALV_TO_DILUTED: ScreenStep[] = [
   ...partPredicted('stodvast', 1),
-  ...galvTap('0,010', 'Silfur'),
+  ...tapButtons('0,010', 'Silfur'),
 ];
-const galvOnward = (steps: ScreenStep[], last: string): ScreenStep[] => [
+const searched = (steps: ScreenStep[], last: string): ScreenStep[] => [
   ...steps,
-  ...galvTap(last),
+  ...tapButtons(last),
   WAIT_GUARD,
-  ...galvTap('Áfram'),
+  ...tapButtons('Áfram'),
   WAIT_GUARD,
 ];
 /** Four substances is the shortest line that can be checked. This one has no lines between them. */
-const GALV_LINE = galvTap('Zn', 'Zn²⁺', 'Cu²⁺', 'Cu');
+const GALV_LINE = tapButtons('Zn', 'Zn²⁺', 'Cu²⁺', 'Cu');
 /** A search is over at the control that shows the last reading the rule needs. */
-const galvSearch = (last: string): LoopCheck => ({
+const searchLoop = (last: string): LoopCheck => ({
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: last },
   answer: [],
@@ -3612,11 +3612,14 @@ const galvSearch = (last: string): LoopCheck => ({
   viewports: ['android', 'iphone', 'se'],
 });
 /** For an item whose picture and options together are taller than a 375 by 548 phone. */
-const GALV_TALL: Partial<LoopCheck> = { viewports: ['android', 'iphone'] };
+const ITEM_TALL: Partial<LoopCheck> = { viewports: ['android', 'iphone'] };
 const galvPower = (mantissa: string, power: string): ScreenStep[] => [
   { fill: ['input[aria-label="Tala"]', mantissa] },
   { fill: ['input[aria-label="Veldisvísir"]', power] },
 ];
+/** Rafgreining: one step short of the turn, and one short of two runs with the same mass. */
+const RAFGR_TO_TURN: ScreenStep[] = [...openPart('kanna'), ...tapButtons('0,5', '1,0')];
+const RAFGR_TO_MASS: ScreenStep[] = [...openPart('massi'), ...tapButtons('4 A', '40 mín')];
 const galvPowerItem = itemLoop(galvPower('9,9', '1'), {
   typed: true,
   together: [[{ css: '[data-item]' }, { css: 'input[aria-label="Veldisvísir"]' }]],
@@ -18605,21 +18608,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Kanna — tvær spennur leggjast saman',
       steps: [...openPart('kanna')],
-      loop: { ...PART_PREDICTION, ...GALV_TALL },
+      loop: { ...PART_PREDICTION, ...ITEM_TALL },
     },
     {
       name: 'Kanna — hvar er núllið',
       steps: [...GALV_TO_ZERO],
-      loop: galvSearch('Vetni'),
+      loop: searchLoop('Vetni'),
     },
     {
       name: 'Kanna — massi raftroðanna',
-      steps: [...galvOnward(GALV_TO_ZERO, 'Vetni')],
+      steps: [...searched(GALV_TO_ZERO, 'Vetni')],
       loop: PART_PREDICTION,
     },
     {
       name: 'Kanna — lok',
-      steps: [...galvOnward(GALV_TO_ZERO, 'Vetni'), ...VARMABEKKUR_PREDICT, SETTLE],
+      steps: [...searched(GALV_TO_ZERO, 'Vetni'), ...VARMABEKKUR_PREDICT, SETTLE],
     },
     {
       name: '1. Kerið — kennsla',
@@ -18628,7 +18631,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '1. Kerið — hvort er anóða',
       steps: [...startPart('kerid')],
-      loop: itemLoop([{ clickRole: ['radio', 'Tin, því það oxast frekar'] }], GALV_TALL),
+      loop: itemLoop([{ clickRole: ['radio', 'Tin, því það oxast frekar'] }], ITEM_TALL),
     },
     {
       name: '1. Kerið — saltbrúin',
@@ -18658,8 +18661,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: '2. Kerritun — vetnisraftroð og svarið',
       steps: [
         ...startPart('kerritun'),
-        ...pastItems(ITEM_CHOICE, GALV_LINE, galvTap('Sn', 'Sn²⁺', 'Ag⁺', 'Ag'), ITEM_CHOICE),
-        ...itemTwice(galvTap('Pt', 'eitt strik', 'H₂', 'H⁺', 'Cu²⁺')),
+        ...pastItems(ITEM_CHOICE, GALV_LINE, tapButtons('Sn', 'Sn²⁺', 'Ag⁺', 'Ag'), ITEM_CHOICE),
+        ...itemTwice(tapButtons('Pt', 'eitt strik', 'H₂', 'H⁺', 'Cu²⁺')),
       ],
     },
     {
@@ -18674,7 +18677,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: '3. Oxarar og afoxarar — málmar valdir',
       steps: [...startPart('oxarar'), ...pastItems(ITEM_ORDER, ITEM_ORDER)],
-      loop: itemLoop([{ css: '[role="checkbox"]' }], GALV_TALL),
+      loop: itemLoop([{ css: '[role="checkbox"]' }], ITEM_TALL),
     },
     {
       name: '3. Oxarar og afoxarar — E° hvarfs',
@@ -18709,21 +18712,21 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hvenær stöðvast kerið? — spennan á leiðinni',
       steps: [...openPart('stodvast')],
-      loop: { ...PART_PREDICTION, ...GALV_TALL },
+      loop: { ...PART_PREDICTION, ...ITEM_TALL },
     },
     {
       name: 'Hvenær stöðvast kerið? — lausnin þynnt',
       steps: [...GALV_TO_DILUTED],
-      loop: galvSearch('0,10'),
+      loop: searchLoop('0,10'),
     },
     {
       name: 'Hvenær stöðvast kerið? — tómt ker',
-      steps: [...galvOnward(GALV_TO_DILUTED, '0,10')],
+      steps: [...searched(GALV_TO_DILUTED, '0,10')],
       loop: PART_PREDICTION,
     },
     {
       name: 'Hvenær stöðvast kerið? — lok',
-      steps: [...galvOnward(GALV_TO_DILUTED, '0,10'), ...VARMABEKKUR_PREDICT, SETTLE],
+      steps: [...searched(GALV_TO_DILUTED, '0,10'), ...VARMABEKKUR_PREDICT, SETTLE],
     },
     {
       name: '5. Nernst-jafnan — kennsla',
@@ -18775,12 +18778,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hvað er að kerinu? — engin saltbrú',
       steps: [...openPart('bilun')],
-      loop: itemLoop([{ clickRole: ['radio', 'Annað raftroðið þarf að vera platína'] }], GALV_TALL),
+      loop: itemLoop([{ clickRole: ['radio', 'Annað raftroðið þarf að vera platína'] }], ITEM_TALL),
     },
     {
       name: 'Hvað er að kerinu? — laus vír',
       steps: [...openPart('bilun'), ...pastItems(ITEM_CHOICE, ITEM_CHOICE)],
-      loop: itemLoop([{ clickRole: ['radio', 'Sinkið er uppurið'] }], GALV_TALL),
+      loop: itemLoop([{ clickRole: ['radio', 'Sinkið er uppurið'] }], ITEM_TALL),
     },
     {
       name: 'Hvað er að kerinu? — niðurstöður',
@@ -18788,9 +18791,147 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...openPart('bilun'),
         ...pastItems(...Array.from({ length: 6 }, () => ITEM_CHOICE)),
         ...ITEM_CHOICE,
-        ...galvTap('Athuga'),
+        ...tapButtons('Athuga'),
         WAIT_GUARD,
-        ...galvTap('Sjá niðurstöður'),
+        ...tapButtons('Sjá niðurstöður'),
+        SETTLE,
+      ],
+    },
+  ],
+  '3-ar/rafgreining': [
+    { name: 'valmynd', steps: [] },
+    {
+      name: 'Kanna — spennugjafi á móti keri',
+      steps: [...RAFGR_TO_TURN],
+      loop: searchLoop('1,1'),
+    },
+    {
+      name: 'Kanna — bráðið salt',
+      steps: [...searched(RAFGR_TO_TURN, '1,1')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — saltvatn',
+      steps: [...searched(RAFGR_TO_TURN, '1,1'), ...VARMABEKKUR_PREDICT],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Kanna — lok',
+      steps: [
+        ...searched(RAFGR_TO_TURN, '1,1'),
+        ...VARMABEKKUR_PREDICT,
+        ...VARMABEKKUR_PREDICT,
+        SETTLE,
+      ],
+    },
+    { name: '1. Rafkerið — kennsla', steps: [...openPart('rafkerid')] },
+    {
+      name: '1. Rafkerið — hvort er katóða',
+      steps: [...startPart('rafkerid')],
+      loop: itemLoop([{ clickRole: ['radio', 'Það vinstra, því þar verður oxun'] }], ITEM_TALL),
+    },
+    {
+      name: '1. Rafkerið — hvert fara jónirnar',
+      steps: [...startPart('rafkerid'), ...pastItems(ITEM_CHOICE, ITEM_CHOICE)],
+      loop: itemLoop([{ clickRole: ['radio', 'Þær fara um vírinn'] }]),
+    },
+    {
+      name: '1. Rafkerið — mól af klórgasi',
+      steps: [
+        ...startPart('rafkerid'),
+        ...pastItems(...Array.from({ length: 5 }, () => ITEM_CHOICE)),
+      ],
+      loop: typedItem('4'),
+    },
+    { name: '2. Vatnslausnir — kennsla', steps: [...openPart('vatnslausnir')] },
+    {
+      name: '2. Vatnslausnir — hvað myndast við katóðuna',
+      steps: [...startPart('vatnslausnir')],
+      loop: itemLoop([{ clickRole: ['radio', 'Súrefnisgas'] }]),
+    },
+    {
+      name: '2. Vatnslausnir — málmar valdir',
+      steps: [
+        ...startPart('vatnslausnir'),
+        ...pastItems(...Array.from({ length: 4 }, () => ITEM_CHOICE)),
+      ],
+      loop: itemLoop([{ clickRole: ['checkbox', 'Magnesíum'] }], ITEM_TALL),
+    },
+    {
+      name: '2. Vatnslausnir — málmjónum raðað',
+      steps: [
+        ...startPart('vatnslausnir'),
+        ...pastItems(
+          ...Array.from({ length: 4 }, () => ITEM_CHOICE),
+          [{ css: '[role="checkbox"]' }],
+          ITEM_CHOICE
+        ),
+      ],
+      loop: itemLoop(ITEM_ORDER),
+    },
+    {
+      name: 'Hvað ræður massanum? — skeiðin silfruð',
+      steps: [...RAFGR_TO_MASS],
+      loop: searchLoop('1 A'),
+    },
+    {
+      name: 'Hvað ræður massanum? — tvö ker í röð',
+      steps: [...searched(RAFGR_TO_MASS, '1 A')],
+      loop: PART_PREDICTION,
+    },
+    {
+      name: 'Hvað ræður massanum? — lok',
+      steps: [...searched(RAFGR_TO_MASS, '1 A'), ...VARMABEKKUR_PREDICT, SETTLE],
+    },
+    { name: '3. Frá straumi til massa — kennsla', steps: [...openPart('straumur')] },
+    {
+      name: '3. Frá straumi til massa — hleðsla',
+      steps: [...startPart('straumur')],
+      loop: typedItem('30'),
+    },
+    {
+      name: '3. Frá straumi til massa — hluti rafeindanna',
+      steps: [
+        ...startPart('straumur'),
+        ...pastItems(...Array.from({ length: 7 }, () => itemNumbers('1'))),
+      ],
+      loop: typedItem('40'),
+    },
+    {
+      name: '3. Frá straumi til massa — jónum raðað og svarið',
+      steps: [
+        ...startPart('straumur'),
+        ...pastItems(...Array.from({ length: 8 }, () => itemNumbers('1'))),
+        ...itemTwice(ITEM_ORDER),
+      ],
+    },
+    { name: '4. Rafhúðun og ál — kennsla', steps: [...openPart('rafhudun')] },
+    {
+      name: '4. Rafhúðun og ál — skeiðin tengd',
+      steps: [...startPart('rafhudun')],
+      loop: itemLoop([{ clickRole: ['radio', 'Við plús, svo skeiðin oxist'] }], ITEM_TALL),
+    },
+    {
+      name: '4. Rafhúðun og ál — orka í kílógramm af áli',
+      steps: [
+        ...startPart('rafhudun'),
+        ...pastItems(...Array.from({ length: 5 }, () => ITEM_CHOICE), itemNumbers('4')),
+      ],
+      loop: typedItem('3'),
+    },
+    {
+      name: '4. Rafhúðun og ál — niðurstöður',
+      steps: [
+        ...startPart('rafhudun'),
+        ...pastItems(
+          ...Array.from({ length: 5 }, () => ITEM_CHOICE),
+          itemNumbers('4'),
+          itemNumbers('3')
+        ),
+        ...ITEM_CHOICE,
+        ...tapButtons('Athuga'),
+        WAIT_GUARD,
+        ...tapButtons('Sjá niðurstöður'),
         SETTLE,
       ],
     },

@@ -1,23 +1,8 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
-import { useContainerWidth } from '../ResponsiveContainer';
 import { Beaker, GLASS_LINE, matte, metal } from '../Shaded';
 import { ELECTRON_COLOR } from './colors';
-
-/** Smallest on-screen size, in CSS px, a diagram label may shrink to on a narrow screen. */
-const MIN_LABEL_PX = 12;
-
-/**
- * Font size, in viewBox units, for a label whose desktop size is `base` when the diagram is
- * drawn at `scale` (rendered width / viewBox width). At full size with a mouse nothing
- * changes; once the SVG shrinks to fit a phone, or on any touch screen, labels grow in
- * viewBox units so they still render at MIN_LABEL_PX instead of shrinking with the drawing.
- */
-export function cellLabelSize(base: number, scale: number, touch = false): number {
-  if (!(scale > 0)) return base;
-  if (scale >= 1 && !touch) return base;
-  return Math.max(base, MIN_LABEL_PX / Math.min(scale, 1));
-}
+import { useLabelSize } from './labels';
 
 /** The bridge's middle line, and the light along its upper side. */
 const BRIDGE = 'M126 160 V88 Q126 74 140 74 H260 Q274 74 274 88 V160';
@@ -86,13 +71,7 @@ export function GalvanicCell({
   live = false,
   children,
 }: GalvanicCellProps) {
-  const frameRef = useRef<HTMLDivElement>(null);
-  const drawnWidth = useContainerWidth(frameRef);
-  // The SVG shrinks to its container on a phone; its labels must not shrink with it.
-  const scale = drawnWidth !== null && drawnWidth < WIDTH ? drawnWidth / WIDTH : 1;
-  const touch =
-    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
-  const fs = (base: number) => cellLabelSize(base, scale, touch);
+  const { frameRef, fs } = useLabelSize(WIDTH);
   const voltSize = fs(12);
   // A reading with a sign is longer, and gets a wider meter.
   const meter = Math.max(voltSize > 12 ? voltSize * 1.75 : 21, reading.length * voltSize * 0.31);
@@ -272,21 +251,25 @@ function GasElectrode({ x, metalColor }: { x: number; metalColor: string }) {
   );
 }
 
-function ElectronArrow({
+/** Which way the electrons go: an arrow over the wire on each side of what stands in its middle. */
+export function ElectronArrow({
   towards,
   meter,
   size,
+  ends = [96, 304],
 }: {
   towards: 'left' | 'right';
+  /** Half the width of the meter, or of the power supply. */
   meter: number;
   size: number;
+  /** Where the arrows begin and end, over the electrodes. */
+  ends?: readonly [number, number];
 }) {
-  // One arrow on each side of the meter, over the wire.
   return (
     <g aria-hidden="true">
       {[
-        [96, 200 - meter - 8],
-        [200 + meter + 8, 304],
+        [ends[0], 200 - meter - 8],
+        [200 + meter + 8, ends[1]],
       ].map(([from, to]) => {
         const [start, end] = towards === 'right' ? [from, to] : [to, from];
         const back = towards === 'right' ? -7 : 7;

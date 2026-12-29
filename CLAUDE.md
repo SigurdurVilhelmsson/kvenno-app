@@ -16,10 +16,10 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 29 chemistry games (single-file HTML, except the 3 Three.js ones)
+│   └── games/            # 30 chemistry games (single-file HTML, except the 3 Three.js ones)
 │       ├── 1-ar/         # 10 games for year 1
 │       ├── 2-ar/         # 8 games for year 2
-│       └── 3-ar/         # 11 games for year 3
+│       └── 3-ar/         # 12 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
 ├── server/               # Express backend (Claude AI proxy + PDF generation)
@@ -513,7 +513,7 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 **Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan
 **Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging
-**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker; and for the elective EFNA3LÍ05 lifraen-efnahvorf
+**Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining; and for the elective EFNA3LÍ05 lifraen-efnahvorf
 
 ### Curriculum chains
 
@@ -521,7 +521,7 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 Y1: Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan
 Y2: Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
 Y3: Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
-EFNA3RL05: Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker
+EFNA3RL05: Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining
 EFNA3LÍ05: Lífræn nafnagift → VSEPR-rúmfræði → Lífræn efnahvörf
 ```
 
@@ -747,7 +747,9 @@ statement is right, and Ljós frá örvuðum rafeindum, where natríum's yellow 
 changing an energy difference; and in `3-ar/galvaniker` Kanna, where the student finds that the zero
 of a table of voltages may stand anywhere, Hvenær stöðvast kerið?, where one side of a styrksker is
 diluted until the second term of the Nernst equation shows, and Hvað er að kerinu?, seven cells whose
-fault the student finds. The standard's table
+fault the student finds; and in `3-ar/rafgreining` Kanna, where the student raises a power supply
+against a galvaníker until the electrons turn, and Hvað ræður massanum?, where a spoon is silvered at
+different currents and times until two ways give the same mass. The standard's table
 _Which games follow it_ says what each game holds. A timed Keppnishamur and a Nærmynd take the
 same bar and buttons, and the standard says what each keeps.
 

@@ -90,10 +90,11 @@ these are the three games whose "initial" is a sum over three files rather than 
 | utfellingarhvorf         | 1-ar | 284 KB  | —        |
 | reynsluformulur          | 1-ar | 273 KB  | —        |
 
-**Not in the table: `3-ar/lotubundnir-eiginleikar` and `3-ar/galvaniker`,** built on 2026-12-28, when
-they opened in 442 and 439 KB and `2-ar/rafeindabygging` in 450 KB. The first and the last carry the
-table of the 118 elements. The games around them have grown since September too, so compare the three
-with a new measurement and not with this one.
+**Not in the table: the games of EFNA3RL05,** built on 2026-12-28. `3-ar/lotubundnir-eiginleikar`
+opened in 442 KB, `3-ar/galvaniker` in 439 KB and `3-ar/rafgreining` in 413 KB, and
+`2-ar/rafeindabygging` in 450 KB. The first and the last carry the table of the 118 elements. The games
+around them have grown since September too, so compare them with a new measurement and not with this
+one.
 
 **Nor are the games of EFNA3LÍ05,** built on 2026-12-28 and 29. They opened in: `lifraen-efnahvorf` 508 KB.
 

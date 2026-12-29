@@ -140,12 +140,14 @@ export {
   CLEAR_SOLUTION,
   COPPER_SOLUTION,
   ELECTRON_COLOR,
+  ElectronArrow,
   GalvanicCell,
   HALF_STYLE,
   HalfBox,
   ION_COLOR,
   METAL_COLOR,
   cellLabelSize,
+  useLabelSize,
   PotentialTable,
 } from './Cell';
 export type { CellSide, GalvanicCellProps, Half } from './Cell';

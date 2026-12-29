@@ -10413,6 +10413,42 @@ practice Hvað er að kerinu?. What each holds and where its numbers come from i
 - [ ] On a phone: writing a line of kerritun from the pieces, and the power of ten beside a K.
 - [ ] With a screen reader: the line of kerritun reads its signs as `eitt strik`, `tvö strik` and `komma`.
 
+### C97. Rafgreining, the third new game for EFNA3RL05 (2026-12-28)
+
+For week 10 of EFNA3RL05. Kanna, four numbered parts and the search Hvað ræður massanum?. What each
+holds and where its numbers come from is in `apps/games/3-ar/rafgreining/README.md`. Claude drafted
+every word.
+
+**Choices to confirm**
+
+- [ ] **What reacts in water is read from E° at staðalaðstæður,** with Cl⁻ as the one exception and its
+      reason in a sentence. The word yfirspenna is not in the game. Do you want it named?
+- [ ] **How near is near enough:** 2 % on a mass, a time, a current, a volume and an energy.
+- [ ] **A mole of gas is 22,4 L,** as in Mólhugtakið. Brown's tasks often give other conditions, which
+      call for kjörgaslögmálið. Should one task do that?
+- [ ] **Ál:** the task on energy uses 4,5 V and lets no electron go to waste, which gives 13,4 kWh for a
+      kilogram. The menu says that smelters use a large part of the electricity made in Iceland and
+      gives no number.
+- [ ] **No lab.** If the class plates something in week 10, tell Claude what is measured, and the game
+      can follow that procedure.
+
+**Wording to read**
+
+- [ ] **The parts' names:** `1. Rafkerið`, `2. Vatnslausnir`, `Hvað ræður massanum?`,
+      `3. Frá straumi til massa` and `4. Rafhúðun og ál`.
+- [ ] **The two electrodes:** `Oxun er við anóðu og afoxun við katóðu, alveg eins og í galvaníkeri.` and
+      `Formerkin eru hins vegar öfug: hér er katóðan mínus.`
+- [ ] **Which reacts:** `Það verður sem þarf minnsta spennu.`,
+      `Málmjónir fyrir ofan vatn í töflunni verða að málmi.` and
+      `Ef málmurinn er neðar kemur vetni úr vatninu í staðinn.`
+- [ ] **The charge:** `Massinn fer eftir straumi sinnum tíma.` and `Straumurinn telur rafeindirnar`.
+- [ ] **What a wrong answer is told** (the `why` and `slip` lines in `src/data/`).
+
+**Hand checks**
+
+- [ ] On a phone: the spoon in Hvað ræður massanum? gets thicker, and the row of figures under it is
+      easy to read.
+
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of

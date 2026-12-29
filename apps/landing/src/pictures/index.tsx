@@ -45,6 +45,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   'thermodynamics-predictor': { Drawing: year3.Melting },
   'lotubundnir-eiginleikar': { Drawing: year3.AtomSizes, flat: true },
   galvaniker: { Drawing: year3.Cell },
+  rafgreining: { Drawing: year3.Plating },
   'lifraen-efnahvorf': { Drawing: organic.Substitution, flat: true },
 };
 
