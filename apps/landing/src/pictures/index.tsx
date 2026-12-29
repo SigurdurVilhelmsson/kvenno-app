@@ -46,6 +46,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   'lotubundnir-eiginleikar': { Drawing: year3.AtomSizes, flat: true },
   galvaniker: { Drawing: year3.Cell },
   rafgreining: { Drawing: year3.Plating },
+  kjarnahvorf: { Drawing: year3.AlphaDecay },
   'lifraen-efnahvorf': { Drawing: organic.Substitution, flat: true },
 };
 

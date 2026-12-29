@@ -270,6 +270,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Láttu strauminn silfra skeið og reiknaðu hve mikið sest á hana',
             slug: 'rafgreining',
           },
+          {
+            title: 'Kjarnahvörf',
+            description: 'Finndu hvaða kjarnar eru stöðugir og hvað verður úr hinum',
+            slug: 'kjarnahvorf',
+          },
         ],
       },
       // The elective of both terms. It begins on the second-year Lífræn nafnagift and

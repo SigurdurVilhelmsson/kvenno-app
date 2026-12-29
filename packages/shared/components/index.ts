@@ -179,6 +179,7 @@ export {
   ExplorePage,
   ExploreOnward,
   Unbroken,
+  NuclideText,
   useExploreOnward,
   EquationText,
   Powers,

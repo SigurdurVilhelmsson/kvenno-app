@@ -132,9 +132,9 @@ const GAMES = games();
 
 describe('every game has one name', () => {
   it('finds every game and a hub card for each', () => {
-    // 30 since `3-ar/lifraen-efnahvorf` landed. The number is asserted rather
+    // 31 since `3-ar/kjarnahvorf` landed. The number is asserted rather
     // than derived so that a game which fails to register shows up here too.
-    expect(GAMES.length).toBe(30);
+    expect(GAMES.length).toBe(31);
     for (const g of GAMES) {
       expect(CARDS.get(g.slug), `${g.slug} has no card in GamesHub.tsx`).toBeDefined();
     }

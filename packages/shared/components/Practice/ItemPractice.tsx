@@ -20,6 +20,7 @@ import {
   type PracticeItem,
 } from './items';
 import { LabField } from './LabBench';
+import { hasNuclide } from './NuclideText';
 import { OptionList } from './OptionList';
 import { OrderPick } from './OrderPick';
 import { HintButton, PracticeActions } from './PracticeActions';
@@ -306,7 +307,15 @@ function OneItem({
             <Unbroken text={item.prompt} />
           </p>
           {item.given?.split('\n').map((line) => (
-            <p key={line} className="mt-1 text-sm text-warm-700">
+            // The two small numbers of a nuclide are read off it, so an equation of them is larger.
+            <p
+              key={line}
+              className={`mt-1 ${
+                line.startsWith('{') && hasNuclide(line)
+                  ? 'text-lg font-semibold text-warm-800'
+                  : 'text-sm text-warm-700'
+              }`}
+            >
               <Unbroken text={line} />
             </p>
           ))}
