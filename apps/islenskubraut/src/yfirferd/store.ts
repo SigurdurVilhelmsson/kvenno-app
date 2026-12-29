@@ -252,7 +252,7 @@ export function reviewText(review: Review, date: string, saved = date): string {
   if (old.length > 0) {
     lines.push(
       '',
-      `Metnar áður en upptakan var gerð aftur, eða ekki lengur á spjöldunum: ${q(old)}`
+      `Metnar áður en upptakan var gerð aftur eða ekki lengur á spjöldunum: ${q(old)}`
     );
   }
   // The file itself, which the script reads, as base64 in short lines: an email may wrap long

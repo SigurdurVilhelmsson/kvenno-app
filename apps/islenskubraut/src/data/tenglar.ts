@@ -126,7 +126,7 @@ export const tenglar: Tengill[] = [
   {
     id: 'islex',
     name: 'ISLEX-orðabókin',
-    description: 'Veforðabók frá íslensku yfir á Norðurlandamálin.',
+    description: 'Veforðabók milli íslensku og annarra Norðurlandamála.',
     audience: 'nemendur',
     levels: ['B1'],
     urls: {

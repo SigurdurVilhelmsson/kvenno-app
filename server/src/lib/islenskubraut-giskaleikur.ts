@@ -419,7 +419,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
-              chips: ['hátt', 'gelur'],
+              chips: ['hátt', 'geltir'],
             },
             {
               question: 'Hvað gerir það?',
@@ -821,7 +821,7 @@ export const giskaleikur: Record<string, Giskaleikur> = {
             },
             {
               question: 'Hvaða hljóð gefur það frá sér?',
-              chips: ['hátt', 'gelur'],
+              chips: ['hátt', 'geltir'],
             },
             {
               question: 'Hvað gerir það?',

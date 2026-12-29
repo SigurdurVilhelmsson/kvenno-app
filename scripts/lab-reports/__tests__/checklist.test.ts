@@ -68,7 +68,7 @@ describe("the teacher's copy", () => {
     const lab = labs.find((x) => x.id === 'orka');
     const text = checklist(standard, lab, { teacher: true });
     expect(text).toContain(
-      '- Tilgangur: Vantar 0, Eitthvað 2, Fullnægjandi 4 (byggir á 2 atriðum)'
+      '- Tilgangur: Vantar 0, Eitthvað 2, Fullnægjandi 4 (byggist á 2 atriðum)'
     );
     expect(text).toContain('- Skila lokaskýrslu: Ekki 0, Turnitin 10 (kennari setur)');
     expect(text).not.toContain('- Skila fræðikafla:');

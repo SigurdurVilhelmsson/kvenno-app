@@ -118,7 +118,7 @@ describe('plan', () => {
   it("puts a lab's own entry under the rule of the standard it belongs to", () => {
     const request = plan(orka, handIn('drog-fraedikafla'), HAND_INS);
     expect(request.system).toContain(
-      'Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð. Here: mólarleysnivarmi'
+      'Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð. Here: mólarleysnivarmi'
     );
   });
 

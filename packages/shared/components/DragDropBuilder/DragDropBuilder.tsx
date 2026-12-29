@@ -362,7 +362,7 @@ export function DragDropBuilder({
           <div className="text-xs font-medium text-blue-700" aria-live="polite">
             {selectedId !== null &&
               (selectedInZone
-                ? 'Veldu annan reit, eða ýttu hér til að skila atriðinu'
+                ? 'Veldu annan reit eða ýttu hér til að skila atriðinu'
                 : 'Veldu reit fyrir valið atriði')}
           </div>
         </div>
@@ -373,7 +373,9 @@ export function DragDropBuilder({
           `}
         >
           {poolItems.length === 0 && (
-            <div className="text-gray-400 text-sm italic py-2">Öll atriði hafa verið sett</div>
+            <div className="text-gray-400 text-sm italic py-2">
+              Öll atriðin eru komin á sinn stað
+            </div>
           )}
           {poolItems.map((item) => (
             <DraggableItem

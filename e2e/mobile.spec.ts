@@ -115,7 +115,7 @@ test.describe('Hub pages at 320px', () => {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 
     const navTop = await page
-      .getByRole('navigation', { name: 'Aðalfletting' })
+      .getByRole('navigation', { name: 'Aðalvalmynd' })
       .evaluate((el) => el.getBoundingClientRect().top);
     const footerBottom = await page
       .locator('footer p')

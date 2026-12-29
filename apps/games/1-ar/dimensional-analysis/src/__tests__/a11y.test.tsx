@@ -216,7 +216,7 @@ describe('Dimensional Analysis game menu - accessibility', () => {
     render(<App />);
 
     // The App renders a skip link targeting #main-content
-    const skipLink = screen.getByText('Fara beint í efni');
+    const skipLink = screen.getByText('Fara beint í efnið');
     expect(skipLink).toBeDefined();
     expect(skipLink.tagName).toBe('A');
     expect(skipLink.getAttribute('href')).toBe('#main-content');

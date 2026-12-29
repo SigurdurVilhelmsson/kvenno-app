@@ -269,11 +269,6 @@ export const hljod: Record<string, Hljod> = {
     approved: false,
     v: 'b75fb0a849c5',
   },
-  gelur: {
-    file: '5ee06a1d72c4aaaf.mp3',
-    approved: false,
-    v: 'f8e555c213c4',
-  },
   mjálmar: {
     file: '8b9fb36f13bd7fd3.mp3',
     approved: false,
@@ -2735,5 +2730,15 @@ export const hljod: Record<string, Hljod> = {
     file: '504b8e46799c1efb.mp3',
     approved: false,
     v: 'bdda753d4902',
+  },
+  geltir: {
+    file: 'cec02c47d962f552.mp3',
+    approved: false,
+    v: '56c663fb513f',
+  },
+  galar: {
+    file: '8fcfe6a0d87a5dce.mp3',
+    approved: false,
+    v: 'e0e48af5684a',
   },
 };

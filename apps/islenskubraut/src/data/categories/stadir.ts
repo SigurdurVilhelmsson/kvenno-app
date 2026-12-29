@@ -11,7 +11,7 @@ export const stadir: Category = {
   id: 'stadir',
   name: 'Staðir og byggingar',
   icon: '🏠',
-  description: 'Orðaforði um staði — tegundir bygginga og hvað maður gerir þar',
+  description: 'Orðaforði um staði: tegundir bygginga og hvað maður gerir þar',
   color: '#C1121F',
   subCategories: [
     {

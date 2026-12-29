@@ -49,7 +49,7 @@ export function BottomNav({ activeTab, className = '' }: BottomNavProps) {
         className={`box-content h-14 ${SAFE_AREA_PADDING} md:hidden [@media(max-height:500px)]:hidden`}
       />
       <nav
-        aria-label="Aðalfletting"
+        aria-label="Aðalvalmynd"
         className={`fixed bottom-0 left-0 right-0 z-50 bg-surface-raised border-t border-warm-200 ${SAFE_AREA_PADDING} md:hidden [@media(max-height:500px)]:static ${className}`}
       >
         <div className="flex items-center justify-around h-14">

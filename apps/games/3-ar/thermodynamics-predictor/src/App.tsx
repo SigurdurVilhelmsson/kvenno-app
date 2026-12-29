@@ -112,7 +112,7 @@ function App() {
       )}
 
       <a href="#main-content" className="skip-link">
-        Fara beint í efni
+        Fara beint í efnið
       </a>
 
       <main id="main-content" className="container mx-auto px-4 py-4 sm:py-8 phone:px-3 phone:py-3">

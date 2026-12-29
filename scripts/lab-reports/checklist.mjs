@@ -38,7 +38,7 @@ function rowLines(standard, lab, handIn) {
     const count = lab.rows.find((x) => x.id === row.id).items.length;
     const basis = row.teacherOnly
       ? 'kennari setur'
-      : `byggir á ${count} ${count === 1 ? 'atriði' : 'atriðum'}`;
+      : `byggist á ${count} ${count === 1 ? 'atriði' : 'atriðum'}`;
     lines.push(`- ${row.title}: ${levels} (${basis})`);
   }
   lines.push('');

@@ -60,7 +60,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         games: [
           {
             title: 'Einingagreining',
-            description: 'Breyttu milli eininga með umreikningsstuðlum',
+            description: 'Breyttu úr einni einingu í aðra með umreikningsstuðlum',
             slug: 'dimensional-analysis',
             lab: true,
           },
@@ -109,7 +109,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           },
           {
             title: 'Takmarkandi hvarfefni',
-            description: 'Hvort hvarfefnið klárast fyrst, og hvað myndast mikið?',
+            description: 'Hvort hvarfefnið klárast fyrst og hve mikið myndast?',
             slug: 'takmarkandi',
             lab: true,
           },
@@ -193,7 +193,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         games: [
           {
             title: 'Gaslögmál',
-            description: 'Þrýstingur, rúmmál og hitastig gass, og hvernig þau tengjast',
+            description: 'Þrýstingur, rúmmál og hitastig gass og hvernig þau tengjast',
             slug: 'gas-law-challenge',
             lab: true,
           },
@@ -226,7 +226,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           },
           {
             title: 'Leysnijafnvægi',
-            description: 'Hvenær er lausn mettuð, og hvað fellur út fyrst?',
+            description: 'Hvenær er lausn mettuð og hvað fellur út fyrst?',
             slug: 'leysnijafnvaegi',
           },
           {
@@ -245,7 +245,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         games: [
           {
             title: 'Rafeindabygging',
-            description: 'Upprifjun á rafeindaskipan, og svo þyngri frumefni og blokkirnar fjórar',
+            description: 'Upprifjun á rafeindaskipan og svo þyngri frumefni og blokkirnar fjórar',
             slug: 'rafeindabygging',
             year: '2-ar',
           },
@@ -282,7 +282,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           },
           {
             title: 'Kjarnorka',
-            description: 'Finndu hvaðan orkan í kjörnum kemur og hvernig ofni er stýrt',
+            description: 'Finndu hvaðan orkan í kjörnum kemur og hvernig kjarnaofni er stýrt',
             slug: 'kjarnorka',
           },
         ],

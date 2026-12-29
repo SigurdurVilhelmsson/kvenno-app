@@ -104,7 +104,8 @@ page's states, and the C items stay open. **Set `DROG_BIRT` to `false` once A1 i
     three games PR #303 changed are that PR's, not the build before it.
   - **The backend is the new one.** `/api/analyze`, `/api/analyze-2ar` and
     `/api/islenskubraut/pdf` answer 404. `/api/lab-reports/assess` answers 503
-    `Innskráning er ekki stillt á þjóninum`: the two Azure settings are not in `server/.env`,
+    `Innskráning hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.` (until
+    2026-12-29 `Innskráning er ekki stillt á þjóninum`): the two Azure settings are not in `server/.env`,
     the intended state while the tool is paused (D4). Both lab-reports pages show the pause text.
   - **In a browser:** thirteen pages (the hubs, five games, both lab-reports pages, Íslenskubraut's
     grid, a card and the review page) open in Chromium with no console error and no failed
@@ -711,6 +712,14 @@ hand. Add `?drog` to a card page to hear them. Workflow: `content/islenskubraut/
       (PR 279)** with the 33 other texts that had none, in a cloud session: every one of the 534
       texts on the cards then had a recording (541 since the tail words on Dýr the same day), and
       none has been heard by a person.
+- [ ] **`geltir` and `galar` on Dýr, 2026-12-29 (site text review, PR 387).** The guessing game
+      gave the dog `gelur`, the cock's sound. The card's sounds at A2 and B1 now hold `geltir`
+      for the dog, which the game uses too, and `galar` for the cock where `gelur` stood: Siggi
+      ruled `Haninn galar` the same day, which replaces his confirmation of `gelur` on
+      2026-10-09. Both have a Polish gloss (`szczeka`, `pieje`, machine-drafted, C18) and a
+      recording made the same day with the same voice in a cloud session. The recogniser heard
+      both as written; no person has heard them. The clip of `gelur` stays in the folder and
+      plays nowhere. 542 texts on the cards, each with a recording.
 - [ ] **The QR codes on the printed cards** wait until some recordings are approved.
 - [ ] **The Icelandic, drafted by Claude:** the button label `Hlusta: <texti>` (read by screen
       readers) and the credit line `Upptökur: <rödd>.`. The listening page's own text is C20's.
@@ -11469,10 +11478,11 @@ endurgert. Það verður tekið aftur í notkun á næstu önn.`, and `Í hléi`
         should print 401. (Until 2026-12-24 this check named `/api/analyze-2ar`, which is
         removed and now answers 404.)
   - [ ] **The two error messages a student may see** were drafted by Claude
-        (`apps/lab-reports/src/utils/authToken.ts`): `Innskráning fannst ekki. Endurhlaðið síðuna
-og skráið ykkur inn.` and `Innskráningin er útrunnin. Skráið ykkur inn aftur.`; the
-        server's are `Innskráning þarf — skráðu þig inn aftur` (401) and `Innskráning er ekki
-stillt á þjóninum` (503). Read them once.
+        (`apps/lab-reports/src/utils/authToken.ts`): `Innskráning fannst ekki. Opnaðu síðuna aftur
+og skráðu þig inn.` and `Innskráningin er útrunnin. Skráðu þig inn aftur.`; the
+        server's are `Þú þarft að skrá þig inn aftur.` (401) and `Innskráning hefur ekki verið
+sett upp á þjóninum. Láttu kennarann þinn vita.` (503). Reworded by the site text review on
+        2026-12-29 (C101). Read them once.
 - [ ] **Spend limit and usage alerts on the Anthropic key** (hand, Anthropic Console), and a look
       at usage since November 2025: the older LabReports backend, with no origin check or rate
       limit, probably served the site until the 2026-08-15 switch (commit `2538c79`).

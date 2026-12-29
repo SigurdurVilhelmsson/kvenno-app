@@ -168,7 +168,7 @@ function App() {
           <Header variant="game" backHref="/efnafraedi/1-ar/games/" gameTitle="Útfellingarhvörf" />
 
           <a href="#main-content" className="skip-link">
-            Fara beint í efni
+            Fara beint í efnið
           </a>
         </>
       )}

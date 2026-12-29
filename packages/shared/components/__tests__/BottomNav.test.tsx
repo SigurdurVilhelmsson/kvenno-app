@@ -11,7 +11,7 @@ describe('BottomNav', () => {
   it('reserves its own space, home-indicator inset included, before the bar', () => {
     const { container } = render(<BottomNav activeTab="efnafraedi" />);
     const spacer = screen.getByTestId('bottom-nav-spacer');
-    const nav = screen.getByRole('navigation', { name: 'Aðalfletting' });
+    const nav = screen.getByRole('navigation', { name: 'Aðalvalmynd' });
 
     expect(container.firstElementChild).toBe(spacer);
     expect(spacer.nextElementSibling).toBe(nav);
@@ -28,7 +28,7 @@ describe('BottomNav', () => {
   it('hides the spacer wherever the bar is not fixed', () => {
     render(<BottomNav />);
     const spacer = screen.getByTestId('bottom-nav-spacer');
-    const nav = screen.getByRole('navigation', { name: 'Aðalfletting' });
+    const nav = screen.getByRole('navigation', { name: 'Aðalvalmynd' });
 
     // Wider screens have no bar at all.
     expect(spacer.className).toContain('md:hidden');

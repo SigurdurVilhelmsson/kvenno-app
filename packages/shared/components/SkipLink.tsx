@@ -5,7 +5,7 @@ export interface SkipLinkProps {
 
 export function SkipLink({
   targetId = 'main-content',
-  label = 'Fara beint í efni',
+  label = 'Fara beint í efnið',
 }: SkipLinkProps) {
   return (
     <a href={`#${targetId}`} className="skip-link">

@@ -190,7 +190,8 @@ export function SmidurPage() {
           {changed && words && (
             <>
               <p className="mt-3 text-sm text-warm-600">
-                Undirstrikuðu orðin breytast frá spjaldinu svo að þau passi við setninguna.
+                Undirstrikuðu orðin eru ekki eins og á spjaldinu. Þau breytast svo að þau passi við
+                setninguna.
               </p>
               <WhyList words={words} subject={subject} tables={data.tables} />
             </>

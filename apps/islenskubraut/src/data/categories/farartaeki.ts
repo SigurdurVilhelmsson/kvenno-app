@@ -11,7 +11,7 @@ export const farartaeki: Category = {
   id: 'farartaeki',
   name: 'Farartæki',
   icon: '🚗',
-  description: 'Orðaforði um farartæki — á landi, sjó og í lofti',
+  description: 'Orðaforði um farartæki: á landi, sjó og í lofti',
   color: '#264653',
   subCategories: [
     {

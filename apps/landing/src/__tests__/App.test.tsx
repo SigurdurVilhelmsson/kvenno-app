@@ -33,7 +33,7 @@ vi.mock('@kvenno/shared/components', async (importOriginal) => ({
   ),
   SkipLink: () => (
     <a href="#main-content" className="skip-link">
-      Fara beint í efni
+      Fara beint í efnið
     </a>
   ),
   BottomNav: ({ activeTab }: { activeTab?: string }) => (
@@ -178,7 +178,7 @@ describe('App routing', () => {
     renderWithRouter(<App />, [path]);
 
     expect(heading()).toBe(title);
-    expect(screen.getByText(/eru í áætlun/)).toBeDefined();
+    expect(screen.getByText(/eru í undirbúningi/)).toBeDefined();
   });
 
   it('renders the shared Header and Footer on all routes', () => {
