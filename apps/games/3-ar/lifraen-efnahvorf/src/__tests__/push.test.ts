@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { HVER_GEFUR_TITLE, MARKED_ITEMS, REASONS, reasonSlip } from '../data/hverGefur';
-import { MEETINGS } from '../data/kanna';
+import {
+  GIVERS,
+  HYDROXIDE_MEETS_BROMOMETHANE,
+  meet,
+  PROTON_MEETS_ETHENE,
+  SUBSTANCES,
+  TAKERS,
+} from '../data/kanna';
 import { ARROW_TASKS, arrowsRight, arrowSlip } from '../data/orvar';
 import * as scenes from '../data/scenes';
 import {
@@ -19,7 +26,15 @@ import {
   type Scene,
   type Source,
 } from '../engine/push';
-import { boundsOf, drawArrows, pairAngles } from '../engine/sceneLayout';
+import {
+  alongArrow,
+  away,
+  boundsOf,
+  CHARGE_REACH,
+  drawArrows,
+  pairAngles,
+  partialAngle,
+} from '../engine/sceneLayout';
 import { atomInWords } from '../engine/sceneWords';
 
 const total = (scene: Scene) => scene.atoms.reduce((sum, { id }) => sum + chargeOf(scene, id), 0);
@@ -197,12 +212,102 @@ describe('the marked atoms and bonds', () => {
   });
 });
 
+/** The atoms and the charge of a formula or of one side of an equation: `(CH₃)₃CNH₃⁺ + Br⁻`. */
+function countOf(formula: string): { atoms: Record<string, number>; charge: number } {
+  const digits = (text: string) =>
+    Number([...text].map((sign) => '₀₁₂₃₄₅₆₇₈₉'.indexOf(sign)).join('') || '1');
+  const atoms: Record<string, number> = {};
+  let charge = 0;
+  for (const part of formula.split(' + ')) {
+    charge += part.endsWith('⁺') ? 1 : part.endsWith('⁻') ? -1 : 0;
+    const flat = part.replace(/\(([^)]*)\)([₀-₉]*)/g, (_, inside: string, times: string) =>
+      inside.repeat(digits(times))
+    );
+    for (const [, element, times] of flat.matchAll(/([A-Z][a-z]?)([₀-₉]*)/g))
+      atoms[element] = (atoms[element] ?? 0) + digits(times);
+  }
+  return { atoms, charge };
+}
+
+/** The same count of what is drawn, one entry for each molecule or ion in the scene. */
+function piecesOf(scene: Scene) {
+  const piece = new Map(scene.atoms.map(({ id }) => [id, id]));
+  for (const { a, b } of scene.bonds) {
+    const [from, to] = [piece.get(a)!, piece.get(b)!];
+    for (const [id, own] of piece) if (own === from) piece.set(id, to);
+  }
+  return [...new Set(piece.values())].map((own) => {
+    const atoms: Record<string, number> = {};
+    let charge = 0;
+    for (const atom of scene.atoms.filter(({ id }) => piece.get(id) === own)) {
+      atoms[atom.element] = (atoms[atom.element] ?? 0) + 1;
+      if (atom.hydrogens) atoms.H = (atoms.H ?? 0) + atom.hydrogens;
+      charge += chargeOf(scene, atom.id);
+    }
+    return { atoms, charge };
+  });
+}
+
+const PAIRS = SUBSTANCES.flatMap((one, at) =>
+  SUBSTANCES.slice(at + 1).map((other) => [one.id, other.id] as const)
+);
+
 describe('the meetings in Kanna', () => {
-  it('each starts the arrows where the pair is', () => {
-    for (const { scene, from, arrows } of MEETINGS) {
-      expect(arrows[0].from).toEqual(from);
-      expect(gives(scene, from)).toBe(true);
+  it('each prediction starts its arrows where a pair is and overfills nothing', () => {
+    for (const { scene, arrows } of [HYDROXIDE_MEETS_BROMOMETHANE, PROTON_MEETS_ETHENE]) {
+      expect(gives(scene, arrows[0].from)).toBe(true);
       expect(overfull(push(scene, arrows))).toEqual([]);
+    }
+  });
+
+  it('two react when one has a pair to give and the other takes it, and only then', () => {
+    expect(PAIRS).toHaveLength(15);
+    for (const [one, other] of PAIRS) {
+      const givers = GIVERS.filter(({ id }) => id === one || id === other).length;
+      const { equation, arrows } = meet(one, other);
+      expect(equation !== undefined, `${one} ${other}`).toBe(givers === 1);
+      expect(arrows.length > 0, `${one} ${other}`).toBe(givers === 1);
+    }
+    for (const { id } of SUBSTANCES)
+      expect(PAIRS.filter((pair) => pair.includes(id) && meet(...pair).equation)).toHaveLength(3);
+  });
+
+  it('says of each what its arrows make', () => {
+    for (const giver of GIVERS) {
+      for (const taker of TAKERS) {
+        const { scene, arrows, equation } = meet(giver.id, taker.id);
+        const [before, after] = equation!.split(' → ');
+        expect(piecesOf(scene)).toEqual(
+          expect.arrayContaining(before.split(' + ').map((part) => countOf(part)))
+        );
+        expect(gives(scene, arrows[0].from)).toBe(true);
+        const made = push(scene, arrows);
+        expect(overfull(made)).toEqual([]);
+        const products = after.split(' + ').map((part) => countOf(part));
+        expect(piecesOf(made), equation).toHaveLength(products.length);
+        expect(piecesOf(made), equation).toEqual(expect.arrayContaining(products));
+      }
+    }
+  });
+
+  it('draws each the same whichever is picked first, on a narrow phone', () => {
+    for (const [one, other] of PAIRS) {
+      const { scene, equation } = meet(one, other);
+      if (equation) expect(meet(other, one)).toEqual(meet(one, other));
+      // Two that do not react stand side by side and may be drawn a little smaller.
+      expect(boundsOf(scene).width).toBeLessThan(equation ? 300 : 340);
+      expect(new Set(scene.atoms.map(({ id }) => id)).size).toBe(scene.atoms.length);
+    }
+  });
+
+  it('writes no δ+ under an arrow', () => {
+    for (const { id } of GIVERS) {
+      const { scene, arrows } = meet(id, 'vetnisbromid');
+      const drawn = drawArrows(scene, arrows);
+      const hydrogen = atomOf(scene, 'H');
+      const at = away(hydrogen, partialAngle(scene, hydrogen, drawn), CHARGE_REACH);
+      for (const { x, y } of drawn.flatMap(alongArrow))
+        expect(Math.hypot(x - at.x, y - at.y)).toBeGreaterThan(14);
     }
   });
 });

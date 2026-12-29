@@ -179,6 +179,18 @@ function drawArrow(scene: Scene, { from, to }: Arrow, before: readonly DrawnArro
 export const drawArrows = (scene: Scene, arrows: readonly Arrow[]): DrawnArrow[] =>
   arrows.reduce<DrawnArrow[]>((done, arrow) => [...done, drawArrow(scene, arrow, done)], []);
 
+/** Where an atom's δ+ or δ− is written: its charge's corner, or the next one an arrow leaves clear. */
+export function partialAngle(scene: Scene, atom: SceneAtom, drawn: readonly DrawnArrow[]): number {
+  const first = chargeAngle(scene, atom);
+  const path = drawn.flatMap(alongArrow);
+  const clear = (corner: number) => {
+    const { x, y } = away(atom, corner, CHARGE_REACH);
+    return path.every((point) => Math.hypot(point.x - x, point.y - y) > 14);
+  };
+  const free = (corner: number) => taken(scene, atom).every((other) => between(corner, other) > 30);
+  return [first, 315, 225, 45, 135].find((corner) => clear(corner) && free(corner)) ?? first;
+}
+
 /** The room a scene takes, with the letters, pairs and charges round its outermost atoms. */
 export function boundsOf(scene: Scene): {
   left: number;

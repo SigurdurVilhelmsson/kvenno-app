@@ -3429,16 +3429,15 @@ const sectionLoop = (answer: ScreenStep[], more: Partial<LoopCheck> = {}): LoopC
 });
 const SECTION_START: ScreenStep[] = [{ clickRole: ['button', 'Byrja'] }, WAIT_GUARD];
 const HVORF_FIRST: ScreenStep[] = [{ css: '[role="radio"]' }];
-/** Three of the four pairs in Kanna's search. */
-const HVORF_THREE_FOUND: ScreenStep[] = [
+const pressNames = (...names: string[]): ScreenStep[] =>
+  names.map((name) => ({ clickRole: ['button', name] }));
+/** Kanna's search: every substance but H⁺ has reacted with some other, and eten is picked. */
+const HVORF_FIVE_REACTED: ScreenStep[] = [
   ...sectionPredicted('kanna', 2),
-  hvorfAtom('O'),
-  { clickRole: ['button', 'NH₃ og H⁺'] },
-  hvorfAtom('N'),
-  { clickRole: ['button', 'Br⁻ og (CH₃)₃C⁺'] },
-  hvorfAtom('Br'),
-  { clickRole: ['button', 'Eten og H⁺'] },
+  ...pressNames('OH⁻', 'NH₃', 'NH₃', 'HBr', 'OH⁻', '(CH₃)₃C⁺', 'Eten'),
 ];
+const HVORF_ALL_REACTED: ScreenStep[] = [...HVORF_FIVE_REACTED, ...pressNames('H⁺')];
+const HVORF_RULE = 'Annað getur gefið rafeindapar og hitt er plúshlaðið eða δ+';
 /** One arrow to each of the first five tasks: the whole answer of the fourth and the fifth. */
 const HVORF_TO_BUTENE: ScreenStep[] = [
   ...sectionOpen('orvar'),
@@ -3480,8 +3479,6 @@ const SECTION_PREDICTION: LoopCheck = {
   ...HESS_KANNA_PREDICTION,
   viewports: ['android', 'iphone'],
 };
-const pressNames = (...names: string[]): ScreenStep[] =>
-  names.map((name) => ({ clickRole: ['button', name] }));
 const SECTION_ONWARD: ScreenStep[] = [
   WAIT_GUARD,
   { clickRole: ['button', 'Áfram'] },
@@ -18326,27 +18323,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: SECTION_PREDICTION,
     },
     {
-      name: 'Kanna — leit, ekkert par hér',
-      steps: [...sectionPredicted('kanna', 2), hvorfAtom('C')],
+      name: 'Kanna — leit, tvö sem hvarfast ekki',
+      steps: [...sectionPredicted('kanna', 2), ...pressNames('HBr', '(CH₃)₃C⁺')],
     },
     {
-      name: 'Kanna — leit, síðasta parið',
-      steps: HVORF_THREE_FOUND,
+      name: 'Kanna — leit, síðasta efnið hvarfast',
+      steps: HVORF_FIVE_REACTED,
       loop: {
-        prompt: { css: '[data-item-start]' },
-        action: { css: '[data-press-bond="b-c"]' },
-        answer: [],
-        verdict: { css: '[data-found]' },
-        next: { role: 'button', name: 'Áfram' },
-        focusStays: true,
-        viewports: ['android', 'iphone'],
+        ...foundLoop({ role: 'button', name: 'H⁺' }),
+        verdict: { css: '[data-question] > p' },
+        next: { role: 'radio', name: 'Annað er mínushlaðið og hitt plúshlaðið' },
+      },
+    },
+    {
+      name: 'Kanna — hvað þarf til, svar sem stenst ekki',
+      steps: [
+        ...HVORF_ALL_REACTED,
+        { clickRole: ['radio', 'Annað er mínushlaðið og hitt plúshlaðið'] },
+      ],
+      loop: {
+        ...foundLoop({ role: 'radio', name: HVORF_RULE }),
+        prompt: { css: '[data-question] > p' },
+        midItem: true,
       },
     },
     {
       name: 'Kanna — lok',
       steps: [
-        ...HVORF_THREE_FOUND,
-        hvorfBond('b-c'),
+        ...HVORF_ALL_REACTED,
+        { clickRole: ['radio', HVORF_RULE] },
         WAIT_GUARD,
         { clickRole: ['button', 'Áfram'] },
         SETTLE,

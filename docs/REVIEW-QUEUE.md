@@ -10617,6 +10617,12 @@ drafted every word. Detail: the game's README.
 
 **Choices to confirm**
 
+- [x] **The last step of Kanna, `Hvaða efni hvarfast saman?`, was rebuilt** (Siggi, 2026-12-29: the
+      sentence was unclear, and with one atom holding lone pairs "there is not much challenge in
+      this"). The student now tries six substances two at a time and says what it takes for two to
+      react.
+- [ ] **The six substances of that step:** OH⁻, NH₃ and eten against H⁺, (CH₃)₃C⁺ and HBr. Eten and
+      (CH₃)₃C⁺ react only with a strong acid present, and the step does not say so.
 - [ ] **The game marks before it names.** In part 3 the student marks the bond that breaks and the atom
       that takes its place, and the game writes the product and its name.
 - [ ] **Five places in the reactions handout need correcting.** They are listed in the document of

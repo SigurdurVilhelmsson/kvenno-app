@@ -15,7 +15,7 @@ is the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → **Lífræn e
 
 | Card                           | What the student does                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hvar eru rafeindirnar?         | Two predictions on what bonds to what, then a search: in four meetings of two substances the student presses the place the new bond's pair comes from. The words `kjarnsækið` and `rafsækið` are given only when all four are found. Not counted.                                                                                               |
+| Hvar eru rafeindirnar?         | Two predictions on what bonds to what, then a search: six substances meet two at a time, and the student finds a partner for each. Then: what does it take for two of them to react? Every rule that fails is met with a pair that breaks it. The words `kjarnsækið` and `rafsækið` are given only when the rule is found. Not counted.         |
 | 1. Kjarnsækin og rafsækin efni | A place in a molecule is marked: does it give a pair or take one, and why? The lone pairs are not drawn, so they have to be counted. 10 items.                                                                                                                                                                                                  |
 | 2. Sveigðar örvar              | The student draws the arrows by pressing where a pair is and the atom that gets it. `Athuga` then shows what those arrows make, right or wrong, so an arrow that leaves carbon with five bonds is seen to. 8 steps.                                                                                                                             |
 | 3. Kjarnsækin skiptihvörf      | One prediction (whose oxygen ends in the water when an ester forms), then: mark the bond that breaks and the atom that takes its place. The product is drawn from the marks. Alcohols, amines, esters and amides. 8 items.                                                                                                                      |
@@ -62,6 +62,10 @@ The shares of ortó, meta and para in `data/bensen.ts` are from the same book, t
 
 ## Choices
 
+- **Kanna's search asks which substances react, not where a pair stands** (Siggi, 2026-12-29). Until
+  then the student pressed the place that gives the pair, in four meetings. Most of them held one
+  atom with a lone pair, so there was nothing to choose. Each of the three that give reacts here with
+  each of the three that take, and no other two of the six do.
 - **Marking stands before naming.** Students can finish a name and still not know which bond broke, so
   the practice asks for the bond and the atom, and gives the name.
 - **The class's handout is not copied where it is not right.** SN2 is about halogen alkanes here, not

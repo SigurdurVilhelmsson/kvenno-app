@@ -1,35 +1,39 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import {
+  EquationText,
   ExploreOnward,
   ExplorePage,
   PredictionStep,
   ResultScreen,
   SectionBar,
-  Segments,
   useExploreOnward,
 } from '@shared/components';
-import { Words } from '@shared/components/Sections';
-import { useItemTop, useScreenTop } from '@shared/utils';
+import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useIsPhone, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
+  bothNames,
+  HYDROXIDE_MEETS_BROMOMETHANE,
   KANNA_SUMMARY,
   KANNA_TITLE,
-  MEETINGS,
-  notHere,
+  meet,
+  PROTON_MEETS_ETHENE,
   SEARCH_PAGE,
+  substance,
+  SUBSTANCES,
   WHERE_PROTON,
   WHICH_ATOM,
-  type Meeting,
   type Prediction,
+  type Shown,
 } from '../data/kanna';
 import { moved } from '../data/scenes';
-import { push, type Source } from '../engine/push';
+import { push } from '../engine/push';
+import { boundsOf } from '../engine/sceneLayout';
 import { sceneInWords } from '../engine/sceneWords';
 import { ElectronScene } from './ElectronScene';
 
 const PAGES = 3;
-const meeting = (id: string) => MEETINGS.find((each) => each.id === id)!;
 
 interface Props {
   onBack: () => void;
@@ -37,8 +41,9 @@ interface Props {
 }
 
 /**
- * Kanna: where OH⁻ and H⁺ go in, two predictions, and then the search for the pair that makes
- * the new bond in four meetings. Kjarnsækinn and rafsækinn are named once all four are found.
+ * Kanna: where OH⁻ and H⁺ go in, two predictions, and then a search. Six substances meet two at a
+ * time, and once each has reacted with some other the student says what it takes. Kjarnsækið and
+ * rafsækið are named only then.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
   const [page, setPage] = useState(0);
@@ -66,10 +71,15 @@ export function KannaScreen({ onBack, onComplete }: Props) {
       />
       <div ref={cardRef}>
         {page === 0 && (
-          <Predict key="kolefni" card={WHICH_ATOM} shown={meeting('brommetan')} onDone={next} />
+          <Predict
+            key="kolefni"
+            card={WHICH_ATOM}
+            shown={HYDROXIDE_MEETS_BROMOMETHANE}
+            onDone={next}
+          />
         )}
         {page === 1 && (
-          <Predict key="tvitengi" card={WHERE_PROTON} shown={meeting('eten')} onDone={next} />
+          <Predict key="tvitengi" card={WHERE_PROTON} shown={PROTON_MEETS_ETHENE} onDone={next} />
         )}
         {page === 2 && <Search onDone={next} />}
       </div>
@@ -77,15 +87,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
   );
 }
 
-function Predict({
-  card,
-  shown,
-  onDone,
-}: {
-  card: Prediction;
-  shown: Meeting;
-  onDone: () => void;
-}) {
+function Predict({ card, shown, onDone }: { card: Prediction; shown: Shown; onDone: () => void }) {
   return (
     <PredictionStep
       setup={(revealed) => (
@@ -114,7 +116,7 @@ function Predict({
 }
 
 /** What the arrows made: the scene after them, under a word that says so. */
-function Outcome({ of }: { of: Meeting }) {
+function Outcome({ of }: { of: Shown }) {
   const after = moved(push(of.scene, of.arrows), of.after);
   return (
     <div>
@@ -124,57 +126,139 @@ function Outcome({ of }: { of: Meeting }) {
   );
 }
 
-const sameSource = (one: Source, other: Source) => JSON.stringify(one) === JSON.stringify(other);
+/** A picture no wider than the narrowest phone's page. */
+const NARROW = 300;
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [at, setAt] = useState(MEETINGS[0].id);
-  const [pressed, setPressed] = useState<Readonly<Record<string, Source>>>({});
-  const found = (one: Meeting) =>
-    pressed[one.id] !== undefined && sameSource(pressed[one.id], one.from);
-  const all = MEETINGS.every(found);
-  const { viewRef, boxRef, buttonRef } = useExploreOnward(all, false);
+  const [picked, setPicked] = useState<readonly string[]>([]);
+  /** Every two that have met, each under the names of both. */
+  const [tried, setTried] = useState<readonly (readonly [string, string])[]>([]);
+  const [found, setFound] = useState(false);
+  const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
+  const pictureRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLDivElement>(null);
+  const phone = useIsPhone();
 
-  const shown = meeting(at);
-  const isFound = found(shown);
-  const last = pressed[at];
-  const press = (source: Source) => {
-    if (!isFound) setPressed((now) => ({ ...now, [at]: source }));
+  const reacts = ([one, other]: readonly [string, string]) =>
+    meet(one, other).equation !== undefined;
+  const hasReacted = (id: string) => tried.some((pair) => pair.includes(id) && reacts(pair));
+  const all = SUBSTANCES.every(({ id }) => hasReacted(id));
+  useRevealAfterCommit(all, () => ({
+    bottom: questionRef.current,
+    tops: [viewRef.current, pictureRef.current, questionRef.current],
+    focus: null,
+  }));
+
+  const press = (id: string) => {
+    // With two on screen any button begins the next two, one of theirs as well.
+    if (picked.length !== 1) return setPicked([id]);
+    const [first] = picked;
+    if (first === id) return setPicked([]);
+    setPicked([first, id]);
+    if (!tried.some((pair) => pair.includes(first) && pair.includes(id)))
+      setTried([...tried, [first, id]]);
   };
+
+  const meeting = picked.length === 2 ? meet(picked[0], picked[1]) : null;
+  const alone = picked.length === 1 ? substance(picked[0]) : null;
+  const scene = meeting?.scene ?? alone?.scene;
   return (
     <ExplorePage
       heading={SEARCH_PAGE.heading}
       body={SEARCH_PAGE.body}
       view={
         <div ref={viewRef}>
-          <Segments
-            label="Efnin sem mætast"
-            stacked
-            columns={2}
-            options={MEETINGS.map((each) => ({
-              value: each.id,
-              text: found(each) ? `${each.text} ✓` : each.text,
-            }))}
-            value={at}
-            onChoose={setAt}
-          />
-          <div className="mt-3 flex min-h-48 items-center justify-center" data-meeting={at}>
-            <ElectronScene
-              key={at}
-              scene={shown.scene}
-              label={isFound ? sceneInWords(shown.scene) : 'Ýttu á staðinn sem gefur parið'}
-              arrows={isFound ? shown.arrows : []}
-              picked={isFound ? null : last}
-              onAtom={(atom) => press({ atom })}
-              onBond={(bond) => press({ bond })}
-            />
+          <div role="group" aria-label="Efnin sex" className="grid grid-cols-3 gap-1.5">
+            {SUBSTANCES.map(({ id, text }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={picked.includes(id)}
+                onClick={() => press(id)}
+                className={`min-h-11 whitespace-nowrap rounded-lg border-2 px-0.5 text-sm font-semibold transition-colors ${
+                  picked.includes(id)
+                    ? 'border-kvenno-orange bg-orange-50 text-warm-900'
+                    : 'border-warm-200 bg-white text-warm-700 hover:border-warm-400'
+                }`}
+              >
+                {text}
+                {hasReacted(id) && (
+                  <>
+                    <span aria-hidden="true"> ✓</span>
+                    <span className="sr-only">, hefur hvarfast</span>
+                  </>
+                )}
+              </button>
+            ))}
           </div>
+          <div
+            ref={pictureRef}
+            className="mt-2 flex h-48 items-center justify-center"
+            data-meeting={picked.join(' ')}
+          >
+            {scene ? (
+              <ElectronScene
+                key={picked.join(' ')}
+                scene={scene}
+                arrows={meeting?.arrows}
+                partial={meeting?.partial ?? alone?.partial}
+                label={sceneInWords(scene)}
+                scale={phone ? Math.min(1, NARROW / boundsOf(scene).width) : 1}
+              />
+            ) : (
+              <p className="text-sm text-warm-600">Veldu fyrra efnið.</p>
+            )}
+          </div>
+          <p className="min-h-10 text-center text-sm text-warm-800" aria-live="polite" data-finding>
+            {alone && 'Veldu hitt efnið.'}
+            {meeting?.finding}
+            {meeting?.equation && (
+              <span className="block font-semibold">
+                <EquationText equation={meeting.equation} />
+              </span>
+            )}
+          </p>
+          <table className="mt-2 w-full table-fixed text-left text-sm">
+            <caption className="sr-only">Efni sem þú hefur látið mætast</caption>
+            <thead>
+              <tr className="text-xs text-warm-700">
+                <th scope="col" className="pb-1 font-semibold">
+                  Hvarfast saman
+                </th>
+                <th scope="col" className="pb-1 font-semibold">
+                  Hvarfast ekki
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="h-11 border-t border-warm-200 align-top text-warm-800">
+                {[true, false].map((which) => (
+                  <td key={String(which)} className="pt-1.5" data-met={which ? 'hvarf' : 'ekkert'}>
+                    {tried
+                      .filter((pair) => reacts(pair) === which)
+                      .map((pair) => (
+                        <span key={pair.join(' ')} className="block">
+                          {bothNames(...pair)}
+                        </span>
+                      ))}
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
         </div>
       }
     >
-      <p className="mt-3 min-h-10 text-sm text-warm-800 phone:mt-2" aria-live="polite" data-finding>
-        <Words text={isFound ? shown.finding : last ? notHere(shown.scene, last) : ''} />
-      </p>
       {all && (
+        <RuleQuestion
+          boxRef={questionRef}
+          question={SEARCH_PAGE.question}
+          rules={SEARCH_PAGE.rules}
+          found={found}
+          onFound={() => setFound(true)}
+        />
+      )}
+      {found && (
         <ExploreOnward boxRef={boxRef} buttonRef={buttonRef} onNext={onDone}>
           <Words text={SEARCH_PAGE.found} />
         </ExploreOnward>
