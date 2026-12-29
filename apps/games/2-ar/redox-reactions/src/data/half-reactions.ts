@@ -36,11 +36,11 @@ export const METHOD_HINTS: Readonly<Record<HalfReactionStep, string>> = {
   identify:
     'Berðu saman oxunartölu hvers frumefnis vinstra og hægra megin við örina. Hún hækkar þegar efnið oxast og lækkar þegar það afoxast.',
   'write-ox':
-    'Berðu saman hleðsluna vinstra og hægra megin við örina. Hver rafeind er −1, og með rafeindunum á hleðslan að vera sú sama báðum megin.',
+    'Berðu saman hleðsluna vinstra og hægra megin við örina. Hver rafeind er −1 og með rafeindunum á hleðslan að vera sú sama báðum megin.',
   'write-red':
     'Berðu saman hleðsluna vinstra og hægra megin við örina. Rafeindirnar bætast við vinstra megin og hver þeirra er −1. Þá á hleðslan að vera sú sama báðum megin.',
   balance:
-    'Finndu minnsta sameiginlega margfeldi rafeindatalnanna tveggja. Svo margar rafeindir á hvort hálfhvarf að flytja.',
+    'Finndu minnsta samfeldi rafeindafjöldans í hálfhvörfunum tveimur. Svo margar rafeindir á hvort hálfhvarf að flytja.',
 };
 
 export const problems: RedoxProblem[] = [

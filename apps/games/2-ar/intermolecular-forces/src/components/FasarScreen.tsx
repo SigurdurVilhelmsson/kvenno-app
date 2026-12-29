@@ -86,8 +86,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
         : null;
     case 'gufunarvermi':
       if (near(key * 1000)) return 'Þetta er ΔH í J/mól. Deildu með 1000 fyrir kJ/mól.';
-      if (near(key / Math.LN10))
-        return 'Þú notaðir log, en jafnan notar náttúrlega lógaritmann ln.';
+      if (near(key / Math.LN10)) return 'Þú notaðir log, en jafnan notar náttúrlega logrann ln.';
       return null;
   }
 }
@@ -348,7 +347,7 @@ function PhaseDiagram() {
         viewBox="0 0 340 210"
         className="mx-auto w-full max-w-md"
         role="img"
-        aria-label="Fasarit vatns, ekki teiknað í kvarða: ís til vinstri, vatn efst í miðju, gufa neðst til hægri. Ferlarnir þrír mætast í þrípunktinum og ferillinn milli vatns og gufu endar í markpunktinum."
+        aria-label="Fasarit vatns, ekki teiknað í réttum hlutföllum: ís til vinstri, vatn efst í miðju, gufa neðst til hægri. Ferlarnir þrír mætast í þrípunktinum og ferillinn milli vatns og gufu endar í markpunktinum."
       >
         <line x1={24} y1={186} x2={332} y2={186} stroke="#78716c" />
         <line x1={24} y1={20} x2={24} y2={186} stroke="#78716c" />
@@ -380,7 +379,7 @@ function PhaseDiagram() {
         </text>
       </svg>
       <figcaption className="text-center text-xs text-warm-600">
-        Fasarit vatns, ekki teiknað í kvarða.
+        Fasarit vatns, ekki teiknað í réttum hlutföllum.
       </figcaption>
     </figure>
   );
@@ -407,7 +406,7 @@ export function FasarScreen(screen: PracticeScreenProps) {
       {...screen}
       title={FASAR_TITLE}
       items={ITEMS}
-      summary="Á hitunarferli fer varminn ýmist í að hita efnið eða breyta fasa þess, og fasaritið segir hvaða fasi er stöðugur við hvert hitastig og þrýsting."
+      summary="Á hitunarferli fer varminn ýmist í að hita efnið eða breyta fasa þess og fasaritið segir hvaða fasi er stöðugur við hvert hitastig og þrýsting."
     >
       <section aria-labelledby="fasar-sex" className="space-y-2 text-sm text-warm-700">
         <h2 id="fasar-sex" className={HEADING}>
@@ -465,7 +464,7 @@ export function FasarScreen(screen: PracticeScreenProps) {
           Hér er q varminn, m massinn, ΔT hitabreytingin og c eðlisvarminn. Eðlisvarmi íss er{' '}
           {printDecimal(WATER.cIce)}, vatns {printDecimal(WATER.cWater)} og gufu{' '}
           {printDecimal(WATER.cSteam)} J/(g·°C). Þar sem fasinn breytist stendur hitastigið í stað
-          og ferillinn er láréttur. Slíkur kafli kallast slétta, og þar er
+          og ferillinn er láréttur. Slíkur kafli kallast slétta og þar er
         </p>
         <p className={FORMULA}>q = n · ΔH</p>
         <p>
@@ -482,7 +481,7 @@ export function FasarScreen(screen: PracticeScreenProps) {
         </h2>
         <p>
           Gufunarþrýstingur vökva hækkar með hitastigi. Sé hann þekktur við tvö hitastig má reikna
-          gufunarvermið með jöfnu Clausius og Clapeyrons:
+          gufunarvermið með Clausius-Clapeyron-jöfnunni:
         </p>
         <p className={FORMULA}>
           <span className="inline-block">ln(P₂/P₁) =</span>{' '}
@@ -490,7 +489,7 @@ export function FasarScreen(screen: PracticeScreenProps) {
         </p>
         <p>
           P₁ er gufunarþrýstingurinn við hitastigið T₁ og P₂ við T₂. Hitastigið er í kelvin og R ={' '}
-          {printDecimal(R)} J/(mól·K), svo að ΔH kemur út í J/mól. ln er náttúrlegur lógaritmi,
+          {printDecimal(R)} J/(mól·K), svo að ΔH kemur út í J/mól. ln er náttúrlegur logri,
           hnappurinn ln á reiknivélinni.
         </p>
       </section>
@@ -511,8 +510,8 @@ export function FasarScreen(screen: PracticeScreenProps) {
         </p>
         <p>
           Ferillinn milli vökva og gass endar í <strong>markpunktinum</strong>, sem er við 374 °C og
-          218 atm hjá vatni. Við hærra hitastig og þrýsting er enginn munur lengur á vökva og gasi,
-          og efnið er þá kallað ofurkritískur vökvi.
+          218 atm hjá vatni. Við hærra hitastig og þrýsting er enginn munur lengur á vökva og gasi
+          og efnið er þá kallað yfirmarksvökvi.
         </p>
         <InfoBox kind="watch">
           Ferillinn milli íss og vatns hallar örlítið til vinstri, svo að bræðslumark íss lækkar með

@@ -11198,7 +11198,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['checkbox', 'London-dreifikraftar'] },
+        { clickRole: ['checkbox', 'London-kraftar'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -11210,7 +11210,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['checkbox', 'London-dreifikraftar'] },
+        { clickRole: ['checkbox', 'London-kraftar'] },
         { clickRole: ['button', 'Athuga'] },
         // Reyna aftur ignores a press within 400 ms of appearing, and Athuga one within
         // 400 ms of Reyna aftur. The tick stays.
@@ -11226,7 +11226,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="1"]' },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['checkbox', 'London-dreifikraftar'] },
+        { clickRole: ['checkbox', 'London-kraftar'] },
         { clickRole: ['checkbox', 'Tvískauts-tvískauts kraftar'] },
         { clickRole: ['checkbox', 'Vetnistengi'] },
         { clickRole: ['button', 'Athuga'] },
@@ -11239,7 +11239,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { text: 'Hvaða millisameindakraftar eru til staðar' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['checkbox', 'London-dreifikraftar'] }],
+        answer: [{ clickRole: ['checkbox', 'London-kraftar'] }],
         verdict: { css: '.feedback-panel' },
         // A wrong first try: the second try is the way on that stays in the item.
         next: { role: 'button', name: 'Reyna aftur' },
@@ -11264,7 +11264,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           // Athuga ignores a press within 400 ms of Næsta, and Næsta one within 400 ms of
           // appearing.
           { wait: 450 },
-          { clickRole: ['checkbox', 'London-dreifikraftar'] },
+          { clickRole: ['checkbox', 'London-kraftar'] },
           { clickRole: ['button', 'Athuga'] },
           { wait: 450 },
           { clickRole: ['button', i < 9 ? 'Næsta' : 'Sjá niðurstöður'] },

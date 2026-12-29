@@ -437,7 +437,7 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
         return (
           <LabBench
             task={prompt(
-              `${salt.formula}: vigtaðu og mældu, og reiknaðu svo massa vatnsins og massa lausnarinnar.`,
+              `${salt.formula}: vigtaðu og mældu og reiknaðu svo massa vatnsins og massa lausnarinnar.`,
               `Það á að vigta um það bil ${salt.about} af ${salt.formula}. Massinn er skráður nákvæmlega eins og vogin sýnir hann.`
             )}
             apparatus={

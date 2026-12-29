@@ -191,7 +191,7 @@ export const PAIR_ITEMS: PairItem[] = [
     id: 'metan-vatn',
     title: 'Metan (CH₄) og vatn (H₂O)',
     pair: pair(placed(METHANE, 'a'), placed(WATER, 'b', 2 + APART, 1)),
-    why: 'Vetnisatómin í metani eru bundin við kolefni og bera aðeins veika hlutahleðslu, og kolefnið hefur ekkert stakt rafeindapar. Metan getur því hvorki gefið vatni vetnistengi né tekið við því.',
+    why: 'Vetnisatómin í metani eru bundin við kolefni og bera aðeins veika hlutahleðslu og kolefnið hefur ekkert stakt rafeindapar. Metan getur því hvorki gefið vatni vetnistengi né tekið við því.',
   },
   {
     id: 'ammoniak-ammoniak',
@@ -244,7 +244,7 @@ export const VETNISTENGI_INTRO = {
     },
   ],
   drawing:
-    'Í hverju dæmi eru tvær sameindir teiknaðar. Strikin eru samgild tengi og CH₃ er kolefnisatóm með þremur vetnisatómum. Teikningin sýnir ekki lögun sameindanna. Merktu atómin tvö sem vetnistengi verkar á milli, eða veldu að ekkert vetnistengi myndist.',
+    'Í hverju dæmi eru tvær sameindir teiknaðar. Strikin eru samgild tengi og CH₃ er kolefnisatóm með þremur vetnisatómum. Teikningin sýnir ekki lögun sameindanna. Merktu atómin tvö sem vetnistengi verkar á milli eða veldu að ekkert vetnistengi myndist.',
 };
 
 /** Said after a first wrong try: what is wrong with the two atoms marked, never where to look. */

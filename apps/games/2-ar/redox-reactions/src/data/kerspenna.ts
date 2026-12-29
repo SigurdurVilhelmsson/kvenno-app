@@ -1,5 +1,5 @@
 /**
- * Kerspenna: the half-cells Kanna offers and the ten Æfa items. No key is stored: E°ker, ΔG° and
+ * Kerspenna: the half-cells Kanna offers and the ten Æfa items. No key is stored: E°cell, ΔG° and
  * whether a reaction is sjálfgengt come from the book's table through `engine/kerspenna.ts`, and
  * a half-reaction's key is the table's own row. `kerspenna.test.ts` holds every item to that.
  */
@@ -84,7 +84,7 @@ interface Base {
   question: string;
 }
 
-/** E°ker of the cell two half-cells make. */
+/** E°cell of the cell two half-cells make. */
 export interface PotentialItem extends Base {
   kind: 'ecell';
   couples: readonly [Couple, Couple];
@@ -123,19 +123,19 @@ export const KER_ITEMS: readonly KerItem[] = [
     id: 'ecell-ni-cu',
     kind: 'ecell',
     couples: ['Ni2+/Ni', 'Cu2+/Cu'],
-    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Cu²⁺/Cu. Hver er E°ker?',
+    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Cu²⁺/Cu. Hver er E°cell?',
   },
   {
     id: 'ecell-mg-ag',
     kind: 'ecell',
     couples: ['Ag+/Ag', 'Mg2+/Mg'],
-    question: 'Galvaníker er gert úr hálfkerunum Ag⁺/Ag og Mg²⁺/Mg. Hver er E°ker?',
+    question: 'Galvaníker er gert úr hálfkerunum Ag⁺/Ag og Mg²⁺/Mg. Hver er E°cell?',
   },
   {
     id: 'ecell-al-ni',
     kind: 'ecell',
     couples: ['Ni2+/Ni', 'Al3+/Al'],
-    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Al³⁺/Al. Hver er E°ker?',
+    question: 'Galvaníker er gert úr hálfkerunum Ni²⁺/Ni og Al³⁺/Al. Hver er E°cell?',
   },
   {
     id: 'stefna-cu-ag',
@@ -166,14 +166,14 @@ export const KER_ITEMS: readonly KerItem[] = [
     kind: 'dg',
     couples: ['Zn2+/Zn', 'Cu2+/Cu'],
     equation: 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)',
-    question: 'Hver er ΔG° hvarfsins í kJ?',
+    question: 'Hvert er ΔG° hvarfsins í kJ?',
   },
   {
     id: 'dg-cu-ag',
     kind: 'dg',
     couples: ['Cu2+/Cu', 'Ag+/Ag'],
     equation: 'Cu(s) + 2Ag⁺(aq) → Cu²⁺(aq) + 2Ag(s)',
-    question: 'Hver er ΔG° hvarfsins í kJ?',
+    question: 'Hvert er ΔG° hvarfsins í kJ?',
   },
   {
     id: 'halfhvarf-mno4',
@@ -188,7 +188,7 @@ export const KER_ITEMS: readonly KerItem[] = [
       },
       {
         value: 'MnO₄⁻ + 4H⁺ + 5e⁻ → Mn²⁺ + 2H₂O',
-        slip: 'Fjögur O vinstra megin þurfa fjórar H₂O hægra megin, og þær átta H⁺.',
+        slip: 'Fjögur O vinstra megin þurfa fjórar H₂O hægra megin og þær átta H⁺.',
       },
       {
         value: 'MnO₄⁻ + 4H₂O + 5e⁻ → Mn²⁺ + 8H⁺',
@@ -205,7 +205,7 @@ export const KER_ITEMS: readonly KerItem[] = [
       { value: 'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O' },
       {
         value: 'Cr₂O₇²⁻ + 14H⁺ + 3e⁻ → 2Cr³⁺ + 7H₂O',
-        slip: 'Hvort Cr tekur við þremur rafeindum, og þau eru tvö: sex rafeindir.',
+        slip: 'Hvort Cr tekur við þremur rafeindum og þau eru tvö: sex rafeindir.',
       },
       {
         value: 'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → Cr³⁺ + 7H₂O',

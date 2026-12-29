@@ -114,7 +114,7 @@ export const PREDICTION = {
     { id: 'tom', label: 'Ekkert efni, aðeins varmi' },
   ],
   outcome: 'vatn',
-  caption: 'Sjóðandi vatn í nærmynd. Bólurnar eru ekki teiknaðar á kvarða.',
+  caption: 'Sjóðandi vatn í nærmynd. Bólurnar eru ekki teiknaðar í réttum hlutföllum.',
   explanation:
     'Í bólunum er vatnsgufa: heilar H₂O-sameindir. Þegar vatn sýður slitna kraftarnir á milli sameindanna en samgildu tengin innan þeirra haldast. Til að kljúfa vatn í vetni og súrefni þarf miklu meiri orku, til dæmis með rafgreiningu.',
 };

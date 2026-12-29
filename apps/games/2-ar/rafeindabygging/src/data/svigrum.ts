@@ -69,11 +69,11 @@ export function slipText(slip: Slip, filling: Filling): string {
   const noun = rafeindir(placed);
   switch (slip) {
     case 'fjoldi':
-      return `Í myndinni þinni ${noun === 'rafeind' ? 'er' : 'eru'} ${placed} ${noun}. Hlutlaust atóm hefur jafnmargar rafeindir og róteindir, og sætistalan segir hve margar róteindirnar eru.`;
+      return `Í myndinni þinni ${noun === 'rafeind' ? 'er' : 'eru'} ${placed} ${noun}. Hlutlaust atóm hefur jafnmargar rafeindir og róteindir og sætistalan segir hve margar róteindirnar eru.`;
     case 'rod':
       return 'Fjöldi rafeinda er réttur, en þær eru ekki allar í þeim undirhvolfum sem fyllast fyrst. Aufbau-reglan: undirhvolf með lægri orku fyllist áður en rafeind fer í það næsta. Röðin er sú sama og í myndinni, frá 1s til 3d.';
     case 'hund':
-      return 'Rétt margar rafeindir eru í hverju undirhvolfi, en einhvers staðar eru tvær paraðar þótt svigrúm í sama undirhvolfi sé tómt. Regla Hunds: rafeindir dreifast fyrst einar í öll svigrúm undirhvolfs áður en þær byrja að parast.';
+      return 'Réttur fjöldi rafeinda er í hverju undirhvolfi, en einhvers staðar eru tvær paraðar þótt svigrúm í sama undirhvolfi sé tómt. Regla Hunds: rafeindir dreifast fyrst einar í öll svigrúm undirhvolfs áður en þær byrja að parast.';
   }
 }
 
@@ -89,7 +89,7 @@ export const SVIGRUM_INTRO = {
     },
     {
       name: 'Einsetulögmál Paulis',
-      text: 'Í hverju svigrúmi rúmast mest tvær rafeindir, og þá með gagnstæðan spuna: ein ör upp og ein niður.',
+      text: 'Í hverju svigrúmi rúmast mest tvær rafeindir og þá með gagnstæðan spuna: ein ör upp og ein niður.',
     },
     {
       name: 'Regla Hunds',

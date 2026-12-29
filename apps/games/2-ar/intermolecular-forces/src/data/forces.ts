@@ -21,7 +21,7 @@ export interface Force {
 export const FORCES: readonly Force[] = [
   {
     id: 'london',
-    name: 'London-dreifikraftar',
+    name: 'London-kraftar',
     short: 'London',
     text: 'Rafeindirnar eru á stöðugri hreyfingu. Eitt augnablik geta þær verið fleiri öðrum megin í sameindinni. Þá er hún tímabundið tvískaut: annar endinn er neikvæður og hinn jákvæður. Hún ýtir við rafeindum næstu sameindar og endarnir dragast saman. Þetta gerist í öllum sameindum.',
     caption: 'Tvær Cl₂-sameindir. Bláa skýið er rafeindirnar, þéttara þar sem þær eru fleiri.',

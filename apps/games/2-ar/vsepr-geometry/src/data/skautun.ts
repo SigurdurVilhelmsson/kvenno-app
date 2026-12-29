@@ -98,7 +98,7 @@ export const SKAUTUN_ITEMS: SkautunItem[] = [
   {
     id: 'bf3',
     formula: 'BF₃',
-    name: 'Bórþríflúoríð',
+    name: 'Bórtríflúoríð',
     shape: 'trigonal-planar',
     central: 'B',
     outer: ['F', 'F', 'F'],
@@ -274,7 +274,7 @@ export function explanation(molecule: PolarMolecule): string {
   const all = `Tengisvægin ${NEUTER_COUNT[count]}`;
   return verdict.polar
     ? `${bonds} ${all} jafnast ekki út í þessari lögun: þau leggjast saman og summan vísar að ${verdict.negativeEnd}-enda sameindarinnar. Neikvæði endinn er ${atEnd(molecule, verdict.negativeEnd)}.`
-    : `${bonds} ${all} eru jafn stór og dreifast jafnt um ${molecule.central}-atómið, svo þau jafnast út. Summan er núll og sameindin er óskautuð.`;
+    : `${bonds} ${all} eru jafnstór og dreifast jafnt um ${molecule.central}-atómið, svo þau jafnast út. Summan er núll og sameindin er óskautuð.`;
 }
 
 /**
@@ -291,7 +291,7 @@ export function firstMiss(molecule: PolarMolecule, picked: string): string {
   }
   return molecule.outer.length === 1
     ? `Neikvæði endinn er ${atEnd(molecule, picked)} ef tengisvægið vísar að ${picked}. Tengisvægi vísar að rafneikvæðara atóminu: berðu gildin saman.`
-    : `Neikvæði endinn er ${atEnd(molecule, picked)} ef summa tengisvæganna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`;
+    : `Neikvæði endinn er ${atEnd(molecule, picked)} ef summa tengisvægjanna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`;
 }
 
 /** What a screen reader is told of a drawing: the atoms, the shape and, when drawn, the arrows. */
@@ -323,4 +323,4 @@ export const BOND_MOMENT =
 export const ARROW_RULE =
   'Tengisvægi er teiknað sem ör eftir tenginu, að rafneikvæðara atóminu. Örin er því lengri sem munurinn á rafneikvæðni er meiri.';
 
-export const QUESTION = 'Er sameindin skautuð, og hvar er þá neikvæði endinn?';
+export const QUESTION = 'Er sameindin skautuð og hvar er þá neikvæði endinn?';

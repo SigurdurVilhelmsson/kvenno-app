@@ -38,7 +38,7 @@ describe('a wrong set of forces', () => {
     const all: ForceId[] = ['london', 'dipole', 'hydrogen'];
     const one = forceSlipLines(all, new Set(['london', 'dipole']));
     const two = forceSlipLines(all, new Set(['london']));
-    expect(one).toEqual(['Það sem þú valdir er rétt, en það vantar í svarið.']);
+    expect(one).toEqual(['Það sem þú valdir er rétt, en eitthvað vantar í svarið.']);
     // With three forces to pick from, "two are missing" would be the answer.
     expect(two).toEqual(one);
     for (const line of [...one, ...two]) {
@@ -51,7 +51,7 @@ describe('a wrong set of forces', () => {
     const lines = forceSlipLines(['london', 'dipole'], new Set(['hydrogen']));
     expect(lines).toEqual([
       'Vetnistengi krefjast H sem er bundið beint við N, O eða F.',
-      'Það vantar líka í svarið.',
+      'Eitthvað vantar líka í svarið.',
     ]);
   });
 
@@ -62,12 +62,10 @@ describe('a wrong set of forces', () => {
 
 describe('the forces as the answer names them', () => {
   it('reads as a sentence, London with its capital', () => {
-    expect(listForces(['london'])).toBe('London-dreifikraftar');
-    expect(listForces(['london', 'dipole'])).toBe(
-      'London-dreifikraftar og tvískauts-tvískauts kraftar'
-    );
+    expect(listForces(['london'])).toBe('London-kraftar');
+    expect(listForces(['london', 'dipole'])).toBe('London-kraftar og tvískauts-tvískauts kraftar');
     expect(listForces(['london', 'dipole', 'hydrogen'])).toBe(
-      'London-dreifikraftar, tvískauts-tvískauts kraftar og vetnistengi'
+      'London-kraftar, tvískauts-tvískauts kraftar og vetnistengi'
     );
   });
 });

@@ -79,7 +79,7 @@ export const challenges: Challenge[] = [
         text: 'Etanól hefur sterkari London-krafta',
         correct: false,
         explanation:
-          'London-kraftarnir eru svipaðir, því að sameindirnar hafa jafn margar rafeindir.',
+          'London-kraftarnir eru svipaðir, því að sameindirnar hafa jafnmargar rafeindir.',
       },
     ],
     hint: 'Við hvaða atóm er H bundið í hvorri sameind?',
@@ -131,7 +131,7 @@ export const challenges: Challenge[] = [
     type: 'real_world',
     title: 'Af hverju er vatn seigt?',
     scenario:
-      'Vatn rennur hægar en aseton og bensín. Það er seigara: viðnám þess gegn því að renna er meira.',
+      'Vatn rennur hægar en asetón og bensín. Það er seigara: viðnám þess gegn því að renna er meira.',
     question: 'Af hverju er vatn seigara en margir lífrænir leysar?',
     options: [
       {
@@ -139,7 +139,7 @@ export const challenges: Challenge[] = [
         text: 'Vatnssameindin er þyngri',
         correct: false,
         explanation:
-          'Vatnssameindin er léttari en sameindir lífrænna leysa: 18 g/mól á móti 58 g/mól í asetoni.',
+          'Vatnssameindin er léttari en sameindir lífrænna leysa: 18 g/mól á móti 58 g/mól í asetóni.',
       },
       {
         id: 'b',
@@ -161,7 +161,7 @@ export const challenges: Challenge[] = [
         explanation: 'Hreint vatn er líka seigara en margir lífrænir leysar.',
       },
     ],
-    hint: 'Hvaða kraftar verka á milli vatnssameinda en ekki á milli asetonsameinda?',
+    hint: 'Hvaða kraftar verka á milli vatnssameinda en ekki á milli asetónsameinda?',
     conceptNote:
       'Því sterkari sem kraftarnir á milli sameinda eru, því erfiðara eiga þær með að hreyfast hver fram hjá annarri og því meiri er seigjan.',
   },
@@ -207,9 +207,9 @@ export const challenges: Challenge[] = [
   {
     id: 5,
     type: 'real_world',
-    title: 'Af hverju loðir gekkó við veggi?',
+    title: 'Af hverju loðir gekkói við veggi?',
     scenario:
-      'Gekkóar geta gengið upp glugga og hangið í lofti án líms eða sogskála. Undir tánum eru hundruð þúsunda örsmárra hára.',
+      'Gekkóar geta gengið upp glugga og hangið neðan í loftinu án líms eða sogskála. Undir tánum eru hundruð þúsunda örsmárra hára.',
     question: 'Hvaða kraftar halda þeim uppi?',
     options: [
       {
@@ -314,7 +314,7 @@ export const challenges: Challenge[] = [
         text: 'Vatn er óvenjulega þungt',
         correct: false,
         explanation:
-          'Sameindirnar eru þær sömu í ís og vatni og jafn þungar. Munurinn er hve þétt þær liggja.',
+          'Sameindirnar eru þær sömu í ís og vatni og jafnþungar. Munurinn er hve þétt þær liggja.',
       },
     ],
     hint: 'Hvernig raðast sameindirnar í kristalnum og hvernig í vökvanum?',

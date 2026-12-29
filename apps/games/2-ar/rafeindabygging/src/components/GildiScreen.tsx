@@ -355,8 +355,8 @@ export function GildiScreen({ onComplete, onBack }: Props) {
                 <Config>[Ar] 4s¹</Config>: ein gildisrafeind og átján kjarnarafeindir.
               </p>
               <p>
-                Fjöldinn er sá sami niður hvern aðalflokk. Öll frumefni í flokki 1 hafa til dæmis
-                eina gildisrafeind.
+                Fjöldinn er sá sami niður eftir hverjum aðalflokki. Öll frumefni í flokki 1 hafa til
+                dæmis eina gildisrafeind.
               </p>
               <InfoBox kind="watch">
                 Teldu eftir hvolfum en ekki eftir því hvað er skrifað á eftir eðalgasinu. Arsen er{' '}

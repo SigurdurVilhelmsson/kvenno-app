@@ -54,7 +54,7 @@ const SRC_BORN_HABER =
 const csfSteps = {
   sublimation: {
     id: 'eq1',
-    step: 'Þurrgufun sesíns',
+    step: 'Þurrgufun sesíums',
     reactants: 'Cs(s)',
     products: 'Cs(g)',
     deltaH: CSF_CYCLE.sublimation,
@@ -72,7 +72,7 @@ const csfSteps = {
   },
   ionisation: {
     id: 'eq3',
-    step: 'Jónunarorka sesíns',
+    step: 'Jónunarorka sesíums',
     reactants: 'Cs(g)',
     products: 'Cs⁺(g) + e⁻',
     deltaH: CSF_CYCLE.ionisation,
@@ -258,14 +258,14 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq1', reverse: false, multiply: 1 },
       { equationId: 'eq2', reverse: false, multiply: 1 },
     ],
-    hint: 'NO er milliefni. Leggðu saman til að NO styttist út.',
+    hint: 'NO er milliefni. Leggðu jöfnurnar saman svo að NO styttist út.',
     explanation: 'Jöfnur 1 + 2: NO styttist út. 90,3 + (−57,1) = 33,2 kJ',
   },
   {
     id: 5,
     title: 'SO₃: snertiferlið',
     description:
-      '🏭 Í snertiferlinu er brennisteinssýra framleidd, og SO₃ er skref á leiðinni. Finndu ΔH þegar SO₂ verður að SO₃.',
+      '🏭 Í snertiferlinu er brennisteinssýra framleidd og SO₃ er skref á leiðinni. Finndu ΔH þegar SO₂ verður að SO₃.',
     targetEquation: {
       reactants: 'SO₂(g) + ½O₂(g)',
       products: 'SO₃(g)',
@@ -300,7 +300,7 @@ export const PUZZLES: Puzzle[] = [
     id: 6,
     title: 'Termít: járnbrautarteinar soðnir saman',
     description:
-      '🔥 Termít-hvarfið verður svo heitt (um 2700 °C) að járnið bráðnar, og það er notað til að sjóða saman járnbrautarteina. Finndu ΔH fyrir hvarfið.',
+      '🔥 Termít-hvarfið verður svo heitt (um 2700 °C) að járnið bráðnar og það er notað til að sjóða saman járnbrautarteina. Finndu ΔH fyrir hvarfið.',
     targetEquation: {
       reactants: '2Al(s) + Fe₂O₃(s)',
       products: 'Al₂O₃(s) + 2Fe(s)',
@@ -328,12 +328,12 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq1', reverse: false, multiply: 1 },
       { equationId: 'eq2', reverse: true, multiply: 1 },
     ],
-    hint: 'Fe₂O₃ er hvarfefni í markmiðinu (neysla), en myndefni í jöfnu 2 (myndun).',
+    hint: 'Fe₂O₃ er hvarfefni í markmiðsjöfnunni (eyðist) en myndefni í jöfnu 2 (myndast).',
     explanation: 'Jafna 1 + öfug jafna 2: −1676 + 824,2 = −851,8 kJ. Þetta er termít-hvarfið.',
   },
   {
     id: 7,
-    title: 'Grindarorka sesínflúoríðs: Born-Haber-hringferlið',
+    title: 'Grindarorka sesíumflúoríðs: Born-Haber-hringferlið',
     description:
       '🧂 Grindarorka er orkan sem þarf til að aðskilja eitt mól af föstu jónaefni í jónir á gasformi. Hana er ekki hægt að mæla beint, en Born-Haber-hringferlið reiknar hana með lögmáli Hess úr skrefum sem má mæla.',
     targetEquation: {

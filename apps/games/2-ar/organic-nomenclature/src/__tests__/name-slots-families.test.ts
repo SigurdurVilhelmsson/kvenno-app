@@ -145,7 +145,7 @@ describe('step 1: the chain the group is on', () => {
       const trace = traceParent(mol, named.parents, new Set([...parent.atoms, ...beyond]));
       expect(trace.kind, smiles).toBe('across-oxygen');
       expect(parentHint(trace, parent, 1, bondCount(mol), main)).toBe(
-        'Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í, og hinn hlutinn er nefndur sér, fremst í nafninu.'
+        'Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í og hinn hlutinn er nefndur sér, fremst í nafninu.'
       );
     }
   });
@@ -454,7 +454,7 @@ describe('what is said of the drawing to someone who cannot see it', () => {
       'Keðjan er merkt, 4 kolefni. Tvítengt súrefni og OH-hópur eru tengd við keðjuna.'
     );
     expect(marked(ESTER)).toBe(
-      'Keðjan er merkt, 2 kolefni. Tvítengt súrefni er tengt við keðjuna, og annað súrefni tengir það kolefni við hóp með tveimur kolefnum.'
+      'Keðjan er merkt, 2 kolefni. Tvítengt súrefni er tengt við keðjuna og annað súrefni tengir það kolefni við hóp með tveimur kolefnum.'
     );
     expect(marked(RING_KETONE)).toBe(
       'Hringurinn er merktur, 5 kolefni. Hliðarhópur með einu kolefni er tengdur við hringinn. Tvítengt súrefni er tengt við hringinn.'
@@ -475,7 +475,7 @@ describe('what is said of the drawing to someone who cannot see it', () => {
       'Keðjan er merkt og númeruð, 5 kolefni. OH-hópur er tengdur við kolefni 4. Tvítengt súrefni er tengt við kolefni 2.'
     );
     expect(numbered(ESTER)).toBe(
-      'Keðjan er merkt og númeruð, 2 kolefni. Tvítengt súrefni er tengt við kolefni 1, og annað súrefni tengir það kolefni við hóp með tveimur kolefnum.'
+      'Keðjan er merkt og númeruð, 2 kolefni. Tvítengt súrefni er tengt við kolefni 1 og annað súrefni tengir það kolefni við hóp með tveimur kolefnum.'
     );
   });
 });

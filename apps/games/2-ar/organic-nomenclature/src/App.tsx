@@ -54,7 +54,7 @@ function MenuPart({ id, title, children }: { id: string; title: string; children
 const OWN_LIST = '/efnafraedi/2-ar/games/';
 const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
 export const YEAR_3_SECTIONS =
-  'Námsefni EFNA3LÍ05: nafnareglurnar, og svo æfingarnar fjórar undir Framhald í EFNA3LÍ05.';
+  'Námsefni EFNA3LÍ05: nafnareglurnar og svo æfingarnar fjórar undir Framhald í EFNA3LÍ05.';
 
 function openedFromYear3(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '3';
@@ -421,7 +421,8 @@ function App() {
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju lífræn nafnagift?</h2>
             <p className="text-sm text-amber-700">
               Lyfjaefnafræðingar, líftæknifræðingar og matvælafræðingar nota IUPAC-nöfn daglega.
-              Rétt nafn segir uppbyggingu sameindarinnar — forsenda samskipta í vísindum.
+              Rétt nafn segir til um byggingu sameindarinnar, svo að allir vita um hvaða efni er
+              rætt.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

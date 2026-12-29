@@ -42,7 +42,7 @@ describe('Part 2 opens on a worked walkthrough', () => {
 
   it('of PCl₃, which it never asks the student to draw', () => {
     const { ui, container } = mount(2);
-    expect(ui.getByRole('heading', { name: 'Dæmi á undan: PCl₃' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: 'Sýnidæmi: PCl₃' })).toBeTruthy();
     expect(molecules).not.toContain('PCl₃');
     expect(molecules).toContain('H₂O');
     // No board until the walkthrough is finished or skipped.
@@ -82,7 +82,7 @@ describe('Part 2 opens on a worked walkthrough', () => {
 describe('Part 3 opens on a worked example', () => {
   it('about CO₂ and SO₂, which it never asks about', () => {
     const { ui, container } = mount(3);
-    expect(ui.getByRole('heading', { name: 'Dæmi á undan: koldíoxíð' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: 'Sýnidæmi: koldíoxíð' })).toBeTruthy();
     const molecules = level3.map((challenge) => challenge.molecule);
     for (const m of ['CO₂', 'SO₂']) expect(molecules).not.toContain(m);
     expect(molecules).toContain('CO');

@@ -384,7 +384,7 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
           id: 'a',
           text: `Mg er hægra megin við Cu í ${R} og tekur því rafeindir frá Cu²⁺.`,
           correct: false,
-          look: `Skoðaðu aftur hvoru megin við Mg koparinn stendur í ${R}, og hvort efnið er málmur og hvort jón.`,
+          look: `Skoðaðu aftur hvoru megin við Mg koparinn stendur í ${R} og hvort efnið er málmur og hvort jón.`,
         },
         {
           id: 'b',

@@ -34,7 +34,7 @@ const diagram = (ui: Ui): HTMLElement => ui.getByTestId('oxidation-numbers');
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 
-const LABELS = /oxast|tapar|öðlast/i;
+const LABELS = /oxast|tapar|tekur við/i;
 
 /** Pick an option of item `index`, right or wrong, and check it. */
 function answer(section: Section, index: number, right = true) {
@@ -77,7 +77,7 @@ describe('Part 2 does not print the answer above its question', () => {
     wait(3000);
     const boxOf = (half: string) => diagram(ui).querySelector(`[data-half="${half}"]`)?.textContent;
     expect(boxOf('oxun')).toBe('Na oxastHvert atóm tapar 1 rafeind.');
-    expect(boxOf('afoxun')).toBe('Cl afoxastHvert atóm öðlast 1 rafeind.');
+    expect(boxOf('afoxun')).toBe('Cl afoxastHvert atóm tekur við 1 rafeind.');
   });
 
   it('does not say what is reduced in the verdict on what is oxidised', () => {

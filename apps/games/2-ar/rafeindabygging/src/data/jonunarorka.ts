@@ -184,7 +184,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'laegri', label: 'Miklu lægri en hjá helíum' },
     ],
     outcome: 'laegri',
-    explanation: `Fyrsta jónunarorka litíums er ${kJ(Li.kJ)} kJ/mól. Innsta hvolfið er fullt með tvær rafeindir, svo sú þriðja byrjar nýtt hvolf, fjær kjarnanum, og er laust bundin. Sama fall sést við natríum og kalíum: þar byrjar líka nýtt hvolf, og ný lota í lotukerfinu.`,
+    explanation: `Fyrsta jónunarorka litíums er ${kJ(Li.kJ)} kJ/mól. Innsta hvolfið er fullt með tvær rafeindir, svo sú þriðja byrjar nýtt hvolf, fjær kjarnanum, og er laust bundin. Sama fall sést við natríum og kalíum: þar byrjar líka nýtt hvolf og ný lota í lotukerfinu.`,
   },
   {
     id: 'undirhvolf',
@@ -201,7 +201,7 @@ export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'porun',
     setup:
-      'Rafeindir eru í svigrúmum, svæðum sem rúma mest tvær rafeindir hvert. Undirhvolfið 2p hefur þrjú svigrúm, og í nitri eru þrjár rafeindir í 2p.',
+      'Rafeindir eru í svigrúmum, svæðum sem rúma mest tvær rafeindir hvert. Undirhvolfið 2p hefur þrjú svigrúm og í nitri eru þrjár rafeindir í 2p.',
     drawn: `Kolefni: ${kJ(C.kJ)} kJ/mól. Nitur: ${kJ(N.kJ)} kJ/mól.`,
     question: `Súrefni (sætistala ${O.z}) hefur fjórar rafeindir í 2p. Hvernig er fyrsta jónunarorka þess miðað við nitur?`,
     options: [
@@ -209,9 +209,9 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'laegri', label: 'Lægri en hjá nitri' },
     ],
     outcome: 'laegri',
-    explanation: `Fyrsta jónunarorka súrefnis er ${kJ(O.kJ)} kJ/mól, aðeins lægri en hjá nitri. Í nitri er ein rafeind í hverju 2p-svigrúmi. Fjórða 2p-rafeind súrefnis verður að deila svigrúmi með annarri, og tvær rafeindir í sama svigrúmi hrinda hvor annarri frá sér. Þess vegna er auðveldara að fjarlægja hana. Sama dýfa sést við brennistein.`,
+    explanation: `Fyrsta jónunarorka súrefnis er ${kJ(O.kJ)} kJ/mól, aðeins lægri en hjá nitri. Í nitri er ein rafeind í hverju 2p-svigrúmi. Fjórða 2p-rafeind súrefnis verður að deila svigrúmi með annarri og tvær rafeindir í sama svigrúmi hrinda hvor annarri frá sér. Þess vegna er auðveldara að fjarlægja hana. Sama dýfa sést við brennistein.`,
   },
 ];
 
 export const KANNA_SUMMARY =
-  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun, og um hana er fjallað í hlutunum sem á eftir koma.';
+  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun og um hana er fjallað í hlutunum sem á eftir koma.';

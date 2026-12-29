@@ -194,14 +194,14 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             <p className="text-warm-700">
               Redox-hvarf, eða oxunar-afoxunarhvarf, er efnahvarf þar sem rafeindir flytjast frá
               einu efni til annars. Efnið sem tapar rafeindum <strong>oxast</strong> og efnið sem
-              öðlast þær <strong>afoxast</strong>.
+              tekur við þeim <strong>afoxast</strong>.
             </p>
             <div className="grid grid-cols-2 gap-4 phone:gap-3">
               <HalfBox half="oxun" heading="Oxun">
                 Efnið tapar rafeindum. Oxunartalan hækkar.
               </HalfBox>
               <HalfBox half="afoxun" heading="Afoxun">
-                Efnið öðlast rafeindir. Oxunartalan lækkar.
+                Efnið tekur við rafeindum. Oxunartalan lækkar.
               </HalfBox>
             </div>
             <h2 className="text-lg font-bold text-warm-800">Hvað er oxunartala?</h2>
@@ -212,7 +212,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             </p>
             <InfoBox heading="Dæmi: Ca + F₂ → CaF₂">
               <p>Kalsíum fer úr 0 í +2: það tapar rafeindum og oxast.</p>
-              <p>Flúor fer úr 0 í −1: það öðlast rafeindir og afoxast.</p>
+              <p>Flúor fer úr 0 í −1: það tekur við rafeindum og afoxast.</p>
             </InfoBox>
           </div>
           <div className="flex">

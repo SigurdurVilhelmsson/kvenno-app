@@ -73,7 +73,7 @@ export const challenges: RateLawChallenge[] = [
     correctOrderA: 1,
     correctOrderB: 2,
     rateConstantUnit: 'M⁻²s⁻¹',
-    hint: 'Berðu saman tilraunir þar sem aðeins einn styrkur breytist',
+    hint: 'Berðu saman tilraunir þar sem aðeins einn styrkur breytist.',
     explanation:
       'Tilraunir 1 og 2: [A] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [B] tvöfaldast og hraðinn fjórfaldast, svo stigið er 2.',
   },
@@ -129,7 +129,7 @@ export const challenges: RateLawChallenge[] = [
     correctOrderA: 1,
     correctOrderB: 1,
     rateConstantUnit: 'M⁻¹s⁻¹',
-    hint: 'Í tilraunum 1 og 3 þrefaldast [Br⁻]. Hve margfaldast hraðinn þá?',
+    hint: 'Í tilraunum 1 og 3 þrefaldast [Br⁻]. Hve margfaldur verður hraðinn þá?',
     explanation:
       'Tilraunir 1 og 2: [BrO₃⁻] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [Br⁻] þrefaldast og hraðinn þrefaldast, svo stigið er 1. Hvarfið er líka 2. stigs með tilliti til H⁺, en [H⁺] breytist ekki hér, svo gildið sem reiknast úr töflunni er k[H⁺]², ekki k sjálfur.',
   },

@@ -851,7 +851,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                       // item 72).
                       showPartialCharges={molecule.isPolar && settled}
                       showDipoleMoment={molecule.isPolar && settled}
-                      ariaLabel={`${molecule.name} sameindaformúla`}
+                      ariaLabel={`${molecule.name}, teikning af sameindinni`}
                     />
                   ) : (
                     <MoleculeViewer3DLazy

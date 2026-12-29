@@ -57,8 +57,8 @@ const TASK: Readonly<Record<Step, string>> = {
   afoxun: 'Stilltu afoxunarhálfhvarfið.',
   margfaldarar:
     'Með hvaða tölu þarf að margfalda hvort hálfhvarf, svo að oxunin gefi jafnmargar rafeindir og afoxunin tekur við?',
-  summa: 'Leggðu hálfhvörfin saman. Hve mikið verður eftir af {H₂O} og {H⁺}, og hvorum megin?',
-  basi: 'Færðu jöfnuna yfir í basíska lausn. Hve mikið verður eftir af {H₂O} og {OH⁻}, og hvorum megin?',
+  summa: 'Leggðu hálfhvörfin saman. Hve mikið verður eftir af {H₂O} og {H⁺} og hvorum megin?',
+  basi: 'Færðu jöfnuna yfir í basíska lausn. Hve mikið verður eftir af {H₂O} og {OH⁻} og hvorum megin?',
 };
 
 /** What the student has set for the step on screen. */

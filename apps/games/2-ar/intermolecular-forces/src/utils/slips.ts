@@ -8,7 +8,7 @@ export type ForceId = 'london' | 'dipole' | 'hydrogen';
 
 /** The three forces as they read inside a sentence. London is a name and keeps its capital. */
 const FORCE_IN_SENTENCE: Record<ForceId, string> = {
-  london: 'London-dreifikraftar',
+  london: 'London-kraftar',
   dipole: 'tvískauts-tvískauts kraftar',
   hydrogen: 'vetnistengi',
 };
@@ -37,12 +37,12 @@ export function forceSlipLines(correct: readonly ForceId[], ticked: ReadonlySet<
   return [
     ...rules,
     rules.length === 0
-      ? 'Það sem þú valdir er rétt, en það vantar í svarið.'
-      : 'Það vantar líka í svarið.',
+      ? 'Það sem þú valdir er rétt, en eitthvað vantar í svarið.'
+      : 'Eitthvað vantar líka í svarið.',
   ];
 }
 
-/** "London-dreifikraftar, tvískauts-tvískauts kraftar og vetnistengi", for `Rétt svar: …`. */
+/** "London-kraftar, tvískauts-tvískauts kraftar og vetnistengi", for `Rétt svar: …`. */
 export function listForces(ids: readonly ForceId[]): string {
   const names = ids.map((id) => FORCE_IN_SENTENCE[id]);
   if (names.length <= 1) return names.join('');

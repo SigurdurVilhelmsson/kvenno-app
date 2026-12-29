@@ -105,7 +105,7 @@ function HotMetal() {
       </div>
       <p aria-live="polite" className="text-sm text-warm-900">
         Lokahitastig: <strong>{printDecimal(tf, 1)} °C</strong>. Vatnið tók til sín{' '}
-        {printDecimal(q / 1000, 2)} kJ, og málmurinn gaf jafnmikið frá sér. Eðlisvarmi:{' '}
+        {printDecimal(q / 1000, 2)} kJ og málmurinn gaf jafnmikið frá sér. Eðlisvarmi:{' '}
         {printDecimal(c, 3)} J/(g·°C).
       </p>
       <p className="text-sm text-warm-700">
@@ -122,7 +122,7 @@ export function Varmamaelingar(props: HeatSectionProps) {
       {...props}
       title={VARMAMAELINGAR_TITLE}
       problems={VARMAMAELINGAR_PROBLEMS}
-      summary="Varmamælir mælir q með q = m·c·ΔT. Varminn sem lausnin tekur til sín kom frá hvarfinu, og því er q(hvarf) = −q(lausn)."
+      summary="Varmamælir mælir q með q = c × m × ΔT. Varminn sem lausnin tekur til sín kom frá hvarfinu og því er q(hvarf) = −q(lausn)."
       teaching={
         <>
           <InfoBox level={2} heading="Varmi og eðlisvarmi">
@@ -131,7 +131,7 @@ export function Varmamaelingar(props: HeatSectionProps) {
               °C. Vatn hefur háan eðlisvarma, {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C), en
               flestir málmar undir 1 J/(g·°C). Varminn sem efni tekur til sín eða gefur frá sér er
             </p>
-            <p className="my-2 text-center text-base font-semibold text-warm-900">q = m · c · ΔT</p>
+            <p className="my-2 text-center text-base font-semibold text-warm-900">q = c × m × ΔT</p>
             <p>
               Hér er q varminn í júlum (J), m massinn í grömmum og ΔT = T(lok) − T(upphaf). Hitni
               efnið er q jákvætt, kólni það er q neikvætt. Massi sinnum eðlisvarmi, m · c, er{' '}
@@ -142,7 +142,7 @@ export function Varmamaelingar(props: HeatSectionProps) {
           <InfoBox level={2} heading="Varmamælir">
             <p>
               Í varmamæli fer enginn varmi út í umhverfið. Lausnin tekur til sín varmann sem hvarfið
-              gefur frá sér, og því er
+              gefur frá sér og því er
             </p>
             <p className="my-2 text-center text-base font-semibold text-warm-900">
               q(hvarf) = −q(lausn)
@@ -158,7 +158,7 @@ export function Varmamaelingar(props: HeatSectionProps) {
                 {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C).
               </li>
               <li>
-                <strong>Sprengivarmamælir</strong> er lokað stálhylki í vatni, og efnið er brennt
+                <strong>Sprengivarmamælir</strong> er lokað stálhylki í vatni og efnið er brennt
                 inni í hylkinu. Hylkið er kallað sprengja. Það hitnar líka, svo að varminn sem það
                 tekur til sín bætist við varmann sem vatnið tekur til sín.
               </li>

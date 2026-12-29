@@ -37,7 +37,7 @@ export const SHAPES: readonly Shape[] = [
     molecularGeometry: 'Þríhyrningslaga flatt',
     bondAngle: '120°',
     example: 'BF₃',
-    exampleName: 'bórþríflúoríð',
+    exampleName: 'bórtríflúoríð',
     why: 'Svæðin þrjú dreifast jafnt í einu plani og vísa út í horn þríhyrnings.',
   },
   {

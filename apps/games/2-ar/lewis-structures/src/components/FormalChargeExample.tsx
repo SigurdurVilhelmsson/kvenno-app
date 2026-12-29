@@ -74,7 +74,7 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
     <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 phone:p-3 space-y-5 phone:space-y-3">
       <div>
         <h2 className="text-xl sm:text-2xl font-bold text-warm-800 phone:text-lg">
-          Dæmi á undan: koldíoxíð
+          Sýnidæmi: koldíoxíð
         </h2>
         <p className="text-sm text-warm-600 mt-1">
           Hvorki CO₂ né SO₂ kemur fyrir í spurningunum á eftir.
@@ -133,10 +133,10 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">3. Vok: brennisteinsdíoxíð, SO₂</h3>
         <p className="text-sm text-warm-700">
-          Stundum má teikna fleiri en eina jafngilda Lewis-formúlu sem greinast aðeins á því hvar
+          Stundum má teikna fleiri en eina jafngilda Lewis-formúlu þar sem eini munurinn er hvar
           tengin liggja. Þær kallast <strong>vokmyndir</strong>. Í SO₂ getur tvítengið verið við
-          hvort O-atómið sem er. Formlegu hleðslurnar eru jafn stórar í báðum, svo þær skera ekki
-          úr. Þeim er sleppt á myndunum:
+          hvort O-atómið sem er. Formlegu hleðslurnar eru jafnstórar í báðum, svo þær skera ekki úr.
+          Þeim er sleppt á myndunum:
         </p>
         <div className="flex justify-center items-center gap-3 phone:flex-col phone:gap-1">
           <LewisStructure
@@ -157,7 +157,7 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         </div>
         <p className="text-sm text-warm-700">
           Sameindin sveiflast ekki á milli vokmyndanna. Raunveruleg rafeindabygging hennar er alltaf
-          meðaltal þeirra, <strong>vokblendingur</strong>, og bæði S–O tengin eru jafnlöng.
+          meðaltal þeirra, <strong>vokblendingur</strong> og bæði S–O tengin eru jafnlöng.
         </p>
       </section>
 

@@ -186,7 +186,7 @@ function ethanol(): HeatProblem {
         text: 'Í etýleni er tvítengi milli kolefnisatómanna: það er D(C=C) sem rofnar.',
       },
     ],
-    source: `${SRC_7_5}, „Kannaðu þekkingu þína“ eftir dæmið um metanól`,
+    source: `${SRC_7_5}, „Prófaðu þekkingu þína“ eftir dæmið um metanól`,
   });
 }
 
@@ -253,14 +253,14 @@ function etheneBurns(): HeatProblem {
           ['C=O', 2],
           ['O–H', 4],
         ]),
-        text: 'Í hverri CO₂-sameind eru tvö C=O-tengi, og sameindirnar eru tvær.',
+        text: 'Í hverri CO₂-sameind eru tvö C=O-tengi og sameindirnar eru tvær.',
       },
       {
         value: bondEnthalpy(broken, [
           ['C=O', 4],
           ['O–H', 2],
         ]),
-        text: 'Í hverri H₂O-sameind eru tvö O–H-tengi, og sameindirnar eru tvær.',
+        text: 'Í hverri H₂O-sameind eru tvö O–H-tengi og sameindirnar eru tvær.',
       },
     ],
     note: `Úr myndunarvermi fæst ${signed(Math.round(ETHENE_FROM_FORMATION))} kJ. Tengin í CO₂ eru sterkari en meðalgildið fyrir C=O, svo matið víkur hér talsvert frá.`,

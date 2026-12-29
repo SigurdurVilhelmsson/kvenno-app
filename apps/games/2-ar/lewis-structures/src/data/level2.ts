@@ -129,11 +129,11 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'Rafeindirnar eru 11. Þegar fjöldinn er oddatala er ein rafeind ópöruð.',
-      'Milli N og O er tvítengi, og O hefur 2 stök pör.',
+      'Milli N og O er tvítengi og O hefur 2 stök pör.',
       'N hefur 1 stakt par og 1 óparaða rafeind.',
     ],
     finalExplanation:
-      'Milli N og O er tvítengi, og ein ópöruð rafeind er á N. Sameind með óparaða rafeind kallast stakeind og er yfirleitt mjög hvarfgjörn.',
+      'Milli N og O er tvítengi og ein ópöruð rafeind er á N. Sameind með óparaða rafeind kallast stakeind og er yfirleitt mjög hvarfgjörn.',
   },
   {
     id: 6,
@@ -151,12 +151,12 @@ export const challenges: Level2Challenge[] = [
       'Cl hefur 3 stök pör: þegar tengið er teiknað eru 8 − 2 = 6 rafeindir eftir.',
     ],
     finalExplanation:
-      'Milli H og Cl er eintengi, og Cl hefur 3 stök pör. Cl hefur þá 8 rafeindir í kringum sig og H hefur 2, svo ysta hvolf beggja er fullt.',
+      'Milli H og Cl er eintengi og Cl hefur 3 stök pör. Cl hefur þá 8 rafeindir í kringum sig og H hefur 2, svo ysta hvolf beggja er fullt.',
   },
   // === OCTET RULE EXCEPTIONS ===
   {
     id: 7,
-    title: 'Bórþríflúoríð',
+    title: 'Bórtríflúoríð',
     molecule: 'BF₃',
     totalElectrons: 24,
     correctStructure: {

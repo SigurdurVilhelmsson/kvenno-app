@@ -93,7 +93,7 @@ describe('the lattice-energy puzzle, played', () => {
     const page = within(view.container);
     solveTaught(page, view.container);
     openExtras(page);
-    expect(view.container.textContent).toContain('Jónunarorka sesíns');
+    expect(view.container.textContent).toContain('Jónunarorka sesíums');
     const cards = Array.from(view.container.querySelectorAll<HTMLElement>('[data-equation-card]'));
     expect(cards).toHaveLength(5);
     fireEvent.click(within(cards[4]).getByRole('button', { name: 'Snúa við jöfnu' }));

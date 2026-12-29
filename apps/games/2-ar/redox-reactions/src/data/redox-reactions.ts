@@ -139,7 +139,7 @@ export const questionTypes: Question[] = [
   {
     type: 'reduced',
     label: 'Hvaða frumefni afoxast?',
-    hint: 'Frumefni sem afoxast öðlast rafeindir og oxunartala þess lækkar.',
+    hint: 'Frumefni sem afoxast tekur við rafeindum og oxunartala þess lækkar.',
   },
   {
     type: 'oxidizing-agent',

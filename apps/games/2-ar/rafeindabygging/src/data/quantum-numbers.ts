@@ -18,7 +18,7 @@ export const puzzles: QuantumNumberPuzzle[] = [
       { l: 0, ml: 1, ms: 0.5, isValid: false }, // ml out of range
     ],
     explanation_is:
-      'Þegar n = 1 er l alltaf 0, og það er 1s-svigrúmið. Þá er mₗ = 0. Tvær rafeindir rúmast þar: önnur með mₛ = +½ og hin með mₛ = −½.',
+      'Þegar n = 1 er l alltaf 0 og það er 1s-svigrúmið. Þá er mₗ = 0. Tvær rafeindir rúmast þar: önnur með mₛ = +½ og hin með mₛ = −½.',
   },
   {
     id: 2,

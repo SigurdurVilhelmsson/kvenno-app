@@ -83,7 +83,7 @@ export function drawingWords(mol: Molecule, hydrogensDrawn: boolean): string {
       ? `${describeCarbon(mol, id)} Á því ${count === 1 ? 'er' : 'eru'} ${vetni}.`
       : describeCarbon(mol, id);
   });
-  return `Beinagrindarmynd. ${carbons.join(' ')}`;
+  return `Grindarmynd. ${carbons.join(' ')}`;
 }
 
 /**
@@ -172,14 +172,14 @@ const DRAWN_IN = 'Nú eru vetnin teiknuð inn.';
 
 function sigmaSlip(bonds: BondCounts, sigma: number): string {
   if (sigma === bonds.lines && bonds.pi > 0)
-    return `Þú taldir allar línurnar á teikningunni. Hún sýnir ekki vetnin, og aðeins ein lína í margföldu tengi er σ-tengi. ${DRAWN_IN}`;
+    return `Þú taldir allar línurnar á teikningunni. Hún sýnir ekki vetnin og aðeins ein lína í margföldu tengi er σ-tengi. ${DRAWN_IN}`;
   if (sigma === bonds.drawn || sigma === bonds.drawn + bonds.onLetters)
     return `Teikningin sýnir ekki vetnin á kolefnunum. Tengin við þau eru líka σ-tengi. ${DRAWN_IN}`;
   if (sigma === bonds.sigma + bonds.pi)
     return `Þú taldir π-tengin með. Aðeins ein lína í margföldu tengi er σ-tengi. ${DRAWN_IN}`;
   if (bonds.onLetters > 0 && sigma === bonds.sigma - bonds.onLetters)
     return `Vetni sem standa við bókstaf, eins og í OH, eru líka bundin með σ-tengi. ${DRAWN_IN}`;
-  return `Kolefni hefur alltaf fjögur tengi. Notaðu það til að finna hve mörg vetni eru á hverju þeirra. ${DRAWN_IN}`;
+  return `Kolefni hefur alltaf fjögur tengi. Notaðu það til að finna hve mörg vetnisatóm eru á hverju kolefni. ${DRAWN_IN}`;
 }
 
 function piSlip(bonds: BondCounts, pi: number): string {

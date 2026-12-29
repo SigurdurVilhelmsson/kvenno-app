@@ -23,12 +23,12 @@ interface OxidationStateDisplayProps {
   revealVerdict?: boolean;
 }
 
-/** `Hvert atóm tapar 1 rafeind.`: `tapa` takes the dative and `öðlast` the accusative. */
+/** `Hvert atóm tapar 1 rafeind.`: `tapa` and `taka við` both take the dative. */
 export function electronsPerAtom({ before, after }: OxidationChange): string {
   const count = Math.abs(after - before);
   return after > before
     ? `Hvert atóm tapar ${count} ${count === 1 ? 'rafeind' : 'rafeindum'}.`
-    : `Hvert atóm öðlast ${count} ${count === 1 ? 'rafeind' : 'rafeindir'}.`;
+    : `Hvert atóm tekur við ${count} ${count === 1 ? 'rafeind' : 'rafeindum'}.`;
 }
 
 const TOKEN =

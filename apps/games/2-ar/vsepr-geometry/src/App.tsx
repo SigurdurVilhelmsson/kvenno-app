@@ -97,7 +97,7 @@ const LEVELS: {
     title: LEVEL3_TITLE,
     subtitle: 'Ákvarðaðu svigrúmablöndun og hvort sameind sé skautuð',
     description:
-      'Hvaða svigrúm mynda tengin, og hvenær jafnast skautuð tengi út? Líka í sameindum með tvö miðatóm.',
+      'Hvaða svigrúm mynda tengin og hvenær jafnast skautuð tengi út? Líka í sameindum með tvö miðatóm.',
   },
 ];
 
@@ -127,7 +127,7 @@ function best(
 const OWN_LIST = '/efnafraedi/2-ar/games/';
 const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
 export const YEAR_3_SECTIONS =
-  'Námsefni EFNA3LÍ05: 3. Svigrúmablöndun og skautun, og svo σ- og π-tengi í stærri sameindum.';
+  'Námsefni EFNA3LÍ05: 3. Svigrúmablöndun og skautun og svo σ- og π-tengi í stærri sameindum.';
 
 function openedFromYear3(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '3';
@@ -309,7 +309,7 @@ function App() {
               onClick={() => setActiveLevel('bonds')}
               title={BONDS_TITLE}
               subtitle="Frá asetóni til parasetamóls"
-              description="Merktu svigrúmablöndun hvers kolefnis á beinagrindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
+              description="Merktu svigrúmablöndun hvers kolefnis á grindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
               result={
                 progress.bondsTotal !== undefined
                   ? resultLabel(progress.bondsCorrect, progress.bondsTotal)

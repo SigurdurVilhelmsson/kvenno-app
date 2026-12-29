@@ -87,8 +87,8 @@ export function numberSlip(item: KerItem, value: number): string | null {
   const unit = unitOf(item);
   if (closeTo(value, -key, unit)) {
     return item.kind === 'ecell'
-      ? 'Formerkið snýst við: E°ker = E°katóða − E°anóða, og katóðan er hálfkerið með hærra E°.'
-      : 'Formerkið snýst við: ΔG° = −nFE°ker, og jákvæð kerspenna gefur neikvætt ΔG°.';
+      ? 'Formerkið er öfugt: E°cell = E°katóða − E°anóða og katóðan er hálfkerið með hærra E°.'
+      : 'Formerkið er öfugt: ΔG° = −nFE°cell og jákvæð kerspenna gefur neikvætt ΔG°.';
   }
   if (item.kind === 'ecell') {
     const sum = standardPotential(cell.cathode) + standardPotential(cell.anode);
@@ -108,8 +108,8 @@ export function numberSlip(item: KerItem, value: number): string | null {
 /** A first wrong number with no slip to name: the formula to go back to. */
 export function formulaOf(item: KerItem): string {
   return item.kind === 'dg'
-    ? 'ΔG° = −n · F · E°ker. Gáðu að n, formerkinu og að svarið sé í kJ.'
-    : 'E°ker = E°katóða − E°anóða, og katóðan er hálfkerið með hærra E°.';
+    ? 'ΔG° = −n · F · E°cell. Gáðu að n, formerkinu og að svarið sé í kJ.'
+    : 'E°cell = E°katóða − E°anóða og katóðan er hálfkerið með hærra E°.';
 }
 
 /** The working shown after an answer. */
@@ -127,13 +127,13 @@ export function working(item: KerItem): string[] {
   const lines = [
     `Katóða (afoxun): ${halfReaction(cell.cathode)}, E° = ${volts(ec)} V.`,
     `Anóða (oxun): ${oxidationOf(cell.anode)}, E° = ${volts(ea)} V.`,
-    `E°ker = ${volts(ec)} − (${volts(ea)}) = ${volts(e, 2)} V.`,
+    `E°cell = ${volts(ec)} − (${volts(ea)}) = ${volts(e, 2)} V.`,
   ];
   if (item.kind === 'stefna') {
     lines.push(
       e > 0
-        ? 'E°ker er jákvæð, svo hvarfið er sjálfgengt eins og það er skrifað.'
-        : 'E°ker er neikvæð, svo hvarfið er ekki sjálfgengt eins og það er skrifað; það gengur í hina áttina.'
+        ? 'E°cell er jákvæð, svo hvarfið er sjálfgengt eins og það er skrifað.'
+        : 'E°cell er neikvæð, svo hvarfið er ekki sjálfgengt eins og það er skrifað; það gengur í hina áttina.'
     );
   }
   if (item.kind === 'dg') {
@@ -318,8 +318,8 @@ export function KerspennaScreen({ onComplete, onBack }: Props) {
             onMenu={onBack}
             onAgain={handleAgain}
           >
-            Tafla staðalrafskautsspennu segir hvaða hvarf er sjálfgengt og hve mikla orku það getur
-            gefið: E°ker = E°katóða − E°anóða og ΔG° = −nFE°ker.
+            Tafla staðalafoxunarspennu segir hvaða hvarf er sjálfgengt og hve mikla orku það getur
+            gefið: E°cell = E°katóða − E°anóða og ΔG° = −nFE°cell.
           </ResultScreen>
         </div>
       </div>

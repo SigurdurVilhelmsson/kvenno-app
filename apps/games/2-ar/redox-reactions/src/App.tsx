@@ -72,12 +72,12 @@ const WHOLE: { medium: Medium; icon: string; description: string }[] = [
     medium: 'syra',
     icon: '🍋',
     description:
-      'Stilltu heil redox-hvörf með H₂O, H⁺ og rafeindum: tvö hálfhvörf, og svo jafnan öll.',
+      'Stilltu heil redox-hvörf með H₂O, H⁺ og rafeindum: tvö hálfhvörf og svo jafnan öll.',
   },
   {
     medium: 'basi',
     icon: '🧼',
-    description: 'Stilltu eins og í súrri lausn og færðu jöfnuna svo yfir í basa með OH⁻.',
+    description: 'Stilltu eins og í súrri lausn og færðu jöfnuna svo yfir í basíska lausn með OH⁻.',
   },
 ];
 
@@ -252,8 +252,8 @@ function App() {
           <p
             className={`text-center text-warm-600 phone:text-sm ${fromYear3 ? 'mb-2' : 'mb-8 phone:mb-3'}`}
           >
-            Rafeindir flytjast á milli efna: hvað tapar þeim, hvað öðlast þær og hvernig er jafnan
-            stillt?
+            Rafeindir flytjast á milli efna: hvað tapar þeim, hvað tekur við þeim og hvernig er
+            jafnan stillt?
           </p>
           {fromYear3 && (
             <p
@@ -291,7 +291,7 @@ function App() {
               data-level-card="2"
               onClick={() => setActiveLevel('level2')}
               title={LEVEL2_TITLE}
-              description="Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvort efnið er oxari."
+              description="Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvaða efni er oxarinn."
               result={levelResult(2)}
             />
 
@@ -313,7 +313,7 @@ function App() {
               onClick={() => setActiveLevel('malmabekkur')}
               title={MALMABEKKUR_TITLE}
               subtitle="Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma"
-              description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru, og skýrðu það sem gerist."
+              description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru og skýrðu það sem gerist."
               result={
                 progress.malmabekkurTotal !== undefined
                   ? resultLabel(progress.malmabekkurCorrect, progress.malmabekkurTotal)
@@ -374,8 +374,8 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju oxun og afoxun?</h2>
             <p className="text-sm text-amber-700">
-              Í rafhlöðum, ryði, rafgreiningu og ljóstillífun flytjast rafeindir á milli efna. Það
-              eru allt redox-hvörf, sem er stytting á oxunar-afoxunarhvörf.
+              Í rafhlöðum og við ryðmyndun, rafgreiningu og ljóstillífun flytjast rafeindir á milli
+              efna. Þetta eru allt oxunar-afoxunarhvörf, sem eru kölluð redox-hvörf til styttingar.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

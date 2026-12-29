@@ -39,11 +39,10 @@ const FORBIDDEN: { wrong: RegExp; right: string }[] = [
   { wrong: /Hvað er hálfhvörf/i, right: 'Hvað eru hálfhvörf?' },
   { wrong: /Ímyndað hleðsla/i, right: 'Ímynduð hleðsla (feminine)' },
   { wrong: /tengisl\b/i, right: 'tengi / jónatengi' },
-  { wrong: /ávöxtun/i, right: 'rafeindir sem önnur öðlast' },
-  // `öðlast` is deponent and transitive, never passive: "rafeindir sem öðlast" says the
-  // electrons acquire something. The species that gains them is its subject, as in the part 3
-  // intro's "fjölda sem önnur öðlast".
-  { wrong: /rafeindir sem öðlast/i, right: 'rafeindir sem önnur öðlast' },
+  { wrong: /ávöxtun/i, right: 'rafeindir sem önnur tekur við' },
+  // Siggi, 2026-12-29: a substance `tekur við rafeindum`, as the lab, the cell pages, Galvaníker
+  // and the textbook say. The other verb, the one for gaining experience or rights, is out.
+  { wrong: /öðl[ai]st/i, right: 'tekur við rafeindum' },
   { wrong: /\bMunaðu\b/, right: 'Mundu' },
   { wrong: /\bZink\b/, right: 'Sink' },
   { wrong: /kalíum bróm\b/i, right: 'kalíumbrómíð' },
@@ -57,7 +56,8 @@ const FORBIDDEN: { wrong: RegExp; right: string }[] = [
   // Decision 86: English `LCM` in a hint and `samþakning`, which is not a word, in the part 3
   // intro. The intro teaches the term; the hint does the arithmetic without it.
   // Upper-case only: `lcm` is the name of the balancing helper in `utils/redox-balancing.ts`.
-  { wrong: /\bLCM\b|samþakn/, right: 'minnsta sameiginlega margfeldi' },
+  // Siggi, 2026-12-29: the school's word for it is `minnsta samfeldi`.
+  { wrong: /\bLCM\b|samþakn|sameiginlega margfeldi/, right: 'minnsta samfeldi' },
   // Decision 88: the galvanic genus is `-hlað`, so the Daniell cell is `Daniell-hlað`, not
   // `Daniell-ker` (the book's form) and not a bare `(Daniell)` tag on a generic name.
   { wrong: /Daniell-?ker|\(Daniell\)/i, right: 'Daniell-hlað (Zn–Cu)' },

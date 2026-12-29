@@ -11,7 +11,7 @@ export function ChargeFormula() {
         <span className="inline-block">gildisrafeindir − (óbundnar + ½ × bundnar)</span>
       </p>
       <p className="text-sm text-warm-600">
-        Óbundnar rafeindir eru í stökum pörum atómsins. Bundnar rafeindir eru í tengjum þess, og
+        Óbundnar rafeindir eru í stökum pörum atómsins. Bundnar rafeindir eru í tengjum þess og
         helmingur þeirra telst með hvoru atómi.
       </p>
     </div>

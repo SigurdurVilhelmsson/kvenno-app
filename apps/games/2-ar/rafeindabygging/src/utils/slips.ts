@@ -142,7 +142,7 @@ export function configSlip(typed: string, correct: string): string {
 
   const order = firstOutOfOrder(typed, correct);
   if (order) {
-    return `Réttar rafeindir, en skrifaðu í Aufbau-röð: ${order[0]} fyllist á undan ${order[1]}.`;
+    return `Undirhvolfin eru rétt, en skrifaðu þau í Aufbau-röð: ${order[0]} fyllist á undan ${order[1]}.`;
   }
   return 'Rafeindirnar eru rétt taldar, en ekki í réttum undirhvolfum. Hvert undirhvolf fyllist alveg áður en rafeind fer í það næsta í Aufbau-röðinni.';
 }
@@ -151,7 +151,7 @@ export function configSlip(typed: string, correct: string): string {
 export function unreadableConfig(typed: string): string {
   return typed.includes('[')
     ? 'Skrifaðu alla rafeindaskipanina frá 1s, án eðalgasstyttingar.'
-    : 'Þetta er ekki hægt að lesa sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda í því, og bil á milli, t.d. 1s2 2s2 2p1 (bór).';
+    : 'Þetta er ekki hægt að lesa sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda í því og hafðu bil á milli, t.d. 1s2 2s2 2p1 (bór).';
 }
 
 // --- part 3: a noble-gas shorthand chosen from four ---

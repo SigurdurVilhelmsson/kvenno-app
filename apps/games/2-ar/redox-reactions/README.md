@@ -233,8 +233,9 @@ amounts sit left and the step's text and buttons right.
   and never counted. `PREDICTION` in `data/naermynd-steps.tsx`; its amounts are `amountsAt`'s.
   Since 2026-12-26 a picture stands above the question (`OpeningPicture.tsx`): the plate as it goes
   in, and the same glass, grey under a question mark, that opens on the outcome.
-- The book's word for the cell potential is `staðalkerspenna`, E°ker (ch17/m68823), and the
-  view uses it.
+- The book's word for the cell potential is `staðalkerspenna` and its symbol there is E°cell
+  (ch17/m68823). The view uses both: the symbol was E°ker until 2026-12-29, when Siggi ruled
+  for the book's.
 - Part 2 said `oxunarefni`/`afoxunarefni` until 2026-11-15. The book's defining module
   (ch04/m68710) marks `oxari` and `afoxari` as its terms, and its prose uses them about 90 to 26,
   so by Siggi's ruling that day (book over game) the level now says `Hvað er oxarinn?`. Both are
@@ -291,8 +292,8 @@ the sections EFNA3RL05 uses (`YEAR_3_SECTIONS` in `App.tsx`), and no card is mar
 The last card, an `Æfing` marked `Ítarefni`, opens cell potentials and half-reactions in acid (year-2 audit,
 Phase 3; book ch. 17, m68821, m68823, m68824). It is not a level: it does not count toward the
 three, and its card keeps its best count since 2026-12-22. It opens on three pages
-(`KerspennaPages.tsx`): what a galvanic cell is, with the cell to play; E°ker = E°katóða − E°anóða
-from the table, the direction of a reaction, ΔG° = −nFE°ker and Kanna, where any two of twelve
+(`KerspennaPages.tsx`): what a galvanic cell is, with the cell to play; E°cell = E°katóða − E°anóða
+from the table, the direction of a reaction, ΔG° = −nFE°cell and Kanna, where any two of twelve
 half-cells make a cell with the katóða at the higher E° whichever comes first; and the four steps for a
 half-reaction in acid, worked on NO₃⁻ → NO. No example on them is an item (`kerspenna.test.ts`). Then ten items on the shared practice loop, ending `N af M
 rétt`. A number is typed and stays for the second try; a wrong first number gets the slip where one
@@ -302,8 +303,8 @@ that is not a number is asked for again and uses no try. `Skýring` leads back
 to the page the question rests on, the second or the third.
 
 - **Every key comes from the book's table** (`@shared/data/electrode-potentials`) through
-  `engine/kerspenna.ts`: E°ker is a difference of two rows, n the least common multiple of the
-  two half-reactions' electrons as the table writes them, sjálfgengt where E°ker > 0, and a
+  `engine/kerspenna.ts`: E°cell is a difference of two rows, n the least common multiple of the
+  two half-reactions' electrons as the table writes them, sjálfgengt where E°cell > 0, and a
   half-reaction's key is the table's own row. The data stores none of them.
 - **Grading.** A potential is right within 0,011 V, so a student working from E° to two decimals
   is right; ΔG° within 1 %. Each graded number refuses 0, its negative, double and half

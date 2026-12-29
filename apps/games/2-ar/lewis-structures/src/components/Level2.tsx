@@ -190,7 +190,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         <div className={`${wide ? 'max-w-5xl' : 'max-w-3xl'} mx-auto`}>
           <SectionBar title={LEVEL2_TITLE} onBack={onBack} />
           <LewisGuidedMode
-            heading="Dæmi á undan: PCl₃"
+            heading="Sýnidæmi: PCl₃"
             intro="Fyrst er farið skref fyrir skref í gegnum fosfórtríklóríð, PCl₃. Sú sameind er ekki meðal þeirra sem þú teiknar á eftir, en skrefin eru þau sömu."
             molecule="PCl₃"
             atoms={[

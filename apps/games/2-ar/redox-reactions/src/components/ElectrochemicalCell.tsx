@@ -7,7 +7,7 @@
  *
  * Everything written is worked out from the book's table (`engine/kerspenna.ts`). Until
  * 2026-12-26 this was a panel under part 2's questions, with a run button that sent electrons
- * round without an end, a checkbox that hid the labels, and E°ker's formula unexplained.
+ * round without an end, a checkbox that hid the labels, and E°cell's formula unexplained.
  */
 
 import { useEffect, useState } from 'react';

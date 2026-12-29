@@ -64,7 +64,7 @@ export const oxidationRules: OxidationRule[] = [
     rule: 'Vetni er yfirleitt +1',
     short: 'Vetni: yfirleitt +1',
     example: 'H í HCl, H₂S og CH₄',
-    explanation: 'Undantekning: −1 í sambandi við málma, t.d. í NaH.',
+    explanation: 'Undantekning: −1 í efnasambandi við málma, t.d. í NaH.',
   },
   {
     id: 4,
@@ -79,12 +79,12 @@ export const oxidationRules: OxidationRule[] = [
     short: 'Halógenar: yfirleitt −1',
     example: 'F í HF, Br í KBr og I í MgI₂',
     explanation:
-      'F er alltaf −1 í efnasambandi. Cl, Br og I eru það líka, nema í sambandi við súrefni eða aðra halógena.',
+      'F er alltaf −1 í efnasambandi. Cl, Br og I eru það líka, nema í efnasambandi við súrefni eða aðra halógena.',
   },
   {
     id: 6,
-    rule: 'Summan er 0, eða hleðsla jónarinnar',
-    short: 'Summan: 0, eða hleðsla jónar',
+    rule: 'Summan er 0 eða hleðsla jónarinnar',
+    short: 'Summan: 0 eða hleðsla jónar',
     example: 'MgCl₂: (+2) + 2(−1) = 0\nSO₃²⁻: (+4) + 3(−2) = −2',
     explanation:
       'Leggðu saman oxunartölur allra atómanna. Í óhlöðnu efni er summan 0 og í fjölatóma jón er hún jöfn hleðslunni.',

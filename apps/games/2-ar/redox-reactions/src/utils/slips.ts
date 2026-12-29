@@ -67,7 +67,7 @@ export function explanationParts(reaction: RedoxReaction): {
   const down = of(reaction.reduced);
   return {
     oxidation: `Oxunartala ${up.name} hækkar úr ${signed(up.before)} í ${signed(up.after)}: ${up.name} tapar rafeindum og oxast.`,
-    reduction: `Oxunartala ${down.name} lækkar úr ${signed(down.before)} í ${signed(down.after)}: ${down.name} öðlast rafeindir og afoxast.`,
+    reduction: `Oxunartala ${down.name} lækkar úr ${signed(down.before)} í ${signed(down.after)}: ${down.name} tekur við rafeindum og afoxast.`,
   };
 }
 
@@ -149,9 +149,9 @@ export function electronsMatch(problem: RedoxProblem): string {
 /** A first wrong answer to what is oxidised and what is reduced: which of the two to redo. */
 export function identifySlip(oxidisedRight: boolean, reducedRight: boolean): string {
   if (!oxidisedRight && !reducedRight) {
-    return 'Hvorugt svarið stenst. Efnið sem oxast tapar rafeindum og efnið sem afoxast öðlast þær.';
+    return 'Hvorugt svarið stenst. Efnið sem oxast tapar rafeindum og efnið sem afoxast tekur við þeim.';
   }
   return oxidisedRight
-    ? 'Svarið við „Hvað afoxast?“ stenst ekki. Efnið sem afoxast öðlast rafeindir.'
+    ? 'Svarið við „Hvað afoxast?“ stenst ekki. Efnið sem afoxast tekur við rafeindum.'
     : 'Svarið við „Hvað oxast?“ stenst ekki. Efnið sem oxast tapar rafeindum.';
 }

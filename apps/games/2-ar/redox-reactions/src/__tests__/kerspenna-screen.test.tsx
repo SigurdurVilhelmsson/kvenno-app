@@ -55,7 +55,7 @@ describe('Kerspenna screen', () => {
     const ui = within(container);
     fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));
     const kanna = within(ui.getByRole('region', { name: /Kannaðu/ }));
-    const reading = () => kanna.getByText(/^E°ker =/).textContent;
+    const reading = () => kanna.getByText(/^E°cell =/).textContent;
     // It opens on the worked example's own pair, iron and silver.
     expect(reading()).toContain('+1,25 V');
     fireEvent.change(ui.getByLabelText('Hálfker 1'), { target: { value: 'Cu2+/Cu' } });
@@ -93,21 +93,21 @@ describe('Kerspenna screen', () => {
     const run = playKerspenna('correct');
     expect(run).toMatchObject({ correct: 10, total: 10, reports: 1 });
     expect(run.result).toContain('10 af 10 rétt');
-    expect(run.result).toContain('E°ker = E°katóða − E°anóða og ΔG° = −nFE°ker.');
+    expect(run.result).toContain('E°cell = E°katóða − E°anóða og ΔG° = −nFE°cell.');
   });
 
   it('names a reversed subtraction first, and shows the answer and the working after it', () => {
     const { container, ui } = startKerspenna();
     fireEvent.change(ui.getByLabelText(/^Svar í/), { target: { value: '−0,59' } });
     check(ui);
-    expect(verdictText(container)).toContain('Formerkið snýst við');
-    expect(verdictText(container)).not.toMatch(/Rétt svar|\+0,59 V|E°ker = \+0,337/);
+    expect(verdictText(container)).toContain('Formerkið er öfugt');
+    expect(verdictText(container)).not.toMatch(/Rétt svar|\+0,59 V|E°cell = \+0,337/);
 
     fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
     check(ui);
     expect(verdictText(container)).toContain('Rétt svar: +0,59 V');
-    expect(verdictText(container)).toContain('Formerkið snýst við');
-    expect(verdictText(container)).toContain('E°ker = +0,337 − (−0,257)');
+    expect(verdictText(container)).toContain('Formerkið er öfugt');
+    expect(verdictText(container)).toContain('E°cell = +0,337 − (−0,257)');
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
@@ -116,7 +116,7 @@ describe('Kerspenna screen', () => {
     fireEvent.change(ui.getByLabelText(/^Svar í/), { target: { value: '0,5' } });
     check(ui);
     expect(verdictText(container)).toContain(
-      'E°ker = E°katóða − E°anóða, og katóðan er hálfkerið með hærra E°.'
+      'E°cell = E°katóða − E°anóða og katóðan er hálfkerið með hærra E°.'
     );
     expect(verdictText(container)).not.toMatch(/Rétt svar|\+0,59/);
   });

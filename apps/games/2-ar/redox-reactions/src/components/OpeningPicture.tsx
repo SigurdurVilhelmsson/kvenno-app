@@ -84,7 +84,7 @@ export function OpeningPicture({ revealed }: { revealed: boolean }) {
       label={
         'Sinkplata stendur í blárri koparsúlfatlausn með Cu²⁺- og SO₄²⁻-jónum. Í hinu glasinu er hvarfinu lokið: ' +
         (revealed
-          ? 'lausnin er litlaus, í henni eru Zn²⁺- og SO₄²⁻-jónir, og kopar hefur sest á plötuna.'
+          ? 'lausnin er litlaus, í henni eru Zn²⁺- og SO₄²⁻-jónir og kopar hefur sest á plötuna.'
           : 'liturinn á lausninni þar er það sem spurt er um.')
       }
       columns={[

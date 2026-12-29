@@ -259,9 +259,9 @@ function App() {
                 <strong>Stig efnahvarfs:</strong> m + n = heildarstig
               </p>
               <p>
-                <strong>Arrhenius:</strong> k = Ae
+                <strong>Arrheniusarjafnan:</strong> k = Ae
                 <sup>
-                  -E<sub>a</sub>/RT
+                  −E<sub>a</sub>/RT
                 </sup>
               </p>
             </div>
@@ -271,8 +271,8 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju hvarfhraði?</h2>
             <p className="text-sm text-amber-700">
-              Hvarfhraði ræður hversu hratt lyf virka, hversu lengi matvæli halda, og hversu hratt
-              járn ryðgar. Skilningur á hraða gefur okkur völd til að stýra efnahvörfum.
+              Hvarfhraði ræður hversu hratt lyf virka, hversu lengi matvæli geymast og hversu hratt
+              járn ryðgar. Sá sem skilur hvað ræður hraðanum getur stýrt efnahvörfum.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

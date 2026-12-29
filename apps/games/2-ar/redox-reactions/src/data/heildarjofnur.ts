@@ -31,7 +31,7 @@ const reaction = (
 export const ACID_REACTIONS: readonly Reaction[] = [
   reaction(
     'kopar',
-    'Kopar leysist upp í sterkri saltpéturssýru. Lausnin verður blá og brúnt gas, {NO₂}, stígur upp.',
+    'Kopar leysist upp í megnri saltpéturssýru. Lausnin verður blá og brúnt gas, {NO₂}, stígur upp.',
     ['Cu', 'Cu²⁺'],
     ['NO₃⁻', 'NO₂']
   ),

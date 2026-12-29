@@ -552,7 +552,9 @@ export function judgeConstant(row: Row, typed: string): Verdict {
     return wrong('Þetta er 1/t. Deildu því með [S₂O₃²⁻] til að fá k.');
   }
   if (near(value, inverse(row) * concentration)) {
-    return wrong('Hér er margfaldað með styrknum. Leystu hraðalögmálið fyrir k: þá er deilt.');
+    return wrong(
+      'Hér er margfaldað með styrknum. Leystu hraðalögmálið með tilliti til k: þá er deilt.'
+    );
   }
   if (near(value, concentration / inverse(row))) {
     return wrong('Þetta er öfugt: deildu 1/t með styrknum, ekki styrknum með 1/t.');
@@ -568,7 +570,7 @@ export function judgeConstant(row: Row, typed: string): Verdict {
   }
   if (shifted(value, target)) return wrong(MISPLACED);
   return wrong(
-    `Leystu hraðalögmálið fyrir k: k = hraði / [S₂O₃²⁻], þar sem 1/t úr línu ${row.line} stendur fyrir hraðann.`
+    `Leystu hraðalögmálið með tilliti til k: k = hraði / [S₂O₃²⁻], þar sem 1/t úr línu ${row.line} stendur fyrir hraðann.`
   );
 }
 

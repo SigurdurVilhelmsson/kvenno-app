@@ -75,7 +75,7 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
     <div className="space-y-5 rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
       <div>
         <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:text-lg">
-          Dæmi á undan: koldíoxíð og vatn
+          Sýnidæmi: koldíoxíð og vatn
         </h2>
         <p className="mt-1 text-sm text-warm-600">
           Hvorug sameindin kemur fyrir í spurningunum á eftir.
@@ -110,7 +110,7 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">2. Tvískautsvægi sameindar</h3>
         <p className="text-sm text-warm-700">
-          Tvískautsvægi sameindar er summa tengisvæganna. Örvar eru lagðar saman með því að raða
+          Tvískautsvægi sameindar er summa tengisvægjanna. Örvar eru lagðar saman með því að raða
           þeim hverri á eftir annarri: endi þær þar sem þær byrjuðu er summan núll.
         </p>
         <div className="grid gap-2">

@@ -798,7 +798,7 @@ export function LewisGuidedMode({
       </div>
       <div className="text-warm-700">
         {step.action === 'count' &&
-          'Fjöldi gildisrafeinda er flokksnúmerið, eða flokksnúmerið mínus 10 í flokkum 13–18.'}
+          'Fjöldi gildisrafeinda er flokksnúmerið eða flokksnúmerið mínus 10 í flokkum 13–18.'}
         {step.action === 'place-central' &&
           'H er aldrei miðatóm, því það myndar aðeins eitt tengi.'}
         {step.action === 'draw-bonds' &&

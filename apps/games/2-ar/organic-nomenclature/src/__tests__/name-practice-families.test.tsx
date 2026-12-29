@@ -98,7 +98,7 @@ describe('the opening of Alkóhól, aldehýð og ketón', () => {
     // The booklet's word for the group is named once, here.
     expect(page.split('í heftinu: virki hópurinn')).toHaveLength(2);
     expect(page).toContain('OH-hópurinn er virknihópur (í heftinu: virki hópurinn).');
-    expect(page).toContain('er hér kallaður aðalhópur, og hann ræður númeringunni');
+    expect(page).toContain('er hér kallaður aðalhópur og hann ræður númeringunni');
     expect(page).toContain('Nafn alkóhóls endar á -ól');
     expect(page).toContain(
       'á enda keðju gefur það endinguna -al (aldehýð) og inni í keðju eða hring endinguna -on (ketón).'
@@ -310,7 +310,7 @@ describe('the opening of Karboxýlsýrur og esterar', () => {
     expect(screen.getByText('Spáin stóðst ekki')).toBeTruthy();
     const page = document.body.textContent!;
     expect(page).toContain('Karboxýlsýra endar á COOH: kolefni með tvítengt súrefni og OH-hóp.');
-    expect(page).toContain('er númer 1, og nafnið endar á -sýra: própansýra.');
+    expect(page).toContain('er númer 1 og nafnið endar á -sýra: própansýra.');
     expect(page).toContain('Í ester er kolefni komið í stað vetnisins í OH-hópnum.');
     expect(page).toContain('Nafn esters er í tveimur hlutum.');
     expect(page).toContain('nafn sýrunnar, própansýra, verður própanat.');
@@ -378,7 +378,7 @@ describe('a run of Karboxýlsýrur og esterar', () => {
     expect(carbons()).toBe(4);
     markParent(ester, everyCarbon);
     expect(said()).toContain(
-      'Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í, og hinn hlutinn er nefndur sér, fremst í nafninu.'
+      'Súrefnið á milli kolefnanna slítur keðjuna í tvo hluta. Nafnið er byggt á hlutanum sem C=O er í og hinn hlutinn er nefndur sér, fremst í nafninu.'
     );
   });
 
