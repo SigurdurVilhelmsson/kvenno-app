@@ -1,5 +1,5 @@
 /**
- * Gildisrafeindir og jónir: the bridge from electron configurations to Lewis-formúlur. A
+ * Gildisrafeindir og jónir: the bridge from electron configurations to Lewis-myndir. A
  * teaching page with an ungraded Kanna comes first, then ten items on the shared practice loop
  * (`docs/game-ux-standard.md`): pick, `Athuga`, one second try, then the answer, ending
  * `N af M rétt`. Every answer is worked out from Z (`engine/gildi.ts`). A first wrong try says
@@ -81,7 +81,7 @@ export function explanation(item: GildiItem): string[] {
       `Ysta hvolfið er n = ${n}, svo gildisrafeindirnar eru ${valence.map(subshellText).join(' ')}: ${v} talsins.`,
     ];
     if (atom.some((s) => s.l === 2 && s.n === n - 1 && s.e === 10)) {
-      lines.push(`${n - 1}d¹⁰ er ekki í ysta hvolfinu og telst til kjarnarafeinda.`);
+      lines.push(`${n - 1}d¹⁰ er ekki á ysta hvolfinu og telst til kjarnarafeinda.`);
     }
     if (item.kind === 'lewis') {
       lines.push(
@@ -350,7 +350,7 @@ export function GildiScreen({ onComplete, onBack }: Props) {
               </h2>
               <p>
                 <strong>Gildisrafeindir</strong> eru þær rafeindir sem mynda tengi við önnur atóm. Í
-                aðalflokkunum (1, 2 og 13 til 18) eru það rafeindirnar í ysta hvolfinu, því sem
+                aðalflokkunum (1, 2 og 13 til 18) eru það rafeindirnar á ysta hvolfinu, því sem
                 hefur hæsta n. Hinar eru <strong>kjarnarafeindir</strong>. Kalíum er{' '}
                 <Config>[Ar] 4s¹</Config>: ein gildisrafeind og átján kjarnarafeindir.
               </p>
@@ -383,7 +383,7 @@ export function GildiScreen({ onComplete, onBack }: Props) {
               </div>
               <p>
                 Punktarnir sýna aðeins hve margar gildisrafeindirnar eru, ekki í hvaða svigrúmum þær
-                eru. Í viðfangsefninu Lewis-formúlur sérðu hvernig þær mynda tengi og stök
+                eru. Í viðfangsefninu Lewis-myndir sérðu hvernig þær mynda tengi og ótengd
                 rafeindapör.
               </p>
             </section>
@@ -443,7 +443,7 @@ export function GildiScreen({ onComplete, onBack }: Props) {
             onAgain={handleAgain}
           >
             Gildisrafeindirnar ráða Lewis-tákninu og jónunum sem frumefnið myndar. Næst:
-            Lewis-formúlur, þar sem punktarnir verða að tengjum.
+            Lewis-myndir, þar sem punktarnir verða að tengjum.
           </ResultScreen>
         </div>
       </div>

@@ -1,5 +1,5 @@
 /**
- * Skautuð eða óskautuð?: a practice where the student adds a molecule's tengisvægi in its shape.
+ * Skautuð eða óskautuð?: a practice where the student adds a molecule's bond moments in its shape.
  *
  * Every molecule here is one the book itself rules on in „Skautun sameinda og tvískautsvægi“
  * (Efnafræði 2e, kafli 7, m68742): HF has a moment, H₂S and NH₃ are polar although their bonds
@@ -161,7 +161,7 @@ export const SKAUTUN_ITEMS: SkautunItem[] = [
 export const SHAPE_NAME: Record<ShapeId, string> = {
   diatomic: 'Tvíatóma sameind',
   linear: 'Línuleg',
-  bent: 'Beygð',
+  bent: 'Bogin',
   'trigonal-planar': 'Þríhyrningslaga flatt',
   'trigonal-pyramidal': 'Þríhyrningslaga pýramídi',
   tetrahedral: 'Ferflötungur',
@@ -203,7 +203,7 @@ export function optionsOf(molecule: PolarMolecule): SkautunOption[] {
       label:
         molecule.outer.length === 1
           ? 'Óskautuð: tengið er óskautað'
-          : 'Óskautuð: tengisvægin jafnast út',
+          : 'Óskautuð: tvískautsvægi tengjanna jafnast út',
     },
   ];
 }
@@ -241,22 +241,23 @@ export function bondKinds(molecule: PolarMolecule): BondMoment[] {
   return bondMoments(molecule).filter((m) => !seen.has(m.atom) && seen.add(m.atom));
 }
 
-const NEUTER_COUNT: Record<number, string> = {
-  2: 'tvö',
-  3: 'þrjú',
-  4: 'fjögur',
+/** How many bonds, in the genitive: „tvískautsvægi tengjanna þriggja“. */
+const GENITIVE_COUNT: Record<number, string> = {
+  2: 'tveggja',
+  3: 'þriggja',
+  4: 'fjögurra',
   5: 'fimm',
   6: 'sex',
 };
 
-/** „C–Cl: munurinn á rafneikvæðni er 0,5 og tengisvægið vísar að Cl.“ for each kind of bond. */
+/** „C–Cl: munurinn á rafneikvæðni er 0,5 og tvískautsvægi tengisins vísar að Cl.“ for each kind of bond. */
 function bondSentences(molecule: PolarMolecule): string {
   return bondKinds(molecule)
     .map((m) => {
       const bond = `${molecule.central}–${m.atom}`;
       return m.toward === null
         ? `${bond}: atómin eru jafn rafneikvæð og tengið er óskautað.`
-        : `${bond}: munurinn á rafneikvæðni er ${difference(m.size)} og tengisvægið vísar að ${m.toward}.`;
+        : `${bond}: munurinn á rafneikvæðni er ${difference(m.size)} og tvískautsvægi tengisins vísar að ${m.toward}.`;
     })
     .join(' ');
 }
@@ -268,10 +269,10 @@ export function explanation(molecule: PolarMolecule): string {
   const count = molecule.outer.length;
   if (count === 1) {
     return verdict.polar
-      ? `${bonds} Í sameindinni er aðeins eitt tengi, svo tengisvægi þess er tvískautsvægi sameindarinnar. Neikvæði endinn er ${atEnd(molecule, verdict.negativeEnd)}.`
+      ? `${bonds} Í sameindinni er aðeins eitt tengi, svo tvískautsvægi þess er tvískautsvægi sameindarinnar. Neikvæði endinn er ${atEnd(molecule, verdict.negativeEnd)}.`
       : `${bonds} Sameindin er óskautuð.`;
   }
-  const all = `Tengisvægin ${NEUTER_COUNT[count]}`;
+  const all = `Tvískautsvægi tengjanna ${GENITIVE_COUNT[count]}`;
   return verdict.polar
     ? `${bonds} ${all} jafnast ekki út í þessari lögun: þau leggjast saman og summan vísar að ${verdict.negativeEnd}-enda sameindarinnar. Neikvæði endinn er ${atEnd(molecule, verdict.negativeEnd)}.`
     : `${bonds} ${all} eru jafnstór og dreifast jafnt um ${molecule.central}-atómið, svo þau jafnast út. Summan er núll og sameindin er óskautuð.`;
@@ -287,11 +288,11 @@ export function firstMiss(molecule: PolarMolecule, picked: string): string {
   if (picked === NONPOLAR) {
     return molecule.outer.length === 1
       ? 'Tengi er aðeins óskautað ef atómin tvö eru jafn rafneikvæð. Berðu gildin saman.'
-      : 'Tengisvægi jafnast aðeins út ef summa þeirra er núll. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og leggðu örvarnar saman í þessari lögun.';
+      : 'Tvískautsvægi tengjanna jafnast aðeins út ef summa þeirra er núll. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og leggðu örvarnar saman í þessari lögun.';
   }
   return molecule.outer.length === 1
-    ? `Neikvæði endinn er ${atEnd(molecule, picked)} ef tengisvægið vísar að ${picked}. Tengisvægi vísar að rafneikvæðara atóminu: berðu gildin saman.`
-    : `Neikvæði endinn er ${atEnd(molecule, picked)} ef summa tengisvægjanna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`;
+    ? `Neikvæði endinn er ${atEnd(molecule, picked)} ef tvískautsvægi tengisins vísar að ${picked}. Það vísar að rafneikvæðara atóminu: berðu gildin saman.`
+    : `Neikvæði endinn er ${atEnd(molecule, picked)} ef summa tvískautsvægja tengjanna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`;
 }
 
 /** What a screen reader is told of a drawing: the atoms, the shape and, when drawn, the arrows. */
@@ -305,22 +306,22 @@ export function drawingLabel(molecule: PolarMolecule, arrows: boolean): string {
 export function sumLabel(molecule: PolarMolecule): string {
   const verdict = polarity(molecule);
   return verdict.polar
-    ? `Tengisvægin lögð saman: summan vísar að ${verdict.negativeEnd}.`
-    : 'Tengisvægin lögð saman: þau enda þar sem þau byrja, summan er núll.';
+    ? `Tvískautsvægi tengjanna lögð saman: summan vísar að ${verdict.negativeEnd}.`
+    : 'Tvískautsvægi tengjanna lögð saman: þau enda þar sem þau byrja, summan er núll.';
 }
 
 /** The rule the practice opens on, in the book's two conditions. */
 export const RULE =
-  'Sameind er skautuð ef hún hefur að minnsta kosti eitt skautað tengi og lögun þar sem tengisvægin jafnast ekki út.';
+  'Sameind er skautuð ef hún hefur að minnsta kosti eitt skautað tengi og lögun þar sem tvískautsvægi tengjanna jafnast ekki út.';
 
 export const RULE_HEADING = 'Hvenær er sameind skautuð?';
 
-/** What a tengisvægi is, before how its arrow is drawn. */
+/** What a bond moment is, before how its arrow is drawn. */
 export const BOND_MOMENT =
-  'Tengi er skautað þegar annað atómið er rafneikvæðara og dregur rafeindirnar í tenginu nær sér. Tengisvægi lýsir því hve skautað tengið er.';
+  'Tengi er skautað þegar annað atómið er rafneikvæðara og dregur rafeindirnar í tenginu nær sér. Tvískautsvægi efnatengis lýsir því hve skautað tengið er.';
 
 /** How an arrow is drawn, for the reference beside the questions. */
 export const ARROW_RULE =
-  'Tengisvægi er teiknað sem ör eftir tenginu, að rafneikvæðara atóminu. Örin er því lengri sem munurinn á rafneikvæðni er meiri.';
+  'Tvískautsvægi tengis er teiknað sem ör eftir tenginu, að rafneikvæðara atóminu. Örin er því lengri sem munurinn á rafneikvæðni er meiri.';
 
 export const QUESTION = 'Er sameindin skautuð og hvar er þá neikvæði endinn?';

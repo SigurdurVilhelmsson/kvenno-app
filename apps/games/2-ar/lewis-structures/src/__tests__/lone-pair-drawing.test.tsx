@@ -171,13 +171,15 @@ describe('controls and feedback name the atom they are about', () => {
   it('gives every stepper an accessible name with its atom', () => {
     const board = renderBoard('BF₃', 24, BF3);
     // Before the fix all eight were announced as a bare "+" or "−".
-    expect(board.ui.getByRole('button', { name: 'Bæta stöku pari við B (miðatóm)' })).toBeTruthy();
-    expect(board.ui.getByRole('button', { name: 'Taka stakt par af B (miðatóm)' })).toBeTruthy();
+    expect(
+      board.ui.getByRole('button', { name: 'Bæta ótengdu pari við B (miðatóm)' })
+    ).toBeTruthy();
+    expect(board.ui.getByRole('button', { name: 'Taka ótengt par af B (miðatóm)' })).toBeTruthy();
     for (const f of ['F nr. 1', 'F nr. 2', 'F nr. 3']) {
       expect(
-        board.ui.getByRole('button', { name: `Bæta stöku pari við ${f} (ytri)` })
+        board.ui.getByRole('button', { name: `Bæta ótengdu pari við ${f} (ytri)` })
       ).toBeTruthy();
-      expect(board.ui.getByRole('button', { name: `Taka stakt par af ${f} (ytri)` })).toBeTruthy();
+      expect(board.ui.getByRole('button', { name: `Taka ótengt par af ${f} (ytri)` })).toBeTruthy();
     }
   });
 
@@ -198,9 +200,9 @@ describe('controls and feedback name the atom they are about', () => {
     const solution = board.ui.getByRole('group', { name: 'Lausn' });
     const items = [...solution.querySelectorAll('li')].map((li) => li.textContent);
     expect(items).toEqual([
-      '• F nr. 1 á að hafa 3 stök pör.',
-      '• F nr. 2 á að hafa 3 stök pör.',
-      '• F nr. 3 á að hafa 3 stök pör.',
+      '• F nr. 1 á að hafa 3 ótengd pör.',
+      '• F nr. 2 á að hafa 3 ótengd pör.',
+      '• F nr. 3 á að hafa 3 ótengd pör.',
     ]);
   });
 });

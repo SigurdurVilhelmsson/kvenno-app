@@ -233,13 +233,13 @@ export function CarbonatePicture({ revealed }: { revealed: boolean }) {
       <figure>
         <LewisStructure
           drawing={CARBONATE}
-          label="Lewis-formúla karbónatjónarinnar: kolefni tvítengt einu súrefnisatómi og eintengt tveimur"
+          label="Lewis-mynd karbónatjónarinnar: kolefni tvítengt einu súrefnisatómi og eintengt tveimur"
           showFormalCharges={false}
           maxWidth={190}
           className="mx-auto"
         />
         <figcaption className="mt-1 text-center text-sm leading-tight text-warm-700 phone:text-xs">
-          Lewis-formúlan segir
+          Lewis-myndin segir
           <span className="block font-bold text-warm-900">
             {CARBONATE_EXPECTED.slice(0, -1)
               .map((b) => angstrom(b.length))

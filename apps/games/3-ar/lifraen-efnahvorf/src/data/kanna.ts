@@ -29,7 +29,7 @@ export interface Prediction {
 export const WHICH_ATOM: Prediction = {
   id: 'kolefni',
   setup:
-    'Hýdroxíðjón, OH⁻, rekst á brómmetan, CH₃Br. Bláu punktarnir eru stök rafeindapör. Súrefnið getur notað eitt þeirra í nýtt tengi.',
+    'Hýdroxíðjón, OH⁻, rekst á brómmetan, CH₃Br. Bláu punktarnir eru ótengd rafeindapör. Súrefnið getur notað eitt þeirra í nýtt tengi.',
   question: 'Við hvaða atóm í CH₃Br tengist súrefnið?',
   options: [
     { id: 'vetni', label: 'Eitt af vetnisatómunum' },
@@ -43,7 +43,7 @@ export const WHICH_ATOM: Prediction = {
 
 export const WHERE_PROTON: Prediction = {
   id: 'tvitengi',
-  setup: 'Vetnisjón, H⁺, á enga rafeind. Hún mætir eteni, sem er óhlaðið og á engin stök pör.',
+  setup: 'Vetnisjón, H⁺, á enga rafeind. Hún mætir eteni, sem er óhlaðið og á engin ótengd pör.',
   question: 'Hvað verður um H⁺?',
   options: [
     { id: 'ekkert', label: 'Ekkert, því eten er óhlaðið' },
@@ -254,8 +254,8 @@ export const SEARCH_PAGE: {
     },
     {
       id: 'por',
-      text: 'Bæði eiga stök rafeindapör',
-      reply: 'OH⁻ og NH₃ eiga bæði stök pör en hvarfast ekki saman.',
+      text: 'Bæði eiga ótengd rafeindapör',
+      reply: 'OH⁻ og NH₃ eiga bæði ótengd pör en hvarfast ekki saman.',
     },
     {
       id: 'gefur',
@@ -269,8 +269,8 @@ export const SEARCH_PAGE: {
     },
   ],
   found:
-    'Efnið sem gefur parið er {kjarnsækið}: OH⁻, NH₃ og eten. Það á stakt par eða π-tengi. Efnið sem tekur við því er {rafsækið}: H⁺, (CH₃)₃C⁺ og HBr. Það er plúshlaðið eða δ+.',
+    'Efnið sem gefur parið er {kjarnsækið}: OH⁻, NH₃ og eten. Það á ótengt par eða π-tengi. Efnið sem tekur við því er {rafsækið}: H⁺, (CH₃)₃C⁺ og HBr. Það er plúshlaðið eða δ+.',
 };
 
 export const KANNA_SUMMARY =
-  'Efnahvarf verður þegar rafeindapar færist. Kjarnsækið efni gefur parið úr stöku pari eða π-tengi. Rafsækið efni tekur við því, af því að það er plúshlaðið eða δ+.';
+  'Efnahvarf verður þegar rafeindapar færist. Kjarnsækið efni gefur parið úr ótengdu pari eða π-tengi. Rafsækið efni tekur við því, af því að það er plúshlaðið eða δ+.';

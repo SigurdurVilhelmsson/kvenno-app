@@ -11,10 +11,10 @@ export function DrawingSteps() {
         myndar flest tengi. H er aldrei miðatóm.
       </li>
       <li>Tengdu hvert ytra atóm við miðatómið með eintengi.</li>
-      <li>Settu rafeindirnar sem eftir eru í stök pör: fyrst á ytri atómin, svo á miðatómið.</li>
+      <li>Settu rafeindirnar sem eftir eru í ótengd pör: fyrst á ytri atómin, svo á miðatómið.</li>
       <li>
-        Athugaðu átturegluna. Vanti miðatómið rafeindir má breyta stöku pari ytra atóms í tengi, svo
-        að úr verði tví- eða þrítengi.
+        Athugaðu átturegluna. Vanti miðatómið rafeindir má breyta ótengdu pari ytra atóms í tengi,
+        svo að úr verði tví- eða þrítengi.
       </li>
     </ol>
   );

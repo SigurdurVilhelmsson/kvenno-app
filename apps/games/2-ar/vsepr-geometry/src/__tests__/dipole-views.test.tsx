@@ -26,7 +26,7 @@ import { bondMoments } from '../utils/dipoles';
 
 /**
  * The drawings of Kanna and of Skautuð eða óskautuð?: a molecule as a textbook draws it, its
- * tengisvægi as arrows on the bonds, and the arrows laid end to end. The arrows are the answer
+ * bond moments as arrows on the bonds, and the arrows laid end to end. The arrows are the answer
  * to a question, so a drawing has none unless it is asked for them.
  *
  * Queries are scoped to each container (vitest retries, and there is no RTL auto-cleanup).
@@ -149,7 +149,7 @@ describe('a molecule', () => {
   });
 });
 
-describe('the tengisvægi on the bonds', () => {
+describe('the bond moments on the bonds', () => {
   it('are drawn only when asked for, one for each polar bond', () => {
     for (const molecule of [...SKAUTUN_ITEMS, CO2, H2O]) {
       expect(draw(molecule, false).querySelector('[data-moment]')).toBeNull();
@@ -164,7 +164,7 @@ describe('the tengisvægi on the bonds', () => {
   it('tell a screen reader what they show', () => {
     const svg = draw(byId('h2s'), true).querySelector('svg') as SVGSVGElement;
     expect(svg.getAttribute('aria-label')).toBe(drawingLabel(byId('h2s'), true));
-    expect(svg.getAttribute('aria-label')).toContain('tengisvægið vísar að S');
+    expect(svg.getAttribute('aria-label')).toContain('tvískautsvægi tengisins vísar að S');
   });
 
   it('point at the more electronegative atom: outward to F, inward to S', () => {
@@ -285,11 +285,11 @@ describe('a molecule with its sum and what the sum says', () => {
 
   it('has a legend that names each arrow, the sum only where one is drawn', () => {
     const both = render(<ArrowLegend sum />).container;
-    expect(both.textContent).toContain('tengisvægi');
+    expect(both.textContent).toContain('tvískautsvægi tengis');
     expect(both.textContent).toContain('summa');
     cleanup();
     const one = render(<ArrowLegend sum={false} />).container;
-    expect(one.textContent).toContain('tengisvægi');
+    expect(one.textContent).toContain('tvískautsvægi tengis');
     expect(one.textContent).not.toContain('summa');
   });
 });

@@ -288,7 +288,7 @@ describe('SectionBar', () => {
     expect(stackedOf('Samþynningareiginleikar')).toBe(true);
     expect(stackedOf('Magnesíumtilraunin')).toBe(true);
     expect(stackedOf('Blöðrutilraunin')).toBe(false);
-    expect(stackedOf('2. Teikna Lewis-formúlur')).toBe(false);
+    expect(stackedOf('2. Teikna Lewis-myndir')).toBe(false);
     expect(stackedOf('Hvar verkar vetnistengið?')).toBe(false);
   });
 });

@@ -21,7 +21,7 @@ export const KIND_NAMES: Record<Kind, string> = {
 /** What each kind needs, for the student who chose it where it does not fit. */
 const NEEDS: Record<Kind, string> = {
   kjarnsaekid:
-    'Í kjarnsæknu skiptihvarfi fer farhópur af kolefni og annað efni gefur því stakt par í staðinn. Er farhópur í þessum efnum?',
+    'Í kjarnsæknu skiptihvarfi fer farhópur af kolefni og annað efni gefur því ótengt par í staðinn. Er farhópur í þessum efnum?',
   rafsaekid: 'Rafsækið skiptihvarf verður á bensenhring. Er hringur í þessum efnum?',
   alagning: 'Í álagningarhvarfi opnast tvítengi á milli tveggja kolefna. Er það í þessum efnum?',
   oxun: 'Við oxun fjölgar tengjum kolefnis við súrefni eða tengjum við vetni fækkar. Er oxari hér?',
@@ -61,7 +61,7 @@ export const MIXED: readonly MixedReaction[] = [
     drawn: ['CCCCI'],
     written: 'NH₃',
     kind: 'kjarnsaekid',
-    why: 'Joð er góður farhópur og nitrið í NH₃ á stakt par sem það gefur kolefninu.',
+    why: 'Joð er góður farhópur og nitrið í NH₃ á ótengt par sem það gefur kolefninu.',
     product: {
       by: 'swap',
       item: {
@@ -120,7 +120,7 @@ export const MIXED: readonly MixedReaction[] = [
     drawn: ['OC=O', 'OCC'],
     helped: 'Hvati: H⁺',
     kind: 'kjarnsaekid',
-    why: 'OH-hópur sýrunnar er farhópurinn og súrefnið í alkóhólinu gefur stakt par í staðinn.',
+    why: 'OH-hópur sýrunnar er farhópurinn og súrefnið í alkóhólinu gefur ótengt par í staðinn.',
     product: {
       by: 'swap',
       item: {

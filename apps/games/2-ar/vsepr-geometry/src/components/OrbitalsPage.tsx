@@ -27,7 +27,7 @@ interface OrbitalsPageProps {
 
 /**
  * The page part 3 opens on, in the order its questions come: how the orbitals of an atom
- * blend, what σ and π bonds are, and how tengisvægi add up to a polar molecule or cancel.
+ * blend, what σ and π bonds are, and how bond moments add up to a polar molecule or cancel.
  */
 export function OrbitalsPage({ title, onBack, onStart }: OrbitalsPageProps) {
   const [regions, setRegions] = useState<number>(2);
@@ -97,9 +97,9 @@ export function OrbitalsPage({ title, onBack, onStart }: OrbitalsPageProps) {
             {BOND_MOMENT} {ARROW_RULE}
           </p>
           <p>
-            <strong>Tvískautsvægi</strong> sameindar er summa tengisvægjanna. Örvarnar eru lagðar
-            saman með því að raða þeim hverri á eftir annarri. Endi þær þar sem þær byrjuðu er
-            summan núll.{' '}
+            <strong>Tvískautsvægi</strong> sameindar er summa tvískautsvægja tengjanna. Örvarnar eru
+            lagðar saman með því að raða þeim hverri á eftir annarri. Endi þær þar sem þær byrjuðu
+            er summan núll.{' '}
           </p>{' '}
           <p> {RULE}</p>
         </div>
@@ -109,7 +109,7 @@ export function OrbitalsPage({ title, onBack, onStart }: OrbitalsPageProps) {
         </div>
         <div className="mt-2">
           <ArrowLegend sum />{' '}
-          <p className="mt-1 text-xs text-warm-600">Stök pör eru aðeins sýnd á miðatóminu.</p>
+          <p className="mt-1 text-xs text-warm-600">Ótengd pör eru aðeins sýnd á miðatóminu.</p>
         </div>
       </section>
 

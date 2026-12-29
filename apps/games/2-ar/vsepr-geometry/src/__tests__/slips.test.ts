@@ -33,7 +33,7 @@ describe('countSlip', () => {
           const bondingRight = bonding === m.bondingPairs;
           const loneRight = lone === m.lonePairs;
           expect(said.includes('Fjöldi tengisvæða er réttur'), where).toBe(bondingRight);
-          expect(said.includes('Fjöldi stakra para er réttur'), where).toBe(loneRight);
+          expect(said.includes('Fjöldi ótengdra para er réttur'), where).toBe(loneRight);
           const sumRight = bonding + lone === m.bondingPairs + m.lonePairs;
           expect(said.includes('Heildarfjöldi svæða er réttur'), where).toBe(
             sumRight && !bondingRight && !loneRight
@@ -72,7 +72,7 @@ describe('shapeSlip', () => {
         expect(said, where).not.toBe('');
         if (picked.name !== right.name) expect(said, where).not.toContain(right.name);
 
-        if (said.includes('Þetta er rafeindalögunin')) {
+        if (said.includes('Þetta er rúmfræði rafeindapara')) {
           // The shape with no lone pair is the electron geometry, and the molecule has some.
           expect(picked.lonePairs, where).toBe(0);
           expect(picked.name, where).toBe(ELECTRON_GEOMETRY_NAME[m.electronDomains]);
@@ -82,7 +82,7 @@ describe('shapeSlip', () => {
             `${picked.name} er lögunin þegar ${picked.lonePairs} af ${m.electronDomains} svæðum`
           );
           expect(
-            said.endsWith(picked.lonePairs === 1 ? 'er stakt par.' : 'eru stök pör.'),
+            said.endsWith(picked.lonePairs === 1 ? 'er ótengt par.' : 'eru ótengd pör.'),
             where
           ).toBe(true);
           expect(picked.lonePairs, where).not.toBe(m.lonePairs);
@@ -126,7 +126,7 @@ describe('angleSlip', () => {
         expect(said, where).not.toBe('');
         expect(said, where).not.toMatch(/\d/);
 
-        if (said.includes('rafeindalöguninni')) {
+        if (said.includes('rúmfræði rafeindapara')) {
           // The electron geometry's angle was written, and lone pairs have moved the real one.
           const ideal = IDEAL[m.electronDomains];
           expect(m.lonePairs, where).toBeGreaterThan(0);
@@ -161,7 +161,7 @@ describe('angleSlip', () => {
     for (const formula of ['H₂O', 'NH₃']) {
       const m = molecules.find((x) => x.formula === formula)!;
       expect(angleSlip(m, '109,5'), formula).toBe(
-        'Þetta er hornið í rafeindalöguninni (ferflötungur) án stakra para. Stök pör hrinda meira frá sér en tengi.'
+        'Þetta er hornið í rúmfræði rafeindapara (ferflötungur) án ótengdra para. Ótengd pör hrinda meira frá sér en tengi.'
       );
     }
   });

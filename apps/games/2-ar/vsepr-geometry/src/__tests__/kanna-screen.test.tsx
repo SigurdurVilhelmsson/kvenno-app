@@ -82,9 +82,7 @@ describe('a prediction', () => {
     expect(container.textContent).toContain(metan.setup);
     expect(container.textContent).toContain(metan.question);
     // The formula as it stands on paper is there; the tetrahedron and its angle are not.
-    expect(
-      container.querySelector('svg[aria-label^="Lewis-formúla metans á blaði"]')
-    ).not.toBeNull();
+    expect(container.querySelector('svg[aria-label^="Lewis-mynd metans á blaði"]')).not.toBeNull();
     expect(container.querySelector('svg[aria-label^="Metan sem ferflötungur"]')).toBeNull();
     // A question mark stands where the molecule itself goes.
     expect(container.querySelectorAll('[data-unknown]')).toHaveLength(1);
@@ -197,7 +195,7 @@ describe('the field', () => {
     expect(h2o.querySelector('[data-sum="arrow"]')).not.toBeNull();
     expect(h2o.textContent).toContain('Summan vísar að O');
     // The legend names both arrows.
-    expect(container.textContent).toContain('tengisvægi');
+    expect(container.textContent).toContain('tvískautsvægi');
     expect(container.textContent).toContain('summa');
   });
 });

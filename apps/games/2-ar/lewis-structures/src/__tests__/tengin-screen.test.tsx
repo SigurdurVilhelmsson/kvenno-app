@@ -118,7 +118,7 @@ describe('the carbonate ion', () => {
       predict(game, 0);
       fireEvent.click(game.ui.getByRole('button', { name: 'Áfram' }));
     }
-    const formula = container.querySelector('[aria-label^="Lewis-formúla karbónatjónarinnar"]');
+    const formula = container.querySelector('[aria-label^="Lewis-mynd karbónatjónarinnar"]');
     expect(formula).not.toBeNull();
     expect(container.querySelector('[data-formal-charge]')).toBeNull();
     expect(container.querySelector('[data-measured-ion]')?.getAttribute('data-measured-ion')).toBe(

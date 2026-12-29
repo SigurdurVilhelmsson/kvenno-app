@@ -113,7 +113,7 @@ describe('the three options', () => {
   it('speak of one bond where there is one, and of the sum where there are several', () => {
     expect(optionLabel(byId('hf'), NONPOLAR)).toBe('Óskautuð: tengið er óskautað');
     for (const item of SKAUTUN_ITEMS.filter((m) => m.outer.length > 1)) {
-      expect(optionLabel(item, NONPOLAR)).toBe('Óskautuð: tengisvægin jafnast út');
+      expect(optionLabel(item, NONPOLAR)).toBe('Óskautuð: tvískautsvægi tengjanna jafnast út');
     }
   });
 
@@ -208,7 +208,7 @@ describe('a first wrong try', () => {
     for (const item of several) {
       for (const picked of wrongPicks(item).filter((id) => id !== NONPOLAR)) {
         expect(firstMiss(item, picked)).toBe(
-          `Neikvæði endinn er ${atEnd(item, picked)} ef summa tengisvægjanna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`
+          `Neikvæði endinn er ${atEnd(item, picked)} ef summa tvískautsvægja tengjanna vísar þangað. Teiknaðu ör við hvert tengi, að rafneikvæðara atóminu, og gáðu hvort örvarnar jafnast út í þessari lögun.`
         );
       }
     }
@@ -238,22 +238,22 @@ describe('the reasoning under the last verdict', () => {
 
   it('gives each kind of bond its difference and where its arrow points', () => {
     expect(explanation(byId('ch3cl'))).toContain(
-      'C–Cl: munurinn á rafneikvæðni er 0,5 og tengisvægið vísar að Cl. C–H: munurinn á rafneikvæðni er 0,4 og tengisvægið vísar að C.'
+      'C–Cl: munurinn á rafneikvæðni er 0,5 og tvískautsvægi tengisins vísar að Cl. C–H: munurinn á rafneikvæðni er 0,4 og tvískautsvægi tengisins vísar að C.'
     );
     expect(explanation(byId('nh3'))).toContain(
-      'N–H: munurinn á rafneikvæðni er 0,9 og tengisvægið vísar að N.'
+      'N–H: munurinn á rafneikvæðni er 0,9 og tvískautsvægi tengisins vísar að N.'
     );
     expect(explanation(byId('bf3'))).toContain(
-      'B–F: munurinn á rafneikvæðni er 2,0 og tengisvægið vísar að F.'
+      'B–F: munurinn á rafneikvæðni er 2,0 og tvískautsvægi tengisins vísar að F.'
     );
   });
 
-  it('counts the arrows in the neuter, as tengisvægi is', () => {
-    expect(explanation(byId('h2s'))).toContain('Tengisvægin tvö jafnast ekki út');
-    expect(explanation(byId('bf3'))).toContain('Tengisvægin þrjú eru jafnstór');
-    expect(explanation(byId('ch4'))).toContain('Tengisvægin fjögur eru jafnstór');
-    expect(explanation(byId('pf5'))).toContain('Tengisvægin fimm eru jafnstór');
-    expect(explanation(byId('sf6'))).toContain('Tengisvægin sex eru jafnstór');
+  it('counts the bonds in the genitive, after tvískautsvægi tengjanna', () => {
+    expect(explanation(byId('h2s'))).toContain('Tvískautsvægi tengjanna tveggja jafnast ekki út');
+    expect(explanation(byId('bf3'))).toContain('Tvískautsvægi tengjanna þriggja eru jafnstór');
+    expect(explanation(byId('ch4'))).toContain('Tvískautsvægi tengjanna fjögurra eru jafnstór');
+    expect(explanation(byId('pf5'))).toContain('Tvískautsvægi tengjanna fimm eru jafnstór');
+    expect(explanation(byId('sf6'))).toContain('Tvískautsvægi tengjanna sex eru jafnstór');
     for (const molecule of EVERY) expect(explanation(molecule)).not.toContain('undefined');
   });
 
@@ -261,7 +261,7 @@ describe('the reasoning under the last verdict', () => {
     const text = explanation(byId('hf'));
     expect(text).toContain('Í sameindinni er aðeins eitt tengi');
     expect(text).toContain('Neikvæði endinn er við F-atómið.');
-    expect(text).not.toContain('Tengisvægin');
+    expect(text).not.toContain('Tvískautsvægi tengjanna');
   });
 
   it('prints every number with a comma', () => {
@@ -274,24 +274,24 @@ describe('what a screen reader is told', () => {
     const item = byId('nh3');
     const before = drawingLabel(item, false);
     expect(before).toBe('NH₃, þríhyrningslaga pýramídi: N tengt H, H, H.');
-    expect(before).not.toMatch(/tengisvæg|vísar/);
+    expect(before).not.toMatch(/tvískautsvæg|vísar/);
     const after = drawingLabel(item, true);
     expect(after.startsWith(before)).toBe(true);
-    expect(after).toContain('tengisvægið vísar að N');
+    expect(after).toContain('tvískautsvægi tengisins vísar að N');
   });
 
   it('tells the sum as the arrows show it', () => {
     expect(sumLabel(byId('ch4'))).toBe(
-      'Tengisvægin lögð saman: þau enda þar sem þau byrja, summan er núll.'
+      'Tvískautsvægi tengjanna lögð saman: þau enda þar sem þau byrja, summan er núll.'
     );
-    expect(sumLabel(byId('ch3cl'))).toBe('Tengisvægin lögð saman: summan vísar að Cl.');
+    expect(sumLabel(byId('ch3cl'))).toBe('Tvískautsvægi tengjanna lögð saman: summan vísar að Cl.');
   });
 });
 
 describe('the rule', () => {
   it("is the book's two conditions, and the question asks both things", () => {
     expect(RULE).toContain('að minnsta kosti eitt skautað tengi');
-    expect(RULE).toContain('tengisvægin jafnast ekki út');
+    expect(RULE).toContain('tvískautsvægi tengjanna jafnast ekki út');
     expect(ARROW_RULE).toContain('að rafneikvæðara atóminu');
     expect(QUESTION).toBe('Er sameindin skautuð og hvar er þá neikvæði endinn?');
   });
@@ -337,7 +337,7 @@ describe('Kanna', () => {
     const [metan, vatn, svid] = KANNA_STEPS;
     expect(metan.setup).not.toContain('109,5');
     expect(metan.question).not.toContain('109,5');
-    expect(vatn.setup + vatn.question).not.toMatch(/104,5|minna|beygð/);
+    expect(vatn.setup + vatn.question).not.toMatch(/104,5|minna|bogin/);
     expect(svid.setup + svid.question).not.toMatch(/óskautuð|jafnast út|línuleg|beyg/i);
   });
 

@@ -47,8 +47,8 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
       { from: { bond: 'H-Cl' }, to: 'Cl' },
     ],
     after: { O: [90, 60], Cl: [240, 60] },
-    hint: 'Eitt tengi myndast og eitt rofnar, svo örvarnar eru tvær. Önnur byrjar á stöku pari og hin á tengi.',
-    why: 'Súrefnið gefur stakt par í nýtt tengi við vetnið. Vetni rúmar aðeins eitt tengi, svo parið í H–Cl fer til klórsins.',
+    hint: 'Eitt tengi myndast og eitt rofnar, svo örvarnar eru tvær. Önnur byrjar á ótengdu pari og hin á tengi.',
+    why: 'Súrefnið gefur ótengt par í nýtt tengi við vetnið. Vetni rúmar aðeins eitt tengi, svo parið í H–Cl fer til klórsins.',
   },
   {
     id: 'hydronium',
@@ -60,8 +60,8 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
       { from: { bond: 'H-O' }, to: 'O' },
     ],
     after: { N: [94, 60], O: [244, 60] },
-    hint: 'Hvor sameindin á stakt par og er óhlaðin? Þaðan kemur fyrri örin.',
-    why: 'Nitrið gefur sitt eina staka par í nýtt tengi við vetnið. Parið í gamla tenginu fer til súrefnisins, sem missir við það plúsinn.',
+    hint: 'Hvor sameindin á ótengt par og er óhlaðin? Þaðan kemur fyrri örin.',
+    why: 'Nitrið gefur sitt eina ótengda par í nýtt tengi við vetnið. Parið í gamla tenginu fer til súrefnisins, sem missir við það plúsinn.',
   },
   {
     id: 'jodmetan',
@@ -74,7 +74,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     ],
     after: { N: [86, 70], I: [250, 70] },
     hint: 'Kolefni rúmar fjögur tengi. Þegar nýtt kemur þarf eitt að fara um leið.',
-    why: 'Nitrið gefur stakt par í nýtt tengi við kolefnið. Um leið fer parið í C–I til joðsins, svo kolefnið hefur áfram fjögur tengi.',
+    why: 'Nitrið gefur ótengt par í nýtt tengi við kolefnið. Um leið fer parið í C–I til joðsins, svo kolefnið hefur áfram fjögur tengi.',
   },
   {
     id: 'rofnar',
@@ -94,7 +94,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     arrows: [{ from: { atom: 'O' }, to: 'C' }],
     after: { O: [174, 90] },
     hint: 'Örin byrjar þar sem parið er, ekki þar sem plúsinn er.',
-    why: 'Súrefnið gefur stakt par í nýtt tengi við kolefnið. Súrefnið deilir nú pari sem það átti eitt og verður því plúshlaðið.',
+    why: 'Súrefnið gefur ótengt par í nýtt tengi við kolefnið. Súrefnið deilir nú pari sem það átti eitt og verður því plúshlaðið.',
   },
   {
     id: 'buten',
@@ -106,7 +106,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
       { from: { bond: 'H-Br' }, to: 'Br' },
     ],
     after: { H: [108, 54], Br: [219, 28] },
-    hint: 'Hvorki kolefnin né vetnið eiga stakt par. Hvar eru þá rafeindir sem geta farið í nýtt tengi?',
+    hint: 'Hvorki kolefnin né vetnið eiga ótengt par. Hvar eru þá rafeindir sem geta farið í nýtt tengi?',
     why: 'π-tengið gefur parið í nýtt tengi við vetnið og parið í H–Br fer til brómsins. Hitt kolefnið í tvítenginu missir par og verður plúshlaðið.',
   },
   {
@@ -117,7 +117,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     arrows: [{ from: { atom: 'Br' }, to: 'c' }],
     after: { Br: [176, 50] },
     hint: 'Hér myndast eitt tengi og ekkert rofnar.',
-    why: 'Brómíðjónin gefur stakt par í nýtt tengi við plúshlaðna kolefnið. Eftir það er hvorugt hlaðið.',
+    why: 'Brómíðjónin gefur ótengt par í nýtt tengi við plúshlaðna kolefnið. Eftir það er hvorugt hlaðið.',
   },
   {
     id: 'propanon',
@@ -148,7 +148,7 @@ export function arrowSlip(task: ArrowTask, arrows: readonly Arrow[]): string {
   const empty = arrows.find(({ from }) => !gives(scene, from));
   if (empty && 'atom' in empty.from) {
     const { element } = scene.atoms.find(({ id }) => id === (empty.from as { atom: string }).atom)!;
-    return `Ein örin byrjar á atómi án staks pars: ${ELEMENT_WORDS[element].bare}. Ör byrjar þar sem rafeindirnar eru, á stöku pari eða í tengi og endar þar sem þær lenda.`;
+    return `Ein örin byrjar á atómi án ótengds pars: ${ELEMENT_WORDS[element].bare}. Ör byrjar þar sem rafeindirnar eru, á ótengdu pari eða í tengi og endar þar sem þær lenda.`;
   }
   const after = push(scene, arrows);
   const [crowded] = overfull(after);

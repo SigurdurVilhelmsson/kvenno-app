@@ -41,7 +41,7 @@ const CHAIN_FILES = [
  */
 const EXPECTED =
   'Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → ' +
-  'Lewis-formúlur → VSEPR → Millisameindakraftar';
+  'Lewis-myndir → VSEPR → Millisameindakraftar';
 
 function chainOf(relative: string): string {
   const src = readFileSync(join(repoRoot, relative), 'utf8');

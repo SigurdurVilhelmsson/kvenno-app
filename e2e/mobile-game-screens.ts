@@ -356,8 +356,8 @@ const SVIGRUM_CARBON_PAIRED: ScreenStep[] = [
   svigrumBox('2p', 1),
 ];
 /**
- * Lewis-formúlur (`2-ar/lewis-structures`): Kanna's three predictions on measured bonds,
- * each answered with its first option and left with Áfram, and the practice Besta formúlan,
+ * Lewis-myndir (`2-ar/lewis-structures`): Kanna's three predictions on measured bonds,
+ * each answered with its first option and left with Áfram, and the practice Besta myndin,
  * three drawn formulas for one species. The formulas are shuffled, so a path picks one by
  * the formula in its picture's name. N=C=S is the preferred one for the first species.
  */
@@ -414,7 +414,7 @@ const SKAUTUN_AT_F = 'Skautuð: neikvæði endinn er við F-atómið';
 const SKAUTUN_AT_SIX_F = 'Skautuð: neikvæði endinn er við F-atómin';
 const SKAUTUN_AT_CL = 'Skautuð: neikvæði endinn er við Cl-atómið';
 const SKAUTUN_ONE_BOND = 'Óskautuð: tengið er óskautað';
-const SKAUTUN_CANCEL = 'Óskautuð: tengisvægin jafnast út';
+const SKAUTUN_CANCEL = 'Óskautuð: tvískautsvægi tengjanna jafnast út';
 const skautunPast = (molecules: number): ScreenStep[] => [
   ...SKAUTUN_OPEN,
   ...Array.from({ length: molecules }, (_, i): ScreenStep[] => [
@@ -9704,12 +9704,12 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Hluti 2 — dæmi á undan (PCl₃)',
-      steps: [{ clickRole: ['button', '2. Teikna Lewis-formúlur'] }],
+      steps: [{ clickRole: ['button', '2. Teikna Lewis-myndir'] }],
     },
     {
       name: 'Hluti 2 — leiðsögn, rangt svar',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { fill: ['input[type=number]', '5'] },
         { clickRole: ['button', 'Athuga'] },
       ],
@@ -9717,7 +9717,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — leiðsögn, dreifing rafeinda',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { fill: ['input[type=number]', '26'] },
         { clickRole: ['button', 'Athuga'] },
         // Every button that appears where another stood ignores a press for 400 ms.
@@ -9734,7 +9734,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — leiðsögn, lokaskref',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { fill: ['input[type=number]', '26'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
@@ -9748,9 +9748,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         // PCl₃: three pairs on each Cl, nine on the counter the three share, and the last
         // pair on P.
         ...Array.from({ length: 9 }, (): ScreenStep => ({
-          clickRole: ['button', 'Bæta stöku pari við Cl (ytri)'],
+          clickRole: ['button', 'Bæta ótengdu pari við Cl (ytri)'],
         })),
-        { clickRole: ['button', 'Bæta stöku pari við P (miðatóm)'] },
+        { clickRole: ['button', 'Bæta ótengdu pari við P (miðatóm)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
         { clickRole: ['button', 'Áfram'] },
@@ -9761,14 +9761,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — teikniborð',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
       ],
     },
     {
       name: 'Hluti 2 — rangt teiknað, endurgjöf',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]' },
         { clickRole: ['button', 'Athuga'] },
@@ -9777,7 +9777,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — of margar rafeindir',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { css: 'svg g[role=button]:nth-of-type(1)' },
@@ -9790,7 +9790,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — vísbendingar opnaðar',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { clickRole: ['button', 'Vísbending'] },
         { clickRole: ['button', 'Vísbending'] },
@@ -9800,7 +9800,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — lausnin opnuð',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         // Two wrong drawings bring up the way to the solution. A change to the drawing
         // takes the verdict away, so each check is of a new drawing.
@@ -9812,26 +9812,26 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Hluti 2 — rétt teiknað, Lewis-formúla',
+      name: 'Hluti 2 — rétt teiknað, Lewis-mynd',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { css: 'svg g[role=button]:nth-of-type(2)' },
-        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
-        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Bæta ótengdu pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Bæta ótengdu pari við O (miðatóm)'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
     {
       name: 'Hluti 2 — rétt teiknað, þrívíddarlögun',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { css: 'svg g[role=button]:nth-of-type(2)' },
-        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
-        { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Bæta ótengdu pari við O (miðatóm)'] },
+        { clickRole: ['button', 'Bæta ótengdu pari við O (miðatóm)'] },
         { clickRole: ['button', 'Athuga'] },
         { clickRole: ['button', 'Lögun í þrívídd'] },
         { wait: 500 },
@@ -9847,7 +9847,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
         { clickRole: ['button', 'Vísbending'] },
-        { clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] },
+        { clickRole: ['radio', 'Gildisrafeindir + ótengdar − tengdar'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
@@ -9856,13 +9856,13 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] },
+        { clickRole: ['radio', 'Gildisrafeindir + ótengdar − tengdar'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
         // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
         { wait: 450 },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
       ],
     },
@@ -9871,7 +9871,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -9881,11 +9881,11 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Hluti 3 — samanburður Lewis-formúla (CO)',
+      name: 'Hluti 3 — samanburður Lewis-mynda (CO)',
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -9906,7 +9906,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -9931,7 +9931,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -9995,7 +9995,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 2 — teikning',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
       ],
       loop: {
@@ -10006,8 +10006,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         answer: [
           { css: 'svg g[role=button]:nth-of-type(1)' },
           { css: 'svg g[role=button]:nth-of-type(2)' },
-          { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
-          { clickRole: ['button', 'Bæta stöku pari við O (miðatóm)'] },
+          { clickRole: ['button', 'Bæta ótengdu pari við O (miðatóm)'] },
+          { clickRole: ['button', 'Bæta ótengdu pari við O (miðatóm)'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
@@ -10020,7 +10020,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     {
       name: 'Hluti 2 — leiðsögn, leikur',
-      steps: [{ clickRole: ['button', '2. Teikna Lewis-formúlur'] }],
+      steps: [{ clickRole: ['button', '2. Teikna Lewis-myndir'] }],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -10052,14 +10052,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'Gildisrafeindir + óbundnar − bundnar'] }],
+        answer: [{ clickRole: ['radio', 'Gildisrafeindir + ótengdar − tengdar'] }],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           // Reyna aftur clears the choice, and Athuga ignores a press within 400 ms of it.
           steps: [
             { wait: 450 },
-            { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + bundnar)'] },
+            { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + tengdar)'] },
             { clickRole: ['button', 'Athuga'] },
             { wait: 500 },
           ],
@@ -10116,14 +10116,14 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Besta formúlan (2026-12-23): which of three Lewis formulas, every atom with its octet,
+    // Besta myndin (2026-12-23): which of three Lewis formulas, every atom with its octet,
     // is preferred. The formal charges are drawn only with the last verdict.
     {
-      name: 'Besta formúlan — dæmi á undan (CO₂)',
+      name: 'Besta myndin — dæmi á undan (CO₂)',
       steps: [{ css: '[data-level-card="besta"]' }, { wait: 300 }],
     },
     {
-      name: 'Besta formúlan — þíósýanatjónin',
+      name: 'Besta myndin — þíósýanatjónin',
       steps: [...LEWIS_BESTA_OPEN],
       loop: {
         prompt: { css: '[data-item-start]' },
@@ -10147,7 +10147,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     {
-      name: 'Besta formúlan — rangt svar, fyrsta tilraun',
+      name: 'Besta myndin — rangt svar, fyrsta tilraun',
       steps: [
         ...LEWIS_BESTA_OPEN,
         lewisBestaPick('C=S=N'),
@@ -10156,7 +10156,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Besta formúlan — hleðslurnar eftir aðra tilraun',
+      name: 'Besta myndin — hleðslurnar eftir aðra tilraun',
       steps: [
         ...LEWIS_BESTA_OPEN,
         lewisBestaPick('C=S=N'),
@@ -10171,7 +10171,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Besta formúlan — rétt í fyrstu tilraun',
+      name: 'Besta myndin — rétt í fyrstu tilraun',
       steps: [
         ...LEWIS_BESTA_OPEN,
         lewisBestaPick('N=C=S'),
@@ -10181,7 +10181,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     // The shared result screen: four species, the first formula of each, passed with Næsta.
     {
-      name: 'Besta formúlan — niðurstaða',
+      name: 'Besta myndin — niðurstaða',
       steps: [
         ...LEWIS_BESTA_OPEN,
         ...Array.from({ length: 4 }, (_, i): ScreenStep[] => [
@@ -10201,7 +10201,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       // not count.
       name: 'Hluti 2 — lausnin í boði',
       steps: [
-        { clickRole: ['button', '2. Teikna Lewis-formúlur'] },
+        { clickRole: ['button', '2. Teikna Lewis-myndir'] },
         { clickRole: ['button', 'Sleppa dæminu'] },
         { css: 'svg g[role=button]:nth-of-type(1)' },
         { clickRole: ['button', 'Athuga'] },
@@ -10228,7 +10228,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10240,7 +10240,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (óbundnar + ½ × bundnar)'] },
+        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10305,7 +10305,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -10315,7 +10315,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { clickRole: ['button', '1. VSEPR-kenning'] },
         { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         // Reyna aftur ignores a press within 400 ms of appearing, and Athuga one within
         // 400 ms of Reyna aftur.
@@ -10343,7 +10343,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
-        answer: [{ clickRole: ['radio', 'Beygð'] }],
+        answer: [{ clickRole: ['radio', 'Bogin'] }],
         verdict: { css: '.feedback-panel' },
         // A wrong first try: the second try is the way on that stays in the item.
         next: { role: 'button', name: 'Reyna aftur' },
@@ -10446,7 +10446,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 800 },
       ],
@@ -10463,7 +10463,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10481,7 +10481,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10501,7 +10501,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10521,7 +10521,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10530,7 +10530,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
-        { fill: ['#vsepr-explanation', 'Stöku pörin tvö ýta tengjunum saman.'] },
+        { fill: ['#vsepr-explanation', 'Ótengdu pörin tvö ýta tengjunum saman.'] },
         { clickRole: ['button', 'Áfram'] },
         { wait: 300 },
       ],
@@ -10547,7 +10547,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10569,7 +10569,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10630,7 +10630,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           // top, and Næsta is under the verdict.
           steps: [
             { wait: 450 },
-            { clickRole: ['radio', 'Beygð'] },
+            { clickRole: ['radio', 'Bogin'] },
             { clickRole: ['button', 'Athuga'] },
             { wait: 500 },
           ],
@@ -10649,7 +10649,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
@@ -10755,10 +10755,10 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone', 'se', 'landscape'],
       },
     },
-    // The fifth question asks whether water is skautuð: its tengisvægi are drawn and added in
+    // The fifth question asks whether water is skautuð: its bond moments are drawn and added in
     // the molecule's shape with the last verdict.
     {
-      name: 'Hluti 3 — vatn skautað, tengisvægin lögð saman',
+      name: 'Hluti 3 — vatn skautað, tvískautsvægi tengjanna lögð saman',
       steps: [
         ...VSEPR_PART3_OPEN,
         ...Array.from({ length: 4 }, () => VSEPR_PART3_PASS).flat(),
@@ -10824,7 +10824,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
-    // Skautuð eða óskautuð? (2026-12-23): eight molecules, where the tengisvægi are added in
+    // Skautuð eða óskautuð? (2026-12-23): eight molecules, where the bond moments are added in
     // the shape. The arrows and their sum are drawn only with the last verdict.
     {
       name: 'Skautuð eða óskautuð? — dæmi á undan (CO₂ og H₂O)',
@@ -10952,7 +10952,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },
         { wait: 450 },
-        { clickRole: ['radio', 'Beygð'] },
+        { clickRole: ['radio', 'Bogin'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Næsta'] },

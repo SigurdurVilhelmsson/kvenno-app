@@ -47,7 +47,7 @@ describe('the drawing', () => {
     expect(container.querySelectorAll('[data-lone-pair]')).toHaveLength(2 * m.lonePairs);
     expect(printedAngles(container).join(' og ')).toBe(m.bondAngle);
     // The key names a lone pair only where the drawing has one.
-    expect((container.textContent ?? '').includes('stakt par')).toBe(m.lonePairs > 0);
+    expect((container.textContent ?? '').includes('ótengt par')).toBe(m.lonePairs > 0);
   });
 
   it('keeps the angles back while a question asks for one', () => {
@@ -82,7 +82,7 @@ describe('Spila', () => {
     // The regions stand in a tetrahedron: the angle before the lone pairs press.
     expect(printedAngles(container)).toEqual(['110°']);
     playTo(3800);
-    expect(said()).toBe('Stöku pörin taka meira rými og þrýsta tengjunum saman.');
+    expect(said()).toBe('Ótengdu pörin taka meira rými og þrýsta tengjunum saman.');
     playTo(9000);
     expect(printedAngles(container)).toEqual(['104,5°']);
     expect(view.getByRole('button', { name: 'Spila' })).toBeTruthy();

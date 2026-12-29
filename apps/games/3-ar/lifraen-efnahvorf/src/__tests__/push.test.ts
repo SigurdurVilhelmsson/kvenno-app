@@ -175,7 +175,7 @@ describe('the arrow tasks', () => {
 
   it('says what a wrong arrow does', () => {
     const said = (id: string, arrows: Arrow[]) => arrowSlip(task(id), arrows);
-    expect(said('vatn', [{ from: { atom: 'C' }, to: 'O' }])).toMatch(/án staks pars: kolefni/);
+    expect(said('vatn', [{ from: { atom: 'C' }, to: 'O' }])).toMatch(/án ótengds pars: kolefni/);
     expect(said('jodmetan', [{ from: { atom: 'N' }, to: 'C' }])).toMatch(/kolefnið með fimm tengi/);
     expect(said('hcl', [{ from: { atom: 'O' }, to: 'H' }])).toMatch(/vetnið með tvö tengi/);
     expect(said('rofnar', [{ from: { bond: 'C-Br' }, to: 'C' }])).toMatch(/Brómið er nú plús/);
@@ -331,7 +331,7 @@ describe('the drawing', () => {
 
   it('names an atom with what it carries', () => {
     const { scene } = task('hcl');
-    expect(atomInWords(scene, 'O')).toBe('Súrefni með einu vetni, mínushleðsla, þrjú stök pör');
+    expect(atomInWords(scene, 'O')).toBe('Súrefni með einu vetni, mínushleðsla, þrjú ótengd pör');
     expect(isOverfull(scene, 'O')).toBe(false);
     expect(sameScene(scene, scenes.moved(scene, { O: [0, 0] }))).toBe(true);
   });

@@ -130,7 +130,7 @@ const functionalGroups: FunctionalGroup[] = [
     drawn: [{ text: 'CH₃' }, { text: 'NH₂', group: true }],
     drawnLabel: 'NH₂-hópur tengdur við kolefni.',
     description:
-      'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Kolefnishóparnir á nitrinu eru taldir með dí- (tveir) og trí- (þrír): metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammóníak.',
+      'Nituratóm með ótengt rafeindapar og þrjú tengi við kolefni eða vetni. Kolefnishóparnir á nitrinu eru taldir með dí- (tveir) og trí- (þrír): metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammóníak.',
   },
   {
     extra: true,

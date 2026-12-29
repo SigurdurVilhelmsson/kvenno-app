@@ -84,7 +84,7 @@ export const challenges: Challenge[] = [
     ],
     hint: 'Við hvaða atóm er H bundið í hvorri sameind?',
     conceptNote:
-      'Í vetnistengi þarf tvennt: H sem er bundið við N, O eða F í einni sameind og stakt rafeindapar á N, O eða F í annarri. Etanól hefur hvort tveggja. Dímetýleter hefur aðeins stöku rafeindapörin.',
+      'Í vetnistengi þarf tvennt: H sem er bundið við N, O eða F í einni sameind og ótengt rafeindapar á N, O eða F í annarri. Etanól hefur hvort tveggja. Dímetýleter hefur aðeins ótengdu rafeindapörin.',
   },
   {
     id: 2,
@@ -281,7 +281,7 @@ export const challenges: Challenge[] = [
     ],
     hint: 'Skoðaðu hópana -COOH og -CHO. Við hvaða atóm er H bundið í hvorum þeirra?',
     conceptNote:
-      'Asetaldehýð er skautað og hefur stök rafeindapör á O, en ekkert H sem er bundið við N, O eða F. Á milli sameinda þess myndast því engin vetnistengi.',
+      'Asetaldehýð er skautað og hefur ótengd rafeindapör á O, en ekkert H sem er bundið við N, O eða F. Á milli sameinda þess myndast því engin vetnistengi.',
   },
   {
     id: 7,
@@ -411,7 +411,7 @@ export const challenges: Challenge[] = [
         text: 'Hver vatnssameind getur myndað fleiri vetnistengi',
         correct: true,
         explanation:
-          'Vatnssameind hefur tvö H-atóm og tvö stök rafeindapör og getur tekið þátt í fjórum vetnistengjum. HF hefur aðeins eitt H-atóm, svo að hver sameind tekur að jafnaði þátt í tveimur.',
+          'Vatnssameind hefur tvö H-atóm og tvö ótengd rafeindapör og getur tekið þátt í fjórum vetnistengjum. HF hefur aðeins eitt H-atóm, svo að hver sameind tekur að jafnaði þátt í tveimur.',
       },
       {
         id: 'b',

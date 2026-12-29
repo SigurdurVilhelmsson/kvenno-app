@@ -45,10 +45,10 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'H myndar aðeins 1 tengi, svo O verður að vera miðatómið.',
       'O tengist hvoru H-atómi með eintengi.',
-      'O hefur 2 stök pör: þegar tengin eru teiknuð eru 8 − 4 = 4 rafeindir eftir.',
+      'O hefur 2 ótengd pör: þegar tengin eru teiknuð eru 8 − 4 = 4 rafeindir eftir.',
     ],
     finalExplanation:
-      'O er í miðju með tveimur eintengjum og 2 stökum pörum. Í kringum O eru þá 4 rafeindapör, eða 8 rafeindir.',
+      'O er í miðju með tveimur eintengjum og 2 ótengdum pörum. Í kringum O eru þá 4 rafeindapör, eða 8 rafeindir.',
   },
   {
     id: 2,
@@ -67,10 +67,10 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'N hefur 5 gildisrafeindir. Það þarf 3 í viðbót til að ná áttund og myndar því 3 tengi.',
       'Þrjú N–H eintengi nota 6 rafeindir.',
-      'N hefur 1 stakt par: þegar tengin eru teiknuð eru 8 − 6 = 2 rafeindir eftir.',
+      'N hefur 1 ótengt par: þegar tengin eru teiknuð eru 8 − 6 = 2 rafeindir eftir.',
     ],
     finalExplanation:
-      'N er í miðju með þremur eintengjum og 1 stöku pari. Í kringum N eru þá 4 rafeindapör, eða 8 rafeindir.',
+      'N er í miðju með þremur eintengjum og 1 ótengdu pari. Í kringum N eru þá 4 rafeindapör, eða 8 rafeindir.',
   },
   {
     id: 3,
@@ -88,10 +88,10 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'C þarf 4 tengi og hvort O þarf 2 tengi til að fá áttund.',
       'Prófaðu tvítengi milli C og hvors O-atóms.',
-      'Hvort O hefur 2 stök pör. C hefur engin.',
+      'Hvort O hefur 2 ótengd pör. C hefur engin.',
     ],
     finalExplanation:
-      'C er tengt hvoru O-atómi með tvítengi, O=C=O, og hvort O hefur 2 stök pör. Hvert atóm hefur þá 8 rafeindir í kringum sig.',
+      'C er tengt hvoru O-atómi með tvítengi, O=C=O, og hvort O hefur 2 ótengd pör. Hvert atóm hefur þá 8 rafeindir í kringum sig.',
   },
   {
     id: 4,
@@ -111,10 +111,10 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'C myndar 4 tengi og H myndar 1.',
       'Fjögur C–H eintengi nota allar 8 rafeindirnar.',
-      'Ekkert atóm í sameindinni hefur stök pör.',
+      'Ekkert atóm í sameindinni hefur ótengd pör.',
     ],
     finalExplanation:
-      'C er í miðju með fjórum eintengjum. Þau nota allar 8 rafeindirnar, svo engin stök pör eru í sameindinni.',
+      'C er í miðju með fjórum eintengjum. Þau nota allar 8 rafeindirnar, svo engin ótengd pör eru í sameindinni.',
   },
   {
     id: 5,
@@ -129,8 +129,8 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'Rafeindirnar eru 11. Þegar fjöldinn er oddatala er ein rafeind ópöruð.',
-      'Milli N og O er tvítengi og O hefur 2 stök pör.',
-      'N hefur 1 stakt par og 1 óparaða rafeind.',
+      'Milli N og O er tvítengi og O hefur 2 ótengd pör.',
+      'N hefur 1 ótengt par og 1 óparaða rafeind.',
     ],
     finalExplanation:
       'Milli N og O er tvítengi og ein ópöruð rafeind er á N. Sameind með óparaða rafeind kallast stakeind og er yfirleitt mjög hvarfgjörn.',
@@ -148,10 +148,10 @@ export const challenges: Level2Challenge[] = [
     hints: [
       'Cl þarf aðeins 1 rafeind í viðbót til að ná áttund.',
       'Milli H og Cl er eitt eintengi.',
-      'Cl hefur 3 stök pör: þegar tengið er teiknað eru 8 − 2 = 6 rafeindir eftir.',
+      'Cl hefur 3 ótengd pör: þegar tengið er teiknað eru 8 − 2 = 6 rafeindir eftir.',
     ],
     finalExplanation:
-      'Milli H og Cl er eintengi og Cl hefur 3 stök pör. Cl hefur þá 8 rafeindir í kringum sig og H hefur 2, svo ysta hvolf beggja er fullt.',
+      'Milli H og Cl er eintengi og Cl hefur 3 ótengd pör. Cl hefur þá 8 rafeindir í kringum sig og H hefur 2, svo ysta hvolf beggja er fullt.',
   },
   // === OCTET RULE EXCEPTIONS ===
   {
@@ -172,11 +172,11 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'B er í flokki 13, hefur 3 gildisrafeindir og myndar 3 tengi.',
-      'Þrjú B–F eintengi. Hvert F hefur 3 stök pör.',
+      'Þrjú B–F eintengi. Hvert F hefur 3 ótengd pör.',
       'B hefur aðeins 6 rafeindir í kringum sig. Það er undantekning frá áttureglunni.',
     ],
     finalExplanation:
-      'BF₃ er dæmi um rafeindaskort: bór hefur aðeins 6 rafeindir í kringum sig, ekki 8. Þess vegna er BF₃ mjög hvarfgjarnt og tekur auðveldlega við stöku rafeindapari, til dæmis frá NH₃.',
+      'BF₃ er dæmi um rafeindaskort: bór hefur aðeins 6 rafeindir í kringum sig, ekki 8. Þess vegna er BF₃ mjög hvarfgjarnt og tekur auðveldlega við ótengdu rafeindapari, til dæmis frá NH₃.',
   },
   {
     id: 8,
@@ -198,7 +198,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'P er í 3. lotu og getur haft fleiri en 8 rafeindir í kringum sig.',
-      'Fimm P–Cl eintengi. Hvert Cl hefur 3 stök pör.',
+      'Fimm P–Cl eintengi. Hvert Cl hefur 3 ótengd pör.',
       'P hefur 10 rafeindir í kringum sig, tveimur fleiri en áttureglan segir til um.',
     ],
     finalExplanation:
@@ -225,7 +225,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'S er í 3. lotu og getur haft fleiri en 8 rafeindir í kringum sig.',
-      'Sex S–F eintengi. Hvert F hefur 3 stök pör.',
+      'Sex S–F eintengi. Hvert F hefur 3 ótengd pör.',
       'S hefur 12 rafeindir í kringum sig, fjórum fleiri en áttureglan segir til um.',
     ],
     finalExplanation:

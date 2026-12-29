@@ -63,7 +63,7 @@ basic;basískur
 basicity;basastig
 beaker;bikarglas
 becquerel;bekerel
-bent;beygður
+bent;boginn
 benzoic acid;bensósýra
 beta decay;betasundrun
 beta particle;betaeind
@@ -78,9 +78,10 @@ body-centered cubic;miðjusetinn teningur
 body-centered cubic;miðlæg teningslaga
 boiling point;suðumark
 boiling point elevation;suðumarkshækkun
-bond dipole moment;tengisvægi
+bond dipole moment;tvískautsvægi efnatengis
 bond energy;tengjaorka
 bond order;tengigráða
+bonding pair;tengt rafeindapar
 brightness;ljósstyrkur
 Buchner funnel;Büchner trekt
 Büchner funnel;Büchner trekt
@@ -219,6 +220,7 @@ electron domain;svæði rafeindaþéttleika
 electron donating group;rafeindaveitandi hópur
 electron microscope;rafeindasmásjá
 electron pair;rafeindapar
+electron-pair geometry;rúmfræði rafeindapara
 electron donating group;rafeindaveitandi hópur
 electron releasing group;rafeindaveitandi hópur
 electron withdrawing group;rafeindatogandi hópur
@@ -377,6 +379,7 @@ lattice point;grindarpunktur
 law of conservation of mass;massavarðveislulögmálið
 law of mass action;massavirknilögmálið
 leaving group;farhópur
+Lewis structure;Lewis-mynd
 ligand;tengill
 limiting reactant;takmarkandi hvarfefni
 linear;línulegur
@@ -384,7 +387,7 @@ liquid;vökvi
 liquid crystal;fljótandi kristall
 London dispersion force;London-dreifikraftur
 London force;London-kraftur
-lone pair;rafeindapar
+lone pair;ótengt rafeindapar
 luminous energy;ljósorka
 macromonomer;stóreinliða
 magic number;töfratala
@@ -428,6 +431,7 @@ molecular equation;sameindajafna
 molecular formula;sameindaformúla
 molecular orbital;sameindasvigrúm
 molecular orbital theory;sameindasvigrúmakenningin
+molecular structure;sameindabygging
 molecularity;sameindatala
 molecule;sameind
 momentum;skriðþungi

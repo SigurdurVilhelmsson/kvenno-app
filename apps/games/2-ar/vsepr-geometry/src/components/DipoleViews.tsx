@@ -15,7 +15,7 @@ import {
   polarity,
 } from '../utils/dipoles';
 
-/** The drawings' pens: the theme's warm ink, its orange for a tengisvægi and teal for a sum. */
+/** The drawings' pens: the theme's warm ink, its orange for a bond moment and teal for a sum. */
 const INK = '#2e2823';
 const BOND = '#5c534a';
 const STICK = '#8b98a5';
@@ -46,7 +46,7 @@ const bondLength = (shape: PolarMolecule['shape']) =>
 
 /**
  * Arrow length for one unit of electronegativity difference. A molecule's own scale sets its
- * largest tengisvægi to the longest arrow that fits a bond, so the arrows of methane (0,4 each)
+ * largest bond moment to the longest arrow that fits a bond, so the arrows of methane (0,4 each)
  * are as easy to read as those of SF₆ (1,5 each). Lengths compare within a drawing, which is
  * all a sum needs; two drawings meant to be compared are given one scale (`scaleOf` of both).
  */
@@ -131,7 +131,7 @@ interface MoleculeDrawingProps {
   /** What a screen reader is told in place of the drawing. */
   label: string;
   /**
-   * Draw each bond's tengisvægi on it. In a question the arrows are the answer, so they come
+   * Draw each bond's moment on it. In a question the arrows are the answer, so they come
    * with the last verdict and not before.
    */
   arrows?: boolean;
@@ -419,7 +419,7 @@ function onOneLine(arrows: Point[]): boolean {
 }
 
 /**
- * The molecule's tengisvægi laid head to tail, as vectors are added. Where they end is the sum:
+ * The molecule's bond moments laid head to tail, as vectors are added. Where they end is the sum:
  * back at the start when the molecule is óskautuð, and otherwise the teal arrow from the start
  * to the end. A molecule of one bond has nothing to add and draws nothing.
  */
@@ -473,7 +473,7 @@ export function ArrowLegend({ sum }: { sum: boolean }) {
         <svg viewBox="0 0 26 10" width={26} height={10} aria-hidden="true">
           <Arrow from={{ x: 2, y: 5 }} to={{ x: 24, y: 5 }} color={MOMENT} weight={3} />
         </svg>
-        tengisvægi
+        tvískautsvægi tengis
       </li>
       {sum && (
         <li className="flex items-center gap-1.5">
@@ -488,7 +488,7 @@ export function ArrowLegend({ sum }: { sum: boolean }) {
 }
 
 /**
- * A molecule with its tengisvægi drawn, their sum beside it and what the sum says. Side by
+ * A molecule with its bond moments drawn, their sum beside it and what the sum says. Side by
  * side where there is room, so two of them fit under each other on a laptop screen.
  */
 export function SummedMolecule({

@@ -53,7 +53,7 @@ export function MethanePicture({ revealed }: { revealed: boolean }) {
           sites={FLAT_CROSS}
           angle={{ between: [0, 2], label: degrees(PAPER_ANGLE) }}
           onPaper
-          label={`Lewis-formúla metans á blaði: kolefni í miðju og fjögur vetnisatóm, upp, niður, til vinstri og til hægri, með ${degrees(PAPER_ANGLE)} á milli tengja.`}
+          label={`Lewis-mynd metans á blaði: kolefni í miðju og fjögur vetnisatóm, upp, niður, til vinstri og til hægri, með ${degrees(PAPER_ANGLE)} á milli tengja.`}
           className={`${DRAWN} rounded-sm border border-warm-200 bg-white p-1 shadow-sm`}
         />
       </Half>
@@ -134,13 +134,13 @@ export function WaterPicture({ revealed }: { revealed: boolean }) {
           className={DRAWN}
         />
       </Half>
-      <Half name="Vatn" detail="2 tengi og 2 stök pör">
+      <Half name="Vatn" detail="2 tengi og 2 ótengd pör">
         {revealed ? (
           <MoleculeDrawing
             molecule={H2O}
             sites={WATER_SITES}
             angle={{ between: [0, 1], label: degrees(WATER_ANGLE) }}
-            label={`Vatn: súrefni með tvö stök rafeindapör og tvö vetnisatóm. H–O–H-hornið er ${degrees(WATER_ANGLE)}.`}
+            label={`Vatn: súrefni með tvö ótengd rafeindapör og tvö vetnisatóm. H–O–H-hornið er ${degrees(WATER_ANGLE)}.`}
             className={DRAWN}
           />
         ) : (
@@ -241,7 +241,7 @@ export function FieldPicture({ revealed }: { revealed: boolean }) {
         label={
           revealed
             ? `Kveikt er á rafsviðinu. CO₂ ${reading(CO2_TURNS)}. H₂O ${reading(H2O_TURNS)}: O-atómið vísar að jákvæðu plötunni og H-atómin að þeirri neikvæðu.`
-            : 'Koldíoxíð, sem er línulegt, og vatn, sem er beygt, hvort á milli tveggja málmplatna. Slökkt er á rafsviðinu. Hvað gerist þegar kveikt er á því er það sem spurt er um.'
+            : 'Koldíoxíð, sem er línulegt, og vatn, sem er bogið, hvort á milli tveggja málmplatna. Slökkt er á rafsviðinu. Hvað gerist þegar kveikt er á því er það sem spurt er um.'
         }
         notes={[
           {

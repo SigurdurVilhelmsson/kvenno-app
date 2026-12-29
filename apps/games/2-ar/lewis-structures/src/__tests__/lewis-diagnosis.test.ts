@@ -79,7 +79,7 @@ describe('diagnoseDrawing', () => {
     expect(messages).toEqual([
       'H nr. 1 er ekki tengt O. Hvert ytra atóm þarf að minnsta kosti eitt tengi.',
       'H nr. 2 er ekki tengt O. Hvert ytra atóm þarf að minnsta kosti eitt tengi.',
-      '8 rafeindir eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í formúlunni, í tengjum eða stökum pörum.',
+      '8 rafeindir eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í myndinni, í tengjum eða ótengdum pörum.',
     ]);
   });
 
@@ -99,7 +99,7 @@ describe('diagnoseDrawing', () => {
       surroundingLP: [0, 0],
     });
     expect(messages).toContain(
-      'H nr. 1 hefur 4 rafeindir í kringum sig. Vetni rúmar aðeins 2: eitt eintengi og engin stök pör.'
+      'H nr. 1 hefur 4 rafeindir í kringum sig. Vetni rúmar aðeins 2: eitt eintengi og engin ótengd pör.'
     );
   });
 
@@ -136,7 +136,7 @@ describe('diagnoseDrawing', () => {
       surroundingLP: [1, 3],
     });
     expect(messages).toHaveLength(1);
-    expect(messages[0]).toMatch(/CO₂ á sér betri formúlu/);
+    expect(messages[0]).toMatch(/CO₂ á sér betri mynd/);
   });
 
   it('never prints the answer key', () => {
@@ -156,7 +156,7 @@ describe('diagnoseDrawing', () => {
       expect(messages.length, molecule).toBeGreaterThan(0);
       for (const m of messages) {
         expect(m).not.toMatch(/á að (vera|hafa)|eintengi\b|tvítengi|þrítengi/);
-        expect(m).not.toMatch(/\d+ (stök )?(par|pör)\b/);
+        expect(m).not.toMatch(/\d+ (ótengd )?(par|pör)\b/);
       }
     }
   });

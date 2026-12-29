@@ -42,7 +42,7 @@ interface Level2Props {
   onBack: () => void;
 }
 
-export const LEVEL2_TITLE = '2. Teikna Lewis-formúlur';
+export const LEVEL2_TITLE = '2. Teikna Lewis-myndir';
 
 /** Said under `Rétt!` when the drawing was finished with the solution open. */
 export const SOLUTION_WAS_OPEN = 'Lausnin var opnuð, svo sameindin telst ekki með.';
@@ -264,7 +264,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               : 'bg-warm-200 text-warm-700 hover:bg-warm-300'
           }`}
         >
-          Lewis-formúla
+          Lewis-mynd
         </button>
         <button
           type="button"
@@ -282,7 +282,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
       <div className="flex justify-center py-4 phone:py-1">
         {viewMode === '2d' ? (
-          <LewisStructure drawing={drawing} label={`Lewis-formúla fyrir ${challenge.molecule}`} />
+          <LewisStructure drawing={drawing} label={`Lewis-mynd fyrir ${challenge.molecule}`} />
         ) : (
           <div className="w-full">
             <MoleculeViewer3DLazy
@@ -311,7 +311,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           </>
         ) : (
           <p className="text-xs text-warm-600">
-            Lewis-formúlan segir ekki til um lögunina. Hér sést hún, en ekki stöku pörin.
+            Lewis-myndin segir ekki til um lögunina. Hér sést hún, en ekki ótengdu pörin.
           </p>
         )}
 
@@ -450,7 +450,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
         {/* Quick reference */}
         <div className="mt-6 bg-white rounded-xl p-4 shadow-sm phone:mt-3">
-          <h3 className="font-bold text-warm-700 mb-2">Skrefin að Lewis-formúlu</h3>
+          <h3 className="font-bold text-warm-700 mb-2">Skrefin að Lewis-mynd</h3>
           <DrawingSteps />
         </div>
 

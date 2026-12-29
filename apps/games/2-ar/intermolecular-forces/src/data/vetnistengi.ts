@@ -179,25 +179,25 @@ export const PAIR_ITEMS: PairItem[] = [
     id: 'vatn-vatn',
     title: 'Vatn (H₂O) og vatn (H₂O)',
     pair: pair(placed(WATER, 'a'), placed(WATER, 'b', 1 + APART)),
-    why: 'Vetnisatóm í vatni er bundið við O og ber jákvæða hlutahleðslu. Það dregst að stöku rafeindapari á O í næstu vatnssameind.',
+    why: 'Vetnisatóm í vatni er bundið við O og ber jákvæða hlutahleðslu. Það dregst að ótengdu rafeindapari á O í næstu vatnssameind.',
   },
   {
     id: 'hf-hf',
     title: 'Vetnisflúoríð (HF) og vetnisflúoríð (HF)',
     pair: pair(placed(FLUORIDE, 'a'), placed(FLUORIDE, 'b', 1 + APART)),
-    why: 'Vetnisatómið er bundið við F, rafneikvæðasta frumefnið, og dregst að stöku rafeindapari á F í næstu sameind.',
+    why: 'Vetnisatómið er bundið við F, rafneikvæðasta frumefnið, og dregst að ótengdu rafeindapari á F í næstu sameind.',
   },
   {
     id: 'metan-vatn',
     title: 'Metan (CH₄) og vatn (H₂O)',
     pair: pair(placed(METHANE, 'a'), placed(WATER, 'b', 2 + APART, 1)),
-    why: 'Vetnisatómin í metani eru bundin við kolefni og bera aðeins veika hlutahleðslu og kolefnið hefur ekkert stakt rafeindapar. Metan getur því hvorki gefið vatni vetnistengi né tekið við því.',
+    why: 'Vetnisatómin í metani eru bundin við kolefni og bera aðeins veika hlutahleðslu og kolefnið hefur ekkert ótengt rafeindapar. Metan getur því hvorki gefið vatni vetnistengi né tekið við því.',
   },
   {
     id: 'ammoniak-ammoniak',
     title: 'Ammóníak (NH₃) og ammóníak (NH₃)',
     pair: pair(placed(AMMONIA, 'a'), placed(AMMONIA, 'b', 1 + APART)),
-    why: 'Vetnisatóm í ammóníaki er bundið við N og dregst að staka rafeindaparinu á N í næstu sameind.',
+    why: 'Vetnisatóm í ammóníaki er bundið við N og dregst að ótengda rafeindaparinu á N í næstu sameind.',
   },
   {
     id: 'metanol-vatn',
@@ -209,19 +209,19 @@ export const PAIR_ITEMS: PairItem[] = [
     id: 'eter-eter',
     title: 'Dímetýleter (CH₃OCH₃) og dímetýleter (CH₃OCH₃)',
     pair: pair(placed(ETHER, 'a'), placed(ETHER, 'b', 0, APART)),
-    why: 'Súrefnið í dímetýleter hefur stök rafeindapör, en öll vetnisatómin eru bundin við kolefni. Ekkert þeirra getur gefið vetnistengi, svo að á milli tveggja dímetýletersameinda myndast ekkert.',
+    why: 'Súrefnið í dímetýleter hefur ótengd rafeindapör, en öll vetnisatómin eru bundin við kolefni. Ekkert þeirra getur gefið vetnistengi, svo að á milli tveggja dímetýletersameinda myndast ekkert.',
   },
   {
     id: 'eter-vatn',
     title: 'Dímetýleter (CH₃OCH₃) og vatn (H₂O)',
     pair: pair(placed(ETHER, 'a'), placed(WATER_UP, 'b', 1, APART)),
-    why: 'Vetnisatóm í vatni er bundið við O og dregst að stöku rafeindapari á súrefni dímetýletersins. Tengið getur aðeins legið á þennan veg, því að í dímetýleter er ekkert vetnisatóm bundið við O.',
+    why: 'Vetnisatóm í vatni er bundið við O og dregst að ótengdu rafeindapari á súrefni dímetýletersins. Tengið getur aðeins legið á þennan veg, því að í dímetýleter er ekkert vetnisatóm bundið við O.',
   },
   {
     id: 'ammoniak-vatn',
     title: 'Ammóníak (NH₃) og vatn (H₂O)',
     pair: pair(placed(AMMONIA, 'a'), placed(WATER, 'b', 1 + APART, 1)),
-    why: 'Í báðum sameindunum er vetnisatóm bundið við rafneikvætt atóm með stakt rafeindapar. Tengið getur legið frá H í ammóníaki að O í vatni eða frá H í vatni að N í ammóníaki.',
+    why: 'Í báðum sameindunum er vetnisatóm bundið við rafneikvætt atóm með ótengt rafeindapar. Tengið getur legið frá H í ammóníaki að O í vatni eða frá H í vatni að N í ammóníaki.',
   },
 ];
 
@@ -240,7 +240,7 @@ export const VETNISTENGI_INTRO = {
     },
     {
       name: 'Atóm sem tekur við',
-      text: 'Í hinni sameindinni er N-, O- eða F-atóm með stakt rafeindapar. Ekkert atóm flyst á milli.',
+      text: 'Í hinni sameindinni er N-, O- eða F-atóm með ótengt rafeindapar. Ekkert atóm flyst á milli.',
     },
   ],
   drawing:
@@ -257,11 +257,11 @@ export const SLIP_TEXT: Record<Slip, string> = {
   'ekkert-vetni':
     'Hvorugt atómið er vetnisatóm bundið við N, O eða F. Vetnistengi liggur alltaf frá slíku vetnisatómi í annarri sameindinni.',
   'tvo-vetni':
-    'Bæði atómin eru vetnisatóm. Vetnisatóm með jákvæða hlutahleðslu dregst að atómi með stakt rafeindapar, ekki að öðru vetnisatómi.',
+    'Bæði atómin eru vetnisatóm. Vetnisatóm með jákvæða hlutahleðslu dregst að atómi með ótengt rafeindapar, ekki að öðru vetnisatómi.',
   'vetni-a-kolefni':
     'Vetnið sem þú merktir er bundið við kolefni. Kolefni er ekki nógu rafneikvætt til að vetnið fái sterka hlutahleðslu: vetnið þarf að vera bundið við N, O eða F.',
   'ekkert-rafeindapar':
-    'Annað atómið getur ekki tekið við vetnistengi. Til þess þarf N, O eða F með stakt rafeindapar.',
+    'Annað atómið getur ekki tekið við vetnistengi. Til þess þarf N, O eða F með ótengt rafeindapar.',
 };
 
 /** Said with a right answer whose atoms do not face each other in the drawing. */

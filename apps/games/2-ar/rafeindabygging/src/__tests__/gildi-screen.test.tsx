@@ -54,7 +54,7 @@ describe('Gildisrafeindir og jónir screen', () => {
     const run = playGildi('correct');
     expect(run).toMatchObject({ correct: 10, total: 10, reports: 1 });
     expect(run.result).toContain('10 af 10 rétt');
-    expect(run.result).toContain('Næst: Lewis-formúlur');
+    expect(run.result).toContain('Næst: Lewis-myndir');
   });
 
   it('records the best count on its menu card', () => {

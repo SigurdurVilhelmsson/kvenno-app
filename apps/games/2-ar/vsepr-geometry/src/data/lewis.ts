@@ -64,9 +64,9 @@ export function lewisLabel(formula: string): string {
   const bonded = [...kinds].map(([kind, count]) => `${count} ${kind}`).join(' og ');
   const free =
     lonePairs.length === 0
-      ? 'engin stök pör'
+      ? 'engin ótengd pör'
       : lonePairs.length === 1
-        ? '1 stakt par'
-        : `${lonePairs.length} stök pör`;
-  return `Lewis-formúla ${formula}: ${central} í miðju með ${bonded} og ${free}.`;
+        ? '1 ótengt par'
+        : `${lonePairs.length} ótengd pör`;
+  return `Lewis-mynd ${formula}: ${central} í miðju með ${bonded} og ${free}.`;
 }

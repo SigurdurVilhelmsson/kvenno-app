@@ -103,7 +103,7 @@ export const RING_SEARCH = {
     },
   ],
   found:
-    'Súrefnið á tvítenginu togar rafeindir út úr hringnum, mest frá ortó og para. Þess vegna lendir næsti hópur í meta. Hinir hóparnir eiga stakt par á fyrsta atóminu eða eru kolefniskeðjur og þeir senda í ortó og para.',
+    'Súrefnið á tvítenginu togar rafeindir út úr hringnum, mest frá ortó og para. Þess vegna lendir næsti hópur í meta. Hinir hóparnir eiga ótengt par á fyrsta atóminu eða eru kolefniskeðjur og þeir senda í ortó og para.',
 };
 
 export interface RingItem {
@@ -217,7 +217,7 @@ export function ringWhy(item: RingItem): string {
       ? `Fyrsta atómið í ${first.formula} hefur tvítengi við súrefni, svo hópurinn sendir í meta.`
       : first.formula === 'CH₃'
         ? 'CH₃ er kolefniskeðja og sendir í ortó og para.'
-        : `Fyrsta atómið í ${first.formula} á stakt par, svo hópurinn sendir í ortó og para.`;
+        : `Fyrsta atómið í ${first.formula} á ótengt par, svo hópurinn sendir í ortó og para.`;
   const pointing = second
     ? `${first.formula} sendir ${first.sends} og ${second.formula} ${second.sends}. Hér benda báðir hóparnir á sömu staði.`
     : reason;

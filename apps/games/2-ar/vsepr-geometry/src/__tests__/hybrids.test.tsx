@@ -71,7 +71,7 @@ describe('the page part 3 opens on', () => {
       'blendingssvigrúm',
       'σ-tengi',
       'π-tengi',
-      'tengisvægi',
+      'tvískautsvægi',
       'kautuð',
     ]) {
       expect(text.toLowerCase(), word).toContain(word.toLowerCase());

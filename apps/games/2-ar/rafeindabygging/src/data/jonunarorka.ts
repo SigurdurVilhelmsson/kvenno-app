@@ -149,7 +149,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'margfalt', label: 'Margfalt meiri orku' },
     ],
     outcome: 'margfalt',
-    explanation: `Önnur jónunarorka kalíums er ${kJ(K.kJ[1])} kJ/mól, um ${jumpFactor(K.kJ)} sinnum meiri en sú fyrsta. Það er alltaf erfiðara að fjarlægja rafeind úr jákvæðri jón en úr hlutlausu atómi, en það eitt skýrir ekki svona mikinn mun. Fyrsta rafeindin var ein í ysta hvolfi atómsins, langt frá kjarnanum. Sú næsta er í hvolfi sem er nær kjarnanum og er miklu fastar bundin.`,
+    explanation: `Önnur jónunarorka kalíums er ${kJ(K.kJ[1])} kJ/mól, um ${jumpFactor(K.kJ)} sinnum meiri en sú fyrsta. Það er alltaf erfiðara að fjarlægja rafeind úr jákvæðri jón en úr hlutlausu atómi, en það eitt skýrir ekki svona mikinn mun. Fyrsta rafeindin var ein á ysta hvolfi atómsins, langt frá kjarnanum. Sú næsta er á hvolfi sem er nær kjarnanum og er miklu fastar bundin.`,
   },
   {
     id: 'stokk',
@@ -162,7 +162,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'ekkert', label: 'Það kemur ekkert stökk: orkan vex jafnt og þétt' },
     ],
     outcome: String(jumpAfter(Ca.kJ) + 1),
-    explanation: `Til að fjarlægja fyrstu tvær rafeindirnar þarf ${kJ(Ca.kJ[0])} og ${kJ(Ca.kJ[1])} kJ/mól. Sú þriðja þarf ${kJ(Ca.kJ[2])} kJ/mól, um ${jumpFactor(Ca.kJ)} sinnum meira en sú næsta á undan. Kalsíum hefur tvær rafeindir í ysta hvolfi. Þegar þær eru farnar þarf að taka rafeind úr næsta hvolfi fyrir innan.`,
+    explanation: `Til að fjarlægja fyrstu tvær rafeindirnar þarf ${kJ(Ca.kJ[0])} og ${kJ(Ca.kJ[1])} kJ/mól. Sú þriðja þarf ${kJ(Ca.kJ[2])} kJ/mól, um ${jumpFactor(Ca.kJ)} sinnum meira en sú næsta á undan. Kalsíum hefur tvær rafeindir á ysta hvolfi. Þegar þær eru farnar þarf að taka rafeind úr næsta hvolfi fyrir innan.`,
   },
   {
     id: 'othekkt',
@@ -171,7 +171,7 @@ export const KANNA_STEPS: KannaStep[] = [
     question: 'Í hvaða flokki lotukerfisins er X?',
     options: X_GROUPS.map((group) => ({ id: String(group), label: `Í flokki ${group}` })),
     outcome: String(groupOf(X_VALENCE)),
-    explanation: `Stökkið kemur við sjöttu rafeindina: úr ${kJ(As.kJ[X_VALENCE - 1])} í ${kJ(As.kJ[X_VALENCE])} kJ/mól. Fyrstu fimm rafeindirnar eru í ysta hvolfinu og kallast gildisrafeindir. Frumefni úr aðalflokki með fimm gildisrafeindir er í flokki ${groupOf(X_VALENCE)}: X er arsen (As). Rafeindirnar fyrir innan kallast kjarnarafeindir.`,
+    explanation: `Stökkið kemur við sjöttu rafeindina: úr ${kJ(As.kJ[X_VALENCE - 1])} í ${kJ(As.kJ[X_VALENCE])} kJ/mól. Fyrstu fimm rafeindirnar eru á ysta hvolfinu og kallast gildisrafeindir. Frumefni úr aðalflokki með fimm gildisrafeindir er í flokki ${groupOf(X_VALENCE)}: X er arsen (As). Rafeindirnar fyrir innan kallast kjarnarafeindir.`,
   },
   {
     id: 'nytt-hvolf',

@@ -15,7 +15,7 @@ export function LewisLegend({ className = 'text-xs' }: { className?: string }) {
           <circle cx="4" cy="4" r="2.5" fill={LEWIS_COLORS.pair} />
           <circle cx="10" cy="4" r="2.5" fill={LEWIS_COLORS.pair} />
         </svg>
-        <span>Stakt rafeindapar</span>
+        <span>Ótengt rafeindapar</span>
       </div>
     </div>
   );

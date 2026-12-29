@@ -2,9 +2,9 @@
  * Whether a molecule is polar, worked out the way the book does it (Efnafræði 2e, kafli 7,
  * „Sameindabygging og skautun“, m68742, the section „Skautun sameinda og tvískautsvægi“):
  *
- * - a bond's tengisvægi is a vector along the bond, from the atom of lower electronegativity
+ * - a bond's moment is a vector along the bond, from the atom of lower electronegativity
  *   toward the atom of higher, and its length is in proportion to the difference;
- * - the molecule's tvískautsvægi is the sum of its tengisvægi in three dimensions; where the sum
+ * - the molecule's tvískautsvægi is the sum of its bond moments in three dimensions; where the sum
  *   is zero the molecule is óskautuð.
  *
  * Nothing about a molecule's polarity is stored. A molecule is its formula's atoms set on the
@@ -101,7 +101,7 @@ export interface PolarMolecule {
   lonePairs: number;
   /**
    * How each bond is drawn, in the order of `outer`: 2 for a double bond. Single where left
-   * out. The order of a bond is drawn only; a tengisvægi is its atoms' difference whatever it is.
+   * out. The order of a bond is drawn only; a bond moment is its atoms' difference whatever it is.
    */
   bonds?: readonly number[];
   /**
@@ -141,7 +141,7 @@ export function sitesOf(molecule: PolarMolecule): readonly Vec3[] {
   return sites;
 }
 
-/** One tengisvægi for each bond, in the order of the molecule's atoms. */
+/** One bond moment for each bond, in the order of the molecule's atoms. */
 export function bondMoments(molecule: PolarMolecule): BondMoment[] {
   const sites = sitesOf(molecule);
   const centre = electronegativity(molecule.central);
@@ -159,7 +159,7 @@ export function bondMoments(molecule: PolarMolecule): BondMoment[] {
   });
 }
 
-/** The molecule's tvískautsvægi in this model: the sum of its tengisvægi. */
+/** The molecule's tvískautsvægi in this model: the sum of its bond moments. */
 export function netMoment(molecule: PolarMolecule): Vec3 {
   return bondMoments(molecule)
     .map((m) => m.vector)
@@ -199,7 +199,7 @@ export function endDirection(molecule: PolarMolecule, end: string): Vec3 {
 
 /**
  * Whether the molecule is polar, and which of its two ends is the negative one: the end the sum
- * of the tengisvægi points at.
+ * of the bond moments points at.
  */
 export function polarity(molecule: PolarMolecule): Polarity {
   const net = netMoment(molecule);

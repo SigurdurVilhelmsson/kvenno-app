@@ -65,8 +65,8 @@ export function stageText(shape: RegionShape, stage: Stage | 'before'): string {
       return `Svæðin hrinda ${each} öðru frá sér.`;
     case 'press':
       return shape.pairs.length === 1
-        ? 'Staka parið tekur meira rými og þrýstir tengjunum saman.'
-        : 'Stöku pörin taka meira rými og þrýsta tengjunum saman.';
+        ? 'Ótengda parið tekur meira rými og þrýstir tengjunum saman.'
+        : 'Ótengdu pörin taka meira rými og þrýsta tengjunum saman.';
     case 'done':
       return `Nú eru svæðin eins langt ${each} frá öðru og þau komast.`;
   }
@@ -109,7 +109,7 @@ function Signs({ shape }: { shape: RegionShape }) {
             <circle cx={5.5} cy={7} r={1.8} fill="#2e2823" />
             <circle cx={12.5} cy={7} r={1.8} fill="#2e2823" />
           </svg>{' '}
-          stakt par á miðatóminu{' '}
+          ótengt par á miðatóminu{' '}
         </li>
       )}
     </ul>
@@ -265,7 +265,7 @@ export function ShapeView({
           <p className="mt-2 text-center text-xs text-warm-600">
             Dragðu til að snúa. Klíptu eða skrunaðu til að stækka.
             {molecule.atoms.some((atom) => atom.lonePairs) &&
-              ' Stöku pörin eru aðeins sýnd á teikningunni.'}
+              ' Ótengdu pörin eru aðeins sýnd á teikningunni.'}
           </p>
         </div>
       ) : (

@@ -21,7 +21,7 @@ describe('parseAngles', () => {
   it('finds nothing in an answer with no digits', () => {
     expect(parseAngles('')).toEqual([]);
     expect(parseAngles('NaN')).toEqual([]);
-    expect(parseAngles('beygð')).toEqual([]);
+    expect(parseAngles('bogin')).toEqual([]);
   });
 });
 

@@ -1,9 +1,9 @@
 /** "1 par", "2 pör": Icelandic counts a single pair in the singular. */
 export const pairCount = (n: number): string => `${n} ${n === 1 ? 'par' : 'pör'}`;
 
-/** "engin stök pör", "1 stakt par", "2 stök pör": what an atom has, inside a sentence. */
+/** "engin ótengd pör", "1 ótengt par", "2 ótengd pör": what an atom has, inside a sentence. */
 export const lonePairCount = (n: number): string =>
-  n === 0 ? 'engin stök pör' : n === 1 ? '1 stakt par' : `${n} stök pör`;
+  n === 0 ? 'engin ótengd pör' : n === 1 ? '1 ótengt par' : `${n} ótengd pör`;
 
 /**
  * Where the central atom's lone pairs sit: `count` angles in the gaps between

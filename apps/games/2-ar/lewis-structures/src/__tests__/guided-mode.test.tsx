@@ -78,7 +78,7 @@ function reachDistribution(g: ReturnType<typeof renderGuide>) {
   g.type('2');
   g.click('Athuga');
   g.click('Áfram');
-  expect(g.ui.getByText('Setja stök pör')).toBeTruthy();
+  expect(g.ui.getByText('Setja ótengd pör')).toBeTruthy();
 }
 
 afterEach(cleanup);

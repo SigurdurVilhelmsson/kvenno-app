@@ -46,7 +46,7 @@ interface Progress {
   level3Total?: number;
   /** Kanna is predictions, never counted: it is done or not. */
   kannaCompleted?: boolean;
-  /** Besta formúlan: the best run. */
+  /** Besta myndin: the best run. */
   bestaCorrect?: number;
   bestaTotal?: number;
 }
@@ -78,8 +78,8 @@ const LEVELS: {
     mode: 'level2',
     icon: '✏️',
     title: LEVEL2_TITLE,
-    subtitle: 'Byggja Lewis-formúlur skref fyrir skref',
-    description: 'Veldu miðatóm, teiknaðu tengi og stök rafeindapör.',
+    subtitle: 'Byggja Lewis-myndir skref fyrir skref',
+    description: 'Veldu miðatóm, teiknaðu tengi og ótengd rafeindapör.',
   },
   {
     level: 3,
@@ -87,7 +87,7 @@ const LEVELS: {
     icon: '⚖️',
     title: LEVEL3_TITLE,
     subtitle: 'Reikna formlega hleðslu og finna vokmyndir',
-    description: 'Hvernig finnur þú bestu Lewis-formúluna?',
+    description: 'Hvernig finnur þú bestu Lewis-myndina?',
   },
 ];
 
@@ -194,11 +194,11 @@ function App() {
   // instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lewis-formúlur" />
+      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="Lewis-myndir" />
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
-            Lewis-formúla sýnir tengin í sameind og rafeindirnar sem taka ekki þátt í þeim
+            Lewis-mynd sýnir tengin í sameind og rafeindirnar sem taka ekki þátt í þeim
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -236,7 +236,7 @@ function App() {
               data-level-card="besta"
               onClick={() => setActiveLevel('besta')}
               title={BESTA_TITLE}
-              description="Þrjár Lewis-formúlur fyrir sama efnið, allar með áttund. Veldu þá æskilegustu út frá formlegri hleðslu."
+              description="Þrjár Lewis-myndir fyrir sama efnið, allar með áttund. Veldu þá æskilegustu út frá formlegri hleðslu."
               result={
                 progress.bestaTotal !== undefined
                   ? resultLabel(progress.bestaCorrect, progress.bestaTotal)
@@ -272,16 +272,16 @@ function App() {
 
           {/* Why this matters + curriculum */}
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
-            <h2 className="font-semibold text-amber-800 mb-2">Af hverju Lewis-formúlur?</h2>
+            <h2 className="font-semibold text-amber-800 mb-2">Af hverju Lewis-myndir?</h2>
             <p className="text-sm text-amber-700">
-              Af Lewis-formúlu má sjá hvernig atómin í sameind tengjast og hvar stöku pörin eru. Af
+              Af Lewis-mynd má sjá hvernig atómin í sameind tengjast og hvar ótengdu pörin eru. Af
               því ræðst lögun sameindarinnar og hvernig hún hvarfast við önnur efni, til dæmis
               hvernig lyf binst við prótein.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Lögmál Hess → Lífræn nafnagift → Hvarfhraði →
-            Rafeindabygging → Oxun og afoxun → <u>Lewis-formúlur</u> → VSEPR → Millisameindakraftar
+            Rafeindabygging → Oxun og afoxun → <u>Lewis-myndir</u> → VSEPR → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 7 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />

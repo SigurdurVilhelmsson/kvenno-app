@@ -32,13 +32,13 @@ export const molecules: Molecule[] = [
     lonePairs: 2,
     electronDomains: 4,
     electronGeometry: 'Ferflötungur',
-    molecularGeometry: 'Beygð',
+    molecularGeometry: 'Bogin',
     correctGeometryId: 'bent',
     bondAngle: '104,5°',
     isPolar: true,
-    whyAngle: 'Fjögur svæði gefa 109,5°, en stöku pörin tvö þrýsta tengjunum saman.',
+    whyAngle: 'Fjögur svæði gefa 109,5°, en ótengdu pörin tvö þrýsta tengjunum saman.',
     explanation:
-      'Súrefni hefur 6 gildisrafeindir. Tvær fara í tengin við H og hinar fjórar mynda tvö stök pör. Svæðin eru fjögur og raðast í ferflötung, en aðeins tvö þeirra eru tengi. Þess vegna er sameindin beygð.',
+      'Súrefni hefur 6 gildisrafeindir. Tvær fara í tengin við H og hinar fjórar mynda tvö ótengd pör. Svæðin eru fjögur og raðast í ferflötung, en aðeins tvö þeirra eru tengi. Þess vegna er sameindin bogin.',
   },
   {
     id: 2,
@@ -53,9 +53,9 @@ export const molecules: Molecule[] = [
     correctGeometryId: 'trigonal-pyramidal',
     bondAngle: '107°',
     isPolar: true,
-    whyAngle: 'Fjögur svæði gefa 109,5°, en staka parið þrýstir tengjunum saman.',
+    whyAngle: 'Fjögur svæði gefa 109,5°, en ótengda parið þrýstir tengjunum saman.',
     explanation:
-      'Nitur hefur 5 gildisrafeindir. Þrjár fara í tengin við H og tvær mynda eitt stakt par. Svæðin eru fjögur og raðast í ferflötung, en staka parið telst ekki með í sameindarlöguninni. Eftir stendur þríhyrningslaga pýramídi.',
+      'Nitur hefur 5 gildisrafeindir. Þrjár fara í tengin við H og tvær mynda eitt ótengt par. Svæðin eru fjögur og raðast í ferflötung, en ótengda parið telst ekki með í sameindabyggingunni. Eftir stendur þríhyrningslaga pýramídi.',
   },
   {
     id: 3,
@@ -72,7 +72,7 @@ export const molecules: Molecule[] = [
     isPolar: false,
     whyAngle: 'Lengra komast fjögur svæði ekki hvert frá öðru.',
     explanation:
-      'Kolefni hefur 4 gildisrafeindir og þær fara allar í tengin við H. Svæðin eru fjögur og raðast í ferflötung. Ekkert þeirra er stakt par, svo að sameindarlögunin er líka ferflötungur.',
+      'Kolefni hefur 4 gildisrafeindir og þær fara allar í tengin við H. Svæðin eru fjögur og raðast í ferflötung. Ekkert þeirra er ótengt par, svo að sameindabyggingin er líka ferflötungur.',
   },
   {
     id: 4,
@@ -106,7 +106,7 @@ export const molecules: Molecule[] = [
     isPolar: false,
     whyAngle: 'Svæðin þrjú skipta hringnum jafnt á milli sín: 360° ÷ 3 = 120°.',
     explanation:
-      'Bór hefur aðeins 3 gildisrafeindir. Þær fara allar í tengin við F og engin stök pör verða eftir. Svæðin þrjú dreifast jafnt í einu plani, svo að lögunin er þríhyrningslaga flöt.',
+      'Bór hefur aðeins 3 gildisrafeindir. Þær fara allar í tengin við F og engin ótengd pör verða eftir. Svæðin þrjú dreifast jafnt í einu plani, svo að lögunin er þríhyrningslaga flöt.',
   },
   {
     id: 6,
@@ -140,9 +140,9 @@ export const molecules: Molecule[] = [
     bondAngle: '90° og 120°',
     isPolar: true,
     whyAngle:
-      'Hornin eru þau sömu og í þríhyrndum tvípýramída. Staka parið þrýstir tengjunum aðeins saman, svo að mæld horn eru ögn minni.',
+      'Hornin eru þau sömu og í þríhyrndum tvípýramída. Ótengda parið þrýstir tengjunum aðeins saman, svo að mæld horn eru ögn minni.',
     explanation:
-      'Brennisteinn hefur 6 gildisrafeindir. Fjórar fara í tengin við F og tvær mynda eitt stakt par. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Staka parið er eitt af þeim þremur sem eru í einu plani og atómin mynda vegasalt.',
+      'Brennisteinn hefur 6 gildisrafeindir. Fjórar fara í tengin við F og tvær mynda eitt ótengt par. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Ótengda parið er eitt af þeim þremur sem eru í einu plani og atómin mynda vegasalt.',
   },
   {
     id: 8,
@@ -159,7 +159,7 @@ export const molecules: Molecule[] = [
     isPolar: false,
     whyAngle: 'Hvert svæði er hornrétt á granna sína fjóra.',
     explanation:
-      'Brennisteinn hefur 6 gildisrafeindir og þær fara allar í tengin við F. Atóm í 3. lotu geta haft fleiri en fjögur rafeindapör umhverfis sig. Svæðin sex raðast í áttflötung og ekkert þeirra er stakt par.',
+      'Brennisteinn hefur 6 gildisrafeindir og þær fara allar í tengin við F. Atóm í 3. lotu geta haft fleiri en fjögur rafeindapör umhverfis sig. Svæðin sex raðast í áttflötung og ekkert þeirra er ótengt par.',
   },
   {
     id: 9,
@@ -175,9 +175,9 @@ export const molecules: Molecule[] = [
     bondAngle: '90°',
     isPolar: false,
     whyAngle:
-      'Stöku pörin eru fyrir ofan og neðan plan sameindarinnar og þrýsta jafnt á tengin úr báðum áttum. Hornin haldast því 90°.',
+      'Ótengdu pörin eru fyrir ofan og neðan plan sameindarinnar og þrýsta jafnt á tengin úr báðum áttum. Hornin haldast því 90°.',
     explanation:
-      'Xenon hefur 8 gildisrafeindir. Fjórar fara í tengin við F og fjórar mynda tvö stök pör. Svæðin eru sex og raðast í áttflötung. Stöku pörin eru hvort á móti öðru og flúoratómin fjögur lenda í einu plani. Lögunin er ferningslaga flöt.',
+      'Xenon hefur 8 gildisrafeindir. Fjórar fara í tengin við F og fjórar mynda tvö ótengd pör. Svæðin eru sex og raðast í áttflötung. Ótengdu pörin eru hvort á móti öðru og flúoratómin fjögur lenda í einu plani. Lögunin er ferningslaga flöt.',
   },
   {
     id: 10,
@@ -193,9 +193,9 @@ export const molecules: Molecule[] = [
     bondAngle: '90°',
     isPolar: true,
     whyAngle:
-      'Tengið í miðjunni er hornrétt á hin tvö. Stöku pörin þrýsta tengjunum aðeins saman, svo að mælt horn er ögn minna.',
+      'Tengið í miðjunni er hornrétt á hin tvö. Ótengdu pörin þrýsta tengjunum aðeins saman, svo að mælt horn er ögn minna.',
     explanation:
-      'Klór hefur 7 gildisrafeindir. Þrjár fara í tengin við F og fjórar mynda tvö stök pör. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Þrjú þeirra eru í einu plani og stöku pörin eru tvö af þeim, svo að atómin mynda bókstafinn T.',
+      'Klór hefur 7 gildisrafeindir. Þrjár fara í tengin við F og fjórar mynda tvö ótengd pör. Svæðin eru fimm og raðast í þríhyrndan tvípýramída. Þrjú þeirra eru í einu plani og ótengdu pörin eru tvö af þeim, svo að atómin mynda bókstafinn T.',
   },
 ];
 
@@ -214,12 +214,12 @@ export const GEOMETRIES_BY_DOMAINS: Record<number, ShapeOption[]> = {
   2: [{ id: 'linear', name: 'Línuleg', lonePairs: 0 }],
   3: [
     { id: 'trigonal-planar', name: 'Þríhyrningslaga flatt', lonePairs: 0 },
-    { id: 'bent', name: 'Beygð', lonePairs: 1 },
+    { id: 'bent', name: 'Bogin', lonePairs: 1 },
   ],
   4: [
     { id: 'tetrahedral', name: 'Ferflötungur', lonePairs: 0 },
     { id: 'trigonal-pyramidal', name: 'Þríhyrningslaga pýramídi', lonePairs: 1 },
-    { id: 'bent', name: 'Beygð', lonePairs: 2 },
+    { id: 'bent', name: 'Bogin', lonePairs: 2 },
   ],
   5: [
     { id: 'trigonal-bipyramidal', name: 'Þríhyrndur tvípýramídi', lonePairs: 0 },
@@ -266,12 +266,12 @@ export function bondingDomainsPhrase(n: number): string {
   return `${n} tengisvæði`;
 }
 export function lonePairsPhrase(n: number): string {
-  return n === 1 ? '1 stakt par' : `${n} stök pör`;
+  return n === 1 ? '1 ótengt par' : `${n} ótengd pör`;
 }
 /** How many of a molecule's regions are lone pairs, as the end of a sentence. */
 export function lonePairShare(regions: number, lonePairs: number): string {
-  if (lonePairs === 0) return 'ekkert svæðanna er stakt par';
-  return `${lonePairs} af ${regions} svæðum ${lonePairs === 1 ? 'er stakt par' : 'eru stök pör'}`;
+  if (lonePairs === 0) return 'ekkert svæðanna er ótengt par';
+  return `${lonePairs} af ${regions} svæðum ${lonePairs === 1 ? 'er ótengt par' : 'eru ótengd pör'}`;
 }
 /** A shape name inside a sentence: lower-case, except the T of T-laga. */
 export function inSentence(name: string): string {
@@ -293,10 +293,10 @@ export interface ShapeRow {
 export const SHAPE_TABLE: readonly ShapeRow[] = [
   { bonding: 2, lonePairs: 0, shape: 'Línuleg', angle: '180°' },
   { bonding: 3, lonePairs: 0, shape: 'Þríhyrningslaga flatt', angle: '120°' },
-  { bonding: 2, lonePairs: 1, shape: 'Beygð', angle: 'undir 120°' },
+  { bonding: 2, lonePairs: 1, shape: 'Bogin', angle: 'undir 120°' },
   { bonding: 4, lonePairs: 0, shape: 'Ferflötungur', angle: '109,5°' },
   { bonding: 3, lonePairs: 1, shape: 'Þríhyrningslaga pýramídi', angle: '107°' },
-  { bonding: 2, lonePairs: 2, shape: 'Beygð', angle: '104,5°' },
+  { bonding: 2, lonePairs: 2, shape: 'Bogin', angle: '104,5°' },
   { bonding: 5, lonePairs: 0, shape: 'Þríhyrndur tvípýramídi', angle: '90° og 120°' },
   { bonding: 4, lonePairs: 1, shape: 'Vegasalt', angle: '90° og 120°' },
   { bonding: 3, lonePairs: 2, shape: 'T-laga', angle: '90°' },

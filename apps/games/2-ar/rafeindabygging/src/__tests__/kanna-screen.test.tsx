@@ -177,8 +177,8 @@ describe('Kanna in Rafeindabygging', () => {
   it('draws the shells the game’s own configurations have, and súrefni’s pair', () => {
     const { container, page } = open();
     predict(page, KANNA_STEPS[0].options[0].label);
-    expect(pictureSays(container)).toContain('Rafeindir í hvolfum: 2, 8, 8, 1.');
-    expect(pictureSays(container)).toContain('Rafeindir í hvolfum: 2, 8, 8.');
+    expect(pictureSays(container)).toContain('Rafeindir á hvolfum: 2, 8, 8, 1.');
+    expect(pictureSays(container)).toContain('Rafeindir á hvolfum: 2, 8, 8.');
     fireEvent.click(page.getByRole('button', { name: 'Áfram' }));
     for (const step of KANNA_STEPS.slice(1, 5)) {
       predict(page, step.options[0].label);

@@ -380,7 +380,7 @@ function App() {
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Lögmál Hess → Lífræn nafnagift → Hvarfhraði →
-            Rafeindabygging → <u>Oxun og afoxun</u> → Lewis-formúlur → VSEPR → Millisameindakraftar
+            Rafeindabygging → <u>Oxun og afoxun</u> → Lewis-myndir → VSEPR → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">
             Kaflar 4 og 17 — Efnafræði 2e

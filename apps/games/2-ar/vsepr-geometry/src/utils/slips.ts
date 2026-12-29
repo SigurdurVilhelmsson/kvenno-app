@@ -21,18 +21,18 @@ export function countSlip(molecule: Counted, bonding: number, lone: number): str
   const loneRight = lone === molecule.lonePairs;
 
   if (bondingRight && !loneRight) {
-    const part = 'Fjöldi tengisvæða er réttur. Skoðaðu stöku pörin aftur.';
+    const part = 'Fjöldi tengisvæða er réttur. Skoðaðu ótengdu pörin aftur.';
     if (molecule.lonePairs > 0 && lone === 2 * molecule.lonePairs) {
       return `${part} Teldu pörin, ekki rafeindirnar: tvær rafeindir mynda eitt par.`;
     }
     if (lone > molecule.lonePairs) {
-      return `${part} Teldu aðeins stök pör á miðatóminu, ekki á atómunum í kring.`;
+      return `${part} Teldu aðeins ótengd pör á miðatóminu, ekki á atómunum í kring.`;
     }
-    return `${part} Gildisrafeindir miðatómsins sem fara ekki í tengi mynda stök pör.`;
+    return `${part} Gildisrafeindir miðatómsins sem fara ekki í tengi mynda ótengd pör.`;
   }
 
   if (loneRight && !bondingRight) {
-    const part = 'Fjöldi stakra para er réttur. Skoðaðu tengisvæðin aftur.';
+    const part = 'Fjöldi ótengdra para er réttur. Skoðaðu tengisvæðin aftur.';
     if (bonding > molecule.bondingPairs) {
       return `${part} Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi.`;
     }
@@ -40,9 +40,9 @@ export function countSlip(molecule: Counted, bonding: number, lone: number): str
   }
 
   if (bonding + lone === molecule.bondingPairs + molecule.lonePairs) {
-    return 'Heildarfjöldi svæða er réttur, en skiptingin milli tengisvæða og stakra para er það ekki.';
+    return 'Heildarfjöldi svæða er réttur, en skiptingin milli tengisvæða og ótengdra para er það ekki.';
   }
-  return 'Hvorug talan er rétt. Teldu fyrst atómin sem tengjast miðatóminu og síðan stöku pörin á því.';
+  return 'Hvorug talan er rétt. Teldu fyrst atómin sem tengjast miðatóminu og síðan ótengdu pörin á því.';
 }
 
 /**
@@ -56,7 +56,7 @@ export function shapeSlip(
   const picked = GEOMETRIES_BY_DOMAINS[molecule.electronDomains]?.find((o) => o.id === pickedId);
   if (!picked) return '';
   if (picked.lonePairs === 0) {
-    return 'Þetta er rafeindalögunin, sem telur stöku pörin með. Sameindarlögunin lýsir aðeins því hvar atómin eru.';
+    return 'Þetta er rúmfræði rafeindapara, sem telur ótengdu pörin með. Sameindabyggingin lýsir aðeins því hvar atómin eru.';
   }
   return `${picked.name} er lögunin þegar ${lonePairShare(molecule.electronDomains, picked.lonePairs)}.`;
 }
@@ -85,7 +85,7 @@ export function angleSlip(
     given.some((a) => near(a, ideal))
   ) {
     const shape = inSentence(ELECTRON_GEOMETRY_NAME[molecule.electronDomains]);
-    return `Þetta er hornið í rafeindalöguninni (${shape}) án stakra para. Stök pör hrinda meira frá sér en tengi.`;
+    return `Þetta er hornið í rúmfræði rafeindapara (${shape}) án ótengdra para. Ótengd pör hrinda meira frá sér en tengi.`;
   }
   // Every angle written is in the shape, but one the answer needs is missing.
   if (given.every(fits) && stored.some((s) => !given.some((a) => near(a, s)))) {

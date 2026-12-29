@@ -27,7 +27,7 @@ import {
  *    correct count anywhere;
  *  - the count hint derived valence electrons as bonding pairs + 2 × lone
  *    pairs, which told the student carbon in CO₂ has 2;
- *  - a single lone pair was "1 stök pör", and `með` took the accusative;
+ *  - a single lone pair was "1 ótengd pör", and `með` took the accusative;
  *  - the explanation prompt read "hefur ferflötungur lögun";
  *  - XeF₄ said its lone pairs shrink the angle, where the two sit opposite and
  *    the angle stays 90°;
@@ -82,7 +82,7 @@ describe('the count step', () => {
     const { ui, container } = start();
     countWrongTwice(ui, container, 2, 1); // H₂O has 2 lone pairs
     expect(verdict(container)).toContain('Rangt');
-    expect(verdict(container)).toContain('Rétt svar: 2 tengisvæði og 2 stök pör');
+    expect(verdict(container)).toContain('Rétt svar: 2 tengisvæði og 2 ótengd pör');
     expect(verdict(container)).toContain('Samtals svæði rafeindaþéttleika: 4');
   });
 
@@ -90,7 +90,7 @@ describe('the count step', () => {
     const { ui, container } = start();
     advanceTo(ui, container, at('NH₃'));
     countWrongTwice(ui, container, 3, 0);
-    expect(verdict(container)).toContain('Rétt svar: 3 tengisvæði og 1 stakt par');
+    expect(verdict(container)).toContain('Rétt svar: 3 tengisvæði og 1 ótengt par');
   });
 
   it('asks for bonding domains, which CO₂ has two of, not bonding pairs (decisions item 67)', () => {
@@ -99,7 +99,7 @@ describe('the count step', () => {
     const { ui, container } = start();
     advanceTo(ui, container, at('CO₂'));
     expect(ui.getByLabelText('Tengisvæði')).toBeTruthy();
-    expect(ui.getByLabelText('Stök pör')).toBeTruthy();
+    expect(ui.getByLabelText('Ótengd pör')).toBeTruthy();
     expect(container.textContent).not.toMatch(/Bindandi pör/i);
     hint(ui);
     expect(container.textContent).toContain('eintengi, tvítengi eða þrítengi');
@@ -148,24 +148,24 @@ describe('the geometry step', () => {
   it('says what was counted, and one lone pair in the singular', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, at('NH₃'));
-    expect(container.textContent).toContain('3 tengisvæði + 1 stakt par');
-    expect(container.textContent).toContain('Rafeindalögun: ferflötungur');
+    expect(container.textContent).toContain('3 tengisvæði + 1 ótengt par');
+    expect(container.textContent).toContain('Rúmfræði rafeindapara: ferflötungur');
     hint(ui);
-    expect(container.textContent).toContain('þegar 1 af 4 svæðum er stakt par?');
+    expect(container.textContent).toContain('þegar 1 af 4 svæðum er ótengt par?');
   });
 
   it('says several lone pairs in the plural', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, 0);
-    expect(container.textContent).toContain('2 tengisvæði + 2 stök pör');
+    expect(container.textContent).toContain('2 tengisvæði + 2 ótengd pör');
     hint(ui);
-    expect(container.textContent).toContain('þegar 2 af 4 svæðum eru stök pör?');
+    expect(container.textContent).toContain('þegar 2 af 4 svæðum eru ótengd pör?');
   });
 
   it('names the question for a screen reader as it reads on screen', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, 0);
-    expect(ui.getByRole('radiogroup', { name: 'Hver er sameindarlögun H₂O?' })).toBeTruthy();
+    expect(ui.getByRole('radiogroup', { name: 'Hver er sameindabygging H₂O?' })).toBeTruthy();
   });
 });
 
@@ -188,8 +188,8 @@ describe('the angle and explanation steps', () => {
     const { ui, container, m } = atAngleStep('NH₃');
     hint(ui);
     // The first points at the reasoning and prints no angle at all.
-    expect(hintText(container)).toContain('Rafeindalögunin er ferflötungur.');
-    expect(hintText(container)).toContain('Hvernig breyta stöku pörin þeim?');
+    expect(hintText(container)).toContain('Rúmfræði rafeindapara er ferflötungur.');
+    expect(hintText(container)).toContain('Hvernig breyta ótengdu pörin þeim?');
     expect(hintText(container)).not.toMatch(/\d/);
 
     // The second states the angle, so its button says the answer will then not count,
@@ -211,7 +211,7 @@ describe('the angle and explanation steps', () => {
   it('says there are no lone pairs in the first hint where there are none', () => {
     const { ui, container } = atAngleStep('CH₄');
     hint(ui);
-    expect(hintText(container)).toContain('Hér eru engin stök pör til að breyta þeim.');
+    expect(hintText(container)).toContain('Hér eru engin ótengd pör til að breyta þeim.');
     expect(hintText(container)).not.toMatch(/\d/);
   });
 
@@ -220,7 +220,7 @@ describe('the angle and explanation steps', () => {
     answerAngle(ui, container, m.angle);
     next(ui);
     expect(container.textContent).toContain(
-      'Útskýrðu af hverju sameindarlögun CH₄ er ferflötungur:'
+      'Útskýrðu af hverju sameindabygging CH₄ er ferflötungur:'
     );
   });
 
@@ -228,7 +228,7 @@ describe('the angle and explanation steps', () => {
     const { ui, container, m } = atAngleStep('ClF₃');
     answerAngle(ui, container, m.angle);
     next(ui);
-    expect(container.textContent).toContain('sameindarlögun ClF₃ er T-laga:');
+    expect(container.textContent).toContain('sameindabygging ClF₃ er T-laga:');
   });
 
   it('does not say lone pairs shrink the angle of square-planar XeF₄', () => {
@@ -242,6 +242,6 @@ describe('the angle and explanation steps', () => {
   it('still says so for NH₃, where they do', () => {
     const { ui, container, m } = atAngleStep('NH₃');
     answerAngle(ui, container, m.angle);
-    expect(verdict(container)).toContain('staka parið þrýstir tengjunum saman');
+    expect(verdict(container)).toContain('ótengda parið þrýstir tengjunum saman');
   });
 });

@@ -121,7 +121,7 @@ export function LewisFormula({ formula }: { formula: string }) {
         ))}
       </svg>
       <figcaption className="mt-1 text-center text-xs text-warm-600">
-        Lewis-formúla. Hún sýnir tengi og stök pör, en ekki lögunina.
+        Lewis-mynd. Hún sýnir tengi og ótengd pör, en ekki lögunina.
       </figcaption>
     </figure>
   );

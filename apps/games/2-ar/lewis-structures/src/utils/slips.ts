@@ -46,9 +46,9 @@ export function countSlip(challenge: Level1Challenge, value: number): string {
       return `${value} er flokksnúmerið, ekki fjöldi gildisrafeinda. ${GROUP_RULE}`;
     }
     if (value === atomicNumber) {
-      return `${value} er sætistalan. Óhlaðið ${symbol}-atóm hefur jafnmargar rafeindir alls, en gildisrafeindir eru aðeins þær sem eru í ysta hvolfi.`;
+      return `${value} er sætistalan. Óhlaðið ${symbol}-atóm hefur jafnmargar rafeindir alls, en gildisrafeindir eru aðeins þær sem eru á ysta hvolfi.`;
     }
-    return `Gildisrafeindir eru rafeindirnar í ysta hvolfi. Finndu flokkinn sem ${symbol} er í. ${GROUP_RULE}`;
+    return `Gildisrafeindir eru rafeindirnar á ysta hvolfi. Finndu flokkinn sem ${symbol} er í. ${GROUP_RULE}`;
   }
 
   if (challenge.elements) {
@@ -67,7 +67,7 @@ export function countSlip(challenge: Level1Challenge, value: number): string {
       return `Þú færð ${value} ef hvert frumefni er talið einu sinni. Margfaldaðu gildisrafeindir hvers frumefnis með fjölda atóma þess í formúlunni.`;
     }
     if (value === t.all) {
-      return `${value} er fjöldi allra rafeinda í ${name}. Teldu aðeins gildisrafeindirnar, þær sem eru í ysta hvolfi hvers atóms.`;
+      return `${value} er fjöldi allra rafeinda í ${name}. Teldu aðeins gildisrafeindirnar, þær sem eru á ysta hvolfi hvers atóms.`;
     }
     if (value === t.atoms) {
       return `${value} er fjöldi atóma í ${name}. Spurt er um gildisrafeindir: leggðu saman gildisrafeindir allra atómanna.`;
@@ -84,8 +84,8 @@ export function countSlip(challenge: Level1Challenge, value: number): string {
     if (value === 8) {
       return '8 er fjöldinn sem áttureglan miðar við. Spurt er hve margar rafeindir vantar upp á hann.';
     }
-    return 'Áttureglan miðar við 8 rafeindir í ysta hvolfi. Berðu það saman við gildisrafeindirnar sem atómið hefur.';
+    return 'Áttureglan miðar við 8 rafeindir á ysta hvolfi. Berðu það saman við gildisrafeindirnar sem atómið hefur.';
   }
 
-  return 'Lestu spurninguna aftur og teldu rafeindirnar í ysta hvolfi.';
+  return 'Lestu spurninguna aftur og teldu rafeindirnar á ysta hvolfi.';
 }
