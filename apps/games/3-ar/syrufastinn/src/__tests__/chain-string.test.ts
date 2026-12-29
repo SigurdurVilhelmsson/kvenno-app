@@ -65,9 +65,10 @@ const ELECTIVE_FILES = [
   'apps/games/3-ar/rafgreining/src/App.tsx',
   'apps/games/3-ar/kjarnahvorf/src/App.tsx',
   'apps/games/3-ar/helmingunartimi/src/App.tsx',
+  'apps/games/3-ar/kjarnorka/src/App.tsx',
 ];
 const ELECTIVE =
-  'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining → Kjarnahvörf → Helmingunartími';
+  'Rafeindabygging → Lotubundnir eiginleikar → Oxun og afoxun → Galvaníker → Rafgreining → Kjarnahvörf → Helmingunartími → Kjarnorka';
 
 /**
  * EFNA3LÍ05, organic and biochemistry, runs in both terms. Its first weeks use sections made for

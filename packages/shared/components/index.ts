@@ -204,6 +204,8 @@ export {
   UncountedPages,
   PredictionPage,
   FormulaLine,
+  StepSlider,
+  StepsList,
   fieldAnswer,
   numbersRight,
   orderRight,
@@ -265,6 +267,7 @@ export { BlockKey, BLOCK_PAINT, ElementTable, TableSteps } from './ElementTable'
 export type { BlockKeyProps, ElementTableProps, TableStepsProps } from './ElementTable';
 
 // The shaded drawings: paints, glassware, balls and small molecules (docs/drawing-style.md)
+export { NEUTRON_COLOR, Nucleus, NucleusKey, PROTON_COLOR } from './Nucleus';
 export {
   ball,
   Ball,

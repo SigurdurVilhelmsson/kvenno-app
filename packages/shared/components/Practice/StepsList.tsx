@@ -1,4 +1,4 @@
-import { Unbroken } from '@shared/components';
+import { Unbroken } from './ExplorePage';
 
 /** A worked example beside the words that explain it, one line at a time. */
 export function StepsList({

@@ -7,6 +7,7 @@ import {
   ExplorePage,
   PredictionPage,
   Segments,
+  StepSlider,
   Unbroken,
   UncountedPages,
   Unknown,
@@ -42,7 +43,6 @@ import { pass } from '../engine/sundrun';
 import { NOW, START } from './colors';
 import { DecayGraph } from './DecayGraph';
 import { gridSize, Kjarnar, placeOf } from './Kjarnar';
-import { StepSlider } from './StepSlider';
 
 /** Kanna: chance in one nucleus, order in four hundred, and a clock that never runs down. */
 export function KannaScreen(props: UncountedProps) {

@@ -70,6 +70,7 @@ beta particle;betaeind
 bidentate;tvítenntur
 bimolecular reaction;tvísameindahvarf
 binding energy;bindiorka
+binding energy per nucleon;bindiorka á hverja kjarnaeind
 biochemistry;lífefnafræði
 black body radiation;svarthlutageislun
 block;blokk
@@ -99,6 +100,7 @@ cathodic protection;katóðuvörn
 cation;katjón
 cell potential;kerspenna
 centrifuge;skilvinda
+chain reaction;keðjuhvarf
 change of state;fasaskipti
 charge;hleðsla
 chemical bond;efnatengi
@@ -140,12 +142,15 @@ conjugate acid;samoka sýra
 conjugate base;samoka basi
 constitutional isomer;byggingarhverfa
 contact process;snertiferlið
+containment system;innilokunarkerfi
+control rod;hemilstöng
 conversion factor;umreikningsstuðull
 coordination compound ;girðisamband
 coordination number;girðitala
 corrosion;tæring
 coupled equilibria;tengd jafnvægi
 covalent bond;samgilt tengi
+critical mass;markmassi
 critical point;markpunktur
 critical pressure;markþrýstingur
 critical temperature;markhitastig
@@ -280,6 +285,7 @@ fuel cell;efnarafall
 fume hood;stinkskápur
 functional group;virknihópur
 funnel;trekt
+fusion reactor;samrunaofn
 galvanic cell;galvaníker
 gamma emission;gammaútgeislun
 gamma ray;gammageisli
@@ -387,6 +393,7 @@ magnetic quantum number;segulskammtatala
 magnetic stirrer;segulhræra
 malleable;mótanlegur
 mass;massi
+mass defect;massarýrð
 mass number;massatala
 mass percentage;massaprósenta
 mass spectrometer;massagreinir
@@ -443,7 +450,9 @@ nonmetal;málmleysingi
 nonpolar;óskautaður
 nuclear energy;kjarnorka
 nuclear fusion;kjarnasamruni
+nuclear moderator;kjarnahemilefni
 nuclear reaction;kjarnahvarf
+nuclear reactor;kjarnaofn
 nuclear spin;kjarnspuni
 nuclear transmutation;kjarnafrumefnabreyting
 nucleobase;niturbasi
@@ -550,6 +559,7 @@ reaction quotient;hvarfstuðull
 reaction rate;hvarfhraði
 reactive;hvarfgjarn
 reactivity;hvarfgirni
+reactor coolant;kælivökvi kjarnaofns
 real gas;raungas
 real solution;raunlausn
 rearrangement;umröðun
@@ -633,6 +643,7 @@ STP;staðalaðstæður
 strong acid/base;sterk sýra
 strong base;sterkur basi
 structural formula;byggingarformúla
+subcritical mass;undirmarkmassi
 sublimation;þurrgufun
 subscript;lágstafur
 subshell;undirhvolf
@@ -641,6 +652,7 @@ substitution;skiptihvarf
 suction flask;sogflaska
 sulfuric acid;brennisteinssýra
 superconductor;ofurleiðari
+supercritical mass;yfirmarkmassi
 supersaturated solution;yfirmettuð lausn
 superscript;hávísir
 surface tension;yfirborðsspenna

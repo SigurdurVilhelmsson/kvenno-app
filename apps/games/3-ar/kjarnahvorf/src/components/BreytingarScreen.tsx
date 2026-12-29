@@ -1,8 +1,14 @@
-import { InfoBox, TaughtSection, Unbroken, type SectionProps } from '@shared/components';
+import {
+  InfoBox,
+  NucleusKey,
+  TaughtSection,
+  Unbroken,
+  type SectionProps,
+} from '@shared/components';
 
 import { BREYTINGAR_ITEMS, BREYTINGAR_TITLE } from '../data/breytingar';
 import { EquationLine } from './JofnurScreen';
-import { NucleusKey, SkotPicture } from './NucleusPicture';
+import { SkotPicture } from './NucleusPicture';
 
 /** Rutherford's reaction, the first one made on purpose. */
 export const RUTHERFORD = '¹⁴₇N + ⁴₂He → ¹⁷₈O + ¹₁p';

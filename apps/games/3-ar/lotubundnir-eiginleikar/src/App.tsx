@@ -242,7 +242,7 @@ function App() {
 
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Rafeindabygging → <u>Lotubundnir eiginleikar</u> → Oxun og
-            afoxun → Galvaníker → Rafgreining → Kjarnahvörf → Helmingunartími
+            afoxun → Galvaníker → Rafgreining → Kjarnahvörf → Helmingunartími → Kjarnorka
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/3-ar/games/" />

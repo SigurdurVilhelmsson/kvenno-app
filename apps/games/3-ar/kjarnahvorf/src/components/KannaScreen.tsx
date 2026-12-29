@@ -3,6 +3,7 @@ import { useState } from 'react';
 import {
   ExploreOnward,
   ExplorePage,
+  NucleusKey,
   PredictionPage,
   Segments,
   Unbroken,
@@ -24,7 +25,7 @@ import {
   URAN,
 } from '../data/kanna';
 import { BETA_COLOR, KjarnaKort, WHOLE } from './KjarnaKort';
-import { AlfaPicture, NucleusKey } from './NucleusPicture';
+import { AlfaPicture } from './NucleusPicture';
 
 const C14 = nuclide('C-14');
 const N14 = nuclide('N-14');

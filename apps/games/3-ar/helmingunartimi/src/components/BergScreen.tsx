@@ -1,13 +1,13 @@
 import {
   FormulaLine,
   InfoBox,
+  StepsList,
   TaughtSection,
   Unbroken,
   type SectionProps,
 } from '@shared/components';
 
 import { BERG_ITEMS, BERG_TITLE, STEPS } from '../data/berg';
-import { StepsList } from './StepsList';
 
 /** 5. Aldur bergs. */
 export function BergScreen(props: SectionProps) {

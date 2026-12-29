@@ -6,6 +6,7 @@ import {
   ExploreOnward,
   ExplorePage,
   PredictionPage,
+  StepSlider,
   Unbroken,
   UncountedPages,
   useExploreOnward,
@@ -31,7 +32,6 @@ import {
 } from '../data/klukkan';
 import { ageOfRock } from '../engine/sundrun';
 import { BergKristall, CRYSTAL_KEYS, CRYSTAL_SIZE } from './BergKristall';
-import { StepSlider } from './StepSlider';
 
 /** Klukkan í berginu: how much lead stands for how much time, and what sets the clock wrong. */
 export function KlukkanScreen(props: UncountedProps) {
