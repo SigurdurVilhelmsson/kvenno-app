@@ -38,7 +38,7 @@ export function ratioSlip(value: number, pH: number, pKa: number): RatioSlip | n
 export const RATIO_SLIP_TEXT: Record<RatioSlip, string> = {
   ofugt: 'Þetta er hlutfallið [Sýra]/[Basi]. Veldisvísirinn er pH − pKa, ekki pKa − pH.',
   mismunur: 'Þetta er mismunurinn á pH og pKa. Hlutfallið er 10 í veldinu pH − pKa.',
-  e: 'Grunntalan á að vera 10 (10ˣ á reiknivélinni), ekki e.',
+  e: 'Veldisstofninn á að vera 10 (10ˣ á reiknivélinni), ekki e.',
   deilt: 'Þetta er pH deilt með pKa. Hlutfallið fæst úr mismuninum: 10 í veldinu pH − pKa.',
 };
 

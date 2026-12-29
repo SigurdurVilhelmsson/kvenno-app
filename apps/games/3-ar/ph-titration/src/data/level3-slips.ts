@@ -73,17 +73,17 @@ const RULES: Record<number, Rule[]> = {
   4: [
     {
       value: firstEquivalence,
-      text: 'Þetta er rúmmálið að fyrsta jafngildispunkti. Við annan jafngildispunkt hafa bæði H⁺ hvarfast, svo það þarf tvöfalt meira af NaOH.',
+      text: 'Þetta er rúmmálið að fyrsta jafngildispunkti. Í öðrum jafngildispunktinum hafa bæði H⁺ hvarfast, svo það þarf tvöfalt meira af NaOH.',
     },
   ],
   5: [
     {
       value: (c) => 2 * firstEquivalence(c),
-      text: 'Þetta er rúmmálið að öðrum jafngildispunkti. Við þann fyrsta hefur aðeins eitt H⁺ hvarfast.',
+      text: 'Þetta er rúmmálið að öðrum jafngildispunkti. Í þeim fyrsta hefur aðeins eitt H⁺ hvarfast.',
     },
     {
       value: (c) => 3 * firstEquivalence(c),
-      text: 'Þetta er rúmmálið að þriðja jafngildispunkti. Við þann fyrsta hefur aðeins eitt H⁺ hvarfast.',
+      text: 'Þetta er rúmmálið að þriðja jafngildispunkti. Í þeim fyrsta hefur aðeins eitt H⁺ hvarfast.',
     },
   ],
   6: [
@@ -134,7 +134,7 @@ const RULES: Record<number, Rule[]> = {
   10: [
     {
       value: () => 7,
-      text: 'pH er 7 við jafngildispunkt aðeins þegar bæði sýran og basinn eru sterk. Hér er sýran veik, svo samoka basinn gerir lausnina basíska.',
+      text: 'pH er 7 í jafngildispunktinum aðeins þegar bæði sýran og basinn eru sterk. Hér er sýran veik, svo samoka basinn gerir lausnina basíska.',
     },
     {
       value: (c) => {

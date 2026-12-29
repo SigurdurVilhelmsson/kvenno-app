@@ -57,7 +57,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.1,
     acidMolarMass: 46.03,
     baseMolarMass: 68.01,
-    context: 'Súr stuðpúði fyrir sýrudæmi',
+    context: 'Súr stuðpúði fyrir tilraun við lágt pH',
   },
   {
     id: 5,
@@ -244,7 +244,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.2,
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
-    context: 'Þéttari fosfatstuðpúði',
+    context: 'Fosfatstuðpúði með hærri styrk',
   },
   {
     id: 19,
@@ -340,14 +340,14 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     difficulty: 'advanced',
     system: 'CH₃COOH / CH₃COO⁻',
     acidName: 'CH₃COOH',
-    baseName: 'NaOH bætt við',
+    baseName: 'NaOH',
     pKa: 4.74,
     targetPH: 5.0,
     volume: 1.0,
     totalConcentration: 0.1,
     acidMolarMass: 60.05,
     baseMolarMass: 40.0,
-    context: 'pH leiðrétting: Byrja með 0,100 M CH₃COOH, hversu mikið NaOH?',
+    context: 'pH stillt með basa: byrjað er með 0,100 M CH₃COOH. Hve mikið NaOH þarf?',
     phAdjustment: true,
   },
   {
@@ -363,7 +363,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     acidMolarMass: 192.12,
     baseMolarMass: 258.07,
     context:
-      '🍊 Matvælaiðnaður & blóðbanki: Sítrónusýrustuðpúði er notaður til að varðveita blóð í blóðbönkum og í gosdrykki. Þrívirk sýra með 3 pKa gildi.',
+      '🍊 Matvælaiðnaður og blóðbankar: sítrónusýrustuðpúði er notaður í gosdrykki og til að varðveita blóð í blóðbönkum. Sítrónusýra er þrívirk og hefur því þrjú pKa-gildi.',
   },
   {
     id: 28,
@@ -377,7 +377,7 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.15,
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
-    context: 'Lyfjafræðileg samsætning - stærra magn',
+    context: 'Lyfjagerð: stuðpúði í stærri skammti',
   },
   {
     id: 29,

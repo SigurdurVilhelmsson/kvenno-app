@@ -99,7 +99,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Nú er stimpillinn læstur, svo rúmmálið breytist ekki. Hraðari agnir rekast bæði oftar og
-          fastar á hann og þrýstingurinn hækkar.
+          fastar á hann og þrýstingurinn hækkar. Í kennslubókinni heitir þetta lögmál Amontons.
         </p>
         <p>
           Súlurnar sýna hvort tveggja. Hraði agnanna er í beinu hlutfalli við √T. Ef T tvöfaldast,

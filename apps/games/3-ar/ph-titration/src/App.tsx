@@ -67,7 +67,7 @@ interface Progress {
 /** The formulas the levels use, each with what its symbols stand for. */
 const KEY_FORMULAS: { name: string; formula: string; note?: string }[] = [
   {
-    name: 'Við jafngildispunkt, ef hvarfið gengur 1:1',
+    name: 'Í jafngildispunktinum, ef hvarfið gengur 1:1',
     formula: 'C₁V₁ = C₂V₂',
     note: 'C er styrkur og V rúmmál, 1 er sýran og 2 er basinn.',
   },

@@ -264,7 +264,7 @@ export const ITEMS: readonly FerillItem[] = [
     options: [
       {
         id: 'sjo',
-        label: 'Ekkert þarf að reikna: pH er alltaf 7 við jafngildispunkt',
+        label: 'Ekkert þarf að reikna: pH er alltaf 7 í jafngildispunktinum',
         look: 'Þetta á við um sterka sýru og sterkan basa. Lestu pH af ferlinum hér.',
       },
       { id: 'kb', label: WEAK_BASE },

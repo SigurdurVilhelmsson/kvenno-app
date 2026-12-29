@@ -134,7 +134,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                 </li>
               </ul>
             </InfoBox>
-            <InfoBox heading="Hvert er pH við jafngildispunkt?">
+            <InfoBox heading="Hvert er pH í jafngildispunktinum?">
               <ul className="list-inside list-disc space-y-1">
                 <li>
                   <strong>Sterk sýra og sterkur basi:</strong> pH er 7, lausnin er hlutlaus.

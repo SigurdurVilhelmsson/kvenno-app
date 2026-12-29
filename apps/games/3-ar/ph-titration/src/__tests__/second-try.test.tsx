@@ -148,7 +148,7 @@ const GIVES_AWAY: Record<number, RegExp> = {
   // where the region is
   5: /hálfjafngildis|pKₐ ± 1/i,
   // the rule itself
-  6: /bratta kafla|lit við jafngildispunkt|sýnir jafngildispunkt/i,
+  6: /bratta kafla|lit í jafngildispunkt|sýnir jafngildispunkt/i,
   // where the equivalence point is, and the litvísir
   7: /undir pH 7|5,3|metýlrau/i,
 };

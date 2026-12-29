@@ -83,7 +83,7 @@ const SOURCES: SaltSource[] = [
   },
   {
     formula: 'PbCl₂',
-    name: 'Blýklóríð',
+    name: 'Blý(II)klóríð',
     cation: 'Pb²⁺',
     anion: 'Cl⁻',
     colour: 'hvítt',
@@ -91,7 +91,7 @@ const SOURCES: SaltSource[] = [
   },
   {
     formula: 'PbF₂',
-    name: 'Blýflúoríð',
+    name: 'Blý(II)flúoríð',
     cation: 'Pb²⁺',
     anion: 'F⁻',
     colour: 'hvítt',

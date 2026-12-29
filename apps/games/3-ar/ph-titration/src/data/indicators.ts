@@ -19,7 +19,7 @@ export const indicators: Indicator[] = [
     colorAcidicName: 'rauð',
     colorBasicName: 'gul',
     description:
-      'Hentar við títrun veiks basa með sterkri sýru ef pH við jafngildispunkt er 4,4 eða lægra',
+      'Hentar við títrun veiks basa með sterkri sýru ef pH í jafngildispunktinum er 4,4 eða lægra',
   },
   {
     id: 'methyl-red',
