@@ -103,7 +103,7 @@ export const RING_SEARCH = {
     },
   ],
   found:
-    'Súrefnið á tvítenginu togar rafeindir út úr hringnum, mest frá ortó og para. Þess vegna lendir næsti hópur í meta. Hinir hóparnir eiga stakt par á fyrsta atóminu eða eru kolefniskeðjur, og þeir senda í ortó og para.',
+    'Súrefnið á tvítenginu togar rafeindir út úr hringnum, mest frá ortó og para. Þess vegna lendir næsti hópur í meta. Hinir hóparnir eiga stakt par á fyrsta atóminu eða eru kolefniskeðjur og þeir senda í ortó og para.',
 };
 
 export interface RingItem {

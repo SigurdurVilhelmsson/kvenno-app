@@ -95,7 +95,7 @@ function countItem(
 export const HLEDSLA_ITEMS: readonly Item[] = [
   countItem(
     'surefni',
-    'Hver er virk kjarnhleðsla sem gildisrafeind í súrefnisatómi finnur?',
+    'Hver er virka kjarnhleðslan sem gildisrafeind í súrefnisatómi verður fyrir?',
     [atom('O')],
     'Gildisrafeindirnar eru á sama hvolfi og eru ekki taldar með þeim sem skerma.'
   ),
@@ -119,7 +119,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
         id: 'o',
         text: 'O, því kjarninn togar fastar í sama hvolf',
         correct: true,
-        why: 'Ysta hvolfið er annað hvolf í báðum atómum. Í O finna rafeindirnar þar {+6} en aðeins {+2} í Be, svo þær eru nær kjarnanum.',
+        why: 'Ysta hvolfið er annað hvolf í báðum atómum. Í O verða rafeindirnar þar fyrir {+6} en aðeins {+2} í Be, svo þær eru nær kjarnanum.',
       },
       {
         id: 'eins',
@@ -130,9 +130,9 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'kalium',
-    'Hver er virk kjarnhleðsla sem gildisrafeind í kalíumatómi finnur?',
+    'Hver er virka kjarnhleðslan sem gildisrafeind í kalíumatómi verður fyrir?',
     [atom('K')],
-    'Róteindirnar eru 19, en ysta rafeindin finnur aðeins jafnmikið tog og frá einni.'
+    'Róteindirnar eru 19, en ysta rafeindin verður aðeins fyrir jafnmiklu togi og frá einni.'
   ),
   {
     id: 'na-k',
@@ -160,7 +160,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'kaliumjon',
-    'Kalíum missir gildisrafeindina og verður K⁺. Hver er virk kjarnhleðsla sem ystu rafeindirnar í jóninni finna?',
+    'Kalíum missir gildisrafeindina og verður K⁺. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
     [ion('K', 1)],
     'Nú er þriðja hvolfið yst, svo rafeindirnar þar eru ekki lengur kjarnarafeindir.'
   ),
@@ -174,7 +174,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
         id: 'sjofold',
         text: 'Um sjöfalt hærri',
         correct: true,
-        why: `Hún er {${Math.round(K_SUCCESSIVE[1])} kJ/mól}. Rafeindin er tekin af þriðja hvolfi, nær kjarnanum, og finnur {+9} í stað {+1}.`,
+        why: `Hún er {${Math.round(K_SUCCESSIVE[1])} kJ/mól}. Rafeindin er tekin af þriðja hvolfi, nær kjarnanum, og verður fyrir {+9} í stað {+1}.`,
       },
       {
         id: 'svipud',
@@ -195,7 +195,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'klorid',
-    'Klór bætir við sig rafeind og verður Cl⁻. Hver er virk kjarnhleðsla sem ystu rafeindirnar í jóninni finna?',
+    'Klór bætir við sig rafeind og verður Cl⁻. Hver er virka kjarnhleðslan sem ystu rafeindirnar í jóninni verða fyrir?',
     [ion('Cl', -1)],
     'Nýja rafeindin fór á ysta hvolfið. Kjarnarafeindirnar eru jafnmargar og áður, svo talan er sú sama og í Cl.'
   ),
@@ -214,7 +214,7 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
         id: 'haerri',
         text: `${IE1.Cl}, því virka kjarnhleðslan er hærri`,
         correct: true,
-        why: 'Ystu rafeindirnar eru á þriðja hvolfi í báðum. Þær finna {+7} í Cl en {+2} í Mg, svo erfiðara er að taka rafeind af klóri.',
+        why: 'Ystu rafeindirnar eru á þriðja hvolfi í báðum. Þær verða fyrir {+7} í Cl en {+2} í Mg, svo erfiðara er að taka rafeind af klóri.',
       },
       {
         id: 'laegri-tekur',
@@ -230,8 +230,8 @@ export const HLEDSLA_ITEMS: readonly Item[] = [
   },
   countItem(
     'al',
-    'Hver er virk kjarnhleðsla sem ystu rafeindirnar finna í Al og í Al³⁺?',
+    'Hver er virk kjarnhleðsla sem ystu rafeindirnar verða fyrir í Al og í Al³⁺?',
     [atom('Al'), ion('Al', 3)],
-    'Þegar allar gildisrafeindirnar eru farnar er annað hvolfið yst, og þar er togið miklu meira.'
+    'Þegar allar gildisrafeindirnar eru farnar er annað hvolfið yst og þar er togið miklu meira.'
   ),
 ];

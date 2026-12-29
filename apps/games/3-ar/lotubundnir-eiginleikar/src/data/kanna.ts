@@ -31,7 +31,7 @@ export const SMALLER = {
 
 export const LARGER = {
   setup:
-    'Argon er síðast í þriðju lotu. Næst kemur kalíum, með einni róteind og einni rafeind meira.',
+    'Argon er síðast í þriðju lotu. Næst kemur kalíum, með einni róteind og einni rafeind fleira.',
   question: 'Hvernig er kalíumatóm miðað við argonatóm?',
   options: [
     { id: 'minna', label: 'Aðeins minna, eins og í skrefunum á undan' },
@@ -77,7 +77,7 @@ export const QUANTITIES: readonly {
     text: 'Róteindir − kjarnarafeindir',
     of: (z) => simpleCount(atomOf(z)),
     finding:
-      'Passar alls staðar. Talan hækkar í hvert sinn sem atómið minnkar, og fellur niður í 1 þar sem það stækkar.',
+      'Passar alls staðar. Talan hækkar í hvert sinn sem atómið minnkar og fellur niður í 1 þar sem það stækkar.',
   },
 ];
 

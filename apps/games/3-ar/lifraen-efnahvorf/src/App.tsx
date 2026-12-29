@@ -75,7 +75,7 @@ const SECTIONS: readonly SectionCard[] = [
     tone: 1,
     icon: '🍩',
     title: BENSEN_TITLE,
-    description: 'Nýr hópur á hringinn. Hópurinn sem er fyrir ræður hvar hann lendir.',
+    description: 'Nýr hópur á hringinn. Hópurinn sem er fyrir ræður hvar sá nýi lendir.',
     Section: BensenScreen,
   },
   {

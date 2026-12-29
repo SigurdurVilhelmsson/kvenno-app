@@ -73,7 +73,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
       near(typed, massOf(SPLIT.before) - massOf(['Sr-90', 'Xe-144']), 0.005)
         ? 'Ein nifteind fer inn og tvær koma út. Eru þær allar taldar með?'
         : near(typed, massOf(['U-235']) - massOf(SPLIT.after), 0.005) || typed < 0
-          ? 'Munurinn á að vera jákvæður. Eru öll hvarfefnin talin með, og er myndefnið dregið frá þeim?'
+          ? 'Munurinn á að vera jákvæður. Eru öll hvarfefnin talin með og eru myndefnin dregin frá þeim?'
           : 'Leggðu saman massa alls sem fer inn og massa alls sem kemur út. Hver er munurinn?',
     worked: `Inn fara {${printDecimal(massOf(SPLIT.before), 4)} amu} og út koma {${printDecimal(massOf(SPLIT.after), 4)} amu}. Munurinn er {${printDecimal(SPLIT_LOST, 4)} amu}.`,
   },
@@ -123,7 +123,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
     id: 'metan',
     kind: 'number',
     prompt: 'Hve mörg kg af metani þarf að brenna til að fá jafnmikla orku?',
-    given: `Úr einu grammi af úrani-235 fást {${formatScientific(METHANE.needed, 2)} kJ}.\nVið bruna metans losna {${METHANE.heat} kJ/mól}, og mólmassi þess er {${printDecimal(METHANE.molar, 2)} g/mól}.`,
+    given: `Úr einu grammi af úrani-235 fást {${formatScientific(METHANE.needed, 2)} kJ}.\nVið bruna metans losna {${METHANE.heat} kJ/mól} og mólmassi þess er {${printDecimal(METHANE.molar, 2)} g/mól}.`,
     tolerance: 0,
     fields: [{ label: 'Metan', unit: 'kg', answer: METHANE_KG, percent: 2, digits: 0 }],
     slip: ([typed]) =>
@@ -141,7 +141,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
     id: 'solarhringur',
     kind: 'number',
     prompt: 'Hve mikið léttist eldsneytið í kjarnaofni á einum sólarhring, í g?',
-    given: `Í ofninum losna {${formatScientific(REACTOR.watts, 3)} J} á hverri sekúndu, og í sólarhring eru {${REACTOR.seconds} s}. {c = ${formatScientific(C, 4)} m/s}.`,
+    given: `Í ofninum losna {${formatScientific(REACTOR.watts, 3)} J} á hverri sekúndu og í sólarhring eru {${REACTOR.seconds} s}. {c = ${formatScientific(C, 4)} m/s}.`,
     hint: 'Reiknaðu fyrst hve mikil orka losnar á sólarhring.',
     tolerance: 0,
     fields: [{ label: 'Δm', unit: 'g', answer: DAY_GRAMS, percent: 2, digits: 2 }],
@@ -195,7 +195,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
         id: 'krefst',
         text: 'Hvarfið tekur til sín orku',
         correct: true,
-        why: 'Orkan verður að massa. Hér fær hún að koma með alfaeindinni, sem þarf að vera nógu hröð.',
+        why: 'Orkan verður að massa. Hér kemur hún með alfaeindinni, sem þarf að vera nógu hröð.',
       },
       {
         id: 'losnar',

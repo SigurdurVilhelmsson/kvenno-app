@@ -69,7 +69,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 1,
     icon: '🔌',
     title: RAFKERID_TITLE,
-    description: 'Hvert fara rafeindirnar og jónirnar, og hvað myndast úr bráðnu salti?',
+    description: 'Hvert fara rafeindirnar og jónirnar og hvað myndast úr bráðnu salti?',
     Section: RafkeridScreen,
   },
   {
@@ -164,8 +164,7 @@ function App() {
       <main className="mx-auto max-w-3xl p-4 md:p-8 phone:p-3">
         <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
           <p className="mb-8 text-center text-warm-600 phone:mb-3">
-            Rafmagn getur knúið hvörf sem gerast aldrei af sjálfu sér. Hvað myndast þá, og hve
-            mikið?
+            Rafmagn getur knúið hvörf sem gerast aldrei af sjálfu sér. Hvað myndast þá og hve mikið?
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -192,7 +191,7 @@ function App() {
             <div className="space-y-2 text-sm text-warm-600">
               <p>
                 <strong>Hleðsla:</strong>{' '}
-                <span className="whitespace-nowrap">Q = I · t = n(e⁻) · F</span>, og F er{' '}
+                <span className="whitespace-nowrap">Q = I · t = n(e⁻) · F</span> og F er{' '}
                 <span className="whitespace-nowrap">96 485 C/mól</span>
               </p>
               <p>
@@ -205,8 +204,8 @@ function App() {
           <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju rafgreining?</h2>
             <p className="text-sm text-amber-700">
-              Allt nýtt ál er unnið með rafgreiningu, og álverin nota stóran hluta af öllu rafmagni
-              sem framleitt er á Íslandi. Klór, lútur og vetni eru líka framleidd svona, og í hvert
+              Allt nýtt ál er unnið með rafgreiningu og álverin nota stóran hluta af öllu rafmagni
+              sem framleitt er á Íslandi. Klór, lútur og vetni eru líka framleidd svona og í hvert
               sinn sem sími er hlaðinn er rafhlaðan rafker.
             </p>
           </div>

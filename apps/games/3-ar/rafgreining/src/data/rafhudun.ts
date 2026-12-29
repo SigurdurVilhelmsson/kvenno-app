@@ -21,7 +21,7 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
     options: [
       {
         id: 'plus',
-        text: 'Við plús, svo silfrið leiti að henni',
+        text: 'Við plús, svo silfrið dragist að henni',
         why: 'Silfrið í lausninni er Ag⁺. Dregst það að plús eða mínus?',
       },
       {
@@ -33,7 +33,7 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'plus-oxun',
         text: 'Við plús, svo skeiðin oxist',
-        why: 'Þá leystist málmurinn í skeiðinni upp. Er það tilgangurinn?',
+        why: 'Þá myndi málmurinn í skeiðinni leysast upp. Er það tilgangurinn?',
       },
       {
         id: 'otengd',
@@ -52,12 +52,12 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'laekkar',
         text: 'Hann lækkar, því Ag⁺ sest á skeiðina',
-        why: 'Það er helmingur sögunnar. Hvað gerist við silfurraftroðið á meðan?',
+        why: 'Þá er aðeins hálf sagan sögð. Hvað gerist við silfurraftroðið á meðan?',
       },
       {
         id: 'haekkar',
         text: 'Hann hækkar, því silfurraftroðið leysist upp',
-        why: 'Það er helmingur sögunnar. Hvað gerist á skeiðinni á meðan?',
+        why: 'Þá er aðeins hálf sagan sögð. Hvað gerist á skeiðinni á meðan?',
       },
       {
         id: 'fyrst',
@@ -127,7 +127,7 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'brennur',
         text: 'Álið brennur í vatninu jafnóðum',
-        why: 'Skoðaðu E° gildin. Verður yfirleitt til ál við katóðuna?',
+        why: 'Skoðaðu E°-gildin. Verður yfirleitt til ál við katóðuna?',
       },
     ],
   },
@@ -156,7 +156,7 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
         id: 'leysir',
         text: 'Súrálið leysist upp í því bráðnu',
         correct: true,
-        why: 'Bráðið krýólít er leysirinn. Þá þarf ekki að bræða súrálið sjálft og kerið endist.',
+        why: 'Bráðið krýólít er leysirinn. Þá þarf ekki að bræða súrálið sjálft og kerið þolir hitann.',
       },
     ],
   },
@@ -170,7 +170,7 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
     fields: [{ label: 'CO₂', unit: 'mól', answer: 3 }],
     slip: ([typed]) =>
       typed === 4
-        ? 'Rafeindirnar þurfa að vera jafnmargar báðum megin. Eru þær jafnmargar á ál og á CO₂?'
+        ? 'Rafeindirnar þurfa að vera jafnmargar báðum megin. Eru þær jafnmargar á hvert álatóm og á hverja CO₂-sameind?'
         : typed === 12
           ? 'Þetta eru mólin af rafeindum. Hve margar losna fyrir hverja CO₂-sameind?'
           : 'Teldu rafeindirnar sem álið þarf og deildu með þeim sem losna þegar ein CO₂ myndast.',
@@ -197,7 +197,7 @@ export const RAFHUDUN_ITEMS: readonly PracticeItem[] = [
   {
     id: 'endurvinnsla',
     kind: 'choice',
-    prompt: 'Hvers vegna þarf miklu minni orku til að endurvinna ál en að vinna það úr súráli?',
+    prompt: 'Hvers vegna þarf miklu minni orku til að endurvinna ál en til að vinna það úr súráli?',
     options: [
       {
         id: 'hiti',

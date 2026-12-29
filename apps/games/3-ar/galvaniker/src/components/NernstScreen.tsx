@@ -35,14 +35,14 @@ export function NernstScreen(props: SectionProps) {
       words={
         <>
           <p>
-            E°ker á við þegar allar lausnir eru 1 M. Annars bætist við liður sem fer eftir{' '}
+            E°cell á við þegar allar lausnir eru 1 M. Annars bætist við liður sem fer eftir{' '}
             <strong>hvarfstuðlinum Q</strong>. Við 25 °C er spennan:
           </p>
-          <FormulaLine>E = E°ker − (0,0592 V / n) · log Q</FormulaLine>
-          <p>Í Q er styrkur myndefna yfir styrk hvarfefna, hver í veldi síns stuðuls:</p>
+          <FormulaLine>E = E°cell − (0,0592 V / n) · log Q</FormulaLine>
+          <p>Í Q er styrkur myndefna yfir styrk hvarfefna, hver í veldi síns stuðuls.</p>
           <ul className="list-disc space-y-1 pl-5">
-            <li>Q minni en 1: spennan er hærri en E°ker.</li>
-            <li>Q stærri en 1: spennan er lægri en E°ker.</li>
+            <li>Q minni en 1: spennan er hærri en E°cell.</li>
+            <li>Q stærri en 1: spennan er lægri en E°cell.</li>
             <li>Q = K: spennan er núll og kerið er tómt.</li>
           </ul>
           <InfoBox kind="watch">
@@ -55,7 +55,7 @@ export function NernstScreen(props: SectionProps) {
         <>
           <InfoBox heading="Dæmi: Zn + Ni²⁺ → Zn²⁺ + Ni" level={3}>
             <p>
-              E°ker er <span className="whitespace-nowrap">0,50 V</span> og n er 2. Styrkur Zn²⁺ er{' '}
+              E°cell er <span className="whitespace-nowrap">0,50 V</span> og n er 2. Styrkur Zn²⁺ er{' '}
               <span className="whitespace-nowrap">1,0 M</span> og Ni²⁺{' '}
               <span className="whitespace-nowrap">0,0010 M</span>.
             </p>
@@ -67,7 +67,7 @@ export function NernstScreen(props: SectionProps) {
             </p>
           </InfoBox>
           <InfoBox heading="Styrksker" level={3}>
-            Þegar bæði raftroðin eru úr sama málmi er E°ker núll, en spenna verður samt ef
+            Þegar bæði raftroðin eru úr sama málmi er E°cell núll, en spenna verður samt ef
             styrkurinn er ólíkur. Slíkt ker heitir <strong>styrksker</strong>.
           </InfoBox>
           <InfoBox heading="Frá spennu til styrks" level={3}>

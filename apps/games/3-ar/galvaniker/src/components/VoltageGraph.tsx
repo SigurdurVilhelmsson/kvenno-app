@@ -38,7 +38,7 @@ export function VoltageGraph({ asked }: VoltageGraphProps) {
       aria-label={
         asked
           ? 'Línurit af spennu eftir því hve mikið af Cu²⁺ er farið. Aðeins upphafið er sýnt, 1,10 V.'
-          : 'Línurit af spennu eftir því hve mikið af Cu²⁺ er farið. Hún er 1,10 V í upphafi og 1,09 V þegar helmingurinn er farinn, og fellur í núll alveg í lokin.'
+          : 'Línurit af spennu eftir því hve mikið af Cu²⁺ er farið. Hún er 1,10 V í upphafi og 1,09 V þegar helmingurinn er farinn og fellur í núll alveg í lokin.'
       }
     >
       <g aria-hidden="true">

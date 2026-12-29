@@ -63,7 +63,7 @@ export function SlaterScreen(props: SectionProps) {
             </tbody>
           </table>
           <p>
-            Summan er <strong>skermunin S</strong>, og virk kjarnhleðsla er{' '}
+            Summan er <strong>skermunin S</strong> og virk kjarnhleðsla er{' '}
             <span className="whitespace-nowrap font-semibold text-warm-800">róteindir − S</span>.
           </p>
         </>
@@ -72,7 +72,7 @@ export function SlaterScreen(props: SectionProps) {
         <>
           <InfoBox heading="Dæmi: flúor (F)" level={3}>
             <p>
-              Rafeindaskipanin er <span className="whitespace-nowrap">1s² 2s² 2p⁵</span>, og reiknað
+              Rafeindaskipanin er <span className="whitespace-nowrap">1s² 2s² 2p⁵</span> og reiknað
               er fyrir eina rafeind á öðru hvolfi.
             </p>
             <dl className="my-2 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">

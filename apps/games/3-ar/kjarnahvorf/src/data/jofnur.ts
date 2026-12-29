@@ -124,7 +124,7 @@ export const JOFNUR_ITEMS: readonly PracticeItem[] = [
         id: 'jaeind',
         text: `Jáeind, {${sign('jaeind')}}`,
         correct: true,
-        why: 'Massatalan 0 og hleðslan +1 vantar: {11 = 10 + 1}. Róteind í kjarnanum varð að nifteind.',
+        why: 'Massatöluna 0 og hleðsluna +1 vantar: {11 = 10 + 1}. Róteind í kjarnanum varð að nifteind.',
       },
       {
         id: 'roteind',

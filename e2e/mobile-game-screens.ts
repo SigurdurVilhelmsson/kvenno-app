@@ -18969,7 +18969,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
           [{ clickRole: ['radio', 'Lokaskref'] }]
         ),
       ],
-      loop: sectionLoop([{ clickRole: ['radio', 'Br₂ → 2 Br•'] }], {
+      loop: sectionLoop([{ clickRole: ['radio', 'Br₂ → 2Br•'] }], {
         signature: undefined,
         viewports: ['android', 'iphone'],
       }),

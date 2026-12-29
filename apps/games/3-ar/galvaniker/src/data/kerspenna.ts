@@ -35,7 +35,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
     given: givenE('Ni2+/Ni', 'Ag+/Ag'),
     hint: 'Finndu fyrst hvort raftroðið er katóða.',
     tolerance: 0.02,
-    fields: [{ label: 'E°ker', unit: 'V', answer: ecell2(NI_AG), signed: true, digits: 2 }],
+    fields: [{ label: 'E°cell', unit: 'V', answer: ecell2(NI_AG), signed: true, digits: 2 }],
     slip: ([typed]) => {
       if (near(typed, -ecell2(NI_AG)))
         return 'Talan er rétt en formerkið ekki. Spenna galvaníkers er jákvæð, svo hvort raftroðið er katóðan?';
@@ -52,7 +52,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
     given: `Al + 3Ag⁺ → Al³⁺ + 3Ag\n${givenE('Al3+/Al', 'Ag+/Ag')}`,
     hint: 'Hvort efnið tekur við rafeindum í jöfnunni?',
     tolerance: 0.02,
-    fields: [{ label: 'E°ker', unit: 'V', answer: ecell2(AL_AG), signed: true, digits: 2 }],
+    fields: [{ label: 'E°cell', unit: 'V', answer: ecell2(AL_AG), signed: true, digits: 2 }],
     slip: ([typed]) => {
       if (near(typed, 3 * E('Ag+/Ag') - E('Al3+/Al')))
         return 'Hér er E° silfurs margfaldað með þremur. Breytist spenna þegar hálfhvarf er margfaldað?';
@@ -69,7 +69,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
     prompt: 'Hvað er n í þessu hvarfi?',
     given:
       '2Al + 3Cu²⁺ → 2Al³⁺ + 3Cu\nn er fjöldi móla af rafeindum sem flytjast í hvarfinu eins og það er skrifað.',
-    hint: 'Hve mörgum rafeindum tapar hvert álatóm, og hve mörg eru þau?',
+    hint: 'Hve mörgum rafeindum tapar hvert álatóm og hve mörg eru þau?',
     tolerance: 0,
     fields: [{ label: 'n', answer: nOf(AL_CU) }],
     slip: ([typed]) =>
@@ -81,13 +81,13 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
             ? 'Hver rafeind er hér talin tvisvar, bæði þegar hún losnar og þegar tekið er við henni.'
             : 'Teldu rafeindirnar öðrum megin: fjölda atóma sinnum rafeindir á hvert.',
     worked:
-      'Tvö álatóm missa þrjár rafeindir hvort, {2 · 3 = 6}, og þrjár Cu²⁺ taka við tveimur hver.',
+      'Tvö álatóm missa þrjár rafeindir hvort, {2 · 3 = 6} og þrjár Cu²⁺ taka við tveimur hver.',
   },
   {
     id: 'dg',
     kind: 'number',
     prompt: 'Reiknaðu ΔG° fyrir hvarfið í kílójúlum.',
-    given: 'Zn + Ni²⁺ → Zn²⁺ + Ni\nE°ker er {0,50 V} og {F = 96 485 C/mól}.',
+    given: 'Zn + Ni²⁺ → Zn²⁺ + Ni\nE°cell er {0,50 V} og {F = 96 485 C/mól}.',
     hint: 'Spenna sinnum hleðsla er orka: {1 V · 1 C = 1 J}.',
     tolerance: 0,
     fields: [
@@ -103,27 +103,27 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
     slip: ([typed]) => {
       const right = energy(ecell2(ZN_NI), nOf(ZN_NI));
       const is = (value: number) => near(typed, value, Math.abs(value) / 100);
-      if (is(-right)) return 'Talan er rétt en formerkið ekki. Hvort er hvarfið sjálfgengt?';
+      if (is(-right)) return 'Talan er rétt en formerkið ekki. Er hvarfið sjálfgengt?';
       if (is(right / 2)) return 'Hér vantar fjölda rafeindanna sem flytjast.';
       if (is(right * 1000)) return 'Þetta er í júlum. Spurt er um kílójúl.';
-      return 'Notaðu {ΔG° = −nFE°ker}. Hvað er n í þessu hvarfi?';
+      return 'Notaðu {ΔG° = −nFE°cell}. Hvað er n í þessu hvarfi?';
     },
-    worked: 'Tvær rafeindir flytjast: {−2 · 96 485 · 0,50 = −96 485 J}, eða {−96,5 kJ}.',
+    worked: 'Tvær rafeindir flytjast: {−2 · 96 485 · 0,50 = −96 485 J} eða {−96,5 kJ}.',
   },
   {
     id: 'k-ni-sn',
     kind: 'number',
     prompt: 'Hver er jafnvægisfasti hvarfsins við {25 °C}?',
-    given: 'Ni + Sn²⁺ → Ni²⁺ + Sn\nE°ker er {0,12 V}.',
-    hint: 'Finndu fyrst n, og svo log K.',
+    given: 'Ni + Sn²⁺ → Ni²⁺ + Sn\nE°cell er {0,12 V}.',
+    hint: 'Finndu fyrst n og svo log K.',
     tolerance: 0,
     fields: [{ label: 'K', answer: K_NI_SN, percent: 15, scientific: true, digits: 2 }],
     slip: ([typed]) => {
       const root = Math.sqrt(K_NI_SN);
       if (near(typed, root, root * 0.15)) return 'Hér vantar n. Hve margar rafeindir flytjast?';
-      if (typed < 1) return 'E°ker er jákvæð. Hvort er K þá stærri eða minni en 1?';
+      if (typed < 1) return 'E°cell er jákvæð. Hvort er K þá stærri eða minni en 1?';
       if (near(typed, Math.log10(K_NI_SN), 0.1)) return 'Þetta er log K. Hver er þá K?';
-      return 'Settu n og E°ker inn í {log K = nE°ker / 0,0592 V}.';
+      return 'Settu n og E°cell inn í {log K = nE°cell / 0,0592 V}.';
     },
     worked: 'Tvær rafeindir flytjast: {log K = 2 · 0,12 / 0,0592 = 4,05}, svo {K = 1,1 × 10⁴}.',
   },
@@ -139,10 +139,10 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
       if (near(typed, 1 / K_FE_AG, 0.04)) return 'Hér er dregið öfugt frá. Hvort efnið afoxast?';
       if (near(typed, K_FE_AG ** 2, 1)) return 'Hve margar rafeindir flytjast í þessari jöfnu?';
       if (near(typed, Math.log10(K_FE_AG), 0.02)) return 'Þetta er log K. Hver er þá K?';
-      return 'Reiknaðu fyrst E°ker og settu hana inn í {log K = nE°ker / 0,0592 V}.';
+      return 'Reiknaðu fyrst E°cell og settu hana inn í {log K = nE°cell / 0,0592 V}.';
     },
     worked:
-      'E°ker er {0,80 − 0,77 = 0,03 V} og ein rafeind flyst: {log K = 0,03 / 0,0592 = 0,51}, svo {K = 3,2}. Við jafnvægi er því mikið eftir af öllum efnunum.',
+      'E°cell er {0,80 − 0,77 = 0,03 V} og ein rafeind flyst: {log K = 0,03 / 0,0592 = 0,51}, svo {K = 3,2}. Við jafnvægi er því mikið eftir af öllum efnunum.',
   },
   {
     id: 'othekktur',
@@ -165,7 +165,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
         return 'Talan er rétt en formerkið ekki. Er E° anóðunnar hærra eða lægra en E° katóðunnar?';
       if (near(typed, UNKNOWN_READING + E('Cu2+/Cu')))
         return 'Þetta væri rétt ef málmurinn væri katóða.';
-      return 'Settu það sem þú veist inn í {E°ker = E°katóða − E°anóða}.';
+      return 'Settu það sem þú veist inn í {E°cell = E°katóða − E°anóða}.';
     },
     worked: '{0,74 = 0,34 − E°}, svo E° er {0,34 − 0,74 = −0,40 V}. Það passar við kadmíum.',
   },
@@ -178,7 +178,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
     tolerance: 0.01,
     fields: [
       {
-        label: 'E°ker',
+        label: 'E°cell',
         unit: 'V',
         answer: potentialFromConstant(K_GIVEN, 2),
         signed: true,
@@ -189,8 +189,8 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
       near(typed, potentialFromConstant(K_GIVEN, 1), 0.02)
         ? 'Hér vantar n. Hve margar rafeindir flytjast?'
         : typed < 0
-          ? 'K er miklu stærri en 1. Hvort er E°ker þá jákvæð eða neikvæð?'
-          : 'Settu log K og n inn í {E°ker = (0,0592 V / n) · log K}.',
+          ? 'K er miklu stærri en 1. Hvort er E°cell þá jákvæð eða neikvæð?'
+          : 'Settu log K og n inn í {E°cell = (0,0592 V / n) · log K}.',
     worked:
       'Log K er 10: {0,0592 / 2 · 10 = 0,30 V}. Svona lítil spenna nægir til að hvarfið gangi nær alveg til enda.',
   },
@@ -212,8 +212,8 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'k-neikvaed',
-        text: 'ΔG° er jákvætt og K er neikvæð',
-        why: 'Log K er neikvæður, en getur K sjálf verið það? Hvað er 10 í neikvæðu veldi?',
+        text: 'ΔG° er jákvætt og K er neikvæður',
+        why: 'Log K er neikvæður, en getur K sjálfur verið það? Hvað er 10 í neikvæðu veldi?',
       },
       {
         id: 'ofugt',

@@ -94,11 +94,11 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     arrows: [{ from: { atom: 'O' }, to: 'C' }],
     after: { O: [174, 90] },
     hint: 'Örin byrjar þar sem parið er, ekki þar sem plúsinn er.',
-    why: 'Súrefnið gefur stakt par í nýtt tengi við kolefnið. Það deilir nú pari sem það átti eitt og verður því plúshlaðið.',
+    why: 'Súrefnið gefur stakt par í nýtt tengi við kolefnið. Súrefnið deilir nú pari sem það átti eitt og verður því plúshlaðið.',
   },
   {
     id: 'buten',
-    setup: 'But-2-en mætir vetnisbrómíði. Þetta er fyrra skrefið.',
+    setup: 'Bút-2-en mætir vetnisbrómíði. Þetta er fyrra skrefið.',
     equation: 'CH₃CHCHCH₃ + HBr → CH₃CH₂CHCH₃⁺ + Br⁻',
     scene: BUTENE_HYDROGEN_BROMIDE,
     arrows: [
@@ -148,7 +148,7 @@ export function arrowSlip(task: ArrowTask, arrows: readonly Arrow[]): string {
   const empty = arrows.find(({ from }) => !gives(scene, from));
   if (empty && 'atom' in empty.from) {
     const { element } = scene.atoms.find(({ id }) => id === (empty.from as { atom: string }).atom)!;
-    return `Ein örin byrjar á atómi án staks pars: ${ELEMENT_WORDS[element].bare}. Ör byrjar þar sem rafeindirnar eru, á stöku pari eða í tengi, og endar þar sem þær lenda.`;
+    return `Ein örin byrjar á atómi án staks pars: ${ELEMENT_WORDS[element].bare}. Ör byrjar þar sem rafeindirnar eru, á stöku pari eða í tengi og endar þar sem þær lenda.`;
   }
   const after = push(scene, arrows);
   const [crowded] = overfull(after);

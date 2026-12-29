@@ -130,7 +130,7 @@ describe('a typed answer', () => {
       ['eftir-na', 0.397, 'hlutfallið sem er eftir'],
       ['kobalt', 65.1, 'sem hefur sundrast'],
       ['timi-jod', 0.595, '5 % hafa sundrast'],
-      ['timi-jod', 15.1, 'náttúrlegi lógaritminn'],
+      ['timi-jod', 15.1, 'náttúrlegi logrinn'],
       ['timi-jod', 24.1, '0,693'],
       ['timi-jod', -34.7, 'neikvæður'],
       ['t-bi', 69.9, 'jafnmikið sundrist'],

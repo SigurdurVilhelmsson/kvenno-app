@@ -116,7 +116,7 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
     options: [
       {
         id: 'o',
-        text: 'Tveir súrefnis-16 kjarnar renna saman',
+        text: 'Tveir kjarnar súrefnis-16 renna saman',
         correct: true,
         why: 'Myndefnið er nær toppi ferilsins.',
       },
@@ -138,15 +138,15 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
       },
     ],
     missing:
-      'Það vantar tilvik. Orka losnar þegar farið er upp ferilinn, og það má gera frá báðum endum.',
+      'Það vantar tilvik. Orka losnar þegar farið er upp ferilinn og það má gera frá báðum endum.',
     worked:
-      'Súrefni-16 fer upp ferilinn við samruna og plútóníum-239 við klofnun. Frá járni og nikkel liggur leiðin niður, svo þar þarf að leggja til orku.',
+      'Súrefni-16 fer upp ferilinn við samruna og plútóníum-239 við klofnun. Frá járni og nikkeli liggur leiðin niður, svo þar þarf að leggja til orku.',
   },
   {
     id: 'stjarna',
     kind: 'choice',
     prompt:
-      'Þung stjarna fær orku úr samruna þangað til miðja hennar er orðin að járni. Hvers vegna stöðvast það þar?',
+      'Þung stjarna fær orku úr samruna þangað til miðja hennar er orðin að járni. Hvers vegna stöðvast samruninn þar?',
     options: [
       {
         id: 'toppur',
@@ -157,12 +157,12 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'segull',
         text: 'Járn er segulmagnað og ýtir kjörnunum í sundur í stjörnunni',
-        why: 'Í stjörnu er of heitt til að járn sé segulmagnað, og það breytir engu um kjarnana. Hvar er járn á ferlinum?',
+        why: 'Í stjörnu er of heitt til að járn sé segulmagnað og það breytir engu um kjarnana. Hvar er járn á ferlinum?',
       },
       {
         id: 'geislavirkt',
         text: 'Járn er geislavirkt og sundrast jafnóðum',
-        why: 'Járn-56 er stöðugt og eitt af fastast bundnu kjörnunum. Hvað segir það um næsta samruna?',
+        why: 'Járn-56 er stöðugt og einn af fastast bundnu kjörnunum. Hvað segir það um næsta samruna?',
       },
       {
         id: 'fast',
@@ -178,7 +178,7 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
     options: [
       {
         id: 'hledsla',
-        text: 'Léttu kjarnarnir eru báðir jákvætt hlaðnir og hrinda hvor öðrum',
+        text: 'Léttu kjarnarnir eru báðir jákvætt hlaðnir og hrinda hvor öðrum frá sér',
         correct: true,
         why: 'Þeir þurfa mikinn hraða til að ná saman. Nifteind er óhlaðin, svo ekkert hrindir henni frá úrankjarna.',
       },
@@ -208,7 +208,7 @@ export const KLOFNUN_ITEMS: readonly PracticeItem[] = [
         id: 'nifteind',
         text: 'Ein nifteind kemur henni af stað',
         correct: true,
-        why: 'Klofnunin gefur svo af sér nýjar nifteindir, og þess vegna getur orðið keðjuhvarf.',
+        why: 'Klofnunin gefur svo af sér nýjar nifteindir og þess vegna getur orðið keðjuhvarf.',
       },
       {
         id: 'orka',

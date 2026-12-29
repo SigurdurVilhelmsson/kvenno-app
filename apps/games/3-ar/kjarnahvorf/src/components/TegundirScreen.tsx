@@ -129,7 +129,7 @@ export function TegundirScreen(props: SectionProps) {
               },
               { z: 80, n: 142, lines: ['Alfasundrun'], color: ALFA_COLOR },
             ]}
-            label="Stöðugleikabeltið. Fyrir ofan það stendur betasundrun, fyrir neðan það jáeindaútgeislun eða rafeindarhremming, og ofan við efri enda þess alfasundrun."
+            label="Stöðugleikabeltið. Fyrir ofan það stendur betasundrun, fyrir neðan það jáeindaútgeislun eða rafeindarhremming og ofan við efri enda þess alfasundrun."
           />
           <InfoBox kind="watch">
             Þetta er þumalputtaregla. Margir þungir kjarnar sundrast líka með betasundrun, eins og

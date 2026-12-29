@@ -58,7 +58,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: AMMONIA,
     mark: { atom: 'N' },
     answer: 'par',
-    why: 'Nitur hefur fimm ytri rafeindir. Þrjár fara í tengin við vetnin og tvær verða eftir sem stakt par, þótt sameindin sé óhlaðin.',
+    why: 'Nitur hefur fimm gildisrafeindir. Þrjár fara í tengin við vetnin og tvær verða eftir sem stakt par, þótt sameindin sé óhlaðin.',
   },
   {
     id: 'brometan',
@@ -92,7 +92,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: ETHANOL,
     mark: { atom: 'O' },
     answer: 'par',
-    why: 'Súrefni hefur sex ytri rafeindir. Tvær fara í tengin og fjórar verða eftir sem tvö stök pör.',
+    why: 'Súrefni hefur sex gildisrafeindir. Tvær fara í tengin og fjórar verða eftir sem tvö stök pör.',
   },
   {
     id: 'propanon-c',
@@ -140,7 +140,7 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
   if (picked === 'par') {
     return element === 'H'
       ? 'Vetni á aðeins eina rafeind og hún er í tenginu. Ekkert stakt par er eftir.'
-      : `Kolefni hefur fjórar ytri rafeindir. Teldu tengin, þau eru ${bondsOn(scene, mark.atom) === 4 ? 'fjögur' : 'þrjú'}, og athugaðu hvort eitthvað er eftir í stakt par.`;
+      : `Kolefni hefur fjórar gildisrafeindir. Teldu tengin, þau eru ${bondsOn(scene, mark.atom) === 4 ? 'fjögur' : 'þrjú'} og athugaðu hvort eitthvað er eftir í stakt par.`;
   }
   if (element === 'C') {
     return 'Nágrannar merkta kolefnisins eru líka kolefni og draga ekki rafeindirnar til sín. Skoðaðu hvað stendur við atómið.';
@@ -151,4 +151,4 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
 }
 
 export const HINT =
-  'Teldu ytri rafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir mínushleðslu. Það sem er eftir eru stök pör.';
+  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir mínushleðslu. Það sem er eftir eru stök pör.';

@@ -21,7 +21,7 @@ export function StudullScreen(props: SectionProps) {
         <>
           <p>
             Geislasundrun er fyrsta stigs hvarf. <strong>Sundrunarstuðullinn</strong>{' '}
-            <Unbroken text="{k} segir hve stór hluti kjarnanna sundrast á hverri tímaeiningu, og hann fæst úr helmingunartímanum:" />
+            <Unbroken text="{k} segir hve stór hluti kjarnanna sundrast á hverri tímaeiningu og hann fæst úr helmingunartímanum:" />
           </p>
           <FormulaLine>k = 0,693 / t½</FormulaLine>
           <p>

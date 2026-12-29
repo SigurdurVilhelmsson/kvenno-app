@@ -259,7 +259,7 @@ function Chain({ onDone }: { onDone: () => void }) {
                 </p>
               </>
             ) : (
-              <p className="font-semibold text-warm-800">Cl₂ → 2 Cl•</p>
+              <p className="font-semibold text-warm-800">Cl₂ → 2Cl•</p>
             )}
           </div>
         </div>
@@ -365,7 +365,7 @@ function Polymer({ onDone }: { onDone: () => void }) {
 }
 
 const STEPS: readonly { name: string; what: string; example: string }[] = [
-  { name: 'Upphafsskref', what: 'Stakeindir verða til', example: 'Cl₂ → 2 Cl•' },
+  { name: 'Upphafsskref', what: 'Stakeindir verða til', example: 'Cl₂ → 2Cl•' },
   {
     name: 'Framhaldsskref',
     what: 'Ein hverfur og ný verður til',
@@ -399,7 +399,8 @@ function Rules({ onStart }: { onStart: () => void }) {
       beside={
         <>
           <InfoBox kind="remember">
-            Stakeind er stöðugri eftir því sem fleiri kolefni eru við hliðina á þeirri stöku:{' '}
+            Stakeind er stöðugri eftir því sem fleiri kolefni eru við hliðina á kolefninu með stöku
+            rafeindina:{' '}
             <span className="whitespace-nowrap font-semibold">3° &gt; 2° &gt; 1° &gt; metýl.</span>{' '}
             Röðin er sú sama og hjá katjónum.
           </InfoBox>

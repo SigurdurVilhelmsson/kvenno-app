@@ -24,7 +24,7 @@ const PICTURES: ItemPictures = {
       amountName="Fosfór-32 (g)"
       height={230}
       marks={out ? [{ time: tHalf('P-32'), color: NOW, guides: true }] : []}
-      label={`Graf af massa fosfórs-32 á móti tíma í dögum. Í upphafi eru 60 g, og ferillinn fellur hratt fyrst og svo hægar.${out ? ' Lína er dregin þar sem 30 g eru eftir, við rúmlega 14 daga.' : ' Eftir 10 daga eru um 37 g eftir, eftir 20 daga um 23 g og eftir 30 daga um 14 g.'}`}
+      label={`Graf af massa fosfórs-32 á móti tíma í dögum. Í upphafi eru 60 g og ferillinn fellur hratt fyrst og svo hægar.${out ? ' Lína er dregin þar sem 30 g eru eftir, við rúmlega 14 daga.' : ' Eftir 10 daga eru um 37 g eftir, eftir 20 daga um 23 g og eftir 30 daga um 14 g.'}`}
     />
   ),
 };
@@ -55,7 +55,7 @@ export function HeilirScreen(props: SectionProps) {
           </p>
           <InfoBox kind="remember">
             Hiti, þrýstingur og efnatengi breyta helmingunartímanum ekki. Sundrunin verður í
-            kjarnanum, og efnahvörf ná ekki þangað.
+            kjarnanum og efnahvörf ná ekki þangað.
           </InfoBox>
         </>
       }

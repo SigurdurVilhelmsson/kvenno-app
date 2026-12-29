@@ -47,7 +47,7 @@ export function BreytingarScreen(props: SectionProps) {
               <Unbroken text="{¹⁴₇N(α,p)¹⁷₈O}" />
             </p>
             <p className="mt-1">
-              Fyrst er kjarninn sem hitt er á. Í sviganum er það sem fer inn og svo það sem kemur
+              Fyrst er kjarninn sem skotið er á. Í sviganum er það sem fer inn og svo það sem kemur
               út. Aftast er nýi kjarninn.
             </p>
           </InfoBox>

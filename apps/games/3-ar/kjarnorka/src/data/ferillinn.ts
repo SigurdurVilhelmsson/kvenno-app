@@ -115,7 +115,7 @@ export const ENDARNIR: PredictionCard = {
   ],
   outcome: 'baedi',
   explanation:
-    'Leiðin upp ferilinn liggur frá báðum endum. Þungir kjarnar klofna í meðalstóra, og það heitir kjarnaklofnun. Léttir kjarnar renna saman í þyngri, og það heitir kjarnasamruni.',
+    'Leiðin upp ferilinn liggur frá báðum endum. Þungir kjarnar klofna í meðalstóra og það heitir kjarnaklofnun. Léttir kjarnar renna saman í þyngri og það heitir kjarnasamruni.',
 };
 
 export const FERILLINN_SUMMARY =

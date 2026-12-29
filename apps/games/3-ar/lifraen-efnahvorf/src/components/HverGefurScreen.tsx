@@ -71,7 +71,7 @@ function Page({ onStart }: { onStart: () => void }) {
       words={
         <>
           <p>
-            Nýtt tengi myndast þegar eitt atóm leggur til bæði rafeindirnar. Efnið sem gefur parið
+            Nýtt tengi myndast þegar eitt atóm leggur til báðar rafeindirnar. Efnið sem gefur parið
             er <strong>kjarnsækið</strong>: það sækir í plúshleðslu, eins og kjarnar bera. Efnið sem
             tekur við parinu er <strong>rafsækið</strong>: það sækir í rafeindir.
           </p>
