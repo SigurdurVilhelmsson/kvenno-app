@@ -8504,7 +8504,7 @@ drafted every word.
 
 - [ ] **The name and the menu card:** `Mynstrið`, and
       `Raðaðu frumefnum svo að þau sem líkjast lendi í sama dálki, og spáðu fyrir um frumefni sem vantar.`
-- [ ] **The first page:** `Sextán frumefni eftir atómmassa` and the two sentences under it, from
+- [ ] **The first page:** `Sextán frumefni eftir massa` and the two sentences under it, from
       `Neðri talan er fjöldi vetnisatóma sem eitt atóm tengist` on.
 - [ ] **What each choice is answered with,** such as `í röð passar enginn dálkur.` and
       `Með tveimur eyðum hafa öll þrjú sömu neðri tölu og dálkurinn.`
@@ -9693,7 +9693,7 @@ Gaslögmál, Jafnvægisfastinn, Jafnvægisstjóri, Sýrufastinn, Stuðpúðasmí
       `Þú smíðaðir ¹³N⁺. Rétt svar: 6 róteindir, 8 nifteindir og 6 rafeindir.` An order opens
       `Í byrjun er þetta kolefni-12, ¹²C.`
 - [ ] **Mynstrið's key** says what the colours and the tick are:
-      `Efri talan: atómmassi. Neðri talan og litur: vetnisatóm (H) á hvert atóm. ✓: dálkur með sömu neðri tölu.`
+      `Efri talan: meðalatómmassi. Neðri talan og litur: vetnisatóm (H) á hvert atóm. ✓: sama neðri tala.`
       Page 2 answers `Án eyðu hefur aðeins eitt þeirra sömu neðri tölu og dálkurinn.`, where `passar` read as right.
 - [ ] **Frumefnatilraunin** says why kol are light, since a solid piece of graphite is denser than sulfur:
       `Þau eru svona létt af því að í þeim er fjöldi örsmárra hola.` The small table's key is
@@ -11007,6 +11007,10 @@ corrected with each sweep.
 - **The cell potential** is written with the book's symbol, `E°cell` (Q69), and E° in a table of
   reductions is `staðalafoxunarspenna` (Q40).
 - **pH Títrun** says `í jafngildispunktinum` (Q62).
+- **Mynstrið in Lotukerfið** (Q7): the upper number is `meðalatómmassi` in the key and in every
+  sentence, but the first page's heading reads `Sextán frumefni eftir massa` and the tick's key
+  `✓: sama neðri tala.`. With the longer word the heading broke into two lines and the key into
+  three on a phone, and the buttons fell under a 375 by 548 screen. A reading, not his words.
 
 ## D. Work that needs no ruling
 
