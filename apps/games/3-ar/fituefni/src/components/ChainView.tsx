@@ -143,11 +143,11 @@ function OmegaNumbers({ points, upTo }: { points: readonly Point[]; upTo: number
 
 /** What a drawn acid shows, for a screen reader: where its double bonds are, not what it is. */
 export function acidInWords({ carbons, double, trans }: FattyAcid): string {
-  const bonds =
-    double.length === 0
-      ? 'engin tvítengi í keðjunni'
-      : `${trans ? 'trans' : 'cis'}-tvítengi á kolefnum ${double.join(', ').replace(/, (\d+)$/, ' og $1')}`;
-  return `Keðja með ${carbons} kolefnum, ${bonds}, talið frá COOH-endanum.`;
+  if (double.length === 0) return `Keðja með ${carbons} kolefnum og engu tvítengi.`;
+  const kind = trans ? 'trans' : 'cis';
+  const places = double.join(', ').replace(/, (\d+)$/, ' og $1');
+  const carbon = double.length === 1 ? 'kolefni' : 'kolefnum';
+  return `Keðja með ${carbons} kolefnum, ${kind}-tvítengi á ${carbon} ${places}, talið frá COOH-endanum.`;
 }
 
 export function AcidView({

@@ -28,7 +28,7 @@ export function MeltChart({
   return (
     <svg
       role="img"
-      aria-label={`Graf af bræðslumarki eftir fjölda kolefna. ${said || 'Enginn punktur er kominn á það.'}`}
+      aria-label={`Graf af bræðslumarki eftir fjölda kolefna. ${said ? `${said}.` : 'Enginn punktur er kominn á það.'}`}
       viewBox={`0 0 ${WIDE} ${HIGH}`}
       className="mx-auto block w-full max-w-sm"
     >

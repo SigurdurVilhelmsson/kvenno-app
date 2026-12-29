@@ -120,7 +120,8 @@ describe('Hendnimiðjur', () => {
     const some = marksSlip(mentol, { marked: [one], none: false });
     expect(some).toContain('fleiri');
     expect(some).not.toMatch(/\d|tvær|þrjár|fjórar/);
-    expect(centresInWords(mentol)).toMatch(/^Þrjár hendnimiðjur/);
+    expect(centresInWords(mentol)).toMatch(/^Þrjár hendnimiðjur, merktar með stjörnu/);
+    expect(centresInWords(of(CENTRE_ITEMS, 'alanin'))).toMatch(/^Ein hendnimiðja, merkt með/);
   });
 });
 
