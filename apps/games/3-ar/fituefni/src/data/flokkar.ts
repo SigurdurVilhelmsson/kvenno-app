@@ -37,14 +37,14 @@ export const CLASSES: Record<ClassId, { name: string; words: string; look: strin
   steri: {
     name: 'Steri',
     words: 'Fjórir hringir sem liggja saman. Kólesteról og kynhormón eru sterar.',
-    look: 'Skoðaðu hvort sameindin er úr keðjum eða hringum.',
+    look: 'Skoðaðu hvort sameindin er úr keðjum eða hringjum.',
   },
 };
 export const CLASS_IDS: readonly ClassId[] = ['vax', 'fita', 'fosfolipid', 'steri'];
 
 export const CLASS_QUESTION = 'Í hvaða flokki er þetta efni?';
 export const CLASS_HINT =
-  'Leitaðu fyrst að hringum. Ef þeir eru engir skaltu telja estertengin og leita að fosfóri, P.';
+  'Leitaðu fyrst að hringjum. Ef þeir eru engir skaltu telja estertengin og leita að fosfóri, P.';
 
 export interface ClassItem {
   kind: 'class';

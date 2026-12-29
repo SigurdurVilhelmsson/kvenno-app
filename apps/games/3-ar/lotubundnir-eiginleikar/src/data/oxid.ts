@@ -48,7 +48,7 @@ export const OXID_ITEMS: readonly Item[] = [
       },
       {
         id: 'thungt',
-        text: 'Blý er þungt, og þung frumefni eru málmar',
+        text: 'Blý er þungt og þung frumefni eru málmar',
         why: 'Joð er líka þungt en er málmleysingi. Hvað ræður því hve laust atóm heldur í rafeindirnar?',
       },
       {
@@ -180,7 +180,7 @@ export const OXID_ITEMS: readonly Item[] = [
     order: ['Na₂O', 'MgO', 'SiO₂', 'SO₃'],
     compare: 'Hvort frumefnið með súrefninu er meiri málmur?',
     worked:
-      'Oxíðin breytast frá basískum til súrra eftir því sem málmeiginleikarnir minnka frá Na til S. Si er hálfmálmur, og SiO₂ er súrt en hvarfast ekki við vatn.',
+      'Oxíðin breytast frá basískum til súrra eftir því sem málmeiginleikarnir minnka frá Na til S. Si er hálfmálmur og SiO₂ er súrt en hvarfast ekki við vatn.',
   }),
   {
     id: 'mgo-syra',
@@ -195,7 +195,7 @@ export const OXID_ITEMS: readonly Item[] = [
       },
       {
         id: 'surt',
-        text: 'Oxíðið er súrt, og líkt leysist í líku',
+        text: 'Oxíðið er súrt og líkt leysist í líku',
         why: 'Hvort er Mg málmur eða málmleysingi? Það segir til um oxíðið.',
       },
       {
@@ -214,13 +214,13 @@ export const OXID_ITEMS: readonly Item[] = [
     id: 'othekkt-oxid',
     kind: 'choice',
     prompt:
-      'Oxíð frumefnis er gas við stofuhita, og vatn sem tekur við því verður súrt. Hvers konar frumefni er þetta?',
+      'Oxíð frumefnis er gas við stofuhita og vatn sem tekur við því verður súrt. Hvers konar frumefni er þetta?',
     options: [
       {
         id: 'malmleysingi',
         text: 'Málmleysingi',
         correct: true,
-        why: 'Bæði einkennin benda til þess: sameindaefni geta verið gas við stofuhita, og oxíð málmleysingja eru flest súr.',
+        why: 'Bæði einkennin benda til þess: sameindaefni geta verið gas við stofuhita og oxíð málmleysingja eru flest súr.',
       },
       {
         id: 'malmur',

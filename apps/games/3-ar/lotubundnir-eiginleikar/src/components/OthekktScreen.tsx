@@ -118,7 +118,7 @@ export function OthekktScreen({ onComplete, onBack }: SectionProps) {
                 'Ýttu á reit í lotukerfinu.'
               ) : (
                 <>
-                  Þú valdir{' '}
+                  Valið:{' '}
                   <strong>
                     {elementAt(picked).name} ({elementAt(picked).symbol})
                   </strong>

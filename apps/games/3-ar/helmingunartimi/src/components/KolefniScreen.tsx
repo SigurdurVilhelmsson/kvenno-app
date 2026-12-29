@@ -19,7 +19,7 @@ export function KolefniScreen(props: SectionProps) {
           </p>
           <p>
             Á meðan lífveran lifir er hlutfall kolefnis-14 í henni það sama og í loftinu. Þegar hún
-            deyr bætist ekkert við, og það sem er fyrir sundrast.
+            deyr bætist ekkert við og það sem er fyrir sundrast.
           </p>
           <p>
             Þetta er notað við <strong>kolefnisaldursgreiningu</strong>.{' '}

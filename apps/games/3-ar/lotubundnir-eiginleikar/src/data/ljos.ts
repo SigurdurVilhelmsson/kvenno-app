@@ -60,4 +60,4 @@ export const UNNAMED = {
 };
 
 export const LJOS_SUMMARY =
-  'Hiti lyftir rafeind upp á hærra orkustig. Þegar hún fellur niður fer orkan út sem ljóseind. Hvert frumefni hefur sín orkustig og því sína liti, og þess vegna má þekkja málm á litnum sem hann gefur loga.';
+  'Hiti lyftir rafeind upp á hærra orkustig. Þegar hún fellur niður fer orkan út sem ljóseind. Hvert frumefni hefur sín orkustig og því sína liti og þess vegna má þekkja málm á litnum sem hann gefur loga.';

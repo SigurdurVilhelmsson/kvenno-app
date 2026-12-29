@@ -233,7 +233,7 @@ function Search({ onDone }: { onDone: () => void }) {
 }
 
 const THREE: readonly { group: string; text: string }[] = [
-  { group: 'Halógen', text: `${REAGENTS.Cl.with} með ${REAGENTS.Cl.catalyst}, eða Br₂ með AlBr₃` },
+  { group: 'Halógen', text: `${REAGENTS.Cl.with} með ${REAGENTS.Cl.catalyst} eða Br₂ með AlBr₃` },
   { group: 'CH₃', text: `${REAGENTS['CH₃'].with} með ${REAGENTS['CH₃'].catalyst}` },
   { group: 'NO₂', text: `${REAGENTS['NO₂'].with} með ${REAGENTS['NO₂'].catalyst}` },
 ];

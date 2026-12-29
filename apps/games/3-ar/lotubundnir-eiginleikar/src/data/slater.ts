@@ -48,7 +48,7 @@ export function placesSlip(entries: readonly number[], species: Species): string
     return 'Rafeindin sem reiknað er fyrir skermar ekki sjálfa sig. Teldu aðeins hinar á hvolfinu.';
   }
   if (next === right.deeper && deeper === right.next && next !== deeper) {
-    return 'Hér hafa tvö innri hvolfin víxlast. Næsta hvolf fyrir innan er það sem er næst ysta hvolfinu.';
+    return 'Hér hafa innri hvolfin tvö víxlast. Næsta hvolf fyrir innan er það sem er næst ysta hvolfinu.';
   }
   if (next === right.next + right.deeper && right.deeper > 0) {
     return `Aðeins hvolfið næst fyrir innan það ysta telst hér. Ysta hvolfið í ${speciesText(species)} er númer ${shells(species).outer}.`;
@@ -85,7 +85,7 @@ const dative: Record<string, string> = {
 const PLACES_HINT =
   'Finndu ysta hvolfið fyrst. Teldu svo rafeindirnar á hverju hvolfi fyrir sig, frá því ysta og inn.';
 const VALUE_HINT =
-  'Skermunin S er summan af fjölda sinnum tala. Virka kjarnhleðslan er róteindir − S.';
+  'Skermunin S fæst með því að margfalda hvern fjölda með sinni tölu og leggja saman. Virka kjarnhleðslan er róteindir − S.';
 
 function atomItems(symbol: string): [NumberItem, NumberItem] {
   const species = atom(symbol);
@@ -111,7 +111,7 @@ function atomItems(symbol: string): [NumberItem, NumberItem] {
       id: `${symbol}-tala`,
       kind: 'number',
       prompt: `Hver er virk kjarnhleðsla gildisrafeindar í ${dative[symbol]} eftir reglu Slaters?`,
-      given: `${protons(species)} róteindir, og {S = ${sumText(counts)}}`,
+      given: `${protons(species)} róteindir og {S = ${sumText(counts)}}`,
       hint: VALUE_HINT,
       tolerance: SLATER_TOLERANCE,
       fields: [{ label: 'Virk kjarnhleðsla', prefix: '+', answer: slater(species) }],

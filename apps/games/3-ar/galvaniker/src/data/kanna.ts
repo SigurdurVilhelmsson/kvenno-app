@@ -30,7 +30,7 @@ export const ZEROS_TO_TRY = 3;
 
 export const ZERO = {
   heading: 'Hvar á núllið að vera?',
-  body: 'Mælir sýnir aðeins muninn á tveimur hálfkerum. Til að gefa hverju hálfkeri eina tölu þarf eitt þeirra að fá núllið. Prófaðu nokkur, vetnið líka. Hvað breytist, og hvað ekki?',
+  body: 'Mælir sýnir aðeins muninn á tveimur hálfkerum. Til að gefa hverju hálfkeri eina tölu þarf eitt þeirra að fá núllið. Prófaðu nokkur, vetnið líka. Hvað breytist og hvað ekki?',
   found:
     'Tölurnar breytast en bilin aldrei, svo núllið má vera hvar sem er. Samið var um vetni. Hálfkerið þar sem {2H⁺ + 2e⁻ → H₂} gerist heitir staðalvetnisraftroð og fær {0 V}. Tala hvers hálfkers miðað við það heitir staðalafoxunarspenna, E°.',
 };
@@ -46,7 +46,7 @@ export const MASS: PredictionCard = {
   ],
   outcome: 'sink',
   explanation:
-    'Sinkið gefur rafeindir og fer út í lausnina sem Zn²⁺. Rafeindirnar fara um vírinn til koparsins, og þar taka Cu²⁺-jónir við þeim og setjast á raftroðið.',
+    'Sinkið gefur rafeindir og fer út í lausnina sem Zn²⁺. Rafeindirnar fara um vírinn til koparsins og þar taka Cu²⁺-jónir við þeim og setjast á raftroðið.',
 };
 
 export const KANNA_SUMMARY =

@@ -88,7 +88,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 3,
     icon: '☢️',
     title: TEGUNDIR_TITLE,
-    description: 'Hvernig sundrast kjarninn, og hvað stöðvar geislunina?',
+    description: 'Hvernig sundrast kjarninn og hvað stöðvar geislunina?',
     Section: TegundirScreen,
   },
   {
@@ -102,7 +102,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 4,
     icon: '⛓️',
     title: RADIR_TITLE,
-    description: 'Hve margar sundranir eru milli tveggja kjarna, og hvar getur röðin endað?',
+    description: 'Hve margar sundranir eru milli tveggja kjarna og hvar getur röðin endað?',
     Section: RadirScreen,
   },
   {
@@ -175,7 +175,7 @@ function App() {
       <main className="mx-auto max-w-3xl p-4 md:p-8 phone:p-3">
         <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
           <p className="mb-8 text-center text-warm-600 phone:mb-3">
-            Sumir kjarnar endast að eilífu en aðrir breytast í önnur frumefni. Hvað ræður því, og
+            Sumir kjarnar endast að eilífu en aðrir breytast í önnur frumefni. Hvað ræður því og
             hvað verður úr þeim?
           </p>
 

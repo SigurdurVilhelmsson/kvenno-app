@@ -47,7 +47,8 @@ export const wrongParts = (fat: Fat, entry: Parts): number =>
   PLACES.filter((place, index) => entry[place] !== fat[index].name).length;
 export function partsSlip(fat: Fat, entry: Parts): string {
   const wrong = wrongParts(fat, entry);
-  const count = wrong === 1 ? 'Ein fitusýran' : wrong === 2 ? 'Tvær fitusýrur' : 'Engin fitusýran';
+  const count =
+    wrong === 1 ? 'Ein fitusýran' : wrong === 2 ? 'Tvær fitusýrur' : 'Engin fitusýranna';
   const verb = wrong === 1 ? 'passar ekki' : wrong === 2 ? 'passa ekki' : 'passar';
   return `${count} ${verb} við teikninguna. Teldu tvítengin á milli kolefna og mundu að kolefnið í C=O telst með í keðjunni.`;
 }
@@ -202,7 +203,7 @@ export const FAT_ITEMS: readonly (PartsItem | MarkItem | PickItem | AskFatItem)[
     ],
     answer: TRANS_PALMITOLEIC,
     hint: 'Skoðaðu hvorum megin við tvítengið keðjan heldur áfram.',
-    slip: 'Transfitusýra hefur tvítengi, og keðjan fer hvor sínum megin frá því.',
+    slip: 'Transfitusýra hefur tvítengi, og hlutar keðjunnar eru hvor sínum megin við það.',
     why: 'Keðjan kemur að tvítenginu öðrum megin og fer frá því hinum megin. Þess vegna er hún næstum bein, þótt hún sé ómettuð.',
   },
   {

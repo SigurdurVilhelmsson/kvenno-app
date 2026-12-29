@@ -84,7 +84,7 @@ export const STUDULL_ITEMS: readonly PracticeItem[] = [
     kind: 'number',
     prompt: 'Hve mikið af natríumi-24 er eftir þegar {20 klst.} eru liðnar?',
     given: 'Í upphafi voru {25,0 µg}. Helmingunartíminn er {15,0 klst.}',
-    hint: 'Finndu k og svo {N/N₀}. Á reiknivélinni er það eˣ.',
+    hint: 'Finndu k og svo {N/N₀}. Það fæst úr −kt með eˣ á reiknivélinni.',
     tolerance: 0,
     fields: [{ label: 'N', unit: 'µg', answer: NA_LEFT, percent: 2, digits: 1 }],
     slip: ([typed]) =>
@@ -123,7 +123,7 @@ export const STUDULL_ITEMS: readonly PracticeItem[] = [
       near(typed, timeTo(0.95, tHalf('I-131')))
         ? 'Þetta er tíminn þar til 5 % hafa sundrast. Hve mikið á að vera eftir?'
         : near(typed, JOD_DAYS / Math.LN10)
-          ? 'Hér er notað log, en í jöfnunni er náttúrlegi lógaritminn, ln.'
+          ? 'Hér er notað log, en í jöfnunni er náttúrlegi logrinn, ln.'
           : near(typed, JOD_DAYS * Math.LN2, 1)
             ? 'Það vantar 0,693 í reikninginn á k.'
             : typed < 0
@@ -145,8 +145,8 @@ export const STUDULL_ITEMS: readonly PracticeItem[] = [
         : near(typed, (BI.minutes * BI.before) / (2 * (BI.before - BI.after)))
           ? 'Hér er reiknað með að jafnmikið sundrist á hverri mínútu. Hverfur jafnmikið þegar minna er eftir?'
           : near(typed, BI_HALF / Math.LN10) || near(typed, BI_HALF * Math.LN10)
-            ? 'Hér er notað log, en í jöfnunni er náttúrlegi lógaritminn, ln.'
-            : 'Finndu fyrst ln af hlutfallinu sem er eftir. Það er −kt, og úr k fæst helmingunartíminn.',
+            ? 'Hér er notað log, en í jöfnunni er náttúrlegi logrinn, ln.'
+            : 'Finndu fyrst ln af hlutfallinu sem er eftir. Það er −kt og úr k fæst helmingunartíminn.',
     worked: `{ln(228/640) = −1,032}, svo {k = 1,032 / 90 = 0,01147 mín⁻¹} og {t½ = 0,693 / 0,01147 = ${printDecimal(BI_HALF, 1)} mín}.`,
   },
   {
@@ -191,7 +191,7 @@ export const STEPS: readonly { name: string; working: string }[] = [
     working: `{k = 0,693 / 3,82} = {${printDecimal(K_RN, 3)} á dag}`,
   },
   {
-    name: 'Lógaritminn af hlutfallinu',
+    name: 'Logrinn af hlutfallinu',
     working: `{ln(N/N₀) = −${printDecimal(K_RN, 3)} · 10} = {−${printDecimal(K_RN * 10, 2)}}`,
   },
   {

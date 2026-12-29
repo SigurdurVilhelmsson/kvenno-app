@@ -89,7 +89,7 @@ export function LjosScreen({ onBack, onComplete }: Props) {
                 label={
                   revealed
                     ? 'Ljósbylgjan frá B er styttri en ljósbylgjan frá A.'
-                    : 'Atóm A með litlum orkumun og gulri ljósbylgju. Atóm B með stærri orkumun, og spurt er um ljósið.'
+                    : 'Atóm A með litlum orkumun og gulri ljósbylgju. Atóm B með stærri orkumun og spurt er um ljósið.'
                 }
                 atoms={[
                   { gap: GAP_A, heading: 'A', state: 'light' },
@@ -110,8 +110,8 @@ export function LjosScreen({ onBack, onComplete }: Props) {
                 spectrum
                 label={
                   revealed
-                    ? 'Blá ljósbylgja fer frá atóminu, og merkið á litrófinu er við 462 nm.'
-                    : 'Orkustigin í málminum, og litrófið frá 400 til 750 nm án merkis.'
+                    ? 'Blá ljósbylgja fer frá atóminu og merkið á litrófinu er við 462 nm.'
+                    : 'Orkustigin í málminum og litrófið frá 400 til 750 nm án merkis.'
                 }
                 atoms={[{ gap: GAP_UNNAMED, state: revealed ? 'light' : 'asked' }]}
               />

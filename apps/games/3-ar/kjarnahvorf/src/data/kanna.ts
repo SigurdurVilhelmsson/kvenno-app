@@ -58,4 +58,4 @@ export const URAN: PredictionCard = {
 };
 
 export const KANNA_SUMMARY =
-  'Kjarni er stöðugur þegar hlutfall nifteinda og róteinda er rétt. Óstöðugur kjarni færist nær beltinu með því að breyta sér, og þá verður hann oftast að öðru frumefni.';
+  'Kjarni er stöðugur þegar hlutfall nifteinda og róteinda er rétt. Óstöðugur kjarni færist nær beltinu með því að breyta sér og þá verður hann oftast að öðru frumefni.';

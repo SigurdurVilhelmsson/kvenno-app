@@ -62,14 +62,14 @@ export function OxidScreen(props: SectionProps) {
         <>
           <InfoBox heading="Oxíð málma" level={3}>
             <p>
-              Málmurinn gefur súrefni rafeindir, svo flest þeirra eru <strong>jónaefni</strong>. Þau
-              eru <strong>basísk</strong>: í vatni gefa þau hýdroxíð.
+              Málmurinn gefur súrefni rafeindir, svo flest oxíð málma eru <strong>jónaefni</strong>.
+              Þau eru <strong>basísk</strong>: í vatni gefa þau hýdroxíð.
             </p>
             <p className="mt-2 whitespace-nowrap text-center font-semibold">Na₂O + H₂O → 2NaOH</p>
           </InfoBox>
           <InfoBox heading="Oxíð málmleysingja" level={3}>
             <p>
-              Atómin deila rafeindum, svo þau eru <strong>sameindaefni</strong>. Flest þeirra eru{' '}
+              Atómin deila rafeindum, svo oxíðin eru <strong>sameindaefni</strong>. Flest þeirra eru{' '}
               <strong>súr</strong>: í vatni gefa þau sýru.
             </p>
             <p className="mt-2 whitespace-nowrap text-center font-semibold">SO₃ + H₂O → H₂SO₄</p>

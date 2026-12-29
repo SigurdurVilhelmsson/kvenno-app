@@ -33,7 +33,7 @@ export function redoxTask(item: RedoxItem, { askKind = true } = {}): Task<RedoxA
   const kind = KINDS.find(({ value }) => value === kindOf(item))!.text;
   return {
     id: item.id,
-    question: `Hvað verður um ${name} með ${AGENTS[item.agent]}?`,
+    question: `Efnið ${name} er sett með ${AGENTS[item.agent]}. Hvað verður um það?`,
     given: (
       <div className="mt-1">
         <LineView mol={mol} label={name} dots={false} />

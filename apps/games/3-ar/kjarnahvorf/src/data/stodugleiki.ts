@@ -30,7 +30,7 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
         id: 'kraftur',
         text: 'Róteindirnar hrinda hver annarri frá sér og nifteindir halda á móti',
         correct: true,
-        why: 'Nifteindir bæta við sterka kjarnakraftinn án þess að auka fráhrindinguna. Því fleiri sem róteindirnar eru, því meira þarf.',
+        why: 'Nifteindir bæta við sterka kjarnakraftinn án þess að auka fráhrindinguna. Því fleiri sem róteindirnar eru, því fleiri nifteindir þarf.',
       },
       {
         id: 'rafeindir',
@@ -48,7 +48,7 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
     id: 'lesa',
     kind: 'number',
     prompt: 'Hve margar nifteindir þarf kjarni með 60 róteindir til að vera stöðugur?',
-    given: 'Lestu af kortinu. Á brotnu línunni er fjöldinn jafn.',
+    given: 'Lestu af kortinu. Á strikalínunni er fjöldinn jafn.',
     tolerance: 7,
     fields: [{ label: 'Nifteindir', answer: READ_ANSWER, digits: 0 }],
     slip: ([typed]) => {
@@ -114,7 +114,7 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
     ],
     missing: 'Þig vantar kjarna. Teldu nifteindirnar í hverjum þeirra: massatala mínus sætistala.',
     worked:
-      'Í súrefni-16 er 8 af hvoru, í kalsíum-48 eru 20 og 28, og í blýi-208 eru 82 og 126. Svona kjarnar eru kallaðir tvítöfrandi.',
+      'Í súrefni-16 eru 8 af hvoru, í kalsíum-48 eru 20 og 28 og í blýi-208 eru 82 og 126. Svona kjarnar eru kallaðir tvítöfrandi.',
   },
   {
     id: 'tin',
@@ -136,7 +136,7 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
         id: 'fimmtiu',
         text: 'Tin hefur 50 róteindir, sem er töfratala',
         correct: true,
-        why: 'Töfratala róteinda gerir kjarnann stöðugan með margs konar fjölda nifteinda. Antímon hefur 51, sem er líka oddatala.',
+        why: 'Töfratala róteinda gerir kjarnann stöðugan með mismörgum nifteindum. Antímon hefur 51, sem er líka oddatala.',
       },
       {
         id: 'lettara',
@@ -149,7 +149,7 @@ export const STODUGLEIKI_ITEMS: readonly PracticeItem[] = [
     id: 'geislavirkur',
     kind: 'choice',
     prompt: 'Einn þessara kjarna er geislavirkur. Hver þeirra er það?',
-    hint: 'Teldu nifteindirnar og athugaðu hvort tölurnar eru sléttar eða odda.',
+    hint: 'Teldu nifteindirnar og athugaðu hvort tölurnar eru sléttar eða oddatölur.',
     options: [
       {
         id: 'ne20',

@@ -29,7 +29,7 @@ export const HEILIR_ITEMS: readonly PracticeItem[] = [
     fields: [{ label: 'Eftir', unit: 'mg', answer: JOD_LEFT, percent: 1, digits: 1 }],
     slip: ([typed]) =>
       near(typed, 12)
-        ? 'Hér er deilt með fjölda helmingunartíma. Hve mikið er eftir þegar einn þeirra er liðinn, og hve mikið þegar þeir eru tveir?'
+        ? 'Hér er deilt með fjölda helmingunartíma. Hve mikið er eftir þegar einn þeirra er liðinn og hve mikið þegar þeir eru tveir?'
         : near(typed, 48 - JOD_LEFT, 1)
           ? 'Þetta er það sem hefur sundrast. Spurt er hvað er eftir.'
           : 'Hve margir helmingunartímar eru þetta? Magnið helmingast einu sinni á hverjum þeirra.',
@@ -105,8 +105,8 @@ export const HEILIR_ITEMS: readonly PracticeItem[] = [
         ? 'Á þessum tíma er fjórðungur eftir.'
         : typed > 2.5 * FOSFOR
           ? 'Þá er mun minna en helmingurinn eftir. Hve mörg grömm er helmingurinn?'
-          : 'Hve mikið var í upphafi, og hvenær er helmingurinn af því eftir?',
-    worked: 'Í upphafi voru {60 g}, og {30 g} eru eftir þegar rúmlega {14 dagar} eru liðnir.',
+          : 'Hve mikið var í upphafi og hvenær er helmingurinn af því eftir?',
+    worked: 'Í upphafi voru {60 g} og {30 g} eru eftir þegar rúmlega {14 dagar} eru liðnir.',
   },
   {
     id: 'massinn',
@@ -163,7 +163,7 @@ export const HEILIR_ITEMS: readonly PracticeItem[] = [
         id: 'ekkert',
         text: 'Hann breytist ekki',
         correct: true,
-        why: 'Sundrunin verður í kjarnanum, og þar breytir umhverfið engu. Geislavirkan úrgang þarf að geyma þar til hann hefur sundrast.',
+        why: 'Sundrunin verður í kjarnanum og þar breytir umhverfið engu. Geislavirkan úrgang þarf að geyma þar til hann hefur sundrast.',
       },
     ],
   },

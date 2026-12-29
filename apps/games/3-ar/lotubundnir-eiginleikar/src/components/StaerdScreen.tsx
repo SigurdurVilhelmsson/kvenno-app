@@ -109,7 +109,7 @@ const PICTURES: ItemPictures = {
     <div
       className="grid grid-cols-2 gap-3"
       role="img"
-      aria-label="Fyrir hvarfið er A stærra en B. Eftir það hefur A minnkað og B stækkað, og B er orðið stærra."
+      aria-label="Fyrir hvarfið er A stærra en B. Eftir það hefur A minnkað og B stækkað og B er orðið stærra."
     >
       {(
         [
@@ -196,7 +196,7 @@ export function StaerdScreen(props: SectionProps) {
           <InfoBox heading="Þegar atóm verður að jón" level={3}>
             <ul className="list-disc space-y-1 pl-4">
               <li>
-                <strong>Katjón er minni en atómið.</strong> Oft hverfur allt ysta hvolfið, og
+                <strong>Katjón er minni en atómið.</strong> Oft hverfur allt ysta hvolfið og
                 rafeindirnar sem eftir eru hrinda hver annarri minna frá sér.
               </li>
               <li>

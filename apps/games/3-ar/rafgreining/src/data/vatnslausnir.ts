@@ -59,7 +59,7 @@ export const VATNSLAUSNIR_ITEMS: readonly PracticeItem[] = [
         id: 'cu',
         text: 'Kopar, Cu',
         correct: true,
-        why: `Cu²⁺ hefur hærra E° en vatn, {${e('Cu2+/Cu')}} á móti {${e('H2O/H2')}}, og tekur því fyrr við rafeindum.`,
+        why: `Cu²⁺ hefur hærra E° en vatn, {${e('Cu2+/Cu')}} á móti {${e('H2O/H2')}} og tekur því fyrr við rafeindum.`,
       },
       {
         id: 'h2',
@@ -259,7 +259,7 @@ export const VATNSLAUSNIR_ITEMS: readonly PracticeItem[] = [
       if (Math.abs(Math.abs(typed) - (E('I2/I-') + E('Ni2+/Ni'))) < 0.011)
         return 'Hér eru E° gildin lögð saman. Bilið milli þeirra er munur, svo gættu að mínusmerkinu.';
       if (Math.abs(typed + NII2_VOLTAGE) < 0.011)
-        return 'Þetta er E° hvarfsins. Hve háa spennu þarf að setja á kerið til að yfirvinna hana?';
+        return 'Þetta er E° hvarfsins. Hve háa spennu þarf að setja á kerið til að yfirvinna það?';
       return 'Finndu E° fyrir oxun á I⁻ og afoxun á Ni²⁺. Hve langt er á milli þeirra í töflunni?';
     },
     worked: `Bilið milli hálfhvarfanna er {0,54 − (−0,26) = 0,80 V}. Í reynd þarf nokkru hærri spennu til að hvarfið gangi hratt.`,

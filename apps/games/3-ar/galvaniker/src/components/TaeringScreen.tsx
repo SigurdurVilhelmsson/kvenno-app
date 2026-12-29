@@ -27,7 +27,7 @@ export function TaeringScreen(props: SectionProps) {
         <>
           <p>
             <strong>Tæring</strong> er oxun málms af völdum efna í umhverfinu. Í vatnsdropa á járni
-            verður til lítið galvaníker: járnið er sjálft raftroð og vír, og vatnið er lausnin.
+            verður til lítið galvaníker: járnið er sjálft raftroð og vír og vatnið er lausnin.
           </p>
           <RustPicture />
           <HalfBox half="oxun" heading="Anóða" level={3} equation="Fe → Fe²⁺ + 2e⁻" />
@@ -46,7 +46,7 @@ export function TaeringScreen(props: SectionProps) {
             rispist.
           </InfoBox>
           <InfoBox heading="Katóðuvörn" level={3}>
-            Járnið er tengt við málm með lægra E°. Hann verður anóða og eyðist í stað járnsins, og
+            Járnið er tengt við málm með lægra E°. Hann verður anóða og eyðist í stað járnsins og
             kallast því <strong>fórnaranóða</strong>.
           </InfoBox>
           <InfoBox kind="remember">

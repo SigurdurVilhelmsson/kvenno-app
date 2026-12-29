@@ -28,10 +28,10 @@ function countItem(id: string, from: NuclideLike, to: NuclideLike, words: string
       if (typedAlfa === lost)
         return 'Þetta er munurinn á massatölunum. Hve mikið lækkar massatalan í hverri alfasundrun?';
       if (typedAlfa !== alfa)
-        return 'Byrjaðu á massatölunni. Hve mikið lækkar hún alls, og hve mikið í einni alfasundrun?';
+        return 'Byrjaðu á massatölunni. Hve mikið lækkar hún alls og hve mikið í einni alfasundrun?';
       if (typedBeta === start.z - end.z)
         return 'Þetta er munurinn á sætistölunum. Hver alfasundrun lækkar sætistöluna líka, svo reiknaðu það fyrst.';
-      return 'Fjöldi alfasundrana er réttur. Hver væri sætistalan eftir þær einar, og hve mikið þarf hún að hækka?';
+      return 'Fjöldi alfasundrana er réttur. Hver væri sætistalan eftir þær einar og hve mikið þarf hún að hækka?';
     },
     worked: `Massatalan lækkar um ${lost}, sem er {${alfa} · 4}. Alfasundranirnar færa sætistöluna í {${start.z} − ${2 * alfa} = ${start.z - 2 * alfa}} og betasundranirnar upp í ${end.z}.`,
   };
@@ -53,7 +53,7 @@ export const RADIR_ITEMS: readonly PracticeItem[] = [
       {
         id: 'th234',
         text: `Þóríum, {${written('Th-234')}}`,
-        why: 'Hér er alfasundrunin talin með. Hvað gerist svo við tvær betasundranir?',
+        why: 'Hér er aðeins alfasundrunin talin. Hvað gerist svo við tvær betasundranir?',
       },
       {
         id: 'pu238',
@@ -88,23 +88,23 @@ export const RADIR_ITEMS: readonly PracticeItem[] = [
       {
         id: 'pb204',
         text: 'Blý-204',
-        why: 'Massatalan þyrfti að lækka um 31. Gengur fjórir upp í þeirri tölu?',
+        why: 'Massatalan þyrfti að lækka um 31. Gengur fjórir upp í þá tölu?',
       },
       {
         id: 'pb206',
         text: 'Blý-206',
-        why: 'Massatalan þyrfti að lækka um 29. Gengur fjórir upp í þeirri tölu?',
+        why: 'Massatalan þyrfti að lækka um 29. Gengur fjórir upp í þá tölu?',
       },
       {
         id: 'pb207',
         text: 'Blý-207',
         correct: true,
-        why: 'Massatalan lækkar um 28, sem eru sjö alfasundranir. Munurinn á hinum er ekki margfeldi af fjórum.',
+        why: 'Massatalan lækkar um 28, sem eru sjö alfasundranir. Hjá hinum er munurinn ekki margfeldi af fjórum.',
       },
       {
         id: 'pb208',
         text: 'Blý-208',
-        why: 'Massatalan þyrfti að lækka um 27. Gengur fjórir upp í þeirri tölu?',
+        why: 'Massatalan þyrfti að lækka um 27. Gengur fjórir upp í þá tölu?',
       },
     ],
   },

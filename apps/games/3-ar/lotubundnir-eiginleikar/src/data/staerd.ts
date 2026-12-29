@@ -58,7 +58,7 @@ export const STAERD_ITEMS: readonly Item[] = [
     kind: 'number',
     prompt: 'Hver er radíus klóratóms?',
     given: `Fjarlægðin milli kjarnanna í Cl₂ er ${pm(2 * BOOK_RADIUS.Cl)}.`,
-    hint: 'Kjarnarnir eru hvor í sinni miðju, og atómin snertast mitt á milli þeirra.',
+    hint: 'Kjarnarnir eru hvor í sinni miðju og atómin snertast mitt á milli þeirra.',
     tolerance: 0,
     fields: [{ label: 'Radíus', unit: 'pm', answer: BOOK_RADIUS.Cl }],
     slip: ([typed]) =>
@@ -92,9 +92,9 @@ export const STAERD_ITEMS: readonly Item[] = [
     hint: 'Teldu hvolfin fyrst. Séu þau jafnmörg ræður virka kjarnhleðslan.',
     things: ATOMS,
     order: ATOM_ORDER,
-    compare: 'Hvort hefur fleiri hvolf, og hvor kjarninn togar fastar ef þau eru jafnmörg?',
+    compare: 'Hvort hefur fleiri hvolf og hvor kjarninn togar fastar ef þau eru jafnmörg?',
     worked:
-      'Cl, P og Na hafa þrjú hvolf, og virka kjarnhleðslan er {+7}, {+5} og {+1}. K er stærst, því það hefur fjögur hvolf.',
+      'Cl, P og Na hafa þrjú hvolf og virka kjarnhleðslan er {+7}, {+5} og {+1}. K er stærst, því það hefur fjögur hvolf.',
   }),
   {
     id: 'hvarf',
@@ -127,9 +127,9 @@ export const STAERD_ITEMS: readonly Item[] = [
     options: [
       {
         id: 'fe2',
-        text: 'Fe²⁺, því þar er einni rafeind meira',
+        text: 'Fe²⁺, því þar er einni rafeind fleira',
         correct: true,
-        why: `Sami kjarni heldur fleiri rafeindum, og þær hrinda hver annarri meira frá sér. Radíusinn er ${pm(ION_RADIUS['Fe²⁺'])} í Fe²⁺ og ${pm(ION_RADIUS['Fe³⁺'])} í Fe³⁺.`,
+        why: `Sami kjarni heldur fleiri rafeindum og þær hrinda hver annarri meira frá sér. Radíusinn er ${pm(ION_RADIUS['Fe²⁺'])} í Fe²⁺ og ${pm(ION_RADIUS['Fe³⁺'])} í Fe³⁺.`,
       },
       {
         id: 'fe3',
@@ -157,14 +157,17 @@ export const STAERD_ITEMS: readonly Item[] = [
     })),
     slip: ([f, na]) =>
       na === simpleCount(atom('Na'))
-        ? 'Natríumatóm finnur +1. Jónin hefur misst þá rafeind, svo annað hvolfið er yst.'
+        ? 'Í natríumatómi verður gildisrafeindin fyrir +1. Jónin hefur misst þá rafeind, svo annað hvolfið er yst.'
         : f === na
           ? 'Rafeindirnar eru jafnmargar, en kjarnarnir hafa ekki jafnmargar róteindir.'
           : 'Dragðu fjölda rafeinda á fyrsta hvolfi frá fjölda róteinda í hvorri jón.',
     worked: `F⁻: {9 − 2 = 7}. Na⁺: {11 − 2 = 9}. Na⁺ togar fastar í jafnmargar rafeindir og er minni, ${pm(ION_RADIUS['Na⁺'])} á móti ${pm(ION_RADIUS['F⁻'])}.`,
   },
   orderItem({
-    ...SIZE_ENDS,
+    // Jónir eru kvenkyns: `Ýttu fyrst á þá minnstu`, `sú minnsta á að vera fyrst`.
+    first: 'þá minnstu',
+    last: 'þá stærstu',
+    firstSubject: 'sú minnsta',
     id: 'samrafeinda',
     prompt: 'Raðaðu jónunum eftir stærð.',
     given: 'Þær eru samrafeinda: hver þeirra hefur 18 rafeindir.',
@@ -178,7 +181,7 @@ export const STAERD_ITEMS: readonly Item[] = [
     ...SIZE_ENDS,
     id: 'eigid-atom',
     prompt: 'Raðaðu atómunum og jónum þeirra eftir stærð.',
-    hint: 'Berðu hverja jón fyrst saman við sitt eigið atóm, og svo atómin tvö hvort við annað.',
+    hint: 'Berðu hverja jón fyrst saman við sitt eigið atóm og svo atómin tvö hvort við annað.',
     things: OWN_THINGS,
     order: BY_RADIUS(OWN_THINGS, OWN_ATOM),
     compare: 'Hvort missir atómið rafeindir eða bætir þeim við sig þegar það verður að jón?',

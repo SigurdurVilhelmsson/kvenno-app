@@ -111,7 +111,7 @@ export const SEARCH_PAGE = {
   heading: 'Hvað gerist þegar CH₃-hópum fjölgar?',
   body: 'Bættu {CH₃-hópum} á kolefnið með brómi og fylgstu með hraðanum á báðum leiðum.',
   scale:
-    'Súlurnar eru á lograkvarða. Hver leið hefur sinn kvarða, svo berðu saman tölur í sama dálki.',
+    'Súlurnar eru á lograkvarða. Hvor leið hefur sinn kvarða, svo berðu saman tölur í sama dálki.',
   found:
     'Leiðirnar tvær ganga hvor í sína áttina. Þegar hópunum fjölgar þrengist um kolefnið og beina leiðin lokast, en katjónin verður stöðugri og hin leiðin opnast. Leiðin í einu skrefi heitir SN2 og leiðin um katjón heitir SN1.',
 };
@@ -119,7 +119,7 @@ export const SEARCH_PAGE = {
 export const PATH_ITEMS: readonly MoleculeChoice[] = [
   {
     id: 'stig',
-    prompt: 'Hvers konar kolefni ber brómið í 2-brómbútan?',
+    prompt: 'Hvers konar kolefni ber brómið í 2-brómbútani?',
     smiles: 'CCC(C)Br',
     inOrder: true,
     options: [
@@ -171,7 +171,7 @@ export const PATH_ITEMS: readonly MoleculeChoice[] = [
         id: 'sn1-katjon',
         text: 'SN1, því katjónin er stöðug',
         correct: true,
-        why: 'Kolefnið með brómi er 3°. Katjónin sem verður eftir er stöðug, og of þröngt er um kolefnið fyrir beina árás.',
+        why: 'Kolefnið með brómi er 3°. Katjónin sem verður eftir er stöðug og of þröngt er um kolefnið fyrir beina árás.',
       },
       {
         id: 'sn1-vatn',
@@ -264,7 +264,7 @@ export const PATH_ITEMS: readonly MoleculeChoice[] = [
       {
         id: 'anjon',
         text: '(CH₃)₃C⁻',
-        why: 'Það myndi krefjast þess að kolefnið héldi parinu úr tenginu. Bróm er rafneikvæðara en kolefni.',
+        why: 'Til þess þyrfti kolefnið að halda parinu úr tenginu. Bróm er rafneikvæðara en kolefni.',
       },
       {
         id: 'fimm',

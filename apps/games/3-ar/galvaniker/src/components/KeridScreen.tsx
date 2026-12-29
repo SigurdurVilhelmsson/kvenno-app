@@ -88,7 +88,7 @@ export function KeridScreen(props: SectionProps) {
           />
           <InfoBox kind="remember">
             Rafeindir fara um vírinn en jónir um saltbrúna. Án hennar safnast plúshleðsla fyrir í
-            annarri lausninni og mínushleðsla í hinni, og straumurinn stöðvast strax.
+            annarri lausninni og mínushleðsla í hinni og straumurinn stöðvast strax.
           </InfoBox>
           <InfoBox heading="Óvirkt raftroð" level={3}>
             Ef enginn fastur málmur er í hálfhvarfinu er notað raftroð sem leiðir en hvarfast ekki,

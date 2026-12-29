@@ -12,7 +12,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
-import { formatDecimal } from '@shared/utils';
+import { counted, countForm, formatDecimal } from '@shared/utils';
 
 import {
   ATOMS,
@@ -80,7 +80,7 @@ function Leit({ onDone }: { onDone: () => void }) {
           <CardPicture
             width={CRYSTAL_SIZE}
             height={CRYSTAL_SIZE}
-            label={`Kristall með ${uranium} úranatómum og ${lead} blýatómum.`}
+            label={`Kristall með ${counted(uranium, 'úranatómi', 'úranatómum')} og ${counted(lead, 'blýatómi', 'blýatómum')}.`}
             keys={CRYSTAL_KEYS}
           >
             <BergKristall lead={lead} />
@@ -92,9 +92,9 @@ function Leit({ onDone }: { onDone: () => void }) {
         <StepSlider
           id="aldur"
           name="Aldur"
-          reading={`${ages(time)} milljarðar ára`}
+          reading={`${ages(time)} ${countForm(Math.round(time * 10) / 10, 'milljarður', 'milljarðar')} ára`}
           more="Láta tímann líða"
-          less="Fara til baka í tíma"
+          less="Fara aftur í tímann"
           value={time}
           max={TIME_END}
           step={TIME_STEP}

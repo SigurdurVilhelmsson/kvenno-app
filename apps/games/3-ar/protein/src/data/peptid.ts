@@ -43,7 +43,7 @@ export function markSlip(marked: readonly string[]): string {
   if (marked.some((bond) => bond.startsWith('oxo')))
     return 'C=O var í sýruhópnum áður en amínósýrurnar tengdust. Hvaða tengi varð til?';
   if (marked.some((bond) => bond.startsWith('n-a') || bond.startsWith('a-c')))
-    return 'Eitt af tengjunum sem þú merktir er inni í amínósýru. Þau voru þar fyrir.';
+    return 'Eitt af tengjunum sem þú merktir er inni í amínósýru. Það var þar fyrir.';
   return 'Það sem þú merktir er rétt, en fleiri peptíðtengi eru á teikningunni.';
 }
 

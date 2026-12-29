@@ -29,7 +29,7 @@ export function VirkniScreen(props: SectionProps) {
           </p>
           <p>
             <strong>Geiger-nemi</strong> telur geislunina sem fer inn í hann. Hver eind jónar gasið
-            í rörinu, og þá fer stuttur straumpúls um vírinn.
+            í rörinu og þá fer stuttur straumpúls um vírinn.
           </p>
           <InfoBox kind="remember">
             Efni með geislavirkri samsætu sem hægt er að fylgjast með kallast{' '}

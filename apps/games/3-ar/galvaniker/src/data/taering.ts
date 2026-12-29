@@ -28,7 +28,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
     id: 'surefni',
     kind: 'choice',
     prompt: 'Nagli úr járni ryðgar ekki í soðnu vatni með olíu ofan á. Hvers vegna?',
-    given: 'Við suðuna fer loftið úr vatninu, og olían heldur nýju lofti frá.',
+    given: 'Við suðuna fer loftið úr vatninu og olían heldur nýju lofti frá.',
     options: [
       {
         id: 'tekur',
@@ -60,7 +60,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
     given: `2Fe + O₂ + 2H₂O → 2Fe²⁺ + 4OH⁻\n${givenE('Fe2+/Fe', 'O2/OH-')}`,
     hint: 'Hvort efnið afoxast?',
     tolerance: 0.02,
-    fields: [{ label: 'E°ker', unit: 'V', answer: RUST, signed: true, digits: 2 }],
+    fields: [{ label: 'E°cell', unit: 'V', answer: RUST, signed: true, digits: 2 }],
     slip: ([typed]) =>
       Math.abs(typed + RUST) < 0.021
         ? 'Talan er rétt en formerkið ekki. Járn ryðgar af sjálfu sér, svo hvert er formerkið?'
@@ -80,7 +80,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
         id: 'jarn',
         text: 'Járnið tærist hraðar, því það verður anóða',
         correct: true,
-        why: 'Járn hefur lægra E° og oxast. Rafeindirnar fara í koparinn, og þar tekur súrefni við þeim.',
+        why: 'Járn hefur lægra E° og oxast. Rafeindirnar fara í koparinn og þar tekur súrefni við þeim.',
       },
       {
         id: 'kopar-anoda',
@@ -138,7 +138,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
         id: 'tin',
         text: 'Þeirri með tininu, því þar er járnið anóða',
         correct: true,
-        why: 'Járn hefur lægra E° en tin og oxast. Við sinkið er járnið katóða, og sinkið tærist í þess stað.',
+        why: 'Járn hefur lægra E° en tin og oxast. Við sinkið er járnið katóða og sinkið tærist í þess stað.',
       },
       {
         id: 'sink',
@@ -153,7 +153,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
       {
         id: 'tin-oxast',
         text: 'Þeirri með tininu, því tinið oxast og smitar járnið',
-        why: 'Platan er rétt valin. En hvor málmurinn hefur lægra E°, og oxast það sem hefur hærra?',
+        why: 'Platan er rétt valin. En hvor málmurinn hefur lægra E° og oxast það sem hefur hærra?',
       },
     ],
   },
@@ -181,7 +181,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
       {
         id: 'vatn',
         text: 'Saltið heldur vatninu frá járninu',
-        why: 'Þá ryðgaði járnið hægar. Hvað gera jónir í lausn í galvaníkeri?',
+        why: 'Þá myndi járnið ryðga hægar. Hvað gera jónir í lausn í galvaníkeri?',
       },
     ],
   },

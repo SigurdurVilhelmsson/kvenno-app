@@ -13,17 +13,17 @@ export function KerspennaScreen(props: SectionProps) {
       words={
         <>
           <p>
-            <strong>Staðalkerspennan</strong> er munurinn á raftroðunum þegar allar lausnir eru 1 M
-            og gas er við 1 atm:
+            <strong>Staðalkerspennan</strong> er spennumunurinn á milli raftroðanna þegar allar
+            lausnir eru 1 M og gas er við 1 atm:
           </p>
-          <FormulaLine>E°ker = E°katóða − E°anóða</FormulaLine>
+          <FormulaLine>E°cell = E°katóða − E°anóða</FormulaLine>
           <p>
             Orkan sem kerið getur skilað fer eftir spennunni og fjölda rafeinda, n. F er hleðsla
             eins móls af rafeindum, <span className="whitespace-nowrap">96 485 C/mól</span>.
           </p>
-          <FormulaLine>ΔG° = −nFE°ker</FormulaLine>
+          <FormulaLine>ΔG° = −nFE°cell</FormulaLine>
           <p>Jafnvægisfastinn við 25 °C fylgir líka spennunni:</p>
-          <FormulaLine>log K = nE°ker / 0,0592 V</FormulaLine>
+          <FormulaLine>log K = nE°cell / 0,0592 V</FormulaLine>
         </>
       }
       beside={
@@ -51,7 +51,7 @@ export function KerspennaScreen(props: SectionProps) {
                 <th scope="col" className="py-1 text-left font-semibold">
                   Við staðalaðstæður
                 </th>
-                <th scope="col">E°ker</th>
+                <th scope="col">E°cell</th>
                 <th scope="col">ΔG°</th>
                 <th scope="col">K</th>
               </tr>
@@ -76,7 +76,8 @@ export function KerspennaScreen(props: SectionProps) {
             </tbody>
           </table>
           <InfoBox kind="watch">
-            n er talið í jöfnunni eins og hún er skrifuð. Það er þáttur í ΔG° og K, en ekki í E°ker.
+            n er talið í jöfnunni eins og hún er skrifuð. Það er þáttur í ΔG° og K, en ekki í
+            E°cell.
           </InfoBox>
         </>
       }

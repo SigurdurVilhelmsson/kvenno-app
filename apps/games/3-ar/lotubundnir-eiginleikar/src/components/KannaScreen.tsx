@@ -88,7 +88,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                 label={
                   revealed
                     ? 'Atómin minnka í hverju skrefi frá natríum til klórs.'
-                    : 'Natríumatóm, og klóratóm sem spurt er um.'
+                    : 'Natríumatóm og klóratóm sem spurt er um.'
                 }
                 balls={revealed ? row(PERIOD_3) : row([11, 17], (z) => z === 17)}
               />
@@ -106,7 +106,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                 label={
                   revealed
                     ? 'Kalíumatóm er miklu breiðara en atómin fimm á undan.'
-                    : 'Atómin frá kísli til argons, og kalíumatóm sem spurt er um.'
+                    : 'Atómin frá kísli til argons og kalíumatóm sem spurt er um.'
                 }
                 balls={row([14, 15, 16, 17, 18, 19], (z) => z === 19 && !revealed)}
               />

@@ -141,12 +141,12 @@ export const LINURIT_ITEMS: readonly Item[] = [
         id: 'nedar',
         text: 'Langt fyrir neðan Ne, í sömu hæð og Li',
         correct: true,
-        why: 'Nýja rafeindin fer á þriðja hvolfið. Rafeindirnar á öðru hvolfi verða þá kjarnarafeindir, og þær eru alls 10. {11 − 10 = 1}.',
+        why: 'Nýja rafeindin fer á þriðja hvolfið. Rafeindirnar á öðru hvolfi verða þá líka kjarnarafeindir, svo kjarnarafeindirnar eru alls 10. {11 − 10 = 1}.',
       },
       {
         id: 'eins',
         text: 'Í sömu hæð og Ne',
-        why: 'Ein róteind bætist við, og kjarnarafeindirnar verða líka fleiri. Hve mikið fleiri?',
+        why: 'Ein róteind bætist við og kjarnarafeindirnar verða líka fleiri. Hve miklu fleiri?',
       },
     ],
   },
@@ -212,12 +212,12 @@ export const LINURIT_ITEMS: readonly Item[] = [
       ),
       letterOption(
         'first',
-        'Nær engin rafeind er á milli 1s-rafeindar og kjarnans, svo hún finnur næstum allar róteindirnar. Línan hækkar með sætistölunni og fellur hvergi.',
+        'Nær engin rafeind er á milli 1s-rafeindar og kjarnans, svo hún verður fyrir næstum allri hleðslu kjarnans. Línan hækkar með sætistölunni og fellur hvergi.',
         true
       ),
       letterOption(
         'slater',
-        'Þessi lína er langt fyrir neðan fjölda róteinda. Hve mikið er skermt fyrir innstu rafeindirnar?'
+        'Þessi lína er langt fyrir neðan fjölda róteinda. Hve mikið eru innstu rafeindirnar skermaðar?'
       ),
       letterOption(
         'simple',
@@ -245,7 +245,7 @@ export const LINURIT_ITEMS: readonly Item[] = [
       ),
       letterOption(
         'simple',
-        'Hún hækkar um 1 í hverju skrefi, frá 1 við Li upp í 8 við Ne, og byrjar aftur í 1 við Na.',
+        'Hún hækkar um 1 í hverju skrefi, frá 1 við Li upp í 8 við Ne og byrjar aftur í 1 við Na.',
         true
       ),
     ],
@@ -282,7 +282,7 @@ export const LINURIT_ITEMS: readonly Item[] = [
       {
         id: 'roteind',
         text: 'Natríum hefur færri róteindir en neon',
-        why: 'Natríum hefur einni róteind meira en neon. Skoðaðu rafeindirnar.',
+        why: 'Natríum hefur einni róteind fleira en neon. Skoðaðu rafeindirnar.',
       },
       {
         id: 'hvolf',
@@ -293,7 +293,7 @@ export const LINURIT_ITEMS: readonly Item[] = [
       {
         id: 'para',
         text: 'Rafeindirnar í neoni eru allar paraðar',
-        why: 'Það er rétt um neon, en skýrir ekki hvers vegna natríumrafeindin finnur svo lítið tog.',
+        why: 'Það er rétt um neon, en skýrir ekki hvers vegna natríumrafeindin verður fyrir svo litlu togi.',
       },
       {
         id: 'minna',
@@ -326,7 +326,7 @@ export const EXPLAIN = {
       id: 'haekkar',
       question: 'Hvers vegna hækka línur gildisrafeindanna frá Li til Ne?',
       model:
-        'Róteindunum fjölgar um eina í hverju skrefi. Nýja rafeindin fer á sama hvolf og hinar og skermar lítið, svo hver gildisrafeind finnur meira tog frá kjarnanum.',
+        'Róteindunum fjölgar um eina í hverju skrefi. Nýja rafeindin fer á sama hvolf og hinar og skermar lítið, svo hver gildisrafeind verður fyrir meira togi frá kjarnanum.',
     },
     {
       id: 'fellur',

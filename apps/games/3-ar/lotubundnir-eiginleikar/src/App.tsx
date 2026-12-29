@@ -83,7 +83,7 @@ const SECTIONS: readonly {
     tone: 4,
     icon: '📏',
     title: STAERD_TITLE,
-    description: 'Lengd tengja, og hvers vegna katjónir minnka en anjónir stækka.',
+    description: 'Lengd tengja og hvers vegna katjónir minnka en anjónir stækka.',
     Section: StaerdScreen,
   },
   {
@@ -92,7 +92,7 @@ const SECTIONS: readonly {
     icon: '⚡',
     title: ORKA_TITLE,
     description:
-      'Hvað kostar að taka rafeind af atómi, og hvenær losnar orka þegar rafeind bætist við?',
+      'Hvað kostar að taka rafeind af atómi og hvenær losnar orka þegar rafeind bætist við?',
     Section: OrkaScreen,
   },
   {
@@ -178,8 +178,8 @@ function App() {
       <main className="mx-auto max-w-3xl p-4 md:p-8 phone:p-3">
         <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
           <p className="mb-8 text-center text-warm-600 phone:mb-3">
-            Hvers vegna minnka atóm frá vinstri til hægri í lotukerfinu? Svarið er virk
-            kjarnhleðsla.
+            Atóm minnka frá vinstri til hægri í lotukerfinu, þótt rafeindunum fjölgi. Hér sérðu
+            hvers vegna.
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -235,7 +235,7 @@ function App() {
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju virk kjarnhleðsla?</h2>
             <p className="text-sm text-amber-700">
               Ein tala skýrir margt í lotukerfinu: hvers vegna atóm minnka frá vinstri til hægri,
-              hvers vegna natríum lætur rafeind af hendi en klór tekur við henni, og hvers vegna
+              hvers vegna natríum lætur rafeind af hendi en klór tekur við henni og hvers vegna
               natríumjónin er miklu minni en atómið.
             </p>
           </div>

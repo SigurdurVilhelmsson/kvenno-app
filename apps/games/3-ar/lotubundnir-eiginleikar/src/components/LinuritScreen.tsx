@@ -45,7 +45,7 @@ const PICTURES: ItemPictures = {
       lines={[{ id: 'simple', over: upTo(out ? 11 : 10) }]}
       label={
         out
-          ? 'Línan hækkar um einn í hverju skrefi, frá 1 við Li í 8 við Ne, og fellur í 1 við Na.'
+          ? 'Línan hækkar um einn í hverju skrefi, frá 1 við Li í 8 við Ne og fellur í 1 við Na.'
           : 'Línan hækkar um einn í hverju skrefi, frá 1 við Li í 8 við Ne.'
       }
     />
