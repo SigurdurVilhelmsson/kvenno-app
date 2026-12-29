@@ -19,7 +19,7 @@ There is one file per category, named like the category's card (`dyr.yaml`, `mat
         from: A1
         answers:
           Útlit: [feldur, hali, fjórir fætur]
-          Hljóð: [gelur]
+          Hljóð: [geltir]
           hvar: [heima]
 
 - **`name`:** the thing to guess. It is printed on the cut-out card and in the list of

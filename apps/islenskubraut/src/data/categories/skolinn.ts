@@ -11,7 +11,7 @@ export const skolinn: Category = {
   id: 'skolinn',
   name: 'Skólinn',
   icon: '🏫',
-  description: 'Orðaforði um skólann — hluti, staði, fög og fyrirmæli',
+  description: 'Orðaforði um skólann: hluti, staði, fög og fyrirmæli',
   color: '#1D4ED8',
   draft: true,
   subCategories: [
@@ -128,7 +128,7 @@ export const skolinn: Category = {
   teacherNotes: [
     {
       level: 'A1',
-      text: 'Nemandi bendir á hluti og staði í skólanum og nefnir þá. Æfið fyrirmælin í raun, til dæmis með því að biðja nemandann að lesa eða skrifa.',
+      text: 'Nemandi bendir á hluti og staði í skólanum og nefnir þá. Æfið fyrirmælin í verki, til dæmis með því að biðja nemandann að lesa eða skrifa.',
     },
     {
       level: 'A2',
@@ -136,7 +136,7 @@ export const skolinn: Category = {
     },
     {
       level: 'B1',
-      text: 'Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi, að segja frá, útskýra, rökstyðja og ræða. Námsorðin koma úr LÍNO-2 og eru notuð í öllum fögum.',
+      text: 'Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi: að segja frá, útskýra, rökstyðja og ræða. Námsorðin koma úr LÍNO-2 og eru notuð í öllum fögum.',
     },
   ],
   guidingQuestions: [

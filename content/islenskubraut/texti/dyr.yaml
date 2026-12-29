@@ -14,11 +14,11 @@ A2:
   genre: Lýsing
   stages:
     - name: Hvað er það?
-      text: Þetta er þorskur. Þorskur er fiskur sem býr í sjónum.
+      text: Þetta er þorskur. Þorskur er fiskur sem lifir í sjónum.
     - name: Útlit
       text: Hann hefur hreistur og sporð. Hann er sléttur og blautur viðkomu.
     - name: Hver og hvenær?
-      text: Veiðimenn veiða þorsk á veturna og á sumrin. Fólk borðar hann oft.
+      text: Sjómenn veiða þorsk á veturna og á sumrin. Fólk borðar hann oft.
 B1:
   genre: Skýrsla
   stages:

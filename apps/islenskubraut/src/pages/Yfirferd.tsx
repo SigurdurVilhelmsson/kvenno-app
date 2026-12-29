@@ -66,7 +66,7 @@ function rows(category: Category): Row[] {
       item: 'giskaleikur',
       state: confirmed(giskaleikur[id]),
       links: perLevel('giskaleikur'),
-      hint: 'Er lýsingin á hverjum hlut rétt, og þekkir nemandi á þessu stigi hlutina?',
+      hint: 'Er lýsingin á hverjum hlut rétt og þekkir nemandi á þessu stigi hlutina?',
     },
     {
       item: 'texti',
@@ -167,8 +167,8 @@ export function Yfirferd() {
         </p>
         <ol className="list-decimal pl-6 space-y-1">
           <li>
-            Opnaðu hvert atriði. Hlekkirnir sýna drögin eins og nemandi myndi sjá þau, og
-            PDF-skjölin eins og þau prentast.
+            Opnaðu hvert atriði. Hlekkirnir sýna drögin eins og nemandi myndi sjá þau og PDF-skjölin
+            eins og þau prentast.
           </li>
           <li>
             Skrifaðu athugasemd þar sem eitthvað er rangt, óeðlilegt eða á röngu stigi. Það er nóg

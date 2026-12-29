@@ -1192,7 +1192,7 @@ export function createTextiDocument(
 
         <Text style={{ ...textStyles.step, ...color }}>2. Lestu</Text>
         <Text style={textStyles.instructions}>
-          Lestu textann. Hver hluti hans segir eitthvað ákveðið og nafnið stendur við hann.
+          Lestu textann. Hann er í hlutum og heiti hvers hluta stendur við hann.
         </Text>
         {sheet.stages.map((s) =>
           stage(
@@ -1204,7 +1204,7 @@ export function createTextiDocument(
         <Text style={{ ...textStyles.step, ...color }}>3. Fylltu í</Text>
         <Text style={textStyles.instructions}>
           Brjóttu blaðið svo að textinn hér fyrir ofan sjáist ekki. Fylltu í eyðurnar með orðunum í
-          rammanum.
+          kassanum.
         </Text>
         <Text style={{ ...textStyles.bank, borderColor: category.color }}>
           {/* A non-breaking space inside each entry, so `villt dýr` never splits across lines. */}

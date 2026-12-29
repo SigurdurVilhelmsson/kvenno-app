@@ -12,12 +12,12 @@ const PAGES: Record<Track, { breadcrumbLabel: string; title: string; text: strin
   val: {
     breadcrumbLabel: 'Valgreinar',
     title: 'Valgreinar í efnafræði',
-    text: 'Verkfæri fyrir valgreinar í efnafræði eru í áætlun. Hafðu samband við kennara þinn ef þú hefur tillögur að verkfærum sem gætu hjálpað þér í námi.',
+    text: 'Verkfæri fyrir valgreinar í efnafræði eru í undirbúningi. Hafðu samband við kennarann þinn ef þú hefur tillögur að verkfærum sem gætu hjálpað þér í námi.',
   },
   'f-bekkir': {
     breadcrumbLabel: 'F-bekkir',
     title: 'Efnafræði fyrir félags- og hugvísindabraut',
-    text: 'Verkfæri fyrir efnafræði í félags- og hugvísindabraut eru í áætlun. Þessi verkfæri munu einblína á hagnýta efnafræði og tengsl hennar við daglegt líf og samfélag. Hafðu samband við kennara þinn ef þú hefur tillögur að verkfærum sem gætu hjálpað þér í námi.',
+    text: 'Verkfæri fyrir efnafræði á félags- og hugvísindabraut eru í undirbúningi. Þar verður lögð áhersla á hagnýta efnafræði og tengsl hennar við daglegt líf og samfélag. Hafðu samband við kennara þinn ef þú hefur tillögur að verkfærum sem gætu hjálpað þér í námi.',
   },
 };
 

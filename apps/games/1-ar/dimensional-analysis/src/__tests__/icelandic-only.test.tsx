@@ -26,7 +26,7 @@ describe('Einingagreining is in Icelandic only', () => {
     expect(
       screen.getByText('Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum')
     ).toBeTruthy();
-    expect(screen.getByText('Fara beint í efni')).toBeTruthy();
+    expect(screen.getByText('Fara beint í efnið')).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Language selection' })).toBeNull();
   });

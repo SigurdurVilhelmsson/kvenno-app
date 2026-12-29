@@ -169,7 +169,9 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
       const res = await handIn(await pdfOf([THEORY]));
 
       expect(res.status).toBe(503);
-      expect(String(res.body)).toContain('Greining er ekki stillt á þjóninum');
+      expect(String(res.body)).toContain(
+        'Yfirferðin hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.'
+      );
       expect(String(res.body)).not.toMatch(/CLAUDE_API_KEY|ANTHROPIC/);
     } finally {
       if (savedKey !== undefined) process.env.CLAUDE_API_KEY = savedKey;
@@ -242,7 +244,7 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
     expect(linesOf(res).at(-1)).toEqual({
       type: 'error',
       status: 502,
-      error: 'Villa við greiningu — reyndu aftur síðar',
+      error: 'Villa kom upp við yfirferðina. Reyndu aftur síðar.',
     });
     expect(String(res.body)).not.toContain('upstream detail');
   });
@@ -394,7 +396,7 @@ describe('Security: /api/lab-reports/assess error responses do not leak paths', 
 
     expect(res.status).toBe(422);
     const errorText = String(res.body);
-    expect(errorText).toContain('Gat ekki unnið úr skjalinu');
+    expect(errorText).toContain('Ekki tókst að vinna úr skjalinu');
     expect(errorText).not.toMatch(/\/tmp\/|\/home\/|\/var\/|\/usr\/|\/root\//);
   });
 });

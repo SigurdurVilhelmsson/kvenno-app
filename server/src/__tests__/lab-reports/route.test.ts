@@ -220,7 +220,7 @@ describe('what is refused before the model is asked', () => {
       'a file that only says it is a PDF',
       () => ({ report: Buffer.from('Þetta er ekki PDF-skjal. '.repeat(40)) }),
       422,
-      'Gat ekki unnið úr skjalinu. Vinsamlegast reyndu aftur.',
+      'Ekki tókst að vinna úr skjalinu. Reyndu aftur.',
     ],
     [
       'more than ten megabytes',
@@ -277,7 +277,9 @@ describe('what is refused before the model is asked', () => {
   it('any report while the server holds no key', async () => {
     const answer = await post(appWith({}));
     expect(answer.status).toBe(503);
-    expect(answer.body).toEqual({ error: 'Greining er ekki stillt á þjóninum' });
+    expect(answer.body).toEqual({
+      error: 'Yfirferðin hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.',
+    });
   });
 });
 
@@ -318,18 +320,22 @@ describe('the answer, line by line', () => {
     expect(answer.lines.at(-1)).toEqual({
       type: 'error',
       status: 504,
-      error: 'Greining tók of langan tíma',
+      error: 'Yfirferðin tók of langan tíma. Reyndu aftur síðar.',
     });
     expect(stopped?.aborted).toBe(true);
   });
 
   it.each([
     ['refused', 422, 'Ekki tókst að fara yfir þessa skýrslu. Láttu kennarann þinn vita.'],
-    ['busy', 503, 'Villa við greiningu — reyndu aftur síðar'],
-    ['failed', 502, 'Villa við greiningu — reyndu aftur síðar'],
-    ['bad-reply', 502, 'Villa við greiningu — reyndu aftur síðar'],
-    ['too-slow', 504, 'Greining tók of langan tíma'],
-    ['not-configured', 503, 'Greining er ekki stillt á þjóninum'],
+    ['busy', 503, 'Villa kom upp við yfirferðina. Reyndu aftur síðar.'],
+    ['failed', 502, 'Villa kom upp við yfirferðina. Reyndu aftur síðar.'],
+    ['bad-reply', 502, 'Villa kom upp við yfirferðina. Reyndu aftur síðar.'],
+    ['too-slow', 504, 'Yfirferðin tók of langan tíma. Reyndu aftur síðar.'],
+    [
+      'not-configured',
+      503,
+      'Yfirferðin hefur ekki verið sett upp á þjóninum. Láttu kennarann þinn vita.',
+    ],
   ] as const)('says so when the model call ends as %s', async (kind, status, error) => {
     const failing: Ask = async () => {
       throw new ModelError(kind);
@@ -349,7 +355,7 @@ describe('the answer, line by line', () => {
     expect(answer.lines.at(-1)).toEqual({
       type: 'error',
       status: 500,
-      error: 'Villa við greiningu — reyndu aftur síðar',
+      error: 'Villa kom upp við yfirferðina. Reyndu aftur síðar.',
     });
     expect(answer.text).not.toContain('innra atriði');
     expect(logged).toHaveBeenCalled();

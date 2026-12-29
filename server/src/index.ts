@@ -118,7 +118,7 @@ app.use('/api/lab-reports', labReportsRouter());
 // Error handler
 app.use((err: Error, _req: Request, res: Response<ErrorResponse>, _next: NextFunction) => {
   console.error('Server error:', err);
-  res.status(500).json({ error: 'Internal server error' });
+  res.status(500).json({ error: 'Villa kom upp á þjóninum. Reyndu aftur síðar.' });
 });
 
 // Export app for testing

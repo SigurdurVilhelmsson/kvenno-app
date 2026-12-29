@@ -11,7 +11,7 @@ export const matur: Category = {
   id: 'matur',
   name: 'Matur og drykkur',
   icon: '🍽️',
-  description: 'Orðaforði um mat og drykk — tegundir, bragð og undirbúning',
+  description: 'Orðaforði um mat og drykk: tegundir, bragð og undirbúning',
   color: '#BF3B1A',
   subCategories: [
     {

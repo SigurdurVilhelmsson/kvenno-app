@@ -37,7 +37,7 @@ kaflar:
       - id: samfelldur-texti
         texti: Kaflinn er samfelldur og hnitmiðaður texti, ekki listi yfir hugtök með stuttum skýringum.
       - id: hugtok
-        texti: Lögmálin og reglurnar sem tilraunin byggir á eru útskýrð.
+        texti: Lögmálin og reglurnar sem tilraunin byggist á eru útskýrð.
         ur_tilraun: lidir
       - id: jofnur
         texti: Viðeigandi efnajöfnur og reikniformúlur eru settar fram.
@@ -100,7 +100,7 @@ kaflar:
         texti: Höfundur undirritar skýrsluna í lok hennar.
       - id: samraemi
         texti: Greinilegt samræmi er milli kafla skýrslunnar.
-        skyring: Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggja á niðurstöðunum.
+        skyring: Til dæmis nota niðurstöðurnar jöfnur fræðikaflans og lokaorðin byggjast á niðurstöðunum.
       - id: yfirlestur
         texti: Skýrslan hefur verið lesin yfir í heild og hvergi standa eftir hálfkláraðar setningar eða eyður.
       - id: persona

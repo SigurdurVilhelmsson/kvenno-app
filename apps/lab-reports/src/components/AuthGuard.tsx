@@ -73,10 +73,12 @@ export const AuthGuard = ({ children }: AuthGuardProps) => {
           <div className="text-center">
             <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-kvenno-orange border-t-transparent mb-4"></div>
             <h2 className="text-xl font-bold font-heading text-warm-900 mb-2">
-              {isAuthenticated ? 'Hleð...' : 'Skráir inn...'}
+              {isAuthenticated ? 'Hleð...' : 'Skrái þig inn...'}
             </h2>
             <p className="text-warm-600">
-              {isAuthenticated ? 'Vinsamlegast bíðið...' : 'Þú verður vísað á innskráningarsíðu...'}
+              {isAuthenticated
+                ? 'Vinsamlegast bíðið...'
+                : 'Þér verður vísað á innskráningarsíðu...'}
             </p>
           </div>
         </div>

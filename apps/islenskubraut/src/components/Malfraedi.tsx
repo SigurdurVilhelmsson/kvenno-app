@@ -70,7 +70,7 @@ export function WordTable({ table, current }: { table: SmidurTable; current: str
     ));
   return (
     <table className="mt-2 text-sm border-collapse">
-      <caption className="sr-only">Allar myndir orðsins {table.ord}</caption>
+      <caption className="sr-only">Allar beygingarmyndir orðsins {table.ord}</caption>
       <thead>
         <tr>
           <td />
@@ -121,7 +121,7 @@ export function WhyList({
             {table && (
               <details className="mt-1">
                 <summary className="cursor-pointer text-warm-600 underline">
-                  Allar myndir orðsins „{table.ord}“
+                  Allar beygingarmyndir orðsins „{table.ord}“
                 </summary>
                 <WordTable table={table} current={w.word.replace(/[.,?!]+$/, '')} />
               </details>
@@ -207,13 +207,13 @@ export function Aefing({ data, color }: { data: SmidurLevel; color: string }) {
       >
         Æfing
       </h2>
-      <p className="text-sm text-warm-600 mb-3">Veldu rétta mynd orðsins.</p>
+      <p className="text-sm text-warm-600 mb-3">Veldu rétta beygingarmynd orðsins.</p>
       <p className="text-xl text-warm-900 mb-4" data-testid="aefing-setning">
         {item.before} <span className="font-semibold">___</span>
         {/^[.,?!]/.test(item.after) ? '' : ' '}
         {item.after} <span className="text-warm-600">({item.base})</span>
       </p>
-      <div role="group" aria-label="Myndir orðsins" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Beygingarmyndir orðsins" className="flex flex-wrap gap-2">
         {item.choices.map((c) => {
           const wrong = tried.includes(c) && c !== item.answer;
           const right = solved && c === item.answer;

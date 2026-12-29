@@ -70,8 +70,8 @@ describe('AuthGuard component', () => {
     );
 
     // Should show the login-in-progress message
-    expect(screen.getByText('Skráir inn...')).toBeDefined();
-    expect(screen.getByText('Þú verður vísað á innskráningarsíðu...')).toBeDefined();
+    expect(screen.getByText('Skrái þig inn...')).toBeDefined();
+    expect(screen.getByText('Þér verður vísað á innskráningarsíðu...')).toBeDefined();
     // Should NOT show children
     expect(screen.queryByText('Protected content')).toBeNull();
     // Should have called saveReturnUrl and loginRedirect
@@ -106,7 +106,7 @@ describe('AuthGuard component', () => {
     );
 
     // When not authenticated and handling redirect
-    expect(screen.getByText('Skráir inn...')).toBeDefined();
+    expect(screen.getByText('Skrái þig inn...')).toBeDefined();
     expect(screen.queryByText('Protected content')).toBeNull();
   });
 

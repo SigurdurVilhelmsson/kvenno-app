@@ -11,7 +11,7 @@ export const dyr: Category = {
   id: 'dyr',
   name: 'Dýr',
   icon: '🐾',
-  description: 'Orðaforði um dýr — gæludýr, villt dýr og húsdýr',
+  description: 'Orðaforði um dýr: gæludýr, villt dýr og húsdýr',
   color: '#2D6A4F',
   subCategories: [
     {
@@ -242,11 +242,21 @@ export const dyr: Category = {
         },
         {
           level: 'A2',
-          options: ['hátt', 'lágt', 'ekkert', 'gelur', 'mjálmar', 'öskrar', 'suðar'],
+          options: ['hátt', 'lágt', 'ekkert', 'geltir', 'galar', 'mjálmar', 'öskrar', 'suðar'],
         },
         {
           level: 'B1',
-          options: ['hátt', 'lágt', 'ekkert', 'gelur', 'mjálmar', 'öskrar', 'suðar', 'hvæsir'],
+          options: [
+            'hátt',
+            'lágt',
+            'ekkert',
+            'geltir',
+            'galar',
+            'mjálmar',
+            'öskrar',
+            'suðar',
+            'hvæsir',
+          ],
         },
       ],
     },

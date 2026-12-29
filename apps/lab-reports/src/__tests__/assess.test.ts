@@ -281,10 +281,10 @@ describe('one review', () => {
   it('shows the sign-in sentence and sends nothing when there is no sign-in', async () => {
     const fetched = vi.fn();
     vi.stubGlobal('fetch', fetched);
-    authHeaders.mockRejectedValue(new Error('Innskráningin er útrunnin. Skráið ykkur inn aftur.'));
+    authHeaders.mockRejectedValue(new Error('Innskráningin er útrunnin. Skráðu þig inn aftur.'));
     await expect(review(request, () => {})).rejects.toMatchObject({
       status: 401,
-      message: 'Innskráningin er útrunnin. Skráið ykkur inn aftur.',
+      message: 'Innskráningin er útrunnin. Skráðu þig inn aftur.',
     });
     expect(fetched).not.toHaveBeenCalled();
   });

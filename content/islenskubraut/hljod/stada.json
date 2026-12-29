@@ -451,6 +451,10 @@
     "v": "f0657afc2bdb",
     "value": false
   },
+  "galar": {
+    "v": "e0e48af5684a",
+    "value": false
+  },
   "gamall/gömul": {
     "v": "9a48115e70bb",
     "value": false
@@ -461,6 +465,10 @@
   },
   "gangur": {
     "v": "3b363746df95",
+    "value": false
+  },
+  "geltir": {
+    "v": "56c663fb513f",
     "value": false
   },
   "gelur": {

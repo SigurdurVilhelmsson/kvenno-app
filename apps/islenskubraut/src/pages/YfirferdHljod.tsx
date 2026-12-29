@@ -385,7 +385,7 @@ function ClipRow({
       )}
       {changed && (
         <p className="mt-1 text-sm text-warm-800" role="status">
-          Þessi upptaka hefur verið gerð aftur síðan þú opnaðir síðuna. Endurhlaðaðu síðuna og
+          Þessi upptaka hefur verið gerð aftur síðan þú opnaðir síðuna. Endurhladdu síðuna og
           hlustaðu aftur áður en þú metur hana.
         </p>
       )}

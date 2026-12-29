@@ -15,7 +15,7 @@ export const MAX_BYTES = 10 * 1024 * 1024;
 
 export const MESSAGES = {
   fileType: 'Skráin þarf að vera Word-skjal (.docx) eða PDF',
-  tooLarge: 'Skrárnar eru of stórar. Þær mega vera 10 MB samtals.',
+  tooLarge: 'Skrárnar eru of stórar. Þær mega mest vera 10 MB samtals.',
   offline: 'Ekki náðist samband við þjóninn. Athugaðu nettenginguna og reyndu aftur.',
   cutOff: 'Sambandið slitnaði áður en svarið barst. Reyndu aftur.',
   unexpected: 'Þjónninn svaraði á óvæntan hátt. Reyndu aftur síðar.',

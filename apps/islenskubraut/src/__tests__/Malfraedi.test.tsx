@@ -76,8 +76,10 @@ describe('reasons', () => {
     );
     const list = screen.getByRole('list', { name: 'Af hverju breytast orðin?' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-    fireEvent.click(screen.getByText('Allar myndir orðsins „sætur“'));
-    expect(screen.getByRole('table', { name: 'Allar myndir orðsins sætur' })).toBeDefined();
+    fireEvent.click(screen.getByText('Allar beygingarmyndir orðsins „sætur“'));
+    expect(
+      screen.getByRole('table', { name: 'Allar beygingarmyndir orðsins sætur' })
+    ).toBeDefined();
     expect(await axe(container)).toHaveNoViolations();
   });
 });
@@ -98,7 +100,7 @@ describe('the drill', () => {
 
   it('says a wrong pick is wrong and lets the student try again, then says why', () => {
     render(<Aefing data={level} color="#000" />);
-    const choices = screen.getByRole('group', { name: 'Myndir orðsins' });
+    const choices = screen.getByRole('group', { name: 'Beygingarmyndir orðsins' });
     fireEvent.click(within(choices).getByRole('button', { name: 'sæt' }));
     expect(screen.getByRole('status').textContent).toBe('Ekki alveg. Reyndu aftur.');
     expect(within(choices).getByRole('button', { name: 'sæt' })).toHaveProperty('disabled', true);

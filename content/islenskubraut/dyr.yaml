@@ -1,7 +1,7 @@
 id: dyr
 name: Dýr
 icon: 🐾
-description: Orðaforði um dýr — gæludýr, villt dýr og húsdýr
+description: "Orðaforði um dýr: gæludýr, villt dýr og húsdýr"
 color: "#2D6A4F"
 subCategories:
   - id: s1
@@ -211,7 +211,8 @@ guidingQuestions:
         - hátt
         - lágt
         - ekkert
-        - gelur
+        - geltir
+        - galar
         - mjálmar
         - öskrar
         - suðar
@@ -219,7 +220,8 @@ guidingQuestions:
         - hátt
         - lágt
         - ekkert
-        - gelur
+        - geltir
+        - galar
         - mjálmar
         - öskrar
         - suðar

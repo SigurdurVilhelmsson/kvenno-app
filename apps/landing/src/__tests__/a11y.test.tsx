@@ -52,7 +52,7 @@ vi.mock('@kvenno/shared/components', async (importOriginal) => ({
   ),
   SkipLink: () => (
     <a href="#main-content" className="skip-link">
-      Fara beint í efni
+      Fara beint í efnið
     </a>
   ),
   BottomNav: () => <nav data-testid="bottom-nav" />,

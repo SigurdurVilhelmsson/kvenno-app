@@ -366,7 +366,7 @@ export function ReportsPage() {
                 Fara yfir skýrsluna
               </button>
               <p className="text-sm text-warm-600">
-                Gervigreind (Claude) les skýrsluna. Vefurinn geymir hana ekki, og yfirferðin er
+                Gervigreind (Claude) les skýrsluna. Vefurinn geymir hana ekki og yfirferðin er
                 aðeins vistuð í þessum vafra.
               </p>
             </div>
