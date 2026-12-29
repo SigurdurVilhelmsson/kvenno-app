@@ -19,6 +19,7 @@ import {
   type Species,
 } from '@shared/components/ParticleBeaker';
 import {
+  counted,
   focusTarget,
   formatDecimal,
   isWide,
@@ -187,7 +188,7 @@ function NaermyndScenes({
     const name = g.strong ? 'HCl' : shownAcid.formula;
     const label = g.strong
       ? `${M(g.c)} HCl: ${UNITS} H⁺ og ${UNITS} Cl⁻, engin óklofin sameind.`
-      : `${M(g.c)} ${name}: ${counts.HA} óklofnar sameindir, ${counts.A} ${shownAcid.conjugateBase} og ${counts.H3O} H⁺.`;
+      : `${M(g.c)} ${name}: ${counted(counts.HA, 'óklofin sameind', 'óklofnar sameindir')}, ${counts.A} ${shownAcid.conjugateBase} og ${counts.H3O} H⁺.`;
     const pHText = formatDecimal(pH, 2);
     const share = g.strong ? 'Klofnar öll' : `${formatDecimal(pct, 1)} % klofnað`;
     return (

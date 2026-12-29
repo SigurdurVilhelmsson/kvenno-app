@@ -194,7 +194,7 @@ describe('Gaslögmál Nærmynd screen', () => {
     const before = circles();
     fireEvent.change(screen.getByRole('slider'), { target: { value: '1.05' } });
     expect(circles()).toBe(before + 1);
-    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toContain('21 agnir');
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toContain('21 ögn');
   });
 
   it('opens with the section bar and walks the scenes with Áfram', () => {

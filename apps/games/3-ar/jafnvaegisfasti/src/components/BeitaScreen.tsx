@@ -95,7 +95,7 @@ type Way = 'afram' | 'afturabak';
 type Rule = 'ja' | 'nei';
 type Step = 'way' | 'extent' | 'rule' | 'done';
 
-const WAY_QUESTION = 'Hvora áttina gengur hvarfið?';
+const WAY_QUESTION = 'Í hvora áttina gengur hvarfið?';
 const WAYS: { id: Way; label: string }[] = [
   { id: 'afram', label: 'Áfram (til hægri)' },
   { id: 'afturabak', label: 'Afturábak (til vinstri)' },
@@ -541,7 +541,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
             {step === 'way' && (
               <div>
                 <p className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-                  Hvora áttina gengur hvarfið? Reiknaðu Q úr{' '}
+                  Í hvora áttina gengur hvarfið? Reiknaðu Q úr{' '}
                   {unit === 'M' ? 'upphafsstyrkjunum' : 'upphafsþrýstingunum'} og berðu það saman
                   við {constantSymbol}.
                 </p>

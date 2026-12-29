@@ -71,7 +71,7 @@ export const CALCULATOR_HINT =
 
 /** How moles are split by a ratio, without a number of the item's. Part 3 gives it too. */
 export const SPLIT_HINT =
-  'Hlutfallið segir hve margir hlutar af basa koma á móti 1 hluta af sýru. Mól sýru = heildarmól ÷ (1 + hlutfall), og mól basa eru afgangurinn.';
+  'Hlutfallið segir hve margir hlutar af basa koma á móti 1 hluta af sýru. Mól sýru = heildarmól ÷ (1 + hlutfall) og mól basa eru afgangurinn.';
 
 function build(source: Level2PuzzleSource): Level2Puzzle {
   const problem = findProblem(source.problemId);

@@ -308,7 +308,7 @@ function NaermyndScenes({
 
   const curveTitle = (
     <div className="text-sm font-semibold text-warm-700 mb-1">
-      pH á móti viðbættri {reagent === 'HCl' ? 'saltsýru' : 'natríumhýdroxíði'}
+      pH á móti {reagent === 'HCl' ? 'viðbættri saltsýru' : 'viðbættu natríumhýdroxíði'}
     </div>
   );
   const curveNote = (
@@ -321,8 +321,8 @@ function NaermyndScenes({
   );
   const scaleNote = (
     <>
-      Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól, og hvert glas geymir{' '}
-      {V_SAMPLE} mL. Gulur bjarmi merkir ögn sem var að breytast. Vatnssameindir eru ekki sýndar, og
+      Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól og hvert glas geymir{' '}
+      {V_SAMPLE} mL. Gulur bjarmi merkir ögn sem var að breytast. Vatnssameindir eru ekki sýndar og
       ekki heldur þær H⁺ og OH⁻ sem voru í glösunum fyrir: þær eru langt undir einni ögn.
     </>
   );

@@ -111,7 +111,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
     ),
     rules: ['snua', 'margfalda', 'leggja'],
     context:
-      'Fyrri jöfnunni er snúið við og sú seinni margfölduð með 3. Þá stendur 3H₂ sitt hvorum megin og styttist út þegar jöfnurnar eru lagðar saman.',
+      'Fyrri jöfnunni er snúið við og sú seinni margfölduð með 3. Þá stendur 3H₂ beggja vegna og styttist út þegar jöfnurnar eru lagðar saman.',
   },
   {
     id: 'kobolt',
@@ -125,7 +125,7 @@ const ORDER: Omit<CoupledProblem, 'route' | 'result'>[] = [
     ),
     rules: ['snua', 'leggja'],
     context:
-      'Fyrri jöfnunni er snúið við. Þá standa CoO og Co sitt hvorum megin og styttast út. Eftir stendur vatnsgashvarfið afturábak. Við 800 °C er K fyrir það 1,6 en við 550 °C aðeins 0,14, því K breytist með hitastigi.',
+      'Fyrri jöfnunni er snúið við. Þá standa CoO og Co beggja vegna og styttast út. Eftir stendur vatnsgashvarfið afturábak. Við 800 °C er K fyrir það 1,6 en við 550 °C aðeins 0,14, því K breytist með hitastigi.',
   },
 ];
 

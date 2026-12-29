@@ -56,7 +56,7 @@ export const OPENING_WORDS = {
   outcome: 'tvofaldast',
   before: 'Fyrir',
   after: 'Eftir',
-  explanation: `Sama loft er nú í hálfu rúmmálinu og mælirinn sýnir tvöfaldan þrýsting, {${atm(after.P)} atm} í stað {${atm(before.P)} atm}. Hvað ef rúmmálið stækkar, eða ef meira gas er í ílátinu? Það mælir þú næst.`,
+  explanation: `Sama loft er nú í hálfu rúmmálinu og mælirinn sýnir tvöfaldan þrýsting, {${atm(after.P)} atm} í stað {${atm(before.P)} atm}. Hvað ef rúmmálið stækkar eða ef meira gas er í ílátinu? Það mælir þú næst.`,
 };
 
 export const ACTION = 'Lesa af þrýstimælinum';
@@ -139,7 +139,7 @@ export const COMBINE_WORDS = {
   outcome: 'fasti' as const,
   expression: 'Stæða',
   explanation:
-    'Þegar V tvöfaldast helmingast P og margfeldið P·V stendur í stað. Þegar n eða T tvöfaldast gerir P það líka, og þá breytist hlutfallið ekki ef n og T standa niðri.',
+    'Þegar V tvöfaldast helmingast P og margfeldið P·V stendur í stað. Þegar n eða T tvöfaldast gerir P það líka og þá breytist hlutfallið ekki ef n og T eru undir brotastrikinu.',
 };
 
 /** The quantities in the dative, after `breyta`. */
@@ -161,5 +161,5 @@ export const FREE_WORDS = {
     `Þú átt eftir að breyta ${listed(rest.map((q) => FREE_NOUNS[q]))}.`,
   found: `Alltaf {${twoFigures(constantOf(START))}}, sama hvert gasið er og hvernig strokkurinn er stilltur.`,
   named: `Talan heitir {gasfastinn, R}. Nákvæmara gildi er {${formatDecimal(R, 5)} L·atm/(mól·K)}. Reglurnar þrjár eru þá ein jafna: {PV = nRT}, kjörgaslögmálið.`,
-  real: 'Raunverulegt gas víkur aðeins frá henni, helst við háan þrýsting og lágt hitastig.',
+  real: 'Raungas víkur aðeins frá henni, helst við háan þrýsting og lágt hitastig.',
 };

@@ -235,7 +235,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       `og pH = −log x = ${fmt(referencePH(propansyra.ka, 0.25), 2)}. ` +
       `Klofnunarhlutfallið er {${fmt(percentDissociation(propansyra.ka, 0.25), 2)} %}, ` +
       'undir 5 %, svo nálgunina má nota.',
-    method: 'Finndu fyrst x = [H⁺] úr Ka og C, og síðan pH = −log x.',
+    method: 'Finndu fyrst x = [H⁺] úr Ka og C og síðan pH = −log x.',
     slips: [
       minusSlip(referencePH(propansyra.ka, 0.25), 'pH', '[H⁺]'),
       {
@@ -332,7 +332,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       {
         value: -pKa(maurasyra.ka),
         mode: 'absolute',
-        text: 'Mínusinn gleymdist: pKa = −log Ka, og fyrir veika sýru er það jákvæð tala.',
+        text: 'Mínusinn gleymdist: pKa = −log Ka og fyrir veika sýru er það jákvæð tala.',
       },
     ],
     approximationValid: true,
@@ -405,7 +405,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
       {
         value: basePOH,
         mode: 'absolute',
-        text: 'Þetta er pOH. x er styrkur OH⁻, svo −log x gefur pOH, og pH = 14,00 − pOH.',
+        text: 'Þetta er pOH. x er styrkur OH⁻, svo −log x gefur pOH og pH = 14,00 − pOH.',
       },
     ],
     approximationValid: base.approximationValid,
@@ -480,7 +480,7 @@ export const APPLY_PROBLEMS: ApplyProblem[] = (() => {
         {
           value: s.pHApprox,
           mode: 'absolute',
-          text: `Þetta er það sem nálgunin √(Ka · C) gefur. Hún byggir á því að x sé hverfandi miðað við C, en hér er x {${fmt(p.percentDissociated, 1)} %} af C. Leystu jöfnuna {x² + Ka·x − Ka·C = 0}.`,
+          text: `Þetta er það sem nálgunin √(Ka · C) gefur. Hún byggist á því að x sé hverfandi miðað við C, en hér er x {${fmt(p.percentDissociated, 1)} %} af C. Leystu jöfnuna {x² + Ka·x − Ka·C = 0}.`,
         },
         minusSlip(p.answer, 'pH', '[H⁺]'),
       ],

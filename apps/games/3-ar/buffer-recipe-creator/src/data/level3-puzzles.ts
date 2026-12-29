@@ -101,7 +101,7 @@ function build(source: Level3PuzzleSource): Level3Puzzle {
     ],
     mol: [SPLIT_HINT],
     rummal: [
-      'Deildu mólum hvors efnis með styrk þeirrar birgðalausnar sem efnið er tekið úr. Þá fæst rúmmálið í lítrum.',
+      'Deildu mólum hvors efnis með styrk þeirrar stofnlausnar sem efnið er tekið úr. Þá fæst rúmmálið í lítrum.',
       'Breyttu í millilítra: 1 L = 1000 mL.',
     ],
   };
@@ -113,20 +113,19 @@ const SOURCES: Level3PuzzleSource[] = [
   {
     id: 1,
     problemId: 11, // Phosphate pH 7.40 - Blood buffer
-    taskIs:
-      'Búðu til 100 mL af fosfatstuðpúða með sama pH og blóð, 7,40, úr tveimur birgðalausnum.',
+    taskIs: 'Búðu til 100 mL af fosfatstuðpúða með sama pH og blóð, 7,40, úr tveimur stofnlausnum.',
     stockAcidConc: 0.5, // 0.5 M NaH2PO4
     stockBaseConc: 0.5, // 0.5 M Na2HPO4
     targetVolume: 100, // 100 mL final
     targetConcentration: 0.1, // 0.1 M total
     volumeTolerance: 0.05,
     explanationIs: (n) =>
-      `Báðar birgðalausnirnar eru jafnsterkar. Þess vegna eru rúmmálin í sama hlutfalli og mólin: [Basi]/[Sýra] = ${n.ratio}.`,
+      `Báðar stofnlausnirnar eru jafnsterkar. Þess vegna eru rúmmálin í sama hlutfalli og mólin: [Basi]/[Sýra] = ${n.ratio}.`,
   },
   {
     id: 2,
     problemId: 14, // Acetate pH 5.00
-    taskIs: 'Búðu til 250 mL af asetatstuðpúða við pH 5,00 úr tveimur birgðalausnum.',
+    taskIs: 'Búðu til 250 mL af asetatstuðpúða við pH 5,00 úr tveimur stofnlausnum.',
     stockAcidConc: 1.0, // 1.0 M acetic acid
     stockBaseConc: 1.0, // 1.0 M sodium acetate
     targetVolume: 250, // 250 mL final
@@ -138,7 +137,7 @@ const SOURCES: Level3PuzzleSource[] = [
   {
     id: 4,
     problemId: 21, // Phosphate pH 7.00
-    taskIs: 'Búðu til 500 mL af fosfatstuðpúða við hlutlaust pH, 7,00, úr tveimur birgðalausnum.',
+    taskIs: 'Búðu til 500 mL af fosfatstuðpúða við hlutlaust pH, 7,00, úr tveimur stofnlausnum.',
     stockAcidConc: 1.0,
     stockBaseConc: 1.0,
     targetVolume: 500,
@@ -150,7 +149,7 @@ const SOURCES: Level3PuzzleSource[] = [
   {
     id: 5,
     problemId: 17, // Ammonia pH 9.50
-    taskIs: 'Búðu til 200 mL af ammóníumstuðpúða við pH 9,50 úr tveimur birgðalausnum.',
+    taskIs: 'Búðu til 200 mL af ammóníumstuðpúða við pH 9,50 úr tveimur stofnlausnum.',
     stockAcidConc: 2.0, // 2.0 M NH4Cl
     stockBaseConc: 2.0, // 2.0 M NH3
     targetVolume: 200,
@@ -162,14 +161,14 @@ const SOURCES: Level3PuzzleSource[] = [
   {
     id: 6,
     problemId: 15, // Phosphate pH 6.80
-    taskIs: 'Búðu til 1000 mL (1 L) af fosfatstuðpúða við pH 6,80 úr tveimur birgðalausnum.',
+    taskIs: 'Búðu til 1000 mL (1 L) af fosfatstuðpúða við pH 6,80 úr tveimur stofnlausnum.',
     stockAcidConc: 0.5,
     stockBaseConc: 0.5,
     targetVolume: 1000,
     targetConcentration: 0.1,
     volumeTolerance: 0.05,
     explanationIs: (n) =>
-      `pH ${n.pH} er ${n.absDiff} lægra en pKa, og hlutfallið er aðeins ${n.ratio}. Mól sýru eru þá um 2,5 sinnum fleiri en mól basa.`,
+      `pH ${n.pH} er ${n.absDiff} lægra en pKa og hlutfallið er aðeins ${n.ratio}. Mól sýru eru þá um 2,5 sinnum fleiri en mól basa.`,
   },
 ];
 

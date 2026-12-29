@@ -84,8 +84,8 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     unit: 'M',
     tolerance: 0.02,
     hintIs:
-      'Hvarfið gengur 1:1, svo n(HCl) = n(NaOH) við jafngildispunkt. Mólfjöldi = styrkur × rúmmál.',
-    explanationIs: 'Við jafngildispunkt er n(HCl) = n(NaOH), svo C₁V₁ = C₂V₂.',
+      'Hvarfið gengur 1:1, svo n(HCl) = n(NaOH) í jafngildispunktinum. Mólfjöldi = styrkur × rúmmál.',
+    explanationIs: 'Í jafngildispunktinum er n(HCl) = n(NaOH), svo C₁V₁ = C₂V₂.',
     solutionStepsIs: [
       'n(NaOH) = C · V = 0,100 mól/L × 0,0325 L = 0,00325 mól',
       'n(HCl) = n(NaOH) = 0,00325 mól (hvarfið gengur 1:1)',
@@ -109,9 +109,9 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     unit: 'M',
     tolerance: 0.02,
     hintIs:
-      'Aðferðin er sú sama og fyrir sterka sýru: við jafngildispunkt skiptir aðeins mólfjöldinn máli.',
+      'Aðferðin er sú sama og fyrir sterka sýru: í jafngildispunktinum skiptir aðeins mólfjöldinn máli.',
     explanationIs:
-      'Mólfjöldi sýru og basa er jafn við jafngildispunkt, hvort sem sýran er sterk eða veik.',
+      'Mólfjöldi sýru og basa er jafn í jafngildispunktinum, hvort sem sýran er sterk eða veik.',
     solutionStepsIs: [
       'n(NaOH) = 0,150 mól/L × 0,0280 L = 0,00420 mól',
       'n(CH₃COOH) = n(NaOH) = 0,00420 mól (hvarfið gengur 1:1)',
@@ -165,8 +165,8 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     tolerance: 0.02,
     equivalencePointIndex: 2,
     hintIs:
-      'Tvívirk sýra gefur 2 mól H⁺ fyrir hvert mól sýru. Við annan jafngildispunkt hafa bæði H⁺ hvarfast.',
-    explanationIs: 'H₂SO₃ er tvívirk sýra, svo n(NaOH) = 2 × n(H₂SO₃) við annan jafngildispunkt.',
+      'Tvívirk sýra gefur 2 mól H⁺ fyrir hvert mól sýru. Í öðrum jafngildispunktinum hafa bæði H⁺ hvarfast.',
+    explanationIs: 'H₂SO₃ er tvívirk sýra, svo n(NaOH) = 2 × n(H₂SO₃) í öðrum jafngildispunktinum.',
     solutionStepsIs: [
       'n(H₂SO₃) = 0,100 M × 20,0 mL = 2,00 mmól',
       'Við 2. jafngildispunkt: n(NaOH) = 2 × n(H₂SO₃) = 4,00 mmól',
@@ -191,9 +191,9 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     unit: 'mL',
     tolerance: 0.02,
     equivalencePointIndex: 1,
-    hintIs: 'Við fyrsta jafngildispunkt hefur aðeins eitt H⁺ hvarfast. Hlutfallið er 1:1.',
+    hintIs: 'Í fyrsta jafngildispunktinum hefur aðeins eitt H⁺ hvarfast. Hlutfallið er 1:1.',
     explanationIs:
-      'Við fyrsta jafngildispunkt er n(NaOH) = n(H₃PO₄), því eitt H⁺ af þremur hefur hvarfast.',
+      'Í fyrsta jafngildispunktinum er n(NaOH) = n(H₃PO₄), því eitt H⁺ af þremur hefur hvarfast.',
     solutionStepsIs: [
       'n(H₃PO₄) = 0,0800 M × 25,0 mL = 2,00 mmól',
       'Við 1. jafngildispunkt: n(NaOH) = n(H₃PO₄) = 2,00 mmól',
@@ -207,7 +207,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     type: 'henderson-hasselbalch',
     titleIs: 'Henderson-Hasselbalch: Finndu hlutfall',
     descriptionIs:
-      'Þú þarft stuðpúða með pH = 9,50 úr ammóníaki (NH₃) og ammóníumklóríði (NH₄Cl). pKₐ(NH₄⁺) = 9,26. Hvert þarf hlutfall [NH₃]/[NH₄⁺] að vera?',
+      'Þú þarft stuðpúða með pH = 9,50 úr ammóníaki (NH₃) og ammóníumklóríði (NH₄Cl). pKₐ(NH₄⁺) = 9,26. Hvert þarf hlutfallið [NH₃]/[NH₄⁺] að vera?',
     givenData: {
       pH: 9.5,
       pKa: 9.26,
@@ -326,9 +326,9 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
   {
     id: 10,
     type: 'titration-curve',
-    titleIs: 'Staður 3 af 4 á ferli maurasýru: pH við jafngildispunkt',
+    titleIs: 'Staður 3 af 4 á ferli maurasýru: pH í jafngildispunktinum',
     descriptionIs:
-      'Títrun á 20,0 mL af 0,100 M maurasýru (HCOOH, Kₐ = 1,8 × 10⁻⁴) með 0,100 M KOH. Hvert er pH við jafngildispunktinn?',
+      'Títrun á 20,0 mL af 0,100 M maurasýru (HCOOH, Kₐ = 1,8 × 10⁻⁴) með 0,100 M KOH. Hvert er pH í jafngildispunktinum?',
     givenData: {
       analyteVolume: 20.0,
       analyteMolarity: 0.1,
@@ -345,7 +345,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
     hintIs:
       'Finndu fyrst jafngildisrúmmálið. Þar er öll sýran orðin að formíatjónum, HCOO⁻, sem eru veikur basi: Kb = Kw ÷ Kₐ.',
     explanationIs:
-      'Við jafngildispunkt er öll maurasýran orðin að HCOO⁻, sem tekur við róteind frá vatni og myndar OH⁻. Því er pH yfir 7.',
+      'Í jafngildispunktinum er öll maurasýran orðin að HCOO⁻, sem tekur við róteind frá vatni og myndar OH⁻. Því er pH yfir 7.',
     solutionStepsIs: [
       'n(HCOOH) = 0,100 M × 20,0 mL = 2,00 mmól, svo jafngildisrúmmálið er 2,00 mmól ÷ 0,100 M = 20,0 mL',
       '[HCOO⁻] = 2,00 mmól ÷ 40,0 mL = 0,0500 M',
@@ -380,7 +380,7 @@ export const LEVEL3_CHALLENGES: Level3Challenge[] = [
       'Eftir jafngildispunkt ræðst pH af OH⁻ sem er umfram. Formíatjónin myndar aðeins um 10⁻⁶ M OH⁻, sem ekki munar um við hliðina á 10⁻² M.',
     solutionStepsIs: [
       'n(OH⁻) = 0,100 M × 25,0 mL = 2,50 mmól og n(HCOOH) = 0,100 M × 20,0 mL = 2,00 mmól',
-      'Umfram: 2,50 − 2,00 = 0,50 mmól OH⁻, og rúmmálið er 20,0 + 25,0 = 45,0 mL',
+      'Umfram: 2,50 − 2,00 = 0,50 mmól OH⁻ og rúmmálið er 20,0 + 25,0 = 45,0 mL',
       '[OH⁻] = 0,50 mmól ÷ 45,0 mL = 1,11 × 10⁻² M',
       'pOH = −log(1,11 × 10⁻²) = 1,95, svo pH = 14,00 − 1,95 = 12,05',
     ],

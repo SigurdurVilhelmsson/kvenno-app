@@ -49,7 +49,7 @@ function footnote(stress: Stress): string {
     case 'increase-pressure':
       return `Rúmmálið er helmingað, svo styrkur hverrar gastegundar verður ${VOLUME_FACTOR} sinnum meiri.`;
     case 'decrease-pressure':
-      return `Rúmmálið er tvöfaldað, svo styrkur hverrar gastegundar verður ${VOLUME_FACTOR} sinnum minni.`;
+      return `Rúmmálið er tvöfaldað, svo styrkur hverrar gastegundar helmingast.`;
     default:
       return 'Hitabreytingin breytir ekki blöndunni sjálfri, aðeins K.';
   }

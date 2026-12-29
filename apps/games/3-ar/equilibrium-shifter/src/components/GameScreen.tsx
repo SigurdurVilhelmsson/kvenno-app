@@ -10,6 +10,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import {
+  countForm,
   focusTarget,
   isPhone,
   revealSpan,
@@ -491,7 +492,7 @@ export function GameScreen({
             <div
               role="timer"
               aria-live={timeRemaining <= 5 ? 'assertive' : 'off'}
-              aria-label={`${timeRemaining} sekúndur eftir`}
+              aria-label={`${timeRemaining} ${countForm(timeRemaining, 'sekúnda', 'sekúndur')} eftir`}
               className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg font-bold whitespace-nowrap ${timeRemaining <= 5 ? 'bg-amber-100 text-amber-900' : 'bg-blue-100 text-blue-800'}`}
             >
               ⏱️ {timeRemaining} s

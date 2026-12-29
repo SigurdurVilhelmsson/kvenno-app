@@ -102,7 +102,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
       />
       <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 md:p-8 phone:p-3">
         <h2 className="mb-4 text-xl font-bold text-warm-800 sm:text-2xl phone:mb-2 phone:text-base">
-          Frá Ksp að mólarleysni
+          Frá Ksp til mólarleysni
         </h2>
 
         <p className="mb-6 text-warm-700 phone:mb-3">
@@ -143,12 +143,12 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
           <InfoBox level={3} heading="Hvers vegna ekki kvaðratrótin?" className="mt-6 phone:mt-3">
             <p>
               Í salti með hlutfallinu 1:1 er{' '}
-              <span className="whitespace-nowrap">Ksp = s · s = s²</span>, og þá er s = √Ksp. Hér er
+              <span className="whitespace-nowrap">Ksp = s · s = s²</span> og þá er s = √Ksp. Hér er
               Ksp = 4s³. Kvaðratrótin gæfi <Sci value={naive} unit="M" />, sem er um {wrongBy}{' '}
               sinnum of lítið.
             </p>
             <p className="mt-2">
-              Almenna reglan: ef hver eining af saltinu gefur x plúsjónir og y mínusjónir, er{' '}
+              Almenna reglan: ef hver eining af saltinu gefur x katjónir og y anjónir, er{' '}
               <span className="whitespace-nowrap font-mono">
                 Ksp = x<sup>x</sup> · y<sup>y</sup> · s<sup>x + y</sup>
               </span>

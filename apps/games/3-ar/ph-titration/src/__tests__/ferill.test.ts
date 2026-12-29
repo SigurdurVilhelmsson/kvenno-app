@@ -125,8 +125,8 @@ describe('the sketch', () => {
   });
 
   it('counts the points placed', () => {
-    expect(placedLine(0, 6)).toBe('0 af 6 punktum komnir');
-    expect(placedLine(6, 6)).toBe('6 af 6 punktum komnir');
+    expect(placedLine(0, 6)).toBe('Punktar komnir: 0 af 6');
+    expect(placedLine(6, 6)).toBe('Punktar komnir: 6 af 6');
   });
 
   it("quotes the curve's own numbers in what follows each sketch", () => {

@@ -106,8 +106,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
               Um hvað snýst títrun?
             </h2>
             <p className="text-warm-700">
-              Í keiluflösku er sýni af sýru eða basa, og styrkur þess er óþekktur. Úr búrettu er
-              bætt við lausn sem hvarfast við sýnið og hefur þekktan styrk. Hún heitir{' '}
+              Í keiluflösku er sýni af sýru eða basa og styrkur þess er óþekktur. Úr búrettu er bætt
+              við lausn sem hvarfast við sýnið og hefur þekktan styrk. Hún heitir{' '}
               <strong>títrantur</strong>. Á meðan er fylgst með pH í flöskunni. Grafið af pH á móti
               rúmmáli títrantsins heitir <strong>títrunarferill</strong>.
             </p>
@@ -129,12 +129,12 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   títra. Vel valinn litvísir setur hann mjög nálægt jafngildispunktinum.
                 </li>
                 <li>
-                  <strong>Hálfjafngildispunktur</strong> er þar sem komið er helmingur af því
+                  <strong>Hálfjafngildispunktur</strong> er þar sem kominn er helmingur af því
                   rúmmáli sem þarf til að ná jafngildispunkti. Þá hefur helmingur sýnisins hvarfast.
                 </li>
               </ul>
             </InfoBox>
-            <InfoBox heading="Hvert er pH við jafngildispunkt?">
+            <InfoBox heading="Hvert er pH í jafngildispunktinum?">
               <ul className="list-inside list-disc space-y-1">
                 <li>
                   <strong>Sterk sýra og sterkur basi:</strong> pH er 7, lausnin er hlutlaus.
@@ -341,41 +341,66 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
             </>
           }
           control={
-            <OptionList
-              groupRef={optionsRef}
-              label={challenge.questionIs}
-              options={options.map((option) => ({
-                id: option.id,
-                label: option.curve ? (
-                  // A curve to read, unlabelled. Its description is for a
-                  // screen reader until the answer is out, then for everyone.
-                  <span className="flex flex-col items-center gap-1">
-                    <span className="self-start font-bold text-warm-700">{option.id}.</span>
-                    <MiniCurve curveType={option.curve} />
-                    <span className={final ? 'text-xs font-normal text-warm-800' : 'sr-only'}>
-                      {option.labelIs}
+            <>
+              <OptionList
+                groupRef={optionsRef}
+                label={challenge.questionIs}
+                options={options.map((option) => ({
+                  id: option.id,
+                  label: option.curve ? (
+                    // A curve to read, unlabelled. Its description is for a
+                    // screen reader until the answer is out, then for everyone.
+                    // Three cards abreast on a phone are narrower than the
+                    // description's longest word, so a phone prints the three
+                    // under the row instead (below).
+                    <span className="flex flex-col items-center gap-1">
+                      <span className="self-start font-bold text-warm-700">{option.id}.</span>
+                      <MiniCurve curveType={option.curve} />
+                      <span
+                        className={
+                          final ? 'text-xs font-normal text-warm-800 phone:sr-only' : 'sr-only'
+                        }
+                      >
+                        {option.labelIs}
+                      </span>
                     </span>
-                  </span>
-                ) : (
-                  <span className="flex items-start gap-3 phone:gap-2">
-                    <span className="font-bold text-warm-700">{option.id}.</span>
-                    <span>{option.labelIs}</span>
-                  </span>
-                ),
-              }))}
-              selected={picked}
-              onSelect={setPicked}
-              disabled={run.answered}
-              className={
-                curves
-                  ? 'grid-cols-3 sm:gap-3'
-                  : // Once the verdict shows, a phone keeps only the answer that was picked.
-                    run.answered
-                    ? 'phone:[&>[aria-checked=false]]:hidden'
-                    : ''
-              }
-              optionClassName="phone:px-2"
-            />
+                  ) : (
+                    <span className="flex items-start gap-3 phone:gap-2">
+                      <span className="font-bold text-warm-700">{option.id}.</span>
+                      <span>{option.labelIs}</span>
+                    </span>
+                  ),
+                }))}
+                selected={picked}
+                onSelect={setPicked}
+                disabled={run.answered}
+                className={
+                  curves
+                    ? 'grid-cols-3 sm:gap-3'
+                    : // Once the verdict shows, a phone keeps only the answer that was picked.
+                      run.answered
+                      ? 'phone:[&>[aria-checked=false]]:hidden'
+                      : ''
+                }
+                optionClassName="phone:px-2"
+              />
+              {curves && final && (
+                // The same three descriptions each card reads out, so this
+                // copy is for the eye alone.
+                <ul
+                  aria-hidden="true"
+                  data-curve-captions
+                  className="mt-2 hidden space-y-1 text-xs text-warm-800 phone:block"
+                >
+                  {options.map((option) => (
+                    <li key={option.id} className="flex items-start gap-2">
+                      <span className="font-bold text-warm-700">{option.id}.</span>
+                      <span className="min-w-0">{option.labelIs}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           }
           verdict={
             run.answered ? (

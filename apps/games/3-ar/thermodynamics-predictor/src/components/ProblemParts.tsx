@@ -189,7 +189,7 @@ export function TemperatureControl({
           aria-describedby="thermo-temp-note"
           className="min-w-0 flex-1 disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Hitastig í kelvinum"
-          aria-valuetext={`${temperature} kelvin (${printDecimal(temperature - 273)} gráður á Celsíus)`}
+          aria-valuetext={`${temperature} kelvin (${printDecimal(temperature - 273)} °C)`}
         />
         <span className="whitespace-nowrap">{T_RANGE.max} K</span>
       </div>

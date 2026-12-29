@@ -68,11 +68,11 @@ const PHASES: {
 ];
 
 const LEARN = [
-  'Að skrifa jafnvægisstæðu þar sem stuðlarnir verða veldisvísar, og hvers vegna föst efni og hreinir vökvar eru ekki með',
+  'Að skrifa jafnvægisstæðu þar sem stuðlarnir verða veldisvísar og hvers vegna föst efni og hreinir vökvar eru ekki með',
   'Að breyta Kc í Kp með (R·T) í veldinu Δn, þar sem Δn telur aðeins gas',
   'Að bera Q saman við K og sjá í hvora áttina hvarfið gengur',
   'Að reikna K fyrir jöfnu sem er búin til úr öðrum jöfnum',
-  'Að reikna styrki í jafnvægi með ICE-töflu, og hvenær {5 % reglan} leyfir styttri leiðina',
+  'Að reikna styrki í jafnvægi með ICE-töflu og hvenær {5 % reglan} leyfir styttri leiðina',
 ];
 
 /** A small raised letter or number, kept readable on a phone. */
@@ -258,7 +258,7 @@ function App() {
               <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:order-1">
                 <h2 className="mb-2 font-semibold text-amber-800">Af hverju jafnvægisfastinn?</h2>
                 <p className="text-sm text-amber-700">
-                  Í Haber-Bosch-ferlinu er ammóníak búið til úr nitri í andrúmsloftinu, og úr því er
+                  Í Haber-Bosch-ferlinu er ammóníak búið til úr nitri í andrúmsloftinu og úr því er
                   gerður áburður sem matur milljarða manna byggist á. Úr jafnvægisfastanum er
                   reiknað hve mikið ammóníak getur myndast og hve háan þrýsting þarf til. Sams konar
                   tala segir hve mikið súrefni blóðrauðinn í þér bindur og hve mikið af kalksteini

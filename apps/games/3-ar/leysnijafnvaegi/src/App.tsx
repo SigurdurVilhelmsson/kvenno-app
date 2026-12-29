@@ -48,7 +48,7 @@ const PHASES: {
     id: 'kanna',
     name: 'Hve mikið leysist?',
     description:
-      'Sölt sem kallast torleyst leysast samt svolítið. Sjáðu hvernig það minnkar þegar önnur jónin er í lausninni fyrir.',
+      'Sölt sem kallast torleyst leysast samt svolítið. Sjáðu hvernig leysnin minnkar þegar önnur jónin er í lausninni fyrir.',
     tone: 'kanna',
   },
   {
@@ -238,7 +238,7 @@ function App() {
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Að reikna mólarleysni úr Ksp, og hvers vegna kvaðratrótin dugar aðeins þegar
+                      Að reikna mólarleysni úr Ksp og hvers vegna kvaðratrótin dugar aðeins þegar
                       hlutfall jónanna er 1:1
                     </span>
                   </li>
@@ -252,7 +252,7 @@ function App() {
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Að reikna Q eftir blöndun og bera það saman við Ksp. Þynningin kemur fyrst, og
+                      Að reikna Q eftir blöndun og bera það saman við Ksp. Þynningin kemur fyrst og
                       hún gleymist oft
                     </span>
                   </li>
@@ -270,7 +270,7 @@ function App() {
                 <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
                 <p className="mb-2 text-sm text-warm-600">
                   s er mólarleysnin. Q er margfeldi jónastyrkjanna eins og Ksp, en reiknað úr
-                  blöndunni áður en nokkuð fellur út. c er styrkur og V rúmmál.
+                  blöndunni áður en nokkuð fellur út. C er styrkur og V rúmmál.
                 </p>
                 {/* Each formula wraps as a whole, onto the line below its label,
                     rather than breaking between its terms on a phone. */}

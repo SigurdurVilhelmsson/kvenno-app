@@ -67,7 +67,7 @@ interface Progress {
 /** The formulas the levels use, each with what its symbols stand for. */
 const KEY_FORMULAS: { name: string; formula: string; note?: string }[] = [
   {
-    name: 'Við jafngildispunkt, ef hvarfið gengur 1:1',
+    name: 'Í jafngildispunktinum, ef hvarfið gengur 1:1',
     formula: 'C₁V₁ = C₂V₂',
     note: 'C er styrkur og V rúmmál, 1 er sýran og 2 er basinn.',
   },
@@ -229,9 +229,9 @@ function App() {
                 <h2 className="font-bold text-purple-800 mb-3">Hvað er títrun?</h2>
                 <p className="text-purple-900 text-sm">
                   <strong>Títrun</strong> er aðferð til að finna óþekktan styrk lausnar. Bætt er við
-                  hana annarri lausn með þekktan styrk, <strong>títranti</strong>, og hún hvarfast
-                  við efnið. Við mælum pH allan tímann og finnum <strong>jafngildispunktinn</strong>
-                  , þar sem títranturinn hefur einmitt náð að hvarfast við allt efnið.
+                  hana annarri lausn með þekktan styrk, <strong>títranti</strong>, sem hvarfast við
+                  efnið. Við mælum pH allan tímann og finnum <strong>jafngildispunktinn</strong>,
+                  þar sem títranturinn hefur einmitt náð að hvarfast við allt efnið.
                 </p>
               </div>
 
@@ -261,7 +261,7 @@ function App() {
                   icon="📈"
                   title="1. Títrunarferlar og litvísar"
                   subtitle="Stutt skýring og sjö spurningar"
-                  description="Skoðaðu hvernig ferillinn fer eftir því hvort sýran og basinn eru sterk eða veik, og hvaða litvísir hentar hverri títrun."
+                  description="Skoðaðu hvernig ferillinn fer eftir því hvort sýran og basinn eru sterk eða veik og hvaða litvísir hentar hverri títrun."
                   result={progress.level1Completed ? resultLabel(1) : null}
                   data-level-card="level1"
                   onClick={() => setActiveLevel('level1')}
@@ -270,7 +270,7 @@ function App() {
                   tone={2}
                   icon="💧"
                   title="2. Títrun með litvísi"
-                  subtitle="Gagnvirk títrun í rannsóknarstofu"
+                  subtitle="Gagnvirk títrun á rannsóknarstofu"
                   description="Veldu litvísi, títraðu þar til hann skiptir um lit og reiknaðu styrk sýnisins út frá því."
                   result={progress.level2Completed ? resultLabel(2) : null}
                   data-level-card="level2"

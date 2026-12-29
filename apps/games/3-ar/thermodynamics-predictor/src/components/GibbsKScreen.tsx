@@ -103,11 +103,11 @@ const COMPOSITION_TEXT: Record<Composition, string> = {
 
 const SLIP_TEXT: Record<GibbsSlip, string> = {
   formerki:
-    'Formerkið snerist við: þú fékkst 1/K í stað K, eða −ΔG° í stað ΔG°. Í ΔG° = −RT ln K er mínus, og neikvætt ΔG° gefur K > 1.',
+    'Formerkið snerist við: þú fékkst 1/K í stað K eða −ΔG° í stað ΔG°. Í ΔG° = −RT ln K er mínus og neikvætt ΔG° gefur K > 1.',
   kilojoule:
     'ΔG° var ekki breytt í J/mól. R er 8,314 J/(mól·K), svo ΔG° í kJ/mól þarf að margfalda með 1000 fyrst.',
   log10:
-    'Þú notaðir log (tugalograna) í stað ln. Í jöfnunni er náttúrulegi logrinn: notaðu ln og eˣ.',
+    'Þú notaðir log (tugalogrann) í stað ln. Í jöfnunni er náttúrulegi logrinn: notaðu ln og eˣ.',
 };
 
 /**
@@ -228,7 +228,7 @@ export function GibbsKScreen({ onComplete, onBack }: Props) {
           }}
         >
           <p className="text-warm-700">
-            Formerki ΔG° segir í hvora áttina hvarf gengur, og stærð þess segir hversu langt.
+            Formerki ΔG° segir í hvora áttina hvarf gengur og stærð þess segir hversu langt.
           </p>
         </ResultScreen>
       </div>
@@ -309,7 +309,7 @@ function Teach({
             </h2>
             <p className="text-sm text-warm-800">
               Formerki ΔG° segir hvort hvarf er sjálfgengt við staðalaðstæður. Jafnvægisfastinn K
-              segir hversu langt það gengur. Við jafnvægi er ΔG = 0 og hvarfstuðullinn Q = K, og þá
+              segir hversu langt það gengur. Við jafnvægi er ΔG = 0 og hvarfstuðullinn Q = K og þá
               tengir þessi jafna þetta tvennt:
             </p>
             <p className="text-center font-mono text-lg text-warm-800">
@@ -424,7 +424,7 @@ function Teach({
                 </div>
               </div>
               <p className="text-sm text-warm-700">
-                K breytist ekki línulega með ΔG°: við {EXPLORE_T} K tífaldast K fyrir hverja{' '}
+                K breytist ekki línulega með ΔG°: við {EXPLORE_T} K tífaldast K fyrir hver{' '}
                 <strong className="whitespace-nowrap">{printDecimal(decade, 1)} kJ/mól</strong> sem
                 ΔG° lækkar (RT ln 10). Hvarf með ΔG° = −60 kJ/mól hefur K yfir 10¹⁰.
               </p>

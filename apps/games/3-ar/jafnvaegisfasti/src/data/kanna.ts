@@ -60,5 +60,5 @@ export const LAST_WORDS = {
   question: 'Hvaða stæða gefur sömu töluna í öllum þremur?',
   outcome: 'veldi' as const,
   expression: 'Stæða',
-  explanation: `Stuðullinn 2 við HI verður veldisvísir, og styrkir hvarfefnanna tveggja margfaldast saman. Talan er K þessa hvarfs, {${twoFigures(K_IODIDE)}} við {${celsiusOf(IODIDE)}}. Hvert hvarf á sér sitt K.`,
+  explanation: `Stuðullinn 2 við HI verður veldisvísir og styrkir hvarfefnanna tveggja margfaldast saman. Talan er K þessa hvarfs, {${twoFigures(K_IODIDE)}} við {${celsiusOf(IODIDE)}}. Hvert hvarf á sér sitt K.`,
 };

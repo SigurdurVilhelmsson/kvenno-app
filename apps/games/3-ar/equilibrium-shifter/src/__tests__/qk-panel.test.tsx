@@ -110,12 +110,12 @@ describe('Q under a pressure change', () => {
     draw(byId(11), squeeze);
     // 2NH₃ over N₂ and 3H₂: two moles of gas over four.
     expect(text()).toContain(
-      'Teljarinn verður 4 sinnum stærri en nefnarinn 16 sinnum stærri, svo Q minnkar.'
+      'Teljarinn verður 4 sinnum stærri og nefnarinn 16 sinnum stærri, svo Q minnkar.'
     );
     cleanup();
     draw(byId(1), squeeze);
     expect(text()).toContain(
-      'Teljarinn verður 4 sinnum stærri en nefnarinn tvöfalt stærri, svo Q stækkar.'
+      'Teljarinn verður 4 sinnum stærri og nefnarinn tvöfalt stærri, svo Q stækkar.'
     );
     cleanup();
     draw(byId(2), squeeze);

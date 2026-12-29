@@ -305,7 +305,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
                 {suppression >= 1.1 && (
                   <>
                     {' '}
-                    Þetta heita <strong>samjónahrif</strong>, og skýringin kemur í{' '}
+                    Þetta heita <strong>samjónahrif</strong> og skýringin kemur í{' '}
                     <span className="whitespace-nowrap">1. hluta</span>.
                   </>
                 )}

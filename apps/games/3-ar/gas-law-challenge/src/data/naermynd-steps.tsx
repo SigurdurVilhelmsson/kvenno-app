@@ -63,8 +63,8 @@ export const STEPS: Step[] = [
           verða fleiri á sekúndu.
         </p>
         <p>
-          Helmingaðu rúmmálið og árekstrunum fjölgar tvöfalt, og þrýstingurinn tvöfaldast. P og V
-          eru í öfugu hlutfalli.
+          Þegar rúmmálið helmingast verða árekstrarnir tvöfalt fleiri og þrýstingurinn tvöfaldast. P
+          og V eru í öfugu hlutfalli.
         </p>
       </>
     ),
@@ -92,14 +92,14 @@ export const STEPS: Step[] = [
   },
   {
     kind: 'gayLussac',
-    title: 'Lögmál Gay-Lussac',
+    title: 'Lögmál Gay-Lussacs',
     action: 'Hitaðu eða kældu gasið',
     equations: ['P₁/T₁ = P₂/T₂', 'V og n eru föst'],
     body: (
       <>
         <p>
           Nú er stimpillinn læstur, svo rúmmálið breytist ekki. Hraðari agnir rekast bæði oftar og
-          fastar á hann, og þrýstingurinn hækkar.
+          fastar á hann og þrýstingurinn hækkar. Í kennslubókinni heitir þetta lögmál Amontons.
         </p>
         <p>
           Súlurnar sýna hvort tveggja. Hraði agnanna er í beinu hlutfalli við √T. Ef T tvöfaldast,
@@ -123,8 +123,8 @@ export const STEPS: Step[] = [
           fast.
         </p>
         <p>
-          Rúmmálið fylgir mólfjöldanum, hvaða gas sem er: við sama þrýsting og hitastig hefur eitt
-          mól af hvaða gasi sem er sama rúmmál.
+          Rúmmálið fylgir mólfjöldanum, sama hvert gasið er: við sama þrýsting og hitastig hefur
+          eitt mól af hvaða gasi sem er sama rúmmál.
         </p>
       </>
     ),

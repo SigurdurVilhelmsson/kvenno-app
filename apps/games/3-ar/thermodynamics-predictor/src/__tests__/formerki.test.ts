@@ -196,9 +196,9 @@ describe('what is said of a wrong reading', () => {
 
 describe('what is printed with the answer', () => {
   it('names the reading and the sign', () => {
-    expect(answerText(byId('ammoniak'))).toBe('Rétt svar: Mólum af gasi fækkar, og ΔS < 0.');
+    expect(answerText(byId('ammoniak'))).toBe('Rétt svar: Mólum af gasi fækkar og ΔS < 0.');
     expect(answerText(byId('nituroxid'))).toBe(
-      'Rétt svar: Jafnmörg mól af gasi, og þá er erfitt að spá fyrir um formerkið.'
+      'Rétt svar: Jafnmörg mól af gasi og þá er erfitt að spá fyrir um formerkið.'
     );
   });
 

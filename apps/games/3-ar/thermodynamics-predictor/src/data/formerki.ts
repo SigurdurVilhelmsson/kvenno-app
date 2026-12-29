@@ -193,7 +193,7 @@ export const slipText = (slip: ChangeSlip): string => SLIP_TEXT[slip];
 /** The answer, after a second wrong try. */
 export function answerText(item: SignItem): string {
   const change = changeOf(item);
-  return `Rétt svar: ${changeLabel(change)}, og ${SIGN_TEXT[signOf(change)]}.`;
+  return `Rétt svar: ${changeLabel(change)} og ${SIGN_TEXT[signOf(change)]}.`;
 }
 
 /** The count, in words: what an item's answer rests on. */
@@ -244,7 +244,7 @@ export function sumText(item: SignItem): string {
 export const TEACH = {
   gasHeading: 'Gasið vegur þyngst',
   gas: [
-    'Gas dreifist um allt rýmið sem það hefur, svo agnir þess geta raðast á margfalt fleiri vegu en agnir vökva eða fasts efnis: örástöndin eru fleiri. Eitt mól af gasi hefur því mikla óreiðu, og munurinn á einu gasi og öðru er lítill í samanburði.',
+    'Gas dreifist um allt rýmið sem það hefur, svo agnir þess geta raðast á margfalt fleiri vegu en agnir vökva eða fasts efnis: örástöndin eru fleiri. Eitt mól af gasi hefur því mikla óreiðu og munurinn á einu gasi og öðru er lítill í samanburði.',
   ],
   chart: 'Staðalóreiða S° við {25 °C}, í {J/(mól·K)}',
   ruleHeading: 'Þrjár spurningar, í þessari röð',

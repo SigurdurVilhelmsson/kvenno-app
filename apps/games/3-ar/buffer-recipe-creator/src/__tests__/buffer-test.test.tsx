@@ -62,7 +62,7 @@ describe('the buffer beside pure water', () => {
   it('takes water to pH 2 with 0,01 mól of acid while the buffer barely moves', () => {
     const { tap, row, added } = setup();
     tap(ACID);
-    expect(added()).toBe('Bætt hefur verið í 0,01 mól af HCl.');
+    expect(added()).toBe('Bætt í alls: 0,01 mól af HCl.');
     // Buffer: 4,74 + log(0,04 / 0,06) = 4,56. Water: [H⁺] = 0,01 M.
     expect(row('pH nú')).toEqual(['4,56', '2,00']);
     expect(row('Breyting')).toEqual(['−0,18', '−5,00']);
@@ -73,7 +73,7 @@ describe('the buffer beside pure water', () => {
     tap(ACID5);
     tap(BASE);
     expect(added()).toBe(
-      'Bætt hefur verið í 0,05 mól af HCl og 0,01 mól af NaOH. Þau eyða hvort öðru, og eftir standa 0,04 mól af HCl.'
+      'Bætt í alls: 0,05 mól af HCl og 0,01 mól af NaOH. Þau eyða hvort öðru og eftir standa 0,04 mól af HCl.'
     );
     // Net 0,04 mól of acid: HA 0,09, A⁻ 0,01.
     expect(row('pH nú')[0]).toBe((4.74 + Math.log10(0.01 / 0.09)).toFixed(2).replace('.', ','));
@@ -115,7 +115,7 @@ describe('the buffer beside pure water', () => {
     expect(button(ACID).getAttribute('aria-disabled')).toBe('true');
     expect(button(BASE).getAttribute('aria-disabled')).toBe('false');
     tap(ACID);
-    expect(added()).toBe('Bætt hefur verið í 0,30 mól af HCl.');
+    expect(added()).toBe('Bætt í alls: 0,30 mól af HCl.');
   });
 });
 

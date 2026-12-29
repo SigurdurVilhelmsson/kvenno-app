@@ -20,6 +20,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import {
+  countForm,
   focusTarget,
   formatDecimal,
   isPhone,
@@ -131,7 +132,7 @@ function answerProblem(userNum: number): string | null {
   if (isNaN(userNum)) return 'Sláðu inn tölu, til dæmis 2,5';
   if (userNum < 0) return 'Svarið getur ekki verið neikvætt';
   if (userNum === 0) return 'Svarið getur ekki verið núll';
-  if (userNum > 1_000_000) return 'Svarið er of há tala. Athugaðu einingarnar';
+  if (userNum > 1_000_000) return 'Svarið er of há tala. Athugaðu einingarnar.';
   return null;
 }
 
@@ -622,7 +623,7 @@ export function GameScreen({
     if (!verdict) return '';
     if (verdict.userAnswer === null) return 'Tíminn rann út!';
     if (verdict.isCorrect) {
-      const praise = verdict.exact ? 'Fullkomið! Mjög nákvæmt svar!' : 'Svarið er innan vikmarka.';
+      const praise = verdict.exact ? 'Svarið er mjög nákvæmt.' : 'Svarið er innan vikmarka.';
       if (verdict.revealed === 'solution')
         return `${praise}\nLausnin var opin þegar þú svaraðir, svo svarið telst ekki með.`;
       if (verdict.revealed === 'hint')
@@ -747,7 +748,7 @@ export function GameScreen({
                   <div
                     role="timer"
                     aria-live={timeRemaining < 10 ? 'assertive' : 'off'}
-                    aria-label={`${timeRemaining} sekúndur eftir${timeRemaining < 30 ? ' — stutt eftir' : ''}`}
+                    aria-label={`${timeRemaining} ${countForm(timeRemaining, 'sekúnda', 'sekúndur')} eftir${timeRemaining < 30 ? ', stutt eftir' : ''}`}
                     className={`px-3 py-2 phone:px-2 phone:py-1 rounded-lg font-bold whitespace-nowrap ${timeRemaining < 30 ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`}
                   >
                     ⏱️ {timeRemaining < 30 ? '⚠️ ' : ''}
@@ -1065,7 +1066,7 @@ export function GameScreen({
                               Þú hefur lokið Gaslögmálum!
                             </p>
                             <p className="text-yellow-700 text-sm">
-                              15 spurningum svarað — þú getur haldið áfram til að bæta stigin þín.
+                              15 spurningum svarað. Haltu áfram ef þú vilt fleiri stig.
                             </p>
                           </div>
                         )}

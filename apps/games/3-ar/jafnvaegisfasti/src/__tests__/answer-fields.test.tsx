@@ -216,7 +216,7 @@ describe('every choice says whether it is chosen', () => {
     unmount();
 
     render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
-    const two = screen.getByRole('radiogroup', { name: 'Hvora áttina gengur hvarfið?' });
+    const two = screen.getByRole('radiogroup', { name: 'Í hvora áttina gengur hvarfið?' });
     expect(within(two).getAllByRole('radio')).toHaveLength(2);
     expect(document.body.textContent).not.toContain('Í hvaða átt');
   });

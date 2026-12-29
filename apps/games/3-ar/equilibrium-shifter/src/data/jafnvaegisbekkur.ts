@@ -259,7 +259,7 @@ export const items: LabItem[] = [
   {
     id: 'silfur',
     prompt:
-      'Ag⁺ kemur hvergi fyrir í jafnvægisjöfnunni. Í hvora átt hliðraðist jafnvægið samt í glasi 4, og hvers vegna?',
+      'Ag⁺ kemur hvergi fyrir í jafnvægisjöfnunni. Í hvora átt hliðraðist jafnvægið samt í glasi 4 og hvers vegna?',
     options: [
       {
         id: 'haegri',
@@ -276,7 +276,7 @@ export const items: LabItem[] = [
         id: 'thynning',
         text: 'Það hliðraðist ekki. Droparnir þynntu lausnina og því dofnaði liturinn',
         correct: false,
-        look: 'Í glas 3 fóru líka dropar af lausn, og þar dökknaði liturinn. Svo fáir dropar þynna lausnina lítið. Hvað myndaðist í glasinu um leið og liturinn dofnaði?',
+        look: 'Í glas 3 fóru líka dropar af lausn og þar dökknaði liturinn. Svo fáir dropar þynna lausnina lítið. Hvað myndaðist í glasinu um leið og liturinn dofnaði?',
       },
     ],
     answer: `Ag⁺ fellir SCN⁻ út sem AgSCN(s), svo [SCN⁻] lækkar. Þá er Q > K og bakhvarfið er hraðara: FeSCN²⁺ klofnar í Fe³⁺ og SCN⁻ og rauði liturinn dofnar. Jafnvægi hliðrast líka þegar efni er tekið úr því, ekki aðeins þegar efni er bætt við.`,
@@ -380,7 +380,7 @@ export const PREDICTIONS: Prediction[] = [
   {
     id: 'glas2',
     before: AT.q,
-    setup: 'Í glas 2 fara nokkrir kristallar af föstu KSCN, og glasið er hrist.',
+    setup: 'Í glas 2 fara nokkrir kristallar af föstu KSCN og glasið er hrist.',
     question: 'Hvað verður um litinn í glasi 2?',
     options: COLOUR_OPTIONS,
     outcome: outcomeOf(2),
@@ -406,7 +406,7 @@ export const PREDICTIONS: Prediction[] = [
     question: 'Hvað verður um litinn í glasi 4?',
     options: COLOUR_OPTIONS,
     outcome: outcomeOf(4),
-    seen: `Rauði liturinn dofnar þar til lausnin er ${shadeOf(4)}, og hvítt botnfall myndast.`,
+    seen: `Rauði liturinn dofnar þar til lausnin er ${shadeOf(4)} og hvítt botnfall myndast.`,
     explanation:
       'Hvíta botnfallið er AgSCN, eins og í glasinu sem tekið var frá. SCN⁻ fer úr lausninni og minna verður eftir af FeSCN²⁺.',
   },
@@ -501,4 +501,4 @@ export const RESULT_LINE =
   'Meira af hvarfefni hliðraði jafnvæginu til hægri og liturinn dökknaði, í glösum 2 og 3. Þegar SCN⁻ var tekið úr lausninni, í glasi 4, og þegar lausnin hitnaði, í glasi 5, hliðraðist það til vinstri og liturinn dofnaði.';
 /** Where the same reasoning is practised next. */
 export const RESULT_REST =
-  'Í Æfingaham spáir þú fyrir um sömu áhrif í öðrum efnahvörfum, og þar bætast þrýstingur og hvati við.';
+  'Í Æfingaham spáir þú fyrir um sömu áhrif í öðrum efnahvörfum og þar bætast þrýstingur og hvati við.';

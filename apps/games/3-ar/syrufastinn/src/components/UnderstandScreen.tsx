@@ -235,7 +235,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 </table>
               </div>
               <p className="mt-4 text-warm-700">
-                Neðsta línan er sú sem reiknað er með. Sýran sem klofnaði er ekki lengur CH₃COOH, og
+                Neðsta línan er sú sem reiknað er með. Sýran sem klofnaði er ekki lengur CH₃COOH og
                 þess vegna stendur þar 0,100 − x en ekki 0,100. Á móti hefur myndast jafnmikið, x,
                 af hvorri jón. Í byrjun er styrkur H⁺ nánast 0 (≈ 0), því hreint vatn gefur aðeins{' '}
                 <span className="whitespace-nowrap">1,0 × 10⁻⁷ M</span>.
@@ -289,7 +289,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
           {step === 3 && (
             <div>
               <h3 id="skilja-step" className="mb-3 text-lg font-semibold text-warm-800">
-                Nálgunin og forsendan sem hún byggir á
+                Nálgunin og forsendan sem hún byggist á
               </h3>
               <p className="mb-3 text-warm-700">
                 Annars stigs jafnan gefur alltaf rétt svar en það er seinlegt að leysa hana. Oft má
@@ -302,7 +302,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 </span>
               </div>
               <p className="mb-3 text-warm-700">
-                Þá má setja C í stað C − x undir strikið, og eftir stendur (≈ merkir „um það bil
+                Þá má setja C í stað C − x undir strikið og eftir stendur (≈ merkir „um það bil
                 jafnt og“):
               </p>
               <div className="mb-4 rounded-lg bg-warm-50 p-4 text-center font-mono text-warm-800">
@@ -362,7 +362,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
                 Veikir basar og vatnsrof salta
               </h3>
               <p className="mb-3 text-warm-700">
-                Veikur basi tekur við róteind frá vatni, og þá myndast OH⁻ í stað H⁺:
+                Veikur basi tekur við róteind frá vatni og þá myndast OH⁻ í stað H⁺:
               </p>
               <div className="mb-4 rounded-lg bg-warm-50 p-4 text-center font-mono text-warm-800">
                 <span className="block">NH₃ + H₂O ⇌ NH₄⁺ + OH⁻</span>
@@ -384,8 +384,8 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
               <p className="mb-2 text-warm-700">
                 Lausnir salta geta líka verið súrar eða basískar. Jónir sem koma frá sterkri sýru
                 eða sterkum basa, eins og Cl⁻ og Na⁺, hafa engin áhrif á pH og kallast hér meðjónir.
-                Jón sem kemur frá veikri sýru er samoka basi hennar, og jón sem kemur frá veikum
-                basa er samoka sýra hans. Dæmi um þrjár 0,10 M lausnir:
+                Jón sem kemur frá veikri sýru er samoka basi hennar og jón sem kemur frá veikum basa
+                er samoka sýra hans. Dæmi um þrjár 0,10 M lausnir:
               </p>
               <ul className="mb-4 space-y-2 text-sm text-warm-700">
                 <li className="rounded-lg border border-warm-200 bg-warm-50 p-3">

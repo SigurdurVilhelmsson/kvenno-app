@@ -173,7 +173,7 @@ export const TitrationCurve: React.FC<TitrationCurveProps> = ({
         regions={graphData.regions}
         horizontalLines={graphData.horizontalLines}
         markers={graphData.markers}
-        ariaLabel="Títrunarferill – pH sem fall af rúmmáli"
+        ariaLabel="Títrunarferill: pH sem fall af rúmmáli"
       />
     </div>
   );

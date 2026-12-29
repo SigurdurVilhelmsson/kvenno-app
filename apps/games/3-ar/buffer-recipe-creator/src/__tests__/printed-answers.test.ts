@@ -52,7 +52,7 @@ for (const [level, items] of [
   });
 }
 
-describe('3. Stuðpúði úr birgðalausnum', () => {
+describe('3. Stuðpúði úr stofnlausnum', () => {
   it('works the blood-buffer recipe by hand', () => {
     // 0,1 M × 0,1 L = 0,01 mól; ratio 10^0,20 = 1,585, so acid 0,01 / 2,585.
     const puzzle = LEVEL3_PUZZLES[0];

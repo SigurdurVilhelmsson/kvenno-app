@@ -236,7 +236,7 @@ describe('Enter key', () => {
     fireEvent.keyDown(document.body, { key: 'Enter' });
 
     expect(screen.getByText('Lausnin skref fyrir skref')).toBeTruthy();
-    expect(screen.getByText(/Fullkomið/)).toBeTruthy();
+    expect(screen.getByText(/Svarið er mjög nákvæmt/)).toBeTruthy();
   });
 });
 

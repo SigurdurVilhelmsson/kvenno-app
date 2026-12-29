@@ -114,7 +114,7 @@ function pressureShift(eq: Equilibrium, stress: Stress): ShiftResult {
       explanationIs:
         'Ekkert gas er í kerfinu. Lausnir, vökvar og föst efni þjappast nánast ekkert saman, svo engin hliðrun verður.',
       reasoningIs: [
-        'Þrýstingurinn breytir styrk gastegunda, og hér er engin.',
+        'Þrýstingurinn breytir styrk gastegunda og hér er engin.',
         'Hraði framhvarfsins og bakhvarfsins er enn sá sami, svo kerfið er áfram í sama jafnvægi.',
       ],
     };

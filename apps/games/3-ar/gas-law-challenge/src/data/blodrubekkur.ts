@@ -171,7 +171,7 @@ export const items: BenchItem[] = [
     id: 'takmarkandi',
     line: 'mest',
     lab: 'undirbua',
-    prompt: 'Hvort hvarfefnið klárast fyrst, og hve mikið CO₂ getur þá mest myndast?',
+    prompt: 'Hvort hvarfefnið klárast fyrst og hve mikið CO₂ getur þá mest myndast?',
     options: [
       {
         id: 'sodi',
@@ -243,7 +243,7 @@ export const items: BenchItem[] = [
       { id: 'ummal', text: 'Í ummáli blöðrunnar', correct: true },
       { id: 'thrystingur', text: 'Í loftþrýstingnum', correct: false },
     ],
-    answer: `Málbandið les á ${d(STEP.tapeCm)} cm af ${CIRCUMFERENCE} cm, um ${pct(relativeStep.tape(), 1)}. Í rúmmáli kúlu er radíusinn í þriðja veldi, svo sú óvissa þrefaldast í um ${pct(volumeStep(), 0)}, og blaðran er heldur ekki nákvæm kúla. Vogin les á ${pct(relativeStep.balance(), 1)} af massanum og loftþrýstingurinn er gefinn á ${pct(relativeStep.pressure(), 1)}.`,
+    answer: `Minnsta skrefið á málbandinu er ${d(STEP.tapeCm)} cm af ${CIRCUMFERENCE} cm, um ${pct(relativeStep.tape(), 1)}. Í rúmmáli kúlu er radíusinn í þriðja veldi, svo sú óvissa þrefaldast í um ${pct(volumeStep(), 0)}, og blaðran er heldur ekki nákvæm kúla. Minnsta skref vogarinnar er ${pct(relativeStep.balance(), 1)} af massanum og minnsta skrefið í loftþrýstingnum ${pct(relativeStep.pressure(), 1)}.`,
   },
 ];
 
@@ -387,7 +387,7 @@ export const TARGETS = {
     raw: sodaGramsRaw(),
     printed: SHOWN.grams,
     accepts: share(sodaGramsRaw(), SHOWN.grams, TOLERANCE.grams),
-    coarse: `${COARSE} Vogin sýnir ${d(STEP.balanceG, 2)} g, svo skráðu massann með tveimur aukastöfum.`,
+    coarse: `${COARSE} Minnsta skref vogarinnar er ${d(STEP.balanceG, 2)} g, svo skráðu massann með tveimur aukastöfum.`,
     slips: [
       {
         value: sodaMolarMass(),
@@ -444,10 +444,10 @@ export const TARGETS = {
       },
       {
         value: mostMoles() * R * KELVIN * pressureAtm(),
-        text: 'Þú margfaldaðir með þrýstingnum. Leystu PV = nRT fyrir V.',
+        text: 'Þú margfaldaðir með þrýstingnum. Einangraðu V í PV = nRT.',
       },
     ],
-    general: 'Leystu PV = nRT fyrir V. Hitastigið á að vera í kelvinum og þrýstingurinn í atm.',
+    general: 'Einangraðu V í PV = nRT. Hitastigið á að vera í kelvinum og þrýstingurinn í atm.',
   },
   r: {
     raw: radiusCmRaw(),
@@ -472,7 +472,7 @@ export const TARGETS = {
         text: 'Þú margfaldaðir með 2π. Radíusinn er minni en ummálið.',
       },
     ],
-    general: 'Ummál hrings er 2πr. Leystu fyrir r.',
+    general: 'Ummál hrings er 2πr. Einangraðu r.',
   },
   Vb: {
     raw: balloonLitresRaw(),
@@ -494,7 +494,7 @@ export const TARGETS = {
       },
       { value: 3 * balloonLitresRaw(), text: 'Það vantar að deila með 3.' },
     ],
-    general: 'Rúmmál kúlu er 4πr³/3. Með r í cm kemur það í cm³, og 1000 cm³ eru 1 L.',
+    general: 'Rúmmál kúlu er 4πr³/3. Með r í cm kemur það í cm³ og 1000 cm³ eru 1 L.',
   },
   n: {
     raw: co2MolesRaw(),
@@ -518,7 +518,7 @@ export const TARGETS = {
       },
       {
         value: (R * KELVIN) / (pressureAtm() * balloonLitres()),
-        text: 'Þú deildir í öfuga átt. Leystu PV = nRT fyrir n.',
+        text: 'Þú deildir í öfuga átt. Einangraðu n í PV = nRT.',
       },
     ],
     general:
