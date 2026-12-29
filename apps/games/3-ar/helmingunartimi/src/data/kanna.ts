@@ -32,7 +32,7 @@ export const TILVILJUN = {
   heading: 'Hver þeirra sundrast fyrst?',
   body: 'Í sýninu eru 400 kjarnar af radoni-220. Þrír þeirra eru merktir. Veldu þann sem þú heldur að sundrist fyrst, láttu tímann líða og endurtaktu svo með nýju sýni.',
   found:
-    'Enginn getur sagt hvenær tiltekinn kjarni sundrast. Samt var um helmingur sýnisins eftir þegar {56 sekúndur} voru liðnar, og um fjórðungur eftir aðrar {56}. Þessi tími heitir helmingunartími.',
+    'Enginn getur sagt hvenær tiltekinn kjarni sundrast. Samt var um helmingur sýnisins eftir þegar {56 sekúndur} voru liðnar og um fjórðungur eftir aðrar {56}. Þessi tími heitir helmingunartími.',
 };
 
 /** Where on the curve the student starts, in seconds. */
@@ -71,4 +71,4 @@ export const VETERANS = 20;
 export const VETERANS_LEFT: readonly number[] = [0, 3, 4, 7, 9, 10, 13, 14, 17, 18];
 
 export const KANNA_SUMMARY =
-  'Sundrun eins kjarna er tilviljun, en af mörgum kjörnum sundrast alltaf helmingurinn á sama tíma. Sá tími er helmingunartíminn.';
+  'Sundrun eins kjarna er tilviljun, en af mörgum kjörnum sundrast alltaf helmingurinn á jafnlöngum tíma. Sá tími er helmingunartíminn.';

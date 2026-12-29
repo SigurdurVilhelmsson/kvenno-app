@@ -31,7 +31,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
   {
     id: 'yfir-undir',
     kind: 'choice',
-    prompt: 'Hver er spennan miðað við E°ker, sem er {1,10 V}?',
+    prompt: 'Hver er spennan miðað við E°cell, sem er {1,10 V}?',
     given: 'Zn + Cu²⁺ → Zn²⁺ + Cu\n[Zn²⁺] er {0,10 M} og [Cu²⁺] er {1,0 M}.',
     hint: 'Skrifaðu Q fyrir hvarfið. Er hann stærri eða minni en 1?',
     options: [
@@ -49,12 +49,12 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
       {
         id: 'undir-stort',
         text: 'Undir {1,10 V}, því Q er stærri en 1',
-        why: 'Hvor jónin er myndefni, og stendur því ofan við brotastrikið í Q?',
+        why: 'Hvor jónin er myndefni og stendur því ofan við brotastrikið í Q?',
       },
       {
         id: 'jafnt',
         text: 'Jafnt og {1,10 V}, því málmarnir eru þeir sömu',
-        why: 'Málmarnir ráða E°ker. Hún á við þegar styrkur beggja jóna er {1 M}.',
+        why: 'Málmarnir ráða E°cell. Hún á við þegar styrkur beggja jóna er {1 M}.',
       },
     ],
   },
@@ -62,7 +62,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     id: 'reikna-zn-cu',
     kind: 'number',
     prompt: 'Reiknaðu spennu sama kers.',
-    given: '[Zn²⁺] er {0,10 M}, [Cu²⁺] er {1,0 M} og E°ker er {1,10 V}.',
+    given: '[Zn²⁺] er {0,10 M}, [Cu²⁺] er {1,0 M} og E°cell er {1,10 V}.',
     hint: 'Hver er log Q þegar Q er 0,10?',
     tolerance: 0.01,
     fields: [{ label: 'E', unit: 'V', answer: LIFTED, digits: 2 }],
@@ -71,7 +71,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
         return 'Hér lækkar spennan. Hvort er log Q jákvæður eða neikvæður þegar Q er minni en 1?';
       if (near(typed, nernst(ecell2(ZN_CU), 1, 0.1)))
         return 'Hér vantar n. Hve margar rafeindir flytjast?';
-      return 'Finndu fyrst Q og log Q, og settu svo inn í Nernst-jöfnuna.';
+      return 'Finndu fyrst Q og log Q og settu svo inn í Nernst-jöfnuna.';
     },
     worked: 'Q er 0,10 og log Q er −1: {1,10 + 0,0592 / 2 = 1,13 V}.',
   },
@@ -108,7 +108,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     id: 'reikna-zn-ag',
     kind: 'number',
     prompt: 'Hver er spenna kersins?',
-    given: 'Zn + 2Ag⁺ → Zn²⁺ + 2Ag\n[Zn²⁺] er {1,0 M}, [Ag⁺] er {0,010 M} og E°ker er {1,56 V}.',
+    given: 'Zn + 2Ag⁺ → Zn²⁺ + 2Ag\n[Zn²⁺] er {1,0 M}, [Ag⁺] er {0,010 M} og E°cell er {1,56 V}.',
     hint: 'Reiknaðu Q fyrst. Gættu að veldinu.',
     tolerance: 0.01,
     fields: [{ label: 'E', unit: 'V', answer: LOWERED, digits: 2 }],
@@ -119,7 +119,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
         return 'Hér vantar n. Hve margar rafeindir flytjast?';
       if (typed > ecell2(ZN_AG))
         return 'Hér hækkar spennan. Lítið er af hvarfefninu Ag⁺. Er Q þá stærri eða minni en 1?';
-      return 'Finndu fyrst Q og log Q, og settu svo inn í Nernst-jöfnuna.';
+      return 'Finndu fyrst Q og log Q og settu svo inn í Nernst-jöfnuna.';
     },
     worked: 'Q er {1,0 / 0,010² = 10⁴} og log Q er 4: {1,56 − 0,0592 / 2 · 4 = 1,44 V}.',
   },
@@ -149,7 +149,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
       {
         id: 'hvorugt',
         text: 'Hvorugt, því málmurinn er sá sami',
-        why: 'E°ker er núll, en styrkurinn er ekki sá sami. Hvað er Q þá?',
+        why: 'E°cell er núll, en styrkurinn er ekki sá sami. Hvað er Q þá?',
       },
     ],
   },
@@ -158,7 +158,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     kind: 'number',
     prompt: 'Hver er spenna þessa styrkskers?',
     given: 'Ni | Ni²⁺ {(0,0010 M)} || Ni²⁺ {(1,0 M)} | Ni',
-    hint: 'Hver er E°ker þegar bæði raftroðin eru úr sama málmi?',
+    hint: 'Hver er E°cell þegar bæði raftroðin eru úr sama málmi?',
     tolerance: 0.002,
     fields: [{ label: 'E', unit: 'V', answer: CONCENTRATION, signed: true, digits: 3 }],
     slip: ([typed]) => {
@@ -166,7 +166,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
         return 'Talan er rétt en formerkið ekki. Hvor styrkurinn er ofan við strikið í Q?';
       if (near(typed, 2 * CONCENTRATION, 0.002))
         return 'Hér vantar n. Hve margar rafeindir flytjast?';
-      return 'E°ker er núll, svo aðeins síðari liður Nernst-jöfnunnar er eftir.';
+      return 'E°cell er núll, svo aðeins síðari liður Nernst-jöfnunnar er eftir.';
     },
     worked: 'Q er 0,0010 og log Q er −3: {0 + 0,0592 / 2 · 3 = 0,089 V}.',
   },
@@ -175,7 +175,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     kind: 'number',
     prompt: 'Hvert er pH í hálfkerinu með vetnisraftroðinu?',
     given:
-      'H₂ + Cu²⁺ → 2H⁺ + Cu\nSpennan er {0,52 V} en E°ker er {0,34 V}. Þrýstingur H₂ er {1 atm} og [Cu²⁺] er {1,0 M}.',
+      'H₂ + Cu²⁺ → 2H⁺ + Cu\nSpennan er {0,52 V} en E°cell er {0,34 V}. Þrýstingur H₂ er {1 atm} og [Cu²⁺] er {1,0 M}.',
     hint: 'Skrifaðu Q fyrir hvarfið og gættu að stuðlunum.',
     tolerance: 0.1,
     fields: [{ label: 'pH', answer: PH, digits: 2 }],
@@ -184,7 +184,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
       if (near(typed, PH / 2, 0.1)) return 'Hér er deilt einu sinni of oft með tveimur.';
       if (typed < 0)
         return 'Talan er neikvæð af því að þetta er log [H⁺]. Hvernig er pH skilgreint?';
-      return 'Finndu fyrst log Q út frá muninum á E og E°ker.';
+      return 'Finndu fyrst log Q út frá muninum á E og E°cell.';
     },
     worked:
       '{Log Q = −2 · 0,18 / 0,0592 = −6,08}. H⁺ er í öðru veldi, svo pH er {6,08 / 2 = 3,04}. Þannig vinnur pH-mælir.',
@@ -193,7 +193,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     id: 'cu-styrkur',
     kind: 'number',
     prompt: 'Hver er styrkur Cu²⁺?',
-    given: 'Zn + Cu²⁺ → Zn²⁺ + Cu\nSpennan er {1,01 V} en E°ker er {1,10 V}. [Zn²⁺] er {1,0 M}.',
+    given: 'Zn + Cu²⁺ → Zn²⁺ + Cu\nSpennan er {1,01 V} en E°cell er {1,10 V}. [Zn²⁺] er {1,0 M}.',
     hint: 'Hvort er Cu²⁺ hvarfefni eða myndefni? Skrifaðu Q.',
     tolerance: 0,
     fields: [
@@ -202,10 +202,10 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     slip: ([typed]) => {
       if (near(typed, 1 / CU_LEFT, 0.15 / CU_LEFT)) return 'Þetta er Q. Hvar er [Cu²⁺] í Q?';
       if (typed > 1)
-        return 'Spennan er lægri en E°ker. Er þá meira eða minna en {1 M} af hvarfefninu?';
+        return 'Spennan er lægri en E°cell. Er þá meira eða minna en {1 M} af hvarfefninu?';
       if (near(typed, Math.sqrt(CU_LEFT), 0.15 * Math.sqrt(CU_LEFT)))
         return 'Hér vantar n. Hve margar rafeindir flytjast?';
-      return 'Finndu fyrst log Q út frá muninum á E og E°ker.';
+      return 'Finndu fyrst log Q út frá muninum á E og E°cell.';
     },
     worked: '{Log Q = 2 · 0,09 / 0,0592 = 3,04}, svo Q er 1100 og [Cu²⁺] er {9,1 × 10⁻⁴ M}.',
   },
@@ -213,7 +213,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
     id: 'tomt',
     kind: 'number',
     prompt: 'Hver er log Q þegar mælirinn sýnir {0 V}?',
-    given: 'Zn + Cu²⁺ → Zn²⁺ + Cu\nE°ker er {1,10 V}.',
+    given: 'Zn + Cu²⁺ → Zn²⁺ + Cu\nE°cell er {1,10 V}.',
     hint: 'Hvaða stærð í Nernst-jöfnunni er þá núll?',
     tolerance: 0.3,
     fields: [{ label: 'log Q', answer: LOG_K, digits: 1, signed: true }],
@@ -224,6 +224,6 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
           ? 'Talan er rétt en formerkið ekki. Er þá meira af myndefni eða hvarfefni?'
           : 'Þá eru liðirnir tveir í Nernst-jöfnunni jafnstórir.',
     worked:
-      '{Log Q = 2 · 1,10 / 0,0592 = 37,2}. Þá er hvarfið í jafnvægi, og þessi Q er jafnvægisfastinn K.',
+      '{Log Q = 2 · 1,10 / 0,0592 = 37,2}. Þá er hvarfið í jafnvægi og þessi Q er jafnvægisfastinn K.',
   },
 ];

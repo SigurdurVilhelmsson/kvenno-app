@@ -47,7 +47,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
         id: 'virkni',
         text: 'Virknin helmingast en ekki helmingunartíminn',
         correct: true,
-        why: 'Virknin er k · N. Kjarnarnir eru helmingi færri en k er það sama, og helmingunartíminn fer aðeins eftir k.',
+        why: 'Virknin er k · N. Kjarnarnir eru helmingi færri en k er það sama og helmingunartíminn fer aðeins eftir k.',
       },
       {
         id: 'timi',
@@ -105,7 +105,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
       near(typed, K_HOUR * ATOMS)
         ? 'Hér er k á klukkustund. Bekerel er fjöldi sundrana á sekúndu.'
         : near(typed, ATOMS / 21600)
-          ? 'Hér er k = 1/t½. Hvaða tala stendur í teljaranum í þeirri jöfnu?'
+          ? 'Hér er reiknað með k = 1/t½. Hvaða tala á að standa í teljaranum?'
           : 'Reiknaðu fyrst k úr helmingunartímanum í sekúndum og margfaldaðu svo með fjölda atóma.',
     worked:
       '{k = 0,693 / 21 600 s = 3,2 × 10⁻⁵ s⁻¹}, svo {A = 3,2 × 10⁻⁵ · 2,0 × 10¹² = 6,4 × 10⁷ Bq}.',
@@ -154,7 +154,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
         id: 'eins',
         text: 'Samsætur sama frumefnis hvarfast eins',
         correct: true,
-        why: 'Efnahvörf ráðast af rafeindunum, og þær eru jafnmargar í báðum. Samsæta sem er notuð svona heitir geislavirkt sporefni.',
+        why: 'Efnahvörf ráðast af rafeindunum og þær eru jafnmargar í báðum. Samsæta sem er notuð svona heitir geislavirkt sporefni.',
       },
       {
         id: 'thyngri',
@@ -177,7 +177,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
         id: 'jonar',
         text: 'Geislunin jónar gasið í rörinu',
         correct: true,
-        why: 'Rafeindirnar og jónirnar fara hvor að sinni raftroð. Hver straumpúls er ein talning.',
+        why: 'Rafeindirnar og jónirnar fara hvorar að sínu raftroði. Hver straumpúls er ein talning.',
       },
       {
         id: 'hitar',
@@ -192,7 +192,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
       {
         id: 'straumur',
         text: 'Geislunin er sjálf rafstraumur sem fer inn í vírinn',
-        why: 'Neminn telur líka gammageisla, og þeir eru óhlaðnir.',
+        why: 'Neminn telur líka gammageisla og þeir eru óhlaðnir.',
       },
     ],
   },

@@ -83,7 +83,7 @@ export const cellOf = ({ anode, cathode }: TwoHalves): Cell => ({
   cathode: HALF[cathode].couple,
 });
 
-/** E°ker from the two decimals: katóða − anóða. */
+/** E°cell from the two decimals: katóða − anóða. */
 export const ecell2 = (halves: TwoHalves): number => {
   const { anode, cathode } = cellOf(halves);
   return Math.round((E(cathode) - E(anode)) * 100) / 100;
@@ -173,12 +173,11 @@ export const kerritunRight = (halves: TwoHalves, pieces: readonly string[]): boo
 /** What is wrong with a line, the first thing first. It never gives the line itself. */
 export function kerritunSlip(halves: TwoHalves, pieces: readonly string[]): string {
   const typed = read(pieces);
-  if (!typed)
-    return 'Milli tveggja efna stendur alltaf eitt tákn, og línan byrjar og endar á efni.';
+  if (!typed) return 'Milli tveggja efna stendur alltaf eitt tákn og línan byrjar og endar á efni.';
   if (typed.length !== 2)
     return typed.length < 2
       ? 'Saltbrúin skilur hálfkerin að. Hvaða tákn stendur fyrir hana?'
-      : 'Aðeins ein saltbrú er í kerinu, og táknið fyrir hana stendur því einu sinni.';
+      : 'Aðeins ein saltbrú er í kerinu og táknið fyrir hana stendur því einu sinni.';
   const right = read(kerritun(halves))!;
   const mirrored = [...right].reverse().map((phases) => [...phases].reverse());
   if (key(typed) === key(mirrored))

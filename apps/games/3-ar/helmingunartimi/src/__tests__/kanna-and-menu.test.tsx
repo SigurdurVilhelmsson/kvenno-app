@@ -138,7 +138,7 @@ describe('Klukkan í berginu', () => {
     expect(game.text()).not.toContain(shown(LEIT.found));
     game.slide(15);
     expect(game.text()).not.toContain('Eins og kristall');
-    game.press('Fara til baka í tíma');
+    game.press('Fara aftur í tímann');
     expect(game.text()).toContain('Eins og kristall B.');
     expect(game.text()).toContain(shown(LEIT.found));
     game.press('Áfram');

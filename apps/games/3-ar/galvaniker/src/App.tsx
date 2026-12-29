@@ -105,7 +105,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
   {
     id: 'stodvast',
     title: STODVAST_TITLE,
-    description: 'Hvað gerir styrkurinn við spennuna, og hvenær er kerið tómt?',
+    description: 'Hvað gerir styrkurinn við spennuna og hvenær er kerið tómt?',
     Pages: StodvastScreen,
   },
   {
@@ -113,7 +113,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 1,
     icon: '📉',
     title: NERNST_TITLE,
-    description: 'Finndu spennu út frá styrk, og styrk eða pH út frá spennu.',
+    description: 'Finndu spennu út frá styrk og styrk eða pH út frá spennu.',
     Section: NernstScreen,
   },
   {
@@ -121,7 +121,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 2,
     icon: '⛓️',
     title: TAERING_TITLE,
-    description: 'Hvers vegna ryðgar járn, og hvernig má verja það?',
+    description: 'Hvers vegna ryðgar járn og hvernig má verja það?',
     Section: TaeringScreen,
   },
   {
@@ -222,19 +222,19 @@ function App() {
             <div className="space-y-2 text-sm text-warm-600">
               <p>
                 <strong>Staðalkerspenna:</strong>{' '}
-                <span className="whitespace-nowrap">E°ker = E°katóða − E°anóða</span>
+                <span className="whitespace-nowrap">E°cell = E°katóða − E°anóða</span>
               </p>
               <p>
-                <strong>Orka:</strong> <span className="whitespace-nowrap">ΔG° = −nFE°ker</span>, og
+                <strong>Orka:</strong> <span className="whitespace-nowrap">ΔG° = −nFE°cell</span> og
                 F er <span className="whitespace-nowrap">96 485 C/mól</span>
               </p>
               <p>
                 <strong>Jafnvægisfasti við 25 °C:</strong>{' '}
-                <span className="whitespace-nowrap">log K = nE°ker / 0,0592 V</span>
+                <span className="whitespace-nowrap">log K = nE°cell / 0,0592 V</span>
               </p>
               <p>
                 <strong>Nernst-jafnan við 25 °C:</strong>{' '}
-                <span className="whitespace-nowrap">E = E°ker − (0,0592 V / n) · log Q</span>
+                <span className="whitespace-nowrap">E = E°cell − (0,0592 V / n) · log Q</span>
               </p>
             </div>
           </div>
@@ -243,7 +243,7 @@ function App() {
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju galvaníker?</h2>
             <p className="text-sm text-amber-700">
               Allar rafhlöður eru galvaníker, í símum jafnt sem bílum. Sömu hvörf valda því að járn
-              ryðgar, og sama jafna er á bak við pH-mælinn á rannsóknastofunni.
+              ryðgar og sama jafna er á bak við pH-mælinn á rannsóknastofunni.
             </p>
           </div>
 

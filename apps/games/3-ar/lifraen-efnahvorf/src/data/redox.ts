@@ -105,7 +105,10 @@ export const REDOX_ITEMS: readonly RedoxItem[] = [
         smiles: 'CCC(=O)O',
         why: 'Hér er kolefnið oxað um tvö skref. Mildur oxari kemst ekki svo langt.',
       },
-      { smiles: 'CC(=O)C', why: 'Súrefnið hefur færst á annað kolefni. Það helst á sínum stað.' },
+      {
+        smiles: 'CC(=O)C',
+        why: 'Hér hefur súrefnið færst á annað kolefni. Í hvarfinu helst það á sínum stað.',
+      },
       {
         smiles: null,
         why: 'Tvö vetni eru á kolefninu með OH-hópnum, svo oxarinn hefur af nógu að taka.',
@@ -153,10 +156,13 @@ export const REDOX_ITEMS: readonly RedoxItem[] = [
         smiles: 'CCC(C)=O',
         why: 'Hér hefur kolefniskeðjan rofnað. Oxarinn slítur ekki tengi á milli kolefna hér.',
       },
-      { smiles: 'CC(C)CC=O', why: 'Súrefnið hefur færst á annað kolefni. Það helst á sínum stað.' },
+      {
+        smiles: 'CC(C)CC=O',
+        why: 'Hér hefur súrefnið færst á annað kolefni. Í hvarfinu helst það á sínum stað.',
+      },
       {
         smiles: 'CC(C)CC(=O)O',
-        why: 'Súrefnið hefur færst á annað kolefni. Það helst á sínum stað.',
+        why: 'Hér hefur súrefnið færst á annað kolefni. Í hvarfinu helst það á sínum stað.',
       },
     ],
   },

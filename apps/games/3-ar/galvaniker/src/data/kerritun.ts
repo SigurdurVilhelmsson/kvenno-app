@@ -59,7 +59,7 @@ export const KERRITUN_ITEMS: readonly (PracticeItem | LineItem)[] = [
         id: 'oxun',
         text: 'Ni → Ni²⁺ + 2e⁻',
         correct: true,
-        why: 'Anóðan stendur alltaf vinstra megin, og þar verður oxun.',
+        why: 'Anóðan stendur alltaf vinstra megin og þar verður oxun.',
       },
       {
         id: 'afoxun',
@@ -85,7 +85,7 @@ export const KERRITUN_ITEMS: readonly (PracticeItem | LineItem)[] = [
     hint: 'Farðu frá anóðunni um lausnirnar að katóðunni og skrifaðu hvert efni sem þú kemur að.',
     halves: { anode: 'Zn', cathode: 'Cu' },
     worked:
-      'Sink er anóða og stendur fyrst. Eitt strik er milli málms og lausnar, og tvö strik þar sem saltbrúin er.',
+      'Sink er anóða og stendur fyrst. Eitt strik er milli málms og lausnar og tvö strik þar sem saltbrúin er.',
   }),
   lineItem({
     id: 'sn-ag',

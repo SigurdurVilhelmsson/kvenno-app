@@ -32,14 +32,13 @@ export const matches = (time: number, ratio: number): boolean => {
 
 export const LEIT = {
   heading: 'Hve gamlir eru kristallarnir?',
-  body: 'Í kristallinum var aðeins úran-235 þegar hann myndaðist. Það verður að blýi-207. Láttu tímann líða þar til hlutfallið er eins og í kristöllunum þremur.',
+  body: 'Í kristalnum var aðeins úran-235 þegar hann myndaðist. Það verður að blýi-207. Láttu tímann líða þar til hlutfall blýs og úrans er eins og í kristal A, svo B og loks C í töflunni.',
   found:
     'Jafnmikið blý og úran þýðir að einn helmingunartími er liðinn. Þrefalt meira blý þýðir tvo og sjöfalt meira þrjá. Það sem var í upphafi er úranið sem er eftir og blýið sem hefur myndast, samanlagt.',
 };
 
 export const UPPHAFSBLY: PredictionCard = {
-  setup:
-    'Í þessum kristalli voru nokkur blýatóm strax í upphafi, en jarðfræðingurinn veit það ekki.',
+  setup: 'Í þessum kristal voru nokkur blýatóm strax í upphafi, en jarðfræðingurinn veit það ekki.',
   question: 'Hvernig verður aldurinn sem jarðfræðingurinn reiknar?',
   options: [
     { id: 'har', label: 'Of hár' },
@@ -55,4 +54,4 @@ export const EARLY_LEAD = 12;
 export const NOW_URANIUM = 26;
 
 export const KLUKKAN_SUMMARY =
-  'Aldur bergs má lesa úr því hve mikið hefur myndast af lokaefninu. Upphaflega magnið er það sem er eftir og það sem hefur myndast, samanlagt.';
+  'Aldur bergs má lesa úr því hve mikið hefur myndast af lokamyndefninu. Upphaflega magnið er það sem er eftir og það sem hefur myndast, samanlagt.';

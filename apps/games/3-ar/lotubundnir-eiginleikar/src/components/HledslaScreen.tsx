@@ -14,7 +14,7 @@ const PICTURES: ItemPictures = {
       label={
         out
           ? 'Beryllíumatóm er breiðara en súrefnisatóm.'
-          : 'Beryllíumatóm, og súrefnisatóm sem spurt er um.'
+          : 'Beryllíumatóm og súrefnisatóm sem spurt er um.'
       }
       balls={[
         { name: 'Be', pm: COVALENT.Be, color: ATOM_COLOR.metal },
@@ -42,9 +42,9 @@ export function HledslaScreen(props: SectionProps) {
             <strong>skermun</strong>.
           </p>
           <p>
-            Hleðslan sem gildisrafeind finnur þá í raun heitir <strong>virk kjarnhleðsla</strong> og
-            er táknuð Z<sub>eff</sub>. Einfaldasta leiðin til að meta hana er að láta hverja
-            kjarnarafeind vega upp eina róteind:
+            Hleðslan sem gildisrafeind verður þá í raun fyrir heitir{' '}
+            <strong>virk kjarnhleðsla</strong> og er táknuð Z<sub>eff</sub>. Einfaldasta leiðin til
+            að meta hana er að láta hverja kjarnarafeind vega upp eina róteind:
           </p>
           <p className="rounded-lg bg-warm-50 p-3 text-center font-semibold text-warm-800">
             virk kjarnhleðsla ={' '}
@@ -64,7 +64,7 @@ export function HledslaScreen(props: SectionProps) {
           <InfoBox heading="Dæmi: magnesíum (Mg)" level={3}>
             Rafeindaskipanin er <span className="whitespace-nowrap">1s² 2s² 2p⁶ 3s²</span>. Þriðja
             hvolfið er yst, svo kjarnarafeindirnar eru {coreElectrons(MG)}. Hvor gildisrafeind
-            finnur{' '}
+            verður fyrir{' '}
             <span className="whitespace-nowrap">
               {protons(MG)} − {coreElectrons(MG)} = +{simpleCount(MG)}
             </span>

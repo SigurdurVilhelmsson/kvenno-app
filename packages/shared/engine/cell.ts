@@ -1,11 +1,11 @@
 /**
  * Cell potentials, ΔG°, K and the Nernst equation from the book's table of electrode potentials
  * (`@shared/data/electrode-potentials`, appendix m68870), and a balance check for half-reactions.
- * The book: ch. 17, m68823 (E°ker = E°katóða − E°anóða) and m68824 (ΔG° = −nFE°ker, K from E°ker,
+ * The book: ch. 17, m68823 (E°cell = E°katóða − E°anóða) and m68824 (ΔG° = −nFE°cell, K from E°cell,
  * and E at other concentrations).
  *
- * Nothing here is typed per problem. E°ker is the difference of two table rows, n is read from
- * the two half-reactions as the table writes them, and a reaction is sjálfgengt where E°ker > 0.
+ * Nothing here is typed per problem. E°cell is the difference of two table rows, n is read from
+ * the two half-reactions as the table writes them, and a reaction is sjálfgengt where E°cell > 0.
  *
  * Shared by `2-ar/redox-reactions`, which had it first (as its `engine/kerspenna.ts`), and
  * `3-ar/galvaniker`: two games that describe the same cell must not read different voltages.
@@ -45,7 +45,7 @@ export function spontaneousCell(a: Couple, b: Couple): Cell {
     : { cathode: b, anode: a };
 }
 
-/** E°ker in volts. */
+/** E°cell in volts. */
 export const ecell = (cell: Cell) => cellPotential(cell.cathode, cell.anode);
 
 /** Moles of electrons transferred per mole of reaction as written with the smallest whole numbers. */
@@ -55,21 +55,21 @@ export function electronsTransferred(cell: Cell): number {
   return (a * b) / gcd(a, b);
 }
 
-/** ΔG° in kJ per mole of reaction: −nFE°ker. */
+/** ΔG° in kJ per mole of reaction: −nFE°cell. */
 export const deltaG = (cell: Cell) => (-electronsTransferred(cell) * FARADAY * ecell(cell)) / 1000;
 
 /** 2,303·RT/F at 25 °C in volts, as the book rounds it in its handy form of the Nernst equation. */
 export const NERNST_SLOPE = 0.0592;
 
-/** E at 25 °C when Q is not 1: E°ker − (0,0592 V / n) · log Q. */
+/** E at 25 °C when Q is not 1: E°cell − (0,0592 V / n) · log Q. */
 export const nernst = (standard: number, n: number, q: number): number =>
   standard - (NERNST_SLOPE / n) * Math.log10(q);
 
-/** K at 25 °C: the Q at which the cell reads zero, 10^(n · E°ker / 0,0592 V). */
+/** K at 25 °C: the Q at which the cell reads zero, 10^(n · E°cell / 0,0592 V). */
 export const constantOf = (standard: number, n: number): number =>
   Math.pow(10, (n * standard) / NERNST_SLOPE);
 
-/** E°ker at 25 °C from K: the same relation read the other way. */
+/** E°cell at 25 °C from K: the same relation read the other way. */
 export const potentialFromConstant = (k: number, n: number): number =>
   (NERNST_SLOPE / n) * Math.log10(k);
 

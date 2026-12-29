@@ -72,7 +72,7 @@ function Page({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Sveigð ör sýnir hvert eitt rafeindapar fer. Hún byrjar þar sem parið er, á stöku pari
-            eða í tengi, og endar við atómið sem fær það.
+            eða í tengi og endar við atómið sem fær það.
           </p>
           <InfoBox kind="remember">
             Örin sýnir hvert rafeindirnar fara, ekki hvert atómin fara. Hún byrjar því aldrei á

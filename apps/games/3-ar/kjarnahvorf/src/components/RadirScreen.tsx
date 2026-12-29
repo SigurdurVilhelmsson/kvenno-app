@@ -18,7 +18,7 @@ export function RadirScreen(props: SectionProps) {
         <>
           <p>
             Þungur kjarni nær sjaldan að beltinu í einu skrefi. Hann verður að nýjum óstöðugum
-            kjarna, sá að þeim næsta, og svo áfram þar til kjarninn er stöðugur. Þetta heitir{' '}
+            kjarna, sá að þeim næsta og svo áfram þar til kjarninn er stöðugur. Þetta heitir{' '}
             <strong>geislasundrunarröð</strong>.
           </p>
           <p>
@@ -53,7 +53,7 @@ export function RadirScreen(props: SectionProps) {
           </ol>
           <p className="mt-2 text-sm text-warm-700">
             Þessi röð er næstum horfin af jörðinni. Neptúníum-237 sundrast of hratt til að endast
-            frá upphafi hennar.
+            frá upphafi jarðar.
           </p>
         </div>
       }

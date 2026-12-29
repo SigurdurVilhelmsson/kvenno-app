@@ -87,14 +87,14 @@ export const ORKA_ITEMS: readonly Item[] = [
   orderItem({
     id: 'ie-rod',
     prompt: 'Raðaðu atómunum eftir fyrstu jónunarorku.',
-    hint: 'Hvaða hvolf er yst í hverju atómi, og hve há er virka kjarnhleðslan?',
+    hint: 'Hvaða hvolf er yst í hverju atómi og hve há er virka kjarnhleðslan?',
     first: 'atómið með lægstu jónunarorkuna',
     last: 'það með hæstu',
     things: IE_THINGS,
     order: IE_ORDER,
     compare:
       'Hvort heldur fastar í ystu rafeindina? Skoðaðu hvaða hvolf er yst og svo virku kjarnhleðsluna.',
-    worked: `Ysta rafeind Rb er á fimmta hvolfi og finnur {+1}. Mg og Cl hafa þriðja hvolfið yst og finna {+2} og {+7}. F finnur líka {+7}, en á öðru hvolfi. Tölurnar eru ${IE_ORDER.slice(
+    worked: `Ysta rafeind Rb er á fimmta hvolfi og verður fyrir {+1}. Mg og Cl hafa þriðja hvolfið yst og ystu rafeindir þeirra verða fyrir {+2} og {+7}. Í F verða þær líka fyrir {+7}, en á öðru hvolfi. Tölurnar eru ${IE_ORDER.slice(
       0,
       3
     )
@@ -204,7 +204,7 @@ export const ORKA_ITEMS: readonly Item[] = [
       },
       {
         id: 'malmur',
-        text: 'Mg er málmur, og málmar taka ekki við rafeindum',
+        text: 'Mg er málmur og málmar taka ekki við rafeindum',
         why: 'Na er líka málmur og þar losnar orka. Eitthvað annað er ólíkt með atómunum.',
       },
       {
@@ -247,7 +247,7 @@ export const ORKA_ITEMS: readonly Item[] = [
     id: 'na-cl',
     kind: 'number',
     prompt:
-      'Natríumatóm gefur klóratómi rafeind, og bæði eru á gasformi. Hve mikla orku þarf í allt?',
+      'Natríumatóm gefur klóratómi rafeind og bæði eru á gasformi. Hve mikla orku þarf í allt?',
     given: `Fyrsta jónunarorka Na er ${kJ(IE1.Na)} og rafeindasækni Cl er ${kJ(signed(EA.Cl))}.`,
     hint: 'Fyrst missir natríum rafeind og svo tekur klór við henni. Hvort skrefið kostar orku?',
     tolerance: 0,

@@ -41,7 +41,7 @@ const inPeriod = (n: number, text: string): Statement => ({
   text,
   fits: (z) => at(z).period === n,
   why: (z) =>
-    `${Name(z)} er í ${at(z).period}. lotu, svo rafeindir þess eru á ${SHELLS[at(z).period - 1]}.`,
+    `${Name(z)} er í ${at(z).period}. lotu, svo rafeindirnar eru á ${SHELLS[at(z).period - 1]}.`,
 });
 
 /** An ion with as many electrons as a noble gas atom. */
@@ -49,7 +49,7 @@ const isoelectronic = (ion: string, charge: number, gas: string, gasZ: number): 
   text: `Jónin {${ion}} hefur jafnmargar rafeindir og ${gas}atóm.`,
   fits: (z) => z - charge === gasZ,
   why: (z) =>
-    `${Name(z)} hefur ${counted(z, 'rafeind', 'rafeindir')} og jón þess með sömu hleðslu hefði því {${z} ${charge < 0 ? '+' : '−'} ${Math.abs(charge)} = ${z - charge}}. Hve margar hefur ${gas}?`,
+    `${Name(z)} hefur ${counted(z, 'rafeind', 'rafeindir')} og jón með sömu hleðslu hefði því {${z} ${charge < 0 ? '+' : '−'} ${Math.abs(charge)} = ${z - charge}}. Hve margar hefur ${gas}?`,
 });
 
 const inGroup = (z: number, ...groups: number[]) => {
@@ -131,7 +131,7 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
               : `Atóm stækka niður eftir flokki. Hvar er ${at(z).symbol} í flokknum miðað við Be og Ca?`,
       },
     ],
-    hint: 'Fyrri setningin segir hve margar gildisrafeindirnar eru, og þar með í hvaða flokki frumefnið er.',
+    hint: 'Fyrri setningin segir hve margar gildisrafeindirnar eru og þar með í hvaða flokki frumefnið er.',
     note: 'Tvær rafeindir eru lausar, en sú þriðja er kjarnarafeind á öðru hvolfi.',
   },
   {
@@ -142,13 +142,13 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
         fits: (z) => at(z).symbol === 'Cl',
         why: (z) =>
           at(z).symbol === 'F'
-            ? 'Flúor er nærri lagi, en rafeindirnar á litla öðru hvolfinu hrinda nýju rafeindinni meira frá sér.'
+            ? 'Flúor er nærri lagi, en annað hvolfið er svo lítið að rafeindirnar þar hrinda nýju rafeindinni meira frá sér.'
             : inGroup(z, 17)
               ? `Virka kjarnhleðslan er há í ${at(z).symbol}, en nýja rafeindin lendir á ${at(z).period}. hvolfi, langt frá kjarnanum.`
               : `Mest losnar þar sem virka kjarnhleðslan er há og pláss er fyrir eina rafeind enn í ysta undirhvolfinu. Á það við um ${at(z).symbol}?`,
       },
     ],
-    hint: 'Þetta var í hluta 5. Hvaða flokk vantar eina rafeind í fullt undirhvolf?',
+    hint: 'Þetta var í 5. hluta. Hvaða flokk vantar eina rafeind í fullt undirhvolf?',
     note: `Rafeindasækni klórs er {−348 kJ/mól}. Annað hvolfið í flúor er svo lítið að þar losnar aðeins minna.`,
   },
   {
@@ -159,8 +159,8 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
         fits: (z) => inGroup(z, 1) && z > 1,
         why: (z) =>
           z === 1
-            ? 'Vetni er málmleysingi, og oxíð þess með þessa formúlu er vatn.'
-            : `Í X₂O gefur hvert atóm eina rafeind, og oxíðið er basískt ef X er málmur. Á hvort tveggja við um ${at(z).symbol}?`,
+            ? 'Vetni er málmleysingi og oxíð þess með þessa formúlu er vatn.'
+            : `Í X₂O gefur hvert atóm eina rafeind og oxíðið er basískt ef X er málmur. Á hvort tveggja við um ${at(z).symbol}?`,
       },
       {
         text: 'Fyrsta jónunarorkan er lægri en í kalíum.',

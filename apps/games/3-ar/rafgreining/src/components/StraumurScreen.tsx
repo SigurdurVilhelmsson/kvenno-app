@@ -19,7 +19,7 @@ export function StraumurScreen(props: SectionProps) {
       words={
         <>
           <p>
-            <Unbroken text="Straumur er hleðsla á tíma: {1 amper} er {1 kúlomb} á sekúndu. Ef straumurinn og tíminn eru þekkt er hleðslan það líka, og hún segir hve margar rafeindir fóru um kerið." />
+            <Unbroken text="Straumur er hleðsla á tímaeiningu: {1 amper} er {1 kúlomb} á sekúndu. Ef straumurinn og tíminn eru þekktir er hleðslan það líka og hún segir hve margar rafeindir fóru um kerið." />
           </p>
           <FormulaLine>Q = I · t = n(e⁻) · F</FormulaLine>
           <p>

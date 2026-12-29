@@ -164,7 +164,7 @@ export function addWhy(item: AddItem): string {
   const degree = degreeWord(cationDegree(item));
   const first =
     carbons.length === 2
-      ? `Kolefnin í tvítenginu eru jafngild, svo katjónin verður ${degree} hvort sem vetnið fer á.`
+      ? `Kolefnin í tvítenginu eru jafngild, svo katjónin verður ${degree} á hvort þeirra sem vetnið fer.`
       : `Vetnið fer á það kolefni í tvítenginu sem hefur fleiri vetni og katjónin verður ${degree}.`;
   return `${first} ${JOINED[item.adds]}. Myndefnið heitir ${addProduct(item).name}.`;
 }

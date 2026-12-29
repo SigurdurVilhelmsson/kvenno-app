@@ -86,7 +86,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
       {
         id: 'katjon',
         text: 'Cl⁺',
-        why: 'Hér vantar heilt par upp á áttuna, en engin rafeind er stök.',
+        why: 'Hér vantar heilt par upp á áttundina, en engin rafeind er stök.',
       },
       {
         id: 'sameind',
@@ -102,7 +102,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
     options: [
       {
         id: 'klofnun',
-        text: 'Cl₂ → 2 Cl•',
+        text: 'Cl₂ → 2Cl•',
         correct: true,
         why: 'Engin stakeind er fyrir en tvær verða til. Þetta er upphafsskrefið og það þarf ljós.',
       },
@@ -160,7 +160,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
       },
       {
         id: 'brom',
-        text: 'Br₂ → 2 Br•',
+        text: 'Br₂ → 2Br•',
         why: 'Hér verða til tvær stakeindir. Þá fer keðja af stað.',
       },
       {
@@ -202,7 +202,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
         why: 'Þetta er 3° stakeind. Röðin er sú sama og hjá katjónum: 3° > 2° > 1° > metýl.',
       },
     ],
-    hint: 'Kolefni vantar eina rafeind upp á áttuna. Kolefnin í kring bæta það upp að hluta, alveg eins og hjá katjónum.',
+    hint: 'Kolefni vantar eina rafeind upp á áttundina. Kolefnin í kring bæta það upp að hluta, alveg eins og hjá katjónum.',
   },
   {
     id: 'hvar',
@@ -285,7 +285,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
     options: [
       {
         id: 'opnast',
-        text: 'Það opnast og ný einföld tengi myndast út á við',
+        text: 'Það opnast og ný eintengi myndast út á við',
         correct: true,
         why: 'Önnur rafeindin fer í σ-tengi við keðjuna og hin verður eftir á endanum.',
       },

@@ -12,7 +12,7 @@ export const OFN_TITLE = '5. Kjarnaofninn';
 export const PARTS_OF_REACTOR: readonly { name: string; job: string }[] = [
   { name: 'Eldsneyti', job: 'Klofnar og gefur varma og nýjar nifteindir.' },
   { name: 'Hemilefni', job: 'Hægir á nifteindunum.' },
-  { name: 'Hemilstangir', job: 'Gleypa nifteindir og stilla hraðann.' },
+  { name: 'Hemilstangir', job: 'Gleypa nifteindir og stilla hraða hvarfsins.' },
   { name: 'Kælivökvi', job: 'Flytur varmann burt, þangað sem hann sýður vatn.' },
   { name: 'Innilokunarkerfi', job: 'Heldur geisluninni inni.' },
 ];
@@ -67,7 +67,7 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
         id: 'B',
         text: 'B',
         correct: true,
-        why: 'Þetta eru hemilstangirnar. Þær eru dregnar upp til að herða á hvarfinu og ýtt niður til að hægja á því.',
+        why: 'Þetta eru hemilstangirnar. Þær eru dregnar upp til að herða á hvarfinu og þeim er ýtt niður til að hægja á því.',
       },
       {
         id: 'C',
@@ -101,12 +101,12 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'tvaer',
         text: 'Tvær',
-        why: 'Þá tvöfaldaðist fjöldi klofnana í hverri umferð. Væri aflið þá jafnt?',
+        why: 'Þá myndi fjöldi klofnana tvöfaldast í hverri umferð. Væri aflið þá jafnt?',
       },
       {
         id: 'engin',
         text: 'Engin',
-        why: 'Þá slokknaði á keðjuhvarfinu strax. Hvað þarf til að klofnanirnar haldi áfram?',
+        why: 'Þá myndi keðjuhvarfið strax deyja út. Hvað þarf til að klofnanirnar haldi áfram?',
       },
     ],
   },
@@ -120,7 +120,7 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
         id: 'klofnar',
         text: 'Hægar nifteindir kljúfa úran-235 en ekki úran-238',
         correct: true,
-        why: 'Ef of lítið er af úrani-235 gleypir úran-238 of margar nifteindir, og keðjuhvarfið deyr út.',
+        why: 'Ef of lítið er af úrani-235 gleypir úran-238 of margar nifteindir og keðjuhvarfið deyr út.',
       },
       {
         id: 'geislavirkt',
@@ -149,7 +149,7 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
         id: 'sundrun',
         text: 'Myndefni klofnunarinnar eru geislavirk og hita það áfram',
         correct: true,
-        why: 'Þau halda áfram að sundrast. Fyrst eftir stöðvun er varminn nokkur prósent af fullu afli, og það nægir til að bræða eldsneyti sem er ekki kælt.',
+        why: 'Þau halda áfram að sundrast. Fyrst eftir stöðvun er varminn nokkur prósent af fullu afli og það nægir til að bræða eldsneyti sem er ekki kælt.',
       },
       {
         id: 'nifteindir',
@@ -184,7 +184,7 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
           : near(typed, CS * 0.0014433, 0.05)
             ? 'Þetta er tíminn þar til {0,10 %} hafa sundrast. Spurt er um það sem er eftir.'
             : 'Einn þúsundasti er eftir. Hve marga helmingunartíma þarf til þess?',
-    worked: `Eftir 10 helmingunartíma er {1/1024} eftir, sem er tæplega {0,10 %}. Tíminn er um {10 · 30,1} = {301 ár}, eða nákvæmar {${Math.round(CS_YEARS)} ár}.`,
+    worked: `Eftir 10 helmingunartíma er {1/1024} eftir, sem er tæplega {0,10 %}. Tíminn er um {10 · 30,1} = {301 ár} eða nákvæmar {${Math.round(CS_YEARS)} ár}.`,
   },
   {
     id: 'samrunaver',
@@ -195,7 +195,7 @@ export const OFN_ITEMS: readonly PracticeItem[] = [
         id: 'halda',
         text: 'Erfitt er að halda eldsneytinu nógu heitu nógu lengi',
         correct: true,
-        why: 'Það er um hundrað milljón gráður og má hvergi snerta veggina. Því er haldið á lofti með segulsviði eða þjappað með leysigeislum.',
+        why: 'Það er um hundrað milljóna gráða heitt og má hvergi snerta veggina. Því er haldið á lofti með segulsviði eða þjappað með leysigeislum.',
       },
       {
         id: 'sjaldgaeft',

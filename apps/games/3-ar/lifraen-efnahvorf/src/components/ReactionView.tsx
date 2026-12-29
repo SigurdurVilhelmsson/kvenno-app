@@ -176,7 +176,7 @@ function Drawn({
             type="button"
             data-press-bond={index}
             aria-pressed={bond === index}
-            aria-label={`${order === 2 ? 'Tvítengi' : 'Tengi'} ${index + 1} í ${name}: ${word(a)} og ${word(b)}`}
+            aria-label={`${name}, ${order === 2 ? 'tvítengi' : 'tengi'} ${index + 1}: ${word(a)} og ${word(b)}`}
             onClick={() => onBond(index)}
             className={`${PRESS} ${
               bond === index
@@ -193,7 +193,7 @@ function Drawn({
             type="button"
             data-press-atom={id}
             aria-pressed={atom === id}
-            aria-label={`Atóm ${id + 1} í ${name}: ${word(id)}`}
+            aria-label={`${name}, atóm ${id + 1}: ${word(id)}`}
             onClick={() => onAtom(id)}
             className={`${PRESS} ${
               atom === id

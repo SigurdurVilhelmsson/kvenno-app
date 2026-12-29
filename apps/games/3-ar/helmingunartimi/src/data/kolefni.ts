@@ -72,7 +72,7 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
     kind: 'number',
     prompt: 'Hve gömul eru viðarkol úr fornu eldstæði?',
     given: `Í kolunum eru {${printDecimal(CHARCOAL)} %} af þeirri virkni kolefnis-14 sem er í nýjum viði. {t½ = 5730 ár}.`,
-    hint: 'Hlutfallið sem er eftir er þekkt. Leystu jöfnuna fyrir t.',
+    hint: 'Hlutfallið sem er eftir er þekkt. Einangraðu t í jöfnunni.',
     tolerance: 0,
     fields: [{ label: 'Aldur', unit: 'ár', answer: CHARCOAL_AGE, percent: 2, digits: 0 }],
     slip: ([typed]) =>
@@ -81,10 +81,10 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
         : near(typed, C14 * 2 * (1 - CHARCOAL / 100))
           ? 'Hér er reiknað með að jafnmikið sundrist á hverju ári. Hverfur jafnmikið þegar minna er eftir?'
           : near(typed, CHARCOAL_AGE / Math.LN10)
-            ? 'Hér er notað log, en í jöfnunni er náttúrlegi lógaritminn, ln.'
+            ? 'Hér er notað log, en í jöfnunni er náttúrlegi logrinn, ln.'
             : typed < 0
               ? 'Aldur getur ekki verið neikvæður. Hvernig er formerkið á ln af tölu sem er minni en 1?'
-              : 'Reiknaðu fyrst k, og svo ln af hlutfallinu sem er eftir. Það er −kt.',
+              : 'Reiknaðu fyrst k og svo ln af hlutfallinu sem er eftir. Það er −kt.',
     worked: `{k = 1,209 × 10⁻⁴ ár⁻¹} og {ln 0,873 = −0,1358}, svo kolin eru um {${about(CHARCOAL_AGE)} ára} gömul.`,
   },
   {
@@ -100,7 +100,7 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
         : near(typed, C14 / 2)
           ? 'Hér er reiknað með að jafnmikið sundrist á hverju ári. Hverfur jafnmikið þegar minna er eftir?'
           : near(typed, LINEN_AGE / Math.LN10)
-            ? 'Hér er notað log, en í jöfnunni er náttúrlegi lógaritminn, ln.'
+            ? 'Hér er notað log, en í jöfnunni er náttúrlegi logrinn, ln.'
             : 'Virkni má setja í jöfnuna í stað N. Finndu fyrst hve stór hluti hennar er eftir.',
     worked: `{10,2 / 13,6 = 0,750} og {ln 0,750 = −0,288}. Deilt með {k = 1,209 × 10⁻⁴ ár⁻¹} verða það um {${about(LINEN_AGE)} ár}.`,
   },
@@ -161,7 +161,7 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
         id: 'eldra',
         text: 'Það virðist eldra en það er',
         correct: true,
-        why: 'Í olíunni er ekkert kolefni-14 eftir. Tréð fær því minna af því úr loftinu en önnur tré, eins og það hefði sundrast.',
+        why: 'Í olíunni er ekkert kolefni-14 eftir. Tréð fær þess vegna minna kolefni-14 úr loftinu en önnur tré, eins og hluti af því hefði þegar sundrast.',
       },
       {
         id: 'yngra',

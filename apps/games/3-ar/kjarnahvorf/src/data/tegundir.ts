@@ -108,7 +108,7 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
       {
         id: 'a',
         text: 'Ör A',
-        why: 'Hún fer tvo reiti niður og tvo til vinstri. Hvaða eind tekur það með sér?',
+        why: 'Hún fer tvo reiti niður og tvo til vinstri. Hvaða eind tekur tvær nifteindir og tvær róteindir með sér?',
       },
       {
         id: 'b',
@@ -152,7 +152,7 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
         return 'Hér er róteind orðin að nifteind. Betasundrun er á hinn veginn.';
       return 'Fyrri talan er rétt. Hve margar eru róteindirnar og nifteindirnar eftir betasundrun?';
     },
-    worked: `Fyrir eru {33/27 = ${two(ratio(CO))}} og eftir eru {32/28 = ${two(ratio(NI))}}. Hlutfallið lækkar, svo kjarninn færist niður að beltinu.`,
+    worked: `Fyrir er hlutfallið {33/27 = ${two(ratio(CO))}} og eftir er það {32/28 = ${two(ratio(NI))}}. Hlutfallið lækkar, svo kjarninn færist niður að beltinu.`,
   },
   {
     id: 'fjolgar',
@@ -190,7 +190,7 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
   {
     id: 'rafsvid',
     kind: 'choice',
-    prompt: 'Þrír geislar fara milli hlaðinna platna. Hver þeirra er betaeindir?',
+    prompt: 'Þrír geislar fara milli hlaðinna platna. Í hverjum þeirra eru betaeindir?',
     inOrder: true,
     options: [
       {
@@ -225,7 +225,7 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
       order[0] === 'γ'
         ? 'Ljós með mikilli orku rekst sjaldan á. Er það þá auðvelt að stöðva?'
         : order[2] === 'γ'
-          ? 'Sú síðasta er rétt. Hvor hinna er þyngri og með meiri hleðslu, og rekst því fyrr á?'
+          ? 'Sá síðasti er réttur. Hvor hinna er þyngri og með meiri hleðslu og rekst því fyrr á?'
           : 'Þungar og hlaðnar eindir rekast oft á atóm á leiðinni. Hvað kemst þá lengst?',
     worked:
       'Pappírsblað stöðvar alfaeindir og þunnur málmur betaeindir. Gammageislar fara í gegnum hvort tveggja og þykkt blý þarf til að draga úr þeim.',
@@ -239,7 +239,7 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
       {
         id: 'edalgas',
         text: 'Það hvarfast við húðina og leysir hana upp',
-        why: 'Radon er eðalgas. Hve fúslega hvarfast þau?',
+        why: 'Radon er eðalgas. Hve auðveldlega hvarfast eðalgös?',
       },
       {
         id: 'nifteindir',

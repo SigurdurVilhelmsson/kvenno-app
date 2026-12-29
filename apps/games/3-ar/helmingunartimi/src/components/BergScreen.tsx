@@ -15,13 +15,13 @@ export function BergScreen(props: SectionProps) {
     <TaughtSection
       {...props}
       title={BERG_TITLE}
-      heading="Lokaefnið segir hve mikið var í upphafi"
+      heading="Lokamyndefnið segir hve mikið var í upphafi"
       items={BERG_ITEMS}
       words={
         <>
           <p>
             Enginn mældi úranið þegar bergið storknaði. En hvert atóm sem hefur sundrast varð að
-            einu blýatómi, og það er enn í berginu:
+            einu blýatómi og það er enn í berginu:
           </p>
           <FormulaLine>N₀ = N(úran) + N(blý)</FormulaLine>
           <p>

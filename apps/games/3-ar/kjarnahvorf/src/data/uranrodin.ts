@@ -50,7 +50,7 @@ export const LEID = {
   heading: 'Hvaða leið liggur frá úrani til blýs?',
   body: 'Úran-238 er óstöðugt og verður að lokum að blýi-206. Veldu eina sundrun í einu þar til þú kemur þangað.',
   found:
-    'Átta alfasundranir og sex betasundranir, í hvaða röð sem er. Aðeins alfasundrun lækkar massatöluna, svo hún segir til um fjölda þeirra. Betasundranirnar bæta svo upp róteindirnar.',
+    'Átta alfasundranir og sex betasundranir, í hvaða röð sem er. Aðeins alfasundrun lækkar massatöluna, svo massatalan segir til um fjölda alfasundrana. Betasundranirnar bæta svo upp róteindirnar.',
 };
 
 /** What a student who has the mass number right, but not the protons, is told. */

@@ -91,7 +91,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'virinn',
         text: 'Þær fara um vírinn að spennugjafanum',
-        why: 'Hvaða agnir bera strauminn í vírnum, og hvaða agnir í bráðinni?',
+        why: 'Hvaða agnir bera strauminn í vírnum og hvaða agnir í bráðinni?',
       },
     ],
   },
@@ -132,7 +132,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
         id: 'br2',
         text: 'Bróm, Br₂',
         correct: true,
-        why: 'Br⁻ missir þar rafeindir: {2Br⁻ → Br₂ + 2e⁻}. Brúnn brómreykur stígur upp.',
+        why: 'Br⁻ missir þar rafeindir: {2Br⁻ → Br₂ + 2e⁻}. Brún brómgufa stígur upp.',
       },
       {
         id: 'pb',

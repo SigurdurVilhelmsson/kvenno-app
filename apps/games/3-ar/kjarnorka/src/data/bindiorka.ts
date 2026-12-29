@@ -57,7 +57,7 @@ export const BINDIORKA_ITEMS: readonly PracticeItem[] = [
     fields: [{ label: 'Massi', unit: 'amu', answer: looseMass('Be-9'), digits: 4 }],
     slip: ([typed]) =>
       near(typed, 5 * PROTON + 4 * NEUTRON, 0.00004)
-        ? 'Hér eru róteindirnar fimm og nifteindirnar fjórar. Hvora töluna segir sætistalan?'
+        ? 'Hér eru róteindirnar fimm og nifteindirnar fjórar. Hvort segir sætistalan til um fjölda róteinda eða nifteinda?'
         : near(typed, 4 * PROTON + 9 * NEUTRON, 0.0005)
           ? 'Talan 9 er fjöldi allra kjarnaeinda, bæði róteinda og nifteinda.'
           : near(typed, 9, 0.0001)
@@ -93,12 +93,12 @@ export const BINDIORKA_ITEMS: readonly PracticeItem[] = [
         id: 'sundra',
         text: 'Orkan sem þarf til að sundra honum í stakar kjarnaeindir',
         correct: true,
-        why: 'Jafnmikil orka losnaði þegar kjarninn varð til úr eindunum, og massinn minnkaði sem henni nemur.',
+        why: 'Jafnmikil orka losnaði þegar kjarninn varð til úr eindunum og massinn minnkaði sem henni nemur.',
       },
       {
         id: 'geymd',
         text: 'Orkan sem er geymd í kjarnanum og losnar úr honum þegar hann klofnar',
-        why: 'Ef svo væri fengist orka með því að slíta eindirnar hverja frá annarri. Toga þær hver í aðra eða hrinda þær?',
+        why: 'Ef svo væri fengist orka með því að slíta eindirnar hverja frá annarri. Toga þær hver í aðra eða hrinda þær hver annarri frá sér?',
       },
       {
         id: 'rafeindir',

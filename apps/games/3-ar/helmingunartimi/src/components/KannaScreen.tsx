@@ -14,7 +14,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
-import { useIsWide } from '@shared/utils';
+import { counted, countForm, useIsWide } from '@shared/utils';
 
 import {
   ALDUR,
@@ -164,7 +164,7 @@ function Tilviljun({ onDone }: { onDone: () => void }) {
             viewBox={`-3 -3 ${size.width + 6} ${size.height + 6}`}
             className="block h-auto w-full"
             role="img"
-            aria-label={`Sýni með 400 kjörnum. ${count} þeirra eru heilir þegar ${step * STEP} sekúndur eru liðnar. Kjarnarnir A, B og C eru merktir.`}
+            aria-label={`Sýni með 400 kjörnum. ${count} þeirra ${countForm(count, 'er heill', 'eru heilir')} þegar ${step * STEP} sekúndur eru liðnar. Kjarnarnir A, B og C eru merktir.`}
             data-live
           >
             <Kjarnar whole={sample.map((decayedIn) => decayedIn === null)} columns={COLUMNS}>
@@ -307,7 +307,9 @@ function Ferill({ onDone }: { onDone: () => void }) {
           onChange={set}
         />
         <p className="text-sm text-warm-800" role="status">
-          <strong className="whitespace-nowrap">{nucleiAt(now)} kjarnar eru eftir.</strong>{' '}
+          <strong className="whitespace-nowrap">
+            {counted(nucleiAt(now), 'kjarni er', 'kjarnar eru')} eftir.
+          </strong>{' '}
           {isHalf(passed) && 'Það er um helmingur.'}
         </p>
         <table className="w-full table-fixed text-center text-sm text-warm-800" data-readings>

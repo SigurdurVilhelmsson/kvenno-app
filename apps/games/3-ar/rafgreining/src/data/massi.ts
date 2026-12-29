@@ -33,7 +33,7 @@ export const SILFRUN = {
   heading: 'Hvað ræður því hve mikið silfur sest á skeiðina?',
   body: 'Skeið er silfruð í lausn með Ag⁺. Prófaðu ólíkan straum og ólíkan tíma. Finndu tvær leiðir að sama massa.',
   found:
-    'Massinn fer eftir straumi sinnum tíma. Tvöfaldur straumur í hálfan tíma gefur það sama, því jafnmargar rafeindir fara þá um kerið. Margfeldið heitir hleðsla: {Q = I · t}.',
+    'Massinn fer eftir straumi sinnum tíma. Tvöfaldur straumur í helmingi styttri tíma gefur það sama, því jafnmargar rafeindir fara þá um kerið. Margfeldið heitir hleðsla: {Q = I · t}.',
 };
 
 export const SERIES: PredictionCard = {
