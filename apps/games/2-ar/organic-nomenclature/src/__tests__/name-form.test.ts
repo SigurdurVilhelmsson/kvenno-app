@@ -3,12 +3,14 @@ import { join, resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { nameMolecule } from '@shared/engine/iupac';
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
+
 import { molecules } from '../components/Level2';
 import { LEVEL3_CHALLENGES, LEVEL3_EXTRA_ITEMS, LEVEL3_ITEMS } from '../components/Level3';
 import { BUILD_CHALLENGES } from '../components/StructureFromNameChallenge';
 import { PRACTICES } from '../data/naming-practice';
-import { nameMolecule } from '../utils/iupac';
-import { BOND_ENDINGS, CHAIN_STEMS, nameChain, numbered, type BondType } from '../utils/naming';
+import { BOND_ENDINGS, nameChain, numbered, type BondType } from '../utils/naming';
 
 /**
  * How the game writes a name (Siggi, 2026-12-23: "Use the IUPAC numbering and hyphen rules,

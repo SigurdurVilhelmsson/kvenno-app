@@ -119,7 +119,23 @@ function best(
   return storedTotal === total ? Math.max(stored ?? 0, correct) : correct;
 }
 
+/**
+ * EFNA3LÍ05, the third year's elective on organic and biochemistry, uses two sections of this
+ * game in its third week, so the Year 3 list carries a card for it too and opens it with `?ar=3`.
+ * The way back then leads to the list the student came from, and the menu names the two.
+ */
+const OWN_LIST = '/efnafraedi/2-ar/games/';
+const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
+export const YEAR_3_SECTIONS =
+  'Námsefni EFNA3LÍ05: 3. Svigrúmablöndun og skautun, og svo σ- og π-tengi í stærri sameindum.';
+
+function openedFromYear3(): boolean {
+  return new URLSearchParams(window.location.search).get('ar') === '3';
+}
+
 function App() {
+  const [fromYear3] = useState(openedFromYear3);
+  const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
   const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'vsepr-geometry-progress',
@@ -230,12 +246,22 @@ function App() {
   // Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
-      <Header variant="game" backHref="/efnafraedi/2-ar/games/" gameTitle="VSEPR-rúmfræði" />
+      <Header variant="game" backHref={gamesList} gameTitle="VSEPR-rúmfræði" />
       <div className="min-h-screen p-3 sm:p-4 md:p-8 phone:p-3">
         <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
-          <p className="text-center text-warm-600 mb-8 phone:mb-3 phone:text-sm">
+          <p
+            className={`text-center text-warm-600 phone:text-sm ${fromYear3 ? 'mb-2' : 'mb-8 phone:mb-3'}`}
+          >
             Lærðu um lögun sameinda og VSEPR-kenninguna
           </p>
+          {fromYear3 && (
+            <p
+              data-course-sections
+              className="text-center text-sm font-semibold text-teal-800 mb-8 phone:mb-3"
+            >
+              {YEAR_3_SECTIONS}
+            </p>
+          )}
 
           <div className="space-y-4 phone:space-y-3">
             {/* Kanna stands first: its three predictions are the questions the levels answer. */}
@@ -331,7 +357,7 @@ function App() {
             Rafeindabygging → Oxun og afoxun → Lewis-formúlur → <u>VSEPR</u> → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kaflar 7–8 — Efnafræði 2e</div>
-          <MoreGamesLink href="/efnafraedi/2-ar/games/" />
+          <MoreGamesLink href={gamesList} />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}
           {anyProgress && (

@@ -213,7 +213,7 @@ precedence the two after part 3 (both below).
   and the menu keeps the best run (`naming.groups`, `naming.rings` in the saved progress).
 - **No name is stored.** A molecule is one line of SMILES in `src/data/naming-practice.ts`.
   `packages/shared/engine/molecule.ts` reads a small subset (`C`, brackets, ring digits, `=`, `#`, aromatic
-  `c`) and refuses the rest; `src/utils/iupac.ts` names it (`nameMolecule`: the parent, every
+  `c`) and refuses the rest; `packages/shared/engine/iupac.ts` names it (`nameMolecule`: the parent, every
   numbering that is right, the name's parts); `moleculeLayout.ts` beside it places the carbons;
   `src/utils/nameSlots.ts` builds the name's parts, the chips offered for each and every sentence
   of feedback. `naming-practice.test.ts` holds each molecule to a name written out by hand.
@@ -288,7 +288,7 @@ two above (`BONDS_PRACTICE`, `BENZENE_PRACTICE` in `src/data/naming-practice.ts`
   `name-practice-screen.test.tsx` fail on either name in a description or a prompt.
 - **Two writers of a name, one form.** `numbered()` in `utils/naming.ts` writes the names of
   parts 1 to 3 from a stem, one number and an ending, and was not widened for a diene. The drawn
-  practices' names are written by the engine's `joinParts` (`utils/iupac.ts`) from the parts the
+  practices' names are written by the engine's `joinParts` (`packages/shared/engine/iupac.ts`) from the parts the
   structure gives. `name-form.test.ts` holds both to the three rules of the ruling of 2026-12-23,
   so a name of either writer that breaks the form fails there.
 - **The rule where the two IUPAC editions differ.** The engine takes the chain with the most
@@ -314,7 +314,7 @@ ruling of 2026-12-23 asked for is built. What they add:
   where the atom is (`[data-oxygen]`) and draws C=O with two lines. Only a carbon can be pressed.
   Each opening adds the one new rule of the drawing, that O is oxygen and that hydrogen is drawn
   only in an OH group (`DRAWING_RULE_OXYGEN`).
-- **The engine reads the group the name ends on** (`readFamilies` in `utils/families.ts`): OH on a
+- **The engine reads the group the name ends on** (`readFamilies` in `packages/shared/engine/families.ts`): OH on a
   carbon is an alkóhól, C=O inside a chain or a ring a ketón, C=O at the end of a chain an
   aldehýð, COOH a karboxýlsýra, and COOH with a carbon in place of its hydrogen an ester. Where
   two different groups meet, the one later in the booklet's order (alkóhól, ketón, aldehýð, ester,
@@ -385,12 +385,17 @@ stand last on the menu under the course's name, so that a second-year student se
 part ends, and carry no `Ítarefni`: that mark is for a second-year section, and here the heading
 says whose the cards are.
 
+**The Year 3 list carries the game too since 2026-12-29**, first under EFNA3LÍ05, and opens it with
+`?ar=3`. Both links then lead back to that list and the menu names what the course uses
+(`YEAR_3_SECTIONS`; `year-3-visit.test.tsx`). Nothing else differs: part 3's Ítarefni keep their
+mark, since the four cards here teach the same things with a count.
+
 **Halógenar og greinóttir hliðarhópar** and **Eterar, amín og amíð** are the drawn practices' own
 screen, engine and three steps (`HALOGENS_PRACTICE`, `AMINES_PRACTICE`). What they add:
 
 - **A prediction may stand before any molecule** (`before` on an opening in
   `NamingOpenings.tsx`), so a new idea is met where it is first needed. A second run poses none.
-- **The reader takes `F`, `Cl`, `Br` and `N`**, and `utils/families.ts` (`utils/oxygen.ts` until
+- **The reader takes `F`, `Cl`, `Br` and `N`**, and `packages/shared/engine/families.ts` (`utils/oxygen.ts` until
   then) reads amín and amíð beside the oxygen families. An eter's smaller half with its oxygen is a
   side group (`metoxý`, `etoxý`).
 - **Branched side groups have the booklet's names**, `ísóprópýl` and `tert-bútýl`, and no other: the
@@ -551,10 +556,10 @@ src/utils/nameCheck.ts                     a name read into parts, which parts a
 src/utils/progress.ts                      the saved results and the one-time move of Byggja's
 src/utils/skeleton.ts                      longest chain, side groups, numbering and name of a drawing
 src/utils/nameTray.ts                      the chip rows and every sentence of Lengsta keðjan's feedback
-src/utils/families.ts                      the groups with oxygen or nitur and which one the name ends on
+packages/shared/engine/families.ts      the groups with oxygen or nitur and which one the name ends on
 src/utils/spatial.ts                       which forms a molecule has, their names, which group has priority
 src/utils/structure.ts                     a structure built from a name, and whether two are the same
-src/utils/iupac.ts                         the name of a molecule worked out from its structure
+packages/shared/engine/iupac.ts         the name of a molecule worked out from its structure
 src/utils/nameSlots.ts                     the parts of a name, the chips for each, the feedback
 src/utils/naming.ts                        CHAIN_STEMS, chain naming and numbering, bond rules
 src/utils/organicConverter.ts              part 2 molecule → AnimatedMolecule, explicit positions

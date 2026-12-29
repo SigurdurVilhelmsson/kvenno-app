@@ -43,6 +43,10 @@ export const BOND = 44;
 /** Room round the outermost carbons, for their touch targets and number badges. */
 export const MARGIN = 28;
 
+/** The same two for a small drawing, which nobody presses. */
+export const SMALL_BOND = 33;
+export const SMALL_MARGIN = 20;
+
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 const step = (from: Point, degrees: number, length: number): Point => ({

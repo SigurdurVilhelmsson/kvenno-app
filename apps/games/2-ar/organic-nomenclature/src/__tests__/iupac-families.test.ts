@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSmiles } from '@shared/engine/molecule';
-
-import { readFamilies } from '../utils/families';
+import { readFamilies } from '@shared/engine/families';
 import {
   bookletNumberingAgrees,
   esterAlkylOf,
@@ -10,7 +8,8 @@ import {
   numberingsOf,
   parentCandidates,
   sideGroupsOf,
-} from '../utils/iupac';
+} from '@shared/engine/iupac';
+import { parseSmiles } from '@shared/engine/molecule';
 
 /**
  * The booklet's five families with oxygen (EFNA2EH05, "Lífræn efnafræði – Nafnakerfið"):

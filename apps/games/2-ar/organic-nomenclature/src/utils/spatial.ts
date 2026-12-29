@@ -1,3 +1,4 @@
+import { nameMolecule } from '@shared/engine/iupac';
 import {
   hydrogensOn,
   neighbours,
@@ -6,8 +7,6 @@ import {
   type Halogen,
   type Molecule,
 } from '@shared/engine/molecule';
-
-import { nameMolecule } from './iupac';
 
 /**
  * Rúmhverfur: molecules with the same bonds and a different shape, because something in them
@@ -30,6 +29,8 @@ export const ATOMIC_NUMBER: Record<Element | 'H', number> = {
   C: 6,
   N: 7,
   O: 8,
+  // A nitro group ranks by its first atom, nitrogen.
+  'NO₂': 7,
   F: 9,
   Cl: 17,
   Br: 35,

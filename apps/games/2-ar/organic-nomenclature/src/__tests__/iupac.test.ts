@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseSmiles } from '@shared/engine/molecule';
-
 import {
   bookletNumberingAgrees,
   compareIcelandic,
@@ -10,7 +8,8 @@ import {
   numberingsOf,
   parentCandidates,
   sideGroupsOf,
-} from '../utils/iupac';
+} from '@shared/engine/iupac';
+import { parseSmiles } from '@shared/engine/molecule';
 
 /**
  * The practices on the booklet's topics store molecules and no names. These tests hold the

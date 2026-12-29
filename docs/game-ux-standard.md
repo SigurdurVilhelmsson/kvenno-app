@@ -107,12 +107,12 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | ------- | -------------------------------------------------------- |
 | Lausnir | the problem in ppm or ppb, after part 3's `N af 10 rétt` |
 
-| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                   |
-| -------------------- | ----------------------------------------------------------------- |
+| Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                                                           |
+| -------------------- | --------------------------------------------------------------------------------------------------------- |
 | Oxun og afoxun       | the cards Kerspenna, Jöfnur í súrri lausn and Jöfnur í basískri lausn (part 3, half-reactions, is taught) |
-| Millisameindakraftar | the card Samþynningareiginleikar                                  |
-| Lögmál Hess          | the two Born-Haber puzzles, after part 2's `N af 6 rétt`          |
-| Lífræn nafnagift     | eter, amín, amíð and cis and trans, after part 3's `N af 11 rétt` |
+| Millisameindakraftar | the card Samþynningareiginleikar                                                                          |
+| Lögmál Hess          | the two Born-Haber puzzles, after part 2's `N af 6 rétt`                                                  |
+| Lífræn nafnagift     | eter, amín, amíð and cis and trans, after part 3's `N af 11 rétt`                                         |
 
 | Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                               |
 | ----------------- | ----------------------------------------------------------------------------- |
@@ -714,6 +714,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `3-ar/rafgreining` | Aligned from the start (2026-12-28): menu, Kanna (a power supply raised until the electrons turn, then molten salt against salt water), 1. Rafkerið, 2. Vatnslausnir (what reacts, read from a table of E°), Hvað ræður massanum? (a spoon silvered until two ways give the same mass, uncounted), 3. Frá straumi til massa, 4. Rafhúðun og ál. |
 | `3-ar/kjarnahvorf` | Aligned from the start (2026-12-28): menu, Kanna (neutrons added until four elements have a stable nucleus, then two predictions on decay), 1. Kjarnajöfnur, 2. Stöðugir kjarnar, 3. Tegundir sundrunar, Úranröðin (uranium to lead one decay at a time, uncounted), 4. Geislasundrunarraðir, 5. Frumefnabreytingar. |
 | `3-ar/thermodynamics-predictor` | Aligned: menu, Gerist það af sjálfu sér? (from entropy to ΔG), Formerki ΔS (the sign read from the moles of gas), ΔG° og hitastig, four parts, Keppnishamur. |
+| `3-ar/lifraen-efnahvorf`     | Aligned: menu, Hvar eru rafeindirnar? (two predictions, a search), Kjarnsækin og rafsækin efni, Sveigðar örvar (arrows the student draws), Kjarnsækin skiptihvörf, SN1 og SN2, Hvörf á bensenhring, Álagningarhvörf, Oxun og afoxun, Stakeindir og fjölliður, and the practice Hvað myndast? (kind, then product). |
 
 A game with no row has not been moved: a year-3 game among them carries the shared menu cards
 (`MenuCard`, 2026-11-17) and nothing more. The table has a row per game and no count of the rest,

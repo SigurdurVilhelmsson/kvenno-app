@@ -34,6 +34,7 @@ function otherAtom(
     } ${listed(where)}.`;
   }
   if (element === 'O') return ' OH-hópur.';
+  if (element === 'NO₂') return ' NO₂-hópur.';
   return element === 'N' ? ' NH₂-hópur.' : ` Halógeninn ${element}.`;
 }
 

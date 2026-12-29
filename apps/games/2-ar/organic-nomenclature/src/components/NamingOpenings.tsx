@@ -1,8 +1,21 @@
 import { type ReactNode } from 'react';
 
 import { LineView } from '@shared/components/LineDrawing';
+import {
+  esterAlkylOf,
+  FAMILY_SUFFIX,
+  ISOPROPYL,
+  joinParts,
+  nameMolecule,
+  numberingsOf,
+  partsWith,
+  sideGroupsOf,
+  TERT_BUTYL,
+  type NamePart,
+} from '@shared/engine/iupac';
 import { parseSmiles, type Molecule } from '@shared/engine/molecule';
 import { listed } from '@shared/engine/moleculeWords';
+import { capitalised, CHAIN_STEMS } from '@shared/engine/organicStems';
 
 import {
   ACIDS_PRACTICE,
@@ -16,25 +29,13 @@ import {
   type PracticeId,
 } from '../data/naming-practice';
 import {
-  esterAlkylOf,
-  FAMILY_SUFFIX,
-  ISOPROPYL,
-  joinParts,
-  nameMolecule,
-  numberingsOf,
-  partsWith,
-  sideGroupsOf,
-  TERT_BUTYL,
-  type NamePart,
-} from '../utils/iupac';
-import {
   describeMarked,
   describeNumbered,
   numbersOf,
   PHENYL,
   withCarbons,
 } from '../utils/nameSlots';
-import { BOND_ENDINGS, capitalised, CHAIN_STEMS } from '../utils/naming';
+import { BOND_ENDINGS } from '../utils/naming';
 
 /**
  * The predictions the naming practices open on, and those that stand before a molecule

@@ -1,4 +1,5 @@
-import { capitalised, CHAIN_STEMS } from '../utils/naming';
+import { capitalised, CHAIN_STEMS } from '@shared/engine/organicStems';
+
 import {
   ATOMIC_NUMBER,
   cisTransName,

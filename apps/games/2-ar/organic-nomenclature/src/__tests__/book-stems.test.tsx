@@ -2,10 +2,11 @@
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { CHAIN_STEMS } from '@shared/engine/organicStems';
+
 import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { StructureFromNameChallenge } from '../components/StructureFromNameChallenge';
-import { CHAIN_STEMS } from '../utils/naming';
 import { begin, clockPastGuards } from './play';
 
 /**
