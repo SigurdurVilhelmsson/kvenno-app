@@ -75,7 +75,7 @@ describe('CatalystEffectDemo', () => {
       <CatalystEffectDemo temperature={300} baseActivationEnergy={60} />
     );
     const text = () => container.textContent ?? '';
-    const times = () => /er hvarfið um (.+?) sinnum hraðara/.exec(text())?.[1];
+    const times = () => /er hvarfið um (.+?) sinn(?:i|um) hraðara/.exec(text())?.[1];
     expect(text()).toContain('Hitastigið (300 K) og virkjunarorkan án hvata (60 kJ/mól)');
     const cold = times();
     expect(cold).toBeTruthy();

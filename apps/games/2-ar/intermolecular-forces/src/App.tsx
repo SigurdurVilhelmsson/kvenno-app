@@ -252,7 +252,7 @@ function App() {
               data-level-card="vetnistengi"
               onClick={() => setActiveLevel('vetnistengi')}
               title={VETNISTENGI_TITLE}
-              description="Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda"
+              description="Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda."
               result={
                 progress.vetnistengiTotal !== undefined
                   ? resultLabel(progress.vetnistengiCorrect, progress.vetnistengiTotal)
@@ -287,7 +287,7 @@ function App() {
               data-level-card="naermynd"
               onClick={() => setActiveLevel('naermynd')}
               title={NAERMYND_TITLE}
-              description="Sjáðu gufuna yfir vatni og alkóhólum, og hvað er í bólunum þegar vatn sýður."
+              description="Sjáðu gufuna yfir vatni og alkóhólum og hvað er í bólunum þegar vatn sýður."
             />
 
             {/* Phase changes, heating curves and phase diagrams (ch. 10.3 and 10.4). */}
@@ -297,7 +297,7 @@ function App() {
               data-level-card="fasar"
               onClick={() => setActiveLevel('fasar')}
               title={FASAR_TITLE}
-              description="Hitunarferlar, bræðsluvermi og gufunarvermi, og hvernig fasarit er lesið"
+              description="Hitunarferlar, bræðsluvermi og gufunarvermi, og hvernig fasarit er lesið."
               result={
                 progress.fasarTotal !== undefined
                   ? resultLabel(progress.fasarCorrect, progress.fasarTotal)
@@ -324,7 +324,7 @@ function App() {
               onClick={() => setActiveLevel('lausnir')}
               title={LAUSNIR_TITLE}
               extra
-              description="Gufunarþrýstingur, suðumark, frostmark og osmósa lausna"
+              description="Gufunarþrýstingur, suðumark, frostmark og osmósa lausna."
               result={
                 progress.lausnirTotal !== undefined
                   ? resultLabel(progress.lausnirCorrect, progress.lausnirTotal)

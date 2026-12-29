@@ -50,7 +50,7 @@ export const configPuzzles: ElectronConfigPuzzle[] = [
     orbitalOrder: ['1s', '2s', '2p'],
     electronCounts: [2, 2, 4],
     explanation_is:
-      'Fjórar rafeindir fara í 2p. Svigrúmin þar eru þrjú, svo tvær rafeindir parast og tvær eru stakar.',
+      'Fjórar rafeindir fara í 2p. Svigrúmin þar eru þrjú, svo tvær rafeindir parast og tvær eru óparaðar.',
   },
   {
     id: 5,

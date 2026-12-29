@@ -149,11 +149,11 @@ export function numberSlip(item: NumericItem, value: number): string | null {
     case 'eftir':
       return near(100 - key) ? 'Þetta er hlutinn sem hefur hvarfast, ekki sá sem er eftir.' : null;
     case 'virkjun':
-      if (near(key * 1000)) return 'Þetta er Ea í J/mól. Deildu með 1000 fyrir kJ/mól.';
+      if (near(key * 1000)) return 'Þetta er Ea í J/mól. Deildu með 1000 til að fá kJ/mól.';
       if (near(key / Math.LN10))
         return 'Þú notaðir log, en jafnan notar náttúrlega lógaritmann ln.';
       if (near(-key))
-        return 'Formerkið snýst við: k₂ á að fylgja T₂, og hærra hitastig gefur stærra k.';
+        return 'Formerkið er öfugt: k₂ á að fylgja T₂ og hærra hitastig gefur stærra k.';
       return null;
   }
 }
@@ -211,7 +211,7 @@ export function working(item: HeildunItem): string[] {
     case 'tvofalt':
       return [
         'Fyrsta stigs: t½ = ln 2/k. Upphafsstyrkurinn kemur hvergi fyrir, svo helmingunartíminn er sá sami hver sem hann er.',
-        'Núllta stigs tvöfaldast t½ = [A]₀/(2k) með [A]₀, og annars stigs helmingast t½ = 1/(k[A]₀).',
+        'Í núllta stigs hvarfi tvöfaldast t½ = [A]₀/(2k) með [A]₀ og í annars stigs hvarfi helmingast t½ = 1/(k[A]₀).',
       ];
   }
 }
@@ -351,7 +351,7 @@ function Kanna() {
       </div>
       <InfoBox kind="remember">
         Helmingunartími 1. stigs hvarfs er alltaf sá sami, hver sem styrkurinn er. Þess vegna er
-        hægt að nota hann um geislavirkar samsætur, sem klofna eftir 1. stigs hraðalögmáli.
+        hægt að nota hann um geislavirkar samsætur, sem sundrast eftir 1. stigs hraðalögmáli.
       </InfoBox>
     </section>
   );
@@ -620,7 +620,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
             onMenu={onBack}
             onAgain={handleAgain}
           >
-            Heildaða hraðalögmálið segir hvað er eftir eftir tímann t, og Arrheniusarjafnan hvernig
+            Heildaða hraðalögmálið segir hvað er eftir eftir tímann t og Arrheniusarjafnan hvernig
             hitastig breytir k.
           </ResultScreen>
         </div>

@@ -237,7 +237,7 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       </div>
       <p className="mb-3 text-xs text-warm-500">
         {step.boil
-          ? 'Bólurnar og gufan yfir vatninu eru ekki teiknaðar á kvarða.'
+          ? 'Bólurnar og gufan yfir vatninu eru ekki teiknaðar í réttum hlutföllum.'
           : `Hver sameind í gufunni stendur fyrir um ${PER_KPA} kPa, svo að fjöldinn er námundaður. Í raun er gufan miklu þynnri en vökvinn.`}{' '}
         Rautt er súrefni, grátt kolefni og hvítt vetni; vetnisatómin á kolefninu eru ekki teiknuð.
         Gufunarþrýstingurinn er úr bókinni (kafli 10 og viðauki).

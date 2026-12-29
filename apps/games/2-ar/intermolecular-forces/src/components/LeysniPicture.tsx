@@ -182,7 +182,7 @@ export function LeysniPicture({
     <CardPicture
       width={WIDTH}
       height={HEIGHT}
-      label={`${solute.name}, ${solute.formula}, og bikarglas með ${solvent.formula}. Í þriðja glasinu er hrært í hvoru tveggja saman: ${revealed ? seen : 'það sem gerist þar er það sem spurt er um'}.`}
+      label={`${solute.name}, ${solute.formula}, og bikarglas með ${solvent.formula}. Í þriðja glasinu er hvoru tveggja hrært saman: ${revealed ? seen : 'það sem gerist þar er það sem spurt er um'}.`}
       columns={[
         { at: SAMPLE, name: solute.formula },
         { at: SOLVENT.x + SOLVENT.width / 2, name: solvent.formula },

@@ -110,7 +110,7 @@ describe('Varmamælingar and Tengjaorka: what a first wrong verdict says', () =>
   it('has a way back into the calculation for each of its three topics', () => {
     const topics = new Set(HEAT_PROBLEMS.map((p) => p.topic));
     expect([...topics].sort()).toEqual(['mcdt', 'tengi', 'varmamaelir']);
-    expect(heatMethod('mcdt')).toContain('q = m · c · ΔT');
+    expect(heatMethod('mcdt')).toContain('q = c × m × ΔT');
     expect(heatMethod('varmamaelir')).toContain('q(hvarf) = −q(lausn)');
     expect(heatMethod('tengi')).toContain('Σ D(rofin tengi) − Σ D(mynduð tengi)');
   });

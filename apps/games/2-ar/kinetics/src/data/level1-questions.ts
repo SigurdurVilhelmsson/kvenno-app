@@ -35,7 +35,7 @@ export const challenges: KineticsChallenge[] = [
     id: 1,
     title: 'Hvað er hvarfhraði?',
     question:
-      'Hvarfið A → B tekur 10 sekúndur og styrkur A breytist úr 1,0 M í 0,5 M. Hver er meðalhraðinn?',
+      'Í hvarfinu A → B lækkar styrkur A úr 1,0 M í 0,5 M á 10 sekúndum. Hver er meðalhraðinn?',
     type: 'multiple_choice',
     options: [
       {
@@ -75,7 +75,7 @@ export const challenges: KineticsChallenge[] = [
   {
     id: 2,
     title: 'Áhrif styrks',
-    question: 'Ef styrkur hvarfefnis tvöfaldast, hvað gerist við hraðann í 1. stigs hvarfi?',
+    question: 'Ef styrkur hvarfefnis tvöfaldast, hvað verður um hraðann í 1. stigs hvarfi?',
     type: 'multiple_choice',
     options: [
       {
@@ -88,19 +88,19 @@ export const challenges: KineticsChallenge[] = [
         id: 'b',
         text: 'Hraðinn helst sá sami',
         correct: false,
-        explanation: 'Þetta myndi gilda fyrir 0. stigs hvörf.',
+        explanation: 'Þetta myndi gilda um 0. stigs hvörf.',
       },
       {
         id: 'c',
         text: 'Hraðinn fjórfaldast',
         correct: false,
-        explanation: 'Þetta myndi gilda fyrir 2. stigs hvörf.',
+        explanation: 'Þetta myndi gilda um 2. stigs hvörf.',
       },
       {
         id: 'd',
         text: 'Hraðinn helmingast',
         correct: false,
-        explanation: 'Hærri styrkur leiðir til hraðari hvörfunar.',
+        explanation: 'Hærri styrkur gerir hvarfið hraðara, ekki hægara.',
       },
     ],
     hints: {
@@ -116,7 +116,7 @@ export const challenges: KineticsChallenge[] = [
   {
     id: 3,
     title: 'Hitastig og hraði',
-    question: 'Hvers vegna hraðar hitastig efnahvörf?',
+    question: 'Hvers vegna hraðar hærra hitastig efnahvörfum?',
     type: 'multiple_choice',
     options: [
       {
@@ -157,7 +157,7 @@ export const challenges: KineticsChallenge[] = [
   {
     id: 4,
     title: 'Hvatar',
-    question: 'Hvernig hraðar hvati efnahvörf?',
+    question: 'Hvernig hraðar hvati efnahvörfum?',
     type: 'multiple_choice',
     options: [
       {
@@ -180,14 +180,14 @@ export const challenges: KineticsChallenge[] = [
       },
       {
         id: 'd',
-        text: 'Hvati breytir jafnvæginu til hægri',
+        text: 'Hvati hliðrar jafnvæginu til hægri',
         correct: false,
-        explanation: 'Hvatar hraða bæði fram- og bakhvörf jafnt.',
+        explanation: 'Hvatar hraða bæði fram- og bakhvörfum jafnt.',
       },
     ],
     hints: {
       topic: 'Þetta snýst um hvata',
-      strategy: 'Hvatar taka þátt en myndast aftur í lok hvarfsins',
+      strategy: 'Hvatar taka þátt í hvarfinu en myndast aftur í lok þess.',
       method: 'Hvati lækkar virkjunarorku (Ea) með því að opna aðra leið',
       solution: 'Hvati býður upp á aðra leið með lægri Ea, þannig hafa fleiri árekstrar nóga orku',
     },
@@ -217,7 +217,7 @@ export const challenges: KineticsChallenge[] = [
         id: 'c',
         text: 'Járnduft hefur aðra efnaformúlu',
         correct: false,
-        explanation: 'Bæði eru Fe - sama efnið.',
+        explanation: 'Bæði eru Fe, sama efnið.',
       },
       {
         id: 'd',
@@ -228,7 +228,7 @@ export const challenges: KineticsChallenge[] = [
     ],
     hints: {
       topic: 'Þetta snýst um yfirborðsflatarmál og hvörf',
-      strategy: 'Hvörf gerast á yfirborði fastra efna',
+      strategy: 'Hvörf gerast á yfirborði fastra efna.',
       method: 'Meira yfirborð = fleiri árekstrarmöguleikar með hvarfefni',
       solution:
         'Járnduft hefur miklu meira yfirborð en kubbur, þannig fleiri árekstrar við O₂ = hraðari hvörf',
@@ -240,7 +240,7 @@ export const challenges: KineticsChallenge[] = [
   {
     id: 6,
     title: 'Árekstrakenningin',
-    question: 'Samkvæmt árekstrakenningu, hvað þarf til að hvörf eigi sér stað?',
+    question: 'Hvað þarf til að hvörf eigi sér stað samkvæmt árekstrakenningunni?',
     type: 'multiple_choice',
     options: [
       {
@@ -259,13 +259,13 @@ export const challenges: KineticsChallenge[] = [
         id: 'c',
         text: 'Aðeins rétt stefna',
         correct: false,
-        explanation: 'Orkukrafan er nauðsynleg til að rjúfa tengi.',
+        explanation: 'Það þarf líka næga orku til að rjúfa tengi.',
       },
       {
         id: 'd',
         text: 'Hvatar verða alltaf að vera til staðar',
         correct: false,
-        explanation: 'Hvatar hraða, en hvörf geta gerst án þeirra.',
+        explanation: 'Hvatar hraða hvörfum, en hvörf geta líka gerst án þeirra.',
       },
     ],
     hints: {

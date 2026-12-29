@@ -183,7 +183,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
             <h2 className="text-xl font-bold text-warm-800">Í hvaða röð fyllast svigrúmin?</h2>
             <p className="text-warm-700">
-              Rafeindir fara fyrst þangað sem orkan er lægst. Undirhvolfin fyllast því neðan frá, og
+              Rafeindir fara fyrst þangað sem orkan er lægst. Undirhvolfin fyllast því neðan frá og
               1s er neðst. Þetta er <strong>Aufbau-reglan</strong>. Nafnið er þýskt og merkir
               uppbygging.
             </p>
@@ -197,7 +197,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             </InfoBox>
 
             <InfoBox heading="Einsetulögmál Paulis" level={3}>
-              Í hverju svigrúmi rúmast mest tvær rafeindir, og þær hafa gagnstæðan spuna. Rafeind er
+              Í hverju svigrúmi rúmast mest tvær rafeindir og þær hafa gagnstæðan spuna. Rafeind er
               teiknuð sem ör, upp eða niður eftir spunanum: ↑↓. Á máli skammtatalna: engar tvær
               rafeindir í sama atómi hafa allar fjórar tölurnar eins.
             </InfoBox>
@@ -216,7 +216,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             <InfoBox heading="Dæmi: flúor (F)" level={3}>
               <p className="mb-2">
                 Sætistala flúors er 9, svo atómið hefur 9 rafeindir. Tvær fylla 1s og tvær fylla 2s.
-                Þá eru fimm eftir, og þær fara í 2p.
+                Þá eru fimm eftir og þær fara í 2p.
               </p>
               <OrbitalRow subshells={EXAMPLE} />
               <p className="mt-2">

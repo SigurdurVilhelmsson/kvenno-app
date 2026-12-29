@@ -438,7 +438,7 @@ describe('grading k for one line', () => {
     expect(judgeConstant(row, '0,145').hint).toMatch(/k fyrir línu 1/);
     expect(judgeConstant(row, '0,152').hint).toMatch(/k fyrir línu 5/);
     expect(judgeConstant(row, '1,41').hint).toMatch(/komman/);
-    expect(judgeConstant(row, '3').hint).toMatch(/Leystu hraðalögmálið fyrir k/);
+    expect(judgeConstant(row, '3').hint).toMatch(/Leystu hraðalögmálið með tilliti til k/);
   });
 
   it('never gives the answer in a hint', () => {

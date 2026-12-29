@@ -123,7 +123,7 @@ export function SvigrumScreen({ onComplete, onBack }: Props) {
   const explanation = run.isRight
     ? `Rafeindaskipan: ${configText(item.z)}. ${item.note}`
     : run.showAnswer
-      ? `Myndin sýnir nú rétta svigrúmsmynd, og undirhvolfin sem voru öðruvísi hjá þér eru merkt. Rafeindaskipan: ${configText(item.z)}. ${item.note}`
+      ? `Myndin sýnir nú rétta svigrúmsmynd og undirhvolfin sem voru öðruvísi hjá þér eru merkt. Rafeindaskipan: ${configText(item.z)}. ${item.note}`
       : slip
         ? slipText(slip, filling)
         : '';

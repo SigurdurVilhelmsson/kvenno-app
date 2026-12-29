@@ -152,7 +152,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         id: 'b',
         text: '109,5°',
         correct: true,
-        explanation: 'Þetta er stærsta hornið sem fjögur svæði komast öll í hvert frá öðru.',
+        explanation: 'Lengra komast fjögur svæði ekki hvert frá öðru.',
       },
       {
         id: 'c',
@@ -207,7 +207,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
   },
   {
     id: 6,
-    question: 'Hvaða lögun hefur BF₃ (bórþríflúoríð)?',
+    question: 'Hvaða lögun hefur BF₃ (bórtríflúoríð)?',
     picture: { formula: 'BF₃', shapeId: 'trigonal-planar' },
     options: [
       {

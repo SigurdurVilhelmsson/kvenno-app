@@ -83,7 +83,7 @@ const YEAR_1_LIST = '/efnafraedi/1-ar/games/';
 const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
 export const YEAR_1_SECTIONS =
   'Námsefni EFNA2AT02: Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir.';
-export const YEAR_3_SECTIONS = 'Námsefni EFNA3RL05: upprifjun, og svo Blokkir lotukerfisins.';
+export const YEAR_3_SECTIONS = 'Námsefni EFNA3RL05: upprifjun og svo Blokkir lotukerfisins.';
 
 /** The other year whose list the game was opened from. */
 function openedFrom(): '1' | '3' | null {
@@ -329,7 +329,7 @@ function App() {
               data-level-card="blokkir"
               onClick={() => setActiveLevel('blokkir')}
               title={BLOKKIR_TITLE}
-              description="Lestu rafeindaskipan þyngri frumefna úr lotukerfinu, og finndu frumefni út frá skipaninni."
+              description="Lestu rafeindaskipan þyngri frumefna úr lotukerfinu og finndu frumefni út frá skipaninni."
               result={
                 progress.blokkirTotal !== undefined
                   ? resultLabel(progress.blokkirCorrect, progress.blokkirTotal)
@@ -353,7 +353,7 @@ function App() {
                 s, 1 er p, 2 er d og 3 er f.
               </p>
               <p>
-                <strong>mₗ</strong>, segulskammtatala: hvernig svigrúmið snýr. Hún er −
+                <strong>mₗ</strong>, segulskammtatala: hvernig svigrúmið snýr. Hún er frá −
                 <L /> til +<L />.
               </p>
               <p>
@@ -367,7 +367,7 @@ function App() {
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju rafeindabygging?</h2>
             <p className="text-sm text-amber-700">
               Rafeindaskipanin ræður því hvernig frumefni tengjast. Hún skýrir hvers vegna natríum
-              er hvarfgjarnt en argon ekki, og hvernig lotukerfið er í laginu.
+              er hvarfgjarnt en argon ekki og hvernig lotukerfið er í laginu.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">

@@ -165,9 +165,9 @@ function PotentialPage() {
       <ul className="list-disc space-y-1 pl-5 text-sm text-warm-700">
         <li>n er fjöldi rafeinda sem flytjast í stilltu jöfnunni, í mólum.</li>
         <li>
-          F er Faraday-fastinn, 96 485 C/mól: hleðsla eins móls af rafeindum, mæld í coulombum (C).
+          F er Faraday-fastinn, 96 485 C/mól: hleðsla eins móls af rafeindum, mæld í kúlombum (C).
         </li>
-        <li>Volt sinnum coulomb er joule. Svarið kemur því í J og er deilt með 1000 fyrir kJ.</li>
+        <li>Volt sinnum kúlomb er júl. Svarið fæst því í J og er deilt með 1000 til að fá kJ.</li>
       </ul>
 
       <Kanna />
@@ -183,9 +183,9 @@ function AcidPage() {
     <>
       <h2 className={HEADING}>Hálfhvörf í súrri lausn</h2>
       <p className="text-warm-700">
-        Mörg hálfhvörf í töflunni yfir E° verða í súrri lausn. Þar eru bæði H₂O og H⁺, og þau má
-        nota til að stilla O og H í hálfhvarfinu. Skrefin eru fjögur. Dæmið er {ACID_EXAMPLE.from},
-        sem afoxast í {ACID_EXAMPLE.to}.
+        Mörg hálfhvörf í töflunni yfir E° verða í súrri lausn. Þar eru bæði H₂O og H⁺ og þau má nota
+        til að stilla O og H í hálfhvarfinu. Skrefin eru fjögur. Dæmið er {ACID_EXAMPLE.from}, sem
+        afoxast í {ACID_EXAMPLE.to}.
       </p>
       <ol className="space-y-3">
         {ACID_EXAMPLE.steps.map(({ rule, why, equation }, i) => (

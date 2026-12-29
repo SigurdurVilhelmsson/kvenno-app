@@ -79,7 +79,7 @@ const LEVELS: {
     icon: '✏️',
     title: LEVEL2_TITLE,
     subtitle: 'Byggja Lewis-formúlur skref fyrir skref',
-    description: 'Settu miðatóm, teiknaðu tengi og stök rafeindapör.',
+    description: 'Veldu miðatóm, teiknaðu tengi og stök rafeindapör.',
   },
   {
     level: 3,

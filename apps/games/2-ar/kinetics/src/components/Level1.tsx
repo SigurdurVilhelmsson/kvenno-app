@@ -38,7 +38,7 @@ const MISCONCEPTIONS: Record<number, string> = {
 const FACTORS: readonly (readonly [name: string, effect: string])[] = [
   ['Styrkur', 'Hærri styrkur hvarfefna eykur oftast hraðann.'],
   ['Hitastig', 'Hærra hitastig eykur hraðann.'],
-  ['Yfirborð', 'Fínmalað efni hefur meira yfirborð en heill kubbur, og það eykur hraðann.'],
+  ['Yfirborð', 'Fínmalað efni hefur meira yfirborð en heill kubbur og það eykur hraðann.'],
   ['Hvati', 'Hvati lækkar virkjunarorkuna og eykur þannig hraðann.'],
 ];
 

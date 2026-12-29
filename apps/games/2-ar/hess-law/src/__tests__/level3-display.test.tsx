@@ -69,9 +69,9 @@ describe('hess-law level 3 wrong-answer line', () => {
 
     again(page);
     const text = verdict(view);
-    expect(text).toContain('Þú slóst inn −800. Munurinn er +90,6 kJ (leyft');
+    expect(text).toContain('Þú slóst inn −800. Munurinn er +90,6 kJ (leyfilegt');
     // 2 % of 890,6 kJ is 17,8 kJ — the old line said ±2.
-    expect(text).toMatch(/leyft svigrúm: ±17,8 kJ\)\./);
+    expect(text).toMatch(/leyfilegt frávik: ±17,8 kJ\)\./);
     expect(text).toContain('Rétt svar: −890,6 kJ');
     expect(page.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });

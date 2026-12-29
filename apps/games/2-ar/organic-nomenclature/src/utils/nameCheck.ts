@@ -181,7 +181,7 @@ function lookAgain(part: NamePart, branched: boolean): string {
         ? 'Forskeytið telur kolefnin í lengstu keðjunni, ekki öll kolefnin í sameindinni.'
         : 'Forskeytið ræðst af fjölda kolefna í keðjunni. Teldu kolefnin á myndinni.';
     case 'suffix':
-      return 'Viðskeytið ræðst af því hvort tengin milli kolefnanna eru öll eintengi, eða eitt þeirra tvítengi eða þrítengi.';
+      return 'Viðskeytið ræðst af því hvort tengin milli kolefnanna eru öll eintengi eða hvort eitt þeirra er tvítengi eða þrítengi.';
     case 'position':
       return 'Talan segir á hvaða kolefni tví- eða þrítengið byrjar, talið frá þeim enda sem gefur lægri tölu.';
     case 'positionMissing':

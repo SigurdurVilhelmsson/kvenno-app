@@ -37,8 +37,8 @@ export function forceSlipLines(correct: readonly ForceId[], ticked: ReadonlySet<
   return [
     ...rules,
     rules.length === 0
-      ? 'Það sem þú valdir er rétt, en það vantar í svarið.'
-      : 'Það vantar líka í svarið.',
+      ? 'Það sem þú valdir er rétt, en eitthvað vantar í svarið.'
+      : 'Eitthvað vantar líka í svarið.',
   ];
 }
 

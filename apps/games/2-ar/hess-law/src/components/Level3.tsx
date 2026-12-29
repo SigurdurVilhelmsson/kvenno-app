@@ -88,8 +88,8 @@ const challenges: Challenge[] = (
   [
     {
       id: 1,
-      title: 'Brennsla metans',
-      description: 'Reiknaðu ΔH° fyrir brennslu metans úr myndunarvermi efnanna.',
+      title: 'Bruni metans',
+      description: 'Reiknaðu ΔH° fyrir bruna metans úr myndunarvermi efnanna.',
       type: 'calculate',
       equation: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(l)',
       reactants: [term('CH4(g)', 1), term('O2(g)', 2)],
@@ -145,7 +145,7 @@ const challenges: Challenge[] = (
     },
     {
       id: 5,
-      title: 'Brennsla etanóls',
+      title: 'Bruni etanóls',
       description: 'Reiknaðu ΔH° fyrir brennslu etanóls.',
       type: 'calculate',
       equation: 'C₂H₅OH(l) + 3O₂(g) → 2CO₂(g) + 3H₂O(l)',
@@ -164,7 +164,7 @@ const challenges: Challenge[] = (
       reactants: [term('Al(s)', 2), term('Fe2O3(s)', 1)],
       products: [term('Al2O3(s)', 1), term('Fe(s)', 2)],
       unit: 'kJ',
-      hint: 'Al(s) og Fe(s) eru frumefni í staðalástandi, svo að aðeins oxíðin tvö telja.',
+      hint: 'Al(s) og Fe(s) eru frumefni í staðalástandi, svo að aðeins oxíðin tvö skipta máli.',
       explanation: 'ΔH° = [1 × (−1676) + 2 × (0)] − [2 × (0) + 1 × (−824,2)] = −851,8 kJ',
     },
   ] satisfies ChallengeData[]
@@ -327,7 +327,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     const off = `Þú slóst inn ${userAnswer.trim().replace(/^-/, '−')}. Munurinn er ${delta > 0 ? '+' : ''}${printDecimal(
       delta,
       1
-    )} ${challenge.unit} (leyft svigrúm: ±${printDecimal(
+    )} ${challenge.unit} (leyfilegt frávik: ±${printDecimal(
       answerTolerance(challenge.correctAnswer),
       1
     )} ${challenge.unit}).`;

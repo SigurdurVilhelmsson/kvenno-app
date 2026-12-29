@@ -303,7 +303,7 @@ function App() {
               data-level-card="level1"
               onClick={() => setActiveLevel('level1')}
               title={LEVEL1_TITLE}
-              description="Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð, og hvers vegna leiðin skiptir ekki máli."
+              description="Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð og hvers vegna leiðin skiptir ekki máli."
               result={levelResult(1)}
             />
 
@@ -323,7 +323,7 @@ function App() {
               data-level-card="level3"
               onClick={() => setActiveLevel('level3')}
               title={LEVEL3_TITLE}
-              description="Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf, eða öfugt."
+              description="Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf eða öfugt."
               result={levelResult(3)}
             />
 
@@ -361,7 +361,7 @@ function App() {
               onClick={() => setActiveLevel('tvaerleidir')}
               title={TVAER_LEIDIR_TITLE}
               subtitle="Lögmál Hess með NaOH og saltsýru"
-              description="Leystu NaOH upp og hlutleystu lausnina, eða settu það beint út í sýruna. Mældu ΔH á báðum leiðum og berðu saman."
+              description="Leystu NaOH upp og hlutleystu lausnina eða settu það beint út í sýruna. Mældu ΔH á báðum leiðum og berðu saman."
               result={
                 progress.tvaerLeidirTotal !== undefined
                   ? resultLabel(progress.tvaerLeidirCorrect ?? 0, progress.tvaerLeidirTotal)

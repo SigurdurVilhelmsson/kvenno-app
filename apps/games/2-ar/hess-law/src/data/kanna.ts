@@ -82,11 +82,11 @@ export const KANNA_STEPS: KannaStep[] = [
     ],
     outcome: 'varmi-inn',
     explanation:
-      'Kuldi er ekki eitthvað sem flyst. Varmi flyst alltaf frá heitari hlut til kaldari, hér úr ökklanum í pokann, og þess vegna kólnar ökklinn. Kerfið tekur til sín varma, q > 0, og ferlið er innvermið.',
+      'Kuldi er ekki eitthvað sem flyst. Varmi flyst alltaf frá heitari hlut til kaldari, hér úr ökklanum í pokann og þess vegna kólnar ökklinn. Kerfið tekur til sín varma, q > 0, og ferlið er innvermið.',
   },
   {
     id: 'tvo-glos',
-    setup: `Í tveimur einangruðum glösum er vatn við ${celsius(SAME_HEAT.startC)}: ${SAME_HEAT.small} g í öðru og ${SAME_HEAT.large} g í hinu. Í hvoru glasi verður sama efnahvarfið með jafn miklu af efnum, og það gefur frá sér ${kJ(SAME_HEAT.heatJ)} af varma.`,
+    setup: `Í tveimur einangruðum glösum er vatn við ${celsius(SAME_HEAT.startC)}: ${SAME_HEAT.small} g í öðru og ${SAME_HEAT.large} g í hinu. Í hvoru glasi verður sama efnahvarfið með jafn miklu af efnum og það gefur frá sér ${kJ(SAME_HEAT.heatJ)} af varma.`,
     question: 'Í hvoru glasinu hækkar hitastigið meira?',
     options: [
       { id: 'minna', label: `Í glasinu með ${SAME_HEAT.small} g af vatni` },
@@ -94,7 +94,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'jafnt', label: 'Það hækkar jafn mikið í báðum' },
     ],
     outcome: 'minna',
-    explanation: `Sami varmi dreifist á helmingi minna vatn, svo að hitastigið hækkar tvöfalt meira: um ${celsius(riseIn(SAME_HEAT.small))} á móti ${celsius(riseIn(SAME_HEAT.large))}. Varmi og hitastig eru því ekki það sama. Varmi er orka sem flyst, og hve mikið hitastigið breytist fer líka eftir massanum: q = c × m × ΔT.`,
+    explanation: `Sami varmi dreifist á helmingi minna vatn, svo að hitastigið hækkar tvöfalt meira: um ${celsius(riseIn(SAME_HEAT.small))} á móti ${celsius(riseIn(SAME_HEAT.large))}. Varmi og hitastig eru því ekki það sama. Varmi er orka sem flyst og hve mikið hitastigið breytist fer líka eftir massanum: q = c × m × ΔT.`,
   },
   {
     id: 'bokhald',
@@ -107,7 +107,7 @@ export const KANNA_STEPS: KannaStep[] = [
     ],
     outcome: 'minus',
     explanation:
-      'Orka verður hvorki til né eyðist. Allur varminn sem vatnið tók til sín kom frá efnahvarfinu, svo að q(kerfi) = −q(umhverfi), og samtals breytist orkan ekkert.',
+      'Orka verður hvorki til né eyðist. Allur varminn sem vatnið tók til sín kom frá efnahvarfinu, svo að q(kerfi) = −q(umhverfi) og samtals breytist orkan ekkert.',
   },
   {
     id: 'vir',

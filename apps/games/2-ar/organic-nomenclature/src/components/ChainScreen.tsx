@@ -605,7 +605,7 @@ export function ChainScreen({ onComplete, onBack }: Props) {
             setup={
               <>
                 <p className="mb-3 text-sm text-warm-700">
-                  Þetta er kolefnisgrind alkans. Aðeins kolefnin eru teiknuð, og strikin á milli
+                  Þetta er kolefnisgrind alkans. Aðeins kolefnin eru teiknuð og strikin á milli
                   þeirra eru tengin.
                 </p>
                 <SkeletonView
@@ -649,7 +649,7 @@ export function ChainScreen({ onComplete, onBack }: Props) {
                 <SkeletonView
                   skeleton={PREDICT_NUMBERING}
                   chain={P2_CHAIN}
-                  label={`Kolefnisgrind: ${P2_NAME.chainLength} kolefni í láréttri röð, og eitt kolefni niður úr fjórða kolefninu frá vinstri.`}
+                  label={`Kolefnisgrind: ${P2_NAME.chainLength} kolefni í láréttri röð og eitt kolefni niður úr fjórða kolefninu frá vinstri.`}
                 />
               </>
             }

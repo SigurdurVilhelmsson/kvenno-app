@@ -48,7 +48,7 @@ const WATER: SkautunItem = {
 const BORON_TRIFLUORIDE: SkautunItem = {
   id: 'bf3',
   formula: 'BF₃',
-  name: 'Bórþríflúoríð',
+  name: 'Bórtríflúoríð',
   shape: 'trigonal-planar',
   central: 'B',
   outer: ['F', 'F', 'F'],
@@ -68,7 +68,7 @@ const CHLOROFORM: SkautunItem = {
 const CARBON_TETRACHLORIDE: SkautunItem = {
   id: 'ccl4',
   formula: 'CCl₄',
-  name: 'Kolefnistetraklóríð',
+  name: 'Koltetraklóríð',
   shape: 'tetrahedral',
   central: 'C',
   outer: ['Cl', 'Cl', 'Cl', 'Cl'],
@@ -287,7 +287,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     id: 7,
     type: 'polarity',
     formula: 'BF₃',
-    name: 'Bórþríflúoríð',
+    name: 'Bórtríflúoríð',
     question: 'Er BF₃ skautuð eða óskautuð sameind?',
     added: BORON_TRIFLUORIDE,
     options: [
@@ -314,7 +314,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         id: 'd',
         text: 'Skautuð í eina átt en óskautuð í aðra',
         correct: false,
-        explanation: 'Sameind hefur eitt tvískautsvægi, summu allra tengisvæganna.',
+        explanation: 'Sameind hefur eitt tvískautsvægi, summu allra tengisvægjanna.',
       },
     ],
     hint: 'Tengin eru þrjú og öll eins. Lögunin er þríhyrningslaga og flöt, með 120° á milli tengja.',
@@ -358,7 +358,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     ],
     hint: 'Berðu CHCl₃ saman við CH₄, sem er óskautuð. Hvað er öðruvísi?',
     conceptExplanation:
-      'Í CH₄ eru tengin fjögur eins og tengisvægin jafnast út. Í CHCl₃ er eitt vetnisatóm og þrjú klóratóm. Summa tengisvæganna vísar að klóratómunum og sameindin er skautuð.',
+      'Í CH₄ eru tengin fjögur öll eins, svo að tengisvægin jafnast út. Í CHCl₃ er eitt vetnisatóm og þrjú klóratóm. Summa tengisvægjanna vísar að klóratómunum og sameindin er skautuð.',
   },
   {
     id: 9,
@@ -580,7 +580,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     id: 11,
     type: 'dipole',
     formula: 'CCl₄',
-    name: 'Kolefnistetraklóríð',
+    name: 'Koltetraklóríð',
     question: 'Öll fjögur C–Cl-tengin í CCl₄ eru skautuð. Af hverju er sameindin samt óskautuð?',
     added: CARBON_TETRACHLORIDE,
     options: [
@@ -601,7 +601,8 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         id: 'c',
         text: 'Klór er ekki nógu rafneikvætt',
         correct: false,
-        explanation: 'Klór er rafneikvæðara en kolefni, og það nægir til að tengin eru skautuð.',
+        explanation:
+          'Klór er rafneikvæðara en kolefni og það nægir til þess að tengin séu skautuð.',
       },
       {
         id: 'd',
@@ -649,7 +650,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         explanation: 'Í pýramída jafnast tengisvægin þrjú ekki út, svo báðar eru skautaðar.',
       },
     ],
-    hint: 'Hugsaðu um staka parið á nitrinu. Í hvaða átt vísar það, og í hvaða átt vísa tengisvægin?',
+    hint: 'Hugsaðu um staka parið á nitrinu. Í hvaða átt vísar það og í hvaða átt vísa tengisvægin?',
     conceptExplanation:
       // Brown's convention: a bond dipole points toward the δ− atom. The old text had the N-H
       // dipoles pointing away from N and the lone pair "also up", which cannot both hold

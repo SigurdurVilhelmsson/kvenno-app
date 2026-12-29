@@ -194,8 +194,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const reason = (): string => {
     if (final) return challenge.explanation;
     const parts = [
-      aCorrect ? null : `stigið í [${nameA}]`,
-      !hasSecondReactant || bCorrect ? null : `stigið í [${nameB}]`,
+      aCorrect ? null : `stigið með tilliti til ${nameA}`,
+      !hasSecondReactant || bCorrect ? null : `stigið með tilliti til ${nameB}`,
       kCorrect ? null : 'hraðafastann k',
     ].filter((part): part is string => part !== null);
     return `Skoðaðu aftur ${listed(parts)}. ${sentence(challenge.hint)}`;
@@ -216,7 +216,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               Í hraðalögmálinu,{' '}
               <span className="whitespace-nowrap font-mono">hraði = k[A]ᵐ[B]ⁿ</span>, segja
               veldisvísarnir m og n hve mikil áhrif styrkur hvors efnis hefur á hraðann. Þeir heita
-              stig efnahvarfsins, og þá þarf að mæla.
+              stig efnahvarfsins og þau þarf að mæla.
             </p>
             <p className="text-warm-700">
               Hvarfið er látið ganga nokkrum sinnum með mismunandi styrk. Í hvert sinn er{' '}

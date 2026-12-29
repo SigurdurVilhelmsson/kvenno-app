@@ -74,7 +74,7 @@ export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'metan',
     setup: `Lewis-formúla metans, CH₄, er teiknuð á blað. Á blaðinu eru ${degrees(PAPER_ANGLE)} á milli tengjanna.`,
-    question: 'Hvert er H–C–H hornið í sameindinni sjálfri?',
+    question: 'Hvert er H–C–H-hornið í sameindinni sjálfri?',
     options: [
       { id: 'blad', label: `${degrees(PAPER_ANGLE)}, eins og á blaðinu` },
       { id: 'ferflotungur', label: degrees(TETRAHEDRAL_ANGLE) },
@@ -87,7 +87,7 @@ export const KANNA_STEPS: KannaStep[] = [
     id: 'vatn',
     setup:
       'Um súrefnið í vatni, H₂O, eru líka fjögur svæði rafeindaþéttleika, eins og um kolefnið í metani. Tvö þeirra eru tengi og tvö eru stök rafeindapör.',
-    question: 'Hvert er H–O–H hornið?',
+    question: 'Hvert er H–O–H-hornið?',
     options: [
       { id: 'linuleg', label: `${degrees(180)}: sameindin er línuleg` },
       { id: 'eins', label: `${degrees(TETRAHEDRAL_ANGLE)}, eins og í metani` },
@@ -115,4 +115,4 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru, og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.';
+  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.';

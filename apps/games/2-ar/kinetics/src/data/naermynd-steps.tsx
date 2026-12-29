@@ -61,7 +61,7 @@ export const STEPS: Step[] = [
         </p>
         <p>
           Hægra megin er ímyndað efni, A, sem hvarfast eftir núllta stigi. Upphafsstyrkurinn er sá
-          sami og fyrsti helmingunartíminn líka.
+          sami og vinstra megin, og fyrsti helmingunartíminn líka.
         </p>
       </>
     ),

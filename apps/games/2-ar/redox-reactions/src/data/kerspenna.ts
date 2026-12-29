@@ -166,14 +166,14 @@ export const KER_ITEMS: readonly KerItem[] = [
     kind: 'dg',
     couples: ['Zn2+/Zn', 'Cu2+/Cu'],
     equation: 'Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)',
-    question: 'Hver er ΔG° hvarfsins í kJ?',
+    question: 'Hvert er ΔG° hvarfsins í kJ?',
   },
   {
     id: 'dg-cu-ag',
     kind: 'dg',
     couples: ['Cu2+/Cu', 'Ag+/Ag'],
     equation: 'Cu(s) + 2Ag⁺(aq) → Cu²⁺(aq) + 2Ag(s)',
-    question: 'Hver er ΔG° hvarfsins í kJ?',
+    question: 'Hvert er ΔG° hvarfsins í kJ?',
   },
   {
     id: 'halfhvarf-mno4',
@@ -188,7 +188,7 @@ export const KER_ITEMS: readonly KerItem[] = [
       },
       {
         value: 'MnO₄⁻ + 4H⁺ + 5e⁻ → Mn²⁺ + 2H₂O',
-        slip: 'Fjögur O vinstra megin þurfa fjórar H₂O hægra megin, og þær átta H⁺.',
+        slip: 'Fjögur O vinstra megin þurfa fjórar H₂O hægra megin og þær átta H⁺.',
       },
       {
         value: 'MnO₄⁻ + 4H₂O + 5e⁻ → Mn²⁺ + 8H⁺',
@@ -205,7 +205,7 @@ export const KER_ITEMS: readonly KerItem[] = [
       { value: 'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O' },
       {
         value: 'Cr₂O₇²⁻ + 14H⁺ + 3e⁻ → 2Cr³⁺ + 7H₂O',
-        slip: 'Hvort Cr tekur við þremur rafeindum, og þau eru tvö: sex rafeindir.',
+        slip: 'Hvort Cr tekur við þremur rafeindum og þau eru tvö: sex rafeindir.',
       },
       {
         value: 'Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → Cr³⁺ + 7H₂O',

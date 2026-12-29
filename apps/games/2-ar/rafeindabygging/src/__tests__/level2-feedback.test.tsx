@@ -156,7 +156,7 @@ describe('the format and order of an answer (decisions item 64)', () => {
     submit(ui, '1s2 2s2 2p6 3s2 3p6 3d6 4s2');
     expect(container.textContent).not.toMatch(/Rétt!/);
     expect(hint(container)).toBe(
-      'Réttar rafeindir, en skrifaðu í Aufbau-röð: 4s fyllist á undan 3d.'
+      'Undirhvolfin eru rétt, en skrifaðu þau í Aufbau-röð: 4s fyllist á undan 3d.'
     );
   });
 
@@ -243,7 +243,7 @@ describe('the orbital diagram', () => {
     expect(drawnFor('C')['2p']).toEqual([1, 1, 0]);
     // "ein í hvert svigrúm"
     expect(drawnFor('N')['2p']).toEqual([1, 1, 1]);
-    // "tvær rafeindir parast og tvær eru stakar"
+    // "tvær rafeindir parast og tvær eru óparaðar"
     expect(drawnFor('O')['2p']).toEqual([2, 1, 1]);
   });
 });

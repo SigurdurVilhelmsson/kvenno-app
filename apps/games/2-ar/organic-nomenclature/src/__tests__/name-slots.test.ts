@@ -741,7 +741,7 @@ describe('double and triple bonds, and benzene', () => {
       'Lengsta keðjan sem þrítengið er í hefur 5 kolefni: pent-2-ýn. Þrítengið er á milli kolefna 2 og 3: það fær lægri töluna, 2, og endinguna -ýn. Hliðarhóparnir eru eins: 4,4-dímetýl. Hver þeirra fær sína tölu.'
     );
     expect(say(DIENE)).toBe(
-      'Lengsta keðjan sem tvítengin eru í hefur 6 kolefni: hexa-1,4-díen. Tvítengin eru á milli kolefna 1 og 2 og kolefna 4 og 5: þau fá lægri tölurnar, 1 og 4. Tvö tvítengi fá endinguna -díen, og a bætist við nafn keðjunnar. Hliðarhópurinn er 3-metýl.'
+      'Lengsta keðjan sem tvítengin eru í hefur 6 kolefni: hexa-1,4-díen. Tvítengin eru á milli kolefna 1 og 2 og kolefna 4 og 5: þau fá lægri tölurnar, 1 og 4. Tvö tvítengi fá endinguna -díen og a bætist við nafn keðjunnar. Hliðarhópurinn er 3-metýl.'
     );
     expect(say(ENYNE)).toBe(
       'Lengsta keðjan sem tvítengið og þrítengið eru í hefur 6 kolefni: hex-1-en-3-ýn. Tvítengið er á milli kolefna 1 og 2 og þrítengið á milli kolefna 3 og 4. Hvort fær lægri töluna sína, 1 og 3, og -en kemur á undan -ýn.'

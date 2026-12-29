@@ -41,7 +41,7 @@ const NUMBERS: { symbol: ReactNode; name: string; tells: string; range: ReactNod
     symbol: 'mₛ',
     name: 'Spunaskammtatalan',
     tells:
-      'segir hver spuni rafeindarinnar er. Rafeind hegðar sér eins og agnarsmár segull, og spuninn segir hvort hann vísar upp eða niður.',
+      'segir hver spuni rafeindarinnar er. Rafeind hegðar sér eins og agnarsmár segull og spuninn segir hvort hann vísar upp eða niður.',
     range: 'Hún er +½ eða −½.',
   },
 ];
@@ -92,7 +92,7 @@ export const QUANTUM_PAGES: readonly ReactNode[] = [
   <div key="hvad" className={CARD}>
     <h2 className="text-xl font-bold text-warm-800">Hvað eru skammtatölur?</h2>
     <p className="text-warm-700">
-      Rafeindir atóms raðast í <strong>hvolf</strong>, og hvert hvolf skiptist í{' '}
+      Rafeindir atóms raðast í <strong>hvolf</strong> og hvert hvolf skiptist í{' '}
       <strong>undirhvolf</strong>. Í hverju undirhvolfi er eitt eða fleiri <strong>svigrúm</strong>:
       svæði í atóminu þar sem líklegast er að finna rafeind. Hvolf eru oft teiknuð sem hringir, en
       rafeindir ganga ekki eftir hringjum.
@@ -140,7 +140,7 @@ export const QUANTUM_PAGES: readonly ReactNode[] = [
     </p>
     <ShellTable n={3} />
     <p className="text-warm-700">
-      Svigrúmin eru alls 1 + 3 + 5 = 9, og hvert þeirra rúmar tvær rafeindir. Þriðja hvolf rúmar því
+      Svigrúmin eru alls 1 + 3 + 5 = 9 og hvert þeirra rúmar tvær rafeindir. Þriðja hvolf rúmar því
       18 rafeindir.
     </p>
     <InfoBox kind="remember">

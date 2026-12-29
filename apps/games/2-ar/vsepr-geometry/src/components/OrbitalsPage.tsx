@@ -97,7 +97,7 @@ export function OrbitalsPage({ title, onBack, onStart }: OrbitalsPageProps) {
             {BOND_MOMENT} {ARROW_RULE}
           </p>
           <p>
-            <strong>Tvískautsvægi</strong> sameindar er summa tengisvæganna. Örvarnar eru lagðar
+            <strong>Tvískautsvægi</strong> sameindar er summa tengisvægjanna. Örvarnar eru lagðar
             saman með því að raða þeim hverri á eftir annarri. Endi þær þar sem þær byrjuðu er
             summan núll.{' '}
           </p>{' '}

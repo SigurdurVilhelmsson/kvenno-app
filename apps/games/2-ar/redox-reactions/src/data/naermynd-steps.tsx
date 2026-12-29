@@ -135,7 +135,7 @@ export const STEPS: Step[] = [
     body: (
       <p>
         Dragðu sleðann og fylgstu með: hver koparjón sem hverfur úr lausninni verður að koparatómi á
-        plötunni, og í staðinn fer sinkjón út í lausnina. Súlfatjónirnar standa í stað.
+        plötunni og í staðinn fer sinkjón út í lausnina. Súlfatjónirnar standa í stað.
       </p>
     ),
   },

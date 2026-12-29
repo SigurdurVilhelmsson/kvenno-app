@@ -54,7 +54,7 @@ export function agentSlip(reaction: Reaction, picked: string): string {
     return 'Vetni hefur oxunartöluna +1 bæði í {H⁺} og {H₂O}. {H⁺} tekur því hvorki við rafeindum né gefur þær.';
   }
   const { from, to } = reaction.oxidation;
-  return `Oxunartalan hækkar: ${change(from, to)}. {${from}} gefur því rafeindir, og það gerir oxari ekki.`;
+  return `Oxunartalan hækkar: ${change(from, to)}. {${from}} gefur því rafeindir og það gerir oxari ekki.`;
 }
 
 export function agentWorked({ oxidation, reduction }: Reaction): string {
@@ -72,7 +72,7 @@ export function unfinished(equation: Equation): string | null {
   if (!isBalanced(equation)) return null;
   const twice = onBothSides(equation);
   if (twice.length > 0) {
-    return `Jafnan stemmir, en ${twice.map((f) => `{${f}}`).join(' og ')} stendur báðum megin við örina. Styttu það út og ýttu aftur á Athuga.`;
+    return `Jafnan stemmir, en þetta stendur enn báðum megin við örina: ${twice.map((f) => `{${f}}`).join(' og ')}. Styttu það út og ýttu aftur á Athuga.`;
   }
   const factor = commonFactor(equation);
   return factor > 1

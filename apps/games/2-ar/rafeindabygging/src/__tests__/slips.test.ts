@@ -106,7 +106,7 @@ describe('Part 2: what is wrong with a typed configuration', () => {
     [
       'Fe',
       '1s2 2s2 2p6 3s2 3p6 3d6 4s2',
-      'Réttar rafeindir, en skrifaðu í Aufbau-röð: 4s fyllist á undan 3d.',
+      'Undirhvolfin eru rétt, en skrifaðu þau í Aufbau-röð: 4s fyllist á undan 3d.',
     ],
   ])('%s written %s', (element, typed, slip) => {
     expect(configSlip(typed, key(element))).toBe(slip);

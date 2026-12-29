@@ -1,4 +1,4 @@
-import { formatDecimal, formatScientific } from '@shared/utils';
+import { countForm, formatDecimal, formatScientific } from '@shared/utils';
 
 /**
  * A number to a fixed count of significant figures, with the Icelandic decimal comma:
@@ -23,6 +23,16 @@ export function formatPercent(percent: number): string {
 /** A speed-up factor: plain up to ten thousand, in powers of ten beyond. */
 export function formatFactor(factor: number): string {
   return factor < 1e4 ? formatSignificant(factor) : powerOfTen(factor);
+}
+
+/**
+ * The word after a factor as `formatFactor` prints it: `21 sinni`, `31 sinni`, but `11 sinnum`,
+ * `32 sinnum` and `2,1 sinnum`. A whole number that ends in 1, and not in 11, takes the singular.
+ */
+export function timesWord(factor: number): 'sinni' | 'sinnum' {
+  const shown = Number(factor.toPrecision(2));
+  // Under ten the factor is printed with a decimal (`1,0`), and over ten thousand as a power.
+  return shown >= 10 && shown < 1e4 ? countForm(shown, 'sinni', 'sinnum') : 'sinnum';
 }
 
 /**

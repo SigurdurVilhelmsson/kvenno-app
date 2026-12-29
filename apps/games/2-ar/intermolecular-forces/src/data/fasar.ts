@@ -95,7 +95,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
       },
     ],
     why: [
-      'Varminn veitir orkuna sem þarf til að yfirvinna aðdráttarkraftana milli sameindanna að hluta, og ísinn breytist í vatn.',
+      'Varminn veitir orkuna sem þarf til að yfirvinna aðdráttarkraftana milli sameindanna að hluta og ísinn breytist í vatn.',
       'Aðeins magn íss og vatns breytist. Þegar ísinn er allur bráðnaður fer hitastigið að hækka aftur.',
     ],
     source: `${M68768}, æfing í lok kaflans`,
@@ -186,7 +186,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
       { text: 'Gas' },
       {
         text: 'Vökvi',
-        slip: '0,3 kPa er undir þrýstingi þrípunktsins, og þar er enginn vökvi við neitt hitastig.',
+        slip: '0,3 kPa er undir þrýstingi þrípunktsins og þar er enginn vökvi við neitt hitastig.',
       },
       {
         text: 'Fast efni',
@@ -195,7 +195,7 @@ export const FASAR_ITEMS: readonly FasarItem[] = [
     ],
     why: [
       'Við lægri þrýsting en í þrípunktinum er aðeins einn ferill á fasaritinu, sá milli fasts efnis og gass.',
-      'Við 50 °C og 0,3 kPa er vatn hægra megin við hann og því gas. Þar þurrgufar ís án þess að bráðna, sem er nýtt við frostþurrkun.',
+      'Við 50 °C og 0,3 kPa er vatn hægra megin við hann og því gas. Þar þurrgufar ís án þess að bráðna, og það er notað við frostþurrkun.',
     ],
     source: `${M68769}, sýnidæmið Að ákvarða ástand vatns`,
   },

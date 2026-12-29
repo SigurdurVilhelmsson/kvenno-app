@@ -314,7 +314,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const hintText = (): string => {
     if (step === 'count') {
-      return `${molecule.centralAtom} hefur ${VALENCE_ELECTRONS[molecule.centralAtom]} gildisrafeindir. Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi. Hve mörg tengisvæði eru, og hve mörg stök pör eru eftir?`;
+      return `${molecule.centralAtom} hefur ${VALENCE_ELECTRONS[molecule.centralAtom]} gildisrafeindir. Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi. Hve mörg tengisvæði eru og hve mörg stök pör eru eftir?`;
     }
     if (step === 'geometry') {
       return `Sameindarlögun segir aðeins hvar atómin eru. Hvaða form mynda þau þegar ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}?`;
@@ -332,7 +332,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     const shapeLine =
       molecule.lonePairs === 0
         ? 'Ekkert svæðanna er stakt par, svo að sameindarlögunin er sú sama og rafeindalögunin.'
-        : `Rafeindalögunin er ${asShape(molecule.electronGeometry)}, en ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}. Atómin mynda það sem eftir er: ${inSentence(molecule.molecularGeometry)}.`;
+        : `Rafeindalögunin er ${asShape(molecule.electronGeometry)}, en ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}. Atómin mynda það sem eftir er, svo að sameindarlögunin er ${asShape(molecule.molecularGeometry)}.`;
     if (step === 'count') {
       const sum = `Samtals svæði rafeindaþéttleika: ${molecule.electronDomains}`;
       if (run.isRight) return sum;

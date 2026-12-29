@@ -342,13 +342,13 @@ export function LausnirScreen(screen: PracticeScreenProps) {
           0,5 m lausn hefur 0,5 mól í hverju kg af leysi.
         </p>
         <p>
-          <strong>Rafkleyfi</strong> er efni sem klofnar í jónir þegar það leysist upp, og gefur því
+          <strong>Rafkleyfi</strong> er efni sem klofnar í jónir þegar það leysist upp og gefur því
           fleiri agnir en eina. <strong>van &apos;t Hoff-stuðullinn</strong>, i, segir hve margar
           agnir hver eining efnisins gefur: 1 fyrir súkrósa, sem klofnar ekki, 2 fyrir NaCl (Na⁺ og
           Cl⁻) og 3 fyrir CaCl₂ (Ca²⁺ og tvær Cl⁻) ef efnið klofnar að fullu.
         </p>
         <InfoBox kind="watch">
-          Táknin eru lík. Hér er m mólalstyrkur (mól í hverju kg af leysi) en ekki massi, og M er
+          Táknin eru lík. Hér er m mólalstyrkur (mól í hverju kg af leysi) en ekki massi og M er
           mólstyrkur (mól í hverjum lítra lausnar).
         </InfoBox>
       </section>
@@ -375,7 +375,7 @@ export function LausnirScreen(screen: PracticeScreenProps) {
           Suðumark hækkar og frostmark lækkar
         </h2>
         <p>
-          Þegar gufunarþrýstingurinn er lægri þarf lausnin hærra hitastig til að sjóða, og hún frýs
+          Þegar gufunarþrýstingurinn er lægri þarf lausnin hærra hitastig til að sjóða og hún frýs
           við lægra hitastig en hreinn leysir:
         </p>
         <p className={FORMULA}>ΔTb = i · Kb · m</p>
@@ -395,14 +395,15 @@ export function LausnirScreen(screen: PracticeScreenProps) {
         </h2>
         <p>
           Hálfgegndræp himna hleypir leysinum í gegnum sig en ekki uppleystu ögnunum. Í{' '}
-          <strong>osmósu</strong> flæðir leysir gegnum slíka himnu úr þynnri lausn yfir í þéttari.{' '}
-          <strong>Osmósuþrýstingur</strong>, Π, er þrýstingurinn sem þarf til að stöðva flæðið:
+          <strong>osmósu</strong> flæðir leysir gegnum slíka himnu úr þynnri lausn yfir í lausn með
+          hærri styrk. <strong>Osmósuþrýstingur</strong>, Π, er þrýstingurinn sem þarf til að stöðva
+          flæðið:
         </p>
         <p className={FORMULA}>Π = i · M · R · T</p>
         <p>
           M er mólstyrkur lausnarinnar, R = {printDecimal(R_ATM)} L·atm/(mól·K) og T hitastigið í
-          kelvin. Rauð blóðkorn í þéttari lausn en er innan í þeim missa vatn og skreppa saman. Í
-          þynnri lausn bólgna þau.
+          kelvin. Rauð blóðkorn í lausn með hærri styrk en er innan í þeim missa vatn og skreppa
+          saman. Í þynnri lausn bólgna þau.
         </p>
       </section>
 

@@ -95,7 +95,7 @@ const functionalGroups: FunctionalGroup[] = [
       { text: 'O', group: true },
       { text: 'CH₃' },
     ],
-    drawnLabel: 'Kolefni með súrefni á tvítengi, og annað súrefni milli þess og næsta kolefnis.',
+    drawnLabel: 'Kolefni með súrefni á tvítengi og annað súrefni milli þess og næsta kolefnis.',
     description: (
       <>
         Ester myndast úr karboxýlsýru og alkóhóli. Fremst í nafninu stendur hópurinn úr alkóhólinu.
@@ -130,7 +130,7 @@ const functionalGroups: FunctionalGroup[] = [
     drawn: [{ text: 'CH₃' }, { text: 'NH₂', group: true }],
     drawnLabel: 'NH₂-hópur tengdur við kolefni.',
     description:
-      'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Kolefnishóparnir á nitrinu eru taldir með dí- (tveir) og trí- (þrír): metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammoníak.',
+      'Nituratóm með stakt rafeindapar og þrjú tengi við kolefni eða vetni. Kolefnishóparnir á nitrinu eru taldir með dí- (tveir) og trí- (þrír): metýlamín, dímetýlamín, trímetýlamín. Amín eru veikir basar, eins og ammóníak.',
   },
   {
     extra: true,
@@ -146,7 +146,7 @@ const functionalGroups: FunctionalGroup[] = [
     ],
     drawnLabel: 'Kolefni með súrefni á tvítengi og NH₂-hóp.',
     description:
-      'Nituratóm tengt við kolefnið í C=O. Myndast úr karboxýlsýru og amíni eða ammoníaki, eins og ester úr sýru og alkóhóli. Annað algengt heiti á etanamíði er asetamíð.',
+      'Nituratóm tengt við kolefnið í C=O. Myndast úr karboxýlsýru og amíni eða ammóníaki, eins og ester úr sýru og alkóhóli. Annað algengt heiti á etanamíði er asetamíð.',
   },
 ];
 
@@ -246,7 +246,7 @@ const challenges: Challenge[] = [
     question: 'Hvaða formúlu hefur etansýra?',
     correctAnswer: 'CH₃COOH',
     options: ['CH₃COOH', 'CH₃CHO', 'CH₃OH', 'C₂H₆'],
-    explanation: 'Etansýra = 2 kolefni + karboxýlsýra = CH₃COOH (edik)',
+    explanation: 'Etansýra = 2 kolefni + karboxýlsýra = CH₃COOH (ediksýra)',
   },
   {
     id: 10,
@@ -353,7 +353,7 @@ const challenges: Challenge[] = [
     correctAnswer: 'pent-2-en',
     options: ['pent-2-en', 'pent-1-en', 'pentan', 'própen'],
     explanation:
-      'Hvort kolefni tvítengisins þarf að bera tvo ólíka hópa. Í pent-2-eni ber annað metýlhóp og vetni, hitt etýlhóp og vetni. Í pent-1-eni og própeni ber kolefni 1 tvö vetnisatóm, og pentan hefur ekkert tvítengi.',
+      'Hvort kolefni tvítengisins þarf að bera tvo ólíka hópa. Í pent-2-eni ber annað metýlhóp og vetni, hitt etýlhóp og vetni. Í pent-1-eni og própeni ber kolefni 1 tvö vetnisatóm og pentan hefur ekkert tvítengi.',
   },
 ];
 
@@ -404,7 +404,7 @@ function ButeneIsomers() {
   return (
     <div
       role="img"
-      aria-label="cis-bút-2-en með báða metýlhópana sömu megin við tvítengið, og trans-bút-2-en með þá hvor sínum megin"
+      aria-label="cis-bút-2-en með báða metýlhópana sömu megin við tvítengið og trans-bút-2-en með þá hvorn sínum megin"
       className="grid grid-cols-2 gap-2 text-warm-800"
     >
       {one(false, 'cis-bút-2-en')}
@@ -458,10 +458,10 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
   'bút-1-en': 'Í bút-1-eni er tvítengið við enda keðjunnar, milli kolefna 1 og 2.',
   'bút-2-ýn': 'Bút-2-ýn hefur þrítengi, ekki tvítengi.',
   'Tvítengi er lengra en eintengi':
-    'Tvítengi er styttra en eintengi, og lengd tengis ræður engu um fjölda hverfa.',
+    'Tvítengi er styttra en eintengi og lengd tengis ræður engu um fjölda hverfa.',
   'Búten hefur fleiri vetnisatóm en bútan': 'Búten, C₄H₈, hefur færri vetnisatóm en bútan, C₄H₁₀.',
   'Metýlhóparnir hrinda hvor öðrum frá':
-    'Hóparnir hrinda hver öðrum frá í bútani líka, og samt er bútan aðeins ein sameind.',
+    'Hóparnir hrinda hver öðrum frá í bútani líka og samt er bútan aðeins ein sameind.',
   'pent-1-en': 'Í pent-1-eni ber kolefni 1 tvö vetnisatóm.',
   pentan: 'Pentan hefur ekkert tvítengi.',
   própen: 'Í própeni ber kolefni 1 tvö vetnisatóm.',
@@ -598,7 +598,7 @@ const PAGES = [
         Virknihópur er hópur atóma sem ræður mestu um hvernig sameindin hvarfast. Nafnið er
         kolefniskeðjan og viðskeyti hópsins: metan með OH-hópi heitir metanól. Kolefni hópsins telst
         með í keðjunni: CH₃CHO hefur tvö kolefni og heitir etanal. Í formúlu standa atómin í einni
-        línu, og myndin sýnir hvernig þau tengjast.
+        línu og myndin sýnir hvernig þau tengjast.
       </>,
       TAUGHT_GROUPS.slice(0, 4)
     ),
