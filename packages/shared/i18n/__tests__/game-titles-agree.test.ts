@@ -52,7 +52,9 @@ const HEADER_EXEMPT = new Set<string>();
 function hubCards(): Map<string, string> {
   const src = readFileSync(join(repoRoot, 'apps/landing/src/pages/GamesHub.tsx'), 'utf8');
   const cards = new Map<string, string>();
-  const re = /title:\s*'([^']+)',\s*\n\s*description:[^\n]*\n\s*slug:\s*'([^']+)'/g;
+  // The description is read as a quoted string, not as the rest of its line: a long one is
+  // wrapped onto a line of its own, and its card would otherwise drop out of this list.
+  const re = /title:\s*'([^']+)',\s*\n\s*description:\s*'[^']*',\s*\n\s*slug:\s*'([^']+)'/g;
   for (const m of src.matchAll(re)) cards.set(m[2], m[1]);
   return cards;
 }
