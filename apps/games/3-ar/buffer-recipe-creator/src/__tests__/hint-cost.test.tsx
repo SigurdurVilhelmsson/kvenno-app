@@ -80,7 +80,7 @@ function runLevel3(withHints: boolean) {
   let opened = 0;
   const help = () => {
     if (withHints) opened += openHints();
-    expectNoPoints('3. Stuðpúði úr birgðalausnum');
+    expectNoPoints('3. Stuðpúði úr stofnlausnum');
   };
   openLevel3(0, onResult);
   for (const puzzle of LEVEL3_PUZZLES) {
@@ -90,7 +90,7 @@ function runLevel3(withHints: boolean) {
     playMoles(puzzle);
     help();
     playVolumes(puzzle);
-    expectNoPoints('3. Stuðpúði úr birgðalausnum');
+    expectNoPoints('3. Stuðpúði úr stofnlausnum');
     onward();
   }
   const shown = document.querySelector('[data-result]')?.textContent;

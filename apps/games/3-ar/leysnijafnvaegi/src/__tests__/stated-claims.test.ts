@@ -66,7 +66,7 @@ describe('the salt notes say what the constants say', () => {
   const ksp = (formula: string) => saltBy(formula).ksp;
 
   it('the three silver halides go down in the order their notes give', () => {
-    expect(note('AgBr')).toContain('torleystara en AgCl, og Ksp er líka lægra');
+    expect(note('AgBr')).toContain('torleystara en AgCl og Ksp er líka lægra');
     expect(s('AgBr')).toBeLessThan(s('AgCl'));
     expect(ksp('AgBr')).toBeLessThan(ksp('AgCl'));
     expect(note('AgI')).toContain('torleystast af AgCl, AgBr og AgI');

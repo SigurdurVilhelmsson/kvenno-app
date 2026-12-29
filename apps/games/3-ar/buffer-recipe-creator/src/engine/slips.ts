@@ -38,7 +38,7 @@ export function ratioSlip(value: number, pH: number, pKa: number): RatioSlip | n
 export const RATIO_SLIP_TEXT: Record<RatioSlip, string> = {
   ofugt: 'Þetta er hlutfallið [Sýra]/[Basi]. Veldisvísirinn er pH − pKa, ekki pKa − pH.',
   mismunur: 'Þetta er mismunurinn á pH og pKa. Hlutfallið er 10 í veldinu pH − pKa.',
-  e: 'Grunntalan á að vera 10 (10ˣ á reiknivélinni), ekki e.',
+  e: 'Veldisstofninn á að vera 10 (10ˣ á reiknivélinni), ekki e.',
   deilt: 'Þetta er pH deilt með pKa. Hlutfallið fæst úr mismuninum: 10 í veldinu pH − pKa.',
 };
 
@@ -169,7 +169,7 @@ export const VOLUME_SLIP_TEXT: Record<VolumeSlip, string> = {
   reitir:
     'Rúmmálin hafa víxlast á milli reita: rúmmál sýrunnar fer í fyrri reitinn og rúmmál basans í þann seinni.',
   margfaldad:
-    'V = n ÷ C: deildu mólunum með styrk birgðalausnarinnar í stað þess að margfalda með honum.',
+    'V = n ÷ C: deildu mólunum með styrk stofnlausnarinnar í stað þess að margfalda með honum.',
 };
 
 export function volumeOffText(off: PairOff): string {

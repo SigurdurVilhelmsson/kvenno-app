@@ -5,7 +5,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 1,
       reaction: 'CH₄(g) + 2O₂(g) → CO₂(g) + 2H₂O(g)',
-      name: 'Brennsla metans',
+      name: 'Bruni metans',
       deltaH: -802.6,
       deltaS: -5,
       defaultTemp: 298,
@@ -15,7 +15,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 2,
       reaction: 'H₂O(l) → H₂O(s)',
-      name: 'Frysing vatns',
+      name: 'Storknun vatns',
       deltaH: -6.0,
       deltaS: -22,
       defaultTemp: 273,
@@ -65,7 +65,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 7,
       reaction: 'NaCl(s) → Na⁺(aq) + Cl⁻(aq)',
-      name: 'Leysing NaCl',
+      name: 'Upplausn NaCl',
       deltaH: 3.9,
       deltaS: 43,
       defaultTemp: 298,
@@ -75,7 +75,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 8,
       reaction: 'C(s) + O₂(g) → CO₂(g)',
-      name: 'Brennsla kolefnis',
+      name: 'Bruni kolefnis',
       deltaH: -393.5,
       deltaS: 3,
       defaultTemp: 298,
@@ -95,7 +95,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 10,
       reaction: 'CO(g) + ½O₂(g) → CO₂(g)',
-      name: 'Brennsla kolmónoxíðs',
+      name: 'Bruni kolmónoxíðs',
       deltaH: -283.0,
       deltaS: -87,
       defaultTemp: 298,
@@ -291,7 +291,7 @@ export const PROBLEMS: ProblemsData = {
       defaultTemp: 310,
       scenario: 1,
       difficulty: 'Erfitt',
-      advancedTask: 'Hvað segir ΔG° um K, og hvaða þýðingu hefur það?',
+      advancedTask: 'Hvað segir ΔG° um K og hvaða þýðingu hefur það?',
       inGibbsK: true,
     },
     {
@@ -308,7 +308,7 @@ export const PROBLEMS: ProblemsData = {
     {
       id: 29,
       reaction: 'H₂O(s) → H₂O(l)',
-      name: 'Bræðsla íss',
+      name: 'Bráðnun íss',
       deltaH: 6.0,
       deltaS: 22,
       defaultTemp: 273,

@@ -29,7 +29,7 @@ interface Level3Props {
   onBack: () => void;
 }
 
-const TITLE = '3. Stuðpúði úr birgðalausnum';
+const TITLE = '3. Stuðpúði úr stofnlausnum';
 
 const fmt = formatDecimal;
 /** A signed difference the way the formulas print it: 0,20 or −0,20. */
@@ -59,14 +59,14 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
         onStart={() => setIntro(false)}
       >
         <p className="text-warm-700">
-          Í 2. hluta vigtaðir þú hrein efni. Hér tekur þú efnin úr <strong>birgðalausnum</strong>,
+          Í 2. hluta vigtaðir þú hrein efni. Hér tekur þú efnin úr <strong>stofnlausnum</strong>,
           lausnum sem eru til tilbúnar og með þekktan styrk. Þess vegna reiknar þú rúmmál í stað
           massa.
         </p>
         <IntroBox heading="Þynning: C₁V₁ = C₂V₂">
           <p className="text-sm text-warm-800">
             Mólin eru jafnmörg fyrir og eftir þynningu, n = C₁V₁ = C₂V₂, því aðeins vatni er bætt
-            við. Hér veistu hve mörg mól þarf (n) og styrk birgðalausnarinnar (C₁). Þá er rúmmálið
+            við. Hér veistu hve mörg mól þarf (n) og styrk stofnlausnarinnar (C₁). Þá er rúmmálið
             sem þú tekur af henni V₁ = n ÷ C₁.
           </p>
           <p className="mt-2 text-sm text-warm-800">
@@ -83,7 +83,7 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
               hlutfallinu
             </li>
             <li>
-              <strong>Rúmmál</strong> hvorrar birgðalausnar: V = n ÷ C
+              <strong>Rúmmál</strong> hvorrar stofnlausnar: V = n ÷ C
             </li>
           </ol>
         </IntroBox>
@@ -111,7 +111,7 @@ export default function Level3({ onComplete, onBack }: Level3Props) {
               <strong>Mól:</strong> n = C × V
             </p>
             <p>
-              <strong>Rúmmál birgðalausnar:</strong> V = n ÷ C
+              <strong>Rúmmál stofnlausnar:</strong> V = n ÷ C
             </p>
           </div>
         </>
@@ -167,12 +167,12 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
           { label: 'Lokastyrkur', value: `${conc} M` },
         ]}
         acid={{
-          label: 'Birgðalausn sýru',
+          label: 'Stofnlausn sýru',
           name: problem.acidName,
           note: `${stockAcid} M`,
         }}
         base={{
-          label: 'Birgðalausn basa',
+          label: 'Stofnlausn basa',
           name: problem.baseName,
           note: `${stockBase} M`,
         }}
@@ -265,13 +265,13 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
       {
         kind: 'fields',
         key: 'rummal',
-        heading: 'Reiknaðu rúmmál hvorrar birgðalausnar (í mL)',
+        heading: 'Reiknaðu rúmmál hvorrar stofnlausnar (í mL)',
         aid: (
           <>
-            <p>V = n ÷ C, það er rúmmál = mól ÷ styrkur birgðalausnarinnar.</p>
+            <p>V = n ÷ C, það er rúmmál = mól ÷ styrkur stofnlausnarinnar.</p>
             {/* The stock strengths again, beside the fields they are typed from. */}
             <p className="mt-1">
-              Birgðalausn sýrunnar er {stockAcid} M og birgðalausn basans {stockBase} M.
+              Stofnlausn sýrunnar er {stockAcid} M og stofnlausn basans {stockBase} M.
             </p>
           </>
         ),
@@ -306,8 +306,8 @@ function buildItem(puzzle: Level3Puzzle): StepItem {
           return { right: false, reason: slip ? VOLUME_SLIP_TEXT[slip] : volumeOffText(off) };
         },
         empty: 'Sláðu inn bæði rúmmálin í mL, t.d. 25,0.',
-        answer: `${acidVolume} mL af birgðalausn sýrunnar og ${baseVolume} mL af birgðalausn basans.`,
-        done: `Mæla þarf ${acidVolume} mL af birgðalausn sýrunnar og ${baseVolume} mL af birgðalausn basans.`,
+        answer: `${acidVolume} mL af stofnlausn sýrunnar og ${baseVolume} mL af stofnlausn basans.`,
+        done: `Mæla þarf ${acidVolume} mL af stofnlausn sýrunnar og ${baseVolume} mL af stofnlausn basans.`,
         hints: puzzle.stepHints.rummal,
       },
     ],

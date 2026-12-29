@@ -33,8 +33,8 @@ afterEach(() => {
 /** What each screen said, and what it says now. */
 const REPLACED: [string, string][] = [
   // Terms the glossary settles.
-  ['ΔH (entalpía)', 'ΔH (vermi)'],
-  ['ΔS (óregla/entrópia)', 'ΔS (óreiða)'],
+  ['ΔH (entalpía)', 'ΔH (vermibreyting)'],
+  ['ΔS (óregla/entrópia)', 'ΔS (óreiðubreyting)'],
   ['meiri óreglu', 'meiri óreiðu'],
   ['en entrópía minnkar', 'en óreiða þess minnkar'],
   ['ΔH° (varmamismunur)', 'ΔH° (vermibreyting)'],
@@ -176,7 +176,7 @@ describe('Icelandic in the problem data', () => {
 
   it('names melting ice in the genitive', () => {
     expect(strings).not.toContain('Bræðsla ís');
-    expect(strings).toContain('Bræðsla íss');
+    expect(strings).toContain('Bráðnun íss');
   });
 });
 

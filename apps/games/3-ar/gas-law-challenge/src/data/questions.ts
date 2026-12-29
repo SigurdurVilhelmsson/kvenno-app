@@ -589,7 +589,7 @@ export const questions: GasLawQuestion[] = [
     answer: 3.0,
     tolerance: 0.06,
     hints: [
-      'Lögmál Gay-Lussac: P₁/T₁ = P₂/T₂ (V og n eru föst)',
+      'Lögmál Gay-Lussacs: P₁/T₁ = P₂/T₂ (V og n eru föst)',
       'P₂ = P₁ × T₂/T₁. Hitastigin þurfa að vera í kelvinum: K = °C + 273',
       'P₂ = 2,0 × 450/300',
       'P₂ = 3,0 atm',
@@ -598,7 +598,7 @@ export const questions: GasLawQuestion[] = [
       calculation: 'P₂ = 3,0 atm',
       steps: [
         'Breyta hitastigunum í kelvin: T₁ = 27 + 273 = 300 K og T₂ = 177 + 273 = 450 K',
-        'Lögmál Gay-Lussac: P₁/T₁ = P₂/T₂ (V og n eru föst)',
+        'Lögmál Gay-Lussacs: P₁/T₁ = P₂/T₂ (V og n eru föst)',
         'Einangra P₂: P₂ = P₁ × T₂/T₁',
         'Setja inn: P₂ = (2,0 atm)(450 K) / (300 K)',
         'Einingarnar: atm·K/K = atm (K styttist út)',
@@ -611,7 +611,7 @@ export const questions: GasLawQuestion[] = [
     id: 19,
     emoji: '🚙',
     scenario_is:
-      'Heildarþrýstingur loftsins í dekki er 2,20 atm við 288 K (15 °C). Eftir akstur á sólríkum degi er hann 2,50 atm. Rúmmálið er fast. Hvert er nýja hitastigið? (Dekkjamælir sýnir yfirþrýsting, um 1 atm minna en heildarþrýstinginn, og lögmálið gildir aðeins um heildarþrýsting.)',
+      'Heildarþrýstingur loftsins í dekki er 2,20 atm við 288 K (15 °C). Eftir akstur á sólríkum degi er hann 2,50 atm. Rúmmálið er fast. Hvert er nýja hitastigið? (Dekkjamælir sýnir yfirþrýsting, um 1 atm minna en heildarþrýstinginn og lögmálið gildir aðeins um heildarþrýsting.)',
     difficulty: 'Miðlungs',
     gasLaw: 'gay-lussac',
     given: {
@@ -623,7 +623,7 @@ export const questions: GasLawQuestion[] = [
     answer: 327,
     tolerance: 6.5,
     hints: [
-      'Lögmál Gay-Lussac: P₁/T₁ = P₂/T₂',
+      'Lögmál Gay-Lussacs: P₁/T₁ = P₂/T₂',
       'T₂ = T₁ × P₂/P₁ þar sem P₂ = 2,50 atm',
       'T₂ = 288 × 2,50/2,20',
       'T₂ = 327,3 K, sem er 327 K með þremur markverðum stöfum (um 54 °C)',
@@ -631,7 +631,7 @@ export const questions: GasLawQuestion[] = [
     solution: {
       calculation: 'T₂ = 327,3 K ≈ 327 K',
       steps: [
-        'Lögmál Gay-Lussac: P₁/T₁ = P₂/T₂',
+        'Lögmál Gay-Lussacs: P₁/T₁ = P₂/T₂',
         'Einangra T₂: T₂ = T₁ × P₂/P₁',
         'P₂ = 2,50 atm (gefið í verkefninu)',
         'Setja inn: T₂ = (288 K)(2,50 atm) / (2,20 atm)',

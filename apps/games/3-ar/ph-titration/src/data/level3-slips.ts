@@ -48,7 +48,7 @@ const CONCENTRATION: Rule[] = [
   {
     value: (c) =>
       (given(c, 'titrantMolarity') * given(c, 'analyteVolume')) / given(c, 'equivalenceVolume'),
-    text: 'Rúmmálin hafa víxlast. Mólfjöldi basans er styrkur hans sinnum rúmmál hans, og þeim mólfjölda er deilt með rúmmáli sýnisins.',
+    text: 'Rúmmálin hafa víxlast. Mólfjöldi basans er styrkur hans sinnum rúmmál hans og þeim mólfjölda er deilt með rúmmáli sýnisins.',
   },
   {
     value: (c) => (given(c, 'titrantMolarity') * given(c, 'equivalenceVolume')) / 1000,
@@ -63,7 +63,7 @@ const RULES: Record<number, Rule[]> = {
     {
       value: (c) =>
         (given(c, 'titrantMolarity') * given(c, 'analyteVolume')) / given(c, 'analyteMolarity'),
-      text: 'Styrkirnir hafa víxlast. Mólfjöldi sýrunnar er styrkur hennar sinnum rúmmál hennar, og honum er deilt með styrk basans.',
+      text: 'Styrkirnir hafa víxlast. Mólfjöldi sýrunnar er styrkur hennar sinnum rúmmál hennar og honum er deilt með styrk basans.',
     },
     {
       value: (c) => firstEquivalence(c) / 1000,
@@ -73,17 +73,17 @@ const RULES: Record<number, Rule[]> = {
   4: [
     {
       value: firstEquivalence,
-      text: 'Þetta er rúmmálið að fyrsta jafngildispunkti. Við annan jafngildispunkt hafa bæði H⁺ hvarfast, svo það þarf tvöfalt meira af NaOH.',
+      text: 'Þetta er rúmmálið að fyrsta jafngildispunkti. Í öðrum jafngildispunktinum hafa bæði H⁺ hvarfast, svo það þarf tvöfalt meira af NaOH.',
     },
   ],
   5: [
     {
       value: (c) => 2 * firstEquivalence(c),
-      text: 'Þetta er rúmmálið að öðrum jafngildispunkti. Við þann fyrsta hefur aðeins eitt H⁺ hvarfast.',
+      text: 'Þetta er rúmmálið að öðrum jafngildispunkti. Í þeim fyrsta hefur aðeins eitt H⁺ hvarfast.',
     },
     {
       value: (c) => 3 * firstEquivalence(c),
-      text: 'Þetta er rúmmálið að þriðja jafngildispunkti. Við þann fyrsta hefur aðeins eitt H⁺ hvarfast.',
+      text: 'Þetta er rúmmálið að þriðja jafngildispunkti. Í þeim fyrsta hefur aðeins eitt H⁺ hvarfast.',
     },
   ],
   6: [
@@ -109,7 +109,7 @@ const RULES: Record<number, Rule[]> = {
     },
     {
       value: pKaOf,
-      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er enginn basi kominn í flöskuna.',
+      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum og hér er enginn basi kominn í flöskuna.',
     },
   ],
   9: [
@@ -128,13 +128,13 @@ const RULES: Record<number, Rule[]> = {
     },
     {
       value: pKaOf,
-      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum, og hér er meira komið af basanum en eftir er af sýrunni.',
+      text: 'Þetta er pKₐ. pH er jafnt pKₐ aðeins þegar jafnmikið er af sýrunni og samoka basanum og hér er meira komið af basanum en eftir er af sýrunni.',
     },
   ],
   10: [
     {
       value: () => 7,
-      text: 'pH er 7 við jafngildispunkt aðeins þegar bæði sýran og basinn eru sterk. Hér er sýran veik, svo samoka basinn gerir lausnina basíska.',
+      text: 'pH er 7 í jafngildispunktinum aðeins þegar bæði sýran og basinn eru sterk. Hér er sýran veik, svo samoka basinn gerir lausnina basíska.',
     },
     {
       value: (c) => {

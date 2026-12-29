@@ -68,7 +68,7 @@ export function shownAnswer(p: BlondurProblem): string {
 }
 
 const d = formatDecimal;
-const SOURCE = 'Kafli 9, „Hlutfallaefnafræði loftkenndra efna, blanda og efnahvarfa“';
+const SOURCE = 'Kafli 9, „Hlutfallaefnafræði loftkenndra efna, efnablandna og efnahvarfa“';
 
 const TEMP_SLIP = 'Hitastigið var notað í °C. Í PV = nRT er T alltaf í kelvinum: K = °C + 273.';
 
@@ -100,7 +100,7 @@ function heildarthrystingur(): BlondurProblem {
       `P(heild) = ${d(Number(nTotal.toFixed(4)))} × 0,08206 × ${T} / ${d(V)} = ${fig3(answer)} atm`,
     ],
     slips: [{ value: pressureOf(nTotal, V, c), text: TEMP_SLIP }],
-    source: `${SOURCE}, „Skoðaðu þekkingu þína“ eftir fyrra dæmið um þrýsting gasblöndu`,
+    source: `${SOURCE}, „Prófaðu þekkingu þína“ eftir fyrra dæmið um þrýsting gasblöndu`,
   };
 }
 
@@ -179,7 +179,7 @@ function massablanda(): BlondurProblem {
       },
       { value: pressureOf(nTotal, V, c), text: TEMP_SLIP },
     ],
-    source: `${SOURCE}, „Skoðaðu þekkingu þína“ eftir síðara dæmið um þrýsting gasblöndu`,
+    source: `${SOURCE}, „Prófaðu þekkingu þína“ eftir síðara dæmið um þrýsting gasblöndu`,
   };
 }
 
@@ -194,7 +194,7 @@ function argonYfirVatni(): BlondurProblem {
     topic: 'vatn',
     name: 'Argoni safnað yfir vatni',
     setting:
-      'Argoni er safnað í flösku yfir vatni, og vatnsborðið er jafnað svo þrýstingurinn í flöskunni er sá sami og loftþrýstingurinn.',
+      'Argoni er safnað í flösku yfir vatni og vatnsborðið er jafnað svo þrýstingurinn í flöskunni er sá sami og loftþrýstingurinn.',
     given: [
       `P(heild) = ${P} torr, t = ${c} °C`,
       `Gufunarþrýstingur vatns við ${c} °C: ${d(water, 1)} torr`,
@@ -250,7 +250,7 @@ function thurtSurefni(): BlondurProblem {
     slips: [
       {
         value: V,
-        text: 'Hluti rúmmálsins er vatnsgufa. Súrefnið eitt hefur hlutþrýstinginn P(heild) − P(H₂O), og við P(heild) tekur það minna pláss.',
+        text: 'Hluti rúmmálsins er vatnsgufa. Súrefnið eitt hefur hlutþrýstinginn P(heild) − P(H₂O) og við P(heild) tekur það minna pláss.',
       },
       {
         value: (V * P) / dry,

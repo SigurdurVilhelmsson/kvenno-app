@@ -145,7 +145,9 @@ describe('the descriptions agree with the grader', () => {
       const pH = printedEquivalencePH(puzzle.titrationId);
       for (const { id, description } of indicators) {
         if (!description.includes(kind)) continue;
-        const bound = description.match(/ef pH við jafngildispunkt er (\d+,\d+) eða (hærra|lægra)/);
+        const bound = description.match(
+          /ef pH í jafngildispunktinum er (\d+,\d+) eða (hærra|lægra)/
+        );
         const within = !bound
           ? true
           : bound[2] === 'hærra'

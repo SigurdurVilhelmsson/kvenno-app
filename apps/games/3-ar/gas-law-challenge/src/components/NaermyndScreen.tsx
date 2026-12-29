@@ -17,6 +17,7 @@ import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState }
 
 import { ActionButton, PredictionStep, SectionBar, ball, metal } from '@shared/components';
 import {
+  counted,
   focusTarget,
   formatDecimal,
   printDecimal,
@@ -338,7 +339,7 @@ function readout(v: GasVariable, s: GasState): string {
 
 /** What a cylinder's drawing says to a screen reader: the count and the three readings. */
 const cylinderLabel = (title: string, s: GasState) =>
-  `${title}: ${particleCount(s.n)} agnir í strokknum, ${readout('V', s)}, ${readout('T', s)}, ${readout('P', s)}.`;
+  `${title}: ${counted(particleCount(s.n), 'ögn', 'agnir')} í strokknum, ${readout('V', s)}, ${readout('T', s)}, ${readout('P', s)}.`;
 
 interface NaermyndScreenProps {
   onBack: () => void;
@@ -436,7 +437,7 @@ function NaermyndScenes({
       ? `V = ${readout('V', state)}`
       : control.variable === 'T'
         ? `T = ${readout('T', state)}`
-        : `n = ${readout('n', state)} (${count} agnir)`;
+        : `n = ${readout('n', state)} (${counted(count, 'ögn', 'agnir')})`;
 
   // The scene's title and its law.
   const heading = (

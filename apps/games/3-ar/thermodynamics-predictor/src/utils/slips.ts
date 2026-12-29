@@ -62,7 +62,7 @@ export const SLIP_TEXT: Record<SumSlip, string> = {
   joule:
     'ΔS° var ekki breytt í kJ/(mól·K). ΔH° er í kJ/mól en ΔS° í J/(mól·K): deildu ΔS° með 1000 áður en þú margfaldar með T.',
   celsius: 'Hitastigið var sett inn í °C. T í jöfnunni er í kelvinum: K = °C + 273.',
-  plus: 'Formerkið á TΔS° snerist við. Í ΔG° = ΔH° − TΔS° er TΔS° dregið frá, og þegar ΔS° er neikvætt verður liðurinn jákvæður.',
+  plus: 'Formerkið á TΔS° snerist við. Í ΔG° = ΔH° − TΔS° er TΔS° dregið frá og þegar ΔS° er neikvætt verður liðurinn jákvæður.',
   formerki:
     'Stærðin er rétt en formerkið ekki. Farðu yfir formerki ΔH° og TΔS° þegar þú dregur frá.',
 };

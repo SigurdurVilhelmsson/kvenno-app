@@ -43,7 +43,7 @@ const PHASES: {
   {
     id: 'skilja',
     name: '1. Sýrufastajafnan',
-    description: 'ICE-taflan sett upp, og hvaðan nálgunin kemur.',
+    description: 'ICE-taflan sett upp og hvaðan nálgunin kemur.',
     tone: 1,
     icon: '💡',
   },
@@ -167,9 +167,9 @@ function App() {
                 úr mælingum og notar hann svo til að finna pH.
               </p>
               <p className="mb-6 text-warm-600 phone:order-1 phone:mb-0 phone:mt-4">
-                Í pH Títrun og Stuðpúðum færðu pKa gefinn upp í dæmum. Hér kemur talan sjálf: hvaðan
-                hún fæst, af hverju hún breytist ekki með styrknum, og hvers vegna nálgunin sem
-                allir nota heldur næstum alltaf en ekki alveg.
+                Í pH Títrun og Stuðpúðum færðu pKa gefið upp í dæmum. Hér kemur talan sjálf: hvaðan
+                hún fæst, af hverju hún breytist ekki með styrknum og hvers vegna nálgunin sem allir
+                nota heldur næstum alltaf en ekki alveg.
               </p>
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
@@ -202,7 +202,7 @@ function App() {
                       <MenuCard
                         tone="naermynd"
                         title="Nærmynd"
-                        subtitle="Sjáðu sameindirnar: veik sýra þynnt, og veik sýra borin saman við sterka."
+                        subtitle="Sjáðu sameindirnar: veik sýra þynnt og veik sýra borin saman við sterka."
                         onClick={() => openSection('naermynd')}
                       />
                     )}
@@ -233,7 +233,7 @@ function App() {
                   <li className="flex items-start gap-2">
                     <span className="mt-0.5 text-orange-500">✓</span>
                     <span>
-                      Að athuga með 5 % reglunni hvort nálgunin dugir, og hvað er til ráða ef hún
+                      Að athuga með 5 % reglunni hvort nálgunin dugir og hvað er til ráða ef hún
                       dugir ekki
                     </span>
                   </li>
@@ -245,7 +245,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg bg-warm-50 p-4 phone:order-1">
-                <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
+                <h2 className="mb-2 font-semibold text-warm-700">📐 Helstu formúlur</h2>
                 {/* A formula wraps as a whole, onto the line below its label, rather
                     than breaking between its terms on a phone. */}
                 <p className="mb-2 text-sm text-warm-600">
@@ -276,11 +276,11 @@ function App() {
               <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:order-1">
                 <h2 className="mb-2 font-semibold text-amber-800">Af hverju sýrufastinn?</h2>
                 <p className="text-sm text-amber-700">
-                  Blóðið þitt heldur pH 7,4 af því að kolsýra og bíkarbónat sitja í jafnvægi sem
+                  pH blóðsins helst við 7,4 af því að kolsýra og bíkarbónat eru í jafnvægi sem
                   sýrufastinn ákveður. Sama tala ræður því hversu mikið af lyfi kemst gegnum
-                  magavegginn, af hverju súrt regn leysir upp kalkstein, og hvers vegna edik
-                  bragðast súrt en er samt innan við eitt prósent klofið. Ka er talan sem gerir
-                  „veik sýra“ að mælanlegri stærð í stað lýsingarorðs.
+                  magavegginn, af hverju súrt regn leysir upp kalkstein og hvers vegna edik bragðast
+                  súrt en er samt innan við eitt prósent klofið. Ka er talan sem gerir „veik sýra“
+                  að mælanlegri stærð í stað lýsingarorðs.
                 </p>
               </div>
 

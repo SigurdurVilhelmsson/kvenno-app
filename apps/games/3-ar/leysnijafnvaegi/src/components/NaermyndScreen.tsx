@@ -76,7 +76,7 @@ const MOHR_DRAWN = { cl: 10, cro4: 10 };
 const SCALE_NOTE: Record<SceneKind, string> = {
   still:
     'Jónir með strikuðum hring eru teiknaðar miklu fleiri en þær eru í raun. Tölurnar eru réttar.',
-  mix: 'Alltaf eru 7 af hverri jón í glasinu, hver sem styrkurinn er, og hver teningur er ein Ag⁺ og ein Cl⁻. Myndin sýnir hve stór hluti fellur út.',
+  mix: 'Alltaf eru 7 af hverri jón í glasinu, hver sem styrkurinn er og hver teningur er ein Ag⁺ og ein Cl⁻. Myndin sýnir hve stór hluti fellur út.',
   mohr: 'Hver kúla er 0,001 M af Cl⁻ eða CrO₄²⁻. Ag⁺ í lausninni er í mesta lagi 0,0001 M og er því ekki teiknuð.',
 };
 

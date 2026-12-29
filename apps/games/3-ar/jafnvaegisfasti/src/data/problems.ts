@@ -84,7 +84,7 @@ export const EXPRESSION_PROBLEMS: ExpressionProblem[] = [
     reaction: reactionBy('blyklorid'),
     difficulty: 'thung',
     point:
-      'Saltið er fast og dettur út, svo K er margfeldi jónastyrkjanna. Fyrir torleyst sölt heitir það leysnimargfeldi, og um það er viðfangsefnið Leysnijafnvægi.',
+      'Saltið er fast og dettur út, svo K er margfeldi jónastyrkjanna. Fyrir torleyst sölt heitir það leysnimargfeldi og um það er viðfangsefnið Leysnijafnvægi.',
   },
 ];
 
@@ -141,13 +141,13 @@ const DIRECTION_ORDER: {
     difficulty: 'mid',
     amounts: { 'N₂': 0.5, 'H₂': 0.5, 'NH₃': 0.5 },
     context:
-      'Styrkirnir eru allir jafnir, en Q er samt ekki 1: stuðlarnir verða veldisvísar, og [H₂] fer í þriðja veldi. Q er stærra en K.',
+      'Styrkirnir eru allir jafnir, en Q er samt ekki 1: stuðlarnir verða veldisvísar og [H₂] fer í þriðja veldi. Q er stærra en K.',
   },
   {
     reactionId: 'vetnisjodid',
     difficulty: 'mid',
     amounts: { 'H₂': 0.1, 'I₂': 0.1, HI: 2.0 },
-    context: 'Mikið er af HI, og styrkur þess fer í annað veldi. Q er því stærra en K.',
+    context: 'Mikið er af HI og styrkur þess fer í annað veldi. Q er því stærra en K.',
   },
 ];
 
@@ -252,7 +252,7 @@ const ICE_ORDER: {
     difficulty: 'ledd',
     initial: { HCN: 0.15, 'H⁺': 0, 'CN⁻': 0 },
     context:
-      'K er örsmátt, svo x er hverfandi á móti 0,15 M. HCN er veik sýra, og K fyrir klofnun sýru heitir sýrufasti. Um hann er viðfangsefnið Sýrufastinn.',
+      'K er örsmátt, svo x er hverfandi á móti 0,15 M. HCN er veik sýra og K fyrir klofnun sýru heitir sýrufasti. Um hann er viðfangsefnið Sýrufastinn.',
   },
   {
     reactionId: 'nituroxid',
@@ -285,14 +285,14 @@ const ICE_ORDER: {
     difficulty: 'thung',
     initial: { 'NO₂': 0.1, 'N₂O₄': 0 },
     context:
-      'Stuðullinn 2 kemur tvisvar fyrir: breytingin er 2x, og hún fer í annað veldi í nefnaranum. Jafnan er annars stigs.',
+      'Stuðullinn 2 kemur tvisvar fyrir: breytingin er 2x og hún fer í annað veldi í nefnaranum. Jafnan er annars stigs.',
   },
   {
     reactionId: 'ammoniak',
     difficulty: 'thung',
     initial: { 'N₂': 1.0, 'H₂': 3.0, 'NH₃': 0 },
     context:
-      'Blandan er í hlutföllunum 1 : 3, eins og í jöfnunni, svo nefnarinn verður 27 · (1 − x)⁴. Þá má taka kvaðratrót beggja vegna, og eftir stendur annars stigs jafna.',
+      'Blandan er í hlutföllunum 1 : 3, eins og í jöfnunni, svo nefnarinn verður 27 · (1 − x)⁴. Þá má taka kvaðratrót beggja vegna og eftir stendur annars stigs jafna.',
   },
 ];
 
@@ -373,7 +373,7 @@ const PRESSURE_ORDER: {
     // in K, gets no ICE row, and cannot move the answer — which a test checks.
     initial: { 'NH₄Cl': 1, 'NH₃': 0, HCl: 0 },
     context:
-      'Fasta saltið er ekki í Kp, svo stæðan er margfeldi hlutþrýstings NH₃ og HCl. Þeir eru jafnir, því jafnmikið myndast af báðum, svo hvor þeirra er kvaðratrótin af Kp.',
+      'Fasta saltið er ekki í Kp, svo stæðan er margfeldi hlutþrýstings NH₃ og HCl. Þrýstingur þeirra er jafn, því jafnmikið myndast af báðum, svo hlutþrýstingur hvors þeirra er kvaðratrótin af Kp.',
   },
   {
     reactionId: 'nituroxidklorid',

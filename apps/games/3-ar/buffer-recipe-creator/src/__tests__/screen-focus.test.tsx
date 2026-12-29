@@ -156,7 +156,7 @@ describe('a new problem and a new screen', () => {
     top = -500;
     render(<App />);
     expect(window.scrollBy).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: /3\. Stuðpúði úr birgðalausnum/ }));
+    fireEvent.click(screen.getByRole('button', { name: /3\. Stuðpúði úr stofnlausnum/ }));
     expect(window.scrollBy).toHaveBeenCalledWith({ top: -500, behavior: 'auto' });
     await settle();
     expect(focused()?.textContent).toBe('Frá massa til rúmmáls');
@@ -167,7 +167,7 @@ describe('a new problem and a new screen', () => {
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
     await settle();
     expect(focused()).toBe(screen.getByRole('heading', { level: 1 }));
-    expect(focused()?.textContent).toBe('3. Stuðpúði úr birgðalausnum');
+    expect(focused()?.textContent).toBe('3. Stuðpúði úr stofnlausnum');
   });
 
   it('the result opens with its heading focused, and the menu with the next level card', async () => {

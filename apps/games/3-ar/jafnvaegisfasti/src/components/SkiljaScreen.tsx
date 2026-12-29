@@ -169,7 +169,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
             <>
               <p>
                 Jafnvægisfastinn er eitt brot. Styrkir myndefnanna eru í teljaranum og styrkir
-                hvarfefnanna í nefnaranum, og{' '}
+                hvarfefnanna í nefnaranum og{' '}
                 <strong>stuðullinn úr stilltu jöfnunni verður veldisvísir</strong>.
               </p>
               <Example>
@@ -177,9 +177,9 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                 <Expression>{kcExpression(so2)}</Expression>
               </Example>
               <p>
-                Stuðullinn 2 við SO₃ og SO₂ margfaldar ekki styrkinn, hann setur hann í annað veldi.
-                Ef [SO₃] tvöfaldast fjórfaldast því teljarinn. Stuðullinn við O₂ er 1, og þá er
-                enginn veldisvísir skrifaður.
+                Stuðullinn 2 við SO₃ og SO₂ margfaldar ekki styrkinn heldur setur hann í annað
+                veldi. Ef [SO₃] tvöfaldast fjórfaldast því teljarinn. Stuðullinn við O₂ er 1 og þá
+                er enginn veldisvísir skrifaður.
               </p>
               <p>
                 Litla c-ið í Kc segir að stæðan sé skrifuð með styrkjum. Oft er því sleppt og aðeins
@@ -213,7 +213,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                 <Equation reaction={ammoniumklorid} />
                 <Expression>{kcExpression(ammoniumklorid)}</Expression>
                 <p className="mt-2 text-sm">
-                  Eina hvarfefnið er fast. Þá er enginn nefnari, og K er margfeldi styrks
+                  Eina hvarfefnið er fast. Þá er enginn nefnari og K er margfeldi styrks
                   myndefnanna.
                 </p>
               </Example>
@@ -234,7 +234,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                 </Expression>
                 <p className="mt-2 text-sm">
                   Δn er <strong>mól af gasi</strong> í myndefnum mínus mól af gasi í hvarfefnum.
-                  Aðeins gas telur. R er{' '}
+                  Aðeins gas er talið með. R er{' '}
                   <Unbroken text={`{${formatDecimal(R_GAS)} L·atm/(mól·K)}`} /> og T er hitastigið í
                   kelvin.
                 </p>
@@ -321,7 +321,7 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                 <p className="font-mono text-sm font-semibold text-kvenno-orange-700">
                   <Unbroken text={`{K = ${writtenK(so2K)}²} {= ${written(so2K ** 2, 3)}}`} />
                 </p>
-                <p className="mt-2 text-sm">Með 3 fer K í þriðja veldi, og svo framvegis.</p>
+                <p className="mt-2 text-sm">Með 3 fer K í þriðja veldi og svo framvegis.</p>
               </Example>
 
               <Example heading="3. Tvær jöfnur eru lagðar saman: K þeirra margfaldast">
@@ -337,15 +337,15 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
                   </p>
                 </div>
                 <p className="mt-2 text-sm">
-                  B stendur sitt hvorum megin og styttist út. Það gera öll efni sem standa beggja
-                  vegna, líka föst efni.
+                  B stendur beggja vegna og styttist út. Það gera öll efni sem standa beggja vegna,
+                  líka föst efni.
                 </p>
               </Example>
 
               <InfoBox heading="Hvers vegna?">
                 K er brot. Þegar hliðum jöfnunnar er víxlað snýst brotið við. Þegar stuðlarnir eru
                 margfaldaðir með 2 fer hver liður í annað veldi. Þegar jöfnur eru lagðar saman
-                margfaldast brotin, og það sem stendur beggja vegna styttist út.
+                margfaldast brotin og það sem stendur beggja vegna styttist út.
               </InfoBox>
 
               <InfoBox kind="watch">
@@ -416,8 +416,8 @@ export function SkiljaScreen({ onComplete, onBack }: Props) {
 
               <Example heading="Má sleppa x í nefnaranum?">
                 <p className="text-sm">
-                  Þegar K er mjög lítið hvarfast aðeins örlítið, og þá breytir nánast engu hvort x
-                  er dregið frá. Dæmi með <Unbroken text={`{${SMALL_START_WRITTEN}}`} /> af hvoru
+                  Þegar K er mjög lítið hvarfast aðeins örlítið og þá breytir nánast engu hvort x er
+                  dregið frá. Dæmi með <Unbroken text={`{${SMALL_START_WRITTEN}}`} /> af hvoru
                   hvarfefni:
                 </p>
                 <div className="mt-2">

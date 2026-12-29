@@ -12,6 +12,7 @@ import {
   VerdictDetail,
 } from '@shared/components';
 import {
+  counted,
   focusTarget,
   printDecimal,
   parseStudentNumber,
@@ -138,7 +139,7 @@ function termReasoning(problem: Problem, temperature: number): string {
     problem.scenario === 3
       ? [enthalpy, entropy, 'við lágt hitastig en ekki við nógu hátt']
       : [entropy, enthalpy, 'við nógu hátt hitastig en ekki við lágt'];
-  return `${helps} stuðlar að sjálfgengi en ${hinders} vinnur gegn því. Við ${temperature} K ${heavier}. Liðurinn −TΔS° stækkar með hitastigi og því er hvarfið sjálfgengt ${range}.`;
+  return `${helps} stuðlar að sjálfgengi en ${hinders} vinnur gegn því. Við ${temperature} K ${heavier}. Tölugildi liðarins −TΔS° vex með hitastigi og því er hvarfið sjálfgengt ${range}.`;
 }
 
 export function GameScreen(props: Props) {
@@ -379,7 +380,7 @@ function Play({
       <span
         role="timer"
         aria-live={timeLeft < 10 ? 'assertive' : 'off'}
-        aria-label={`${timeLeft} sekúndur eftir${timeLeft < 20 ? ' — stutt eftir' : ''}`}
+        aria-label={`${counted(timeLeft, 'sekúnda', 'sekúndur')} eftir${timeLeft < 20 ? ', stutt eftir' : ''}`}
         className={`whitespace-nowrap rounded-lg px-2 py-1 font-bold tabular-nums ${
           timeLeft < 20 ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'
         }`}

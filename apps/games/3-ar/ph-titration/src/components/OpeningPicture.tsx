@@ -83,7 +83,7 @@ export function OpeningPicture({ revealed }: { revealed: boolean }) {
         { at: START.cx, name: 'Í byrjun', value: pH(0) },
         {
           at: END.cx,
-          name: 'Í jafngildispunkti',
+          name: 'Í jafngildispunktinum',
           value: revealed ? pH(v) : 'pH ?',
           asked: !revealed,
         },

@@ -162,7 +162,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
       <ul className="list-outside list-disc space-y-2 pl-5 text-sm phone:space-y-1.5">
         <li>
           ΔH° er −100 kJ/mól við öll hitastig. Liðurinn −TΔS° er plústala hér, af því að ΔS° er
-          mínustala, og hann stækkar með hitastiginu.
+          mínustala og hann stækkar með hitastiginu.
         </li>
         <li>
           Við lágt hitastig vegur ΔH° þyngra. Þá er ΔG° neikvætt og hvarfið{' '}

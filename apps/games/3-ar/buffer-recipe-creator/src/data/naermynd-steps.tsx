@@ -58,7 +58,7 @@ export const PREDICTION = {
   /** mL of saltsýra in the two glasses the outcome draws: the buffer before and after. */
   volumes: [0, SOME] as number[],
   caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Na⁺ og Cl⁻ eru meðjónir og vatnssameindir eru ekki sýndar.`,
-  explanation: `Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru ${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${some.HA} og ${some.A}, og engin H⁺ er laus. pH fylgir hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺: sama saltsýra færir pH þar úr ${ph('water', 'HCl', 0)} í ${ph('water', 'HCl', SOME)}. Á næstu síðum sérðu þetta gerast dropa fyrir dropa.`,
+  explanation: `Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru ${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${some.HA} og ${some.A} og engin H⁺ er laus. pH fylgir hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺: sama saltsýra færir pH þar úr ${ph('water', 'HCl', 0)} í ${ph('water', 'HCl', SOME)}. Á næstu síðum sérðu þetta gerast dropa fyrir dropa.`,
 };
 
 export const STEPS: Step[] = [
@@ -111,7 +111,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Hver H⁺ hefur breytt einni asetatjón í ediksýru. Nú eru {some.HA} CH₃COOH og {some.A}{' '}
-          CH₃COO⁻, og pH fylgir hlutfalli þeirra:
+          CH₃COO⁻ og pH fylgir hlutfalli þeirra:
         </p>
         <p>
           pH = pK<sub>a</sub> + log({some.A}/{some.HA}) = {formatDecimal(PKA, 2)} + log({some.A}/
@@ -134,7 +134,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Eftir {formatDecimal(V_CAPACITY_ACID, 1)} mL er síðasta asetatjónin orðin að ediksýru.
-          Stuðpúðinn getur tekið við jafnmiklu af sýru og hann á af basa, og þá er hann búinn.
+          Stuðpúðinn getur tekið við jafnmiklu af sýru og hann á af basa og þá er hann búinn.
         </p>
         <p>
           Eftir það verður H⁺ úr hverjum dropa eftir í lausninni, eins og í vatninu, og pH
@@ -153,8 +153,8 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Nú byrja glösin upp á nýtt og 1,0 M natríumhýdroxíð drýpur í þau. Í stuðpúðanum tekur
-          ediksýran við hverri OH⁻ og verður að asetatjón og vatni. pH hækkar aðeins í{' '}
+          Nú byrja glösin upp á nýtt og 1,0 M natríumhýdroxíð drýpur í þau. Í stuðpúðanum eyðir
+          ediksýran hverri OH⁻ og úr verða asetatjón og vatn. pH hækkar aðeins í{' '}
           {ph('buffer', 'NaOH', SOME)}.
         </p>
         <p>

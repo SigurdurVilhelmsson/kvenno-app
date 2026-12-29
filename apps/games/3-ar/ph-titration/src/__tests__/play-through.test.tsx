@@ -201,7 +201,9 @@ describe("Level 2 grades the concentration on the student's own endpoint", () =>
     // 25,15 mL gives 0,1006 M; 0,0980 M is more than 2 % from it.
     answer('0,0980');
     expect(verdict()).toBe(false);
-    expect(document.body.textContent).toContain('Styrkurinn fylgir ekki af endapunktinum');
+    expect(document.body.textContent).toContain(
+      'Styrkurinn kemur ekki heim og saman við endapunktinn'
+    );
   });
 
   it('draws the sample once and does not print its concentration', () => {

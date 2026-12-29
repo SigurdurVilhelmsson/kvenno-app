@@ -15,7 +15,7 @@ volumes to measure from stock solutions. The menu cites the Icelandic book, `Kaf
 | ---- | --------------------------------- | ------------------------------------------------------------ | ----- |
 | 1    | `1. Hugmyndin`                    | Add and remove acid/base molecules until the pH is on target | 6     |
 | 2    | `2. Henderson-Hasselbalch-jafnan` | Direction (more acid or more base?), then ratio, then masses | 5     |
-| 3    | `3. Stuðpúði úr birgðalausnum`    | Ratio, then moles, then the volume of each stock solution    | 5     |
+| 3    | `3. Stuðpúði úr stofnlausnum`     | Ratio, then moles, then the volume of each stock solution    | 5     |
 
 Part 1 is a page to try things on: nothing is typed, checked or counted. The way on opens when
 [base]/[acid] is inside the task's `targetRatioMin`–`targetRatioMax` band, and the six bands all
@@ -383,7 +383,7 @@ the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What ch
   in words.
 - **The hints stop before the student's own numbers** (`step-hints.test.ts`). Some had set the item's own numbers into the formula, which by the standard keeps a right answer from counting. The first hint of
   each step says instead what `[Basi]/[Sýra]` counts, or how `10ˣ` is found on a calculator.
-- **`birgðalausn sýrunnar`** for the coinage `sýrubirgð`. Part 3's card on the menu and its teaching page say what a birgðalausn is.
+- **`stofnlausn sýrunnar`** for the coinage `sýrubirgð`. Part 3's card on the menu and its teaching page say what a stofnlausn is.
 - **Part 1 says what a ball is:** 0,01 mól in 1 L. The acid is blue and the base green there and in
   every other section. The three reminders under the task are the shared `Mundu` box.
 - **Contexts that said nothing are gone** (`Lítillega súr asetatstuðpúði`, or that a buffer was for a

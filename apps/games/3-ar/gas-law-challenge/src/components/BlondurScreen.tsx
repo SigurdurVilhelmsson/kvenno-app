@@ -278,7 +278,7 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
             onMenu={onBack}
             onAgain={again}
           >
-            Í blöndu þrýstir hver lofttegund fyrir sig. Í hvarfi fylgja mólin stuðlunum, og rúmmálin
+            Í blöndu þrýstir hver lofttegund fyrir sig. Í hvarfi fylgja mólin stuðlunum og rúmmálin
             líka ef þau eru mæld við sama hitastig og þrýsting.
           </ResultScreen>
         </div>

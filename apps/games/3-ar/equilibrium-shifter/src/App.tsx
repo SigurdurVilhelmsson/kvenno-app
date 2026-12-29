@@ -286,7 +286,7 @@ function App() {
           <button
             ref={challengeStartRef}
             type="button"
-            aria-label="Byrja Keppnishamur"
+            aria-label="Byrja Keppnisham"
             onClick={() => challengeUnlocked && startGame('challenge')}
             disabled={!challengeUnlocked}
             aria-disabled={!challengeUnlocked}
@@ -341,7 +341,7 @@ function App() {
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
           <h3 className="font-semibold text-amber-800 mb-2">Af hverju efnajafnvægi?</h3>
           <p className="text-sm text-amber-700">
-            Ammóníak í áburð er framleitt með Haber-Bosch-ferlinu, og stór hluti matvæla heimsins er
+            Ammóníak í áburð er framleitt með Haber-Bosch-ferlinu og stór hluti matvæla heimsins er
             ræktaður með þeim áburði. Lögmál Le Chateliers segir til um hvernig hiti og þrýstingur
             hafa áhrif á hve mikið ammóníak fæst.
           </p>

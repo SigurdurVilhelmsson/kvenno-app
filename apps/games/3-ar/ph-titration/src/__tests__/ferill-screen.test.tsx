@@ -99,7 +99,7 @@ describe('the sketches', () => {
     const reveal = ui.getByRole('button', { name: 'Sjá hvað gerist' }) as HTMLButtonElement;
     SKETCH_VOLUMES.forEach((volume, i) => {
       expect(reveal.disabled).toBe(true);
-      ui.getByText(`${i} af 6 punktum komnir`);
+      ui.getByText(`Punktar komnir: ${i} af 6`);
       fireEvent.keyDown(ui.getByRole('slider', { name: pointName(volume) }), { key: 'ArrowUp' });
     });
     expect(reveal.disabled).toBe(false);
@@ -142,7 +142,7 @@ describe('the sketches', () => {
     expect(ui.getByRole('slider', { name: pointName(40) }).getAttribute('aria-valuetext')).toBe(
       'pH 12'
     );
-    ui.getByText('2 af 6 punktum komnir');
+    ui.getByText('Punktar komnir: 2 af 6');
   });
 
   it('opens with focus on its own name, since the card that opened it is gone', () => {
@@ -173,7 +173,7 @@ describe('the sketches', () => {
     expect(page(root)).toBe('skissa-saltsyra');
     expect(curves(root)).toEqual(['ediksyra']);
     // A new sketch: no point is carried over.
-    ui.getByText('0 af 6 punktum komnir');
+    ui.getByText('Punktar komnir: 0 af 6');
     sketchAll(ui);
     press(ui, 'Sjá hvað gerist');
     expect(curves(root)).toEqual(['ediksyra', 'saltsyra']);

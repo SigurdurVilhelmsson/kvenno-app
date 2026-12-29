@@ -227,7 +227,7 @@ function App() {
                   tone="naermynd"
                   title="Nærmynd"
                   subtitle="Stuðpúði og vatn, skref fyrir skref"
-                  description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla, og hvenær hann er búinn."
+                  description="Sama sýra fer í stuðpúða og í hreint vatn. Sjáðu hvers vegna pH stuðpúðans haggast varla og hvenær hann er búinn."
                   onClick={() => open('naermynd')}
                 />
                 {/* Er þetta stuðpúði?: what a buffer is made of, before the levels work
@@ -264,9 +264,9 @@ function App() {
                 <MenuCard
                   tone={3}
                   icon="🏭"
-                  title="3. Stuðpúði úr birgðalausnum"
+                  title="3. Stuðpúði úr stofnlausnum"
                   subtitle="Rúmmál í stað massa"
-                  description="Birgðalausn er tilbúin lausn með þekktan styrk. Reiknaðu hve marga millilítra þarf af hvorri."
+                  description="Stofnlausn er tilbúin lausn með þekktan styrk. Reiknaðu hve marga millilítra þarf af hvorri."
                   result={resultOf('level3')}
                   data-level-card="level3"
                   onClick={() => open('level3')}
@@ -306,7 +306,7 @@ function App() {
                     <strong>Massi:</strong> m = n × M (mól × mólmassi)
                   </p>
                   <p>
-                    <strong>Rúmmál birgðalausnar:</strong> V = n ÷ C (mól ÷ styrkur)
+                    <strong>Rúmmál stofnlausnar:</strong> V = n ÷ C (mól ÷ styrkur)
                   </p>
                   <p>
                     [Sýra] er styrkur veiku sýrunnar, oft skrifaður [HA], og [Basi] er styrkur

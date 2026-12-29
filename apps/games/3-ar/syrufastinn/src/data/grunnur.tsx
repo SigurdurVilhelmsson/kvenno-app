@@ -114,7 +114,7 @@ export const DILUTION_PREDICTION = {
   outcome: 'ad-sjo',
   shows: 'pH eftir hverja þynningu:',
   columns: { times: 'Þynnt tífalt', concentration: 'Mólstyrkur sýru (M)', pH: 'pH' },
-  explanation: `Fyrstu tvær þynningarnar hækka pH um einn hvor, en svo hægir á. Hreint vatn gefur sjálft frá sér H⁺: í því er [H⁺] = ${NEUTRAL_TEXT} M. Þegar sýran er orðin þynnri en það ræður vatnið, og pH stefnir á ${dec(pOf(NEUTRAL_H), 2)} án þess að fara yfir. Sýra verður því aldrei að basa við þynningu. Hvaðan H⁺ vatnsins kemur sérðu hér á eftir.`,
+  explanation: `Fyrstu tvær þynningarnar hækka pH um einn hvor, en svo hægir á. Hreint vatn gefur sjálft frá sér H⁺: í því er [H⁺] = ${NEUTRAL_TEXT} M. Þegar sýran er orðin þynnri en það ræður vatnið og pH stefnir á ${dec(pOf(NEUTRAL_H), 2)} án þess að fara yfir. Sýra verður því aldrei að basa við þynningu. Hvaðan H⁺ vatnsins kemur sérðu hér á eftir.`,
 };
 
 /** The two acids of the second prediction, at one mólstyrkur and one volume. */
@@ -246,7 +246,7 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
     { kind: 'equation', lines: ['pH = −log[H⁺]', 'pOH = −log[OH⁻]'] },
     {
       kind: 'text',
-      text: 'Hver heil eining á pH-kvarðanum er tíföld breyting á [H⁺], og lægra pH þýðir meira af H⁺.',
+      text: 'Hver heil eining á pH-kvarðanum er tíföld breyting á [H⁺] og lægra pH þýðir meira af H⁺.',
     },
     { kind: 'scale' },
     {
@@ -275,8 +275,8 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
       kind: 'list',
       items: [
         'HCl, saltsýra',
-        'HBr, vetnisbrómíðsýra',
-        'HI, vetnisjoðíðsýra',
+        'HBr, brómvetnissýra',
+        'HI, joðvetnissýra',
         'HNO₃, saltpéturssýra',
         'H₂SO₄, brennisteinssýra',
         'HClO₄, perklórsýra',
@@ -292,7 +292,7 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
     },
     {
       kind: 'text',
-      text: 'Aðrar sýrur eru veikar: aðeins hluti þeirra klofnar, oftast lítill. Sýrufastinn Ka segir til um hve stór hann er, og um hann er fjallað í hlutum 1 til 3 á valmyndinni.',
+      text: 'Aðrar sýrur eru veikar: aðeins hluti þeirra klofnar, oftast lítill. Sýrufastinn Ka segir til um hve stór sá hluti er og um Ka er fjallað í hlutum 1 til 3 á valmyndinni.',
     },
     {
       kind: 'text',
@@ -470,7 +470,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         id: 'gefur',
         label: 'Hún gefur frá sér róteind og er því sýran.',
-        look: 'Berðu HCO₃⁻ saman við það sem hún verður að hægra megin. Hefur vetnunum fækkað eða fjölgað?',
+        look: 'Berðu HCO₃⁻ saman við það sem hún verður að hægra megin. Hefur vetnisatómunum fækkað eða fjölgað?',
       },
       { id: 'tekur', label: 'Hún tekur við róteind og er því basinn.' },
       {
@@ -552,7 +552,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         id: 'tekur',
         label: 'Það tekur við róteind og er því basinn.',
-        look: 'Berðu H₂O saman við OH⁻ hægra megin. Hefur vetnunum fækkað eða fjölgað?',
+        look: 'Berðu H₂O saman við OH⁻ hægra megin. Hefur vetnisatómunum fækkað eða fjölgað?',
       },
     ],
     right: 'gefur',
@@ -576,7 +576,7 @@ export const ITEMS: GrunnurItem[] = [
       'Þú merktir við par sem er ekki samoka. Teldu róteindirnar sem munar á hverju pari sem þú merktir.',
     mixed:
       'Þig vantar par og þú merktir við par sem er ekki samoka. Á samoka pari munar nákvæmlega einni róteind.',
-    why: 'Á HF og F⁻, á NH₄⁺ og NH₃ og á H₂O og OH⁻ munar einni róteind. Á H₂SO₄ og SO₄²⁻ munar tveimur, og HCl og NaOH eru sýra og basi, en hvorugt verður að hinu við að gefa róteind eða taka við henni.',
+    why: 'Á HF og F⁻, á NH₄⁺ og NH₃ og á H₂O og OH⁻ munar einni róteind. Á H₂SO₄ og SO₄²⁻ munar tveimur og HCl og NaOH eru sýra og basi, en hvorugt verður að hinu við að gefa róteind eða taka við henni.',
   },
 
   // ── 2. Vatnið og Kw ──
@@ -662,7 +662,7 @@ export const ITEMS: GrunnurItem[] = [
     kind: 'choice',
     id: 'a-milli',
     task: 3,
-    question: `Í lausn er [H⁺] = ${sci(SCALE_H)} M. Á milli hvaða heilu pH-gilda er pH hennar? Svaraðu án reiknivélar.`,
+    question: `Í lausn er [H⁺] = ${sci(SCALE_H)} M. Á milli hvaða heilla pH-gilda er pH hennar? Svaraðu án reiknivélar.`,
     options: [
       {
         id: '2-3',
@@ -673,7 +673,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         id: '4-5',
         label: '4 og 5',
-        look: `10⁻⁴ gefur pH 4. Er ${sci(SCALE_H)} stærri eða minni tala en 10⁻⁴, og hvort hækkar pH eða lækkar þegar [H⁺] vex?`,
+        look: `10⁻⁴ gefur pH 4. Er ${sci(SCALE_H)} stærri eða minni tala en 10⁻⁴ og hvort hækkar pH eða lækkar þegar [H⁺] vex?`,
       },
       {
         id: 'minus',
@@ -746,7 +746,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         value: Math.exp(-GIVEN_PH),
         mode: 'relative',
-        text: 'Þetta er e^{−pH}. pH er byggt á tíuveldum, ekki á e.',
+        text: 'Þetta er e^{−pH}. pH notar tugalogrann, svo til baka er farið með 10^{−pH}.',
       },
     ],
     why: `[H⁺] = 10^{−${dec(GIVEN_PH, 2)}} = {${sci(H_FROM_PH)} M}.`,
@@ -764,7 +764,7 @@ export const ITEMS: GrunnurItem[] = [
     answerText: `${sci(PAPER_OH, 1)} M`,
     answerHint: SCIENTIFIC_HINT,
     method:
-      'Tvær leiðir eru færar: finndu [H⁺] úr pH og notaðu Kw, eða finndu pOH og svo [OH⁻] úr því.',
+      'Tvær leiðir eru færar: finndu [H⁺] úr pH og notaðu Kw eða finndu pOH og svo [OH⁻] úr því.',
     slips: [
       { value: PAPER_H, mode: 'relative', text: 'Þetta er [H⁺] lausnarinnar. Spurt er um [OH⁻].' },
       { value: signFlipped(PAPER_OH), mode: 'relative', text: EXPONENT_SIGN },
@@ -798,7 +798,7 @@ export const ITEMS: GrunnurItem[] = [
       },
     ],
     right: 'a-meira',
-    why: `Hver eining á pH-kvarðanum er tíföld breyting, svo á ${dec(HIGH_PH - LOW_PH, 0)} einingum munar ${dec(timesMoreH(LOW_PH, HIGH_PH), 0)} sinnum. Lægra pH þýðir meira af H⁺.`,
+    why: `Hver eining á pH-kvarðanum er tíföld breyting, svo á ${dec(HIGH_PH - LOW_PH, 0)} einingum er munurinn ${dec(timesMoreH(LOW_PH, HIGH_PH), 0)}-faldur. Lægra pH þýðir meira af H⁺.`,
   },
 
   // ── 4. Sterkar sýrur og basar ──
@@ -837,7 +837,7 @@ export const ITEMS: GrunnurItem[] = [
     grading: { mode: 'absolute', tolerance: PH_TOLERANCE },
     answerText: dec(STRONG_BASE_PH, 2),
     answerHint: PH_HINT,
-    method: 'KOH er sterkur basi. Hvað segir það um [OH⁻], og hvernig fæst pH úr pOH?',
+    method: 'KOH er sterkur basi. Hvað segir það um [OH⁻] og hvernig fæst pH úr pOH?',
     slips: [
       {
         value: STRONG_BASE_POH,
@@ -895,7 +895,7 @@ export const ITEMS: GrunnurItem[] = [
       { id: 'hluti', label: 'Að aðeins lítill hluti ediksýrunnar hafi klofnað.' },
     ],
     right: 'hluti',
-    why: `Í ediksýrulausninni er [H⁺] = ${WEAK_H_TEXT} M, um ${WEAK_PERCENT_TEXT} % af ${C_TEXT} M. Hinar sameindirnar eru enn óklofnar. Hve stór hluti klofnar ræðst af sýrufastanum Ka, og um hann er fjallað í hlutum 1 til 3.`,
+    why: `Í ediksýrulausninni er [H⁺] = ${WEAK_H_TEXT} M, um ${WEAK_PERCENT_TEXT} % af ${C_TEXT} M. Hinar sameindirnar eru enn óklofnar. Hve stór hluti klofnar ræðst af sýrufastanum Ka og um hann er fjallað í hlutum 1 til 3.`,
   },
 ];
 
@@ -964,4 +964,4 @@ export const SCALE_WORDS = {
 
 /** What the result screen says under the count. */
 export const CLOSING =
-  'Í áföngunum fjórum á valmyndinni kemstu að því hvers vegna aðeins hluti veikrar sýru klofnar og hve stór hann er.';
+  'Í Kanna og hlutum 1 til 3 á valmyndinni kemstu að því hvers vegna aðeins hluti veikrar sýru klofnar og hve stór hann er.';

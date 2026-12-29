@@ -275,7 +275,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
                     </Given>
                   )}
                   {given.titrantAdded && (
-                    <Given label="Títrant bætt við:">
+                    <Given label="Títranti bætt við:">
                       {formatDecimal(given.titrantAdded, 1)} mL
                     </Given>
                   )}
@@ -445,7 +445,7 @@ function Level3Run({ run, challenges, onBack }: Level3RunProps) {
           <InfoBox heading="Lykiljöfnur" level={3}>
             <div className="space-y-2">
               <div>
-                <span className="font-semibold">Við jafngildispunkt, ef hvarfið gengur 1:1:</span>
+                <span className="font-semibold">Í jafngildispunktinum, ef hvarfið gengur 1:1:</span>
                 <div className="font-mono text-warm-800">C₁V₁ = C₂V₂</div>
                 <div className="text-xs">
                   C er styrkur og V rúmmál, 1 er sýran og 2 er basinn. Ef hlutfallið er annað þarf

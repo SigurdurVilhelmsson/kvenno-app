@@ -353,7 +353,7 @@ export const SORT_TEACHING: TeachPage = {
     },
     {
       kind: 'text',
-      text: 'Tvær leiðir gefa bæði formin. Önnur er að blanda veikri sýru við salt hennar, eða veikum basa við salt hans. Hin er að hlutleysa hluta af veikri sýru með sterkum basa, eða hluta af veikum basa með sterkri sýru.',
+      text: 'Tvær leiðir gefa bæði formin. Önnur er að blanda veikri sýru við salt hennar eða veikum basa við salt hans. Hin er að hlutleysa hluta af veikri sýru með sterkum basa eða hluta af veikum basa með sterkri sýru.',
     },
     {
       kind: 'text',
@@ -485,8 +485,8 @@ export function additionVerdict(item: Addition, value: number): string {
 
   if (near(item.before, 0.015)) {
     return acidic
-      ? `Þetta er pH áður en sýrunni var bætt í. ${change}, og þá breytist hlutfallið.`
-      : `Þetta er pH áður en basanum var bætt í. ${change}, og þá breytist hlutfallið.`;
+      ? `Þetta er pH áður en sýrunni var bætt í. ${change}. Þá breytist hlutfallið.`
+      : `Þetta er pH áður en basanum var bætt í. ${change}. Þá breytist hlutfallið.`;
   }
   if (acidic ? value > item.before : value < item.before) {
     return acidic
@@ -495,8 +495,8 @@ export function additionVerdict(item: Addition, value: number): string {
   }
   if (near(item.slips.strongAlone, 0.03)) {
     return acidic
-      ? `Þetta er pH ef sýran færi í hreint vatn. Í stuðpúðanum tekur ${baseForm} við öllu H⁺.`
-      : `Þetta er pH ef basinn færi í hreint vatn. Í stuðpúðanum eyðir ${acidForm} öllu OH⁻.`;
+      ? `Þetta pH fengist ef sýran færi í hreint vatn. Í stuðpúðanum tekur ${baseForm} við öllu H⁺.`
+      : `Þetta pH fengist ef basinn færi í hreint vatn. Í stuðpúðanum eyðir ${acidForm} öllu OH⁻.`;
   }
   if (item.slips.oneForm.some((slip) => near(slip, 0.012))) {
     return `Í útreikningnum breyttust aðeins mól annars efnisins. ${change} um jafnmikið.`;
@@ -574,7 +574,7 @@ const CAPACITY_OPTIONS: { id: string; label: string; holds: boolean[]; look: str
     id: 'bc',
     label: 'Í B og C',
     holds: [false, true, true],
-    look: `Reiknaðu B: H⁺ breytir ${capacityAdded}um af þeim ${twoSig(CAPACITY_SOURCE.each[1])} mólum af CH₃COO⁻ sem þar eru í CH₃COOH. Hvert verður pH þá?`,
+    look: `Reiknaðu B: þar eru ${twoSig(CAPACITY_SOURCE.each[1])} mól af CH₃COO⁻ og H⁺ breytir ${capacityAdded}i af þeim í CH₃COOH. Hvert verður pH þá?`,
   },
   {
     id: 'abc',
@@ -885,7 +885,7 @@ export const ORDER_TEACHING: Record<number, TeachPage> = {
       {
         kind: 'list',
         items: [
-          'Parið: veik sýra með pKa sem næst pH-gildinu, og aldrei lengra en eina einingu frá því.',
+          'Parið: veik sýra með pKa sem næst pH-gildinu og aldrei lengra en eina einingu frá því.',
           'Hlutfallið: [Basi]/[Sýra] = 10^(pH − pKa) stillir pH.',
           'Magnið: því fleiri mól af báðum formum, því meiri stuðpúðageta.',
         ],
@@ -903,4 +903,4 @@ export const ORDER_SUBTITLE =
   'Reiknaðu pH eftir að sýru eða basa er bætt í stuðpúða og settu svo saman tvo stuðpúða eftir pöntun. Uppskriftirnar þínar eru svo prófaðar.';
 
 export const ORDER_CLOSING =
-  'Hlutfall formanna stillir pH stuðpúða og magn þeirra ræður stuðpúðagetunni. Hvort tveggja þarf til að fylla pöntun.';
+  'Hlutfall formanna stillir pH stuðpúða og magn þeirra ræður stuðpúðagetunni. Hvort tveggja þarf til að afgreiða pöntun.';

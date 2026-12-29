@@ -90,7 +90,7 @@ const EMPTY = `Fylltu í báða reitina: tölu og veldisvísi, t.d. ${EXAMPLE.ma
  */
 const WRONG: Record<Exclude<GradeOutcome, 'rett' | 'ogilt'>, string> = {
   veldisvisir: 'Tölustafirnir eru réttir en veldisvísirinn ekki.',
-  tolustafir: 'Rétt stærðarþrep, en tölurnar stemma ekki.',
+  tolustafir: 'Veldisvísirinn er réttur en tölustafirnir ekki.',
   baedi: 'Hvorki tölustafirnir né veldisvísirinn stemma.',
 };
 

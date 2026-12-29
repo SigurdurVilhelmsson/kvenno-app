@@ -97,7 +97,7 @@ export const WEAK_ACIDS: WeakAcid[] = [
     ka: 1.8e-4,
     protons: 1,
     nameEstablished: '2-ar/organic-nomenclature',
-    context: 'Maurasýra er varnarefni maura og brenninetla.',
+    context: 'Maurar og brenninetlur verja sig með maurasýru.',
   },
   {
     id: 'ediksyra',

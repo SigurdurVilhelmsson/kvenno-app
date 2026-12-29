@@ -61,7 +61,7 @@ export default function Level2({ onComplete, onBack }: Level2Props) {
           <p className="mt-2 text-sm text-warm-800">
             Þegar jafnan er leyst fyrir hlutfallið fæst{' '}
             <Powers text="[Basi]/[Sýra] = 10^(pH − pKa)." /> Hornklofarnir tákna styrk. Ef pH er
-            hærra en pKa er hlutfallið stærra en 1, og þá þarf meira af basa en sýru.
+            hærra en pKa er hlutfallið stærra en 1 og þá þarf meira af basa en sýru.
           </p>
         </IntroBox>
         <IntroBox heading="Mólunum skipt eftir hlutfallinu">

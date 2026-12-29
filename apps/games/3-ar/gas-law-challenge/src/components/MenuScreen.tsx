@@ -93,7 +93,7 @@ export function MenuScreen({
                 tone="naermynd"
                 title="Nærmynd"
                 subtitle="Strokkur með stimpli"
-                description="Ýttu, hitaðu og bættu gasi við, og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
+                description="Ýttu, hitaðu og bættu gasi við og sjáðu hvernig P, V, T og n hanga saman. Ekkert er metið."
                 data-menu-card="naermynd"
                 onClick={onNaermynd}
               />
@@ -115,7 +115,7 @@ export function MenuScreen({
                 icon="🫧"
                 title="4. Gasblöndur og efnahvörf"
                 subtitle="Lögmál Daltons og rúmmál lofttegunda í efnahvörfum"
-                description="Mólbrot, gas safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
+                description="Mólbrot, gas sem er safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
                 result={
                   progress.blondur
                     ? `${progress.blondur.correct} af ${progress.blondur.total} rétt`
@@ -205,8 +205,8 @@ export function MenuScreen({
               </p>
               <ul className="my-2 list-disc space-y-1 pl-5">
                 <li>
-                  <strong>rúmmálið, V,</strong> minnkar: sameindirnar eru þéttar og rekast oftar á
-                  veggina
+                  <strong>rúmmálið, V,</strong> minnkar: sameindirnar þjappast saman og rekast oftar
+                  á veggina
                 </li>
                 <li>
                   <strong>hitastigið, T,</strong> hækkar: sameindirnar fara hraðar og rekast oftar

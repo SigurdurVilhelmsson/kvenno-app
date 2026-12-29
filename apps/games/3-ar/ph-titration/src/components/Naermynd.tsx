@@ -247,8 +247,8 @@ function NaermyndScenes({
   );
   const countsNote = (
     <>
-      Fjöldi agna er námundaður, og ýktur þar sem strikahringur er. Styrkurinn er nákvæmur,
-      reiknaður út frá K<sub>a</sub> og pH-gildinu.
+      Fjöldi agna er námundaður og ýktur þar sem strikahringur er. Styrkurinn er nákvæmur, reiknaður
+      út frá K<sub>a</sub> og pH-gildinu.
     </>
   );
 
@@ -687,8 +687,8 @@ function ExploreText({ volume }: { volume: number }) {
   }
   return (
     <p>
-      Eftir jafngildispunkt: {c.OH} OH⁻ hafa safnast upp, því engin CH₃COOH er eftir til að taka við
-      þeim. pH ræðst af umfram OH⁻.
+      Eftir jafngildispunkt: OH⁻-jónir hafa safnast upp ({c.OH} á myndinni), því engin CH₃COOH er
+      eftir til að taka við þeim. pH ræðst af umfram OH⁻.
     </p>
   );
 }

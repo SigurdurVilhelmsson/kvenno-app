@@ -114,5 +114,5 @@ export const LAST_WORDS = {
   tableHead: ['[Ag⁺]', '[Cl⁻]', '[Ag⁺] · [Cl⁻]'],
   rows: [SEARCH_AG, MORE_AG].map((ag) => [ag, chlorideNeeded(ag), ag * chlorideNeeded(ag)]),
   explanation:
-    'Á mörkunum er margfeldið alltaf Ksp. Þegar hundrað sinnum meira er af annarri jóninni þarf hundrað sinnum minna af hinni. Þess vegna leysist minna af AgCl þegar önnur jónin er í lausninni fyrir. Það sérðu næst í 1. Kanna.',
+    'Á mörkunum er margfeldið alltaf Ksp. Þegar hundrað sinnum meira er af annarri jóninni þarf hundrað sinnum minna af hinni. Þess vegna leysist minna af AgCl þegar önnur jónin er í lausninni fyrir. Það sérðu næst í „Hve mikið leysist?“.',
 };
