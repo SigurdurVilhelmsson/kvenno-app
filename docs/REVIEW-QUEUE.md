@@ -10849,22 +10849,15 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. â
       troika-three-text, and `one-troika.test.ts` fails in the Unit Tests job when the lockfile
       holds two versions, naming the cause. When drei moves to a newer troika, that test says to
       move ours with it.
-- [ ] **jsdom 31 needs the unit tests moved over** (2026-12-23, Dependabot PR #142, not merged).
-      Two things stand in the way.
-  - The PR's own lockfile cannot run. It pairs parse5-parser-stream 8.1.0 with parse5 8.0.1, and
-    every test file that needs jsdom fails to start, 447 of them, on
-    `tokenizer.flushCharacters is not a function`. parse5-parser-stream 8.1.1 asks for the right
-    parse5, and jsdom 31.1.0 and later ask for that.
-  - jsdom 31.3.0 on a fresh lockfile starts, and then 16 of 9 843 tests fail in 12 files (`main`,
-    2026-12-23). jsdom 31 answers `window.matchMedia`, for a window of 1024 by 768, so
-    `WIDE_QUERY` is true and every test now sees the laptop layout where it was written for one
-    column (`useIsWide` was "false in jsdom"). It also prints an inline percentage to four
-    decimals (`33.3333%`), which two tests of a progress bar compare more closely than that.
-    Checked: with `matchMedia` taken away again in a setup file, 14 of the 16 pass, and the two
-    left are the width comparisons in `1-ar/dimensional-analysis`.
-  - To do: decide what the unit tests see (one column as before, through a `matchMedia` set up
-    for every test, or the laptop layout), loosen the two width comparisons, then take jsdom
-    31.3.0 or later. jsdom is a development dependency only; nothing a student loads changes.
+- [x] **jsdom 31 needed the unit tests moved over** (2026-12-23, Dependabot PRs #142 and #265).
+      Done 2026-12-29 with jsdom 31.3.0, the PR carrying this tick, which replaces #265 (Siggi:
+      "Yes, all three as advised"). 29 of 14 615 tests failed on it, for two reasons.
+  - jsdom has answered `window.matchMedia` since 31.1, for a window of 1024 by 768, so `WIDE_QUERY`
+    was true and 24 tests written for one column saw the laptop layout. `vitest.setup.ts` takes
+    `matchMedia` away before every test file, so the tests see what they always did, and one that
+    wants another layout sets its own.
+  - It prints a length to six significant digits (`33.3333%`, `170.315px`). Five tests, in
+    `1-ar/dimensional-analysis` and `line-drawing.test.tsx`, compared widths more closely than that.
 - [x] **Dependency review, and the routine updates** (Siggi's ask, 2026-12-25; the PR carrying this
       entry). Everything in range is refreshed and pnpm is 12.30.1. `overrides` in
       `pnpm-workspace.yaml` hands exceljs a fixed unzipper and uuid, since exceljs has had no
@@ -10874,12 +10867,15 @@ opened` found no `<canvas>` in Firefox on five of seven runs, `main` included. â
       2026-12-25, the PR carrying this tick. Vitest 5 no longer reads matcher types from
       `jest.Matchers`, so `packages/shared/utils/vitest-axe.d.ts` declares `toHaveNoViolations`.
       Helmet 9 refuses some settings it used to warn about, none of them ours.
-- [ ] **Three.js 0.188, in a PR of its own.** Ambient light now adds a sheen to
-      `meshStandardMaterial`, so the atoms of the 3D view come out slightly paler. Look at them
-      before it goes out. The games built and the view in VSEPR loaded in a trial (2026-12-25).
-- [ ] **TypeScript 7, once typescript-eslint supports it.** With 7.1.2 the type check takes 15
-      seconds instead of 97, but typescript-eslint 8.77 refuses to start on it (its issue 13457).
-      `e2e/mobile-vertical-checks.ts` uses `ts.transpileModule`, which 7 does not export.
+- [x] **Three.js 0.188, in a PR of its own.** Ambient light now adds a sheen to
+      `meshStandardMaterial`, so the atoms of the 3D view come out slightly paler. Siggi was
+      shown COâ‚‚ and Hâ‚‚O before and after on 2026-12-29 and approved Dependabot's PR #361.
+- [ ] **TypeScript 7, once typescript-eslint runs on it alone.** Dependabot's PR #362 (7.1.2) was
+      closed 2026-12-29 (Siggi, the same answer); it offers the next version by itself. The type
+      check takes 15 seconds on 7 instead of 97. typescript-eslint 8.79 refuses to start on it: its
+      new support for 7.1 still needs TypeScript 6 installed as `typescript` (its issue 13496 is
+      about lifting that). Two files use the compiler API that 7 no longer exports and need another
+      way first: `e2e/mobile-vertical-checks.ts` and `packages/shared/i18n/__tests__/real-minus.test.ts`.
 - [x] **The language switcher's shared parts are removed** (Siggi's ruling, 2026-12-24: "Remove
       it: Icelandic only"; PR 290, after the games' own strips in PRs 280, 284 and 285). Gone are
       `LanguageSwitcher` and `useGameI18n`, and with them `useI18n` and the files `is.json`,

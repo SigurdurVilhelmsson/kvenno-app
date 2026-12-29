@@ -5,8 +5,9 @@ import { PHONE_QUERY } from '../../utils/reveal';
 /**
  * A `window.matchMedia` stub whose phone query (`PHONE_QUERY` unless another is
  * given, e.g. `PIN_QUERY`) can be flipped mid-test, firing `change`
- * the way a browser does when a phone is turned. jsdom has no `matchMedia` at all, which
- * is the desktop branch of every phone-gated component; `restore()` puts that back.
+ * the way a browser does when a phone is turned. A unit test has no `matchMedia` at all
+ * (`vitest.setup.ts` takes jsdom's away), which is the desktop branch of every phone-gated
+ * component; `restore()` puts that back.
  */
 export function stubPhoneMedia(initial: boolean, phoneQuery: string = PHONE_QUERY) {
   let phone = initial;

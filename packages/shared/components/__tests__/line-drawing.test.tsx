@@ -19,6 +19,18 @@ const atoms = () => [...document.querySelectorAll<HTMLElement>('[data-atom]')];
 const buttons = () => [...document.querySelectorAll<HTMLButtonElement>('button[data-atom]')];
 const lines = () => document.querySelectorAll('svg line').length;
 
+/**
+ * The drawing's size as its style gives it, in pixels. jsdom prints a length to six significant
+ * digits, so a size is compared to a hundredth of a pixel and never as text.
+ */
+const expectSize = ({ width, height }: { width: number; height: number }) => {
+  const { style } = screen.getByRole('img');
+  expect(style.width).toMatch(/^[\d.]+px$/);
+  expect(style.height).toMatch(/^[\d.]+px$/);
+  expect(parseFloat(style.width)).toBeCloseTo(width, 2);
+  expect(parseFloat(style.height)).toBeCloseTo(height, 2);
+};
+
 describe('as a picture', () => {
   it('is one image with its label, and nothing in it can be pressed', () => {
     render(<LineView mol={BRANCHED} label="Fimm kolefni" />);
@@ -32,10 +44,7 @@ describe('as a picture', () => {
 
   it('is as large as its layout, so nothing is clipped or scaled', () => {
     render(<LineView mol={BRANCHED} label="x" />);
-    const layout = layoutMolecule(BRANCHED, BOND, MARGIN);
-    const picture = screen.getByRole('img');
-    expect(picture.style.width).toBe(`${layout.width}px`);
-    expect(picture.style.height).toBe(`${layout.height}px`);
+    expectSize(layoutMolecule(BRANCHED, BOND, MARGIN));
   });
 
   it('is smaller when compact', () => {
@@ -115,7 +124,7 @@ describe('with every carbon a button', () => {
     }));
     for (const [i, a] of centres.entries()) {
       for (const b of centres.slice(i + 1)) {
-        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(BOND - 1e-6);
+        expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(BOND - 0.01);
       }
     }
   });
@@ -195,17 +204,13 @@ describe('with its hydrogens', () => {
   const all = (name: string) => document.querySelectorAll(`[${name}]`).length;
 
   it('keeps the same size with room for them and with them drawn', () => {
-    const size = () => {
-      const { width, height } = screen.getByRole('img').style;
-      return [width, height];
-    };
     const { rerender } = render(<LineView mol={ACID} label="x" hydrogens="room" />);
     const layout = layoutMolecule(ACID, BOND, HYDROGEN_MARGIN);
-    expect(size()).toEqual([`${layout.width}px`, `${layout.height}px`]);
+    expectSize(layout);
     expect(all('data-hydrogen')).toBe(0);
     expect(document.querySelector('[data-letter="OH"]')).not.toBeNull();
     rerender(<LineView mol={ACID} label="x" hydrogens="drawn" />);
-    expect(size()).toEqual([`${layout.width}px`, `${layout.height}px`]);
+    expectSize(layout);
     // Three on the end and one on the oxygen, whose letters are then the O alone.
     expect(all('data-hydrogen')).toBe(4);
     expect(document.querySelector('[data-letter="OH"]')).toBeNull();
