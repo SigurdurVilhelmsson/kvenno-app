@@ -122,7 +122,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
               />
             </div>
             <p className="mt-2 text-warm-700">
-              <strong>LDL</strong> flytur kólesteról frá lifrinni til fruma, sem nota það í himnur
+              <strong>LDL</strong> flytur kólesteról frá lifrinni til frumna, sem nota það í himnur
               og hormón. Ef of mikið er af LDL sest kólesteról í æðaveggi. <strong>HDL</strong>{' '}
               flytur kólesteról frá vefjum til lifrar, sem losar líkamann við það.
             </p>
