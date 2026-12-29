@@ -1,4 +1,5 @@
 import { capitalName, elementAt, PERIODIC_TABLE } from '@shared/data/periodic-table';
+import { counted } from '@shared/utils';
 
 /**
  * Óþekkt frumefni: an element, or a few, found on the periodic table from what is said of its
@@ -48,7 +49,7 @@ const isoelectronic = (ion: string, charge: number, gas: string, gasZ: number): 
   text: `Jónin {${ion}} hefur jafnmargar rafeindir og ${gas}atóm.`,
   fits: (z) => z - charge === gasZ,
   why: (z) =>
-    `${Name(z)} hefur ${z} rafeindir og jón þess með sömu hleðslu hefði því {${z} ${charge < 0 ? '+' : '−'} ${Math.abs(charge)} = ${z - charge}}. Hve margar hefur ${gas}?`,
+    `${Name(z)} hefur ${counted(z, 'rafeind', 'rafeindir')} og jón þess með sömu hleðslu hefði því {${z} ${charge < 0 ? '+' : '−'} ${Math.abs(charge)} = ${z - charge}}. Hve margar hefur ${gas}?`,
 });
 
 const inGroup = (z: number, ...groups: number[]) => {
@@ -123,7 +124,11 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
         text: 'Atómin eru stærri en beryllíumatóm en minni en kalsíumatóm.',
         fits: (z) => at(z).period === 3,
         why: (z) =>
-          `Atóm stækka niður eftir flokki. Hvar er ${at(z).symbol} í flokknum miðað við Be og Ca?`,
+          at(z).symbol === 'Be'
+            ? 'Atómin eru stærri en beryllíumatóm, svo þetta er ekki beryllíum sjálft. Atóm stækka niður eftir flokki.'
+            : at(z).symbol === 'Ca'
+              ? 'Atómin eru minni en kalsíumatóm, svo þetta er ekki kalsíum sjálft. Atóm stækka niður eftir flokki.'
+              : `Atóm stækka niður eftir flokki. Hvar er ${at(z).symbol} í flokknum miðað við Be og Ca?`,
       },
     ],
     hint: 'Fyrri setningin segir hve margar gildisrafeindirnar eru, og þar með í hvaða flokki frumefnið er.',
@@ -143,7 +148,7 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
               : `Mest losnar þar sem virka kjarnhleðslan er há og pláss er fyrir eina rafeind enn í ysta undirhvolfinu. Á það við um ${at(z).symbol}?`,
       },
     ],
-    hint: 'Þetta var í hluta 5. Hvaða flokki vantar eina rafeind í fullt undirhvolf?',
+    hint: 'Þetta var í hluta 5. Hvaða flokk vantar eina rafeind í fullt undirhvolf?',
     note: `Rafeindasækni klórs er {−348 kJ/mól}. Annað hvolfið í flúor er svo lítið að þar losnar aðeins minna.`,
   },
   {

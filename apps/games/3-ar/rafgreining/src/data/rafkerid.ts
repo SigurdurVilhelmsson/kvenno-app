@@ -164,7 +164,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
         ? 'Hve margar rafeindir losna þegar ein Cl₂-sameind myndast?'
         : typed === 8
           ? 'Hver Cl₂-sameind losar tvær rafeindir. Þarf þá fleiri eða færri sameindir en natríumatóm?'
-          : 'Jafnmargar rafeindir losna við anóðuna og tekið er við á katóðunni. Teldu þær fyrst.',
+          : 'Katóðan tekur við jafnmörgum rafeindum og losna við anóðuna. Teldu þær fyrst.',
     worked:
       'Fjögur mól af Na⁺ taka við {4 mólum} af rafeindum. Hvert mól af Cl₂ gefur tvö, svo {4 / 2 = 2 mól} myndast.',
   },

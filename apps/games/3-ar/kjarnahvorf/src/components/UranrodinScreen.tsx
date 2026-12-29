@@ -10,6 +10,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { longName, nuclide, shortName, type Nuclide } from '@shared/engine/nuclei';
+import { counted } from '@shared/utils';
 
 import {
   arrived,
@@ -171,7 +172,7 @@ function Leid({ onDone }: { onDone: () => void }) {
         <p className="text-sm text-warm-800" role="status">
           <strong>{name[0].toUpperCase() + name.slice(1)}:</strong>{' '}
           <Unbroken
-            text={`{${now.z} róteindir}. Alfasundranir: {${count('alfa')}}. Betasundranir: {${count('beta')}}.`}
+            text={`{${counted(now.z, 'róteind', 'róteindir')}}. Alfasundranir: {${count('alfa')}}. Betasundranir: {${count('beta')}}.`}
           />
           {now.a === GOAL.a && !arrived(now) && <> {protonsOff(now)}</>}
         </p>

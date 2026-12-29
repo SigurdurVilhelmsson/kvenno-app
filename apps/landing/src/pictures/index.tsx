@@ -47,6 +47,7 @@ const PICTURES: Record<string, { Drawing: ComponentType; flat?: boolean }> = {
   galvaniker: { Drawing: year3.Cell },
   rafgreining: { Drawing: year3.Plating },
   kjarnahvorf: { Drawing: year3.AlphaDecay },
+  helmingunartimi: { Drawing: year3.Halving },
   'lifraen-efnahvorf': { Drawing: organic.Substitution, flat: true },
 };
 

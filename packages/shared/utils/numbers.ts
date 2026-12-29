@@ -160,3 +160,17 @@ export function formatDecimal(value: number, decimals?: number): string {
 export function printDecimal(value: number, decimals?: number): string {
   return formatDecimal(value, decimals).replace(/^-/, '−');
 }
+
+/**
+ * A count with its noun: `1 rafeind`, `11 rafeindir`, `21 rafeind`. In Icelandic the noun is
+ * singular after every number that ends in 1, except those that end in 11. The noun is given in the
+ * case the sentence asks for, so `counted(n, 'róteind', 'róteindum')` follows `með`.
+ */
+export function counted(count: number, one: string, many: string): string {
+  return `${count} ${countForm(count, one, many)}`;
+}
+
+/** The noun of `counted` alone, where the number stands apart from it. */
+export function countForm<T>(count: number, one: T, many: T): T {
+  return count % 10 === 1 && count % 100 !== 11 ? one : many;
+}

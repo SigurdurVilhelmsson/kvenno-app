@@ -10483,6 +10483,38 @@ aðdráttinn.` The name sterki kjarnakrafturinn stands in one explanation.
       buttons.
 - [ ] With a screen reader: an equation is read out in an order that makes sense.
 
+### C99. Helmingunartími, the fifth new game for EFNA3RL05 (2026-12-28)
+
+For week 12 of EFNA3RL05. Kanna, five numbered parts and the search Klukkan í berginu. What each holds
+and where its numbers come from is in `apps/games/3-ar/helmingunartimi/README.md`. Claude drafted
+every word.
+
+**Choices to confirm**
+
+- [ ] **Teknetín-99m has the half-life 6,0 klst.** The book's appendix prints 8,01, in the English
+      original too, but the nuclear data say 6,01.
+- [ ] **The letter k,** as in the class's book and tests. The Icelandic book writes λ, and one line in
+      part 2 says that it is the same.
+- [ ] **The class's tests say `hrörnun` and `hrörnunarfasti`.** The game says `geislasundrun` and
+      `sundrunarstuðull`, as ruled for the book.
+- [ ] **How exact:** 2 % for a calculated answer, 1 % where whole half-lives give it, and 1,2 days for
+      the half-life read off the graph.
+- [ ] **Dating with kalíum and argon** is explained in one task and not calculated.
+
+**Wording to read**
+
+- [ ] **The parts' names:** `1. Helmingað í huganum`, `2. Reiknað með sundrunarstuðli`,
+      `3. Virkni og mælingar`, `4. Aldur með kolefni-14`, `Klukkan í berginu` and `5. Aldur bergs`.
+- [ ] **Chance:** `Enginn getur sagt hvenær tiltekinn kjarni sundrast` and `Kjarni eldist ekki.`
+- [ ] **On the menu:** that radon is low in Iceland and that the oldest rock is about 16 million years.
+- [ ] **Words for what happens:** `sundrast`, `klukkan fer af stað`, `lokaefni`, `talning`.
+- [ ] **What a wrong answer is told** (the `why` and `slip` lines in `src/data/`).
+
+**Hand checks**
+
+- [ ] On a phone: the slider and its two buttons in Kanna and Klukkan í berginu are easy to use.
+- [ ] With a screen reader: the slider reads out the time that has passed, with its unit.
+
 ### C88. Lífræn nafnagift: four sections for EFNA3LÍ05 (2026-12-28)
 
 The first of the seven additions for the elective EFNA3LÍ05 (Siggi, 2026-12-28, on the card "Which of
