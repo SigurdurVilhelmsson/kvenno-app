@@ -250,6 +250,20 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           },
         ],
       },
+      // The elective of both terms. Its line begins on the second-year Lífræn nafnagift and
+      // VSEPR-rúmfræði, which have sections of their own for it.
+      {
+        name: 'Lífræn efnafræði og lífefnafræði',
+        code: 'EFNA3LÍ05',
+        term: 'valáfangi á haustönn og vorönn',
+        games: [
+          {
+            title: 'Lífræn efnahvörf',
+            description: 'Fylgdu rafeindapörunum og finndu hvaða efni myndast',
+            slug: 'lifraen-efnahvorf',
+          },
+        ],
+      },
     ],
   },
 };

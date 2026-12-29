@@ -94,6 +94,8 @@ these are the three games whose "initial" is a sum over three files rather than 
 and `2-ar/rafeindabygging` in 450 KB. Both carry the table of the 118 elements. The games around
 them have grown since September too, so compare the two with a new measurement and not with this one.
 
+**Nor are the games of EFNA3LÍ05,** built on 2026-12-28 and 29. They opened in: `lifraen-efnahvorf` 508 KB.
+
 Every game opened in 273–401 KB on 2026-09-20. Three changes got there:
 
 - **Vite 8 / Rolldown** took non-3D games from ~1.3 MB to ~300–400 KB.

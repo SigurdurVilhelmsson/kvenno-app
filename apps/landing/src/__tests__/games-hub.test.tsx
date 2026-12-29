@@ -74,17 +74,21 @@ describe('the other lists', () => {
     ]);
   });
 
-  it('lists the third year’s elective under its own heading, after the autumn course', () => {
+  it('lists each of the third year’s electives under its own heading, after the autumn course', () => {
     const sections = [...hub('3-ar').querySelectorAll('section')];
     expect(sections.map((s) => s.getAttribute('aria-labelledby'))).toEqual([
       'afangi-EFNA3JL05',
       'afangi-EFNA3RL05',
+      'afangi-EFNA3LÍ05',
     ]);
     expect(cards(sections[0])).toHaveLength(8);
     expect(cards(sections[1])[0]).toEqual({
       title: '1. Lotubundnir eiginleikar',
       href: '/efnafraedi/3-ar/games/lotubundnir-eiginleikar.html',
     });
+    expect(cards(sections[2])).toEqual([
+      { title: '1. Lífræn efnahvörf', href: '/efnafraedi/3-ar/games/lifraen-efnahvorf.html' },
+    ]);
   });
 
   it.each(['2-ar', '3-ar'] as const)('send every card of %s to that year’s own game', (year) => {

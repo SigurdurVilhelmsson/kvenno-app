@@ -10454,6 +10454,8 @@ drafted every word. Detail: the game's README.
 
 - [ ] **The game marks before it names.** In part 3 the student marks the bond that breaks and the atom
       that takes its place, and the game writes the product and its name.
+- [ ] **Five places in the reactions handout need correcting.** They are listed in the document of
+      suggestions, `EFNA3LÍ05: what the elective is missing`. The game repeats none of them.
 - [ ] **SN2 is about halogen alkanes only,** though the handout also speaks of alcohols.
 - [ ] **No elimination,** and 2° carbon is said to go either way.
 - [ ] **What drives the ester and amide reactions** is one line each: `H⁺ hvatar` and `þarf hita`. The
@@ -10483,6 +10485,9 @@ drafted every word. Detail: the game's README.
 
 **Wording to read** (`data/`, `components/`)
 
+- [ ] **The Year 3 page:** the course's heading, `Lífræn efnafræði og lífefnafræði`, since the plan says
+      `Lífræn- og lífefnafræði`; under it `EFNA3LÍ05, valáfangi á haustönn og vorönn`; and the card's
+      `Fylgdu rafeindapörunum og finndu hvaða efni myndast`
 - [ ] **The menu:** `Lífræn efni hvarfast þegar rafeindapar færist frá einu atómi til annars. Fylgdu parinu.`,
       `Tvö efni mætast. Finndu parið sem fer í nýja tengið.`,
       `Hver gefur rafeindapar og hver tekur við því? Stök pör, π-tengi, plús og δ+.`,

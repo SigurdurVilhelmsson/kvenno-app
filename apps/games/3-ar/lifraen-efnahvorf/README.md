@@ -8,8 +8,8 @@ Siggi's choice of that day ("All seven, in course order"). Weeks 4 and 5 use the
 curved arrows and substitution (parts 1 to 4); weeks 5 and 7 use the rest, and the mixed practice
 stands before the class's first test.
 
-It is on the one interface for games (`docs/game-ux-standard.md`) from the start. Its `Námsleiðin` is
-the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → **Lífræn efnahvörf**.
+It is on the one interface for games (`docs/game-ux-standard.md`) from the start. Its `Námsleiðin`
+is the elective's own: Lífræn nafnagift → VSEPR-rúmfræði → **Lífræn efnahvörf**.
 
 ## What is on the menu
 
