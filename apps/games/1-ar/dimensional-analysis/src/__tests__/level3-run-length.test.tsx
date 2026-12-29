@@ -18,10 +18,10 @@
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level3 } from '../components/Level3';
 import { level3Challenges, type Level3Challenge } from '../data/challenges';
 import { LEVEL_3_RUN_LENGTH } from '../utils/level3Run';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -111,7 +111,8 @@ describe('Level 3 counts the run it draws', () => {
       expect(position(container)).toBe(`${k}/12`);
       const percent = barPercent(container);
       expect(percent).toBeLessThanOrEqual(100);
-      expect(percent).toBeCloseTo((k / 12) * 100, 5);
+      // jsdom prints a width to six significant digits.
+      expect(percent).toBeCloseTo((k / 12) * 100, 3);
 
       send('4');
       const next = screen.getByRole('button', { name: /^(Næsta|Sjá niðurstöður)$/ });

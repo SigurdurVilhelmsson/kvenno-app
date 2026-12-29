@@ -124,7 +124,7 @@ function subscribeWide(onChange: () => void): () => void {
  * `isWide()` as React state, for markup that must move rather than restyle on a
  * laptop: a control rendered beside the view it drives instead of below it,
  * where rendering it in both places would duplicate an id. Like `useIsPhone`
- * it is false in jsdom, so tests see the narrow layout.
+ * it is false in the unit tests (`vitest.setup.ts`), which see the narrow layout.
  */
 export function useIsWide(): boolean {
   return useSyncExternalStore(subscribeWide, isWide, () => false);

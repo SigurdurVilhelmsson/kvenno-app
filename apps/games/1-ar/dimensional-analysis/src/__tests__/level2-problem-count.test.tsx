@@ -19,10 +19,10 @@ vi.mock('../data/problems', async (importOriginal) => {
   return { ...real, level2Problems: real.level2Problems.slice(0, 3) };
 });
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level2 } from '../components/Level2';
 import { level2Problems } from '../data/problems';
 import { applyFactorPath } from '../utils/grading';
+import { clockPastNextGuard } from './next-guard-clock';
 
 clockPastNextGuard();
 
@@ -51,9 +51,10 @@ describe('Level 2 with a three-problem set', () => {
     fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
     // The section bar's line: the share of the run reached, the open problem included.
     const bar = () => container.querySelector<HTMLElement>('.bg-kvenno-orange.h-full')!;
+    // jsdom prints a width to six significant digits, so it is compared to three decimals.
 
     expect(container.textContent).toContain('1/3');
-    expect(parseFloat(bar().style.width)).toBeCloseTo((1 / 3) * 100, 5);
+    expect(parseFloat(bar().style.width)).toBeCloseTo((1 / 3) * 100, 3);
 
     for (let i = 0; i < 3; i++) {
       solveCurrent(i);
@@ -61,7 +62,7 @@ describe('Level 2 with a three-problem set', () => {
       fireEvent.click(screen.getByRole('button', { name: i < 2 ? 'Næsta' : 'Sjá niðurstöður' }));
       if (i < 2) {
         expect(container.textContent).toContain(`${i + 2}/3`);
-        expect(parseFloat(bar().style.width)).toBeCloseTo(((i + 2) / 3) * 100, 5);
+        expect(parseFloat(bar().style.width)).toBeCloseTo(((i + 2) / 3) * 100, 3);
       }
     }
 
