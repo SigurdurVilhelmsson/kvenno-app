@@ -348,8 +348,8 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
                 </li>
                 <li>
                   Ef massi er gefinn, eða hitastig eða þrýstingur er ekki sá sami, fer leiðin um
-                  mólin: úr grömmum í mól, mólhlutfallið úr jöfnunni og svo úr mólum í rúmmál með PV
-                  = nRT.
+                  mólin: úr grömmum í mól, hlutfall stuðlanna í jöfnunni og svo úr mólum í rúmmál
+                  með PV = nRT.
                 </li>
               </ul>
             </InfoBox>
