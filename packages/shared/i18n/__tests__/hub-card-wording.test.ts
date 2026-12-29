@@ -48,7 +48,7 @@ describe('games-hub card descriptions', () => {
     // elsewhere in the file.
     const borrowed = [...hub.matchAll(/slug: '[^']+',\n\s*year: '\d-ar'/g)].length;
     expect(borrowed).toBe(3);
-    expect(descriptions.length).toBe(28 + borrowed);
+    expect(descriptions.length).toBe(29 + borrowed);
   });
 
   it.each(WRONG.map((w) => [w.pattern.source, w] as const))(

@@ -70,6 +70,7 @@ const ALIGNED = [
   '3-ar/leysnijafnvaegi',
   '3-ar/lotubundnir-eiginleikar',
   '3-ar/galvaniker',
+  '3-ar/rafgreining',
   '3-ar/thermodynamics-predictor',
 ];
 

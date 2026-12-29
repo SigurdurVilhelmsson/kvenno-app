@@ -84,6 +84,8 @@ export interface OrderItem extends ItemBase {
   things: readonly string[];
   /** In the right order. */
   order: readonly string[];
+  /** One comes after another in time, so the order is written with commas and not with `<`. */
+  inTime?: true;
   slip: (order: readonly string[]) => string;
   worked: string;
 }
@@ -106,6 +108,10 @@ export interface CustomItem<Entry = unknown> extends ItemBase {
 }
 
 export type PracticeItem = ChoiceItem | SeveralItem | NumberItem | OrderItem | CustomItem;
+
+/** An order as it is written: `Zn²⁺ < Pb²⁺`, or `Ag⁺, Cu²⁺` for what happens in turn. */
+export const orderText = ({ inTime }: OrderItem, order: readonly string[]): string =>
+  order.join(inTime ? ', ' : ' < ');
 
 /** Entries are compared to four decimals, so that 2,2 is 2,2 whatever the arithmetic left. */
 const round4 = (value: number) => Math.round(value * 1e4) / 1e4;
