@@ -683,7 +683,8 @@ practice Frá grömmum í kJ (2026-12-30, from a mass to ΔH) and the benches Va
 leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðatilraunin,
 the class's rate lab, and the practice Orkurit með mörgum skrefum (2026-12-30, energy profiles of
 several steps) in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
-limiting-reactant lab, group by group; in `1-ar/molmassi` the practice Hvar eru flest atóm?
+limiting-reactant lab, group by group, and the practice Byrjun, breyting, lok (2026-12-30, the
+class's mole table filled in row by row); in `1-ar/molmassi` the practice Hvar eru flest atóm?
 (2026-12-30, four samples compared by their moles of atoms); in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
 where the student marks and numbers the longest chain, and the six practices from the class's
 naming booklet (Ólíkir hliðarhópar, Hringir, Tvítengi og þrítengi, Bensen, Alkóhól, aldehýð og

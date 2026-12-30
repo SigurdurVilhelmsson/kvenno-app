@@ -11328,6 +11328,13 @@ with it right.
       sheets share. `ordabok.md` has `virkniástand` for the transition state, the book also says
       `hvarfástand` and `virkjunarástand`. Which one should all of them use?
 
+**Byrjun, breyting, lok** in Takmarkandi hvarfefni, an `Æfing` after part 2: the class's mole table,
+four problems of four steps (which reactant is limiting and why, the change, what is left, the
+grams). The table prints − and + itself, so the student types only amounts.
+
+- [ ] Read the practice once: the teaching page, the four reasons offered in the first step and what
+      a wrong row is told.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

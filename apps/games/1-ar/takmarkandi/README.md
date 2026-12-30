@@ -24,6 +24,13 @@ game's Apply phase, and that is where percent yield went (his call, 2026-09-22).
 | 2    | How often it runs, how much product?   | particles |
 | 3    | Limiting → theoretical yield → % yield | **grams** |
 
+Between parts 2 and 3 stands the practice **Byrjun, breyting, lok** (2026-12-30,
+`src/data/moltafla.ts`), the mole table that the class work and the spring exams use. Four problems
+of four steps: which reactant is limiting and why, the row of changes, the row of what is left, and
+the grams made. A problem is an equation and two starting amounts; the rest is derived, and
+`tableOf` refuses one in which nothing is left over. The table prints the signs of the change, and a
+sign typed as well is ignored. Do not take a problem from a test: tests are confidential.
+
 ## Heimtur — what part 3 asks
 
 Three steps per problem, the book's own order:

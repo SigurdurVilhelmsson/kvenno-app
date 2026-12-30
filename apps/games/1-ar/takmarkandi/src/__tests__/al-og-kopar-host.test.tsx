@@ -42,7 +42,7 @@ describe('Ál og kopar on the menu of Takmarkandi hvarfefni', () => {
   it('is the last card, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];
-    expect(cards).toHaveLength(5);
+    expect(cards).toHaveLength(6);
     expect(cards[cards.length - 1]).toBe(card(container));
     expect(card(container).textContent).toContain('Tilraun');
     expect(card(container).textContent).toContain(AL_OG_KOPAR_TITLE);

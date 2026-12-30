@@ -721,7 +721,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | --------------------------- | -------------------------------------------------------------------------- |
 | `1-ar/stilla-efnajofnur`    | Aligned: menu, Kanna, three parts, Jafna og mynd, both later practices, Vetnistilraunin (class lab). |
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna (a crucible, then the compounds), three parts. |
-| `1-ar/takmarkandi`          | Aligned: menu, Þrjár blöðrur, three parts (the third as one run of 15 steps), Ál og kopar. |
+| `1-ar/takmarkandi`          | Aligned: menu, Þrjár blöðrur, three parts (the third as one run of 15 steps), Byrjun, breyting, lok after the second, Ál og kopar. |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Kanna, Nærmynd, three parts, Hvað er í glösunum?, Hvers konar hvarf? |
 | `1-ar/lausnir`              | Aligned: menu, Nærmynd, Rafkleyfi, three parts, Kanna leysni, Lausnatilraunin (class lab). |
 | `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), three parts, Stærri eða minni tala?, Hittni og nákvæmni, Markverðir stafir, Hitastig, Mælitilraunin. |

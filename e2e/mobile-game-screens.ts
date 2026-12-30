@@ -1049,6 +1049,43 @@ const takTypedLoop = (level: TakTyped, data: string, viewports: LoopViewport[]):
   viewports,
   typed: true,
 });
+/** Byrjun, breyting, lok: past its page. Four steps a problem; nothing changes by 99 mól. */
+const TAK_TABLE_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="moltafla"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const takRowWrong = (columns: number): ScreenStep[] =>
+  Array.from({ length: columns }, (_, index) => ({
+    fill: [`[data-mole-table] td:nth-of-type(${index + 1}) input`, '99'] as [string, string],
+  }));
+const TAK_GRAMS_WRONG: ScreenStep[] = [{ fill: ['[data-lab-field] input', '9999'] }];
+/** The steps of a problem with so many substances, each answered once and left. */
+const takTableSteps = (columns: number): ScreenStep[][] =>
+  [
+    [{ css: '[role="radio"]' }] as ScreenStep[],
+    takRowWrong(columns),
+    takRowWrong(columns),
+    TAK_GRAMS_WRONG,
+  ].map((answer) => [...answer, { clickRole: ['button', 'Athuga'] }, ...TAK_ON]);
+/** To the third problem, the first with four columns, and so many steps into it. */
+const takTableThird = (steps: number): ScreenStep[] => [
+  ...TAK_TABLE_OPEN,
+  ...takTableSteps(3).flat(),
+  ...takTableSteps(3).flat(),
+  ...takTableSteps(4).slice(0, steps).flat(),
+];
+const takTableLoop = (answer: ScreenStep[], field: string, typed: boolean): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: '[data-mole-table]' }, { css: field }]],
+  viewports: ['android', 'iphone', 'se'],
+  ...(typed ? { typed } : {}),
+});
 /** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
 const takRetryLoop = (level: TakTyped, data: string, viewports: LoopViewport[]): LoopCheck => ({
   ...takTypedLoop(level, data, viewports),
@@ -7281,6 +7318,40 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 3 — kynning',
       steps: [{ css: '[data-level-card="3"]' }, SETTLE],
+    },
+    // Byrjun, breyting, lok (2026-12-30), the practice after part 2: the third problem has four
+    // columns, so it is the narrow one.
+    {
+      name: 'Byrjun, breyting, lok — skilja',
+      steps: [{ css: '[data-level-card="moltafla"]' }, SETTLE],
+    },
+    {
+      name: 'Byrjun, breyting, lok — hvort er takmarkandi',
+      steps: [...takTableThird(0), SETTLE],
+      loop: takTableLoop([{ css: '[role="radio"]' }], '[role="radio"]', false),
+    },
+    {
+      name: 'Byrjun, breyting, lok — breytingin',
+      steps: [...takTableThird(1), SETTLE],
+      loop: takTableLoop(takRowWrong(4), '[data-mole-table] input', true),
+    },
+    {
+      name: 'Byrjun, breyting, lok — grömmin',
+      steps: [...takTableThird(3), SETTLE],
+      loop: takTableLoop(TAK_GRAMS_WRONG, '[data-lab-field] input', true),
+    },
+    {
+      name: 'Byrjun, breyting, lok — breytingin, svarið eftir aðra tilraun',
+      steps: [
+        ...takTableThird(1),
+        ...takRowWrong(4),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
     },
     {
       name: 'Hluti 3 — takmarkandi, svarið',
