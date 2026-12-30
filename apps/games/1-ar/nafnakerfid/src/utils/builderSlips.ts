@@ -48,7 +48,7 @@ export function builderSlip(compound: Compound, chosen: Pick<Morpheme, 'text' | 
 
   // An acid has a rule of its own, and none of the checks below describe it.
   if (acid)
-    return 'Nafn sýru er stofn og sýruending. Tvíundarsýra (vetni og eitt frumefni) er vetnis- + anjónin + sýra. Oxósýra tekur stofn anjónarinnar: -at verður -sýra og -ít verður -sýrlingur.';
+    return 'Nafn sýru er stofn og sýruending. Tvígild sýra (vetni og eitt frumefni) er vetnis- + anjónin + sýra. Oxósýra tekur stofn anjónarinnar: -at verður -sýra og -ít verður -sýrlingur.';
 
   // The Roman numeral: only a metal with more than one charge has one.
   const numeral = [of(target, 'charge'), of(chosen, 'charge')];

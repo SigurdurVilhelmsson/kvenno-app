@@ -302,10 +302,10 @@ const PHASE_KEY = '(g) gas · (aq) uppleyst í vatni · (s) fast efni · (l) hre
 
 /** What a wrong first choice is told: which way it is wrong, and the rule, not the answer. */
 const EXPRESSION_WRONG = {
-  missing: 'Það vantar efni í stæðuna. Öll gös og uppleyst efni eiga heima í henni.',
+  missing: 'Það vantar efni í stæðuna. Öll gös og leyst efni eiga heima í henni.',
   extra:
     'Ekki eiga öll efnin sem þú valdir heima í stæðunni. Föst efni og hreinir vökvar eru ekki í henni.',
-  both: 'Sumt vantar og sumt sem þú valdir á ekki heima í stæðunni. Gös og uppleyst efni eru í henni, föst efni og hreinir vökvar ekki.',
+  both: 'Sumt vantar og sumt sem þú valdir á ekki heima í stæðunni. Gös og leyst efni eru í henni, föst efni og hreinir vökvar ekki.',
 };
 
 /** Pick the species that belong in K. The exponents follow from the equation. */

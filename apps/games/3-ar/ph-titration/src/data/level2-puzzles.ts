@@ -166,7 +166,7 @@ const PUZZLES: Level2PuzzleData[] = [
     hintIs:
       'Þegar sterk sýra er títruð með sterkum basa er jafngildispunkturinn við pH 7 og ferillinn nær lóðréttur þar. Veldu litvísi sem skiptir um lit einhvers staðar á lóðrétta kaflanum.',
     explanationIs:
-      'HCl og NaOH gefa NaCl og H₂O. Saltið NaCl er hlutlaust, svo jafngildispunkturinn er við pH 7. Ferillinn fer nær lóðrétt frá pH 4 upp í 10, svo metýlrautt, brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
+      'HCl og NaOH gefa NaCl og H₂O. Saltið NaCl er hlutlaust, svo jafngildispunkturinn er við pH 7. Ferillinn fer nær lóðrétt frá pH 4 upp í 10, svo metýlrautt, brómþýmólblátt, fenólþalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
   },
   {
     id: 2,
@@ -177,7 +177,7 @@ const PUZZLES: Level2PuzzleData[] = [
     hintIs:
       'Þegar veik sýra hefur öll hvarfast við sterkan basa er samoka basi hennar eftir í flöskunni. Því er pH hærra en 7 í jafngildispunktinum.',
     explanationIs:
-      'CH₃COOH og NaOH gefa CH₃COONa og H₂O. Asetatjónin (CH₃COO⁻) er veikur basi, svo lausnin er basísk í jafngildispunktinum, um pH 8,7. Fenólftalín (pH 8,3–10,0) og þýmólblátt (pH 8,0–9,6) eru góðir litvísar.',
+      'CH₃COOH og NaOH gefa CH₃COONa og H₂O. Asetatjónin (CH₃COO⁻) er veikur basi, svo lausnin er basísk í jafngildispunktinum, um pH 8,7. Fenólþalín (pH 8,3–10,0) og þýmólblátt (pH 8,0–9,6) eru góðir litvísar.',
   },
   {
     id: 3,
@@ -186,7 +186,7 @@ const PUZZLES: Level2PuzzleData[] = [
     volumeTolerance: 0.2,
     hintIs: 'Hér er sterk sýra títruð með sterkum basa, eins og þegar saltsýra er títruð með NaOH.',
     explanationIs:
-      'HNO₃ og KOH gefa KNO₃ og H₂O. Eins og í allri títrun sterkrar sýru með sterkum basa er jafngildispunkturinn við pH 7 og ferillinn nær lóðréttur þar. Metýlrautt, brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
+      'HNO₃ og KOH gefa KNO₃ og H₂O. Eins og í allri títrun sterkrar sýru með sterkum basa er jafngildispunkturinn við pH 7 og ferillinn nær lóðréttur þar. Metýlrautt, brómþýmólblátt, fenólþalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
   },
   {
     id: 4,
@@ -207,7 +207,7 @@ const PUZZLES: Level2PuzzleData[] = [
     hintIs:
       'HF er veik sýra, þótt HCl, HBr og HI séu sterkar. Jafngildispunkturinn er því yfir pH 7.',
     explanationIs:
-      'HF og NaOH gefa NaF og H₂O. Flúoríðjónin (F⁻) er samoka basi HF og veikur basi, svo lausnin er basísk í jafngildispunktinum, um pH 8,0. Ferillinn er brattur þar, svo brómþýmólblátt, fenólftalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
+      'HF og NaOH gefa NaF og H₂O. Flúoríðjónin (F⁻) er samoka basi HF og veikur basi, svo lausnin er basísk í jafngildispunktinum, um pH 8,0. Ferillinn er brattur þar, svo brómþýmólblátt, fenólþalín og þýmólblátt skipta öll um lit innan við 0,1 mL frá jafngildispunktinum.',
   },
   {
     id: 6,
@@ -216,7 +216,7 @@ const PUZZLES: Level2PuzzleData[] = [
     volumeTolerance: 0.2,
     hintIs: 'Maurasýra er veik sýra eins og ediksýra, svo jafngildispunkturinn er yfir pH 7.',
     explanationIs:
-      'HCOOH og KOH gefa HCOOK og H₂O. Formíatjónin (HCOO⁻) er veikur basi, svo lausnin er basísk í jafngildispunktinum, um pH 8,3. Fenólftalín (pH 8,3–10,0) og þýmólblátt (pH 8,0–9,6) eru góðir litvísar.',
+      'HCOOH og KOH gefa HCOOK og H₂O. Formíatjónin (HCOO⁻) er veikur basi, svo lausnin er basísk í jafngildispunktinum, um pH 8,3. Fenólþalín (pH 8,3–10,0) og þýmólblátt (pH 8,0–9,6) eru góðir litvísar.',
   },
 ];
 

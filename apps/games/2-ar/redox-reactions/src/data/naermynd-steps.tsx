@@ -63,7 +63,7 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í bikarnum eru {d(VOLUME_ML, 1)} mL af {d(CONCENTRATION_M, 3)} M koparsúlfatlausn, svo{' '}
+          Í bikarglasinu eru {d(VOLUME_ML, 1)} mL af {d(CONCENTRATION_M, 3)} M koparsúlfatlausn, svo{' '}
           {mmol(CU_START)} af Cu²⁺ og jafnmikið af SO₄²⁻. Það eru koparjónirnar sem gera lausnina
           bláa.
         </p>
@@ -120,8 +120,8 @@ export const STEPS: Step[] = [
         </p>
         <p>
           Hvarfið er sjálfgengt: það gerist af sjálfu sér þegar sinkið snertir lausnina. Settu
-          koparplötu í sinksúlfatlausn og ekkert gerist. Séu sinkið og koparjónirnar hvort í sínum
-          bikarnum og vír á milli knýr sama hvarf rafeindirnar um vírinn með {d(E_CELL)}&nbsp;V
+          koparplötu í sinksúlfatlausn og ekkert gerist. Séu sinkið og koparjónirnar hvort í sínu
+          bikarglasinu og vír á milli knýr sama hvarf rafeindirnar um vírinn með {d(E_CELL)}&nbsp;V
           spennu. Um það er Kerspenna.
         </p>
       </>

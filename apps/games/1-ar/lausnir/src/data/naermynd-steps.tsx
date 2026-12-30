@@ -49,7 +49,7 @@ const solution = `${d(VOLUME_ML, 1)} mL af ${d(CONCENTRATION_M, 3)} M lausn`;
  */
 export const PREDICTION = {
   setup:
-    'Matarsalt, NaCl, er leyst upp í vatni. Tvö rafskaut úr málmi standa ofan í lausninni og eru tengd við rafhlöðu og peru.',
+    'Matarsalt, NaCl, er leyst upp í vatni. Tvö raftroð úr málmi standa ofan í lausninni og eru tengd við rafhlöðu og peru.',
   question: 'Hvað er þá í lausninni, auk vatnssameindanna?',
   options: [
     { id: 'einingar', label: 'Heilar NaCl-einingar, dreifðar um vatnið' },
@@ -61,7 +61,7 @@ export const PREDICTION = {
   beaker: 'nacl' as NaermyndSolute,
   explanation: `Í lausninni eru ${mmol(
     ionsMmol(NACL.ionPairs)
-  )} af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli rafskautanna og þess vegna logar peran. Óhlaðin atóm myndast ekki.`,
+  )} af jónum, Na⁺ og Cl⁻, og engin heil NaCl-eining: hver eining losnar í sundur þegar saltið leysist upp. Jónirnar eru hlaðnar og bera strauminn milli raftroðanna og þess vegna logar peran. Óhlaðin atóm myndast ekki.`,
 };
 
 export const STEPS: Step[] = [
@@ -77,7 +77,7 @@ export const STEPS: Step[] = [
           {mmol(ionsMmol(NACL.ionPairs))} af jónum í lausninni og engin heil NaCl-eining.
         </p>
         <p>
-          Jónirnar bera strauminn milli rafskautanna og peran logar skært. Efni sem klofnar
+          Jónirnar bera strauminn milli raftroðanna og peran logar skært. Efni sem klofnar
           algjörlega í jónir er <strong>{CLASSES[NACL.electrolyte].name.toLowerCase()}</strong>.
         </p>
       </>

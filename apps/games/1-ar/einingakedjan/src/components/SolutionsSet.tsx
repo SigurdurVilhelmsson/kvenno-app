@@ -45,10 +45,10 @@ function MolarityPage({ onStart, onBack }: { onStart: () => void; onBack: () => 
 
       <Lesson
         heading="Mólstyrkur"
-        statement="Mólstyrkur (M) segir hversu mörg mól af uppleystu efni eru í hverjum lítra af lausn. 0,100 M NaOH þýðir 0,100 mól NaOH í hverjum lítra lausnar."
+        statement="Mólstyrkur (M) segir hversu mörg mól af leystu efni eru í hverjum lítra af lausn. 0,100 M NaOH þýðir 0,100 mól NaOH í hverjum lítra lausnar."
         equivalence={ratioById('molstyrkur-NaOH-0100')}
-        forwardUse="lítrar af lausn verða að mólum af uppleystu efni."
-        flippedUse="mól af uppleystu efni verða að lítrum af lausn."
+        forwardUse="lítrar af lausn verða að mólum af leystu efni."
+        flippedUse="mól af leystu efni verða að lítrum af lausn."
       />
 
       <div className="mt-6 flex phone:mt-4">

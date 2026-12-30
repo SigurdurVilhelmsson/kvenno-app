@@ -74,7 +74,7 @@ const WRONG: { form: RegExp; why: string }[] = [
   { form: /efnahvörfin er\b/, why: 'number agreement: efnahvarfinu er lokið' },
   { form: /upphaf-pH/, why: 'the genitive link, as everywhere else here: upphafs-pH' },
   { form: /súrri formi/, why: 'form is neuter: á súru formi' },
-  { form: /fenólftale?ín (?:er )?LITLAUS\b/, why: 'fenólftalín is neuter: litlaust' },
+  { form: /fenólþalín (?:er )?LITLAUS\b/, why: 'fenólþalín is neuter: litlaust' },
   { form: /á litlu rúmmálsviðbót/, why: 'viðbót is feminine: á lítilli rúmmálsviðbót' },
   { form: /mólfjöldi sýru og basa jafnt/, why: 'mólfjöldi is masculine: jafn' },
   { form: /titleIs: 'Styrk /, why: 'a title stands in the nominative: Styrkur' },
@@ -93,8 +93,8 @@ const WRONG: { form: RegExp; why: string }[] = [
   // Mobile-pass decision 116, 2026-10-23: the textbook's words where the
   // glossary was silent or the game wrote another.
   {
-    form: /fenólftaleín/i,
-    why: 'the textbook spells it fenólftalín (corpus 5 to 3); neuter either way',
+    form: /fenólft/i,
+    why: 'ruled fenólþalín on 2026-12-29, the medical glossary’s spelling; neuter either way',
   },
   { form: /Erlenmeyerkolb/i, why: 'ordabok conical flask and Erlenmeyer flask;keiluflaska' },
   {

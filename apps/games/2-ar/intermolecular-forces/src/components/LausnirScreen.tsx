@@ -90,7 +90,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
         return 'Þetta er lækkun gufunarþrýstingsins. Spurt er um gufunarþrýsting lausnarinnar sjálfrar.';
       const massShare = item.solvent.grams / (item.solvent.grams + item.solute.grams);
       if (near(massShare * item.pure))
-        return 'Þú notaðir massahlutfall. Lögmál Raoults notar mólbrot: breyttu grömmunum fyrst í mól.';
+        return 'Þú notaðir massahlutfall. Lögmál Raoults notar mólhlutfall: breyttu grömmunum fyrst í mól.';
       return null;
     }
     case 'sudumark':
@@ -154,7 +154,7 @@ export function working(item: LausnirItem): string[] {
       return [
         moles(item.solvent),
         moles(item.solute),
-        `Mólbrot leysisins: X(leysis) = ${sig3(nSolvent)} / (${sig3(nSolvent)} + ${sig3(nSolute)}) = ${sig3(X)}.`,
+        `Mólhlutfall leysisins: X(leysis) = ${sig3(nSolvent)} / (${sig3(nSolvent)} + ${sig3(nSolute)}) = ${sig3(X)}.`,
         `Lögmál Raoults: P = X(leysis) · P° = ${sig3(X)} × ${printDecimal(item.pure)} ${item.unit} = ${printedAnswer(item)} ${item.unit}.`,
       ];
     }
@@ -219,7 +219,7 @@ export function givenFor(item: LausnirItem): string | undefined {
 export function methodOf(item: NumericItem): string {
   switch (item.kind) {
     case 'raoult':
-      return 'Lögmál Raoults: P = X(leysis) · P°. Finndu fyrst mólbrot leysisins úr mólfjöldunum.';
+      return 'Lögmál Raoults: P = X(leysis) · P°. Finndu fyrst mólhlutfall leysisins úr mólfjöldunum.';
     case 'sudumark':
       return 'Hækkunin er ΔTb = i · Kb · m. Bættu henni við suðumark hreins leysis.';
     case 'frostmark':
@@ -275,7 +275,7 @@ function Kanna() {
         Prófaðu: efni leyst í vatni
       </h2>
       <Segments
-        label="Uppleyst efni"
+        label="Leyst efni"
         options={KANNA_SOLUTES.map(({ id, name }) => ({ value: id, text: name }))}
         value={solute}
         onChoose={setSolute}
@@ -325,20 +325,20 @@ export function LausnirScreen(screen: PracticeScreenProps) {
       {...screen}
       title={LAUSNIR_TITLE}
       items={ITEMS}
-      summary="Gufunarþrýstingur, suðumark, frostmark og osmósuþrýstingur lausnar fara öll eftir fjölda uppleystra agna, ekki gerð þeirra."
+      summary="Gufunarþrýstingur, suðumark, frostmark og flæðiþrýstingur lausnar fara öll eftir fjölda leystra agna, ekki gerð þeirra."
     >
       <section aria-labelledby="lausnir-agnir" className="space-y-2 text-sm text-warm-700">
         <h2 id="lausnir-agnir" className={HEADING}>
           Fjöldi agna ræður
         </h2>
         <p>
-          <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda uppleystra agna í
+          <strong>Samþynningareiginleikar</strong> lausnar ráðast aðeins af fjölda leystra agna í
           tilteknu magni leysis, ekki af gerð þeirra. Þeir eru fjórir: lækkun gufunarþrýstings,
-          hækkun suðumarks, lækkun frostmarks og osmósuþrýstingur.
+          hækkun suðumarks, lækkun frostmarks og flæðiþrýstingur.
         </p>
         <p>
           Styrkurinn er oftast gefinn sem <strong>mólalstyrkur</strong>, m, sem er fjöldi móla af
-          uppleystu efni í hverju kílógrammi leysis. Eining hans er mól/kg og hún er líka skrifuð m:
+          leystu efni í hverju kílógrammi leysis. Eining hans er mól/kg og hún er líka skrifuð m:
           0,5 m lausn hefur 0,5 mól í hverju kg af leysi.
         </p>
         <p>
@@ -365,7 +365,7 @@ export function LausnirScreen(screen: PracticeScreenProps) {
         <p className={FORMULA}>P = X(leysis) · P°</p>
         <p>
           P er gufunarþrýstingur lausnarinnar, P° gufunarþrýstingur hreins leysis og X(leysis)
-          mólbrot leysisins, það er fjöldi móla af leysi deilt með heildarfjölda móla. Lausn sem
+          mólhlutfall leysisins, það er fjöldi móla af leysi deilt með heildarfjölda móla. Lausn sem
           fylgir lögmálinu nákvæmlega kallast <strong>kjörlausn</strong>.
         </p>
       </section>
@@ -391,13 +391,13 @@ export function LausnirScreen(screen: PracticeScreenProps) {
 
       <section aria-labelledby="lausnir-osmosa" className="space-y-2 text-sm text-warm-700">
         <h2 id="lausnir-osmosa" className={HEADING}>
-          Osmósa
+          Himnuflæði
         </h2>
         <p>
-          Hálfgegndræp himna hleypir leysinum í gegnum sig en ekki uppleystu ögnunum. Í{' '}
-          <strong>osmósu</strong> flæðir leysir gegnum slíka himnu úr þynnri lausn yfir í lausn með
-          hærri styrk. <strong>Osmósuþrýstingur</strong>, Π, er þrýstingurinn sem þarf til að stöðva
-          flæðið:
+          Hálfgegndræp himna hleypir leysinum í gegnum sig en ekki leystu ögnunum.{' '}
+          <strong>Himnuflæði</strong> kallast það þegar leysir streymir gegnum slíka himnu úr þynnri
+          lausn yfir í lausn með hærri styrk. <strong>Flæðiþrýstingur</strong>, Π, er þrýstingurinn
+          sem þarf til að stöðva flæðið:
         </p>
         <p className={FORMULA}>Π = i · M · R · T</p>
         <p>

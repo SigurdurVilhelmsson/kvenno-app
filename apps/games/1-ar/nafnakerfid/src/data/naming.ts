@@ -92,7 +92,7 @@ export const POLYATOMIC_IONS = [
 ] as const;
 
 /**
- * Acids, from the book's _Tvíundarsýrur_ and _Oxsýrur_ (`ch02/m68698`). A binary acid
+ * Acids, from the book's sections on binary acids and oxoacids (`ch02/m68698`). A binary acid
  * is `vetnis-` + the anion + `sýra` (HCl(aq) = vetnisklóríðsýra); an oxoacid drops the
  * hydrogen and takes the stem of its anion, `-at` becoming `-sýra` and `-ít`
  * `-sýrlingur` (brennisteinssýra, brennisteinssýrlingur). The stems are the book's,

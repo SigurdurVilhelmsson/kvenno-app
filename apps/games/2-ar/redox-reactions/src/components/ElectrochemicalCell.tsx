@@ -157,7 +157,7 @@ function CellPicture({ anode, cathode, cell, elapsed }: PictureProps) {
       }}
       reading={`${formatDecimal(ecell(cell), 2)} V`}
       live
-      label={`Galvaníker: ${anode.name} er anóða og ${cathode.name} er katóða. Vír með spennumæli tengir rafskautin og saltbrú tengir lausnirnar.`}
+      label={`Galvaníker: ${anode.name} er anóða og ${cathode.name} er katóða. Vír með spennumæli tengir raftroðin og saltbrú tengir lausnirnar.`}
     >
       {/* The ions, and the one that leaves the anóða */}
       {ANODE_IONS.map((at) => (
@@ -276,7 +276,7 @@ export function ElectrochemicalCell() {
   return (
     <div className="space-y-3">
       <Segments
-        label="Málmarnir í rafskautunum"
+        label="Málmarnir í raftroðunum"
         options={CELL_PAIRS.map((pair) => ({
           value: pair.id,
           text: `${pair.anode.symbol} og ${pair.cathode.symbol}`,
@@ -319,7 +319,7 @@ export function ElectrochemicalCell() {
           </li>
           <li aria-current={current === 1 ? 'step' : undefined}>
             <InfoBox heading="2. Rafeindirnar fara eftir vírnum" className={`phone:p-2 ${mark(1)}`}>
-              Þær fara frá anóðunni til katóðunnar. Spennan á milli rafskautanna er{' '}
+              Þær fara frá anóðunni til katóðunnar. Spennan á milli raftroðanna er{' '}
               {formatDecimal(ecell(cell), 2)}&nbsp;V.
             </InfoBox>
           </li>
@@ -330,7 +330,7 @@ export function ElectrochemicalCell() {
               equation={halves.cathode}
               className={mark(2)}
             >
-              {cathode.symbol} sest á rafskautið.
+              {cathode.symbol} sest á raftroðið.
             </HalfBox>
           </li>
         </ol>

@@ -117,7 +117,7 @@ export function ruleFor(c: Compound): string {
   if (c.category === 'hýdrat')
     return `Hýdrat: fyrst nafn efnisins án vatnsins og svo sérstakt orð úr grísku forskeyti og „hýdrat“. Forskeytið segir hve margar vatnssameindir fylgja hverri formúlueiningu.${caveat}`;
   if (c.category === 'sýra' && c.name.startsWith('Vetnis'))
-    return 'Tvíundarsýra er vetni og eitt annað frumefni, leyst í vatni: vetnis- + nafn anjónarinnar + sýra.';
+    return 'Tvígild sýra er vetni og eitt annað frumefni, leyst í vatni: vetnis- + nafn anjónarinnar + sýra.';
   if (c.category === 'sýra')
     return 'Oxósýra er úr vetni og fjölatóma jón með súrefni. Vetnið er ekki nefnt og ending jónarinnar breytist: -at verður -sýra og -ít verður -sýrlingur.';
   if (c.category === 'málmar-breytilega-hleðsla')
@@ -460,7 +460,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 okta (8), nóna (9) og deka (10).
               </li>
               <li>
-                <strong>Tvíundarsýra</strong> er vetni og eitt annað frumefni, leyst í vatni:
+                <strong>Tvígild sýra</strong> er vetni og eitt annað frumefni, leyst í vatni:
                 vetnis- + nafn neikvæðu jónarinnar (anjónarinnar) + sýra. Dæmi: HI(aq) er
                 vetnisjoðíðsýra og (aq) merkir að efnið er leyst í vatni.
               </li>

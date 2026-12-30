@@ -81,7 +81,7 @@ const stepsFor = (salt: Salt): { label: string; gives: Measured }[] => [
 
 /** The worksheet's table, column for column. */
 const RECORD_COLUMNS = [
-  { key: 'bikar', label: 'Massi bikars (g)' },
+  { key: 'bikar', label: 'Massi bikarglass (g)' },
   { key: 'vatn', label: 'Massi vatns (g)' },
   { key: 'salt', label: 'Massi salts (g)' },
   { key: 'lausn', label: 'Massi lausnar (g)' },
@@ -557,14 +557,14 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
               <Given
                 lines={[
                   ['m(lausn)', `${grams(solutionMass(salt))} g`],
-                  ['m(bikar)', `${salt.beaker} g`],
+                  ['m(bikarglas)', `${salt.beaker} g`],
                   ['ΔT', `${degrees(deltaT(salt))} °C`],
                   ['c(vatn)', `${printDecimal(C_WATER, 2)} J/(g·°C)`],
                   ['c(gler)', `${printDecimal(C_GLASS, 2)} J/(g·°C)`],
                 ]}
                 formulas={[
                   'q(lausn) = c(vatn) × m(lausn) × ΔT',
-                  'q(gler) = c(gler) × m(bikar) × ΔT',
+                  'q(gler) = c(gler) × m(bikarglas) × ΔT',
                   'q(heild) = q(lausn) + q(gler)',
                 ]}
               />

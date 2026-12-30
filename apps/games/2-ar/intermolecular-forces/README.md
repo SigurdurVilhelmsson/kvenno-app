@@ -415,10 +415,11 @@ molality (Siggi's go-ahead on the year-2 Phase 4 recommendations, 2026-11-15).
   is refused (23,7 against 23,4 torr). `lausnir.test.ts` checks both.
 - **Slips named**: the change given as the point, a forgotten van 't Hoff factor, the pressure drop
   given as the pressure, mass fraction for mole fraction, and °C for kelvin.
-- **Terms are the book's** where `ordabok.md` differed: `mólbrot` (28 hits; `ordabok.md` said
-  `mólhlutfall`, and Year 3's Blöndur already writes `mólbrot`), `osmósa` and
-  `osmósuþrýstingur` (37 hits; `ordabok.md` said `himnuflæði` and `flæðiþrýstingur`), and the
-  module's title, `Samþynningareiginleikar`. `ordabok.md` now gives the book's forms. Electrolyte
+- **Terms.** The section first took the book's words where `ordabok.md` differed. **Siggi ruled
+  three of them back on 2026-12-29** (site text review): a mole fraction is `mólhlutfall`,
+  osmosis is `himnuflæði` and its pressure `flæðiþrýstingur`, and the solute's particles are
+  `leystar agnir`. `governed-terms.test.ts` holds each. The module's title stays the book's
+  `Samþynningareiginleikar`. Electrolyte
   stays the platform's `rafkleyfi`, and vapour pressure `gufunarþrýstingur`.
 
 ## The clarity review (2026-12-26)

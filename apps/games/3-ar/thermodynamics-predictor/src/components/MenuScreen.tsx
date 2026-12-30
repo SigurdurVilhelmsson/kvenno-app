@@ -203,8 +203,8 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
               </li>
             </ul>
             <p className="mt-2 text-sm text-blue-800">
-              ΔG° með hring á við staðalaðstæður: gas við 1 bar og uppleyst efni í 1 M. Það er
-              reiknað í hlutum 1 til 3.
+              ΔG° með hring á við staðalaðstæður: gas við 1 bar og leyst efni í 1 M. Það er reiknað
+              í hlutum 1 til 3.
             </p>
           </div>
 

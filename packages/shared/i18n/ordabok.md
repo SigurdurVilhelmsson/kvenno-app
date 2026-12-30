@@ -31,7 +31,9 @@ alpha decay;alfasundrun
 alpha particle;alfaeind
 amide;amíð
 amine;amín
+ammonia;ammóníak
 amorphous solid;myndlaust fastefni
+amount of substance;efnismagn
 amplitude;útslag
 analytical chemistry;efnagreining
 angular momentum quantum number;aukaskammtatala
@@ -69,6 +71,7 @@ beta decay;betasundrun
 beta particle;betaeind
 bidentate;tvítenntur
 bimolecular reaction;tvísameindahvarf
+binary acid;tvígild sýra
 binding energy;bindiorka
 binding energy per nucleon;bindiorka á hverja kjarnaeind
 biochemistry;lífefnafræði
@@ -82,6 +85,7 @@ bond dipole moment;tvískautsvægi efnatengis
 bond energy;tengjaorka
 bond order;tengigráða
 bonding pair;tengt rafeindapar
+Born-Haber cycle;Born-Haber-hringur
 brightness;ljósstyrkur
 Buchner funnel;Büchner trekt
 Büchner funnel;Büchner trekt
@@ -122,6 +126,7 @@ cohesion;samloðun
 collision theory;árekstrakenningin
 colloid;svif
 colloidal suspension;sviflausn
+colour-change interval;litskiptabil
 combustion;bruni
 combustion reaction;brunaefnahvarf
 common ion effect;samjónahrif
@@ -178,6 +183,7 @@ diatomic;tvíatóma
 differential rate law;diffrað hraðalögmál
 diffusion;sveim
 diffusion rate;sveimhraði
+dihydrogen phosphate;dívetnisfosfat
 dilute;þunnur
 dilute;þynna
 dilute solution;þunn lausn
@@ -288,6 +294,7 @@ fume hood;stinkskápur
 functional group;virknihópur
 funnel;trekt
 fusion reactor;samrunaofn
+gain electrons;taka við rafeindum
 galvanic cell;galvaníker
 gamma emission;gammaútgeislun
 gamma ray;gammageisli
@@ -298,6 +305,7 @@ Gibbs free energy;Gibbs frjáls orka
 glass rod;glerstafur
 graduated cylinder;mæliglas
 graduated pipette;mælipípetta
+gravimetric analysis;vigtagreining
 ground state;grunnástand
 group;flokkur
 group;hópur
@@ -325,6 +333,7 @@ hydrogen bond;vetnistengi
 hydrogen chloride;vetnisklóríð
 hydrogen cyanide;vetnissýaníð
 hydrogen fluoride;vetnisflúoríð
+hydrogen phosphate;vetnisfosfat
 hydrogenation;vetnun
 hydrolysis;vatnsrof
 hydrophilic;vatnssækinn
@@ -371,6 +380,7 @@ isotope;samsæta
 kinetic energy;hreyfiorka
 kinetics;hraðafræði
 lab coat;sloppur
+laboratory balance;vog
 lanthanide;lantaníð
 lanthanides;lantaníðar
 lattice;grind
@@ -385,6 +395,7 @@ limiting reactant;takmarkandi hvarfefni
 linear;línulegur
 liquid;vökvi
 liquid crystal;fljótandi kristall
+logarithm;logri
 London dispersion force;London-dreifikraftur
 London force;London-kraftur
 lone pair;ótengt rafeindapar
@@ -426,7 +437,7 @@ molar solubility;mólarleysni
 molar volume;mólrúmmál
 molarity;mólstyrkur
 mole;mól
-mole fraction;mólbrot
+mole fraction;mólhlutfall
 molecular equation;sameindajafna
 molecular formula;sameindaformúla
 molecular orbital;sameindasvigrúm
@@ -439,6 +450,7 @@ monoatomic ion;einatóma jón
 monochromator;ljósgreiða
 monodentate;eintenntur
 monomer;einliða
+natural logarithm;náttúrlegur logri
 net ionic equation;nettójónajafna
 neutral;hlutlaus
 neutralization;hlutleysing
@@ -474,8 +486,8 @@ order of reaction;stig efnahvarfs
 organic;lífrænn
 organic chemistry;lífræn efnafræði
 organometallic chemistry;málmlífræn efnafræði
-osmosis;osmósa
-osmotic pressure;osmósuþrýstingur
+osmosis;himnuflæði
+osmotic pressure;flæðiþrýstingur
 overall equation;heildarjafna
 overall order of reaction;heildarstig efnahvarfs
 oxidation;oxun
@@ -498,6 +510,7 @@ periodic table;lotukerfið
 periodic trends;lotubundnir eiginleikar
 phase;fasi
 phase diagram;fasarit
+phenolphthalein;fenólþalín
 phosphoric acid;fosfórsýra
 photochemical reaction;ljóshvatað efnahvarf
 photoelectric effect;ljósröfun
@@ -616,6 +629,7 @@ solubility;leysni
 solubility product;leysnimargfeldi
 solubility rules;leysnireglur
 soluble;auðleystur
+solute;leyst efni
 solution;lausn
 solvent;leysir
 spatula;spatúla
@@ -635,6 +649,7 @@ stability belt;stöðugleikabelti
 stabilization;stöðgun
 stabilize;stöðga
 standard cell potential;staðalkerspenna
+standard electrode potential;staðalraftroðsspenna
 standard molar entropy;staðalmólaróreiða
 standard reduction potential;staðalafoxunarspenna
 standard temperature and pressure;staðalaðstæður
@@ -643,6 +658,7 @@ state of matter;efnishamur
 stereoisomer;rúmhverfa
 steric hindrance;fyrirferð
 stir bar;segull
+stock solution;stofnlausn
 stoichiometry;hlutfallaefnafræði
 STP;staðalaðstæður
 strong acid/base;sterk sýra
@@ -657,6 +673,7 @@ substitution;skiptihvarf
 suction flask;sogflaska
 sulfuric acid;brennisteinssýra
 superconductor;ofurleiðari
+supercritical fluid;yfirmarksvökvi
 supercritical mass;yfirmarkmassi
 supersaturated solution;yfirmettuð lausn
 superscript;hávísir

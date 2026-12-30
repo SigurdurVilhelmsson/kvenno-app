@@ -89,7 +89,7 @@ describe('Rafkleyfi Nærmynd on a laptop', () => {
 
   it('shows the amounts open, and the note on the exaggerated pair with its beaker', () => {
     const { container, ui } = scenes();
-    expect(ui.queryByRole('button', { name: 'Efnamagn í bikarglösunum' })).toBeNull();
+    expect(ui.queryByRole('button', { name: 'Efnismagn í bikarglösunum' })).toBeNull();
     expect(ui.queryByTestId('exaggeration-note')).toBeNull();
     fireEvent.click(ui.getByRole('button', { name: '3. Ediksýra' }));
     const note = ui.getByTestId('exaggeration-note');

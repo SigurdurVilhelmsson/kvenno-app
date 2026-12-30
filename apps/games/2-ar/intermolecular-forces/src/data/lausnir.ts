@@ -155,12 +155,12 @@ export const LAUSNIR_ITEMS: readonly LausnirItem[] = [
     kind: 'osmosa',
     setting:
       '0,30 M glúkósalausn í vatni er notuð í innrennslisgjöf í æð, við líkamshita, 37 °C. Gerðu ráð fyrir kjörlausn.',
-    question: 'Hver er osmósuþrýstingur lausnarinnar?',
+    question: 'Hver er flæðiþrýstingur lausnarinnar?',
     unit: 'atm',
     M: 0.3,
     celsius: 37,
     bookAnswer: 7.6,
-    source: `${SRC}, sýnidæmi um osmósuþrýsting`,
+    source: `${SRC}, sýnidæmi um flæðiþrýsting`,
   },
   {
     id: 'frostmark-sjor',

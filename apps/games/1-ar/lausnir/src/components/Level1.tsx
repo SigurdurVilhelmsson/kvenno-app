@@ -170,13 +170,13 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             revealed
           />
           <InfoBox heading="Eindirnar á myndunum" level={2} className="mt-3">
-            Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ eindir. Hér
-            er hún kölluð eind.
+            Hver doppa í glasinu stendur fyrir 0,01 mól af leysta efninu, um 6 × 10²¹ eindir. Hér er
+            hún kölluð eind.
           </InfoBox>
           <InfoBox kind="remember" level={2} className="mt-3">
             <p>
-              Mólstyrkur er mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum. Einingin
-              er M, sem er það sama og mól/L.
+              Mólstyrkur er mól leysta efnisins deilt með rúmmáli lausnarinnar í lítrum. Einingin er
+              M, sem er það sama og mól/L.
             </p>
             <p className="mt-2">
               Í glasinu á myndinni eru 20 eindir, eða 0,20 mól, í 0,200 L. Mólstyrkurinn er því 0,20
@@ -202,7 +202,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         }}
       >
         <ul className="space-y-1 text-left">
-          <li>Mólstyrkur er mól uppleysta efnisins deilt með rúmmáli lausnarinnar í lítrum.</li>
+          <li>Mólstyrkur er mól leysta efnisins deilt með rúmmáli lausnarinnar í lítrum.</li>
           <li>Fleiri eindir í sama rúmmáli gefa hærri styrk.</li>
           <li>
             Við þynningu bætist aðeins vatn við. Eindirnar eru jafnmargar en rúmmálið meira, svo

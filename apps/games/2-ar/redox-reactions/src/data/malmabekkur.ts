@@ -372,8 +372,8 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
         },
         { id: 'd', text: `Þá þarf minna salt til að ná ${CONCENTRATION_TEXT} M.`, correct: false },
       ],
-      look: 'Skoðaðu skilgreininguna á mólstyrk: mól af uppleystu efni í hverjum lítra af hverju?',
-      answer: `Mólstyrkur er mól af uppleystu efni í hverjum lítra af lausn, ekki af vatni. Saltið tekur sjálft rúm, svo ${VOLUME_ML} mL af vatni gæfu ekki nákvæmlega ${VOLUME_ML} mL af lausn.`,
+      look: 'Skoðaðu skilgreininguna á mólstyrk: mól af leystu efni í hverjum lítra af hverju?',
+      answer: `Mólstyrkur er mól af leystu efni í hverjum lítra af lausn, ekki af vatni. Saltið tekur sjálft rúm, svo ${VOLUME_ML} mL af vatni gæfu ekki nákvæmlega ${VOLUME_ML} mL af lausn.`,
     },
     {
       id: 'skyring-2',
@@ -399,7 +399,7 @@ export function itemsFor(saltId: SaltId): BenchItem[] {
         },
         {
           id: 'd',
-          text: 'Lausnin í glasi 2 er sterkari en lausnin í glasi 1.',
+          text: 'Lausnin í glasi 2 hefur hærri styrk en lausnin í glasi 1.',
           correct: false,
           look: `Báðar lausnirnar eru ${CONCENTRATION_TEXT} M. Finndu Mg, Ba og Cu í ${R}.`,
         },

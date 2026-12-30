@@ -115,7 +115,7 @@ export function MenuScreen({
                 icon="🫧"
                 title="4. Gasblöndur og efnahvörf"
                 subtitle="Lögmál Daltons og rúmmál lofttegunda í efnahvörfum"
-                description="Mólbrot, gas sem er safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
+                description="Mólhlutfall, gas sem er safnað yfir vatni og rúmmál lofttegunda í efnahvörfum. Skýring, blanda til að kanna og átta dæmi úr kennslubókinni."
                 result={
                   progress.blondur
                     ? `${progress.blondur.correct} af ${progress.blondur.total} rétt`

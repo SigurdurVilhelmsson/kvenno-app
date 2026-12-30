@@ -150,8 +150,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
       return near(100 - key) ? 'Þetta er hlutinn sem hefur hvarfast, ekki sá sem er eftir.' : null;
     case 'virkjun':
       if (near(key * 1000)) return 'Þetta er Ea í J/mól. Deildu með 1000 til að fá kJ/mól.';
-      if (near(key / Math.LN10))
-        return 'Þú notaðir log, en jafnan notar náttúrlega lógaritmann ln.';
+      if (near(key / Math.LN10)) return 'Þú notaðir log, en jafnan notar náttúrlega logrann ln.';
       if (near(-key))
         return 'Formerkið er öfugt: k₂ á að fylgja T₂ og hærra hitastig gefur stærra k.';
       return null;
@@ -500,7 +499,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
                   <li>[A] er styrkur þess eftir tímann t.</li>
                   <li>k er hraðafastinn.</li>
                   <li>t½ er helmingunartíminn, tíminn þar til helmingur efnisins er eftir.</li>
-                  <li>ln er náttúrlegur lógaritmi, hnappurinn ln á reiknivélinni.</li>
+                  <li>ln er náttúrlegur logri, hnappurinn ln á reiknivélinni.</li>
                 </ul>
               </InfoBox>
               <div className="overflow-x-auto">

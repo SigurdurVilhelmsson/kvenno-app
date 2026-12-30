@@ -278,7 +278,7 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
         {
           id: 'klofna',
           text: 'Peptíðtengin rofna svo að stuttir bútar falla út',
-          why: 'Svo dauf sýra rýfur ekki peptíðtengi. Hvað breytist við pI?',
+          why: 'Svo þunn sýra rýfur ekki peptíðtengi. Hvað breytist við pI?',
         },
       ],
     },

@@ -120,7 +120,7 @@ const SOURCES: Level3PuzzleSource[] = [
     targetConcentration: 0.1, // 0.1 M total
     volumeTolerance: 0.05,
     explanationIs: (n) =>
-      `Báðar stofnlausnirnar eru jafnsterkar. Þess vegna eru rúmmálin í sama hlutfalli og mólin: [Basi]/[Sýra] = ${n.ratio}.`,
+      `Báðar stofnlausnirnar hafa sama styrk. Þess vegna eru rúmmálin í sama hlutfalli og mólin: [Basi]/[Sýra] = ${n.ratio}.`,
   },
   {
     id: 2,

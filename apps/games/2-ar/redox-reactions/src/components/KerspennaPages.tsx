@@ -33,10 +33,10 @@ function GalvanicCellPage() {
       <h2 className={HEADING}>Hvað er galvaníker?</h2>
       <p className="text-warm-700">
         Í galvaníkeri er redox-hvarfi skipt á tvö hálfker, svo að rafeindirnar þurfa að fara eftir
-        vír. Þannig breytist efnaorka í raforku. Í hvoru hálfkeri stendur rafskaut úr málmi í lausn
-        með jónum málmsins. Rafskautið þar sem oxun verður heitir <strong>anóða</strong> og
-        rafskautið þar sem afoxun verður heitir <strong>katóða</strong>. Um saltbrúna fara neikvæðar
-        jónir að anóðunni og jákvæðar að katóðunni, svo að lausnirnar haldast óhlaðnar.
+        vír. Þannig breytist efnaorka í raforku. Í hvoru hálfkeri stendur raftroð úr málmi í lausn
+        með jónum málmsins. Raftroðið þar sem oxun verður heitir <strong>anóða</strong> og raftroðið
+        þar sem afoxun verður heitir <strong>katóða</strong>. Um saltbrúna fara neikvæðar jónir að
+        anóðunni og jákvæðar að katóðunni, svo að lausnirnar haldast óhlaðnar.
       </p>
       <p className="text-warm-700">
         Skiptu um málma og sjáðu hvernig spennan breytist. Ýttu á Spila til að sjá hvarfið.

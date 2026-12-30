@@ -177,7 +177,7 @@ export const OPENING = {
   note: 'Fyrst býr hópurinn til lausn 1 úr föstu salti. Svo er hluti af henni þynntur í lausn 2.',
   sheet: 'Af verkseðlinum',
   tools:
-    'Tæki: vigt, mæliflöskur, pípettur, belgir, dropateljari, spatúla, bikarglas, hanskar og öryggisgleraugu.',
+    'Tæki: vog, mæliflöskur, pípettur, belgir, dropateljari, spatúla, bikarglas, hanskar og öryggisgleraugu.',
 };
 
 /** What a worksheet's button says: "Verkseðill A" over "CuCl₂, kopar(II)klóríð". */
@@ -352,8 +352,8 @@ export function itemsFor(id: SheetId): BenchItem[] {
         },
         { id: 'd', text: `Þá þarf minna salt til að ná ${stockM} M.`, correct: false },
       ],
-      look: 'Skoðaðu skilgreininguna á mólstyrk: mól af uppleystu efni í hverjum lítra af hverju?',
-      answer: `Mólstyrkur er mól af uppleystu efni í hverjum lítra af lausn, ekki af vatni. Saltið tekur sjálft rúm, svo ${sheet.stockMl} mL af vatni gæfu ekki nákvæmlega ${sheet.stockMl} mL af lausn. Þegar fyllt er að strikinu er lausnin sjálf ${sheet.stockMl} mL.`,
+      look: 'Skoðaðu skilgreininguna á mólstyrk: mól af leystu efni í hverjum lítra af hverju?',
+      answer: `Mólstyrkur er mól af leystu efni í hverjum lítra af lausn, ekki af vatni. Saltið tekur sjálft rúm, svo ${sheet.stockMl} mL af vatni gæfu ekki nákvæmlega ${sheet.stockMl} mL af lausn. Þegar fyllt er að strikinu er lausnin sjálf ${sheet.stockMl} mL.`,
     },
     {
       id: 'rummal',

@@ -284,7 +284,7 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
 - **Every pH is the game's own `calculateWeakStrongPH`**, with Kₐ from the shared Appendix D
   table, so the lab's curve is the one part 2 and Nærmynd draw. The litvísir titration ends at
   the first reading of the búretta, in its steps of 0,05 mL, at which the glass has reached the
-  pH where fenólftalín turns in the game's own `data/indicators.ts`. The pH meter's table has
+  pH where fenólþalín turns in the game's own `data/indicators.ts`. The pH meter's table has
   the worksheet's steps: 1,0 mL at a time, 0,5 mL at a time once within 5 mL of the first
   titration's end, to 5 mL past it. The meter has no error of its own, so the pKₐ read off the
   curve lands on the table's 4,74.
@@ -300,7 +300,7 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   the lab's own (`EdiksyrubekkurViews.tsx`), smaller than part 2's apparatus so a step fits a
   phone.
 - **Words.** The governed word with the worksheet's once: `að strikinu` (`að marki`),
-  `fenólftalín` (`fenólþalein`), `stuðpúði` (`buffersvæði`) and `samoka basi`
+  `fenólþalín` (`fenólþalein`), `stuðpúði` (`buffersvæði`) and `samoka basi`
   (`tilsvarandi basi`). `H⁺`, not `H₃O⁺`. A student reads `tilraun`; `bekkur` stays in file
   names.
 - **Marking** is the shared `judgeTarget`. A typed value may be off by 2 % (the grams), 0,5 %
@@ -431,8 +431,11 @@ own best run. Its open choices and its wording are `docs/REVIEW-QUEUE.md` C63.
   are held locally by `chemical-names.test.ts`, since `ordabok.md` names no reagents.
 - **`icelandic-text.test.ts` lists 33 wrong forms this game shipped**, each with its
   source: `samoka` does not decline, `títrunarferill`, `fjölvirk sýra`, `búretta`, the textbook's
-  spellings of the litvísar, `keiluflaska`, `fenólftalín`, `hálfjafngildispunktur` and `litvísir`
-  (decision 116 and Siggi's `litvísir` ruling, both 2026-10-23), among others. It scans comments
+  spellings of the litvísar, `keiluflaska`, `hálfjafngildispunktur` and `litvísir`
+  (decision 116 and Siggi's `litvísir` ruling, both 2026-10-23), among others. **One has moved
+  since:** Siggi ruled `fenólþalín` on 2026-12-29, the medical glossary's spelling, so the game
+  writes it with þ, an indicator changes colour over its `litskiptabil`, and the test bans the
+  textbook's spelling with ft. It scans comments
   too, so explain a banned form without writing it.
 - **The language switcher was stripped on 2026-09-19.** The game's one `t()` call was a template
   literal falling back to the same Icelandic for five part 3 badge labels (`challengeTypeLabels`,

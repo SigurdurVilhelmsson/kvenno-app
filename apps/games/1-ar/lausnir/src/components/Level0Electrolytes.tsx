@@ -90,7 +90,7 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
         <SectionBar title={TITLE} onBack={onBack} />
         <div className="mb-4 rounded-xl bg-white p-4 shadow-md sm:p-6 phone:mb-3 phone:p-3">
           <p className="mb-6 text-warm-700 phone:mb-4">
-            Tvö rafskaut úr málmi standa ofan í glasi og eru tengd við rafhlöðu og peru. Hreint vatn
+            Tvö raftroð úr málmi standa ofan í glasi og eru tengd við rafhlöðu og peru. Hreint vatn
             leiðir varla nokkurn straum, svo það er slökkt á perunni. Ef efni er leyst upp í vatninu
             getur kviknað á henni, skært eða dauft. Það fer eftir því hvort efnið{' '}
             <em>klofnar í jónir</em> þegar það leysist.

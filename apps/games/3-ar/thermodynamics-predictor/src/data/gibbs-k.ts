@@ -94,7 +94,7 @@ export const GIBBS_K_PROBLEMS: GibbsKProblem[] = [
   {
     id: 'haber-700',
     kind: 'K-fra-HS',
-    name: 'Myndun ammoníaks við 700 K',
+    name: 'Myndun ammóníaks við 700 K',
     reaction: 'N₂(g) + 3H₂(g) ⇌ 2NH₃(g)',
     temp: 700,
     symbol: 'Kp',
