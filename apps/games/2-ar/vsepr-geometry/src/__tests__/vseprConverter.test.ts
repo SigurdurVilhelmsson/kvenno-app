@@ -330,7 +330,7 @@ describe('multiple bonds', () => {
     expect(geometry('linear', 'CO₂', 2, 0).bonds.map((b) => b.type)).toEqual(['double', 'double']);
   });
 
-  it('draws SO₂ as the first vokmynd Lewis-formúlur teaches: one double, one single', () => {
+  it('draws SO₂ as the first vokmynd Lewis-myndir teaches: one double, one single', () => {
     expect(geometry('bent-3', 'SO₂', 2, 1).bonds.map((b) => b.type)).toEqual(['double', 'single']);
   });
 

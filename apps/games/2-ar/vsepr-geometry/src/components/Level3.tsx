@@ -43,7 +43,7 @@ const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
 export function Level3({ onComplete, onBack }: Level3Props) {
-  // Teach before test: orbitals, σ and π and the adding of tengisvægi come first.
+  // Teach before test: orbitals, σ and π and the adding of bond moments come first.
   const [page, setPage] = useState<'explain' | 'practice'>('explain');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(LEVEL3_CHALLENGES.length);
@@ -206,7 +206,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   );
 
   // What the last verdict brings: the blend drawn after a question on svigrúmablöndun, the
-  // tengisvægi drawn and added after one on skautun, and the idea the question rests on. All of
+  // bond moments drawn and added after one on skautun, and the idea the question rests on. All of
   // it shows the answer, so it waits for that verdict. On a laptop it sits under the molecule,
   // beside the verdict; in one column it follows the action row, so Næsta stays with the verdict.
   const afterword = settled && (
@@ -366,7 +366,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 <tr className="bg-warm-50">
                   <th className="p-2 text-left">Svæði</th>
                   <th className="p-2 text-left">Svigrúmablöndun</th>
-                  <th className="p-2 text-left">Rafeindalögun</th>
+                  <th className="p-2 text-left">Rúmfræði rafeindapara</th>
                 </tr>
               </thead>
               <tbody>

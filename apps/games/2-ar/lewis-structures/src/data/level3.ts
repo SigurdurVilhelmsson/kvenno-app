@@ -78,33 +78,33 @@ export const challenges: Level3Challenge[] = [
     title: 'Að reikna formlega hleðslu',
     type: 'calculate_fc',
     description:
-      'Óbundnar rafeindir atóms eru í stökum pörum á því. Bundnar rafeindir eru í tengjum þess.',
+      'Ótengdar rafeindir atóms eru í ótengdum pörum á því. Tengdar rafeindir eru í tengjum þess.',
     question: 'Hvernig er formleg hleðsla atóms reiknuð?',
     correctAnswer: 'fc_formula',
     options: [
       {
         id: 'fc_formula',
-        text: 'Gildisrafeindir − (óbundnar + ½ × bundnar)',
+        text: 'Gildisrafeindir − (ótengdar + ½ × tengdar)',
         correct: true,
       },
       {
         id: 'wrong1',
-        text: 'Gildisrafeindir − (óbundnar + bundnar)',
+        text: 'Gildisrafeindir − (ótengdar + tengdar)',
         correct: false,
         explanation:
           'Atómin tvö í tengi eiga rafeindir þess saman, svo hvort þeirra á ekki þær allar.',
       },
       {
         id: 'wrong2',
-        text: 'Gildisrafeindir + óbundnar − bundnar',
+        text: 'Gildisrafeindir + ótengdar − tengdar',
         correct: false,
         explanation:
-          'Óbundnar rafeindir tilheyra atóminu, svo þær eru dregnar frá en ekki lagðar við.',
+          'Ótengdar rafeindir tilheyra atóminu, svo þær eru dregnar frá en ekki lagðar við.',
       },
     ],
     hint: 'Rafeindum í tengi er skipt jafnt á milli atómanna tveggja.',
     explanation:
-      'Frá gildisrafeindunum eru dregnar þær rafeindir sem atómið á í formúlunni: allar óbundnar og helmingur þeirra bundnu.',
+      'Frá gildisrafeindunum eru dregnar þær rafeindir sem atómið á í myndinni: allar ótengdar og helmingur þeirra tengdu.',
   },
   {
     id: 2,
@@ -112,7 +112,7 @@ export const challenges: Level3Challenge[] = [
     type: 'calculate_fc',
     molecule: 'H₂O',
     description:
-      'Í vatni hefur súrefni 2 stök pör (4 óbundnar rafeindir) og 2 tengi (4 bundnar rafeindir).',
+      'Í vatni hefur súrefni 2 ótengd pör (4 ótengdar rafeindir) og 2 tengi (4 tengdar rafeindir).',
     drawing: {
       central: { symbol: 'O', lonePairs: 2, formalCharge: 0 },
       outer: [
@@ -137,7 +137,7 @@ export const challenges: Level3Challenge[] = [
         text: '−1',
         correct: false,
         explanation:
-          'Formleg hleðsla er neikvæð þegar atómið á fleiri rafeindir í formúlunni en gildisrafeindir þess eru. Reiknaðu aftur með tölunum við myndina.',
+          'Formleg hleðsla er neikvæð þegar atómið á fleiri rafeindir í myndinni en gildisrafeindir þess eru. Reiknaðu aftur með tölunum við myndina.',
       },
       {
         id: '0',
@@ -149,10 +149,10 @@ export const challenges: Level3Challenge[] = [
         text: '+1',
         correct: false,
         explanation:
-          'Formleg hleðsla er jákvæð þegar atómið á færri rafeindir í formúlunni en gildisrafeindir þess eru. Reiknaðu aftur með tölunum við myndina.',
+          'Formleg hleðsla er jákvæð þegar atómið á færri rafeindir í myndinni en gildisrafeindir þess eru. Reiknaðu aftur með tölunum við myndina.',
       },
     ],
-    hint: '6 gildisrafeindir − (4 óbundnar + ½ × 4 bundnar)',
+    hint: '6 gildisrafeindir − (4 ótengdar + ½ × 4 tengdar)',
     hintSettles: 'sum',
     explanation: 'O í H₂O: 6 − (4 + ½ × 4) = 0. Súrefnið hefur enga formlega hleðslu.',
   },
@@ -162,7 +162,7 @@ export const challenges: Level3Challenge[] = [
     type: 'calculate_fc',
     molecule: 'NH₄⁺',
     description:
-      'Í ammóníumjóninni er nitur tengt 4 vetnisatómum með eintengjum (8 bundnar rafeindir) og hefur engin stök pör.',
+      'Í ammóníumjóninni er nitur tengt 4 vetnisatómum með eintengjum (8 tengdar rafeindir) og hefur engin ótengd pör.',
     drawing: {
       central: { symbol: 'N', lonePairs: 0, formalCharge: 1 },
       outer: [
@@ -190,7 +190,7 @@ export const challenges: Level3Challenge[] = [
         text: '0',
         correct: false,
         explanation:
-          'Formleg hleðsla er 0 þegar atómið á jafnmargar rafeindir í formúlunni og gildisrafeindir þess eru. Nitur á aðeins helming bundnu rafeindanna.',
+          'Formleg hleðsla er 0 þegar atómið á jafnmargar rafeindir í myndinni og gildisrafeindir þess eru. Nitur á aðeins helming tengdu rafeindanna.',
       },
       {
         id: '+1',
@@ -202,20 +202,20 @@ export const challenges: Level3Challenge[] = [
         text: '−1',
         correct: false,
         explanation:
-          'Formleg hleðsla er neikvæð þegar atómið á fleiri rafeindir í formúlunni en gildisrafeindir þess eru. Nitur á aðeins helming bundnu rafeindanna.',
+          'Formleg hleðsla er neikvæð þegar atómið á fleiri rafeindir í myndinni en gildisrafeindir þess eru. Nitur á aðeins helming tengdu rafeindanna.',
       },
     ],
-    hint: 'Nitur hefur 5 gildisrafeindir og 8 bundnar rafeindir, en engin stök pör.',
+    hint: 'Nitur hefur 5 gildisrafeindir og 8 tengdar rafeindir, en engin ótengd pör.',
     explanation:
       'N í NH₄⁺: 5 − (0 + ½ × 8) = +1. Formleg hleðsla H-atómanna er núll, svo summan er +1, eins og hleðsla jónarinnar.',
   },
   {
     id: 4,
-    title: 'Besta Lewis-formúlan',
+    title: 'Besta Lewis-myndin',
     type: 'best_structure',
     molecule: 'CO',
     description:
-      'Hér eru tvær Lewis-formúlur fyrir kolmónoxíð, með formlegri hleðslu hvers atóms. Gættu bæði að áttundinni og formlegu hleðslunum.',
+      'Hér eru tvær Lewis-myndir fyrir kolmónoxíð, með formlegri hleðslu hvers atóms. Gættu bæði að áttundinni og formlegu hleðslunum.',
     structures: [
       {
         id: 'triple',
@@ -246,7 +246,7 @@ export const challenges: Level3Challenge[] = [
         explanation: 'Kolefni hefur aðeins 6 rafeindir og nær ekki áttund.',
       },
     ],
-    question: 'Hvor formúlan er æskilegri fyrir CO?',
+    question: 'Hvor myndin er æskilegri fyrir CO?',
     correctAnswer: 'triple',
     options: [
       {
@@ -259,7 +259,7 @@ export const challenges: Level3Challenge[] = [
         text: 'C=O með tvítengi',
         correct: false,
         explanation:
-          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í staka parinu og nær ekki áttund.',
+          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í ótengda parinu og nær ekki áttund.',
       },
     ],
     hint: 'Áttundin gengur fyrir: formlegu hleðslurnar skera aðeins úr þegar hvert atóm hefur áttund.',
@@ -429,25 +429,25 @@ export const challenges: Level3Challenge[] = [
         explanation: 'Vokmyndirnar eru jafngildar, svo hvorug lýsir sameindinni ein.',
       },
     ],
-    hint: 'Engin ein Lewis-formúla nær að lýsa ósoni.',
+    hint: 'Engin ein Lewis-mynd nær að lýsa ósoni.',
     explanation:
       'Ósón er alltaf eins og bæði tengin eru jafnlöng. Sameindin er vokblendingur, meðaltal vokmyndanna tveggja.',
   },
   {
     id: 8,
-    title: 'Að velja á milli formúla',
+    title: 'Að velja á milli mynda',
     type: 'best_structure',
     molecule: 'SCN⁻',
     description:
       'Þíósýanatjónina má teikna á nokkra vegu þannig að hvert atóm hafi áttund. Þá skera formlegu hleðslurnar úr.',
-    question: 'Hvað einkennir bestu formúluna?',
+    question: 'Hvað einkennir bestu myndina?',
     correctAnswer: 'minimize',
     options: [
       {
         id: 'maximize',
         text: 'Formlegu hleðslurnar eru sem lengst frá núlli',
         correct: false,
-        explanation: 'Formúla með stórar formlegar hleðslur lýsir jóninni verr.',
+        explanation: 'Mynd með stórar formlegar hleðslur lýsir jóninni verr.',
       },
       {
         id: 'minimize',
@@ -462,9 +462,9 @@ export const challenges: Level3Challenge[] = [
           'Neikvæð formleg hleðsla á best heima á rafneikvæðasta atóminu, því sem dregur rafeindir fastast að sér. Það er ekki C.',
       },
     ],
-    hint: 'Því minni sem formlegu hleðslurnar eru, því betri er formúlan.',
+    hint: 'Því minni sem formlegu hleðslurnar eru, því betri er myndin.',
     hintSettles: 'answer',
     explanation:
-      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af þeim formúlum er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
+      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af þeim myndum er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
   },
 ];

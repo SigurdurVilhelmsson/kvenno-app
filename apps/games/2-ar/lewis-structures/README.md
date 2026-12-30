@@ -1,4 +1,4 @@
-# Lewis-formúlur
+# Lewis-myndir
 
 Sixth of the eight Year 2 games in the order the course teaches (`Námsleiðin`), between Oxun og
 afoxun and VSEPR. The game teaches counting valence electrons and the octet rule, drawing Lewis
@@ -15,7 +15,7 @@ under the localStorage key `lewis-structures-progress`.
 | Part | Menu name                       | What it asks                                                             |
 | ---- | ------------------------------- | ------------------------------------------------------------------------ |
 | 1    | 1. Gildisrafeindir              | A teaching page, then 8 questions: 7 typed counts and 1 choice           |
-| 2    | 2. Teikna Lewis-formúlur        | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆)  |
+| 2    | 2. Teikna Lewis-myndir          | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆)  |
 | 3    | 3. Formleg hleðsla og vokmyndir | Worked CO₂/SO₂ example, then 8 choice questions on formal charge and vok |
 
 - **Part 1** (`components/Level1.tsx`, data in `data/level1.ts`) is the standard's practice loop:
@@ -30,7 +30,7 @@ under the localStorage key `lewis-structures-progress`.
   (`utils/lewisDiagnosis.ts`) and the board stays open, to be changed and checked again as
   often as it takes. After two misses (`MISSES_BEFORE_SOLUTION`) `Sýna lausn` offers the key,
   and a molecule finished with it open is not counted, which the button says before it is
-  pressed (`SOLUTION_COSTS`) and the verdict after (`SOLUTION_WAS_OPEN`). A right drawing shows the structure again, with a "Lewis-formúla" /
+  pressed (`SOLUTION_COSTS`) and the verdict after (`SOLUTION_WAS_OPEN`). A right drawing shows the structure again, with a "Lewis-mynd" /
   "Lögun í þrívídd" switch; that switch is the only place the game mounts the 3D viewer.
 - **Part 3** (`components/Level3.tsx`, data in `data/level3.ts`) asks each question through an
   `OptionList`, shuffled once per item. Every wrong option carries its own reason (its `explanation`),
@@ -44,7 +44,7 @@ The platform's no-running-score rule took this game as its template: `CLAUDE.md`
 (commit `a01736c`) as what a new game copies, `levelNCorrect` / `levelNTotal` beside the old
 `levelNCompleted`. `resultLabel` is now the shared one from `@shared/components`.
 
-## Kanna and Besta formúlan (2026-12-23)
+## Kanna and Besta myndin (2026-12-23)
 
 Two sections beside the levels, each with its own menu card and `SectionBar`, built for the course's
 weeks on Efnatengi (16 March to 10 April; chapter 7 of the Icelandic book). Neither is a level: they
@@ -65,7 +65,7 @@ formúlan.
   carbonate ion**, since the book gives none, and `tengin.test.ts` holds that. The word is
   `tengjaorka`, Siggi's 2026-11-15 ruling, though this table's heading in the book says
   `tengisorka`.
-- **Besta formúlan** (`components/BestaScreen.tsx`, data in `data/besta.ts`) is a practice of four
+- **Besta myndin** (`components/BestaScreen.tsx`, data in `data/besta.ts`) is a practice of four
   questions, `N af 4 rétt`. Each shows three drawn Lewis formulas for one species, every atom with
   its octet, and asks which is preferred: SCN⁻, N₂O, NO₂⁻ and ClNO. It opens on a worked example,
   the book's three formulas for koldíoxíð with the four guidelines (m68740, numbered as the book
@@ -113,7 +113,7 @@ and the pictures shown to a reader who had not seen the game. The wording is lis
   `Byrja`, `Áfram`, `Sjá niðurstöður` all come from `PracticeActions`, `ActionButton` and
   `HintButton`; `packages/shared/i18n/__tests__/ux-standard.test.ts` lists the game in `ALIGNED`
   and fails on a hand-written one. The game's own controls keep their words, in grey: `Hreinsa`,
-  `Sýna lausn`, `Sleppa dæminu`, the Lewis-formúla / Lögun í þrívídd switch.
+  `Sýna lausn`, `Sleppa dæminu`, the Lewis-mynd / Lögun í þrívídd switch.
 - **A first wrong try says what is wrong and keeps the answer back; a right second try counts; a
   second wrong try prints the answer.** In part 1 the sentence is worked out from the number
   typed (`utils/slips.ts`: the group number, the atomic number, each element counted once, the
@@ -196,13 +196,13 @@ and read a typed 0 as empty. `guided-mode.test.tsx` plays it through its buttons
 **Chrome (C6, and the one interface since 2026-12-22).** The site `Header` is on the menu only;
 every level screen opens with a `SectionBar`, whose `← Til baka` returns to the menu and whose
 title names the level. `gameTitle` is held to the hub card by
-`packages/shared/i18n/__tests__/game-titles-agree.test.ts` (`Lewis-formúlur`, also the `<title>`).
+`packages/shared/i18n/__tests__/game-titles-agree.test.ts` (`Lewis-myndir`, also the `<title>`).
 Every action is kvenno-orange (`-600` on hover); green and red mean only right and wrong; icons
 are lucide.
 
 **Terminology (decision 20's Lewis part, PR #72, and the 2026-09-23 sweep).** `eintengi` /
 `tvítengi` / `þrítengi`, `formleg hleðsla`, `vokmynd` / `vokblendingur`, `áttund`, `ofgild sameind`
-for an expanded octet, `Samgild tengi`, `stakt rafeindapar` / `stök pör`, `ferflötungslaga`,
+for an expanded octet, `Samgild tengi`, `ótengt rafeindapar` / `ótengd pör`, `ferflötungslaga`,
 `Nitur`. Expanded octets are explained by the central atom's size, not by d-orbitals
 (decision 7). `__tests__/icelandic-text.test.ts` bans each old form and English inside Icelandic
 lines; several are platform rows in `packages/shared/i18n/__tests__/governed-terms.test.ts`. Single
@@ -245,7 +245,7 @@ src/components/LewisGuidedMode.tsx   the step-by-step walkthrough part 2 opens o
 src/components/FormalChargeExample.tsx  the worked example part 3 opens on
 src/components/TenginScreen.tsx      Kanna: three predictions on measured bonds
 src/components/TenginViews.tsx       Kanna's pictures: lengths, energies, the carbonate ion
-src/components/BestaScreen.tsx       Besta formúlan: worked example, four questions
+src/components/BestaScreen.tsx       Besta myndin: worked example, four questions
 src/data/tengin.ts                   the book's bond table and Kanna's three predictions
 src/data/besta.ts                    the four species, their candidates, the guidelines
 src/utils/formalCharge.ts            formal charges from a drawing; ranking by the guidelines
@@ -285,17 +285,17 @@ measured bonds, one stick for each shared pair:
   measured, three question marks that become three oxygens at one distance. No length is printed on
   the ion, since the book gives none.
 
-Every Lewis formula in the levels and in Besta formúlan is notation and is drawn as the book prints
+Every Lewis formula in the levels and in Besta myndin is notation and is drawn as the book prints
 it.
 
 ## Open
 
 - **Rulings and wording for Siggi** from the move onto the one interface are in
-  `docs/REVIEW-QUEUE.md` C35, under Lewis-formúlur: the board checked any number of times,
+  `docs/REVIEW-QUEUE.md` C35, under Lewis-myndir: the board checked any number of times,
   which of part 3's hints settle the answer (Claude's judgement), the sentences drafted for
   wrong tries.
-- **Kanna and Besta formúlan** wait on Siggi in `docs/REVIEW-QUEUE.md` C48: all their Icelandic,
-  where Kanna stands on the menu, and the name `Besta formúlan`. On a phone on its side both
+- **Kanna and Besta myndin** wait on Siggi in `docs/REVIEW-QUEUE.md` C48: all their Icelandic,
+  where Kanna stands on the menu, and the name `Besta myndin`. On a phone on its side both
   sections need a scroll to the action, as every Kanna does.
 - **Hand checks** in `docs/REVIEW-QUEUE.md` B: whether a screen reader announces part 2's
   wrong-drawing note twice, and Siggi playing the game on a phone.

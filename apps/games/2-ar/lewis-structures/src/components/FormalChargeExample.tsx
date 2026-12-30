@@ -5,7 +5,7 @@ import type { LewisDrawing } from '../utils/lewisLayout';
 import { ChargeFormula } from './ChargeFormula';
 import { LewisStructure } from './LewisStructure';
 
-// The counting moved to `utils/formalCharge`, which the practice Besta formúlan shares.
+// The counting moved to `utils/formalCharge`, which the practice Besta myndin shares.
 export { chargeLines, type ChargeLine } from '../utils/formalCharge';
 
 /**
@@ -90,12 +90,12 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         <ChargeFormula />
         <p className="text-sm text-warm-700">
           Þetta er ekki raunveruleg hleðsla atómsins, heldur bókhald sem hjálpar til við að velja á
-          milli Lewis-formúla.
+          milli Lewis-mynda.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h3 className="font-bold text-warm-800">2. Tvær mögulegar formúlur fyrir CO₂</h3>
+        <h3 className="font-bold text-warm-800">2. Tvær mögulegar myndir fyrir CO₂</h3>
         <div className="grid gap-4 sm:grid-cols-2">
           <figure className="space-y-2">
             <LewisStructure
@@ -126,17 +126,17 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
           Summa formlegu hleðslnanna er 0 í báðum, eins og hún á að vera fyrir óhlaðna sameind. Í
           báðum hefur hvert atóm áttund, svo formleg hleðsla ræður: <strong>O=C=O</strong> er
           æskilegri, því þar eru allar formlegar hleðslur núll. Áttundin gengur þó fyrir: vanti atóm
-          áttund í annarri formúlunni skera formlegu hleðslurnar ekki úr.
+          áttund í annarri myndinni skera formlegu hleðslurnar ekki úr.
         </p>
       </section>
 
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">3. Vok: brennisteinsdíoxíð, SO₂</h3>
         <p className="text-sm text-warm-700">
-          Stundum má teikna fleiri en eina jafngilda Lewis-formúlu þar sem eini munurinn er hvar
-          tengin liggja. Þær kallast <strong>vokmyndir</strong>. Í SO₂ getur tvítengið verið við
-          hvort O-atómið sem er. Formlegu hleðslurnar eru jafnstórar í báðum, svo þær skera ekki úr.
-          Þeim er sleppt á myndunum:
+          Stundum má teikna fleiri en eina jafngilda Lewis-mynd þar sem eini munurinn er hvar tengin
+          liggja. Þær kallast <strong>vokmyndir</strong>. Í SO₂ getur tvítengið verið við hvort
+          O-atómið sem er. Formlegu hleðslurnar eru jafnstórar í báðum, svo þær skera ekki úr. Þeim
+          er sleppt á myndunum:
         </p>
         <div className="flex justify-center items-center gap-3 phone:flex-col phone:gap-1">
           <LewisStructure

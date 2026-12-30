@@ -255,10 +255,10 @@ export function draw(ui: Ui, index: number) {
     const bond = ui.getByRole('button', { name: new RegExp(`^Tengi ${i + 1} af`) });
     for (let c = 0; c < clicks; c++) fireEvent.click(bond);
   });
-  const centralPlus = ui.getByRole('button', { name: /^Bæta stöku pari við .* \(miðatóm\)$/ });
+  const centralPlus = ui.getByRole('button', { name: /^Bæta ótengdu pari við .* \(miðatóm\)$/ });
   for (let c = 0; c < drawing.central; c++) fireEvent.click(centralPlus);
   for (const [atom, pairs] of Object.entries(drawing.outer)) {
-    const plus = ui.getByRole('button', { name: `Bæta stöku pari við ${atom} (ytri)` });
+    const plus = ui.getByRole('button', { name: `Bæta ótengdu pari við ${atom} (ytri)` });
     for (let c = 0; c < pairs; c++) fireEvent.click(plus);
   }
 }
@@ -307,7 +307,7 @@ export function playLevel2(
 
 /** Part 3's correct options, in question order, written out as the student reads them. */
 export const LEVEL3_ANSWERS = [
-  'Gildisrafeindir − (óbundnar + ½ × bundnar)',
+  'Gildisrafeindir − (ótengdar + ½ × tengdar)',
   '0',
   '+1',
   'C≡O með þrítengi',

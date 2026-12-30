@@ -209,7 +209,7 @@ function said(spec: AtomSpec): string {
   const { z, charge = 0, symbol, name, value, asked, look, boxes } = spec;
   const energy = asked ? 'Orkan er það sem spurt er um.' : `Orkan er ${value}.`;
   const shells =
-    look === 'haze' ? '' : ` Rafeindir í hvolfum: ${counts(ionConfig(z, charge)).join(', ')}.`;
+    look === 'haze' ? '' : ` Rafeindir á hvolfum: ${counts(ionConfig(z, charge)).join(', ')}.`;
   const orbitals =
     boxes === 'drawn'
       ? ` 2p: ${boxes2p(z)

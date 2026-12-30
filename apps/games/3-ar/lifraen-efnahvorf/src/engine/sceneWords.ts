@@ -43,7 +43,7 @@ const chargeInWords = (charge: number) =>
   charge === 0 ? '' : charge > 0 ? ', plúshleðsla' : ', mínushleðsla';
 
 const pairsInWords = ({ pairs }: SceneAtom) =>
-  pairs === 0 ? '' : pairs === 1 ? ', eitt stakt par' : `, ${neuter(pairs)} stök pör`;
+  pairs === 0 ? '' : pairs === 1 ? ', eitt ótengt par' : `, ${neuter(pairs)} ótengd pör`;
 
 const hydrogensInWords = ({ hydrogens }: SceneAtom) =>
   hydrogens === 0 ? '' : ` með ${['', 'einu vetni', 'tveimur vetnum', 'þremur vetnum'][hydrogens]}`;

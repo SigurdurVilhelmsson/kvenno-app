@@ -75,7 +75,7 @@ describe('the valence electrons named after an answer', () => {
     const shown = feedbackByElement();
     expect(shown.Br).toContain('taka þátt í tengjum, eru 4s² 4p⁵.');
     expect(shown.Se).toContain('taka þátt í tengjum, eru 4s² 4p⁴.');
-    expect(shown.Br).toContain('3d¹⁰ telst ekki með, því að það er ekki í ysta hvolfinu.');
+    expect(shown.Br).toContain('3d¹⁰ telst ekki með, því að það er ekki á ysta hvolfinu.');
   });
 
   it('keeps ns and (n − 1)d for a transition metal', () => {

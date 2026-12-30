@@ -42,8 +42,11 @@ const WRONG: [RegExp, string][] = [
   [/Vetni klóríð/, 'Vetnisklóríð'],
   [/Heildar stig/, 'Heildarstig'],
   [/\blykilin\b/, 'lykillinn'],
-  [/(?<!ó)bundin rafeindir/, 'bundnar rafeindir'],
-  [/óbundin \+ ½ bundin\b/, 'óbundnar + ½ bundnar'],
+  [/(?<!ó)bundin rafeindir/, 'tengdar rafeindir'],
+  // Siggi, 2026-12-29: the electrons of a pair are tengdar or ótengdar, as the pair is.
+  [/(?<!\p{L})ó?bundn(ar|um|ra|u) rafeind/u, 'tengdar / ótengdar rafeindir'],
+  [/(?<!\p{L})ó?bundnar(?= [(+−-])/u, 'tengdar / ótengdar, in the formula for formleg hleðsla'],
+  [/óbundin \+ ½ bundin\b/, 'ótengdar + ½ tengdar'],
   [/Raunveruleg sameindin/, 'Raunverulega sameindin'],
   [/sameindina er meðaltal/, 'sameindin er meðaltal'],
   [/er þreföld tengsl/, 'eru þreföld tengsl'],

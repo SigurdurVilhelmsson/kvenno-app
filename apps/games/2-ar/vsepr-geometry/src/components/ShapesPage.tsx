@@ -35,10 +35,10 @@ function Facts({ shape }: { shape: Shape }) {
       <p className="mt-2 text-warm-700">{shape.why}</p>
       <dl className="mt-3 divide-y divide-warm-200 rounded-lg border border-warm-200 bg-white px-3 py-1 text-sm">
         <Fact name="Tengisvæði" value={shape.bondingRegions} />
-        <Fact name="Stök pör" value={shape.lonePairs} />
+        <Fact name="Ótengd pör" value={shape.lonePairs} />
         <Fact name="Svæði alls" value={shape.bondingRegions + shape.lonePairs} />
-        <Fact name="Rafeindalögun" value={shape.electronGeometry} />
-        <Fact name="Sameindarlögun" value={shape.molecularGeometry} />
+        <Fact name="Rúmfræði rafeindapara" value={shape.electronGeometry} />
+        <Fact name="Sameindabygging" value={shape.molecularGeometry} />
         <Fact name="Tengihorn" value={shape.bondAngle} />
       </dl>
     </div>
@@ -88,7 +88,7 @@ export function ShapesPage({ title, onBack, onStart }: ShapesPageProps) {
         <h2 className="mb-2 text-2xl font-bold text-warm-800 phone:text-xl">Hvað er VSEPR?</h2>
         <div className="space-y-3 text-warm-700 phone:text-sm">
           <p>
-            VSEPR er kenningin um fráhrindingu rafeindapara í gildishvolfi. Skammstöfunin kemur úr
+            VSEPR er kenningin um fráhrindingu rafeindapara á gildishvolfi. Skammstöfunin kemur úr
             ensku: Valence Shell Electron Pair Repulsion. Rafeindapörin umhverfis miðatómið hrinda
             hvert öðru frá sér og verða eins langt hvert frá öðru og hægt er. Það ræður lögun
             sameindarinnar.
@@ -96,15 +96,15 @@ export function ShapesPage({ title, onBack, onStart }: ShapesPageProps) {
           <p>
             Til að finna lögunina eru <strong>svæði rafeindaþéttleika</strong> á miðatóminu talin.
             Hvert tengi er eitt <strong>tengisvæði</strong>, hvort sem það er eintengi, tvítengi eða
-            þrítengi. Hvert stakt par er líka eitt svæði.
+            þrítengi. Hvert ótengt par er líka eitt svæði.
           </p>
         </div>
         <InfoBox kind="remember" className="mt-3">
-          <p className="font-semibold">Svæði rafeindaþéttleika = tengisvæði + stök pör</p>
+          <p className="font-semibold">Svæði rafeindaþéttleika = tengisvæði + ótengd pör</p>
           <p className="mt-1">
-            <strong>Rafeindalögun</strong> segir hvernig öll svæðin raðast.{' '}
-            <strong>Sameindarlögun</strong> segir aðeins hvar atómin eru. Þær eru eins þegar engin
-            stök pör eru á miðatóminu.
+            <strong>Rúmfræði rafeindapara</strong> segir hvernig öll svæðin raðast.{' '}
+            <strong>Sameindabygging</strong> segir aðeins hvar atómin eru. Þær eru eins þegar engin
+            ótengd pör eru á miðatóminu.
           </p>
         </InfoBox>
       </div>

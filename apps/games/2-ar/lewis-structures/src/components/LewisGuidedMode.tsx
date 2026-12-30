@@ -145,9 +145,9 @@ export function LewisGuidedMode({
     },
     {
       id: 4,
-      title: 'Setja stök pör',
+      title: 'Setja ótengd pör',
       instruction:
-        'Rafeindirnar sem eftir eru fara í stök pör, 2 í hvert. Settu þær fyrst á ytri atómin, svo á miðatómið.',
+        'Rafeindirnar sem eftir eru fara í ótengd pör, 2 í hvert. Settu þær fyrst á ytri atómin, svo á miðatómið.',
       action: 'distribute',
       targetValue: electronsForLonePairs / 2,
       completed: false,
@@ -156,14 +156,14 @@ export function LewisGuidedMode({
       id: 5,
       title: 'Athuga átturegluna',
       instruction:
-        'Teldu rafeindirnar í kringum hvert atóm: 2 fyrir hvert tengi og 2 fyrir hvert stakt par. Þær eiga að vera 8, en 2 hjá H.',
+        'Teldu rafeindirnar í kringum hvert atóm: 2 fyrir hvert tengi og 2 fyrir hvert ótengt par. Þær eiga að vera 8, en 2 hjá H.',
       action: 'check-octet',
       completed: false,
     },
     {
       id: 6,
-      title: 'Formúlan er tilbúin',
-      instruction: `Þetta er Lewis-formúla ${molecule}. Næst teiknar þú formúlur annarra sameinda með sömu skrefum.`,
+      title: 'Myndin er tilbúin',
+      instruction: `Þetta er Lewis-mynd ${molecule}. Næst teiknar þú myndir annarra sameinda með sömu skrefum.`,
       action: 'complete',
       completed: false,
     },
@@ -347,7 +347,7 @@ export function LewisGuidedMode({
     <div className="flex justify-center py-2">
       <LewisStructure
         drawing={drawing()}
-        label={`Lewis-formúla ${molecule} eins og hún stendur`}
+        label={`Lewis-mynd ${molecule} eins og hún stendur`}
         maxWidth={220}
       />
     </div>
@@ -385,7 +385,7 @@ export function LewisGuidedMode({
     }
     if (step.action === 'distribute') {
       if (misses < 2) {
-        return 'Settu stök pör á ytri atómin fyrst, þar til hvert þeirra hefur 8 rafeindir í kringum sig (H fær engin). Það sem þá er eftir fer á miðatómið.';
+        return 'Settu ótengd pör á ytri atómin fyrst, þar til hvert þeirra hefur 8 rafeindir í kringum sig (H fær engin). Það sem þá er eftir fer á miðatómið.';
       }
       return `Rétt dreifing: ${centralAtom?.symbol} (miðatóm) ${pairCount(
         expectedLonePairs.get(centralAtom?.symbol ?? '') ?? 0
@@ -609,7 +609,7 @@ export function LewisGuidedMode({
                   type="button"
                   onClick={() => handleAddLonePair(centralAtom?.symbol || '')}
                   disabled={closed || electronsRemaining < 2}
-                  aria-label={`Bæta stöku pari við ${centralAtom?.symbol} (miðatóm)`}
+                  aria-label={`Bæta ótengdu pari við ${centralAtom?.symbol} (miðatóm)`}
                   className={`${pairButton} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
                 >
                   + Par
@@ -618,7 +618,7 @@ export function LewisGuidedMode({
                   type="button"
                   onClick={() => handleRemoveLonePair(centralAtom?.symbol || '')}
                   disabled={closed || getAtomLonePairs(centralAtom?.symbol || '') === 0}
-                  aria-label={`Taka stakt par af ${centralAtom?.symbol} (miðatóm)`}
+                  aria-label={`Taka ótengt par af ${centralAtom?.symbol} (miðatóm)`}
                   className={`${pairButton} bg-warm-200 hover:bg-warm-300 text-warm-800`}
                 >
                   − Par
@@ -648,7 +648,7 @@ export function LewisGuidedMode({
                     type="button"
                     onClick={() => handleAddLonePair(atom.symbol)}
                     disabled={closed || electronsRemaining < 2}
-                    aria-label={`Bæta stöku pari við ${atom.symbol} (ytri)`}
+                    aria-label={`Bæta ótengdu pari við ${atom.symbol} (ytri)`}
                     className={`${pairButton} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
                   >
                     + Par
@@ -657,7 +657,7 @@ export function LewisGuidedMode({
                     type="button"
                     onClick={() => handleRemoveLonePair(atom.symbol)}
                     disabled={closed || getAtomLonePairs(atom.symbol) === 0}
-                    aria-label={`Taka stakt par af ${atom.symbol} (ytri)`}
+                    aria-label={`Taka ótengt par af ${atom.symbol} (ytri)`}
                     className={`${pairButton} bg-warm-200 hover:bg-warm-300 text-warm-800`}
                   >
                     − Par
@@ -683,7 +683,7 @@ export function LewisGuidedMode({
                 <span className="font-bold text-warm-800">{centralAtom?.symbol}</span>
                 <span className="text-sm text-right">
                   {bondsDrawn.length * 2} í tengjum +{' '}
-                  {getAtomLonePairs(centralAtom?.symbol || '') * 2} í stökum pörum ={' '}
+                  {getAtomLonePairs(centralAtom?.symbol || '') * 2} í ótengdum pörum ={' '}
                   <span
                     className={`font-bold ${
                       bondsDrawn.length * 2 + getAtomLonePairs(centralAtom?.symbol || '') * 2 === 8
@@ -708,7 +708,7 @@ export function LewisGuidedMode({
                   <div className="flex justify-between items-center gap-3">
                     <span className="font-bold text-warm-800">{atom.symbol}</span>
                     <span className="text-sm text-right">
-                      2 í tengi + {pairsPerAtom(atom.symbol) * 2} í stökum pörum ={' '}
+                      2 í tengi + {pairsPerAtom(atom.symbol) * 2} í ótengdum pörum ={' '}
                       <span className={`font-bold ${full ? 'text-teal-700' : 'text-amber-700'}`}>
                         {electrons}
                       </span>
@@ -804,11 +804,11 @@ export function LewisGuidedMode({
         {step.action === 'draw-bonds' &&
           'Byrjað er á eintengjum. Tví- og þrítengi koma aðeins ef miðatómið nær ekki áttund.'}
         {step.action === 'distribute' &&
-          'Atóm með eitt eintengi þarf 3 stök pör til að hafa 8 rafeindir í kringum sig.'}
+          'Atóm með eitt eintengi þarf 3 ótengd pör til að hafa 8 rafeindir í kringum sig.'}
         {step.action === 'check-octet' &&
           'Rafeindir í tengi teljast með báðum atómunum, því þau deila þeim.'}
         {step.action === 'complete' &&
-          'Vanti miðatómið rafeindir í lokin má breyta stöku pari ytra atóms í tengi, svo að úr verði tví- eða þrítengi.'}
+          'Vanti miðatómið rafeindir í lokin má breyta ótengdu pari ytra atóms í tengi, svo að úr verði tví- eða þrítengi.'}
       </div>
     </div>
   );

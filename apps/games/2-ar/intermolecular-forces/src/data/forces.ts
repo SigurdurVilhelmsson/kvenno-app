@@ -42,7 +42,7 @@ export const FORCES: readonly Force[] = [
     id: 'hydrogen',
     name: 'Vetnistengi',
     short: 'Vetnistengi',
-    text: 'Vetnisatóm sem er bundið við N, O eða F fær sterka jákvæða hlutahleðslu. Það dregst að stöku rafeindapari á N, O eða F í næstu sameind. Vetnistengi eru sérstaklega sterk gerð af tvískauts-tvískauts kröftum.',
+    text: 'Vetnisatóm sem er bundið við N, O eða F fær sterka jákvæða hlutahleðslu. Það dregst að ótengdu rafeindapari á N, O eða F í næstu sameind. Vetnistengi eru sérstaklega sterk gerð af tvískauts-tvískauts kröftum.',
     caption: 'Tvær vatnssameindir. Vetnistengið er á milli þeirra, ekki inni í þeim.',
     examples: 'H bundið við N, O eða F: vatn, etanól (C₂H₅OH) og DNA.',
     range: [10, 40],

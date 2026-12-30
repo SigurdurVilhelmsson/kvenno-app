@@ -39,7 +39,7 @@ const SECTIONS: readonly SectionCard[] = [
     tone: 1,
     icon: '🧲',
     title: HVER_GEFUR_TITLE,
-    description: 'Hver gefur rafeindapar og hver tekur við því? Stök pör, π-tengi, plús og δ+.',
+    description: 'Hver gefur rafeindapar og hver tekur við því? Ótengd pör, π-tengi, plús og δ+.',
     Section: HverGefurScreen,
   },
   {

@@ -2,7 +2,6 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { BestaScreen } from '../components/BestaScreen';
 import {
   BESTA_EXAMPLE,
@@ -14,9 +13,10 @@ import {
   firstMiss,
   type BestaItem,
 } from '../data/besta';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
- * Besta formúlan, played through its real buttons: three drawn Lewis formulas of one species,
+ * Besta myndin, played through its real buttons: three drawn Lewis formulas of one species,
  * every atom with its octet, and the student says which is preferred. Formal charge is all that
  * tells them apart, so the charges are the answer: they are drawn only with the last verdict.
  *
@@ -120,7 +120,7 @@ describe('a question', () => {
     const { container } = start();
     for (const o of options(container)) {
       const label = o.querySelector('[role="img"]')?.getAttribute('aria-label') ?? '';
-      expect(label).toMatch(/Stök rafeindapör/);
+      expect(label).toMatch(/Ótengd rafeindapör/);
       expect(label).not.toMatch(/[+−]\d/);
     }
   });

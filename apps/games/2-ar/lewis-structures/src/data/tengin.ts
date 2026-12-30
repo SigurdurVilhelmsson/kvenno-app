@@ -115,7 +115,7 @@ export const TENGIN_STEPS: TenginStep[] = [
   },
   {
     id: 'karbonat',
-    setup: `Lewis-formúla karbónatjónarinnar, CO₃²⁻, sýnir eitt {C=O} tvítengi og tvö {C–O} eintengi. Í öðrum efnum er {C=O} tvítengi að meðaltali {${angstrom(CO_DOUBLE.length)}} og {C–O} eintengi {${angstrom(CO_SINGLE.length)}}.`,
+    setup: `Lewis-mynd karbónatjónarinnar, CO₃²⁻, sýnir eitt {C=O} tvítengi og tvö {C–O} eintengi. Í öðrum efnum er {C=O} tvítengi að meðaltali {${angstrom(CO_DOUBLE.length)}} og {C–O} eintengi {${angstrom(CO_SINGLE.length)}}.`,
     question: 'Hvað sýna mælingar á tengjunum þremur í karbónatjóninni?',
     options: [
       { id: 'eitt-stutt', label: 'Eitt tengið er styttra en hin tvö' },
@@ -125,9 +125,9 @@ export const TENGIN_STEPS: TenginStep[] = [
     // The book's observation, not something the table decides.
     outcome: 'jofn',
     explanation:
-      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-formúla með einu tvítengi og tveimur eintengjum lýsir því ekki. Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.',
+      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-mynd með einu tvítengi og tveimur eintengjum lýsir því ekki. Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.',
   },
 ];
 
 export const TENGIN_SUMMARY =
-  'Tengi með fleiri rafeindapörum eru styttri og sterkari og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-formúlan sýni eitt tvítengi og tvö eintengi. Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.';
+  'Tengi með fleiri rafeindapörum eru styttri og sterkari og það má mæla. Í karbónatjóninni reynast öll þrjú tengin eins, þótt Lewis-myndin sýni eitt tvítengi og tvö eintengi. Í 3. hluta, Formleg hleðsla og vokmyndir, er fjallað um hvernig slíkum jónum er lýst.';

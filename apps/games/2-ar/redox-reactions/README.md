@@ -1,6 +1,6 @@
 # Oxun og afoxun
 
-Fifth of the eight Year 2 games, between Rafeindabygging and Lewis-formúlur, in the order the
+Fifth of the eight Year 2 games, between Rafeindabygging and Lewis-myndir, in the order the
 course teaches them (`App.tsx`, the `Námsleiðin` line; PR 216). The game teaches oxidation numbers, how to tell what is oxidised and reduced in a reaction
 and which species is the oxidising or reducing agent, and how to balance a redox equation by the
 half-reaction method. Its part 3 is one of the platform's gold-standard levels (`CLAUDE.md`): the

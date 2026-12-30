@@ -27,7 +27,7 @@ const item = (id: string) => BESTA_ITEMS.find((i) => i.id === id)!;
 const charges = (id: string, formula: string) =>
   chargesInOrder(item(id).candidates.find((c) => c.formula === formula)!).map((a) => a.charge);
 
-describe('Besta formúlan: the candidates', () => {
+describe('Besta myndin: the candidates', () => {
   it('poses three candidates of the same atoms for every species', () => {
     expect(BESTA_ITEMS.length).toBeGreaterThanOrEqual(4);
     for (const { candidates } of BESTA_ITEMS) {
@@ -66,7 +66,7 @@ describe('Besta formúlan: the candidates', () => {
   });
 });
 
-describe('Besta formúlan: the answers are worked out, and are the book’s', () => {
+describe('Besta myndin: the answers are worked out, and are the book’s', () => {
   // Efnafræði 2e, kafli 7, m68740: the charges printed under its figures.
   it('finds the book’s formal charges for the thiocyanate ion’s three arrangements', () => {
     expect(charges('scn', 'N=C=S')).toEqual([-1, 0, 0]);
@@ -154,7 +154,7 @@ describe('the guidelines', () => {
   });
 });
 
-describe('Besta formúlan: what the verdicts say', () => {
+describe('Besta myndin: what the verdicts say', () => {
   it('tells a first wrong try its own charges and names no other formula', () => {
     for (const i of BESTA_ITEMS) {
       const { best } = answerOf(i);
@@ -211,14 +211,14 @@ describe('Besta formúlan: what the verdicts say', () => {
     for (const i of BESTA_ITEMS) {
       for (const c of i.candidates) {
         expect(candidateLabel(c)).toContain(c.formula);
-        expect(candidateLabel(c)).toMatch(/Stök rafeindapör: \S+ \d, \S+ \d, \S+ \d\./);
+        expect(candidateLabel(c)).toMatch(/Ótengd rafeindapör: \S+ \d, \S+ \d, \S+ \d\./);
         expect(candidateLabel(c)).not.toMatch(/[+−]\d/);
       }
     }
   });
 });
 
-describe('Besta formúlan and the rest of the game', () => {
+describe('Besta myndin and the rest of the game', () => {
   // The worked page before the practice weighs koldíoxíð, and part 3's own worked example does
   // too, so the practice does not ask about it.
   it('does not ask about the molecule its worked example weighs', () => {

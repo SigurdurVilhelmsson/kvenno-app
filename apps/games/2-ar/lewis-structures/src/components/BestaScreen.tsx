@@ -111,7 +111,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
     <div className="space-y-5 rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:space-y-3 phone:p-3">
       <div>
         <h2 className="text-xl font-bold text-warm-800 sm:text-2xl phone:text-lg">
-          Sýnidæmi: þrjár formúlur fyrir koldíoxíð
+          Sýnidæmi: þrjár myndir fyrir koldíoxíð
         </h2>
         <p className="mt-1 text-sm text-warm-600">
           Koldíoxíð kemur ekki fyrir í spurningunum á eftir.
@@ -121,7 +121,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-2">
         <h3 className="font-bold text-warm-800">1. {GUIDELINES_HEADING}</h3>
         <p className="text-sm text-warm-700">
-          Oft má teikna fleiri en eina Lewis-formúlu þar sem hvert atóm hefur áttund. Formlegar
+          Oft má teikna fleiri en eina Lewis-mynd þar sem hvert atóm hefur áttund. Formlegar
           hleðslur segja þá hver þeirra er æskilegust:
         </p>
         <Guidelines />
@@ -130,7 +130,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">2. Koldíoxíð, CO₂</h3>
         <p className="text-sm text-warm-700">
-          Hér eru þrjár formúlur með þessum þremur atómum og í þeim öllum hefur hvert atóm áttund:
+          Hér eru þrjár myndir með þessum þremur atómum og í þeim öllum hefur hvert atóm áttund:
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
           {BESTA_EXAMPLE.candidates.map((c) => (
@@ -167,7 +167,7 @@ function BestaExample({ onDone }: { onDone: () => void }) {
 }
 
 /**
- * Besta formúlan: for each species three drawn Lewis formulas, every atom with its octet, and
+ * Besta myndin: for each species three drawn Lewis formulas, every atom with its octet, and
  * the student says which is preferred. Nothing but formal charge tells them apart, so the
  * choice cannot be made without counting it. A wrong first try is told the charges of the
  * formula it chose and how that falls short, never which one is right
@@ -358,7 +358,7 @@ export function BestaScreen({ onComplete, onBack }: Props) {
         <div ref={cardRef} className="rounded-2xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <h2 data-item-start className="text-xl font-bold text-warm-800 phone:text-lg">
-              Lewis-formúla fyrir {item.nameAccusative}
+              Lewis-mynd fyrir {item.nameAccusative}
             </h2>
             <span
               className="rounded-lg bg-warm-50 px-3 py-1 font-mono text-xl font-bold text-warm-800 phone:text-lg"
@@ -369,7 +369,7 @@ export function BestaScreen({ onComplete, onBack }: Props) {
             </span>
           </div>
           <p ref={promptRef} className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-            Hér eru þrjár Lewis-formúlur og í þeim öllum hefur hvert atóm áttund. Reiknaðu formlegu
+            Hér eru þrjár Lewis-myndir og í þeim öllum hefur hvert atóm áttund. Reiknaðu formlegu
             hleðslurnar. <strong className="text-warm-800">{question}</strong>
           </p>
 

@@ -210,7 +210,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     <div className="flex items-center justify-center gap-4 py-2 phone:py-1">
       <LewisStructure
         drawing={drawing}
-        label={`Lewis-formúla ${challenge.molecule}`}
+        label={`Lewis-mynd ${challenge.molecule}`}
         showFormalCharges={settled}
         maxWidth={220}
         className={SHORT_PHONE_PICTURE}
@@ -218,8 +218,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       <div className="text-xs text-warm-600 text-left whitespace-nowrap shrink-0">
         <div className="font-bold text-warm-700 mb-1">{atom.symbol}:</div>
         <div>Gildisrafeindir: {atom.valenceElectrons}</div>
-        <div>Óbundnar: {atom.lonePairElectrons}</div>
-        <div>Bundnar: {atom.bondingElectrons}</div>
+        <div>Ótengdar: {atom.lonePairElectrons}</div>
+        <div>Tengdar: {atom.bondingElectrons}</div>
       </div>
     </div>
   );
@@ -241,7 +241,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             <div className="flex justify-center mb-2 phone:mb-1">
               <LewisStructure
                 drawing={struct.drawing}
-                label={`Lewis-formúla: ${struct.description}`}
+                label={`Lewis-mynd: ${struct.description}`}
                 maxWidth={170}
               />
             </div>
@@ -366,7 +366,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             {challenge.atoms && challenge.drawing && (
               <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
                 <h3 className={`font-bold text-warm-700 mb-3 phone:mb-0 ${SHORT_PHONE_SR_ONLY}`}>
-                  Lewis-formúlan:
+                  Lewis-myndin:
                 </h3>
                 {formalChargeProblem(challenge.drawing, challenge.atoms[0])}
               </div>
@@ -375,7 +375,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             {challenge.structures && (
               <div className="bg-warm-50 p-4 rounded-xl mb-4 phone:p-3 phone:mb-3">
                 <h3 className="font-bold text-warm-700 mb-3 phone:mb-2">
-                  Tvær formúlur og formlegar hleðslur þeirra:
+                  Tvær myndir og formlegar hleðslur þeirra:
                 </h3>
                 {structureComparison(challenge.structures)}
               </div>

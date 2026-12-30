@@ -50,7 +50,7 @@ const EXAMPLES: readonly { title: string; ways: { scene: Scene; text: string }[]
   {
     title: 'Kjarnsækið efni gefur par',
     ways: [
-      { scene: HYDROXIDE, text: 'úr stöku pari, eins og í OH⁻' },
+      { scene: HYDROXIDE, text: 'úr ótengdu pari, eins og í OH⁻' },
       { scene: PROPENE, text: 'úr π-tengi, eins og í própeni' },
     ],
   },
@@ -76,12 +76,12 @@ function Page({ onStart }: { onStart: () => void }) {
             tekur við parinu er <strong>rafsækið</strong>: það sækir í rafeindir.
           </p>
           <InfoBox kind="remember">
-            Kjarnsækið efni á stakt rafeindapar eða π-tengi. Rafsækið efni er plúshlaðið eða δ+.
+            Kjarnsækið efni á ótengt rafeindapar eða π-tengi. Rafsækið efni er plúshlaðið eða δ+.
             Atóm er δ+ þegar rafneikvæðari nágranni dregur til sín rafeindirnar í tenginu.
           </InfoBox>
           <InfoBox kind="watch">
-            Stök pör eru oft ekki teiknuð og þá þarf að telja. Óhlaðið nitur með þrjú tengi á eitt
-            stakt par, súrefni með tvö tengi á tvö og halógen með eitt tengi á þrjú.
+            Ótengd pör eru oft ekki teiknuð og þá þarf að telja. Óhlaðið nitur með þrjú tengi á eitt
+            ótengt par, súrefni með tvö tengi á tvö og halógen með eitt tengi á þrjú.
           </InfoBox>
         </>
       }
@@ -148,7 +148,9 @@ function OneMark({ run }: { run: PracticeRun }) {
             />
           </div>
           {!out && (
-            <p className="mt-2 text-center text-xs text-warm-600">Stök pör eru ekki teiknuð hér.</p>
+            <p className="mt-2 text-center text-xs text-warm-600">
+              Ótengd pör eru ekki teiknuð hér.
+            </p>
           )}
           {hint && !out && (
             <p

@@ -140,7 +140,7 @@ plays every section through, right answers and two wrong tries. What it holds:
   and the masculine `leysir` for a solvent, among its 32 banned patterns.
 - **Platform rows that swept this game** (`governed-terms.test.ts`): `London-kraftar` and
   `London-dreifikraftar` hyphenated (decision 74, about 15 sites; the bare label `London`
-  stays), `ferflötungur` (decision 124), `stök pör` for lone pairs, and `leysni`, which replaced a
+  stays), `ferflötungur` (decision 124), `ótengd pör` for lone pairs, and `leysni`, which replaced a
   `Leysanleiki` label in the solubility tool.
 
 **Part 3 content rulings (decision 73, 2026-10-23).** Challenge 6 is `Ediksýra eða asetaldehýð`

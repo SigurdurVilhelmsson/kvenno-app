@@ -700,7 +700,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `2-ar/kinetics`             | Aligned: menu, three parts, Nærmynd and Heildað hraðalögmál og Arrhenius after the second, Hraðatilraunin (class lab). |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three parts, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three parts, Málmatilraunin (class lab), Jöfnur í súrri lausn and Jöfnur í basískri lausn (whole equations, a step at a time), Kerspenna. |
-| `2-ar/lewis-structures`     | Aligned: menu, three parts (walkthrough, board), Kanna, Besta formúlan.   |
+| `2-ar/lewis-structures`     | Aligned: menu, three parts (walkthrough, board), Kanna, Besta myndin.     |
 | `2-ar/vsepr-geometry`       | Aligned: menu, Kanna, three parts (part 2 one run), a polarity practice, σ- og π-tengi í stærri sameindum (line drawings, for EFNA3LÍ05). |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, three parts, Hvar verkar vetnistengið?, Nærmynd, Fasabreytingar og fasarit, Leysni, Samþynningareiginleikar. |
 | `3-ar/gas-law-challenge`    | Aligned: menu, Kanna (the laws from the student's own readings), Nærmynd, four parts, the first three in Keppnishamur too, Magnesíumtilraunin and Blöðrutilraunin (class labs). |

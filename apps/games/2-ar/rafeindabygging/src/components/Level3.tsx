@@ -224,7 +224,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
       puzzle.isException ? puzzle.exceptionExplanation_is : null,
       `${puzzle.nobleGasCore} er eðalgasið á undan. Gildisrafeindirnar, þær sem taka þátt í tengjum, eru ${valence.valence}.`,
       valence.core.length > 0
-        ? `${valence.core.join(' ')} telst ekki með, því að það er ekki í ysta hvolfinu.`
+        ? `${valence.core.join(' ')} telst ekki með, því að það er ekki á ysta hvolfinu.`
         : null,
     ]
       .filter(Boolean)

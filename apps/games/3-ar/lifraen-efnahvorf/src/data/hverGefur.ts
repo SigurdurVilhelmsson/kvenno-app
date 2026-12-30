@@ -17,7 +17,7 @@ export const HVER_GEFUR_TITLE = '1. Kjarnsækin og rafsækin efni';
 export type Reason = 'par' | 'pi' | 'plus' | 'delta';
 
 export const REASONS: readonly { id: Reason; text: string }[] = [
-  { id: 'par', text: 'Kjarnsækið: hér er stakt rafeindapar' },
+  { id: 'par', text: 'Kjarnsækið: hér er ótengt rafeindapar' },
   { id: 'pi', text: 'Kjarnsækið: hér er par í π-tengi' },
   { id: 'plus', text: 'Rafsækið: hér er plúshleðsla' },
   { id: 'delta', text: 'Rafsækið: hér er δ+' },
@@ -42,7 +42,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: HYDROXIDE,
     mark: { atom: 'O' },
     answer: 'par',
-    why: 'Súrefnið í OH⁻ á þrjú stök pör og er mínushlaðið að auki. Það gefur auðveldlega eitt þeirra í nýtt tengi.',
+    why: 'Súrefnið í OH⁻ á þrjú ótengd pör og er mínushlaðið að auki. Það gefur auðveldlega eitt þeirra í nýtt tengi.',
   },
   {
     id: 'katjon',
@@ -50,7 +50,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: TERT_BUTYL_CATION,
     mark: { atom: 'C' },
     answer: 'plus',
-    why: 'Kolefnið hefur aðeins þrjú tengi og ekkert stakt par. Það vantar tvær rafeindir upp á átta og tekur við pari.',
+    why: 'Kolefnið hefur aðeins þrjú tengi og ekkert ótengt par. Það vantar tvær rafeindir upp á átta og tekur við pari.',
   },
   {
     id: 'ammoniak',
@@ -58,7 +58,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: AMMONIA,
     mark: { atom: 'N' },
     answer: 'par',
-    why: 'Nitur hefur fimm gildisrafeindir. Þrjár fara í tengin við vetnin og tvær verða eftir sem stakt par, þótt sameindin sé óhlaðin.',
+    why: 'Nitur hefur fimm gildisrafeindir. Þrjár fara í tengin við vetnin og tvær verða eftir sem ótengt par, þótt sameindin sé óhlaðin.',
   },
   {
     id: 'brometan',
@@ -92,7 +92,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: ETHANOL,
     mark: { atom: 'O' },
     answer: 'par',
-    why: 'Súrefni hefur sex gildisrafeindir. Tvær fara í tengin og fjórar verða eftir sem tvö stök pör.',
+    why: 'Súrefni hefur sex gildisrafeindir. Tvær fara í tengin og fjórar verða eftir sem tvö ótengd pör.',
   },
   {
     id: 'propanon-c',
@@ -117,14 +117,14 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: PROPANONE,
     mark: { atom: 'k' },
     answer: 'par',
-    why: 'Súrefnið á tvö stök pör. Sama sameind getur því verið rafsækin á einum stað og kjarnsækin á öðrum: C tekur við pari og O gefur það.',
+    why: 'Súrefnið á tvö ótengd pör. Sama sameind getur því verið rafsækin á einum stað og kjarnsækin á öðrum: C tekur við pari og O gefur það.',
   },
 ];
 
 /** What is wrong with a reason for this mark, from what the mark is. Never names the right one. */
 export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string {
   if ('bond' in mark) {
-    if (picked === 'par') return 'Merkt er tengi, ekki atóm. Stök pör eru á atómum.';
+    if (picked === 'par') return 'Merkt er tengi, ekki atóm. Ótengd pör eru á atómum.';
     if (picked === 'plus') return 'Hvorugt kolefnið við merkta tengið ber hleðslu.';
     return 'Kolefnin tvö í merkta tenginu eru jafn rafneikvæð, svo hvorugt dregur rafeindirnar frá hinu.';
   }
@@ -139,8 +139,8 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
   }
   if (picked === 'par') {
     return element === 'H'
-      ? 'Vetni á aðeins eina rafeind og hún er í tenginu. Ekkert stakt par er eftir.'
-      : `Kolefni hefur fjórar gildisrafeindir. Teldu tengin, þau eru ${bondsOn(scene, mark.atom) === 4 ? 'fjögur' : 'þrjú'} og athugaðu hvort eitthvað er eftir í stakt par.`;
+      ? 'Vetni á aðeins eina rafeind og hún er í tenginu. Ekkert ótengt par er eftir.'
+      : `Kolefni hefur fjórar gildisrafeindir. Teldu tengin, þau eru ${bondsOn(scene, mark.atom) === 4 ? 'fjögur' : 'þrjú'} og athugaðu hvort eitthvað er eftir í ótengt par.`;
   }
   if (element === 'C') {
     return 'Nágrannar merkta kolefnisins eru líka kolefni og draga ekki rafeindirnar til sín. Skoðaðu hvað stendur við atómið.';
@@ -151,4 +151,4 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
 }
 
 export const HINT =
-  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir mínushleðslu. Það sem er eftir eru stök pör.';
+  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir mínushleðslu. Það sem er eftir eru ótengd pör.';

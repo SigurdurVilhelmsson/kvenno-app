@@ -73,7 +73,7 @@ describe('the drawing board’s feedback', () => {
   it('clears the verdict when the drawing is changed', () => {
     const { ui, container } = renderWater();
     check(ui);
-    fireEvent.click(ui.getByRole('button', { name: 'Bæta stöku pari við O (miðatóm)' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Bæta ótengdu pari við O (miðatóm)' }));
     expect(verdictText(container)).toBe('');
   });
 
@@ -86,7 +86,7 @@ describe('the drawing board’s feedback', () => {
     fireEvent.click(solutionButton(ui)!);
     expect(onSolutionShown).toHaveBeenCalledOnce();
     const solution = ui.getByRole('group', { name: 'Lausn' });
-    expect(solution.textContent).toContain('O á að hafa 2 stök pör.');
+    expect(solution.textContent).toContain('O á að hafa 2 ótengd pör.');
   });
 });
 
@@ -133,9 +133,7 @@ describe('Part 2 counts molecules, not points', () => {
       check(ui);
       // The board has left with the check; the finished molecule is drawn under the verdict.
       expect(container.querySelector('svg[aria-label^="Teikniborð"]')).toBeNull();
-      expect(
-        ui.getByRole('img', { name: `Lewis-formúla fyrir ${challenge.molecule}` })
-      ).toBeTruthy();
+      expect(ui.getByRole('img', { name: `Lewis-mynd fyrir ${challenge.molecule}` })).toBeTruthy();
       const last = index === challenges.length - 1;
       expect(ui.queryByRole('button', { name: last ? 'Næsta' : 'Sjá niðurstöður' })).toBeNull();
       advance(ui);

@@ -63,7 +63,7 @@ function Rule() {
 }
 
 /**
- * The page the practice opens on (teach before test): what a tengisvægi is, with the book's
+ * The page the practice opens on (teach before test): what a bond moment is, with the book's
  * short and long arrow, and how they add, with the book's own pair. Every arrow and both
  * verdicts are worked out from the electronegativities.
  */
@@ -83,7 +83,7 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
       </div>
 
       <section className="space-y-2">
-        <h3 className="font-bold text-warm-800">1. Tengisvægi</h3>
+        <h3 className="font-bold text-warm-800">1. Tvískautsvægi efnatengis</h3>
         <p className="text-sm text-warm-700">
           {BOND_MOMENT} {ARROW_RULE}
         </p>
@@ -110,8 +110,8 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
       <section className="space-y-3">
         <h3 className="font-bold text-warm-800">2. Tvískautsvægi sameindar</h3>
         <p className="text-sm text-warm-700">
-          Tvískautsvægi sameindar er summa tengisvægjanna. Örvar eru lagðar saman með því að raða
-          þeim hverri á eftir annarri: endi þær þar sem þær byrjuðu er summan núll.
+          Tvískautsvægi sameindar er summa tvískautsvægja tengjanna. Örvar eru lagðar saman með því
+          að raða þeim hverri á eftir annarri: endi þær þar sem þær byrjuðu er summan núll.
         </p>
         <div className="grid gap-2">
           <SummedMolecule molecule={CO2} framed />
@@ -135,7 +135,7 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
 
 /**
  * Skautuð eða óskautuð?: eight molecules the book rules on. For each the student sees the
- * shape and the atoms' electronegativities and says whether the tengisvægi cancel, and if not
+ * shape and the atoms' electronegativities and says whether the bond moments cancel, and if not
  * which end is the negative one. The arrows and their sum are the answer, so they are drawn
  * only with the last verdict; a wrong first try is told what its answer claims and how to test
  * it (`docs/game-ux-standard.md`).
@@ -321,7 +321,7 @@ export function SkautunScreen({ onComplete, onBack }: Props) {
   );
   const legend = <ArrowLegend sum={answer !== NONPOLAR && item.outer.length > 1} />;
 
-  // The molecule in its shape with the values to compare. With the last verdict the tengisvægi
+  // The molecule in its shape with the values to compare. With the last verdict the bond moments
   // are drawn on the bonds and added beside them. A phone then lays the sum next to the molecule
   // and puts the question and the options not chosen away, so that the arrows, the verdict and
   // Næsta share the screen.

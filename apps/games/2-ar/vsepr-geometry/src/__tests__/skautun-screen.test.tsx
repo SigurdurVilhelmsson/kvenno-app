@@ -349,7 +349,7 @@ describe('the last verdict', () => {
     const sum = game.container.querySelector('[data-skautun-sum]') as HTMLElement;
     expect(sum.querySelector('[data-sum="zero"]')).not.toBeNull();
     // The legend names only the arrow that is drawn.
-    expect(sum.textContent).toContain('tengisvægi');
+    expect(sum.textContent).toContain('tvískautsvægi tengis');
     expect(sum.textContent).not.toContain('summa');
   });
 

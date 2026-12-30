@@ -123,7 +123,7 @@ describe('the six predictions', () => {
     expect(s.drawn).toContain(`${kJ(K.kJ[0])} kJ/mól`);
     expect(s.explanation).toContain(`${kJ(K.kJ[1])} kJ/mól`);
     expect(s.explanation).toContain('um 7 sinnum');
-    // „Fyrsta rafeindin var ein í ysta hvolfi atómsins.“
+    // „Fyrsta rafeindin var ein á ysta hvolfi atómsins.“
     expect(valenceElectrons(K.z)).toBe(1);
   });
 
@@ -135,7 +135,7 @@ describe('the six predictions', () => {
     expect(jumpFactor(Ca.kJ)).toBe(4);
     expect(s.explanation).toContain('um 4 sinnum');
     for (const n of [0, 1, 2]) expect(s.explanation).toContain(kJ(Ca.kJ[n]));
-    // „er í flokki 2“ and „hefur tvær rafeindir í ysta hvolfi“.
+    // „er í flokki 2“ and „hefur tvær rafeindir á ysta hvolfi“.
     expect(valenceElectrons(Ca.z)).toBe(2);
     // The option that names no jump is false: the jump is over four times, every other step
     // under two.

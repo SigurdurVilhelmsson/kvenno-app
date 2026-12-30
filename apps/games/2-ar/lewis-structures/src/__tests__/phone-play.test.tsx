@@ -194,7 +194,7 @@ describe('drawing board on a phone', () => {
     for (const label of ['Alls', 'Notaðar', 'Eftir']) {
       expect(ui.getAllByText(label)).toHaveLength(1);
     }
-    const heading = ui.getByText('Stök rafeindapör:');
+    const heading = ui.getByText('Ótengd rafeindapör:');
     expect(heading.parentElement?.textContent).toContain('Eftir');
   });
 
@@ -203,7 +203,7 @@ describe('drawing board on a phone', () => {
     for (const label of ['Rafeindir alls', 'Notaðar', 'Eftir']) {
       expect(ui.getAllByText(label)).toHaveLength(1);
     }
-    expect(ui.getByText('Stök rafeindapör:').parentElement?.textContent).not.toContain('Eftir');
+    expect(ui.getByText('Ótengd rafeindapör:').parentElement?.textContent).not.toContain('Eftir');
   });
 
   it('focuses what to fix after a wrong drawing, and keeps Athuga', () => {
@@ -223,7 +223,7 @@ function drawWater(ui: ReturnType<typeof within>) {
   for (const bond of ui.getAllByRole('button', { name: /^Tengi \d af 2/ })) {
     fireEvent.click(bond);
   }
-  const plus = ui.getByRole('button', { name: 'Bæta stöku pari við O (miðatóm)' });
+  const plus = ui.getByRole('button', { name: 'Bæta ótengdu pari við O (miðatóm)' });
   fireEvent.click(plus);
   fireEvent.click(plus);
   press(ui.getByRole('button', { name: 'Athuga' }));
@@ -414,7 +414,7 @@ describe('opening a level and coming back', () => {
   it('back on the menu, focuses the first level not yet done', () => {
     const { container } = render(<App />);
     const ui = within(container);
-    fireEvent.click(ui.getByRole('button', { name: /2\. Teikna Lewis-formúlur/ }));
+    fireEvent.click(ui.getByRole('button', { name: /2\. Teikna Lewis-myndir/ }));
     fireEvent.click(ui.getByRole('button', { name: /Til baka/ }));
     expect(focused()?.getAttribute('data-level-card')).toBe('1');
   });

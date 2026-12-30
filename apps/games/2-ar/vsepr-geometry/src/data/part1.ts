@@ -29,7 +29,7 @@ export interface Part1Question {
 }
 
 const COUNT =
-  'að velja lögunina eftir fjölda atómanna. Fjöldi svæða á miðatóminu ræður rafeindalöguninni. Sameindarlögunin er lögunin sem atómin mynda þegar stöku pörin eru ekki talin með.';
+  'að velja lögunina eftir fjölda atómanna. Fjöldi svæða á miðatóminu ræður rúmfræði rafeindapara. Sameindabyggingin er lögunin sem atómin mynda þegar ótengdu pörin eru ekki talin með.';
 const NAMES =
   'að leita að fjölda svæðanna í nafninu. Formin heita eftir flötum sínum. Svæðin vísa út í hornin: fjögur á ferflötungi, fimm á þríhyrndum tvípýramída og sex á áttflötungi.';
 
@@ -48,9 +48,9 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
       },
       {
         id: 'b',
-        text: 'Beygð',
+        text: 'Bogin',
         correct: false,
-        explanation: 'Beygð sameind hefur stök pör á miðatóminu. Skoðaðu hvort þau séu á C.',
+        explanation: 'Bogin sameind hefur ótengd pör á miðatóminu. Skoðaðu hvort þau séu á C.',
       },
       {
         id: 'c',
@@ -83,42 +83,42 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         id: 'b',
         text: '3 svæði rafeindaþéttleika',
         correct: false,
-        explanation: 'Þú hefur ekki talið öll stöku pörin.',
+        explanation: 'Þú hefur ekki talið öll ótengdu pörin.',
       },
       {
         id: 'c',
         text: '4 svæði rafeindaþéttleika',
         correct: true,
-        explanation: '2 tengisvæði + 2 stök pör = 4 svæði rafeindaþéttleika.',
+        explanation: '2 tengisvæði + 2 ótengd pör = 4 svæði rafeindaþéttleika.',
       },
       {
         id: 'd',
         text: '6 svæði rafeindaþéttleika',
         correct: false,
         explanation:
-          'Svæðin eru færri. Hvert tengi er eitt svæði og hvert stakt par er eitt svæði.',
+          'Svæðin eru færri. Hvert tengi er eitt svæði og hvert ótengt par er eitt svæði.',
       },
     ],
-    hint: 'Teldu bæði tengin og stöku pörin á miðatóminu.',
-    slip: 'að telja aðeins tengin. Hvert stakt par á miðatóminu er líka eitt svæði. Eintengi, tvítengi og þrítengi eru hvert um sig eitt svæði.',
+    hint: 'Teldu bæði tengin og ótengdu pörin á miðatóminu.',
+    slip: 'að telja aðeins tengin. Hvert ótengt par á miðatóminu er líka eitt svæði. Eintengi, tvítengi og þrítengi eru hvert um sig eitt svæði.',
   },
   {
     id: 3,
-    question: 'Rafeindalögun ammóníaks (NH₃) er ferflötungur. Hver er sameindarlögunin?',
+    question: 'Rúmfræði rafeindapara í ammóníaki (NH₃) er ferflötungur. Hver er sameindabyggingin?',
     picture: { formula: 'NH₃', shapeId: 'trigonal-pyramidal' },
     options: [
       {
         id: 'a',
         text: 'Ferflötungur',
         correct: false,
-        explanation: 'Sameindarlögun segir aðeins hvar atómin eru. Eitt svæðanna er ekki tengi.',
+        explanation: 'Sameindabygging segir aðeins hvar atómin eru. Eitt svæðanna er ekki tengi.',
       },
       {
         id: 'b',
         text: 'Þríhyrningslaga pýramídi',
         correct: true,
         explanation:
-          'Eitt svæðanna fjögurra er stakt par og telst ekki með. Atómin mynda lágan pýramída með nitrið efst.',
+          'Eitt svæðanna fjögurra er ótengt par og telst ekki með. Atómin mynda lágan pýramída með nitrið efst.',
       },
       {
         id: 'c',
@@ -133,8 +133,8 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         explanation: 'Miðatómið hefur þrjú tengi. Þau komast ekki öll fyrir í einni línu.',
       },
     ],
-    hint: 'Sameindarlögun segir aðeins hvar atómin eru, ekki hvar stöku pörin eru.',
-    slip: 'að rugla saman rafeindalögun og sameindarlögun. Rafeindalögun lýsir öllum svæðunum. Sameindarlögun lýsir aðeins því hvar atómin eru.',
+    hint: 'Sameindabygging segir aðeins hvar atómin eru, ekki hvar ótengdu pörin eru.',
+    slip: 'að rugla saman rúmfræði rafeindapara og sameindabyggingu. Rúmfræði rafeindapara lýsir öllum svæðunum. Sameindabygging lýsir aðeins því hvar atómin eru.',
   },
   {
     id: 4,
@@ -146,7 +146,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         text: '90°',
         correct: false,
         explanation:
-          '90° væri hornið ef tengin fjögur lægju í einu plani, eins og Lewis-formúlan er teiknuð.',
+          '90° væri hornið ef tengin fjögur lægju í einu plani, eins og Lewis-myndin er teiknuð.',
       },
       {
         id: 'b',
@@ -168,7 +168,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
       },
     ],
     hint: 'Svæðin eru fjögur og dreifast í þrívídd, ekki í einu plani.',
-    slip: 'að lesa hornið af Lewis-formúlunni, sem er teiknuð á slétt blað. Því fleiri sem svæðin eru, því minna horn er á milli þeirra: 180° þegar þau eru tvö, 120° þegar þau eru þrjú og 109,5° þegar þau eru fjögur.',
+    slip: 'að lesa hornið af Lewis-myndinni, sem er teiknuð á slétt blað. Því fleiri sem svæðin eru, því minna horn er á milli þeirra: 180° þegar þau eru tvö, 120° þegar þau eru þrjú og 109,5° þegar þau eru fjögur.',
   },
   {
     id: 5,
@@ -183,10 +183,10 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
       },
       {
         id: 'b',
-        text: 'Stök pör hrinda meira frá sér en tengi',
+        text: 'Ótengd pör hrinda meira frá sér en tengi',
         correct: true,
         explanation:
-          'Fjögur svæði eru á báðum miðatómunum. Í vatni eru tvö þeirra stök pör, sem taka meira rými og þrýsta tengjunum saman.',
+          'Fjögur svæði eru á báðum miðatómunum. Í vatni eru tvö þeirra ótengd pör, sem taka meira rými og þrýsta tengjunum saman.',
       },
       {
         id: 'c',
@@ -203,7 +203,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
       },
     ],
     hint: 'Teldu svæðin á hvoru miðatómi. Hver þeirra eru tengi?',
-    slip: 'að halda að sama rafeindalögun gefi alltaf sama horn. Hvert stakt par minnkar hornið: 109,5° í CH₄, 107° í NH₃ og 104,5° í H₂O.',
+    slip: 'að halda að sama rúmfræði rafeindapara gefi alltaf sama horn. Hvert ótengt par minnkar hornið: 109,5° í CH₄, 107° í NH₃ og 104,5° í H₂O.',
   },
   {
     id: 6,
@@ -214,20 +214,20 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         id: 'a',
         text: 'Þríhyrningslaga pýramídi',
         correct: false,
-        explanation: 'Í pýramídanum er stakt par á miðatóminu. Skoðaðu hvort það sé á B.',
+        explanation: 'Í pýramídanum er ótengt par á miðatóminu. Skoðaðu hvort það sé á B.',
       },
       {
         id: 'b',
         text: 'Þríhyrningslaga flatt',
         correct: true,
         explanation:
-          'Þrjú tengi og ekkert stakt par eru á bórinu. Svæðin dreifast jafnt í einu plani og 120° eru á milli þeirra.',
+          'Þrjú tengi og ekkert ótengt par eru á bórinu. Svæðin dreifast jafnt í einu plani og 120° eru á milli þeirra.',
       },
       {
         id: 'c',
-        text: 'Beygð',
+        text: 'Bogin',
         correct: false,
-        explanation: 'Beygð sameind hefur aðeins tvö tengi. Teldu tengin á B.',
+        explanation: 'Bogin sameind hefur aðeins tvö tengi. Teldu tengin á B.',
       },
       {
         id: 'd',
@@ -236,7 +236,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         explanation: 'Ferflötungur hefur fjögur svæði rafeindaþéttleika. Teldu svæðin á B.',
       },
     ],
-    hint: 'Teldu svæðin á miðatóminu B. Stöku pörin á F eru ekki á miðatóminu.',
+    hint: 'Teldu svæðin á miðatóminu B. Ótengdu pörin á F eru ekki á miðatóminu.',
     slip: COUNT,
   },
   {
@@ -275,7 +275,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
   },
   {
     id: 8,
-    question: 'PCl₅ hefur fimm svæði rafeindaþéttleika. Hvað heitir rafeindalögunin?',
+    question: 'PCl₅ hefur fimm svæði rafeindaþéttleika. Hver er rúmfræði rafeindapara?',
     picture: { formula: 'PCl₅', shapeId: 'trigonal-bipyramidal' },
     options: [
       {

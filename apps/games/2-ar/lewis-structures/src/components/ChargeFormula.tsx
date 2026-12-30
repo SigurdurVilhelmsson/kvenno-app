@@ -8,10 +8,10 @@ export function ChargeFormula() {
     <div className="space-y-2">
       <p className="rounded-lg bg-warm-50 p-3 text-center font-bold text-warm-800 phone:p-2 phone:text-sm">
         <span className="inline-block">Formleg hleðsla =</span>{' '}
-        <span className="inline-block">gildisrafeindir − (óbundnar + ½ × bundnar)</span>
+        <span className="inline-block">gildisrafeindir − (ótengdar + ½ × tengdar)</span>
       </p>
       <p className="text-sm text-warm-600">
-        Óbundnar rafeindir eru í stökum pörum atómsins. Bundnar rafeindir eru í tengjum þess og
+        Ótengdar rafeindir eru í ótengdum pörum atómsins. Tengdar rafeindir eru í tengjum þess og
         helmingur þeirra telst með hvoru atómi.
       </p>
     </div>

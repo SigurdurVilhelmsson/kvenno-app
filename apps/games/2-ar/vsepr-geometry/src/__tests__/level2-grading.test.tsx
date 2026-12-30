@@ -21,7 +21,7 @@ import {
  * Two grading slips in part 2, found 2026-11-02:
  *
  *  - the count step read each field with `parseInt`, so `2.5` bonding pairs graded as 2 and was
- *    marked right (Lewis-formúlur's part 1 had the same bug and fix);
+ *    marked right (Lewis-myndir's part 1 had the same bug and fix);
  *  - Athuga turned on at 10 characters of explanation but the step passed only above 20, so an
  *    answer of 10–20 characters, which is never counted anyway, was told `Rangt`.
  *
@@ -135,7 +135,7 @@ describe('Part 2 grading', () => {
     expect(container.querySelector('textarea')).toBeNull();
     expect(container.textContent).not.toContain(EXPLANATION_NOTE);
     // The question the example answers stands above it, and no longer asks for writing.
-    expect(container.textContent).toContain('Af hverju er sameindarlögun H₂O beygð?');
+    expect(container.textContent).toContain('Af hverju er sameindabygging H₂O bogin?');
     expect(container.textContent).not.toContain('Útskýrðu');
     expect(ui.getByRole('button', { name: 'Næsta' })).toBeTruthy();
   });
@@ -148,7 +148,7 @@ describe('Part 2 grading', () => {
       next(ui);
       if (write) {
         fireEvent.change(container.querySelector('textarea')!, {
-          target: { value: 'Stöku pörin ýta tengjunum saman.' },
+          target: { value: 'Ótengdu pörin ýta tengjunum saman.' },
         });
       }
       fireEvent.click(ui.getByRole('button', { name: 'Áfram' }));

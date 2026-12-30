@@ -105,8 +105,8 @@ export function diagnoseDrawing(
   if (remaining > 0 && !unpairedShown) {
     messages.push(
       remaining === 1
-        ? `Ein rafeind er enn ónotuð. Allar gildisrafeindirnar eiga heima í formúlunni, í tengjum eða stökum pörum.`
-        : `${electronCount(remaining)} eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í formúlunni, í tengjum eða stökum pörum.`
+        ? `Ein rafeind er enn ónotuð. Allar gildisrafeindirnar eiga heima í myndinni, í tengjum eða ótengdum pörum.`
+        : `${electronCount(remaining)} eru enn ónotaðar. Allar gildisrafeindirnar eiga heima í myndinni, í tengjum eða ótengdum pörum.`
     );
   }
 
@@ -115,7 +115,7 @@ export function diagnoseDrawing(
   const atomMessage = (name: string, symbol: string, n: number, target: number): string | null => {
     if (n === target || n === 0) return null; // 0: an unbonded atom, said above
     if (symbol === 'H') {
-      return `${name} hefur ${electronCount(n)} í kringum sig. Vetni rúmar aðeins 2: eitt eintengi og engin stök pör.`;
+      return `${name} hefur ${electronCount(n)} í kringum sig. Vetni rúmar aðeins 2: eitt eintengi og engin ótengd pör.`;
     }
     if (target === 8) {
       return `${name} hefur ${electronCount(n)} í kringum sig, en áttureglan krefst 8.`;
@@ -139,7 +139,7 @@ export function diagnoseDrawing(
   // question, which part 3 teaches; here it is named, not solved.
   if (!isCorrect && messages.length === 0) {
     messages.push(
-      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri formúlu. Prófaðu að dreifa tengjunum öðruvísi. Í 3. hluta sérðu hvers vegna ein formúla er betri en önnur.`
+      `Allar rafeindirnar eru notaðar og hvert atóm hefur rétta tölu í kringum sig, en ${molecule} á sér betri mynd. Prófaðu að dreifa tengjunum öðruvísi. Í 3. hluta sérðu hvers vegna ein mynd er betri en önnur.`
     );
   }
 

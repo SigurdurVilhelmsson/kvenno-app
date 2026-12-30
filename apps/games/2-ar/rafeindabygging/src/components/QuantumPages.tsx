@@ -16,7 +16,7 @@ const NUMBERS: { symbol: ReactNode; name: string; tells: string; range: ReactNod
   {
     symbol: 'n',
     name: 'Aðalskammtatalan',
-    tells: 'segir í hvaða hvolfi rafeindin er.',
+    tells: 'segir á hvaða hvolfi rafeindin er.',
     range: 'Hún er 1, 2, 3 og svo framvegis.',
   },
   {

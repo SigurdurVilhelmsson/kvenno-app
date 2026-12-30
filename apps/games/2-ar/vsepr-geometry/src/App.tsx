@@ -87,8 +87,8 @@ const LEVELS: {
     mode: 'level2',
     icon: '🧩',
     title: LEVEL2_TITLE,
-    subtitle: 'Ákvarðaðu lögun út frá Lewis-formúlu',
-    description: 'Teldu svæði rafeindaþéttleika og spáðu fyrir um sameindarlögun og tengihorn.',
+    subtitle: 'Ákvarðaðu lögun út frá Lewis-mynd',
+    description: 'Teldu svæði rafeindaþéttleika og spáðu fyrir um sameindabyggingu og tengihorn.',
   },
   {
     level: 3,
@@ -270,7 +270,7 @@ function App() {
               data-level-card="kanna"
               onClick={() => setActiveLevel('kanna')}
               title={KANNA_TITLE}
-              subtitle="Er sameind eins og formúlan á blaðinu?"
+              subtitle="Er sameind eins og myndin á blaðinu?"
               description="Þrjár spár um horn milli tengja og um hvaða sameind snýr sér í rafsviði, áður en reglurnar koma til sögunnar."
               result={progress.kannaCompleted ? resultLabel() : null}
             />
@@ -294,7 +294,7 @@ function App() {
               data-level-card="skautun"
               onClick={() => setActiveLevel('skautun')}
               title={SKAUTUN_TITLE}
-              description="Átta sameindir. Leggðu tengisvægin saman í lögun sameindarinnar og segðu hvar neikvæði endinn er."
+              description="Átta sameindir. Leggðu tvískautsvægi tengjanna saman í lögun sameindarinnar og segðu hvar neikvæði endinn er."
               result={
                 progress.skautunTotal !== undefined
                   ? resultLabel(progress.skautunCorrect, progress.skautunTotal)
@@ -320,7 +320,7 @@ function App() {
 
           {/* Geometry reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-3">Algeng sameindarlögun</h2>
+            <h2 className="font-semibold text-warm-700 mb-3">Algengar sameindabyggingar</h2>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-2 text-sm">
               {COMMON_SHAPES.map(({ id, angle }) => {
                 const { molecularGeometry: name, example } = shapeOf(id);
@@ -347,14 +347,14 @@ function App() {
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">
             <h2 className="font-semibold text-amber-800 mb-2">Af hverju VSEPR?</h2>
             <p className="text-sm text-amber-700">
-              Lögunin ræður miklu um eiginleika sameindar. Vatnssameindin er beygð, svo skautuðu
+              Lögunin ræður miklu um eiginleika sameindar. Vatnssameindin er bogin, svo skautuðu
               tengin í henni jafnast ekki út. Þess vegna leysir vatn mörg sölt. Mörg lyf virka
               aðeins ef lögun þeirra passar við próteinið sem þau eiga að bindast.
             </p>
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Lögmál Hess → Lífræn nafnagift → Hvarfhraði →
-            Rafeindabygging → Oxun og afoxun → Lewis-formúlur → <u>VSEPR</u> → Millisameindakraftar
+            Rafeindabygging → Oxun og afoxun → Lewis-myndir → <u>VSEPR</u> → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kaflar 7–8 — Efnafræði 2e</div>
           <MoreGamesLink href={gamesList} />

@@ -17,7 +17,7 @@ export interface Part3Question {
   lewisStructure?: string;
   /** The regions on the atom asked about: the blend drawn with the last verdict. */
   regions?: number;
-  /** The molecule whose tengisvægi are drawn and added with the last verdict. */
+  /** The molecule whose bond moments are drawn and added with the last verdict. */
   added?: SkautunItem;
   options: { id: string; text: string; correct: boolean; explanation: string }[];
   hint: string;
@@ -125,7 +125,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     ],
     hint: 'Teldu svæði rafeindaþéttleika á kolefninu. 2 svæði gefa sp, 3 svæði sp² og 4 svæði sp³.',
     conceptExplanation:
-      'Svigrúm atómsins blandast og úr þeim verða jafnmörg blendingssvigrúm. Eitt þeirra er fyrir hvert svæði rafeindaþéttleika, hvort sem svæðið er tengi eða stakt par.',
+      'Svigrúm atómsins blandast og úr þeim verða jafnmörg blendingssvigrúm. Eitt þeirra er fyrir hvert svæði rafeindaþéttleika, hvort sem svæðið er tengi eða ótengt par.',
   },
   {
     id: 2,
@@ -169,13 +169,13 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         id: 'c',
         text: 'sp³',
         correct: true,
-        explanation: 'Þrjú tengi og eitt stakt par eru fjögur svæði rafeindaþéttleika.',
+        explanation: 'Þrjú tengi og eitt ótengt par eru fjögur svæði rafeindaþéttleika.',
       },
       { id: 'd', text: 'sp³d', correct: false, explanation: regionsReason('sp³d', 5) },
     ],
-    hint: 'Mundu að stakt par er líka svæði rafeindaþéttleika.',
+    hint: 'Mundu að ótengt par er líka svæði rafeindaþéttleika.',
     conceptExplanation:
-      'Staka parið á nitrinu er í einu af blendingssvigrúmunum fjórum. Þess vegna er svigrúmablöndunin sp³ þótt sameindin sé þríhyrningslaga pýramídi en ekki ferflötungur.',
+      'Ótengda parið á nitrinu er í einu af blendingssvigrúmunum fjórum. Þess vegna er svigrúmablöndunin sp³ þótt sameindin sé þríhyrningslaga pýramídi en ekki ferflötungur.',
   },
   {
     id: 4,
@@ -219,13 +219,13 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         id: 'a',
         text: 'Skautuð',
         correct: true,
-        explanation: 'Sameindin er beygð, svo tengisvægin jafnast ekki út.',
+        explanation: 'Sameindin er bogin, svo tvískautsvægi tengjanna jafnast ekki út.',
       },
       {
         id: 'b',
         text: 'Óskautuð',
         correct: false,
-        explanation: 'O–H-tengin eru skautuð. Jafnast tengisvægin út í beygðri lögun?',
+        explanation: 'O–H-tengin eru skautuð. Jafnast tvískautsvægi tengjanna út í boginni lögun?',
       },
       {
         id: 'c',
@@ -240,9 +240,9 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         explanation: 'Hver sameind er eins, hvort sem þær eru margar eða fáar.',
       },
     ],
-    hint: 'Hugsaðu um lögunina. Í hvaða áttir vísa tengisvægin tvö?',
+    hint: 'Hugsaðu um lögunina. Í hvaða áttir vísa tvískautsvægi tengjanna tveggja?',
     conceptExplanation:
-      'Í vatni eru tvö skautuð O–H-tengi og hornið milli þeirra er 104,5°. Tengisvægin vísa bæði að súrefninu en ekki í gagnstæðar áttir. Summa þeirra er því ekki núll og sameindin er skautuð.',
+      'Í vatni eru tvö skautuð O–H-tengi og hornið milli þeirra er 104,5°. Tvískautsvægi tengjanna vísa bæði að súrefninu en ekki í gagnstæðar áttir. Summa þeirra er því ekki núll og sameindin er skautuð.',
   },
   {
     id: 6,
@@ -257,20 +257,21 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         text: 'Skautuð',
         correct: false,
         explanation:
-          'C=O-tengin eru skautuð, en lögunin ræður líka. Í hvaða áttir vísa tengisvægin?',
+          'C=O-tengin eru skautuð, en lögunin ræður líka. Í hvaða áttir vísa tvískautsvægi tengjanna?',
       },
       {
         id: 'b',
         text: 'Óskautuð',
         correct: true,
         explanation:
-          'Sameindin er línuleg, svo tengisvægin tvö vísa í gagnstæðar áttir og jafnast út.',
+          'Sameindin er línuleg, svo tvískautsvægi tengjanna tveggja vísa í gagnstæðar áttir og jafnast út.',
       },
       {
         id: 'c',
         text: 'Lítillega skautuð',
         correct: false,
-        explanation: 'Annaðhvort jafnast tengisvægin alveg út eða ekki. Í hvaða áttir vísa þau?',
+        explanation:
+          'Annaðhvort jafnast tvískautsvægi tengjanna alveg út eða ekki. Í hvaða áttir vísa þau?',
       },
       {
         id: 'd',
@@ -279,9 +280,9 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         explanation: 'Atómin og lögunin ráða því hvort sameind er skautuð, ekki þrýstingurinn.',
       },
     ],
-    hint: 'Sameindin er línuleg. Í hvaða áttir vísa tengisvægin tvö?',
+    hint: 'Sameindin er línuleg. Í hvaða áttir vísa tvískautsvægi tengjanna tveggja?',
     conceptExplanation:
-      'Hvort C=O-tengi er skautað, því súrefni er rafneikvæðara en kolefni. Tengisvægin eru jafnstór og hornið milli þeirra er 180°, svo summa þeirra er núll.',
+      'Hvort C=O-tengi er skautað, því súrefni er rafneikvæðara en kolefni. Tvískautsvægi tengjanna eru jafnstór og hornið milli þeirra er 180°, svo summa þeirra er núll.',
   },
   {
     id: 7,
@@ -296,30 +297,31 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         text: 'Skautuð vegna flúoratómanna',
         correct: false,
         explanation:
-          'B–F-tengin eru skautuð, en lögunin ræður líka. Í hvaða áttir vísa tengisvægin?',
+          'B–F-tengin eru skautuð, en lögunin ræður líka. Í hvaða áttir vísa tvískautsvægi tengjanna?',
       },
       {
         id: 'b',
         text: 'Óskautuð vegna samhverfu',
         correct: true,
-        explanation: 'Þrjú jafnstór tengisvægi með 120° á milli jafnast út.',
+        explanation: 'Þrjú jafnstór tvískautsvægi með 120° á milli jafnast út.',
       },
       {
         id: 'c',
         text: 'Skautuð vegna bóratómsins',
         correct: false,
-        explanation: 'Eitt atóm ræður ekki skautuninni. Í hvaða áttir vísa tengisvægin þrjú?',
+        explanation:
+          'Eitt atóm ræður ekki skautuninni. Í hvaða áttir vísa tvískautsvægi tengjanna þriggja?',
       },
       {
         id: 'd',
         text: 'Skautuð í eina átt en óskautuð í aðra',
         correct: false,
-        explanation: 'Sameind hefur eitt tvískautsvægi, summu allra tengisvægjanna.',
+        explanation: 'Sameind hefur eitt tvískautsvægi, summu allra tvískautsvægja tengjanna.',
       },
     ],
     hint: 'Tengin eru þrjú og öll eins. Lögunin er þríhyrningslaga og flöt, með 120° á milli tengja.',
     conceptExplanation:
-      'B–F-tengin eru öll jafn skautuð og liggja í einu plani með 120° á milli. Tengisvægin þrjú vísa hvert í sína átt og summa þeirra er núll.',
+      'B–F-tengin eru öll jafn skautuð og liggja í einu plani með 120° á milli. Tvískautsvægi tengjanna þriggja vísa hvert í sína átt og summa þeirra er núll.',
   },
   {
     id: 8,
@@ -341,7 +343,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         text: 'Skautuð vegna ósamhverfu',
         correct: true,
         explanation:
-          'Eitt tengið er C–H og þrjú eru C–Cl. Tengisvægin eru ekki öll eins, svo þau jafnast ekki út.',
+          'Eitt tengið er C–H og þrjú eru C–Cl. Tvískautsvægi tengjanna eru ekki öll eins, svo þau jafnast ekki út.',
       },
       {
         id: 'c',
@@ -358,7 +360,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
     ],
     hint: 'Berðu CHCl₃ saman við CH₄, sem er óskautuð. Hvað er öðruvísi?',
     conceptExplanation:
-      'Í CH₄ eru tengin fjögur öll eins, svo að tengisvægin jafnast út. Í CHCl₃ er eitt vetnisatóm og þrjú klóratóm. Summa tengisvægjanna vísar að klóratómunum og sameindin er skautuð.',
+      'Í CH₄ eru tengin fjögur öll eins, svo að tvískautsvægi tengjanna jafnast út. Í CHCl₃ er eitt vetnisatóm og þrjú klóratóm. Summa tvískautsvægja tengjanna vísar að klóratómunum og sameindin er skautuð.',
   },
   {
     id: 9,
@@ -568,9 +570,9 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
       },
       {
         id: 'd',
-        text: 'Stöku pörin á kolefnunum standa í vegi',
+        text: 'Ótengdu pörin á kolefnunum standa í vegi',
         correct: false,
-        explanation: 'Engin stök pör eru á kolefnunum í eteni.',
+        explanation: 'Engin ótengd pör eru á kolefnunum í eteni.',
       },
     ],
     hint: 'Hvernig liggur hvort tengið, σ og π, miðað við ásinn milli kolefnanna?',
@@ -592,10 +594,10 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
       },
       {
         id: 'b',
-        text: 'Ferflötungurinn er samhverfur, svo tengisvægin jafnast út',
+        text: 'Ferflötungurinn er samhverfur, svo tvískautsvægi tengjanna jafnast út',
         correct: true,
         explanation:
-          'Tengisvægin fjögur eru jafnstór og vísa hvert í sitt horn ferflötungsins. Summa þeirra er núll.',
+          'Tvískautsvægi tengjanna fjögurra eru jafnstór og vísa hvert í sitt horn ferflötungsins. Summa þeirra er núll.',
       },
       {
         id: 'c',
@@ -611,9 +613,9 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         explanation: 'Leiðni kemur því ekki við hvort sameind er skautuð.',
       },
     ],
-    hint: 'Hugsaðu um lögunina. Í hvaða áttir vísa tengisvægin fjögur?',
+    hint: 'Hugsaðu um lögunina. Í hvaða áttir vísa tvískautsvægi tengjanna fjögurra?',
     conceptExplanation:
-      'Sameind með skautuðum tengjum er óskautuð ef tengisvægin jafnast út. Það gerist þegar tengin eru öll eins og raðast samhverft um miðatómið, eins og hér.',
+      'Sameind með skautuðum tengjum er óskautuð ef tvískautsvægi tengjanna jafnast út. Það gerist þegar tengin eru öll eins og raðast samhverft um miðatómið, eins og hér.',
   },
   {
     id: 12,
@@ -627,35 +629,36 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
         text: 'NF₃ er meira skautuð',
         correct: false,
         explanation:
-          'Flúor er vissulega rafneikvæðast, en staka parið á nitrinu skiptir líka máli. Í hvaða átt vísar það?',
+          'Flúor er vissulega rafneikvæðast, en ótengda parið á nitrinu skiptir líka máli. Í hvaða átt vísar það?',
       },
       {
         id: 'b',
         text: 'NH₃ er meira skautuð',
         correct: true,
         explanation:
-          'Í NH₃ vísa tengisvægin og staka parið í sömu átt. Í NF₃ vísa þau hvort í sína áttina.',
+          'Í NH₃ vísa tvískautsvægi tengjanna og ótengda parið í sömu átt. Í NF₃ vísa þau hvort í sína áttina.',
       },
       {
         id: 'c',
         text: 'Þær eru jafn skautaðar',
         correct: false,
         explanation:
-          'Tengisvægin vísa ekki í sömu átt í sameindunum tveimur. Að hvaða atómi vísa þau í hvorri?',
+          'Tvískautsvægi tengjanna vísa ekki í sömu átt í sameindunum tveimur. Að hvaða atómi vísa þau í hvorri?',
       },
       {
         id: 'd',
         text: 'Hvorug er skautuð',
         correct: false,
-        explanation: 'Í pýramída jafnast tengisvægin þrjú ekki út, svo báðar eru skautaðar.',
+        explanation:
+          'Í pýramída jafnast tvískautsvægi tengjanna þriggja ekki út, svo báðar eru skautaðar.',
       },
     ],
-    hint: 'Hugsaðu um staka parið á nitrinu. Í hvaða átt vísar það og í hvaða átt vísa tengisvægin?',
+    hint: 'Hugsaðu um ótengda parið á nitrinu. Í hvaða átt vísar það og í hvaða átt vísa tvískautsvægi tengjanna?',
     conceptExplanation:
       // Brown's convention: a bond dipole points toward the δ− atom. The old text had the N-H
       // dipoles pointing away from N and the lone pair "also up", which cannot both hold
       // (decisions item 69).
-      'Tengisvægi vísar að rafneikvæðara atóminu. Í NH₃ er það nitrið, svo tengisvægin vísa að nitrinu, í sömu átt og staka parið. Framlögin leggjast saman og sameindin er mjög skautuð. Í NF₃ er flúor rafneikvæðara, svo tengisvægin vísa frá nitrinu, í gagnstæða átt við staka parið. Framlögin jafnast að hluta út og sameindin er aðeins lítillega skautuð.',
+      'Tvískautsvægi efnatengis vísar að rafneikvæðara atóminu. Í NH₃ er það nitrið, svo tvískautsvægi tengjanna vísa að nitrinu, í sömu átt og ótengda parið. Framlögin leggjast saman og sameindin er mjög skautuð. Í NF₃ er flúor rafneikvæðara, svo tvískautsvægi tengjanna vísa frá nitrinu, í gagnstæða átt við ótengda parið. Framlögin jafnast að hluta út og sameindin er aðeins lítillega skautuð.',
   },
 ];
 
@@ -666,7 +669,7 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
  */
 export const POLARITY_EXAMPLES: readonly { formula: string; text: string }[] = [
   { formula: 'CO₂', text: 'CO₂ er línuleg og óskautuð.' },
-  { formula: 'H₂O', text: 'H₂O er beygð og skautuð.' },
+  { formula: 'H₂O', text: 'H₂O er bogin og skautuð.' },
   { formula: 'CCl₄', text: 'CCl₄ er ferflötungslaga og óskautuð. Tengin fjögur eru eins.' },
   { formula: 'CHCl₃', text: 'CHCl₃ er ferflötungslaga og skautuð. Tengin fjögur eru ekki eins.' },
 ];

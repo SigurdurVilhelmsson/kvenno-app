@@ -25,7 +25,7 @@ describe('Part 1 opens on a teaching page', () => {
   it('that says what a Lewis structure is and how valence electrons are counted', () => {
     const { ui, container } = mount(1);
     // This stood on the menu, above the level cards, until 2026-12-22.
-    expect(ui.getByRole('heading', { name: 'Hvað eru Lewis-formúlur?' })).toBeTruthy();
+    expect(ui.getByRole('heading', { name: 'Hvað eru Lewis-myndir?' })).toBeTruthy();
     expect(container.textContent).toContain('gildisrafeindir = flokksnúmer − 10');
     expect(container.textContent).toContain('Áttureglan');
     // The first question waits for it.
@@ -65,9 +65,9 @@ describe('Part 2 opens on a worked walkthrough', () => {
     on();
     // Outer atoms first, to eight electrons each: 9 pairs on the three Cl, 1 on P.
     for (let i = 0; i < 9; i++) {
-      fireEvent.click(ui.getByRole('button', { name: 'Bæta stöku pari við Cl (ytri)' }));
+      fireEvent.click(ui.getByRole('button', { name: 'Bæta ótengdu pari við Cl (ytri)' }));
     }
-    fireEvent.click(ui.getByRole('button', { name: 'Bæta stöku pari við P (miðatóm)' }));
+    fireEvent.click(ui.getByRole('button', { name: 'Bæta ótengdu pari við P (miðatóm)' }));
     check(ui);
     expect(container.querySelector('.feedback-panel')?.textContent).toContain('Rétt!');
     on();

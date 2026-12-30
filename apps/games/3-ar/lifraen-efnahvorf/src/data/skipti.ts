@@ -77,7 +77,7 @@ export function swapSlip(item: SwapItem, { breaks, attacks }: Swap): string {
   if (attacks.side === breaks.side) {
     return 'Tengið er rétt, en atómið er í sömu sameind. Nýi hópurinn kemur úr hinu efninu.';
   }
-  return 'Tengið er rétt, en kolefni á ekkert stakt par til að gefa. Leitaðu að atómi sem á það.';
+  return 'Tengið er rétt, en kolefni á ekkert ótengt par til að gefa. Leitaðu að atómi sem á það.';
 }
 
 const LEAVES: Partial<Record<string, string>> = {
@@ -95,11 +95,11 @@ export function whyOf(item: SwapItem): string {
   const leaving = [a, b].map((id) => mols[breaks.side].atoms[id].element).find((e) => e !== 'C')!;
   const attacker = mols[attacks.side].atoms[attacks.atom].element;
   const { name, rest } = productOf(item);
-  return `${attacker === 'N' ? 'Nitrið' : 'Súrefnið'} gefur stakt par í nýtt tengi við kolefnið. ${LEAVES[leaving]}. Myndefnið heitir ${name} og ${rest} verður afgangs.`;
+  return `${attacker === 'N' ? 'Nitrið' : 'Súrefnið'} gefur ótengt par í nýtt tengi við kolefnið. ${LEAVES[leaving]}. Myndefnið heitir ${name} og ${rest} verður afgangs.`;
 }
 
 export const SWAP_HINT =
-  'Farhópurinn er halógen eða OH-hópur sýru. Atómið sem kemur í staðinn á stakt par: súrefni eða nitur í hinu efninu.';
+  'Farhópurinn er halógen eða OH-hópur sýru. Atómið sem kemur í staðinn á ótengt par: súrefni eða nitur í hinu efninu.';
 
 export const WHOSE_WATER: {
   setup: string;

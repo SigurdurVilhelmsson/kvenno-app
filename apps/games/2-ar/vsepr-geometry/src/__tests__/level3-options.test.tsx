@@ -133,17 +133,17 @@ describe('what answers the question waits for the last verdict', () => {
 
   it('the polarity card does not answer the question on screen', () => {
     const { ui, container } = toWater();
-    expect(container.textContent).not.toContain('H₂O er beygð og skautuð.');
+    expect(container.textContent).not.toContain('H₂O er bogin og skautuð.');
     // The other examples stay.
     expect(container.textContent).toContain('CO₂ er línuleg og óskautuð.');
     // A first wrong try has a second coming: still held back.
     pickWrong(container);
     check(ui);
-    expect(container.textContent).not.toContain('H₂O er beygð og skautuð.');
+    expect(container.textContent).not.toContain('H₂O er bogin og skautuð.');
     retry(ui);
     fireEvent.click(options(container)[rightAt(container)]);
     check(ui);
-    expect(container.textContent).toContain('H₂O er beygð og skautuð.');
+    expect(container.textContent).toContain('H₂O er bogin og skautuð.');
   });
 
   it('the concept explanation comes with the last verdict, not the first wrong one', () => {

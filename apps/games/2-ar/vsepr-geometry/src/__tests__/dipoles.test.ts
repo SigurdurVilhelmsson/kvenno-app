@@ -91,7 +91,7 @@ describe('the corners of each shape', () => {
   });
 });
 
-describe('tengisvægi', () => {
+describe('bond moments', () => {
   it('points at the more electronegative atom, with the difference as its size', () => {
     const [hf] = bondMoments(byId('hf'));
     expect(hf.toward).toBe('F');
@@ -133,7 +133,7 @@ describe('tengisvægi', () => {
 });
 
 describe("the molecule's sum, held to what the book says of each (m68742)", () => {
-  // „… CO₂ … tengisvægin … jafnast út … óskautuð“; „vatn … skautuð sameind“.
+  // „… CO₂ … tvískautsvægi tengjanna … jafnast út … óskautuð“; „vatn … skautuð sameind“.
   it('koldíoxíð is óskautað and vatn is skautað, negative at the oxygen', () => {
     expect(polarity(CO2)).toEqual({ polar: false });
     expect(polarity(H2O)).toEqual({ polar: true, negativeEnd: 'O' });
@@ -161,7 +161,7 @@ describe("the molecule's sum, held to what the book says of each (m68742)", () =
 
   it('adds methane and klórmetan as the book describes them', () => {
     expect(magnitude(netMoment(byId('ch4')))).toBeLessThan(1e-12);
-    // „… vísa öll tengisvægin í átt að Cl-enda sameindarinnar“: C–Cl 0,5 up the axis, and each
+    // „… vísa öll tvískautsvægi tengjanna í átt að Cl-enda sameindarinnar“: C–Cl 0,5 up the axis, and each
     // C–H 0,4 a third of the way along it, so 0,5 + 3 × 0,4 ÷ 3 = 0,9 straight at the chlorine.
     const [x, y, z] = netMoment(byId('ch3cl'));
     expect(x).toBeCloseTo(0, 12);

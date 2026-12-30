@@ -243,28 +243,28 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         <div className="max-w-3xl mx-auto">
           <SectionBar title={LEVEL1_TITLE} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">Hvað eru Lewis-formúlur?</h2>
+            <h2 className="text-xl font-bold text-warm-800">Hvað eru Lewis-myndir?</h2>
             <p className="text-warm-700">
-              <strong>Lewis-formúla</strong> sýnir hvar gildisrafeindir atómanna eru í sameind: í
-              tengjum milli atóma eða í stökum pörum á einu atómi. Eitt strik er eintengi, tvö eru
-              tvítengi og þrjú þrítengi. Hér er formúla flúorsameindar, F₂:
+              <strong>Lewis-mynd</strong> sýnir hvar gildisrafeindir atómanna eru í sameind: í
+              tengjum milli atóma eða í ótengdum pörum á einu atómi. Eitt strik er eintengi, tvö eru
+              tvítengi og þrjú þrítengi. Hér er mynd flúorsameindar, F₂:
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-xl bg-warm-50 p-3 phone:p-2">
               <LewisStructure
                 drawing={FLUORINE}
-                label="Lewis-formúla F₂: eitt eintengi milli atómanna og 3 stök pör á hvoru þeirra"
+                label="Lewis-mynd F₂: eitt eintengi milli atómanna og 3 ótengd pör á hvoru þeirra"
                 maxWidth={180}
               />
               <LewisLegend className="flex-col text-sm text-warm-700" />
             </div>
             <p className="text-warm-700">
               <strong>Áttureglan:</strong> flest atóm mynda tengi þannig að þau hafi 8 rafeindir í
-              ysta hvolfi. Hvort F-atóm á myndinni hefur 2 í tenginu og 6 í stökum pörum. Vetni er
+              ysta hvolfi. Hvort F-atóm á myndinni hefur 2 í tenginu og 6 í ótengdum pörum. Vetni er
               undantekning: ysta hvolf þess er fullt með 2 rafeindum.
             </p>
             <h3 className="font-bold text-warm-800">Gildisrafeindir og flokksnúmer</h3>
             <p className="text-warm-700">
-              Gildisrafeindir eru rafeindirnar í ysta hvolfi atóms. Fjöldi þeirra ræðst af flokknum
+              Gildisrafeindir eru rafeindirnar á ysta hvolfi atóms. Fjöldi þeirra ræðst af flokknum
               sem frumefnið er í.
             </p>
             <GroupRule />

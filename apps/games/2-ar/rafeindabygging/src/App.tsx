@@ -304,7 +304,7 @@ function App() {
               </Fragment>
             ))}
 
-            {/* Not a level: the bridge to Lewis-formúlur, with its own ten questions. Its best
+            {/* Not a level: the bridge to Lewis-myndir, with its own ten questions. Its best
                 count shows on the card and counts toward nothing else. */}
             <MenuCard
               tone="aefing"
@@ -372,7 +372,7 @@ function App() {
           </div>
           <div className="mt-3 text-center text-xs text-warm-500">
             <strong>Námsleiðin:</strong> Lögmál Hess → Lífræn nafnagift → Hvarfhraði →{' '}
-            <u>Rafeindabygging</u> → Oxun og afoxun → Lewis-formúlur → VSEPR → Millisameindakraftar
+            <u>Rafeindabygging</u> → Oxun og afoxun → Lewis-myndir → VSEPR → Millisameindakraftar
           </div>
           <div className="mt-2 text-center text-xs text-warm-400">Kafli 6 — Efnafræði 2e</div>
           <MoreGamesLink href={gamesList} />

@@ -166,7 +166,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         lab: true,
       },
       {
-        title: 'Lewis-formúlur',
+        title: 'Lewis-myndir',
         description: 'Teiknaðu sameindir og sýndu hvar gildisrafeindirnar eru',
         slug: 'lewis-structures',
       },

@@ -21,7 +21,7 @@ import { check, options, playChoice, question, retry, startQuiz, verdict } from 
 const SHAPE_NAMES = [
   'Línuleg',
   'Þríhyrn',
-  'Beygð',
+  'Bogin',
   'Ferflötung',
   'pýramídi',
   'Áttflötung',
@@ -125,7 +125,7 @@ describe('the verdict', () => {
     check(ui);
     expect(verdict(container)).toContain('Rangt');
     expect(verdict(container)).toContain('Rétt svar: 4 svæði rafeindaþéttleika');
-    expect(verdict(container)).toMatch(/2 tengisvæði \+ 2 stök pör = 4 svæði rafeindaþéttleika/);
+    expect(verdict(container)).toMatch(/2 tengisvæði \+ 2 ótengd pör = 4 svæði rafeindaþéttleika/);
     expect(container.textContent).toContain(
       'Eintengi, tvítengi og þrítengi eru hvert um sig eitt svæði'
     );
@@ -139,6 +139,6 @@ describe('the verdict', () => {
     check(ui);
     // The panel's own heading; the option's note has lost its "Rétt!".
     expect(container.textContent!.match(/Rétt!/g)).toHaveLength(1);
-    expect(verdict(container)).toMatch(/2 tengisvæði \+ 2 stök pör = 4 svæði rafeindaþéttleika/);
+    expect(verdict(container)).toMatch(/2 tengisvæði \+ 2 ótengd pör = 4 svæði rafeindaþéttleika/);
   });
 });

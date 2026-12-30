@@ -1,5 +1,5 @@
 /**
- * Valence electrons and Lewis symbols, worked out from Z, for the bridge to Lewis-formúlur. The
+ * Valence electrons and Lewis symbols, worked out from Z, for the bridge to Lewis-myndir. The
  * book: ch. 6 (m68734) for valence and core electrons and for ions ("Rafeindaskipan jóna"), ch. 7
  * (m68739) for Lewis symbols.
  *

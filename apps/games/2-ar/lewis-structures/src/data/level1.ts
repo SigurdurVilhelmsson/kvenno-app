@@ -115,7 +115,7 @@ export const challenges: Level1Challenge[] = [
       solution: '2 × 1 + 1 × 6 = 2 + 6 = 8 gildisrafeindir.',
     },
     explanation:
-      'H₂O: 2 × 1 + 1 × 6 = 8 gildisrafeindir. Þær þarf að telja áður en Lewis-formúla er teiknuð.',
+      'H₂O: 2 × 1 + 1 × 6 = 8 gildisrafeindir. Þær þarf að telja áður en Lewis-mynd er teiknuð.',
   },
   {
     id: 4,
@@ -156,7 +156,7 @@ export const challenges: Level1Challenge[] = [
       solution: '1 × 4 + 2 × 6 = 4 + 12 = 16 gildisrafeindir.',
     },
     explanation:
-      'CO₂: 1 × 4 + 2 × 6 = 16 gildisrafeindir. Það eru 8 rafeindapör, sem skiptast á tengi og stök pör.',
+      'CO₂: 1 × 4 + 2 × 6 = 16 gildisrafeindir. Það eru 8 rafeindapör, sem skiptast á tengi og ótengd pör.',
   },
   {
     id: 6,
@@ -184,7 +184,7 @@ export const challenges: Level1Challenge[] = [
     title: 'Áttureglan',
     type: 'octet_rule',
     question:
-      'Hversu margar rafeindir hefur súrefni í ysta hvolfi þegar það hefur myndað tengi og uppfyllir átturegluna?',
+      'Hversu margar rafeindir hefur súrefni á ysta hvolfi þegar það hefur myndað tengi og uppfyllir átturegluna?',
     correctAnswer: 8,
     options: [
       {
@@ -219,12 +219,12 @@ export const challenges: Level1Challenge[] = [
         'Áttureglan segir hve margar rafeindir eru í kringum flest atóm sem hafa myndað tengi.',
       strategy: 'Hugsaðu um eðalgösin: þau eru stöðug vegna þess að ysta hvolf þeirra er fullt.',
       method:
-        'Flest atóm mynda tengi þannig að þau hafi 8 rafeindir í ysta hvolfi, eins og eðalgösin.',
-      solution: 'Súrefni hefur þá 8 rafeindir í ysta hvolfi.',
+        'Flest atóm mynda tengi þannig að þau hafi 8 rafeindir á ysta hvolfi, eins og eðalgösin.',
+      solution: 'Súrefni hefur þá 8 rafeindir á ysta hvolfi.',
     },
     revealsAt: 3,
     explanation:
-      'Áttureglan: flest atóm mynda tengi þannig að þau hafi 8 rafeindir í ysta hvolfi, eins og eðalgösin.',
+      'Áttureglan: flest atóm mynda tengi þannig að þau hafi 8 rafeindir á ysta hvolfi, eins og eðalgösin.',
   },
   {
     id: 8,
@@ -235,7 +235,7 @@ export const challenges: Level1Challenge[] = [
     has: 7,
     correctAnswer: 1,
     hints: {
-      topic: 'Áttureglan miðar við 8 rafeindir í ysta hvolfi.',
+      topic: 'Áttureglan miðar við 8 rafeindir á ysta hvolfi.',
       strategy: 'Berðu 8 saman við gildisrafeindirnar sem atómið hefur.',
       method: 'Rafeindir sem vantar = 8 − gildisrafeindir',
       solution: '8 − 7 = 1 rafeind. Þess vegna myndar Cl yfirleitt eitt tengi.',

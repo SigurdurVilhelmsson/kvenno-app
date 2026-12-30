@@ -11021,6 +11021,37 @@ corrected with each sweep.
   `✓: sama neðri tala.`. With the longer word the heading broke into two lines and the key into
   three on a phone, and the buttons fell under a 375 by 548 screen. A reading, not his words.
 
+### C102. The terms ruled on 2026-12-29, swept (site text review)
+
+Siggi ruled 34 of the review's 41 term rows on 2026-12-29 (C101). They are swept in three PRs by
+subject. Each term has its line in `ordabok.md` and its row in `governed-terms.test.ts`, and
+`CLAUDE.md`'s term table is corrected where a ruling replaces an earlier one.
+
+**Sweep 1, bonding and shape words (Year 2 games, Lífræn efnahvörf, the hub):**
+
+- `ótengt rafeindapar` and `tengt rafeindapar` for a lone and a bonding pair (about 295 places),
+  replacing `stakt rafeindapar` of 2026-09-23. The electrons are `tengdar` and `ótengdar rafeindir`
+  in Formleg hleðsla og vokmyndir, as he noted.
+- `Lewis-mynd`. The game is **Lewis-myndir** on the hub card, in its tab title, its header and every
+  Year 2 `Námsleiðin` line. Its folder, address and saved progress keep `lewis-structures`.
+- `tvískautsvægi efnatengis` for a bond's moment, in full wherever the molecule's own
+  `tvískautsvægi` is on the screen (`tvískautsvægi tengjanna þriggja`).
+- `rúmfræði rafeindapara`, `sameindabygging` and `bogin` in VSEPR-rúmfræði.
+- Electrons are `á` a shell in the Year 2 games too (`á ysta hvolfi`, Q4 and Q8 to Q10).
+
+**Claude's readings in it, for Siggi to overrule:**
+
+- [ ] **The practice `Besta formúlan` is now `Besta myndin`**, and inside the game a bare `mynd`
+      stands for the Lewis picture (`Myndin er tilbúin`). His ruling of 2026-12-24 on that name
+      (C48) chose `Besta` over `Æskilegasta`; the second word follows the term.
+- [ ] **A subshell or an orbital keeps `í` before a shell** (`4s er í fjórða hvolfi`,
+      `Undirhvolfið 3d er ekki í ysta hvolfinu`), since it is a part of the shell. Only electrons
+      and electron pairs are `á` it.
+- [ ] **The shape's option reads `Bogin`**, feminine with `sameindabygging`, as the edited textbook
+      writes it (`sameindabyggingin er bogin`). The glossary's headword is `boginn`.
+- [ ] **`rúmfræði rafeindapara` never takes the article**, as in the textbook, so
+      `Rafeindalögunin er ferflötungur` became `Rúmfræði rafeindapara er ferflötungur`.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

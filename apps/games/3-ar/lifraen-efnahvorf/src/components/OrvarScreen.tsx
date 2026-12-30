@@ -71,7 +71,7 @@ function Page({ onStart }: { onStart: () => void }) {
       words={
         <>
           <p>
-            Sveigð ör sýnir hvert eitt rafeindapar fer. Hún byrjar þar sem parið er, á stöku pari
+            Sveigð ör sýnir hvert eitt rafeindapar fer. Hún byrjar þar sem parið er, á ótengdu pari
             eða í tengi og endar við atómið sem fær það.
           </p>
           <InfoBox kind="remember">

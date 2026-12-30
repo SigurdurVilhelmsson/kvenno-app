@@ -420,7 +420,7 @@ export function LewisDrawingCanvas({
       )}
       {remaining < 0 && (
         <div className="text-xs text-amber-800 bg-amber-50 rounded px-2 py-1 mt-2 phone:mt-1 text-center">
-          Of margar rafeindir eru notaðar. Fjarlægðu tengi eða stök pör.
+          Of margar rafeindir eru notaðar. Fjarlægðu tengi eða ótengd pör.
         </div>
       )}
     </>
@@ -443,7 +443,7 @@ export function LewisDrawingCanvas({
             : 'w-full max-w-[420px]'
         }
         role="img"
-        aria-label={`Teikniborð fyrir Lewis-formúlu ${molecule}`}
+        aria-label={`Teikniborð fyrir Lewis-mynd ${molecule}`}
       >
         {/* Bonds */}
         {geometry.bonds.map((_, i) => renderBond(i))}
@@ -532,7 +532,7 @@ export function LewisDrawingCanvas({
         {compact ? (
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-              <div className="text-sm font-semibold text-warm-700">Stök rafeindapör:</div>
+              <div className="text-sm font-semibold text-warm-700">Ótengd rafeindapör:</div>
               <div className="flex items-baseline gap-1 text-xs text-warm-500 tabular-nums">
                 <span>Alls</span>
                 <span className="text-base font-bold text-warm-800">{totalElectrons}</span>
@@ -549,7 +549,7 @@ export function LewisDrawingCanvas({
             {counterNotes}
           </div>
         ) : (
-          <div className="text-sm font-semibold text-warm-700">Stök rafeindapör:</div>
+          <div className="text-sm font-semibold text-warm-700">Ótengd rafeindapör:</div>
         )}
 
         {/* Central atom. The label names it; the round coloured badge beside it was the
@@ -566,7 +566,7 @@ export function LewisDrawingCanvas({
             <button
               onClick={() => adjustLP(-1, -1)}
               disabled={centralLP === 0 || !canInteract}
-              aria-label={`Taka stakt par af ${centralAtom} (miðatóm)`}
+              aria-label={`Taka ótengt par af ${centralAtom} (miðatóm)`}
               className={`${STEP_BTN} bg-warm-200 hover:bg-warm-300 text-warm-700`}
             >
               −
@@ -575,7 +575,7 @@ export function LewisDrawingCanvas({
             <button
               onClick={() => adjustLP(-1, 1)}
               disabled={remaining < 2 || !canInteract}
-              aria-label={`Bæta stöku pari við ${centralAtom} (miðatóm)`}
+              aria-label={`Bæta ótengdu pari við ${centralAtom} (miðatóm)`}
               className={`${STEP_BTN} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
             >
               +
@@ -611,7 +611,7 @@ export function LewisDrawingCanvas({
                     <button
                       onClick={() => adjustLP(i, -1)}
                       disabled={surroundingLP[i] === 0 || !canInteract}
-                      aria-label={`Taka stakt par af ${atomLabel(i)} (ytri)`}
+                      aria-label={`Taka ótengt par af ${atomLabel(i)} (ytri)`}
                       className={`${STEP_BTN} bg-warm-200 hover:bg-warm-300 text-warm-700`}
                     >
                       −
@@ -620,7 +620,7 @@ export function LewisDrawingCanvas({
                     <button
                       onClick={() => adjustLP(i, 1)}
                       disabled={remaining < 2 || !canInteract}
-                      aria-label={`Bæta stöku pari við ${atomLabel(i)} (ytri)`}
+                      aria-label={`Bæta ótengdu pari við ${atomLabel(i)} (ytri)`}
                       className={`${STEP_BTN} bg-kvenno-orange-100 hover:bg-kvenno-orange-200 text-kvenno-orange-800`}
                     >
                       +
@@ -633,7 +633,7 @@ export function LewisDrawingCanvas({
         )}
 
         {!hasNonH && (
-          <div className="text-xs text-warm-500 italic">Vetni (H) hefur aldrei stök pör.</div>
+          <div className="text-xs text-warm-500 italic">Vetni (H) hefur aldrei ótengd pör.</div>
         )}
       </div>
 
@@ -689,7 +689,7 @@ export function LewisDrawingCanvas({
             Lausn
           </div>
           {solution.correct ? (
-            <p className="text-sm text-amber-900">Formúlan er eins og lausnin. Ýttu á Athuga.</p>
+            <p className="text-sm text-amber-900">Myndin er eins og lausnin. Ýttu á Athuga.</p>
           ) : (
             <ul className="text-sm text-amber-900 space-y-1">
               {solution.bondErrors.map((e, i) => (

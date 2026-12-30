@@ -4,10 +4,10 @@
  *
  * Each outcome is the book's (Efnafræði 2e, kafli 7, „Sameindabygging og skautun“, m68742):
  * metan is a ferflötungur with 109,5° between its bonds; vatn is bent „með horn sem er aðeins
- * minna en 109,5°. Reyndar er tengihornið 104,5°“, because „stök rafeindapör taka stærri svæði
+ * minna en 109,5°. Reyndar er tengihornið 104,5°“, because „ótengd rafeindapör taka stærri svæði
  * en tengirafeindir“; and skautaðar sameindir „raða sér upp þegar þær eru settar í rafsvið“.
  * The tetrahedral angle and which of the two molecules is polar are worked out, the first from
- * the shape's corners and the second by adding the tengisvægi.
+ * the shape's corners and the second by adding the bond moments.
  */
 import { formatDecimal } from '@shared/utils';
 
@@ -62,7 +62,7 @@ export interface KannaStep {
   explanation: string;
 }
 
-/** Which of the two turns in a field: the one whose tengisvægi do not cancel. */
+/** Which of the two turns in a field: the one whose bond moments do not cancel. */
 const TURNS = (() => {
   const [co2, h2o] = [polarity(CO2).polar, polarity(H2O).polar];
   if (co2 && h2o) return 'baedar';
@@ -73,7 +73,7 @@ const TURNS = (() => {
 export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'metan',
-    setup: `Lewis-formúla metans, CH₄, er teiknuð á blað. Á blaðinu eru ${degrees(PAPER_ANGLE)} á milli tengjanna.`,
+    setup: `Lewis-mynd metans, CH₄, er teiknuð á blað. Á blaðinu eru ${degrees(PAPER_ANGLE)} á milli tengjanna.`,
     question: 'Hvert er H–C–H-hornið í sameindinni sjálfri?',
     options: [
       { id: 'blad', label: `${degrees(PAPER_ANGLE)}, eins og á blaðinu` },
@@ -86,7 +86,7 @@ export const KANNA_STEPS: KannaStep[] = [
   {
     id: 'vatn',
     setup:
-      'Um súrefnið í vatni, H₂O, eru líka fjögur svæði rafeindaþéttleika, eins og um kolefnið í metani. Tvö þeirra eru tengi og tvö eru stök rafeindapör.',
+      'Um súrefnið í vatni, H₂O, eru líka fjögur svæði rafeindaþéttleika, eins og um kolefnið í metani. Tvö þeirra eru tengi og tvö eru ótengd rafeindapör.',
     question: 'Hvert er H–O–H-hornið?',
     options: [
       { id: 'linuleg', label: `${degrees(180)}: sameindin er línuleg` },
@@ -95,7 +95,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'meira', label: `Aðeins meira en ${degrees(TETRAHEDRAL_ANGLE)}` },
     ],
     outcome: WATER_ANGLE < TETRAHEDRAL_ANGLE ? 'minna' : 'meira',
-    explanation: `Svæðin fjögur raðast í ferflötung, svo sameindin er beygð en ekki línuleg. Stök rafeindapör taka meira rými en tengi og þrýsta tengjunum tveimur saman: hornið mælist ${degrees(WATER_ANGLE)}, aðeins minna en ${degrees(TETRAHEDRAL_ANGLE)}.`,
+    explanation: `Svæðin fjögur raðast í ferflötung, svo sameindin er bogin en ekki línuleg. Ótengd rafeindapör taka meira rými en tengi og þrýsta tengjunum tveimur saman: hornið mælist ${degrees(WATER_ANGLE)}, aðeins minna en ${degrees(TETRAHEDRAL_ANGLE)}.`,
   },
   {
     id: 'svid',
@@ -110,9 +110,9 @@ export const KANNA_STEPS: KannaStep[] = [
     ],
     outcome: TURNS,
     explanation:
-      'Hvert skautað tengi hefur tengisvægi, sem er teiknað sem ör að rafneikvæðara atóminu. Í línulegu koldíoxíði vísa örvarnar tvær í gagnstæðar áttir og jafnast út: sameindin er óskautuð. Vatn er beygt, svo örvarnar leggjast saman og sameindin er skautuð, með neikvæða endann við O-atómið.',
+      'Hvert skautað tengi hefur tvískautsvægi, sem er teiknað sem ör að rafneikvæðara atóminu. Í línulegu koldíoxíði vísa örvarnar tvær í gagnstæðar áttir og jafnast út: sameindin er óskautuð. Vatn er bogið, svo örvarnar leggjast saman og sameindin er skautuð, með neikvæða endann við O-atómið.',
   },
 ];
 
 export const KANNA_SUMMARY =
-  'Lewis-formúla sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru og stök rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.';
+  'Lewis-mynd sýnir hvaða atóm tengjast en ekki lögunina. Lögunin ræðst af því að svæði rafeindaþéttleika um miðatómið halda sig sem lengst hvert frá öðru og ótengd rafeindapör taka meira rými en tengi. Lögunin ræður svo hvort sameind með skautuð tengi er skautuð. Í 1. hluta, VSEPR-kenning, er farið yfir lögunina skref fyrir skref.';

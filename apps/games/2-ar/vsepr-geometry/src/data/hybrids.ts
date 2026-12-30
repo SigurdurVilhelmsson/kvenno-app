@@ -38,7 +38,7 @@ export function hybridOf(regions: number): Hybrid {
   return found;
 }
 
-/** The arrangement's name, the same word part 2 uses for rafeindalögun. */
+/** The arrangement's name, the same word part 2 uses for rúmfræði rafeindapara. */
 export const arrangementOf = (hybrid: Hybrid) => ELECTRON_GEOMETRY_NAME[hybrid.regions];
 
 /** `1 s-svigrúm og 2 p-svigrúm`: what is blended, in words. */

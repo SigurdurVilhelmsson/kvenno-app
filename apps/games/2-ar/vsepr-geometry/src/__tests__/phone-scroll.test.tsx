@@ -203,7 +203,7 @@ describe('Part 1, explore', () => {
     width = 'desktop';
     boxTop = 100;
     const { view } = start();
-    fireEvent.click(view.getByRole('radio', { name: /^Beygð .*H₂O/ }));
+    fireEvent.click(view.getByRole('radio', { name: /^Bogin .*H₂O/ }));
     expect(scrollBy).not.toHaveBeenCalled();
   });
 });
@@ -227,7 +227,7 @@ describe('Part 1, questions', () => {
 
   it('after Athuga focuses the verdict, and drops a Næsta press within 400 ms', () => {
     const { view, container } = toQuiz();
-    fireEvent.click(view.getByRole('radio', { name: 'Beygð' }));
+    fireEvent.click(view.getByRole('radio', { name: 'Bogin' }));
     athuga(view);
 
     expect(isVerdict(focused())).toBe(true);
@@ -271,12 +271,12 @@ describe('Part 1, questions', () => {
 
   it('"Reyna aftur" returns focus to the options, with the wrong pick cleared', () => {
     const { view } = toQuiz();
-    fireEvent.click(view.getByRole('radio', { name: 'Beygð' }));
+    fireEvent.click(view.getByRole('radio', { name: 'Bogin' }));
     athuga(view);
     clock += 500;
     fireEvent.click(view.getByRole('button', { name: 'Reyna aftur' }));
     expect(focused()?.closest('[role="radiogroup"]')).not.toBeNull();
-    expect(view.getByRole('radio', { name: 'Beygð' }).getAttribute('aria-checked')).toBe('false');
+    expect(view.getByRole('radio', { name: 'Bogin' }).getAttribute('aria-checked')).toBe('false');
   });
 
   it('opening the hint moves focus to it', () => {
@@ -290,7 +290,7 @@ describe('Part 1, questions', () => {
     boxTop = 200;
     const { view } = toQuiz();
     scrollBy.mockClear();
-    fireEvent.click(view.getByRole('radio', { name: 'Beygð' }));
+    fireEvent.click(view.getByRole('radio', { name: 'Bogin' }));
     athuga(view);
     expect(isVerdict(focused())).toBe(true);
     clock += 500;
@@ -341,7 +341,7 @@ describe('2. Spá fyrir um lögun', () => {
 
     next();
     expect(position(container)).toBe('2 af 30');
-    expect(focused()?.textContent).toBe('Hver er sameindarlögun H₂O?');
+    expect(focused()?.textContent).toBe('Hver er sameindabygging H₂O?');
     expect(focused()?.hasAttribute('data-item-start')).toBe(true);
   });
 
@@ -386,7 +386,7 @@ describe('2. Spá fyrir um lögun', () => {
     const { count, next, check, pick, container } = start();
     count('2', '2');
     next();
-    pick('Beygð');
+    pick('Bogin');
     scrollBy.mockClear();
     check();
     // Its box is told apart by the mark it carries, and sits above the step.
@@ -399,7 +399,7 @@ describe('2. Spá fyrir um lögun', () => {
     const { view, count, next, check, pick, container } = start();
     count('2', '2');
     next();
-    pick('Beygð');
+    pick('Bogin');
     check();
     next();
     const field = view.getByLabelText(/tengihorni/) as HTMLInputElement;
@@ -413,7 +413,7 @@ describe('2. Spá fyrir um lögun', () => {
     const { view, count, next, check, pick, container } = start();
     count('2', '2');
     next();
-    pick('Beygð');
+    pick('Bogin');
     check();
     next();
     fireEvent.change(view.getByLabelText(/tengihorni/), { target: { value: '104,5' } });
@@ -421,8 +421,8 @@ describe('2. Spá fyrir um lögun', () => {
     next();
     // The explanation is not an item of the run: the bar still says 3 of 30.
     expect(position(container)).toBe('3 af 30');
-    expect(focused()?.textContent).toMatch(/^Útskýrðu af hverju sameindarlögun H₂O er beygð/);
-    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Stöku pörin ýta.' } });
+    expect(focused()?.textContent).toMatch(/^Útskýrðu af hverju sameindabygging H₂O er bogin/);
+    fireEvent.change(view.getByRole('textbox'), { target: { value: 'Ótengdu pörin ýta.' } });
     fireEvent.click(view.getByRole('button', { name: 'Áfram' }));
     expect(focused()?.getAttribute('role')).toBe('group');
     expect(focused()?.textContent).toMatch(/^Dæmi um útskýringu:/);
@@ -440,7 +440,7 @@ describe('2. Spá fyrir um lögun', () => {
     const { view, count, next, check, pick } = start();
     count('2', '2');
     next();
-    pick('Beygð');
+    pick('Bogin');
     check();
     expect(isVerdict(focused())).toBe(true);
     expect(scrollBy).not.toHaveBeenCalled();

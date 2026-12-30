@@ -200,7 +200,7 @@ There are no side files. Run the tests from the repo root:
 
 ## Gildisrafeindir og jónir (2026-11-15)
 
-The `Æfing` card after part 3 opens the bridge to Lewis-formúlur, the one February's spec
+The `Æfing` card after part 3 opens the bridge to Lewis-myndir, the one February's spec
 asked for (year-2 audit, Phase 3). It is not a level: it does not count toward `N af 3 hlutum
 lokið`, though its card shows the best count since 2026-12-22. Its teaching page has valence and core electrons (book ch. 6, m68734), Lewis symbols (ch. 7,
 m68739) and the configurations of ions (m68734, "Rafeindaskipan jóna"); an ungraded Kanna takes

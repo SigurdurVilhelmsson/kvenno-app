@@ -47,7 +47,7 @@ describe('Part 2: the board and the structure shown after it agree', () => {
     for (const name of [/^Tengi 1 af 2/, /^Tengi 2 af 2/]) {
       fireEvent.click(ui.getByRole('button', { name }));
     }
-    const plus = ui.getByRole('button', { name: 'Bæta stöku pari við O (miðatóm)' });
+    const plus = ui.getByRole('button', { name: 'Bæta ótengdu pari við O (miðatóm)' });
     fireEvent.click(plus);
     fireEvent.click(plus);
 
@@ -68,7 +68,7 @@ describe('Part 2: the board and the structure shown after it agree', () => {
     const onBoard = offsets(board);
 
     fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
-    const shown = ui.getByRole('img', { name: 'Lewis-formúla fyrir H₂O' });
+    const shown = ui.getByRole('img', { name: 'Lewis-mynd fyrir H₂O' });
     expect(shown.hasAttribute('data-lewis-structure')).toBe(true);
     expectBookPen(shown);
     expect(symbolsOf(shown).sort()).toEqual(['H', 'H', 'O']);

@@ -34,7 +34,7 @@ export interface VSEPRMolecule {
  * The bonds to draw from the central atom, in the order the surrounding atoms are listed, for the
  * molecules whose bonds are not all single. Every other molecule here is drawn with single bonds.
  *
- * CO₂ is O=C=O. SO₂ is drawn as the first of the two vokmyndir Lewis-formúlur teaches for it, one
+ * CO₂ is O=C=O. SO₂ is drawn as the first of the two vokmyndir Lewis-myndir teaches for it, one
  * double bond and one single (`FormalChargeExample.tsx`), so the two games show the same molecule.
  * Until 2026-11-02 every bond was single, so both were drawn as if O–C–O.
  */

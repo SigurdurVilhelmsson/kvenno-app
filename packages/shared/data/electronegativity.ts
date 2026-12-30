@@ -3,7 +3,7 @@
  * kafli 7, „Samgild tengi“, module m68738, the figure `CNX_Chem_07_02_ENTable`).
  *
  * **Why this file exists.** Two games reason from these numbers: `2-ar/lewis-structures` weighs
- * where a negative formal charge sits, and `2-ar/vsepr-geometry` draws a bond's tengisvægi with
+ * where a negative formal charge sits, and `2-ar/vsepr-geometry` draws a bond's moment with
  * a length in proportion to the difference. Each typing its own would be how two games come to
  * disagree about one bond, so the rows live here, as `elements.ts` holds the atomic masses.
  *

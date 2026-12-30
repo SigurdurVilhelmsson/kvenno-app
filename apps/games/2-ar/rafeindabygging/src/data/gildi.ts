@@ -79,8 +79,8 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
     options: [
       { value: 5 },
       { value: 15, slip: '15 er sætistala fosfórs, fjöldi allra rafeinda atómsins.' },
-      { value: 3, slip: 'Þú taldir aðeins 3p. 3s-rafeindirnar eru líka í ysta hvolfinu, n = 3.' },
-      { value: 2, slip: 'Þú taldir aðeins 3s. 3p-rafeindirnar eru líka í ysta hvolfinu, n = 3.' },
+      { value: 3, slip: 'Þú taldir aðeins 3p. 3s-rafeindirnar eru líka á ysta hvolfinu, n = 3.' },
+      { value: 2, slip: 'Þú taldir aðeins 3s. 3p-rafeindirnar eru líka á ysta hvolfinu, n = 3.' },
     ],
   },
   {
@@ -93,9 +93,9 @@ export const GILDI_ITEMS: readonly GildiItem[] = [
       { value: 7 },
       {
         value: 17,
-        slip: 'Þú taldir 3d¹⁰ með. Það er ekki í ysta hvolfinu, n = 4, og telst til kjarnarafeinda.',
+        slip: 'Þú taldir 3d¹⁰ með. Það er ekki á ysta hvolfinu, n = 4, og telst til kjarnarafeinda.',
       },
-      { value: 5, slip: 'Þú taldir aðeins 4p. 4s-rafeindirnar eru líka í ysta hvolfinu, n = 4.' },
+      { value: 5, slip: 'Þú taldir aðeins 4p. 4s-rafeindirnar eru líka á ysta hvolfinu, n = 4.' },
       { value: 35, slip: '35 er sætistala bróms, fjöldi allra rafeinda atómsins.' },
     ],
   },

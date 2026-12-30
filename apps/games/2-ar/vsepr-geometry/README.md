@@ -1,7 +1,7 @@
 # VSEPR-rúmfræði
 
 Seventh of the eight Year 2 games in the order the course teaches (`Námsleiðin`), between
-Lewis-formúlur and Millisameindakraftar. The game teaches how the number of `svæði
+Lewis-myndir and Millisameindakraftar. The game teaches how the number of `svæði
 rafeindaþéttleika` around a central atom, bonding domains and lone pairs together, fixes a
 molecule's electron geometry, its shape and its bond angles; and then `svigrúmablöndun` and
 polarity. The menu cites `Kaflar 7–8 — Efnafræði 2e`.
@@ -40,7 +40,7 @@ menu card shows the level's best count, and progress saved before counts were ke
   a line under the question says so (`EXPLANATION_NOTE`), `Áfram` is open from the start, and
   a skipped box is not shown beside the example. Until then `Áfram` opened at ten characters.
 - **Part 3** opens on a teaching page (`components/OrbitalsPage.tsx`) in the order its questions
-  come: how an atom's orbitals blend, what σ- and π-tengi are, and how tengisvægi add up. The
+  come: how an atom's orbitals blend, what σ- and π-tengi are, and how the bonds' tvískautsvægi add up. The
   questions (`components/Level3.tsx`, `data/part3.ts`) are 4 hybridization, 4 polarity, 2
   multi-centre (C₂H₄, C₂H₂), 4 σ/π and 2 dipole questions through the same loop, options shuffled
   per question. Once a hybridization question is settled `HybridPicture` shows which orbitals
@@ -83,7 +83,7 @@ through the shared `PredictionStep`, never counted, so the card comes back `Loki
    pressed.
 3. **Rafsvið.** Koldíoxíð and vatn both have two polar bonds; which turns in a field? Both lie
    between two plates with the field off, and then on. The outcome also draws each molecule's
-   tengisvægi and the arrows laid end to end.
+   tvískautsvægi tengjanna and the arrows laid end to end.
 
 Every number is worked out: the tetrahedral angle from the shape's corners, the paper's 90° from
 the flat cross, the third outcome by adding the arrows. Only water's 104,5° is the book's
@@ -102,7 +102,7 @@ offered in the same order: negative at one kind of atom, at the other, or óskau
   sentence. Do not add a molecule the book does not rule on: the model below was checked on
   these and on nothing else.
 - **Nothing about an answer is stored.** A molecule is atoms on the corners of a shape
-  (`utils/dipoles.ts`, `SHAPE_SITES`). A bond's tengisvægi is a vector along the bond toward
+  (`utils/dipoles.ts`, `SHAPE_SITES`). A bond's tvískautsvægi is a vector along the bond toward
   the more electronegative atom, as long as the difference; the molecule is polar when the
   vectors' sum is not zero, and the negative end is where the sum points. The options, the
   right answer, the reason and both drawings come from that.
@@ -111,7 +111,7 @@ offered in the same order: negative at one kind of atom, at the other, or óskau
   whether the arrows cancel and where they point for these eight. It cannot rank two polar
   molecules (NH₃ beside NF₃), and nothing here asks it to.
 - **Electronegativities are shared**: `packages/shared/data/electronegativity.ts`, the book's
-  one-decimal Pauling values from its figure in m68738, which Lewis-formúlur's formal-charge
+  one-decimal Pauling values from its figure in m68738, which Lewis-myndir's formal-charge
   reasoning now reads too. A value that is not in the book's figure does not go in.
 - **The arrows are the answer, so they come with the last verdict only.** A first wrong try is
   told what the chosen answer claims and how to test it (`firstMiss`), with no number and no
@@ -121,7 +121,7 @@ offered in the same order: negative at one kind of atom, at the other, or óskau
   an orange sum arrow otherwise.
 - **Drawings** (`components/DipoleViews.tsx`) are SVG, not the 3D viewer: bonds in the page as
   lines, toward the reader as wedges, away as dashes; CO₂'s double bonds; lone pairs as dots.
-  A molecule's own scale gives its largest tengisvægi the longest arrow a bond holds, which is
+  A molecule's own scale gives its largest bond moment the longest arrow a bond holds, which is
   all a sum needs; two drawings meant to be compared share one scale (`scaleOf` of both), so on
   the opening page B–F's arrow is five times C–H's. Each drawing carries a sentence for a
   screen reader (`drawingLabel`, `sumLabel`), with the arrows only once drawn.
@@ -261,9 +261,9 @@ part 3 alone and congratulated a student who had played only that; it is gone.
 
 **Part 2's count step grades domains (decision 67).** CO₂'s key is 2, so a field labelled for
 bonding pairs marked a student who counted four wrong. The fields are `Tengisvæði` and `Stök pör`,
-the feedback reads `2 tengisvæði og 2 stök pör`, and the hint says a single, double or triple bond
+the feedback reads `2 tengisvæði og 2 ótengd pör`, and the hint says a single, double or triple bond
 is one domain. `level2-feedback.test.tsx` holds this and five more fixes, among them a hint that
-gave carbon in CO₂ two valence electrons, `1 stök pör`, and XeF₄'s lone pairs said to shrink an
+gave carbon in CO₂ two valence electrons, `1 ótengd pör`, and XeF₄'s lone pairs said to shrink an
 angle that stays 90°.
 
 **Part 1's questions gave answers away.** The picture's accessible name was the shape's name, the
@@ -282,7 +282,7 @@ explanation contradicted itself (decision 69, rewritten in Brown's δ− convent
 **Terminology (decision 20's VSEPR part, 2026-10-01).** `svigrúmablöndun`, `svæði
 rafeindaþéttleika` (shortened to `svæði`, never `svið`), the glossary's shape names
 (`Þríhyrningslaga flatt`, `Þríhyrningslaga pýramídi`, `Vegasalt`, `Ferningslaga flatt`), the book's
-`Þríhyrndur tvípýramídi`, `Ferflötungur` (confirmed by Siggi 2026-10-23), `stakt par` / `stök pör`,
+`Þríhyrndur tvípýramídi`, `Ferflötungur` (confirmed by Siggi 2026-10-23), `ótengt par` / `ótengd pör`,
 and `tengi` for a bond. Decision 6 (c) removed the English shape subtitles, glosses and the pair
 abbreviations; decision 7 replaced the d-orbital account in part 2's PCl₅ and SF₆ explanations with
 the central atom's size. `__tests__/icelandic-text.test.ts` bans each old form, scanning comments
@@ -347,7 +347,7 @@ src/data/kanna.ts                        Kanna's three steps, the angles worked 
 src/data/skautun.ts                      the eight molecules, the options, firstMiss, the reasons
 src/data/bonds.ts                        the six molecules, the prediction, every slip and reason
 src/utils/bonding.ts                     svigrúmablöndun and σ and π counts from a structure
-src/utils/dipoles.ts                     SHAPE_SITES, bondMoments, polarity: the tengisvægi added up
+src/utils/dipoles.ts                     SHAPE_SITES, bondMoments, polarity: the bonds' tvískautsvægi added up
 src/utils/regions.ts                     REGION_SHAPES: corners, angles and the run Spila plays
 src/utils/slips.ts                       part 2's first-wrong sentences: countSlip, shapeSlip, angleSlip
 src/utils/bondAngles.ts                  parseAngles, SHAPE_ANGLES, gradeBondAngle
@@ -387,7 +387,7 @@ three").
 - **A question shows the picture its answer is read from.** part 2 drew the Lewis formula in typewriter text, where three of the ten joined a lone pair to the atom with a stroke that read as a bond, and part 1 had none. `LewisFormula` draws every valence electron, and `lewis-formula.test.tsx` counts them.
 - **Part 3 teaches before it asks.** It opened on a question about `sp³`, with a reference table under it as the only help. `OrbitalsPage` explains the three ideas; its example molecules, BeF₂ and OF₂, are asked about
   nowhere.
-- **`tengisvægi` is one bond's, `tvískautsvægi` the whole molecule's.** The questions used the second
+- **`tvískautsvægi efnatengis` is one bond's (`tvískautsvægi tengisins`, `tengjanna`), `tvískautsvægi sameindarinnar` the whole molecule's** (Siggi, 2026-12-29; until then the bond's was a one-word compound). The questions used the second
   for both.
 - **`Algeng villa:` names a slip.** part 1's notes gave a rule under that heading.
 - **Part 3's SF₆ question** says why d-orbitals are needed and for which elements, `í 3. lotu eða
@@ -416,7 +416,7 @@ CO₂'s shape step keeps its one option and counts, the run stays 30 steps, and 
 sp³d² for SF₆ with its hints.
 
 **Fixed 2026-11-02**, found writing this file: CO₂ and SO₂ were drawn with single bonds; they
-are now O=C=O and, as Lewis-formúlur's first vokmynd, O=S–O (`MULTIPLE_BONDS` in
+are now O=C=O and, as Lewis-myndir's first vokmynd, O=S–O (`MULTIPLE_BONDS` in
 `utils/vseprConverter.ts`, `vseprConverter.test.ts`). Part 2's count step read `2.5` as 2 and
 its explanation step marked a 10–20 character answer `Rangt` after Athuga allowed it
 (`wholeCount`, `level2-grading.test.tsx`; the length check went with the optional box on

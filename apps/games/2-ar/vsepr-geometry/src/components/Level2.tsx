@@ -314,12 +314,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const hintText = (): string => {
     if (step === 'count') {
-      return `${molecule.centralAtom} hefur ${VALENCE_ELECTRONS[molecule.centralAtom]} gildisrafeindir. Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi. Hve mörg tengisvæði eru og hve mörg stök pör eru eftir?`;
+      return `${molecule.centralAtom} hefur ${VALENCE_ELECTRONS[molecule.centralAtom]} gildisrafeindir. Hvert tengi við ytra atóm er eitt tengisvæði, hvort sem það er eintengi, tvítengi eða þrítengi. Hve mörg tengisvæði eru og hve mörg ótengd pör eru eftir?`;
     }
     if (step === 'geometry') {
-      return `Sameindarlögun segir aðeins hvar atómin eru. Hvaða form mynda þau þegar ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}?`;
+      return `Sameindabygging segir aðeins hvar atómin eru. Hvaða form mynda þau þegar ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}?`;
     }
-    return `Rafeindalögunin er ${asShape(ELECTRON_GEOMETRY_NAME[molecule.electronDomains])}. Hvaða horn eru milli svæða rafeindaþéttleika í henni? ${molecule.lonePairs === 0 ? 'Hér eru engin stök pör til að breyta þeim.' : 'Hvernig breyta stöku pörin þeim?'}`;
+    return `Rúmfræði rafeindapara er ${asShape(ELECTRON_GEOMETRY_NAME[molecule.electronDomains])}. Hvaða horn eru milli svæða rafeindaþéttleika í henni? ${molecule.lonePairs === 0 ? 'Hér eru engin ótengd pör til að breyta þeim.' : 'Hvernig breyta ótengdu pörin þeim?'}`;
   };
   // The angle step has a second hint behind the first, and it states the angle.
   const moreHints = hintTier === 0 || (step === 'angle' && hintTier === 1);
@@ -331,8 +331,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const reason = (): string => {
     const shapeLine =
       molecule.lonePairs === 0
-        ? 'Ekkert svæðanna er stakt par, svo að sameindarlögunin er sú sama og rafeindalögunin.'
-        : `Rafeindalögunin er ${asShape(molecule.electronGeometry)}, en ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}. Atómin mynda það sem eftir er, svo að sameindarlögunin er ${asShape(molecule.molecularGeometry)}.`;
+        ? 'Ekkert svæðanna er ótengt par, svo að sameindabyggingin er sú sama og rúmfræði rafeindapara.'
+        : `Rúmfræði rafeindapara er ${asShape(molecule.electronGeometry)}, en ${lonePairShare(molecule.electronDomains, molecule.lonePairs)}. Atómin mynda það sem eftir er, svo að sameindabyggingin er ${asShape(molecule.molecularGeometry)}.`;
     if (step === 'count') {
       const sum = `Samtals svæði rafeindaþéttleika: ${molecule.electronDomains}`;
       if (run.isRight) return sum;
@@ -430,11 +430,11 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       // With no box on screen there is nothing left to write: the example answers a question.
       const ask = skipped ? (
         <>
-          Af hverju er sameindarlögun {molecule.formula} {shapeText}?
+          Af hverju er sameindabygging {molecule.formula} {shapeText}?
         </>
       ) : (
         <>
-          Útskýrðu af hverju sameindarlögun {molecule.formula} er {shapeText}:
+          Útskýrðu af hverju sameindabygging {molecule.formula} er {shapeText}:
         </>
       );
       return (
@@ -511,7 +511,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             </div>
             <div>
               <label htmlFor="count-lone" className="block text-sm font-medium text-warm-700 mb-1">
-                Stök pör
+                Ótengd pör
               </label>
               <input
                 id="count-lone"
@@ -531,7 +531,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       );
     }
     if (step === 'geometry') {
-      const question = `Hver er sameindarlögun ${molecule.formula}?`;
+      const question = `Hver er sameindabygging ${molecule.formula}?`;
       return (
         <div className="space-y-4 phone:space-y-0 phone:flex phone:flex-col phone:gap-2">
           {/* What the count step found: the shape is chosen from it. */}
@@ -541,12 +541,12 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               {bondingDomainsPhrase(molecule.bondingPairs)} + {lonePairsPhrase(molecule.lonePairs)}
             </p>
             <p className="mt-1 text-sm text-teal-900">
-              <strong>Rafeindalögun:</strong>{' '}
+              <strong>Rúmfræði rafeindapara:</strong>{' '}
               {inSentence(ELECTRON_GEOMETRY_NAME[molecule.electronDomains])}
             </p>
           </div>
           <p data-item-start className="text-warm-700">
-            Hver er <strong>sameindarlögun</strong> {molecule.formula}?
+            Hver er <strong>sameindabygging</strong> {molecule.formula}?
           </p>
           <OptionList
             options={shapeOptions.map((option) => ({ id: option.id, label: option.name }))}
@@ -762,7 +762,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             <table className="w-full text-xs text-warm-800 sm:text-sm">
               <thead>
                 <tr className="bg-warm-50 text-left">
-                  {['Svæði alls', 'Tengisvæði', 'Stök pör', 'Sameindarlögun', 'Tengihorn'].map(
+                  {['Svæði alls', 'Tengisvæði', 'Ótengd pör', 'Sameindabygging', 'Tengihorn'].map(
                     (heading) => (
                       <th key={heading} scope="col" className="p-1 sm:p-2">
                         {heading}
@@ -785,7 +785,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             </table>
           </div>
           <p className="mt-2 text-xs text-warm-600">
-            Stök pör þrýsta tengjunum saman. Mæld horn í vegasalti og T-laga sameind eru því ögn
+            Ótengd pör þrýsta tengjunum saman. Mæld horn í vegasalti og T-laga sameind eru því ögn
             minni en hér stendur.
           </p>
         </PhoneDisclosure>

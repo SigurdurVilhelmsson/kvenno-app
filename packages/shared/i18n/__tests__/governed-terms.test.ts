@@ -238,9 +238,16 @@ const GOVERNED_TERMS: GovernedTerm[] = [
   {
     english: 'shell',
     correct: 'hvolf',
-    banned: [/rafeindaskel/i, /undirskel/i, /\bd-skel/i, /\bskel(in|ina|inni|jar|jum|ja)?\b/i],
+    banned: [
+      /rafeindaskel/i,
+      /undirskel/i,
+      /\bd-skel/i,
+      /\bskel(in|ina|inni|jar|jum|ja)?\b/i,
+      // Electrons are á a shell (Siggi, 2026-12-29). A subshell or an orbital is í one.
+      /rafeind\p{L}*\s+í\s+((ysta|sama|hvaða)\s+)?(gildis)?hvolf/iu,
+    ],
     guidance:
-      "Siggi's ruling, 2026-08-27, agreeing with ordabok.md (shell;hvolf) and the textbook corpus (133 hits for hvolfi and 33 for gildishvolf, against 7 for skelja). hvolf is NEUTER where skel was feminine, so every adjective and determiner moves with it: fulla ystu skel becomes fullt ysta hvolf, í ystu skel becomes í ysta hvolfi, fullrar ystu skeljar becomes fulls ysta hvolfs, allar skeljar fylltar becomes öll hvolf fyllt. Declension: hvolf / hvolf / hvolfi / hvolfs, plural hvolf / hvolf / hvolfum / hvolfa. Unrelated and left alone: skeljabrot (seashell fragments) in nafnakerfid.",
+      "Siggi's ruling, 2026-08-27, agreeing with ordabok.md (shell;hvolf) and the textbook corpus (133 hits for hvolfi and 33 for gildishvolf, against 7 for skelja). hvolf is NEUTER where skel was feminine, so every adjective and determiner moves with it: fulla ystu skel becomes fullt ysta hvolf, í ystu skel becomes í ysta hvolfi, fullrar ystu skeljar becomes fulls ysta hvolfs, allar skeljar fylltar becomes öll hvolf fyllt. Declension: hvolf / hvolf / hvolfi / hvolfs, plural hvolf / hvolf / hvolfum / hvolfa. Unrelated and left alone: skeljabrot (seashell fragments) in nafnakerfid. Siggi's ruling, 2026-12-29 (site text review, Q4 and Q8 to Q10): electrons are á a shell, 'á ysta hvolfi', in every game: rafeindirnar á ysta hvolfinu, Rafeindir á hvolfum: 2, 8, 1, rafeindapör á gildishvolfi. The Year 2 games said í until then, as the textbook does. A subshell or an orbital belongs to a shell and keeps í: 4s er í fjórða hvolfi, s- og p-svigrúmin í hvolfinu.",
   },
   {
     english: 'buffer',
@@ -343,10 +350,48 @@ const GOVERNED_TERMS: GovernedTerm[] = [
   },
   {
     english: 'lone pair',
-    correct: 'rafeindapar / stakt rafeindapar',
-    banned: [/(?<!\p{L})einstæ[ðt]\p{L}*\s+(rafeinda)?p[aö]r/iu],
+    correct: 'ótengt rafeindapar',
+    banned: [
+      /(?<!\p{L})(einstæ[ðt]|st[aö]k|óbundi[nð])\p{L}*\s+(rafeinda)?p[aö]r/iu,
+      /(?<!\p{L})einmana\s+(rafeinda)?p[aö]r/iu,
+    ],
     guidance:
-      "2026-09-23. ordabok.md gives lone pair;rafeindapar — the head noun, with no qualifier, which is also what it gives for electron pair. The qualifier comes from the corpus, and it is not close: the book DEFINES the term as [[term:stök rafeindapör]], its glossary headword is stakt rafeindapar (ch07/m68739), and it writes stak-/stök- before (rafeinda)par 109 times, einmana 23 times, and einstæð- zero. 2-ar/lewis-structures, 2-ar/vsepr-geometry and 2-ar/intermolecular-forces all said einstætt par / einstæð pör, about 130 sites, a word the book never uses for this. The adjective is stakur, so every case moves with it: stakt par, stök pör, stöku pari, stökum pörum, stakra para, staka parið, stöku paranna. The short form without rafeinda- (stakt par, stök pör) is the book's too (16 of the 109), so both lengths are fine.",
+      "Siggi's ruling, 2026-12-29, in the site text review: 'lone pair = ótengt rafeindapar / bonding pair = tengt rafeindapar', the textbook's ruling set of 2026-12-14. It replaces the row of 2026-09-23, which took stakt rafeindapar from the book's running text (the edited book still writes stök and óbundin rafeindapör; both are banned here, with the older einstæð- and einmana). About 295 places were swept in Lewis-myndir, VSEPR-rúmfræði, Millisameindakraftar, Lífræn nafnagift and Lífræn efnahvörf. The adjective moves in every case: ótengt par, ótengd pör, ótengdu pari, ótengdum pörum, ótengdra para, ótengda parið. The electrons follow the pair: tengdar rafeindir and ótengdar rafeindir, never bundnar and óbundnar (2-ar/lewis-structures holds that in its own icelandic-text test, since bundin also means held by the nucleus).",
+  },
+  {
+    english: 'bonding pair',
+    correct: 'tengt rafeindapar',
+    banned: [/(?<!\p{L})tengip[aö]r/iu, /(?<!\p{L})bindandi\s+(rafeinda)?p[aö]r/iu],
+    guidance:
+      "Siggi's ruling, 2026-12-29, with lone pair: 'bonding pair = tengt rafeindapar'. The edited textbook writes tengipör and deilt rafeindapar; the games said tengd pör already. Neuter: tengt rafeindapar, tengd rafeindapör, tengdu rafeindapari, tengdum rafeindapörum, tengdra rafeindapara. A pair that two atoms share may still be described as deilt (shared); the name of the kind is tengt.",
+  },
+  {
+    english: 'Lewis structure',
+    correct: 'Lewis-mynd',
+    banned: [/Lewis[- ]formúl/i, /Lewis[- ]bygging/i],
+    guidance:
+      "Siggi's ruling, 2026-12-29 (site text review, T3): 'Lewis-mynd', the textbook's word (290 hits for Lewis-mynd in the edited book against 13 for the old one). The Year 2 game is therefore Lewis-myndir on the hub card, in its tab title and on every Námsleiðin line (its address is unchanged), its second part is Teikna Lewis-myndir and its practice Besta myndin. Feminine: Lewis-mynd, Lewis-mynd, Lewis-mynd, Lewis-myndar; definite Lewis-myndin, Lewis-myndina, Lewis-myndinni; plural Lewis-myndir, Lewis-myndir, Lewis-myndum, Lewis-mynda. Inside the game a bare mynd stands for it (Myndin er tilbúin). Unrelated and correct: Lewis-tákn, the dots around one atom's symbol, and formúla for a chemical formula such as CO₂.",
+  },
+  {
+    english: 'bond dipole moment',
+    correct: 'tvískautsvægi efnatengis',
+    banned: [/tengisvæg/i],
+    guidance:
+      "Siggi's ruling, 2026-12-29 (T8): 'tvískautsvægi efnatengis (or tvískautsvægi for short, when the context is clear)', correcting ordabok.md, which said the one-word compound the edited textbook also uses. 2-ar/vsepr-geometry said that compound about 60 times. Write it in full wherever the molecule's own tvískautsvægi is on the same screen: tvískautsvægi tengisins (one bond), tvískautsvægi tengjanna (several), tvískautsvægi tengjanna tveggja, þriggja, fjögurra. Only tengi declines; tvískautsvægi is neuter and the same in the nominative, accusative and dative, singular and plural. Short tvískautsvægi where the bond is already named in the sentence.",
+  },
+  {
+    english: 'electron-pair geometry',
+    correct: 'rúmfræði rafeindapara',
+    banned: [/rafeindalögun/i],
+    guidance:
+      "Siggi's ruling, 2026-12-29 (T9): 'rúmfræði rafeindapara, sameindabygging', the textbook's pair. 2-ar/vsepr-geometry said rafeindalögun 22 times. The edited book never gives it an article (75 hits, none definite), so write it indefinite: Rúmfræði rafeindapara er ferflötungur. Feminine, and like efnafræði it does not decline in the singular; rafeindapara stays in the genitive.",
+  },
+  {
+    english: 'molecular structure',
+    correct: 'sameindabygging',
+    banned: [/sameinda[r]?lögun/i],
+    guidance:
+      "Siggi's ruling, 2026-12-29 (T9), with electron-pair geometry: the shape the atoms make is sameindabygging, as the textbook says. 2-ar/vsepr-geometry said sameindarlögun 29 times. Feminine: sameindabygging, sameindabyggingu, sameindabyggingu, sameindabyggingar; definite sameindabyggingin, sameindabygginguna, sameindabyggingunni; plural sameindabyggingar. The bare word lögun (shape) is ordinary Icelandic and stays. A bent molecule is bogin (ordabok: bent;boginn, ruled the same day), agreeing with sameindabygging or sameind: the option reads Bogin.",
   },
   {
     english: 'electron pair',
@@ -768,26 +813,51 @@ describe('the letter-lookaround bans', () => {
   const row = (english: string) => GOVERNED_TERMS.find((t) => t.english === english)!;
   const hits = (english: string, text: string) => row(english).banned.some((b) => b.test(text));
 
-  it('lone pair: catches every case of einstæður before a pair, and nothing else', () => {
+  it('lone pair: catches the earlier words for it before a pair, and nothing else', () => {
     for (const wrong of [
       'einstæð pör',
       'einstætt par',
       'Einstæðu pari',
       'einstæðum rafeindapörum',
       'EINSTÆÐ PÖR',
-      'staka parið og einstæða parið',
-    ]) {
-      expect(hits('lone pair', wrong), wrong).toBe(true);
-    }
-    for (const right of [
       'stakt par',
       'stök rafeindapör',
       'stöku pari',
       'stakra para',
+      'óbundin rafeindapör',
+      'óbundið rafeindapar',
+      'einmana rafeindapar',
+    ]) {
+      expect(hits('lone pair', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'ótengt par',
+      'ótengd rafeindapör',
+      'ótengdu pari',
+      'ótengdra para',
       'einstæð móðir',
       'einstakt tækifæri',
+      'vetnisatóm sem er bundið við N og rafeindapar',
     ]) {
       expect(hits('lone pair', right), right).toBe(false);
+    }
+  });
+
+  it('shell: electrons are á a shell, and a subshell stays í one', () => {
+    for (const wrong of [
+      'rafeindir í ysta hvolfi',
+      'Rafeindirnar í gildishvolfinu',
+      'rafeindapara í gildishvolfi',
+    ]) {
+      expect(hits('shell', wrong), wrong).toBe(true);
+    }
+    for (const right of [
+      'rafeindir á ysta hvolfi',
+      'Undirhvolfið 3d er ekki í ysta hvolfinu',
+      'vantar aðeins eina rafeind í fullt ysta hvolf',
+      's- og p-svigrúmin í hvolfinu',
+    ]) {
+      expect(hits('shell', right), right).toBe(false);
     }
   });
 

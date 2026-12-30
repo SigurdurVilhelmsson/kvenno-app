@@ -1,5 +1,5 @@
 /**
- * Besta formúlan: three drawn Lewis formulas of one species, each with an octet on every atom,
+ * Besta myndin: three drawn Lewis formulas of one species, each with an octet on every atom,
  * and the student says which is preferred.
  *
  * The species and their candidates are the book's own (Efnafræði 2e, kafli 7, „Formlegar
@@ -152,7 +152,7 @@ export const chargeList = (c: Candidate) =>
 export function candidateLabel(c: Candidate): string {
   const { central, outer } = c.drawing;
   const pairs = [outer[0], central, outer[1]].map((a) => `${a.symbol} ${a.lonePairs}`).join(', ');
-  return `${c.formula}. Stök rafeindapör: ${pairs}.`;
+  return `${c.formula}. Ótengd rafeindapör: ${pairs}.`;
 }
 
 /** The likeliest candidate of an item, and the guideline each of the others loses by. */
@@ -165,19 +165,19 @@ export function answerOf(item: BestaItem): { best: Candidate; lostBy: (Guideline
 export const GUIDELINES: { number: 1 | 2 | 3 | 4; text: string }[] = [
   {
     number: 1,
-    text: 'Formúla þar sem allar formlegar hleðslur eru núll er æskilegri en formúla þar sem sumar eru það ekki.',
+    text: 'Mynd þar sem allar formlegar hleðslur eru núll er æskilegri en mynd þar sem sumar eru það ekki.',
   },
   {
     number: 2,
-    text: 'Ef einhverjar formlegar hleðslur verða að vera aðrar en núll er formúlan með minnstu hleðslurnar æskilegri.',
+    text: 'Ef einhverjar formlegar hleðslur verða að vera aðrar en núll er myndin með minnstu hleðslurnar æskilegri.',
   },
   {
     number: 3,
-    text: 'Formúla er æskilegri þegar formlegar hleðslur atóma hlið við hlið eru núll eða með gagnstæðu formerki.',
+    text: 'Mynd er æskilegri þegar formlegar hleðslur atóma hlið við hlið eru núll eða með gagnstæðu formerki.',
   },
   {
     number: 4,
-    text: 'Þegar hleðslurnar eru jafnstórar er sú formúla æskilegri þar sem neikvæða formlega hleðslan er á rafneikvæðasta atóminu, því sem dregur rafeindir fastast að sér. O er rafneikvæðara en N og N er rafneikvæðara en C og S.',
+    text: 'Þegar hleðslurnar eru jafnstórar er sú mynd æskilegri þar sem neikvæða formlega hleðslan er á rafneikvæðasta atóminu, því sem dregur rafeindir fastast að sér. O er rafneikvæðara en N og N er rafneikvæðara en C og S.',
   },
 ];
 
@@ -190,9 +190,9 @@ const LOSES: Record<Guideline, string> = {
 
 /** What a first wrong try is told: the chosen formula's own charges, and how it falls short. */
 const FALLS_SHORT: Record<Guideline, string> = {
-  1: 'Önnur formúla hefur minni formlegar hleðslur.',
-  2: 'Önnur formúla hefur minni formlegar hleðslur.',
-  4: 'Önnur formúla hefur jafnstórar hleðslur, en neikvæðu hleðsluna á öðru atómi.',
+  1: 'Önnur mynd hefur minni formlegar hleðslur.',
+  2: 'Önnur mynd hefur minni formlegar hleðslur.',
+  4: 'Önnur mynd hefur jafnstórar hleðslur, en neikvæðu hleðsluna á öðru atómi.',
 };
 
 /** The reason under a first wrong verdict. It names no other candidate. */
@@ -222,4 +222,4 @@ export function mostElectronegative(c: Candidate): string {
   });
 }
 
-export const BESTA_TITLE = 'Besta formúlan';
+export const BESTA_TITLE = 'Besta myndin';

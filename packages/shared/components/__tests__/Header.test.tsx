@@ -115,7 +115,7 @@ describe('Header', () => {
         backHref="/efnafraedi/2-ar/"
         backLabel="Valmynd"
         onBack={onBack}
-        gameTitle="Lewis-formúlur"
+        gameTitle="Lewis-myndir"
       />
     );
 

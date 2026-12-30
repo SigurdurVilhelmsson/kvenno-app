@@ -146,7 +146,9 @@ describe('2. Spá fyrir um lögun', () => {
     const { ui, container } = start();
     answerCount(ui, container, 2, 1); // H₂O: 2 and 2
     expect(verdict(container)).toContain('Rangt');
-    expect(verdict(container)).toContain('Fjöldi tengisvæða er réttur. Skoðaðu stöku pörin aftur.');
+    expect(verdict(container)).toContain(
+      'Fjöldi tengisvæða er réttur. Skoðaðu ótengdu pörin aftur.'
+    );
     expect(verdict(container)).not.toContain('Rétt svar');
     expect(verdict(container)).not.toMatch(/\d/);
     expect(button(ui, 'Reyna aftur')).not.toBeNull();
@@ -174,8 +176,8 @@ describe('2. Spá fyrir um lögun', () => {
     pickShape(ui, 'Ferflötungur');
     check(ui);
     expect(verdict(container)).toContain('Rangt');
-    expect(verdict(container)).toContain('Þetta er rafeindalögunin');
-    expect(verdict(container)).not.toContain('Beygð');
+    expect(verdict(container)).toContain('Þetta er rúmfræði rafeindapara');
+    expect(verdict(container)).not.toContain('Bogin');
     expect(drawn()).toBe(false);
 
     retry(ui);
@@ -184,7 +186,7 @@ describe('2. Spá fyrir um lögun', () => {
     );
     pickShape(ui, 'Þríhyrningslaga pýramídi');
     check(ui);
-    expect(verdict(container)).toContain('Rétt svar: Beygð');
+    expect(verdict(container)).toContain('Rétt svar: Bogin');
     // The answer is out: the molecule is shown, right or wrong.
     expect(drawn()).toBe(true);
     expect(button(ui, 'Reyna aftur')).toBeNull();
@@ -195,7 +197,7 @@ describe('2. Spá fyrir um lögun', () => {
     const { ui, container } = start();
     toShapeStep(ui, container, at('BF₃'));
     expect(options(container)).toHaveLength(2);
-    pickShape(ui, 'Beygð');
+    pickShape(ui, 'Bogin');
     check(ui);
     expect(verdict(container)).toContain('Rangt');
     expect(verdict(container)).toContain('Rétt svar: Þríhyrningslaga flatt');

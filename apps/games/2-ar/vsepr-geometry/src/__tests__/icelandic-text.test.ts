@@ -40,6 +40,13 @@ describe('vsepr-geometry text', () => {
     expect(offences(/\d\.\d+\s*°/)).toEqual([]);
   });
 
+  it('calls a bent molecule bogin', () => {
+    // Siggi, 2026-12-29 (ordabok: bent;boginn). The shape and its option read
+    // Bogin, agreeing with sameindabygging. Not a platform ban: a fatty acid's
+    // chain is still beygð in Fituefni, which is the ordinary word.
+    expect(offences(/(?<!\p{L})beyg[ðt]/iu)).toEqual([]);
+  });
+
   it('spells rafeind- with its d', () => {
     // "Rafeinasvið", "rafeinalögun" and "rafeinapör" shipped at 60-odd sites,
     // beside the correctly spelled form in the same menu.
@@ -86,7 +93,7 @@ describe('vsepr-geometry text', () => {
     ['Þrjú … dreifist', /dreifist jafnt/],
     ['ferningssléttu lögun', /ferningssléttu lögun/],
     ['Úr þríhyrnd sléttri', /þríhyrnd sléttri/],
-    ['Algengar sameindarlögun', /Algengar sameindarlögun/],
+    ['Algengar sameindabygging', /Algengar sameindabygging(?!ar)/],
     ['þríhyrnd slétta lögun (fyrir takes the accusative)', /þríhyrnd slétta/],
     ['vatn er … (og leysi) (a predicate takes the nominative)', /og leysi\)/],
     // Decision 20, applied 2026-10-01. ordabok.md settles the hybridization and shape
