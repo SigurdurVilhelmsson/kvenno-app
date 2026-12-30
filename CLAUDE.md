@@ -619,6 +619,7 @@ shared parts in `packages/shared/components/Practice/` build them:
   2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
   Kerspenna and the two practices on whole equations in `2-ar/redox-reactions` (the practices are
   Claude's reading, `docs/REVIEW-QUEUE.md` C95), Samþynningareiginleikar in `2-ar/intermolecular-forces`,
+  Nærmynd and Heildað hraðalögmál in `2-ar/kinetics` (2026-12-30; Arrheniusarjafnan is taught),
   the two Born-Haber puzzles in `2-ar/hess-law` and, in part 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.

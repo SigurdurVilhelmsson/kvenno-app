@@ -11279,6 +11279,26 @@ drafted by Claude: `Allt rétt í fyrstu tilraun`, `4 í fyrstu tilraun, 2 í an
       section again. It should go on where it was. Then lock the phone in the middle of an item for
       some minutes and see that the run is still there. No real phone has been tried.
 
+**Hvarfhraði: Brown's 14.4 is Ítarefni** (Siggi, 2026-12-30: "Hvarfhraði: 14.4 is ítarefni", which
+replaces the ruling of 23 December that it is taught). The practice Heildað hraðalögmál og Arrhenius
+is now two: `Arrheniusarjafnan`, which is taught, with three questions, and `Heildað hraðalögmál`,
+marked, with seven. Nærmynd is about half-life alone, so it is marked too: that is Claude's reading.
+Both marked cards stand last on the menu. New Icelandic, drafted by Claude: the card texts `Finndu
+virkjunarorku út frá hraðaföstum við tvö hitastig.` and `Reiknaðu [A] eftir tímann t og
+helmingunartíma.`, and the result lines `Arrheniusarjafnan segir hvernig hitastig breytir k.` and
+`Heildaða hraðalögmálið segir hve mikið er eftir þegar tíminn t er liðinn.`
+
+The three questions name their substance now: `Hver er virkjunarorkan við niðurbrot HI?`
+
+- [ ] Say if Nærmynd should not carry the mark.
+
+**Lögmál Hess says where its ΔH°f values come from** (Siggi, 2026-12-30: "Say where the delta H
+values come from"). Part 3's page and table say `Heimild: Efnafræði 2e, viðauki G. Á jöfnublaðinu eru
+sum gildin önnur.` The numbers are unchanged. For CaCO₃ the sheet, which has Brown's values, gives
+another ΔH.
+
+- [ ] Read the new line and say if a word should change.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

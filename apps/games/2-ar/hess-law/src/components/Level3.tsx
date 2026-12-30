@@ -196,6 +196,15 @@ function Formula() {
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
+/** Where the values come from: the class's formula sheet has another book's, and some differ. */
+function FormationSource() {
+  return (
+    <p className="mt-2 text-xs text-warm-600">
+      Heimild: Efnafræði 2e, viðauki G. Á jöfnublaðinu eru sum gildin önnur.
+    </p>
+  );
+}
+
 export function Level3({ onComplete, onBack }: Level3Props) {
   const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
@@ -376,6 +385,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   }
                 </Notation>
               </p>
+              <FormationSource />
             </InfoBox>
 
             <InfoBox level={3} heading="Formúlan">
@@ -533,6 +543,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                       </div>
                     ))}
                 </div>
+                <FormationSource />
               </div>
             )}
 

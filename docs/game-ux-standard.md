@@ -113,6 +113,7 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Millisameindakraftar | the card Samþynningareiginleikar                                                                          |
 | Lögmál Hess          | the two Born-Haber puzzles, after part 2's `N af 6 rétt`                                                  |
 | Lífræn nafnagift     | eter, amín, amíð and cis and trans, after part 3's `N af 11 rétt`                                         |
+| Hvarfhraði           | the cards Nærmynd (half-life) and Heildað hraðalögmál (ruled 2026-12-30; Arrheniusarjafnan is taught)     |
 
 | Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                               |
 | ----------------- | ----------------------------------------------------------------------------- |
@@ -126,7 +127,7 @@ Year 1's list (`?ar=1`) marks Cr and Cu in part 3, which EFNA2AT02 leaves out, a
 Opened from the Year 3 list (`?ar=3`), under EFNA3RL05, `Oxun og afoxun` marks nothing: that course
 teaches whole equations and cells.
 
-Each of these nine games has a test that holds the mark to those places and off every other.
+Each of these ten games has a test that holds the mark to those places and off every other.
 Lífræn nafnagift's four belong to the elective course on organic and biochemistry. They need
 teaching of their own, so their two pages come after the result as well, each marked at its
 heading, before the seven questions. A counted question shows nothing of the Ítarefni: not in its
@@ -730,7 +731,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts.            |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Tengjaorka, the two benches. |
 | `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |
-| `2-ar/kinetics`             | Aligned: menu, three parts, Nærmynd and Heildað hraðalögmál og Arrhenius after the second, Hraðatilraunin (class lab). |
+| `2-ar/kinetics`             | Aligned: menu, three parts, Arrheniusarjafnan after the second, Hraðatilraunin (class lab), then Nærmynd and Heildað hraðalögmál as `Ítarefni`. |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three parts, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three parts, Málmatilraunin (class lab), Jöfnur í súrri lausn and Jöfnur í basískri lausn (whole equations, a step at a time), Kerspenna. |
 | `2-ar/lewis-structures`     | Aligned: menu, three parts (walkthrough, board), Kanna, Besta myndin.     |

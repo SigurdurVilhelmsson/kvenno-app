@@ -1,4 +1,5 @@
 import {
+  bestCorrect,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -10,7 +11,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
-import { HEILDUN_TITLE, HeildunScreen } from './components/HeildunScreen';
+import { ARRHENIUS_TITLE, HEILDUN_TITLE, HeildunScreen } from './components/HeildunScreen';
 import { HRADABEKKUR_TITLE, Hradabekkur } from './components/Hradabekkur';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
@@ -22,6 +23,7 @@ type LevelNumber = 1 | 2 | 3;
 const SCREENS = [
   'menu',
   'naermynd',
+  'arrhenius',
   'heildun',
   'hradabekkur',
   'level1',
@@ -39,9 +41,10 @@ type ActiveLevel = (typeof SCREENS)[number];
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
  *
- * The practice beside the levels (Heildað hraðalögmál og Arrhenius) keeps its
- * best count too since 2026-12-22. It is not a level, so it is not part of
- * "N af 3 hlutum lokið". Nor is Hraðatilraunin, the bench for the class lab
+ * The two practices beside the levels, Arrheniusarjafnan and Heildað hraðalögmál, keep their
+ * best counts too. They are not levels, so they are not part of "N af 3 hlutum lokið". They were
+ * one practice of ten items until 2026-12-30; a count saved then stands on Heildað hraðalögmál
+ * until its next run. Nor is Hraðatilraunin, the bench for the class lab
  * Tilraun 2: it completes nothing, and the menu shows only its best run.
  */
 interface Progress {
@@ -54,6 +57,8 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  arrheniusCorrect?: number;
+  arrheniusTotal?: number;
   heildunCorrect?: number;
   heildunTotal?: number;
   hradabekkurCorrect?: number;
@@ -111,15 +116,23 @@ function App() {
   };
 
   // Render active level
-  if (activeLevel === 'heildun') {
+  if (activeLevel === 'arrhenius' || activeLevel === 'heildun') {
+    const part = activeLevel;
     return (
       <HeildunScreen
+        key={part}
+        part={part}
         onBack={toMenu}
         onComplete={(correct, total) =>
           updateProgress({
-            heildunCorrect: Math.max(progress.heildunCorrect ?? 0, correct),
-            heildunTotal: total,
-          })
+            [`${part}Correct`]: bestCorrect(
+              progress[`${part}Correct`],
+              progress[`${part}Total`],
+              correct,
+              total
+            ),
+            [`${part}Total`]: total,
+          } as Partial<Progress>)
         }
       />
     );
@@ -162,12 +175,13 @@ function App() {
   ].filter(Boolean).length;
   const anyProgress =
     levelsCompleted > 0 ||
+    progress.arrheniusTotal !== undefined ||
     progress.heildunTotal !== undefined ||
     progress.hradabekkurTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
-  // cards (the parts, with Nærmynd and the practice on half-life after the rate laws they rest
-  // on, then the class lab), why it matters and the course line, then the way to start over. What
+  // cards (the parts, with the practice on activation energy after the rate laws, then the class
+  // lab, then the Ítarefni: Nærmynd on half-life and the practice it prepares for), why it matters and the course line, then the way to start over. What
   // a rate is, which used to stand above the cards, opens part 1 instead. Year 2: Teal/Cyan theme.
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100">
@@ -200,28 +214,18 @@ function App() {
               result={levelResult(2)}
             />
 
-            {/* Nærmynd: half-life, particle by particle, before the practice that works it out.
-                Never marked done; nothing in it is graded. */}
-            <MenuCard
-              tone="naermynd"
-              data-level-card="naermynd"
-              onClick={() => setActiveLevel('naermynd')}
-              title="Nærmynd"
-              description="Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs hvarf klárast."
-            />
-
-            {/* Not a level: integrated rate laws and the Arrhenius equation, with its own ten
-                questions. Its best count shows on the card and counts toward nothing else. */}
+            {/* Not a level: the activation energy from k at two temperatures. Its best count shows
+                on the card and counts toward nothing else. */}
             <MenuCard
               tone="aefing"
-              icon="📉"
-              data-level-card="heildun"
-              onClick={() => setActiveLevel('heildun')}
-              title={HEILDUN_TITLE}
-              description="[A] eftir tímann t, helmingunartími og virkjunarorka út frá tveimur hraðaföstum"
+              icon="📈"
+              data-level-card="arrhenius"
+              onClick={() => setActiveLevel('arrhenius')}
+              title={ARRHENIUS_TITLE}
+              description="Finndu virkjunarorku út frá hraðaföstum við tvö hitastig."
               result={
-                progress.heildunTotal !== undefined
-                  ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
+                progress.arrheniusTotal !== undefined
+                  ? resultLabel(progress.arrheniusCorrect, progress.arrheniusTotal)
                   : null
               }
             />
@@ -249,6 +253,32 @@ function App() {
               result={
                 progress.hradabekkurTotal !== undefined
                   ? resultLabel(progress.hradabekkurCorrect, progress.hradabekkurTotal)
+                  : null
+              }
+            />
+
+            {/* Beyond the course, which skips integrated rate laws and half-life (Siggi,
+                2026-12-30): Nærmynd shows half-life particle by particle and is never marked
+                done; the practice after it works it out. */}
+            <MenuCard
+              tone="naermynd"
+              extra
+              data-level-card="naermynd"
+              onClick={() => setActiveLevel('naermynd')}
+              title="Nærmynd"
+              description="Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs hvarf klárast."
+            />
+            <MenuCard
+              tone="aefing"
+              icon="📉"
+              extra
+              data-level-card="heildun"
+              onClick={() => setActiveLevel('heildun')}
+              title={HEILDUN_TITLE}
+              description="Reiknaðu [A] eftir tímann t og helmingunartíma."
+              result={
+                progress.heildunTotal !== undefined
+                  ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
                   : null
               }
             />

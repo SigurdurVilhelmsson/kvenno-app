@@ -83,6 +83,15 @@ describe('hess-law level 3 wrong-answer line', () => {
   });
 });
 
+describe('hess-law level 3 source of the values', () => {
+  it('names the book’s appendix on the table and says the formula sheet differs', () => {
+    const { page } = start();
+    expect(page.queryByText(/viðauki G/)).toBeNull();
+    fireEvent.click(page.getByRole('button', { name: 'Sýna töflu yfir myndunarvermi' }));
+    expect(page.getByText(/Efnafræði 2e, viðauki G\. Á jöfnublaðinu/)).toBeTruthy();
+  });
+});
+
 describe('hess-law level 3 reverse challenge', () => {
   it('does not show the ΔH°f it asks for until the answer is checked', () => {
     const { page, view } = start();

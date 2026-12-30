@@ -1,5 +1,5 @@
 /**
- * Heildað hraðalögmál og Arrhenius: the ten Æfa items. Each holds only what the book gives (the
+ * The items of Heildað hraðalögmál (seven) and of Arrheniusarjafnan (three). Each holds only what the book gives (the
  * numbers in its worked examples and exercises, ch. 12, m68791 and m68793) and says which
  * formula answers it; the key is worked out by `engine/rate-laws.ts`, never typed.
  * `heildun.test.ts` holds every key to the book's own answer.
@@ -98,6 +98,7 @@ export const PLOTS: Record<Order, string> = {
 
 export const SCALES = ['Helst óbreyttur', 'Tvöfaldast', 'Helmingast'] as const;
 
+/** Beyond EFNA2EH05, which skips the book's section on them (Siggi, 2026-12-30). */
 export const HEILDUN_ITEMS: readonly HeildunItem[] = [
   {
     id: 'timi-syklobutan',
@@ -178,12 +179,16 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     order: 1,
     source: 'kafli 12, „Heilduð hraðalögmál“, helmingunartími fyrsta stigs hvarfs',
   },
+];
+
+/** The activation energy from k at two temperatures: taught in EFNA2EH05, as the rest is not. */
+export const ARRHENIUS_ITEMS: readonly ActivationItem[] = [
   {
     id: 'virkjun-n2o5',
     kind: 'virkjun',
     setting:
       'Hraðafasti niðurbrots N₂O₅ í gasfasa er 1,66 L/(mól·s) við 650 K og 7,39 L/(mól·s) við 700 K.',
-    question: 'Hver er virkjunarorka hvarfsins?',
+    question: 'Hver er virkjunarorkan við niðurbrot N₂O₅?',
     unit: 'kJ/mól',
     k1: 1.66,
     T1: 650,
@@ -197,7 +202,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     kind: 'virkjun',
     setting:
       'Hraðafasti niðurbrots HI í gasfasa er 3,52 × 10⁻⁷ L/(mól·s) við 555 K og 3,95 × 10⁻² L/(mól·s) við 781 K.',
-    question: 'Hver er virkjunarorka hvarfsins?',
+    question: 'Hver er virkjunarorkan við niðurbrot HI?',
     unit: 'kJ/mól',
     k1: 3.52e-7,
     T1: 555,
@@ -211,7 +216,7 @@ export const HEILDUN_ITEMS: readonly HeildunItem[] = [
     kind: 'virkjun',
     setting:
       'Hraðafasti niðurbrots asetaldehýðs, CH₃CHO, í gasfasa er 1,1 × 10⁻² L/(mól·s) við 703 K og 4,95 L/(mól·s) við 865 K.',
-    question: 'Hver er virkjunarorka hvarfsins?',
+    question: 'Hver er virkjunarorkan við niðurbrot CH₃CHO?',
     unit: 'kJ/mól',
     k1: 1.1e-2,
     T1: 703,

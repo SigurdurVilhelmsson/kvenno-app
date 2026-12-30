@@ -10,7 +10,8 @@ import { halfLife } from '../engine/rate-laws';
  * part 2 until 2026-12-26, and one of its lines once said that t½ at zero order grows as the
  * concentration falls, which is second order's behaviour.
  */
-const openPage = () => render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);
+const openPage = () =>
+  render(<HeildunScreen part="heildun" onBack={() => {}} onComplete={() => {}} />);
 const choose = (order: number) =>
   fireEvent.click(screen.getByRole('button', { name: `${order}. stig` }));
 const drag = (name: RegExp, value: number) =>
