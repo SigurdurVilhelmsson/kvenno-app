@@ -160,7 +160,7 @@ describe('the six predictions', () => {
     expect(s.explanation).toContain(`úr ${kJ(As.kJ[4])} í ${kJ(As.kJ[5])} kJ/mól`);
   });
 
-  it('litíum: far below helíum, as at natríum and kalíum', () => {
+  it('liþíum: far below helíum, as at natríum and kalíum', () => {
     const s = step('nytt-hvolf');
     expect(s.outcome).toBe('laegri');
     expect(firstEnergy('Li').kJ).toBeLessThan(firstEnergy('He').kJ / 2);

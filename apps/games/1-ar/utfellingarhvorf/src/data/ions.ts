@@ -46,7 +46,7 @@ export const ALWAYS_SOLUBLE_CATIONS = ['Li⁺', 'Na⁺', 'K⁺', 'Rb⁺', 'Cs⁺
 export const CATIONS: Ion[] = [
   { formula: 'Na⁺', charge: 1, name: 'natríumjón', polyatomic: false },
   { formula: 'K⁺', charge: 1, name: 'kalíumjón', polyatomic: false },
-  { formula: 'Li⁺', charge: 1, name: 'litíumjón', polyatomic: false },
+  { formula: 'Li⁺', charge: 1, name: 'liþíumjón', polyatomic: false },
   { formula: 'Rb⁺', charge: 1, name: 'rúbidíumjón', polyatomic: false },
   { formula: 'Cs⁺', charge: 1, name: 'sesíumjón', polyatomic: false },
   { formula: 'NH₄⁺', charge: 1, name: 'ammóníumjón', polyatomic: true },

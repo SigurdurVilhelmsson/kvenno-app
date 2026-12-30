@@ -240,8 +240,8 @@ function KineticBars({ state }: { state: GasState }) {
       </div>
       <p className="mt-2 text-xs text-warm-500">
         Strikið á hverri súlu er upphafsstaðan, × 1,00: 1,00 mól í 24,6 L við 300 K. Árekstrum
-        fjölgar þegar agnirnar eru fleiri, hraðari eða í minna rúmmáli. Hver árekstur er fastari
-        þegar agnirnar eru hraðari.
+        fjölgar þegar eindirnar eru fleiri, hraðari eða í minna rúmmáli. Hver árekstur er fastari
+        þegar eindirnar eru hraðari.
       </p>
     </div>
   );
@@ -339,7 +339,7 @@ function readout(v: GasVariable, s: GasState): string {
 
 /** What a cylinder's drawing says to a screen reader: the count and the three readings. */
 const cylinderLabel = (title: string, s: GasState) =>
-  `${title}: ${counted(particleCount(s.n), 'ögn', 'agnir')} í strokknum, ${readout('V', s)}, ${readout('T', s)}, ${readout('P', s)}.`;
+  `${title}: ${counted(particleCount(s.n), 'eind', 'eindir')} í strokknum, ${readout('V', s)}, ${readout('T', s)}, ${readout('P', s)}.`;
 
 interface NaermyndScreenProps {
   onBack: () => void;
@@ -437,7 +437,7 @@ function NaermyndScenes({
       ? `V = ${readout('V', state)}`
       : control.variable === 'T'
         ? `T = ${readout('T', state)}`
-        : `n = ${readout('n', state)} (${counted(count, 'ögn', 'agnir')})`;
+        : `n = ${readout('n', state)} (${counted(count, 'eind', 'eindir')})`;
 
   // The scene's title and its law.
   const heading = (

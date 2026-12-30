@@ -38,7 +38,7 @@ export const WHICH_ATOM: Prediction = {
   ],
   outcome: 'kolefni',
   explanation:
-    'Bróm er rafneikvæðara en kolefni og dregur rafeindirnar í tenginu til sín. Kolefnið verður þá svolítið plúshlaðið, δ+, og dregur að sér mínushlaðið súrefnið. Brómið fer með rafeindirnar úr gamla tenginu.',
+    'Bróm er rafneikvæðara en kolefni og dregur rafeindirnar í tenginu til sín. Kolefnið verður þá svolítið jákvætt hlaðið, δ+, og dregur að sér neikvætt hlaðið súrefnið. Brómið fer með rafeindirnar úr gamla tenginu.',
 };
 
 export const WHERE_PROTON: Prediction = {
@@ -52,7 +52,7 @@ export const WHERE_PROTON: Prediction = {
   ],
   outcome: 'tvitengi',
   explanation:
-    'Í tvítengi eru tvö rafeindapör. Parið í π-tenginu er utan við línuna milli kjarnanna og er laust fyrir. Það myndar nýtt tengi við H⁺. Hitt kolefnið missir par og verður plúshlaðið.',
+    'Í tvítengi eru tvö rafeindapör. Parið í π-tenginu er utan við línuna milli kjarnanna og er laust fyrir. Það myndar nýtt tengi við H⁺. Hitt kolefnið missir par og verður jákvætt hlaðið.',
 };
 
 /** The picture beside a prediction: what meets, the arrows of the step and where the atoms end. */
@@ -249,7 +249,7 @@ export const SEARCH_PAGE: {
   rules: [
     {
       id: 'hledsla',
-      text: 'Annað er mínushlaðið og hitt plúshlaðið',
+      text: 'Annað er neikvætt hlaðið og hitt jákvætt hlaðið',
       reply: 'NH₃ og HBr eru bæði óhlaðin og hvarfast samt.',
     },
     {
@@ -259,7 +259,7 @@ export const SEARCH_PAGE: {
     },
     {
       id: 'gefur',
-      text: 'Annað getur gefið rafeindapar og hitt er plúshlaðið eða δ+',
+      text: 'Annað getur gefið rafeindapar og hitt er jákvætt hlaðið eða δ+',
       reply: null,
     },
     {
@@ -269,8 +269,8 @@ export const SEARCH_PAGE: {
     },
   ],
   found:
-    'Efnið sem gefur parið er {kjarnsækið}: OH⁻, NH₃ og eten. Það á ótengt par eða π-tengi. Efnið sem tekur við því er {rafsækið}: H⁺, (CH₃)₃C⁺ og HBr. Það er plúshlaðið eða δ+.',
+    'Efnið sem gefur parið er {kjarnsækið}: OH⁻, NH₃ og eten. Það á ótengt par eða π-tengi. Efnið sem tekur við því er {rafsækið}: H⁺, (CH₃)₃C⁺ og HBr. Það er jákvætt hlaðið eða δ+.',
 };
 
 export const KANNA_SUMMARY =
-  'Efnahvarf verður þegar rafeindapar færist. Kjarnsækið efni gefur parið úr ótengdu pari eða π-tengi. Rafsækið efni tekur við því, af því að það er plúshlaðið eða δ+.';
+  'Efnahvarf verður þegar rafeindapar færist. Kjarnsækið efni gefur parið úr ótengdu pari eða π-tengi. Rafsækið efni tekur við því, af því að það er jákvætt hlaðið eða δ+.';

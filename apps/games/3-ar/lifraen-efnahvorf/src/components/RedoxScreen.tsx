@@ -287,7 +287,7 @@ function Rules({ onStart }: { onStart: () => void }) {
                 alkóhól.
               </li>
               <li className="py-1.5">
-                H₂ með hvatanum Pt bætir vetni á tvítengi á milli kolefna. Úr alkeni verður alkan.
+                H₂ með hvatanum Pt bætir vetni á tvítengi á milli kolefna. Úr alkena verður alkani.
               </li>
             </ul>
           </InfoBox>

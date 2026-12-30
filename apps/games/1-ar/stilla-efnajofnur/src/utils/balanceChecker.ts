@@ -121,7 +121,7 @@ const ELEMENT_NAMES_IS: Record<string, string> = {
   Mg: 'Magnesíum (Mg)',
   Fe: 'Járn (Fe)',
   Ca: 'Kalsíum (Ca)',
-  Li: 'Litíum (Li)',
+  Li: 'Liþíum (Li)',
   Al: 'Ál (Al)',
   K: 'Kalíum (K)',
   S: 'Brennisteinn (S)',

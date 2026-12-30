@@ -93,7 +93,7 @@ interface Level2Props {
 
 /** The method the level teaches, for a wrong answer no known mistake makes. */
 export const CONVERSION_METHOD =
-  'Settu upp einingagreiningu: skrifaðu það sem er gefið með einingu sinni og margfaldaðu með umreikningsstuðli þar sem einingin sem á að hverfa er í nefnara.';
+  'Settu upp einingagreiningu: skrifaðu það sem er gefið með einingu sinni og margfaldaðu með umreiknistuðli þar sem einingin sem á að hverfa er í nefnara.';
 
 /** Why a factor is the wrong way up: the unit that should have cancelled did not. */
 const cancels = (unit: string): string =>
@@ -612,7 +612,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
   const factors = (
     <div className="rounded-xl border border-warm-200 bg-warm-50 p-3 phone:p-2">
       <h2 className="mb-2 text-center text-xs font-normal text-warm-600 phone:mb-1">
-        Umreikningsstuðlar
+        Umreiknistuðlar
       </h2>
       <dl className="mx-auto grid w-fit grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1 text-sm text-warm-700 phone:gap-x-3 phone:text-xs">
         {FACTORS.map(({ between, factor }) => (

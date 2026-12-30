@@ -59,8 +59,8 @@ export const REASON_TEXT: Record<EntropyReason, string> = {
   gasDown: 'Mólum af gasi fækkar. Gas hefur miklu meiri óreiðu en vökvi og fast efni.',
   gasEven:
     'Mól af gasi eru jafnmörg fyrir og eftir. Þá sést formerkið á ΔS° ekki á jöfnunni og er lesið úr töflu.',
-  solidGoes: 'Fast efni bráðnar eða leysist upp og agnirnar hreyfast frjálsar en áður.',
-  solidForms: 'Fast efni myndast og agnirnar eru bundnari en áður.',
+  solidGoes: 'Fast efni bráðnar eða leysist upp og eindirnar hreyfast frjálsar en áður.',
+  solidForms: 'Fast efni myndast og eindirnar eru bundnari en áður.',
   unread: 'Ekkert gas er í jöfnunni og formerkið á ΔS° sést ekki á henni. Gildið er mælt.',
 };
 

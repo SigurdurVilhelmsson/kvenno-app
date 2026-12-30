@@ -605,7 +605,7 @@ export function ChainScreen({ onComplete, onBack }: Props) {
             setup={
               <>
                 <p className="mb-3 text-sm text-warm-700">
-                  Þetta er kolefnisgrind alkans. Aðeins kolefnin eru teiknuð og strikin á milli
+                  Þetta er kolefnisgrind alkana. Aðeins kolefnin eru teiknuð og strikin á milli
                   þeirra eru tengin.
                 </p>
                 <SkeletonView

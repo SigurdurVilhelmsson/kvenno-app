@@ -301,8 +301,8 @@ function gallin(): BlondurProblem {
   return {
     id: 'gallin',
     topic: 'hlutfoll',
-    name: 'Vetni úr gallíni',
-    setting: 'Gallín hvarfast við umframmagn af saltsýru og vetni myndast.',
+    name: 'Vetni úr gallíumi',
+    setting: 'Gallíum hvarfast við umframmagn af saltsýru og vetni myndast.',
     given: [
       '2Ga(s) + 6HCl(aq) → 2GaCl₃(aq) + 3H₂(g)',
       `${d(m, 2)} g Ga`,
@@ -320,7 +320,7 @@ function gallin(): BlondurProblem {
     slips: [
       {
         value: volumeOf(nGa, T, P),
-        text: 'Mólfjöldi vetnis er ekki sá sami og gallíns: 2 mól af Ga gefa 3 mól af H₂, svo margfaldaðu með 3/2.',
+        text: 'Mólfjöldi vetnis er ekki sá sami og gallíums: 2 mól af Ga gefa 3 mól af H₂, svo margfaldaðu með 3/2.',
       },
       {
         value: volumeOf(nH2, T, torr),

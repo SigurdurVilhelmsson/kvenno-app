@@ -140,7 +140,7 @@ export const ASKED: { metal: Metal; name: string }[] = [
 const RELEASING = ASKED.filter(({ metal }) => releasesHydrogen(metal));
 const NOT_RELEASING = ASKED.filter(({ metal }) => !releasesHydrogen(metal));
 
-export const ROW_CAPTION = 'Virkniröð málma (á verkseðlinum: spennuröð málma)';
+export const ROW_CAPTION = 'Virkniröð málma (á vinnuseðlinum: spennuröð málma)';
 export const ROW_RULE =
   'Málmar sem standa á undan vetni, [H], hvarfast við saltsýru og vetnisgas myndast. Þeir kallast vetnislosandi málmar.';
 
@@ -208,7 +208,7 @@ export const items: BenchItem[] = [
   {
     id: 'jafna',
     kind: 'balance',
-    prompt: `Í glasi A hvarfast magnesíum (á verkseðlinum: magníum) við saltsýru. Magnesíumklóríð og vetnisgas myndast. ${TASK}`,
+    prompt: `Í glasi A hvarfast magnesíum (á vinnuseðlinum: magníum) við saltsýru. Magnesíumklóríð og vetnisgas myndast. ${TASK}`,
     equation: TUBE_A,
     lines: ['jafna'],
   },

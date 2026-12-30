@@ -37,7 +37,7 @@ const litres = (V: number) => `${formatDecimal(V, 1)} L`;
 
 export function OpeningPicture({ revealed }: { revealed: boolean }) {
   const label =
-    `Strokkur með ${count} ögnum undir stimpli með lóði. ` +
+    `Strokkur með ${count} eindum undir stimpli með lóði. ` +
     `Fyrir hitun: ${degrees(before.T)}, ${litres(before.V)}. ` +
     `Eftir hitun: ${degrees(after.T)}, ${
       revealed ? litres(after.V) : 'rúmmálið er það sem spurt er um'

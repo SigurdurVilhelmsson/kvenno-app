@@ -64,7 +64,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
   {
     id: 'teknetin',
     kind: 'number',
-    prompt: 'Klukkan 8 er virkni teknetíns-99m í sprautu {800 MBq}. Hver er hún klukkan 17?',
+    prompt: 'Klukkan 8 er virkni teknetíums-99m í sprautu {800 MBq}. Hver er hún klukkan 17?',
     given: 'Helmingunartíminn er {6,0 klst.}',
     tolerance: 0,
     fields: [{ label: 'Virkni', unit: 'MBq', answer: TC_LEFT, percent: 2, digits: 0 }],
@@ -97,7 +97,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
   {
     id: 'atom',
     kind: 'number',
-    prompt: 'Hver er virkni sýnis með {2,0 × 10¹²} atómum af teknetíni-99m?',
+    prompt: 'Hver er virkni sýnis með {2,0 × 10¹²} atómum af teknetíumi-99m?',
     given: '{t½ = 6,0 klst. = 21 600 s}. Virknin er {A = k · N}.',
     tolerance: 0,
     fields: [{ label: 'A', unit: 'Bq', answer: ACTIVITY, percent: 3, scientific: true, digits: 2 }],
@@ -130,7 +130,7 @@ export const VIRKNI_ITEMS: readonly PracticeItem[] = [
         id: 'gott',
         text: 'Gammageislar, helmingunartími {6 klst.}',
         correct: true,
-        why: 'Gammageislar komast út úr líkamanum. Tíminn dugar fyrir myndatökuna og nær allt er horfið eftir nokkra daga. Þetta á við teknetín-99m.',
+        why: 'Gammageislar komast út úr líkamanum. Tíminn dugar fyrir myndatökuna og nær allt er horfið eftir nokkra daga. Þetta á við teknetíum-99m.',
       },
       {
         id: 'langt',

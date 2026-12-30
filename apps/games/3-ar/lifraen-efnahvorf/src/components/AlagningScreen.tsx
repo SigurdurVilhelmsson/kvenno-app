@@ -126,7 +126,7 @@ function Search({ onDone }: { onDone: () => void }) {
       view={
         <div ref={viewRef}>
           <Segments
-            label="Alken"
+            label="Alkeni"
             stacked
             columns={3}
             options={ALKENES.map((line) => ({
@@ -177,7 +177,7 @@ function Search({ onDone }: { onDone: () => void }) {
             <thead>
               <tr className="text-xs text-warm-700">
                 <th scope="col" className="pb-1 font-semibold">
-                  Alken
+                  Alkeni
                 </th>
                 <th scope="col" className="pb-1 font-semibold">
                   H⁺ fer á
@@ -250,8 +250,8 @@ function Rules({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Tvítengið gefur H⁺ par úr <Words text="{π-tenginu}." /> Þá fær annað kolefnið vetni en
-            hitt verður plúshlaðið. Í seinna skrefinu gefur halíðjón eða vatn plúshlaðna kolefninu
-            par.
+            hitt verður jákvætt hlaðið. Í seinna skrefinu gefur halíðjón eða vatn jákvætt hlaðna
+            kolefninu par.
           </p>
           <InfoBox kind="remember">
             Vetnið fer á það kolefni í tvítenginu sem hefur fleiri vetni fyrir. Þá verður til
@@ -265,8 +265,8 @@ function Rules({ onStart }: { onStart: () => void }) {
             <table className="w-full text-left text-sm">
               <tbody>
                 {[
-                  { what: 'Alken + HX', makes: 'Halógenalkan' },
-                  { what: 'Alken + H₂O, með H⁺', makes: 'Alkóhól' },
+                  { what: 'Alkeni + HX', makes: 'Halógenalkani' },
+                  { what: 'Alkeni + H₂O, með H⁺', makes: 'Alkóhól' },
                 ].map(({ what, makes }) => (
                   <tr key={what} className="border-t border-warm-200 first:border-0">
                     <th scope="row" className="py-1.5 pr-3 font-semibold text-warm-800">

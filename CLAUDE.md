@@ -2308,7 +2308,8 @@ book always writes them (decision 74); the open form is a platform row. Reaction
 `heildarstig` since 2026-10-03, applied with decision 1 once `stig` stopped meaning points in
 `kinetics` (neuter: `hvert er stigið`); the old `röð hvörfunar` forms are a platform row.
 
-**Decision 12, 2026-10-03:** `umreikningsstuðull` (not `umbreytingarstuðull`; same declension) and
+**Decision 12, 2026-10-03:** `umreikningsstuðull` (not `umbreytingarstuðull`; same declension;
+**`umreiknistuðull` since 2026-12-29**, below) and
 `styttast út` for cancelling units and terms (not `strikast út`; it agrees in number, `einingin
 styttist`, `einingarnar styttast`). `strika út` may only name an on-screen
 strike-through; Einingagreining's `Strika út` button, the one example, went with decision 29 (a)
@@ -2334,7 +2335,7 @@ the vapour-pressure sweep missed an all-capitals `GUFUÞRÝSTINGI` that the Java
 
 **Sixteen more on 2026-12-29, Siggi's rulings from the site text review** (the second term sweep,
 `docs/REVIEW-QUEUE.md` C102): `leyst efni` for a solute, not `uppleyst efni`, and its particles are
-`leystar agnir` (the plain participle stays: `uppleyst í vatni`, `óuppleyst`); `mólhlutfall`, not
+`leystar eindir` (the plain participle stays: `uppleyst í vatni`, `óuppleyst`); `mólhlutfall`, not
 `mólbrot`, correcting the glossary (the ratio of two coefficients is then `hlutfall stuðlanna`);
 `himnuflæði` and `flæðiþrýstingur`, not `osmósa` and `osmósuþrýstingur`; `Born-Haber-hringur`
 (masculine: `hringurinn`, `hringnum`); `tvígild sýra` for a binary acid, not `tvíundarsýra`;
@@ -2348,6 +2349,24 @@ solution is `þynnri` or `með hærri styrk`, two alike are `með sama styrk`, n
 `sterkari`, `þéttari` or `jafnsterkar` (`sterkari` is still said of acids, bases, forces and bonds).
 All are platform rows; `beaker` and `laboratory balance` name inflected forms only, since `bikar` is
 an id in several games.
+
+**Twelve more the same day, the third term sweep** (`docs/REVIEW-QUEUE.md` C102):
+`umreiknistuðull`, the physics glossary's word, replacing decision 12's `umreikningsstuðull`
+(masculine as before: `umreiknistuðlar`, `umreiknistuðli`); `eind` for a particle or a drawn dot,
+never `ögn` (`eindir`, `eindirnar`, `einda`, `eindum`; `leystar eindir`, `gaseindir`,
+`efniseindir`). Two things keep `ögn`: a lipoprotein in `3-ar/fituefni`, which the guard's row
+leaves out by folder (`allowedIn`, the one such exemption, held by a test), and `ögn` for a
+little. Ids spelled `agnir` stay. `grindarmynd` for a skeletal structure, not `beinagrindarmynd`
+or `línuteikning`; `brunagreining`, not `brunaefnagreining`; the family words `alkani`, `alkeni`
+and `alkýni` (masculine weak, as the book declines them: `alkana`, `alkenar`), while a compound's
+name keeps the booklet's form (`etan`, `bút-2-en`); `jákvætt hlaðinn` and `neikvætt hlaðinn`,
+with `jákvæð` and `neikvæð hleðsla`, never `plúshlaðinn`, `mínushlaðinn`, `plúshleðsla` or
+`mínushleðsla`; `númerun`, not `númering`; `vinnuseðill` for a worksheet, not `verkseðill`, also
+inside `(á vinnuseðlinum: …)`; `leitni` for a trend and `afstaða` for the orientation of a
+collision (`með réttri afstöðu`), where `stefna` stays the direction of a reaction; and the
+official element names (https://www.visindavefur.is/svar.php?id=89909): `liþíum`, `teknetíum`,
+`gallíum`, never `litíum`, `teknetín` or `gallín`. All but `leitni` and `afstaða` are platform
+rows.
 
 **Organic names follow the class booklet since 2026-12-23** (Siggi: "Use the IUPAC numbering and
 hyphen rules, and the Icelandic endings, per the booklet"; the booklet is the naming handout for

@@ -609,7 +609,7 @@ export function Varmabekkur({ onBack, onComplete }: Props) {
             apparatusLabel="Gögn og formúlur"
             task={prompt(
               `${salt.formula}: hvert er upplausnarvermið, ΔH, á hvert mól samkvæmt mælingunni? Mundu formerkið.`,
-              'Varminn sem lausnin og glasið tóku til sín, q(heild), kom frá upplausninni. Á verkseðli tilraunarinnar heitir upplausnarvermi mólarleysnivarmi.'
+              'Varminn sem lausnin og glasið tóku til sín, q(heild), kom frá upplausninni. Á vinnuseðli tilraunarinnar heitir upplausnarvermi mólarleysnivarmi.'
             )}
             apparatus={
               <Given

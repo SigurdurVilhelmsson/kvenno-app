@@ -21,7 +21,7 @@ import { formatDecimal, formatScientific } from '@shared/utils';
 
 /** A single unit symbol, optionally bound to a chemical species. */
 export interface UnitToken {
-  /** The unit symbol itself: 'g', 'mol', 'mL', 'agnir'. */
+  /** The unit symbol itself: 'g', 'mol', 'mL', 'eindir'. */
   unit: string;
   /**
    * What the unit is *of*: 'Mg', 'NaOH', 'lausn'.

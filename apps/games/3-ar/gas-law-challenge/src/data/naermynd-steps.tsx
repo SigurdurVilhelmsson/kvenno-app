@@ -58,7 +58,7 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Hitastigið er fast, svo agnirnar hreyfast jafnhratt allan tímann og hver árekstur á
+          Hitastigið er fast, svo eindirnar hreyfast jafnhratt allan tímann og hver árekstur á
           stimpilinn er jafnfastur. Þegar rúmmálið minnkar verður styttra á milli árekstra, svo þeir
           verða fleiri á sekúndu.
         </p>
@@ -78,7 +78,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Stimpillinn er laus og lóðið ofan á honum heldur þrýstingnum í 1,00 atm. Þegar gasið
-          hitnar hreyfast agnirnar hraðar og rekast oftar og fastar á stimpilinn, svo hann lyftist
+          hitnar hreyfast eindirnar hraðar og rekast oftar og fastar á stimpilinn, svo hann lyftist
           þar til árekstrunum hefur fækkað nóg og þrýstingurinn er aftur sá sami. Í nýju stöðunni
           eru árekstrarnir færri á sekúndu en í upphafi, en hver þeirra er fastari.
         </p>
@@ -98,11 +98,11 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Nú er stimpillinn læstur, svo rúmmálið breytist ekki. Hraðari agnir rekast bæði oftar og
+          Nú er stimpillinn læstur, svo rúmmálið breytist ekki. Hraðari eindir rekast bæði oftar og
           fastar á hann og þrýstingurinn hækkar. Í kennslubókinni heitir þetta lögmál Amontons.
         </p>
         <p>
-          Súlurnar sýna hvort tveggja. Hraði agnanna er í beinu hlutfalli við √T. Ef T tvöfaldast,
+          Súlurnar sýna hvort tveggja. Hraði eindanna er í beinu hlutfalli við √T. Ef T tvöfaldast,
           úr {kelvin(T0)} K í {kelvin(2 * T0)} K, verða árekstrarnir √2 sinnum fleiri og hver þeirra
           √2 sinnum fastari (√2 ≈ {formatDecimal(Math.SQRT2, 2)}). Þrýstingurinn verður því √2 · √2
           = 2 sinnum hærri. Þess vegna getur lokaður kútur sprungið í eldi.
@@ -118,9 +118,9 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Fleiri agnir rekast oftar á stimpilinn, svo hann lyftist þar til hver fermetri hans verður
-          aftur fyrir jafnmörgum árekstrum og áður. Agnirnar hreyfast jafnhratt, því hitastigið er
-          fast.
+          Fleiri eindir rekast oftar á stimpilinn, svo hann lyftist þar til hver fermetri hans
+          verður aftur fyrir jafnmörgum árekstrum og áður. Eindirnar hreyfast jafnhratt, því
+          hitastigið er fast.
         </p>
         <p>
           Rúmmálið fylgir mólfjöldanum, sama hvert gasið er: við sama þrýsting og hitastig hefur

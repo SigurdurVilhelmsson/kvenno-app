@@ -1,3 +1,7 @@
+alkane;alkani
+alkene;alkeni
+alkyne;alkýni
+combustion analysis;brunagreining
 en-US;is-IS
 absolute zero;alkul
 absorbtion;gleypni
@@ -150,7 +154,7 @@ constitutional isomer;byggingarhverfa
 contact process;snertiferlið
 containment system;innilokunarkerfi
 control rod;hemilstöng
-conversion factor;umreikningsstuðull
+conversion factor;umreiknistuðull
 coordination compound ;girðisamband
 coordination number;girðitala
 corrosion;tæring
@@ -295,6 +299,7 @@ functional group;virknihópur
 funnel;trekt
 fusion reactor;samrunaofn
 gain electrons;taka við rafeindum
+gallium;gallíum
 galvanic cell;galvaníker
 gamma emission;gammaútgeislun
 gamma ray;gammageisli
@@ -395,6 +400,7 @@ limiting reactant;takmarkandi hvarfefni
 linear;línulegur
 liquid;vökvi
 liquid crystal;fljótandi kristall
+lithium;liþíum
 logarithm;logri
 London dispersion force;London-dreifikraftur
 London force;London-kraftur
@@ -451,6 +457,7 @@ monochromator;ljósgreiða
 monodentate;eintenntur
 monomer;einliða
 natural logarithm;náttúrlegur logri
+negatively charged;neikvætt hlaðinn
 net ionic equation;nettójónajafna
 neutral;hlutlaus
 neutralization;hlutleysing
@@ -476,6 +483,7 @@ nucleon;kjarnaeind
 nucleophile;kjarnsækir
 nucleus;kjarni
 nuclide;kjarnategund
+numbering;númerun
 octahedral;áttflötungur
 octahedral;áttflötungslaga
 octet;áttund
@@ -486,6 +494,7 @@ order of reaction;stig efnahvarfs
 organic;lífrænn
 organic chemistry;lífræn efnafræði
 organometallic chemistry;málmlífræn efnafræði
+orientation;afstaða
 osmosis;himnuflæði
 osmotic pressure;flæðiþrýstingur
 overall equation;heildarjafna
@@ -533,6 +542,7 @@ polydentate;fjöltenntur
 polymer;fjölliða
 polymerization;fjölliðun
 polyprotic acid;fjölvirk sýra
+positively charged;jákvætt hlaðinn
 positron;jáeind
 positron emission;jáeindaútgeislun
 post-transition metal;tregur málmur
@@ -623,7 +633,7 @@ simple cubic;einföld teningslaga
 simple cubic;einfaldur teningur
 single bond;eintengi
 single displacement;einfalt skiptihvarf
-skeletal structure;beinagrindarmynd
+skeletal structure;grindarmynd
 solid;fast efni
 solubility;leysni
 solubility product;leysnimargfeldi
@@ -684,6 +694,7 @@ T-shaped;T-laga
 target molecule;markeind
 tautomer;ráphverfa
 tautomerization;ráphvarf
+technetium;teknetíum
 temperature;hitastig
 termolecular reaction;þrísameindahvarf
 test tube;tilraunaglas
@@ -702,6 +713,7 @@ trans isomer;trans-hverfa
 transition metal;hliðarmálmur
 transition state;virkniástand
 transmittans;hleypni
+trend;leitni
 tridentate;þrítenntur
 trigonal bipyramidal;þríhyrndur tvípýramídi
 trigonal planar;þríhyrningslaga flatt
@@ -735,6 +747,7 @@ weak acid;veik sýra
 weak base;veikur basi
 wire gauze;vírnet
 work;vinna
+worksheet;vinnuseðill
 X-ray;röntgengeisli
 yield;heimtur
 zero order reaction;núllta stigs efnahvarf

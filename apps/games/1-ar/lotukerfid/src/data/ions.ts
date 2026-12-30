@@ -15,7 +15,7 @@ export interface Ion {
 }
 
 export const IONS: Ion[] = [
-  { symbol: 'Li', charge: 1, name: 'litíumjónin' },
+  { symbol: 'Li', charge: 1, name: 'liþíumjónin' },
   { symbol: 'Na', charge: 1, name: 'natríumjónin' },
   { symbol: 'K', charge: 1, name: 'kalíumjónin' },
   { symbol: 'Mg', charge: 2, name: 'magnesíumjónin' },

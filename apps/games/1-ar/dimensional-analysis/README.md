@@ -21,7 +21,7 @@ source for any level being opened or locked). There is no timed mode.
 
 | Part | Menu name                | What it asks                                                                                                                                                                                                        |
 | ---- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | Umreikningsstuðlar       | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                      |
+| 1    | Umreiknistuðlar          | 6 hands-on challenges, no arithmetic: equivalence (1000 mL = 1 L), building a factor, cancelling mL → L, factor orientation km → m, chains mg → kg and klst → s. Each waits until it is solved                      |
 | 2    | Stuðlar í keðju          | All 17 problems of `data/problems.ts` in order (5 one-step, then 7 medium and 5 advanced of one or two steps): build the chain from shuffled factors and distractors, by drag or a button list, then type the value |
 | –    | Markverðir stafir        | The four counting rules worked, then 6 counting items (buttons 1–5), 5 roundings typed as digits and an optional power of ten, and 5 arithmetic items (buttons 0–4) on the × and + rules                            |
 | 3    | Lengri dæmi og villuleit | 12 items drawn from a pool of 41 (`utils/level3Run.ts`), each with an optional written explanation: 15 synthesis, 10 real-world, 6 derivation, 5 efficiency, 3 error analysis, 2 reverse                            |
@@ -277,7 +277,8 @@ strings stay in the data as `1 míla / 1.609 km` (the data tests multiply them o
 through `withDecimalComma` in `Level3.tsx`.
 `level1-decimal-comma`, `unit-block`, `level2-feedback` and `level3-decimal-comma` hold it.
 
-**Terms.** `umreikningsstuðull` and `styttast út` since decision 12 (2026-10-03), the strike-out
+**Terms.** `umreiknistuðull` since 2026-12-29 (Siggi, site text review; it was `umreikningsstuðull`
+by decision 12 of 2026-10-03), `styttast út` since that decision, the strike-out
 button removed by decision 29 (a), and the English `Factor-label aðferð` chip dropped (decision 26).
 `challenges.ts` holds the one allowed U+200D, inside the cook emoji that opens L3-COOK-1's prompt
 (`no-invisible-characters.test.ts`).

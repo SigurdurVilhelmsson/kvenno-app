@@ -77,13 +77,13 @@ export const SORT_WORDS = {
 // --- 2: four particles in two boxes -------------------------------------------------------------
 
 export const BOX_WORDS = {
-  heading: 'Fjórar agnir, tveir kassar',
-  body: 'Ýttu á ögn til að færa hana í hinn kassann. Finndu allar uppsetningar með tvær agnir í hvorum kassa.',
+  heading: 'Fjórar eindir, tveir kassar',
+  body: 'Ýttu á eind til að færa hana í hinn kassann. Finndu allar uppsetningar með tvær eindir í hvorum kassa.',
   boxes: ['Vinstri', 'Hægri'] as const,
   particle: (letter: string, left: boolean) =>
-    `Ögn ${letter}, í ${left ? 'vinstri' : 'hægri'} kassa`,
-  table: 'Uppsetningar sem þú hefur fundið, skráðar eftir ögnunum í vinstri kassanum',
-  letters: 'Agnirnar í vinstri kassanum',
+    `Eind ${letter}, í ${left ? 'vinstri' : 'hægri'} kassa`,
+  table: 'Uppsetningar sem þú hefur fundið, skráðar eftir eindunum í vinstri kassanum',
+  letters: 'Eindirnar í vinstri kassanum',
   column: (left: number, right: number) => `${left} | ${right}`,
   nobody: 'engin',
   start: 'Allar fjórar eru vinstra megin.',
@@ -94,8 +94,8 @@ export const BOX_WORDS = {
       ? 'Engin með tvær í hvorum kassa enn.'
       : `${found} með tvær í hvorum kassa. Fleiri eru til.`,
   found: [
-    'Uppsetningarnar eru {2 · 2 · 2 · 2 = 16} alls. Hver þeirra kallast örástand. Aðeins eitt hefur allar agnirnar vinstra megin, en sex hafa tvær í hvorum kassa.',
-    'Agnir á hreyfingu lenda jafn oft í hverju örástandi. Þess vegna er algengast að þær dreifist jafnt.',
+    'Uppsetningarnar eru {2 · 2 · 2 · 2 = 16} alls. Hver þeirra kallast örástand. Aðeins eitt hefur allar eindirnar vinstra megin, en sex hafa tvær í hvorum kassa.',
+    'Eindir á hreyfingu lenda jafn oft í hverju örástandi. Þess vegna er algengast að þær dreifist jafnt.',
     'Óreiða, S, mælir þetta: hún er meiri eftir því sem örástöndin eru fleiri.',
   ],
 };
@@ -110,7 +110,7 @@ const crowdArrangements = formatScientific(arrangementsOf(CROWD), 2);
 export const CROWD_SIZE = CROWD;
 
 export const CROWD_WORDS = {
-  setup: 'Fjórar agnir lenda allar vinstra megin í eitt skipti af 16. Nú eru agnirnar 100.',
+  setup: 'Fjórar eindir lenda allar vinstra megin í eitt skipti af 16. Nú eru eindirnar 100.',
   question: 'Hversu oft lenda allar 100 vinstra megin?',
   options: [
     { id: 'hundred', label: 'Í um eitt skipti af hundrað' },
@@ -125,14 +125,14 @@ export const CROWD_WORDS = {
         ? `{1 af ${crowdArrangements}}`
         : `{1 af ${formatDecimal(arrangementsOf(particles))}}`,
   })),
-  head: { particles: 'Agnir', odds: 'Allar vinstra megin' },
+  head: { particles: 'Eindir', odds: 'Allar vinstra megin' },
   gathered: {
     picture:
-      'Hundrað agnir, allar í vinstri kassanum. Hversu oft það gerist er það sem spurt er um.',
+      'Hundrað eindir, allar í vinstri kassanum. Hversu oft það gerist er það sem spurt er um.',
     caption: 'Allar 100 vinstra megin: hversu oft?',
   },
   spread: {
-    picture: 'Hundrað agnir dreifðar um báða kassana',
+    picture: 'Hundrað eindir dreifðar um báða kassana',
     caption: 'Svona eru þær alltaf: dreifðar um báða kassana.',
   },
   explanation: [

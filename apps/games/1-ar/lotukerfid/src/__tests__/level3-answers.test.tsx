@@ -66,7 +66,7 @@ describe('Part 1 grader', () => {
         check();
         expect(verdict()!.textContent, `${answer}.5`).toContain('Rangt');
         // It is a wrong try, told why, and the answer is not given away.
-        expect(verdict()!.textContent).toContain('Agnir eru taldar í heilum tölum.');
+        expect(verdict()!.textContent).toContain('Eindir eru taldar í heilum tölum.');
         expect(screen.getByRole('button', { name: 'Reyna aftur' })).toBeTruthy();
         checked++;
         next();

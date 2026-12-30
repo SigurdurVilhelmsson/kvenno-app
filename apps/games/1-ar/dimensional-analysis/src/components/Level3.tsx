@@ -305,7 +305,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
             <h3 className="mb-2 font-bold text-blue-900">Af hverju þessi hluti?</h3>
             <p className="text-warm-700">
               Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig keðja af
-              umreikningsstuðlum virkar. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
+              umreiknistuðlum virkar. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
               verkefni þar sem villur geta skipt máli.
             </p>
           </div>
@@ -577,8 +577,8 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
             ))}
           </div>
           <p className="mt-3 text-sm text-warm-700">
-            Allar leiðirnar gefa sama svar en þær nota mismarga umreikningsstuðla. Stysta leiðin
-            notar fæsta.
+            Allar leiðirnar gefa sama svar en þær nota mismarga umreiknistuðla. Stysta leiðin notar
+            fæsta.
           </p>
         </Solution>
       )}

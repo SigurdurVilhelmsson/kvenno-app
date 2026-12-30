@@ -65,7 +65,7 @@ export const HOLDS: Record<HoldId, { name: string; words: string; breaks: string
     },
     salt: {
       name: 'Saltbrú',
-      words: 'Plúshleðsla og mínushleðsla.',
+      words: 'Jákvæð hleðsla og neikvæð hleðsla.',
       breaks: 'sýra, basi og þungmálmar',
       slip: 'Í saltbrú er plús öðrum megin og mínus hinum megin. Sérðu hleðslur á báðum?',
     },
@@ -200,7 +200,7 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
         {
           id: 'saltbryr',
           text: 'COO⁻ tekur við H⁺ og saltbrýrnar rofna',
-          why: 'Þegar mínushleðslan hverfur er engin saltbrú eftir. Vetnistengi breytast líka. Próteinin rakna sundur og festast saman, eins og við suðu.',
+          why: 'Þegar neikvæða hleðslan hverfur er engin saltbrú eftir. Vetnistengi breytast líka. Próteinin rakna sundur og festast saman, eins og við suðu.',
           correct: true,
         },
         {

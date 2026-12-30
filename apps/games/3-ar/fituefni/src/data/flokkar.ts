@@ -96,7 +96,7 @@ export const FLOKKAR_ITEMS: readonly (ClassItem | AskClassItem)[] = [
     id: 'lesitin',
     answer: 'fosfolipid',
     picture: 'lesitin',
-    why: 'Fosfathópurinn er á þriðja kolefni glýserólsins og í hausnum eru bæði mínus- og plúshleðsla. Þetta er lesitín, sem er meðal annars í eggjarauðu.',
+    why: 'Fosfathópurinn er á þriðja kolefni glýserólsins og í hausnum eru bæði neikvæð og jákvæð hleðsla. Þetta er lesitín, sem er meðal annars í eggjarauðu.',
   },
   {
     kind: 'choice',

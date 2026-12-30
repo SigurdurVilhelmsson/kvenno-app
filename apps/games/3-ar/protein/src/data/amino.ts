@@ -79,7 +79,8 @@ const CLASS_SLIPS: Record<ClassId, string> = {
   oskautud: 'Í óskautaðri hliðarkeðju eru aðeins C og H. Hvaða atóm eru í þessari?',
   skautud: 'Skautuð, óhlaðin hliðarkeðja er með O, N eða S en enga hleðslu. Á það við um þessa?',
   sur: 'Súr hliðarkeðja er með COO⁻ á endanum. C=O eitt og sér nægir ekki.',
-  basisk: 'Basísk hliðarkeðja ber plúshleðslu við pH 7. Leitaðu að plús í hliðarkeðjunni sjálfri.',
+  basisk:
+    'Basísk hliðarkeðja ber jákvæða hleðslu við pH 7. Leitaðu að plús í hliðarkeðjunni sjálfri.',
 };
 export const classSlip = (picked: ClassId): string => CLASS_SLIPS[picked];
 
@@ -114,7 +115,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
     kind: 'class',
     id: 'arginin',
     amino: ARG,
-    why: 'Þetta er arginín. N-atómin í hliðarkeðjunni eru basísk og taka við H⁺. Hliðarkeðjan ber því plúshleðslu við pH 7.',
+    why: 'Þetta er arginín. N-atómin í hliðarkeðjunni eru basísk og taka við H⁺. Hliðarkeðjan ber því jákvæða hleðslu við pH 7.',
   },
   {
     kind: 'pick',
@@ -130,7 +131,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
     kind: 'class',
     id: 'aspartinsyra',
     amino: ASP,
-    why: 'Þetta er aspartínsýra. COOH í hliðarkeðjunni hefur misst H⁺ við pH 7, svo að hliðarkeðjan ber mínushleðslu.',
+    why: 'Þetta er aspartínsýra. COOH í hliðarkeðjunni hefur misst H⁺ við pH 7, svo að hliðarkeðjan ber neikvæða hleðslu.',
   },
   {
     kind: 'fischer',
@@ -168,7 +169,7 @@ export const AMINO_ITEMS: readonly (PartItem | ClassItem | PickItem | FormItem |
       options: [
         {
           id: 'hledslur',
-          text: 'Glýsín ber bæði plús- og mínushleðslu',
+          text: 'Glýsín ber bæði jákvæða og neikvæða hleðslu',
           why: 'Plús á einni sameind dregur að sér mínus á þeirri næstu, eins og jónir í salti. Slík sameind, með báðar hleðslur en enga heildarhleðslu, kallast á ensku zwitterion.',
           correct: true,
         },

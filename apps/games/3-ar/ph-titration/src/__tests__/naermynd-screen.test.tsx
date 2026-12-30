@@ -189,7 +189,7 @@ describe('Nærmynd', () => {
       expect(screen.getAllByText(`pH = ${comma(pHAt(step.volume))}`).length).toBeGreaterThan(0);
       const d = drawnCounts(particleCountsAt(step.volume));
       const label = screen
-        .getByRole('img', { name: /^Agnirnar í lausninni/ })
+        .getByRole('img', { name: /^Eindirnar í lausninni/ })
         .getAttribute('aria-label')!;
       expect(label).toContain(`${d.HA} CH₃COOH, ${d.A} CH₃COO⁻`);
       expect(label).toContain(`${d.Na} Na⁺`);

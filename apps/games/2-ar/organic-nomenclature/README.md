@@ -184,7 +184,7 @@ booklet teaches and the game lacked (Siggi's ruling, 2026-12-23: "All of it, hyd
 alkynes, dienes and benzene are the next two cards, and the five families with numbers and
 precedence the two after part 3 (both below).
 
-- **The molecule is drawn as the booklet draws it**: a `beinagrindarmynd`, the book's word (ch. 20)
+- **The molecule is drawn as the booklet draws it**: a `grindarmynd` (Siggi, 2026-12-29; the book's ch. 20 says `beinagrindarmynd`)
   for a line drawing. Each corner and each end of a line is a carbon and no hydrogen is drawn; the
   opening of each practice says so. `LineView` draws it (`packages/shared/components/LineDrawing`
   since 2026-12-28, when VSEPR-rúmfræði needed the same drawings), and a carbon that can be pressed is a

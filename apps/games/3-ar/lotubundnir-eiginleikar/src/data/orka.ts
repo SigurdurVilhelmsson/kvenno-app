@@ -164,8 +164,8 @@ export const ORKA_ITEMS: readonly Item[] = [
       },
       {
         id: 'hledsla',
-        text: 'Jónin sem myndast hefur mínushleðslu',
-        why: 'Jónin hefur mínushleðslu, en talan lýsir orkubreytingu og ekki hleðslu.',
+        text: 'Jónin sem myndast hefur neikvæða hleðslu',
+        why: 'Jónin hefur neikvæða hleðslu, en talan lýsir orkubreytingu og ekki hleðslu.',
       },
       {
         id: 'missir',

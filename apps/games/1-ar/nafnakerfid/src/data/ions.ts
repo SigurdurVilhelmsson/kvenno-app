@@ -24,7 +24,7 @@ export interface Ion {
 export const CATIONS: Ion[] = [
   { id: 'na', symbol: 'Na', charge: 1, polyatomic: false, name: 'Natríum' },
   { id: 'k', symbol: 'K', charge: 1, polyatomic: false, name: 'Kalíum' },
-  { id: 'li', symbol: 'Li', charge: 1, polyatomic: false, name: 'Litíum' },
+  { id: 'li', symbol: 'Li', charge: 1, polyatomic: false, name: 'Liþíum' },
   { id: 'ag', symbol: 'Ag', charge: 1, polyatomic: false, name: 'Silfur' },
   { id: 'nh4', symbol: 'NH₄', charge: 1, polyatomic: true, name: 'Ammóníum' },
   { id: 'mg', symbol: 'Mg', charge: 2, polyatomic: false, name: 'Magnesíum' },

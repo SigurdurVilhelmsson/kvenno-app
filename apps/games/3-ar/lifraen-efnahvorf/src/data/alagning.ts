@@ -34,7 +34,7 @@ export const ADD_PREDICTION: {
   ],
   outcome: '2',
   explanation:
-    'Nánast eingöngu 2-brómprópan myndast. Brómið kemur í seinna skrefinu. Í því fyrra fær annað kolefnið H⁺ og hitt verður plúshlaðið. Skoðaðu næst hvora katjónina er auðveldara að mynda.',
+    'Nánast eingöngu 2-brómprópan myndast. Brómið kemur í seinna skrefinu. Í því fyrra fær annað kolefnið H⁺ og hitt verður jákvætt hlaðið. Skoðaðu næst hvora katjónina er auðveldara að mynda.',
 };
 
 export const ALKENES: readonly string[] = ['C=CC', 'C=C(C)C', 'CC(C)=CC'];
@@ -67,7 +67,7 @@ export const LANDINGS: readonly Landing[] = ALKENES.flatMap((alkene) => {
 
 export const ADD_SEARCH = {
   heading: 'Hvert fer vetnið?',
-  body: 'Ýttu á kolefnin tvö í tvítenginu til skiptis. H⁺ sest á það sem þú velur og hitt verður plúshlaðið. Prófaðu öll þrjú alkenin.',
+  body: 'Ýttu á kolefnin tvö í tvítenginu til skiptis. H⁺ sest á það sem þú velur og hitt verður jákvætt hlaðið. Prófaðu öll þrjú alkenin.',
   question: 'Hvort kolefnið í tvítenginu fær vetnið?',
   options: [
     {
@@ -145,9 +145,9 @@ export function addSlip(item: AddItem, answer: AddAnswer): string {
     return 'Þetta kolefni er ekki í tvítengi. H⁺ sækir í π-rafeindirnar, svo það lendir á öðru kolefninu í tvítenginu.';
   }
   if (!hydrogenRight(item, answer)) {
-    return `Ef vetnið fer hingað verður hitt kolefnið í tvítenginu plúshlaðið og katjónin ${degreeWord(degreeOf(mol, cationAfter(mol, hydrogen)))}. Er hægt að fá stöðugri katjón?`;
+    return `Ef vetnið fer hingað verður hitt kolefnið í tvítenginu jákvætt hlaðið og katjónin ${degreeWord(degreeOf(mol, cationAfter(mol, hydrogen)))}. Er hægt að fá stöðugri katjón?`;
   }
-  return 'Vetnið er á réttum stað. Teldu aftur kolefnin sem eru tengd beint við plúshlaðna kolefnið.';
+  return 'Vetnið er á réttum stað. Teldu aftur kolefnin sem eru tengd beint við jákvætt hlaðna kolefnið.';
 }
 
 const JOINED: Record<Adds, string> = {
@@ -170,4 +170,4 @@ export function addWhy(item: AddItem): string {
 }
 
 export const ADD_HINT =
-  'Teldu vetnin á báðum kolefnum tvítengisins. Vetnið fer þangað sem fleiri eru fyrir. Gráða katjónar er fjöldi kolefna sem tengjast plúshlaðna kolefninu.';
+  'Teldu vetnin á báðum kolefnum tvítengisins. Vetnið fer þangað sem fleiri eru fyrir. Gráða katjónar er fjöldi kolefna sem tengjast jákvætt hlaðna kolefninu.';

@@ -252,7 +252,7 @@ export function firstTryText(question: Question, given: number): string {
     return chose + (slip ?? 'Sætistalan, fjöldi róteinda, ræður hvaða frumefni þetta er.');
   }
   if (question.type !== 'average-mass' && !Number.isInteger(given)) {
-    return 'Agnir eru taldar í heilum tölum.';
+    return 'Eindir eru taldar í heilum tölum.';
   }
   return slip ?? hintFor(question);
 }
@@ -365,7 +365,7 @@ export function Level3({ onBack, onComplete }: Level3Props) {
       >
         <h2 className="text-xl font-bold text-warm-800">Róteindir, nifteindir og rafeindir</h2>
 
-        <InfoBox heading="Þrjár agnir" level={3}>
+        <InfoBox heading="Þrjár eindir" level={3}>
           <ul className="space-y-2">
             <li>
               <strong>Róteindir</strong> eru jákvætt hlaðnar og í kjarnanum. Fjöldi þeirra er{' '}

@@ -134,7 +134,7 @@ export const STAERD_ITEMS: readonly Item[] = [
       {
         id: 'fe3',
         text: 'Fe³⁺, því hleðslan er hærri',
-        why: 'Hærri plúshleðsla þýðir að fleiri rafeindir eru farnar. Hvaða áhrif hefur það á þær sem eftir eru?',
+        why: 'Hærri jákvæð hleðsla þýðir að fleiri rafeindir eru farnar. Hvaða áhrif hefur það á þær sem eftir eru?',
       },
       {
         id: 'eins',

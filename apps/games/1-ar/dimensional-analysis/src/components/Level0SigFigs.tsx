@@ -280,7 +280,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
       >
         Á þessar reglur reynir aftur í 3. hluta. Mundu tvennt. Í margföldun og deilingu ræður
         minnsti fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti minnsti fjöldi{' '}
-        <strong>aukastafa</strong>. Umreikningsstuðlar eins og 1000 mg í grammi eru skilgreiningar,
+        <strong>aukastafa</strong>. Umreiknistuðlar eins og 1000 mg í grammi eru skilgreiningar,
         ekki mælingar, svo þeir takmarka ekkert.
       </ResultScreen>
     );

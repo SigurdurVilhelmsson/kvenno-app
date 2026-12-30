@@ -109,7 +109,7 @@ export const ELEMENTS: Element[] = [
   // Period 2
   {
     symbol: 'Li',
-    name: 'Litíum',
+    name: 'Liþíum',
     atomicMass: 6.941,
     massNumber: 7,
     atomicNumber: 3,

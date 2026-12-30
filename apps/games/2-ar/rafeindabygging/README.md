@@ -236,7 +236,7 @@ nothing counted, and the card shows `Lokið` once the last is seen:
 1. kalíum: how its second ionisation energy compares with its first;
 2. kalsíum: at which electron its large jump comes;
 3. an unnamed element X, shown as six bars: which group it is in;
-4. litíum after helíum, 5. bór after beryllíum, 6. súrefni after nitur: whether the first
+4. liþíum after helíum, 5. bór after beryllíum, 6. súrefni after nitur: whether the first
    ionisation energy is higher or lower than the element before.
 
 - **The numbers are the book's and nothing is computed from a model** (`data/jonunarorka.ts`):

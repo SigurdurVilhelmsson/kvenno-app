@@ -199,7 +199,7 @@ export type LabItem = RunItem<ItemId, LabId, LineId>;
 export const LABS: Record<LabId, Lab> = {
   lausn: {
     actions: [`Vigta ${BASE} á plastbakka`, `Leysa ${BASE} upp og fylla að strikinu`],
-    task: `Búðu til ${BASE}-lausnina: vigtaðu ${BASE} á plastbakka, leystu það upp í ${FLASK_ML} mL mæliflösku og fylltu að strikinu (á verkseðlinum: að marki) með afjónuðu vatni.`,
+    task: `Búðu til ${BASE}-lausnina: vigtaðu ${BASE} á plastbakka, leystu það upp í ${FLASK_ML} mL mæliflösku og fylltu að strikinu (á vinnuseðlinum: að marki) með afjónuðu vatni.`,
     status: [
       null,
       `Vogin sýnir ${SHOWN.weighedGrams.text} g af ${BASE}. Það er ekki nákvæmlega ${SHOWN.neededGrams.text} g.`,
@@ -212,7 +212,7 @@ export const LABS: Record<LabId, Lab> = {
       'Mæla sýruna með belgpípettu',
       'Títra þar til liturinn helst',
     ],
-    task: `Títraðu ${SAMPLE_ML} mL af ediksýrulausninni með ${BASE}-lausninni. Litvísirinn er ${LITVISIR} (á verkseðlinum: fenólþalein).`,
+    task: `Títraðu ${SAMPLE_ML} mL af ediksýrulausninni með ${BASE}-lausninni. Litvísirinn er ${LITVISIR} (á vinnuseðlinum: fenólþalein).`,
     status: [
       null,
       `Búrettan er skoluð með ${BASE}-lausninni og fyllt. Yfirborð vökvans er bogið og lesið er af lægsta hluta þess, botni skálarinnar: ${SHOWN.start.text} mL.`,
@@ -277,7 +277,7 @@ export const items: LabItem[] = [
     id: 'upphaf',
     line: 'upphaf',
     lab: 'byrja',
-    prompt: `pH-mælirinn sýnir ${SHOWN.startPH.text} áður en nokkru ${BASE} er bætt við. Hvaða agnir úr sýrunni eru í lausninni?`,
+    prompt: `pH-mælirinn sýnir ${SHOWN.startPH.text} áður en nokkru ${BASE} er bætt við. Hvaða eindir úr sýrunni eru í lausninni?`,
     options: [
       {
         id: 'jonir',
@@ -297,7 +297,7 @@ export const items: LabItem[] = [
         correct: true,
       },
     ],
-    answer: `Ediksýra er veik sýra. pH ${SHOWN.startPH.text} gefur [H⁺] = 10^(−${SHOWN.startPH.text}) = ${d(startHydrogen(), HYDROGEN_DECIMALS)} M, sem er aðeins um ${d(startShare(), WORKED.share)} % af ${SHOWN.acidByIndicator.text} M. Hitt er enn ${ACID}-sameindir. Þetta er punktur A á ferlinum á verkseðlinum.`,
+    answer: `Ediksýra er veik sýra. pH ${SHOWN.startPH.text} gefur [H⁺] = 10^(−${SHOWN.startPH.text}) = ${d(startHydrogen(), HYDROGEN_DECIMALS)} M, sem er aðeins um ${d(startShare(), WORKED.share)} % af ${SHOWN.acidByIndicator.text} M. Hitt er enn ${ACID}-sameindir. Þetta er punktur A á ferlinum á vinnuseðlinum.`,
   },
   {
     id: 'jafngildi',
@@ -365,16 +365,16 @@ export const items: LabItem[] = [
         id: 'umfram',
         text: `${BASE} er sterkur basi, svo svolítið af því er eftir í lausninni`,
         correct: false,
-        look: `Í jafngildispunktinum eru mólin af ${BASE} jafnmörg og mólin af sýrunni voru, svo ekkert ${BASE} er umfram. Hvaða ögn er þá komin í stað sýrunnar?`,
+        look: `Í jafngildispunktinum eru mólin af ${BASE} jafnmörg og mólin af sýrunni voru, svo ekkert ${BASE} er umfram. Hvaða eind er þá komin í stað sýrunnar?`,
       },
       {
         id: 'litvisir',
         text: 'Litvísirinn gerir lausnina basíska',
         correct: false,
-        look: 'Í seinni títruninni var enginn litvísir í lausninni og pH tók samt stökk upp fyrir 7. Hvaða ögn er í lausninni þegar öll sýran hefur hvarfast?',
+        look: 'Í seinni títruninni var enginn litvísir í lausninni og pH tók samt stökk upp fyrir 7. Hvaða eind er í lausninni þegar öll sýran hefur hvarfast?',
       },
     ],
-    answer: `Í jafngildispunktinum er öll sýran orðin að asetatjónum. Asetatjónin er samoka basi ediksýru (á verkseðlinum: tilsvarandi basi) og tekur H⁺ frá vatni: CH₃COO⁻(aq) + H₂O(l) ⇌ ${ACID}(aq) + OH⁻(aq). Þess vegna er pH yfir 7 í jafngildispunktinum þegar veik sýra er títruð með sterkum basa. Þetta er punktur C á ferlinum á verkseðlinum.`,
+    answer: `Í jafngildispunktinum er öll sýran orðin að asetatjónum. Asetatjónin er samoka basi ediksýru (á vinnuseðlinum: tilsvarandi basi) og tekur H⁺ frá vatni: CH₃COO⁻(aq) + H₂O(l) ⇌ ${ACID}(aq) + OH⁻(aq). Þess vegna er pH yfir 7 í jafngildispunktinum þegar veik sýra er títruð með sterkum basa. Þetta er punktur C á ferlinum á vinnuseðlinum.`,
   },
 ];
 
@@ -535,7 +535,7 @@ export const PREDICTIONS: Prediction[] = [
     ],
     outcome: bandOf(reading(LAST_COARSE)),
     seen: `Eftir ${stopText(LAST_COARSE)} mL sýnir mælirinn ${pHText(LAST_COARSE)}. Ferillinn er nærri flatur.`,
-    explanation: `Á þessum kafla er lausnin stuðpúði (á verkseðlinum: buffersvæði). ${BASE} breytir ${ACID} í CH₃COO⁻ og meðan nóg er af báðum breytist pH lítið. Þetta er kafli B á ferlinum á verkseðlinum.`,
+    explanation: `Á þessum kafla er lausnin stuðpúði (á vinnuseðlinum: buffersvæði). ${BASE} breytir ${ACID} í CH₃COO⁻ og meðan nóg er af báðum breytist pH lítið. Þetta er kafli B á ferlinum á vinnuseðlinum.`,
   },
 ];
 
@@ -785,4 +785,4 @@ export const RESULT_NOTE = 'Spáin telst ekki með.';
 export const RESULT_LINE = `Ediksýrulausnin á hillunni var ${SHELF_M} M. Títrunin með litvísi gaf ${SHOWN.acidByIndicator.text} M og títrunin með pH-mæli ${SHOWN.acidByMeter.text} M, svo báðar aðferðirnar voru innan við hálft prósent frá réttu gildi.`;
 /** What the worksheet asks beyond the screen. */
 export const RESULT_REST =
-  'Á verkseðlinum er líka spurt hvers vegna ekki þarf litvísi þegar pH-mælir er notaður og hvaða agnir eru í lausninni á milli punktanna og eftir jafngildispunktinn.';
+  'Á vinnuseðlinum er líka spurt hvers vegna ekki þarf litvísi þegar pH-mælir er notaður og hvaða eindir eru í lausninni á milli punktanna og eftir jafngildispunktinn.';

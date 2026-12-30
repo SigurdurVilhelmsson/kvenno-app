@@ -84,7 +84,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     arrows: [{ from: { bond: 'C-Br' }, to: 'Br' }],
     after: { Br: [214, 90] },
     hint: 'Hér myndast ekkert nýtt tengi. Hvort atómið fær parið úr tenginu?',
-    why: 'Ein ör nægir: parið í tenginu fer til brómsins. Kolefnið missir par og verður plúshlaðið.',
+    why: 'Ein ör nægir: parið í tenginu fer til brómsins. Kolefnið missir par og verður jákvætt hlaðið.',
   },
   {
     id: 'vatn',
@@ -94,7 +94,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     arrows: [{ from: { atom: 'O' }, to: 'C' }],
     after: { O: [174, 90] },
     hint: 'Örin byrjar þar sem parið er, ekki þar sem plúsinn er.',
-    why: 'Súrefnið gefur ótengt par í nýtt tengi við kolefnið. Súrefnið deilir nú pari sem það átti eitt og verður því plúshlaðið.',
+    why: 'Súrefnið gefur ótengt par í nýtt tengi við kolefnið. Súrefnið deilir nú pari sem það átti eitt og verður því jákvætt hlaðið.',
   },
   {
     id: 'buten',
@@ -107,7 +107,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     ],
     after: { H: [108, 54], Br: [219, 28] },
     hint: 'Hvorki kolefnin né vetnið eiga ótengt par. Hvar eru þá rafeindir sem geta farið í nýtt tengi?',
-    why: 'π-tengið gefur parið í nýtt tengi við vetnið og parið í H–Br fer til brómsins. Hitt kolefnið í tvítenginu missir par og verður plúshlaðið.',
+    why: 'π-tengið gefur parið í nýtt tengi við vetnið og parið í H–Br fer til brómsins. Hitt kolefnið í tvítenginu missir par og verður jákvætt hlaðið.',
   },
   {
     id: 'butyl',
@@ -117,7 +117,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     arrows: [{ from: { atom: 'Br' }, to: 'c' }],
     after: { Br: [176, 50] },
     hint: 'Hér myndast eitt tengi og ekkert rofnar.',
-    why: 'Brómíðjónin gefur ótengt par í nýtt tengi við plúshlaðna kolefnið. Eftir það er hvorugt hlaðið.',
+    why: 'Brómíðjónin gefur ótengt par í nýtt tengi við jákvætt hlaðna kolefnið. Eftir það er hvorugt hlaðið.',
   },
   {
     id: 'propanon',
@@ -130,7 +130,7 @@ export const ARROW_TASKS: readonly ArrowTask[] = [
     ],
     after: { O: [100, 78] },
     hint: 'Kolefnið hefur þegar fjögur tengi. Eitt par í tvítenginu þarf að víkja.',
-    why: 'Súrefnið í OH⁻ gefur par í nýtt tengi við kolefnið. Parið í π-tenginu fer til hins súrefnisins, sem verður mínushlaðið. σ-tengið er eftir.',
+    why: 'Súrefnið í OH⁻ gefur par í nýtt tengi við kolefnið. Parið í π-tenginu fer til hins súrefnisins, sem verður neikvætt hlaðið. σ-tengið er eftir.',
   },
 ];
 
@@ -167,7 +167,7 @@ export function arrowSlip(task: ArrowTask, arrows: readonly Arrow[]): string {
   );
   if (stripped) {
     const { the, bare } = ELEMENT_WORDS[stripped.element];
-    return `${capital(the)} er nú plúshlaðið. ${capital(bare)} er rafneikvætt og heldur parinu þegar tengi þess rofnar.`;
+    return `${capital(the)} er nú jákvætt hlaðið. ${capital(bare)} er rafneikvætt og heldur parinu þegar tengi þess rofnar.`;
   }
   const bondsOf = (one: Scene) => one.bonds.length;
   if (bondsOf(after) < bondsOf(push(scene, task.arrows))) {

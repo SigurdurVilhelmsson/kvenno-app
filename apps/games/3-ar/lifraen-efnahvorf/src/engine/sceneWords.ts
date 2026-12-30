@@ -40,7 +40,7 @@ export function shortName(scene: Scene, id: string): string {
 }
 
 const chargeInWords = (charge: number) =>
-  charge === 0 ? '' : charge > 0 ? ', plúshleðsla' : ', mínushleðsla';
+  charge === 0 ? '' : charge > 0 ? ', jákvæð hleðsla' : ', neikvæð hleðsla';
 
 const pairsInWords = ({ pairs }: SceneAtom) =>
   pairs === 0 ? '' : pairs === 1 ? ', eitt ótengt par' : `, ${neuter(pairs)} ótengd pör`;
@@ -48,7 +48,7 @@ const pairsInWords = ({ pairs }: SceneAtom) =>
 const hydrogensInWords = ({ hydrogens }: SceneAtom) =>
   hydrogens === 0 ? '' : ` með ${['', 'einu vetni', 'tveimur vetnum', 'þremur vetnum'][hydrogens]}`;
 
-/** One atom: `Kolefni 1 með þremur vetnum, plúshleðsla`. */
+/** One atom: `Kolefni 1 með þremur vetnum, jákvæð hleðsla`. */
 export function atomInWords(scene: Scene, id: string, withPairs = true): string {
   const atom = atomOf(scene, id);
   return capital(

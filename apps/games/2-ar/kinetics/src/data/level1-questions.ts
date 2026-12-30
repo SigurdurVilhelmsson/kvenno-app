@@ -245,19 +245,19 @@ export const challenges: KineticsChallenge[] = [
     options: [
       {
         id: 'a',
-        text: 'Árekstur með nógu mikilli orku og réttri stefnu',
+        text: 'Árekstur með nógu mikilli orku og réttri afstöðu',
         correct: true,
-        explanation: 'Báðir þættir skipta máli: orka ≥ Ea og rétt stefna.',
+        explanation: 'Báðir þættir skipta máli: orka ≥ Ea og rétt afstaða.',
       },
       {
         id: 'b',
         text: 'Aðeins nógu mikil orka',
         correct: false,
-        explanation: 'Stefna skiptir líka máli: sameindirnar þurfa að snertast á réttum stað.',
+        explanation: 'Afstaða skiptir líka máli: sameindirnar þurfa að snertast á réttum stað.',
       },
       {
         id: 'c',
-        text: 'Aðeins rétt stefna',
+        text: 'Aðeins rétt afstaða',
         correct: false,
         explanation: 'Það þarf líka næga orku til að rjúfa tengi.',
       },
@@ -273,12 +273,12 @@ export const challenges: KineticsChallenge[] = [
       // Until 2026-12-24 this tier named both things a collision needs, as `method` does.
       strategy:
         'Ekki leiða allir árekstrar til efnahvarfs. Hvað þarf árekstur að hafa til þess að hvarf verði?',
-      method: 'Tveir þættir: orka ≥ Ea OG rétt stefna',
+      method: 'Tveir þættir: orka ≥ Ea OG rétt afstaða',
       solution:
         'Árekstur verður að hafa nógu mikla orku til að rjúfa tengi OG sameindir þurfa að snerta á réttum stað',
     },
     hintTier: 'strategy',
     conceptExplanation:
-      'Sameindir rekast mjög oft saman, en aðeins lítill hluti árekstranna hefur bæði næga orku og rétta stefnu.',
+      'Sameindir rekast mjög oft saman, en aðeins lítill hluti árekstranna hefur bæði næga orku og rétta afstöðu.',
   },
 ];

@@ -17,7 +17,7 @@ export interface KannaElement {
 
 /** Main-group elements of periods 2–4. Helium is left out: its two dots are a pair, not a rule. */
 export const KANNA_ELEMENTS: readonly KannaElement[] = [
-  { z: 3, symbol: 'Li', name: 'Litíum', ion: 1 },
+  { z: 3, symbol: 'Li', name: 'Liþíum', ion: 1 },
   { z: 4, symbol: 'Be', name: 'Beryllíum', ion: 2 },
   { z: 5, symbol: 'B', name: 'Bór' },
   { z: 6, symbol: 'C', name: 'Kolefni' },

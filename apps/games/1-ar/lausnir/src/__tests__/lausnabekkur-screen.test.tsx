@@ -141,8 +141,8 @@ describe('Lausnatilraunin on screen', () => {
     expect(screen.getByRole('heading', { name: LAUSNABEKKUR_TITLE })).toBeTruthy();
     expect(screen.getByRole('radiogroup', { name: OPENING.pick })).toBeTruthy();
     expect(screen.getAllByRole('radio').map((option) => option.textContent)).toEqual([
-      'Verkseðill ACuCl₂, kopar(II)klóríð',
-      'Verkseðill BFe(NO₃)₃, járn(III)nítrat',
+      'Vinnuseðill ACuCl₂, kopar(II)klóríð',
+      'Vinnuseðill BFe(NO₃)₃, járn(III)nítrat',
     ]);
     // The worksheet's tools and its dilution equation stand on the opening page.
     expect(page()).toContain(OPENING.tools);

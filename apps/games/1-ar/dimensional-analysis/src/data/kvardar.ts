@@ -18,7 +18,7 @@ import { convertTemperature } from './temperature';
  */
 
 export const KVARDAR_TITLE = 'Tveir kvarðar';
-export const KVARDAR_CARD = 'Hvaðan kemur umreikningsstuðull?';
+export const KVARDAR_CARD = 'Hvaðan kemur umreiknistuðull?';
 
 /** A tomma is 2,54 cm exactly. */
 export const CM_PER_TOMMA = 2.54;
@@ -81,7 +81,7 @@ export const RULER_PAGE = {
   body: 'Reglustikan er með tvo kvarða, cm ofan við og tommur neðan við. Mældu að minnsta kosti þrjá borða og finndu reikniaðgerð sem gefur sömu tölu fyrir þá alla.',
   found: [
     'Borðarnir eru mislangir en {cm / tommur} er alltaf {2,54}.',
-    '{2,54 cm} og {1 tomma} eru því tvö nöfn á sömu lengd. Hlutfall þeirra heitir umreikningsstuðull og er notað til að skipta um einingu.',
+    '{2,54 cm} og {1 tomma} eru því tvö nöfn á sömu lengd. Hlutfall þeirra heitir umreiknistuðull og er notað til að skipta um einingu.',
   ],
 } as const;
 
@@ -154,7 +154,7 @@ export const FIRST_PREDICTION: ScalePrediction = {
 export const LATER_PREDICTIONS: readonly ScalePrediction[] = [
   {
     id: 'studull',
-    setup: `Borði ${STRIP_ASKED.id} er {${cmText(STRIP_ASKED)} cm}. Lengdin er margfölduð með umreikningsstuðlinum.`,
+    setup: `Borði ${STRIP_ASKED.id} er {${cmText(STRIP_ASKED)} cm}. Lengdin er margfölduð með umreiknistuðlinum.`,
     question: 'Hvað verður um lengd borðans?',
     options: [
       { id: 'minnkar', label: 'Hún minnkar' },
@@ -179,7 +179,7 @@ export const LATER_PREDICTIONS: readonly ScalePrediction[] = [
     outcome: 'sami',
     explanation: [
       `Gráðurnar eru jafnstórar á báðum kvörðum. Talan hækkar um ${WARM[1] - WARM[0]} á þeim báðum.`,
-      'Núllin standa hins vegar ekki á sama stað: {0 °C} eru {273 K}, eða nákvæmar {273,15 K}. Hér helst mismunurinn óbreyttur en ekki hlutfallið, svo enginn umreikningsstuðull er til. Æfingin Hitastig er um þennan umreikning.',
+      'Núllin standa hins vegar ekki á sama stað: {0 °C} eru {273 K}, eða nákvæmar {273,15 K}. Hér helst mismunurinn óbreyttur en ekki hlutfallið, svo enginn umreiknistuðull er til. Æfingin Hitastig er um þennan umreikning.',
     ],
   },
 ];

@@ -123,7 +123,7 @@ describe('Gaslögmál Nærmynd: the opening prediction', () => {
     );
     const count = particleCount(N0);
     expect(pictures(container)).toEqual([
-      `Strokkur með ${count} ögnum undir stimpli með lóði. ` +
+      `Strokkur með ${count} eindum undir stimpli með lóði. ` +
         `Fyrir hitun: ${degrees(PREDICTION.from)}, ${volume(before.V)}. ` +
         `Eftir hitun: ${degrees(PREDICTION.to)}, ${volume(after.V)}.`,
     ]);
@@ -194,7 +194,7 @@ describe('Gaslögmál Nærmynd screen', () => {
     const before = circles();
     fireEvent.change(screen.getByRole('slider'), { target: { value: '1.05' } });
     expect(circles()).toBe(before + 1);
-    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toContain('21 ögn');
+    expect(screen.getByRole('slider').getAttribute('aria-valuetext')).toContain('21 eind');
   });
 
   it('opens with the section bar and walks the scenes with Áfram', () => {

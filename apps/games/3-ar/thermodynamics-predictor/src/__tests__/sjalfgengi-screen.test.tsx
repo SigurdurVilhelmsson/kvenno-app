@@ -137,9 +137,9 @@ describe('four particles in two boxes', () => {
     const { container } = open();
     toPage(container, 2);
     expect(read(container, '[data-line]')).toBe(BOX_WORDS.start);
-    press(container, 'Ögn A, í vinstri kassa');
+    press(container, 'Eind A, í vinstri kassa');
     expect(read(container, '[data-line]')).toBe(BOX_WORDS.fresh);
-    press(container, 'Ögn A, í hægri kassa');
+    press(container, 'Eind A, í hægri kassa');
     expect(read(container, '[data-line]')).toBe(BOX_WORDS.repeat);
     expect(container.querySelectorAll('[data-arrangement]')).toHaveLength(2);
   });

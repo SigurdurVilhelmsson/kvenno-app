@@ -18,8 +18,8 @@ import { answerThrough, clockPastGuards } from './play';
  *   the ending `-ýn` (textbook ch. 20: "viðskeytið -ýn"). The game spelled the same
  *   names both ways, sometimes inside one question's four options.
  * - **`forskeyti` and `viðskeyti` are neuter**, plural `forskeyti`/`viðskeyti`; the game wrote
- *   `Forskeytir`/`Viðskeytir` in eight headings. `alkan` is masculine (`alkanar`, `alkönum`), so
- *   the plural is not `Alkön`, and the alkene class is `alken`, not `alkén`.
+ *   `Forskeytir`/`Viðskeytir` in eight headings. `alkani` is masculine (`alkanar`, `alkönum`), so
+ *   the plural is not `Alkön`, and the alkene class is `alkeni`, not `alkén`.
  * - **Formula questions read `Hvaða formúlu hefur X?`**; `Hvaða formúla á X?` had a nominative
  *   where `eiga` takes an accusative. `Heildarstig` is one word, as the completion screen writes
  *   it. A named prefix takes the article, `forskeytið 'met-'`, as the quiz's own
@@ -45,8 +45,8 @@ const BANNED: { wrong: RegExp; right: string }[] = [
   { wrong: /hóptengi/i, right: 'virknihópur (ordabok.md)' },
   { wrong: /\b(forskeytir|viðskeytir)\b/i, right: 'forskeyti / viðskeyti (neuter plural)' },
   { wrong: /\bAlkön\b/, right: 'Alkanar' },
-  { wrong: /\balkén/i, right: 'alken' },
-  { wrong: /\balkyn(ar|a)?\b/i, right: 'alkýn' },
+  { wrong: /\balkén/i, right: 'alkeni' },
+  { wrong: /\balkyn(ar|a|i)?\b/i, right: 'alkýni' },
   {
     wrong: /\b(propan|propen|propyn|propanól|propanal|etyn|buten|butyn|bútyn|pentyn|nonan)\b/i,
     right: 'the accented name (própan, búten, etýn, …)',

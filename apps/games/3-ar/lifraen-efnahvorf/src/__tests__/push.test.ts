@@ -178,7 +178,9 @@ describe('the arrow tasks', () => {
     expect(said('vatn', [{ from: { atom: 'C' }, to: 'O' }])).toMatch(/án ótengds pars: kolefni/);
     expect(said('jodmetan', [{ from: { atom: 'N' }, to: 'C' }])).toMatch(/kolefnið með fimm tengi/);
     expect(said('hcl', [{ from: { atom: 'O' }, to: 'H' }])).toMatch(/vetnið með tvö tengi/);
-    expect(said('rofnar', [{ from: { bond: 'C-Br' }, to: 'C' }])).toMatch(/Brómið er nú plús/);
+    expect(said('rofnar', [{ from: { bond: 'C-Br' }, to: 'C' }])).toMatch(
+      /Brómið er nú jákvætt hlaðið/
+    );
     expect(said('jodmetan', [{ from: { bond: 'C-I' }, to: 'I' }])).toMatch(/nýja tengið/);
     expect(said('vatn', [{ from: { atom: 'O' }, to: 'a' }])).toMatch(/fimm tengi/);
   });
@@ -331,7 +333,9 @@ describe('the drawing', () => {
 
   it('names an atom with what it carries', () => {
     const { scene } = task('hcl');
-    expect(atomInWords(scene, 'O')).toBe('Súrefni með einu vetni, mínushleðsla, þrjú ótengd pör');
+    expect(atomInWords(scene, 'O')).toBe(
+      'Súrefni með einu vetni, neikvæð hleðsla, þrjú ótengd pör'
+    );
     expect(isOverfull(scene, 'O')).toBe(false);
     expect(sameScene(scene, scenes.moved(scene, { O: [0, 0] }))).toBe(true);
   });

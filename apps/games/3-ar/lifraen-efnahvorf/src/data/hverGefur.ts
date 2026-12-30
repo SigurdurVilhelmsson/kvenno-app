@@ -19,7 +19,7 @@ export type Reason = 'par' | 'pi' | 'plus' | 'delta';
 export const REASONS: readonly { id: Reason; text: string }[] = [
   { id: 'par', text: 'Kjarnsækið: hér er ótengt rafeindapar' },
   { id: 'pi', text: 'Kjarnsækið: hér er par í π-tengi' },
-  { id: 'plus', text: 'Rafsækið: hér er plúshleðsla' },
+  { id: 'plus', text: 'Rafsækið: hér er jákvæð hleðsla' },
   { id: 'delta', text: 'Rafsækið: hér er δ+' },
 ];
 
@@ -42,7 +42,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: HYDROXIDE,
     mark: { atom: 'O' },
     answer: 'par',
-    why: 'Súrefnið í OH⁻ á þrjú ótengd pör og er mínushlaðið að auki. Það gefur auðveldlega eitt þeirra í nýtt tengi.',
+    why: 'Súrefnið í OH⁻ á þrjú ótengd pör og er neikvætt hlaðið að auki. Það gefur auðveldlega eitt þeirra í nýtt tengi.',
   },
   {
     id: 'katjon',
@@ -151,4 +151,4 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
 }
 
 export const HINT =
-  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir mínushleðslu. Það sem er eftir eru ótengd pör.';
+  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir neikvæða hleðslu. Það sem er eftir eru ótengd pör.';

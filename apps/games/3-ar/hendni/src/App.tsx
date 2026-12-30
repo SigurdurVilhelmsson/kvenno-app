@@ -33,7 +33,7 @@ const SECTIONS: readonly SectionCard[] = [
     tone: 2,
     icon: '⭐',
     title: MIDJUR_TITLE,
-    description: 'Merktu hverja hendnimiðju, í beinagrindarmyndum og í teikningum af sykrum.',
+    description: 'Merktu hverja hendnimiðju, í grindarmyndum og í teikningum af sykrum.',
     Section: MidjurScreen,
   },
   {

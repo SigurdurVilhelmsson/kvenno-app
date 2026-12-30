@@ -505,7 +505,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
       case 'rummal':
         return (
           <Facts
-            caption="Af verkseðlinum"
+            caption="Af vinnuseðlinum"
             rows={[
               ['Lausn 1, M₁', `${stockMText(id)} M`],
               ['Lausn 2, M₂', `${dilutedMText(id)} M`],

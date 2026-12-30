@@ -100,17 +100,17 @@ function stressCaption(type: StressType): string {
   switch (type) {
     case 'add-reactant':
     case 'add-product':
-      return 'Efninu er bætt við, svo fleiri agnir eru af því en áður. Hinar eru jafnmargar.';
+      return 'Efninu er bætt við, svo fleiri eindir eru af því en áður. Hinar eru jafnmargar.';
     case 'remove-reactant':
     case 'remove-product':
-      return 'Hluti efnisins er tekinn burt, svo færri agnir eru af því en áður. Hinar eru jafnmargar.';
+      return 'Hluti efnisins er tekinn burt, svo færri eindir eru af því en áður. Hinar eru jafnmargar.';
     case 'increase-pressure':
-      return 'Rúmmálið er helmingað. Agnirnar eru jafnmargar en rýmið helmingi minna, svo styrkurinn tvöfaldast.';
+      return 'Rúmmálið er helmingað. Eindirnar eru jafnmargar en rýmið helmingi minna, svo styrkurinn tvöfaldast.';
     case 'decrease-pressure':
-      return 'Rúmmálið er tvöfaldað. Agnirnar eru jafnmargar en rýmið tvöfalt stærra, svo styrkurinn helmingast.';
+      return 'Rúmmálið er tvöfaldað. Eindirnar eru jafnmargar en rýmið tvöfalt stærra, svo styrkurinn helmingast.';
     case 'increase-temp':
     case 'decrease-temp':
-      return 'Agnirnar eru þær sömu og áður. Hitabreytingin breytir K en ekki blöndunni.';
+      return 'Eindirnar eru þær sömu og áður. Hitabreytingin breytir K en ekki blöndunni.';
     case 'add-catalyst':
       return 'Hvati breytir engu í blöndunni. Hann flýtir aðeins fyrir báðum hvörfum.';
   }
@@ -163,13 +163,13 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
         ? inert
           ? 'Ekkert hliðrast: blandan er þegar í jafnvægi.'
           : sameCounts(mixture.frames[1], mixture.frames[2])
-            ? 'Kerfið hliðrast, en svo lítið að það nær ekki einni ögn á þessum kvarða.'
+            ? 'Kerfið hliðrast, en svo lítið að það nær ekki einni eind á þessum kvarða.'
             : 'Kerfið hefur hliðrast þar til Q = K á ný.'
         : null;
 
   return (
     <div className="w-full max-w-md rounded-xl border border-warm-200 bg-white p-2 sm:p-3">
-      <div className="mb-1 text-sm font-semibold text-warm-700">Agnirnar í kerfinu</div>
+      <div className="mb-1 text-sm font-semibold text-warm-700">Eindirnar í kerfinu</div>
       {shown > 1 && (
         <div role="group" aria-label="Rammar" className="mb-2 flex flex-wrap gap-1.5">
           {FRAME_TITLES.slice(0, shown).map((t, i) => (
@@ -234,7 +234,7 @@ export function MixtureView({ mixture, stress, available, inert = false }: Mixtu
         ))}
       </ul>
       <p className="mt-1 text-xs text-warm-500">
-        {mixture.solution ? 'Lausnin er 1 L' : 'Ílátið er 1 L í upphafi'} og hver ögn á myndinni
+        {mixture.solution ? 'Lausnin er 1 L' : 'Ílátið er 1 L í upphafi'} og hver eind á myndinni
         stendur fyrir um {perParticle(mixture.scale)} mól. Fjöldinn er reiknaður út frá K og
         námundaður, svo lítil breyting á styrk sést ekki alltaf.
       </p>

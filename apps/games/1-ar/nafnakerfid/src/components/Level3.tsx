@@ -450,7 +450,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                     pool also holds these four, which the line under the formula
                     used to name before the answer (decision 38 (a)). */}
                 <strong>Fjölatóma jón</strong> heldur föstu nafni sínu. Dæmi: Li₂CO₃ er
-                litíumkarbónat. Aðrar jónir eru ammóníum (NH₄⁺), fosfat (PO₄³⁻), bíkarbónat (HCO₃⁻)
+                liþíumkarbónat. Aðrar jónir eru ammóníum (NH₄⁺), fosfat (PO₄³⁻), bíkarbónat (HCO₃⁻)
                 og díkrómat (Cr₂O₇²⁻).
               </li>
               <li>

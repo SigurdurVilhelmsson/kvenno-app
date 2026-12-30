@@ -110,7 +110,7 @@ export const COMPOUNDS: Compound[] = [
   },
   {
     formula: 'LiF',
-    name: 'Litíumflúoríð',
+    name: 'Liþíumflúoríð',
     type: 'ionic',
     category: 'jónaefni',
     difficulty: 'easy',
@@ -232,7 +232,7 @@ export const COMPOUNDS: Compound[] = [
   },
   {
     formula: 'Li₂O',
-    name: 'Litíumoxíð',
+    name: 'Liþíumoxíð',
     type: 'ionic',
     category: 'jónaefni',
     difficulty: 'easy',

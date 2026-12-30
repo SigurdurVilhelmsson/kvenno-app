@@ -153,7 +153,7 @@ function bondPlaces(bonds: readonly BondAt[]): string {
 /** Where the double and triple bonds lie under a numbering, as a sentence. */
 export function bondStatus(parent: Parent, bonds: readonly BondAt[]): string {
   if (bonds.length === 0) return '';
-  const from = parent.kind === 'ring' ? 'Með þessari númeringu' : 'Talið frá þessum enda';
+  const from = parent.kind === 'ring' ? 'Með þessari númerun' : 'Talið frá þessum enda';
   return `${from} ${bonds.length === 1 ? 'er' : 'eru'} ${bondPlaces(bonds)}.`;
 }
 
@@ -425,7 +425,7 @@ export function isRightOrder(mol: Molecule, parent: Parent, order: readonly numb
 /** Where the side groups sit under a numbering, as a sentence beside the drawing. */
 export function orderStatus(parent: Parent, locants: readonly number[]): string {
   if (locants.length === 0) return '';
-  const from = parent.kind === 'ring' ? 'Með þessari númeringu' : 'Talið frá þessum enda';
+  const from = parent.kind === 'ring' ? 'Með þessari númerun' : 'Talið frá þessum enda';
   return locants.length === 1
     ? `${from} er hliðarhópurinn tengdur við kolefni ${locants[0]}.`
     : `${from} eru hliðarhóparnir tengdir við kolefni ${listed(locants)}.`;
@@ -451,7 +451,7 @@ export function numberingStatus(mol: Molecule, parent: Parent, order: readonly n
       : `hliðarhóparnir eru tengdir við kolefni ${listed(locants)}`;
   const main = mainUnder(mol, order);
   if (main.length > 0) {
-    const from = parent.kind === 'ring' ? 'Með þessari númeringu' : 'Talið frá þessum enda';
+    const from = parent.kind === 'ring' ? 'Með þessari númerun' : 'Talið frá þessum enda';
     const lead =
       main.length === 1
         ? `${from} er aðalhópurinn á kolefni ${main[0]}`
@@ -484,8 +484,8 @@ export function orderHint(mol: Molecule, parent: Parent, order: readonly number[
     const one = pickedMain.length === 1;
     if (!sameNumbers(pickedMain, mainUnder(mol, rightOrder))) {
       const where = one
-        ? `Með þessari númeringu er aðalhópurinn á kolefni ${pickedMain[0]}.`
-        : `Með þessari númeringu eru aðalhóparnir á kolefnum ${listed(pickedMain)}.`;
+        ? `Með þessari númerun er aðalhópurinn á kolefni ${pickedMain[0]}.`
+        : `Með þessari númerun eru aðalhóparnir á kolefnum ${listed(pickedMain)}.`;
       if (ring && one) return `${where} Í hring er númerað frá kolefninu sem aðalhópurinn er á.`;
       return `${where} ${what} þannig að ${
         one ? 'aðalhópurinn fái lægstu mögulegu tölu' : 'aðalhóparnir fái lægstu mögulegu tölur'

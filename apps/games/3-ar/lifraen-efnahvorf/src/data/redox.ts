@@ -300,7 +300,7 @@ const FAMILY: Record<Centre, string> = {
   aldehyde: 'aldehýð',
   ketone: 'ketón',
   acid: 'karboxýlsýra',
-  alkene: 'alken',
+  alkene: 'alkeni',
 };
 
 /** Why it is right, from what the carbon was and what it became. */
@@ -325,7 +325,7 @@ const DATIVE: Record<string, string> = {
   aldehýð: 'aldehýði',
   ketón: 'ketóni',
   karboxýlsýra: 'karboxýlsýru',
-  alken: 'alkeni',
+  alkeni: 'alkena',
 };
 
 export const REDOX_HINT =

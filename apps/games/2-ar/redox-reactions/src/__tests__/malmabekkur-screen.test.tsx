@@ -148,7 +148,7 @@ describe('Málmatilraunin on screen', () => {
     ]);
     // The row is named by the glossary's word, with the worksheet's beside it, and its rule.
     expect(strip().textContent).toContain(ROD.title);
-    expect(strip().textContent).toContain(`á verkseðlinum: ${ROD.worksheet}`);
+    expect(strip().textContent).toContain(`á vinnuseðlinum: ${ROD.worksheet}`);
     expect(page()).toContain(RULE);
     // No sequence yet, and nothing to check.
     expect(screen.queryByText(`1/${STEPS}`)).toBeNull();

@@ -47,7 +47,7 @@ export function SeriesStrip({ marked = [] }: { marked?: readonly SeriesEntry[] }
   return (
     <figure className="mx-auto w-full max-w-lg" data-series-strip data-marked={marked.join(' ')}>
       <figcaption className="mb-1 text-xs text-warm-600">
-        <span className="font-bold text-warm-800">{ROD.title}</span> (á verkseðlinum:{' '}
+        <span className="font-bold text-warm-800">{ROD.title}</span> (á vinnuseðlinum:{' '}
         {ROD.worksheet})
       </figcaption>
       <svg

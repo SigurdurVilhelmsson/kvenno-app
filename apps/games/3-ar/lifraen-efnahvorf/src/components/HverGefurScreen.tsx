@@ -57,7 +57,7 @@ const EXAMPLES: readonly { title: string; ways: { scene: Scene; text: string }[]
   {
     title: 'Rafsækið efni tekur við pari',
     ways: [
-      { scene: TERT_BUTYL_CATION, text: 'ef atóm er plúshlaðið' },
+      { scene: TERT_BUTYL_CATION, text: 'ef atóm er jákvætt hlaðið' },
       { scene: BROMOETHANE, text: 'ef atóm er δ+, eins og C við Br' },
     ],
   },
@@ -72,12 +72,12 @@ function Page({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Nýtt tengi myndast þegar eitt atóm leggur til báðar rafeindirnar. Efnið sem gefur parið
-            er <strong>kjarnsækið</strong>: það sækir í plúshleðslu, eins og kjarnar bera. Efnið sem
-            tekur við parinu er <strong>rafsækið</strong>: það sækir í rafeindir.
+            er <strong>kjarnsækið</strong>: það sækir í jákvæða hleðslu, eins og kjarnar bera. Efnið
+            sem tekur við parinu er <strong>rafsækið</strong>: það sækir í rafeindir.
           </p>
           <InfoBox kind="remember">
-            Kjarnsækið efni á ótengt rafeindapar eða π-tengi. Rafsækið efni er plúshlaðið eða δ+.
-            Atóm er δ+ þegar rafneikvæðari nágranni dregur til sín rafeindirnar í tenginu.
+            Kjarnsækið efni á ótengt rafeindapar eða π-tengi. Rafsækið efni er jákvætt hlaðið eða
+            δ+. Atóm er δ+ þegar rafneikvæðari nágranni dregur til sín rafeindirnar í tenginu.
           </InfoBox>
           <InfoBox kind="watch">
             Ótengd pör eru oft ekki teiknuð og þá þarf að telja. Óhlaðið nitur með þrjú tengi á eitt

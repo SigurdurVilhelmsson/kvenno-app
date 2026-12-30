@@ -234,7 +234,7 @@ function IceTable({ id, t }: { id: FlaskId; t: number }) {
   return (
     <table className="w-full text-sm tabular-nums">
       <caption className="mb-1 text-left text-sm font-semibold text-warm-700">
-        {FLASKS.find((f) => f.id === id)!.title}: fjöldi agna
+        {FLASKS.find((f) => f.id === id)!.title}: fjöldi einda
       </caption>
       <thead>
         <tr className="text-warm-600">
@@ -493,8 +493,8 @@ function NaermyndFlasks({
   );
   const scaleNote = (
     <p className="text-xs text-warm-500">
-      Ein ögn = {formatDecimal(1 / PARTICLES_PER_M, 3)} M og hver flaska byrjar með{' '}
-      {formatDecimal(C0, 3)} M af hvoru efni. Fjöldinn er námundaður að heilum ögnum, en Q er
+      Ein eind = {formatDecimal(1 / PARTICLES_PER_M, 3)} M og hver flaska byrjar með{' '}
+      {formatDecimal(C0, 3)} M af hvoru efni. Fjöldinn er námundaður að heilum eindum, en Q er
       reiknað úr styrkjunum sjálfum. Bókin gefur ekki upp hve hratt þetta gerist, svo hraðinn er
       valinn til sýnis og tímaásinn hefur engar einingar.
     </p>

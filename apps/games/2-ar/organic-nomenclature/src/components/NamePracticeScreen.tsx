@@ -402,8 +402,8 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
           mol={mol}
           label={
             locked
-              ? 'Beinagrindarmynd sameindarinnar með merkingum þínum.'
-              : 'Beinagrindarmynd sameindarinnar. Hvert kolefni er hnappur.'
+              ? 'Grindarmynd sameindarinnar með merkingum þínum.'
+              : 'Grindarmynd sameindarinnar. Hvert kolefni er hnappur.'
           }
           marked={marked}
           onTap={locked ? undefined : toggleMark}

@@ -72,7 +72,7 @@ function beakerLabelAt(volume: number): string {
   const counts = particleCountsAt(volume);
   const drawn = drawnCounts(counts);
   return (
-    `Agnirnar í lausninni eftir ${formatDecimal(volume, 2)} mL af NaOH: ` +
+    `Eindirnar í lausninni eftir ${formatDecimal(volume, 2)} mL af NaOH: ` +
     `${drawn.HA} CH₃COOH, ${drawn.A} CH₃COO⁻, ${drawn.H3O} H⁺, ${drawn.OH} OH⁻ og ${drawn.Na} Na⁺.` +
     (counts.flag !== null ? ' Ein jón er ýkt, svo hún sjáist.' : '')
   );
@@ -241,14 +241,14 @@ function NaermyndScenes({
     species.conc[k] === 0 ? '0' : formatScientific(species.conc[k], 2);
   const scaleNote = (
     <>
-      Hver ögn táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatnssameindir eru ekki
+      Hver eind táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 3)} mmól. Vatnssameindir eru ekki
       sýndar.
     </>
   );
   const countsNote = (
     <>
-      Fjöldi agna er námundaður og ýktur þar sem strikahringur er. Styrkurinn er nákvæmur, reiknaður
-      út frá K<sub>a</sub> og pH-gildinu.
+      Fjöldi einda er námundaður og ýktur þar sem strikahringur er. Styrkurinn er nákvæmur,
+      reiknaður út frá K<sub>a</sub> og pH-gildinu.
     </>
   );
 
@@ -393,7 +393,7 @@ function NaermyndScenes({
     <p className="text-sm bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900">
       <strong>Ýkt:</strong>{' '}
       {step?.note ??
-        'Strikahringirnir sýna jón sem er í raun langt undir einni ögn, svo hún sjáist.'}
+        'Strikahringirnir sýna jón sem er í raun langt undir einni eind, svo hún sjáist.'}
     </p>
   );
 
@@ -421,7 +421,7 @@ function NaermyndScenes({
           Ediksýra títruð með NaOH
         </h2>
         <p className="text-sm text-warm-600 mb-3">
-          Sjáðu agnirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman.
+          Sjáðu eindirnar í lausninni, jöfnurnar og títrunarferilinn breytast saman.
         </p>
 
         {/* Every scene, for a teacher who wants to go straight to one. */}
@@ -468,7 +468,7 @@ function NaermyndScenes({
                 {/* A size smaller under 1340 px, where the column is half the card: the five
                     numbers then stand on one line inside it in a wide font too. */}
                 <table className="w-full text-[13px] min-[1340px]:text-sm">
-                  <caption className="sr-only">Agnir og styrkur hvers efnis</caption>
+                  <caption className="sr-only">Eindir og styrkur hvers efnis</caption>
                   <thead>
                     <tr className="text-warm-700">
                       <td />
@@ -488,7 +488,7 @@ function NaermyndScenes({
                   <tbody>
                     <tr className="border-t border-warm-100">
                       <th scope="row" className="py-1 text-left font-semibold text-warm-600">
-                        Agnir
+                        Eindir
                       </th>
                       {ROWS.map((k) => (
                         <td key={k} className="py-1 pl-2 text-right tabular-nums">
@@ -566,13 +566,13 @@ function NaermyndScenes({
                 {text}
                 {note}
               </div>
-              <PhoneDisclosure summary="Agnir og styrkur">
+              <PhoneDisclosure summary="Eindir og styrkur">
                 <table className="w-full text-sm">
-                  <caption className="sr-only">Agnir og styrkur hvers efnis</caption>
+                  <caption className="sr-only">Eindir og styrkur hvers efnis</caption>
                   <thead>
                     <tr className="text-left text-warm-600">
                       <th className="font-semibold py-1">Efni</th>
-                      <th className="font-semibold py-1 text-right">Agnir</th>
+                      <th className="font-semibold py-1 text-right">Eindir</th>
                       <th className="font-semibold py-1 text-right">Styrkur (M)</th>
                     </tr>
                   </thead>
@@ -671,7 +671,7 @@ function ExploreText({ volume }: { volume: number }) {
           </p>
         )}
         <p className="text-sm text-warm-600">
-          Hér er Henderson-Hasselbalch-jafnan reiknuð með fjölda agna, sem er námundaður. Undir
+          Hér er Henderson-Hasselbalch-jafnan reiknuð með fjölda einda, sem er námundaður. Undir
           ferlinum stendur pH reiknað með nákvæmum mólfjölda.
         </p>
       </>

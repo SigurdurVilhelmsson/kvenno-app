@@ -98,7 +98,7 @@ describe('the opening of Alkóhól, aldehýð og ketón', () => {
     // The booklet's word for the group is named once, here.
     expect(page.split('í heftinu: virki hópurinn')).toHaveLength(2);
     expect(page).toContain('OH-hópurinn er virknihópur (í heftinu: virki hópurinn).');
-    expect(page).toContain('er hér kallaður aðalhópur og hann ræður númeringunni');
+    expect(page).toContain('er hér kallaður aðalhópur og hann ræður númeruninni');
     expect(page).toContain('Nafn alkóhóls endar á -ól');
     expect(page).toContain(
       'á enda keðju gefur það endinguna -al (aldehýð) og inni í keðju eða hring endinguna -on (ketón).'
@@ -158,7 +158,7 @@ describe('a run of Alkóhól, aldehýð og ketón', () => {
     expect(screen.getByText('Rétt: lengsta keðjan sem aðalhópurinn er á hefur 4 kolefni.'));
     numberIt(run[0], run[0].wrongTaps!);
     expect(said()).toContain(
-      'Með þessari númeringu er aðalhópurinn á kolefni 3. Keðjan er númeruð þannig að aðalhópurinn fái lægstu mögulegu tölu.'
+      'Með þessari númerun er aðalhópurinn á kolefni 3. Keðjan er númeruð þannig að aðalhópurinn fái lægstu mögulegu tölu.'
     );
     press('Reyna aftur');
     numberIt(run[0]);
@@ -228,7 +228,7 @@ describe('a run of Alkóhól, aldehýð og ketón', () => {
     markParent(aldehyde);
     // The side group still needs its number, so the chain is numbered: from the C=O end.
     numberIt(aldehyde, aldehyde.wrongTaps!);
-    expect(said()).toContain('Með þessari númeringu er aðalhópurinn á kolefni 4.');
+    expect(said()).toContain('Með þessari númerun er aðalhópurinn á kolefni 4.');
     press('Reyna aftur');
     numberIt(aldehyde);
     const number = aldehyde.chips.indexOf('al') - 1;

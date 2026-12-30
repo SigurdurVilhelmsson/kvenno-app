@@ -22,7 +22,7 @@ export const LIGHT_PREDICTION: {
   ],
   outcome: 'klor',
   explanation:
-    '{Cl–Cl} er veikara tengið, svo það rofnar fyrst. Hvort klóratóm heldur einni rafeind úr parinu. Ögn með staka rafeind heitir {stakeind} og er skrifuð með punkti: Cl•.',
+    '{Cl–Cl} er veikara tengið, svo það rofnar fyrst. Hvort klóratóm heldur einni rafeind úr parinu. Eind með staka rafeind heitir {stakeind} og er skrifuð með punkti: Cl•.',
 };
 
 /** How many CH₃Cl the student makes before the chain may end. */
@@ -70,7 +70,7 @@ export const POLYMER_PAGE = {
 export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
   {
     id: 'hvad-er',
-    prompt: 'Hver þessara agna er stakeind?',
+    prompt: 'Hver þessara einda er stakeind?',
     options: [
       {
         id: 'atom',
@@ -94,7 +94,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
         why: 'Í sameindinni eru allar rafeindir í pörum, líka þær í tenginu.',
       },
     ],
-    hint: 'Teldu gildisrafeindir hverrar agnar. Klór hefur sjö. Er talan slétt eða oddatala?',
+    hint: 'Teldu gildisrafeindir hverrar eindar. Klór hefur sjö. Er talan slétt eða oddatala?',
   },
   {
     id: 'upphaf',

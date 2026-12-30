@@ -17,7 +17,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
         id: 'jonir',
         text: 'Saltbrú vantar, svo lausnirnar verða hlaðnar',
         correct: true,
-        why: 'Um leið og fáeinar rafeindir flytjast verður önnur lausnin plúshlaðin og hin mínushlaðin og það stöðvar strauminn.',
+        why: 'Um leið og fáeinar rafeindir flytjast verður önnur lausnin jákvætt hlaðin og hin neikvætt hlaðin og það stöðvar strauminn.',
       },
       {
         id: 'rafeindir',

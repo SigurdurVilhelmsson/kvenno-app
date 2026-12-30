@@ -98,12 +98,12 @@ export const PREDICTIONS: readonly PathPrediction[] = [
   {
     id: 'fyrst',
     setup:
-      'Nú er aðeins vatn til staðar og það gefur par treglega. Tengið á milli C og Br þarf að rofna fyrst, af sjálfu sér. Eftir verður kolefni með plúshleðslu.',
+      'Nú er aðeins vatn til staðar og það gefur par treglega. Tengið á milli C og Br þarf að rofna fyrst, af sjálfu sér. Eftir verður kolefni með jákvæða hleðslu.',
     question: 'Hvort efnið hvarfast hraðar á þennan hátt?',
     options: TWO,
     outcome: 'tert',
     explanation:
-      '(CH₃)₃CBr hvarfast meira en milljón sinnum hraðar. Kolefnin þrjú í kring láta plúshlaðna kolefnið fá hluta af rafeindum sínum, svo katjónin er stöðugri og myndast frekar.',
+      '(CH₃)₃CBr hvarfast meira en milljón sinnum hraðar. Kolefnin þrjú í kring láta jákvætt hlaðna kolefnið fá hluta af rafeindum sínum, svo katjónin er stöðugri og myndast frekar.',
   },
 ];
 
@@ -286,26 +286,26 @@ export const PATH_ITEMS: readonly MoleculeChoice[] = [
       {
         id: 'metyl',
         text: 'CH₃⁺',
-        why: 'Hér er ekkert kolefni við hliðina á því plúshlaðna til að deila hleðslunni.',
+        why: 'Hér er ekkert kolefni við hliðina á því jákvætt hlaðna til að deila hleðslunni.',
       },
       {
         id: 'etyl',
         text: 'CH₃CH₂⁺',
-        why: 'Hér er aðeins eitt kolefni við hliðina á því plúshlaðna til að deila hleðslunni.',
+        why: 'Hér er aðeins eitt kolefni við hliðina á því jákvætt hlaðna til að deila hleðslunni.',
       },
       {
         id: 'isopropyl',
         text: '(CH₃)₂CH⁺',
-        why: 'Hér eru tvö kolefni við hliðina á því plúshlaðna. Hefur einhver önnur fleiri?',
+        why: 'Hér eru tvö kolefni við hliðina á því jákvætt hlaðna. Hefur einhver önnur fleiri?',
       },
       {
         id: 'tert',
         text: '(CH₃)₃C⁺',
         correct: true,
-        why: 'Þrjú kolefni eru við hliðina á því plúshlaðna og deila hleðslunni með því. Röðin er 3° > 2° > 1° > metýl.',
+        why: 'Þrjú kolefni eru við hliðina á því jákvætt hlaðna og deila hleðslunni með því. Röðin er 3° > 2° > 1° > metýl.',
       },
     ],
-    hint: 'Kolefni við hliðina á plúshlaðna kolefninu gefa því hluta af rafeindum sínum.',
+    hint: 'Kolefni við hliðina á jákvætt hlaðna kolefninu gefa því hluta af rafeindum sínum.',
   },
   {
     id: 'hradast',

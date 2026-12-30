@@ -57,7 +57,7 @@ export const PREDICTION = {
   outcome: 'asetat',
   /** mL of saltsýra in the two glasses the outcome draws: the buffer before and after. */
   volumes: [0, SOME] as number[],
-  caption: `Hver ögn táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Na⁺ og Cl⁻ eru meðjónir og vatnssameindir eru ekki sýndar.`,
+  caption: `Hver eind táknar ${formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól. Na⁺ og Cl⁻ eru meðjónir og vatnssameindir eru ekki sýndar.`,
   explanation: `Hver H⁺ bast asetatjón: H⁺ + CH₃COO⁻ → CH₃COOH. Fyrir voru ${fresh.HA} CH₃COOH og ${fresh.A} CH₃COO⁻ á myndinni, eftir eru ${some.HA} og ${some.A} og engin H⁺ er laus. pH fylgir hlutfalli asetats og ediksýru, svo það lækkar lítið. Í hreinu vatni tekur ekkert við H⁺: sama saltsýra færir pH þar úr ${ph('water', 'HCl', 0)} í ${ph('water', 'HCl', SOME)}. Á næstu síðum sérðu þetta gerast dropa fyrir dropa.`,
 };
 

@@ -164,7 +164,7 @@ function App() {
                   icon="💡"
                   data-level-card={1}
                   onClick={() => setScreen('level1')}
-                  title="1. Umreikningsstuðlar"
+                  title="1. Umreiknistuðlar"
                   description="Sjónrænn lærdómur – engir útreikningar"
                   result={completedLevels.includes(1) ? resultLabel() : null}
                 />
@@ -188,7 +188,7 @@ function App() {
                   data-level-card={2}
                   onClick={() => setScreen('level2')}
                   title="2. Stuðlar í keðju"
-                  description="Raðaðu umreikningsstuðlum í keðju"
+                  description="Raðaðu umreiknistuðlum í keðju"
                   result={levelResult(2)}
                 />
                 {/* What a measurement is worth and how it is written, before part 3 calculates with

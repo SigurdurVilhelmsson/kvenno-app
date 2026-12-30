@@ -150,7 +150,7 @@ export function HalvingPicture({ revealed }: { revealed: boolean }) {
   const label = states
     .map((s, i) =>
       known(i)
-        ? `${when(s.t)}: ${s.count} af ${PARTICLES} ögnum, ${M(s.concentration)}.`
+        ? `${when(s.t)}: ${s.count} af ${PARTICLES} eindum, ${M(s.concentration)}.`
         : `${when(s.t)}: það sem spurt er um.`
     )
     .join(' ');

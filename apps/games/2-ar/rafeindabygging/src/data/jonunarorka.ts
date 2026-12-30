@@ -177,19 +177,19 @@ export const KANNA_STEPS: KannaStep[] = [
     id: 'nytt-hvolf',
     setup: 'Nú berum við saman fyrstu jónunarorku frumefnanna í röð eftir sætistölu.',
     drawn: `Vetni: ${kJ(H.kJ)} kJ/mól. Helíum, með tvær róteindir í kjarnanum: ${kJ(He.kJ)} kJ/mól.`,
-    question: `Litíum (sætistala ${Li.z}) hefur einni róteind fleiri en helíum. Hvernig er fyrsta jónunarorka þess miðað við helíum?`,
+    question: `Liþíum (sætistala ${Li.z}) hefur einni róteind fleiri en helíum. Hvernig er fyrsta jónunarorka þess miðað við helíum?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá helíum: kjarninn togar fastar' },
       { id: 'svipud', label: 'Svipuð og hjá helíum' },
       { id: 'laegri', label: 'Miklu lægri en hjá helíum' },
     ],
     outcome: 'laegri',
-    explanation: `Fyrsta jónunarorka litíums er ${kJ(Li.kJ)} kJ/mól. Innsta hvolfið er fullt með tvær rafeindir, svo sú þriðja byrjar nýtt hvolf, fjær kjarnanum, og er laust bundin. Sama fall sést við natríum og kalíum: þar byrjar líka nýtt hvolf og ný lota í lotukerfinu.`,
+    explanation: `Fyrsta jónunarorka liþíums er ${kJ(Li.kJ)} kJ/mól. Innsta hvolfið er fullt með tvær rafeindir, svo sú þriðja byrjar nýtt hvolf, fjær kjarnanum, og er laust bundin. Sama fall sést við natríum og kalíum: þar byrjar líka nýtt hvolf og ný lota í lotukerfinu.`,
   },
   {
     id: 'undirhvolf',
     setup: `Innan lotu hækkar fyrsta jónunarorka yfirleitt með sætistölu, því róteindum í kjarnanum fjölgar.`,
-    drawn: `Litíum: ${kJ(Li.kJ)} kJ/mól. Beryllíum: ${kJ(Be.kJ)} kJ/mól.`,
+    drawn: `Liþíum: ${kJ(Li.kJ)} kJ/mól. Beryllíum: ${kJ(Be.kJ)} kJ/mól.`,
     question: `Bór (sætistala ${B.z}) kemur næst. Hvernig er fyrsta jónunarorka þess miðað við beryllíum?`,
     options: [
       { id: 'haerri', label: 'Hærri en hjá beryllíum' },

@@ -85,7 +85,7 @@ describe('Nærmynd on a laptop', () => {
     for (const table of within(scene()!).getAllByRole('table')) {
       const column = table.parentElement!.parentElement!;
       const [name, counted] = table.querySelector('caption')!.textContent!.split(': ');
-      expect(counted).toBe('fjöldi agna');
+      expect(counted).toBe('fjöldi einda');
       // The flask's card is the column's first child and carries the same name.
       expect(column.firstElementChild!.textContent).toContain(name);
       expect(column.firstElementChild!.querySelector('svg')).not.toBeNull();
