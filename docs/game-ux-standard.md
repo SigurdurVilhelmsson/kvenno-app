@@ -723,7 +723,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/reynsluformulur`      | Aligned: menu, Kanna (a crucible, then the compounds), three parts. |
 | `1-ar/takmarkandi`          | Aligned: menu, Þrjár blöðrur, three parts (the third as one run of 15 steps), Byrjun, breyting, lok after the second, Ál og kopar. |
 | `1-ar/utfellingarhvorf`     | Aligned: menu, Kanna, Nærmynd, three parts, Hvað er í glösunum?, Hvers konar hvarf? |
-| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Rafkleyfi, three parts, Kanna leysni, Lausnatilraunin (class lab). |
+| `1-ar/lausnir`              | Aligned: menu, Nærmynd, Rafkleyfi, three parts, Kanna leysni, Jónir í lausn, Lausnatilraunin (class lab). |
 | `1-ar/dimensional-analysis` | Aligned: menu, Tveir kvarðar (where a conversion factor comes from), three parts, Stærri eða minni tala?, Hittni og nákvæmni, Markverðir stafir, Hitastig, Mælitilraunin. |
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, three parts, Flæðiritið (the route from unit to unit before the numbers), Keðjur með mólstyrk and one more set opened by its address, Getur svarið staðist?. |
 | `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), three parts, Frumefnatilraunin (class lab). |

@@ -954,6 +954,47 @@ const molFlestPast = (items: number): ScreenStep[] =>
     { clickRole: ['button', 'Næsta'] },
     WAIT_GUARD,
   ]).flat();
+/** Jónir í lausn: past its page. Two blanks first, then numbers; 9 and 0,01 are never right. */
+const LAUSNIR_JONIR_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="jonir"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const JONIR_BLANKS = (n: 1 | 2): ScreenStep[] =>
+  Array.from({ length: n }, (_, i) => ({
+    fill: [`[data-blanks] input:nth-of-type(${i + 1})`, '9'] as [string, string],
+  }));
+const JONIR_NUMBER: ScreenStep[] = [{ fill: [MOL_FLEST_FIELD, '0,01'] }];
+/** The wrong entry for each of the eight items, in their order. */
+const JONIR_WRONG: ScreenStep[][] = [
+  JONIR_BLANKS(2),
+  JONIR_BLANKS(2),
+  JONIR_NUMBER,
+  JONIR_NUMBER,
+  JONIR_BLANKS(1),
+  JONIR_NUMBER,
+  JONIR_NUMBER,
+  JONIR_NUMBER,
+];
+const jonirPast = (items: number): ScreenStep[] =>
+  JONIR_WRONG.slice(0, items).flatMap((wrong) => [
+    ...wrong,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+    WAIT_GUARD,
+  ]);
+const jonirLoop = (item: number, control: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: JONIR_WRONG[item],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: '[data-item-start]' }, { css: control }]],
+  viewports: ['android', 'iphone', 'se'],
+  typed: true,
+});
 const MOL_FLEST_LOOP: LoopCheck = {
   prompt: { css: '[data-item-start]' },
   action: { role: 'button', name: 'Athuga' },
@@ -8215,6 +8256,41 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 450 },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
+      ],
+    },
+    // Jónir í lausn (2026-12-30): ions counted in an equation, then numbers. The last item has
+    // the longest question and the longest working.
+    {
+      name: 'Jónir í lausn — skilja',
+      steps: [{ css: '[data-level-card="jonir"]' }, SETTLE],
+    },
+    {
+      name: 'Jónir í lausn — jónir taldar',
+      steps: [...LAUSNIR_JONIR_OPEN, SETTLE],
+      loop: jonirLoop(0, '[data-blanks]'),
+    },
+    {
+      name: 'Jónir í lausn — styrkur jónar',
+      steps: [...LAUSNIR_JONIR_OPEN, ...jonirPast(2), SETTLE],
+      loop: jonirLoop(2, MOL_FLEST_FIELD),
+    },
+    {
+      name: 'Jónir í lausn — jónir í dropa',
+      steps: [...LAUSNIR_JONIR_OPEN, ...jonirPast(4), SETTLE],
+      loop: jonirLoop(4, '[data-blanks]'),
+    },
+    {
+      name: 'Jónir í lausn — síðasta dæmið, svarið eftir aðra tilraun',
+      steps: [
+        ...LAUSNIR_JONIR_OPEN,
+        ...jonirPast(7),
+        ...JONIR_NUMBER,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
   ],

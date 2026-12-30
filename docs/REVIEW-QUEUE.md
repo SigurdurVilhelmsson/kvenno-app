@@ -11344,6 +11344,13 @@ the first, 15 in the second), so a student meets new ones three times.
 - [ ] Is the choice of topics right for each exam? The practice exam sets hold 9 and 12, the finals 12.
 - [ ] Open both on a real phone.
 
+**Jónir í lausn** in Lausnir, an `Æfing` after part 3 and before Lausnatilraunin: eight items from
+counting the ions of one formula unit to the molarity of an ion in a solution made from a weighed
+salt.
+
+- [ ] Read the practice once: the teaching page, the eight items and what each slip is told. The
+      word for one unit of a salt is the book's `formúlueining`.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

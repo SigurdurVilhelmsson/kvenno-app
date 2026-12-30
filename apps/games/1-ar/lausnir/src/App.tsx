@@ -12,6 +12,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { JonirILausn } from './components/JonirILausn';
 import { KannaLeysni } from './components/KannaLeysni';
 import { Lausnabekkur } from './components/Lausnabekkur';
 import { Level0Electrolytes } from './components/Level0Electrolytes';
@@ -20,6 +21,7 @@ import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 import { NaermyndElectrolytes } from './components/NaermyndElectrolytes';
 import { KANNA_LEYSNI_TITLE } from './components/SolubilityExplorer';
+import { JONIR_TITLE } from './data/jonir';
 import { LAUSNABEKKUR_TITLE } from './data/lausnabekkur';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
@@ -31,6 +33,7 @@ const SCREENS = [
   'kannaleysni',
   'level2',
   'level3',
+  'jonir',
   'lausnabekkur',
 ] as const;
 type Screen = (typeof SCREENS)[number];
@@ -62,6 +65,9 @@ interface Progress {
   level3Completed: boolean;
   level3Correct?: number;
   level3Total?: number;
+  /** Jónir í lausn, the practice after part 3 (2026-12-30): its best run. */
+  jonirCorrect?: number;
+  jonirTotal?: number;
   lausnabekkurCorrect?: number;
   lausnabekkurTotal?: number;
 }
@@ -150,9 +156,15 @@ function App() {
     updateProgress({ lausnabekkurCorrect: Math.max(best, correct), lausnabekkurTotal: total });
   };
 
+  const recordJonir = (correct: number, total: number) => {
+    const best = progress.jonirTotal === total ? (progress.jonirCorrect ?? 0) : 0;
+    updateProgress({ jonirCorrect: Math.max(best, correct), jonirTotal: total });
+  };
+
   const anyProgress =
     LEVELS.some((level) => progress[`level${level}Completed`]) ||
     !!progress.kannaLeysniCompleted ||
+    progress.jonirTotal !== undefined ||
     progress.lausnabekkurTotal !== undefined;
 
   return (
@@ -230,6 +242,21 @@ function App() {
                   />
                 </Fragment>
               ))}
+
+              {/* After part 3: the molarity of a salt is known, and here that of its ions. */}
+              <MenuCard
+                tone="aefing"
+                icon="🧂"
+                data-level-card="jonir"
+                onClick={() => setScreen('jonir')}
+                title={JONIR_TITLE}
+                subtitle="Hve margar jónir koma úr saltinu og hver er styrkur þeirra?"
+                result={
+                  progress.jonirTotal !== undefined
+                    ? resultLabel(progress.jonirCorrect, progress.jonirTotal)
+                    : null
+                }
+              />
 
               {/* The bench for the class lab Blöndun lausna (April). Not a level:
                   it is never marked done. */}
@@ -315,6 +342,8 @@ function App() {
             onBack={backToMenu}
           />
         )}
+
+        {screen === 'jonir' && <JonirILausn onComplete={recordJonir} onBack={backToMenu} />}
 
         {screen === 'lausnabekkur' && <Lausnabekkur onComplete={recordBench} onBack={backToMenu} />}
       </main>

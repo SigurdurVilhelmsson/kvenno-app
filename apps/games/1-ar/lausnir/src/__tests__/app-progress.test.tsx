@@ -77,13 +77,13 @@ const OLD_FORMAT_ALL_DONE = {
 
 const card = (name: RegExp) => screen.getByRole('button', { name });
 
-describe('the menu is seven cards in the platform order', () => {
-  it('lists Nærmynd, then Rafkleyfi and parts 1 to 3 with Kanna leysni in front of part 2, then the bench', () => {
+describe('the menu is eight cards in the platform order', () => {
+  it('lists Nærmynd, then Rafkleyfi and parts 1 to 3 with Kanna leysni in front of part 2, Jónir í lausn, then the bench', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')].map((el) =>
       el.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['naermynd', '0', '1', 'kannaleysni', '2', '3', 'lausnabekkur']);
+    expect(cards).toEqual(['naermynd', '0', '1', 'kannaleysni', '2', '3', 'jonir', 'lausnabekkur']);
   });
 
   it('has no progress tile, no formula list and no "how it works" box', () => {

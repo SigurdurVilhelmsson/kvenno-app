@@ -721,7 +721,8 @@ in five steps with the substances' own steppers (for the elective EFNA3RL05); in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
 by pouring; Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a
-solution, worksheet A or B; in `3-ar/gas-law-challenge` Magnesíumtilraunin, the review lab the
+solution, worksheet A or B, and the practice Jónir í lausn (2026-12-30, the ions a dissolved salt
+gives and their molarity); in `3-ar/gas-law-challenge` Magnesíumtilraunin, the review lab the
 course opens with (magnesíum burnt and in saltsýra), and Blöðrutilraunin, the class's lab on
 matarsódi in edik, where the CO₂ is counted from the balloon alone (Siggi, 2026-12-23: the air in
 the bottle was there beforehand), both configurations of the shared lab run; on the same run,
