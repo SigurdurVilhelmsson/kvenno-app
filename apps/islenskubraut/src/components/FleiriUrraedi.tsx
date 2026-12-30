@@ -17,7 +17,7 @@ export function linksFor(categoryId: string, level: Level, drafts = false): Teng
 }
 
 /**
- * Fleiri úrræði: resources elsewhere that already do what this site should not rebuild, such as
+ * Meira efni á netinu (until 2026-12-29 „Fleiri úrræði“): resources elsewhere that already do what this site should not rebuild, such as
  * picture dictionaries with audio, bilingual dictionaries and self-study courses
  * (docs/research/islenskubraut-additions/, item 1).
  */
@@ -45,7 +45,7 @@ export function FleiriUrraedi({
         id="fleiri-urraedi"
         className="font-heading text-sm font-semibold text-warm-600 uppercase tracking-wider mb-3"
       >
-        Fleiri úrræði
+        Meira efni á netinu
       </h2>
       {marks && (
         <p

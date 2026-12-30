@@ -15,7 +15,7 @@ export const ARASAAC_STATIC = 'https://static.arasaac.org/pictograms';
 
 /** ARASAAC's terms: credit them, in their words, wherever a pictogram is shown. */
 export const CREDIT =
-  'Myndtáknin eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC ' +
+  'Myndtáknin eru eign héraðsstjórnar Aragóníu. Sergio Palao gerði þau fyrir ARASAAC ' +
   '(https://arasaac.org), sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.';
 
 /**

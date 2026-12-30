@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url';
 
 import { test, expect } from '@playwright/test';
 
+import { giskaleikur } from '../apps/islenskubraut/src/data/giskaleikur';
+
 test.describe('Islenskubraut — Category grid', () => {
   test('loads the category grid page', async ({ page }) => {
     await page.goto('/islenskubraut/');
@@ -27,7 +29,7 @@ test.describe('Islenskubraut — Category grid', () => {
     await page.getByRole('link', { name: /Matur og drykkur/ }).click();
     await page.waitForURL('**/islenskubraut/spjald/matur?stig=A2');
     await expect(
-      page.getByRole('group', { name: 'Veldu erfiðleikastig' }).getByRole('button', { name: /^A2/ })
+      page.getByRole('group', { name: 'Veldu stig' }).getByRole('button', { name: /^A2/ })
     ).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -99,7 +101,7 @@ test.describe('Islenskubraut — Teaching card page navigation', () => {
     await page.waitForLoadState('networkidle');
 
     // Level selector heading
-    await expect(page.locator('text=Veldu erfiðleikastig').first()).toBeVisible();
+    await expect(page.locator('text=Veldu stig').first()).toBeVisible();
 
     // Category name should be displayed
     await expect(page.locator('text=Dýr').first()).toBeVisible();
@@ -164,7 +166,7 @@ test.describe('Islenskubraut — card download', () => {
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('link', { name: 'Hlaða niður PDF' }).click(),
+      page.getByRole('link', { name: 'Sækja spjaldið (PDF)' }).click(),
     ]);
     expect(download.suggestedFilename()).toBe('spjald-klaednadur-B1.pdf');
 
@@ -177,13 +179,31 @@ test.describe('Islenskubraut — card download', () => {
 
   test('every card and sheet the app can link to exists', async ({ request }) => {
     const ids = ['dyr', 'matur', 'farartaeki', 'manneskja', 'stadir', 'klaednadur', 'skolinn'];
-    const kinds = ['spjald', 'ordalisti', 'giskaleikur', 'texti', 'egget'];
+    const kinds = ['spjald', 'ordalisti', 'texti', 'egget'];
+    const levels = ['A1', 'A2', 'B1'];
     for (const id of ids) {
-      for (const level of ['A1', 'A2', 'B1']) {
+      for (const level of levels) {
         for (const kind of kinds) {
           const res = await request.get(`/islenskubraut/spjold/${kind}-${id}-${level}.pdf`);
           expect(res.status(), `${kind} ${id} ${level}`).toBe(200);
           expect(res.headers()['content-type']).toBe('application/pdf');
+        }
+      }
+    }
+    // A guessing game is optional: the card page links one only for a card the generated data
+    // lists (Skólinn has had none since 2026-12-29). So each listed card has its three files,
+    // and a card that is not listed has none left behind from an earlier build.
+    const withGame = Object.keys(giskaleikur);
+    expect(withGame.length).toBeGreaterThan(0);
+    for (const id of withGame) expect(ids, id).toContain(id);
+    for (const id of ids) {
+      for (const level of levels) {
+        const res = await request.get(`/islenskubraut/spjold/giskaleikur-${id}-${level}.pdf`);
+        if (withGame.includes(id)) {
+          expect(res.status(), `giskaleikur ${id} ${level}`).toBe(200);
+          expect(res.headers()['content-type']).toBe('application/pdf');
+        } else {
+          expect(res.status(), `giskaleikur ${id} ${level}, a card with no game`).toBe(404);
         }
       }
     }

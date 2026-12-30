@@ -4,6 +4,9 @@
 # family or journey. Each card describes one made-up person who does that job.
 # No appearance (Útlit) on purpose: tying a look to a job (an old doctor, a tall athlete)
 # teaches a stereotype, so the jobs are told apart by what they do, where and when.
+# A job is in the game only at a level where the card has a word for what that person does
+# (kennir, eldar, syngur, læknar fólk, keppir, skapar list): without one, two jobs differ only in
+# when they work and nobody can guess them (Siggi, 2026-12-29).
 confirmed: false
 items:
   - name: nemandi
@@ -18,15 +21,8 @@ items:
     answers:
       Flokkar: [fullorðin/fullorðinn]
       notagildi: [vinnur, kennir]
-      hvar: [í skólanum, í vinnunni]
+      hvar: [í skólanum]
       hvenaer: [á morgnana, á virkum dögum]
-  - name: læknir
-    from: A1
-    answers:
-      Flokkar: [fullorðin/fullorðinn]
-      notagildi: [vinnur, læknar]
-      hvar: [í vinnunni, á sjúkrahúsi]
-      hvenaer: [á daginn, á kvöldin, um helgar]
   - name: kokkur
     from: A1
     answers:
@@ -34,31 +30,31 @@ items:
       notagildi: [vinnur, eldar]
       hvar: [í vinnunni]
       hvenaer: [á kvöldin, um helgar]
-  - name: íþróttamaður
-    from: A1
-    answers:
-      Flokkar: [fullorðin/fullorðinn, fræg/frægur]
-      notagildi: [vinnur]
-      hvar: [í sjónvarpi]
-      hvenaer: [á daginn, um helgar]
   - name: söngvari
-    from: A2
-    answers:
-      Flokkar: [fullorðin/fullorðinn, fræg/frægur]
-      notagildi: [syngur, skapar]
-      hvar: [á sviði, í sjónvarpi]
-      hvenaer: [á kvöldin, um helgar]
-  - name: leikari
-    from: A2
-    answers:
-      Flokkar: [fullorðin/fullorðinn, fræg/frægur]
-      notagildi: [vinnur, skapar]
-      hvar: [á sviði, í sjónvarpi]
-      hvenaer: [á kvöldin]
-  - name: lögreglumaður
     from: A1
+    answers:
+      Flokkar: [fullorðin/fullorðinn, fræg/frægur]
+      notagildi: [syngur]
+      hvar: [í vinnunni, á sviði, í sjónvarpi]
+      hvenaer: [á kvöldin, um helgar]
+  - name: læknir
+    from: A2
     answers:
       Flokkar: [fullorðin/fullorðinn]
-      notagildi: [vinnur]
-      hvar: [í vinnunni]
-      hvenaer: [alltaf]
+      notagildi: [vinnur, læknar fólk]
+      hvar: [á sjúkrahúsi]
+      hvenaer: [á daginn, á kvöldin, um helgar]
+  - name: íþróttamaður
+    from: A2
+    answers:
+      Flokkar: [fullorðin/fullorðinn, fræg/frægur]
+      notagildi: [keppir]
+      hvar: [í sjónvarpi]
+      hvenaer: [á daginn, um helgar]
+  - name: leikari
+    from: B1
+    answers:
+      Flokkar: [fullorðin/fullorðinn, fræg/frægur]
+      notagildi: [vinnur, skapar list]
+      hvar: [á sviði, í sjónvarpi]
+      hvenaer: [á kvöldin]

@@ -29,7 +29,7 @@ words:
   fullorðnir: người lớn
   heima: ở nhà
   úti: ở ngoài trời
-  á bæ: ở trang trại
+  á sveitabæ: ở trang trại
   á morgnana: vào buổi sáng
   á daginn: vào ban ngày
   á kvöldin: vào buổi tối
@@ -73,7 +73,7 @@ words:
   bíll: ô tô (xe hơi)
   rúta: xe khách
   strætó: xe buýt
-  hjól: xe đạp
+  reiðhjól: xe đạp
   flugvél: máy bay
   skip: tàu thủy
   stórt: lớn
@@ -84,7 +84,7 @@ words:
   úr plasti: bằng nhựa
   úr tré: bằng gỗ
   til að ferðast: để đi lại
-  til að flytja: để vận chuyển
+  til að flytja vörur: để chở hàng
   til að leika sér: để chơi
   á götunni: trên đường phố
   á sjónum: trên biển
@@ -99,6 +99,9 @@ words:
   vinnur: làm việc
   lærir: học
   leikur sér: chơi
+  kennir: dạy học
+  eldar: nấu ăn
+  syngur: hát
   í vinnunni: ở chỗ làm
   í skólanum: ở trường
   hús: ngôi nhà

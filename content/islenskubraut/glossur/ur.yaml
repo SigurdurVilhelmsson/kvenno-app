@@ -29,7 +29,7 @@ words:
   fullorðnir: بڑے (بالغ)
   heima: گھر پر
   úti: باہر
-  á bæ: فارم پر
+  á sveitabæ: فارم پر
   á morgnana: صبح کو
   á daginn: دن میں
   á kvöldin: شام کو
@@ -73,7 +73,7 @@ words:
   bíll: کار
   rúta: بس (لمبے سفر کی)
   strætó: شہر کی بس
-  hjól: سائیکل
+  reiðhjól: سائیکل
   flugvél: ہوائی جہاز
   skip: بحری جہاز
   stórt: بڑا
@@ -84,7 +84,7 @@ words:
   úr plasti: پلاسٹک سے بنا
   úr tré: لکڑی سے بنا
   til að ferðast: سفر کے لیے
-  til að flytja: لے جانے کے لیے
+  til að flytja vörur: سامان لے جانے کے لیے
   til að leika sér: کھیلنے کے لیے
   á götunni: سڑک پر
   á sjónum: سمندر میں
@@ -99,6 +99,9 @@ words:
   vinnur: کام کرتا ہے
   lærir: پڑھتا ہے
   leikur sér: کھیلتا ہے
+  kennir: پڑھاتا ہے
+  eldar: کھانا پکاتا ہے
+  syngur: گاتا ہے
   í vinnunni: کام پر
   í skólanum: اسکول میں
   hús: گھر
@@ -169,6 +172,9 @@ categories:
     vinnur: کام کرتی/کرتا ہے
     lærir: پڑھتی/پڑھتا ہے
     leikur sér: کھیلتی/کھیلتا ہے
+    kennir: پڑھاتی/پڑھاتا ہے
+    eldar: کھانا پکاتی/پکاتا ہے
+    syngur: گاتی/گاتا ہے
 questions:
   farartaeki:
     Útlit:

@@ -11366,6 +11366,78 @@
         }
       ]
     },
+    "e4dfbef3ef9be45ec65ac42db7654325": {
+      "ord": "reiðhjól",
+      "guid": "e4dfbef3ef9be45ec65ac42db7654325",
+      "ofl": "no",
+      "kyn": "hk",
+      "bmyndir": [
+        {
+          "g": "NFET",
+          "b": "reiðhjól"
+        },
+        {
+          "g": "NFETgr",
+          "b": "reiðhjólið"
+        },
+        {
+          "g": "ÞFET",
+          "b": "reiðhjól"
+        },
+        {
+          "g": "ÞFETgr",
+          "b": "reiðhjólið"
+        },
+        {
+          "g": "ÞGFET",
+          "b": "reiðhjóli"
+        },
+        {
+          "g": "ÞGFETgr",
+          "b": "reiðhjólinu"
+        },
+        {
+          "g": "EFET",
+          "b": "reiðhjóls"
+        },
+        {
+          "g": "EFETgr",
+          "b": "reiðhjólsins"
+        },
+        {
+          "g": "NFFT",
+          "b": "reiðhjól"
+        },
+        {
+          "g": "NFFTgr",
+          "b": "reiðhjólin"
+        },
+        {
+          "g": "ÞFFT",
+          "b": "reiðhjól"
+        },
+        {
+          "g": "ÞFFTgr",
+          "b": "reiðhjólin"
+        },
+        {
+          "g": "ÞGFFT",
+          "b": "reiðhjólum"
+        },
+        {
+          "g": "ÞGFFTgr",
+          "b": "reiðhjólunum"
+        },
+        {
+          "g": "EFFT",
+          "b": "reiðhjóla"
+        },
+        {
+          "g": "EFFTgr",
+          "b": "reiðhjólanna"
+        }
+      ]
+    },
     "e746e46b4335c4c5c0694fd2552f2d01": {
       "ord": "skyrta",
       "guid": "e746e46b4335c4c5c0694fd2552f2d01",

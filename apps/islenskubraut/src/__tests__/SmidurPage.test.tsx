@@ -39,7 +39,7 @@ const marked = () => [...sentence().querySelectorAll('mark')].map((m) => m.textC
 describe('the sentence builder page', () => {
   it('agrees the pronoun, the verb and the adjective with a plural subject', () => {
     renderAt('/smidur/klaednadur');
-    choose('Hvers konar klæðnaður er þetta?', 'buxur');
+    choose('Hvaða flík er þetta?', 'buxur');
     choose('Veldu setningaramma', 'Það er ___.');
     choose('Hvernig lítur það út?', 'rautt');
     expect(sentence().textContent).toBe('Þær eru rauðar.');
@@ -51,10 +51,10 @@ describe('the sentence builder page', () => {
 
   it('names the subject in the verb’s number, and changes nothing that the card already says', () => {
     renderAt('/smidur/klaednadur');
-    choose('Hvers konar klæðnaður er þetta?', 'skór');
+    choose('Hvaða flík er þetta?', 'skór');
     expect(sentence().textContent).toBe('Þetta eru skór.');
     expect(marked()).toEqual(['eru']);
-    choose('Hvers konar klæðnaður er þetta?', 'bolur');
+    choose('Hvaða flík er þetta?', 'bolur');
     expect(sentence().textContent).toBe('Þetta er bolur.');
     expect(marked()).toEqual([]);
   });
@@ -132,7 +132,7 @@ describe('the sentence builder page', () => {
 
   it('has no axe violations', async () => {
     const { container } = renderAt('/smidur/klaednadur');
-    choose('Hvers konar klæðnaður er þetta?', 'buxur');
+    choose('Hvaða flík er þetta?', 'buxur');
     choose('Veldu setningaramma', 'Það er ___.');
     choose('Hvernig lítur það út?', 'rautt');
     expect(await axe(container)).toHaveNoViolations();

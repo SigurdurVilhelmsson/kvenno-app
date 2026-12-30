@@ -95,7 +95,7 @@ sentenceFrames:
     frames:
       - Þetta er ___ sem er ___. Maður notar það ___.
       - Það er ___ og hentar vel ___.
-      - Það er ___ að snerta vegna þess að ___.
+      - Það er ___ viðkomu vegna þess að ___.
       - Það er gert ___ sem er ___.
       - ___ nota það oftast ___.
 examples:
@@ -103,12 +103,12 @@ examples:
   A2: Þetta er peysa sem er rauð. Maður klæðist henni á veturna.
   B1: Þetta er jakki sem er úr leðri. Maður notar hann á veturna. Hann er svartur og hentar vel í kulda.
 teacherNotes:
-  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það."
+  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: jakki → hann, úlpa → hún, pils → það. Orð í fleirtölu: sokkar → þeir, buxur → þær."
   A2: Nemandi tengir saman tvær eða þrjár setningar. Hvetjið nemandann til að nota mismunandi orð úr undirflokkunum.
   B1: Nemandi notar setningaramma sem grunn en bætir við eigin hugmyndum. Hvetjið til samanburðar og rökstuðnings.
 guidingQuestions:
   - id: q1
-    question: Hvers konar klæðnaður er þetta?
+    question: Hvaða flík er þetta?
     icon: 📚
     label: Flokkar
     answers:
@@ -220,7 +220,7 @@ guidingQuestions:
         - loðið
         - hált
         - stinnt
-        - sveigjanlegt
+        - teygjanlegt
   - id: q4
     question: Úr hverju er það gert?
     icon: 🧱
@@ -343,7 +343,7 @@ guidingQuestions:
         - á sumrin
         - um helgar
         - á virkum dögum
-        - í sérstökum tilvikum
+        - við sérstök tilefni
         - á hátíðum
         - daglega
         - sjaldan
@@ -351,7 +351,7 @@ guidingQuestions:
 builder:
   A1:
     subject:
-      words: Hvers konar klæðnaður er þetta?
+      words: Hvaða flík er þetta?
       plural:
         - skór
     frames:

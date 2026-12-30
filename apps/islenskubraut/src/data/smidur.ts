@@ -2479,7 +2479,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
           person: false,
         },
         {
-          text: 'hjól',
+          text: 'reiðhjól',
           gender: 'hk',
           number: 'ET',
           person: false,
@@ -2562,7 +2562,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'hjól.',
+                  word: 'reiðhjól.',
                   changed: false,
                 },
               ],
@@ -2603,8 +2603,8 @@ export const smidur: Record<string, SmidurLevel[]> = {
         },
         {
           frame: 'Það fer ___.',
-          question: 'Hvar er hægt að nota/finna þetta?',
-          options: ['á götunni', 'á sjónum', 'í loftinu'],
+          question: 'Hvar fer það?',
+          options: ['á landi', 'á sjó/vatni', 'í lofti'],
           sentences: [
             [
               [
@@ -2627,7 +2627,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'götunni.',
+                  word: 'landi.',
                   changed: false,
                 },
               ],
@@ -2651,7 +2651,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'sjónum.',
+                  word: 'sjó/vatni.',
                   changed: false,
                 },
               ],
@@ -2675,7 +2675,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'loftinu.',
+                  word: 'lofti.',
                   changed: false,
                 },
               ],
@@ -2701,7 +2701,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'götunni.',
+                  word: 'landi.',
                   changed: false,
                 },
               ],
@@ -2725,7 +2725,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'sjónum.',
+                  word: 'sjó/vatni.',
                   changed: false,
                 },
               ],
@@ -2749,7 +2749,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'loftinu.',
+                  word: 'lofti.',
                   changed: false,
                 },
               ],
@@ -2775,7 +2775,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'götunni.',
+                  word: 'landi.',
                   changed: false,
                 },
               ],
@@ -2799,7 +2799,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'sjónum.',
+                  word: 'sjó/vatni.',
                   changed: false,
                 },
               ],
@@ -2823,7 +2823,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'loftinu.',
+                  word: 'lofti.',
                   changed: false,
                 },
               ],
@@ -2843,7 +2843,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'götunni.',
+                  word: 'landi.',
                   changed: false,
                 },
               ],
@@ -2861,7 +2861,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'sjónum.',
+                  word: 'sjó/vatni.',
                   changed: false,
                 },
               ],
@@ -2879,7 +2879,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'loftinu.',
+                  word: 'lofti.',
                   changed: false,
                 },
               ],
@@ -2905,7 +2905,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'götunni.',
+                  word: 'landi.',
                   changed: false,
                 },
               ],
@@ -2929,7 +2929,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'sjónum.',
+                  word: 'sjó/vatni.',
                   changed: false,
                 },
               ],
@@ -2953,7 +2953,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'loftinu.',
+                  word: 'lofti.',
                   changed: false,
                 },
               ],
@@ -2973,7 +2973,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'götunni.',
+                  word: 'landi.',
                   changed: false,
                 },
               ],
@@ -2991,7 +2991,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'sjónum.',
+                  word: 'sjó/vatni.',
                   changed: false,
                 },
               ],
@@ -3009,7 +3009,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'loftinu.',
+                  word: 'lofti.',
                   changed: false,
                 },
               ],
@@ -4061,7 +4061,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
         {
           frame: 'Maður notar það ___.',
           question: 'Til hvers er það notað?',
-          options: ['til að ferðast', 'til að flytja', 'til að leika sér'],
+          options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér'],
           sentences: [
             [
               [
@@ -4124,7 +4124,11 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'flytja.',
+                  word: 'flytja',
+                  changed: false,
+                },
+                {
+                  word: 'vörur.',
                   changed: false,
                 },
               ],
@@ -4226,7 +4230,11 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'flytja.',
+                  word: 'flytja',
+                  changed: false,
+                },
+                {
+                  word: 'vörur.',
                   changed: false,
                 },
               ],
@@ -4328,7 +4336,11 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'flytja.',
+                  word: 'flytja',
+                  changed: false,
+                },
+                {
+                  word: 'vörur.',
                   changed: false,
                 },
               ],
@@ -4418,7 +4430,11 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'flytja.',
+                  word: 'flytja',
+                  changed: false,
+                },
+                {
+                  word: 'vörur.',
                   changed: false,
                 },
               ],
@@ -4514,7 +4530,11 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'flytja.',
+                  word: 'flytja',
+                  changed: false,
+                },
+                {
+                  word: 'vörur.',
                   changed: false,
                 },
               ],
@@ -4604,7 +4624,11 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'flytja.',
+                  word: 'flytja',
+                  changed: false,
+                },
+                {
+                  word: 'vörur.',
                   changed: false,
                 },
               ],
@@ -4717,15 +4741,12 @@ export const smidur: Record<string, SmidurLevel[]> = {
             'leikari',
             'íþróttamaður',
             'söngvari',
-            'stjórnmálamaður',
             'nemandi',
             'kennari',
             'læknir',
-            'hjúkrunarfræðingur',
             'lögreglumaður',
             'kokkur',
             'bílstjóri',
-            'listamaður',
           ],
           sentences: [
             [
@@ -4781,20 +4802,6 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'stjórnmálamaður.',
-                  changed: false,
-                },
-              ],
-              [
-                {
-                  word: 'Þetta',
-                  changed: false,
-                },
-                {
-                  word: 'er',
-                  changed: false,
-                },
-                {
                   word: 'nemandi.',
                   changed: false,
                 },
@@ -4837,20 +4844,6 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'hjúkrunarfræðingur.',
-                  changed: false,
-                },
-              ],
-              [
-                {
-                  word: 'Þetta',
-                  changed: false,
-                },
-                {
-                  word: 'er',
-                  changed: false,
-                },
-                {
                   word: 'lögreglumaður.',
                   changed: false,
                 },
@@ -4880,20 +4873,6 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'bílstjóri.',
-                  changed: false,
-                },
-              ],
-              [
-                {
-                  word: 'Þetta',
-                  changed: false,
-                },
-                {
-                  word: 'er',
-                  changed: false,
-                },
-                {
-                  word: 'listamaður.',
                   changed: false,
                 },
               ],
@@ -4951,20 +4930,6 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'stjórnmálamaður.',
-                  changed: false,
-                },
-              ],
-              [
-                {
-                  word: 'Þetta',
-                  changed: false,
-                },
-                {
-                  word: 'er',
-                  changed: false,
-                },
-                {
                   word: 'nemandi.',
                   changed: false,
                 },
@@ -5007,20 +4972,6 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
                 {
-                  word: 'hjúkrunarfræðingur.',
-                  changed: false,
-                },
-              ],
-              [
-                {
-                  word: 'Þetta',
-                  changed: false,
-                },
-                {
-                  word: 'er',
-                  changed: false,
-                },
-                {
                   word: 'lögreglumaður.',
                   changed: false,
                 },
@@ -5050,20 +5001,6 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'bílstjóri.',
-                  changed: false,
-                },
-              ],
-              [
-                {
-                  word: 'Þetta',
-                  changed: false,
-                },
-                {
-                  word: 'er',
-                  changed: false,
-                },
-                {
-                  word: 'listamaður.',
                   changed: false,
                 },
               ],
@@ -5196,7 +5133,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
         {
           frame: 'Hún/Hann ___.',
           question: 'Hvað gerir hún/hann?',
-          options: ['vinnur', 'lærir', 'leikur sér'],
+          options: ['vinnur', 'lærir', 'leikur sér', 'kennir', 'eldar', 'syngur'],
           sentences: [
             [
               [
@@ -5233,6 +5170,36 @@ export const smidur: Record<string, SmidurLevel[]> = {
                   changed: false,
                 },
               ],
+              [
+                {
+                  word: 'Hún',
+                  changed: false,
+                },
+                {
+                  word: 'kennir.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: false,
+                },
+                {
+                  word: 'eldar.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hún',
+                  changed: false,
+                },
+                {
+                  word: 'syngur.',
+                  changed: false,
+                },
+              ],
             ],
             [
               [
@@ -5266,6 +5233,36 @@ export const smidur: Record<string, SmidurLevel[]> = {
                 },
                 {
                   word: 'sér.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: false,
+                },
+                {
+                  word: 'kennir.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: false,
+                },
+                {
+                  word: 'eldar.',
+                  changed: false,
+                },
+              ],
+              [
+                {
+                  word: 'Hann',
+                  changed: false,
+                },
+                {
+                  word: 'syngur.',
                   changed: false,
                 },
               ],
@@ -6294,7 +6291,7 @@ export const smidur: Record<string, SmidurLevel[]> = {
     {
       level: 'A1',
       confirmed: false,
-      subjectQuestion: 'Hvers konar klæðnaður er þetta?',
+      subjectQuestion: 'Hvaða flík er þetta?',
       subjects: [
         {
           text: 'bolur',

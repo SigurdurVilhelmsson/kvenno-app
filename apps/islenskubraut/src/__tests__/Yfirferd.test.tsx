@@ -117,7 +117,7 @@ describe('the review page', () => {
     expect(item('Upptökur').textContent).toContain('1 af 2 samþykkt');
     // Links and glosses differ by level, so their rows open the card at every level.
     expect(
-      within(item('Fleiri úrræði'))
+      within(item('Meira efni á netinu'))
         .getAllByRole('link')
         .map((a) => a.getAttribute('href'))
     ).toEqual(['/spjald/dyr?stig=A1&drog', '/spjald/dyr?stig=A2&drog', '/spjald/dyr?stig=B1&drog']);

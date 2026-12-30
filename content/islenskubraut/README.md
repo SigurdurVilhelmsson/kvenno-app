@@ -172,7 +172,7 @@ The workflow and the licence are in [`myndir/README.md`](myndir/README.md).
 
 ## Links out from the card pages
 
-Each card page ends with "Fleiri úrræði", a list of resources elsewhere: picture dictionaries,
+Each card page ends with "Meira efni á netinu", a list of resources elsewhere: picture dictionaries,
 dictionaries, courses and teaching materials. They are in `tenglar/tenglar.yaml`, and a link
 shows only once you have approved it. To review the drafts, add `?drog` to a card page's address.
 How to add and approve a link is in [`tenglar/README.md`](tenglar/README.md).

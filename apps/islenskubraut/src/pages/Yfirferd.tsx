@@ -46,6 +46,17 @@ function rows(category: Category): Row[] {
     flag?.confirmed ? 'staðfest' : 'drög';
   const perLevel = (kind: string) =>
     LEVELS.map((l) => ({ label: `${l} (PDF)`, href: pdf(kind, id, l) }));
+  // A card may go without a guessing game (Skólinn does): then it has no sheets to open.
+  const game: Row[] = giskaleikur[id]
+    ? [
+        {
+          item: 'giskaleikur',
+          state: confirmed(giskaleikur[id]),
+          links: perLevel('giskaleikur'),
+          hint: 'Er lýsingin á hverjum hlut rétt og þekkir nemandi á þessu stigi hlutina?',
+        },
+      ]
+    : [];
   const out: Row[] = [
     {
       item: 'spjald',
@@ -62,12 +73,7 @@ function rows(category: Category): Row[] {
       links: perLevel('ordalisti'),
       hint: 'Ný orð á hverju stigi, með línu fyrir eigið tungumál.',
     },
-    {
-      item: 'giskaleikur',
-      state: confirmed(giskaleikur[id]),
-      links: perLevel('giskaleikur'),
-      hint: 'Er lýsingin á hverjum hlut rétt og þekkir nemandi á þessu stigi hlutina?',
-    },
+    ...game,
     {
       item: 'texti',
       state: confirmed(texti[id]),
@@ -144,7 +150,7 @@ export function Yfirferd() {
         {DROG_BIRT ? (
           <p>
             Hér er allt á Íslenskubraut sem bíður þess að kennari fari yfir það. Á meðan yfirferðin
-            stendur yfir birtist allt efnið á síðunni, drögin líka, nema upptökur sem merktar hafa
+            stendur yfir birtist allt efnið á vefnum, drögin líka, nema upptökur sem merktar hafa
             verið rangar. Hér sést hvað er enn „drög“ og hvað hefur verið staðfest; á síðunni
             sjálfri er það ekki merkt. Engin síða sem nemendur sjá vísar hingað.
           </p>
@@ -172,7 +178,7 @@ export function Yfirferd() {
           </li>
           <li>
             Skrifaðu athugasemd þar sem eitthvað er rangt, óeðlilegt eða á röngu stigi. Það er nóg
-            að nefna stigið og orðið, til dæmis „A2: „loðið“ á ekki heima hér“.
+            að nefna stigið og orðið, til dæmis „A2: ‚loðið‘ á ekki heima hér“.
           </li>
           <li>
             Hlustaðu á upptökurnar á{' '}

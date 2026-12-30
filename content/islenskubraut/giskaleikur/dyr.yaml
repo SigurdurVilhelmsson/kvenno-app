@@ -32,7 +32,7 @@ items:
       Hljóð: [hátt]
       notagildi: [hleypur]
       hver: [fullorðnir, bændur]
-      hvar: [á bæ, úti]
+      hvar: [á sveitabæ, úti]
       hvenaer: [á daginn]
   - name: kind
     from: A1
@@ -42,7 +42,7 @@ items:
       Áferð: [mjúkt, loðið]
       Hljóð: [lágt]
       hver: [bændur]
-      hvar: [á bæ, úti]
+      hvar: [á sveitabæ, úti]
       hvenaer: [á sumrin]
   - name: hæna
     from: A1
@@ -52,7 +52,7 @@ items:
       Áferð: [mjúkt]
       Hljóð: [hátt]
       hver: [bændur]
-      hvar: [á bæ]
+      hvar: [á sveitabæ]
       hvenaer: [á morgnana]
   - name: þorskur
     from: A1

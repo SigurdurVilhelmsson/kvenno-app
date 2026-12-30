@@ -29,7 +29,7 @@ words:
   fullorðnir: adultos
   heima: en casa
   úti: afuera
-  á bæ: en una granja
+  á sveitabæ: en una granja
   á morgnana: por la mañana
   á daginn: durante el día
   á kvöldin: por la noche
@@ -73,7 +73,7 @@ words:
   bíll: carro (coche)
   rúta: autobús (interurbano)
   strætó: autobús urbano
-  hjól: bicicleta
+  reiðhjól: bicicleta
   flugvél: avión
   skip: barco
   stórt: grande
@@ -84,7 +84,7 @@ words:
   úr plasti: de plástico
   úr tré: de madera
   til að ferðast: para viajar
-  til að flytja: para transportar
+  til að flytja vörur: para transportar mercancías
   til að leika sér: para jugar
   á götunni: en la calle
   á sjónum: en el mar
@@ -99,6 +99,9 @@ words:
   vinnur: trabaja
   lærir: estudia
   leikur sér: juega
+  kennir: enseña
+  eldar: cocina
+  syngur: canta
   í vinnunni: en el trabajo
   í skólanum: en la escuela
   hús: casa

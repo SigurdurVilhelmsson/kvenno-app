@@ -34,7 +34,7 @@ export const farartaeki: Category = {
       },
     },
     {
-      name: 'Hvar fer það',
+      name: 'Hvar fer það?',
       options: ['á landi', 'á sjó/vatni', 'í lofti', 'á snjó'],
       startsAt: {
         'á snjó': 'A2',
@@ -55,10 +55,10 @@ export const farartaeki: Category = {
       },
     },
     {
-      name: 'Hvenær notað',
-      options: ['á veturna', 'á sumrin', 'allt árið', 'í sérstökum tilfellum'],
+      name: 'Hvenær',
+      options: ['á veturna', 'á sumrin', 'allt árið', 'í sérstökum tilvikum'],
       startsAt: {
-        'í sérstökum tilfellum': 'B1',
+        'í sérstökum tilvikum': 'B1',
       },
     },
     {
@@ -114,7 +114,7 @@ export const farartaeki: Category = {
   teacherNotes: [
     {
       level: 'A1',
-      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, rúta → hún, skip → það.',
     },
     {
       level: 'A2',
@@ -133,7 +133,7 @@ export const farartaeki: Category = {
       answers: [
         {
           level: 'A1',
-          options: ['bíll', 'rúta', 'strætó', 'hjól', 'flugvél', 'skip'],
+          options: ['bíll', 'rúta', 'strætó', 'reiðhjól', 'flugvél', 'skip'],
         },
         {
           level: 'A2',
@@ -141,7 +141,7 @@ export const farartaeki: Category = {
             'bíll',
             'rúta',
             'strætó',
-            'hjól',
+            'reiðhjól',
             'mótorhjól',
             'lest',
             'flugvél',
@@ -155,7 +155,7 @@ export const farartaeki: Category = {
             'bíll',
             'rúta',
             'strætó',
-            'hjól',
+            'reiðhjól',
             'mótorhjól',
             'lest',
             'flugvél',
@@ -210,11 +210,11 @@ export const farartaeki: Category = {
         },
         {
           level: 'A2',
-          options: ['hátt', 'lágt', 'ekkert', 'suðar', 'öskrar'],
+          options: ['hátt', 'lágt', 'ekkert', 'suðar', 'drynur'],
         },
         {
           level: 'B1',
-          options: ['hátt', 'lágt', 'ekkert', 'suðar', 'öskrar', 'hvæsir'],
+          options: ['hátt', 'lágt', 'ekkert', 'suðar', 'drynur', 'hvæsir'],
         },
       ],
     },
@@ -255,21 +255,21 @@ export const farartaeki: Category = {
       answers: [
         {
           level: 'A1',
-          options: ['til að ferðast', 'til að flytja', 'til að leika sér'],
+          options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér'],
         },
         {
           level: 'A2',
-          options: ['til að ferðast', 'til að flytja', 'til að leika sér', 'til að vinna'],
+          options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér', 'til að vinna'],
         },
         {
           level: 'B1',
           options: [
             'til að ferðast',
-            'til að flytja',
+            'til að flytja vörur',
             'til að leika sér',
             'til að vinna',
             'til að keppa',
-            'til að bjarga',
+            'til að bjarga fólki',
           ],
         },
       ],
@@ -397,7 +397,7 @@ export const farartaeki: Category = {
       subject: {
         kind: 'words',
         words: 'Hvers konar farartæki er þetta?',
-        options: ['bíll', 'rúta', 'strætó', 'hjól', 'flugvél', 'skip'],
+        options: ['bíll', 'rúta', 'strætó', 'reiðhjól', 'flugvél', 'skip'],
       },
       frames: [
         {
@@ -421,8 +421,8 @@ export const farartaeki: Category = {
             },
           ],
           blank: {
-            words: 'Hvar er hægt að nota/finna þetta?',
-            options: ['á götunni', 'á sjónum', 'í loftinu'],
+            words: 'Hvar fer það?',
+            options: ['á landi', 'á sjó/vatni', 'í lofti'],
             form: 'as-is',
           },
         },
@@ -468,7 +468,7 @@ export const farartaeki: Category = {
           ],
           blank: {
             words: 'Til hvers er það notað?',
-            options: ['til að ferðast', 'til að flytja', 'til að leika sér'],
+            options: ['til að ferðast', 'til að flytja vörur', 'til að leika sér'],
             form: 'as-is',
           },
         },

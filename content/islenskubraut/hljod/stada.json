@@ -295,6 +295,10 @@
     "v": "b612bcff3dd6",
     "value": false
   },
+  "drynur": {
+    "v": "6ec1900b1c8f",
+    "value": false
+  },
   "dýralæknar": {
     "v": "3dbdaea43bbf",
     "value": false
@@ -727,6 +731,10 @@
     "v": "bf759a0e3fe9",
     "value": false
   },
+  "keppir": {
+    "v": "dc1532bbf984",
+    "value": false
+  },
   "kirkja": {
     "v": "18892610e794",
     "value": false
@@ -773,6 +781,10 @@
   },
   "kynnum": {
     "v": "d6de3f414a32",
+    "value": false
+  },
+  "kynnum verkefni": {
+    "v": "8790411846ad",
     "value": false
   },
   "kúlulaga": {
@@ -853,6 +865,10 @@
   },
   "læknar": {
     "v": "bf4c404e9b21",
+    "value": false
+  },
+  "læknar fólk": {
+    "v": "3428bfa86b26",
     "value": false
   },
   "læknir": {
@@ -1031,6 +1047,10 @@
     "v": "b0041bd1f9a2",
     "value": false
   },
+  "plöntur og kjöt (alæta)": {
+    "v": "6436a089ded1",
+    "value": false
+  },
   "rautt": {
     "v": "62bacc0dd310",
     "value": false
@@ -1055,12 +1075,20 @@
     "v": "4ab13199c932",
     "value": false
   },
+  "reiðhjól": {
+    "v": "f7fda6ed198e",
+    "value": false
+  },
   "risastórt": {
     "v": "2c91d3d040b3",
     "value": false
   },
   "ræðum": {
     "v": "b15424f864a4",
+    "value": false
+  },
+  "ræðum saman": {
+    "v": "421042133828",
     "value": false
   },
   "rófa": {
@@ -1095,6 +1123,10 @@
     "v": "f12d6a3b5b82",
     "value": false
   },
+  "seigt": {
+    "v": "94b229e8c52a",
+    "value": false
+  },
   "sem millimál": {
     "v": "3ecfd7c91d3f",
     "value": false
@@ -1113,6 +1145,10 @@
   },
   "skapar": {
     "v": "1799be949d9b",
+    "value": false
+  },
+  "skapar list": {
+    "v": "21936fe5cdc2",
     "value": false
   },
   "skemmtir sér": {
@@ -1153,6 +1189,10 @@
   },
   "skálduð persóna": {
     "v": "7ccafaa4098e",
+    "value": false
+  },
+  "skólameistari": {
+    "v": "7f6e4542a718",
     "value": false
   },
   "skólastjóri": {
@@ -1391,12 +1431,20 @@
     "v": "536d9af0335a",
     "value": false
   },
+  "teygjanlegt": {
+    "v": "1a86f02f5d94",
+    "value": false
+  },
   "til að baka með": {
     "v": "37358fc5f3f8",
     "value": false
   },
   "til að bjarga": {
     "v": "6f986363633d",
+    "value": false
+  },
+  "til að bjarga fólki": {
+    "v": "6d14c84b3510",
     "value": false
   },
   "til að borða": {
@@ -1421,6 +1469,10 @@
   },
   "til að flytja": {
     "v": "2bf5b0bd8e22",
+    "value": false
+  },
+  "til að flytja vörur": {
+    "v": "46be8f671011",
     "value": false
   },
   "til að gæta": {
@@ -1603,6 +1655,10 @@
     "v": "62589bf922d1",
     "value": false
   },
+  "Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.": {
+    "v": "163f5486bdb7",
+    "value": false
+  },
   "Ég held að þetta sé söngvari vegna þess að hún er fræg og syngur. Þessi manneskja er ung og er þekkt fyrir tónlist.": {
     "v": "0925ed2a6d07",
     "value": false
@@ -1647,12 +1703,24 @@
     "v": "75b5f2829cf3",
     "value": false
   },
+  "Það er ___ viðkomu vegna þess að ___.": {
+    "v": "a4f566e85129",
+    "value": false
+  },
   "Það er ___ viðkomu.": {
     "v": "5a20cc486637",
     "value": false
   },
   "Það er ___.": {
     "v": "f72498e6ebbd",
+    "value": false
+  },
+  "Það er byggt ___ sem er ___.": {
+    "v": "50ae1fa2d290",
+    "value": false
+  },
+  "Það er byggt ___.": {
+    "v": "326e518e4580",
     "value": false
   },
   "Það er gert ___ sem er ___.": {
@@ -1755,6 +1823,10 @@
     "v": "3a7479d66fdc",
     "value": false
   },
+  "Þetta er ___ sem lifir ___.": {
+    "v": "e38f91f0928b",
+    "value": false
+  },
   "Þetta er ___.": {
     "v": "0496537a5ba5",
     "value": false
@@ -1769,6 +1841,10 @@
   },
   "Þetta er dýr sem býr í vatni. Það hefur hreistur og syndir. Það étur plöntur.": {
     "v": "59d155a284b6",
+    "value": false
+  },
+  "Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.": {
+    "v": "3e8ac3e2a10c",
     "value": false
   },
   "Þetta er dýr.": {
@@ -1805,6 +1881,10 @@
   },
   "Þetta er safn sem er staðsett í borginni. Fólk fer þangað til að læra og skoða list.": {
     "v": "539325d2bf67",
+    "value": false
+  },
+  "Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.": {
+    "v": "3c48c33a0668",
     "value": false
   },
   "Þetta er skip sem fer á sjó. Það hefur ekki hjól og er stórt.": {
@@ -1965,6 +2045,10 @@
   },
   "á sumrin": {
     "v": "d0718864daa7",
+    "value": false
+  },
+  "á sveitabæ": {
+    "v": "4cdcde6f3c0a",
     "value": false
   },
   "á sviði": {
@@ -2245,6 +2329,10 @@
   },
   "úti á landi": {
     "v": "9e8a72f07078",
+    "value": false
+  },
+  "úti á landi/í sveitinni": {
+    "v": "d277dd8f9f77",
     "value": false
   },
   "útskýrðu": {
