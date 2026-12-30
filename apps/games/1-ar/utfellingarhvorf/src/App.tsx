@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo } from 'react';
 
 import {
   ErrorBoundary,
@@ -9,6 +9,7 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -21,7 +22,18 @@ import { ReactionTypesScreen } from './components/ReactionTypesScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
-type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita' | 'glosin' | 'flokkar';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'naermynd',
+  'kanna',
+  'skilja',
+  'aefa',
+  'beita',
+  'glosin',
+  'flokkar',
+] as const;
+type Screen = (typeof SCREENS)[number];
 
 type Counted = 'aefa' | 'beita' | 'glosin' | 'flokkar';
 
@@ -83,7 +95,7 @@ const PHASES: {
 ];
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'utfellingarhvorf-progress',
     {
@@ -100,7 +112,7 @@ function App() {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
-    [completed, updateProgress]
+    [completed, setScreen, updateProgress]
   );
 
   /** A counted section is recorded as its result screen opens; the best run is kept. */
@@ -119,7 +131,7 @@ function App() {
 
   const anyProgress = completed.length > 0;
 
-  const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
 
   /**
    * "N af M rétt" for the counted sections, "Lokið" for Kanna and part 1, which

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -36,7 +37,7 @@ interface Props {
  * that can and one that cannot, and then the search for what sets them apart.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('KannaScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -113,10 +114,10 @@ const onSamePlace = (count: number) =>
       : `${count} kúlur af 4 eru á sama stað.`;
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [groups, setGroups] = useState<Groups>(ALIKE.groups);
+  const [groups, setGroups] = useKept<Groups>('Search.groups', ALIKE.groups);
   const image = useTurning(mirrored(ALIKE.groups));
-  const [tried, setTried] = useState<Tried>(SEEN);
-  const [allTried, setAllTried] = useState(false);
+  const [tried, setTried] = useKept<Tried>('Search.tried', SEEN);
+  const [allTried, setAllTried] = useKept('Search.allTried', false);
 
   const name = formula(groups);
   const count = matches(groups, image.groups);
@@ -125,9 +126,9 @@ function Search({ onDone }: { onDone: () => void }) {
   if (together && tried[name] === undefined) setTried({ ...tried, [name]: 'saman' });
 
   const enough = Object.keys(tried).length >= Object.keys(SEEN).length + OWN;
-  const [asked, setAsked] = useState(false);
+  const [asked, setAsked] = useKept('Search.asked', false);
   if (enough && !asked) setAsked(true);
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const questionRef = useRef<HTMLDivElement>(null);
   useRevealAfterCommit(asked, () => ({

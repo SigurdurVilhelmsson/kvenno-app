@@ -1,8 +1,9 @@
-import { useState, useEffect, useId, useLayoutEffect, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
 import { BookOpen, Lightbulb } from 'lucide-react';
 
 import { ActionButton, FeedbackPanel } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   printDecimal,
@@ -64,19 +65,25 @@ export function LewisGuidedMode({
   intro,
   compact = false,
 }: LewisGuidedModeProps) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [userValue, setUserValue] = useState<number | null>(null);
-  const [showFeedback, setShowFeedback] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
-  const [electronsUsed, setElectronsUsed] = useState(0);
-  const [electronsRemaining, setElectronsRemaining] = useState(totalElectrons);
-  const [bondsDrawn, setBondsDrawn] = useState<
+  const [currentStep, setCurrentStep] = useKept('LewisGuidedMode.currentStep', 0);
+  const [userValue, setUserValue] = useKept<number | null>('LewisGuidedMode.userValue', null);
+  const [showFeedback, setShowFeedback] = useKept('LewisGuidedMode.showFeedback', false);
+  const [isCorrect, setIsCorrect] = useKept('LewisGuidedMode.isCorrect', false);
+  const [electronsUsed, setElectronsUsed] = useKept('LewisGuidedMode.electronsUsed', 0);
+  const [electronsRemaining, setElectronsRemaining] = useKept(
+    'LewisGuidedMode.electronsRemaining',
+    totalElectrons
+  );
+  const [bondsDrawn, setBondsDrawn] = useKept<
     { from: string; to: string; type: 'single' | 'double' | 'triple' }[]
-  >([]);
-  const [lonePairs, setLonePairs] = useState<{ atom: string; count: number }[]>([]);
+  >('LewisGuidedMode.bondsDrawn', []);
+  const [lonePairs, setLonePairs] = useKept<{ atom: string; count: number }[]>(
+    'LewisGuidedMode.lonePairs',
+    []
+  );
   // Wrong checks on this step. The first is told what to look at again; from the second on
   // the answer is printed (docs/game-ux-standard.md).
-  const [misses, setMisses] = useState(0);
+  const [misses, setMisses] = useKept('LewisGuidedMode.misses', 0);
 
   const centralAtom = atoms.find((a) => a.position === 'central');
   const surroundingAtoms = atoms.filter((a) => a.position === 'surrounding');
@@ -211,7 +218,7 @@ export function LewisGuidedMode({
 
   useEffect(() => {
     setElectronsRemaining(totalElectrons - electronsUsed);
-  }, [totalElectrons, electronsUsed]);
+  }, [totalElectrons, electronsUsed, setElectronsRemaining]);
 
   const handleCheckValue = () => {
     if (step.targetValue === undefined || showFeedback) return;
@@ -245,7 +252,7 @@ export function LewisGuidedMode({
   // A wrong answer used to leave the step with no way forward but skipping the
   // whole walkthrough. "Reyna aftur" takes the verdict away; what was typed or
   // placed stays, to be corrected.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('LewisGuidedMode.retries', 0);
   const retriedAt = useRef(Number.NEGATIVE_INFINITY);
   const retryStep = () => {
     retriedAt.current = performance.now();

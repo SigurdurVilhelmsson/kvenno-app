@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -65,10 +66,13 @@ function Found({ sentences }: { sentences: readonly string[] }) {
 
 /** The student's own flask beside C, with two settings to change. */
 function FlaskPage({ onDone }: { onDone: () => void }) {
-  const [flask, setFlask] = useState<Flask>({ strips: FLASK_C.strips, acidMl: FLASK_C.acidMl });
+  const [flask, setFlask] = useKept<Flask>('FlaskPage.flask', {
+    strips: FLASK_C.strips,
+    acidMl: FLASK_C.acidMl,
+  });
   /** Every setting tried but the one it opens on, which is C itself. */
-  const [tried, setTried] = useState<string[]>([]);
-  const [reached, setReached] = useState(false);
+  const [tried, setTried] = useKept<string[]>('FlaskPage.tried', []);
+  const [reached, setReached] = useKept('FlaskPage.reached', false);
   const found = reached && tried.length >= ENOUGH;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 
@@ -145,9 +149,9 @@ const rowsLabel = (rows: readonly MoleculeRow[]) =>
   `Sameindir: ${rows.map(({ formula, there }) => `${there} ${formula}`).join(', ')}.`;
 
 function TablePage({ onDone }: { onDone: () => void }) {
-  const [runs, setRuns] = useState(0);
+  const [runs, setRuns] = useKept('TablePage.runs', 0);
   /** Found once is found: trying another number does not take the way on away again. */
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('TablePage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const rows = tableRows(runs);
 
@@ -240,7 +244,7 @@ interface Props {
 }
 
 export function BlodrurScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('BlodrurScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => (index + 1 === PAGES.length ? onComplete() : setIndex((n) => n + 1));
   const Page = PAGES[index];

@@ -5,7 +5,7 @@
  * each one asks, its key and its working come from the screen that owns it.
  */
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -16,6 +16,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   parseStudentNumber,
@@ -84,23 +85,24 @@ const PAGE =
 
 export function PracticeSection({ title, items, children, summary, onBack, onComplete }: Props) {
   // Taught before it is asked: the teaching page, then the questions.
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  const [phase, setPhase] = useKept<'skilja' | 'aefa'>('PracticeSection.phase', 'skilja');
   // Opened again from a question, the page leads back to it and starts nothing.
-  const [begun, setBegun] = useState(false);
+  const [begun, setBegun] = useKept('PracticeSection.begun', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [slip, setSlip] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [typed, setTyped] = useKept('PracticeSection.typed', '');
+  const [chosen, setChosen] = useKept<string | null>('PracticeSection.chosen', null);
+  const [slip, setSlip] = useKept<string | null>('PracticeSection.slip', null);
+  const [invalid, setInvalid] = useKept<string | null>('PracticeSection.invalid', null);
+  const [retrying, setRetrying] = useKept('PracticeSection.retrying', false);
+  const [round, setRound] = useKept('PracticeSection.round', 0);
   const item = items[index];
 
   // The data lists the right option first, so the options are shuffled once per question and
   // hold still while the student answers. An option's id is its place in this list.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'PracticeSection.options',
     () =>
       item.kind === 'val'
         ? shuffleArray([...item.options]).map((option, i) => ({
@@ -110,7 +112,7 @@ export function PracticeSection({ title, items, children, summary, onBack, onCom
             correct: option.text === item.options[0].text,
           }))
         : [],
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [item, round]
   );
   const picked = options.find((option) => option.id === chosen) ?? null;

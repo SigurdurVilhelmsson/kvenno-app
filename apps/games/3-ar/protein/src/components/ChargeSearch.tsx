@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { ExploreOnward, ExplorePage, Segments, useExploreOnward } from '@shared/components';
 import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { counted, useRevealAfterCommit } from '@shared/utils';
 
 import { capital } from '../data/aminos';
@@ -20,11 +21,13 @@ const tryAt = (amino: Amino, pH: number): Tried => ({
 
 /** An amino acid at any pH: what holds H⁺, and the mean charge with a point for each pH tried. */
 export function ChargeSearch({ onDone }: { onDone: () => void }) {
-  const [amino, setAmino] = useState<Amino>(SEARCHED[0]);
-  const [pH, setPH] = useState(PH.start);
-  const [tried, setTried] = useState<readonly Tried[]>(() => [tryAt(SEARCHED[0], PH.start)]);
-  const [found, setFound] = useState(false);
-  const [asked, setAsked] = useState(false);
+  const [amino, setAmino] = useKept<Amino>('ChargeSearch.amino', SEARCHED[0]);
+  const [pH, setPH] = useKept('ChargeSearch.pH', PH.start);
+  const [tried, setTried] = useKept<readonly Tried[]>('ChargeSearch.tried', () => [
+    tryAt(SEARCHED[0], PH.start),
+  ]);
+  const [found, setFound] = useKept('ChargeSearch.found', false);
+  const [asked, setAsked] = useKept('ChargeSearch.asked', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const questionRef = useRef<HTMLDivElement>(null);
   useRevealAfterCommit(asked, () => ({
@@ -53,7 +56,7 @@ export function ChargeSearch({ onDone }: { onDone: () => void }) {
     };
     slider.addEventListener('change', letGo);
     return () => slider.removeEventListener('change', letGo);
-  }, [amino, tried]);
+  }, [amino, setAsked, tried]);
   const form = formAt(amino, pH);
   const charge = signed(chargeAt(amino, pH), 1);
 

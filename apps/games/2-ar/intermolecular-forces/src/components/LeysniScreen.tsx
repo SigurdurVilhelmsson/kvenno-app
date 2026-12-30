@@ -6,9 +6,8 @@
  * water to ethanol, which dissolves in both solvents.
  */
 
-import { useState } from 'react';
-
 import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
 import { LeysniPicture } from './LeysniPicture';
@@ -142,7 +141,7 @@ interface Props {
 }
 
 export function LeysniScreen({ onBack, onComplete }: Props) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('LeysniScreen.step', 0);
   const total = PREDICTIONS.length;
   const done = step >= total;
   const cardRef = useItemTop<HTMLDivElement>(step, { anyWidth: true, gap: 0 });

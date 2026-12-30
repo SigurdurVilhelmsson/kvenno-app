@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -10,6 +8,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { longName, nuclide, shortName, type Nuclide } from '@shared/engine/nuclei';
+import { useKept } from '@shared/hooks';
 import { counted } from '@shared/utils';
 
 import {
@@ -111,9 +110,9 @@ const BUTTON =
   'min-h-11 rounded-lg border-2 border-warm-300 bg-white px-1 text-sm font-semibold text-warm-800 transition-colors hover:border-kvenno-orange aria-disabled:opacity-40 aria-disabled:hover:border-warm-300 phone-land:text-xs';
 
 function Leid({ onDone }: { onDone: () => void }) {
-  const [steps, setSteps] = useState<readonly Step[]>([]);
+  const [steps, setSteps] = useKept<readonly Step[]>('Leid.steps', []);
   /** Once there, the way on stays, also when the student steps back to try another order. */
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Leid.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const path = pathOf(steps);
   const now = path.at(-1)!;

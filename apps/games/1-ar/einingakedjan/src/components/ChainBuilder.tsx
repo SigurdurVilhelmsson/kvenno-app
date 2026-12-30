@@ -5,7 +5,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from 'react';
 
@@ -21,6 +20,7 @@ import {
   Verdict,
   VerdictDetail,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import {
   PIN_QUERY,
@@ -132,18 +132,21 @@ export function ChainBuilder({
   onComplete,
   onBack,
 }: ChainBuilderProps) {
-  const [index, setIndex] = useState(0);
-  const [slots, setSlots] = useState<ChainSlot[]>([]);
-  const [mode, setMode] = useState<Mode>('building');
-  const [revealed, setRevealed] = useState(0);
-  const [showHint, setShowHint] = useState(false);
+  const [index, setIndex] = useKept('ChainBuilder.index', 0);
+  const [slots, setSlots] = useKept<ChainSlot[]>('ChainBuilder.slots', []);
+  const [mode, setMode] = useKept<Mode>('ChainBuilder.mode', 'building');
+  const [revealed, setRevealed] = useKept('ChainBuilder.revealed', 0);
+  const [showHint, setShowHint] = useKept('ChainBuilder.showHint', false);
   /** The option picked, which can still be changed. */
-  const [prediction, setPrediction] = useState<string | null>(null);
+  const [prediction, setPrediction] = useKept<string | null>('ChainBuilder.prediction', null);
   /** The prediction as committed with `Sjá hvað gerist`, and whether it held. */
-  const [predicted, setPredicted] = useState<{ label: string; held: boolean } | null>(null);
-  const [chosenFix, setChosenFix] = useState<FixAction | null>(null);
-  const [fixChecked, setFixChecked] = useState(false);
-  const [done, setDone] = useState(false);
+  const [predicted, setPredicted] = useKept<{ label: string; held: boolean } | null>(
+    'ChainBuilder.predicted',
+    null
+  );
+  const [chosenFix, setChosenFix] = useKept<FixAction | null>('ChainBuilder.chosenFix', null);
+  const [fixChecked, setFixChecked] = useKept('ChainBuilder.fixChecked', false);
+  const [done, setDone] = useKept('ChainBuilder.done', false);
 
   const problem = problems[index];
   const figures = problem.answerFigures ?? 3;
@@ -170,9 +173,10 @@ export function ChainBuilder({
   const hintRef = useRef<HTMLParagraphElement>(null);
 
   // Shuffled once per problem: position in the pool must not hint at the answer.
-  const pool = useMemo(
+  const pool = useKeptMemo(
+    'ChainBuilder.pool',
     () => shuffleArray(problem.poolIds.map(ratioById)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
     [problem.id]
   );
 
@@ -181,7 +185,8 @@ export function ChainBuilder({
     [problem, slots, pool]
   );
 
-  const predictions = useMemo(
+  const predictions = useKeptMemo(
+    'ChainBuilder.predictions',
     () =>
       mode === 'predicting'
         ? shuffleArray(predictionOptions(problem.start, slots, [...pool], problem.target))
@@ -192,11 +197,15 @@ export function ChainBuilder({
   // Shuffled once per prompt, for the same reason as the pool: correctionPrompt
   // lists the options in a fixed order per branch, so in that order a student could
   // learn which place to tap without reading any of them.
-  const prompt = useMemo(() => {
-    if (mode !== 'correcting') return null;
-    const built = correctionPrompt(result, problem.target, [...pool]);
-    return built && { ...built, options: shuffleArray(built.options) };
-  }, [mode, result, problem.target, pool]);
+  const prompt = useKeptMemo(
+    'ChainBuilder.prompt',
+    () => {
+      if (mode !== 'correcting') return null;
+      const built = correctionPrompt(result, problem.target, [...pool]);
+      return built && { ...built, options: shuffleArray(built.options) };
+    },
+    [mode, result, problem.target, pool]
+  );
 
   /** Back to an empty board on the same problem. An open hint stays open. */
   const resetProblem = useCallback(() => {
@@ -207,7 +216,7 @@ export function ChainBuilder({
     setPredicted(null);
     setChosenFix(null);
     setFixChecked(false);
-  }, []);
+  }, [setChosenFix, setFixChecked, setMode, setPredicted, setPrediction, setRevealed, setSlots]);
 
   // Escape backs out one layer at a time: out of the worked solution first, and
   // only out of the set itself once the student is back at the board.
@@ -222,7 +231,17 @@ export function ChainBuilder({
     setPredicted(null);
     setChosenFix(null);
     setFixChecked(false);
-  }, [done, mode, onBack]);
+  }, [
+    done,
+    mode,
+    onBack,
+    setChosenFix,
+    setFixChecked,
+    setMode,
+    setPredicted,
+    setPrediction,
+    setRevealed,
+  ]);
 
   useEscapeKey(handleEscape);
 
@@ -240,7 +259,7 @@ export function ChainBuilder({
 
     const tick = setTimeout(() => setRevealed((r) => r + 1), STEP_REVEAL_MS);
     return () => clearTimeout(tick);
-  }, [mode, revealed, result]);
+  }, [mode, revealed, result, setMode, setRevealed]);
 
   // Every change below lands away from the finger that caused it on a phone,
   // where the board is several screens tall. On a phone the shared helpers in

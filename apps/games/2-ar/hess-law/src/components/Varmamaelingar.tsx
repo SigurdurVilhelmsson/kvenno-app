@@ -6,9 +6,8 @@
  * It shared a card with Tengjaorka, as Varmamælingar og tengjaorka, until 2026-12-28.
  */
 
-import { useState } from 'react';
-
 import { InfoBox } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { printDecimal } from '@shared/utils';
 
 import { KANNA_METALS, VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
@@ -24,8 +23,8 @@ const METAL_T = 100;
 
 /** Something to try before the problems, never marked: a hot metal dropped into water. */
 function HotMetal() {
-  const [metal, setMetal] = useState<(typeof KANNA_METALS)[number]['id']>('al');
-  const [mass, setMass] = useState(100);
+  const [metal, setMetal] = useKept<(typeof KANNA_METALS)[number]['id']>('HotMetal.metal', 'al');
+  const [mass, setMass] = useKept('HotMetal.mass', 100);
   const c = SPECIFIC_HEAT[metal];
   const tf = finalTemperature([
     { massG: mass, c, t: METAL_T },

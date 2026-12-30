@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   Ball,
   Becomes,
@@ -21,6 +19,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { neutrons as neutronsOf, nuclide, written } from '@shared/engine/nuclei';
+import { useKept } from '@shared/hooks';
 import { counted, formatScientific, printDecimal, useIsWide } from '@shared/utils';
 
 import { nameOf } from '../data/ferillinn';
@@ -80,10 +79,10 @@ function tiltOf(difference: number): number {
 }
 
 function Vogin({ onDone }: { onDone: () => void }) {
-  const [id, setId] = useState<Weighed>(WEIGHED[0]);
-  const [protons, setProtons] = useState(0);
-  const [neutrons, setNeutrons] = useState(0);
-  const [done, setDone] = useState<readonly Weighed[]>([]);
+  const [id, setId] = useKept<Weighed>('Vogin.id', WEIGHED[0]);
+  const [protons, setProtons] = useKept('Vogin.protons', 0);
+  const [neutrons, setNeutrons] = useKept('Vogin.neutrons', 0);
+  const [done, setDone] = useKept<readonly Weighed[]>('Vogin.done', []);
   const found = done.length === WEIGHED.length;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 

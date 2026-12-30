@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -18,6 +18,7 @@ import {
   Words,
 } from '@shared/components/Sections';
 import { ball } from '@shared/components/Shaded';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useItemTop } from '@shared/utils';
 
 import {
@@ -56,7 +57,7 @@ export function StakeindirScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   const next = () => setPage((n) => n + 1);
   return (
@@ -172,10 +173,10 @@ interface Followed {
 const LIT: Followed = { radical: 'Cl•', log: [] };
 
 function Chain({ onDone }: { onDone: () => void }) {
-  const [{ radical, log }, setFollowed] = useState<Followed>(LIT);
+  const [{ radical, log }, setFollowed] = useKept<Followed>('Chain.followed', LIT);
   const made = log.flatMap((step) => step.made);
   const count = made.filter((each) => each === 'CH₃Cl').length;
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Chain.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, true);
   const last = log[log.length - 1];
   // A press that ends the chain, or lights it again, takes its own button off the page. The one
@@ -279,8 +280,8 @@ const LONGEST = 4;
 const ENOUGH = 2;
 
 function Polymer({ onDone }: { onDone: () => void }) {
-  const [at, setAt] = useState(MONOMERS[0].id);
-  const [links, setLinks] = useState<Readonly<Record<string, number>>>({});
+  const [at, setAt] = useKept('Polymer.at', MONOMERS[0].id);
+  const [links, setLinks] = useKept<Readonly<Record<string, number>>>('Polymer.links', {});
   const all = MONOMERS.every(({ id }) => (links[id] ?? 0) >= ENOUGH);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(all, false);
   const monomer = MONOMERS.find(({ id }) => id === at)!;

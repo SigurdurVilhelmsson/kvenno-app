@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -7,7 +7,9 @@ import {
   PracticeActions,
   ResultScreen,
   SectionBar,
+  useRunRecord,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -127,12 +129,13 @@ interface Props {
  */
 export function FromDescription({ onComplete, onBack }: Props) {
   const draw = () => shuffleArray(DESCRIBED_REACTIONS).slice(0, DESCRIPTION_ITEMS);
-  const [items, setItems] = useState(draw);
+  const [items, setItems] = useKept('FromDescription.items', draw);
   const total = items.length;
-  const [idx, setIdx] = useState(0);
-  const [done, setDone] = useState(false);
+  const [idx, setIdx] = useKept('FromDescription.idx', 0);
+  const [done, setDone] = useKept('FromDescription.done', false);
   const reaction = items[idx];
-  const chips = useMemo(
+  const chips = useKeptMemo(
+    'FromDescription.chips',
     () => ({
       reactants: chipsFor(reaction, 'reactants'),
       products: chipsFor(reaction, 'products'),
@@ -140,20 +143,21 @@ export function FromDescription({ onComplete, onBack }: Props) {
     [reaction]
   );
 
-  const [picked, setPicked] = useState<Record<Side, Set<string>>>({
+  const [picked, setPicked] = useKept<Record<Side, Set<string>>>('FromDescription.picked', {
     reactants: new Set(),
     products: new Set(),
   });
-  const [pickMessage, setPickMessage] = useState<string | null>(null);
-  const [pickTries, setPickTries] = useState(0);
-  const [balancing, setBalancing] = useState(false);
+  const [pickMessage, setPickMessage] = useKept<string | null>('FromDescription.pickMessage', null);
+  const [pickTries, setPickTries] = useKept('FromDescription.pickTries', 0);
+  const [balancing, setBalancing] = useKept('FromDescription.balancing', false);
   const reactants = useMemo(() => asMolecules(reaction.reactants), [reaction]);
   const products = useMemo(() => asMolecules(reaction.products), [reaction]);
-  const [rc, setRc] = useState<number[]>([]);
-  const [pc, setPc] = useState<number[]>([]);
-  const [answered, setAnswered] = useState(false);
-  const [balanceTries, setBalanceTries] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [rc, setRc] = useKept<number[]>('FromDescription.rc', []);
+  const [pc, setPc] = useKept<number[]>('FromDescription.pc', []);
+  const [answered, setAnswered] = useKept('FromDescription.answered', false);
+  const [balanceTries, setBalanceTries] = useKept('FromDescription.balanceTries', 0);
+  const notes = useRunRecord(total, { question: () => reaction.description });
+  const { correctCount } = notes;
 
   const balance = balancing ? checkBalance(reactants, products, rc, pc) : null;
   const right = balance ? balance.isBalanced && balance.isReduced : false;
@@ -182,7 +186,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
   // and a phone shows them with the button below.
   const chipsRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('FromDescription.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -208,6 +212,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
     const message = judgePick(reaction, picked);
     if (message) {
       setPickMessage(message);
+      notes.note(idx, { right: false });
       return;
     }
     setRc(reaction.reactants.map(() => 1));
@@ -220,7 +225,10 @@ export function FromDescription({ onComplete, onBack }: Props) {
     setBalanceTries((n) => n + 1);
     // Right within two tries at each step; the equation is printed only after
     // the second wrong check, and then Næsta is the one button left.
-    if (right && pickTries <= 2) setCorrectCount((n) => n + 1);
+    notes.note(idx, {
+      right: right && pickTries <= 2,
+      tried: notes.record.items[idx] !== undefined,
+    });
   };
 
   const retryBalance = () => {
@@ -238,20 +246,21 @@ export function FromDescription({ onComplete, onBack }: Props) {
   };
 
   const next = () => {
-    if (idx + 1 >= total) {
+    const to = notes.following(idx);
+    if (to === null) {
       // The result is recorded as its screen opens.
       onComplete(correctCount, total);
       setDone(true);
       return;
     }
-    setIdx(idx + 1);
+    setIdx(to);
     clearItem();
   };
 
   const again = () => {
-    setItems(draw());
-    setIdx(0);
-    setCorrectCount(0);
+    const { fresh, index } = notes.restart();
+    if (fresh) setItems(draw());
+    setIdx(index);
     clearItem();
     setDone(false);
   };
@@ -413,7 +422,7 @@ export function FromDescription({ onComplete, onBack }: Props) {
               run={{
                 answered,
                 canRetry: canRetryBalance,
-                isLast: idx + 1 >= total,
+                isLast: notes.following(idx) === null,
                 armKey,
               }}
               onCheck={checkBalanceAnswer}

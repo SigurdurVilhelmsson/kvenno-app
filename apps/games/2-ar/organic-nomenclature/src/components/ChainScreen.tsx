@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -7,7 +7,9 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  useRunRecord,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -126,25 +128,25 @@ interface ItemProps {
   isLast: boolean;
   wide: boolean;
   /** Called from `Næsta`, with whether the item counts as right. */
-  onNext: (counted: boolean) => void;
+  onNext: (counted: boolean, tried: boolean) => void;
 }
 
 function ChainItem({ skeleton, isLast, wide, onNext }: ItemProps) {
   const longest = useMemo(() => longestChainLength(skeleton), [skeleton]);
-  const [step, setStep] = useState<Step>('chain');
+  const [step, setStep] = useKept<Step>('ChainItem.step', 'chain');
   // What the last check of step 1 or 2 found wrong, while it is on screen.
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useKept<string | null>('ChainItem.message', null);
 
-  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
-  const [chain, setChain] = useState<string[] | null>(null);
-  const [chainTries, setChainTries] = useState(0);
+  const [marked, setMarked] = useKept<ReadonlySet<string>>('ChainItem.marked', new Set());
+  const [chain, setChain] = useKept<string[] | null>('ChainItem.chain', null);
+  const [chainTries, setChainTries] = useKept('ChainItem.chainTries', 0);
 
-  const [end, setEnd] = useState<string | null>(null);
-  const [numberTries, setNumberTries] = useState(0);
+  const [end, setEnd] = useKept<string | null>('ChainItem.end', null);
+  const [numberTries, setNumberTries] = useKept('ChainItem.numberTries', 0);
 
-  const [pick, setPick] = useState<NamePick>(EMPTY_PICK);
-  const [nameTries, setNameTries] = useState(0);
-  const [answered, setAnswered] = useState(false);
+  const [pick, setPick] = useKept<NamePick>('ChainItem.pick', EMPTY_PICK);
+  const [nameTries, setNameTries] = useKept('ChainItem.nameTries', 0);
+  const [answered, setAnswered] = useKept('ChainItem.answered', false);
 
   // Everything about the name comes from the chain the student traced.
   const named = useMemo(() => (chain ? nameSkeleton(skeleton, chain) : null), [skeleton, chain]);
@@ -177,7 +179,7 @@ function ChainItem({ skeleton, isLast, wide, onNext }: ItemProps) {
   }));
 
   // A step passed: the next one's prompt says so, and focus moves to it.
-  const [moves, setMoves] = useState(0);
+  const [moves, setMoves] = useKept('ChainItem.moves', 0);
   const shownMoves = useRef(moves);
   useLayoutEffect(() => {
     if (shownMoves.current === moves) return;
@@ -187,7 +189,7 @@ function ChainItem({ skeleton, isLast, wide, onNext }: ItemProps) {
   }, [moves]);
 
   // "Reyna aftur": focus goes back to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('ChainItem.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -480,7 +482,7 @@ function ChainItem({ skeleton, isLast, wide, onNext }: ItemProps) {
           run={{ answered, canRetry: canRetryName, isLast, armKey }}
           onCheck={checkName}
           onRetry={retryName}
-          onNext={() => onNext(counted)}
+          onNext={() => onNext(counted, chainTries + numberTries + nameTries > 3)}
           canCheck={isComplete(pick)}
         />
       ) : (
@@ -543,35 +545,38 @@ interface Props {
 
 export function ChainScreen({ onComplete, onBack }: Props) {
   const wide = useIsWide();
-  const [items, setItems] = useState(() => drawChainRun());
+  const [items, setItems] = useKept('ChainScreen.items', () => drawChainRun());
   // Where the student is: the two predictions, then the items.
-  const [place, setPlace] = useState(0);
-  const [correct, setCorrect] = useState(0);
-  const [done, setDone] = useState(false);
+  const [place, setPlace] = useKept('ChainScreen.place', 0);
+  const [done, setDone] = useKept('ChainScreen.done', false);
   const total = items.length;
+  const notes = useRunRecord(total, { question: (i) => `Hvað heitir sameind ${i + 1}?` });
+  const { correctCount: correct } = notes;
 
   const cardRef = useItemTop<HTMLDivElement>(place, { anyWidth: true, gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
 
   const index = place - PREDICTIONS;
 
-  const next = (counted: boolean) => {
-    const sum = correct + (counted ? 1 : 0);
-    setCorrect(sum);
-    if (index + 1 >= total) {
-      // The result is recorded as its screen opens.
-      onComplete(sum, total);
-      setDone(true);
-      return;
-    }
-    setPlace(place + 1);
+  // The result is recorded as its screen opens.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correct, total);
+  }, [done, correct, total]);
+
+  const next = (counted: boolean, tried: boolean) => {
+    notes.note(index, { right: counted, tried });
+    const to = notes.following(index);
+    if (to === null) setDone(true);
+    else setPlace(PREDICTIONS + to);
   };
 
   const again = () => {
     // The predictions are a once-only opening: a second run starts at the first item.
-    setItems(drawChainRun());
-    setPlace(PREDICTIONS);
-    setCorrect(0);
+    const { fresh, index: from } = notes.restart();
+    if (fresh) setItems(drawChainRun());
+    setPlace(PREDICTIONS + from);
     setDone(false);
   };
 

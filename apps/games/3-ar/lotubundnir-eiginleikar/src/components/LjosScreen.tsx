@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, useItemTop, useScreenTop } from '@shared/utils';
 
 import {
@@ -37,7 +38,7 @@ interface Props {
  * the energy difference behind natríum's yellow, and a prediction on a metal without a name.
  */
 export function LjosScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('LjosScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -154,8 +155,8 @@ function Prediction({
 }
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [hundredths, setHundredths] = useState<number>(GAP.start);
-  const [found, setFound] = useState(false);
+  const [hundredths, setHundredths] = useKept<number>('Search.hundredths', GAP.start);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const gap = hundredths / 100;
   const nm = wavelength(gap);

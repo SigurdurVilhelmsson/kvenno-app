@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useScreenTop } from '@shared/utils';
 
 import {
@@ -54,14 +55,14 @@ const GREY =
  */
 export function VetnistengiScreen({ onComplete, onBack }: Props) {
   const items = PAIR_ITEMS;
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('VetnistengiScreen.showIntro', true);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [marked, setMarked] = useState<string[]>([]);
-  const [none, setNone] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [marked, setMarked] = useKept<string[]>('VetnistengiScreen.marked', []);
+  const [none, setNone] = useKept('VetnistengiScreen.none', false);
+  const [retries, setRetries] = useKept('VetnistengiScreen.retries', 0);
   const drawingRef = useRef<HTMLDivElement>(null);
 
   const wide = useIsWide();

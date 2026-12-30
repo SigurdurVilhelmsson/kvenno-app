@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useKept } from '@shared/hooks';
 
 import {
   canAddBranch,
@@ -43,18 +43,18 @@ export function MoleculeBuilder({
   initialCarbons = 4,
   onTried,
 }: MoleculeBuilderProps) {
-  const [carbonCount, setCarbonCount] = useState(initialCarbons);
-  const [bonds, setBonds] = useState<Bond[]>(() => {
+  const [carbonCount, setCarbonCount] = useKept('MoleculeBuilder.carbonCount', initialCarbons);
+  const [bonds, setBonds] = useKept<Bond[]>('MoleculeBuilder.bonds', () => {
     // Initialize all single bonds
     return Array.from({ length: initialCarbons - 1 }, (_, i) => ({
       position: i + 1,
       type: 'single' as BondType,
     }));
   });
-  const [branches, setBranches] = useState<number[]>([]);
+  const [branches, setBranches] = useKept<number[]>('MoleculeBuilder.branches', []);
   // Shown when a click on a bond could not change it because another bond is already double
   // or triple, so the click is not silently ignored.
-  const [oneMultipleNote, setOneMultipleNote] = useState(false);
+  const [oneMultipleNote, setOneMultipleNote] = useKept('MoleculeBuilder.oneMultipleNote', false);
 
   const chain = { carbons: carbonCount, bonds, branches };
 

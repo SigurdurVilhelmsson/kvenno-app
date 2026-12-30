@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type Ref,
-} from 'react';
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type Ref } from 'react';
 
 import {
   ActionButton,
@@ -19,6 +12,7 @@ import {
   Unbroken,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   countForm,
   focusTarget,
@@ -211,39 +205,40 @@ export function GameScreen({
   rootRef,
 }: GameScreenProps) {
   const practice = mode === 'practice';
-  const [deck, setDeck] = useState<GasLawQuestion[]>(() =>
+  const [deck, setDeck] = useKept<GasLawQuestion[]>('GameScreen.deck', () =>
     practice ? getPracticeDeck(level) : []
   );
   // Practice only: one item at a time, one second try, then the answer.
   const run = usePracticeRun(deck.length);
-  const [drawn, setDrawn] = useState<GasLawQuestion | null>(() =>
+  const [drawn, setDrawn] = useKept<GasLawQuestion | null>('GameScreen.drawn', () =>
     practice ? null : getRandomQuestionForLevel(level)
   );
   /** How many Keppnishamur questions have been drawn after the first. */
-  const [draws, setDraws] = useState(0);
+  const [draws, setDraws] = useKept('GameScreen.draws', 0);
   const question = practice ? deck[Math.min(run.index, deck.length - 1)] : drawn!;
 
-  const [userAnswer, setUserAnswer] = useState('');
-  const [hintsShown, setHintsShown] = useState(0);
-  const [showSolution, setShowSolution] = useState(false);
+  const [userAnswer, setUserAnswer] = useKept('GameScreen.userAnswer', '');
+  const [hintsShown, setHintsShown] = useKept('GameScreen.hintsShown', 0);
+  const [showSolution, setShowSolution] = useKept('GameScreen.showSolution', false);
   // The worked solution prints the answer. Opening it before a check is remembered for
   // the whole question, second try included.
-  const [solutionSeen, setSolutionSeen] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  /** Right answers the round does not count, because the answer had been printed. */
-  const [uncounted, setUncounted] = useState(0);
+  const [solutionSeen, setSolutionSeen] = useKept('GameScreen.solutionSeen', false);
+  const [validationError, setValidationError] = useKept<string | null>(
+    'GameScreen.validationError',
+    null
+  );
+  const [verdict, setVerdict] = useKept<Verdict | null>('GameScreen.verdict', null);
 
   // Levels 2 and 3 hold several laws, so a practice question opens on "which law?".
   const hasLawStep = practice && level !== 1;
-  const [lawStep, setLawStep] = useState(hasLawStep);
-  const [selectedLaw, setSelectedLaw] = useState<GasLaw | null>(null);
-  const [lawTries, setLawTries] = useState(0);
-  const [lawWrong, setLawWrong] = useState(false);
-  const [lawRight, setLawRight] = useState(false);
+  const [lawStep, setLawStep] = useKept('GameScreen.lawStep', hasLawStep);
+  const [selectedLaw, setSelectedLaw] = useKept<GasLaw | null>('GameScreen.selectedLaw', null);
+  const [lawTries, setLawTries] = useKept('GameScreen.lawTries', 0);
+  const [lawWrong, setLawWrong] = useKept('GameScreen.lawWrong', false);
+  const [lawRight, setLawRight] = useKept('GameScreen.lawRight', false);
 
-  const [timeRemaining, setTimeRemaining] = useState(CHALLENGE_SECONDS);
-  const [stats, setStats] = useState<GameStats>(NEW_RUN);
+  const [timeRemaining, setTimeRemaining] = useKept('GameScreen.timeRemaining', CHALLENGE_SECONDS);
+  const [stats, setStats] = useKept<GameStats>('GameScreen.stats', NEW_RUN);
 
   const answered = verdict !== null;
   const offered = hintsOffered(question, mode);
@@ -305,7 +300,7 @@ export function GameScreen({
 
   // "Reyna aftur" takes the verdict away: focus returns to the answer card's heading, not
   // to <body> and not to the field, so a phone does not open its keyboard unasked.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('GameScreen.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -379,10 +374,9 @@ export function GameScreen({
   // The result is recorded when its screen opens: there is no button to "finish" a level.
   const report = useRef(onComplete);
   report.current = onComplete;
-  const counted = run.correctCount - uncounted;
   useEffect(() => {
-    if (practice && run.done) report.current(counted, run.total);
-  }, [practice, run.done, counted, run.total]);
+    if (practice && run.done) report.current(run.correctCount, run.total);
+  }, [practice, run.done, run.correctCount, run.total]);
 
   /** Everything one question holds, cleared for the next. */
   const clearQuestion = () => {
@@ -431,8 +425,7 @@ export function GameScreen({
           : hinted;
     const celsiusSlip = userNum !== null && !isCorrect && isCelsiusSlip(question, userNum);
     if (practice) {
-      run.check(isCorrect);
-      if (isCorrect && revealed) setUncounted((n) => n + 1);
+      run.check(isCorrect, revealed !== null);
     } else {
       const next: GameStats = {
         questionsAnswered: stats.questionsAnswered + 1,
@@ -519,9 +512,7 @@ export function GameScreen({
 
   const again = () => {
     clearQuestion();
-    setUncounted(0);
-    setDeck(getPracticeDeck(level));
-    run.restart();
+    if (run.restart().fresh) setDeck(getPracticeDeck(level));
   };
 
   const checkLaw = () => {
@@ -592,7 +583,7 @@ export function GameScreen({
           <div className="w-full">
             <ResultScreen
               title={title}
-              correct={counted}
+              correct={run.correctCount}
               total={run.total}
               onMenu={onBack}
               onAgain={again}

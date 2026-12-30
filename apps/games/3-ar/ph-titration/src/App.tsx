@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import {
   Header,
@@ -8,6 +8,7 @@ import {
   MenuProgress,
   MoreGamesLink,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
@@ -23,7 +24,9 @@ import { FERILL_CARD, FERILL_TITLE } from './data/ferill';
 /** Exit duration of each screen's FadePresence. */
 const SCREEN_FADE_MS = 200;
 
-type ActiveLevel = 'menu' | 'ferill' | 'naermynd' | 'level1' | 'level2' | 'level3' | 'tilraun';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'ferill', 'naermynd', 'level1', 'level2', 'level3', 'tilraun'] as const;
+type ActiveLevel = (typeof SCREENS)[number];
 
 /**
  * Einingakeðjan's set of titration chains. It is third-year material inside a
@@ -89,7 +92,7 @@ const DEFAULT_PROGRESS: Progress = {
 };
 
 function App() {
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'ph-titration-progress',
     DEFAULT_PROGRESS

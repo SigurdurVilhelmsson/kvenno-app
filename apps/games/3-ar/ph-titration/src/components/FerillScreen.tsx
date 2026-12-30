@@ -16,7 +16,7 @@
  * from `utils/ferill.ts`.
  */
 
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -28,6 +28,7 @@ import {
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useArmedAfter, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -72,10 +73,10 @@ interface FerillScreenProps {
 }
 
 export function FerillScreen({ onComplete, onBack }: FerillScreenProps) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('FerillScreen.result', null);
+  const [round, setRound] = useKept('FerillScreen.round', 0);
   /** The sketch of ediksýra, kept for the items of every round of the visit. */
-  const [kept, setKept] = useState<Sketch | null>(null);
+  const [kept, setKept] = useKept<Sketch | null>('FerillScreen.kept', null);
   const total = ITEMS.length;
 
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
@@ -126,7 +127,7 @@ interface FerillRunProps {
 function FerillRun({ sketches, kept, onSketched, onBack, onDone }: FerillRunProps) {
   const run = usePracticeRun(ITEMS.length);
   /** How many of the sketches have been read. */
-  const [passed, setPassed] = useState(0);
+  const [passed, setPassed] = useKept('FerillRun.passed', 0);
   const task = passed < sketches.length ? sketches[passed] : null;
 
   // Each sketch is a page of its own, and so are the items together.
@@ -184,8 +185,8 @@ interface SketchPageProps {
  * the button follow each other. A phone on its side takes the laptop's two columns.
  */
 function SketchPage({ task, behind, onDone }: SketchPageProps) {
-  const [sketch, setSketch] = useState<Sketch>(EMPTY_SKETCH);
-  const [revealed, setRevealed] = useState(false);
+  const [sketch, setSketch] = useKept<Sketch>('SketchPage.sketch', EMPTY_SKETCH);
+  const [revealed, setRevealed] = useKept('SketchPage.revealed', false);
   const questionId = useId();
   const resultId = useId();
   const promptRef = useRef<HTMLDivElement>(null);
@@ -311,10 +312,10 @@ function Method({ label }: { label: string }) {
 }
 
 function Item({ item, run, sketch, onNext }: ItemProps) {
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useKept<string | null>('Item.picked', null);
   /** What the last wrong try was told about itself. */
-  const [said, setSaid] = useState('');
-  const [retries, setRetries] = useState(0);
+  const [said, setSaid] = useKept('Item.said', '');
+  const [retries, setRetries] = useKept('Item.retries', 0);
   const groupRef = useRef<HTMLDivElement>(null);
 
   const drawn = item.options.some((option) => option.particles);

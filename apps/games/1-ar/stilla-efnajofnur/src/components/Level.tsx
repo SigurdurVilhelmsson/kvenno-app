@@ -4,7 +4,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
 } from 'react';
 
@@ -17,6 +16,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import {
   focusTarget,
@@ -109,15 +109,21 @@ function useShortPortraitPhone(): boolean {
   return useSyncExternalStore(subscribeShortPortrait, matchesShortPortrait, () => false);
 }
 
+/** The equation without its coefficients, as the student got it. */
+const unbalanced = ({ reactants, products }: Reaction) =>
+  [reactants, products].map((side) => side.map((m) => m.formula).join(' + ')).join(' → ');
+
 export function Level({ config, onBack, onComplete }: LevelProps) {
-  const [showIntro, setShowIntro] = useState(Boolean(config.intro));
+  const [showIntro, setShowIntro] = useKept('Level.showIntro', Boolean(config.intro));
   useEscapeKey(onBack, showIntro);
-  const [problems, setProblems] = useState<Reaction[]>(() => selectProblems(config.difficulty));
+  const [problems, setProblems] = useKept<Reaction[]>('Level.problems', () =>
+    selectProblems(config.difficulty)
+  );
   // One item at a time, one uncounted second try, then the answer
   // (docs/game-ux-standard.md).
-  const run = usePracticeRun(problems.length);
+  const run = usePracticeRun(problems.length, { question: (i) => unbalanced(problems[i]) });
   const { index, answered, total, done } = run;
-  const [showHint, setShowHint] = useState(false);
+  const [showHint, setShowHint] = useKept('Level.showHint', false);
 
   const reaction = problems[index];
 
@@ -158,7 +164,7 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
 
   // "Reyna aftur" takes the verdict away: focus returns to the equation, not
   // to <body>, and a phone shows it with Athuga below.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Level.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -179,10 +185,10 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
   const phoneLayout = useIsPhone();
   const pinActions = useShortPortraitPhone();
 
-  const [reactantCoeffs, setReactantCoeffs] = useState<number[]>(() =>
+  const [reactantCoeffs, setReactantCoeffs] = useKept<number[]>('Level.reactantCoeffs', () =>
     reaction.reactants.map(() => 1)
   );
-  const [productCoeffs, setProductCoeffs] = useState<number[]>(() =>
+  const [productCoeffs, setProductCoeffs] = useKept<number[]>('Level.productCoeffs', () =>
     reaction.products.map(() => 1)
   );
 
@@ -207,7 +213,7 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
   };
 
   const handleNext = () => {
-    const nextReaction = problems[index + 1];
+    const nextReaction = run.nextIndex === null ? undefined : problems[run.nextIndex];
     if (nextReaction) {
       setReactantCoeffs(nextReaction.reactants.map(() => 1));
       setProductCoeffs(nextReaction.products.map(() => 1));
@@ -224,12 +230,12 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
   };
 
   const handleAgain = () => {
-    const newProblems = selectProblems(config.difficulty);
+    const { fresh, index: from } = run.restart();
+    const newProblems = fresh ? selectProblems(config.difficulty) : problems;
     setProblems(newProblems);
     setShowHint(false);
-    setReactantCoeffs(newProblems[0].reactants.map(() => 1));
-    setProductCoeffs(newProblems[0].products.map(() => 1));
-    run.restart();
+    setReactantCoeffs(newProblems[from].reactants.map(() => 1));
+    setProductCoeffs(newProblems[from].products.map(() => 1));
   };
 
   const hintAvailable = config.hintSource === 'dynamic-unbalanced' || Boolean(reaction.hint);

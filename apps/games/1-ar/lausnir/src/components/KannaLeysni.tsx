@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { InfoBox, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useArmedAfter, useIsWide } from '@shared/utils';
 
 import {
@@ -41,8 +40,8 @@ const ORANGE =
 
 export function KannaLeysni({ onComplete, onBack }: KannaLeysniProps) {
   const explorer = useSolubilityExplorer();
-  const [moved, setMoved] = useState(false);
-  const [gases, setGases] = useState(false);
+  const [moved, setMoved] = useKept('KannaLeysni.moved', false);
+  const [gases, setGases] = useKept('KannaLeysni.gases', false);
   if (explorer.kind === 'gas' && !gases) setGases(true);
   const ready = moved && gases;
   // The button appears under the student's hand: a tap that was still on its

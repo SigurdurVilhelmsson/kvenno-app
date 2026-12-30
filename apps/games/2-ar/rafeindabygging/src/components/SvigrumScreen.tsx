@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useScreenTop } from '@shared/utils';
 
 import { SVIGRUM_INTRO, SVIGRUM_ITEMS, SVIGRUM_TITLE, configText, slipText } from '../data/svigrum';
@@ -43,13 +44,13 @@ const ORANGE =
  */
 export function SvigrumScreen({ onComplete, onBack }: Props) {
   const items = SVIGRUM_ITEMS;
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('SvigrumScreen.showIntro', true);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [filling, setFilling] = useState<Filling>(emptyFilling);
-  const [retries, setRetries] = useState(0);
+  const [filling, setFilling] = useKept<Filling>('SvigrumScreen.filling', emptyFilling);
+  const [retries, setRetries] = useKept('SvigrumScreen.retries', 0);
   const diagramRef = useRef<HTMLDivElement>(null);
 
   const wide = useIsWide();

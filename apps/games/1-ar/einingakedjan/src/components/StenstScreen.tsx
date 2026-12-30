@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -12,6 +12,7 @@ import {
   Unbroken,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -38,9 +39,9 @@ interface Props {
 }
 
 export function StenstScreen({ onComplete, onBack }: Props) {
-  const [page, setPage] = useState<'teach' | 'play'>('teach');
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [page, setPage] = useKept<'teach' | 'play'>('StenstScreen.page', 'teach');
+  const [result, setResult] = useKept<number | null>('StenstScreen.result', null);
+  const [round, setRound] = useKept('StenstScreen.round', 0);
 
   // Each of the three opens at its top with its heading focused.
   useScreenTop(result !== null ? 'done' : `${page}-${round}`, { anyWidth: true });
@@ -163,9 +164,9 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
 function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
   const run = usePracticeRun(STENST_ITEMS.length);
   const wide = useIsWide();
-  const [picked, setPicked] = useState<Verdict | null>(null);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<Verdict | null>('Run.picked', null);
+  const [hint, setHint] = useKept('Run.hint', false);
+  const [retries, setRetries] = useKept('Run.retries', 0);
   const optionsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);

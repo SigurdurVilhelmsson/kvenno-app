@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Segments,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
 import {
@@ -52,7 +53,7 @@ interface Props {
  * follows it. Virk kjarnhleðsla is named when the student has found it.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('KannaScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -148,8 +149,8 @@ function Prediction({
 }
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [shown, setShown] = useState<Quantity>('rafeindir');
-  const [found, setFound] = useState(false);
+  const [shown, setShown] = useKept<Quantity>('Search.shown', 'rafeindir');
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const quantity = QUANTITIES.find((q) => q.id === shown)!;
   const balls = row(SEARCH).map((b, i) => ({ ...b, value: String(quantity.of(SEARCH[i])) }));

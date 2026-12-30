@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   revealSpan,
   useIsPhone,
@@ -141,12 +142,12 @@ function SkautunExample({ onDone }: { onDone: () => void }) {
  * it (`docs/game-ux-standard.md`).
  */
 export function SkautunScreen({ onComplete, onBack }: Props) {
-  const [page, setPage] = useState<'example' | 'practice'>('example');
+  const [page, setPage] = useKept<'example' | 'practice'>('SkautunScreen.page', 'example');
   const run = usePracticeRun(SKAUTUN_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [selected, setSelected] = useKept<string | null>('SkautunScreen.selected', null);
+  const [retrying, setRetrying] = useKept('SkautunScreen.retrying', false);
+  const [round, setRound] = useKept('SkautunScreen.round', 0);
   const wide = useIsWide();
   const phone = useIsPhone();
 

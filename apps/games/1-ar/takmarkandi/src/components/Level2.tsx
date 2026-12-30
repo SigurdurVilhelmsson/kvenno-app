@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { shuffleArray, useArmedSince, useIsWide, useScreenTop, isEnterPress } from '@shared/utils';
 
 import { REACTIONS } from '../data/reactions';
@@ -61,6 +62,14 @@ function buildQuestions(): Question[] {
   return questions;
 }
 
+/** A question in one line, for the result's list of what was missed. */
+function asked({ type, reaction, r1Count, r2Count }: Question): string {
+  const given = `${r1Count} ${reaction.reactant1.formula} og ${r2Count} ${reaction.reactant2.formula}`;
+  return type === 'times'
+    ? `${reaction.equation}, ${given}: hve oft getur hvarfið gerst?`
+    : `${reaction.equation}, ${given}: hve margar eindir af ${reaction.products[0].formula} myndast?`;
+}
+
 /** Said under the field for an entry that is no count. It is not a try. */
 export const NOT_A_COUNT = 'Svarið er heil tala, stærri en núll.';
 
@@ -78,16 +87,16 @@ const FIELD_ID = 'takmarkandi-l2-answer';
  * An entry that is no count is asked for again and is not a try.
  */
 export function Level2({ title, onBack, onComplete }: Level2Props) {
-  const [questions, setQuestions] = useState(buildQuestions);
-  const run = usePracticeRun(TOTAL);
+  const [questions, setQuestions] = useKept('Level2.questions', buildQuestions);
+  const run = usePracticeRun(TOTAL, { question: (i) => asked(questions[i]) });
   const { index, answered, done } = run;
   const q = questions[index];
 
-  const [input, setInput] = useState('');
+  const [input, setInput] = useKept('Level2.input', '');
   // The number the verdict on screen is about.
-  const [given, setGiven] = useState<number | null>(null);
-  const [alert, setAlert] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [given, setGiven] = useKept<number | null>('Level2.given', null);
+  const [alert, setAlert] = useKept<string | null>('Level2.alert', null);
+  const [retries, setRetries] = useKept('Level2.retries', 0);
 
   const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -124,9 +133,8 @@ export function Level2({ title, onBack, onComplete }: Level2Props) {
           onAgain={() => {
             // A new set: the worked solution to every question in the old one
             // has just been shown, so replaying it would test memory.
-            setQuestions(buildQuestions());
+            if (run.restart().fresh) setQuestions(buildQuestions());
             clearItem();
-            run.restart();
           }}
         />
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   EntryAlert,
@@ -11,6 +11,7 @@ import {
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, revealSpan, useScreenTop, type InvalidReason } from '@shared/utils';
 
 import { SOLUBILITY_PROBLEMS } from '../data/problems';
@@ -108,8 +109,8 @@ const SLIP: Record<SolubilitySlip, string> = {
 };
 
 export function AefaScreen({ onComplete, onBack }: Props) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('AefaScreen.result', null);
+  const [round, setRound] = useKept('AefaScreen.round', 0);
   const total = RUN.length;
 
   // The result opens at its top with its heading focused, and so does a new round.
@@ -144,18 +145,18 @@ export function AefaScreen({ onComplete, onBack }: Props) {
 
 function AefaRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
   const run = usePracticeRun(RUN.length);
-  const [mantissa, setMantissa] = useState('');
-  const [exponent, setExponent] = useState('');
+  const [mantissa, setMantissa] = useKept('AefaRun.mantissa', '');
+  const [exponent, setExponent] = useKept('AefaRun.exponent', '');
   // What the two fields showed on the last wrong check.
-  const [wrong, setWrong] = useState<keyof typeof WRONG | null>(null);
-  const [slip, setSlip] = useState<SolubilitySlip | null>(null);
+  const [wrong, setWrong] = useKept<keyof typeof WRONG | null>('AefaRun.wrong', null);
+  const [slip, setSlip] = useKept<SolubilitySlip | null>('AefaRun.slip', null);
   // An empty or unreadable entry is not a try: the fields stay open and the
   // answer stays hidden, so the student can do what the message asks.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('AefaRun.invalid', null);
   // Counts every check that could not be read, so a second one that fails the
   // same way still brings its message into view.
-  const [refusals, setRefusals] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [refusals, setRefusals] = useKept('AefaRun.refusals', 0);
+  const [retries, setRetries] = useKept('AefaRun.retries', 0);
   const answerLabelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);

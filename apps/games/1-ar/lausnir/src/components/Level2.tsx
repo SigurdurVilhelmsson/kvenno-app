@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -13,6 +13,7 @@ import {
   choiceReason,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -60,14 +61,16 @@ const GREY =
  * same curves are a page of their own on the menu (`KannaLeysni.tsx`).
  */
 export function Level2({ onComplete, onBack }: Level2Props) {
-  const run = usePracticeRun(SCENARIOS.length);
+  const run = usePracticeRun(SCENARIOS.length, {
+    question: (i) => `${SCENARIOS[i].setup} ${SCENARIOS[i].question}`,
+  });
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [selected, setSelected] = useKept<string | null>('Level2.selected', null);
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
+  const [retries, setRetries] = useKept('Level2.retries', 0);
   // Counts runs, so `Æfa aftur` deals each question's options afresh.
-  const [round, setRound] = useState(0);
-  const [showExplorer, setShowExplorer] = useState(false);
+  const [round, setRound] = useKept('Level2.round', 0);
+  const [showExplorer, setShowExplorer] = useKept('Level2.showExplorer', false);
   // Held here, so the dialog opens where the student left it.
   const explorer = useSolubilityExplorer();
 
@@ -113,9 +116,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const scenario = SCENARIOS[Math.min(index, SCENARIOS.length - 1)];
 
   // The options are dealt once per question and run.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level2.options',
     () => shuffleArray(scenario.options).map((opt, i) => ({ ...opt, id: String(i) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- dealt afresh for each question and each run
+
     [index, round, scenario.options]
   );
 

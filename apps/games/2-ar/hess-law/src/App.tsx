@@ -9,6 +9,7 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -23,16 +24,19 @@ import { VARMAMAELINGAR_TITLE, Varmamaelingar } from './components/Varmamaelinga
 import { puzzleFromAddress } from './utils/puzzle-address';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel =
-  | 'menu'
-  | 'kanna'
-  | 'varmamaelingar'
-  | 'level1'
-  | 'level2'
-  | 'level3'
-  | 'tengjaorka'
-  | 'varmabekkur'
-  | 'tvaerleidir';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'kanna',
+  'varmamaelingar',
+  'level1',
+  'level2',
+  'level3',
+  'tengjaorka',
+  'varmabekkur',
+  'tvaerleidir',
+] as const;
+type ActiveLevel = (typeof SCREENS)[number];
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -93,7 +97,9 @@ function App() {
   // back leads to the menu and ends the visit, so a level opened from the menu is the whole
   // level.
   const [visit, setVisit] = useState(() => puzzleFromAddress(window.location.search));
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>(() =>
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>(
+    'menu',
+    SCREENS,
     visit ? `level${visit.level}` : 'menu'
   );
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(

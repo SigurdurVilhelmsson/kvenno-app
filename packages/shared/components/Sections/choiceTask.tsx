@@ -1,5 +1,6 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
+import { useKeptMemo } from '../../hooks/useKept';
 import { shuffleArray } from '../../utils';
 import { OptionList } from '../Practice';
 import type { ChoiceItem } from './choice';
@@ -31,7 +32,8 @@ export function choiceTask(item: ChoiceItem, given?: ReactNode): Task<Picked> {
 
 function Choices({ item, entry, change, answered }: { item: ChoiceItem } & ControlProps<Picked>) {
   // The options come in a fresh order each time, unless they stand on a scale.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Choices.options',
     () =>
       (item.inOrder ? item.options : shuffleArray([...item.options])).map(({ id, text }) => ({
         id,

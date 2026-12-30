@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { useArmedSince } from '../../utils/armed';
 import {
   choiceReason,
@@ -143,17 +144,17 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [seen, setSeen] = useState<readonly string[]>([]);
+  const [seen, setSeen] = useKept<readonly string[]>('LabRun.seen', []);
   const prediction =
     predictions.find((candidate) => candidate.before === index && !seen.includes(candidate.id)) ??
     null;
 
-  const [labDone, setLabDone] = useState<Record<LabId, number>>(noActs);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [typed, setTyped] = useState<Typed>({});
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [labDone, setLabDone] = useKept<Record<LabId, number>>('LabRun.labDone', noActs);
+  const [picked, setPicked] = useKept<string | null>('LabRun.picked', null);
+  const [typed, setTyped] = useKept<Typed>('LabRun.typed', {});
+  const [verdict, setVerdict] = useKept<Verdict | null>('LabRun.verdict', null);
   // An entry that cannot be marked is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useKept<string | null>('LabRun.asking', null);
 
   const clearItem = () => {
     setPicked(null);
@@ -196,7 +197,7 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
     revealSpan(checkRef.current, [cardRef.current, promptRef.current, controlRef.current]);
   }, [itemKey, cardRef]);
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('LabRun.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -296,6 +297,7 @@ export function LabRun<Id extends string, LabId extends string, LineId extends s
           correct={correctCount}
           total={total}
           onMenu={onBack}
+          repeats={false}
           onAgain={() => {
             clearItem();
             setSeen([]);

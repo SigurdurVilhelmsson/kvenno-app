@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   GlassMark,
@@ -12,6 +12,7 @@ import {
   usePracticeRun,
   useRetryFocus,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   revealSpan,
   useIsWide,
@@ -110,16 +111,16 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
 
   // The glasses of a run stay as they were when it began: the count the menu
   // keeps goes up as the result opens, and the result's "again" starts from it.
-  const [runRound, setRunRound] = useState(round);
+  const [runRound, setRunRound] = useKept('GlosinScreen.runRound', round);
   const held = useMemo(() => arrangement(index, runRound), [index, runRound]);
 
-  const [tested, setTested] = useState(() => untested(0));
-  const [picked, setPicked] = useState<Cell | null>(null);
-  const [last, setLast] = useState<Cell | null>(null);
-  const [named, setNamed] = useState<Naming>(() => unnamed(0));
+  const [tested, setTested] = useKept('GlosinScreen.tested', () => untested(0));
+  const [picked, setPicked] = useKept<Cell | null>('GlosinScreen.picked', null);
+  const [last, setLast] = useKept<Cell | null>('GlosinScreen.last', null);
+  const [named, setNamed] = useKept<Naming>('GlosinScreen.named', () => unnamed(0));
   // A solution named for two glasses is asked about here, and no try is used.
-  const [asking, setAsking] = useState<number | null>(null);
-  const [correct, setCorrect] = useState(0);
+  const [asking, setAsking] = useKept<number | null>('GlosinScreen.asking', null);
+  const [correct, setCorrect] = useKept('GlosinScreen.correct', 0);
 
   const start = (puzzleIndex: number) => {
     setTested(untested(puzzleIndex));
@@ -143,7 +144,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
     focus: feedbackRef.current,
   }));
   // "Reyna aftur" takes the verdict away; focus goes back to the table.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('GlosinScreen.retries', 0);
   useRetryFocus(retries, () => ({
     bottom: checkRef.current,
     tops: [promptRef.current, tableRef.current],
@@ -169,9 +170,9 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
         total={total}
         onMenu={onBack}
         onAgain={() => {
-          setRunRound(round);
-          start(0);
-          run.restart();
+          const { fresh, index: from } = run.restart();
+          if (fresh) setRunRound(round);
+          start(from);
         }}
       />
     );
@@ -215,7 +216,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
     setRetries((n) => n + 1);
   };
   const next = () => {
-    if (!run.isLast) start(index + 1);
+    if (run.nextIndex !== null) start(run.nextIndex);
     run.next();
   };
 

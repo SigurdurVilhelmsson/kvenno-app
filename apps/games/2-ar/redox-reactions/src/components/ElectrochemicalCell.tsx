@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 
 import { Ball, GalvanicCell, InfoBox, Segments, ballCss } from '@shared/components';
 import type { Couple } from '@shared/data/electrode-potentials';
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -239,7 +240,7 @@ function KeyEntry({
 const CURRENT = 'ring-2 ring-kvenno-orange';
 
 export function ElectrochemicalCell() {
-  const [pairId, setPairId] = useState<PairId>('zn-cu');
+  const [pairId, setPairId] = useKept<PairId>('ElectrochemicalCell.pairId', 'zn-cu');
   const { anode, cathode } = CELL_PAIRS.find((pair) => pair.id === pairId)!;
   const cell: Cell = { anode: anode.couple, cathode: cathode.couple };
   const halves = cellHalves(cell);

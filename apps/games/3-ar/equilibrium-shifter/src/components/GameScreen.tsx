@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   countForm,
   focusTarget,
@@ -113,27 +114,25 @@ export function GameScreen({
 }: GameScreenProps) {
   const learning = mode === 'learning';
   const run = usePracticeRun(RUN_LENGTH);
-  const [order, setOrder] = useState<Equilibrium[]>(() => drawRun());
+  const [order, setOrder] = useKept<Equilibrium[]>('GameScreen.order', () => drawRun());
   /** Which equilibrium of `order` is on screen. A question is one stress on it. */
-  const [slot, setSlot] = useState(0);
+  const [slot, setSlot] = useKept('GameScreen.slot', 0);
   const equilibrium = order[slot];
-  const [stress, setStress] = useState<Stress | null>(() =>
+  const [stress, setStress] = useKept<Stress | null>('GameScreen.stress', () =>
     learning ? null : drawStress(order[0])
   );
   /** The stresses already asked on this equilibrium, which are not offered again. */
-  const [asked, setAsked] = useState<string[]>([]);
-  const [picked, setPicked] = useState<ShiftDirection | null>(null);
-  const [hintsShown, setHintsShown] = useState(0);
+  const [asked, setAsked] = useKept<string[]>('GameScreen.asked', []);
+  const [picked, setPicked] = useKept<ShiftDirection | null>('GameScreen.picked', null);
+  const [hintsShown, setHintsShown] = useKept('GameScreen.hintsShown', 0);
   // The last hint states the answer. Having it open at a check is remembered for the whole
   // question, the second try included.
-  const [answerHinted, setAnswerHinted] = useState(false);
-  /** Right answers the run does not count, because the last hint had given them. */
-  const [uncounted, setUncounted] = useState(0);
+  const [answerHinted, setAnswerHinted] = useKept('GameScreen.answerHinted', false);
 
-  const [timeRemaining, setTimeRemaining] = useState(CHALLENGE_SECONDS);
-  const [timedOut, setTimedOut] = useState(false);
-  const [stats, setStats] = useState<ChallengeStats>(NEW_ROUND);
-  const [lastPoints, setLastPoints] = useState(0);
+  const [timeRemaining, setTimeRemaining] = useKept('GameScreen.timeRemaining', CHALLENGE_SECONDS);
+  const [timedOut, setTimedOut] = useKept('GameScreen.timedOut', false);
+  const [stats, setStats] = useKept<ChallengeStats>('GameScreen.stats', NEW_ROUND);
+  const [lastPoints, setLastPoints] = useKept('GameScreen.lastPoints', 0);
 
   const shift = useMemo(
     () => (stress ? calculateShift(equilibrium, stress) : null),
@@ -220,7 +219,7 @@ export function GameScreen({
   }, [answered, run.attempts]);
 
   // "Reyna aftur" takes the verdict away: focus returns to the answers, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('GameScreen.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -258,13 +257,12 @@ export function GameScreen({
   }, [learning, active, run.done, answered, timeRemaining]);
 
   // The result is recorded as its screen opens.
-  const counted = run.correctCount - uncounted;
   const report = useRef({ onComplete, onChallengeComplete });
   report.current = { onComplete, onChallengeComplete };
   useEffect(() => {
     if (!run.done) return;
-    if (learning) report.current.onComplete(counted, run.total);
-    else report.current.onChallengeComplete(counted);
+    if (learning) report.current.onComplete(run.correctCount, run.total);
+    else report.current.onChallengeComplete(run.correctCount);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the run ends
   }, [run.done]);
 
@@ -278,11 +276,10 @@ export function GameScreen({
   const check = () => {
     if (!shift || !picked || answered) return;
     const right = picked === shift.direction;
+    const hinted = learning && (answerHinted || hintsShown >= hints.length);
     if (learning) {
-      const hinted = answerHinted || hintsShown >= hints.length;
       if (hinted) setAnswerHinted(true);
       // A right answer is a finished problem unless the game had given it.
-      if (right && hinted) setUncounted((n) => n + 1);
       if (right && !hinted) onSolved();
     } else {
       const points = right ? pointsFor(equilibrium.difficulty, stats.streak, timeRemaining) : 0;
@@ -293,7 +290,7 @@ export function GameScreen({
         bestStreak: right ? Math.max(s.bestStreak, s.streak + 1) : s.bestStreak,
       }));
     }
-    run.check(right);
+    run.check(right, hinted);
   };
 
   const retry = () => {
@@ -340,7 +337,6 @@ export function GameScreen({
     setAsked([]);
     setStress(learning ? null : drawStress(fresh[0]));
     clearQuestion();
-    setUncounted(0);
     setStats(NEW_ROUND);
     run.restart();
   };
@@ -353,10 +349,11 @@ export function GameScreen({
       <div ref={rootRef}>
         <ResultScreen
           title={title}
-          correct={counted}
+          correct={run.correctCount}
           total={run.total}
           onMenu={onBack}
           onAgain={again}
+          repeats={false}
         >
           {!learning && (
             <p>

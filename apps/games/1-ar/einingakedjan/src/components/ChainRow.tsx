@@ -82,7 +82,7 @@ export function ChainRow({
     const left = el.scrollLeft > 1;
     const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
     setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
-  }, [phone]);
+  }, [phone, setEdges]);
 
   // A card added lands at the end of the row, off its right edge once the chain
   // is wider than the screen: bring it in. Turning a card over or taking one out

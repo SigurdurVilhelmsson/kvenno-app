@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -10,6 +10,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
@@ -83,10 +84,10 @@ function Reply({ text, found }: { text: string; found: boolean }) {
 // --- six processes ------------------------------------------------------------------------------
 
 function SortPage({ onNext }: { onNext: () => void }) {
-  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
-  const [shown, setShown] = useState(false);
-  const [pick, setPick] = useState<HeatRule | null>(null);
-  const [found, setFound] = useState(false);
+  const [marked, setMarked] = useKept<ReadonlySet<string>>('SortPage.marked', new Set());
+  const [shown, setShown] = useKept('SortPage.shown', false);
+  const [pick, setPick] = useKept<HeatRule | null>('SortPage.pick', null);
+  const [found, setFound] = useKept('SortPage.found', false);
   const questionRef = useRef<HTMLDivElement>(null);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   // The button that showed the outcomes is gone, so focus goes to the question they lead to.
@@ -203,9 +204,12 @@ function SortPage({ onNext }: { onNext: () => void }) {
 const EVEN = withLeft(PARTICLES.length / 2);
 
 function BoxesPage({ onNext }: { onNext: () => void }) {
-  const [arrangement, setArrangement] = useState<Arrangement>(PARTICLES.join(''));
-  const [found, setFound] = useState<Arrangement[]>([PARTICLES.join('')]);
-  const [line, setLine] = useState(BOX_WORDS.start);
+  const [arrangement, setArrangement] = useKept<Arrangement>(
+    'BoxesPage.arrangement',
+    PARTICLES.join('')
+  );
+  const [found, setFound] = useKept<Arrangement[]>('BoxesPage.found', [PARTICLES.join('')]);
+  const [line, setLine] = useKept('BoxesPage.line', BOX_WORDS.start);
   const evenFound = EVEN.filter((a) => found.includes(a)).length;
   const done = evenFound === EVEN.length;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
@@ -247,10 +251,10 @@ function BoxesPage({ onNext }: { onNext: () => void }) {
 // --- the ice in three rooms ---------------------------------------------------------------------
 
 function IcePage({ onNext }: { onNext: () => void }) {
-  const [id, setId] = useState<IceId>(ICE_START);
-  const [seen, setSeen] = useState<IceId[]>([ICE_START]);
-  const [pick, setPick] = useState<IceRule | null>(null);
-  const [found, setFound] = useState(false);
+  const [id, setId] = useKept<IceId>('IcePage.id', ICE_START);
+  const [seen, setSeen] = useKept<IceId[]>('IcePage.seen', [ICE_START]);
+  const [pick, setPick] = useKept<IceRule | null>('IcePage.pick', null);
+  const [found, setFound] = useKept('IcePage.found', false);
   const rest = ICE_IDS.filter((ice) => !seen.includes(ice));
   const questionRef = useRef<HTMLDivElement>(null);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
@@ -320,10 +324,10 @@ function IcePage({ onNext }: { onNext: () => void }) {
 // --- one number ---------------------------------------------------------------------------------
 
 function EnergyPage({ onDone }: { onDone: () => void }) {
-  const [id, setId] = useState<EnergyId>(ENERGY_IDS[0]);
-  const [seen, setSeen] = useState<EnergyId[]>([ENERGY_IDS[0]]);
-  const [pick, setPick] = useState<Sign | null>(null);
-  const [found, setFound] = useState(false);
+  const [id, setId] = useKept<EnergyId>('EnergyPage.id', ENERGY_IDS[0]);
+  const [seen, setSeen] = useKept<EnergyId[]>('EnergyPage.seen', [ENERGY_IDS[0]]);
+  const [pick, setPick] = useKept<Sign | null>('EnergyPage.pick', null);
+  const [found, setFound] = useKept('EnergyPage.found', false);
   const rest = ENERGY_IDS.length - seen.length;
   const questionRef = useRef<HTMLDivElement>(null);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
@@ -406,7 +410,7 @@ interface Props {
 }
 
 export function SjalfgengiScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('SjalfgengiScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => setIndex((n) => n + 1);
   // The card that opened the section has gone with the menu, so the section's name takes focus.

@@ -11,6 +11,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import type { DraggableItemData, DropZoneData, DropResult, ZoneState } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -178,19 +179,19 @@ export function Level2({
   onCorrectAnswer,
   onIncorrectAnswer,
 }: Level2Props) {
-  const [showIntro, setShowIntro] = useState(true);
-  const run = usePracticeRun(problems.length);
+  const [showIntro, setShowIntro] = useKept('Level2.showIntro', true);
+  const run = usePracticeRun(problems.length, { question: (i) => problems[i].context });
   const { index, answered, done, correctCount, total } = run;
   const wide = useIsWide();
 
-  const [userAnswer, setUserAnswer] = useState('');
-  const [hintOpen, setHintOpen] = useState(false);
-  const [zoneState, setZoneState] = useState<ZoneState>({});
-  const [useDragDrop, setUseDragDrop] = useState(true);
+  const [userAnswer, setUserAnswer] = useKept('Level2.userAnswer', '');
+  const [hintOpen, setHintOpen] = useKept('Level2.hintOpen', false);
+  const [zoneState, setZoneState] = useKept<ZoneState>('Level2.zoneState', {});
+  const [useDragDrop, setUseDragDrop] = useKept('Level2.useDragDrop', true);
   const [showCancellationAnimation, setShowCancellationAnimation] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Level2.retries', 0);
   /** Runs started: a new run mounts a new builder, even on the same problem. */
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('Level2.round', 0);
   const answerRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
@@ -224,25 +225,29 @@ export function Level2({
   // The factors on offer and the zone they go to. Drawn once per problem: both
   // modes offer the same factors under the same ids, so a chain built in one
   // reads in the other, and a resized window does not deal them again.
-  const { dropZones, options } = useMemo(() => {
-    if (!problem) return { dropZones: [], options: [] };
+  const { dropZones, options } = useKeptMemo(
+    'Level2.chain',
+    () => {
+      if (!problem) return { dropZones: [], options: [] };
 
-    // Combine correct path with distractors and shuffle.
-    const distractors = generateDistractors(problem);
-    const shuffled = shuffleArray([...problem.correctPath, ...distractors]);
-    const opts = shuffled.map((factor, idx) => ({ id: `factor-${idx}`, factor }));
+      // Combine correct path with distractors and shuffle.
+      const distractors = generateDistractors(problem);
+      const shuffled = shuffleArray([...problem.correctPath, ...distractors]);
+      const opts = shuffled.map((factor, idx) => ({ id: `factor-${idx}`, factor }));
 
-    const zones: DropZoneData[] = [
-      {
-        id: CHAIN_ZONE,
-        label: 'Keðjan þín',
-        // The pool sits above the zone at every width (the builder is a column).
-        placeholder: 'Settu stuðlana hingað',
-      },
-    ];
+      const zones: DropZoneData[] = [
+        {
+          id: CHAIN_ZONE,
+          label: 'Keðjan þín',
+          // The pool sits above the zone at every width (the builder is a column).
+          placeholder: 'Settu stuðlana hingað',
+        },
+      ];
 
-    return { dropZones: zones, options: opts };
-  }, [problem]);
+      return { dropZones: zones, options: opts };
+    },
+    [problem]
+  );
 
   // The same factors as items for the DragDropBuilder.
   const draggableItems = useMemo<DraggableItemData[]>(

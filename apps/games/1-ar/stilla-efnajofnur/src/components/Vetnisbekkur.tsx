@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   EquationText,
@@ -14,6 +14,7 @@ import {
   usePracticeRun,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -141,13 +142,13 @@ export function Vetnisbekkur({ onBack, onComplete }: Props) {
   const { index, answered, done, correctCount, total } = run;
   const item: BenchItem = items[index];
 
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('Vetnisbekkur.predicted', false);
   const predicting = !predicted && index === PREDICTION.before;
 
-  const [labDone, setLabDone] = useState<Record<LabId, number>>(NO_ACTS);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [marked, setMarked] = useState<ReadonlySet<string>>(() => new Set());
-  const [coeffs, setCoeffs] = useState(() => ones(items[0]));
+  const [labDone, setLabDone] = useKept<Record<LabId, number>>('Vetnisbekkur.labDone', NO_ACTS);
+  const [picked, setPicked] = useKept<string | null>('Vetnisbekkur.picked', null);
+  const [marked, setMarked] = useKept<ReadonlySet<string>>('Vetnisbekkur.marked', () => new Set());
+  const [coeffs, setCoeffs] = useKept('Vetnisbekkur.coeffs', () => ones(items[0]));
 
   const clearItem = (next: BenchItem) => {
     setPicked(null);
@@ -188,7 +189,7 @@ export function Vetnisbekkur({ onBack, onComplete }: Props) {
     revealSpan(checkRef.current, [cardRef.current, promptRef.current]);
   }, [itemKey, cardRef]);
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Vetnisbekkur.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -274,6 +275,7 @@ export function Vetnisbekkur({ onBack, onComplete }: Props) {
             correct={correctCount}
             total={total}
             onMenu={onBack}
+            repeats={false}
             onAgain={() => {
               clearItem(items[0]);
               setPredicted(false);

@@ -7,7 +7,7 @@
  * can be told, and the formula otherwise; the working is shown with the last verdict.
  */
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import {
   ActionButton,
@@ -20,6 +20,7 @@ import {
   Segments,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -268,9 +269,9 @@ function KannaSlider({
  * part 2's puzzles until 2026-12-26 (Siggi: "Move it"), where nothing had said what a half-life is.
  */
 function Kanna() {
-  const [order, setOrder] = useState<Order>(1);
-  const [a0, setA0] = useState(1);
-  const [k, setK] = useState(0.1);
+  const [order, setOrder] = useKept<Order>('Kanna.order', 1);
+  const [a0, setA0] = useKept('Kanna.a0', 1);
+  const [k, setK] = useKept('Kanna.k', 0.1);
   const M = (c: number) => `${formatDecimal(c, 3)} M`;
   const [half, quarter] = halvings(a0, k, order);
   return (
@@ -359,18 +360,18 @@ function Kanna() {
 const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
 
 export function HeildunScreen({ onBack, onComplete }: Props) {
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  const [phase, setPhase] = useKept<'skilja' | 'aefa'>('HeildunScreen.phase', 'skilja');
   // Opened again from `Skýring`, the page leads back to a problem already begun.
-  const [begun, setBegun] = useState(false);
+  const [begun, setBegun] = useKept('HeildunScreen.begun', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(HEILDUN_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [slip, setSlip] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [typed, setTyped] = useKept('HeildunScreen.typed', '');
+  const [chosen, setChosen] = useKept<string | null>('HeildunScreen.chosen', null);
+  const [slip, setSlip] = useKept<string | null>('HeildunScreen.slip', null);
+  const [invalid, setInvalid] = useKept<string | null>('HeildunScreen.invalid', null);
+  const [retrying, setRetrying] = useKept('HeildunScreen.retrying', false);
+  const [round, setRound] = useKept('HeildunScreen.round', 0);
   const item = HEILDUN_ITEMS[index];
   // The answer and its working are printed after a right answer or a second wrong one.
   const final = answered && (run.isRight || run.showAnswer);

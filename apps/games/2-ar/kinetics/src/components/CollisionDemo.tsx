@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useMemo, useRef, useCallback } from 'react';
 
 import {
   ParticleSimulation,
@@ -7,6 +7,7 @@ import {
   useResponsiveSize,
 } from '@shared/components';
 import type { ParticleType, ReactionConfig } from '@shared/components';
+import { useKept } from '@shared/hooks';
 
 import { COLLISION_SCALE_NOTE, RIGHTLY_TURNED, simulationEnergy } from '../utils/collision-scale';
 
@@ -45,8 +46,8 @@ export function CollisionDemo({
   // `Hvörf` is the product on screen, not a tally kept beside it: the simulation starts
   // over when the temperature or its size changes, and a tally of its own would then count
   // reactions whose product is no longer there.
-  const [productCount, setProductCount] = useState(0);
-  const [collisionRate, setCollisionRate] = useState(0);
+  const [productCount, setProductCount] = useKept('CollisionDemo.productCount', 0);
+  const [collisionRate, setCollisionRate] = useKept('CollisionDemo.collisionRate', 0);
   const collisionCountRef = useRef(0);
   const lastRateUpdateRef = useRef(Date.now());
   const containerRef = useRef<HTMLDivElement>(null);
@@ -115,21 +116,27 @@ export function CollisionDemo({
     [activationEnergy]
   );
 
-  const handleParticleCounts = useCallback((counts: Record<string, number>) => {
-    setProductCount(counts.AB ?? 0);
-  }, []);
+  const handleParticleCounts = useCallback(
+    (counts: Record<string, number>) => {
+      setProductCount(counts.AB ?? 0);
+    },
+    [setProductCount]
+  );
 
   // Track collision frequency (collisions per second)
-  const handleCollisionCount = useCallback((count: number) => {
-    collisionCountRef.current += count;
-    const now = Date.now();
-    const elapsed = now - lastRateUpdateRef.current;
-    if (elapsed >= 1000) {
-      setCollisionRate(Math.round(collisionCountRef.current * (1000 / elapsed)));
-      collisionCountRef.current = 0;
-      lastRateUpdateRef.current = now;
-    }
-  }, []);
+  const handleCollisionCount = useCallback(
+    (count: number) => {
+      collisionCountRef.current += count;
+      const now = Date.now();
+      const elapsed = now - lastRateUpdateRef.current;
+      if (elapsed >= 1000) {
+        setCollisionRate(Math.round(collisionCountRef.current * (1000 / elapsed)));
+        collisionCountRef.current = 0;
+        lastRateUpdateRef.current = now;
+      }
+    },
+    [setCollisionRate]
+  );
 
   return (
     <div

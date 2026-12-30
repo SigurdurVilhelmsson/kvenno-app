@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   parseStudentNumber,
@@ -84,16 +85,16 @@ function OrderTable() {
 }
 
 export function Level2({ onComplete, onBack }: Level2Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level2.showIntro', true);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [orderA, setOrderA] = useState<number | null>(null);
-  const [orderB, setOrderB] = useState<number | null>(null);
-  const [kAnswer, setKAnswer] = useState('');
-  const [showHint, setShowHint] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [orderA, setOrderA] = useKept<number | null>('Level2.orderA', null);
+  const [orderB, setOrderB] = useKept<number | null>('Level2.orderB', null);
+  const [kAnswer, setKAnswer] = useKept('Level2.kAnswer', '');
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
+  const [retrying, setRetrying] = useKept('Level2.retrying', false);
+  const [round, setRound] = useKept('Level2.round', 0);
 
   const challenge = challenges[index];
 

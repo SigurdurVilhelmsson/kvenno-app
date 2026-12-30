@@ -1,5 +1,4 @@
-import { useState } from 'react';
-
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import { BALANCE_BEAKER_ML, VolumeBalance } from '../VolumeBalance';
@@ -19,7 +18,7 @@ interface EquivalenceChallengeProps {
  * Teaches: "Different numbers with different units = same amount"
  */
 export function EquivalenceChallenge({ onComplete, onAttempt }: EquivalenceChallengeProps) {
-  const [rightValue, setRightValue] = useState(0);
+  const [rightValue, setRightValue] = useKept('EquivalenceChallenge.rightValue', 0);
 
   const isCorrect = rightValue === 1;
 

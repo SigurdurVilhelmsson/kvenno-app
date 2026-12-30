@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { shuffleArray, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
 import { formulaOf, ionLabel, ionPart, nameToFormulaPool, type Ion } from '../data/ions';
@@ -46,21 +47,22 @@ const deal = () => shuffleArray(nameToFormulaPool).slice(0, NAME_TO_FORMULA_ITEM
  * what was set stays for `Reyna aftur`. A second wrong one prints the formula.
  */
 export function NameToFormula({ onComplete, onBack }: Props) {
-  const [items, setItems] = useState(deal);
-  const run = usePracticeRun(items.length);
+  const [items, setItems] = useKept('NameToFormula.items', deal);
+  const run = usePracticeRun(items.length, { question: (i) => items[i].compound.name });
   const { index, answered, done, total, correctCount } = run;
   const item = items[index];
-  const choices = useMemo(
+  const choices = useKeptMemo(
+    'NameToFormula.choices',
     () => ({ cations: ionChoices(item.cation), anions: ionChoices(item.anion) }),
     [item]
   );
 
-  const [cation, setCation] = useState<Ion | null>(null);
-  const [anion, setAnion] = useState<Ion | null>(null);
-  const [cationCount, setCationCount] = useState(1);
-  const [anionCount, setAnionCount] = useState(1);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [cation, setCation] = useKept<Ion | null>('NameToFormula.cation', null);
+  const [anion, setAnion] = useKept<Ion | null>('NameToFormula.anion', null);
+  const [cationCount, setCationCount] = useKept('NameToFormula.cationCount', 1);
+  const [anionCount, setAnionCount] = useKept('NameToFormula.anionCount', 1);
+  const [verdict, setVerdict] = useKept<Verdict | null>('NameToFormula.verdict', null);
+  const [retries, setRetries] = useKept('NameToFormula.retries', 0);
 
   const controlsRef = useRef<HTMLDivElement>(null);
   const wide = useIsWide();
@@ -100,9 +102,8 @@ export function NameToFormula({ onComplete, onBack }: Props) {
           total={total}
           onMenu={onBack}
           onAgain={() => {
-            setItems(deal());
+            if (run.restart().fresh) setItems(deal());
             clear();
-            run.restart();
           }}
         />
       </div>

@@ -9,7 +9,16 @@ export {
   hintCostLabel,
 } from './PracticeActions';
 export type { PracticeActionsProps, HintCost } from './PracticeActions';
-export { ResultScreen, resultLabel, bestCorrect, EXTRAS_NOTE, EXTRAS_OPEN } from './ResultScreen';
+export {
+  ResultScreen,
+  resultLabel,
+  bestCorrect,
+  EXTRAS_NOTE,
+  EXTRAS_OPEN,
+  MISSED_HEADING,
+  REPEAT_OPEN,
+  TOLD_NOTE,
+} from './ResultScreen';
 export type { ResultScreenProps } from './ResultScreen';
 export { PredictionStep } from './PredictionStep';
 export type { PredictionStepProps, PredictionOption } from './PredictionStep';
@@ -38,6 +47,10 @@ export { OptionList, choiceReason } from './OptionList';
 export type { OptionListProps, ChoiceOption, ReasonedOption } from './OptionList';
 export { usePracticeRun } from './usePracticeRun';
 export type { PracticeRun } from './usePracticeRun';
+export { useRunRecord } from './useRunRecord';
+export type { KeptRunRecord, RunStart } from './useRunRecord';
+export { firstTries, secondTries, joinRecords, leaveRecord, repeatIsAsked } from './runRecord';
+export type { RunRecord } from './runRecord';
 export { useRunWithExtras } from './useRunWithExtras';
 export type { RunWithExtras } from './useRunWithExtras';
 export { PracticeFrame } from './PracticeFrame';

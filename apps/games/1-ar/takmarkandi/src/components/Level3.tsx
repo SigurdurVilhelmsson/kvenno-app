@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -11,6 +11,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   parseStudentNumber,
@@ -106,8 +107,11 @@ function Worked({ problem, step }: { problem: YieldProblem; step: (typeof STEPS)
 }
 
 export function Level3({ title, onBack, onComplete }: Level3Props) {
-  const [problems, setProblems] = useState(() => shuffleArray(YIELD_PROBLEMS));
-  const run = usePracticeRun(TOTAL_STEPS);
+  const [problems, setProblems] = useKept('Level3.problems', () => shuffleArray(YIELD_PROBLEMS));
+  const run = usePracticeRun(TOTAL_STEPS, {
+    group: STEPS.length,
+    question: () => `${reaction.equation}. ${question}`,
+  });
   const { index, answered, done } = run;
   const problemIndex = Math.floor(index / STEPS.length);
   const stepNumber = (index % STEPS.length) + 1;
@@ -115,13 +119,13 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
   const problem = problems[problemIndex];
   const { reaction, result, work } = problem;
 
-  const [started, setStarted] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [input, setInput] = useState('');
+  const [started, setStarted] = useKept('Level3.started', false);
+  const [selected, setSelected] = useKept<string | null>('Level3.selected', null);
+  const [input, setInput] = useKept('Level3.input', '');
   // The number the verdict on screen is about.
-  const [given, setGiven] = useState<number | null>(null);
-  const [alert, setAlert] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [given, setGiven] = useKept<number | null>('Level3.given', null);
+  const [alert, setAlert] = useKept<string | null>('Level3.alert', null);
+  const [retries, setRetries] = useKept('Level3.retries', 0);
 
   const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -172,9 +176,8 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
           total={TOTAL_STEPS}
           onMenu={onBack}
           onAgain={() => {
-            setProblems(shuffleArray(YIELD_PROBLEMS));
+            if (run.restart().fresh) setProblems(shuffleArray(YIELD_PROBLEMS));
             clearStep();
-            run.restart();
           }}
         />
       </div>

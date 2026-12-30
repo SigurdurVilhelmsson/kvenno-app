@@ -10,7 +10,7 @@
  * yellow PbI₂ on the floor; the K⁺ and NO₃⁻, the meðjónir, stay in solution.
  */
 
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 import {
   ActionButton,
@@ -22,6 +22,7 @@ import {
   ball,
   token,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -261,7 +262,7 @@ export const NAERMYND_TITLE = 'Nærmynd';
  * is kept: it is asked again each time the section opens.
  */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   const sceneRef = useRef<HTMLDivElement>(null);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the window, so its picture,
@@ -314,8 +315,8 @@ function NaermyndScenes({
   sceneRef,
 }: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const wide = useIsWide();
-  const [stepIndex, setStepIndex] = useState(0);
-  const [freeIodide, setFreeIodide] = useState(IODIDE_FREE_START);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [freeIodide, setFreeIodide] = useKept('NaermyndScenes.freeIodide', IODIDE_FREE_START);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);

@@ -11260,6 +11260,25 @@ size, and no text is under 4,5:1 but struck-out and disabled controls.
 
 - [ ] Look at the darker orange on a button and say if it is too far from the school's colour.
 
+**No. 1, Back and reload.** Every section of the 37 games has an address (`…/molmassi.html#level2`
+or the like). Back goes to the menu, and a reload keeps the run. Every recorded screen was reloaded
+in Chromium and compared. Four small things start over on a reload: an opened list of rules in
+Útfellingarhvörf, the counter in Hvarfhraði's collision picture, the animation in
+VSEPR-rúmfræði's part 1, and a cell left running in Oxun og afoxun.
+
+**No. 2, what the result says.** `N af M rétt` is counted as before. Under it stands how many were
+right at the first try, then the items that did not count and `Æfa bara þetta`. New Icelandic,
+drafted by Claude: `Allt rétt í fyrstu tilraun`, `4 í fyrstu tilraun, 2 í annarri`,
+`4 í fyrstu tilraun, ekkert í annarri`, `Þetta gekk ekki upp`, `svarið var komið fram`,
+`Æfa bara þetta`, `Niðurstaðan breytist ekki við að æfa þetta aftur.`,
+`Þú æfðir aftur það sem gekk ekki upp: 2 af 3 rétt.`, and names for single items such as
+`Hvað heitir sameind 3?`.
+
+- [ ] Read the new lines on a result screen and say if a word should change.
+- [ ] On a phone: open a section, answer two items, press the phone's own Back button and open the
+      section again. It should go on where it was. Then lock the phone in the middle of an item for
+      some minutes and see that the run is still there. No real phone has been tried.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   BalanceView,
@@ -16,6 +16,7 @@ import {
   usePracticeRun,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -118,7 +119,10 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [predicted, setPredicted] = useState({ meniscus: false, zero: false });
+  const [predicted, setPredicted] = useKept('Maelibekkur.predicted', {
+    meniscus: false,
+    zero: false,
+  });
   const predicting: 'meniscus' | 'zero' | null =
     index === PREDICT_MENISCUS_BEFORE && !predicted.meniscus
       ? 'meniscus'
@@ -127,13 +131,13 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
         : null;
 
   // What the student has set and typed for the item on screen.
-  const [eye, setEye] = useState<Eye>('ofan');
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [measured, setMeasured] = useState(0);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const [showHint, setShowHint] = useState(false);
+  const [eye, setEye] = useKept<Eye>('Maelibekkur.eye', 'ofan');
+  const [fields, setFields] = useKept<Record<string, string>>('Maelibekkur.fields', {});
+  const [measured, setMeasured] = useKept('Maelibekkur.measured', 0);
+  const [verdict, setVerdict] = useKept<Verdict | null>('Maelibekkur.verdict', null);
+  const [showHint, setShowHint] = useKept('Maelibekkur.showHint', false);
   // An entry that is not a number is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useKept<string | null>('Maelibekkur.asking', null);
   const field = (key: string) => fields[key] ?? '';
   const setField = (key: string) => (value: string) => {
     setFields((current) => ({ ...current, [key]: value }));
@@ -169,7 +173,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
     focus: feedbackRef.current,
   }));
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Maelibekkur.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -265,6 +269,7 @@ export function Maelibekkur({ onBack, onComplete }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
+        repeats={false}
         onAgain={() => {
           clearItem();
           setPredicted({ meniscus: false, zero: false });

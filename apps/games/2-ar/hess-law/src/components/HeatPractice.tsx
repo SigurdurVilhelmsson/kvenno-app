@@ -7,7 +7,7 @@
  * solution.
  */
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -17,6 +17,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   parseStudentNumber,
@@ -60,17 +61,17 @@ export function matchSlip(value: number, slips: readonly HeatSlip[]): HeatSlip |
 
 export function HeatPractice({ title, problems, teaching, summary, onComplete, onBack }: Props) {
   // Taught before it is asked; the Skýring link under the problems leads back here.
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  const [phase, setPhase] = useKept<'skilja' | 'aefa'>('HeatPractice.phase', 'skilja');
   // Opened again from `Skýring`, the page leads back to a problem already begun.
-  const [begun, setBegun] = useState(false);
+  const [begun, setBegun] = useKept('HeatPractice.begun', false);
   // One problem at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(problems.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
+  const [typed, setTyped] = useKept('HeatPractice.typed', '');
   // Said in place of a verdict where the text typed is not a number: no try is used.
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [invalid, setInvalid] = useKept<string | null>('HeatPractice.invalid', null);
+  const [retrying, setRetrying] = useKept('HeatPractice.retrying', false);
+  const [round, setRound] = useKept('HeatPractice.round', 0);
 
   const problem = problems[Math.min(index, problems.length - 1)];
   const value = parseStudentNumber(typed.replace(/^\+/, '').replace(/^−/, '-'));

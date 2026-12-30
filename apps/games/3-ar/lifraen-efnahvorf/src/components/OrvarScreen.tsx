@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   EquationText,
@@ -18,6 +18,7 @@ import {
   verdictLines,
   Words,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useIsPhone } from '@shared/utils';
 
 import { ARROW_TASKS, arrowsRight, arrowSlip, ORVAR_TITLE } from '../data/orvar';
@@ -60,7 +61,7 @@ const STEPS = [
 ];
 
 function Page({ onStart }: { onStart: () => void }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('Page.step', 0);
   const arrows = EXAMPLE.slice(0, step);
   const made = push(HYDROXIDE_BROMOMETHANE, arrows);
   const after = step === 2 ? moved(made, { O: [81, 70], Br: [250, 70] }) : made;
@@ -122,7 +123,7 @@ const sameArrow = (one: Arrow, other: Arrow) => JSON.stringify(one) === JSON.str
 function OneTask({ run }: { run: PracticeRun }) {
   const task = ARROW_TASKS[run.index];
   const [{ arrows, picked, hint }, change] = usePerItem(run.index, EMPTY);
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('OneTask.retries', 0);
   const sceneRef = useRef<HTMLDivElement>(null);
   const phone = useIsPhone();
   const { answered } = run;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   printDecimal,
   parseStudentNumber,
@@ -196,19 +197,19 @@ const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [userAnswer, setUserAnswer] = useState('');
+  const [userAnswer, setUserAnswer] = useKept('Level3.userAnswer', '');
   // Said in place of a verdict where the text typed is not a number: no try is used.
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
+  const [invalid, setInvalid] = useKept<string | null>('Level3.invalid', null);
+  const [showHint, setShowHint] = useKept('Level3.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [showTable, setShowTable] = useState(false);
-  const [round, setRound] = useState(0);
+  const [hintAsked, setHintAsked] = useKept('Level3.hintAsked', false);
+  const [retrying, setRetrying] = useKept('Level3.retrying', false);
+  const [showTable, setShowTable] = useKept('Level3.showTable', false);
+  const [round, setRound] = useKept('Level3.round', 0);
   const phone = useIsPhone();
   const wide = useIsWide();
 

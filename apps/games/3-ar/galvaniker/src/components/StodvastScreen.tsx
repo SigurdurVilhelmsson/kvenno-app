@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -11,6 +9,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { reads } from '@shared/engine/potentials';
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -71,9 +70,9 @@ export function StodvastScreen(props: UncountedProps) {
 }
 
 function Dilute({ onDone }: { onDone: () => void }) {
-  const [metal, setMetal] = useState<Metal>('Cu');
-  const [at, setAt] = useState('0');
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set(['Cu-0']));
+  const [metal, setMetal] = useKept<Metal>('Dilute.metal', 'Cu');
+  const [at, setAt] = useKept('Dilute.at', '0');
+  const [seen, setSeen] = useKept<ReadonlySet<string>>('Dilute.seen', new Set(['Cu-0']));
   const found = ruleSeen(seen);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const here = DILUTIONS.find((d) => d.id === at)!;

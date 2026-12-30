@@ -7,7 +7,7 @@
  * every particle has a fixed place, so a scene always draws the same picture.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 import {
   ActionButton,
@@ -17,6 +17,7 @@ import {
   ball,
   token,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -178,7 +179,7 @@ export const NAERMYND_TITLE = 'Nærmynd';
  * is kept: it is asked again each time the section opens.
  */
 export function NaermyndElectrolytes({ onBack }: NaermyndElectrolytesProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndElectrolytes.predicted', false);
   const sceneRef = useRef<HTMLDivElement>(null);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the window, so its picture,
@@ -229,7 +230,7 @@ function NaermyndScenes({
   sceneRef,
 }: NaermyndElectrolytesProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const wide = useIsWide();
-  const [stepIndex, setStepIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);

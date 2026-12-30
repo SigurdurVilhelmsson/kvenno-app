@@ -1,6 +1,7 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode } from 'react';
 
 import { PredictionStep, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useItemTop } from '@shared/utils';
 
 import { GLASSES, KANNA_PREDICTIONS, pairingsOf, type KannaPrediction } from '../data/kanna';
@@ -53,7 +54,7 @@ interface Props {
  * ends in the one orange button, `Áfram`, which goes on to part 1.
  */
 export function KannaScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('KannaScreen.index', 0);
   const cardRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const wide = useIsWide();
 

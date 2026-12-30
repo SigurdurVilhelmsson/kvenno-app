@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   formatDecimal,
   printDecimal,
@@ -439,14 +440,21 @@ const BAR_TO = 200;
 
 export function Level2({ onComplete, onBack }: Level2Props) {
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(problems.length);
+  const run = usePracticeRun(problems.length, {
+    // By the alphabet: in data order the list would give the answer away.
+    question: (i) =>
+      `${problems[i].question} ${problems[i].compounds
+        .map((c) => c.formula)
+        .sort()
+        .join(', ')}`,
+  });
   const { index, answered, done, correctCount, total } = run;
-  const [order, setOrder] = useState<string[]>([]);
-  const [showHint, setShowHint] = useState(false);
+  const [order, setOrder] = useKept<string[]>('Level2.order', []);
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [hintAsked, setHintAsked] = useKept('Level2.hintAsked', false);
+  const [retrying, setRetrying] = useKept('Level2.retrying', false);
+  const [round, setRound] = useKept('Level2.round', 0);
   const phone = useIsPhone();
   const wide = useIsWide();
 
@@ -454,9 +462,10 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const meaning = MEANING[problem.property];
   // The pool and the table list the compounds in a fresh order for each problem. In data
   // order the answer was the pool read top to bottom on five of the ten problems.
-  const compoundsShown = useMemo(
+  const compoundsShown = useKeptMemo(
+    'Level2.compoundsShown',
     () => shuffleArray(problem.compounds),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [problem, round]
   );
   const byId = (id: string) => problem.compounds.find((c) => c.id === id);

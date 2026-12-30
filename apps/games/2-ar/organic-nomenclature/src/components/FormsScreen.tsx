@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -11,6 +11,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   shuffleArray,
   useIsWide,
@@ -64,8 +65,8 @@ interface Props {
 }
 
 export function FormsScreen({ onComplete, onBack }: Props) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('FormsScreen.result', null);
+  const [round, setRound] = useKept('FormsScreen.round', 0);
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
 
   if (result !== null) {
@@ -109,7 +110,7 @@ function Run({
 }) {
   const wide = useIsWide();
   const run = usePracticeRun(FORMS_ITEMS.length);
-  const [seen, setSeen] = useState(0);
+  const [seen, setSeen] = useKept('Run.seen', 0);
   const opening = openings[seen]?.before === run.index ? openings[seen] : null;
   const place = run.index + seen;
   const cardRef = useItemTop<HTMLDivElement>(place, { anyWidth: true, gap: 0 });
@@ -148,15 +149,16 @@ function Run({
 
 function Item({ run, onNext }: { run: ReturnType<typeof usePracticeRun>; onNext: () => void }) {
   const item = FORMS_ITEMS[run.index];
-  const order = useMemo(
+  const order = useKeptMemo(
+    'Item.order',
     () => (item.kind === 'letter' ? [] : shuffleArray(item.shapes.map((_, index) => index))),
     [item]
   );
-  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
-  const [picked, setPicked] = useState<number | null>(null);
-  const [picks, setPicks] = useState<LetterPicks>(NO_PICKS);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [ticked, setTicked] = useKept<ReadonlySet<number>>('Item.ticked', new Set());
+  const [picked, setPicked] = useKept<number | null>('Item.picked', null);
+  const [picks, setPicks] = useKept<LetterPicks>('Item.picks', NO_PICKS);
+  const [hint, setHint] = useKept('Item.hint', false);
+  const [retries, setRetries] = useKept('Item.retries', 0);
   const controlRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);

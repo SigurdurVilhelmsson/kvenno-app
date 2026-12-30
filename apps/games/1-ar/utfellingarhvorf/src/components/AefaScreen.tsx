@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -100,17 +101,15 @@ const CHOSEN = 'border-kvenno-orange bg-orange-50 text-warm-900';
 const UNCHOSEN = 'border-warm-200 bg-white text-warm-700 hover:bg-warm-50';
 
 export function AefaScreen({ onComplete, onBack }: Props) {
-  const [items, setItems] = useState(draw);
+  const [items, setItems] = useKept('AefaScreen.items', draw);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
 
-  const [answer, setAnswer] = useState<boolean | null>(null);
-  const [ruleId, setRuleId] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [answer, setAnswer] = useKept<boolean | null>('AefaScreen.answer', null);
+  const [ruleId, setRuleId] = useKept<string | null>('AefaScreen.ruleId', null);
+  const [retries, setRetries] = useKept('AefaScreen.retries', 0);
   // The first try had the two-option answer wrong: the compound is not counted.
-  const [missedFirst, setMissedFirst] = useState(false);
-  const [uncounted, setUncounted] = useState(0);
-  const counted = correctCount - uncounted;
+  const [missedFirst, setMissedFirst] = useKept('AefaScreen.missedFirst', false);
 
   const item = items[index];
   const rules = useMemo(() => decidingRules(item.salt), [item]);
@@ -160,8 +159,8 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   // `Athuga` takes no press within 400 ms of `Reyna aftur` or `Næsta`, whose
   // place it takes: the second tap of a double tap would spend the second try,
@@ -174,8 +173,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     if (answer === null || ruleId === null) return;
     const right = verdictRight && ruleRight;
     if (run.attempts === 0 && !verdictRight) setMissedFirst(true);
-    if (right && missedFirst) setUncounted((n) => n + 1);
-    run.check(right);
+    run.check(right, missedFirst);
   };
 
   const retry = () => {
@@ -201,15 +199,13 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     return (
       <ResultScreen
         title={TITLE}
-        correct={counted}
+        correct={correctCount}
         total={total}
         onMenu={onBack}
         onAgain={() => {
-          setItems(draw());
+          if (run.restart().fresh) setItems(draw());
           clear();
           setMissedFirst(false);
-          setUncounted(0);
-          run.restart();
         }}
       />
     );

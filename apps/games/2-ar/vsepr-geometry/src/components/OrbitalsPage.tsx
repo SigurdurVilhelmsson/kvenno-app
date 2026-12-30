@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { ActionButton, InfoBox, SectionBar, Segments } from '@shared/components';
+import { useKept } from '@shared/hooks';
 
 import { hybridOf, HYBRIDS } from '../data/hybrids';
 import { EXAMPLE_NONPOLAR, EXAMPLE_POLAR } from '../data/part3';
@@ -30,7 +29,7 @@ interface OrbitalsPageProps {
  * blend, what σ and π bonds are, and how bond moments add up to a polar molecule or cancel.
  */
 export function OrbitalsPage({ title, onBack, onStart }: OrbitalsPageProps) {
-  const [regions, setRegions] = useState<number>(2);
+  const [regions, setRegions] = useKept<number>('OrbitalsPage.regions', 2);
 
   return (
     <div className="mx-auto max-w-4xl">

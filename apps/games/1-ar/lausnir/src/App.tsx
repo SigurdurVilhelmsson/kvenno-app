@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 import {
   ErrorBoundary,
@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -21,8 +22,18 @@ import { NaermyndElectrolytes } from './components/NaermyndElectrolytes';
 import { KANNA_LEYSNI_TITLE } from './components/SolubilityExplorer';
 import { LAUSNABEKKUR_TITLE } from './data/lausnabekkur';
 
-type Screen =
-  'menu' | 'naermynd' | 'level0' | 'level1' | 'kannaleysni' | 'level2' | 'level3' | 'lausnabekkur';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'naermynd',
+  'level0',
+  'level1',
+  'kannaleysni',
+  'level2',
+  'level3',
+  'lausnabekkur',
+] as const;
+type Screen = (typeof SCREENS)[number];
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -89,7 +100,7 @@ const DEFAULT_PROGRESS: Progress = {
 };
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'lausnirProgress',
     DEFAULT_PROGRESS

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { InfoBox, OptionList, PredictionStep } from '@shared/components';
 import { FischerView, fischerInWords } from '@shared/components/LineDrawing';
 import {
@@ -14,6 +12,7 @@ import {
   type Task,
 } from '@shared/components/Sections';
 import type { Relation } from '@shared/engine/chirality';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -125,7 +124,7 @@ export function HandhverfurScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>

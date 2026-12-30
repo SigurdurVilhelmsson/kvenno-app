@@ -26,6 +26,7 @@ import {
   ball,
 } from '@shared/components';
 import { equationOf } from '@shared/engine/equilibrium';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   formatScientific,
@@ -307,7 +308,7 @@ interface Props {
 const NAERMYND_TITLE = 'Nærmynd';
 
 export function NaermyndScreen({ onBack }: Props) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   useScreenTop(predicted ? 'flasks' : 'prediction', { anyWidth: true });
   // On a laptop the view opens at the top of the screen, so the flasks, the graph, the
   // slider, the tables and the text are on one screen. Declared after `useScreenTop`, which
@@ -348,11 +349,11 @@ function NaermyndFlasks({
   onBack,
   sceneRef,
 }: Props & { sceneRef: RefObject<HTMLDivElement | null> }) {
-  const [still] = useState(prefersReducedMotion);
+  const [still] = useKept('NaermyndFlasks.still', prefersReducedMotion);
   const wide = useIsWide();
-  const [t, setT] = useState(0);
+  const [t, setT] = useKept('NaermyndFlasks.t', 0);
   const [playing, setPlaying] = useState(false);
-  const [offset, setOffset] = useState(0);
+  const [offset, setOffset] = useKept('NaermyndFlasks.offset', 0);
 
   useEffect(() => {
     if (!playing) return;
@@ -364,7 +365,7 @@ function NaermyndFlasks({
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [playing]);
+  }, [playing, setT]);
 
   useEffect(() => {
     if (playing && t >= T_MAX) setPlaying(false);
@@ -375,7 +376,7 @@ function NaermyndFlasks({
     if (still || !atEquilibrium) return;
     const id = setInterval(() => setOffset((o) => (o + 1) % 20), EXCHANGE_MS);
     return () => clearInterval(id);
-  }, [still, atEquilibrium]);
+  }, [still, atEquilibrium, setOffset]);
 
   const play = () => {
     if (t >= T_MAX) setT(0);

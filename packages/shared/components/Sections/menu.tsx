@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
-import { useGameProgress } from '../../hooks';
+import { useGameProgress, useScreen } from '../../hooks';
 import { useScreenTop } from '../../utils';
 import { MenuCard, MenuProgress, type MenuCardTone } from '../GameMenu';
 import { bestCorrect, resultLabel } from '../Practice';
@@ -34,7 +34,11 @@ export function useSections(
   sections: readonly SectionCard[],
   Kanna: (props: { onBack: () => void; onComplete: () => void }) => ReactNode
 ) {
-  const [screen, setScreen] = useState('menu');
+  const [screen, setScreen] = useScreen<string>('menu', [
+    'menu',
+    'kanna',
+    ...sections.map(({ id }) => id),
+  ]);
   const { progress, updateProgress, resetProgress } = useGameProgress<SectionsProgress>(
     progressKey,
     NOTHING_DONE

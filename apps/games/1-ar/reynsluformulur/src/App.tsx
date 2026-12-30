@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import {
   ErrorBoundary,
@@ -9,6 +9,7 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -18,7 +19,9 @@ import { KannaScreen } from './components/KannaScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
-type Screen = 'menu' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+type Screen = (typeof SCREENS)[number];
 type Counted = 'aefa' | 'beita';
 
 interface Progress {
@@ -67,7 +70,7 @@ const PHASES: {
 ];
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'reynsluformulur-progress',
     {
@@ -84,7 +87,7 @@ function App() {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
-    [completed, updateProgress]
+    [completed, setScreen, updateProgress]
   );
 
   /** A counted phase is recorded as its result screen opens; the best run is kept. */
@@ -102,7 +105,7 @@ function App() {
 
   const anyProgress = completed.length > 0;
 
-  const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
 
   /**
    * "N af M rétt" for parts 2 and 3, "Lokið" for Kanna and part 1, which cannot

@@ -27,7 +27,7 @@
  * otherwise, never the answer. Hints cost nothing.
  */
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -42,6 +42,7 @@ import {
   Verdict,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   DECIMAL_INPUT_PROPS,
@@ -100,8 +101,8 @@ interface PracticeScreenProps {
 }
 
 export function PracticeScreen({ onComplete, onBack }: PracticeScreenProps) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('PracticeScreen.result', null);
+  const [round, setRound] = useKept('PracticeScreen.round', 0);
   const total = PRACTICE_PROBLEMS.length;
 
   // The result opens at its top with its heading focused, and so does a new round.
@@ -146,25 +147,22 @@ function PracticeRun({
 }) {
   // The run is the pH step's: it is each item's last, and it moves the run on.
   const run = usePracticeRun(PRACTICE_PROBLEMS.length);
-  const [xEntry, setXEntry] = useState('');
-  const [xState, setXState] = useState<XState>('open');
-  const [xTries, setXTries] = useState(0);
-  const [xWrong, setXWrong] = useState<XSlip | null>(null);
-  const [phEntry, setPhEntry] = useState('');
-  const [phWrong, setPhWrong] = useState<PHSlip | null>(null);
+  const [xEntry, setXEntry] = useKept('PracticeRun.xEntry', '');
+  const [xState, setXState] = useKept<XState>('PracticeRun.xState', 'open');
+  const [xTries, setXTries] = useKept('PracticeRun.xTries', 0);
+  const [xWrong, setXWrong] = useKept<XSlip | null>('PracticeRun.xWrong', null);
+  const [phEntry, setPhEntry] = useKept('PracticeRun.phEntry', '');
+  const [phWrong, setPhWrong] = useKept<PHSlip | null>('PracticeRun.phWrong', null);
   // An empty or unreadable check is not a try.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [hintsOpen, setHintsOpen] = useState(0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('PracticeRun.invalid', null);
+  const [hintsOpen, setHintsOpen] = useKept('PracticeRun.hintsOpen', 0);
   // Whether a hint has set this item's numbers into a formula, which leaves only arithmetic: a
   // right answer after it is right and is not counted (`docs/game-ux-standard.md`).
-  const [substituted, setSubstituted] = useState(false);
-  // Items whose pH was right after their x had been printed or a hint had set the numbers in:
-  // counted by the run, not by part 2.
-  const [uncounted, setUncounted] = useState(0);
+  const [substituted, setSubstituted] = useKept('PracticeRun.substituted', false);
   // Counts every check, so a repeat check that fails the same way still brings
   // its message into view.
-  const [commits, setCommits] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [commits, setCommits] = useKept('PracticeRun.commits', 0);
+  const [retries, setRetries] = useKept('PracticeRun.retries', 0);
 
   const xInputRef = useRef<HTMLInputElement>(null);
   const phInputRef = useRef<HTMLInputElement>(null);
@@ -312,8 +310,7 @@ function PracticeRun({
     setInvalid(null);
     const right = isAbsolutelyClose(value, problem.answer, PH_TOLERANCE);
     setPhWrong(right ? null : phSlip(value, s.hApprox));
-    if (right && (xState === 'printed' || substituted)) setUncounted((n) => n + 1);
-    run.check(right);
+    run.check(right, xState === 'printed' || substituted);
   };
 
   const retryPH = () => {
@@ -323,7 +320,7 @@ function PracticeRun({
 
   const next = () => {
     if (run.isLast) {
-      onDone(run.correctCount - uncounted);
+      onDone(run.correctCount);
       return;
     }
     run.next();

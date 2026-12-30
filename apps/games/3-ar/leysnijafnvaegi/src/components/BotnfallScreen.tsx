@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -10,6 +8,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -72,10 +71,11 @@ const lookLine = (glass: Glass) =>
   }.`;
 
 function GridPage({ onNext }: { onNext: () => void }) {
-  const [mixed, setMixed] = useState<ReadonlySet<string>>(
+  const [mixed, setMixed] = useKept<ReadonlySet<string>>(
+    'GridPage.mixed',
     () => new Set([OPENING.cloudy.id, OPENING.clear.id])
   );
-  const [last, setLast] = useState<string | null>(null);
+  const [last, setLast] = useKept<string | null>('GridPage.last', null);
   // The two glasses of the prediction are already there, so they are not the student's own.
   const own = mixed.size - 2;
   const done = mixed.size === GLASSES.length;
@@ -129,9 +129,9 @@ function GridPage({ onNext }: { onNext: () => void }) {
 }
 
 function SortPage({ onNext }: { onNext: () => void }) {
-  const [quantity, setQuantity] = useState<QuantityId | null>(null);
+  const [quantity, setQuantity] = useKept<QuantityId | null>('SortPage.quantity', null);
   // Once the product has been tried the way on stays, whatever is looked at after it.
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('SortPage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const label = QUANTITIES.find((q) => q.id === quantity)?.label ?? '';
   const isProduct = quantity === 'margfeldi';
@@ -205,11 +205,11 @@ function SortPage({ onNext }: { onNext: () => void }) {
 
 function SearchPage({ onNext }: { onNext: () => void }) {
   // The grid has already shown the two ends, so they stand on the scale from the start.
-  const [tested, setTested] = useState<SearchStep[]>([
+  const [tested, setTested] = useKept<SearchStep[]>('SearchPage.tested', [
     SEARCH_STEPS[0],
     SEARCH_STEPS[SEARCH_STEPS.length - 1],
   ]);
-  const [last, setLast] = useState<SearchStep | null>(null);
+  const [last, setLast] = useKept<SearchStep | null>('SearchPage.last', null);
   const { clear, cloudy, closed } = bracketOf(tested);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(closed, false);
 
@@ -365,7 +365,7 @@ export function BotnfallScreen({
   onComplete: () => void;
   onBack: () => void;
 }) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('BotnfallScreen.index', 0);
   const cardRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => setIndex((n) => n + 1);
 

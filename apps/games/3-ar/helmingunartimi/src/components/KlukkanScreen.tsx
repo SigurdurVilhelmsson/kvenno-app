@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   Becomes,
   CardPicture,
@@ -12,6 +10,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { counted, countForm, formatDecimal } from '@shared/utils';
 
 import {
@@ -57,8 +56,8 @@ export function KlukkanScreen(props: UncountedProps) {
 const ages = (value: number) => formatDecimal(value, 1);
 
 function Leit({ onDone }: { onDone: () => void }) {
-  const [time, setTime] = useState(0);
-  const [found, setFound] = useState<Partial<Record<CrystalId, number>>>({});
+  const [time, setTime] = useKept('Leit.time', 0);
+  const [found, setFound] = useKept<Partial<Record<CrystalId, number>>>('Leit.found', {});
   const all = CRYSTALS.every(({ id }) => found[id] !== undefined);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(all, false);
 

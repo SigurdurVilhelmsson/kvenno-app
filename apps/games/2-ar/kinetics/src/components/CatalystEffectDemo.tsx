@@ -1,7 +1,8 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 
 import { InfoBox } from '@shared/components';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
+import { useKept } from '@shared/hooks';
 
 import { formatFactor, timesWord } from '../utils/format';
 
@@ -60,7 +61,10 @@ export function CatalystEffectDemo({
 }: CatalystEffectDemoProps) {
   const temp = temperature;
   const baseEa = baseActivationEnergy;
-  const [catEaChosen, setCatEa] = useState(catalyzedActivationEnergy);
+  const [catEaChosen, setCatEa] = useKept(
+    'CatalystEffectDemo.catEaChosen',
+    catalyzedActivationEnergy
+  );
   // The "með hvata" slider stops 5 kJ/mól below the uncatalysed Ea, and lowering "án hvata"
   // moves that stop. Everything shown reads this capped value: it used to read the value chosen
   // before the stop moved, so the demo could show Ea' above Ea and a catalyst that slowed the

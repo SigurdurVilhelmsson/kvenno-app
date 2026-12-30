@@ -8,7 +8,7 @@
  * which is the point: evaporating and boiling separate molecules, they do not break them.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -19,6 +19,7 @@ import {
   Vessel,
   matte,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -142,7 +143,7 @@ export const NAERMYND_TITLE = 'Nærmynd';
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
   // The section opens on one prediction and shows its scenes after it. Nothing of it is kept:
   // it is asked again each time the section opens.
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the screen, where every
   // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
@@ -153,8 +154,8 @@ export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
       revealTop(sceneRef.current, { anyWidth: true, always: true, instant: true });
     }
   }, [predicted]);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [chosen, setChosen] = useState<Liquid['id']>('etanol');
+  const [stepIndex, setStepIndex] = useKept('NaermyndScreen.stepIndex', 0);
+  const [chosen, setChosen] = useKept<Liquid['id']>('NaermyndScreen.chosen', 'etanol');
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
   // The way on stays in one place from step to step, so the second tap of a double tap must

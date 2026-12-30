@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -12,6 +10,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { longName, nuclide, type Nuclide } from '@shared/engine/nuclei';
+import { useKept } from '@shared/hooks';
 import { counted, formatDecimal, useIsWide } from '@shared/utils';
 
 import {
@@ -82,10 +81,10 @@ const EQUAL: Counts = Object.fromEntries(ELEMENTS.map(({ z }) => [z, z]));
 const sign = (step: number) => (step > 0 ? `+${step}` : `−${-step}`);
 
 function Belti({ onDone }: { onDone: () => void }) {
-  const [z, setZ] = useState<number>(ELEMENTS[0].z);
-  const [counts, setCounts] = useState(EQUAL);
+  const [z, setZ] = useKept<number>('Belti.z', ELEMENTS[0].z);
+  const [counts, setCounts] = useKept('Belti.counts', EQUAL);
   /** The stable nuclei met so far. The first one of each element stands in the table. */
-  const [met, setMet] = useState<readonly Nuclide[]>([{ z: 6, a: 12 }]);
+  const [met, setMet] = useKept<readonly Nuclide[]>('Belti.met', [{ z: 6, a: 12 }]);
 
   const element = ELEMENTS.find((one) => one.z === z)!;
   const n = counts[z];

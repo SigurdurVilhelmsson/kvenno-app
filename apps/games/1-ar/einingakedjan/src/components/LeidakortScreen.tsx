@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -8,6 +6,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -29,11 +28,11 @@ import { MassPair, RouteMap } from './LeidakortViews';
 
 /** One journey. The way on appears when the route reaches its end, and stays. */
 function JourneyPage({ journey, onDone }: { journey: Journey; onDone: () => void }) {
-  const [{ route, line }, setTrip] = useState<ReturnType<typeof visit>>({
+  const [{ route, line }, setTrip] = useKept<ReturnType<typeof visit>>('JourneyPage.trip', {
     route: [journey.from],
     line: startLine(journey),
   });
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('JourneyPage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 
   const go = (to: Station) => {
@@ -81,7 +80,7 @@ interface Props {
 }
 
 export function LeidakortScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('LeidakortScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => (index + 1 === PAGES.length ? onComplete() : setIndex((n) => n + 1));
   const page = PAGES[index];

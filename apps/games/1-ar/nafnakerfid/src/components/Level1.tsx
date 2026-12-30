@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { shuffleArray, useArmedAfter, useIsWide, useItemTop, useScreenTop } from '@shared/utils';
 
 import {
@@ -107,18 +108,18 @@ const METAL_OPTIONS: Choice[] = [
  * so it has one try and its answer comes with the verdict.
  */
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [teaching, setTeaching] = useState(true);
-  const [currentRule, setCurrentRule] = useState(0);
+  const [teaching, setTeaching] = useKept('Level1.teaching', true);
+  const [currentRule, setCurrentRule] = useKept('Level1.currentRule', 0);
   // Counts presses of `Áfram`. A rule chip changes the rule too, but keeps
   // focus on itself, like a tab: the rule opens right under the chips.
-  const [rulePage, setRulePage] = useState(0);
+  const [rulePage, setRulePage] = useKept('Level1.rulePage', 0);
 
-  const [items, setItems] = useState(deal);
+  const [items, setItems] = useKept('Level1.items', deal);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
-  const [picked, setPicked] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<string | null>('Level1.picked', null);
+  const [retries, setRetries] = useKept('Level1.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
   const wide = useIsWide();
 
@@ -262,9 +263,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
           total={total}
           onMenu={onBack}
           onAgain={() => {
-            setItems(deal());
+            if (run.restart().fresh) setItems(deal());
             clear();
-            run.restart();
           }}
         />
       </div>

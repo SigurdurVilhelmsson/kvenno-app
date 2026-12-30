@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type ChangeEvent, type KeyboardEvent } from 'react';
 
 import {
   FeedbackPanel,
@@ -12,6 +12,7 @@ import {
   usePhoneOnSide,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
@@ -312,21 +313,21 @@ function IsotopeCard({ sample }: { sample: IsotopeSample }) {
 }
 
 export function Level3({ onBack, onComplete }: Level3Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
   useEscapeKey(onBack, showIntro);
-  const [questions, setQuestions] = useState<Question[]>(generateQuestions);
+  const [questions, setQuestions] = useKept<Question[]>('Level3.questions', generateQuestions);
   const run = usePracticeRun(TOTAL);
   const { index, answered, done, correctCount } = run;
   const question = questions[index];
-  const [input, setInput] = useState('');
+  const [input, setInput] = useKept('Level3.input', '');
   /** The cell picked on an identify-by-particles question. */
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useKept<string | null>('Level3.picked', null);
   /** What the student last answered, so the verdict can read it. */
-  const [given, setGiven] = useState<number | null>(null);
+  const [given, setGiven] = useKept<number | null>('Level3.given', null);
   /** What is in the field could not be read as a number. It is not an answer. */
-  const [unreadable, setUnreadable] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [unreadable, setUnreadable] = useKept('Level3.unreadable', false);
+  const [showHint, setShowHint] = useKept('Level3.showHint', false);
+  const [retries, setRetries] = useKept('Level3.retries', 0);
   // Enter in the answer field waits 400 ms after `Reyna aftur`, as `Athuga` does.
   const afterRetry = useArmedSince(400);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -451,8 +452,7 @@ export function Level3({ onBack, onComplete }: Level3Props) {
   }
 
   const again = () => {
-    setQuestions(generateQuestions());
-    run.restart();
+    if (run.restart().fresh) setQuestions(generateQuestions());
     reset();
   };
 

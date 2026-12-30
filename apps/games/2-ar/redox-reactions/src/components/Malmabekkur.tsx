@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -18,6 +18,7 @@ import {
   usePracticeRun,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -129,8 +130,8 @@ interface Props {
  */
 export function Malmabekkur({ onBack, onComplete }: Props) {
   // The salt picked on the opening page, and the one the bench was started with.
-  const [choice, setChoice] = useState<SaltId | null>(null);
-  const [saltId, setSaltId] = useState<SaltId | null>(null);
+  const [choice, setChoice] = useKept<SaltId | null>('Malmabekkur.choice', null);
+  const [saltId, setSaltId] = useKept<SaltId | null>('Malmabekkur.saltId', null);
   const benchSalt = saltId ?? 'bacl2';
   const salt = saltById(benchSalt);
   const items = useMemo(() => itemsFor(benchSalt), [benchSalt]);
@@ -141,16 +142,16 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
   const item: BenchItem = items[index];
 
   // The predictions come in order: this many are behind the student.
-  const [predicted, setPredicted] = useState(0);
+  const [predicted, setPredicted] = useKept('Malmabekkur.predicted', 0);
   const pending = PREDICTIONS[predicted];
   const predicting = saltId !== null && pending !== undefined && index === pending.before;
 
-  const [labDone, setLabDone] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [typed, setTyped] = useState<Typed>({});
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [labDone, setLabDone] = useKept('Malmabekkur.labDone', 0);
+  const [picked, setPicked] = useKept<string | null>('Malmabekkur.picked', null);
+  const [typed, setTyped] = useKept<Typed>('Malmabekkur.typed', {});
+  const [verdict, setVerdict] = useKept<Verdict | null>('Malmabekkur.verdict', null);
   // An entry that cannot be marked is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useKept<string | null>('Malmabekkur.asking', null);
 
   const clearItem = () => {
     setPicked(null);
@@ -182,7 +183,7 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
     revealSpan(checkRef.current, [cardRef.current, promptRef.current, controlRef.current]);
   }, [itemKey, cardRef]);
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Malmabekkur.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -263,6 +264,7 @@ export function Malmabekkur({ onBack, onComplete }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
+        repeats={false}
         onAgain={() => {
           clearItem();
           setPredicted(0);

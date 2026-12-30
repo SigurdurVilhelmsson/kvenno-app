@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { InfoBox } from '@shared/components';
 import {
   CountedSection,
@@ -7,6 +5,7 @@ import {
   TeachingPage,
   type SectionProps,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import { capital, GLU, LYS, pIOf, SER } from '../data/aminos';
@@ -32,7 +31,7 @@ export function HledslaScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>

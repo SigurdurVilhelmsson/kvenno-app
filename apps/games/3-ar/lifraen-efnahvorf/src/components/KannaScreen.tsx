@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   EquationText,
@@ -10,6 +10,7 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useIsPhone, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -46,7 +47,7 @@ interface Props {
  * rafsækið are named only then.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('KannaScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -130,10 +131,10 @@ function Outcome({ of }: { of: Shown }) {
 const NARROW = 300;
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [picked, setPicked] = useState<readonly string[]>([]);
+  const [picked, setPicked] = useKept<readonly string[]>('Search.picked', []);
   /** Every two that have met, each under the names of both. */
-  const [tried, setTried] = useState<readonly (readonly [string, string])[]>([]);
-  const [found, setFound] = useState(false);
+  const [tried, setTried] = useKept<readonly (readonly [string, string])[]>('Search.tried', []);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const pictureRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLDivElement>(null);

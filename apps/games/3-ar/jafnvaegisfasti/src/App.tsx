@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   ErrorBoundary,
@@ -9,6 +9,7 @@ import {
   Unbroken,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useRevealTopOnDesktop, useScreenTop } from '@shared/utils';
 
@@ -19,7 +20,9 @@ import { NaermyndScreen } from './components/NaermyndScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
-type Screen = 'menu' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+type Screen = (typeof SCREENS)[number];
 
 type Counted = 'aefa' | 'beita';
 
@@ -81,7 +84,7 @@ function Small({ children }: { children: ReactNode }) {
 }
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const mainRef = useRef<HTMLElement>(null);
 
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -100,7 +103,7 @@ function App() {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
-    [completed, updateProgress]
+    [completed, setScreen, updateProgress]
   );
 
   // Parts 2 and 3 end in their own result screen, which stays up: the count is recorded as it
@@ -124,7 +127,7 @@ function App() {
     return completed.includes(phase) ? 'Lokið' : null;
   };
 
-  const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
 
   // Each screen swap starts the new screen at its top with its heading focused:
   // on a phone the page would otherwise stay at the old offset, and focus would

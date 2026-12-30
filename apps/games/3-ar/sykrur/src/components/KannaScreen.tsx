@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -10,6 +10,7 @@ import {
 } from '@shared/components';
 import { FischerView, fischerInWords } from '@shared/components/LineDrawing';
 import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { flatAngle, IN_WATER, KANNA_TITLE, NEW_GROUP, SEARCH, SHARE, SUMMARY } from '../data/kanna';
@@ -33,7 +34,7 @@ interface Props {
  * the new OH lands.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('KannaScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -95,10 +96,10 @@ const WITH_OH = [2, 3, 4, 5, 6];
 const ENOUGH = 3;
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [carbon, setCarbon] = useState<number | null>(null);
-  const [tried, setTried] = useState<readonly number[]>([]);
+  const [carbon, setCarbon] = useKept<number | null>('Search.carbon', null);
+  const [tried, setTried] = useKept<readonly number[]>('Search.tried', []);
   const asked = tried.length >= ENOUGH;
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const questionRef = useRef<HTMLDivElement>(null);
   useRevealAfterCommit(asked, () => ({

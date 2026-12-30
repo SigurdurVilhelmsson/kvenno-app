@@ -1,7 +1,8 @@
-import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useMemo, useRef } from 'react';
 
 import { ErrorBoundary, Header, MenuCard, MenuProgress, MoreGamesLink } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -15,7 +16,9 @@ import { GRUNNUR_SUBTITLE, GRUNNUR_TITLE } from './data/grunnur';
 import { PRACTICE_PROBLEMS } from './data/problems';
 import './styles.css';
 
-type Screen = 'menu' | 'naermynd' | 'grunnur' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'naermynd', 'grunnur', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+type Screen = (typeof SCREENS)[number];
 /** The sections that end in a count: the practice before the phases, and two of the phases. */
 type Counted = 'grunnur' | 'aefa' | 'beita';
 
@@ -65,7 +68,7 @@ const PHASES: {
 ];
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'syrufastinn-progress',
     {
@@ -82,7 +85,7 @@ function App() {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
-    [completed, updateProgress]
+    [completed, setScreen, updateProgress]
   );
 
   // Parts 2 and 3 end in their own result screen, which stays up: the count is
@@ -109,15 +112,18 @@ function App() {
     return completed.includes(phase) ? 'Lokið' : null;
   };
 
-  const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
 
   // The practice before the phases is no phase. Left unfinished, it is the card the menu
   // returns to; once it has a count, the menu goes on to the next phase as from any other.
   const leftFrom = useRef<Screen>('menu');
-  const openSection = useCallback((section: Screen) => {
-    leftFrom.current = section;
-    setScreen(section);
-  }, []);
+  const openSection = useCallback(
+    (section: Screen) => {
+      leftFrom.current = section;
+      setScreen(section);
+    },
+    [setScreen]
+  );
 
   // Each screen swap starts the new screen at its top with its heading focused:
   // the page would otherwise stay at the old offset, and focus would fall to

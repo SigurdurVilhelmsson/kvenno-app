@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { useArmedAfter, useScreenTop } from '../../utils';
 import {
   ActionButton,
@@ -33,7 +34,7 @@ export function CountedSection({
   onComplete,
   onBack,
 }: CountedProps) {
-  const [opened, setOpened] = useState(opening !== undefined);
+  const [opened, setOpened] = useKept('CountedSection.opened', opening !== undefined);
   const run = usePracticeRun(total);
 
   // The result is recorded as its screen opens, once.
@@ -103,13 +104,14 @@ export function TeachingPage({ heading, words, beside, onStart }: TeachingPagePr
 /**
  * What the student has entered for the item on screen. A new item starts empty in the same
  * render, so none is drawn with the last one's entries, and the practice frame stays in place to
- * bring the new prompt into view.
+ * bring the new prompt into view. `name` is for a second one in the same component (`useKept`).
  */
 export function usePerItem<T extends object>(
   index: number,
-  empty: T
+  empty: T,
+  name = 'entry'
 ): [T, (part: Partial<T>) => void] {
-  const [kept, setKept] = useState({ index, entry: empty });
+  const [kept, setKept] = useKept(`usePerItem.${name}`, { index, entry: empty });
   const entry = kept.index === index ? kept.entry : empty;
   if (kept.index !== index) setKept({ index, entry: empty });
   const change = (part: Partial<T>) =>

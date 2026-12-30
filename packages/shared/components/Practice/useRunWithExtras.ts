@@ -1,7 +1,8 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { usePracticeRun } from './usePracticeRun';
-import type { PracticeRun } from './usePracticeRun';
+import type { PracticeRun, RunStart } from './usePracticeRun';
 
 /**
  * A counted section whose last items go beyond the course (`Ítarefni`).
@@ -27,17 +28,17 @@ export interface RunWithExtras {
   extraCount: number;
   /** From the result: starts the Ítarefni items at the first. */
   openExtras: () => void;
-  /** `Æfa aftur`: the taught items again from the first, the count at nothing. */
-  restart: () => void;
+  /** `Æfa aftur`: the taught items again from the first, the count at nothing. As `usePracticeRun`'s. */
+  restart: () => RunStart;
   /** Changes with every swap between the taught items, the result and the Ítarefni items. */
   screenKey: string;
 }
 
 export function useRunWithExtras(taughtCount: number, extraCount: number): RunWithExtras {
-  const taught = usePracticeRun(taughtCount);
-  const extras = usePracticeRun(Math.max(extraCount, 1));
-  const [inExtras, setInExtras] = useState(false);
-  const [round, setRound] = useState(0);
+  const taught = usePracticeRun(taughtCount, { name: 'taught' });
+  const extras = usePracticeRun(Math.max(extraCount, 1), { name: 'extras', counted: false });
+  const [inExtras, setInExtras] = useKept('useRunWithExtras.inExtras', false);
+  const [round, setRound] = useKept('useRunWithExtras.round', 0);
 
   const { restart: restartTaught } = taught;
   const { restart: restartExtras } = extras;
@@ -47,13 +48,14 @@ export function useRunWithExtras(taughtCount: number, extraCount: number): RunWi
     restartExtras();
     setInExtras(true);
     setRound((n) => n + 1);
-  }, [extraCount, restartExtras]);
+  }, [extraCount, restartExtras, setInExtras, setRound]);
 
   const restart = useCallback(() => {
-    restartTaught();
+    const start = restartTaught();
     setInExtras(false);
     setRound((n) => n + 1);
-  }, [restartTaught]);
+    return start;
+  }, [restartTaught, setInExtras, setRound]);
 
   const playingExtras = inExtras && !extras.done;
   const showResult = taught.done && !playingExtras;

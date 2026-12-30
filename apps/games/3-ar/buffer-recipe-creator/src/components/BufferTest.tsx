@@ -1,8 +1,9 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 
 import { EquationText } from '@shared/components';
 import { PARTICLE_COLOR } from '@shared/components/ParticleBeaker';
 import { useContainerWidth } from '@shared/components/ResponsiveContainer';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, printDecimal } from '@shared/utils';
 
 import { bufferAfter, CAPACITY_STEP, capacityAt, waterAfter } from '../engine/profun';
@@ -50,7 +51,7 @@ const ACT =
 export function BufferTest({ pKa, acid, base, acidForm, baseForm }: BufferTestProps) {
   // Running totals of what has gone in. The two neutralise each other, so what acts is the
   // difference between them.
-  const [added, setAdded] = useState({ HCl: 0, NaOH: 0 });
+  const [added, setAdded] = useKept('BufferTest.added', { HCl: 0, NaOH: 0 });
   const net = added.HCl - added.NaOH;
   const start = bufferAfter(pKa, acid, base, 0);
   const now = bufferAfter(pKa, acid, base, net);

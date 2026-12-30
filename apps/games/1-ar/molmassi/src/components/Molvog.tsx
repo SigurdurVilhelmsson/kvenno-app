@@ -1,6 +1,7 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 
 import { BalanceView, LabAction, LabBench, LabField, LabRecord } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { parseStudentNumber, revealSpan, useArmedAfter } from '@shared/utils';
 
 import {
@@ -39,16 +40,19 @@ interface Props {
  * weighs in amu. Nothing is counted against the student and nothing is red.
  */
 export function Molvog({ onDone }: Props) {
-  const [substanceId, setSubstanceId] = useState<SubstanceId>(SCALE_SUBSTANCES[0].id);
-  const [typed, setTyped] = useState('');
+  const [substanceId, setSubstanceId] = useKept<SubstanceId>(
+    'Molvog.substanceId',
+    SCALE_SUBSTANCES[0].id
+  );
+  const [typed, setTyped] = useKept('Molvog.typed', '');
   /** What lies on the pan, g: nothing until the first weighing of a substance. */
-  const [onPan, setOnPan] = useState<number | null>(null);
-  const [refused, setRefused] = useState(false);
+  const [onPan, setOnPan] = useKept<number | null>('Molvog.onPan', null);
+  const [refused, setRefused] = useKept('Molvog.refused', false);
   /** The weighing that was a mole, g, for each substance that has one. */
-  const [moles, setMoles] = useState<Partial<Record<SubstanceId, number>>>({});
+  const [moles, setMoles] = useKept<Partial<Record<SubstanceId, number>>>('Molvog.moles', {});
   /** Weighings of each substance that were not a mole, until one is. */
-  const [misses, setMisses] = useState<Partial<Record<SubstanceId, number>>>({});
-  const [weighings, setWeighings] = useState(0);
+  const [misses, setMisses] = useKept<Partial<Record<SubstanceId, number>>>('Molvog.misses', {});
+  const [weighings, setWeighings] = useKept('Molvog.weighings', 0);
 
   const substance = substanceOf(substanceId);
   const recorded = Object.keys(moles).length;

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { GLASS_LINE, WATER, lighter, liquid } from '@shared/components';
 import { ParticleGlyph } from '@shared/components/ParticleBeaker';
+import { useKept } from '@shared/hooks';
 
 /**
  * NaOH(s) → Na⁺(aq) + OH⁻(aq), drawn as a small solid whose units come apart
@@ -37,7 +38,7 @@ function ease(t: number): number {
 }
 
 export function NaOHDissolve({ still }: { still: boolean }) {
-  const [t, setT] = useState(still ? PERIOD : 0);
+  const [t, setT] = useKept('NaOHDissolve.t', still ? PERIOD : 0);
 
   useEffect(() => {
     if (still) {
@@ -52,7 +53,7 @@ export function NaOHDissolve({ still }: { still: boolean }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [still]);
+  }, [setT, still]);
 
   // Hold the solid, take it apart over two seconds, hold the ions.
   const k = still ? 1 : ease((t - 1) / 2);

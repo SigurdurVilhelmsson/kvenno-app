@@ -6,9 +6,10 @@
  * draws. The glasses are in `HalvingViews.tsx`.
  */
 
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { ActionButton, PredictionStep, SectionBar, Unbroken } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -38,7 +39,7 @@ interface NaermyndScreenProps {
  * is kept: it is asked again each time the section opens.
  */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the screen, where every
   // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
@@ -84,8 +85,8 @@ function NaermyndScenes({
   onBack,
   sceneRef,
 }: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [freeT, setFreeT] = useState(9);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [freeT, setFreeT] = useKept('NaermyndScenes.freeT', 9);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
   // The way on stays in one place from step to step, so the second tap of a double tap must

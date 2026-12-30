@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import { LabAction } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   isPhone,
@@ -41,8 +42,8 @@ interface Props {
 }
 
 export function KannaBench({ onComplete }: Props) {
-  const [index, setIndex] = useState(0);
-  const [poured, setPoured] = useState<Set<string>>(new Set());
+  const [index, setIndex] = useKept('KannaBench.index', 0);
+  const [poured, setPoured] = useKept<Set<string>>('KannaBench.poured', new Set());
 
   const scenario = SCENARIOS[index];
   const { reaction } = scenario;

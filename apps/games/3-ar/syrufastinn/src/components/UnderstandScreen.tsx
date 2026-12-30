@@ -19,10 +19,11 @@
  * one.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { InfoBox, SectionBar, STEP_CHIP } from '@shared/components';
 import { APPENDIX_D2_BASES } from '@shared/data/appendix-d';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   formatScientific,
@@ -57,7 +58,7 @@ interface UnderstandScreenProps {
 }
 
 export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('UnderstandScreen.step', 0);
   const phone = useIsPhone();
 
   // A step change from the buttons under the step would otherwise open the

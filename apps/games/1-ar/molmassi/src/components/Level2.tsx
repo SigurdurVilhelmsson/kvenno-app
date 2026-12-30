@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import {
   countForm,
@@ -424,22 +425,22 @@ export const NOT_POSITIVE = 'Svarið þarf að vera stærra en núll.';
  * wrong one. An entry that is no number is asked for again and is not a try.
  */
 export function Level2({ title, onBack, onComplete, initialProgress }: Level2Props) {
-  const [showIntro, setShowIntro] = useState(!initialProgress);
+  const [showIntro, setShowIntro] = useKept('Level2.showIntro', !initialProgress);
   useEscapeKey(onBack, showIntro);
-  const [problems, setProblems] = useState<Problem[]>(generateAllProblems);
-  const run = usePracticeRun(TOTAL);
+  const [problems, setProblems] = useKept<Problem[]>('Level2.problems', generateAllProblems);
+  const run = usePracticeRun(TOTAL, { question: (i) => problems[i].questionText });
   const { index, answered, done } = run;
   const problem = problems[index];
   const count = isCount(problem.correctAnswer);
 
-  const [input, setInput] = useState('');
+  const [input, setInput] = useKept('Level2.input', '');
   // The power of ten beside the digits, where the answer is a count of particles.
-  const [power, setPower] = useState('');
-  const [showPT, setShowPT] = useState(false);
+  const [power, setPower] = useKept('Level2.power', '');
+  const [showPT, setShowPT] = useKept('Level2.showPT', false);
   // The number the verdict on screen is about.
-  const [given, setGiven] = useState<number | null>(null);
-  const [alert, setAlert] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [given, setGiven] = useKept<number | null>('Level2.given', null);
+  const [alert, setAlert] = useKept<string | null>('Level2.alert', null);
+  const [retries, setRetries] = useKept('Level2.retries', 0);
 
   const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -585,9 +586,8 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
           total={TOTAL}
           onMenu={onBack}
           onAgain={() => {
-            setProblems(generateAllProblems());
+            if (run.restart().fresh) setProblems(generateAllProblems());
             clearItem();
-            run.restart();
           }}
         />
       </div>

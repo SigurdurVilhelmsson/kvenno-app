@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
+import { useKept } from '@shared/hooks';
 import { revealSpan } from '@shared/utils';
 
 import { flip, orient, type Equivalence, type Orientation } from '../engine/units';
@@ -25,7 +26,10 @@ export interface LessonProps {
  * density in part 1, molarity on the page that opens the set with solutions.
  */
 export function Lesson({ heading, statement, equivalence, forwardUse, flippedUse }: LessonProps) {
-  const [orientation, setOrientation] = useState<Orientation>('forward');
+  const [orientation, setOrientation] = useKept<Orientation>(
+    `Lesson.orientation.${equivalence.id}`,
+    'forward'
+  );
   const oriented = orient(equivalence, orientation);
   const headingId = useId();
 

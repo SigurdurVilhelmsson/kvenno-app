@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ErrorBoundary,
   Header,
@@ -8,6 +6,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -19,7 +18,17 @@ import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NaermyndScreen } from './components/NaermyndScreen';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'naermynd' | 'heildun' | 'hradabekkur' | 'level1' | 'level2' | 'level3';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'naermynd',
+  'heildun',
+  'hradabekkur',
+  'level1',
+  'level2',
+  'level3',
+] as const;
+type ActiveLevel = (typeof SCREENS)[number];
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -58,7 +67,7 @@ const DEFAULT_PROGRESS: Progress = {
 };
 
 function App() {
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'kinetics-progress',
     DEFAULT_PROGRESS

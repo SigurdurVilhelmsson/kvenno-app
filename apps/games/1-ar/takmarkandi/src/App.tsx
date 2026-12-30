@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ErrorBoundary,
   Header,
@@ -8,6 +6,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -20,7 +19,9 @@ import { BLODRUR_CARD, BLODRUR_TITLE } from './data/blodrur';
 
 import './styles.css';
 
-type Screen = 'menu' | 'blodrur' | 'level1' | 'level2' | 'level3' | 'alOgKopar';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'blodrur', 'level1', 'level2', 'level3', 'alOgKopar'] as const;
+type Screen = (typeof SCREENS)[number];
 
 type Level = 1 | 2 | 3;
 
@@ -81,7 +82,7 @@ const DEFAULT_PROGRESS: Progress = {
 };
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'takmarkandi-levels-progress',
     DEFAULT_PROGRESS

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 
 import {
   ActionButton,
@@ -7,6 +7,7 @@ import {
   type ItemPictures,
   type SectionProps,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useArmedAfter } from '@shared/utils';
 
 import {
@@ -97,7 +98,7 @@ function ExplainPage({ onDone }: { onDone: () => void }) {
         </div>
         <div className="mt-4 space-y-4 lg:mt-0">
           {EXPLAIN.questions.map((q) => (
-            <OwnWords key={q.id} question={q.question} model={q.model} />
+            <OwnWords key={q.id} name={q.id} question={q.question} model={q.model} />
           ))}
         </div>
       </div>
@@ -108,9 +109,10 @@ function ExplainPage({ onDone }: { onDone: () => void }) {
   );
 }
 
-function OwnWords({ question, model }: { question: string; model: string }) {
+function OwnWords({ name, question, model }: { name: string; question: string; model: string }) {
   const id = useId();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useKept(`OwnWords.${name}.open`, false);
+  const [words, setWords] = useKept(`OwnWords.${name}.words`, '');
   return (
     <div>
       <label htmlFor={id} className="block font-semibold text-warm-800 phone:text-sm">
@@ -119,6 +121,8 @@ function OwnWords({ question, model }: { question: string; model: string }) {
       <textarea
         id={id}
         rows={2}
+        value={words}
+        onChange={(event) => setWords(event.target.value)}
         className="mt-1 w-full rounded-xl border-2 border-warm-300 bg-white px-3 py-2 text-base text-warm-900 focus:border-kvenno-orange focus:outline-none"
       />
       {open ? (

@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -25,6 +26,18 @@ import { oxidationRules } from './data/oxidation-numbers';
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
   'menu' | 'naermynd' | Medium | 'kerspenna' | 'malmabekkur' | 'level1' | 'level2' | 'level3';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS: readonly ActiveLevel[] = [
+  'menu',
+  'naermynd',
+  'level1',
+  'level2',
+  'level3',
+  'malmabekkur',
+  'syra',
+  'basi',
+  'kerspenna',
+];
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -109,7 +122,7 @@ function openedFromYear3(): boolean {
 function App() {
   const [fromYear3] = useState(openedFromYear3);
   const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'redox-reactions-progress',
     DEFAULT_PROGRESS

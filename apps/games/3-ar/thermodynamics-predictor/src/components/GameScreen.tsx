@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import {
   EntryAlert,
@@ -10,7 +10,9 @@ import {
   SectionBar,
   usePracticeRun,
   VerdictDetail,
+  repeatIsAsked,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   counted,
   focusTarget,
@@ -144,9 +146,11 @@ function termReasoning(problem: Problem, temperature: number): string {
 
 export function GameScreen(props: Props) {
   const { mode, difficulty, onComplete, onBack } = props;
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('GameScreen.result', null);
+  const [round, setRound] = useKept('GameScreen.round', 0);
   const total = PROBLEMS[difficulty].length;
+  // A level plays every problem once, in a shuffled order that a practice of the missed ones keeps.
+  const [deck, setDeck] = useKept('GameScreen.deck', () => practiceDeck(PROBLEMS[difficulty]));
 
   // The result opens at its top with its heading focused, and so does a new round.
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
@@ -160,6 +164,7 @@ export function GameScreen(props: Props) {
           total={total}
           onMenu={onBack}
           onAgain={() => {
+            if (!repeatIsAsked()) setDeck(practiceDeck(PROBLEMS[difficulty]));
             setResult(null);
             setRound((n) => n + 1);
           }}
@@ -172,6 +177,7 @@ export function GameScreen(props: Props) {
     <Play
       key={round}
       {...props}
+      deck={deck}
       onDone={(correct) => {
         setResult(correct);
         onComplete(correct, total);
@@ -189,39 +195,43 @@ interface Parts {
 function Play({
   mode,
   difficulty,
+  deck,
   onChallengeAnswer,
   onBack,
   onDone,
-}: Props & { onDone: (correct: number) => void }) {
+}: Props & { deck: Problem[]; onDone: (correct: number) => void }) {
   const practice = mode === 'learning';
   const wide = useIsWide();
   const pool = PROBLEMS[difficulty];
 
-  // A level plays every problem once, in a shuffled order; Keppnishamur draws at random.
-  const deck = useMemo(() => practiceDeck(pool), [pool]);
+  // A level plays its deck; Keppnishamur draws at random.
   const run = usePracticeRun(deck.length);
   const draw = () => pool[Math.floor(Math.random() * pool.length)];
-  const [drawn, setDrawn] = useState<Problem>(draw);
-  const [draws, setDraws] = useState(0);
+  const [drawn, setDrawn] = useKept<Problem>('Play.drawn', draw);
+  const [draws, setDraws] = useKept('Play.draws', 0);
   const problem = practice ? deck[run.index] : drawn;
 
-  const [temperature, setTemperature] = useState(problem.defaultTemp);
+  const [temperature, setTemperature] = useKept('Play.temperature', problem.defaultTemp);
   /** The temperature the answer was checked at, from the first check on. */
-  const [gradedTemp, setGradedTemp] = useState<number | null>(null);
-  const [typed, setTyped] = useState('');
-  const [pick, setPick] = useState<Spontaneity | ''>('');
-  const [parts, setParts] = useState<Parts | null>(null);
-  const [slip, setSlip] = useState<SumSlip | null>(null);
+  const [gradedTemp, setGradedTemp] = useKept<number | null>('Play.gradedTemp', null);
+  const [typed, setTyped] = useKept('Play.typed', '');
+  const [pick, setPick] = useKept<Spontaneity | ''>('Play.pick', '');
+  const [parts, setParts] = useKept<Parts | null>('Play.parts', null);
+  const [slip, setSlip] = useKept<SumSlip | null>('Play.slip', null);
   // An entry that is not a number is not a try: the field stays open.
-  const [unreadable, setUnreadable] = useState(false);
-  const [refusals, setRefusals] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [unreadable, setUnreadable] = useKept('Play.unreadable', false);
+  const [refusals, setRefusals] = useKept('Play.refusals', 0);
+  const [retries, setRetries] = useKept('Play.retries', 0);
 
   // Keppnishamur's own state: one try, a clock, and the run's points and streak.
-  const [timed, setTimed] = useState({ answered: false, right: false, timedOut: false });
-  const [timeLeft, setTimeLeft] = useState(CHALLENGE_SECONDS);
-  const [stats, setStats] = useState({ score: 0, streak: 0, bestStreak: 0 });
-  const [points, setPoints] = useState(0);
+  const [timed, setTimed] = useKept('Play.timed', {
+    answered: false,
+    right: false,
+    timedOut: false,
+  });
+  const [timeLeft, setTimeLeft] = useKept('Play.timeLeft', CHALLENGE_SECONDS);
+  const [stats, setStats] = useKept('Play.stats', { score: 0, streak: 0, bestStreak: 0 });
+  const [points, setPoints] = useKept('Play.points', 0);
 
   const answered = practice ? run.answered : timed.answered;
   const isRight = practice ? run.isRight : timed.right;
@@ -337,11 +347,11 @@ function Play({
 
   const next = () => {
     if (practice) {
-      if (run.isLast) {
+      if (run.nextIndex === null) {
         onDone(run.correctCount);
         return;
       }
-      open(deck[run.index + 1]);
+      open(deck[run.nextIndex]);
       run.next();
       return;
     }

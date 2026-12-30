@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { InfoBox, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { printDecimal, revealSpan, useArmedAfter, useIsWide } from '@shared/utils';
 
 import { TEMPERATURE_TITLE } from '../levels';
@@ -39,9 +40,9 @@ const OUTCOME = {
 
 export function KonnunScreen({ onStart, onBack }: Props) {
   const wide = useIsWide();
-  const [temperature, setTemperature] = useState(START_T);
+  const [temperature, setTemperature] = useKept('KonnunScreen.temperature', START_T);
   // Whether the slider has been past the point where the reaction stops being spontaneous.
-  const [crossed, setCrossed] = useState(false);
+  const [crossed, setCrossed] = useKept('KonnunScreen.crossed', false);
   const sliderRef = useRef<HTMLInputElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const tugRef = useRef<HTMLDivElement>(null);

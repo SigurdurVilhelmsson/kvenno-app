@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -8,6 +8,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useItemTop } from '@shared/utils';
 
 import {
@@ -40,9 +41,9 @@ const Note = ({ phone = false }: { phone?: boolean }) => (
 );
 
 function Workshop({ onDone }: { onDone: () => void }) {
-  const [atom, setAtom] = useState<Atom>(CARBON_12);
+  const [atom, setAtom] = useKept<Atom>('Workshop.atom', CARBON_12);
   /** The atom that first met each find, by the find's id. */
-  const [met, setMet] = useState<Record<string, Atom>>({});
+  const [met, setMet] = useKept<Record<string, Atom>>('Workshop.met', {});
   // The line is about the atom on screen, whether or not it is the first of its kind.
   const line =
     FINDS.filter((find) => find.met(atom))
@@ -110,7 +111,7 @@ interface Props {
 }
 
 export function AtomsmidjaScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('AtomsmidjaScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => setIndex((n) => n + 1);
   // The card that opened the section has gone with the menu, so the section's name takes focus.

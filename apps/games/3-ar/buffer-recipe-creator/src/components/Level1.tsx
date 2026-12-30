@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { ActionButton, InfoBox, ResultScreen, SectionBar } from '@shared/components';
 import { PARTICLE_COLOR } from '@shared/components/ParticleBeaker';
 import { tokenCss } from '@shared/components/Shaded';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -77,9 +78,9 @@ const ADD = `${GREY} bg-warm-700 text-white hover:bg-warm-800 ${AT_LIMIT}`;
  * No calculation is asked for here; that is part 2.
  */
 export default function Level1({ onComplete, onBack }: Level1Props) {
-  const [index, setIndex] = useState(0);
-  const [mix, setMix] = useState(() => startMixture(0));
-  const [done, setDone] = useState(false);
+  const [index, setIndex] = useKept('Level1.index', 0);
+  const [mix, setMix] = useKept('Level1.mix', () => startMixture(0));
+  const [done, setDone] = useKept('Level1.done', false);
   const phone = useIsPhone();
   const wide = useIsWide();
 

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { TriangleAlert } from 'lucide-react';
 
@@ -12,6 +12,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -59,7 +60,7 @@ const VIEW_CHIP =
 export function Level2({ onComplete, onBack }: Level2Props) {
   // Teach before test (docs/REVIEW-QUEUE.md C6): the level opens on a worked walkthrough of
   // a molecule it never asks for, PCl₃, and the student's own drawing starts after it.
-  const [page, setPage] = useState<'example' | 'practice'>('example');
+  const [page, setPage] = useKept<'example' | 'practice'>('Level2.page', 'example');
   // One molecule at a time. The board is the game's own instrument: a drawing is changed and
   // checked until it is right, so the run only ever hears of a right one, and the shared
   // second try does not come into it. What it gives is the place in the section, the action
@@ -67,14 +68,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, total } = run;
   // Molecules finished with the solution open: right, and not counted.
-  const [uncounted, setUncounted] = useState(0);
-  const [solutionShown, setSolutionShown] = useState(false);
-  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
-  const [hintsRevealed, setHintsRevealed] = useState(0);
-  const [round, setRound] = useState(0);
+  const [solutionShown, setSolutionShown] = useKept('Level2.solutionShown', false);
+  const [viewMode, setViewMode] = useKept<'2d' | '3d'>('Level2.viewMode', '2d');
+  const [hintsRevealed, setHintsRevealed] = useKept('Level2.hintsRevealed', 0);
+  const [round, setRound] = useKept('Level2.round', 0);
 
   const challenge = challenges[index];
-  const correct = run.correctCount - uncounted;
+  const correct = run.correctCount;
   const wide = useIsWide();
   // The finished molecule stands beside its verdict where the screen is wide and short.
   const sideBySide = usePhoneLand() || wide;
@@ -140,8 +140,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const handleDrawingComplete = (right: boolean) => {
     if (!right) return;
-    if (solutionShown) setUncounted((n) => n + 1);
-    run.check(true);
+    run.check(true, solutionShown);
   };
 
   const clearItem = () => {
@@ -157,7 +156,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const handleAgain = () => {
     clearItem();
-    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };

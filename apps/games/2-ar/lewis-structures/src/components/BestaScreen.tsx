@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   revealSpan,
   shuffleArray,
@@ -174,21 +175,22 @@ function BestaExample({ onDone }: { onDone: () => void }) {
  * (`docs/game-ux-standard.md`).
  */
 export function BestaScreen({ onComplete, onBack }: Props) {
-  const [page, setPage] = useState<'example' | 'practice'>('example');
+  const [page, setPage] = useKept<'example' | 'practice'>('BestaScreen.page', 'example');
   const run = usePracticeRun(BESTA_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [selected, setSelected] = useKept<string | null>('BestaScreen.selected', null);
+  const [retrying, setRetrying] = useKept('BestaScreen.retrying', false);
+  const [round, setRound] = useKept('BestaScreen.round', 0);
   const wide = useIsWide();
 
   const item: BestaItem = BESTA_ITEMS[Math.min(index, BESTA_ITEMS.length - 1)];
   const { best } = answerOf(item);
   // The data lists the preferred formula first. Shuffled once per question, so the list holds
   // still while the student answers.
-  const candidates = useMemo(
+  const candidates = useKeptMemo(
+    'BestaScreen.candidates',
     () => shuffleArray(BESTA_ITEMS[Math.min(index, BESTA_ITEMS.length - 1)].candidates),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [index, round]
   );
   const picked = candidates.find((c) => c.id === selected);

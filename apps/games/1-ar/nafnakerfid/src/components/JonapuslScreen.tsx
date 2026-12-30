@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useItemTop } from '@shared/utils';
 
 import { formulaOf, ionLabel, lowestCounts, type Ion } from '../data/ions';
@@ -82,14 +83,14 @@ interface Table {
 }
 
 function PuzzlePage({ onDone }: { onDone: () => void }) {
-  const [table, setTable] = useState<Table>({
+  const [table, setTable] = useKept<Table>('PuzzlePage.table', {
     plus: METALS[0],
     minus: NONMETALS[1],
     cation: 1,
     anion: 1,
   });
   /** The compounds made so far. One that has been made stays made, whatever is tried after it. */
-  const [made, setMade] = useState<string[]>([]);
+  const [made, setMade] = useKept<string[]>('PuzzlePage.made', []);
   const done = made.length === PAIRS.length;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
   const { plus, minus } = table;
@@ -295,7 +296,7 @@ interface Props {
 }
 
 export function JonapuslScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('JonapuslScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => (index + 1 === PAGES ? onComplete() : setIndex((n) => n + 1));
   // The card that opened the section has gone with the menu, so the section's name takes focus.

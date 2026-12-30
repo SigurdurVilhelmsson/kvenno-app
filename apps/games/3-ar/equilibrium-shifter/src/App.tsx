@@ -9,6 +9,7 @@ import {
   MenuProgress,
   MoreGamesLink,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useProgress, useGameProgress } from '@shared/hooks';
 import { focusTarget, isPhone, revealTop, revealSpan } from '@shared/utils';
 
@@ -39,7 +40,9 @@ const LEARNING_KEY = 'equilibrium-shifter-laerdomshamur';
 /** The best run of Jafnvægistilraunin, kept apart for the same reason. */
 const LAB_KEY = 'equilibrium-shifter-tilraun';
 
-/** A screen of the game: the menu, a run in one of the two modes, or the class's lab. */
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'aefing', 'keppni', 'tilraun'] as const;
+/** What stands on the page: a run in either mode is one kind of screen. */
 type Screen = 'menu' | 'game' | 'tilraun';
 
 /** What opened the screen that is being left, so focus can return to it on the menu. */
@@ -67,8 +70,17 @@ function App() {
     },
   });
 
-  const [screen, setScreen] = useState<Screen>('menu');
-  const [gameMode, setGameMode] = useState<GameMode>('learning');
+  const challengeUnlocked = progress.problemsCompleted >= CHALLENGE_UNLOCK_THRESHOLD;
+  // An address opens no more than the menu does.
+  const [place, setPlace] = useScreen<(typeof SCREENS)[number]>(
+    'menu',
+    challengeUnlocked ? SCREENS : SCREENS.filter((id) => id !== 'keppni')
+  );
+  const screen: Screen = place === 'aefing' || place === 'keppni' ? 'game' : place;
+  // The mode stays while its screen fades out to the menu.
+  const modeRef = useRef<GameMode>('learning');
+  if (screen === 'game') modeRef.current = place === 'keppni' ? 'challenge' : 'learning';
+  const gameMode = modeRef.current;
   /** One more for each start, so a mode opened again is a new run. */
   const [runId, setRunId] = useState(0);
 
@@ -186,20 +198,18 @@ function App() {
 
   const startGame = (mode: GameMode) => {
     openerRef.current = mode;
-    setGameMode(mode);
     setRunId((n) => n + 1);
-    setScreen('game');
+    setPlace(mode === 'challenge' ? 'keppni' : 'aefing');
   };
 
   const startLab = () => {
     openerRef.current = 'tilraun';
     setRunId((n) => n + 1);
-    setScreen('tilraun');
+    setPlace('tilraun');
   };
 
-  const goToMenu = () => setScreen('menu');
+  const goToMenu = () => setPlace('menu');
 
-  const challengeUnlocked = progress.problemsCompleted >= CHALLENGE_UNLOCK_THRESHOLD;
   const remaining = CHALLENGE_UNLOCK_THRESHOLD - progress.problemsCompleted;
   // A run saved before the runs had ten questions was of any length, so it shows as done.
   const learningResult =

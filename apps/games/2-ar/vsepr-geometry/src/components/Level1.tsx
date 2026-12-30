@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   revealSpan,
   shuffleArray,
@@ -86,16 +87,16 @@ function QuestionPicture({
 
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Teach before test: the level opens on the shapes to explore, and the questions follow.
-  const [page, setPage] = useState<'explore' | 'practice'>('explore');
+  const [page, setPage] = useKept<'explore' | 'practice'>('Level1.page', 'explore');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(PART1_QUESTIONS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
+  const [selected, setSelected] = useKept<string | null>('Level1.selected', null);
+  const [showHint, setShowHint] = useKept('Level1.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [hintAsked, setHintAsked] = useKept('Level1.hintAsked', false);
+  const [retrying, setRetrying] = useKept('Level1.retrying', false);
+  const [round, setRound] = useKept('Level1.round', 0);
   const phone = useIsPhone();
   const wide = useIsWide();
 
@@ -103,9 +104,10 @@ export function Level1({ onComplete, onBack }: Level1Props) {
 
   // The options are shuffled once per question and hold still while the student answers.
   // Each option's own `correct` flag travels with it.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level1.options',
     () => shuffleArray([...PART1_QUESTIONS[index].options]),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [index, round]
   );
   const picked = options.find((option) => option.id === selected);

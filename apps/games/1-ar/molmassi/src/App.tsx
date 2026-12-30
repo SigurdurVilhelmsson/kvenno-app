@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ErrorBoundary,
   Header,
@@ -8,6 +6,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -16,7 +15,9 @@ import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
 
-type AppMode = 'menu' | 'kanna' | 'level1' | 'level2' | 'level3';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'kanna', 'level1', 'level2', 'level3'] as const;
+type AppMode = (typeof SCREENS)[number];
 
 /**
  * What the game remembers: which levels are done, and the best count of right
@@ -65,7 +66,7 @@ const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
 };
 
 function App() {
-  const [mode, setMode] = useState<AppMode>('menu');
+  const [mode, setMode] = useScreen<AppMode>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'molhugtakidProgress',
     DEFAULT_PROGRESS

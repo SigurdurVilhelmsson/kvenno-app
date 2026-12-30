@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 
 import {
   EntryAlert,
@@ -11,6 +11,7 @@ import {
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -205,10 +206,10 @@ function Solution({ p }: { p: GibbsKProblem }) {
 export function GibbsKScreen({ onComplete, onBack }: Props) {
   // The teaching page first, then the problems. A round under way is kept while the teaching
   // page is read again: it stays mounted, out of sight.
-  const [page, setPage] = useState<'skilja' | 'aefa'>('skilja');
-  const [started, setStarted] = useState(false);
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [page, setPage] = useKept<'skilja' | 'aefa'>('GibbsKScreen.page', 'skilja');
+  const [started, setStarted] = useKept('GibbsKScreen.started', false);
+  const [result, setResult] = useKept<number | null>('GibbsKScreen.result', null);
+  const [round, setRound] = useKept('GibbsKScreen.round', 0);
   const total = GIBBS_K_PROBLEMS.length;
 
   // Each of the three opens at its top with its heading focused.
@@ -276,7 +277,7 @@ function Teach({
   onBack: () => void;
 }) {
   const wide = useIsWide();
-  const [slider, setSlider] = useState<number>(SLIDER.start);
+  const [slider, setSlider] = useKept<number>('Teach.slider', SLIDER.start);
   const exploreK = kFromDeltaG(slider, EXPLORE_T);
   const decade = kJPerDecade(EXPLORE_T);
   const logK = Math.log10(exploreK);
@@ -450,15 +451,15 @@ function Run({
   onDone: (correct: number) => void;
 }) {
   const run = usePracticeRun(GIBBS_K_PROBLEMS.length);
-  const [mantissa, setMantissa] = useState('');
-  const [exponent, setExponent] = useState('');
-  const [typedG, setTypedG] = useState('');
-  const [slip, setSlip] = useState<GibbsSlip | null>(null);
-  const [powerOff, setPowerOff] = useState(false);
+  const [mantissa, setMantissa] = useKept('Run.mantissa', '');
+  const [exponent, setExponent] = useKept('Run.exponent', '');
+  const [typedG, setTypedG] = useKept('Run.typedG', '');
+  const [slip, setSlip] = useKept<GibbsSlip | null>('Run.slip', null);
+  const [powerOff, setPowerOff] = useKept('Run.powerOff', false);
   // An entry that cannot be read is not a try: the fields stay open and the answer hidden.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [refusals, setRefusals] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('Run.invalid', null);
+  const [refusals, setRefusals] = useKept('Run.refusals', 0);
+  const [retries, setRetries] = useKept('Run.retries', 0);
   const answerLabelId = useId();
   const answerRef = useRef<HTMLDivElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);

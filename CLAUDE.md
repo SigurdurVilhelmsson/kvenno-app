@@ -639,6 +639,12 @@ shared parts in `packages/shared/components/Practice/` build them:
   orange, nothing is coloured right or wrong, and `choiceReason` words the reason under the verdict.
   Short answers in columns take `centered` and `large`; a class for alignment, size or weight in
   `optionClassName` loses to the option's own (Tailwind's rule order), and the guard fails on one.
+- **`useScreen`, `useKept` and `useKeptMemo`** (`@shared/hooks`, 2026-12-30): every section has an
+  address (`#<section>`), Back goes to the menu and a reload keeps the run. Hold a run's state with
+  `useKept('Level2.problems', …)`, never `useState`. Two states of one name on screen at once lose
+  the whole run, so a part that can stand twice does not use a fixed name; compare kept values by id.
+- **`ResultScreen` shows first tries and lists what did not count** (2026-12-30), with
+  `Æfa bara þetta`; `usePracticeRun` keeps the record. The count itself is unchanged.
 - `PredictionStep`: predict, then see (`Spá`, `Sjá hvað gerist`, `Áfram`). Never counted.
 - `ExplorePage`, `ExploreOnward` and `useExploreOnward`: a page to try things on, where the student
   searches for a rule and it is named only once found. `Unbroken` keeps the part of a sentence in

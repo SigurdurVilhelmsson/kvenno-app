@@ -1,4 +1,4 @@
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -12,6 +12,7 @@ import {
   Unbroken,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { shuffleArray, useIsWide, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -27,6 +28,7 @@ import {
   slipText,
   whyText,
   writtenAs,
+  type JafnaMyndItem,
   type Sides,
 } from '../data/jafna-mynd';
 import { MoleculeUnit } from './MoleculeTray';
@@ -45,9 +47,9 @@ interface Props {
 }
 
 export function JafnaMyndScreen({ onComplete, onBack }: Props) {
-  const [page, setPage] = useState<'teach' | 'play'>('teach');
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [page, setPage] = useKept<'teach' | 'play'>('JafnaMyndScreen.page', 'teach');
+  const [result, setResult] = useKept<number | null>('JafnaMyndScreen.result', null);
+  const [round, setRound] = useKept('JafnaMyndScreen.round', 0);
 
   // Each of the three opens at its top with its heading focused.
   useScreenTop(result !== null ? 'done' : `${page}-${round}`, { anyWidth: true });
@@ -180,14 +182,25 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
   );
 }
 
+/** An item in one line, for the result's list of what was missed. A picture is named by its reactants. */
+function asked({ kind, sides }: JafnaMyndItem): string {
+  if (kind === 'term') return `Hvaða mynd sýnir ${writtenAs(sides)}?`;
+  if (kind === 'toPicture') return `Hvaða mynd á við jöfnuna ${writtenAs(sides)}?`;
+  return `Hvaða jafna á við myndina af ${sides.left.map((term) => term.formula).join(' og ')}?`;
+}
+
 /** One round of the eight items. Each item's options are shuffled once, as the round opens. */
 function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
-  const run = usePracticeRun(JAFNA_MYND_ITEMS.length);
+  const run = usePracticeRun(JAFNA_MYND_ITEMS.length, {
+    question: (i) => asked(JAFNA_MYND_ITEMS[i]),
+  });
   const wide = useIsWide();
-  const [orders] = useState(() => JAFNA_MYND_ITEMS.map((item) => shuffleArray(optionsOf(item))));
-  const [picked, setPicked] = useState<string | null>(null);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [orders] = useKept('Run.orders', () =>
+    JAFNA_MYND_ITEMS.map((item) => shuffleArray(optionsOf(item)))
+  );
+  const [picked, setPicked] = useKept<string | null>('Run.picked', null);
+  const [hint, setHint] = useKept('Run.hint', false);
+  const [retries, setRetries] = useKept('Run.retries', 0);
   const optionsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);

@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { FeedbackPanel } from '../FeedbackPanel';
 import {
   EntryAlert,
@@ -65,8 +66,8 @@ const NOTHING_SAID: { hint: boolean; asking: string | null } = { hint: false, as
 /** A task in the practice loop. It stays mounted from one item to the next. */
 export function OneTask({ run, task, above }: { run: PracticeRun; task: AnyTask; above?: string }) {
   const [entry, change] = usePerItem(run.index, task.empty);
-  const [{ hint, asking }, say] = usePerItem(run.index, NOTHING_SAID);
-  const [retries, setRetries] = useState(0);
+  const [{ hint, asking }, say] = usePerItem(run.index, NOTHING_SAID, 'said');
+  const [retries, setRetries] = useKept('OneTask.retries', 0);
   const controlRef = useRef<HTMLDivElement>(null);
   const { answered } = run;
   const out = answered && (run.isRight || run.showAnswer);

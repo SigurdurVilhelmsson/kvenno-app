@@ -7,9 +7,8 @@
  * the method; the key and the working come with the last verdict.
  */
 
-import { useState } from 'react';
-
 import { InfoBox, Segments } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { molarMassOf, printDecimal } from '@shared/utils';
 
 import { LAUSNIR_ITEMS, type LausnirItem, type NumericItem, type PointItem } from '../data/lausnir';
@@ -261,8 +260,11 @@ const KANNA_SOLUTES = [
 
 /** Water with a solute in it: the particle molality moves the boiling and freezing points. */
 function Kanna() {
-  const [solute, setSolute] = useState<(typeof KANNA_SOLUTES)[number]['id']>('sukrosi');
-  const [m, setM] = useState(1);
+  const [solute, setSolute] = useKept<(typeof KANNA_SOLUTES)[number]['id']>(
+    'Kanna.solute',
+    'sukrosi'
+  );
+  const [m, setM] = useKept('Kanna.m', 1);
   const i = KANNA_SOLUTES.find((s) => s.id === solute)!.i;
   const bp = boilingPoint('vatn', m, i);
   const fp = freezingPoint('vatn', m, i);

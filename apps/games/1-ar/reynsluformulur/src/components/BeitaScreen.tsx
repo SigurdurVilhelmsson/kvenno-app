@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -80,11 +81,11 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   // What is typed: n for a molecular formula, the counts of C and H for a
   // combustion analysis. Locked while a verdict shows, so the verdict can be
   // worked out from them.
-  const [n, setN] = useState('');
-  const [c, setC] = useState('');
-  const [h, setH] = useState('');
-  const [retries, setRetries] = useState(0);
-  const [intro, setIntro] = useState(true);
+  const [n, setN] = useKept('BeitaScreen.n', '');
+  const [c, setC] = useKept('BeitaScreen.c', '');
+  const [h, setH] = useKept('BeitaScreen.h', '');
+  const [retries, setRetries] = useKept('BeitaScreen.retries', 0);
+  const [intro, setIntro] = useKept('BeitaScreen.intro', true);
 
   const wide = useIsWide();
   useScreenTop(intro ? 'intro' : run.done ? 'done' : 'play', { anyWidth: true });

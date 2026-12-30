@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -15,6 +15,7 @@ import {
 } from '@shared/components';
 import type { DraggableItemData, DropZoneData, DropResult, ZoneState } from '@shared/components';
 import { CHAIN_STEMS } from '@shared/engine/organicStems';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -287,21 +288,21 @@ interface PartData {
 
 export function Level2({ onComplete, onBack }: LevelProps) {
   // Taught before it is asked: the three rules, then the molecules.
-  const [page, setPage] = useState<'kennsla' | 'aefing'>('kennsla');
+  const [page, setPage] = useKept<'kennsla' | 'aefing'>('Level2.page', 'kennsla');
   // One molecule at a time, one second try, then the name.
   const run = usePracticeRun(molecules.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
-  const [zoneState, setZoneState] = useState<ZoneState>({});
-  const [useDragDrop, setUseDragDrop] = useState(true);
+  const [typed, setTyped] = useKept('Level2.typed', '');
+  const [zoneState, setZoneState] = useKept<ZoneState>('Level2.zoneState', {});
+  const [useDragDrop, setUseDragDrop] = useKept('Level2.useDragDrop', true);
   // The name as it was taken apart at the last check.
-  const [attempt, setAttempt] = useState<NameAttempt | null>(null);
-  const [unreadable, setUnreadable] = useState(false);
-  const [showHint, setShowHint] = useState(false);
+  const [attempt, setAttempt] = useKept<NameAttempt | null>('Level2.attempt', null);
+  const [unreadable, setUnreadable] = useKept('Level2.unreadable', false);
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [hintAsked, setHintAsked] = useKept('Level2.hintAsked', false);
+  const [retrying, setRetrying] = useKept('Level2.retrying', false);
+  const [round, setRound] = useKept('Level2.round', 0);
   const phone = useIsPhone();
   const wide = useIsWide();
   const fieldId = useId();

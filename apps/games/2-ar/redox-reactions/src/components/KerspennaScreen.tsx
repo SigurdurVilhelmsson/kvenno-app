@@ -7,7 +7,7 @@
  * told, and the formula where it cannot; the last verdict shows the working.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -23,6 +23,7 @@ import {
   standardPotential,
   type Couple,
 } from '@shared/data/electrode-potentials';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -147,30 +148,33 @@ export function working(item: KerItem): string[] {
 
 export function KerspennaScreen({ onComplete, onBack }: Props) {
   // Taught before it is asked, on three pages; null once the questions are open.
-  const [page, setPage] = useState<KerspennaPage | null>(0);
+  const [page, setPage] = useKept<KerspennaPage | null>('KerspennaScreen.page', 0);
   // The Skýring link under a question opens the one page that question is about.
-  const [lookup, setLookup] = useState(false);
+  const [lookup, setLookup] = useKept('KerspennaScreen.lookup', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(KER_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [typed, setTyped] = useKept('KerspennaScreen.typed', '');
+  const [chosen, setChosen] = useKept<string | null>('KerspennaScreen.chosen', null);
   // Said in place of a verdict where the text typed is not a number: no try is used.
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
+  const [invalid, setInvalid] = useKept<string | null>('KerspennaScreen.invalid', null);
+  const [retrying, setRetrying] = useKept('KerspennaScreen.retrying', false);
   // A new run shuffles the options again.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('KerspennaScreen.round', 0);
 
   const item = KER_ITEMS[Math.min(index, KER_ITEMS.length - 1)];
   const numeric = item.kind === 'ecell' || item.kind === 'dg';
   // Já or Nei: with two options a second try would be the answer, so there is none.
   const twoOptions = item.kind === 'stefna';
-  const choices = useMemo<{ value: string; slip?: string }[]>(() => {
-    if (item.kind === 'stefna') return [{ value: 'Já' }, { value: 'Nei' }];
-    if (item.kind !== 'halfhvarf') return [];
-    return shuffleArray([...item.options]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the item or the run changes
-  }, [item, round]);
+  const choices = useKeptMemo<{ value: string; slip?: string }[]>(
+    'KerspennaScreen.choices',
+    () => {
+      if (item.kind === 'stefna') return [{ value: 'Já' }, { value: 'Nei' }];
+      if (item.kind !== 'halfhvarf') return [];
+      return shuffleArray([...item.options]);
+    },
+    [item, round]
+  );
   const picked = choices.find((option) => option.value === chosen) ?? null;
   const value = parseStudentNumber(typed.replace(/^\+/, '').replace(/^−/, '-'));
   // The answer and the working are printed after a right answer or the last wrong one.

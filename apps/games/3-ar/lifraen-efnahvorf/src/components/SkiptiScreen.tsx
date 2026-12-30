@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { InfoBox, PredictionStep, Unbroken } from '@shared/components';
 import {
   anyTask,
@@ -9,6 +7,7 @@ import {
   TeachingPage,
   Words,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import { PATTERNS, productOf, SKIPTI_TITLE, SWAP_ITEMS, WHOSE_WATER } from '../data/skipti';
@@ -35,7 +34,7 @@ export function SkiptiScreen(props: SectionProps) {
 const ESTER: readonly [Reactant, Reactant] = [{ smiles: 'CC(=O)O' }, { smiles: 'OCCC' }];
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('Opening.predicted', false);
   const topRef = useItemTop<HTMLDivElement>(predicted, { gap: 0 });
   return (
     <div ref={topRef}>

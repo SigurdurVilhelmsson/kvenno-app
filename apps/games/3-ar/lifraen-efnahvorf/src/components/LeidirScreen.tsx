@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -16,6 +14,7 @@ import {
   TeachingPage,
   Words,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -48,7 +47,7 @@ export function LeidirScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   const next = () => setPage((n) => n + 1);
   return (
@@ -118,8 +117,8 @@ const PATHS: readonly { id: Path; text: string }[] = [
 ];
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [groups, setGroups] = useState<0 | 1 | 2 | 3>(0);
-  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set([0]));
+  const [groups, setGroups] = useKept<0 | 1 | 2 | 3>('Search.groups', 0);
+  const [seen, setSeen] = useKept<ReadonlySet<number>>('Search.seen', new Set([0]));
   const all = seen.size === RATES.length;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(all, false);
   return (

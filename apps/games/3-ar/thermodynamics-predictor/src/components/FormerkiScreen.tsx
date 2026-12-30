@@ -12,7 +12,7 @@
  * the count and the book's value. The hint is the rule itself and costs nothing.
  */
 
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -26,6 +26,7 @@ import {
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -58,9 +59,9 @@ interface Props {
 }
 
 export function FormerkiScreen({ onComplete, onBack }: Props) {
-  const [page, setPage] = useState<'teach' | 'play'>('teach');
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [page, setPage] = useKept<'teach' | 'play'>('FormerkiScreen.page', 'teach');
+  const [result, setResult] = useKept<number | null>('FormerkiScreen.result', null);
+  const [round, setRound] = useKept('FormerkiScreen.round', 0);
 
   // Each of the three opens at its top with its heading focused.
   useScreenTop(result !== null ? 'done' : `${page}-${round}`, { anyWidth: true });
@@ -160,12 +161,12 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
 /** One round of the twelve equations. */
 function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
   const run = usePracticeRun(ITEMS.length);
-  const [change, setChange] = useState<Change | null>(null);
-  const [sign, setSign] = useState<Sign | null>(null);
+  const [change, setChange] = useKept<Change | null>('Run.change', null);
+  const [sign, setSign] = useKept<Sign | null>('Run.sign', null);
   // What the last wrong try was told: kept, since the picks can change under it.
-  const [said, setSaid] = useState('');
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [said, setSaid] = useKept('Run.said', '');
+  const [hint, setHint] = useKept('Run.hint', false);
+  const [retries, setRetries] = useKept('Run.retries', 0);
   const firstRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -11,6 +11,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   useArmedAfter,
   useArmedSince,
@@ -106,24 +107,20 @@ const TYPE_OPTIONS = (Object.keys(typeNames) as CompoundType[]).map((type) => ({
 export function Level2({ onComplete, onBack }: Level2Props) {
   // The run is the name step: its tries, its verdict, the count.
   const run = usePracticeRun(challenges.length);
-  const { index, answered, done, total } = run;
+  const { index, answered, done, total, correctCount: correct } = run;
   const challenge = challenges[index];
   const typeInfo = typeNames[challenge.type];
   const colors = TYPE_COLORS[typeInfo.color];
   const support = SUPPORT[index];
 
-  const [step, setStep] = useState<Step>('type');
-  const [pickedType, setPickedType] = useState<CompoundType | null>(null);
+  const [step, setStep] = useKept<Step>('Level2.step', 'type');
+  const [pickedType, setPickedType] = useKept<CompoundType | null>('Level2.pickedType', null);
   // The type the verdict on screen is about: the one checked and found wrong.
-  const [wrongType, setWrongType] = useState<CompoundType | null>(null);
-  const [typeMisses, setTypeMisses] = useState(0);
-  const [userAnswer, setUserAnswer] = useState('');
-  const [showHint, setShowHint] = useState(false);
-  const [retries, setRetries] = useState(0);
-  // Names got right in a compound whose type took more than two tries: the run
-  // counts them, the level does not.
-  const [lost, setLost] = useState(0);
-  const correct = run.correctCount - lost;
+  const [wrongType, setWrongType] = useKept<CompoundType | null>('Level2.wrongType', null);
+  const [typeMisses, setTypeMisses] = useKept('Level2.typeMisses', 0);
+  const [userAnswer, setUserAnswer] = useKept('Level2.userAnswer', '');
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
+  const [retries, setRetries] = useKept('Level2.retries', 0);
 
   const typesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -187,8 +184,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
 
   const checkName = () => {
     if (answered || !userAnswer.trim()) return;
-    if (isRight && typeMissed) setLost((n) => n + 1);
-    run.check(isRight);
+    // A name got right in a compound whose type took more than two tries does not count.
+    run.check(isRight, typeMissed, typeMisses > 0);
   };
 
   if (done) {
@@ -201,7 +198,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
           onMenu={onBack}
           onAgain={() => {
             clearItem();
-            setLost(0);
             run.restart();
           }}
         />

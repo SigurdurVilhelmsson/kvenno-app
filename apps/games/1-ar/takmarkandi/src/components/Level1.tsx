@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import { shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
@@ -110,14 +111,14 @@ const BYRJA =
  * limiting only to a student who picked the reactant there is less of.
  */
 export function Level1({ title, onBack, onComplete }: Level1Props) {
-  const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
+  const [phase, setPhase] = useKept<'teach' | 'practice'>('Level1.phase', 'teach');
   useEscapeKey(onBack, phase === 'teach');
 
-  const [questions, setQuestions] = useState(buildQuestions);
+  const [questions, setQuestions] = useKept('Level1.questions', buildQuestions);
   const run = usePracticeRun(TOTAL);
   const { index, answered, done } = run;
   const q = questions[index];
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useKept<string | null>('Level1.selected', null);
 
   const wide = useIsWide();
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -210,9 +211,8 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
           onAgain={() => {
             // A new set: every answer in the old one has just been shown, so
             // replaying it would test memory, not the method.
-            setQuestions(buildQuestions());
+            if (run.restart().fresh) setQuestions(buildQuestions());
             setSelected(null);
-            run.restart();
           }}
         />
       </div>

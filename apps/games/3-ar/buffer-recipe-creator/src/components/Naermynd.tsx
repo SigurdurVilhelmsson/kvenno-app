@@ -7,6 +7,7 @@ import {
   ParticleGlyph,
   type Species,
 } from '@shared/components/ParticleBeaker';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -80,7 +81,7 @@ interface NaermyndProps {
  * is kept: it is asked again each time the section opens.
  */
 export function Naermynd({ onBack }: NaermyndProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('Naermynd.predicted', false);
   const topRef = useRef<HTMLDivElement>(null);
   // This game's App leaves focus to the screen it opens: the bar's title takes it.
   useLayoutEffect(() => {
@@ -125,13 +126,13 @@ function NaermyndScenes({
   onBack,
   sceneRef,
 }: NaermyndProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [reagent, setReagent] = useState<Reagent>('HCl');
-  const [volume, setVolume] = useState(0);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [reagent, setReagent] = useKept<Reagent>('NaermyndScenes.reagent', 'HCl');
+  const [volume, setVolume] = useKept('NaermyndScenes.volume', 0);
   const [playing, setPlaying] = useState(false);
-  const [replay, setReplay] = useState(0);
-  const [drip, setDrip] = useState(false);
-  const [still] = useState(prefersReducedMotion);
+  const [replay, setReplay] = useKept('NaermyndScenes.replay', 0);
+  const [drip, setDrip] = useKept('NaermyndScenes.drip', false);
+  const [still] = useKept('NaermyndScenes.still', prefersReducedMotion);
   const wide = useIsWide();
   const fromRef = useRef(0);
   const volumeRef = useRef(0);
@@ -175,7 +176,7 @@ function NaermyndScenes({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [stepIndex, replay, step, still]);
+  }, [stepIndex, replay, step, still, setDrip, setVolume]);
 
   const goTo = (index: number) => {
     const next = Math.max(0, Math.min(TOTAL - 1, index));

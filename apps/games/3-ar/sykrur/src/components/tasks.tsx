@@ -1,9 +1,10 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { OptionList } from '@shared/components';
 import { FischerView, fischerInWords } from '@shared/components/LineDrawing';
 import type { ControlProps, Task } from '@shared/components/Sections';
 import type { Fischer } from '@shared/engine/fischer';
+import { useKeptMemo } from '@shared/hooks';
 import { shuffleArray } from '@shared/utils';
 
 import {
@@ -212,7 +213,8 @@ export const sourceTask = (item: SourceItem): Task<Picked> => {
 };
 
 function Chains({ item, entry, change, answered }: { item: SourceItem } & ControlProps<Picked>) {
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Chains.options',
     () =>
       shuffleArray([item.sugar, ...item.others]).map(({ name, chain }) => ({
         id: name,

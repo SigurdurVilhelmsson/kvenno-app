@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -15,6 +15,7 @@ import {
   usePracticeRun,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -150,8 +151,8 @@ interface Props {
  */
 export function AlOgKopar({ onBack, onComplete }: Props) {
   // The group picked on the opening page, and the one the bench was started with.
-  const [choice, setChoice] = useState<GroupId | null>(null);
-  const [groupId, setGroupId] = useState<GroupId | null>(null);
+  const [choice, setChoice] = useKept<GroupId | null>('AlOgKopar.choice', null);
+  const [groupId, setGroupId] = useKept<GroupId | null>('AlOgKopar.groupId', null);
   const chain = useMemo(() => chainFor(groupById(groupId ?? 1)), [groupId]);
   const { group } = chain;
   const items = useMemo(() => itemsFor(chain), [chain]);
@@ -162,17 +163,17 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('AlOgKopar.predicted', false);
   const predicting = groupId !== null && !predicted && index === prediction.before;
 
   // What the student has set, done, picked and typed.
-  const [coefficients, setCoefficients] = useState<Coefficients>(ONES);
-  const [labDone, setLabDone] = useState(0);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [typed, setTyped] = useState<Typed>({});
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [coefficients, setCoefficients] = useKept<Coefficients>('AlOgKopar.coefficients', ONES);
+  const [labDone, setLabDone] = useKept('AlOgKopar.labDone', 0);
+  const [picked, setPicked] = useKept<string | null>('AlOgKopar.picked', null);
+  const [typed, setTyped] = useKept<Typed>('AlOgKopar.typed', {});
+  const [verdict, setVerdict] = useKept<Verdict | null>('AlOgKopar.verdict', null);
   // An entry that cannot be marked is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useKept<string | null>('AlOgKopar.asking', null);
 
   const clearItem = () => {
     setPicked(null);
@@ -198,7 +199,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
     focus: feedbackRef.current,
   }));
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('AlOgKopar.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -294,6 +295,7 @@ export function AlOgKopar({ onBack, onComplete }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
+        repeats={false}
         onAgain={() => {
           clearItem();
           setPredicted(false);

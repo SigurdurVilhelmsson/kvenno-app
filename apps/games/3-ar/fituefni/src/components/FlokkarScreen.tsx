@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { PredictionStep } from '@shared/components';
 import {
@@ -7,6 +7,7 @@ import {
   TeachingPage,
   type SectionProps,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import { CLASS_IDS, CLASSES, FLOKKAR_ITEMS, FLOKKAR_TITLE, LAYER } from '../data/flokkar';
@@ -30,7 +31,7 @@ export function FlokkarScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>

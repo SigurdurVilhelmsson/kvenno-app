@@ -160,6 +160,22 @@ Hess. An item opened so is that item alone under the same bar, with its place in
 counts nothing, saves nothing to the game's progress and ends `Lokið`. An address the game cannot
 read opens its menu, as no address does.
 
+**Every section has an address, and nothing a student has done is lost by accident** (Siggi's
+"Fix 1, 2 and 5 first", 2026-12-30). A game holds its screen with `useScreen`, so a section's
+address is the game's with the section's name after a `#`. The browser's Back button goes from a
+section to the menu, not out of the game. A reload, or a phone that put the tab to sleep, comes back
+to the same item with the same options and tries. A section left with Back goes on where it was when
+it is opened again; one left with `← Til baka`, or finished, starts over. For that:
+
+- Everything a section knows of the student's run is held by `useKept`, and what was drawn by chance
+  (an order of options) by `useKeptMemo`, each under a name of its own: `Level2.problems`. What only
+  moves on screen stays in `useState`.
+- **No two states on screen at once may share a name.** Then nothing of the run is kept. So a part
+  that can stand twice on a screen holds its state with `useState`, or takes its name from the
+  screen that uses it.
+- A kept value is plain data and comes back as a copy. Compare by id, never with `===`.
+- It lives in that tab only (`sessionStorage`), and a new version of the game starts runs over.
+
 Under the bar a section is one of six things.
 
 **A teaching page.** Text and pictures, ending in one orange button: `Byrja` when practice follows,
@@ -483,6 +499,16 @@ Nærmynd also carries the orange `Til baka í valmynd` under its controls there.
 `Æfa aftur` (grey). The result is recorded when the screen opens. There is no separate button to
 "finish" a section.
 
+**The result says what the student can do alone** (2026-12-30). A right second try still counts in
+`N af M rétt`, and a line under it says how many were right at the first try. Under the buttons
+stands the list `Þetta gekk ekki upp`: every item that did not count, by its question, and
+`Æfa bara þetta`, which runs those items again. That run changes no result and says so.
+`usePracticeRun` keeps the record, so a section gets all of this by handing its run to
+`ResultScreen`. A section may name an item in its own words with `question`, where the prompt is a
+picture or the same for every item; else the words marked `data-item-start` are used. An experiment
+passes `repeats={false}`: it lists what went wrong and offers no repeat of single items. Predictions
+and Ítarefni items are in neither line.
+
 Where Ítarefni items follow a counted section, a box under the two buttons carries the chip, one
 sentence saying that what follows is beyond the course and not in the result, and the button
 `Opna ítarefni`. Coming back from those items records nothing new.
@@ -509,6 +535,7 @@ One word for one job, in every game.
 | Leave the game for the list of games  | `Fleiri viðfangsefni`                  |
 | Leave a result                        | `Til baka í valmynd`                   |
 | Run a section again                   | `Æfa aftur`                            |
+| Run again only what did not count     | `Æfa bara þetta`                       |
 | Start practice after a teaching page  | `Byrja`                                |
 | Go on inside teaching or a prediction | `Áfram`                                |
 | Go back one scene in a Nærmynd        | `Fyrra skref`                          |
@@ -664,6 +691,9 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 - [ ] Every label is from the table of words.
 - [ ] Practice runs on `usePracticeRun` and `PracticeActions`, and ends in `ResultScreen`.
 - [ ] No `Athuga`, `Næsta` or `Reyna aftur` button is written by hand.
+- [ ] The game holds its screen with `useScreen`, and a run survives a reload in the middle of an
+      item, after a verdict too (`useKept`, one name for each state).
+- [ ] The result lists the items that did not count, each by words that say which it was.
 - [ ] A choice is an `OptionList`, picked first and committed with `Athuga`.
 - [ ] The reason under a verdict does not repeat it, and a first wrong verdict does not give the
       answer.

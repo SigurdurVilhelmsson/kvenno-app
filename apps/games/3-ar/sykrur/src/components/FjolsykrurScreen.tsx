@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -17,6 +17,7 @@ import {
   Words,
   type SectionProps,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
@@ -74,7 +75,7 @@ export function FjolsykrurScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>
@@ -120,12 +121,12 @@ function Opening({ onDone }: { onDone: () => void }) {
 }
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [bond, setBond] = useState<Anomer>('α');
-  const [length, setLength] = useState<number>(LENGTHS[0]);
-  const [seen, setSeen] = useState<readonly Anomer[]>([]);
+  const [bond, setBond] = useKept<Anomer>('Search.bond', 'α');
+  const [length, setLength] = useKept<number>('Search.length', LENGTHS[0]);
+  const [seen, setSeen] = useKept<readonly Anomer[]>('Search.seen', []);
   if (length >= SHOWS_SHAPE && !seen.includes(bond)) setSeen([...seen, bond]);
   const asked = seen.length === 2;
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const questionRef = useRef<HTMLDivElement>(null);
   useRevealAfterCommit(asked, () => ({

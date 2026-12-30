@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   shuffleArray,
   useArmedSince,
@@ -37,15 +38,15 @@ const PAGE =
 
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: three pages, then the questions.
-  const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
-  const [teachStep, setTeachStep] = useState(0);
+  const [phase, setPhase] = useKept<'teach' | 'practice'>('Level1.phase', 'teach');
+  const [teachStep, setTeachStep] = useKept('Level1.teachStep', 0);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(puzzles.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [retrying, setRetrying] = useState(false);
+  const [selected, setSelected] = useKept<ReadonlySet<string>>('Level1.selected', new Set());
+  const [retrying, setRetrying] = useKept('Level1.retrying', false);
   // A new run shuffles the options again.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('Level1.round', 0);
 
   const puzzle = puzzles[index];
 
@@ -54,9 +55,10 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   // per question (the order holds while the student reads it). An option's id
   // is its place in this shuffled list, so grading and the verdict read this
   // list too, never `puzzle.options`.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level1.options',
     () => shuffleArray(puzzle.options).map((option, i) => ({ ...option, id: String(i) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the question or the run changes
+
     [puzzle, round]
   );
   const chosen = options.filter((option) => selected.has(option.id));

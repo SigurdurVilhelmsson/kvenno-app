@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   formatScientific,
@@ -393,21 +394,21 @@ const deal = (): Problem[] => shuffleArray(DESCRIPTORS.map(buildProblem)).slice(
  * wrong one. An entry that is no number is asked for again and is not a try.
  */
 export function Level3({ title, onBack, onComplete }: Level3Props) {
-  const [problems, setProblems] = useState(deal);
+  const [problems, setProblems] = useKept('Level3.problems', deal);
   const run = usePracticeRun(TOTAL_QUESTIONS);
   const { index, answered, done } = run;
   const p = problems[index];
 
   const count = p.type === 'mass-to-particles';
 
-  const [input, setInput] = useState('');
+  const [input, setInput] = useKept('Level3.input', '');
   // The power of ten beside the digits, where the answer is a count of particles.
-  const [power, setPower] = useState('');
+  const [power, setPower] = useKept('Level3.power', '');
   // The number the verdict on screen is about.
-  const [given, setGiven] = useState<number | null>(null);
-  const [alert, setAlert] = useState<string | null>(null);
-  const [showPT, setShowPT] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [given, setGiven] = useKept<number | null>('Level3.given', null);
+  const [alert, setAlert] = useKept<string | null>('Level3.alert', null);
+  const [showPT, setShowPT] = useKept('Level3.showPT', false);
+  const [retries, setRetries] = useKept('Level3.retries', 0);
 
   const wide = useIsWide();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -459,9 +460,8 @@ export function Level3({ title, onBack, onComplete }: Level3Props) {
           total={TOTAL_QUESTIONS}
           onMenu={onBack}
           onAgain={() => {
-            setProblems(deal());
+            if (run.restart().fresh) setProblems(deal());
             clearItem();
-            run.restart();
           }}
         />
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   useArmedSince,
   useItemTop,
@@ -50,23 +51,21 @@ export const LEVEL1_TITLE = '1. Oxunartölur';
 export function Level1({ onComplete, onBack }: Level1Props) {
   const title = LEVEL1_TITLE;
   // Taught before it is asked: what a redox reaction is, then the six rules.
-  const [page, setPage] = useState<0 | 1 | 'practice'>(0);
+  const [page, setPage] = useKept<0 | 1 | 'practice'>('Level1.page', 0);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(problems.length);
   const { index, answered, done, correctCount, total } = run;
-  const [userAnswer, setUserAnswer] = useState('');
-  const [showHint, setShowHint] = useState(false);
+  const [userAnswer, setUserAnswer] = useKept('Level1.userAnswer', '');
+  const [showHint, setShowHint] = useKept('Level1.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
+  const [hintAsked, setHintAsked] = useKept('Level1.hintAsked', false);
   // The right answer on screen was one the open hint had stated: said, and not counted.
-  const [gaveAway, setGaveAway] = useState(false);
-  const [uncounted, setUncounted] = useState(0);
-  const [invalid, setInvalid] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [gaveAway, setGaveAway] = useKept('Level1.gaveAway', false);
+  const [invalid, setInvalid] = useKept('Level1.invalid', false);
+  const [retrying, setRetrying] = useKept('Level1.retrying', false);
+  const [round, setRound] = useKept('Level1.round', 0);
 
   const problem = problems[index];
-  const counted = correctCount - uncounted;
 
   // A screen swap (a teaching page, the questions, the result, a new run) starts at the top
   // with the section's name focused. Each new question brings the card's top back and
@@ -119,8 +118,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   const value = readNumber(userAnswer);
 
@@ -140,8 +139,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
     const right = value === problem.correctAnswer;
     const stated = right && showHint && problem.hintStatesAnswer === true;
     setGaveAway(stated);
-    if (stated) setUncounted((n) => n + 1);
-    run.check(right);
+    run.check(right, stated);
   });
   const handleRetry = () => {
     afterRetry.mark();
@@ -163,7 +161,6 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   };
   const handleAgain = () => {
     clearItem();
-    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };
@@ -268,7 +265,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         <div className="w-full">
           <ResultScreen
             title={title}
-            correct={counted}
+            correct={correctCount}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}

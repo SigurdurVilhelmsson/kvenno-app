@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 import {
   ErrorBoundary,
@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -19,7 +20,9 @@ import { KANNA_TITLE, TenginScreen } from './components/TenginScreen';
 import { BESTA_TITLE } from './data/besta';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'kanna' | 'besta';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'level1', 'level2', 'level3', 'kanna', 'besta'] as const;
+type ActiveLevel = (typeof SCREENS)[number];
 
 /** A section that is not one of the three levels keeps the levels' page around its own bar. */
 const SECTION_PAGE =
@@ -102,7 +105,7 @@ function best(
 }
 
 function App() {
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'lewis-structures-progress',
     DEFAULT_PROGRESS

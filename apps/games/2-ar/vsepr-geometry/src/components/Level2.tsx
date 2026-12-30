@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 
 import {
   ActionButton,
@@ -11,6 +11,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   revealSpan,
   useArmedSince,
@@ -85,25 +86,24 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // One step at a time, one second try, then the answer (docs/game-ux-standard.md). A
   // molecule is worked in three steps that each have an answer, so each is an item of the one
   // run: the bar counts steps and the result is out of thirty.
-  const run = usePracticeRun(molecules.length * GRADED.length);
+  const run = usePracticeRun(molecules.length * GRADED.length, { group: GRADED.length });
   const { index, answered, done, correctCount, total } = run;
-  const [bonding, setBonding] = useState('');
-  const [lone, setLone] = useState('');
-  const [shape, setShape] = useState<string | null>(null);
-  const [angle, setAngle] = useState('');
-  const [explanation, setExplanation] = useState('');
+  const [bonding, setBonding] = useKept('Level2.bonding', '');
+  const [lone, setLone] = useKept('Level2.lone', '');
+  const [shape, setShape] = useKept<string | null>('Level2.shape', null);
+  const [angle, setAngle] = useKept('Level2.angle', '');
+  const [explanation, setExplanation] = useKept('Level2.explanation', '');
   // The written explanation follows the angle and is not an item of the run: nobody reads
   // it, so it has no verdict. `write` is the field, `shown` the example beside it.
-  const [explaining, setExplaining] = useState<null | 'write' | 'shown'>(null);
+  const [explaining, setExplaining] = useKept<null | 'write' | 'shown'>('Level2.explaining', null);
   // 0 closed, 1 the hint, 2 the angle step's second hint, which states the angle.
-  const [hintTier, setHintTier] = useState<0 | 1 | 2>(0);
+  const [hintTier, setHintTier] = useKept<0 | 1 | 2>('Level2.hintTier', 0);
   // The right angle on screen was one the open hint had stated: said, and not counted.
-  const [gaveAway, setGaveAway] = useState(false);
-  const [uncounted, setUncounted] = useState(0);
+  const [gaveAway, setGaveAway] = useKept('Level2.gaveAway', false);
   // Said in place of a verdict where the fields hold nothing to grade: no try is used.
-  const [invalid, setInvalid] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [invalid, setInvalid] = useKept('Level2.invalid', false);
+  const [retrying, setRetrying] = useKept('Level2.retrying', false);
+  const [round, setRound] = useKept('Level2.round', 0);
 
   const moleculeIndex = Math.floor(index / GRADED.length);
   const stepIndex = index % GRADED.length;
@@ -112,7 +112,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const lastMolecule = moleculeIndex === molecules.length - 1;
   const phone = useIsPhone();
   const wide = useIsWide();
-  const counted = correctCount - uncounted;
   // The verdict on screen is the last one for this step: the answer may now be printed.
   const shapeOptions = GEOMETRIES_BY_DOMAINS[molecule.electronDomains] ?? [];
   // Two options leave nothing to try again with: a wrong pick is told the answer at once.
@@ -213,8 +212,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   const bondingCount = wholeCount(bonding);
   const loneCount = wholeCount(lone);
@@ -264,8 +263,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     // so and is not counted (item 1 as applied, call 3, Siggi 2026-10-23).
     const stated = right && step === 'angle' && hintTier === 2;
     setGaveAway(stated);
-    if (stated) setUncounted((n) => n + 1);
-    run.check(right);
+    run.check(right, stated);
   });
   const handleRetry = () => {
     afterRetry.mark();
@@ -301,7 +299,6 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const handleAgain = () => {
     clearStep();
     clearMolecule();
-    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };
@@ -360,7 +357,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
         <div className="w-full">
           <ResultScreen
             title={LEVEL2_TITLE}
-            correct={counted}
+            correct={correctCount}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}

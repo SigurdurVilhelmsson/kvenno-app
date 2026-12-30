@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import {
   formatDecimal,
@@ -179,24 +180,26 @@ function TeachExample({
  * is asked for again and is not a try.
  */
 export function Level1({ title, onBack, onComplete }: Level1Props) {
-  const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
+  const [phase, setPhase] = useKept<'teach' | 'practice'>('Level1.phase', 'teach');
   useEscapeKey(onBack, phase === 'teach');
-  const [teachStep, setTeachStep] = useState(0);
+  const [teachStep, setTeachStep] = useKept('Level1.teachStep', 0);
 
-  const [problems, setProblems] = useState<Compound[]>(selectProblems);
-  const run = usePracticeRun(TOTAL);
+  const [problems, setProblems] = useKept<Compound[]>('Level1.problems', selectProblems);
+  const run = usePracticeRun(TOTAL, {
+    question: (i) => `Reiknaðu mólmassa: ${problems[i].formula}`,
+  });
   const { index, answered, done } = run;
   const compound = problems[index];
   const tolerance = getTolerance(compound.difficulty);
   const longFormula = [...compound.formula].length >= 10;
 
-  const [input, setInput] = useState('');
+  const [input, setInput] = useKept('Level1.input', '');
   // The number the verdict on screen is about.
-  const [given, setGiven] = useState<number | null>(null);
-  const [alert, setAlert] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [showPeriodicTable, setShowPeriodicTable] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [given, setGiven] = useKept<number | null>('Level1.given', null);
+  const [alert, setAlert] = useKept<string | null>('Level1.alert', null);
+  const [showHint, setShowHint] = useKept('Level1.showHint', false);
+  const [showPeriodicTable, setShowPeriodicTable] = useKept('Level1.showPeriodicTable', false);
+  const [retries, setRetries] = useKept('Level1.retries', 0);
 
   const wide = useIsWide();
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -344,9 +347,8 @@ export function Level1({ title, onBack, onComplete }: Level1Props) {
           total={TOTAL}
           onMenu={onBack}
           onAgain={() => {
-            setProblems(selectProblems());
+            if (run.restart().fresh) setProblems(selectProblems());
             clearItem();
-            run.restart();
           }}
         />
       </div>

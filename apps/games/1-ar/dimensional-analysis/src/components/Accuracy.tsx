@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   Ball,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useScreenTop } from '@shared/utils';
 
 import {
@@ -92,10 +93,10 @@ function SetTable({ item }: { item: AccuracyItem & { kind: 'set' } }) {
  */
 export function Accuracy({ onComplete, onBack }: Props) {
   const items = ACCURACY_ITEMS;
-  const run = usePracticeRun(items.length);
+  const run = usePracticeRun(items.length, { question: (i) => items[i].name });
   const { index, answered, done, correctCount, total } = run;
-  const [picked, setPicked] = useState<AccuracyVerdict | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<AccuracyVerdict | null>('Accuracy.picked', null);
+  const [retries, setRetries] = useKept('Accuracy.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
   const wide = useIsWide();
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   choiceReason,
@@ -11,6 +11,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   revealSpan,
   shuffleArray,
@@ -456,12 +457,12 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
+  const [selected, setSelected] = useKept<string | null>('Level3.selected', null);
+  const [showHint, setShowHint] = useKept('Level3.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [hintAsked, setHintAsked] = useKept('Level3.hintAsked', false);
+  const [retrying, setRetrying] = useKept('Level3.retrying', false);
+  const [round, setRound] = useKept('Level3.round', 0);
   const phone = useIsPhone();
   const wide = useIsWide();
 
@@ -470,9 +471,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // The data lists the answer first or second in every question, so the options are shuffled
   // once per question and hold still while the student answers. Each option's own `correct`
   // flag travels with it.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level3.options',
     () => shuffleArray(challenges[index].options),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [index, round]
   );
   const picked = options.find((option) => option.id === selected);
