@@ -910,6 +910,36 @@ const MOL_COUNT_WRONG = (level: 2 | 3): ScreenStep[] => [
   { fill: [MOL_FIELD[level], '9,9'] },
   { fill: ['input[aria-label="Veldisvísir"]', '5'] },
 ];
+/** Hvar eru flest atóm?: past its page. No sample holds 0,01 mól of atoms. */
+const MOL_FLEST_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="flest"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const MOL_FLEST_FIELD = '[data-lab-field] input';
+const MOL_FLEST_WRONG: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { fill: [MOL_FLEST_FIELD, '0,01'] },
+];
+const molFlestPast = (items: number): ScreenStep[] =>
+  Array.from({ length: items }, (): ScreenStep[] => [
+    ...MOL_FLEST_WRONG,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat();
+const MOL_FLEST_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: MOL_FLEST_WRONG,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: '[role="radiogroup"]' }, { css: MOL_FLEST_FIELD }]],
+  viewports: ['android', 'iphone', 'se'],
+  typed: true,
+};
 /** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
 const molRetryLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => ({
   ...molLoop(level, viewports),
@@ -5541,6 +5571,36 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Hluti 3 — niðurstaða',
       steps: [...molToResult(3, 8), SETTLE],
+    },
+    // Hvar eru flest atóm? (2026-12-30): four samples and a number. The last problem has the
+    // most given lines and the longest working.
+    {
+      name: 'Hvar eru flest atóm? — skilja',
+      steps: [{ css: '[data-level-card="flest"]' }, SETTLE],
+    },
+    {
+      name: 'Hvar eru flest atóm? — æfa',
+      steps: [...MOL_FLEST_OPEN, SETTLE],
+      loop: MOL_FLEST_LOOP,
+    },
+    {
+      name: 'Hvar eru flest atóm? — grömm gefin',
+      steps: [...MOL_FLEST_OPEN, ...molFlestPast(3), SETTLE],
+      loop: MOL_FLEST_LOOP,
+    },
+    {
+      name: 'Hvar eru flest atóm? — síðasta dæmið, svarið eftir aðra tilraun',
+      steps: [
+        ...MOL_FLEST_OPEN,
+        ...molFlestPast(7),
+        ...MOL_FLEST_WRONG,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
     },
     {
       // The level's card shows its count once its result screen has opened.

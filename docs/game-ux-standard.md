@@ -728,7 +728,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/einingakedjan`        | Aligned: menu, Kanna, three parts, Flæðiritið (the route from unit to unit before the numbers), Keðjur með mólstyrk and one more set opened by its address, Getur svarið staðist?. |
 | `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), three parts, Frumefnatilraunin (class lab). |
 | `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
-| `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts.            |
+| `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts, Hvar eru flest atóm?. |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Frá grömmum í kJ, Tengjaorka, the two benches. |
 | `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |
 | `2-ar/kinetics`             | Aligned: menu, three parts, Arrheniusarjafnan after the second, Hraðatilraunin (class lab), then Nærmynd and Heildað hraðalögmál as `Ítarefni`. |

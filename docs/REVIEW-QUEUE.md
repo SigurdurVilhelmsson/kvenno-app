@@ -11312,6 +11312,13 @@ numbers has no minus.
 
 - [ ] Read the practice once: the teaching page, the six problems and the four slips.
 
+**Hvar eru flest atóm?** in Mólhugtakið, an `Æfing` after part 3: eight comparisons of four samples
+given in moles, grams, particles or litres. The student picks the sample and types its moles of
+atoms, and both must be right, so a guess does not count. A right pick with a wrong number is told
+that the pick is right.
+
+- [ ] Read the practice once: the teaching page, the eight questions, the hint and the slips.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

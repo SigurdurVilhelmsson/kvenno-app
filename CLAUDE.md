@@ -682,7 +682,8 @@ in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna, the
 practice Frá grömmum í kJ (2026-12-30, from a mass to ΔH) and the benches Varmatilraunin and Tvær
 leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðatilraunin,
 the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
-limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
+limiting-reactant lab, group by group; in `1-ar/molmassi` the practice Hvar eru flest atóm?
+(2026-12-30, four samples compared by their moles of atoms); in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
 where the student marks and numbers the longest chain, and the six practices from the class's
 naming booklet (Ólíkir hliðarhópar, Hringir, Tvítengi og þrítengi, Bensen, Alkóhól, aldehýð og
 ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part, and four more under

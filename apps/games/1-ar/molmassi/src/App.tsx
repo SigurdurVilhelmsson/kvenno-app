@@ -10,13 +10,15 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { FlestAtom } from './components/FlestAtom';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { FLEST_TITLE } from './data/flestAtom';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'kanna', 'level1', 'level2', 'level3'] as const;
+const SCREENS = ['menu', 'kanna', 'level1', 'level2', 'level3', 'flest'] as const;
 type AppMode = (typeof SCREENS)[number];
 
 /**
@@ -38,6 +40,9 @@ interface Progress {
   level3Total?: number;
   /** Kanna, the opening before part 1. Nothing in it is counted, so it is only done or not. */
   kannaCompleted?: boolean;
+  /** Hvar eru flest atóm?, the practice after part 3 (2026-12-30): its best run. */
+  flestCorrect?: number;
+  flestTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -134,7 +139,25 @@ function App() {
     return <Level3 title={LEVEL_TEXT[3].title} onBack={toMenu} onComplete={recordLevel(3)} />;
   }
 
+  if (mode === 'flest') {
+    return (
+      <FlestAtom
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            flestCorrect: Math.max(
+              progress.flestTotal === total ? (progress.flestCorrect ?? 0) : 0,
+              correct
+            ),
+            flestTotal: total,
+          })
+        }
+      />
+    );
+  }
+
   const anyProgress =
+    progress.flestTotal !== undefined ||
     progress.kannaCompleted ||
     progress.level1Completed ||
     progress.level2Completed ||
@@ -175,6 +198,21 @@ function App() {
               result={levelResult(level)}
             />
           ))}
+
+          {/* After part 3: grams, particles and litres are all turned to moles by then. */}
+          <MenuCard
+            tone="aefing"
+            icon="🧮"
+            data-level-card="flest"
+            onClick={() => setMode('flest')}
+            title={FLEST_TITLE}
+            description="Berðu saman fjögur sýni og finndu hvar atómin eru flest."
+            result={
+              progress.flestTotal === undefined
+                ? null
+                : resultLabel(progress.flestCorrect, progress.flestTotal)
+            }
+          />
         </div>
 
         {/* Why this matters + curriculum */}
