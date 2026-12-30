@@ -8,8 +8,9 @@ how equations combine to reach a target, and how a reaction's ΔH° follows from
 
 ## Structure
 
-On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu is eight
-`MenuCard`s, in the order the topic builds (Siggi, 2026-12-28): Kanna, Varmamælingar, parts 1 to 3,
+On the one interface for games since 2026-12-23 (`docs/game-ux-standard.md`). The menu is nine
+`MenuCard`s, in the order the topic builds (Siggi, 2026-12-28): Kanna, Varmamælingar, part 1, Frá
+grömmum í kJ (2026-12-30), parts 2 and 3,
 Tengjaorka and the two benches, Varmatilraunin and Tvær leiðir, each described further down.
 Varmamælingar comes before ΔH, as in the book's chapter 5, and Tengjaorka after part 3, whose ΔH
 from formation enthalpies it is measured against. None is gated. Every section
@@ -223,15 +224,15 @@ src/components/StatePathComparison.tsx  part 1 panel: one reaction in one step a
 src/components/Level2.tsx            part 2: equation cards, the live check, Hreinsa and Sleppa
 src/components/EnergyPathwayDiagram.tsx part 2 staircase drawing
 src/components/Level3.tsx            part 3: teaching page, 6 items defined inline, ΔH°f table
-src/components/HeatPractice.tsx      the screen Varmamælingar and Tengjaorka share: teaching page, problems, result
-src/components/Varmamaelingar.tsx, Tengjaorka.tsx        each section's name, teaching page and summary
+src/components/HeatPractice.tsx      the screen Varmamælingar, Frá grömmum í kJ and Tengjaorka share: teaching page, problems, result
+src/components/Varmamaelingar.tsx, FraGrommum.tsx, Tengjaorka.tsx        each section's name, teaching page and summary
 src/components/KannaScreen.tsx, KannaViews.tsx           Kanna
 src/components/Varmabekkur.tsx, VarmabekkurApparatus.tsx Varmatilraunin
 src/components/TvaerLeidir.tsx, TvaerLeidirViews.tsx     Tvær leiðir
 src/data/challenges.ts               part 1 items, each option with its own reason
 src/data/state-paths.ts              the panel's three examples, each ΔH worked out
 src/data/puzzles.ts                  part 2 puzzles, equations and stored solutions
-src/data/varmamaelingar.ts, tengjaorka.ts, heat-problem.ts  the two sections' problems and their type
+src/data/varmamaelingar.ts, gromm.ts, tengjaorka.ts, heat-problem.ts  the three sections' problems and their type
 src/engine/varmi.ts                  the book's specific heats and bond energies, and what follows from them
 src/data/kanna.ts, varmabekkur.ts, tvaer-leidir.ts       the three newer screens' numbers
 src/utils/hess-calculations.ts       formationEnthalpy, reference table, 2 % check, sums
@@ -278,6 +279,21 @@ which its card keeps (the best run), and neither counts among the three parts.
   so both say `Lokið` until they are played (`practiceResult` in `App.tsx`).
 - **Term:** bond energy is `tengjaorka`, as `ordabok.md` says (Siggi, 2026-11-15), although the
   book writes `tengisorka`. `governed-terms.test.ts` bans the book's form.
+
+## Frá grömmum í kJ (2026-12-30)
+
+An `Æfing` right after part 1, on the same screen as the two above (Siggi, 2026-12-30: the course
+gaps his weekly plans showed). EFNA2EH05 works from a mass to the heat of a reaction in its first
+weeks, and part 1 multiplies an equation by moles only.
+
+- **The page** says that ΔH belongs to the equation as written, gives the route mass, moles, kJ, and
+  has a mass to set for two fuels, never marked.
+- **Six problems** (`data/gromm.ts`): a coefficient of 1, of 4, an innvermið reaction, the mass of a
+  product, an equation that has to be turned round, and the way back from kJ to grams. They are the
+  game's own, not the book's or a test's.
+- Every ΔH comes from `@shared/data/thermo` and every molar mass from the formula. The slips named
+  are a turned sign, a mass never turned into moles and a coefficient left out.
+- **The `±` key** came to all three practices with it: an iPhone's decimal keypad has no minus.
 
 ## Kanna (2026-12-22)
 

@@ -11299,6 +11299,19 @@ another ΔH.
 
 - [ ] Read the new line and say if a word should change.
 
+### C106. Practice the class materials ask for (2026-12-30)
+
+Siggi sent the weekly plans, class work and exams of EFNA2MH03 and EFNA2EH05 on 2026-12-30 and
+answered "Yes to 1" to building what they ask for and the games hardly trained, in the order the
+classes reach it. No question or number is copied from a test. All the Icelandic is drafted by
+Claude.
+
+**Frá grömmum í kJ** in Lögmál Hess, an `Æfing` after part 1: six problems from a mass to ΔH and
+one of them back. Varmamælingar and Tengjaorka got the `±` key with it, since an iPhone's keypad for
+numbers has no minus.
+
+- [ ] Read the practice once: the teaching page, the six problems and the four slips.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

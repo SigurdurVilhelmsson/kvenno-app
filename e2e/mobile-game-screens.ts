@@ -3080,6 +3080,7 @@ const hessHeatOpen = (title: string): ScreenStep[] => [
 ];
 const HESS_VARMI_OPEN = hessHeatOpen('Varmamælingar');
 const HESS_TENGI_OPEN = hessHeatOpen('Tengjaorka');
+const HESS_GROMM_OPEN = hessHeatOpen('Frá grömmum í kJ');
 /** `count` of either section's problems left after one wrong answer. */
 const hessHeatPast = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (): ScreenStep[] => [
@@ -8494,6 +8495,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { fill: [HESS_HEAT_FIELD, '50715'] },
         { clickRole: ['button', 'Athuga'] },
         // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    // Frá grömmum í kJ (2026-12-30): its page, the first problem answered in the slip that skips
+    // the moles, and the one with the most given lines and the longest working.
+    {
+      name: 'Frá grömmum í kJ — skilja',
+      steps: [{ clickRole: ['button', 'Frá grömmum í kJ'] }, SETTLE],
+    },
+    {
+      name: 'Frá grömmum í kJ — æfa',
+      steps: HESS_GROMM_OPEN,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: [HESS_HEAT_FIELD, '-5936'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_HEAT_FIELD }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Frá grömmum í kJ — jöfnunni snúið við, svarið eftir aðra tilraun',
+      steps: [
+        ...HESS_GROMM_OPEN,
+        ...hessHeatPast(4),
+        { fill: [HESS_HEAT_FIELD, '-162'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
         WAIT_GUARD,

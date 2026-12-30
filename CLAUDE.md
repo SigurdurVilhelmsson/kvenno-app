@@ -678,7 +678,8 @@ screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` hold
 `ALIGNED` list to the standard, and every game is in it since 2026-12-23, when
 `1-ar/takmarkandi`'s three levels joined its bench. A new game joins the list as it is built; one
 screen of a game not yet in it would join `ALIGNED_FILES`, which is empty. A new screen in a game
-in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmatilraunin and Tvær
+in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna, the
+practice Frá grömmum í kJ (2026-12-30, from a mass to ΔH) and the benches Varmatilraunin and Tvær
 leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðatilraunin,
 the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
 limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,

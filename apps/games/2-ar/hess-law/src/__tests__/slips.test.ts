@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { formatDecimal } from '@shared/utils';
 
 import { LEVEL3_CHALLENGES } from '../components/Level3';
+import { GROMM_PROBLEMS } from '../data/gromm';
 import { TENGJAORKA_PROBLEMS } from '../data/tengjaorka';
 import { VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import { checkAnswer } from '../utils/hess-calculations';
@@ -104,14 +105,15 @@ describe('Part 3: the slip behind a wrong number', () => {
   });
 });
 
-const HEAT_PROBLEMS = [...VARMAMAELINGAR_PROBLEMS, ...TENGJAORKA_PROBLEMS];
+const HEAT_PROBLEMS = [...VARMAMAELINGAR_PROBLEMS, ...GROMM_PROBLEMS, ...TENGJAORKA_PROBLEMS];
 
 describe('Varmamælingar and Tengjaorka: what a first wrong verdict says', () => {
-  it('has a way back into the calculation for each of its three topics', () => {
+  it('has a way back into the calculation for each topic', () => {
     const topics = new Set(HEAT_PROBLEMS.map((p) => p.topic));
-    expect([...topics].sort()).toEqual(['mcdt', 'tengi', 'varmamaelir']);
+    expect([...topics].sort()).toEqual(['massi', 'mcdt', 'tengi', 'varmamaelir']);
     expect(heatMethod('mcdt')).toContain('q = c × m × ΔT');
     expect(heatMethod('varmamaelir')).toContain('q(hvarf) = −q(lausn)');
+    expect(heatMethod('massi')).toContain('frá grömmum í mól');
     expect(heatMethod('tengi')).toContain('Σ D(rofin tengi) − Σ D(mynduð tengi)');
   });
 
