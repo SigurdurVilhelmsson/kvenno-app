@@ -11361,8 +11361,9 @@ which ions have a noble gas's rafeindaskipan.
 items each, on jónatengi against skautað and óskautað samgilt tengi, and on what grindarorka is and
 what decides its size.
 
-- [ ] Read both once. Grindarorka is given as positive, as the Icelandic book has it. Does your class
-      use the same sign?
+- [ ] Read both once.
+- [x] Grindarorka is given as positive, as the Icelandic book has it. The class uses the same sign
+      (Siggi, 2026-12-30).
 
 ## D. Work that needs no ruling
 
