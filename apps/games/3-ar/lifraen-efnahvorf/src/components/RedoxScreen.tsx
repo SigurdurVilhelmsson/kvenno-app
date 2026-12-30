@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -21,6 +21,7 @@ import {
 import { CardPicture, Shadow, Tube } from '@shared/components/Shaded';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
@@ -51,7 +52,7 @@ export function RedoxScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>
@@ -72,10 +73,10 @@ const RUNGS = LADDER.map(({ smiles, carbon }) => {
 });
 
 function Ladder({ onDone }: { onDone: () => void }) {
-  const [at, setAt] = useState(0);
-  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set([0]));
+  const [at, setAt] = useKept('Ladder.at', 0);
+  const [seen, setSeen] = useKept<ReadonlySet<number>>('Ladder.seen', new Set([0]));
   const all = seen.size === RUNGS.length;
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Ladder.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const pictureRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLDivElement>(null);

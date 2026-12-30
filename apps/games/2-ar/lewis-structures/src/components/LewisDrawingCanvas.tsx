@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { ActionButton, FeedbackPanel, PinnedActions } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   printDecimal,
@@ -108,13 +109,21 @@ export function LewisDrawingCanvas({
   const { centralAtom, surroundingAtoms } = correctStructure;
   const n = surroundingAtoms.length;
 
-  const [bonds, setBonds] = useState<BondType[]>(() => Array(n).fill('none'));
-  const [centralLP, setCentralLP] = useState(0);
-  const [surroundingLP, setSurroundingLP] = useState<number[]>(() => Array(n).fill(0));
-  const [submitted, setSubmitted] = useState(false);
-  const [feedback, setFeedback] = useState<DrawingFeedback | null>(null);
-  const [misses, setMisses] = useState(0);
-  const [solutionShown, setSolutionShown] = useState(false);
+  const [bonds, setBonds] = useKept<BondType[]>('LewisDrawingCanvas.bonds', () =>
+    Array(n).fill('none')
+  );
+  const [centralLP, setCentralLP] = useKept('LewisDrawingCanvas.centralLP', 0);
+  const [surroundingLP, setSurroundingLP] = useKept<number[]>(
+    'LewisDrawingCanvas.surroundingLP',
+    () => Array(n).fill(0)
+  );
+  const [submitted, setSubmitted] = useKept('LewisDrawingCanvas.submitted', false);
+  const [feedback, setFeedback] = useKept<DrawingFeedback | null>(
+    'LewisDrawingCanvas.feedback',
+    null
+  );
+  const [misses, setMisses] = useKept('LewisDrawingCanvas.misses', 0);
+  const [solutionShown, setSolutionShown] = useKept('LewisDrawingCanvas.solutionShown', false);
   const [focusedBondIdx, setFocusedBondIdx] = useState<number | null>(null);
   const bondRefs = useRef<(SVGGElement | null)[]>([]);
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   WrittenNumberRow,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   useArmedSince,
@@ -181,17 +182,20 @@ function NumberChoices({
 }
 
 export function Level0SigFigs({ onComplete, onBack }: Props) {
-  const [teaching, setTeaching] = useState(true);
+  const [teaching, setTeaching] = useKept('Level0SigFigs.teaching', true);
   const run = usePracticeRun(STIG0_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [entry, setEntry] = useState<ScientificEntry>({ mantissa: '', exponent: '' });
+  const [chosen, setChosen] = useKept<number | null>('Level0SigFigs.chosen', null);
+  const [entry, setEntry] = useKept<ScientificEntry>('Level0SigFigs.entry', {
+    mantissa: '',
+    exponent: '',
+  });
   // How the written answer last checked was judged, and whether what is in the
   // fields could not be read. An unreadable entry is not an answer: it is sent
   // back for editing, and editing clears the note.
-  const [written, setWritten] = useState<WrittenVerdict | null>(null);
-  const [unreadable, setUnreadable] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [written, setWritten] = useKept<WrittenVerdict | null>('Level0SigFigs.written', null);
+  const [unreadable, setUnreadable] = useKept('Level0SigFigs.unreadable', false);
+  const [retries, setRetries] = useKept('Level0SigFigs.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
   const fieldsRef = useRef<HTMLDivElement>(null);
   const wide = useIsWide();

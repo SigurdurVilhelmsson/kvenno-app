@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { ballCss } from '@shared/components';
+import { useKept } from '@shared/hooks';
 
 import { ELECTRON_COLOR } from '../data/colors';
 import { signed } from '../utils/slips';
@@ -47,7 +48,7 @@ export function OxidationStateDisplay({
   revealVerdict = true,
 }: OxidationStateDisplayProps) {
   // The electrons cross once, half a second after the labels arrive.
-  const [flying, setFlying] = useState(false);
+  const [flying, setFlying] = useKept('OxidationStateDisplay.flying', false);
 
   const oxidised = changes.findIndex((c) => c.after > c.before);
   const reduced = changes.findIndex((c) => c.after < c.before);
@@ -69,7 +70,7 @@ export function OxidationStateDisplay({
       clearTimeout(stop);
       setFlying(false);
     };
-  }, [revealVerdict, count]);
+  }, [revealVerdict, count, setFlying]);
 
   return (
     <div

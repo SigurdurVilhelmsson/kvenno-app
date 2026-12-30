@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 
 import { ActionButton, InfoBox, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { revealSpan } from '@shared/utils';
 
 import { SHAPES, type Shape } from '../data/shapes';
@@ -56,8 +57,8 @@ interface ShapesPageProps {
  * one at a time, each with the picture of its regions pushing each other into place.
  */
 export function ShapesPage({ title, onBack, onStart }: ShapesPageProps) {
-  const [picked, setPicked] = useState(0);
-  const [asked, setAsked] = useState(false);
+  const [picked, setPicked] = useKept('ShapesPage.picked', 0);
+  const [asked, setAsked] = useKept('ShapesPage.asked', false);
   const shape = SHAPES[picked];
   const pickerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);

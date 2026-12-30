@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   TableFrame,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import { formatDecimal, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
@@ -313,15 +314,15 @@ function hintFor(question: Question): string {
 }
 
 export function Level2({ onBack, onComplete }: Level2Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level2.showIntro', true);
   useEscapeKey(onBack, showIntro);
-  const [questions, setQuestions] = useState<Question[]>(generateQuestions);
+  const [questions, setQuestions] = useKept<Question[]>('Level2.questions', generateQuestions);
   const run = usePracticeRun(TOTAL);
   const { index, answered, done, correctCount } = run;
   const question = questions[index];
-  const [picked, setPicked] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<string | null>('Level2.picked', null);
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
+  const [retries, setRetries] = useKept('Level2.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
   const laptop = useIsWide();
 
@@ -412,8 +413,7 @@ export function Level2({ onBack, onComplete }: Level2Props) {
   }
 
   const again = () => {
-    setQuestions(generateQuestions());
-    run.restart();
+    if (run.restart().fresh) setQuestions(generateQuestions());
     setPicked(null);
     setShowHint(false);
   };

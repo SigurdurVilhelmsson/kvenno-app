@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -9,6 +9,7 @@ import {
   usePracticeRun,
   type PracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useArmedAfter, useIsWide } from '@shared/utils';
 
 import {
@@ -119,11 +120,14 @@ function RuleItem({
   run: PracticeRun;
   onNext: () => void;
 }) {
-  const [soluble, setSoluble] = useState<boolean | null>(null);
-  const [exceptions, setExceptions] = useState<string[]>([]);
+  const [soluble, setSoluble] = useKept<boolean | null>('RuleItem.soluble', null);
+  const [exceptions, setExceptions] = useKept<string[]>('RuleItem.exceptions', []);
   // What `Athuga` said of a rule that is not right. It describes that rule
   // only, so it goes as soon as the rule is changed.
-  const [miss, setMiss] = useState<Exclude<Judgement, { kind: 'right' }> | null>(null);
+  const [miss, setMiss] = useKept<Exclude<Judgement, { kind: 'right' }> | null>(
+    'RuleItem.miss',
+    null
+  );
   // Only the right rule is committed, so a verdict on the run is `Rétt!`.
   const solved = run.answered;
 

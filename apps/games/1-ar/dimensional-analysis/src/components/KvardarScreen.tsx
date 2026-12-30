@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import {
@@ -91,11 +92,11 @@ function Readings({ measured, tried }: { measured: readonly StripId[]; tried: Su
 }
 
 function RulerPage({ onDone }: { onDone: () => void }) {
-  const [laid, setLaid] = useState<StripId>(STRIPS[0].id);
-  const [measured, setMeasured] = useState<StripId[]>([STRIPS[0].id]);
-  const [tried, setTried] = useState<SumId | null>(null);
+  const [laid, setLaid] = useKept<StripId>('RulerPage.laid', STRIPS[0].id);
+  const [measured, setMeasured] = useKept<StripId[]>('RulerPage.measured', [STRIPS[0].id]);
+  const [tried, setTried] = useKept<SumId | null>('RulerPage.tried', null);
   /** Found once is found: a sum tried afterwards does not take the way on away again. */
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('RulerPage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 
   const settle = (strips: StripId[], sumId: SumId | null) => {
@@ -195,7 +196,7 @@ interface Props {
 }
 
 export function KvardarScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('KvardarScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => (index + 1 === PAGES ? onComplete() : setIndex((n) => n + 1));
   const prediction = index === 0 ? FIRST_PREDICTION : LATER_PREDICTIONS[index - 2];

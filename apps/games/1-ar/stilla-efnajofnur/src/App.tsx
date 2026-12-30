@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 import {
   ErrorBoundary,
@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -21,8 +22,19 @@ import { Vetnisbekkur } from './components/Vetnisbekkur';
 import { JAFNA_MYND_TITLE } from './data/jafna-mynd';
 import { VETNISBEKKUR_TITLE } from './data/vetnisbekkur';
 
-type AppMode =
-  'menu' | 'kanna' | 'level1' | 'mynd' | 'level2' | 'level3' | 'description' | 'kinds' | 'vetni';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'kanna',
+  'level1',
+  'mynd',
+  'level2',
+  'level3',
+  'description',
+  'kinds',
+  'vetni',
+] as const;
+type AppMode = (typeof SCREENS)[number];
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -74,7 +86,7 @@ const LEVELS: { level: LevelNumber; mode: AppMode; icon: string; config: typeof 
 const LEGACY_PROGRESS_KEYS = ['jafnaJofnurProgress'] as const;
 
 function App() {
-  const [mode, setMode] = useState<AppMode>('menu');
+  const [mode, setMode] = useScreen<AppMode>('menu', SCREENS);
   // The game was renamed from jafna-jofnur on 2026-09-24; progress saved under
   // the old key is carried over once.
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(

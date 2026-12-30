@@ -1,6 +1,7 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { ActionButton, InfoBox, SectionBar, Unbroken } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import {
   focusTarget,
@@ -93,8 +94,10 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
   const chainHeadingId = useId();
   const resultLabelId = useId();
 
-  const [slots, setSlots] = useState<Slot[]>([]);
-  const [tried, setTried] = useState<boolean[]>(() => THINGS_TO_TRY.map(() => false));
+  const [slots, setSlots] = useKept<Slot[]>('ExploreScreen.slots', []);
+  const [tried, setTried] = useKept<boolean[]>('ExploreScreen.tried', () =>
+    THINGS_TO_TRY.map(() => false)
+  );
   const triedCount = tried.filter(Boolean).length;
   const allTried = triedCount === THINGS_TO_TRY.length;
 

@@ -7,7 +7,7 @@
  * ends in the shared result screen, `N af M rétt`, with no running score.
  */
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -21,6 +21,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -57,7 +58,7 @@ export function matchSlip(value: number, slips: readonly BlondurSlip[]): Blondur
 
 /** Three gases the student mixes, and what each of them does to the pressure. */
 function Mix() {
-  const [moles, setMoles] = useState<number[]>(() => KANNA.gases.map((g) => g.start));
+  const [moles, setMoles] = useKept<number[]>('Mix.moles', () => KANNA.gases.map((g) => g.start));
   const T = kelvin(KANNA.celsius);
   const fractions = moleFractions(moles);
   const partial = moles.map((n) => pressureOf(n, KANNA.volume, T));
@@ -166,9 +167,9 @@ function Mix() {
 }
 
 export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  const [phase, setPhase] = useKept<'skilja' | 'aefa'>('BlondurScreen.phase', 'skilja');
   // The teaching page is also a look-up from a problem: then its button leads back, not to a start.
-  const [begun, setBegun] = useState(false);
+  const [begun, setBegun] = useKept('BlondurScreen.begun', false);
   const begin = () => {
     setBegun(true);
     setPhase('aefa');
@@ -190,9 +191,9 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
     focusTarget(boxRef.current?.querySelector<HTMLElement>('h1'));
   }, []);
 
-  const [typed, setTyped] = useState('');
-  const [slip, setSlip] = useState<BlondurSlip | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
+  const [typed, setTyped] = useKept('BlondurScreen.typed', '');
+  const [slip, setSlip] = useKept<BlondurSlip | null>('BlondurScreen.slip', null);
+  const [invalid, setInvalid] = useKept<string | null>('BlondurScreen.invalid', null);
 
   const cardRef = useItemTop<HTMLDivElement>(run.index);
   const questionRef = useRef<HTMLDivElement>(null);
@@ -213,7 +214,7 @@ export function BlondurScreen({ rootRef, onBack, onComplete }: Props) {
 
   // "Reyna aftur" takes the verdict away: focus returns to the problem's heading, not to
   // <body> and not to the field, so a phone does not open its keyboard unasked.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('BlondurScreen.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;

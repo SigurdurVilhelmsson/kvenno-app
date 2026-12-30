@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -125,10 +126,13 @@ export function PeriodicTable({
   highlightLabel,
   onElementClick,
 }: PeriodicTableProps) {
-  const [search, setSearch] = useState('');
-  const [selectedElement, setSelectedElement] = useState<Element | null>(null);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [showApprox, setShowApprox] = useState(showApproximate);
+  const [search, setSearch] = useKept('PeriodicTable.search', '');
+  const [selectedElement, setSelectedElement] = useKept<Element | null>(
+    'PeriodicTable.selectedElement',
+    null
+  );
+  const [viewMode, setViewMode] = useKept<'grid' | 'list'>('PeriodicTable.viewMode', 'grid');
+  const [showApprox, setShowApprox] = useKept('PeriodicTable.showApprox', showApproximate);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   // Trap focus within the modal and close on Escape.

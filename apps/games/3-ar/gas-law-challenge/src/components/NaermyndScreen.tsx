@@ -16,6 +16,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ActionButton, PredictionStep, SectionBar, ball, metal } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   counted,
   focusTarget,
@@ -347,7 +348,7 @@ interface NaermyndScreenProps {
 
 /** Nærmynd: the opening prediction, then the four scenes. */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   const topRef = useRef<HTMLElement>(null);
   // This game's App leaves focus to the screen it opens: the bar's title takes it.
   useLayoutEffect(() => {
@@ -394,14 +395,14 @@ function NaermyndScenes({
   sceneRef,
 }: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const wide = useIsWide();
-  const [stepIndex, setStepIndex] = useState(0);
-  const [values, setValues] = useState<Record<SceneKind, number>>(() => ({
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [values, setValues] = useKept<Record<SceneKind, number>>('NaermyndScenes.values', () => ({
     boyle: CONTROLS.boyle.start,
     charles: CONTROLS.charles.start,
     gayLussac: CONTROLS.gayLussac.start,
     avogadro: CONTROLS.avogadro.start,
   }));
-  const [still] = useState(prefersReducedMotion);
+  const [still] = useKept('NaermyndScenes.still', prefersReducedMotion);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);

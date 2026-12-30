@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { InfoBox, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, revealSpan, useArmedAfter } from '@shared/utils';
 
 import { saltBy } from '../data/salts';
@@ -32,7 +33,7 @@ interface Props {
 const SALT = saltBy('Ag₂CrO₄');
 
 export function SkiljaScreen({ onComplete, onBack }: Props) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('SkiljaScreen.step', 0);
   const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
   const onwardRef = useRef<HTMLButtonElement>(null);
   const shownStep = useRef(step);

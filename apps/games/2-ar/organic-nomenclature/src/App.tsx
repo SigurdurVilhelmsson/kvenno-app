@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -29,6 +30,18 @@ type LevelNumber = 1 | 2 | 3;
 type NamingId = PracticeId | 'forms' | 'structure';
 type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | NamingId;
 type ActiveLevel = 'menu' | Section;
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS: readonly ActiveLevel[] = [
+  'menu',
+  'level1',
+  'level2',
+  'level3',
+  'build',
+  'chain',
+  'forms',
+  'structure',
+  ...(Object.keys(PRACTICES) as PracticeId[]),
+];
 
 /** One part of the menu: a heading and the cards under it. */
 function MenuPart({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -63,7 +76,7 @@ function openedFromYear3(): boolean {
 function App() {
   const [fromYear3] = useState(openedFromYear3);
   const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const {
     progress: saved,
     updateProgress,

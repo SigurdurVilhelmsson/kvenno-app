@@ -2,6 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 're
 
 import { ActionButton, PhoneDisclosure, PredictionStep, SectionBar } from '@shared/components';
 import { PARTICLE_LABEL, ParticleBeaker, ParticleGlyph } from '@shared/components/ParticleBeaker';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -79,7 +80,7 @@ function beakerLabelAt(volume: number): string {
 }
 
 export function Naermynd({ onBack }: NaermyndProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('Naermynd.predicted', false);
   const topRef = useRef<HTMLDivElement>(null);
   // This game's App leaves focus to the screen it opens: the bar's title takes it.
   useLayoutEffect(() => {
@@ -125,15 +126,15 @@ function NaermyndScenes({
   sceneRef,
 }: NaermyndProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
   const wide = useIsWide();
-  const [stepIndex, setStepIndex] = useState(0);
-  const [volume, setVolume] = useState(0);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [volume, setVolume] = useKept('NaermyndScenes.volume', 0);
   const [playing, setPlaying] = useState(false);
-  const [replay, setReplay] = useState(0);
-  const [drip, setDrip] = useState(false);
+  const [replay, setReplay] = useKept('NaermyndScenes.replay', 0);
+  const [drip, setDrip] = useKept('NaermyndScenes.drip', false);
   // Counts the jumps to another place in the titration, where no particle has reacted. Each
   // draws the flask anew: otherwise every particle that turned back would glow as if it had.
-  const [jumps, setJumps] = useState(0);
-  const [still] = useState(prefersReducedMotion);
+  const [jumps, setJumps] = useKept('NaermyndScenes.jumps', 0);
+  const [still] = useKept('NaermyndScenes.still', prefersReducedMotion);
   const fromRef = useRef(0);
   const volumeRef = useRef(0);
   volumeRef.current = volume;
@@ -177,7 +178,7 @@ function NaermyndScenes({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [stepIndex, replay, step, still]);
+  }, [stepIndex, replay, step, still, setDrip, setVolume]);
 
   /** Straight to another place in the titration, with the flask drawn anew. */
   const jumpTo = (v: number) => {

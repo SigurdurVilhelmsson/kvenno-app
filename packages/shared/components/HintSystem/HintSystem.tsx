@@ -1,5 +1,6 @@
-import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import {
   TieredHints,
   HintTierKey,
@@ -91,20 +92,24 @@ export function HintSystem({
   costsAtTier,
 }: HintSystemProps) {
   const start = Math.max(0, Math.min(HINT_TIER_ORDER.length, Math.floor(startRevealed)));
-  const [revealedTiers, setRevealedTiers] = useState<HintTierKey[]>(() =>
+  const [revealedTiers, setRevealedTiers] = useKept<HintTierKey[]>('HintSystem.revealedTiers', () =>
     HINT_TIER_ORDER.slice(0, start)
   );
-  const [currentTierIndex, setCurrentTierIndex] = useState(start);
+  const [currentTierIndex, setCurrentTierIndex] = useKept('HintSystem.currentTierIndex', start);
   const leaving = usePresenceExiting();
   // Read by the reset below, which must run only when resetKey changes.
   const startRef = useRef(start);
   startRef.current = start;
 
   // Reset state when resetKey changes (to `startRevealed` tiers, 0 by default)
+  // and only then: on mount the opened tiers may be those a reload brought back.
+  const resetFor = useRef(resetKey);
   useEffect(() => {
+    if (resetFor.current === resetKey) return;
+    resetFor.current = resetKey;
     setRevealedTiers(HINT_TIER_ORDER.slice(0, startRef.current));
     setCurrentTierIndex(startRef.current);
-  }, [resetKey]);
+  }, [resetKey, setCurrentTierIndex, setRevealedTiers]);
 
   const allRevealed = currentTierIndex >= HINT_TIER_ORDER.length;
   const nextTier = allRevealed ? null : HINT_TIER_ORDER[currentTierIndex];
@@ -138,7 +143,15 @@ export function HintSystem({
 
     onHintUsed?.(newTierIndex as 1 | 2 | 3 | 4, multiplier);
     onPointsChange?.(multiplier);
-  }, [currentTierIndex, allRevealed, nextTier, onHintUsed, onPointsChange]);
+  }, [
+    allRevealed,
+    nextTier,
+    currentTierIndex,
+    setRevealedTiers,
+    setCurrentTierIndex,
+    onHintUsed,
+    onPointsChange,
+  ]);
 
   // Disabled means the question has been answered: no more tiers can be opened.
   // The tiers the student already opened stay on screen, read-only. Removing

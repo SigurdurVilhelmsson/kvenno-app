@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { useItemTop, useScreenTop } from '../../utils/reveal';
 import { Unbroken } from './ExplorePage';
 import { PredictionStep, type PredictionOption } from './PredictionStep';
@@ -21,7 +22,7 @@ export interface UncountedPagesProps extends UncountedProps {
 
 /** A part to try things in: its pages in order, and one sentence on what they showed. */
 export function UncountedPages({ title, summary, pages, onBack, onComplete }: UncountedPagesProps) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('UncountedPages.page', 0);
   const done = page >= pages.length;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   revealSpan,
   shuffleArray,
@@ -59,31 +60,33 @@ const PAGE =
 export function Level3({ onComplete, onBack }: Level3Props) {
   // Teach before test (docs/REVIEW-QUEUE.md C6): the level opens on a worked example, and
   // the first question follows it.
-  const [page, setPage] = useState<'example' | 'practice'>('example');
+  const [page, setPage] = useKept<'example' | 'practice'>('Level3.page', 'example');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
+  const [selected, setSelected] = useKept<string | null>('Level3.selected', null);
+  const [showHint, setShowHint] = useKept('Level3.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
+  const [hintAsked, setHintAsked] = useKept('Level3.hintAsked', false);
   // The right answer on screen was one the open hint had settled: said, and not counted.
-  const [settledByHint, setSettledByHint] = useState<HintSettles | null>(null);
-  const [uncounted, setUncounted] = useState(0);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [settledByHint, setSettledByHint] = useKept<HintSettles | null>(
+    'Level3.settledByHint',
+    null
+  );
+  const [retrying, setRetrying] = useKept('Level3.retrying', false);
+  const [round, setRound] = useKept('Level3.round', 0);
 
   const challenge = challenges[index];
-  const counted = correctCount - uncounted;
   const wide = useIsWide();
 
   // The data holds the correct option second on 6 of the 8 questions and first on the other
   // two, so "the middle one" beat reading the question. Shuffled once per question, so the
   // list holds still while the student answers; each option's own `correct` flag travels
   // with it.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level3.options',
     () => shuffleArray(challenges[index].options),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [index, round]
   );
   const picked = options.find((option) => option.id === selected);
@@ -152,16 +155,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   const handleCheck = () => {
     if (answered || !picked) return;
     // The hint stays open through a second try, so an answer put right with it is read off it too.
     const settledBy = (picked.correct && showHint && challenge.hintSettles) || null;
     setSettledByHint(settledBy);
-    if (settledBy) setUncounted((n) => n + 1);
-    run.check(picked.correct);
+    run.check(picked.correct, settledBy !== null);
   };
   const handleRetry = () => {
     setSelected(null);
@@ -182,7 +184,6 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   };
   const handleAgain = () => {
     clearItem();
-    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };
@@ -310,7 +311,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         <div className="w-full">
           <ResultScreen
             title={LEVEL3_TITLE}
-            correct={counted}
+            correct={correctCount}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}

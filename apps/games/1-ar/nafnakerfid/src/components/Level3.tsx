@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   FeedbackPanel,
@@ -9,6 +9,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
 import { type Compound } from '../data/compounds';
@@ -145,18 +146,18 @@ function nameOf(parts: NamePart[]): string {
  * are printed once the answer is out: after a right name, or a second wrong one.
  */
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [compounds, setCompounds] = useState(selectCompounds);
+  const [compounds, setCompounds] = useKept('Level3.compounds', selectCompounds);
   const run = usePracticeRun(compounds.length);
   const { index, answered, done, total, correctCount } = run;
   const compound = compounds[index];
 
   // The parts dealt for this compound, in the order the tray shows them, and
   // the ones moved into the name. A part taken back returns to its own place.
-  const [dealt, setDealt] = useState<NamePart[]>(() => generateParts(compounds[0]));
-  const [selected, setSelected] = useState<NamePart[]>([]);
+  const [dealt, setDealt] = useKept<NamePart[]>('Level3.dealt', () => generateParts(compounds[0]));
+  const [selected, setSelected] = useKept<NamePart[]>('Level3.selected', []);
   const available = dealt.filter((part) => !selected.some((s) => s.id === part.id));
-  const [retries, setRetries] = useState(0);
-  const [rulesOpen, setRulesOpen] = useState(false);
+  const [retries, setRetries] = useKept('Level3.retries', 0);
+  const [rulesOpen, setRulesOpen] = useKept('Level3.rulesOpen', false);
 
   const buildRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
@@ -223,10 +224,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
           total={total}
           onMenu={onBack}
           onAgain={() => {
-            const next = selectCompounds();
+            const { fresh, index: from } = run.restart();
+            const next = fresh ? selectCompounds() : compounds;
             setCompounds(next);
-            deal(next[0]);
-            run.restart();
+            deal(next[from]);
           }}
         />
       </div>
@@ -412,7 +413,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                   setRetries((n) => n + 1);
                 }}
                 onNext={() => {
-                  if (!run.isLast) deal(compounds[index + 1]);
+                  if (run.nextIndex !== null) deal(compounds[run.nextIndex]);
                   run.next();
                 }}
                 canCheck={selected.length > 0}

@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { useArmedAfter } from '../../utils/armed';
 import { useScreenTop } from '../../utils/reveal';
 import { ItemPractice, type ItemPracticeProps } from './ItemPractice';
@@ -16,7 +17,7 @@ export interface TaughtSectionProps extends ItemPracticeProps {
 /** A numbered section: one page that teaches, `Byrja`, and the counted practice. */
 export function TaughtSection({ heading, words, beside, ...practice }: TaughtSectionProps) {
   const { title, onBack } = practice;
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useKept('TaughtSection.started', false);
   const armed = useArmedAfter(400, started);
   useScreenTop(started ? 'practice' : 'page', { anyWidth: true });
 

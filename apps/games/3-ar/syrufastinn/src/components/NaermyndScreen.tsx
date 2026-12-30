@@ -9,7 +9,7 @@
  * `engine/naermynd.ts`.
  */
 
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import { ActionButton, PredictionStep, SectionBar } from '@shared/components';
 import {
@@ -18,6 +18,7 @@ import {
   type GlyphText,
   type Species,
 } from '@shared/components/ParticleBeaker';
+import { useKept } from '@shared/hooks';
 import {
   counted,
   focusTarget,
@@ -63,7 +64,7 @@ const NAERMYND_TITLE = 'Nærmynd';
  * is kept: it is asked again each time the section opens.
  */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the screen, where every
   // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
@@ -101,10 +102,10 @@ function NaermyndScenes({
   onBack,
   sceneRef,
 }: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [acid, setAcid] = useState<WeakAcid>(SCENE_ACID);
-  const [c, setC] = useState(0.1);
-  const [still] = useState(prefersReducedMotion);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [acid, setAcid] = useKept<WeakAcid>('NaermyndScenes.acid', SCENE_ACID);
+  const [c, setC] = useKept('NaermyndScenes.c', 0.1);
+  const [still] = useKept('NaermyndScenes.still', prefersReducedMotion);
   // From a laptop up the whole scene is on one screen: the glasses on the left, the title,
   // the text (or the explore controls and what they show) and the way on on the right.
   // Narrower the text and the controls stay below the glasses.

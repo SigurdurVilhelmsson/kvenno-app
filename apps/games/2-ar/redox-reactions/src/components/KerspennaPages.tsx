@@ -7,10 +7,9 @@
  * No worked example here is an item of the practice (`kerspenna.test.ts`).
  */
 
-import { useState } from 'react';
-
 import { InfoBox } from '@shared/components';
 import { standardPotential, type Couple } from '@shared/data/electrode-potentials';
+import { useKept } from '@shared/hooks';
 
 import { ACID_EXAMPLE, EXAMPLE_COUPLES, KANNA_COUPLES, coupleLabel } from '../data/kerspenna';
 import {
@@ -47,8 +46,8 @@ function GalvanicCellPage() {
 }
 
 function Kanna() {
-  const [a, setA] = useState<Couple>(EXAMPLE_COUPLES[0]);
-  const [b, setB] = useState<Couple>(EXAMPLE_COUPLES[1]);
+  const [a, setA] = useKept<Couple>('Kanna.a', EXAMPLE_COUPLES[0]);
+  const [b, setB] = useKept<Couple>('Kanna.b', EXAMPLE_COUPLES[1]);
   const cell = spontaneousCell(a, b);
   const select = (id: string, label: string, value: Couple, set: (c: Couple) => void) => (
     <div className="min-w-0 flex-1">

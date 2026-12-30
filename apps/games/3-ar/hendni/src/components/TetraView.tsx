@@ -60,7 +60,7 @@ function useTurn(count: number): number {
       cancelAnimationFrame(frame);
       setShare(1);
     };
-  }, [count]);
+  }, [count, setShare]);
   return share;
 }
 

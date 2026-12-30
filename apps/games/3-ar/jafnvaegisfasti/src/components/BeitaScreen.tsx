@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ActionButton,
@@ -7,8 +7,10 @@ import {
   ResultScreen,
   SectionBar,
   Unbroken,
+  useRunRecord,
 } from '@shared/components';
 import { APPROXIMATION_THRESHOLD, activeReactants, equationOf } from '@shared/engine/equilibrium';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   formatScientific,
@@ -132,9 +134,9 @@ const decimals = (value: number) =>
 
 export function BeitaScreen({ onComplete, onBack }: Props) {
   // The count once the last problem is done; the result screen shows it.
-  const [result, setResult] = useState<number | null>(null);
+  const [result, setResult] = useKept<number | null>('BeitaScreen.result', null);
   // "Æfa aftur" starts from the first problem.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('BeitaScreen.round', 0);
   // The result opens at its top, and so does a new round.
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
 
@@ -166,24 +168,24 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
 }
 
 function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
-  const [index, setIndex] = useState(0);
+  const notes = useRunRecord(BEITA_PROBLEMS.length);
+  const [index, setIndex] = useKept('Problems.index', notes.start);
   // The direction chosen, graded against Q (mobile-pass decision 96 (a)).
-  const [way, setWay] = useState<Way | null>(null);
-  const [wayChecked, setWayChecked] = useState(false);
-  const [mantissa, setMantissa] = useState('');
-  const [exponent, setExponent] = useState('');
+  const [way, setWay] = useKept<Way | null>('Problems.way', null);
+  const [wayChecked, setWayChecked] = useKept('Problems.wayChecked', false);
+  const [mantissa, setMantissa] = useKept('Problems.mantissa', '');
+  const [exponent, setExponent] = useKept('Problems.exponent', '');
   // The verdict on x that is on screen, and how often x was tried.
-  const [extent, setExtent] = useState<GradeOutcome | null>(null);
-  const [extentTries, setExtentTries] = useState(0);
+  const [extent, setExtent] = useKept<GradeOutcome | null>('Problems.extent', null);
+  const [extentTries, setExtentTries] = useKept('Problems.extentTries', 0);
   // An empty or unreadable check is not a try.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [rule, setRule] = useState<Rule | null>(null);
-  const [ruleChecked, setRuleChecked] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('Problems.invalid', null);
+  const [rule, setRule] = useKept<Rule | null>('Problems.rule', null);
+  const [ruleChecked, setRuleChecked] = useKept('Problems.ruleChecked', false);
   // Counts every check, so a repeat check that fails the same way still brings
   // its message into view.
-  const [commits, setCommits] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [commits, setCommits] = useKept('Problems.commits', 0);
+  const [retries, setRetries] = useKept('Problems.retries', 0);
   const problemRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
   const wayRef = useRef<HTMLDivElement>(null);
@@ -202,7 +204,10 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   const problem = BEITA_PROBLEMS[index];
   const { result, unit, constantSymbol, totals } = problem;
   const k = problem.reaction.constant!.value;
-  const last = index + 1 >= BEITA_PROBLEMS.length;
+  const last = notes.following(index) === null;
+  /** How the problem went, once its last step is in; a wrong step before that says `missed`. */
+  const note = (right: boolean) =>
+    notes.note(index, { right, tried: notes.record.items[index] !== undefined });
   // A problem that runs backwards (Q > K) is written as the book writes one: x is
   // how far it runs, a positive number, and the signs in the change column turn
   // round. The engine's extent is signed, so x is its size (decision 96 (b)).
@@ -325,6 +330,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   const checkWay = () => {
     if (wayChecked || way === null) return;
     setWayChecked(true);
+    if (!wayRight) note(false);
     setCommits((n) => n + 1);
   };
 
@@ -340,7 +346,8 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
     setExtent(graded.outcome);
     setExtentTries((n) => n + 1);
     // Where no five per cent question follows, x closes the item.
-    if (graded.outcome === 'rett' && skipRule && wayRight) setCorrectCount((n) => n + 1);
+    if (graded.outcome !== 'rett') note(false);
+    else if (skipRule) note(wayRight);
   };
 
   // What was typed stays, so the student corrects it.
@@ -353,16 +360,17 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
   const checkRule = () => {
     if (step !== 'rule' || rule === null) return;
     setRuleChecked(true);
-    if (wayRight && extentRight && ruleRight) setCorrectCount((n) => n + 1);
+    note(wayRight && extentRight && ruleRight);
     setCommits((n) => n + 1);
   };
 
   const next = () => {
-    if (last) {
-      onDone(correctCount);
+    const to = notes.following(index);
+    if (to === null) {
+      onDone(notes.correctCount);
       return;
     }
-    setIndex(index + 1);
+    setIndex(to);
     reset();
   };
 

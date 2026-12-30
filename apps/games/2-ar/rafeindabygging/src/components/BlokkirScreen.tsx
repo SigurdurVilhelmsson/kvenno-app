@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -22,6 +22,7 @@ import {
 } from '@shared/components';
 import { capitalName, elementAt } from '@shared/data/periodic-table';
 import { BLOCKS } from '@shared/engine/electrons';
+import { useKept } from '@shared/hooks';
 import { isEnterPress, useArmedAfter, useArmedSince, useScreenTop } from '@shared/utils';
 
 import {
@@ -86,8 +87,8 @@ interface Props {
 export function BlokkirScreen({ onComplete, onBack, exceptionsAsExtras = false }: Props) {
   const taught = exceptionsAsExtras ? REGULAR : BLOKKIR_ITEMS;
   const extras = exceptionsAsExtras ? EXCEPTIONS : NONE;
-  const [page, setPage] = useState<'walk' | 'rule' | 'practice'>('walk');
-  const [showExtraPage, setShowExtraPage] = useState(false);
+  const [page, setPage] = useKept<'walk' | 'rule' | 'practice'>('BlokkirScreen.page', 'walk');
+  const [showExtraPage, setShowExtraPage] = useKept('BlokkirScreen.showExtraPage', false);
   const parts = useRunWithExtras(taught.length, extras.length);
   const { inExtras, showResult, correctCount, total } = parts;
   const onExtraPage = inExtras && showExtraPage;
@@ -189,8 +190,8 @@ export function BlokkirScreen({ onComplete, onBack, exceptionsAsExtras = false }
  * with its colour once its first and last square are found, which is what gives its width.
  */
 function Walk({ onDone }: { onDone: () => void }) {
-  const [z, setZ] = useState(1);
-  const [visited, setVisited] = useState<ReadonlySet<number>>(() => new Set([1]));
+  const [z, setZ] = useKept('Walk.z', 1);
+  const [visited, setVisited] = useKept<ReadonlySet<number>>('Walk.visited', () => new Set([1]));
   const seen = useMemo(
     () => Object.fromEntries(BLOCKS.map((block) => [block, blockSeen(visited, block)])),
     [visited]
@@ -318,12 +319,12 @@ function Practice({
 }) {
   const { index, answered } = run;
   const item = items[index];
-  const [gas, setGas] = useState<string | null>(null);
-  const [text, setText] = useState('');
-  const [picked, setPicked] = useState<number | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [gas, setGas] = useKept<string | null>('Practice.gas', null);
+  const [text, setText] = useKept('Practice.text', '');
+  const [picked, setPicked] = useKept<number | null>('Practice.picked', null);
+  const [invalid, setInvalid] = useKept<string | null>('Practice.invalid', null);
+  const [hint, setHint] = useKept('Practice.hint', false);
+  const [retries, setRetries] = useKept('Practice.retries', 0);
   const fieldRef = useRef<HTMLInputElement>(null);
   const tableRef = useRef<HTMLDivElement>(null);
 

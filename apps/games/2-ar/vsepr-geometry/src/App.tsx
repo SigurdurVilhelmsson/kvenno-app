@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -24,7 +25,9 @@ import { shapeOf } from './data/shapes';
 import { SKAUTUN_TITLE } from './data/skautun';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel = 'menu' | 'level1' | 'level2' | 'level3' | 'kanna' | 'skautun' | 'bonds';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'level1', 'level2', 'level3', 'kanna', 'skautun', 'bonds'] as const;
+type ActiveLevel = (typeof SCREENS)[number];
 
 /** The page a section without a level's own frame stands on. */
 const SECTION_PAGE =
@@ -136,7 +139,7 @@ function openedFromYear3(): boolean {
 function App() {
   const [fromYear3] = useState(openedFromYear3);
   const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'vsepr-geometry-progress',
     DEFAULT_PROGRESS

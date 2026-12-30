@@ -4,9 +4,10 @@
  * always draws the same picture and going from one time to the next shows which ones went.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { Ball, Beaker, SmallMolecule, Unknown } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import { PREDICTION } from '../data/naermynd-steps';
@@ -138,12 +139,12 @@ const MIDDLES = [88, 240, 392];
 export function HalvingPicture({ revealed }: { revealed: boolean }) {
   const states = PREDICTION.times.map((t) => ({ t, ...firstOrderAt(t) }));
   const last = states.length - 1;
-  const [ran, setRan] = useState(false);
+  const [ran, setRan] = useKept('HalvingPicture.ran', false);
   useEffect(() => {
     if (!revealed) return;
     const id = window.setTimeout(() => setRan(true), 350);
     return () => window.clearTimeout(id);
-  }, [revealed]);
+  }, [revealed, setRan]);
 
   const when = (t: number) => (t === 0 ? 'Í byrjun' : `Eftir ${h(t)}`);
   const known = (i: number) => i < last || revealed;

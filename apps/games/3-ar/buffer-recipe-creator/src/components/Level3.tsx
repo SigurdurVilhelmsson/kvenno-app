@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { Powers, SectionBar, Unbroken } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
 import { LEVEL3_PUZZLES, type Level3Puzzle } from '../data/level3-puzzles';
@@ -47,7 +46,7 @@ const MOLES_TOLERANCE = 0.1;
  * Every right answer is derived by `solveStockRecipe`, never stored.
  */
 export default function Level3({ onComplete, onBack }: Level3Props) {
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useKept('Level3.intro', true);
   // "Byrja" is pressed part-way down the page: the first puzzle opens from its top.
   useScreenTop(intro, { anyWidth: true });
 

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   EquationText,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -62,14 +63,14 @@ interface Props {
 export function ReactionKindsScreen({ onBack, onComplete }: Props) {
   const items = REACTION_KIND_ITEMS;
   // Taught before it is asked: the three kinds, one sentence and one example each.
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('ReactionKindsScreen.showIntro', true);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [picked, setPicked] = useState<string | null>(null);
-  const [rc, setRc] = useState<number[]>([]);
-  const [pc, setPc] = useState<number[]>([]);
+  const [picked, setPicked] = useKept<string | null>('ReactionKindsScreen.picked', null);
+  const [rc, setRc] = useKept<number[]>('ReactionKindsScreen.rc', []);
+  const [pc, setPc] = useKept<number[]>('ReactionKindsScreen.pc', []);
   const reactionOf = item.type === 'kind' ? null : item.reaction;
   /** Clears the control for `target`: no option picked, every coefficient at 1. */
   const prime = (target: ReactionKindItem | undefined) => {
@@ -102,7 +103,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
     focus: feedbackRef.current,
   }));
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('ReactionKindsScreen.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -132,7 +133,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
     setRetries((n) => n + 1);
   };
   const next = () => {
-    prime(items[index + 1]);
+    if (run.nextIndex !== null) prime(items[run.nextIndex]);
     run.next();
   };
 
@@ -189,10 +190,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
             correct={correctCount}
             total={total}
             onMenu={onBack}
-            onAgain={() => {
-              prime(items[0]);
-              run.restart();
-            }}
+            onAgain={() => prime(items[run.restart().index])}
           />
         </div>
       </div>

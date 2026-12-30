@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -10,6 +10,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   useArmedSince,
   useIsWide,
@@ -56,28 +57,30 @@ export const LEVEL3_TITLE = '3. Stilla redox-jöfnur';
 export function Level3({ onComplete, onBack }: Level3Props) {
   const title = LEVEL3_TITLE;
   // Taught before it is asked: the half-reaction method, on a worked example.
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
   // One step at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(problems.length * STEPS.length);
+  const run = usePracticeRun(problems.length * STEPS.length, {
+    group: STEPS.length,
+    question: (i) =>
+      `${problems[Math.floor(i / STEPS.length)].overallDisplay}, skref ${(i % STEPS.length) + 1}`,
+  });
   const wide = useIsWide();
   const { index, answered, done, correctCount, total } = run;
-  const [answers, setAnswers] = useState(EMPTY);
+  const [answers, setAnswers] = useKept('Level3.answers', EMPTY);
   // 1: the step's method, free. 2: the answer to this step too, and to no other.
-  const [hintTier, setHintTier] = useState<0 | 1 | 2>(0);
+  const [hintTier, setHintTier] = useKept<0 | 1 | 2>('Level3.hintTier', 0);
   // The right answer on screen was given with that answer open: said, and not counted.
-  const [gaveAway, setGaveAway] = useState(false);
-  const [uncounted, setUncounted] = useState(0);
+  const [gaveAway, setGaveAway] = useKept('Level3.gaveAway', false);
   // Said in place of a verdict where a count is not a whole number: no try is used.
-  const [invalid, setInvalid] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [invalid, setInvalid] = useKept('Level3.invalid', false);
+  const [retrying, setRetrying] = useKept('Level3.retrying', false);
+  const [round, setRound] = useKept('Level3.round', 0);
 
   const currentProblem = Math.floor(index / STEPS.length);
   const stepIndex = index % STEPS.length;
   const step: HalfReactionStep = STEPS[stepIndex];
   const problem = problems[currentProblem];
   const { oxidationHalf, reductionHalf } = problem;
-  const counted = correctCount - uncounted;
   // The answer is printed after a right answer or a second wrong one, never after the first.
   const final = answered && (run.isRight || run.showAnswer);
 
@@ -127,8 +130,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   const set = (field: keyof typeof EMPTY) => (value: string) =>
     setAnswers((prev) => ({ ...prev, [field]: value }));
@@ -187,8 +190,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     // With this step's answer open, a right answer is a revealed one (C3).
     const stated = right && hintTier === 2;
     setGaveAway(stated);
-    if (stated) setUncounted((n) => n + 1);
-    run.check(right);
+    run.check(right, stated);
   });
   const handleRetry = () => {
     afterRetry.mark();
@@ -217,7 +219,6 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const handleAgain = () => {
     clearStep();
     setAnswers(EMPTY);
-    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };
@@ -500,7 +501,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
         <div className="w-full">
           <ResultScreen
             title={title}
-            correct={counted}
+            correct={correctCount}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}

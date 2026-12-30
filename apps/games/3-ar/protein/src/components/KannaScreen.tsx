@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -38,7 +39,7 @@ interface Props {
  * in a membrane, and one with a non-polar patch on its outside.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('KannaScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -75,11 +76,11 @@ const OTHER =
   'inline-flex min-h-11 items-center rounded-lg border-2 border-warm-300 px-3 text-sm font-semibold text-warm-800 hover:border-kvenno-orange disabled:opacity-50';
 
 function Fold({ onDone }: { onDone: () => void }) {
-  const [chain, setChain] = useState<Chain>(START);
-  const [turns, setTurns] = useState(0);
+  const [chain, setChain] = useKept<Chain>('Fold.chain', START);
+  const [turns, setTurns] = useKept('Fold.turns', 0);
   const facing = facingWater(chain, BEADS);
-  const [reached, setReached] = useState(false);
-  const [found, setFound] = useState(false);
+  const [reached, setReached] = useKept('Fold.reached', false);
+  const [found, setFound] = useKept('Fold.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const questionRef = useRef<HTMLDivElement>(null);
   useRevealAfterCommit(reached, () => ({
@@ -116,7 +117,7 @@ function Fold({ onDone }: { onDone: () => void }) {
             <button
               type="button"
               className={OTHER}
-              disabled={chain === START}
+              disabled={JSON.stringify(chain) === JSON.stringify(START)}
               onClick={() => setChain(START)}
             >
               Rétta úr keðjunni

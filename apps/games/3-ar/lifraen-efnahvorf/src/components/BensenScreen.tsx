@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -19,6 +19,7 @@ import {
   Words,
 } from '@shared/components/Sections';
 import { parseSmiles } from '@shared/engine/molecule';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
@@ -50,7 +51,7 @@ export function BensenScreen(props: SectionProps) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>
@@ -120,10 +121,10 @@ function placeTags(smiles: string): Map<number, string> {
 }
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [shown, setShown] = useState<string | null>(null);
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+  const [shown, setShown] = useKept<string | null>('Search.shown', null);
+  const [seen, setSeen] = useKept<ReadonlySet<string>>('Search.seen', new Set());
   const all = seen.size === NITRATIONS.length;
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const pictureRef = useRef<HTMLDivElement>(null);
   const questionRef = useRef<HTMLDivElement>(null);

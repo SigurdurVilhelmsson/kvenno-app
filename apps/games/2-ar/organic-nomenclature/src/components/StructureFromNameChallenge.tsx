@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -12,6 +12,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import { CHAIN_STEMS } from '@shared/engine/organicStems';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -237,18 +238,27 @@ const START_CARBONS = 4;
 
 export function StructureFromNameChallenge({ onComplete, onBack }: LevelProps) {
   // Taught before it is asked: one name read part by part, then the names.
-  const [page, setPage] = useState<'kennsla' | 'aefing'>('kennsla');
+  const [page, setPage] = useKept<'kennsla' | 'aefing'>(
+    'StructureFromNameChallenge.page',
+    'kennsla'
+  );
   const run = usePracticeRun(BUILD_CHALLENGES.length);
   const { index, answered, done, correctCount, total } = run;
-  const [carbonCount, setCarbonCount] = useState(START_CARBONS);
-  const [bonds, setBonds] = useState<{ position: number; type: BondType }[]>([]);
+  const [carbonCount, setCarbonCount] = useKept(
+    'StructureFromNameChallenge.carbonCount',
+    START_CARBONS
+  );
+  const [bonds, setBonds] = useKept<{ position: number; type: BondType }[]>(
+    'StructureFromNameChallenge.bonds',
+    []
+  );
   // What the chain did not fit at the last check.
-  const [slips, setSlips] = useState<BuildSlip[]>([]);
-  const [showHint, setShowHint] = useState(false);
+  const [slips, setSlips] = useKept<BuildSlip[]>('StructureFromNameChallenge.slips', []);
+  const [showHint, setShowHint] = useKept('StructureFromNameChallenge.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [hintAsked, setHintAsked] = useKept('StructureFromNameChallenge.hintAsked', false);
+  const [retrying, setRetrying] = useKept('StructureFromNameChallenge.retrying', false);
+  const [round, setRound] = useKept('StructureFromNameChallenge.round', 0);
   const phone = useIsPhone();
   const wide = useIsWide();
 

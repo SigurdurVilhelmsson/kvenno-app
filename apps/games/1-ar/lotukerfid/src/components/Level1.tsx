@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -11,6 +11,7 @@ import {
   usePhoneOnSide,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import { formatDecimal, shuffleArray, useIsWide, useScreenTop } from '@shared/utils';
 
@@ -146,16 +147,16 @@ export function generateQuestions(): Question[] {
 const TOTAL = 10;
 
 export function Level1({ onBack, onComplete }: Level1Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level1.showIntro', true);
   useEscapeKey(onBack, showIntro);
-  const [questions, setQuestions] = useState<Question[]>(generateQuestions);
+  const [questions, setQuestions] = useKept<Question[]>('Level1.questions', generateQuestions);
   const run = usePracticeRun(TOTAL);
   const { index, answered, done, correctCount } = run;
   const question = questions[index];
   /** What the student has picked: a cell's symbol, or an option's text. */
-  const [picked, setPicked] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<string | null>('Level1.picked', null);
+  const [showHint, setShowHint] = useKept('Level1.showHint', false);
+  const [retries, setRetries] = useKept('Level1.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
 
   // The teaching page, the practice and the result each replace the screen: it
@@ -241,8 +242,7 @@ export function Level1({ onBack, onComplete }: Level1Props) {
   }
 
   const again = () => {
-    setQuestions(generateQuestions());
-    run.restart();
+    if (run.restart().fresh) setQuestions(generateQuestions());
     setPicked(null);
     setShowHint(false);
   };

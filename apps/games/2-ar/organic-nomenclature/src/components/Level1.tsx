@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { CHAIN_STEMS } from '@shared/engine/organicStems';
+import { useKept } from '@shared/hooks';
 
 import { ChoiceLevel, type ChoiceItem, type LevelProps, type TeachingPage } from './ChoiceLevel';
 import { MoleculeBuilder } from './MoleculeBuilder';
@@ -301,7 +300,7 @@ export function Level1(props: LevelProps) {
   // The page with the Sameindasmiður is for trying things: the questions open once the
   // number of carbons and a bond have both been changed, which is what moves the two parts
   // of the name.
-  const [tried, setTried] = useState<ReadonlySet<Tried>>(new Set());
+  const [tried, setTried] = useKept<ReadonlySet<Tried>>('Level1.tried', new Set());
   const markTried = (what: Tried) =>
     setTried((prev) => (prev.has(what) ? prev : new Set([...prev, what])));
 

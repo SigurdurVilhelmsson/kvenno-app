@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   CLEAR_SOLUTION,
   COPPER_SOLUTION,
@@ -15,6 +13,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { reads } from '@shared/engine/potentials';
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -99,8 +98,8 @@ export function KannaScreen(props: UncountedProps) {
 const WAY = { right: 'til kopars', left: 'til sinks', none: 'kyrrar' } as const;
 
 function Turn({ onDone }: { onDone: () => void }) {
-  const [supply, setSupply] = useState<number>(0);
-  const [tried, setTried] = useState<ReadonlySet<number>>(new Set([0]));
+  const [supply, setSupply] = useKept<number>('Turn.supply', 0);
+  const [tried, setTried] = useKept<ReadonlySet<number>>('Turn.tried', new Set([0]));
   const found = turnFound(tried);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const way = flow(supply);

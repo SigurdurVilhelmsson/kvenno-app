@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useItemTop } from '@shared/utils';
 
 import {
@@ -38,10 +39,10 @@ const ACTION = 'phone:px-1 phone:text-sm aria-disabled:cursor-not-allowed aria-d
 
 /** Heated and weighed again until the student says it is all burnt, which only the balance tells. */
 function CruciblePage({ onDone }: { onDone: () => void }) {
-  const [heatings, setHeatings] = useState<number>(FIRST_HEATING);
+  const [heatings, setHeatings] = useKept<number>('CruciblePage.heatings', FIRST_HEATING);
   /** `Hætta að hita` was pressed after a heating that still raised the mass. */
-  const [tooSoon, setTooSoon] = useState(false);
-  const [found, setFound] = useState(false);
+  const [tooSoon, setTooSoon] = useKept('CruciblePage.tooSoon', false);
+  const [found, setFound] = useKept('CruciblePage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, true);
   const mayHeat = heatings < MOST_HEATINGS;
 
@@ -119,7 +120,7 @@ interface Props {
 }
 
 export function KannaScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('KannaScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const wide = useIsWide();
   const next = () => (index + 1 === PAGES.length ? onComplete() : setIndex((n) => n + 1));

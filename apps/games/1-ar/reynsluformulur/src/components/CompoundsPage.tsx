@@ -1,6 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 
 import { InfoBox } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -34,7 +35,7 @@ import { formatFormula, percentComposition } from '../engine/empirical';
  */
 
 export function CompoundsPage({ onDone }: { onDone: () => void }) {
-  const [id, setId] = useState(COMPOUNDS[0].id);
+  const [id, setId] = useKept('CompoundsPage.id', COMPOUNDS[0].id);
   const compound = COMPOUNDS.find((c) => c.id === id)!;
   const pct = percentComposition(compound.counts);
 

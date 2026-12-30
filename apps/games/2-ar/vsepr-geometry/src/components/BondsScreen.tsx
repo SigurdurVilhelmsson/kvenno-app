@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useMemo, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 
 import {
   ActionButton,
@@ -18,6 +18,7 @@ import {
 import { LineView } from '@shared/components/LineDrawing';
 import type { Molecule } from '@shared/engine/molecule';
 import { describeCarbon } from '@shared/engine/moleculeWords';
+import { useKept } from '@shared/hooks';
 import {
   isEnterPress,
   useArmedSince,
@@ -81,9 +82,9 @@ const TOTAL = BONDS_ITEMS.length * STEPS.length;
 
 export function BondsScreen({ onComplete, onBack }: Props) {
   // The prediction and the rules come before the first run of a visit, and not again.
-  const [page, setPage] = useState<'spa' | 'reglur' | 'practice'>('spa');
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [page, setPage] = useKept<'spa' | 'reglur' | 'practice'>('BondsScreen.page', 'spa');
+  const [result, setResult] = useKept<number | null>('BondsScreen.result', null);
+  const [round, setRound] = useKept('BondsScreen.round', 0);
   useScreenTop(page !== 'practice' ? page : result !== null ? 'done' : `play-${round}`, {
     anyWidth: true,
   });
@@ -318,20 +319,20 @@ function Hint({ children, hintRef }: { children: ReactNode; hintRef: Ref<HTMLDiv
 
 function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
   const wide = useIsWide();
-  const run = usePracticeRun(TOTAL);
+  const run = usePracticeRun(TOTAL, { group: STEPS.length });
   const step = STEPS[run.index % STEPS.length];
   const { name, about, mol } = BONDS_ITEMS[Math.floor(run.index / STEPS.length)];
   const carbons = useMemo(() => carbonsOf(mol), [mol]);
 
-  const [pen, setPen] = useState<CarbonHybrid>('sp³');
-  const [marks, setMarks] = useState<ReadonlyMap<number, CarbonHybrid>>(new Map());
-  const [sigma, setSigma] = useState('');
-  const [pi, setPi] = useState('');
-  const [unread, setUnread] = useState(false);
-  const [hint, setHint] = useState(false);
+  const [pen, setPen] = useKept<CarbonHybrid>('Run.pen', 'sp³');
+  const [marks, setMarks] = useKept<ReadonlyMap<number, CarbonHybrid>>('Run.marks', new Map());
+  const [sigma, setSigma] = useKept('Run.sigma', '');
+  const [pi, setPi] = useKept('Run.pi', '');
+  const [unread, setUnread] = useKept('Run.unread', false);
+  const [hint, setHint] = useKept('Run.hint', false);
   // A wrong count of σ bonds has drawn the hydrogens in: they stay for the second try.
-  const [drawnIn, setDrawnIn] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [drawnIn, setDrawnIn] = useKept('Run.drawnIn', false);
+  const [retries, setRetries] = useKept('Run.retries', 0);
   const drawingRef = useRef<HTMLDivElement>(null);
   const sigmaRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);

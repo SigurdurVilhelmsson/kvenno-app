@@ -1,13 +1,15 @@
 /**
- * Heildað hraðalögmál og Arrhenius: using the integrated rate laws, half-lives and the two-point
- * Arrhenius equation (book ch. 12, m68791 and m68793). Skilja and an ungraded Kanna come first,
- * then Æfa: ten items from the book's examples on the shared practice loop (a second try after
+ * Two practices on one screen: `Arrheniusarjafnan`, the two-point Arrhenius equation (book ch. 12,
+ * m68793), and `Heildað hraðalögmál`, the integrated rate laws and half-lives (m68791). They were
+ * one until 2026-12-30, when Siggi ruled the second beyond the course (`Ítarefni`); the card on the
+ * menu carries the mark. A teaching page comes first, with an ungraded Kanna on half-life in the
+ * second, then the items from the book's examples on the shared practice loop (a second try after
  * a wrong answer, then the answer), ending `N af M rétt` with no running score. Every key is
  * worked out by `engine/rate-laws.ts`. A first wrong answer names the slip behind it where it
  * can be told, and the formula otherwise; the working is shown with the last verdict.
  */
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import {
   ActionButton,
@@ -20,6 +22,7 @@ import {
   Segments,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -32,6 +35,7 @@ import {
 } from '@shared/utils';
 
 import {
+  ARRHENIUS_ITEMS,
   HEILDUN_ITEMS,
   PLOTS,
   SCALES,
@@ -58,10 +62,31 @@ import {
   halvings,
 } from './ConcentrationTimeGraph';
 
-/** The section's name, on its menu card, its bar and its result. */
-export const HEILDUN_TITLE = 'Heildað hraðalögmál og Arrheniusarjafnan';
+/** Each section's name, on its menu card, its bar and its result. */
+export const ARRHENIUS_TITLE = 'Arrheniusarjafnan';
+export const HEILDUN_TITLE = 'Heildað hraðalögmál';
+
+/** What differs between the two sections. The teaching pages stand in the screen itself. */
+const PARTS = {
+  arrhenius: {
+    title: ARRHENIUS_TITLE,
+    items: ARRHENIUS_ITEMS,
+    source: '„Árekstrakenningin“',
+    closing: 'Arrheniusarjafnan segir hvernig hitastig breytir k.',
+  },
+  heildun: {
+    title: HEILDUN_TITLE,
+    items: HEILDUN_ITEMS,
+    source: '„Heilduð hraðalögmál“',
+    closing: 'Heildaða hraðalögmálið segir hve mikið er eftir þegar tíminn t er liðinn.',
+  },
+} as const satisfies Record<
+  string,
+  { title: string; items: readonly HeildunItem[]; source: string; closing: string }
+>;
 
 interface Props {
+  part: keyof typeof PARTS;
   onBack: () => void;
   /** Called once, when the result opens, with the run's count. */
   onComplete: (correct: number, total: number) => void;
@@ -268,9 +293,9 @@ function KannaSlider({
  * part 2's puzzles until 2026-12-26 (Siggi: "Move it"), where nothing had said what a half-life is.
  */
 function Kanna() {
-  const [order, setOrder] = useState<Order>(1);
-  const [a0, setA0] = useState(1);
-  const [k, setK] = useState(0.1);
+  const [order, setOrder] = useKept<Order>('Kanna.order', 1);
+  const [a0, setA0] = useKept('Kanna.a0', 1);
+  const [k, setK] = useKept('Kanna.k', 0.1);
   const M = (c: number) => `${formatDecimal(c, 3)} M`;
   const [half, quarter] = halvings(a0, k, order);
   return (
@@ -358,20 +383,21 @@ function Kanna() {
 
 const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
 
-export function HeildunScreen({ onBack, onComplete }: Props) {
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+export function HeildunScreen({ part, onBack, onComplete }: Props) {
+  const { title, items, source, closing } = PARTS[part];
+  const [phase, setPhase] = useKept<'skilja' | 'aefa'>('HeildunScreen.phase', 'skilja');
   // Opened again from `Skýring`, the page leads back to a problem already begun.
-  const [begun, setBegun] = useState(false);
+  const [begun, setBegun] = useKept('HeildunScreen.begun', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(HEILDUN_ITEMS.length);
+  const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [slip, setSlip] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
-  const item = HEILDUN_ITEMS[index];
+  const [typed, setTyped] = useKept('HeildunScreen.typed', '');
+  const [chosen, setChosen] = useKept<string | null>('HeildunScreen.chosen', null);
+  const [slip, setSlip] = useKept<string | null>('HeildunScreen.slip', null);
+  const [invalid, setInvalid] = useKept<string | null>('HeildunScreen.invalid', null);
+  const [retrying, setRetrying] = useKept('HeildunScreen.retrying', false);
+  const [round, setRound] = useKept('HeildunScreen.round', 0);
+  const item: HeildunItem = items[index];
   // The answer and its working are printed after a right answer or a second wrong one.
   const final = answered && (run.isRight || run.showAnswer);
 
@@ -483,113 +509,123 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
     return (
       <div className={PAGE}>
         <div className="mx-auto max-w-3xl">
-          <SectionBar title={HEILDUN_TITLE} onBack={onBack} />
+          <SectionBar title={title} onBack={onBack} />
           <div className="mb-4 space-y-5 rounded-xl bg-white p-4 shadow-lg sm:p-6 md:p-8 phone:mb-3 phone:space-y-3 phone:p-3">
-            <section aria-labelledby="heildun-log" className="space-y-3 text-warm-700">
-              <h2 id="heildun-log" className="text-lg font-bold text-warm-800">
-                Heildað hraðalögmál
-              </h2>
-              <p>
-                Hraðalögmálið segir hve hratt styrkurinn breytist. <strong>Heildaða</strong>{' '}
-                hraðalögmálið segir hve mikið er eftir af hvarfefninu á hverjum tíma.
-              </p>
-              <InfoBox heading="Táknin" level={3}>
-                <ul className="space-y-1">
-                  <li>[A]₀ er styrkur hvarfefnisins A í upphafi.</li>
-                  <li>[A] er styrkur þess eftir tímann t.</li>
-                  <li>k er hraðafastinn.</li>
-                  <li>t½ er helmingunartíminn, tíminn þar til helmingur efnisins er eftir.</li>
-                  <li>ln er náttúrlegur logri, hnappurinn ln á reiknivélinni.</li>
-                </ul>
-              </InfoBox>
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left text-sm text-warm-800">
-                  <thead>
-                    <tr className="bg-warm-100">
-                      {[
-                        'Stig',
-                        'Heildað hraðalögmál',
-                        'Bein lína á móti t',
-                        'Helmingunartími, t½',
-                      ].map((name) => (
-                        <th
-                          key={name}
-                          scope="col"
-                          className="border border-warm-200 px-2 py-1 font-semibold"
-                        >
-                          {name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(
-                      [
-                        [0, '[A] = [A]₀ − kt', '[A]₀/(2k)'],
-                        [1, 'ln[A] = ln[A]₀ − kt', 'ln 2/k'],
-                        [2, '1/[A] = 1/[A]₀ + kt', '1/(k[A]₀)'],
-                      ] as const
-                    ).map(([order, law, half]) => (
-                      <tr key={order}>
-                        <th scope="row" className="border border-warm-200 px-2 py-1 font-semibold">
-                          {order}.
-                        </th>
-                        <td className="border border-warm-200 px-2 py-1 font-mono">{law}</td>
-                        <td className="border border-warm-200 px-2 py-1 font-mono">
-                          {PLOTS[order].replace(' á móti t', '')}
-                        </td>
-                        <td className="border border-warm-200 px-2 py-1 font-mono">{half}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p>
-                Stigið má því finna með því að teikna gröfin þrjú af mælingunum: aðeins eitt þeirra
-                verður bein lína. Hallatala hennar er −k við 0. og 1. stig en k við 2. stig.
-              </p>
-              <InfoBox kind="watch">
-                Eining k við 2. stig er ýmist skrifuð L/(mól·s) eða M⁻¹s⁻¹. Þetta er sama einingin,
-                því að M er mól/L.
-              </InfoBox>
-            </section>
+            {part === 'heildun' && (
+              <>
+                <section aria-labelledby="heildun-log" className="space-y-3 text-warm-700">
+                  <h2 id="heildun-log" className="text-lg font-bold text-warm-800">
+                    Heildað hraðalögmál
+                  </h2>
+                  <p>
+                    Hraðalögmálið segir hve hratt styrkurinn breytist. <strong>Heildaða</strong>{' '}
+                    hraðalögmálið segir hve mikið er eftir af hvarfefninu á hverjum tíma.
+                  </p>
+                  <InfoBox heading="Táknin" level={3}>
+                    <ul className="space-y-1">
+                      <li>[A]₀ er styrkur hvarfefnisins A í upphafi.</li>
+                      <li>[A] er styrkur þess eftir tímann t.</li>
+                      <li>k er hraðafastinn.</li>
+                      <li>t½ er helmingunartíminn, tíminn þar til helmingur efnisins er eftir.</li>
+                      <li>ln er náttúrlegur logri, hnappurinn ln á reiknivélinni.</li>
+                    </ul>
+                  </InfoBox>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-sm text-warm-800">
+                      <thead>
+                        <tr className="bg-warm-100">
+                          {[
+                            'Stig',
+                            'Heildað hraðalögmál',
+                            'Bein lína á móti t',
+                            'Helmingunartími, t½',
+                          ].map((name) => (
+                            <th
+                              key={name}
+                              scope="col"
+                              className="border border-warm-200 px-2 py-1 font-semibold"
+                            >
+                              {name}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(
+                          [
+                            [0, '[A] = [A]₀ − kt', '[A]₀/(2k)'],
+                            [1, 'ln[A] = ln[A]₀ − kt', 'ln 2/k'],
+                            [2, '1/[A] = 1/[A]₀ + kt', '1/(k[A]₀)'],
+                          ] as const
+                        ).map(([order, law, half]) => (
+                          <tr key={order}>
+                            <th
+                              scope="row"
+                              className="border border-warm-200 px-2 py-1 font-semibold"
+                            >
+                              {order}.
+                            </th>
+                            <td className="border border-warm-200 px-2 py-1 font-mono">{law}</td>
+                            <td className="border border-warm-200 px-2 py-1 font-mono">
+                              {PLOTS[order].replace(' á móti t', '')}
+                            </td>
+                            <td className="border border-warm-200 px-2 py-1 font-mono">{half}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p>
+                    Stigið má því finna með því að teikna gröfin þrjú af mælingunum: aðeins eitt
+                    þeirra verður bein lína. Hallatala hennar er −k við 0. og 1. stig en k við 2.
+                    stig.
+                  </p>
+                  <InfoBox kind="watch">
+                    Eining k við 2. stig er ýmist skrifuð L/(mól·s) eða M⁻¹s⁻¹. Þetta er sama
+                    einingin, því að M er mól/L.
+                  </InfoBox>
+                </section>
 
-            <Kanna />
+                <Kanna />
+              </>
+            )}
 
-            <section aria-labelledby="heildun-arrhenius" className="space-y-3 text-warm-700">
-              <h2 id="heildun-arrhenius" className="text-lg font-bold text-warm-800">
-                Arrheniusarjafnan
-              </h2>
-              <p>Hraðafastinn k stækkar þegar hitastigið hækkar:</p>
-              <p className="text-center font-mono text-warm-900">
-                {keepFormulasWhole('k = A · e^(−Ea/RT)')}
-              </p>
-              <InfoBox heading="Táknin" level={3}>
-                <ul className="space-y-1">
-                  <li>
-                    A er <strong>tíðnistuðull</strong> hvarfsins, fasti sem segir hve oft eindirnar
-                    rekast saman með réttri afstöðu. Hann er ekki efnið A.
-                  </li>
-                  <li>Ea er virkjunarorkan.</li>
-                  <li>R = {formatDecimal(R)} J/(mól·K) er gasfastinn.</li>
-                  <li>T er hitastigið í kelvin.</li>
-                </ul>
-              </InfoBox>
-              <p>
-                Ef k er mælt við tvö hitastig, T₁ og T₂, styttist A út og Ea er eina óþekkta
-                stærðin:
-              </p>
-              <p className="text-center font-mono text-warm-900">
-                ln(k₂/k₁) = (Ea/R)·(1/T₁ − 1/T₂)
-              </p>
-              <InfoBox kind="watch">
-                Jafnan gefur Ea í J/mól. Deildu með 1000 til að fá kJ/mól.
-              </InfoBox>
-            </section>
+            {part === 'arrhenius' && (
+              <section aria-labelledby="heildun-arrhenius" className="space-y-3 text-warm-700">
+                <h2 id="heildun-arrhenius" className="text-lg font-bold text-warm-800">
+                  Arrheniusarjafnan
+                </h2>
+                <p>Hraðafastinn k stækkar þegar hitastigið hækkar:</p>
+                <p className="text-center font-mono text-warm-900">
+                  {keepFormulasWhole('k = A · e^(−Ea/RT)')}
+                </p>
+                <InfoBox heading="Táknin" level={3}>
+                  <ul className="space-y-1">
+                    <li>
+                      A er <strong>tíðnistuðull</strong> hvarfsins, fasti sem segir hve oft
+                      eindirnar rekast saman með réttri afstöðu. Hann er ekki efnið A.
+                    </li>
+                    <li>Ea er virkjunarorkan.</li>
+                    <li>R = {formatDecimal(R)} J/(mól·K) er gasfastinn.</li>
+                    <li>T er hitastigið í kelvin.</li>
+                  </ul>
+                </InfoBox>
+                <p>
+                  Ef k er mælt við tvö hitastig, T₁ og T₂, styttist A út og Ea er eina óþekkta
+                  stærðin:
+                </p>
+                <p className="text-center font-mono text-warm-900">
+                  ln(k₂/k₁) = (Ea/R)·(1/T₁ − 1/T₂)
+                </p>
+                <InfoBox kind="watch">
+                  Jafnan gefur Ea í J/mól. Deildu með 1000 til að fá kJ/mól.
+                </InfoBox>
+              </section>
+            )}
 
             <p className="text-xs text-warm-600">
-              Heimild: Efnafræði 2e, kafli 12, „Heilduð hraðalögmál“ og „Árekstrakenningin“.
-              Tölurnar í æfingunum eru úr sýnidæmum og æfingum bókarinnar.
+              Heimild: Efnafræði 2e, kafli 12, {source}. Tölurnar í æfingunum eru úr sýnidæmum og
+              æfingum bókarinnar.
             </p>
           </div>
           <div className="flex">
@@ -613,14 +649,13 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
       <div className={`${PAGE} flex items-center justify-center`}>
         <div className="w-full">
           <ResultScreen
-            title={HEILDUN_TITLE}
+            title={title}
             correct={correctCount}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}
           >
-            Heildaða hraðalögmálið segir hve mikið er eftir þegar tíminn t er liðinn og
-            Arrheniusarjafnan hvernig hitastig breytir k.
+            {closing}
           </ResultScreen>
         </div>
       </div>
@@ -630,11 +665,7 @@ export function HeildunScreen({ onBack, onComplete }: Props) {
   return (
     <div className={PAGE}>
       <div className="mx-auto max-w-3xl">
-        <SectionBar
-          title={HEILDUN_TITLE}
-          onBack={onBack}
-          position={{ current: index + 1, total }}
-        />
+        <SectionBar title={title} onBack={onBack} position={{ current: index + 1, total }} />
         <div ref={cardRef} className="space-y-3 rounded-xl bg-white p-4 shadow-lg sm:p-6 phone:p-3">
           <div ref={questionRef} className="space-y-2">
             <p className="text-sm text-warm-700">{item.setting}</p>

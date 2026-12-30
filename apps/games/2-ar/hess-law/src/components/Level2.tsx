@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import {
   ExtraMark,
@@ -11,6 +11,7 @@ import {
   TaskStrip,
   useRunWithExtras,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   printDecimal,
   usableArea,
@@ -295,15 +296,20 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
   const puzzles = parts.inExtras ? extras : taught;
   const { index } = run;
   const solved = run.answered;
-  const [equations, setEquations] = useState<Equation[]>(() => freshCards(taught[0]));
-  const [selectedEquations, setSelectedEquations] = useState<string[]>([]);
+  const [equations, setEquations] = useKept<Equation[]>('Level2.equations', () =>
+    freshCards(taught[0])
+  );
+  const [selectedEquations, setSelectedEquations] = useKept<string[]>(
+    'Level2.selectedEquations',
+    []
+  );
   // A wrong check of the cards as they stand. Changing a card withdraws it.
-  const [missed, setMissed] = useState(false);
+  const [missed, setMissed] = useKept('Level2.missed', false);
   // Wrong checks of this puzzle so far: after the first, `Sleppa` is offered.
-  const [misses, setMisses] = useState(0);
-  const [showHint, setShowHint] = useState(false);
+  const [misses, setMisses] = useKept('Level2.misses', 0);
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
+  const [hintAsked, setHintAsked] = useKept('Level2.hintAsked', false);
   const phone = useIsPhone();
   const wide = useIsWide();
 
@@ -393,7 +399,7 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
     if (solved || chosen.length === 0) return;
     if (isCorrect) {
       setMissed(false);
-      run.check(true);
+      run.check(true, false, misses > 0);
       return;
     }
     afterMiss.mark();
@@ -401,12 +407,11 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
     setMisses((n) => n + 1);
   };
   const handleNext = () => {
-    startPuzzle(puzzles[Math.min(index + 1, puzzles.length - 1)]);
+    if (run.nextIndex !== null) startPuzzle(puzzles[run.nextIndex]);
     run.next();
   };
   const handleAgain = () => {
-    startPuzzle(taught[0]);
-    parts.restart();
+    startPuzzle(taught[parts.restart().index]);
   };
   const handleExtras = () => {
     startPuzzle(extras[0]);

@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { PhoneDisclosure } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, revealInline } from '@shared/utils';
 
 import {
@@ -303,7 +304,10 @@ export function PeriodicTable({
 
   // Which sides of the box have more table beyond them, for the fades that
   // show the grid is cut by the box and not simply over.
-  const [moreBeyond, setMoreBeyond] = useState({ start: false, end: false });
+  const [moreBeyond, setMoreBeyond] = useKept('PeriodicTable.moreBeyond', {
+    start: false,
+    end: false,
+  });
   const updateMoreBeyond = useCallback(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
@@ -311,7 +315,7 @@ export function PeriodicTable({
     const start = scroller.scrollLeft > 1;
     const end = scroller.scrollLeft < max - 1;
     setMoreBeyond((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-  }, []);
+  }, [setMoreBeyond]);
   useEffect(() => {
     updateMoreBeyond();
     const scroller = scrollerRef.current;
@@ -324,7 +328,10 @@ export function PeriodicTable({
   // The swipe hint, and whether a finger is on the box: only a scroll made
   // while touching counts as the student's own swipe, not the reset and the
   // reveal below.
-  const [hideSwipeHint, setHideSwipeHint] = useState(() => swipedThisVisit);
+  const [hideSwipeHint, setHideSwipeHint] = useKept(
+    'PeriodicTable.hideSwipeHint',
+    () => swipedThisVisit
+  );
   const touching = useRef(false);
   const onScroll = () => {
     updateMoreBeyond();
@@ -364,7 +371,7 @@ export function PeriodicTable({
       together: cells,
       anyWidth: true,
     });
-  }, [revealKey, primarySymbol]);
+  }, [revealKey, primarySymbol, setHideSwipeHint]);
 
   // The trailing period-7 row, when the game places no element in it. It stays
   // in the grid; on a phone it shrinks to a placeholder strip.

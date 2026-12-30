@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   EntryAlert,
@@ -15,6 +15,7 @@ import {
   VerdictDetail,
   type PracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -139,13 +140,13 @@ interface Level3RunProps {
 
 function Level3Run({ run, challenges, onBack }: Level3RunProps) {
   const challenge = challenges[run.index];
-  const [entry, setEntry] = useState('');
+  const [entry, setEntry] = useKept('Level3Run.entry', '');
   // What the wrong answer was, where it is one of the problem's known mistakes.
-  const [slip, setSlip] = useState<string | null>(null);
+  const [slip, setSlip] = useKept<string | null>('Level3Run.slip', null);
   // An entry that is not a number is asked again, and is not a try.
-  const [unreadable, setUnreadable] = useState(false);
-  const [retries, setRetries] = useState(0);
-  const [hintOpen, setHintOpen] = useState(false);
+  const [unreadable, setUnreadable] = useKept('Level3Run.unreadable', false);
+  const [retries, setRetries] = useKept('Level3Run.retries', 0);
+  const [hintOpen, setHintOpen] = useKept('Level3Run.hintOpen', false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);

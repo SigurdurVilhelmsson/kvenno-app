@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -11,6 +11,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { questionTypes, reactions } from '../data/redox-reactions';
@@ -40,14 +41,14 @@ export const LEVEL2_TITLE = '2. Greina redox-hvörf';
 export function Level2({ onComplete, onBack }: Level2Props) {
   const title = LEVEL2_TITLE;
   // Taught before it is asked: half-reactions, the oxidising and the reducing agent.
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level2.showIntro', true);
   // One question at a time (docs/game-ux-standard.md). A question here has two options, so
   // a second try would be the answer: a wrong pick gets the answer and its reason at once.
-  const run = usePracticeRun(TOTAL);
+  const run = usePracticeRun(TOTAL, { group: questionTypes.length });
   const { index, answered, done, correctCount, total } = run;
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [round, setRound] = useState(0);
+  const [chosen, setChosen] = useKept<string | null>('Level2.chosen', null);
+  const [showHint, setShowHint] = useKept('Level2.showHint', false);
+  const [round, setRound] = useKept('Level2.round', 0);
 
   const currentReaction = Math.floor(index / questionTypes.length);
   const currentQuestion = index % questionTypes.length;
@@ -58,16 +59,19 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // In the data the species that is oxidised comes first in six of the eight reactions, so
   // "Hvaða frumefni oxast?" was answered by the left option three times in four. Shuffle per question;
   // grading compares the option's text, so no answer key moves.
-  const options = useMemo(() => {
-    const r = reactions[currentReaction];
-    const q = questionTypes[currentQuestion];
-    const base =
-      q.type === 'oxidizing-agent' || q.type === 'reducing-agent'
-        ? [r.oxidizingAgent, r.reducingAgent]
-        : r.species.map((s) => s.name);
-    return shuffleArray(base);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: a new run shuffles again
-  }, [currentReaction, currentQuestion, round]);
+  const options = useKeptMemo(
+    'Level2.options',
+    () => {
+      const r = reactions[currentReaction];
+      const q = questionTypes[currentQuestion];
+      const base =
+        q.type === 'oxidizing-agent' || q.type === 'reducing-agent'
+          ? [r.oxidizingAgent, r.reducingAgent]
+          : r.species.map((s) => s.name);
+      return shuffleArray(base);
+    },
+    [currentReaction, currentQuestion, round]
+  );
 
   // Built once per reaction: an inline array is new on every render, and the diagram replayed
   // its animation each time the student asked for a hint.

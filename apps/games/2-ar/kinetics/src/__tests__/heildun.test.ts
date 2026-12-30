@@ -9,10 +9,11 @@ import {
   toleranceOf,
   working,
 } from '../components/HeildunScreen';
-import { HEILDUN_ITEMS, type NumericItem } from '../data/heildun';
+import { ARRHENIUS_ITEMS, HEILDUN_ITEMS, type NumericItem } from '../data/heildun';
 import { activationEnergy, kFromHalfLife, timeToLeave } from '../engine/rate-laws';
 
-const numeric = HEILDUN_ITEMS.filter(
+const ALL_ITEMS = [...HEILDUN_ITEMS, ...ARRHENIUS_ITEMS];
+const numeric = ALL_ITEMS.filter(
   (i): i is NumericItem => i.kind !== 'graf' && i.kind !== 'tvofalt'
 );
 
@@ -62,6 +63,12 @@ describe('the items', () => {
     ]);
   });
 
+  it('keeps the taught items on activation energy apart from what is beyond the course', () => {
+    expect(ARRHENIUS_ITEMS.map((i) => i.kind)).toEqual(['virkjun', 'virkjun', 'virkjun']);
+    expect(HEILDUN_ITEMS).toHaveLength(7);
+    expect(HEILDUN_ITEMS.some((i) => i.kind === 'virkjun')).toBe(false);
+  });
+
   it('names the slips it can tell', () => {
     const by = (id: string) => numeric.find((i) => i.id === id)!;
     expect(numberSlip(by('timi-syklobutan'), timeToLeave(0.8, 9.2e-3))).toMatch(/Eftir eru 20 %/);
@@ -73,7 +80,7 @@ describe('the items', () => {
   });
 
   it('cites the book on every item, by chapter and section and not by the module id', () => {
-    for (const item of HEILDUN_ITEMS) {
+    for (const item of ALL_ITEMS) {
       expect(item.source).toMatch(/kafli 12, „(Heilduð hraðalögmál|Árekstrakenningin)“/);
       expect(item.source).not.toMatch(/m\d{5}/);
     }

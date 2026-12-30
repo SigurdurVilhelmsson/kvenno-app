@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -12,6 +12,7 @@ import {
   choiceReason,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
@@ -30,16 +31,16 @@ interface Level3Props {
 const PAGE = 'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8';
 
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
   useEscapeKey(onBack, showIntro);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useKept<string | null>('Level3.selectedAnswer', null);
+  const [showHint, setShowHint] = useKept('Level3.showHint', false);
+  const [retrying, setRetrying] = useKept('Level3.retrying', false);
   // A new run shuffles the options again.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('Level3.round', 0);
 
   const challenge = challenges[index];
 
@@ -54,13 +55,16 @@ export function Level3({ onComplete, onBack }: Level3Props) {
    * `challenge.options` — the id the student clicked no longer identifies the
    * same option in the original array.
    */
-  const shuffledOptions = useMemo(() => {
-    return shuffleArray(challenge.options).map((option, idx) => ({
-      ...option,
-      id: String.fromCharCode(97 + idx),
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the challenge or the run changes
-  }, [index, round, challenge.options]);
+  const shuffledOptions = useKeptMemo(
+    'Level3.shuffledOptions',
+    () => {
+      return shuffleArray(challenge.options).map((option, idx) => ({
+        ...option,
+        id: String.fromCharCode(97 + idx),
+      }));
+    },
+    [index, round, challenge.options]
+  );
 
   /**
    * On a phone, options that are all short (a formula, a formula and a word) sit two by two, so

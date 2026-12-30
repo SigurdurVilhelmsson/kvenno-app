@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { OptionList } from '@shared/components';
 import { FischerView } from '@shared/components/LineDrawing';
@@ -10,6 +10,7 @@ import {
   type ControlProps,
   type Task,
 } from '@shared/components/Sections';
+import { useKeptMemo } from '@shared/hooks';
 import { shuffleArray } from '@shared/utils';
 
 import {
@@ -224,7 +225,7 @@ function Drawings<T extends { id: string }>({
   view: (option: T, out: boolean) => ReactNode;
   className: string;
 } & ControlProps<Picked>) {
-  const order = useMemo(() => shuffleArray([...options]), [options]);
+  const order = useKeptMemo('Drawings.order', () => shuffleArray([...options]), [options]);
   return (
     <OptionList
       label={question}

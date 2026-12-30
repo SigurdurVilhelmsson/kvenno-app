@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { formatDecimal, shuffleArray } from '@shared/utils';
 
 import { UnitBlock, ConversionFactorBlock } from '../UnitBlock';
@@ -78,14 +79,17 @@ function SingleStepCancellation({
   onComplete: () => void;
   onAttempt: (isIncorrect?: boolean) => void;
 }) {
-  const [selectedFactor, setSelectedFactor] = useState<number | null>(null);
+  const [selectedFactor, setSelectedFactor] = useKept<number | null>(
+    'SingleStepCancellation.selectedFactor',
+    null
+  );
   const [showAnimation, setShowAnimation] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
+  const [isCorrect, setIsCorrect] = useKept('SingleStepCancellation.isCorrect', false);
   const [animationPhase, setAnimationPhase] = useState<'selecting' | 'cancelling' | 'done'>(
     'selecting'
   );
-  const [startValue] = useState(() => getRandomStartValue());
-  const [factors] = useState(() =>
+  const [startValue] = useKept('SingleStepCancellation.startValue', () => getRandomStartValue());
+  const [factors] = useKept('SingleStepCancellation.factors', () =>
     shuffleArray([
       { num: 1000, numUnit: 'mL', den: 1, denUnit: 'L', correct: false },
       { num: 1, numUnit: 'L', den: 1000, denUnit: 'mL', correct: true },
@@ -320,13 +324,23 @@ function ChainCancellation({
   startBlock: { value: number; unit: string };
   finalResult: string;
 }) {
-  const [currentStep, setCurrentStep] = useState(0);
-  const [stepsDone, setStepsDone] = useState<boolean[]>(steps.map(() => false));
-  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
+  const [currentStep, setCurrentStep] = useKept('ChainCancellation.currentStep', 0);
+  const [stepsDone, setStepsDone] = useKept<boolean[]>(
+    'ChainCancellation.stepsDone',
+    steps.map(() => false)
+  );
+  const [selectedIdx, setSelectedIdx] = useKept<number | null>(
+    'ChainCancellation.selectedIdx',
+    null
+  );
   // Each step's factors in a random order, drawn once per mount. The data lists
   // the correct factor first in every step, so rendering it as written put the
   // answer in the same place every time. `selectedIdx` indexes this order.
-  const stepFactors = useMemo(() => steps.map((step) => shuffleArray(step.factors)), [steps]);
+  const stepFactors = useKeptMemo(
+    'ChainCancellation.stepFactors',
+    () => steps.map((step) => shuffleArray(step.factors)),
+    [steps]
+  );
 
   const handleSelect = (idx: number) => {
     const factor = stepFactors[currentStep][idx];

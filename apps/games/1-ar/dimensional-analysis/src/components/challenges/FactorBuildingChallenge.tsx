@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
+import { useKept } from '@shared/hooks';
 import { formatDecimal, revealSpan } from '@shared/utils';
 
 interface FactorBuildingChallengeProps {
@@ -38,8 +39,14 @@ function blockLabel(block: Block | null): string {
  * represent the SAME quantity (just with different units).
  */
 export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildingChallengeProps) {
-  const [numerator, setNumerator] = useState<Block | null>(null);
-  const [denominator, setDenominator] = useState<Block | null>(null);
+  const [numerator, setNumerator] = useKept<Block | null>(
+    'FactorBuildingChallenge.numerator',
+    null
+  );
+  const [denominator, setDenominator] = useKept<Block | null>(
+    'FactorBuildingChallenge.denominator',
+    null
+  );
 
   const verdict = judge(numerator, denominator);
   const isCorrect = verdict === 'correct';

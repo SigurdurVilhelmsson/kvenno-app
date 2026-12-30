@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ExtraMark,
@@ -12,6 +12,7 @@ import {
   VerdictDetail,
   type PracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, revealSpan, useScreenTop } from '@shared/utils';
 
 import {
@@ -141,10 +142,10 @@ interface BeitaRunProps {
 
 function BeitaRun({ run, items, onBack }: BeitaRunProps) {
   // The answer to a mixing item: precipitates or not.
-  const [guess, setGuess] = useState<boolean | null>(null);
+  const [guess, setGuess] = useKept<boolean | null>('BeitaRun.guess', null);
   // The answer to an order: the formulas, in the order they were tapped.
-  const [ranking, setRanking] = useState<string[]>([]);
-  const [retries, setRetries] = useState(0);
+  const [ranking, setRanking] = useKept<string[]>('BeitaRun.ranking', []);
+  const [retries, setRetries] = useKept('BeitaRun.retries', 0);
   const rootRef = useRef<HTMLDivElement>(null);
   const controlRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);

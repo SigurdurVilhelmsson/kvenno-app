@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -15,6 +15,7 @@ import {
   VerdictDetail,
 } from '@shared/components';
 import type { DataPoint, DataSeries, MarkerConfig } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { focusTarget, revealSpan, shuffleArray, useIsPhone, useScreenTop } from '@shared/utils';
 
 import { LEVEL1_CHALLENGES, type Level1Challenge } from '../data/level1-challenges';
@@ -77,9 +78,9 @@ const PAGE =
  */
 export function Level1({ onComplete, onBack }: Level1Props) {
   const phone = useIsPhone();
-  const [intro, setIntro] = useState(true);
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [intro, setIntro] = useKept('Level1.intro', true);
+  const [result, setResult] = useKept<number | null>('Level1.result', null);
+  const [round, setRound] = useKept('Level1.round', 0);
   const total = LEVEL1_CHALLENGES.length;
 
   // The practice and the result each open at the top with their heading focused.
@@ -193,16 +194,17 @@ function Level1Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: n
   const phone = useIsPhone();
   const run = usePracticeRun(LEVEL1_CHALLENGES.length);
   const challenge = LEVEL1_CHALLENGES[run.index];
-  const [picked, setPicked] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
-  const [hintsOpen, setHintsOpen] = useState(0);
+  const [picked, setPicked] = useKept<string | null>('Level1Run.picked', null);
+  const [retries, setRetries] = useKept('Level1Run.retries', 0);
+  const [hintsOpen, setHintsOpen] = useKept('Level1Run.hintsOpen', 0);
   const optionsRef = useRef<HTMLDivElement>(null);
   const hintListRef = useRef<HTMLUListElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
 
   // Shuffled once a question, and lettered a, b, c… by position, so the order
   // is the same on a second try.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level1Run.options',
     () =>
       shuffleArray(challenge.options ?? []).map((option, i) => ({
         ...option,

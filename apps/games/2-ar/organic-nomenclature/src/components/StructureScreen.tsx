@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -12,6 +12,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -57,9 +58,9 @@ interface Props {
 
 export function StructureScreen({ onComplete, onBack }: Props) {
   // Taught before it is asked, on the first run only.
-  const [taught, setTaught] = useState(false);
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [taught, setTaught] = useKept('StructureScreen.taught', false);
+  const [result, setResult] = useKept<number | null>('StructureScreen.result', null);
+  const [round, setRound] = useKept('StructureScreen.round', 0);
   useScreenTop(!taught ? 'kennsla' : result !== null ? 'done' : `play-${round}`, {
     anyWidth: true,
   });
@@ -194,7 +195,7 @@ function Teaching({ onBack, onStart }: { onBack: () => void; onStart: () => void
 
 function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
   const wide = useIsWide();
-  const run = usePracticeRun(STRUCTURES.length);
+  const run = usePracticeRun(STRUCTURES.length, { question: (i) => `Byggðu ${targetName(i)}` });
   const cardRef = useItemTop<HTMLDivElement>(run.index, { anyWidth: true, gap: 0 });
   return (
     <div className={`mx-auto ${wide ? 'max-w-4xl' : 'max-w-lg phone-land:max-w-2xl'}`}>
@@ -230,12 +231,12 @@ const GREY = 'border-warm-200 bg-warm-100 text-warm-800 enabled:hover:bg-warm-20
 function Item({ run, onNext }: { run: ReturnType<typeof usePracticeRun>; onNext: () => void }) {
   const target = STRUCTURES[run.index];
   const name = targetName(run.index);
-  const [structure, setStructure] = useState<Structure>(START);
-  const [tool, setTool] = useState<Tool>('metyl');
+  const [structure, setStructure] = useKept<Structure>('Item.structure', START);
+  const [tool, setTool] = useKept<Tool>('Item.tool', 'metyl');
   // What the last press did. Null until a press, or once another tool is picked.
-  const [said, setSaid] = useState<string | null>(null);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [said, setSaid] = useKept<string | null>('Item.said', null);
+  const [hint, setHint] = useKept('Item.hint', false);
+  const [retries, setRetries] = useKept('Item.retries', 0);
   const drawingRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
@@ -399,7 +400,7 @@ function Item({ run, onNext }: { run: ReturnType<typeof usePracticeRun>; onNext:
               setRetries((n) => n + 1);
             }}
             onNext={onNext}
-            canCheck={structure !== START}
+            canCheck={JSON.stringify(structure) !== JSON.stringify(START)}
             secondary={hint ? null : <HintButton onClick={() => setHint(true)} />}
             checkRef={checkRef}
           />

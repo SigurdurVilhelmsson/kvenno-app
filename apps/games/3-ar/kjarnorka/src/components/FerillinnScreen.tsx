@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -10,6 +8,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -61,8 +60,8 @@ export function FerillinnScreen(props: UncountedProps) {
 const reading = (id: NuclideId) => formatDecimal(pointOf(id).energy, 3);
 
 function Leitin({ onDone }: { onDone: () => void }) {
-  const [at, setAt] = useState(START_AT);
-  const [measured, setMeasured] = useState<readonly NuclideId[]>([]);
+  const [at, setAt] = useKept('Leitin.at', START_AT);
+  const [measured, setMeasured] = useKept<readonly NuclideId[]>('Leitin.measured', []);
   const found = isTopFound(measured);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 

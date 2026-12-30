@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import {
   ErrorBoundary,
@@ -9,6 +9,7 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -23,8 +24,19 @@ import { problemsForSet, SETS } from './data/problems';
 import { STENST_ITEMS, STENST_TITLE } from './data/stenst';
 import { leaveFor, TITRATION_GAME_HREF } from './leave';
 
-type Screen =
-  'menu' | 'kanna' | 'skilja' | 'leidakort' | 'aefa' | 'beita' | 'stenst' | 'lausnir' | 'titrun';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'kanna',
+  'skilja',
+  'leidakort',
+  'aefa',
+  'beita',
+  'stenst',
+  'lausnir',
+  'titrun',
+] as const;
+type Screen = (typeof SCREENS)[number];
 
 interface Progress {
   completed: Screen[];
@@ -121,7 +133,7 @@ const openingScreen = (): Screen =>
     : 'menu';
 
 function App() {
-  const [screen, setScreen] = useState<Screen>(openingScreen);
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS, openingScreen());
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'einingakedjan-progress',
     {
@@ -143,7 +155,7 @@ function App() {
       }
       if (next) setScreen(next);
     },
-    [completed, updateProgress]
+    [completed, setScreen, updateProgress]
   );
 
   const recordStenst = useCallback(
@@ -165,7 +177,7 @@ function App() {
   // The titration set is no card here, so it alone brings up no way to start over.
   const anyProgress = CARDS.some((card) => completed.includes(card.id));
 
-  const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
   const backToTitration = useCallback(() => leaveFor(TITRATION_GAME_HREF), []);
 
   // Each section replaces the whole screen, but the page kept the scroll

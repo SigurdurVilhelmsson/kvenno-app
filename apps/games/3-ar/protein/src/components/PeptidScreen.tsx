@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { InfoBox, PredictionStep } from '@shared/components';
 import {
   CountedSection,
@@ -7,6 +5,7 @@ import {
   TeachingPage,
   type SectionProps,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import { ALA, SER, written } from '../data/aminos';
@@ -52,7 +51,7 @@ function Named({ peptide }: { peptide: readonly Amino[] }) {
 }
 
 function Opening({ onDone }: { onDone: () => void }) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('Opening.page', 0);
   const topRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   return (
     <div ref={topRef}>

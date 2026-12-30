@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -10,6 +10,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useItemTop, useRevealAfterCommit } from '@shared/utils';
 
 import {
@@ -77,12 +78,12 @@ const statusClass = 'mt-2 min-h-5 text-sm font-semibold text-warm-800';
 // --- volume and amount ------------------------------------------------------------------------
 
 function RulesPage({ onNext }: { onNext: () => void }) {
-  const [setting, setSetting] = useState<Setting>(START);
-  const [log, setLog] = useState<Setting[]>([START]);
-  const [line, setLine] = useState('');
-  const [chosen, setChosen] = useState<Partial<Record<RuleId, Effect>>>({});
+  const [setting, setSetting] = useKept<Setting>('RulesPage.setting', START);
+  const [log, setLog] = useKept<Setting[]>('RulesPage.log', [START]);
+  const [line, setLine] = useKept('RulesPage.line', '');
+  const [chosen, setChosen] = useKept<Partial<Record<RuleId, Effect>>>('RulesPage.chosen', {});
   // Once both rules have been found the way on stays, whatever is pressed after it.
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('RulesPage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 
   const pairs = { V: pairFor('V', log), n: pairFor('n', log) };
@@ -215,9 +216,9 @@ function RulesPage({ onNext }: { onNext: () => void }) {
 // --- the temperature ----------------------------------------------------------------------------
 
 function HeatPage({ onNext }: { onNext: () => void }) {
-  const [T, setT] = useState(START.T);
-  const [read, setRead] = useState<number[]>([START.T]);
-  const [line, setLine] = useState('');
+  const [T, setT] = useKept('HeatPage.T', START.T);
+  const [read, setRead] = useKept<number[]>('HeatPage.read', [START.T]);
+  const [line, setLine] = useKept('HeatPage.line', '');
   const own = read.length - 1;
   const done = own >= HEAT_READINGS;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
@@ -275,9 +276,9 @@ function HeatPage({ onNext }: { onNext: () => void }) {
 // --- every setting free -------------------------------------------------------------------------
 
 function FreePage({ onDone }: { onDone: () => void }) {
-  const [setting, setSetting] = useState<FreeSetting>(FREE_START);
-  const [log, setLog] = useState<FreeSetting[]>([FREE_START]);
-  const [line, setLine] = useState('');
+  const [setting, setSetting] = useKept<FreeSetting>('FreePage.setting', FREE_START);
+  const [log, setLog] = useKept<FreeSetting[]>('FreePage.log', [FREE_START]);
+  const [line, setLine] = useKept('FreePage.line', '');
   const rest = untried(log);
   const done = rest.length === 0;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
@@ -351,7 +352,7 @@ interface Props {
 }
 
 export function KannaScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('KannaScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => setIndex((n) => n + 1);
   // The card that opened the section has gone with the menu, so the section's name takes focus.

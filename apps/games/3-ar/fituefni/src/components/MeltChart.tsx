@@ -71,7 +71,7 @@ export function MeltChart({
           {carbons === 20 ? '20 C' : carbons}
         </text>
       ))}
-      {SEARCHED.filter((acid) => seen.includes(acid)).map((acid) => {
+      {SEARCHED.filter(({ id }) => seen.some((acid) => acid.id === id)).map((acid) => {
         // Two acids of 18 carbons melt a degree apart: their points stand side by side.
         const aside = acid.id === 'linol' ? -9 : acid.id === 'alfa' ? 9 : 0;
         return (
@@ -82,7 +82,7 @@ export function MeltChart({
               r={8.5}
               strokeWidth={2}
               className={
-                acid === current
+                acid.id === current?.id
                   ? 'fill-orange-50 stroke-kvenno-orange'
                   : 'fill-white stroke-warm-500'
               }

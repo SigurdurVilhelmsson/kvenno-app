@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { CancellationChallenge } from './challenges/CancellationChallenge';
@@ -51,12 +52,12 @@ export function Level1Conceptual({
   onCorrectAnswer,
   onIncorrectAnswer,
 }: Level1Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level1Conceptual.showIntro', true);
   const run = usePracticeRun(challenges.length);
   const { index, answered, done } = run;
   /** How many tiers of this challenge's hint are open. */
-  const [hintsOpen, setHintsOpen] = useState(0);
-  const [wrongTries, setWrongTries] = useState(0);
+  const [hintsOpen, setHintsOpen] = useKept('Level1Conceptual.hintsOpen', 0);
+  const [wrongTries, setWrongTries] = useKept('Level1Conceptual.wrongTries', 0);
 
   const challenge = challenges[index];
 

@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useMemo, useRef } from 'react';
 
 import { EquationText, ExploreOnward } from '@shared/components/Practice';
 import {
@@ -9,6 +9,7 @@ import {
   reactionQuotient,
   solveExtent,
 } from '@shared/engine/equilibrium';
+import { useKept } from '@shared/hooks';
 import { focusTarget, formatDecimal, revealSpan, useIsWide } from '@shared/utils';
 
 import { reactionBy } from '../data/reactions';
@@ -42,14 +43,15 @@ const SPECIES = ['CO', 'H₂O', 'CO₂', 'H₂'] as const;
 
 export function KannaMixtures({ onDone }: { onDone: () => void }) {
   const wide = useIsWide();
-  const [amounts, setAmounts] = useState<Record<string, number>>(PRESETS[0].amounts);
+  const [chosen, setChosen] = useKept('KannaMixtures.chosen', 0);
+  const amounts: Record<string, number> = PRESETS[chosen].amounts;
   // The first mixture is on screen from the start, highlighted as the one
   // chosen, so it counts as tried: otherwise the counter reads 0/4 beside its
   // result, and a student who taps the other three is left at 3/4.
-  const [seen, setSeen] = useState<number[]>([0]);
+  const [seen, setSeen] = useKept<number[]>('KannaMixtures.seen', [0]);
   // Counts every pick, so picking the same mixture again still brings its
   // result back into view.
-  const [picks, setPicks] = useState(0);
+  const [picks, setPicks] = useKept('KannaMixtures.picks', 0);
   const settledId = useId();
   const presetsRef = useRef<HTMLDivElement>(null);
   const settledRef = useRef<HTMLDivElement>(null);
@@ -73,7 +75,7 @@ export function KannaMixtures({ onDone }: { onDone: () => void }) {
   const settledQ = settled ? reactionQuotient(reaction, settled) : null;
 
   const choose = (index: number) => {
-    setAmounts(PRESETS[index].amounts);
+    setChosen(index);
     if (!seen.includes(index)) setSeen([...seen, index]);
     setPicks((n) => n + 1);
   };
@@ -128,10 +130,10 @@ export function KannaMixtures({ onDone }: { onDone: () => void }) {
               <button
                 key={preset.label}
                 type="button"
-                aria-pressed={amounts === preset.amounts}
+                aria-pressed={chosen === index}
                 onClick={() => choose(index)}
                 className={`game-btn rounded-lg border-2 px-2 py-3 text-sm font-semibold transition-colors sm:px-4 phone:relative phone:py-2 pointer-coarse:min-h-11 ${
-                  amounts === preset.amounts
+                  chosen === index
                     ? 'border-kvenno-orange bg-orange-50 text-warm-900'
                     : 'border-warm-300 bg-white text-warm-700 hover:border-warm-400'
                 }`}

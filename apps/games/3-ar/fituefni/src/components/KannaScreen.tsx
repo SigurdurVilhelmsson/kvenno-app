@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -10,6 +10,7 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { RuleQuestion, Words } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { degrees, OLEIC, STEARIC } from '../data/acids';
@@ -43,7 +44,7 @@ interface Props {
  * what that makes of butter and olive oil.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('KannaScreen.page', 0);
   const done = page >= PAGES;
   const cardRef = useItemTop<HTMLDivElement>(page, { gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -112,10 +113,10 @@ function First({ onDone }: { onDone: () => void }) {
 }
 
 function Search({ onDone }: { onDone: () => void }) {
-  const [acid, setAcid] = useState<FattyAcid | null>(null);
-  const [seen, setSeen] = useState<readonly FattyAcid[]>([]);
+  const [acid, setAcid] = useKept<FattyAcid | null>('Search.acid', null);
+  const [seen, setSeen] = useKept<readonly FattyAcid[]>('Search.seen', []);
   const asked = comparedBoth(seen);
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('Search.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const questionRef = useRef<HTMLDivElement>(null);
   useRevealAfterCommit(asked, () => ({
@@ -125,7 +126,7 @@ function Search({ onDone }: { onDone: () => void }) {
   }));
   const show = (next: FattyAcid) => {
     setAcid(next);
-    if (!seen.includes(next)) setSeen([...seen, next]);
+    if (!seen.some(({ id }) => id === next.id)) setSeen([...seen, next]);
   };
   const offered = acid ? withCarbons(acid.carbons) : [];
 

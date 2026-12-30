@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { InfoBox, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -114,7 +115,7 @@ const ORANGE =
   'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 export function SkiljaScreen({ onComplete, onBack }: Props) {
-  const [shown, setShown] = useState(1);
+  const [shown, setShown] = useKept('SkiljaScreen.shown', 1);
   const problem = PROBLEMS.find((p) => p.id === WORKED_ID)!;
   const derived = deriveEmpirical(
     Object.fromEntries(problem.percentages.map((p) => [p.element, p.percent]))

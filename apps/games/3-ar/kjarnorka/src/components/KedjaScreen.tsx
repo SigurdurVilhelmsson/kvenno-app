@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -9,6 +7,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 
 import {
   AMOUNTS,
@@ -50,8 +49,8 @@ export function KedjaScreen(props: UncountedProps) {
 const EACH = Array.from({ length: AMOUNTS }, (_, i) => i + 1);
 
 function Magn({ onDone }: { onDone: () => void }) {
-  const [amount, setAmount] = useState(1);
-  const [seen, setSeen] = useState<readonly number[]>([1]);
+  const [amount, setAmount] = useKept('Magn.amount', 1);
+  const [seen, setSeen] = useKept<readonly number[]>('Magn.seen', [1]);
   const fates = new Set(seen.map((one) => fateOf(hitsAt(one))));
   const found = fates.size === Object.keys(FATES).length;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
@@ -125,11 +124,11 @@ function Magn({ onDone }: { onDone: () => void }) {
 }
 
 function Styring({ onDone }: { onDone: () => void }) {
-  const [rods, setRods] = useState(START_RODS);
-  const [powers, setPowers] = useState<readonly number[]>([START_POWER]);
+  const [rods, setRods] = useKept('Styring.rods', START_RODS);
+  const [powers, setPowers] = useKept<readonly number[]>('Styring.powers', [START_POWER]);
   /** The safety system went off at the last step. */
-  const [tripped, setTripped] = useState(false);
-  const [found, setFound] = useState(false);
+  const [tripped, setTripped] = useKept('Styring.tripped', false);
+  const [found, setFound] = useKept('Styring.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 
   const now = powers.at(-1)!;

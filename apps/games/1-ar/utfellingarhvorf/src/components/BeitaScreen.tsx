@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -7,7 +7,9 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
+  useRunRecord,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { shuffleArray, useArmedAfter, useIsWide, useScreenTop } from '@shared/utils';
 
 import { SCENARIOS, type Scenario } from '../data/problems';
@@ -129,25 +131,31 @@ export function equationSlip(reaction: Reaction, picks: Record<string, number>):
 }
 
 export function BeitaScreen({ onComplete, onBack }: Props) {
-  const [showIntro, setShowIntro] = useState(true);
-  const [index, setIndex] = useState(0);
-  const [step, setStep] = useState<Step>('predict');
+  const [showIntro, setShowIntro] = useKept('BeitaScreen.showIntro', true);
+  const [index, setIndex] = useKept('BeitaScreen.index', 0);
+  const [step, setStep] = useKept<Step>('BeitaScreen.step', 'predict');
   /** The option picked in one of the first two steps. */
-  const [choice, setChoice] = useState<string | null>(null);
-  const [picks, setPicks] = useState<Record<string, number>>({});
+  const [choice, setChoice] = useKept<string | null>('BeitaScreen.choice', null);
+  const [picks, setPicks] = useKept<Record<string, number>>('BeitaScreen.picks', {});
   /** One of the first two steps was answered wrong: why. */
-  const [gate, setGate] = useState<string | null>(null);
+  const [gate, setGate] = useKept<string | null>('BeitaScreen.gate', null);
   /** Nothing precipitates, and the first step has been answered: right or wrong. */
-  const [endedAtPredict, setEndedAtPredict] = useState<boolean | null>(null);
-  const [buildAnswered, setBuildAnswered] = useState(false);
-  const [buildRight, setBuildRight] = useState(false);
-  const [buildTries, setBuildTries] = useState(0);
+  const [endedAtPredict, setEndedAtPredict] = useKept<boolean | null>(
+    'BeitaScreen.endedAtPredict',
+    null
+  );
+  const [buildAnswered, setBuildAnswered] = useKept('BeitaScreen.buildAnswered', false);
+  const [buildRight, setBuildRight] = useKept('BeitaScreen.buildRight', false);
+  const [buildTries, setBuildTries] = useKept('BeitaScreen.buildTries', 0);
   /** One of the first two steps took more than one try. */
-  const [slipped, setSlipped] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [slipped, setSlipped] = useKept('BeitaScreen.slipped', false);
+  const [retries, setRetries] = useKept('BeitaScreen.retries', 0);
   // Shown only when the run ends: no running tally (mobile-pass decision 1 (b)).
-  const [solved, setSolved] = useState(0);
-  const [done, setDone] = useState(false);
+  const notes = useRunRecord(RUN.length, {
+    question: (i) => RUN[i].reaction.reactants.map((r) => `${r.formula}(aq)`).join(' + '),
+  });
+  const { correctCount: solved } = notes;
+  const [done, setDone] = useKept('BeitaScreen.done', false);
 
   const scenario = RUN[index];
   const { reaction } = scenario;
@@ -169,7 +177,11 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   // the first bottle, so in data order the answer to "Hvort efnið fellur út?"
   // was always the left-hand button. Shuffle once per scenario; grading
   // compares formulas, so nothing else depends on the order.
-  const productOptions = useMemo(() => shuffleArray(reaction.products), [reaction]);
+  const productOptions = useKeptMemo(
+    'BeitaScreen.productOptions',
+    () => shuffleArray(reaction.products),
+    [reaction]
+  );
 
   const wide = useIsWide();
   useScreenTop(showIntro ? 'intro' : done ? 'done' : 'play', { anyWidth: true });
@@ -186,7 +198,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   const canRetryBuild = buildAnswered && !buildRight && buildTries === 1;
   const ended = endedAtPredict !== null || (buildAnswered && !canRetryBuild);
   const isRight = endedAtPredict === true || (buildAnswered && buildRight);
-  const isLast = index + 1 >= total;
+  const isLast = notes.following(index) === null;
 
   // A step's options and steppers, and its `Athuga`, take no press within
   // 400 ms of appearing where the last step's button was, and `Reyna aftur`
@@ -218,12 +230,13 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
           setSlipped(true);
         } else {
           setEndedAtPredict(false);
+          notes.note(index, { right: false });
         }
         return;
       }
       if (!reaction.formsPrecipitate) {
         setEndedAtPredict(true);
-        setSolved((n) => n + 1);
+        notes.note(index, { right: true });
         return;
       }
       setStep('identify');
@@ -256,7 +269,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     setBuildTries((n) => n + 1);
     // Right before the equation was printed, with both steps before it right
     // at the first try.
-    if (right && !slipped) setSolved((n) => n + 1);
+    notes.note(index, { right: right && !slipped, tried: buildTries > 0 });
   };
 
   const retryBuild = () => {
@@ -265,11 +278,9 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   };
 
   const next = () => {
-    if (isLast) {
-      setDone(true);
-      return;
-    }
-    startItem(index + 1);
+    const to = notes.following(index);
+    if (to === null) setDone(true);
+    else startItem(to);
   };
 
   const bump = (species: string, delta: number) =>
@@ -316,8 +327,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         total={total}
         onMenu={onBack}
         onAgain={() => {
-          startItem(0);
-          setSolved(0);
+          startItem(notes.restart().index);
           setDone(false);
         }}
       />

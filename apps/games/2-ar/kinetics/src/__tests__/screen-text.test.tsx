@@ -135,8 +135,10 @@ describe('what a student reads in Hvarfhraði', () => {
         level3Completed: true,
         level3Correct: 6,
         level3Total: 6,
-        heildunCorrect: 7,
-        heildunTotal: 10,
+        arrheniusCorrect: 2,
+        arrheniusTotal: 3,
+        heildunCorrect: 4,
+        heildunTotal: 7,
       })
     );
     const { container, unmount } = render(<App />);
@@ -153,7 +155,8 @@ describe('what a student reads in Hvarfhraði', () => {
     expect(container.querySelector('[data-result]')).not.toBeNull();
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     seen.push(readable(container));
-    expect(container.textContent).toContain('✓ 7 af 10 rétt');
+    expect(container.textContent).toContain('2 af 3 rétt');
+    expect(container.textContent).toContain('4 af 7 rétt');
     expect(violations(seen.join('\n'))).toEqual([]);
     unmount();
   });
@@ -181,7 +184,7 @@ describe('what a student reads in Hvarfhraði', () => {
       cat.unmount();
     }
     {
-      const page = render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);
+      const page = render(<HeildunScreen part="heildun" onBack={() => {}} onComplete={() => {}} />);
       // The exploration alone: the table above it runs `ln 2/k` and `2.` together when read as text.
       const kanna = page.container.querySelector<HTMLElement>('[aria-labelledby="heildun-kanna"]')!;
       const ui = within(kanna);

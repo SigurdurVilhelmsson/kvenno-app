@@ -1,5 +1,6 @@
-import { useState, type Ref } from 'react';
+import { type Ref } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { useArmedSince } from '../../utils';
 import { OptionList } from '../Practice';
 
@@ -24,7 +25,7 @@ interface RuleQuestionProps {
  * does not hold is met with something it fails on. Nothing is counted.
  */
 export function RuleQuestion({ boxRef, question, rules, found, onFound }: RuleQuestionProps) {
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useKept<string | null>('RuleQuestion.picked', null);
   // The page moves as the rule is found, so a second tap of the finger lands on another one.
   const { mark, guard } = useArmedSince();
   const reply = rules.find(({ id }) => id === picked)?.reply;

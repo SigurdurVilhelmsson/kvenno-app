@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -12,6 +12,7 @@ import {
   choiceReason,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { challenges, shownHint } from '../data/level1-questions';
@@ -68,33 +69,36 @@ export const CATALYST_DEMO_WAITS = 'Myndin opnast þegar þú hefur svarað spur
 
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: what a rate is and what changes it.
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level1.showIntro', true);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [showHint, setShowHint] = useState(false);
-  const [retrying, setRetrying] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useKept<string | null>('Level1.selectedAnswer', null);
+  const [showHint, setShowHint] = useKept('Level1.showHint', false);
+  const [retrying, setRetrying] = useKept('Level1.retrying', false);
   // A new run shuffles the options again.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('Level1.round', 0);
 
   // Shared state for visualizations
-  const [temperature, setTemperature] = useState(350);
-  const [activationEnergy, setActivationEnergy] = useState(40);
+  const [temperature, setTemperature] = useKept('Level1.temperature', 350);
+  const [activationEnergy, setActivationEnergy] = useKept('Level1.activationEnergy', 40);
 
   const challenge = challenges[index];
 
   // Shuffle options for current challenge - memoize to keep stable during challenge
-  const shuffledOptions = useMemo(() => {
-    if (!challenge.options) return [];
-    const shuffled = shuffleArray(challenge.options);
-    // Assign new sequential IDs (a, b, c, d) after shuffling
-    return shuffled.map((opt, idx) => ({
-      ...opt,
-      id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
-    }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the challenge or the run changes
-  }, [index, round, challenge.options]);
+  const shuffledOptions = useKeptMemo(
+    'Level1.shuffledOptions',
+    () => {
+      if (!challenge.options) return [];
+      const shuffled = shuffleArray(challenge.options);
+      // Assign new sequential IDs (a, b, c, d) after shuffling
+      return shuffled.map((opt, idx) => ({
+        ...opt,
+        id: String.fromCharCode(97 + idx), // 'a', 'b', 'c', 'd'
+      }));
+    },
+    [index, round, challenge.options]
+  );
 
   const picked = shuffledOptions.find((opt) => opt.id === selectedAnswer) ?? null;
   // The rule behind the item is printed after a right answer or a second wrong one, never

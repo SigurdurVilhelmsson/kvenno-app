@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   BalanceView,
@@ -15,6 +15,7 @@ import {
   usePracticeRun,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   printDecimal,
@@ -227,15 +228,18 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
   const reaction = item.run;
   const station = STATIONS[reaction.id];
 
-  const [predicted, setPredicted] = useState<Partial<Record<Prediction['id'], boolean>>>({});
+  const [predicted, setPredicted] = useKept<Partial<Record<Prediction['id'], boolean>>>(
+    'TvaerLeidir.predicted',
+    {}
+  );
   const predicting = PREDICTIONS.find((p) => p.before === index && !predicted[p.id]) ?? null;
 
   // What the student has done and typed for the item on screen.
-  const [fields, setFields] = useState<Record<string, string>>({});
-  const [measured, setMeasured] = useState(0);
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [fields, setFields] = useKept<Record<string, string>>('TvaerLeidir.fields', {});
+  const [measured, setMeasured] = useKept('TvaerLeidir.measured', 0);
+  const [verdict, setVerdict] = useKept<Verdict | null>('TvaerLeidir.verdict', null);
   // An entry that is not a number is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useKept<string | null>('TvaerLeidir.asking', null);
   const field = (key: string) => fields[key] ?? '';
   const setField = (key: string) => (value: string) => {
     setFields((current) => ({ ...current, [key]: value }));
@@ -263,7 +267,7 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
     focus: feedbackRef.current,
   }));
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('TvaerLeidir.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -355,6 +359,7 @@ export function TvaerLeidir({ onBack, onComplete }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
+        repeats={false}
         onAgain={() => {
           clearItem();
           setPredicted({});

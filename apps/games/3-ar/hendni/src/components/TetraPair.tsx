@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+
+import { useKept } from '@shared/hooks';
 
 import { SNUA, turned, VELTA, type Groups, type Turn } from '../engine/tetra';
 import { TetraView } from './TetraView';
@@ -16,7 +18,10 @@ export interface Turning {
 
 /** A molecule the student can turn, a third of a circle at a time. */
 export function useTurning(start: Groups): Turning {
-  const [now, setNow] = useState({ groups: start, spin: { turn: SNUA, count: 0 } });
+  const [now, setNow] = useKept('useTurning.now', {
+    groups: start,
+    spin: { turn: SNUA, count: 0 },
+  });
   return {
     ...now,
     turn: (turn) =>

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ActionButton,
   EquationText,
@@ -9,6 +7,7 @@ import {
   SectionBar,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useArmedAfter, useScreenTop } from '@shared/utils';
 
 import {
@@ -51,7 +50,7 @@ const PAGE =
  * the student finds what the method rests on, the book's worked example, and the practice.
  */
 export function HeildarjafnaScreen({ medium, onComplete, onBack }: SectionProps) {
-  const [page, setPage] = useState<'kanna' | 'daemi' | 'aefing'>('kanna');
+  const [page, setPage] = useKept<'kanna' | 'daemi' | 'aefing'>('HeildarjafnaScreen.page', 'kanna');
   const title = HEILDAR_TITLE[medium];
   const armed = useArmedAfter(400, page);
   useScreenTop(page, { anyWidth: true });
@@ -101,11 +100,11 @@ const TRY_ROWS: readonly TermRow[] = [
 
 /** One half-reaction to balance by trying, with the count live. What it shows is the order. */
 function TryAcid({ onNext }: { onNext: () => void }) {
-  const [equation, setEquation] = useState<Equation>({
+  const [equation, setEquation] = useKept<Equation>('TryAcid.equation', {
     left: { [TRY_ACID.from]: 1 },
     right: { [TRY_ACID.to]: 1 },
   });
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('TryAcid.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const left = unfinished(equation);
   return (
@@ -161,8 +160,8 @@ const PROTONS_THERE = TRY_BASE.left[PROTON];
 
 /** A half balanced as in acid, and OH⁻ to add on both sides until no H⁺ is left. */
 function TryBase({ onNext }: { onNext: () => void }) {
-  const [added, setAdded] = useState(0);
-  const [found, setFound] = useState(false);
+  const [added, setAdded] = useKept('TryBase.added', 0);
+  const [found, setFound] = useKept('TryBase.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const hydroxide = { [HYDROXIDE]: added };
   const raw = add(TRY_BASE, { left: hydroxide, right: hydroxide });

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useMemo, useRef } from 'react';
 
 import {
   ErrorBoundary,
@@ -9,6 +9,7 @@ import {
   MoreGamesLink,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -21,7 +22,9 @@ import { SkiljaScreen } from './components/SkiljaScreen';
 import { TITLE as BOTNFALL_TITLE } from './data/botnfall';
 import './styles.css';
 
-type Screen = 'menu' | 'botnfall' | 'naermynd' | 'kanna' | 'skilja' | 'aefa' | 'beita';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'botnfall', 'naermynd', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+type Screen = (typeof SCREENS)[number];
 
 /** The two phases that end in a count. */
 type Counted = 'aefa' | 'beita';
@@ -76,7 +79,7 @@ const PHASES: {
 ];
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'leysnijafnvaegi-progress',
     {
@@ -93,7 +96,7 @@ function App() {
       if (!completed.includes(phase)) updateProgress({ completed: [...completed, phase] });
       setScreen(next);
     },
-    [completed, updateProgress]
+    [completed, setScreen, updateProgress]
   );
 
   // Parts 2 and 3 end in their own result screen, which stays up: the count is
@@ -117,7 +120,7 @@ function App() {
     return completed.includes(phase) ? 'Lokið' : null;
   };
 
-  const backToMenu = useCallback(() => setScreen('menu'), []);
+  const backToMenu = useCallback(() => setScreen('menu'), [setScreen]);
 
   // Left before its end, the opening search gets the focus back on the menu; otherwise the
   // next phase does.
@@ -125,13 +128,13 @@ function App() {
   const openSearch = useCallback(() => {
     cameFromSearch.current = true;
     setScreen('botnfall');
-  }, []);
+  }, [setScreen]);
   // Its last page leads into the common-ion effect, which is what Kanna opens on.
   const finishSearch = useCallback(() => {
     cameFromSearch.current = false;
     updateProgress({ botnfall: true });
     setScreen('kanna');
-  }, [updateProgress]);
+  }, [setScreen, updateProgress]);
 
   // Each screen swap starts the new screen at its top with its heading focused:
   // the page would otherwise stay at the old offset, and focus would fall to

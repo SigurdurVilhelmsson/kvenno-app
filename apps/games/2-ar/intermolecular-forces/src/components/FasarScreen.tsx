@@ -7,9 +7,8 @@
  * last verdict.
  */
 
-import { useState } from 'react';
-
 import { InfoBox } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatScientific, molarMassOf, printDecimal } from '@shared/utils';
 
 import { FASAR_ITEMS, type FasarItem, type NumericItem } from '../data/fasar';
@@ -224,7 +223,7 @@ const INK = '#57534e';
 /** The heating curve of 100 g of ice, with a marker at the heat added so far. */
 function Kanna() {
   const total = totalHeat(KANNA_MASS, KANNA_FROM, KANNA_TO);
-  const [added, setAdded] = useState(0);
+  const [added, setAdded] = useKept('Kanna.added', 0);
   const state = stateAfter(KANNA_MASS, KANNA_FROM, KANNA_TO, added);
   const points = heatingCurve(KANNA_MASS, KANNA_FROM, KANNA_TO);
   const W = 340;

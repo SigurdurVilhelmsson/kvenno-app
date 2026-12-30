@@ -9107,16 +9107,57 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         },
       ],
     },
-    // Heildað hraðalögmál og Arrhenius (2026-11-15): its teaching page, the first question,
+    // Arrheniusarjafnan, a practice of its own since 2026-12-30: its teaching page, the first
+    // question, and the first verdict for an answer left in J/mól.
+    {
+      name: 'Arrhenius — skilja',
+      steps: [{ clickRole: ['button', 'Arrheniusarjafnan'] }, { wait: 300 }],
+    },
+    {
+      name: 'Arrhenius — æfa',
+      steps: [
+        { clickRole: ['button', 'Arrheniusarjafnan'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+      ],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: ['input[inputmode="decimal"]', '113000'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start]' }, { css: 'input[inputmode="decimal"]' }]],
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Arrhenius — endurgjöf',
+      steps: [
+        { clickRole: ['button', 'Arrheniusarjafnan'] },
+        { wait: 300 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+        { fill: ['input[inputmode="decimal"]', '113000'] },
+        { clickRole: ['button', 'Athuga'] },
+        { wait: 300 },
+      ],
+    },
+    // Heildað hraðalögmál (2026-11-15): its teaching page, the first question,
     // the first verdict for 80 % taken as what is left, and the answer after a second wrong try.
     {
       name: 'Heildun — skilja',
-      steps: [{ clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] }, { wait: 300 }],
+      steps: [{ clickRole: ['button', 'Heildað hraðalögmál'] }, { wait: 300 }],
     },
     {
       name: 'Heildun — æfa',
       steps: [
-        { clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] },
+        { clickRole: ['button', 'Heildað hraðalögmál'] },
         { wait: 300 },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
@@ -9142,7 +9183,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Heildun — endurgjöf',
       steps: [
-        { clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] },
+        { clickRole: ['button', 'Heildað hraðalögmál'] },
         { wait: 300 },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },
@@ -9154,7 +9195,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Heildun — svarið eftir aðra tilraun',
       steps: [
-        { clickRole: ['button', 'Heildað hraðalögmál og Arrhenius'] },
+        { clickRole: ['button', 'Heildað hraðalögmál'] },
         { wait: 300 },
         { clickRole: ['button', 'Byrja'] },
         { wait: 300 },

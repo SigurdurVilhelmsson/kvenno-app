@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import { EquationText, InfoBox, SectionBar, Unbroken } from '@shared/components';
 import {
@@ -11,6 +11,7 @@ import {
   scaleReaction,
   type Reaction,
 } from '@shared/engine/equilibrium';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -101,7 +102,7 @@ const STEPS = [
 ] as const;
 
 export function SkiljaScreen({ onComplete, onBack }: Props) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('SkiljaScreen.step', 0);
   const stepsRef = useRef<HTMLOListElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const onwardRef = useRef<HTMLButtonElement>(null);

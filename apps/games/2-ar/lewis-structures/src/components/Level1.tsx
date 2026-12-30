@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -11,6 +11,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -76,28 +77,27 @@ function GroupRule() {
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: what a Lewis structure is and how valence electrons are
   // counted. This stood on the menu, above the level cards, until 2026-12-22.
-  const [page, setPage] = useState<'intro' | 'practice'>('intro');
+  const [page, setPage] = useKept<'intro' | 'practice'>('Level1.page', 'intro');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(challenges.length);
   const { index, answered, done, correctCount, total } = run;
-  const [userAnswer, setUserAnswer] = useState('');
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [hintsUsedTier, setHintsUsedTier] = useState(0);
+  const [userAnswer, setUserAnswer] = useKept('Level1.userAnswer', '');
+  const [selectedOption, setSelectedOption] = useKept<string | null>('Level1.selectedOption', null);
+  const [hintsUsedTier, setHintsUsedTier] = useKept('Level1.hintsUsedTier', 0);
   // The right answer on screen was one an open hint had stated: said, and not counted.
-  const [gaveAway, setGaveAway] = useState(false);
-  const [uncounted, setUncounted] = useState(0);
-  const [invalid, setInvalid] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
+  const [gaveAway, setGaveAway] = useKept('Level1.gaveAway', false);
+  const [invalid, setInvalid] = useKept('Level1.invalid', false);
+  const [retrying, setRetrying] = useKept('Level1.retrying', false);
+  const [round, setRound] = useKept('Level1.round', 0);
 
   const challenge = challenges[index];
-  const counted = correctCount - uncounted;
   const wide = useIsWide();
 
   // The options in a new order for each question, held still while it is answered.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level1.options',
     () => shuffleArray(challenges[index].options ?? []),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [index, round]
   );
   const picked = options.find((option) => option.id === selectedOption);
@@ -153,8 +153,8 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (done) report.current(counted, total);
-  }, [done, counted, total]);
+    if (done) report.current(correctCount, total);
+  }, [done, correctCount, total]);
 
   // A hint that states the answer counts as a revealed answer (C3).
   const revealTier = challenge.revealsAt ?? 4;
@@ -185,8 +185,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
     setInvalid(false);
     const stated = right && answerShown;
     setGaveAway(stated);
-    if (stated) setUncounted((n) => n + 1);
-    run.check(right);
+    run.check(right, stated);
   });
   const handleRetry = () => {
     afterRetry.mark();
@@ -209,7 +208,6 @@ export function Level1({ onComplete, onBack }: Level1Props) {
   };
   const handleAgain = () => {
     clearItem();
-    setUncounted(0);
     setRound((n) => n + 1);
     run.restart();
   };
@@ -298,7 +296,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
         <div className="w-full">
           <ResultScreen
             title={LEVEL1_TITLE}
-            correct={counted}
+            correct={correctCount}
             total={total}
             onMenu={onBack}
             onAgain={handleAgain}

@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { Powers, SectionBar, Unbroken } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, useScreenTop } from '@shared/utils';
 
 import { LEVEL2_PUZZLES, type Level2Puzzle } from '../data/level2-puzzles';
@@ -41,7 +40,7 @@ const signed = (n: number) => (n < 0 ? `−${fmt(-n, 2)}` : fmt(n, 2));
  * Every right answer is derived by `solveBuffer`, never stored.
  */
 export default function Level2({ onComplete, onBack }: Level2Props) {
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useKept('Level2.intro', true);
   // "Byrja" is pressed part-way down the page: the first puzzle opens from its top.
   useScreenTop(intro, { anyWidth: true });
 

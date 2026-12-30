@@ -39,9 +39,11 @@ function open() {
 }
 
 describe('Hraðatilraunin on the menu of Hvarfhraði', () => {
-  it('is the last card, marked as an experiment and named for the class lab', () => {
+  it('is the last card before the Ítarefni, marked as an experiment and named for the class lab', () => {
     const { container } = render(<App />);
-    const cards = [...container.querySelectorAll('[data-level-card]')];
+    const cards = [...container.querySelectorAll('[data-level-card]')].filter(
+      (c) => c.querySelector('[data-extra-mark]') === null
+    );
     expect(cards[cards.length - 1]).toBe(card(container));
     expect(card(container).textContent).toContain('Tilraun');
     expect(card(container).textContent).toContain(HRADABEKKUR_TITLE);

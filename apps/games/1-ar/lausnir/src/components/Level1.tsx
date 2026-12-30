@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import {
   FeedbackPanel,
@@ -12,6 +12,7 @@ import {
   usePracticeRun,
   type PracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   counted,
   focusTarget,
@@ -137,7 +138,7 @@ const STEP =
  * says `Lokið`, not a count (decision 58 (b)).
  */
 export function Level1({ onComplete, onBack }: Level1Props) {
-  const [phase, setPhase] = useState<'intro' | 'predict' | 'bench'>('intro');
+  const [phase, setPhase] = useKept<'intro' | 'predict' | 'bench'>('Level1.phase', 'intro');
   // The run keeps the place and the action row's words. Only a right beaker is
   // ever committed to it, so its count is not a result and is not shown.
   const run = usePracticeRun(CHALLENGES.length);
@@ -315,15 +316,15 @@ function Bench({
   onNext: () => void;
 }) {
   const { constraints, targetConcentration, tolerance } = challenge;
-  const [molecules, setMolecules] = useState(challenge.initialState.molecules);
-  const [volumeML, setVolumeML] = useState(challenge.initialState.volumeML);
-  const [showHint, setShowHint] = useState(false);
+  const [molecules, setMolecules] = useKept('Bench.molecules', challenge.initialState.molecules);
+  const [volumeML, setVolumeML] = useKept('Bench.volumeML', challenge.initialState.volumeML);
+  const [showHint, setShowHint] = useKept('Bench.showHint', false);
   // Only the right concentration is committed, so a verdict on the run is `Rétt!`.
   const solved = run.answered;
   // A wrong `Athuga` says so, and which way the concentration is off. `missAt`
   // is the concentration it was said about: once the student moves the beaker
   // the message no longer describes it, so it goes.
-  const [missAt, setMissAt] = useState<number | null>(null);
+  const [missAt, setMissAt] = useKept<number | null>('Bench.missAt', null);
   const cardRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLParagraphElement>(null);
   const wide = useIsWide();

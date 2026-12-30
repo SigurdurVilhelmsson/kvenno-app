@@ -8,9 +8,10 @@ rate law. The menu cites `Kafli 12 — Efnafræði 2e`.
 
 ## Structure
 
-The menu is six cards, in the order the topic builds (Siggi, 2026-12-28): parts 1 and 2, then
-Nærmynd (half-life) right before the practice it prepares for, Heildað hraðalögmál og Arrhenius,
-then part 3 and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23). Nothing is gated. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
+The menu is seven cards, in the order the topic builds (Siggi, 2026-12-28): parts 1 and 2, the
+practice Arrheniusarjafnan, part 3 and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23),
+then what EFNA2EH05 does not teach, marked `Ítarefni` (Siggi, 2026-12-30: "14.4 is ítarefni"):
+Nærmynd (half-life) and the practice it prepares for, Heildað hraðalögmál. Nothing is gated. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
 [One interface](#one-interface-2026-12-22) below.
 
 | Part | Menu name               | What it asks                                                                           |
@@ -141,7 +142,7 @@ The game was moved onto `docs/game-ux-standard.md` and is in `ALIGNED` in
 `packages/shared/i18n/__tests__/ux-standard.test.ts`.
 
 - **Menu** (`App.tsx`): shared `MenuCard`s (Nærmynd amber, the three parts in the position colours,
-  Heildun as an `Æfing` card that shows its best count), then `Lykilformúlur`, `Af hverju
+  the two practices as `Æfing` cards that show their best counts), then `Lykilformúlur`, `Af hverju
 hvarfhraði?`, the course line and the reset, through shared `MenuProgress`. The teaching box
   that stood on the menu is part 1's teach screen.
 - **Section screens** open with `SectionBar` and carry no game header. A teach screen ends in
@@ -181,7 +182,7 @@ src/components/CatalystEffectDemo.tsx  part 1 energy diagram with and without a 
 src/components/Level2.tsx              part 2: teach screen, order buttons, k field
 src/components/ConcentrationTimeGraph.tsx  Heildun's [A] against t for orders 0, 1, 2
 src/components/Level3.tsx              part 3: teach screen, mechanisms, shuffled options
-src/components/HeildunScreen.tsx       Heildun: teach screen, ten items, slips and working
+src/components/HeildunScreen.tsx       the two practices: teach screens, items, slips, working
 src/components/NaermyndScreen.tsx      Nærmynd: the opening card and the five steps
 src/components/HalvingViews.tsx        Its drawings: the card's three glasses, the scenes' two
 src/components/Hradabekkur.tsx         Hraðatilraunin: the class lab's screen
@@ -207,7 +208,7 @@ environment.
 
 ## Nærmynd (2026-11-15)
 
-The amber card after part 2, before Heildað hraðalögmál og Arrhenius, opens a particle view of half-life, built on the template in
+The amber card before Heildað hraðalögmál, marked `Ítarefni`, opens a particle view of half-life, built on the template in
 `docs/particle-view-template.md`. Nothing in it is graded or stored.
 
 - **Two glasses side by side**, shaded drawings since 2026-12-26 (`docs/drawing-style.md`,
@@ -248,14 +249,21 @@ The amber card after part 2, before Heildað hraðalögmál og Arrhenius, opens 
   Measured in Chromium from 1024 by 600 to 1920 by 969, in the default font and in CI's: every
   scene whole on screen, the page still and `Áfram` at one place on all five steps.
 
-## Heildað hraðalögmál og Arrhenius (2026-11-15)
+## Arrheniusarjafnan and Heildað hraðalögmál (2026-11-15, parted 2026-12-30)
 
-The practice card `Heildað hraðalögmál og Arrhenius` opens the integrated rate laws, half-lives and the two-point Arrhenius
-equation (year-2 audit, Phase 3; book ch. 12.4, m68791, and 12.5, m68793). It is not a level:
-it does not count toward the three. Its teach screen has the three integrated laws, which plot
-is straight and the half-lives, `Arrheniusarjafnan`, and a panel to move [A]₀ at each order (only
-at first order does the half-life stay put). Then ten items in the shared practice loop, ending
-`N af M rétt`; since 2026-12-22 the menu card shows the best run.
+Two practices on one screen, `HeildunScreen` with a `part` (year-2 audit, Phase 3). Neither is a
+level: they do not count toward the three. They were one practice of ten items until Siggi ruled
+that Brown's 14.4 is beyond the course, while the activation energy is taught.
+
+- **Arrheniusarjafnan** (book ch. 12.5, m68793): the two-point equation on its teach screen, then
+  three items. Progress in `arrheniusCorrect` and `arrheniusTotal`.
+- **Heildað hraðalögmál** (ch. 12.4, m68791), marked `Ítarefni`: the three integrated laws, which
+  plot is straight and the half-lives, and a panel to move [A]₀ at each order (only at first order
+  does the half-life stay put), then seven items. It keeps the old progress fields, so a count out
+  of ten from before stands on its card until the next run replaces it (`bestCorrect`).
+
+`extras-marked.test.tsx` holds the marks. Nothing links here from the elective EFNA3RL05, so no
+address takes the mark off.
 
 - **The numbers are the book's**: cyclobutane, butadiene, H₂O₂, cyclopropane, N₂O₅, HI and
   acetaldehyde, each item citing its example or exercise. The data says which formula answers

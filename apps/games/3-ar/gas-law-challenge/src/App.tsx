@@ -1,6 +1,7 @@
 import { useState, useLayoutEffect, useRef, useCallback } from 'react';
 
 import { ErrorBoundary, FadePresence } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
@@ -19,6 +20,25 @@ const DEFAULT_PROGRESS: GasLawProgress = {};
 type Section = 'kanna' | 'naermynd' | 'blondur' | 'magnesiumbekkur' | 'blodrubekkur';
 type Screen = 'menu' | 'game' | Section;
 
+/** A level in a mode, by the name its address carries. */
+type Run = `${'hluti' | 'keppni'}${Level}`;
+const runOf = (mode: GameMode, level: Level): Run =>
+  `${mode === 'practice' ? 'hluti' : 'keppni'}${level}`;
+const RUNS: readonly { mode: GameMode; level: Level }[] = ([1, 2, 3] as const).flatMap((level) => [
+  { mode: 'practice' as const, level },
+  { mode: 'challenge' as const, level },
+]);
+type Place = 'menu' | Section | Run;
+const PLACES: readonly Place[] = [
+  'menu',
+  'kanna',
+  'naermynd',
+  'blondur',
+  'magnesiumbekkur',
+  'blodrubekkur',
+  ...RUNS.map(({ mode, level }) => runOf(mode, level)),
+];
+
 /**
  * Gaslögmál: the menu and the six kinds of section it opens. A level played in either
  * mode is one `GameScreen`, which owns its questions, verdicts and result
@@ -26,9 +46,13 @@ type Screen = 'menu' | 'game' | Section;
  * and keeps focus and scroll right across each swap of screen.
  */
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
-  const [mode, setMode] = useState<GameMode>('practice');
-  const [level, setLevel] = useState<Level>(1);
+  const [place, setPlace] = useScreen<Place>('menu', PLACES);
+  const played = RUNS.find(({ mode, level }) => runOf(mode, level) === place);
+  const screen: Screen = played ? 'game' : (place as Exclude<Place, Run>);
+  // The run stays while its screen fades out to the menu.
+  const runRef = useRef(RUNS[0]);
+  if (played) runRef.current = played;
+  const { mode, level } = runRef.current;
   /** One more for each start, so a level opened again is a new run. */
   const [runId, setRunId] = useState(0);
   /** The menu control that opened the section on screen: where focus returns to. */
@@ -41,20 +65,18 @@ function App() {
 
   /** Start a mode on a level, from a level card or a Keppnishamur button on the menu. */
   const startRun = (nextMode: GameMode, nextLevel: Level) => {
-    setMode(nextMode);
-    setLevel(nextLevel);
     setRunId((n) => n + 1);
     setOpener(
       nextMode === 'practice'
         ? `[data-level-card="${nextLevel}"]`
         : `[data-challenge-start="${nextLevel}"]`
     );
-    setScreen('game');
+    setPlace(runOf(nextMode, nextLevel));
   };
 
   const open = (which: Section) => {
     setOpener(`[data-menu-card="${which}"]`);
-    setScreen(which);
+    setPlace(which);
   };
 
   // The best round is kept, as a count of right answers out of the level's questions.
@@ -68,7 +90,7 @@ function App() {
   // Nothing in Kanna is right or wrong, so the menu says `Lokið` once it has been gone through.
   const recordKanna = () => {
     updateProgress({ kanna: true });
-    setScreen('menu');
+    setPlace('menu');
   };
 
   const recordBlondur = (correct: number, total: number) => {
@@ -152,7 +174,7 @@ function App() {
     else if (screen !== 'menu' && screen !== 'game') lastShown.current = screen;
   }, [screen]);
 
-  const toMenu = () => setScreen('menu');
+  const toMenu = () => setPlace('menu');
 
   return (
     <>

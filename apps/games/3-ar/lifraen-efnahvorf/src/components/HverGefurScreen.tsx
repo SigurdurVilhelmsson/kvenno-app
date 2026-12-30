@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -17,6 +17,7 @@ import {
   verdictLines,
   Words,
 } from '@shared/components/Sections';
+import { useKept } from '@shared/hooks';
 import { useIsPhone } from '@shared/utils';
 
 import {
@@ -108,7 +109,7 @@ const EMPTY: { picked: Reason | null; hint: boolean } = { picked: null, hint: fa
 function OneMark({ run }: { run: PracticeRun }) {
   const item = MARKED_ITEMS[run.index];
   const [{ picked, hint }, change] = usePerItem(run.index, EMPTY);
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('OneMark.retries', 0);
   const controlRef = useRef<HTMLDivElement>(null);
   const options = useMemo(
     () => REASONS.map(({ id, text }) => ({ id, label: <Words text={text} /> })),

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -9,6 +7,7 @@ import {
   useExploreOnward,
 } from '@shared/components';
 import { equationOf, kcExpression } from '@shared/engine/equilibrium';
+import { useKept } from '@shared/hooks';
 import { useItemTop } from '@shared/utils';
 
 import { LAST_WORDS, OPENING_WORDS, SEARCH_WORDS } from '../data/kanna';
@@ -41,9 +40,9 @@ import { FlaskTable, IodideFlasks, IodideValues, OpeningFlasks } from './KannaVi
 const PAGES = 4;
 
 function SearchPage({ onNext }: { onNext: () => void }) {
-  const [tried, setTried] = useState<CombinationId | null>(null);
+  const [tried, setTried] = useKept<CombinationId | null>('SearchPage.tried', null);
   // Once the constant has been met the way on stays, whatever is looked at after it.
-  const [found, setFound] = useState(false);
+  const [found, setFound] = useKept('SearchPage.found', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 
   const choose = (id: CombinationId) => {
@@ -116,7 +115,7 @@ interface Props {
 }
 
 export function KannaScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('KannaScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => setIndex((n) => n + 1);
 

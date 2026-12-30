@@ -9,6 +9,7 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -25,8 +26,18 @@ import { SVIGRUM_TITLE } from './data/svigrum';
 import type { Progress } from './utils/progress';
 
 type LevelNumber = 1 | 2 | 3;
-type ActiveLevel =
-  'menu' | 'kanna' | 'level1' | 'level2' | 'level3' | 'svigrum' | 'blokkir' | 'gildi';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'kanna',
+  'level1',
+  'level2',
+  'level3',
+  'svigrum',
+  'blokkir',
+  'gildi',
+] as const;
+type ActiveLevel = (typeof SCREENS)[number];
 
 const DEFAULT_PROGRESS: Progress = {
   level1Completed: false,
@@ -99,7 +110,7 @@ const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
 
 function App() {
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const [from] = useState(openedFrom);
   const fromYear1 = from === '1';
   const gamesList = from === '1' ? YEAR_1_LIST : from === '3' ? YEAR_3_LIST : OWN_LIST;

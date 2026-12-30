@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import {
   FeedbackPanel,
@@ -15,6 +15,7 @@ import {
   usePhoneOnSide,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useItemTop, useScreenTop } from '@shared/utils';
 
 import {
@@ -96,16 +97,22 @@ export function Frumefnabekkur({ onBack, onComplete }: Props) {
   const { index, answered, done, correctCount, total } = run;
   const item = ITEMS[index];
 
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('Frumefnabekkur.predicted', false);
   const predicting = !predicted && index === PREDICT_BEFORE;
 
   /** A cell's symbol, or the id of an option. */
-  const [picked, setPicked] = useState<string | null>(null);
-  const [marked, setMarked] = useState<ReadonlySet<string>>(() => new Set());
-  const [placements, setPlacements] = useState(NO_ROWS);
-  const [used, setUsed] = useState<Partial<Record<RowItem['id'], UsedRow>>>({});
-  const [showHint, setShowHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<string | null>('Frumefnabekkur.picked', null);
+  const [marked, setMarked] = useKept<ReadonlySet<string>>(
+    'Frumefnabekkur.marked',
+    () => new Set()
+  );
+  const [placements, setPlacements] = useKept('Frumefnabekkur.placements', NO_ROWS);
+  const [used, setUsed] = useKept<Partial<Record<RowItem['id'], UsedRow>>>(
+    'Frumefnabekkur.used',
+    {}
+  );
+  const [showHint, setShowHint] = useKept('Frumefnabekkur.showHint', false);
+  const [retries, setRetries] = useKept('Frumefnabekkur.retries', 0);
   const optionsRef = useRef<HTMLDivElement>(null);
 
   const laptop = useIsWide();
@@ -178,6 +185,7 @@ export function Frumefnabekkur({ onBack, onComplete }: Props) {
           correct={correctCount}
           total={total}
           onMenu={onBack}
+          repeats={false}
           onAgain={() => {
             run.restart();
             setPredicted(false);

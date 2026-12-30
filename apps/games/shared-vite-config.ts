@@ -1,3 +1,4 @@
+import { execSync } from 'child_process';
 import path from 'path';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -24,6 +25,17 @@ interface GameViteConfigOptions {
   singleFile?: boolean;
 }
 
+/** The commit the games are built from. A run kept by another version is not taken up (`keptRun`). */
+function buildName(): string {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return String(Date.now());
+  }
+}
+
 export function createGameViteConfig({
   gameName,
   yearDir,
@@ -38,6 +50,7 @@ export function createGameViteConfig({
     // URLs resolving next to the HTML instead of 404ing at the domain root.
     // Harmless for single-file builds, where nothing is emitted to reference.
     base: './',
+    define: { __GAME_BUILD__: JSON.stringify(buildName()) },
     plugins: [tailwindcss(), react(), ...(singleFile ? [viteSingleFile()] : [])],
     resolve: {
       alias: {

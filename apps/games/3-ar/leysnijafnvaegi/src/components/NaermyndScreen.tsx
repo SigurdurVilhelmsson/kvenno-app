@@ -10,7 +10,7 @@
  * draw, and each scene says so.
  */
 
-import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   ActionButton,
@@ -24,6 +24,7 @@ import {
   scatter,
   token,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -108,12 +109,12 @@ function Solution({
   /** Whether the reacting ions carry the dashed ring that the note below the glass explains. */
   ringed: boolean;
 }) {
-  const [tick, setTick] = useState(0);
+  const [tick, setTick] = useKept('Solution.tick', 0);
   useEffect(() => {
     if (still || !picture.exchange) return;
     const id = setInterval(() => setTick((t) => t + 1), 2200);
     return () => clearInterval(id);
-  }, [still, picture.exchange]);
+  }, [still, picture.exchange, setTick]);
 
   const ions = useMemo(() => {
     const list: { kind: IonKind; i: number }[] = [];
@@ -265,7 +266,7 @@ function describePicture(title: string, picture: Picture): string {
  * is kept: it is asked again each time the section opens.
  */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the screen, where every
   // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
@@ -308,10 +309,10 @@ function NaermyndScenes({
   // From a laptop up the whole scene is on one screen: the beaker and what the student
   // changes on the left, the title, the text and the way on on the right.
   const wide = useIsWide();
-  const [stepIndex, setStepIndex] = useState(0);
-  const [mixC, setMixC] = useState<number>(MIX_CONCENTRATIONS[1]);
-  const [logAg, setLogAg] = useState(MOHR_LOG_MIN);
-  const [still] = useState(prefersReducedMotion);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [mixC, setMixC] = useKept<number>('NaermyndScenes.mixC', MIX_CONCENTRATIONS[1]);
+  const [logAg, setLogAg] = useKept('NaermyndScenes.logAg', MOHR_LOG_MIN);
+  const [still] = useKept('NaermyndScenes.still', prefersReducedMotion);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);

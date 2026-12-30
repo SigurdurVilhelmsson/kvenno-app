@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
+import { useKept } from '@shared/hooks';
 import type { Molecule } from '@shared/types';
 
 import { degrees } from '../data/kanna';
@@ -147,7 +148,7 @@ export function RegionView({
   const [playing, setPlaying] = useState(false);
 
   // Another shape is another picture: at rest, with its run not yet played.
-  const [shown, setShown] = useState(shapeId);
+  const [shown, setShown] = useKept('RegionView.shown', shapeId);
   if (shown !== shapeId) {
     setShown(shapeId);
     setElapsed(null);
@@ -231,7 +232,7 @@ export function ShapeView({
   molecule,
   ...view
 }: Omit<RegionViewProps, 'still'> & { molecule: Molecule }) {
-  const [solid, setSolid] = useState(false);
+  const [solid, setSolid] = useKept('ShapeView.solid', false);
   const chip = (is: boolean, text: string) => (
     <button
       type="button"

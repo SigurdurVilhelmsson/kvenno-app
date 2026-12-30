@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -14,6 +14,7 @@ import {
   usePracticeRun,
 } from '@shared/components';
 import { MoleculeViewer3DLazy } from '@shared/components/MoleculeViewer3D';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -507,19 +508,19 @@ export function misconceptionFor(
 
 export function Level1({ onComplete, onBack }: Level1Props) {
   // Taught before it is asked: the three forces, then the molecules.
-  const [phase, setPhase] = useState<'teach' | 'practice'>('teach');
+  const [phase, setPhase] = useKept<'teach' | 'practice'>('Level1.phase', 'teach');
   // The page opened again from a question leads back to it: `Áfram`, since nothing begins.
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useKept('Level1.started', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(molecules.length);
   const { index, answered, done, correctCount, total } = run;
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [showHint, setShowHint] = useState(false);
+  const [selected, setSelected] = useKept<ReadonlySet<string>>('Level1.selected', new Set());
+  const [showHint, setShowHint] = useKept('Level1.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
-  const [hintAsked, setHintAsked] = useState(false);
-  const [retrying, setRetrying] = useState(false);
-  const [round, setRound] = useState(0);
-  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
+  const [hintAsked, setHintAsked] = useKept('Level1.hintAsked', false);
+  const [retrying, setRetrying] = useKept('Level1.retrying', false);
+  const [round, setRound] = useKept('Level1.round', 0);
+  const [viewMode, setViewMode] = useKept<'2d' | '3d'>('Level1.viewMode', '2d');
   const phone = useIsPhone();
   const wide = useIsWide();
 

@@ -18,7 +18,7 @@
  *
  * The levels pass the words and the grading; nothing here knows chemistry.
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -36,6 +36,7 @@ import {
 } from '@shared/components';
 import { PARTICLE_COLOR } from '@shared/components/ParticleBeaker';
 import { ballCss } from '@shared/components/Shaded';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -131,8 +132,8 @@ const FIELD =
   'w-28 min-w-0 rounded-lg border border-warm-300 px-3 py-2.5 font-mono text-warm-800 disabled:bg-warm-50 phone:w-24 phone:px-2';
 
 export function StepPractice({ title, items, onComplete, onBack, reference }: StepPracticeProps) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('StepPractice.result', null);
+  const [round, setRound] = useKept('StepPractice.round', 0);
   // The result opens at its top with its heading focused, and so does a new round.
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
 
@@ -184,24 +185,21 @@ function StepRun({
 }) {
   // The run is the last step's: it is each item's last check, and it moves the run on.
   const run = usePracticeRun(items.length);
-  const [stepIndex, setStepIndex] = useState(0);
-  const [settled, setSettled] = useState<Settled[]>([]);
+  const [stepIndex, setStepIndex] = useKept('StepRun.stepIndex', 0);
+  const [settled, setSettled] = useKept<Settled[]>('StepRun.settled', []);
   // The open step, while it is not the last: checked and wrong with a try left, and its tries.
-  const [wrong, setWrong] = useState(false);
-  const [tries, setTries] = useState(0);
-  const [reason, setReason] = useState('');
-  const [entries, setEntries] = useState<Record<string, string>>({});
-  const [choice, setChoice] = useState<string | null>(null);
+  const [wrong, setWrong] = useKept('StepRun.wrong', false);
+  const [tries, setTries] = useKept('StepRun.tries', 0);
+  const [reason, setReason] = useKept('StepRun.reason', '');
+  const [entries, setEntries] = useKept<Record<string, string>>('StepRun.entries', {});
+  const [choice, setChoice] = useKept<string | null>('StepRun.choice', null);
   // An empty or unreadable check is not a try.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [hintsOpen, setHintsOpen] = useState(0);
-  // Items whose last step was right after an earlier answer had been printed: counted by
-  // the run, not by the section.
-  const [uncounted, setUncounted] = useState(0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('StepRun.invalid', null);
+  const [hintsOpen, setHintsOpen] = useKept('StepRun.hintsOpen', 0);
   // Counts every check, so a repeat check that fails the same way still brings its
   // message into view.
-  const [commits, setCommits] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [commits, setCommits] = useKept('StepRun.commits', 0);
+  const [retries, setRetries] = useKept('StepRun.retries', 0);
 
   const problemRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -332,8 +330,10 @@ function StepRun({
     setInvalid(null);
     setReason(why);
     if (isLast) {
-      if (right && settled.some((s) => s.how === 'printed')) setUncounted((n) => n + 1);
-      run.check(right);
+      run.check(
+        right,
+        settled.some((s) => s.how === 'printed')
+      );
       return;
     }
     if (!right && tries < 1) {
@@ -362,7 +362,7 @@ function StepRun({
 
   const next = () => {
     if (run.isLast) {
-      onDone(run.correctCount - uncounted);
+      onDone(run.correctCount);
       return;
     }
     run.next();

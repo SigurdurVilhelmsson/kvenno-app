@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import {
   ErrorBoundary,
@@ -10,6 +10,7 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone, SectionProps, UncountedProps } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -138,8 +139,11 @@ const isCounted = (part: CountedPart | UncountedPart): part is CountedPart => 'S
 /** The numbered parts are what the course asks for. The practice shows its own result. */
 const NUMBERED = PARTS.filter(isCounted).filter(({ tone }) => tone !== 'aefing');
 
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS: readonly Screen[] = ['menu', ...PARTS.map(({ id }) => id)];
+
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     PROGRESS_KEY,
     DEFAULT_PROGRESS

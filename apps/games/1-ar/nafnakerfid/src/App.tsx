@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ErrorBoundary,
   Header,
@@ -8,6 +6,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks/useGameProgress';
 import { useScreenTop } from '@shared/utils';
 
@@ -18,7 +17,9 @@ import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NameToFormula } from './components/NameToFormula';
 import { JONAPUSL_CARD, JONAPUSL_TITLE } from './data/jonapusl';
 
-type Screen = 'menu' | 'pusl' | 'level1' | 'level2' | 'level3' | 'formula';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = ['menu', 'pusl', 'level1', 'level2', 'level3', 'formula'] as const;
+type Screen = (typeof SCREENS)[number];
 type Level = 1 | 2 | 3;
 
 /**
@@ -78,7 +79,7 @@ const LEVELS: { level: Level; screen: Screen; icon: string; title: string; descr
   ];
 
 function App() {
-  const [screen, setScreen] = useState<Screen>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'nafnakerfidProgress',
     DEFAULT_PROGRESS

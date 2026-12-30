@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 
 import {
   ErrorBoundary,
@@ -10,6 +10,7 @@ import {
   MoreGamesLink,
   Powers,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { focusTarget, revealSpan, revealTop } from '@shared/utils';
 
@@ -22,6 +23,16 @@ import { ORDER_SUBTITLE, ORDER_TITLE, SORT_SUBTITLE, SORT_TITLE } from './data/a
 import './styles.css';
 
 type ActiveLevel = 'menu' | 'naermynd' | 'level1' | 'level2' | 'level3' | Practice;
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS: readonly ActiveLevel[] = [
+  'menu',
+  'naermynd',
+  'level1',
+  'level2',
+  'level3',
+  'sort',
+  'order',
+];
 
 /** The two levels that end in a count. */
 type Counted = 'level2' | 'level3';
@@ -70,7 +81,7 @@ const DEFAULT_PROGRESS: Progress = {
  * tested (a practice, counted).
  */
 function App() {
-  const [activeLevel, setActiveLevel] = useState<ActiveLevel>('menu');
+  const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'buffer-recipe-creator-progress',
     DEFAULT_PROGRESS

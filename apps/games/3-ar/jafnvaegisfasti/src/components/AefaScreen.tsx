@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -8,6 +8,12 @@ import {
   TaskStrip,
   Unbroken,
   usePracticeRun,
+  useRunRecord,
+  firstTries,
+  joinRecords,
+  leaveRecord,
+  secondTries,
+  type RunRecord,
 } from '@shared/components';
 import {
   activeProducts,
@@ -21,6 +27,7 @@ import {
   type CoupledStep,
   type Direction,
 } from '@shared/engine/equilibrium';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -142,7 +149,7 @@ interface TaskProps {
   closes: boolean;
   /** The item now open, from 0, for the bar. */
   onItem: (index: number) => void;
-  onDone: (correct: number) => void;
+  onDone: (record: RunRecord) => void;
 }
 
 /**
@@ -160,13 +167,20 @@ const PROBLEM_CARD =
 const CHOSEN = 'border-kvenno-orange bg-orange-50 font-semibold text-warm-900';
 const NOT_CHOSEN = 'border-warm-300 bg-white text-warm-700';
 
+/** Right answers in the tasks finished so far. */
+const correctIn = (results: Partial<Record<Task, RunRecord>>) =>
+  TASKS.reduce((sum, t) => {
+    const record = results[t.id];
+    return record ? sum + firstTries(record) + secondTries(record) : sum;
+  }, 0);
+
 export function AefaScreen({ onComplete, onBack }: Props) {
-  const [task, setTask] = useState<Task>('expression');
-  const [item, setItem] = useState(0);
-  const [results, setResults] = useState<Partial<Record<Task, number>>>({});
-  const [finished, setFinished] = useState(false);
+  const [task, setTask] = useKept<Task>('AefaScreen.task', 'expression');
+  const [item, setItem] = useKept('AefaScreen.item', 0);
+  const [results, setResults] = useKept<Partial<Record<Task, RunRecord>>>('AefaScreen.results', {});
+  const [finished, setFinished] = useKept('AefaScreen.finished', false);
   // "Æfa aftur" starts every task from its first item.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('AefaScreen.round', 0);
   const tabsRef = useRef<HTMLDivElement>(null);
   const shownTask = useRef(task);
   // The number strip exists only on a phone.
@@ -200,8 +214,8 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     setItem(0);
   };
 
-  const finish = (which: Task, correct: number) => {
-    const next = { ...results, [which]: correct };
+  const finish = (which: Task, record: RunRecord) => {
+    const next = { ...results, [which]: record };
     setResults(next);
     const remaining = TASKS.find((t) => next[t.id] === undefined);
     if (remaining) {
@@ -209,10 +223,8 @@ export function AefaScreen({ onComplete, onBack }: Props) {
       setItem(0);
       return;
     }
-    onComplete(
-      TASKS.reduce((sum, t) => sum + (next[t.id] ?? 0), 0),
-      AEFA_TOTAL
-    );
+    leaveRecord(joinRecords(TASKS.map((t) => next[t.id]!)));
+    onComplete(correctIn(next), AEFA_TOTAL);
     setFinished(true);
   };
 
@@ -228,10 +240,11 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     return (
       <ResultScreen
         title="2. Kc, Kp og hvarfstuðullinn Q"
-        correct={TASKS.reduce((sum, t) => sum + (results[t.id] ?? 0), 0)}
+        correct={correctIn(results)}
         total={AEFA_TOTAL}
         onMenu={onBack}
         onAgain={again}
+        repeats={false}
       />
     );
   }
@@ -239,7 +252,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   const taskProps = (which: Task): TaskProps => ({
     closes: TASKS.every((t) => t.id === which || results[t.id] !== undefined),
     onItem: setItem,
-    onDone: (correct) => finish(which, correct),
+    onDone: (record) => finish(which, record),
   });
 
   return (
@@ -310,10 +323,10 @@ const EXPRESSION_WRONG = {
 
 /** Pick the species that belong in K. The exponents follow from the equation. */
 function ExpressionTask({ closes, onItem, onDone }: TaskProps) {
-  const run = usePracticeRun(EXPRESSION_PROBLEMS.length);
-  const [picked, setPicked] = useState<string[]>([]);
-  const [checks, setChecks] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const run = usePracticeRun(EXPRESSION_PROBLEMS.length, { counted: false });
+  const [picked, setPicked] = useKept<string[]>('ExpressionTask.picked', []);
+  const [checks, setChecks] = useKept('ExpressionTask.checks', 0);
+  const [retries, setRetries] = useKept('ExpressionTask.retries', 0);
   const problemRef = useRef<HTMLDivElement>(null);
   const choiceRef = useRef<HTMLDivElement>(null);
   const afterRef = useRef<HTMLDivElement>(null);
@@ -363,7 +376,7 @@ function ExpressionTask({ closes, onItem, onDone }: TaskProps) {
 
   const next = () => {
     if (run.isLast) {
-      onDone(run.correctCount);
+      onDone(run.record);
       return;
     }
     run.next();
@@ -486,10 +499,10 @@ const DIRECTION_SIGN: Record<Direction, string> = { afram: '<', afturabak: '>', 
 const DIRECTIONS: Direction[] = ['afram', 'afturabak', 'jafnvaegi'];
 
 function DirectionTask({ closes, onItem, onDone }: TaskProps) {
-  const run = usePracticeRun(DIRECTION_PROBLEMS.length);
-  const [choice, setChoice] = useState<Direction | null>(null);
-  const [checks, setChecks] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const run = usePracticeRun(DIRECTION_PROBLEMS.length, { counted: false });
+  const [choice, setChoice] = useKept<Direction | null>('DirectionTask.choice', null);
+  const [checks, setChecks] = useKept('DirectionTask.checks', 0);
+  const [retries, setRetries] = useKept('DirectionTask.retries', 0);
   const problemRef = useRef<HTMLDivElement>(null);
   const choiceRef = useRef<HTMLDivElement>(null);
   const afterRef = useRef<HTMLDivElement>(null);
@@ -526,7 +539,7 @@ function DirectionTask({ closes, onItem, onDone }: TaskProps) {
 
   const next = () => {
     if (run.isLast) {
-      onDone(run.correctCount);
+      onDone(run.record);
       return;
     }
     run.next();
@@ -635,18 +648,18 @@ const KP_SLIP: Record<KpSlip, string> = {
 const KP_EMPTY = 'Fylltu í báða reitina: tölu og veldisvísi, t.d. 2,8 og −3.';
 
 function KpTask({ closes, onItem, onDone }: TaskProps) {
-  const run = usePracticeRun(KP_PROBLEMS.length);
-  const [mantissa, setMantissa] = useState('');
-  const [exponent, setExponent] = useState('');
-  const [outcome, setOutcome] = useState<WrongOutcome | null>(null);
-  const [slip, setSlip] = useState<KpSlip | null>(null);
+  const run = usePracticeRun(KP_PROBLEMS.length, { counted: false });
+  const [mantissa, setMantissa] = useKept('KpTask.mantissa', '');
+  const [exponent, setExponent] = useKept('KpTask.exponent', '');
+  const [outcome, setOutcome] = useKept<WrongOutcome | null>('KpTask.outcome', null);
+  const [slip, setSlip] = useKept<KpSlip | null>('KpTask.slip', null);
   // An empty or unreadable check is not a try: the fields stay open and the
   // message asks for what is missing.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('KpTask.invalid', null);
   // Counts every check, so a repeated empty check still brings its message
   // into view.
-  const [checks, setChecks] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [checks, setChecks] = useKept('KpTask.checks', 0);
+  const [retries, setRetries] = useKept('KpTask.retries', 0);
   const problemRef = useRef<HTMLDivElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
   const afterRef = useRef<HTMLDivElement>(null);
@@ -709,7 +722,7 @@ function KpTask({ closes, onItem, onDone }: TaskProps) {
 
   const next = () => {
     if (run.isLast) {
-      onDone(run.correctCount);
+      onDone(run.record);
       return;
     }
     run.next();
@@ -882,21 +895,21 @@ function chosenOperations(choice: Choice): string | null {
  * into one line naming what was chosen.
  */
 function CoupledTask({ closes, onItem, onDone }: TaskProps) {
-  const [index, setIndex] = useState(0);
-  const [choices, setChoices] = useState<Choice[]>([]);
-  const [shape, setShape] = useState<Shape>('open');
-  const [shapeTries, setShapeTries] = useState(0);
-  const [mantissa, setMantissa] = useState('');
-  const [exponent, setExponent] = useState('');
+  const [index, setIndex] = useKept('CoupledTask.index', 0);
+  const [choices, setChoices] = useKept<Choice[]>('CoupledTask.choices', []);
+  const [shape, setShape] = useKept<Shape>('CoupledTask.shape', 'open');
+  const [shapeTries, setShapeTries] = useKept('CoupledTask.shapeTries', 0);
+  const [mantissa, setMantissa] = useKept('CoupledTask.mantissa', '');
+  const [exponent, setExponent] = useKept('CoupledTask.exponent', '');
   // The verdict on the constant that is on screen, and how often it was tried.
-  const [constant, setConstant] = useState<GradeOutcome | null>(null);
-  const [constantTries, setConstantTries] = useState(0);
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [constant, setConstant] = useKept<GradeOutcome | null>('CoupledTask.constant', null);
+  const [constantTries, setConstantTries] = useKept('CoupledTask.constantTries', 0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('CoupledTask.invalid', null);
+  const notes = useRunRecord(COUPLED_PROBLEMS.length, { counted: false });
   // Counts every check, so feedback is brought into view on a repeat check
   // with the same outcome as well as on a new one.
-  const [checks, setChecks] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [checks, setChecks] = useKept('CoupledTask.checks', 0);
+  const [retries, setRetries] = useKept('CoupledTask.retries', 0);
   const phone = useIsPhone();
   const targetRef = useRef<HTMLDivElement>(null);
   const givensRef = useRef<HTMLDivElement>(null);
@@ -1009,6 +1022,7 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
       setChoices(problem.route.map(({ reversed, factor }) => ({ reversed, factor })));
       setShape('shown');
     } else setShape('wrong');
+    if (!sameEquation(composed, problem.target)) notes.note(index, { right: false });
     setChecks((n) => n + 1);
   };
 
@@ -1030,7 +1044,10 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
     setInvalid(null);
     setConstant(graded.outcome);
     setConstantTries((n) => n + 1);
-    if (graded.outcome === 'rett' && shape === 'right') setCorrectCount((n) => n + 1);
+    notes.note(index, {
+      right: graded.outcome === 'rett' && shape === 'right',
+      tried: notes.record.items[index] !== undefined,
+    });
   };
 
   // The entry stays and focus returns to it, so Enter is dropped for 400 ms
@@ -1043,7 +1060,7 @@ function CoupledTask({ closes, onItem, onDone }: TaskProps) {
 
   const next = () => {
     if (last) {
-      onDone(correctCount);
+      onDone(notes.record);
       return;
     }
     setIndex(index + 1);

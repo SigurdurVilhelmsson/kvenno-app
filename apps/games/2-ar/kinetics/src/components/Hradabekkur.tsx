@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   EntryAlert,
@@ -17,6 +17,7 @@ import {
   usePracticeRun,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   prefersReducedMotion,
@@ -134,16 +135,19 @@ export function Hradabekkur({ onBack, onComplete }: Props) {
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
 
-  const [predicted, setPredicted] = useState<Partial<Record<Prediction['id'], boolean>>>({});
+  const [predicted, setPredicted] = useKept<Partial<Record<Prediction['id'], boolean>>>(
+    'Hradabekkur.predicted',
+    {}
+  );
   const predicting = PREDICTIONS.find((p) => p.before === index && !predicted[p.id]) ?? null;
 
   // What the student has done, picked and typed for the item on screen.
-  const [runState, setRunState] = useState<RunState>('ready');
-  const [picked, setPicked] = useState<string | null>(null);
-  const [typed, setTyped] = useState('');
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [runState, setRunState] = useKept<RunState>('Hradabekkur.runState', 'ready');
+  const [picked, setPicked] = useKept<string | null>('Hradabekkur.picked', null);
+  const [typed, setTyped] = useKept('Hradabekkur.typed', '');
+  const [verdict, setVerdict] = useKept<Verdict | null>('Hradabekkur.verdict', null);
   // An entry that is no answer at all is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<InvalidReason | null>(null);
+  const [asking, setAsking] = useKept<InvalidReason | null>('Hradabekkur.asking', null);
 
   // The one timer of a run: it ends when the cross is gone.
   const timer = useRef<number | null>(null);
@@ -177,7 +181,7 @@ export function Hradabekkur({ onBack, onComplete }: Props) {
     focus: feedbackRef.current,
   }));
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Hradabekkur.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -275,6 +279,7 @@ export function Hradabekkur({ onBack, onComplete }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
+        repeats={false}
         onAgain={() => {
           clearItem();
           setPredicted({});

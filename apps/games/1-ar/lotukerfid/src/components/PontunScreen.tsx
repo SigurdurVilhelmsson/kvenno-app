@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -11,6 +11,7 @@ import {
   VerdictDetail,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import {
@@ -43,8 +44,8 @@ interface Props {
 }
 
 export function PontunScreen({ onComplete, onBack }: Props) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('PontunScreen.result', null);
+  const [round, setRound] = useKept('PontunScreen.round', 0);
   useScreenTop(result !== null ? 'done' : `play-${round}`, { anyWidth: true });
 
   return (
@@ -81,12 +82,14 @@ export function PontunScreen({ onComplete, onBack }: Props) {
 }
 
 function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
-  const run = usePracticeRun(ORDERS.length);
-  const [atom, setAtom] = useState<Atom>(ORDERS[0].start);
+  const run = usePracticeRun(ORDERS.length, {
+    question: (i) => ORDERS[i].text.replace(/[{}]/g, ''),
+  });
+  const [atom, setAtom] = useKept<Atom>('Run.atom', ORDERS[run.index].start);
   // What the last wrong try was told: kept, since the atom can change under it.
-  const [said, setSaid] = useState('');
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [said, setSaid] = useKept('Run.said', '');
+  const [hint, setHint] = useKept('Run.hint', false);
+  const [retries, setRetries] = useKept('Run.retries', 0);
   const rowsRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const checkRef = useRef<HTMLButtonElement>(null);
@@ -114,11 +117,11 @@ function Run({ onBack, onDone }: { onBack: () => void; onDone: (correct: number)
   };
 
   const next = () => {
-    if (run.isLast) {
+    if (run.nextIndex === null) {
       onDone(run.correctCount);
       return;
     }
-    setAtom(ORDERS[run.index + 1].start);
+    setAtom(ORDERS[run.nextIndex].start);
     run.next();
     setSaid('');
     setHint(false);

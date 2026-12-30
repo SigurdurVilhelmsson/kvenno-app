@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -8,6 +8,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   parseStudentNumber,
   shuffleArray,
@@ -52,12 +53,12 @@ const drawRun = () => shuffleArray(TEMPERATURE_ITEMS).slice(0, TEMPERATURE_RUN);
  * the worked steps.
  */
 export function Temperature({ onComplete, onBack }: Props) {
-  const [items, setItems] = useState(drawRun);
+  const [items, setItems] = useKept('Temperature.items', drawRun);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
-  const [typed, setTyped] = useState('');
-  const [verdict, setVerdict] = useState<TemperatureVerdict | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [typed, setTyped] = useKept('Temperature.typed', '');
+  const [verdict, setVerdict] = useKept<TemperatureVerdict | null>('Temperature.verdict', null);
+  const [retries, setRetries] = useKept('Temperature.retries', 0);
   const inputRef = useRef<HTMLInputElement>(null);
   const wide = useIsWide();
 
@@ -87,10 +88,9 @@ export function Temperature({ onComplete, onBack }: Props) {
         total={total}
         onMenu={onBack}
         onAgain={() => {
-          setItems(drawRun());
+          if (run.restart().fresh) setItems(drawRun());
           setTyped('');
           setVerdict(null);
-          run.restart();
         }}
       />
     );

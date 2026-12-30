@@ -13,7 +13,7 @@
  * same result (Siggi, 2026-12-23).
  */
 
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -27,6 +27,7 @@ import {
   useRunWithExtras,
   type ReasonedOption,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   useArmedAfter,
   revealSpan,
@@ -100,7 +101,7 @@ export function ChoiceLevel({
   onComplete,
 }: ChoiceLevelProps) {
   // The teaching pages come first, forward only; `pages.length` means the questions.
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useKept('ChoiceLevel.page', 0);
   // One item at a time, one second try, then the answer. The taught questions are one run
   // and the Ítarefni questions a second, uncounted one, opened from the result.
   const parts = useRunWithExtras(items.length, extras?.items.length ?? 0);
@@ -108,9 +109,9 @@ export function ChoiceLevel({
   const { index, answered } = run;
   // The Ítarefni has pages of its own, read when it is opened; past the last, its questions.
   const extraPages = extras?.pages ?? [];
-  const [extraPage, setExtraPage] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
+  const [extraPage, setExtraPage] = useKept('ChoiceLevel.extraPage', 0);
+  const [selected, setSelected] = useKept<string | null>('ChoiceLevel.selected', null);
+  const [retrying, setRetrying] = useKept('ChoiceLevel.retrying', false);
   const phone = useIsPhone();
   const wide = useIsWide();
 
@@ -131,10 +132,11 @@ export function ChoiceLevel({
   // The data lists the answer first in most questions, so the options are shuffled once per
   // question and hold still while the student answers. An option's id is its place in the
   // shuffled list; its `correct` flag and its reason travel with it.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'ChoiceLevel.options',
     () =>
       shuffleArray([...asked[index].options]).map((option, i) => ({ ...option, id: String(i) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new run shuffles again
+
     [asked, index, parts.screenKey]
   );
   const picked = options.find((option) => option.id === selected) ?? null;

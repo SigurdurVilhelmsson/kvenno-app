@@ -6,13 +6,13 @@ import { HeildunScreen, answerOf, answerText } from '../components/HeildunScreen
 import { HEILDUN_ITEMS } from '../data/heildun';
 
 /**
- * Heildað hraðalögmál og Arrhenius, played through its buttons. Since 2026-12-22 it runs the
+ * Heildað hraðalögmál, played through its buttons. Since 2026-12-22 it runs the
  * shared practice loop (docs/game-ux-standard.md): the teaching page ends in `Byrja`, a choice
  * is picked and then checked with `Athuga` like a typed answer, a wrong first try says what is
  * wrong without the answer, and the run ends on the shared result screen.
  */
 const start = (onComplete = vi.fn()) => {
-  render(<HeildunScreen onBack={() => {}} onComplete={onComplete} />);
+  render(<HeildunScreen part="heildun" onBack={() => {}} onComplete={onComplete} />);
   fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
   return onComplete;
 };
@@ -52,15 +52,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Heildað hraðalögmál og Arrhenius screen', () => {
+describe('Heildað hraðalögmál screen', () => {
   it('opens from the menu with its title focused', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Heildað hraðalögmál og Arrhenius/ }));
-    expect(document.activeElement?.textContent).toBe('Heildað hraðalögmál og Arrheniusarjafnan');
+    fireEvent.click(screen.getByRole('button', { name: /Heildað hraðalögmál/ }));
+    expect(document.activeElement?.textContent).toBe('Heildað hraðalögmál');
   });
 
   it('keeps the first-order half-life fixed as [A]₀ moves, and no other', () => {
-    render(<HeildunScreen onBack={() => {}} onComplete={() => {}} />);
+    render(<HeildunScreen part="heildun" onBack={() => {}} onComplete={() => {}} />);
     /** The first half's time: `Úr 1,000 M í 0,500 M: 6,93 s`, without the concentrations. */
     const reading = () => document.querySelector('[data-half-lives] strong')!.textContent;
     const slider = screen.getByLabelText(/Upphafsstyrkur/);
@@ -73,7 +73,7 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
     expect(reading()).not.toBe(second);
   });
 
-  it('plays all ten right and ends with the count, reported once', () => {
+  it('plays all seven right and ends with the count, reported once', () => {
     const onComplete = start();
     for (const item of HEILDUN_ITEMS) {
       answer(item);
@@ -82,9 +82,9 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
       expect(screen.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
       next();
     }
-    expect(document.querySelector('[data-result]')?.textContent).toBe('10 af 10 rétt');
+    expect(document.querySelector('[data-result]')?.textContent).toBe('7 af 7 rétt');
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(onComplete).toHaveBeenCalledWith(10, 10);
+    expect(onComplete).toHaveBeenCalledWith(7, 7);
   });
 
   it('a choice is picked and then checked, like a typed answer', () => {
@@ -217,26 +217,26 @@ describe('Heildað hraðalögmál og Arrhenius screen', () => {
       }
       next();
     }
-    expect(document.querySelector('[data-result]')?.textContent).toBe('8 af 10 rétt');
-    expect(onComplete).toHaveBeenCalledWith(8, 10);
+    expect(document.querySelector('[data-result]')?.textContent).toBe('5 af 7 rétt');
+    expect(onComplete).toHaveBeenCalledWith(5, 7);
 
     // "Æfa aftur" starts a new run at the first question, with an empty field.
     fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
-    expect(screen.getByLabelText('1 af 10')).toBeTruthy();
+    expect(screen.getByLabelText('1 af 7')).toBeTruthy();
     expect((screen.getByLabelText(/^Svar í/) as HTMLInputElement).value).toBe('');
   });
 
   it('the menu card shows the best run', () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: /Heildað hraðalögmál og Arrhenius/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Heildað hraðalögmál/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
     for (const [i, item] of HEILDUN_ITEMS.entries()) {
       answer(item, i === 0 ? (typeof answerOf(item) === 'number' ? '0,001' : 'wrong') : undefined);
       next();
     }
     fireEvent.click(screen.getByRole('button', { name: 'Til baka í valmynd' }));
-    expect(
-      screen.getByRole('button', { name: /Heildað hraðalögmál og Arrhenius/ }).textContent
-    ).toContain('9 af 10 rétt');
+    expect(screen.getByRole('button', { name: /Heildað hraðalögmál/ }).textContent).toContain(
+      '6 af 7 rétt'
+    );
   });
 });

@@ -1,6 +1,7 @@
-import { type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useCallback } from 'react';
 
 import { Segments } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsPhone } from '@shared/utils';
 
 import { SOLUBILITY_DATA, type SolubilityData } from '../data/solubility';
@@ -39,15 +40,19 @@ export interface SolubilityExplorerState {
  * opens where the student left it.
  */
 export function useSolubilityExplorer(): SolubilityExplorerState {
-  const [temperature, setTemperature] = useState(25);
-  const [kind, setKind] = useState<Kind>('solid');
-  const [compounds, setCompounds] = useState<string[]>(['KNO₃', 'NaCl', 'CO₂']);
+  const [temperature, setTemperature] = useKept('useSolubilityExplorer.temperature', 25);
+  const [kind, setKind] = useKept<Kind>('useSolubilityExplorer.kind', 'solid');
+  const [compounds, setCompounds] = useKept<string[]>('useSolubilityExplorer.compounds', [
+    'KNO₃',
+    'NaCl',
+    'CO₂',
+  ]);
   const toggleCompound = useCallback(
     (formula: string) =>
       setCompounds((prev) =>
         prev.includes(formula) ? prev.filter((f) => f !== formula) : [...prev, formula]
       ),
-    []
+    [setCompounds]
   );
   return { temperature, setTemperature, kind, setKind, compounds, toggleCompound };
 }

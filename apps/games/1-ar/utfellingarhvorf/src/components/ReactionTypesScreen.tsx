@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   EquationText,
@@ -9,6 +9,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsWide, useScreenTop } from '@shared/utils';
 
 import {
@@ -46,14 +47,14 @@ const ORANGE =
  */
 export function ReactionTypesScreen({ onComplete, onBack }: Props) {
   const items = REACTION_ITEMS;
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('ReactionTypesScreen.showIntro', true);
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const item = items[index];
   const right = item.type;
 
-  const [picked, setPicked] = useState<ReactionType | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<ReactionType | null>('ReactionTypesScreen.picked', null);
+  const [retries, setRetries] = useKept('ReactionTypesScreen.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
 
   const wide = useIsWide();

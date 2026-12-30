@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   EquationText,
@@ -12,6 +12,7 @@ import {
   usePracticeRun,
   type BulbLight,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useIsPhone, useIsWide, useScreenTop } from '@shared/utils';
 
 import {
@@ -63,12 +64,14 @@ function shuffle<T>(items: T[]): T[] {
 }
 
 export function Level0Electrolytes({ onComplete, onBack }: Props) {
-  const [teaching, setTeaching] = useState(true);
-  const [items, setItems] = useState(() => shuffle(SOLUTES));
-  const run = usePracticeRun(items.length);
+  const [teaching, setTeaching] = useKept('Level0Electrolytes.teaching', true);
+  const [items, setItems] = useKept('Level0Electrolytes.items', () => shuffle(SOLUTES));
+  const run = usePracticeRun(items.length, {
+    question: (i) => `${items[i].formula}, ${items[i].name}`,
+  });
   const { index, answered, done, correctCount, total } = run;
-  const [choice, setChoice] = useState<ElectrolyteClass | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [choice, setChoice] = useKept<ElectrolyteClass | null>('Level0Electrolytes.choice', null);
+  const [retries, setRetries] = useKept('Level0Electrolytes.retries', 0);
   const choicesRef = useRef<HTMLDivElement>(null);
 
   const wide = useIsWide();
@@ -158,9 +161,8 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
         total={total}
         onMenu={onBack}
         onAgain={() => {
-          setItems(shuffle(SOLUTES));
+          if (run.restart().fresh) setItems(shuffle(SOLUTES));
           setChoice(null);
-          run.restart();
         }}
       >
         Nú veistu hvað verður um efnið þegar það leysist. Næst er spurt hversu mikið af því er í

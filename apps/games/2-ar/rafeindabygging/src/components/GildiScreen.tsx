@@ -6,7 +6,7 @@
  * what the option chosen would have meant; the last verdict shows the working.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -18,6 +18,7 @@ import {
   SectionBar,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { shuffleArray, useItemTop, useRevealAfterCommit, useScreenTop } from '@shared/utils';
 
 import { GILDI_ITEMS, KANNA_ELEMENTS, NAME_OF, type GildiItem } from '../data/gildi';
@@ -158,7 +159,7 @@ export function LewisSymbol({
 }
 
 function Kanna() {
-  const [z, setZ] = useState(15);
+  const [z, setZ] = useKept('Kanna.z', 15);
   const element = KANNA_ELEMENTS.find((e) => e.z === z)!;
   const atom = atomConfig(z);
   const valence = valenceSubshells(z);
@@ -236,24 +237,25 @@ function Kanna() {
 
 export function GildiScreen({ onComplete, onBack }: Props) {
   // Taught before it is asked; the Skýring link under the questions leads back here.
-  const [phase, setPhase] = useState<'skilja' | 'aefa'>('skilja');
+  const [phase, setPhase] = useKept<'skilja' | 'aefa'>('GildiScreen.phase', 'skilja');
   // Opened again from `Skýring`, the page leads back to a problem already begun.
-  const [begun, setBegun] = useState(false);
+  const [begun, setBegun] = useKept('GildiScreen.begun', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const run = usePracticeRun(GILDI_ITEMS.length);
   const { index, answered, done, correctCount, total } = run;
-  const [chosen, setChosen] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
+  const [chosen, setChosen] = useKept<string | null>('GildiScreen.chosen', null);
+  const [retrying, setRetrying] = useKept('GildiScreen.retrying', false);
   // A new run shuffles the options again.
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useKept('GildiScreen.round', 0);
 
   const item = GILDI_ITEMS[Math.min(index, GILDI_ITEMS.length - 1)];
-  const options = useMemo(
+  const options = useKeptMemo(
+    'GildiScreen.options',
     () =>
       shuffleArray<{ value: number | Sides | string; slip?: string }>([...item.options]).map(
         (option) => ({ ...option, id: optionKey(option.value) })
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the item or the run changes
+
     [item, round]
   );
   const picked = options.find((option) => option.id === chosen) ?? null;

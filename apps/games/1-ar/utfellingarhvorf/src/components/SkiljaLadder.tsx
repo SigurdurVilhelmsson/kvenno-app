@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import { EquationText, InfoBox } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   isPhone,
@@ -76,7 +77,7 @@ const STEPS = [
 export const LADDER_STEPS = STEPS.length;
 
 export function SkiljaLadder({ bar, first, onComplete }: Props) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('SkiljaLadder.step', 0);
   const { reaction } = WORKED;
   const spectators = new Set(reaction.spectators.map((s) => s.formula));
 

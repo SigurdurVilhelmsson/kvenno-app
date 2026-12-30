@@ -1,10 +1,9 @@
-import { useMemo } from 'react';
-
 import { OptionList, Segments } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
 import { type ControlProps, type Task, Words } from '@shared/components/Sections';
 import { nameMolecule } from '@shared/engine/iupac';
 import { parseSmiles } from '@shared/engine/molecule';
+import { useKeptMemo } from '@shared/hooks';
 import { shuffleArray } from '@shared/utils';
 
 import {
@@ -62,29 +61,33 @@ function Control({
   answered,
 }: { item: RedoxItem; askKind: boolean } & ControlProps<RedoxAnswer>) {
   // In a fresh order each time, with no reaction last.
-  const options = useMemo(() => {
-    const drawn = redoxOptions(item);
-    return [
-      ...shuffleArray(drawn.filter(({ mol }) => mol !== null)),
-      ...drawn.filter(({ mol }) => mol === null),
-    ].map(({ id, mol, name }) => ({
-      id,
-      label: mol ? (
-        <span className="flex flex-col items-center">
-          <span className="block origin-center phone:-my-3 phone:scale-90">
-            <LineView mol={mol} label="" dots={false} compact />
+  const options = useKeptMemo(
+    'Control.options',
+    () => {
+      const drawn = redoxOptions(item);
+      return [
+        ...shuffleArray(drawn.filter(({ mol }) => mol !== null)),
+        ...drawn.filter(({ mol }) => mol === null),
+      ].map(({ id, mol, name }) => ({
+        id,
+        label: mol ? (
+          <span className="flex flex-col items-center">
+            <span className="block origin-center phone:-my-3 phone:scale-90">
+              <LineView mol={mol} label="" dots={false} compact />
+            </span>
+            <span className="relative text-xs font-semibold" data-product-name>
+              <Words text={name} />
+            </span>
           </span>
-          <span className="relative text-xs font-semibold" data-product-name>
-            <Words text={name} />
+        ) : (
+          <span className="text-sm" data-product-name>
+            {name}
           </span>
-        </span>
-      ) : (
-        <span className="text-sm" data-product-name>
-          {name}
-        </span>
-      ),
-    }));
-  }, [item]);
+        ),
+      }));
+    },
+    [item]
+  );
   return (
     <div>
       <OptionList

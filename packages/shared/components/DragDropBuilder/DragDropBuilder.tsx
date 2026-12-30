@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { DraggableItem, POOL_TARGET_ID } from './DraggableItem';
 import { COMPACT_ITEM, DropZone } from './DropZone';
 import { DragDropBuilderProps, DraggableItemData, ZoneState, DropResult } from './types';
@@ -56,7 +57,7 @@ export function DragDropBuilder({
   zonesClassName = '',
 }: DragDropBuilderProps) {
   // State tracking which items are in which zones
-  const [zoneState, setZoneState] = useState<ZoneState>(() => {
+  const [zoneState, setZoneState] = useKept<ZoneState>('DragDropBuilder.zoneState', () => {
     // Initialize with provided state or empty zones
     const state: ZoneState = {};
     for (const zone of zones) {
@@ -68,9 +69,9 @@ export function DragDropBuilder({
   // Track which item is currently being dragged
   const [draggingId, setDraggingId] = useState<string | null>(null);
   // Zone (or POOL_TARGET_ID) under the mouse or finger during a drag
-  const [overZoneId, setOverZoneId] = useState<string | null>(null);
+  const [overZoneId, setOverZoneId] = useKept<string | null>('DragDropBuilder.overZoneId', null);
   // Item picked up by tap/click/keyboard, waiting for a destination
-  const [pickedId, setPickedId] = useState<string | null>(null);
+  const [pickedId, setPickedId] = useKept<string | null>('DragDropBuilder.pickedId', null);
   const selectedId =
     !disabled && pickedId !== null && items.some((i) => i.id === pickedId && !i.disabled)
       ? pickedId
@@ -186,7 +187,7 @@ export function DragDropBuilder({
 
       onDrop?.(result);
     },
-    [zoneOf, zones, zoneState, onDrop, onRemove]
+    [zoneOf, zones, zoneState, setZoneState, onRemove, onDrop]
   );
 
   // Take an item out of whatever zone it is in and back to the pool
@@ -202,7 +203,7 @@ export function DragDropBuilder({
 
       onRemove?.(itemId, fromZoneId);
     },
-    [disabled, zoneOf, onRemove]
+    [zoneOf, disabled, setZoneState, onRemove]
   );
 
   // Handle drop from pool to zone
@@ -243,25 +244,31 @@ export function DragDropBuilder({
 
       onReorder?.(zoneId, newOrder);
     },
-    [onReorder]
+    [onReorder, setZoneState]
   );
 
   // Handle drag start
-  const handleDragStart = useCallback((itemId: string) => {
-    setDraggingId(itemId);
-    setPickedId(null);
-  }, []);
+  const handleDragStart = useCallback(
+    (itemId: string) => {
+      setDraggingId(itemId);
+      setPickedId(null);
+    },
+    [setPickedId]
+  );
 
   // Handle drag end
   const handleDragEnd = useCallback(() => {
     setDraggingId(null);
     setOverZoneId(null);
-  }, []);
+  }, [setOverZoneId]);
 
   // Handle drag over zone
-  const handleZoneDragOver = useCallback((zoneId: string) => {
-    setOverZoneId(zoneId);
-  }, []);
+  const handleZoneDragOver = useCallback(
+    (zoneId: string) => {
+      setOverZoneId(zoneId);
+    },
+    [setOverZoneId]
+  );
 
   // --- Tap-to-place ---------------------------------------------------------------------------
 
@@ -288,7 +295,7 @@ export function DragDropBuilder({
       }
       setPickedId(itemId);
     },
-    [disabled, selectedId, zoneOf, isTargetFor, placeItem]
+    [disabled, selectedId, zoneOf, isTargetFor, setPickedId, placeItem]
   );
 
   const handleZoneActivate = useCallback(
@@ -297,7 +304,7 @@ export function DragDropBuilder({
       placeItem(selectedId, zoneId);
       setPickedId(null);
     },
-    [selectedId, isTargetFor, placeItem]
+    [selectedId, isTargetFor, placeItem, setPickedId]
   );
 
   const selectedInZone = selectedId !== null && zoneOf(selectedId) !== undefined;
@@ -306,11 +313,14 @@ export function DragDropBuilder({
     if (selectedId === null) return;
     if (selectedInZone) returnToPool(selectedId);
     setPickedId(null);
-  }, [selectedId, selectedInZone, returnToPool]);
+  }, [selectedId, selectedInZone, returnToPool, setPickedId]);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') setPickedId(null);
-  }, []);
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.key === 'Escape') setPickedId(null);
+    },
+    [setPickedId]
+  );
 
   // Handle drop back to pool
   const handlePoolDrop = useCallback(

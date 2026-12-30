@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { OptionList } from '@shared/components';
 import {
@@ -9,6 +9,7 @@ import {
   anyTask,
   type Task,
 } from '@shared/components/Sections';
+import { useKeptMemo } from '@shared/hooks';
 import { shuffleArray } from '@shared/utils';
 
 import { LAURIC, OLEIC, PALMITIC, STEARIC } from '../data/acids';
@@ -143,7 +144,7 @@ export const pickTask = (item: PickItem): Task<Picked> => ({
 });
 
 function Acids({ item, entry, change, answered, out }: { item: PickItem } & ControlProps<Picked>) {
-  const order = useMemo(() => shuffleArray([...item.options]), [item]);
+  const order = useKeptMemo('Acids.order', () => shuffleArray([...item.options]), [item]);
   return (
     <OptionList
       label={item.question}
@@ -285,7 +286,7 @@ export const pictureTask = (item: PictureItem): Task<Picked> => ({
 });
 
 function Drops({ item, entry, change, answered }: { item: PictureItem } & ControlProps<Picked>) {
-  const order = useMemo(() => shuffleArray([...item.options]), [item]);
+  const order = useKeptMemo('Drops.order', () => shuffleArray([...item.options]), [item]);
   return (
     <OptionList
       label={item.question}

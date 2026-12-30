@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -11,6 +11,7 @@ import {
   SectionBar,
   useRunWithExtras,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   shuffleArray,
   useArmedAfter,
@@ -105,14 +106,14 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
   const extras = exceptionsAsExtras ? EXCEPTIONS : NONE;
   // Taught before it is asked: the noble-gas shorthand, and its two exceptions with it or, for
   // a first-year, on a page of their own once the Ítarefni is opened from the result.
-  const [showIntro, setShowIntro] = useState(true);
-  const [showExtraPage, setShowExtraPage] = useState(false);
+  const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
+  const [showExtraPage, setShowExtraPage] = useKept('Level3.showExtraPage', false);
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
   const parts = useRunWithExtras(taught.length, extras.length);
   const { run, inExtras, showResult, correctCount, total } = parts;
   const { index, answered } = run;
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [retrying, setRetrying] = useState(false);
+  const [selectedOption, setSelectedOption] = useKept<string | null>('Level3.selectedOption', null);
+  const [retrying, setRetrying] = useKept('Level3.retrying', false);
   const onExtraPage = inExtras && showExtraPage;
   const screen = showIntro ? 'intro' : onExtraPage ? 'extra-page' : parts.screenKey;
 
@@ -125,9 +126,10 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
   // answer is not always first; this stops the pattern creeping back in. An option's id is
   // its own text, and grading compares that against fullShorthand, never an index, so
   // reordering is safe.
-  const displayedOptions = useMemo(
+  const displayedOptions = useKeptMemo(
+    'Level3.displayedOptions',
     () => shuffleArray(puzzle.options),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: re-shuffle when the question or the run changes
+
     [puzzle, parts.screenKey]
   );
 

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   CLEAR_SOLUTION,
   ExploreOnward,
@@ -12,6 +10,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal } from '@shared/utils';
 
 import {
@@ -56,9 +55,9 @@ export function MassiScreen(props: UncountedProps) {
 }
 
 function Silver({ onDone }: { onDone: () => void }) {
-  const [amps, setAmps] = useState<Current>(1);
-  const [minutes, setMinutes] = useState<Minutes>(10);
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set([runId(1, 10)]));
+  const [amps, setAmps] = useKept<Current>('Silver.amps', 1);
+  const [minutes, setMinutes] = useKept<Minutes>('Silver.minutes', 10);
+  const [seen, setSeen] = useKept<ReadonlySet<string>>('Silver.seen', new Set([runId(1, 10)]));
   const found = sameMassSeen(seen);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const grams = silver(amps, minutes);

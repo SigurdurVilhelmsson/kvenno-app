@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   Becomes,
   CardPicture,
@@ -14,6 +12,7 @@ import {
   useExploreOnward,
   type UncountedProps,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { counted, countForm, useIsWide } from '@shared/utils';
 
 import {
@@ -92,11 +91,11 @@ function fate(sample: Sample, step: number, picked: Followed): string {
 }
 
 function Tilviljun({ onDone }: { onDone: () => void }) {
-  const [picked, setPicked] = useState<Followed | null>(null);
-  const [sample, setSample] = useState<Sample>(FRESH);
-  const [step, setStep] = useState(0);
+  const [picked, setPicked] = useKept<Followed | null>('Tilviljun.picked', null);
+  const [sample, setSample] = useKept<Sample>('Tilviljun.sample', FRESH);
+  const [step, setStep] = useKept('Tilviljun.step', 0);
   /** What was left at each time in the samples that are finished. */
-  const [finished, setFinished] = useState<readonly (readonly number[])[]>([]);
+  const [finished, setFinished] = useKept<readonly (readonly number[])[]>('Tilviljun.finished', []);
   const found = finished.length >= 2;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   const wide = useIsWide();
@@ -246,9 +245,9 @@ function Tilviljun({ onDone }: { onDone: () => void }) {
 }
 
 function Ferill({ onDone }: { onDone: () => void }) {
-  const [start, setStart] = useState<number>(STARTS[0]);
-  const [passed, setPassed] = useState(0);
-  const [halved, setHalved] = useState<readonly number[]>([]);
+  const [start, setStart] = useKept<number>('Ferill.start', STARTS[0]);
+  const [passed, setPassed] = useKept('Ferill.passed', 0);
+  const [halved, setHalved] = useKept<readonly number[]>('Ferill.halved', []);
   const found = halved.length === STARTS.length;
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
 

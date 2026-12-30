@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 
 import {
   ActionButton,
@@ -20,6 +20,7 @@ import {
   type FlaskStage,
   type LabRecordRow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -117,8 +118,8 @@ interface Props {
  */
 export function Lausnabekkur({ onBack, onComplete }: Props) {
   // The worksheet picked on the opening page, and the one the bench was started with.
-  const [choice, setChoice] = useState<SheetId | null>(null);
-  const [sheetId, setSheetId] = useState<SheetId | null>(null);
+  const [choice, setChoice] = useKept<SheetId | null>('Lausnabekkur.choice', null);
+  const [sheetId, setSheetId] = useKept<SheetId | null>('Lausnabekkur.sheetId', null);
   const id = sheetId ?? 'a';
   const sheet = SHEETS[id];
   const salt = saltById(id);
@@ -128,15 +129,18 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
   const { index, answered, done, correctCount, total } = run;
   const item: BenchItem = items[index];
 
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('Lausnabekkur.predicted', false);
   const predicting = sheetId !== null && !predicted && index === PREDICTION.before;
 
-  const [labDone, setLabDone] = useState<Record<LabId, number>>({ lausn1: 0, lausn2: 0 });
-  const [picked, setPicked] = useState<string | null>(null);
-  const [typed, setTyped] = useState<Typed>({});
-  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [labDone, setLabDone] = useKept<Record<LabId, number>>('Lausnabekkur.labDone', {
+    lausn1: 0,
+    lausn2: 0,
+  });
+  const [picked, setPicked] = useKept<string | null>('Lausnabekkur.picked', null);
+  const [typed, setTyped] = useKept<Typed>('Lausnabekkur.typed', {});
+  const [verdict, setVerdict] = useKept<Verdict | null>('Lausnabekkur.verdict', null);
   // An entry that cannot be marked is asked for again here, and no try is used.
-  const [asking, setAsking] = useState<string | null>(null);
+  const [asking, setAsking] = useKept<string | null>('Lausnabekkur.asking', null);
 
   const clearItem = () => {
     setPicked(null);
@@ -168,7 +172,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
     revealSpan(checkRef.current, [cardRef.current, promptRef.current, controlRef.current]);
   }, [itemKey, cardRef]);
   // "Reyna aftur" returns focus to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('Lausnabekkur.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -256,6 +260,7 @@ export function Lausnabekkur({ onBack, onComplete }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
+        repeats={false}
         onAgain={() => {
           clearItem();
           setPredicted(false);

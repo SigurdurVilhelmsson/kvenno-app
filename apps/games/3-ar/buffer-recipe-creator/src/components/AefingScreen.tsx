@@ -18,7 +18,7 @@
  * `engine/blanda.ts`.
  */
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 
 import {
   EntryAlert,
@@ -32,6 +32,7 @@ import {
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -146,8 +147,8 @@ interface AefingScreenProps {
 
 export function AefingScreen({ practice, onComplete, onBack }: AefingScreenProps) {
   const spec = SPECS[practice];
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('AefingScreen.result', null);
+  const [round, setRound] = useKept('AefingScreen.round', 0);
   const total = spec.items.length;
 
   // The result opens at its top with its heading focused, and so does a new round.
@@ -194,7 +195,7 @@ interface RunProps {
 function Run({ spec, onBack, onDone }: RunProps) {
   const run = usePracticeRun(spec.items.length);
   /** The index of the item whose teaching page has been read. */
-  const [read, setRead] = useState(-1);
+  const [read, setRead] = useKept('Run.read', -1);
 
   const item = spec.items[run.index];
   const teaching = read < run.index ? spec.teaching[run.index] : undefined;
@@ -509,18 +510,18 @@ interface ItemCardProps {
 }
 
 function ItemCard({ item, run, onNext }: ItemCardProps) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const [entry, setEntry] = useState('');
+  const [picked, setPicked] = useKept<string | null>('ItemCard.picked', null);
+  const [entry, setEntry] = useKept('ItemCard.entry', '');
   /** The second field of a recipe: the mól of the base. */
-  const [second, setSecond] = useState('');
+  const [second, setSecond] = useKept('ItemCard.second', '');
   /** What the last wrong try was told about itself. */
-  const [said, setSaid] = useState('');
+  const [said, setSaid] = useKept('ItemCard.said', '');
   /** What the test of the recipe last checked showed. */
-  const [tested, setTested] = useState<RecipeTest | null>(null);
+  const [tested, setTested] = useKept<RecipeTest | null>('ItemCard.tested', null);
   // An entry that cannot be read is not a try: the field stays open and the answer hidden.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [refusals, setRefusals] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('ItemCard.invalid', null);
+  const [refusals, setRefusals] = useKept('ItemCard.refusals', 0);
+  const [retries, setRetries] = useKept('ItemCard.retries', 0);
 
   const questionId = useId();
   const groupRef = useRef<HTMLDivElement>(null);

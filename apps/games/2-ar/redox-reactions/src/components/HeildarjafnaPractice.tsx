@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   EquationText,
@@ -13,6 +13,7 @@ import {
   usePracticeRun,
   type PracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import { shuffleArray, useArmedSince, useScreenTop } from '@shared/utils';
 
 import type { Medium, Reaction } from '../data/heildarjofnur';
@@ -141,7 +142,7 @@ interface Props extends SectionProps {
  */
 export function HeildarjafnaPractice({ title, medium, reactions, onComplete, onBack }: Props) {
   const steps = STEPS_OF[medium];
-  const run = usePracticeRun(reactions.length * steps.length);
+  const run = usePracticeRun(reactions.length * steps.length, { group: steps.length });
   const { done, correctCount, total } = run;
 
   const report = useRef(onComplete);
@@ -196,11 +197,11 @@ function OneStep({
   where: string;
 }) {
   const { answered, index } = run;
-  const [shown, setShown] = useState(index);
-  const [entry, setEntry] = useState<Entry>(() => emptyEntry(reaction, step));
-  const [again, setAgain] = useState<string | null>(null);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [shown, setShown] = useKept('OneStep.shown', index);
+  const [entry, setEntry] = useKept<Entry>('OneStep.entry', () => emptyEntry(reaction, step));
+  const [again, setAgain] = useKept<string | null>('OneStep.again', null);
+  const [hint, setHint] = useKept('OneStep.hint', false);
+  const [retries, setRetries] = useKept('OneStep.retries', 0);
   const controlRef = useRef<HTMLDivElement>(null);
   // A new step starts empty in the same render, so none is drawn with the last one's numbers.
   if (shown !== index) {
@@ -221,7 +222,8 @@ function OneStep({
   };
 
   // H⁺ is the third option: it takes part in the reaction and neither gives nor takes electrons.
-  const agents = useMemo(
+  const agents = useKeptMemo(
+    'OneStep.agents',
     () =>
       shuffleArray([oxidation.from, reduction.from, PROTON]).map((formula) => ({
         id: formula,

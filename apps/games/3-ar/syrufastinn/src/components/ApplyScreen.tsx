@@ -20,7 +20,7 @@
  * itself about the same answer.
  */
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   EntryAlert,
@@ -33,6 +33,7 @@ import {
   Verdict,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   parseStudentNumber,
@@ -64,8 +65,8 @@ interface ApplyScreenProps {
 }
 
 export function ApplyScreen({ onComplete, onBack }: ApplyScreenProps) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('ApplyScreen.result', null);
+  const [round, setRound] = useKept('ApplyScreen.round', 0);
   const total = APPLY_PROBLEMS.length;
 
   // The result opens at its top with its heading focused, and so does a new round.
@@ -100,15 +101,15 @@ export function ApplyScreen({ onComplete, onBack }: ApplyScreenProps) {
 
 function ApplyRun({ onBack, onDone }: { onBack: () => void; onDone: (correct: number) => void }) {
   const run = usePracticeRun(APPLY_PROBLEMS.length);
-  const [entry, setEntry] = useState('');
+  const [entry, setEntry] = useKept('ApplyRun.entry', '');
   // What the wrong answer was, where it is one of the problem's known mistakes.
-  const [slip, setSlip] = useState<string | null>(null);
+  const [slip, setSlip] = useKept<string | null>('ApplyRun.slip', null);
   // An empty or unreadable check is not a try.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('ApplyRun.invalid', null);
   // Counts every check, so a repeat check that fails the same way still brings
   // its message into view.
-  const [commits, setCommits] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [commits, setCommits] = useKept('ApplyRun.commits', 0);
+  const [retries, setRetries] = useKept('ApplyRun.retries', 0);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);

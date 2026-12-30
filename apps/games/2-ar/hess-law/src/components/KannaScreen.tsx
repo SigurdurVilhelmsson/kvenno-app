@@ -1,6 +1,7 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode } from 'react';
 
 import { PredictionStep, ResultScreen, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useItemTop, useScreenTop } from '@shared/utils';
 
 import { KANNA_STEPS, KANNA_SUMMARY, type KannaStep } from '../data/kanna';
@@ -53,7 +54,7 @@ interface Props {
  * system's energy too. Nothing is counted (`docs/game-ux-standard.md`).
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('KannaScreen.index', 0);
   const done = index >= KANNA_STEPS.length;
   const cardRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   useScreenTop(done ? 'done' : 'play');

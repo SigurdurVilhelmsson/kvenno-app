@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useKept } from '@shared/hooks';
 
 import { ConversionFactorBlock } from '../UnitBlock';
 
@@ -15,9 +15,12 @@ interface OrientationChallengeProps {
  * - Correct: km cancels (numerator × denominator)
  */
 export function OrientationChallenge({ onComplete, onAttempt }: OrientationChallengeProps) {
-  const [triedWrong, setTriedWrong] = useState(false);
-  const [triedCorrect, setTriedCorrect] = useState(false);
-  const [selectedFactor, setSelectedFactor] = useState<'wrong' | 'correct' | null>(null);
+  const [triedWrong, setTriedWrong] = useKept('OrientationChallenge.triedWrong', false);
+  const [triedCorrect, setTriedCorrect] = useKept('OrientationChallenge.triedCorrect', false);
+  const [selectedFactor, setSelectedFactor] = useKept<'wrong' | 'correct' | null>(
+    'OrientationChallenge.selectedFactor',
+    null
+  );
 
   const handleTryFactor = (type: 'wrong' | 'correct') => {
     onAttempt(type === 'wrong');

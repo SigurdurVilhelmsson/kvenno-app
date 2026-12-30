@@ -9,7 +9,8 @@ expect.extend(toHaveNoViolations);
 // Mock heavy / side-effect-heavy shared dependencies
 // ---------------------------------------------------------------------------
 
-vi.mock('@shared/hooks', () => ({
+vi.mock('@shared/hooks', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@shared/hooks')>()),
   useProgress: () => ({
     progress: {
       currentLevel: 1,

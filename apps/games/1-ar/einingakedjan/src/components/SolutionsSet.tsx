@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { ActionButton, SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useEscapeKey } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -68,7 +67,7 @@ function MolarityPage({ onStart, onBack }: { onStart: () => void; onBack: () => 
  * one of part 1's three lessons while the game was one block.
  */
 export function SolutionsSet({ onComplete, onBack }: SolutionsSetProps) {
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useKept('SolutionsSet.started', false);
 
   // `Byrja` replaces the page with the first problem: start at its top, at any
   // width, with focus on the bar's heading.

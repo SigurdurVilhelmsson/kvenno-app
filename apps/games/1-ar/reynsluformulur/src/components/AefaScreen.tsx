@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 
 import {
   ActionButton,
@@ -7,7 +7,9 @@ import {
   PracticeFrame,
   ResultScreen,
   SectionBar,
+  useRunRecord,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -66,26 +68,27 @@ function close(got: number, want: number, tolerance: number): boolean {
 
 export function AefaScreen({ onComplete, onBack }: Props) {
   const total = AEFA_ITEMS.length;
-  const [index, setIndex] = useState(0);
-  const [columnIndex, setColumnIndex] = useState(0);
-  const [entries, setEntries] = useState<Record<string, string>>({});
+  const [index, setIndex] = useKept('AefaScreen.index', 0);
+  const [columnIndex, setColumnIndex] = useKept('AefaScreen.columnIndex', 0);
+  const [entries, setEntries] = useKept<Record<string, string>>('AefaScreen.entries', {});
   // The last check of the column on screen: the fields that were wrong.
-  const [wrong, setWrong] = useState<string[] | null>(null);
+  const [wrong, setWrong] = useKept<string[] | null>('AefaScreen.wrong', null);
   // Of those, the ones not changed since. They keep their mark after
   // `Reyna aftur`, so the student still sees which field to change.
-  const [flagged, setFlagged] = useState<string[]>([]);
-  const [answered, setAnswered] = useState(false);
+  const [flagged, setFlagged] = useKept<string[]>('AefaScreen.flagged', []);
+  const [answered, setAnswered] = useKept('AefaScreen.answered', false);
   // Wrong tries on the column on screen; the right values show from the second.
-  const [wrongTries, setWrongTries] = useState(0);
+  const [wrongTries, setWrongTries] = useKept('AefaScreen.wrongTries', 0);
   // A column of this compound has had its values printed.
-  const [printed, setPrinted] = useState(false);
+  const [printed, setPrinted] = useKept('AefaScreen.printed', false);
   // The column just passed, named in the line that opens the next one. The
   // line stays while that column is on screen: taking it away at Athuga would
   // move the fields under the student's finger.
-  const [passed, setPassed] = useState<string | null>(null);
-  const [retries, setRetries] = useState(0);
-  const [correctCount, setCorrectCount] = useState(0);
-  const [done, setDone] = useState(false);
+  const [passed, setPassed] = useKept<string | null>('AefaScreen.passed', null);
+  const [retries, setRetries] = useKept('AefaScreen.retries', 0);
+  const notes = useRunRecord(total, { question: (i) => AEFA_ITEMS[i].name });
+  const { correctCount } = notes;
+  const [done, setDone] = useKept('AefaScreen.done', false);
 
   const wide = useIsWide();
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
@@ -133,9 +136,11 @@ export function AefaScreen({ onComplete, onBack }: Props) {
     setFlagged(missed);
     setAnswered(true);
     if (missed.length === 0) {
-      if (!printed) setCorrectCount((n) => n + 1);
+      const tried = notes.record.items[index] !== undefined;
+      notes.note(index, { right: true, told: printed, tried });
       return;
     }
+    notes.note(index, { right: false });
     setWrongTries(wrongTries + 1);
     if (wrongTries + 1 >= 2) setPrinted(true);
   };
@@ -154,19 +159,19 @@ export function AefaScreen({ onComplete, onBack }: Props) {
   };
 
   const next = () => {
-    if (index + 1 >= total) {
+    const to = notes.following(index);
+    if (to === null) {
       // The result is recorded as its screen opens.
       onComplete(correctCount, total);
       setDone(true);
       return;
     }
-    openItem(index + 1);
+    openItem(to);
   };
 
   const again = () => {
-    setCorrectCount(0);
     setDone(false);
-    openItem(0);
+    openItem(notes.restart().index);
   };
 
   // Enter in a field moves on to the next one, and in the last one checks the
@@ -331,7 +336,7 @@ export function AefaScreen({ onComplete, onBack }: Props) {
       run={{
         answered,
         canRetry: answered && !isRight && !showValues,
-        isLast: index + 1 >= total,
+        isLast: notes.following(index) === null,
         armKey,
       }}
       onCheck={armed(submit)}

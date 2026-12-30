@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import {
   ExploreOnward,
   ExplorePage,
@@ -11,6 +9,7 @@ import {
   type UncountedProps,
 } from '@shared/components';
 import { volts } from '@shared/engine/potentials';
+import { useKept } from '@shared/hooks';
 
 import { KANNA_SUMMARY, KANNA_TITLE, MASS, RUNGS, SUM, ZERO, ZEROS_TO_TRY } from '../data/kanna';
 import { type HalfId } from '../engine/ker';
@@ -72,8 +71,8 @@ export function KannaScreen(props: UncountedProps) {
 }
 
 function ZeroSearch({ onDone }: { onDone: () => void }) {
-  const [zero, setZero] = useState<HalfId | null>(null);
-  const [tried, setTried] = useState<ReadonlySet<HalfId>>(new Set());
+  const [zero, setZero] = useKept<HalfId | null>('ZeroSearch.zero', null);
+  const [tried, setTried] = useKept<ReadonlySet<HalfId>>('ZeroSearch.tried', new Set());
   const found = tried.size >= ZEROS_TO_TRY && tried.has('H2');
   const { viewRef, boxRef, buttonRef } = useExploreOnward(found, false);
   return (

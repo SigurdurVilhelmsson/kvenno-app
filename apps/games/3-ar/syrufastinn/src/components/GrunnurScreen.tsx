@@ -23,7 +23,7 @@
  * `engine/grunnur.ts`.
  */
 
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 
 import {
   EntryAlert,
@@ -37,6 +37,7 @@ import {
   usePracticeRun,
   VerdictDetail,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   focusTarget,
@@ -106,8 +107,8 @@ interface GrunnurScreenProps {
 }
 
 export function GrunnurScreen({ onComplete, onBack }: GrunnurScreenProps) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('GrunnurScreen.result', null);
+  const [round, setRound] = useKept('GrunnurScreen.round', 0);
   const total = ITEMS.length;
 
   // The result opens at its top with its heading focused, and so does a new round.
@@ -154,7 +155,7 @@ interface GrunnurRunProps {
 function GrunnurRun({ predictions, onBack, onDone }: GrunnurRunProps) {
   const run = usePracticeRun(ITEMS.length);
   /** How many of the pages before the current item have been read. */
-  const [passed, setPassed] = useState(0);
+  const [passed, setPassed] = useKept('GrunnurRun.passed', 0);
 
   const item = ITEMS[run.index];
   const pages = interludesBefore(run.index, predictions);
@@ -422,15 +423,15 @@ export function fieldName(item: { label: string; unit: string }): string {
 }
 
 function Item({ item, run, onNext }: ItemProps) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const [marked, setMarked] = useState<ReadonlySet<string>>(() => new Set());
-  const [entry, setEntry] = useState('');
+  const [picked, setPicked] = useKept<string | null>('Item.picked', null);
+  const [marked, setMarked] = useKept<ReadonlySet<string>>('Item.marked', () => new Set());
+  const [entry, setEntry] = useKept('Item.entry', '');
   /** What the last wrong try was told about itself. */
-  const [said, setSaid] = useState('');
+  const [said, setSaid] = useKept('Item.said', '');
   // An entry that cannot be read is not a try: the field stays open and the answer hidden.
-  const [invalid, setInvalid] = useState<InvalidReason | null>(null);
-  const [refusals, setRefusals] = useState(0);
-  const [retries, setRetries] = useState(0);
+  const [invalid, setInvalid] = useKept<InvalidReason | null>('Item.invalid', null);
+  const [refusals, setRefusals] = useKept('Item.refusals', 0);
+  const [retries, setRetries] = useKept('Item.retries', 0);
 
   const questionId = useId();
   const groupRef = useRef<HTMLDivElement>(null);

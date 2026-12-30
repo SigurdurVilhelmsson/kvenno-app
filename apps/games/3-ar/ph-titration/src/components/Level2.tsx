@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 
 import {
   EntryAlert,
@@ -14,6 +14,7 @@ import {
   Verdict,
   VerdictDetail,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -111,8 +112,8 @@ const POUR =
  * equivalence volume and the concentration.
  */
 export function Level2({ onComplete, onBack, drawMolarity = randomMolarity }: Level2Props) {
-  const [result, setResult] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
+  const [result, setResult] = useKept<number | null>('Level2.result', null);
+  const [round, setRound] = useKept('Level2.round', 0);
   const total = LEVEL2_PUZZLES.length;
 
   // The result opens at its top with its heading focused, and so does a new round.
@@ -167,27 +168,32 @@ function Level2Run({
   // flask and the pour buttons are on one screen.
   const wide = useIsWide();
 
-  const [stage, setStage] = useState<Stage>('choose');
+  const [stage, setStage] = useKept<Stage>('Level2Run.stage', 'choose');
   // Every arrival at a stage after the first, and how it came about.
-  const [arrival, setArrival] = useState({ n: 0, retry: false });
-  const [volumeAdded, setVolumeAdded] = useState(0);
-  const [selectedIndicator, setSelectedIndicator] = useState<IndicatorType | null>(null);
-  const [isPouring, setIsPouring] = useState(false);
-  const [isSwirling, setIsSwirling] = useState(false);
-  const [endpoint, setEndpoint] = useState<number | null>(null);
-  const [entry, setEntry] = useState('');
+  const [arrival, setArrival] = useKept('Level2Run.arrival', { n: 0, retry: false });
+  const [volumeAdded, setVolumeAdded] = useKept('Level2Run.volumeAdded', 0);
+  const [selectedIndicator, setSelectedIndicator] = useKept<IndicatorType | null>(
+    'Level2Run.selectedIndicator',
+    null
+  );
+  const [isPouring, setIsPouring] = useKept('Level2Run.isPouring', false);
+  const [isSwirling, setIsSwirling] = useKept('Level2Run.isSwirling', false);
+  const [endpoint, setEndpoint] = useKept<number | null>('Level2Run.endpoint', null);
+  const [entry, setEntry] = useKept('Level2Run.entry', '');
   // An entry that is not a number is asked again, and is not a try.
-  const [unreadable, setUnreadable] = useState(false);
-  const [parts, setParts] = useState<Parts>({
+  const [unreadable, setUnreadable] = useKept('Level2Run.unreadable', false);
+  const [parts, setParts] = useKept<Parts>('Level2Run.parts', {
     endpoint: true,
     indicator: true,
     concentration: true,
   });
-  const [hintOpen, setHintOpen] = useState(false);
+  const [hintOpen, setHintOpen] = useKept('Level2Run.hintOpen', false);
 
   // One sample for the puzzle: a second try titrates the same one.
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- drawn once per puzzle, on purpose
-  const molarity = useMemo(() => (base ? drawMolarity(base) : 0), [run.index]);
+
+  const molarity = useKeptMemo('Level2Run.molarity', () => (base ? drawMolarity(base) : 0), [
+    run.index,
+  ]);
   const titration = useMemo(
     () => (base ? sampleOf(base, molarity) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the sample follows the drawn molarity
@@ -333,7 +339,7 @@ function Level2Run({
       clearInterval(interval);
       setIsSwirling(false);
     };
-  }, [isPouring, titration]);
+  }, [isPouring, setIsSwirling, setVolumeAdded, titration]);
 
   if (!titration) {
     return <div className="p-8 text-center text-warm-800">Villa: Títrun fannst ekki</div>;

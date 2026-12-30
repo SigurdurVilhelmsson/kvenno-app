@@ -1,6 +1,5 @@
-import { useState } from 'react';
-
 import { EquationText, Segments } from '@shared/components';
+import { useKept } from '@shared/hooks';
 
 import { STATE_PATHS } from '../data/state-paths';
 import type { StatePathExample } from '../data/state-paths';
@@ -229,7 +228,7 @@ interface StatePathComparisonProps {
  */
 export function StatePathComparison({ withheldExampleIds = [] }: StatePathComparisonProps) {
   const examples = STATE_PATHS.filter((e) => !withheldExampleIds.includes(e.id));
-  const [chosen, setChosen] = useState(examples[0].id);
+  const [chosen, setChosen] = useKept('StatePathComparison.chosen', examples[0].id);
   const example = examples.find((e) => e.id === chosen) ?? examples[0];
   const { start, end, steps, totalDeltaH } = example;
 

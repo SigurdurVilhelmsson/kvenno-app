@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { ErrorBoundary, Header } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -23,23 +24,39 @@ import type { Difficulty } from './types';
 
 type Screen = { name: 'menu' } | MenuTarget;
 
+const LEVELS: readonly Difficulty[] = ['beginner', 'intermediate', 'advanced'];
+/** Every section, by the name its address carries: `startKey` of what the menu opens. */
+const TARGETS = new Map<string, MenuTarget>(
+  (
+    [
+      { name: 'sjalfgengi' },
+      { name: 'discover' },
+      { name: 'formerki' },
+      { name: 'gibbsK' },
+      ...LEVELS.map((level) => ({ name: 'learning' as const, level })),
+      ...LEVELS.map((level) => ({ name: 'challenge' as const, level })),
+    ] satisfies MenuTarget[]
+  ).map((target) => [startKey(target), target])
+);
+const SCREENS: readonly string[] = ['menu', ...TARGETS.keys()];
+
 const DEFAULT_PROGRESS: ThermoProgress = {};
 
 function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'menu' });
+  const [key, setKey] = useScreen<string>('menu', SCREENS);
+  const screen: Screen = TARGETS.get(key) ?? { name: 'menu' };
+  const open = (target: MenuTarget) => setKey(startKey(target));
   const { progress, updateProgress, resetProgress } = useGameProgress<ThermoProgress>(
     'thermodynamics-predictor-progress',
     DEFAULT_PROGRESS
   );
   // The card or button that opened the section just left, which the menu brings back.
   const left = useRef<string | null>(null);
+  useEffect(() => {
+    if (key !== 'menu') left.current = key;
+  }, [key]);
 
-  const backToMenu = useCallback(() => {
-    setScreen((current) => {
-      if (current.name !== 'menu') left.current = startKey(current);
-      return { name: 'menu' };
-    });
-  }, []);
+  const backToMenu = useCallback(() => setKey('menu'), [setKey]);
 
   // Nothing in the opening is right or wrong, so the menu says `Lokið` once it has been gone
   // through.
@@ -95,7 +112,6 @@ function App() {
   // that caused the swap. At every width, since the menu is taller than a laptop screen and a
   // section opened from its lower cards would start with its bar above the screen. Back on the
   // menu, the card that opened the section just left is focused, and on a phone revealed.
-  const key = screen.name === 'menu' ? 'menu' : startKey(screen);
   useScreenTop(key, {
     anyWidth: true,
     target: () =>
@@ -117,7 +133,7 @@ function App() {
 
       <main id="main-content" className="container mx-auto px-4 py-4 sm:py-8 phone:px-3 phone:py-3">
         {screen.name === 'menu' && (
-          <MenuScreen progress={progress} onOpen={setScreen} onReset={resetProgress} />
+          <MenuScreen progress={progress} onOpen={open} onReset={resetProgress} />
         )}
 
         {screen.name === 'sjalfgengi' && (
@@ -126,7 +142,7 @@ function App() {
 
         {screen.name === 'discover' && (
           <KonnunScreen
-            onStart={() => setScreen({ name: 'learning', level: 'beginner' })}
+            onStart={() => open({ name: 'learning', level: 'beginner' })}
             onBack={backToMenu}
           />
         )}

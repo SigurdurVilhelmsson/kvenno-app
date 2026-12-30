@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
 
 import {
   ErrorBoundary,
@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -50,11 +51,26 @@ interface Progress {
 type CountedSection =
   'level0' | 'level2' | 'level3' | 'staerd' | 'temperature' | 'accuracy' | 'maelibekkur';
 
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'kvardar',
+  'level1',
+  'level0',
+  'level2',
+  'level3',
+  'staerd',
+  'temperature',
+  'accuracy',
+  'maelibekkur',
+] as const satisfies readonly ('menu' | 'kvardar' | 'level1' | CountedSection)[];
+type Screen = (typeof SCREENS)[number];
+
 /**
  * Main application component for Dimensional Analysis Game
  */
 function App() {
-  const [screen, setScreen] = useState<'menu' | 'kvardar' | 'level1' | CountedSection>('menu');
+  const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'dimensional-analysis-progress',
     {

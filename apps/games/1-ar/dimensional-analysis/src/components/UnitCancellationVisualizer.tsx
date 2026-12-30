@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 
+import { useKept } from '@shared/hooks';
+
 import { UnitBlock } from './UnitBlock';
 
 /**
@@ -111,9 +113,18 @@ export function UnitCancellationVisualizer({
 }: UnitCancellationVisualizerProps) {
   // Pairs are tracked by index, not by unit name, so two copies of one unit are
   // two separate cancellations.
-  const [cancellingPair, setCancellingPair] = useState<number | null>(null);
-  const [cancelledPairs, setCancelledPairs] = useState<Set<number>>(new Set());
-  const [connectingLines, setConnectingLines] = useState<UnitPair[]>([]);
+  const [cancellingPair, setCancellingPair] = useKept<number | null>(
+    'UnitCancellationVisualizer.cancellingPair',
+    null
+  );
+  const [cancelledPairs, setCancelledPairs] = useKept<Set<number>>(
+    'UnitCancellationVisualizer.cancelledPairs',
+    new Set()
+  );
+  const [connectingLines, setConnectingLines] = useKept<UnitPair[]>(
+    'UnitCancellationVisualizer.connectingLines',
+    []
+  );
   const [animatingLine, setAnimatingLine] = useState<number | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,7 +156,7 @@ export function UnitCancellationVisualizer({
   useEffect(() => {
     if (!enhancedAnimation) return;
     setConnectingLines(pairs);
-  }, [pairs, enhancedAnimation]);
+  }, [pairs, enhancedAnimation, setConnectingLines]);
 
   useEffect(
     () => () => {

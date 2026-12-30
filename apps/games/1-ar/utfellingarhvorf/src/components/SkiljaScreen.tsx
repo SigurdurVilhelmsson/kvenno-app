@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { SHEET } from '../data/reglublad';
@@ -47,7 +48,7 @@ interface Props {
 type Part = 'reglur' | 'tafla' | 'jofnur';
 
 export function SkiljaScreen({ onComplete, onBack }: Props) {
-  const [part, setPart] = useState<Part>('reglur');
+  const [part, setPart] = useKept<Part>('SkiljaScreen.part', 'reglur');
   // Each part replaces the page: it opens at its top, with focus on its heading.
   useScreenTop(part, { anyWidth: true });
 

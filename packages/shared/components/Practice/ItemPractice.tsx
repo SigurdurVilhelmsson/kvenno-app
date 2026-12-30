@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
+import { useKept, useKeptMemo } from '../../hooks/useKept';
 import { useArmedSince } from '../../utils/armed';
 import { parseStudentNumber } from '../../utils/numbers';
 import { useScreenTop } from '../../utils/reveal';
@@ -129,7 +130,7 @@ export function ItemPractice({
   onBack,
 }: ItemPracticeProps) {
   const run = usePracticeRun(items.length);
-  const [closed, setClosed] = useState(false);
+  const [closed, setClosed] = useKept('ItemPractice.closed', false);
   const showClosing = run.done && closing !== undefined && !closed;
   const showResult = run.done && !showClosing;
 
@@ -194,16 +195,16 @@ function OneItem({
   control?: ItemControls[string];
 }) {
   const { index, answered } = run;
-  const [shownItem, setShownItem] = useState(item);
-  const [saved, setEntry] = useState<Entry>(() => emptyEntry(item));
-  const [invalid, setInvalid] = useState(false);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [shownItem, setShownItem] = useKept('OneItem.shownItem', item.id);
+  const [saved, setEntry] = useKept<Entry>('OneItem.saved', () => emptyEntry(item));
+  const [invalid, setInvalid] = useKept('OneItem.invalid', false);
+  const [hint, setHint] = useKept('OneItem.hint', false);
+  const [retries, setRetries] = useKept('OneItem.retries', 0);
   const controlRef = useRef<HTMLDivElement>(null);
   // A new item starts empty in the same render, so none is drawn with the last one's entries.
-  const entry = shownItem === item ? saved : emptyEntry(item);
-  if (shownItem !== item) {
-    setShownItem(item);
+  const entry = shownItem === item.id ? saved : emptyEntry(item);
+  if (shownItem !== item.id) {
+    setShownItem(item.id);
     setEntry(emptyEntry(item));
     setInvalid(false);
     setHint(false);
@@ -215,7 +216,8 @@ function OneItem({
   };
 
   // The options of an item come in a fresh order each time it is opened, unless it keeps its own.
-  const options = useMemo(
+  const options = useKeptMemo(
+    'OneItem.options',
     () =>
       item.kind === 'choice' || item.kind === 'several'
         ? (item.kind === 'choice' && item.inOrder

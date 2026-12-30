@@ -1,5 +1,6 @@
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 
+import { useKept } from '../../hooks/useKept';
 import { useArmedAfter } from '../../utils/armed';
 import { useColumns } from '../../utils/columns';
 import { useIsWide, useRevealAfterCommit } from '../../utils/reveal';
@@ -50,8 +51,8 @@ export function PredictionStep({
   onDone,
   setup,
 }: PredictionStepProps) {
-  const [picked, setPicked] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState(false);
+  const [picked, setPicked] = useKept<string | null>('PredictionStep.picked', null);
+  const [revealed, setRevealed] = useKept('PredictionStep.revealed', false);
   const questionId = useId();
   const verdictId = useId();
   const resultRef = useRef<HTMLDivElement>(null);

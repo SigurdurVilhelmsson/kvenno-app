@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import {
   Ball,
@@ -11,6 +11,7 @@ import {
   metal,
   shadow,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, useArmedAfter, useIsWide, useItemTop, useScreenTop } from '@shared/utils';
 
 import { REACTIONS, type Molecule } from '../data/reactions';
@@ -144,13 +145,13 @@ interface Props {
  * counted here.
  */
 export function KannaScreen({ onBack, onComplete }: Props) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useKept('KannaScreen.step', 0);
   const done = step >= STEPS;
   const cardRef = useItemTop<HTMLDivElement>(step, { anyWidth: true, gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
 
-  const [rc, setRc] = useState<number[]>(() => WATER.reactants.map(() => 1));
-  const [pc, setPc] = useState<number[]>(() => WATER.products.map(() => 1));
+  const [rc, setRc] = useKept<number[]>('KannaScreen.rc', () => WATER.reactants.map(() => 1));
+  const [pc, setPc] = useKept<number[]>('KannaScreen.pc', () => WATER.products.map(() => 1));
   const balance = useMemo(() => checkBalance(WATER.reactants, WATER.products, rc, pc), [rc, pc]);
   const balanced = balance.isBalanced && balance.isReduced;
   const armed = useArmedAfter(400, `${step}:${balanced}`);

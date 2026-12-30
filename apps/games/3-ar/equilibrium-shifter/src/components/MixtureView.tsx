@@ -13,6 +13,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { GasBox } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { formatDecimal, formatScientific, prefersReducedMotion } from '@shared/utils';
 
 import type { Mixture, MixtureFrame } from '../engine/mixture';
@@ -128,7 +129,7 @@ interface MixtureViewProps {
 export function MixtureView({ mixture, stress, available, inert = false }: MixtureViewProps) {
   const shown = Math.max(1, Math.min(available, mixture.frames.length));
   const [frame, setFrame] = useState(shown - 1);
-  const [still] = useState(prefersReducedMotion);
+  const [still] = useKept('MixtureView.still', prefersReducedMotion);
 
   useEffect(() => {
     setFrame(shown - 1);

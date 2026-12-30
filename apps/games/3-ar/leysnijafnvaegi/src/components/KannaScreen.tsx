@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { SectionBar } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, formatDecimal, revealSpan, useArmedAfter } from '@shared/utils';
 
 import { power as formatPower } from '../data/botnfall';
@@ -62,9 +63,9 @@ function timesLess(factor: number): string {
 }
 
 export function KannaScreen({ onComplete, onBack }: Props) {
-  const [formula, setFormula] = useState('AgCl');
-  const [stepIndex, setStepIndex] = useState(0);
-  const [moved, setMoved] = useState(false);
+  const [formula, setFormula] = useKept('KannaScreen.formula', 'AgCl');
+  const [stepIndex, setStepIndex] = useKept('KannaScreen.stepIndex', 0);
+  const [moved, setMoved] = useKept('KannaScreen.moved', false);
   const chipsRef = useRef<HTMLDivElement>(null);
   const saltCardRef = useRef<HTMLDivElement>(null);
   const commonIonRef = useRef<HTMLDivElement>(null);

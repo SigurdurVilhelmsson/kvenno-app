@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ElementTable,
@@ -14,6 +14,7 @@ import {
   type SectionProps,
 } from '@shared/components';
 import { capitalName, elementAt } from '@shared/data/periodic-table';
+import { useKept } from '@shared/hooks';
 import { useArmedSince, useScreenTop } from '@shared/utils';
 
 import { firstMiss, fitting, OTHEKKT_ITEMS, OTHEKKT_TITLE } from '../data/othekkt';
@@ -28,9 +29,9 @@ function anyOf(zs: readonly number[]): string {
 export function OthekktScreen({ onComplete, onBack }: SectionProps) {
   const run = usePracticeRun(OTHEKKT_ITEMS.length);
   const { index, answered, correctCount, total } = run;
-  const [picked, setPicked] = useState<number | null>(null);
-  const [hint, setHint] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [picked, setPicked] = useKept<number | null>('OthekktScreen.picked', null);
+  const [hint, setHint] = useKept('OthekktScreen.hint', false);
+  const [retries, setRetries] = useKept('OthekktScreen.retries', 0);
   const tableRef = useRef<HTMLDivElement>(null);
 
   // The result is recorded as its screen opens, once.

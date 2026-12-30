@@ -20,9 +20,10 @@
  * (`kanna-table.test.ts`).
  */
 
-import { useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useLayoutEffect, useMemo, useRef, type Ref } from 'react';
 
 import { InfoBox, PhoneDisclosure, PredictionStep, SectionBar, Unbroken } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
   focusTarget,
@@ -165,9 +166,9 @@ interface ExploreScreenProps {
 }
 
 export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
-  const [acid, setAcid] = useState(FIRST_ACID);
-  const [measured, setMeasured] = useState<number[]>([]);
-  const [stage, setStage] = useState<Stage>('maela');
+  const [acid, setAcid] = useKept('ExploreScreen.acid', FIRST_ACID);
+  const [measured, setMeasured] = useKept<number[]>('ExploreScreen.measured', []);
+  const [stage, setStage] = useKept<Stage>('ExploreScreen.stage', 'maela');
 
   const series = useMemo(() => exploreSeries(acid), [acid]);
   const rows = measured.map((c) => measureSolution(acid, c)).sort((a, b) => b.c - a.c);

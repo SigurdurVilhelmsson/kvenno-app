@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment } from 'react';
 
 import {
   ErrorBoundary,
@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
@@ -22,7 +23,18 @@ import { ATOMSMIDJA_TITLE, CARDS, PONTUN_TITLE } from './data/atomsmidja';
 import { CARD, FRUMEFNABEKKUR_TITLE } from './data/frumefnabekkur';
 import { CARD as MYNSTRID_CARD, MYNSTRID_TITLE } from './data/mynstrid';
 
-type AppMode = 'menu' | 'atom' | 'pontun' | 'mynstur' | 'level1' | 'level2' | 'level3' | 'frumefni';
+/** Every screen: the menu, and the sections by the names their addresses carry. */
+const SCREENS = [
+  'menu',
+  'atom',
+  'pontun',
+  'mynstur',
+  'level1',
+  'level2',
+  'level3',
+  'frumefni',
+] as const;
+type AppMode = (typeof SCREENS)[number];
 type LevelNumber = 1 | 2 | 3;
 
 interface Progress {
@@ -100,7 +112,7 @@ const LEVELS: {
 ];
 
 function App() {
-  const [mode, setMode] = useState<AppMode>('menu');
+  const [mode, setMode] = useScreen<AppMode>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
     'lotukerfidProgress',
     DEFAULT_PROGRESS

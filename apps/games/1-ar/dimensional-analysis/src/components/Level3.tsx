@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import {
   FeedbackPanel,
@@ -10,6 +10,7 @@ import {
   WrittenNumberRow,
   usePracticeRun,
 } from '@shared/components';
+import { useKept, useKeptMemo } from '@shared/hooks';
 import {
   DECIMAL_INPUT_PROPS,
   formatDecimal,
@@ -215,24 +216,27 @@ function Solution({ title, children }: { title: string; children: React.ReactNod
  * student holds them against, and every kind of item has one.
  */
 export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer }: Level3Props) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useKept('Level3.showIntro', true);
   // A run drawn from the pool, not the whole pool: see `buildLevel3Run`. A new
   // one is drawn for each run.
-  const [items, setItems] = useState(() => buildLevel3Run(level3Challenges));
+  const [items, setItems] = useKept('Level3.items', () => buildLevel3Run(level3Challenges));
   const run = usePracticeRun(items.length);
   const { index, answered, done, correctCount, total } = run;
   const wide = useIsWide();
 
-  const [userAnswer, setUserAnswer] = useState('');
+  const [userAnswer, setUserAnswer] = useKept('Level3.userAnswer', '');
   // The scientific-notation item's two fields, and whether what they hold could
   // not be read — which sends the answer back for editing rather than grading it.
-  const [sciEntry, setSciEntry] = useState<ScientificEntry>({ mantissa: '', exponent: '' });
-  const [unreadable, setUnreadable] = useState(false);
+  const [sciEntry, setSciEntry] = useKept<ScientificEntry>('Level3.sciEntry', {
+    mantissa: '',
+    exponent: '',
+  });
+  const [unreadable, setUnreadable] = useKept('Level3.unreadable', false);
   /** The route (reverse) or the path (efficiency) picked, as its place in the order shown. */
-  const [choice, setChoice] = useState<number | null>(null);
-  const [explanation, setExplanation] = useState('');
-  const [hintOpen, setHintOpen] = useState(false);
-  const [retries, setRetries] = useState(0);
+  const [choice, setChoice] = useKept<number | null>('Level3.choice', null);
+  const [explanation, setExplanation] = useKept('Level3.explanation', '');
+  const [hintOpen, setHintOpen] = useKept('Level3.hintOpen', false);
+  const [retries, setRetries] = useKept('Level3.retries', 0);
 
   // The intro, the practice and the result each replace the screen: it opens
   // at its heading. A new challenge is brought up by the frame below.
@@ -268,11 +272,13 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
   // efficiency items, so "pick the top one" beat reading them. Shuffled once
   // per problem; everything that reads a selection reads it from these arrays,
   // never from the data's order (the kinetics lesson in `docs/README.md`).
-  const options = useMemo(
+  const options = useKeptMemo(
+    'Level3.options',
     () => (problem?.type === 'reverse' ? shuffleArray(problem.options) : []),
     [problem]
   );
-  const paths = useMemo(
+  const paths = useKeptMemo(
+    'Level3.paths',
     () => (problem?.type === 'efficiency' ? shuffleArray(problem.possiblePaths) : []),
     [problem]
   );
@@ -380,8 +386,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
         onMenu={onBack}
         onAgain={() => {
           clearItem();
-          setItems(buildLevel3Run(level3Challenges));
-          run.restart();
+          if (run.restart().fresh) setItems(buildLevel3Run(level3Challenges));
         }}
       />
     );

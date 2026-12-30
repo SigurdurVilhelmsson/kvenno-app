@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 import {
   ExtraMark,
@@ -12,6 +12,7 @@ import {
   SectionBar,
   useRunWithExtras,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   parseStudentNumber,
@@ -117,12 +118,9 @@ function generateAllProblems(): ProblemSet {
  * everywhere else.
  */
 export function Level3({ onComplete, onBack }: Level3Props) {
-  const [problems, setProblems] = useState<ProblemSet>(generateAllProblems);
+  const [problems, setProblems] = useKept<ProblemSet>('Level3.problems', generateAllProblems);
   const parts = useRunWithExtras(problems.taught.length, problems.extras.length);
   const { showResult, correctCount, total } = parts;
-  // Right answers a hint had worked out.
-  const [uncounted, setUncounted] = useState(0);
-  const counted = correctCount - uncounted;
 
   // The practice, its result and the Ítarefni problem each replace the screen:
   // it opens at its heading.
@@ -135,25 +133,23 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const report = useRef(onComplete);
   report.current = onComplete;
   useEffect(() => {
-    if (taughtDone) report.current(counted, total);
-  }, [taughtDone, counted, total]);
+    if (taughtDone) report.current(correctCount, total);
+  }, [taughtDone, correctCount, total]);
 
   if (showResult) {
     // No pass mark: the level is done once the set is, whatever the count
     // (decision 58 (b)).
     //
-    // A new set: the worked solution to every problem in the old one has
+    // A new set, unless the missed ones alone are asked again: the worked solution to every problem in the old one has
     // just been shown, so replaying it would test copying, not calculating.
     return (
       <ResultScreen
         title={TITLE}
-        correct={counted}
+        correct={correctCount}
         total={total}
         onMenu={onBack}
         onAgain={() => {
-          setProblems(generateAllProblems());
-          setUncounted(0);
-          parts.restart();
+          if (parts.restart().fresh) setProblems(generateAllProblems());
         }}
         onExtras={parts.openExtras}
       />
@@ -166,7 +162,6 @@ export function Level3({ onComplete, onBack }: Level3Props) {
       run={parts.run}
       problems={parts.inExtras ? problems.extras : problems.taught}
       extra={parts.inExtras}
-      onHintAnswered={() => setUncounted((n) => n + 1)}
       onBack={onBack}
     />
   );
@@ -177,19 +172,17 @@ interface Level3RunProps {
   run: PracticeRun;
   problems: Problem[];
   extra: boolean;
-  /** A right answer to a counted problem that a hint had worked out. */
-  onHintAnswered: () => void;
   onBack: () => void;
 }
 
-function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunProps) {
+function Level3Run({ run, problems, extra, onBack }: Level3RunProps) {
   const { index, answered, total } = run;
-  const [input, setInput] = useState('');
-  const [inputError, setInputError] = useState<string | null>(null);
-  const [hintLevel, setHintLevel] = useState(0);
+  const [input, setInput] = useKept('Level3Run.input', '');
+  const [inputError, setInputError] = useKept<string | null>('Level3Run.inputError', null);
+  const [hintLevel, setHintLevel] = useKept('Level3Run.hintLevel', 0);
   // Which hint had worked out the right answer on this problem.
-  const [helped, setHelped] = useState<2 | 3 | null>(null);
-  const [retries, setRetries] = useState(0);
+  const [helped, setHelped] = useKept<2 | 3 | null>('Level3Run.helped', null);
+  const [retries, setRetries] = useKept('Level3Run.retries', 0);
   const fieldRef = useRef<HTMLInputElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -226,11 +219,9 @@ function Level3Run({ run, problems, extra, onHintAnswered, onBack }: Level3RunPr
     }
     setInputError(null);
     const right = checkAnswer(v.value!, problem.answer);
-    if (right && hintLevel >= 2 && !extra) {
-      setHelped(hintLevel >= 3 ? 3 : 2);
-      onHintAnswered();
-    }
-    run.check(right);
+    const worked = hintLevel >= 2 && !extra;
+    if (right && worked) setHelped(hintLevel >= 3 ? 3 : 2);
+    run.check(right, worked);
   };
   const retry = () => {
     afterRetry.mark();

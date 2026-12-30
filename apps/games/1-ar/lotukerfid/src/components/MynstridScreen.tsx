@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import {
   ExploreOnward,
@@ -9,6 +9,7 @@ import {
   Unbroken,
   useExploreOnward,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import { focusTarget, useItemTop } from '@shared/utils';
 
 import {
@@ -46,9 +47,9 @@ const gapCells = (count: number) =>
   Array.from({ length: count }, (_, n) => ({ row: 2, column: 2 + n }));
 
 function RowsPage({ onDone }: { onDone: () => void }) {
-  const [length, setLength] = useState<number>(ROW_LENGTHS[0]);
+  const [length, setLength] = useKept<number>('RowsPage.length', ROW_LENGTHS[0]);
   /** Once the row length has been found it stays found, whatever is tried after it. */
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useKept('RowsPage.done', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
   const rows = inRows(FIRST_SIXTEEN, length);
 
@@ -89,8 +90,8 @@ function RowsPage({ onDone }: { onDone: () => void }) {
 }
 
 function GapsPage({ onDone }: { onDone: () => void }) {
-  const [gaps, setGaps] = useState<number>(GAPS[0]);
-  const [done, setDone] = useState(false);
+  const [gaps, setGaps] = useKept<number>('GapsPage.gaps', GAPS[0]);
+  const [done, setDone] = useKept('GapsPage.done', false);
   const { viewRef, boxRef, buttonRef } = useExploreOnward(done, false);
 
   return (
@@ -169,7 +170,7 @@ interface Props {
 }
 
 export function MynstridScreen({ onComplete, onBack }: Props) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useKept('MynstridScreen.index', 0);
   const pageRef = useItemTop<HTMLDivElement>(index, { gap: 0 });
   const next = () => (index + 1 === PAGES ? onComplete() : setIndex((n) => n + 1));
   // The card that opened the section has gone with the menu, so the section's name takes focus.

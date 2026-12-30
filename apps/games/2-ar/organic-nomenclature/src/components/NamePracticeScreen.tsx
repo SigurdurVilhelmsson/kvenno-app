@@ -1,4 +1,12 @@
-import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react';
 
 import {
   ActionButton,
@@ -7,6 +15,7 @@ import {
   PredictionStep,
   ResultScreen,
   SectionBar,
+  useRunRecord,
 } from '@shared/components';
 import { LineView } from '@shared/components/LineDrawing';
 import { readFamilies } from '@shared/engine/families';
@@ -19,6 +28,7 @@ import {
 } from '@shared/engine/iupac';
 import type { Molecule } from '@shared/engine/molecule';
 import { capitalised } from '@shared/engine/organicStems';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   revealSpan,
@@ -109,7 +119,7 @@ interface ItemProps {
   mol: Molecule;
   isLast: boolean;
   wide: boolean;
-  onNext: (counted: boolean) => void;
+  onNext: (counted: boolean, tried: boolean) => void;
 }
 
 function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
@@ -132,22 +142,22 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
     { id: 'name', label: 'Nafn' },
   ];
 
-  const [step, setStep] = useState<Step>('parent');
+  const [step, setStep] = useKept<Step>('NameItem.step', 'parent');
   /** What the last check of step 1 or 2 found wrong, until `Reyna aftur`. */
-  const [message, setMessage] = useState<string | null>(null);
-  const [marked, setMarked] = useState<ReadonlySet<number>>(new Set());
-  const [parent, setParent] = useState<Parent | null>(null);
-  const [parentTries, setParentTries] = useState(0);
-  const [first, setFirst] = useState<number | null>(null);
-  const [second, setSecond] = useState<number | null>(null);
-  const [numberTries, setNumberTries] = useState(0);
+  const [message, setMessage] = useKept<string | null>('NameItem.message', null);
+  const [marked, setMarked] = useKept<ReadonlySet<number>>('NameItem.marked', new Set());
+  const [parent, setParent] = useKept<Parent | null>('NameItem.parent', null);
+  const [parentTries, setParentTries] = useKept('NameItem.parentTries', 0);
+  const [first, setFirst] = useKept<number | null>('NameItem.first', null);
+  const [second, setSecond] = useKept<number | null>('NameItem.second', null);
+  const [numberTries, setNumberTries] = useKept('NameItem.numberTries', 0);
   /** The numbering, once it is right. */
-  const [order, setOrder] = useState<number[] | null>(null);
-  const [picks, setPicks] = useState<(string | null)[]>([]);
+  const [order, setOrder] = useKept<number[] | null>('NameItem.order', null);
+  const [picks, setPicks] = useKept<(string | null)[]>('NameItem.picks', []);
   /** A slot the student opened again; otherwise the first empty one is open. */
-  const [opened, setOpened] = useState<number | null>(null);
-  const [nameTries, setNameTries] = useState(0);
-  const [answered, setAnswered] = useState(false);
+  const [opened, setOpened] = useKept<number | null>('NameItem.opened', null);
+  const [nameTries, setNameTries] = useKept('NameItem.nameTries', 0);
+  const [answered, setAnswered] = useKept('NameItem.answered', false);
 
   /** The numbering as picked in step 2, while it is being picked. */
   const trial = parent && first !== null ? orderFrom(parent, first, second ?? undefined) : null;
@@ -182,7 +192,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   }));
 
   // A step passed: the next one's prompt says so, and focus moves to it.
-  const [moves, setMoves] = useState(0);
+  const [moves, setMoves] = useKept('NameItem.moves', 0);
   const shownMoves = useRef(moves);
   useLayoutEffect(() => {
     if (shownMoves.current === moves) return;
@@ -192,7 +202,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   }, [moves]);
 
   // "Reyna aftur": focus goes back to the control, not to <body>.
-  const [retries, setRetries] = useState(0);
+  const [retries, setRetries] = useKept('NameItem.retries', 0);
   const shownRetries = useRef(retries);
   useLayoutEffect(() => {
     if (shownRetries.current === retries) return;
@@ -205,7 +215,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
   // A chip picked: its chips give way to the next slot's, so focus moves to that slot's
   // chips, whose label says which part of the name they are. Once the name is whole there
   // are no chips, and focus moves to the name itself instead of falling away.
-  const [chosen, setChosen] = useState(0);
+  const [chosen, setChosen] = useKept('NameItem.chosen', 0);
   const shownChosen = useRef(chosen);
   useLayoutEffect(() => {
     if (shownChosen.current === chosen) return;
@@ -599,7 +609,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
           run={{ answered, canRetry: canRetryName, isLast, armKey }}
           onCheck={checkName}
           onRetry={retryName}
-          onNext={() => onNext(counted)}
+          onNext={() => onNext(counted, parentTries > 1 || numberTries > 1 || nameTries > 1)}
           canCheck={slots.length > 0 && isComplete(picks)}
         />
       ) : (
@@ -657,7 +667,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
 // The section
 // ---------------------------------------------------------------------------------------
 
-type SectionStep = { opening: Opening } | { mol: Molecule; isLast: boolean };
+type SectionStep = { opening: Opening } | { mol: Molecule; index: number };
 
 interface Props {
   practice: Practice;
@@ -668,12 +678,13 @@ interface Props {
 
 export function NamePracticeScreen({ practice, onComplete, onBack }: Props) {
   const wide = useIsWide();
-  const [correct, setCorrect] = useState(0);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useKept('NamePracticeScreen.done', false);
   const items = practice.molecules;
   const total = items.length;
+  const notes = useRunRecord(total, { question: (i) => `Hvað heitir sameind ${i + 1}?` });
+  const { correctCount: correct } = notes;
   // A prediction is a once-only opening: a second run is the molecules alone.
-  const [first, setFirst] = useState(true);
+  const [first, setFirst] = useKept('NamePracticeScreen.first', true);
   const steps = useMemo<SectionStep[]>(
     () =>
       items.flatMap((mol, index) => [
@@ -682,32 +693,34 @@ export function NamePracticeScreen({ practice, onComplete, onBack }: Props) {
               .filter((opening) => (opening.before ?? 0) === index)
               .map((opening) => ({ opening }))
           : []),
-        { mol, isLast: index + 1 >= items.length },
+        { mol, index },
       ]),
     [items, first, practice.id]
   );
-  const [place, setPlace] = useState(0);
+  const [place, setPlace] = useKept('NamePracticeScreen.place', 0);
   const step = steps[place];
 
   const cardRef = useItemTop<HTMLDivElement>(place, { anyWidth: true, gap: 0 });
   useScreenTop(done ? 'done' : 'play', { anyWidth: true });
 
-  const next = (counted: boolean) => {
-    const sum = correct + (counted ? 1 : 0);
-    setCorrect(sum);
-    if (place + 1 >= steps.length) {
-      // The result is recorded as its screen opens.
-      onComplete(sum, total);
-      setDone(true);
-      return;
-    }
-    setPlace(place + 1);
+  // The result is recorded as its screen opens.
+  const report = useRef(onComplete);
+  report.current = onComplete;
+  useEffect(() => {
+    if (done) report.current(correct, total);
+  }, [done, correct, total]);
+
+  const next = (index: number, counted: boolean, tried: boolean) => {
+    notes.note(index, { right: counted, tried });
+    const to = notes.following(index);
+    if (to === null) setDone(true);
+    // The missed molecules come one after another; the predictions stand only in a first run.
+    else setPlace(notes.repeating ? to : place + 1);
   };
 
   const again = () => {
     setFirst(false);
-    setPlace(0);
-    setCorrect(0);
+    setPlace(notes.restart().index);
     setDone(false);
   };
 
@@ -749,9 +762,9 @@ export function NamePracticeScreen({ practice, onComplete, onBack }: Props) {
           <NameItem
             key={`${place}`}
             mol={step.mol}
-            isLast={step.isLast}
+            isLast={notes.following(step.index) === null}
             wide={wide}
-            onNext={next}
+            onNext={(counted, tried) => next(step.index, counted, tried)}
           />
         )}
       </div>

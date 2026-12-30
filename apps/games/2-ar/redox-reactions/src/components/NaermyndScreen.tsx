@@ -8,7 +8,7 @@
  * the SO₄²⁻ ions, the meðjónir, never change.
  */
 
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import {
   ActionButton,
@@ -19,6 +19,7 @@ import {
   SectionBar,
   metal,
 } from '@shared/components';
+import { useKept } from '@shared/hooks';
 import {
   focusTarget,
   formatDecimal,
@@ -206,7 +207,7 @@ const mmolShown = (v: number) => `${formatDecimal(v, 2)} mmól`;
  * is kept: it is asked again each time the section opens.
  */
 export function NaermyndScreen({ onBack }: NaermyndScreenProps) {
-  const [predicted, setPredicted] = useState(false);
+  const [predicted, setPredicted] = useKept('NaermyndScreen.predicted', false);
   useScreenTop(predicted ? 'scenes' : 'prediction', { anyWidth: true });
   // On a laptop the scenes open with the scene itself at the top of the screen, where every
   // step leaves it, so `Áfram` never moves the page. Declared after `useScreenTop`, which
@@ -249,8 +250,8 @@ function NaermyndScenes({
   onBack,
   sceneRef,
 }: NaermyndScreenProps & { sceneRef: RefObject<HTMLDivElement | null> }) {
-  const [stepIndex, setStepIndex] = useState(0);
-  const [freeXi, setFreeXi] = useState(CU_START / 2);
+  const [stepIndex, setStepIndex] = useKept('NaermyndScenes.stepIndex', 0);
+  const [freeXi, setFreeXi] = useKept('NaermyndScenes.freeXi', CU_START / 2);
   const stepTopRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true);
   // The way on stays in one place from step to step, so the second tap of a double tap must
