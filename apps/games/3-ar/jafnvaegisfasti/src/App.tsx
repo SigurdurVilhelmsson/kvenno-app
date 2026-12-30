@@ -218,7 +218,7 @@ function App() {
                 <ul className="space-y-1.5 text-sm text-warm-700">
                   {LEARN.map((line) => (
                     <li key={line} className="flex items-start gap-2">
-                      <span className="mt-0.5 text-orange-500">✓</span>
+                      <span className="mt-0.5 text-orange-700">✓</span>
                       <span>
                         <Unbroken text={line} />
                       </span>
@@ -270,7 +270,7 @@ function App() {
                 <strong>Námsleiðin:</strong> Gaslögmál → <u>Jafnvægisfastinn</u> → Hliðrun jafnvægis
                 → Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
               </div>
-              <div className="mt-2 text-center text-xs text-warm-400 phone:order-1">
+              <div className="mt-2 text-center text-xs text-warm-500 phone:order-1">
                 Kafli 13 — Efnafræði 2e
               </div>
               <MoreGamesLink href="/efnafraedi/3-ar/games/" className="phone:order-1" />

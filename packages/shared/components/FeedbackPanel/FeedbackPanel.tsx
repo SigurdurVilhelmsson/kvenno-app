@@ -190,7 +190,7 @@ export function FeedbackPanel({
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 className={`
-                  text-sm ${classes.text} opacity-75
+                  text-sm ${classes.text}
                   hover:opacity-100 transition-opacity
                   flex items-center gap-1
                   pointer-coarse:py-3 pointer-coarse:-my-3
@@ -240,7 +240,7 @@ export function FeedbackPanel({
             feedback.relatedConcepts &&
             feedback.relatedConcepts.length > 0 && (
               <div className={`mt-3 ${underIcon}`}>
-                <span className={`text-xs ${classes.text} opacity-75`}>Tengd hugtök:</span>{' '}
+                <span className={`text-xs ${classes.text}`}>Tengd hugtök:</span>{' '}
                 {/* On a phone, labels nobody can tap are not drawn as pills: they
                     run on as one wrapped line of words after "Tengd hugtök:",
                     separated by middle dots, which saves a row of pills (40-90 px)
@@ -294,7 +294,7 @@ export function FeedbackPanel({
                           <>
                             <span
                               aria-hidden="true"
-                              className={`hidden phone:inline ml-1 text-xs ${classes.text} opacity-75`}
+                              className={`hidden phone:inline ml-1 text-xs ${classes.text}`}
                             >
                               ·
                             </span>{' '}
@@ -311,7 +311,7 @@ export function FeedbackPanel({
           {config.showNextSteps && feedback.nextSteps && (
             <div
               className={`
-                mt-3 ${underIcon} text-sm ${classes.text} opacity-90
+                mt-3 ${underIcon} text-sm ${classes.text}
                 flex items-center gap-2
               `}
             >
@@ -326,7 +326,7 @@ export function FeedbackPanel({
           <button
             onClick={handleDismiss}
             className={`
-              ${classes.text} opacity-50
+              ${classes.text} opacity-80
               hover:opacity-100 transition-opacity
               flex-shrink-0 p-1
               pointer-coarse:min-w-11 pointer-coarse:min-h-11 pointer-coarse:-mt-2 pointer-coarse:-mr-2

@@ -33,7 +33,7 @@ const TIERS = ['topic', 'strategy', 'method', 'solution'] as const;
 const AUTO_HINT_AFTER = 3;
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 /**
  * Part 1 — Umreiknistuðlar: visual learning with no calculations. The student works

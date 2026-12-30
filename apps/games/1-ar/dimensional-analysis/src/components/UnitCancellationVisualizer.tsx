@@ -270,7 +270,7 @@ export function UnitCancellationVisualizer({
       {/* Numerator */}
       <div className={`${dense ? 'relative mb-1' : 'mb-2'} phone:mb-1 phone:relative`}>
         <div className={`flex items-center gap-2 ${LABEL(dense)}`}>
-          <span className="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded">
+          <span className="text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-1 rounded">
             Teljari
           </span>
         </div>
@@ -278,7 +278,7 @@ export function UnitCancellationVisualizer({
           className={`border-2 border-dashed border-blue-300 rounded-xl bg-blue-50 flex flex-wrap items-center justify-center ${ROW(dense)}`}
         >
           {numeratorUnits.length === 0 ? (
-            <span className="text-warm-400 text-sm italic">Engar einingar</span>
+            <span className="text-warm-500 text-sm italic">Engar einingar</span>
           ) : (
             numeratorUnits.map((unit, idx) => {
               const status = getUnitStatus(idx, 'numerator');
@@ -324,7 +324,7 @@ export function UnitCancellationVisualizer({
       {/* Denominator */}
       <div className={`${dense ? 'relative mb-2' : 'mb-4'} phone:mb-2 phone:relative`}>
         <div className={`flex items-center gap-2 ${LABEL(dense)}`}>
-          <span className="text-xs font-semibold text-green-600 bg-green-100 px-2 py-1 rounded">
+          <span className="text-xs font-semibold text-green-700 bg-green-100 px-2 py-1 rounded">
             Nefnari
           </span>
         </div>
@@ -332,7 +332,7 @@ export function UnitCancellationVisualizer({
           className={`border-2 border-dashed border-green-300 rounded-xl bg-green-50 flex flex-wrap items-center justify-center ${ROW(dense)}`}
         >
           {denominatorUnits.length === 0 ? (
-            <span className="text-warm-400 text-sm italic">Engar einingar</span>
+            <span className="text-warm-500 text-sm italic">Engar einingar</span>
           ) : (
             denominatorUnits.map((unit, idx) => {
               const status = getUnitStatus(idx, 'denominator');

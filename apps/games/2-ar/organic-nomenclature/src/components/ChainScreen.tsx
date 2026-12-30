@@ -408,7 +408,7 @@ function ChainItem({ skeleton, isLast, wide, onNext }: ItemProps) {
   const slot = (value: string | null) => (
     <span
       className={`inline-block min-w-10 rounded border-b-2 px-1 text-center ${
-        value ? 'border-teal-700 text-warm-900' : 'border-warm-300 text-warm-400'
+        value ? 'border-teal-700 text-warm-900' : 'border-warm-300 text-warm-500'
       }`}
     >
       {value ?? '…'}

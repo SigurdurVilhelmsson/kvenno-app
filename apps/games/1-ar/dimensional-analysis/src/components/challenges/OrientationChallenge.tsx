@@ -40,8 +40,8 @@ export function OrientationChallenge({ onComplete, onAttempt }: OrientationChall
         <p className="text-sm text-warm-600 mb-2">Við viljum breyta:</p>
         <div className="flex items-center justify-center gap-3">
           <span className="text-2xl font-bold text-blue-600">5 km</span>
-          <span className="text-2xl text-warm-400">→</span>
-          <span className="text-2xl font-bold text-green-600">? m</span>
+          <span className="text-2xl text-warm-500">→</span>
+          <span className="text-2xl font-bold text-green-700">? m</span>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ export function OrientationChallenge({ onComplete, onAttempt }: OrientationChall
                 <span className="text-blue-600 font-bold">km</span> er bæði í gildinu og í teljara
                 stuðulsins, svo ekkert styttist út.
               </p>
-              <p className="text-red-500 text-xs text-center mt-1">
+              <p className="text-red-700 text-xs text-center mt-1">
                 Eftir stendur km · km / m, en við viljum fá m.
               </p>
             </div>
@@ -124,7 +124,7 @@ export function OrientationChallenge({ onComplete, onAttempt }: OrientationChall
                   <span className="text-warm-500 line-through">km</span>
                 </span>
               </div>
-              <p className="text-green-600 text-xs text-center">
+              <p className="text-green-700 text-xs text-center">
                 <span className="line-through text-warm-500">km</span> styttist út og{' '}
                 <span className="text-green-700 font-bold">m</span> verður eftir.
               </p>

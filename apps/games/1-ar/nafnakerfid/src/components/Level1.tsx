@@ -217,7 +217,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                         <div className="min-w-[80px] font-mono text-2xl font-bold text-warm-800">
                           {ex.formula}
                         </div>
-                        <div className="text-2xl text-warm-400">→</div>
+                        <div className="text-2xl text-warm-500">→</div>
                       </div>
                       <div className="min-w-0 sm:flex-1">
                         <div className={`text-sm font-bold min-[360px]:text-base ${colors.text}`}>
@@ -241,7 +241,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
                   setRulePage((prev) => prev + 1);
                 }
               }}
-              className="w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600"
+              className="w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700"
             >
               {last ? 'Byrja' : 'Áfram'}
             </button>

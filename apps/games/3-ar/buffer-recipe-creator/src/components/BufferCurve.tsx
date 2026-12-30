@@ -14,7 +14,7 @@ import {
  * added so far. Both curves come from `pHAfter`, the function the meters read.
  */
 
-const COLOR: Record<Glass, string> = { buffer: '#7c3aed', water: '#0284c7' };
+const COLOR: Record<Glass, string> = { buffer: '#7c3aed', water: '#0369a1' };
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 

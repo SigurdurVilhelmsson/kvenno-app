@@ -56,7 +56,7 @@ export function PoolCard({ equivalence, onAdd, disabled, className = '' }: PoolC
       className={`game-btn w-full rounded-lg border-2 p-3 text-left transition hover:shadow-md disabled:opacity-40 phone:flex phone:flex-col phone:p-2 ${KIND_STYLES[equivalence.kind]} ${className}`}
       aria-label={`Bæta við hlutfalli: ${sideLabel(equivalence.left)} jafngildir ${sideLabel(equivalence.right)}`}
     >
-      <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide opacity-70 md:text-[11px]">
+      <span className="mb-1 block text-[12px] font-semibold uppercase tracking-wide md:text-[11px]">
         {KIND_LABELS[equivalence.kind]}
       </span>
       <span className="block text-sm font-medium">
@@ -68,9 +68,7 @@ export function PoolCard({ equivalence, onAdd, disabled, className = '' }: PoolC
           <SideText side={equivalence.right} />
         </span>
       </span>
-      {equivalence.source && (
-        <span className="mt-1 block text-xs opacity-70">{equivalence.source}</span>
-      )}
+      {equivalence.source && <span className="mt-1 block text-xs">{equivalence.source}</span>}
     </button>
   );
 }

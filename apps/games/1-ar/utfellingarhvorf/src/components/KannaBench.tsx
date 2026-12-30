@@ -101,7 +101,7 @@ export function KannaBench({ onComplete }: Props) {
         type="button"
         onClick={onComplete}
         disabled={!seenBoth}
-        className="w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Áfram
       </button>
@@ -167,7 +167,7 @@ export function KannaBench({ onComplete }: Props) {
                     {s.reaction.reactants[0].formula} + {s.reaction.reactants[1].formula}
                   </>
                 )}
-                {poured.has(s.id) && <span className="ml-1 text-green-600">✓</span>}
+                {poured.has(s.id) && <span className="ml-1 text-green-700">✓</span>}
               </button>
             ))}
           </div>

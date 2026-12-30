@@ -339,7 +339,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
                 >
                   {puzzle.element}
                 </div>
-                <div className={`text-sm ${markedException ? 'text-amber-600' : 'text-teal-600'}`}>
+                <div className={`text-sm ${markedException ? 'text-amber-700' : 'text-teal-700'}`}>
                   Sætistala {puzzle.atomicNumber}
                 </div>
               </div>
@@ -349,7 +349,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
                   {inExtras && <ExtraMark afterWords className="ml-2 align-middle" />}
                 </div>
                 {markedException && (
-                  <div className="text-xs text-amber-600 font-medium" data-exception-mark>
+                  <div className="text-xs text-amber-700 font-medium" data-exception-mark>
                     Undantekning
                   </div>
                 )}

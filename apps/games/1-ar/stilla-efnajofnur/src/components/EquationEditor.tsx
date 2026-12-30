@@ -189,7 +189,7 @@ export function EquationEditor({
   ) =>
     molecules.map((mol, i) => (
       <div key={i} className={`flex items-center ${gap}`}>
-        {i > 0 && <span className="text-warm-400 font-bold">+</span>}
+        {i > 0 && <span className="text-warm-500 font-bold">+</span>}
         <Substance
           value={coeffs[i]}
           onChange={(v) => onChange(i, v)}
@@ -212,7 +212,7 @@ export function EquationEditor({
         >
           <div className={`flex flex-wrap items-center justify-center gap-y-2 ${gap}`}>
             {side(reactants, reactantCoeffs, onReactantCoeffChange)}
-            <span className="text-[1.35em] leading-none text-warm-400 font-bold select-none">
+            <span className="text-[1.35em] leading-none text-warm-500 font-bold select-none">
               →
             </span>
           </div>

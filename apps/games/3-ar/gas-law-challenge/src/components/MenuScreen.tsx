@@ -173,7 +173,7 @@ export function MenuScreen({
                       data-challenge-start={level}
                       aria-label={`Byrja keppni: ${name}`}
                       onClick={() => onStart('challenge', level)}
-                      className="rounded-lg bg-kvenno-orange px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600"
+                      className="rounded-lg bg-kvenno-orange-600 px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-700"
                     >
                       {name}
                       {best !== undefined && (
@@ -252,7 +252,7 @@ export function MenuScreen({
               <strong>Námsleiðin:</strong> <u>Gaslögmál</u> → Jafnvægisfastinn → Hliðrun jafnvægis →
               Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
             </div>
-            <div className="mt-2 text-center text-xs text-warm-400">Kafli 9 — Efnafræði 2e</div>
+            <div className="mt-2 text-center text-xs text-warm-500">Kafli 9 — Efnafræði 2e</div>
             <MoreGamesLink href="/efnafraedi/3-ar/games/" />
           </main>
         </div>

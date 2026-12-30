@@ -41,7 +41,7 @@ function DefaultLoadingPlaceholder({
       className="
         flex items-center justify-center
         bg-gray-100 rounded-xl
-        text-gray-500 text-sm
+        text-gray-600 text-sm
       "
       style={{
         width: typeof width === 'number' ? `${width}px` : width || '100%',
@@ -84,7 +84,7 @@ function ErrorFallback({
       className="
         flex items-center justify-center
         bg-gray-100 rounded-xl
-        text-gray-500 text-sm
+        text-gray-600 text-sm
       "
       style={{
         width: typeof width === 'number' ? `${width}px` : width || '100%',
@@ -95,9 +95,9 @@ function ErrorFallback({
       }}
     >
       <div className="text-center p-4">
-        <span className="block text-amber-500 text-lg mb-2">⚠</span>
+        <span className="block text-amber-700 text-lg mb-2">⚠</span>
         <span className="block">Þrívíddarsýn er ekki tiltæk</span>
-        <span className="block text-xs text-gray-400 mt-1">{ERROR_DETAIL[reason]}</span>
+        <span className="block text-xs text-gray-600 mt-1">{ERROR_DETAIL[reason]}</span>
       </div>
     </div>
   );

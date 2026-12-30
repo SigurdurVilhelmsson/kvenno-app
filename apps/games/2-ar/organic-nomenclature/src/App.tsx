@@ -429,7 +429,7 @@ function App() {
             <strong>Námsleiðin:</strong> Lögmál Hess → <u>Lífræn nafnagift</u> → Hvarfhraði →
             Rafeindabygging → Oxun og afoxun → Lewis-myndir → VSEPR → Millisameindakraftar
           </div>
-          <div className="mt-2 text-center text-xs text-warm-400">Kafli 20 — Efnafræði 2e</div>
+          <div className="mt-2 text-center text-xs text-warm-500">Kafli 20 — Efnafræði 2e</div>
           <MoreGamesLink href={gamesList} />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}

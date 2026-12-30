@@ -406,7 +406,7 @@ export function MiniTable({ caption }: { caption: string }) {
                 aria-hidden="true"
                 data-marked={symbol}
                 className={`flex aspect-square items-center justify-center rounded-[2px] text-[9px] font-bold leading-none sm:text-xs ${
-                  symbol ? 'bg-kvenno-orange text-white' : 'bg-warm-200'
+                  symbol ? 'bg-kvenno-orange-600 text-white' : 'bg-warm-200'
                 }`}
               >
                 {symbol}

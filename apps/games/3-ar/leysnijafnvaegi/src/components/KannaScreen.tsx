@@ -323,7 +323,7 @@ export function KannaScreen({ onComplete, onBack }: Props) {
               ref={onwardRef}
               type="button"
               onClick={armed(onComplete)}
-              className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+              className="game-btn w-full rounded-xl bg-kvenno-orange-600 px-4 py-3 font-bold text-white hover:bg-kvenno-orange-700"
             >
               Áfram
             </button>

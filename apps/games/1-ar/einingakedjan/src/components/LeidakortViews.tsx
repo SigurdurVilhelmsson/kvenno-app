@@ -98,7 +98,7 @@ export function RouteMap({ journey, route, onVisit }: RouteMapProps) {
         data-station={`${at.side}-${at.row}`}
         className={`flex min-h-11 w-full flex-col items-center justify-center rounded-lg border-2 px-1 text-sm font-semibold leading-tight phone-land:min-h-9 ${
           current
-            ? 'border-kvenno-orange bg-kvenno-orange text-white'
+            ? 'border-kvenno-orange-600 bg-kvenno-orange-600 text-white'
             : on
               ? 'border-kvenno-orange bg-kvenno-orange-50 text-warm-900'
               : ROLES[journey.substances[at.side].role].station

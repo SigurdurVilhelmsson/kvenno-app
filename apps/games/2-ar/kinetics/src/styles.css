@@ -86,7 +86,7 @@
 }
 
 .order-button.selected {
-  @apply border-orange-500 bg-orange-500 text-white;
+  @apply border-orange-700 bg-orange-700 text-white;
 }
 
 /* Mechanism steps */

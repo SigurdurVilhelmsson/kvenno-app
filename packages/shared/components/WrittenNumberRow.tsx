@@ -87,7 +87,7 @@ export function WrittenNumberRow({
       {/* Grey until there is a power: a plainly written 1200 is not 1200 × 10. */}
       <span
         className={`shrink-0 whitespace-nowrap font-mono text-lg ${
-          entry.exponent.trim() === '' ? 'text-warm-400' : 'text-warm-800'
+          entry.exponent.trim() === '' ? 'text-warm-500' : 'text-warm-800'
         }`}
       >
         × 10

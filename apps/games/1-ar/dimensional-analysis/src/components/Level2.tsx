@@ -39,7 +39,7 @@ const TITLE = '2. Stuðlar í keðju';
 const CHAIN_ZONE = 'conversion-chain';
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 /** Print a computed value as a student reads it: decimal comma, no float noise. */
 function printNumber(value: number): string {
@@ -260,7 +260,7 @@ export function Level2({
             >
               <div className="font-bold text-blue-600 text-sm">{numPart}</div>
               <div className="w-full h-0.5 bg-warm-800 my-1" />
-              <div className="font-bold text-green-600 text-sm">{denPart}</div>
+              <div className="font-bold text-green-700 text-sm">{denPart}</div>
             </div>
           ),
           data: { factor, numPart, denPart },
@@ -395,7 +395,7 @@ export function Level2({
               <div className="inline-flex flex-col items-center rounded-lg border border-blue-200 bg-white px-6 py-3 shadow-sm">
                 <span className="text-lg font-bold text-blue-600">1000 mL</span>
                 <div className="my-1 h-0.5 w-full bg-warm-800" />
-                <span className="text-lg font-bold text-green-600">1 L</span>
+                <span className="text-lg font-bold text-green-700">1 L</span>
               </div>
               <span className="mx-4 self-center text-xl text-warm-600">= 1</span>
             </div>
@@ -535,7 +535,7 @@ export function Level2({
           {selectedFactors.map((factor, idx) => (
             // Neutral: this is the student's chain, not a verdict on it.
             <div key={idx} className="flex items-center gap-2">
-              {idx > 0 && <span className="text-xl text-warm-400">×</span>}
+              {idx > 0 && <span className="text-xl text-warm-500">×</span>}
               <ConversionFactorBlock {...factorParts(factor)} size="small" />
             </div>
           ))}

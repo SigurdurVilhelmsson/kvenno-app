@@ -290,7 +290,7 @@ function App() {
             onClick={() => challengeUnlocked && startGame('challenge')}
             disabled={!challengeUnlocked}
             aria-disabled={!challengeUnlocked}
-            className="mt-3 w-full rounded-lg bg-kvenno-orange px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600 disabled:cursor-not-allowed disabled:bg-warm-300"
+            className="mt-3 w-full rounded-lg bg-kvenno-orange-600 px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-700 disabled:cursor-not-allowed disabled:bg-warm-300"
           >
             Byrja
           </button>
@@ -350,7 +350,7 @@ function App() {
           <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → <u>Hliðrun jafnvægis</u> →
           Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
         </div>
-        <div className="mt-2 text-center text-xs text-warm-400">Kafli 13 — Efnafræði 2e</div>
+        <div className="mt-2 text-center text-xs text-warm-500">Kafli 13 — Efnafræði 2e</div>
         <MoreGamesLink href="/efnafraedi/3-ar/games/" />
       </div>
     </div>

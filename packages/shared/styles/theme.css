@@ -78,7 +78,7 @@ html {
   --color-kvenno-orange-300: #ffb678;
   --color-kvenno-orange-400: #ff9545;
   --color-kvenno-orange: #f36b22;
-  --color-kvenno-orange-600: #d35a15;
+  --color-kvenno-orange-600: #c04e0e;
   --color-kvenno-orange-700: #b04510;
   --color-kvenno-orange-800: #8c370d;
   --color-kvenno-orange-900: #6a2a0a;
@@ -89,7 +89,7 @@ html {
   --color-warm-200: #e8e4df;
   --color-warm-300: #d4cec7;
   --color-warm-400: #a69d93;
-  --color-warm-500: #7a7168;
+  --color-warm-500: #6e655c;
   --color-warm-600: #5c534a;
   --color-warm-700: #443d36;
   --color-warm-800: #2e2823;
@@ -456,7 +456,7 @@ html {
   position: absolute;
   top: -40px;
   left: 0;
-  background: var(--color-kvenno-orange, #f36b22);
+  background: var(--color-kvenno-orange-600, #c04e0e);
   color: white;
   padding: 8px 16px;
   text-decoration: none;

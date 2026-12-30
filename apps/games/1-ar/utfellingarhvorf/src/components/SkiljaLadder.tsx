@@ -42,7 +42,7 @@ import { Leysnireglur } from './Leysnireglur';
  */
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 interface Props {
   /** Part 1's bar at a page of it: `SkiljaScreen` holds the one bar of its three sections. */
@@ -240,7 +240,7 @@ export function SkiljaLadder({ bar, first, onComplete }: Props) {
       terms.map((t, i) => (
         <span key={`${t.species}-${i}`}>
           {i > 0 && ' + '}
-          <span className={spectators.has(t.species) ? 'text-warm-400 line-through' : ''}>
+          <span className={spectators.has(t.species) ? 'text-warm-500 line-through' : ''}>
             {t.coefficient === 1 ? '' : t.coefficient}
             {t.species}({t.state})
           </span>

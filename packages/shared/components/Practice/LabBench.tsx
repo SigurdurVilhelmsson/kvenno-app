@@ -293,7 +293,7 @@ export function LabRecord({
                   return (
                     <td
                       key={column.key}
-                      className={`${cell} tabular-nums ${empty ? 'text-warm-400' : 'text-warm-900'}`}
+                      className={`${cell} tabular-nums ${empty ? 'text-warm-500' : 'text-warm-900'}`}
                     >
                       {empty ? <span aria-label="óútfyllt">·</span> : value}
                     </td>

@@ -32,7 +32,7 @@ import { WRITTEN_NUMBER_HELP, WRITTEN_NUMBER_UNREADABLE } from './Level0SigFigs'
 const TITLE = '3. Lengri dæmi og villuleit';
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 /**
  * Significant figures as the answer is written, by the game's own rules.

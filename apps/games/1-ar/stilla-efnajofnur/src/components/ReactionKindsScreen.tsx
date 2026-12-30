@@ -171,7 +171,7 @@ export function ReactionKindsScreen({ onBack, onComplete }: Props) {
           <button
             type="button"
             onClick={() => setShowIntro(false)}
-            className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 rounded-xl transition-colors text-lg"
+            className="w-full bg-kvenno-orange-600 hover:bg-kvenno-orange-700 text-white font-bold py-3 rounded-xl transition-colors text-lg"
           >
             Byrja
           </button>

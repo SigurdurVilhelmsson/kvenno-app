@@ -268,7 +268,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                 <div className="text-4xl font-bold text-teal-800 phone:text-3xl">
                   {puzzle.element}
                 </div>
-                <div className="text-sm text-teal-600">Sætistala {puzzle.atomicNumber}</div>
+                <div className="text-sm text-teal-700">Sætistala {puzzle.atomicNumber}</div>
               </div>
               <div className="text-left">
                 <div className="text-lg font-semibold text-warm-800">{puzzle.elementName_is}</div>

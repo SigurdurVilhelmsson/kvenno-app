@@ -30,7 +30,7 @@ interface Props {
 }
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 /**
  * Svigrúmsmyndir: the student fills the orbital diagram of six atoms, box by box. Part 2 has

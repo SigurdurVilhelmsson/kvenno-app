@@ -75,7 +75,7 @@ export function ResultScreen({
         <button
           type="button"
           onClick={armed(onMenu)}
-          className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-3 rounded-xl transition-colors"
+          className="w-full bg-kvenno-orange-600 hover:bg-kvenno-orange-700 text-white font-bold py-3 px-3 rounded-xl transition-colors"
         >
           Til baka í valmynd
         </button>

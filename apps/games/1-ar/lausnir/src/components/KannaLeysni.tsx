@@ -37,7 +37,7 @@ export const TRY_SLIDER = 'Prófaðu að draga sleðann.';
 export const TRY_GASES = 'Skoðaðu nú lofttegundirnar.';
 
 const ORANGE =
-  'mt-3 w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'mt-3 w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 export function KannaLeysni({ onComplete, onBack }: KannaLeysniProps) {
   const explorer = useSolubilityExplorer();

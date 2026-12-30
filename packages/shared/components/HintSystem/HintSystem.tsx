@@ -202,12 +202,12 @@ export function HintSystem({
 
       {/* All hints used message */}
       {!disabled && allRevealed && (
-        <div className="text-center text-gray-500 text-sm py-2">Allar vísbendingar notaðar</div>
+        <div className="text-center text-gray-600 text-sm py-2">Allar vísbendingar notaðar</div>
       )}
 
       {/* Point indicator */}
       {!disabled && showPointCost && revealedTiers.length > 0 && (
-        <div className="text-center text-xs text-gray-400 mt-2">
+        <div className="text-center text-xs text-gray-600 mt-2">
           Stig: {Math.round(basePoints * HINT_MULTIPLIERS[currentTierIndex])} / {basePoints}
         </div>
       )}

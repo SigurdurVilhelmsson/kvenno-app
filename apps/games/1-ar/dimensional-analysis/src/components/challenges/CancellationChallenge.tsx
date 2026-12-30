@@ -120,7 +120,7 @@ function SingleStepCancellation({
             <span
               className={`text-2xl sm:text-3xl font-bold transition-all duration-500 ${
                 isCancellingPhase && isCorrect
-                  ? 'text-red-400 line-through opacity-50'
+                  ? 'text-red-700 line-through opacity-80'
                   : 'text-blue-600'
               }`}
             >
@@ -129,7 +129,7 @@ function SingleStepCancellation({
           </div>
         </div>
 
-        <div className="text-2xl sm:text-3xl text-warm-400">×</div>
+        <div className="text-2xl sm:text-3xl text-warm-500">×</div>
 
         {/* Factor slot */}
         <div
@@ -152,9 +152,9 @@ function SingleStepCancellation({
               <div
                 className={`font-bold text-sm sm:text-base transition-all duration-500 ${
                   isCancellingPhase && isCorrect && selectedFactorData.numUnit === 'L'
-                    ? 'text-green-600 scale-110'
+                    ? 'text-green-700 scale-110'
                     : isCancellingPhase && !isCorrect && selectedFactorData.numUnit === 'mL'
-                      ? 'text-orange-500'
+                      ? 'text-orange-700'
                       : 'text-blue-600'
                 }`}
               >
@@ -164,21 +164,21 @@ function SingleStepCancellation({
               <div
                 className={`font-bold text-sm sm:text-base transition-all duration-500 ${
                   isCancellingPhase && isCorrect && selectedFactorData.denUnit === 'mL'
-                    ? 'text-red-400 line-through opacity-50'
+                    ? 'text-red-700 line-through opacity-80'
                     : isCancellingPhase && !isCorrect && selectedFactorData.denUnit === 'L'
-                      ? 'text-orange-500'
-                      : 'text-green-600'
+                      ? 'text-orange-700'
+                      : 'text-green-700'
                 }`}
               >
                 {selectedFactorData.den} {selectedFactorData.denUnit}
               </div>
             </div>
           ) : (
-            <span className="text-warm-400 text-sm">Veldu stuðul</span>
+            <span className="text-warm-500 text-sm">Veldu stuðul</span>
           )}
         </div>
 
-        <div className="text-2xl sm:text-3xl text-warm-400">=</div>
+        <div className="text-2xl sm:text-3xl text-warm-500">=</div>
 
         {/* Result */}
         <div className="text-center min-w-[80px]">
@@ -204,17 +204,17 @@ function SingleStepCancellation({
       {animationPhase === 'done' && isCorrect && (
         <div className="p-4 bg-green-50 rounded-lg border border-green-200">
           <div className="flex flex-wrap items-center justify-center gap-2 mb-3">
-            <span className="text-red-400 line-through">mL</span>
+            <span className="text-red-700 line-through">mL</span>
             <span className="text-warm-600">og</span>
-            <span className="text-red-400 line-through">mL</span>
+            <span className="text-red-700 line-through">mL</span>
             <span className="text-warm-600">styttast út →</span>
-            <span className="text-green-600 font-bold text-lg">L</span>
+            <span className="text-green-700 font-bold text-lg">L</span>
             <span className="text-warm-600">verður eftir!</span>
           </div>
           <p className="text-green-700 text-center text-sm">
-            {startValue} <span className="line-through text-red-400">mL</span> × (1{' '}
-            <span className="text-green-600 font-bold">L</span> / 1000{' '}
-            <span className="line-through text-red-400">mL</span>) ={' '}
+            {startValue} <span className="line-through text-red-700">mL</span> × (1{' '}
+            <span className="text-green-700 font-bold">L</span> / 1000{' '}
+            <span className="line-through text-red-700">mL</span>) ={' '}
             {formatDecimal(startValue / 1000)} L
           </p>
         </div>
@@ -357,7 +357,7 @@ function ChainCancellation({
         <UnitBlock value={startBlock.value} unit={startBlock.unit} color="blue" size="medium" />
         {steps.map((step, i) => (
           <div key={i} className="flex items-center gap-2 sm:gap-3">
-            <span className="text-xl sm:text-2xl text-warm-400">→</span>
+            <span className="text-xl sm:text-2xl text-warm-500">→</span>
             <div
               className={`px-3 sm:px-4 py-2 rounded-lg border-2 min-w-[60px] text-center transition-all duration-300 ${
                 stepsDone[i] ? 'bg-green-100 border-green-400' : 'bg-white border-warm-300'

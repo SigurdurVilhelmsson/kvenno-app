@@ -346,7 +346,7 @@ function App() {
                 <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →
                 Sýrufastinn → Stuðpúðar → <u>pH Títrun</u> → Leysnijafnvægi → Varmafræði
               </div>
-              <div className="mt-2 text-center text-xs text-warm-400">Kafli 14 — Efnafræði 2e</div>
+              <div className="mt-2 text-center text-xs text-warm-500">Kafli 14 — Efnafræði 2e</div>
               <MoreGamesLink href="/efnafraedi/3-ar/games/" />
             </div>
           </div>

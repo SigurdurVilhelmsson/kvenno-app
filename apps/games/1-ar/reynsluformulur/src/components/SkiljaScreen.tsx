@@ -111,7 +111,7 @@ const ROW = 'phone:py-2';
 
 /** The one orange button a teaching page ends in. */
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 export function SkiljaScreen({ onComplete, onBack }: Props) {
   const [shown, setShown] = useState(1);

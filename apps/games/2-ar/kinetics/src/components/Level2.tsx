@@ -294,7 +294,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
             disabled={answered}
             className={`w-12 h-12 rounded-full border-2 font-bold transition-all ${
               value === order
-                ? 'border-kvenno-orange bg-kvenno-orange text-white'
+                ? 'border-kvenno-orange-600 bg-kvenno-orange-600 text-white'
                 : 'border-warm-300 hover:border-orange-400 hover:bg-orange-50'
             } ${answered ? 'cursor-not-allowed' : ''}`}
           >
@@ -304,7 +304,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       </div>
       {answered && (
         <span
-          className={`whitespace-nowrap font-bold ${isRight ? 'text-green-600' : 'text-red-600'}`}
+          className={`whitespace-nowrap font-bold ${isRight ? 'text-green-700' : 'text-red-600'}`}
         >
           {isRight ? '✓' : final ? `✗ (rétt: ${correctOrder})` : '✗'}
         </span>
@@ -438,7 +438,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   />
                   <span className="font-mono text-sm">{challenge.rateConstantUnit}</span>
                   {answered && (
-                    <span className={`font-bold ${kCorrect ? 'text-green-600' : 'text-red-600'}`}>
+                    <span className={`font-bold ${kCorrect ? 'text-green-700' : 'text-red-600'}`}>
                       {kCorrect
                         ? '✓'
                         : final

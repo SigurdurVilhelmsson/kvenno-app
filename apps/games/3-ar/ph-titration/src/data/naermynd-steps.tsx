@@ -170,13 +170,13 @@ export const STEPS: Step[] = [
       <Eq
         left={
           <>
-            CH₃COOH + <s className="text-warm-400">Na⁺</s> + OH⁻
+            CH₃COOH + <s className="text-warm-500">Na⁺</s> + OH⁻
           </>
         }
         arrow="→"
         right={
           <>
-            CH₃COO⁻ + <s className="text-warm-400">Na⁺</s> + H₂O
+            CH₃COO⁻ + <s className="text-warm-500">Na⁺</s> + H₂O
           </>
         }
       />,

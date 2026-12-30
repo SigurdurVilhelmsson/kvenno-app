@@ -120,7 +120,7 @@ export function MoleculeTray({
     >
       <div className="flex items-center gap-2 phone:gap-1">
         <Side heading="Hvarfefni" molecules={reactants} coefficients={reactantCoeffs} />
-        <span className="text-xl text-warm-400 font-bold select-none" aria-hidden="true">
+        <span className="text-xl text-warm-500 font-bold select-none" aria-hidden="true">
           →
         </span>
         <Side heading="Myndefni" molecules={products} coefficients={productCoeffs} />

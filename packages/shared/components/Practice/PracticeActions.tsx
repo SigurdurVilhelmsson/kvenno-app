@@ -19,7 +19,7 @@ export interface PracticeActionsProps {
 }
 
 const PRIMARY =
-  'flex-1 min-w-0 bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'flex-1 min-w-0 bg-kvenno-orange-600 hover:bg-kvenno-orange-700 text-white font-bold py-3 px-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 const HELP =
   'flex-1 min-w-0 bg-yellow-100 hover:bg-yellow-200 text-yellow-900 font-bold py-3 px-3 rounded-xl transition-colors';
 

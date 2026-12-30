@@ -67,7 +67,7 @@ export function ScorePopup({ points, position, onComplete, className = '' }: Sco
       className={`
         game-score-popup
         text-xl
-        ${isPositive ? 'text-green-600' : 'text-red-600'}
+        ${isPositive ? 'text-green-700' : 'text-red-600'}
         ${className}
       `.trim()}
       style={{

@@ -232,32 +232,32 @@ function App() {
                 <h2 className="mb-2 font-semibold text-warm-800">Þú lærir</h2>
                 <ul className="space-y-1.5 text-sm text-warm-700">
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>Að skrifa leysnimargfeldið, Ksp, út frá upplausnarjöfnu</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>
                       Að reikna mólarleysni úr Ksp og hvers vegna kvaðratrótin dugar aðeins þegar
                       hlutfall jónanna er 1:1
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>
                       Samjónahrif: hvers vegna salt leysist verr þegar önnur jón þess er í lausninni
                       fyrir
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>
                       Að reikna Q eftir blöndun og bera það saman við Ksp. Þynningin kemur fyrst og
                       hún gleymist oft
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>
                       Hlutfellingu: hvaða salt fellur út fyrst þegar fleiri en eitt geta fallið út
                       <ExtraMark afterWords className="ml-2 align-middle" />
@@ -316,7 +316,7 @@ function App() {
                 <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →
                 Sýrufastinn → Stuðpúðar → pH Títrun → <u>Leysnijafnvægi</u> → Varmafræði
               </div>
-              <div className="mt-2 text-center text-xs text-warm-400 phone:order-1">
+              <div className="mt-2 text-center text-xs text-warm-500 phone:order-1">
                 Kafli 15 — Efnafræði 2e
               </div>
               <MoreGamesLink href="/efnafraedi/3-ar/games/" className="phone:order-1" />

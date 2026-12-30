@@ -220,25 +220,25 @@ function App() {
                 <h2 className="mb-2 font-semibold text-warm-800">Þú lærir</h2>
                 <ul className="space-y-1.5 text-sm text-warm-700">
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>
                       Hvað sýrufastinn Ka segir um veika sýru og hvernig hann er reiknaður úr mældu
                       pH
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>Að reikna pH veikrar sýru með nálguninni x = √(Ka · C)</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>
                       Að athuga með 5 % reglunni hvort nálgunin dugir og hvað er til ráða ef hún
                       dugir ekki
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <span className="mt-0.5 text-orange-500">✓</span>
+                    <span className="mt-0.5 text-orange-700">✓</span>
                     <span>Að finna basafasta Kb fyrir samoka basa sýrunnar út frá Ka</span>
                   </li>
                 </ul>
@@ -288,7 +288,7 @@ function App() {
                 <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →{' '}
                 <u>Sýrufastinn</u> → Stuðpúðar → pH Títrun → Leysnijafnvægi → Varmafræði
               </div>
-              <div className="mt-2 text-center text-xs text-warm-400 phone:order-1">
+              <div className="mt-2 text-center text-xs text-warm-500 phone:order-1">
                 Kafli 14 — Efnafræði 2e
               </div>
               <MoreGamesLink href="/efnafraedi/3-ar/games/" className="phone:order-1" />

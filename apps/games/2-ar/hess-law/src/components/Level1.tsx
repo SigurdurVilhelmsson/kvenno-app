@@ -214,7 +214,7 @@ function EquationDisplay({
             aria-pressed={equation.isReversed}
             className={`px-4 phone:px-3 py-2 whitespace-nowrap pointer-coarse:min-h-11 rounded-lg font-semibold transition-colors ${
               equation.isReversed
-                ? 'bg-blue-500 text-white'
+                ? 'bg-blue-600 text-white'
                 : 'bg-warm-200 hover:bg-blue-100 text-warm-700'
             }`}
           >
@@ -231,7 +231,7 @@ function EquationDisplay({
                 aria-label={`Margfalda með ${n}`}
                 className={`w-10 h-10 pointer-coarse:w-11 pointer-coarse:h-11 rounded-lg font-bold transition-colors ${
                   equation.multiplier === n
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-blue-600 text-white'
                     : 'bg-warm-200 hover:bg-blue-100 text-warm-700'
                 }`}
               >

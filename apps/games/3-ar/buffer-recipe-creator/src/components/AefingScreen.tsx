@@ -132,7 +132,7 @@ const SPECS: Record<Practice, PracticeSpec> = {
 export const practiceTotal = (practice: Practice): number => SPECS[practice].items.length;
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 const FIELD =
   'w-36 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg disabled:bg-warm-100';

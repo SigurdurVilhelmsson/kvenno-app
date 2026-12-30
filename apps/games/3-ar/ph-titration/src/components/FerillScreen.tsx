@@ -63,7 +63,7 @@ const PAGE =
   'min-h-screen bg-gradient-to-br from-purple-50 to-indigo-100 p-4 md:p-8 phone:px-3 phone:py-3';
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600 disabled:cursor-not-allowed disabled:opacity-50';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700 disabled:cursor-not-allowed disabled:opacity-50';
 
 interface FerillScreenProps {
   /** Called with the count as the result screen opens. */

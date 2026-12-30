@@ -235,7 +235,7 @@ export function EquationBuilder({
     />
   );
   const sign = (mark: string) => (
-    <span className="self-center pt-5 text-xl font-bold text-warm-400" aria-hidden="true">
+    <span className="self-center pt-5 text-xl font-bold text-warm-500" aria-hidden="true">
       {mark}
     </span>
   );

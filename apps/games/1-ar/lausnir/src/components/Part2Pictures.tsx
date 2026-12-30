@@ -36,7 +36,7 @@ function Glass({
 function Sign({ children, under }: { children: ReactNode; under?: string }) {
   return (
     <div className="text-center">
-      <div aria-hidden={under ? undefined : true} className="text-2xl text-warm-400">
+      <div aria-hidden={under ? undefined : true} className="text-2xl text-warm-500">
         {children}
       </div>
       {under && <div className="text-xs text-warm-600">{under}</div>}

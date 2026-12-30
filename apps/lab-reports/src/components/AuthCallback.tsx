@@ -71,7 +71,7 @@ export const AuthCallback = () => {
                 const basePath = import.meta.env.VITE_BASE_PATH || '/lab-reports';
                 window.location.href = basePath;
               }}
-              className="px-6 py-2 bg-kvenno-orange text-white rounded-lg hover:bg-orange-600 transition"
+              className="px-6 py-2 bg-kvenno-orange-600 text-white rounded-lg hover:bg-kvenno-orange-700 transition"
             >
               Til baka
             </button>

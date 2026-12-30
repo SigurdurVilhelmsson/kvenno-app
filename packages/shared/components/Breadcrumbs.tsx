@@ -31,7 +31,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
     >
       {items.map((item, index) => (
         <React.Fragment key={index}>
-          {index > 0 && <ChevronRight size={14} className="text-warm-400 shrink-0" />}
+          {index > 0 && <ChevronRight size={14} className="text-warm-500 shrink-0" />}
           {item.href ? (
             <a
               href={item.href}

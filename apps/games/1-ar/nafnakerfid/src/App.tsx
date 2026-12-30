@@ -220,7 +220,7 @@ function App() {
           efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf →
           Lausnir → Einingakeðjan
         </div>
-        <div className="mt-2 text-center text-xs text-warm-400">Kafli 2 — Efnafræði 2e</div>
+        <div className="mt-2 text-center text-xs text-warm-500">Kafli 2 — Efnafræði 2e</div>
         <MoreGamesLink href="/efnafraedi/1-ar/games/" />
 
         {/* Reset */}
