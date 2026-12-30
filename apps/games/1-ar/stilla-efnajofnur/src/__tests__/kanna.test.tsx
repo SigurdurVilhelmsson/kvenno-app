@@ -83,7 +83,7 @@ describe('the whole of Kanna', () => {
 
     // The subscript trap: changing H₂O to H₂O₂ names another substance.
     expect(screen.getByText('3/4')).toBeTruthy();
-    predict(/Já, þá eru jafn mörg atóm/);
+    predict(/Já, þá eru jafnmörg atóm/);
     expect(document.body.textContent).toContain('Spáin stóðst ekki');
     expect(document.body.textContent).toContain('vetnisperoxíð');
     expect(document.body.textContent).toContain('Lágstöfunum');

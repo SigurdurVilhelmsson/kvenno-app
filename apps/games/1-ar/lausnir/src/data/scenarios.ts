@@ -81,7 +81,7 @@ export const SCENARIOS: Scenario[] = [
     type: 'concentration',
     title: 'Vatni bætt við',
     setup: 'Þú ert með 100 mL af 2,0 M NaCl-lausn.',
-    question: 'Þú bætir við 100 mL af vatni. Hvað gerist við styrkinn?',
+    question: 'Þú bætir við 100 mL af vatni. Hvað verður um styrkinn?',
     hint: 'Fjöldi einda breytist ekki, en rúmmálið tvöfaldast.',
     options: [
       {
@@ -152,12 +152,12 @@ export const SCENARIOS: Scenario[] = [
     title: 'Tveimur lausnum blandað',
     setup: 'Þú blandar saman 100 mL af 3,0 M NaCl-lausn og 100 mL af 1,0 M NaCl-lausn.',
     question: 'Hver verður styrkur blöndunnar?',
-    hint: 'Hve margar eindir eru í báðum glösum samanlagt, og hvert verður rúmmálið?',
+    hint: 'Hve margar eindir eru í báðum glösum samanlagt og hvert verður rúmmálið?',
     options: [
       {
         text: '2,0 M, mitt á milli',
         correct: true,
-        explanation: 'Samtals eru 0,30 + 0,10 = 0,40 mól í 200 mL, og það er 2,0 M.',
+        explanation: 'Samtals eru 0,30 + 0,10 = 0,40 mól í 200 mL og það er 2,0 M.',
       },
       {
         text: '4,0 M, summa beggja',
@@ -167,12 +167,12 @@ export const SCENARIOS: Scenario[] = [
       {
         text: '3,0 M, hærri styrkurinn',
         correct: false,
-        explanation: 'Daufari lausnin þynnir þá sterkari.',
+        explanation: 'Þynnri lausnin þynnir þá sem hefur hærri styrk.',
       },
       {
         text: '1,0 M, lægri styrkurinn',
         correct: false,
-        explanation: 'Með sterkari lausninni koma fleiri eindir í hvern lítra.',
+        explanation: 'Með lausninni sem hefur hærri styrk koma fleiri eindir í hvern lítra.',
       },
     ],
     concept:
@@ -203,7 +203,7 @@ export const SCENARIOS: Scenario[] = [
       {
         text: 'Leysnin minnkar',
         correct: false,
-        explanation: 'Þá hallaði ferill NaCl niður. Skoðaðu hann í Kanna leysni.',
+        explanation: 'Þá myndi ferill NaCl halla niður. Skoðaðu hann í Kanna leysni.',
       },
       {
         text: 'Leysnin helst nákvæmlega óbreytt',
@@ -238,7 +238,7 @@ export const SCENARIOS: Scenario[] = [
       {
         text: 'Leysnin minnkar',
         correct: false,
-        explanation: 'Þá hallaði ferill KNO₃ niður. Skoðaðu hann í Kanna leysni.',
+        explanation: 'Þá myndi ferill KNO₃ halla niður. Skoðaðu hann í Kanna leysni.',
       },
       {
         text: 'Leysnin helst óbreytt',
@@ -339,7 +339,7 @@ export const SCENARIOS: Scenario[] = [
       {
         text: 'Súrefnið í vatninu eykst',
         correct: false,
-        explanation: 'Þá hallaði ferill O₂ upp. Skoðaðu hann einan í Kanna leysni.',
+        explanation: 'Þá myndi ferill O₂ halla upp. Skoðaðu hann einan í Kanna leysni.',
       },
       {
         text: 'Súrefnið helst óbreytt',
@@ -374,7 +374,7 @@ export const SCENARIOS: Scenario[] = [
       {
         text: 'Þrefalda rúmmálið',
         correct: true,
-        explanation: '50 mL verða að 150 mL, og þriðjungur af 6,0 M er 2,0 M.',
+        explanation: '50 mL verða að 150 mL og þriðjungur af 6,0 M er 2,0 M.',
       },
       {
         text: 'Sexfalda rúmmálið',
@@ -388,7 +388,7 @@ export const SCENARIOS: Scenario[] = [
       },
     ],
     concept:
-      'Til að styrkurinn verði þriðjungur þarf rúmmálið að þrefaldast. Þegar sýra er þynnt er henni hellt út í vatnið, aldrei vatni út í sterka sýru.',
+      'Til að styrkurinn verði þriðjungur þarf rúmmálið að þrefaldast. Þegar sýra er þynnt er henni hellt út í vatnið, aldrei vatni út í megna sýru.',
     visualBefore: { volumeML: 50, concentration: 6.0 },
     visualAfter: { volumeML: 150, concentration: 2.0 },
   },
@@ -460,7 +460,7 @@ export const SCENARIOS: Scenario[] = [
       },
     ],
     concept:
-      'Þegar lausn kólnar minnkar leysni fasta efnisins, og það sem kemst ekki fyrir fellur út sem kristallar. Þannig eru kristallar ræktaðir, og þannig er fast efni hreinsað með endurkristöllun.',
+      'Þegar lausn kólnar minnkar leysni fasta efnisins og það sem kemst ekki fyrir fellur út sem kristallar. Þannig eru kristallar ræktaðir og þannig er fast efni hreinsað með endurkristöllun.',
     compound: getCompound('KNO₃'),
     tempBefore: 100,
     tempAfter: 20,
@@ -482,7 +482,7 @@ export const SCENARIOS: Scenario[] = [
       {
         text: 'Meira leysist upp, eins og hjá flestum söltum',
         correct: false,
-        explanation: 'Þá hallaði ferill CaSO₄ upp. Skoðaðu hann einan í Kanna leysni.',
+        explanation: 'Þá myndi ferill CaSO₄ halla upp. Skoðaðu hann einan í Kanna leysni.',
       },
       {
         text: 'Ekkert breytist',
@@ -496,7 +496,7 @@ export const SCENARIOS: Scenario[] = [
       },
     ],
     concept:
-      'Nokkur föst efni leysast verr í heitu vatni en köldu, og CaSO₄ er eitt þeirra. Þess vegna getur það sest sem skán á heita fleti í hitakerfum og kötlum.',
+      'Nokkur föst efni leysast verr í heitu vatni en köldu og CaSO₄ er eitt þeirra. Þess vegna getur það sest sem skán á heita fleti í hitakerfum og kötlum.',
     compound: getCompound('CaSO₄'),
     tempBefore: 40,
     tempAfter: 80,

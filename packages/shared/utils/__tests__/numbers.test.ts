@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 
 import {
   counted,
+  countForm,
   parseStudentNumber,
   formatDecimal,
   normaliseMinus,
@@ -213,5 +214,29 @@ describe('counted', () => {
       '12 rafeindir',
       '111 rafeindir',
     ]);
+  });
+});
+
+describe('countForm with decimals', () => {
+  const mol = (n: number) => countForm(n, 'móli', 'mólum');
+
+  it('takes the singular where 1 is the one digit, wherever it stands', () => {
+    expect([1, 0.1, 0.01, 0.001].map(mol)).toEqual(['móli', 'móli', 'móli', 'móli']);
+  });
+
+  it('takes the plural after every other decimal', () => {
+    for (const n of [0.25, 0.5, 1.5, 2.1, 0.11, 0.21, 10.1, 0.05])
+      expect(mol(n), String(n)).toBe('mólum');
+  });
+
+  it('is not moved by the last bit of a sum', () => {
+    expect(mol(0.1 + 0.2)).toBe('mólum');
+    expect(mol(1.0000000000000002)).toBe('móli');
+    expect(mol(0.07 + 0.03)).toBe('móli');
+  });
+
+  it('keeps the rule of whole numbers', () => {
+    expect([21, 31, 101].map(mol)).toEqual(['móli', 'móli', 'móli']);
+    expect([0, 2, 10, 11, 100, 111].map(mol)).toEqual(Array(6).fill('mólum'));
   });
 });

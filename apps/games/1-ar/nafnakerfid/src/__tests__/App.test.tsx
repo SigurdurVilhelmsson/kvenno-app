@@ -290,7 +290,7 @@ describe('Nafnakerfid App', () => {
   // shared; the names are not.
   it('says the naming system, not the name, is shared across languages', () => {
     const { container } = render(<App />);
-    expect(container.textContent).toContain('Sama kerfi, sama efni — á hvaða tungumáli sem er');
+    expect(container.textContent).toContain('Sama kerfi og sama efni, á hvaða tungumáli sem er');
     expect(container.textContent).not.toContain('óháð tungumáli');
   });
 

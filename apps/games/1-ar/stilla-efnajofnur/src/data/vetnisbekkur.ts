@@ -298,7 +298,7 @@ export const items: BenchItem[] = [
     options: [
       {
         id: 'heitt',
-        text: 'Vetnið er heitt, og heitt gas stígur upp.',
+        text: 'Vetnið er heitt og heitt gas stígur upp.',
         correct: false,
         look: 'Loftbóla stígur líka upp í köldu vatni. Hvað er ólíkt með gasi og vökva?',
       },
@@ -333,7 +333,7 @@ export const items: BenchItem[] = [
     id: 'munur',
     kind: 'choice',
     prompt:
-      'Eftir brunann var móða innan á glasi C. Hvaða efni er móðan, og hvers vegna sást hún ekki í glasi B?',
+      'Eftir brunann var móða innan á glasi C. Hvaða efni er móðan og hvers vegna sást hún ekki í glasi B?',
     options: [
       {
         id: 'rett',
@@ -344,7 +344,7 @@ export const items: BenchItem[] = [
         id: 'bikar',
         text: 'Vatn úr bikarglasinu sem barst með vetninu.',
         correct: false,
-        look: 'Glas C kom aldrei í bikarglasið, og það var enn þurrt eftir að vetnið steig upp í það. Hvenær kom móðan?',
+        look: 'Glas C kom aldrei í bikarglasið og það var enn þurrt eftir að vetnið steig upp í það. Hvenær kom móðan?',
       },
       {
         id: 'salt',
@@ -381,7 +381,7 @@ export interface Prediction {
 export const PREDICTION: Prediction = {
   before: AT.munur,
   setup:
-    'Glas B er fyllt aftur af vetni og tekið upp með opið niður. Þurrt glas C er borið að því svo að opin mætast, og svo er glösunum snúið snöggt við, þannig að glas C verður fyrir ofan.',
+    'Glas B er fyllt aftur af vetni og tekið upp með opið niður. Þurrt glas C er borið að því svo að opin mætast og svo er glösunum snúið snöggt við, þannig að glas C verður fyrir ofan.',
   question: 'Hvar er vetnið eftir nokkrar sekúndur?',
   options: [
     { id: 'nedra', label: 'Í neðra glasinu, B' },
@@ -389,7 +389,7 @@ export const PREDICTION: Prediction = {
     { id: 'jafnt', label: 'Jafnt í báðum glösum' },
   ],
   outcome: 'efra',
-  seen: 'Neðra glasið er tekið frá og logandi eldspýta borin að glasi C. Hvellur heyrist, og móða sest innan á glerið.',
+  seen: 'Neðra glasið er tekið frá og logandi eldspýta borin að glasi C. Hvellur heyrist og móða sest innan á glerið.',
   explanation: `Sameind vetnis, ${LAB_GAS}, er um ${Math.round(timesLighterThanAir())} sinnum léttari en sameind niturs, ${MOST_OF_AIR}, sem mest er af í lofti. Vetnisgas hefur því miklu lægri eðlismassa en loft og stígur upp í efra glasið.`,
 };
 
@@ -425,7 +425,7 @@ export const PICTURE: Record<Stage, string> = {
   full: 'Glas B er fullt af gasi og vatnsborðið í bikarglasinu hefur hækkað.',
   lifted: 'Glasi B er haldið með opið niður.',
   burnt: 'Logandi eldspýta við opið á glasi B. Vetnið brennur.',
-  pair: 'Glas C stendur á hvolfi ofan á glasi B, og opin mætast.',
+  pair: 'Glas C stendur á hvolfi ofan á glasi B og opin mætast.',
   fog: 'Logandi eldspýta við opið á glasi C. Móða er innan á glerinu.',
 };
 
@@ -523,4 +523,4 @@ export function balanceReason(result: BalanceResult): string {
 
 export const RESULT_NOTE = 'Spáin telst ekki með.';
 export const RESULT_LINE =
-  'Magnesíum í saltsýru gaf vetnisgas, og þegar vetnið brann varð til vatn.';
+  'Magnesíum í saltsýru gaf vetnisgas og þegar vetnið brann varð til vatn.';

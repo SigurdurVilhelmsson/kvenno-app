@@ -180,7 +180,7 @@ export function combustionSteps(p: CombustionProblem): string {
     `Mól H = ${massHText} / ${fixed(H, 3)} = ${sig(molH)} ${mol}`,
     `Hlutfall C : H = ${found}${
       multiplier > 1
-        ? `, og sinnum ${multiplier} er það ${whole}`
+        ? ` og sinnum ${multiplier} er það ${whole}`
         : found === whole
           ? ''
           : ` ≈ ${whole}`

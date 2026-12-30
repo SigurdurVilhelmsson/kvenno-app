@@ -22,7 +22,7 @@ describe('Stilla efnajöfnur is in Icelandic only', () => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
     expect(
-      screen.getByText('Lærðu að stilla efnajöfnur - undirstaða hlutfallaefnafræði')
+      screen.getByText('Lærðu að stilla efnajöfnur. Það er undirstaða hlutfallaefnafræði.')
     ).toBeTruthy();
     expect(screen.getByText('1. Atómin talin')).toBeTruthy();
     expect(screen.getByText('Stilla einfaldar efnajöfnur með litlum stuðlum')).toBeTruthy();

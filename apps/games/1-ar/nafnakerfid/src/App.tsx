@@ -59,21 +59,21 @@ const LEVELS: { level: Level; screen: Screen; icon: string; title: string; descr
       screen: 'level1',
       icon: '📖',
       title: LEVEL1_TITLE,
-      description: 'Lærðu reglurnar um nafngiftir efnasambanda',
+      description: 'Lærðu reglurnar um nafngiftir efnasambanda.',
     },
     {
       level: 2,
       screen: 'level2',
       icon: '✏️',
       title: LEVEL2_TITLE,
-      description: 'Æfðu þig í að nefna efnasambönd skref fyrir skref',
+      description: 'Æfðu þig í að nefna efnasambönd skref fyrir skref.',
     },
     {
       level: 3,
       screen: 'level3',
       icon: '🧩',
       title: LEVEL3_TITLE,
-      description: 'Byggðu efnanöfn úr pörtum',
+      description: 'Byggðu efnanöfn úr pörtum.',
     },
   ];
 
@@ -211,8 +211,8 @@ function App() {
           <h2 className="font-semibold text-amber-800 mb-2">Af hverju nafnakerfið?</h2>
           <p className="text-sm text-amber-700">
             IUPAC, alþjóðasamtök efnafræðinga, gefa út reglur um nöfn efna. Með þeim geta
-            vísindamenn um allan heim talað um sama efnið án misskilnings. Sama kerfi, sama efni — á
-            hvaða tungumáli sem er.
+            vísindamenn um allan heim talað um sama efnið án misskilnings. Sama kerfi og sama efni,
+            á hvaða tungumáli sem er.
           </p>
         </div>
         <div className="mt-3 text-center text-xs text-warm-500">

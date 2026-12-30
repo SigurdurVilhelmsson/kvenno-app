@@ -101,7 +101,7 @@ describe('the powder', () => {
       'Súrefni: 0,160 g / 16,00 g/mól = 0,0100 mól',
       'Það er eitt atóm á móti einu: MgO. Formúla sem sýnir hlutfall atómanna með lægstu heilu tölum heitir reynsluformúla.',
     ]);
-    expect(labelOf(ATOMS.options, ATOMS.outcome)).toBe('Jafn mörg af báðum');
+    expect(labelOf(ATOMS.options, ATOMS.outcome)).toBe('Jafnmörg af báðum');
   });
 
   it('is drawn with pieces as wide as the atoms are heavy', () => {
@@ -123,7 +123,7 @@ describe('the predictions', () => {
   });
 
   it('say what the balance showed after the first heating', () => {
-    expect(plain(BURNING.explanation[0])).toContain('Massinn hækkaði um 0,112 g.');
+    expect(plain(BURNING.explanation[0])).toContain('Massinn jókst um 0,112 g.');
     expect(labelOf(BURNING.options, BURNING.outcome)).toBe('Meiri massa en áður');
   });
 });

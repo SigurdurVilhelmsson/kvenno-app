@@ -201,7 +201,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
               outcome="minna"
               explanation={
                 <>
-                  Gasið sem myndaðist er koldíoxíð, og það fór út um stútinn. Atómin í því eru enn
+                  Gasið sem myndaðist er koldíoxíð og það fór út um stútinn. Atómin í því eru enn
                   til, en þau eru ekki lengur á voginni.
                 </>
               }
@@ -259,15 +259,15 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                 </>
               }
               options={[
-                { id: 'ja', label: 'Já, þá eru jafn mörg atóm beggja megin' },
+                { id: 'ja', label: 'Já, þá eru jafnmörg atóm beggja megin' },
                 { id: 'nei', label: 'Nei, þá stendur annað efni í jöfnunni' },
               ]}
               outcome="nei"
               explanation={
                 <>
                   Lágstöfunum (litlu tölunum) má aldrei breyta: þeir segja hvaða efni þetta er.
-                  Stuðullinn fyrir framan formúluna segir hve margar einingar eru af efninu, og
-                  honum má breyta.
+                  Stuðullinn fyrir framan formúluna segir hve margar einingar eru af efninu og honum
+                  má breyta.
                 </>
               }
               onDone={advance}
@@ -319,7 +319,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                   className="rounded-xl border-2 border-blue-200 bg-blue-50 p-3 text-sm text-blue-900"
                 >
                   {balanced
-                    ? 'Nú eru 4 vetnisatóm og 2 súrefnisatóm beggja megin við örina, og engri formúlu var breytt.'
+                    ? 'Nú eru 4 vetnisatóm og 2 súrefnisatóm beggja megin við örina og engri formúlu var breytt.'
                     : balance.isBalanced
                       ? NOT_REDUCED
                       : 'Atómin standast ekki enn á.'}

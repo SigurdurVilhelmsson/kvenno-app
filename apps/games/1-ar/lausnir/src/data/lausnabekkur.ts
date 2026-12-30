@@ -204,7 +204,7 @@ export interface Lab {
 }
 
 const FILLED =
-  'Fyllt var að strikinu með afjónuðu vatni, síðustu droparnir með dropateljara, og flöskunni hvolft nokkrum sinnum.';
+  'Fyllt var að strikinu með afjónuðu vatni, síðustu droparnir með dropateljara og flöskunni hvolft nokkrum sinnum.';
 
 export const LABS: Record<LabId, Lab> = {
   lausn1: {
@@ -646,7 +646,7 @@ export function judgeVolume(id: SheetId, typed: Typed): Verdict {
   }
   if (near(value, (stockM * dilutedMl) / dilutedM, EVEN_TOLERANCE)) {
     return wrong(
-      `Þetta er meira en öll lausn 2. Lausn 1 er sterkari, svo úr henni þarf aðeins hluta af ${dilutedMl} mL. Skoðaðu hvor mólstyrkurinn stendur með hvoru rúmmálinu í jöfnunni.`
+      `Þetta er meira en öll lausn 2. Lausn 1 hefur hærri styrk, svo úr henni þarf aðeins hluta af ${dilutedMl} mL. Skoðaðu hvor mólstyrkurinn stendur með hvoru rúmmálinu í jöfnunni.`
     );
   }
   if (near(value, (dilutedM * stockMl) / stockM, EVEN_TOLERANCE)) {
@@ -715,7 +715,7 @@ export const RESULT_NOTE = 'Spáin telst ekki með.';
 export function resultLine(id: SheetId): string {
   const sheet = SHEETS[id];
   const salt = saltById(id);
-  return `Hópurinn bjó til ${sheet.stockMl} mL af ${stockMText(id)} M ${salt.solution} úr ${gramsShown(id).text} g af ${salt.weighed} og þynnti ${volumeShown(id).text} mL af henni upp í ${sheet.dilutedMl} mL, svo úr varð ${dilutedMText(id)} M lausn.`;
+  return `Hópurinn bjó til ${sheet.stockMl} mL af ${stockMText(id)} M ${salt.solution} úr ${gramsShown(id).text} g af ${salt.weighed} og þynnti ${volumeShown(id).text} mL af lausninni upp í ${sheet.dilutedMl} mL, svo úr varð ${dilutedMText(id)} M lausn.`;
 }
 
 /** Where the worksheet's last part is: the teacher's precipitation of KI with Pb(NO₃)₂. */

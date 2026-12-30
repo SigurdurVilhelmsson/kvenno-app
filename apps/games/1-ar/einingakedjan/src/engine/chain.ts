@@ -205,10 +205,10 @@ export function correctionPrompt(
 
     // A repair that is not the right one says why it does not work and stops
     // there: the student is asked again, so it must not name the one that does.
-    let addStepExplanation = `Rétt. Keðjan endar í ${here} og þarf ${missing} í viðbót til að komast í ${goal}.`;
+    let addStepExplanation = `Rétt. Keðjan endar í einingunni ${here} og þarf ${missing} í viðbót til að komast í ${goal}.`;
     let removeExplanation = 'Nei. Þá færirðu þig lengra frá markinu, ekki nær því.';
     if (removeIsShorter) {
-      addStepExplanation = `Það gengi upp, en það er lengri leiðin. Keðjan endar í ${here} og þarf ${missing} í viðbót til að komast í ${goal}.`;
+      addStepExplanation = `Það gengi upp, en það er lengri leiðin. Keðjan endar í einingunni ${here} og þarf ${missing} í viðbót til að komast í ${goal}.`;
       removeExplanation = overshot
         ? `Rétt. Keðjan fór einu hlutfalli of langt. Án síðasta hlutfallsins endar hún í ${goal}.`
         : `Rétt. Síðasta hlutfallið leiddi þig frá markinu. Án þess ertu aftur í ${formatSignature(
@@ -220,7 +220,7 @@ export function correctionPrompt(
     }
 
     return {
-      problem: `Einingarnar styttust út í hverju skrefi, en keðjan endar í ${here}, ekki ${goal}.`,
+      problem: `Einingarnar styttust út í hverju skrefi, en keðjan endar í einingunni ${here}, ekki ${goal}.`,
       question: 'Hvað þarf að gera?',
       options: [
         {
@@ -269,7 +269,7 @@ export function correctionPrompt(
     let addStepExplanation =
       'Þú þarft ekkert millistig hér. Hlutfallið sem þú valdir nær beint á milli.';
     if (alreadyThere) {
-      flipExplanation = `Þá styttist ${currentUnit} út, en keðjan var þegar komin í mark, og þú lendir aftur í ${landsIn}.`;
+      flipExplanation = `Þá styttist ${currentUnit} út, en keðjan var þegar komin í mark og þú lendir aftur í ${landsIn}.`;
       removeExplanation = `Rétt. Keðjan var þegar komin í ${goal}, svo þetta hlutfall á ekki heima í henni.`;
     } else if (!flipIsOnRoute) {
       flipExplanation = `Þá styttist ${currentUnit} út, en þú lendir í ${landsIn}, sem er ekki nær ${goal} en ${currentUnit}.`;
@@ -283,7 +283,7 @@ export function correctionPrompt(
       problem: `Ekkert styttist út. Þú varst með ${currentUnit}, en ${formatSignature({
         num: [{ unit: ratio.den.unit, species: ratio.den.species }],
         den: [],
-      })} stendur í nefnaranum og á sér enga samsvörun. Útkoman verður ${garbage}, og sú eining er merkingarlaus.`,
+      })} stendur í nefnaranum og á sér enga samsvörun. Útkoman verður ${garbage} og sú eining er merkingarlaus.`,
       question: 'Hvað þarf að laga?',
       options: [
         {

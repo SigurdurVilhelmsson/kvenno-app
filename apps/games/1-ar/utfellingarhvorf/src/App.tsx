@@ -69,7 +69,7 @@ const PHASES: {
   {
     id: 'aefa',
     name: '2. Auðleyst eða torleyst?',
-    description: 'Segðu til um hvort efnið leysist í vatni, og hvaða regla ræður því.',
+    description: 'Segðu til um hvort efnið leysist í vatni og hvaða regla ræður því.',
     tone: 2,
     icon: '✏️',
   },
@@ -183,7 +183,7 @@ function App() {
         {screen === 'menu' && (
           <div className="mx-auto max-w-2xl">
             <p className="mb-8 text-center text-lg text-warm-600 phone:sr-only">
-              Hvenær myndast fast efni þegar tveimur tærum lausnum er hellt saman, og hvernig er því
+              Hvenær myndast fast efni þegar tveimur tærum lausnum er hellt saman og hvernig er því
               lýst með jöfnu?
             </p>
 

@@ -20,7 +20,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { Leysnireglur } from './Leysnireglur';
 import {
   arrangement,
   givesSolid,
@@ -31,6 +30,7 @@ import {
   testsThatAlwaysSuffice,
   type Naming,
 } from '../data/glosin';
+import { Leysnireglur } from './Leysnireglur';
 
 /**
  * Hvað er í glösunum? The last application of the solubility rules.
@@ -408,7 +408,7 @@ export function GlosinScreen({ round, onComplete, onBack }: Props) {
         ))}
       </ul>
       <p className="mt-1" data-glosin-colour>
-        Botnfallið er teiknað hvítt í öllum reitunum, þótt sum þeirra séu lituð í raun.
+        Botnfallið er teiknað hvítt í öllum reitunum, þótt sum botnföll séu lituð í raun.
       </p>
       {run.isRight && (
         <p className="mt-2" data-glosin-enough>

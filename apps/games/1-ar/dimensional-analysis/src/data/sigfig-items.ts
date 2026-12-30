@@ -39,7 +39,7 @@ export const RULES: Rule[] = [
   {
     n: 1,
     title: 'Allir tölustafir aðrir en núll eru markverðir',
-    body: 'Ef stafurinn er 1–9 telur hann. Alltaf.',
+    body: 'Ef stafurinn er 1–9 telst hann með. Alltaf.',
     examples: [
       { written: '7', count: 1, why: 'einn tölustafur, einn markverður' },
       { written: '123', count: 3, why: 'þrír tölustafir, enginn þeirra núll' },
@@ -47,17 +47,17 @@ export const RULES: Rule[] = [
   },
   {
     n: 2,
-    title: 'Núll milli annarra tölustafa telja',
+    title: 'Núll milli annarra tölustafa teljast með',
     body: 'Núll sem er innilokað á milli markverðra stafa er sjálft markvert.',
     examples: [
-      { written: '101', count: 3, why: 'núllið er innilokað milli tveggja eina' },
+      { written: '101', count: 3, why: 'núllið er innilokað milli 1 og 1' },
       { written: '50,07', count: 4, why: 'bæði núllin eru innilokuð' },
     ],
   },
   {
     n: 3,
-    title: 'Núll fremst telja aldrei',
-    body: 'Þau segja bara hvar komman stendur — þau mæla ekkert.',
+    title: 'Núll fremst teljast aldrei með',
+    body: 'Þau segja bara hvar komman stendur en mæla ekkert.',
     examples: [
       { written: '0,5', count: 1, why: 'núllið fremst staðsetur bara kommuna' },
       { written: '0,00450', count: 3, why: 'aðeins 4, 5 og aftasta 0 eru markverð' },
@@ -65,7 +65,7 @@ export const RULES: Rule[] = [
   },
   {
     n: 4,
-    title: 'Núll aftast telja ef þau standa á eftir kommu',
+    title: 'Núll aftast teljast með ef þau standa á eftir kommu',
     body: 'Í heilli tölu eins og 1200 er óvíst hvort núllin aftast voru mæld eða segja bara hvar komman stendur. Staðalform, til dæmis 1,200 × 10³, sker úr. Sé talan aðeins skrifuð 1200 gerum við ráð fyrir að núllin telji ekki.',
     examples: [
       { written: '1200', count: 2, why: 'óvíst hvort núllin voru mæld, svo þau teljast ekki' },
@@ -223,7 +223,7 @@ export const ARITHMETIC_ITEMS: ArithmeticItem[] = [
     answer: sigFigsAfterMultiply(['2,50', null]),
     nudge: 'Aðeins mælingar takmarka svarið. Hvor talan hér er mæling og hvor er skilgreining?',
     explanation:
-      'Hér er aðeins ein mæling: 2,50 með 3 markverða stafi. Umreikningsstuðullinn 1000 mg í grammi er skilgreining, ekki mæling — hann takmarkar ekkert. Þetta er reglan sem öll einingagreining hvílir á.',
+      'Hér er aðeins ein mæling: 2,50 með 3 markverða stafi. Umreikningsstuðullinn 1000 mg í grammi er skilgreining en ekki mæling og takmarkar því ekkert. Þetta er reglan sem öll einingagreining hvílir á.',
   },
   {
     id: 'a4',
@@ -231,7 +231,7 @@ export const ARITHMETIC_ITEMS: ArithmeticItem[] = [
     kind: 'summa',
     answer: decimalPlacesAfterAdd(['100', '1,234']),
     explanation:
-      'Í samlagningu ræður fæsti fjöldi AUKASTAFA, ekki markverðra stafa. 100 hefur 0 aukastafi, svo svarið fær 0 aukastafi: 101. Hefðirðu notað margföldunarregluna hefðirðu fengið 1 markverðan staf, sem gefur 100 — annað svar.',
+      'Í samlagningu ræður minnsti fjöldi AUKASTAFA, ekki markverðra stafa. 100 hefur 0 aukastafi, svo svarið fær 0 aukastafi: 101. Hefðirðu notað margföldunarregluna hefðirðu fengið 1 markverðan staf og þar með 100, sem er annað svar.',
   },
   {
     id: 'a5',

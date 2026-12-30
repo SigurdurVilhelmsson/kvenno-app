@@ -30,9 +30,9 @@ vi.mock('../components/UnitCancellationVisualizer', async (importOriginal) => {
   };
 });
 
-import { clockPastNextGuard } from './next-guard-clock';
 import { Level2 } from '../components/Level2';
 import { level2Problems } from '../data/problems';
+import { clockPastNextGuard } from './next-guard-clock';
 
 const label = (factor: string) => factor.split(' / ').join('');
 
@@ -50,7 +50,7 @@ it('never shows the next problem with the previous chain', () => {
   const next = level2Problems[index + 1];
   render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} problems={level2Problems.slice(index)} />);
   fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
-  fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
   for (const factor of level2Problems[index].correctPath) {
     fireEvent.click(screen.getAllByRole('button').find((b) => b.textContent === label(factor))!);
   }

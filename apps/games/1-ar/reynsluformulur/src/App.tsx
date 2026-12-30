@@ -60,7 +60,7 @@ const PHASES: {
   {
     id: 'beita',
     name: '3. Sameindaformúla og bruni',
-    description: 'Finndu sameindaformúlu út frá mólmassa, og formúlu efnis sem er brennt.',
+    description: 'Finndu sameindaformúlu út frá mólmassa og formúlu efnis sem er brennt.',
     tone: 3,
     icon: '🎯',
   },
@@ -178,7 +178,7 @@ function App() {
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju reynsluformúlur?</h2>
               <p className="text-sm text-amber-700">
                 Þegar nýtt efni finnst, til dæmis í plöntu, þekkir enginn formúlu þess. Sýni er
-                brennt og myndefnin vigtuð, og þá sést hve stór hluti massans er kolefni og hve stór
+                brennt og myndefnin vigtuð og þá sést hve stór hluti massans er kolefni og hve stór
                 vetni. Út frá því er reynsluformúlan reiknuð.
               </p>
             </div>

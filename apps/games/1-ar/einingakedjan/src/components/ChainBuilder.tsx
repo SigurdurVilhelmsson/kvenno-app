@@ -34,11 +34,6 @@ import {
   useScreenTop,
 } from '@shared/utils';
 
-import { ChainRow } from './ChainRow';
-import { PoolCard } from './RatioCard';
-import { SolveTrace } from './SolveTrace';
-import { UnitsDisplay } from './UnitsDisplay';
-import { UnitText } from './UnitText';
 import type { Problem } from '../data/problems';
 import { ratioById } from '../data/ratios';
 import {
@@ -49,6 +44,11 @@ import {
   type FixAction,
 } from '../engine/chain';
 import { flip, formatAnswer, formatSignature, orient, type Orientation } from '../engine/units';
+import { ChainRow } from './ChainRow';
+import { PoolCard } from './RatioCard';
+import { SolveTrace } from './SolveTrace';
+import { UnitsDisplay } from './UnitsDisplay';
+import { UnitText } from './UnitText';
 
 /** How long each step of the worked solution stays on screen before the next appears. */
 const STEP_REVEAL_MS = 1200;
@@ -492,8 +492,8 @@ export function ChainBuilder({
         <UnitText
           text={
             predicted.held
-              ? `Keðjan endar í ${ended}, eins og þú spáðir${result.status === 'solved' ? '' : ', en það er ekki markið'}.`
-              : `Þú spáðir ${predicted.label}, en keðjan endar í ${ended}.`
+              ? `Keðjan endar í einingunni ${ended}, eins og þú spáðir${result.status === 'solved' ? '' : ', en það er ekki markið'}.`
+              : `Þú spáðir einingunni ${predicted.label}, en keðjan endar í einingunni ${ended}.`
           }
         />
       </p>

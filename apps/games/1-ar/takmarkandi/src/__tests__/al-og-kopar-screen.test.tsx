@@ -212,7 +212,7 @@ describe('Ál og kopar on screen', () => {
       'Í byrjun (mól)',
       'Breyting (mól)',
       'Mól í lokin (mól)',
-      'Massi í lok (g)',
+      'Massi í lokin (g)',
     ]);
     // The line on what was weighed waits until the salt has been on the balance.
     expect(document.querySelector('[data-record-note]')).toBeNull();
@@ -221,7 +221,7 @@ describe('Ál og kopar on screen', () => {
     expect(cells('Massi í byrjun (g)')).toEqual(['·', '·', '0', '0']);
     expect(cells('Mólmassi (g/mól)')).toEqual(['26,98', '·', '·', '63,55']);
     expect(cells('Í byrjun (mól)')).toEqual(['·', '·', '0', '0']);
-    for (const row of ['Breyting (mól)', 'Mól í lokin (mól)', 'Massi í lok (g)']) {
+    for (const row of ['Breyting (mól)', 'Mól í lokin (mól)', 'Massi í lokin (g)']) {
       expect(cells(row)).toEqual(['·', '·', '·', '·']);
     }
   });
@@ -570,7 +570,7 @@ describe('Ál og kopar on screen', () => {
 
     expect(screen.getByText(`${STEPS}/${STEPS}`)).toBeTruthy();
     answer(one, 'endMasses');
-    expect(cells('Massi í lok (g)')).toEqual([
+    expect(cells('Massi í lokin (g)')).toEqual([
       one.endMass.al.text,
       '0',
       one.endMass.alcl3.text,

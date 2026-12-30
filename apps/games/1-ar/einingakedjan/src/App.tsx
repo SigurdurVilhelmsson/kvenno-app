@@ -67,8 +67,7 @@ const CARDS: {
     tone: 1,
     icon: '💡',
     title: '1. Hlutfall sem brot',
-    description:
-      'Hvert hlutfall má skrifa sem brot á tvo vegu: mólmassa, eðlismassa og stuðla í efnajöfnu.',
+    description: 'Mólmassa, eðlismassa og stuðla í efnajöfnu má skrifa sem brot á tvo vegu.',
   },
   {
     id: 'leidakort',

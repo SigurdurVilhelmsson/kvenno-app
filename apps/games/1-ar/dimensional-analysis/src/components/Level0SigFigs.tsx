@@ -255,8 +255,8 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
           </div>
           <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 phone:p-3">
             <strong>Af hverju skiptir þetta máli?</strong> Vog sem sýnir 2,50 g segir að massinn
-            liggi milli 2,495 og 2,505 g. Skrifirðu 2,5 g hefurðu sagt milli 2,45 og 2,55 — tíu
-            sinnum grófari fullyrðing um sömu mælinguna.
+            liggi milli 2,495 og 2,505 g. Skrifirðu 2,5 g hefurðu sagt milli 2,45 og 2,55, sem er
+            tíu sinnum grófari fullyrðing um sömu mælinguna.
           </div>
         </div>
         <button type="button" onClick={() => setTeaching(false)} className={ORANGE}>
@@ -278,10 +278,10 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
           run.restart();
         }}
       >
-        Á þessar reglur reynir aftur í 3. hluta. Mundu tvennt: í margföldun og deilingu ræður fæsti
-        fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti fæsti fjöldi{' '}
-        <strong>aukastafa</strong> — og umreikningsstuðlar eins og 1000 mg í grammi eru
-        skilgreiningar, ekki mælingar, svo þeir takmarka ekkert.
+        Á þessar reglur reynir aftur í 3. hluta. Mundu tvennt. Í margföldun og deilingu ræður
+        minnsti fjöldi <strong>markverðra stafa</strong>, í samlagningu og frádrætti minnsti fjöldi{' '}
+        <strong>aukastafa</strong>. Umreikningsstuðlar eins og 1000 mg í grammi eru skilgreiningar,
+        ekki mælingar, svo þeir takmarka ekkert.
       </ResultScreen>
     );
   }
@@ -327,7 +327,7 @@ export function Level0SigFigs({ onComplete, onBack }: Props) {
     if (written === 'stafir') {
       return (
         `Talan þín er rétt en hún er ekki skrifuð með ${item.figures} markverðum stöfum. ` +
-        'Núll aftast er ekki skraut — það er hluti af fullyrðingunni um nákvæmni.' +
+        'Núll aftast er ekki skraut heldur hluti af fullyrðingunni um nákvæmni.' +
         (/^[+-]?\d+[.,]$/.test(entry.mantissa.trim())
           ? ' Komma aftast, án tölustafa á eftir, breytir engu (regla 4).'
           : '')

@@ -316,7 +316,7 @@ describe('the prediction', () => {
     expect(text).toContain('Rétt!');
     expect(text).toContain('Spáin stóðst');
     expect(text).not.toContain('Spáin stóðst ekki');
-    expect(text).toContain('Keðjan endar í atóm Mg, eins og þú spáðir.');
+    expect(text).toContain('Keðjan endar í einingunni atóm Mg, eins og þú spáðir.');
   });
 
   it('that did not hold says what was predicted and where the chain ends', () => {
@@ -329,7 +329,7 @@ describe('the prediction', () => {
     // The chain is right all the same: a prediction is never the verdict.
     expect(text).toContain('Rétt!');
     expect(text).toContain('Spáin stóðst ekki');
-    expect(text).toContain('Þú spáðir g Mg, en keðjan endar í atóm Mg.');
+    expect(text).toContain('Þú spáðir einingunni g Mg, en keðjan endar í einingunni atóm Mg.');
   });
 
   it('that held for a chain that breaks is still a prediction that held', () => {
@@ -343,7 +343,7 @@ describe('the prediction', () => {
     expect(text).toContain('Spáin stóðst');
     expect(text).not.toContain('Spáin stóðst ekki');
     expect(text).toContain(
-      'Keðjan endar í g Mg·g Mg / mól Mg, eins og þú spáðir, en það er ekki markið.'
+      'Keðjan endar í einingunni g Mg·g Mg / mól Mg, eins og þú spáðir, en það er ekki markið.'
     );
   });
 
@@ -422,7 +422,7 @@ describe('a chain that stops short is told how many cards it still needs', () =>
     const verdict = checkFix(view, 'Bæta við hlutfalli aftast');
     expect(verdict.textContent).toContain('Rétt!');
     expect(verdict.textContent).toContain(
-      'Keðjan endar í mól Mg og þarf tvö hlutföll í viðbót til að komast í g MgO'
+      'Keðjan endar í einingunni mól Mg og þarf tvö hlutföll í viðbót til að komast í g MgO'
     );
   });
 });

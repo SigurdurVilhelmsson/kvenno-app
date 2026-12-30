@@ -48,7 +48,7 @@ describe('Level 2 with a three-problem set', () => {
     const onComplete = vi.fn();
     const { container } = render(<Level2 onComplete={onComplete} onBack={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Byrja' }));
-    fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
     // The section bar's line: the share of the run reached, the open problem included.
     const bar = () => container.querySelector<HTMLElement>('.bg-kvenno-orange.h-full')!;
     // jsdom prints a width to six significant digits, so it is compared to three decimals.

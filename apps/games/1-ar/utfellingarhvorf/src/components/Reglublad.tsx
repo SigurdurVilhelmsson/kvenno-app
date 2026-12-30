@@ -343,7 +343,7 @@ export function ReglubladTafla({ bar, first, onNext }: PageProps & { onNext: () 
           Reglublaðið þitt og tafla kennslubókarinnar
         </h2>
         <p className="mb-4 text-warm-700 phone:mb-3 phone:text-sm">
-          Reglurnar þínar eru þær sömu og í kennslubókinni. Hún byggir á fleiri söltum en þú sást í
+          Reglurnar þínar eru þær sömu og í kennslubókinni. Hún byggist á fleiri söltum en þú sást í
           Kanna, svo hún nefnir fleiri jónir og fleiri undantekningar.
         </p>
 

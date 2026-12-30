@@ -84,8 +84,8 @@ export function checkAnswer(
  * answer off by a factor of 1000, never by a half or a fifth. That question is
  * now the wrong route of the two problem types that have the step.
  */
-export const FAR_OFF = 'Talsvert frá. Athugaðu einingarnar og hvort réttar tölur fóru í formúluna';
-export const ML_SLIP = 'Athugaðu hvort þú breyttir mL í L';
+export const FAR_OFF = 'Talsvert frá. Athugaðu einingarnar og hvort réttar tölur fóru í formúluna.';
+export const ML_SLIP = 'Athugaðu hvort þú breyttir mL í L.';
 
 /** The slip an answer came from, when it lands on one of the problem's wrong routes. */
 export function matchedSlip(
@@ -117,6 +117,6 @@ export function getContextualFeedback(userValue: number, correctAnswer: number):
   } else if (percentError > 5) {
     return 'Nálægt. Farðu aftur yfir útreikninginn.';
   } else {
-    return 'Mjög nálægt, en svarið má muna 2 % í mesta lagi. Námundaðu ekki fyrr en í lokin.';
+    return 'Mjög nálægt, en hér má muna 2 % í mesta lagi. Námundaðu ekki fyrr en í lokin.';
   }
 }

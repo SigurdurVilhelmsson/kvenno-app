@@ -21,7 +21,7 @@ describe('Einingagreining is in Icelandic only', () => {
   it.each(['is', 'en', 'pl', 'de'])('reads Icelandic with %s saved as the language', (saved) => {
     localStorage.setItem('kvenno-language', saved);
     render(<App />);
-    expect(screen.getByText('Kvennaskólinn - Efnafræði 1. ár')).toBeTruthy();
+    expect(screen.getByText('Kvennaskólinn – Efnafræði 1. ár')).toBeTruthy();
     expect(screen.getByText('1. Umreikningsstuðlar')).toBeTruthy();
     expect(
       screen.getByText('Finndu villur, veldu stystu leiðina og reiknaðu í fleiri skrefum')

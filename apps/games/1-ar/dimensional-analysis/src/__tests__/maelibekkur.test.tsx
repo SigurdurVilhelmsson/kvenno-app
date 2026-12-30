@@ -120,7 +120,7 @@ describe('the two predictions', () => {
     // One eye above the water, and what it reads is open.
     const picture = document.querySelector('[data-sight]')!;
     expect(picture.getAttribute('data-sight')).toBe('open');
-    expect(picture.getAttribute('aria-label')).toMatch(/er það sem spurt er um\.$/);
+    expect(picture.getAttribute('aria-label')).toMatch(/Spurt er hvað lesið er af kvarðanum\.$/);
     expect(picture.querySelectorAll('[data-sees]')).toHaveLength(0);
     expect(picture.textContent).not.toMatch(/\d/);
   });
@@ -288,7 +288,7 @@ describe("Mæliblað: the worksheet's two tables", () => {
     expect(row('Reglustika')).toEqual(['Lengd', '0,1 cm', '± 0,05 cm']);
     press('Næsta');
     expect(row('Reglustika')).toEqual(['Lengd', '0,1 cm', '± 0,05 cm']);
-    expect(row('Mæliglas lítið')).toEqual(['Rúmmál', '·', '·']);
+    expect(row('Minna mæliglas')).toEqual(['Rúmmál', '·', '·']);
   });
 
   it('keeps focus on the lab action from one act to the next, then moves it to the fields', () => {

@@ -136,7 +136,7 @@ describe('2. Frá formúlu til nafns', () => {
     typeName(challenge.correctName);
     check();
     expect(verdictText()).toContain('Rétt!');
-    expect(verdictText()).toContain('Efnið telst ekki með');
+    expect(verdictText()).toContain('efnið telst ekki með');
   });
 });
 

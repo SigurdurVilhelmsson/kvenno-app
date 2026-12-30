@@ -159,13 +159,13 @@ describe('a step', () => {
     const across = visit(al, start, at(1, 'g'));
     expect(across.route).toEqual(start);
     expect(across.line).toBe(
-      'Ekkert eitt hlutfall breytir {g af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir (atóm eða sameindir), hvorki grömm né millilítra.'
+      'Ekkert eitt hlutfall breytir {g af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir (atóm, sameindir eða formúlueiningar), hvorki grömm né millilítra.'
     );
     expect(visit(al, start, at(0, 'eindir')).line).toBe(
       'Ekkert eitt hlutfall breytir {g af Al} í {atóm af Al}. Það er stöð á milli.'
     );
     expect(stepLine(al, at(0, 'mól'), at(1, 'g'))).toBe(
-      'Ekkert eitt hlutfall breytir {mólum af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir (atóm eða sameindir), hvorki grömm né millilítra.'
+      'Ekkert eitt hlutfall breytir {mólum af Al} í {g af Al₂O₃}. Stuðlarnir í jöfnunni telja mól og eindir (atóm, sameindir eða formúlueiningar), hvorki grömm né millilítra.'
     );
     expect(stepLine(al, at(0, 'mól'), at(1, 'eindir'))).toBe(
       'Ekkert eitt hlutfall breytir {mólum af Al} í {formúlueiningar af Al₂O₃}. Stuðlarnir bera saman mól og mól eða eindir og eindir.'

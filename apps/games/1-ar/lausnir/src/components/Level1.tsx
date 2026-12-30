@@ -13,6 +13,7 @@ import {
   type PracticeRun,
 } from '@shared/components';
 import {
+  counted,
   focusTarget,
   formatDecimal,
   revealSpan,
@@ -169,7 +170,7 @@ export function Level1({ onComplete, onBack }: Level1Props) {
             revealed
           />
           <InfoBox heading="Eindirnar á myndunum" level={2} className="mt-3">
-            Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ agnir. Hér
+            Hver doppa í glasinu stendur fyrir 0,01 mól af uppleysta efninu, um 6 × 10²¹ eindir. Hér
             er hún kölluð eind.
           </InfoBox>
           <InfoBox kind="remember" level={2} className="mt-3">
@@ -372,7 +373,7 @@ function Bench({
       )}
       <div className="rounded-lg bg-warm-50 p-2 text-center">
         <div className="mb-1 text-xs text-warm-600">
-          Mólstyrkur = mól ÷ lítrar, og ein eind er 0,01 mól
+          Mólstyrkur = mól ÷ lítrar og ein eind er 0,01 mól
         </div>
         <div className="font-mono text-sm text-warm-700">
           {molecules} × 0,01 mól ÷ {formatDecimal(volumeML / 1000, 3)} L ={' '}
@@ -409,7 +410,8 @@ function Bench({
                 {wide && (
                   <div className="min-w-0 flex-1 space-y-2">
                     <p className="text-center text-sm font-semibold text-warm-700">
-                      {molecules} eindir · {volumeML} mL · {formatDecimal(current, 2)} M
+                      {counted(molecules, 'eind', 'eindir')} · {volumeML} mL ·{' '}
+                      {formatDecimal(current, 2)} M
                     </p>
                     {facts}
                   </div>

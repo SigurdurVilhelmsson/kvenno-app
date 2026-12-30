@@ -263,7 +263,7 @@ export function whyText({ kind, sides }: JafnaMyndItem): string {
     const [term] = sides.left;
     return `{${framesText(term)}}. Stuðullinn telur sameindirnar og lágstafurinn atómin í hverri.`;
   }
-  return `Hver sameind á sinn ramma. Atómin eru jafn mörg beggja megin: {${atomsText(
+  return `Hver sameind á sinn ramma. Atómin eru jafnmörg beggja megin: {${atomsText(
     atomsOf(sides.left)
   )}}.`;
 }

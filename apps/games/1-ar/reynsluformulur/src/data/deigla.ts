@@ -83,7 +83,7 @@ export const CRUCIBLE_PAGE = {
 export const weighingLine = (heatings: number) =>
   `Eftir ${heatings}. hitun sýnir vogin {${grams(readingAfter(heatings))} g}.`;
 /** For a student who stops while the mass is still rising. */
-export const STILL_RISING = 'Massinn hækkaði við síðustu hitun. Er þá allt brunnið?';
+export const STILL_RISING = 'Massinn jókst við síðustu hitun. Er þá allt brunnið?';
 
 /** What the two subtractions give once the mass stands still. */
 export function crucibleFound(heatings: number): string[] {
@@ -129,7 +129,7 @@ export interface CruciblePrediction {
 export const BURNING: CruciblePrediction = {
   id: 'bruni',
   setup:
-    'Deigla er postulínsskál með loki. Bútur af magnesíumborða er hitaður í henni með lokið á og brennur að hvítu dufti.',
+    'Deigla er postulínsskál með loki. Bútur af magnesíumborða er hitaður í henni með lokið á og brennur og verður að hvítu dufti.',
   question: 'Hvað sýnir vogin þegar deiglan er vigtuð aftur?',
   options: [
     { id: 'minna', label: 'Minni massa en áður' },
@@ -138,7 +138,7 @@ export const BURNING: CruciblePrediction = {
   ],
   outcome: 'meira',
   explanation: [
-    `Massinn hækkaði um {${grams(gainAfter(FIRST_HEATING))} g}. Magnesíumið tók til sín súrefni úr loftinu, og súrefnið vegur líka.`,
+    `Massinn jókst um {${grams(gainAfter(FIRST_HEATING))} g}. Magnesíumið tók til sín súrefni úr loftinu og súrefnið vegur líka.`,
     'Viður léttist þegar hann brennur af því að koldíoxíðið og vatnsgufan rjúka burt. Hér verður myndefnið eftir í deiglunni.',
   ],
 };
@@ -188,7 +188,7 @@ export const ATOMS: CruciblePrediction = {
   question: 'Af hvoru eru fleiri atóm í duftinu?',
   options: [
     { id: 'magnesium', label: 'Af magnesíum' },
-    { id: 'jafnt', label: 'Jafn mörg af báðum' },
+    { id: 'jafnt', label: 'Jafnmörg af báðum' },
     { id: 'surefni', label: 'Af súrefni' },
   ],
   outcome: 'jafnt',

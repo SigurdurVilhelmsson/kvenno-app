@@ -57,7 +57,7 @@ export const challenges: Challenge[] = [
     id: 'C4',
     type: 'orientation',
     title: 'Snúningur stuðuls',
-    instruction: 'Prófaðu báða stuðla. Hver virkar til að breyta km í m?',
+    instruction: 'Prófaðu báða stuðlana. Hvor þeirra breytir km í m?',
     hints: {
       topic: 'Þetta snýst um stefnu umreikningsstuðla.',
       strategy: 'Einingin sem á að hverfa þarf að vera í nefnara.',
@@ -87,7 +87,7 @@ export const challenges: Challenge[] = [
     instruction: 'Byggðu keðjuna til að breyta 1 klukkustund í sekúndur. Veldu rétta stuðla!',
     hints: {
       topic: 'Hér þarf líka tvo umreikningsstuðla, nú með tímaeiningum.',
-      strategy: 'Byrjaðu með klst → mín, síðan mín → s. Einingin sem á að hverfa fer í nefnara.',
+      strategy: 'Byrjaðu á klst → mín, síðan mín → s. Einingin sem á að hverfa fer í nefnara.',
       method: 'klst styttist út með klst í nefnara, mín styttist út með mín í nefnara.',
       solution: 'Skref 1: (60 mín / 1 klst), Skref 2: (60 s / 1 mín)',
     },
@@ -105,7 +105,7 @@ export const cancellationVariants: Record<string, 'mL-to-L' | 'mg-to-kg' | 'time
 /** Success messages keyed by challenge type */
 export const successMessages: Record<string, string> = {
   equivalence: 'Þú skildir að mismunandi tölur með mismunandi einingum geta táknað sama magn!',
-  factor_building: 'Þú bjóst til stuðul sem jafngildir 1, lykilhugtak í einingagreiningu!',
+  factor_building: 'Þú bjóst til stuðul sem jafngildir 1. Öll einingagreining notar slíka stuðla.',
   cancellation: 'Þú sást hvernig einingarnar styttast út þegar þær eru eins!',
   orientation: 'Þú lærðir að einingin sem á að hverfa þarf að vera í nefnara!',
 };

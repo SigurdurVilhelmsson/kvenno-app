@@ -243,12 +243,12 @@ export function Level({ config, onBack, onComplete }: LevelProps) {
       return NOT_REDUCED;
     }
     if (unbalanced.length === 0) {
-      return 'Efnajafnan lítur út fyrir að vera stillt — ýttu á Athuga!';
+      return 'Efnajafnan lítur út fyrir að vera stillt. Ýttu á Athuga.';
     }
     const el = unbalanced[0];
     const direction =
-      el.left < el.right ? 'Auktu stuðla á vinstri hlið.' : 'Auktu stuðla á hægri hlið.';
-    return `${el.element} er óstillt: ${el.left} á vinstri, ${el.right} á hægri. ${direction}`;
+      el.left < el.right ? 'Hækkaðu stuðul vinstra megin.' : 'Hækkaðu stuðul hægra megin.';
+    return `${el.element} er óstillt: ${el.left} vinstra megin, ${el.right} hægra megin. ${direction}`;
   };
 
   const page = `min-h-screen bg-gradient-to-b ${config.bgFrom} to-white px-3 py-4 sm:p-4 phone:pt-2`;

@@ -296,12 +296,12 @@ export function TemperaturePicture({
       {/* Bubbles are named only once they are drawn: before the answer, they would be the answer. */}
       <PictureKey>
         {compound.type === 'solid'
-          ? 'Doppurnar eru uppleyst efni, kornin á botninum óuppleyst. Leysnin er í 100 g af vatni.'
+          ? 'Doppurnar eru uppleyst efni, kornin á botninum óuppleyst. Leysnin á við 100 g af vatni.'
           : `${
               showAfter && tempAfter > tempBefore
                 ? 'Doppurnar eru uppleyst gas, loftbólurnar gas á leið úr vatninu.'
                 : 'Doppurnar sýna hve mikið gas getur verið uppleyst í vatninu.'
-            } Leysnin er í 100 g af vatni, með hreint gas yfir því við 1 atm.`}
+            } Leysnin á við 100 g af vatni, með hreint gas yfir því við 1 atm.`}
       </PictureKey>
     </div>
   );

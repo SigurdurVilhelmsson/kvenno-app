@@ -124,7 +124,7 @@ function expectVerdictFocused() {
 
 /** Part 2's first problem, built in click mode with its right chain, and `typed` as its value. */
 function answerLevel2(typed: string) {
-  press(button(/Skipta í hnappalista/));
+  press(button(/Skipta yfir í hnappalista/));
   for (const factor of level2Problems[0].correctPath) {
     const label = factor.split(' / ').join('');
     press(screen.getAllByRole('button').find((b) => b.textContent === label)!);

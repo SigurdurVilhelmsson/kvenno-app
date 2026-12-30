@@ -4134,7 +4134,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Byrja'] },
-        { click: 'Skipta í hnappalista' },
+        { click: 'Skipta yfir í hnappalista' },
         { css: 'main button[aria-pressed]' },
         { fill: ['#da-l2-answer', '999'] },
         { clickRole: ['button', 'Athuga'] },
@@ -4147,7 +4147,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [
         { css: '[data-level-card="2"]' },
         { clickRole: ['button', 'Byrja'] },
-        { click: 'Skipta í hnappalista' },
+        { click: 'Skipta yfir í hnappalista' },
         { css: 'main button[aria-pressed]' },
         { fill: ['#da-l2-answer', '999'] },
         { clickRole: ['button', 'Athuga'] },
@@ -5648,20 +5648,20 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
         answer: [
-          { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '0'] },
-          { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '0'] },
+          { fill: ['input[aria-label="Massi í 1 móli fyrir N"]', '0'] },
+          { fill: ['input[aria-label="Massi í 1 móli fyrir H"]', '0'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Reyna aftur' },
         advance: {
           steps: [
-            { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'] },
-            { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'] },
+            { fill: ['input[aria-label="Massi í 1 móli fyrir N"]', '14,007'] },
+            { fill: ['input[aria-label="Massi í 1 móli fyrir H"]', '3,024'] },
           ],
           next: { role: 'button', name: 'Athuga' },
         },
         together: [
-          [{ css: '[data-item-start]' }, { css: 'input[aria-label="Massi í 1 mól fyrir H"]' }],
+          [{ css: '[data-item-start]' }, { css: 'input[aria-label="Massi í 1 móli fyrir H"]' }],
         ],
         viewports: ['android', 'iphone', 'se', 'landscape'],
         typed: true,
@@ -5673,8 +5673,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 2 — prósentusamsetning, massaprósenta',
       steps: [
         { clickRole: ['button', '2. Reikna reynsluformúlu'] },
-        { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'] },
-        { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'] },
+        { fill: ['input[aria-label="Massi í 1 móli fyrir N"]', '14,007'] },
+        { fill: ['input[aria-label="Massi í 1 móli fyrir H"]', '3,024'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
@@ -5698,8 +5698,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 2 — prósentusamsetning, prósentur réttar',
       steps: [
         { clickRole: ['button', '2. Reikna reynsluformúlu'] },
-        { fill: ['input[aria-label="Massi í 1 mól fyrir N"]', '14,007'] },
-        { fill: ['input[aria-label="Massi í 1 mól fyrir H"]', '3,024'] },
+        { fill: ['input[aria-label="Massi í 1 móli fyrir N"]', '14,007'] },
+        { fill: ['input[aria-label="Massi í 1 móli fyrir H"]', '3,024'] },
         { clickRole: ['button', 'Athuga'] },
         { fill: ['input[aria-label="Massaprósenta fyrir N"]', '82,24'] },
         { fill: ['input[aria-label="Massaprósenta fyrir H"]', '17,76'] },

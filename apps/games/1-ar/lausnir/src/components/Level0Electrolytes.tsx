@@ -121,7 +121,7 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
               </li>
               <li>
                 <strong>Veik sýra eða veikur basi</strong> klofnar aðeins að hluta. Jónirnar eru
-                fáar, svo hún er veikur rafkleyfi.
+                fáar, svo efnið er veikur rafkleyfi.
               </li>
               <li>
                 <strong>Önnur sameindaefni</strong>, til dæmis sykur, leysast upp án þess að mynda
@@ -164,7 +164,7 @@ export function Level0Electrolytes({ onComplete, onBack }: Props) {
         }}
       >
         Nú veistu hvað verður um efnið þegar það leysist. Næst er spurt hversu mikið af því er í
-        lausninni. Það er styrkur, og um hann er næsti hluti, Styrkur lausnar.
+        lausninni. Það er styrkur og um hann er næsti hluti, Styrkur lausnar.
       </ResultScreen>
     );
   }

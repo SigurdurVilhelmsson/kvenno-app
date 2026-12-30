@@ -223,7 +223,7 @@ export function Level2({ title, onBack, onComplete }: Level2Props) {
       </div>
       {/* Balanced on a phone, so it breaks before the brackets, not inside them. */}
       <div className="text-sm text-warm-600 phone:text-balance">
-        {count} eindir (stuðull: {reactant.coeff})
+        Eindir: {count} (stuðull: {reactant.coeff})
       </div>
     </div>
   );

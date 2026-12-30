@@ -104,10 +104,12 @@ describe('a Level 2 run', () => {
     for (const problem of problems) {
       const q = problem.questionText;
       if (q.includes(STP_LABEL)) {
-        asked.add(q.startsWith('Hvaða rúmmál') ? 'moles_to_gas_volume' : 'gas_volume_to_moles');
+        asked.add(
+          q.startsWith('Hve margir lítrar') ? 'moles_to_gas_volume' : 'gas_volume_to_moles'
+        );
       } else if (ASKS_FOR_ATOMS.test(q)) asked.add('moles_to_element_atoms');
       else if (/Hversu mörg mól eru í .* g af/.test(q)) asked.add('mass_to_moles');
-      else if (/Hvað vega .* mól/.test(q)) asked.add('moles_to_mass');
+      else if (/Hve mörg grömm eru .* mól/.test(q)) asked.add('moles_to_mass');
       else if (/Hversu margar (sameindir|formúlueiningar)/.test(q)) asked.add('moles_to_particles');
       else if (/Hversu mörg mól eru .* sameindir/.test(q)) asked.add('particles_to_moles');
     }

@@ -76,10 +76,10 @@ function clickModeButton(text: string): HTMLButtonElement {
   return found as HTMLButtonElement;
 }
 function toClickMode() {
-  fireEvent.click(screen.getByRole('button', { name: /Skipta í hnappalista/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í hnappalista/ }));
 }
 function toDragMode() {
-  fireEvent.click(screen.getByRole('button', { name: /Skipta í keðjusmíð/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Skipta yfir í keðjusmíð/ }));
 }
 function submit(answer: string) {
   fireEvent.change(screen.getByPlaceholderText('Sláðu inn svar'), { target: { value: answer } });
@@ -187,12 +187,12 @@ describe('Level 2 — the mode toggle names a layout', () => {
     // toggle now names the layout it leads to: the plain buttons, or the
     // builder with its chain.
     renderLevel();
-    const toggle = screen.getByRole('button', { name: /^Skipta í / });
-    expect(toggle.textContent?.trim()).toBe('Skipta í hnappalista');
+    const toggle = screen.getByRole('button', { name: /^Skipta yfir í / });
+    expect(toggle.textContent?.trim()).toBe('Skipta yfir í hnappalista');
     expect(pool()).toBeTruthy(); // the builder is what shows now
 
     fireEvent.click(toggle);
-    expect(toggle.textContent?.trim()).toBe('Skipta í keðjusmíð');
+    expect(toggle.textContent?.trim()).toBe('Skipta yfir í keðjusmíð');
     expect(document.querySelector('.items-pool')).toBeNull(); // the buttons show now
 
     expect(document.body.textContent).not.toMatch(/smella-ham|draga-ham/);

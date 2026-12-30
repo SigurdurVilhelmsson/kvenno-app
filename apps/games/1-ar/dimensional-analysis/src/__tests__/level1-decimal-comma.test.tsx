@@ -83,7 +83,7 @@ describe('Part 1 prints the decimal comma', () => {
 
     block(/^500 mL$/);
     block(halfLitre);
-    expect(container.textContent).toContain('500 mL og 0,5 L er sama rúmmálið!');
+    expect(container.textContent).toContain('500 mL og 0,5 L eru sama rúmmálið!');
     expectCommas(container, 'C2 solved');
   });
 
