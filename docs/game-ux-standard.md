@@ -729,6 +729,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/lotukerfid`           | Aligned: menu, Atómsmiðjan (an atom changed one particle at a time), Smíðað eftir pöntun, Mynstrið (the table built by the student), three parts, Frumefnatilraunin (class lab). |
 | `1-ar/nafnakerfid`          | Aligned: menu, Jónapúsl (ions fitted together), three parts, Frá nafni til formúlu. |
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts, Hvar eru flest atóm?. |
+| `1-ar/upprifjun-mol`        | Aligned from the start (2026-12-30): two mixed practices for EFNA2MH03's exams, one item of each topic in a new order, with links to what was missed. |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Frá grömmum í kJ, Tengjaorka, the two benches. |
 | `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |
 | `2-ar/kinetics`             | Aligned: menu, three parts, Arrheniusarjafnan after the second, Orkurit með mörgum skrefum after the third, Hraðatilraunin (class lab), then Nærmynd and Heildað hraðalögmál as `Ítarefni`. |
@@ -737,6 +738,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `2-ar/lewis-structures`     | Aligned: menu, three parts (walkthrough, board), Kanna, Besta myndin.     |
 | `2-ar/vsepr-geometry`       | Aligned: menu, Kanna, three parts (part 2 one run), a polarity practice, σ- og π-tengi í stærri sameindum (line drawings, for EFNA3LÍ05). |
 | `2-ar/intermolecular-forces` | Aligned: menu, Kanna, three parts, Hvar verkar vetnistengið?, Nærmynd, Fasabreytingar og fasarit, Leysni, Samþynningareiginleikar. |
+| `2-ar/upprifjun-orka`       | Aligned from the start (2026-12-30): the same two practices for EFNA2EH05's exams. |
 | `3-ar/gas-law-challenge`    | Aligned: menu, Kanna (the laws from the student's own readings), Nærmynd, four parts, the first three in Keppnishamur too, Magnesíumtilraunin and Blöðrutilraunin (class labs). |
 | `3-ar/jafnvaegisfasti`      | Aligned: menu, Kanna (a search for the constant), Nærmynd, three parts (part 2 has four tasks and one count). |
 | `3-ar/equilibrium-shifter`  | Aligned: menu, Jafnvægistilraunin (class lab), Æfingahamur and Keppnishamur, each a run of ten. |

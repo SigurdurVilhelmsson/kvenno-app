@@ -3698,6 +3698,35 @@ const countedLoop = (
 ): LoopCheck =>
   sectionLoop(answer, { signature: { css: `[aria-label$=" af ${total}"]` }, ...more });
 /**
+ * The two mixed reviews (`1-ar/upprifjun-mol`, `2-ar/upprifjun-orka`). `mobile-games.spec.ts` does
+ * not seed the draw, so a path answers whatever comes up: the first option, or a 9 in every field.
+ */
+const REVIEW_ANSWER: ScreenStep[] = [
+  { css: 'main [role="radio"], main [data-item] input, main input' },
+  { press: '9' },
+  // An equation has up to four fields. On an option these presses change nothing.
+  ...[1, 2, 3].flatMap((): ScreenStep[] => [{ press: 'Tab' }, { press: '9' }]),
+];
+const reviewScreens = (mid: number, final: number): GameScreen[] => [
+  { name: 'Valmynd', steps: [{ wait: 300 }] },
+  ...(
+    [
+      ['aefingaprof', mid],
+      ['lokaprof', final],
+    ] as const
+  ).flatMap(([id, total]): GameScreen[] => [
+    {
+      name: id,
+      steps: sectionOpen(id),
+      loop: countedLoop(total, REVIEW_ANSWER),
+    },
+    {
+      name: `${id}-svar`,
+      steps: [...sectionOpen(id), ...REVIEW_ANSWER, { clickRole: ['button', 'Athuga'] }],
+    },
+  ]),
+];
+/**
  * Hendni (`3-ar/hendni`): Kanna, where a molecule's mirror image is turned until it lies on the
  * molecule or never does, and three counted sections.
  */
@@ -8189,6 +8218,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
   ],
+  '1-ar/upprifjun-mol': reviewScreens(9, 12),
+  '2-ar/upprifjun-orka': reviewScreens(12, 12),
   '1-ar/einingakedjan': [
     {
       name: 'Valmynd',

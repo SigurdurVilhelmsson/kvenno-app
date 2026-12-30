@@ -11335,6 +11335,15 @@ grams). The table prints − and + itself, so the student types only amounts.
 - [ ] Read the practice once: the teaching page, the four reasons offered in the first step and what
       a wrong row is told.
 
+**Upprifjun í EFNA2MH03 and Upprifjun í EFNA2EH05**, two new games, each last on its year's page: a
+mixed set for the practice exam and one for the final, one item of each topic in a new order. The
+result links to the section that practises what was missed. Each topic has three items (17 topics in
+the first, 15 in the second), so a student meets new ones three times.
+
+- [ ] Read the items once, by playing each set or in `src/data/topics.ts` of each game.
+- [ ] Is the choice of topics right for each exam? The practice exam sets hold 9 and 12, the finals 12.
+- [ ] Open both on a real phone.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

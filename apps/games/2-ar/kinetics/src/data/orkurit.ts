@@ -1,5 +1,15 @@
+import {
+  activationEnergies,
+  deltaH,
+  energyText,
+  letterOf,
+  placeAt,
+  slowStep,
+  stepsOf,
+  type Place,
+  type Profile,
+} from '@shared/components/Orkurit';
 import type { ChoiceItem } from '@shared/components/Sections';
-import { formatDecimal } from '@shared/utils';
 import { fixed, type Slip, type Target } from '@shared/utils/labRun';
 
 /**
@@ -15,8 +25,6 @@ import { fixed, type Slip, type Target } from '@shared/utils/labRun';
 /** The section's name, on its menu card, its bar and its result. */
 export const ORKURIT_TITLE = 'Orkurit með mörgum skrefum';
 
-export type Profile = readonly number[];
-
 export const PROFILES = {
   teaching: [0, 60, 20, 45, -30],
   threeSteps: [0, 40, 20, 90, 10, 30, -20],
@@ -30,34 +38,8 @@ export const PROFILES = {
   matchEndothermic: [0, 80, 50, 65, 30],
 } satisfies Record<string, Profile>;
 
-export const stepsOf = (profile: Profile): number => (profile.length - 1) / 2;
-
-/** What each step climbs, from the bottom before it to its own top. */
-export const activationEnergies = (profile: Profile): number[] =>
-  Array.from({ length: stepsOf(profile) }, (_, i) => profile[2 * i + 1] - profile[2 * i]);
-
-/** The step with the highest Ea, counted from 1. */
-export function slowStep(profile: Profile): number {
-  const energies = activationEnergies(profile);
-  return energies.indexOf(Math.max(...energies)) + 1;
-}
-
-export const deltaH = (profile: Profile): number => profile[profile.length - 1] - profile[0];
-
-export type Place = 'hvarfefni' | 'tindur' | 'milliefni' | 'myndefni';
-export const placeAt = (profile: Profile, index: number): Place =>
-  index === 0
-    ? 'hvarfefni'
-    : index === profile.length - 1
-      ? 'myndefni'
-      : index % 2 === 1
-        ? 'tindur'
-        : 'milliefni';
-
-export const letterOf = (index: number): string => 'ABCDEFGHI'[index];
-
-/** An energy as the drawing prints it, with a real minus sign. */
-export const energyText = (value: number): string => formatDecimal(value, 0).replace('-', '−');
+export { activationEnergies, deltaH, energyText, letterOf, placeAt, slowStep, stepsOf };
+export type { Place, Profile };
 
 // ------------------------------------------------------------ places on the curve
 

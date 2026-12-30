@@ -27,16 +27,16 @@ const NOTHING_DONE: SectionsProgress = { kanna: false, results: {} };
 
 /**
  * A game's screens: the menu, its Kanna and its counted sections, with what is kept between
- * visits. `open` is the section on screen, or null while the menu is.
+ * visits. `open` is the section on screen, or null while the menu is. A review has no Kanna.
  */
 export function useSections(
   progressKey: string,
   sections: readonly SectionCard[],
-  Kanna: (props: { onBack: () => void; onComplete: () => void }) => ReactNode
+  Kanna?: (props: { onBack: () => void; onComplete: () => void }) => ReactNode
 ) {
   const [screen, setScreen] = useScreen<string>('menu', [
     'menu',
-    'kanna',
+    ...(Kanna ? ['kanna'] : []),
     ...sections.map(({ id }) => id),
   ]);
   const { progress, updateProgress, resetProgress } = useGameProgress<SectionsProgress>(
@@ -47,7 +47,8 @@ export function useSections(
   const started = kanna || Object.keys(results).length > 0;
 
   // Back on the menu a phone reveals the first card not yet done, and focus goes to it.
-  const nextCard = kanna ? (sections.find(({ id }) => !results[id])?.id ?? null) : 'kanna';
+  const nextCard =
+    kanna || !Kanna ? (sections.find(({ id }) => !results[id])?.id ?? null) : 'kanna';
   useScreenTop(screen, {
     anyWidth: true,
     target: () =>
@@ -77,7 +78,7 @@ export function useSections(
           }}
         />
       ) : (
-        <Kanna onBack={toMenu} onComplete={() => updateProgress({ kanna: true })} />
+        Kanna && <Kanna onBack={toMenu} onComplete={() => updateProgress({ kanna: true })} />
       )}
     </main>
   );
@@ -151,10 +152,14 @@ export function SectionCards({ of, part }: { of: Sections; part?: string }) {
     });
 }
 
-/** How far the student is. The numbered parts count: a mixed practice shows its own result. */
+/**
+ * How far the student is. The numbered parts count, since a mixed practice shows its own result.
+ * A review has no numbered part, so there every section counts.
+ */
 export function SectionsDone({ of }: { of: Sections }) {
   if (!of.started) return null;
-  const parts = of.sections.filter(({ tone }) => tone !== 'aefing');
+  const numbered = of.sections.filter(({ tone }) => tone !== 'aefing');
+  const parts = numbered.length > 0 ? numbered : of.sections;
   const done = parts.filter(({ id }) => of.results[id]).length;
   return (
     <MenuProgress onReset={of.resetProgress} className="mt-6 phone:mt-4">

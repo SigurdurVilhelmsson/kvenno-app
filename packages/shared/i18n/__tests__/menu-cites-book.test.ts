@@ -27,7 +27,8 @@ const games = ['1-ar', '2-ar', '3-ar'].flatMap((year) =>
     .map((g) => `${year}/${g}`)
 );
 
-const CITATION = /Kafl(?:i \d+|ar \d+(?:–\d+| og \d+)) — Efnafræði 2e/;
+// A review covers several chapters, so a list is allowed: `Kaflar 4–7, 10, 12 og 20`.
+const CITATION = /Kafl(?:i \d+|ar (?:\d+–\d+|\d+(?:–\d+)?(?:, \d+)* og \d+)) — Efnafræði 2e/;
 
 describe('every game menu cites the Icelandic book', () => {
   it('finds all the games', () => {

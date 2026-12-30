@@ -16,9 +16,9 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 37 chemistry games (single-file HTML, except the 3 Three.js ones)
-│       ├── 1-ar/         # 10 games for year 1
-│       ├── 2-ar/         # 8 games for year 2
+│   └── games/            # 39 chemistry games (single-file HTML, except the 3 Three.js ones)
+│       ├── 1-ar/         # 11 games for year 1
+│       ├── 2-ar/         # 9 games for year 2
 │       └── 3-ar/         # 19 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
@@ -519,9 +519,16 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 ### Game inventory
 
-**Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan
-**Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging
+**Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan, upprifjun-mol
+**Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging, upprifjun-orka
 **Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein
+
+**Two of them are mixed reviews (2026-12-30), one for each spring course:** `1-ar/upprifjun-mol`
+(EFNA2MH03) and `2-ar/upprifjun-orka` (EFNA2EH05), each with a set for the practice exam and one for
+the final. `ReviewSection` in `packages/shared/components/Sections/` asks one item of every topic in a
+new order and links what was missed to the section that practises it. A review stands last on the
+hub and is no step of the `Námsleiðin` line; the two `chain-string.test.ts` hold that. The class's tests
+set the kinds of task only: no question or number is copied from them.
 
 ### Curriculum chains
 

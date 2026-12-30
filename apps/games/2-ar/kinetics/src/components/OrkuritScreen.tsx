@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { InfoBox, LabField, OptionList } from '@shared/components';
+import { Orkurit } from '@shared/components/Orkurit';
 import {
   CountedSection,
   OneTask,
@@ -32,7 +33,6 @@ import {
   type EnergyItem,
   type PlacesItem,
 } from '../data/orkurit';
-import { Orkurit } from './Orkurit';
 
 /** Room between the question and the curve it is about. */
 const under = (drawing: ReactNode) => <div className="mt-3 phone:mt-2">{drawing}</div>;

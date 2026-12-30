@@ -16,6 +16,8 @@ export interface NumberItem {
   label: string;
   unit: string;
   target: Target;
+  /** The answer can be negative (`LabField`). */
+  signed?: boolean;
   hint: string;
   /** The working, for after a right answer or a second wrong one. */
   why: string;
@@ -41,6 +43,7 @@ export const numberTask = (item: NumberItem, given?: ReactNode): Task<Typed> => 
         onChange={(typed) => change({ typed })}
         onEnter={enter}
         disabled={answered}
+        signed={item.signed}
       />
     </div>
   ),

@@ -1,4 +1,4 @@
-import { deltaH, energyText, letterOf, placeAt, type Profile } from '../data/orkurit';
+import { deltaH, energyText, letterOf, placeAt, type Profile } from './profile';
 
 const WIDTH = 340;
 const HEIGHT = 200;

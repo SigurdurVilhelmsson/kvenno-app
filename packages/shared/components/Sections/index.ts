@@ -13,6 +13,15 @@ export {
 export { anyTask, OneTask, type AnyTask, type ControlProps, type Task } from './Task';
 export { choiceTask } from './choiceTask';
 export { numberTask, type NumberItem } from './numberTask';
+export {
+  blanksTask,
+  commonFactor,
+  equationTask,
+  equationText,
+  type Blank,
+  type BlanksItem,
+} from './blanksTask';
+export { ReviewSection, type Practised, type ReviewTopic } from './Review';
 export type { ChoiceItem } from './choice';
 export {
   KannaCard,
@@ -25,3 +34,4 @@ export {
 } from './menu';
 export { RuleQuestion, type Rule } from './RuleQuestion';
 export { Words } from './Words';
+export { threeFigures, workedTarget } from './worked';
