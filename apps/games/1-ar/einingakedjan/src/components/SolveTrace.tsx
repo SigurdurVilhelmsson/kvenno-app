@@ -1,6 +1,6 @@
+import { asPrinted, formatNumber, type StepResult } from '../engine/units';
 import { RatioFraction } from './RatioCard';
 import { UnitsDisplay } from './UnitsDisplay';
-import { asPrinted, formatNumber, type StepResult } from '../engine/units';
 
 interface SolveTraceProps {
   start: StepResult['before'];
@@ -59,11 +59,11 @@ export function SolveTrace({ start, steps, revealed, failedStep, startLabel }: S
                 marks={step.marks.quantity}
                 valueLabel={index === 0 ? startLabel : formatNumber(carried[index])}
               />
-              <span aria-hidden="true" className="text-warm-400">
+              <span aria-hidden="true" className="text-warm-500">
                 ×
               </span>
               <RatioFraction ratio={step.ratio} marks={step.marks.ratio} />
-              <span aria-hidden="true" className="text-warm-400">
+              <span aria-hidden="true" className="text-warm-500">
                 =
               </span>
               <UnitsDisplay

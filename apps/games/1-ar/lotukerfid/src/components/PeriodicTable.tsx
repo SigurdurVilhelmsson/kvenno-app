@@ -165,18 +165,18 @@ function ElementCell({
       `}
     >
       {/* Below md the cell is wide enough for readable text only if the
-          number and the category badge share the top row; from md the badge
-          returns to its corner and the number to the centre. On a phone the
+          number and the category badge share the top row; from md each takes a
+          corner of its own. On a phone the
           three lines sit without padding or leading, so a cell is 46 px square
           and the whole table stands on one screen with its question. */}
       <span className="flex w-full items-start justify-between gap-0.5 px-px md:contents">
-        <span className="text-xs md:text-[10px] text-warm-500 leading-none">
+        <span className="text-xs md:absolute md:left-1 md:top-0.5 md:text-[10px] text-warm-500 leading-none">
           {element.atomicNumber}
         </span>
         {showCategory && (
           <span
             aria-hidden="true"
-            className="md:absolute md:top-0 md:right-0.5 text-xs md:text-[8px] font-semibold opacity-70 leading-none"
+            className="md:absolute md:top-0.5 md:right-1 text-xs md:text-[10px] font-semibold leading-none"
           >
             {CATEGORY_ABBR[element.category]}
           </span>
@@ -186,7 +186,7 @@ function ElementCell({
         {element.symbol}
       </span>
       <span
-        className="text-xs md:text-[9px] font-mono leading-none"
+        className="text-xs md:text-[10px] font-mono leading-none"
         aria-hidden={showMass ? undefined : true}
       >
         {showMass ? formatDecimal(element.atomicMass, 1) : '\u00A0'}

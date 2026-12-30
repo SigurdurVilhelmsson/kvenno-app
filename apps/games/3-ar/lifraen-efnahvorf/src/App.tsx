@@ -153,7 +153,7 @@ function App() {
             <strong>Námsleiðin:</strong> Lífræn nafnagift → VSEPR-rúmfræði → <u>Lífræn efnahvörf</u>{' '}
             → Hendni → Sykrur → Fituefni → Prótein
           </div>
-          <div className="mt-2 text-center text-xs text-warm-400">Kafli 20 — Efnafræði 2e</div>
+          <div className="mt-2 text-center text-xs text-warm-500">Kafli 20 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/3-ar/games/" />
 
           <SectionsDone of={sections} />

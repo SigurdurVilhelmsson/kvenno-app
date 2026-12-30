@@ -464,12 +464,12 @@ export function LewisGuidedMode({
               <span className="hidden phone:inline">Alls</span>
             </div>
           </div>
-          <div className="text-warm-400">−</div>
+          <div className="text-warm-500">−</div>
           <div className="text-center phone:flex phone:flex-row-reverse phone:items-baseline phone:gap-1">
             <div className="text-2xl font-bold text-warm-800 phone:text-lg">{electronsUsed}</div>
             <div className="text-xs text-warm-500">Notaðar</div>
           </div>
-          <div className="text-warm-400">=</div>
+          <div className="text-warm-500">=</div>
           <div className="text-center phone:flex phone:flex-row-reverse phone:items-baseline phone:gap-1">
             <div
               className={`text-2xl font-bold phone:text-lg ${electronsRemaining === 0 ? 'text-teal-700' : 'text-warm-800'}`}
@@ -490,7 +490,7 @@ export function LewisGuidedMode({
       className="bg-white rounded-lg p-4 sm:p-5 mb-4 shadow-xs phone:p-3 phone:mb-3"
     >
       <div className="flex items-center gap-2 mb-3 phone:mb-2">
-        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold bg-kvenno-orange phone:w-7 phone:h-7 phone:shrink-0">
+        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold bg-kvenno-orange-600 phone:w-7 phone:h-7 phone:shrink-0">
           {currentStep + 1}
         </div>
         <h4 data-item-start className="font-bold text-warm-800">
@@ -512,15 +512,15 @@ export function LewisGuidedMode({
                 if (idx !== atoms.findIndex((a) => a.symbol === atom.symbol)) return null;
                 return (
                   <div key={atom.symbol} className="flex items-center gap-1">
-                    {idx > 0 && <span className="text-warm-400">+</span>}
+                    {idx > 0 && <span className="text-warm-500">+</span>}
                     <span className="bg-white px-2 py-1 rounded text-warm-800">
                       {atom.symbol}: {count} × {atom.valenceElectrons}
                     </span>
                   </div>
                 );
               })}
-              <span className="text-warm-400">=</span>
-              <span className="text-warm-400">?</span>
+              <span className="text-warm-500">=</span>
+              <span className="text-warm-500">?</span>
             </div>
           </div>
 

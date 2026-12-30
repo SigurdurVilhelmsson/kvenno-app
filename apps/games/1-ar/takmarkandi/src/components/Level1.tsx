@@ -97,7 +97,7 @@ function buildQuestions(): Question[] {
 const QUESTION = 'Hvort hvarfefnið klárast fyrst?';
 
 const BYRJA =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 /**
  * Part 1: one teaching page, then eight pictures of two reactants and the

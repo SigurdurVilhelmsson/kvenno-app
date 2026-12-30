@@ -512,12 +512,12 @@ export function LewisDrawingCanvas({
               <div className="text-xl font-bold text-warm-800">{totalElectrons}</div>
               <div className="text-xs text-warm-500">Rafeindir alls</div>
             </div>
-            <div className="text-warm-400 text-lg">−</div>
+            <div className="text-warm-500 text-lg">−</div>
             <div>
               <div className="text-xl font-bold text-warm-800">{electronsUsed}</div>
               <div className="text-xs text-warm-500">Notaðar</div>
             </div>
-            <div className="text-warm-400 text-lg">=</div>
+            <div className="text-warm-500 text-lg">=</div>
             <div>
               <div className={`text-xl font-bold ${remainingColor}`}>{printDecimal(remaining)}</div>
               <div className="text-xs text-warm-500">Eftir</div>

@@ -426,7 +426,7 @@ export function MoleculeBuilder({
         <div
           className={`text-center text-2xl font-bold ${
             compound.color === 'sky'
-              ? 'text-sky-600'
+              ? 'text-sky-700'
               : compound.color === 'purple'
                 ? 'text-purple-600'
                 : 'text-warm-700'

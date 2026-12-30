@@ -57,7 +57,7 @@ function Choice<T extends string>({
           onClick={() => onChange(option.value)}
           className={`px-3 py-2 pointer-coarse:min-h-11 text-sm font-semibold transition-colors ${
             value === option.value
-              ? 'bg-kvenno-orange text-white'
+              ? 'bg-kvenno-orange-600 text-white'
               : 'bg-white text-warm-700 hover:bg-warm-100'
           }`}
         >
@@ -207,14 +207,12 @@ export function PeriodicTable({
           the fixed header and footer around a scrolling table return. */}
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[95dvh] overflow-y-auto overscroll-contain md:overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="sticky top-0 z-20 md:static md:z-auto bg-kvenno-orange text-white p-3 md:p-4 flex justify-between items-center shrink-0">
+        <div className="sticky top-0 z-20 md:static md:z-auto bg-kvenno-orange-600 text-white p-3 md:p-4 flex justify-between items-center shrink-0">
           <div>
             <h2 id="periodic-table-title" className="text-xl md:text-2xl font-bold">
               Lotukerfið
             </h2>
-            <p className="text-xs md:text-sm opacity-90">
-              Ýttu á frumefni til að sjá nánari upplýsingar.
-            </p>
+            <p className="text-xs md:text-sm">Ýttu á frumefni til að sjá nánari upplýsingar.</p>
           </div>
           <button
             ref={closeButtonRef}
@@ -296,7 +294,7 @@ export function PeriodicTable({
                   {Array.from({ length: 18 }, (_, i) => (
                     <div
                       key={`group-${i + 1}`}
-                      className="text-center text-xs text-warm-400 font-semibold py-1"
+                      className="text-center text-xs text-warm-500 font-semibold py-1"
                     >
                       <span className="sr-only">Flokkur </span>
                       {i + 1}
@@ -427,7 +425,7 @@ export function PeriodicTable({
                 type="button"
                 onClick={() => setSelectedElement(null)}
                 aria-label="Loka nánari upplýsingum"
-                className="shrink-0 pointer-coarse:min-w-11 pointer-coarse:min-h-11 text-warm-400 hover:text-warm-600 text-xl"
+                className="shrink-0 pointer-coarse:min-w-11 pointer-coarse:min-h-11 text-warm-500 hover:text-warm-600 text-xl"
               >
                 ×
               </button>

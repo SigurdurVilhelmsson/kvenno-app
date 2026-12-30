@@ -102,7 +102,7 @@ export function ExploreOnward({ boxRef, buttonRef, children, onNext }: ExploreOn
         ref={buttonRef}
         type="button"
         onClick={armed(onNext)}
-        className="mt-3 w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600 phone:mt-2"
+        className="mt-3 w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700 phone:mt-2"
       >
         Áfram
       </button>

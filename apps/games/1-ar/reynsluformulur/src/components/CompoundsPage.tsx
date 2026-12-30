@@ -219,7 +219,7 @@ export function CompoundsPage({ onDone }: { onDone: () => void }) {
         <button
           type="button"
           onClick={onDone}
-          className="w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600"
+          className="w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700"
         >
           Áfram
         </button>

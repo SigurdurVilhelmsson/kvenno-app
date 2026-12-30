@@ -18,10 +18,10 @@ interface UnitBlockProps {
 }
 
 const colorClasses = {
-  blue: 'bg-blue-500 text-white border-blue-600',
-  green: 'bg-green-500 text-white border-green-600',
-  orange: 'bg-orange-500 text-white border-orange-600',
-  red: 'bg-red-500 text-white border-red-600',
+  blue: 'bg-blue-700 text-white border-blue-800',
+  green: 'bg-green-700 text-white border-green-800',
+  orange: 'bg-orange-700 text-white border-orange-800',
+  red: 'bg-red-700 text-white border-red-800',
   gray: 'bg-warm-400 text-warm-200 border-warm-500',
 };
 
@@ -214,7 +214,7 @@ export function ConversionFactorBlock({
         {formatDecimal(numeratorValue)} {numeratorUnit}
       </div>
       <div className="w-full h-0.5 bg-warm-800 my-1" />
-      <div className={`font-bold text-green-600 ${sizeStyles[size].text}`}>
+      <div className={`font-bold text-green-700 ${sizeStyles[size].text}`}>
         {formatDecimal(denominatorValue)} {denominatorUnit}
       </div>
     </button>

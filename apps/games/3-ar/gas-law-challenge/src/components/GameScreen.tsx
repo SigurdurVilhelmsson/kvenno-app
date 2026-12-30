@@ -699,11 +699,11 @@ export function GameScreen({
           <h3 className="font-bold text-blue-900 mb-2 phone:mb-1 phone:text-sm">Árangur:</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-sm phone:min-[360px]:grid-cols-4 phone:gap-1 phone:text-xs">
             <div>
-              <div className="text-2xl font-bold text-yellow-600 phone:text-lg">{stats.score}</div>
+              <div className="text-2xl font-bold text-yellow-700 phone:text-lg">{stats.score}</div>
               <div className="text-warm-600">Stig</div>
             </div>
             <div>
-              <div className="text-2xl font-bold text-green-600 phone:text-lg">
+              <div className="text-2xl font-bold text-green-700 phone:text-lg">
                 {stats.correctAnswers}/{stats.questionsAnswered}
               </div>
               <div className="text-warm-600">Rétt</div>

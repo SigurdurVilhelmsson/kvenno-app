@@ -565,7 +565,7 @@ export function Level2({ title, onBack, onComplete, initialProgress }: Level2Pro
             <button
               type="button"
               onClick={() => setShowIntro(false)}
-              className="w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600"
+              className="w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700"
             >
               Byrja
             </button>

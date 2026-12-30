@@ -105,7 +105,7 @@ function MeasuredTable({
             <td className="whitespace-nowrap py-2 font-semibold text-indigo-700">
               {ka === 'hidden' ? (
                 <>
-                  <span aria-hidden="true" className="text-warm-400">
+                  <span aria-hidden="true" className="text-warm-500">
                     ?
                   </span>
                   <span className="sr-only">falið þar til þú hefur spáð</span>
@@ -414,7 +414,7 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
               key="onward"
               type="button"
               onClick={armed(onComplete)}
-              className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+              className="game-btn w-full rounded-xl bg-kvenno-orange-600 px-4 py-3 font-bold text-white hover:bg-kvenno-orange-700"
             >
               Áfram
             </button>
@@ -423,7 +423,7 @@ export function ExploreScreen({ onComplete, onBack }: ExploreScreenProps) {
               key="predict"
               type="button"
               onClick={armed(() => setStage('spa'))}
-              className="game-btn w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600"
+              className="game-btn w-full rounded-xl bg-kvenno-orange-600 px-4 py-3 font-bold text-white hover:bg-kvenno-orange-700"
             >
               Áfram
             </button>

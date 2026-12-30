@@ -191,8 +191,9 @@ read it before using any of these. Design: `docs/plans/2026-09-23-vertical-scrol
 **`bg-kvenno-orange-dark` is not a colour.** The theme defines `kvenno-orange` and
 `kvenno-orange-50` … `-900`; there is no `-dark`, and Tailwind emits nothing for an unknown colour.
 The games carried 76 such hover states, a focus ring and eight text colours until 2026-10-02, when
-they became `-600` (hover, ring) and `-700` (text on white, 5,7:1). Use those, as the shared
-`Button` does. `packages/shared/styles/__tests__/kvenno-orange-tokens.test.ts` fails on any shade
+they became `-600` and `-700`. **Since 2026-12-30 a button with white text is `-600` (`#c04e0e`,
+4,8:1) and `-700` on hover**, as the shared `Button` is, since white on the brand orange is 3,0:1; the
+faintest text grey is `warm-500`. `readable-contrast.test.ts` holds both. `packages/shared/styles/__tests__/kvenno-orange-tokens.test.ts` fails on any shade
 the theme does not define.
 
 **Removed (Aug 2026):** `ParticleCelebration`/`useParticleCelebration`, `AnimatedBackground`, and

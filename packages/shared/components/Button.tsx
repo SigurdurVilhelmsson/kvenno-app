@@ -11,7 +11,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-kvenno-orange text-white hover:bg-kvenno-orange-600 active:bg-kvenno-orange-700',
+  primary: 'bg-kvenno-orange-600 text-white hover:bg-kvenno-orange-700 active:bg-kvenno-orange-800',
   secondary:
     'border-[1.5px] border-kvenno-orange text-kvenno-orange-700 hover:bg-kvenno-orange-50 active:bg-kvenno-orange-100',
   ghost: 'text-warm-700 hover:bg-warm-100 active:bg-warm-200',

@@ -2,9 +2,9 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode, type Re
 
 import { revealInline, useIsPhone } from '@shared/utils';
 
+import type { OrientedRatio, Quantity } from '../engine/units';
 import { ChainCard } from './RatioCard';
 import { UnitsDisplay } from './UnitsDisplay';
-import type { OrientedRatio, Quantity } from '../engine/units';
 
 interface ChainRowProps {
   start: Quantity;
@@ -132,7 +132,7 @@ export function ChainRow({
           data-chain-card=""
           className="flex min-w-0 items-center gap-3 phone:shrink-0 phone:gap-1.5"
         >
-          <span aria-hidden="true" className="text-warm-400">
+          <span aria-hidden="true" className="text-warm-500">
             ×
           </span>
           <ChainCard

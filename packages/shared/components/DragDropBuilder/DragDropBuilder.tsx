@@ -357,7 +357,7 @@ export function DragDropBuilder({
         data-drop-pool
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 mb-2">
-          <div className="text-xs font-medium text-gray-500">{poolLabel}</div>
+          <div className="text-xs font-medium text-gray-600">{poolLabel}</div>
           {/* What a picked-up item is waiting for — the one cue tap-to-place needs */}
           <div className="text-xs font-medium text-blue-700" aria-live="polite">
             {selectedId !== null &&
@@ -373,7 +373,7 @@ export function DragDropBuilder({
           `}
         >
           {poolItems.length === 0 && (
-            <div className="text-gray-400 text-sm italic py-2">
+            <div className="text-gray-600 text-sm italic py-2">
               Öll atriðin eru komin á sinn stað
             </div>
           )}

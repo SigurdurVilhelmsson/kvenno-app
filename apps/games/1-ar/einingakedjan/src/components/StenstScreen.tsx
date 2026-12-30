@@ -150,7 +150,7 @@ function Teach({ onStart, onBack }: { onStart: () => void; onBack: () => void })
           <button
             type="button"
             onClick={onStart}
-            className="game-btn mt-4 w-full rounded-xl bg-kvenno-orange px-4 py-3 text-base font-bold text-white hover:bg-kvenno-orange-600 phone:mt-3"
+            className="game-btn mt-4 w-full rounded-xl bg-kvenno-orange-600 px-4 py-3 text-base font-bold text-white hover:bg-kvenno-orange-700 phone:mt-3"
           >
             Byrja
           </button>

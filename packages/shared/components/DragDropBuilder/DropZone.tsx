@@ -196,7 +196,7 @@ export function DropZone({
     >
       {/* Zone label */}
       {zone.label && (
-        <div className={`text-xs font-medium text-gray-500 mb-2 ${compact ? 'phone:sr-only' : ''}`}>
+        <div className={`text-xs font-medium text-gray-600 mb-2 ${compact ? 'phone:sr-only' : ''}`}>
           {zone.label}
         </div>
       )}
@@ -209,7 +209,7 @@ export function DropZone({
         `}
       >
         {items.length === 0 && zone.placeholder && (
-          <div className={`text-gray-400 text-sm italic py-2 ${compact ? 'phone:py-0.5' : ''}`}>
+          <div className={`text-gray-600 text-sm italic py-2 ${compact ? 'phone:py-0.5' : ''}`}>
             {zone.placeholder}
           </div>
         )}
@@ -261,7 +261,7 @@ export function DropZone({
 
       {/* Capacity indicator */}
       {showCapacity && (
-        <div className={`text-xs text-gray-400 mt-2 text-right ${compactCapacity}`}>
+        <div className={`text-xs text-gray-600 mt-2 text-right ${compactCapacity}`}>
           {items.length} / {zone.maxItems}
         </div>
       )}

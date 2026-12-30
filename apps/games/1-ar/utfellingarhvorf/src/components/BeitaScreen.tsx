@@ -89,7 +89,7 @@ const PREDICT_OPTIONS = [
 ];
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 const CHOSEN = 'border-kvenno-orange bg-orange-50 text-warm-900';
 const UNCHOSEN = 'border-warm-200 bg-white text-warm-700 hover:bg-warm-50';
 

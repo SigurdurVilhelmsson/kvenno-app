@@ -108,7 +108,7 @@ export function OptionList(props: OptionListProps) {
                 aria-hidden="true"
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 text-xs leading-none ${
                   chosen
-                    ? 'border-kvenno-orange bg-kvenno-orange text-white'
+                    ? 'border-kvenno-orange-600 bg-kvenno-orange-600 text-white'
                     : 'border-warm-400 bg-white text-transparent'
                 }`}
               >

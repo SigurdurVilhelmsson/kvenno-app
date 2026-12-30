@@ -60,7 +60,7 @@ export function AtomCounter({
                 </td>
                 <td className="py-1.5 phone:py-1 px-1 sm:px-2 text-center" aria-hidden="true">
                   {balanced ? (
-                    <span className="whitespace-nowrap text-green-600 font-bold text-base phone:text-sm">
+                    <span className="whitespace-nowrap text-green-700 font-bold text-base phone:text-sm">
                       ✓ stillt
                     </span>
                   ) : (

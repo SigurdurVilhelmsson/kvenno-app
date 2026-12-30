@@ -308,7 +308,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                           onClick={() => removePart(part)}
                           disabled={answered}
                           aria-label={`Fjarlægja ${part.text.trim()}`}
-                          className="min-h-[44px] rounded-lg bg-kvenno-orange px-4 py-2.5 text-sm font-medium text-white outline-none transition-colors hover:bg-kvenno-orange-600 focus-visible:ring-2 focus-visible:ring-kvenno-orange-600 focus-visible:ring-offset-1 disabled:opacity-70"
+                          className="min-h-[44px] rounded-lg bg-kvenno-orange-600 px-4 py-2.5 text-sm font-medium text-white outline-none transition-colors hover:bg-kvenno-orange-700 focus-visible:ring-2 focus-visible:ring-kvenno-orange-600 focus-visible:ring-offset-1 disabled:opacity-70"
                         >
                           {part.text}
                           {!answered && (

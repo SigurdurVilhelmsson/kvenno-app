@@ -91,7 +91,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           className={`
           min-w-[120px] sm:min-w-[150px] min-h-[50px] sm:min-h-[60px] p-3 sm:p-4 rounded-lg border-2 border-dashed
           flex items-center justify-center text-base sm:text-lg font-bold
-          ${numerator ? 'bg-blue-100 border-blue-400 text-blue-700' : 'bg-warm-100 border-warm-300 text-warm-400'}
+          ${numerator ? 'bg-blue-100 border-blue-400 text-blue-700' : 'bg-warm-100 border-warm-300 text-warm-500'}
         `}
         >
           {numerator ? blockLabel(numerator) : 'Teljari'}
@@ -105,7 +105,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           className={`
           min-w-[120px] sm:min-w-[150px] min-h-[50px] sm:min-h-[60px] p-3 sm:p-4 rounded-lg border-2 border-dashed
           flex items-center justify-center text-base sm:text-lg font-bold
-          ${denominator ? 'bg-green-100 border-green-400 text-green-700' : 'bg-warm-100 border-warm-300 text-warm-400'}
+          ${denominator ? 'bg-green-100 border-green-400 text-green-700' : 'bg-warm-100 border-warm-300 text-warm-500'}
         `}
         >
           {denominator ? blockLabel(denominator) : 'Nefnari'}
@@ -117,7 +117,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
             box's own `1 L / 1 L = 1,0`. */}
         {numerator && denominator && (
           <div
-            className={`mt-4 sm:mt-6 text-xl sm:text-2xl font-bold ${isCorrect ? 'text-green-600' : 'text-red-600'}`}
+            className={`mt-4 sm:mt-6 text-xl sm:text-2xl font-bold ${isCorrect ? 'text-green-700' : 'text-red-600'}`}
           >
             {isCorrect
               ? '= 1 ✓'
@@ -139,7 +139,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
             {blockLabel(numerator)} / {blockLabel(denominator)} ={' '}
             {numerator && denominator ? formatDecimal(numerator.value / denominator.value, 1) : '?'}
           </p>
-          <p className="text-red-500 text-xs mt-2">
+          <p className="text-red-700 text-xs mt-2">
             {numerator?.value === denominator?.value
               ? 'Brotið er jafnt og 1 en breytir engri einingu.'
               : 'Rúmmálin þurfa að vera jafnstór og hvort í sinni einingu.'}
@@ -156,7 +156,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
           <p className="text-red-600 text-sm">
             {blockLabel(numerator)} ≠ {blockLabel(denominator)}
           </p>
-          <p className="text-red-500 text-xs mt-2">
+          <p className="text-red-700 text-xs mt-2">
             Mundu: 1000 mL = 1 L. Þetta brot er ekki jafnt 1.
           </p>
         </div>
@@ -205,7 +205,7 @@ export function FactorBuildingChallenge({ onComplete, onAttempt }: FactorBuildin
             <strong>{blockLabel(numerator)}</strong> og <strong>{blockLabel(denominator)}</strong>{' '}
             eru sama rúmmálið!
           </p>
-          <p className="text-green-600 text-sm mt-1">Þess vegna er brotið = 1</p>
+          <p className="text-green-700 text-sm mt-1">Þess vegna er brotið = 1</p>
         </div>
       )}
     </div>

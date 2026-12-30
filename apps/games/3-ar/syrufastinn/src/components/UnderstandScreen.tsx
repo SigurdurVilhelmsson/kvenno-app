@@ -421,7 +421,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
             key="finish"
             type="button"
             onClick={armed(onComplete)}
-            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange-600 px-4 py-3 font-bold text-white hover:bg-kvenno-orange-700 phone:mt-4"
           >
             Byrja
           </button>
@@ -430,7 +430,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
             key="next"
             type="button"
             onClick={armed(() => setStep(step + 1))}
-            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange px-4 py-3 font-bold text-white hover:bg-kvenno-orange-600 phone:mt-4"
+            className="game-btn mt-6 w-full rounded-xl bg-kvenno-orange-600 px-4 py-3 font-bold text-white hover:bg-kvenno-orange-700 phone:mt-4"
           >
             Áfram
           </button>

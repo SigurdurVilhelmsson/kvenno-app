@@ -593,7 +593,7 @@ export function ChainBuilder({
               </span>
               <span
                 aria-hidden="true"
-                className="ml-4 rotate-90 text-warm-400 sm:ml-0 sm:rotate-0 phone:leading-none"
+                className="ml-4 rotate-90 text-warm-500 sm:ml-0 sm:rotate-0 phone:leading-none"
               >
                 →
               </span>

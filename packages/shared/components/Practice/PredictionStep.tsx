@@ -132,7 +132,7 @@ export function PredictionStep({
       type="button"
       disabled={picked === null}
       onClick={() => setRevealed(true)}
-      className="mt-4 w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed phone:mt-3"
+      className="mt-4 w-full bg-kvenno-orange-600 hover:bg-kvenno-orange-700 text-white font-bold py-3 px-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed phone:mt-3"
     >
       Sjá hvað gerist
     </button>
@@ -142,7 +142,7 @@ export function PredictionStep({
       type="button"
       ref={doneRef}
       onClick={armed(() => picked !== null && onDone(picked))}
-      className="mt-4 w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-3 rounded-xl transition-colors phone:mt-3"
+      className="mt-4 w-full bg-kvenno-orange-600 hover:bg-kvenno-orange-700 text-white font-bold py-3 px-3 rounded-xl transition-colors phone:mt-3"
     >
       Áfram
     </button>

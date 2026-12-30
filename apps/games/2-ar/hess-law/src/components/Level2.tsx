@@ -165,7 +165,7 @@ function EquationBlock({
         >
           {multiplied && (
             <>
-              <span className="text-orange-600 font-bold">{equation.multiplier} × </span>(
+              <span className="text-orange-700 font-bold">{equation.multiplier} × </span>(
             </>
           )}
           <span className="text-blue-700">
@@ -203,7 +203,7 @@ function EquationBlock({
           aria-label="Snúa við jöfnu"
           aria-pressed={equation.isReversed}
           className={`px-3 py-1 pointer-coarse:min-h-11 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors ${
-            equation.isReversed ? 'bg-blue-500 text-white' : 'bg-warm-200 hover:bg-blue-100'
+            equation.isReversed ? 'bg-blue-600 text-white' : 'bg-warm-200 hover:bg-blue-100'
           }`}
         >
           Snúa við
@@ -223,7 +223,7 @@ function EquationBlock({
               aria-pressed={equation.multiplier === n}
               className={`w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-lg text-sm font-bold transition-colors ${
                 equation.multiplier === n
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : 'bg-warm-200 hover:bg-blue-100'
               }`}
             >

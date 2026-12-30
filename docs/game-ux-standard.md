@@ -552,8 +552,11 @@ to the count.
 
 ## The colours
 
-- Orange (`kvenno-orange`) is the one primary action on a screen: `Athuga`, `Næsta`, `Byrja`,
-  `Áfram`, `Sjá hvað gerist`.
+- Orange is the one primary action on a screen: `Athuga`, `Næsta`, `Byrja`, `Áfram`, `Sjá hvað
+gerist`. A ground under white text is `kvenno-orange-600` (4,8:1), and `-700` under the pointer.
+  The brand's own orange is for the site's name, borders and marks: white on it is only 3,0:1.
+- The faintest grey for text is `warm-500`. `warm-400` is for a disabled button and nothing else
+  (`readable-contrast.test.ts` holds both, since 2026-12-30).
 - Yellow is help and a second try: `Vísbending`, `Reyna aftur`.
 - Grey is a second way that is not help: `Æfa aftur`, `Fyrra skref`, a game's own `Sleppa`.
 - Green and red appear only in a verdict, through `FeedbackPanel`.

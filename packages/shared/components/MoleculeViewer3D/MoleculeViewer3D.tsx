@@ -431,7 +431,7 @@ export function LoadingFallback({ text = 'Sæki þrívíddarsýn…' }: { text?:
   return (
     // pointer-events-none: a drag that starts on the text still reaches the canvas.
     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-      <div className="text-gray-500 text-sm whitespace-nowrap text-center">{text}</div>
+      <div className="text-gray-600 text-sm whitespace-nowrap text-center">{text}</div>
     </div>
   );
 }

@@ -21,7 +21,7 @@
 /* A unit that has been cancelled out by the step being shown. */
 .unit-cancelled {
   position: relative;
-  opacity: 0.45;
+  opacity: 0.7;
 }
 
 .unit-cancelled::after {

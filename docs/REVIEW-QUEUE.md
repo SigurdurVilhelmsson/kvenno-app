@@ -11168,6 +11168,17 @@ and 106 to 114.
 - [ ] **The pictograms' credit (question 97) goes in with the Íslenskubraut card rows**, since
       the printed sheets carry it and are rendered again there.
 
+### C104. The independent review's first fixes (2026-12-30)
+
+Siggi had all of efnafræði reviewed afresh on 2026-12-30 and answered "Fix 1, 2 and 5 first."
+
+**No. 5, text that is hard to read.** Buttons with white text are a darker orange (`#c04e0e` for
+`#f36b22`), and the grey of the chapter lines and other small text is darker. The brand orange itself
+is unchanged: the site's name, borders and marks keep it. Every recorded screen was scanned at phone
+size, and no text is under 4,5:1 but struck-out and disabled controls.
+
+- [ ] Look at the darker orange on a button and say if it is too far from the school's colour.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

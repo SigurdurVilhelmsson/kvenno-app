@@ -137,7 +137,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
                   data-mode-start={`challenge-${level}`}
                   aria-label={`Byrja keppni: ${LEVEL[level].name}`}
                   onClick={() => onOpen({ name: 'challenge', level })}
-                  className="rounded-lg bg-kvenno-orange px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-600"
+                  className="rounded-lg bg-kvenno-orange-600 px-3 py-2.5 font-semibold text-white hover:bg-kvenno-orange-700"
                 >
                   {LEVEL[level].name}
                   {best !== undefined && (
@@ -244,7 +244,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           <strong>Námsleiðin:</strong> Gaslögmál → Jafnvægisfastinn → Hliðrun jafnvægis →
           Sýrufastinn → Stuðpúðar → pH Títrun → Leysnijafnvægi → <u>Varmafræði</u>
         </div>
-        <div className="mt-2 text-center text-xs text-warm-400">Kafli 16 — Efnafræði 2e</div>
+        <div className="mt-2 text-center text-xs text-warm-500">Kafli 16 — Efnafræði 2e</div>
         <MoreGamesLink href="/efnafraedi/3-ar/games/" />
       </div>
     </div>

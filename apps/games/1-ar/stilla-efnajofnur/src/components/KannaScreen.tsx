@@ -330,7 +330,7 @@ export function KannaScreen({ onBack, onComplete }: Props) {
                   type="button"
                   disabled={!balanced}
                   onClick={armed(finish)}
-                  className="w-full bg-kvenno-orange hover:bg-kvenno-orange-600 text-white font-bold py-3 px-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-kvenno-orange-600 hover:bg-kvenno-orange-700 text-white font-bold py-3 px-3 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   Áfram
                 </button>

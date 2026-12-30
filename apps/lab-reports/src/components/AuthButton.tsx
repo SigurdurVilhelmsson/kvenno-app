@@ -48,7 +48,7 @@ export const AuthButton = () => {
     return (
       <button
         onClick={handleLogin}
-        className="flex items-center gap-2 px-4 py-2 border-2 border-kvenno-orange text-kvenno-orange rounded-lg hover:bg-kvenno-orange hover:text-white transition font-medium"
+        className="flex items-center gap-2 px-4 py-2 border-2 border-kvenno-orange text-kvenno-orange-700 rounded-lg hover:bg-kvenno-orange-600 hover:text-white transition font-medium"
       >
         <LogIn size={18} />
         Skrá inn

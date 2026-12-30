@@ -484,7 +484,7 @@ function NameItem({ mol, isLast, wide, onNext }: ItemProps) {
           const look = open
             ? 'border-dashed border-teal-700 bg-teal-50 text-warm-900'
             : value === null
-              ? 'border-warm-300 text-warm-400'
+              ? 'border-warm-300 text-warm-500'
               : 'border-teal-700 text-warm-900';
           const shape = `inline-flex min-h-11 min-w-10 items-center justify-center rounded border-2 px-1 phone:min-w-8 ${
             value === NO_NUMBER ? 'text-xs font-medium' : ''

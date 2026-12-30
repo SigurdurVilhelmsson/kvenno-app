@@ -241,7 +241,7 @@ function App() {
               efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf
               → Lausnir → <u>Einingakeðjan</u>
             </div>
-            <div className="mt-2 text-center text-xs text-warm-400">Kaflar 3–4 — Efnafræði 2e</div>
+            <div className="mt-2 text-center text-xs text-warm-500">Kaflar 3–4 — Efnafræði 2e</div>
             <MoreGamesLink href="/efnafraedi/1-ar/games/" />
 
             {anyProgress && (

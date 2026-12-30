@@ -283,7 +283,7 @@ function App() {
             <strong>Námsleiðin:</strong> Lögmál Hess → Lífræn nafnagift → Hvarfhraði →
             Rafeindabygging → Oxun og afoxun → <u>Lewis-myndir</u> → VSEPR → Millisameindakraftar
           </div>
-          <div className="mt-2 text-center text-xs text-warm-400">Kafli 7 — Efnafræði 2e</div>
+          <div className="mt-2 text-center text-xs text-warm-500">Kafli 7 — Efnafræði 2e</div>
           <MoreGamesLink href="/efnafraedi/2-ar/games/" />
 
           {/* Progress: which levels are done, and the way to start over, asked for twice. */}

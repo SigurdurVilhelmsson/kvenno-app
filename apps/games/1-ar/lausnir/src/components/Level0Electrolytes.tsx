@@ -51,7 +51,7 @@ const QUESTION = 'Hvers konar efni er þetta í vatni?';
 const ORDER: ElectrolyteClass[] = ['sterkur', 'veikur', 'orafkleyft'];
 
 const ORANGE =
-  'w-full rounded-xl bg-kvenno-orange px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-600';
+  'w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 font-bold text-white transition-colors hover:bg-kvenno-orange-700';
 
 function shuffle<T>(items: T[]): T[] {
   const out = [...items];
