@@ -699,8 +699,9 @@ ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part,
 the menu heading `Framhald í EFNA3LÍ05`, for the third-year elective (2026-12-28: Halógenar og
 greinóttir hliðarhópar; Eterar, amín og amíð; Cis, trans, E og Z; Frá nafni til byggingar); in
 `2-ar/lewis-structures` Kanna, three
-predictions on measured bonds, and the practice Besta myndin, where the student picks the
-preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond
+predictions on measured bonds, the practice Besta myndin, where the student picks the
+preferred of three Lewis formulas, and Tegundir tengja and Grindarorka (2026-12-30, the kind of a
+bond from its atoms, and what decides lattice energy); in `2-ar/vsepr-geometry` Kanna, three predictions on bond
 angles and on which molecule turns in a field, the practice Skautuð eða óskautuð?, where the
 student adds the tvískautsvægi of a molecule's bonds in its shape, and σ- og π-tengi í stærri sameindum
 (2026-12-28, for EFNA3LÍ05), where each carbon of a line drawing is marked sp³, sp² or sp and the

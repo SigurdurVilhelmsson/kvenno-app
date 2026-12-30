@@ -290,6 +290,23 @@ const EDALGOS_LOOP: LoopCheck = {
   viewports: ['android', 'iphone', 'se'],
 };
 
+/** Tegundir tengja in Lewis-myndir: a kind for each of four substances, then choices. */
+const lewisPractice = (card: string): ScreenStep[] => [
+  { css: `[data-level-card="${card}"]` },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const TEGUNDIR_SORT: ScreenStep[] = ['HBr', 'KBr', 'Br₂', 'CaF₂'].map((formula) => ({
+  css: `[role="group"][aria-label="${formula}"] button`,
+}));
+const NEXT_ITEM: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+  WAIT_GUARD,
+];
+
 const BLOKKIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="blokkir"]' }, { wait: 300 }];
 /** Every edge but the last: ytterbíum (70) ends the walk. */
 const BLOKKIR_ALMOST_FOUND: ScreenStep[] = [
@@ -10520,6 +10537,31 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Besta myndin — dæmi á undan (CO₂)',
       steps: [{ css: '[data-level-card="besta"]' }, { wait: 300 }],
+    },
+    { name: 'Tegundir tengja — kennslusíða', steps: [{ css: '[data-level-card="tegundir"]' }] },
+    {
+      name: 'Tegundir tengja — flokkun',
+      steps: [...lewisPractice('tegundir'), SETTLE],
+      loop: { ...EDALGOS_LOOP, answer: TEGUNDIR_SORT },
+    },
+    {
+      name: 'Tegundir tengja — val',
+      steps: [...lewisPractice('tegundir'), ...TEGUNDIR_SORT, ...NEXT_ITEM, SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    { name: 'Grindarorka — kennslusíða', steps: [{ css: '[data-level-card="grindarorka"]' }] },
+    {
+      name: 'Grindarorka — val',
+      steps: [...lewisPractice('grindarorka'), SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    {
+      name: 'Grindarorka — röð',
+      steps: [
+        ...lewisPractice('grindarorka'),
+        ...Array.from({ length: 5 }, () => [EDALGOS_FIRST, ...NEXT_ITEM]).flat(),
+        SETTLE,
+      ],
     },
     {
       name: 'Besta myndin — þíósýanatjónin',

@@ -44,6 +44,22 @@ The platform's no-running-score rule took this game as its template: `CLAUDE.md`
 (commit `a01736c`) as what a new game copies, `levelNCorrect` / `levelNTotal` beside the old
 `levelNCompleted`. `resultLabel` is now the shared one from `@shared/components`.
 
+## Tegundir tengja and Grindarorka (2026-12-30)
+
+Two practices right after part 1, for EFNA2EH05, whose class work asks for both and which no game
+practised. Six items each; the questions and substances are the game's own, never a test's.
+
+- **Tegundir tengja** (`data/tegundir.ts`): sort substances into jónatengi, skautað and óskautað
+  samgilt tengi, compare and order bonds by ΔEN, place δ−, and find the substance with both kinds.
+  `kindOf` works the kind out from the atoms: a metal with a nonmetal first, then ΔEN. HF (1,9)
+  against MgI₂ (1,3) is there because ΔEN alone does not decide (the book, m68738). C–H is left
+  out, since its 0,4 is called both.
+- **Grindarorka** (`data/grindarorka.ts`): what it is, its equation, charge against size, and an
+  order of four salts that `isWeaker` works out. The sign and values are the book's (m68741),
+  positive for taking the solid apart; the page says some books give it as negative.
+
+The menu order is therefore 1, Tegundir tengja, Grindarorka, 2, Kanna, 3, Besta myndin.
+
 ## Kanna and Besta myndin (2026-12-23)
 
 Two sections beside the levels, each with its own menu card and `SectionBar`, built for the course's
@@ -245,6 +261,10 @@ src/components/LewisGuidedMode.tsx   the step-by-step walkthrough part 2 opens o
 src/components/FormalChargeExample.tsx  the worked example part 3 opens on
 src/components/TenginScreen.tsx      Kanna: three predictions on measured bonds
 src/components/TenginViews.tsx       Kanna's pictures: lengths, energies, the carbonate ion
+src/components/TegundirScreen.tsx    Tegundir tengja: teaching page, six questions
+src/components/GrindarorkaScreen.tsx Grindarorka: teaching page, six questions
+src/components/TengiMyndir.tsx       the two practices' pictures
+src/data/tegundir.ts, grindarorka.ts their items; kinds and orders are worked out
 src/components/BestaScreen.tsx       Besta myndin: worked example, four questions
 src/data/tengin.ts                   the book's bond table and Kanna's three predictions
 src/data/besta.ts                    the four species, their candidates, the guidelines

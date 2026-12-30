@@ -11357,6 +11357,13 @@ which ions have a noble gas's rafeindaskipan.
 - [ ] Read the practice once. A first-year who opens the game from the Year 1 list sees the card too,
       though the line naming that course's sections does not mention it: should it?
 
+**Tegundir tengja and Grindarorka** in Lewis-myndir, two `Æfing` cards after Gildisrafeindir: six
+items each, on jónatengi against skautað and óskautað samgilt tengi, and on what grindarorka is and
+what decides its size.
+
+- [ ] Read both once. Grindarorka is given as positive, as the Icelandic book has it. Does your class
+      use the same sign?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

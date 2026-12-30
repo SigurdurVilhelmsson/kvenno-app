@@ -18,6 +18,7 @@
  */
 export const ELECTRONEGATIVITY = {
   H: 2.1,
+  Li: 1.0,
   Be: 1.5,
   B: 2.0,
   C: 2.5,
@@ -25,10 +26,15 @@ export const ELECTRONEGATIVITY = {
   O: 3.5,
   F: 4.0,
   Na: 0.9,
+  Mg: 1.2,
   Si: 1.8,
   P: 2.1,
   S: 2.5,
   Cl: 3.0,
+  K: 0.8,
+  Ca: 1.0,
+  Br: 2.8,
+  I: 2.5,
 } as const;
 
 export type ElectronegativeSymbol = keyof typeof ELECTRONEGATIVITY;

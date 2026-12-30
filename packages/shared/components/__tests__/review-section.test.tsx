@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ReviewSection, equationTask, type ReviewTopic } from '../Sections';
+import { ReviewSection, anyTask, equationTask, type ReviewTopic } from '../Sections';
 
 const water = equationTask({
   id: 'water',
@@ -31,7 +31,7 @@ afterEach(() => {
 const topic = (id: string, href: string): ReviewTopic => ({
   id,
   practised: { game: 'Viðfangsefni', section: `Hluti ${id}`, href },
-  variants: [{ ...water, id }],
+  variants: [anyTask({ ...water, id })],
 });
 
 const show = (topics: ReviewTopic[]) =>
