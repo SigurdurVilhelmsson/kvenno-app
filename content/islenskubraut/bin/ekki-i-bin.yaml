@@ -21,3 +21,6 @@ setningaramma: Orð vefsins sjálfs (flipinn „Setningarammar“), samsett úr 
 # LÍNO-2's own word for the words every subject uses; three forms stand on Skólinn's card.
 námsorð: Orð orðalistans LÍNO-2 (Listi yfir íslenskan námsorðaforða) um orð sem eru notuð í öllum fögum.
 námsorðin: Sama orð með greini (Skólinn, athugasemd kennara á B1).
+# The site's own name for the sheet of new words beside every card („Orðalisti“), in Skólinn's B1
+# teacher note since 2026-12-29. Not yet accepted by a person (REVIEW-QUEUE C104).
+orðalistanum: Samsett orð (orð + listi, sem bæði standa í BÍN); blaðið „Orðalisti“ fylgir hverju spjaldi.

@@ -110,7 +110,7 @@ export const klaednadur: Category = {
       frames: [
         'Þetta er ___ sem er ___. Maður notar það ___.',
         'Það er ___ og hentar vel ___.',
-        'Það er ___ að snerta vegna þess að ___.',
+        'Það er ___ viðkomu vegna þess að ___.',
         'Það er gert ___ sem er ___.',
         '___ nota það oftast ___.',
       ],
@@ -133,7 +133,7 @@ export const klaednadur: Category = {
   teacherNotes: [
     {
       level: 'A1',
-      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: jakki → hann, úlpa → hún, pils → það. Orð í fleirtölu: sokkar → þeir, buxur → þær.',
     },
     {
       level: 'A2',
@@ -146,7 +146,7 @@ export const klaednadur: Category = {
   ],
   guidingQuestions: [
     {
-      question: 'Hvers konar klæðnaður er þetta?',
+      question: 'Hvaða flík er þetta?',
       icon: '📚',
       label: 'Flokkar',
       answers: [
@@ -275,7 +275,7 @@ export const klaednadur: Category = {
             'loðið',
             'hált',
             'stinnt',
-            'sveigjanlegt',
+            'teygjanlegt',
           ],
         },
       ],
@@ -446,7 +446,7 @@ export const klaednadur: Category = {
             'á sumrin',
             'um helgar',
             'á virkum dögum',
-            'í sérstökum tilvikum',
+            'við sérstök tilefni',
             'á hátíðum',
             'daglega',
             'sjaldan',
@@ -462,7 +462,7 @@ export const klaednadur: Category = {
       confirmed: false,
       subject: {
         kind: 'words',
-        words: 'Hvers konar klæðnaður er þetta?',
+        words: 'Hvaða flík er þetta?',
         options: [
           'bolur',
           'peysa',

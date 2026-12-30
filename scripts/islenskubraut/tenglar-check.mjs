@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The links out from each card page (Fleiri úrræði). See `tenglar.mjs`.
+ * The links out from each card page (Meira efni á netinu). See `tenglar.mjs`.
  *
  *   pnpm islenskubraut:tenglar            # list every link, per level, and which are approved
  *   pnpm islenskubraut:tenglar --online   # also check that every address still answers

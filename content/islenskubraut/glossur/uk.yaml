@@ -29,7 +29,7 @@ words:
   fullorðnir: дорослі
   heima: вдома
   úti: надворі
-  á bæ: на фермі
+  á sveitabæ: на фермі
   á morgnana: вранці
   á daginn: вдень
   á kvöldin: увечері
@@ -73,7 +73,7 @@ words:
   bíll: автомобіль
   rúta: автобус (міжміський)
   strætó: міський автобус
-  hjól: велосипед
+  reiðhjól: велосипед
   flugvél: літак
   skip: корабель
   stórt: велике
@@ -84,7 +84,7 @@ words:
   úr plasti: з пластику
   úr tré: з дерева
   til að ferðast: щоб подорожувати
-  til að flytja: щоб перевозити
+  til að flytja vörur: щоб перевозити вантажі
   til að leika sér: щоб гратися
   á götunni: на вулиці
   á sjónum: на морі
@@ -99,6 +99,9 @@ words:
   vinnur: працює
   lærir: вчиться
   leikur sér: грається
+  kennir: викладає
+  eldar: готує їжу
+  syngur: співає
   í vinnunni: на роботі
   í skólanum: у школі
   hús: будинок

@@ -40,7 +40,13 @@ export const stadir: Category = {
     },
     {
       name: 'Staðsetning',
-      options: ['í bænum/borginni', 'í úthverfi', 'á landi/sveitinni', 'við sjóinn', 'í fjöllunum'],
+      options: [
+        'í bænum/borginni',
+        'í úthverfi',
+        'úti á landi/í sveitinni',
+        'við sjóinn',
+        'í fjöllunum',
+      ],
       startsAt: {
         'í úthverfi': 'A2',
         'í fjöllunum': 'A2',
@@ -51,7 +57,7 @@ export const stadir: Category = {
       options: ['lítill/lítil/lítið', 'meðalstór/meðalstórt', 'stór/stórt'],
     },
     {
-      name: 'Hvað gerir maður þar',
+      name: 'Hvað gerir maður þar?',
       options: ['borðar', 'verslar', 'syndir', 'lærir', 'vinnur', 'sefur', 'leikur sér'],
     },
   ],
@@ -65,17 +71,17 @@ export const stadir: Category = {
       frames: [
         'Þetta er ___ sem er ___.',
         'Maður fer þangað ___.',
-        'Það er gert ___.',
+        'Það er byggt ___.',
         'Maður finnur það ___.',
       ],
     },
     {
       level: 'B1',
       frames: [
-        'Þetta er ___ sem er staðsett ___.',
+        'Þetta er ___ sem er ___.',
         'Fólk fer þangað ___ og ___.',
         'Mér finnst þetta ___ vegna þess að ___.',
-        'Það er gert ___ sem er ___.',
+        'Það er byggt ___ sem er ___.',
         '___ fara þangað oftast ___.',
       ],
     },
@@ -91,13 +97,13 @@ export const stadir: Category = {
     },
     {
       level: 'B1',
-      text: 'Þetta er safn sem er staðsett í borginni. Fólk fer þangað til að læra og skoða list.',
+      text: 'Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.',
     },
   ],
   teacherNotes: [
     {
       level: 'A1',
-      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: skóli → hann, búð → hún, hús → það.',
     },
     {
       level: 'A2',
@@ -217,7 +223,7 @@ export const stadir: Category = {
       ],
     },
     {
-      question: 'Úr hverju er það gert?',
+      question: 'Úr hverju er það byggt?',
       icon: '🧱',
       label: 'Efniviður',
       answers: [
@@ -289,7 +295,7 @@ export const stadir: Category = {
       ],
     },
     {
-      question: 'Hver notar þetta?',
+      question: 'Hverjir fara þangað?',
       icon: '👤',
       context: {
         kind: 'hver',

@@ -116,7 +116,7 @@ school, but not for sale, and anything made with them is shared on the same term
 property of the Government of Aragón and were created by Sergio Palao. Every page or card that
 shows them must say so; the site uses this wording (`CREDIT` in `scripts/islenskubraut/myndir.mjs`):
 
-> Myndtáknin eru eign ríkisstjórnar Aragóníu og gerð af Sergio Palao fyrir ARASAAC
+> Myndtáknin eru eign héraðsstjórnar Aragóníu. Sergio Palao gerði þau fyrir ARASAAC
 > (https://arasaac.org), sem dreifir þeim með Creative Commons-leyfinu BY-NC-SA.
 
 The files in `apps/islenskubraut/public/myndir/` are ARASAAC's, unchanged. A person drawn with a

@@ -1350,8 +1350,8 @@ export function createEggetDocument(
         {header}
         <Text style={canStyles.title}>Ég get…</Text>
         <Text style={canStyles.instructions}>
-          Klippið blaðið í fjóra miða, einn fyrir hvern nemanda. Lestu hverja setningu og merktu við
-          það sem passar núna. Þetta er ekki próf.
+          Klippið blaðið í fjóra miða, einn fyrir hvern nemanda. Nemandinn les hverja setningu og
+          merkir við það sem passar núna. Þetta er ekki próf.
         </Text>
         {[1, 2, 3, 4].map(strip)}
         {footer}

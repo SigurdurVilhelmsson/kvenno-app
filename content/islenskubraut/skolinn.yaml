@@ -41,11 +41,11 @@ subCategories:
       - kennari
       - nemandi
       - túlkur
-      - skólastjóri
+      - skólameistari
       - námsráðgjafi
       - bekkjarfélagi
     startsAt:
-      skólastjóri: A2
+      skólameistari: A2
       námsráðgjafi: A2
       bekkjarfélagi: A2
   - id: s4
@@ -106,7 +106,7 @@ examples:
 teacherNotes:
   A1: Nemandi bendir á hluti og staði í skólanum og nefnir þá. Æfið fyrirmælin í verki, til dæmis með því að biðja nemandann að lesa eða skrifa.
   A2: Nemandi segir hvað gert er í hverju fagi og skilur algeng fyrirmæli. Hvetjið nemandann til að biðja um hjálp með setningunni „Ég skil ekki …“.
-  B1: "Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi: að segja frá, útskýra, rökstyðja og ræða. Námsorðin koma úr LÍNO-2 og eru notuð í öllum fögum."
+  B1: "Rammarnir fylgja fjórum leiðum til að nota tungumálið í námi: að segja frá, útskýra, rökstyðja og ræða. Námsorðin eru úr orðalistanum LÍNO-2 og eru notuð í öllum fögum."
 guidingQuestions:
   - id: q1
     question: Hvað er í skólatöskunni?
@@ -246,8 +246,8 @@ guidingQuestions:
         - svörum
         - spyrjum
         - vinnum saman
-        - ræðum
-        - kynnum
+        - ræðum saman
+        - kynnum verkefni
   - id: q6
     question: Hver hjálpar?
     icon: 👥
@@ -263,7 +263,7 @@ guidingQuestions:
         - nemandi
         - vinur
         - túlkur
-        - skólastjóri
+        - skólameistari
         - námsráðgjafi
         - bekkjarfélagi
       B1:
@@ -271,7 +271,7 @@ guidingQuestions:
         - nemandi
         - vinur
         - túlkur
-        - skólastjóri
+        - skólameistari
         - námsráðgjafi
         - bekkjarfélagi
         - umsjónarkennari

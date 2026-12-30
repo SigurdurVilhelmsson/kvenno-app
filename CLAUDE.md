@@ -79,8 +79,8 @@ pnpm islenskubraut:yfirferd <files> # Read the review files teachers send back (
                           #   --urskurdur "Nafn" makes Nafn's verdicts rule, --afturkalla stops it;
                           #   with no files after a git merge, it works the values out again and
                           #   resolves a conflict in hljod.yaml or stada.json: see hljod/README.md)
-pnpm islenskubraut:spjold # Render the 21 teaching-card PDFs, word lists, guessing games, talk-to-write and
-                          #   can-do sheets into apps/islenskubraut/public/spjold/ (runs before the app's dev
+pnpm islenskubraut:spjold # Render the 21 teaching-card PDFs, word lists, talk-to-write and can-do sheets
+                          #   and the 18 guessing games into apps/islenskubraut/public/spjold/ (runs before the app's dev
                           #   and build; fails on a card that is not 3 pages, a game or can-do sheet that is
                           #   not 2, or a word list or talk-to-write sheet that is not 1), and A1 picture
                           #   cards for a category with enough approved pictures (an A1 word list with
@@ -265,10 +265,10 @@ dist/
                                        #   with pictures: one or two)
         spjold/myndaspjold-*-A1.pdf    # Picture cards to cut out, for a category whose A1 pictures
                                        #   are approved (all seven since 2026-12-24)
-        spjold/giskaleikur-*.pdf       # The 21 guessing games, two pages each
+        spjold/giskaleikur-*.pdf       # The 18 guessing games, two pages each (Skólinn has none)
         spjold/texti-*.pdf             # The 21 talk-to-write sheets, one page each
         spjold/egget-*.pdf             # The 21 can-do sheets: student strips, class checklist
-    └── hljod/*.mp3                    # The 567 recordings, played only once approved
+    └── hljod/*.mp3                    # The recordings (591 on 2026-12-29), played only once approved
 ```
 
 Plus `server/dist/` — the compiled Express backend, emitted outside `dist/` by `pnpm build`
@@ -1094,7 +1094,9 @@ carries a `builder: { A1: … }` section: the subject (a word list the student p
 `word`, or `person: true` for hún/hann), and per card frame which words follow the subject
 (`agree`: `NF`/`ÞF`/`ÞGF` pronoun, `sögn` for `er`/`eru`) and how the blank is filled (`as-is`,
 `agree` for an adjective, `ÞF` for a noun). `loadBuilder` in `load.mjs` refuses a frame the card
-does not print, so editing a frame breaks the build rather than the builder. The tags were
+does not print, so editing a frame breaks the build rather than the builder. **A word list taken
+from an Orðaforði group holds only the words that group starts at or below the builder's level**
+(2026-12-29, Siggi's "remove from A1"), so an A1 builder offers no A2 word. The tags were
 **drafted by Claude and await confirmation** (`docs/REVIEW-QUEUE.md` C9). The forms come from BÍN,
 never from rules: `pnpm islenskubraut:bin --fetch` also saves each needed word's whole inflection
 table in `content/islenskubraut/bin/beygingar.json` (same CC BY-SA terms as `ordmyndir.json`),
@@ -1130,7 +1132,9 @@ entries have been looked at since 2026-12-24** (Siggi's ruling: fetch, show, pri
 marked were replaced, `rófa` and `hali` changed with the tail words on Dýr, and he approved
 those seven that afternoon), and four say `none: true`, a person's finding that no
 pictogram shows the word, which `--fetch` leaves alone. A new or replaced picture starts
-unapproved. **An entry may name `skin` and `hair`**, and
+unapproved. Six came with the site text review on 2026-12-29 (`á landi`, `á sjó/vatni`,
+`í lofti`, `kennir`, `eldar`, `syngur`) and Siggi approved them that evening, so all 165 are
+approved (`docs/REVIEW-QUEUE.md` C104). **An entry may name `skin` and `hair`**, and
 ARASAAC then draws that person; the file's name carries the choice
 (`2456-skin-mulatto-hair-darkBrown.png`, `pictureFile` in `myndir.mjs`), so a picture in the
 generated data is a number or such a name (`MyndSkra`). Manneskja's people are drawn in at least
@@ -1151,7 +1155,7 @@ padding so that no page's layout moved. The tests read every code back with `jsq
 address to the app's base path, route and `stig` parameter. The question page has none: its
 header is too low for a code that scans well, and a taller one would cost the pictures a size.
 
-**Links out from the card pages, "Fleiri úrræði" (2026-10-16).**
+**Links out from the card pages, "Meira efni á netinu" (2026-10-16; the heading said "Fleiri úrræði" until 2026-12-29).**
 `content/islenskubraut/tenglar/tenglar.yaml` lists resources elsewhere per level and audience
 (nemendur, kennarar), with one address for every card or one per category. Examples are Bildetema's
 Icelandic edition, one theme per card, the Icelandic–Polish dictionary and MEMM's materials list.
@@ -1194,7 +1198,9 @@ with **every chosen picture**, so approving one never breaks the build. In react
 below the page's content area (the credit, the footer) must be `fixed`, or it moves to a page of
 its own. The sheet's title and its one line of instruction were drafted by Claude (C57).
 
-**Guessing game, "Hvað er þetta?" (2026-10-16).** An information-gap game per card and level:
+**Guessing game, "Hvað er þetta?" (2026-10-16).** An information-gap game per level, for a card
+that has a file (six of the seven since 2026-12-29, when Skólinn's came off on Siggi's ruling; the
+card page and the render cope with a card that has none):
 `giskaleikur-<flokkur>-<stig>.pdf`, two A4 pages, cut-out cards that each name a thing in the card's
 own answer words, and a question sheet with the card's questions, the candidates to cross out and
 the level's frames. `content/islenskubraut/giskaleikur/<flokkur>.yaml` lists the things, the level
@@ -1223,7 +1229,7 @@ GreynirCorrect on 2026-10-16, run by hand and not part of the build. The card pa
 `content/islenskubraut/texti/README.md`.
 
 **Recordings, "Hlustaðu" (2026-10-16).** Every word, frame and worked example on the card page has a
-play button once its recording is approved. There are 567 MP3s in `apps/islenskubraut/public/hljod/`,
+play button once its recording is approved. There were 567 MP3s in `apps/islenskubraut/public/hljod/` (591 on 2026-12-29),
 each named by a hash of its text (`clipName` in `scripts/islenskubraut/hljod.mjs`), so an edited text
 needs a new one. They are **synthesised**: Reykjavík University's Talrómur C voice (CC BY 4.0) with
 ice-g2p for pronunciation, by `scripts/islenskubraut/hljod/talgerving.py`. That is a Python 3.10
@@ -1301,7 +1307,8 @@ grid leaves it out except under `?drog`, and its card page carries a "Drög" not
 the key through a spreadsheet round trip. **A category file has no comment header**, since
 `import.test.ts` renders each byte for byte. Drafted by Claude (C19). **Adding a category now also
 means** entries in `myndir/myndir.yaml` for its A1 chips (the build fails without), and, because tests
-expect one per category, a file each in `giskaleikur/`, `texti/` and `egget/`, glosses in every
+expect one per category, a file each in `texti/` and `egget/` (a guessing game in `giskaleikur/` is
+optional; the tests' `WITH_GAME` lists the cards that have one), glosses in every
 glossary language (every chip in `pl.yaml`, the A1 chips in the other six), and Bildetema's address
 in `tenglar/tenglar.yaml`.
 

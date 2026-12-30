@@ -71,7 +71,7 @@ export const ITEMS = [
   { id: 'egget', name: 'Ég get…' },
   { id: 'smidur', name: 'Setningasmiður' },
   { id: 'hljod', name: 'Upptökur' },
-  { id: 'tenglar', name: 'Fleiri úrræði' },
+  { id: 'tenglar', name: 'Meira efni á netinu' },
   { id: 'glossur', name: 'Á þínu máli' },
 ] as const;
 

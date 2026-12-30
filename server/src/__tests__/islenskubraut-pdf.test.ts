@@ -141,10 +141,13 @@ describe('questions on the printed card', () => {
           expect(text).toContain(q.question);
           if (q.label) expect(text).toContain(q.label);
         }
-        // The context boxes sit under their own heading, after every main question.
+        // The context boxes sit under their own heading, after every main question. The last
+        // place a question stands is its box: a vocabulary group on the page before may carry
+        // the same words (Staðir's `Hvað gerir maður þar?`).
         const heading = text.indexOf('Notagildi og samhengi');
         const contextQuestions = category.guidingQuestions.filter((q) => q.context);
-        for (const q of contextQuestions) expect(text.indexOf(q.question)).toBeGreaterThan(heading);
+        for (const q of contextQuestions)
+          expect(text.lastIndexOf(q.question)).toBeGreaterThan(heading);
         for (const q of category.guidingQuestions.filter((x) => !x.context))
           expect(text.indexOf(q.question)).toBeLessThan(heading);
       });
@@ -613,8 +616,12 @@ describe('picture cards', () => {
 describe('guessing games', () => {
   const dyr = categories.find((c) => c.id === 'dyr')!;
 
-  it('has a game for every category', () => {
-    expect(Object.keys(giskaleikur)).toEqual(categories.map((c) => c.id));
+  // Skólinn's game came off on 2026-12-29 (Siggi): the card's words could not tell its people
+  // and things apart. A card with no game file has no game sheets.
+  const withGame = categories.filter((c) => c.id !== 'skolinn');
+
+  it('has a game for every category but Skólinn', () => {
+    expect(Object.keys(giskaleikur)).toEqual(withGame.map((c) => c.id));
   });
 
   it('prints every thing, every question and every chip on the cards, and the frames', () => {
@@ -636,7 +643,7 @@ describe('guessing games', () => {
     expect(giskaleikurFileName('dyr', 'B1')).toBe('giskaleikur-dyr-B1.pdf');
   });
 
-  for (const category of categories) {
+  for (const category of withGame) {
     for (const level of LEVELS) {
       it(`fits ${category.id} ${level}'s game on two pages, in Noto Sans`, async () => {
         const pdf = await generateGiskaleikurPdf(

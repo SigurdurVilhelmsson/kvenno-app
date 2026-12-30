@@ -40,7 +40,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er hundur. Hundur er ',
@@ -112,7 +112,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er þorskur. Þorskur er ',
@@ -214,7 +214,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'villt dýr',
               },
               {
-                text: ' sem býr á Íslandi ',
+                text: ' sem er á Íslandi ',
               },
               {
                 gap: 'á sumrin',
@@ -313,7 +313,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er epli. Epli er ',
@@ -391,7 +391,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er gulrót. Gulrót er ',
@@ -502,7 +502,7 @@ export const texti: Record<string, Texti> = {
             name: 'Líkt',
             parts: [
               {
-                text: 'Bæði eru ',
+                text: 'Bæði skyr og jógúrt eru ',
               },
               {
                 gap: 'hvít',
@@ -599,7 +599,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er ',
@@ -625,7 +625,7 @@ export const texti: Record<string, Texti> = {
             ],
           },
           {
-            name: 'Útlit',
+            name: 'Útlit og hljóð',
             parts: [
               {
                 text: 'Hún er ',
@@ -686,7 +686,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er ',
@@ -706,7 +706,7 @@ export const texti: Record<string, Texti> = {
             ],
           },
           {
-            name: 'Útlit',
+            name: 'Útlit og hljóð',
             parts: [
               {
                 text: 'Það er ',
@@ -756,13 +756,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'Sjómenn',
               },
               {
-                text: ' nota það ',
-              },
-              {
-                gap: 'til að vinna',
-              },
-              {
-                text: ' ',
+                text: ' vinna á því ',
               },
               {
                 gap: 'á veturna',
@@ -790,7 +784,6 @@ export const texti: Record<string, Texti> = {
           'skip',
           'stórt',
           'suðar',
-          'til að vinna',
           'úr málmi',
         ],
       },
@@ -824,13 +817,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'langir',
               },
               {
-                text: ' spaðar sem snúast mjög hratt. Þegar spaðarnir snúast ýta þeir lofti niður og þá lyftist þyrlan upp. Hún er ',
-              },
-              {
-                gap: 'úr málmi',
-              },
-              {
-                text: ' og gleri.',
+                text: ' spaðar sem snúast mjög hratt. Þegar spaðarnir snúast ýta þeir lofti niður og þá lyftist þyrlan beint upp.',
               },
             ],
           },
@@ -841,10 +828,10 @@ export const texti: Record<string, Texti> = {
                 text: 'Þess vegna getur þyrla lent á ',
               },
               {
-                gap: 'litlum',
+                gap: 'litlu',
               },
               {
-                text: ' stöðum þar sem flugvél kemst ekki. ',
+                text: ' svæði þar sem flugvél kemst ekki. ',
               },
               {
                 gap: 'Flugmenn',
@@ -853,10 +840,10 @@ export const texti: Record<string, Texti> = {
                 text: ' nota hana ',
               },
               {
-                gap: 'til að bjarga',
+                gap: 'til að bjarga fólki',
               },
               {
-                text: ' fólki á hálendinu og ',
+                text: ' á hálendinu og ',
               },
               {
                 gap: 'á sjónum',
@@ -872,9 +859,8 @@ export const texti: Record<string, Texti> = {
           'flugmenn',
           'flugvél',
           'langir',
-          'litlum',
-          'til að bjarga',
-          'úr málmi',
+          'litlu',
+          'til að bjarga fólki',
           'þyrla',
         ],
       },
@@ -887,7 +873,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hver er það?',
+            name: 'Hver er þetta?',
             parts: [
               {
                 text: 'Þetta er kennari. Hún er ',
@@ -934,13 +920,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'Á kvöldin',
               },
               {
-                text: ' ',
-              },
-              {
-                gap: 'lærir',
-              },
-              {
-                text: ' hún ',
+                text: ' er hún ',
               },
               {
                 gap: 'heima',
@@ -951,22 +931,16 @@ export const texti: Record<string, Texti> = {
             ],
           },
         ],
-        bank: ['á daginn', 'á kvöldin', 'há', 'heima', 'í skólanum', 'lærir', 'ung', 'vinnur'],
+        bank: ['á daginn', 'á kvöldin', 'há', 'heima', 'í skólanum', 'ung', 'vinnur'],
       },
       A2: {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hver er það?',
+            name: 'Hver er þetta?',
             parts: [
               {
-                text: 'Þetta er ',
-              },
-              {
-                gap: 'læknir',
-              },
-              {
-                text: '. Hann er ',
+                text: 'Þetta er læknir. Hann er ',
               },
               {
                 gap: 'fullorðinn',
@@ -998,7 +972,13 @@ export const texti: Record<string, Texti> = {
                 gap: 'á sjúkrahúsi',
               },
               {
-                text: ' og læknar fólk.',
+                text: ' og ',
+              },
+              {
+                gap: 'læknar fólk',
+              },
+              {
+                text: '.',
               },
             ],
           },
@@ -1034,7 +1014,7 @@ export const texti: Record<string, Texti> = {
           'á sjúkrahúsi',
           'fullorðinn',
           'í vinnunni',
-          'læknir',
+          'læknar fólk',
           'með gleraugu',
           'um helgar',
           'vinnur',
@@ -1105,13 +1085,7 @@ export const texti: Record<string, Texti> = {
                 gap: 'sungið',
               },
               {
-                text: ', dansað og ',
-              },
-              {
-                gap: 'skapað',
-              },
-              {
-                text: ' persónur.',
+                text: ', dansað og skapað persónur.',
               },
             ],
           },
@@ -1124,16 +1098,7 @@ export const texti: Record<string, Texti> = {
             ],
           },
         ],
-        bank: [
-          'á kvöldin',
-          'á sviði',
-          'frægir',
-          'í sjónvarpi',
-          'skapað',
-          'sungið',
-          'um helgar',
-          'vinna',
-        ],
+        bank: ['á kvöldin', 'á sviði', 'frægir', 'í sjónvarpi', 'sungið', 'um helgar', 'vinna'],
       },
     },
   },
@@ -1144,7 +1109,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er ',
@@ -1228,7 +1193,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er ',
@@ -1430,7 +1395,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er ',
@@ -1490,7 +1455,7 @@ export const texti: Record<string, Texti> = {
         genre: 'Lýsing',
         stages: [
           {
-            name: 'Hvað er það?',
+            name: 'Hvað er þetta?',
             parts: [
               {
                 text: 'Þetta er ',
@@ -1827,7 +1792,7 @@ export const texti: Record<string, Texti> = {
             ],
           },
           {
-            name: 'Í frímínútum',
+            name: 'Eftir tímann',
             parts: [
               {
                 gap: 'Í frímínútum',
@@ -1934,13 +1899,7 @@ export const texti: Record<string, Texti> = {
             name: 'Niðurlag',
             parts: [
               {
-                text: 'Í lokin ',
-              },
-              {
-                gap: 'kynntum',
-              },
-              {
-                text: ' við niðurstöður okkar. Mér fannst verkefnið ',
+                text: 'Í lokin kynntum við niðurstöður okkar. Mér fannst verkefnið ',
               },
               {
                 gap: 'mikilvægt',
@@ -1964,7 +1923,6 @@ export const texti: Record<string, Texti> = {
           'heimildir',
           'hugmyndir',
           'kennslubókinni',
-          'kynntum',
           'lásum',
           'mikilvægt',
           'náttúrufræði',

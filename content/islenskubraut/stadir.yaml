@@ -30,7 +30,7 @@ subCategories:
     options:
       - í bænum/borginni
       - í úthverfi
-      - á landi/sveitinni
+      - úti á landi/í sveitinni
       - við sjóinn
       - í fjöllunum
     startsAt:
@@ -43,7 +43,7 @@ subCategories:
       - meðalstór/meðalstórt
       - stór/stórt
   - id: s4
-    name: Hvað gerir maður þar
+    name: Hvað gerir maður þar?
     options:
       - borðar
       - verslar
@@ -64,22 +64,22 @@ sentenceFrames:
     frames:
       - Þetta er ___ sem er ___.
       - Maður fer þangað ___.
-      - Það er gert ___.
+      - Það er byggt ___.
       - Maður finnur það ___.
   - id: f3
     level: B1
     frames:
-      - Þetta er ___ sem er staðsett ___.
+      - Þetta er ___ sem er ___.
       - Fólk fer þangað ___ og ___.
       - Mér finnst þetta ___ vegna þess að ___.
-      - Það er gert ___ sem er ___.
+      - Það er byggt ___ sem er ___.
       - ___ fara þangað oftast ___.
 examples:
   A1: Þetta er skóli. Maður lærir þar.
   A2: Þetta er sundlaug sem er í bænum. Maður fer þangað til að synda.
-  B1: Þetta er safn sem er staðsett í borginni. Fólk fer þangað til að læra og skoða list.
+  B1: Þetta er safn sem er í borginni. Fólk fer þangað til að læra og skoða list.
 teacherNotes:
-  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það."
+  A1: "Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: skóli → hann, búð → hún, hús → það."
   A2: Nemandi tengir saman tvær eða þrjár setningar. Hvetjið nemandann til að nota mismunandi orð úr undirflokkunum.
   B1: Nemandi notar setningaramma sem grunn en bætir við eigin hugmyndum. Hvetjið til samanburðar og rökstuðnings.
 guidingQuestions:
@@ -179,7 +179,7 @@ guidingQuestions:
         - sæt
         - beisk
   - id: q4
-    question: Úr hverju er það gert?
+    question: Úr hverju er það byggt?
     icon: 🧱
     label: Efniviður
     answers:
@@ -238,7 +238,7 @@ guidingQuestions:
         - stundar íþróttir
         - skemmtir sér
   - id: q6
-    question: Hver notar þetta?
+    question: Hverjir fara þangað?
     icon: 👤
     context: hver
     answers:

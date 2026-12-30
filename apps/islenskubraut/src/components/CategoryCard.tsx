@@ -15,8 +15,8 @@ interface CategoryCardProps {
 const WORDS: Record<string, string[]> = {
   dyr: ['gæludýr', 'villt dýr', 'húsdýr'],
   matur: ['ávöxtur', 'drykkur', 'kjúklingur'],
-  farartaeki: ['bíll', 'hjól', 'flugvél'],
-  manneskja: ['læknir', 'kokkur', 'listamaður'],
+  farartaeki: ['bíll', 'reiðhjól', 'flugvél'],
+  manneskja: ['læknir', 'kokkur', 'söngvari'],
   stadir: ['hús', 'búð', 'sundlaug'],
   klaednadur: ['húfa', 'jakki', 'sokkar'],
   skolinn: ['bók', 'blýantur', 'tölva'],
@@ -25,7 +25,7 @@ const WORDS: Record<string, string[]> = {
 /** What each card covers, in one line under its name. */
 const COVERS: Record<string, string> = {
   dyr: 'Gæludýr, villt dýr og húsdýr',
-  matur: 'Tegundir, bragð og undirbúningur',
+  matur: 'Tegundir, bragð og matreiðsla',
   farartaeki: 'Á landi, sjó og í lofti',
   manneskja: 'Útlit, starf og athafnir',
   stadir: 'Tegundir bygginga og hvað maður gerir þar',

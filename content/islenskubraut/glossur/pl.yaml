@@ -34,7 +34,7 @@ words:
   fullorðnir: dorośli
   heima: w domu
   úti: na zewnątrz
-  á bæ: w gospodarstwie
+  á sveitabæ: w gospodarstwie
   á morgnana: rano
   á daginn: w ciągu dnia
   á kvöldin: wieczorem
@@ -63,7 +63,7 @@ words:
   bíll: samochód
   rúta: autobus
   strætó: autobus miejski
-  hjól: rower
+  reiðhjól: rower
   flugvél: samolot
   skip: statek
   stórt: duże
@@ -74,7 +74,7 @@ words:
   úr plasti: z plastiku
   úr tré: z drewna
   til að ferðast: do podróżowania
-  til að flytja: do przewożenia
+  til að flytja vörur: do przewożenia towarów
   til að leika sér: do zabawy
   á götunni: na ulicy
   á sjónum: na morzu
@@ -185,12 +185,14 @@ words:
   þyrla: helikopter
   kennir: uczy
   læknar: lekarze
-  skapar: tworzy
+  skapar list: tworzy sztukę
+  læknar fólk: leczy ludzi
+  keppir: bierze udział w zawodach
   stjórnar: kieruje
   syngur: śpiewa
   bekkjarfélagi: kolega z klasy
   námsráðgjafi: pedagog szkolny
-  skólastjóri: dyrektor szkoły
+  skólameistari: dyrektor szkoły
   túlkur: tłumacz
   umsjónarkennari: wychowawca
   til að stunda íþróttir: do uprawiania sportu
@@ -273,7 +275,8 @@ words:
   kalt: zimne
   loðið: włochate
   stinnt: sztywne
-  sveigjanlegt: elastyczne
+  teygjanlegt: rozciągliwe
+  seigt: ciągliwe
   þurrt: suche
   beint: proste
   bogið: zakrzywione
@@ -290,6 +293,7 @@ words:
   á sumrin: latem
   á veturna: zimą
   í sérstökum tilvikum: w szczególnych przypadkach
+  við sérstök tilefni: na specjalne okazje
   á ferðalagi: w podróży
   á leikvelli: na placu zabaw
   á sjúkrahúsi: w szpitalu
@@ -318,7 +322,7 @@ words:
   tengja: łączyć
   áhrif: wpływ
   til að baka með: do pieczenia
-  til að bjarga: do ratowania
+  til að bjarga fólki: do ratowania ludzi
   til að elda með: do gotowania
   til að keppa: do wyścigów
   til að líða vel: żeby dobrze się czuć
@@ -346,8 +350,9 @@ words:
   mjálmar: miauczy
   suðar: brzęczy
   öskrar: ryczy
-  kynnum: prezentujemy
-  ræðum: dyskutujemy
+  drynur: dudni
+  kynnum verkefni: prezentujemy projekt
+  ræðum saman: dyskutujemy
   spyrjum: pytamy
   svörum: odpowiadamy
   vinnum saman: pracujemy razem
@@ -388,8 +393,6 @@ categories:
   stadir:
     hátt: wysokie
     lágt: niskie
-  manneskja:
-    læknar: leczy
   matur:
     stinnt: jędrne
   farartaeki:

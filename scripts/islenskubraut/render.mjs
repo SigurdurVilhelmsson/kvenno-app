@@ -325,7 +325,7 @@ export const ARASAAC_CREDIT = ${JSON.stringify(CREDIT)};
 }
 
 /**
- * The links out from each card page (Fleiri úrræði). Drafts are included, marked
+ * The links out from each card page (Meira efni á netinu). Drafts are included, marked
  * `approved: false`, so the card page can show them under `?drog`; it shows only approved ones
  * otherwise.
  */

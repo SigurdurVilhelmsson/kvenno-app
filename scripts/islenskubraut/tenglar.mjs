@@ -1,5 +1,5 @@
 /**
- * Fleiri úrræði: the links out from each card page (docs/research/islenskubraut-additions/,
+ * Meira efni á netinu: the links out from each card page (docs/research/islenskubraut-additions/,
  * item 1). `content/islenskubraut/tenglar/tenglar.yaml` is the source; this module validates it and
  * resolves each link to an address per category.
  *

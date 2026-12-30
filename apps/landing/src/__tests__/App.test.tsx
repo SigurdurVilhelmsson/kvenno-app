@@ -95,7 +95,7 @@ describe('Home page', () => {
   it("carries ARASAAC's credit, since it shows its pictograms", () => {
     renderWithRouter(<Home />);
 
-    expect(screen.getByText(/gerð af Sergio Palao fyrir ARASAAC/)).toBeDefined();
+    expect(screen.getByText(/Sergio Palao gerði þau fyrir ARASAAC/)).toBeDefined();
   });
 });
 

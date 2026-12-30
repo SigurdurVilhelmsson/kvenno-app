@@ -1,4 +1,4 @@
-# Tenglar — Fleiri úrræði
+# Tenglar — Meira efni á netinu
 
 Each card page ends with a short list of resources elsewhere that do what Íslenskubraut should not
 rebuild. They include:

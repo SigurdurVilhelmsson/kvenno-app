@@ -11,7 +11,7 @@ export const matur: Category = {
   id: 'matur',
   name: 'Matur og drykkur',
   icon: '🍽️',
-  description: 'Orðaforði um mat og drykk: tegundir, bragð og undirbúning',
+  description: 'Orðaforði um mat og drykk: tegundir, bragð og matreiðslu',
   color: '#BF3B1A',
   subCategories: [
     {
@@ -52,7 +52,7 @@ export const matur: Category = {
       },
     },
     {
-      name: 'Undirbúningur',
+      name: 'Matreiðsla',
       options: ['hrátt', 'soðið', 'steikt', 'bakað', 'heitt', 'kalt', 'frosið'],
       startsAt: {
         hrátt: 'A2',
@@ -103,7 +103,7 @@ export const matur: Category = {
         'Þetta er ___ sem bragðast ___.',
         'Það er oft borðað/drukkið ___.',
         'Mér finnst ___.',
-        'Það er ___ að snerta vegna þess að ___.',
+        'Það er ___ viðkomu vegna þess að ___.',
         'Það er gert úr ___ sem er ___.',
         '___ nota það oftast ___.',
       ],
@@ -126,7 +126,7 @@ export const matur: Category = {
   teacherNotes: [
     {
       level: 'A1',
-      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: ávöxtur → hann, mjólk → hún, kjöt → það, hrísgrjón → þau.',
     },
     {
       level: 'A2',
@@ -277,7 +277,7 @@ export const matur: Category = {
             'loðið',
             'hált',
             'stinnt',
-            'sveigjanlegt',
+            'seigt',
           ],
         },
       ],
@@ -313,7 +313,7 @@ export const matur: Category = {
       ],
     },
     {
-      question: 'Hvaða lögun hefur það?',
+      question: 'Hvernig er það í laginu?',
       icon: '🔷',
       label: 'Lögun',
       answers: [

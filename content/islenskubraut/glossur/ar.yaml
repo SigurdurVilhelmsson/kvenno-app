@@ -29,7 +29,7 @@ words:
   fullorðnir: الكبار
   heima: في البيت
   úti: في الخارج
-  á bæ: في مزرعة
+  á sveitabæ: في مزرعة
   á morgnana: في الصباح
   á daginn: في النهار
   á kvöldin: في المساء
@@ -73,7 +73,7 @@ words:
   bíll: سيارة
   rúta: حافلة (بين المدن)
   strætó: حافلة المدينة
-  hjól: دراجة
+  reiðhjól: دراجة
   flugvél: طائرة
   skip: سفينة
   stórt: كبير
@@ -84,7 +84,7 @@ words:
   úr plasti: من البلاستيك
   úr tré: من الخشب
   til að ferðast: للسفر
-  til að flytja: للنقل
+  til að flytja vörur: لنقل البضائع
   til að leika sér: للعب
   á götunni: في الشارع
   á sjónum: في البحر
@@ -99,6 +99,9 @@ words:
   vinnur: يعمل
   lærir: يدرس
   leikur sér: يلعب
+  kennir: يدرّس
+  eldar: يطبخ
+  syngur: يغنّي
   í vinnunni: في العمل
   í skólanum: في المدرسة
   hús: بيت
@@ -171,6 +174,9 @@ categories:
     vinnur: تعمل/يعمل
     lærir: تدرس/يدرس
     leikur sér: تلعب/يلعب
+    kennir: تدرّس/يدرّس
+    eldar: تطبخ/يطبخ
+    syngur: تغنّي/يغنّي
 questions:
   farartaeki:
     Útlit:

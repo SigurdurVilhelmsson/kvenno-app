@@ -69,11 +69,11 @@ export const dyr: Category = {
     },
     {
       name: 'Fæða',
-      options: ['plöntur (grasæta)', 'kjöt (kjötæta)', 'bæði (alæta)'],
+      options: ['plöntur (grasæta)', 'kjöt (kjötæta)', 'plöntur og kjöt (alæta)'],
       startsAt: {
         'plöntur (grasæta)': 'A2',
         'kjöt (kjötæta)': 'A2',
-        'bæði (alæta)': 'A2',
+        'plöntur og kjöt (alæta)': 'A2',
       },
     },
   ],
@@ -91,7 +91,7 @@ export const dyr: Category = {
     {
       level: 'A2',
       frames: [
-        'Þetta er ___ sem býr ___.',
+        'Þetta er ___ sem lifir ___.',
         'Það hefur ___ og ___.',
         'Það étur ___.',
         'Það er ___ viðkomu.',
@@ -104,7 +104,7 @@ export const dyr: Category = {
         'Ég held að þetta sé ___ vegna þess að ___.',
         'Þetta dýr er ___ og ___.',
         'Það er líkt ___ en ólíkt ___.',
-        'Það er ___ að snerta vegna þess að ___.',
+        'Það er ___ viðkomu vegna þess að ___.',
         'Það sést oftast ___ vegna þess að ___.',
       ],
     },
@@ -116,17 +116,17 @@ export const dyr: Category = {
     },
     {
       level: 'A2',
-      text: 'Þetta er dýr sem býr í vatni. Það hefur hreistur og syndir. Það étur plöntur.',
+      text: 'Þetta er dýr sem lifir í vatni. Það hefur hreistur og sporð. Það étur plöntur.',
     },
     {
       level: 'B1',
-      text: 'Ég held að þetta sé höfrungur vegna þess að hann syndir og býr í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.',
+      text: 'Ég held að þetta sé höfrungur vegna þess að hann syndir og lifir í sjónum. Þetta dýr er grátt og snjallt. Það er líkt hval en ólíkt fiski.',
     },
   ],
   teacherNotes: [
     {
       level: 'A1',
-      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Fornafnið fer eftir kyni orðsins: bíll → hann, úlpa → hún, skip → það.',
+      text: 'Nemandi bendir á orð af spjaldinu og myndar einfaldar setningar. Hjálpið nemandanum að velja rétt orð og segja heila setningu. Rammarnir segja „það“ vegna þess að þar er talað um dýr. Þegar nemandinn nefnir dýrið fer fornafnið eftir kyni orðsins: hundur → hann, kisa → hún, lamb → það.',
     },
     {
       level: 'A2',
@@ -314,18 +314,18 @@ export const dyr: Category = {
       answers: [
         {
           level: 'A1',
-          options: ['heima', 'úti', 'á bæ'],
+          options: ['heima', 'úti', 'á sveitabæ'],
         },
         {
           level: 'A2',
-          options: ['heima', 'úti', 'á bæ', 'í dýragarðinum', 'í náttúrunni', 'í sjónum'],
+          options: ['heima', 'úti', 'á sveitabæ', 'í dýragarðinum', 'í náttúrunni', 'í sjónum'],
         },
         {
           level: 'B1',
           options: [
             'heima',
             'úti',
-            'á bæ',
+            'á sveitabæ',
             'í dýragarðinum',
             'í náttúrunni',
             'í sjónum',

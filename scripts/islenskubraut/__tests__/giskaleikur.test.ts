@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -91,10 +91,14 @@ describe('a level’s game', () => {
   });
 });
 
+// Skólinn has no guessing game since 2026-12-29 (Siggi, site text review): its people and things
+// could not be told apart by the card's words. A card with no file simply has no game.
+const WITH_GAME = CATEGORY_ORDER.filter((id) => id !== 'skolinn');
+
 describe('the real files', () => {
   const categories = loadCategories();
   const games = Object.fromEntries(
-    CATEGORY_ORDER.map((id) => [
+    WITH_GAME.map((id) => [
       id,
       readGiskaleikur(
         parse(
@@ -108,10 +112,13 @@ describe('the real files', () => {
     ])
   );
 
-  it('give every card a playable game at every level', () => {
+  it('give every card but Skólinn a playable game at every level', () => {
     const all = allGames(games, categories);
-    expect(Object.keys(all)).toEqual(CATEGORY_ORDER);
-    for (const id of CATEGORY_ORDER) {
+    expect(Object.keys(all)).toEqual(WITH_GAME);
+    expect(
+      existsSync(resolve(__dirname, '../../../content/islenskubraut/giskaleikur/skolinn.yaml'))
+    ).toBe(false);
+    for (const id of WITH_GAME) {
       for (const level of ['A1', 'A2', 'B1'])
         expect(all[id].levels[level].length).toBeGreaterThan(3);
     }

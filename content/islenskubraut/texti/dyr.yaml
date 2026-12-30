@@ -4,7 +4,7 @@ confirmed: false
 A1:
   genre: Lýsing
   stages:
-    - name: Hvað er það?
+    - name: Hvað er þetta?
       text: Þetta er hundur. Hundur er gæludýr.
     - name: Útlit
       text: Hann hefur feld og rófu. Feldurinn er mjúkur.
@@ -13,7 +13,7 @@ A1:
 A2:
   genre: Lýsing
   stages:
-    - name: Hvað er það?
+    - name: Hvað er þetta?
       text: Þetta er þorskur. Þorskur er fiskur sem lifir í sjónum.
     - name: Útlit
       text: Hann hefur hreistur og sporð. Hann er sléttur og blautur viðkomu.
@@ -23,7 +23,7 @@ B1:
   genre: Skýrsla
   stages:
     - name: Flokkun
-      text: Lundi er fugl. Hann er villt dýr sem býr á Íslandi á sumrin.
+      text: Lundi er fugl. Hann er villt dýr sem er á Íslandi á sumrin.
     - name: Lýsing
       text: >-
         Lundinn hefur svartar og hvítar fjaðrir og stóran, litríkan gogg. Hann hefur tvo fætur og

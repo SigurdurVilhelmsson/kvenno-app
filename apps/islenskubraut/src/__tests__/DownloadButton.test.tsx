@@ -14,7 +14,7 @@ import {
 describe('DownloadButton', () => {
   it('links to the card the build rendered, under the name the file is saved as', () => {
     render(<DownloadButton categoryId="klaednadur" level="B1" color="#A6500C" />);
-    const link = screen.getByRole('link', { name: 'Hlaða niður PDF' });
+    const link = screen.getByRole('link', { name: 'Sækja spjaldið (PDF)' });
     // `server/src/scripts/render-spjold.ts` writes spjald-<flokkur>-<stig>.pdf into spjold/.
     expect(link.getAttribute('href')).toBe('/spjold/spjald-klaednadur-B1.pdf');
     expect(link.hasAttribute('download')).toBe(true);
