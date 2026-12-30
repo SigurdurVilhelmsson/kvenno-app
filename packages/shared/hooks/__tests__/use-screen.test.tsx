@@ -91,6 +91,24 @@ describe('the browser’s Back button', () => {
     expect(run()).toBe(before);
   });
 
+  it('leaves where the menu stands to the menu, and nothing else', async () => {
+    // The browser would put the menu back where it was scrolled, over its move to the next card.
+    const push = History.prototype.pushState;
+    let onMenuEntry: unknown;
+    vi.spyOn(window.history, 'pushState').mockImplementation((...args) => {
+      onMenuEntry = window.history.scrollRestoration;
+      push.apply(window.history, args);
+    });
+    render(<Game />);
+    press('Hluti');
+    expect(onMenuEntry).toBe('manual');
+    expect(window.history.scrollRestoration).toBe('auto');
+    window.history.scrollRestoration = 'manual';
+    press('Til baka');
+    await settled();
+    expect(window.history.scrollRestoration).toBe('auto');
+  });
+
   it('gives the run back with Forward too', async () => {
     render(<Game />);
     press('Hluti');

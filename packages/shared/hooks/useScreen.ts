@@ -18,6 +18,17 @@ interface Entry {
 
 const newRun = () => Math.floor(performance.now() * 1000).toString(36) + Date.now().toString(36);
 
+/**
+ * The browser puts a page it goes back to where it was scrolled, and does so late enough to undo
+ * the menu's own move to its next card. So the menu's entry is left without that, and every other
+ * entry, and the menu once it is back, keeps it for a reload.
+ */
+function pushOverMenu(entry: Entry, address: string) {
+  window.history.scrollRestoration = 'manual';
+  window.history.pushState(entry, '', address);
+  window.history.scrollRestoration = 'auto';
+}
+
 const addressOf = (screen: string, menu: string) =>
   window.location.pathname + window.location.search + (screen === menu ? '' : `#${screen}`);
 
@@ -70,12 +81,13 @@ export function useScreen<S extends string>(
 
   useEffect(() => {
     const onPop = () => {
+      window.history.scrollRestoration = 'auto';
       if (goingBack.current) {
         goingBack.current = false;
         // A section opened before the browser had gone back gets its entry now.
         if (shown.current !== menu) {
           const entry = { screen: shown.current, run: newRun(), overMenu: true };
-          window.history.pushState(entry, '', addressOf(shown.current, menu));
+          pushOverMenu(entry, addressOf(shown.current, menu));
         }
         return;
       }
@@ -144,7 +156,7 @@ export function useScreen<S extends string>(
         overMenu: fromMenu || entry?.overMenu === true,
       };
       // One section to the next takes its place, so Back always leads to the menu.
-      if (fromMenu) window.history.pushState(to, '', addressOf(next, menu));
+      if (fromMenu) pushOverMenu(to, addressOf(next, menu));
       else window.history.replaceState(to, '', addressOf(next, menu));
     },
     [menu, show]
