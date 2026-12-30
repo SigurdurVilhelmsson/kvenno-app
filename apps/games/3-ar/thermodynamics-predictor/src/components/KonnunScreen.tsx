@@ -169,7 +169,7 @@ export function KonnunScreen({ onStart, onBack }: Props) {
           <strong>sjálfgengt</strong>.
         </li>
         <li>
-          Við {formatRounded(crossover, 0)} K eru liðirnir jafn stórir og ΔG° = 0. Það er{' '}
+          Við {formatRounded(crossover, 0)} K eru liðirnir jafnstórir og ΔG° = 0. Það er{' '}
           <strong>umbreytingarhitastigið</strong>:{' '}
           <span className="whitespace-nowrap">T = ΔH° / ΔS°</span> ={' '}
           <span className="whitespace-nowrap">−100 ÷ (−0,2)</span> ={' '}

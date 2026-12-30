@@ -170,4 +170,4 @@ export function addWhy(item: AddItem): string {
 }
 
 export const ADD_HINT =
-  'Teldu vetnin á báðum kolefnum tvítengisins. Vetnið fer þangað sem fleiri eru fyrir. Gráða katjónar er fjöldi kolefna sem tengjast jákvætt hlaðna kolefninu.';
+  'Teldu vetnisatómin á báðum kolefnum tvítengisins. Vetnið fer þangað sem fleiri eru fyrir. Gráða katjónar er fjöldi kolefna sem tengjast jákvætt hlaðna kolefninu.';

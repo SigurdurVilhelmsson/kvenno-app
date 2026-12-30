@@ -139,7 +139,7 @@ const challenges: Challenge[] = (
       givenDeltaHrxn: CO_COMBUSTION_RXN,
       correctAnswer: oneDecimal((2 * formationEnthalpy('CO2(g)') - CO_COMBUSTION_RXN) / 2),
       unit: 'kJ/mól',
-      hint: 'Settu þekktu gildin inn í formúluna og leystu hana fyrir óþekkta gildið. Mundu að stuðullinn við CO er 2.',
+      hint: 'Settu þekktu gildin inn í formúluna og einangraðu óþekkta gildið. Mundu að stuðullinn við CO er 2.',
       explanation:
         '−566,0 = 2 × (−393,51) − [2·ΔH°f(CO) + 0], svo 2·ΔH°f(CO) = −787,02 + 566,0 = −221,0 og ΔH°f(CO) = −110,5 kJ/mól.',
     },

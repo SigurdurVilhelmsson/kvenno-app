@@ -452,10 +452,10 @@ describe('focus after each tap, at every width', () => {
 
     // "Áfram" stands where "Athuga" did and ignores the second tap of a double tap.
     press('Áfram');
-    expect(screen.queryByText('Keðjan þín')).toBeNull();
+    expect(screen.queryByText('Keðjan')).toBeNull();
     later();
     press('Áfram');
-    expect(focused()?.textContent).toBe('Keðjan þín');
+    expect(focused()?.textContent).toBe('Keðjan');
   });
 
   it('ignores the board for 400 ms after "Áfram", so a double tap cannot run the repaired chain unread', () => {
@@ -474,7 +474,7 @@ describe('focus after each tap, at every width', () => {
 
     press('Athuga');
     press('Hreinsa keðjuna');
-    expect(screen.getByText('Keðjan þín')).toBeTruthy();
+    expect(screen.getByText('Keðjan')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Fjarlægja hlutfall númer 1' })).toBeTruthy();
 
     later();
@@ -524,12 +524,12 @@ describe('focus after each tap, at every width', () => {
     tapCard(': 24,31 g Mg');
     screen.getByRole('button', { name: 'Fjarlægja hlutfall númer 1' }).focus();
     press('Fjarlægja hlutfall númer 1');
-    expect(focused()?.textContent).toBe('Keðjan þín');
+    expect(focused()?.textContent).toBe('Keðjan');
 
     tapCard(': 24,31 g Mg');
     screen.getByRole('button', { name: 'Hreinsa keðjuna' }).focus();
     press('Hreinsa keðjuna');
-    expect(focused()?.textContent).toBe('Keðjan þín');
+    expect(focused()?.textContent).toBe('Keðjan');
   });
 
   it('keeps focus in Kanna’s chain when a card is taken out', () => {

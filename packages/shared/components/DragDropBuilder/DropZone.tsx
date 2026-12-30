@@ -192,7 +192,7 @@ export function DropZone({
       data-zone-id={zone.id}
       role="group"
       tabIndex={isTarget ? 0 : undefined}
-      aria-label={zone.label || `Drop zone ${zone.id}`}
+      aria-label={zone.label || `Reitur ${zone.id}`}
     >
       {/* Zone label */}
       {zone.label && (

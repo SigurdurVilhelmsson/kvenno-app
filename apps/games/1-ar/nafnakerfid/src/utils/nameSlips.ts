@@ -42,7 +42,7 @@ export function nameSlip(challenge: NamingChallenge, answer: string): string {
     if (first ? !typed.startsWith(first) : startsWithGreek(typed))
       return first
         ? 'Forskeytið á fyrra frumefninu passar ekki við fjölda atóma þess í formúlunni.'
-        : 'Fyrra frumefnið er aðeins eitt atóm, svo það fær ekkert forskeyti.';
+        : 'Af fyrra frumefninu er aðeins eitt atóm, svo það fær ekkert forskeyti.';
     // A prefix may drop its last vowel before `oxíð`, so only its stem is looked for.
     const stem = second.length > 3 ? second.slice(0, -1) : second;
     if (stem && !typed.slice(first.length).includes(stem))

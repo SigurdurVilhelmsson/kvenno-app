@@ -78,7 +78,7 @@ const LEVELS: {
     mode: 'level2',
     icon: '✏️',
     title: LEVEL2_TITLE,
-    subtitle: 'Byggja Lewis-myndir skref fyrir skref',
+    subtitle: 'Setja saman Lewis-myndir skref fyrir skref',
     description: 'Veldu miðatóm, teiknaðu tengi og ótengd rafeindapör.',
   },
   {

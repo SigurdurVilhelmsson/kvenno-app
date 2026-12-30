@@ -53,7 +53,7 @@ export const SEARCH = {
     },
   ] satisfies Rule[],
   found:
-    'Við lágt pH er mikið af H⁺ í lausninni og hver hópur heldur sínu H⁺. Þegar pH hækkar missir hver hópurinn á fætur öðrum H⁺ og hleðslan lækkar um 1 í hvert sinn. Hleðslan verður 0 við ólíkt pH eftir hliðarkeðjunni.',
+    'Við lágt pH er mikið af H⁺ í lausninni og hver hópur heldur sínu H⁺. Þegar pH hækkar missir hver hópurinn á fætur öðrum H⁺ og hleðslan lækkar um 1 í hvert sinn. Það fer eftir hliðarkeðjunni við hvaða pH hleðslan verður 0.',
 };
 
 export const TEACH = {
@@ -61,7 +61,7 @@ export const TEACH = {
   pK: 'Hver hópur hefur sitt pKₐ. Ef pH er lægra en pKₐ heldur hópurinn H⁺. Ef pH er hærra hefur hann misst það.',
   pI: 'Það pH þar sem heildarhleðslan er 0 er kallað pI. Ef pH er lægra en pI er heildarhleðslan plús og ef það er hærra er hún mínus.',
   strip:
-    'Ef rafspenna er sett á lausn fara hlaðnar sameindir af stað. Þær sem bera jákvæða hleðslu fara að − pólnum og þær sem bera neikvæða hleðslu að + pólnum. Þetta er rafdráttur og hann er notaður til að skilja sundur amínósýrur og prótein.',
+    'Ef rafspenna er sett á lausn fara hlaðnar sameindir af stað. Þær sem bera jákvæða hleðslu fara að neikvæða raftroðinu (−) og þær sem bera neikvæða hleðslu að jákvæða raftroðinu (+). Þetta er rafdráttur og hann er notaður til að skilja sundur amínósýrur og prótein.',
 };
 
 /** Which of three drawn forms an amino acid is in at some pH. */
@@ -87,7 +87,7 @@ export function formSlip({ amino, pH }: PhItem, picked: string): string {
   const right = formAt(amino, pH);
   const form = FORMS.find((each) => formId(each) === picked)!;
   return form.acid !== right.acid
-    ? `pKₐ sýruhópsins er ${two(amino.pk.acid)}. Er pH ${pH} yfir eða undir því?`
+    ? `pKₐ karboxýlhópsins er ${two(amino.pk.acid)}. Er pH ${pH} yfir eða undir því?`
     : `pKₐ amínhópsins er ${two(amino.pk.amine)}. Er pH ${pH} yfir eða undir því?`;
 }
 export const formInWords = (form: Form): string =>
@@ -146,22 +146,22 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
     7,
     {
       [-2]: 'Aðeins einn hópur í lýsíni getur borið mínus. Hver þeirra?',
-      [-1]: 'Sýruhópurinn ber mínus. Hvað með hina tvo hópana, sem eru með pKₐ hærra en 7?',
-      0: 'Þú hefur líklega talið stofninn. Hvað með hliðarkeðjuna?',
-      2: 'Sýruhópurinn er með pKₐ lægra en 7. Hvaða hleðslu ber hann þá?',
+      [-1]: 'Karboxýlhópurinn ber mínus. Hvað um hina tvo hópana, sem eru með pKₐ hærra en 7?',
+      0: 'Þú hefur líklega talið stofninn. Hvað um hliðarkeðjuna?',
+      2: 'Karboxýlhópurinn er með pKₐ lægra en 7. Hvaða hleðslu ber hann þá?',
     },
-    'Sýruhópurinn hefur misst H⁺ og ber −1. Báðir amínhóparnir halda H⁺ og bera +1 hvor. Samtals er það +1.'
+    'Karboxýlhópurinn hefur misst H⁺ og ber −1. Báðir amínhóparnir halda H⁺ og bera +1 hvor. Samtals er það +1.'
   ),
   chargeItem(
     ASP,
     7,
     {
-      [-2]: 'Sýruhóparnir tveir bera hvor sinn mínus. Hvað með amínhópinn, sem er með pKₐ hærra en 7?',
-      0: 'Þú hefur líklega talið stofninn. Hvað með hliðarkeðjuna?',
-      1: 'Aðeins amínhópurinn ber plús. Hvað með sýruhópana, sem eru með pKₐ lægra en 7?',
+      [-2]: 'Karboxýlhóparnir tveir bera hvor sinn mínus. Hvað um amínhópinn, sem er með pKₐ hærra en 7?',
+      0: 'Þú hefur líklega talið stofninn. Hvað um hliðarkeðjuna?',
+      1: 'Aðeins amínhópurinn ber plús. Hvað um karboxýlhópana, sem eru með pKₐ lægra en 7?',
       2: 'Aðeins einn hópur í aspartínsýru getur borið plús. Hver þeirra?',
     },
-    'Báðir sýruhóparnir hafa misst H⁺ og bera −1 hvor. Amínhópurinn heldur H⁺ og ber +1. Samtals er það −1.'
+    'Báðir karboxýlhóparnir hafa misst H⁺ og bera −1 hvor. Amínhópurinn heldur H⁺ og ber +1. Samtals er það −1.'
   ),
   {
     kind: 'form',
@@ -204,14 +204,14 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
     given: { strip: STRIP, pH: STRIP_PH },
     choice: {
       id: 'rafdrattur',
-      prompt: `Þrjár amínósýrur eru settar á miðjan pappír sem er vættur með lausn með {pH ${STRIP_PH}}. Rafspenna er sett á. Hver þeirra fer að + pólnum?`,
+      prompt: `Þrjár amínósýrur eru settar á miðjan pappír sem er vættur með lausn með {pH ${STRIP_PH}}. Rafspenna er sett á. Hver þeirra fer að jákvæða raftroðinu?`,
       hint: 'Ólíkar hleðslur dragast hvor að annarri. Hver amínósýranna ber mínus við þetta pH?',
       inOrder: true,
       options: [
         {
           id: ASP.id,
           text: 'Aspartínsýra',
-          why: `pH er hærra en pI, {${one(pIOf(ASP))}}, svo að aspartínsýra ber mínus og fer að + pólnum. Alanín er við sitt pI og hreyfist varla. Lýsín ber plús og fer að − pólnum.`,
+          why: `pH er hærra en pI aspartínsýru, sem er {${one(pIOf(ASP))}}, svo að hún ber mínus og fer að jákvæða raftroðinu. Alanín er við sitt pI og hreyfist varla. Lýsín ber plús og fer að neikvæða raftroðinu.`,
           correct: true,
         },
         {
@@ -244,7 +244,7 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
         {
           id: 'milli',
           text: `pH ${APART.between}`,
-          why: 'pH er á milli pI-gildanna. Þreónín ber þá mínus og fer að + pólnum en arginín ber plús og fer að − pólnum.',
+          why: 'pH er á milli pI-gildanna. Þreónín ber þá mínus og fer að jákvæða raftroðinu en arginín ber plús og fer að neikvæða raftroðinu.',
           correct: true,
         },
         {
@@ -278,7 +278,7 @@ export const HLEDSLA_ITEMS: readonly (PhItem | AskChargeItem)[] = [
         {
           id: 'klofna',
           text: 'Peptíðtengin rofna svo að stuttir bútar falla út',
-          why: 'Svo þunn sýra rýfur ekki peptíðtengi. Hvað breytist við pI?',
+          why: 'Svo veik sýra rýfur ekki peptíðtengi. Hvað breytist við pI?',
         },
       ],
     },

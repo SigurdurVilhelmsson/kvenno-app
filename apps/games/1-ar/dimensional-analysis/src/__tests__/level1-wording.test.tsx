@@ -21,7 +21,7 @@ import { Level1Conceptual } from '../components/Level1Conceptual';
 afterEach(cleanup);
 
 const SRC = join(__dirname, '..');
-const CARD = 'Sjónrænn lærdómur – engir útreikningar';
+const CARD = 'Sjáðu hvernig einingar styttast út – engir útreikningar';
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

@@ -80,7 +80,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           // It is not a node of the Year 1 Námsleiðin line.
           {
             title: 'Rafeindabygging',
-            description: 'Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir',
+            description: '„Rafeindaskipan“, „Lotukerfi og rafeindir“ og „Gildisrafeindir og jónir“',
             slug: 'rafeindabygging',
             year: '2-ar',
           },
@@ -139,7 +139,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
     games: [
       {
         title: 'Lögmál Hess',
-        description: 'Finndu vermisbreytingu efnahvarfs með því að leggja önnur saman',
+        description: 'Finndu vermisbreytingu efnahvarfs með því að leggja önnur hvörf saman',
         slug: 'hess-law',
         lab: true,
       },
@@ -156,7 +156,7 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
       },
       {
         title: 'Rafeindabygging',
-        description: 'Skammtatölur, svigrúm og rafeindaskipan',
+        description: 'Raðaðu rafeindum í svigrúm og skrifaðu rafeindaskipan frumefna',
         slug: 'rafeindabygging',
       },
       {
@@ -277,7 +277,8 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
           },
           {
             title: 'Helmingunartími',
-            description: 'Reiknaðu hve mikið er eftir og hve gamall viður eða berg er',
+            description:
+              'Reiknaðu hve mikið er eftir af geislavirku efni og hve gamall viður eða berg er',
             slug: 'helmingunartimi',
           },
           {
@@ -468,8 +469,8 @@ export function GamesHub({ year }: GamesHubProps) {
             Efnafræði, {config.breadcrumbLabel}
           </h1>
           <p className="mt-1 max-w-2xl text-warm-600">
-            Viðfangsefnin standa í sömu röð og þau eru kennd. Merkið Tilraun er á þeim þar sem þú
-            getur æft verklega tilraun fyrir tímann.
+            Viðfangsefnin standa í sömu röð og þau eru kennd. Merkið Tilraun er á þeim viðfangsefnum
+            þar sem þú getur æft verklega tilraun fyrir tímann.
           </p>
         </div>
         <YearSwitch year={year} />

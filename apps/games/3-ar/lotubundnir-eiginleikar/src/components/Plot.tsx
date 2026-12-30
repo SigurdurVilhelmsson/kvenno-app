@@ -40,7 +40,7 @@ export function Plot({
       />
       {!answered && (
         <p className="text-xs text-warm-600">
-          Ýttu á línurnar þrjár eða dragðu punktana. Vikmörk: ±{formatDecimal(PLOT_TOLERANCE)}
+          Ýttu á brotalínurnar þrjár eða dragðu punktana. Vikmörk: ±{formatDecimal(PLOT_TOLERANCE)}
         </p>
       )}
     </div>

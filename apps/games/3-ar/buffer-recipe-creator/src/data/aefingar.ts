@@ -19,7 +19,7 @@
  * answer (`docs/game-ux-standard.md`). For a recipe that is what its own test showed.
  */
 
-import { formatDecimal } from '@shared/utils';
+import { countForm, formatDecimal } from '@shared/utils';
 
 import {
   formsOf,
@@ -361,7 +361,7 @@ export const SORT_TEACHING: TeachPage = {
     },
     {
       kind: 'text',
-      text: `Hér á eftir koma átta glös með ${twoSig(GLASS_VOLUME * 1000)} mL af lausn. Segðu um hvert þeirra hvort það er stuðpúði. Svo er glasið prófað: ${twoSig(TEST_MOLES * 1000)} mmól af HCl fer í eitt sýni og ${twoSig(TEST_MOLES * 1000)} mmól af NaOH í annað. Í hreinu vatni fer pH þá úr ${ph(WATER.before)} í ${ph(WATER.afterAcid)} og í ${ph(WATER.afterBase)}.`,
+      text: `Hér á eftir koma átta glös með ${twoSig(GLASS_VOLUME * 1000)} mL af lausn. Segðu um hvert þeirra hvort það er stuðpúði. Svo er glasið prófað: ${twoSig(TEST_MOLES * 1000)} mmól af HCl fer í eitt sýni og ${twoSig(TEST_MOLES * 1000)} mmól af NaOH í annað. Í hreinu vatni fer pH þá úr ${ph(WATER.before)} í ${ph(WATER.afterAcid)} með sýrunni og í ${ph(WATER.afterBase)} með basanum.`,
     },
   ],
 };
@@ -461,7 +461,7 @@ export const ADDITIONS: Addition[] = [
 
 export function additionLead(item: Addition): string {
   const pair = PAIRS[item.pair];
-  return `Í ${twoSig(item.volume)} L af stuðpúða eru ${twoSig(item.acid)} mól af ${pair.acidForm} og ${twoSig(item.base)} mól af ${pair.baseForm} (pKa = ${ph(pair.spec.pKa)}). Út í hann er bætt ${twoSig(item.added)} mólum af ${item.reagent}.`;
+  return `Í ${twoSig(item.volume)} L af stuðpúða eru ${twoSig(item.acid)} mól af ${pair.acidForm} og ${twoSig(item.base)} mól af ${pair.baseForm} (pKa = ${ph(pair.spec.pKa)}). Út í hann er bætt ${twoSig(item.added)} ${countForm(item.added, 'móli', 'mólum')} af ${item.reagent}.`;
 }
 
 export const ADDITION_QUESTION = 'Hvert verður pH?';
@@ -574,7 +574,7 @@ const CAPACITY_OPTIONS: { id: string; label: string; holds: boolean[]; look: str
     id: 'bc',
     label: 'Í B og C',
     holds: [false, true, true],
-    look: `Reiknaðu B: þar eru ${twoSig(CAPACITY_SOURCE.each[1])} mól af CH₃COO⁻ og H⁺ breytir ${capacityAdded}i af þeim í CH₃COOH. Hvert verður pH þá?`,
+    look: `Reiknaðu B: þar eru ${twoSig(CAPACITY_SOURCE.each[1])} mól af CH₃COO⁻ og H⁺ breytir ${twoSig(CAPACITY_SOURCE.added)} ${countForm(CAPACITY_SOURCE.added, 'móli', 'mólum')} af þeim í CH₃COOH. Hvert verður pH þá?`,
   },
   {
     id: 'abc',
@@ -786,11 +786,11 @@ const capacityItem: OrderItem = {
   id: 'capacity',
   lead: `Þrír stuðpúðar úr ediksýru og natríumasetati, hver í ${twoSig(CAPACITY_SOURCE.volume)} L og allir með pH ${ph(CAPACITY_ROWS[0].before)}:`,
   list: CAPACITY_ROWS.map((row) => `${row.name}: ${twoSig(row.each)} mól af hvoru formi`),
-  after: `Út í hvern þeirra er bætt ${twoSig(CAPACITY_SOURCE.added)} mólum af ${CAPACITY_SOURCE.reagent}.`,
+  after: `Út í hvern þeirra er bætt ${twoSig(CAPACITY_SOURCE.added)} ${countForm(CAPACITY_SOURCE.added, 'móli', 'mólum')} af ${CAPACITY_SOURCE.reagent}.`,
   question: `Í hverjum þeirra breytist pH um ${ph(CAPACITY_SOURCE.limit)} eða minna?`,
   options: CAPACITY_OPTIONS.map(({ id, label, look }) => ({ id, label, look })),
   right: capacityRight(),
-  why: 'Allir þrír byrja í sama pH, en stuðpúðagetan er ólík. Í A eyðir sýran öllum basanum og stuðpúðinn er búinn. Í B fer fimmtungur hans. Í C er svo mikið af báðum formum að pH hreyfist varla.',
+  why: 'Allir þrír byrja í sama pH, en stuðpúðagetan er ólík. Í A eyðir saltsýran öllum basanum og stuðpúðinn er búinn. Í B fer fimmtungur hans. Í C er svo mikið af báðum formum að pH hreyfist varla.',
   rows: CAPACITY_ROWS,
 };
 

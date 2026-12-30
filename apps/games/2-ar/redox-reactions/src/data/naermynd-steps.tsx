@@ -63,9 +63,9 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          Í bikarglasinu eru {d(VOLUME_ML, 1)} mL af {d(CONCENTRATION_M, 3)} M koparsúlfatlausn, svo{' '}
-          {mmol(CU_START)} af Cu²⁺ og jafnmikið af SO₄²⁻. Það eru koparjónirnar sem gera lausnina
-          bláa.
+          Í bikarglasinu eru {d(VOLUME_ML, 1)} mL af {d(CONCENTRATION_M, 3)} M koparsúlfatlausn og í
+          henni eru {mmol(CU_START)} af Cu²⁺ og jafnmikið af SO₄²⁻. Það eru koparjónirnar sem gera
+          lausnina bláa.
         </p>
         <p>Sinkplötunni er stungið ofan í. Fylgstu með yfirborði hennar og lit lausnarinnar.</p>
       </>
@@ -119,10 +119,10 @@ export const STEPS: Step[] = [
           {mmol(amountsAt(CU_START).electrons)} af rafeindum hafa farið frá sinki til kopars.
         </p>
         <p>
-          Hvarfið er sjálfgengt: það gerist af sjálfu sér þegar sinkið snertir lausnina. Settu
-          koparplötu í sinksúlfatlausn og ekkert gerist. Séu sinkið og koparjónirnar hvort í sínu
-          bikarglasinu og vír á milli knýr sama hvarf rafeindirnar um vírinn með {d(E_CELL)}&nbsp;V
-          spennu. Um það er Kerspenna.
+          Hvarfið er sjálfgengt: það gerist af sjálfu sér þegar sinkið snertir lausnina. Ef
+          koparplata er sett í sinksúlfatlausn gerist ekkert. Séu sinkið og koparjónirnar hvort í
+          sínu bikarglasinu og vír á milli knýr sama hvarf rafeindirnar um vírinn með {d(E_CELL)}
+          &nbsp;V spennu. Um það fjallar æfingin Kerspenna.
         </p>
       </>
     ),

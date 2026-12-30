@@ -183,7 +183,7 @@ describe('the four finds', () => {
     const said = (id: string, made: Atom) => plain(FINDS.find((f) => f.id === id)!.said(made));
     expect(said('element', atom(7, 6, 6))).toBe('¹³N⁺ er nitur, með sætistöluna 7.');
     expect(said('isotope', atom(6, 7, 6))).toBe(
-      '¹³C er samsæta ¹²C: með 6 róteindir, en 7 nifteindir.'
+      '¹³C er önnur samsæta kolefnis en ¹²C: með 6 róteindir, en 7 nifteindir.'
     );
     expect(said('cation', atom(6, 6, 5))).toBe('¹²C⁺ er katjón: 6 róteindir á móti 5 rafeindum.');
     expect(said('anion', atom(6, 6, 7))).toBe('¹²C⁻ er anjón: 6 róteindir á móti 7 rafeindum.');

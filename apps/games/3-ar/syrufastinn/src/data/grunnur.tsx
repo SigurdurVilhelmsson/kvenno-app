@@ -101,7 +101,7 @@ export const DILUTION_ROWS: DilutionRow[] = [0, 1, 2, 3, 4, 5].map((times) => {
 
 export const DILUTION_PREDICTION = {
   id: 'thynning',
-  question: `Saltsýra með pH ${dec(DILUTION_ROWS[0].pH, 2)} er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað gerist með pH?`,
+  question: `Saltsýra með pH ${dec(DILUTION_ROWS[0].pH, 2)} er þynnt tífalt með hreinu vatni, aftur og aftur. Hvað verður um pH?`,
   options: [
     {
       id: 'yfir',
@@ -113,7 +113,7 @@ export const DILUTION_PREDICTION = {
   ] satisfies PredictionOption[],
   outcome: 'ad-sjo',
   shows: 'pH eftir hverja þynningu:',
-  columns: { times: 'Þynnt tífalt', concentration: 'Mólstyrkur sýru (M)', pH: 'pH' },
+  columns: { times: 'Fjöldi tífaldra þynninga', concentration: 'Mólstyrkur sýru (M)', pH: 'pH' },
   explanation: `Fyrstu tvær þynningarnar hækka pH um einn hvor, en svo hægir á. Hreint vatn gefur sjálft frá sér H⁺: í því er [H⁺] = ${NEUTRAL_TEXT} M. Þegar sýran er orðin þynnri en það ræður vatnið og pH stefnir á ${dec(pOf(NEUTRAL_H), 2)} án þess að fara yfir. Sýra verður því aldrei að basa við þynningu. Hvaðan H⁺ vatnsins kemur sérðu hér á eftir.`,
 };
 
@@ -155,7 +155,7 @@ export const TITRATION_PREDICTION = {
   options: [
     { id: 'saltsyra', label: 'Saltsýran, því í henni er miklu meira af H⁺.' },
     { id: 'ediksyra', label: 'Ediksýran, því hún er veik og hvarfast treglega.' },
-    { id: 'jafnt', label: 'Þau þurfa jafn mikið.' },
+    { id: 'jafnt', label: 'Þau þurfa jafnmikið.' },
   ] satisfies PredictionOption[],
   outcome: 'jafnt',
   shows: 'NaOH sem hvort glas þarf:',
@@ -284,7 +284,7 @@ export const TEACHING: Record<TaskNumber, TeachBlock[]> = {
     },
     {
       kind: 'text',
-      text: 'Brennisteinssýra á tvær róteindir. Aðeins sú fyrri fer að fullu, sú seinni að hluta.',
+      text: 'Brennisteinssýra getur gefið tvær róteindir. Aðeins sú fyrri fer að fullu, sú seinni að hluta.',
     },
     {
       kind: 'text',
@@ -573,7 +573,7 @@ export const ITEMS: GrunnurItem[] = [
     right: ['hf', 'nh4', 'vatn'],
     tooFew: 'Þig vantar par. Á hvaða pörum munar nákvæmlega einni róteind?',
     tooMany:
-      'Þú merktir við par sem er ekki samoka. Teldu róteindirnar sem munar á hverju pari sem þú merktir.',
+      'Þú merktir við par sem er ekki samoka. Teldu hve mörgum róteindum munar í hverju pari sem þú merktir við.',
     mixed:
       'Þig vantar par og þú merktir við par sem er ekki samoka. Á samoka pari munar nákvæmlega einni róteind.',
     why: 'Á HF og F⁻, á NH₄⁺ og NH₃ og á H₂O og OH⁻ munar einni róteind. Á H₂SO₄ og SO₄²⁻ munar tveimur og HCl og NaOH eru sýra og basi, en hvorugt verður að hinu við að gefa róteind eða taka við henni.',
@@ -599,7 +599,7 @@ export const ITEMS: GrunnurItem[] = [
       },
     ],
     right: 'minnkar',
-    why: `[H⁺][OH⁻] er alltaf ${KW_TEXT}. Þegar [H⁺] vex minnkar [OH⁻] svo að margfeldið haldist, en núll getur það ekki orðið.`,
+    why: `[H⁺][OH⁻] er alltaf ${KW_TEXT}. Þegar [H⁺] vex minnkar [OH⁻] svo að margfeldið haldist, en [OH⁻] verður aldrei núll.`,
   },
   {
     kind: 'typed',
@@ -644,7 +644,7 @@ export const ITEMS: GrunnurItem[] = [
       {
         id: 'sur',
         label: 'Súr',
-        look: 'Finndu [H⁺] úr Kw og berðu það saman við [OH⁻]. Hvort er meira?',
+        look: 'Finndu [H⁺] úr Kw og berðu hann saman við [OH⁻]. Hvor er meiri?',
       },
       {
         id: 'hlutlaus',
@@ -654,7 +654,7 @@ export const ITEMS: GrunnurItem[] = [
       { id: 'basisk', label: 'Basísk' },
     ],
     right: 'basisk',
-    why: `[H⁺] = Kw / [OH⁻] = ${sci(H_FROM_OH)} M, sem er minna en [OH⁻]. Lausnin er því basísk.`,
+    why: `[H⁺] = Kw / [OH⁻] = ${sci(H_FROM_OH)} M, sem er minni en [OH⁻]. Lausnin er því basísk.`,
   },
 
   // ── 3. pH-kvarðinn ──
@@ -869,7 +869,7 @@ export const ITEMS: GrunnurItem[] = [
     question: 'Hér eru fjórar lausnir og pH þeirra. Merktu við þær þar sem sýran er sterk.',
     options: BOTTLES.map((b) => ({ id: b.id, label: bottleLabel(b) })),
     right: BOTTLES.filter((b) => b.strong).map((b) => b.id),
-    tooFew: 'Þig vantar lausn. Í lausn af sterkri sýru er [H⁺] jafnt mólstyrk sýrunnar.',
+    tooFew: 'Þig vantar lausn. Í lausn af sterkri sýru er [H⁺] jafn mólstyrk sýrunnar.',
     tooMany:
       'Þú merktir við lausn af veikri sýru. Berðu pH hverrar lausnar saman við það sem mólstyrkurinn gæfi ef sýran klofnaði að fullu.',
     mixed:

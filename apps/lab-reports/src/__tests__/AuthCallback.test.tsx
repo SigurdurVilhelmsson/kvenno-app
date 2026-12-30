@@ -40,7 +40,7 @@ describe('AuthCallback component', () => {
     render(<AuthCallback />);
 
     expect(screen.getByText('Vinn úr innskráningu...')).toBeDefined();
-    expect(screen.getByText('Vinsamlegast bíðið...')).toBeDefined();
+    expect(screen.getByText('Augnablik...')).toBeDefined();
   });
 
   it('navigates to saved return URL after successful authentication', async () => {

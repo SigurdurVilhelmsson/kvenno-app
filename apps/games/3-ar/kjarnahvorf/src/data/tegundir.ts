@@ -223,7 +223,7 @@ export const TEGUNDIR_ITEMS: readonly PracticeItem[] = [
     inTime: true,
     slip: (order) =>
       order[0] === 'γ'
-        ? 'Ljós með mikilli orku rekst sjaldan á. Er það þá auðvelt að stöðva?'
+        ? 'Ljós með mikilli orku rekst sjaldan á atóm. Er þá auðvelt að stöðva það?'
         : order[2] === 'γ'
           ? 'Sá síðasti er réttur. Hvor hinna er þyngri og með meiri hleðslu og rekst því fyrr á?'
           : 'Þungar og hlaðnar eindir rekast oft á atóm á leiðinni. Hvað kemst þá lengst?',

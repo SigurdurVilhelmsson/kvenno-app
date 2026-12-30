@@ -39,7 +39,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
       {
         id: 'gefur',
         text: 'Súrefni vantar til að gefa járninu rafeindir',
-        why: 'Járnið oxast þegar það ryðgar. Hvort vantar það þá rafeindir eða einhvern sem tekur við þeim?',
+        why: 'Járnið oxast þegar það ryðgar. Hvort vantar það þá rafeindir eða eitthvað sem tekur við þeim?',
       },
       {
         id: 'oxast',
@@ -130,7 +130,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
   {
     id: 'rispa',
     kind: 'choice',
-    prompt: 'Tvær járnplötur rispast niður í járn. Á hvorri ryðgar járnið í rispunni?',
+    prompt: 'Tvær húðaðar járnplötur rispast niður í járn. Á hvorri ryðgar járnið í rispunni?',
     given: `Önnur er húðuð með tini og hin með sinki.\nE° er {${e('Fe2+/Fe')}} fyrir járn, {${e('Sn2+/Sn')}} fyrir tin og {${e('Zn2+/Zn')}} fyrir sink.`,
     hint: 'Hugsaðu um hvora rispu sem ker. Hvor málmurinn er anóða?',
     options: [
@@ -153,7 +153,7 @@ export const TAERING_ITEMS: readonly PracticeItem[] = [
       {
         id: 'tin-oxast',
         text: 'Þeirri með tininu, því tinið oxast og smitar járnið',
-        why: 'Platan er rétt valin. En hvor málmurinn hefur lægra E° og oxast það sem hefur hærra?',
+        why: 'Platan er rétt valin. En hvor málmurinn hefur lægra E° og oxast sá sem hefur hærra E°?',
       },
     ],
   },

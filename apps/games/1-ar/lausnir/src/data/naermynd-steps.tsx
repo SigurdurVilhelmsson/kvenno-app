@@ -109,7 +109,7 @@ export const STEPS: Step[] = [
       <>
         <p>
           Hér er líka jafnmikið af ediksýru, {mmol(AMOUNT_MMOL)}. Tvöfalda örin í jöfnunni segir að
-          hún klofni aðeins að hluta. Við þennan styrk klofna um {d(100 * ACETIC_FRACTION, 1)} %
+          sýran klofni aðeins að hluta. Við þennan styrk klofna um {d(100 * ACETIC_FRACTION, 1)} %
           sameindanna og hver þeirra gefur tvær jónir, svo í lausninni eru aðeins{' '}
           {mmol(ACETIC_IONS_MMOL)} af jónum.
         </p>

@@ -175,7 +175,7 @@ export function YfirferdHljod() {
 
   return (
     <Container className="py-8 sm:py-12">
-      <nav aria-label="Brauðmolar" className="mb-6">
+      <nav aria-label="Brauðmolaslóð" className="mb-6">
         <Link to="/yfirferd" className="text-sm text-warm-600 underline hover:text-warm-900">
           Yfirferð
         </Link>

@@ -184,7 +184,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
   },
   {
     id: 'raer',
-    setup: `Viðskiptavinurinn vill líka ${SHOP.order} rær, eina á hverja skrúfu. ${SHOP.sample} rær vega ${shopGrams(SHOP.nutSampleG)} g. Afgreiðslumaðurinn vigtar ${wholeGrams(screwOrderG)} af róm, jafn mikið og skrúfurnar vógu.`,
+    setup: `Viðskiptavinurinn vill líka ${SHOP.order} rær, eina á hverja skrúfu. ${SHOP.sample} rær vega ${shopGrams(SHOP.nutSampleG)} g. Afgreiðslumaðurinn vigtar ${wholeGrams(screwOrderG)} af róm, jafnmikið og skrúfurnar vógu.`,
     question: `Fær viðskiptavinurinn þá ${SHOP.order} rær?`,
     options: [
       { id: 'jafnt', label: `Já, ${SHOP.order} rær` },
@@ -209,7 +209,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
       { id: 'jafnt', label: 'Þau eru jafnmörg' },
     ],
     outcome: moreAtoms(carbon, magnesium),
-    explanation: `Magnesíumatóm er um tvöfalt þyngra en kolefnisatóm og magnesíumsýnið er um tvöfalt þyngra, svo atómin eru jafn mörg: ${shownCount(molesIn(carbon))} í hvoru sýni. Sá fjöldi heitir eitt mól og talan heitir tala Avogadros. Mól er eining fyrir fjölda, eins og par eða tylft, bara miklu stærri.`,
+    explanation: `Magnesíumatóm er um tvöfalt þyngra en kolefnisatóm og magnesíumsýnið er um tvöfalt þyngra, svo atómin eru jafnmörg: ${shownCount(molesIn(carbon))} í hvoru sýni. Sá fjöldi heitir eitt mól og talan heitir tala Avogadros. Mól er eining fyrir fjölda, eins og par eða tylft, bara miklu stærri.`,
   },
   {
     id: 'jafn-thungt',
@@ -218,7 +218,7 @@ export const KANNA_PREDICTIONS: KannaPrediction[] = [
     options: [
       { id: 'a', label: 'Í koparnum' },
       { id: 'b', label: 'Í álinu' },
-      { id: 'jafnt', label: 'Þau eru jafn mörg' },
+      { id: 'jafnt', label: 'Þau eru jafnmörg' },
     ],
     outcome: moreAtoms(copper, aluminium),
     explanation: `Þetta er eins og með rærnar: álatóm er léttara en koparatóm, svo það þarf fleiri álatóm í ${shopGrams(aluminium.grams)} g. Í álinu eru ${shownMoles(molesIn(aluminium))} mól af atómum en í koparnum ${shownMoles(molesIn(copper))} mól.`,
@@ -363,10 +363,10 @@ export function statusFor(weighing: Weighing): string {
   }
   const lead = `${ONE_MOLE} mól af ${substance.nameDative} vegur ${labGrams(grams)} g og ${particleClause(substance)}.`;
   return recorded >= MOLES_TO_WEIGH
-    ? `${lead} Berðu dálkana á mæliblaðinu saman: eitt mól vegur jafn mörg grömm og ein eind vegur í amu.`
+    ? `${lead} Berðu dálkana á mæliblaðinu saman: eitt mól vegur jafnmörg grömm og ein eind vegur í amu.`
     : `${lead} Það er komið á mæliblaðið. Vigtaðu nú ${ONE_MOLE} mól af öðru efni.`;
 }
 
 /** What the bench says once the kanna is through. */
 export const KANNA_SUMMARY =
-  'Mól er eining fyrir fjölda: 6,022 × 10²³ eindir. Eitt mól af efni vegur jafn mörg grömm og ein eind þess vegur í amu. Sá massi heitir mólmassi efnisins.';
+  'Mól er eining fyrir fjölda: 6,022 × 10²³ eindir. Eitt mól af efni vegur jafnmörg grömm og ein eind þess vegur í amu. Sá massi heitir mólmassi efnisins.';

@@ -558,7 +558,7 @@ export function Level2({ onComplete, onBack, only }: Level2Props) {
   const cards = (
     <div ref={cardsRef} className={wide ? 'mb-4' : 'mb-6 phone:mb-3'}>
       <h3 className="text-sm font-semibold text-warm-700 mb-3 phone:mb-2">
-        📦 Tiltækar jöfnur (ýttu til að velja):
+        📦 Jöfnur í boði (ýttu á jöfnu til að velja hana):
       </h3>
       <div
         className={

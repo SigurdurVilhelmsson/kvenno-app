@@ -147,7 +147,7 @@ describe('the answer is printed in the form the item asks for', () => {
   it('a scientific-notation item, in standard form', () => {
     const { view, explain, press, verdict } = renderRun([byId('L3-6')]);
     const send = (digits: string, power: string) => {
-      fireEvent.change(view.getByLabelText('Þitt svar'), { target: { value: digits } });
+      fireEvent.change(view.getByLabelText('Svarið þitt'), { target: { value: digits } });
       fireEvent.change(view.getByLabelText('Veldisvísir'), { target: { value: power } });
       explain();
       press('Athuga');
@@ -391,7 +391,7 @@ describe('every kind of item has a solution to hold an explanation against', () 
         } else {
           if (radios.length > 0) fireEvent.click(radios[0]);
           const field =
-            view.queryByPlaceholderText('Sláðu inn svar') ?? view.getByLabelText('Þitt svar');
+            view.queryByPlaceholderText('Sláðu inn svar') ?? view.getByLabelText('Svarið þitt');
           fireEvent.change(field, { target: { value: '987654' } });
         }
         press('Athuga');

@@ -43,7 +43,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
             fita + 3 NaOH → glýseról + 3 sápa
           </p>
           <InfoBox kind="watch">
-            <Words text="Fyrstu spurningarnar eru um skammtinn sem bekkurinn notar: {300 g} af olíu, {60 %} ólífuolía og {40 %} kókosolía. NaOH er ætandi. Það er leyst hægt í vatninu og vatnið hitnar mikið." />
+            <Words text="Fyrstu spurningarnar eru um skammtinn sem bekkurinn notar: {300 g} af olíu, {60 %} ólífuolía og {40 %} kókosolía. NaOH er ætandi. Það er leyst rólega upp í vatni og vatnið hitnar mikið." />
           </InfoBox>
         </>
       }

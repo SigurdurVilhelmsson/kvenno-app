@@ -117,7 +117,7 @@ export const BINDIORKA_ITEMS: readonly PracticeItem[] = [
     kind: 'number',
     prompt: `Hver er massarýrð niturs-14, ${written('N-14')}?`,
     given: `Massi atómsins er ${atom('N-14')}.\n${PARTICLES_GIVEN}`,
-    hint: 'Í töflunni er massi atóms, ekki kjarna.',
+    hint: 'Í töflum er massi atóms, ekki kjarna.',
     tolerance: 0,
     fields: [{ label: 'Δm', unit: 'amu', answer: defect('N-14'), percent: 1, digits: 4 }],
     slip: ([typed]) =>
@@ -156,7 +156,7 @@ export const BINDIORKA_ITEMS: readonly PracticeItem[] = [
   {
     id: 'mol',
     kind: 'number',
-    prompt: 'Hve mikla orku þarf til að sundra {1,00 móli} af magnesíum-24 kjörnum, í kJ?',
+    prompt: 'Hve mikla orku þarf til að sundra {1,00 móli} af kjörnum magnesíums-24, í kJ?',
     given: `Bindiorkan er {${formatScientific(MG.energy, 3)} J} á hvern kjarna. Í einu móli eru {${formatScientific(AVOGADRO, 4)}} kjarnar.`,
     tolerance: 0,
     fields: [

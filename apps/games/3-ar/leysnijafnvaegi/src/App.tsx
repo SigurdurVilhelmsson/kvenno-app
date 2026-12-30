@@ -192,7 +192,7 @@ function App() {
                 <MenuCard
                   tone="kanna"
                   title={BOTNFALL_TITLE}
-                  subtitle="Blandaðu í sextán glös og finndu töluna sem ræður hvort botnfall myndast."
+                  subtitle="Blandaðu í sextán glös og finndu töluna sem ræður því hvort botnfall myndast."
                   result={progress.botnfall ? 'Lokið' : null}
                   data-phase-card="botnfall"
                   onClick={openSearch}
@@ -267,7 +267,7 @@ function App() {
               </div>
 
               <div className="mt-6 rounded-lg bg-warm-50 p-4 phone:order-1">
-                <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
+                <h2 className="mb-2 font-semibold text-warm-700">📐 Helstu formúlur</h2>
                 <p className="mb-2 text-sm text-warm-600">
                   s er mólarleysnin. Q er margfeldi jónastyrkjanna eins og Ksp, en reiknað úr
                   blöndunni áður en nokkuð fellur út. C er styrkur og V rúmmál.

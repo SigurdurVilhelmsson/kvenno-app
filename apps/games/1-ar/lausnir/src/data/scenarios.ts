@@ -117,7 +117,7 @@ export const SCENARIOS: Scenario[] = [
     title: 'Meira leyst upp',
     setup: 'Þú ert með 200 mL af 1,5 M glúkósalausn.',
     question:
-      'Þú leysir 0,20 mól af glúkósa í viðbót í lausninni. Gerðu ráð fyrir að rúmmálið breytist ekki. Hvað gerist við styrkinn?',
+      'Þú leysir 0,20 mól af glúkósa í viðbót í lausninni. Gerðu ráð fyrir að rúmmálið breytist ekki. Hvað verður um styrkinn?',
     hint: 'Rúmmálið er það sama en eindunum fjölgar.',
     options: [
       {
@@ -187,7 +187,7 @@ export const SCENARIOS: Scenario[] = [
     title: 'Hitun á saltlausn',
     setup:
       'Þú ert með mettaða NaCl-lausn við 20 °C. Mettuð þýðir að meira af saltinu leysist ekki við þetta hitastig.',
-    question: 'Þú hitar lausnina í 80 °C. Hvað gerist við leysni saltsins?',
+    question: 'Þú hitar lausnina í 80 °C. Hvað verður um leysni saltsins?',
     hint: 'Opnaðu Kanna leysni hér fyrir neðan. Hvernig liggur ferill NaCl?',
     options: [
       {
@@ -222,7 +222,7 @@ export const SCENARIOS: Scenario[] = [
     type: 'temperature',
     title: 'Hitun á kalíumnítrati',
     setup: 'Þú ert með mettaða lausn af kalíumnítrati (KNO₃) við 20 °C.',
-    question: 'Þú hitar lausnina í 60 °C. Hvað gerist við leysni KNO₃?',
+    question: 'Þú hitar lausnina í 60 °C. Hvað verður um leysni KNO₃?',
     hint: 'Opnaðu Kanna leysni hér fyrir neðan og berðu saman KNO₃ við 20 °C og 60 °C.',
     options: [
       {
@@ -257,7 +257,7 @@ export const SCENARIOS: Scenario[] = [
     type: 'temperature',
     title: 'Kæling á gosi',
     setup: 'Gos er vatn með uppleystu koldíoxíði (CO₂). Glas af gosi er við 20 °C.',
-    question: 'Þú kælir gosið í 5 °C. Hvað gerist við leysni CO₂ í því?',
+    question: 'Þú kælir gosið í 5 °C. Hvað verður um leysni CO₂ í því?',
     hint: 'Hvort freyðir meira þegar flaskan er opnuð, volgt gos eða kalt?',
     options: [
       {
@@ -293,7 +293,7 @@ export const SCENARIOS: Scenario[] = [
     type: 'concentration',
     title: 'Uppgufun',
     setup: 'Þú ert með 500 mL af 0,5 M saltlausn í opnu íláti.',
-    question: 'Vatn gufar upp þar til 250 mL eru eftir. Hvað gerist við styrkinn?',
+    question: 'Vatn gufar upp þar til 250 mL eru eftir. Hvað verður um styrkinn?',
     hint: 'Vatnið fer en saltið verður eftir.',
     options: [
       {
@@ -327,7 +327,7 @@ export const SCENARIOS: Scenario[] = [
     type: 'temperature',
     title: 'Súrefni í vatni',
     setup: 'Fiskar anda að sér súrefni (O₂) sem er uppleyst í vatninu. Vatnið í tjörn er 20 °C.',
-    question: 'Á heitum sumardegi hlýnar vatnið í 30 °C. Hvað gerist við súrefnið í því?',
+    question: 'Á heitum sumardegi hlýnar vatnið í 30 °C. Hvað verður um súrefnið í því?',
     hint: 'O₂ er lofttegund, eins og CO₂ í gosinu.',
     options: [
       {
@@ -470,7 +470,7 @@ export const SCENARIOS: Scenario[] = [
     type: 'temperature',
     title: 'Vatn í hitakerfi',
     setup: 'Vatnið í hitakerfi er mettað af kalsíumsúlfati (CaSO₄) við 40 °C.',
-    question: 'Vatnið er hitað í 80 °C. Hvað gerist við kalsíumsúlfatið?',
+    question: 'Vatnið er hitað í 80 °C. Hvað verður um kalsíumsúlfatið?',
     hint: 'Opnaðu Kanna leysni hér fyrir neðan og hafðu aðeins CaSO₄ valið. Hvernig hallar ferillinn?',
     options: [
       {

@@ -218,7 +218,7 @@ export function KannaMixtures({ onDone }: { onDone: () => void }) {
                   átt að hvarfefnunum.
                 </>
               )}
-              {direction === 'jafnvaegi' && <>Q er þegar jafnt K. Ekkert gerist.</>}
+              {direction === 'jafnvaegi' && <>Q er þegar jafnt K. Styrkirnir breytast ekki.</>}
             </p>
           </div>
 

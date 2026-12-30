@@ -182,39 +182,39 @@ describe('who gets in', () => {
 
 describe('what is refused before the model is asked', () => {
   const refused: [string, () => Upload, number, string][] = [
-    ['an unknown lab', () => ({ lab: 'gullgerd' }), 400, 'Óþekkt tilraun'],
-    ['an unknown hand-in', () => ({ handIn: 'ritgerd' }), 400, 'Óþekkt skil'],
-    ['no file', () => ({ report: null }), 400, 'Það vantar skrá með skýrslunni'],
-    ['an empty file', () => ({ report: Buffer.alloc(0) }), 400, 'Það vantar skrá með skýrslunni'],
+    ['an unknown lab', () => ({ lab: 'gullgerd' }), 400, 'Óþekkt tilraun.'],
+    ['an unknown hand-in', () => ({ handIn: 'ritgerd' }), 400, 'Óþekkt skil.'],
+    ['no file', () => ({ report: null }), 400, 'Það vantar skrá með skýrslunni.'],
+    ['an empty file', () => ({ report: Buffer.alloc(0) }), 400, 'Það vantar skrá með skýrslunni.'],
     [
       'a text file',
       () => ({ name: 'skyrsla.txt' }),
       400,
-      'Skráin þarf að vera Word-skjal (.docx) eða PDF',
+      'Skráin þarf að vera Word-skjal (.docx) eða PDF.',
     ],
     [
       'an old Word file',
       () => ({ name: 'skyrsla.doc' }),
       400,
-      'Skráin þarf að vera Word-skjal (.docx) eða PDF',
+      'Skráin þarf að vera Word-skjal (.docx) eða PDF.',
     ],
     [
       'an earlier draft beside a draft',
       () => ({ handIn: 'drog-nidurstodukafla', drafts: { 'drog-fraedikafla': theory } }),
       400,
-      'Með þessum skilum er ekki hægt að senda eldri drög',
+      'Með þessum skilum er ekki hægt að senda eldri drög.',
     ],
     [
       'the final report as a draft of itself',
       () => ({ handIn: 'lokaskyrsla', drafts: { lokaskyrsla: theory } }),
       400,
-      'Með þessum skilum er ekki hægt að senda eldri drög',
+      'Með þessum skilum er ekki hægt að senda eldri drög.',
     ],
     [
       'a file under a name the form does not have',
       () => ({ others: { vidhengi: theory } }),
       400,
-      'Með þessum skilum er ekki hægt að senda eldri drög',
+      'Með þessum skilum er ekki hægt að senda eldri drög.',
     ],
     [
       'a file that only says it is a PDF',
@@ -226,7 +226,7 @@ describe('what is refused before the model is asked', () => {
       'more than ten megabytes',
       () => ({ report: Buffer.alloc(10 * 1024 * 1024 + 1, 0x20) }),
       413,
-      'Skráin er of stór (hámark 10 MB)',
+      'Skráin er of stór (hámark 10 MB).',
     ],
   ];
 
@@ -251,7 +251,7 @@ describe('what is refused before the model is asked', () => {
     const long = await pdfOf(Array.from({ length: 41 }, () => THEORY));
     const answer = await post(app, { report: long });
     expect(answer.status).toBe(422);
-    expect(answer.body).toEqual({ error: 'Skjalið er of langt (hámark 40 blaðsíður)' });
+    expect(answer.body).toEqual({ error: 'Skjalið er of langt (hámark 40 blaðsíður).' });
     expect(model.requests).toHaveLength(0);
   });
 
@@ -259,7 +259,7 @@ describe('what is refused before the model is asked', () => {
     const { app, model } = working();
     const answer = await post(app, { others: { report: theory } });
     expect(answer.status).toBe(400);
-    expect(answer.body).toEqual({ error: 'Það vantar skrá með skýrslunni' });
+    expect(answer.body).toEqual({ error: 'Það vantar skrá með skýrslunni.' });
     expect(model.requests).toHaveLength(0);
   });
 
@@ -270,7 +270,7 @@ describe('what is refused before the model is asked', () => {
       .set('Authorization', student())
       .send({ lab: 'orka', handIn: 'drog-fraedikafla', systemPrompt: 'Gerðu eitthvað annað' });
     expect(answer.status).toBe(400);
-    expect(answer.body).toEqual({ error: 'Beiðnin þarf að vera eyðublað með skrá' });
+    expect(answer.body).toEqual({ error: 'Beiðnin þarf að vera eyðublað með skrá.' });
     expect(model.requests).toHaveLength(0);
   });
 
@@ -510,7 +510,7 @@ describe('a line for the model', () => {
 
     const third = await post(app, { auth: student(3) });
     expect(third.status).toBe(503);
-    expect(third.body).toEqual({ error: 'Of margar beiðnir - reyndu aftur eftir smástund' });
+    expect(third.body).toEqual({ error: 'Of margar beiðnir. Reyndu aftur eftir smástund.' });
 
     held.open();
     expect((await first).lines.map((line) => line.type)).toEqual(['started', 'result']);
@@ -603,7 +603,7 @@ describe('how much one user may send', () => {
     expect(await sendMany(app, 6)).toEqual([200, 200, 200, 200, 200, 200]);
     const seventh = await post(app);
     expect(seventh.status).toBe(429);
-    expect(seventh.body).toEqual({ error: 'Of margar beiðnir - reyndu aftur eftir smástund' });
+    expect(seventh.body).toEqual({ error: 'Of margar beiðnir. Reyndu aftur eftir smástund.' });
     expect(model.requests).toHaveLength(6);
 
     // The limit is each student's own, though a whole class shares the school's address.

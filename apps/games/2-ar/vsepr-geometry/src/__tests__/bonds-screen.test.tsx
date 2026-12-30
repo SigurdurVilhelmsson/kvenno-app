@@ -118,7 +118,11 @@ describe('the opening', () => {
     fireEvent.click(game.ui.getAllByRole('radio')[0]);
     press(game, 'Sjá hvað gerist');
     press(game, 'Áfram');
-    for (const text of ['Svæði um kolefnið', '1 σ-tengi og 2 π-tengi', 'eru hin við vetni'])
+    for (const text of [
+      'Svæði um kolefnið',
+      '1 σ-tengi og 2 π-tengi',
+      'eru tengin sem vantar við vetni',
+    ])
       expect(game.container.textContent).toContain(text);
     expect(tags(game)).toEqual(['sp²', 'sp²', 'sp³']);
     press(game, 'Byrja');

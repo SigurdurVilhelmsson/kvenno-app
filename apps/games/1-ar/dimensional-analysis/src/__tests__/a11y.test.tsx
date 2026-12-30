@@ -66,38 +66,6 @@ vi.mock('@shared/hooks', () => ({
   }),
 }));
 
-vi.mock('@shared/hooks/useAchievements', () => ({
-  useAchievements: () => ({
-    achievements: {
-      unlockedIds: [],
-      stats: {
-        correctAnswers: 0,
-        incorrectAnswers: 0,
-        currentStreak: 0,
-        bestStreak: 0,
-        gamesPlayed: 0,
-        totalPoints: 0,
-        levelsCompleted: [],
-      },
-      lastUpdated: '',
-    },
-    allAchievements: [],
-    unlockedAchievements: [],
-    lockedAchievements: [],
-    currentStreak: 0,
-    bestStreak: 0,
-    totalPoints: 0,
-    unlockedPercentage: 0,
-    notifications: [],
-    trackCorrectAnswer: vi.fn(),
-    trackIncorrectAnswer: vi.fn(),
-    trackLevelComplete: vi.fn(),
-    trackGameComplete: vi.fn(),
-    dismissNotification: vi.fn(),
-    resetAll: vi.fn(),
-  }),
-}));
-
 // The menu's cards are the real shared `MenuCard`, so axe audits what ships;
 // only the page chrome is stubbed.
 vi.mock('@shared/components', async (importOriginal) => ({
@@ -118,19 +86,6 @@ vi.mock('@shared/components', async (importOriginal) => ({
   ),
   ErrorBoundary: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   MoreGamesLink: ({ href }: { href: string }) => <a href={href}>Fleiri viðfangsefni</a>,
-}));
-
-vi.mock('@shared/components/AchievementNotificationPopup', () => ({
-  AchievementNotificationsContainer: () => null,
-}));
-
-vi.mock('@shared/components/AchievementsPanel', () => ({
-  AchievementsButton: ({ onClick }: { onClick: () => void }) => (
-    <button onClick={onClick} aria-label="Achievements">
-      0
-    </button>
-  ),
-  AchievementsPanel: () => null,
 }));
 
 // Stub out level sub-components — they are not the subject of this test

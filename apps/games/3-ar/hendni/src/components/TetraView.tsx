@@ -129,7 +129,7 @@ export function TetraView({ groups, label, spin, matched, onBall }: TetraViewPro
             key={place}
             type="button"
             data-press-ball={place}
-            aria-label={`${PLACE_NAMES[place]}: ${group}. Skipta um kúlu`}
+            aria-label={`${PLACE_NAMES[place]}: ${group}. Skipta um atóm`}
             onClick={() => onBall(place)}
             className="absolute rounded-full"
             style={{ left: x - 23, top: y - 23, width: 46, height: 46 }}

@@ -104,7 +104,7 @@ const WAYS: { id: Way; label: string }[] = [
 const RULE_QUESTION = 'Mátti sleppa x í nefnaranum?';
 const RULES: { id: Rule; label: string }[] = [
   { id: 'ja', label: 'Já, nálgunin dugar' },
-  { id: 'nei', label: 'Nei, það verður að leysa nákvæmlega' },
+  { id: 'nei', label: 'Nei, það verður að leysa jöfnuna nákvæmlega' },
 ];
 
 const EXTENT_WRONG: Record<WrongOutcome, string> = {
@@ -564,7 +564,7 @@ function Problems({ onBack, onDone }: { onBack: () => void; onDone: (correct: nu
               <div>
                 {beside && wayNote}
                 <p className="mb-3 text-warm-700 phone:mb-2 phone:text-sm">
-                  Settu síðasta dálkinn inn í stæðuna og leystu fyrir x ({problem.unit}).
+                  Settu síðasta dálkinn inn í stæðuna og finndu x ({problem.unit}).
                   {problem.cubic && ' Jafnan er þriðja stigs: láttu reiknivél leysa hana.'}
                 </p>
                 <div ref={inputRowRef}>

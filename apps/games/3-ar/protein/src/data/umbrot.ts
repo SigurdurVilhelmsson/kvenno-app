@@ -71,7 +71,7 @@ export const HOLDS: Record<HoldId, { name: string; words: string; breaks: string
     },
     brennisteinn: {
       name: 'Brennisteinsbrú',
-      words: 'Samgilt S–S tengi á milli tveggja systeina.',
+      words: 'Samgilt S–S-tengi á milli tveggja systeina.',
       breaks: 'afoxari og þungmálmar',
       slip: 'Brennisteinsbrú er á milli tveggja S-atóma. Eru þau hér?',
     },
@@ -156,7 +156,7 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
     id: 'brennisteinsbru',
     pair: [CYS, CYS],
     answer: 'brennisteinn',
-    why: 'Tvö systein missa H af S-atómunum og S–S tengi verður til. Þetta er samgilt tengi og það sterkasta af þessum fjórum. Það heitir líka tvísúlfíðtengi.',
+    why: 'Tvö systein missa H af S-atómunum og S–S-tengi verður til. Þetta er samgilt tengi og það sterkasta af þessum fjórum. Það heitir líka tvísúlfíðtengi.',
   },
   {
     kind: 'level',
@@ -211,7 +211,7 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
         {
           id: 'brennistein',
           text: 'H⁺ slítur brennisteinsbrýrnar',
-          why: 'Afoxari slítur S–S tengi en sýra ekki. Hvaða hleðslur á hliðarkeðjum breytast í súrri lausn?',
+          why: 'Afoxari slítur S–S-tengi en sýra ekki. Hvaða hleðslur á hliðarkeðjum breytast í súrri lausn?',
         },
       ],
     },
@@ -222,7 +222,7 @@ export const UMBROT_ITEMS: readonly (PairItem | LevelItem | InsideItem | AskFold
     choice: {
       id: 'permanent',
       prompt:
-        'Í permanenti er hárið fyrst vætt með afoxara, svo undið upp á rúllur og loks vætt með oxara. Hvaða tengi eru opnuð og svo mynduð á ný?',
+        'Í permanenti er hárið fyrst vætt með afoxara, svo undið upp á rúllur og loks vætt með oxara. Hvaða tengi eru rofin og svo mynduð á ný?',
       hint: 'Í hári er mikið af systeini. Hvaða tengi oxast og afoxast?',
       options: [
         {

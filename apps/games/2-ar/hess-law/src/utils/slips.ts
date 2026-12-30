@@ -72,7 +72,7 @@ export function formationSlip(item: FormationItem, value: number): string | null
 /** A first wrong number with no slip to name: the way back into the calculation. */
 export function formationMethod(item: FormationItem): string {
   return item.type === 'reverse'
-    ? 'Settu þekktu gildin inn í ΔH° = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og leystu jöfnuna fyrir óþekkta gildið.'
+    ? 'Settu þekktu gildin inn í ΔH° = Σ n·ΔH°f(myndefni) − Σ n·ΔH°f(hvarfefni) og einangraðu óþekkta gildið.'
     : 'Reiknaðu summu myndefnanna og summu hvarfefnanna hvora fyrir sig, hvert ΔH°f sinnum stuðul sinn og dragðu þá seinni frá þeirri fyrri.';
 }
 

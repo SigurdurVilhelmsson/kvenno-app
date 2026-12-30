@@ -378,7 +378,7 @@ describe('a typed answer', () => {
     // CuCl₂ with the small number left out, and with it given to the copper: 99,00 and 162,55,
     // each with the two waters (36,032) added.
     expect(verdictOn('a', 'molmassi', '135,03').hint).toBe(
-      'Litla talan á eftir Cl í CuCl₂·2H₂O segir hve mörg Cl-atómin eru. Teldu atómmassa Cl jafn oft.'
+      'Litla talan á eftir Cl í CuCl₂·2H₂O segir hve mörg Cl-atómin eru. Teldu atómmassa Cl jafnoft.'
     );
     expect(verdictOn('a', 'molmassi', '198,58').hint).toBe(
       'Litla talan á eftir Cl í CuCl₂·2H₂O á við frumefnið sem stendur næst á undan henni, Cl.'
@@ -396,7 +396,7 @@ describe('a typed answer', () => {
     );
     // Anything else gets the method.
     expect(verdictOn('b', 'molmassi', '300').hint).toBe(
-      'Mólmassi Fe(NO₃)₃·9H₂O er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.'
+      'Mólmassi Fe(NO₃)₃·9H₂O er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafnoft og formúlan segir.'
     );
   });
 
@@ -415,10 +415,10 @@ describe('a typed answer', () => {
     }
     // One water where the formula says two, or nine: 134,45 + 18,016 and 241,88 + 18,016.
     expect(verdictOn('a', 'molmassi', '152,47').hint).toBe(
-      'Talan 2 framan við H₂O segir að vatnssameindirnar séu 2. Teldu mólmassa vatns jafn oft.'
+      'Talan 2 framan við H₂O segir að vatnssameindirnar séu 2. Teldu mólmassa vatns jafnoft.'
     );
     expect(verdictOn('b', 'molmassi', '259,90').hint).toBe(
-      'Talan 9 framan við H₂O segir að vatnssameindirnar séu 9. Teldu mólmassa vatns jafn oft.'
+      'Talan 9 framan við H₂O segir að vatnssameindirnar séu 9. Teldu mólmassa vatns jafnoft.'
     );
     // The mass weighed for the dry salt would make the solution too weak: it is named as well.
     expect(verdictOn('a', 'massi', '1,34').hint).toBe(

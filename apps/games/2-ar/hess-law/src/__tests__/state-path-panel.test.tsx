@@ -115,7 +115,7 @@ describe('the diagram beside the routes', () => {
         continue;
       }
       expect(lens!.querySelectorAll('[data-arrow]')).toHaveLength(1);
-      expect(container.textContent).toContain('örin fyrir eitt skref er stækkuð í rammanum');
+      expect(container.textContent).toContain('er sýnd stækkuð í rammanum');
     }
   });
 });

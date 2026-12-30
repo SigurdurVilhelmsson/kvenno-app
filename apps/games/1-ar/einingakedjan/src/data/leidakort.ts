@@ -189,7 +189,7 @@ export const JOURNEYS: readonly Journey[] = [
     legsShown: true,
     found: [
       'Stysta leiðin er fjögur hlutföll: eðlismassi, mólmassi, hlutfallið úr jöfnunni og aftur mólmassi.',
-      'Milli efnanna liggja aðeins strik frá mólum í mól og frá sameindum í sameindir. Það er það sem stuðlarnir í jöfnunni telja.',
+      'Milli efnanna liggja aðeins strik frá mólum í mól og frá sameindum í sameindir. Stuðlarnir í jöfnunni telja einmitt mól og sameindir.',
     ],
   },
   {
@@ -274,7 +274,7 @@ export const PETROL_PREDICTION: RoutePrediction = {
   question: 'Hvað vegur koldíoxíðið sem myndast við brunann?',
   options: [
     { id: 'minna', label: `Minna en ${kg(petrolGrams)}` },
-    { id: 'jafnt', label: `Jafn mikið, ${kg(petrolGrams)}` },
+    { id: 'jafnt', label: `Jafnmikið, ${kg(petrolGrams)}` },
     { id: 'meira', label: `Meira en ${kg(petrolGrams)}` },
   ],
   outcome: 'meira',

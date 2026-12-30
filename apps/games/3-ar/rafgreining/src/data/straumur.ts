@@ -137,7 +137,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
     id: 'klorgas',
     kind: 'number',
     prompt: 'Hve margir lítrar af klórgasi myndast við 0 °C og {1 atm}?',
-    given: `2Cl⁻ → Cl₂ + 2e⁻\nStraumurinn er {5,0 A} í {2,0 klukkustundir}. ${F_GIVEN}. Mól af gasi er {22,4 L}.`,
+    given: `2Cl⁻ → Cl₂ + 2e⁻\nStraumurinn er {5,0 A} í {2,0 klukkustundir}. ${F_GIVEN}. Eitt mól af gasi er {22,4 L}.`,
     tolerance: 0,
     fields: [{ label: 'V', unit: 'L', answer: CL2_LITRES, percent: 2, digits: 2 }],
     slip: ([typed]) =>
@@ -161,7 +161,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
     slip: ([typed]) =>
       Math.abs(typed - 1 / GOLD_CHARGE) < 0.02
         ? 'Hér er mólum af gulli deilt með mólum af rafeindum. Snúðu hlutfallinu við.'
-        : 'Finndu mól af rafeindum og mól af gulli. Hvað koma margar rafeindir á hvert atóm?',
+        : 'Finndu mól af rafeindum og mól af gulli. Hve margar rafeindir koma á hvert atóm?',
     worked:
       '{5790 / 96 485 = 0,0600 mól} af rafeindum og {3,94 / 196,97 = 0,0200 mól} af gulli. Það eru þrjár rafeindir á atóm: Au³⁺.',
   },
@@ -188,7 +188,7 @@ export const STRAUMUR_ITEMS: readonly PracticeItem[] = [
     kind: 'order',
     prompt: 'Sama hleðsla fer um fjögur ker. Raðaðu jónunum eftir því hve þungur málmurinn verður.',
     given: `Mólmassi í g/mól: Al ${printDecimal(molarMass('Al'), 1)}, Cu ${printDecimal(molarMass('Cu'), 1)}, Ag ${printDecimal(molarMass('Ag'), 1)}, Au ${printDecimal(molarMass('Au'), 1)}`,
-    hint: 'Hvort gefur jón með mikla eða litla hleðslu fleiri atóm fyrir sömu rafeindir?',
+    hint: 'Hvort gefur jón með mikla eða litla hleðslu fleiri atóm fyrir jafnmargar rafeindir?',
     first: 'jónina sem gefur minnstan massa',
     last: 'þá sem gefur mestan',
     things: ['Cu²⁺', 'Au³⁺', 'Al³⁺', 'Ag⁺'],

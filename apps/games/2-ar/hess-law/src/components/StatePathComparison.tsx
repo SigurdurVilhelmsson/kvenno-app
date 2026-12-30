@@ -173,7 +173,7 @@ function LevelDiagram({ example }: { example: StatePathExample }) {
       <figcaption className="text-center text-xs text-warm-600">
         ΔH í kJ.
         {tiny &&
-          ' Örvarnar eru í réttum hlutföllum, svo að örin fyrir eitt skref er stækkuð í rammanum.'}
+          ' Örvarnar eru í réttum hlutföllum. Örin fyrir leiðina í einu skrefi er því mjög stutt og er sýnd stækkuð í rammanum.'}
       </figcaption>
     </figure>
   );

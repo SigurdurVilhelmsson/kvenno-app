@@ -665,9 +665,9 @@ export const UNREADABLE = 'Ég gat ekki lesið töluna. Skrifaðu hana með komm
 export const UNREADABLE_WHOLE =
   'Skrifaðu oxunartöluna sem heila tölu, til dæmis 0 eða 2. Formerki stendur á undan tölunni og plúsmerki má sleppa.';
 const COARSE_MOLAR =
-  'Þetta er of gróft námundað til að meta það. Skráðu mólmassann með tveimur aukastöfum, eins og atómmassarnir eru gefnir.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Skráðu mólmassann með tveimur aukastöfum, eins og atómmassarnir eru gefnir.';
 const COARSE_GRAMS =
-  'Þetta er of gróft námundað til að meta það. Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Vogin sýnir 0,01 g, svo skráðu massann með tveimur aukastöfum.';
 
 const near = (value: number, target: number, tolerance: number): boolean =>
   Number.isFinite(value) && Math.abs(value - target) <= Math.abs(target) * tolerance;
@@ -719,14 +719,14 @@ function molarSlip(saltId: SaltId, value: number): string | null {
       once &&
       near(value, weigh(salt) + waters - (once.times - 1) * weigh(once), MOLAR_TOLERANCE)
     ) {
-      return `Talan ${once.times} framan við ${once.formula} segir að vatnssameindirnar séu ${once.times}. Teldu mólmassa vatns jafn oft.`;
+      return `Talan ${once.times} framan við ${once.formula} segir að vatnssameindirnar séu ${once.times}. Teldu mólmassa vatns jafnoft.`;
     }
   }
   const repeated = salt.atoms.find((atom) => atom.count > 1);
   if (!repeated) return null;
   const single = salt.atoms.reduce((sum, atom) => sum + atom.mass, 0);
   if (near(value, single + waters, MOLAR_TOLERANCE)) {
-    return `Litla talan í ${weighed} segir hve mörg ${repeated.symbol}-atómin eru. Teldu atómmassa ${repeated.symbol} jafn oft.`;
+    return `Litla talan í ${weighed} segir hve mörg ${repeated.symbol}-atómin eru. Teldu atómmassa ${repeated.symbol} jafnoft.`;
   }
   const misplaced = salt.atoms.reduce(
     (sum, atom) => sum + atom.mass * (atom === repeated ? 1 : repeated.count),
@@ -747,7 +747,7 @@ export function judgeMolarMass(saltId: SaltId, typed: Typed): Verdict {
   if (coarse(entry, value, molarMass(saltId), target)) return ask(COARSE_MOLAR);
   return wrong(
     molarSlip(saltId, value) ??
-      `Mólmassi ${saltById(saltId).weighed} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`
+      `Mólmassi ${saltById(saltId).weighed} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafnoft og formúlan segir.`
   );
 }
 

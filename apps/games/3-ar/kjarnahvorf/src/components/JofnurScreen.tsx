@@ -78,7 +78,7 @@ export function JofnurScreen(props: SectionProps) {
 const WHAT: Record<Particle, string> = {
   alfa: 'Helíumkjarni',
   beta: 'Rafeind úr kjarna',
-  jaeind: 'Eins og rafeind, með hleðsluna +1',
+  jaeind: 'Eins og rafeind en með hleðsluna +1',
   roteind: 'Vetniskjarni',
   nifteind: 'Óhlaðin kjarnaeind',
   gamma: 'Ljós með mikilli orku',

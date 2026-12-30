@@ -802,7 +802,7 @@ export function LewisGuidedMode({
         {step.action === 'place-central' &&
           'H er aldrei miðatóm, því það myndar aðeins eitt tengi.'}
         {step.action === 'draw-bonds' &&
-          'Byrjað er á eintengjum. Tví- og þrítengi koma aðeins ef miðatómið nær ekki áttund.'}
+          'Byrjað er á eintengjum. Tví- og þrítengi koma aðeins til sögunnar ef miðatómið nær ekki áttund.'}
         {step.action === 'distribute' &&
           'Atóm með eitt eintengi þarf 3 ótengd pör til að hafa 8 rafeindir í kringum sig.'}
         {step.action === 'check-octet' &&

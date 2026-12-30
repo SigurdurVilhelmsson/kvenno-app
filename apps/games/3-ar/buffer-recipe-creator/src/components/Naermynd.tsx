@@ -323,7 +323,8 @@ function NaermyndScenes({
     <>
       Hver eind táknar {formatDecimal(1 / PARTICLES_PER_MMOL, 2)} mmól og hvert glas geymir{' '}
       {V_SAMPLE} mL. Gulur bjarmi merkir eind sem var að breytast. Vatnssameindir eru ekki sýndar og
-      ekki heldur þær H⁺ og OH⁻ sem voru í glösunum fyrir: þær eru langt undir einni eind.
+      ekki heldur þær H⁺ og OH⁻ sem voru í glösunum fyrir: af þeim er miklu minna en ein eind
+      táknar.
     </>
   );
   const countsNote = (
@@ -588,7 +589,7 @@ function ExploreText({ reagent, volume }: { reagent: Reagent; volume: number }) 
   if (volume === 0) {
     return (
       <p>
-        Veldu saltsýru eða natríumhýdroxíð og dragðu sleðann. Stuðpúðinn byrjar í pH ={' '}
+        Veldu saltsýru eða natríumhýdroxíð og dragðu sleðann. Stuðpúðinn byrjar í pH{' '}
         {formatDecimal(PKA, 2)}, vatnið í pH {formatDecimal(pHAfter('water', reagent, 0), 2)}.
       </p>
     );

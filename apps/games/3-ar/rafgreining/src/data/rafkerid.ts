@@ -62,7 +62,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'orka',
         text: 'Kerið gefur frá sér raforku',
-        why: 'Annað þeirra gefur raforku og hitt notar hana. Hvort er hvað?',
+        why: 'Annað þeirra gefur raforku og hitt notar hana. Hvort gerir hvað?',
       },
     ],
   },
@@ -221,7 +221,7 @@ export const RAFKERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'hiti',
         text: 'Hitinn frá tækinu kemur hvarfinu af stað',
-        why: 'Hiti fylgir hleðslu, en hvað er það sem hleðslutækið leggur til?',
+        why: 'Rafhlaðan hitnar þegar hún er hlaðin, en hvað leggur hleðslutækið til?',
       },
     ],
   },

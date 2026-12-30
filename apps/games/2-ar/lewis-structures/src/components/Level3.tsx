@@ -259,7 +259,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
             {preferred && (
               <div className="text-center mt-2">
                 <span className="bg-teal-700 text-white text-xs px-2 py-1 rounded-full">
-                  Æskilegast
+                  Æskilegri
                 </span>
               </div>
             )}

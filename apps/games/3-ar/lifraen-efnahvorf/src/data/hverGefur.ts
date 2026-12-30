@@ -58,7 +58,7 @@ export const MARKED_ITEMS: readonly MarkedItem[] = [
     scene: AMMONIA,
     mark: { atom: 'N' },
     answer: 'par',
-    why: 'Nitur hefur fimm gildisrafeindir. Þrjár fara í tengin við vetnin og tvær verða eftir sem ótengt par, þótt sameindin sé óhlaðin.',
+    why: 'Nitur hefur fimm gildisrafeindir. Þrjár fara í tengin við vetnisatómin og tvær verða eftir sem ótengt par, þótt sameindin sé óhlaðin.',
   },
   {
     id: 'brometan',
@@ -126,7 +126,7 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
   if ('bond' in mark) {
     if (picked === 'par') return 'Merkt er tengi, ekki atóm. Ótengd pör eru á atómum.';
     if (picked === 'plus') return 'Hvorugt kolefnið við merkta tengið ber hleðslu.';
-    return 'Kolefnin tvö í merkta tenginu eru jafn rafneikvæð, svo hvorugt dregur rafeindirnar frá hinu.';
+    return 'Kolefnin tvö í merkta tenginu eru jafnrafneikvæð, svo hvorugt dregur rafeindirnar frá hinu.';
   }
   const { element, hydrogens } = atomOf(scene, mark.atom);
   const charge = chargeOf(scene, mark.atom);
@@ -151,4 +151,4 @@ export function reasonSlip({ scene, mark }: MarkedItem, picked: Reason): string 
 }
 
 export const HINT =
-  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir neikvæða hleðslu. Það sem er eftir eru ótengd pör.';
+  'Teldu gildisrafeindir merkta atómsins: C hefur 4, N 5 og O 6. Dragðu frá eina fyrir hvert tengi og bættu einni við fyrir neikvæða hleðslu. Rafeindirnar sem eru eftir mynda ótengd pör, tvær í hverju.';

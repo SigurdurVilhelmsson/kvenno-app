@@ -47,8 +47,8 @@ function Opening({ onDone }: { onDone: () => void }) {
             <>
               <p>
                 Kjarnsækið efni gefur par í nýtt tengi við δ+ kolefni. Hópurinn sem var þar fyrir
-                fer með sitt par. Hann er kallaður <strong>farhópur</strong>. Góðir farhópar eru Cl,
-                Br og I, og líka OH-hópur sýru þegar H⁺ eða hiti hjálpar til.
+                fer með parið úr tenginu. Hann er kallaður <strong>farhópur</strong>. Góðir farhópar
+                eru Cl, Br og I, og líka OH-hópur sýru þegar H⁺ eða hiti hjálpar til.
               </p>
               <InfoBox kind="remember">
                 Eitt tengi rofnar og eitt myndast á sama kolefni. Kolefniskeðjan sjálf breytist

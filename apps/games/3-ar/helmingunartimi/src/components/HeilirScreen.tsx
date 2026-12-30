@@ -47,7 +47,7 @@ export function HeilirScreen(props: SectionProps) {
         <>
           <p>
             <strong>Helmingunartími</strong>,{' '}
-            <Unbroken text="{t½}, er tíminn sem það tekur helming kjarnanna að sundrast. Hann er alltaf jafnlangur, svo það þarf aðeins að telja hve margir eru liðnir og helminga jafnoft." />
+            <Unbroken text="{t½}, er tíminn sem það tekur helming kjarnanna að sundrast. Hann er alltaf jafnlangur, svo það þarf aðeins að telja hve margir helmingunartímar eru liðnir og helminga jafnoft." />
           </p>
           <p>
             Þegar tveir helmingunartímar eru liðnir er ekki allt farið, heldur er helmingurinn af

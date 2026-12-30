@@ -48,7 +48,7 @@ export const JOFNUR_ITEMS: readonly PracticeItem[] = [
         return 'Hér eru tölurnar lagðar saman. Róteindirnar eru þegar taldar með í massatölunni.';
       return 'Efri talan er fjöldi allra kjarnaeinda og sú neðri fjöldi róteinda. Hvað er þá eftir?';
     },
-    worked: `Massatalan telur allar kjarnaeindir: {${JOD.a} − ${JOD.z} = ${neutrons(JOD)}}.`,
+    worked: `Massatalan er fjöldi allra kjarnaeinda, svo nifteindirnar eru {${JOD.a} − ${JOD.z} = ${neutrons(JOD)}}.`,
   },
   {
     id: 'radon',
@@ -129,7 +129,7 @@ export const JOFNUR_ITEMS: readonly PracticeItem[] = [
       {
         id: 'roteind',
         text: `Róteind, {${sign('roteind')}}`,
-        why: 'Hleðslan stemmir. Hvað verður summa efri talnanna hægra megin þá há?',
+        why: 'Hleðslan stemmir. Hve há verður þá summa efri talnanna hægra megin?',
       },
       {
         id: 'nifteind',

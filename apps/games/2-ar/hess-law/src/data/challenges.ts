@@ -172,7 +172,7 @@ export const CHALLENGES: Challenge[] = [
     hints: {
       topic: 'Þetta snýst um hvað verður um ΔH þegar efnajafna er margfölduð.',
       strategy: 'Meira efnismagn gefur meiri orku. Margfaldaðu ΔH með sama stuðli.',
-      method: 'Ef jafna hefur ΔH = X, þá hefur n× jafnan ΔH = n×X. Formerkið helst.',
+      method: 'Ef jafna hefur ΔH = X, þá hefur n-föld jafnan ΔH = n × X. Formerkið helst.',
       solution: '3 mól af C: ΔH = 3 × (−394) = −1182 kJ. Formerkið er enn neikvætt.',
     },
   },

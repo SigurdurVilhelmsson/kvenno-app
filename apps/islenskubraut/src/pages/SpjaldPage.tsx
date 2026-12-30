@@ -109,7 +109,7 @@ export function SpjaldPage() {
   return (
     <Container className="py-8 sm:py-12">
       {/* Breadcrumb */}
-      <nav aria-label="Brauðmolar" className="mb-6">
+      <nav aria-label="Brauðmolaslóð" className="mb-6">
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-sm text-warm-500 hover:text-warm-900 transition-colors"

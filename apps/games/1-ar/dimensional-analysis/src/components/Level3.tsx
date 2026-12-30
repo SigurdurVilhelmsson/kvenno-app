@@ -304,7 +304,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
           <div className="rounded-xl bg-blue-50 p-4 sm:p-5 phone:p-3">
             <h3 className="mb-2 font-bold text-blue-900">Af hverju þessi hluti?</h3>
             <p className="text-warm-700">
-              Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig keðja af
+              Þú hefur lært <strong>hvernig</strong> einingar styttast út og hvernig keðja úr
               umreiknistuðlum virkar. Nú skaltu nota þessa þekkingu til að leysa raunveruleg
               verkefni þar sem villur geta skipt máli.
             </p>
@@ -571,7 +571,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                   <span className="text-sm font-semibold text-blue-900">Stysta leiðin</span>
                 )}
                 {choice === idx && (
-                  <span className="ml-auto text-sm font-semibold text-warm-700">þitt val</span>
+                  <span className="ml-auto text-sm font-semibold text-warm-700">valið þitt</span>
                 )}
               </div>
             ))}
@@ -831,7 +831,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                     htmlFor={wantsScientific ? undefined : answerId}
                     className="mb-2 block font-bold text-warm-800 phone:mb-1"
                   >
-                    {problem.type === 'error_analysis' ? 'Hvert er rétta svarið?' : 'Þitt svar:'}
+                    {problem.type === 'error_analysis' ? 'Hvert er rétta svarið?' : 'Svarið þitt:'}
                   </label>
                   <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                     {wantsScientific ? (
@@ -846,7 +846,7 @@ export function Level3({ onComplete, onBack, onCorrectAnswer, onIncorrectAnswer 
                           setSciEntry((current) => ({ ...current, ...patch }));
                           setUnreadable(false);
                         }}
-                        digitsLabel="Þitt svar"
+                        digitsLabel="Svarið þitt"
                         fieldClassName="rounded-xl border-2 border-warm-300 py-3 font-mono text-lg outline-hidden focus:border-kvenno-orange focus:ring-2 focus:ring-orange-200"
                       />
                     ) : (

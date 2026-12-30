@@ -98,8 +98,8 @@ function Teaching({ onStart }: { onStart: () => void }) {
             C=O og N og er sams konar og í amíði. Ein vatnssameind losnar fyrir hvert tengi.
           </p>
           <p>
-            Á öðrum enda keðjunnar er frjáls amínhópur og á hinum frjáls sýruhópur. Peptíð er lesið
-            frá <strong>amínendanum</strong> að <strong>sýruendanum</strong> og venjulega er
+            Á öðrum enda keðjunnar er frjáls amínhópur og á hinum frjáls karboxýlhópur. Peptíð er
+            lesið frá <strong>amínendanum</strong> að <strong>sýruendanum</strong> og venjulega er
             amínendinn teiknaður til vinstri.
           </p>
           <InfoBox kind="remember">
@@ -114,7 +114,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
           <p className="mt-2 text-sm text-warm-700">
             Stutta nafnið er skrifað með þremur stöfum fyrir hverja amínósýru. Ala er alanín og Ser
             er serín. Í þessu tvípeptíði er alanín með frjálsan amínhóp og serín með frjálsan
-            sýruhóp.
+            karboxýlhóp.
           </p>
         </div>
       }

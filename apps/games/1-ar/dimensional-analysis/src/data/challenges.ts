@@ -550,7 +550,7 @@ export const level3Challenges: Level3Challenge[] = [
     type: 'real_world',
     context: 'eldhús',
     prompt:
-      '🍕 Pizzudeig krefst 500 g af hveiti. Þú átt 2 kg poka. Hversu mörg deig geturðu búið til?',
+      '🍕 Í eitt pítsudeig þarf 500 g af hveiti. Þú átt 2 kg poka. Hversu mörg deig geturðu búið til?',
     startValue: 2,
     startUnit: 'kg',
     startLabel: 'Hveiti í pokanum',

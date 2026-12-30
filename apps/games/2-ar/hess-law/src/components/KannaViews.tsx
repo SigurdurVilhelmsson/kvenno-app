@@ -381,7 +381,7 @@ export function CupsView({ revealed }: { revealed: boolean }) {
       <CardPicture
         width={480}
         height={130}
-        label={`Tvö einangruð glös með jafn miklu af efnum. ${CUPS.map(
+        label={`Tvö einangruð glös með jafnmiklu af efnum. ${CUPS.map(
           (cup, i) => `Í glasinu með ${cup.grams} g af vatni eru ${reads[i]}.`
         ).join(' ')}${revealed ? '' : ' Hitastigið eftir hvarfið er það sem spurt er um.'}`}
         columns={CUPS.map((cup, i) => ({

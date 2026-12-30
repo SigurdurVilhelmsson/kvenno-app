@@ -265,7 +265,7 @@ function RuleItem({
             key="right"
             feedback={{
               isCorrect: true,
-              explanation: `Reglan þín stenst öll ${family.seen.length} söltin í listunum tveimur.`,
+              explanation: `Reglan þín passar við öll ${family.seen.length} söltin í listunum tveimur.`,
             }}
             config={{ showExplanation: true }}
           />

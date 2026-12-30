@@ -201,7 +201,8 @@ export const BUFFER_PROBLEMS: BufferProblem[] = [
     totalConcentration: 0.15,
     acidMolarMass: 119.98,
     baseMolarMass: 141.96,
-    context: 'Fosfatstuðpúði hentar við pH á bilinu 6,2 til 8,2, innan við 1 frá pKa.',
+    context:
+      'Fosfatstuðpúði hentar við pH á bilinu 6,2 til 8,2, innan við eina pH-einingu frá pKa.',
   },
   {
     id: 16,

@@ -517,13 +517,13 @@ function Level2Run({
         )}
         <VerdictDetail>
           <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-            <dt className="font-semibold">Þinn endapunktur:</dt>
+            <dt className="font-semibold">Endapunkturinn þinn:</dt>
             <dd>{endpoint !== null ? formatDecimal(endpoint, 2) : '?'} mL</dd>
             <dt className="font-semibold">Jafngildisrúmmál:</dt>
             <dd>{formatDecimal(titration.equivalenceVolume, 2)} mL</dd>
-            <dt className="font-semibold">Þinn styrkur:</dt>
+            <dt className="font-semibold">Styrkurinn sem þú reiknaðir:</dt>
             <dd>{entry} M</dd>
-            <dt className="font-semibold">Út frá þínum endapunkti:</dt>
+            <dt className="font-semibold">Út frá endapunktinum þínum:</dt>
             <dd>{fromEndpoint !== null ? formatMolarity(fromEndpoint) : '?'} M</dd>
             <dt className="font-semibold">Raunverulegur styrkur:</dt>
             <dd>{formatMolarity(molarity)} M</dd>
@@ -547,8 +547,8 @@ function Level2Run({
         {chosen && (
           <VerdictDetail>
             <h4 className="mb-1 font-bold">Endapunktur er ekki jafngildispunktur</h4>
-            <strong>Jafngildispunktur</strong> er þar sem jafnmikið er í mólum af sýru og basa. Hér
-            er hann við {formatDecimal(titration.equivalenceVolume, 2)} mL og pH{' '}
+            <strong>Jafngildispunktur</strong> er þar sem mólfjöldi sýru og basa er jafn. Hér er
+            hann við {formatDecimal(titration.equivalenceVolume, 2)} mL og pH{' '}
             {formatDecimal(calculatePH(titration, titration.equivalenceVolume), 1)}.
             <br />
             <strong>Endapunktur</strong> er þar sem litvísirinn skiptir um lit. {chosen.name} gerir
@@ -616,7 +616,7 @@ function Level2Run({
           <p className="rounded-lg border border-warm-200 bg-warm-50 p-2 text-sm text-warm-800 phone:leading-snug">
             Bættu við títranti, dropa fyrir dropa (+0,05 mL) þegar pH fer að breytast hratt. Þegar
             liturinn í flöskunni breytist og helst er komið að endapunktinum: skráðu hann.{' '}
-            <span className="whitespace-nowrap">Leyfilegt svigrúm: ±{tolerance} mL</span> frá
+            <span className="whitespace-nowrap">Skekkjumörk: ±{tolerance} mL</span> frá
             jafngildispunktinum.
           </p>
           <div className="flex gap-2">

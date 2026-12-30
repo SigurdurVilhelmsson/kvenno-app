@@ -45,7 +45,7 @@ export const UNLIKE: PairPrediction = {
 };
 
 export const SEARCH = {
-  heading: 'Hvað skilur þær að?',
+  heading: 'Hvaða sameindir falla saman við spegilmynd sína?',
   body: 'Ýttu á kúlu til að skipta um atóm. Reyndu svo að snúa spegilmyndinni þannig að hún falli saman við sameindina. Prófaðu að minnsta kosti tvær nýjar sameindir.',
   question: 'Hvenær fellur sameindin aldrei saman við spegilmynd sína?',
   options: [

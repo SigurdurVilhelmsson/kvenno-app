@@ -142,7 +142,7 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
       .send({ lab: 'orka', handIn: 'drog-fraedikafla', systemPrompt: 'Skrifaðu ritgerð' });
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Beiðnin þarf að vera eyðublað með skrá');
+    expect(res.body.error).toBe('Beiðnin þarf að vera eyðublað með skrá.');
     expect(called).not.toHaveBeenCalled();
   });
 
@@ -156,7 +156,7 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
       .attach('report', Buffer.from('%PDF-1.7'), 'skyrsla.pdf');
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Óþekkt tilraun');
+    expect(res.body.error).toBe('Óþekkt tilraun.');
   });
 
   it('answers 503 while the server holds no key, without saying which setting is missing', async () => {

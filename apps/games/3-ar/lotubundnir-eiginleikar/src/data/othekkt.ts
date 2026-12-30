@@ -132,7 +132,7 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
       },
     ],
     hint: 'Fyrri setningin segir hve margar gildisrafeindirnar eru og þar með í hvaða flokki frumefnið er.',
-    note: 'Tvær rafeindir eru lausar, en sú þriðja er kjarnarafeind á öðru hvolfi.',
+    note: 'Tvær fyrstu rafeindirnar eru gildisrafeindir, en sú þriðja er kjarnarafeind á öðru hvolfi.',
   },
   {
     id: 'rafeindasaekni',
@@ -149,7 +149,7 @@ export const OTHEKKT_ITEMS: readonly OthekktItem[] = [
       },
     ],
     hint: 'Þetta var í 5. hluta. Hvaða flokk vantar eina rafeind í fullt undirhvolf?',
-    note: `Rafeindasækni klórs er {−348 kJ/mól}. Annað hvolfið í flúor er svo lítið að þar losnar aðeins minna.`,
+    note: `Rafeindasækni klórs er {−348 kJ/mól}. Annað hvolfið í flúor er svo lítið að þar losnar örlítið minna.`,
   },
   {
     id: 'basiskt',

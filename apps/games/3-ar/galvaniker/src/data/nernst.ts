@@ -138,7 +138,7 @@ export const NERNST_ITEMS: readonly PracticeItem[] = [
       },
       {
         id: 'sterkara',
-        text: 'Það sterkara, því þar er mest af Ni²⁺',
+        text: 'Það sterkara, því þar er meira af Ni²⁺',
         why: 'Við anóðuna fjölgar jónunum. Jafnast þá styrkurinn eða eykst munurinn?',
       },
       {

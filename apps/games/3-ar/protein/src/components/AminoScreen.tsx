@@ -57,12 +57,12 @@ function Teaching({ onStart }: { onStart: () => void }) {
       words={
         <>
           <p>
-            Í amínósýru eru amínhópur og sýruhópur á sama kolefni. Á því kolefni eru líka H og{' '}
-            <strong>hliðarkeðja</strong>. Prótein eru gerð úr 20 amínósýrum og aðeins hliðarkeðjan
-            er ólík.
+            Í amínósýru eru amínhópur og karboxýlhópur, öðru nafni sýruhópur, á sama kolefni. Á því
+            kolefni eru líka H og <strong>hliðarkeðja</strong>. Prótein eru gerð úr 20 amínósýrum og
+            aðeins hliðarkeðjan er ólík.
           </p>
           <p>
-            Við pH 7 hefur sýruhópurinn misst H⁺ og amínhópurinn tekið við H⁺. Sameindin ber því
+            Við pH 7 hefur karboxýlhópurinn misst H⁺ og amínhópurinn tekið við H⁺. Sameindin ber því
             bæði mínus og plús.
           </p>
           <div className="flex items-center gap-3 rounded-lg border border-warm-200 p-2 text-sm">
@@ -70,8 +70,8 @@ function Teaching({ onStart }: { onStart: () => void }) {
               <AsFischer option={{ name: 'L-alanín', side: 'CH₃', amine: 'left' }} out />
             </div>
             <p className="text-warm-700">
-              Kolefnið í miðjunni er oftast hendnimiðja. Í próteinum er <strong>L-form</strong>: NH₂
-              er til vinstri í Fischer-teikningu þegar COOH er efst.
+              Kolefnið í miðjunni er oftast hendnimiðja. Í próteinum er aðeins{' '}
+              <strong>L-myndin</strong>: NH₂ er til vinstri í Fischer-teikningu þegar COOH er efst.
             </p>
           </div>
           <InfoBox kind="remember">

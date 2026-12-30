@@ -4,7 +4,7 @@ import { ExtraMark, InfoBox, Unbroken } from '@shared/components';
 import { printDecimal } from '@shared/utils';
 
 import type { ConstantKind, EquilibriumConstant } from '../data/constants';
-import { VOLUME_FACTOR, type StressOutcome } from '../engine/stress';
+import { type StressOutcome } from '../engine/stress';
 import type { Equilibrium, ShiftDirection, Stress } from '../types';
 import { deltaHText, show } from '../utils/numbers';
 import { quotientStory } from '../utils/quotient';
@@ -47,7 +47,7 @@ function footnote(stress: Stress): string {
     case 'remove-product':
       return `Hér minnkar álagið styrk ${stress.target} um ${HALF} %.`;
     case 'increase-pressure':
-      return `Rúmmálið er helmingað, svo styrkur hverrar gastegundar verður ${VOLUME_FACTOR} sinnum meiri.`;
+      return `Rúmmálið er helmingað, svo styrkur hverrar gastegundar tvöfaldast.`;
     case 'decrease-pressure':
       return `Rúmmálið er tvöfaldað, svo styrkur hverrar gastegundar helmingast.`;
     default:
@@ -216,7 +216,7 @@ export function QKPanel({ equilibrium, stress, direction, constant, outcome }: P
               constant.temperatureC === undefined ? '' : ` við {${constant.temperatureC} °C}`
             }. ${
               constant.reversedFrom
-                ? `Heimildin skrifar jöfnuna í hina áttina, ${constant.reversedFrom}, og K er 1 deilt með því. `
+                ? `Heimildin skrifar jöfnuna í hina áttina, ${constant.reversedFrom}, og K hér er 1 deilt með K-gildi hennar. `
                 : ''
             }Heimild: ${constant.source}.`}
           />

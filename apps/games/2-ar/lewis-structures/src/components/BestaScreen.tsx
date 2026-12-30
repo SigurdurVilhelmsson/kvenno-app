@@ -76,7 +76,7 @@ function CandidateRow({
         )}
         {settled && preferred && (
           <span className="mt-1 inline-block rounded-full bg-teal-700 px-2 py-0.5 text-xs text-white">
-            Æskilegast
+            Æskilegust
           </span>
         )}
       </span>
@@ -194,7 +194,7 @@ export function BestaScreen({ onComplete, onBack }: Props) {
   const picked = candidates.find((c) => c.id === selected);
   // The verdict on screen is the last one for this question: the charges may now be drawn.
   const settled = answered && (run.isRight || run.showAnswer);
-  const question = 'Hver þeirra er æskilegust?';
+  const question = 'Hvaða mynd er æskilegust?';
 
   useScreenTop(page === 'practice' ? (done ? 'done' : `play-${round}`) : page, { anyWidth: true });
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0 });

@@ -152,12 +152,12 @@ describe('what answers the question waits for the last verdict', () => {
     check(ui);
     expect(verdict(container)).toContain('Rangt');
     expect(verdict(container)).not.toContain('Rétt svar');
-    expect(container.textContent).not.toContain('Hugtakaútskýring');
+    expect(container.textContent).not.toContain('Skýring á hugtakinu');
     retry(ui);
     pickWrong(container);
     check(ui);
     expect(verdict(container)).toContain('Rétt svar: Skautuð');
-    expect(container.textContent).toContain('Hugtakaútskýring');
+    expect(container.textContent).toContain('Skýring á hugtakinu');
     expect(container.textContent).toContain(
       'Summa þeirra er því ekki núll og sameindin er skautuð.'
     );

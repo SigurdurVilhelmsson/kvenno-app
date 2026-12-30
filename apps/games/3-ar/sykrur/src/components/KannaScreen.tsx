@@ -132,7 +132,7 @@ function Search({ onDone }: { onDone: () => void }) {
               {size === null ? (
                 <p className="px-2">
                   {carbon === 1
-                    ? 'Kolefni 1 ber C=O og það er ráðist á það. Veldu kolefni sem ber OH-hóp.'
+                    ? 'Kolefni 1 ber C=O og á það er ráðist. Veldu kolefni sem ber OH-hóp.'
                     : 'Hér birtist hringurinn sem OH-hópurinn myndi loka.'}
                 </p>
               ) : (

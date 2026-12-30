@@ -31,7 +31,7 @@ export const CHALLENGES: Challenge[] = [
     type: 'dilution',
     title: 'Þynning',
     description:
-      'Bættu við vatni þar til styrkurinn er 2,0 M. Fylgstu með hvernig eindirnar dreifast.',
+      'Bættu við vatni þar til styrkurinn er 2,0 M. Fylgstu með því hvernig eindirnar dreifast.',
     targetConcentration: 2.0,
     tolerance: 5,
     initialState: { molecules: 50, volumeML: 100 },

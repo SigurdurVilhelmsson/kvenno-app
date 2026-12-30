@@ -113,7 +113,9 @@ describe('Atómsmiðjan', () => {
     add('neutrons', 1);
     expect([count('protons'), count('neutrons'), count('electrons')]).toEqual([6, 7, 6]);
     expect(readout('massNumber')).toBe('13');
-    expect(screen.getByRole('status').textContent).toContain('¹³C er samsæta ¹²C');
+    expect(screen.getByRole('status').textContent).toContain(
+      '¹³C er önnur samsæta kolefnis en ¹²C'
+    );
     expect(document.querySelectorAll('[data-met]')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Áfram' })).toBeNull();
   });
@@ -123,7 +125,7 @@ describe('Atómsmiðjan', () => {
     const line = () => screen.getByRole('status').textContent!;
     add('neutrons', 1);
     add('neutrons', 1);
-    expect(line()).toContain('¹⁴C er samsæta ¹²C');
+    expect(line()).toContain('¹⁴C er önnur samsæta kolefnis en ¹²C');
     expect(line()).not.toContain('¹³C');
     add('neutrons', -2);
     expect(line()).toMatch(/^Þetta er kolefni-12/);

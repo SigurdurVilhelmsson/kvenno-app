@@ -2,10 +2,10 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
 import App from '../App';
 import { KannaScreen } from '../components/KannaScreen';
 import { KANNA_PREDICTIONS, KANNA_SUMMARY, TRIES_BEFORE_NUDGE } from '../data/kanna';
+import { clockPastNextGuard } from './next-guard-clock';
 
 /**
  * Kanna played through its real buttons: four predictions whose outcome shows
@@ -190,7 +190,7 @@ describe('Kanna in Mólhugtakið: Mólvogin', () => {
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(readout(container)).toEqual({ moles: '1,000 mól', count: '6,02 × 10²³ sameindir' });
     expect(recordRow(page, /^Vatn/)).toEqual(['18,015', '18,02']);
-    expect(status(container)).toContain('eitt mól vegur jafn mörg grömm og ein eind vegur í amu');
+    expect(status(container)).toContain('eitt mól vegur jafnmörg grömm og ein eind vegur í amu');
 
     expect(onComplete).not.toHaveBeenCalled();
     expect(forward(page).disabled).toBe(false);

@@ -324,7 +324,7 @@ function ParticleTable() {
   const { A, B } = PARTICLES;
   return (
     <NumberTable
-      caption="Úr hverju tvær agnir í blóði eru"
+      caption="Samsetning tveggja agna í blóði"
       head={['', 'A', 'B']}
       rows={[
         ['Prótein', PERCENT(A.protein), PERCENT(B.protein)],

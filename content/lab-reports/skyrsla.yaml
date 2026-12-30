@@ -91,7 +91,7 @@ kaflar:
       - id: skekkjur
         texti: Rætt er um áreiðanleika niðurstaðna og mögulegar skekkjur.
       - id: tenging-vid-fraedi
-        texti: Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.
+        texti: Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.
 
   - id: heild
     heiti: Skýrslan í heild
@@ -186,7 +186,7 @@ fyrirgjof:
       - { heiti: Fullnægjandi, stig: 10, lagmark: 1 }
 
   - id: uppsetning
-    heiti: Uppsetning með upplýsingum framkvæmd, heiti og samstarfsfélaga
+    heiti: Uppsetning með upplýsingum um framkvæmd, heiti og samstarfsfélaga
     skil: lokaskyrsla
     byggir_a: [uppsetning]
     threp:
@@ -240,7 +240,7 @@ fyrirgjof:
       - { heiti: Já, stig: 2, lagmark: 1 }
 
   - id: samraemi
-    heiti: Greinilega samræmi milli kafla í skýrslunni, hefur verið lesin yfir í heild
+    heiti: Greinilegt samræmi milli kafla í skýrslunni, hefur verið lesin yfir í heild
     skil: lokaskyrsla
     byggir_a: [heild/samraemi, heild/yfirlestur]
     threp:

@@ -210,7 +210,7 @@ describe('a miss', () => {
       'Eftir reglunni þinni ættu 4 sölt sem leystust upp að mynda botnfall. Berðu regluna saman við listana tvo.'
     );
     expect(missLine({ kind: 'reversed', exceptions: 7, other: 0 })).toBe(
-      'Reglan þín stenst öll söltin í listunum, en undantekningarnar eru 7. Sé reglunni snúið við eru þær engar. Regla á að þurfa sem fæstar undantekningar.'
+      'Reglan þín passar við öll söltin í listunum, en undantekningarnar eru 7. Sé reglunni snúið við eru þær engar. Regla á að þurfa sem fæstar undantekningar.'
     );
     expect(missLine({ kind: 'reversed', exceptions: 4, other: 2 })).toContain('eru þær 2.');
   });

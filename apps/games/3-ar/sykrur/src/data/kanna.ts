@@ -55,7 +55,7 @@ export const SEARCH = {
 export const NEW_GROUP = {
   setup:
     'Hringurinn er lokaður og hér er hann teiknaður flatur. Kolefni 1 bar C=O en fær nú nýjan OH-hóp. Hinir hóparnir eru kyrrir.',
-  question: 'Hvoru megin á hringnum lendir nýi OH-hópurinn?',
+  question: 'Hvorum megin við hringinn lendir nýi OH-hópurinn?',
   options: [
     { id: 'uppi', label: 'Alltaf fyrir ofan hann' },
     { id: 'nidri', label: 'Alltaf fyrir neðan hann' },
@@ -63,7 +63,7 @@ export const NEW_GROUP = {
   ] satisfies PredictionOption[],
   outcome: 'badum',
   explanation:
-    'Kolefnið í C=O er flatt, svo að OH-hópurinn getur ráðist á það frá báðum hliðum. Formin heita α, þar sem nýi hópurinn vísar niður, og β, þar sem hann vísar upp. Hringirnir opnast og lokast á víxl í vatninu.',
+    'Tengin á kolefninu í C=O liggja í einum fleti, svo að OH-hópurinn getur ráðist á það frá báðum hliðum. Formin heita α, þar sem nýi hópurinn vísar niður, og β, þar sem hann vísar upp. Hringirnir opnast og lokast á víxl í vatninu.',
 };
 
 export const SUMMARY =

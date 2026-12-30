@@ -95,7 +95,7 @@ export function whyOf(item: SwapItem): string {
   const leaving = [a, b].map((id) => mols[breaks.side].atoms[id].element).find((e) => e !== 'C')!;
   const attacker = mols[attacks.side].atoms[attacks.atom].element;
   const { name, rest } = productOf(item);
-  return `${attacker === 'N' ? 'Nitrið' : 'Súrefnið'} gefur ótengt par í nýtt tengi við kolefnið. ${LEAVES[leaving]}. Myndefnið heitir ${name} og ${rest} verður afgangs.`;
+  return `${attacker === 'N' ? 'Nitrið' : 'Súrefnið'} gefur ótengt par í nýtt tengi við kolefnið. ${LEAVES[leaving]}. Myndefnið heitir ${name} og ${rest} myndast að auki.`;
 }
 
 export const SWAP_HINT =
@@ -118,7 +118,7 @@ export const WHOSE_WATER: {
   ],
   outcome: 'syra',
   explanation:
-    'Kolefnið í sýruhópnum er á milli tveggja súrefna og er mjög δ+. Súrefnið í alkóhólinu gefur því par og OH-hópur sýrunnar fer. Þetta var sannreynt með því að merkja súrefnið í alkóhóli með ¹⁸O: það endaði í esternum en ekki í vatninu.',
+    'Kolefnið í karboxýlhópnum er á milli tveggja súrefna og er mjög δ+. Súrefnið í alkóhólinu gefur því par og OH-hópur sýrunnar fer. Þetta var sannreynt með því að merkja súrefnið í alkóhóli með ¹⁸O: það endaði í esternum en ekki í vatninu.',
 };
 
 /** The five reactions of the section, as the page before the practice lists them. */

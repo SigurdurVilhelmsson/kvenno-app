@@ -370,7 +370,7 @@ function comparison(ratio: number): string {
   const factor = ratio > 1 ? ratio : 1 / ratio;
   const way = ratio > 1 ? 'stærra' : 'minna';
   return factor < 2
-    ? `Q er aðeins ${way} en Ksp.`
+    ? `Q er lítið eitt ${way} en Ksp.`
     : `Q er um ${rounded(factor)} sinnum ${way} en Ksp.`;
 }
 

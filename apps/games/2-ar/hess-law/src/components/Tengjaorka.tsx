@@ -19,7 +19,7 @@ export function Tengjaorka(props: HeatSectionProps) {
       {...props}
       title={TENGJAORKA_TITLE}
       problems={TENGJAORKA_PROBLEMS}
-      summary="Tengjaorka metur ΔH út frá tengjunum sem rofna og myndast. Myndunarvermi gefur nákvæmara gildi."
+      summary="Með tengjaorku má meta ΔH út frá tengjunum sem rofna og myndast. Myndunarvermi gefur nákvæmara gildi."
       teaching={
         <>
           <InfoBox level={2} heading="Tengjaorka">

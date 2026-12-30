@@ -14,7 +14,7 @@ export function listed(items: readonly (string | number)[]): string {
 }
 
 /** How a benzene ring looks in the drawing, in the words that follow `hringur`. */
-export const DRAWN_RING = 'sem hringur er teiknaður inni í';
+export const DRAWN_RING = 'sem minni hringur er teiknaður inni í';
 
 /** An atom that is not a carbon, as it stands on the carbon `from`. */
 function otherAtom(

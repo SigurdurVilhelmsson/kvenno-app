@@ -251,7 +251,7 @@ describe('Peptíð', () => {
       );
     mark(game, ['oxo0']);
     game.press('Athuga');
-    expect(game.verdict()).toContain('C=O var í sýruhópnum');
+    expect(game.verdict()).toContain('C=O var í karboxýlhópnum');
     game.press('Reyna aftur');
     expect(marked()).toEqual(['oxo0']);
     game.press('Athuga');

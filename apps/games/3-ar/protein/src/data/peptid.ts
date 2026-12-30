@@ -10,7 +10,7 @@ export const PEPTID_TITLE = '3. Peptíð';
 
 export const TWO = {
   setup:
-    'Þegar tvær amínósýrur tengjast fara OH úr sýruhópi annarrar og H úr amínhópi hinnar og mynda vatn. Eitt alanín og eitt serín eru tengd saman í tvípeptíð.',
+    'Þegar tvær amínósýrur tengjast fara OH úr karboxýlhópi annarrar og H úr amínhópi hinnar og mynda vatn. Eitt alanín og eitt serín eru tengd saman í tvípeptíð.',
   question: 'Hve mörg ólík tvípeptíð geta orðið til?',
   options: [
     { id: '1', label: 'Eitt' },
@@ -19,7 +19,7 @@ export const TWO = {
   ] satisfies PredictionOption[],
   outcome: '2',
   explanation:
-    'Báðar amínósýrurnar hafa amínhóp og sýruhóp. Annaðhvort tengist sýruhópur alaníns amínhópi seríns eða öfugt. Þetta eru tvö ólík efni, svo að röðin skiptir máli.',
+    'Báðar amínósýrurnar hafa amínhóp og karboxýlhóp. Annaðhvort tengist karboxýlhópur alaníns amínhópi seríns eða öfugt. Þetta eru tvö ólík efni, svo að röðin skiptir máli.',
 };
 
 /** The bonds made as a peptide is made, marked on its drawing. */
@@ -41,7 +41,7 @@ export const marksRight = (peptide: readonly Amino[], marked: readonly string[])
 };
 export function markSlip(marked: readonly string[]): string {
   if (marked.some((bond) => bond.startsWith('oxo')))
-    return 'C=O var í sýruhópnum áður en amínósýrurnar tengdust. Hvaða tengi varð til?';
+    return 'C=O var í karboxýlhópnum áður en amínósýrurnar tengdust. Hvaða tengi varð til?';
   if (marked.some((bond) => bond.startsWith('n-a') || bond.startsWith('a-c')))
     return 'Eitt af tengjunum sem þú merktir er inni í amínósýru. Það var þar fyrir.';
   return 'Það sem þú merktir er rétt, en fleiri peptíðtengi eru á teikningunni.';
@@ -256,7 +256,7 @@ export const PEPTID_ITEMS: readonly (
         {
           id: '2',
           text: 'Tvær',
-          why: 'Peptíðtengin eru tvö og hvort þeirra þarf eina vatnssameind. Þetta kallast vatnsrof. OH fer á sýruhópinn og H á amínhópinn.',
+          why: 'Peptíðtengin eru tvö og hvort þeirra þarf eina vatnssameind. Þetta kallast vatnsrof. OH fer á karboxýlhópinn og H á amínhópinn.',
           correct: true,
         },
         {

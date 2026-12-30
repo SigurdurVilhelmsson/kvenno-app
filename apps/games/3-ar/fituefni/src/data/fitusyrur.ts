@@ -181,7 +181,7 @@ export const FITUSYRUR_ITEMS: readonly (ReadItem | PickItem | AskItem)[] = [
     kind: 'read',
     id: 'arakidonsyra',
     acid: ARACHIDONIC,
-    why: 'Þetta er arakídonsýra. Líkaminn býr hana til úr línólsýru og báðar eru ómega-6 því að keðjan lengist aðeins í COOH-endann.',
+    why: 'Þetta er arakídonsýra. Líkaminn býr hana til úr línólsýru og báðar eru ómega-6 því að keðjan lengist eingöngu við COOH-endann.',
   },
   {
     kind: 'choice',

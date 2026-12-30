@@ -228,13 +228,13 @@ describe('Mólvogin', () => {
       '1,000 mól af kolefni vegur 12,01 g og eitt atóm af kolefni vegur 12,011 amu.'
     );
     expect(first).toContain('Vigtaðu nú 1,000 mól af öðru efni.');
-    expect(first).not.toContain('jafn mörg grömm');
+    expect(first).not.toContain('jafnmörg grömm');
 
     const second = on(water, 18.02, MOLES_TO_WEIGH, 0);
     expect(second).toContain(
       '1,000 mól af vatni vegur 18,02 g og ein sameind af vatni vegur 18,015 amu.'
     );
-    expect(second).toContain('eitt mól vegur jafn mörg grömm og ein eind vegur í amu');
+    expect(second).toContain('eitt mól vegur jafnmörg grömm og ein eind vegur í amu');
 
     for (const text of [little, much, first, second]) expect(text).not.toMatch(/Rangt|Rétt/);
   });

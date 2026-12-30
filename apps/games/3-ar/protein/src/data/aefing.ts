@@ -21,7 +21,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
     id: 'fenylalanin-6',
     amino: PHE,
     pH: 6,
-    why: 'pH er yfir pKₐ sýruhópsins en undir pKₐ amínhópsins. Sýruhópurinn hefur því misst H⁺ en amínhópurinn heldur því. Heildarhleðslan er 0.',
+    why: 'pH er yfir pKₐ karboxýlhópsins en undir pKₐ amínhópsins. Karboxýlhópurinn hefur því misst H⁺ en amínhópurinn heldur sínu H⁺. Heildarhleðslan er 0.',
   },
   {
     kind: 'read',
@@ -57,13 +57,13 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
       options: [
         {
           id: 'minus',
-          text: 'Að − pólnum',
-          why: 'pH er lægra en pI, svo að próteinið ber plús og fer að − pólnum. Margar basískar hliðarkeðjur eru í próteini með svo hátt pI.',
+          text: 'Að neikvæða raftroðinu',
+          why: 'pH er lægra en pI, svo að próteinið ber plús og fer að neikvæða raftroðinu. Margar basískar hliðarkeðjur eru í próteini með svo hátt pI.',
           correct: true,
         },
         {
           id: 'plus',
-          text: 'Að + pólnum',
+          text: 'Að jákvæða raftroðinu',
           why: 'Þangað fer sameind sem ber mínus. Hvaða hleðslu ber prótein þegar pH er lægra en pI?',
         },
         {
@@ -113,7 +113,7 @@ export const MIXED_ITEMS: readonly MixedItem[] = [
         {
           id: 'baeta',
           text: 'Hvor fæðan bætir upp það sem lítið er af í hinni',
-          why: 'Hrísgrjón gefa nóg af metíóníni og baunir nóg af lýsíni. Þannig fær líkaminn allar lífsnauðsynlegu amínósýrurnar án þess að borða kjöt, fisk, egg eða mjólk.',
+          why: 'Hrísgrjón gefa nóg af metíóníni og baunir nóg af lýsíni. Þannig fær líkaminn allar lífsnauðsynlegu amínósýrurnar án kjöts, fisks, eggja eða mjólkur.',
           correct: true,
         },
         {

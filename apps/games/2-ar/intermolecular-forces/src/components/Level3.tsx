@@ -66,7 +66,7 @@ export const challenges: Challenge[] = [
         text: 'Etanól hefur OH-hóp sem myndar vetnistengi',
         correct: true,
         explanation:
-          'Í etanóli er H bundið við O og vetnistengi myndast á milli sameindanna. Í dímetýleter eru öll H-atómin bundin við C, svo að engin vetnistengi myndast á milli þeirra.',
+          'Í etanóli er H bundið við O og vetnistengi myndast á milli sameindanna. Í dímetýleter eru öll H-atómin bundin við C, svo að engin vetnistengi myndast á milli sameindanna.',
       },
       {
         id: 'c',

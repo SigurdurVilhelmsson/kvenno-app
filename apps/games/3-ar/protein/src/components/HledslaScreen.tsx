@@ -54,7 +54,7 @@ function Teaching({ onStart }: { onStart: () => void }) {
           <p>{TEACH.pK}</p>
           <PkTable amino={GLU} />
           <p>
-            Við pH 3 heldur amínhópur glútamínsýru H⁺ og hliðarkeðjan líka, en sýruhópurinn á
+            Við pH 3 heldur amínhópur glútamínsýru H⁺ og hliðarkeðjan líka, en karboxýlhópurinn á
             stofninum hefur misst sitt.
           </p>
           <InfoBox kind="remember">{TEACH.pI}</InfoBox>

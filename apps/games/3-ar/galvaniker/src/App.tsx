@@ -67,7 +67,8 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
   {
     id: 'kanna',
     title: KANNA_TITLE,
-    description: 'Mælir sýnir aðeins mun. Hvernig fær hvert hálfker þá sína eigin tölu?',
+    description:
+      'Spennumælir sýnir aðeins mun á tveimur hálfkerum. Hvernig fær hvert hálfker þá sína eigin tölu?',
     Pages: KannaScreen,
   },
   {
@@ -91,7 +92,7 @@ const PARTS: readonly (CountedPart | UncountedPart)[] = [
     tone: 3,
     icon: '↕️',
     title: OXARAR_TITLE,
-    description: 'Lestu úr töflu um E° hvaða efni geta tekið rafeindir hvert af öðru.',
+    description: 'Lestu úr töflu yfir E° hvaða efni geta tekið rafeindir hvert af öðru.',
     Section: OxararScreen,
   },
   {
@@ -218,7 +219,7 @@ function App() {
           </div>
 
           <div className="mt-6 rounded-xl bg-warm-50 p-4 phone:mt-4">
-            <h2 className="mb-2 font-semibold text-warm-700">Lykilformúlur</h2>
+            <h2 className="mb-2 font-semibold text-warm-700">Helstu formúlur</h2>
             <div className="space-y-2 text-sm text-warm-600">
               <p>
                 <strong>Staðalkerspenna:</strong>{' '}
@@ -243,7 +244,7 @@ function App() {
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju galvaníker?</h2>
             <p className="text-sm text-amber-700">
               Allar rafhlöður eru galvaníker, í símum jafnt sem bílum. Sömu hvörf valda því að járn
-              ryðgar og sama jafna er á bak við pH-mælinn á rannsóknastofunni.
+              ryðgar og Nernst-jafnan er á bak við pH-mælinn á rannsóknastofunni.
             </p>
           </div>
 

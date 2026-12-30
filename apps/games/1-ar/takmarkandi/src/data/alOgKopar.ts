@@ -772,11 +772,11 @@ function coarse(
 }
 
 const COARSE_MOLES =
-  'Þetta er of gróft námundað til að meta það. Skráðu mólfjöldann með þremur markverðum stöfum.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Skráðu mólfjöldann með þremur markverðum stöfum.';
 const COARSE_GRAMS =
-  'Þetta er of gróft námundað til að meta það. Skráðu massann með tveimur aukastöfum.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Skráðu massann með tveimur aukastöfum.';
 const COARSE_MOLAR =
-  'Þetta er of gróft námundað til að meta það. Skráðu mólmassann með tveimur aukastöfum, eins og atómmassarnir eru gefnir.';
+  'Talan er of gróft námunduð til að hægt sé að meta hana. Skráðu mólmassann með tveimur aukastöfum.';
 
 /**
  * What is left when a term of the difference was rounded to two figures before
@@ -830,12 +830,12 @@ export function judgeEquation(given: Coefficients): Verdict {
       (count) => `${count.element} (${count.left} vinstra megin, ${count.right} hægra megin)`
     );
     return wrong(
-      `Jafnan er ekki stillt: ${listed(where)}. Breyttu stuðlunum þar til jafn mörg atóm eru beggja megin við örina.`
+      `Jafnan er ekki stillt: ${listed(where)}. Breyttu stuðlunum þar til jafnmörg atóm eru beggja megin við örina.`
     );
   }
   if (SPECIES.every((species) => given[species] === COEFFICIENTS[species])) return RIGHT;
   return wrong(
-    'Jafn mörg atóm eru beggja megin við örina, en stuðlarnir eru ekki lægstu heilu tölurnar. Deildu þeim öllum með sömu tölu.'
+    'Jafnmörg atóm eru beggja megin við örina, en stuðlarnir eru ekki lægstu heilu tölurnar. Deildu þeim öllum með sömu tölu.'
   );
 }
 
@@ -892,7 +892,7 @@ export function judgeMolarMass(item: BenchItem, typed: Typed): Verdict {
     }
     const slip = molarSlip(field.species, value);
     return wrong(
-      `${settled(done, weighedFormulaOf)}${slip ?? `Mólmassi ${weighedFormulaOf(field.species)} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafn oft og formúlan segir.`}`
+      `${settled(done, weighedFormulaOf)}${slip ?? `Mólmassi ${weighedFormulaOf(field.species)} er summa atómmassa allra atómanna í formúlunni. Teldu hvert atóm jafnoft og formúlan segir.`}`
     );
   }
   return RIGHT;

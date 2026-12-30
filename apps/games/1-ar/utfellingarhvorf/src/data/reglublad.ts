@@ -255,7 +255,7 @@ export function ruleSentence(
 export function missLine(judgement: Exclude<Judgement, { kind: 'right' }>): string {
   if (judgement.kind === 'reversed') {
     const { exceptions, other } = judgement;
-    return `Reglan þín stenst öll söltin í listunum, en undantekningarnar eru ${exceptions}. Sé reglunni snúið við eru þær ${
+    return `Reglan þín passar við öll söltin í listunum, en undantekningarnar eru ${exceptions}. Sé reglunni snúið við eru þær ${
       other === 0 ? 'engar' : other
     }. Regla á að þurfa sem fæstar undantekningar.`;
   }

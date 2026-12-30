@@ -76,7 +76,7 @@ function App() {
         <div className="rounded-2xl bg-white p-4 shadow-2xl sm:p-6 md:p-8 phone:p-3">
           <p className="mb-8 text-center text-warm-600 phone:mb-3">
             Sykurmoli, kartafla og trjábolur eru öll úr sams konar hringjum. Tengin á milli þeirra
-            gera muninn.
+            ráða muninum.
           </p>
 
           <div className="space-y-4 phone:space-y-3">

@@ -149,7 +149,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
           </div>
           {(progress.challengeBestStreak ?? 0) > 0 && (
             <p className="mt-2 text-sm text-warm-600">
-              🔥 Besta röð: {progress.challengeBestStreak}
+              🔥 Flest rétt í röð: {progress.challengeBestStreak}
             </p>
           )}
         </section>
@@ -216,7 +216,7 @@ export function MenuScreen({ progress, onOpen, onReset }: Props) {
         </div>
 
         <div className="mt-6 rounded-xl bg-warm-50 p-4">
-          <h2 className="mb-2 font-semibold text-warm-700">📐 Lykilformúlur</h2>
+          <h2 className="mb-2 font-semibold text-warm-700">📐 Helstu formúlur</h2>
           <div className="space-y-2 font-mono text-base text-warm-600 md:text-sm">
             <p>
               <strong>Gibbs:</strong> <span className="whitespace-nowrap">ΔG° = ΔH° − TΔS°</span>

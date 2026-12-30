@@ -167,7 +167,7 @@ describe('the data', () => {
   it('names the slips it can tell', () => {
     const ni = KER_ITEMS.find((i) => i.id === 'ecell-ni-cu')!;
     expect(numberSlip(ni, -0.59)).toMatch(/Formerkið/);
-    expect(numberSlip(ni, 0.08)).toMatch(/lagðir E° saman/);
+    expect(numberSlip(ni, 0.08)).toMatch(/lagðir E°-gildin saman/);
     const dg = KER_ITEMS.find((i) => i.id === 'dg-zn-cu')!;
     expect(numberSlip(dg, -106.0)).toMatch(/n vantar/);
     expect(numberSlip(dg, 212)).toMatch(/Formerkið/);

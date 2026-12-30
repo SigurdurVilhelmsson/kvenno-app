@@ -124,7 +124,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'hvorugt',
         text: 'Hvorugt, því raftroðin leiða bara strauminn',
-        why: 'Það á við um platínu. Hér eru málmarnir sjálfir annar helmingurinn af hvoru pari.',
+        why: 'Það á við um platínu. Hér taka málmarnir sjálfir þátt í hálfhvörfunum.',
       },
     ],
   },
@@ -222,7 +222,7 @@ export const KERID_ITEMS: readonly PracticeItem[] = [
       {
         id: 'eini',
         text: 'Aðrir málmar leiða ekki straum í lausn',
-        why: 'Allir málmar leiða straum. Hugsaðu um hvað yrði um raftroð úr til dæmis sinki í lausn með Fe³⁺.',
+        why: 'Allir málmar leiða straum. Hugsaðu til dæmis um hvað yrði um raftroð úr sinki í lausn með Fe³⁺.',
       },
       {
         id: 'ver',

@@ -181,7 +181,7 @@ function Glasses({ heated }: { heated: boolean }) {
       <CardPicture
         width={300}
         height={92}
-        label={`Þrjú tilraunaglös með 1°, 2° og 3° alkóhóli. Þau eru ${words.join(', ')}.`}
+        label={`Þrjú tilraunaglös með 1°, 2° og 3° alkóhóli. Í röð frá vinstri: ${words.join(', ')}.`}
       >
         {colors.map((color, index) => {
           const x = 36 + index * 100;

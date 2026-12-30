@@ -46,7 +46,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
         id: 'enginn-munur',
         text: 'Enginn munur er á hálfkerunum',
         correct: true,
-        why: 'Hvorugt raftroðið gefur rafeindir frekar en hitt. Spenna verður aðeins ef málmarnir eða styrkurinn er ólíkur.',
+        why: 'Hvorugt raftroðið gefur rafeindir frekar en hitt. Spenna myndast aðeins ef málmarnir eða styrkurinn er ólíkur.',
       },
       {
         id: 'leidir',
@@ -103,7 +103,7 @@ export const BILUN_ITEMS: readonly PracticeItem[] = [
         id: 'maelir',
         text: 'Vírarnir í mælinn hafa víxlast, en kerið er í lagi',
         correct: true,
-        why: 'Mælirinn sýnir aðeins hvort raftroðið er plús miðað við tengingarnar. Hvarfið er það sama.',
+        why: 'Formerkið á mælinum ræðst aðeins af því hvort raftroðið er tengt við plúsinn á honum. Hvarfið er það sama.',
       },
       {
         id: 'afturabak',

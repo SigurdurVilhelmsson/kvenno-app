@@ -403,8 +403,8 @@ export function Level2({ onBack, onComplete }: Level2Props) {
           <p>
             Massinn vex ekki alltaf með sætistölunni. Argon (sætistala 18) hefur hærri
             meðalatómmassa en kalíum (sætistala 19) og kóbalt (27) hærri en nikkel (28), því
-            meðalatómmassi er meðaltal yfir samsætur. Þess vegna er lotukerfinu raðað eftir
-            sætistölu en ekki massa.
+            meðalatómmassi ræðst líka af fjölda nifteinda í samsætum frumefnisins. Þess vegna er
+            lotukerfinu raðað eftir sætistölu en ekki massa.
           </p>
         </InfoBox>
       </TeachingPage>

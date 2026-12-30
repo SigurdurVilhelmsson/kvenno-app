@@ -461,7 +461,7 @@ const WRONG_OPTION_REASONS: Record<string, string> = {
     'Tvítengi er styttra en eintengi og lengd tengis ræður engu um fjölda hverfa.',
   'Búten hefur fleiri vetnisatóm en bútan': 'Búten, C₄H₈, hefur færri vetnisatóm en bútan, C₄H₁₀.',
   'Metýlhóparnir hrinda hvor öðrum frá':
-    'Hóparnir hrinda hver öðrum frá í bútani líka og samt er bútan aðeins ein sameind.',
+    'Hóparnir hrinda hvor öðrum frá í bútani líka og samt er bútan aðeins ein sameind.',
   'pent-1-en': 'Í pent-1-eni ber kolefni 1 tvö vetnisatóm.',
   pentan: 'Pentan hefur ekkert tvítengi.',
   própen: 'Í própeni ber kolefni 1 tvö vetnisatóm.',

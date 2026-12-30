@@ -86,7 +86,7 @@ export function KannaScreen(props: UncountedProps) {
                 liquid={CLEAR_SOLUTION}
                 ions={[{ text: 'Na⁺, Cl⁻' }, { text: 'H₂O' }]}
                 electrons
-                label={`Rafker með NaCl í vatni. Rafeindum er dælt í raftroðið vinstra megin.${revealed ? ' Þar stígur upp vetnisgas og klórgas við hitt.' : ''}`}
+                label={`Rafker með NaCl í vatni. Rafeindum er dælt í raftroðið vinstra megin.${revealed ? ' Vetnisgas stígur upp við það og klórgas við hitt.' : ''}`}
               />
             )}
           />

@@ -363,7 +363,7 @@ export const LABS: Lab[] = [
           },
           {
             id: 'lokaord/tenging-vid-fraedi',
-            text: 'Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.',
+            text: 'Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.',
             judgedBy: 'tool',
           },
           {
@@ -496,8 +496,8 @@ export const LABS: Lab[] = [
             },
           },
           {
-            id: 'fraedikafli/hugtok/regla-le-chatelier',
-            text: 'regla Le Chatelier',
+            id: 'fraedikafli/hugtok/regla-le-chateliers',
+            text: 'regla Le Chateliers',
             judgedBy: 'tool',
             rule: {
               id: 'fraedikafli/hugtok',
@@ -742,12 +742,12 @@ export const LABS: Lab[] = [
           },
           {
             id: 'lokaord/tenging-vid-fraedi',
-            text: 'Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.',
+            text: 'Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.',
             judgedBy: 'tool',
           },
           {
             id: 'lokaord/thad-sem-sast-i-glosunum-er-borid-saman-vid-thad-sem-regla',
-            text: 'Það sem sást í glösunum er borið saman við það sem regla Le Chatelier segir fyrir um.',
+            text: 'Það sem sást í glösunum er borið saman við það sem regla Le Chateliers segir fyrir um.',
             judgedBy: 'tool',
           },
         ],
@@ -1141,7 +1141,7 @@ export const LABS: Lab[] = [
           },
           {
             id: 'lokaord/tenging-vid-fraedi',
-            text: 'Niðurstöðurnar eru tengdar við fræðilega hlutann og sagt hvort þær passa við það sem búast mátti við.',
+            text: 'Niðurstöðurnar eru tengdar við fræðikaflann og sagt hvort þær passa við það sem búast mátti við.',
             judgedBy: 'tool',
           },
           {

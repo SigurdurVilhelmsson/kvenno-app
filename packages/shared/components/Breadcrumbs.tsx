@@ -27,7 +27,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
   return (
     <nav
       className="flex flex-wrap items-center gap-2 text-sm text-warm-500 mb-4"
-      aria-label="Brauðmolar"
+      aria-label="Brauðmolaslóð"
     >
       {items.map((item, index) => (
         <React.Fragment key={index}>

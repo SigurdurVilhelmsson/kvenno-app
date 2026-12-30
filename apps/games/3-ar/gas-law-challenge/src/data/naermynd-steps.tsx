@@ -53,7 +53,7 @@ export const STEPS: Step[] = [
   {
     kind: 'boyle',
     title: 'Lögmál Boyles',
-    action: 'Ýttu stimplinum',
+    action: 'Færðu stimpilinn',
     equations: ['P₁V₁ = P₂V₂', 'T og n eru föst'],
     body: (
       <>

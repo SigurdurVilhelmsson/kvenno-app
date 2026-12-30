@@ -66,7 +66,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'N hefur 5 gildisrafeindir. Það þarf 3 í viðbót til að ná áttund og myndar því 3 tengi.',
-      'Þrjú N–H eintengi nota 6 rafeindir.',
+      'Þrjú N–H-eintengi nota 6 rafeindir.',
       'N hefur 1 ótengt par: þegar tengin eru teiknuð eru 8 − 6 = 2 rafeindir eftir.',
     ],
     finalExplanation:
@@ -110,7 +110,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'C myndar 4 tengi og H myndar 1.',
-      'Fjögur C–H eintengi nota allar 8 rafeindirnar.',
+      'Fjögur C–H-eintengi nota allar 8 rafeindirnar.',
       'Ekkert atóm í sameindinni hefur ótengd pör.',
     ],
     finalExplanation:
@@ -172,7 +172,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'B er í flokki 13, hefur 3 gildisrafeindir og myndar 3 tengi.',
-      'Þrjú B–F eintengi. Hvert F hefur 3 ótengd pör.',
+      'Þrjú B–F-eintengi. Hvert F hefur 3 ótengd pör.',
       'B hefur aðeins 6 rafeindir í kringum sig. Það er undantekning frá áttureglunni.',
     ],
     finalExplanation:
@@ -198,7 +198,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'P er í 3. lotu og getur haft fleiri en 8 rafeindir í kringum sig.',
-      'Fimm P–Cl eintengi. Hvert Cl hefur 3 ótengd pör.',
+      'Fimm P–Cl-eintengi. Hvert Cl hefur 3 ótengd pör.',
       'P hefur 10 rafeindir í kringum sig, tveimur fleiri en áttureglan segir til um.',
     ],
     finalExplanation:
@@ -225,7 +225,7 @@ export const challenges: Level2Challenge[] = [
     },
     hints: [
       'S er í 3. lotu og getur haft fleiri en 8 rafeindir í kringum sig.',
-      'Sex S–F eintengi. Hvert F hefur 3 ótengd pör.',
+      'Sex S–F-eintengi. Hvert F hefur 3 ótengd pör.',
       'S hefur 12 rafeindir í kringum sig, fjórum fleiri en áttureglan segir til um.',
     ],
     finalExplanation:

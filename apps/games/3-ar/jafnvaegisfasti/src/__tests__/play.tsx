@@ -28,12 +28,12 @@ import {
 export const FORWARD = 'Áfram (til hægri)';
 export const BACKWARD = 'Afturábak (til vinstri)';
 export const RULE_YES = 'Já, nálgunin dugar';
-export const RULE_NO = 'Nei, það verður að leysa nákvæmlega';
+export const RULE_NO = 'Nei, það verður að leysa jöfnuna nákvæmlega';
 
 export const DIRECTION_LABEL: Record<Direction, string> = {
   afram: 'Áfram (til hægri)',
   afturabak: 'Afturábak (til vinstri)',
-  jafnvaegi: 'Þegar í jafnvægi',
+  jafnvaegi: 'Blandan er þegar í jafnvægi',
 };
 
 export const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));

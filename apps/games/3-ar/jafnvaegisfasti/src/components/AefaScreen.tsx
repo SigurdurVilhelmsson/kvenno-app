@@ -468,7 +468,7 @@ function ExpressionTask({ closes, onItem, onDone }: TaskProps) {
 const DIRECTION_LABEL: Record<Direction, string> = {
   afram: 'Áfram (til hægri)',
   afturabak: 'Afturábak (til vinstri)',
-  jafnvaegi: 'Þegar í jafnvægi',
+  jafnvaegi: 'Blandan er þegar í jafnvægi',
 };
 
 const DIRECTION_QUESTION = 'Í hvaða átt gengur hvarfið?';
@@ -628,7 +628,8 @@ const KP_WRONG: Record<WrongOutcome, string> = {
 const KP_SLIP: Record<KpSlip, string> = {
   formerki:
     'Þetta fæst með öfugu formerki á Δn. Δn er mól af gasi í myndefnum mínus mól af gasi í hvarfefnum.',
-  celsius: 'Þetta fæst með hitastigið í °C. Í R·T á hitastigið að vera í kelvin: T = t + 273,15.',
+  celsius:
+    'Þetta fæst ef hitastigið er haft í °C. Í R·T á hitastigið að vera í kelvin: T = t + 273,15.',
 };
 
 const KP_EMPTY = 'Fylltu í báða reitina: tölu og veldisvísi, t.d. 2,8 og −3.';

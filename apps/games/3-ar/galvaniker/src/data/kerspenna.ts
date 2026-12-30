@@ -132,7 +132,7 @@ export const KERSPENNA_ITEMS: readonly PracticeItem[] = [
     kind: 'number',
     prompt: 'Hver er jafnvægisfasti hvarfsins við {25 °C}?',
     given: `Ag⁺ + Fe²⁺ → Ag + Fe³⁺\n${givenE('Ag+/Ag', 'Fe3+/Fe2+')}`,
-    hint: 'Hér er E° beggja para nær það sama. Hvað segir það um K?',
+    hint: 'Hér er E° beggja hálfhvarfa nær það sama. Hvað segir það um K?',
     tolerance: 0,
     fields: [{ label: 'K', answer: K_FE_AG, percent: 10, digits: 1 }],
     slip: ([typed]) => {

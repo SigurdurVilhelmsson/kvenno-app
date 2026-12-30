@@ -80,7 +80,7 @@ export const ISOTOPE_SAMPLES: IsotopeSample[] = [
       { massNumber: 63, mass: 62.9296, percent: 69.15 },
       { massNumber: 65, mass: 64.9278, percent: 30.85 },
     ],
-    note: 'Þess vegna er massatala algengustu samsætu kopars 63, en ekki 64 eins og námundun meðalatómmassans gæfi.',
+    note: 'Meðaltalið liggur á milli samsætanna tveggja: algengasta samsæta kopars hefur massatöluna 63, en ekki 64 eins og námundun meðalatómmassans gæfi.',
   },
 ];
 

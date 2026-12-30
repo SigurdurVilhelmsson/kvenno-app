@@ -353,7 +353,7 @@ export const BENCH_ITEMS: BenchItem[] = [
     row: rowByLine(1),
     prompt:
       'Helltu lausnunum saman og taktu tímann þar til krossinn sést ekki lengur. Reiknaðu svo 1/t.',
-    note: `Lína 1: ${mixText(rowByLine(1))}. Hvarfið er {${EQUATION.replace(/\((aq|s)\)/g, '')}}. Brennisteinninn, S, gerir lausnina skýjaða svo að krossinn hverfur. Því hraðar sem hvarfið gengur, því styttri er tíminn t og því hærra 1/t.`,
+    note: `Lína 1: ${mixText(rowByLine(1))}. Hvarfið er {${EQUATION.replace(/\((aq|s)\)/g, '')}}. Brennisteinninn, S, gerir lausnina grugguga svo að krossinn hverfur. Því hraðar sem hvarfið gengur, því styttri er tíminn t og því hærra 1/t.`,
   },
   {
     type: 'orderThio',
@@ -446,7 +446,7 @@ export const PREDICTIONS: Prediction[] = [
     question: `Í línu ${ACID_SECOND.line} er styrkur saltsýrunnar tvöfalt hærri en í línu ${ACID_FIRST.line}, ${molarityText(ACID_SECOND, 'acid')} M í stað ${molarityText(ACID_FIRST, 'acid')} M. Styrkur Na₂S₂O₃ er sá sami. Hvað gerist nú?`,
     options: PREDICTION_OPTIONS,
     outcome: outcomeOf(ACID_FIRST, ACID_SECOND),
-    explanation: `Krossinn hvarf eftir ${ACID_SECOND.time} s, nánast jafn fljótt og í línu ${ACID_FIRST.line}, þar sem hann hvarf eftir ${ACID_FIRST.time} s. Tvöfalt hærri styrkur H⁺ breytti hraðanum nánast ekkert, þótt H⁺ sé hvarfefni í efnajöfnunni.`,
+    explanation: `Krossinn hvarf eftir ${ACID_SECOND.time} s, nánast jafnfljótt og í línu ${ACID_FIRST.line}, þar sem hann hvarf eftir ${ACID_FIRST.time} s. Tvöfalt hærri styrkur H⁺ breytti hraðanum nánast ekkert, þótt H⁺ sé hvarfefni í efnajöfnunni.`,
   },
 ];
 

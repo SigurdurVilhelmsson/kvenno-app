@@ -49,7 +49,8 @@ export const wrongWays = (item: BuildItem, set: Set_): number => {
 
 export const buildQuestion = (item: BuildItem): string =>
   `Raðaðu OH-hópunum á hringinn svo að úr verði {${ringName(targetOf(item))}}.`;
-export const BUILD_NOTE = 'Ýttu á kolefni í hringnum til að setja OH-hópinn á það upp eða niður.';
+export const BUILD_NOTE =
+  'Ýttu á kolefni í hringnum til að láta OH-hópinn á því vísa upp. Ýttu aftur til að láta hann vísa niður.';
 export const BUILD_HINT =
   'Það sem er til hægri í keðjunni vísar niður í hringnum. Nýi OH-hópurinn er á kolefninu sem bar C=O. Hann vísar niður í α og upp í β.';
 export const buildSlip = (item: BuildItem, set: Set_): string =>
@@ -57,7 +58,7 @@ export const buildSlip = (item: BuildItem, set: Set_): string =>
 
 const listed = (numbers: number[]) =>
   numbers.length < 2 ? numbers.join() : `${numbers.slice(0, -1).join(', ')} og ${numbers.at(-1)}`;
-/** `OH vísar upp á kolefni 3 og niður á kolefni 1, 2 og 4.` */
+/** `OH vísar upp á kolefni 3 en niður á kolefnum 1, 2 og 4.` */
 export function waysInWords(ring: Ring): string {
   const up = ring.carbons.filter((carbon) => pointsUp(carbon, 'OH')).map(({ number }) => number);
   const down = settable(ring).filter((number) => !up.includes(number));
@@ -65,7 +66,7 @@ export function waysInWords(ring: Ring): string {
     up.length > 0 && `upp á ${up.length > 1 ? 'kolefnum' : 'kolefni'} ${listed(up)}`,
     down.length > 0 && `niður á ${down.length > 1 ? 'kolefnum' : 'kolefni'} ${listed(down)}`,
   ].filter(Boolean);
-  return `OH vísar ${parts.join(' og ')}.`;
+  return `OH vísar ${parts.join(' en ')}.`;
 }
 
 export const SOURCE_QUESTION = 'Hvaða keðja lokaðist í þennan hring?';
@@ -133,7 +134,7 @@ export const RING_ITEMS: readonly (BuildItem | SourceItem | NameItem)[] = [
     id: 'byggja-ribosi',
     sugar: sugars.RIBOSE,
     anomer: 'α',
-    why: 'Í ríbósa er það kolefni 4 sem lokar hringnum og í honum eru þá fimm atóm. Allir OH-hóparnir voru til hægri.',
+    why: 'Í ríbósa lokar OH á kolefni 4 hringnum og í honum eru þá fimm atóm. Allir OH-hóparnir voru til hægri.',
   },
   {
     id: 'nafn-fruktosi',

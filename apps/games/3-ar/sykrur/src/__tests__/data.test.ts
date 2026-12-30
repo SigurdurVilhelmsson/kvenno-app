@@ -111,10 +111,10 @@ describe('Sykrur í hring', () => {
 
   // By hand, from the rule: right is down, left is up, the new OH down in α and up in β.
   it.each([
-    ['byggja-mannosi', 'α-D-mannósi', 'OH vísar upp á kolefnum 2 og 3 og niður á kolefnum 1 og 4.'],
-    ['byggja-altrosi', 'β-D-altrósi', 'OH vísar upp á kolefnum 1 og 2 og niður á kolefnum 3 og 4.'],
+    ['byggja-mannosi', 'α-D-mannósi', 'OH vísar upp á kolefnum 2 og 3 en niður á kolefnum 1 og 4.'],
+    ['byggja-altrosi', 'β-D-altrósi', 'OH vísar upp á kolefnum 1 og 2 en niður á kolefnum 3 og 4.'],
     ['byggja-ribosi', 'α-D-ríbósi', 'OH vísar niður á kolefnum 1, 2 og 3.'],
-    ['byggja-fruktosi', 'α-D-frúktósi', 'OH vísar upp á kolefni 3 og niður á kolefnum 2 og 4.'],
+    ['byggja-fruktosi', 'α-D-frúktósi', 'OH vísar upp á kolefni 3 en niður á kolefnum 2 og 4.'],
   ])('%s is %s', (id, name, words) => {
     const item = builds.find((each) => each.id === id)!;
     if (!('sugar' in item)) throw new Error('not a ring to build');

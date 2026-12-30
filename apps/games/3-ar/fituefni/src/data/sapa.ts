@@ -24,7 +24,8 @@ export const baseGrams = (grams: number, fat: Fat): number => baseMoles(grams, f
 
 /** A student who rounds between the steps still lands within this share. */
 const TOLERANCE = 0.015;
-const COARSE = 'Þetta er of mikið námundað til að meta það. Hafðu þrjá markverða stafi.';
+const COARSE =
+  'Talan er of mikið námunduð til að hægt sé að meta hana. Hafðu þrjá markverða stafi.';
 const target = (raw: number, decimals: number, general: string, slips: Slip[]): Target => {
   const printed = fixed(raw, decimals);
   return { raw, printed, accepts: share(raw, printed, TOLERANCE), coarse: COARSE, slips, general };
@@ -226,7 +227,7 @@ export const SOAP_ITEMS: readonly (TypedItem | PictureItem | AskSoapItem)[] = [
         {
           id: 'oruggt',
           text: 'Þá verður svolítil fita eftir en enginn basi',
-          why: 'NaOH er ætandi og má ekki vera eftir í sápu sem fer á húð. Fitan sem verður eftir gerir sápuna aðeins mýkri fyrir húðina. Fitan í olíunni er líka misjöfn, svo að reikningurinn er aldrei nákvæmur.',
+          why: 'NaOH er ætandi og má ekki vera eftir í sápu sem fer á húð. Fitan sem verður eftir gerir sápuna örlítið mildari við húðina. Fitan í olíunni er líka misjöfn, svo að reikningurinn er aldrei nákvæmur.',
           correct: true,
         },
         {
@@ -237,7 +238,7 @@ export const SOAP_ITEMS: readonly (TypedItem | PictureItem | AskSoapItem)[] = [
         {
           id: 'gufar',
           text: 'Hluti af NaOH gufar upp við hitann',
-          why: 'NaOH er jónaefni og gufar ekki upp undir 80 °C.',
+          why: 'NaOH er jónaefni og gufar ekki upp við þann hita sem sápan er gerð við.',
         },
       ],
     },
@@ -275,7 +276,7 @@ export const SOAP_ITEMS: readonly (TypedItem | PictureItem | AskSoapItem)[] = [
         {
           id: 'fita',
           text: 'Ca²⁺ breytir sápunni aftur í fitu',
-          why: 'Til þess þyrfti glýseról, og það hvarf varð í gerð sápunnar en ekki í þvottinum.',
+          why: 'Til þess þyrfti glýseról, og hvarfið sem gerði sápuna gengur ekki til baka í þvottavatni.',
         },
         {
           id: 'syra',

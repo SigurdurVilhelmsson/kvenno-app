@@ -393,7 +393,7 @@ function NaermyndScenes({
     <p className="text-sm bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-900">
       <strong>Ýkt:</strong>{' '}
       {step?.note ??
-        'Strikahringirnir sýna jón sem er í raun langt undir einni eind, svo hún sjáist.'}
+        'Jón í strikahring er langt innan við eina eind á þessum kvarða. Hún er samt teiknuð, svo hún sjáist.'}
     </p>
   );
 

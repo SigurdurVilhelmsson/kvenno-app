@@ -188,7 +188,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       strategy:
         'pH 2 er undir litskiptabilinu, 3,1–4,4. Hvaða lit hefur litvísirinn í súrri lausn?',
       method:
-        'Spurningin telur litina upp frá lágu pH til hás. Undir litskiptabilinu hefur litvísirinn fyrri litinn, yfir því þann seinni og inni í því blandast þeir.',
+        'Spurningin telur litina upp frá lágu pH til hás. Undir litskiptabilinu hefur litvísirinn fyrri litinn, yfir því þann seinni og inni á því blandast þeir.',
     },
     explanationIs:
       'pH 2 er undir litskiptabilinu, svo metýlappelsínugult er rautt. Í svo súrri lausn hefur litvísirinn tekið við róteind og þannig er hann rauður.',
@@ -223,7 +223,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
         labelIs: 'Við upphaf títrunar',
         isCorrect: false,
         mistake:
-          'Að halda að veika sýran ein sé stuðpúði. Stuðpúði þarf líka samoka basann og hann myndast fyrst þegar basa er bætt við.',
+          'Að halda að veika sýran ein sé stuðpúði. Stuðpúði þarf líka samoka basann og hann myndast ekki fyrr en basa er bætt við.',
       },
     ],
     hints: {
@@ -249,7 +249,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
       },
       {
         id: 'B',
-        labelIs: 'Allir litvísar virka fyrir allar títranir',
+        labelIs: 'Allir litvísar henta í allar títranir',
         isCorrect: false,
         mistake:
           'Að halda að einu gildi hvaða litvísir er notaður. Metýlappelsínugult skiptir til dæmis um lit við pH 3,1–4,4, löngu fyrir jafngildispunktinn þegar ediksýra er títruð með NaOH.',
@@ -277,7 +277,7 @@ export const LEVEL1_CHALLENGES: Level1Challenge[] = [
         'Í jafngildispunktinum er ferillinn nær lóðréttur: einn dropi breytir pH um nokkrar einingar. Hvað gerist ef litvísirinn skiptir um lit löngu fyrir þann kafla eða löngu eftir hann?',
     },
     explanationIs:
-      'Góður litvísir skiptir um lit á bratta kafla ferilsins, svo endapunkturinn fellur innan dropa frá jafngildispunktinum. Hjá sterkri sýru og sterkum basa nær sá kafli frá pH 4 upp í 10, svo nokkrir litvísar duga, t.d. fyrir HCl með NaOH: brómþýmólblátt, metýlrautt og fenólþalín. Hjá veikri sýru er hann styttri og ofar, t.d. fyrir CH₃COOH með NaOH: fenólþalín.',
+      'Góður litvísir skiptir um lit á bratta kafla ferilsins, svo endapunkturinn er innan við einn dropa frá jafngildispunktinum. Hjá sterkri sýru og sterkum basa nær sá kafli frá pH 4 upp í 10, svo nokkrir litvísar duga, t.d. fyrir HCl með NaOH: brómþýmólblátt, metýlrautt og fenólþalín. Hjá veikri sýru er hann styttri og ofar, t.d. fyrir CH₃COOH með NaOH: fenólþalín.',
   },
   {
     id: 7,

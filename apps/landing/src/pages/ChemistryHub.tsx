@@ -75,7 +75,7 @@ export function ChemistryHub() {
       </div>
 
       <p className="mt-10 border-t border-warm-200 pt-5 text-warm-600">
-        Efni fyrir valgreinar og F-bekki er í vinnslu.
+        Fleiri viðfangsefni fyrir valáfanga og efni fyrir F-bekki eru í vinnslu.
       </p>
     </div>
   );

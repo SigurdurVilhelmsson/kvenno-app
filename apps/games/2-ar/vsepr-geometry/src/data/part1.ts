@@ -186,7 +186,7 @@ export const PART1_QUESTIONS: readonly Part1Question[] = [
         text: 'Ótengd pör hrinda meira frá sér en tengi',
         correct: true,
         explanation:
-          'Fjögur svæði eru á báðum miðatómunum. Í vatni eru tvö þeirra ótengd pör, sem taka meira rými og þrýsta tengjunum saman.',
+          'Fjögur svæði eru á hvoru miðatómi. Í vatni eru tvö þeirra ótengd pör, sem taka meira rými og þrýsta tengjunum saman.',
       },
       {
         id: 'c',

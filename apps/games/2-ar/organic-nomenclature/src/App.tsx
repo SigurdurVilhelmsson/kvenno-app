@@ -244,7 +244,7 @@ function App() {
               data-level-card="level1"
               onClick={() => open('level1')}
               title={LEVEL1_TITLE}
-              description="Forskeytið segir fjölda kolefna og viðskeytið tegund tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum."
+              description="Forskeytið segir til um fjölda kolefna og viðskeytið um tegund tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum."
               result={levelResult(1)}
             />
             <MenuCard

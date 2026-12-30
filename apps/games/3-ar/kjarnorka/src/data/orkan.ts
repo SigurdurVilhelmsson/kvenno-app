@@ -50,6 +50,8 @@ const METHANE_KG = ((METHANE.needed / METHANE.heat) * METHANE.molar) / 1000;
 
 const REACTOR = { watts: 3e9, seconds: 86400 };
 const DAY_ENERGY = REACTOR.watts * REACTOR.seconds;
+/** A whole number with a space between its thousands, as the course's other games print one. */
+const spaced = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 const DAY_GRAMS = (DAY_ENERGY / (C * C)) * 1000;
 
 /** Rutherford's reaction, which needs energy. */
@@ -74,7 +76,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
         ? 'Ein nifteind fer inn og tvær koma út. Eru þær allar taldar með?'
         : near(typed, massOf(['U-235']) - massOf(SPLIT.after), 0.005) || typed < 0
           ? 'Munurinn á að vera jákvæður. Eru öll hvarfefnin talin með og eru myndefnin dregin frá þeim?'
-          : 'Leggðu saman massa alls sem fer inn og massa alls sem kemur út. Hver er munurinn?',
+          : 'Leggðu saman massa alls sem fer inn og svo massa alls sem kemur út. Hver er munurinn?',
     worked: `Inn fara {${printDecimal(massOf(SPLIT.before), 4)} amu} og út koma {${printDecimal(massOf(SPLIT.after), 4)} amu}. Munurinn er {${printDecimal(SPLIT_LOST, 4)} amu}.`,
   },
   {
@@ -141,7 +143,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
     id: 'solarhringur',
     kind: 'number',
     prompt: 'Hve mikið léttist eldsneytið í kjarnaofni á einum sólarhring, í g?',
-    given: `Í ofninum losna {${formatScientific(REACTOR.watts, 3)} J} á hverri sekúndu og í sólarhring eru {${REACTOR.seconds} s}. {c = ${formatScientific(C, 4)} m/s}.`,
+    given: `Í ofninum losna {${formatScientific(REACTOR.watts, 3)} J} á hverri sekúndu og í sólarhring eru {${spaced(REACTOR.seconds)} s}. {c = ${formatScientific(C, 4)} m/s}.`,
     hint: 'Reiknaðu fyrst hve mikil orka losnar á sólarhring.',
     tolerance: 0,
     fields: [{ label: 'Δm', unit: 'g', answer: DAY_GRAMS, percent: 2, digits: 2 }],
@@ -154,7 +156,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
           : near(typed, DAY_ENERGY / C) || near(typed, (DAY_ENERGY / C) * 1000)
             ? 'Hér er deilt með c, en í jöfnunni er c í öðru veldi.'
             : 'Í {E = Δm · c²} er orkan þekkt. Hvernig finnst þá Δm?',
-    worked: `{E = ${formatScientific(REACTOR.watts, 3)} · ${REACTOR.seconds}} = {${formatScientific(DAY_ENERGY, 3)} J} og {Δm = E / c²} = {${formatScientific(DAY_GRAMS / 1000, 3)} kg}, eða {${printDecimal(DAY_GRAMS, 2)} g}.`,
+    worked: `{E = ${formatScientific(REACTOR.watts, 3)} · ${spaced(REACTOR.seconds)}} = {${formatScientific(DAY_ENERGY, 3)} J} og {Δm = E / c²} = {${formatScientific(DAY_GRAMS / 1000, 3)} kg}, eða {${printDecimal(DAY_GRAMS, 2)} g}.`,
   },
   {
     id: 'eldsneyti',
@@ -176,7 +178,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'nifteindir',
         text: 'Nifteindirnar úr klofnuninni taka orkuna með sér',
-        why: 'Líka við samrunann losnar nifteind. Berðu frekar saman hvað þarf mikið af efni.',
+        why: 'Við samrunann losnar líka nifteind. Berðu frekar saman hvað þarf mikið af efni.',
       },
       {
         id: 'geislavirkt',
@@ -210,7 +212,7 @@ export const ORKAN_ITEMS: readonly PracticeItem[] = [
       {
         id: 'omogulegt',
         text: 'Hvarfið getur ekki orðið, því massi varðveitist alltaf',
-        why: 'Það er massinn og orkan saman sem varðveitast. Rutherford gerði þessa tilraun árið 1919.',
+        why: 'Massinn og orkan varðveitast saman. Rutherford gerði þessa tilraun árið 1919.',
       },
     ],
   },

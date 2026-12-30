@@ -37,7 +37,7 @@ import {
  */
 
 /** Anything that reads as a running score or streak. */
-const SCORE_TEXT = /Stig:|\d stig|í röð|Besta röð|🔥|Heildarstig/;
+const SCORE_TEXT = /Stig:|\d stig|í röð|Flest rétt í röð|🔥|Heildarstig/;
 
 const position = () => screen.getByLabelText(/^\d+ af 10$/).textContent;
 
@@ -234,6 +234,6 @@ describe('Keppnishamur', () => {
   it('names the practice mode as its card does', () => {
     render(<App />);
     expect(screen.getByRole('button', { name: /^Æfingahamur/ })).toBeTruthy();
-    expect(screen.getByText('Opnast eftir 5 rétt svör í æfingaham (5 eftir).')).toBeTruthy();
+    expect(screen.getByText('Opnast eftir 5 rétt svör í Æfingaham (5 eftir).')).toBeTruthy();
   });
 });

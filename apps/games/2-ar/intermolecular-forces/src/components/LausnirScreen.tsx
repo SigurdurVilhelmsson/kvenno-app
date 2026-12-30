@@ -103,7 +103,7 @@ export function numberSlip(item: NumericItem, value: number): string | null {
           ? `Þetta er hækkunin, ΔTb. Bættu henni við suðumark hreins leysis, ${printDecimal(solvent.boils)} °C.`
           : `Þetta er lækkunin, ΔTf. Dragðu hana frá frostmarki hreins leysis, ${printDecimal(solvent.freezes)} °C.`;
       if (item.i > 1 && near(pointWith(item, 1)))
-        return `Hver formúlueining gefur ${item.i} jónir, svo i = ${item.i}. Án hans færðu breytinguna fyrir eina eind.`;
+        return `Hver formúlueining gefur ${item.i} jónir, svo i = ${item.i}. Án stuðulsins færðu breytinguna eins og hver formúlueining gæfi eina eind.`;
       return null;
     }
     case 'osmosa':

@@ -187,7 +187,7 @@ function App() {
           </div>
 
           <div className="mt-6 rounded-xl bg-warm-50 p-4 phone:mt-4">
-            <h2 className="mb-2 font-semibold text-warm-700">Lykilformúlur</h2>
+            <h2 className="mb-2 font-semibold text-warm-700">Helstu formúlur</h2>
             <div className="space-y-2 text-sm text-warm-600">
               <p>
                 <strong>Hleðsla:</strong>{' '}

@@ -153,7 +153,7 @@ export const STUDULL_ITEMS: readonly PracticeItem[] = [
     id: 'villan',
     kind: 'choice',
     prompt:
-      'Nemandi reiknar að {91 %} af natríumi-24 séu eftir þegar tveir dagar eru liðnir. Hvar er villan?',
+      'Nemandi reiknar út að {91 %} af natríumi-24 séu eftir þegar tveir dagar eru liðnir. Hvar er villan?',
     given:
       '{t½ = 15,0 klst.}, {k = 0,0462 klst⁻¹}\n{ln(N/N₀) = −0,0462 · 2 = −0,0924}\n{N/N₀ = 0,91}',
     options: [

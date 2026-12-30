@@ -51,7 +51,7 @@ export function UnderstandScreen({ onComplete, onBack }: UnderstandScreenProps) 
         />
         <Lesson
           heading="Eðlismassi"
-          statement="Eðlismassi segir hvað hver millilítri af efninu vegur. Etanól er 0,789 g/mL, svo hver millilítri af því er léttari en millilítri af vatni, sem vegur 1,00 g."
+          statement="Eðlismassi segir hvað hver millilítri af efninu vegur. Eðlismassi etanóls er 0,789 g/mL, svo hver millilítri af því er léttari en millilítri af vatni, sem vegur 1,00 g."
           equivalence={ratioById('edlismassi-etanol')}
           forwardUse="millilítrar verða að grömmum."
           flippedUse="grömm verða að millilítrum."

@@ -99,7 +99,7 @@ describe('a question that states its temperature in °C', () => {
     answer(typedSlip(celsiusSlip(first)!));
     expect(verdict()).toContain('Rangt');
     expect(verdict()).toContain(CELSIUS_SLIP);
-    expect(verdict()).not.toContain('Athugaðu útreikninga þína.');
+    expect(verdict()).not.toContain('Farðu aftur yfir útreikningana.');
     // What is wrong with the student's own number, and nothing of the answer or the way
     // to it: no kelvin, no answer, no worked solution.
     expect(verdict()).not.toContain(answerText(first));
@@ -127,7 +127,7 @@ describe('a question that states its temperature in °C', () => {
     fireEvent.click(screen.getByRole('button', { name: /1\. Kjörgaslögmálið/ }));
     settle();
     answer('999999');
-    expect(verdict()).toContain('Athugaðu útreikninga þína.');
+    expect(verdict()).toContain('Farðu aftur yfir útreikningana.');
     expect(verdict()).not.toContain(CELSIUS_SLIP);
   });
 

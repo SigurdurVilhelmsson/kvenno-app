@@ -230,9 +230,9 @@ function App() {
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju einingakeðjur?</h2>
               <p className="text-sm text-amber-700">
                 Enginn mælir efni í mólum. Það er vigtað í grömmum, mælt í millilítrum og selt í
-                töflum, en efnajafnan telur mól. Öll efnafræði sem er raunverulega notuð, hvort sem
-                það er skammtastærð lyfs eða kolefnisspor eldsneytis, byrjar á því að brúa þetta
-                bil. Einingarnar sjálfar segja þér hvort brúin heldur.
+                töflum, en efnajafnan telur mól. Öll hagnýt efnafræði, hvort sem það er skammtastærð
+                lyfs eða kolefnisspor eldsneytis, byrjar á því að brúa þetta bil. Einingarnar
+                sjálfar segja þér hvort brúin heldur.
               </p>
             </div>
 

@@ -182,7 +182,7 @@ export function averageMassMisconception(
   if (near(want)) return undefined;
   const plainMean = isotopes.reduce((s, i) => s + i.mass, 0) / isotopes.length;
   if (near(plainMean)) {
-    return 'Þetta er venjulegt meðaltal massanna. Samsæturnar eru ekki jafn algengar, svo hver massi vegur eftir gnægð sinni: margfaldaðu hvern massa með hlutfalli sínu og leggðu saman.';
+    return 'Þetta er venjulegt meðaltal massanna. Samsæturnar eru ekki jafnalgengar, svo hver massi vegur eftir gnægð sinni: margfaldaðu hvern massa með hlutfalli sínu og leggðu saman.';
   }
   if (near(want * 100)) {
     return 'Prósenturnar þarf að gera að hlutfalli fyrst: 80,1 % er 0,801. Deildu summunni með 100.';

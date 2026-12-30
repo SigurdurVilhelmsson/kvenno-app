@@ -376,7 +376,7 @@ function Practice({
       return lines(
         ...(run.isRight
           ? [`Mynstrið á við ${fits}.`]
-          : [`Rétt svar: eitt af þessum: ${fits}`, slip()]),
+          : [`Rétt svar, eitt af þessum: ${fits}`, slip()]),
         item.note
       );
     }

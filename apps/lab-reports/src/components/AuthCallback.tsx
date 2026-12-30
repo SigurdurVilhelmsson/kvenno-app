@@ -90,7 +90,7 @@ export const AuthCallback = () => {
           <h2 className="text-xl font-bold font-heading text-warm-900 mb-2">
             Vinn úr innskráningu...
           </h2>
-          <p className="text-warm-600">Vinsamlegast bíðið...</p>
+          <p className="text-warm-600">Augnablik...</p>
         </div>
       </div>
     </div>

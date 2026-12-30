@@ -142,7 +142,7 @@ export const REDOX_ITEMS: readonly RedoxItem[] = [
       },
       {
         smiles: 'CCCCC(=O)O',
-        why: 'Sýruhópur kemst aðeins fyrir á enda keðju. Súrefnið helst á því kolefni sem það var á.',
+        why: 'Karboxýlhópur kemst aðeins fyrir á enda keðju. Súrefnið helst á því kolefni sem það var á.',
       },
       { smiles: null, why: 'Eitt vetni er á kolefninu með OH-hópnum og oxarinn getur tekið það.' },
     ],
@@ -329,4 +329,4 @@ const DATIVE: Record<string, string> = {
 };
 
 export const REDOX_HINT =
-  'Finndu kolefnið með súrefninu og teldu vetnin á því. Oxari getur aðeins tekið vetni sem er þar. Afoxari gerir hið gagnstæða.';
+  'Finndu kolefnið með súrefninu og teldu vetnisatómin á því. Oxari getur aðeins tekið vetni sem er þar. Afoxari bætir vetni á það kolefni.';

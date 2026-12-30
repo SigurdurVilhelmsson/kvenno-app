@@ -17,7 +17,7 @@ export const ONE_WAY: readonly number[] = [1, 2, 4, 5];
 
 export const FOLD = {
   heading: 'Beygðu keðjuna',
-  body: `Hver kúla er ein amínósýra í próteini. Vatn laðast að bláu kúlunum en ekki að þeim gulu. Ýttu á kúlu til að beygja keðjuna þar. Komdu gulu hliðunum sem snúa að vatni niður í {${GOAL}}.`,
+  body: `Hver kúla er ein amínósýra í próteini. Vatn laðast að bláu kúlunum en ekki að þeim gulu. Ýttu á kúlu til að beygja keðjuna þar. Fækkaðu gulu hliðunum sem snúa að vatni niður í {${GOAL}}.`,
   model: 'Þetta er líkan. Raunveruleg keðja er miklu lengri og beygist í allar áttir.',
   question: 'Hvar eru gulu kúlurnar nú?',
   rules: [

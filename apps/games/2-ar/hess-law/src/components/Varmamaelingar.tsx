@@ -153,9 +153,9 @@ export function Varmamaelingar(props: HeatSectionProps) {
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                <strong>Kaffibollavarmamælir</strong> er tveir frauðbollar með loki. Lausnin er
-                talin eins og vatn: 1 mL er 1,0 g og eðlisvarminn er{' '}
-                {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C).
+                <strong>Kaffibollavarmamælir</strong> er gerður úr tveimur frauðbollum með loki.
+                Lausnin er talin hafa sama eðlismassa og eðlisvarma og vatn: 1 mL er 1,0 g og
+                eðlisvarminn er {printDecimal(SPECIFIC_HEAT.vatn, 3)} J/(g·°C).
               </li>
               <li>
                 <strong>Sprengivarmamælir</strong> er lokað stálhylki í vatni og efnið er brennt

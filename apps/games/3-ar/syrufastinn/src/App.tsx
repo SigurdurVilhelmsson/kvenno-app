@@ -51,7 +51,7 @@ const PHASES: {
     id: 'aefa',
     name: '2. pH veikrar sýru',
     // The count is the data's: the card said five for two months after the set grew to seven.
-    description: `${NUMBER_WORDS[PRACTICE_PROBLEMS.length] ?? PRACTICE_PROBLEMS.length} dæmi í þremur skrefum, með vísbendingum og 5 % athuguninni.`,
+    description: `${NUMBER_WORDS[PRACTICE_PROBLEMS.length] ?? PRACTICE_PROBLEMS.length} dæmi í þremur skrefum, með vísbendingum og 5 % reglunni.`,
     tone: 2,
     icon: '✏️',
   },
@@ -169,7 +169,7 @@ function App() {
               <p className="mb-6 text-warm-600 phone:order-1 phone:mb-0 phone:mt-4">
                 Í pH Títrun og Stuðpúðum færðu pKa gefið upp í dæmum. Hér kemur talan sjálf: hvaðan
                 hún fæst, af hverju hún breytist ekki með styrknum og hvers vegna nálgunin sem allir
-                nota heldur næstum alltaf en ekki alveg.
+                nota stenst næstum alltaf en ekki alveg alltaf.
               </p>
 
               <div className="grid gap-4 phone:gap-3 phone-land:grid-cols-2">
@@ -277,7 +277,7 @@ function App() {
                 <h2 className="mb-2 font-semibold text-amber-800">Af hverju sýrufastinn?</h2>
                 <p className="text-sm text-amber-700">
                   pH blóðsins helst við 7,4 af því að kolsýra og bíkarbónat eru í jafnvægi sem
-                  sýrufastinn ákveður. Sama tala ræður því hversu mikið af lyfi kemst gegnum
+                  sýrufastinn ákveður. Sýrufasti ræður því líka hversu mikið af lyfi kemst gegnum
                   magavegginn, af hverju súrt regn leysir upp kalkstein og hvers vegna edik bragðast
                   súrt en er samt innan við eitt prósent klofið. Ka er talan sem gerir „veik sýra“
                   að mælanlegri stærð í stað lýsingarorðs.

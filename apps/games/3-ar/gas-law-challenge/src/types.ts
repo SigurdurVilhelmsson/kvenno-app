@@ -54,7 +54,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Rúmmál og hitastig eru í beinu hlutfalli',
     constants: 'P og n eru föst',
     principleIs:
-      'Hærra hitastig þýðir meiri meðalhreyfiorku: eindirnar hreyfast hraðar og rekast oftar og fastar á veggina. Til að þrýstingurinn haldist óbreyttur þarf rúmmálið að aukast, svo árekstrarnir dreifist á stærri veggi. V og T eru því í beinu hlutfalli, í kelvinum.',
+      'Hærra hitastig þýðir meiri meðalhreyfiorku: eindirnar hreyfast hraðar og rekast oftar og fastar á veggina. Til að þrýstingurinn haldist óbreyttur þarf rúmmálið að aukast, svo árekstrarnir dreifist á stærri veggi. V og T eru því í beinu hlutfalli þegar T er í kelvinum.',
   },
   'gay-lussac': {
     id: 'gay-lussac',
@@ -63,7 +63,7 @@ export const GAS_LAW_INFO: Record<GasLaw, GasLawInfo> = {
     description: 'Þrýstingur og hitastig eru í beinu hlutfalli',
     constants: 'V og n eru föst',
     principleIs:
-      'Í lokuðu íláti (V fast) hreyfast eindirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina og þrýstingurinn hækkar. P og T eru í beinu hlutfalli, í kelvinum. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
+      'Í lokuðu íláti (V fast) hreyfast eindirnar hraðar við hærra hitastig, svo þær rekast bæði oftar og fastar á veggina og þrýstingurinn hækkar. P og T eru í beinu hlutfalli þegar T er í kelvinum. Þess vegna geta lokaðir kútar sprungið þegar þeir ofhitna.',
   },
   combined: {
     id: 'combined',

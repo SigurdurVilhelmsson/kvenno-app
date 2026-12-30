@@ -48,7 +48,7 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
       {
         id: 'finnst',
         text: 'Þegar búturinn finnst',
-        why: 'Þá er klukkan lesin. Hún hefur gengið lengi.',
+        why: 'Þá er lesið af klukkunni. Hún hefur gengið lengi.',
       },
     ],
   },
@@ -146,7 +146,7 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
       {
         id: 'tilviljun',
         text: 'Stundum of hár og stundum of lágur',
-        why: 'Í nýjum rótum er alltaf meira af kolefni-14 en í gömlum viði. Í hvora áttina skekkir það?',
+        why: 'Í nýjum rótum er alltaf meira af kolefni-14 en í gömlum viði. Í hvora áttina skekkir það aldurinn?',
       },
     ],
   },
@@ -189,7 +189,7 @@ export const KOLEFNI_ITEMS: readonly PracticeItem[] = [
         id: 'handrit',
         text: 'Handrit á kálfskinni frá 14. öld',
         correct: true,
-        why: 'Skinnið er úr dýri sem lifði.',
+        why: 'Skinnið er af dýri sem lifði fyrir um 700 árum.',
       },
       {
         id: 'risaedla',

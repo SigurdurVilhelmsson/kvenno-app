@@ -247,7 +247,7 @@ function App() {
 
           {/* Formula reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-2">📐 Lykilformúlur</h2>
+            <h2 className="font-semibold text-warm-700 mb-2">📐 Helstu formúlur</h2>
             <div className="font-mono text-sm space-y-2 text-warm-600">
               <p>
                 <strong>Meðalhraði:</strong> hraði = −Δ[hvarfefni]/Δt = +Δ[myndefni]/Δt

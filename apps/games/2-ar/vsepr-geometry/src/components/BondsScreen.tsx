@@ -226,7 +226,7 @@ function Rules({ onBack, onStart }: { onBack: () => void; onStart: () => void })
               Svigrúmablöndun lesin af teikningu
             </h2>
             <p className="mt-1 text-sm text-warm-700">
-              Teldu atómin sem kolefnið tengist, vetnin líka. Hvert þeirra er eitt svæði
+              Teldu atómin sem kolefnið tengist, vetnisatómin líka. Hvert þeirra er eitt svæði
               rafeindaþéttleika, sama hvort tengið er eintengi, tvítengi eða þrítengi.
             </p>
             <RuleTable

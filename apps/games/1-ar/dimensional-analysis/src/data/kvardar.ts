@@ -138,7 +138,7 @@ export interface ScalePrediction {
 export const FIRST_PREDICTION: ScalePrediction = {
   id: 'vatn',
   setup: `Í mæliglasinu eru {${GLASS_ML} mL} af vatni.`,
-  question: 'Sama vatn er nú mælt í dL. Hvernig verður talan?',
+  question: 'Sama vatnið er nú mælt í dL. Hvernig verður talan?',
   options: [
     { id: 'staerri', label: `Stærri en ${GLASS_ML}` },
     { id: 'eins', label: `Áfram ${GLASS_ML}` },
@@ -164,7 +164,7 @@ export const LATER_PREDICTIONS: readonly ScalePrediction[] = [
     outcome: 'eins',
     explanation: [
       `Talan verður {${tommurText(STRIP_ASKED)}} en lengdin er sú sama.`,
-      '{1 tomma} er jafn löng og {2,54 cm}, svo brotið er jafnt og 1. Margföldun með 1 breytir ekki lengdinni, aðeins einingunni: cm styttast út og tommur standa eftir.',
+      '{1 tomma} er jafnlöng og {2,54 cm}, svo brotið er jafnt og 1. Margföldun með 1 breytir ekki lengdinni, aðeins einingunni: cm styttast út og tommur standa eftir.',
     ],
   },
   {

@@ -20,7 +20,7 @@ import {
  *
  * **Why this exists** (mobile-pass decision 97 (a), ruled 2026-10-23). Part 3's last step asked
  * whether x could be dropped from the denominator. Here both gases start at 0 atm, the screen
- * reported `0,00 % af upphafsþrýstingnum`, and it marked `Nei, það verður að leysa nákvæmlega`
+ * reported `0,00 % af upphafsþrýstingnum`, and it marked `Nei, það verður að leysa jöfnuna nákvæmlega`
  * wrong, though x² = Kp is exact. The step is now skipped, with the reason given instead.
  */
 

@@ -64,7 +64,7 @@ function DefaultLoadingPlaceholder({
 /** Why the 3D view is missing: its code did not arrive, or the browser could not draw it. */
 const ERROR_DETAIL = {
   load: 'Ekki tókst að sækja þrívíddarsýnina. Athugaðu nettenginguna.',
-  render: 'Þessi vafri getur ekki birt þrívíddarsýn á þessari tölvu.',
+  render: 'Þessi vafri getur ekki birt þrívíddarsýn á þessu tæki.',
 } as const;
 
 /**

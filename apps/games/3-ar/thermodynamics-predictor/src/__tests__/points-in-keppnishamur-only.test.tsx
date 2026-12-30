@@ -129,7 +129,7 @@ describe('Keppnishamur', () => {
     );
     const { container } = render(<App />);
     // Old progress mixed the modes: none of it is shown.
-    expect(container.textContent).not.toMatch(/700|Hæsta stig|Besta röð/);
+    expect(container.textContent).not.toMatch(/700|Hæsta stig|Flest rétt í röð/);
 
     // A right answer in a level must not reach the Keppnishamur score.
     press(container, /1\. Reikna ΔG°/);
@@ -150,7 +150,7 @@ describe('Keppnishamur', () => {
 
     press(container, '← Til baka');
     expect(within(container).getByText('Met: 210 stig')).toBeTruthy();
-    expect(within(container).getByText(/Besta röð: 2/)).toBeTruthy();
+    expect(within(container).getByText(/Flest rétt í röð: 2/)).toBeTruthy();
 
     // A new run starts from 0 again.
     press(container, 'Byrja keppni: Reikna ΔG°');

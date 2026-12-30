@@ -105,21 +105,19 @@ games above are what is left of the question.
 
 ### Components with hardcoded Icelandic strings (no i18n)
 
-| Component                      | Hardcoded Strings                                                                                                                                              |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Header`                       | "Námsvefur Kvennó", "Efnafræði", "Íslenskubraut", "Svið" (nav aria-label), "Til baka" (default `backLabel`), "Upplýsingar" (only when `onInfoClick` is passed) |
-| `Footer`                       | "Kvennaskólinn í Reykjavík" copyright text                                                                                                                     |
-| `Breadcrumbs`                  | `aria-label="Brauðmolar"` only — the visible labels, "Heim" included, come from the caller-supplied `items` array                                              |
-| `ErrorBoundary`                | Error fallback messages                                                                                                                                        |
-| `AchievementsPanel`            | Achievement titles and descriptions (dormant — no game imports it)                                                                                             |
-| `AchievementNotificationPopup` | Notification text (dormant — no game imports it)                                                                                                               |
-| `HintSystem`                   | Hint tier labels                                                                                                                                               |
-| `FeedbackPanel`                | Feedback messages                                                                                                                                              |
-| `InteractiveGraph`             | Axis labels, tooltips                                                                                                                                          |
-| `DragDropBuilder`              | Instruction text                                                                                                                                               |
-| `ResponsiveContainer`          | No visible text                                                                                                                                                |
-| `MoleculeViewer`               | Atom labels (chemistry terms)                                                                                                                                  |
-| `ParticleSimulation`           | No visible text                                                                                                                                                |
+| Component             | Hardcoded Strings                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Header`              | "Námsvefur Kvennó", "Efnafræði", "Íslenskubraut", "Svið" (nav aria-label), "Til baka" (default `backLabel`), "Upplýsingar" (only when `onInfoClick` is passed) |
+| `Footer`              | "Kvennaskólinn í Reykjavík" copyright text                                                                                                                     |
+| `Breadcrumbs`         | `aria-label="Brauðmolaslóð"` only — the visible labels, "Heim" included, come from the caller-supplied `items` array                                           |
+| `ErrorBoundary`       | Error fallback messages                                                                                                                                        |
+| `HintSystem`          | Hint tier labels                                                                                                                                               |
+| `FeedbackPanel`       | Feedback messages                                                                                                                                              |
+| `InteractiveGraph`    | Axis labels, tooltips                                                                                                                                          |
+| `DragDropBuilder`     | Instruction text                                                                                                                                               |
+| `ResponsiveContainer` | No visible text                                                                                                                                                |
+| `MoleculeViewer`      | Atom labels (chemistry terms)                                                                                                                                  |
+| `ParticleSimulation`  | No visible text                                                                                                                                                |
 
 ### Estimated shared component i18n coverage: ~7% (1/14 listed components)
 
@@ -149,7 +147,7 @@ The `useGameI18n` hook includes built-in translations for these namespaces:
 
 1. **Shared `Header` component** - Add i18n for the track tabs ("Efnafræði", "Íslenskubraut"), the "Svið" nav aria-label, the default `backLabel` "Til baka", and the "Upplýsingar" button. The track tabs and aria-label appear on every page that renders the default variant; "Upplýsingar" only renders when a caller passes `onInfoClick`. There is no "Kennarar" button — it was removed, and `Header.test.tsx` asserts its absence.
 
-2. **Shared `Breadcrumbs` component** - Add i18n for the `aria-label="Brauðmolar"`. The visible labels are not the component's to translate: callers pass them in via `items`, so "Heim" has to be fixed at each call site. The separator is a `ChevronRight` icon, not text.
+2. **Shared `Breadcrumbs` component** - Add i18n for the `aria-label="Brauðmolaslóð"`. The visible labels are not the component's to translate: callers pass them in via `items`, so "Heim" has to be fixed at each call site. The separator is a `ChevronRight` icon, not text.
 
 3. **`ErrorBoundary`** - Add i18n for error fallback messages shown to users.
 
@@ -163,7 +161,7 @@ The `useGameI18n` hook includes built-in translations for these namespaces:
 
 7. **`lab-reports` app** - Teacher-facing tool. The audience is primarily Icelandic teachers.
 
-8. **`AchievementsPanel` / `AchievementNotificationPopup`** - Dormant, so effectively "do not do". No game imports either component as of Aug 2026; the only matches in `apps/` are `vi.mock` stubs in `dimensional-analysis/src/__tests__/a11y.test.tsx:74,128,132`. Their strings are shown to nobody, so translating them is wasted work until the achievements family is either revived or retired — Siggi's call. (Earlier versions of this file ranked this Medium on the claim that the titles "are shown during gameplay". They are not.)
+8. **`AchievementsPanel` / `AchievementNotificationPopup`** - Retired: Siggi ruled on 2026-12-29 to delete the achievements family, which no game had imported since the April 2026 restructure.
 
 ### Intentionally Icelandic-Only
 

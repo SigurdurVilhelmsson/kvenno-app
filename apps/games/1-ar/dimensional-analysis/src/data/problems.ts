@@ -102,7 +102,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'cm',
     correctPath: ['1000 m / 1 km', '100 cm / 1 m'],
     scaffoldingLevel: 2,
-    hint: 'Þetta þarf 2 skref. Byrjaðu á að breyta km í metra og síðan metra í cm.',
+    hint: 'Hér þarf tvö skref. Byrjaðu á að breyta km í metra og síðan metra í cm.',
   },
   {
     id: 'L2-7',
@@ -113,7 +113,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'kg',
     correctPath: ['1 g / 1000 mg', '1 kg / 1000 g'],
     scaffoldingLevel: 2,
-    hint: 'Þetta þarf 2 skref. Byrjaðu á að breyta mg í grömm og síðan grömmum í kg.',
+    hint: 'Hér þarf tvö skref. Byrjaðu á að breyta mg í grömm og síðan grömmum í kg.',
   },
   {
     id: 'L2-8',
@@ -124,7 +124,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'm/s',
     correctPath: ['1000 m / 1 km', '1 klst / 3600 s'],
     scaffoldingLevel: 2,
-    hint: 'Þetta þarf 2 skref. Breyttu fyrst km í m og síðan klst í sekúndur.',
+    hint: 'Hér þarf tvö skref. Breyttu fyrst km í m og síðan klst í sekúndur.',
   },
   {
     id: 'L2-9',
@@ -146,7 +146,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'km',
     correctPath: ['1 m / 1000 mm', '1 km / 1000 m'],
     scaffoldingLevel: 2,
-    hint: 'Þetta þarf 2 skref. Byrjaðu á að breyta mm í metra og síðan metra í km.',
+    hint: 'Hér þarf tvö skref. Byrjaðu á að breyta mm í metra og síðan metra í km.',
   },
   // Squared and cubed units (year-1 plan item 14, the book's ch01/m68683):
   // a length factor is squared or cubed with its unit, so 1 m = 100 cm gives
@@ -184,7 +184,7 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'km/klst',
     correctPath: ['1 km / 1000 m', '3600 s / 1 klst'],
     scaffoldingLevel: 1,
-    hint: 'Hugsaðu um hvaða einingar þurfa að styttast út í hverju skrefi. Bæði m og s þurfa umbreytingu.',
+    hint: 'Hugsaðu um hvaða einingar þurfa að styttast út í hverju skrefi. Breyta þarf bæði m og s.',
   },
   {
     id: 'L2-12',
@@ -228,6 +228,6 @@ export const level2Problems: Level2Problem[] = [
     targetUnit: 'kg/L',
     correctPath: ['1 kg / 1000 g', '1000 mL / 1 L'],
     scaffoldingLevel: 1,
-    hint: 'Hugsaðu um hvaða einingar þurfa að styttast út í hverju skrefi. Bæði g og mL þurfa umbreytingu.',
+    hint: 'Hugsaðu um hvaða einingar þurfa að styttast út í hverju skrefi. Breyta þarf bæði g og mL.',
   },
 ];

@@ -146,7 +146,7 @@ export function MembraneView({ asked }: { asked: boolean }) {
       name="himna"
       label={
         asked
-          ? 'Frumuhimna með vatni beggja vegna. Hvernig próteinið í henni snýr er það sem spurt er um.'
+          ? 'Frumuhimna með vatni beggja vegna. Spurt er hvernig próteinið í henni snýr.'
           : 'Frumuhimna með próteini í miðjunni. Gular kúlur próteinsins snúa út að hölunum og bláar kúlur eru inni í því.'
       }
       size={[280, 116]}
@@ -540,14 +540,14 @@ export function StripView({ spots, run }: { spots: readonly Spot[]; run: boolean
         .map(({ name, charge }) =>
           Math.abs(charge) < 0.1
             ? `${name} er enn í miðjunni.`
-            : `${name} er nær ${charge > 0 ? '−' : '+'} pólnum.`
+            : `${name} er nær ${charge > 0 ? 'neikvæða' : 'jákvæða'} raftroðinu.`
         )
         .join(' ')
     : `Allt efnið er sett á miðjan pappírinn. ${spots.map(({ name, note }) => `${name}: ${note}`).join('. ')}.`;
   return (
     <svg
       role="img"
-      aria-label={`Vættur pappír á milli − póls til vinstri og + póls til hægri. ${label}`}
+      aria-label={`Vættur pappír á milli neikvæðs raftroðs (−) til vinstri og jákvæðs raftroðs (+) til hægri. ${label}`}
       viewBox="0 0 300 84"
       className="mx-auto block w-full max-w-sm"
       data-strip={run ? 'run' : 'start'}

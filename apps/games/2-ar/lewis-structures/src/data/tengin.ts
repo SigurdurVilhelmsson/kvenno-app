@@ -103,7 +103,7 @@ export const TENGIN_STEPS: TenginStep[] = [
   {
     id: 'orka',
     setup: `Tengjaorka er orkan sem þarf til að rjúfa eitt mól af tilteknu tengi. Fyrir {C–C} eintengi er hún {${SINGLE.energy} kJ/mól}. Í {C=C} tvítengi deila atómin tveimur rafeindapörum.`,
-    question: 'Hver er tengjaorka C=C tvítengis?',
+    question: 'Hver er tengjaorka C=C-tvítengis?',
     options: [
       { id: 'minni', label: `Minni en ${SINGLE.energy} kJ/mól` },
       { id: 'milli', label: `Milli ${SINGLE.energy} og ${TWICE_SINGLE} kJ/mól` },
@@ -125,7 +125,7 @@ export const TENGIN_STEPS: TenginStep[] = [
     // The book's observation, not something the table decides.
     outcome: 'jofn',
     explanation:
-      'Tilraunir sýna að öll þrjú C–O tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-mynd með einu tvítengi og tveimur eintengjum lýsir því ekki. Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.',
+      'Tilraunir sýna að öll þrjú C–O-tengin í karbónatjóninni eru nákvæmlega eins, styttri en eintengi og lengri en tvítengi. Ein Lewis-mynd með einu tvítengi og tveimur eintengjum lýsir því ekki. Í 3. hluta sérðu hvernig slík jón er teiknuð, með vokmyndum.',
   },
 ];
 

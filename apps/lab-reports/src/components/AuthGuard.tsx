@@ -76,9 +76,7 @@ export const AuthGuard = ({ children }: AuthGuardProps) => {
               {isAuthenticated ? 'Hleð...' : 'Skrái þig inn...'}
             </h2>
             <p className="text-warm-600">
-              {isAuthenticated
-                ? 'Vinsamlegast bíðið...'
-                : 'Þér verður vísað á innskráningarsíðu...'}
+              {isAuthenticated ? 'Augnablik...' : 'Þér verður vísað á innskráningarsíðu...'}
             </p>
           </div>
         </div>

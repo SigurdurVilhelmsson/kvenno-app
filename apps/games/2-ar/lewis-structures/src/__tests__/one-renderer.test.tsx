@@ -142,9 +142,9 @@ describe('Part 3 draws whole molecules', () => {
     // The charges are what the question asks the student to weigh, so they are drawn. The
     // mark on the better structure is the answer, and waits for the verdict.
     expect(triple.querySelectorAll('[data-formal-charge]')).toHaveLength(2);
-    expect(l.container.textContent).not.toContain('Æskilegast');
+    expect(l.container.textContent).not.toContain('Æskilegri');
     l.answer();
-    expect(l.container.textContent).toContain('Æskilegast');
+    expect(l.container.textContent).toContain('Æskilegri');
   });
 
   it('draws the resonance forms, and only once the count is settled', () => {

@@ -118,9 +118,10 @@ export const STEPS: Step[] = [
     body: (
       <>
         <p>
-          {d(amountsAt(FIRST).addedMl, 1)} mL af kalíumjoðíðlausn bætast við, svo {mmol(FIRST)} af
-          I⁻. Um leið og joðíðjón hittir blýjón falla þær út saman sem {PRECIPITATE_FORMULA}, gult
-          botnfall: {mmol(amountsAt(FIRST).PbI2)}, eða {d(precipitateMass(FIRST))} g.
+          {d(amountsAt(FIRST).addedMl, 1)} mL af kalíumjoðíðlausn bætast við og með þeim{' '}
+          {mmol(FIRST)} af I⁻. Um leið og joðíðjónir hitta blýjón falla þær út saman sem{' '}
+          {PRECIPITATE_FORMULA}, gult botnfall: {mmol(amountsAt(FIRST).PbI2)}, eða{' '}
+          {d(precipitateMass(FIRST))} g.
         </p>
         <p>
           Leysnireglan segir það fyrir: {PRECIPITATE_VERDICT.rule.text}{' '}

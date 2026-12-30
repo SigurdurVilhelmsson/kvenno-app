@@ -143,7 +143,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq1', reverse: false, multiply: 1 },
       { equationId: 'eq2', reverse: true, multiply: 1 },
     ],
-    hint: 'Þú vilt CO sem myndefni, en í jöfnu 2 er CO hvarfefni. Hvað þarftu að gera?',
+    hint: 'CO á að vera myndefni, en í jöfnu 2 er það hvarfefni. Hvað þarftu að gera?',
     explanation:
       'Nota jöfnu 1 (C → CO₂) og snúa við jöfnu 2 (CO₂ → CO). CO₂ styttist út: −393,5 + 283,0 = −110,5 kJ',
   },
@@ -179,7 +179,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq1', reverse: false, multiply: 1 },
       { equationId: 'eq2', reverse: false, multiply: 1 },
     ],
-    hint: 'Jafna 1 gefur fljótandi vatn, en þú vilt gas. Jafna 2 umbreytir vökva í gas.',
+    hint: 'Jafna 1 gefur fljótandi vatn, en hér á vatnið að vera gas. Jafna 2 breytir vökvanum í gas.',
     explanation: 'Leggja saman báðar jöfnur: −285,8 + 44,0 = −241,8 kJ. H₂O(l) styttist út.',
   },
   {
@@ -293,7 +293,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq1', reverse: true, multiply: 1 },
       { equationId: 'eq2', reverse: false, multiply: 1 },
     ],
-    hint: 'SO₂ er hvarfefni í markmiðinu, en myndefni í jöfnu 1. Hvað þarftu að gera?',
+    hint: 'SO₂ er hvarfefni í markmiðsjöfnunni, en myndefni í jöfnu 1. Hvað þarftu að gera?',
     explanation: 'Snúa við jöfnu 1 og leggja við jöfnu 2: +296,8 + (−395,7) = −98,9 kJ',
   },
   {
@@ -365,7 +365,7 @@ export const PUZZLES: Puzzle[] = [
     id: 8,
     title: 'Rafeindasækni flúors: hringurinn hina leiðina',
     description:
-      '🔁 Born-Haber-hringinn má leysa fyrir hvaða skref sem er, ef hin eru þekkt. Notaðu grindarorku CsF úr síðustu þraut til að finna rafeindasækni flúors.',
+      '🔁 Úr Born-Haber-hringnum má finna hvaða skref sem er ef hin eru þekkt. Notaðu grindarorku CsF úr síðustu þraut til að finna rafeindasækni flúors.',
     targetEquation: {
       reactants: 'F(g) + e⁻',
       products: 'F⁻(g)',
@@ -393,7 +393,7 @@ export const PUZZLES: Puzzle[] = [
       { equationId: 'eq4', reverse: false, multiply: 1 },
       { equationId: 'eq5', reverse: false, multiply: 1 },
     ],
-    hint: 'Markmiðið byrjar á F(g) og rafeind. Snúðu við skrefunum sem mynda F(g), Cs(g) og Cs⁺(g), svo allt nema F⁻(g) styttist út.',
+    hint: 'Markmiðsjafnan byrjar á F(g) og rafeind. Snúðu við skrefunum sem mynda F(g), Cs(g) og Cs⁺(g), svo að allt nema F(g), rafeindin og F⁻(g) styttist út.',
     explanation:
       'Snúa við þurrgufun, hálfri tengjaorku og jónunarorku, og leggja við myndunarvermi og grindarorku: −76,5 − 79,4 − 375,7 − 553,5 + 756,9 = −328,2 kJ. Neikvætt: orka losnar þegar flúoratóm tekur við rafeind.',
     source: SRC_BORN_HABER,

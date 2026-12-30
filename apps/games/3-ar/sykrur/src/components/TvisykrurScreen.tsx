@@ -74,8 +74,8 @@ function Teaching({ onStart }: { onStart: () => void }) {
         <>
           <p>
             Nýi OH-hópurinn á öðrum hringnum hvarfast við OH-hóp á hinum. Vatn losnar og súrefni
-            verður eftir á milli hringanna. Þetta er <strong>glýkósíðtengi</strong>, líka kallað
-            sykurtengi.
+            verður eftir á milli hringanna og tengir þá. Það tengi heitir{' '}
+            <strong>glýkósíðtengi</strong>.
           </p>
           <InfoBox heading="Nafnið á tenginu">
             <ul className="list-disc space-y-1 pl-5">

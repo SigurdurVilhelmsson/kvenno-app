@@ -205,7 +205,7 @@ describe('Kanna', () => {
     tapCard(': 24,31 g Mg');
     expect(document.body.textContent).toContain('Prófaðu að snúa spjaldinu við.');
     press('Snúa við hlutfalli númer 1');
-    expect(document.body.textContent).toContain('útkoman er eining sem þýðir eitthvað');
+    expect(document.body.textContent).toContain('útkoman er eining sem hefur merkingu');
     press('Hreinsa keðjuna');
     tapCard(': 40,30 g MgO');
     expect(document.body.textContent).not.toContain('Prófaðu að snúa spjaldinu við.');

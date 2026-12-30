@@ -196,7 +196,7 @@ export const KANNA_STEPS: KannaStep[] = [
       { id: 'laegri', label: 'Lægri en hjá beryllíum' },
     ],
     outcome: 'laegri',
-    explanation: `Fyrsta jónunarorka bórs er ${kJ(B.kJ)} kJ/mól, lægri en hjá beryllíum. Annað hvolf skiptist í tvö undirhvolf, 2s og 2p, og orkan er aðeins hærri í 2p. Þriðja og fjórða rafeindin fylla 2s. Sú fimmta fer í 2p og er því lausar bundin. Sama dýfa sést við ál í næstu lotu.`,
+    explanation: `Fyrsta jónunarorka bórs er ${kJ(B.kJ)} kJ/mól, lægri en hjá beryllíum. Annað hvolf skiptist í tvö undirhvolf, 2s og 2p, og orkan er örlítið hærri í 2p. Þriðja og fjórða rafeindin fylla 2s. Sú fimmta fer í 2p og er því lausar bundin. Sama dýfa sést við ál í næstu lotu.`,
   },
   {
     id: 'porun',
@@ -214,4 +214,4 @@ export const KANNA_STEPS: KannaStep[] = [
 ];
 
 export const KANNA_SUMMARY =
-  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafn fast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun og um hana er fjallað í hlutunum sem á eftir koma.';
+  'Jónunarorkan sýnir að rafeindir atóms eru ekki allar jafnfast bundnar. Stóru stökkin sýna hvolfin. Litlu dýfurnar, við bór og súrefni, sýna undirhvolfin og hvenær rafeindir parast í svigrúmi. Rafeindaskipan frumefnis lýsir þessari röðun og um hana er fjallað í hlutunum sem á eftir koma.';

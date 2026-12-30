@@ -281,7 +281,7 @@ two above (`BONDS_PRACTICE`, `BENZENE_PRACTICE` in `src/data/naming-practice.ts`
   ruling on which is open (C56).
 - **A benzene ring is never named before the student names it.** The drawing shows it as the
   booklet does, a ring of six with a ring inside. The questions, the status lines and the spoken
-  descriptions say `hringurinn` and `hringur sem hringur er teiknaður inni í`; the stems offered
+  descriptions say `hringurinn` and `hringur sem minni hringur er teiknaður inni í`; the stems offered
   are `hex`, `hringhex` and `bensen`, the side groups `hringhexýl` and `fenýl`. The menu card and
   the section's title do say Bensen, and the card's description says what the drawn ring is, so
   the name is met as a heading and still has to be chosen. `name-slots.test.ts` and

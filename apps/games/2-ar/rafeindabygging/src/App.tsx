@@ -82,7 +82,7 @@ const OWN_LIST = '/efnafraedi/2-ar/games/';
 const YEAR_1_LIST = '/efnafraedi/1-ar/games/';
 const YEAR_3_LIST = '/efnafraedi/3-ar/games/';
 export const YEAR_1_SECTIONS =
-  'Námsefni EFNA2AT02: Rafeindaskipan, Lotukerfi og rafeindir og Gildisrafeindir og jónir.';
+  'Námsefni EFNA2AT02: „Rafeindaskipan“, „Lotukerfi og rafeindir“ og „Gildisrafeindir og jónir“.';
 export const YEAR_3_SECTIONS = 'Námsefni EFNA3RL05: upprifjun og svo Blokkir lotukerfisins.';
 
 /** The other year whose list the game was opened from. */

@@ -91,8 +91,8 @@ export function KeridScreen(props: SectionProps) {
             annarri lausninni og neikvæð hleðsla í hinni og straumurinn stöðvast strax.
           </InfoBox>
           <InfoBox heading="Óvirkt raftroð" level={3}>
-            Ef enginn fastur málmur er í hálfhvarfinu er notað raftroð sem leiðir en hvarfast ekki,
-            oftast platína.
+            Ef enginn fastur málmur er í hálfhvarfinu er notað raftroð sem leiðir straum en hvarfast
+            ekki, oftast platína.
           </InfoBox>
         </>
       }

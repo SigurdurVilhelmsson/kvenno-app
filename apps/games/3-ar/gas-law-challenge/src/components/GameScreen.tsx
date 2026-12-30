@@ -638,7 +638,7 @@ export function GameScreen({
       ? CELSIUS_SLIP
       : verdict.nearMiss
         ? 'Næstum rétt, en utan vikmarka.'
-        : 'Athugaðu útreikninga þína.';
+        : 'Farðu aftur yfir útreikningana.';
     return answerShown ? `${what} Rétt svar er ${answerText(question)} ${unit}.` : what;
   };
 
@@ -710,13 +710,13 @@ export function GameScreen({
             </div>
             <div>
               <div className="text-2xl font-bold text-blue-600 phone:text-lg">{stats.streak}</div>
-              <div className="text-warm-600">Núverandi röð</div>
+              <div className="text-warm-600">Rétt í röð</div>
             </div>
             <div>
               <div className="text-2xl font-bold text-purple-600 phone:text-lg">
                 {stats.bestStreak}
               </div>
-              <div className="text-warm-600">Besta röð</div>
+              <div className="text-warm-600">Flest rétt í röð</div>
             </div>
           </div>
         </div>
@@ -1076,7 +1076,7 @@ export function GameScreen({
                             <div className="grid grid-cols-2 gap-4 phone:gap-2">
                               <div className="bg-blue-50 p-3 rounded-lg border border-blue-200 min-w-0 phone:p-2.5">
                                 <h3 className="font-bold text-blue-900 mb-1 text-sm phone:mb-0.5">
-                                  Þitt svar:
+                                  Svarið þitt:
                                 </h3>
                                 <p className="text-xl font-bold text-blue-800 phone:text-lg">
                                   {verdict.userAnswer === null

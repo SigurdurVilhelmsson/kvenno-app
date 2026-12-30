@@ -271,7 +271,7 @@ function App() {
       <div className="min-h-screen flex items-center justify-center p-4 md:p-8">
         <div className="max-w-3xl w-full mx-auto bg-white rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 phone:p-3">
           <p className="text-center text-warm-600 mb-8 phone:mb-3">
-            Lærðu um orkubreytingar í efnahvörfum og hvernig á að reikna ΔH
+            Lærðu um orkubreytingar í efnahvörfum og hvernig á að reikna ΔH.
           </p>
 
           <div className="space-y-4 phone:space-y-3">
@@ -372,7 +372,7 @@ function App() {
 
           {/* Formula reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
-            <h2 className="font-semibold text-warm-700 mb-2">Lykilformúlur</h2>
+            <h2 className="font-semibold text-warm-700 mb-2">Helstu formúlur</h2>
             <div className="text-sm space-y-2 text-warm-700">
               <p>
                 <strong>Lögmál Hess:</strong> ΔH fyrir heilt hvarf = ΔH₁ + ΔH₂ + … fyrir skrefin

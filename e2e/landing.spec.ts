@@ -104,7 +104,7 @@ test.describe('Year page', () => {
 
   test('breadcrumbs lead up to chemistry and home', async ({ page }) => {
     await page.goto('/efnafraedi/1-ar');
-    const crumbs = page.getByLabel('Brauðmolar');
+    const crumbs = page.getByLabel('Brauðmolaslóð');
     await crumbs.getByRole('link', { name: 'Efnafræði' }).click();
     await page.waitForURL('**/efnafraedi');
     await crumbs.getByRole('link', { name: 'Heim' }).click();
