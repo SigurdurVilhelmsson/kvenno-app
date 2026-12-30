@@ -37,7 +37,16 @@ const card = (container: HTMLElement, id: string) =>
 describe('the menu of Rafeindabygging', () => {
   it('opens on Kanna and sets a practice after part 2 and two after part 3', () => {
     const { container } = render(<App />);
-    expect(cards(container)).toEqual(['kanna', '1', '2', 'svigrum', '3', 'gildi', 'blokkir']);
+    expect(cards(container)).toEqual([
+      'kanna',
+      '1',
+      '2',
+      'svigrum',
+      '3',
+      'gildi',
+      'edalgos',
+      'blokkir',
+    ]);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
     expect(card(container, 'svigrum').textContent).toContain('Æfing');
     expect(card(container, 'svigrum').textContent).toContain(SVIGRUM_TITLE);

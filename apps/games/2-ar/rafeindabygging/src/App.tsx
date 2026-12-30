@@ -14,6 +14,7 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { BlokkirScreen } from './components/BlokkirScreen';
+import { EdalgosScreen } from './components/EdalgosScreen';
 import { GILDI_TITLE, GildiScreen } from './components/GildiScreen';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
@@ -22,6 +23,7 @@ import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { Config, L } from './components/QuantumText';
 import { SvigrumScreen } from './components/SvigrumScreen';
 import { BLOKKIR_TITLE } from './data/blokkir';
+import { EDALGOS_TITLE } from './data/edalgos';
 import { SVIGRUM_TITLE } from './data/svigrum';
 import type { Progress } from './utils/progress';
 
@@ -36,6 +38,7 @@ const SCREENS = [
   'svigrum',
   'blokkir',
   'gildi',
+  'edalgos',
 ] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
@@ -220,6 +223,26 @@ function App() {
       />
     );
   }
+  if (activeLevel === 'edalgos') {
+    return (
+      <main className={SECTION_PAGE}>
+        <EdalgosScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              edalgosCorrect: bestCorrect(
+                progress.edalgosCorrect,
+                progress.edalgosTotal,
+                correct,
+                total
+              ),
+              edalgosTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
   if (activeLevel === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, t) => recordLevel(1, c, t)} />;
   }
@@ -245,6 +268,7 @@ function App() {
   const anyProgress =
     levelsCompleted > 0 ||
     progress.gildiTotal !== undefined ||
+    progress.edalgosTotal !== undefined ||
     progress.svigrumTotal !== undefined ||
     progress.blokkirTotal !== undefined ||
     progress.kannaCompleted === true;
@@ -327,6 +351,21 @@ function App() {
               result={
                 progress.gildiTotal !== undefined
                   ? resultLabel(progress.gildiCorrect, progress.gildiTotal)
+                  : null
+              }
+            />
+
+            {/* After the ions themselves: which of them share a noble gas's rafeindaskipan (2026-12-30). */}
+            <MenuCard
+              tone="aefing"
+              icon="🎈"
+              data-level-card="edalgos"
+              onClick={() => setActiveLevel('edalgos')}
+              title={EDALGOS_TITLE}
+              description="Hvaða jónir hafa sömu rafeindaskipan og neon, argon eða annað eðalgas?"
+              result={
+                progress.edalgosTotal !== undefined
+                  ? resultLabel(progress.edalgosCorrect, progress.edalgosTotal)
                   : null
               }
             />

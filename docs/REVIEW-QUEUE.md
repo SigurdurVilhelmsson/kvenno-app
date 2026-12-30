@@ -11351,6 +11351,12 @@ salt.
 - [ ] Read the practice once: the teaching page, the eight items and what each slip is told. The
       word for one unit of a salt is the book's `formúlueining`.
 
+**Jónir og eðalgös** in Rafeindabygging, an `Æfing` after Gildisrafeindir og jónir: seven items on
+which ions have a noble gas's rafeindaskipan.
+
+- [ ] Read the practice once. A first-year who opens the game from the Year 1 list sees the card too,
+      though the line naming that course's sections does not mention it: should it?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

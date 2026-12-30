@@ -265,6 +265,31 @@ const RAF_KANNA_PREDICTION_SE: LoopCheck = {
  * some answered with a square of the table. A square is named by its atomic number.
  */
 const tableSquare = (z: number): ScreenStep => ({ css: `[data-element-table] [data-z="${z}"]` });
+/** Jónir og eðalgös: past its page. Its options are shuffled where one is chosen; ions stand still. */
+const EDALGOS_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="edalgos"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const EDALGOS_FIRST: ScreenStep = { css: '[role="radio"], [role="checkbox"]' };
+const edalgosPast = (items: number): ScreenStep[] =>
+  Array.from({ length: items }, () => [
+    EDALGOS_FIRST,
+    { clickRole: ['button', 'Athuga'] } as ScreenStep,
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] } as ScreenStep,
+    WAIT_GUARD,
+  ]).flat();
+const EDALGOS_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [EDALGOS_FIRST],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se'],
+};
+
 const BLOKKIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="blokkir"]' }, { wait: 300 }];
 /** Every edge but the last: ytterbíum (70) ends the walk. */
 const BLOKKIR_ALMOST_FOUND: ScreenStep[] = [
@@ -14435,6 +14460,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...blokkirWrite('Kr', '5s1 4d5'),
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
+      ],
+    },
+    // Jónir og eðalgös (2026-12-30): one choice, then every ion that fits.
+    {
+      name: 'Jónir og eðalgös — skilja',
+      steps: [{ css: '[data-level-card="edalgos"]' }, SETTLE],
+    },
+    {
+      name: 'Jónir og eðalgös — jón valin',
+      steps: [...EDALGOS_OPEN, SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    {
+      name: 'Jónir og eðalgös — allar sem passa',
+      steps: [...EDALGOS_OPEN, ...edalgosPast(2), SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    {
+      name: 'Jónir og eðalgös — svarið eftir aðra tilraun',
+      steps: [
+        ...EDALGOS_OPEN,
+        ...edalgosPast(3),
+        EDALGOS_FIRST,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
   ],
