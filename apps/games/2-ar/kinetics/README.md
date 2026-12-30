@@ -8,17 +8,18 @@ rate law. The menu cites `Kafli 12 — Efnafræði 2e`.
 
 ## Structure
 
-The menu is seven cards, in the order the topic builds (Siggi, 2026-12-28): parts 1 and 2, the
-practice Arrheniusarjafnan, part 3 and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23),
+The menu is eight cards, in the order the topic builds (Siggi, 2026-12-28): parts 1 and 2, the
+practice Arrheniusarjafnan, part 3, the practice
+[Orkurit með mörgum skrefum](#orkurit-með-mörgum-skrefum-2026-12-30) and the class lab [Hraðatilraunin](#hraðatilraunin-2026-12-23),
 then what EFNA2EH05 does not teach, marked `Ítarefni` (Siggi, 2026-12-30: "14.4 is ítarefni"):
 Nærmynd (half-life) and the practice it prepares for, Heildað hraðalögmál. Nothing is gated. Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
 [One interface](#one-interface-2026-12-22) below.
 
-| Part | Menu name               | What it asks                                                                           |
-| ---- | ----------------------- | -------------------------------------------------------------------------------------- |
-| 1    | `1. Áhrif á hvarfhraða` | Teach screen, then 6 multiple-choice questions with the `Kannaðu sjálf/ur` demos below |
-| 2    | `2. Hraðalögmál`        | Teach screen, then 6 initial-rate tables: pick the order in [A] (and [B]) from 0, 1, 2 |
-| 3    | `3. Hvarfgangur`        | Teach screen, then 8 mechanisms with a multiple-choice question each                   |
+| Part | Menu name               | What it asks                                                                                             |
+| ---- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| 1    | `1. Áhrif á hvarfhraða` | Teach screen, then 6 multiple-choice questions with the `Kannaðu sjálf/ur` demos below                   |
+| 2    | `2. Hraðalögmál`        | Teach screen, then 6 initial-rate tables: pick the order in [A] (and [B]) from 0, 1, 2 and the unit of k |
+| 3    | `3. Hvarfgangur`        | Teach screen, then 8 mechanisms with a multiple-choice question each                                     |
 
 - **Part 1** (`components/Level1.tsx`, data in `data/level1-questions.ts`) opens on a teach
   screen (what a reaction rate is and the four factors, which stood on the menu until
@@ -26,7 +27,8 @@ Nærmynd (half-life) and the practice it prepares for, Heildað hraðalögmál. 
   `CollisionDemo` and `CatalystEffectDemo`, which keeps one slider of its own, Ea with the
   catalyst (see _The energy panel's tail_ below). A second wrong answer gets a misconception
   line in the shared `FeedbackPanel`.
-- **Part 2** (`components/Level2.tsx`, data in `data/level2-questions.ts`) grades the orders, and on
+- **Part 2** (`components/Level2.tsx`, data in `data/level2-questions.ts`) grades the orders and
+  the unit of k (asked since 2026-12-30, derived from the overall order by `unitForOrder`), and on
   `Reikna k` (the one challenge marked `asksForRateConstant`) also a typed k: `type="text"` +
   `inputMode="decimal"`, read through `parseStudentNumber` and graded at 2 % relative
   (`RATE_CONSTANT_TOLERANCE`). Once an item is settled it prints `Hraðafasti: k = …`, derived
@@ -279,6 +281,20 @@ address takes the mark off.
   `hraðafasti`, `Arrheniusarjafnan`, which part 1 now writes too (it said `Arrhenius jafnan`).
 - **Molecularity** (the rate law of an elementary step) is the one ch. 12 gap the plan listed that
   this does not cover. It is queued as a small follow-up.
+
+## Orkurit með mörgum skrefum (2026-12-30)
+
+A practice after part 3 (`components/OrkuritScreen.tsx`, on the shared `Sections` parts), since the
+weekly plan and the class work ask for energy profiles of reactions in several steps and part 1's
+demo draws one hump. One teaching page and eight items: how many steps, where the milliefni is,
+where the virkjaður komplex is, the slow step, its Ea, ΔH with its sign, what a catalyst saves, and
+the curve that fits a description. Progress in `orkuritCorrect` and `orkuritTotal`.
+
+- **A profile is the energies of its turning points** (`data/orkurit.ts`), and steps, Ea, the slow
+  step and ΔH are worked out from them. The numbers are the game's own. `orkurit.test.tsx` holds
+  every profile to one slow step whose top is also the highest, so that both ways of choosing it
+  agree.
+- **A first wrong verdict names the kind of slip**, never the place or the number.
 
 ## Hraðatilraunin (2026-12-23)
 

@@ -238,6 +238,7 @@ describe('2. Hraðalögmál', () => {
     for (const row of container.querySelectorAll('.space-y-4 > div')) {
       fireEvent.click(row.querySelector('button')!);
     }
+    fireEvent.click(view.getByRole('button', { name: 'M/s' }));
     press(view.getByRole('button', { name: 'Athuga' }));
     const verdict = focused();
     expect(verdict?.getAttribute('role')).toBe('group');
@@ -261,6 +262,7 @@ describe('2. Hraðalögmál', () => {
     for (const row of container.querySelectorAll('.space-y-4 > div')) {
       fireEvent.click(row.querySelector('button')!);
     }
+    fireEvent.click(view.getByRole('button', { name: 'M/s' }));
     press(view.getByRole('button', { name: 'Athuga' }));
     clock += 500;
     press(view.getByRole('button', { name: 'Reyna aftur' }));
@@ -275,6 +277,7 @@ describe('2. Hraðalögmál', () => {
     for (const row of container.querySelectorAll('.space-y-4 > div')) {
       fireEvent.click(row.querySelector('button')!);
     }
+    fireEvent.click(view.getByRole('button', { name: 'M/s' }));
     press(view.getByRole('button', { name: 'Athuga' }));
     clock += 500;
     press(view.getByRole('button', { name: 'Reyna aftur' }));

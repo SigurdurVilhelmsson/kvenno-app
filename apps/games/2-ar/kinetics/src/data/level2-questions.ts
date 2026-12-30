@@ -19,7 +19,6 @@ export interface RateLawChallenge {
   data: ExperimentData[];
   correctOrderA: number;
   correctOrderB: number;
-  rateConstantUnit: string;
   /**
    * The card asks for k as well as the orders, so the level gives a field for it and grades it
    * against `rateConstantOf` (decisions item 82). "Reikna k" used to ask for k and grade only
@@ -48,6 +47,19 @@ export function rateConstantOf(challenge: RateLawChallenge): number {
   return row.initialRate / denominator;
 }
 
+/** The units offered for k: those of a reaction of order 0, 1, 2 and 3 overall. */
+export const RATE_CONSTANT_UNITS = ['M/s', 's⁻¹', 'M⁻¹s⁻¹', 'M⁻²s⁻¹'] as const;
+
+/**
+ * The unit of k follows from the overall order alone: M/s divided by M once for each order. It was
+ * stored beside each table until 2026-12-30, when the level began to ask for it. An overall order
+ * of 4, which only wrong picks can make, has no unit among those offered.
+ */
+export const unitForOrder = (overall: number): string | undefined => RATE_CONSTANT_UNITS[overall];
+
+export const rateConstantUnitOf = (challenge: RateLawChallenge): string =>
+  unitForOrder(challenge.correctOrderA + challenge.correctOrderB)!;
+
 /** How far a student's k may sit from the true one, relative: 2 %, as Hess part 3 grades. */
 export const RATE_CONSTANT_TOLERANCE = 0.02;
 
@@ -72,7 +84,6 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 1,
     correctOrderB: 2,
-    rateConstantUnit: 'M⁻²s⁻¹',
     hint: 'Berðu saman tilraunir þar sem aðeins einn styrkur breytist.',
     explanation:
       'Tilraunir 1 og 2: [A] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [B] tvöfaldast og hraðinn fjórfaldast, svo stigið er 2.',
@@ -91,7 +102,6 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 0,
     correctOrderB: 0,
-    rateConstantUnit: 'M/s',
     hint: 'Ef hraðinn breytist ekki þegar styrkur breytist, hvert er stigið?',
     explanation:
       '[S] tvöfaldast en hraðinn helst sá sami, svo hvarfið er 0. stigs og hraðinn er alltaf k = 0,020 M/s. Meira S flýtir ekki fyrir þegar allar ensímsameindirnar eru uppteknar.',
@@ -109,7 +119,6 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 2,
     correctOrderB: 0,
-    rateConstantUnit: 'M⁻¹s⁻¹',
     hint: 'Hvað verður um hraðann þegar styrkurinn tvöfaldast? En þegar hann þrefaldast?',
     explanation:
       'Tilraunir 1 og 2: [NO₂] tvöfaldast og hraðinn fjórfaldast, 2² = 4, svo hvarfið er 2. stigs. k = hraði/[NO₂]² = 0,001/0,01² = 10 M⁻¹s⁻¹.',
@@ -128,7 +137,6 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 1,
     correctOrderB: 1,
-    rateConstantUnit: 'M⁻¹s⁻¹',
     hint: 'Í tilraunum 1 og 3 þrefaldast [Br⁻]. Hve margfaldur verður hraðinn þá?',
     explanation:
       'Tilraunir 1 og 2: [BrO₃⁻] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [Br⁻] þrefaldast og hraðinn þrefaldast, svo stigið er 1. Hvarfið er líka 2. stigs með tilliti til H⁺, en [H⁺] breytist ekki hér, svo gildið sem reiknast úr töflunni er k[H⁺]², ekki k sjálfur.',
@@ -147,7 +155,6 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 1,
     correctOrderB: 2,
-    rateConstantUnit: 'M⁻²s⁻¹',
     hint: 'Finndu tvær tilraunir þar sem aðeins [H₂] breytist og aðrar tvær þar sem aðeins [NO] breytist.',
     explanation:
       'Tilraunir 1 og 2: [H₂] tvöfaldast og hraðinn tvöfaldast, svo stigið er 1. Tilraunir 1 og 3: [NO] tvöfaldast og hraðinn fjórfaldast, svo stigið er 2. Heildarstigið er 1 + 2 = 3.',
@@ -165,7 +172,6 @@ export const challenges: RateLawChallenge[] = [
     ],
     correctOrderA: 1,
     correctOrderB: 2,
-    rateConstantUnit: 'M⁻²s⁻¹',
     asksForRateConstant: true,
     hint: 'k = hraði/([A]^m[B]^n). Settu inn tölurnar úr einni tilraun.',
     explanation:

@@ -731,7 +731,7 @@ The pictures alone, shown to somebody who has not read the code, answer the firs
 | `1-ar/molmassi`             | Aligned: menu, Kanna (four predictions, Mólvogin), three parts, Hvar eru flest atóm?. |
 | `2-ar/hess-law`             | Aligned: menu, Kanna, Varmamælingar, three parts, Frá grömmum í kJ, Tengjaorka, the two benches. |
 | `2-ar/organic-nomenclature` | Aligned: menu, three parts, Byggja sameindir, Lengsta keðjan, six drawn naming practices, four for EFNA3LÍ05. |
-| `2-ar/kinetics`             | Aligned: menu, three parts, Arrheniusarjafnan after the second, Hraðatilraunin (class lab), then Nærmynd and Heildað hraðalögmál as `Ítarefni`. |
+| `2-ar/kinetics`             | Aligned: menu, three parts, Arrheniusarjafnan after the second, Orkurit með mörgum skrefum after the third, Hraðatilraunin (class lab), then Nærmynd and Heildað hraðalögmál as `Ítarefni`. |
 | `2-ar/rafeindabygging`      | Aligned: menu, Kanna, three parts, Svigrúmsmyndir, Gildisrafeindir, Blokkir lotukerfisins (all 118 elements). |
 | `2-ar/redox-reactions`      | Aligned: menu, Nærmynd, three parts, Málmatilraunin (class lab), Jöfnur í súrri lausn and Jöfnur í basískri lausn (whole equations, a step at a time), Kerspenna. |
 | `2-ar/lewis-structures`     | Aligned: menu, three parts (walkthrough, board), Kanna, Besta myndin.     |

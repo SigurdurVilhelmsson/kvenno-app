@@ -17,6 +17,8 @@ import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NaermyndScreen } from './components/NaermyndScreen';
+import { OrkuritScreen } from './components/OrkuritScreen';
+import { ORKURIT_TITLE } from './data/orkurit';
 
 type LevelNumber = 1 | 2 | 3;
 /** Every screen: the menu, and the sections by the names their addresses carry. */
@@ -25,6 +27,7 @@ const SCREENS = [
   'naermynd',
   'arrhenius',
   'heildun',
+  'orkurit',
   'hradabekkur',
   'level1',
   'level2',
@@ -41,9 +44,9 @@ type ActiveLevel = (typeof SCREENS)[number];
  * `levelNCorrect`; those levels show as done with no count, rather than
  * reading old points as a number of right answers.
  *
- * The two practices beside the levels, Arrheniusarjafnan and Heildað hraðalögmál, keep their
- * best counts too. They are not levels, so they are not part of "N af 3 hlutum lokið". They were
- * one practice of ten items until 2026-12-30; a count saved then stands on Heildað hraðalögmál
+ * The practices beside the levels, Arrheniusarjafnan, Orkurit með mörgum skrefum and Heildað
+ * hraðalögmál, keep their best counts too. They are not levels, so they are not part of "N af 3 hlutum lokið". The first and
+ * the last were one practice of ten items until 2026-12-30; a count saved then stands on Heildað hraðalögmál
  * until its next run. Nor is Hraðatilraunin, the bench for the class lab
  * Tilraun 2: it completes nothing, and the menu shows only its best run.
  */
@@ -61,6 +64,8 @@ interface Progress {
   arrheniusTotal?: number;
   heildunCorrect?: number;
   heildunTotal?: number;
+  orkuritCorrect?: number;
+  orkuritTotal?: number;
   hradabekkurCorrect?: number;
   hradabekkurTotal?: number;
 }
@@ -137,6 +142,24 @@ function App() {
       />
     );
   }
+  if (activeLevel === 'orkurit') {
+    return (
+      <OrkuritScreen
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            orkuritCorrect: bestCorrect(
+              progress.orkuritCorrect,
+              progress.orkuritTotal,
+              correct,
+              total
+            ),
+            orkuritTotal: total,
+          })
+        }
+      />
+    );
+  }
   if (activeLevel === 'naermynd') {
     return <NaermyndScreen onBack={toMenu} />;
   }
@@ -177,6 +200,7 @@ function App() {
     levelsCompleted > 0 ||
     progress.arrheniusTotal !== undefined ||
     progress.heildunTotal !== undefined ||
+    progress.orkuritTotal !== undefined ||
     progress.hradabekkurTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence, the
@@ -239,6 +263,22 @@ function App() {
               subtitle="Grunnskref og hraðatakmarkandi skref"
               description="Greindu hvarfganga, sameindatölu og milliefni."
               result={levelResult(3)}
+            />
+
+            {/* The energy profile of a reaction in several steps, which the weekly plan and the
+                class work ask for (2026-12-30). Counts toward nothing else. */}
+            <MenuCard
+              tone="aefing"
+              icon="⛰️"
+              data-level-card="orkurit"
+              onClick={() => setActiveLevel('orkurit')}
+              title={ORKURIT_TITLE}
+              description="Lestu skref, milliefni, virkjunarorku og ΔH af orkuriti."
+              result={
+                progress.orkuritTotal !== undefined
+                  ? resultLabel(progress.orkuritCorrect, progress.orkuritTotal)
+                  : null
+              }
             />
 
             {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:

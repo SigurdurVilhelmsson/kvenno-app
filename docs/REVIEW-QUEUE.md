@@ -11319,6 +11319,15 @@ that the pick is right.
 
 - [ ] Read the practice once: the teaching page, the eight questions, the hint and the slips.
 
+**Orkurit með mörgum skrefum** in Hvarfhraði, an `Æfing` after part 3: eight questions on energy
+profiles of two and three steps. **Part 2 now asks for the unit of k** too, and an item counts only
+with it right.
+
+- [ ] Read the practice once, and part 2's box `Einingin á k` with the sentence for a wrong unit.
+- [ ] The word for the top of the curve: the game says `virkjaður komplex`, which the book and the class
+      sheets share. `ordabok.md` has `virkniástand` for the transition state, the book also says
+      `hvarfástand` and `virkjunarástand`. Which one should all of them use?
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

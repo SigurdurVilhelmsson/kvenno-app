@@ -910,6 +910,30 @@ const MOL_COUNT_WRONG = (level: 2 | 3): ScreenStep[] => [
   { fill: [MOL_FIELD[level], '9,9'] },
   { fill: ['input[aria-label="Veldisvísir"]', '5'] },
 ];
+/** Orkurit með mörgum skrefum in Hvarfhraði: its page, and item n reached by first options. */
+const ORKURIT_OPEN: ScreenStep[] = [{ css: '[data-level-card="orkurit"]' }, { wait: 300 }];
+const ORKURIT_CHECK: ScreenStep[] = [{ clickRole: ['button', 'Athuga'] }, { wait: 500 }];
+const ORKURIT_ANSWERS: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { css: '[role="checkbox"]' },
+  { css: '[role="checkbox"]' },
+  { css: '[role="radio"]' },
+  { fill: ['[data-lab-field] input', '1'] },
+  { fill: ['[data-lab-field] input', '1'] },
+  { fill: ['[data-lab-field] input', '1'] },
+];
+const orkuritItem = (n: number): ScreenStep[] => [
+  ...ORKURIT_OPEN,
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+  ...ORKURIT_ANSWERS.slice(0, n - 1).flatMap((answer): ScreenStep[] => [
+    answer,
+    ...ORKURIT_CHECK,
+    { clickRole: ['button', 'Næsta'] },
+    { wait: 500 },
+  ]),
+];
+
 /** Hvar eru flest atóm?: past its page. No sample holds 0,01 mól of atoms. */
 const MOL_FLEST_OPEN: ScreenStep[] = [
   { css: '[data-level-card="flest"]' },
@@ -9427,6 +9451,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           css: 'div.space-y-4 > div:nth-child(2) button.w-12',
         },
+        { clickRole: ['button', 'M⁻¹s⁻¹'] },
         {
           clickRole: ['button', 'Athuga'],
         },
@@ -9452,6 +9477,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           css: 'div.space-y-4 > div:nth-child(2) button.w-12',
         },
+        { clickRole: ['button', 'M⁻¹s⁻¹'] },
         {
           clickRole: ['button', 'Athuga'],
         },
@@ -9577,6 +9603,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         answer: [
           { css: 'button.w-12.h-12' },
           { css: 'div.space-y-4 > div:nth-child(2) button.w-12' },
+          { clickRole: ['button', 'M⁻¹s⁻¹'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
@@ -9769,6 +9796,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ]).flat(),
       ],
     },
+    // Orkurit með mörgum skrefum (2026-12-30): a curve with its question. Last, for Firefox's
+    // sample. The curves chosen among are the last item.
+    { name: 'Orkurit — skilja', steps: ORKURIT_OPEN },
+    {
+      name: 'Orkurit — æfa',
+      steps: [...ORKURIT_OPEN, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-orkurit]' }, { css: '[role="radiogroup"]' }]],
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    {
+      name: 'Orkurit — staðir á ferlinum',
+      steps: [...orkuritItem(3), { css: '[role="checkbox"]' }, ...ORKURIT_CHECK],
+    },
+    {
+      name: 'Orkurit — ΔH',
+      steps: [...orkuritItem(6), { fill: ['[data-lab-field] input', '40'] }, ...ORKURIT_CHECK],
+    },
+    { name: 'Orkurit — ferlar til að velja úr', steps: orkuritItem(8) },
   ],
   '2-ar/lewis-structures': [
     {

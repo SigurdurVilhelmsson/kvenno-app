@@ -5,7 +5,11 @@ import { Level1 } from '../components/Level1';
 import { Level2 } from '../components/Level2';
 import { Level3 } from '../components/Level3';
 import { challenges as level1Challenges } from '../data/level1-questions';
-import { challenges as level2Challenges, rateConstantOf } from '../data/level2-questions';
+import {
+  challenges as level2Challenges,
+  rateConstantOf,
+  rateConstantUnitOf,
+} from '../data/level2-questions';
 import { challenges as level3Challenges } from '../data/level3-questions';
 
 /**
@@ -214,6 +218,7 @@ export function playLevel2(
           target: { value: String(right ? k : k * 2).replace('.', ',') },
         });
       }
+      fireEvent.click(ui.getByRole('button', { name: rateConstantUnitOf(challenge) }));
       seen.push(readable(container));
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
       const after = readable(container);
