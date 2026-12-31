@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import { Ball, Stick, glare, matte, metal } from '@kvenno/shared/components';
+import { Ball, Stick, glare, matte, metal, paper } from '@kvenno/shared/components';
 
 /**
  * What the tiles' pictures have in common (docs/drawing-style.md). Every picture is drawn on the
@@ -185,6 +185,53 @@ export function Arrow({
       <path
         d={`M${to[0]} ${to[1]} L${neck[0] - uy * half} ${neck[1] + ux * half} L${neck[0] + uy * half} ${neck[1] - ux * half} Z`}
       />
+    </g>
+  );
+}
+
+/** Three problem cards fanned out, each with a sign of its own: a course's mixed review. */
+export function Cards({ faces }: { faces: readonly [string, string, string] }) {
+  const w = 72;
+  const h = 98;
+  return (
+    <g>
+      {faces.map((face, n) => (
+        <g
+          key={face}
+          transform={`translate(${62 + n * 58} ${n === 1 ? 76 : 83}) rotate(${(n - 1) * 11})`}
+        >
+          <rect
+            x={-w / 2 + 3}
+            y={-h / 2 + 4}
+            width={w}
+            height={h}
+            rx={7}
+            fill={INK}
+            opacity={0.14}
+          />
+          <rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            rx={7}
+            fill={paper('#ffffff')}
+            stroke="#cbd5d9"
+          />
+          <Text x={n === 0 ? -8 : 0} y={4} size={24}>
+            {face}
+          </Text>
+          {[24, 34].map((y) => (
+            <path
+              key={y}
+              d={`M-22 ${y} H${y === 24 ? 22 : 8}`}
+              stroke="#c3ccd1"
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
+          ))}
+        </g>
+      ))}
     </g>
   );
 }

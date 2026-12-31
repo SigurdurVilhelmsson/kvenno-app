@@ -16,9 +16,9 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA, /islenskubraut/)
 │   ├── lab-reports/      # Lab report review: what is met and what is missing (React SPA, paused)
-│   └── games/            # 37 chemistry games (single-file HTML, except the 3 Three.js ones)
-│       ├── 1-ar/         # 10 games for year 1
-│       ├── 2-ar/         # 8 games for year 2
+│   └── games/            # 39 chemistry games (single-file HTML, except the 3 Three.js ones)
+│       ├── 1-ar/         # 11 games for year 1
+│       ├── 2-ar/         # 9 games for year 2
 │       └── 3-ar/         # 19 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n
@@ -519,9 +519,16 @@ Plan file: `logical-wandering-llama.md` — the Y1/Y2/Y3 iterative review cycle.
 
 ### Game inventory
 
-**Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan
-**Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging
+**Year 1:** dimensional-analysis, lotukerfid, nafnakerfid, molmassi, reynsluformulur, stilla-efnajofnur, utfellingarhvorf, takmarkandi, lausnir, einingakedjan, upprifjun-mol
+**Year 2:** hess-law, kinetics, lewis-structures, vsepr-geometry, intermolecular-forces, organic-nomenclature, redox-reactions, rafeindabygging, upprifjun-orka
 **Year 3:** ph-titration, gas-law-challenge, jafnvaegisfasti, equilibrium-shifter, syrufastinn, thermodynamics-predictor, buffer-recipe-creator, leysnijafnvaegi, and for the elective EFNA3RL05 lotubundnir-eiginleikar, galvaniker, rafgreining, kjarnahvorf, helmingunartimi, kjarnorka; and for the elective EFNA3LÍ05 lifraen-efnahvorf, hendni, sykrur, fituefni, protein
+
+**Two of them are mixed reviews (2026-12-30), one for each spring course:** `1-ar/upprifjun-mol`
+(EFNA2MH03) and `2-ar/upprifjun-orka` (EFNA2EH05), each with a set for the practice exam and one for
+the final. `ReviewSection` in `packages/shared/components/Sections/` asks one item of every topic in a
+new order and links what was missed to the section that practises it. A review stands last on the
+hub and is no step of the `Námsleiðin` line; the two `chain-string.test.ts` hold that. The class's tests
+set the kinds of task only: no question or number is copied from them.
 
 ### Curriculum chains
 
@@ -678,18 +685,23 @@ screen at 1366 by 768. `packages/shared/i18n/__tests__/ux-standard.test.ts` hold
 `ALIGNED` list to the standard, and every game is in it since 2026-12-23, when
 `1-ar/takmarkandi`'s three levels joined its bench. A new game joins the list as it is built; one
 screen of a game not yet in it would join `ALIGNED_FILES`, which is empty. A new screen in a game
-in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna and the benches Varmatilraunin and Tvær
+in `ALIGNED` needs no line there: in `2-ar/hess-law` Kanna, the
+practice Frá grömmum í kJ (2026-12-30, from a mass to ΔH) and the benches Varmatilraunin and Tvær
 leiðir, the second Hess's law with NaOH and saltsýra, beyond the class worksheet; Hraðatilraunin,
-the class's rate lab, in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
-limiting-reactant lab, group by group; in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
+the class's rate lab, and the practice Orkurit með mörgum skrefum (2026-12-30, energy profiles of
+several steps) in `2-ar/kinetics`; Ál og kopar in `1-ar/takmarkandi`, the class's
+limiting-reactant lab, group by group, and the practice Byrjun, breyting, lok (2026-12-30, the
+class's mole table filled in row by row); in `1-ar/molmassi` the practice Hvar eru flest atóm?
+(2026-12-30, four samples compared by their moles of atoms); in `2-ar/organic-nomenclature` the practice Lengsta keðjan,
 where the student marks and numbers the longest chain, and the six practices from the class's
 naming booklet (Ólíkir hliðarhópar, Hringir, Tvítengi og þrítengi, Bensen, Alkóhól, aldehýð og
 ketón, Karboxýlsýrur og esterar), where a line drawing is named part by part, and four more under
 the menu heading `Framhald í EFNA3LÍ05`, for the third-year elective (2026-12-28: Halógenar og
 greinóttir hliðarhópar; Eterar, amín og amíð; Cis, trans, E og Z; Frá nafni til byggingar); in
 `2-ar/lewis-structures` Kanna, three
-predictions on measured bonds, and the practice Besta myndin, where the student picks the
-preferred of three Lewis formulas; in `2-ar/vsepr-geometry` Kanna, three predictions on bond
+predictions on measured bonds, the practice Besta myndin, where the student picks the
+preferred of three Lewis formulas, and Tegundir tengja and Grindarorka (2026-12-30, the kind of a
+bond from its atoms, and what decides lattice energy); in `2-ar/vsepr-geometry` Kanna, three predictions on bond
 angles and on which molecule turns in a field, the practice Skautuð eða óskautuð?, where the
 student adds the tvískautsvægi of a molecule's bonds in its shape, and σ- og π-tengi í stærri sameindum
 (2026-12-28, for EFNA3LÍ05), where each carbon of a line drawing is marked sp³, sp² or sp and the
@@ -703,14 +715,16 @@ counting by weighing, then Mólvogin, a balance that counts moles (a weighing th
 action, so focus stays on `Vigta`); Kanna in `2-ar/rafeindabygging`, six predictions on ionisation
 energies, with the practice Svigrúmsmyndir, where the student fills the boxes by Hund's rule, and Blokkir
 lotukerfisins, where the student walks all 118 elements until the s, p, d and f blocks are found
-and then reads configurations off the table both ways (for the elective EFNA3RL05);
+and then reads configurations off the table both ways (for the elective EFNA3RL05),
+and Jónir og eðalgös (2026-12-30), which ions have a noble gas's rafeindaskipan;
 Málmatilraunin in `2-ar/redox-reactions`, the class's lab on the row of metals, salt by salt, and the
 practices Jöfnur í súrri lausn and Jöfnur í basískri lausn, where a whole redox equation is balanced
 in five steps with the substances' own steppers (for the elective EFNA3RL05); in
 `1-ar/utfellingarhvorf` five predictions before the pouring in Kanna, Reglublaðið, where the student
 writes the solubility rules from the bench's salts, and Hvað er í glösunum?, unmarked glasses named
 by pouring; Lausnatilraunin in `1-ar/lausnir`, the class's lab on making up and diluting a
-solution, worksheet A or B; in `3-ar/gas-law-challenge` Magnesíumtilraunin, the review lab the
+solution, worksheet A or B, and the practice Jónir í lausn (2026-12-30, the ions a dissolved salt
+gives and their molarity); in `3-ar/gas-law-challenge` Magnesíumtilraunin, the review lab the
 course opens with (magnesíum burnt and in saltsýra), and Blöðrutilraunin, the class's lab on
 matarsódi in edik, where the CO₂ is counted from the balloon alone (Siggi, 2026-12-23: the air in
 the bottle was there beforehand), both configurations of the shared lab run; on the same run,

@@ -35,6 +35,7 @@ const games = [
   ['1-ar', 'takmarkandi', 'takmarkandi'],
   ['1-ar', 'lausnir', 'lausnir'],
   ['1-ar', 'einingakedjan', 'einingakedjan'],
+  ['1-ar', 'upprifjun-mol', 'upprifjun-mol'],
 
   // Year 2 games
   ['2-ar', 'hess-law', 'hess-law'],
@@ -45,6 +46,7 @@ const games = [
   ['2-ar', 'organic-nomenclature', 'organic-nomenclature'],
   ['2-ar', 'redox-reactions', 'redox-reactions'],
   ['2-ar', 'rafeindabygging', 'rafeindabygging'],
+  ['2-ar', 'upprifjun-orka', 'upprifjun-orka'],
 
   // Year 3 games
   ['3-ar', 'ph-titration', 'ph-titration'],

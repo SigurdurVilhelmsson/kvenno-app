@@ -13,15 +13,28 @@ import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { BestaScreen } from './components/BestaScreen';
+import { GrindarorkaScreen } from './components/GrindarorkaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
 import { Level3, LEVEL3_TITLE } from './components/Level3';
+import { TegundirScreen } from './components/TegundirScreen';
 import { KANNA_TITLE, TenginScreen } from './components/TenginScreen';
 import { BESTA_TITLE } from './data/besta';
+import { GRINDARORKA_TITLE } from './data/grindarorka';
+import { TEGUNDIR_TITLE } from './data/tegundir';
 
 type LevelNumber = 1 | 2 | 3;
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'level1', 'level2', 'level3', 'kanna', 'besta'] as const;
+const SCREENS = [
+  'menu',
+  'level1',
+  'level2',
+  'level3',
+  'kanna',
+  'besta',
+  'tegundir',
+  'grindarorka',
+] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
 /** A section that is not one of the three levels keeps the levels' page around its own bar. */
@@ -52,6 +65,10 @@ interface Progress {
   /** Besta myndin: the best run. */
   bestaCorrect?: number;
   bestaTotal?: number;
+  tegundirCorrect?: number;
+  tegundirTotal?: number;
+  grindarorkaCorrect?: number;
+  grindarorkaTotal?: number;
 }
 
 const DEFAULT_PROGRESS: Progress = {
@@ -181,6 +198,46 @@ function App() {
       </main>
     );
   }
+  if (activeLevel === 'tegundir') {
+    return (
+      <main className={SECTION_PAGE}>
+        <TegundirScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              tegundirCorrect: best(
+                progress.tegundirCorrect,
+                progress.tegundirTotal,
+                correct,
+                total
+              ),
+              tegundirTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
+  if (activeLevel === 'grindarorka') {
+    return (
+      <main className={SECTION_PAGE}>
+        <GrindarorkaScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              grindarorkaCorrect: best(
+                progress.grindarorkaCorrect,
+                progress.grindarorkaTotal,
+                correct,
+                total
+              ),
+              grindarorkaTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
 
   // Main menu
   const levelsCompleted = [
@@ -189,7 +246,11 @@ function App() {
     progress.level3Completed,
   ].filter(Boolean).length;
   const anyProgress =
-    levelsCompleted > 0 || progress.kannaCompleted === true || progress.bestaTotal !== undefined;
+    levelsCompleted > 0 ||
+    progress.kannaCompleted === true ||
+    progress.bestaTotal !== undefined ||
+    progress.tegundirTotal !== undefined ||
+    progress.grindarorkaTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md): one sentence,
   // the cards, the reference, why it matters and the course line, then the way to start
@@ -230,6 +291,38 @@ function App() {
                   description={description}
                   result={levelResult(level)}
                 />
+                {/* The bond itself before it is drawn: its kind, and what holds ions together
+                    (2026-12-30). */}
+                {level === 1 && (
+                  <>
+                    <MenuCard
+                      tone="aefing"
+                      icon="🧲"
+                      data-level-card="tegundir"
+                      onClick={() => setActiveLevel('tegundir')}
+                      title={TEGUNDIR_TITLE}
+                      description="Jónatengi, skautað eða óskautað samgilt tengi? Atómin og rafneikvæðni þeirra segja til."
+                      result={
+                        progress.tegundirTotal !== undefined
+                          ? resultLabel(progress.tegundirCorrect, progress.tegundirTotal)
+                          : null
+                      }
+                    />
+                    <MenuCard
+                      tone="aefing"
+                      icon="🧂"
+                      data-level-card="grindarorka"
+                      onClick={() => setActiveLevel('grindarorka')}
+                      title={GRINDARORKA_TITLE}
+                      description="Hve mikla orku þarf til að skilja jónirnar að, og hvaða efni hefur mesta grindarorku?"
+                      result={
+                        progress.grindarorkaTotal !== undefined
+                          ? resultLabel(progress.grindarorkaCorrect, progress.grindarorkaTotal)
+                          : null
+                      }
+                    />
+                  </>
+                )}
               </Fragment>
             ))}
             {/* The practice of part 3's formal charge: nothing else tells its formulas apart. */}

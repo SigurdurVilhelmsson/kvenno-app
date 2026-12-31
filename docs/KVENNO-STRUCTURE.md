@@ -34,10 +34,10 @@ All code lives in a single pnpm monorepo (`kvenno-app/`):
 
 - **Landing + Year Hubs** (`apps/landing`) - React SPA serving the front page, the chemistry page and the year pages
 - **Lab Reports** (`apps/lab-reports`) - React SPA, deployed to 2 paths (2-ar, 3-ar) with separate builds
-- **Chemistry Games** (`apps/games/`) - 37 games organized by year (single-file HTML, except the
+- **Chemistry Games** (`apps/games/`) - 39 games organized by year (single-file HTML, except the
   three Three.js games which emit separate chunks):
-  - `apps/games/1-ar/` - 10 games for year 1
-  - `apps/games/2-ar/` - 8 games for year 2
+  - `apps/games/1-ar/` - 11 games for year 1
+  - `apps/games/2-ar/` - 9 games for year 2
   - `apps/games/3-ar/` - 19 games for year 3
 - **Islenskubraut** (`apps/islenskubraut`) - Icelandic language teaching cards SPA
 - **Shared Library** (`packages/shared/`) - Components, hooks, utils, types, i18n, animations
@@ -809,9 +809,9 @@ kvenno-app/
 │   ├── landing/          # Front page + chemistry page and year pages (React SPA)
 │   ├── islenskubraut/    # Icelandic language teaching cards (React SPA)
 │   ├── lab-reports/      # AI-powered lab report grading (React SPA)
-│   └── games/            # 37 chemistry games (single-file HTML, except the 3 Three.js ones)
-│       ├── 1-ar/         # 10 games for year 1
-│       ├── 2-ar/         # 8 games for year 2
+│   └── games/            # 39 chemistry games (single-file HTML, except the 3 Three.js ones)
+│       ├── 1-ar/         # 11 games for year 1
+│       ├── 2-ar/         # 9 games for year 2
 │       └── 3-ar/         # 19 games for year 3
 ├── packages/
 │   └── shared/           # Shared components, hooks, utils, types, i18n

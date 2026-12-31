@@ -87,5 +87,8 @@ export function heatMethod(topic: HeatTopic): string {
   if (topic === 'varmamaelir') {
     return 'Varminn sem eitt gefur frá sér tekur annað til sín: q(hvarf) = −q(lausn) og q = c × m × ΔT fyrir það sem hitnar eða kólnar.';
   }
+  if (topic === 'massi') {
+    return 'Farðu frá grömmum í mól með mólmassanum og notaðu svo hlutfallið í jöfnunni milli kJ og stuðuls efnisins.';
+  }
   return 'Teldu tengin sem rofna og tengin sem myndast: ΔH ≈ Σ D(rofin tengi) − Σ D(mynduð tengi).';
 }

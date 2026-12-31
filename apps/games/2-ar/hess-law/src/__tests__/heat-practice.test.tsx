@@ -3,8 +3,10 @@ import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import App from '../App';
+import { FraGrommum, GROMM_TITLE } from '../components/FraGrommum';
 import { TENGJAORKA_TITLE, Tengjaorka } from '../components/Tengjaorka';
 import { VARMAMAELINGAR_TITLE, Varmamaelingar } from '../components/Varmamaelingar';
+import { GROMM_PROBLEMS } from '../data/gromm';
 import { TENGJAORKA_PROBLEMS } from '../data/tengjaorka';
 import { VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import { advance, begin, check, clockPastNextGuard, retry, verdictText } from './level-play';
@@ -22,6 +24,7 @@ afterEach(() => {
 });
 
 const SECTIONS = [
+  // The first stays Varmamælingar: `start` and `passTo` play it by default.
   {
     title: VARMAMAELINGAR_TITLE,
     Screen: Varmamaelingar,
@@ -34,6 +37,7 @@ const SECTIONS = [
     problems: TENGJAORKA_PROBLEMS,
     card: 'tengjaorka',
   },
+  { title: GROMM_TITLE, Screen: FraGrommum, problems: GROMM_PROBLEMS, card: 'gromm' },
 ] as const;
 type Section = (typeof SECTIONS)[number];
 
@@ -195,7 +199,7 @@ describe('progress saved while the two were one practice', () => {
   it('shows both cards as done, with no count that says nothing of either', () => {
     save();
     const { container } = render(<App />);
-    for (const { card } of SECTIONS) {
+    for (const card of ['varmamaelingar', 'tengjaorka']) {
       expect(cardOf(container, card).textContent, card).toContain('Lokið');
       expect(cardOf(container, card).textContent, card).not.toContain('7 af 10');
     }
@@ -206,5 +210,36 @@ describe('progress saved while the two were one practice', () => {
     const { container } = render(<App />);
     expect(cardOf(container, 'tengjaorka').textContent).toContain('5 af 6 rétt');
     expect(cardOf(container, 'varmamaelingar').textContent).toContain('Lokið');
+  });
+});
+
+describe('Frá grömmum í kJ', () => {
+  const section = SECTIONS[2];
+
+  it('names the slip of leaving the mass out of moles', () => {
+    const { container, ui } = start(section);
+    answer(ui, typed(GROMM_PROBLEMS[0].slips[1].value));
+    expect(verdictText(container)).toContain('Hér vantar mólmassann');
+  });
+
+  it('takes a negative answer from a keypad with no minus key', () => {
+    const { ui } = start(section);
+    fireEvent.change(ui.getByLabelText(/^Svar í/), {
+      target: { value: typed(Math.abs(GROMM_PROBLEMS[0].answer)) },
+    });
+    fireEvent.click(ui.getByRole('button', { name: 'Skipta um formerki' }));
+    check(ui);
+    expect(ui.getByText('Rétt!')).toBeTruthy();
+  });
+
+  it('turns a mass into moles and heat on the teaching page', () => {
+    const { container } = render(<FraGrommum onComplete={() => {}} onBack={() => {}} />);
+    const ui = within(container);
+    const boxes = () => container.querySelector('ol[aria-live]')!.textContent!;
+    const before = boxes();
+    fireEvent.change(ui.getByRole('slider'), { target: { value: '40' } });
+    expect(boxes()).not.toBe(before);
+    fireEvent.click(ui.getByRole('button', { name: 'Vetni' }));
+    expect(boxes()).toContain('−571,7 kJ / 2 mól');
   });
 });

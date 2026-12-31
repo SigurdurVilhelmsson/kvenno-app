@@ -43,6 +43,15 @@ const EXPECTED =
   'Lögmál Hess → Lífræn nafnagift → Hvarfhraði → Rafeindabygging → Oxun og afoxun → ' +
   'Lewis-myndir → VSEPR → Millisameindakraftar';
 
+/**
+ * The course's mixed review is no step of the line (2026-12-30): it asks about what the line has
+ * taught. It stands last on the hub and prints the line with itself after it.
+ */
+const REVIEW = {
+  title: 'Upprifjun í EFNA2EH05',
+  file: 'apps/games/2-ar/upprifjun-orka/src/App.tsx',
+};
+
 function chainOf(relative: string): string {
   const src = readFileSync(join(repoRoot, relative), 'utf8');
   const start = src.indexOf('<strong>Námsleiðin:</strong>');
@@ -95,17 +104,23 @@ describe('the Y2 Námsleiðin chain', () => {
     const year = hub.slice(hub.indexOf("'2-ar': {"), hub.indexOf("'3-ar': {"));
     const titles = [...year.matchAll(/title:\s*'([^']+)',\s*\n\s*description:/g)].map((m) => m[1]);
     // The line keeps the acronym where the card spells the game's whole name.
-    expect(titles.join(' → ').replace('VSEPR-rúmfræði', 'VSEPR')).toBe(EXPECTED);
+    expect(titles.join(' → ').replace('VSEPR-rúmfræði', 'VSEPR')).toBe(
+      `${EXPECTED} → ${REVIEW.title}`
+    );
+  });
+
+  it('ends the hub and its own line on the review', () => {
+    expect(chainOf(REVIEW.file)).toBe(`${EXPECTED} → Upprifjun`);
   });
 
   it('covers every game the build script emits for 2-ar', () => {
     // So a future game cannot be added to the build and quietly skip the chain.
     const build = readFileSync(join(repoRoot, 'scripts/build-games.mjs'), 'utf8');
     const emitted = [...build.matchAll(/\['2-ar', '([a-z-]+)'/g)].map((m) => m[1]);
-    expect(emitted.length).toBe(CHAIN_FILES.length);
+    expect(emitted.length).toBe(CHAIN_FILES.length + 1);
     for (const game of emitted) {
       expect(
-        CHAIN_FILES.some((f) => f.includes(`/2-ar/${game}/`)),
+        [...CHAIN_FILES, REVIEW.file].some((f) => f.includes(`/2-ar/${game}/`)),
         `${game} is built but has no chain-string entry here`
       ).toBe(true);
     }

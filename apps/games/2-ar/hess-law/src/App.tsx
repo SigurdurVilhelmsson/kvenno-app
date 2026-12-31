@@ -13,6 +13,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { FraGrommum, GROMM_TITLE } from './components/FraGrommum';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
@@ -30,6 +31,7 @@ const SCREENS = [
   'kanna',
   'varmamaelingar',
   'level1',
+  'gromm',
   'level2',
   'level3',
   'tengjaorka',
@@ -67,6 +69,9 @@ interface Progress {
   varmamaelingarTotal?: number;
   tengjaorkaCorrect?: number;
   tengjaorkaTotal?: number;
+  /** Frá grömmum í kJ, the practice after part 1 (2026-12-30). */
+  grommCorrect?: number;
+  grommTotal?: number;
   /**
    * The best count of the one practice those two were until 2026-12-28, over ten problems.
    * It says nothing of either half, so it is only read: both cards then say `Lokið` until the
@@ -192,6 +197,20 @@ function App() {
     );
   }
 
+  if (activeLevel === 'gromm') {
+    return (
+      <FraGrommum
+        onBack={toMenu}
+        onComplete={(correct, total) =>
+          updateProgress({
+            grommCorrect: Math.max(progress.grommCorrect ?? 0, correct),
+            grommTotal: total,
+          })
+        }
+      />
+    );
+  }
+
   // Kanna: the start of the book's chapter 5, as predictions.
   if (activeLevel === 'kanna') {
     return (
@@ -264,6 +283,7 @@ function App() {
     progress.varmiTotal !== undefined ||
     progress.varmamaelingarTotal !== undefined ||
     progress.tengjaorkaTotal !== undefined ||
+    progress.grommTotal !== undefined ||
     progress.varmabekkurTotal !== undefined ||
     progress.tvaerLeidirTotal !== undefined;
 
@@ -311,6 +331,21 @@ function App() {
               title={LEVEL1_TITLE}
               description="Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð og hvers vegna leiðin skiptir ekki máli."
               result={levelResult(1)}
+            />
+
+            {/* Part 1's rule on amounts, put to use on a mass. */}
+            <MenuCard
+              tone="aefing"
+              icon="⚖️"
+              data-level-card="gromm"
+              onClick={() => setActiveLevel('gromm')}
+              title={GROMM_TITLE}
+              description="Hve mikill varmi losnar þegar 15 g af áli brenna? Farðu frá grömmum í mól og þaðan í kJ."
+              result={
+                progress.grommTotal !== undefined
+                  ? resultLabel(progress.grommCorrect ?? 0, progress.grommTotal)
+                  : null
+              }
             />
 
             <MenuCard

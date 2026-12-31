@@ -59,10 +59,11 @@ describe('the Year 1 list of games', () => {
     );
   });
 
-  it('keeps the spring course to its own seven games', () => {
+  it('keeps the spring course to its own seven games and their review', () => {
     const spring = hub('1-ar').querySelector('section[aria-labelledby="afangi-EFNA2MH03"]')!;
     const all = cards(spring);
-    expect(all).toHaveLength(7);
+    expect(all).toHaveLength(8);
+    expect(all[7].href).toContain('upprifjun-mol');
     for (const card of all) expect(card.href).toMatch(/^\/efnafraedi\/1-ar\/games\/[a-z-]+\.html$/);
   });
 });

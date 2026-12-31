@@ -2,10 +2,10 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { advance, optionButtons, optionTextOf } from './playthrough';
 import { Level3 } from '../components/Level3';
 import { challenges } from '../data/level3-questions';
+import { clockPastNextGuard } from './next-guard-clock';
+import { advance, optionButtons, optionTextOf } from './playthrough';
 
 /**
  * Level 3 rendered its options in data order, and the correct one is first in

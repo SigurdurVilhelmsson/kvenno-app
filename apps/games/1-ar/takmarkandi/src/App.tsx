@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+
 import {
   ErrorBoundary,
   Header,
@@ -15,12 +17,14 @@ import { BlodrurScreen } from './components/BlodrurScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
 import { Level3 } from './components/Level3';
+import { Moltafla } from './components/Moltafla';
 import { BLODRUR_CARD, BLODRUR_TITLE } from './data/blodrur';
+import { MOLTAFLA_CARD, MOLTAFLA_TITLE } from './data/moltafla';
 
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'blodrur', 'level1', 'level2', 'level3', 'alOgKopar'] as const;
+const SCREENS = ['menu', 'blodrur', 'level1', 'level2', 'moltafla', 'level3', 'alOgKopar'] as const;
 type Screen = (typeof SCREENS)[number];
 
 type Level = 1 | 2 | 3;
@@ -70,6 +74,9 @@ interface Progress {
    * played before `level3Completed` existed. Never shown.
    */
   level3BestScore?: number;
+  /** The best run of the mole-table practice after part 2. */
+  moltaflaCorrect?: number;
+  moltaflaTotal?: number;
   /** The best run at the bench Ál og kopar, the class lab. Not one of the three levels. */
   alOgKoparCorrect?: number;
   alOgKoparTotal?: number;
@@ -154,6 +161,20 @@ function App() {
     return <Level2 title={LEVEL_TITLES[2]} onComplete={recordLevel(2)} onBack={toMenu} />;
   }
 
+  if (screen === 'moltafla') {
+    return (
+      <Moltafla
+        onComplete={(correct, total) =>
+          updateProgress({
+            moltaflaCorrect: Math.max(progress.moltaflaCorrect ?? 0, correct),
+            moltaflaTotal: total,
+          })
+        }
+        onBack={toMenu}
+      />
+    );
+  }
+
   if (screen === 'level3') {
     return <Level3 title={LEVEL_TITLES[3]} onComplete={recordLevel(3)} onBack={toMenu} />;
   }
@@ -178,6 +199,7 @@ function App() {
   const anyProgress =
     Boolean(progress.blodrurCompleted) ||
     LEVELS.some((level) => done[level]) ||
+    progress.moltaflaTotal !== undefined ||
     progress.alOgKoparTotal !== undefined;
 
   // The menu, in the order every game's menu has (docs/game-ux-standard.md).
@@ -203,16 +225,33 @@ function App() {
           />
 
           {LEVELS.map((level) => (
-            <MenuCard
-              key={level}
-              tone={level}
-              icon={LEVEL_ICONS[level]}
-              data-level-card={level}
-              onClick={() => setScreen(`level${level}`)}
-              title={LEVEL_TITLES[level]}
-              description={LEVEL_DESCRIPTIONS[level]}
-              result={levelResult(level)}
-            />
+            <Fragment key={level}>
+              <MenuCard
+                tone={level}
+                icon={LEVEL_ICONS[level]}
+                data-level-card={level}
+                onClick={() => setScreen(`level${level}`)}
+                title={LEVEL_TITLES[level]}
+                description={LEVEL_DESCRIPTIONS[level]}
+                result={levelResult(level)}
+              />
+              {/* The same count in moles, as the class writes it, before part 3 weighs. */}
+              {level === 2 && (
+                <MenuCard
+                  tone="aefing"
+                  icon="📋"
+                  data-level-card="moltafla"
+                  onClick={() => setScreen('moltafla')}
+                  title={MOLTAFLA_TITLE}
+                  description={MOLTAFLA_CARD}
+                  result={
+                    progress.moltaflaTotal !== undefined
+                      ? resultLabel(progress.moltaflaCorrect ?? 0, progress.moltaflaTotal)
+                      : null
+                  }
+                />
+              )}
+            </Fragment>
           ))}
 
           {/* The class lab as a bench: a card of its own, not a fourth level. */}

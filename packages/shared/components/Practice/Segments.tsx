@@ -9,6 +9,8 @@ export interface SegmentsProps<T extends string | number> {
   onChoose: (value: T) => void;
   /** The label over its buttons and not beside them, for a row of four or more. */
   stacked?: boolean;
+  /** A narrow column for the label, when it is only a formula and the buttons hold long words. */
+  shortLabel?: boolean;
   /** Buttons in a row. Without it three, or five when there are more than three. */
   columns?: 1 | 2 | 3 | 4 | 5;
 }
@@ -31,13 +33,18 @@ export function Segments<T extends string | number>({
   value,
   onChoose,
   stacked = false,
+  shortLabel = false,
   columns = options.length > 3 ? 5 : 3,
 }: SegmentsProps<T>) {
   return (
     <div
       role="group"
       aria-label={label}
-      className={stacked ? '' : 'grid grid-cols-[4.75rem_1fr] items-center gap-2'}
+      className={
+        stacked
+          ? ''
+          : `grid items-center gap-2 ${shortLabel ? 'grid-cols-[2.75rem_1fr]' : 'grid-cols-[4.75rem_1fr]'}`
+      }
     >
       <span
         className={`text-sm font-semibold leading-snug text-warm-700 ${stacked ? 'block' : ''}`}

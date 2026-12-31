@@ -11,7 +11,7 @@ import { reactionEnthalpy } from '@shared/data/thermo';
 import { printDecimal } from '@shared/utils';
 
 import { BOND_ENERGY, bondEnthalpy, type Bond } from '../engine/varmi';
-import type { HeatProblem, HeatSlip } from './heat-problem';
+import { fromBook, type HeatProblem, type HeatSlip } from './heat-problem';
 
 type Bonds = readonly (readonly [Bond, number])[];
 
@@ -93,7 +93,7 @@ function hydrogenBromide(): HeatProblem {
         text: 'Tvær HBr-sameindir myndast, svo tvö H–Br-tengi.',
       },
     ],
-    source: SRC_EXERCISES,
+    source: fromBook(SRC_EXERCISES),
   });
 }
 
@@ -124,7 +124,7 @@ function ethane(): HeatProblem {
         text: 'Tvö vetnisatóm bætast við, svo tvö C–H-tengi myndast.',
       },
     ],
-    source: SRC_EXERCISES,
+    source: fromBook(SRC_EXERCISES),
   });
 }
 
@@ -155,7 +155,7 @@ function methanol(): HeatProblem {
         text: 'Í kolmónoxíði er þrítengi milli C og O, ekki tvítengi: notaðu D(C≡O).',
       },
     ],
-    source: `${SRC_7_5}, dæmið um að reikna áætlaðar vermibreytingar út frá tengjaorku`,
+    source: fromBook(`${SRC_7_5}, dæmið um að reikna áætlaðar vermibreytingar út frá tengjaorku`),
   });
 }
 
@@ -186,7 +186,7 @@ function ethanol(): HeatProblem {
         text: 'Í etýleni er tvítengi milli kolefnisatómanna: þar rofnar C=C, svo notaðu D(C=C).',
       },
     ],
-    source: `${SRC_7_5}, „Prófaðu þekkingu þína“ eftir dæmið um metanól`,
+    source: fromBook(`${SRC_7_5}, „Prófaðu þekkingu þína“ eftir dæmið um metanól`),
   });
 }
 
@@ -216,7 +216,7 @@ function methaneIodine(): HeatProblem {
         text: 'Þrjú af fjórum C–H-tengjum metans eru enn í CH₃I. Aðeins eitt rofnar.',
       },
     ],
-    source: SRC_EXERCISES,
+    source: fromBook(SRC_EXERCISES),
   });
 }
 
@@ -264,7 +264,7 @@ function etheneBurns(): HeatProblem {
       },
     ],
     note: `Úr myndunarvermi fæst ${signed(Math.round(ETHENE_FROM_FORMATION))} kJ. Tengin í CO₂ eru sterkari en meðalgildið fyrir C=O, svo matið víkur hér talsvert frá.`,
-    source: SRC_EXERCISES,
+    source: fromBook(SRC_EXERCISES),
   });
 }
 

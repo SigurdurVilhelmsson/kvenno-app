@@ -1,6 +1,6 @@
 /**
- * Problems answered with one number, behind a teaching page: the screen Varmamælingar and
- * Tengjaorka share. The page comes first, then the problems on the shared practice loop
+ * Problems answered with one number, behind a teaching page: the screen Varmamælingar, Frá
+ * grömmum í kJ and Tengjaorka share. The page comes first, then the problems on the shared practice loop
  * (`docs/game-ux-standard.md`): answer, `Athuga`, one second try, then the answer, ending
  * `N af M rétt`. A first wrong try names the slip behind the number where the problem knows
  * it, and the relation to go back to where it does not; the last verdict shows the worked
@@ -30,6 +30,7 @@ import {
 
 import type { HeatProblem, HeatSlip } from '../data/heat-problem';
 import { within } from '../engine/varmi';
+import { toggleSign } from '../utils/sign';
 import { heatMethod } from '../utils/slips';
 
 interface Props {
@@ -156,10 +157,9 @@ export function HeatPractice({ title, problems, teaching, summary, onComplete, o
 
   /** The reason under the verdict. The first wrong one says what is wrong, not the answer. */
   const reason = (): string => {
-    const worked = [
-      ...problem.steps.map((step, i) => `${i + 1}. ${step}`),
-      `Dæmið er úr kennslubókinni: ${problem.source}.`,
-    ].join('\n');
+    const worked = [...problem.steps.map((step, i) => `${i + 1}. ${step}`), problem.source].join(
+      '\n'
+    );
     if (run.isRight) return worked;
     const slip = matchSlip(value, problem.slips)?.text ?? null;
     if (!run.showAnswer) return slip ?? heatMethod(problem.topic);
@@ -248,6 +248,16 @@ export function HeatPractice({ title, problems, teaching, summary, onComplete, o
               aria-label={`Svar í ${problem.unit}`}
               className="w-36 min-w-0 rounded-lg border-2 border-warm-300 px-3 py-2 text-center font-mono text-lg focus:border-kvenno-orange focus:outline-none disabled:bg-warm-100"
             />
+            {/* The decimal keypad has no minus key on an iPhone. Touch screens only, as in part 3. */}
+            <button
+              type="button"
+              onClick={() => setTyped(toggleSign(typed))}
+              disabled={answered}
+              aria-label="Skipta um formerki"
+              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-warm-300 bg-white font-mono text-lg text-warm-700 disabled:opacity-50 pointer-coarse:inline-flex"
+            >
+              ±
+            </button>
             <span className="font-mono text-warm-700">{problem.unit}</span>
           </div>
 

@@ -21,7 +21,14 @@ import {
   isEnterPress,
 } from '@shared/utils';
 
-import { challenges, rateConstantMatches, rateConstantOf } from '../data/level2-questions';
+import {
+  RATE_CONSTANT_UNITS,
+  challenges,
+  rateConstantMatches,
+  rateConstantOf,
+  rateConstantUnitOf,
+  unitForOrder,
+} from '../data/level2-questions';
 import { formatSignificant } from '../utils/format';
 import { keepFormulasWhole } from '../utils/keep-formulas-whole';
 
@@ -92,6 +99,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const [orderA, setOrderA] = useKept<number | null>('Level2.orderA', null);
   const [orderB, setOrderB] = useKept<number | null>('Level2.orderB', null);
   const [kAnswer, setKAnswer] = useKept('Level2.kAnswer', '');
+  const [unit, setUnit] = useKept<string | null>('Level2.unit', null);
   const [showHint, setShowHint] = useKept('Level2.showHint', false);
   const [retrying, setRetrying] = useKept('Level2.retrying', false);
   const [round, setRound] = useKept('Level2.round', 0);
@@ -104,12 +112,17 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   const answerComplete =
     orderA !== null &&
     (!hasSecondReactant || orderB !== null) &&
+    unit !== null &&
     (!challenge.asksForRateConstant || kAnswer.trim() !== '');
   const aCorrect = orderA === challenge.correctOrderA;
   const bCorrect =
     orderB === challenge.correctOrderB || (challenge.correctOrderB === 0 && orderB === null);
   const kCorrect =
     !challenge.asksForRateConstant || rateConstantMatches(challenge, parseStudentNumber(kAnswer));
+  const rightUnit = rateConstantUnitOf(challenge);
+  const unitCorrect = unit === rightUnit;
+  // The unit that goes with the orders the student picked, right or wrong.
+  const unitFits = unit === unitForOrder((orderA ?? 0) + (orderB ?? 0));
   // The right values are printed after a right answer or a second wrong one, never after the
   // first wrong try: that verdict says which part to look at again.
   const final = answered && (run.isRight || run.showAnswer);
@@ -164,6 +177,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
     setOrderA(null);
     setOrderB(null);
     setKAnswer('');
+    setUnit(null);
     setShowHint(false);
     setRetrying(false);
   };
@@ -173,7 +187,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
   // "Reyna aftur" itself: it would spend the second try on the answer just marked wrong.
   const afterRetry = useArmedSince();
   const handleCheck = afterRetry.guard(() => {
-    if (answerComplete) run.check(aCorrect && bCorrect && kCorrect);
+    if (answerComplete) run.check(aCorrect && bCorrect && kCorrect && unitCorrect);
   });
   // The answer stays as the student left it: a second try starts from the attempt.
   const handleRetry = () => {
@@ -198,8 +212,13 @@ export function Level2({ onComplete, onBack }: Level2Props) {
       aCorrect ? null : `stigið með tilliti til ${nameA}`,
       !hasSecondReactant || bCorrect ? null : `stigið með tilliti til ${nameB}`,
       kCorrect ? null : 'hraðafastann k',
+      unitCorrect || unitFits ? null : 'eininguna á k',
     ].filter((part): part is string => part !== null);
-    return `Skoðaðu aftur ${listed(parts)}. ${sentence(challenge.hint)}`;
+    if (aCorrect && bCorrect && kCorrect)
+      return 'Stigin eru rétt en ekki einingin á k. Deildu í M/s með M, einu sinni fyrir hvert stig.';
+    // A unit that fits the student's own orders is wrong only because they are.
+    const follows = !unitCorrect && unitFits ? ' Einingin á k breytist með stigunum.' : '';
+    return `Skoðaðu aftur ${listed(parts)}. ${sentence(challenge.hint)}${follows}`;
   };
 
   // --- Teaching page ---
@@ -242,6 +261,16 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               <p className="mt-1">
                 Styrkurinn tvöfaldast og hraðinn fjórfaldast. 2² = 4, svo hvarfið er 2. stigs með
                 tilliti til A.
+              </p>
+            </InfoBox>
+
+            <InfoBox heading="Einingin á k" level={3}>
+              <p>
+                Einingin á k fer eftir heildarstiginu, það er summu stiganna. Í dæminu er hvarfið 2.
+                stigs, svo k = hraði/[A]². Einingin er þá:
+              </p>
+              <p className="mt-1 whitespace-nowrap text-center font-mono">
+                (M/s)/M² = 1/(M·s) = M⁻¹s⁻¹
               </p>
             </InfoBox>
           </div>
@@ -392,8 +421,8 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               aria-labelledby="kinetics-l2-orders"
               className="bg-warm-50 p-3 sm:p-4 rounded-xl mb-6 lg:mb-4 phone:mb-3 outline-none"
             >
-              <h3 id="kinetics-l2-orders" className="font-bold text-warm-700 mb-4 phone:mb-2">
-                Veldu stig efnahvarfsins:
+              <h3 id="kinetics-l2-orders" className="font-bold text-warm-700 mb-4 phone:sr-only">
+                Veldu stigin og einingu k:
               </h3>
 
               <div className="space-y-4 phone:space-y-2">
@@ -437,7 +466,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                     }}
                     className="w-28 px-3 py-2 border-2 border-warm-300 rounded-lg font-mono focus:border-kvenno-orange focus:outline-none"
                   />
-                  <span className="font-mono text-sm">{challenge.rateConstantUnit}</span>
+                  <span className="font-mono text-sm">{unit}</span>
                   {answered && (
                     <span className={`font-bold ${kCorrect ? 'text-green-700' : 'text-red-600'}`}>
                       {kCorrect
@@ -449,6 +478,40 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                   )}
                 </div>
               )}
+
+              {/* The unit follows from the orders, so it is asked with them (2026-12-30). */}
+              <div className="mt-4 phone:mt-2" data-unit-row>
+                <span className="font-mono font-bold">Eining k:</span>
+                {answered && (
+                  <span
+                    className={`ml-2 whitespace-nowrap font-bold ${unitCorrect ? 'text-green-700' : 'text-red-600'}`}
+                  >
+                    {unitCorrect ? '✓' : final ? `✗ (rétt: ${rightUnit})` : '✗'}
+                  </span>
+                )}
+                <div
+                  className="mt-1 grid grid-cols-4 gap-1.5"
+                  role="group"
+                  aria-label="Eining hraðafastans k"
+                >
+                  {RATE_CONSTANT_UNITS.map((each) => (
+                    <button
+                      key={each}
+                      type="button"
+                      onClick={() => !answered && setUnit(each)}
+                      aria-pressed={unit === each}
+                      disabled={answered}
+                      className={`min-h-11 whitespace-nowrap rounded-lg border-2 px-1 font-mono text-sm font-bold transition-all ${
+                        unit === each
+                          ? 'border-kvenno-orange-600 bg-kvenno-orange-600 text-white'
+                          : 'border-warm-300 bg-white hover:border-orange-400 hover:bg-orange-50'
+                      } ${answered ? 'cursor-not-allowed' : ''}`}
+                    >
+                      {each}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {showHint && !answered && (
@@ -505,7 +568,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
                     )}
                     <br />
                     <strong>Hraðafasti:</strong> k = {formatSignificant(rateConstantOf(challenge))}{' '}
-                    {challenge.rateConstantUnit}
+                    {rightUnit}
                   </div>
                 )}
               </div>

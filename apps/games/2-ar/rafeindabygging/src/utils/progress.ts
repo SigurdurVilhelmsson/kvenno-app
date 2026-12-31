@@ -10,7 +10,7 @@
  * The practice beside the levels (Gildisrafeindir og jónir) keeps its best
  * count too since 2026-12-22. It is not a level, so it is not part of
  * "N af 3 hlutum lokið". Svigrúmsmyndir, the second practice, does the
- * same, and so does Blokkir lotukerfisins, the third (2026-12-28).
+ * same, and so do Blokkir lotukerfisins (2026-12-28) and Jónir og eðalgös (2026-12-30).
  * Kanna counts nothing, so it is only done or not.
  */
 export interface Progress {
@@ -25,6 +25,8 @@ export interface Progress {
   level3Total?: number;
   gildiCorrect?: number;
   gildiTotal?: number;
+  edalgosCorrect?: number;
+  edalgosTotal?: number;
   svigrumCorrect?: number;
   svigrumTotal?: number;
   blokkirCorrect?: number;

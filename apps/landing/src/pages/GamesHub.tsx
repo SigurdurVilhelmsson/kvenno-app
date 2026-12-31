@@ -129,6 +129,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
             description: 'Finndu leiðina frá mælingu að svari',
             slug: 'einingakedjan',
           },
+          {
+            title: 'Upprifjun í EFNA2MH03',
+            description: 'Blönduð dæmi fyrir æfingaprófið og lokaprófið',
+            slug: 'upprifjun-mol',
+          },
         ],
       },
     ],
@@ -179,6 +184,11 @@ export const yearGamesConfigs: Record<YearKey, YearGamesConfig> = {
         title: 'Millisameindakraftar',
         description: 'Hvað heldur sameindum saman í vökva og föstu efni?',
         slug: 'intermolecular-forces',
+      },
+      {
+        title: 'Upprifjun í EFNA2EH05',
+        description: 'Blönduð dæmi fyrir æfingaprófið og lokaprófið',
+        slug: 'upprifjun-orka',
       },
     ],
   },

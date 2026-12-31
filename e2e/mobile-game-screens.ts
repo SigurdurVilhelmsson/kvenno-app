@@ -265,6 +265,48 @@ const RAF_KANNA_PREDICTION_SE: LoopCheck = {
  * some answered with a square of the table. A square is named by its atomic number.
  */
 const tableSquare = (z: number): ScreenStep => ({ css: `[data-element-table] [data-z="${z}"]` });
+/** Jónir og eðalgös: past its page. Its options are shuffled where one is chosen; ions stand still. */
+const EDALGOS_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="edalgos"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const EDALGOS_FIRST: ScreenStep = { css: '[role="radio"], [role="checkbox"]' };
+const edalgosPast = (items: number): ScreenStep[] =>
+  Array.from({ length: items }, () => [
+    EDALGOS_FIRST,
+    { clickRole: ['button', 'Athuga'] } as ScreenStep,
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] } as ScreenStep,
+    WAIT_GUARD,
+  ]).flat();
+const EDALGOS_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: [EDALGOS_FIRST],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  viewports: ['android', 'iphone', 'se'],
+};
+
+/** Tegundir tengja in Lewis-myndir: a kind for each of four substances, then choices. */
+const lewisPractice = (card: string): ScreenStep[] => [
+  { css: `[data-level-card="${card}"]` },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const TEGUNDIR_SORT: ScreenStep[] = ['HBr', 'KBr', 'Br₂', 'CaF₂'].map((formula) => ({
+  css: `[role="group"][aria-label="${formula}"] button`,
+}));
+const NEXT_ITEM: ScreenStep[] = [
+  { clickRole: ['button', 'Athuga'] },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Næsta'] },
+  WAIT_GUARD,
+];
+
 const BLOKKIR_OPEN: ScreenStep[] = [{ css: '[data-level-card="blokkir"]' }, { wait: 300 }];
 /** Every edge but the last: ytterbíum (70) ends the walk. */
 const BLOKKIR_ALMOST_FOUND: ScreenStep[] = [
@@ -910,6 +952,101 @@ const MOL_COUNT_WRONG = (level: 2 | 3): ScreenStep[] => [
   { fill: [MOL_FIELD[level], '9,9'] },
   { fill: ['input[aria-label="Veldisvísir"]', '5'] },
 ];
+/** Orkurit með mörgum skrefum in Hvarfhraði: its page, and item n reached by first options. */
+const ORKURIT_OPEN: ScreenStep[] = [{ css: '[data-level-card="orkurit"]' }, { wait: 300 }];
+const ORKURIT_CHECK: ScreenStep[] = [{ clickRole: ['button', 'Athuga'] }, { wait: 500 }];
+const ORKURIT_ANSWERS: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { css: '[role="checkbox"]' },
+  { css: '[role="checkbox"]' },
+  { css: '[role="radio"]' },
+  { fill: ['[data-lab-field] input', '1'] },
+  { fill: ['[data-lab-field] input', '1'] },
+  { fill: ['[data-lab-field] input', '1'] },
+];
+const orkuritItem = (n: number): ScreenStep[] => [
+  ...ORKURIT_OPEN,
+  { clickRole: ['button', 'Byrja'] },
+  { wait: 300 },
+  ...ORKURIT_ANSWERS.slice(0, n - 1).flatMap((answer): ScreenStep[] => [
+    answer,
+    ...ORKURIT_CHECK,
+    { clickRole: ['button', 'Næsta'] },
+    { wait: 500 },
+  ]),
+];
+
+/** Hvar eru flest atóm?: past its page. No sample holds 0,01 mól of atoms. */
+const MOL_FLEST_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="flest"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const MOL_FLEST_FIELD = '[data-lab-field] input';
+const MOL_FLEST_WRONG: ScreenStep[] = [
+  { css: '[role="radio"]' },
+  { fill: [MOL_FLEST_FIELD, '0,01'] },
+];
+const molFlestPast = (items: number): ScreenStep[] =>
+  Array.from({ length: items }, (): ScreenStep[] => [
+    ...MOL_FLEST_WRONG,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+    WAIT_GUARD,
+  ]).flat();
+/** Jónir í lausn: past its page. Two blanks first, then numbers; 9 and 0,01 are never right. */
+const LAUSNIR_JONIR_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="jonir"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const JONIR_BLANKS = (n: 1 | 2): ScreenStep[] =>
+  Array.from({ length: n }, (_, i) => ({
+    fill: [`[data-blanks] input:nth-of-type(${i + 1})`, '9'] as [string, string],
+  }));
+const JONIR_NUMBER: ScreenStep[] = [{ fill: [MOL_FLEST_FIELD, '0,01'] }];
+/** The wrong entry for each of the eight items, in their order. */
+const JONIR_WRONG: ScreenStep[][] = [
+  JONIR_BLANKS(2),
+  JONIR_BLANKS(2),
+  JONIR_NUMBER,
+  JONIR_NUMBER,
+  JONIR_BLANKS(1),
+  JONIR_NUMBER,
+  JONIR_NUMBER,
+  JONIR_NUMBER,
+];
+const jonirPast = (items: number): ScreenStep[] =>
+  JONIR_WRONG.slice(0, items).flatMap((wrong) => [
+    ...wrong,
+    { clickRole: ['button', 'Athuga'] },
+    WAIT_GUARD,
+    { clickRole: ['button', 'Næsta'] },
+    WAIT_GUARD,
+  ]);
+const jonirLoop = (item: number, control: string): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: JONIR_WRONG[item],
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: '[data-item-start]' }, { css: control }]],
+  viewports: ['android', 'iphone', 'se'],
+  typed: true,
+});
+const MOL_FLEST_LOOP: LoopCheck = {
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer: MOL_FLEST_WRONG,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: '[role="radiogroup"]' }, { css: MOL_FLEST_FIELD }]],
+  viewports: ['android', 'iphone', 'se'],
+  typed: true,
+};
 /** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
 const molRetryLoop = (level: MolLevel, viewports: LoopViewport[]): LoopCheck => ({
   ...molLoop(level, viewports),
@@ -994,6 +1131,43 @@ const takTypedLoop = (level: TakTyped, data: string, viewports: LoopViewport[]):
   together: [[{ css: data }, { css: TAK_FIELD[level] }]],
   viewports,
   typed: true,
+});
+/** Byrjun, breyting, lok: past its page. Four steps a problem; nothing changes by 99 mól. */
+const TAK_TABLE_OPEN: ScreenStep[] = [
+  { css: '[data-level-card="moltafla"]' },
+  WAIT_GUARD,
+  { clickRole: ['button', 'Byrja'] },
+  WAIT_GUARD,
+];
+const takRowWrong = (columns: number): ScreenStep[] =>
+  Array.from({ length: columns }, (_, index) => ({
+    fill: [`[data-mole-table] td:nth-of-type(${index + 1}) input`, '99'] as [string, string],
+  }));
+const TAK_GRAMS_WRONG: ScreenStep[] = [{ fill: ['[data-lab-field] input', '9999'] }];
+/** The steps of a problem with so many substances, each answered once and left. */
+const takTableSteps = (columns: number): ScreenStep[][] =>
+  [
+    [{ css: '[role="radio"]' }] as ScreenStep[],
+    takRowWrong(columns),
+    takRowWrong(columns),
+    TAK_GRAMS_WRONG,
+  ].map((answer) => [...answer, { clickRole: ['button', 'Athuga'] }, ...TAK_ON]);
+/** To the third problem, the first with four columns, and so many steps into it. */
+const takTableThird = (steps: number): ScreenStep[] => [
+  ...TAK_TABLE_OPEN,
+  ...takTableSteps(3).flat(),
+  ...takTableSteps(3).flat(),
+  ...takTableSteps(4).slice(0, steps).flat(),
+];
+const takTableLoop = (answer: ScreenStep[], field: string, typed: boolean): LoopCheck => ({
+  prompt: { css: '[data-item-start]' },
+  action: { role: 'button', name: 'Athuga' },
+  answer,
+  verdict: { css: '.feedback-panel' },
+  next: { role: 'button', name: 'Næsta' },
+  together: [[{ css: '[data-mole-table]' }, { css: field }]],
+  viewports: ['android', 'iphone', 'se'],
+  ...(typed ? { typed } : {}),
 });
 /** The same item left by `Reyna aftur`, checked again, and then by `Næsta`. */
 const takRetryLoop = (level: TakTyped, data: string, viewports: LoopViewport[]): LoopCheck => ({
@@ -3080,6 +3254,7 @@ const hessHeatOpen = (title: string): ScreenStep[] => [
 ];
 const HESS_VARMI_OPEN = hessHeatOpen('Varmamælingar');
 const HESS_TENGI_OPEN = hessHeatOpen('Tengjaorka');
+const HESS_GROMM_OPEN = hessHeatOpen('Frá grömmum í kJ');
 /** `count` of either section's problems left after one wrong answer. */
 const hessHeatPast = (count: number): ScreenStep[] =>
   Array.from({ length: count }, (): ScreenStep[] => [
@@ -3605,6 +3780,35 @@ const countedLoop = (
   more: Partial<LoopCheck> = {}
 ): LoopCheck =>
   sectionLoop(answer, { signature: { css: `[aria-label$=" af ${total}"]` }, ...more });
+/**
+ * The two mixed reviews (`1-ar/upprifjun-mol`, `2-ar/upprifjun-orka`). `mobile-games.spec.ts` does
+ * not seed the draw, so a path answers whatever comes up: the first option, or a 9 in every field.
+ */
+const REVIEW_ANSWER: ScreenStep[] = [
+  { css: 'main [role="radio"], main [data-item] input, main input' },
+  { press: '9' },
+  // An equation has up to four fields. On an option these presses change nothing.
+  ...[1, 2, 3].flatMap((): ScreenStep[] => [{ press: 'Tab' }, { press: '9' }]),
+];
+const reviewScreens = (mid: number, final: number): GameScreen[] => [
+  { name: 'Valmynd', steps: [{ wait: 300 }] },
+  ...(
+    [
+      ['aefingaprof', mid],
+      ['lokaprof', final],
+    ] as const
+  ).flatMap(([id, total]): GameScreen[] => [
+    {
+      name: id,
+      steps: sectionOpen(id),
+      loop: countedLoop(total, REVIEW_ANSWER),
+    },
+    {
+      name: `${id}-svar`,
+      steps: [...sectionOpen(id), ...REVIEW_ANSWER, { clickRole: ['button', 'Athuga'] }],
+    },
+  ]),
+];
 /**
  * Hendni (`3-ar/hendni`): Kanna, where a molecule's mirror image is turned until it lies on the
  * molecule or never does, and three counted sections.
@@ -5541,6 +5745,36 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — niðurstaða',
       steps: [...molToResult(3, 8), SETTLE],
     },
+    // Hvar eru flest atóm? (2026-12-30): four samples and a number. The last problem has the
+    // most given lines and the longest working.
+    {
+      name: 'Hvar eru flest atóm? — skilja',
+      steps: [{ css: '[data-level-card="flest"]' }, SETTLE],
+    },
+    {
+      name: 'Hvar eru flest atóm? — æfa',
+      steps: [...MOL_FLEST_OPEN, SETTLE],
+      loop: MOL_FLEST_LOOP,
+    },
+    {
+      name: 'Hvar eru flest atóm? — grömm gefin',
+      steps: [...MOL_FLEST_OPEN, ...molFlestPast(3), SETTLE],
+      loop: MOL_FLEST_LOOP,
+    },
+    {
+      name: 'Hvar eru flest atóm? — síðasta dæmið, svarið eftir aðra tilraun',
+      steps: [
+        ...MOL_FLEST_OPEN,
+        ...molFlestPast(7),
+        ...MOL_FLEST_WRONG,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
     {
       // The level's card shows its count once its result screen has opened.
       name: 'Valmynd eftir hluta 3 (0 af 8 rétt)',
@@ -7197,6 +7431,40 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Hluti 3 — kynning',
       steps: [{ css: '[data-level-card="3"]' }, SETTLE],
     },
+    // Byrjun, breyting, lok (2026-12-30), the practice after part 2: the third problem has four
+    // columns, so it is the narrow one.
+    {
+      name: 'Byrjun, breyting, lok — skilja',
+      steps: [{ css: '[data-level-card="moltafla"]' }, SETTLE],
+    },
+    {
+      name: 'Byrjun, breyting, lok — hvort er takmarkandi',
+      steps: [...takTableThird(0), SETTLE],
+      loop: takTableLoop([{ css: '[role="radio"]' }], '[role="radio"]', false),
+    },
+    {
+      name: 'Byrjun, breyting, lok — breytingin',
+      steps: [...takTableThird(1), SETTLE],
+      loop: takTableLoop(takRowWrong(4), '[data-mole-table] input', true),
+    },
+    {
+      name: 'Byrjun, breyting, lok — grömmin',
+      steps: [...takTableThird(3), SETTLE],
+      loop: takTableLoop(TAK_GRAMS_WRONG, '[data-lab-field] input', true),
+    },
+    {
+      name: 'Byrjun, breyting, lok — breytingin, svarið eftir aðra tilraun',
+      steps: [
+        ...takTableThird(1),
+        ...takRowWrong(4),
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
     {
       name: 'Hluti 3 — takmarkandi, svarið',
       steps: [...TAK_OPEN[3], ...TAK_PICK, SETTLE],
@@ -8032,7 +8300,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { wait: 300 },
       ],
     },
+    // Jónir í lausn (2026-12-30): ions counted in an equation, then numbers. The last item has
+    // the longest question and the longest working.
+    {
+      name: 'Jónir í lausn — skilja',
+      steps: [{ css: '[data-level-card="jonir"]' }, SETTLE],
+    },
+    {
+      name: 'Jónir í lausn — jónir taldar',
+      steps: [...LAUSNIR_JONIR_OPEN, SETTLE],
+      loop: jonirLoop(0, '[data-blanks]'),
+    },
+    {
+      name: 'Jónir í lausn — styrkur jónar',
+      steps: [...LAUSNIR_JONIR_OPEN, ...jonirPast(2), SETTLE],
+      loop: jonirLoop(2, MOL_FLEST_FIELD),
+    },
+    {
+      name: 'Jónir í lausn — jónir í dropa',
+      steps: [...LAUSNIR_JONIR_OPEN, ...jonirPast(4), SETTLE],
+      loop: jonirLoop(4, '[data-blanks]'),
+    },
+    {
+      name: 'Jónir í lausn — síðasta dæmið, svarið eftir aðra tilraun',
+      steps: [
+        ...LAUSNIR_JONIR_OPEN,
+        ...jonirPast(7),
+        ...JONIR_NUMBER,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
   ],
+  '1-ar/upprifjun-mol': reviewScreens(9, 12),
+  '2-ar/upprifjun-orka': reviewScreens(12, 12),
   '1-ar/einingakedjan': [
     {
       name: 'Valmynd',
@@ -8494,6 +8799,44 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { fill: [HESS_HEAT_FIELD, '50715'] },
         { clickRole: ['button', 'Athuga'] },
         // The row after a check ignores a press within 400 ms of appearing.
+        { wait: 500 },
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
+      ],
+    },
+    // Frá grömmum í kJ (2026-12-30): its page, the first problem answered in the slip that skips
+    // the moles, and the one with the most given lines and the longest working.
+    {
+      name: 'Frá grömmum í kJ — skilja',
+      steps: [{ clickRole: ['button', 'Frá grömmum í kJ'] }, SETTLE],
+    },
+    {
+      name: 'Frá grömmum í kJ — æfa',
+      steps: HESS_GROMM_OPEN,
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ fill: [HESS_HEAT_FIELD, '-5936'] }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [WAIT_GUARD, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-item-start] ~ ul' }, { css: HESS_HEAT_FIELD }]],
+        viewports: ['android', 'iphone', 'se'],
+        typed: true,
+      },
+    },
+    {
+      name: 'Frá grömmum í kJ — jöfnunni snúið við, svarið eftir aðra tilraun',
+      steps: [
+        ...HESS_GROMM_OPEN,
+        ...hessHeatPast(4),
+        { fill: [HESS_HEAT_FIELD, '-162'] },
+        { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
         { clickRole: ['button', 'Reyna aftur'] },
         WAIT_GUARD,
@@ -9328,6 +9671,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           css: 'div.space-y-4 > div:nth-child(2) button.w-12',
         },
+        { clickRole: ['button', 'M⁻¹s⁻¹'] },
         {
           clickRole: ['button', 'Athuga'],
         },
@@ -9353,6 +9697,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         {
           css: 'div.space-y-4 > div:nth-child(2) button.w-12',
         },
+        { clickRole: ['button', 'M⁻¹s⁻¹'] },
         {
           clickRole: ['button', 'Athuga'],
         },
@@ -9478,6 +9823,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         answer: [
           { css: 'button.w-12.h-12' },
           { css: 'div.space-y-4 > div:nth-child(2) button.w-12' },
+          { clickRole: ['button', 'M⁻¹s⁻¹'] },
         ],
         verdict: { css: '.feedback-panel' },
         next: { role: 'button', name: 'Næsta' },
@@ -9670,6 +10016,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ]).flat(),
       ],
     },
+    // Orkurit með mörgum skrefum (2026-12-30): a curve with its question. Last, for Firefox's
+    // sample. The curves chosen among are the last item.
+    { name: 'Orkurit — skilja', steps: ORKURIT_OPEN },
+    {
+      name: 'Orkurit — æfa',
+      steps: [...ORKURIT_OPEN, { clickRole: ['button', 'Byrja'] }, { wait: 300 }],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [{ wait: 450 }, { clickRole: ['button', 'Athuga'] }, { wait: 500 }],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        together: [[{ css: '[data-orkurit]' }, { css: '[role="radiogroup"]' }]],
+        viewports: ['android', 'iphone', 'landscape'],
+      },
+    },
+    {
+      name: 'Orkurit — staðir á ferlinum',
+      steps: [...orkuritItem(3), { css: '[role="checkbox"]' }, ...ORKURIT_CHECK],
+    },
+    {
+      name: 'Orkurit — ΔH',
+      steps: [...orkuritItem(6), { fill: ['[data-lab-field] input', '40'] }, ...ORKURIT_CHECK],
+    },
+    { name: 'Orkurit — ferlar til að velja úr', steps: orkuritItem(8) },
   ],
   '2-ar/lewis-structures': [
     {
@@ -10162,6 +10537,31 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     {
       name: 'Besta myndin — dæmi á undan (CO₂)',
       steps: [{ css: '[data-level-card="besta"]' }, { wait: 300 }],
+    },
+    { name: 'Tegundir tengja — kennslusíða', steps: [{ css: '[data-level-card="tegundir"]' }] },
+    {
+      name: 'Tegundir tengja — flokkun',
+      steps: [...lewisPractice('tegundir'), SETTLE],
+      loop: { ...EDALGOS_LOOP, answer: TEGUNDIR_SORT },
+    },
+    {
+      name: 'Tegundir tengja — val',
+      steps: [...lewisPractice('tegundir'), ...TEGUNDIR_SORT, ...NEXT_ITEM, SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    { name: 'Grindarorka — kennslusíða', steps: [{ css: '[data-level-card="grindarorka"]' }] },
+    {
+      name: 'Grindarorka — val',
+      steps: [...lewisPractice('grindarorka'), SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    {
+      name: 'Grindarorka — röð',
+      steps: [
+        ...lewisPractice('grindarorka'),
+        ...Array.from({ length: 5 }, () => [EDALGOS_FIRST, ...NEXT_ITEM]).flat(),
+        SETTLE,
+      ],
     },
     {
       name: 'Besta myndin — þíósýanatjónin',
@@ -14102,6 +14502,35 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...blokkirWrite('Kr', '5s1 4d5'),
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
+      ],
+    },
+    // Jónir og eðalgös (2026-12-30): one choice, then every ion that fits.
+    {
+      name: 'Jónir og eðalgös — skilja',
+      steps: [{ css: '[data-level-card="edalgos"]' }, SETTLE],
+    },
+    {
+      name: 'Jónir og eðalgös — jón valin',
+      steps: [...EDALGOS_OPEN, SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    {
+      name: 'Jónir og eðalgös — allar sem passa',
+      steps: [...EDALGOS_OPEN, ...edalgosPast(2), SETTLE],
+      loop: EDALGOS_LOOP,
+    },
+    {
+      name: 'Jónir og eðalgös — svarið eftir aðra tilraun',
+      steps: [
+        ...EDALGOS_OPEN,
+        ...edalgosPast(3),
+        EDALGOS_FIRST,
+        { clickRole: ['button', 'Athuga'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Reyna aftur'] },
+        WAIT_GUARD,
+        { clickRole: ['button', 'Athuga'] },
+        SETTLE,
       ],
     },
   ],

@@ -50,6 +50,16 @@ const CHAIN_FILES = [
 const EXPECTED =
   'Einingagreining → Lotukerfið → Nafnakerfið → Stilla efnajöfnur → Mólhugtakið → Reynsluformúlur → Takmarkandi hvarfefni → Útfellingarhvörf → Lausnir → Einingakeðjan';
 
+/**
+ * The course's mixed review is no step of the line (2026-12-30): it asks about what the line has
+ * taught. It stands last on the hub and prints the line with itself after it.
+ */
+const SPRING = EXPECTED.slice(EXPECTED.indexOf('Stilla efnajöfnur'));
+const REVIEW = {
+  title: 'Upprifjun í EFNA2MH03',
+  file: 'apps/games/1-ar/upprifjun-mol/src/App.tsx',
+};
+
 const MARKER = '<strong>Námsleiðin:</strong>';
 
 function chainOf(relative: string): string {
@@ -100,7 +110,12 @@ describe('the Y1 Námsleiðin chain', () => {
     ];
     // A card with `year:` opens another year's game and is no node of this year's line.
     const own = cards.filter((m) => !m[2]).map((m) => m[1]);
-    expect(own.join(' → ')).toBe(EXPECTED);
+    expect(own.join(' → ')).toBe(`${EXPECTED} → ${REVIEW.title}`);
+  });
+
+  it('ends the hub and its own line on the review', () => {
+    expect(chainOf(REVIEW.file)).toBe(`${SPRING} → Upprifjun`);
+    expect(EXPECTED.endsWith(SPRING)).toBe(true);
   });
 
   it('leaves the second-year game on the hub out of the line', () => {
@@ -122,10 +137,10 @@ describe('the Y1 Námsleiðin chain', () => {
     // So a future game cannot be added to the build and quietly skip the chain.
     const build = readFileSync(join(repoRoot, 'scripts/build-games.mjs'), 'utf8');
     const emitted = [...build.matchAll(/\['1-ar', '([a-z-]+)'/g)].map((m) => m[1]);
-    expect(emitted.length).toBe(CHAIN_FILES.length);
+    expect(emitted.length).toBe(CHAIN_FILES.length + 1);
     for (const game of emitted) {
       expect(
-        CHAIN_FILES.some((f) => f.includes(`/1-ar/${game}/`)),
+        [...CHAIN_FILES, REVIEW.file].some((f) => f.includes(`/1-ar/${game}/`)),
         `${game} is built but has no chain-string entry here`
       ).toBe(true);
     }

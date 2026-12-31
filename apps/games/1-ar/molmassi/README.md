@@ -32,6 +32,13 @@ card, and the menu sends a student who has done neither Kanna nor part 1 to it.
 | 2    | Í mól og til baka     | An intro, then seven conversion types cycled: g→mól, mól→g, mól→sameindir, sameindir→mól, mól→atóm of one element, mól→L and L→mól of a gas | 10      |
 | 3    | Dæmi í þremur skrefum | Two-step problems from a fixed pool of 15: mass→particles, particles→mass, mass→moles of one element                                        | 8       |
 
+After part 3 stands the practice **Hvar eru flest atóm?** (2026-12-30, `src/data/flestAtom.ts`),
+which the class work and the spring exams ask for: eight problems, each with four samples in moles,
+grams, particles or litres. The student picks the one with most atoms (or most atoms of one element)
+and types its moles of atoms; both must be right. A sample is a formula and an amount, and the
+rest is derived. The substance with the most moles is never the answer. Do not copy a set of samples
+from a test: tests are confidential. It is built on the shared `Sections` parts.
+
 Part 1 grades at an absolute tolerance by difficulty (0,5 / 1,0 / 2,0 g/mól); parts 2 and 3 grade
 at 5 % relative, and each field says so beside its label (`Vikmörk: ±5 %`). A periodic table with
 atomic masses is available in all three levels (the grey `Lotukerfið` button under the field); it is

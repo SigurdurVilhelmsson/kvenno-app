@@ -51,6 +51,7 @@ const ALIGNED = [
   '1-ar/molmassi',
   '1-ar/einingakedjan',
   '1-ar/takmarkandi',
+  '1-ar/upprifjun-mol',
   // Year 2
   '2-ar/kinetics',
   '2-ar/rafeindabygging',
@@ -60,6 +61,7 @@ const ALIGNED = [
   '2-ar/intermolecular-forces',
   '2-ar/hess-law',
   '2-ar/organic-nomenclature',
+  '2-ar/upprifjun-orka',
   // Year 3
   '3-ar/gas-law-challenge',
   '3-ar/jafnvaegisfasti',
@@ -187,6 +189,10 @@ describe('an aligned game uses the one word for each job', () => {
 const sharedSections = join(repoRoot, 'packages', 'shared', 'components', 'Sections');
 const read = (file: string) => withoutComments(readFileSync(file, 'utf8'));
 
+/** The two mixed reviews: a menu and the shared `ReviewSection`, with no screen of their own. */
+const REVIEWS = ['1-ar/upprifjun-mol', '2-ar/upprifjun-orka'];
+const WITH_SCREENS = ALIGNED.filter((game) => !REVIEWS.includes(game));
+
 describe('an aligned game is built from the shared parts', () => {
   it('has a shared menu and counted section that keep to the standard', () => {
     const menu = read(join(sharedSections, 'menu.tsx'));
@@ -238,7 +244,18 @@ describe('an aligned game is built from the shared parts', () => {
     expect(screens.flatMap((file) => hits(file, /\b(window\.)?confirm\(/))).toEqual([]);
   });
 
-  it.each(ALIGNED)('%s: every screen with a back control opens with SectionBar', (game) => {
+  it.each(REVIEWS)(
+    '%s: a mixed review is the shared ReviewSection and no screen of its own',
+    (game) => {
+      const app = readFileSync(join(gamesRoot, game, 'src', 'App.tsx'), 'utf8');
+      expect(app).toMatch(/<ReviewSection\b/);
+      expect(sourceFiles(join(gamesRoot, game, 'src', 'components'))).toEqual([]);
+      const shared = join(repoRoot, 'packages/shared/components/Sections/Review.tsx');
+      expect(readFileSync(shared, 'utf8')).toMatch(/<CountedSection\b/);
+    }
+  );
+
+  it.each(WITH_SCREENS)('%s: every screen with a back control opens with SectionBar', (game) => {
     // `SectionProps` and `UncountedProps` are the shared types that carry `onBack`, for a screen
     // that hands it on to a shared one.
     const screens = sourceFiles(join(gamesRoot, game, 'src', 'components')).filter((file) =>
@@ -255,7 +272,7 @@ describe('an aligned game is built from the shared parts', () => {
     }
   });
 
-  it.each(ALIGNED)('%s: a screen that reports a count ends in ResultScreen', (game) => {
+  it.each(WITH_SCREENS)('%s: a screen that reports a count ends in ResultScreen', (game) => {
     const screens = sourceFiles(join(gamesRoot, game, 'src', 'components'));
     // `SectionProps` is the shared type that carries `onComplete`. `ItemPractice`, `TaughtSection`
     // and `CountedSection` end in the result screen themselves.

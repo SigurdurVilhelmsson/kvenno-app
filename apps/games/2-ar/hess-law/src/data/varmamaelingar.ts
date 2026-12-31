@@ -9,7 +9,7 @@
 import { printDecimal } from '@shared/utils';
 
 import { SPECIFIC_HEAT, finalTemperature, heat } from '../engine/varmi';
-import { fig3, type HeatProblem } from './heat-problem';
+import { fig3, fromBook, type HeatProblem } from './heat-problem';
 
 const d = printDecimal;
 const C_WATER = SPECIFIC_HEAT.vatn;
@@ -39,7 +39,7 @@ function pan(): HeatProblem {
       `${d(Math.round(q))} J = ${fig3(q / 1000)} kJ`,
     ],
     slips: [{ value: q, text: 'Svarið þitt er í júlum. Deildu með 1000 til að fá kJ.' }],
-    source: `${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að mæla varma`,
+    source: fromBook(`${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að mæla varma`),
   };
 }
 
@@ -64,7 +64,7 @@ function unknownMetal(): HeatProblem {
       `Í töflu kennslubókarinnar yfir eðlisvarma er járn næst þessu gildi, ${d(SPECIFIC_HEAT.jarn, 3)} J/(g·°C).`,
     ],
     slips: [{ value: 1.43 / (m * dT), text: 'q var í kJ. Breyttu því í J áður en þú deilir.' }],
-    source: `${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að ákvarða aðrar stærðir`,
+    source: fromBook(`${SRC_5_1}, „Prófaðu þekkingu þína“ eftir dæmið Að ákvarða aðrar stærðir`),
   };
 }
 
@@ -101,7 +101,7 @@ function rebar(): HeatProblem {
         text: 'Stöngin kólnaði, svo hún var heitari en lokahitastigið: bættu við, dragðu ekki frá.',
       },
     ],
-    source: `${SRC_5_2}, dæmið Varmaflutningur milli efna með mismunandi hitastig`,
+    source: fromBook(`${SRC_5_2}, dæmið Varmaflutningur milli efna með mismunandi hitastig`),
   };
 }
 
@@ -137,7 +137,9 @@ function copper(): HeatProblem {
         text: 'Meðaltal hitastiganna gildir aðeins ef varmarýmdin er jöfn. Vatnið hefur miklu meiri varmarýmd en koparinn.',
       },
     ],
-    source: `${SRC_5_2}, seinna „Prófaðu þekkingu þína“ eftir dæmið Varmaflutningur milli efna`,
+    source: fromBook(
+      `${SRC_5_2}, seinna „Prófaðu þekkingu þína“ eftir dæmið Varmaflutningur milli efna`
+    ),
   };
 }
 
@@ -166,7 +168,7 @@ function neutralisation(): HeatProblem {
       { value: -q, text: SIGN_SLIP_REL },
       { value: q / 2, text: 'Báðar lausnirnar hitna: massinn er 100 g, ekki 50 g.' },
     ],
-    source: `${SRC_5_2}, dæmið Varmi sem myndast við útvermið hvarf`,
+    source: fromBook(`${SRC_5_2}, dæmið Varmi sem myndast við útvermið hvarf`),
   };
 }
 
@@ -191,7 +193,7 @@ function kcl(): HeatProblem {
       `q(hvarf) = −q(lausn) = ${fig3(q, true)} kJ. Jákvætt: upplausnin er innvermin og tekur varma úr vatninu.`,
     ],
     slips: [{ value: -q, text: SIGN_SLIP_REL }],
-    source: `${SRC_5_2}, „Prófaðu þekkingu þína“ eftir dæmið Varmaflæði í skyndikælipoka`,
+    source: fromBook(`${SRC_5_2}, „Prófaðu þekkingu þína“ eftir dæmið Varmaflæði í skyndikælipoka`),
   };
 }
 
@@ -229,7 +231,7 @@ function glucose(): HeatProblem {
         text: 'Stálhylkið hitnar líka: bættu við varmanum sem það tekur til sín.',
       },
     ],
-    source: `${SRC_5_2}, dæmið Varmamæling með sprengivarmamæli`,
+    source: fromBook(`${SRC_5_2}, dæmið Varmamæling með sprengivarmamæli`),
   };
 }
 

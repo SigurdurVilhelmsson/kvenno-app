@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { reactionEnthalpy } from '@shared/data/thermo';
 
+import { GROMM_PROBLEMS, KANNA_FUELS, heatOfMass } from '../data/gromm';
 import { ETHENE_FROM_FORMATION, TENGJAORKA_PROBLEMS } from '../data/tengjaorka';
 import { VARMAMAELINGAR_PROBLEMS } from '../data/varmamaelingar';
 import {
@@ -12,7 +13,8 @@ import {
   within,
 } from '../engine/varmi';
 
-const ALL = [...VARMAMAELINGAR_PROBLEMS, ...TENGJAORKA_PROBLEMS];
+const BOOK = [...VARMAMAELINGAR_PROBLEMS, ...TENGJAORKA_PROBLEMS];
+const ALL = [...BOOK, ...GROMM_PROBLEMS];
 const byId = (id: string) => ALL.find((p) => p.id === id)!;
 
 describe('Varmamælingar and Tengjaorka: the book’s numbers', () => {
@@ -48,8 +50,8 @@ describe('Varmamælingar and Tengjaorka: the book’s numbers', () => {
       'etylen-bruni': -1055,
       etan: -128,
     };
-    for (const p of ALL) expect(within(p.answer, book[p.id]), p.id).toBe(true);
-    expect(Object.keys(book).sort()).toEqual(ALL.map((p) => p.id).sort());
+    for (const p of BOOK) expect(within(p.answer, book[p.id]), p.id).toBe(true);
+    expect(Object.keys(book).sort()).toEqual(BOOK.map((p) => p.id).sort());
   });
 
   it('agrees with the formation enthalpy of HCl, as the teaching page says', () => {
@@ -113,5 +115,44 @@ describe('Varmamælingar and Tengjaorka: the book’s numbers', () => {
       const text = [p.setting, ...p.given, p.question, p.answerText, ...p.steps].join(' ');
       expect(text, p.id).not.toMatch(/\d\.\d/);
     }
+  });
+});
+
+describe('Frá grömmum í kJ: the game’s own problems', () => {
+  it('comes to the answers worked out by hand from the appendix and the periodic table', () => {
+    const byHand: Record<string, number> = {
+      brennisteinn: (20 / 32.06) * -296.8,
+      flugeldar: (15 / 26.98) * (-3352 / 4),
+      kalksteinn: (250 / 100.09) * 191.6,
+      'jarn-ur-oxidi': (28 / 55.85) * (-851.8 / 2),
+      ammoniak: (60 / 17.03) * (91.8 / 2),
+      'etanol-massi': (500 / 1366.9) * 46.07,
+    };
+    expect(Object.keys(byHand).sort()).toEqual(GROMM_PROBLEMS.map((p) => p.id).sort());
+    for (const p of GROMM_PROBLEMS)
+      expect(Math.abs(p.answer / byHand[p.id] - 1), p.id).toBeLessThan(0.001);
+  });
+
+  it('names the reaction with a coefficient, the reverse and the way back', () => {
+    // A coefficient of 1 hides the ratio, so most problems have another.
+    const withRatio = GROMM_PROBLEMS.filter((p) => p.steps.some((s) => /hverjum \d mólum/.test(s)));
+    expect(withRatio).toHaveLength(3);
+    expect(GROMM_PROBLEMS.filter((p) => p.answer > 0 && p.unit === 'kJ')).toHaveLength(2);
+    expect(GROMM_PROBLEMS.filter((p) => p.unit === 'g')).toHaveLength(1);
+  });
+
+  it('gives no two problems one answer, and says nothing about the book posing them', () => {
+    expect(new Set(GROMM_PROBLEMS.map((p) => p.answerText)).size).toBe(GROMM_PROBLEMS.length);
+    for (const p of GROMM_PROBLEMS) expect(p.source).not.toContain('Dæmið er úr');
+  });
+
+  it('prints molar masses rounded half up, as the class table has them', () => {
+    expect(byId('jarn-ur-oxidi').given.join(' ')).toContain('M = 55,85 g/mól');
+  });
+
+  it('uses the ΔH of hydrogen that the teaching page prints', () => {
+    const h2 = KANNA_FUELS.find((f) => f.id === 'vetni')!;
+    expect(h2.deltaH).toBe(-571.7);
+    expect(heatOfMass(h2, 4.04)).toBeCloseTo(-571.7, 0);
   });
 });

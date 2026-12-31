@@ -11299,6 +11299,72 @@ another ΔH.
 
 - [ ] Read the new line and say if a word should change.
 
+### C106. Practice the class materials ask for (2026-12-30)
+
+Siggi sent the weekly plans, class work and exams of EFNA2MH03 and EFNA2EH05 on 2026-12-30 and
+answered "Yes to 1" to building what they ask for and the games hardly trained, in the order the
+classes reach it. No question or number is copied from a test. All the Icelandic is drafted by
+Claude.
+
+**Frá grömmum í kJ** in Lögmál Hess, an `Æfing` after part 1: six problems from a mass to ΔH and
+one of them back. Varmamælingar and Tengjaorka got the `±` key with it, since an iPhone's keypad for
+numbers has no minus.
+
+- [ ] Read the practice once: the teaching page, the six problems and the four slips.
+
+**Hvar eru flest atóm?** in Mólhugtakið, an `Æfing` after part 3: eight comparisons of four samples
+given in moles, grams, particles or litres. The student picks the sample and types its moles of
+atoms, and both must be right, so a guess does not count. A right pick with a wrong number is told
+that the pick is right.
+
+- [ ] Read the practice once: the teaching page, the eight questions, the hint and the slips.
+
+**Orkurit með mörgum skrefum** in Hvarfhraði, an `Æfing` after part 3: eight questions on energy
+profiles of two and three steps. **Part 2 now asks for the unit of k** too, and an item counts only
+with it right.
+
+- [ ] Read the practice once, and part 2's box `Einingin á k` with the sentence for a wrong unit.
+- [ ] The word for the top of the curve: the game says `virkjaður komplex`, which the book and the class
+      sheets share. `ordabok.md` has `virkniástand` for the transition state, the book also says
+      `hvarfástand` and `virkjunarástand`. Which one should all of them use?
+
+**Byrjun, breyting, lok** in Takmarkandi hvarfefni, an `Æfing` after part 2: the class's mole table,
+four problems of four steps (which reactant is limiting and why, the change, what is left, the
+grams). The table prints − and + itself, so the student types only amounts.
+
+- [ ] Read the practice once: the teaching page, the four reasons offered in the first step and what
+      a wrong row is told.
+
+**Upprifjun í EFNA2MH03 and Upprifjun í EFNA2EH05**, two new games, each last on its year's page: a
+mixed set for the practice exam and one for the final, one item of each topic in a new order. The
+result links to the section that practises what was missed. Each topic has three items (17 topics in
+the first, 15 in the second), so a student meets new ones three times.
+
+- [ ] Read the items once, by playing each set or in `src/data/topics.ts` of each game.
+- [ ] Is the choice of topics right for each exam? The practice exam sets hold 9 and 12, the finals 12.
+- [ ] Open both on a real phone.
+
+**Jónir í lausn** in Lausnir, an `Æfing` after part 3 and before Lausnatilraunin: eight items from
+counting the ions of one formula unit to the molarity of an ion in a solution made from a weighed
+salt.
+
+- [ ] Read the practice once: the teaching page, the eight items and what each slip is told. The
+      word for one unit of a salt is the book's `formúlueining`.
+
+**Jónir og eðalgös** in Rafeindabygging, an `Æfing` after Gildisrafeindir og jónir: seven items on
+which ions have a noble gas's rafeindaskipan.
+
+- [ ] Read the practice once. A first-year who opens the game from the Year 1 list sees the card too,
+      though the line naming that course's sections does not mention it: should it?
+
+**Tegundir tengja and Grindarorka** in Lewis-myndir, two `Æfing` cards after Gildisrafeindir: six
+items each, on jónatengi against skautað and óskautað samgilt tengi, and on what grindarorka is and
+what decides its size.
+
+- [ ] Read both once.
+- [x] Grindarorka is given as positive, as the Icelandic book has it. The class uses the same sign
+      (Siggi, 2026-12-30).
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

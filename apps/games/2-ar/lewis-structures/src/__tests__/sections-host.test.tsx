@@ -60,7 +60,7 @@ function missEverything(container: HTMLElement) {
 describe('the menu of Lewis-myndir', () => {
   it('sets Kanna just before part 3 and Besta myndin after it', () => {
     const { container } = render(<App />);
-    expect(cards(container)).toEqual(['1', '2', 'kanna', '3', 'besta']);
+    expect(cards(container)).toEqual(['1', 'tegundir', 'grindarorka', '2', 'kanna', '3', 'besta']);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
     expect(card(container, 'besta').textContent).toContain('Æfing');
     expect(card(container, 'besta').textContent).toContain(BESTA_TITLE);

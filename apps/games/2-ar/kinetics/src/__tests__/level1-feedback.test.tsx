@@ -2,10 +2,10 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
-import { clockPastNextGuard } from './next-guard-clock';
-import { clickOption } from './playthrough';
 import { Level1 } from '../components/Level1';
 import { challenges } from '../data/level1-questions';
+import { clockPastNextGuard } from './next-guard-clock';
+import { clickOption } from './playthrough';
 
 // The row after a check ignores a press within 400 ms of appearing; these tests press at once.
 clockPastNextGuard();

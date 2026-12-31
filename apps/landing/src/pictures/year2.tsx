@@ -13,7 +13,7 @@ import {
   pool,
 } from '@kvenno/shared/components';
 
-import { Arrow, INK, Model, Text, type Atom } from './bench';
+import { Arrow, Cards, INK, Model, Text, type Atom } from './bench';
 
 /** The pictures on the second year's tiles. */
 
@@ -382,4 +382,9 @@ export function WaterBonds() {
       ))}
     </g>
   );
+}
+
+/** Cards of mixed problems. */
+export function Review() {
+  return <Cards faces={['ΔH', 'k', 'e⁻']} />;
 }

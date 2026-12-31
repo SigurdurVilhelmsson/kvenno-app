@@ -9,6 +9,8 @@ import {
   usePracticeRun,
   type PracticeRun,
 } from '../Practice';
+import type { RunStart } from '../Practice/usePracticeRun';
+import type { RunRecordOptions } from '../Practice/useRunRecord';
 
 export interface SectionProps {
   /** Called once per run, as the result opens. */
@@ -23,6 +25,12 @@ interface CountedProps extends SectionProps {
   opening?: (onDone: () => void) => ReactNode;
   /** The item the run is at. */
   children: (run: PracticeRun) => ReactNode;
+  /** How the run is recorded, where several items make one problem (`useRunRecord`). */
+  record?: RunRecordOptions;
+  /** What stands under the result, above the missed questions. */
+  after?: (run: PracticeRun) => ReactNode;
+  /** Told what starts as the section is run again: a section that draws its items draws then. */
+  onAgain?: (start: RunStart) => void;
 }
 
 /** A counted section: its opening, its items one after another, and `N af M rétt`. */
@@ -33,9 +41,12 @@ export function CountedSection({
   children,
   onComplete,
   onBack,
+  record,
+  after,
+  onAgain,
 }: CountedProps) {
   const [opened, setOpened] = useKept('CountedSection.opened', opening !== undefined);
-  const run = usePracticeRun(total);
+  const run = usePracticeRun(total, record);
 
   // The result is recorded as its screen opens, once.
   const report = useRef(onComplete);
@@ -54,8 +65,13 @@ export function CountedSection({
         correct={correctCount}
         total={total}
         onMenu={onBack}
-        onAgain={run.restart}
-      />
+        onAgain={() => {
+          const start = run.restart();
+          onAgain?.(start);
+        }}
+      >
+        {after?.(run)}
+      </ResultScreen>
     );
   }
   return (

@@ -9,8 +9,8 @@ the noble-gas shorthand, including the Cr and Cu exceptions.
 ## Structure
 
 The menu is seven cards: Kanna, three numbered parts, none gated (Siggi's ruling, 2026-08-29), the practice
-Svigrúmsmyndir after part 2, and the practices Gildisrafeindir og jónir and Blokkir lotukerfisins
-last. Kanna and Svigrúmsmyndir came on 2026-12-23; see
+Svigrúmsmyndir after part 2, and the practices Gildisrafeindir og jónir, Jónir og eðalgös (2026-12-30)
+and Blokkir lotukerfisins last. Kanna and Svigrúmsmyndir came on 2026-12-23; see
 [Kanna and Svigrúmsmyndir](#kanna-and-svigrúmsmyndir-2026-12-23) below. Blokkir lotukerfisins came
 on 2026-12-28; see [Blokkir lotukerfisins](#blokkir-lotukerfisins-2026-12-28).
 Since 2026-12-22 the game follows `docs/game-ux-standard.md`; see
@@ -222,6 +222,16 @@ usual ion; the practice asks ten questions on the shared loop, ending `N af M r�
   option carries what it would mean (`15 er sætistala fosfórs`, `Þetta er Fe²⁺`, `3d fylltist
 síðast, en hliðarmálmur missir 4s-rafeindirnar fyrst`). Options shuffle per question.
 - Terms are the book's: `gildisrafeind`, `kjarnarafeind`, `Lewis-tákn`, `katjón`, `anjón`.
+
+## Jónir og eðalgös (2026-12-30)
+
+The practice after Gildisrafeindir og jónir (`src/data/edalgos.ts`, `EdalgosScreen.tsx`), because
+EFNA2EH05's class work asks which ions have a noble gas's rafeindaskipan and the game only asked for
+one ion's skipan at a time. Seven items: the ion sulfur forms, the gas an ion matches, three items
+where every fitting ion is ticked (argon, xenon, helíum), an element found from its ion, and the ion
+that matches no gas (Zn²⁺). What an ion matches is worked out by `nobleOf` from the shared engine. A
+first wrong verdict speaks of an ion the student ticked, or says that more fit, and never names one
+that is missing. Do not take a question from a test: tests are confidential.
 
 ## Kanna and Svigrúmsmyndir (2026-12-23)
 

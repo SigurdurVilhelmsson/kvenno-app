@@ -14,7 +14,7 @@ import {
   token,
 } from '@kvenno/shared/components';
 
-import { BENCH, Balance, INK, Text } from './bench';
+import { BENCH, Balance, Cards, INK, Text } from './bench';
 
 /** The pictures on the first year's tiles: each shows the thing the game is about. */
 
@@ -457,4 +457,9 @@ export function Chain() {
       ))}
     </g>
   );
+}
+
+/** Cards of mixed problems. */
+export function Review() {
+  return <Cards faces={['mól', '→', 'M']} />;
 }

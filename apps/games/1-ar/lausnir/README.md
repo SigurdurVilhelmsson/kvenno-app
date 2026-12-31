@@ -16,8 +16,9 @@ switcher out.
 
 ## Structure
 
-Seven menu cards, none gated: Nærmynd, the practice Rafkleyfi, three numbered parts, Kanna leysni in front of part 2, and the bench
-Lausnatilraunin (2026-12-23, its own section below). Parts 1 to 3 are the original concept → prediction → calculation progression;
+Eight menu cards, none gated: Nærmynd, the practice Rafkleyfi, three numbered parts, Kanna leysni in
+front of part 2, the practice Jónir í lausn after part 3 (2026-12-30) and the bench Lausnatilraunin
+(2026-12-23, its own section below). Parts 1 to 3 are the original concept → prediction → calculation progression;
 Rafkleyfi was added on 2026-09-20.
 
 | Part | Menu name                     | What it asks                                                                              |
@@ -26,6 +27,13 @@ Rafkleyfi was added on 2026-09-20.
 | 1    | Styrkur lausnar               | Teaching page, then 6 challenges: a prediction, then a beaker set to a concentration      |
 | 2    | Hvað breytir styrk og leysni? | 12 "what happens if…?" multiple-choice scenarios, 5 on concentration and 7 on temperature |
 | 3    | Reikna styrk og þynningu      | 10 generated calculations: 4 easy, 4 medium, massaprósenta, mólhlutfall; ppm as Ítarefni  |
+
+**Jónir í lausn** (`src/data/jonir.ts`, `JonirILausn.tsx`) is what the class's spring exams ask and no
+part did: how many ions one formula unit gives, the molarity of one ion from the salt's and back,
+the moles of an ion in a volume, and an ion's molarity from a weighed salt. Eight items on the
+shared `Sections` parts. An item is a salt, an ion and an amount; the answer, slips and working are
+derived, and a salt whose charges do not cancel throws. Do not take a salt with its numbers from a
+test: tests are confidential.
 
 ## The one interface (2026-12-22)
 

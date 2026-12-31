@@ -86,7 +86,7 @@ test.describe('Year page', () => {
     for (const url of ['/efnafraedi/2-ar', '/efnafraedi/2-ar/games/']) {
       await page.goto(url);
       await expect(h1(page)).toHaveText('Efnafræði, 2. ár');
-      await expect(page.locator('main a[href*="/games/"][href*=".html"]')).toHaveCount(8);
+      await expect(page.locator('main a[href*="/games/"][href*=".html"]')).toHaveCount(9);
     }
   });
 

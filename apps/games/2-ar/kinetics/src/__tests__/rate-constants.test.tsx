@@ -2,10 +2,16 @@
 import { fireEvent, render, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 
+import { Level2 } from '../components/Level2';
+import {
+  challenges,
+  rateConstantMatches,
+  rateConstantOf,
+  rateConstantUnitOf,
+  unitForOrder,
+} from '../data/level2-questions';
 import { clockPastNextGuard } from './next-guard-clock';
 import { orderButton, playLevel2 } from './playthrough';
-import { Level2 } from '../components/Level2';
-import { challenges, rateConstantMatches, rateConstantOf } from '../data/level2-questions';
 
 /**
  * Level 2 printed a stored `correctRateConstant` after every answer, and nothing held it to the
@@ -106,12 +112,14 @@ describe('the challenges that ask for k', () => {
       const [first, second] = c.substances;
       fireEvent.click(orderButton(container, first, c.correctOrderA));
       if (second) fireEvent.click(orderButton(container, second, c.correctOrderB));
+      fireEvent.click(ui.getByRole('button', { name: rateConstantUnitOf(c) }));
       fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
       fireEvent.click(ui.getByRole('button', { name: 'Næsta' }));
     }
     const c = challenges[index];
     fireEvent.click(orderButton(container, c.substances[0], c.correctOrderA));
     fireEvent.click(orderButton(container, c.substances[1]!, c.correctOrderB));
+    fireEvent.click(ui.getByRole('button', { name: rateConstantUnitOf(c) }));
     return { ui, unmount };
   }
 
@@ -144,5 +152,44 @@ describe('the challenges that ask for k', () => {
     expect(ui.getByText('✗ (rétt: 2,0)')).toBeTruthy();
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
     unmount();
+  });
+});
+
+describe('the unit of k', () => {
+  const start = () => {
+    const { container } = render(<Level2 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const ui = within(container);
+    fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+    const [a, b] = challenges[0].substances;
+    const pick = (orderA: number, orderB: number, unit: string) => {
+      fireEvent.click(orderButton(container, a, orderA));
+      fireEvent.click(orderButton(container, b!, orderB));
+      fireEvent.click(ui.getByRole('button', { name: unit }));
+      fireEvent.click(ui.getByRole('button', { name: 'Athuga' }));
+    };
+    return { ui, pick };
+  };
+
+  it('follows from the overall order', () => {
+    expect([0, 1, 2, 3].map(unitForOrder)).toEqual(['M/s', 's⁻¹', 'M⁻¹s⁻¹', 'M⁻²s⁻¹']);
+    for (const c of challenges) expect(rateConstantUnitOf(c)).toBeTruthy();
+  });
+
+  it('is a part of the answer: right orders with a wrong unit do not count', () => {
+    const { ui, pick } = start();
+    pick(1, 2, 's⁻¹');
+    expect(ui.getByText(/^Stigin eru rétt en ekki einingin á k\./)).toBeTruthy();
+    expect(ui.queryByText(/rétt: M/)).toBeNull();
+    fireEvent.click(ui.getByRole('button', { name: 'Reyna aftur' }));
+    pick(1, 2, 'M/s');
+    expect(ui.getByText('✗ (rétt: M⁻²s⁻¹)')).toBeTruthy();
+  });
+
+  it('is not named as a slip of its own when it fits the wrong orders picked', () => {
+    const { ui, pick } = start();
+    pick(1, 1, 'M⁻¹s⁻¹');
+    expect(
+      ui.getByText(/^Skoðaðu aftur stigið með tilliti til B\..*breytist með stigunum\.$/)
+    ).toBeTruthy();
   });
 });

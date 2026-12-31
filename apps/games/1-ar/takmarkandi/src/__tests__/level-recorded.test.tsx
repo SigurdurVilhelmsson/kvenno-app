@@ -74,6 +74,7 @@ describe('the menu', () => {
       'blodrur',
       '1',
       '2',
+      'moltafla',
       '3',
       'alOgKopar',
     ]);
