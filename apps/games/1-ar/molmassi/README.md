@@ -200,6 +200,14 @@ and a boat of each element in its own colour (`KannaViews.tsx`). The heaps of sc
 laid out the same way, so two of them compare. The balance is the shared `BalanceView`, and what is
 on its pan is drawn in its coordinates: the pan's top is y = 44.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: from grams to a count of atoms, and two tasks that compare samples or explain a number in words. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## Open
 
 - **Kanna's wording and choices** await Siggi: `docs/REVIEW-QUEUE.md` C36.

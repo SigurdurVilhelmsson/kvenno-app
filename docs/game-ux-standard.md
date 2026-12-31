@@ -508,6 +508,18 @@ the step row on the right, so a scene shows whole at 1366 by 768 and the page do
 `Áfram` (Siggi's report of 2026-12-24 on pH Títrun's Nærmynd). Jafnvægisfastinn's one-view
 Nærmynd also carries the orange `Til baka í valmynd` under its controls there.
 
+**Leystu á blaði** (`PaperSection` in `@shared/components/PaperTasks`; Siggi, 2026-12-31: "3 tasks
+per game look right"). Three tasks the student solves on paper, for what a game cannot mark:
+working shown in full, a drawing, a reason in words. `Sjá lausnina` opens a model answer and a
+checklist of three to five lines, each something that can be seen on the paper. Nothing is counted
+or graded, so it ends `Lokið` and names what was not ticked; the line `Merkt við 2 af 5` over the
+list only says how many are. The card is `PaperCard`. Numbers are
+the game's own, each worked out from the ones printed before it, and never from a class test.
+A calculation task has two or three versions, written out rather than drawn at random so every answer
+can be read; the next one stands there once the answer to the last has been seen. A drawing or an
+explanation has one. A polarity arrow is drawn beside its bond, never on it.
+`paper-tasks.test.tsx` plays every one and works out every sum of the answers again.
+
 ### 3. Result
 
 `ResultScreen`: the section's name, `N af M rétt`, then `Til baka í valmynd` (orange) and

@@ -67,7 +67,8 @@ const WRONG: [RegExp, string][] = [
  * Lewis part, 2026-10-01). Each is settled by `ordabok.md` or by the textbook's
  * ch. 7, whose section m68740 is titled "Formlegar hleðslur og vokmyndir":
  * eintengi/tvítengi/þrítengi 473/252/73 against 0 for the `tengsl` phrasing,
- * formleg hleðsla 67 to 0, vokmynd and vokblendingur 41 against 3, áttund 42.
+ * formleg hleðsla 67 to 0, vokmynd and vokblendingur 41 against 3. The octet is `áttuhvolf` by
+ * Siggi's ruling of 2026-12-31, where the book has another word.
  * An expanded octet is an `ofgild sameind` with "fleiri en átta rafeindir".
  * Scoped to this game: vsepr-geometry and intermolecular-forces still use some
  * of these words and are open under the same decision.
@@ -77,7 +78,7 @@ const GAME_WORDS: [RegExp, string][] = [
   [/formhleðsl/i, 'formleg hleðsla'],
   [/samsvörun/i, 'vok, vokmynd, vokblendingur'],
   [/stækk\w* átt/i, 'ofgild sameind, fleiri en átta rafeindir'],
-  [/\báttu\b/, 'áttund'],
+  [/\báttu\b/, 'áttuhvolf'],
 ];
 
 /**

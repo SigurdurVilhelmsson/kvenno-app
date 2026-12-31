@@ -76,6 +76,7 @@ describe('the menu', () => {
       '2',
       'moltafla',
       '3',
+      'blad',
       'alOgKopar',
     ]);
     for (const level of [1, 2, 3] as const) {

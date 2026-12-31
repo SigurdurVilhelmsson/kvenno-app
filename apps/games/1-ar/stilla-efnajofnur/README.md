@@ -296,6 +296,14 @@ head in it, and the bench says in words what happens between two of them
 (`VetnisbekkurViews.tsx`). The molecules in the tray are balls in the colours all the games give the
 elements.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: balance and count the atoms in a table, equations from a description, and a drawing of the molecules. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## Open
 
 - **The counter can be chased.** The August review noted the atom counter is never gated, so a

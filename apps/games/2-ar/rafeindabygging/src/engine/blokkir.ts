@@ -138,7 +138,7 @@ export function writtenSlip({ core, subshells }: Written, z: number): string {
   const coreZ = PERIODIC_TABLE.find((e) => e.symbol === core)?.z ?? 0;
 
   if (coreZ > z) {
-    return `[${core}] er á eftir frumefninu í lotukerfinu. Styttingin byrjar á eðalgasinu á undan því.`;
+    return `[${core}] er á eftir frumefninu í lotukerfinu. Þéttaða formið byrjar á eðalgasinu á undan því.`;
   }
   if (core !== right.symbol) {
     return `[${core}] er ekki eðalgasið næst á undan frumefninu. Rétta eðalgasið er síðast í lotunni fyrir ofan.`;
@@ -192,7 +192,7 @@ export function unreadableWritten({ core, subshells }: Written): string | null {
   if (subshells === null) {
     return 'Þetta er ekki hægt að lesa sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda, með bili á milli, t.d. 4s2 3d7.';
   }
-  if (core === null) return 'Veldu eðalgasið sem styttingin byrjar á.';
+  if (core === null) return 'Veldu eðalgasið sem þéttaða formið byrjar á.';
   return null;
 }
 

@@ -2423,6 +2423,12 @@ official element names (https://www.visindavefur.is/svar.php?id=89909): `liþíu
 `gallíum`, never `litíum`, `teknetín` or `gallín`. All but `leitni` and `afstaða` are platform
 rows.
 
+**Four more on 2026-12-31, Siggi's corrections to the paper tasks**, swept in every game and all
+platform rows: `dívetnissúlfíð` for H₂S, not `brennisteinsvetni` or `vetnissúlfíð`; `toppur` for the
+peak of an orkurit, not `tindur`; `þéttað form` for the condensed electron configuration (`[Ne] 3s²`);
+and `áttuhvolf` for the octet, against the book (feminine to NEUTER: `ná áttuhvolfi`, `áttuhvolfið
+gengur fyrir`). The rule itself is still `áttureglan`.
+
 **Organic names follow the class booklet since 2026-12-23** (Siggi: "Use the IUPAC numbering and
 hyphen rules, and the Icelandic endings, per the booklet"; the booklet is the naming handout for
 EFNA2EH05's IUPAC week). A number stands directly before the part it places (`bút-1-en`,

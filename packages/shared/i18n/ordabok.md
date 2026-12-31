@@ -143,6 +143,7 @@ concentrated acid/base;megn sýra
 concentrated base;megn basi
 concentration;styrkur
 condensation;þétting
+condensed electron configuration;þéttað form rafeindaskipanar
 conductivity;rafleiðni
 configurational diastereomer;fjölhverfa
 conformation;stelling
@@ -339,6 +340,7 @@ hydrogen chloride;vetnisklóríð
 hydrogen cyanide;vetnissýaníð
 hydrogen fluoride;vetnisflúoríð
 hydrogen phosphate;vetnisfosfat
+hydrogen sulfide;dívetnissúlfíð
 hydrogenation;vetnun
 hydrolysis;vatnsrof
 hydrophilic;vatnssækinn
@@ -486,7 +488,7 @@ nuclide;kjarnategund
 numbering;númerun
 octahedral;áttflötungur
 octahedral;áttflötungslaga
-octet;áttund
+octet;áttuhvolf
 orbital;svigrúm
 orbital diagram;svigrúmsmynd
 orbital hybridization;svigrúmablöndun
@@ -510,6 +512,7 @@ particle;eind
 particle accelerator;eindahraðall
 Pasteur pipette;Pasteur pípetta
 Pauli exclusion principle;einsetulögmál Paulis
+peak of an energy profile;toppur
 pear flask;peruflaska
 percent dissociation;klofnunarhlutfall
 percent yield;prósentuheimtur

@@ -282,6 +282,15 @@ address takes the mark off.
 - **Molecularity** (the rate law of an elementary step) is the one ch. 12 gap the plan listed that
   this does not cover. It is queued as a small follow-up.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`components/BladScreen.tsx`, `data/bladaverkefni.ts`): a rate law and k
+with its unit, an energy profile to draw, and a reason in words. The class's tests ask for all three
+and no other section can mark them. The student opens the model answer, ticks what the paper shows
+and ends on `Lokið` with a list of what was not ticked. Nothing is graded, counted or saved past the
+run. The numbers are the game's own, never a test's. This was the sample Siggi
+judged before the other games of the two courses got theirs.
+
 ## Orkurit með mörgum skrefum (2026-12-30)
 
 A practice after part 3 (`components/OrkuritScreen.tsx`, on the shared `Sections` parts), since the

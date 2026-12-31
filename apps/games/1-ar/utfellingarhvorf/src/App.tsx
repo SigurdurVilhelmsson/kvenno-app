@@ -10,12 +10,14 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BladScreen } from './components/BladScreen';
 import { GLOSIN_TITLE, GlosinScreen } from './components/GlosinScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { NaermyndScreen } from './components/NaermyndScreen';
@@ -33,6 +35,7 @@ const SCREENS = [
   'beita',
   'glosin',
   'flokkar',
+  'blad',
 ] as const;
 type Screen = (typeof SCREENS)[number];
 
@@ -253,6 +256,8 @@ function App() {
                   data-phase-card="flokkar"
                   onClick={() => setScreen('flokkar')}
                 />
+
+                <PaperCard onClick={() => setScreen('blad')} />
               </div>
             </CoreParts>
 
@@ -281,6 +286,8 @@ function App() {
             )}
           </div>
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'naermynd' && <NaermyndScreen onBack={backToMenu} />}
 

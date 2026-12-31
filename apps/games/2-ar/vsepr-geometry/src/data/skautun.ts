@@ -88,7 +88,7 @@ export const SKAUTUN_ITEMS: SkautunItem[] = [
   {
     id: 'h2s',
     formula: 'H₂S',
-    name: 'Brennisteinsvetni',
+    name: 'Dívetnissúlfíð',
     shape: 'bent',
     central: 'S',
     outer: ['H', 'H'],
@@ -322,6 +322,6 @@ export const BOND_MOMENT =
 
 /** How an arrow is drawn, for the reference beside the questions. */
 export const ARROW_RULE =
-  'Tvískautsvægi tengis er teiknað sem ör eftir tenginu, að rafneikvæðara atóminu. Örin er því lengri sem munurinn á rafneikvæðni er meiri.';
+  'Tvískautsvægi tengis er teiknað sem ör samsíða tenginu, að rafneikvæðara atóminu. Örin er því lengri sem munurinn á rafneikvæðni er meiri.';
 
 export const QUESTION = 'Er sameindin skautuð og hvar er þá neikvæði endinn?';

@@ -9,10 +9,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { FromDescription } from './components/FromDescription';
 import { JafnaMyndScreen } from './components/JafnaMyndScreen';
 import { KannaScreen } from './components/KannaScreen';
@@ -34,6 +36,7 @@ const SCREENS = [
   'description',
   'kinds',
   'vetni',
+  'blad',
 ] as const;
 type AppMode = (typeof SCREENS)[number];
 type LevelNumber = 1 | 2 | 3;
@@ -189,6 +192,8 @@ function App() {
     );
   }
 
+  if (mode === 'blad') return <BladScreen onBack={toMenu} />;
+
   if (mode === 'vetni') {
     return (
       <Vetnisbekkur
@@ -292,6 +297,8 @@ function App() {
                   : null
               }
             />
+
+            <PaperCard onClick={() => setMode('blad')} />
 
             {/* The bench for the class lab Framleiðsla vetnis. Not a level: it is never
               marked done. */}

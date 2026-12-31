@@ -311,6 +311,17 @@ describe('the cards beside the levels', () => {
       [...container.querySelectorAll('[data-level-card]')].map((el) =>
         el.getAttribute('data-level-card')
       )
-    ).toEqual(['kanna', '1', 'vetnistengi', '2', '3', 'naermynd', 'fasar', 'leysni', 'lausnir']);
+    ).toEqual([
+      'kanna',
+      '1',
+      'vetnistengi',
+      '2',
+      '3',
+      'naermynd',
+      'fasar',
+      'leysni',
+      'blad',
+      'lausnir',
+    ]);
   });
 });

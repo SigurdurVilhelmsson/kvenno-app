@@ -411,6 +411,14 @@ by two readers who saw only the pictures. The new Icelandic is in `docs/REVIEW-Q
 `clarity.test.tsx` holds the ladder's order to the order the grader uses, the tables to their n and
 the pages to the names they must explain.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: the electrons of phosphorus with Hund's rule, which sets
+of quantum numbers are possible, and why calcium forms Ca²⁺. Nothing is counted, so it ends `Lokið`.
+The screen is shared (`@shared/components/PaperTasks`). None of it comes from a class test. `paper-
+tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 - **Energy ordering has little practice.** Why 4s fills before 3d is a teaching panel in part 2;

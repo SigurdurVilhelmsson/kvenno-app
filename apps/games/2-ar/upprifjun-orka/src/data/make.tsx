@@ -347,7 +347,7 @@ export function slowBarrier(id: string, profile: Profile): AnyTask {
     slips: [
       {
         value: profile[2 * step - 1],
-        text: 'Þetta er hæð tindsins frá núlli. Virkjunarorka skrefs er mæld frá dalnum á undan.',
+        text: 'Þetta er hæð toppsins frá núlli. Virkjunarorka skrefs er mæld frá dalnum á undan.',
       },
       ...energies
         .filter((_, i) => i !== step - 1)
@@ -356,7 +356,7 @@ export function slowBarrier(id: string, profile: Profile): AnyTask {
           text: 'Þetta er virkjunarorka annars skrefs. Hvort skrefið er hægara?',
         })),
     ],
-    general: 'Virkjunarorka skrefs er munurinn á tindinum og dalnum á undan honum.',
+    general: 'Virkjunarorka skrefs er munurinn á toppnum og dalnum á undan honum.',
     hint: 'Reiknaðu virkjunarorku hvors skrefs. Hvað einkennir hægasta skrefið?',
     why: `Skrefin hafa virkjunarorkuna ${energies.join(' og ')} kJ/mól. Skref ${step} er með þá mestu, svo það er hægast.`,
     given: picture(profile),
@@ -376,7 +376,7 @@ export function profileEnthalpy(id: string, profile: Profile): AnyTask {
       { value: -raw, text: 'Talan er rétt en formerkið ekki. Fer orkan upp eða niður?' },
       { value: profile[1] - profile[0], text: 'Þetta er virkjunarorka fyrsta skrefsins.' },
     ],
-    general: 'Berðu saman orku myndefna og hvarfefna. Tindarnir skipta ekki máli.',
+    general: 'Berðu saman orku myndefna og hvarfefna. Topparnir skipta ekki máli.',
     hint: 'ΔH fer aðeins eftir endunum tveimur á ferlinum.',
     why: `Myndefnin eru í ${energyText(profile[profile.length - 1])} og hvarfefnin í ${energyText(profile[0])} kJ/mól, svo ΔH = ${energyText(raw)} kJ/mól.`,
     given: picture(profile),
@@ -399,7 +399,7 @@ export function whichIsSlow(id: string, profile: Profile): AnyTask {
         why:
           i + 1 === slow
             ? `Virkjunarorkan er ${energies.join(', ')} kJ/mól í þessari röð. Hún er mest í skrefi ${slow}.`
-            : 'Mældu hvert skref frá dalnum á undan tindinum, ekki frá núlli.',
+            : 'Mældu hvert skref frá dalnum á undan toppnum, ekki frá núlli.',
       })),
     },
     picture(profile)

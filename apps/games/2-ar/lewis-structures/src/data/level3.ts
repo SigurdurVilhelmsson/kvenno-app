@@ -217,7 +217,7 @@ export const challenges: Level3Challenge[] = [
     type: 'best_structure',
     molecule: 'CO',
     description:
-      'Hér eru tvær Lewis-myndir fyrir kolmónoxíð, með formlegri hleðslu hvers atóms. Gættu bæði að áttundinni og formlegu hleðslunum.',
+      'Hér eru tvær Lewis-myndir fyrir kolmónoxíð, með formlegri hleðslu hvers atóms. Gættu bæði að áttuhvolfinu og formlegu hleðslunum.',
     structures: [
       {
         id: 'triple',
@@ -231,7 +231,8 @@ export const challenges: Level3Challenge[] = [
           { atom: 'O', charge: +1 },
         ],
         isPreferred: true,
-        explanation: 'Með þrítengi fá bæði atómin áttund, þótt formlegu hleðslurnar séu ekki núll.',
+        explanation:
+          'Með þrítengi fá bæði atómin áttuhvolf, þótt formlegu hleðslurnar séu ekki núll.',
       },
       {
         id: 'double',
@@ -245,7 +246,7 @@ export const challenges: Level3Challenge[] = [
           { atom: 'O', charge: 0 },
         ],
         isPreferred: false,
-        explanation: 'Kolefni hefur aðeins 6 rafeindir og nær ekki áttund.',
+        explanation: 'Kolefni hefur aðeins 6 rafeindir og nær ekki áttuhvolfi.',
       },
     ],
     question: 'Hvor myndin er æskilegri fyrir CO?',
@@ -261,12 +262,12 @@ export const challenges: Level3Challenge[] = [
         text: 'C=O með tvítengi',
         correct: false,
         explanation:
-          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í ótengda parinu og nær ekki áttund.',
+          'C hefur þá aðeins 6 rafeindir í kringum sig, 4 í tvítenginu og 2 í ótengda parinu og nær ekki áttuhvolfi.',
       },
     ],
-    hint: 'Áttundin gengur fyrir: formlegu hleðslurnar skera aðeins úr þegar hvert atóm hefur áttund.',
+    hint: 'Áttuhvolfið gengur fyrir: formlegu hleðslurnar skera aðeins úr þegar hvert atóm hefur áttuhvolf.',
     explanation:
-      'Með þrítengi hafa bæði atómin áttund. Það vegur þyngra en hitt, að formlegu hleðslurnar eru þá −1 á C og +1 á O. Með tvítengi hefur C aðeins 6 rafeindir í kringum sig.',
+      'Með þrítengi hafa bæði atómin áttuhvolf. Það vegur þyngra en hitt, að formlegu hleðslurnar eru þá −1 á C og +1 á O. Með tvítengi hefur C aðeins 6 rafeindir í kringum sig.',
   },
   {
     id: 8,
@@ -274,7 +275,7 @@ export const challenges: Level3Challenge[] = [
     type: 'best_structure',
     molecule: 'SCN⁻',
     description:
-      'Þíósýanatjónina má teikna á nokkra vegu þannig að hvert atóm hafi áttund. Þá skera formlegu hleðslurnar úr.',
+      'Þíósýanatjónina má teikna á nokkra vegu þannig að hvert atóm hafi áttuhvolf. Þá skera formlegu hleðslurnar úr.',
     question: 'Hvað einkennir bestu myndina?',
     correctAnswer: 'minimize',
     options: [
@@ -300,7 +301,7 @@ export const challenges: Level3Challenge[] = [
     hint: 'Því minni sem formlegu hleðslurnar eru, því betri er myndin.',
     hintSettles: 'answer',
     explanation:
-      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af myndunum sem standast það er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
+      'Fyrst er gáð að því að hvert atóm hafi áttuhvolf, þar sem það er hægt. Af myndunum sem standast það er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
   },
   {
     id: 5,

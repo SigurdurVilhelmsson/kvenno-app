@@ -349,13 +349,16 @@ describe('the menu', () => {
       'level3',
       'alcohols',
       'acids',
+      'blad',
       'halogens',
       'amines',
       'forms',
       'structure',
     ]);
     expect(card(container, 'build')).toMatch(/^.?\s*Æfing|Æfing/);
-    const practices = cards.filter((id) => !id!.startsWith('level') && id !== 'build') as string[];
+    const practices = cards.filter(
+      (id) => !id!.startsWith('level') && id !== 'build' && id !== 'blad'
+    ) as string[];
     expect(practices).toHaveLength(11);
     for (const practice of practices) {
       expect(card(container, practice)).toContain('Æfing');

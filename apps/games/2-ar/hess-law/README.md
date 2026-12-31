@@ -437,6 +437,14 @@ Siggi asked that every word and picture explain itself and mean the same in ever
   The readings turn back, and the last one was as likely a guess. It also says where q(heild) came
   from, and what a minus in `Munur` means.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: two given equations combined into a third, ΔH° from
+myndunarvermi and then the heat from a mass, and a calorimeter measurement. Nothing is counted, so
+it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`). None of it comes from a
+class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 - **Icelandic only since 2026-12-24** (Siggi: the switcher and the English and Polish text are

@@ -10,10 +10,12 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { FraGrommum, GROMM_TITLE } from './components/FraGrommum';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
@@ -38,6 +40,7 @@ const SCREENS = [
   'tengjaorka',
   'varmabekkur',
   'tvaerleidir',
+  'blad',
 ] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
@@ -180,6 +183,7 @@ function App() {
   };
 
   // Every section screen opens with its own SectionBar and carries no game header.
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'varmamaelingar') {
     return (
       <Varmamaelingar
@@ -390,6 +394,7 @@ function App() {
                 result={practiceResult('tengjaorka')}
               />
 
+              <PaperCard onClick={() => setActiveLevel('blad')} />
               {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
               <MenuCard
                 tone="tilraun"

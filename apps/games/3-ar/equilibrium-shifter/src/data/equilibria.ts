@@ -598,7 +598,7 @@ export const equilibria: Equilibrium[] = [
   {
     id: 20,
     equation: '2H₂S(g) + 3O₂(g) ⇌ 2H₂O(g) + 2SO₂(g)',
-    nameIs: 'Oxun brennisteinsvetnis',
+    nameIs: 'Oxun dívetnissúlfíðs',
     difficulty: 'intermediate',
     reactants: [
       { formula: 'H₂S', coefficient: 2, phase: 'g' },
@@ -616,7 +616,7 @@ export const equilibria: Equilibrium[] = [
       reactants: 5,
       products: 4,
     },
-    descriptionIs: 'Brennisteinsvetni lyktar eins og rotin egg. Hér brennur það í súrefni.',
+    descriptionIs: 'Dívetnissúlfíð lyktar eins og rotin egg. Hér brennur það í súrefni.',
     possibleStresses: [
       { type: 'add-reactant', target: 'H₂S' },
       { type: 'increase-temp', target: null },

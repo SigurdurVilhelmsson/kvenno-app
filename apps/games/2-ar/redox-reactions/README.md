@@ -365,6 +365,15 @@ prediction has been shown.
   hluti explains them in its equation's answer: CuCl₂(aq) is a slightly acidic solution (the book's
   chapter 14), so some vetnisgas forms beside the copper.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: oxidation numbers with the working, what is oxidised and
+reduced in one reaction, and an iron nail against a silver wire. No whole redox equation is
+balanced, since that is Ítarefni here. Nothing is counted, so it ends `Lokið`. The screen is shared
+(`@shared/components/PaperTasks`). None of it comes from a class test. `paper-tasks.test.tsx` plays
+the section and works out every sum again.
+
 ## Open
 
 - **Electrolysis and Faraday's laws, batteries and corrosion** are absent (the rest of the

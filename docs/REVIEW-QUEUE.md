@@ -11418,6 +11418,21 @@ menus of the four spring courses carry it; `core-parts.test.tsx` holds the list.
       plans.
 - [ ] Look at one menu on a real phone and in Safari.
 
+### C109. Leystu á blaði: paper tasks with a model answer (2026-12-31)
+
+Siggi judged the sample in Hvarfhraði ("Checklists look ok and 3 tasks per game look right"), and
+the games of EFNA2MH03 and EFNA2EH05 get three tasks each.
+He then asked for versions ("Then add the versions"): a calculation task has two or three,
+written out and checked, and a drawing or an explanation has one. His corrections the same day:
+`dívetnissúlfíð` for H₂S, `toppur` for the peak of an orkurit, `þéttað form` for the short electron
+configuration, `áttuhvolf` for the octet, and each polarity arrow drawn beside its bond.
+
+- [ ] Read the tasks, model answers and checklists. All were drafted by Claude.
+- [ ] Say whether the model answers show the working the way it is marked in class.
+- [ ] Say whether `áttureglan` and `Vetnissúlfíðsýra` (H₂S in water, in Nafnakerfið) keep their
+      names. Both were left as they are.
+- [ ] Try one on a real phone and in Safari.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

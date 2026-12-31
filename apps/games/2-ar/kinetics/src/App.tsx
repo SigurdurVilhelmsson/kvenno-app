@@ -8,10 +8,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { ARRHENIUS_TITLE, HEILDUN_TITLE, HeildunScreen } from './components/HeildunScreen';
 import { HRADABEKKUR_TITLE, Hradabekkur } from './components/Hradabekkur';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
@@ -29,6 +31,7 @@ const SCREENS = [
   'arrhenius',
   'heildun',
   'orkurit',
+  'blad',
   'hradabekkur',
   'level1',
   'level2',
@@ -169,6 +172,7 @@ function App() {
       />
     );
   }
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'naermynd') {
     return <NaermyndScreen onBack={toMenu} />;
   }
@@ -290,6 +294,8 @@ function App() {
                     : null
                 }
               />
+
+              <PaperCard onClick={() => setActiveLevel('blad')} />
 
               {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
                 it is never marked done and counts toward nothing. */}

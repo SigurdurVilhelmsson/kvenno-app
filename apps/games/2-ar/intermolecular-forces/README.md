@@ -446,6 +446,14 @@ all three").
 - **Statements put right:** a soap bubble does not show water's high surface tension, which soap
   lowers (it is a drop of water now), and not every ionic compound dissolves in water.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: three boiling points ranked, a hydrogen bond drawn, and
+the halogens' states. Nothing is counted, so it ends `Lokið`. The screen is shared
+(`@shared/components/PaperTasks`). None of it comes from a class test. `paper-tasks.test.tsx` plays
+the section and works out every sum again.
+
 ## Open
 
 - **Kanna, Hvar verkar vetnistengið? and Nærmynd's prediction are Claude's drafts**

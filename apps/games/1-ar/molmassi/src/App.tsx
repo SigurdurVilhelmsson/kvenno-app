@@ -7,10 +7,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { FlestAtom } from './components/FlestAtom';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { Level1 } from './components/Level1';
@@ -19,7 +21,7 @@ import { Level3 } from './components/Level3';
 import { FLEST_TITLE } from './data/flestAtom';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'kanna', 'level1', 'level2', 'level3', 'flest'] as const;
+const SCREENS = ['menu', 'kanna', 'level1', 'level2', 'level3', 'flest', 'blad'] as const;
 type AppMode = (typeof SCREENS)[number];
 
 /**
@@ -143,6 +145,8 @@ function App() {
     return <Level3 title={LEVEL_TEXT[3].title} onBack={toMenu} onComplete={recordLevel(3)} />;
   }
 
+  if (mode === 'blad') return <BladScreen onBack={toMenu} />;
+
   if (mode === 'flest') {
     return (
       <FlestAtom
@@ -218,6 +222,8 @@ function App() {
                   : resultLabel(progress.flestCorrect, progress.flestTotal)
               }
             />
+
+            <PaperCard onClick={() => setMode('blad')} />
           </div>
         </CoreParts>
 

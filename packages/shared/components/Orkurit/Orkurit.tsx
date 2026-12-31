@@ -11,7 +11,7 @@ const CURVE = '#57534e';
 const WITH_CATALYST = '#0f766e';
 const NAMES = {
   hvarfefni: 'hvarfefni',
-  tindur: 'tindur',
+  toppur: 'toppur',
   milliefni: 'dalur',
   myndefni: 'myndefni',
 } as const;

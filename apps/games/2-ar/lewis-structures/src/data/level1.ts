@@ -90,11 +90,11 @@ export const challenges: Level1Challenge[] = [
       topic: 'Halógenar eru í flokki 17 í lotukerfinu.',
       strategy: 'Finndu klór og athugaðu hvaða flokki það tilheyrir.',
       method: 'Klór er halógen í flokki 17. Gildisrafeindir = 17 − 10 = 7.',
-      solution: 'Cl hefur 7 gildisrafeindir og þarf því 1 rafeind í viðbót til að ná áttund.',
+      solution: 'Cl hefur 7 gildisrafeindir og þarf því 1 rafeind í viðbót til að ná áttuhvolfi.',
     },
     revealsAt: 3,
     explanation:
-      'Cl er í flokki 17, svo gildisrafeindirnar eru 17 − 10 = 7. Halógenar þurfa 1 rafeind í viðbót til að ná áttund.',
+      'Cl er í flokki 17, svo gildisrafeindirnar eru 17 − 10 = 7. Halógenar þurfa 1 rafeind í viðbót til að ná áttuhvolfi.',
   },
   {
     id: 3,

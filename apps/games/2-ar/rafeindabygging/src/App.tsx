@@ -10,10 +10,12 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { BlokkirScreen } from './components/BlokkirScreen';
 import { EdalgosScreen } from './components/EdalgosScreen';
 import { GILDI_TITLE, GildiScreen } from './components/GildiScreen';
@@ -40,6 +42,7 @@ const SCREENS = [
   'blokkir',
   'gildi',
   'edalgos',
+  'blad',
 ] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
@@ -79,8 +82,7 @@ const LEVELS: {
     icon: '📋',
     title: LEVEL3_TITLE,
     subtitle: 'Tengdu sæti í lotukerfinu við rafeindaskipan',
-    description:
-      'Styttu rafeindaskipanina með eðalgasi og sjáðu tvær undantekningar, króm og kopar.',
+    description: 'Notaðu þéttað form rafeindaskipanar og sjáðu tvær undantekningar, króm og kopar.',
   },
 ];
 
@@ -107,7 +109,7 @@ function openedFrom(): '1' | '3' | null {
 }
 
 /** Part 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
-export const YEAR_1_LEVEL3 = 'Styttu rafeindaskipanina með eðalgasi.';
+export const YEAR_1_LEVEL3 = 'Notaðu þéttað form rafeindaskipanar.';
 
 /** Kanna, Svigrúmsmyndir and Blokkir lotukerfisins bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =
@@ -172,6 +174,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'kanna') {
     return (
       <main className={SECTION_PAGE}>
@@ -375,6 +378,7 @@ function App() {
                     : null
                 }
               />
+              <PaperCard onClick={() => setActiveLevel('blad')} />
 
               {/* Last, as the names and order Siggi approved on 2026-12-28 have it: the short form for
                 the elements past strontíum, with the d and f blocks (EFNA3RL05's first week). Counted

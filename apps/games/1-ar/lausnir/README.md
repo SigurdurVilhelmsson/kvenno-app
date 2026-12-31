@@ -388,6 +388,14 @@ Every screen was read cold with the five questions of `docs/game-ux-standard.md`
   has been filled from it, and the salt on the balance has its own colour (`crystals`). The line of
   the Mæliblað that the step fills is lit.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: making up and diluting a solution, what goes wrong with the water added first, and the molarity of the ions of a salt. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## Open
 
 - **The gas figures have no recorded source.** Their basis is a total pressure of 1 atm, the water's

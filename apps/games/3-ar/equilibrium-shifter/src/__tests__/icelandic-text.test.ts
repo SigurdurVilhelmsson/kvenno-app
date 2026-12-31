@@ -86,7 +86,7 @@ const BANNED: Array<{ pattern: RegExp; why: string }> = [
   { pattern: /puffer/i, why: 'stuðpúði — the accentless loanword escapes the platform ban' },
   { pattern: /fjölyfirborð/i, why: 'misleit hvötun (ordabok: heterogeneous, catalysis)' },
   { pattern: /þynningarefna/i, why: 'flókajón (ordabok: complex ion)' },
-  { pattern: /vetisbrenn/i, why: 'brennisteinsvetni (corpus)' },
+  { pattern: /vetisbrenn/i, why: 'dívetnissúlfíð (ruled 2026-12-31)' },
   { pattern: /vetniframleið/i, why: 'vetnisframleiðsla' },
   // Grammar and spelling.
   { pattern: /enginn tímatakmörkun/i, why: 'takmörkun is feminine: engin' },

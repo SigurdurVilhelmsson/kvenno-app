@@ -980,6 +980,28 @@ const ORKURIT_ANSWERS: ScreenStep[] = [
   { fill: ['[data-lab-field] input', '1'] },
   { fill: ['[data-lab-field] input', '1'] },
 ];
+/** Leystu á blaði, the same in every game that has it: task n, with the answer open. */
+const BLAD_OPEN: ScreenStep[] = [{ css: '[data-level-card="blad"]' }, { wait: 450 }];
+const BLAD_ANSWER: ScreenStep[] = [{ clickRole: ['button', 'Sjá lausnina'] }, { wait: 500 }];
+const bladAnswer = (n: number): ScreenStep[] => [
+  ...BLAD_OPEN,
+  ...Array.from({ length: n - 1 }, (): ScreenStep[] => [
+    ...BLAD_ANSWER,
+    { clickRole: ['button', 'Næsta'] },
+    { wait: 450 },
+  ]).flat(),
+  ...BLAD_ANSWER,
+];
+const BLAD_PATHS = [
+  { name: 'Blað — verkefni', steps: BLAD_OPEN },
+  { name: 'Blað — lausn 1', steps: bladAnswer(1) },
+  { name: 'Blað — lausn 2', steps: bladAnswer(2) },
+  { name: 'Blað — lausn 3', steps: bladAnswer(3) },
+  {
+    name: 'Blað — lokið',
+    steps: [...bladAnswer(3), { clickRole: ['button', 'Sjá niðurstöður'] }, { wait: 300 }],
+  },
+] satisfies { name: string; steps: ScreenStep[] }[];
 const orkuritItem = (n: number): ScreenStep[] => [
   ...ORKURIT_OPEN,
   { clickRole: ['button', 'Byrja'] },
@@ -5854,6 +5876,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    ...BLAD_PATHS,
   ],
   '1-ar/reynsluformulur': [
     {
@@ -6268,6 +6291,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     { name: 'Kanna — spá um lengri bút', steps: DEIGLA_LONGER, loop: EXPLORE_PREDICTION },
     { name: 'Kanna — spá um atómin', steps: DEIGLA_ATOMS, loop: EXPLORE_PREDICTION },
+    ...BLAD_PATHS,
   ],
   '1-ar/utfellingarhvorf': [
     {
@@ -6883,6 +6907,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Athuga'] },
       ],
     },
+    ...BLAD_PATHS,
   ],
   '1-ar/stilla-efnajofnur': [
     {
@@ -7379,6 +7404,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       },
     },
     { name: 'Jafna og mynd — niðurstöður', steps: myndPast(8) },
+    ...BLAD_PATHS,
   ],
   '1-ar/takmarkandi': [
     {
@@ -7697,6 +7723,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     },
     { name: 'Þrjár blöðrur — spá um grömm', steps: BLODRUR_GRAMS, loop: EXPLORE_PREDICTION },
     { name: 'Þrjár blöðrur — valmynd, Lokið', steps: [...BLODRUR_GRAMS, ...ATOM_PREDICT] },
+    ...BLAD_PATHS,
   ],
   '1-ar/lausnir': [
     {
@@ -8358,6 +8385,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    ...BLAD_PATHS,
   ],
   '1-ar/upprifjun-mol': reviewScreens(9, 12),
   '2-ar/upprifjun-orka': reviewScreens(12, 12),
@@ -8731,6 +8759,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     { name: 'Getur svarið staðist? — efni sem hvarf', steps: stenstPast(3), loop: stenstLoop(2) },
     { name: 'Getur svarið staðist? — ein sameind', steps: stenstPast(6), loop: stenstLoop(3) },
     { name: 'Getur svarið staðist? — niðurstaða', steps: stenstPast(8) },
+    ...BLAD_PATHS,
   ],
   '2-ar/hess-law': [
     {
@@ -9463,6 +9492,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/kinetics': [
     {
@@ -10068,6 +10099,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...orkuritItem(6), { fill: ['[data-lab-field] input', '40'] }, ...ORKURIT_CHECK],
     },
     { name: 'Orkurit — ferlar til að velja úr', steps: orkuritItem(8) },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/lewis-structures': [
     {
@@ -10688,6 +10721,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Sýna útreikninginn'] },
       ],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/vsepr-geometry': [
     {
@@ -11512,6 +11547,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'σ- og π-tengi — niðurstaða',
       steps: [...bondsToCount(5), ...BONDS_COUNT, ...bondsLeave('Sjá niðurstöður')],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/intermolecular-forces': [
     {
@@ -12145,6 +12182,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd eftir æfinguna (N af 8 rétt)',
       steps: [...vtPast(8), { clickRole: ['button', 'Til baka í valmynd'] }, { wait: 300 }],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/organic-nomenclature': [
     {
@@ -13139,6 +13178,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Frá nafni til byggingar — niðurstaða',
       steps: [...structureTo(7), ...STRUCTURE_WRONG, ...FORMS_NEXT, SETTLE],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/redox-reactions': [
     {
@@ -13844,6 +13885,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Jöfnur í basískri lausn — svarið',
       steps: [...redoxItem('basi', 14), ...itemTwice([])],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/rafeindabygging': [
     {
@@ -14582,6 +14625,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/ph-titration': [
     {

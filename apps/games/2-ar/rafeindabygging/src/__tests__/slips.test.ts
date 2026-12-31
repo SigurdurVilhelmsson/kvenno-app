@@ -129,7 +129,7 @@ describe('Part 2: what is wrong with a typed configuration', () => {
   });
 
   it('asks for the whole configuration where a shorthand was typed, and for a readable one otherwise', () => {
-    expect(unreadableConfig('[Ne] 3s1')).toMatch(/án eðalgasstyttingar/);
+    expect(unreadableConfig('[Ne] 3s1')).toMatch(/ekki á þéttuðu formi/);
     expect(unreadableConfig('tveir í 1s')).toMatch(/t\.d\. 1s2 2s2 2p1 \(bór\)/);
   });
 });
@@ -161,8 +161,8 @@ describe('Part 3: what is wrong with a shorthand', () => {
     ['Ti', '[Kr] 4s²', /\[Kr\] er eðalgasið á eftir frumefninu/],
     ['Cu', '[Ar] 3d¹¹', /^3d-undirhvolf rúmar mest 10 rafeindir\.$/],
     ['Br', '[Ar] 4s² 3d¹⁰ 4p⁶', /^Rafeindafjöldinn hér er 36, en frumefnið hefur 35 rafeindir\.$/],
-    ['Ca', '[Ne] 3s² 3p⁶ 4s²', /styttingin byrjar á eðalgasinu næst á undan frumefninu/],
-    ['Sr', '[Ar] 4s² 3d¹⁰ 4p⁶ 5s²', /styttingin byrjar á eðalgasinu næst á undan frumefninu/],
+    ['Ca', '[Ne] 3s² 3p⁶ 4s²', /þéttaða formið byrjar á eðalgasinu næst á undan frumefninu/],
+    ['Sr', '[Ar] 4s² 3d¹⁰ 4p⁶ 5s²', /þéttaða formið byrjar á eðalgasinu næst á undan frumefninu/],
     ['Se', '[Ar] 4s² 3d⁸ 4p⁶', /^3d fyllist alveg áður en 4p byrjar að fyllast\.$/],
     ['Cr', '[Ar] 4s² 3d³ 4p¹', /^3d fyllist alveg áður en 4p byrjar að fyllast\.$/],
     ['Cr', '[Ar] 4s² 3d⁴', /^Þetta gefur Aufbau-röðin, en frumefnið er ein af undantekningunum\.$/],

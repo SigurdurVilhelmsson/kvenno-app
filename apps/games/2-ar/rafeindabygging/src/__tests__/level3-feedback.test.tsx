@@ -91,7 +91,7 @@ describe('the options', () => {
   it('tell assistive technology which one is chosen, in a group named by the question', () => {
     const { ui, container } = renderLevel();
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
-    expect(ui.getByRole('radiogroup', { name: 'Hvaða eðalgasstytting er rétt?' })).toBeTruthy();
+    expect(ui.getByRole('radiogroup', { name: 'Hvaða þéttaða form er rétt?' })).toBeTruthy();
     const [first, second] = options(container);
     fireEvent.click(first);
     expect(first.getAttribute('aria-checked')).toBe('true');

@@ -9,10 +9,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { CHAIN_TITLE, ChainScreen } from './components/ChainScreen';
 import { FormsScreen } from './components/FormsScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
@@ -30,7 +32,7 @@ type LevelNumber = 1 | 2 | 3;
 /** The sections whose best run is kept under `naming`. */
 type NamingId = PracticeId | 'forms' | 'structure';
 type Section = 'level1' | 'level2' | 'level3' | 'build' | 'chain' | NamingId;
-type ActiveLevel = 'menu' | Section;
+type ActiveLevel = 'menu' | 'blad' | Section;
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS: readonly ActiveLevel[] = [
   'menu',
@@ -41,6 +43,7 @@ const SCREENS: readonly ActiveLevel[] = [
   'chain',
   'forms',
   'structure',
+  'blad',
   ...(Object.keys(PRACTICES) as PracticeId[]),
 ];
 
@@ -114,7 +117,7 @@ function App() {
   // taller than a laptop screen. Back on the menu, a practice comes back to its own card,
   // where its result stands, and a level to the next level not yet done.
   const nextLevel = ([1, 2, 3] as const).find((n) => !progress[`level${n}Completed`]);
-  const cameFrom = useRef<Section | null>(null);
+  const cameFrom = useRef<Section | 'blad' | null>(null);
   useScreenTop(activeLevel, {
     anyWidth: activeLevel !== 'menu',
     target: () => {
@@ -128,7 +131,7 @@ function App() {
       return card ? document.querySelector(`[data-level-card="${card}"]`) : null;
     },
   });
-  const open = (section: Section) => {
+  const open = (section: Section | 'blad') => {
     cameFrom.current = section;
     setActiveLevel(section);
   };
@@ -179,6 +182,7 @@ function App() {
   };
 
   // Every section screen opens with its own SectionBar and carries no game header.
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
@@ -398,6 +402,7 @@ function App() {
                 description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
                 result={namingResult('acids')}
               />
+              <PaperCard onClick={() => open('blad')} />
             </MenuPart>
 
             {/* What the third-year elective adds in its first two weeks. It stands last and under

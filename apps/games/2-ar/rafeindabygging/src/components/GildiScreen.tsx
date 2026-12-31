@@ -207,7 +207,7 @@ function Kanna() {
           </dd>
           <dt className="font-semibold text-warm-800">Rafeindaskipan</dt>
           <dd className="font-mono">{fullText(atom)}</dd>
-          <dt className="font-semibold text-warm-800">Eðalgasstytting</dt>
+          <dt className="font-semibold text-warm-800">Þéttað form</dt>
           <dd className="font-mono">{shorthand(atom)}</dd>
           <dt className="font-semibold text-warm-800">Gildisrafeindir</dt>
           <dd>

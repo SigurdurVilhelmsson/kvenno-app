@@ -108,7 +108,7 @@ describe('after part 3', () => {
     playLevel3(ui, container);
     expect(container.textContent).not.toMatch(ALL_DONE);
     expect(container.textContent).toContain('3. Lotukerfi og rafeindir');
-    expect(container.textContent).not.toContain('3. Eðalgasstytting');
+    expect(container.textContent).not.toContain('3. Þéttað form');
 
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(container.textContent).not.toMatch(ALL_DONE);

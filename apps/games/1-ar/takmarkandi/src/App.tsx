@@ -9,11 +9,13 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AL_OG_KOPAR_TITLE, AlOgKopar } from './components/AlOgKopar';
+import { BladScreen } from './components/BladScreen';
 import { BlodrurScreen } from './components/BlodrurScreen';
 import { Level1 } from './components/Level1';
 import { Level2 } from './components/Level2';
@@ -25,7 +27,16 @@ import { MOLTAFLA_CARD, MOLTAFLA_TITLE } from './data/moltafla';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'blodrur', 'level1', 'level2', 'moltafla', 'level3', 'alOgKopar'] as const;
+const SCREENS = [
+  'menu',
+  'blodrur',
+  'level1',
+  'level2',
+  'moltafla',
+  'level3',
+  'alOgKopar',
+  'blad',
+] as const;
 type Screen = (typeof SCREENS)[number];
 
 type Level = 1 | 2 | 3;
@@ -183,6 +194,8 @@ function App() {
     return <Level3 title={LEVEL_TITLES[3]} onComplete={recordLevel(3)} onBack={toMenu} />;
   }
 
+  if (screen === 'blad') return <BladScreen onBack={toMenu} />;
+
   // The bench shows its own result, so finishing it records the count and stays.
   if (screen === 'alOgKopar') {
     return (
@@ -258,6 +271,8 @@ function App() {
                 )}
               </Fragment>
             ))}
+
+            <PaperCard onClick={() => setScreen('blad')} />
 
             {/* The class lab as a bench: a card of its own, not a fourth level. */}
             <MenuCard

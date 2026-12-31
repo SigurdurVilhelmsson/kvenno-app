@@ -92,7 +92,7 @@ export const challenges: Challenge[] = [
     type: 'anomaly',
     title: 'Óvenjulegt suðumark vatns',
     scenario:
-      'Vatn (H₂O) hefur mólmassann 18 g/mól og suðumarkið 100 °C. Vetnissúlfíð (H₂S) hefur mólmassann 34 g/mól og suðumarkið −60 °C.',
+      'Vatn (H₂O) hefur mólmassann 18 g/mól og suðumarkið 100 °C. Dívetnissúlfíð (H₂S) hefur mólmassann 34 g/mól og suðumarkið −60 °C.',
     question: 'H₂S er nær tvöfalt þyngri sameind. Af hverju hefur vatn samt miklu hærra suðumark?',
     options: [
       {

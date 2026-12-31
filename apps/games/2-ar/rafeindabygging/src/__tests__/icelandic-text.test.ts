@@ -49,7 +49,7 @@ const BANNED: { pattern: RegExp; why: string }[] = [
     pattern: /nánast[a-záéíóúýþæö]* eðalgas/i,
     why: 'the core is the noble gas before the element; the nearest one is krypton for Cu, Se, Br',
   },
-  { pattern: /part 3: Eðalgasstytting/, why: 'the menu names part 3 Lotukerfi og rafeindir' },
+  { pattern: /part 3: Þéttað form/, why: 'the menu names part 3 Lotukerfi og rafeindir' },
   { pattern: /[spdf] svigrúmið \(l =/, why: 'a subshell of l ≥ 1 has several svigrúm' },
   { pattern: /yfirskrift/i, why: 'a superscript is a hávísir: eða hávísa (1s²)' },
 ];

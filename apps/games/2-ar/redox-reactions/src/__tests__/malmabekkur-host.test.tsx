@@ -43,7 +43,7 @@ describe('Málmatilraunin on the menu of Oxun og afoxun', () => {
     const { container } = render(<App />);
     const cards = [...container.querySelectorAll('[data-level-card]')];
     expect(cards.map((el) => el.getAttribute('data-level-card')).slice(-5)).toEqual([
-      '3',
+      'blad',
       'malmabekkur',
       'syra',
       'basi',

@@ -9,10 +9,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { HEILDAR_TITLE, HeildarjafnaScreen } from './components/HeildarjafnaScreen';
 import { KERSPENNA_TITLE, KerspennaScreen } from './components/KerspennaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
@@ -26,7 +28,15 @@ import { oxidationRules } from './data/oxidation-numbers';
 
 type LevelNumber = 1 | 2 | 3;
 type ActiveLevel =
-  'menu' | 'naermynd' | Medium | 'kerspenna' | 'malmabekkur' | 'level1' | 'level2' | 'level3';
+  | 'menu'
+  | 'naermynd'
+  | Medium
+  | 'kerspenna'
+  | 'malmabekkur'
+  | 'blad'
+  | 'level1'
+  | 'level2'
+  | 'level3';
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS: readonly ActiveLevel[] = [
   'menu',
@@ -34,6 +44,7 @@ const SCREENS: readonly ActiveLevel[] = [
   'level1',
   'level2',
   'level3',
+  'blad',
   'malmabekkur',
   'syra',
   'basi',
@@ -170,6 +181,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'syra' || activeLevel === 'basi') {
     const medium = activeLevel;
     return (
@@ -325,6 +337,7 @@ function App() {
                 result={levelResult(3)}
               />
 
+              <PaperCard onClick={() => setActiveLevel('blad')} />
               {/* The bench for the class lab Tilraun 3 (March). Not a level: it is never marked
                 done and counts toward nothing. */}
               <MenuCard

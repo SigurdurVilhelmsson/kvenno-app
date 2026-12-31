@@ -86,7 +86,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
       {
         id: 'katjon',
         text: 'Cl⁺',
-        why: 'Hér vantar heilt par upp á áttundina, en engin rafeind er stök.',
+        why: 'Hér vantar heilt par upp á áttuhvolfið, en engin rafeind er stök.',
       },
       {
         id: 'sameind',
@@ -202,7 +202,7 @@ export const RADICAL_ITEMS: readonly MoleculeChoice[] = [
         why: 'Þetta er 3° stakeind. Röðin er sú sama og hjá katjónum: 3° > 2° > 1° > metýl.',
       },
     ],
-    hint: 'Kolefni vantar eina rafeind upp á áttundina. Kolefnin í kring bæta það upp að hluta, alveg eins og hjá katjónum.',
+    hint: 'Kolefni vantar eina rafeind upp á áttuhvolfið. Kolefnin í kring bæta það upp að hluta, alveg eins og hjá katjónum.',
   },
   {
     id: 'hvar',

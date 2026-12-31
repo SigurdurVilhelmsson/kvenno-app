@@ -280,7 +280,7 @@ export const REACTIONS: Reaction[] = [
   // a Kp, and `kcToKp` exists for the reactions quoted the other way round.
   {
     id: 'brennisteinsvetni',
-    name: 'Niðurbrot brennisteinsvetnis',
+    name: 'Niðurbrot dívetnissúlfíðs',
     reactants: [{ formula: 'H₂S', coefficient: 2, phase: 'g' }],
     products: [
       { formula: 'H₂', coefficient: 2, phase: 'g' },

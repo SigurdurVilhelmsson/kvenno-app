@@ -249,7 +249,7 @@ describe('Kanna on the menu of Mólhugtakið', () => {
     const cards = Array.from(container.querySelectorAll('[data-level-card]')).map((card) =>
       card.getAttribute('data-level-card')
     );
-    expect(cards).toEqual(['kanna', '1', '2', '3', 'flest']);
+    expect(cards).toEqual(['kanna', '1', '2', '3', 'flest', 'blad']);
     const card = () => container.querySelector('[data-level-card="kanna"]') as HTMLElement;
     expect(card().textContent).not.toContain('Lokið');
 

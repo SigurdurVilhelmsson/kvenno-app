@@ -249,6 +249,14 @@ empirical formulas here for the first time. `clarity.test.tsx` holds what it fou
 - FeO₂ was called a compound that does not exist. It does, at very high pressure, so the text says
   that it is the wrong formula for rust.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: mass percentages from a formula, a molecular formula from percentages, and a slip to find. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## Open
 
 - Nothing is open in the game itself. Percent composition is drilled in part 2 and combustion

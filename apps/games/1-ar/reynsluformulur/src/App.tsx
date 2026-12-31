@@ -11,18 +11,20 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { AefaScreen } from './components/AefaScreen';
 import { BeitaScreen } from './components/BeitaScreen';
+import { BladScreen } from './components/BladScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { SkiljaScreen } from './components/SkiljaScreen';
 import './styles.css';
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'kanna', 'skilja', 'aefa', 'beita'] as const;
+const SCREENS = ['menu', 'kanna', 'skilja', 'aefa', 'beita', 'blad'] as const;
 type Screen = (typeof SCREENS)[number];
 type Counted = 'aefa' | 'beita';
 
@@ -187,6 +189,8 @@ function App() {
                     onClick={() => setScreen(phase.id)}
                   />
                 ))}
+
+                <PaperCard onClick={() => setScreen('blad')} />
               </div>
             </CoreParts>
 
@@ -214,6 +218,8 @@ function App() {
             )}
           </div>
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'kanna' && (
           <KannaScreen onComplete={() => markCompleted('kanna', 'skilja')} onBack={backToMenu} />
