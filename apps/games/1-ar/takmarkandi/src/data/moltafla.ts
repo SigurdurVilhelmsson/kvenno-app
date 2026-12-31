@@ -171,7 +171,7 @@ const neededWith = (one: TableSpecies, other: TableSpecies) =>
  */
 export function limitingOptions({ limiting, excess, species }: TableProblem) {
   const needed = (one: TableSpecies, other: TableSpecies) =>
-    `{${formatDecimal(neededWith(one, other), 1)} mól} af ${one.formula} á móti {${moles(other.start)} mól} af ${other.formula}`;
+    `{${formatDecimal(neededWith(one, other), 1)} mól} af ${one.formula} á móti {${moles(other.start)} mólum} af ${other.formula}`;
   const [first, second] = species;
   const fewer = first.start < second.start ? first : second;
   const higher = first.coeff > second.coeff ? first : second;

@@ -111,7 +111,7 @@ export function heatOfGrams(p: {
     slips,
     general: 'Breyttu grömmum í mól og notaðu svo ΔH og stuðulinn í jöfnunni.',
     hint: `Hve mörg mól eru þetta af ${formula}? Hve mikill varmi losnar á hvert mól?`,
-    why: `n = ${say(grams, 2)} g / ${say(M, 2)} g/mól = ${three(moles)} mól. ${
+    why: `n = ${told.match(/[\d,]+ g(?= )/)![0]} / ${say(M, 2)} g/mól = ${three(moles)} mól. ${
       coefficient > 1
         ? `${say(total, 1)} kJ losna þegar ${coefficient} mól hvarfast, `
         : `${say(total, 1)} kJ losna á hvert mól, `
@@ -317,7 +317,7 @@ export function rateConstant(p: { id: string; orders: Orders; k: number; at: Ord
         })),
         {
           id: 'product',
-          text: `${threeFigures(rate / (at[0] * at[1]) / at[0] ** 2)} ${unit}`,
+          text: text(rate / (at[0] * at[1]) / at[0] ** 2, unit),
           why: 'Settu styrkina inn í hraðalögmálið með réttum veldisvísum og einangraðu k.',
         },
       ],

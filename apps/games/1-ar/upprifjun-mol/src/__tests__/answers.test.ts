@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { three } from '../data/make';
 import { FINAL_TOPICS, MID_TOPICS } from '../data/topics';
 
 /** Answers worked out by hand from the class's periodic table, beside what the code derives. */
@@ -65,5 +66,15 @@ describe('the answers', () => {
 
   it('are the ones worked out by hand', () => {
     expect(Object.fromEntries(tasks.map(({ id, answer }) => [id, answer]))).toEqual(BY_HAND);
+  });
+
+  it('of the yields follow from the division as it is printed', () => {
+    const yields = tasks.filter(({ id }) => id.startsWith('heimtur-'));
+    expect(yields.length).toBe(3);
+    for (const { id, why, answer } of yields) {
+      const [, got, theory] = String(why).match(/([\d,]+) g \/ ([\d,]+) g/)!;
+      const [a, b] = [got, theory].map((text) => Number(text.replace(',', '.')));
+      expect(`${three((a / b) * 100)} %`, id).toBe(answer);
+    }
   });
 });

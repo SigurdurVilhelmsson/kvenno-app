@@ -120,7 +120,7 @@ export const STENST_ITEMS: readonly StenstItem[] = [
   },
   {
     id: 'saltsyra',
-    question: 'Hve mörg mól af {HCl} þarf á móti {0,30 mól} af {Al}?',
+    question: 'Hve mörg mól af {HCl} þarf á móti {0,30 mólum} af {Al}?',
     equation: '2Al + 6HCl → 2AlCl₃ + 3H₂',
     answer: `${formatDecimal(0.3 * (2 / 2), 2)} mól af AlCl₃`,
     verdict: 'efni',

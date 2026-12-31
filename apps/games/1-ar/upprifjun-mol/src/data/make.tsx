@@ -425,6 +425,11 @@ export function percentYield(
   const theory = ((grams / tableMolarMass(from)) * b * tableMolarMass(to)) / a;
   const raw = (got / theory) * 100;
   const [g, y] = [formatDecimal(grams, 1), formatDecimal(got, 1)];
+  // As many decimals as it takes for the printed division to give the printed answer.
+  const decimals = [1, 2, 3].find(
+    (d) => three((got / Number(theory.toFixed(d))) * 100) === three(raw)
+  );
+  const shown = formatDecimal(theory, decimals ?? 3);
   return number({
     id,
     prompt: `{${g} g} af ${from} hvarfast og {${y} g} af ${to} fást. Hverjar eru prósentuheimturnar?`,
@@ -457,7 +462,7 @@ export function percentYield(
       },
     ],
     general: 'Reiknaðu fyrst fræðilegu heimturnar í grömmum og deildu svo raunheimtunum með þeim.',
-    why: `Fræðilegar heimtur eru {${three(theory)} g}. {${y} g / ${three(theory)} g · 100 %} = {${three(raw)} %}.`,
+    why: `Fræðilegar heimtur eru {${shown} g}. {${y} g / ${shown} g · 100 %} = {${three(raw)} %}.`,
   });
 }
 
