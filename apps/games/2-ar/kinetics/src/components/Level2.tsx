@@ -421,7 +421,7 @@ export function Level2({ onComplete, onBack }: Level2Props) {
               aria-labelledby="kinetics-l2-orders"
               className="bg-warm-50 p-3 sm:p-4 rounded-xl mb-6 lg:mb-4 phone:mb-3 outline-none"
             >
-              <h3 id="kinetics-l2-orders" className="font-bold text-warm-700 mb-4 phone:mb-2">
+              <h3 id="kinetics-l2-orders" className="font-bold text-warm-700 mb-4 phone:sr-only">
                 Veldu stigin og einingu k:
               </h3>
 
