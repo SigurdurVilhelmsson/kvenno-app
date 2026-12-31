@@ -3,8 +3,10 @@ import type { HintCost } from '@shared/components';
 import type { LewisDrawing } from '../utils/lewisLayout';
 
 /**
- * Part 3's eight questions on formal charge and resonance, each a choice. The options are
- * shuffled when asked; the right one is found by its own `correct` flag.
+ * Part 3's questions, each a choice: five on formal charge, which are counted, and three on
+ * vokmyndir, which are Ítarefni. EFNA2EH05 only names vokmyndir, with the book's picture of
+ * benzene, and EFNA3LÍ05 takes them up (Siggi, 2026-12-31). The options are shuffled when
+ * asked; the right one is found by its own `correct` flag.
  */
 
 export interface AtomCharge {
@@ -267,6 +269,40 @@ export const challenges: Level3Challenge[] = [
       'Með þrítengi hafa bæði atómin áttund. Það vegur þyngra en hitt, að formlegu hleðslurnar eru þá −1 á C og +1 á O. Með tvítengi hefur C aðeins 6 rafeindir í kringum sig.',
   },
   {
+    id: 8,
+    title: 'Að velja á milli mynda',
+    type: 'best_structure',
+    molecule: 'SCN⁻',
+    description:
+      'Þíósýanatjónina má teikna á nokkra vegu þannig að hvert atóm hafi áttund. Þá skera formlegu hleðslurnar úr.',
+    question: 'Hvað einkennir bestu myndina?',
+    correctAnswer: 'minimize',
+    options: [
+      {
+        id: 'maximize',
+        text: 'Formlegu hleðslurnar eru sem lengst frá núlli',
+        correct: false,
+        explanation: 'Mynd með stórar formlegar hleðslur lýsir jóninni verr.',
+      },
+      {
+        id: 'minimize',
+        text: 'Formlegu hleðslurnar eru sem næst núlli',
+        correct: true,
+      },
+      {
+        id: 'negative',
+        text: 'Neikvæða formlega hleðslan er á C',
+        correct: false,
+        explanation:
+          'Neikvæð formleg hleðsla á best heima á rafneikvæðasta atóminu, því sem dregur rafeindir fastast að sér. Það er ekki C.',
+      },
+    ],
+    hint: 'Því minni sem formlegu hleðslurnar eru, því betri er myndin.',
+    hintSettles: 'answer',
+    explanation:
+      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af myndunum sem standast það er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
+  },
+  {
     id: 5,
     title: 'Vokmyndir nítrítjónarinnar',
     type: 'resonance',
@@ -433,38 +469,9 @@ export const challenges: Level3Challenge[] = [
     explanation:
       'Ósón er alltaf eins og bæði tengin eru jafnlöng. Sameindin er vokblendingur, meðaltal vokmyndanna tveggja.',
   },
-  {
-    id: 8,
-    title: 'Að velja á milli mynda',
-    type: 'best_structure',
-    molecule: 'SCN⁻',
-    description:
-      'Þíósýanatjónina má teikna á nokkra vegu þannig að hvert atóm hafi áttund. Þá skera formlegu hleðslurnar úr.',
-    question: 'Hvað einkennir bestu myndina?',
-    correctAnswer: 'minimize',
-    options: [
-      {
-        id: 'maximize',
-        text: 'Formlegu hleðslurnar eru sem lengst frá núlli',
-        correct: false,
-        explanation: 'Mynd með stórar formlegar hleðslur lýsir jóninni verr.',
-      },
-      {
-        id: 'minimize',
-        text: 'Formlegu hleðslurnar eru sem næst núlli',
-        correct: true,
-      },
-      {
-        id: 'negative',
-        text: 'Neikvæða formlega hleðslan er á C',
-        correct: false,
-        explanation:
-          'Neikvæð formleg hleðsla á best heima á rafneikvæðasta atóminu, því sem dregur rafeindir fastast að sér. Það er ekki C.',
-      },
-    ],
-    hint: 'Því minni sem formlegu hleðslurnar eru, því betri er myndin.',
-    hintSettles: 'answer',
-    explanation:
-      'Fyrst er gáð að því að hvert atóm hafi áttund, þar sem það er hægt. Af myndunum sem standast það er sú best sem hefur formlegar hleðslur næst núlli. Neikvæð formleg hleðsla á svo helst að vera á rafneikvæðasta atóminu.',
-  },
 ];
+
+/** The questions that count towards `N af M rétt`. */
+export const LEVEL3_TAUGHT = challenges.filter((challenge) => challenge.type !== 'resonance');
+/** The questions on vokmyndir: opened from the result, marked, and never counted. */
+export const LEVEL3_EXTRAS = challenges.filter((challenge) => challenge.type === 'resonance');

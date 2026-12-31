@@ -92,6 +92,5 @@ describe('the subscript is a lágstafur', () => {
     // The rule and its worked example.
     expect(container.textContent!.match(/\bn = (mólmassi|2\b)/g)).toHaveLength(2);
     expect(container.textContent!.match(/\bn =/g)).toHaveLength(2);
-    expect(container.textContent).toContain('mól, hlutfall, lágstafur');
   });
 });

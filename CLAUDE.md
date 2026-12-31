@@ -632,14 +632,18 @@ shared parts in `packages/shared/components/Practice/` build them:
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so part 2 of
   `2-ar/hess-law` ends `N af 6 rétt` and part 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
   Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
-  2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
+  2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`) and, ruled 2026-12-31, the
+  three problems on brunagreining in part 3 of `1-ar/reynsluformulur` (`N af 4 rétt`). For EFNA2EH05,
   Kerspenna and the two practices on whole equations in `2-ar/redox-reactions` (the practices are
   Claude's reading, `docs/REVIEW-QUEUE.md` C95), Samþynningareiginleikar in `2-ar/intermolecular-forces`,
   Nærmynd and Heildað hraðalögmál in `2-ar/kinetics` (2026-12-30; Arrheniusarjafnan is taught),
   the two Born-Haber puzzles in `2-ar/hess-law` and, in part 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
-  Part 3 of `2-ar/redox-reactions` is taught and carries none.
+  Ruled 2026-12-31, since the electives teach them: part 3 of `2-ar/redox-reactions`, the three
+  questions on vokmyndir in part 3 of `2-ar/lewis-structures` (`N af 5 rétt`), and
+  svigrúmablöndun, σ- and π-tengi in `2-ar/vsepr-geometry` (part 3 ends `N af 6 rétt`; opened with
+  `?ar=3` it is sixteen questions, unmarked).
   For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in part 3 of
   `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in part 3 of
   `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in

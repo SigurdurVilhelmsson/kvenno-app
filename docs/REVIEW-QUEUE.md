@@ -11391,6 +11391,22 @@ what decides its size.
 - [x] Grindarorka is given as positive, as the Icelandic book has it. The class uses the same sign
       (Siggi, 2026-12-30).
 
+### C107. Brunagreining as Ítarefni in Reynsluformúlur (2026-12-31)
+
+Siggi, answering the core parts list: "Mark the three as ítarefni." Part 3 now ends `N af 4 rétt`,
+and the three problems on brunagreining follow the result with their own page, marked and uncounted.
+
+- [ ] Read the card's new sentence, drafted by Claude: "Finndu sameindaformúlu út frá mólmassa. Þrjú
+      verkefni um brunagreiningu fylgja sem ítarefni." The card is still called "3. Sameindaformúla
+      og bruni"; say if `og bruni` should go.
+
+**The same day in EFNA2EH05** (Siggi, "Mark all three"): vokmyndir in Lewis-myndir, svigrúmablöndun
+with σ- og π-tengi in VSEPR-rúmfræði, and part 3 of Oxun og afoxun. Counting the σ- og π-tengi, and
+the card σ- og π-tengi í stærri sameindum, as part of svigrúmablöndun is Claude's reading.
+
+- [ ] Read the two part 3 cards and the opening pages, drafted by Claude. The parts are still called
+      "3. Formleg hleðsla og vokmyndir" and "3. Svigrúmablöndun og skautun"; say if they should change.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

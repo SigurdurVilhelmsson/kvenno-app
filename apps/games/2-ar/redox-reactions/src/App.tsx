@@ -310,6 +310,7 @@ function App() {
 
             <MenuCard
               tone={3}
+              extra={!fromYear3}
               icon="⚖️"
               data-level-card="3"
               onClick={() => setActiveLevel('level3')}
@@ -355,7 +356,8 @@ function App() {
             {/* Not a level: cell potentials and half-reactions in acid, with its own ten
                 questions. Its best count shows on the card and counts toward nothing else.
                 It goes beyond EFNA2EH05, whose handout leaves cells for later (Siggi,
-                2026-12-23), so the card carries the shared mark for it. Part 3 is taught. */}
+                2026-12-23), so the card carries the shared mark for it. So does part 3 since 2026-12-31:
+                balancing redox equations belongs to EFNA3RL05. */}
             <MenuCard
               tone="aefing"
               icon="🔋"

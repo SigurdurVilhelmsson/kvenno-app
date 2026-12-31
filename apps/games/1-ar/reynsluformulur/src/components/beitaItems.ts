@@ -14,23 +14,28 @@ import { deriveEmpirical, formatFormula } from '../engine/empirical';
 
 /**
  * What part 3 asks, and what it says back: the four molecular formulas from a
- * measured molar mass, then the book's three combustion analyses
- * (`ch04/m68716`, Siggi's Phase 4 ruling of 2026-11-15). `BeitaScreen` runs
- * them as one practice. Nothing here draws anything.
+ * measured molar mass, which the part counts, and the book's three combustion
+ * analyses (`ch04/m68716`), which are Ítarefni since 2026-12-31 (Siggi's
+ * ruling: EFNA2MH03 does not teach them). Nothing here draws anything.
  */
 
 export type BeitaItem =
   | { kind: 'molecular'; id: string; problem: MolecularProblem }
   | { kind: 'combustion'; id: string; problem: CombustionProblem };
 
-export const BEITA_ITEMS: BeitaItem[] = [
-  ...MOLECULAR_PROBLEMS.map((problem) => ({ kind: 'molecular' as const, id: problem.id, problem })),
-  ...COMBUSTION_PROBLEMS.map((problem) => ({
-    kind: 'combustion' as const,
-    id: problem.id,
-    problem,
-  })),
-];
+/** The problems part 3 counts: `N af 4 rétt`. */
+export const BEITA_TAUGHT: BeitaItem[] = MOLECULAR_PROBLEMS.map((problem) => ({
+  kind: 'molecular' as const,
+  id: problem.id,
+  problem,
+}));
+
+/** The Ítarefni problems, opened from the result and never counted. */
+export const BEITA_EXTRAS: BeitaItem[] = COMBUSTION_PROBLEMS.map((problem) => ({
+  kind: 'combustion' as const,
+  id: problem.id,
+  problem,
+}));
 
 /** The worked example on the page part 3 opens with. No problem asks for it. */
 export const EXAMPLE = (() => {

@@ -12,11 +12,11 @@ teaches before it asks, and ends on the shared `ResultScreen` (`N af M rétt`); 
 the level's best count, and progress saved before counts were kept shows `Lokið`. Progress lives
 under the localStorage key `lewis-structures-progress`.
 
-| Part | Menu name                       | What it asks                                                             |
-| ---- | ------------------------------- | ------------------------------------------------------------------------ |
-| 1    | 1. Gildisrafeindir              | A teaching page, then 8 questions: 7 typed counts and 1 choice           |
-| 2    | 2. Teikna Lewis-myndir          | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆)  |
-| 3    | 3. Formleg hleðsla og vokmyndir | Worked CO₂/SO₂ example, then 8 choice questions on formal charge and vok |
+| Part | Menu name                       | What it asks                                                            |
+| ---- | ------------------------------- | ----------------------------------------------------------------------- |
+| 1    | 1. Gildisrafeindir              | A teaching page, then 8 questions: 7 typed counts and 1 choice          |
+| 2    | 2. Teikna Lewis-myndir          | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆) |
+| 3    | 3. Formleg hleðsla og vokmyndir | Worked CO₂ example, 5 questions on formal charge; vok as Ítarefni       |
 
 - **Part 1** (`components/Level1.tsx`, data in `data/level1.ts`) is the standard's practice loop:
   `usePracticeRun`, `PracticeActions`, the verdict in a `FeedbackPanel`. A count is read by
@@ -34,9 +34,12 @@ under the localStorage key `lewis-structures-progress`.
   "Lögun í þrívídd" switch; that switch is the only place the game mounts the 3D viewer.
 - **Part 3** (`components/Level3.tsx`, data in `data/level3.ts`) asks each question through an
   `OptionList`, shuffled once per item. Every wrong option carries its own reason (its `explanation`),
-  which is the first verdict. One hint per item. Four of the eight leave no chemistry to do
+  which is the first verdict. **Five questions on formal charge are counted; the three on
+  vokmyndir follow the result as Ítarefni since 2026-12-31** (Siggi: the class only names them, and
+  EFNA3LÍ05 returns to them). The three open on a page of their own, `VokExample.tsx`
+  (`LEVEL3_TAUGHT`, `LEVEL3_EXTRAS`; `level3-extras.test.tsx`). One hint per item. Four of the eight leave no chemistry to do
   (`hintSettles` in the data: question 2's fills the numbers into the formula, `'sum'`;
-  questions 5, 6 and 8 give the answer in other words, `'answer'`), and a right answer given
+  question 5's and those of the first two on vokmyndir give the answer in other words, `'answer'`), and a right answer given
   with one of those open is not counted, which the verdict says (`HINT_SETTLED`). The other
   four change nothing.
 
@@ -187,7 +190,8 @@ atóm)`.
 **Teach before test (C6, done 2026-10-01, PR #72; part 1 on 2026-12-22).** part 1 opens on a
 page that says what a Lewis structure is and how valence electrons are counted, ending in
 `Byrja`. Part 2 opens on the walkthrough (`LewisGuidedMode`) for PCl₃, and part 3 on
-`FormalChargeExample`: the book's own O=C=O against O≡C–O, then SO₂ for vok, every number
+`FormalChargeExample`: the book's own O=C=O against O≡C–O (SO₂ for vok is on the Ítarefni's page,
+`VokExample`), every number
 computed from the drawings. Neither level asks about those molecules. `teach-before-test.test.tsx`
 holds all three; `__tests__/playthrough.tsx` is how other tests step past the teaching and play a
 level (`correct`, `wrong`, `second`, `twice`).
@@ -255,10 +259,11 @@ src/App.tsx                          menu (MenuCard), progress, Námsleiðin
 src/data/level1.ts, level2.ts, level3.ts   the questions, molecules and their reasons
 src/components/Level1.tsx            part 1: teaching page, 8 questions, HintSystem
 src/components/Level2.tsx            part 2: PCl₃ walkthrough, 9 molecules, 3D switch
-src/components/Level3.tsx            part 3: worked example, 8 questions, shuffled options
+src/components/Level3.tsx            part 3: worked example, 5 questions, 3 Ítarefni, shuffled options
 src/components/LewisDrawingCanvas.tsx  the part 2 board, its diagnosis and "Sýna lausn"
 src/components/LewisGuidedMode.tsx   the step-by-step walkthrough part 2 opens on
 src/components/FormalChargeExample.tsx  the worked example part 3 opens on
+src/components/VokExample.tsx        the page part 3's Ítarefni on vokmyndir open on
 src/components/TenginScreen.tsx      Kanna: three predictions on measured bonds
 src/components/TenginViews.tsx       Kanna's pictures: lengths, energies, the carbonate ion
 src/components/TegundirScreen.tsx    Tegundir tengja: teaching page, six questions
@@ -359,6 +364,9 @@ each with `(svarið telst þá ekki með)` under it; the other four still say `V
 shared `HintSystem`: the fourth tier, the third on questions 2 and 7), and no other tier does.
 In part 2 `Sýna lausn` carries `(sameindin telst þá ekki með)`. `hint-reveals-answer.test.tsx`
 and `part2-feedback.test.tsx` hold the words to the same data that decides the count.
+
+The numbers above are from before 2026-12-31, when the three questions on vokmyndir left the count
+(the part now ends `N af 5 rétt`).
 
 ## Leftovers
 

@@ -106,7 +106,7 @@ const LEVELS: {
     mode: 'level3',
     icon: '⚖️',
     title: LEVEL3_TITLE,
-    subtitle: 'Reikna formlega hleðslu og finna vokmyndir',
+    subtitle: 'Reikna formlega hleðslu og velja á milli mynda',
     description: 'Hvernig finnur þú bestu Lewis-myndina?',
   },
 ];

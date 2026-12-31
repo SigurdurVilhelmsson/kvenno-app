@@ -2,9 +2,8 @@
 import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { BEITA_ITEMS } from '../components/beitaItems';
 import { BeitaScreen } from '../components/BeitaScreen';
-import { answerBeita, playBeita, press } from './play';
+import { answerBeita, openCombustion, press } from './play';
 
 /**
  * `Reyna aftur` hands focus back to the first field with the wrong answer
@@ -36,16 +35,13 @@ afterEach(() => {
 });
 
 describe('Part 3, a formula from combustion analysis', () => {
-  const FIRST = BEITA_ITEMS.findIndex((item) => item.kind === 'combustion');
-
   it.each(['Fjöldi C', 'Fjöldi H'])(
     'Enter in "%s" within 400 ms of Reyna aftur checks nothing',
     (label) => {
       const { container } = render(<BeitaScreen onComplete={() => {}} onBack={() => {}} />);
       const ui = within(container);
-      press(container, 'Byrja');
-      playBeita(container, 0, FIRST);
-      answerBeita(container, BEITA_ITEMS[FIRST], { c: 1, h: 1 });
+      const [first] = openCombustion(container);
+      answerBeita(container, first, { c: 1, h: 1 });
       expect(ui.getByText('Rangt')).toBeTruthy();
 
       stop();

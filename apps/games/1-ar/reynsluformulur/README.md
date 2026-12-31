@@ -84,12 +84,11 @@ The game follows `docs/game-ux-standard.md` and is in `ALIGNED` in
     trying, so a column that must be right prints its values too, which the standard now says.
   - a compound counts when no column had its values printed. "Beint í reynsluformúluna" still skips
     the first three; they are then not counted, out of 13.
-- **Part 3 is one counted run of 7**: the four molecular formulas, then the three combustion
-  analyses, on `usePracticeRun` and `PracticeActions`. A wrong first try says what went wrong and
+- **Part 3 is one counted run of 4**, the molecular formulas. The three combustion analyses are
+  Ítarefni (2026-12-31, below), on `useRunWithExtras` and `PracticeActions`. A wrong first try says what went wrong and
   does not give the answer; the working comes with a right answer and after a second wrong one. It
   opens on a short teaching page, since levels are not gated and part 3 can be opened first: how `n`
-  is found, and what a combustion analysis measures (the sentence each of those problems used to
-  carry above itself).
+  is found. What a combustion analysis measures has a page of its own, which the Ítarefni open on.
 - **One frame for both** (`PracticeFrame`, in `packages/shared/components/Practice/` since
   Útfellingarhvörf became its second user): prompt, control, verdict, action row. On a laptop the
   prompt is on the left with the verdict under it and the control and action row on the right, so
@@ -130,6 +129,12 @@ carbon's, and the molar mass makes C₅H₄ into C₁₀H₈ (`src/data/combusti
 the formula as two counts; the grader names three slips (forgetting the two H per water, giving
 the empirical formula where the molecular one is asked, swapping the counts), and the worked steps
 show after a right answer or a second wrong one (`beitaItems.ts`).
+
+**Ítarefni since 2026-12-31** (Siggi: "Mark the three as ítarefni"), since EFNA2MH03 does not teach
+it. Part 3 ends `N af 4 rétt` over the molecular formulas and the result offers the three, with
+their teaching page first, marked and never counted. Nothing before the result mentions them. A count
+saved over the old seven gives way to the next run (`bestCorrect`). The card keeps its name,
+`3. Sameindaformúla og bruni`. `beita-extras.test.tsx` holds it.
 
 ## Where the content came from, and what was wrong with it
 
@@ -210,7 +215,7 @@ src/components/               KannaScreen, SkiljaScreen, AefaScreen, BeitaScreen
 src/components/DeiglaViews    the crucible on its balance, the strips and the powder as a bar
 src/components/CompoundsPage  Kanna's last page, the list of compounds
 src/components/aefaItems.ts   part 2's 13 tables as data: columns, prompts, hints, what was found
-src/components/beitaItems.ts  part 3's 7 problems, how each is judged and what its feedback says
+src/components/beitaItems.ts  part 3's 4 problems and 3 Ítarefni, how each is judged and what its feedback says
 src/components/MolarMasses    the molar masses a problem is worked out from
 src/components/FormulaFields  the C and H count fields of a combustion answer
 src/__tests__/play.ts         how the tests play parts 2 and 3, through the fields and buttons

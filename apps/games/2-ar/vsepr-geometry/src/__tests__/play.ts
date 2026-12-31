@@ -98,10 +98,13 @@ export function startQuiz() {
   return level;
 }
 
-/** Part 3 past its teaching page, on the first question. */
+/**
+ * Part 3 past its teaching page, on the first question. As the Year 3 list opens it, so that all
+ * sixteen questions come in one run; `extras-marked.test.tsx` plays the Year 2 form.
+ */
 export function startLevel3() {
   const onComplete = vi.fn();
-  const rendered = render(createElement(Level3, { onComplete, onBack: vi.fn() }));
+  const rendered = render(createElement(Level3, { onComplete, fromYear3: true, onBack: vi.fn() }));
   const ui = within(rendered.container);
   fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
   return { ui, container: rendered.container, unmount: rendered.unmount, onComplete };

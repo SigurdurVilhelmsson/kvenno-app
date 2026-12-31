@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import {
+  ExtraMark,
   FeedbackPanel,
   HintButton,
   OptionList,
@@ -8,7 +9,7 @@ import {
   PracticeActions,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
 } from '@shared/components';
 import { useKept, useKeptMemo } from '@shared/hooks';
 import {
@@ -21,9 +22,10 @@ import {
 } from '@shared/utils';
 
 import {
-  challenges,
   HINT_COSTS,
   HINT_SETTLED,
+  LEVEL3_EXTRAS,
+  LEVEL3_TAUGHT,
   type AtomCharge,
   type HintSettles,
   type Level3Challenge,
@@ -32,14 +34,16 @@ import type { LewisDrawing } from '../utils/lewisLayout';
 import { ChargeFormula } from './ChargeFormula';
 import { FormalChargeExample } from './FormalChargeExample';
 import { LewisStructure } from './LewisStructure';
+import { VokExample } from './VokExample';
 
 export { challenges, HINT_SETTLED } from '../data/level3';
 
 interface Level3Props {
   /**
-   * Called once, when the result opens: how many of the questions were answered right, out
-   * of how many. A right second try counts. A hint costs nothing, except that a right answer
-   * given with a hint open that left no chemistry to do is not counted (REVIEW-QUEUE C3).
+   * Called once a run, as the result opens: how many of the five taught questions were answered
+   * right, out of how many. The three on vokmyndir are Ítarefni and are never reported. A right
+   * second try counts. A hint costs nothing, except that a right answer given with a hint open
+   * that left no chemistry to do is not counted (REVIEW-QUEUE C3).
    */
   onComplete: (correct: number, total: number) => void;
   onBack: () => void;
@@ -62,8 +66,14 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // the first question follows it.
   const [page, setPage] = useKept<'example' | 'practice'>('Level3.page', 'example');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(challenges.length);
-  const { index, answered, done, correctCount, total } = run;
+  // The questions on vokmyndir come after the result, marked and not counted.
+  const parts = useRunWithExtras(LEVEL3_TAUGHT.length, LEVEL3_EXTRAS.length);
+  const { run, inExtras, showResult } = parts;
+  const { index, answered, total } = run;
+  const items = inExtras ? LEVEL3_EXTRAS : LEVEL3_TAUGHT;
+  // They open on a page of their own, since the worked example says nothing of vokmyndir.
+  const [vokPage, setVokPage] = useKept('Level3.vokPage', false);
+  const vokIntro = inExtras && vokPage;
   const [selected, setSelected] = useKept<string | null>('Level3.selected', null);
   const [showHint, setShowHint] = useKept('Level3.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
@@ -76,18 +86,17 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const [retrying, setRetrying] = useKept('Level3.retrying', false);
   const [round, setRound] = useKept('Level3.round', 0);
 
-  const challenge = challenges[index];
+  const challenge = items[index];
   const wide = useIsWide();
 
-  // The data holds the correct option second on 6 of the 8 questions and first on the other
-  // two, so "the middle one" beat reading the question. Shuffled once per question, so the
-  // list holds still while the student answers; each option's own `correct` flag travels
-  // with it.
+  // The data holds the correct option second on most questions, so "the middle one" beat
+  // reading the question. Shuffled once per question, so the list holds still while the student
+  // answers; each option's own `correct` flag travels with it.
   const options = useKeptMemo(
     'Level3.options',
-    () => shuffleArray(challenges[index].options),
+    () => shuffleArray(items[index].options),
 
-    [index, round]
+    [index, round, inExtras]
   );
   const picked = options.find((option) => option.id === selected);
   const right = options.find((option) => option.correct);
@@ -102,7 +111,8 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // A screen swap (the worked example, the questions, the result, a new run) starts at the
   // top with the section's name focused. Each new question brings the card's top back and
   // focuses its title.
-  useScreenTop(page === 'practice' ? (done ? 'done' : `play-${round}`) : page, { anyWidth: true });
+  const screenKey = page === 'example' ? page : vokIntro ? 'vok' : `${parts.screenKey}-${round}`;
+  useScreenTop(screenKey, { anyWidth: true });
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0 });
   const questionRef = useRef<HTMLParagraphElement>(null);
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -148,20 +158,15 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // small screen holds, so the page moves just far enough to show Athuga with the card above
   // it. Later questions get the same from `useItemTop`. A laptop stays at the top.
   useEffect(() => {
-    if (page === 'practice' && !done) revealSpan(checkRef.current, [cardRef.current]);
-  }, [page, round, done, cardRef]);
-
-  // The result is recorded when its screen opens: there is no button to "finish" a level.
-  const report = useRef(onComplete);
-  report.current = onComplete;
-  useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+    if (page === 'practice' && !showResult && !vokIntro) {
+      revealSpan(checkRef.current, [cardRef.current]);
+    }
+  }, [page, round, showResult, inExtras, vokIntro, cardRef]);
 
   const handleCheck = () => {
     if (answered || !picked) return;
     // The hint stays open through a second try, so an answer put right with it is read off it too.
-    const settledBy = (picked.correct && showHint && challenge.hintSettles) || null;
+    const settledBy = (!inExtras && picked.correct && showHint && challenge.hintSettles) || null;
     setSettledByHint(settledBy);
     run.check(picked.correct, settledBy !== null);
   };
@@ -179,13 +184,21 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     setRetrying(false);
   };
   const handleNext = () => {
+    // The result is recorded as its screen opens. The Ítarefni come back to the same result
+    // and change nothing.
+    if (run.isLast && !inExtras) onComplete(run.correctCount, total);
     clearItem();
     run.next();
   };
   const handleAgain = () => {
     clearItem();
     setRound((n) => n + 1);
-    run.restart();
+    parts.restart();
+  };
+  const openExtras = () => {
+    clearItem();
+    setVokPage(true);
+    parts.openExtras();
   };
 
   /**
@@ -304,17 +317,30 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     );
   }
 
+  // --- The page the Ítarefni open on ---
+  if (vokIntro) {
+    return (
+      <div className={PAGE}>
+        <div className="max-w-3xl mx-auto">
+          <SectionBar title={LEVEL3_TITLE} onBack={onBack} />
+          <VokExample onDone={() => setVokPage(false)} />
+        </div>
+      </div>
+    );
+  }
+
   // --- Result ---
-  if (done) {
+  if (showResult) {
     return (
       <div className={`${PAGE} flex items-center justify-center`}>
         <div className="w-full">
           <ResultScreen
             title={LEVEL3_TITLE}
-            correct={correctCount}
-            total={total}
+            correct={parts.correctCount}
+            total={parts.total}
             onMenu={onBack}
             onAgain={handleAgain}
+            onExtras={openExtras}
           />
         </div>
       </div>
@@ -348,6 +374,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                 className="text-xl sm:text-2xl font-bold text-warm-800 mb-2 phone:mb-0 phone:min-w-0"
               >
                 {challenge.title}
+                {inExtras && <ExtraMark afterWords className="ml-2 align-middle" />}
               </h2>
               {challenge.molecule && (
                 <div className="inline-block bg-warm-50 px-4 py-2 rounded-lg mb-4 phone:mb-0 phone:px-3 phone:py-1">
@@ -431,7 +458,12 @@ export function Level3({ onComplete, onBack }: Level3Props) {
                       // A hint that settles the answer says so before it opens
                       // (Siggi, 2026-12-24): the verdict's sentence used to be the first word
                       // of it. `HINT_SETTLED` and these two labels name the same two cases.
-                      costs={challenge.hintSettles && HINT_COSTS[challenge.hintSettles]}
+                      // Nothing in the Ítarefni counts, so no hint costs anything there.
+                      costs={
+                        inExtras
+                          ? undefined
+                          : challenge.hintSettles && HINT_COSTS[challenge.hintSettles]
+                      }
                       onClick={() => {
                         setShowHint(true);
                         setHintAsked(true);

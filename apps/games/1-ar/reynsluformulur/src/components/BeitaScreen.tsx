@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 
 import {
+  ExtraMark,
   FeedbackPanel,
   InfoBox,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
 import {
@@ -25,7 +26,8 @@ import { M_CO2, M_H2O, solveCombustion } from '../data/combustion';
 import { ATOMIC_MASSES } from '../data/elements';
 import { formatFormula } from '../engine/empirical';
 import {
-  BEITA_ITEMS,
+  BEITA_EXTRAS,
+  BEITA_TAUGHT,
   COMBUSTION_MESSAGES,
   EXAMPLE,
   combustionStatement,
@@ -39,10 +41,10 @@ import { FormulaFields } from './FormulaFields';
 import { MolarMasses } from './MolarMasses';
 
 /**
- * Part 3 — seven problems in one practice run (`docs/game-ux-standard.md`),
- * ending in `N af M rétt`.
+ * Part 3 — four counted problems (`docs/game-ux-standard.md`), ending in
+ * `N af 4 rétt`, and three that are Ítarefni (`useRunWithExtras`).
  *
- * The first four give an empirical formula and a measured molar mass. The
+ * The four give an empirical formula and a measured molar mass. The
  * phase exists because the empirical formula is not the answer to "what is
  * this substance". CH₂O is formaldehyde, acetic acid, glucose and half a dozen
  * sugars; the molar mass is what chooses between them. Glucose is in the set
@@ -51,8 +53,9 @@ import { MolarMasses } from './MolarMasses';
  * a different compound. The student enters `n` rather than the formula, so the
  * grader is comparing a number and can say what their own `n` would build.
  *
- * The last three are brunagreining (combustion analysis, book
- * `ch04/m68716`, Siggi's Phase 4 ruling of 2026-11-15). The masses of CO₂ and
+ * The other three are brunagreining (combustion analysis, book
+ * `ch04/m68716`). EFNA2MH03 does not teach it, so they are Ítarefni (Siggi's
+ * ruling, 2026-12-31): opened from the result, marked, never counted. The masses of CO₂ and
  * H₂O give the masses of C and H; from there it is the table part 2 drilled. The
  * student writes the formula as counts of C and H.
  *
@@ -61,9 +64,8 @@ import { MolarMasses } from './MolarMasses';
  *
  * Levels are not gated, so part 3 can be opened first. It therefore opens on a
  * short teaching page (teach before test): how `n` is found, which the menu's
- * "Lykilskref" box said until the menu took the platform's one shape, and
- * what a combustion analysis measures, which each of those problems used to
- * say above itself, and on a phone only to a screen reader.
+ * "Lykilskref" box said until the menu took the platform's one shape. The
+ * Ítarefni open on a page of their own, on what a combustion analysis measures.
  */
 
 interface Props {
@@ -77,7 +79,9 @@ const TITLE = '3. Sameindaformúla og bruni';
 const fmt = (n: number, dp: number) => formatDecimal(n, dp);
 
 export function BeitaScreen({ onComplete, onBack }: Props) {
-  const run = usePracticeRun(BEITA_ITEMS.length);
+  const parts = useRunWithExtras(BEITA_TAUGHT.length, BEITA_EXTRAS.length);
+  const { run, inExtras } = parts;
+  const items = inExtras ? BEITA_EXTRAS : BEITA_TAUGHT;
   // What is typed: n for a molecular formula, the counts of C and H for a
   // combustion analysis. Locked while a verdict shows, so the verdict can be
   // worked out from them.
@@ -86,9 +90,13 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   const [h, setH] = useKept('BeitaScreen.h', '');
   const [retries, setRetries] = useKept('BeitaScreen.retries', 0);
   const [intro, setIntro] = useKept('BeitaScreen.intro', true);
+  // The Ítarefni open on a page of their own, since the page at the start says nothing of them.
+  const [extraPage, setExtraPage] = useKept('BeitaScreen.extraPage', false);
+  const extraIntro = inExtras && extraPage;
 
   const wide = useIsWide();
-  useScreenTop(intro ? 'intro' : run.done ? 'done' : 'play', { anyWidth: true });
+  const screenKey = intro ? 'intro' : extraIntro ? 'extra-intro' : parts.screenKey;
+  useScreenTop(screenKey, { anyWidth: true });
 
   // `Reyna aftur` hands focus back to the field with the answer still in it:
   // a second Enter within 400 ms would check the same answer and spend the
@@ -97,10 +105,10 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   // The second tap of a double tap on the menu card must not press `Byrja`,
   // and one on `Reyna aftur` must not check the same wrong answer a second
   // time: Athuga takes its place, and the answer is still in the field.
-  const armed = useArmedAfter(400, `${intro}:${retries}`);
+  const armed = useArmedAfter(400, `${screenKey}:${retries}`);
   const firstFieldRef = useRef<HTMLInputElement>(null);
 
-  const item = BEITA_ITEMS[run.index];
+  const item = items[run.index];
   const given = parseStudentNumber(n);
   const cn = Number.parseInt(c, 10);
   const hn = Number.parseInt(h, 10);
@@ -128,15 +136,22 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
   };
 
   const next = () => {
-    // The result is recorded as its screen opens.
-    if (run.isLast) onComplete(run.correctCount, run.total);
+    // The result is recorded as its screen opens. The Ítarefni come back to the same
+    // result and change nothing.
+    if (run.isLast && !inExtras) onComplete(run.correctCount, run.total);
     run.next();
     clear();
   };
 
   const again = () => {
-    run.restart();
+    parts.restart();
     clear();
+  };
+
+  const openExtras = () => {
+    clear();
+    setExtraPage(true);
+    parts.openExtras();
   };
 
   if (intro) {
@@ -152,7 +167,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
             Reynsluformúla sýnir aðeins hlutfall atómanna. Sameindaformúla sýnir hve mörg atóm eru í
             hverri sameind. Hún er reynsluformúlan margfölduð með heilli tölu, <em>n</em>.
           </p>
-          <InfoBox className="mt-3">
+          <InfoBox className="mb-6 mt-3 phone:mb-4">
             <p className="font-mono">n = mólmassi efnisins / mólmassi reynsluformúlunnar</p>
             <p className="mt-1">
               Dæmi: mólmassi {EXAMPLE.empirical} er {fmt(EXAMPLE.empiricalMass, 2)}{' '}
@@ -162,8 +177,27 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
             </p>
           </InfoBox>
 
-          <h2 className="mb-2 mt-6 text-lg font-bold text-warm-800 phone:mt-4 phone:text-base">
+          <button
+            type="button"
+            onClick={armed(() => setIntro(false))}
+            className="w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700"
+          >
+            Byrja
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (extraIntro) {
+    return (
+      <div className="mx-auto max-w-3xl">
+        <SectionBar title={TITLE} onBack={onBack} />
+
+        <div className="rounded-xl bg-white p-4 shadow-md sm:p-6 phone:p-3">
+          <h2 className="mb-2 text-lg font-bold text-warm-800 phone:text-base">
             Brunagreining
+            <ExtraMark afterWords className="ml-2 align-middle" />
           </h2>
           <p className="text-warm-700">
             Sýnið er brennt í súrefni. Allt kolefnið fer í koldíoxíð, CO₂ og allt vetnið í vatn,
@@ -184,7 +218,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
 
           <button
             type="button"
-            onClick={armed(() => setIntro(false))}
+            onClick={armed(() => setExtraPage(false))}
             className="w-full rounded-xl bg-kvenno-orange-600 px-3 py-3 text-lg font-bold text-white transition-colors hover:bg-kvenno-orange-700"
           >
             Byrja
@@ -194,14 +228,15 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     );
   }
 
-  if (run.done) {
+  if (parts.showResult) {
     return (
       <ResultScreen
         title={TITLE}
-        correct={run.correctCount}
-        total={run.total}
+        correct={parts.correctCount}
+        total={parts.total}
         onMenu={onBack}
         onAgain={again}
+        onExtras={parts.extraCount > 0 ? openExtras : undefined}
       />
     );
   }
@@ -263,7 +298,10 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     const verdict = run.answered ? judgeCombustion(problem, cn, hn) : null;
     prompt = (
       <>
-        <p className="text-sm text-warm-500">Brunagreining</p>
+        <h2 className="text-sm text-warm-500">
+          Brunagreining
+          <ExtraMark afterWords className="ml-2 align-middle" />
+        </h2>
         <p className="mt-1 font-semibold text-warm-800">{problem.name}</p>
         <p className="text-sm text-warm-600">{problem.context}</p>
         <p id="beita-prompt" className="mt-2 text-warm-800">

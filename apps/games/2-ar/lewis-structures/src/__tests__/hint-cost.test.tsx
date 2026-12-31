@@ -38,18 +38,18 @@ describe('a hint never changes the result', () => {
     noPoints([...plain.screens.flat(), ...hinted.screens.flat(), hinted.result]);
   });
 
-  // Four of part 3's eight hints leave chemistry to do, and those cost nothing. The other
-  // four settle the answer, and a right answer given with one open is not counted (Siggi,
+  // Three of the hints on part 3's five counted questions leave chemistry to do, and those cost
+  // nothing. The other two settle the answer, and a right answer given with one open is not counted (Siggi,
   // 2026-12-23): hint-reveals-answer.test.tsx.
-  it('part 3 reports 8 of 8 with every hint open that leaves chemistry to do', () => {
+  it('part 3 reports 5 of 5 with every hint open that leaves chemistry to do', () => {
     const plain = playLevel3();
-    expect([plain.correct, plain.total]).toEqual([8, 8]);
+    expect([plain.correct, plain.total]).toEqual([5, 5]);
     const openHint = ({ ui }: Section, index: number) => {
       if (!level3[index].hintSettles)
         fireEvent.click(ui.getByRole('button', { name: 'Vísbending' }));
     };
     const hinted = playLevel3('correct', { before: openHint });
-    expect([hinted.correct, hinted.total]).toEqual([8, 8]);
+    expect([hinted.correct, hinted.total]).toEqual([5, 5]);
     noPoints([...plain.screens.flat(), ...hinted.screens.flat(), hinted.result]);
   });
 });

@@ -602,7 +602,7 @@ describe('3. Sameindaformúla og bruni', () => {
     later();
     fireEvent.click(button('Næsta'));
 
-    expect(screen.getByLabelText('2 af 7')).toBeTruthy();
+    expect(screen.getByLabelText('2 af 4')).toBeTruthy();
     expect(scrollBy).toHaveBeenCalledTimes(2);
     expect(scrollBy.mock.calls[1][0].top).toBeLessThan(0);
   });
@@ -666,7 +666,7 @@ describe('3. Sameindaformúla og bruni', () => {
     open();
     answer('3');
     fireEvent.click(button('Næsta'));
-    expect(screen.getByLabelText('1 af 7')).toBeTruthy();
+    expect(screen.getByLabelText('1 af 4')).toBeTruthy();
   });
 
   it('Enter in the field answers, as `Athuga` does', () => {
