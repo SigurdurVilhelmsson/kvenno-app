@@ -111,7 +111,7 @@ export function heatOfGrams(p: {
     slips,
     general: 'Breyttu grömmum í mól og notaðu svo ΔH og stuðulinn í jöfnunni.',
     hint: `Hve mörg mól eru þetta af ${formula}? Hve mikill varmi losnar á hvert mól?`,
-    why: `n = ${say(grams, 2)} g / ${say(M, 2)} g/mól = ${three(moles)} mól. ${
+    why: `n = ${told.match(/[\d,]+ g(?= )/)![0]} / ${say(M, 2)} g/mól = ${three(moles)} mól. ${
       coefficient > 1
         ? `${say(total, 1)} kJ losna þegar ${coefficient} mól hvarfast, `
         : `${say(total, 1)} kJ losna á hvert mól, `
