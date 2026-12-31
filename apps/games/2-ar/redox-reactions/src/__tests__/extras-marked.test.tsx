@@ -9,9 +9,9 @@ import App, { YEAR_3_SECTIONS } from '../App';
 /**
  * EFNA2EH05 gives oxidation and reduction one week, and its handout leaves cells and cell
  * potentials for later. Kerspenna goes beyond the course, so its card carries the shared
- * mark for extras (Siggi, 2026-12-23). Part 3 does not: the handout's exercise 5 asks for
- * half-reactions, and Siggi ruled the mark off it the same day. A marked section stays and
- * counts as before; the mark only says the course does not ask for it.
+ * mark for extras (Siggi, 2026-12-23). Part 3 carries it too since 2026-12-31: "Balancing redox
+ * equations is in EFNA3RL05" (Siggi), which replaces the ruling of 23 December. A marked section
+ * stays and counts as before; the mark only says the course does not ask for it.
  *
  * Whole equations in acid and in base (2026-12-28) go beyond that course too. They and the cells
  * are what EFNA3RL05, the third year's elective, uses this game for, so opened from the Year 3
@@ -31,17 +31,17 @@ const card = (container: HTMLElement, id: string) => {
 };
 
 describe('the menu’s mark for extras', () => {
-  it.each(['syra', 'basi', 'kerspenna'])('stands on %s', (id) => {
+  it.each(['3', 'syra', 'basi', 'kerspenna'])('stands on %s', (id) => {
     const { container } = render(<App />);
     expect(card(container, id).querySelector('[data-extra-mark]')?.textContent).toBe(EXTRA_LABEL);
   });
 
   it('stands on no card the course teaches', () => {
     const { container } = render(<App />);
-    for (const id of ['naermynd', '1', '2', '3', 'malmabekkur']) {
+    for (const id of ['naermynd', '1', '2', 'malmabekkur']) {
       expect(card(container, id).querySelector('[data-extra-mark]')).toBeNull();
     }
-    expect(container.querySelectorAll('[data-extra-mark]')).toHaveLength(3);
+    expect(container.querySelectorAll('[data-extra-mark]')).toHaveLength(4);
   });
 });
 

@@ -436,6 +436,8 @@ const VSEPR_PART3_OPEN: ScreenStep[] = [
   { clickRole: ['button', 'Byrja'] },
   { wait: 300 },
 ];
+/** As the Year 3 list opens it: the whole part, svigrúmablöndun first. */
+const VSEPR_PART3_YEAR3: ScreenStep[] = [{ query: '?ar=3' }, ...VSEPR_PART3_OPEN];
 /** Leaves a question of part 3 on its first option. */
 const VSEPR_PART3_PASS: ScreenStep[] = [
   { css: '[role="radio"]' },
@@ -443,6 +445,20 @@ const VSEPR_PART3_PASS: ScreenStep[] = [
   { wait: 500 },
   { clickRole: ['button', 'Næsta'] },
   { wait: 450 },
+];
+const VSEPR_PART3_RESULT: ScreenStep[] = [
+  ...VSEPR_PART3_OPEN,
+  ...Array.from({ length: 5 }, () => VSEPR_PART3_PASS).flat(),
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+const VSEPR_PART3_EXTRAS: ScreenStep[] = [
+  ...VSEPR_PART3_RESULT,
+  // The result's buttons ignore a press within 400 ms of appearing.
+  { wait: 450 },
+  { clickRole: ['button', 'Opna ítarefni'] },
 ];
 const SKAUTUN_OPEN: ScreenStep[] = [
   { css: '[data-level-card="skautun"]' },
@@ -3394,6 +3410,34 @@ const REDOX_TO_STEP_2: ScreenStep[] = [
   { wait: 500 },
   { clickRole: ['button', 'Næsta'] },
   { wait: 450 },
+];
+
+/**
+ * Lewis-myndir, part 3 to its result. Five questions, the first option of each: whatever the
+ * shuffle put first, the way on is Næsta, with or without a second try beside it.
+ */
+const LEWIS_L3_RESULT: ScreenStep[] = [
+  { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
+  { clickRole: ['button', 'Byrja'] },
+  ...Array.from({ length: 4 }).flatMap((): ScreenStep[] => [
+    { css: '[role="radio"]' },
+    { clickRole: ['button', 'Athuga'] },
+    { wait: 500 },
+    { clickRole: ['button', 'Næsta'] },
+    { wait: 450 },
+  ]),
+  { css: '[role="radio"]' },
+  { clickRole: ['button', 'Athuga'] },
+  { wait: 500 },
+  { clickRole: ['button', 'Sjá niðurstöður'] },
+];
+
+/** On to the Ítarefni on vokmyndir, which open on a page of their own. */
+const LEWIS_L3_EXTRAS: ScreenStep[] = [
+  ...LEWIS_L3_RESULT,
+  // The result's buttons ignore a press within 400 ms of appearing.
+  { wait: 450 },
+  { clickRole: ['button', 'Opna ítarefni'] },
 ];
 
 /**
@@ -10233,7 +10277,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Hluti 3 — dæmi á undan (CO₂ og SO₂)',
+      name: 'Hluti 3 — dæmi á undan (CO₂)',
       steps: [{ clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] }],
     },
     {
@@ -10322,49 +10366,25 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Hluti 3 — vokmyndir (NO₂⁻)',
-      steps: [
-        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
-        { clickRole: ['button', 'Byrja'] },
-        { clickRole: ['radio', 'Gildisrafeindir − (ótengdar + ½ × tengdar)'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { wait: 450 },
-        { clickRole: ['radio', '0'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { wait: 450 },
-        { clickRole: ['radio', '+1'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-        { wait: 450 },
-        { clickRole: ['radio', 'C=O með tvítengi'] },
-        { clickRole: ['button', 'Athuga'] },
-        { wait: 500 },
-        { clickRole: ['button', 'Næsta'] },
-      ],
+      name: 'Hluti 3 — niðurstöður',
+      steps: LEWIS_L3_RESULT,
     },
     {
-      name: 'Hluti 3 — niðurstöður',
-      // Eight questions, the first option of each: whatever the shuffle put first, the
-      // way on is Næsta, with or without a second try beside it.
+      name: 'Hluti 3 — ítarefnið, síða um vokmyndir (SO₂)',
+      steps: LEWIS_L3_EXTRAS,
+    },
+    {
+      name: 'Hluti 3 — ítarefnið, vokmyndir (NO₂⁻)',
+      steps: [...LEWIS_L3_EXTRAS, { clickRole: ['button', 'Byrja'] }],
+    },
+    {
+      name: 'Hluti 3 — ítarefnið, vokmyndirnar teiknaðar (NO₂⁻)',
       steps: [
-        { clickRole: ['button', '3. Formleg hleðsla og vokmyndir'] },
+        ...LEWIS_L3_EXTRAS,
         { clickRole: ['button', 'Byrja'] },
-        ...Array.from({ length: 7 }).flatMap((): ScreenStep[] => [
-          { css: '[role="radio"]' },
-          { clickRole: ['button', 'Athuga'] },
-          { wait: 500 },
-          { clickRole: ['button', 'Næsta'] },
-          { wait: 450 },
-        ]),
-        { css: '[role="radio"]' },
+        { clickRole: ['radio', '2 vokmyndir'] },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
-        { clickRole: ['button', 'Sjá niðurstöður'] },
       ],
     },
     {
@@ -11098,41 +11118,91 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         together: [[{ css: '[data-item-start]' }, { css: '#vsepr-angle' }]],
       },
     },
+    // Part 3 in EFNA2EH05 (2026-12-31): six questions on skautun, then the result, then the ten
+    // on svigrúmablöndun and σ- and π-tengi as Ítarefni.
     {
-      name: 'Hluti 3 — svigrúmablöndun, σ- og π-tengi og skautun útskýrð',
+      name: 'Hluti 3 — skautun útskýrð',
       steps: [{ clickRole: ['button', '3. Svigrúmablöndun og skautun'] }, { wait: 300 }],
     },
     {
-      name: 'Hluti 3 — sex svigrúm blandast',
+      name: 'Hluti 3 — vatn, spurning um skautun',
+      steps: [...VSEPR_PART3_OPEN],
+      loop: {
+        prompt: { css: '[data-item-start]' },
+        action: { role: 'button', name: 'Athuga' },
+        answer: [{ css: '[role="radio"]:has(span:text-is("Óskautuð"))' }],
+        verdict: { css: '.feedback-panel' },
+        next: { role: 'button', name: 'Reyna aftur' },
+        advance: {
+          steps: [
+            { wait: 450 },
+            { css: '[role="radio"]:has(span:text-is("Skautuð"))' },
+            { clickRole: ['button', 'Athuga'] },
+            { wait: 500 },
+          ],
+          next: { role: 'button', name: 'Næsta' },
+        },
+        viewports: ['android', 'iphone', 'se', 'landscape'],
+      },
+    },
+    {
+      name: 'Hluti 3 — niðurstöður',
+      steps: [...VSEPR_PART3_RESULT, { wait: 300 }],
+    },
+    {
+      name: 'Hluti 3 — ítarefnið, síða um svigrúmablöndun og σ- og π-tengi',
+      steps: [...VSEPR_PART3_EXTRAS, { wait: 300 }],
+    },
+    {
+      name: 'Hluti 3 — ítarefnið, spurning um svigrúmablöndun',
       steps: [
+        ...VSEPR_PART3_EXTRAS,
+        { wait: 450 },
+        { clickRole: ['button', 'Byrja'] },
+        { wait: 300 },
+      ],
+    },
+    // The same part as the Year 3 list opens it: sixteen questions, none marked.
+    {
+      name: 'Hluti 3 í EFNA3LÍ05 — svigrúmablöndun, σ- og π-tengi og skautun útskýrð',
+      steps: [
+        { query: '?ar=3' },
+        { clickRole: ['button', '3. Svigrúmablöndun og skautun'] },
+        { wait: 300 },
+      ],
+    },
+    {
+      name: 'Hluti 3 í EFNA3LÍ05 — sex svigrúm blandast',
+      steps: [
+        { query: '?ar=3' },
         { clickRole: ['button', '3. Svigrúmablöndun og skautun'] },
         { clickRole: ['button', '6'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Hluti 3 — spurning',
-      steps: [...VSEPR_PART3_OPEN],
+      name: 'Hluti 3 í EFNA3LÍ05 — spurning',
+      steps: [...VSEPR_PART3_YEAR3],
     },
     {
-      name: 'Hluti 3 — spurning með vísbendingu',
-      steps: [...VSEPR_PART3_OPEN, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
+      name: 'Hluti 3 í EFNA3LÍ05 — spurning með vísbendingu',
+      steps: [...VSEPR_PART3_YEAR3, { clickRole: ['button', 'Vísbending'] }, { wait: 300 }],
     },
     {
       // The first question is carbon's hybridization in CH₄. The options are shuffled and
       // three of them start alike, so each is found by its whole text.
-      name: 'Hluti 3 — rangt svar, endurgjöf',
+      name: 'Hluti 3 í EFNA3LÍ05 — rangt svar, endurgjöf',
       steps: [
-        ...VSEPR_PART3_OPEN,
+        ...VSEPR_PART3_YEAR3,
         { css: '[role="radio"]:has(span:text-is("sp²"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Hluti 3 — annað rangt svar, svarið og svigrúmablöndunarrit',
+      name: 'Hluti 3 í EFNA3LÍ05 — annað rangt svar, svarið og svigrúmablöndunarrit',
       steps: [
-        ...VSEPR_PART3_OPEN,
+        ...VSEPR_PART3_YEAR3,
         { css: '[role="radio"]:has(span:text-is("sp²"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 500 },
@@ -11144,17 +11214,17 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       ],
     },
     {
-      name: 'Hluti 3 — rétt svar og svigrúmablöndunarrit',
+      name: 'Hluti 3 í EFNA3LÍ05 — rétt svar og svigrúmablöndunarrit',
       steps: [
-        ...VSEPR_PART3_OPEN,
+        ...VSEPR_PART3_YEAR3,
         { css: '[role="radio"]:has(span:text-is("sp³"))' },
         { clickRole: ['button', 'Athuga'] },
         { wait: 300 },
       ],
     },
     {
-      name: 'Hluti 3 — leikur',
-      steps: [...VSEPR_PART3_OPEN],
+      name: 'Hluti 3 í EFNA3LÍ05 — leikur',
+      steps: [...VSEPR_PART3_YEAR3],
       loop: {
         prompt: { css: '[data-item-start]' },
         action: { role: 'button', name: 'Athuga' },
@@ -11178,9 +11248,9 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
     // The fifth question asks whether water is skautuð: its bond moments are drawn and added in
     // the molecule's shape with the last verdict.
     {
-      name: 'Hluti 3 — vatn skautað, tvískautsvægi tengjanna lögð saman',
+      name: 'Hluti 3 í EFNA3LÍ05 — vatn skautað, tvískautsvægi tengjanna lögð saman',
       steps: [
-        ...VSEPR_PART3_OPEN,
+        ...VSEPR_PART3_YEAR3,
         ...Array.from({ length: 4 }, () => VSEPR_PART3_PASS).flat(),
         { css: '[role="radio"]:has(span:text-is("Skautuð"))' },
         { clickRole: ['button', 'Athuga'] },

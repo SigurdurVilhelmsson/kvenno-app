@@ -19,6 +19,8 @@ import {
   playLevel1,
   playLevel3,
   type Section,
+  LEVEL3_COUNTED,
+  playVok,
 } from './playthrough';
 
 /**
@@ -82,7 +84,7 @@ describe('Lewis part 1, a hint that gives the answer', () => {
  * One rule in every game (Siggi, 2026-12-23): after a hint that leaves only arithmetic the
  * item is not counted, as after one that states the answer. Part 3 has one hint a question.
  * Question 2's is the formal-charge formula with the numbers in, which leaves one sum; those
- * of questions 5, 6 and 8 are the right option in other words. The other four name a rule or
+ * of question 5 and of the first two on vokmyndir are the right option in other words. The other four name a rule or
  * repeat what the screen shows, and cost nothing.
  */
 describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
@@ -93,14 +95,20 @@ describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
   const openHint = (section: Section) => fireEvent.click(hintButton(section));
 
   // Siggi, 2026-12-24: such a hint says so on its button before it opens.
-  it('says on the button of those four, before it opens, that the answer will not count', () => {
+  it('says on the button of the two that are counted, before it opens, that the answer will not count', () => {
     const labels: string[] = [];
     playLevel3('correct', {
       before: (section) => labels.push(hintButton(section).textContent!),
     });
+    playVok('correct', {
+      before: (section) => labels.push(hintButton(section).textContent!),
+    });
     expect(labels).toEqual(
-      level3.map(({ hintSettles }) =>
-        hintSettles ? hintCostLabel(HINT_COSTS[hintSettles]) : 'Vísbending'
+      level3.map(({ hintSettles }, index) =>
+        // The Ítarefni on vokmyndir are never counted, so no hint costs anything there.
+        hintSettles && index < LEVEL3_COUNTED
+          ? hintCostLabel(HINT_COSTS[hintSettles])
+          : 'Vísbending'
       )
     );
     expect(labels[1]).toBe('Sýna útreikninginn (svarið telst þá ekki með)');
@@ -115,8 +123,8 @@ describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
       null,
       'answer',
       'answer',
-      null,
       'answer',
+      null,
     ]);
     // A hint that writes the formula out with the numbers in is always marked.
     for (const challenge of level3) {
@@ -126,8 +134,8 @@ describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
 
   it('counts no right answer given with one of them open, and says so', () => {
     const run = playLevel3('correct', { before: openHint });
-    expect([run.correct, run.total]).toEqual([4, 8]);
-    expect(run.result).toContain('4 af 8 rétt');
+    expect([run.correct, run.total]).toEqual([3, 5]);
+    expect(run.result).toContain('3 af 5 rétt');
     run.verdicts.forEach(([verdict], index) => {
       expect(verdict).toContain('Rétt!');
       const kind = level3[index].hintSettles;
@@ -139,15 +147,15 @@ describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
   });
 
   it('counts none of them put right on a second try with the hint still open', () => {
-    // Question 4 has two options and so one try: it is wrong here. Of the other seven, the
-    // three whose hint costs nothing count on the second try.
+    // Question 4 has two options and so one try: it is wrong here. Of the other four, the two
+    // whose hint costs nothing count on the second try.
     const run = playLevel3('second', { before: openHint });
-    expect([run.correct, run.total]).toEqual([3, 8]);
+    expect([run.correct, run.total]).toEqual([2, 5]);
   });
 
-  it('counts all eight when no hint is opened', () => {
+  it('counts all five when no hint is opened', () => {
     const run = playLevel3('correct');
-    expect([run.correct, run.total]).toEqual([8, 8]);
+    expect([run.correct, run.total]).toEqual([5, 5]);
     for (const [verdict] of run.verdicts) {
       expect(verdict).not.toContain(HINT_SETTLED.sum);
       expect(verdict).not.toContain(HINT_SETTLED.answer);
@@ -160,7 +168,7 @@ describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
     const section = open(3);
     const { container, ui, onComplete, unmount } = section;
     const playRun = (withHints: boolean) => {
-      LEVEL3_ANSWERS.forEach((_, index) => {
+      LEVEL3_ANSWERS.slice(0, LEVEL3_COUNTED).forEach((_, index) => {
         if (withHints) openHint(section);
         answerLevel3(container, index, true);
         check(ui);
@@ -171,8 +179,8 @@ describe('Lewis part 3, a hint that leaves no chemistry to do', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Æfa aftur' }));
     playRun(false);
     expect(onComplete.mock.calls).toEqual([
-      [4, 8],
-      [8, 8],
+      [3, 5],
+      [5, 5],
     ]);
     unmount();
   });

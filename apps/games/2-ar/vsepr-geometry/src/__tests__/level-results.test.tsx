@@ -242,10 +242,10 @@ describe('the menu', () => {
   it('gets the result of a level played, by way of its result screen', () => {
     const { ui, container } = startApp();
     openLevel3(ui, container);
-    const right = playChoices(ui, container, 3, 16, false);
-    expect(container.querySelector('[data-result]')?.textContent).toBe(`${right} af 16 rétt`);
+    const right = playChoices(ui, container, 3, 6, false);
+    expect(container.querySelector('[data-result]')?.textContent).toBe(`${right} af 6 rétt`);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
-    expect(card(container, 3).textContent).toContain(`✓ ${right} af 16 rétt`);
+    expect(card(container, 3).textContent).toContain(`✓ ${right} af 6 rétt`);
     // Two levels were never played: nothing says the game is finished.
     expect(container.textContent).not.toContain('lokið öllum stigum');
     expect(container.textContent).toContain('1 af 3 hlutum lokið');
@@ -264,13 +264,13 @@ describe('the menu', () => {
     );
     const { ui, container } = startApp();
     openLevel3(ui, container);
-    playChoices(ui, container, 3, 16, false);
+    playChoices(ui, container, 3, 6, false);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
     expect(container.textContent).not.toContain('Til hamingju');
     expect(container.textContent).not.toContain('lokið öllum stigum');
     expect(card(container, 1).textContent).toContain('✓ 7 af 8 rétt');
     expect(card(container, 2).textContent).toContain('✓ Lokið');
-    expect(card(container, 3).textContent).toContain('✓ 8 af 16 rétt');
+    expect(card(container, 3).textContent).toContain('✓ 3 af 6 rétt');
     expect(container.textContent).toContain('3 af 3 hlutum lokið');
     expect(container.textContent).not.toMatch(/Heildar ?stig/);
     expect(container.textContent).not.toContain('300');
@@ -279,12 +279,12 @@ describe('the menu', () => {
   it('keeps the best run of a level', () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ level3Completed: true, level3Correct: 15, level3Total: 16 })
+      JSON.stringify({ level3Completed: true, level3Correct: 5, level3Total: 6 })
     );
     const { ui, container } = startApp();
     openLevel3(ui, container);
-    playChoices(ui, container, 3, 16, false);
+    playChoices(ui, container, 3, 6, false);
     fireEvent.click(ui.getByRole('button', { name: 'Til baka í valmynd' }));
-    expect(card(container, 3).textContent).toContain('✓ 15 af 16 rétt');
+    expect(card(container, 3).textContent).toContain('✓ 5 af 6 rétt');
   });
 });

@@ -458,14 +458,14 @@ describe('2. Spá fyrir um lögun', () => {
 describe('3. Svigrúmablöndun og skautun', () => {
   /** The level past its teaching page, on the first question. */
   function start(onComplete = vi.fn()) {
-    const { container } = render(<Level3 onComplete={onComplete} onBack={vi.fn()} />);
+    const { container } = render(<Level3 fromYear3 onComplete={onComplete} onBack={vi.fn()} />);
     const view = within(container);
     fireEvent.click(view.getByRole('button', { name: 'Byrja' }));
     return { container, view };
   }
 
   it('its questions open at the top, with the section named and focused', () => {
-    const { container } = render(<Level3 onComplete={vi.fn()} onBack={vi.fn()} />);
+    const { container } = render(<Level3 fromYear3 onComplete={vi.fn()} onBack={vi.fn()} />);
     scrollTo.mockClear();
     fireEvent.click(within(container).getByRole('button', { name: 'Byrja' }));
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });

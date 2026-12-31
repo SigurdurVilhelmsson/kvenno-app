@@ -80,7 +80,7 @@ describe('Part 2 opens on a worked walkthrough', () => {
 });
 
 describe('Part 3 opens on a worked example', () => {
-  it('about CO₂ and SO₂, which it never asks about', () => {
+  it('about CO₂, which it never asks about, as the vokmyndir open on SO₂', () => {
     const { ui, container } = mount(3);
     expect(ui.getByRole('heading', { name: 'Sýnidæmi: koldíoxíð' })).toBeTruthy();
     const molecules = level3.map((challenge) => challenge.molecule);
@@ -92,6 +92,8 @@ describe('Part 3 opens on a worked example', () => {
     fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
     expect(radios(container)).toHaveLength(3);
     expect(ui.getByRole('button', { name: 'Athuga' })).toBeTruthy();
+    // The counted half says nothing of vokmyndir, which are Ítarefni.
+    expect(container.textContent!.replace(/Formleg hleðsla og vokmyndir/g, '')).not.toMatch(/vok/i);
   });
 
   it('draws the charges it computes, and they are the book’s', () => {

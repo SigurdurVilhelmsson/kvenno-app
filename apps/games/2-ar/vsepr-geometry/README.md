@@ -19,7 +19,7 @@ menu card shows the level's best count, and progress saved before counts were ke
 | ---- | ----------------------------- | -------------------------------------------------------------------------------------- |
 | 1    | 1. VSEPR-kenning              | A page with 8 shapes to try, then 8 multiple-choice questions                          |
 | 2    | 2. Spá fyrir um lögun         | 10 molecules, 3 counted steps each (count, shape, angle), then an optional reason      |
-| 3    | 3. Svigrúmablöndun og skautun | A teaching page, then 16 questions: hybridization, polarity, two centres, σ/π, dipoles |
+| 3    | 3. Svigrúmablöndun og skautun | A page on polarity, then 6 counted questions; 10 on hybridization, σ and π as Ítarefni |
 
 - **Part 1** opens on its teaching page (`components/ShapesPage.tsx`, `data/shapes.ts`): what VSEPR
   is, what is counted, then eight shapes to pick from, each with one drawing (`ShapeView`), a line
@@ -39,7 +39,13 @@ menu card shows the level's best count, and progress saved before counts were ke
   counted, and the box may be left empty (Siggi, 2026-12-24: "Optional, model answer after"):
   a line under the question says so (`EXPLANATION_NOTE`), `Áfram` is open from the start, and
   a skipped box is not shown beside the example. Until then `Áfram` opened at ten characters.
-- **Part 3** opens on a teaching page (`components/OrbitalsPage.tsx`) in the order its questions
+- **Part 3 is split since 2026-12-31.** Svigrúmablöndun is taught in EFNA3LÍ05 and not in EFNA2EH05
+  (Siggi), so the part opens on the section on skautun alone and counts its six questions
+  (`LEVEL3_TAUGHT`, `N af 6 rétt`). The page on svigrúmablöndun, σ and π and the other ten questions
+  (`LEVEL3_EXTRAS`) follow the result as Ítarefni, marked and uncounted. Opened with `?ar=3` nothing
+  is marked and all sixteen count, in the order below (`Level3`'s `fromYear3`;
+  `extras-marked.test.tsx`). The practice σ- og π-tengi í stærri sameindum is marked the same way.
+- **Part 3 as the third year sees it** opens on a teaching page (`components/OrbitalsPage.tsx`) in the order its questions
   come: how an atom's orbitals blend, what σ- and π-tengi are, and how the bonds' tvískautsvægi add up. The
   questions (`components/Level3.tsx`, `data/part3.ts`) are 4 hybridization, 4 polarity, 2
   multi-centre (C₂H₄, C₂H₂), 4 σ/π and 2 dipole questions through the same loop, options shuffled
@@ -334,7 +340,7 @@ src/components/LewisFormula.tsx          the Lewis formula beside a question
 src/components/Level2.tsx                part 2: the run of 30 steps, hints, the written reason
 src/components/OrbitalsPage.tsx          part 3's teaching page
 src/components/HybridPicture.tsx         orbitals blending, and the σ and π overlaps
-src/components/Level3.tsx                part 3: the 16 questions
+src/components/Level3.tsx                part 3: six questions and ten Ítarefni
 src/components/KannaScreen.tsx           Kanna: three predictions, never counted
 src/components/SkautunScreen.tsx         Skautuð eða óskautuð?: the opening page and the eight molecules
 src/components/BondsScreen.tsx           σ- og π-tengi í stærri sameindum: the prediction, the rules, the run

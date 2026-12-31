@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { challenges } from '../data/level3';
+import { challenges, LEVEL3_EXTRAS, LEVEL3_TAUGHT } from '../data/level3';
 
 /**
  * Part 3's data (`data/level3.ts`).
@@ -46,6 +46,15 @@ describe('every question', () => {
           : reason.includes(key);
         expect(stated, `${challenge.title}: "${reason}" gives "${key}"`).toBe(false);
       }
+    }
+  });
+
+  it('counts five and keeps the three on vokmyndir for the Ítarefni, in the data’s order', () => {
+    expect([...LEVEL3_TAUGHT, ...LEVEL3_EXTRAS]).toEqual(challenges);
+    expect(LEVEL3_TAUGHT).toHaveLength(5);
+    expect(LEVEL3_EXTRAS).toHaveLength(3);
+    for (const { options, question, explanation, hint } of LEVEL3_TAUGHT) {
+      expect(JSON.stringify([options, question, explanation, hint])).not.toMatch(/vok/i);
     }
   });
 

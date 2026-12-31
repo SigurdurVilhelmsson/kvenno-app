@@ -663,6 +663,15 @@ export const LEVEL3_CHALLENGES: readonly Part3Question[] = [
 ];
 
 /**
+ * EFNA2EH05 teaches skautun; svigrúmablöndun and σ- and π-tengi belong to EFNA3LÍ05 (Siggi,
+ * 2026-12-31). So the part counts these six, and the other ten follow the result as Ítarefni.
+ * Opened from the Year 3 list, all sixteen are counted in the order above.
+ */
+const isPolarity = ({ type }: Part3Question) => type === 'polarity' || type === 'dipole';
+export const LEVEL3_TAUGHT: Part3Question[] = LEVEL3_CHALLENGES.filter(isPolarity);
+export const LEVEL3_EXTRAS: Part3Question[] = LEVEL3_CHALLENGES.filter((q) => !isPolarity(q));
+
+/**
  * The skautun card's worked examples. Three of the four are molecules the questions ask about,
  * so the one on screen is held back until its question is settled: otherwise the card would
  * give the answer.

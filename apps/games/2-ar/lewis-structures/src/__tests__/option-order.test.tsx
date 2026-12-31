@@ -2,9 +2,9 @@
 import { cleanup, fireEvent } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { challenges } from '../components/Level3';
 import { clockPastNextGuard } from './next-guard-clock';
 import { LEVEL3_ANSWERS, open, playLevel3, radios } from './playthrough';
-import { challenges } from '../components/Level3';
 
 /**
  * Level 3 rendered its options in data order, and the data holds the correct
@@ -65,13 +65,13 @@ describe('grading follows the answer, not the position', () => {
 
   it('counts every correct answer', () => {
     const run = playLevel3('correct');
-    expect([run.correct, run.total, run.reports]).toEqual([8, 8, 1]);
+    expect([run.correct, run.total, run.reports]).toEqual([5, 5, 1]);
     for (const [verdict] of run.verdicts) expect(verdict).toContain('Rétt!');
   });
 
   it('counts no wrong answer', () => {
     const run = playLevel3('wrong');
-    expect([run.correct, run.total, run.reports]).toEqual([0, 8, 1]);
+    expect([run.correct, run.total, run.reports]).toEqual([0, 5, 1]);
     for (const [verdict] of run.verdicts) expect(verdict).toContain('Rangt');
   });
 });

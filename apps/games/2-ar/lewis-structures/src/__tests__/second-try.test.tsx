@@ -113,7 +113,7 @@ describe('3. Formleg hleðsla og vokmyndir', () => {
 
   it('a right second try counts, except where two options leave nothing to try', () => {
     const run = playLevel3('second');
-    expect([run.correct, run.total]).toEqual([8 - LEVEL3_ONE_TRY.length, 8]);
+    expect([run.correct, run.total]).toEqual([5 - LEVEL3_ONE_TRY.length, 5]);
     run.verdicts.forEach((tries, index) => {
       expect(tries).toHaveLength(LEVEL3_ONE_TRY.includes(index) ? 1 : 2);
     });

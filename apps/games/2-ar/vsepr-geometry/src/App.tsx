@@ -98,11 +98,18 @@ const LEVELS: {
     mode: 'level3',
     icon: '🧭',
     title: LEVEL3_TITLE,
-    subtitle: 'Ákvarðaðu svigrúmablöndun og hvort sameind sé skautuð',
+    subtitle: 'Ákvarðaðu hvort sameind er skautuð',
     description:
-      'Hvaða svigrúm mynda tengin og hvenær jafnast skautuð tengi út? Líka í sameindum með tvö miðatóm.',
+      'Hvenær jafnast skautuð tengi út? Spurningar um svigrúmablöndun, σ- og π-tengi eru ítarefni.',
   },
 ];
+
+/** Part 3's card where the whole part is taught (EFNA3LÍ05): nothing in it is Ítarefni. */
+const YEAR_3_PART3 = {
+  subtitle: 'Ákvarðaðu svigrúmablöndun og hvort sameind sé skautuð',
+  description:
+    'Hvaða svigrúm mynda tengin og hvenær jafnast skautuð tengi út? Líka í sameindum með tvö miðatóm.',
+};
 
 /** The four shapes the menu shows, with the angle of the molecule drawn. */
 const COMMON_SHAPES = [
@@ -190,7 +197,9 @@ function App() {
     return <Level2 onBack={toMenu} onComplete={(c, n) => recordLevel(2, c, n)} />;
   }
   if (activeLevel === 'level3') {
-    return <Level3 onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />;
+    return (
+      <Level3 fromYear3={fromYear3} onBack={toMenu} onComplete={(c, n) => recordLevel(3, c, n)} />
+    );
   }
   if (activeLevel === 'kanna') {
     return (
@@ -287,6 +296,7 @@ function App() {
                 title={title}
                 subtitle={subtitle}
                 description={description}
+                {...(level === 3 && fromYear3 ? YEAR_3_PART3 : {})}
                 result={levelResult(level)}
               />
             ))}
@@ -304,9 +314,11 @@ function App() {
                   : null
               }
             />
-            {/* Part 3's σ and π questions asked of whole molecules (EFNA3LÍ05's third week). */}
+            {/* Part 3's σ and π questions asked of whole molecules (EFNA3LÍ05's third week), so
+                Ítarefni in EFNA2EH05. */}
             <MenuCard
               tone="aefing"
+              extra={!fromYear3}
               icon="💊"
               data-level-card="bonds"
               onClick={() => setActiveLevel('bonds')}

@@ -631,7 +631,10 @@ shared parts in `packages/shared/components/Practice/` build them:
   the two Born-Haber puzzles in `2-ar/hess-law` and, in part 3 of `2-ar/organic-nomenclature`,
   eter, amín, amíð and cis and trans, whose pages also come after the result (2026-12-23). Each
   has a test, `extras-marked.test.tsx` or `born-haber.test.tsx`.
-  Part 3 of `2-ar/redox-reactions` is taught and carries none.
+  Ruled 2026-12-31, since the electives teach them: part 3 of `2-ar/redox-reactions`, the three
+  questions on vokmyndir in part 3 of `2-ar/lewis-structures` (`N af 5 rétt`), and
+  svigrúmablöndun, σ- and π-tengi in `2-ar/vsepr-geometry` (part 3 ends `N af 6 rétt`; opened with
+  `?ar=3` it is sixteen questions, unmarked).
   For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in part 3 of
   `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in part 3 of
   `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in

@@ -311,11 +311,15 @@ export const LEVEL3_ANSWERS = [
   '0',
   '+1',
   'C≡O með þrítengi',
+  'Formlegu hleðslurnar eru sem næst núlli',
+  // The three on vokmyndir, which are Ítarefni.
   '2 vokmyndir',
   '3 vokmyndir',
   'Sameindin er vokblendingur beggja vokmyndanna',
-  'Formlegu hleðslurnar eru sem næst núlli',
 ];
+
+/** The first five are counted; the rest come after the result, marked and not counted. */
+export const LEVEL3_COUNTED = 5;
 
 /** The questions with two options: a wrong pick is told the answer at once. */
 export const LEVEL3_ONE_TRY = [3];
@@ -332,10 +336,40 @@ export function playLevel3(picks: Picks = 'correct', options: Options = {}): Pla
   const section = open(3);
   return playItems(
     section,
-    LEVEL3_ANSWERS.length,
+    LEVEL3_COUNTED,
     picks,
     (index, right) => answerLevel3(section.container, index, right),
     (index) => !LEVEL3_ONE_TRY.includes(index),
+    options
+  );
+}
+
+/** Answers the counted questions right and stops on the result. */
+export function finishCounted({ container, ui }: Section) {
+  for (let index = 0; index < LEVEL3_COUNTED; index++) {
+    answerLevel3(container, index, true);
+    check(ui);
+    advance(ui);
+  }
+}
+
+/** From the result, past the page the Ítarefni open on, to the first question on vokmyndir. */
+export function openVok({ ui }: Section) {
+  fireEvent.click(ui.getByRole('button', { name: 'Opna ítarefni' }));
+  fireEvent.click(ui.getByRole('button', { name: 'Byrja' }));
+}
+
+/** The three questions on vokmyndir, back to the result. `index` counts from the first of them. */
+export function playVok(picks: Picks = 'correct', options: Options = {}): Playthrough {
+  const section = open(3);
+  finishCounted(section);
+  openVok(section);
+  return playItems(
+    section,
+    LEVEL3_ANSWERS.length - LEVEL3_COUNTED,
+    picks,
+    (index, right) => answerLevel3(section.container, LEVEL3_COUNTED + index, right),
+    () => true,
     options
   );
 }

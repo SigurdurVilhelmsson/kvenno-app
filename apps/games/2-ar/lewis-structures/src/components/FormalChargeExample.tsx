@@ -10,14 +10,10 @@ export { chargeLines, type ChargeLine } from '../utils/formalCharge';
 
 /**
  * The worked step part 3 opens on, before its first question (docs/REVIEW-QUEUE.md
- * C6, teach before test). Neither molecule is one the level asks about.
- *
- * - Formal charge on CO₂, the textbook's own example (ch. 7, m68740): O=C=O
- *   against O≡C–O. Both give every atom an octet, so formal charge decides.
- *   Part 3's CO question then meets the other case, where it does not.
- * - Vok on SO₂. Its forms are drawn without formal charges: whether S takes an
- *   expanded octet in SO₂ is argued over, and this step is about the forms, not
- *   about that.
+ * C6, teach before test): formal charge on CO₂, the textbook's own example (ch. 7,
+ * m68740), which the level never asks about. O=C=O against O≡C–O: both give every
+ * atom an octet, so formal charge decides. Part 3's CO question then meets the
+ * other case, where it does not. Vokmyndir have a page of their own (`VokExample`).
  *
  * Every number on screen is computed from the drawings, so a charge cannot
  * disagree with the structure it labels.
@@ -39,23 +35,6 @@ const CO2_TRIPLE: LewisDrawing = {
   ],
 };
 
-const SO2_FORMS: LewisDrawing[] = [
-  {
-    central: { symbol: 'S', lonePairs: 1 },
-    outer: [
-      { symbol: 'O', lonePairs: 2, bond: 'double' },
-      { symbol: 'O', lonePairs: 3, bond: 'single' },
-    ],
-  },
-  {
-    central: { symbol: 'S', lonePairs: 1 },
-    outer: [
-      { symbol: 'O', lonePairs: 3, bond: 'single' },
-      { symbol: 'O', lonePairs: 2, bond: 'double' },
-    ],
-  },
-];
-
 function Calculation({ drawing, names }: { drawing: LewisDrawing; names: string[] }) {
   return (
     <ul className="text-sm font-mono space-y-0.5 text-warm-800">
@@ -76,9 +55,7 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         <h2 className="text-xl sm:text-2xl font-bold text-warm-800 phone:text-lg">
           Sýnidæmi: koldíoxíð
         </h2>
-        <p className="text-sm text-warm-600 mt-1">
-          Hvorki CO₂ né SO₂ kemur fyrir í spurningunum á eftir.
-        </p>
+        <p className="text-sm text-warm-600 mt-1">CO₂ kemur ekki fyrir í spurningunum á eftir.</p>
       </div>
 
       <section className="space-y-2">
@@ -127,37 +104,6 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
           báðum hefur hvert atóm áttund, svo formleg hleðsla ræður: <strong>O=C=O</strong> er
           æskilegri, því þar eru allar formlegar hleðslur núll. Áttundin gengur þó fyrir: vanti atóm
           áttund í annarri myndinni skera formlegu hleðslurnar ekki úr.
-        </p>
-      </section>
-
-      <section className="space-y-3">
-        <h3 className="font-bold text-warm-800">3. Vok: brennisteinsdíoxíð, SO₂</h3>
-        <p className="text-sm text-warm-700">
-          Stundum má teikna fleiri en eina jafngilda Lewis-mynd þar sem eini munurinn er hvar tengin
-          liggja. Þær kallast <strong>vokmyndir</strong>. Í SO₂ getur tvítengið verið við hvort
-          O-atómið sem er. Formlegu hleðslurnar eru jafnstórar í báðum, svo þær skera ekki úr. Þeim
-          er sleppt á myndunum:
-        </p>
-        <div className="flex justify-center items-center gap-3 phone:flex-col phone:gap-1">
-          <LewisStructure
-            drawing={SO2_FORMS[0]}
-            label="Vokmynd 1 af 2 fyrir SO₂: tvítengið við fyrra O-atómið"
-            showFormalCharges={false}
-            maxWidth={200}
-          />
-          <div className="text-2xl text-warm-500 font-bold phone:rotate-90" aria-hidden="true">
-            ⟷
-          </div>
-          <LewisStructure
-            drawing={SO2_FORMS[1]}
-            label="Vokmynd 2 af 2 fyrir SO₂: tvítengið við seinna O-atómið"
-            showFormalCharges={false}
-            maxWidth={200}
-          />
-        </div>
-        <p className="text-sm text-warm-700">
-          Sameindin sveiflast ekki á milli vokmyndanna. Raunveruleg rafeindabygging hennar er alltaf
-          meðaltal þeirra, <strong>vokblendingur</strong> og bæði S–O-tengin eru jafnlöng.
         </p>
       </section>
 

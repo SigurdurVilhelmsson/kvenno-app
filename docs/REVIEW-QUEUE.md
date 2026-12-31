@@ -11374,6 +11374,13 @@ and the three problems on brunagreining follow the result with their own page, m
       verkefni um brunagreiningu fylgja sem ítarefni." The card is still called "3. Sameindaformúla
       og bruni"; say if `og bruni` should go.
 
+**The same day in EFNA2EH05** (Siggi, "Mark all three"): vokmyndir in Lewis-myndir, svigrúmablöndun
+with σ- og π-tengi in VSEPR-rúmfræði, and part 3 of Oxun og afoxun. Counting the σ- og π-tengi, and
+the card σ- og π-tengi í stærri sameindum, as part of svigrúmablöndun is Claude's reading.
+
+- [ ] Read the two part 3 cards and the opening pages, drafted by Claude. The parts are still called
+      "3. Formleg hleðsla og vokmyndir" and "3. Svigrúmablöndun og skautun"; say if they should change.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

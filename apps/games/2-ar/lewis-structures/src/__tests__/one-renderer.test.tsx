@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { LEWIS_SIZES } from '../utils/lewisLayout';
 import { clockPastNextGuard } from './next-guard-clock';
-import { advance, answerLevel3, check, open } from './playthrough';
+import { advance, answerLevel3, check, open, openVok } from './playthrough';
 
 /**
  * One way to draw a Lewis structure — ruled 2026-09-30 (docs/REVIEW-QUEUE.md C6).
@@ -82,7 +82,8 @@ describe('Part 2: the board and the structure shown after it agree', () => {
 });
 
 function renderLevel3() {
-  const { container, ui } = open(3);
+  const section = open(3);
+  const { container, ui } = section;
   let index = 0;
   /** Answers the question on screen right, or wrong. */
   const answer = (right = true) => {
@@ -101,7 +102,7 @@ function renderLevel3() {
     }
   };
   const structures = () => [...container.querySelectorAll('svg[data-lewis-structure]')];
-  return { container, ui, answer, next, skip, structures };
+  return { ...section, answer, next, skip, structures };
 }
 
 describe('Part 3 draws whole molecules', () => {
@@ -149,7 +150,8 @@ describe('Part 3 draws whole molecules', () => {
 
   it('draws the resonance forms, and only once the count is settled', () => {
     const l = renderLevel3();
-    l.skip(4);
+    l.skip(5);
+    openVok(l);
     expect(l.structures()).toHaveLength(0);
     // Drawing them would count them for the student: a first wrong try shows none.
     l.answer(false);

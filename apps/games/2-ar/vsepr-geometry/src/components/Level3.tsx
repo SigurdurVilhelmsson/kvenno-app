@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 import {
+  ExtraMark,
   FeedbackPanel,
   HintButton,
   InfoBox,
@@ -9,7 +10,7 @@ import {
   PracticeActions,
   ResultScreen,
   SectionBar,
-  usePracticeRun,
+  useRunWithExtras,
 } from '@shared/components';
 import { useKept, useKeptMemo } from '@shared/hooks';
 import {
@@ -23,7 +24,13 @@ import {
 } from '@shared/utils';
 
 import { arrangementOf, hybridOf, HYBRIDS } from '../data/hybrids';
-import { LEVEL3_CHALLENGES, POLARITY_EXAMPLES, TYPE_LABEL } from '../data/part3';
+import {
+  LEVEL3_CHALLENGES,
+  LEVEL3_EXTRAS,
+  LEVEL3_TAUGHT,
+  POLARITY_EXAMPLES,
+  TYPE_LABEL,
+} from '../data/part3';
 import { RULE } from '../data/skautun';
 import { SummedMolecule } from './DipoleViews';
 import { HybridPicture } from './HybridPicture';
@@ -31,10 +38,17 @@ import { OrbitalsPage } from './OrbitalsPage';
 
 interface Level3Props {
   /**
-   * Called once, when the result opens: how many of the questions were answered right, out
-   * of how many. A right second try counts. The hint never changes it.
+   * Called once a run, as the result opens: how many of the counted questions were answered
+   * right, out of how many. Ítarefni are never reported. A right second try counts. The hint
+   * never changes it.
    */
   onComplete: (correct: number, total: number) => void;
+  /**
+   * Opened from the Year 3 list: EFNA3LÍ05 teaches the whole part, so all sixteen questions
+   * count and nothing is marked. Otherwise the six on skautun count, and the ten on
+   * svigrúmablöndun and σ- and π-tengi follow the result as Ítarefni.
+   */
+  fromYear3?: boolean;
   onBack: () => void;
 }
 
@@ -43,12 +57,18 @@ export const LEVEL3_TITLE = '3. Svigrúmablöndun og skautun';
 const PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 p-4 md:p-8 phone:px-3 phone:py-2';
 
-export function Level3({ onComplete, onBack }: Level3Props) {
+export function Level3({ onComplete, fromYear3 = false, onBack }: Level3Props) {
   // Teach before test: orbitals, σ and π and the adding of bond moments come first.
   const [page, setPage] = useKept<'explain' | 'practice'>('Level3.page', 'explain');
   // One item at a time, one second try, then the answer (docs/game-ux-standard.md).
-  const run = usePracticeRun(LEVEL3_CHALLENGES.length);
-  const { index, answered, done, correctCount, total } = run;
+  const counted = fromYear3 ? LEVEL3_CHALLENGES : LEVEL3_TAUGHT;
+  const parts = useRunWithExtras(counted.length, fromYear3 ? 0 : LEVEL3_EXTRAS.length);
+  const { run, inExtras, showResult } = parts;
+  const { index, answered, total } = run;
+  const items = inExtras ? LEVEL3_EXTRAS : counted;
+  // The Ítarefni open on a page of their own: svigrúmablöndun and σ- and π-tengi.
+  const [orbitalsPage, setOrbitalsPage] = useKept('Level3.orbitalsPage', false);
+  const extrasIntro = inExtras && orbitalsPage;
   const [selected, setSelected] = useKept<string | null>('Level3.selected', null);
   const [showHint, setShowHint] = useKept('Level3.showHint', false);
   // Set only by the hint button, so the hint takes focus when it is asked for.
@@ -56,7 +76,7 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   const [retrying, setRetrying] = useKept('Level3.retrying', false);
   const [round, setRound] = useKept('Level3.round', 0);
 
-  const challenge = LEVEL3_CHALLENGES[index];
+  const challenge = items[index];
   const phone = useIsPhone();
   const wide = useIsWide();
 
@@ -65,9 +85,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // `correct` flag travels with it.
   const options = useKeptMemo(
     'Level3.options',
-    () => shuffleArray(LEVEL3_CHALLENGES[index].options),
+    () => shuffleArray(items[index].options),
 
-    [index, round]
+    [index, round, inExtras]
   );
   const picked = options.find((option) => option.id === selected);
   const right = options.find((option) => option.correct);
@@ -77,7 +97,9 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
   // A screen swap (the questions, the result, a new run) starts at the top with the section's
   // name focused. Each new question brings the card's top back and focuses the question.
-  useScreenTop(page === 'practice' ? (done ? 'done' : `play-${round}`) : page, { anyWidth: true });
+  const screenKey =
+    page === 'explain' ? page : extrasIntro ? 'orbitals' : `${parts.screenKey}-${round}`;
+  useScreenTop(screenKey, { anyWidth: true });
   // On a phone the card's top comes back in one jump, so the reveal below measures the page
   // where it has come to rest and not half-way through a smooth scroll.
   const cardRef = useItemTop<HTMLDivElement>(index, { anyWidth: true, gap: 0, instant: phone });
@@ -126,17 +148,10 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   // card above it, or with the question above it when the card is too tall. `useItemTop`
   // alone leaves a card whose top is on screen where it is. A laptop stays put.
   useEffect(() => {
-    if (page === 'practice' && !done) {
+    if (page === 'practice' && !showResult && !extrasIntro) {
       revealSpan(checkRef.current, [cardRef.current, questionRef.current]);
     }
-  }, [page, round, done, index, cardRef]);
-
-  // The result is recorded when its screen opens: there is no button to "finish" a level.
-  const report = useRef(onComplete);
-  report.current = onComplete;
-  useEffect(() => {
-    if (done) report.current(correctCount, total);
-  }, [done, correctCount, total]);
+  }, [page, round, showResult, inExtras, extrasIntro, index, cardRef]);
 
   const handleCheck = () => {
     if (answered || !picked) return;
@@ -155,13 +170,21 @@ export function Level3({ onComplete, onBack }: Level3Props) {
     setRetrying(false);
   };
   const handleNext = () => {
+    // The result is recorded as its screen opens. The Ítarefni come back to the same result
+    // and change nothing.
+    if (run.isLast && !inExtras) onComplete(run.correctCount, total);
     clearItem();
     run.next();
   };
   const handleAgain = () => {
     clearItem();
     setRound((n) => n + 1);
-    run.restart();
+    parts.restart();
+  };
+  const openExtras = () => {
+    clearItem();
+    setOrbitalsPage(true);
+    parts.openExtras();
   };
 
   /**
@@ -179,20 +202,40 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   if (page === 'explain') {
     return (
       <div className={PAGE}>
-        <OrbitalsPage title={LEVEL3_TITLE} onBack={onBack} onStart={() => setPage('practice')} />
+        <OrbitalsPage
+          title={LEVEL3_TITLE}
+          shows={fromYear3 ? 'all' : 'polarity'}
+          onBack={onBack}
+          onStart={() => setPage('practice')}
+        />
+      </div>
+    );
+  }
+
+  // --- The page the Ítarefni open on ---
+  if (extrasIntro) {
+    return (
+      <div className={PAGE}>
+        <OrbitalsPage
+          title={LEVEL3_TITLE}
+          shows="orbitals"
+          onBack={onBack}
+          onStart={() => setOrbitalsPage(false)}
+        />
       </div>
     );
   }
 
   // --- Result ---
-  if (done) {
+  if (showResult) {
     return (
       <div className={`${PAGE} flex items-center justify-center`}>
         <div className="w-full">
           <ResultScreen
             title={LEVEL3_TITLE}
-            correct={correctCount}
-            total={total}
+            correct={parts.correctCount}
+            total={parts.total}
+            onExtras={parts.extraCount > 0 ? openExtras : undefined}
             onMenu={onBack}
             onAgain={handleAgain}
           />
@@ -202,8 +245,11 @@ export function Level3({ onComplete, onBack }: Level3Props) {
   }
 
   const badge = (
-    <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-warm-100 text-warm-700 phone:px-2 phone:py-0.5 phone:text-xs">
-      {TYPE_LABEL[challenge.type]}
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-warm-100 text-warm-700 phone:px-2 phone:py-0.5 phone:text-xs">
+        {TYPE_LABEL[challenge.type]}
+      </span>
+      {inExtras && <ExtraMark />}
     </span>
   );
 
@@ -357,52 +403,58 @@ export function Level3({ onComplete, onBack }: Level3Props) {
 
         {/* Reference tables: on a phone each starts closed behind its own heading (design P9). */}
         <div className="mt-6 grid md:grid-cols-2 gap-4 phone:mt-3 phone:gap-3">
-          <PhoneDisclosure
-            summary="Tafla um svigrúmablöndun"
-            className="bg-white rounded-xl p-4 shadow-sm phone:p-3"
-            buttonClassName="text-warm-700"
-          >
-            <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">Tafla um svigrúmablöndun</h3>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-warm-50">
-                  <th className="p-2 text-left">Svæði</th>
-                  <th className="p-2 text-left">Svigrúmablöndun</th>
-                  <th className="p-2 text-left">Rúmfræði rafeindapara</th>
-                </tr>
-              </thead>
-              <tbody>
-                {HYBRIDS.map((hybrid) => (
-                  <tr key={hybrid.name} className="border-t border-warm-200">
-                    <td className="p-2">{hybrid.regions}</td>
-                    <td className="p-2">{hybrid.name}</td>
-                    <td className="p-2">{arrangementOf(hybrid)}</td>
+          {(fromYear3 || inExtras) && (
+            <PhoneDisclosure
+              summary="Tafla um svigrúmablöndun"
+              className="bg-white rounded-xl p-4 shadow-sm phone:p-3"
+              buttonClassName="text-warm-700"
+            >
+              <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">
+                Tafla um svigrúmablöndun
+              </h3>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-warm-50">
+                    <th className="p-2 text-left">Svæði</th>
+                    <th className="p-2 text-left">Svigrúmablöndun</th>
+                    <th className="p-2 text-left">Rúmfræði rafeindapara</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </PhoneDisclosure>
+                </thead>
+                <tbody>
+                  {HYBRIDS.map((hybrid) => (
+                    <tr key={hybrid.name} className="border-t border-warm-200">
+                      <td className="p-2">{hybrid.regions}</td>
+                      <td className="p-2">{hybrid.name}</td>
+                      <td className="p-2">{arrangementOf(hybrid)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </PhoneDisclosure>
+          )}
 
-          <PhoneDisclosure
-            summary="Skautun sameinda"
-            className="bg-white rounded-xl p-4 shadow-sm phone:p-3"
-            buttonClassName="text-warm-700"
-          >
-            <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">Skautun sameinda</h3>
-            <div className="space-y-2 text-sm text-warm-700">
-              <p>{RULE}</p>
-              <div>
-                <p className="font-bold">Dæmi</p>
-                {/* The molecule on screen is held back until its question is settled:
+          {!inExtras && (
+            <PhoneDisclosure
+              summary="Skautun sameinda"
+              className="bg-white rounded-xl p-4 shadow-sm phone:p-3"
+              buttonClassName="text-warm-700"
+            >
+              <h3 className="font-bold text-warm-700 mb-3 phone:sr-only">Skautun sameinda</h3>
+              <div className="space-y-2 text-sm text-warm-700">
+                <p>{RULE}</p>
+                <div>
+                  <p className="font-bold">Dæmi</p>
+                  {/* The molecule on screen is held back until its question is settled:
                     otherwise the card below it gives the answer. */}
-                {POLARITY_EXAMPLES.filter(
-                  (example) => settled || example.formula !== challenge.formula
-                ).map((example) => (
-                  <p key={example.formula}>{example.text}</p>
-                ))}
+                  {POLARITY_EXAMPLES.filter(
+                    (example) => settled || example.formula !== challenge.formula
+                  ).map((example) => (
+                    <p key={example.formula}>{example.text}</p>
+                  ))}
+                </div>
               </div>
-            </div>
-          </PhoneDisclosure>
+            </PhoneDisclosure>
+          )}
         </div>
       </div>
     </div>

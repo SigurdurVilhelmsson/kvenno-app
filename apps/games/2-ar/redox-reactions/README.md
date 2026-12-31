@@ -70,13 +70,14 @@ að vera 0.` The number stays in the field. A right second try counts; a second 
 
 ## What matters before touching it
 
-**Kerspenna is an extra, part 3 is not** (Siggi, 2026-12-23). EFNA2EH05 gives oxidation and
+**Kerspenna and part 3 are extras** (Siggi, 2026-12-23 and 2026-12-31). EFNA2EH05 gives oxidation and
 reduction one week, and the class's handout leaves cells and cell potentials for later, so the
 Kerspenna card carries the shared mark `Ítarefni` (`extra` on `MenuCard`). It stays and counts as
-before. Part 3 carries no mark: the handout's exercise 5 asks for the half-reactions of a redox
-reaction and the balanced whole, which is what part 3 asks. Balancing with H₂O and H⁺ in acid
+before. Part 3 carries the mark since 2026-12-31, when Siggi said that balancing redox equations is
+in EFNA3RL05; until then the ruling of 23 December held it taught, since the handout's exercise 5
+asks for half-reactions. Balancing with H₂O and H⁺ in acid
 stayed inside Kerspenna until 2026-12-28; the two practices on whole equations carry the mark too,
-since they were made for EFNA3RL05. `extras-marked.test.tsx` holds the mark to those three cards,
+since they were made for EFNA3RL05. `extras-marked.test.tsx` holds the mark to those four cards,
 and to none of them where the elective's list opened the game.
 
 **Nothing on screen answers a question before it is asked.**
