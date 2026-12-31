@@ -38,11 +38,15 @@ const Drawing = () => (
 );
 
 const FIGURES = {
-  stilling: (
-    <PaperTable
-      head={['Frumefni', 'Vinstra megin', 'Hægra megin']}
-      rows={COUNTS.map(({ element, left, right }) => [element, left, right])}
-    />
+  ...Object.fromEntries(
+    Object.entries(COUNTS).map(([id, rows]) => [
+      id,
+      <PaperTable
+        key={id}
+        head={['Frumefni', 'Vinstra megin', 'Hægra megin']}
+        rows={rows.map(({ element, left, right }) => [element, left, right])}
+      />,
+    ])
   ),
   teikning: <Drawing />,
 };

@@ -23,3 +23,16 @@ export interface PaperTask {
   /** What the paper should show. Each stands on its own, so it can also be listed as missing. */
   checks: readonly { id: string; text: string }[];
 }
+
+/**
+ * One place in the section: a task, or two or three versions of it with other substances and
+ * numbers, so a student who has seen the answer still has something to solve (Siggi, 2026-12-31).
+ * The versions are written out, not drawn at random, so that every answer can be read and checked.
+ * Each has an id of its own.
+ */
+export type PaperSlot = PaperTask | readonly PaperTask[];
+
+const isPool = (slot: PaperSlot): slot is readonly PaperTask[] => Array.isArray(slot);
+
+/** Every version of a place, the first one first. */
+export const versionsOf = (slot: PaperSlot): readonly PaperTask[] => (isPool(slot) ? slot : [slot]);

@@ -514,6 +514,9 @@ working shown in full, a drawing, a reason in words. `Sjá lausnina` opens a mod
 checklist of three to five lines, each something that can be seen on the paper. Nothing is counted
 or graded, so it ends `Lokið` and names what was not ticked. The card is `PaperCard`. Numbers are
 the game's own, each worked out from the ones printed before it, and never from a class test.
+A calculation task has two or three versions, written out rather than drawn at random so every answer
+can be read; the next one stands there once the answer to the last has been seen. A drawing or an
+explanation has one. A polarity arrow is drawn beside its bond, never on it.
 `paper-tasks.test.tsx` plays every one and works out every sum of the answers again.
 
 ### 3. Result

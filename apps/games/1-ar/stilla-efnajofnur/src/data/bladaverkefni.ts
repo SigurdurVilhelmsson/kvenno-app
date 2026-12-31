@@ -1,7 +1,8 @@
-import { type PaperTask } from '@shared/components/PaperTasks';
+import { type PaperSlot, type PaperTask } from '@shared/components/PaperTasks';
 
 /**
- * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The numbers are this
+ * The three places of Leystu á blaði (`@shared/components/PaperTasks`), the calculations with two
+ * or three versions, which come in turn as the student practises again. The numbers are this
  * game's own, and each step is worked out from the numbers printed before it. Never take a task
  * or a number from a class test, which is confidential.
  */
@@ -28,12 +29,68 @@ const STILLING: PaperTask = {
   ],
 };
 
-/** The atoms on each side of the balanced equation, as the table of the model answer shows. */
-export const COUNTS: readonly { element: string; left: string; right: string }[] = [
-  { element: 'Al', left: '8', right: '4 × 2 = 8' },
-  { element: 'Fe', left: '3 × 3 = 9', right: '9' },
-  { element: 'O', left: '3 × 4 = 12', right: '4 × 3 = 12' },
-];
+const STILLING_2: PaperTask = {
+  id: 'stilling-2',
+  heading: STILLING.heading,
+  task: [
+    'Mangan er unnið með því að láta ál hvarfast við brúnstein, MnO₂. Óstillta jafnan er {Al + MnO₂ → Al₂O₃ + Mn}.',
+  ],
+  parts: STILLING.parts,
+  solution: [
+    'a) Byrjum á súrefni. Í MnO₂ eru 2 O og í Al₂O₃ eru 3 O. Lægsta talan sem bæði 2 og 3 ganga upp í er 6, svo stuðlarnir eru 3 og 2.',
+    'Þá eru 3 Mn vinstra megin og {2 × 2 = 4} Al hægra megin.',
+    '{4Al + 3MnO₂ → 2Al₂O₃ + 3Mn}',
+    STILLING.solution[3],
+  ],
+  checks: [
+    STILLING.checks[0],
+    { id: 'studlar', text: 'Stuðlarnir eru 4, 3, 2 og 3.' },
+    { id: 'tafla', text: 'Taflan sýnir fjölda Al, Mn og O báðum megin.' },
+    STILLING.checks[3],
+  ],
+};
+
+const STILLING_3: PaperTask = {
+  id: 'stilling-3',
+  heading: STILLING.heading,
+  task: [
+    'Bórkarbíð, B₄C, er eitt harðasta efni sem til er. Það myndast þegar bóroxíð og kolefni hvarfast við háan hita. Óstillta jafnan er {B₂O₃ + C → B₄C + CO}.',
+  ],
+  parts: STILLING.parts,
+  solution: [
+    'a) Byrjum á bór. Í B₂O₃ eru 2 B og í B₄C eru 4 B, svo stuðullinn við B₂O₃ er 2.',
+    'Þá eru {2 × 3 = 6} O vinstra megin og stuðullinn við CO er 6. Kolefni er stillt síðast, því það stendur eitt sér: {1 + 6 = 7}.',
+    '{2B₂O₃ + 7C → B₄C + 6CO}',
+    STILLING.solution[3],
+  ],
+  checks: [
+    STILLING.checks[0],
+    { id: 'studlar', text: 'Stuðlarnir eru 2, 7, 1 og 6.' },
+    { id: 'tafla', text: 'Taflan sýnir fjölda B, O og C báðum megin.' },
+    STILLING.checks[3],
+  ],
+};
+
+/** The atoms on each side of the balanced equations, as the table of each model answer shows. */
+export const COUNTS: Readonly<
+  Record<string, readonly { element: string; left: string; right: string }[]>
+> = {
+  stilling: [
+    { element: 'Al', left: '8', right: '4 × 2 = 8' },
+    { element: 'Fe', left: '3 × 3 = 9', right: '9' },
+    { element: 'O', left: '3 × 4 = 12', right: '4 × 3 = 12' },
+  ],
+  'stilling-2': [
+    { element: 'Al', left: '4', right: '2 × 2 = 4' },
+    { element: 'Mn', left: '3', right: '3' },
+    { element: 'O', left: '3 × 2 = 6', right: '2 × 3 = 6' },
+  ],
+  'stilling-3': [
+    { element: 'B', left: '2 × 2 = 4', right: '4' },
+    { element: 'O', left: '2 × 3 = 6', right: '6' },
+    { element: 'C', left: '7', right: '1 + 6 = 7' },
+  ],
+};
 
 const LYSING: PaperTask = {
   id: 'lysing',
@@ -60,6 +117,26 @@ const LYSING: PaperTask = {
   ],
 };
 
+const LYSING_2: PaperTask = {
+  id: 'lysing-2',
+  heading: LYSING.heading,
+  task: LYSING.task,
+  parts: [
+    'Fast natríumasíð, NaN₃, er í sumum loftpúðum bíla. Það verður snögglega að föstu natríum og niturgasi.',
+    'Fljótandi dekan, C₁₀H₂₂, brennur í súrefni. Þá myndast koldíoxíð og vatnsgufa.',
+  ],
+  solution: [
+    'a) {2NaN₃(s) → 2Na(s) + 3N₂(g)}',
+    LYSING.solution[1],
+    'b) {2C₁₀H₂₂(l) + 31O₂(g)} {→ 20CO₂(g) + 22H₂O(g)}',
+    LYSING.solution[3].replace('{19/2}', '{31/2}'),
+  ],
+  checks: [
+    { id: 'o2', text: 'Nitur er skrifað N₂ og súrefni O₂, ekki N og O.' },
+    ...LYSING.checks.slice(1),
+  ],
+};
+
 const TEIKNING: PaperTask = {
   id: 'teikning',
   heading: 'Teiknaðu jöfnuna',
@@ -83,4 +160,8 @@ const TEIKNING: PaperTask = {
   ],
 };
 
-export const PAPER_TASKS: readonly PaperTask[] = [STILLING, LYSING, TEIKNING];
+export const PAPER_TASKS: readonly PaperSlot[] = [
+  [STILLING, STILLING_2, STILLING_3],
+  [LYSING, LYSING_2],
+  TEIKNING,
+];

@@ -17,14 +17,14 @@ export function slowStep(profile: Profile): number {
 
 export const deltaH = (profile: Profile): number => profile[profile.length - 1] - profile[0];
 
-export type Place = 'hvarfefni' | 'tindur' | 'milliefni' | 'myndefni';
+export type Place = 'hvarfefni' | 'toppur' | 'milliefni' | 'myndefni';
 export const placeAt = (profile: Profile, index: number): Place =>
   index === 0
     ? 'hvarfefni'
     : index === profile.length - 1
       ? 'myndefni'
       : index % 2 === 1
-        ? 'tindur'
+        ? 'toppur'
         : 'milliefni';
 
 export const letterOf = (index: number): string => 'ABCDEFGHI'[index];

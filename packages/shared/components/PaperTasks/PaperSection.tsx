@@ -11,10 +11,11 @@ import {
 } from '../../utils';
 import { ActionButton, InfoBox, OptionList, ResultScreen, SectionBar } from '../Practice';
 import { Words } from '../Sections/Words';
-import { PAPER_TITLE, type PaperTask } from './task';
+import { PAPER_TITLE, type PaperSlot, versionsOf } from './task';
+import { markSeen, nextVersions } from './versions';
 
 export interface PaperSectionProps {
-  tasks: readonly PaperTask[];
+  tasks: readonly PaperSlot[];
   onBack: () => void;
   /** What stands with a task, by its id: a table of measurements, a drawing to read. */
   given?: Readonly<Record<string, ReactNode>>;
@@ -27,11 +28,26 @@ const CHECKLIST = 'Hvað er á blaðinu þínu?';
 /**
  * Leystu á blaði: the student solves a task on paper, opens the model answer and ticks what the
  * paper shows. No verdict and no count, so it ends `Lokið`, with a list of what was not ticked.
+ * A place with several versions shows the next one once the answer to this one has been seen.
  */
-export function PaperSection({ tasks, onBack, given = {}, figures = {} }: PaperSectionProps) {
+export function PaperSection({
+  tasks: slots,
+  onBack,
+  given = {},
+  figures = {},
+}: PaperSectionProps) {
   const [index, setIndex] = useKept('PaperSection.index', 0);
   const [shown, setShown] = useKept('PaperSection.shown', false);
   const [ticked, setTicked] = useKept<readonly string[]>('PaperSection.ticked', []);
+
+  const [versions, setVersions] = useKept<readonly number[]>('PaperSection.versions', () =>
+    nextVersions(slots)
+  );
+  const tasks = slots.map((slot, i) => {
+    const pool = versionsOf(slot);
+    return pool[(versions[i] ?? 0) % pool.length];
+  });
+  const hasVersions = slots.some((slot) => versionsOf(slot).length > 1);
 
   const done = index >= tasks.length;
   const item = tasks[Math.min(index, tasks.length - 1)];
@@ -47,6 +63,11 @@ export function PaperSection({ tasks, onBack, given = {}, figures = {} }: PaperS
     revealTop(solutionRef.current, { always: true });
     return { bottom: null, tops: [], focus: solutionRef.current };
   });
+
+  const showSolution = () => {
+    setShown(true);
+    markSeen(slots, index, versions[index] ?? 0);
+  };
 
   const next = () => {
     setIndex(index + 1);
@@ -67,6 +88,7 @@ export function PaperSection({ tasks, onBack, given = {}, figures = {} }: PaperS
           onMenu={onBack}
           onAgain={() => {
             setTicked([]);
+            setVersions(nextVersions(slots));
             setShown(false);
             setIndex(0);
             focusTarget(document.querySelector('h1'));
@@ -88,6 +110,11 @@ export function PaperSection({ tasks, onBack, given = {}, figures = {} }: PaperS
                 </div>
               ))}
             </div>
+          )}
+          {hasVersions && (
+            <p className="mt-3">
+              Ef þú æfir aftur eru önnur efni og aðrar tölur í sumum verkefnunum.
+            </p>
           )}
         </ResultScreen>
       </>
@@ -180,7 +207,7 @@ export function PaperSection({ tasks, onBack, given = {}, figures = {} }: PaperS
             )}
             <div className="flex">
               {!shown ? (
-                <ActionButton key="show" onClick={armed(() => setShown(true))}>
+                <ActionButton key="show" onClick={armed(showSolution)}>
                   Sjá lausnina
                 </ActionButton>
               ) : isLast ? (

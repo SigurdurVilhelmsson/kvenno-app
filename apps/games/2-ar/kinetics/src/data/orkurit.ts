@@ -48,7 +48,7 @@ export interface PlacesItem {
   prompt: string;
   profile: Profile;
   /** The kind of place asked for: every place of that kind is picked. */
-  wanted: 'tindur' | 'milliefni';
+  wanted: 'toppur' | 'milliefni';
   hint: string;
   why: string;
 }
@@ -61,9 +61,9 @@ export function placesSlip(item: PlacesItem, picked: readonly number[]): string 
   const kinds = picked.map((i) => placeAt(item.profile, i));
   if (kinds.includes('hvarfefni') || kinds.includes('myndefni'))
     return 'Þú valdir annan enda ferilsins. Þar eru hvarfefnin eða myndefnin.';
-  if (item.wanted === 'milliefni' && kinds.includes('tindur'))
-    return 'Á tindi er virkjaður komplex. Hann er ekki milliefni, því hann brotnar strax niður.';
-  if (item.wanted === 'tindur' && kinds.includes('milliefni'))
+  if (item.wanted === 'milliefni' && kinds.includes('toppur'))
+    return 'Á toppi er virkjaður komplex. Hann er ekki milliefni, því hann brotnar strax niður.';
+  if (item.wanted === 'toppur' && kinds.includes('milliefni'))
     return 'Í dal er milliefni. Virkjaður komplex er þar sem orkan er mest í hverju skrefi.';
   return 'Það vantar stað. Fylgdu ferlinum alla leið frá vinstri til hægri.';
 }
@@ -74,16 +74,16 @@ export const MILLIEFNI: PlacesItem = {
   profile: PROFILES.twoSteps,
   wanted: 'milliefni',
   hint: 'Milliefni myndast í einu skrefi og eyðist í öðru.',
-  why: 'Milliefni er í dal á milli tveggja tinda. Það myndast í skrefinu á undan og eyðist í skrefinu á eftir.',
+  why: 'Milliefni er í dal á milli tveggja toppa. Það myndast í skrefinu á undan og eyðist í skrefinu á eftir.',
 };
 
 export const KOMPLEX: PlacesItem = {
   id: 'komplex',
   prompt: 'Hvar á ferlinum er virkjaður komplex? Veldu alla staði sem eiga við.',
   profile: PROFILES.threeSteps,
-  wanted: 'tindur',
+  wanted: 'toppur',
   hint: 'Hvert skref hefur sinn eigin virkjaða komplex.',
-  why: 'Virkjaður komplex er efst á hverjum tindi. Skrefin eru þrjú, svo tindarnir eru þrír.',
+  why: 'Virkjaður komplex er á hverjum toppi. Skrefin eru þrjú, svo topparnir eru þrír.',
 };
 
 // ------------------------------------------------------------------ choices
@@ -94,13 +94,13 @@ export const STEPS: ChoiceItem = {
   inOrder: true,
   hint: 'Hvert skref þarf að komast yfir sína eigin virkjunarorku.',
   options: [
-    { id: '1', text: 'Eitt', why: 'Hvarf í einu skrefi hefur aðeins einn tind.' },
-    { id: '2', text: 'Tvö', why: 'Þetta er fjöldi dalanna. Hvert skref hefur einn tind.' },
-    { id: '3', text: 'Þrjú', correct: true, why: 'Tindarnir eru þrír og hvert skref hefur einn.' },
+    { id: '1', text: 'Eitt', why: 'Hvarf í einu skrefi hefur aðeins einn topp.' },
+    { id: '2', text: 'Tvö', why: 'Þetta er fjöldi dalanna. Hvert skref hefur einn topp.' },
+    { id: '3', text: 'Þrjú', correct: true, why: 'Topparnir eru þrír og hvert skref hefur einn.' },
     {
       id: '5',
       text: 'Fimm',
-      why: 'Hér eru bæði tindar og dalir taldir. Hvert skref hefur einn tind.',
+      why: 'Hér eru bæði toppar og dalir taldir. Hvert skref hefur einn topp.',
     },
   ],
 };
@@ -120,12 +120,12 @@ export const SLOW: ChoiceItem = {
       id: '2',
       text: 'Skref 2',
       correct: true,
-      why: 'Leiðin úr dalnum upp á tindinn er lengst í skrefi 2. Þar er virkjunarorkan mest og skrefið því hægast.',
+      why: 'Leiðin úr dalnum upp á toppinn er lengst í skrefi 2. Þar er virkjunarorkan mest og skrefið því hægast.',
     },
     {
       id: '3',
       text: 'Skref 3',
-      why: 'Mældu frá dalnum á undan tindinum. Hve hátt þarf að fara þaðan í hverju skrefi?',
+      why: 'Mældu frá dalnum á undan toppnum. Hve hátt þarf að fara þaðan í hverju skrefi?',
     },
   ],
 };
@@ -203,10 +203,10 @@ export const EA_SLOW: EnergyItem = {
         text: 'Þú mældir frá myndefnunum. Hvarfið gengur frá vinstri til hægri.',
       },
     ],
-    'Finndu skrefið sem fer hæst upp úr dalnum á undan og reiknaðu muninn á orku tindsins og dalsins.'
+    'Finndu skrefið sem fer hæst upp úr dalnum á undan og reiknaðu muninn á orku toppsins og dalsins.'
   ),
-  hint: 'Virkjunarorka skrefs er munurinn á orku tindsins og þess sem er á undan honum.',
-  why: `Skref 2 er hægara. Það byrjar í ${energyText(second[2])} og tindurinn er í ${energyText(second[3])}, svo Ea = {${energyText(second[3])} − ${energyText(second[2])} = ${energyText(activationEnergies(second)[1])} kJ/mól}.`,
+  hint: 'Virkjunarorka skrefs er munurinn á orku toppsins og þess sem er á undan honum.',
+  why: `Skref 2 er hægara. Það byrjar í ${energyText(second[2])} og toppurinn er í ${energyText(second[3])}, svo Ea = {${energyText(second[3])} − ${energyText(second[2])} = ${energyText(activationEnergies(second)[1])} kJ/mól}.`,
 };
 
 export const DELTA_H: EnergyItem = {
@@ -221,15 +221,15 @@ export const DELTA_H: EnergyItem = {
         value: -deltaH(two),
         text: 'Skoðaðu formerkið. Eru myndefnin ofar eða neðar en hvarfefnin?',
       },
-      { value: two[4] - two[1], text: 'Þú mældir frá efsta tindinum. ΔH miðast við hvarfefnin.' },
-      { value: two[4] - two[3], text: 'Þú mældir frá seinni tindinum. ΔH miðast við hvarfefnin.' },
+      { value: two[4] - two[1], text: 'Þú mældir frá hæsta toppnum. ΔH miðast við hvarfefnin.' },
+      { value: two[4] - two[3], text: 'Þú mældir frá seinni toppnum. ΔH miðast við hvarfefnin.' },
       { value: two[4] - two[2], text: 'Þú mældir frá milliefninu. ΔH miðast við hvarfefnin.' },
       { value: two[1], text: 'Þetta er virkjunarorka fyrra skrefsins.' },
     ],
     'ΔH fer aðeins eftir endunum tveimur á ferlinum.'
   ),
   hint: 'ΔH er orka myndefnanna mínus orka hvarfefnanna.',
-  why: `ΔH = {${energyText(two[4])} − ${energyText(two[0])} = ${energyText(deltaH(two))} kJ/mól}. Tindarnir og dalurinn skipta ekki máli. Hvarfið er útvermið.`,
+  why: `ΔH = {${energyText(two[4])} − ${energyText(two[0])} = ${energyText(deltaH(two))} kJ/mól}. Topparnir og dalurinn skipta ekki máli. Hvarfið er útvermið.`,
 };
 
 export const CATALYST: EnergyItem = {

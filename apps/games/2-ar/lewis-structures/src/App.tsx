@@ -346,7 +346,7 @@ function App() {
                 data-level-card="besta"
                 onClick={() => setActiveLevel('besta')}
                 title={BESTA_TITLE}
-                description="Þrjár Lewis-myndir fyrir sama efnið, allar með áttund. Veldu þá æskilegustu út frá formlegri hleðslu."
+                description="Þrjár Lewis-myndir fyrir sama efnið, allar með áttuhvolf. Veldu þá æskilegustu út frá formlegri hleðslu."
                 result={
                   progress.bestaTotal !== undefined
                     ? resultLabel(progress.bestaCorrect, progress.bestaTotal)

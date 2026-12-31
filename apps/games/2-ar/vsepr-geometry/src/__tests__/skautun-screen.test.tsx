@@ -291,7 +291,7 @@ describe('a first wrong try', () => {
 describe('the last verdict', () => {
   it('for a right answer: the reasoning, the arrows on the bonds and their sum', () => {
     const game = start();
-    // Brennisteinsvetni, the first molecule with more than one bond.
+    // Dívetnissúlfíð, the first molecule with more than one bond.
     playOne(game, 'right');
     const item = onScreen(game.container);
     expect(item.outer.length).toBeGreaterThan(1);

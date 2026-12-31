@@ -2,10 +2,13 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { versionsOf } from '@shared/components/PaperTasks';
+
 import App from '../App';
-import { HRADALOGMAL, ORKURIT, PAPER_TASKS, RUNS } from '../data/bladaverkefni';
+import { HRADALOGMAL, ORKURIT, PAPER_TASKS as SLOTS, RUNS } from '../data/bladaverkefni';
 import { clockPastNextGuard } from './next-guard-clock';
 
+const PAPER_TASKS = SLOTS.map((slot) => versionsOf(slot)[0]);
 const text = (lines: readonly string[]) => lines.join('\n').replace(/[{}]/g, '');
 
 describe('the model answers follow from the numbers given', () => {
@@ -83,6 +86,19 @@ describe('Leystu á blaði', () => {
     expect(screen.getAllByRole('checkbox', { checked: false })).toHaveLength(
       PAPER_TASKS[0].checks.length
     );
+  });
+
+  it('keeps its version through a reload, also once the answer has been seen', () => {
+    open();
+    press('Sjá lausnina');
+    const entry: unknown = window.history.state;
+    const address = window.location.href;
+    window.dispatchEvent(new Event('pagehide'));
+    cleanup();
+    window.history.replaceState(entry, '', address);
+    const { container } = render(<App />);
+    expect(container.querySelector('[data-paper-solution]')).toBeTruthy();
+    expect(container.textContent).toContain(PAPER_TASKS[0].task[0]);
   });
 
   it('says so when everything was ticked', () => {

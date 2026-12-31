@@ -11,7 +11,7 @@ export const SVIGRUM: PaperTask = {
   heading: 'Rafeindirnar í fosfór',
   task: ['Fosfór, P, er frumefni 15.'],
   parts: [
-    'Skrifaðu fulla rafeindaskipan fosfórs og svo styttu með eðalgasi.',
+    'Skrifaðu rafeindaskipan fosfórs, fyrst fulla og svo á þéttuðu formi.',
     'Teiknaðu svigrúmsmynd af ysta hvolfinu.',
     'Hve margar gildisrafeindir hefur atómið og hve margar þeirra eru óparaðar? Útskýrðu með reglu Hunds.',
   ],
@@ -23,7 +23,7 @@ export const SVIGRUM: PaperTask = {
   ],
   checks: [
     { id: 'summa', text: 'Ég lagði veldisvísana saman og fékk 15.' },
-    { id: 'edalgas', text: 'Stytta skipanin byrjar á eðalgasinu á undan frumefninu.' },
+    { id: 'edalgas', text: 'Þéttaða formið byrjar á eðalgasinu á undan frumefninu.' },
     { id: 'orvar', text: 'Örvarnar þrjár í 3p eru hver í sínu svigrúmi og vísa í sömu átt.' },
     { id: 'hund', text: 'Ég útskýrði með reglu Hunds hvers vegna rafeindirnar í 3p parast ekki.' },
   ],

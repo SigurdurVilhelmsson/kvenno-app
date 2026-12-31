@@ -195,28 +195,28 @@ export function OrkuritScreen(props: SectionProps) {
         total={TASKS.length}
         opening={(onDone) => (
           <TeachingPage
-            heading="Hvert skref hefur sinn tind"
+            heading="Hvert skref hefur sinn topp"
             onStart={onDone}
             words={
               <>
                 <p>
-                  Mörg hvörf fara fram í fleiri en einu skrefi. Á orkuritinu er þá einn tindur fyrir
+                  Mörg hvörf fara fram í fleiri en einu skrefi. Á orkuritinu er þá einn toppur fyrir
                   hvert skref.
                 </p>
                 <ul className="list-disc space-y-1 pl-5">
                   <li>
-                    <strong>Efst á tindi</strong> er virkjaður komplex. Þar eru gömul tengi að rofna
-                    og ný að myndast.
+                    <strong>Á toppnum</strong> er virkjaður komplex. Þar eru gömul tengi að rofna og
+                    ný að myndast.
                   </li>
                   <li>
-                    <strong>Í dalnum</strong> á milli tinda er milliefni.
+                    <strong>Í dalnum</strong> á milli toppa er milliefni.
                   </li>
                   <li>
                     <strong>ΔH</strong> er munurinn á orku myndefnanna og hvarfefnanna.
                   </li>
                 </ul>
                 <InfoBox kind="remember">
-                  Virkjunarorka skrefs (Ea) er mæld frá dalnum á undan og upp á tindinn. Skrefið með
+                  Virkjunarorka skrefs (Ea) er mæld frá dalnum á undan og upp á toppinn. Skrefið með
                   mestu virkjunarorkuna er hægast. Það er hraðatakmarkandi.
                 </InfoBox>
               </>

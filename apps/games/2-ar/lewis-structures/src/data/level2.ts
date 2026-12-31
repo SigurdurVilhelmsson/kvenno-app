@@ -65,7 +65,7 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 1,
     },
     hints: [
-      'N hefur 5 gildisrafeindir. Það þarf 3 í viðbót til að ná áttund og myndar því 3 tengi.',
+      'N hefur 5 gildisrafeindir. Það þarf 3 í viðbót til að ná áttuhvolfi og myndar því 3 tengi.',
       'Þrjú N–H-eintengi nota 6 rafeindir.',
       'N hefur 1 ótengt par: þegar tengin eru teiknuð eru 8 − 6 = 2 rafeindir eftir.',
     ],
@@ -86,7 +86,7 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 0,
     },
     hints: [
-      'C þarf 4 tengi og hvort O þarf 2 tengi til að fá áttund.',
+      'C þarf 4 tengi og hvort O þarf 2 tengi til að fá áttuhvolf.',
       'Prófaðu tvítengi milli C og hvors O-atóms.',
       'Hvort O hefur 2 ótengd pör. C hefur engin.',
     ],
@@ -146,7 +146,7 @@ export const challenges: Level2Challenge[] = [
       centralLonePairs: 3,
     },
     hints: [
-      'Cl þarf aðeins 1 rafeind í viðbót til að ná áttund.',
+      'Cl þarf aðeins 1 rafeind í viðbót til að ná áttuhvolfi.',
       'Milli H og Cl er eitt eintengi.',
       'Cl hefur 3 ótengd pör: þegar tengið er teiknað eru 8 − 2 = 6 rafeindir eftir.',
     ],

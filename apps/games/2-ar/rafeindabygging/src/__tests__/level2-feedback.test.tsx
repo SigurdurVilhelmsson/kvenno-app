@@ -111,7 +111,7 @@ describe('the electron-count hint', () => {
     // The feedback panel is an alert too; this is the line under the field.
     const asked = () => container.querySelector('p[role="alert"]');
     expect(asked()?.textContent).toBe(
-      'Skrifaðu alla rafeindaskipanina frá 1s, án eðalgasstyttingar.'
+      'Skrifaðu alla rafeindaskipanina frá 1s, ekki á þéttuðu formi.'
     );
     // The field is still open and Athuga still there: the try was not used.
     expect(input(ui).disabled).toBe(false);

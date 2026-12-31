@@ -622,8 +622,7 @@ export function AnimatedMolecule({
       {/* Bonds layer (rendered first so atoms appear on top) */}
       <g className="molecule-bonds">{renderedBonds}</g>
 
-      {/* Dipole moment arrow (for polar molecules). Under the atoms: it runs through the
-          molecule's centre, and drawn on top it struck through the central atom's symbol. */}
+      {/* Dipole moment arrow (for polar molecules), beside the molecule and never over a bond. */}
       {showDipoleMoment && dipoleData && (
         <MoleculeDipole
           moleculeCenter={dipoleData.center}

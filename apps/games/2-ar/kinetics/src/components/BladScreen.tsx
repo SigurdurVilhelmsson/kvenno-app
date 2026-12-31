@@ -1,16 +1,18 @@
 import { Orkurit } from '@shared/components/Orkurit';
 import { PaperSection, PaperTable } from '@shared/components/PaperTasks';
 
-import { PAPER_TASKS, PROFILE, RUNS, conc, rateText } from '../data/bladaverkefni';
+import { PAPER_TASKS, PROFILE, RATE_TABLES, conc, rateText } from '../data/bladaverkefni';
 
-const GIVEN = {
-  hradalogmal: (
+const GIVEN = Object.fromEntries(
+  Object.entries(RATE_TABLES).map(([id, runs]) => [
+    id,
     <PaperTable
+      key={id}
       head={['Tilraun', '[A] (M)', '[B] (M)', 'Hraði (M/s)']}
-      rows={RUNS.map(({ a, b, rate }, i) => [i + 1, conc(a), conc(b), rateText(rate)])}
-    />
-  ),
-};
+      rows={runs.map(({ a, b, rate }, i) => [i + 1, conc(a), conc(b), rateText(rate)])}
+    />,
+  ])
+);
 const FIGURES = { orkurit: <Orkurit profile={PROFILE} explained /> };
 
 export const BladScreen = ({ onBack }: { onBack: () => void }) => (

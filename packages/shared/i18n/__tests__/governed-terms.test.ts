@@ -293,6 +293,39 @@ const GOVERNED_TERMS: GovernedTerm[] = [
       "Siggi's ruling, 2026-11-14: meðjón, replacing áhorfendajón, which this row had taken from the textbook on 2026-09-20 (corpus 6 to 0). Feminine, like jón: meðjón / meðjónina / meðjónum / meðjóna, pl. meðjónir, def. meðjónirnar. Both earlier forms are banned, and so is áhorfsjón, which the 2-ar lab-reports rubric (hlutleysing_syru) used.",
   },
   {
+    english: 'hydrogen sulfide',
+    correct: 'dívetnissúlfíð',
+    banned: [/Brennisteinsvetn|brennisteinsvetni(?!')/, /(?<![dD]í)vetnissúlfíð(?!sýr|jón)/i],
+    guidance:
+      "Siggi's ruling, 2026-12-31: H₂S is dívetnissúlfíð, as dívetnisfosfat counts its hydrogens. Neuter: -súlfíð / -súlfíði / -súlfíðs. Vetnissúlfíðsýra, the acid name of H₂S(aq) in Nafnakerfið, was not ruled on and passes, and so does the id 'brennisteinsvetni' in Jafnvægisfastinn's data, which no student sees.",
+  },
+  {
+    english: 'condensed electron configuration',
+    correct: 'þéttað form rafeindaskipanar',
+    banned: [/eðalgasstytting/i, /(?:stytt|stytta|styttri|styttu) (?:rafeinda)?skipan/i],
+    guidance:
+      "Siggi's ruling, 2026-12-31: [Ne] 3s² 3p³ is þéttað form, the class's own word on its tests and worksheets. Neuter: þéttað form / þéttaða formið / á þéttuðu formi.",
+  },
+  {
+    english: 'peak of an energy profile',
+    correct: 'toppur',
+    banned: [
+      /(?<!\p{L})tind(?:ur|urinn|i|inn|inum|s|sins|ar|arnir|a|ana|anna|um|unum)?(?!\p{L})/iu,
+    ],
+    guidance:
+      "Siggi's ruling, 2026-12-31: a step's highest point on an orkurit is toppur, and between two of them is a dalur. Masculine: toppur / topp / toppi / topps, plural toppar / toppa / toppum / toppa.",
+  },
+  {
+    english: 'octet',
+    correct: 'áttuhvolf',
+    banned: [
+      /(?<!\p{L})áttund(?:in|ina|inni|ar|arinnar)?(?!\p{L})/iu,
+      /full\p{L}* áttu(?!\p{L})/iu,
+    ],
+    guidance:
+      "Siggi's ruling, 2026-12-31: áttuhvolf, in Lewis structures and in electron configurations. Neuter, where the earlier word was feminine: áttuhvolf / áttuhvolfi / áttuhvolfs, def. áttuhvolfið. The rule itself keeps the name áttureglan, and the ordinal áttundi is unrelated.",
+  },
+  {
     english: 'iodide',
     correct: 'joðíð',
     banned: [/jó[ðd]íð/i],

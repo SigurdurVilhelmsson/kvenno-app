@@ -31,7 +31,7 @@ describe('the profiles', () => {
   it.each(profiles)('%s climbs to every top and falls from it', (_, profile) => {
     expect(profile.length % 2).toBe(1);
     profile.forEach((energy, i) => {
-      if (placeAt(profile, i) !== 'tindur') return;
+      if (placeAt(profile, i) !== 'toppur') return;
       expect(energy).toBeGreaterThan(profile[i - 1]);
       expect(energy).toBeGreaterThan(profile[i + 1]);
     });

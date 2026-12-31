@@ -7,8 +7,8 @@ export function DrawingSteps() {
     <ol className="text-sm text-warm-600 space-y-1 list-decimal list-inside">
       <li>Teldu gildisrafeindirnar.</li>
       <li>
-        Finndu miðatómið. Það er oftast atómið sem vantar flestar rafeindir upp á áttund, því að það
-        myndar flest tengi. H er aldrei miðatóm.
+        Finndu miðatómið. Það er oftast atómið sem vantar flestar rafeindir upp á áttuhvolf, því að
+        það myndar flest tengi. H er aldrei miðatóm.
       </li>
       <li>Tengdu hvert ytra atóm við miðatómið með eintengi.</li>
       <li>Settu rafeindirnar sem eftir eru í ótengd pör: fyrst á ytri atómin, svo á miðatómið.</li>

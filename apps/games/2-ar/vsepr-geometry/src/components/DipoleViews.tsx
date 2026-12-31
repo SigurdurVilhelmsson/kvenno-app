@@ -40,6 +40,9 @@ const HYDROGEN = 11;
 const LONGEST = BOND_LENGTH - 2 * ATOM - 4;
 /** Half the gap between the two sticks of a double bond. */
 const DOUBLE = 4;
+/** How far beside its bond an arrow runs, centre to centre: clear of the sticks, and close. */
+const BESIDE = 11;
+const BESIDE_DOUBLE = 14;
 
 const bondLength = (shape: PolarMolecule['shape']) =>
   shape === 'tetrahedral' || shape === 'trigonal-pyramidal' ? BOND_LENGTH_SLANTED : BOND_LENGTH;
@@ -68,6 +71,24 @@ const turn = (a: Point, degrees: number): Point => {
 };
 const perpendicular = (a: Point): Point => ({ x: -a.y, y: a.x });
 const n = (value: number) => Math.round(value * 100) / 100;
+
+/** The angle from one direction round to another, 0 to 360 degrees, one way round. */
+const roundTo = (a: Point, b: Point) =>
+  (((Math.atan2(b.y, b.x) - Math.atan2(a.y, a.x)) * 180) / Math.PI + 360) % 360;
+
+/**
+ * The side of a bond with most room beside it: the one where the nearest other bond or lone
+ * pair is furthest round. With equal room it is the upper side, and right of an upright bond,
+ * so a symmetrical molecule gets symmetrical arrows.
+ */
+function freeSide(bond: Point, others: Point[]): Point {
+  const side = perpendicular(unit(bond));
+  const room = Math.min(...others.map((o) => roundTo(bond, o)));
+  const back = Math.min(...others.map((o) => roundTo(o, bond)));
+  if (Math.abs(room - back) > 1) return times(side, room > back ? 1 : -1);
+  const upper = Math.abs(side.y) > 0.01 ? side.y < 0 : side.x > 0;
+  return times(side, upper ? 1 : -1);
+}
 
 /** The smallest box around a set of points, with a margin. */
 function boxOf(points: Point[], margin: number) {
@@ -131,7 +152,7 @@ interface MoleculeDrawingProps {
   /** What a screen reader is told in place of the drawing. */
   label: string;
   /**
-   * Draw each bond's moment on it. In a question the arrows are the answer, so they come
+   * Draw each bond's moment beside it (Siggi, 2026-12-31: on the bond it was hard to see). In a question the arrows are the answer, so they come
    * with the last verdict and not before.
    */
   arrows?: boolean;
@@ -229,7 +250,7 @@ export function MoleculeDrawing({
     };
   });
 
-  // Arrows lie on the bonds, between the atoms, so they add nothing to the picture's size.
+  // Each arrow runs beside its bond, between the atoms, on the side with most room.
   const moments = arrows
     ? bondMoments(molecule).flatMap((moment, i) => {
         if (moment.toward === null) return [];
@@ -241,7 +262,12 @@ export function MoleculeDrawing({
           (outward * moment.size * perUnit * length(atoms[i].at)) / BOND_LENGTH
         );
         // (Divided by the plain bond length on purpose: a larger drawing has longer arrows.)
-        return [{ from: add(middle, times(along, -0.5)), to: add(middle, times(along, 0.5)) }];
+        const others = [...atoms.filter((_, j) => j !== i).map((a) => a.at), ...pairDirections];
+        const beside = add(
+          middle,
+          times(freeSide(atoms[i].at, others), atoms[i].order === 2 ? BESIDE_DOUBLE : BESIDE)
+        );
+        return [{ from: add(beside, times(along, -0.5)), to: add(beside, times(along, 0.5)) }];
       })
     : [];
 
@@ -260,6 +286,12 @@ export function MoleculeDrawing({
       { x: at.x - 9, y: at.y - 9 },
       { x: at.x + 9, y: at.y + 9 },
     ]),
+    ...moments.flatMap(({ from, to }) =>
+      [from, to].flatMap((p) => [
+        { x: p.x - 4.5, y: p.y - 4.5 },
+        { x: p.x + 4.5, y: p.y + 4.5 },
+      ])
+    ),
     ...arcs.flatMap(({ text }) => [
       { x: text.x - 24, y: text.y - 9 },
       { x: text.x + 24, y: text.y + 9 },

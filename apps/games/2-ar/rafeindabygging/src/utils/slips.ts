@@ -150,7 +150,7 @@ export function configSlip(typed: string, correct: string): string {
 /** Said in place of a verdict where the text typed is not a configuration at all. */
 export function unreadableConfig(typed: string): string {
   return typed.includes('[')
-    ? 'Skrifaðu alla rafeindaskipanina frá 1s, án eðalgasstyttingar.'
+    ? 'Skrifaðu alla rafeindaskipanina frá 1s, ekki á þéttuðu formi.'
     : 'Þetta er ekki hægt að lesa sem rafeindaskipan. Skrifaðu undirhvolf og fjölda rafeinda í því og hafðu bil á milli, t.d. 1s2 2s2 2p1 (bór).';
 }
 
@@ -179,7 +179,7 @@ export function shorthandSlip(
   const z = element.atomicNumber;
 
   if (coreZ > z) {
-    return `[${core}] er eðalgasið á eftir frumefninu í lotukerfinu. Styttingin byrjar á eðalgasinu á undan því.`;
+    return `[${core}] er eðalgasið á eftir frumefninu í lotukerfinu. Þéttaða formið byrjar á eðalgasinu á undan því.`;
   }
   const over = subshells.find((s) => s.electrons > capacityOf(s));
   if (over) return `${over.subshell}-undirhvolf rúmar mest ${capacityOf(over)} rafeindir.`;
@@ -189,7 +189,7 @@ export function shorthandSlip(
   }
   const nearest = Math.max(...Object.values(NOBLE_Z).filter((noble) => noble < z));
   if (coreZ < nearest) {
-    return 'Rafeindirnar eru rétt taldar, en styttingin byrjar á eðalgasinu næst á undan frumefninu.';
+    return 'Rafeindirnar eru rétt taldar, en þéttaða formið byrjar á eðalgasinu næst á undan frumefninu.';
   }
 
   // The outermost subshell of each kind written after the core.

@@ -1,9 +1,10 @@
-import { type PaperTask } from '@shared/components/PaperTasks';
+import { type PaperSlot, type PaperTask } from '@shared/components/PaperTasks';
 
 import { makeSalt, react, renderEquation, solubility } from '../engine/precipitation';
 
 /**
- * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The numbers are this
+ * The three places of Leystu á blaði (`@shared/components/PaperTasks`), the calculations with two
+ * or three versions, which come in turn as the student practises again. The numbers are this
  * game's own, and each step is worked out from the numbers printed before it. Never take a task
  * or a number from a class test, which is confidential.
  */
@@ -22,39 +23,68 @@ const written = (equation: string) =>
 
 // --------------------------------------------------------- 1. three equations
 
-export const PHOSPHATE = react(makeSalt('Cu²⁺', 'Cl⁻'), makeSalt('Na⁺', 'PO₄³⁻'));
-
-const JOFNUR: PaperTask = {
-  id: 'jofnur',
-  heading: 'Þrjár jöfnur fyrir eitt hvarf',
-  task: ['Vatnslausnum af kopar(II)klóríði, CuCl₂, og natríumfosfati, Na₃PO₄, er blandað saman.'],
-  parts: [
-    'Skrifaðu stillta sameindajöfnu og merktu ástand efnanna.',
-    'Skrifaðu heildarjónajöfnuna.',
-    'Skrifaðu nettójónajöfnuna og nefndu meðjónirnar.',
-  ],
-  solution: [
-    `a) ${written(renderEquation(PHOSPHATE.molecular))}`,
-    `b) ${written(renderEquation(PHOSPHATE.complete))}`,
-    `c) ${written(renderEquation(PHOSPHATE.net))}`,
-    `Meðjónirnar eru ${PHOSPHATE.spectators.map(({ formula }) => formula).join(' og ')}. Þær eru eins báðum megin og falla því út.`,
-  ],
-  checks: [
-    { id: 'formulur', text: 'Formúlur myndefnanna stemma við hleðslurnar: Cu₃(PO₄)₂ og NaCl.' },
-    { id: 'stillt', text: 'Sameindajafnan er stillt.' },
-    { id: 'astand', text: 'Ástand er við öll efni: (s) við botnfallið og (aq) við hitt.' },
-    { id: 'heilt', text: 'Botnfallið er ekki klofið í jónir, en öll auðleyst sölt eru það.' },
-    { id: 'hledsla', text: 'Heildarhleðslan í nettójónajöfnunni er sú sama báðum megin.' },
-  ],
+const equationTask = (given: {
+  id: string;
+  /** The two salts as the task names them, after `af`. */
+  names: string;
+  reaction: ReturnType<typeof react>;
+  products: string;
+}): PaperTask => {
+  const { molecular, complete, net, spectators } = given.reaction;
+  return {
+    id: given.id,
+    heading: 'Þrjár jöfnur fyrir eitt hvarf',
+    task: [`Vatnslausnum af ${given.names} er blandað saman.`],
+    parts: [
+      'Skrifaðu stillta sameindajöfnu og merktu ástand efnanna.',
+      'Skrifaðu heildarjónajöfnuna.',
+      'Skrifaðu nettójónajöfnuna og nefndu meðjónirnar.',
+    ],
+    solution: [
+      `a) ${written(renderEquation(molecular))}`,
+      `b) ${written(renderEquation(complete))}`,
+      `c) ${written(renderEquation(net))}`,
+      `Meðjónirnar eru ${spectators.map(({ formula }) => formula).join(' og ')}. Þær eru eins báðum megin og falla því út.`,
+    ],
+    checks: [
+      {
+        id: 'formulur',
+        text: `Formúlur myndefnanna stemma við hleðslurnar: ${given.products}.`,
+      },
+      { id: 'stillt', text: 'Sameindajafnan er stillt.' },
+      { id: 'astand', text: 'Ástand er við öll efni: (s) við botnfallið og (aq) við hitt.' },
+      { id: 'heilt', text: 'Botnfallið er ekki klofið í jónir, en öll auðleyst sölt eru það.' },
+      {
+        id: 'hledsla',
+        text: 'Heildarhleðslan í nettójónajöfnunni er sú sama báðum megin.',
+      },
+    ],
+  };
 };
+
+const JOFNUR: readonly PaperTask[] = [
+  equationTask({
+    id: 'jofnur',
+    names: 'kopar(II)klóríði, CuCl₂, og natríumfosfati, Na₃PO₄,',
+    reaction: react(makeSalt('Cu²⁺', 'Cl⁻'), makeSalt('Na⁺', 'PO₄³⁻')),
+    products: 'Cu₃(PO₄)₂ og NaCl',
+  }),
+  equationTask({
+    id: 'jofnur-2',
+    names: 'járn(III)klóríði, FeCl₃, og natríumhýdroxíði, NaOH,',
+    reaction: react(makeSalt('Fe³⁺', 'Cl⁻'), makeSalt('Na⁺', 'OH⁻')),
+    products: 'Fe(OH)₃ og NaCl',
+  }),
+  equationTask({
+    id: 'jofnur-3',
+    names: 'kalsíumklóríði, CaCl₂, og kalíumfosfati, K₃PO₄,',
+    reaction: react(makeSalt('Ca²⁺', 'Cl⁻'), makeSalt('K⁺', 'PO₄³⁻')),
+    products: 'Ca₃(PO₄)₂ og KCl',
+  }),
+];
 
 // ------------------------------------------------- 2. does a solid form, and why
 
-export const MIXES = {
-  a: react(makeSalt('K⁺', 'Br⁻'), makeSalt('Pb²⁺', 'NO₃⁻')),
-  b: react(makeSalt('NH₄⁺', 'Cl⁻'), makeSalt('K⁺', 'SO₄²⁻')),
-  c: react(makeSalt('Mg²⁺', 'Cl⁻'), makeSalt('K⁺', 'OH⁻')),
-};
 const rule = (cation: string, anion: string) => {
   const { rule: found } = solubility(makeSalt(cation, anion));
   return `${found.text} ${found.exceptionText}`;
@@ -77,6 +107,24 @@ const REGLUR: PaperTask = {
     { id: 'formulur', text: 'Formúlurnar eru réttar: PbBr₂ og Mg(OH)₂.' },
     { id: 'regla', text: 'Ég skrifaði regluna, ekki bara já eða nei.' },
     { id: 'undantekning', text: 'Í a-lið nefndi ég að Pb²⁺ er undantekning.' },
+  ],
+};
+
+const REGLUR_2: PaperTask = {
+  id: 'reglur-2',
+  heading: REGLUR.heading,
+  task: REGLUR.task,
+  parts: ['Sr(NO₃)₂ og Na₂SO₄', 'KNO₃ og NaCl', 'Na₂CO₃ og CaCl₂'],
+  solution: [
+    `a) Já, SrSO₄. ${rule('Sr²⁺', 'SO₄²⁻')}`,
+    'b) Nei. Möguleg efni eru KCl og NaNO₃. Bæði eru auðleyst, því þau innihalda K⁺ eða Na⁺. Jónirnar eru áfram í lausninni og ekkert hvarf verður.',
+    `c) Já, CaCO₃. ${rule('Ca²⁺', 'CO₃²⁻')}`,
+  ],
+  checks: [
+    REGLUR.checks[0],
+    { id: 'formulur', text: 'Formúlurnar eru réttar: SrSO₄ og CaCO₃.' },
+    REGLUR.checks[2],
+    { id: 'undantekning', text: 'Í a-lið nefndi ég að Sr²⁺ er undantekning.' },
   ],
 };
 
@@ -105,4 +153,4 @@ const TEIKNING: PaperTask = {
   ],
 };
 
-export const PAPER_TASKS: readonly PaperTask[] = [JOFNUR, REGLUR, TEIKNING];
+export const PAPER_TASKS: readonly PaperSlot[] = [JOFNUR, [REGLUR, REGLUR_2], TEIKNING];

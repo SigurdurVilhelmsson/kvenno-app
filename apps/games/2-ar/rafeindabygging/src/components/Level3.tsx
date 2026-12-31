@@ -240,11 +240,11 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
         <div className="max-w-3xl mx-auto">
           <SectionBar title={LEVEL3_TITLE} onBack={onBack} />
           <div className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 space-y-4 mb-4 phone:p-3 phone:space-y-3 phone:mb-3">
-            <h2 className="text-xl font-bold text-warm-800">Eðalgasstytting</h2>
+            <h2 className="text-xl font-bold text-warm-800">Þéttað form</h2>
             <p className="text-warm-700">
-              Rafeindaskipan þungra frumefna er löng, svo hún er oft stytt. Tákn eðalgassins á undan
-              frumefninu í lotukerfinu er sett í hornklofa og það stendur fyrir allar rafeindir
-              eðalgassins. Á eftir koma aðeins rafeindirnar sem bætast við.
+              Rafeindaskipan þungra frumefna er löng, svo hún er oft skrifuð á þéttuðu formi. Tákn
+              eðalgassins á undan frumefninu í lotukerfinu er sett í hornklofa og það stendur fyrir
+              allar rafeindir eðalgassins. Á eftir koma aðeins rafeindirnar sem bætast við.
             </p>
 
             <InfoBox heading="Dæmi: kóbalt (Co)" level={3}>
@@ -261,7 +261,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
                   <span className={MARKED}>{ARGON}</span>{' '}
                   <span className="whitespace-nowrap">{AFTER_ARGON}</span>
                 </dd>
-                <dt className="font-semibold">Stytt</dt>
+                <dt className="font-semibold">Þéttað form</dt>
                 <dd className="font-bold">
                   <span className={MARKED}>[Ar]</span>{' '}
                   <span className="whitespace-nowrap">{AFTER_ARGON}</span>
@@ -363,7 +363,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
             ref={questionRef}
             className="text-lg font-semibold text-warm-800 mb-4 text-center phone:text-base phone:mb-2"
           >
-            Hvaða eðalgasstytting er rétt?
+            Hvaða þéttaða form er rétt?
           </h2>
 
           {/* A phone on its side sets the options two to a row: the longest,
@@ -378,7 +378,7 @@ export function Level3({ onComplete, onBack, exceptionsAsExtras = false }: Level
             selected={selectedOption}
             onSelect={setSelectedOption}
             disabled={answered}
-            label="Hvaða eðalgasstytting er rétt?"
+            label="Hvaða þéttaða form er rétt?"
             className="mb-6 lg:mb-4 lg:grid-cols-2 phone:mb-3 phone-land:grid-cols-2"
           />
 

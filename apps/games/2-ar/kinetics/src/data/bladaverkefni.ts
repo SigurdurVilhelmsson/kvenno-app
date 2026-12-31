@@ -1,66 +1,157 @@
 import { activationEnergies, deltaH, energyText, type Profile } from '@shared/components/Orkurit';
-import { type PaperTask } from '@shared/components/PaperTasks';
+import { type PaperSlot, type PaperTask } from '@shared/components/PaperTasks';
 import { formatDecimal } from '@shared/utils';
 
 import { formatSignificant } from '../utils/format';
 import { unitForOrder } from './level2-questions';
 
 /**
- * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The numbers are this
- * game's own and the answers are worked out from them. Never take a task or a number from a
- * class test, which is confidential.
+ * The three places of Leystu á blaði (`@shared/components/PaperTasks`), the first with two or
+ * three versions, which come in turn as the student practises again. The numbers are this
+ * game's own and the answers are worked out from them.
+ * Never take a task or a number from a class test, which is confidential.
  */
 
 // -------------------------------------------------------- 1. from a table to k
 
-const K = 0.5;
-const ORDER = { a: 2, b: 1 } as const;
-export const rateAt = (a: number, b: number) => K * a ** ORDER.a * b ** ORDER.b;
-
-/** [A], [B] in M. The rates follow from the law, so the table cannot disagree with the answer. */
-export const RUNS = (
-  [
+interface Law {
+  k: number;
+  order: { a: 0 | 1 | 2; b: 0 | 1 | 2 };
+  /** [A], [B] in M: only [A] changes from the first to the second, only [B] to the third. */
+  concentrations: readonly (readonly [number, number])[];
+}
+const LAW: Law = {
+  k: 0.5,
+  order: { a: 2, b: 1 },
+  concentrations: [
     [0.2, 0.3],
     [0.6, 0.3],
     [0.2, 0.6],
-  ] as const
-).map(([a, b]) => ({ a, b, rate: rateAt(a, b) }));
+  ],
+};
+const LAW_2: Law = {
+  k: 1.5,
+  order: { a: 1, b: 1 },
+  concentrations: [
+    [0.1, 0.2],
+    [0.2, 0.2],
+    [0.1, 0.6],
+  ],
+};
+const LAW_3: Law = {
+  k: 0.8,
+  order: { a: 0, b: 2 },
+  concentrations: [
+    [0.2, 0.1],
+    [0.4, 0.1],
+    [0.2, 0.3],
+  ],
+};
+
+const rateBy = ({ k, order }: Law, a: number, b: number) => k * a ** order.a * b ** order.b;
+/** The rates follow from the law, so the table cannot disagree with the answer. */
+const runsOf = (law: Law) =>
+  law.concentrations.map(([a, b]) => ({ a, b, rate: rateBy(law, a, b) }));
+
+export const rateAt = (a: number, b: number) => rateBy(LAW, a, b);
+export const RUNS = runsOf(LAW);
 
 export const conc = (value: number) => formatDecimal(value, 2);
 export const rateText = (value: number) => formatSignificant(value, 2);
 const NEW = 0.4;
-const [one] = RUNS;
 
-export const HRADALOGMAL: PaperTask = {
-  id: 'hradalogmal',
-  heading: 'Frá töflu að hraðafasta',
-  task: ['Upphafshraði hvarfsins A + 2B → C var mældur þrisvar við sama hitastig.'],
-  parts: [
-    'Finndu hraðalögmál hvarfsins.',
-    'Reiknaðu hraðafastann k og finndu einingu hans.',
-    `Hver er hraðinn þegar {[A] = [B] = ${conc(NEW)} M}?`,
-  ],
-  solution: [
+/** What differs in words from one law to the next; the numbers follow from the law. */
+const rateLaw = (
+  id: string,
+  law: Law,
+  words: {
+    equation: string;
+    orders: string[];
+    law: string;
+    divisor: string;
+    /** The divisor and the rate at the new concentrations, with the numbers put in. */
+    first: string;
+    next: string;
+    unit: string;
+  }
+): PaperTask => {
+  const [one] = runsOf(law);
+  const order = law.order.a + law.order.b;
+  return {
+    id,
+    heading: 'Frá töflu að hraðafasta',
+    task: [`Upphafshraði hvarfsins ${words.equation} var mældur þrisvar við sama hitastig.`],
+    parts: [
+      'Finndu hraðalögmál hvarfsins.',
+      'Reiknaðu hraðafastann k og finndu einingu hans.',
+      `Hver er hraðinn þegar {[A] = [B] = ${conc(NEW)} M}?`,
+    ],
+    solution: [
+      ...words.orders,
+      `{hraði = ${words.law}}`,
+      `b) Tölur úr tilraun 1: {k = hraði / ${words.divisor}} {= ${rateText(one.rate)} / ${words.first}} {= ${rateText(law.k)} ${unitForOrder(order)}}`,
+      `Einingin er {${words.unit} = ${unitForOrder(order)}}, því heildarstigið er ${order}.`,
+      `c) {hraði = ${rateText(law.k)} × ${words.next}} {= ${rateText(rateBy(law, NEW, NEW))} M/s}`,
+    ],
+    checks: [
+      {
+        id: 'einn',
+        text: 'Ég bar saman tilraunir þar sem aðeins einn styrkur breytist og skrifaði hverjar þær eru.',
+      },
+      {
+        id: 'stig',
+        text: 'Ég fann stigin úr töflunni, ekki úr stuðlunum í efnajöfnunni.',
+      },
+      { id: 'innsetning', text: 'Ég setti tölurnar inn í jöfnuna áður en ég reiknaði k.' },
+      { id: 'eining', text: 'Einingin er við k og hún er rétt.' },
+      { id: 'hradi', text: 'Útreikningurinn á hraðanum í c-lið sést og svarið er í M/s.' },
+    ],
+  };
+};
+
+export const HRADALOGMAL = rateLaw('hradalogmal', LAW, {
+  equation: 'A + 2B → C',
+  orders: [
     'a) Í tilraunum 1 og 2 breytist aðeins [A]. Styrkurinn þrefaldast og hraðinn nífaldast. Þar sem {3² = 9} er stigið 2 fyrir A.',
     'Í tilraunum 1 og 3 breytist aðeins [B]. Styrkurinn tvöfaldast og hraðinn tvöfaldast, svo stigið er 1 fyrir B.',
-    '{hraði = k[A]²[B]}',
-    `b) Tölur úr tilraun 1: {k = hraði / ([A]²[B])} {= ${rateText(one.rate)} / (${conc(one.a)}² × ${conc(one.b)})} {= ${conc(K)} ${unitForOrder(ORDER.a + ORDER.b)}}`,
-    'Einingin er {(M/s) / M³ = M⁻²s⁻¹}, því heildarstigið er 3.',
-    `c) {hraði = ${conc(K)} × ${conc(NEW)}² × ${conc(NEW)}} {= ${rateText(rateAt(NEW, NEW))} M/s}`,
   ],
-  checks: [
-    {
-      id: 'einn',
-      text: 'Ég bar saman tilraunir þar sem aðeins einn styrkur breytist og skrifaði hverjar þær eru.',
-    },
-    {
-      id: 'stig',
-      text: 'Ég fann stigin úr töflunni, ekki úr stuðlunum í efnajöfnunni.',
-    },
-    { id: 'innsetning', text: 'Ég setti tölurnar inn í jöfnuna áður en ég reiknaði k.' },
-    { id: 'eining', text: 'Einingin er við k og hún er rétt.' },
-    { id: 'hradi', text: 'Útreikningurinn á hraðanum í c-lið sést og svarið er í M/s.' },
+  law: 'k[A]²[B]',
+  divisor: '([A]²[B])',
+  first: `(${conc(0.2)}² × ${conc(0.3)})`,
+  next: `${conc(NEW)}² × ${conc(NEW)}`,
+  unit: '(M/s) / M³',
+});
+const HRADALOGMAL_2 = rateLaw('hradalogmal-2', LAW_2, {
+  equation: '2A + B → C',
+  orders: [
+    'a) Í tilraunum 1 og 2 breytist aðeins [A]. Styrkurinn tvöfaldast og hraðinn tvöfaldast, svo stigið er 1 fyrir A.',
+    'Í tilraunum 1 og 3 breytist aðeins [B]. Styrkurinn þrefaldast og hraðinn þrefaldast, svo stigið er 1 fyrir B.',
   ],
+  law: 'k[A][B]',
+  divisor: '([A][B])',
+  first: `(${conc(0.1)} × ${conc(0.2)})`,
+  next: `${conc(NEW)} × ${conc(NEW)}`,
+  unit: '(M/s) / M²',
+});
+const HRADALOGMAL_3 = rateLaw('hradalogmal-3', LAW_3, {
+  equation: 'A + B → 2C',
+  orders: [
+    'a) Í tilraunum 1 og 2 breytist aðeins [A]. Styrkurinn tvöfaldast en hraðinn er óbreyttur, svo stigið er 0 fyrir A.',
+    'Í tilraunum 1 og 3 breytist aðeins [B]. Styrkurinn þrefaldast og hraðinn nífaldast. Þar sem {3² = 9} er stigið 2 fyrir B.',
+    'Þar sem {[A]⁰ = 1} kemur [A] ekki fyrir í hraðalögmálinu:',
+  ],
+  law: 'k[B]²',
+  divisor: '[B]²',
+  first: `${conc(0.1)}²`,
+  next: `${conc(NEW)}²`,
+  unit: '(M/s) / M²',
+});
+
+/** The table each version is given with. */
+export const RATE_TABLES = {
+  [HRADALOGMAL.id]: RUNS,
+  [HRADALOGMAL_2.id]: runsOf(LAW_2),
+  [HRADALOGMAL_3.id]: runsOf(LAW_3),
 };
 
 // ------------------------------------------------------------- 2. a drawing
@@ -79,12 +170,12 @@ export const ORKURIT: PaperTask = {
     'Hvort skrefið er hraðatakmarkandi? Rökstyddu svarið.',
   ],
   solution: [
-    `a) Tindur 1 er í {0 + ${energyText(ea1)} = ${energyText(PROFILE[1])} kJ/mól}. Skref 2 byrjar í milliefninu, svo tindur 2 er í {${energyText(PROFILE[2])} + ${energyText(ea2)} = ${energyText(PROFILE[3])} kJ/mól}. Myndefnin eru í ${energyText(PROFILE[4])} kJ/mól.`,
+    `a) Toppur 1 er í {0 + ${energyText(ea1)} = ${energyText(PROFILE[1])} kJ/mól}. Skref 2 byrjar í milliefninu, svo toppur 2 er í {${energyText(PROFILE[2])} + ${energyText(ea2)} = ${energyText(PROFILE[3])} kJ/mól}. Myndefnin eru í ${energyText(PROFILE[4])} kJ/mól.`,
     'b) Skref 2 er hraðatakmarkandi. Það hefur meiri virkjunarorku og er því hægara.',
   ],
   checks: [
     { id: 'asar', text: 'Ásarnir eru merktir: orka upp og framvinda efnahvarfs til hægri.' },
-    { id: 'tindar', text: 'Tindarnir eru tveir og milliefnið er í dalnum á milli þeirra.' },
+    { id: 'toppar', text: 'Topparnir eru tveir og milliefnið er í dalnum á milli þeirra.' },
     { id: 'ea', text: 'Örin fyrir Ea í skrefi 2 byrjar í milliefninu, ekki í hvarfefnunum.' },
     { id: 'dh', text: 'Myndefnin eru neðar en hvarfefnin og ΔH er munurinn á þeim.' },
     { id: 'rok', text: 'Ég nefndi virkjunarorkuna þegar ég rökstuddi hvort skrefið er hægara.' },
@@ -122,4 +213,8 @@ export const SKYRING: PaperTask = {
   ],
 };
 
-export const PAPER_TASKS: readonly PaperTask[] = [HRADALOGMAL, ORKURIT, SKYRING];
+export const PAPER_TASKS: readonly PaperSlot[] = [
+  [HRADALOGMAL, HRADALOGMAL_2, HRADALOGMAL_3],
+  ORKURIT,
+  SKYRING,
+];

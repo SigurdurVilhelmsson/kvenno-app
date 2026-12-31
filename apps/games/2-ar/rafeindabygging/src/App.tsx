@@ -82,8 +82,7 @@ const LEVELS: {
     icon: '📋',
     title: LEVEL3_TITLE,
     subtitle: 'Tengdu sæti í lotukerfinu við rafeindaskipan',
-    description:
-      'Styttu rafeindaskipanina með eðalgasi og sjáðu tvær undantekningar, króm og kopar.',
+    description: 'Notaðu þéttað form rafeindaskipanar og sjáðu tvær undantekningar, króm og kopar.',
   },
 ];
 
@@ -110,7 +109,7 @@ function openedFrom(): '1' | '3' | null {
 }
 
 /** Part 3's card for a first-year, whose course leaves the exceptions of Cr and Cu out. */
-export const YEAR_1_LEVEL3 = 'Styttu rafeindaskipanina með eðalgasi.';
+export const YEAR_1_LEVEL3 = 'Notaðu þéttað form rafeindaskipanar.';
 
 /** Kanna, Svigrúmsmyndir and Blokkir lotukerfisins bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =

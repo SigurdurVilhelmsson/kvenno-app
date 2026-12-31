@@ -221,7 +221,7 @@ Every action is kvenno-orange (`-600` on hover); green and red mean only right a
 are lucide.
 
 **Terminology (decision 20's Lewis part, PR #72, and the 2026-09-23 sweep).** `eintengi` /
-`tvítengi` / `þrítengi`, `formleg hleðsla`, `vokmynd` / `vokblendingur`, `áttund`, `ofgild sameind`
+`tvítengi` / `þrítengi`, `formleg hleðsla`, `vokmynd` / `vokblendingur`, `áttuhvolf`, `ofgild sameind`
 for an expanded octet, `Samgild tengi`, `ótengt rafeindapar` / `ótengd pör`, `ferflötungslaga`,
 `Nitur`. Expanded octets are explained by the central atom's size, not by d-orbitals
 (decision 7). `__tests__/icelandic-text.test.ts` bans each old form and English inside Icelandic

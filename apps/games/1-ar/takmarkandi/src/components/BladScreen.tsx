@@ -1,10 +1,10 @@
 import { PaperSection, PaperTable } from '@shared/components/PaperTasks';
 
-import { PAPER_TASKS, TABLE } from '../data/bladaverkefni';
+import { PAPER_TASKS, TABLES } from '../data/bladaverkefni';
 
-const FIGURES = {
-  tafla: <PaperTable head={['Mól', 'Al', 'S', 'Al₂S₃']} rows={TABLE} />,
-};
+const FIGURES = Object.fromEntries(
+  TABLES.map(({ id, head, rows }) => [id, <PaperTable key={id} head={head} rows={rows} />])
+);
 
 export const BladScreen = ({ onBack }: { onBack: () => void }) => (
   <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white px-3 py-4 sm:p-4 phone:pt-2">

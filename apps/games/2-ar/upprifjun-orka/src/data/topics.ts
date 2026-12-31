@@ -623,7 +623,7 @@ const lonePairs = (id: string, formula: string, central: string, right: number, 
       why:
         n === right
           ? why
-          : 'Teldu gildisrafeindirnar aftur og athugaðu hvort hvert atóm hefur fulla áttu, eða tvær rafeindir ef það er H.',
+          : 'Teldu gildisrafeindirnar aftur og athugaðu hvort hvert atóm hefur fullt áttuhvolf, eða tvær rafeindir ef það er H.',
     })),
   });
 
@@ -650,7 +650,7 @@ const LEWIS: ReviewTopic = {
       'CS₂',
       'C-atóminu',
       0,
-      'Gildisrafeindirnar eru 16. C myndar tvítengi við hvort S og hefur þá fulla áttu án ótengdra para.'
+      'Gildisrafeindirnar eru 16. C myndar tvítengi við hvort S og hefur þá fullt áttuhvolf án ótengdra para.'
     ),
   ],
 };

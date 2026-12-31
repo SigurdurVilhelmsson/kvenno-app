@@ -1,11 +1,12 @@
-import { type PaperTask } from '@shared/components/PaperTasks';
+import { type PaperSlot, type PaperTask } from '@shared/components/PaperTasks';
 
 import type { LewisDrawing } from '../utils/lewisLayout';
 
 /**
- * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The
- * substances are this game's own. Never take a task or a
- * number from a class test, which is confidential.
+ * The three places of Leystu á blaði (`@shared/components/PaperTasks`), the second with two or
+ * three versions, which come in turn as the student practises again. The substances are this
+ * game's own.
+ * Never take a task or a number from a class test, which is confidential.
  */
 
 const CHLORINE = { symbol: 'Cl', bond: 'single', lonePairs: 3 } as const;
@@ -26,13 +27,13 @@ export const TEIKNA: PaperTask = {
   task: ['Teiknaðu Lewis-mynd af hvoru efni. Sýndu hvernig þú telur rafeindirnar.'],
   parts: ['PCl₃', 'CH₂O, þar sem C er í miðjunni'],
   solution: [
-    'a) Gildisrafeindir: {5 + 3 × 7 = 26}. Þrjú eintengi nota 6 og þá eru 20 eftir. Hvert Cl fær 6 til að ná áttund, alls 18. Síðustu 2 fara á P sem ótengt rafeindapar.',
-    'b) Gildisrafeindir: {4 + 2 × 1 + 6 = 12}. Þrjú eintengi nota 6 og þá eru 6 eftir. Þær fara allar á O. Nú vantar C tvær rafeindir í áttund. Eitt ótengt par á O verður því að tengi, og þá er tvítengi á milli C og O.',
+    'a) Gildisrafeindir: {5 + 3 × 7 = 26}. Þrjú eintengi nota 6 og þá eru 20 eftir. Hvert Cl fær 6 til að ná áttuhvolfi, alls 18. Síðustu 2 fara á P sem ótengt rafeindapar.',
+    'b) Gildisrafeindir: {4 + 2 × 1 + 6 = 12}. Þrjú eintengi nota 6 og þá eru 6 eftir. Þær fara allar á O. Nú vantar C tvær rafeindir í áttuhvolf. Eitt ótengt par á O verður því að tengi, og þá er tvítengi á milli C og O.',
   ],
   checks: [
     { id: 'talning', text: 'Ég skrifaði hve margar gildisrafeindir eru í allt.' },
     { id: 'summa', text: 'Rafeindirnar á myndinni eru jafn margar og í talningunni.' },
-    { id: 'attund', text: 'Öll atóm nema H hafa áttund og H hefur tvær rafeindir.' },
+    { id: 'attund', text: 'Öll atóm nema H hafa áttuhvolf og H hefur tvær rafeindir.' },
     { id: 'por', text: 'Öll ótengd rafeindapör sjást, líka á Cl og O.' },
   ],
 };
@@ -77,6 +78,40 @@ export const FORMLEG_HLEDSLA: PaperTask = {
   ],
 };
 
+export const HCN: LewisDrawing = {
+  central: { symbol: 'C', lonePairs: 0 },
+  outer: [
+    { symbol: 'H', bond: 'single', lonePairs: 0 },
+    { symbol: 'N', bond: 'triple', lonePairs: 1 },
+  ],
+};
+export const HNC: LewisDrawing = {
+  central: { symbol: 'N', lonePairs: 0, formalCharge: 1 },
+  outer: [
+    { symbol: 'H', bond: 'single', lonePairs: 0 },
+    { symbol: 'C', bond: 'triple', lonePairs: 1, formalCharge: -1 },
+  ],
+};
+
+export const FORMLEG_HLEDSLA_2: PaperTask = {
+  id: 'formleg-hledsla-2',
+  heading: FORMLEG_HLEDSLA.heading,
+  task: ['Efni er úr einu H, einu C og einu N. Atómin gætu verið í röðinni H–C–N eða H–N–C.'],
+  parts: FORMLEG_HLEDSLA.parts,
+  solution: [
+    'a) Gildisrafeindirnar eru {1 + 4 + 5 = 10} á báðum myndum. Tvö eintengi nota 4. Hinar 6 fara fyrst á atómið á endanum, en þá vantar miðatómið tvö pör upp á áttu. Þess vegna verða tvö þeirra að tengjum. Þá er þrítengi á milli C og N og eitt ótengt rafeindapar eftir á atóminu á endanum.',
+    'b) Formleg hleðsla er gildisrafeindir atómsins mínus ótengdar rafeindir þess mínus fjöldi tengja.',
+    'H–C–N: H er {1 − 0 − 1 = 0}, C er {4 − 0 − 4 = 0} og N er {5 − 2 − 3 = 0}.',
+    'H–N–C: H er {1 − 0 − 1 = 0}, N er {5 − 0 − 4 = +1} og C er {4 − 2 − 3 = −1}.',
+    'c) H–C–N er æskilegri. Þar er formleg hleðsla allra atóma 0. Á hinni myndinni eru +1 og −1.',
+  ],
+  checks: [
+    { id: 'rafeindir', text: 'Báðar myndirnar hafa 10 rafeindir.' },
+    { id: 'atta', text: 'C og N hafa áttu á báðum myndum, með þrítengi á milli sín.' },
+    ...FORMLEG_HLEDSLA.checks.slice(1),
+  ],
+};
+
 export const GRINDARORKA: PaperTask = {
   id: 'grindarorka',
   heading: 'Grindarorka með eigin orðum',
@@ -100,4 +135,8 @@ export const GRINDARORKA: PaperTask = {
   ],
 };
 
-export const PAPER_TASKS: readonly PaperTask[] = [TEIKNA, FORMLEG_HLEDSLA, GRINDARORKA];
+export const PAPER_TASKS: readonly PaperSlot[] = [
+  TEIKNA,
+  [FORMLEG_HLEDSLA, FORMLEG_HLEDSLA_2],
+  GRINDARORKA,
+];

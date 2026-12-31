@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type PaperTask } from '../../components/PaperTasks';
+import { type PaperSlot, versionsOf } from '../../components/PaperTasks';
 
 /**
  * Leystu á blaði in every game of the two spring courses that has it (Siggi, 2026-12-31: "3 tasks
@@ -32,19 +32,39 @@ const GAMES = [
   '2-ar/intermolecular-forces',
 ];
 const src = (game: string) => join(__dirname, '../../../../apps/games', game, 'src');
-const tasksOf = async (game: string) =>
-  ((await import(join(src(game), 'data/bladaverkefni.ts'))) as { PAPER_TASKS: PaperTask[] })
+const slotsOf = async (game: string) =>
+  ((await import(join(src(game), 'data/bladaverkefni.ts'))) as { PAPER_TASKS: PaperSlot[] })
     .PAPER_TASKS;
+/** Every version of every task. */
+const tasksOf = async (game: string) => (await slotsOf(game)).flatMap(versionsOf);
+/** The games where a calculation comes with other substances and numbers the next time. */
+const WITH_VERSIONS = GAMES.filter(
+  (game) =>
+    ![
+      '2-ar/organic-nomenclature',
+      '2-ar/rafeindabygging',
+      '2-ar/vsepr-geometry',
+      '2-ar/intermolecular-forces',
+    ].includes(game)
+);
 
-const NUMBER = String.raw`\d+(?:,\d+)?`;
+const NUMBER = String.raw`\d+(?:,\d+)?(?:e-?\d+)?`;
 const SUM = new RegExp(`((?:${NUMBER}(?: [×/+−] |(?= = )))+) = (${NUMBER})(%?)`, 'g');
 const read = (text: string) => Number(text.replace(',', '.'));
+/** `6,022 × 10²³` as `6,022e23`, so a power of ten is part of its number. */
+const withPowers = (text: string) =>
+  text.replace(
+    /(\d) × 10([⁻⁰¹²³⁴-⁹]+)/g,
+    (_, digit: string, power: string) =>
+      `${digit}e${[...power]
+        .map((c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c))
+        .map((n) => (n === 0 ? '-' : n - 1))
+        .join('')}`
+  );
 
 /** Every `a × b / c = d` of a line, its units and formulas taken out first. */
 function sumsIn(line: string): { sum: string; worked: number; printed: string }[] {
-  const bare = line
-    .replace(/[{}]/g, '')
-    .replace(/ × 10[⁻⁰¹²³⁴-⁹]+/g, '')
+  const bare = withPowers(line.replace(/[{}]/g, ''))
     .replace(
       new RegExp(
         `(${NUMBER}) (?!mól\\b\\s*$)[^\\d\\s×/+−=→:;.][^\\s]*(?: [A-ZÞa-zþ][^\\s×/+−=→]*)*`,
@@ -91,12 +111,23 @@ describe('Leystu á blaði', () => {
     expect(sumsIn('a) {25,0 g / 50,0 g/mól} {= 0,500 mól}')).toEqual([
       { sum: '25,0 / 50,0', worked: 0.5, printed: '0,500' },
     ]);
+    const [avogadro] = sumsIn(
+      '{0,500 mól} {× 6,022 × 10²³ sameindir/mól} {= 3,01 × 10²³ sameindir}'
+    );
+    expect(avogadro.printed).toBe('3,01e23');
+    expect(avogadro.worked).toBeCloseTo(3.011e23, -21);
   });
 
   it.each(GAMES)('%s: three tasks, each with an answer and a list to tick', async (game) => {
+    const slots = await slotsOf(game);
+    expect(slots).toHaveLength(3);
+    const sizes = slots.map((slot) => versionsOf(slot).length);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(3);
+    expect(Math.max(...sizes) > 1).toBe(WITH_VERSIONS.includes(game));
     const tasks = await tasksOf(game);
-    expect(tasks).toHaveLength(3);
-    expect(new Set(tasks.map(({ id }) => id)).size).toBe(3);
+    expect(new Set(tasks.map(({ id }) => id)).size).toBe(tasks.length);
+    // A version is another task to solve, not the same one again.
+    expect(new Set(tasks.map(({ solution }) => solution.join())).size).toBe(tasks.length);
     for (const { checks, solution } of tasks) {
       expect(solution.length).toBeGreaterThan(0);
       expect(checks.length).toBeGreaterThanOrEqual(3);
@@ -109,12 +140,14 @@ describe('Leystu á blaði', () => {
     for (const { solution } of await tasksOf(game))
       for (const line of solution)
         for (const { sum, worked, printed } of sumsIn(line)) {
-          const decimals = printed.split(',')[1]?.length ?? 0;
-          const power = Number(printed.match(/0+$/)?.[0].length ?? 0) * (decimals === 0 ? 1 : 0);
+          const [mantissa, exponent = '0'] = printed.split('e');
+          const decimals = mantissa.split(',')[1]?.length ?? 0;
+          const zeros = decimals === 0 ? (mantissa.match(/0+$/)?.[0].length ?? 0) : 0;
+          const step = 10 ** (Number(exponent) + zeros - decimals);
           expect(
             Math.abs(worked - read(printed)),
             `${sum} = ${printed} in "${line}"`
-          ).toBeLessThanOrEqual(0.5 * 10 ** (power - decimals) + 1e-9);
+          ).toBeLessThanOrEqual(0.5 * step * (1 + 1e-6));
         }
   });
 
@@ -122,7 +155,7 @@ describe('Leystu á blaði', () => {
     const { default: App } = (await import(join(src(game), 'App.tsx'))) as {
       default: ComponentType;
     };
-    const tasks = await tasksOf(game);
+    const tasks = (await slotsOf(game)).map((slot) => versionsOf(slot)[0]);
     const { container } = render(createElement(App));
     fireEvent.click(container.querySelector('[data-level-card="blad"]')!);
     tasks.forEach(({ heading, checks }, i) => {
@@ -136,6 +169,29 @@ describe('Leystu á blaði', () => {
     expect(screen.getByText('Lokið')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^(Aftur í valmynd|Valmynd|Til baka)/ }));
     expect(container.querySelector('[data-level-card="blad"]')).toBeTruthy();
+  });
+
+  it.each(WITH_VERSIONS)('%s: brings every version in turn, then the first', async (game) => {
+    const { default: App } = (await import(join(src(game), 'App.tsx'))) as {
+      default: ComponentType;
+    };
+    const slots = await slotsOf(game);
+    const { container } = render(createElement(App));
+    fireEvent.click(container.querySelector('[data-level-card="blad"]')!);
+    for (let round = 0; round < 4; round++) {
+      slots.forEach((slot, i) => {
+        const pool = versionsOf(slot);
+        const task = pool[round % pool.length];
+        const shown = container.textContent!;
+        for (const line of [...task.task, ...(task.parts ?? [])])
+          expect(shown.replace(/\s+/g, ' ')).toContain(line.replace(/[{}]/g, ''));
+        fireEvent.click(screen.getByRole('button', { name: 'Sjá lausnina' }));
+        fireEvent.click(
+          screen.getByRole('button', { name: i < slots.length - 1 ? 'Næsta' : 'Sjá niðurstöður' })
+        );
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Æfa aftur' }));
+    }
   });
 
   it('is written for these games only', () => {

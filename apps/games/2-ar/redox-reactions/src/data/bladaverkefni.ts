@@ -1,9 +1,10 @@
-import { type PaperTask } from '@shared/components/PaperTasks';
+import { type PaperSlot, type PaperTask } from '@shared/components/PaperTasks';
 
 /**
- * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The
- * substances are this game's own. Never take a task or a
- * number from a class test, which is confidential.
+ * The three places of Leystu á blaði (`@shared/components/PaperTasks`), the first with two or
+ * three versions, which come in turn as the student practises again. The substances are this
+ * game's own.
+ * Never take a task or a number from a class test, which is confidential.
  */
 
 export const OXUNARTOLUR: PaperTask = {
@@ -23,6 +24,46 @@ export const OXUNARTOLUR: PaperTask = {
     { id: 'hledsla', text: 'Summan er jöfn hleðslu jónarinnar í b- og c-lið.' },
     { id: 'svigi', text: 'Ég taldi tvö Cl og sex O í d-lið.' },
     { id: 'formerki', text: 'Formerki er við hverja oxunartölu.' },
+  ],
+};
+
+const OXUNARTOLUR_2: PaperTask = {
+  id: 'oxunartolur-2',
+  heading: OXUNARTOLUR.heading,
+  task: OXUNARTOLUR.task,
+  parts: ['C í H₂C₂O₄', 'Cr í CrO₄²⁻', 'S í HS⁻', 'N í Ca(NO₂)₂'],
+  solution: [
+    OXUNARTOLUR.solution[0],
+    'a) {2 · (+1) + 2x + 4 · (−2) = 0}, svo {2x = +6} og {x = +3}.',
+    'b) {x + 4 · (−2) = −2}, svo {x = +6}.',
+    'c) {(+1) + x = −1}, svo {x = −2}.',
+    'd) Ca er í flokki 2 og er +2. {2 + 2x + 4 · (−2) = 0}, svo {2x = +6} og {x = +3}.',
+  ],
+  checks: [
+    OXUNARTOLUR.checks[0],
+    OXUNARTOLUR.checks[1],
+    { id: 'svigi', text: 'Ég taldi tvö C í a-lið, og tvö N og fjögur O í d-lið.' },
+    OXUNARTOLUR.checks[3],
+  ],
+};
+
+const OXUNARTOLUR_3: PaperTask = {
+  id: 'oxunartolur-3',
+  heading: OXUNARTOLUR.heading,
+  task: OXUNARTOLUR.task,
+  parts: ['P í H₄P₂O₇', 'Cl í ClO₄⁻', 'P í PH₄⁺', 'S í Al₂(SO₃)₃'],
+  solution: [
+    OXUNARTOLUR.solution[0],
+    'a) {4 · (+1) + 2x + 7 · (−2) = 0}, svo {2x = +10} og {x = +5}.',
+    'b) {x + 4 · (−2) = −1}, svo {x = +7}.',
+    'c) {x + 4 · (+1) = +1}, svo {x = −3}.',
+    'd) Al er í flokki 13 og er +3. {2 · (+3) + 3x + 9 · (−2) = 0}, svo {3x = +12} og {x = +4}.',
+  ],
+  checks: [
+    OXUNARTOLUR.checks[0],
+    OXUNARTOLUR.checks[1],
+    { id: 'svigi', text: 'Ég taldi tvö P í a-lið, og þrjú S og níu O í d-lið.' },
+    OXUNARTOLUR.checks[3],
   ],
 };
 
@@ -74,4 +115,8 @@ export const NAGLI: PaperTask = {
   ],
 };
 
-export const PAPER_TASKS: readonly PaperTask[] = [OXUNARTOLUR, OXUN_AFOXUN, NAGLI];
+export const PAPER_TASKS: readonly PaperSlot[] = [
+  [OXUNARTOLUR, OXUNARTOLUR_2, OXUNARTOLUR_3],
+  OXUN_AFOXUN,
+  NAGLI,
+];

@@ -392,7 +392,7 @@ Each has a test that fails against the version before it.
   (was `varmalosandi`/`varmabindandi`), `varmi` for heat, `virkjunarorka`, `sameind`, `framhvarf`/
   `bakhvarf`, `sjálfjónun`, `klofnun`, `niðurbrot`, `útfelling`, `botnfall`, `flókajón`,
   `misleit hvötun`, `stuðpúðakerfi` (the id-21 description said `blóðpufferkerfi`, which escapes
-  the platform ban because it has no accent), and `brennisteinsvetni` from the corpus. Grammar and
+  the platform ban because it has no accent), and `dívetnissúlfíð` for H₂S (ruled 2026-12-31). Grammar and
   spelling fixes with them. `icelandic-text.test.ts` holds every one.
 
 ## No settings panel since 2026-12-26

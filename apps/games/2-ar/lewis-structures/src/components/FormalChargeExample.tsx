@@ -101,9 +101,9 @@ export function FormalChargeExample({ onDone }: { onDone: () => void }) {
         </div>
         <p className="text-sm text-warm-700">
           Summa formlegu hleðslnanna er 0 í báðum, eins og hún á að vera fyrir óhlaðna sameind. Í
-          báðum hefur hvert atóm áttund, svo formleg hleðsla ræður: <strong>O=C=O</strong> er
-          æskilegri, því þar eru allar formlegar hleðslur núll. Áttundin gengur þó fyrir: vanti atóm
-          áttund í annarri myndinni skera formlegu hleðslurnar ekki úr.
+          báðum hefur hvert atóm áttuhvolf, svo formleg hleðsla ræður: <strong>O=C=O</strong> er
+          æskilegri, því þar eru allar formlegar hleðslur núll. Áttuhvolfið gengur þó fyrir: vanti
+          atóm áttuhvolf í annarri myndinni skera formlegu hleðslurnar ekki úr.
         </p>
       </section>
 

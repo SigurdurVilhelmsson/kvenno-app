@@ -3,7 +3,10 @@ import { PaperSection } from '@shared/components/PaperTasks';
 import {
   CH2O,
   FORMLEG_HLEDSLA,
+  FORMLEG_HLEDSLA_2,
   HCLO,
+  HCN,
+  HNC,
   HOCL,
   PAPER_TASKS,
   PCL3,
@@ -56,6 +59,24 @@ const FIGURES = {
           drawing: HCLO,
           caption: 'H–Cl–O',
           label: 'H–Cl–O með eintengjum. Formleg hleðsla er +1 á Cl og −1 á O.',
+        },
+      ]}
+    />
+  ),
+  [FORMLEG_HLEDSLA_2.id]: (
+    <Two
+      shown={[
+        {
+          drawing: HCN,
+          caption: 'H–C–N',
+          label:
+            'H–C–N með eintengi við H og þrítengi á milli C og N. Formleg hleðsla allra atóma er 0.',
+        },
+        {
+          drawing: HNC,
+          caption: 'H–N–C',
+          label:
+            'H–N–C með eintengi við H og þrítengi á milli N og C. Formleg hleðsla er +1 á N og −1 á C.',
         },
       ]}
     />
