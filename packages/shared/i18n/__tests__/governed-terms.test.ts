@@ -320,7 +320,7 @@ const GOVERNED_TERMS: GovernedTerm[] = [
     correct: 'áttuhvolf',
     banned: [
       /(?<!\p{L})áttund(?:in|ina|inni|ar|arinnar)?(?!\p{L})/iu,
-      /full\p{L}* áttu(?!\p{L})/iu,
+      /(?:full\p{L}*|hafa|hefur|n[áæ]\p{L}*) áttu(?!\p{L})/iu,
     ],
     guidance:
       "Siggi's ruling, 2026-12-31: áttuhvolf, in Lewis structures and in electron configurations. Neuter, where the earlier word was feminine: áttuhvolf / áttuhvolfi / áttuhvolfs, def. áttuhvolfið. The rule itself keeps the name áttureglan, and the ordinal áttundi is unrelated.",

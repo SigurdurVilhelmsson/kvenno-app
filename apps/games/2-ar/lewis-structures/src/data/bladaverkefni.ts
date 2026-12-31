@@ -107,7 +107,7 @@ export const FORMLEG_HLEDSLA_2: PaperTask = {
   ],
   checks: [
     { id: 'rafeindir', text: 'Báðar myndirnar hafa 10 rafeindir.' },
-    { id: 'atta', text: 'C og N hafa áttu á báðum myndum, með þrítengi á milli sín.' },
+    { id: 'atta', text: 'C og N hafa áttuhvolf á báðum myndum, með þrítengi á milli sín.' },
     ...FORMLEG_HLEDSLA.checks.slice(1),
   ],
 };
