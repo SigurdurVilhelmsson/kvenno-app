@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { ruleFor } from '../components/Level3';
 import { COMPOUNDS } from '../data/compounds';
 import { PREFIXES, segmentName } from '../data/naming';
-import { buildablePool } from '../utils/nameParts';
+import { builderSlip } from '../utils/builderSlips';
+import { buildablePool, generateParts } from '../utils/nameParts';
 
 /**
  * Acids and hydrates in part 3, year-1 plan item 13 (2026-11-15), from the book's
@@ -11,10 +12,11 @@ import { buildablePool } from '../utils/nameParts';
  * water count in a hydrate's name follows from its formula.
  */
 
-const BOOK_ACIDS: Record<string, string> = {
+const ACID_NAMES: Record<string, string> = {
   'HCl(aq)': 'vetnisklóríðsýra',
   'HBr(aq)': 'vetnisbrómíðsýra',
-  'H₂S(aq)': 'vetnissúlfíðsýra',
+  // Siggi's ruling, 2026-12-31; the book writes it with the ending.
+  'H₂S(aq)': 'vetnissúlfíð',
   'H₂CO₃': 'kolsýra',
   'HNO₃': 'saltpéturssýra',
   'HNO₂': 'saltpéturssýrlingur',
@@ -27,9 +29,9 @@ const acids = COMPOUNDS.filter((c) => c.category === 'sýra');
 const hydrates = COMPOUNDS.filter((c) => c.category === 'hýdrat');
 
 describe('acids', () => {
-  it("are the book's, spelled as it spells them", () => {
+  it("are the book's, spelled as it spells them, H₂S(aq) as ruled", () => {
     expect(Object.fromEntries(acids.map((c) => [c.formula, c.name.toLowerCase()]))).toEqual(
-      BOOK_ACIDS
+      ACID_NAMES
     );
   });
 
@@ -46,6 +48,19 @@ describe('acids', () => {
       expect(pool, c.formula).toContain(c);
       expect(ruleFor(c)).toMatch(c.name.startsWith('Vetnis') ? /Tvígild sýra/ : /Oxósýra/);
     }
+  });
+
+  it('say that H₂S(aq) takes no acid ending, and offer none among its parts', () => {
+    const c = acids.find((a) => a.formula === 'H₂S(aq)')!;
+    expect(ruleFor(c)).toMatch(/undantekning/);
+    for (let i = 0; i < 50; i++)
+      expect(generateParts(c).some((p) => p.kind === 'acid')).toBe(false);
+    const [vetnis, anion] = segmentName(c.name)!;
+    expect(builderSlip(c, [vetnis])).toMatch(/enga sýruendingu/);
+    expect(builderSlip(c, [anion, vetnis])).toMatch(/Vetnið kemur fyrst/);
+    // Every other acid still gets the rule with its ending.
+    const hcl = acids.find((a) => a.formula === 'HCl(aq)')!;
+    expect(builderSlip(hcl, [vetnis])).toMatch(/\+ sýra/);
   });
 });
 

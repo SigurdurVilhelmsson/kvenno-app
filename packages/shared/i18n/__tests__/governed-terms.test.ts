@@ -295,9 +295,17 @@ const GOVERNED_TERMS: GovernedTerm[] = [
   {
     english: 'hydrogen sulfide',
     correct: 'dívetnissúlfíð',
-    banned: [/Brennisteinsvetn|brennisteinsvetni(?!')/, /(?<![dD]í)vetnissúlfíð(?!sýr|jón)/i],
+    banned: [/Brennisteinsvetn|brennisteinsvetni(?!')/, /vetnissúlfíðsýr/i],
     guidance:
-      "Siggi's ruling, 2026-12-31: H₂S is dívetnissúlfíð, as dívetnisfosfat counts its hydrogens. Neuter: -súlfíð / -súlfíði / -súlfíðs. Vetnissúlfíðsýra, the acid name of H₂S(aq) in Nafnakerfið, was not ruled on and passes, and so does the id 'brennisteinsvetni' in Jafnvægisfastinn's data, which no student sees.",
+      "Siggi's rulings, 2026-12-31: H₂S is dívetnissúlfíð, as dívetnisfosfat counts its hydrogens, and H₂S(aq) in Nafnakerfið is vetnissúlfíð, not the book's vetnissúlfíðsýra. Neuter: -súlfíð / -súlfíði / -súlfíðs. The id 'brennisteinsvetni' in Jafnvægisfastinn's data passes, which no student sees.",
+  },
+  {
+    english: 'hydrosulfuric acid',
+    correct: 'vetnissúlfíð',
+    banned: [/(?<![dD]í)vetnissúlfíð(?!jón)/i],
+    allowedIn: ['apps/games/1-ar/nafnakerfid/'],
+    guidance:
+      "Siggi's ruling, 2026-12-31: vetnissúlfíð names H₂S(aq), among the acids of 1-ar/nafnakerfid, and nothing else. Everywhere else the compound is meant and it is dívetnissúlfíð.",
   },
   {
     english: 'condensed electron configuration',
@@ -1044,9 +1052,12 @@ describe('the one lookahead carve-out', () => {
 describe('the folders a row leaves out', () => {
   // A folder exemption silently stops enforcing a ruling there, so the whole list is held here: a
   // new one is a decision, and it is written into the row's guidance.
-  it('is one row and one folder', () => {
+  it('is two rows, each with one folder', () => {
     const exempt = GOVERNED_TERMS.filter((t) => t.allowedIn).map((t) => [t.english, t.allowedIn]);
-    expect(exempt).toEqual([['particle', ['apps/games/3-ar/fituefni/']]]);
+    expect(exempt).toEqual([
+      ['hydrosulfuric acid', ['apps/games/1-ar/nafnakerfid/']],
+      ['particle', ['apps/games/3-ar/fituefni/']],
+    ]);
   });
 
   it('names its folder in the guidance', () => {

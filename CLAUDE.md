@@ -2424,7 +2424,8 @@ official element names (https://www.visindavefur.is/svar.php?id=89909): `liþíu
 rows.
 
 **Four more on 2026-12-31, Siggi's corrections to the paper tasks**, swept in every game and all
-platform rows: `dívetnissúlfíð` for H₂S, not `brennisteinsvetni` or `vetnissúlfíð`; `toppur` for the
+platform rows: `dívetnissúlfíð` for H₂S, not `brennisteinsvetni` or `vetnissúlfíð` (which names only
+H₂S(aq), in Nafnakerfið's acids, without the ending `sýra`); `toppur` for the
 peak of an orkurit, not `tindur`; `þéttað form` for the condensed electron configuration (`[Ne] 3s²`);
 and `áttuhvolf` for the octet, against the book (feminine to NEUTER: `ná áttuhvolfi`, `áttuhvolfið
 gengur fyrir`). The rule itself is still `áttureglan`.
