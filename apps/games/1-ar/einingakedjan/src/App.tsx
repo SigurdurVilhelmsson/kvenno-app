@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -132,6 +133,9 @@ const openingScreen = (): Screen =>
     ? 'titrun'
     : 'menu';
 
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['2. Keðjur í tveimur skrefum', '3. Lengri keðjur með efnajöfnum'];
+
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS, openingScreen());
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -223,20 +227,22 @@ function App() {
               upp
             </p>
 
-            <div className="space-y-4 phone:space-y-3">
-              {CARDS.map((card) => (
-                <MenuCard
-                  key={card.id}
-                  tone={card.tone}
-                  icon={card.icon}
-                  title={card.title}
-                  subtitle={card.description}
-                  result={resultOf(card.id)}
-                  data-phase-card={card.id}
-                  onClick={() => setScreen(card.id)}
-                />
-              ))}
-            </div>
+            <CoreParts titles={CORE}>
+              <div className="space-y-4 phone:space-y-3">
+                {CARDS.map((card) => (
+                  <MenuCard
+                    key={card.id}
+                    tone={card.tone}
+                    icon={card.icon}
+                    title={card.title}
+                    subtitle={card.description}
+                    result={resultOf(card.id)}
+                    data-phase-card={card.id}
+                    onClick={() => setScreen(card.id)}
+                  />
+                ))}
+              </div>
+            </CoreParts>
 
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju einingakeðjur?</h2>

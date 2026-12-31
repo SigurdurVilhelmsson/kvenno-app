@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -95,6 +96,15 @@ const DEFAULT_PROGRESS: Progress = {
 
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
+
+/** The parts to take first in EFNA2EH05, from the list Siggi approved (2026-12-31). */
+const CORE = [
+  'Varmamælingar',
+  'Frá grömmum í kJ',
+  '2. Jöfnur lagðar saman',
+  '3. ΔH úr myndunarvermi',
+  'Tengjaorka',
+];
 
 function App() {
   // One puzzle opened by its address, for a teacher who wants it on the board: the level
@@ -300,116 +310,118 @@ function App() {
             Lærðu um orkubreytingar í efnahvörfum og hvernig á að reikna ΔH.
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            {/* Kanna: system, surroundings and the sign of heat. */}
-            <MenuCard
-              tone="kanna"
-              data-level-card="kanna"
-              onClick={() => setActiveLevel('kanna')}
-              title={KANNA_TITLE}
-              subtitle="Kerfi og umhverfi: hvert fer varminn?"
-              description="Fimm spár um handhitara, kaldan bakstur, heitt vatn og málmvír, áður en ΔH kemur til sögunnar."
-              result={progress.kannaCompleted ? resultLabel() : null}
-            />
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {/* Kanna: system, surroundings and the sign of heat. */}
+              <MenuCard
+                tone="kanna"
+                data-level-card="kanna"
+                onClick={() => setActiveLevel('kanna')}
+                title={KANNA_TITLE}
+                subtitle="Kerfi og umhverfi: hvert fer varminn?"
+                description="Fimm spár um handhitara, kaldan bakstur, heitt vatn og málmvír, áður en ΔH kemur til sögunnar."
+                result={progress.kannaCompleted ? resultLabel() : null}
+              />
 
-            {/* How q is measured, before part 1 starts at ΔH: the course's own order. */}
-            <MenuCard
-              tone="aefing"
-              icon="🌡️"
-              data-level-card="varmamaelingar"
-              onClick={() => setActiveLevel('varmamaelingar')}
-              title={VARMAMAELINGAR_TITLE}
-              description="Reiknaðu varma úr hitabreytingu, með og án varmamælis."
-              result={practiceResult('varmamaelingar')}
-            />
+              {/* How q is measured, before part 1 starts at ΔH: the course's own order. */}
+              <MenuCard
+                tone="aefing"
+                icon="🌡️"
+                data-level-card="varmamaelingar"
+                onClick={() => setActiveLevel('varmamaelingar')}
+                title={VARMAMAELINGAR_TITLE}
+                description="Reiknaðu varma úr hitabreytingu, með og án varmamælis."
+                result={practiceResult('varmamaelingar')}
+              />
 
-            <MenuCard
-              tone={1}
-              icon="↕️"
-              data-level-card="level1"
-              onClick={() => setActiveLevel('level1')}
-              title={LEVEL1_TITLE}
-              description="Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð og hvers vegna leiðin skiptir ekki máli."
-              result={levelResult(1)}
-            />
+              <MenuCard
+                tone={1}
+                icon="↕️"
+                data-level-card="level1"
+                onClick={() => setActiveLevel('level1')}
+                title={LEVEL1_TITLE}
+                description="Sjáðu hvernig ΔH breytist þegar jöfnu er snúið við eða hún margfölduð og hvers vegna leiðin skiptir ekki máli."
+                result={levelResult(1)}
+              />
 
-            {/* Part 1's rule on amounts, put to use on a mass. */}
-            <MenuCard
-              tone="aefing"
-              icon="⚖️"
-              data-level-card="gromm"
-              onClick={() => setActiveLevel('gromm')}
-              title={GROMM_TITLE}
-              description="Hve mikill varmi losnar þegar 15 g af áli brenna? Farðu frá grömmum í mól og þaðan í kJ."
-              result={
-                progress.grommTotal !== undefined
-                  ? resultLabel(progress.grommCorrect ?? 0, progress.grommTotal)
-                  : null
-              }
-            />
+              {/* Part 1's rule on amounts, put to use on a mass. */}
+              <MenuCard
+                tone="aefing"
+                icon="⚖️"
+                data-level-card="gromm"
+                onClick={() => setActiveLevel('gromm')}
+                title={GROMM_TITLE}
+                description="Hve mikill varmi losnar þegar 15 g af áli brenna? Farðu frá grömmum í mól og þaðan í kJ."
+                result={
+                  progress.grommTotal !== undefined
+                    ? resultLabel(progress.grommCorrect ?? 0, progress.grommTotal)
+                    : null
+                }
+              />
 
-            <MenuCard
-              tone={2}
-              icon="🧩"
-              data-level-card="level2"
-              onClick={() => setActiveLevel('level2')}
-              title={LEVEL2_TITLE}
-              description="Veldu jöfnur, snúðu þeim við eða margfaldaðu þær og leggðu saman, þangað til markmiðsjafnan er komin. Tvær þrautir í viðbót fylgja sem ítarefni."
-              result={levelResult(2)}
-            />
+              <MenuCard
+                tone={2}
+                icon="🧩"
+                data-level-card="level2"
+                onClick={() => setActiveLevel('level2')}
+                title={LEVEL2_TITLE}
+                description="Veldu jöfnur, snúðu þeim við eða margfaldaðu þær og leggðu saman, þangað til markmiðsjafnan er komin. Tvær þrautir í viðbót fylgja sem ítarefni."
+                result={levelResult(2)}
+              />
 
-            <MenuCard
-              tone={3}
-              icon="📐"
-              data-level-card="level3"
-              onClick={() => setActiveLevel('level3')}
-              title={LEVEL3_TITLE}
-              description="Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf eða öfugt."
-              result={levelResult(3)}
-            />
+              <MenuCard
+                tone={3}
+                icon="📐"
+                data-level-card="level3"
+                onClick={() => setActiveLevel('level3')}
+                title={LEVEL3_TITLE}
+                description="Flettu myndunarvermi efnanna upp í töflu og reiknaðu ΔH fyrir heilt hvarf eða öfugt."
+                result={levelResult(3)}
+              />
 
-            {/* ΔH a second way, once part 3 has given the value it is measured against. */}
-            <MenuCard
-              tone="aefing"
-              icon="🔗"
-              data-level-card="tengjaorka"
-              onClick={() => setActiveLevel('tengjaorka')}
-              title={TENGJAORKA_TITLE}
-              description="Mettu ΔH út frá tengjunum sem rofna og tengjunum sem myndast."
-              result={practiceResult('tengjaorka')}
-            />
+              {/* ΔH a second way, once part 3 has given the value it is measured against. */}
+              <MenuCard
+                tone="aefing"
+                icon="🔗"
+                data-level-card="tengjaorka"
+                onClick={() => setActiveLevel('tengjaorka')}
+                title={TENGJAORKA_TITLE}
+                description="Mettu ΔH út frá tengjunum sem rofna og tengjunum sem myndast."
+                result={practiceResult('tengjaorka')}
+              />
 
-            {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
-            <MenuCard
-              tone="tilraun"
-              data-level-card="varmabekkur"
-              onClick={() => setActiveLevel('varmabekkur')}
-              title={VARMABEKKUR_TITLE}
-              subtitle="Tilraun 1: Orka í efnahvörfum"
-              description="Æfðu þig fyrir tilraunina: leystu NaOH og NH₄NO₃ í vatni, mældu hitabreytinguna og reiknaðu upplausnarvermið á hvert mól."
-              result={
-                progress.varmabekkurTotal !== undefined
-                  ? resultLabel(progress.varmabekkurCorrect ?? 0, progress.varmabekkurTotal)
-                  : null
-              }
-            />
+              {/* The bench for the class lab Tilraun 1 — Orka í efnahvörfum (January). */}
+              <MenuCard
+                tone="tilraun"
+                data-level-card="varmabekkur"
+                onClick={() => setActiveLevel('varmabekkur')}
+                title={VARMABEKKUR_TITLE}
+                subtitle="Tilraun 1: Orka í efnahvörfum"
+                description="Æfðu þig fyrir tilraunina: leystu NaOH og NH₄NO₃ í vatni, mældu hitabreytinguna og reiknaðu upplausnarvermið á hvert mól."
+                result={
+                  progress.varmabekkurTotal !== undefined
+                    ? resultLabel(progress.varmabekkurCorrect ?? 0, progress.varmabekkurTotal)
+                    : null
+                }
+              />
 
-            {/* The law itself at the bench, with the NaOH of Varmatilraunin. Not on the
+              {/* The law itself at the bench, with the NaOH of Varmatilraunin. Not on the
                 class worksheet: it goes one step past Tilraun 1. */}
-            <MenuCard
-              tone="tilraun"
-              data-level-card="tvaerleidir"
-              onClick={() => setActiveLevel('tvaerleidir')}
-              title={TVAER_LEIDIR_TITLE}
-              subtitle="Lögmál Hess með NaOH og saltsýru"
-              description="Leystu NaOH upp og hlutleystu lausnina eða settu það beint út í sýruna. Mældu ΔH á báðum leiðum og berðu saman."
-              result={
-                progress.tvaerLeidirTotal !== undefined
-                  ? resultLabel(progress.tvaerLeidirCorrect ?? 0, progress.tvaerLeidirTotal)
-                  : null
-              }
-            />
-          </div>
+              <MenuCard
+                tone="tilraun"
+                data-level-card="tvaerleidir"
+                onClick={() => setActiveLevel('tvaerleidir')}
+                title={TVAER_LEIDIR_TITLE}
+                subtitle="Lögmál Hess með NaOH og saltsýru"
+                description="Leystu NaOH upp og hlutleystu lausnina eða settu það beint út í sýruna. Mældu ΔH á báðum leiðum og berðu saman."
+                result={
+                  progress.tvaerLeidirTotal !== undefined
+                    ? resultLabel(progress.tvaerLeidirCorrect ?? 0, progress.tvaerLeidirTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           {/* Formula reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">

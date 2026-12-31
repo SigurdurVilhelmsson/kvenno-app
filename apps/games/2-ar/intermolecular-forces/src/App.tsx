@@ -1,4 +1,5 @@
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -85,6 +86,9 @@ function best(
 ) {
   return storedTotal === total ? Math.max(stored ?? 0, correct) : correct;
 }
+
+/** The parts to take first in EFNA2EH05, from the list Siggi approved (2026-12-31). */
+const CORE = ['1. Greina kraftana', '2. Raða eftir eiginleikum'];
 
 function App() {
   const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
@@ -223,117 +227,119 @@ function App() {
             Lærðu að greina krafta milli sameinda og áhrif þeirra á eðliseiginleika
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            {/* Kanna: five predictions on boiling points, before any force has a name. They
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {/* Kanna: five predictions on boiling points, before any force has a name. They
                 cannot end wrong, so the card shows only that they were finished. */}
-            <MenuCard
-              tone="kanna"
-              data-level-card="kanna"
-              onClick={() => setActiveLevel('kanna')}
-              title={KANNA_TITLE}
-              subtitle="Suðumark: hvað heldur sameindum saman?"
-              description="Fimm spár um suðumark, frá metani til vatns, áður en kraftarnir fá nöfn."
-              result={progress.kannaDone ? resultLabel() : null}
-            />
+              <MenuCard
+                tone="kanna"
+                data-level-card="kanna"
+                onClick={() => setActiveLevel('kanna')}
+                title={KANNA_TITLE}
+                subtitle="Suðumark: hvað heldur sameindum saman?"
+                description="Fimm spár um suðumark, frá metani til vatns, áður en kraftarnir fá nöfn."
+                result={progress.kannaDone ? resultLabel() : null}
+              />
 
-            <MenuCard
-              tone={1}
-              icon="🧲"
-              data-level-card="1"
-              onClick={() => setActiveLevel('level1')}
-              title={LEVEL1_TITLE}
-              description="Skoðaðu sameind og veldu alla krafta sem verka á milli hennar og annarra eins."
-              result={levelResult(1)}
-            />
+              <MenuCard
+                tone={1}
+                icon="🧲"
+                data-level-card="1"
+                onClick={() => setActiveLevel('level1')}
+                title={LEVEL1_TITLE}
+                description="Skoðaðu sameind og veldu alla krafta sem verka á milli hennar og annarra eins."
+                result={levelResult(1)}
+              />
 
-            {/* Where a hydrogen bond acts between two drawn molecules (book ch. 10.1): part 1's
+              {/* Where a hydrogen bond acts between two drawn molecules (book ch. 10.1): part 1's
                 third force, by its atoms. A best count shows on the card. */}
-            <MenuCard
-              tone="aefing"
-              icon="🔗"
-              data-level-card="vetnistengi"
-              onClick={() => setActiveLevel('vetnistengi')}
-              title={VETNISTENGI_TITLE}
-              description="Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda."
-              result={
-                progress.vetnistengiTotal !== undefined
-                  ? resultLabel(progress.vetnistengiCorrect, progress.vetnistengiTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="aefing"
+                icon="🔗"
+                data-level-card="vetnistengi"
+                onClick={() => setActiveLevel('vetnistengi')}
+                title={VETNISTENGI_TITLE}
+                description="Merktu atómin tvö sem vetnistengi verkar á milli, í átta pörum sameinda."
+                result={
+                  progress.vetnistengiTotal !== undefined
+                    ? resultLabel(progress.vetnistengiCorrect, progress.vetnistengiTotal)
+                    : null
+                }
+              />
 
-            <MenuCard
-              tone={2}
-              icon="📊"
-              data-level-card="2"
-              onClick={() => setActiveLevel('level2')}
-              title={LEVEL2_TITLE}
-              description="Raðaðu efnum eftir suðumarki, seigju o.fl."
-              result={levelResult(2)}
-            />
+              <MenuCard
+                tone={2}
+                icon="📊"
+                data-level-card="2"
+                onClick={() => setActiveLevel('level2')}
+                title={LEVEL2_TITLE}
+                description="Raðaðu efnum eftir suðumarki, seigju o.fl."
+                result={levelResult(2)}
+              />
 
-            <MenuCard
-              tone={3}
-              icon="🧠"
-              data-level-card="3"
-              onClick={() => setActiveLevel('level3')}
-              title={LEVEL3_TITLE}
-              description="Berðu saman tvö efni og veldu rökin sem skýra muninn á þeim."
-              result={levelResult(3)}
-            />
+              <MenuCard
+                tone={3}
+                icon="🧠"
+                data-level-card="3"
+                onClick={() => setActiveLevel('level3')}
+                title={LEVEL3_TITLE}
+                description="Berðu saman tvö efni og veldu rökin sem skýra muninn á þeim."
+                result={levelResult(3)}
+              />
 
-            {/* Nærmynd: the vapour above a liquid, molecule by molecule. Never marked done;
+              {/* Nærmynd: the vapour above a liquid, molecule by molecule. Never marked done;
                 nothing in it is graded. */}
-            <MenuCard
-              tone="naermynd"
-              data-level-card="naermynd"
-              onClick={() => setActiveLevel('naermynd')}
-              title={NAERMYND_TITLE}
-              description="Sjáðu gufuna yfir vatni og alkóhólum og hvað er í bólunum þegar vatn sýður."
-            />
+              <MenuCard
+                tone="naermynd"
+                data-level-card="naermynd"
+                onClick={() => setActiveLevel('naermynd')}
+                title={NAERMYND_TITLE}
+                description="Sjáðu gufuna yfir vatni og alkóhólum og hvað er í bólunum þegar vatn sýður."
+              />
 
-            {/* Phase changes, heating curves and phase diagrams (ch. 10.3 and 10.4). */}
-            <MenuCard
-              tone="aefing"
-              icon="🌡️"
-              data-level-card="fasar"
-              onClick={() => setActiveLevel('fasar')}
-              title={FASAR_TITLE}
-              description="Hitunarferlar, bræðsluvermi og gufunarvermi, og hvernig fasarit er lesið."
-              result={
-                progress.fasarTotal !== undefined
-                  ? resultLabel(progress.fasarCorrect, progress.fasarTotal)
-                  : null
-              }
-            />
+              {/* Phase changes, heating curves and phase diagrams (ch. 10.3 and 10.4). */}
+              <MenuCard
+                tone="aefing"
+                icon="🌡️"
+                data-level-card="fasar"
+                onClick={() => setActiveLevel('fasar')}
+                title={FASAR_TITLE}
+                description="Hitunarferlar, bræðsluvermi og gufunarvermi, og hvernig fasarit er lesið."
+                result={
+                  progress.fasarTotal !== undefined
+                    ? resultLabel(progress.fasarCorrect, progress.fasarTotal)
+                    : null
+                }
+              />
 
-            {/* Six predictions about what dissolves in what. They cannot end wrong, so the card
+              {/* Six predictions about what dissolves in what. They cannot end wrong, so the card
                 shows only that they were finished. */}
-            <MenuCard
-              tone="kanna"
-              data-level-card="leysni"
-              onClick={() => setActiveLevel('leysni')}
-              title={LEYSNI_TITLE}
-              description="Spáðu hvort efni leysist í vatni eða hexani: líkt leysist í líku."
-              result={progress.leysniDone ? resultLabel() : null}
-            />
+              <MenuCard
+                tone="kanna"
+                data-level-card="leysni"
+                onClick={() => setActiveLevel('leysni')}
+                title={LEYSNI_TITLE}
+                description="Spáðu hvort efni leysist í vatni eða hexani: líkt leysist í líku."
+                result={progress.leysniDone ? resultLabel() : null}
+              />
 
-            {/* Colligative properties (ch. 11.4), beyond the course, so the last card. */}
-            <MenuCard
-              tone="aefing"
-              icon="🧂"
-              data-level-card="lausnir"
-              onClick={() => setActiveLevel('lausnir')}
-              title={LAUSNIR_TITLE}
-              extra
-              description="Gufunarþrýstingur, suðumark, frostmark og flæðiþrýstingur lausna."
-              result={
-                progress.lausnirTotal !== undefined
-                  ? resultLabel(progress.lausnirCorrect, progress.lausnirTotal)
-                  : null
-              }
-            />
-          </div>
+              {/* Colligative properties (ch. 11.4), beyond the course, so the last card. */}
+              <MenuCard
+                tone="aefing"
+                icon="🧂"
+                data-level-card="lausnir"
+                onClick={() => setActiveLevel('lausnir')}
+                title={LAUSNIR_TITLE}
+                extra
+                description="Gufunarþrýstingur, suðumark, frostmark og flæðiþrýstingur lausna."
+                result={
+                  progress.lausnirTotal !== undefined
+                    ? resultLabel(progress.lausnirCorrect, progress.lausnirTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           {/* The three forces, for reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">

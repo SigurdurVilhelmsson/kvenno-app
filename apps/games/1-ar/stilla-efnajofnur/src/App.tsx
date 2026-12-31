@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -84,6 +85,9 @@ const LEVELS: { level: LevelNumber; mode: AppMode; icon: string; config: typeof 
   ];
 
 const LEGACY_PROGRESS_KEYS = ['jafnaJofnurProgress'] as const;
+
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['2. Fleiri frumefni í jöfnu', 'Frá lýsingu til jöfnu', 'Tegundir efnahvarfa'];
 
 function App() {
   const [mode, setMode] = useScreen<AppMode>('menu', SCREENS);
@@ -219,91 +223,93 @@ function App() {
           Lærðu að stilla efnajöfnur. Það er undirstaða hlutfallaefnafræði.
         </p>
 
-        <div className="space-y-4 phone:space-y-3">
-          <MenuCard
-            tone="kanna"
-            data-level-card="kanna"
-            onClick={() => setMode('kanna')}
-            title="Kanna"
-            subtitle="Hvað verður um atómin í efnahvarfi?"
-            description="Þrjár spár um flösku á vog og um formúlu vatns. Síðan er fyrsta jafnan stillt með heilum sameindum."
-            result={progress.kannaCompleted ? resultLabel() : null}
-          />
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            <MenuCard
+              tone="kanna"
+              data-level-card="kanna"
+              onClick={() => setMode('kanna')}
+              title="Kanna"
+              subtitle="Hvað verður um atómin í efnahvarfi?"
+              description="Þrjár spár um flösku á vog og um formúlu vatns. Síðan er fyrsta jafnan stillt með heilum sameindum."
+              result={progress.kannaCompleted ? resultLabel() : null}
+            />
 
-          {LEVELS.map(({ level, mode: levelMode, icon, config }) => (
-            <Fragment key={level}>
-              <MenuCard
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setMode(levelMode)}
-                title={config.title}
-                description={config.menuDescription}
-                result={levelResult(level)}
-              />
-              {/* Beside part 1, whose equations stand over the same drawing of molecules. */}
-              {level === 1 && (
+            {LEVELS.map(({ level, mode: levelMode, icon, config }) => (
+              <Fragment key={level}>
                 <MenuCard
-                  tone="aefing"
-                  icon="🖼️"
-                  data-level-card="mynd"
-                  onClick={() => setMode('mynd')}
-                  title={JAFNA_MYND_TITLE}
-                  description="Hvaða mynd af sameindum á við jöfnuna og hvaða jafna á við myndina?"
-                  result={
-                    progress.myndTotal !== undefined
-                      ? resultLabel(progress.myndCorrect, progress.myndTotal)
-                      : null
-                  }
+                  tone={level}
+                  icon={icon}
+                  data-level-card={level}
+                  onClick={() => setMode(levelMode)}
+                  title={config.title}
+                  description={config.menuDescription}
+                  result={levelResult(level)}
                 />
-              )}
-            </Fragment>
-          ))}
+                {/* Beside part 1, whose equations stand over the same drawing of molecules. */}
+                {level === 1 && (
+                  <MenuCard
+                    tone="aefing"
+                    icon="🖼️"
+                    data-level-card="mynd"
+                    onClick={() => setMode('mynd')}
+                    title={JAFNA_MYND_TITLE}
+                    description="Hvaða mynd af sameindum á við jöfnuna og hvaða jafna á við myndina?"
+                    result={
+                      progress.myndTotal !== undefined
+                        ? resultLabel(progress.myndCorrect, progress.myndTotal)
+                        : null
+                    }
+                  />
+                )}
+              </Fragment>
+            ))}
 
-          <MenuCard
-            tone="aefing"
-            icon="📝"
-            data-level-card="description"
-            onClick={() => setMode('description')}
-            title="Frá lýsingu til jöfnu"
-            description="Lestu lýsingu á efnahvarfi, veldu efnin og ham þeirra og stilltu jöfnuna."
-            result={
-              progress.descriptionTotal !== undefined
-                ? resultLabel(progress.descriptionCorrect, progress.descriptionTotal)
-                : null
-            }
-          />
+            <MenuCard
+              tone="aefing"
+              icon="📝"
+              data-level-card="description"
+              onClick={() => setMode('description')}
+              title="Frá lýsingu til jöfnu"
+              description="Lestu lýsingu á efnahvarfi, veldu efnin og ham þeirra og stilltu jöfnuna."
+              result={
+                progress.descriptionTotal !== undefined
+                  ? resultLabel(progress.descriptionCorrect, progress.descriptionTotal)
+                  : null
+              }
+            />
 
-          <MenuCard
-            tone="aefing"
-            icon="🔥"
-            data-level-card="kinds"
-            onClick={() => setMode('kinds')}
-            title={REACTION_KINDS_TITLE}
-            description="Samruni, niðurbrot og bruni: þekktu hvarfið, spáðu fyrir um myndefnin og stilltu jöfnuna."
-            result={
-              progress.kindsTotal !== undefined
-                ? resultLabel(progress.kindsCorrect, progress.kindsTotal)
-                : null
-            }
-          />
+            <MenuCard
+              tone="aefing"
+              icon="🔥"
+              data-level-card="kinds"
+              onClick={() => setMode('kinds')}
+              title={REACTION_KINDS_TITLE}
+              description="Samruni, niðurbrot og bruni: þekktu hvarfið, spáðu fyrir um myndefnin og stilltu jöfnuna."
+              result={
+                progress.kindsTotal !== undefined
+                  ? resultLabel(progress.kindsCorrect, progress.kindsTotal)
+                  : null
+              }
+            />
 
-          {/* The bench for the class lab Framleiðsla vetnis. Not a level: it is never
+            {/* The bench for the class lab Framleiðsla vetnis. Not a level: it is never
               marked done. */}
-          <MenuCard
-            tone="tilraun"
-            data-level-card="vetni"
-            onClick={() => setMode('vetni')}
-            title={VETNISBEKKUR_TITLE}
-            subtitle="Verkleg æfing 5: Framleiðsla vetnis"
-            description="Æfðu þig fyrir tilraunina: magnesíum í saltsýru, vetninu safnað yfir vatni og kveikt í því með eldspýtu."
-            result={
-              progress.vetniTotal !== undefined
-                ? resultLabel(progress.vetniCorrect, progress.vetniTotal)
-                : null
-            }
-          />
-        </div>
+            <MenuCard
+              tone="tilraun"
+              data-level-card="vetni"
+              onClick={() => setMode('vetni')}
+              title={VETNISBEKKUR_TITLE}
+              subtitle="Verkleg æfing 5: Framleiðsla vetnis"
+              description="Æfðu þig fyrir tilraunina: magnesíum í saltsýru, vetninu safnað yfir vatni og kveikt í því með eldspýtu."
+              result={
+                progress.vetniTotal !== undefined
+                  ? resultLabel(progress.vetniCorrect, progress.vetniTotal)
+                  : null
+              }
+            />
+          </div>
+        </CoreParts>
 
         {/* Why this matters + curriculum */}
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">

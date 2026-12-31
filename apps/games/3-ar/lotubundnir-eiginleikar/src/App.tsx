@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -118,6 +119,14 @@ const SECTIONS: readonly {
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS: readonly Screen[] = ['menu', 'kanna', 'ljos', ...SECTIONS.map(({ id }) => id)];
 
+/** The parts to take first in EFNA3RL05, from the list Siggi approved (2026-12-31). */
+const CORE = [
+  '2. Regla Slaters',
+  '3. Línurit frá Li til Ar',
+  '4. Stærð atóma og jóna',
+  '5. Jónunarorka og rafeindasækni',
+];
+
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -186,36 +195,38 @@ function App() {
             hvers vegna.
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            <MenuCard
-              tone="kanna"
-              data-level-card="kanna"
-              onClick={() => setScreen('kanna')}
-              title={KANNA_TITLE}
-              description="Atómin minnka þótt rafeindunum fjölgi. Finndu töluna sem fylgir stærðinni."
-              result={kanna ? resultLabel() : null}
-            />
-            {SECTIONS.map(({ id, tone, icon, title, description }) => (
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
               <MenuCard
-                key={id}
-                tone={tone}
-                icon={icon}
-                data-level-card={id}
-                onClick={() => setScreen(id)}
-                title={title}
-                description={description}
-                result={results[id] ? resultLabel(results[id].correct, results[id].total) : null}
+                tone="kanna"
+                data-level-card="kanna"
+                onClick={() => setScreen('kanna')}
+                title={KANNA_TITLE}
+                description="Atómin minnka þótt rafeindunum fjölgi. Finndu töluna sem fylgir stærðinni."
+                result={kanna ? resultLabel() : null}
               />
-            ))}
-            <MenuCard
-              tone="kanna"
-              data-level-card="ljos"
-              onClick={() => setScreen('ljos')}
-              title={LJOS_TITLE}
-              description="Hvað verður um orkuna þegar rafeind fellur niður á lægra orkustig?"
-              result={ljos ? resultLabel() : null}
-            />
-          </div>
+              {SECTIONS.map(({ id, tone, icon, title, description }) => (
+                <MenuCard
+                  key={id}
+                  tone={tone}
+                  icon={icon}
+                  data-level-card={id}
+                  onClick={() => setScreen(id)}
+                  title={title}
+                  description={description}
+                  result={results[id] ? resultLabel(results[id].correct, results[id].total) : null}
+                />
+              ))}
+              <MenuCard
+                tone="kanna"
+                data-level-card="ljos"
+                onClick={() => setScreen('ljos')}
+                title={LJOS_TITLE}
+                description="Hvað verður um orkuna þegar rafeind fellur niður á lægra orkustig?"
+                result={ljos ? resultLabel() : null}
+              />
+            </div>
+          </CoreParts>
 
           <div className="mt-6 rounded-xl bg-warm-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-warm-700">Helstu formúlur</h2>

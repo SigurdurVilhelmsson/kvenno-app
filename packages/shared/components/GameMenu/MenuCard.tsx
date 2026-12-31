@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
+import { CoreMark, useIsCore } from './CoreParts';
 import { ExtraMark } from './ExtraMark';
 
 /** The kinds of card that mean the same in every game, whatever the card is called. */
@@ -133,6 +134,7 @@ export function MenuCard({
   ...button
 }: MenuCardProps) {
   const t = TONES[tone];
+  const core = useIsCore(title);
   const kind = typeof tone === 'string' ? KINDS[tone] : undefined;
   const chip = result ? resultLook(result) : null;
   return (
@@ -153,6 +155,7 @@ export function MenuCard({
           )}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className={`text-xl font-bold phone:text-lg ${t.title}`}>{title}</span>
+            {core && <CoreMark />}
             {extra && <ExtraMark />}
             {chip && (
               <span

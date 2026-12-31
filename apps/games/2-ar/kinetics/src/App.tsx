@@ -1,4 +1,5 @@
 import {
+  CoreParts,
   bestCorrect,
   ErrorBoundary,
   Header,
@@ -75,6 +76,14 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
+
+/** The parts to take first in EFNA2EH05, from the list Siggi approved (2026-12-31). */
+const CORE = [
+  '2. Hraðalögmál',
+  'Arrheniusarjafnan',
+  '3. Hvarfgangur',
+  'Orkurit með mörgum skrefum',
+];
 
 function App() {
   const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
@@ -216,113 +225,115 @@ function App() {
             Lærðu um hraða efnahvarfa, hraðalögmál og hvarfgang
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            <MenuCard
-              tone={1}
-              icon="🌡️"
-              data-level-card="1"
-              onClick={() => setActiveLevel('level1')}
-              title={LEVEL1_TITLE}
-              subtitle="Styrkur, hitastig, hvatar og yfirborð"
-              description="Sjáðu hvernig hver þáttur breytir hraðanum."
-              result={levelResult(1)}
-            />
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              <MenuCard
+                tone={1}
+                icon="🌡️"
+                data-level-card="1"
+                onClick={() => setActiveLevel('level1')}
+                title={LEVEL1_TITLE}
+                subtitle="Styrkur, hitastig, hvatar og yfirborð"
+                description="Sjáðu hvernig hver þáttur breytir hraðanum."
+                result={levelResult(1)}
+              />
 
-            <MenuCard
-              tone={2}
-              icon="📊"
-              data-level-card="2"
-              onClick={() => setActiveLevel('level2')}
-              title={LEVEL2_TITLE}
-              description="Notaðu gögn til að finna stig efnahvarfsins og hraðafastann."
-              result={levelResult(2)}
-            />
+              <MenuCard
+                tone={2}
+                icon="📊"
+                data-level-card="2"
+                onClick={() => setActiveLevel('level2')}
+                title={LEVEL2_TITLE}
+                description="Notaðu gögn til að finna stig efnahvarfsins og hraðafastann."
+                result={levelResult(2)}
+              />
 
-            {/* Not a level: the activation energy from k at two temperatures. Its best count shows
+              {/* Not a level: the activation energy from k at two temperatures. Its best count shows
                 on the card and counts toward nothing else. */}
-            <MenuCard
-              tone="aefing"
-              icon="📈"
-              data-level-card="arrhenius"
-              onClick={() => setActiveLevel('arrhenius')}
-              title={ARRHENIUS_TITLE}
-              description="Finndu virkjunarorku út frá hraðaföstum við tvö hitastig."
-              result={
-                progress.arrheniusTotal !== undefined
-                  ? resultLabel(progress.arrheniusCorrect, progress.arrheniusTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="aefing"
+                icon="📈"
+                data-level-card="arrhenius"
+                onClick={() => setActiveLevel('arrhenius')}
+                title={ARRHENIUS_TITLE}
+                description="Finndu virkjunarorku út frá hraðaföstum við tvö hitastig."
+                result={
+                  progress.arrheniusTotal !== undefined
+                    ? resultLabel(progress.arrheniusCorrect, progress.arrheniusTotal)
+                    : null
+                }
+              />
 
-            <MenuCard
-              tone={3}
-              icon="⚙️"
-              data-level-card="3"
-              onClick={() => setActiveLevel('level3')}
-              title={LEVEL3_TITLE}
-              subtitle="Grunnskref og hraðatakmarkandi skref"
-              description="Greindu hvarfganga, sameindatölu og milliefni."
-              result={levelResult(3)}
-            />
+              <MenuCard
+                tone={3}
+                icon="⚙️"
+                data-level-card="3"
+                onClick={() => setActiveLevel('level3')}
+                title={LEVEL3_TITLE}
+                subtitle="Grunnskref og hraðatakmarkandi skref"
+                description="Greindu hvarfganga, sameindatölu og milliefni."
+                result={levelResult(3)}
+              />
 
-            {/* The energy profile of a reaction in several steps, which the weekly plan and the
+              {/* The energy profile of a reaction in several steps, which the weekly plan and the
                 class work ask for (2026-12-30). Counts toward nothing else. */}
-            <MenuCard
-              tone="aefing"
-              icon="⛰️"
-              data-level-card="orkurit"
-              onClick={() => setActiveLevel('orkurit')}
-              title={ORKURIT_TITLE}
-              description="Lestu skref, milliefni, virkjunarorku og ΔH af orkuriti."
-              result={
-                progress.orkuritTotal !== undefined
-                  ? resultLabel(progress.orkuritCorrect, progress.orkuritTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="aefing"
+                icon="⛰️"
+                data-level-card="orkurit"
+                onClick={() => setActiveLevel('orkurit')}
+                title={ORKURIT_TITLE}
+                description="Lestu skref, milliefni, virkjunarorku og ΔH af orkuriti."
+                result={
+                  progress.orkuritTotal !== undefined
+                    ? resultLabel(progress.orkuritCorrect, progress.orkuritTotal)
+                    : null
+                }
+              />
 
-            {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
+              {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
                 it is never marked done and counts toward nothing. */}
-            <MenuCard
-              tone="tilraun"
-              data-level-card="hradabekkur"
-              onClick={() => setActiveLevel('hradabekkur')}
-              title={HRADABEKKUR_TITLE}
-              subtitle="Tilraun 2: Hraði efnahvarfa"
-              description="Æfðu þig fyrir tilraunina: helltu Na₂S₂O₃ og saltsýru saman, taktu tímann þar til krossinn hverfur og finndu hraðalögmálið og hraðafastann."
-              result={
-                progress.hradabekkurTotal !== undefined
-                  ? resultLabel(progress.hradabekkurCorrect, progress.hradabekkurTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="tilraun"
+                data-level-card="hradabekkur"
+                onClick={() => setActiveLevel('hradabekkur')}
+                title={HRADABEKKUR_TITLE}
+                subtitle="Tilraun 2: Hraði efnahvarfa"
+                description="Æfðu þig fyrir tilraunina: helltu Na₂S₂O₃ og saltsýru saman, taktu tímann þar til krossinn hverfur og finndu hraðalögmálið og hraðafastann."
+                result={
+                  progress.hradabekkurTotal !== undefined
+                    ? resultLabel(progress.hradabekkurCorrect, progress.hradabekkurTotal)
+                    : null
+                }
+              />
 
-            {/* Beyond the course, which skips integrated rate laws and half-life (Siggi,
+              {/* Beyond the course, which skips integrated rate laws and half-life (Siggi,
                 2026-12-30): Nærmynd shows half-life particle by particle and is never marked
                 done; the practice after it works it out. */}
-            <MenuCard
-              tone="naermynd"
-              extra
-              data-level-card="naermynd"
-              onClick={() => setActiveLevel('naermynd')}
-              title="Nærmynd"
-              description="Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs hvarf klárast."
-            />
-            <MenuCard
-              tone="aefing"
-              icon="📉"
-              extra
-              data-level-card="heildun"
-              onClick={() => setActiveLevel('heildun')}
-              title={HEILDUN_TITLE}
-              description="Reiknaðu [A] eftir tímann t og helmingunartíma."
-              result={
-                progress.heildunTotal !== undefined
-                  ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
-                  : null
-              }
-            />
-          </div>
+              <MenuCard
+                tone="naermynd"
+                extra
+                data-level-card="naermynd"
+                onClick={() => setActiveLevel('naermynd')}
+                title="Nærmynd"
+                description="Sjáðu helmingunartíma: fyrsta stigs hvarf helmingast aftur og aftur, núllta stigs hvarf klárast."
+              />
+              <MenuCard
+                tone="aefing"
+                icon="📉"
+                extra
+                data-level-card="heildun"
+                onClick={() => setActiveLevel('heildun')}
+                title={HEILDUN_TITLE}
+                description="Reiknaðu [A] eftir tímann t og helmingunartíma."
+                result={
+                  progress.heildunTotal !== undefined
+                    ? resultLabel(progress.heildunCorrect, progress.heildunTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           {/* Formula reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">

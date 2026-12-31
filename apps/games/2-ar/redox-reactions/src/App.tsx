@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -118,6 +119,10 @@ export const YEAR_3_SECTIONS =
 function openedFromYear3(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '3';
 }
+
+/** The core parts in EFNA2EH05, and in EFNA3RL05 when the Year 3 list opened the game. */
+const CORE = ['1. Oxunartölur', '2. Greina redox-hvörf'];
+const CORE_YEAR_3 = ['Jöfnur í súrri lausn', 'Jöfnur í basískri lausn'];
 
 function App() {
   const [fromYear3] = useState(openedFromYear3);
@@ -277,102 +282,104 @@ function App() {
             </p>
           )}
 
-          <div className="space-y-4 phone:space-y-3">
-            {/* Nærmynd: the particles behind the reaction. Not a level and never marked done;
+          <CoreParts titles={fromYear3 ? CORE_YEAR_3 : CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {/* Nærmynd: the particles behind the reaction. Not a level and never marked done;
                 nothing in it is graded. */}
-            <MenuCard
-              tone="naermynd"
-              data-level-card="naermynd"
-              onClick={() => setActiveLevel('naermynd')}
-              title={NAERMYND_TITLE}
-              description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar en súlfatjónirnar breytast ekki."
-            />
-
-            <MenuCard
-              tone={1}
-              icon="🔢"
-              data-level-card="1"
-              onClick={() => setActiveLevel('level1')}
-              title={LEVEL1_TITLE}
-              description="Lærðu sex reglur um oxunartölur og finndu oxunartölu frumefnis í efni."
-              result={levelResult(1)}
-            />
-
-            <MenuCard
-              tone={2}
-              icon="🔄"
-              data-level-card="2"
-              onClick={() => setActiveLevel('level2')}
-              title={LEVEL2_TITLE}
-              description="Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvaða efni er oxarinn."
-              result={levelResult(2)}
-            />
-
-            <MenuCard
-              tone={3}
-              extra={!fromYear3}
-              icon="⚖️"
-              data-level-card="3"
-              onClick={() => setActiveLevel('level3')}
-              title={LEVEL3_TITLE}
-              description="Skiptu hvarfi í tvö hálfhvörf og stilltu jöfnuna með því að telja rafeindir."
-              result={levelResult(3)}
-            />
-
-            {/* The bench for the class lab Tilraun 3 (March). Not a level: it is never marked
-                done and counts toward nothing. */}
-            <MenuCard
-              tone="tilraun"
-              data-level-card="malmabekkur"
-              onClick={() => setActiveLevel('malmabekkur')}
-              title={MALMABEKKUR_TITLE}
-              subtitle="Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma"
-              description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru og skýrðu það sem gerist."
-              result={
-                progress.malmabekkurTotal !== undefined
-                  ? resultLabel(progress.malmabekkurCorrect, progress.malmabekkurTotal)
-                  : null
-              }
-            />
-
-            {WHOLE.map(({ medium, icon, description }) => (
               <MenuCard
-                key={medium}
-                tone="aefing"
-                icon={icon}
-                data-level-card={medium}
-                onClick={() => setActiveLevel(medium)}
-                title={HEILDAR_TITLE[medium]}
+                tone="naermynd"
+                data-level-card="naermynd"
+                onClick={() => setActiveLevel('naermynd')}
+                title={NAERMYND_TITLE}
+                description="Sjáðu sink í koparsúlfatlausn: rafeindirnar flytjast, blái liturinn dofnar en súlfatjónirnar breytast ekki."
+              />
+
+              <MenuCard
+                tone={1}
+                icon="🔢"
+                data-level-card="1"
+                onClick={() => setActiveLevel('level1')}
+                title={LEVEL1_TITLE}
+                description="Lærðu sex reglur um oxunartölur og finndu oxunartölu frumefnis í efni."
+                result={levelResult(1)}
+              />
+
+              <MenuCard
+                tone={2}
+                icon="🔄"
+                data-level-card="2"
+                onClick={() => setActiveLevel('level2')}
+                title={LEVEL2_TITLE}
+                description="Notaðu oxunartölur til að sjá hvað oxast, hvað afoxast og hvaða efni er oxarinn."
+                result={levelResult(2)}
+              />
+
+              <MenuCard
+                tone={3}
                 extra={!fromYear3}
-                description={description}
+                icon="⚖️"
+                data-level-card="3"
+                onClick={() => setActiveLevel('level3')}
+                title={LEVEL3_TITLE}
+                description="Skiptu hvarfi í tvö hálfhvörf og stilltu jöfnuna með því að telja rafeindir."
+                result={levelResult(3)}
+              />
+
+              {/* The bench for the class lab Tilraun 3 (March). Not a level: it is never marked
+                done and counts toward nothing. */}
+              <MenuCard
+                tone="tilraun"
+                data-level-card="malmabekkur"
+                onClick={() => setActiveLevel('malmabekkur')}
+                title={MALMABEKKUR_TITLE}
+                subtitle="Tilraun 3: Oxunar-afoxunarhvörf og spennuröð málma"
+                description="Æfðu þig fyrir tilraunina: búðu til 0,1 M saltlausn, settu magnesíum í saltlausnir og þrjá málma í saltsýru og skýrðu það sem gerist."
                 result={
-                  progress[`${medium}Total`] !== undefined
-                    ? resultLabel(progress[`${medium}Correct`], progress[`${medium}Total`])
+                  progress.malmabekkurTotal !== undefined
+                    ? resultLabel(progress.malmabekkurCorrect, progress.malmabekkurTotal)
                     : null
                 }
               />
-            ))}
 
-            {/* Not a level: cell potentials and half-reactions in acid, with its own ten
+              {WHOLE.map(({ medium, icon, description }) => (
+                <MenuCard
+                  key={medium}
+                  tone="aefing"
+                  icon={icon}
+                  data-level-card={medium}
+                  onClick={() => setActiveLevel(medium)}
+                  title={HEILDAR_TITLE[medium]}
+                  extra={!fromYear3}
+                  description={description}
+                  result={
+                    progress[`${medium}Total`] !== undefined
+                      ? resultLabel(progress[`${medium}Correct`], progress[`${medium}Total`])
+                      : null
+                  }
+                />
+              ))}
+
+              {/* Not a level: cell potentials and half-reactions in acid, with its own ten
                 questions. Its best count shows on the card and counts toward nothing else.
                 It goes beyond EFNA2EH05, whose handout leaves cells for later (Siggi,
                 2026-12-23), so the card carries the shared mark for it. So does part 3 since 2026-12-31:
                 balancing redox equations belongs to EFNA3RL05. */}
-            <MenuCard
-              tone="aefing"
-              icon="🔋"
-              data-level-card="kerspenna"
-              onClick={() => setActiveLevel('kerspenna')}
-              title={KERSPENNA_TITLE}
-              extra={!fromYear3}
-              description="Skoðaðu galvaníker, reiknaðu spennu þess og segðu til um hvort hvarf er sjálfgengt."
-              result={
-                progress.kerspennaTotal !== undefined
-                  ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
-                  : null
-              }
-            />
-          </div>
+              <MenuCard
+                tone="aefing"
+                icon="🔋"
+                data-level-card="kerspenna"
+                onClick={() => setActiveLevel('kerspenna')}
+                title={KERSPENNA_TITLE}
+                extra={!fromYear3}
+                description="Skoðaðu galvaníker, reiknaðu spennu þess og segðu til um hvort hvarf er sjálfgengt."
+                result={
+                  progress.kerspennaTotal !== undefined
+                    ? resultLabel(progress.kerspennaCorrect, progress.kerspennaTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
             <h2 className="font-semibold text-warm-700 mb-2">📋 Reglur um oxunartölur</h2>

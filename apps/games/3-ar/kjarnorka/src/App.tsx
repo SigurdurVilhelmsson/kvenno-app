@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -127,6 +128,13 @@ const COUNTED = PARTS.filter(isCounted);
 /** Every screen: the menu, and the sections by the names their addresses carry. */
 const SCREENS: readonly Screen[] = ['menu', ...PARTS.map(({ id }) => id)];
 
+/** The parts to take first in EFNA3RL05, from the list Siggi approved (2026-12-31). */
+const CORE = [
+  '1. Massarýrð og bindiorka',
+  '2. Bindiorka á hverja kjarnaeind',
+  '3. Klofnun og samruni',
+];
+
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -191,24 +199,26 @@ function App() {
             hvernig er henni stýrt?
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            {PARTS.map((part) => {
-              const counted = isCounted(part);
-              const best = counted ? results[part.id] : undefined;
-              return (
-                <MenuCard
-                  key={part.id}
-                  tone={counted ? part.tone : 'kanna'}
-                  icon={counted ? part.icon : undefined}
-                  data-level-card={part.id}
-                  onClick={() => setScreen(part.id)}
-                  title={part.title}
-                  description={part.description}
-                  result={isDone(part) ? resultLabel(best?.correct, best?.total) : null}
-                />
-              );
-            })}
-          </div>
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {PARTS.map((part) => {
+                const counted = isCounted(part);
+                const best = counted ? results[part.id] : undefined;
+                return (
+                  <MenuCard
+                    key={part.id}
+                    tone={counted ? part.tone : 'kanna'}
+                    icon={counted ? part.icon : undefined}
+                    data-level-card={part.id}
+                    onClick={() => setScreen(part.id)}
+                    title={part.title}
+                    description={part.description}
+                    result={isDone(part) ? resultLabel(best?.correct, best?.total) : null}
+                  />
+                );
+              })}
+            </div>
+          </CoreParts>
 
           <div className="mt-6 rounded-xl bg-warm-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-warm-700">Jöfnurnar tvær</h2>

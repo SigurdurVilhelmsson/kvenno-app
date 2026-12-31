@@ -1,6 +1,7 @@
 import { Fragment, useState } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -111,6 +112,10 @@ export const YEAR_1_LEVEL3 = 'Styttu rafeindaskipanina með eðalgasi.';
 /** Kanna, Svigrúmsmyndir and Blokkir lotukerfisins bring no page of their own: the game gives them its background. */
 const SECTION_PAGE =
   'min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 px-3 py-4 sm:p-4 phone:pt-2';
+
+/** The core parts in EFNA2EH05, and in EFNA3RL05 when the Year 3 list opened the game. */
+const CORE = ['1. Skammtatölur', '2. Rafeindaskipan', 'Jónir og eðalgös'];
+const CORE_YEAR_3 = ['Blokkir lotukerfisins'];
 
 function App() {
   const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
@@ -294,99 +299,101 @@ function App() {
             </p>
           )}
 
-          <div className="space-y-4 phone:space-y-3">
-            {/* Kanna: what ionisation energies show of shells and subshells, before part 1 names
+          <CoreParts titles={fromYear1 ? [] : from ? CORE_YEAR_3 : CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {/* Kanna: what ionisation energies show of shells and subshells, before part 1 names
                 the quantum numbers. Nothing in it is counted. */}
-            <MenuCard
-              tone="kanna"
-              data-level-card="kanna"
-              onClick={() => setActiveLevel('kanna')}
-              title={KANNA_TITLE}
-              subtitle="Jónunarorka: hvernig vitum við af hvolfunum?"
-              description="Sex spár um jónunarorku kalíums, kalsíums og fleiri frumefna, áður en skammtatölurnar koma til sögunnar."
-              result={progress.kannaCompleted ? resultLabel() : null}
-            />
+              <MenuCard
+                tone="kanna"
+                data-level-card="kanna"
+                onClick={() => setActiveLevel('kanna')}
+                title={KANNA_TITLE}
+                subtitle="Jónunarorka: hvernig vitum við af hvolfunum?"
+                description="Sex spár um jónunarorku kalíums, kalsíums og fleiri frumefna, áður en skammtatölurnar koma til sögunnar."
+                result={progress.kannaCompleted ? resultLabel() : null}
+              />
 
-            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
-              <Fragment key={level}>
-                <MenuCard
-                  tone={level}
-                  icon={icon}
-                  data-level-card={level}
-                  onClick={() => setActiveLevel(mode)}
-                  title={title}
-                  subtitle={subtitle}
-                  description={fromYear1 && level === 3 ? YEAR_1_LEVEL3 : description}
-                  result={levelResult(level)}
-                />
-                {/* Not a level: Hund's rule done by hand, once part 2 has taught the order of
-                    filling. Its best count shows on the card and counts toward nothing else. */}
-                {level === 2 && (
+              {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
+                <Fragment key={level}>
                   <MenuCard
-                    tone="aefing"
-                    icon="↑↓"
-                    data-level-card="svigrum"
-                    onClick={() => setActiveLevel('svigrum')}
-                    title={SVIGRUM_TITLE}
-                    description="Settu rafeindir sex atóma í kassa, eina í einu. Hver kassi er eitt svigrúm."
-                    result={
-                      progress.svigrumTotal !== undefined
-                        ? resultLabel(progress.svigrumCorrect, progress.svigrumTotal)
-                        : null
-                    }
+                    tone={level}
+                    icon={icon}
+                    data-level-card={level}
+                    onClick={() => setActiveLevel(mode)}
+                    title={title}
+                    subtitle={subtitle}
+                    description={fromYear1 && level === 3 ? YEAR_1_LEVEL3 : description}
+                    result={levelResult(level)}
                   />
-                )}
-              </Fragment>
-            ))}
+                  {/* Not a level: Hund's rule done by hand, once part 2 has taught the order of
+                    filling. Its best count shows on the card and counts toward nothing else. */}
+                  {level === 2 && (
+                    <MenuCard
+                      tone="aefing"
+                      icon="↑↓"
+                      data-level-card="svigrum"
+                      onClick={() => setActiveLevel('svigrum')}
+                      title={SVIGRUM_TITLE}
+                      description="Settu rafeindir sex atóma í kassa, eina í einu. Hver kassi er eitt svigrúm."
+                      result={
+                        progress.svigrumTotal !== undefined
+                          ? resultLabel(progress.svigrumCorrect, progress.svigrumTotal)
+                          : null
+                      }
+                    />
+                  )}
+                </Fragment>
+              ))}
 
-            {/* Not a level: the bridge to Lewis-myndir, with its own ten questions. Its best
+              {/* Not a level: the bridge to Lewis-myndir, with its own ten questions. Its best
                 count shows on the card and counts toward nothing else. */}
-            <MenuCard
-              tone="aefing"
-              icon="⚡"
-              data-level-card="gildi"
-              onClick={() => setActiveLevel('gildi')}
-              title={GILDI_TITLE}
-              description="Hvaða rafeindir taka þátt í tengjum? Lewis-tákn og rafeindaskipan jóna."
-              result={
-                progress.gildiTotal !== undefined
-                  ? resultLabel(progress.gildiCorrect, progress.gildiTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="aefing"
+                icon="⚡"
+                data-level-card="gildi"
+                onClick={() => setActiveLevel('gildi')}
+                title={GILDI_TITLE}
+                description="Hvaða rafeindir taka þátt í tengjum? Lewis-tákn og rafeindaskipan jóna."
+                result={
+                  progress.gildiTotal !== undefined
+                    ? resultLabel(progress.gildiCorrect, progress.gildiTotal)
+                    : null
+                }
+              />
 
-            {/* After the ions themselves: which of them share a noble gas's rafeindaskipan (2026-12-30). */}
-            <MenuCard
-              tone="aefing"
-              icon="🎈"
-              data-level-card="edalgos"
-              onClick={() => setActiveLevel('edalgos')}
-              title={EDALGOS_TITLE}
-              description="Hvaða jónir hafa sömu rafeindaskipan og neon, argon eða annað eðalgas?"
-              result={
-                progress.edalgosTotal !== undefined
-                  ? resultLabel(progress.edalgosCorrect, progress.edalgosTotal)
-                  : null
-              }
-            />
+              {/* After the ions themselves: which of them share a noble gas's rafeindaskipan (2026-12-30). */}
+              <MenuCard
+                tone="aefing"
+                icon="🎈"
+                data-level-card="edalgos"
+                onClick={() => setActiveLevel('edalgos')}
+                title={EDALGOS_TITLE}
+                description="Hvaða jónir hafa sömu rafeindaskipan og neon, argon eða annað eðalgas?"
+                result={
+                  progress.edalgosTotal !== undefined
+                    ? resultLabel(progress.edalgosCorrect, progress.edalgosTotal)
+                    : null
+                }
+              />
 
-            {/* Last, as the names and order Siggi approved on 2026-12-28 have it: the short form for
+              {/* Last, as the names and order Siggi approved on 2026-12-28 have it: the short form for
                 the elements past strontíum, with the d and f blocks (EFNA3RL05's first week). Counted
                 on its card alone. */}
-            <MenuCard
-              tone="aefing"
-              icon="4f"
-              data-level-card="blokkir"
-              onClick={() => setActiveLevel('blokkir')}
-              title={BLOKKIR_TITLE}
-              description="Lestu rafeindaskipan þyngri frumefna úr lotukerfinu og finndu frumefni út frá skipaninni."
-              result={
-                progress.blokkirTotal !== undefined
-                  ? resultLabel(progress.blokkirCorrect, progress.blokkirTotal)
-                  : null
-              }
-            />
-          </div>
+              <MenuCard
+                tone="aefing"
+                icon="4f"
+                data-level-card="blokkir"
+                onClick={() => setActiveLevel('blokkir')}
+                title={BLOKKIR_TITLE}
+                description="Lestu rafeindaskipan þyngri frumefna úr lotukerfinu og finndu frumefni út frá skipaninni."
+                result={
+                  progress.blokkirTotal !== undefined
+                    ? resultLabel(progress.blokkirCorrect, progress.blokkirTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           {/* The four quantum numbers on one card, for a student who comes back for part 1 */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">

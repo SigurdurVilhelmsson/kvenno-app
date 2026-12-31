@@ -625,6 +625,8 @@ shared parts in `packages/shared/components/Practice/` build them:
   questions to ask of every screen before it ships. `InfoBox` is the box on an explanation page:
   plain, blue `Mundu` or amber `Athugaðu`, and no other colour. All 26 games were brought to it
   (`docs/REVIEW-QUEUE.md` C84). A menu starts over through `MenuReset`, which asks first.
+  `CoreParts titles={…}` around a menu's cards marks the ones to take first with `Aðalatriði`
+  (2026-12-31, the four spring courses; `core-parts.test.tsx` holds the approved list).
   `MenuCard extra` draws the mark `Ítarefni` (`ExtraMark`; the word is `EXTRA_LABEL`, one constant)
   on a section the course does not teach, and `ExtraMark` stands beside the heading of such an item
   inside a section. A marked card counts as any other. Marked items inside a counted section are
