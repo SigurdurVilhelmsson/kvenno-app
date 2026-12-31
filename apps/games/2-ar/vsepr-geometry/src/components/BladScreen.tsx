@@ -4,7 +4,7 @@ import { BF3, HORN, HORN_ROWS, PAPER_TASKS, PF3, SKAUTUN } from '../data/bladave
 import { MoleculeDrawing } from './DipoleViews';
 
 const GIVEN = {
-  [HORN.id]: <PaperTable head={['Sameind', 'Tengjahorn']} rows={HORN_ROWS} />,
+  [HORN.id]: <PaperTable head={['Sameind', 'Tengihorn']} rows={HORN_ROWS} />,
 };
 const FIGURES = {
   [SKAUTUN.id]: (

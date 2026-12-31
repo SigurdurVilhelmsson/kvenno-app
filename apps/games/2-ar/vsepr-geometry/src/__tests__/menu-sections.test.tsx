@@ -70,7 +70,7 @@ describe('the menu', () => {
     const order = Array.from(container.querySelectorAll('[data-level-card]')).map((c) =>
       c.getAttribute('data-level-card')
     );
-    expect(order).toEqual(['kanna', '1', '2', '3', 'skautun', 'bonds']);
+    expect(order).toEqual(['kanna', '1', '2', '3', 'skautun', 'blad', 'bonds']);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
     expect(card(container, 'skautun').textContent).toContain(SKAUTUN_TITLE);
     expect(card(container, 'skautun').textContent).toContain('Æfing');

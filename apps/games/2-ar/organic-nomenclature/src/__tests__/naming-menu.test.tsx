@@ -89,6 +89,7 @@ describe('the cards', () => {
       'level3',
       'alcohols',
       'acids',
+      'blad',
       'halogens',
       'amines',
       'forms',
@@ -98,6 +99,7 @@ describe('the cards', () => {
 
   // Siggi, 2026-12-25: "The eleven cards stand under two headings: vetniskolefni for the first
   // eight, virknihópar for the last three."
+  // Leystu á blaði (2026-12-31) stands last under virknihópar.
   // The third heading is the third-year elective's (Siggi, card, 2026-12-28).
   it('stand under a heading each: hydrocarbons, functional groups and the elective', () => {
     render(<App />);
@@ -112,7 +114,7 @@ describe('the cards', () => {
     });
     expect(read).toEqual([
       ['Vetniskolefni', 8],
-      ['Virknihópar', 3],
+      ['Virknihópar', 4],
       ['Framhald í EFNA3LÍ05', 4],
     ]);
   });

@@ -14,7 +14,7 @@ export const LOGUN: PaperTask = {
   task: ['Skoðaðu sameindirnar SiH₄, NCl₃ og OF₂. Fyrra frumefnið er í miðjunni í öllum þremur.'],
   parts: [
     'Teiknaðu Lewis-mynd af hverri sameind.',
-    'Finndu rúmfræði rafeindapara, sameindabyggingu og tengjahorn hverrar þeirra.',
+    'Finndu rúmfræði rafeindapara, sameindabyggingu og tengihorn hverrar þeirra.',
     'Hvers vegna er sameindabyggingin ekki sú sama þó að rúmfræði rafeindaparanna sé það?',
   ],
   solution: [
@@ -85,7 +85,7 @@ export const HORN_ROWS: string[][] = [
 export const HORN: PaperTask = {
   id: 'horn',
   heading: 'Hvers vegna minnkar hornið?',
-  task: ['Taflan sýnir tengjahorn þriggja sameinda.'],
+  task: ['Taflan sýnir tengihorn þriggja sameinda.'],
   parts: [
     'Hve mörg tengi og hve mörg ótengd rafeindapör eru á miðatómi hverrar sameindar?',
     'Útskýrðu hvers vegna hornið minnkar frá CH₄ til H₂O.',

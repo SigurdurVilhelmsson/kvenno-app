@@ -45,6 +45,7 @@ describe('the menu of Rafeindabygging', () => {
       '3',
       'gildi',
       'edalgos',
+      'blad',
       'blokkir',
     ]);
     expect(card(container, 'kanna').textContent).toContain(KANNA_TITLE);
