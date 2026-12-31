@@ -382,6 +382,14 @@ Every screen was read cold with the five questions of `docs/game-ux-standard.md`
   and what `fræðilegar heimtur` are in its last answer. `Skrifaðu efnajöfnu hvarfsins og stilltu
 hana.` is `Stilltu efnajöfnu hvarfsins.`, since the equation is given.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: the mole table, percent yield in grams, and why the smaller mass need not run out first. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## Open
 
 **Fixed 2026-09-23**, each guarded since 2026-12-23 by `level1.test.tsx`, `level2.test.tsx`,

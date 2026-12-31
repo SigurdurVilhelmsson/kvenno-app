@@ -532,6 +532,14 @@ Every screen was read cold with the five questions of `docs/game-ux-standard.md`
   (`exceptionText`) and in the rule the student builds (`ruleSentence`).
 - **The steppers in part 3 are `aria-disabled` at a limit,** so a tap at the limit does not drop focus.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: the three equations of one reaction, which mixtures precipitate and why, and a drawing of the glass. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## Open
 
 - **Acetate, bicarbonate and chlorate are in the book's table but not in the ion pool.** Nothing

@@ -273,6 +273,14 @@ distractor a wrong turn can take (`mm-CaOH2`, `jafna-BaSO4-BaNO32`), which
 Since 2026-12-22 the three are not in part 3: the two titrations are the set `Keðjur í títrun`,
 opened by its address for year 3, and the gravimetric problem is last in `Keðjur með mólstyrk`.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: a chain from grams to grams, one to a count of molecules, and a chain turned the wrong way to find and mend. Nothing is counted, so it ends
+`Lokið`. The screen is shared (`@shared/components/PaperTasks`). Every number is worked out from the
+ones printed before it, and none comes from a class test. `paper-tasks.test.tsx` plays the section
+and works out every sum again.
+
 ## The clarity review (2026-12-26)
 
 Every screen read with the five questions of `docs/game-ux-standard.md`. The new Icelandic is listed

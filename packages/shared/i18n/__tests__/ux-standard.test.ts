@@ -265,7 +265,7 @@ describe('an aligned game is built from the shared parts', () => {
     for (const file of screens) {
       const text = withoutComments(readFileSync(file, 'utf8'));
       expect(text, relative(repoRoot, file)).toMatch(
-        /<(SectionBar|ItemPractice|TaughtSection|UncountedPages|CountedSection)\b/
+        /<(SectionBar|PaperSection|ItemPractice|TaughtSection|UncountedPages|CountedSection)\b/
       );
       // The bar is the one back control: no second "Til baka" written beside it.
       expect(text, relative(repoRoot, file)).not.toMatch(/>\s*(←\s*)?Til baka\s*</);

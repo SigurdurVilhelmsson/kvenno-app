@@ -60,7 +60,7 @@ describe('Leystu á blaði', () => {
 
   it('ends with Lokið, no count, and lists exactly what was not ticked', () => {
     const container = open();
-    PAPER_TASKS.forEach((task, i) => {
+    PAPER_TASKS.forEach((_, i) => {
       press('Sjá lausnina');
       // Everything but the last line of each list.
       screen

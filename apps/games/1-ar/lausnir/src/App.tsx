@@ -9,10 +9,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { JonirILausn } from './components/JonirILausn';
 import { KannaLeysni } from './components/KannaLeysni';
 import { Lausnabekkur } from './components/Lausnabekkur';
@@ -36,6 +38,7 @@ const SCREENS = [
   'level3',
   'jonir',
   'lausnabekkur',
+  'blad',
 ] as const;
 type Screen = (typeof SCREENS)[number];
 
@@ -263,6 +266,8 @@ function App() {
                   }
                 />
 
+                <PaperCard onClick={() => setScreen('blad')} />
+
                 {/* The bench for the class lab Blöndun lausna (April). Not a level:
                   it is never marked done. */}
                 <MenuCard
@@ -306,6 +311,8 @@ function App() {
             )}
           </div>
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'naermynd' && <NaermyndElectrolytes onBack={backToMenu} />}
 

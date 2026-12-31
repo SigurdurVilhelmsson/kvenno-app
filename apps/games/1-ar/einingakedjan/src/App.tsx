@@ -10,10 +10,12 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { ChainBuilder } from './components/ChainBuilder';
 import { ExploreScreen } from './components/ExploreScreen';
 import { LeidakortScreen } from './components/LeidakortScreen';
@@ -36,6 +38,7 @@ const SCREENS = [
   'stenst',
   'lausnir',
   'titrun',
+  'blad',
 ] as const;
 type Screen = (typeof SCREENS)[number];
 
@@ -241,6 +244,8 @@ function App() {
                     onClick={() => setScreen(card.id)}
                   />
                 ))}
+
+                <PaperCard onClick={() => setScreen('blad')} />
               </div>
             </CoreParts>
 
@@ -269,6 +274,8 @@ function App() {
             )}
           </div>
         )}
+
+        {screen === 'blad' && <BladScreen onBack={backToMenu} />}
 
         {screen === 'kanna' && (
           <ExploreScreen onComplete={() => markCompleted('kanna', 'skilja')} onBack={backToMenu} />
