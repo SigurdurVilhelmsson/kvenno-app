@@ -6,7 +6,7 @@ import { parseFormula } from '@shared/utils/formula';
 
 import { AEFA_ITEMS } from '../components/aefaItems';
 import { AefaScreen } from '../components/AefaScreen';
-import { BEITA_ITEMS, combustionSteps } from '../components/beitaItems';
+import { BEITA_TAUGHT, combustionSteps } from '../components/beitaItems';
 import { SkiljaScreen } from '../components/SkiljaScreen';
 import { COMBUSTION_PROBLEMS, solveCombustion } from '../data/combustion';
 import { ATOMIC_MASSES, type ElementSymbol } from '../data/elements';
@@ -116,7 +116,7 @@ describe('the worked combustion analyses', () => {
   });
 
   it('the page before them does not work out a problem that is asked', () => {
-    const asked = BEITA_ITEMS.flatMap((b) => (b.kind === 'molecular' ? [b.problem.answer] : []));
+    const asked = BEITA_TAUGHT.flatMap((b) => (b.kind === 'molecular' ? [b.problem.answer] : []));
     expect(asked).not.toContain('C₂H₆');
   });
 });

@@ -103,9 +103,10 @@ items make the run, which ends `N af M rétt` over them alone, and the result of
 (`useRunWithExtras` for the two runs, `onExtras` on `ResultScreen` for the offer). Opened, they run
 with their own position (`1/2`), marked, never counted, and lead back to the same result.
 
-| Game    | Marked `Ítarefni` (ruled 2026-12-24, EFNA2MH03)          |
-| ------- | -------------------------------------------------------- |
-| Lausnir | the problem in ppm or ppb, after part 3's `N af 10 rétt` |
+| Game            | Marked `Ítarefni` (EFNA2MH03)                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------- |
+| Lausnir         | the problem in ppm or ppb, after part 3's `N af 10 rétt` (ruled 2026-12-24)                         |
+| Reynsluformúlur | the three problems on brunagreining and their page, after part 3's `N af 4 rétt` (ruled 2026-12-31) |
 
 | Game                 | Marked `Ítarefni` (ruled 2026-12-23, EFNA2EH05)                                                           |
 | -------------------- | --------------------------------------------------------------------------------------------------------- |

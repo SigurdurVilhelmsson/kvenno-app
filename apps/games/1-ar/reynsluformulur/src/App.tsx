@@ -6,6 +6,7 @@ import {
   MenuCard,
   MenuReset,
   MoreGamesLink,
+  bestCorrect,
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone } from '@shared/components';
@@ -63,7 +64,8 @@ const PHASES: {
   {
     id: 'beita',
     name: '3. Sameindaformúla og bruni',
-    description: 'Finndu sameindaformúlu út frá mólmassa og formúlu efnis sem er brennt.',
+    description:
+      'Finndu sameindaformúlu út frá mólmassa. Þrjú verkefni um brunagreiningu fylgja sem ítarefni.',
     tone: 3,
     icon: '🎯',
   },
@@ -90,13 +92,18 @@ function App() {
     [completed, setScreen, updateProgress]
   );
 
-  /** A counted phase is recorded as its result screen opens; the best run is kept. */
+  /** A counted phase is recorded as its result screen opens; the best run is kept, among
+   *  runs over the same number of problems: part 3 counted seven until 2026-12-31. */
   const recordRun = useCallback(
     (phase: Counted, correct: number, total: number) => {
-      const best = progress[`${phase}Correct`];
       updateProgress({
         completed: completed.includes(phase) ? completed : [...completed, phase],
-        [`${phase}Correct`]: Math.max(best ?? 0, correct),
+        [`${phase}Correct`]: bestCorrect(
+          progress[`${phase}Correct`],
+          progress[`${phase}Total`],
+          correct,
+          total
+        ),
         [`${phase}Total`]: total,
       } as Partial<Progress>);
     },

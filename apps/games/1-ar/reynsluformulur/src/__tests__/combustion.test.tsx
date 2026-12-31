@@ -3,7 +3,8 @@ import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  BEITA_ITEMS,
+  BEITA_EXTRAS,
+  BEITA_TAUGHT,
   COMBUSTION_MESSAGES,
   combustionSteps,
   judgeCombustion,
@@ -11,7 +12,7 @@ import {
 import { BeitaScreen } from '../components/BeitaScreen';
 import { COMBUSTION_PROBLEMS, formulaText, solveCombustion } from '../data/combustion';
 import { clockPastNextGuard } from './next-guard-clock';
-import { answerBeita, playBeita, press } from './play';
+import { answerBeita, openCombustion, playBeita, press } from './play';
 
 clockPastNextGuard();
 beforeEach(() => {
@@ -76,13 +77,12 @@ describe('what a wrong combustion answer is told', () => {
 });
 
 describe('the combustion problems in part 3', () => {
-  const FIRST = BEITA_ITEMS.findIndex((item) => item.kind === 'combustion');
+  const [FIRST] = BEITA_EXTRAS;
 
-  /** Part 3 past its teaching page and its molecular problems, on the first analysis. */
+  /** Part 3 past its counted problems, on the first analysis. */
   function open(onComplete = vi.fn()) {
     const view = render(<BeitaScreen onComplete={onComplete} onBack={() => {}} />);
-    press(view.container, 'Byrja');
-    playBeita(view.container, 0, FIRST);
+    openCombustion(view.container);
     return { ...view, onComplete };
   }
 
@@ -91,7 +91,7 @@ describe('the combustion problems in part 3', () => {
     const ui = within(container);
 
     // Forgetting the two H per water halves the hydrogen: CH for CH₂.
-    answerBeita(container, BEITA_ITEMS[FIRST], { c: 1, h: 1 });
+    answerBeita(container, FIRST, { c: 1, h: 1 });
     expect(ui.getByText('Rangt')).toBeTruthy();
     expect(container.textContent).toContain('tvö vetnisatóm');
     expect(container.textContent).not.toContain('Massi C =');
@@ -100,29 +100,29 @@ describe('the combustion problems in part 3', () => {
     press(container, 'Reyna aftur');
     expect(document.activeElement).toBe(ui.getByLabelText('Fjöldi C'));
 
-    answerBeita(container, BEITA_ITEMS[FIRST], { c: 3, h: 7 });
+    answerBeita(container, FIRST, { c: 3, h: 7 });
     expect(container.textContent).toContain('Massi C =');
     expect(container.textContent).toContain('Reynsluformúlan er CH₂');
     expect(ui.queryByRole('button', { name: 'Reyna aftur' })).toBeNull();
   });
 
-  it('plays all three, a right second try counting, and ends the run', () => {
+  it('plays all three and comes back to the same result, reporting nothing more', () => {
     const { container, onComplete } = open();
     const ui = within(container);
 
-    answerBeita(container, BEITA_ITEMS[FIRST], { c: 1, h: 1 });
+    answerBeita(container, FIRST, { c: 1, h: 1 });
     press(container, 'Reyna aftur');
-    answerBeita(container, BEITA_ITEMS[FIRST]);
+    answerBeita(container, FIRST);
     expect(ui.getByText('Rétt!')).toBeTruthy();
     expect(container.textContent).toContain('Massi C =');
     press(container, 'Næsta');
 
-    playBeita(container, FIRST + 1, BEITA_ITEMS.length - 1);
-    answerBeita(container, BEITA_ITEMS[BEITA_ITEMS.length - 1]);
-    press(container, 'Sjá niðurstöður');
+    playBeita(container, 1, BEITA_EXTRAS.length, BEITA_EXTRAS);
 
+    // Back at the result of the counted problems, which was reported once.
+    const counted = BEITA_TAUGHT.length;
     expect(onComplete).toHaveBeenCalledOnce();
-    expect(onComplete).toHaveBeenCalledWith(BEITA_ITEMS.length, BEITA_ITEMS.length);
-    expect(ui.getByText(`${BEITA_ITEMS.length} af ${BEITA_ITEMS.length} rétt`)).toBeTruthy();
+    expect(onComplete).toHaveBeenCalledWith(counted, counted);
+    expect(ui.getByText(`${counted} af ${counted} rétt`)).toBeTruthy();
   });
 });

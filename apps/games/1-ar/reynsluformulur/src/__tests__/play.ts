@@ -1,7 +1,7 @@
 import { fireEvent, within } from '@testing-library/react';
 
 import { AEFA_ITEMS, type TableItem } from '../components/aefaItems';
-import { BEITA_ITEMS, type BeitaItem } from '../components/beitaItems';
+import { BEITA_EXTRAS, BEITA_TAUGHT, type BeitaItem } from '../components/beitaItems';
 import { solveCombustion } from '../data/combustion';
 import { ATOMS, BURNING, CRUCIBLE_PAGE, LONGER } from '../data/deigla';
 
@@ -97,10 +97,24 @@ export function answerBeita(
   press(container, 'Athuga');
 }
 
-/** Part 3 from problem `from` up to, not including, problem `to`, all right. */
-export function playBeita(container: HTMLElement, from: number, to: number) {
+/** Part 3's problems from `from` up to, not including, `to`, all right. */
+export function playBeita(
+  container: HTMLElement,
+  from: number,
+  to: number,
+  items: BeitaItem[] = BEITA_TAUGHT
+) {
   for (let i = from; i < to; i++) {
-    answerBeita(container, BEITA_ITEMS[i]);
-    press(container, 'Næsta');
+    answerBeita(container, items[i]);
+    press(container, i === items.length - 1 ? 'Sjá niðurstöður' : 'Næsta');
   }
+}
+
+/** From part 3's teaching page, through its counted problems, to the first Ítarefni problem. */
+export function openCombustion(container: HTMLElement) {
+  press(container, 'Byrja');
+  playBeita(container, 0, BEITA_TAUGHT.length);
+  press(container, 'Opna ítarefni');
+  press(container, 'Byrja');
+  return BEITA_EXTRAS;
 }

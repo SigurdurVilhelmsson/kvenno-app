@@ -623,7 +623,8 @@ shared parts in `packages/shared/components/Practice/` build them:
   runs the two parts and `ResultScreen onExtras` offers them (`Opna ítarefni`), so part 2 of
   `2-ar/hess-law` ends `N af 6 rétt` and part 3 of `2-ar/organic-nomenclature` `N af 11 rétt`.
   Which sections are extras is Siggi's ruling, and the standard lists them. For EFNA2MH03 (ruled
-  2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`). For EFNA2EH05,
+  2026-12-24), the problem in ppm or ppb in part 3 of `1-ar/lausnir` (`N af 10 rétt`) and, ruled 2026-12-31, the
+  three problems on brunagreining in part 3 of `1-ar/reynsluformulur` (`N af 4 rétt`). For EFNA2EH05,
   Kerspenna and the two practices on whole equations in `2-ar/redox-reactions` (the practices are
   Claude's reading, `docs/REVIEW-QUEUE.md` C95), Samþynningareiginleikar in `2-ar/intermolecular-forces`,
   Nærmynd and Heildað hraðalögmál in `2-ar/kinetics` (2026-12-30; Arrheniusarjafnan is taught),
