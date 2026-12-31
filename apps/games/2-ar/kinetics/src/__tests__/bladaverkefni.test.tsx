@@ -61,6 +61,18 @@ describe('Leystu á blaði', () => {
     }
   });
 
+  it('says beside the list how many lines are ticked', () => {
+    const container = open();
+    press('Sjá lausnina');
+    const of = PAPER_TASKS[0].checks.length;
+    const line = () => container.querySelector('[data-paper-ticks]')!.textContent;
+    expect(line()).toBe(`Merkt við 0 af ${of}.`);
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    expect(line()).toBe(`Merkt við 1 af ${of}.`);
+    fireEvent.click(screen.getAllByRole('checkbox')[0]);
+    expect(line()).toBe(`Merkt við 0 af ${of}.`);
+  });
+
   it('ends with Lokið, no count, and lists exactly what was not ticked', () => {
     const container = open();
     PAPER_TASKS.forEach((_, i) => {

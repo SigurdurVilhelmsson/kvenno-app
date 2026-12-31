@@ -53,6 +53,8 @@ export function PaperSection({
   const item = tasks[Math.min(index, tasks.length - 1)];
   const isLast = index === tasks.length - 1;
   const keyOf = (task: string, check: string) => `${task}.${check}`;
+  // A tick is answered beside the list too, not by its own mark alone.
+  const tickedHere = item.checks.filter(({ id }) => ticked.includes(keyOf(item.id, id))).length;
 
   const armed = useArmedAfter(400, `${index}-${shown}`);
   const itemRef = useItemTop<HTMLDivElement>(done ? 'done' : index, { anyWidth: true });
@@ -175,7 +177,10 @@ export function PaperSection({
               <div className="space-y-2">
                 <h3 className="font-bold">{CHECKLIST}</h3>
                 <p className="text-sm text-warm-700">
-                  Merktu við það sem stendur þar. Listinn er fyrir þig og telst ekki með.
+                  Merktu við það sem stendur þar. Listinn er fyrir þig og telst ekki með.{' '}
+                  <span className="whitespace-nowrap" data-paper-ticks>
+                    Merkt við {tickedHere} af {item.checks.length}.
+                  </span>
                 </p>
                 <OptionList
                   multiple
