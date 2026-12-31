@@ -8,6 +8,7 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
@@ -20,7 +21,6 @@ import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { OrkuritScreen } from './components/OrkuritScreen';
-import { BLAD_TITLE } from './data/bladaverkefni';
 import { ORKURIT_TITLE } from './data/orkurit';
 
 type LevelNumber = 1 | 2 | 3;
@@ -295,17 +295,7 @@ function App() {
                 }
               />
 
-              {/* A sample (2026-12-31): tasks solved on paper and compared with a model answer. It
-                has no count and saves none. */}
-              <MenuCard
-                tone="aefing"
-                icon="📝"
-                data-level-card="blad"
-                onClick={() => setActiveLevel('blad')}
-                title={BLAD_TITLE}
-                subtitle="Þú þarft blað, blýant og reiknivél"
-                description="Reiknaðu, teiknaðu og útskýrðu eins og á prófi. Berðu svo blaðið saman við lausn."
-              />
+              <PaperCard onClick={() => setActiveLevel('blad')} />
 
               {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
                 it is never marked done and counts toward nothing. */}

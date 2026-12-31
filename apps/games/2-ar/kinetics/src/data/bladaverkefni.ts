@@ -1,34 +1,15 @@
 import { activationEnergies, deltaH, energyText, type Profile } from '@shared/components/Orkurit';
+import { type PaperTask } from '@shared/components/PaperTasks';
 import { formatDecimal } from '@shared/utils';
 
 import { formatSignificant } from '../utils/format';
 import { unitForOrder } from './level2-questions';
 
 /**
- * Leystu á blaði: three tasks solved on paper, then compared with a model answer (a sample for
- * Siggi to judge, 2026-12-31). The class's tests ask for working, drawings and reasons, which
- * the other sections cannot mark. Nothing here is graded or counted: the student ticks what is
- * on the paper.
- *
- * The numbers are this game's own and the answers are worked out from them. Never take a task or
- * a number from a class test, which is confidential.
+ * The three tasks of Leystu á blaði (`@shared/components/PaperTasks`). The numbers are this
+ * game's own and the answers are worked out from them. Never take a task or a number from a
+ * class test, which is confidential.
  */
-
-/** The section's name, on its menu card, its bar and its result. */
-export const BLAD_TITLE = 'Leystu á blaði';
-
-export interface PaperTask {
-  id: 'hradalogmal' | 'orkurit' | 'skyring';
-  heading: string;
-  /** The task, a paragraph each. */
-  task: readonly string[];
-  /** What is asked for, lettered, where it is more than one thing. */
-  parts?: readonly string[];
-  /** The model answer, a line each. `{…}` keeps an expression on one line. */
-  solution: readonly string[];
-  /** What the paper should show. Each stands on its own, so it can also be listed as missing. */
-  checks: readonly { id: string; text: string }[];
-}
 
 // -------------------------------------------------------- 1. from a table to k
 
