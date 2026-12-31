@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -87,6 +88,9 @@ const DEFAULT_PROGRESS: Progress = {
   level2Completed: false,
   level3Completed: false,
 };
+
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['1. Hvort klárast fyrst?', 'Byrjun, breyting, lok', '3. Heimtur í grömmum'];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -213,62 +217,64 @@ function App() {
           Lærðu að finna takmarkandi hvarfefni og reikna heimtur
         </p>
 
-        <div className="space-y-4 phone:space-y-3">
-          {/* What stops a reaction, seen before part 1 states the rule. Nothing is counted. */}
-          <MenuCard
-            tone="kanna"
-            data-level-card="blodrur"
-            onClick={() => setScreen('blodrur')}
-            title={BLODRUR_TITLE}
-            description={BLODRUR_CARD}
-            result={progress.blodrurCompleted ? resultLabel() : null}
-          />
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            {/* What stops a reaction, seen before part 1 states the rule. Nothing is counted. */}
+            <MenuCard
+              tone="kanna"
+              data-level-card="blodrur"
+              onClick={() => setScreen('blodrur')}
+              title={BLODRUR_TITLE}
+              description={BLODRUR_CARD}
+              result={progress.blodrurCompleted ? resultLabel() : null}
+            />
 
-          {LEVELS.map((level) => (
-            <Fragment key={level}>
-              <MenuCard
-                tone={level}
-                icon={LEVEL_ICONS[level]}
-                data-level-card={level}
-                onClick={() => setScreen(`level${level}`)}
-                title={LEVEL_TITLES[level]}
-                description={LEVEL_DESCRIPTIONS[level]}
-                result={levelResult(level)}
-              />
-              {/* The same count in moles, as the class writes it, before part 3 weighs. */}
-              {level === 2 && (
+            {LEVELS.map((level) => (
+              <Fragment key={level}>
                 <MenuCard
-                  tone="aefing"
-                  icon="📋"
-                  data-level-card="moltafla"
-                  onClick={() => setScreen('moltafla')}
-                  title={MOLTAFLA_TITLE}
-                  description={MOLTAFLA_CARD}
-                  result={
-                    progress.moltaflaTotal !== undefined
-                      ? resultLabel(progress.moltaflaCorrect ?? 0, progress.moltaflaTotal)
-                      : null
-                  }
+                  tone={level}
+                  icon={LEVEL_ICONS[level]}
+                  data-level-card={level}
+                  onClick={() => setScreen(`level${level}`)}
+                  title={LEVEL_TITLES[level]}
+                  description={LEVEL_DESCRIPTIONS[level]}
+                  result={levelResult(level)}
                 />
-              )}
-            </Fragment>
-          ))}
+                {/* The same count in moles, as the class writes it, before part 3 weighs. */}
+                {level === 2 && (
+                  <MenuCard
+                    tone="aefing"
+                    icon="📋"
+                    data-level-card="moltafla"
+                    onClick={() => setScreen('moltafla')}
+                    title={MOLTAFLA_TITLE}
+                    description={MOLTAFLA_CARD}
+                    result={
+                      progress.moltaflaTotal !== undefined
+                        ? resultLabel(progress.moltaflaCorrect ?? 0, progress.moltaflaTotal)
+                        : null
+                    }
+                  />
+                )}
+              </Fragment>
+            ))}
 
-          {/* The class lab as a bench: a card of its own, not a fourth level. */}
-          <MenuCard
-            tone="tilraun"
-            data-level-card="alOgKopar"
-            onClick={() => setScreen('alOgKopar')}
-            title={AL_OG_KOPAR_TITLE}
-            subtitle="Verkleg æfing: Takmarkandi þáttur"
-            description="Æfðu þig fyrir verklegu æfinguna: vigtaðu ál og kopar(II)klóríð hópsins þíns, sjáðu hvað gerist í glasinu og fylltu út töflu vinnuseðilsins."
-            result={
-              progress.alOgKoparTotal !== undefined
-                ? resultLabel(progress.alOgKoparCorrect ?? 0, progress.alOgKoparTotal)
-                : null
-            }
-          />
-        </div>
+            {/* The class lab as a bench: a card of its own, not a fourth level. */}
+            <MenuCard
+              tone="tilraun"
+              data-level-card="alOgKopar"
+              onClick={() => setScreen('alOgKopar')}
+              title={AL_OG_KOPAR_TITLE}
+              subtitle="Verkleg æfing: Takmarkandi þáttur"
+              description="Æfðu þig fyrir verklegu æfinguna: vigtaðu ál og kopar(II)klóríð hópsins þíns, sjáðu hvað gerist í glasinu og fylltu út töflu vinnuseðilsins."
+              result={
+                progress.alOgKoparTotal !== undefined
+                  ? resultLabel(progress.alOgKoparCorrect ?? 0, progress.alOgKoparTotal)
+                  : null
+              }
+            />
+          </div>
+        </CoreParts>
 
         {/* Why this matters + curriculum */}
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">

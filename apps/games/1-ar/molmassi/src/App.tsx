@@ -1,4 +1,5 @@
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -69,6 +70,9 @@ const LEVEL_TEXT: Record<Level, { title: string; description: string }> = {
     description: 'Finndu mólmassann, farðu í mól og þaðan í svarið.',
   },
 };
+
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['1. Mólmassi', '2. Í mól og til baka', 'Hvar eru flest atóm?'];
 
 function App() {
   const [mode, setMode] = useScreen<AppMode>('menu', SCREENS);
@@ -174,46 +178,48 @@ function App() {
           Lærðu um mólmassa, mól og tölu Avogadros
         </p>
 
-        <div className="space-y-4 phone:space-y-3">
-          {/* Kanna: counting by weighing and the mole, before part 1 asks for a molar mass. */}
-          <MenuCard
-            tone="kanna"
-            data-level-card="kanna"
-            onClick={() => setMode('kanna')}
-            title={KANNA_TITLE}
-            subtitle="Að telja með vog: frá skrúfum til atóma"
-            description="Fjórar spár um skrúfur, rær og atóm, og vog sem telur mól, áður en mólmassinn kemur til sögunnar."
-            result={progress.kannaCompleted ? resultLabel() : null}
-          />
-
-          {LEVELS.map((level) => (
+        <CoreParts titles={CORE}>
+          <div className="space-y-4 phone:space-y-3">
+            {/* Kanna: counting by weighing and the mole, before part 1 asks for a molar mass. */}
             <MenuCard
-              key={level}
-              tone={level}
-              icon={LEVEL_ICONS[level]}
-              data-level-card={level}
-              onClick={() => setMode(`level${level}`)}
-              title={LEVEL_TEXT[level].title}
-              description={LEVEL_TEXT[level].description}
-              result={levelResult(level)}
+              tone="kanna"
+              data-level-card="kanna"
+              onClick={() => setMode('kanna')}
+              title={KANNA_TITLE}
+              subtitle="Að telja með vog: frá skrúfum til atóma"
+              description="Fjórar spár um skrúfur, rær og atóm, og vog sem telur mól, áður en mólmassinn kemur til sögunnar."
+              result={progress.kannaCompleted ? resultLabel() : null}
             />
-          ))}
 
-          {/* After part 3: grams, particles and litres are all turned to moles by then. */}
-          <MenuCard
-            tone="aefing"
-            icon="🧮"
-            data-level-card="flest"
-            onClick={() => setMode('flest')}
-            title={FLEST_TITLE}
-            description="Berðu saman fjögur sýni og finndu hvar atómin eru flest."
-            result={
-              progress.flestTotal === undefined
-                ? null
-                : resultLabel(progress.flestCorrect, progress.flestTotal)
-            }
-          />
-        </div>
+            {LEVELS.map((level) => (
+              <MenuCard
+                key={level}
+                tone={level}
+                icon={LEVEL_ICONS[level]}
+                data-level-card={level}
+                onClick={() => setMode(`level${level}`)}
+                title={LEVEL_TEXT[level].title}
+                description={LEVEL_TEXT[level].description}
+                result={levelResult(level)}
+              />
+            ))}
+
+            {/* After part 3: grams, particles and litres are all turned to moles by then. */}
+            <MenuCard
+              tone="aefing"
+              icon="🧮"
+              data-level-card="flest"
+              onClick={() => setMode('flest')}
+              title={FLEST_TITLE}
+              description="Berðu saman fjögur sýni og finndu hvar atómin eru flest."
+              result={
+                progress.flestTotal === undefined
+                  ? null
+                  : resultLabel(progress.flestCorrect, progress.flestTotal)
+              }
+            />
+          </div>
+        </CoreParts>
 
         {/* Why this matters + curriculum */}
         <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200">

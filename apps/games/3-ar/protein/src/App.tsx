@@ -1,4 +1,4 @@
-import { ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import { CoreParts, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
 import {
   KannaCard,
   SectionCards,
@@ -66,6 +66,9 @@ const SECTIONS: readonly SectionCard[] = [
   },
 ];
 
+/** The parts to take first in EFNA3LÍ05, from the list Siggi approved (2026-12-31). */
+const CORE = ['1. Amínósýrur', '2. Hleðsla og pH', '3. Peptíð'];
+
 function App() {
   const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen);
   if (sections.open) return sections.open;
@@ -79,14 +82,16 @@ function App() {
             amínósýra.
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            <KannaCard
-              of={sections}
-              title={KANNA_TITLE}
-              description="Beygðu keðju í vatni og finndu í hvaða lögun hún leitar."
-            />
-            <SectionCards of={sections} />
-          </div>
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              <KannaCard
+                of={sections}
+                title={KANNA_TITLE}
+                description="Beygðu keðju í vatni og finndu í hvaða lögun hún leitar."
+              />
+              <SectionCards of={sections} />
+            </div>
+          </CoreParts>
 
           <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju prótein?</h2>

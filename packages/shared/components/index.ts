@@ -145,8 +145,23 @@ export {
   PotentialTable,
 } from './Cell';
 export type { CellSide, GalvanicCellProps, Half } from './Cell';
-export { EXTRA_LABEL, ExtraMark, MenuCard, MenuProgress, MenuReset } from './GameMenu';
-export type { ExtraMarkProps, MenuCardProps, MenuCardTone, MenuProgressProps } from './GameMenu';
+export {
+  CORE_LABEL,
+  CORE_NOTE,
+  CoreParts,
+  EXTRA_LABEL,
+  ExtraMark,
+  MenuCard,
+  MenuProgress,
+  MenuReset,
+} from './GameMenu';
+export type {
+  CorePartsProps,
+  ExtraMarkProps,
+  MenuCardProps,
+  MenuCardTone,
+  MenuProgressProps,
+} from './GameMenu';
 
 // The small parts a practice screen puts around the loop: the verdict group, the
 // neutral line under it, the unreadable-entry message, focus after "Reyna aftur"

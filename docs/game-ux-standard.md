@@ -87,6 +87,16 @@ A card shows its result as the chip `MenuCard` draws: `N af M rétt`, or `Lokið
 cannot end wrong. The chip is green only for `Lokið` and a full count, since green means right; a
 part of it is grey, and `0 af M rétt` has no tick.
 
+The parts a student should take first when time is short carry the mark `Aðalatriði`, an orange
+outline beside the title, and one line above the cards says what it means (Siggi, 2026-12-31). The
+menu's cards stand inside `<CoreParts titles={…}>`, which names them by title, so the order of the
+cards does not change. The list is Siggi's, course by course, and
+`packages/shared/i18n/__tests__/core-parts.test.tsx` holds every menu to it: two to five cards in
+a game (one in Rafeindabygging for EFNA3RL05), never all of them, and never one marked `Ítarefni`.
+A second-year game opened with `?ar=3` marks what that elective takes there. The autumn courses
+EFNA2AT02 and EFNA3JL05 mark nothing until their weekly plans are in, and the two reviews mark
+nothing, since every card there is one.
+
 A section that goes beyond the course the game is taught in stays in the game and carries the mark
 `Ítarefni`: `extra` on its `MenuCard` draws the shared `ExtraMark` chip beside the title, grey on
 white so that it is not read as a result. Where only some items of a section go beyond the course,

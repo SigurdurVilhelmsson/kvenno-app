@@ -1,4 +1,4 @@
-import { ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import { CoreParts, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
 import {
   KannaCard,
   MenuPart,
@@ -117,6 +117,15 @@ const SECTIONS: readonly SectionCard[] = [
   },
 ];
 
+/** The parts to take first in EFNA3LÍ05, from the list Siggi approved (2026-12-31). */
+const CORE = [
+  '3. Kjarnsækin skiptihvörf',
+  '5. Hvörf á bensenhring',
+  '6. Álagningarhvörf',
+  '7. Oxun og afoxun',
+  'Hvað myndast?',
+];
+
 function App() {
   const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen);
   if (sections.open) return sections.open;
@@ -129,17 +138,19 @@ function App() {
             Lífræn efni hvarfast þegar rafeindapar færist frá einu atómi til annars. Fylgdu parinu.
           </p>
 
-          <MenuPart id="rafeindir" title="Rafeindir á ferð">
-            <KannaCard
-              of={sections}
-              title={KANNA_TITLE}
-              description="Hvaða efni hvarfast saman og hvers vegna? Prófaðu þau tvö og tvö."
-            />
-            <SectionCards of={sections} part="rafeindir" />
-          </MenuPart>
-          <MenuPart id="hvorfin" title="Hvörfin">
-            <SectionCards of={sections} part="hvorfin" />
-          </MenuPart>
+          <CoreParts titles={CORE}>
+            <MenuPart id="rafeindir" title="Rafeindir á ferð">
+              <KannaCard
+                of={sections}
+                title={KANNA_TITLE}
+                description="Hvaða efni hvarfast saman og hvers vegna? Prófaðu þau tvö og tvö."
+              />
+              <SectionCards of={sections} part="rafeindir" />
+            </MenuPart>
+            <MenuPart id="hvorfin" title="Hvörfin">
+              <SectionCards of={sections} part="hvorfin" />
+            </MenuPart>
+          </CoreParts>
 
           <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 phone:mt-4">
             <h2 className="mb-2 font-semibold text-amber-800">Af hverju lífræn efnahvörf?</h2>

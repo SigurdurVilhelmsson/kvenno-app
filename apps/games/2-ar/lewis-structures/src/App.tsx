@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -120,6 +121,14 @@ function best(
 ) {
   return storedTotal === total ? Math.max(stored ?? 0, correct) : correct;
 }
+
+/** The parts to take first in EFNA2EH05, from the list Siggi approved (2026-12-31). */
+const CORE = [
+  'Tegundir tengja',
+  'Grindarorka',
+  '2. Teikna Lewis-myndir',
+  '3. Formleg hleðsla og vokmyndir',
+];
 
 function App() {
   const [activeLevel, setActiveLevel] = useScreen<ActiveLevel>('menu', SCREENS);
@@ -265,81 +274,83 @@ function App() {
             Lewis-mynd sýnir tengin í sameind og rafeindirnar sem taka ekki þátt í þeim
           </p>
 
-          <div className="space-y-4 phone:space-y-3">
-            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
-              <Fragment key={level}>
-                {/* Kanna stands before part 3: what it finds (three bonds a single formula
+          <CoreParts titles={CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
+                <Fragment key={level}>
+                  {/* Kanna stands before part 3: what it finds (three bonds a single formula
                     draws unlike are measured alike) is the question vokmyndir answer there. */}
-                {level === 3 && (
+                  {level === 3 && (
+                    <MenuCard
+                      tone="kanna"
+                      data-level-card="kanna"
+                      onClick={() => setActiveLevel('kanna')}
+                      title={KANNA_TITLE}
+                      subtitle="Hvað segja mælingar um tengin?"
+                      description="Þrjár spár um lengd og orku tengja og um tengin í karbónatjóninni, áður en vokmyndir koma til sögunnar."
+                      result={progress.kannaCompleted ? resultLabel() : null}
+                    />
+                  )}
                   <MenuCard
-                    tone="kanna"
-                    data-level-card="kanna"
-                    onClick={() => setActiveLevel('kanna')}
-                    title={KANNA_TITLE}
-                    subtitle="Hvað segja mælingar um tengin?"
-                    description="Þrjár spár um lengd og orku tengja og um tengin í karbónatjóninni, áður en vokmyndir koma til sögunnar."
-                    result={progress.kannaCompleted ? resultLabel() : null}
+                    tone={level}
+                    icon={icon}
+                    data-level-card={level}
+                    onClick={() => setActiveLevel(mode)}
+                    title={title}
+                    subtitle={subtitle}
+                    description={description}
+                    result={levelResult(level)}
                   />
-                )}
-                <MenuCard
-                  tone={level}
-                  icon={icon}
-                  data-level-card={level}
-                  onClick={() => setActiveLevel(mode)}
-                  title={title}
-                  subtitle={subtitle}
-                  description={description}
-                  result={levelResult(level)}
-                />
-                {/* The bond itself before it is drawn: its kind, and what holds ions together
+                  {/* The bond itself before it is drawn: its kind, and what holds ions together
                     (2026-12-30). */}
-                {level === 1 && (
-                  <>
-                    <MenuCard
-                      tone="aefing"
-                      icon="🧲"
-                      data-level-card="tegundir"
-                      onClick={() => setActiveLevel('tegundir')}
-                      title={TEGUNDIR_TITLE}
-                      description="Jónatengi, skautað eða óskautað samgilt tengi? Atómin og rafneikvæðni þeirra segja til."
-                      result={
-                        progress.tegundirTotal !== undefined
-                          ? resultLabel(progress.tegundirCorrect, progress.tegundirTotal)
-                          : null
-                      }
-                    />
-                    <MenuCard
-                      tone="aefing"
-                      icon="🧂"
-                      data-level-card="grindarorka"
-                      onClick={() => setActiveLevel('grindarorka')}
-                      title={GRINDARORKA_TITLE}
-                      description="Hve mikla orku þarf til að skilja jónirnar að, og hvaða efni hefur mesta grindarorku?"
-                      result={
-                        progress.grindarorkaTotal !== undefined
-                          ? resultLabel(progress.grindarorkaCorrect, progress.grindarorkaTotal)
-                          : null
-                      }
-                    />
-                  </>
-                )}
-              </Fragment>
-            ))}
-            {/* The practice of part 3's formal charge: nothing else tells its formulas apart. */}
-            <MenuCard
-              tone="aefing"
-              icon="🧮"
-              data-level-card="besta"
-              onClick={() => setActiveLevel('besta')}
-              title={BESTA_TITLE}
-              description="Þrjár Lewis-myndir fyrir sama efnið, allar með áttund. Veldu þá æskilegustu út frá formlegri hleðslu."
-              result={
-                progress.bestaTotal !== undefined
-                  ? resultLabel(progress.bestaCorrect, progress.bestaTotal)
-                  : null
-              }
-            />
-          </div>
+                  {level === 1 && (
+                    <>
+                      <MenuCard
+                        tone="aefing"
+                        icon="🧲"
+                        data-level-card="tegundir"
+                        onClick={() => setActiveLevel('tegundir')}
+                        title={TEGUNDIR_TITLE}
+                        description="Jónatengi, skautað eða óskautað samgilt tengi? Atómin og rafneikvæðni þeirra segja til."
+                        result={
+                          progress.tegundirTotal !== undefined
+                            ? resultLabel(progress.tegundirCorrect, progress.tegundirTotal)
+                            : null
+                        }
+                      />
+                      <MenuCard
+                        tone="aefing"
+                        icon="🧂"
+                        data-level-card="grindarorka"
+                        onClick={() => setActiveLevel('grindarorka')}
+                        title={GRINDARORKA_TITLE}
+                        description="Hve mikla orku þarf til að skilja jónirnar að, og hvaða efni hefur mesta grindarorku?"
+                        result={
+                          progress.grindarorkaTotal !== undefined
+                            ? resultLabel(progress.grindarorkaCorrect, progress.grindarorkaTotal)
+                            : null
+                        }
+                      />
+                    </>
+                  )}
+                </Fragment>
+              ))}
+              {/* The practice of part 3's formal charge: nothing else tells its formulas apart. */}
+              <MenuCard
+                tone="aefing"
+                icon="🧮"
+                data-level-card="besta"
+                onClick={() => setActiveLevel('besta')}
+                title={BESTA_TITLE}
+                description="Þrjár Lewis-myndir fyrir sama efnið, allar með áttund. Veldu þá æskilegustu út frá formlegri hleðslu."
+                result={
+                  progress.bestaTotal !== undefined
+                    ? resultLabel(progress.bestaCorrect, progress.bestaTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           {/* Valence electron reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">

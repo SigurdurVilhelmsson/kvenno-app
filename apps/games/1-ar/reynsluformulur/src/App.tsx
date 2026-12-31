@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -70,6 +71,9 @@ const PHASES: {
     icon: '🎯',
   },
 ];
+
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['1. Frá massa að formúlu', '2. Reikna reynsluformúlu', '3. Sameindaformúla og bruni'];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -169,20 +173,22 @@ function App() {
               með því að vigta.
             </p>
 
-            <div className="space-y-4 phone:space-y-3">
-              {PHASES.map((phase) => (
-                <MenuCard
-                  key={phase.id}
-                  tone={phase.tone}
-                  icon={phase.icon}
-                  title={phase.name}
-                  subtitle={phase.description}
-                  result={phaseResult(phase.id)}
-                  data-phase-card={phase.id}
-                  onClick={() => setScreen(phase.id)}
-                />
-              ))}
-            </div>
+            <CoreParts titles={CORE}>
+              <div className="space-y-4 phone:space-y-3">
+                {PHASES.map((phase) => (
+                  <MenuCard
+                    key={phase.id}
+                    tone={phase.tone}
+                    icon={phase.icon}
+                    title={phase.name}
+                    subtitle={phase.description}
+                    result={phaseResult(phase.id)}
+                    data-phase-card={phase.id}
+                    onClick={() => setScreen(phase.id)}
+                  />
+                ))}
+              </div>
+            </CoreParts>
 
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju reynsluformúlur?</h2>

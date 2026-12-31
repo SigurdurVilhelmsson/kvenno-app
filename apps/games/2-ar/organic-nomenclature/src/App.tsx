@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -72,6 +73,20 @@ export const YEAR_3_SECTIONS =
 function openedFromYear3(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '3';
 }
+
+/** The core parts in EFNA2EH05, and in EFNA3LÍ05 when the Year 3 list opened the game. */
+const CORE = [
+  'Lengsta keðjan',
+  'Tvítengi og þrítengi',
+  'Alkóhól, aldehýð og ketón',
+  'Karboxýlsýrur og esterar',
+];
+const CORE_YEAR_3 = [
+  'Halógenar og greinóttir hliðarhópar',
+  'Eterar, amín og amíð',
+  'Cis, trans, E og Z',
+  'Frá nafni til byggingar',
+];
 
 function App() {
   const [fromYear3] = useState(openedFromYear3);
@@ -250,184 +265,186 @@ function App() {
           {/* The cards are too many to read as one list, so they stand under headings
               (Siggi, 2026-12-25): what is only carbon and hydrogen, then what has a group, and
               last what a third-year elective adds. */}
-          <MenuPart id="vetniskolefni" title="Vetniskolefni">
-            <MenuCard
-              tone={1}
-              icon="📚"
-              data-level-card="level1"
-              onClick={() => open('level1')}
-              title={LEVEL1_TITLE}
-              description="Forskeytið segir til um fjölda kolefna og viðskeytið um tegund tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum."
-              result={levelResult(1)}
-            />
-            <MenuCard
-              tone={2}
-              icon="🏷️"
-              data-level-card="level2"
-              onClick={() => open('level2')}
-              title={LEVEL2_TITLE}
-              description="Nefndu fimmtán teiknaðar sameindir: settu nafnið saman úr hlutum eða skrifaðu það."
-              result={levelResult(2)}
-            />
+          <CoreParts titles={fromYear3 ? CORE_YEAR_3 : CORE}>
+            <MenuPart id="vetniskolefni" title="Vetniskolefni">
+              <MenuCard
+                tone={1}
+                icon="📚"
+                data-level-card="level1"
+                onClick={() => open('level1')}
+                title={LEVEL1_TITLE}
+                description="Forskeytið segir til um fjölda kolefna og viðskeytið um tegund tengja. Prófaðu það á keðju og svaraðu svo tíu spurningum."
+                result={levelResult(1)}
+              />
+              <MenuCard
+                tone={2}
+                icon="🏷️"
+                data-level-card="level2"
+                onClick={() => open('level2')}
+                title={LEVEL2_TITLE}
+                description="Nefndu fimmtán teiknaðar sameindir: settu nafnið saman úr hlutum eða skrifaðu það."
+                result={levelResult(2)}
+              />
 
-            {/* A practice stands beside the level it exercises (Siggi, 2026-12-24), so the
+              {/* A practice stands beside the level it exercises (Siggi, 2026-12-24), so the
                 hydrocarbon practices follow part 2 and the ones on virknihópar follow part 3.
                 First the other direction of part 2, from a name to the chain. */}
-            <MenuCard
-              tone="aefing"
-              icon="🧩"
-              data-level-card="build"
-              onClick={() => open('build')}
-              title={BUILD_TITLE}
-              subtitle="Úr nafni í byggingu"
-              description="Lestu nafnið og byggðu keðjuna: réttan fjölda kolefna og tví- eða þrítengi á réttum stað."
-              result={
-                progress.buildTotal !== undefined
-                  ? resultLabel(progress.buildCorrect ?? 0, progress.buildTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="aefing"
+                icon="🧩"
+                data-level-card="build"
+                onClick={() => open('build')}
+                title={BUILD_TITLE}
+                subtitle="Úr nafni í byggingu"
+                description="Lestu nafnið og byggðu keðjuna: réttan fjölda kolefna og tví- eða þrítengi á réttum stað."
+                result={
+                  progress.buildTotal !== undefined
+                    ? resultLabel(progress.buildCorrect ?? 0, progress.buildTotal)
+                    : null
+                }
+              />
 
-            {/* Part 2 draws every chain straight, so the longest chain never has to be found.
+              {/* Part 2 draws every chain straight, so the longest chain never has to be found.
                 Here it does. */}
-            <MenuCard
-              tone="aefing"
-              icon="🔗"
-              data-level-card="chain"
-              onClick={() => open('chain')}
-              title={CHAIN_TITLE}
-              subtitle="Greinóttir alkanar"
-              description="Finndu lengstu keðjuna þó að hún beygi fyrir horn, númeraðu hana frá réttum enda og settu nafnið saman."
-              result={
-                progress.chainTotal !== undefined
-                  ? resultLabel(progress.chainCorrect ?? 0, progress.chainTotal)
-                  : null
-              }
-            />
+              <MenuCard
+                tone="aefing"
+                icon="🔗"
+                data-level-card="chain"
+                onClick={() => open('chain')}
+                title={CHAIN_TITLE}
+                subtitle="Greinóttir alkanar"
+                description="Finndu lengstu keðjuna þó að hún beygi fyrir horn, númeraðu hana frá réttum enda og settu nafnið saman."
+                result={
+                  progress.chainTotal !== undefined
+                    ? resultLabel(progress.chainCorrect ?? 0, progress.chainTotal)
+                    : null
+                }
+              />
 
-            {/* What the class's naming booklet teaches of hydrocarbons beyond one kind of side
+              {/* What the class's naming booklet teaches of hydrocarbons beyond one kind of side
                 group: each molecule is drawn as lines, and its name is built part by part. */}
-            <MenuCard
-              tone="aefing"
-              icon="🔤"
-              data-level-card="groups"
-              onClick={() => open('groups')}
-              title={PRACTICES.groups.title}
-              subtitle="Stafrófsröð í nafninu"
-              description="Finndu lengstu keðjuna, númeraðu hana og teldu hliðarhópana upp í stafrófsröð í nafninu."
-              result={namingResult('groups')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="⭕"
-              data-level-card="rings"
-              onClick={() => open('rings')}
-              title={PRACTICES.rings.title}
-              subtitle="Hringur eða keðja?"
-              description="Ræður hringurinn eða keðjan nafninu? Merktu kolefnin, númeraðu þau og settu nafnið saman."
-              result={namingResult('rings')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="⛓️"
-              data-level-card="bonds"
-              onClick={() => open('bonds')}
-              title={PRACTICES.bonds.title}
-              subtitle="Hvar er tengið?"
-              description="Finndu lengstu keðjuna sem tvítengið er í, númeraðu hana þannig að tengið fái lægstu tölu og settu nafnið saman."
-              result={namingResult('bonds')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="🔘"
-              data-level-card="benzene"
-              onClick={() => open('benzene')}
-              title={PRACTICES.benzene.title}
-              subtitle="Bensen og fenýl"
-              description="Hringur með hring teiknuðum inni í er bensenhringur. Nefndu sameindir þar sem hann ræður nafninu og þar sem hann er hliðarhópur."
-              result={namingResult('benzene')}
-            />
-          </MenuPart>
+              <MenuCard
+                tone="aefing"
+                icon="🔤"
+                data-level-card="groups"
+                onClick={() => open('groups')}
+                title={PRACTICES.groups.title}
+                subtitle="Stafrófsröð í nafninu"
+                description="Finndu lengstu keðjuna, númeraðu hana og teldu hliðarhópana upp í stafrófsröð í nafninu."
+                result={namingResult('groups')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="⭕"
+                data-level-card="rings"
+                onClick={() => open('rings')}
+                title={PRACTICES.rings.title}
+                subtitle="Hringur eða keðja?"
+                description="Ræður hringurinn eða keðjan nafninu? Merktu kolefnin, númeraðu þau og settu nafnið saman."
+                result={namingResult('rings')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="⛓️"
+                data-level-card="bonds"
+                onClick={() => open('bonds')}
+                title={PRACTICES.bonds.title}
+                subtitle="Hvar er tengið?"
+                description="Finndu lengstu keðjuna sem tvítengið er í, númeraðu hana þannig að tengið fái lægstu tölu og settu nafnið saman."
+                result={namingResult('bonds')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="🔘"
+                data-level-card="benzene"
+                onClick={() => open('benzene')}
+                title={PRACTICES.benzene.title}
+                subtitle="Bensen og fenýl"
+                description="Hringur með hring teiknuðum inni í er bensenhringur. Nefndu sameindir þar sem hann ræður nafninu og þar sem hann er hliðarhópur."
+                result={namingResult('benzene')}
+              />
+            </MenuPart>
 
-          <MenuPart id="virknihopar" title="Virknihópar">
-            <MenuCard
-              tone={3}
-              icon="⚙️"
-              data-level-card="level3"
-              onClick={() => open('level3')}
-              title={LEVEL3_TITLE}
-              description="Fimm virknihópar, nöfn þeirra og formúlur. Eter, amín og amíð fylgja sem ítarefni, ásamt cis og trans."
-              result={levelResult(3)}
-            />
+            <MenuPart id="virknihopar" title="Virknihópar">
+              <MenuCard
+                tone={3}
+                icon="⚙️"
+                data-level-card="level3"
+                onClick={() => open('level3')}
+                title={LEVEL3_TITLE}
+                description="Fimm virknihópar, nöfn þeirra og formúlur. Eter, amín og amíð fylgja sem ítarefni, ásamt cis og trans."
+                result={levelResult(3)}
+              />
 
-            {/* The booklet's five families with oxygen, drawn and named as the hydrocarbons
+              {/* The booklet's five families with oxygen, drawn and named as the hydrocarbons
                 above: the group the name ends on decides the numbering. */}
-            <MenuCard
-              tone="aefing"
-              icon="🧴"
-              data-level-card="alcohols"
-              onClick={() => open('alcohols')}
-              title={PRACTICES.alcohols.title}
-              subtitle="OH-hópur og C=O"
-              description="Finndu keðjuna sem OH-hópurinn eða C=O er á, númeraðu hana þannig að hópurinn fái lægstu tölu og veldu endinguna: -ól, -al eða -on."
-              result={namingResult('alcohols')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="🍋"
-              data-level-card="acids"
-              onClick={() => open('acids')}
-              title={PRACTICES.acids.title}
-              subtitle="Endingarnar -sýra og -at"
-              description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
-              result={namingResult('acids')}
-            />
-          </MenuPart>
+              <MenuCard
+                tone="aefing"
+                icon="🧴"
+                data-level-card="alcohols"
+                onClick={() => open('alcohols')}
+                title={PRACTICES.alcohols.title}
+                subtitle="OH-hópur og C=O"
+                description="Finndu keðjuna sem OH-hópurinn eða C=O er á, númeraðu hana þannig að hópurinn fái lægstu tölu og veldu endinguna: -ól, -al eða -on."
+                result={namingResult('alcohols')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="🍋"
+                data-level-card="acids"
+                onClick={() => open('acids')}
+                title={PRACTICES.acids.title}
+                subtitle="Endingarnar -sýra og -at"
+                description="Kolefnið í COOH er númer 1 og nafnið endar á -sýra. Í ester stendur hópurinn hinum megin við súrefnið fremst í nafninu, sem endar á -at."
+                result={namingResult('acids')}
+              />
+            </MenuPart>
 
-          {/* What the third-year elective adds in its first two weeks. It stands last and under
+            {/* What the third-year elective adds in its first two weeks. It stands last and under
               the course's name, so that a second-year student sees where their own part ends. */}
-          <MenuPart id="framhald" title="Framhald í EFNA3LÍ05">
-            <MenuCard
-              tone="aefing"
-              icon="🌿"
-              data-level-card="halogens"
-              onClick={() => open('halogens')}
-              title={PRACTICES.halogens.title}
-              subtitle="Klór, bróm, ísóprópýl og tert-bútýl"
-              description="Halógenatóm er hliðarhópur eins og metýl. Nefndu sameindir með halógenum og hliðarhópum sem eru sjálfir greinóttir."
-              result={namingResult('halogens')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="🐟"
-              data-level-card="amines"
-              onClick={() => open('amines')}
-              title={PRACTICES.amines.title}
-              subtitle="Súrefni í keðju og nituratóm"
-              description="Nefndu etera með -oxý- og veldu endinguna -amín eða -amíð. Hópur á nituratóminu fær N í stað tölu."
-              result={namingResult('amines')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="↔️"
-              data-level-card="forms"
-              onClick={() => open('forms')}
-              title={FORMS_TITLE}
-              subtitle="Rúmhverfur við tvítengi og á hring"
-              description="Hvaða efni eiga sér tvær hverfur? Þekktu cis og trans á teikningu og finndu hvor hópurinn hefur forgang þegar þau orð duga ekki."
-              result={namingResult('forms')}
-            />
-            <MenuCard
-              tone="aefing"
-              icon="🏗️"
-              data-level-card="structure"
-              onClick={() => open('structure')}
-              title={STRUCTURE_TITLE}
-              subtitle="Lestu nafnið og byggðu sameindina"
-              description="Veldu keðju eða hring og fjölda kolefna. Hengdu svo hópana á kolefnin sem tölurnar í nafninu vísa á."
-              result={namingResult('structure')}
-            />
-          </MenuPart>
+            <MenuPart id="framhald" title="Framhald í EFNA3LÍ05">
+              <MenuCard
+                tone="aefing"
+                icon="🌿"
+                data-level-card="halogens"
+                onClick={() => open('halogens')}
+                title={PRACTICES.halogens.title}
+                subtitle="Klór, bróm, ísóprópýl og tert-bútýl"
+                description="Halógenatóm er hliðarhópur eins og metýl. Nefndu sameindir með halógenum og hliðarhópum sem eru sjálfir greinóttir."
+                result={namingResult('halogens')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="🐟"
+                data-level-card="amines"
+                onClick={() => open('amines')}
+                title={PRACTICES.amines.title}
+                subtitle="Súrefni í keðju og nituratóm"
+                description="Nefndu etera með -oxý- og veldu endinguna -amín eða -amíð. Hópur á nituratóminu fær N í stað tölu."
+                result={namingResult('amines')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="↔️"
+                data-level-card="forms"
+                onClick={() => open('forms')}
+                title={FORMS_TITLE}
+                subtitle="Rúmhverfur við tvítengi og á hring"
+                description="Hvaða efni eiga sér tvær hverfur? Þekktu cis og trans á teikningu og finndu hvor hópurinn hefur forgang þegar þau orð duga ekki."
+                result={namingResult('forms')}
+              />
+              <MenuCard
+                tone="aefing"
+                icon="🏗️"
+                data-level-card="structure"
+                onClick={() => open('structure')}
+                title={STRUCTURE_TITLE}
+                subtitle="Lestu nafnið og byggðu sameindina"
+                description="Veldu keðju eða hring og fjölda kolefna. Hengdu svo hópana á kolefnin sem tölurnar í nafninu vísa á."
+                result={namingResult('structure')}
+              />
+            </MenuPart>
+          </CoreParts>
 
           {/* Why this matters + curriculum */}
           <div className="mt-6 bg-amber-50 p-4 rounded-lg border border-amber-200 phone:mt-4">

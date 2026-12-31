@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -105,6 +106,9 @@ const DEFAULT_PROGRESS: Progress = {
   level3Completed: false,
 };
 
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['Rafkleyfi', '3. Reikna styrk og þynningu', 'Jónir í lausn'];
+
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
   const { progress, updateProgress, resetProgress } = useGameProgress<Progress>(
@@ -190,90 +194,92 @@ function App() {
               Lærðu um mólstyrk, þynningu og lausnir
             </p>
 
-            <div className="space-y-4 phone:space-y-3">
-              {/* Nærmynd: the particles behind Rafkleyfi's three bulbs. Nothing in
+            <CoreParts titles={CORE}>
+              <div className="space-y-4 phone:space-y-3">
+                {/* Nærmynd: the particles behind Rafkleyfi's three bulbs. Nothing in
                   it is graded or stored. */}
-              <MenuCard
-                tone="naermynd"
-                data-level-card="naermynd"
-                onClick={() => setScreen('naermynd')}
-                title="Nærmynd"
-                subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, eind fyrir eind, og hvers vegna peran logar skært, dauft eða alls ekki."
-              />
+                <MenuCard
+                  tone="naermynd"
+                  data-level-card="naermynd"
+                  onClick={() => setScreen('naermynd')}
+                  title="Nærmynd"
+                  subtitle="Sjáðu jónirnar í natríumklóríði, ediksýru og glúkósa, eind fyrir eind, og hvers vegna peran logar skært, dauft eða alls ekki."
+                />
 
-              {/* Rafkleyfi (book ch. 11): what a solute becomes in water, before its amount is
+                {/* Rafkleyfi (book ch. 11): what a solute becomes in water, before its amount is
                   asked for. A practice, not a numbered part (Siggi, 2026-12-28). */}
-              <MenuCard
-                tone="aefing"
-                icon="💡"
-                data-level-card={0}
-                onClick={() => setScreen('level0')}
-                title="Rafkleyfi"
-                subtitle="Hvað verður um efnið þegar það leysist upp og leiðir lausnin rafstraum?"
-                description="Sterkur rafkleyfi, veikur rafkleyfi, órafkleyft efni"
-                result={levelResult(0)}
-              />
+                <MenuCard
+                  tone="aefing"
+                  icon="💡"
+                  data-level-card={0}
+                  onClick={() => setScreen('level0')}
+                  title="Rafkleyfi"
+                  subtitle="Hvað verður um efnið þegar það leysist upp og leiðir lausnin rafstraum?"
+                  description="Sterkur rafkleyfi, veikur rafkleyfi, órafkleyft efni"
+                  result={levelResult(0)}
+                />
 
-              {([1, 2, 3] as const).map((level) => (
-                <Fragment key={level}>
-                  {/* Kanna leysni: the solubility curves part 2's temperature
+                {([1, 2, 3] as const).map((level) => (
+                  <Fragment key={level}>
+                    {/* Kanna leysni: the solubility curves part 2's temperature
                       questions are read off, as a page to try things on. A card
                       of its own since 2026-12-24 (Siggi); nothing in it is
                       graded, so it shows `Lokið`. */}
-                  {level === 2 && (
+                    {level === 2 && (
+                      <MenuCard
+                        tone="kanna"
+                        data-level-card="kannaleysni"
+                        onClick={() => setScreen('kannaleysni')}
+                        title={KANNA_LEYSNI_TITLE}
+                        subtitle="Sjáðu hvernig hiti breytir leysni fastra efna og lofttegunda."
+                        result={progress.kannaLeysniCompleted ? resultLabel() : null}
+                      />
+                    )}
                     <MenuCard
-                      tone="kanna"
-                      data-level-card="kannaleysni"
-                      onClick={() => setScreen('kannaleysni')}
-                      title={KANNA_LEYSNI_TITLE}
-                      subtitle="Sjáðu hvernig hiti breytir leysni fastra efna og lofttegunda."
-                      result={progress.kannaLeysniCompleted ? resultLabel() : null}
+                      tone={level}
+                      icon={LEVEL_ICONS[level]}
+                      data-level-card={level}
+                      onClick={() => setScreen(`level${level}`)}
+                      title={LEVEL_TEXT[level].name}
+                      subtitle={LEVEL_TEXT[level].description}
+                      description={LEVEL_TEXT[level].details}
+                      result={levelResult(level)}
                     />
-                  )}
-                  <MenuCard
-                    tone={level}
-                    icon={LEVEL_ICONS[level]}
-                    data-level-card={level}
-                    onClick={() => setScreen(`level${level}`)}
-                    title={LEVEL_TEXT[level].name}
-                    subtitle={LEVEL_TEXT[level].description}
-                    description={LEVEL_TEXT[level].details}
-                    result={levelResult(level)}
-                  />
-                </Fragment>
-              ))}
+                  </Fragment>
+                ))}
 
-              {/* After part 3: the molarity of a salt is known, and here that of its ions. */}
-              <MenuCard
-                tone="aefing"
-                icon="🧂"
-                data-level-card="jonir"
-                onClick={() => setScreen('jonir')}
-                title={JONIR_TITLE}
-                subtitle="Hve margar jónir koma úr saltinu og hver er styrkur þeirra?"
-                result={
-                  progress.jonirTotal !== undefined
-                    ? resultLabel(progress.jonirCorrect, progress.jonirTotal)
-                    : null
-                }
-              />
+                {/* After part 3: the molarity of a salt is known, and here that of its ions. */}
+                <MenuCard
+                  tone="aefing"
+                  icon="🧂"
+                  data-level-card="jonir"
+                  onClick={() => setScreen('jonir')}
+                  title={JONIR_TITLE}
+                  subtitle="Hve margar jónir koma úr saltinu og hver er styrkur þeirra?"
+                  result={
+                    progress.jonirTotal !== undefined
+                      ? resultLabel(progress.jonirCorrect, progress.jonirTotal)
+                      : null
+                  }
+                />
 
-              {/* The bench for the class lab Blöndun lausna (April). Not a level:
+                {/* The bench for the class lab Blöndun lausna (April). Not a level:
                   it is never marked done. */}
-              <MenuCard
-                tone="tilraun"
-                data-level-card="lausnabekkur"
-                onClick={() => setScreen('lausnabekkur')}
-                title={LAUSNABEKKUR_TITLE}
-                subtitle="Verkleg æfing: Blöndun lausna"
-                description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku taktu svo hluta af henni með pípettu og þynntu upp í 250 mL."
-                result={
-                  progress.lausnabekkurTotal !== undefined
-                    ? resultLabel(progress.lausnabekkurCorrect, progress.lausnabekkurTotal)
-                    : null
-                }
-              />
-            </div>
+                <MenuCard
+                  tone="tilraun"
+                  data-level-card="lausnabekkur"
+                  onClick={() => setScreen('lausnabekkur')}
+                  title={LAUSNABEKKUR_TITLE}
+                  subtitle="Verkleg æfing: Blöndun lausna"
+                  description="Æfðu þig fyrir tilraunina: búðu til 0,1 M lausn úr föstu salti í mæliflösku taktu svo hluta af henni með pípettu og þynntu upp í 250 mL."
+                  result={
+                    progress.lausnabekkurTotal !== undefined
+                      ? resultLabel(progress.lausnabekkurCorrect, progress.lausnabekkurTotal)
+                      : null
+                  }
+                />
+              </div>
+            </CoreParts>
 
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju lausnir?</h2>

@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useMemo } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -93,6 +94,9 @@ const PHASES: {
     icon: '🎯',
   },
 ];
+
+/** The parts to take first in EFNA2MH03, from the list Siggi approved (2026-12-31). */
+const CORE = ['1. Leysnireglur og jónajöfnur', '3. Nettójónajafnan'];
 
 function App() {
   const [screen, setScreen] = useScreen<Screen>('menu', SCREENS);
@@ -199,56 +203,58 @@ function App() {
               lýst með jöfnu?
             </p>
 
-            <div className="space-y-4 phone:space-y-3">
-              {PHASES.map((phase) => (
-                <Fragment key={phase.id}>
-                  <MenuCard
-                    tone={phase.tone}
-                    icon={phase.icon}
-                    title={phase.name}
-                    subtitle={phase.description}
-                    result={sectionResult(phase.id)}
-                    data-phase-card={phase.id}
-                    onClick={() => setScreen(phase.id)}
-                  />
-                  {/* Nærmynd: the particles behind what the bench has just shown (Siggi,
-                      2026-12-28). Never marked done; nothing in it is graded. */}
-                  {phase.id === 'kanna' && (
+            <CoreParts titles={CORE}>
+              <div className="space-y-4 phone:space-y-3">
+                {PHASES.map((phase) => (
+                  <Fragment key={phase.id}>
                     <MenuCard
-                      tone="naermynd"
-                      title="Nærmynd"
-                      subtitle="Sjáðu blý(II)nítrat og kalíumjoðíð jón fyrir jón: sumar jónirnar mynda gult botnfall, hinar eru áfram í vatninu."
-                      data-phase-card="naermynd"
-                      onClick={() => setScreen('naermynd')}
+                      tone={phase.tone}
+                      icon={phase.icon}
+                      title={phase.name}
+                      subtitle={phase.description}
+                      result={sectionResult(phase.id)}
+                      data-phase-card={phase.id}
+                      onClick={() => setScreen(phase.id)}
                     />
-                  )}
-                </Fragment>
-              ))}
+                    {/* Nærmynd: the particles behind what the bench has just shown (Siggi,
+                      2026-12-28). Never marked done; nothing in it is graded. */}
+                    {phase.id === 'kanna' && (
+                      <MenuCard
+                        tone="naermynd"
+                        title="Nærmynd"
+                        subtitle="Sjáðu blý(II)nítrat og kalíumjoðíð jón fyrir jón: sumar jónirnar mynda gult botnfall, hinar eru áfram í vatninu."
+                        data-phase-card="naermynd"
+                        onClick={() => setScreen('naermynd')}
+                      />
+                    )}
+                  </Fragment>
+                ))}
 
-              {/* The rules put to use once the three parts are done: glasses
+                {/* The rules put to use once the three parts are done: glasses
                   with no label, told apart by what precipitates. */}
-              <MenuCard
-                tone="aefing"
-                icon="❓"
-                title={GLOSIN_TITLE}
-                subtitle="Ómerkt glös og merktar lausnir: finndu hvað er í hverju glasi."
-                result={sectionResult('glosin')}
-                data-phase-card="glosin"
-                onClick={() => setScreen('glosin')}
-              />
+                <MenuCard
+                  tone="aefing"
+                  icon="❓"
+                  title={GLOSIN_TITLE}
+                  subtitle="Ómerkt glös og merktar lausnir: finndu hvað er í hverju glasi."
+                  result={sectionResult('glosin')}
+                  data-phase-card="glosin"
+                  onClick={() => setScreen('glosin')}
+                />
 
-              {/* A practice, not a part (Siggi's Phase 4 ruling, 2026-11-15):
+                {/* A practice, not a part (Siggi's Phase 4 ruling, 2026-11-15):
                   the four kinds of reaction in book ch04/m68710, recognition only. */}
-              <MenuCard
-                tone="aefing"
-                icon="🧩"
-                title="Hvers konar hvarf?"
-                subtitle="Útfellingarhvarf, sýru-basa hvarf, redox-hvarf eða brunaefnahvarf"
-                result={sectionResult('flokkar')}
-                data-phase-card="flokkar"
-                onClick={() => setScreen('flokkar')}
-              />
-            </div>
+                <MenuCard
+                  tone="aefing"
+                  icon="🧩"
+                  title="Hvers konar hvarf?"
+                  subtitle="Útfellingarhvarf, sýru-basa hvarf, redox-hvarf eða brunaefnahvarf"
+                  result={sectionResult('flokkar')}
+                  data-phase-card="flokkar"
+                  onClick={() => setScreen('flokkar')}
+                />
+              </div>
+            </CoreParts>
 
             <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
               <h2 className="mb-2 font-semibold text-amber-800">Af hverju útfellingarhvörf?</h2>

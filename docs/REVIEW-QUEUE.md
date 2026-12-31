@@ -11407,6 +11407,17 @@ the card σ- og π-tengi í stærri sameindum, as part of svigrúmablöndun is C
 - [ ] Read the two part 3 cards and the opening pages, drafted by Claude. The parts are still called
       "3. Formleg hleðsla og vokmyndir" and "3. Svigrúmablöndun og skautun"; say if they should change.
 
+### C108. Aðalatriði: the core parts on the menus (2026-12-31)
+
+Siggi approved the list of core parts ("Core parts looks OK") and chose "Mark on the core cards". 26
+menus of the four spring courses carry it; `core-parts.test.tsx` holds the list.
+
+- [ ] Read the word and its line, drafted by Claude: "Aðalatriði" and "Byrjaðu á þessum hlutum ef
+      tíminn er naumur."
+- [ ] The autumn courses EFNA2AT02 and EFNA3JL05 have no marks yet. Their lists wait for the weekly
+      plans.
+- [ ] Look at one menu on a real phone and in Safari.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 import {
+  CoreParts,
   ErrorBoundary,
   Header,
   MenuCard,
@@ -143,6 +144,10 @@ function openedFromYear3(): boolean {
   return new URLSearchParams(window.location.search).get('ar') === '3';
 }
 
+/** The core parts in EFNA2EH05, and in EFNA3LÍ05 when the Year 3 list opened the game. */
+const CORE = ['1. VSEPR-kenning', '2. Spá fyrir um lögun', 'Skautuð eða óskautuð?'];
+const CORE_YEAR_3 = ['3. Svigrúmablöndun og skautun', 'σ- og π-tengi í stærri sameindum'];
+
 function App() {
   const [fromYear3] = useState(openedFromYear3);
   const gamesList = fromYear3 ? YEAR_3_LIST : OWN_LIST;
@@ -275,63 +280,65 @@ function App() {
             </p>
           )}
 
-          <div className="space-y-4 phone:space-y-3">
-            {/* Kanna stands first: its three predictions are the questions the levels answer. */}
-            <MenuCard
-              tone="kanna"
-              data-level-card="kanna"
-              onClick={() => setActiveLevel('kanna')}
-              title={KANNA_TITLE}
-              subtitle="Er sameind eins og myndin á blaðinu?"
-              description="Þrjár spár um horn milli tengja og um hvaða sameind snýr sér í rafsviði, áður en reglurnar koma til sögunnar."
-              result={progress.kannaCompleted ? resultLabel() : null}
-            />
-            {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
+          <CoreParts titles={fromYear3 ? CORE_YEAR_3 : CORE}>
+            <div className="space-y-4 phone:space-y-3">
+              {/* Kanna stands first: its three predictions are the questions the levels answer. */}
               <MenuCard
-                key={level}
-                tone={level}
-                icon={icon}
-                data-level-card={level}
-                onClick={() => setActiveLevel(mode)}
-                title={title}
-                subtitle={subtitle}
-                description={description}
-                {...(level === 3 && fromYear3 ? YEAR_3_PART3 : {})}
-                result={levelResult(level)}
+                tone="kanna"
+                data-level-card="kanna"
+                onClick={() => setActiveLevel('kanna')}
+                title={KANNA_TITLE}
+                subtitle="Er sameind eins og myndin á blaðinu?"
+                description="Þrjár spár um horn milli tengja og um hvaða sameind snýr sér í rafsviði, áður en reglurnar koma til sögunnar."
+                result={progress.kannaCompleted ? resultLabel() : null}
               />
-            ))}
-            {/* The practice of part 3's polarity: the arrows are added in the shape. */}
-            <MenuCard
-              tone="aefing"
-              icon="🧲"
-              data-level-card="skautun"
-              onClick={() => setActiveLevel('skautun')}
-              title={SKAUTUN_TITLE}
-              description="Átta sameindir. Leggðu tvískautsvægi tengjanna saman í lögun sameindarinnar og segðu hvar neikvæði endinn er."
-              result={
-                progress.skautunTotal !== undefined
-                  ? resultLabel(progress.skautunCorrect, progress.skautunTotal)
-                  : null
-              }
-            />
-            {/* Part 3's σ and π questions asked of whole molecules (EFNA3LÍ05's third week), so
+              {LEVELS.map(({ level, mode, icon, title, subtitle, description }) => (
+                <MenuCard
+                  key={level}
+                  tone={level}
+                  icon={icon}
+                  data-level-card={level}
+                  onClick={() => setActiveLevel(mode)}
+                  title={title}
+                  subtitle={subtitle}
+                  description={description}
+                  {...(level === 3 && fromYear3 ? YEAR_3_PART3 : {})}
+                  result={levelResult(level)}
+                />
+              ))}
+              {/* The practice of part 3's polarity: the arrows are added in the shape. */}
+              <MenuCard
+                tone="aefing"
+                icon="🧲"
+                data-level-card="skautun"
+                onClick={() => setActiveLevel('skautun')}
+                title={SKAUTUN_TITLE}
+                description="Átta sameindir. Leggðu tvískautsvægi tengjanna saman í lögun sameindarinnar og segðu hvar neikvæði endinn er."
+                result={
+                  progress.skautunTotal !== undefined
+                    ? resultLabel(progress.skautunCorrect, progress.skautunTotal)
+                    : null
+                }
+              />
+              {/* Part 3's σ and π questions asked of whole molecules (EFNA3LÍ05's third week), so
                 Ítarefni in EFNA2EH05. */}
-            <MenuCard
-              tone="aefing"
-              extra={!fromYear3}
-              icon="💊"
-              data-level-card="bonds"
-              onClick={() => setActiveLevel('bonds')}
-              title={BONDS_TITLE}
-              subtitle="Frá asetóni til parasetamóls"
-              description="Merktu svigrúmablöndun hvers kolefnis á grindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
-              result={
-                progress.bondsTotal !== undefined
-                  ? resultLabel(progress.bondsCorrect, progress.bondsTotal)
-                  : null
-              }
-            />
-          </div>
+              <MenuCard
+                tone="aefing"
+                extra={!fromYear3}
+                icon="💊"
+                data-level-card="bonds"
+                onClick={() => setActiveLevel('bonds')}
+                title={BONDS_TITLE}
+                subtitle="Frá asetóni til parasetamóls"
+                description="Merktu svigrúmablöndun hvers kolefnis á grindarmynd og teldu öll σ- og π-tengin, líka þau sem teikningin sýnir ekki."
+                result={
+                  progress.bondsTotal !== undefined
+                    ? resultLabel(progress.bondsCorrect, progress.bondsTotal)
+                    : null
+                }
+              />
+            </div>
+          </CoreParts>
 
           {/* Geometry reference */}
           <div className="mt-6 bg-warm-50 p-4 rounded-xl phone:mt-4">
