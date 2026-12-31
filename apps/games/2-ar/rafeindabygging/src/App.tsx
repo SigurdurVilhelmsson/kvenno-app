@@ -10,10 +10,12 @@ import {
   bestCorrect,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { BlokkirScreen } from './components/BlokkirScreen';
 import { EdalgosScreen } from './components/EdalgosScreen';
 import { GILDI_TITLE, GildiScreen } from './components/GildiScreen';
@@ -40,6 +42,7 @@ const SCREENS = [
   'blokkir',
   'gildi',
   'edalgos',
+  'blad',
 ] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
@@ -172,6 +175,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'kanna') {
     return (
       <main className={SECTION_PAGE}>
@@ -375,6 +379,7 @@ function App() {
                     : null
                 }
               />
+              <PaperCard onClick={() => setActiveLevel('blad')} />
 
               {/* Last, as the names and order Siggi approved on 2026-12-28 have it: the short form for
                 the elements past strontíum, with the d and f blocks (EFNA3RL05's first week). Counted

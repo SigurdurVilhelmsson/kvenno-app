@@ -654,6 +654,14 @@ The ball-and-stick chains are shaded, as every drawing in the games is (`docs/dr
 ground. The balls carry letters, so they take the paints made for that (`components/balls.ts`),
 which keep the letters' contrast. The line drawings are the book's notation and are unchanged.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: three drawings from a name, the three substances C₅H₁₂,
+and three wrong names to correct. Nothing is counted, so it ends `Lokið`. The screen is shared
+(`@shared/components/PaperTasks`). None of it comes from a class test. `paper-tasks.test.tsx` plays
+the section and works out every sum again.
+
 ## Open
 
 - **The old repo's `Level4.tsx` for this game was never carried over** (`ORPHANED_GAMES_ASSESSMENT.md`

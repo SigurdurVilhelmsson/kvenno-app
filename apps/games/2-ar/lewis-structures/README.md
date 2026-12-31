@@ -313,6 +313,15 @@ measured bonds, one stick for each shared pair:
 Every Lewis formula in the levels and in Besta myndin is notation and is drawn as the book prints
 it.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: two Lewis-myndir with the electron count, formal charge on
+two orders of the same atoms, and grindarorka in words. No vokmyndir, since those are Ítarefni here.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`). None
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum
+again.
+
 ## Open
 
 - **Rulings and wording for Siggi** from the move onto the one interface are in

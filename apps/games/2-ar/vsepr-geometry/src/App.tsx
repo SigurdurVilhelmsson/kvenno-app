@@ -9,10 +9,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { BondsScreen } from './components/BondsScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
@@ -27,7 +29,16 @@ import { SKAUTUN_TITLE } from './data/skautun';
 
 type LevelNumber = 1 | 2 | 3;
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS = ['menu', 'level1', 'level2', 'level3', 'kanna', 'skautun', 'bonds'] as const;
+const SCREENS = [
+  'menu',
+  'level1',
+  'level2',
+  'level3',
+  'kanna',
+  'skautun',
+  'blad',
+  'bonds',
+] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
 /** The page a section without a level's own frame stands on. */
@@ -195,6 +206,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
@@ -320,6 +332,7 @@ function App() {
                     : null
                 }
               />
+              <PaperCard onClick={() => setActiveLevel('blad')} />
               {/* Part 3's σ and π questions asked of whole molecules (EFNA3LÍ05's third week), so
                 Ítarefni in EFNA2EH05. */}
               <MenuCard

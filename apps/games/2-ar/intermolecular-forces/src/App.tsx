@@ -7,10 +7,12 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { FASAR_TITLE, FasarScreen } from './components/FasarScreen';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LAUSNIR_TITLE, LausnirScreen } from './components/LausnirScreen';
@@ -35,6 +37,7 @@ const SCREENS = [
   'level1',
   'level2',
   'level3',
+  'blad',
 ] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
@@ -135,6 +138,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'kanna') {
     return <KannaScreen onBack={toMenu} onComplete={() => updateProgress({ kannaDone: true })} />;
   }
@@ -323,6 +327,7 @@ function App() {
                 result={progress.leysniDone ? resultLabel() : null}
               />
 
+              <PaperCard onClick={() => setActiveLevel('blad')} />
               {/* Colligative properties (ch. 11.4), beyond the course, so the last card. */}
               <MenuCard
                 tone="aefing"

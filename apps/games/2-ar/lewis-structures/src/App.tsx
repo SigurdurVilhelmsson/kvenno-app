@@ -9,11 +9,13 @@ import {
   MoreGamesLink,
   resultLabel,
 } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
 import { BestaScreen } from './components/BestaScreen';
+import { BladScreen } from './components/BladScreen';
 import { GrindarorkaScreen } from './components/GrindarorkaScreen';
 import { Level1, LEVEL1_TITLE } from './components/Level1';
 import { Level2, LEVEL2_TITLE } from './components/Level2';
@@ -35,6 +37,7 @@ const SCREENS = [
   'besta',
   'tegundir',
   'grindarorka',
+  'blad',
 ] as const;
 type ActiveLevel = (typeof SCREENS)[number];
 
@@ -176,6 +179,7 @@ function App() {
     return resultLabel(progress[`level${level}Correct`], progress[`level${level}Total`]);
   };
 
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'level1') {
     return <Level1 onBack={toMenu} onComplete={(c, n) => recordLevel(1, c, n)} />;
   }
@@ -349,6 +353,7 @@ function App() {
                     : null
                 }
               />
+              <PaperCard onClick={() => setActiveLevel('blad')} />
             </div>
           </CoreParts>
 

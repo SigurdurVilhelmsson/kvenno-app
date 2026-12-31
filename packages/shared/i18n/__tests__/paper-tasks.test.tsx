@@ -22,7 +22,14 @@ const GAMES = [
   '1-ar/takmarkandi',
   '1-ar/lausnir',
   '1-ar/utfellingarhvorf',
+  '2-ar/hess-law',
+  '2-ar/organic-nomenclature',
   '2-ar/kinetics',
+  '2-ar/rafeindabygging',
+  '2-ar/redox-reactions',
+  '2-ar/lewis-structures',
+  '2-ar/vsepr-geometry',
+  '2-ar/intermolecular-forces',
 ];
 const src = (game: string) => join(__dirname, '../../../../apps/games', game, 'src');
 const tasksOf = async (game: string) =>

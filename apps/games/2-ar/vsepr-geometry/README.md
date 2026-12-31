@@ -400,6 +400,14 @@ three").
 neðar`; it said `3. röð`.
 - **`í einu plani`** for a flat arrangement, the book's word; the game also said `slétta`.
 
+## Leystu á blaði (2026-12-31)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: three molecules of one electron-pair geometry, polarity
+from shape, and why an angle shrinks. No svigrúmablöndun, since that is Ítarefni here. Nothing is
+counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`). None of it
+comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 Also open, tracked elsewhere: the hand checks in `docs/REVIEW-QUEUE.md` B, and the no-WebGL panel's

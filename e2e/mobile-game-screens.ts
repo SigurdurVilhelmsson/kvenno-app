@@ -9492,6 +9492,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/kinetics': [
     {
@@ -10719,6 +10721,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         { clickRole: ['button', 'Sýna útreikninginn'] },
       ],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/vsepr-geometry': [
     {
@@ -11543,6 +11547,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'σ- og π-tengi — niðurstaða',
       steps: [...bondsToCount(5), ...BONDS_COUNT, ...bondsLeave('Sjá niðurstöður')],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/intermolecular-forces': [
     {
@@ -12176,6 +12182,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Valmynd eftir æfinguna (N af 8 rétt)',
       steps: [...vtPast(8), { clickRole: ['button', 'Til baka í valmynd'] }, { wait: 300 }],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/organic-nomenclature': [
     {
@@ -13170,6 +13178,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Frá nafni til byggingar — niðurstaða',
       steps: [...structureTo(7), ...STRUCTURE_WRONG, ...FORMS_NEXT, SETTLE],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/redox-reactions': [
     {
@@ -13875,6 +13885,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Jöfnur í basískri lausn — svarið',
       steps: [...redoxItem('basi', 14), ...itemTwice([])],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '2-ar/rafeindabygging': [
     {
@@ -14613,6 +14625,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/ph-titration': [
     {
