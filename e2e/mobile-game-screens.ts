@@ -980,6 +980,18 @@ const ORKURIT_ANSWERS: ScreenStep[] = [
   { fill: ['[data-lab-field] input', '1'] },
   { fill: ['[data-lab-field] input', '1'] },
 ];
+/** Leystu á blaði in Hvarfhraði: task n, with the answer open. */
+const BLAD_OPEN: ScreenStep[] = [{ css: '[data-level-card="blad"]' }, { wait: 450 }];
+const BLAD_ANSWER: ScreenStep[] = [{ clickRole: ['button', 'Sjá lausnina'] }, { wait: 500 }];
+const bladAnswer = (n: number): ScreenStep[] => [
+  ...BLAD_OPEN,
+  ...Array.from({ length: n - 1 }, (): ScreenStep[] => [
+    ...BLAD_ANSWER,
+    { clickRole: ['button', 'Næsta'] },
+    { wait: 450 },
+  ]).flat(),
+  ...BLAD_ANSWER,
+];
 const orkuritItem = (n: number): ScreenStep[] => [
   ...ORKURIT_OPEN,
   { clickRole: ['button', 'Byrja'] },
@@ -10068,6 +10080,15 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...orkuritItem(6), { fill: ['[data-lab-field] input', '40'] }, ...ORKURIT_CHECK],
     },
     { name: 'Orkurit — ferlar til að velja úr', steps: orkuritItem(8) },
+    // Leystu á blaði (2026-12-31), solved on paper: no verdict, so no play loop.
+    { name: 'Blað — verkefni', steps: BLAD_OPEN },
+    { name: 'Blað — lausn á hraðalögmáli', steps: bladAnswer(1) },
+    { name: 'Blað — lausn með orkuriti', steps: bladAnswer(2) },
+    { name: 'Blað — útskýring', steps: bladAnswer(3) },
+    {
+      name: 'Blað — lokið',
+      steps: [...bladAnswer(3), { clickRole: ['button', 'Sjá niðurstöður'] }, { wait: 300 }],
+    },
   ],
   '2-ar/lewis-structures': [
     {

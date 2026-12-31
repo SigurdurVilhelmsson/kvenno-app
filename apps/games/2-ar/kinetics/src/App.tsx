@@ -12,6 +12,7 @@ import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { ARRHENIUS_TITLE, HEILDUN_TITLE, HeildunScreen } from './components/HeildunScreen';
 import { HRADABEKKUR_TITLE, Hradabekkur } from './components/Hradabekkur';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
@@ -19,6 +20,7 @@ import { LEVEL2_TITLE, Level2 } from './components/Level2';
 import { LEVEL3_TITLE, Level3 } from './components/Level3';
 import { NaermyndScreen } from './components/NaermyndScreen';
 import { OrkuritScreen } from './components/OrkuritScreen';
+import { BLAD_TITLE } from './data/bladaverkefni';
 import { ORKURIT_TITLE } from './data/orkurit';
 
 type LevelNumber = 1 | 2 | 3;
@@ -29,6 +31,7 @@ const SCREENS = [
   'arrhenius',
   'heildun',
   'orkurit',
+  'blad',
   'hradabekkur',
   'level1',
   'level2',
@@ -169,6 +172,7 @@ function App() {
       />
     );
   }
+  if (activeLevel === 'blad') return <BladScreen onBack={toMenu} />;
   if (activeLevel === 'naermynd') {
     return <NaermyndScreen onBack={toMenu} />;
   }
@@ -289,6 +293,18 @@ function App() {
                     ? resultLabel(progress.orkuritCorrect, progress.orkuritTotal)
                     : null
                 }
+              />
+
+              {/* A sample (2026-12-31): tasks solved on paper and compared with a model answer. It
+                has no count and saves none. */}
+              <MenuCard
+                tone="aefing"
+                icon="📝"
+                data-level-card="blad"
+                onClick={() => setActiveLevel('blad')}
+                title={BLAD_TITLE}
+                subtitle="Þú þarft blað, blýant og reiknivél"
+                description="Reiknaðu, teiknaðu og útskýrðu eins og á prófi. Berðu svo blaðið saman við lausn."
               />
 
               {/* The bench for the class lab Tilraun 2, Hraði efnahvarfa (February). Not a level:
