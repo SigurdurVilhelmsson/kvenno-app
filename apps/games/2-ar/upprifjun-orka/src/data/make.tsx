@@ -317,7 +317,7 @@ export function rateConstant(p: { id: string; orders: Orders; k: number; at: Ord
         })),
         {
           id: 'product',
-          text: `${threeFigures(rate / (at[0] * at[1]) / at[0] ** 2)} ${unit}`,
+          text: text(rate / (at[0] * at[1]) / at[0] ** 2, unit),
           why: 'Settu styrkina inn í hraðalögmálið með réttum veldisvísum og einangraðu k.',
         },
       ],

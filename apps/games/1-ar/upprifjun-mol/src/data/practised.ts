@@ -34,6 +34,6 @@ export const PRACTISED = {
   yield: section('Takmarkandi hvarfefni', 'takmarkandi', 'level3', '3. Heimtur í grömmum'),
   precipitate: section('Útfellingarhvörf', 'utfellingarhvorf', 'aefa', '2. Auðleyst eða torleyst?'),
   netIonic: section('Útfellingarhvörf', 'utfellingarhvorf', 'beita', '3. Nettójónajafnan'),
-  ions: section('Lausnir', 'lausnir', 'lausnabekkur', 'Lausnatilraunin'),
+  ions: section('Lausnir', 'lausnir', 'jonir', 'Jónir í lausn'),
   solutions: section('Lausnir', 'lausnir', 'level3', '3. Reikna styrk og þynningu'),
 } satisfies Record<string, Practised>;

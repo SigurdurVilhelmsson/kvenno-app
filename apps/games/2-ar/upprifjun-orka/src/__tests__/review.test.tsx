@@ -54,6 +54,8 @@ describe.each(SETS)('$title', ({ title, topics }) => {
         // No two options may read the same: one would be right and the other marked wrong.
         const options = game.ui.queryAllByRole('radio').map((radio) => radio.textContent!.trim());
         expect(new Set(options).size, game.itemId()).toBe(options.length);
+        // A value put in a sentence without its text prints as [object Object].
+        expect(document.body.textContent, game.itemId()).not.toContain('[object');
         game.answer(true);
         game.press('Athuga');
         expect(game.verdict(), game.itemId()).toContain('Rétt!');
