@@ -11,6 +11,7 @@ import { HAND_INS, LABS } from '../data/labs';
 import { NOT_GRADE, ReportsPage, labsFor, progressWords } from '../pages/ReportsPage';
 import { ReviewError, type Review, type ReviewRequest } from '../review/assess';
 import { savedReviews } from '../review/history';
+import type { Check } from '../review/names';
 import type { Assessment, CriterionResult, Progress, RowSuggestion, View } from '../review/types';
 
 expect.extend(toHaveNoViolations);
@@ -100,7 +101,13 @@ function choose(lab: RegExp, handIn: RegExp, file: File | null = report()) {
   fireEvent.click(screen.getByRole('radio', { name: lab }));
   fireEvent.click(screen.getByRole('radio', { name: handIn }));
   if (file) fireEvent.change(screen.getByLabelText('Skýrslan'), { target: { files: [file] } });
+  const alone = screen.getByRole('checkbox', { name: 'Ekkert samstarfsfólk' });
+  if (!(alone as HTMLInputElement).checked) fireEvent.click(alone);
 }
+
+const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
+const type = (label: string, value: string) =>
+  fireEvent.change(field(label), { target: { value } });
 
 const send = () => fireEvent.click(screen.getByRole('button', { name: 'Fara yfir skýrsluna' }));
 
@@ -207,6 +214,17 @@ describe('what the page offers', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Lokaskýrsla/ }));
     send();
     expect(screen.getByRole('alert').textContent).toBe('Veldu skrána með skýrslunni.');
+
+    fireEvent.change(field('Skýrslan'), { target: { files: [report()] } });
+    type('Höfundur', ' ');
+    send();
+    expect(screen.getByRole('alert').textContent).toBe('Skrifaðu nafn höfundar.');
+
+    type('Höfundur', 'Sýna Dæmisdóttir');
+    send();
+    expect(screen.getByRole('alert').textContent).toBe(
+      'Skrifaðu nöfn samstarfsfólks eða merktu við að það sé ekkert.'
+    );
     expect(review).not.toHaveBeenCalled();
   });
 
@@ -306,6 +324,130 @@ describe('while a report is read', () => {
     await screen.findByRole('status');
     expect(review).toHaveBeenCalledTimes(2);
     expect(review.mock.calls[1][0].report.name).toBe('Anna Jónsdóttir skýrsla.docx');
+  });
+});
+
+describe('the names to hide', () => {
+  const NAMES = { author: 'Sýna Dæmisdóttir', partners: ['Prófa Reynisdóttir', 'Máti Mælisson'] };
+  const check: Check = {
+    found: [
+      { kind: 'name', text: 'Kai Chen', around: 'Ég vann með Kai Chen í tilrauninni' },
+      { kind: 'name', text: 'Berg', around: 'Aðferð Berg er lýst' },
+    ],
+    absent: ['Máti Mælisson'],
+  };
+  const stopped = () => new ReviewError('Skoðaðu atriðin.', 422, { check });
+
+  function fill() {
+    choose(/Jafnvægi í efnahvörfum/, /Lokaskýrsla/);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Ekkert samstarfsfólk' }));
+    type('Höfundur', NAMES.author);
+    type('Samstarfsfólk', NAMES.partners.join(', '));
+  }
+
+  it('has the name on the account filled in for the author, to be changed', () => {
+    render(<ReportsPage />);
+    expect(field('Höfundur').value).toBe('Anna');
+    expect(field('Samstarfsfólk').value).toBe('');
+  });
+
+  it('go with the report', async () => {
+    held();
+    render(<ReportsPage />);
+    fill();
+    send();
+    await screen.findByRole('status');
+    expect(review.mock.calls[0][0].names).toEqual({ ...NAMES, hide: [], fine: [], absent: [] });
+  });
+
+  it('are none beside the author’s for somebody who worked alone, whatever was typed', async () => {
+    held();
+    render(<ReportsPage />);
+    fill();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Ekkert samstarfsfólk' }));
+    expect(field('Samstarfsfólk').disabled).toBe(true);
+    send();
+    await screen.findByRole('status');
+    expect(review.mock.calls[0][0].names.partners).toEqual([]);
+  });
+
+  it('ask about what the server noticed, hide it unless told otherwise, and send again', async () => {
+    review.mockRejectedValueOnce(stopped());
+    const { container } = render(<ReportsPage />);
+    fill();
+    send();
+
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Skoðaðu þetta fyrst' });
+    expect(document.activeElement).toBe(heading);
+    expect(await axe(container)).toHaveNoViolations();
+    const chen = screen.getByRole('group', { name: 'Nafn: Kai Chen' });
+    expect(chen.textContent).toContain('Ég vann með Kai Chen í tilrauninni');
+    const berg = screen.getByRole('group', { name: 'Nafn: Berg' });
+    for (const one of [chen, berg]) {
+      expect((within(one).getByRole('radio', { name: 'Fela' }) as HTMLInputElement).checked).toBe(
+        true
+      );
+    }
+    expect(screen.getByText('Máti Mælisson', { selector: 'li' })).toBeDefined();
+
+    held();
+    fireEvent.click(within(berg).getByRole('radio', { name: 'Má standa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Halda áfram' }));
+    await screen.findByRole('status');
+    expect(review).toHaveBeenCalledTimes(2);
+    expect(review.mock.calls[1][0]).toMatchObject({
+      lab: 'jafnvaegi',
+      handIn: 'lokaskyrsla',
+      names: { ...NAMES, hide: ['Kai Chen'], fine: ['Berg'], absent: ['Máti Mælisson'] },
+    });
+    expect(review.mock.calls[1][0].report).toBe(review.mock.calls[0][0].report);
+  });
+
+  it('can be put right from there, with everything else still chosen', async () => {
+    review.mockRejectedValueOnce(stopped());
+    render(<ReportsPage />);
+    fill();
+    send();
+    fireEvent.click(await screen.findByRole('button', { name: 'Breyta nöfnunum' }));
+    expect(field('Samstarfsfólk').value).toBe('Prófa Reynisdóttir, Máti Mælisson');
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    held();
+    type('Samstarfsfólk', 'Prófa Reynisdóttir, Mætti Mælisson');
+    send();
+    await screen.findByRole('status');
+    // What was asked about is asked again: the answers were about another try.
+    expect(review.mock.calls[1][0].names).toEqual({
+      author: NAMES.author,
+      partners: ['Prófa Reynisdóttir', 'Mætti Mælisson'],
+      hide: [],
+      fine: [],
+      absent: [],
+    });
+  });
+
+  it('are never kept in the browser', async () => {
+    review.mockResolvedValue(answer('jafnvaegi', 'lokaskyrsla', 'student'));
+    render(<ReportsPage />);
+    fill();
+    send();
+    await screen.findByRole('heading', { level: 2, name: /Jafnvægi í efnahvörfum ·/ });
+    expect(JSON.stringify({ ...localStorage })).not.toMatch(/Sýna|Prófa|Máti/);
+  });
+
+  it('are emptied for a teacher’s next report, and a student’s own are not', async () => {
+    for (const [view, author] of [
+      ['student', NAMES.author],
+      ['teacher', ''],
+    ] as const) {
+      review.mockResolvedValue(answer('jafnvaegi', 'lokaskyrsla', view));
+      render(<ReportsPage />);
+      fill();
+      send();
+      fireEvent.click(await screen.findByRole('button', { name: 'Fara yfir aðra skýrslu' }));
+      expect(field('Höfundur').value).toBe(author);
+      cleanup();
+    }
   });
 });
 

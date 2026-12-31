@@ -526,7 +526,8 @@ curl http://localhost:8000/health
 # AUTH_DISABLED=true in .env outside production; without either it answers 401.
 # The request is a form: the lab, the hand-in and the file. No prompt is accepted.
 curl -N -X POST http://localhost:8000/api/lab-reports/assess \
-  -F lab=orka -F handIn=drog-fraedikafla -F report=@skyrsla.pdf
+  -F lab=orka -F handIn=drog-fraedikafla -F report=@skyrsla.pdf \
+  -F 'names={"author":"Sýna Dæmisdóttir","partners":[]}'
 ```
 
 ## Architecture
@@ -569,11 +570,33 @@ generated `src/lib/lab-reports-data.ts`; the browser sends no prompt and no crit
 | -------------------- | ------------------------------------------------------------------------------------------- |
 | `lab`                | a lab's id, such as `orka`                                                                  |
 | `handIn`             | `drog-fraedikafla`, `drog-nidurstodukafla` or `lokaskyrsla`                                 |
-| `report`             | the file, `.pdf` or `.docx`                                                                 |
+| `names`              | whose names to take out of the report, as JSON (below)                                      |
+| `report`             | the file, `.docx`, `.odt` or `.pdf`                                                         |
 | `draft-<hand-in id>` | with `lokaskyrsla` only, optional: the draft handed in earlier, so the fixes can be counted |
 | `view`               | optional `student`: a teacher asking for the answer a student gets                          |
 
-At most 10 MB in all and 40 pages a document. A document needs a text layer: a scan is refused.
+At most 10 MB in all and 40 pages a document. A document needs a text layer: a scan is refused,
+and so is a file from Apple's Pages, with a message that says to export it.
+
+**Names never leave the server.** `names` is
+`{"author":"…","partners":["…"],"hide":["…"],"fine":["…"],"absent":["…"]}` (`names-form.ts`); only
+`author` is required. The name in the sign-in token is hidden too, as the author's, or as
+`Kennari` where a teacher is signed in.
+
+- `names.ts` finds each name in the report's text in every case form (`case-forms.ts`), with or
+  without its accents, broken over a line or run together with the word before it.
+- `pages.ts` draws each page as a picture and paints a grey box with a label (`[Höfundur]`,
+  `[Félagi 1]`) over each place. The model gets those pictures and the page's text with the same
+  labels. The uploaded file, its name and its properties are never sent.
+- What is left is looked through for a kennitala, an email address, a phone number, a common
+  Icelandic first name (`common-names.ts`) and a patronymic. If there is any, or if a name that
+  was given is not in the report, **nothing is sent**, no try is counted, and the answer is `422`
+  with what to look at: `{"error":"…","check":{"found":[{"kind","text","around"}],"absent":[]}}`.
+  The page asks the student and sends the report again with `hide`, `fine` and `absent` filled in.
+- The names are put back in the passages of the answer (`assess.ts`). Which label stands for whom
+  is held in memory while the one report is read, and nowhere else.
+- **It cannot see a name inside a photo or a screenshot.** The page asks students to leave those
+  out. The class, the date and the school's name are sent as they stand.
 
 **The answer.** A request that is refused gets ordinary JSON, `{ "error": "…" }`, with its status
 (400, 401, 413, 415, 422, 429, 503). One that is accepted gets `200` and
@@ -614,19 +637,19 @@ model has 240 seconds from the moment the report's turn comes.
 
 ### What is logged
 
-Nothing of a report: no text, no passage, no file name (a file's name often holds the student's).
+Nothing of a report: no text, no passage, no name, no file name (which often holds the student's).
 One line a read, with the model, why it stopped, the seconds it took and the token counts:
 
 ```bash
 sudo journalctl -u kvenno-backend | grep "\[lab-reports\]"
 ```
 
-### Word documents
+### Word and OpenDocument files
 
-A `.docx` is converted to PDF with LibreOffice for the model, with its own profile folder for
-each conversion and at most three at once. Its text is also read with pandoc, because
-LibreOffice's PDF holds no text for Word equations and the passages the model quotes are looked
-for in the text.
+A `.docx` or an `.odt` is converted to PDF with LibreOffice, with its own profile folder for each
+conversion and at most three at once, and the pages are drawn from that PDF with `pdfjs-dist` and
+the canvas it brings with it. Its text is also read with pandoc, because LibreOffice's PDF holds no
+text for Word equations and the passages the model quotes are looked for in the text.
 
 ### nginx
 

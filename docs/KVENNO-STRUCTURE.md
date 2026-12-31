@@ -239,6 +239,9 @@ Both LabReports and AI Tutor need to call the Claude API, but **API keys must NO
 >   `/api/analyze` and `/api/chat` samples below, and the `analyzeReport` helper under "Frontend
 >   Configuration", show endpoints that take a prompt from the browser; the server has none.
 > - The server takes no JSON body. An upload may be 10 MB in all.
+> - Since 2026-12-31 people's names are taken out of a report on the server before anything is
+>   sent to Claude, and put back in the answer (`server/README.md`, "Names never leave the
+>   server"). Claude gets pictures of the pages with the names covered, never the file.
 >
 > **Still accurate further down this section:** the `systemctl` / `journalctl` commands under
 > "Backend Management Commands" (the service name `kvenno-backend` is unchanged) and the
@@ -580,7 +583,8 @@ ssh siggi@kvenno.app \
 
 # Test from your local machine during development (AUTH_DISABLED=true in server/.env)
 curl -N -X POST http://localhost:8000/api/lab-reports/assess \
-  -F lab=orka -F handIn=drog-fraedikafla -F report=@skyrsla.pdf
+  -F lab=orka -F handIn=drog-fraedikafla -F report=@skyrsla.pdf \
+  -F 'names={"author":"Sýna Dæmisdóttir","partners":[]}'
 ```
 
 ### Troubleshooting

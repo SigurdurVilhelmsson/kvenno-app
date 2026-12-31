@@ -1,5 +1,6 @@
 /**
- * Turning an uploaded Word document into a PDF with LibreOffice, and into plain text with pandoc.
+ * Turning an uploaded Word or OpenDocument file into a PDF with LibreOffice, and into plain text
+ * with pandoc.
  *
  * Moved out of `index.ts` in December 2026, when the lab-report endpoint
  * (`lab-reports/route.ts`) began to convert uploads as well.
@@ -33,18 +34,18 @@ export function converterEnv(): NodeJS.ProcessEnv {
 }
 
 /**
- * Convert .docx to PDF using LibreOffice (headless mode)
+ * Convert a .docx or .odt to PDF using LibreOffice (headless mode)
  */
-export async function convertDocxToPdf(docxPath: string): Promise<string> {
-  const outputDir = path.dirname(docxPath);
-  const baseName = path.basename(docxPath, '.docx');
+export async function convertToPdf(documentPath: string): Promise<string> {
+  const outputDir = path.dirname(documentPath);
+  const baseName = path.basename(documentPath, path.extname(documentPath));
 
   // LibreOffice may handle filenames with multiple dots differently
   // Expected output, but LibreOffice might create a different filename
   const expectedPdfPath = path.join(outputDir, `${baseName}.pdf`);
 
-  console.log('[LibreOffice] Converting DOCX to PDF:', {
-    input: docxPath,
+  console.log('[LibreOffice] Converting to PDF:', {
+    input: documentPath,
     expectedOutput: expectedPdfPath,
     baseName,
   });
@@ -63,7 +64,7 @@ export async function convertDocxToPdf(docxPath: string): Promise<string> {
         'pdf',
         '--outdir',
         outputDir,
-        docxPath,
+        documentPath,
       ],
       { timeout: 30000, env: converterEnv() }
     );
@@ -117,7 +118,7 @@ export async function convertDocxToPdf(docxPath: string): Promise<string> {
   } catch (error: unknown) {
     console.error('LibreOffice conversion error:', error);
     const message = error instanceof Error ? error.message : 'Unknown error';
-    throw new Error(`Failed to convert DOCX to PDF: ${message}`, { cause: error });
+    throw new Error(`Failed to convert to PDF: ${message}`, { cause: error });
   } finally {
     release();
     await rm(profile, { recursive: true, force: true }).catch(() => undefined);
@@ -125,17 +126,22 @@ export async function convertDocxToPdf(docxPath: string): Promise<string> {
 }
 
 /**
- * The text of a Word document, as pandoc reads it: with the equations of Word's equation editor
+ * The text of a Word or OpenDocument file, as pandoc reads it: with the equations of Word's equation editor
  * written out, and each subscript where it stands. LibreOffice's PDF draws an equation without
  * putting its text in the page, so the PDF alone cannot say whether a quoted equation is there.
  *
  * Empty when pandoc is missing or cannot read the file; the caller then has the PDF's text alone.
  */
-export async function docxText(docxPath: string): Promise<string> {
+export async function documentText(documentPath: string): Promise<string> {
   try {
     const { stdout } = await execFileAsync(
       'pandoc',
-      [docxPath, '--from=docx', '--to=plain', '--wrap=none'],
+      [
+        documentPath,
+        `--from=${path.extname(documentPath) === '.odt' ? 'odt' : 'docx'}`,
+        '--to=plain',
+        '--wrap=none',
+      ],
       { timeout: 30000, env: converterEnv(), maxBuffer: 20 * 1024 * 1024 }
     );
     return stdout;

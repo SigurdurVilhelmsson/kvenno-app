@@ -15,8 +15,8 @@
 - Ubuntu 24.04
 - nginx
 - Node.js — see [Server runtime](#server-runtime) below
-- pandoc (for .docx equation extraction)
-- libreoffice (for .docx → PDF conversion)
+- pandoc (for the text and equations of .docx and .odt)
+- libreoffice (for .docx and .odt → PDF conversion; Ubuntu's `libreoffice` package has both)
 - systemd (for backend process management)
 
 ## Build

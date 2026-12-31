@@ -12,8 +12,10 @@ import {
   type HandIn,
   type Lab,
 } from '../lib/lab-reports-data.js';
+import type { ReportDocument, ReportPage } from './documents.js';
 import { ownText, secretsOf } from './guard.js';
 import type { Ask } from './model.js';
+import { restoreComment, restoreQuote, type Person } from './names.js';
 import { plan } from './prompt.js';
 import { searchable } from './quotes.js';
 import { readReply, type Judged } from './reply.js';
@@ -61,10 +63,30 @@ export type StudentAssessment = Omit<Assessment, 'rows' | 'reference' | 'chapter
 export interface AssessInput {
   lab: Lab;
   handIn: HandIn;
-  /** The hand-in itself. */
-  report: { pdf: Buffer; text: string };
+  /** The hand-in itself, with labels where names stood. */
+  report: Pick<ReportDocument, 'pages' | 'text' | 'places'>;
   /** Earlier drafts to read beside it, by hand-in id. */
-  drafts: Map<string, { pdf: Buffer }>;
+  drafts: Map<string, { pages: ReportPage[] }>;
+  /** Whose names were hidden, to put them back in the answer. */
+  people: Person[];
+}
+
+/** One verdict with the names back in it, as whoever handed in the report wrote them. */
+function named(entry: Judged, input: AssessInput): Judged {
+  const quote = (text: string) => restoreQuote(text, input.report.places);
+  const comment = (text: string) => restoreComment(text, input.people);
+  const back: Judged = { ...entry };
+  if (entry.quote) back.quote = quote(entry.quote);
+  if (entry.comment) back.comment = comment(entry.comment);
+  if (entry.teacher) {
+    back.teacher = { ...entry.teacher };
+    if (entry.teacher.quoteNotFound)
+      back.teacher.quoteNotFound = quote(entry.teacher.quoteNotFound);
+    if (entry.teacher.withheldComment) {
+      back.teacher.withheldComment = comment(entry.teacher.withheldComment);
+    }
+  }
+  return back;
 }
 
 export async function assess(
@@ -81,9 +103,9 @@ export async function assess(
       documents: [
         ...request.drafts.map((draft) => ({
           title: draft.title,
-          pdf: input.drafts.get(draft.id)!.pdf,
+          pages: input.drafts.get(draft.id)!.pages,
         })),
-        { title: handIn.title, pdf: report.pdf },
+        { title: handIn.title, pages: report.pages },
       ],
       instruction: request.instruction,
       schema: request.schema,
@@ -91,13 +113,14 @@ export async function assess(
     signal
   );
 
+  // The check for each quote runs on the text the model read. Names go back in after it.
   const judged = readReply(
     reply,
     request,
     searchable(report.text),
     secretsOf(lab),
     ownText(report.text)
-  );
+  ).map((entry) => named(entry, input));
   const byId = new Map(judged.map((entry) => [entry.id, entry]));
 
   const verdicts = new Map<string, Verdict>(judged.map((entry) => [entry.id, entry.status]));

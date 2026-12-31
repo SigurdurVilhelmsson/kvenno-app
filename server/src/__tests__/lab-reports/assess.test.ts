@@ -6,12 +6,13 @@ import { describe, expect, it } from 'vitest';
 
 import { assess, forStudent } from '../../lab-reports/assess.js';
 import { HAND_INS, LABS, MARK_ROWS } from '../../lib/lab-reports-data.js';
-import { RESULTS, THEORY } from '../test-report.js';
-import { QUOTE, STUDENT_KEYS, handInOf, keysIn, labOf, modelSaying } from './replies.js';
+import { hide, hidingFor, marksIn } from '../../lab-reports/names.js';
+import { AUTHOR, PARTNERS, RESULTS, THEORY, TITLE } from '../test-report.js';
+import { QUOTE, STUDENT_KEYS, handInOf, keysIn, labOf, modelSaying, type Said } from './replies.js';
 
 const text = [...THEORY, ...RESULTS].join('\n');
-const pdf = Buffer.from('%PDF-1.7 the report');
-const draftPdf = Buffer.from('%PDF-1.7 the draft');
+const pages = [{ picture: Buffer.from('the report'), text }];
+const draftPages = [{ picture: Buffer.from('the draft'), text: 'drög' }];
 const never = new AbortController().signal;
 
 const run = (
@@ -24,8 +25,9 @@ const run = (
     {
       lab: labOf(labId),
       handIn: handInOf(handInId),
-      report: { pdf, text },
-      drafts: new Map(drafts.map((id) => [id, { pdf: draftPdf }])),
+      report: { pages, text, places: [] },
+      drafts: new Map(drafts.map((id) => [id, { pages: draftPages }])),
+      people: [],
     },
     model.ask,
     never
@@ -66,9 +68,9 @@ describe('assess', () => {
     const model = modelSaying('orka', 'lokaskyrsla', ['drog-nidurstodukafla', 'drog-fraedikafla']);
     await run('orka', 'lokaskyrsla', model, ['drog-nidurstodukafla', 'drog-fraedikafla']);
     expect(model.requests[0].documents).toEqual([
-      { title: 'Drög að fræðikafla', pdf: draftPdf },
-      { title: 'Drög að niðurstöðukafla', pdf: draftPdf },
-      { title: 'Lokaskýrsla', pdf },
+      { title: 'Drög að fræðikafla', pages: draftPages },
+      { title: 'Drög að niðurstöðukafla', pages: draftPages },
+      { title: 'Lokaskýrsla', pages },
     ]);
   });
 
@@ -135,6 +137,62 @@ describe('assess', () => {
       'unmarked',
       'met',
     ]);
+  });
+});
+
+describe('names', () => {
+  const people = [
+    { label: 'Höfundur', names: [AUTHOR] },
+    { label: 'Félagi 1', names: [PARTNERS[0]] },
+    { label: 'Félagi 2', names: [PARTNERS[1]] },
+  ];
+  const written = [...TITLE, ...THEORY].join('\n');
+  const { text: hidden, places } = hide(written, marksIn(written, hidingFor(people)));
+  const read = (say: (n: number) => Said) => {
+    const model = modelSaying('orka', 'drog-fraedikafla', [], (asked) => say(asked.n));
+    return assess(
+      {
+        lab: labOf('orka'),
+        handIn: handInOf('drog-fraedikafla'),
+        report: { pages, text: hidden, places },
+        drafts: new Map(),
+        people,
+      },
+      model.ask,
+      never
+    );
+  };
+
+  it('are back in a quote as they stood, once the quote is found with labels in it', async () => {
+    const result = await read((n) =>
+      n === 1
+        ? { status: 'met', quote: 'Tilraunin var gerð með [Félagi 1] og [Félagi 2].' }
+        : { status: 'met', quote: '[Félagi 1] las af hitamælinum', comment: 'Gott hjá [Félagi 1].' }
+    );
+    const [first, second] = result.chapters[0].criteria;
+    expect(first).toMatchObject({
+      status: 'met',
+      quote: 'Tilraunin var gerð með Prófu og Máta.',
+    });
+    expect(second).toMatchObject({
+      status: 'met',
+      quote: 'Prófa las af hitamælinum',
+      comment: `Gott hjá ${PARTNERS[0]}.`,
+    });
+  });
+
+  it('are back in what only a teacher sees too', async () => {
+    const result = await read(() => ({
+      status: 'met',
+      quote: '[Félagi 2] skrifaði þetta hvergi í skýrslunni',
+      comment: '[Félagi 2] stóð sig vel.',
+    }));
+    expect(result.chapters[0].criteria[0].teacher).toEqual({
+      claimed: 'met',
+      quoteNotFound: expect.stringContaining('skrifaði þetta hvergi í skýrslunni'),
+      withheldComment: `${PARTNERS[1]} stóð sig vel.`,
+    });
+    expect(JSON.stringify(result)).not.toMatch(/\[Félagi|\[Höfundur/);
   });
 });
 

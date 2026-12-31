@@ -1,12 +1,17 @@
 /**
- * The one call to Claude: the request `prompt.ts` built and the report as PDFs in, the parsed
- * reply out.
+ * The one call to Claude: the request `prompt.ts` built and the report's pages in, the parsed reply
+ * out.
+ *
+ * The pages come as pictures and text with people's names already hidden (`documents.ts`). The
+ * uploaded file itself is never sent, nor its name, since both hold the student's.
  *
  * Everything the caller could pass that reaches the API is built on this server. A client names a
  * lab, a hand-in and a file, never a prompt.
  */
 
 import Anthropic from '@anthropic-ai/sdk';
+
+import type { ReportPage } from './documents.js';
 
 /** Why the model gave no usable reply, in a form the route turns into an answer. */
 export class ModelError extends Error {
@@ -27,8 +32,8 @@ export class ModelError extends Error {
 
 export interface ModelRequest {
   system: string;
-  /** The attached PDFs, in the order the instruction names them. */
-  documents: { title: string; pdf: Buffer }[];
+  /** What was handed in, in the order the instruction names it, page by page. */
+  documents: { title: string; pages: ReportPage[] }[];
   instruction: string;
   schema: Record<string, unknown>;
 }
@@ -83,6 +88,28 @@ export const askClaude: Ask = async (request, signal) => {
   }
 };
 
+/** One document as the API takes it: each page as a picture, then the text it holds. */
+export function contentOf(document: ModelRequest['documents'][number]) {
+  return document.pages.flatMap((page, index) => [
+    {
+      type: 'text' as const,
+      text: `Page ${index + 1} of ${document.pages.length} of the document „${document.title}“:`,
+    },
+    {
+      type: 'image' as const,
+      source: {
+        type: 'base64' as const,
+        media_type: 'image/jpeg' as const,
+        data: page.picture.toString('base64'),
+      },
+    },
+    {
+      type: 'text' as const,
+      text: `The text of that page:\n<page_text>\n${page.text}\n</page_text>`,
+    },
+  ]);
+}
+
 async function send(client: Anthropic, request: ModelRequest, signal: AbortSignal) {
   const started = Date.now();
   let message;
@@ -109,17 +136,7 @@ async function send(client: Anthropic, request: ModelRequest, signal: AbortSigna
           {
             role: 'user',
             content: [
-              ...request.documents.map((document) => ({
-                type: 'document' as const,
-                // The title is what the document is, never the uploaded file's name, which
-                // often holds the student's.
-                title: document.title,
-                source: {
-                  type: 'base64' as const,
-                  media_type: 'application/pdf' as const,
-                  data: document.pdf.toString('base64'),
-                },
-              })),
+              ...request.documents.flatMap(contentOf),
               { type: 'text' as const, text: request.instruction },
             ],
           },

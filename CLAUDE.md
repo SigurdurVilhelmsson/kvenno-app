@@ -299,9 +299,18 @@ are removed.** Those two passed on whatever prompt the browser sent, so a signed
 the key for anything, and the browser decided who was a teacher. The code is `server/src/lab-reports/`:
 
 - **The request is a form** (`multipart/form-data`): `lab` and `handIn` (ids from
-  `content/lab-reports/`), the file `report` (`.pdf` or `.docx`, 10 MB in all, 40 pages), and with
-  the final report an optional earlier draft as `draft-<hand-in id>`. No prompt is accepted: the
+  `content/lab-reports/`), the file `report` (`.docx`, `.odt` or `.pdf`, 10 MB in all, 40 pages),
+  `names`, and with the final report an optional earlier draft as `draft-<hand-in id>`. No prompt is accepted: the
   server builds it from the generated criteria (`prompt.ts`). The server takes no JSON body at all.
+- **People's names never leave the server** (Siggi, 2026-12-31: "Build the name swap"). `names`
+  holds the author's and the partners', as the student typed them. `names.ts` finds them in every
+  case form, and `pages.ts` paints a labelled box (`[Höfundur]`, `[Félagi 1]`) over each on a picture
+  of the page. **Claude gets those pictures and the labelled text, never the file**, whose
+  properties hold the author's name. A kennitala, an email address, a phone number or a name that is
+  left, or a typed name that is not in the report, stops it: `422` with a `check`, nothing sent,
+  no try counted. `assess.ts` puts the names back in the answer. A cover with no place on the page
+  throws: it fails closed, so keep it so. A name inside a photo is not found. Test with invented
+  names only.
 - **A refused request gets ordinary JSON with its status. An accepted one gets `200` and lines of
   JSON** (`application/x-ndjson`): `queued` with how many wait before it, `started`, `waiting`
   every 15 s, then `result` or `error`. The model reads at most four reports at once
@@ -313,7 +322,7 @@ the key for anything, and the browser decided who was a teacher. The code is `se
   from the teacher's reference. `suggest.ts` counts the level for each row of the marking sheet,
   in code. **The criteria name the chemistry, not the wording** (Siggi, 2026-12-25): the prompt says
   that other words, another order, another accepted term or another correct calculation meets one
-  just as well. A Word report is converted with LibreOffice for the model, and its text for the quote
+  just as well. A Word or OpenDocument report is converted with LibreOffice, and its text for the quote
   check is also read with pandoc, since LibreOffice's PDF holds no text for Word equations.
 - **A student's answer holds no level, point, row or reference** (`forStudent` in `assess.ts`;
   the tests hold it to a list of allowed keys). **Who is a teacher is decided on the server**, from
@@ -948,7 +957,8 @@ still behind the pause (`LAB_REPORTS_PAUSED` in `src/config/paused.ts`), which w
 prompt builders and the two year-specific pages are gone.
 
 - `src/pages/ReportsPage.tsx`: the student picks the lab (those of the year the build is for,
-  read from `VITE_BASE_PATH`), what is handed in (the three hand-ins) and the file, sees that
+  read from `VITE_BASE_PATH`), what is handed in (the three hand-ins) and the file, types the names
+  to hide (the author's is filled in from the account), sees that
   lab's checklist for that hand-in before anything is sent, then where the review stands, then
   the result chapter by chapter.
 - **A result is words, never a number**: `Komið`, `Að hluta`, `Vantar`, `Ekki metið` and
@@ -959,6 +969,10 @@ prompt builders and the two year-specific pages are gone.
   level for each row of the marking sheet, how its criteria fell, and the lab's reference; the
   teacher can switch to what the student would see. The page cuts a student's answer down to the
   parts a student may have (`asStudentSees`) before it shows or keeps it, whatever was sent.
+- **`Skoðaðu þetta fyrst`** (`src/review/parts/NamesCheck.tsx`) is what a `422` with a `check`
+  opens: each thing the server noticed is hidden (`Fela`) unless the reader says `Má standa`, and the
+  report goes again with the answers (`src/review/names.ts`). Nothing typed there is kept. A file from
+  Apple's Pages is refused before it is sent, with the way to export it.
 - `src/review/assess.ts` sends the form and reads the server's lines. **Files go under a neutral
   name** (`report.docx`), since a file's own name often holds the student's. The browser reads no
   file: pdf.js and its 1,2 MB worker are gone, and the site's CSP no longer names the CDN it came

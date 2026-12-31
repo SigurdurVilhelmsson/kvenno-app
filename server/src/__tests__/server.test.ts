@@ -10,7 +10,7 @@ import request from 'supertest';
 import type { HealthResponse } from '../types/index.js';
 import { modelSaying, streamed, type Loose } from './lab-reports/replies.js';
 import { bearer, useTestKeys } from './test-auth.js';
-import { THEORY, pdfOf } from './test-report.js';
+import { AUTHOR, PARTNERS, THEORY, TITLE, pdfOf } from './test-report.js';
 
 // Capture original env so we can restore after tests
 const ORIGINAL_CLAUDE_API_KEY = process.env.CLAUDE_API_KEY;
@@ -41,13 +41,18 @@ const linesOf = (res: request.Response): Loose[] =>
     .map((line) => JSON.parse(line) as Loose);
 
 /** A report handed in to the lab reports endpoint, as the page sends it. */
-const handIn = (report: Buffer, name = 'skyrsla.pdf') =>
+const handIn = (
+  report: Buffer,
+  name = 'skyrsla.pdf',
+  names: object = { author: AUTHOR, partners: [], absent: [AUTHOR] }
+) =>
   request(app)
     .post('/api/lab-reports/assess')
     .set('Authorization', bearer())
     .set('Origin', 'https://kvenno.app')
     .field('lab', 'orka')
     .field('handIn', 'drog-fraedikafla')
+    .field('names', JSON.stringify(names))
     .attach('report', report, name)
     .buffer(true)
     .parse((res, done) => {
@@ -179,8 +184,8 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
     }
   });
 
-  it('reads a report: the prompt is the server’s own, and the answer comes line by line', async () => {
-    const report = await pdfOf([THEORY]);
+  it('reads a report: the prompt is the server’s own, no name is sent, and the answer comes line by line', async () => {
+    const report = await pdfOf([[...TITLE, ...THEORY]]);
     const model = modelSaying('orka', 'drog-fraedikafla');
     const reply = await model.ask(
       { system: '', documents: [], instruction: '', schema: {} },
@@ -196,7 +201,10 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
     );
     vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
-    const res = await handIn(report, 'Jóna Jónsdóttir skýrsla.pdf');
+    const res = await handIn(report, `${AUTHOR} skýrsla.pdf`, {
+      author: AUTHOR,
+      partners: PARTNERS,
+    });
 
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/application\/x-ndjson/);
@@ -206,16 +214,23 @@ describe('POST /api/lab-reports/assess -- through the whole server', () => {
     expect(lines[1].assessment.chapters[0].criteria[0]).toMatchObject({ status: 'met' });
     expect(lines[1].assessment.rows).toBeUndefined();
 
-    // One call, with the criteria of this lab and hand-in and the report as a PDF.
+    // One call, with the criteria of this lab and hand-in, the page as a picture and its text.
     expect(sent).toHaveLength(1);
     const [body] = sent;
     expect(body.model).toBe('claude-opus-5-6');
     expect(body.system[0].text).toContain('Orka í efnahvörfum');
-    const [document] = body.messages[0].content;
-    expect(document).toMatchObject({ type: 'document', title: 'Drög að fræðikafla' });
-    expect(document.source.data).toBe(report.toString('base64'));
-    expect(JSON.stringify({ ...body, messages: null })).not.toContain('Jóna');
-    expect(JSON.stringify(body.messages[0].content.slice(1))).not.toContain('Jóna');
+    const content = body.messages[0].content as Loose[];
+    const pictures = content.filter((block) => block.type === 'image');
+    expect(pictures).toHaveLength(1);
+    expect(pictures[0].source.media_type).toBe('image/jpeg');
+    expect(content.some((block) => block.type === 'document')).toBe(false);
+
+    // Nothing the file holds goes as it was, and no name in any case form or in the file's name.
+    const everything = JSON.stringify(body);
+    expect(everything).not.toContain(report.toString('base64').slice(0, 60));
+    expect(everything).toContain('[Höfundur]');
+    expect(everything).toContain('[Félagi 1]');
+    expect(everything).not.toMatch(/Sýn[au]|Dæmis|Próf[au]\b|Reynis|Mát[ia]|Mælis/);
   });
 
   it('says only that it failed when the API answers with an error', async () => {

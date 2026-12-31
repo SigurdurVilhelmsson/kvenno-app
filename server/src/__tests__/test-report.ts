@@ -38,3 +38,14 @@ export const RESULTS = [
   'Hitinn hækkaði um 9,8 °C þegar NaOH leystist upp, svo leysingin er útvermin.',
   'Mólarleysnivarmi NaOH mældist 43,1 kJ/mól, sem er nálægt því sem búast mátti við.',
 ];
+
+/** The people in the made-up reports. Nobody has these names. */
+export const AUTHOR = 'Sýna Dæmisdóttir';
+export const PARTNERS = ['Prófa Reynisdóttir', 'Máti Mælisson'];
+
+/** The first lines of a report that says who wrote it and who they worked with, in two cases. */
+export const TITLE = [
+  `Höfundur: ${AUTHOR}`,
+  `Samstarfsfólk: ${PARTNERS.join(', ')}`,
+  'Tilraunin var gerð með Prófu og Máta. Prófa las af hitamælinum.',
+];

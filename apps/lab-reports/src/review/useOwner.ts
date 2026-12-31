@@ -8,3 +8,9 @@ export function useOwner(): string {
   const { accounts } = useMsal();
   return accounts[0]?.localAccountId ?? '';
 }
+
+/** The name on the signed-in account, to fill in for the author of a report. */
+export function useOwnName(): string {
+  const { accounts } = useMsal();
+  return accounts[0]?.name ?? '';
+}

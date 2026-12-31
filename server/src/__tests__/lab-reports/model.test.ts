@@ -16,8 +16,20 @@ import { streamed, type Loose } from './replies.js';
 const request: ModelRequest = {
   system: 'Criteria: 1. Kaflinn er samfelldur texti.',
   documents: [
-    { title: 'Drög að fræðikafla', pdf: Buffer.from('%PDF-1.7 drög') },
-    { title: 'Lokaskýrsla', pdf: Buffer.from('%PDF-1.7 lokaskýrsla') },
+    {
+      title: 'Drög að fræðikafla',
+      pages: [{ picture: Buffer.from('mynd af drögum'), text: 'Texti draganna.' }],
+    },
+    {
+      title: 'Lokaskýrsla',
+      pages: [
+        { picture: Buffer.from('mynd af fyrstu síðu'), text: 'Höfundur: [Höfundur]' },
+        {
+          picture: Buffer.from('mynd af annarri síðu'),
+          text: 'Í efnahvörfum verður orkubreyting.',
+        },
+      ],
+    },
   ],
   instruction: 'Judge „Lokaskýrsla“ against criteria 1 to 1.',
   schema: {
@@ -119,24 +131,33 @@ describe('what is sent', () => {
     ]);
   });
 
-  it('attaches the documents in order, each titled with what it is, before the instruction', async () => {
+  it('sends each page as a picture and its text, in order, before the instruction', async () => {
     await ask();
     const [message] = sent[0].body.messages;
     expect(sent[0].body.messages).toHaveLength(1);
     expect(message.role).toBe('user');
     expect(message.content.map((block: { type: string }) => block.type)).toEqual([
-      'document',
-      'document',
+      ...['text', 'image', 'text'],
+      ...['text', 'image', 'text'],
+      ...['text', 'image', 'text'],
       'text',
     ]);
-    expect(message.content[0].title).toBe('Drög að fræðikafla');
-    expect(message.content[1].title).toBe('Lokaskýrsla');
-    expect(message.content[1].source).toEqual({
+    const texts = message.content.map((block: { text?: string }) => block.text);
+    expect(texts[0]).toBe('Page 1 of 1 of the document „Drög að fræðikafla“:');
+    expect(texts[3]).toBe('Page 1 of 2 of the document „Lokaskýrsla“:');
+    expect(texts[5]).toContain('<page_text>\nHöfundur: [Höfundur]\n</page_text>');
+    expect(texts[6]).toBe('Page 2 of 2 of the document „Lokaskýrsla“:');
+    expect(message.content[7].source).toEqual({
       type: 'base64',
-      media_type: 'application/pdf',
-      data: Buffer.from('%PDF-1.7 lokaskýrsla').toString('base64'),
+      media_type: 'image/jpeg',
+      data: Buffer.from('mynd af annarri síðu').toString('base64'),
     });
-    expect(message.content[2].text).toBe(request.instruction);
+    expect(texts.at(-1)).toBe(request.instruction);
+  });
+
+  it('never sends a file, which would hold what is covered in the pictures', async () => {
+    await ask();
+    expect(JSON.stringify(sent[0].body)).not.toMatch(/"document"|application\/pdf|"file"/);
   });
 
   it('takes another model and effort from the environment', async () => {
