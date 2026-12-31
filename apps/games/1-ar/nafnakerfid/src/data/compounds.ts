@@ -620,13 +620,14 @@ export const COMPOUNDS: Compound[] = [
   },
   {
     formula: 'H₂S(aq)',
-    name: 'Vetnissúlfíðsýra',
+    // Siggi's ruling, 2026-12-31: the one binary acid named without the ending `sýra`.
+    name: 'Vetnissúlfíð',
     type: 'acid',
     category: 'sýra',
     difficulty: 'hard',
     elements: ['H', 'S'],
-    observable: 'Tvígild sýra: gas leyst í vatni',
-    why: 'Vetnis- + súlfíð + sýra.',
+    observable: 'Gas leyst í vatni',
+    why: 'Vetnis- + súlfíð. Hér er endingunni -sýra sleppt.',
   },
   {
     formula: 'H₂CO₃',

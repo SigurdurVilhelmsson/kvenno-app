@@ -341,6 +341,7 @@ hydrogen cyanide;vetnissýaníð
 hydrogen fluoride;vetnisflúoríð
 hydrogen phosphate;vetnisfosfat
 hydrogen sulfide;dívetnissúlfíð
+hydrosulfuric acid;vetnissúlfíð
 hydrogenation;vetnun
 hydrolysis;vatnsrof
 hydrophilic;vatnssækinn

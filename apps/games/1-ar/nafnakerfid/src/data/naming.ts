@@ -98,6 +98,9 @@ export const POLYATOMIC_IONS = [
  * `-sýrlingur` (brennisteinssýra, brennisteinssýrlingur). The stems are the book's,
  * including its exceptions: sulfate gives `brennisteins-`, nitrate `saltpéturs-`,
  * carbonate `kol-` and phosphate `fosfór-`. Year-1 plan item 13, 2026-11-15.
+ *
+ * One acid carries neither ending: H₂S(aq) is `vetnissúlfíð` (Siggi's ruling, 2026-12-31),
+ * where the book adds the ending `sýra`.
  */
 export const ACID_ENDINGS = ['sýra', 'sýrlingur'] as const;
 export const ACID_STEMS = ['vetnis', 'saltpéturs'] as const;

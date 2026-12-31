@@ -84,7 +84,8 @@ equality against `compound.name`, with only a Greek prefix's last vowel before `
 
 **Acids and hydrates came from the book, 2026-11-15** (year-1 plan item 13). `ch02/m68698` names
 both and the game had neither. Part 3's pool gains the book's nine acids (binary: vetnisklóríðsýra,
-vetnisbrómíðsýra, vetnissúlfíðsýra; oxo: kolsýra, saltpéturssýra and -sýrlingur, brennisteinssýra
+vetnisbrómíðsýra, and H₂S(aq), which is `vetnissúlfíð` without the ending since Siggi's
+ruling of 2026-12-31; oxo: kolsýra, saltpéturssýra and -sýrlingur, brennisteinssýra
 and -sýrlingur, fosfórsýra) and four hydrates (kopar(II)súlfat pentahýdrat and three more), so the
 pool is 65. `naming.ts` declares the new parts: `vetnis-` and `saltpéturs-` stems, `sýra` and
 `sýrlingur`, and the hydrate words (`pentahýdrat` …) as whole parts that carry their space, so a

@@ -14,7 +14,7 @@ import { focusTarget, useArmedAfter, useIsWide, useScreenTop } from '@shared/uti
 
 import { type Compound } from '../data/compounds';
 import { segmentName, type MorphemeKind } from '../data/naming';
-import { builderSlip } from '../utils/builderSlips';
+import { builderSlip, hasAcidEnding } from '../utils/builderSlips';
 import { dropEarlyClicks } from '../utils/dropEarlyClicks';
 import { distanceTable, editDistance } from '../utils/editDistance';
 import { foldPrefixVowel } from '../utils/nameMatch';
@@ -117,6 +117,8 @@ export function ruleFor(c: Compound): string {
   const caveat = hasIon ? ` ${POLYATOMIC_CAVEAT}` : '';
   if (c.category === 'hýdrat')
     return `Hýdrat: fyrst nafn efnisins án vatnsins og svo sérstakt orð úr grísku forskeyti og „hýdrat“. Forskeytið segir hve margar vatnssameindir fylgja hverri formúlueiningu.${caveat}`;
+  if (c.category === 'sýra' && !hasAcidEnding(c))
+    return 'Tvígild sýra er vetni og eitt annað frumefni, leyst í vatni. Þessi er undantekning: nafnið er vetnis- + nafn anjónarinnar, án endingarinnar -sýra.';
   if (c.category === 'sýra' && c.name.startsWith('Vetnis'))
     return 'Tvígild sýra er vetni og eitt annað frumefni, leyst í vatni: vetnis- + nafn anjónarinnar + sýra.';
   if (c.category === 'sýra')

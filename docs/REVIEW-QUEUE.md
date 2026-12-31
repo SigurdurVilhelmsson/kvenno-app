@@ -11429,8 +11429,9 @@ configuration, `áttuhvolf` for the octet, and each polarity arrow drawn beside 
 
 - [ ] Read the tasks, model answers and checklists. All were drafted by Claude.
 - [ ] Say whether the model answers show the working the way it is marked in class.
-- [ ] Say whether `áttureglan` and `Vetnissúlfíðsýra` (H₂S in water, in Nafnakerfið) keep their
-      names. Both were left as they are.
+- [x] The name of H₂S in water, in Nafnakerfið: `Vetnissúlfíð` ("Use vetnissúlfíð", Siggi,
+      2026-12-31), without the ending `sýra`. The gas is still `dívetnissúlfíð` everywhere.
+- [ ] Say whether `áttureglan` keeps its name. It was left as it is.
 - [ ] Try one on a real phone and in Safari.
 
 ## D. Work that needs no ruling

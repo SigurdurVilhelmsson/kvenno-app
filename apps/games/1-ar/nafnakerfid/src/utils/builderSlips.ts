@@ -1,5 +1,10 @@
 import { type Compound } from '../data/compounds';
-import { segmentName, type Morpheme, type MorphemeKind } from '../data/naming';
+import { ACID_ENDINGS, segmentName, type Morpheme, type MorphemeKind } from '../data/naming';
+
+/** Whether an acid's name ends in `sýra` or `sýrlingur`. H₂S(aq), `vetnissúlfíð`, does not. */
+export function hasAcidEnding(compound: Compound): boolean {
+  return ACID_ENDINGS.some((ending) => compound.name.toLowerCase().endsWith(ending));
+}
 
 /**
  * What a wrong name built in part 3 is told at the first `Athuga`: the first
@@ -27,6 +32,8 @@ export function builderSlip(compound: Compound, chosen: Pick<Morpheme, 'text' | 
 
   // The right parts, in another order.
   if (same(all(chosen), all(target))) {
+    if (acid && !hasAcidEnding(compound))
+      return 'Partarnir eru réttir en röðin ekki. Vetnið kemur fyrst.';
     if (acid) return 'Partarnir eru réttir en röðin ekki. Sýruendingin kemur síðast.';
     if (molecular)
       return 'Partarnir eru réttir en röðin ekki. Frumefnin standa í sömu röð og í formúlunni og hvert forskeyti beint fyrir framan frumefnið sem það telur.';
@@ -45,6 +52,10 @@ export function builderSlip(compound: Compound, chosen: Pick<Morpheme, 'text' | 
     return 'Þetta efni er ekki hýdrat: í formúlunni er ekkert kristalvatn (·H₂O).';
   if (!same(water[0], water[1]))
     return 'Hýdratorðið passar ekki. Forskeytið í því segir hve margar vatnssameindir fylgja hverri formúlueiningu.';
+
+  // The acid named without an ending: the general rule below would send the student wrong.
+  if (acid && !hasAcidEnding(compound))
+    return 'Þessi sýra er undantekning og fær enga sýruendingu. Nafnið er stofn vetnis og nafn anjónarinnar.';
 
   // An acid has a rule of its own, and none of the checks below describe it.
   if (acid)
