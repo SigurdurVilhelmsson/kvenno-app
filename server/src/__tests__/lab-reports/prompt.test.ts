@@ -115,6 +115,24 @@ describe('plan', () => {
     }
   });
 
+  it('says what a label is, and that hiding a name is no fault of the student, for every lab', () => {
+    for (const lab of LABS) {
+      for (const entry of HAND_INS) {
+        const { system } = plan(lab, entry, HAND_INS);
+        const names = system.slice(
+          system.indexOf('## Hidden names'),
+          system.indexOf('## Verdicts')
+        );
+        for (const label of ['[Höfundur]', '[Félagi 1]', '[Kennari]', '[Nafn]', '[Falið]']) {
+          expect(names).toContain(label);
+        }
+        expect(names).toContain('are never a fault');
+        expect(names).toContain('copy a label as it stands');
+        expect(names).toContain('use no label and no name');
+      }
+    }
+  });
+
   it("puts a lab's own entry under the rule of the standard it belongs to", () => {
     const request = plan(orka, handIn('drog-fraedikafla'), HAND_INS);
     expect(request.system).toContain(

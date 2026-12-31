@@ -1,20 +1,24 @@
 /**
  * One report sent to the server and its answer read back.
  *
- * The request is a form with the file itself: the browser reads nothing out of the report. A
- * request the server refuses comes back as ordinary JSON with its status. One it accepts comes
- * back as lines of JSON while the report is read: where it stands in line, that reading began,
+ * The request is a form with the file itself and the names to take out of it (`names.ts`): the
+ * browser reads nothing out of the report. A request the server refuses comes back as ordinary
+ * JSON with its status, and with a `check` where something in the report has to be looked at
+ * first. One it accepts comes back as lines of JSON while the report is read: where it stands in line, that reading began,
  * a line every fifteen seconds so the connection is kept, then the result or an error.
  */
 import { authHeaders } from '../utils/authToken';
+import { readCheck, type Check, type Names } from './names';
 import type { Assessment, Progress, StreamLine, View } from './types';
 
 /** The file types the server takes. */
-export const ACCEPTED = ['.docx', '.pdf'] as const;
+export const ACCEPTED = ['.docx', '.odt', '.pdf'] as const;
 export const MAX_BYTES = 10 * 1024 * 1024;
 
 export const MESSAGES = {
-  fileType: 'Skráin þarf að vera Word-skjal (.docx) eða PDF.',
+  fileType: 'Skráin þarf að vera Word-skjal (.docx), OpenDocument-skjal (.odt) eða PDF.',
+  pagesApp:
+    'Ekki er hægt að lesa skjal úr Pages. Flyttu það út úr Pages sem Word eða PDF og sendu þá skrá.',
   tooLarge: 'Skrárnar eru of stórar. Þær mega mest vera 10 MB samtals.',
   offline: 'Ekki náðist samband við þjóninn. Athugaðu nettenginguna og reyndu aftur.',
   cutOff: 'Sambandið slitnaði áður en svarið barst. Reyndu aftur.',
@@ -25,6 +29,7 @@ export interface ReviewRequest {
   lab: string;
   handIn: string;
   report: File;
+  names: Names;
   /** Earlier drafts to read beside a final report, by hand-in id. */
   drafts?: Record<string, File | undefined>;
 }
@@ -37,15 +42,18 @@ export interface Review {
 /** A review that did not end in a result, with the sentence to show. */
 export class ReviewError extends Error {
   readonly status?: number;
+  /** What has to be looked at first, where that is why the report was not sent on. */
+  readonly check?: Check;
 
-  constructor(message: string, status?: number, options?: ErrorOptions) {
+  constructor(message: string, status?: number, options?: ErrorOptions & { check?: Check }) {
     super(message, options);
     this.name = 'ReviewError';
     this.status = status;
+    this.check = options?.check;
   }
 }
 
-/** `.docx` or `.pdf`, or nothing for a file of another kind. */
+/** `.docx`, `.odt` or `.pdf`, or nothing for a file of another kind. */
 export function extensionOf(file: Pick<File, 'name'>): (typeof ACCEPTED)[number] | undefined {
   const name = file.name.toLowerCase();
   return ACCEPTED.find((extension) => name.endsWith(extension));
@@ -53,6 +61,7 @@ export function extensionOf(file: Pick<File, 'name'>): (typeof ACCEPTED)[number]
 
 /** What is wrong with the chosen files, in a sentence, before anything is sent. */
 export function problemWith(files: File[]): string | undefined {
+  if (files.some((file) => file.name.toLowerCase().endsWith('.pages'))) return MESSAGES.pagesApp;
   if (files.some((file) => !extensionOf(file))) return MESSAGES.fileType;
   if (files.reduce((sum, file) => sum + file.size, 0) > MAX_BYTES) return MESSAGES.tooLarge;
   return undefined;
@@ -66,6 +75,7 @@ export function formFor(request: ReviewRequest): FormData {
   const form = new FormData();
   form.append('lab', request.lab);
   form.append('handIn', request.handIn);
+  form.append('names', JSON.stringify(request.names));
   form.append('report', request.report, `report${extensionOf(request.report) ?? ''}`);
   for (const [handIn, file] of Object.entries(request.drafts ?? {})) {
     if (file) form.append(`draft-${handIn}`, file, `draft${extensionOf(file) ?? ''}`);
@@ -130,17 +140,19 @@ export async function readLines(
 /** The sentence of a refusal: the server's own where it sent one, ours where something else answered. */
 async function refusal(response: Response): Promise<ReviewError> {
   let message: string | undefined;
+  let check: Check | undefined;
   try {
     const answer: unknown = await response.json();
     if (typeof answer === 'object' && answer !== null) {
-      const { error } = answer as { error?: unknown };
-      if (typeof error === 'string' && error) message = error;
+      const said = answer as { error?: unknown; check?: unknown };
+      if (typeof said.error === 'string' && said.error) message = said.error;
+      check = readCheck(said.check);
     }
   } catch {
     // Not JSON: the proxy in front of the server answered, in its own words.
   }
   if (!message) message = response.status === 413 ? MESSAGES.tooLarge : MESSAGES.unexpected;
-  return new ReviewError(message, response.status);
+  return new ReviewError(message, response.status, { check });
 }
 
 /**

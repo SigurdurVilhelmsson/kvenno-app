@@ -15,6 +15,7 @@ import {
   readLines,
   review,
 } from '../review/assess';
+import type { Names } from '../review/names';
 import type { Assessment, Progress, StreamLine } from '../review/types';
 
 const authHeaders = vi.hoisted(() => vi.fn());
@@ -25,6 +26,15 @@ const assessment: Assessment = {
   handIn: { id: 'drog-fraedikafla', title: 'Drög að fræðikafla' },
   drafts: [],
   chapters: [],
+};
+
+/** Made-up people. */
+const names: Names = {
+  author: 'Sýna Dæmisdóttir',
+  partners: ['Prófa Reynisdóttir'],
+  hide: [],
+  fine: ['Berg'],
+  absent: [],
 };
 
 const file = (name: string, bytes = 10) => new File([new Uint8Array(bytes)], name);
@@ -54,8 +64,9 @@ afterEach(() => {
 });
 
 describe('the files a review takes', () => {
-  it('knows a Word document and a PDF by the end of the name, in any case', () => {
+  it('knows a Word document, an OpenDocument one and a PDF by the end of the name', () => {
     expect(extensionOf(file('Skýrsla.DOCX'))).toBe('.docx');
+    expect(extensionOf(file('skyrsla.odt'))).toBe('.odt');
     expect(extensionOf(file('skyrsla.pdf'))).toBe('.pdf');
     expect(extensionOf(file('skyrsla.doc'))).toBeUndefined();
     expect(extensionOf(file('skyrsla.pdf.txt'))).toBeUndefined();
@@ -63,6 +74,10 @@ describe('the files a review takes', () => {
 
   it('names a file of another kind before anything is sent', () => {
     expect(problemWith([file('a.docx'), file('mynd.png')])).toBe(MESSAGES.fileType);
+  });
+
+  it('tells somebody with a file from Pages what to do with it', () => {
+    expect(problemWith([file('Skýrsla.pages')])).toBe(MESSAGES.pagesApp);
   });
 
   it('counts the size of all the files together', () => {
@@ -76,14 +91,25 @@ describe('the form that is sent', () => {
   const sent = formFor({
     lab: 'jafnvaegi',
     handIn: 'lokaskyrsla',
+    names,
     report: file('Jóna Jónsdóttir 3NH jafnvægi.docx'),
     drafts: { 'drog-fraedikafla': file('Jóna drög.pdf'), 'drog-nidurstodukafla': undefined },
   });
 
   it('holds the lab, the hand-in, the report and the drafts that were chosen', () => {
-    expect([...sent.keys()]).toEqual(['lab', 'handIn', 'report', 'draft-drog-fraedikafla']);
+    expect([...sent.keys()]).toEqual([
+      'lab',
+      'handIn',
+      'names',
+      'report',
+      'draft-drog-fraedikafla',
+    ]);
     expect(sent.get('lab')).toBe('jafnvaegi');
     expect(sent.get('handIn')).toBe('lokaskyrsla');
+  });
+
+  it('holds the names to hide, for the server to take out of the report', () => {
+    expect(JSON.parse(sent.get('names') as string)).toEqual(names);
   });
 
   it('sends a file under the name of its kind, never the name it was given', () => {
@@ -176,7 +202,7 @@ describe('reading the answer as it comes', () => {
 });
 
 describe('one review', () => {
-  const request = { lab: 'orka', handIn: 'drog-fraedikafla', report: file('skyrsla.docx') };
+  const request = { lab: 'orka', handIn: 'drog-fraedikafla', names, report: file('skyrsla.docx') };
 
   it('posts the form with the sign-in and resolves with the result', async () => {
     const fetched = vi.fn().mockResolvedValue(
@@ -210,7 +236,7 @@ describe('one review', () => {
     const fetched = vi.fn();
     vi.stubGlobal('fetch', fetched);
     await expect(
-      review({ ...request, report: file('skyrsla.pages') }, () => {})
+      review({ ...request, report: file('skyrsla.txt') }, () => {})
     ).rejects.toMatchObject({ message: MESSAGES.fileType });
     expect(fetched).not.toHaveBeenCalled();
     expect(authHeaders).not.toHaveBeenCalled();
@@ -234,6 +260,32 @@ describe('one review', () => {
       status: 429,
       message: 'Þú hefur náð hámarki dagsins. Reyndu aftur á morgun.',
     });
+  });
+
+  it('passes on what has to be looked at before the report is sent on', async () => {
+    const check = {
+      found: [{ kind: 'name', text: 'Kai Chen', around: 'Ég vann með Kai Chen.' }],
+      absent: ['Prófa Reynisdóttir'],
+    };
+    const answer = (value: unknown) =>
+      vi
+        .fn()
+        .mockResolvedValue(Response.json({ error: 'Skoðaðu.', check: value }, { status: 422 }));
+    vi.stubGlobal('fetch', answer(check));
+    await expect(review(request, () => {})).rejects.toMatchObject({ status: 422, check });
+
+    // A list the page could not ask about is no check: the sentence alone is shown.
+    for (const broken of [
+      undefined,
+      { found: [], absent: [] },
+      { found: [{ kind: 'hvað', text: 'x', around: 'x' }], absent: [] },
+      { found: [], absent: [1] },
+    ]) {
+      vi.stubGlobal('fetch', answer(broken));
+      const error = await review(request, () => {}).catch((caught: unknown) => caught);
+      expect(error).toMatchObject({ message: 'Skoðaðu.' });
+      expect((error as ReviewError).check).toBeUndefined();
+    }
   });
 
   it('words a refusal that is not JSON itself: the proxy answered, not the server', async () => {

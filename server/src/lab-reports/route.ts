@@ -4,10 +4,17 @@
  * The request is a form (`multipart/form-data`):
  *   - `lab`     the lab's id, as in `content/lab-reports/tilraunir/`
  *   - `handIn`  the hand-in's id, as in `content/lab-reports/skyrsla.yaml`
- *   - `report`  the file handed in, `.docx` or `.pdf`
+ *   - `report`  the file handed in: `.docx`, `.odt` or `.pdf`
+ *   - `names`   whose names to hide from the model, as JSON (`names-form.ts`)
  *   - `draft-<hand-in id>`  with the final report only, and optional: an earlier draft to read
  *     beside it, so that what was fixed after feedback can be counted
  *   - `view`    `student`, for a teacher who wants the answer a student gets
+ *
+ * People's names are taken out of the report before anything is sent (`documents.ts`), and put
+ * back in the answer. If something in it still looks like it points to somebody, or a name the
+ * sender gave is not to be found, nothing is sent and the answer is `422` with what to look at:
+ *   {"error":"…","check":{"found":[{"kind":"name","text":"…","around":"…"}],"absent":["…"]}}
+ * The sender says what each one is and tries again.
  *
  * A request that is refused gets an ordinary JSON answer with its status. One that is accepted
  * gets `200` and lines of JSON (`application/x-ndjson`), since the reading takes a minute or two
@@ -21,12 +28,11 @@
  *
  * A student's assessment holds each criterion's status, the passage it rests on and a sentence on
  * what to improve. Levels, points and the teacher's reference are in a teacher's alone, and who is
- * a teacher is decided here (`roles.ts`), never by the request. Nothing is stored.
+ * a teacher is decided here (`roles.ts`), never by the request. Nothing is stored, and no name or
+ * word of a report is logged.
  */
 
 import { unlink } from 'fs/promises';
-import path from 'path';
-
 import { Router, type Request, type RequestHandler, type Response } from 'express';
 import { ipKeyGenerator, MemoryStore, rateLimit } from 'express-rate-limit';
 import { IncomingForm, errors as formErrors, type File } from 'formidable';
@@ -35,8 +41,16 @@ import { requireLogin, type VerifiedUser } from '../lib/auth.js';
 import { HAND_INS, LABS, MARK_ROWS } from '../lib/lab-reports-data.js';
 import { LineFull, Turns } from '../lib/turns.js';
 import { assess, forStudent } from './assess.js';
-import { DocumentError, MAX_PAGES, readUpload, type ReportDocument } from './documents.js';
+import {
+  DocumentError,
+  MAX_PAGES,
+  readable,
+  readUpload,
+  type ReportDocument,
+} from './documents.js';
 import { askClaude, ModelError, modelConfigured, type Ask } from './model.js';
+import { readNames, type AskedNames } from './names-form.js';
+import type { Leftover } from './names.js';
 import { comparableDrafts } from './prompt.js';
 import { isTeacher } from './roles.js';
 
@@ -50,7 +64,11 @@ const MESSAGES = {
   unknownLab: 'Óþekkt tilraun.',
   unknownHandIn: 'Óþekkt skil.',
   noReport: 'Það vantar skrá með skýrslunni.',
-  fileType: 'Skráin þarf að vera Word-skjal (.docx) eða PDF.',
+  fileType: 'Skráin þarf að vera Word-skjal (.docx), OpenDocument-skjal (.odt) eða PDF.',
+  pagesApp:
+    'Ekki er hægt að lesa skjal úr Pages. Flyttu það út úr Pages sem Word eða PDF og sendu þá skrá.',
+  noNames: 'Nafn höfundar vantar, eða nöfnin eru ekki rétt skráð.',
+  check: 'Skoðaðu atriðin á listanum áður en skýrslan er send áfram.',
   noDraftHere: 'Með þessum skilum er ekki hægt að senda eldri drög.',
   tooLarge: 'Skráin er of stór (hámark 10 MB).',
   noText:
@@ -79,7 +97,14 @@ export interface RouterOptions {
 
 const first = (value: unknown): unknown => (Array.isArray(value) ? value[0] : value);
 
-type Refusal = { status: number; error: string };
+/** What the sender has to answer for before a report goes on. */
+interface Check {
+  found: Leftover[];
+  /** Names the sender gave that are not in the report. */
+  absent: string[];
+}
+
+type Refusal = { status: number; error: string; check?: Check };
 
 /** What a failure while reading the model's answer is to the one who asked. */
 function refusalFor(error: unknown): Refusal {
@@ -107,6 +132,8 @@ function refusalForDocument(error: DocumentError): Refusal {
   switch (error.kind) {
     case 'type':
       return { status: 400, error: MESSAGES.fileType };
+    case 'pages-app':
+      return { status: 400, error: MESSAGES.pagesApp };
     case 'no-text':
       return { status: 422, error: MESSAGES.noText };
     case 'too-long':
@@ -116,6 +143,25 @@ function refusalForDocument(error: DocumentError): Refusal {
     default:
       return { status: 422, error: MESSAGES.unreadable };
   }
+}
+
+/** What the sender has to look at first, or undefined when the report can go on. */
+function toCheck(
+  names: AskedNames,
+  report: ReportDocument,
+  drafts: ReportDocument[]
+): Check | undefined {
+  const found = new Map<string, Leftover>();
+  for (const one of [report, ...drafts].flatMap((document) => document.left)) {
+    if (!found.has(one.text)) found.set(one.text, one);
+  }
+  // A name that was not found may be misspelled above, and stand in the report untouched.
+  const hidden = new Set(report.places.map((place) => place.label));
+  const absent = names.expected
+    .filter((person) => !hidden.has(person.label) && !names.absent.has(person.label))
+    .map((person) => person.names[0]);
+  if (found.size === 0 && absent.length === 0) return undefined;
+  return { found: [...found.values()], absent };
 }
 
 /** The form's fields and files, with every file it saved noted in `saved` as soon as it begins. */
@@ -128,8 +174,8 @@ function parseUpload(
       maxFiles: 3,
       maxFileSize: MAX_BYTES,
       maxTotalFileSize: MAX_BYTES,
-      maxFields: 4,
-      maxFieldsSize: 2048,
+      maxFields: 5,
+      maxFieldsSize: 32 * 1024,
       allowEmptyFiles: false,
       // Saved under a random name with no extension. The uploaded name is read for its extension
       // and goes no further: it often holds the student's name.
@@ -215,6 +261,7 @@ export function labReportsRouter(options: RouterOptions = {}): Router {
     view: 'teacher' | 'student';
     report: ReportDocument;
     drafts: Map<string, ReportDocument>;
+    names: AskedNames;
   }
 
   /** Read the form and its files. Anything wrong with them is a refusal, and nothing is spent. */
@@ -254,24 +301,24 @@ export function labReportsRouter(options: RouterOptions = {}): Router {
       draftFiles.set(id, files[0]);
     }
     for (const file of [reportFiles[0], ...draftFiles.values()]) {
-      const extension = path.extname(file.originalFilename ?? '').toLowerCase();
-      if (extension !== '.pdf' && extension !== '.docx') {
-        return { status: 400, error: MESSAGES.fileType };
-      }
+      const wrong = readable(file.originalFilename ?? '');
+      if (wrong) return refusalForDocument(wrong);
     }
+    const names = readNames(first(form.fields.names), userOf(res), isTeacher(userOf(res)));
+    if (!names) return { status: 400, error: MESSAGES.noNames };
     if (!modelConfigured() && !options.ask) return { status: 503, error: MESSAGES.notConfigured };
     if (reading.full) return { status: 503, error: MESSAGES.tooMany };
 
     try {
-      const report = await readUpload(
-        reportFiles[0].filepath,
-        reportFiles[0].originalFilename ?? ''
-      );
+      const read = (file: File) =>
+        readUpload(file.filepath, file.originalFilename ?? '', names.hiding);
+      const report = await read(reportFiles[0]);
       const drafts = new Map<string, ReportDocument>();
-      for (const [id, file] of draftFiles) {
-        drafts.set(id, await readUpload(file.filepath, file.originalFilename ?? ''));
-      }
-      return { lab, handIn, view, report, drafts };
+      for (const [id, file] of draftFiles) drafts.set(id, await read(file));
+
+      const check = toCheck(names, report, [...drafts.values()]);
+      if (check) return { status: 422, error: MESSAGES.check, check };
+      return { lab, handIn, view, report, drafts, names };
     } catch (error) {
       if (error instanceof DocumentError) return refusalForDocument(error);
       throw error;
@@ -292,7 +339,7 @@ export function labReportsRouter(options: RouterOptions = {}): Router {
     }
     if ('error' in taken) {
       await uncount(req, res);
-      res.status(taken.status).json({ error: taken.error });
+      res.status(taken.status).json({ error: taken.error, check: taken.check });
       return;
     }
     // A reader who left while the files were read gets nothing, and nothing is spent on them.
@@ -300,7 +347,7 @@ export function labReportsRouter(options: RouterOptions = {}): Router {
       await uncount(req, res);
       return;
     }
-    const { lab, handIn, view, report, drafts } = taken;
+    const { lab, handIn, view, report, drafts, names } = taken;
 
     // From here the request is accepted, and what follows is sent line by line.
     res.status(200);
@@ -324,10 +371,14 @@ export function labReportsRouter(options: RouterOptions = {}): Router {
     let release: (() => void) | undefined;
     try {
       release = await reading.take(controller.signal, (ahead) => send({ type: 'queued', ahead }));
-      send({ type: 'started', pages: report.pages });
+      send({ type: 'started', pages: report.length });
       deadline = setTimeout(() => controller.abort(), deadlineMs);
 
-      const assessment = await assess({ lab, handIn, report, drafts }, ask, controller.signal);
+      const assessment = await assess(
+        { lab, handIn, report, drafts, people: names.hiding.people },
+        ask,
+        controller.signal
+      );
       send({
         type: 'result',
         view,
@@ -337,7 +388,7 @@ export function labReportsRouter(options: RouterOptions = {}): Router {
         lab: lab.id,
         handIn: handIn.id,
         view,
-        pages: report.pages,
+        pages: report.length,
         drafts: drafts.size,
         seconds: Math.round((Date.now() - started) / 1000),
       });

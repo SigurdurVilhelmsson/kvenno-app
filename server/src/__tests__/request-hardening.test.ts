@@ -138,6 +138,7 @@ describe('document converters', () => {
       .set('Origin', 'https://kvenno.app')
       .field('lab', 'orka')
       .field('handIn', 'drog-fraedikafla')
+      .field('names', JSON.stringify({ author: 'Jóna Jónsdóttir', partners: [] }))
       .attach('report', Buffer.from('not really a docx'), { filename: 'Jóna Jónsdóttir.docx' });
 
     // The stand-in converter writes a file that is no report, so the endpoint refuses it. What

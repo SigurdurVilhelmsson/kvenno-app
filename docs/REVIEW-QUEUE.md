@@ -1367,12 +1367,11 @@ skýrsluna.`
       and its paused notice said `Tilraunarskýrslur`, and its browser tab `Kennslutól -
 Skýrslumat`; the tab now reads `Tilraunaskýrslur - Kvennaskólinn`. Siggi: say if the
       other spelling is the right one, and the hubs change instead.
-- [ ] **Siggi: what the page says about the report's privacy.** It reads `Gervigreind (Claude)
-les skýrsluna. Vefurinn geymir hana ekki, og yfirferðin er aðeins vistuð í þessum vafra.`
-      That is true of kvenno.app, whose server stores and logs nothing of a report. With the
-      default model Anthropic keeps what it is sent for up to 30 days, which the sentence does
-      not say. The wording goes with the choice of model and retention above, and with whatever
-      the school tells students about AI tools.
+- [ ] **Siggi: what the page says about the report's privacy.** Since 2026-12-31 it reads
+      `Gervigreind (Claude) les skýrsluna án nafnanna. Vefurinn geymir hana ekki og yfirferðin er
+aðeins vistuð í þessum vafra. Anthropic, fyrirtækið á bak við Claude, eyðir því sem það fær að
+jafnaði innan 30 daga.` The wording goes with the choice of model and retention above, and
+      with whatever the school tells students about AI tools.
 - [ ] **A teacher reads one report at a time.** The old teacher page took a pile of files and
       exported a table; the new page shows a teacher the same view as a student plus a panel
       with a suggested level for each row and the lab's reference. A class at once is step 5 of
@@ -1391,6 +1390,33 @@ les skýrsluna. Vefurinn geymir hana ekki, og yfirferðin er aðeins vistuð í 
       and phone size with the sign-in bypassed and a made-up answer. The sign-in itself is the
       code that was there before, and no real report has been read. D4's check after the deploy
       covers both: hand in as a student and, once `LAB_REPORTS_TEACHERS` is set, as a teacher.
+
+**Names taken out of the report** (Siggi, 2026-12-31: "Build the name swap", after his idea of a
+random id for each student). The student types the author's and the partners' names, and the server
+covers them, in every case form, on pictures of the pages before Claude reads them, then puts them
+back in the answer. Nobody keeps a list. Word, PDF and OpenDocument files all go that way; how it
+works is in `server/README.md` ("Names never leave the server").
+
+- [ ] **Siggi, with the school: may reports without names go to Anthropic?** The class, the date
+      and the school's name are still in them, the school can tell who wrote one, and some students
+      are under 18. And whose Anthropic account the key is on: if it is Siggi's own, the data
+      agreement is with him and not with the school. The tool stays paused until this is settled.
+- [ ] **Try a real `.odt` from an Apple computer** before the tool is opened. Siggi gets that format
+      from Apple users now and then; the only one tried was made by LibreOffice.
+- [ ] **What it cannot do.** A name inside a photo, a screenshot or handwriting is not found; the
+      page asks students to leave those out. A foreign or rare name that nobody typed, standing
+      alone, is not noticed either: the check after the swap knows 355 common first names, -son
+      and -dóttir names, and a name beside a word such as `Samstarfsfólk`.
+- [ ] **A student is asked about names the server cannot find.** For a draft of the theory chapter
+      that is often every partner, so many will meet the screen `Skoðaðu þetta fyrst` once and press
+      `Halda áfram`. It is there to catch a partner's name typed wrong. Drop it for drafts if it
+      proves a nuisance (`toCheck` in `server/src/lab-reports/route.ts`).
+- [ ] **The Icelandic of the names step and the question screen is Claude's draft**: rows X60
+      onwards of the reading sheet.
+- [ ] **Tried with an invented report only**, in a browser at laptop and phone size, with a stand-in
+      for Claude: of the invented names, none was in the text or on the pictures that would have
+      been sent. How well Claude reads pictures of the pages, where it used to get the PDF, is
+      first seen with the real key (C64's first box from step 2).
 
 ### C28. Íslenskubraut card wording and word pairings (2026-11-25)
 
@@ -11882,7 +11908,7 @@ endurgert. Það verður tekið aftur í notkun á næstu önn.`, and `Í hléi`
         Since 2026-12-24 also `LAB_REPORTS_TEACHERS=`, the teachers' sign-in names: without it
         everyone is a student (C64).
   - [ ] **After deploying it**, sign in on `/efnafraedi/2-ar/lab-reports/` and hand in one report
-        as a PDF and one as a `.docx`. Then
+        as a PDF, one as a `.docx` and one as an `.odt`. Then
         `curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Origin: https://kvenno.app' -F lab=orka -F handIn=lokaskyrsla https://kvenno.app/api/lab-reports/assess`
         should print 401. (Until 2026-12-24 this check named `/api/analyze-2ar`, which is
         removed and now answers 404.)

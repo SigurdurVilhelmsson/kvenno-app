@@ -24,12 +24,16 @@ import {
   type OldReview,
   type SavedReview,
 } from '../review/history';
+import { answered, partnersIn, type Check, type Names } from '../review/names';
 import { Checklist, chaptersOf } from '../review/parts/Checklist';
 import { History, oldTitle } from '../review/parts/History';
+import { NamesCheck } from '../review/parts/NamesCheck';
+import { NamesFields, type TypedNames } from '../review/parts/NamesFields';
 import { Result } from '../review/parts/Result';
 import { TeacherPanel } from '../review/parts/TeacherPanel';
+import { CARD, FOCUS, PRIMARY, SECONDARY } from '../review/styles';
 import { asStudentSees, type Progress } from '../review/types';
-import { useOwner } from '../review/useOwner';
+import { useOwnName, useOwner } from '../review/useOwner';
 import { counted, when } from '../review/words';
 import { PAGE_TITLE, getBreadcrumbsForPath } from '../utils/breadcrumbs';
 
@@ -40,15 +44,10 @@ const EARLIER = HAND_INS.slice(0, -1);
 type Step =
   | { at: 'choose' }
   | { at: 'busy'; progress: Progress }
+  | { at: 'check'; check: Check; names: Names }
   | { at: 'result'; review: Review }
   | { at: 'saved'; saved: SavedReview }
   | { at: 'old'; old: OldReview };
-
-const CARD = 'rounded-lg bg-surface-raised p-5 shadow-lg sm:p-6';
-const FOCUS =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kvenno-orange-700';
-const PRIMARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-kvenno-orange-700 px-5 py-2.5 font-semibold text-white transition hover:bg-kvenno-orange-600 ${FOCUS}`;
-const SECONDARY = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-warm-300 px-5 py-2 font-semibold text-warm-800 transition hover:border-kvenno-orange hover:text-kvenno-orange-700 ${FOCUS}`;
 
 export const NOT_GRADE = 'Þetta er ábending, ekki einkunn. Kennarinn metur skýrsluna.';
 
@@ -172,6 +171,7 @@ export function ReportsPage() {
   const backPath = yearMatch ? `/efnafraedi/${yearMatch[1]}-ar/` : '/';
   const labs = labsFor(basePath);
   const owner = useOwner();
+  const ownName = useOwnName();
 
   const [step, setStep] = useState<Step>({ at: 'choose' });
   const [labId, setLabId] = useState(labs.length === 1 ? labs[0].id : undefined);
@@ -179,6 +179,7 @@ export function ReportsPage() {
   const [report, setReport] = useState<File>();
   const [drafts, setDrafts] = useState<Record<string, File | undefined>>({});
   const [problem, setProblem] = useState<string>();
+  const [typed, setTyped] = useState<TypedNames>({ author: ownName, partners: '', alone: false });
   /** Counts up to empty the file fields and to read the saved reviews again. */
   const [round, setRound] = useState(0);
   const [asStudent, setAsStudent] = useState(false);
@@ -204,7 +205,8 @@ export function ReportsPage() {
     (stage.current ?? title.current)?.focus();
   }, [step.at, problem]);
 
-  const start = async () => {
+  /** The form as it stands, sent with the names typed in it. */
+  const start = () => {
     const files = [report, ...(isFinal ? Object.values(drafts) : [])].filter(
       (file): file is File => file !== undefined
     );
@@ -223,14 +225,28 @@ export function ReportsPage() {
       setProblem(wrong);
       return;
     }
+    const author = typed.author.trim();
+    const partners = typed.alone ? [] : partnersIn(typed.partners);
+    if (!author || (partners.length === 0 && !typed.alone)) {
+      setProblem(
+        !author
+          ? 'Skrifaðu nafn höfundar.'
+          : 'Skrifaðu nöfn samstarfsfólks eða merktu við að það sé ekkert.'
+      );
+      return;
+    }
+    void send({ author, partners, hide: [], fine: [], absent: [] });
+  };
 
+  const send = async (names: Names) => {
+    if (!lab || !handIn || !report) return;
     setProblem(undefined);
     const controller = new AbortController();
     running.current = controller;
     setStep({ at: 'busy', progress: { stage: 'sending' } });
     try {
       const sent = await review(
-        { lab: lab.id, handIn: handIn.id, report, drafts: isFinal ? drafts : undefined },
+        { lab: lab.id, handIn: handIn.id, report, names, drafts: isFinal ? drafts : undefined },
         (progress) => setStep({ at: 'busy', progress }),
         controller.signal
       );
@@ -243,6 +259,10 @@ export function ReportsPage() {
       setAsStudent(false);
       setStep({ at: 'result', review: answer });
     } catch (error) {
+      if (error instanceof ReviewError && error.check && !controller.signal.aborted) {
+        setStep({ at: 'check', check: error.check, names });
+        return;
+      }
       if (!controller.signal.aborted) {
         setProblem(error instanceof ReviewError ? error.message : MESSAGES.unexpected);
       }
@@ -256,6 +276,10 @@ export function ReportsPage() {
     setReport(undefined);
     setDrafts({});
     setProblem(undefined);
+    // A teacher's next report is by somebody else; a student's is their own again.
+    if (step.at === 'result' && step.review.view === 'teacher') {
+      setTyped({ author: '', partners: '', alone: false });
+    }
     setRound((count) => count + 1);
     setStep({ at: 'choose' });
   };
@@ -307,7 +331,7 @@ export function ReportsPage() {
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              void start();
+              start();
             }}
           >
             {problem && (
@@ -346,7 +370,7 @@ export function ReportsPage() {
               <legend className="font-heading text-lg font-bold text-warm-900">3. Skrá</legend>
               <FileField
                 label="Skýrslan"
-                hint="Word-skjal (.docx) eða PDF, mest 10 MB og 40 blaðsíður."
+                hint="Word-skjal (.docx), OpenDocument-skjal (.odt) eða PDF, mest 10 MB og 40 blaðsíður. Skjal úr Pages þarf fyrst að flytja út sem Word eða PDF."
                 onChoose={setReport}
               />
               {isFinal &&
@@ -358,7 +382,13 @@ export function ReportsPage() {
                     onChoose={(file) => setDrafts((all) => ({ ...all, [earlier.id]: file }))}
                   />
                 ))}
+              <p className="text-sm text-warm-600">
+                Taktu myndir af undirskrift og handskrift út úr eintakinu sem þú sendir hingað. Nöfn
+                á myndum finnast ekki.
+              </p>
             </fieldset>
+
+            <NamesFields typed={typed} onChange={setTyped} />
 
             <div className="space-y-3">
               <button type="submit" className={PRIMARY}>
@@ -366,8 +396,9 @@ export function ReportsPage() {
                 Fara yfir skýrsluna
               </button>
               <p className="text-sm text-warm-600">
-                Gervigreind (Claude) les skýrsluna. Vefurinn geymir hana ekki og yfirferðin er
-                aðeins vistuð í þessum vafra.
+                Gervigreind (Claude) les skýrsluna án nafnanna. Vefurinn geymir hana ekki og
+                yfirferðin er aðeins vistuð í þessum vafra. Anthropic, fyrirtækið á bak við Claude,
+                eyðir því sem það fær að jafnaði innan 30 daga.
               </p>
             </div>
 
@@ -413,6 +444,17 @@ export function ReportsPage() {
             <button type="button" className={SECONDARY} onClick={() => running.current?.abort()}>
               Hætta við
             </button>
+          </div>
+        )}
+
+        {step.at === 'check' && (
+          <div className={`${CARD} mt-6`}>
+            <NamesCheck
+              check={step.check}
+              heading={<StageHeading ref={takeFocus} title="Skoðaðu þetta fyrst" />}
+              onGoOn={(answers) => void send(answered(step.names, step.check, answers))}
+              onBack={() => setStep({ at: 'choose' })}
+            />
           </div>
         )}
 

@@ -18,7 +18,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import type { Ask } from '../../lab-reports/model.js';
 import type { RouterOptions } from '../../lab-reports/route.js';
 import { idToken, useTestKeys } from '../test-auth.js';
-import { RESULTS, THEORY, pdfOf } from '../test-report.js';
+import { AUTHOR, PARTNERS, RESULTS, THEORY, TITLE, pdfOf } from '../test-report.js';
 import { QUOTE, STUDENT_KEYS, keysIn, labOf, modelSaying, type Loose } from './replies.js';
 
 // The upload folder is fixed when the form parser is first loaded, so this comes before the route.
@@ -80,6 +80,8 @@ interface Upload {
   lab?: string;
   handIn?: string;
   view?: string;
+  /** The `names` field; `null` sends none. */
+  names?: Loose | null;
   /** The file handed in; `null` sends none. */
   report?: Buffer | null;
   name?: string;
@@ -90,12 +92,17 @@ interface Upload {
   onLine?: (line: Line) => void;
 }
 
+/** Most reports here say nothing of who wrote them, which the sender confirms. */
+const NOBODY_NAMED = { author: AUTHOR, partners: [], absent: [AUTHOR] };
+
 function post(app: express.Express, upload: Upload = {}): Promise<Answer> {
   const { auth = student(), lab = 'orka', handIn = 'drog-fraedikafla' } = upload;
+  const { names = NOBODY_NAMED } = upload;
   let call = request(app).post('/assess');
   if (auth) call = call.set('Authorization', auth);
   call = call.field('lab', lab).field('handIn', handIn);
   if (upload.view) call = call.field('view', upload.view);
+  if (names) call = call.field('names', JSON.stringify(names));
   const report = upload.report === undefined ? theory : upload.report;
   if (report) call = call.attach('report', report, upload.name ?? 'skyrsla.pdf');
   for (const [id, file] of Object.entries(upload.drafts ?? {})) {
@@ -190,13 +197,31 @@ describe('what is refused before the model is asked', () => {
       'a text file',
       () => ({ name: 'skyrsla.txt' }),
       400,
-      'Skráin þarf að vera Word-skjal (.docx) eða PDF.',
+      'Skráin þarf að vera Word-skjal (.docx), OpenDocument-skjal (.odt) eða PDF.',
     ],
     [
       'an old Word file',
       () => ({ name: 'skyrsla.doc' }),
       400,
-      'Skráin þarf að vera Word-skjal (.docx) eða PDF.',
+      'Skráin þarf að vera Word-skjal (.docx), OpenDocument-skjal (.odt) eða PDF.',
+    ],
+    [
+      'a file from Pages, with what to do instead',
+      () => ({ name: 'skyrsla.pages' }),
+      400,
+      'Ekki er hægt að lesa skjal úr Pages. Flyttu það út úr Pages sem Word eða PDF og sendu þá skrá.',
+    ],
+    [
+      'no names',
+      () => ({ names: null }),
+      400,
+      'Nafn höfundar vantar, eða nöfnin eru ekki rétt skráð.',
+    ],
+    [
+      'no author',
+      () => ({ names: { partners: ['Prófa'] } }),
+      400,
+      'Nafn höfundar vantar, eða nöfnin eru ekki rétt skráð.',
     ],
     [
       'an earlier draft beside a draft',
@@ -456,8 +481,11 @@ describe('what a student is sent, and a teacher', () => {
       'Drög að fræðikafla',
       'Lokaskýrsla',
     ]);
-    expect(model.requests[0].documents[0].pdf.equals(theory)).toBe(true);
-    expect(model.requests[0].documents[1].pdf.equals(whole)).toBe(true);
+    const [draft, final] = model.requests[0].documents;
+    expect(draft.pages).toHaveLength(1);
+    expect(draft.pages[0].text).toContain(QUOTE);
+    expect(final.pages).toHaveLength(2);
+    expect(final.pages[1].text).toContain('Massi vatnsins var 100,03 g');
 
     const { assessment } = resultOf(answer);
     expect(assessment.drafts).toEqual(['drog-fraedikafla']);
@@ -485,6 +513,116 @@ describe('what a student is sent, and a teacher', () => {
     expect(said.join('\n')).toContain('"lab":"orka"');
     expect(said.join('\n')).not.toContain('Nemandi');
     expect(said.join('\n')).not.toContain('nemandi1@');
+  });
+});
+
+describe('names', () => {
+  const names = { author: AUTHOR, partners: PARTNERS };
+  const A_NAME = /Sýna|Dæmisd|Próf[au]|Reynisd|Mát[ia]|Mæliss|Kristján|010203/;
+  const KENNITALA = '010203-2089';
+  /** Everything the model was sent, but for the pictures. */
+  const sentTo = (model: ReturnType<typeof modelSaying>) =>
+    model.requests
+      .map((asked) =>
+        [
+          asked.system,
+          asked.instruction,
+          ...asked.documents.flatMap((one) => [one.title, ...one.pages.map((page) => page.text)]),
+        ].join('\n')
+      )
+      .join('\n');
+  let named: Buffer;
+  let more: Buffer;
+  beforeAll(async () => {
+    named = await pdfOf([[...TITLE, ...THEORY]]);
+    more = await pdfOf([
+      [...TITLE, ...THEORY, `Kristján Kristjánsson hjálpaði okkur. Kt. ${KENNITALA}.`],
+    ]);
+  });
+
+  it('do not reach the model, and are back in the answer', async () => {
+    const model = modelSaying('orka', 'drog-fraedikafla', [], () => ({
+      status: 'met',
+      quote: '[Félagi 1] las af hitamælinum',
+      comment: 'Vel gert.',
+    }));
+    const answer = await post(appWith({ ask: model.ask }), { report: named, names });
+    expect(sentTo(model)).toContain('Höfundur: [Höfundur]');
+    expect(sentTo(model)).toContain('[Félagi 1] las af hitamælinum');
+    expect(sentTo(model)).not.toMatch(A_NAME);
+    const [criterion] = resultOf(answer).assessment.chapters[0].criteria;
+    expect(criterion).toMatchObject({ status: 'met', quote: 'Prófa las af hitamælinum' });
+    expect(answer.text).not.toContain('Félagi 1');
+  });
+
+  it('stop the report when something is left, and it is not counted', async () => {
+    const said: string[] = [];
+    const keep = (...parts: unknown[]) => void said.push(JSON.stringify(parts));
+    vi.spyOn(console, 'log').mockImplementation(keep);
+    vi.spyOn(console, 'error').mockImplementation(keep);
+    const { app, model } = working();
+    for (let sent = 0; sent < 7; sent += 1) {
+      const answer = await post(app, { report: more, names });
+      expect(answer.status).toBe(422);
+      expect(answer.body).toEqual({
+        error: 'Skoðaðu atriðin á listanum áður en skýrslan er send áfram.',
+        check: {
+          found: [
+            { kind: 'kennitala', text: KENNITALA, around: expect.stringContaining('Kt.') },
+            {
+              kind: 'name',
+              text: 'Kristján Kristjánsson',
+              around: expect.stringContaining('hjálpaði okkur'),
+            },
+          ],
+          absent: [],
+        },
+      });
+    }
+    expect(model.requests).toHaveLength(0);
+    expect(said.join('\n')).not.toMatch(A_NAME);
+  });
+
+  it('go on once the sender has said what is to be hidden and what may stand', async () => {
+    const { app, model } = working();
+    const answered = { ...names, hide: [KENNITALA], fine: ['Kristján Kristjánsson'] };
+    const answer = await post(app, { report: more, names: answered });
+    expect(answer.status).toBe(200);
+    expect(sentTo(model)).toContain('Kristján Kristjánsson hjálpaði okkur. Kt. [Falið].');
+    expect(sentTo(model)).not.toContain(KENNITALA);
+  });
+
+  it('are asked about when the report does not have them, since one may be misspelled', async () => {
+    const { app, model } = working();
+    const typed = { author: AUTHOR, partners: ['Prúfa Reynis', PARTNERS[1]] };
+    const answer = await post(app, { report: named, names: typed });
+    expect(answer.status).toBe(422);
+    expect(answer.body?.check.absent).toEqual(['Prúfa Reynis']);
+    expect(answer.body?.check.found.map((one: Line) => one.text)).toContain('Prófa Reynisdóttir');
+    expect(model.requests).toHaveLength(0);
+  });
+
+  it('are looked for in an earlier draft too', async () => {
+    const model = modelSaying('orka', 'lokaskyrsla', ['drog-fraedikafla']);
+    const app = appWith({ ask: model.ask });
+    const upload = { handIn: 'lokaskyrsla', report: whole, drafts: { 'drog-fraedikafla': more } };
+    const absent = [AUTHOR, ...PARTNERS];
+    const answer = await post(app, { ...upload, names: { ...names, absent } });
+    expect(answer.status).toBe(422);
+    expect(answer.body?.check.found).toHaveLength(2);
+
+    const hidden = { ...names, absent, hide: [KENNITALA, 'Kristján Kristjánsson'] };
+    expect((await post(app, { ...upload, names: hidden })).status).toBe(200);
+    expect(sentTo(model)).not.toMatch(A_NAME);
+  });
+
+  it('of the one signed in are hidden, whatever was typed', async () => {
+    const { app, model } = working();
+    const report = await pdfOf([['Höfundur: Nemandi Prófsdóttir', ...THEORY]]);
+    const answer = await post(app, { report, names: { author: 'Gælunafn', partners: [] } });
+    expect(answer.status).toBe(200);
+    expect(sentTo(model)).not.toContain('Prófsdóttir');
+    expect(sentTo(model)).toContain('[Höfundur]');
   });
 });
 
@@ -552,6 +690,7 @@ describe('a reader who goes away', () => {
     const data = new FormData();
     data.set('lab', 'orka');
     data.set('handIn', 'drog-fraedikafla');
+    data.set('names', JSON.stringify(NOBODY_NAMED));
     data.set(
       'report',
       new Blob([new Uint8Array(theory)], { type: 'application/pdf' }),
