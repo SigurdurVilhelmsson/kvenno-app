@@ -203,9 +203,9 @@ lausnum er blandað`), and the card this file calls Kanna is `Hve mikið leysist
   EFNA3JL05, and marked items come last and are not counted). The phase runs on the shared
   `useRunWithExtras`: six problems, the result, and on it `Opna ítarefni`, which poses the Mohr
   pair and the order of three as `1/2` and `2/2` under the heading `Hlutfelling` with the mark,
-  nothing counted, and back to the same result (`beita-extras.test.tsx`). The menu card says
-  `Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.` and carries no mark; of the menu's
-  `Þú lærir` lines the one on hlutfelling does. A count saved over the old eight stays on the
+  nothing counted, and back to the same result (`beita-extras.test.tsx`). **The whole part
+  is marked `Ítarefni` since 2027-01-01** (Siggi: the course ends at 17.4, before precipitation by
+  Q), on its card and on two of the menu's `Þú lærir` lines; it counts as before. A count saved over the old eight stays on the
   card until the phase is run again. A tap picks (`Já, Q > Ksp` and `Nei, Q < Ksp` are
   radios, the shared `OptionList` since 2026-12-23 and 44 px tall where they were 52, their words
   centred by a class on the label itself, since one handed to the option loses to the shared

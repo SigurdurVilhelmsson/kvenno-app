@@ -659,7 +659,7 @@ shared parts in `packages/shared/components/Practice/` build them:
   `?ar=3` it is sixteen questions, unmarked).
   For EFNA3JL05 (built 2026-12-24): the two problems on fjölvirkar sýrur in part 3 of
   `3-ar/ph-titration` (`N af 9 rétt`); the two orders of precipitation in part 3 of
-  `3-ar/leysnijafnvaegi` (`N af 6 rétt`) and Nærmynd's Mohr scene; and in
+  `3-ar/leysnijafnvaegi` (`N af 6 rétt`; the whole part is marked since 2027-01-01) and Nærmynd's Mohr scene; and in
   `3-ar/equilibrium-shifter` the numbers panel where it puts a number on how far K moves with
   temperature. After a heading's words the chip takes `afterWords`, which reads a comma before it.
 - `usePracticeRun` + `PracticeActions`: the practice loop. A wrong first try gets `Reyna aftur` and

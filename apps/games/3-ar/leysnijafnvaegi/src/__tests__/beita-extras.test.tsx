@@ -189,19 +189,20 @@ describe('the menu', () => {
   const card = (container: HTMLElement) =>
     within(container).getByRole('button', { name: /3\. Botnfall þegar lausnum er blandað/ });
 
-  it('says on the card that two problems follow as Ítarefni, and marks what the list promises', () => {
+  // The course ends at 17.4, before precipitation by Q (Siggi, 2027-01-01: "Leysnijafnvægi: ítarefni").
+  it('marks the whole of part 3, and the two lines on what it teaches', () => {
     const { container } = render(<App />);
     expect(card(container).textContent).toContain(
-      'Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.'
+      'Tvö verkefni um hvað fellur út fyrst fylgja á eftir.'
     );
-    // The phase is taught: the mark is on the two problems, not on its card.
-    expect(card(container).querySelector('[data-extra-mark]')).toBeNull();
-    // Of what the game says a student learns, only the order of precipitation is marked.
+    expect(card(container).querySelector('[data-extra-mark]')?.textContent).toBe(EXTRA_LABEL);
+    expect(container.querySelectorAll('[data-phase-card] [data-extra-mark]')).toHaveLength(1);
     const marked = [...container.querySelectorAll('li')].filter((li) =>
       li.querySelector('[data-extra-mark]')
     );
-    expect(marked).toHaveLength(1);
-    expect(marked[0].textContent).toMatch(/^✓Hlutfellingu: .*, Ítarefni$/);
+    expect(marked).toHaveLength(2);
+    expect(marked[0].textContent).toMatch(/^✓Að reikna Q .*, Ítarefni$/);
+    expect(marked[1].textContent).toMatch(/^✓Hlutfellingu: .*, Ítarefni$/);
   });
 
   it('saves the count over six, and the Ítarefni problems change nothing saved', () => {

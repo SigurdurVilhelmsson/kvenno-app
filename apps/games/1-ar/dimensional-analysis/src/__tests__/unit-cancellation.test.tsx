@@ -31,7 +31,8 @@ import {
 import { level2Problems } from '../data/problems';
 import { applyFactorPath } from '../utils/grading';
 
-const label = (factor: string) => factor.split(' / ').join('');
+/** A factor as its button prints it, with the Icelandic decimal comma. */
+const label = (factor: string) => factor.split(' / ').join('').replace('.', ',');
 const invert = (factor: string) => factor.split(' / ').reverse().join(' / ');
 
 /** "Eftir stendur: m / s" → "m/s", to compare with a problem's target unit. */

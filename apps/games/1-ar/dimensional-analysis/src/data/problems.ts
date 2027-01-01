@@ -73,6 +73,18 @@ export const level2Problems: Level2Problem[] = [
     hint: 'Einn millilítri er jafn stór og einn rúmsentimetri. Hvor einingin þarf að styttast út?',
     distractors: ['1 mL / 1000 cm³'],
   },
+  // Three everyday units (Siggi, 2027-01-01): a price, miles and pounds, as on the class sheet.
+  {
+    id: 'L2-22',
+    difficulty: 'scaffolded_high',
+    context: 'Ostur kostar 2400 kr á kílóið. Hvað kostar stykki sem er 0,65 kg?',
+    startValue: 0.65,
+    startUnit: 'kg',
+    targetUnit: 'kr',
+    correctPath: ['2400 kr / 1 kg'],
+    scaffoldingLevel: 3,
+    hint: 'Verð á kíló er líka umreiknistuðull. Hvernig þarf hann að snúa svo að kg styttist út?',
+  },
   {
     id: 'L2-20',
     difficulty: 'medium',
@@ -105,6 +117,28 @@ export const level2Problems: Level2Problem[] = [
     correctPath: ['1000 m / 1 km', '1 klst / 3600 s'],
     scaffoldingLevel: 2,
     hint: 'Hér þarf tvö skref. Breyttu fyrst km í m og síðan klst í sekúndur.',
+  },
+  {
+    id: 'L2-23',
+    difficulty: 'medium',
+    context: 'Maraþonhlaup er 26,2 mílur. Hve margir km eru það? (100 mílur = 160,9 km)',
+    startValue: 26.2,
+    startUnit: 'mílur',
+    targetUnit: 'km',
+    correctPath: ['160.9 km / 100 mílur'],
+    scaffoldingLevel: 2,
+    hint: 'Jafnan í sviganum gefur stuðulinn. Hvor einingin á að standa í nefnara?',
+  },
+  {
+    id: 'L2-24',
+    difficulty: 'medium',
+    context: 'Ferðataska vegur 44 pund. Hver er massi hennar í kg? (1 pund = 453,6 g)',
+    startValue: 44,
+    startUnit: 'pund',
+    targetUnit: 'kg',
+    correctPath: ['453.6 g / 1 pund', '1 kg / 1000 g'],
+    scaffoldingLevel: 2,
+    hint: 'Hér þarf tvö skref. Breyttu pundum fyrst í g og síðan g í kg.',
   },
   // Squared and cubed units (year-1 plan item 14, the book's ch01/m68683):
   // a length factor is squared or cubed with its unit, so 1 m = 100 cm gives

@@ -29,7 +29,8 @@ import { applyFactorPath } from '../utils/grading';
 import { clockPastNextGuard } from './next-guard-clock';
 
 /** How a `"1 g / 1000 mg"` factor reads as a button: numerator, then denominator. */
-const label = (factor: string) => factor.split(' / ').join('');
+/** A factor as its button prints it, with the Icelandic decimal comma. */
+const label = (factor: string) => factor.split(' / ').join('').replace('.', ',');
 const invert = (factor: string) => factor.split(' / ').reverse().join(' / ');
 
 function usedPanel(): HTMLElement | null {

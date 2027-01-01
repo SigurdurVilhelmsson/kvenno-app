@@ -128,11 +128,11 @@ with their own position (`1/2`), marked, never counted, and lead back to the sam
 | Lífræn nafnagift     | eter, amín, amíð and cis and trans, after part 3's `N af 11 rétt`                                                                                             |
 | Hvarfhraði           | the cards Nærmynd (half-life) and Heildað hraðalögmál (ruled 2026-12-30; Arrheniusarjafnan is taught)                                                         |
 
-| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                               |
-| ----------------- | ----------------------------------------------------------------------------- |
-| pH Títrun         | the two problems on fjölvirkar sýrur, after part 3's `N af 9 rétt`            |
-| Leysnijafnvægi    | the two orders of precipitation, after part 3's `N af 6 rétt`; Nærmynd's Mohr |
-| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel         |
+| Game              | Marked `Ítarefni` (ruled 2026-12-23, EFNA3JL05)                                                    |
+| ----------------- | -------------------------------------------------------------------------------------------------- |
+| pH Títrun         | the two problems on fjölvirkar sýrur, after part 3's `N af 9 rétt`                                 |
+| Leysnijafnvægi    | part 3 (ruled 2027-01-01), and its two orders of precipitation after `N af 6 rétt`; Nærmynd's Mohr |
+| Hliðrun jafnvægis | the numbers on how far K moves with temperature, in the numbers panel                              |
 
 One game stands on two years' lists, and there the course decides: `Rafeindabygging` opened from
 Year 1's list (`?ar=1`) marks Cr and Cu in part 3, which EFNA2AT02 leaves out, and asks them after

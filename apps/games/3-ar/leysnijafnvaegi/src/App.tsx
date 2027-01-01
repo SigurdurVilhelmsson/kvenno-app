@@ -46,6 +46,8 @@ const PHASES: {
   description: string;
   tone: MenuCardTone;
   icon?: string;
+  /** Beyond the course, so the card carries the mark `Ítarefni`. */
+  extra?: boolean;
 }[] = [
   {
     id: 'kanna',
@@ -72,9 +74,10 @@ const PHASES: {
     id: 'beita',
     name: '3. Botnfall þegar lausnum er blandað',
     description:
-      'Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út. Tvö verkefni um hvað fellur út fyrst fylgja sem ítarefni.',
+      'Berðu Q saman við Ksp og segðu til um hvort nokkuð fellur út. Tvö verkefni um hvað fellur út fyrst fylgja á eftir.',
     tone: 3,
     icon: '🎯',
+    extra: true,
   },
 ];
 
@@ -205,6 +208,7 @@ function App() {
                     <MenuCard
                       tone={phase.tone}
                       icon={phase.icon}
+                      extra={phase.extra}
                       title={phase.name}
                       subtitle={phase.description}
                       result={resultOf(phase.id)}
@@ -257,6 +261,7 @@ function App() {
                     <span>
                       Að reikna Q eftir blöndun og bera það saman við Ksp. Þynningin kemur fyrst og
                       hún gleymist oft
+                      <ExtraMark afterWords className="ml-2 align-middle" />
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
