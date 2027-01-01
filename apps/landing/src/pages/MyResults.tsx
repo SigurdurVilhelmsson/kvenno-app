@@ -98,11 +98,8 @@ export function MyResults() {
           </div>
 
           {years.map(({ year, games }) => (
-            <section key={year} aria-labelledby={`nidurstodur-${year}`} className="mt-8">
-              <h2
-                id={`nidurstodur-${year}`}
-                className="font-heading text-2xl font-bold text-warm-900"
-              >
+            <section key={year} aria-labelledby={`results-${year}`} className="mt-8">
+              <h2 id={`results-${year}`} className="font-heading text-2xl font-bold text-warm-900">
                 {yearGamesConfigs[year].breadcrumbLabel}
               </h2>
               {games.map(({ title, sections }) => (

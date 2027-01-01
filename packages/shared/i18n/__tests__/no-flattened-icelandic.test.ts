@@ -153,6 +153,9 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
+/** A page's address on this site is written without accents, as `/efnafraedi/` itself is. */
+const withoutAddresses = (line: string) => line.replace(/\/efnafraedi\/[a-z0-9/-]+/g, '');
+
 describe('Icelandic keeps its accents', () => {
   it('no game ships an ASCII-flattened Icelandic word', () => {
     const offences: string[] = [];
@@ -163,7 +166,7 @@ describe('Icelandic keeps its accents', () => {
         const text = readFileSync(file, 'utf8');
         text.split('\n').forEach((line, i) => {
           for (const { wrong, right } of FLATTENED) {
-            const hit = line.match(wrong);
+            const hit = withoutAddresses(line).match(wrong);
             if (!hit) continue;
             // An ASCII identifier is not flattened prose. Every id in this
             // repo transliterates its Icelandic without accents on purpose —
@@ -201,6 +204,14 @@ describe('Icelandic keeps its accents', () => {
     const matched = FLATTENED.filter(({ wrong }) => wrong.test(shipped)).map((f) => f.right);
     expect(matched).toContain('fjölda');
     expect(matched).toContain('með');
+  });
+
+  it('leaves an address out, and nothing beside it', () => {
+    const wrong = FLATTENED.find(({ right }) => right === 'niðurstöður')!.wrong;
+    expect(wrong.test(withoutAddresses('<Link to="/efnafraedi/nidurstodur">'))).toBe(false);
+    expect(
+      wrong.test(withoutAddresses('<Link to="/efnafraedi/nidurstodur">Mínar nidurstodur'))
+    ).toBe(true);
   });
 
   it('catches the September strays it was extended for', () => {
