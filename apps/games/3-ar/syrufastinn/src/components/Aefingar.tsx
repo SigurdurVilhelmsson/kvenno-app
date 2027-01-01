@@ -21,7 +21,7 @@ export function RodunScreen(props: SectionProps) {
         <>
           <p>
             Því hærra sem Ka er, því stærri hluti sýrunnar klofnar. Sýran er þá sterkari og pH
-            lægra, ef lausnirnar eru jafn þéttar.
+            lægra, ef lausnirnar eru með sama styrk.
           </p>
           <p>
             <Unbroken text="Berðu fyrst saman veldisvísana: {2 × 10⁻⁴} er stærra en {9 × 10⁻⁵}." />

@@ -47,7 +47,7 @@ const EXPRESSION = topic(
   pick({
     id: 'staeda-fe',
     prompt: 'Hver er stæðan fyrir Kc?',
-    given: ['{Fe₃O₄(s) + 4H₂(g) ⇌ 3Fe(s) + 4H₂O(g)}'],
+    given: ['{Fe₃O₄(s) + 4H₂(g) ⇌} {3Fe(s) + 4H₂O(g)}'],
     hint: 'Hvaða efni breyta ekki styrk sínum þótt þau eyðist eða myndist?',
     right: ['{[H₂O]⁴ / [H₂]⁴}', 'Föstu efnin eru ekki í stæðunni og stuðlarnir verða veldisvísar.'],
     wrong: [

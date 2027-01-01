@@ -505,6 +505,14 @@ Every screen was read cold, with Siggi's five questions (`docs/game-ux-standard.
   column is narrow. Every question of the three levels fits 375 by 548 in CI's font but the car tyre of
   part 2, which is ten lines long.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: the gas an equation gives, two gases in one flask, and why doubling °C does not double the pressure.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **Nærmynd, an Explore screen (decision 94, reopened 2026-11-15).** Until then the first thing

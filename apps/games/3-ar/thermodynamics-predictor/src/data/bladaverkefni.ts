@@ -63,7 +63,7 @@ const tableTask = (
     solution: [
       `a) {ΔH° = [${written(p.right, FORMATION_ENTHALPY, 1)}]} {− [${written(p.left, FORMATION_ENTHALPY, 1)}]} {= ${signed(dh.value, 1)} kJ}`,
       `{ΔS° = [${written(p.right, STANDARD_ENTROPY, 1)}]} {− [${written(p.left, STANDARD_ENTROPY, 1)}]} {= ${signed(ds.value, 1)} J/K} {= ${signed(dskj.value, 4)} kJ/K}`,
-      `b) {ΔG° = ΔH° − TΔS°} {= ${signed(dh.value, 1)} kJ − 298 K · ${term(dskj.value, 4)} kJ/K} {= ${signed(dg.value, 1)} kJ}. ${dg.value < 0 ? 'ΔG° er neikvætt, svo hvarfið er sjálfgengt.' : 'ΔG° er jákvætt, svo hvarfið er ekki sjálfgengt.'}`,
+      `b) {ΔG° = ΔH° − TΔS°} {= ${signed(dh.value, 1)} kJ} {− 298 K · ${term(dskj.value, 4)} kJ/K} {= ${signed(dg.value, 1)} kJ}. ${dg.value < 0 ? 'ΔG° er neikvætt, svo hvarfið er sjálfgengt.' : 'ΔG° er jákvætt, svo hvarfið er ekki sjálfgengt.'}`,
       `c) {T = ΔH° / ΔS°} {= ${term(dh.value, 1)} kJ / ${term(dskj.value, 4)} kJ/K} {= ${turn.text} K}`,
       warm
         ? 'd) Ofan við hann. ΔH° og ΔS° eru bæði jákvæð. ΔH° vinnur á móti hvarfinu en −TΔS° með því, og sá liður stækkar þegar hitinn hækkar.'

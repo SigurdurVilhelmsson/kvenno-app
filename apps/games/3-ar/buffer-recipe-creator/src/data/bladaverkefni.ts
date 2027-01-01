@@ -54,8 +54,8 @@ const baseTask = (
       'Hvert yrði pH ef jafn mikið af NaOH færi í hreint vatn í sama rúmmáli?',
     ],
     solution: [
-      `a) {pH = pKa + log(n(${base}) / n(${acid}))} {= ${pk.text} + log(${b.text} / ${a.text})} {= ${pk.text} ${plus(first.value)} = ${before.text}}`,
-      `b) {${acid} + OH⁻ → ${base} + H₂O}. Hvarfið gengur alla leið, því OH⁻ er sterkur basi.`,
+      `a) {pH = pKa} {+ log(n(${base}) / n(${acid}))} {= ${pk.text} + log(${b.text} / ${a.text})} {= ${pk.text} ${plus(first.value)} = ${before.text}}`,
+      `b) {${acid} + OH⁻} {→ ${base} + H₂O}. Hvarfið gengur alla leið, því OH⁻ er sterkur basi.`,
       `c) Af sýrunni er eftir {${a.text} − ${na.text}} {= ${a2.text} mól} og af basanum {${b.text} + ${na.text}} {= ${b2.text} mól}.`,
       `{pH = ${pk.text} + log(${b2.text} / ${a2.text})} {= ${pk.text} ${plus(second.value)} = ${after.text}}`,
       `d) {[OH⁻] = ${na.text} mól / ${litres.text} L} {= ${toFigures(na.value / litres.value, 2).text} M} og pH verður ${water.text}. Stuðpúðinn hækkaði aðeins um ${toDecimals(after.value - before.value, 2).text}.`,
@@ -102,7 +102,7 @@ const recipeTask = (
       'Hvers vegna hentar þessi sýra í stuðpúða með þetta pH?',
     ],
     solution: [
-      `a) {log([${base}] / [${acid}]) = pH − pKa} {= ${ph.text} − ${pk.text}} {= ${power.text.replace('-', '−')}}. Hlutfallið er 10 í veldinu {${power.text.replace('-', '−')}}, sem er {${ratio.text}}.`,
+      `a) {log([${base}] / [${acid}])} {= pH − pKa} {= ${ph.text} − ${pk.text}} {= ${power.text.replace('-', '−')}}. Hlutfallið er 10 í veldinu {${power.text.replace('-', '−')}}, sem er {${ratio.text}}.`,
       `b) {[${base}] = ${ratio.text} × ${c.text} M} {= ${wanted.text} M} og {n = ${wanted.text} mól/L × ${litres.text} L} {= ${moles.text} mól}.`,
       `{m = ${moles.text} mól × ${mass.text} g/mól} {= ${toFigures(moles.value * mass.value).text} g}`,
       'c) pKa er innan við 1 frá pH. Þá er nóg af bæði sýru og basa í lausninni til að taka við viðbót af hvoru sem er.',

@@ -379,6 +379,22 @@ prediction cards have a picture of the substances themselves: the red and the bl
 two copper oxides on a watch glass (`OxideHeap`), which open on their ions, and the molecules CO and CO₂ (`CarbonOxide`), which open
 on their names.
 
+## Three practices for EFNA2AT02's tests (2027-01-01)
+
+`components/Aefingar.tsx` holds three counted sections, each with versions for the next run: `Jónaefni
+eða sameindaefni?` (`data/flokkun.ts`), `Ensk heiti` (`data/enska.ts`: names typed in English and names read)
+and `Frá sameindaformúlu til reynsluformúlu` (`data/reynsluformula.ts`). They train kinds of task the class's
+tests ask for and the three parts do not. A typed answer is the shared `textTask`. No formula set or question
+comes from a test.
+
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: a formula from two ions, three ways of naming, and names in Icelandic and English.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **Two endings on one compound are not offered as a slip in part 2**: a name with the right metal

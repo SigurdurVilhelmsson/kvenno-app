@@ -372,6 +372,14 @@ Every screen was read by the five questions in `docs/game-ux-standard.md`; the n
 - **A chip in part 3 names one of the three kinds** the first page explains (`TYPE_LABELS`); the other
   problems carry none.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: a speed changed in two steps, a metal found from its density, and the mistake in someone else’s working.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **The drafted sentences and the choices made on the shared design** await Siggi:

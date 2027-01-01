@@ -43,7 +43,7 @@ const volumeTask = (given: {
     heading: 'Hve mikið gas myndast?',
     task: [
       given.story.replace('#', `{${grams.text} g}`),
-      `{${given.equation}}`,
+      given.equation.replace(/^(.*?) (→ .*)$/, '{$1} {$2}'),
       `Hitinn er ${given.celsius} °C og þrýstingurinn {${p.text} atm}.`,
     ],
     parts: [
@@ -55,7 +55,7 @@ const volumeTask = (given: {
       `a) {n(${solid}) = ${grams.text} g / ${mass.text} g/mól} {= ${moles.text} mól}`,
       `{n(${gas}) = ${moles.text} mól × ${ratio[0]} / ${ratio[1]}} {= ${gasMoles.text} mól}`,
       `b) {T = ${given.celsius} + 273 = ${t.text} K} og {V = nRT / P}`,
-      `{V = ${gasMoles.text} mól × ${R_TEXT} × ${t.text} K / ${p.text} atm} {= ${volume.text} L}`,
+      `{V = ${gasMoles.text} mól} {× ${R_TEXT}} {× ${t.text} K / ${p.text} atm} {= ${volume.text} L}`,
       'c) Rúmmálið verður meira. Sameindirnar hreyfast hraðar við hærri hita, svo gasið þenst út þar til þrýstingurinn er aftur sá sami og úti. V er í réttu hlutfalli við T í kelvin.',
     ],
     checks: [
@@ -140,7 +140,7 @@ const mixtureTask = (given: {
       `a) {n(${one.formula}) = ${one.grams.text} g / ${one.mass.text} g/mól} {= ${one.moles.text} mól} og {n(${other.formula}) = ${other.grams.text} g / ${other.mass.text} g/mól} {= ${other.moles.text} mól}`,
       ...gases.map(
         ({ formula, moles, pressure }) =>
-          `{P(${formula}) = ${moles.text} mól × ${R_TEXT} × ${t.text} K / ${litres.text} L} {= ${pressure.text} atm}`
+          `{P(${formula}) = ${moles.text} mól} {× ${R_TEXT}} {× ${t.text} K / ${litres.text} L} {= ${pressure.text} atm}`
       ),
       `b) {P = ${one.pressure.text} atm + ${other.pressure.text} atm} {= ${total.text} atm}`,
       `c) {X = ${one.moles.text} / (${one.moles.text} + ${other.moles.text})} {= ${share.text}}`,

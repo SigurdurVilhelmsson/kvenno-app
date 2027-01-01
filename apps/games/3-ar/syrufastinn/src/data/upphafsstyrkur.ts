@@ -17,9 +17,18 @@ const PERCENT = 3;
 const acid = (id: string) => WEAK_ACIDS.find((one) => one.id === id)!;
 const near = (a: number, b: number) => Math.abs(a - b) <= Math.abs(b) * 0.04;
 const sci = (value: number) => formatScientific(value, 2);
+/** The decimals that leave three figures. */
+const decimals = (value: number) => Math.max(0, 2 - Math.floor(Math.log10(value) + 1e-9));
 /** To three figures with a trailing zero kept: `0,160`. */
-const fixed = (value: number) =>
-  formatDecimal(value, Math.max(0, 2 - Math.floor(Math.log10(value) + 1e-9)));
+const fixed = (value: number) => formatDecimal(value, decimals(value));
+/** A field whose answer is printed to three figures, as the working prints it. */
+const field = (label: string, unit: string, answer: number) => ({
+  label,
+  unit,
+  answer,
+  percent: PERCENT,
+  digits: decimals(answer),
+});
 
 /** The ion concentration a pH gives, rounded as a student writes it down. */
 const fromPh = (ph: number) => Number((10 ** -ph).toPrecision(3));
@@ -56,7 +65,7 @@ const acidItem = (id: string, acidId: string, ph: number): NumberItem => {
     given: `{Ka = ${sci(ka)}}`,
     hint: 'x = [H⁺]. Settu x og Ka inn í jafnvægisstæðuna og einangraðu styrk sýrunnar.',
     tolerance: 0,
-    fields: [{ label: 'Upphafsstyrkur', unit: 'M', answer: startOf(x, ka), percent: PERCENT }],
+    fields: [field('Upphafsstyrkur', 'M', startOf(x, ka))],
     slip: ([typed]) =>
       near(typed, x)
         ? 'Þetta er [H⁺]. Veik sýra klofnar aðeins að litlu leyti. Var þá ekki meira af henni í upphafi?'
@@ -80,7 +89,7 @@ const massItem = (id: string, acidId: string, ph: number, litres: number): Numbe
     given: `{Ka = ${sci(ka)}}\n{M(${formula}) = ${formatDecimal(molar, 2)} g/mól}`,
     hint: 'Finndu fyrst upphafsstyrkinn eins og áður. Þá er eftir leiðin frá mólstyrk í grömm.',
     tolerance: 0,
-    fields: [{ label: 'Massi', unit: 'g', answer: start * litres * molar, percent: PERCENT }],
+    fields: [field('Massi', 'g', start * litres * molar)],
     slip: ([typed]) =>
       near(typed, x * litres * molar)
         ? 'Hér er reiknað með [H⁺]. Aðeins lítill hluti sýrunnar klofnar. Hver var upphafsstyrkurinn?'
@@ -89,7 +98,7 @@ const massItem = (id: string, acidId: string, ph: number, litres: number): Numbe
           : near(typed, start * litres)
             ? 'Þetta eru mólin. Hvernig kemstu frá mólum í grömm?'
             : 'Taktu eitt skref í einu: [H⁺], upphafsstyrkur, mól og loks grömm.',
-    worked: `{x = ${formatScientific(x, 3)} M}. Upphafsstyrkur ${nameGenitive}: {x² / Ka + x = ${fixed(start)} M}. {m = ${fixed(start)} mól/L · ${formatDecimal(litres, 2)} L · ${formatDecimal(molar, 2)} g/mól} {= ${fixed(start * litres * molar)} g}.`,
+    worked: `{x = ${formatScientific(x, 3)} M}. Upphafsstyrkur ${nameGenitive}: {x² / Ka + x = ${fixed(start)} M}. {m = ${fixed(start)} mól/L} {· ${formatDecimal(litres, 2)} L} {· ${formatDecimal(molar, 2)} g/mól} {= ${fixed(start * litres * molar)} g}.`,
   });
 };
 
@@ -107,7 +116,7 @@ const baseItem = (
     given: `{Kb = ${sci(base.kb)}}`,
     hint: 'Basinn myndar OH⁻. Finndu fyrst pOH.',
     tolerance: 0,
-    fields: [{ label: 'Upphafsstyrkur', unit: 'M', answer: startOf(x, base.kb), percent: PERCENT }],
+    fields: [field('Upphafsstyrkur', 'M', startOf(x, base.kb))],
     slip: ([typed]) =>
       near(typed, x)
         ? 'Þetta er [OH⁻]. Veikur basi hvarfast aðeins að litlu leyti. Hve mikið var af honum í upphafi?'

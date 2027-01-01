@@ -66,7 +66,7 @@ const COBALT: PaperTask = {
   id: 'litur-kobalt',
   heading: 'Lestu formerki ΔH úr lit',
   task: [
-    '{[Co(H₂O)₆]²⁺(aq) + 4Cl⁻(aq) ⇌ [CoCl₄]²⁻(aq) + 6H₂O(l)}',
+    '{[Co(H₂O)₆]²⁺(aq) + 4Cl⁻(aq)} {⇌ [CoCl₄]²⁻(aq) + 6H₂O(l)}',
     'Jónin vinstra megin er bleik en sú hægra megin blá. Lausnin er fjólublá við stofuhita. Hún verður blá í heitu vatni og bleik í ísbaði.',
   ],
   parts: [

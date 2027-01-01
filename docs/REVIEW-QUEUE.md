@@ -11538,7 +11538,7 @@ Siggi answered questions 2 to 10 of the morning list with yes; the lab reports q
       `helmingunartimi/src/data/skammtur.ts`, with their teaching pages.
 - [ ] Read the new problems of Einingagreining: L2-18 to L2-21 in `src/data/problems.ts` and L3-CHEM-1
       to L3-CHEM-4 in `src/data/challenges.ts`.
-- [ ] RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
+- [x] (Siggi, 2027-01-01: keep 10.) RBE for alfa radiation is the book's 10. Radiation protection uses 20. The tasks print the value
       they use, so a student is not marked on remembering it.
 
 ### C117. Paper tasks and mixed review for the two electives (2027-01-01)
@@ -11557,6 +11557,28 @@ Siggi, 2027-01-01: "Check 27 and leystu á blaði and mixed review now".
 - [ ] Read the reviews' questions once: `src/data/topics.ts` in each, or play each set three times.
 - [ ] Which topics a set holds and their share were judged from the chapter tests Siggi sent. He may want
       others: batteries, the radiation dose and light from excited electrons are in none.
+
+### C118. The two autumn courses: practices, paper tasks, reviews and core parts (2027-01-01)
+
+Siggi, 2027-01-01: yes to paper tasks and mixed reviews for EFNA2AT02 and EFNA3JL05, and to practice for
+what those courses' tests ask and the games barely trained; "Add batteries"; "Leysnijafnvægi: ítarefni";
+"Tables for AT02 and JL05 look OK."
+
+- **Six practices:** `Jónaefni eða sameindaefni?`, `Ensk heiti` and `Frá sameindaformúlu til
+reynsluformúlu` in Nafnakerfið; `Raðaðu sýrum eftir Ka` and `Frá pH til upphafsstyrks` in Sýrufastinn; `Leysni
+í g/L og Ksp úr pH` in Leysnijafnvægi.
+- **`Leystu á blaði`** in every autumn game. Rafeindabygging has a set of its own at `?ar=1`.
+- **Two mixed reviews:** `1-ar/upprifjun-efni` (EFNA2AT02, three sets) and `3-ar/upprifjun-jafnvaegi`
+  (EFNA3JL05, two sets). The review for EFNA3RL05 asks about batteries too.
+- **`Aðalatriði`** on the cards Siggi approved for both courses.
+- **Part 3 of Leysnijafnvægi is `Ítarefni`.**
+- **Einingagreining part 2** has everyday units again: a price, miles and pounds.
+- The RBE for alfa radiation stays the book's 10 (Siggi, same day), which closes that box in C116.
+
+- [ ] Siggi reads the two PDFs of paper tasks: enough working in the model answers, and the Icelandic.
+- [ ] Read the six practices and the two reviews once: the files in `src/data/` named above.
+- [ ] Play one practice and one paper task on a real phone, and in Safari.
+- [ ] Should the practices that match the tests carry `Aðalatriði` too? They came after the approved list.
 
 ## D. Work that needs no ruling
 

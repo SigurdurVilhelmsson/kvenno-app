@@ -43,7 +43,7 @@ const gramsTask = (
       'Hver er styrkur hvorrar jónar í mettaðri lausn?',
     ],
     solution: [
-      `a) {${p.equation}} og {${p.expression}}`,
+      `a) {${p.equation.replace(' ⇌ ', '} {⇌ ')}} og {${p.expression}}`,
       `b) Ef s mól leysast upp í hverjum lítra er {[${one}] = s} og {[${two}] = 2s}. {${p.working} = 4s³}.`,
       `{s = ∛(${formatScientific(salt.ksp, 2)} / 4)} {= ${s.text} M}`,
       `c) {${s.text} mól/L · ${mass.text} g/mól} {= ${grams.text} g/L}`,

@@ -195,7 +195,7 @@ export function weakPh(
       { value: -Math.log10(p.ka), text: 'Þetta er pKa. Styrkur sýrunnar skiptir líka máli.' },
     ],
     general: 'Notaðu {x = √(Ka · C)} og svo {pH = −log x}.',
-    why: `{x = √(${sci(p.ka)} · ${three(p.c)}) = ${formatScientific(x, 3)} M} og {pH = ${two(raw)}}.`,
+    why: `{x = √(${sci(p.ka)} · ${three(p.c)})} {= ${formatScientific(x, 3)} M} og {pH = ${two(raw)}}.`,
   });
 }
 
@@ -354,6 +354,6 @@ export function freeEnergy(id: string, p: { dh: number; ds: number; t: number })
       { value: -raw, text: 'Talan er rétt en formerkið ekki.' },
     ],
     general: 'Breyttu ΔS° í kJ/K og settu inn í ΔG° = ΔH° − TΔS°.',
-    why: `{ΔG° = ${plain(p.dh)} − ${p.t} · ${p.ds < 0 ? `(${plain(p.ds / 1000)})` : plain(p.ds / 1000)} = ${three(raw)} kJ}. Hvarfið er ${raw < 0 ? '' : 'ekki '}sjálfgengt við þennan hita.`,
+    why: `{ΔG° = ${plain(p.dh)} − ${p.t} · ${p.ds < 0 ? `(${plain(p.ds / 1000)})` : plain(p.ds / 1000)}} {= ${three(raw)} kJ}. Hvarfið er ${raw < 0 ? '' : 'ekki '}sjálfgengt við þennan hita.`,
   });
 }

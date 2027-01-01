@@ -468,6 +468,14 @@ before the changes and one after. The questions and the shared rules are in
 - **In Jafnvægistilraunin** the white solid lies in the foot of the glass. It was three loose balls,
   which both readers took for bubbles.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: four changes with a written reason for each, the sign of ΔH read from a colour, and why industry runs a reaction hot.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **The eight unsourced systems** (hemoglobin, the two with nothing on one side of K, five gas

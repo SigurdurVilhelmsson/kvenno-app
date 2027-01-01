@@ -530,6 +530,14 @@ the five questions; the new sentences are in `docs/REVIEW-QUEUE.md` C84. What ch
 Two fresh readers, given the pictures alone, looked at the game before and after. Every control was
 pressed, and each changes something a student can see.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: three places on a curve, two curves drawn on one pair of axes, and a concentration found by titration.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 Nothing open in part 2 since 2026-11-14.

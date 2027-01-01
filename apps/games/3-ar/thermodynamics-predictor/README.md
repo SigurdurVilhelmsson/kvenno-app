@@ -484,6 +484,14 @@ Left as they were, being Siggi's rulings: the filled-in formula, the line and th
 the answer (decision 109 (c)), the temperature locked between the tries, the six pages of the opening and
 the names of the sections.
 
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: the temperature where a reaction turns, a cold pack that cools by itself, and what ΔG° says of the equilibrium.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **The protein problem's words (2026-12-24).** Siggi gave `umbrotið` for a folded protein and

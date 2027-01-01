@@ -133,7 +133,7 @@ const gramsToKsp = (id: string, formula: Named): NumberItem => {
         : near(typed, s)
           ? 'Þetta er mólarleysnin. Hvernig er Ksp skrifað með s?'
           : 'Breyttu g/L fyrst í mól/L. Skrifaðu svo Ksp-stæðuna með s.',
-    worked: `{s = ${show(grams)} / ${formatDecimal(m, 2)} = ${show(s)} M}. {Ksp = s² = ${sci(kspFromSolubility(s, salt.x, salt.y), 2)}}.`,
+    worked: `{s = ${show(grams)} / ${formatDecimal(m, 2)}} {= ${show(s)} M}. {Ksp = s² = ${sci(kspFromSolubility(s, salt.x, salt.y), 2)}}.`,
   });
 };
 

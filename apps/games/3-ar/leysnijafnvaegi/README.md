@@ -385,6 +385,20 @@ Ksp stand, and the reminder to dilute.
 few salts to ask about from s to Ksp, so four come again. In part 3 all six mixtures are new and four
 of the verdicts are turned round, each the same in both books. The Ítarefni orders keep one version.
 
+## Leysni í g/L og Ksp úr pH (2027-01-01)
+
+A counted practice (`data/gramm.ts`) for two kinds of task in EFNA3JL05's tests, with a second version on the
+next run. Every Ksp is Appendix D's. Part 3 is marked `Ítarefni` since the same day (Siggi): the
+course's plan ends at solubility.
+
+## Leystu á blaði, and the core parts (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: from Ksp to grams in a litre, pure water against a salt solution, and which of two salts dissolves better.
+Nothing is counted, so it ends `Lokið`. The screen is shared (`@shared/components/PaperTasks`), and none
+of it comes from a class test. `paper-tasks.test.tsx` plays the section and works out every sum again.
+The cards marked `Aðalatriði` are those Siggi approved for the autumn course; `core-parts.test.tsx` holds them.
+
 ## Open
 
 - **Selective precipitation is only posed as ordering, not as a separation yield.** "How much of the

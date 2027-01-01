@@ -152,11 +152,11 @@ export function ReynslaScreen(props: SectionProps) {
           }
           beside={
             <Pairs
-              head={['Sameindaformúla', 'Deilt með', 'Reynsluformúla']}
+              head={['Sameindaformúla', 'Reynsluformúla']}
               rows={[
-                ['C₃H₆', '3', 'CH₂'],
-                ['C₈H₁₈', '2', 'C₄H₉'],
-                ['CO₂', '1', 'CO₂'],
+                ['C₃H₆, deilt með 3', 'CH₂'],
+                ['C₈H₁₈, deilt með 2', 'C₄H₉'],
+                ['CO₂, deilt með 1', 'CO₂'],
               ]}
             />
           }
