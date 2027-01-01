@@ -88,6 +88,13 @@ the jump again from the numbers. `othekkt.test.tsx` lists which elements fit eac
 wrong element of the 118. `ljos.test.tsx` allows natríum's light at one setting only.
 `sections.test.tsx` and `kanna-and-menu.test.tsx` play the screens through their buttons.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: Slater's rule for two atoms of one period, the graph of virk kjarnhleðsla explained in words, and four ions of one electron count put in order. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C87: the wording, which Claude drafted, and the choices above.

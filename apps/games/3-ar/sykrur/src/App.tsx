@@ -1,4 +1,5 @@
 import { CoreParts, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import {
   KannaCard,
   SectionCards,
@@ -8,6 +9,7 @@ import {
 } from '@shared/components/Sections';
 
 import { AefingScreen } from './components/AefingScreen';
+import { BladScreen } from './components/BladScreen';
 import { FjolsykrurScreen } from './components/FjolsykrurScreen';
 import { HringurScreen } from './components/HringurScreen';
 import { KannaScreen } from './components/KannaScreen';
@@ -70,7 +72,7 @@ const SECTIONS: readonly SectionCard[] = [
 const CORE = ['2. Sykrur í hring', '3. Tvísykrur', 'Lestu sykruna'];
 
 function App() {
-  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen);
+  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen, BladScreen);
   if (sections.open) return sections.open;
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
@@ -90,6 +92,7 @@ function App() {
                 description="Hvað gerir keðja af glúkósa í vatni? Prófaðu hvaða OH-hópur nær til C=O."
               />
               <SectionCards of={sections} />
+              <PaperCard onClick={() => sections.setScreen('blad')} />
             </div>
           </CoreParts>
 

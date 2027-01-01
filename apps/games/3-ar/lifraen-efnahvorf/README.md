@@ -102,6 +102,13 @@ pick's reason does not give it, and that the products carry the names expected o
 `sections.test.tsx` and `kanna-and-menu.test.tsx` play the screens through their buttons, right and
 wrong.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: Four reactions finished, an electrophilic addition taken step by step with both cations, and SN1 set beside SN2 with energy profiles. Products and names come from the game's own engines. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C90: the wording, which Claude drafted, and the choices above.

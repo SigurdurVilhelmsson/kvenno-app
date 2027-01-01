@@ -72,6 +72,13 @@ steps are shared (`Nucleus`, `StepSlider`, `StepsList`).
 and gives nothing away in a first verdict, and holds the masses and energies to each other.
 `sections.test.tsx` and `kanna-and-menu.test.tsx` play every part through its buttons.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: from the mass defect to the binding energy, the energy of one reaction beside burning methane, and the curve of binding energy drawn. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C100: the wording, which Claude drafted, and the choices above.

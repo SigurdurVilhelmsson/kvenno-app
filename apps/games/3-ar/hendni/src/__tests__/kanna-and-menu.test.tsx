@@ -142,7 +142,7 @@ describe('the menu', () => {
       id: card.getAttribute('data-level-card')!,
       text: card.textContent!,
     }));
-    expect(cards.map(({ id }) => id)).toEqual(['kanna', 'hopar', 'midjur', 'handhverfur']);
+    expect(cards.map(({ id }) => id)).toEqual(['kanna', 'hopar', 'midjur', 'handhverfur', 'blad']);
     for (const { id, text } of cards) {
       game.card(id);
       const name = within(game.container).getByRole('heading', { level: 1 }).textContent!;

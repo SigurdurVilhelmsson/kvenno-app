@@ -230,7 +230,7 @@ function SingleStepCancellation({
           <p className="text-red-800 mb-2">
             <strong>mL</strong> er bæði í gildinu og í teljara stuðulsins, svo ekkert styttist út.
           </p>
-          <p className="text-red-600 text-sm mb-3">
+          <p className="text-red-700 text-sm mb-3">
             Eining styttist út þegar hún er í teljara á öðrum staðnum og í nefnara á hinum.
           </p>
           <button
@@ -405,7 +405,7 @@ function ChainCancellation({
             ))}
           </div>
           {selectedIdx !== null && !stepFactors[currentStep][selectedIdx].correct && (
-            <p className="text-red-600 text-sm mt-3 text-center">
+            <p className="text-red-700 text-sm mt-3 text-center">
               {steps[currentStep].errorMessage}
             </p>
           )}

@@ -11,10 +11,12 @@ import {
   resultLabel,
 } from '@shared/components';
 import type { MenuCardTone, SectionProps } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import { useScreen } from '@shared/hooks';
 import { useGameProgress } from '@shared/hooks';
 import { useScreenTop } from '@shared/utils';
 
+import { BladScreen } from './components/BladScreen';
 import { HledslaScreen } from './components/HledslaScreen';
 import { KannaScreen } from './components/KannaScreen';
 import { LinuritScreen } from './components/LinuritScreen';
@@ -35,7 +37,7 @@ import { SLATER_TITLE } from './data/slater';
 import { STAERD_TITLE } from './data/staerd';
 
 type Counted = 'hledsla' | 'slater' | 'linurit' | 'staerd' | 'orka' | 'oxid' | 'othekkt';
-type Screen = 'menu' | 'kanna' | 'ljos' | Counted;
+type Screen = 'menu' | 'blad' | 'kanna' | 'ljos' | Counted;
 
 /** What the game remembers: the two uncounted screens, and the best run of each counted section. */
 export interface Progress {
@@ -117,7 +119,13 @@ const SECTIONS: readonly {
 ];
 
 /** Every screen: the menu, and the sections by the names their addresses carry. */
-const SCREENS: readonly Screen[] = ['menu', 'kanna', 'ljos', ...SECTIONS.map(({ id }) => id)];
+const SCREENS: readonly Screen[] = [
+  'menu',
+  'blad',
+  'kanna',
+  'ljos',
+  ...SECTIONS.map(({ id }) => id),
+];
 
 /** The parts to take first in EFNA3RL05, from the list Siggi approved (2026-12-31). */
 const CORE = [
@@ -149,6 +157,7 @@ function App() {
 
   const toMenu = () => setScreen('menu');
 
+  if (screen === 'blad') return <BladScreen onBack={toMenu} />;
   if (screen !== 'menu') {
     const section = SECTIONS.find(({ id }) => id === screen);
     return (
@@ -225,6 +234,7 @@ function App() {
                 description="Hvað verður um orkuna þegar rafeind fellur niður á lægra orkustig?"
                 result={ljos ? resultLabel() : null}
               />
+              <PaperCard onClick={() => setScreen('blad')} />
             </div>
           </CoreParts>
 

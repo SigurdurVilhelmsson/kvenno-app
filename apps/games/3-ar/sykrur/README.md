@@ -66,6 +66,13 @@ parts and the question on a rule are in `packages/shared/components/Sections/`.
 wrong verdict does not give the answer. `sections.test.tsx` and `kanna-and-menu.test.tsx` play the
 screens through their buttons, right and wrong.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: A chain closed into its α and β rings, two rings joined with a named bond, and why cotton and potato starch behave so differently in hot water. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C92: the wording, which Claude drafted, the words to confirm and the choices

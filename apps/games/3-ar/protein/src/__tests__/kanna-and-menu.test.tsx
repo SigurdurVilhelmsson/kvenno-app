@@ -131,6 +131,7 @@ describe('the menu', () => {
       'peptid',
       'umbrot',
       'aefing',
+      'blad',
     ]);
     for (const { id, text } of cards) {
       game.card(id);

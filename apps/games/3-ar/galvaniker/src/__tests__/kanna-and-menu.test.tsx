@@ -13,7 +13,7 @@ import { DILUTE, EMPTY, HALFWAY, METALS, ruleSeen, STODVAST_SUMMARY } from '../d
 import { ecell2 } from '../engine/ker';
 
 setUpPlay();
-checkMenu(App, 10);
+checkMenu(App, 11);
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;
 const open = () => {

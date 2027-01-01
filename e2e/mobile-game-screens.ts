@@ -19241,6 +19241,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       name: 'Ljós frá örvuðum rafeindum — lok',
       steps: [...LOTU_TO_LAST_LIGHT, ...VARMABEKKUR_PREDICT, SETTLE],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/lifraen-efnahvorf': [
     { name: 'valmynd', steps: [] },
@@ -19576,6 +19578,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
       steps: [...HVORF_TO_THIRD, ...sectionPast(hvorfKind('Oxun'))],
       loop: sectionLoop(hvorfAdd(1, '3°'), HVORF_FIRST_WORDS),
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/hendni': [
     { name: 'valmynd', steps: [] },
@@ -19688,6 +19692,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         ...sectionTwice([{ clickRole: ['radio', 'Mæla suðumark lausnanna'] }]),
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/sykrur': [
     { name: 'valmynd', steps: [] },
@@ -19842,6 +19848,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone'],
       }),
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/fituefni': [
     { name: 'valmynd', steps: [] },
@@ -20009,6 +20017,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone'],
       }),
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/protein': [
     { name: 'valmynd', steps: [] },
@@ -20170,6 +20180,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         viewports: ['android', 'iphone'],
       }),
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/galvaniker': [
     { name: 'valmynd', steps: [] },
@@ -20376,6 +20388,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/rafgreining': [
     { name: 'valmynd', steps: [] },
@@ -20514,6 +20528,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/kjarnahvorf': [
     { name: 'valmynd', steps: [] },
@@ -20680,6 +20696,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/helmingunartimi': [
     { name: 'valmynd', steps: [] },
@@ -20879,6 +20897,8 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
   '3-ar/kjarnorka': [
     { name: 'valmynd', steps: [] },
@@ -21042,5 +21062,7 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Leystu á blaði (2027-01-01), solved on paper: no verdict, so no play loop.
+    ...BLAD_PATHS,
   ],
 };

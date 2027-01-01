@@ -64,7 +64,7 @@ export function AtomCounter({
                       ✓ stillt
                     </span>
                   ) : (
-                    <span className="whitespace-nowrap text-red-600 font-bold text-base phone:text-sm">
+                    <span className="whitespace-nowrap text-red-700 font-bold text-base phone:text-sm">
                       ✗ óstillt
                     </span>
                   )}

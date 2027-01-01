@@ -1,4 +1,5 @@
 import { CoreParts, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import {
   KannaCard,
   MenuPart,
@@ -10,6 +11,7 @@ import {
 
 import { AlagningScreen } from './components/AlagningScreen';
 import { BensenScreen } from './components/BensenScreen';
+import { BladScreen } from './components/BladScreen';
 import { BlandadScreen } from './components/BlandadScreen';
 import { HverGefurScreen } from './components/HverGefurScreen';
 import { KannaScreen } from './components/KannaScreen';
@@ -127,7 +129,7 @@ const CORE = [
 ];
 
 function App() {
-  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen);
+  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen, BladScreen);
   if (sections.open) return sections.open;
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
@@ -149,6 +151,7 @@ function App() {
             </MenuPart>
             <MenuPart id="hvorfin" title="Hvörfin">
               <SectionCards of={sections} part="hvorfin" />
+              <PaperCard onClick={() => sections.setScreen('blad')} />
             </MenuPart>
           </CoreParts>
 

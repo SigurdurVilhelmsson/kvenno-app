@@ -38,7 +38,7 @@ import {
 import { ageOfRock, shareLeft } from '../engine/sundrun';
 
 setUpPlay();
-checkMenu(App, 8);
+checkMenu(App, 9);
 afterEach(() => vi.restoreAllMocks());
 
 const saved = () => JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? 'null') as Progress | null;

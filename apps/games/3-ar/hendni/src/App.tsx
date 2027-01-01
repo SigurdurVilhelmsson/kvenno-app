@@ -1,4 +1,5 @@
 import { CoreParts, ErrorBoundary, Header, MoreGamesLink } from '@shared/components';
+import { PaperCard } from '@shared/components/PaperTasks';
 import {
   KannaCard,
   SectionCards,
@@ -7,6 +8,7 @@ import {
   type SectionCard,
 } from '@shared/components/Sections';
 
+import { BladScreen } from './components/BladScreen';
 import { HandhverfurScreen } from './components/HandhverfurScreen';
 import { HoparScreen } from './components/HoparScreen';
 import { KannaScreen } from './components/KannaScreen';
@@ -50,7 +52,7 @@ const SECTIONS: readonly SectionCard[] = [
 const CORE = ['2. Hendnimiðjur', '3. Handhverfur'];
 
 function App() {
-  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen);
+  const sections = useSections(PROGRESS_KEY, SECTIONS, KannaScreen, BladScreen);
   if (sections.open) return sections.open;
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-100">
@@ -69,6 +71,7 @@ function App() {
                 description="Snúðu spegilmynd sameindar og reyndu að láta þær falla saman."
               />
               <SectionCards of={sections} />
+              <PaperCard onClick={() => sections.setScreen('blad')} />
             </div>
           </CoreParts>
 

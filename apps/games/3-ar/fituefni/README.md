@@ -60,6 +60,13 @@ practice. The counted sections, the menu's parts and the question answered with 
 first wrong verdict does not give the answer. `sections.test.tsx` and `kanna-and-menu.test.tsx` play
 the screens through their buttons, right and wrong.
 
+## Leystu á blaði (2027-01-01)
+
+Three tasks solved on paper (`data/bladaverkefni.ts`, `components/BladScreen.tsx`), then a model
+answer and a checklist the student ticks: A triglyceride put together and judged solid or liquid, the NaOH and the soap of a batch worked out in grams, and how soap takes fat off the hands. Nothing is counted, so it ends `Lokið`. The screen
+is shared (`@shared/components/PaperTasks`), and none of it comes from a class test.
+`paper-tasks.test.tsx` plays the section and works out every sum again.
+
 ## Open
 
 `docs/REVIEW-QUEUE.md` C93: the wording, which Claude drafted, the words to confirm and the choices
