@@ -73,7 +73,7 @@ describe('the problems', () => {
     expect(problemDeltaG(atp)).toBeCloseTo(calculateDeltaG(-20.5, 32, 310), 9);
     expect(answerOf(atp)).toBeCloseTo(1.34e5, -3);
     const pointed = [...PROBLEMS.advanced].filter((p) => p.inGibbsK).map((p) => p.id);
-    expect(pointed).toEqual([23, 24, 27]);
+    expect(pointed).toEqual([23, 27]);
   });
 
   it("N₂O₄ ⇌ 2NO₂ gives the book's K = 0,32 (m68819)", () => {

@@ -172,4 +172,70 @@ const SOURCES: Level3PuzzleSource[] = [
   },
 ];
 
-export const LEVEL3_PUZZLES: Level3Puzzle[] = SOURCES.map(build);
+/** The second time through: another pH, volume and stock in each. */
+const AGAIN: Level3PuzzleSource[] = [
+  {
+    id: 11,
+    problemId: 31, // Phosphate pH 7.60
+    taskIs: 'Búðu til 200 mL af fosfatstuðpúða við pH 7,60 úr tveimur stofnlausnum.',
+    stockAcidConc: 0.5,
+    stockBaseConc: 0.5,
+    targetVolume: 200,
+    targetConcentration: 0.1,
+    volumeTolerance: 0.05,
+    explanationIs: (n) =>
+      `Báðar stofnlausnirnar hafa sama styrk. Þess vegna eru rúmmálin í sama hlutfalli og mólin: [Basi]/[Sýra] = ${n.ratio}.`,
+  },
+  {
+    id: 12,
+    problemId: 32, // Acetate pH 4.50
+    taskIs: 'Búðu til 500 mL af asetatstuðpúða við pH 4,50 úr tveimur stofnlausnum.',
+    stockAcidConc: 1.0,
+    stockBaseConc: 1.0,
+    targetVolume: 500,
+    targetConcentration: 0.1,
+    volumeTolerance: 0.05,
+    explanationIs: (n) =>
+      `Hlutfallið er ${n.ratio}, minna en 1, svo rúmmál sýrunnar, ${n.acidVolume} mL, er meira en rúmmál basans, ${n.baseVolume} mL.`,
+  },
+  {
+    id: 14,
+    problemId: 35, // Phosphate pH 6.90
+    taskIs: 'Búðu til 250 mL af fosfatstuðpúða við pH 6,90 úr tveimur stofnlausnum.',
+    stockAcidConc: 0.5,
+    stockBaseConc: 0.5,
+    targetVolume: 250,
+    targetConcentration: 0.1,
+    volumeTolerance: 0.05,
+    explanationIs: (n) =>
+      `Við pH ${n.pH} er hlutfallið ${n.ratio}, minna en 1. Mól sýru eru þá um tvöfalt fleiri en mól basa.`,
+  },
+  {
+    id: 15,
+    problemId: 36, // Ammonia pH 9.00
+    taskIs: 'Búðu til 150 mL af ammóníumstuðpúða við pH 9,00 úr tveimur stofnlausnum.',
+    stockAcidConc: 1.0,
+    stockBaseConc: 1.0,
+    targetVolume: 150,
+    targetConcentration: 0.2,
+    volumeTolerance: 0.05,
+    explanationIs: (n) =>
+      `Við pH ${n.pH} er hlutfallið ${n.ratio}. Mól NH₄Cl eru þá næstum tvöfalt fleiri en mól NH₃.`,
+  },
+  {
+    id: 16,
+    problemId: 37, // Phosphate pH 7.80
+    taskIs: 'Búðu til 500 mL af fosfatstuðpúða við pH 7,80 úr tveimur stofnlausnum.',
+    stockAcidConc: 0.5,
+    stockBaseConc: 0.5,
+    targetVolume: 500,
+    targetConcentration: 0.1,
+    volumeTolerance: 0.05,
+    explanationIs: (n) =>
+      `pH ${n.pH} er ${n.absDiff} hærra en pKa og hlutfallið er ${n.ratio}. Mól basa eru þá um fjórum sinnum fleiri en mól sýru.`,
+  },
+];
+
+/** What part 3 poses, the first time through and the next. */
+export const LEVEL3_ROUNDS: Level3Puzzle[][] = [SOURCES, AGAIN].map((round) => round.map(build));
+export const LEVEL3_PUZZLES: Level3Puzzle[] = LEVEL3_ROUNDS[0];

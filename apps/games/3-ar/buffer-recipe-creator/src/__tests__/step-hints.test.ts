@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
+import { LEVEL3_ROUNDS } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer, solveStockRecipe } from '../engine/buffer';
 
@@ -41,7 +41,7 @@ const SUM = /\d\s*(?:[M·×÷+−/]\s*)+\(?\s*\d/;
 const withoutExponents = (text: string) => text.replace(/10\^\([^)]*\)/g, '');
 
 describe('Part 2 hints', () => {
-  for (const puzzle of LEVEL2_PUZZLES) {
+  for (const puzzle of LEVEL2_ROUNDS.flat()) {
     const problem = problemOf(puzzle.problemId);
     const r = solveBuffer(problem);
     const steps = puzzle.stepHints;
@@ -103,7 +103,7 @@ describe('Part 2 hints', () => {
 });
 
 describe('Part 3 hints', () => {
-  for (const puzzle of LEVEL3_PUZZLES) {
+  for (const puzzle of LEVEL3_ROUNDS.flat()) {
     const problem = problemOf(puzzle.problemId);
     const r = solveStockRecipe(problem, puzzle);
     const steps = puzzle.stepHints;
@@ -145,8 +145,9 @@ describe('Part 3 hints', () => {
         expect(ratios[0]).toBeCloseTo(r.ratio, 3);
         if (volumes.length) {
           expect(volumes).toHaveLength(2);
-          expect(volumes[0]).toBeCloseTo(r.baseVolume, 1);
-          expect(volumes[1]).toBeCloseTo(r.acidVolume, 1);
+          // The sentence names the larger volume first, worked from the moles as printed.
+          expect(volumes[0]).toBeCloseTo(Math.max(r.baseVolume, r.acidVolume), 0);
+          expect(volumes[1]).toBeCloseTo(Math.min(r.baseVolume, r.acidVolume), 0);
         }
       });
 

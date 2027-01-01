@@ -14,6 +14,9 @@ import {
   leaveRecord,
   secondTries,
   type RunRecord,
+  NEW_NUMBERS_NOTE,
+  useVersions,
+  versionAt,
 } from '@shared/components';
 import {
   activeProducts,
@@ -49,6 +52,7 @@ import {
 import { COUPLED_PROBLEMS } from '../data/coupled';
 import {
   DIRECTION_PROBLEMS,
+  DIRECTION_ROUNDS,
   EXPRESSION_PROBLEMS,
   KP_PROBLEMS,
   kpSlip,
@@ -245,7 +249,9 @@ export function AefaScreen({ onComplete, onBack }: Props) {
         onMenu={onBack}
         onAgain={again}
         repeats={false}
-      />
+      >
+        <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>
+      </ResultScreen>
     );
   }
 
@@ -523,7 +529,8 @@ function DirectionTask({ closes, onItem, onDone }: TaskProps) {
     focus: choiceRef.current,
   }));
 
-  const problem = DIRECTION_PROBLEMS[run.index];
+  const { round } = useVersions('stefna', run.answered, run.repeating);
+  const problem = versionAt(DIRECTION_ROUNDS, round)[run.index];
 
   const check = () => {
     if (run.answered || choice === null) return;

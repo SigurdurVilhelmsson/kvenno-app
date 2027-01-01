@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { parseStudentNumber } from '@shared/utils';
 
-import { LEVEL2_ITEMS } from '../components/Level2';
-import { LEVEL3_ITEMS } from '../components/Level3';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { LEVEL2_ROUND_ITEMS } from '../components/Level2';
+import { LEVEL3_ROUND_ITEMS } from '../components/Level3';
+import { LEVEL3_ROUNDS } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveStockRecipe } from '../engine/buffer';
 
@@ -25,8 +25,8 @@ const printed = (answer: string, fields: number) => {
 };
 
 for (const [level, items] of [
-  [2, LEVEL2_ITEMS],
-  [3, LEVEL3_ITEMS],
+  [2, LEVEL2_ROUND_ITEMS.flat()],
+  [3, LEVEL3_ROUND_ITEMS.flat()],
 ] as const) {
   describe(`Stig ${level}`, () => {
     items.forEach((item, i) => {
@@ -55,7 +55,7 @@ for (const [level, items] of [
 describe('3. Stuðpúði úr stofnlausnum', () => {
   it('works the blood-buffer recipe by hand', () => {
     // 0,1 M × 0,1 L = 0,01 mól; ratio 10^0,20 = 1,585, so acid 0,01 / 2,585.
-    const puzzle = LEVEL3_PUZZLES[0];
+    const puzzle = LEVEL3_ROUNDS.flat()[0];
     const r = solveStockRecipe(
       BUFFER_PROBLEMS.find((p) => p.id === puzzle.problemId)!,
       puzzle
@@ -70,8 +70,8 @@ describe('3. Stuðpúði úr stofnlausnum', () => {
   it('prints moles from which the volumes it accepts follow', () => {
     // The volume step is typed from the two moles the step before printed:
     // dividing those by the stock strengths must land inside the tolerance.
-    LEVEL3_ITEMS.forEach((item, i) => {
-      const puzzle = LEVEL3_PUZZLES[i];
+    LEVEL3_ROUND_ITEMS.flat().forEach((item, i) => {
+      const puzzle = LEVEL3_ROUNDS.flat()[i];
       const moles = item.steps.find((s) => s.key === 'mol')!;
       const volumes = item.steps.find((s) => s.key === 'rummal')!;
       if (volumes.kind !== 'fields') throw new Error('the volume step is typed');

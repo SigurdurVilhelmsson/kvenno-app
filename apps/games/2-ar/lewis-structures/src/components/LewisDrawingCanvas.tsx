@@ -10,7 +10,7 @@ import {
   useRevealAfterCommit,
 } from '@shared/utils';
 
-import { BOND_E, diagnoseDrawing, type BondType } from '../utils/lewisDiagnosis';
+import { BOND_E, diagnoseDrawing, fitToDrawing, type BondType } from '../utils/lewisDiagnosis';
 import { LEWIS_COLORS, LEWIS_SIZES, lewisGeometry, numberAt } from '../utils/lewisLayout';
 import { lonePairCount } from '../utils/lonePairs';
 import { AtomSymbol, BondLines, ElectronDot } from './LewisStructure';
@@ -35,13 +35,16 @@ interface DrawingFeedback {
   bondErrors: { index: number; atom: string; expected: BondType; got: BondType }[];
   centralLPError: { expected: number; got: number } | null;
   surroundingLPErrors: { index: number; atom: string; expected: number; got: number }[];
+  /** The structure, with its like atoms placed as in the drawing. */
+  fitted: CorrectStructure;
 }
 
 interface LewisDrawingCanvasProps {
   molecule: string;
   totalElectrons: number;
   correctStructure: CorrectStructure;
-  onComplete: (correct: boolean) => void;
+  /** With the structure as the student placed its like atoms (`fitToDrawing`). */
+  onComplete: (correct: boolean, drawn: CorrectStructure) => void;
   /** The student opened the solution: the molecule is not counted as solved unaided. */
   onSolutionShown?: () => void;
   /**
@@ -294,10 +297,12 @@ export function LewisDrawingCanvas({
 
   // --- Validation ---
   const validate = (): DrawingFeedback => {
+    // Like atoms can trade places: NO₃⁻'s double bond may stand at any of its three O.
+    const fitted = fitToDrawing(correctStructure, { bonds, centralLP, surroundingLP });
     const bondErrors: DrawingFeedback['bondErrors'] = [];
     const surroundingLPErrors: DrawingFeedback['surroundingLPErrors'] = [];
 
-    surroundingAtoms.forEach((atom, i) => {
+    fitted.surroundingAtoms.forEach((atom, i) => {
       if (bonds[i] !== atom.bondType)
         bondErrors.push({ index: i, atom: atom.symbol, expected: atom.bondType, got: bonds[i] });
       if (surroundingLP[i] !== atom.lonePairs)
@@ -319,13 +324,14 @@ export function LewisDrawingCanvas({
       messages: diagnoseDrawing(
         molecule,
         totalElectrons,
-        correctStructure,
+        fitted,
         { bonds, centralLP, surroundingLP },
         atomLabel
       ),
       bondErrors,
       centralLPError,
       surroundingLPErrors,
+      fitted,
     };
   };
 
@@ -334,7 +340,7 @@ export function LewisDrawingCanvas({
     setFeedback(result);
     setSubmitted(true);
     if (!result.correct) setMisses((m) => m + 1);
-    onComplete(result.correct);
+    onComplete(result.correct, result.fitted);
   };
 
   // The key, only on request and only after two misses. It is worked out from

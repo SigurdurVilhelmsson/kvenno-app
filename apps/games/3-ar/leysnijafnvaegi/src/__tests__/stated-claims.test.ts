@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS } from '../data/problems';
+import { FRACTIONAL_PROBLEMS, MIXING_ROUNDS } from '../data/problems';
 import { KANNA_SALTS, SALT_NOTES, saltBy } from '../data/salts';
 import { molarSolubility } from '../engine/ksp';
 
@@ -19,46 +19,55 @@ import { molarSolubility } from '../engine/ksp';
  * smaller. Both read like a constant from another table.
  */
 
-describe('the mixing problems say what the numbers say', () => {
-  const saying = (words: RegExp) => {
-    const found = MIXING_PROBLEMS.filter((p) => words.test(p.context));
-    expect(found, String(words)).toHaveLength(1);
-    return found[0];
-  };
+describe.each(MIXING_ROUNDS.map((problems, i) => [i + 1, problems] as const))(
+  'the mixing problems of round %i say what the numbers say',
+  (round, MIXING_PROBLEMS) => {
+    const saying = (words: RegExp) => {
+      const found = MIXING_PROBLEMS.filter((p) => words.test(p.context));
+      expect(found, String(words)).toHaveLength(1);
+      return found[0];
+    };
 
-  it('none states how Q compares with Ksp: the screen works that out', () => {
-    for (const p of MIXING_PROBLEMS) expect(p.context, p.id).not.toMatch(/-falt|sinnum Ksp/);
-  });
+    it('none states how Q compares with Ksp: the screen works that out', () => {
+      for (const p of MIXING_PROBLEMS) expect(p.context, p.id).not.toMatch(/-falt|sinnum Ksp/);
+    });
 
-  it('the thinner solutions are a hundred times thinner than those of problem 1', () => {
-    const first = MIXING_PROBLEMS[0];
-    const thinner = saying(/Sömu efni og í dæmi 1 en hundrað sinnum þynnri lausnir/);
-    expect(thinner.formula).toBe(first.formula);
-    expect(first.cation.concentration / thinner.cation.concentration).toBeCloseTo(100, 9);
-    expect(first.anion.concentration / thinner.anion.concentration).toBeCloseTo(100, 9);
-    expect(thinner.precipitates).toBe(false);
-  });
+    it('the thinner solutions are a hundred times thinner than those of problem 1', () => {
+      const first = MIXING_PROBLEMS[0];
+      const thinner = saying(/Sömu efni og í dæmi 1 en hundrað sinnum þynnri lausnir/);
+      expect(thinner.formula).toBe(first.formula);
+      expect(first.cation.concentration / thinner.cation.concentration).toBeCloseTo(100, 9);
+      expect(first.anion.concentration / thinner.anion.concentration).toBeCloseTo(100, 9);
+      expect(thinner.precipitates).toBe(false);
+    });
 
-  it('a mixture said to go cloudy does, and one said to halve both does', () => {
-    expect(saying(/verður strax skýjuð/).precipitates).toBe(true);
-    const halved = saying(/styrkur beggja jóna helmingast/);
-    expect(halved.diluted.cation / halved.cation.concentration).toBeCloseTo(0.5, 12);
-    expect(halved.diluted.anion / halved.anion.concentration).toBeCloseTo(0.5, 12);
-  });
+    it('a mixture said to go cloudy does, and one said to halve both does', () => {
+      expect(saying(/verður strax skýjuð/).precipitates).toBe(true);
+      const halved = saying(/styrkur beggja jóna helmingast/);
+      expect(halved.diluted.cation / halved.cation.concentration).toBeCloseTo(0.5, 12);
+      expect(halved.diluted.anion / halved.anion.concentration).toBeCloseTo(0.5, 12);
+    });
 
-  it('a quarter and three quarters are what the unequal volumes give', () => {
-    const p = saying(/\[Ba²⁺\] verður fjórðungur .* \[SO₄²⁻\] þrír fjórðu/);
-    expect(p.diluted.cation / p.cation.concentration).toBeCloseTo(0.25, 12);
-    expect(p.diluted.anion / p.anion.concentration).toBeCloseTo(0.75, 12);
-  });
+    it('the shares named are what the unequal volumes give', () => {
+      const [words, ba, so4] = (
+        [
+          [/\[Ba²⁺\] verður fjórðungur .* \[SO₄²⁻\] þrír fjórðu/, 0.25, 0.75],
+          [/\[Ba²⁺\] verður fjórir fimmtu .* \[SO₄²⁻\] aðeins fimmtungur/, 0.8, 0.2],
+        ] as const
+      )[round - 1];
+      const p = saying(words);
+      expect(p.diluted.cation / p.cation.concentration).toBeCloseTo(ba, 12);
+      expect(p.diluted.anion / p.anion.concentration).toBeCloseTo(so4, 12);
+    });
 
-  it('the close call is close, and the ion said to be squared is', () => {
-    const close = saying(/munar svo litlu/).ratio;
-    expect(Math.max(close, 1 / close)).toBeLessThan(1.5);
-    const squared = saying(/Hlutfallið er 1:2, svo \[F⁻\] fer í annað veldi/);
-    expect(saltBy(squared.formula)).toMatchObject({ x: 1, y: 2, anion: 'F⁻' });
-  });
-});
+    it('the close call is close, and the ion said to be squared is', () => {
+      const close = saying(/munar svo litlu/).ratio;
+      expect(Math.max(close, 1 / close)).toBeLessThan(1.5);
+      const squared = saying(/Hlutfallið er 1:2, svo \[F⁻\] fer í annað veldi/);
+      expect(saltBy(squared.formula)).toMatchObject({ x: 1, y: 2, anion: 'F⁻' });
+    });
+  }
+);
 
 describe('the salt notes say what the constants say', () => {
   const note = (formula: string) => SALT_NOTES.get(saltBy(formula).formula)!.context!;

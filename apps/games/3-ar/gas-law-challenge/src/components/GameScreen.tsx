@@ -35,8 +35,8 @@ import {
   levelTitle,
   type Level,
 } from '../data';
-import { GasLawQuestion, GameMode, GameStats, GasLaw, GAS_LAW_INFO } from '../types';
-import { deriveAnswer, isCelsiusSlip } from '../utils/derive';
+import { GasLawQuestion, GameMode, GameStats, GasLaw, GAS_LAW_INFO, type Variable } from '../types';
+import { deriveAnswer, findSlip, type Slip } from '../utils/derive';
 import {
   answerText,
   answerUnit,
@@ -98,6 +98,33 @@ const NEW_RUN: GameStats = {
 export const CELSIUS_SLIP =
   'Hitastigið var notað í °C. Í gaslögmálunum er T alltaf í kelvinum: K = °C + 273.';
 
+/** What a recognised slip says: what is wrong with the student's own number, never the answer. */
+export function slipText(slip: Slip): string {
+  switch (slip.kind) {
+    case 'celsius':
+      return CELSIUS_SLIP;
+    case 'answerInCelsius':
+      return 'Þetta er hitastigið í °C, en spurt er um það í kelvinum.';
+    case 'joule':
+      return 'Hér var notað R = 8,314. Sá fasti á við pasköl og rúmmetra, en hér er þrýstingurinn í atm og rúmmálið í L.';
+    case 'noR':
+      return 'Gasfastann R vantar í útreikninginn.';
+    case 'litres':
+      return 'Þetta er rúmmálið í L, en spurt er um það í mL.';
+    case 'inverted':
+      return 'Hlutfallið snýr öfugt. Einangraðu óþekktu stærðina aftur og gættu að því hvað er fyrir ofan strik og hvað er fyrir neðan.';
+    case 'leftOut':
+      return `${LEFT_OUT[slip.variable ?? 'T']} breytist líka, en sú breyting er ekki með í útreikningnum.`;
+  }
+}
+
+const LEFT_OUT: Record<Variable, string> = {
+  P: 'Þrýstingurinn',
+  V: 'Rúmmálið',
+  T: 'Hitastigið',
+  n: 'Mólfjöldinn',
+};
+
 /** The constant with its unit, as the card of the ideal gas law has it: `R = 0,08206 …`. */
 const GAS_CONSTANT = GAS_LAW_INFO.ideal.constants.replace('R = ', '');
 
@@ -117,8 +144,8 @@ interface Verdict {
   points: number;
   /** The game had printed the answer before this check: a right answer is not counted. */
   revealed: 'solution' | 'hint' | 'arithmetic' | null;
-  /** The answer is what the question's °C give when they are not converted to kelvin. */
-  celsiusSlip: boolean;
+  /** The mistake the wrong number shows, where the game can name it. */
+  slip: Slip | null;
 }
 
 /** Why a parsed answer cannot be graded, or null when it can. */
@@ -423,7 +450,7 @@ export function GameScreen({
         : hinted === 'answer'
           ? 'hint'
           : hinted;
-    const celsiusSlip = userNum !== null && !isCorrect && isCelsiusSlip(question, userNum);
+    const slip = userNum !== null && !isCorrect ? findSlip(question, userNum) : null;
     if (practice) {
       run.check(isCorrect, revealed !== null);
     } else {
@@ -445,7 +472,7 @@ export function GameScreen({
       userAnswer: userNum,
       points,
       revealed,
-      celsiusSlip,
+      slip,
     });
     setValidationError(null);
     setShowSolution(false);
@@ -625,8 +652,8 @@ export function GameScreen({
     }
     // A slip the game can name says what is wrong with the student's own number, never
     // the answer (Siggi, 2026-12-23).
-    const what = verdict.celsiusSlip
-      ? CELSIUS_SLIP
+    const what = verdict.slip
+      ? slipText(verdict.slip)
       : verdict.nearMiss
         ? 'Næstum rétt, en utan vikmarka.'
         : 'Farðu aftur yfir útreikningana.';

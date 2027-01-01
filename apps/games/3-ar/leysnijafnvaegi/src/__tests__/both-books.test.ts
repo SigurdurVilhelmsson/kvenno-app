@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ICELANDIC_APPENDIX_KSP } from '@shared/data/appendix-d';
 
-import { FRACTIONAL_PROBLEMS, MIXING_PROBLEMS } from '../data/problems';
+import { FRACTIONAL_PROBLEMS, MIXING_ROUNDS } from '../data/problems';
 import { SALTS, saltBy } from '../data/salts';
 import { mixAndCompare, precipitationOrder } from '../engine/ksp';
 
@@ -28,14 +28,14 @@ describe('the two books agree on every graded verdict', () => {
   });
 
   it('every mixing problem precipitates, or not, under both', () => {
-    for (const p of MIXING_PROBLEMS) {
+    for (const p of MIXING_ROUNDS.flat()) {
       const other = mixAndCompare(icelandic(p.formula), p.cation, p.anion);
       expect(other.precipitates, p.id).toBe(p.precipitates);
     }
   });
 
   it('keeps every verdict at least 10 % from the line in both books', () => {
-    for (const p of MIXING_PROBLEMS) {
+    for (const p of MIXING_ROUNDS.flat()) {
       const other = mixAndCompare(icelandic(p.formula), p.cation, p.anion);
       for (const ratio of [p.ratio, other.ratio]) {
         expect(Math.abs(Math.log(ratio)), p.id).toBeGreaterThan(Math.log(1.1));

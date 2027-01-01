@@ -12,11 +12,11 @@ teaches before it asks, and ends on the shared `ResultScreen` (`N af M rétt`); 
 the level's best count, and progress saved before counts were kept shows `Lokið`. Progress lives
 under the localStorage key `lewis-structures-progress`.
 
-| Part | Menu name                       | What it asks                                                            |
-| ---- | ------------------------------- | ----------------------------------------------------------------------- |
-| 1    | 1. Gildisrafeindir              | A teaching page, then 8 questions: 7 typed counts and 1 choice          |
-| 2    | 2. Teikna Lewis-myndir          | Worked PCl₃ walkthrough, then draw 9 molecules on the board (H₂O … SF₆) |
-| 3    | 3. Formleg hleðsla og vokmyndir | Worked CO₂ example, 5 questions on formal charge; vok as Ítarefni       |
+| Part | Menu name                       | What it asks                                                                       |
+| ---- | ------------------------------- | ---------------------------------------------------------------------------------- |
+| 1    | 1. Gildisrafeindir              | A teaching page, then 8 questions: 7 typed counts and 1 choice                     |
+| 2    | 2. Teikna Lewis-myndir          | Worked PCl₃ walkthrough, then draw 9 molecules and 3 ions on the board (H₂O … SF₆) |
+| 3    | 3. Formleg hleðsla og vokmyndir | Worked CO₂ example, 5 questions on formal charge; vok as Ítarefni                  |
 
 - **Part 1** (`components/Level1.tsx`, data in `data/level1.ts`) is the standard's practice loop:
   `usePracticeRun`, `PracticeActions`, the verdict in a `FeedbackPanel`. A count is read by
@@ -258,7 +258,7 @@ on the viewer's `aria-busy`, not on the canvas.
 src/App.tsx                          menu (MenuCard), progress, Námsleiðin
 src/data/level1.ts, level2.ts, level3.ts   the questions, molecules and their reasons
 src/components/Level1.tsx            part 1: teaching page, 8 questions, HintSystem
-src/components/Level2.tsx            part 2: PCl₃ walkthrough, 9 molecules, 3D switch
+src/components/Level2.tsx            part 2: PCl₃ walkthrough, 9 molecules and 3 ions, 3D switch
 src/components/Level3.tsx            part 3: worked example, 5 questions, 3 Ítarefni, shuffled options
 src/components/LewisDrawingCanvas.tsx  the part 2 board, its diagnosis and "Sýna lausn"
 src/components/LewisGuidedMode.tsx   the step-by-step walkthrough part 2 opens on
@@ -371,7 +371,7 @@ it, afterwards. In part 3 the four hints' button is the shared `HintButton` with
 each with `(svarið telst þá ekki með)` under it; the other four still say `Vísbending`. In part
 1 the tier that states the answer carries the same line under its name (`costsAtTier` on the
 shared `HintSystem`: the fourth tier, the third on questions 2 and 7), and no other tier does.
-In part 2 `Sýna lausn` carries `(sameindin telst þá ekki með)`. `hint-reveals-answer.test.tsx`
+In part 2 `Sýna lausn` carries `(myndin telst þá ekki með)`. `hint-reveals-answer.test.tsx`
 and `part2-feedback.test.tsx` hold the words to the same data that decides the count.
 
 The numbers above are from before 2026-12-31, when the three questions on vokmyndir left the count

@@ -93,8 +93,8 @@ describe('the drawing board’s feedback', () => {
 describe('Part 2 counts molecules, not points', () => {
   it('reports every molecule drawn unaided', () => {
     const run = playLevel2();
-    expect([run.correct, run.total, run.reports]).toEqual([9, 9, 1]);
-    expect(run.result).toContain('9 af 9 rétt');
+    expect([run.correct, run.total, run.reports]).toEqual([12, 12, 1]);
+    expect(run.result).toContain('12 af 12 rétt');
     run.verdicts.forEach(([verdict], index) => {
       expect(verdict, challenges[index].molecule).toContain('Rétt!');
       expect(verdict).toContain(challenges[index].finalExplanation);
@@ -108,10 +108,10 @@ describe('Part 2 counts molecules, not points', () => {
 
   it('does not count a molecule solved with the solution open, and says so', () => {
     const run = playLevel2((index) => index === 0 || index === 4);
-    expect([run.correct, run.total]).toEqual([7, 9]);
-    expect(run.result).toContain('7 af 9 rétt');
+    expect([run.correct, run.total]).toEqual([10, 12]);
+    expect(run.result).toContain('10 af 12 rétt');
     const told = run.verdicts.map(([verdict]) => verdict.includes(SOLUTION_WAS_OPEN));
-    expect(told).toEqual([true, false, false, false, true, false, false, false, false]);
+    expect(told).toEqual(run.verdicts.map((_, index) => index === 0 || index === 4));
   });
 
   // Siggi, 2026-12-24: what makes an answer uncounted says so on its button before it opens.
@@ -122,7 +122,7 @@ describe('Part 2 counts molecules, not points', () => {
     expect(solutionButton(ui)).toBeNull();
     check(ui);
     expect(solutionButton(ui)!.textContent).toBe(`Sýna lausn ${SOLUTION_COSTS}`);
-    expect(SOLUTION_COSTS).toBe('(sameindin telst þá ekki með)');
+    expect(SOLUTION_COSTS).toBe('(myndin telst þá ekki með)');
   });
 
   it('leaves a right drawing with Næsta, and the last with Sjá niðurstöður', () => {
@@ -138,7 +138,7 @@ describe('Part 2 counts molecules, not points', () => {
       expect(ui.queryByRole('button', { name: last ? 'Næsta' : 'Sjá niðurstöður' })).toBeNull();
       advance(ui);
     });
-    expect(container.textContent).toContain('9 af 9 rétt');
+    expect(container.textContent).toContain('12 af 12 rétt');
   });
 
   it('starts again from the first molecule with a clean count', () => {

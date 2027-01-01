@@ -74,7 +74,15 @@ export function ChemistryHub() {
         })}
       </div>
 
-      <p className="mt-10 border-t border-warm-200 pt-5 text-warm-600">
+      <p className="mt-10 border-t border-warm-200 pt-5">
+        <Link
+          to="/efnafraedi/nidurstodur"
+          className="inline-flex items-center font-semibold text-kvenno-orange-700 underline underline-offset-4 pointer-coarse:min-h-11"
+        >
+          Mínar niðurstöður
+        </Link>
+      </p>
+      <p className="mt-3 text-warm-600">
         Fleiri viðfangsefni fyrir valáfanga og efni fyrir F-bekki eru í vinnslu.
       </p>
     </div>

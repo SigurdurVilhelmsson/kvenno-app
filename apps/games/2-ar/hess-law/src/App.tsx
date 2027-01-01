@@ -17,6 +17,7 @@ import { useScreenTop } from '@shared/utils';
 
 import { BladScreen } from './components/BladScreen';
 import { FraGrommum, GROMM_TITLE } from './components/FraGrommum';
+import { InnriOrkaScreen } from './components/InnriOrkaScreen';
 import { KANNA_TITLE, KannaScreen } from './components/KannaScreen';
 import { LEVEL1_TITLE, Level1 } from './components/Level1';
 import { LEVEL2_TITLE, Level2 } from './components/Level2';
@@ -25,6 +26,7 @@ import { TENGJAORKA_TITLE, Tengjaorka } from './components/Tengjaorka';
 import { TVAER_LEIDIR_TITLE, TvaerLeidir } from './components/TvaerLeidir';
 import { VARMABEKKUR_TITLE, Varmabekkur } from './components/Varmabekkur';
 import { VARMAMAELINGAR_TITLE, Varmamaelingar } from './components/Varmamaelingar';
+import { INNRI_ORKA_TITLE } from './data/innri-orka';
 import { puzzleFromAddress } from './utils/puzzle-address';
 
 type LevelNumber = 1 | 2 | 3;
@@ -32,6 +34,7 @@ type LevelNumber = 1 | 2 | 3;
 const SCREENS = [
   'menu',
   'kanna',
+  'innriorka',
   'varmamaelingar',
   'level1',
   'gromm',
@@ -73,6 +76,9 @@ interface Progress {
   varmamaelingarTotal?: number;
   tengjaorkaCorrect?: number;
   tengjaorkaTotal?: number;
+  /** Innri orka, the practice on q and w after Kanna (2027-01-01). */
+  innriOrkaCorrect?: number;
+  innriOrkaTotal?: number;
   /** Frá grömmum í kJ, the practice after part 1 (2026-12-30). */
   grommCorrect?: number;
   grommTotal?: number;
@@ -225,6 +231,22 @@ function App() {
     );
   }
 
+  if (activeLevel === 'innriorka') {
+    return (
+      <main className={SECTION_PAGE}>
+        <InnriOrkaScreen
+          onBack={toMenu}
+          onComplete={(correct, total) =>
+            updateProgress({
+              innriOrkaCorrect: Math.max(progress.innriOrkaCorrect ?? 0, correct),
+              innriOrkaTotal: total,
+            })
+          }
+        />
+      </main>
+    );
+  }
+
   // Kanna: the start of the book's chapter 5, as predictions.
   if (activeLevel === 'kanna') {
     return (
@@ -298,6 +320,7 @@ function App() {
     progress.varmamaelingarTotal !== undefined ||
     progress.tengjaorkaTotal !== undefined ||
     progress.grommTotal !== undefined ||
+    progress.innriOrkaTotal !== undefined ||
     progress.varmabekkurTotal !== undefined ||
     progress.tvaerLeidirTotal !== undefined;
 
@@ -325,6 +348,22 @@ function App() {
                 subtitle="Kerfi og umhverfi: hvert fer varminn?"
                 description="Fimm spár um handhitara, kaldan bakstur, heitt vatn og málmvír, áður en ΔH kemur til sögunnar."
                 result={progress.kannaCompleted ? resultLabel() : null}
+              />
+
+              {/* Kanna's sign of the heat, with the work beside it: the book's 5.3, which the
+                course takes before enthalpy. */}
+              <MenuCard
+                tone="aefing"
+                icon="⚙️"
+                data-level-card="innriorka"
+                onClick={() => setActiveLevel('innriorka')}
+                title={INNRI_ORKA_TITLE}
+                description="Hvenær eru q og w plús og hvenær mínus? Finndu formerkin og reiknaðu breytingu á innri orku."
+                result={
+                  progress.innriOrkaTotal !== undefined
+                    ? resultLabel(progress.innriOrkaCorrect ?? 0, progress.innriOrkaTotal)
+                    : null
+                }
               />
 
               {/* How q is measured, before part 1 starts at ΔH: the course's own order. */}

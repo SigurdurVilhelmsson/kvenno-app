@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { powersText } from '@shared/components';
+
 import { AefingScreen, practiceTotal, type Practice } from '../components/AefingScreen';
 import {
   ADDITIONS,
@@ -37,8 +39,6 @@ import {
   type Glass,
   type OrderItem,
 } from '../data/aefingar';
-import { powersText } from '@shared/components';
-
 import { testRecipe } from '../engine/blanda';
 import { RATIO_SLIP_TEXT } from '../engine/slips';
 
@@ -64,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -243,6 +244,7 @@ describe('Er þetta stuðpúði?', () => {
       expect(test?.textContent).toContain(ph(glass.readings.afterBase));
       expect(root.textContent).toContain(glass.why);
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -392,6 +394,7 @@ describe('Stuðpúði eftir pöntun: the run', () => {
         for (const line of item.order.lines) expect(card?.textContent).toContain(line);
       }
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -482,6 +485,7 @@ describe('Stuðpúði eftir pöntun: a typed pH', () => {
       expect(root.textContent).toContain(additionWhy(item));
       expect(has(ui, 'Reyna aftur')).toBe(false);
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -553,6 +557,7 @@ describe('Stuðpúði eftir pöntun: the choices', () => {
       press(ui, 'Athuga');
       expect(root.textContent).toContain(item.why);
       cleanup();
+      localStorage.clear();
     }
   });
 });

@@ -11447,6 +11447,69 @@ that are about one particular case, and Handhverfur in Hendni, still repeat.
       and, for substances, `færðu önnur efni` or `færðu aðrar sameindir`.
 - [ ] Try one on a real phone and in Safari.
 
+### C111. Gaslögmál names the mistake in a wrong answer (2027-01-01)
+
+Number 10 on the independent review's list. A wrong answer in parts 1 to 4 and in Keppnishamur now
+names six mistakes beside °C for kelvin, where the number shows which one it is.
+
+- [ ] Read the six sentences: `slipText` in `3-ar/gas-law-challenge/src/components/GameScreen.tsx`.
+- [ ] Say whether a common mistake is missing.
+
+### C112. Small fixes from the review's list (2027-01-01)
+
+Numbers 12, 20, 22, 23, 28 and 29 of the independent review. A wrong address on the site now says
+`Síðan fannst ekki`, each page names itself in the browser tab, and every game opens on its menu
+whatever its saved progress holds (`repairProgress`, held for all the games by
+`damaged-progress.test.tsx`). A table wider than its box can be scrolled from the keyboard
+(`ScrollBox`).
+
+- [ ] Read the drafted text: the page for a wrong address (`apps/landing/src/pages/NotFound.tsx`),
+      and two answers in part 3 of Hvarfhraði, which no longer say that a mechanism always has one
+      rate-determining step: "Hér er skref 2 miklu hægara en skref 1 og ræður því heildarhraðanum
+      eitt." and "Í þessum hvarfgangi er annað skrefið miklu hægara en hitt og það er
+      hraðatakmarkandi."
+- [ ] Safari: Tab reaches a wide table on a narrow screen, and the arrow keys scroll it.
+
+### C113. Other numbers on each run in the autumn's calculation games (2027-01-01)
+
+Number 9 of the independent review, the last three of its ten games: Jafnvægisfastinn,
+Leysnijafnvægi and Stuðpúðasmíði. `Æfa aftur` poses a second set of amounts, salts or pH values. The
+answers are derived and the tests hold both sets.
+
+- [ ] Read the second sets once in each game (the first run poses the old questions; choose
+      `Æfa aftur` on the result). New sentences stand under six mixtures in Leysnijafnvægi and ten
+      recipes in Stuðpúðasmíði.
+- [ ] On a real phone: play one section twice and check that the numbers change.
+
+### C114. Heat and work, ions to draw, and two repeated reactions (2027-01-01)
+
+Numbers 15, 16 and 25 of the independent review. Lögmál Hess has a practice on the signs of q and w
+and on ΔU = q + w, `Innri orka: varmi og vinna`, after Kanna. Part 2 of Lewis-myndir has three ions,
+NH₄⁺, NO₃⁻ and CO₃²⁻, before the exceptions to the octet rule, so it ends `N af 12 rétt`; the double
+bond is right at any O. In Varmafræði spámaður's third part ammonia burns and ammonium nitrate
+dissolves where the Haber and contact processes stood a third and a second time.
+
+- [ ] Read the new practice's page and eight items, the ions' hints and explanations, and the two new
+      problems (ids 24 and 30).
+- [ ] Is `Innri orka: varmi og vinna` one of EFNA2EH05's core parts? It carries no mark now.
+- [ ] The book writes innri orka as U and says E is also used; the class notes write ΔE. The
+      practice says both on its page and uses U after that.
+- [ ] On a real phone: draw NO₃⁻ with the double bond at each O.
+
+### C115. A page of results, and three figures in Mólhugtakið (2027-01-01)
+
+Numbers 11 and 17 of the independent review. `/efnafraedi/nidurstodur`, `Mínar niðurstöður`, linked at
+the foot of the chemistry page, lists the best result of every section finished in this browser, to
+show, print or save as a PDF. Every `ResultScreen` notes its result (`packages/shared/utils/results.ts`).
+Nothing is sent or stored on a server, and a name typed on the page is printed and not kept. Part 2 of
+Mólhugtakið printed four figures from data of three or fewer; it now prints three and says so.
+
+- [ ] Read the page's drafted text (`apps/landing/src/pages/MyResults.tsx`) and the line under the
+      three equations in part 2 of Mólhugtakið.
+- [ ] The list starts empty: results from before this was deployed are not in it.
+- [ ] On a shared school computer the list holds everybody's results. Is `Eyða listanum` enough?
+- [ ] Print it from a phone and from a laptop, and from Safari.
+
 ## D. Work that needs no ruling
 
 ### D1. Defects found in passing (their own PRs)

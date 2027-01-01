@@ -87,6 +87,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -142,6 +143,7 @@ describe('2. Reikna mólarleysni og Ksp', () => {
       answerAefa();
       expect(scrollBy, width).not.toHaveBeenCalled();
       cleanup();
+      localStorage.clear();
 
       top = 600;
       render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
@@ -151,6 +153,7 @@ describe('2. Reikna mólarleysni og Ksp', () => {
       expect(scrollBy, width).toHaveBeenCalledTimes(1);
       expect(scrollBy, width).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -159,6 +162,7 @@ describe('2. Reikna mólarleysni og Ksp', () => {
     render(<AefaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
     expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
     cleanup();
+    localStorage.clear();
 
     // A laptop opens at the top of the page and is left there.
     phone = false;
@@ -214,6 +218,7 @@ describe('2. Reikna mólarleysni og Ksp', () => {
       expect(focused()?.hasAttribute('data-item-start'), width).toBe(true);
       expect(focused()?.textContent, width).toMatch(/^Hver er mólarleysni FeCO₃/);
       cleanup();
+      localStorage.clear();
       top = 100;
     }
   });
@@ -280,6 +285,7 @@ describe('3. Botnfall þegar lausnum er blandað', () => {
       answerNo();
       expect(scrollBy, width).not.toHaveBeenCalled();
       cleanup();
+      localStorage.clear();
 
       top = 600;
       render(<BeitaScreen onComplete={vi.fn()} onBack={vi.fn()} />);
@@ -288,6 +294,7 @@ describe('3. Botnfall þegar lausnum er blandað', () => {
       expect(scrollBy, width).toHaveBeenCalledTimes(1);
       expect(scrollBy, width).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -346,6 +353,7 @@ describe('1. Frá Ksp til mólarleysni', () => {
       if (phone) expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
       else expect(scrollBy).not.toHaveBeenCalled();
       cleanup();
+      localStorage.clear();
     }
   });
 
@@ -384,6 +392,7 @@ describe('Kanna', () => {
     press('AgBr');
     expect(scrollBy).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
     cleanup();
+    localStorage.clear();
 
     phone = false;
     scrollBy.mockClear();
@@ -424,6 +433,7 @@ describe('Kanna', () => {
       fireEvent.change(slider, { target: { value: '3' } });
       expect(scrollBy, width).toHaveBeenLastCalledWith({ top: 68, behavior: 'smooth' });
       cleanup();
+      localStorage.clear();
     }
   });
 });
@@ -453,6 +463,7 @@ describe('the menu', () => {
       press(/Til baka/);
       expect(focused()?.getAttribute('data-phase-card'), width).toBe('skilja');
       cleanup();
+      localStorage.clear();
     }
   });
 

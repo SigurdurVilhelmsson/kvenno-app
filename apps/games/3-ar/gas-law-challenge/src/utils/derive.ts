@@ -24,7 +24,7 @@ function read(state: GasState | undefined, variable: Variable, scale: Scale): nu
  * Solve PV = nRT for one state, or P₁V₁/(n₁T₁) = P₂V₂/(n₂T₂) across two. A quantity the
  * question never states is held constant, so it cancels: it is taken as 1 on both sides.
  */
-function solve(question: GasLawQuestion, scale: Scale): number {
+function solve(question: GasLawQuestion, scale: Scale, gasConstant: number = R): number {
   const { find } = question;
 
   if (question.gasLaw === 'ideal') {
@@ -37,13 +37,13 @@ function solve(question: GasLawQuestion, scale: Scale): number {
     };
     switch (find) {
       case 'P':
-        return (k('n') * R * k('T')) / k('V');
+        return (k('n') * gasConstant * k('T')) / k('V');
       case 'V':
-        return (k('n') * R * k('T')) / k('P');
+        return (k('n') * gasConstant * k('T')) / k('P');
       case 'T':
-        return (k('P') * k('V')) / (k('n') * R);
+        return (k('P') * k('V')) / (k('n') * gasConstant);
       case 'n':
-        return (k('P') * k('V')) / (R * k('T'));
+        return (k('P') * k('V')) / (gasConstant * k('T'));
     }
   }
 
@@ -86,9 +86,88 @@ export function celsiusSlip(question: GasLawQuestion): number | null {
  */
 const SLIP_TOLERANCE = 0.05;
 
+function near(userAnswer: number, slip: number): boolean {
+  if (!Number.isFinite(slip) || slip <= 0) return false;
+  return Math.abs(userAnswer - slip) <= slip * SLIP_TOLERANCE;
+}
+
 /** Whether `userAnswer` is the answer of a student who did not convert °C to kelvin. */
 export function isCelsiusSlip(question: GasLawQuestion, userAnswer: number): boolean {
   const slip = celsiusSlip(question);
-  if (slip === null || !Number.isFinite(slip) || slip === 0) return false;
-  return Math.abs(userAnswer - slip) <= slip * SLIP_TOLERANCE;
+  return slip !== null && near(userAnswer, slip);
+}
+
+/** R in joules, which goes with pascals and cubic metres, and never with atm and litres. */
+const R_JOULE = 8.314;
+
+/** The mistakes the game can name from the number a student typed. */
+export type SlipKind =
+  /** °C put into the law in place of kelvin. */
+  | 'celsius'
+  /** A temperature worked right and then given in °C. */
+  | 'answerInCelsius'
+  /** R = 8,314 with atm and L. */
+  | 'joule'
+  /** R left out. */
+  | 'noR'
+  /** A volume asked for in mL, given in L. */
+  | 'litres'
+  /** The equation rearranged, or the ratio of the two states set up, the wrong way round. */
+  | 'inverted'
+  /** One of the quantities that change left out of the combined law. */
+  | 'leftOut';
+
+export interface Slip {
+  kind: SlipKind;
+  /** The number a student gets who makes it. */
+  value: number;
+  /** The quantity left out, for `leftOut`. */
+  variable?: Variable;
+}
+
+/** Every slip the question's own numbers show, in the order they are looked for. */
+export function slipsFor(question: GasLawQuestion): Slip[] {
+  // One that lands by the right answer cannot be told from a rounding: n = 1,03 upside down
+  // is 0,97.
+  const clear = (value: number) => Math.abs(value - question.answer) > question.answer * 0.1;
+  return slipCandidates(question).filter((slip) => clear(slip.value));
+}
+
+function slipCandidates(question: GasLawQuestion): Slip[] {
+  const { find, gasLaw } = question;
+  const answer = deriveAnswer(question);
+  const slips: Slip[] = [];
+
+  // Before °C: from 20 °C to −20 °C the two give one number, and a student who used °C
+  // there has a minus sign, which the field refuses.
+  if (gasLaw === 'combined') {
+    for (const variable of ['P', 'V', 'T'] as const) {
+      const before = question.given[variable];
+      if (variable === find || !before || !question.second?.[variable]) continue;
+      const unchanged = { ...question, second: { ...question.second, [variable]: before } };
+      slips.push({ kind: 'leftOut', variable, value: solve(unchanged, 'kelvin') });
+    }
+  }
+  const celsius = celsiusSlip(question);
+  if (celsius !== null) slips.push({ kind: 'celsius', value: celsius });
+  // Below 0 °C the answer would be negative, and the field refuses it with its own line.
+  if (find === 'T' && answer > 273) slips.push({ kind: 'answerInCelsius', value: answer - 273 });
+
+  if (gasLaw === 'ideal') {
+    slips.push({ kind: 'joule', value: solve(question, 'kelvin', R_JOULE) });
+    slips.push({ kind: 'noR', value: solve(question, 'kelvin', 1) });
+    slips.push({ kind: 'inverted', value: 1 / answer });
+    return slips;
+  }
+
+  const start = question.given[find];
+  if (find === 'V' && start?.unit === 'mL') slips.push({ kind: 'litres', value: answer / 1000 });
+  // V₂ = V₁ · P₂/P₁ in place of V₁ · P₁/P₂: the same factor, the wrong way.
+  if (start) slips.push({ kind: 'inverted', value: start.value ** 2 / answer });
+  return slips;
+}
+
+/** The slip a wrong answer shows, or `null` where it matches none. */
+export function findSlip(question: GasLawQuestion, userAnswer: number): Slip | null {
+  return slipsFor(question).find((slip) => near(userAnswer, slip.value)) ?? null;
 }

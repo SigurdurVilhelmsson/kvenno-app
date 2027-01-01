@@ -40,6 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   document.body.innerHTML = '';
 });
 
@@ -72,6 +73,7 @@ function runLevel2(withHints: boolean) {
   }
   const shown = document.querySelector('[data-result]')?.textContent;
   cleanup();
+  localStorage.clear();
   return { result: onResult.mock.calls, shown, opened };
 }
 
@@ -95,6 +97,7 @@ function runLevel3(withHints: boolean) {
   }
   const shown = document.querySelector('[data-result]')?.textContent;
   cleanup();
+  localStorage.clear();
   return { result: onResult.mock.calls, shown, opened };
 }
 

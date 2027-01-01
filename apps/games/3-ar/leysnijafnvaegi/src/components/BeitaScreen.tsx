@@ -3,13 +3,16 @@ import { useEffect, useRef } from 'react';
 import {
   ExtraMark,
   FeedbackPanel,
+  NEW_NUMBERS_NOTE,
   OptionList,
   PracticeActions,
   PracticeFrame,
   ResultScreen,
   SectionBar,
   useRunWithExtras,
+  useVersions,
   VerdictDetail,
+  versionAt,
   type PracticeRun,
 } from '@shared/components';
 import { useKept } from '@shared/hooks';
@@ -17,7 +20,7 @@ import { formatDecimal, revealSpan, useScreenTop } from '@shared/utils';
 
 import {
   FRACTIONAL_PROBLEMS,
-  MIXING_PROBLEMS,
+  MIXING_ROUNDS,
   type FractionalProblem,
   type MixingProblem,
 } from '../data/problems';
@@ -62,8 +65,10 @@ interface Props {
 type Item =
   { kind: 'mixing'; problem: MixingProblem } | { kind: 'fractional'; problem: FractionalProblem };
 
-/** The problems the phase counts: will it precipitate? */
-const TAUGHT: Item[] = MIXING_PROBLEMS.map((problem) => ({ kind: 'mixing' as const, problem }));
+/** The problems the phase counts, in each round: will it precipitate? */
+const TAUGHT: Item[][] = MIXING_ROUNDS.map((problems) =>
+  problems.map((problem) => ({ kind: 'mixing' as const, problem }))
+);
 /** The Ítarefni problems, opened from the result and never counted: which comes down first? */
 const EXTRAS: Item[] = FRACTIONAL_PROBLEMS.map((problem) => ({
   kind: 'fractional' as const,
@@ -94,7 +99,9 @@ const orderMethod = (ion: string) =>
   `Reiknaðu fyrir hvert efni hvaða styrk af ${ion} þarf til að Q nái Ksp. Það efni sem þarf minnstan styrk fellur út fyrst.`;
 
 export function BeitaScreen({ onComplete, onBack }: Props) {
-  const parts = useRunWithExtras(TAUGHT.length, EXTRAS.length);
+  const parts = useRunWithExtras(TAUGHT[0].length, EXTRAS.length);
+  // `Æfa aftur` poses other mixtures; the Ítarefni problems stay as they are.
+  const { round, renew } = useVersions('blöndun', parts.run.answered && !parts.inExtras);
   const { showResult, correctCount, total } = parts;
 
   // The result opens at its top with its heading focused, and so do a new round and the
@@ -117,9 +124,13 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
         correct={correctCount}
         total={total}
         onMenu={onBack}
-        onAgain={parts.restart}
+        onAgain={() => {
+          if (parts.restart().fresh) renew();
+        }}
         onExtras={parts.extraCount > 0 ? parts.openExtras : undefined}
-      />
+      >
+        <p className="mt-4 text-sm text-warm-700">{NEW_NUMBERS_NOTE}</p>
+      </ResultScreen>
     );
   }
 
@@ -127,7 +138,7 @@ export function BeitaScreen({ onComplete, onBack }: Props) {
     <BeitaRun
       key={parts.screenKey}
       run={parts.run}
-      items={parts.inExtras ? EXTRAS : TAUGHT}
+      items={parts.inExtras ? EXTRAS : versionAt(TAUGHT, round)}
       onBack={onBack}
     />
   );

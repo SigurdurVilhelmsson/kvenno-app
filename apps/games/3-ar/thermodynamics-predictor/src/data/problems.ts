@@ -241,16 +241,17 @@ export const PROBLEMS: ProblemsData = {
       inGibbsK: true,
     },
     {
+      // The first step in making nitric acid. Until 2027-01-01 this was the Haber process a third
+      // time, at the 500 K of problem 11.
       id: 24,
-      reaction: 'N₂(g) + 3H₂(g) → 2NH₃(g)',
-      name: 'Myndun ammóníaks í verksmiðju',
-      deltaH: -91.8,
-      deltaS: -199,
-      defaultTemp: 500,
-      scenario: 3,
+      reaction: '4NH₃(g) + 5O₂(g) → 4NO(g) + 6H₂O(g)',
+      name: 'Bruni ammóníaks',
+      deltaH: -906.3,
+      deltaS: 179,
+      defaultTemp: 298,
+      scenario: 1,
       difficulty: 'Erfitt',
-      advancedTask: 'Hvernig breytist K frá 298 K til 700 K?',
-      inGibbsK: true,
+      advancedTask: 'Hvernig breytist ΔG° þegar hitastigið hækkar?',
     },
     {
       id: 25,
@@ -317,15 +318,17 @@ export const PROBLEMS: ProblemsData = {
       advancedTask: 'Við hvaða hitastig bráðnar ís við 1 atm?',
     },
     {
+      // What a cold pack holds. Until 2027-01-01 this was the contact process again, at the 723 K
+      // of problem 16.
       id: 30,
-      reaction: '2SO₂(g) + O₂(g) → 2SO₃(g)',
-      name: 'Myndun brennisteinstríoxíðs',
-      deltaH: -197.8,
-      deltaS: -188,
-      defaultTemp: 723,
-      scenario: 3,
+      reaction: 'NH₄NO₃(s) → NH₄⁺(aq) + NO₃⁻(aq)',
+      name: 'Ammóníumnítrat leysist í vatni',
+      deltaH: 28.1,
+      deltaS: 109,
+      defaultTemp: 298,
+      scenario: 4,
       difficulty: 'Erfitt',
-      advancedTask: 'Hvaða hitastig hámarkar framleiðslu?',
+      advancedTask: 'Hvers vegna leysist saltið upp þótt ferlið sé innvermið?',
     },
   ],
 };

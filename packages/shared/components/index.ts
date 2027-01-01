@@ -197,6 +197,7 @@ export {
   Segments,
   LabBench,
   LabRecord,
+  ScrollBox,
   LabAction,
   LabField,
   BalanceView,

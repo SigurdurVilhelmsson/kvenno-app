@@ -76,6 +76,7 @@ if (!skipLanding) {
     'efnafraedi/3-ar',
     'efnafraedi/val',
     'efnafraedi/f-bekkir',
+    'efnafraedi/nidurstodur',
   ];
   for (const route of spaRoutes) {
     const routeDir = join(distDir, route);

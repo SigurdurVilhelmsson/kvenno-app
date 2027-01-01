@@ -1,19 +1,19 @@
 import { describe, it, expect } from 'vitest';
 
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 import { solveBuffer } from '../engine/buffer';
 import type { Difficulty } from '../types';
 
 const VALID_DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
 
-describe('LEVEL2_PUZZLES data integrity', () => {
+describe('LEVEL2_ROUNDS.flat() data integrity', () => {
   it('has at least one puzzle', () => {
-    expect(LEVEL2_PUZZLES.length).toBeGreaterThan(0);
+    expect(LEVEL2_ROUNDS.flat().length).toBeGreaterThan(0);
   });
 
   it('all puzzles have required fields', () => {
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS.flat()) {
       expect(puzzle).toHaveProperty('id');
       expect(puzzle).toHaveProperty('problemId');
       expect(puzzle).toHaveProperty('taskIs');
@@ -32,7 +32,7 @@ describe('LEVEL2_PUZZLES data integrity', () => {
   });
 
   it('all puzzles have hints for each of the three steps', () => {
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS.flat()) {
       expect(Object.keys(puzzle.stepHints).sort()).toEqual(['hlutfall', 'massi', 'stefna']);
       for (const hints of Object.values(puzzle.stepHints)) {
         expect(hints.length).toBeGreaterThanOrEqual(2);
@@ -42,20 +42,20 @@ describe('LEVEL2_PUZZLES data integrity', () => {
   });
 
   it('all puzzles have unique IDs', () => {
-    const ids = LEVEL2_PUZZLES.map((p) => p.id);
+    const ids = LEVEL2_ROUNDS.flat().map((p) => p.id);
     const uniqueIds = new Set(ids);
     expect(uniqueIds.size).toBe(ids.length);
   });
 
   it('all puzzle problemIds reference valid BUFFER_PROBLEMS', () => {
     const problemIds = new Set(BUFFER_PROBLEMS.map((p) => p.id));
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS.flat()) {
       expect(problemIds.has(puzzle.problemId)).toBe(true);
     }
   });
 
   it('all puzzles have reasonable tolerances', () => {
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS.flat()) {
       expect(puzzle.ratioTolerance).toBeGreaterThan(0);
       expect(puzzle.ratioTolerance).toBeLessThanOrEqual(0.5);
       expect(puzzle.massTolerance).toBeGreaterThan(0);
@@ -66,7 +66,7 @@ describe('LEVEL2_PUZZLES data integrity', () => {
 
 describe('Henderson-Hasselbalch verification for level 2 puzzles', () => {
   it('each puzzle targetPH approximately equals pKa + log10(baseToAcidRatio)', () => {
-    for (const puzzle of LEVEL2_PUZZLES) {
+    for (const puzzle of LEVEL2_ROUNDS.flat()) {
       // Find the referenced buffer problem
       const problem = BUFFER_PROBLEMS.find((p) => p.id === puzzle.problemId);
       expect(problem).toBeDefined();

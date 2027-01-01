@@ -5,14 +5,17 @@ import { EXTRAS_NOTE, EXTRAS_OPEN, EXTRA_LABEL } from '@shared/components';
 
 import App from '../App';
 import { BeitaScreen } from '../components/BeitaScreen';
+import { MIXING_ROUNDS } from '../data/problems';
 import { clockPastNextGuard } from './next-guard-clock';
 import {
   answerBeita,
   BEITA_EXTRAS,
   BEITA_TAUGHT,
+  check,
   has,
   next,
   openExtras,
+  pick,
   playBeitaTaught,
   press,
   resultCount,
@@ -164,7 +167,11 @@ describe('Part 3 and its Ítarefni problems', () => {
     press(container, 'Æfa aftur');
     expect(position(container)).toBe(`1/${N}`);
     expect(container.querySelector('[data-extra-mark]')).toBeNull();
-    playBeitaTaught(container, () => false);
+    for (const problem of MIXING_ROUNDS[1]) {
+      pick(container, !problem.precipitates);
+      check(container);
+      next(container);
+    }
     expect(resultCount(container)).toBe(`0 af ${N} rétt`);
     expect(onComplete).toHaveBeenLastCalledWith(0, N);
   });

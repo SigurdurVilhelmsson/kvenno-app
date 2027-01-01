@@ -235,6 +235,10 @@ export const DRAWINGS: { bonds: number[]; central: number; outer: Record<string,
   { bonds: [1, 1, 1, 1], central: 0, outer: {} }, // CH₄
   { bonds: [2], central: 1, outer: { O: 2 } }, // NO
   { bonds: [1], central: 3, outer: {} }, // HCl
+  { bonds: [1, 1, 1, 1], central: 0, outer: {} }, // NH₄⁺
+  // NO₃⁻ and CO₃²⁻, each with its double bond at another O than the data writes it.
+  { bonds: [1, 2, 1], central: 0, outer: { 'O nr. 1': 3, 'O nr. 2': 2, 'O nr. 3': 3 } },
+  { bonds: [1, 1, 2], central: 0, outer: { 'O nr. 1': 3, 'O nr. 2': 3, 'O nr. 3': 2 } },
   { bonds: [1, 1, 1], central: 0, outer: { 'F nr. 1': 3, 'F nr. 2': 3, 'F nr. 3': 3 } }, // BF₃
   {
     bonds: [1, 1, 1, 1, 1],

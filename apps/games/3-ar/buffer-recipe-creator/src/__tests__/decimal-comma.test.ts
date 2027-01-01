@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 
 import { LEVEL1_CHALLENGES } from '../data/level1-challenges';
-import { LEVEL2_PUZZLES } from '../data/level2-puzzles';
-import { LEVEL3_PUZZLES } from '../data/level3-puzzles';
+import { LEVEL2_ROUNDS } from '../data/level2-puzzles';
+import { LEVEL3_ROUNDS } from '../data/level3-puzzles';
 import { BUFFER_PROBLEMS } from '../data/problems';
 
 /**
@@ -38,8 +38,8 @@ function icelandicStrings(value: unknown, path = ''): { path: string; text: stri
 describe('decimal comma', () => {
   const sources = [
     ...LEVEL1_CHALLENGES.map((c) => ({ what: `level 1 challenge ${c.id}`, value: c })),
-    ...LEVEL2_PUZZLES.map((p) => ({ what: `level 2 puzzle ${p.id}`, value: p })),
-    ...LEVEL3_PUZZLES.map((p) => ({ what: `level 3 puzzle ${p.id}`, value: p })),
+    ...LEVEL2_ROUNDS.flat().map((p) => ({ what: `level 2 puzzle ${p.id}`, value: p })),
+    ...LEVEL3_ROUNDS.flat().map((p) => ({ what: `level 3 puzzle ${p.id}`, value: p })),
     ...BUFFER_PROBLEMS.map((p) => ({ what: `problem ${p.id}`, value: p })),
   ];
 

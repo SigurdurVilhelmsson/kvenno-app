@@ -452,6 +452,20 @@ kelvinum: K = °C + 273.` in place of `Athugaðu útreikninga þína.`, and keep
   figures, so the answer has two however 150 is read, and it is printed `4900 L`, with
   `4,9 × 10³ L` in the worked solution.
 
+## Wrong answers that say what went wrong (2027-01-01)
+
+Number 10 on the independent review's list: parts 1 to 4 knew one mistake, °C for kelvin, and said
+`Farðu aftur yfir útreikningana.` to every other. `slipsFor` in `src/utils/derive.ts` now works out
+the number each common mistake gives, from the question's own data: R = 8,314 with atm and L, R left
+out, the equation or the ratio the wrong way round, one change left out of the combined law, litres
+for mL, and a temperature answered in °C. `slipText` in `GameScreen.tsx` has the sentences. They say
+what is wrong with the student's number and never give the answer.
+
+- A slip within 10 % of the right answer is not named, since it cannot be told from a rounding.
+- In question 20 (20 °C to −20 °C) °C used and the temperature left out both give 10. The second is
+  named, since a student who used °C has a minus sign, which the field refuses.
+- `slips.test.ts` holds every slip of every question apart from the answer and from each other.
+
 ## The drawings (2026-12-26)
 
 Shaded, as every drawing in the games (`docs/drawing-style.md`). Nærmynd's cylinder is

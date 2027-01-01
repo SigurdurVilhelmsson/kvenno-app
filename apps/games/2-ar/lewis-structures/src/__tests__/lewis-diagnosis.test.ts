@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { challenges } from '../data/level2';
 import {
   diagnoseDrawing,
   electronCount,
+  fitToDrawing,
   targetElectrons,
   type DiagnosisStructure,
   type DrawingState,
@@ -168,5 +170,71 @@ describe('electronCount', () => {
     expect(electronCount(2)).toBe('2 rafeindir');
     expect(electronCount(11)).toBe('11 rafeindir');
     expect(electronCount(21)).toBe('21 rafeind');
+  });
+});
+
+describe('like atoms can trade places', () => {
+  const NITRATE: DiagnosisStructure = {
+    centralAtom: 'N',
+    surroundingAtoms: [
+      { symbol: 'O', bondType: 'double', lonePairs: 2 },
+      { symbol: 'O', bondType: 'single', lonePairs: 3 },
+      { symbol: 'O', bondType: 'single', lonePairs: 3 },
+    ],
+    centralLonePairs: 0,
+  };
+  const at = (place: number): DrawingState => ({
+    bonds: [0, 1, 2].map((i) => (i === place ? 'double' : 'single')),
+    centralLP: 0,
+    surroundingLP: [0, 1, 2].map((i) => (i === place ? 2 : 3)),
+  });
+
+  it('the double bond of NO₃⁻ is right at any of the three O', () => {
+    for (const place of [0, 1, 2]) {
+      const state = at(place);
+      expect(diagnose('NO₃⁻', 24, fitToDrawing(NITRATE, state), state), `${place}`).toEqual([]);
+    }
+  });
+
+  it('but the pairs have to follow it', () => {
+    const state = { ...at(2), surroundingLP: [2, 3, 3] };
+    expect(diagnose('NO₃⁻', 24, fitToDrawing(NITRATE, state), state)).not.toEqual([]);
+  });
+
+  it('leaves atoms of different elements where they are', () => {
+    const mixed: DiagnosisStructure = {
+      ...NITRATE,
+      surroundingAtoms: [
+        { symbol: 'O', bondType: 'double', lonePairs: 2 },
+        { symbol: 'Cl', bondType: 'single', lonePairs: 3 },
+      ],
+    };
+    const state: DrawingState = {
+      bonds: ['single', 'double'],
+      centralLP: 0,
+      surroundingLP: [3, 2],
+    };
+    expect(fitToDrawing(mixed, state)).toEqual(mixed);
+  });
+});
+
+describe('the count of valence electrons', () => {
+  const VALENCE: Record<string, number> = { H: 1, B: 3, C: 4, N: 5, O: 6, F: 7, P: 5, S: 6, Cl: 7 };
+
+  it('follows from the atoms and the charge, and the structure places every one', () => {
+    for (const c of challenges) {
+      const { centralAtom, surroundingAtoms, centralLonePairs } = c.correctStructure;
+      const atoms = [centralAtom, ...surroundingAtoms.map((a) => a.symbol)];
+      const count = atoms.reduce((sum, a) => sum + VALENCE[a], 0) - (c.ionCharge ?? 0);
+      expect(c.totalElectrons, c.molecule).toBe(count);
+      const placed =
+        centralLonePairs * 2 +
+        (c.correctStructure.centralUnpairedElectron ? 1 : 0) +
+        surroundingAtoms.reduce(
+          (sum, a) => sum + { single: 2, double: 4, triple: 6 }[a.bondType] + a.lonePairs * 2,
+          0
+        );
+      expect(placed, c.molecule).toBe(count);
+    }
   });
 });

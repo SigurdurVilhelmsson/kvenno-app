@@ -20,6 +20,7 @@ kvenno.app/
 │   │   ├── /efnafraedi/3-ar/games/        (Chemistry Games 3rd yr - apps/games/3-ar/)
 │   │   └── /efnafraedi/3-ar/lab-reports/  (Lab Reports App - apps/lab-reports)
 │   │
+│   ├── /efnafraedi/nidurstodur            (Mínar niðurstöður: this browser's results - apps/landing)
 │   ├── /efnafraedi/val/                   (Elective courses hub - apps/landing)
 │   └── /efnafraedi/f-bekkir/              (Social sciences track - apps/landing)
 │

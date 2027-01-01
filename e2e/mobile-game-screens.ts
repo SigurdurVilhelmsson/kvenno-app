@@ -8858,6 +8858,22 @@ export const GAME_SCREENS: Record<string, GameScreen[]> = {
         SETTLE,
       ],
     },
+    // Innri orka (2027-01-01): its page, a choice and a typed number.
+    { name: 'Innri orka — kennslusíða', steps: [{ css: '[data-level-card="innriorka"]' }] },
+    {
+      name: 'Innri orka — val',
+      steps: [...lewisPractice('innriorka'), SETTLE],
+      // A wrong pair first, so the second try is the way on.
+      loop: { ...EDALGOS_LOOP, next: { role: 'button', name: 'Reyna aftur' } },
+    },
+    {
+      name: 'Innri orka — tala',
+      steps: [
+        ...lewisPractice('innriorka'),
+        ...Array.from({ length: 2 }, () => [EDALGOS_FIRST, ...NEXT_ITEM]).flat(),
+        SETTLE,
+      ],
+    },
     // Frá grömmum í kJ (2026-12-30): its page, the first problem answered in the slip that skips
     // the moles, and the one with the most given lines and the longest working.
     {

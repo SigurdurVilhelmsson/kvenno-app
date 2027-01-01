@@ -204,3 +204,25 @@ describe('App routing', () => {
     }
   });
 });
+
+describe('an address that leads nowhere', () => {
+  it('says so, with links home and to chemistry', () => {
+    renderWithRouter(<App />, ['/efnafraedi/4-ar']);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Síðan fannst ekki');
+    expect(hrefOf('Forsíða')).toBe('/');
+    expect(hrefOf('Efnafræði')).toBe('/efnafraedi');
+  });
+});
+
+describe('the name in the browser tab', () => {
+  it.each([
+    ['/', 'Námsvefur Kvennó - Efnafræði og íslenska'],
+    ['/efnafraedi', 'Efnafræði - Námsvefur Kvennó'],
+    ['/efnafraedi/2-ar', 'Efnafræði, 2. ár - Námsvefur Kvennó'],
+    ['/efnafraedi/2-ar/games/', 'Efnafræði, 2. ár - Námsvefur Kvennó'],
+    ['/efnafraedi/4-ar', 'Síðan fannst ekki - Námsvefur Kvennó'],
+  ])('at %s is %s', (address, title) => {
+    renderWithRouter(<App />, [address]);
+    expect(document.title).toBe(title);
+  });
+});

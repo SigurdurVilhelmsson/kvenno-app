@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useKept } from '../../hooks/useKept';
 import { useArmedAfter } from '../../utils/armed';
 import { registerResult } from '../../utils/keptRun';
+import { saveResult } from '../../utils/results';
 import { ExtraMark } from '../GameMenu/ExtraMark';
 import {
   askRepeat,
@@ -111,6 +112,13 @@ export function ResultScreen({
   // Only a record of this very run: its questions and its count are the ones shown here.
   const record =
     kept && kept.total === total && firstTries(kept) + secondTries(kept) === correct ? kept : null;
+  const first = record ? firstTries(record) : undefined;
+  useEffect(() => {
+    // For the page that shows a browser's results together. Once, as the result opens.
+    if (typeof title === 'string')
+      saveResult(window.location.pathname, title, { correct, total, first });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const missed = record ? missedPlaces(record) : [];
   const tries = record ? triesLabel(record) : '';
   return (

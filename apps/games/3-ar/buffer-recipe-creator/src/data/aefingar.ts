@@ -459,6 +459,28 @@ export const ADDITIONS: Addition[] = [
   }),
 ];
 
+/** The second time through: the other pair with each reagent, in other amounts. */
+export const ADDITIONS_AGAIN: Addition[] = [
+  additionOf({
+    id: 'add-acid',
+    pair: 'ammonium',
+    volume: 1,
+    acid: 0.05,
+    base: 0.1,
+    reagent: 'HCl',
+    added: 0.02,
+  }),
+  additionOf({
+    id: 'add-base',
+    pair: 'acetate',
+    volume: 0.5,
+    acid: 0.08,
+    base: 0.06,
+    reagent: 'NaOH',
+    added: 0.03,
+  }),
+];
+
 export function additionLead(item: Addition): string {
   const pair = PAIRS[item.pair];
   return `Í ${twoSig(item.volume)} L af stuðpúða eru ${twoSig(item.acid)} mól af ${pair.acidForm} og ${twoSig(item.base)} mól af ${pair.baseForm} (pKa = ${ph(pair.spec.pKa)}). Út í hann er bætt ${twoSig(item.added)} ${countForm(item.added, 'móli', 'mólum')} af ${item.reagent}.`;
@@ -685,6 +707,34 @@ export const ORDERS: Order[] = [
   }),
 ];
 
+/** The orders of the second time through: another pair in each. */
+export const ORDERS_AGAIN: Order[] = [
+  orderOf({
+    number: 1,
+    pair: 'formate',
+    choices: ['phosphate', 'acetate', 'formate'],
+    volume: 1,
+    targetPH: 3.5,
+    window: 0.05,
+    reagent: 'HCl',
+    added: 0.01,
+    limit: 0.1,
+    cap: 0.5,
+  }),
+  orderOf({
+    number: 2,
+    pair: 'ammonium',
+    choices: ['phosphate', 'ammonium', 'acetate'],
+    volume: 0.5,
+    targetPH: 9,
+    window: 0.05,
+    reagent: 'NaOH',
+    added: 0.005,
+    limit: 0.1,
+    cap: 0.25,
+  }),
+];
+
 export const gradeRatio = (order: Order, value: number): boolean =>
   Number.isFinite(value) &&
   value > 0 &&
@@ -848,11 +898,18 @@ export const recipeFields = (order: Order): { acid: string; base: string } => ({
   base: `Mól af ${PAIRS[order.pair].baseDative}`,
 });
 
-export const ORDER_ITEMS: OrderItem[] = [
-  ...ADDITIONS.map((item): OrderItem => ({ kind: 'addition', id: item.id, item })),
+const roundOf = (additions: Addition[], orders: Order[]): OrderItem[] => [
+  ...additions.map((item): OrderItem => ({ kind: 'addition', id: item.id, item })),
   capacityItem,
-  ...ORDERS.flatMap(orderItems),
+  ...orders.flatMap(orderItems),
 ];
+
+/** What the practice poses, the first time through and the next; the three buffers stay. */
+export const ORDER_ROUNDS: OrderItem[][] = [
+  roundOf(ADDITIONS, ORDERS),
+  roundOf(ADDITIONS_AGAIN, ORDERS_AGAIN),
+];
+export const ORDER_ITEMS: OrderItem[] = ORDER_ROUNDS[0];
 
 /** The teaching page that stands before the item at an index, if one does. */
 export const ORDER_TEACHING: Record<number, TeachPage> = {

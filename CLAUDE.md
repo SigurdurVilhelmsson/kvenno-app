@@ -36,6 +36,7 @@ kvenno-app/
 /                                      # Front page: three chemistry years, seven Íslenskubraut cards
 /efnafraedi/                           # Chemistry page: each year and every game by name
 /efnafraedi/{1-ar,2-ar,3-ar}/          # Year page: the year's games as picture tiles
+/efnafraedi/nidurstodur                # Mínar niðurstöður: this browser's results, to show or print
 /efnafraedi/{val,f-bekkir}/            # On their way — linked from nowhere
 /efnafraedi/{1-ar,2-ar,3-ar}/games/    # The same year page — the address the games link back to
 /efnafraedi/{year}/games/*.html        # Chemistry games

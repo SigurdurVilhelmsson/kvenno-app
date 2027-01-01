@@ -13,7 +13,6 @@ import {
 import { useKept } from '@shared/hooks';
 import {
   formatDecimal,
-  formatScientific,
   parseStudentNumber,
   shuffleArray,
   useArmedSince,
@@ -37,6 +36,7 @@ import {
   distinctSlips,
   type Slip,
 } from '../utils/slips';
+import { threeFigures } from '../utils/threeFigures';
 import { AnswerField, ToolButton } from './AnswerField';
 import { PeriodicTable } from './PeriodicTable';
 import { WorkedText } from './WorkedText';
@@ -211,19 +211,6 @@ function find(formula: string): Compound {
 }
 
 /**
- * A result to three significant figures, as a student reads it: Icelandic
- * decimal comma, and Avogadro-scale values as `1,20 × 10²⁴` rather than
- * `× 10^24` — which `parseScientificAnswer` reads back, superscripts and all.
- */
-function fmtSci(n: number): string {
-  if (Math.abs(n) < 1000 && Math.abs(n) >= 0.01) {
-    // Three significant figures, trailing zeros kept (`36,0`), as toPrecision.
-    return formatDecimal(n, Math.max(0, 2 - Math.floor(Math.log10(Math.abs(n)))));
-  }
-  return formatScientific(n, 3);
-}
-
-/**
  * The moles of the middle step, with the fewest decimals (three at least) from which the last
  * step gives the answer printed after it. 110 g of CO₂ is 2,4995 mól: with 2,499 the line printed
  * reads 1,50 × 10²⁴ on a calculator, where the answer beside it says 1,51.
@@ -245,7 +232,7 @@ export function buildProblem(d: Desc): Problem {
   if (d.type === 'mass-to-particles') {
     const n = d.mass / M;
     const N = n * AVOGADRO;
-    const moles = middleMoles(n, AVOGADRO, fmtSci);
+    const moles = middleMoles(n, AVOGADRO, threeFigures);
     return {
       type: d.type,
       compound: c,
@@ -270,7 +257,7 @@ export function buildProblem(d: Desc): Problem {
       steps: [
         `Skref 1: Finndu mólmassann\n  ${c.formula}: ${formatDecimal(M, 3)} g/mól`,
         `Skref 2: Breyttu grömmum í mól\n  ${d.massLabel} g × (1 mól / ${formatDecimal(M, 3)} g) = ${moles} mól\n  Einingin g styttist út.`,
-        `Skref 3: Breyttu mólum í ${particles}\n  ${moles} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${fmtSci(N)} ${particles}\n  Einingin mól styttist út.`,
+        `Skref 3: Breyttu mólum í ${particles}\n  ${moles} mól × (6,022 × 10²³ ${particles} / 1 mól) = ${threeFigures(N)} ${particles}\n  Einingin mól styttist út.`,
       ],
     };
   }
@@ -358,7 +345,7 @@ function withinTolerance(user: number, correct: number): boolean {
 
 /** The answer as the verdict prints it, with its unit. */
 export function answerLabel(problem: Problem): string {
-  return `${fmtSci(problem.answer)} ${problem.unit}`;
+  return `${threeFigures(problem.answer)} ${problem.unit}`;
 }
 
 /** What is said of an answer in one field that cannot be read. The example is no answer here. */

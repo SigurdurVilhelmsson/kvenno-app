@@ -378,6 +378,13 @@ only pictures. The new wording is in `docs/REVIEW-QUEUE.md` C84.
 Left as they were: Nærmynd's colours, part 3's question of which way round Q and
 Ksp stand, and the reminder to dilute.
 
+## Other questions on each run (2027-01-01)
+
+`SOLUBILITY_ROUNDS` and `MIXING_ROUNDS` in `data/problems.ts` hold a second set, posed on
+`Æfa aftur`. In part 2 six of the ten are new; the rule that no earlier page prints an answer leaves
+few salts to ask about from s to Ksp, so four come again. In part 3 all six mixtures are new and four
+of the verdicts are turned round, each the same in both books. The Ítarefni orders keep one version.
+
 ## Open
 
 - **Selective precipitation is only posed as ordering, not as a separation yield.** "How much of the

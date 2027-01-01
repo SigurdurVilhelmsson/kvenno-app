@@ -487,6 +487,13 @@ Shaded, as `docs/drawing-style.md` says. Nærmynd's two flasks and the opening c
 the shared `ConicalFlask`, with NO₂ as a brown tint as deep as its amount. The graph of Q keeps its
 notation.
 
+## Other numbers on each run (2027-01-01)
+
+Hvert stefnir hvarfið?, the ICE tables of part 4 and the ones in pressures each have a second set of
+amounts (`again` in `data/problems.ts`, `*_ROUNDS`), posed on `Æfa aftur`. Every direction is the
+opposite of the first run's, and every 5 % verdict the same, so an item trains what it trained. The
+Kc to Kp items, the coupled equilibria and the solid in the ICE set keep one version.
+
 ## Open
 
 - **The ICE ordering above** — the book puts the calculations after Le Chatelier and this game puts
